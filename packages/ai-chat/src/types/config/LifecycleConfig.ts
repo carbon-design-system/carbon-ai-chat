@@ -20,6 +20,10 @@ import type { ChatSDKLifecycleConfig } from './ChatSDKLifecycleConfig';
  * human agent conversation. Nothing tells your code which one it got. To seed a
  * welcome message once, check `instance.state.get().messages.length` rather than counting mounts.
  *
+ * Each mount gets its own {@link ChatInstance}. After a remount, calls on the old mount's instance
+ * still reach the running chat, but the event handlers and state listeners added through it stop.
+ * Add them again in `onBeforeRender`, which runs for every mount.
+ *
  * A web component takes it through its `lifecycle` property, or as a JSON `lifecycle` attribute.
  *
  * @example Keep the conversation through a remount
