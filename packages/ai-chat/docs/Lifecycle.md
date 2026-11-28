@@ -35,7 +35,9 @@ A web component takes the same setting through its `lifecycle` property, or as a
 
 When the chat is removed, it keeps running for a short grace window. A chat mounted on the same namespace inside that window picks up the running conversation: the transcript, a live human agent conversation, and an open confirmation, such as the prompt to end an agent chat.
 
-Each mount gets its own {@link ChatInstance}. Handlers you added through the old mount's instance stop when it's removed, so add them again in {@link ChatContainerProps.onBeforeRender | onBeforeRender}, which runs for every mount. Nothing tells your code whether a mount got a new chat or a running one. To add a welcome message only once, check `instance.state.get().messages.length` rather than counting mounts.
+Each mount gets its own {@link ChatInstance}. When a mount is removed, the event handlers and state listeners you added through its instance stop, and it takes no new ones. Add them again in {@link ChatContainerProps.onBeforeRender | onBeforeRender}, which runs for every mount. Nothing tells your code whether a mount got a new chat or a running one. To add a welcome message only once, check `instance.state.get().messages.length` rather than counting mounts.
+
+Other calls on the old instance still reach the running chat. Work that started before the remount, such as a slow request, can still add a message, read the state, or change the view. Those calls act on the chat the new mount shows and use its config. {@link ChatInstance.writeableElements | writeableElements} are the exception: each instance keeps its own, and the old ones leave the page with their mount. Once the grace window runs out, the old instance doesn't reach the next chat.
 
 A user-defined response that arrives during the grace window has no view to render into. The mount that picks the chat up fires {@link BusEventType.USER_DEFINED_RESPONSE | userDefinedResponse} for it again, so its handler can render it.
 
