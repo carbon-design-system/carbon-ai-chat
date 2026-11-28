@@ -66,7 +66,7 @@ async function mountReusing(
     return { instance, unmount };
   }
   const { instance, remove } = await contractElement(host, {
-    properties: config,
+    properties: { ...config },
   });
   return { instance, unmount: remove };
 }
