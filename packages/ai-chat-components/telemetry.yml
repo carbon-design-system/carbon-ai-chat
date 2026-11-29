@@ -32,7 +32,10 @@ collect:
         - loading-status-message
         - name
         - oncds-aichat-autocomplete-navigated
+        - oncds-aichat-carousel-onchange
         - oncds-aichat-file-remove
+        - oncds-aichat-workspace-shell-footer-clicked
+        - onchain-of-thought-step-toggled
         - onhistory-item-selected
         - onhistory-panel-item-input-cancel
         - onhistory-panel-item-input-change
@@ -47,6 +50,7 @@ collect:
         - ready-label
         - ready-status-message
         - remove-file-label
+        - selected
         - show-actions
         - size
         - slot
@@ -86,15 +90,14 @@ collect:
         # cds-aichat-card-steps
         - steps
         # cds-aichat-carousel
+        - current-index
         - nextBtnText
-        - oncds-aichat-carousel-onchange
         - previousBtnText
         # cds-aichat-chain-of-thought
         - onchain-of-thought-toggled
         # cds-aichat-chain-of-thought-step
         - label-text
         - onchain-of-thought-step-beingtoggled
-        - onchain-of-thought-step-toggled
         - status
         - status-failed-label-text
         - status-processing-label-text
@@ -107,6 +110,13 @@ collect:
         - navigation-back-label
         - navigation-overflow-label
         - navigation-type
+        # cds-aichat-citation-card
+        - expandable
+        - index
+        - oncds-aichat-citation-expand
+        - oncds-aichat-citation-select
+        - source-label
+        - url
         # cds-aichat-code-snippet
         - aria-label-editable
         - aria-label-readonly
@@ -136,7 +146,9 @@ collect:
         # cds-aichat-conversational-search-shell
         - citations-label
         - citations-open
+        - oncds-aichat-citations-select
         - oncds-aichat-citations-toggle
+        - selected-citation-index
         - show-citations-toggle
         - toggle-label
         # cds-aichat-error-message
@@ -200,7 +212,6 @@ collect:
         - rename
         - rename-invalid
         - rename-invalid-message
-        - selected
         # cds-aichat-history-panel-item-input
         - cancelLabel
         - invalid
@@ -217,8 +228,11 @@ collect:
         # cds-aichat-history-toolbar
         - close-button-label-text
         - new-chat-label
+        - oncds-search-input
         - onchat-history-new-chat-click
         - search-off
+        # cds-aichat-inline-error
+        - icon-label
         # cds-aichat-input-send-control
         - button-label
         - disable-send
@@ -269,6 +283,7 @@ collect:
         # cds-aichat-messages-shell
         - bottom-handle-label
         - oncds-aichat-messages-shell-scroll
+        - scroll-down-button-label
         - top-handle-label
         # cds-aichat-processing
         - loop
@@ -296,6 +311,10 @@ collect:
         # cds-aichat-stop-streaming-button
         - onClick
         - tooltip-alignment
+        # cds-aichat-system-message
+        - divider
+        - inline
+        - response-stopped
         # cds-aichat-table
         - default-page-size
         - download-label-text
@@ -324,6 +343,8 @@ collect:
         - height
         - image
         - width
+        # cds-aichat-user-message-content
+        - slot-prefix
         # cds-aichat-video-player
         - aspect-ratio-percentage
         - oncds-aichat-video-player-error
@@ -333,8 +354,6 @@ collect:
         - subtitle-tracks
         # cds-aichat-workspace-shell
         - auto-collapsible-header
-        # cds-aichat-workspace-shell-footer
-        - oncds-aichat-workspace-shell-footer-clicked
         # cds-aichat-workspace-shell-header
         - onworkspace-header-toggle
         - subtitle-text
