@@ -29,6 +29,7 @@ import {
   stopMenuClickPropagation,
 } from '../../globals/utils/menu-item-activation.js';
 import { PageObjectId } from '../../testing/PageObjectId.js';
+import { isDirectionRTL } from '../../globals/utils/rtl-utils.js';
 
 const blockClass = `${prefix}-aichat-toolbar`;
 import { BUTTON_SIZE } from '@carbon/web-components/es/components/button/defs.js';
@@ -98,6 +99,11 @@ class CDSAIChatToolbar extends LitElement {
    */
   @state() private isRTL = false;
 
+  /** `isRTL`, or the document direction when `isRTL` is not set.
+   *  @internal
+   */
+  private rtl = false;
+
   /** The list of actions. */
   @property({ type: Array, attribute: false, reflect: false })
   actions: Action[] = [];
@@ -138,6 +144,10 @@ class CDSAIChatToolbar extends LitElement {
     this.resizeObserver?.disconnect();
     this.resizeObserver = undefined;
     super.disconnectedCallback();
+  }
+
+  willUpdate() {
+    this.rtl = this.isRTL || isDirectionRTL();
   }
 
   firstUpdated() {
@@ -267,7 +277,7 @@ class CDSAIChatToolbar extends LitElement {
    * - divider: Only applicable in menu context
    */
   private renderIconButton = (action: Action) => {
-    const tooltipAlign = this.isRTL ? 'bottom-start' : 'bottom-end';
+    const tooltipAlign = this.rtl ? 'bottom-start' : 'bottom-end';
     const { isSelected, feedback } = action;
 
     if (feedback !== undefined) {
@@ -354,7 +364,7 @@ class CDSAIChatToolbar extends LitElement {
                       <cds-aichat-truncated-text
                         lines="1"
                         type="tooltip"
-                        align=${this.isRTL ? 'bottom-end' : 'bottom-start'}
+                        align=${this.rtl ? 'bottom-end' : 'bottom-start'}
                         value="${[this.titleText, this.nameText]
                           .filter(Boolean)
                           .join(' ')}">
@@ -402,7 +412,7 @@ class CDSAIChatToolbar extends LitElement {
                     <cds-overflow-menu
                       autoalign
                       size=${this.getOverflowMenuSize()}
-                      align=${this.isRTL ? 'bottom-start' : 'bottom-end'}
+                      align=${this.rtl ? 'bottom-start' : 'bottom-end'}
                       menu-alignment="bottom-end"
                       data-offset
                       ?data-hidden=${hiddenActions.length === 0}

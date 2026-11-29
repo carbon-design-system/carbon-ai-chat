@@ -26,13 +26,13 @@ function componentClasses(manifest) {
   );
   assert.equal(
     components.length,
-    60,
-    'The packed CEM must describe all 60 aggregate classes.'
+    62,
+    'The packed CEM must describe all 62 aggregate classes.'
   );
   assert.equal(
     new Set(components.map((component) => component.group)).size,
-    27,
-    'The aggregate must cover all 27 component groups.'
+    29,
+    'The aggregate must cover all 29 component groups.'
   );
   assert.equal(
     new Set(components.map((component) => component.name)).size,

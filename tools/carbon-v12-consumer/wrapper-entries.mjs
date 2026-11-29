@@ -339,6 +339,14 @@ export const wrapperEntries = [
     },
   ],
   [
+    '@carbon/ai-chat-components/es/react/inline-error.js',
+    ['default'],
+    'cds-aichat-inline-error',
+    'CDSAIChatInlineError',
+    'aichat-inline-error/aichat-inline-error.ts',
+    {},
+  ],
+  [
     '@carbon/ai-chat-components/es/react/input-send-control.js',
     ['default'],
     'cds-aichat-input-send-control',
@@ -475,6 +483,14 @@ export const wrapperEntries = [
     'cds-aichat-stop-streaming-button',
     'StopStreamingButton',
     'aichat-prompt-line/aichat-stop-streaming-button.ts',
+    {},
+  ],
+  [
+    '@carbon/ai-chat-components/es/react/system-message.js',
+    ['default'],
+    'cds-aichat-system-message',
+    'CDSAIChatSystemMessage',
+    'aichat-system-message/aichat-system-message.ts',
     {},
   ],
   [

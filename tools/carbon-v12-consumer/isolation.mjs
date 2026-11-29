@@ -241,7 +241,7 @@ export async function prepareIsolationProofs({ consumer, manifest, runNpm }) {
         path: module.path,
       }))
   );
-  assert.equal(actual.length, 60);
+  assert.equal(actual.length, 62);
   for (const expected of componentEntries) {
     const declaration = actual.find(({ tag }) => tag === expected.tag);
     assert.deepEqual(

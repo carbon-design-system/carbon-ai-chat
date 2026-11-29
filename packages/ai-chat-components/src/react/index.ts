@@ -56,6 +56,7 @@ export type {
 } from './feedback.js';
 export { default as FileUploadItem } from './file-upload-item.js';
 export { default as FileUploads } from './file-uploads.js';
+export { default as InlineError } from './inline-error.js';
 export { default as InputSendControl } from './input-send-control.js';
 export { default as Launcher } from './launcher.js';
 export { default as Markdown } from './markdown.js';
@@ -75,6 +76,7 @@ export { default as ReasoningStepsToggle } from './reasoning-steps-toggle.js';
 export type { ReasoningStepsToggleEventDetail } from './reasoning-steps-toggle.js';
 export { default as ReasoningSteps } from './reasoning-steps.js';
 export { default as StopStreamingButton } from './stop-streaming-button.js';
+export { default as SystemMessage } from './system-message.js';
 export { default as Table } from './table.js';
 export type { TableCellContent, TableRowContent } from './table.js';
 export { default as ToolCallData } from './tool-call-data.js';

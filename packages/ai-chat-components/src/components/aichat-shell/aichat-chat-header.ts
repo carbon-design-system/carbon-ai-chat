@@ -24,6 +24,7 @@ import {
 import { prefix } from '../../globals/settings.js';
 import { PageObjectId } from '../../testing/PageObjectId.js';
 import { tryFocus } from '../../globals/utils/focus-utils.js';
+import { isDirectionRTL } from '../../globals/utils/rtl-utils.js';
 import styles from './aichat-chat-header.scss?lit';
 
 /**
@@ -55,6 +56,12 @@ class CdsAiChatChatHeader extends LitElement {
    * Whether action and navigation menus use right-to-left alignment.
    */
   @property({ type: Boolean, attribute: false }) isRTL = false;
+
+  /**
+   * `isRTL`, or the document direction when `isRTL` is not set.
+   * @internal
+   */
+  private rtl = false;
 
   /**
    * Selector strings for finding focusable elements.
@@ -378,7 +385,7 @@ class CdsAiChatChatHeader extends LitElement {
    * @returns Template result for overflow menu
    */
   private renderOverflowNavigation() {
-    const triggerAlignment = this.isRTL ? 'left' : 'right';
+    const triggerAlignment = this.rtl ? 'left' : 'right';
 
     return html`
       <div
@@ -470,6 +477,10 @@ class CdsAiChatChatHeader extends LitElement {
     `;
   }
 
+  willUpdate() {
+    this.rtl = this.isRTL || isDirectionRTL();
+  }
+
   render() {
     // Determine if we should render navigation from props or use slot
     const hasNavigationProps =
@@ -481,7 +492,7 @@ class CdsAiChatChatHeader extends LitElement {
     return html`
       <cds-aichat-toolbar
         .actions=${this.actions}
-        .isRTL=${this.isRTL}
+        .isRTL=${this.rtl}
         ?overflow=${this.overflow}
         titleText=${this.headerTitle || nothing}
         nameText=${this.headerName || nothing}

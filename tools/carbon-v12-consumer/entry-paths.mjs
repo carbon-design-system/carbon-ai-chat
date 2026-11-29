@@ -279,6 +279,14 @@ export const componentEntries = [
     'file-uploads/index.js',
   ],
   [
+    'cds-aichat-inline-error',
+    'CDSAIChatInlineError',
+    'aichat-inline-error/aichat-inline-error.js',
+    'inline-error/src/inline-error.js',
+    'aichat-inline-error/index.js',
+    'inline-error/index.js',
+  ],
+  [
     'cds-aichat-launcher',
     'CDSAIChatLauncher',
     'aichat-launcher/aichat-launcher.js',
@@ -405,6 +413,14 @@ export const componentEntries = [
     'reasoning-steps/src/reasoning-step.js',
     'aichat-reasoning-steps/index.js',
     'reasoning-steps/index.js',
+  ],
+  [
+    'cds-aichat-system-message',
+    'CDSAIChatSystemMessage',
+    'aichat-system-message/aichat-system-message.js',
+    'system-message/src/system-message.js',
+    'aichat-system-message/index.js',
+    'system-message/index.js',
   ],
   [
     'cds-aichat-table',
