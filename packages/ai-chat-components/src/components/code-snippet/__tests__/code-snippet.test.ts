@@ -74,4 +74,25 @@ describe('code-snippet', function () {
     // Verify copy button click executes without error
     expect(() => copyBtn!.click()).to.not.throw();
   });
+
+  it('should disable the copy button while the snippet is disabled', async () => {
+    const el = await fixture<CDSAIChatCodeSnippet>(
+      html`<cds-aichat-code-snippet
+        code="const x = 1;"
+        disabled></cds-aichat-code-snippet>`
+    );
+    const toolbar = el.shadowRoot!.querySelector('cds-aichat-toolbar');
+    await toolbar!.updateComplete;
+    const copyBtn = toolbar!.shadowRoot!.querySelector('cds-copy-button');
+    expect(copyBtn!.hasAttribute('disabled')).to.be.true;
+
+    el.disabled = false;
+    await el.updateComplete;
+    await toolbar!.updateComplete;
+    expect(
+      toolbar!
+        .shadowRoot!.querySelector('cds-copy-button')!
+        .hasAttribute('disabled')
+    ).to.be.false;
+  });
 });
