@@ -41,40 +41,60 @@ function createSelection<State, Selected>(
   selector: (state: State) => Selected,
   isEqual: EqualityFn<Selected>
 ): SharedSelection<Selected> {
+  // The state the selection was last made from. Released while nothing
+  // subscribes, so an idle selection doesn't keep an old transcript alive.
   let readState: State | typeof UNREAD = UNREAD;
+  let hasSelection = false;
   let selection: Selected;
+  // The selection subscribers were last told about. Kept apart from
+  // `selection`: a render that reads early updates `selection`, but the
+  // subscribers that didn't render still need to hear about the change.
+  let notified: Selected | typeof UNREAD = UNREAD;
   const subscribers = new Set<() => void>();
   let unsubscribeStore: (() => void) | null = null;
 
   // Selects again only when the store's state changed since the last read. A
   // read can come before the store calls this selection's listener: during a
-  // render inside `flushSync`, before the first subscribe, or after a
-  // resubscribe.
+  // render inside `flushSync` or on a legacy root, before the first
+  // subscribe, or after a resubscribe.
   const getSnapshot = () => {
     const state = store.getState();
     if (state !== readState) {
       const next = selector(state);
-      if (readState === UNREAD || !isEqual(selection, next)) {
+      if (!hasSelection || !isEqual(selection, next)) {
         selection = next;
+        hasSelection = true;
       }
       readState = state;
     }
     return selection;
   };
 
+  // Each subscriber on its own, as the store calls its own listeners, so one
+  // that throws doesn't keep the change from the rest.
+  const notifyAll = () => {
+    subscribers.forEach((onChange) => {
+      try {
+        onChange();
+      } catch {
+        // Deliberately swallowed, as the store does for its listeners.
+      }
+    });
+  };
+
   const onStoreChange = () => {
-    const before = selection;
-    const wasRead = readState !== UNREAD;
+    let next: Selected;
     try {
-      getSnapshot();
+      next = getSnapshot();
     } catch {
       // Let the subscribers render, so the error surfaces where it would
       // with an unshared selector.
-      subscribers.forEach((onChange) => onChange());
+      notifyAll();
       return;
     }
-    if (!wasRead || selection !== before) {
-      subscribers.forEach((onChange) => onChange());
+    if (next !== notified) {
+      notified = next;
+      notifyAll();
     }
   };
 
@@ -82,12 +102,21 @@ function createSelection<State, Selected>(
     subscribers.add(onChange);
     if (!unsubscribeStore) {
       unsubscribeStore = store.subscribe(onStoreChange);
+      // React checks a new subscriber's snapshot itself, so the baseline is
+      // the selection as of now. A selector that throws leaves no baseline,
+      // so the next change is told.
+      try {
+        notified = getSnapshot();
+      } catch {
+        notified = UNREAD;
+      }
     }
     return () => {
       subscribers.delete(onChange);
       if (!subscribers.size && unsubscribeStore) {
         unsubscribeStore();
         unsubscribeStore = null;
+        readState = UNREAD;
       }
     };
   };

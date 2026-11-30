@@ -119,6 +119,15 @@ describe('sharedSelection', () => {
     expect(again.getSnapshot).toBe(selection.getSnapshot);
     again.subscribe(vi.fn());
     expect(storeListeners()).toBe(1);
+
+    // An idle selection lets go of the state it read, and a reader after that
+    // still gets the same object while the selection is equal.
+    const bag = sharedSelection(store, selectCountBag, shallowEqual);
+    const leave = bag.subscribe(vi.fn());
+    const before = bag.getSnapshot();
+    leave();
+    store.dispatch({ type: 'other' });
+    expect(bag.getSnapshot()).toBe(before);
   });
 
   it('gives two stores their own selections', () => {
@@ -143,14 +152,35 @@ describe('sharedSelection', () => {
     store.subscribe(() => {
       readInsideDispatch = selection.getSnapshot();
     });
-    selection.subscribe(vi.fn());
+    const onChange = vi.fn();
+    const otherOnChange = vi.fn();
+    selection.subscribe(onChange);
+    selection.subscribe(otherOnChange);
     store.dispatch({ type: 'count' });
 
     expect(readInsideDispatch).toBe(1);
+    // The early read doesn't use up the change: every subscriber still hears
+    // about it, including one that didn't read early.
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(otherOnChange).toHaveBeenCalledTimes(1);
 
     // With no subscribers at all, a read still follows the store.
     const unread = sharedSelection(makeStore().store, selectCountBag);
     expect(unread.getSnapshot()).toEqual({ count: 0 });
+  });
+
+  it('tells every subscriber, even when one of them throws', () => {
+    const { store } = makeStore();
+    const selection = sharedSelection(store, selectCount);
+    const after = vi.fn();
+    selection.subscribe(() => {
+      throw new Error('subscriber failed');
+    });
+    selection.subscribe(after);
+
+    store.dispatch({ type: 'count' });
+
+    expect(after).toHaveBeenCalledTimes(1);
   });
 
   it('keeps one selection per selector and equality function', () => {

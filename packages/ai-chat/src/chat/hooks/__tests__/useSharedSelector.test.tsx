@@ -152,9 +152,15 @@ describe('useSharedSelector', () => {
         flushing = false;
       }
     });
-    render(
+    // A memoized reader the flush doesn't render, which must still hear
+    // about the change.
+    const Other = React.memo(function Other() {
+      return <span>{useSharedSelector(selectCount)}</span>;
+    });
+    const { container } = render(
       <TestChatContext store={store}>
         <Reader />
+        <Other />
       </TestChatContext>
     );
 
@@ -163,6 +169,7 @@ describe('useSharedSelector', () => {
     });
 
     expect(seenWhileFlushing).toEqual([1]);
+    expect(container.textContent).toBe('1');
   });
 
   it('gives each store its own selection', () => {
