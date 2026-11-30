@@ -48,7 +48,7 @@ import { Image } from './responseTypes/image/Image';
 import { OptionItemComponent } from '../components/responseTypes/options/OptionComponent';
 import { MarkdownWithErrorHandling } from '../components/helpers/MarkdownWithErrorHandling/MarkdownWithErrorHandling';
 import { VideoComponent } from '../components/responseTypes/media/VideoComponent';
-import { useSelector } from '../hooks/useSelector';
+import { useSharedSelector } from '../hooks/useSharedSelector';
 import { shallowEqual } from '../../sdk/store/appStore';
 import { AppState } from '../../types/state/AppState';
 import { useUUID } from '../hooks/useUUID';
@@ -149,7 +149,10 @@ function MessageTypeComponent(props: MessageTypeComponentProps) {
   } = props;
 
   const { formatMessage } = useIntl();
-  const languagePack = useSelector(selectMessageTypeStrings, shallowEqual);
+  const languagePack = useSharedSelector(
+    selectMessageTypeStrings,
+    shallowEqual
+  );
   const feedbackDetailsRef = useRef<HTMLDivElement>(undefined);
   const chainOfThoughtRef = useRef<CDSAIChatChainOfThought>(null);
   const feedbackID = message.item.message_item_options?.feedback?.id;

@@ -67,6 +67,7 @@ const commits = vi.hoisted(() => {
 });
 
 import React, { act } from 'react';
+import { waitFor } from '@testing-library/react';
 import { createRoot } from 'react-dom/client';
 
 import '../ChatAppEntry';
@@ -81,6 +82,7 @@ import {
 } from '../../types/messaging/Messages';
 import { MessageState } from '../../types/config/MessagingConfig';
 import { getChatShadowRoot } from './helpers/render';
+import { allByRole } from './helpers/contract/dom';
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -88,23 +90,39 @@ const WRITES = 5;
 const KINDS = ['addMessageChunk', 'upsertMessage'] as const;
 type Kind = (typeof KINDS)[number];
 
-function historyOf(count: number): HistoryItem[] {
+/**
+ * `count` earlier messages: assistant text replies, each after one of the
+ * user's own messages unless `withRequests` is false.
+ */
+function historyOf(count: number, withRequests = true): HistoryItem[] {
   return Array.from({ length: count }, (_, index) => ({
-    message: {
-      id: `response-${index}`,
-      output: {
-        generic: [
-          { response_type: MessageResponseTypes.TEXT, text: `a${index}` },
-        ],
-      },
-    },
+    message:
+      withRequests && index % 2 === 0
+        ? {
+            id: `request-${index}`,
+            input: { message_type: 'text', text: `q${index}` },
+          }
+        : {
+            id: `response-${index}`,
+            output: {
+              generic: [
+                { response_type: MessageResponseTypes.TEXT, text: `a${index}` },
+              ],
+            },
+          },
     time: new Date(Date.UTC(2026, 0, 1, 0, 0, index)).toISOString(),
   })) as HistoryItem[];
 }
 
-/** Listener calls the app store makes, and the dispatches that made them. */
+/**
+ * Listener calls the app store makes, the reads of its state those listeners
+ * make, and the dispatches that made them. A listener reads the state before
+ * it runs its selector, so these reads count the selector runs a dispatch
+ * sets off. Reads outside a listener, such as a timer's, aren't counted.
+ */
 interface ListenerCount {
   calls: number;
+  reads: number;
   dispatches: number;
 }
 
@@ -121,7 +139,7 @@ async function mount(
   host.style.height = '800px';
   document.body.appendChild(host);
   const root = createRoot(host);
-  const listeners: ListenerCount = { calls: 0, dispatches: 0 };
+  const listeners: ListenerCount = { calls: 0, reads: 0, dispatches: 0 };
   let instance: ChatInstance | null = null;
   let rendered = false;
   const chatElement = (props: Partial<PublicConfig>) =>
@@ -138,11 +156,23 @@ async function mount(
         }
         instance = value;
         const store = chatStore(value.serviceManager);
-        const { subscribe, dispatch } = store;
+        const { subscribe, dispatch, getState } = store;
+        let inListener = 0;
+        store.getState = () => {
+          if (inListener) {
+            listeners.reads += 1;
+          }
+          return getState();
+        };
         store.subscribe = (listener) =>
           subscribe(() => {
             listeners.calls += 1;
-            listener();
+            inListener += 1;
+            try {
+              listener();
+            } finally {
+              inListener -= 1;
+            }
           });
         store.dispatch = (action) => {
           listeners.dispatches += 1;
@@ -218,7 +248,10 @@ function writerFor(instance: ChatInstance, kind: Kind) {
     );
 }
 
-/** Per write, after `size` earlier messages: rows rendered, and listener calls per dispatch. */
+/**
+ * Per write, after `size` earlier messages: rows rendered, and store listener
+ * calls and their state reads per dispatch.
+ */
 async function measure(kind: Kind, size: number, options?: MountOptions) {
   const chat = await mount({}, options);
   try {
@@ -232,9 +265,11 @@ async function measure(kind: Kind, size: number, options?: MountOptions) {
     });
     const rows: number[] = [];
     const listenerCalls: number[] = [];
+    const reads: number[] = [];
     for (let index = 0; index < WRITES; index++) {
       commits.rows = 0;
       chat.listeners.calls = 0;
+      chat.listeners.reads = 0;
       chat.listeners.dispatches = 0;
       commits.counting = true;
       await act(async () => {
@@ -243,10 +278,11 @@ async function measure(kind: Kind, size: number, options?: MountOptions) {
       commits.counting = false;
       rows.push(commits.rows);
       listenerCalls.push(chat.listeners.calls / chat.listeners.dispatches);
+      reads.push(chat.listeners.reads / chat.listeners.dispatches);
     }
     const { messages } = chat.instance.state.get() as any;
     expect(textOf(messages[size])).toBe(`seed${'x'.repeat(WRITES)}`);
-    return { rows, listenerCalls };
+    return { rows, listenerCalls, reads };
   } finally {
     commits.counting = false;
     await chat.unmount();
@@ -281,17 +317,16 @@ describe('message list render churn', () => {
   }, 60_000);
 
   it.each(KINDS)(
-    "the row connector doesn't subscribe (%s)",
+    'runs the same store listeners at 10 and 1,000 messages (%s)',
     async (kind) => {
       const small = await measure(kind, 10);
       const large = await measure(kind, 1000);
-      // Listener calls each drawn row adds to one dispatch. A text row's
-      // subtree still subscribes through its markdown and type components;
-      // the row connector adds none.
-      const perRow = large.listenerCalls.map(
-        (calls, index) => (calls - small.listenerCalls[index]) / 990
-      );
-      expect(perRow).toEqual(Array(WRITES).fill(ROW_SUBTREE_LISTENERS));
+      // Per dispatch. Each component in a row that reads the store shares
+      // one subscription with the same component in every other row.
+      expect({
+        listeners: large.listenerCalls,
+        reads: large.reads,
+      }).toEqual({ listeners: small.listenerCalls, reads: small.reads });
     },
     120_000
   );
@@ -300,7 +335,7 @@ describe('message list render churn', () => {
     const chat = await mount();
     try {
       await act(async () => {
-        await chat.instance.messaging.insertHistory(historyOf(3));
+        await chat.instance.messaging.insertHistory(historyOf(3, false));
       });
       await act(async () => {
         await writerFor(chat.instance, 'addMessageChunk')('seed');
@@ -328,7 +363,95 @@ describe('message list render churn', () => {
       await chat.unmount();
     }
   }, 60_000);
-});
+  /**
+   * Mounts with `config`, draws `text` as an earlier assistant reply, then
+   * streams a later one, so the earlier row is one a write doesn't change.
+   */
+  async function earlierRow(text: string, config: Partial<PublicConfig>) {
+    const chat = await mount(config);
+    await act(async () => {
+      await chat.instance.messaging.insertHistory([
+        {
+          message: {
+            id: 'earlier',
+            output: {
+              generic: [{ response_type: MessageResponseTypes.TEXT, text }],
+            },
+          },
+          time: new Date(Date.UTC(2026, 0, 1)).toISOString(),
+        },
+        ...historyOf(4).map((item, index) => ({
+          ...item,
+          time: new Date(Date.UTC(2026, 0, 2, 0, 0, index)).toISOString(),
+        })),
+      ] as HistoryItem[]);
+    });
+    await act(async () => {
+      await writerFor(chat.instance, 'addMessageChunk')('seed');
+    });
+    return chat;
+  }
 
-/** The store subscriptions a text row's subtree holds, outside the row connector. */
-const ROW_SUBTREE_LISTENERS = 6;
+  /** Each element under `root`, through shadow roots, that matches `selector`. */
+  function deepAll(root: ParentNode, selector: string): Element[] {
+    return Array.from(root.querySelectorAll('*')).flatMap((element) => [
+      ...(element.matches(selector) ? [element] : []),
+      ...(element.shadowRoot ? deepAll(element.shadowRoot, selector) : []),
+    ]);
+  }
+
+  it('an earlier row follows a language-pack change', async () => {
+    const chat = await earlierRow('```text\nalpha\n```', {
+      strings: { codeSnippet_tooltipContent: 'Copy before' },
+    });
+    try {
+      await waitFor(() =>
+        expect(allByRole('button', 'Copy before')).toHaveLength(1)
+      );
+      await chat.rerender({
+        strings: { codeSnippet_tooltipContent: 'Copy after' },
+      });
+      await waitFor(() =>
+        expect(allByRole('button', 'Copy after')).toHaveLength(1)
+      );
+    } finally {
+      await chat.unmount();
+    }
+  }, 60_000);
+
+  it('an earlier row follows a shouldSanitizeHTML change', async () => {
+    const chat = await earlierRow(
+      '<span data-probe="1" onclick="void 0">probe</span>',
+      { shouldSanitizeHTML: false }
+    );
+    const probe = () => deepAll(document.body, '[data-probe]')[0];
+    try {
+      await waitFor(() => expect(probe()?.hasAttribute('onclick')).toBe(true));
+      await chat.rerender({ shouldSanitizeHTML: true });
+      await waitFor(() => expect(probe()?.hasAttribute('onclick')).toBe(false));
+      expect(probe()).toBeTruthy();
+    } finally {
+      await chat.unmount();
+    }
+  }, 60_000);
+
+  it('an earlier row follows a markdown config change', async () => {
+    const chat = await earlierRow('[Docs](#source)', {});
+    const docsLink = () => allByRole('link', 'Docs')[0];
+    try {
+      await waitFor(() =>
+        expect(docsLink()?.getAttribute('href')).toBe('#source')
+      );
+      await chat.rerender({
+        markdown: {
+          customRenderers: { link: () => ({ href: '#after' }) },
+        },
+      } as Partial<PublicConfig>);
+      await waitFor(() =>
+        expect(docsLink()?.getAttribute('href')).toBe('#after')
+      );
+    } finally {
+      await chat.unmount();
+    }
+  }, 60_000);
+});
