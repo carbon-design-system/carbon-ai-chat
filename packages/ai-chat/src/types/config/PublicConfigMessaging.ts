@@ -90,7 +90,8 @@ export interface PublicConfigMessaging extends ChatSDKConfigMessaging<ChatInstan
    *
    * Without it, the two flows reach the same result by their own route.
    * {@link ChatInstanceMessaging.addMessageChunk} shows the button on the first partial
-   * chunk marked `cancellable`. {@link ChatInstanceMessaging.upsertMessage} shows it on
+   * chunk marked `cancellable`, and hides it at the response's `final_response` chunk.
+   * {@link ChatInstanceMessaging.upsertMessage} shows it on
    * the first upsert recorded as {@link MessageState.STREAMING} whose message carries
    * `streaming_metadata.cancellable`, and hides it once that message reaches
    * {@link MessageState.COMPLETE} or {@link MessageState.ERROR}.

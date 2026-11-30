@@ -650,11 +650,11 @@ class TerminationWorkflow {
   /**
    * Hides the stop streaming button unless an `upsertMessage` stream is still running.
    *
-   * The chunk flow has always hidden the button on its own `complete_item`, and that
-   * behavior is deliberately preserved — so these call sites must ignore
-   * {@link inboundStreaming} and ask only whether the *other* flow is live. Consulting the
-   * chunk state here would keep the button up past a `complete_item`, which is a different
-   * change than the one this method exists to make.
+   * Its callers end a request or a response: a send that settles or fails, a cancel, a
+   * full response, and a chunk reply's `final_response`. They hid the button
+   * unconditionally before `upsertMessage` existed, so they ignore
+   * {@link inboundStreaming} and ask only whether an upsert stream is live. A chunk reply
+   * keeps its button until its `final_response`, not its first `complete_item`.
    */
   public hideStopStreamingButtonIfNoUpsertStreaming() {
     if (

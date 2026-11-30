@@ -52,6 +52,7 @@ import {
   textItem,
   textResponse,
   textsOf,
+  type StartedSend,
 } from '../helpers/contract';
 
 /** Swallows a value: an expected rejection, or an `onError` call. */
@@ -192,6 +193,9 @@ async function openChat(config: Partial<PublicConfig> = {}) {
   return { ...mount, sender: instanceSender(mount.instance, backend) };
 }
 
+/** A chat from `openChat`. */
+type ChunkChat = Awaited<ReturnType<typeof openChat>>;
+
 // @covers instance.messaging.addMessageChunk export.aiChatEntry.PageObjectId
 describe('the stop control during a chunk stream', () => {
   contractSetup();
@@ -220,7 +224,30 @@ describe('the stop control during a chunk stream', () => {
     await waitFor(() => expect(sendControlShown()).toBe(true));
   });
 
-  it('gives the send button back at a stopped complete_item', async () => {
+  it('keeps the stop control through a complete_item until final_response', async () => {
+    const chat = await openChat();
+    const { sent } = await startSend(chat.sender, 'hello');
+    await addChunk(
+      chat.instance,
+      partialText('r1', 'a', 'Hello', { cancellable: true })
+    );
+    await waitFor(() => expect(stopControlShown()).toBe(true));
+    await addChunk(chat.instance, completeText('r1', 'a', 'Hello'));
+    await pause();
+    expect(stopControlShown()).toBe(true);
+    await addChunk(chat.instance, partialText('r1', 'b', 'More'));
+    await pause();
+    expect(stopControlShown()).toBe(true);
+    await addChunk(
+      chat.instance,
+      finalChunk('r1', [textItem('Hello', 'a'), textItem('More', 'b')], {
+        request_id: sent.request.id,
+      })
+    );
+    await waitFor(() => expect(sendControlShown()).toBe(true));
+  });
+
+  it('keeps the stop control at a stopped complete_item until final_response', async () => {
     const chat = await openChat();
     await addChunk(
       chat.instance,
@@ -231,9 +258,37 @@ describe('the stop control during a chunk stream', () => {
       chat.instance,
       completeText('r1', 'a', 'Hello', { stream_stopped: true })
     );
-    await waitFor(() => expect(sendControlShown()).toBe(true));
+    await pause();
+    expect(stopControlShown()).toBe(true);
     // The response is still open until its final_response.
     expect(chat.instance.getState().status).toBe('streaming');
+    await addChunk(chat.instance, finalChunk('r1', [textItem('Hello', 'a')]));
+    await waitFor(() => expect(sendControlShown()).toBe(true));
+  });
+
+  it('never shows the stop control for a reply with no cancellable item, across its complete_items', async () => {
+    const chat = await openChat();
+    const { sent } = await startSend(chat.sender, 'hello');
+    await addChunk(chat.instance, partialText('r1', 'a', 'Hello'));
+    await pause();
+    expect(sendControlShown()).toBe(true);
+    await addChunk(chat.instance, completeText('r1', 'a', 'Hello'));
+    await pause();
+    expect(sendControlShown()).toBe(true);
+    await addChunk(
+      chat.instance,
+      partialText('r1', 'b', 'More', { cancellable: false })
+    );
+    await pause();
+    expect(sendControlShown()).toBe(true);
+    await addChunk(
+      chat.instance,
+      finalChunk('r1', [textItem('Hello', 'a'), textItem('More', 'b')], {
+        request_id: sent.request.id,
+      })
+    );
+    await pause();
+    expect(sendControlShown()).toBe(true);
   });
 
   it('gives the send button back when the send fails mid-stream', async () => {
@@ -265,6 +320,47 @@ describe('the stop control during a chunk stream', () => {
     });
     await waitFor(() => expect(sendControlShown()).toBe(true));
   });
+
+  // @covers instance.messaging.failTurn instance.messaging.restartConversation
+  it.each<[string, (chat: ChunkChat, started: StartedSend) => Promise<void>]>([
+    [
+      'a rejected send',
+      async (_chat, { sent, done }) => {
+        sent.reject('backend went away');
+        await done.catch(ignore);
+      },
+    ],
+    [
+      'failTurn',
+      async (chat, { done }) => {
+        await chat.instance.messaging.failTurn();
+        await done.catch(ignore);
+      },
+    ],
+    [
+      'a restart',
+      async (chat, { done }) => {
+        await chat.instance.messaging.restartConversation();
+        await done;
+      },
+    ],
+  ])(
+    'gives the send button back when %s ends a reply past a complete_item',
+    async (_title, end) => {
+      const chat = await openChat({ onError: ignore });
+      const started = await startSend(chat.sender, 'hello');
+      await addChunk(
+        chat.instance,
+        partialText('r1', 'a', 'Hello', { cancellable: true })
+      );
+      await waitFor(() => expect(stopControlShown()).toBe(true));
+      await addChunk(chat.instance, completeText('r1', 'a', 'Hello'));
+      await pause();
+      expect(stopControlShown()).toBe(true);
+      await act(() => end(chat, started));
+      await waitFor(() => expect(sendControlShown()).toBe(true));
+    }
+  );
 });
 
 // @covers config.messaging.showStopButtonImmediately
@@ -295,6 +391,26 @@ describe('showStopButtonImmediately', () => {
       await new Promise((resolve) => setTimeout(resolve, 50));
     });
     expect(sendControlShown()).toBe(true);
+  });
+
+  it('keeps the stop control through a complete_item until final_response', async () => {
+    const chat = await openChat({
+      messaging: { showStopButtonImmediately: true },
+    });
+    await waitFor(() => expect(sendControlShown()).toBe(true));
+    const { sent } = await startSend(chat.sender, 'hello');
+    await waitFor(() => expect(stopControlShown()).toBe(true));
+    await addChunk(chat.instance, partialText('r1', 'a', 'Hello'));
+    await addChunk(chat.instance, completeText('r1', 'a', 'Hello'));
+    await pause();
+    expect(stopControlShown()).toBe(true);
+    await addChunk(
+      chat.instance,
+      finalChunk('r1', [textItem('Hello', 'a')], {
+        request_id: sent.request.id,
+      })
+    );
+    await waitFor(() => expect(sendControlShown()).toBe(true));
   });
 });
 
@@ -401,6 +517,39 @@ describe('the stop button', () => {
     expect(chat.instance.getState().status).toBe('ready');
     await waitFor(() => expect(sendControlShown()).toBe(true));
     expect(stopButtonCount()).toBe(0);
+  });
+
+  it('stops the rest of a reply after its first cancellable item completes', async () => {
+    const chat = await streamingChat();
+    await addChunk(chat.instance, completeText('r1', 'a', 'Hello'));
+    await addChunk(chat.instance, partialText('r1', 'b', 'More'));
+    const events = recordEvents(chat.instance, [BusEventType.STOP_STREAMING]);
+    await click(stopButton());
+    expect(events.events).toEqual([{ type: BusEventType.STOP_STREAMING }]);
+    const { signal } = chat.started.sent.options;
+    expect(signal.aborted).toBe(true);
+    expect(signal.reason).toBe(CancellationReason.STOP_STREAMING);
+    await act(() => chat.started.done);
+    await waitFor(() => expect(sendControlShown()).toBe(true));
+  });
+
+  // @covers instance.messaging.addMessageChunk
+  it('hides a stopped reply’s control at final_response when no send owns it', async () => {
+    const chat = await openChat({ strings: STOP_STRINGS });
+    await addChunk(
+      chat.instance,
+      partialText('r1', 'a', 'Hello', { cancellable: true })
+    );
+    await waitFor(() => expect(stopButtonCount()).toBe(1));
+    await click(stopButton());
+    await addChunk(
+      chat.instance,
+      completeText('r1', 'a', 'Hello', { stream_stopped: true })
+    );
+    await pause();
+    expect(stopButton()).toBeDisabled();
+    await addChunk(chat.instance, finalChunk('r1', [textItem('Hello', 'a')]));
+    await waitFor(() => expect(stopButtonCount()).toBe(0));
   });
 
   it('shows the response-stopped notice only once the host sends a complete_item marked stream_stopped', async () => {

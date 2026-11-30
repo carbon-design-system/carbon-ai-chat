@@ -213,7 +213,7 @@ describe('public legacy chunk lifecycle', () => {
     }
   });
 
-  it('keeps the latest explicit chunk cancellation setting until a terminal item clears the actual Stop control', async () => {
+  it('keeps the latest explicit chunk cancellation setting through a complete_item until final_response clears the actual Stop control', async () => {
     const stopName = 'Contract chunk metadata stop';
     const mount = await contractChat({
       openChatByDefault: true,
@@ -239,19 +239,23 @@ describe('public legacy chunk lifecycle', () => {
       expect(stop()).toBeDisabled();
       await addChunk(
         mount.instance,
-        partialText('metadata-chunk', 'text', 'D', { cancellable: true })
+        completeText('metadata-chunk', 'text', 'ABC')
+      );
+      expect(stop()).toBeDisabled();
+      await addChunk(
+        mount.instance,
+        partialText('metadata-chunk', 'more', 'D', { cancellable: true })
       );
       await waitFor(() => expect(stop()).toBeEnabled());
       await addChunk(
         mount.instance,
-        completeText('metadata-chunk', 'text', 'ABCD')
+        finalChunk('metadata-chunk', [
+          textItem('ABC', 'text'),
+          textItem('D', 'more'),
+        ])
       );
       await waitFor(() =>
         expect(allByRole('button', stopName)).toHaveLength(0)
-      );
-      await addChunk(
-        mount.instance,
-        finalChunk('metadata-chunk', [textItem('ABCD', 'text')])
       );
     } finally {
       await act(async () => mount.unmount());
