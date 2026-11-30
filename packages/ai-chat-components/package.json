@@ -32,6 +32,12 @@
     "provenance": true
   },
   "exports": {
+    "./es/components/*": {
+      "default": "./es/components/*"
+    },
+    "./es/globals/*": {
+      "default": "./es/globals/*"
+    },
     "./es": {
       "types": "./es/index.d.ts",
       "default": "./es/index.js"
@@ -41,7 +47,6 @@
       "default": "./es/react/index.js"
     },
     "./es/*": "./es/*",
-    "./es/globals/*": "./es/globals/*",
     "./scss/*": "./scss/*",
     "./custom-elements.json": "./custom-elements.json",
     "./package.json": "./package.json"
