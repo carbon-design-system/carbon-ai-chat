@@ -48,6 +48,9 @@ export interface LifecycleConfig extends ChatSDKLifecycleConfig {
    *
    * It's read when the chat starts, so changing it takes effect at the next mount. In 2.0.0
    * every chat reuses, and this setting is removed.
+   *
+   * @deprecated Removed in 2.0.0, where every chat keeps its conversation across a remount. Set it
+   * to `true` now to get that behavior on 1.x.
    */
   reuseInstance?: boolean;
 

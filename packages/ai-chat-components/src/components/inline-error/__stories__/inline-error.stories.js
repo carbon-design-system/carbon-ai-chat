@@ -41,7 +41,9 @@ export const Default = {
   render: (args) => html`
     <cds-aichat-inline-error
       icon-label=${ifDefined(args.iconLabel || undefined)}>
-      <cds-aichat-markdown remove-html>${args.text}</cds-aichat-markdown>
+      <cds-aichat-markdown
+        remove-html
+        .markdown=${args.text}></cds-aichat-markdown>
     </cds-aichat-inline-error>
   `,
 };
