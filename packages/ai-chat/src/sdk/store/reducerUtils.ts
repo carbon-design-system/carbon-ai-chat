@@ -54,6 +54,11 @@ import {
   streamItemID,
 } from '../utils/messageUtils';
 import { withChangedKeys } from '../utils/messageChanges';
+import {
+  collectNestedLocalIDs,
+  messageLocalItemIDs,
+  topLevelLocalIDsOf,
+} from '../utils/messageScans';
 
 import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
 
@@ -193,34 +198,6 @@ function applyLocalMessageUIState<
     };
   }
   return state;
-}
-
-/**
- * Walks the nested local-item IDs referenced by `localItem` (body, footer, items,
- * gridLocalMessageItemIDs) and adds every reachable local-item ID to `out`.
- */
-function collectNestedLocalIDs(
-  localItem: LocalMessageItem | undefined,
-  byID: ObjectMap<LocalMessageItem>,
-  out: Set<string>
-) {
-  if (!localItem) {
-    return;
-  }
-  const id = localItem.ui_state.id;
-  if (out.has(id)) {
-    return;
-  }
-  out.add(id);
-  const ui = localItem.ui_state;
-  const walk = (childID: string) =>
-    collectNestedLocalIDs(byID[childID], byID, out);
-  ui.bodyLocalMessageItemIDs?.forEach(walk);
-  ui.footerLocalMessageItemIDs?.forEach(walk);
-  ui.itemsLocalMessageItemIDs?.forEach(walk);
-  ui.gridLocalMessageItemIDs?.forEach((row) =>
-    row.forEach((cell) => cell.forEach(walk))
-  );
 }
 
 /**
@@ -444,13 +421,11 @@ function rebuildLocalItemsForUpsert(
   };
 
   // Capture the previous top-level local items for this message in order.
-  const prevTopLevelLocalIDs: string[] = [];
-  for (const localID of state.assistantMessageState.localMessageIDs) {
-    const localItem = state.allMessageItemsByID[localID];
-    if (localItem && localItem.fullMessageID === messageID) {
-      prevTopLevelLocalIDs.push(localID);
-    }
-  }
+  const prevTopLevelLocalIDs = topLevelLocalIDsOf(
+    state,
+    messageID,
+    'previous items'
+  ).filter((localID) => state.allMessageItemsByID[localID]);
   const prevTopLevelItems = prevTopLevelLocalIDs.map(
     (id) => state.allMessageItemsByID[id]
   );
@@ -520,9 +495,8 @@ function rebuildLocalItemsForUpsert(
     );
   }
   const removedLocalIDs: string[] = [];
-  for (const [localID, candidate] of Object.entries(
-    state.allMessageItemsByID
-  )) {
+  messageLocalItemIDs(state, messageID, 'orphans').forEach((localID) => {
+    const candidate = state.allMessageItemsByID[localID];
     if (
       candidate &&
       candidate.fullMessageID === messageID &&
@@ -531,7 +505,7 @@ function rebuildLocalItemsForUpsert(
       delete newLocalItemsByID[localID];
       removedLocalIDs.push(localID);
     }
-  }
+  });
 
   return {
     newLocalItemsByID,
@@ -884,7 +858,7 @@ function applyUpsertErrorState(
 ): ConversationState {
   const items = state.allMessageItemsByID;
   const changed: ObjectMap<LocalMessageItem> = {};
-  for (const id of state.assistantMessageState.localMessageIDs) {
+  for (const id of topLevelLocalIDsOf(state, messageID, 'error state')) {
     const local = items[id];
     if (
       local?.fullMessageID !== messageID ||
