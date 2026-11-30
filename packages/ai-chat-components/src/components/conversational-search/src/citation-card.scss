@@ -107,6 +107,11 @@
   justify-content: space-between;
   color: theme.$link-primary;
   gap: layout.$spacing-03;
+  // Hold the label row's height even when the card shows no label, or before
+  // the overflow check adds one. The carousel sizes every slide to the
+  // shortest card it measures, so a card that grows after that measurement
+  // gets cut off.
+  min-block-size: layout.$spacing-05;
   padding-block-start: layout.$spacing-05;
 }
 
