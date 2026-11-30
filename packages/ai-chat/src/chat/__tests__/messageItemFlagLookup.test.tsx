@@ -87,7 +87,8 @@ it("finds each item's flags as useMessageItemFlags does", async () => {
   // The state read here no longer lists the last message, so its plan differs
   // from the store's. A lookup that read the store's state instead would still
   // find flags for that message's items.
-  const droppedID = loaded.assistantMessageState.messageIDs.at(-1);
+  const { messageIDs } = loaded.assistantMessageState;
+  const droppedID = messageIDs[messageIDs.length - 1];
   const droppedLocalIDs = localIDs.filter(
     (localID) => loaded.allMessageItemsByID[localID].fullMessageID === droppedID
   );
