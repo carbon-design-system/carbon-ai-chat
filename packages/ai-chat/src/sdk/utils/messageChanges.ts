@@ -50,19 +50,33 @@ function versionOf(map: object): number {
   return version;
 }
 
-/** `{ ...map, ...changed }`, recorded as changing only the keys in `changed`. */
-function withChangedKeys<T>(
-  map: ObjectMap<T>,
-  changed: ObjectMap<T>
-): ObjectMap<T> {
-  const next = { ...map, ...changed };
-  changes.set(versionOf(next), {
-    base: versionOf(map),
-    keys: Object.keys(changed),
-  });
+/**
+ * Records `after` as `before` with only `keys` changed, added or removed. For a writer that built
+ * the new map itself; {@link withChangedKeys} builds it and records it in one step.
+ */
+function recordChangedKeys(
+  before: object,
+  after: object,
+  keys: readonly string[]
+): void {
+  changes.set(versionOf(after), { base: versionOf(before), keys });
   if (changes.size > KEPT_CHANGES) {
     changes.delete(changes.keys().next().value);
   }
+}
+
+/**
+ * `{ ...map, ...changed }` without the keys in `removed`, recorded as changing only the keys in
+ * `changed` and `removed`.
+ */
+function withChangedKeys<T>(
+  map: ObjectMap<T>,
+  changed: ObjectMap<T>,
+  removed: readonly string[] = []
+): ObjectMap<T> {
+  const next = { ...map, ...changed };
+  removed.forEach((key) => delete next[key]);
+  recordChangedKeys(map, next, [...Object.keys(changed), ...removed]);
   return next;
 }
 
@@ -161,5 +175,10 @@ function localIDsByMessage(
   return index ?? undefined;
 }
 
-export { changedMessageIDs, localIDsByMessage, withChangedKeys };
+export {
+  changedMessageIDs,
+  localIDsByMessage,
+  recordChangedKeys,
+  withChangedKeys,
+};
 export type { MessageSlices };
