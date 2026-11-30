@@ -196,6 +196,9 @@ async function openChat(config: Partial<PublicConfig> = {}) {
 /** A chat from `openChat`. */
 type ChunkChat = Awaited<ReturnType<typeof openChat>>;
 
+/** The stop button's name, for chunk cases that check whether it's enabled. */
+const CHUNK_STOP = 'Contract chunk stop';
+
 // @covers instance.messaging.addMessageChunk export.aiChatEntry.PageObjectId
 describe('the stop control during a chunk stream', () => {
   contractSetup();
@@ -267,8 +270,11 @@ describe('the stop control during a chunk stream', () => {
   });
 
   it('never shows the stop control for a reply with no cancellable item, across its complete_items', async () => {
-    const chat = await openChat();
-    const { sent } = await startSend(chat.sender, 'hello');
+    const chat = await openChat({
+      strings: { input_stopResponse: CHUNK_STOP },
+    });
+    const started = await startSend(chat.sender, 'hello');
+    const { sent } = started;
     await addChunk(chat.instance, partialText('r1', 'a', 'Hello'));
     await pause();
     expect(sendControlShown()).toBe(true);
@@ -289,6 +295,13 @@ describe('the stop control during a chunk stream', () => {
     );
     await pause();
     expect(sendControlShown()).toBe(true);
+    await finishSend(started);
+    await startSend(chat.sender, 'again');
+    await addChunk(
+      chat.instance,
+      partialText('r2', 'a', 'Hi', { cancellable: true })
+    );
+    await waitFor(() => expect(byRole('button', CHUNK_STOP)).toBeEnabled());
   });
 
   it('gives the send button back when the send fails mid-stream', async () => {
@@ -345,9 +358,12 @@ describe('the stop control during a chunk stream', () => {
       },
     ],
   ])(
-    'gives the send button back when %s ends a reply past a complete_item',
+    'gives the send button back when %s ends a reply past a complete_item, and releases its cancellable: false',
     async (_title, end) => {
-      const chat = await openChat({ onError: ignore });
+      const chat = await openChat({
+        onError: ignore,
+        strings: { input_stopResponse: CHUNK_STOP },
+      });
       const started = await startSend(chat.sender, 'hello');
       await addChunk(
         chat.instance,
@@ -357,8 +373,19 @@ describe('the stop control during a chunk stream', () => {
       await addChunk(chat.instance, completeText('r1', 'a', 'Hello'));
       await pause();
       expect(stopControlShown()).toBe(true);
+      await addChunk(
+        chat.instance,
+        partialText('r1', 'b', 'More', { cancellable: false })
+      );
+      await waitFor(() => expect(byRole('button', CHUNK_STOP)).toBeDisabled());
       await act(() => end(chat, started));
       await waitFor(() => expect(sendControlShown()).toBe(true));
+      await startSend(chat.sender, 'again');
+      await addChunk(
+        chat.instance,
+        partialText('r2', 'a', 'Hi', { cancellable: true })
+      );
+      await waitFor(() => expect(byRole('button', CHUNK_STOP)).toBeEnabled());
     }
   );
 });
