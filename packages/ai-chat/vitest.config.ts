@@ -71,8 +71,10 @@ export default defineConfig({
     // tests were written for Jest, which keeps them, so keep them here too.
     clearMocks: false,
     // Jest printed each-table values in full. Vitest truncates them at 40
-    // characters by default, in titles and assertion messages.
+    // characters by default, in assertion messages and, separately, in
+    // titles.
     chaiConfig: { truncateThreshold: 0 },
+    taskTitleValueFormatTruncate: 0,
     // Fake what Jest's modern timers faked, except process.nextTick: the forks
     // pool cannot fake it, and no code under test calls it.
     fakeTimers: {

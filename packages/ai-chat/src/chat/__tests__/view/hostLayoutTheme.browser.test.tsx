@@ -137,7 +137,11 @@ async function themeAction(instance: ChatInstance): Promise<Locator> {
     },
   };
   await act(() => instance.messaging.addMessage(response));
-  const action = page.getByRole('button', { name: THEME_ACTION });
+  // The button's name repeats the label: its text plus its icon's label.
+  const action = page.getByRole('button', {
+    name: THEME_ACTION,
+    exact: false,
+  });
   await expect.element(action).toBeVisible();
   await expect
     .poll(() => paintedBackground(action))
