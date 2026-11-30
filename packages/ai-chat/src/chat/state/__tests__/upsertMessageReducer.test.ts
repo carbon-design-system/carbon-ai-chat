@@ -35,6 +35,7 @@ import { PublicStateService } from '../../../sdk/services/PublicStateService';
 import type { ServiceManager } from '../../../sdk/services/ServiceManager';
 import { MessageState } from '../../../types/config/MessagingConfig';
 import type { LocalMessageItem } from '../../../types/messaging/LocalMessageItem';
+import { changedMessageIDs } from '../../../sdk/utils/messageChanges';
 
 import { VIEW_STATE_ALL_CLOSED, viewHalfOf } from '..';
 
@@ -234,6 +235,15 @@ describe('[UPSERT_MESSAGE] full path', () => {
     });
   }
 
+  function slicesOf(state: AppState) {
+    return {
+      messageIDs: state.assistantMessageState.messageIDs,
+      localMessageIDs: state.assistantMessageState.localMessageIDs,
+      allMessagesByID: state.allMessagesByID,
+      allMessageItemsByID: state.allMessageItemsByID,
+    };
+  }
+
   function localIDList() {
     return (store.getState() as AppState).assistantMessageState.localMessageIDs;
   }
@@ -371,8 +381,13 @@ describe('[UPSERT_MESSAGE] full path', () => {
   });
 
   it('records an error-state upsert', () => {
+    const before = store.getState() as AppState;
     upsert(makeTextResponse('m1', ['one failed'], ['a']), true);
     const state = store.getState() as AppState;
+    // Recorded, not copied whole: the public state compares only m1.
+    expect(changedMessageIDs(slicesOf(before), slicesOf(state))).toEqual(
+      new Set(['m1'])
+    );
     const m1Local =
       state.allMessageItemsByID[state.assistantMessageState.localMessageIDs[0]];
     expect(m1Local.ui_state.upsertError).toBe(true);

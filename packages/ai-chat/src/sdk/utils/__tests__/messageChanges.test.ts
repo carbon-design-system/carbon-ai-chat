@@ -46,14 +46,11 @@ function slices(): MessageSlices {
 describe('changedMessageIDs', () => {
   it('reports the message of a local item a write removed', () => {
     const before = slices();
-    const after = {
-      ...before,
-      allMessageItemsByID: withChangedKeys(before.allMessageItemsByID, {}, [
-        'nested',
-      ]),
-    };
+    const items = { ...before.allMessageItemsByID };
+    delete items.nested;
+    recordChangedKeys(before.allMessageItemsByID, items, ['nested']);
+    const after = { ...before, allMessageItemsByID: items };
 
-    expect(after.allMessageItemsByID).not.toHaveProperty('nested');
     expect(changedMessageIDs(before, after)).toEqual(new Set(['m2']));
   });
 

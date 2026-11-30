@@ -9,9 +9,10 @@
 
 /**
  * Which messages a store write changed, so the public projections rebuild only those. A writer that
- * knows which keys it replaced builds the new map with {@link withChangedKeys}. A reader holding
- * two versions of the message slices asks {@link changedMessageIDs}, and gets `undefined` when no
- * record links them, so it compares every message as before.
+ * knows which keys it replaced builds the new map with {@link withChangedKeys}, or records a map it
+ * built itself, removals included, with {@link recordChangedKeys}. A reader holding two versions of
+ * the message slices asks {@link changedMessageIDs}, and gets `undefined` when no record links
+ * them, so it compares every message as before.
  */
 
 import type { LocalMessageItem } from '../../types/messaging/LocalMessageItem';
@@ -65,18 +66,13 @@ function recordChangedKeys(
   }
 }
 
-/**
- * `{ ...map, ...changed }` without the keys in `removed`, recorded as changing only the keys in
- * `changed` and `removed`.
- */
+/** `{ ...map, ...changed }`, recorded as changing only the keys in `changed`. */
 function withChangedKeys<T>(
   map: ObjectMap<T>,
-  changed: ObjectMap<T>,
-  removed: readonly string[] = []
+  changed: ObjectMap<T>
 ): ObjectMap<T> {
   const next = { ...map, ...changed };
-  removed.forEach((key) => delete next[key]);
-  recordChangedKeys(map, next, [...Object.keys(changed), ...removed]);
+  recordChangedKeys(map, next, Object.keys(changed));
   return next;
 }
 
