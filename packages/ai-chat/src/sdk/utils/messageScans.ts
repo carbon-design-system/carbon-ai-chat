@@ -103,8 +103,9 @@ function topLevelLocalIDsOf(
 }
 
 /**
- * The IDs of a message's local items, nested ones included: those reachable from its listed
- * top-level items. When the list's index can't answer, every stored item of the message.
+ * The IDs of a message's local items, nested ones included: its listed top-level keys and what
+ * they reach. Callers look each one up, so an ID with no stored item is harmless. When the list's
+ * index can't answer, every stored item of the message.
  *
  * @param state The slices to read.
  * @param messageID The message's ID.
@@ -120,9 +121,12 @@ function messageLocalItemIDs(
   const index = localIDsByMessage(localMessageIDs, byID);
   const localIDs = new Set<string>();
   if (index) {
-    (index.get(messageID) ?? []).forEach((localID) =>
-      collectNestedLocalIDs(byID[localID], byID, localIDs)
-    );
+    // A listed item's store key can differ from its `ui_state.id` (a chunk item without a stream
+    // ID), so each listed key is added as well as what it reaches.
+    (index.get(messageID) ?? []).forEach((localID) => {
+      collectNestedLocalIDs(byID[localID], byID, localIDs);
+      localIDs.add(localID);
+    });
     reportScan(scan, localIDs.size);
     return localIDs;
   }

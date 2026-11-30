@@ -107,6 +107,34 @@ describe('messageLocalItemIDs', () => {
   });
 });
 
+describe('a listed item stored under a key other than its own ID', () => {
+  // A chunk item without a stream ID is stored under the message's no-stream-id key.
+  function keyed(missingListed: boolean): AppStateMessages {
+    const slices = state(missingListed);
+    const { b, ...items } = slices.allMessageItemsByID;
+    const chunkKey = 'm1-__no_stream_id__';
+    const order = slices.assistantMessageState.localMessageIDs.map((id) =>
+      id === 'b' ? chunkKey : id
+    );
+    return {
+      ...slices,
+      allMessageItemsByID: { ...items, [chunkKey]: b },
+      assistantMessageState: {
+        ...slices.assistantMessageState,
+        localMessageIDs: order,
+      },
+    } as AppStateMessages;
+  }
+
+  it.each([false, true])(
+    'is found by its key (a listed item missing: %s)',
+    (missingListed) => {
+      const found = messageLocalItemIDs(keyed(missingListed), 'm1', 'test');
+      expect(found).toContain('m1-__no_stream_id__');
+    }
+  );
+});
+
 describe('planStateMessageItems for one message', () => {
   it.each([false, true])(
     'plans what the whole plan has for that message (a listed item missing: %s)',

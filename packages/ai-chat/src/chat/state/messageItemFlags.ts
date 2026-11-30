@@ -80,8 +80,9 @@ const flaggedByMessage = new WeakMap<
 >();
 
 /**
- * The flagged item IDs of each message. Streamed writes leave the flags as they are, so a stream
- * builds this once, not on every write.
+ * The flagged item IDs of each message, built once per flags object. A stream whose items have no
+ * flags yet leaves the flags as they are, so it builds this once. A write that changes the flags,
+ * such as one rebuilding an item that was already announced, builds it again on the next write.
  */
 function flaggedIndexOf(flags: ItemFlags) {
   let index = flaggedByMessage.get(flags);

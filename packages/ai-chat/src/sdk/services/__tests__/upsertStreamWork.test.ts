@@ -188,7 +188,19 @@ describe('the scans for one streamed upsert', () => {
     const short = await scansForOneUpsert(10);
     const long = await scansForOneUpsert(1000);
 
-    expect(Object.keys(short).length).toBeGreaterThan(0);
+    // Every scan the write runs reports, so one left walking the transcript can't hide. The
+    // pause filter runs only for a message held behind a pause, which this write isn't.
+    expect(Object.keys(short).sort()).toEqual(
+      [
+        'error state',
+        'event capture',
+        'fan-out',
+        'orphans',
+        'previous items',
+        'snapshot refs',
+        'undrawable report',
+      ].sort()
+    );
     expect(long).toEqual(short);
   });
 });

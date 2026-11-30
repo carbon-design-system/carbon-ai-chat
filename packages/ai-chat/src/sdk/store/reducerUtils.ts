@@ -550,6 +550,14 @@ function keepStreamedItemsOnly(
         if (itemIDsInNewMessage.includes(itemID)) {
           existingItemIDs.push(itemID);
         } else {
+          // The items nested in it go too, so none is left that no listed item reaches.
+          const nested = new Set<string>();
+          collectNestedLocalIDs(
+            state.allMessageItemsByID[itemID],
+            state.allMessageItemsByID,
+            nested
+          );
+          nested.forEach((localID) => delete newAllMessageItemsByID[localID]);
           delete newAllMessageItemsByID[itemID];
         }
       }
