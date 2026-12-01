@@ -11,10 +11,41 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { litStyleLoader } from '@mordech/vite-lit-loader';
 import { playwright } from '@vitest/browser-playwright';
+import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { browserCommands } from './src/__tests__/browser/commands';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
+
+// The React interop test checks which files its runtimes resolve to. Node's
+// `require.resolve` ignores this config's aliases and `browser` condition, so
+// the test asks Vite's resolver through this module instead.
+const interopResolutionsId = 'virtual:caic-interop-resolutions';
+const interopResolutions: Plugin = {
+  name: 'caic-interop-resolutions',
+  resolveId(id) {
+    return id === interopResolutionsId ? `\0${id}` : undefined;
+  },
+  async load(id) {
+    if (id !== `\0${interopResolutionsId}`) {
+      return undefined;
+    }
+    const importer = path.resolve(
+      here,
+      'src/react/__tests__/web-component-interop.test.tsx'
+    );
+    const resolved: Record<string, string | undefined> = {};
+    for (const specifier of [
+      'react',
+      'react-dom',
+      'react/jsx-runtime',
+      '@lit/react',
+    ]) {
+      resolved[specifier] = (await this.resolve(specifier, importer))?.id;
+    }
+    return `export default ${JSON.stringify(resolved)};`;
+  },
+};
 const unit = ['**/*.test.ts', '**/*.test.tsx', '**/*.test.js', '**/*.test.jsx'];
 // The happy-dom project's exclude hands each browser test here, from the same
 // folders, so a test file runs in exactly one project.
@@ -32,7 +63,7 @@ const browsers =
 
 export default defineConfig({
   // `*.scss?lit` imports compile to Lit `CSSResult`s, as the build does.
-  plugins: [litStyleLoader()],
+  plugins: [litStyleLoader(), interopResolutions],
   css: {
     preprocessorOptions: {
       scss: {
