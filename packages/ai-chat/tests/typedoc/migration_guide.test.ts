@@ -24,7 +24,8 @@ import {
 } from '../../docs/typedoc/migrationGuideCore';
 
 /** The generated Markdown for one entry: its heading, table, and summary. */
-const header = (built: any) => topicParts([built])[0].markdown;
+const header = (built: any) =>
+  (topicParts([built])[0] as { markdown: string }).markdown;
 
 const TOPICS = ['removals', 'events', 'slots', 'theming', 'input'];
 
