@@ -1,5 +1,3 @@
-// @vitest-environment jsdom
-// happy-dom 21 does not retarget event.target out of shadow roots, which the chat's React handlers need.
 /*
  *  Copyright IBM Corp. 2026
  *

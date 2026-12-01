@@ -1,5 +1,3 @@
-// @vitest-environment jsdom
-// happy-dom 21 fires no slotchange when a slot is inserted over existing children, so cds-date-picker never creates its calendar.
 /*
  *  Copyright IBM Corp. 2026
  *

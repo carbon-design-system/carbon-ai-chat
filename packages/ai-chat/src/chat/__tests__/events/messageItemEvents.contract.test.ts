@@ -1,5 +1,3 @@
-// @vitest-environment jsdom
-// happy-dom 21 does not retarget event.target out of shadow roots, which the chat's React handlers need.
 /*
  *  Copyright IBM Corp. 2026
  *
@@ -74,8 +72,8 @@ function ancestors(node: Node): Node[] {
  * nearest ancestor with it.
  *
  * The chat draws the positive and the negative details form at once, and in
- * jsdom nothing marks the closed one hidden (a stylesheet class hides it, and
- * the thumbs buttons name no form they control), so a test reaches a form
+ * happy-dom nothing marks the closed one hidden (a stylesheet class hides it,
+ * and the thumbs buttons name no form they control), so a test reaches a form
  * through a category name that only that form shows.
  */
 function inFormWith(role: string, name: string, category: string): HTMLElement {
