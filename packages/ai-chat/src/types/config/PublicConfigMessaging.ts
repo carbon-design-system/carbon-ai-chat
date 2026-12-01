@@ -8,16 +8,18 @@
  */
 
 import { ChatInstance } from '../instance/ChatInstance';
+import type { ChatSDKConfigMessaging } from './ChatSDKConfigMessaging';
 import { CustomSendMessageOptions } from './MessagingConfig';
 import { MessageRequest } from '../messaging/Messages';
 import { HistoryItem } from '../messaging/History';
 
 /**
- * Config options for controlling messaging.
+ * Config options for controlling messaging. It extends {@link ChatSDKConfigMessaging} with the two
+ * settings that control the prebuilt chat's loading indicator and stop button.
  *
  * @category Config
  */
-export interface PublicConfigMessaging {
+export interface PublicConfigMessaging extends ChatSDKConfigMessaging<ChatInstance> {
   /**
    * Indicates if Carbon AI Chat should make a request for the welcome message when a new conversation begins. If this is
    * true, then Carbon AI Chat will start with an empty conversation.
@@ -32,17 +34,12 @@ export interface PublicConfigMessaging {
    * If no response arrives in this window, the chat shows an error and sends an abort signal to
    * {@link PublicConfigMessaging.customSendMessage}. Calling {@link ChatInstanceMessaging.addMessage},
    * {@link ChatInstanceMessaging.addMessageChunk}, or {@link ChatInstanceMessaging.upsertMessage} ends this timeout window.
+   *
+   * @deprecated Unchanged on 1.x. In 2.0.0 the chat no longer times out a request, and this setting is removed. Time
+   * the request in your {@link PublicConfigMessaging.customSendMessage} and reject its promise. To switch now, set this
+   * to `0`.
    */
   messageTimeoutSecs?: number;
-
-  /**
-   * Controls how long AI chat should wait before showing the loading indicator, in seconds. The default is 4 seconds.
-   * If set to 0, the chat will never show the loading indicator on its own. This is tied to either
-   * {@link ChatInstanceMessaging.addMessage} or {@link ChatInstanceMessaging.addMessageChunk} being called after this
-   * message was sent. If neither of those methods are called with in the window defined here, the loading indicator
-   * will be shown.
-   */
-  messageLoadingIndicatorTimeoutSecs?: number;
 
   /**
    * A callback for Carbon AI Chat to use to send messages to your assistant.
@@ -52,6 +49,12 @@ export interface PublicConfigMessaging {
    * sent when the previous is still processing. If the Promise rejects, an error indicator will be displayed next to the user's message.
    *
    * If the request takes longer than PublicConfigMessaging.messageTimeoutSecs than the AbortSignal will be sent.
+   *
+   * Without it, every send fails, the welcome request included. The message shows as failed,
+   * {@link PublicConfig.onError} reports a message communication error, and {@link ChatInstance.send} rejects with
+   * an error that names this field.
+   *
+   * Returning nothing instead of a promise is deprecated. 2.0.0 requires a promise.
    */
   customSendMessage?: (
     request: MessageRequest,
@@ -68,6 +71,20 @@ export interface PublicConfigMessaging {
   customLoadHistory?: (instance: ChatInstance) => Promise<HistoryItem[]>;
 
   /**
+   * Controls how long AI chat should wait before showing the loading indicator, in seconds. The default is 4 seconds.
+   * If set to 0, the chat will never show the loading indicator on its own. This is tied to either
+   * {@link ChatInstanceMessaging.addMessage} or {@link ChatInstanceMessaging.addMessageChunk} being called after this
+   * message was sent. If neither of those methods are called with in the window defined here, the loading indicator
+   * will be shown.
+   *
+   * @deprecated Unchanged on 1.x. In 2.0.0 the chat no longer shows the loading indicator on its own, and this setting
+   * is removed. Drive the indicator with {@link ChatInstance.updateIsMessageLoadingCounter}, or read
+   * `instance.state.get().status`, which is `'submitted'` while the chat waits for a reply. To switch now, set this
+   * to `0`.
+   */
+  messageLoadingIndicatorTimeoutSecs?: number;
+
+  /**
    * Controls when the stop streaming button becomes visible during message streaming.
    *
    * This setting is independent of how you deliver the response — it is applied when
@@ -75,7 +92,9 @@ export interface PublicConfigMessaging {
    *
    * Without it, the two flows reach the same result by their own route.
    * {@link ChatInstanceMessaging.addMessageChunk} shows the button on the first partial
-   * chunk marked `cancellable`. {@link ChatInstanceMessaging.upsertMessage} shows it on
+   * chunk marked `cancellable`, and hides it at the response's
+   * {@link FinalResponseChunk | `final_response` chunk}.
+   * {@link ChatInstanceMessaging.upsertMessage} shows it on
    * the first upsert recorded as {@link MessageState.STREAMING} whose message carries
    * `streaming_metadata.cancellable`, and hides it once that message reaches
    * {@link MessageState.COMPLETE} or {@link MessageState.ERROR}.

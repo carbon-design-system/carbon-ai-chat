@@ -17,7 +17,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { ResponseUserProfile } from '../../types/messaging/Messages';
 import { applyDynamicStyles, clearDynamicStyles } from '../utils/cspStyleUtils';
-import { useSelector } from '../hooks/useSelector';
+import { useSharedSelector } from '../hooks/useSharedSelector';
 import { AppState } from '../../types/state/AppState';
 
 interface ResponseUserAvatarProps {
@@ -39,12 +39,16 @@ interface ResponseUserAvatarProps {
 
 const UserAvatar = carbonIconToReact(UserAvatar32);
 
+/** The avatar's label, shared by every human agent's reply. */
+const selectHumanAgentAvatarLabel = (state: AppState) =>
+  state.languagePack.agent_ariaHumanAgentAvatar;
+
 function ResponseUserAvatar(props: ResponseUserAvatarProps) {
   const { responseUserProfile, width, height } = props;
   // Subscribe only to the single string this avatar renders, so it re-renders
   // only when that string changes — not on any language-pack edit.
-  const agentAriaHumanAgentAvatar = useSelector(
-    (state: AppState) => state.languagePack.agent_ariaHumanAgentAvatar
+  const agentAriaHumanAgentAvatar = useSharedSelector(
+    selectHumanAgentAvatarLabel
   );
   const agentName = responseUserProfile?.nickname;
   const avatarUrl = responseUserProfile?.profile_picture_url;

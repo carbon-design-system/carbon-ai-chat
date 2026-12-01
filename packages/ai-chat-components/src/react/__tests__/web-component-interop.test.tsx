@@ -203,12 +203,12 @@ describe.each(modes)('native Lit interop (StrictMode=%s)', (isStrict) => {
   });
 
   test('replaces/removes custom and native DOM handlers without duplicates, and honors cancellation', async () => {
-    const first = jest.fn((event: CustomEvent<InteropDetail>) =>
+    const first = vi.fn((event: CustomEvent<InteropDetail>) =>
       event.preventDefault()
     );
-    const second = jest.fn((_event: CustomEvent<InteropDetail>) => {});
-    const nativeFirst = jest.fn((_event: MouseEvent) => {});
-    const nativeSecond = jest.fn((_event: MouseEvent) => {});
+    const second = vi.fn((_event: CustomEvent<InteropDetail>) => {});
+    const nativeFirst = vi.fn((_event: MouseEvent) => {});
+    const nativeSecond = vi.fn((_event: MouseEvent) => {});
     await render(
       strict(
         React.createElement(NativeInterop, {
@@ -272,8 +272,8 @@ describe.each(modes)('native Lit interop (StrictMode=%s)', (isStrict) => {
   });
 
   test('replaces and removes native host click handlers exactly once', async () => {
-    const first = jest.fn();
-    const second = jest.fn();
+    const first = vi.fn();
+    const second = vi.fn();
     await render(
       strict(React.createElement(NativeInterop, { onClick: first }), isStrict)
     );
@@ -303,7 +303,7 @@ describe.each(modes)('native Lit interop (StrictMode=%s)', (isStrict) => {
 
   test('forwards callback refs to the concrete element and clears changed refs and unmounted refs', async () => {
     const objects = React.createRef<InteropElement>();
-    const callback = jest.fn((_host: InteropElement | null) => {});
+    const callback = vi.fn((_host: InteropElement | null) => {});
     await render(
       strict(React.createElement(NativeInterop, { ref: objects }), isStrict)
     );
@@ -361,7 +361,7 @@ describe.each(modes)('exported wrappers (StrictMode=%s)', (isStrict) => {
         status: FileStatusValue.EDIT,
       },
     ];
-    const onFileRemove = jest.fn();
+    const onFileRemove = vi.fn();
     const ref = React.createRef<FileUploadsElement>();
     await renderWrapper(
       React.createElement(FileUploads, { ref, uploads: first, onFileRemove })
@@ -425,7 +425,7 @@ describe.each(modes)('exported wrappers (StrictMode=%s)', (isStrict) => {
     };
     const extensions: never[] = [];
     const ref = React.createRef<PromptLineElement>();
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     await renderWrapper(
       React.createElement(PromptLine, {
         ref,
@@ -491,7 +491,7 @@ describe.each(modes)('exported wrappers (StrictMode=%s)', (isStrict) => {
 
   test('exported conversational search keeps controlled state and emits one callback per actual toggle', async () => {
     const ref = React.createRef<ConversationalSearchElement>();
-    const onCitationsToggle = jest.fn();
+    const onCitationsToggle = vi.fn();
     const view = (open: boolean) =>
       React.createElement(
         ConversationalSearchShell,

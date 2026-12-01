@@ -8,8 +8,8 @@
  */
 
 import { compute } from 'compute-scroll-into-view';
-import { memoizeFunction } from './memoizerUtils';
-import type { KeyboardEvent as ReactKeyboardEvent, RefObject } from 'react';
+import { memoizeFunction } from '../../sdk/utils/memoizerUtils';
+import type { RefObject } from 'react';
 import { tabbable } from 'tabbable';
 import { setVarsForSelector } from '@carbon/ai-chat-components/es/globals/utils/dynamic-css-var-sheet.js';
 
@@ -122,15 +122,40 @@ function getScrollbarWidth(): number {
  *
  * @param element The element to move focus to.
  * @param preventScroll Indicates if scrolling should be prevented as a result of the focus change.
+ * @returns True when focus is on the element or inside it afterward, and false otherwise. A shadow host that
+ * delegates focus, such as a Carbon button, counts as focused when its inner control has focus.
  */
-function doFocus(element: HTMLElement | SVGElement, preventScroll = false) {
-  if (
-    element &&
-    getDeepActiveElement() !== element &&
-    tabbable(element, { getShadowRoot: true })
-  ) {
-    element.focus({ preventScroll });
+function doFocus(
+  element: HTMLElement | SVGElement,
+  preventScroll = false
+): boolean {
+  if (!element) {
+    return false;
   }
+  if (getDeepActiveElement() === element) {
+    return true;
+  }
+  if (!tabbable(element, { getShadowRoot: true })) {
+    return false;
+  }
+  element.focus({ preventScroll });
+  return isFocusWithin(element);
+}
+
+/**
+ * Checks whether the focused element is the given element or a descendant of it, crossing shadow roots to their
+ * hosts.
+ */
+function isFocusWithin(element: Element): boolean {
+  let node: Node | null = getDeepActiveElement();
+  while (node) {
+    if (node === element) {
+      return true;
+    }
+    const parent: Node | null = node.parentNode;
+    node = parent instanceof ShadowRoot ? parent.host : parent;
+  }
+  return false;
 }
 
 /**
@@ -210,39 +235,6 @@ function focusOnFirstFocusableElement(
     return true;
   }
   return false;
-}
-
-/**
- * Determines if the given keyboard event represent a press of the enter key. This will exclude the key when pressed
- * as part of IME composing and it will also exclude the key if there are any modifier keys that are pressed at the same
- * time. This function supports both the built-in typescript KeyboardEvent type and the React version (which is
- * missing some properties).
- */
-function isEnterKey(event: ReactKeyboardEvent | KeyboardEvent) {
-  if (event.key === 'Enter' && !hasModifiers(event)) {
-    // Users using IMEs could be making a word selection when they hit enter. This check will prevent the user’s
-    // message from being sent prematurely.
-    return !((event as KeyboardEvent).isComposing || event.keyCode === 229);
-  }
-  return false;
-}
-
-/**
- * Determines if the given keyboard event has any modifier keys pressed.
- */
-function hasModifiers(event: ReactKeyboardEvent | KeyboardEvent) {
-  return event.shiftKey || event.altKey || event.metaKey || event.ctrlKey;
-}
-
-/**
- * Returns the "scrollBottom" value for the given element. This is similar to "scrollTop" except that it represents
- * the distance the element has been scrolled from the bottom.
- */
-function getScrollBottom(element: HTMLElement) {
-  if (element) {
-    return element.scrollHeight - element.offsetHeight - element.scrollTop;
-  }
-  return 0;
 }
 
 /**
@@ -439,13 +431,7 @@ export {
   doFocus,
   doFocusRef,
   isElement,
-  isTextNode,
-  isInputNode,
-  isTextAreaNode,
-  isImageNode,
   focusOnFirstFocusableElement,
-  isEnterKey,
-  getScrollBottom,
   getDeepActiveElement,
   nodeToText,
   isDirectionRTL,

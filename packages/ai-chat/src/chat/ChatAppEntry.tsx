@@ -7,29 +7,20 @@
  *  @license
  */
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { AppProviders } from './AppProviders';
-import { ServiceManager } from './services/ServiceManager';
-import {
-  attachUserDefinedResponseHandlers,
-  attachCustomFooterHandler,
-  attachCustomRequestFooterHandler,
-} from './utils/chatBoot';
+import React, { useEffect, useMemo, useRef } from 'react';
+import { ChatContext } from './contexts/ChatContext';
+import { ServiceManager } from '../sdk/services/ServiceManager';
+import type { ChatMountState } from './services/chatMountState';
+import type { ExtensionHosts } from './services/extensionHosts';
 import { UserDefinedResponsePortalsContainer } from './components/portals/UserDefinedResponsePortalsContainer';
-import {
-  CustomFooterSlotState,
-  CustomFooterPortalsContainer,
-} from './components/portals/CustomFooterPortalsContainer';
-import {
-  CustomRequestFooterSlotState,
-  CustomRequestFooterPortalsContainer,
-} from './components/portals/CustomRequestFooterPortalsContainer';
+import { CustomFooterPortalsContainer } from './components/portals/CustomFooterPortalsContainer';
+import { CustomRequestFooterPortalsContainer } from './components/portals/CustomRequestFooterPortalsContainer';
 import { WriteableElementsPortalsContainer } from './components/portals/WriteableElementsPortalsContainer';
 import { LightDomPortalsContainer } from './components/portals/LightDomPortalsContainer';
 import { InputNodePortalsContainer } from './components/portals/InputNodePortalsContainer';
+import { AutocompleteContentAdapter } from './components/input/AutocompleteContentAdapter';
 
 import {
-  RenderUserDefinedState,
   RenderUserDefinedResponse,
   RenderUserDefinedInputNode,
   RenderCustomMessageFooter,
@@ -37,7 +28,6 @@ import {
   RenderWriteableElementResponse,
 } from '../types/component/ChatContainer';
 import { ChatInstance } from '../types/instance/ChatInstance';
-import { Dimension } from '../types/utilities/Dimension';
 import AppShell from './AppShell';
 
 /**
@@ -49,14 +39,13 @@ import AppShell from './AppShell';
  */
 interface ChatAppEntryProps {
   serviceManager: ServiceManager;
+  viewState: ChatMountState;
   instance: ChatInstance;
-  windowSize: Dimension;
+  hosts: ExtensionHosts;
   /** False until `onBeforeRender` settles. Nothing renders before then. */
   renderReady: boolean;
   /** True once the store holds the chat's initial view. */
   initialViewReady: boolean;
-  /** Called once the slot trackers listen, before `onBeforeRender` runs. */
-  onListenersReady: () => void;
   /** Called after the commit that renders the initial view. */
   onInitialViewCommitted: () => void;
   renderUserDefinedResponse?: RenderUserDefinedResponse;
@@ -67,22 +56,11 @@ interface ChatAppEntryProps {
   removeEmptyUserDefinedResponseHost?: boolean;
   /** Removes empty custom-message-footer hosts for web-component callbacks. */
   removeEmptyCustomMessageFooterHost?: boolean;
-  /**
-   * Stable live check owned by the container: returns true when the host has
-   * set a `renderCustomRequestFooter` callback. ORed with the ref-based check
-   * so a web-component host whose property reaches the element before the
-   * React commit still gates the tracker correctly.
-   */
-  isCustomRequestFooterEnabled?: () => boolean;
   renderWriteableElements?: RenderWriteableElementResponse;
-  /** The page-level element whose light DOM holds portal hosts for extension content. */
-  chatWrapper?: HTMLElement;
 }
 
 /**
- * Renders a chat whose services `cds-aichat-container` has already started. It
- * collects extension slots from the instance, then renders the app shell once
- * the host's `onBeforeRender` has settled.
+ * Renders retained content and the shell after the container finishes before-render.
  *
  * Re-render boundary (important): the store-driven heavy tree (`AppShell` and
  * everything it renders) must never receive raw host render-props. Hosts that
@@ -92,15 +70,15 @@ interface ChatAppEntryProps {
  * signals computed here (e.g. `writeableElementsPresentKeys`). The raw host
  * render-props (`renderUserDefinedResponse`, `renderCustomMessageFooter`, and the
  * `renderWriteableElements` node map) flow only to their isolated, individually
- * memoized portal siblings of `AppShell` below — those re-render independently.
+ * memoized portal siblings of `AppShell` — those re-render independently.
  */
 function ChatAppEntry({
   serviceManager,
+  viewState,
   instance,
-  windowSize,
+  hosts,
   renderReady,
   initialViewReady,
-  onListenersReady,
   onInitialViewCommitted,
   renderUserDefinedResponse,
   renderUserDefinedInputNode,
@@ -108,60 +86,19 @@ function ChatAppEntry({
   renderCustomRequestFooter,
   removeEmptyUserDefinedResponseHost,
   removeEmptyCustomMessageFooterHost,
-  isCustomRequestFooterEnabled,
   renderWriteableElements,
-  chatWrapper,
 }: ChatAppEntryProps) {
-  const [userDefinedResponseEventsBySlot, setUserDefinedResponseEventsBySlot] =
-    useState<Record<string, RenderUserDefinedState>>({});
-
-  const [customFooterSlotsByName, setCustomFooterSlotsByName] = useState<
-    Record<string, CustomFooterSlotState>
-  >({});
-
-  const [customRequestFooterSlotsByName, setCustomRequestFooterSlotsByName] =
-    useState<Record<string, CustomRequestFooterSlotState>>({});
-
-  // The trackers subscribe once, but this prop can arrive later — behind a
-  // feature flag, or with async config. The handler reads the ref on each
-  // event so a late arrival still gets footers.
-  const renderCustomRequestFooterRef = useRef(renderCustomRequestFooter);
-  renderCustomRequestFooterRef.current = renderCustomRequestFooter;
-  const isCustomRequestFooterEnabledRef = useRef(isCustomRequestFooterEnabled);
-  isCustomRequestFooterEnabledRef.current = isCustomRequestFooterEnabled;
-
-  const onListenersReadyRef = useRef(onListenersReady);
-  onListenersReadyRef.current = onListenersReady;
   const onInitialViewCommittedRef = useRef(onInitialViewCommitted);
   onInitialViewCommittedRef.current = onInitialViewCommitted;
 
-  // Subscribes before the host's onBeforeRender runs, so content that callback
-  // emits is already collected when the shell first renders. The cleanups keep
-  // a StrictMode effect replay from subscribing twice.
-  useEffect(() => {
-    const detachTrackers = [
-      attachUserDefinedResponseHandlers(
-        instance,
-        setUserDefinedResponseEventsBySlot
-      ),
-      attachCustomFooterHandler(instance, setCustomFooterSlotsByName),
-      attachCustomRequestFooterHandler(
-        instance,
-        setCustomRequestFooterSlotsByName,
-        () =>
-          Boolean(renderCustomRequestFooterRef.current) ||
-          Boolean(isCustomRequestFooterEnabledRef.current?.())
-      ),
-    ];
-    onListenersReadyRef.current();
-    return () => detachTrackers.forEach((detach) => detach());
-  }, [instance]);
-
   useEffect(() => {
     if (initialViewReady) {
-      onInitialViewCommittedRef.current();
+      return viewState.whenInitialReactCommitReady(() =>
+        onInitialViewCommittedRef.current()
+      );
     }
-  }, [initialViewReady]);
+    return undefined;
+  }, [initialViewReady, viewState]);
 
   // Stable signal of which writeable-element slots have content. A host that
   // passes live state typically rebuilds the `renderWriteableElements` map every
@@ -189,19 +126,15 @@ function ChatAppEntry({
   }
 
   return (
-    <AppProviders serviceManager={serviceManager} windowSize={windowSize}>
-      <AppShell
-        serviceManager={serviceManager}
-        hostElement={serviceManager.customHostElement}
-        writeableElementsPresentKeys={writeableElementsPresentKeys}
-      />
+    <ChatContext.Provider value={viewState}>
+      {/* The extension adapters come first: their layout effects attach
+          the hosts before the shell's own layout effects measure. */}
       {renderUserDefinedResponse && (
         <UserDefinedResponsePortalsContainer
           chatInstance={instance}
           renderUserDefinedResponse={renderUserDefinedResponse}
           removeEmptyHost={removeEmptyUserDefinedResponseHost}
-          userDefinedResponseEventsBySlot={userDefinedResponseEventsBySlot}
-          chatWrapper={chatWrapper}
+          hosts={hosts}
         />
       )}
 
@@ -210,8 +143,7 @@ function ChatAppEntry({
           chatInstance={instance}
           renderCustomMessageFooter={renderCustomMessageFooter}
           removeEmptyHost={removeEmptyCustomMessageFooterHost}
-          customFooterEventsBySlot={customFooterSlotsByName}
-          chatWrapper={chatWrapper}
+          hosts={hosts}
         />
       )}
 
@@ -219,8 +151,7 @@ function ChatAppEntry({
         <CustomRequestFooterPortalsContainer
           chatInstance={instance}
           renderCustomRequestFooter={renderCustomRequestFooter}
-          customRequestFooterEventsBySlot={customRequestFooterSlotsByName}
-          chatWrapper={chatWrapper}
+          hosts={hosts}
         />
       )}
 
@@ -231,16 +162,26 @@ function ChatAppEntry({
         />
       )}
 
-      <LightDomPortalsContainer chatWrapper={chatWrapper} />
+      <LightDomPortalsContainer hosts={hosts} />
+      <AutocompleteContentAdapter contentOwner={hosts.autocompleteContent} />
 
+      <AppShell
+        serviceManager={serviceManager}
+        hosts={hosts}
+        hostElement={viewState.customHostElement}
+        writeableElementsPresentKeys={writeableElementsPresentKeys}
+      />
+
+      {/* After the shell: inline input-node hosts mount into targets the
+          sent bubbles register. */}
       {renderUserDefinedInputNode && (
         <InputNodePortalsContainer
           chatInstance={instance}
           renderUserDefinedInputNode={renderUserDefinedInputNode}
-          chatWrapper={chatWrapper}
+          hosts={hosts}
         />
       )}
-    </AppProviders>
+    </ChatContext.Provider>
   );
 }
 

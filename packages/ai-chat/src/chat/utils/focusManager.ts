@@ -7,9 +7,9 @@
  *  @license
  */
 
-import { IS_MOBILE } from './browserUtils';
+import { IS_MOBILE } from '../../sdk/utils/browserUtils';
 import { doFocus } from './domUtils';
-import { consoleError } from './miscUtils';
+import { consoleError } from '../../sdk/utils/miscUtils';
 import type { HasRequestFocus } from '../../types/utilities/HasRequestFocus';
 
 export interface FocusManagerOptions {
@@ -27,25 +27,37 @@ export interface FocusManagerOptions {
   input: HasRequestFocus | null;
 }
 
-export function requestFocus(options: FocusManagerOptions): void {
+/**
+ * Focuses the best place in the open chat.
+ *
+ * @returns Whether it found a place to focus. A target may finish taking focus
+ * a frame later, as the rich editor does.
+ */
+export function requestFocus(options: FocusManagerOptions): boolean {
   try {
     if (!options.shouldAutoFocus || IS_MOBILE) {
-      return;
+      return false;
     }
     if (options.showDisclaimer) {
-      doFocus(options.disclaimer);
-    } else if (options.iFramePanelIsOpen) {
-      options.iframePanel?.requestFocus();
-    } else if (options.viewSourcePanelIsOpen) {
-      options.viewSourcePanel?.requestFocus();
-    } else if (options.customPanelIsOpen) {
-      options.customPanel?.requestFocus();
-    } else if (options.responsePanelIsOpen) {
-      options.responsePanel?.requestFocus();
-    } else {
-      options.input?.requestFocus();
+      // True only when focus lands on the accept button, so false while it's
+      // disabled.
+      return doFocus(options.disclaimer);
     }
+    let target: HasRequestFocus | null;
+    if (options.iFramePanelIsOpen) {
+      target = options.iframePanel;
+    } else if (options.viewSourcePanelIsOpen) {
+      target = options.viewSourcePanel;
+    } else if (options.customPanelIsOpen) {
+      target = options.customPanel;
+    } else if (options.responsePanelIsOpen) {
+      target = options.responsePanel;
+    } else {
+      target = options.input;
+    }
+    return target?.requestFocus() === true;
   } catch (error) {
     consoleError('An error occurred in MainWindow.requestFocus', error);
+    return false;
   }
 }

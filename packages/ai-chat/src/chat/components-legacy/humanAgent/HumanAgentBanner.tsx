@@ -19,16 +19,18 @@ import React, {
   useRef,
 } from 'react';
 import { useSelector } from '../../hooks/useSelector';
-import { shallowEqual } from '../../store/appStore';
+import { usePublicChatState } from '../../hooks/usePublicChatState';
+import { shallowEqual } from '../../../sdk/store/appStore';
 
 import { useServiceManager } from '../../hooks/useServiceManager';
-import { selectHumanAgentDisplayState } from '../../store/selectors';
+import { humanAgentDisplayStateOf } from '../../../sdk/store/selectors';
 import { AppState } from '../../../types/state/AppState';
 import { HasRequestFocus } from '../../../types/utilities/HasRequestFocus';
 import { doFocusRef } from '../../utils/domUtils';
 import { AnnounceOnMount } from '../../components/helpers/AnnounceOnMount/AnnounceOnMount';
 import { ResponseUserAvatar } from '../ResponseUserAvatar';
 import { AvailabilityMessage } from './AvailabilityMessage';
+import '@carbon/web-components/es/components/button/index.js';
 
 const ScreenOff = carbonIconToReact(ScreenOff16);
 
@@ -63,15 +65,10 @@ function HumanAgentBanner(
     shallowEqual
   );
   const serviceManager = useServiceManager();
-  const persistedHumanAgentState = useSelector(
-    (state: AppState) => state.persistedToBrowserStorage.humanAgentState
-  );
-  const humanAgentState = useSelector(
-    (state: AppState) => state.humanAgentState
-  );
-  const { isConnecting, availability, isScreenSharing } = humanAgentState;
-  const displayState = useSelector(selectHumanAgentDisplayState, shallowEqual);
-  const { responseUserProfile } = persistedHumanAgentState;
+  const humanAgent = usePublicChatState((state) => state.humanAgent);
+  const { responseUserProfile, isConnecting, availability, isScreenSharing } =
+    humanAgent;
+  const displayState = humanAgentDisplayStateOf(humanAgent);
   const buttonRef = useRef<CDSButton>(undefined);
 
   let line1;

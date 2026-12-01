@@ -41,7 +41,7 @@ export type NavigationOverflowItem = BaseOverflowMenuItem;
  *
  * @element cds-aichat-chat-header
  * @slot navigation - Navigation controls (e.g., back button, overflow menu)
- * @slot title - Title and name content (can also use title/name properties)
+ * @slot title - Title and name content
  * @slot decorator - Decorative elements like AI labels
  * @slot fixed-actions - Actions that never overflow (allows passing custom components)
  */
@@ -74,7 +74,7 @@ class CdsAiChatChatHeader extends LitElement {
    *   tryFocus() utility already performs comprehensive validation including:
    *   - Visibility checks (display, visibility, hidden, inert, aria-hidden)
    *   - Focusability validation (handles standard elements and custom elements with delegatesFocus)
-   *   - Actual focus verification (checks if document.activeElement changed)
+   *   - Actual focus verification (checks that the deep active element sits inside it)
    *   This approach avoids duplicating validation logic and properly handles Carbon components.
    */
   private static readonly BUTTON_SELECTORS =
@@ -243,60 +243,80 @@ class CdsAiChatChatHeader extends LitElement {
 
   /**
    * Optional header title text to display.
+   *
+   * @deprecated Removed in 2.0.0. Put the title and name in the `title` slot instead.
    */
   @property({ type: String, attribute: 'header-title' })
   headerTitle = '';
 
   /**
    * Optional name text to display after the title.
+   *
+   * @deprecated Removed in 2.0.0. Put the title and name in the `title` slot instead.
    */
   @property({ type: String, attribute: 'header-name' })
   headerName = '';
 
   /**
    * Type of navigation to display: 'back', 'overflow', or 'none'.
+   *
+   * @deprecated Removed in 2.0.0. Put your navigation controls in the `navigation` slot instead.
    */
   @property({ type: String, attribute: 'navigation-type' })
   navigationType: 'back' | 'overflow' | 'none' = 'none';
 
   /**
    * Icon for the back button (CarbonIcon object with render method).
+   *
+   * @deprecated Removed in 2.0.0. Put your navigation controls in the `navigation` slot instead.
    */
   @property({ type: Object, attribute: false })
   navigationBackIcon?: any;
 
   /**
    * Label/tooltip text for the back button.
+   *
+   * @deprecated Removed in 2.0.0. Put your navigation controls in the `navigation` slot instead.
    */
   @property({ type: String, attribute: 'navigation-back-label' })
   navigationBackLabel = '';
 
   /**
    * Click handler for the back button.
+   *
+   * @deprecated Removed in 2.0.0. Put your navigation controls in the `navigation` slot instead.
    */
   @property({ type: Object, attribute: false })
   navigationBackOnClick?: () => void;
 
   /**
    * Array of overflow menu items with text and onClick handlers or href.
+   *
+   * @deprecated Removed in 2.0.0. Put your navigation controls in the `navigation` slot instead.
    */
   @property({ type: Array, attribute: false })
   navigationOverflowItems?: NavigationOverflowItem[];
 
   /**
    * Label/tooltip text for the overflow menu button.
+   *
+   * @deprecated Removed in 2.0.0. Put your navigation controls in the `navigation` slot instead.
    */
   @property({ type: String, attribute: 'navigation-overflow-label' })
   navigationOverflowLabel = '';
 
   /**
    * Icon for the overflow menu button (CarbonIcon object with render method).
+   *
+   * @deprecated Removed in 2.0.0. Put your navigation controls in the `navigation` slot instead.
    */
   @property({ type: Object, attribute: false })
   navigationOverflowIcon?: any;
 
   /**
    * Click handler for when the overflow menu button is clicked (menu opened).
+   *
+   * @deprecated Removed in 2.0.0. Put your navigation controls in the `navigation` slot instead.
    */
   @property({ type: Object, attribute: false })
   navigationOverflowOnClick?: () => void;

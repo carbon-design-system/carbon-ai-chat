@@ -13,6 +13,7 @@ import { property, state } from 'lit/decorators.js';
 import { prefix } from '@carbon/ai-chat-components/es/globals/settings.js';
 import { createMarkdownPluginHostController } from '@carbon/ai-chat-components/es/components/aichat-markdown/utils/plugin-host-container.js';
 import { FlattenedConfigElement } from '../shared/FlattenedConfigElement';
+import { placeHosts } from '../../chat/utils/removeHostsOnUnmount';
 import { isChatContentOffer } from '../shared/pluginHostOffers';
 import { ChatInstance } from '../../types/instance/ChatInstance';
 import type { TypeAndHandler } from '../../types/instance/EventHandlers';
@@ -129,7 +130,8 @@ class ChatCustomElement extends FlattenedConfigElement {
    * A common pattern is to use this for when the chat is closing and to use onViewChange for when the chat opens.
    *
    * Note that this function can only be provided before Carbon AI Chat is loaded as it is registered before the
-   * chat renders. After Carbon AI Chat is loaded, the callback will not be updated.
+   * chat renders. After Carbon AI Chat is loaded, the callback will not be updated. It also runs at mount, for the
+   * chat's move to its first view.
    */
   @property()
   onViewPreChange?: (event: BusEventViewPreChange) => Promise<void> | void;
@@ -151,14 +153,17 @@ class ChatCustomElement extends FlattenedConfigElement {
    * A common pattern is to use this for when the chat is opening and to use onViewPreChange for when the chat closes.
    *
    * Note that this function can only be provided before Carbon AI Chat is loaded as it is registered before the
-   * chat renders. After Carbon AI Chat is loaded, the callback will not be updated.
+   * chat renders. After Carbon AI Chat is loaded, the callback will not be updated. It also runs at mount, for the
+   * chat's move to its first view.
    */
   @property()
   onViewChange?: (event: BusEventViewChange, instance: ChatInstance) => void;
 
   /**
    * Optional callback to render user defined responses. When provided, the inner cds-aichat-container
-   * manages all event listening, slot tracking, and element lifecycle.
+   * manages all event listening, slot tracking, and element lifecycle. The returned element and the instance's
+   * writeable elements stay inside this element's shadow root. Page CSS does not reach them. Content you slot
+   * by hand stays in this element's light DOM. The container element and both React hosts use page DOM.
    */
   @property({ attribute: false })
   renderUserDefinedResponse?: WCRenderUserDefinedResponse;
@@ -173,6 +178,9 @@ class ChatCustomElement extends FlattenedConfigElement {
   /**
    * Optional callback to render a footer below each user message. When provided, the inner cds-aichat-container
    * manages all event listening, slot tracking, and element lifecycle.
+   *
+   * Only a message sent while this is set gets a footer. Setting it later doesn't add one to messages already
+   * sent.
    */
   @property({ attribute: false })
   renderCustomRequestFooter?: WCRenderCustomRequestFooter;
@@ -180,6 +188,9 @@ class ChatCustomElement extends FlattenedConfigElement {
   /**
    * Renderer for `mention` chips, `command` chips, and custom TipTap nodes
    * inside sent user message bubbles (rich user message content). Forwarded to the inner cds-aichat-container.
+   *
+   * The chat may call it more than once for the same node, for example while the message is sending. Return
+   * the same output for the same node.
    *
    * @experimental
    */
@@ -199,12 +210,11 @@ class ChatCustomElement extends FlattenedConfigElement {
   private _customFooterSlotNames: string[] = [];
 
   /**
-   * Active slot names for markdown-plugin output hosted at this element.
-   * Populated when this element accepts the host-mount event; drained when
-   * the matching unmount event fires.
+   * Active slot names for markdown-plugin output hosted at this element, and
+   * the `<slot>` that forwards each one into the inner container.
    */
-  @state()
-  private _pluginSlotNames: string[] = [];
+  private pluginSlotNames: string[] = [];
+  private pluginForwarders = new Map<string, HTMLSlotElement>();
 
   @state()
   private _instance!: ChatInstance;
@@ -255,8 +265,10 @@ class ChatCustomElement extends FlattenedConfigElement {
    */
   private pluginHostController = createMarkdownPluginHostController(this, {
     onSlotNamesChange: (slotNames) => {
-      this._pluginSlotNames = slotNames;
+      this.pluginSlotNames = slotNames;
+      this.syncPluginForwarders();
     },
+    placeHost: (host) => placeHosts(this, [host]),
     ownsOffer: (event) =>
       isChatContentOffer(event, this, this.innerContainer()),
     shouldDefer: (event) =>
@@ -273,6 +285,39 @@ class ChatCustomElement extends FlattenedConfigElement {
     this.pluginHostController.connect();
   }
 
+  firstUpdated() {
+    this.syncPluginForwarders();
+  }
+
+  /**
+   * Keeps one `<slot name=X slot=X>` per hosted plugin name inside the inner
+   * container. Code, not the template, owns these: a new host's content can
+   * mount in the task the host arrives, so its forwarder has to exist by then,
+   * and a render per name would cost the whole list each time.
+   */
+  private syncPluginForwarders() {
+    const inner = this.renderRoot?.querySelector(`${prefix}-aichat-container`);
+    if (!inner) {
+      return;
+    }
+    const wanted = new Set(this.pluginSlotNames);
+    for (const [name, forwarder] of this.pluginForwarders) {
+      if (!wanted.has(name)) {
+        forwarder.remove();
+        this.pluginForwarders.delete(name);
+      }
+    }
+    for (const name of this.pluginSlotNames) {
+      if (!this.pluginForwarders.has(name)) {
+        const forwarder = document.createElement('slot');
+        forwarder.name = name;
+        forwarder.slot = name;
+        inner.appendChild(forwarder);
+        this.pluginForwarders.set(name, forwarder);
+      }
+    }
+  }
+
   disconnectedCallback() {
     // Matches the inner container: a move keeps the running chat.
     queueMicrotask(() => {
@@ -286,8 +331,8 @@ class ChatCustomElement extends FlattenedConfigElement {
 
   /**
    * Clears what this element holds for the current mount: its instance
-   * subscriptions and the slot names collected from them. Services keep
-   * running.
+   * subscriptions and the slot names collected from them. The inner
+   * container shuts the chat down.
    */
   private releaseMount() {
     this._instance?.off(this._mountHandlers);
@@ -330,8 +375,6 @@ class ChatCustomElement extends FlattenedConfigElement {
     });
 
     if (!this.renderUserDefinedResponse) {
-      // Legacy path: custom-element tracks slot names for manual slotting.
-      // When renderUserDefinedResponse is set, the inner cds-aichat-container handles everything.
       this.subscribe({
         type: BusEventType.USER_DEFINED_RESPONSE,
         handler: this.userDefinedHandler,
@@ -394,9 +437,6 @@ class ChatCustomElement extends FlattenedConfigElement {
                   html`<div slot=${slot}><slot name=${slot}></slot></div>`
               )
         }
-        ${this._pluginSlotNames.map(
-          (slot) => html`<slot name=${slot} slot=${slot}></slot>`
-        )}
       </cds-aichat-container>
     `;
   }

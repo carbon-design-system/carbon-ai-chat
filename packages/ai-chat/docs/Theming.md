@@ -37,7 +37,7 @@ Set them on an element that contains the chat. They inherit through the chat's s
 ```css
 .my-host {
   /* Chat shell tokens */
-  --cds-aichat-launcher-color-background: #1a1a2e;
+  --cds-aichat-prompt-border: 1px solid #1a1a2e;
   /* Carbon component tokens */
   --cds-link-primary: #1a1a2e;
   --cds-button-primary: #1a1a2e;
@@ -59,8 +59,8 @@ const config: PublicConfig = {
   injectCarbonTheme: CarbonTheme.G100,
   layout: {
     customProperties: {
-      // Chat shell token -> --cds-aichat-launcher-color-background
-      'launcher-color-background': '#1a1a2e',
+      // Chat shell token -> --cds-aichat-prompt-border
+      'prompt-border': '1px solid #1a1a2e',
       // Carbon component tokens -> --cds-button-primary / --cds-link-primary
       '$button-primary': '#1a1a2e',
       '$link-primary': '#1a1a2e',
@@ -73,7 +73,7 @@ function App() {
 }
 ```
 
-To move to CSS, drop `injectCarbonTheme`, add the theme to your page as shown above, and turn each `customProperties` key into a custom property: `'launcher-color-background'` becomes `--cds-aichat-launcher-color-background`, and `'$button-primary'` becomes `--cds-button-primary`.
+To move to CSS, drop `injectCarbonTheme`, add the theme to your page as shown above, and turn each `customProperties` key into a custom property: `'prompt-border'` becomes `--cds-aichat-prompt-border`, and `'$button-primary'` becomes `--cds-button-primary`.
 
 See [React](./React.md) and [web components](./WebComponent.md) for how config reaches the chat.
 

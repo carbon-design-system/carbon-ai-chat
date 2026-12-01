@@ -15,6 +15,7 @@ import {
   MessageResponse,
 } from '../messaging/Messages';
 import type { ChatInstance } from '../instance/ChatInstance';
+import type { ChatSDKServiceDeskConfig } from './ChatSDKServiceDeskConfig';
 import type { FileUploadCapabilities } from '../instance/FileUploadCapabilities';
 
 // Canonical declarations live in @carbon/ai-chat-components; local
@@ -24,7 +25,7 @@ import type { FileUploadCapabilities } from '../instance/FileUploadCapabilities'
 import {
   FileStatusValue as _FileStatusValue,
   type FileUpload as _FileUpload,
-} from '@carbon/ai-chat-components/es/components/aichat-prompt-line/types.js';
+} from '@carbon/ai-chat-components/es/components/aichat-prompt-line/file-upload-types.js';
 
 /**
  * Lifecycle status for a {@link FileUpload}. Values:
@@ -32,6 +33,7 @@ import {
  * `COMPLETE` (processing finished), `SUCCESS` (upload finished cleanly).
  *
  * @category Service desk
+ * @category SDK
  */
 export const FileStatusValue = _FileStatusValue;
 export type FileStatusValue = _FileStatusValue;
@@ -41,6 +43,7 @@ export type FileStatusValue = _FileStatusValue;
  * {@link FileStatusValue} and any error metadata.
  *
  * @category Service desk
+ * @category SDK
  * @interface
  */
 export type FileUpload = _FileUpload;
@@ -48,13 +51,19 @@ export type FileUpload = _FileUpload;
 /**
  * The section of the public config that contains configuration options for service desk integrations.
  *
+ * It has every {@link ChatSDKServiceDeskConfig} setting except `onScreenShareRequest`: the prebuilt
+ * chat always asks the user with its own consent modal.
+ *
  * @category Service desk
  */
-export interface ServiceDeskPublicConfig {
+export interface ServiceDeskPublicConfig extends Omit<
+  ChatSDKServiceDeskConfig,
+  'onScreenShareRequest'
+> {
   /**
    * The timeout value in seconds to use when determining agent availability. When a connect_to_agent response is
    * received, the system will ask the service desk if any agents are available. If no response is received within
-   * the timeout window, the system will return "false" to indicate no agents are available.
+   * the timeout window, the system will return "false" to indicate no agents are available. This value defaults to 5.
    */
   availabilityTimeoutSeconds?: number;
 
@@ -75,6 +84,10 @@ export interface ServiceDeskPublicConfig {
   /**
    * Indicates if Carbon AI Chat should automatically attempt to reconnect the user to a human agent when it is loaded. This
    * only works if the service desk integration being used supports reconnecting. This value defaults to true.
+   *
+   * If the chat doesn't reconnect (this is false, the desk has no {@link ServiceDesk#reconnect}, or reconnect
+   * returns false or rejects), it ends the local agent session. This reload path fires no `human_agent:pre:endChat`
+   * or `human_agent:endChat` events and makes no {@link ServiceDesk#endChat} call.
    */
   allowReconnect?: boolean;
 }
@@ -83,6 +96,7 @@ export interface ServiceDeskPublicConfig {
  * Represents the different states for the availability of a human agent from a service desk.
  *
  * @category Service desk
+ * @category SDK
  */
 export enum HumanAgentsOnlineStatus {
   /**
@@ -105,9 +119,12 @@ export enum HumanAgentsOnlineStatus {
 /**
  * The parameters that are passed to a service desk factory.
  *
+ * @typeParam I The instance the factory receives. Defaults to {@link ChatInstance}; a factory on
+ * {@link ChatSDKConfig} receives {@link ChatSDKInstance}.
  * @category Service desk
+ * @category SDK
  */
-export interface ServiceDeskFactoryParameters {
+export interface ServiceDeskFactoryParameters<I = ChatInstance> {
   /**
    * The callback used by the service desk to communicate with the widget.
    */
@@ -116,7 +133,7 @@ export interface ServiceDeskFactoryParameters {
   /**
    * The instance of Carbon AI Chat.
    */
-  instance: ChatInstance;
+  instance: I;
 
   /**
    * Any state that was stored for the service desk. This value may be undefined if no state has been stored.
@@ -130,6 +147,7 @@ export interface ServiceDeskFactoryParameters {
  * implementation of this interface to the integration for it to use.
  *
  * @category Service desk
+ * @category SDK
  */
 export interface ServiceDeskCallback<TPersistedStateType = unknown> {
   /**
@@ -281,6 +299,7 @@ export interface ServiceDeskCallback<TPersistedStateType = unknown> {
  * The set of capabilities and parameters that are supported by the service desk.
  *
  * @category Service desk
+ * @category SDK
  */
 export type ServiceDeskCapabilities = FileUploadCapabilities;
 
@@ -288,6 +307,7 @@ export type ServiceDeskCapabilities = FileUploadCapabilities;
  * The possible state changes for a screen sharing request.
  *
  * @category Service desk
+ * @category SDK
  */
 export enum ScreenShareState {
   /**
@@ -319,6 +339,7 @@ export enum ScreenShareState {
  * first goes to estimatedWaitTime, then positionInQueue, and then message.
  *
  * @category Service desk
+ * @category SDK
  */
 export interface AgentAvailability {
   /**
@@ -341,6 +362,7 @@ export interface AgentAvailability {
  * The possible events that may have some form of error status.
  *
  * @category Service desk
+ * @category SDK
  */
 export enum ErrorType {
   /**
@@ -383,6 +405,7 @@ interface BaseErrorInfo {
  * treat the chat as having ended (or never started).
  *
  * @category Service desk
+ * @category SDK
  */
 export interface ConnectingErrorInfo extends BaseErrorInfo {
   /**
@@ -405,6 +428,7 @@ export interface ConnectingErrorInfo extends BaseErrorInfo {
  * agent to join, it will be treated as a {@link ErrorType.CONNECTING} error instead.
  *
  * @category Service desk
+ * @category SDK
  */
 export interface DisconnectedErrorInfo extends BaseErrorInfo {
   /**
@@ -423,6 +447,7 @@ export interface DisconnectedErrorInfo extends BaseErrorInfo {
  * This error is used to report when there was an error sending a message to the agent.
  *
  * @category Service desk
+ * @category SDK
  */
 export interface UserMessageErrorInfo extends BaseErrorInfo {
   /**
@@ -431,7 +456,8 @@ export interface UserMessageErrorInfo extends BaseErrorInfo {
   type: ErrorType.USER_MESSAGE;
 
   /**
-   * The ID of the message that is in error.
+   * The ID of the message that is in error. Use the `messageID` the chat passed to
+   * {@link ServiceDesk#sendMessageToAgent}, or the message's own `id`.
    */
   messageID: string;
 }
@@ -441,6 +467,7 @@ export interface UserMessageErrorInfo extends BaseErrorInfo {
  * where the type property is the discriminating value that determines which child interface is to be used.
  *
  * @category Service desk
+ * @category SDK
  */
 export type ServiceDeskErrorInfo =
   ConnectingErrorInfo | DisconnectedErrorInfo | UserMessageErrorInfo;
@@ -449,6 +476,7 @@ export type ServiceDeskErrorInfo =
  * Additional options that may be passed to the service desk when a chat is started.
  *
  * @category Service desk
+ * @category SDK
  */
 export interface StartChatOptions<TPayloadType = unknown> {
   /**
@@ -461,6 +489,7 @@ export interface StartChatOptions<TPayloadType = unknown> {
  * Additional info that may be provided when a chat is ended.
  *
  * @category Service desk
+ * @category SDK
  */
 export interface EndChatInfo<TPayloadType = unknown> {
   /**
@@ -480,6 +509,7 @@ export interface EndChatInfo<TPayloadType = unknown> {
  * This is a set of additional data that may be included when the user sends a message to an agent.
  *
  * @category Service desk
+ * @category SDK
  */
 export interface AdditionalDataToAgent {
   /**
@@ -494,6 +524,7 @@ export interface AdditionalDataToAgent {
  * widget and the implementation of the human agent interface with one of the various supported service desks.
  *
  * @category Service desk
+ * @category SDK
  */
 export interface ServiceDesk {
   /**
@@ -611,6 +642,7 @@ export interface ServiceDesk {
    * This will be called when the service desk is first initialized and it is determined that the user was previously
    * connected to an agent. This function should perform whatever steps are necessary to reconnect the user. Web chat
    * will assume the user is permitted to send messages and is connected to the same agent when this function resolves.
+   * If it resolves false or rejects, the chat ends the local agent session; see {@link ServiceDeskPublicConfig.allowReconnect}.
    *
    * @returns true to indicate that the reconnect was successful.
    */

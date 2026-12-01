@@ -8,42 +8,64 @@
  */
 
 import { ContextProvider } from '@lit/context';
+
 import { css, nothing, type PropertyValues } from 'lit';
+
 import { property, state } from 'lit/decorators.js';
 
 import { prefix } from '@carbon/ai-chat-components/es/globals/settings.js';
 import { createMarkdownPluginHostController } from '@carbon/ai-chat-components/es/components/aichat-markdown/utils/plugin-host-container.js';
 import { preloadPromptLineRich } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/prompt-line-rich-loader.js';
 import { PublicConfig } from '../../types/config/PublicConfig';
+
 import { FlattenedConfigElement } from '../shared/FlattenedConfigElement';
+
 import { isChatContentOffer } from '../shared/pluginHostOffers';
+
 import {
   getDefaultRenderer,
   whenDefaultRenderer,
 } from '../shared/react-renderer';
+
 import type { ChatRenderer, ChatRenderMount } from '../shared/react-renderer';
-import { serviceManagerContext } from '../shared/service-manager-context';
+
+import { chatMountStateContext } from '../shared/chat-mount-state-context';
+
 import { ChatInstance } from '../../types/instance/ChatInstance';
+
 import type { TypeAndHandler } from '../../types/instance/EventHandlers';
-import { Dimension } from '../../types/utilities/Dimension';
-import type { ServiceManager } from '../../chat/services/ServiceManager';
-import appActions from '../../chat/store/actions';
+
+import type { ServiceManager } from '../../sdk/services/ServiceManager';
+
+import type { MountView } from '../../chat/utils/attachMountView';
+import type { ChatSDKHandle } from '../../sdk/handle';
+
 import type { AppliedConfig } from '../../chat/utils/appConfigUpdates';
+
 import type { ChatAppEntryProps } from '../../chat/ChatAppEntry';
-import { resolvablePromise } from '../../chat/utils/resolvablePromise';
-import type { ResolvablePromise } from '../../chat/utils/resolvablePromise';
+
+import { resolvablePromise } from '../../sdk/utils/resolvablePromise';
+
+import type { ResolvablePromise } from '../../sdk/utils/resolvablePromise';
+
 import { resolvePromptLineMode } from '../../chat/components/input/promptLineMode';
+
 import { preloadBuildCarbonExtensions } from '../../chat/components/input/buildExtensionsLoader';
-import { consoleError } from '../../chat/utils/miscUtils';
+
+import { consoleError } from '../../sdk/utils/miscUtils';
+
+import { inputNodeIdentity } from '../../chat/utils/inputNodeSlots';
+import { placeHosts } from '../../chat/utils/removeHostsOnUnmount';
+
 import {
   BusEventType,
   BusEventViewChange,
   BusEventViewPreChange,
 } from '../../types/events/eventBusTypes';
+
 import type {
   RenderCustomMessageFooter,
   RenderCustomRequestFooter,
-  RenderUserDefinedInputNodeState,
   RenderUserDefinedResponse,
   WCMarkdown,
   WCRenderCustomMessageFooter,
@@ -52,7 +74,10 @@ import type {
   WCRenderUserDefinedInputNode,
   RenderUserDefinedInputNode,
 } from '../../types/component/ChatContainer';
+
 import type { ComponentType, ReactNode } from 'react';
+
+import { viewActions } from '../../chat/state';
 
 // The prefix build rewrites lowercase tag text; derive uppercase after that
 // rewrite so comparisons still match the registered host.
@@ -63,20 +88,29 @@ interface MountState {
   mount?: ChatRenderMount;
   App?: ComponentType<ChatAppEntryProps>;
   serviceManager?: ServiceManager;
+  /** The chat's handle from `createChatSDK`; releasing the mount releases it. */
+  handle?: ChatSDKHandle;
+  /**
+   * Aborted when the mount is released. With reuse on, that releases the
+   * chat's claim even while it boots, so a remount can adopt the chat.
+   */
+  released: AbortController;
+  /** Whether the chat outlives this mount for the next one to adopt. */
+  reuse?: boolean;
+  /** With reuse, whether removing this mount destroys the chat instead. */
+  destroysOnUnmount?: () => boolean;
+  /** Removes the handlers the host added through this mount's instance. */
+  dropSubscriptions?: (instance: ChatInstance) => void;
+  /** The view attached to the chat: view state, extension hosts, listeners. */
+  view?: MountView;
   instance?: ChatInstance;
   bootConfig?: PublicConfig;
   appliedConfig?: AppliedConfig;
   applyConfig?: (config: PublicConfig) => void;
   renderReady: boolean;
   initialViewReady: boolean;
-  listenersReady: ResolvablePromise;
   initialViewCommitted: ResolvablePromise;
   afterRenderTimer?: ReturnType<typeof setTimeout>;
-  removeWindowListeners?: () => void;
-}
-
-function currentWindowSize(): Dimension {
-  return { width: window.innerWidth, height: window.innerHeight };
 }
 
 /**
@@ -92,6 +126,7 @@ export const bootModuleLoader = {
       import('../../chat/utils/appConfigUpdates'),
       import('../../chat/ChatAppEntry'),
       import('../../chat/utils/customPromptLine'),
+      import('../../chat/utils/attachMountView'),
     ]),
 };
 
@@ -152,6 +187,9 @@ class ChatContainer extends FlattenedConfigElement {
    */
   hostRendersCustomPromptLine = false;
 
+  /** @internal */
+  hostRendersCustomRequestFooter = false;
+
   /**
    * Called once per mount, after the {@link ChatInstance} is ready and before the chat renders.
    *
@@ -192,6 +230,9 @@ class ChatContainer extends FlattenedConfigElement {
    * This is an opt-in observation hook. Unlike `cds-aichat-custom-element`, the
    * container has no wrapping element to size, so no default visibility
    * behavior runs when this property is omitted.
+   *
+   * The chat reads this property once, at its first render, so a later change
+   * is ignored. It also runs at mount, for the chat's move to its first view.
    */
   @property()
   onViewPreChange?: (event: BusEventViewPreChange) => Promise<void> | void;
@@ -202,6 +243,9 @@ class ChatContainer extends FlattenedConfigElement {
    * This is an opt-in observation hook. Unlike `cds-aichat-custom-element`, the
    * container has no wrapping element to size, so no default visibility
    * behavior runs when this property is omitted.
+   *
+   * The chat reads this property once, at its first render, so a later change
+   * is ignored. It also runs at mount, for the chat's move to its first view.
    */
   @property()
   onViewChange?: (event: BusEventViewChange, instance: ChatInstance) => void;
@@ -209,7 +253,8 @@ class ChatContainer extends FlattenedConfigElement {
   /**
    * Optional callback to render user defined responses. When provided, the library manages all event listening,
    * slot tracking, streaming state, and element lifecycle. The callback receives the accumulated state and should
-   * return an HTMLElement or null.
+   * return an HTMLElement or null. The output and writeable elements use this container's light DOM. Page CSS
+   * reaches them when the container is on the page; the standalone custom element nests it in a shadow root.
    *
    * When this property is not set, the existing event + manual slot approach continues to work.
    */
@@ -232,6 +277,9 @@ class ChatContainer extends FlattenedConfigElement {
    * return an HTMLElement or null.
    *
    * Passing this callback is how you opt in. Leave it off and user messages have no footer.
+   *
+   * Only a message sent while this is set gets a footer. Setting it later doesn't add one to messages already
+   * sent.
    */
   @property({ attribute: false })
   renderCustomRequestFooter?: WCRenderCustomRequestFooter;
@@ -245,6 +293,9 @@ class ChatContainer extends FlattenedConfigElement {
    * `{ node, message }` plus the chat instance and should return an
    * `HTMLElement` (or `null`). The library mounts the element inside the
    * bubble via a slot.
+   *
+   * The chat calls it once per node and keeps the returned element while that node stays the same. A message
+   * update that leaves the node unchanged, such as a status change, doesn't call it again.
    *
    * @experimental
    */
@@ -301,6 +352,7 @@ class ChatContainer extends FlattenedConfigElement {
     ownsOffer: (event) => isChatContentOffer(event, this),
     shouldDefer: (event) =>
       !isChatContentOffer(event, this) || this.hasOuterChatHandler(event),
+    placeHost: (host) => placeHosts(this, [host]),
   });
 
   connectedCallback() {
@@ -349,22 +401,48 @@ class ChatContainer extends FlattenedConfigElement {
 
   /**
    * Retires the current mount: no more rendering or callbacks from it, and
-   * nothing it collected survives. This is not service teardown — its
-   * services keep running, and work the host's callbacks started is not
-   * canceled. Exhaustive disposal is #1681.
+   * nothing it collected survives. Then its chat shuts down: requests and
+   * uploads are cancelled, an agent conversation is disconnected without
+   * ending it, and saved session state stays for the next mount. With reuse
+   * on, the chat waits for the next mount instead, or, with
+   * `lifecycle.onUnmount: 'destroy'`, ends for good.
    */
   private releaseMount() {
     const state = this.current;
     if (state) {
       this.current = undefined;
       clearTimeout(state.afterRenderTimer);
-      state.removeWindowListeners?.();
       // Settle the private waits so a boot paused on one resumes, finds it is
       // retired, and stops.
-      state.listenersReady.doResolve();
       state.initialViewCommitted.doResolve();
-      this.servicesProvider.setValue(undefined);
-      state.mount?.unmount();
+      // The abort reads the same setting, so it destroys a chat that is
+      // still booting too.
+      const destroys = Boolean(state.reuse && state.destroysOnUnmount?.());
+      try {
+        state.released.abort();
+        const unmountApp = () => {
+          this.viewStateProvider.setValue(undefined);
+          state.mount?.unmount();
+        };
+        if (state.view) {
+          state.view.detach(unmountApp);
+        } else {
+          unmountApp();
+        }
+      } finally {
+        if (destroys) {
+          // The host's handlers stay, so they see the end-of-chat events. The
+          // chat drops them as it shuts down.
+          state.handle.destroy();
+        } else {
+          // A reused chat keeps running for the next mount; the host's handlers
+          // from this one stop, as they do when the chat shuts down.
+          if (state.reuse) {
+            state.dropSubscriptions?.(state.instance);
+          }
+          state.handle?.release();
+        }
+      }
     }
 
     this._instance?.off(this._mountHandlers);
@@ -418,11 +496,6 @@ class ChatContainer extends FlattenedConfigElement {
       return;
     }
 
-    // Prepend so these host nodes land before any Lit ChildPart comment
-    // markers a parent template may have stamped into this element's light
-    // DOM. Lit only manages nodes between its start/end markers; a node
-    // prepended before the start marker is outside that range and survives
-    // parent re-renders unchanged. One call keeps them in their map order.
     const unattached: HTMLElement[] = [];
     Object.entries(writeableElements).forEach(([slot, element]) => {
       if (!element) {
@@ -435,7 +508,7 @@ class ChatContainer extends FlattenedConfigElement {
         unattached.push(element);
       }
     });
-    this.prepend(...unattached);
+    placeHosts(this, unattached);
   }
 
   /**
@@ -454,10 +527,8 @@ class ChatContainer extends FlattenedConfigElement {
 
   private current?: MountState;
 
-  private windowSize: Dimension = { width: 0, height: 0 };
-
-  private servicesProvider = new ContextProvider(this, {
-    context: serviceManagerContext,
+  private viewStateProvider = new ContextProvider(this, {
+    context: chatMountStateContext,
   });
 
   private startMount() {
@@ -470,15 +541,14 @@ class ChatContainer extends FlattenedConfigElement {
       return;
     }
     const state: MountState = {
+      released: new AbortController(),
       renderReady: false,
       initialViewReady: false,
-      listenersReady: resolvablePromise(),
       initialViewCommitted: resolvablePromise(),
     };
     // Recorded before mounting: a renderer can detach this element while it
     // mounts, and that mount still has to be released.
     this.current = state;
-    this.windowSize = currentWindowSize();
     state.mount = renderer.mount(this.ensureRenderTarget());
     if (this.current !== state) {
       state.mount.unmount();
@@ -499,52 +569,74 @@ class ChatContainer extends FlattenedConfigElement {
       // globals. Keep registration server-safe and load them only for a live
       // mount, so a failed load lands in the catch below for every host.
       const [
-        {
-          initServiceManagerAndInstance,
-          mergePublicConfig,
-          performInitialViewChange,
-        },
-        { applyConfigUpdate, createAppliedConfig },
+        chatBoot,
+        { applyBootConfig, applyConfigUpdate, createAppliedConfig },
         { ChatAppEntry },
         { hasCustomPromptLine },
+        { attachMountView },
       ] = await bootModuleLoader.loadBootModules();
       if (!isCurrent()) {
         return;
       }
+      const { mergePublicConfig, performInitialViewChange, dropSubscriptions } =
+        chatBoot;
       const config = this.resolvedConfig;
       const publicConfig = mergePublicConfig(config);
-      const { serviceManager, instance } = await initServiceManagerAndInstance({
+      const booted = await bootMountChat(
+        chatBoot,
         publicConfig,
-        container: this.renderTarget,
-        customHostElement: this.element,
-      });
-      if (!isCurrent()) {
+        state,
+        isCurrent,
+        // The element's latest config, which reaches the chat only once it
+        // renders.
+        () => this.resolvedConfig.lifecycle?.onUnmount
+      );
+      if (!booted) {
         return;
       }
-
-      // Read markdown off the original config, not the merged one, to keep the
-      // host's plugin and renderer references for the slice's isEqual guard.
-      if (config.markdown) {
-        serviceManager.store.dispatch(
-          appActions.setAppStateValue('markdownConfig', config.markdown)
-        );
+      const { handle, serviceManager, instance, claim, destroysOnUnmount } =
+        booted;
+      if (!isCurrent()) {
+        // Released while its services started. Without reuse nothing else
+        // holds them; with it, the abort already released or ended the claim.
+        handle.release();
+        return;
       }
-      state.App = ChatAppEntry;
+      // Held first, so a release reaches it even if a step below throws.
       state.serviceManager = serviceManager;
-      state.instance = instance;
+      state.handle = handle;
+      state.reuse = Boolean(claim);
+      state.destroysOnUnmount = destroysOnUnmount;
+      state.dropSubscriptions = dropSubscriptions;
+
       state.bootConfig = config;
       state.appliedConfig = createAppliedConfig(publicConfig, config);
       state.applyConfig = (nextConfig) =>
-        applyConfigUpdate(state.appliedConfig, nextConfig, serviceManager);
-      state.removeWindowListeners = this.listenToWindow(serviceManager);
-      this.servicesProvider.setValue(serviceManager);
+        applyConfigUpdate(
+          state.appliedConfig,
+          nextConfig,
+          serviceManager,
+          claim
+        );
+      // The view's half of the config, such as markdown, goes through the
+      // same function at startup as on update (#1833 O5).
+      applyBootConfig(state.appliedConfig, config, serviceManager);
+      state.App = ChatAppEntry;
+      state.instance = instance;
+      // Before the host's callbacks and the initial view change, which both
+      // may change the view before the shell renders.
+      state.view = attachMountView({
+        serviceManager,
+        chatElement: this,
+        renderTarget: this.renderTarget,
+        customHostElement: this.element,
+        isRequestFooterEnabled: () =>
+          this.hostRendersCustomRequestFooter ||
+          Boolean(this.renderCustomRequestFooter),
+      });
+      this.viewStateProvider.setValue(state.view.viewState);
 
       this.renderApp();
-      await state.listenersReady;
-      if (!isCurrent()) {
-        return;
-      }
-
       await this.runBeforeRender(instance);
       if (!isCurrent()) {
         return;
@@ -571,6 +663,7 @@ class ChatContainer extends FlattenedConfigElement {
       if (this.resolvedConfig !== state.bootConfig) {
         state.applyConfig(this.resolvedConfig);
       }
+      state.view.connectAnnouncer(this.shadowRoot);
       this.renderApp();
 
       await performInitialViewChange(serviceManager);
@@ -578,7 +671,7 @@ class ChatContainer extends FlattenedConfigElement {
         return;
       }
       serviceManager.store.dispatch(
-        appActions.setInitialViewChangeComplete(true)
+        viewActions.setInitialViewChangeComplete(true)
       );
       state.initialViewReady = true;
       this.renderApp();
@@ -602,11 +695,11 @@ class ChatContainer extends FlattenedConfigElement {
 
     state.mount?.render(state.App, {
       serviceManager: state.serviceManager,
+      viewState: state.view?.viewState,
       instance: state.instance,
-      windowSize: this.windowSize,
+      hosts: state.view?.hosts,
       renderReady: state.renderReady,
       initialViewReady: state.initialViewReady,
-      onListenersReady: () => state.listenersReady.doResolve(),
       onInitialViewCommitted: () => state.initialViewCommitted.doResolve(),
       renderUserDefinedResponse: toReactUserDefinedResponse(
         this.renderUserDefinedResponse
@@ -623,43 +716,10 @@ class ChatContainer extends FlattenedConfigElement {
       renderCustomRequestFooter: toReactCustomRequestFooter(
         this.renderCustomRequestFooter
       ),
-      isCustomRequestFooterEnabled: () =>
-        Boolean(this.renderCustomRequestFooter),
       renderUserDefinedInputNode: toReactUserDefinedInputNode(
         this.renderUserDefinedInputNode
       ),
-      chatWrapper: this,
     });
-  }
-
-  /**
-   * Feeds window size to the app and page visibility to the store, and stops
-   * the theme watcher's polling when the mount goes. The watcher is the one
-   * service the retired React effect named; broader disposal is #1681.
-   */
-  private listenToWindow(serviceManager: ServiceManager) {
-    const onResize = () => {
-      this.windowSize = currentWindowSize();
-      this.renderApp();
-    };
-    const onVisibilityChange = () => {
-      serviceManager.store.dispatch(
-        appActions.setIsBrowserPageVisible(
-          document.visibilityState === 'visible'
-        )
-      );
-    };
-    // Held here: the release runs a microtask after disconnect, and a closing
-    // page (or test environment) may have dropped its globals by then.
-    const view = window;
-    const doc = document;
-    view.addEventListener('resize', onResize);
-    doc.addEventListener('visibilitychange', onVisibilityChange);
-    return () => {
-      view.removeEventListener('resize', onResize);
-      doc.removeEventListener('visibilitychange', onVisibilityChange);
-      serviceManager.themeWatcherService?.stopWatching();
-    };
   }
 
   /**
@@ -680,6 +740,37 @@ class ChatContainer extends FlattenedConfigElement {
       this.shadowRoot.appendChild(this.renderTarget);
     }
     return this.renderTarget;
+  }
+}
+
+/**
+ * Boots a mount's chat. Resolves with nothing when it failed in a way reuse
+ * expects, such as another mount holding the namespace, which `chatBoot`
+ * has already reported if anyone is left to tell.
+ */
+async function bootMountChat(
+  chatBoot: typeof import('../../chat/utils/chatBoot'),
+  publicConfig: PublicConfig,
+  state: MountState,
+  isCurrent: () => boolean,
+  onUnmount: () => PublicConfig['lifecycle']['onUnmount']
+) {
+  try {
+    return await chatBoot.bootPrebuiltChat({
+      publicConfig,
+      signal: state.released.signal,
+      onUnmount,
+    });
+  } catch (error) {
+    const handled = chatBoot.handleBootFailure(error, {
+      current: isCurrent(),
+      signal: state.released.signal,
+      config: publicConfig,
+    });
+    if (handled) {
+      return undefined;
+    }
+    throw error;
   }
 }
 
@@ -748,21 +839,21 @@ const toReactCustomRequestFooter = cachedAdapter(
 
 const toReactUserDefinedInputNode = cachedAdapter(
   (render: WCRenderUserDefinedInputNode): RenderUserDefinedInputNode => {
-    // The input-node portals re-render on every message-store change, so a
-    // call per render would rebuild the host's element on each streamed chunk.
-    // `InputNodePortalsContainer` passes one `state` object per slot until
-    // its message changes, so each slot keeps its first result until then.
-    const rendered = new WeakMap<RenderUserDefinedInputNodeState, ReactNode>();
+    // A call per render would rebuild the host's element whenever the portal
+    // re-renders, and a message update with the same node would replace it.
+    // Each slot keeps its first result while it shows the same node.
+    const rendered = new WeakMap<object, ReactNode>();
     return (state, instance) => {
-      if (!rendered.has(state)) {
+      const identity = inputNodeIdentity(state);
+      if (!rendered.has(identity)) {
         rendered.set(
-          state,
+          identity,
           renderWCSlotContent('renderUserDefinedInputNode', () =>
             render(state, instance)
           )
         );
       }
-      return rendered.get(state);
+      return rendered.get(identity);
     };
   }
 );
@@ -777,6 +868,17 @@ declare global {
  * Attributes interface for the cds-aichat-container web component.
  * This interface extends {@link PublicConfig} with additional component-specific props,
  * flattening all config properties as top-level properties for better TypeScript IntelliSense.
+ *
+ * Object attributes, such as `header`, take JSON. If the JSON doesn't parse,
+ * the chat logs a warning that names the attribute and leaves the field as it
+ * was: a value set earlier through the property or a valid attribute stays,
+ * and otherwise the field comes from `config`, or its default.
+ *
+ * A Boolean field also takes an HTML attribute, which turns it on whatever its
+ * value, `"false"` included. Removing the attribute sets the field to `false`,
+ * which overrides `config`. The exception is `ai-enabled`: `"false"`, `"0"`,
+ * `"off"`, and `"no"` turn it off, and removing it leaves the field to
+ * `config`, or its default.
  *
  * @category Web component
  */
@@ -813,12 +915,18 @@ interface CdsAiChatContainerAttributes extends Omit<PublicConfig, 'markdown'> {
   /**
    * Called before a view change (the chat opening or closing). Async — return a Promise to defer the view
    * change until it resolves. This is an opt-in observation hook with no default visibility behavior.
+   *
+   * The chat reads this property once, at its first render, so a later change is ignored. It also runs at mount,
+   * for the chat's move to its first view.
    */
   onViewPreChange?: (event: BusEventViewPreChange) => Promise<void> | void;
 
   /**
    * Called when a view change (the chat opening or closing) is complete. This is an opt-in observation hook
    * with no default visibility behavior.
+   *
+   * The chat reads this property once, at its first render, so a later change is ignored. It also runs at mount,
+   * for the chat's move to its first view.
    */
   onViewChange?: (event: BusEventViewChange, instance: ChatInstance) => void;
 
@@ -836,12 +944,18 @@ interface CdsAiChatContainerAttributes extends Omit<PublicConfig, 'markdown'> {
 
   /**
    * Called when a footer below a user message should be rendered. Leave it off and user messages have no footer.
+   *
+   * Only a message sent while this is set gets a footer. Setting it later doesn't add one to messages already
+   * sent.
    */
   renderCustomRequestFooter?: WCRenderCustomRequestFooter;
 
   /**
    * Renderer for `mention` chips, `command` chips, and custom TipTap nodes
    * inside sent user message bubbles (rich user message content).
+   *
+   * The chat calls it once per node and keeps the returned element while that node stays the same. A message
+   * update that leaves the node unchanged, such as a status change, doesn't call it again.
    *
    * @experimental
    */

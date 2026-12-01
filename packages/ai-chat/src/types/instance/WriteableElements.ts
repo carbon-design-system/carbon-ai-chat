@@ -50,7 +50,7 @@ export enum WriteableElementName {
   HEADER_BOTTOM_ELEMENT = 'headerBottomElement',
 
   /**
-   * An element that appears in the header's fixed-actions slot (before close/minimize buttons).
+   * An element that appears in the header's fixed-actions slot, after the header's built-in buttons.
    */
   HEADER_FIXED_ACTIONS_ELEMENT = 'headerFixedActionsElement',
 
@@ -77,7 +77,7 @@ export enum WriteableElementName {
    * The adjacent before-input and after-input slots keep their usual placement.
    *
    * Your application owns the draft, labels, keyboard handling, limits, errors,
-   * uploads, and send controls. Send through {@link ChatInstance.send};
+   * uploads, and send controls. Send through {@link ChatInstanceMessaging.send};
    * {@link ChatInstanceInput} editor methods reject or throw while content exists,
    * even when hidden. The public input state still describes the built-in input.
    */

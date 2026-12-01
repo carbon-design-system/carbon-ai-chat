@@ -45,19 +45,19 @@ import InlineError from '@carbon/ai-chat-components/es/react/inline-error.js';
 import { GridItemComponent } from './responseTypes/grid/GridItemComponent';
 import { IFrameMessage } from './responseTypes/iframe/IFrameMessage';
 import { Image } from './responseTypes/image/Image';
-import { OptionComponent } from '../components/responseTypes/options/OptionComponent';
+import { OptionItemComponent } from '../components/responseTypes/options/OptionComponent';
 import { MarkdownWithErrorHandling } from '../components/helpers/MarkdownWithErrorHandling/MarkdownWithErrorHandling';
 import { VideoComponent } from '../components/responseTypes/media/VideoComponent';
-import { useSelector } from '../hooks/useSelector';
-import { shallowEqual } from '../store/appStore';
+import { useSharedSelector } from '../hooks/useSharedSelector';
+import { shallowEqual } from '../../sdk/store/appStore';
 import { AppState } from '../../types/state/AppState';
 import { useUUID } from '../hooks/useUUID';
-import actions from '../store/actions';
+import { mergeMessageHistoryFromView } from '../../sdk/utils/messageMetadataCommands';
 import {
   LocalMessageItem,
   MessageErrorState,
 } from '../../types/messaging/LocalMessageItem';
-import { MessageTypeComponentProps } from '../../types/messaging/MessageTypeComponentProps';
+import { MessageTypeComponentProps } from './MessageTypeComponentProps';
 import {
   getMediaDimensions,
   getRequestBubbleText,
@@ -65,7 +65,7 @@ import {
   isRequest,
   isResponse,
   renderAsUserDefinedMessage,
-} from '../utils/messageUtils';
+} from '../../sdk/utils/messageUtils';
 import { parseUnknownDataToMarkdown } from '../utils/parseUnknownDataToMarkdown';
 import ChainOfThought from '@carbon/ai-chat-components/es/react/chain-of-thought.js';
 import ChainOfThoughtStep from '@carbon/ai-chat-components/es/react/chain-of-thought-step.js';
@@ -102,6 +102,7 @@ import {
 } from '../../types/messaging/Messages';
 import { MarkdownWithDefaults } from '../components/helpers/MarkdownWithDefaults/MarkdownWithDefaults';
 import { MessageRichUserContent } from './MessageRichUserContent';
+import { fireUserEvent } from '../services/fireUserEvent';
 import type { CDSAIChatChainOfThought } from '@carbon/ai-chat-components/es/components/aichat-chain-of-thought/aichat-chain-of-thought.js';
 import Carousel from '@carbon/ai-chat-components/es/react/carousel.js';
 
@@ -149,7 +150,10 @@ function MessageTypeComponent(props: MessageTypeComponentProps) {
   } = props;
 
   const { formatMessage } = useIntl();
-  const languagePack = useSelector(selectMessageTypeStrings, shallowEqual);
+  const languagePack = useSharedSelector(
+    selectMessageTypeStrings,
+    shallowEqual
+  );
   const feedbackDetailsRef = useRef<HTMLDivElement>(undefined);
   const chainOfThoughtRef = useRef<CDSAIChatChainOfThought>(null);
   const feedbackID = message.item.message_item_options?.feedback?.id;
@@ -438,7 +442,7 @@ function MessageTypeComponent(props: MessageTypeComponentProps) {
     const withHumanAgent = Boolean(message.item.agent_message_type);
 
     return (
-      <OptionComponent
+      <OptionItemComponent
         localMessage={message}
         originalMessage={originalMessage}
         disableUserInputs={disableUserInputs || !isMessageForInput}
@@ -834,8 +838,10 @@ function MessageTypeComponent(props: MessageTypeComponentProps) {
             [feedbackID]: data,
           },
         };
-        serviceManager.store.dispatch(
-          actions.mergeMessageHistory(localMessageItem.fullMessageID, history)
+        mergeMessageHistoryFromView(
+          serviceManager,
+          localMessageItem.fullMessageID,
+          history
         );
       }
     }
@@ -858,7 +864,7 @@ function MessageTypeComponent(props: MessageTypeComponentProps) {
         updateFeedbackHistory({ is_positive: isPositive });
         setIsFeedbackSubmitted(true);
 
-        serviceManager.fire({
+        fireUserEvent(serviceManager, {
           type: BusEventType.FEEDBACK,
           messageItem: localMessageItem.item,
           message,
@@ -873,7 +879,7 @@ function MessageTypeComponent(props: MessageTypeComponentProps) {
           });
         }
 
-        serviceManager.fire({
+        fireUserEvent(serviceManager, {
           type: BusEventType.FEEDBACK,
           messageItem: localMessageItem.item,
           message,
@@ -904,7 +910,7 @@ function MessageTypeComponent(props: MessageTypeComponentProps) {
         text: details.text,
         categories: details.selectedCategories,
       };
-      serviceManager.fire(event);
+      fireUserEvent(serviceManager, event);
 
       // Submit this update to be recorded in history.
       updateFeedbackHistory({
@@ -979,7 +985,6 @@ function MessageTypeComponent(props: MessageTypeComponentProps) {
           isNegativeDisabled={isPositiveFeedbackSelected || isFeedbackSubmitted}
           positiveLabel={languagePack.feedback_positiveLabel}
           negativeLabel={languagePack.feedback_negativeLabel}
-          panelID={feedbackPanelID}
           onClick={(event: CustomEvent<{ isPositive: boolean }>) =>
             onFeedbackClicked(event.detail.isPositive)
           }
