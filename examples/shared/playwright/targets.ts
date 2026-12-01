@@ -246,6 +246,10 @@ export const targets = {
     example: 'web-components/feedback',
     spec: 'feedback.spec.ts',
   },
+  'web-components-frameworks-angular': {
+    example: 'web-components/frameworks-angular',
+    spec: 'frameworks-angular.spec.ts',
+  },
   'web-components-fullscreen': {
     example: 'web-components/basic-custom-element-fullscreen',
     spec: 'fullscreen.spec.ts',
