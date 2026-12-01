@@ -11,7 +11,9 @@ import { fixture, html, expect, oneEvent, aTimeout } from '@open-wc/testing';
 import { sendKeys } from '@web/test-runner-commands';
 import prefix from '../../../globals/settings.js';
 import '../index.js';
+import '../../message-item-shell/index.js';
 import type CDSAIChatMessagesShell from '../src/messages-shell.js';
+import type CDSAIChatMessageItemShell from '../../message-item-shell/src/message-item-shell.js';
 
 const blockClass = `${prefix}-messages-shell`;
 const scrollerSelector = `.${blockClass}__scroller`;
@@ -525,6 +527,287 @@ describe(blockClass, () => {
       await aTimeout(0);
 
       expect(el.getMessages()[0].isStreaming).to.be.false;
+    });
+  });
+
+  describe('keyboard navigation', () => {
+    const rowTag = 'cds-aichat-message-item-shell';
+
+    /** Renders a shell with handles and one row per spec: `[id, extra attributes]`. */
+    async function renderList(
+      rows: Array<{ id: string; messageId?: string; wrapper?: string }> = [
+        { id: 'a' },
+        { id: 'b' },
+        { id: 'c' },
+      ]
+    ) {
+      const el = await fixture<CDSAIChatMessagesShell>(html`
+        <cds-aichat-messages-shell
+          top-handle-label="Top"
+          bottom-handle-label="Bottom">
+          ${rows.map(
+            (row) =>
+              html`<cds-aichat-message-item-shell
+                id=${row.id}
+                data-message-id=${row.messageId ?? row.id}
+                focus-handle-label="Said"
+                >Text ${row.id}</cds-aichat-message-item-shell
+              >`
+          )}
+        </cds-aichat-messages-shell>
+      `);
+      await el.updateComplete;
+      await aTimeout(0);
+      return el;
+    }
+
+    const row = (el: HTMLElement, id: string) =>
+      el.querySelector<CDSAIChatMessageItemShell>(`#${id}`)!;
+    const focusedRowId = (el: HTMLElement) =>
+      el.querySelector(`${rowTag}:focus-within`)?.id ?? null;
+    const press = (target: HTMLElement, key: string) => {
+      const handle =
+        target.shadowRoot!.querySelector<HTMLElement>('[role="button"]')!;
+      handle.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          key,
+          bubbles: true,
+          cancelable: true,
+          composed: true,
+        })
+      );
+    };
+    const clickHandle = (
+      el: CDSAIChatMessagesShell,
+      position: 'top' | 'bottom'
+    ) => {
+      const handles =
+        el.shadowRoot!.querySelectorAll<HTMLElement>(handleSelector);
+      handles[position === 'top' ? 0 : 1].click();
+    };
+
+    it('moves to the next and previous row and stops at each end', async () => {
+      const el = await renderList();
+      row(el, 'a').focusHandle();
+
+      press(row(el, 'a'), 'ArrowUp');
+      expect(focusedRowId(el)).to.equal('a');
+
+      press(row(el, 'a'), 'ArrowDown');
+      expect(focusedRowId(el)).to.equal('b');
+      press(row(el, 'b'), 'ArrowDown');
+      expect(focusedRowId(el)).to.equal('c');
+      press(row(el, 'c'), 'ArrowDown');
+      expect(focusedRowId(el)).to.equal('c');
+
+      press(row(el, 'c'), 'ArrowUp');
+      expect(focusedRowId(el)).to.equal('b');
+    });
+
+    it('skips rows that are inert, aria-hidden, or not displayed', async () => {
+      const el = await fixture<CDSAIChatMessagesShell>(html`
+        <cds-aichat-messages-shell>
+          <cds-aichat-message-item-shell id="a"
+            >A</cds-aichat-message-item-shell
+          >
+          <cds-aichat-message-item-shell id="inert" inert
+            >x</cds-aichat-message-item-shell
+          >
+          <cds-aichat-message-item-shell id="hidden" aria-hidden="true"
+            >x</cds-aichat-message-item-shell
+          >
+          <cds-aichat-message-item-shell id="none" style="display:none"
+            >x</cds-aichat-message-item-shell
+          >
+          <cds-aichat-message-item-shell id="b"
+            >B</cds-aichat-message-item-shell
+          >
+        </cds-aichat-messages-shell>
+      `);
+      await aTimeout(0);
+      el.focusMessage('a');
+      press(row(el, 'a'), 'ArrowDown');
+      expect(focusedRowId(el)).to.equal('b');
+      press(row(el, 'b'), 'ArrowUp');
+      expect(focusedRowId(el)).to.equal('a');
+      ['inert', 'hidden', 'none'].forEach(
+        (id) => expect(el.focusMessage(id), id).to.be.false
+      );
+    });
+
+    it('skips rows when the list itself is aria-hidden', async () => {
+      const el = await renderList();
+      el.setAttribute('aria-hidden', 'true');
+      expect(el.focusMessage('a')).to.be.false;
+      expect(el.focusFirstItemOfLastMessage()).to.be.false;
+    });
+
+    it('does not scroll the panel for the arrow keys', async () => {
+      const el = await renderList();
+      row(el, 'a').focusHandle();
+      const handle = row(el, 'a').shadowRoot!.querySelector<HTMLElement>(
+        '[role="button"]'
+      )!;
+      const event = new KeyboardEvent('keydown', {
+        key: 'ArrowDown',
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+      });
+      handle.dispatchEvent(event);
+      expect(event.defaultPrevented).to.be.true;
+    });
+
+    it('lets rows without a focusHandle method be skipped', async () => {
+      const el = await fixture<CDSAIChatMessagesShell>(html`
+        <cds-aichat-messages-shell>
+          <cds-aichat-message-item-shell id="a"
+            >A</cds-aichat-message-item-shell
+          >
+          <div id="plain">plain</div>
+          <cds-aichat-message-item-shell id="b"
+            >B</cds-aichat-message-item-shell
+          >
+        </cds-aichat-messages-shell>
+      `);
+      await aTimeout(0);
+      expect(el.focusMessage('plain')).to.be.false;
+      el.focusMessage('a');
+      press(row(el, 'a'), 'ArrowDown');
+      expect(focusedRowId(el)).to.equal('b');
+    });
+
+    it('focuses the first row from the top handle and the last from the bottom handle', async () => {
+      const el = await renderList();
+      clickHandle(el, 'bottom');
+      expect(focusedRowId(el)).to.equal('c');
+      clickHandle(el, 'top');
+      expect(focusedRowId(el)).to.equal('a');
+    });
+
+    it('lets Enter on a scroll handle open a row, as on a native button', async () => {
+      const el = await renderList();
+      const handle =
+        el.shadowRoot!.querySelectorAll<HTMLElement>(handleSelector)[1];
+      handle.focus();
+      await sendKeys({ press: 'Enter' });
+      expect(focusedRowId(el)).to.equal('c');
+    });
+
+    it('fires exit, composed, when Escape is pressed on a row', async () => {
+      const el = await renderList();
+      row(el, 'b').focusHandle();
+      setTimeout(() => press(row(el, 'b'), 'Escape'));
+      const event = await oneEvent(el, `${blockClass}-exit`);
+      expect(event.composed).to.be.true;
+      expect(event.bubbles).to.be.true;
+    });
+
+    it('focusMessage reports whether the row took focus', async () => {
+      const el = await renderList();
+      expect(el.focusMessage('b')).to.be.true;
+      expect(focusedRowId(el)).to.equal('b');
+      expect(el.focusMessage('missing')).to.be.false;
+    });
+
+    it('focusFirstItemOfLastMessage focuses the first row that shares the last message id', async () => {
+      const el = await renderList([
+        { id: 'a', messageId: 'm1' },
+        { id: 'b', messageId: 'm2' },
+        { id: 'c', messageId: 'm2' },
+      ]);
+      expect(el.focusFirstItemOfLastMessage()).to.be.true;
+      expect(focusedRowId(el)).to.equal('b');
+    });
+
+    it('focusFirstItemOfLastMessage reports false for an empty list', async () => {
+      const el = await renderList([]);
+      expect(el.focusFirstItemOfLastMessage()).to.be.false;
+    });
+
+    it('reads a row label aloud when the row asks to announce it', async () => {
+      const el = await renderList();
+      row(el, 'a').focusHandle();
+      press(row(el, 'a'), 'Enter');
+      await aTimeout(350);
+      const text = Array.from(
+        el.shadowRoot!.querySelectorAll(`.${blockClass}__live-region`)
+      )
+        .map((region) => region.textContent)
+        .join('');
+      expect(text).to.equal('Said Text a');
+    });
+
+    describe('when focus is lost while the user is on a row', () => {
+      it('returns to the row after it is replaced by one with the same id', async () => {
+        const el = await renderList();
+        row(el, 'b').focusHandle();
+        const old = row(el, 'b');
+        const fresh = document.createElement(
+          rowTag
+        ) as CDSAIChatMessageItemShell;
+        fresh.id = 'b';
+        fresh.dataset.messageId = 'b';
+        fresh.focusHandleLabel = 'Said';
+        fresh.textContent = 'Text b again';
+        old.replaceWith(fresh);
+        await fresh.updateComplete;
+        await aTimeout(0);
+        expect(focusedRowId(el)).to.equal('b');
+        expect(row(el, 'b')).to.equal(fresh);
+      });
+
+      it('returns to the row after it is moved within the list', async () => {
+        const el = await renderList();
+        row(el, 'a').focusHandle();
+        el.appendChild(row(el, 'a'));
+        await aTimeout(0);
+        expect(focusedRowId(el)).to.equal('a');
+      });
+
+      it('navigates from the row current position after another row is inserted above it', async () => {
+        const el = await renderList();
+        row(el, 'b').focusHandle();
+        const added = document.createElement(
+          rowTag
+        ) as CDSAIChatMessageItemShell;
+        added.id = 'new';
+        el.insertBefore(added, row(el, 'a'));
+        await aTimeout(0);
+        press(row(el, 'b'), 'ArrowUp');
+        expect(focusedRowId(el)).to.equal('a');
+      });
+
+      it('does not take focus back after the user focuses something else', async () => {
+        const outside = document.createElement('button');
+        document.body.appendChild(outside);
+        const el = await renderList();
+        row(el, 'a').focusHandle();
+        outside.focus();
+        el.appendChild(row(el, 'a'));
+        await aTimeout(0);
+        expect(document.activeElement).to.equal(outside);
+        outside.remove();
+      });
+
+      it('does not pull focus when a row is added and the user is not in the list', async () => {
+        const el = await renderList();
+        const added = document.createElement(
+          rowTag
+        ) as CDSAIChatMessageItemShell;
+        added.id = 'late';
+        el.appendChild(added);
+        await aTimeout(0);
+        expect(focusedRowId(el)).to.be.null;
+      });
+
+      it('does not return to a row that was removed for good', async () => {
+        const el = await renderList();
+        row(el, 'b').focusHandle();
+        row(el, 'b').remove();
+        await aTimeout(0);
+        expect(focusedRowId(el)).to.be.null;
+      });
     });
   });
 });

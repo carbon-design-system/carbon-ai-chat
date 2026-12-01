@@ -24,6 +24,7 @@ const MessagesShell = withWebComponentBridge(
       onMessagesShellScroll: CDSAIChatMessagesShell.eventScroll as EventName<
         CustomEvent<MessagesShellScrollDetail>
       >,
+      onMessagesShellExit: CDSAIChatMessagesShell.eventExit as EventName<Event>,
     },
   })
 );
