@@ -47,7 +47,6 @@ type HeaderLanguage = Pick<
   | 'homeScreen_returnToHome'
   | 'launcher_isOpen'
   | 'header_overflowMenu_options'
-  | 'components_overflow_ariaLabel'
   | 'buttons_restart'
   | 'ai_slug_label'
   | 'ai_slug_title'
@@ -104,8 +103,6 @@ class HeaderView extends NativeChatView implements HeaderProps {
         launcher_isOpen: state.languagePack.launcher_isOpen,
         header_overflowMenu_options:
           state.languagePack.header_overflowMenu_options,
-        components_overflow_ariaLabel:
-          state.languagePack.components_overflow_ariaLabel,
         buttons_restart: state.languagePack.buttons_restart,
         ai_slug_label: state.languagePack.ai_slug_label,
         ai_slug_title: state.languagePack.ai_slug_title,
