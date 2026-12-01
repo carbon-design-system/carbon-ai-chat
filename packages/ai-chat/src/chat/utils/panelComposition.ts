@@ -112,7 +112,7 @@ function deriveCustomPanelComposition(
   return {
     isLegacy,
     title: options.title,
-    showPanelHeader: !('hidePanelHeader' in options && options.hidePanelHeader),
+    showPanelHeader: !options.hidePanelHeader,
     showBackButton: !('hideBackButton' in options && options.hideBackButton),
     headerConfigOverride,
     fullWidth: Boolean('fullWidth' in options && options.fullWidth),
@@ -348,6 +348,21 @@ function handleConfirmationKey(
   }
 }
 
+/**
+ * Escape closes a panel with no header, which has no back button to do it.
+ * Skips an Escape the panel's content already handled.
+ */
+function handleHeaderFreePanelKey(
+  event: KeyboardEvent,
+  onClose: () => void
+): void {
+  if (event.key === 'Escape' && !event.defaultPrevented) {
+    event.preventDefault();
+    event.stopPropagation();
+    onClose();
+  }
+}
+
 export type { PanelName, PanelViewInputs, PanelCompositionCallbacks };
 export {
   deriveCustomPanelComposition,
@@ -361,4 +376,5 @@ export {
   focusPanelBodyBeforeHeader,
   handleConfirmationOpen,
   handleConfirmationKey,
+  handleHeaderFreePanelKey,
 };

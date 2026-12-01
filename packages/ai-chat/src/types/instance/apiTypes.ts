@@ -244,6 +244,18 @@ export interface DefaultCustomPanelConfigOptions {
   hideBackButton?: boolean;
 
   /**
+   * Hides the panel header, so your content fills the panel. The header's title and back button go with it. Defaults
+   * to `false`.
+   *
+   * - **Name:** set {@link title}. It isn't shown, but screen readers announce it as the panel's name.
+   * - **Close:** give your content a control that calls {@link CustomPanelInstance.close}. Pressing Escape in the panel
+   *   also closes it. To keep the panel open, call `preventDefault()` on that Escape `keydown` in your content.
+   * - **Focus:** on open, focus moves to the first focusable element in your content, or to the panel itself when there
+   *   is none. When {@link PublicConfig.shouldTakeFocusIfOpensAutomatically} is `false`, focus stays where it is.
+   */
+  hidePanelHeader?: boolean;
+
+  /**
    * Controls the icon used for the back button. Use "minimize" to indicate the
    * panel can be returned to, or "close" to indicate the panel will not return.
    */

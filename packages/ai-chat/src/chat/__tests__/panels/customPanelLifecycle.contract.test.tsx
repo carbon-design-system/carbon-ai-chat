@@ -15,6 +15,7 @@ import {
   PanelType,
   type ChatInstance,
   type CustomPanelOpenOptions,
+  type DefaultCustomPanelConfigOptions,
 } from '../../../aiChatEntry';
 import {
   allByRole,
@@ -22,6 +23,7 @@ import {
   click,
   contractChat,
   contractSetup,
+  deepActiveElement,
   getByTestId,
   recordEvents,
   responseOf,
@@ -69,6 +71,23 @@ async function openDefault(
   } finally {
     events.stop();
   }
+}
+
+function panelBody() {
+  return panelRoot().querySelector<HTMLElement>(':scope > [slot="body"]');
+}
+
+function pressEscape(target: HTMLElement) {
+  act(() => {
+    target.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'Escape',
+        bubbles: true,
+        composed: true,
+        cancelable: true,
+      })
+    );
+  });
 }
 
 async function closeDefault(instance: ChatInstance) {
@@ -221,6 +240,63 @@ describe('public host panel lifecycle', () => {
     expect(restartCalls).toBe(1);
     expect(instance.state.get().messages).toEqual([]);
     expect(instance.state.get().customPanels.default.isOpen).toBe(false);
+  });
+
+  it('opens a header-free panel named by its title and closes it with Escape', async () => {
+    const { instance } = await mountOpen();
+    const panelEvents = recordEvents(instance, PANEL_EVENTS);
+    const options: DefaultCustomPanelConfigOptions = {
+      title: 'Header-free form',
+      hidePanelHeader: true,
+      disableAnimation: true,
+    };
+    await openDefault(instance, options);
+    expect(allByRole('dialog', 'Header-free form')).toHaveLength(1);
+    expect(
+      allByRole('button', STRINGS.general_returnToAssistant, panelRoot())
+    ).toHaveLength(0);
+
+    // Content in the panel handled this Escape, so the panel stays open.
+    const body = panelBody();
+    body.addEventListener('keydown', (event) => event.preventDefault(), {
+      once: true,
+    });
+    pressEscape(body);
+    expect(instance.state.get().customPanels.default.isOpen).toBe(true);
+
+    pressEscape(body);
+    await waitFor(() => expect(panelEvents.types()).toEqual(PANEL_EVENTS));
+    expect(instance.state.get().customPanels.default.isOpen).toBe(false);
+
+    await openDefault(instance, { hidePanelHeader: true });
+    expect(allByRole('dialog', STRINGS.aria_customPanel)).toHaveLength(1);
+  });
+
+  it('moves focus into a header-free panel that has nothing focusable', async () => {
+    const { instance } = await mountOpen();
+    await openDefault(instance, {
+      title: 'Read-only notice',
+      hidePanelHeader: true,
+      disableAnimation: true,
+    });
+    await waitFor(() =>
+      expect(panelRoot().contains(deepActiveElement())).toBe(true)
+    );
+    pressEscape(deepActiveElement() as HTMLElement);
+    await waitFor(() =>
+      expect(instance.state.get().customPanels.default.isOpen).toBe(false)
+    );
+  });
+
+  it('leaves a panel with a header open on Escape', async () => {
+    const { instance } = await mountOpen();
+    await openDefault(instance, {
+      title: 'Panel with header',
+      disableAnimation: true,
+    });
+    pressEscape(panelBody());
+    expect(instance.state.get().customPanels.default.isOpen).toBe(true);
+    expect(allByRole('dialog', 'Panel with header')).toHaveLength(1);
   });
 
   it('keeps the open default panel title and back control when history receives conflicting options', async () => {

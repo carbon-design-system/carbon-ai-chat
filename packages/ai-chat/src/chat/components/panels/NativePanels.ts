@@ -49,6 +49,7 @@ import {
   focusPanelBodyBeforeHeader,
   handleConfirmationOpen,
   handleConfirmationKey,
+  handleHeaderFreePanelKey,
 } from '../../utils/panelComposition';
 
 const PANEL_PRIORITY: Record<PanelName, number> = {
@@ -114,6 +115,7 @@ interface FrameOptions {
   content: unknown;
   prompt?: ReturnType<typeof deriveEndChatPrompt>;
   promptActions?: { onCancel(): void; onConfirm(): void };
+  onKeyDown?: (event: KeyboardEvent) => void;
 }
 
 class NativePanels extends NativeChatView {
@@ -248,10 +250,22 @@ class NativePanels extends NativeChatView {
       return false;
     }
     const frame = this.querySelector(`[data-panel-name="${name}"]`);
-    return focusPanelBodyBeforeHeader(
-      frame?.querySelector<HTMLElement>(':scope > [slot="body"]'),
-      frame?.querySelector<HTMLElement>(':scope > [slot="header"]')
+    const body = frame?.querySelector<HTMLElement>(':scope > [slot="body"]');
+    const header = frame?.querySelector<HTMLElement>(
+      ':scope > [slot="header"]'
     );
+    if (focusPanelBodyBeforeHeader(body, header)) {
+      return true;
+    }
+    // A header-free custom panel with nothing focusable would leave focus on
+    // the inert chat behind it, where Escape can't reach the panel. Focus the
+    // body so the panel's name is announced and Escape works.
+    if (name === 'custom' && body && !header) {
+      body.tabIndex = -1;
+      body.focus({ preventScroll: true });
+      return body.matches(':focus');
+    }
+    return false;
   }
 
   disclaimerButton(): CDSButton | null {
@@ -432,7 +446,7 @@ class NativePanels extends NativeChatView {
       @openend=${prompt ? (event: CustomEvent) => handleConfirmationOpen(event, this.querySelector<HTMLElement>(`[data-panel-name="${name}"] > [slot="footer"]`), prompt.announceMessage, this.callbacks.announce) : events?.onOpenEnd}
       @closestart=${events?.onCloseStart}
       @closeend=${events?.onCloseEnd}
-      @keydown=${prompt ? (event: KeyboardEvent) => handleConfirmationKey(event, promptActions.onCancel) : undefined}
+      @keydown=${prompt ? (event: KeyboardEvent) => handleConfirmationKey(event, promptActions.onCancel) : options.onKeyDown}
       @body-scroll=${name === 'disclaimer' ? (event: CustomEvent) => this.querySelector<DisclaimerBody>('cds-aichat-disclaimer-body')?.observeScroll(event.detail) : undefined}>
       ${options.content}
     </cds-aichat-panel>`;
@@ -498,6 +512,10 @@ class NativePanels extends NativeChatView {
       ...custom,
       open: this.inputs.customPanelState.isOpen,
       label: custom.title || this.language.aria_customPanel,
+      onKeyDown: custom.showPanelHeader
+        ? undefined
+        : (event: KeyboardEvent) =>
+            handleHeaderFreePanelKey(event, this.callbacks.closeCustomPanel),
       content: html`${
         custom.showPanelHeader
           ? html`<div slot="header">
