@@ -82,10 +82,6 @@ class ChatInstanceService {
     return this.serviceManager.publicStateService.getPublicChatState();
   }
 
-  updateRawInputValue(updater: (previous: string) => string) {
-    return this.serviceManager.inputActionsService.updateRawInputValue(updater);
-  }
-
   async updateInputContent(
     updater: (previous: JSONContent) => JSONContent
   ): Promise<void> {

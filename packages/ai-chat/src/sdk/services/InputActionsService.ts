@@ -24,7 +24,7 @@ import {
 } from '../store/selectors';
 import { PendingUploadStatus } from '../../types/state/InputState';
 import { StructuredData } from '../../types/messaging/Messages';
-import { consoleError, consoleWarn } from '../utils/miscUtils';
+import { consoleError } from '../utils/miscUtils';
 import {
   validateFileSelection,
   type FileUploadValidationConfig,
@@ -33,16 +33,9 @@ import {
   FileStatusValue,
   type FileUpload,
 } from '../../types/config/ServiceDeskConfig';
-import { isPlainTextDoc, literalTextToDoc } from '../utils/inputContent';
+import { isPlainTextDoc } from '../utils/inputContent';
 import type { ServiceManager } from './ServiceManager';
 import { CancellationReason } from '../../types/config/MessagingConfig';
-
-/**
- * Module-scoped flag so the deprecation warning for `updateRawValue` is
- * emitted at most once per browser session, regardless of how many
- * times the host calls it.
- */
-let hasWarnedAboutUpdateRawValueDeprecation = false;
 
 /**
  * Throws a developer-facing error when `file` breaks one of `limits`, which come from the config's
@@ -78,15 +71,6 @@ function assertFileFits(
   throw new Error(
     `The file "${file.name}" ${reasons[rejection.messageID]}, so addFile didn't attach it.`
   );
-}
-
-function warnUpdateRawValueDeprecated() {
-  if (!hasWarnedAboutUpdateRawValueDeprecation) {
-    hasWarnedAboutUpdateRawValueDeprecation = true;
-    consoleWarn(
-      'ChatInstance.input.updateRawValue is deprecated. Use updateContent.'
-    );
-  }
 }
 
 /**
@@ -149,84 +133,6 @@ class InputActionsService {
         'Input content is host-owned while CUSTOM_PROMPT_LINE has content.'
       );
     }
-  }
-
-  updateRawInputValue(updater: (previous: string) => string) {
-    this.assertBuiltInInput();
-    if (typeof updater !== 'function') {
-      consoleError('Input updater must be a function');
-      return;
-    }
-
-    const ref = this.input();
-    const editor = ref?.getEditor();
-    if (ref && editor) {
-      const currentJson = editor.getJSON();
-      if (!isPlainTextDoc(currentJson)) {
-        throw new Error(
-          'ChatInstance.input.updateRawValue cannot be used while the input contains non-text nodes or marked text. Use updateContent instead.'
-        );
-      }
-      warnUpdateRawValueDeprecated();
-      let previousRaw = getRawText(currentJson);
-      if (previousRaw === '\n') {
-        previousRaw = '';
-      }
-      let nextValue: string;
-      try {
-        nextValue = updater(previousRaw);
-      } catch (error) {
-        consoleError('An error occurred while updating the input value', error);
-        return;
-      }
-      if (typeof nextValue !== 'string') {
-        nextValue =
-          nextValue === undefined || nextValue === null
-            ? ''
-            : String(nextValue);
-      }
-      if (nextValue === previousRaw) {
-        return;
-      }
-      // A string would reach Tiptap as HTML, which folds a newline into a space.
-      ref.setContent(literalTextToDoc(nextValue));
-      return;
-    }
-
-    warnUpdateRawValueDeprecated();
-    const { store } = this.serviceManager;
-    const state = store.getState();
-    const inputState = selectInputState(state);
-    let previousValue = (inputState.rawValue ?? '') as string;
-
-    if (previousValue === '\n') {
-      previousValue = '';
-    }
-
-    let nextValue: string;
-    try {
-      nextValue = updater(previousValue);
-    } catch (error) {
-      consoleError('An error occurred while updating the input value', error);
-      return;
-    }
-
-    if (typeof nextValue !== 'string') {
-      nextValue =
-        nextValue === undefined || nextValue === null ? '' : String(nextValue);
-    }
-
-    if (nextValue === previousValue) {
-      return;
-    }
-
-    // On this path the document follows the text.
-    store.dispatch(
-      actions.updateInputState(
-        { rawValue: nextValue, content: textToDoc(nextValue) },
-        selectIsInputToHumanAgent(state)
-      )
-    );
   }
 
   async updateInputContent(

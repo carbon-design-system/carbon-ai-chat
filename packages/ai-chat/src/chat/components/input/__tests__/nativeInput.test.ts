@@ -951,7 +951,7 @@ it('restores plain text, not an older rich draft, after a plain-text write while
     view: new ViewConnection(),
   } as unknown as ServiceManager);
 
-  service.updateRawInputValue(() => 'hi');
+  await service.updateInputContent(() => textToDoc('hi'));
   await update(view, { isInputVisible: true });
   await view.ready;
 

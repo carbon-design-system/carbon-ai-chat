@@ -376,11 +376,6 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
     },
 
     input: {
-      updateRawValue: (updater: (previous: string) => string) => {
-        debugLog('Called instance.input.updateRawValue');
-        serviceManager.actions.updateRawInputValue(updater);
-      },
-
       updateStructuredData: (updater) => {
         debugLog('Called instance.input.updateStructuredData');
         serviceManager.actions.updateStructuredData(updater);

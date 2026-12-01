@@ -38,6 +38,7 @@ import {
   MessageInputType,
   MessageRequest,
   PageObjectId,
+  textToDoc,
   ViewChangeReason,
   ViewType,
 } from '../../../aiChatEntry';
@@ -331,7 +332,9 @@ describe.each(REACT_HOSTS)('onAfterRender through %s', (_name, Host) => {
     expect(instance.getState().viewState.mainWindow).toBe(false);
     await changeView(instance, ViewType.MAIN_WINDOW);
     await act(async () => {
-      instance.input.updateRawValue(() => 'Send while callback waits');
+      await instance.input.updateContent(() =>
+        textToDoc('Send while callback waits')
+      );
     });
     expect(instance.state.get().input.rawValue).toBe(
       'Send while callback waits'

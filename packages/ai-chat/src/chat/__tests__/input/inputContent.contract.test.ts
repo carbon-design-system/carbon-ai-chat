@@ -16,8 +16,10 @@ import {
   BusEventStateChange,
   BusEventType,
   ChatInstance,
+  getRawText,
   PageObjectId,
   PublicConfig,
+  textToDoc,
   ViewType,
   WriteableElementName,
 } from '../../../aiChatEntry';
@@ -130,25 +132,6 @@ async function updateContent(
   });
 }
 
-async function updateRawValue(
-  instance: ChatInstance,
-  updater: (previous: string) => string
-): Promise<void> {
-  await act(async () => {
-    instance.input.updateRawValue(updater);
-  });
-}
-
-/** The text `updateRawValue` hands its updater, which leaves the draft as is. */
-async function previousRawValue(instance: ChatInstance): Promise<string> {
-  let seen: string;
-  await updateRawValue(instance, (previous) => {
-    seen = previous;
-    return previous;
-  });
-  return seen;
-}
-
 /** Each `state:change` from now on, as the input's text and doc. */
 function recordInputChanges(instance: ChatInstance) {
   const changes: { rawValue: string; content: JSONContent }[] = [];
@@ -208,7 +191,9 @@ describe('state.input', () => {
       content: [...PARAGRAPHS_DOC.content, textDoc('three').content[0]],
     });
     expect(inputField().value).toBe('one\ntwo\nthree');
-    expect(await previousRawValue(instance)).toBe('one\ntwo\nthree');
+    expect(getRawText(instance.state.get().input.content)).toBe(
+      'one\ntwo\nthree'
+    );
   });
 
   it('reads a paragraph break as two newlines and a line break as one in the rich editor', async () => {
@@ -219,7 +204,9 @@ describe('state.input', () => {
     await updateContent(instance, () => BREAKS_DOC);
     expect(instance.state.get().input.rawValue).toBe('one\ntwo\n\nthree');
     expect(instance.state.get().input.content).toEqual(BREAKS_DOC);
-    expect(await previousRawValue(instance)).toBe('one\ntwo\nthree');
+    expect(getRawText(instance.state.get().input.content)).toBe(
+      'one\ntwo\nthree'
+    );
   });
 
   it('pastes one paragraph per line while the rich text projection separates paragraphs with two newlines', async () => {
@@ -411,100 +398,6 @@ describe('input.updateContent', () => {
     });
     await waitFor(() => expect(sent).toEqual(['early']));
   });
-});
-
-// @covers instance.input instance.input.updateRawValue state.input.rawValue state.input.content
-describe('input.updateRawValue', () => {
-  contractSetup();
-
-  let consoleError: MockInstance;
-  let consoleWarn: MockInstance;
-  beforeEach(() => {
-    consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
-    consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-  });
-  afterEach(() => {
-    consoleError?.mockRestore();
-    consoleWarn?.mockRestore();
-  });
-
-  it('replaces the draft with plain text, and the field shows it', async () => {
-    const { instance } = await openChat();
-    await updateRawValue(instance, () => 'hello');
-    expect(instance.state.get().input.rawValue).toBe('hello');
-    expect(instance.state.get().input.content).toEqual(textDoc('hello'));
-    expect(inputField().value).toBe('hello');
-  });
-
-  it('keeps a newline in the plain field, as a paragraph boundary', async () => {
-    const { instance } = await openChat();
-    await updateRawValue(instance, () => 'one\ntwo');
-    expect(instance.state.get().input.rawValue).toBe('one\ntwo');
-    expect(instance.state.get().input.content).toEqual(PARAGRAPHS_DOC);
-  });
-
-  it('gives the updater the current text', async () => {
-    const { instance } = await openChat();
-    await typeText('typed');
-    const seen: string[] = [];
-    await updateRawValue(instance, (previous) => {
-      seen.push(previous);
-      return `${previous}!`;
-    });
-    expect(seen).toEqual(['typed']);
-    expect(instance.state.get().input.rawValue).toBe('typed!');
-  });
-
-  it('turns a non-string result into text, and null into an empty draft', async () => {
-    const { instance } = await openChat();
-    await updateRawValue(instance, () => 42 as unknown as string);
-    expect(instance.state.get().input.rawValue).toBe('42');
-    await updateRawValue(instance, () => null as unknown as string);
-    expect(instance.state.get().input.rawValue).toBe('');
-  });
-
-  it('keeps the draft and logs the error when the updater throws', async () => {
-    const { instance } = await openChat();
-    await updateRawValue(instance, () => 'kept');
-    consoleError.mockClear();
-    expect(() =>
-      instance.input.updateRawValue(() => {
-        throw new Error('host updater failed');
-      })
-    ).not.toThrow();
-    expect(instance.state.get().input.rawValue).toBe('kept');
-    expect(consoleError).toHaveBeenCalledWith(
-      expect.stringContaining('updating the input value'),
-      expect.objectContaining({ message: 'host updater failed' })
-    );
-  });
-
-  it('publishes the new text and the new doc in one change in the plain field', async () => {
-    const { instance } = await openChat();
-    const changes = recordInputChanges(instance);
-    await updateRawValue(instance, () => 'next');
-    await pause();
-    expect(changes).toEqual([{ rawValue: 'next', content: textDoc('next') }]);
-  });
-
-  it('turns a newline into a line break in the rich editor', async () => {
-    const { instance } = await openChat();
-    await act(async () => {
-      await instance.input.getEditor();
-    });
-    await updateRawValue(instance, () => 'one\ntwo');
-    expect(instance.state.get().input.rawValue).toBe('one\ntwo');
-    expect(instance.state.get().input.content).toEqual(LINE_BREAK_DOC);
-  });
-
-  it('keeps HTML-looking text and leading, repeated, and trailing newlines literal in a rich write', async () => {
-    const { instance } = await openChat();
-    const editor = await act(async () => instance.input.getEditor());
-    await updateRawValue(instance, () => LITERAL_TEXT);
-    expect(instance.state.get().input.rawValue).toBe(LITERAL_TEXT);
-    expect(instance.state.get().input.content).toEqual(LITERAL_DOC);
-    expect(editor.getText()).toBe(LITERAL_TEXT);
-  });
 
   // @covers config.input.tiptap
   it.each([
@@ -527,7 +420,7 @@ describe('input.updateRawValue', () => {
           },
         },
         onBeforeRender: (handed) => {
-          handed.input.updateRawValue(() => text);
+          void handed.input.updateContent(() => textToDoc(text));
         },
       });
       await changeView(instance, ViewType.MAIN_WINDOW);
@@ -544,16 +437,6 @@ describe('input.updateRawValue', () => {
       await waitFor(() => expect(sent).toEqual([text.trim()]));
     }
   );
-
-  // @covers config.input.tiptap
-  it('throws without calling the updater while the doc has a non-text node', async () => {
-    const { instance } = await openChat(CHIP_CONFIG);
-    await updateContent(instance, () => chipDoc('hi '));
-    const updater = vi.fn(() => 'plain');
-    expect(() => instance.input.updateRawValue(updater)).toThrow();
-    expect(updater).not.toHaveBeenCalled();
-    expect(instance.state.get().input.content).toEqual(chipDoc('hi '));
-  });
 });
 
 // @covers instance.input instance.input.getEditor state.input.rawValue state.input.content
@@ -607,7 +490,7 @@ describe('input.getEditor', () => {
   });
 });
 
-// @covers instance.input instance.input.updateContent instance.input.updateRawValue
+// @covers instance.input instance.input.updateContent
 // @covers instance.input.updateStructuredData instance.input.getEditor
 describe('input methods while a custom prompt line has content', () => {
   contractSetup();
@@ -625,7 +508,6 @@ describe('input methods while a custom prompt line has content', () => {
     const hostOwned =
       'Input content is host-owned while CUSTOM_PROMPT_LINE has content.';
 
-    expect(() => instance.input.updateRawValue(updater)).toThrow(hostOwned);
     expect(() => instance.input.updateStructuredData(updater)).toThrow(
       hostOwned
     );

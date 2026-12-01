@@ -26,6 +26,7 @@ import {
   HistoryItem,
   PageObjectId,
   StructuredData,
+  textToDoc,
   ViewType,
 } from '../../../aiChatEntry';
 import {
@@ -76,7 +77,7 @@ async function addReply(instance: ChatInstance, text: string, id: string) {
 /** Sets the input's text the way a host would, inside `act`. */
 async function typeDraft(instance: ChatInstance, text: string) {
   await act(async () => {
-    instance.input.updateRawValue(() => text);
+    await instance.input.updateContent(() => textToDoc(text));
   });
 }
 

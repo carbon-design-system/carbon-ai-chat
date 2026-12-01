@@ -49,7 +49,6 @@ While custom content exists, even when hidden, the input API cannot edit your co
 | --------------------------------------------- | --------------------- |
 | {@link ChatInstanceInput.getEditor            | getEditor}            | Rejects with `Input is not currently rendered`; does not load Tiptap.            |
 | {@link ChatInstanceInput.updateContent        | updateContent}        | Rejects with `Input content is host-owned while CUSTOM_PROMPT_LINE has content.` |
-| {@link ChatInstanceInput.updateRawValue       | updateRawValue}       | Throws the same host-owned-content error.                                        |
 | {@link ChatInstanceInput.updateStructuredData | updateStructuredData} | Throws the same host-owned-content error.                                        |
 
 Failed writes do not call your updater or queue a value. Without custom content, the existing input API rules apply. `getState().input` describes the built-in input, not your text, focus, attachments, or errors.
@@ -113,7 +112,7 @@ See the file-upload examples: [React](https://github.com/carbon-design-system/ca
 
 ## Driving the input from your code
 
-The `instance.input` namespace ({@link ChatInstanceInput}) drives the editor from your code. Reach the instance as shown in [React](./React.md) or [Web component](./WebComponent.md). {@link ChatInstanceInput.updateContent | updateContent} replaces the content. You pass an updater over the Tiptap `JSONContent` doc. It upgrades the lightweight textarea to the rich editor when a write needs it. It stages plain-text writes while the input is hidden. Pair it with {@link getRawText} and {@link textToDoc} for plain-text edits. The older {@link ChatInstanceInput.updateRawValue | updateRawValue} is deprecated. {@link ChatInstanceInput.updateStructuredData | updateStructuredData} stages a payload. The payload merges into the next message the user sends from the UI (see [Structured data](./StructuredData.md)). {@link ChatInstanceInput.getEditor | getEditor} is the escape hatch. It loads the rich editor on demand. It resolves the live `Editor`. From React, re-await it inside handlers. Do not cache it in state. Keep your input configs reference-stable.
+The `instance.input` namespace ({@link ChatInstanceInput}) drives the editor from your code. Reach the instance as shown in [React](./React.md) or [Web component](./WebComponent.md). {@link ChatInstanceInput.updateContent | updateContent} replaces the content. You pass an updater over the Tiptap `JSONContent` doc. It upgrades the lightweight textarea to the rich editor when a write needs it. It stages plain-text writes while the input is hidden. Pair it with {@link getRawText} and {@link textToDoc} for plain-text edits. {@link ChatInstanceInput.updateStructuredData | updateStructuredData} stages a payload. The payload merges into the next message the user sends from the UI (see [Structured data](./StructuredData.md)). {@link ChatInstanceInput.getEditor | getEditor} is the escape hatch. It loads the rich editor on demand. It resolves the live `Editor`. From React, re-await it inside handlers. Do not cache it in state. Keep your input configs reference-stable.
 
 ```ts
 await instance.input.updateContent(() => textToDoc('Summarize my open orders'));

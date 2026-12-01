@@ -12,6 +12,7 @@ import { deepQuerySelector } from '@carbon/ai-chat-components/es/globals/utils/d
 import '../../cds-aichat-container';
 import '../../cds-aichat-custom-element';
 import type { ChatInstance } from '../../../types/instance/ChatInstance';
+import { textToDoc } from '../../../types/utilities/inputUtils';
 import {
   createBaseTestProps,
   setupAfterEach,
@@ -50,8 +51,8 @@ describe.each(['cds-aichat-container', 'cds-aichat-custom-element'])(
       const prompt = () =>
         deepQuerySelector(document, 'cds-aichat-prompt-line');
       await waitFor(() => expect(prompt()).toBeNull());
-      const updater = vi.fn(() => 'wrong draft');
-      expect(() => instance.input.updateRawValue(updater)).toThrow(
+      const updater = vi.fn(() => textToDoc('wrong draft'));
+      await expect(instance.input.updateContent(updater)).rejects.toThrow(
         'host-owned'
       );
       expect(updater).not.toHaveBeenCalled();

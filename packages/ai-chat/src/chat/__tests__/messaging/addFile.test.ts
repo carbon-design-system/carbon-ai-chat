@@ -18,6 +18,7 @@ import { resolvablePromise } from '../../../sdk/utils/resolvablePromise';
 import type { PublicConfig } from '../../../types/config/PublicConfig';
 import type { UploadConfig } from '../../../types/config/UploadConfig';
 import type { ChatInstance } from '../../../types/instance/ChatInstance';
+import { textToDoc } from '../../../types/utilities/inputUtils';
 import { ViewType } from '../../../types/instance/apiTypes';
 import type {
   MessageRequest,
@@ -241,7 +242,7 @@ describe('messaging.addFile and removeFile (#2351)', () => {
     const [first] = uploads(instance);
     const list = uploads(instance);
 
-    instance.input.updateRawValue(() => 'typing');
+    void instance.input.updateContent(() => textToDoc('typing'));
     expect(uploads(instance)).toBe(list);
 
     host.calls[1].done.doResolve(dataFor('b'));
