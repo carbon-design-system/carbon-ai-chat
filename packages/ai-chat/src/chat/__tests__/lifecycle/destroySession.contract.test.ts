@@ -10,7 +10,6 @@
 import { act, waitFor } from '@testing-library/react';
 
 import {
-  BusEventType,
   CancellationReason,
   ChatInstance,
   MessageResponse,
@@ -57,7 +56,7 @@ async function usedChat(config: Partial<PublicConfig> = {}) {
   await changeView(chat.instance, ViewType.MAIN_WINDOW);
   await act(() => chat.instance.messaging.addMessage(textResponse('Hi', 'r1')));
   await showUnread(chat.instance);
-  const state = chat.instance.getState();
+  const state = chat.instance.state.get();
   expect(state.hasSentNonWelcomeMessage).toBe(true);
   expect(state.showUnreadIndicator).toBe(true);
   return { ...chat, backend, ready };
@@ -75,7 +74,7 @@ describe('destroySession', () => {
   it('resets the saved fields to their defaults', async () => {
     const { instance } = await usedChat();
     await destroy(instance);
-    const state = instance.getState();
+    const state = instance.state.get();
     expect(state.hasSentNonWelcomeMessage).toBe(false);
     expect(state.showUnreadIndicator).toBe(false);
   });
@@ -87,35 +86,34 @@ describe('destroySession', () => {
       disclaimer: { isOn: true, disclaimerHTML: '<p>Contract terms</p>' },
     });
     await acceptDisclaimer(instance);
-    expect(instance.getState().disclaimersAccepted).toEqual({
+    expect(instance.state.get().disclaimersAccepted).toEqual({
       [window.location.hostname]: true,
     });
     await destroy(instance);
-    expect(instance.getState().disclaimersAccepted).toEqual({});
+    expect(instance.state.get().disclaimersAccepted).toEqual({});
   });
 
-  it('closes the main window to the launcher, firing only state:change', async () => {
+  it('closes the main window to the launcher, firing no events', async () => {
     const { instance } = await usedChat();
     const events = recordEvents(instance);
     await destroy(instance);
-    expect(instance.getState().viewState).toEqual(CLOSED);
-    expect(events.types().length).toBeGreaterThan(0);
-    expect(events.typesExcept(BusEventType.STATE_CHANGE)).toEqual([]);
+    expect(instance.state.get().viewState).toEqual(CLOSED);
+    expect(events.types()).toEqual([]);
   });
 
   it('keeps the open main window with keepOpenState true', async () => {
     const { instance } = await usedChat();
     await destroy(instance, true);
-    expect(instance.getState().viewState).toEqual(OPEN);
-    expect(instance.getState().hasSentNonWelcomeMessage).toBe(false);
+    expect(instance.state.get().viewState).toEqual(OPEN);
+    expect(instance.state.get().hasSentNonWelcomeMessage).toBe(false);
   });
 
   it('leaves the messages in place', async () => {
     const { instance } = await usedChat();
     await act(() => instance.messaging.addMessage(textResponse('Hey', 'r2')));
-    const before = instance.getState().messages.map(({ id }) => id);
+    const before = instance.state.get().messages.map(({ id }) => id);
     await destroy(instance);
-    expect(instance.getState().messages.map(({ id }) => id)).toEqual(before);
+    expect(instance.state.get().messages.map(({ id }) => id)).toEqual(before);
   });
 
   it('cancels an in-flight send with CONVERSATION_RESTARTED, and the send settles', async () => {
@@ -133,7 +131,7 @@ describe('destroySession', () => {
     expect(signal.aborted).toBe(true);
     expect(signal.reason).toBe(CancellationReason.CONVERSATION_RESTARTED);
     await expect(started.done).resolves.toBeUndefined();
-    const { messages, status } = instance.getState();
+    const { messages, status } = instance.state.get();
     expect(messages).toHaveLength(2);
     expect(messages[0].id).toBe(started.sent.request.id);
     const [item] = (messages[1] as MessageResponse).output.generic;
@@ -160,9 +158,9 @@ describe('destroySession', () => {
     const { instance } = await contractChat({
       messaging: { skipWelcome: true },
     });
-    expect(instance.getState().viewState).toEqual(CLOSED);
-    expect(instance.getState().hasSentNonWelcomeMessage).toBe(false);
-    expect(instance.getState().wasLoadedFromBrowser).toBe(false);
+    expect(instance.state.get().viewState).toEqual(CLOSED);
+    expect(instance.state.get().hasSentNonWelcomeMessage).toBe(false);
+    expect(instance.state.get().wasLoadedFromBrowser).toBe(false);
   });
 
   it('doesn’t hydrate again: reopening sends no welcome and fires no chat:ready', async () => {

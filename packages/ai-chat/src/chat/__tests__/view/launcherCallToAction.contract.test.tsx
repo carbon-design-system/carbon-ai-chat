@@ -51,7 +51,7 @@ function launcherProps(
 
 /** The two call-to-action fields a host reads. */
 function callToAction(instance: ChatInstance) {
-  const state = instance.getState();
+  const state = instance.state.get();
   return {
     expanded: state.launcherIsExpanded,
     counter: state.launcherShouldStartCallToActionCounterIfEnabled,

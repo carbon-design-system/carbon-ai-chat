@@ -153,10 +153,10 @@ describe('onBeforeRender and onAfterRender across host surfaces', () => {
         });
         const onAfterRender = vi.fn(async (instance: ChatInstance) => {
           order.push(shellRendered() ? 'after:shell' : 'after:no-shell');
-          expect(instance.getState().viewState.mainWindow).toBe(false);
+          expect(instance.state.get().viewState.mainWindow).toBe(false);
           const editor = await instance.input.getEditor();
           editor.commands.insertContent('editor ready');
-          expect(instance.getState().viewState.mainWindow).toBe(false);
+          expect(instance.state.get().viewState.mainWindow).toBe(false);
           order.push('after:editor');
         });
 

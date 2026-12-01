@@ -11,27 +11,20 @@
  * Example: Carbon AI Chat — User-defined responses
  *
  * Demonstrates: rendering `user_defined` response items via
- * `renderUserDefinedResponse`, with `STATE_CHANGE` tracking of
+ * `renderUserDefinedResponse`, with `instance.state.select` tracking of
  * `activeResponseId` so each rendered card can show whether it is the
  * latest message in the conversation.
  *
  * APIs exercised:
  *   - `ChatCustomElement` from `@carbon/ai-chat`
  *   - `renderUserDefinedResponse` (see `./renderUserDefinedResponse.tsx`)
- *   - `BusEventType.STATE_CHANGE` for `activeResponseId`
+ *   - `instance.state.get` / `instance.state.select` for `activeResponseId`
  *   - `MessageResponseTypes.USER_DEFINED` (see `./customSendMessage.ts`)
  *
  * Start reading at: `App()` and `renderUserDefinedResponseFactory`.
  */
 
-import {
-  BusEvent,
-  BusEventStateChange,
-  BusEventType,
-  ChatCustomElement,
-  ChatInstance,
-  PublicConfig,
-} from '@carbon/ai-chat';
+import { ChatCustomElement, ChatInstance, PublicConfig } from '@carbon/ai-chat';
 import React, { useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -55,21 +48,16 @@ function App() {
   const [activeResponseId, setActiveResponseId] = useState<string | null>(null);
 
   function onBeforeRender(instance: ChatInstance) {
-    const initialState = instance.getState();
+    const initialState = instance.state.get();
     setActiveResponseId(initialState.activeResponseId ?? null);
 
-    // BusEventType.STATE_CHANGE — mirror activeResponseId into React state so each
+    // instance.state.select mirrors activeResponseId into React state so each
     // user-defined card can re-render when the latest response in the conversation changes.
-    instance.on({
-      type: BusEventType.STATE_CHANGE,
-      handler: (event: BusEvent) => {
-        const { previousState, newState } = event as BusEventStateChange;
-        // Skip work unless activeResponseId itself changed; STATE_CHANGE fires for any state slice.
-        if (previousState?.activeResponseId !== newState?.activeResponseId) {
-          setActiveResponseId(newState.activeResponseId ?? null);
-        }
-      },
-    });
+    // The listener runs only when activeResponseId changes.
+    instance.state.select(
+      (state) => state.activeResponseId,
+      (activeResponseId) => setActiveResponseId(activeResponseId ?? null)
+    );
   }
 
   const renderUserDefinedResponse = useMemo(

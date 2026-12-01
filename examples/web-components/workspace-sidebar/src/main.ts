@@ -36,7 +36,6 @@ import {
   PanelType,
   ViewType,
   type BusEvent,
-  type BusEventStateChange,
   type BusEventViewChange,
   type BusEventViewPreChange,
   type BusEventWorkspaceClose,
@@ -118,19 +117,16 @@ export class Demo extends LitElement {
   onBeforeRender = (instance: ChatInstance) => {
     // Cache the ChatInstance so toolbar and card actions can reach customPanels and changeView later.
     this.instance = instance;
-    const initialState = instance.getState();
+    const initialState = instance.state.get();
     this.activeResponseId = initialState.activeResponseId ?? null;
 
     // Track activeResponseId so workspace components can correlate UI to the in-flight assistant turn.
-    instance.on({
-      type: BusEventType.STATE_CHANGE,
-      handler: (event: BusEvent) => {
-        const { previousState, newState } = event as BusEventStateChange;
-        if (previousState?.activeResponseId !== newState?.activeResponseId) {
-          this.activeResponseId = newState.activeResponseId ?? null;
-        }
-      },
-    });
+    instance.state.select(
+      (state) => state.activeResponseId,
+      (activeResponseId) => {
+        this.activeResponseId = activeResponseId ?? null;
+      }
+    );
 
     // WORKSPACE_PRE_OPEN fires before the panel is shown so we can start the sidebar expand animation in lockstep.
     instance.on({
@@ -252,7 +248,7 @@ export class Demo extends LitElement {
 
     this.clickInProgress = true;
     try {
-      const state = this.instance.getState();
+      const state = this.instance.state.get();
       // Debug log so the toggle source-of-truth is visible during integration.
       console.log({ viewState: state.viewState });
       if (state.viewState.mainWindow) {

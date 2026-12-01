@@ -70,8 +70,8 @@ describe('late replies to one request', () => {
         .of<BusEventPreReceive>(BusEventType.PRE_RECEIVE)
         .map((event) => event.data.request_id)
     ).toEqual([requestID, requestID]);
-    const replies = instance
-      .getState()
+    const replies = instance.state
+      .get()
       .messages.filter((message) => message.id !== requestID);
     expect(
       replies.map((message) => ({

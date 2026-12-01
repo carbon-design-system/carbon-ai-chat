@@ -117,7 +117,6 @@ export {
   type BusEventReceive,
   type BusEventReset,
   type BusEventSend,
-  type BusEventStateChange,
   BusEventType,
   type BusEventUserDefinedResponse,
   type BusEventViewChange,

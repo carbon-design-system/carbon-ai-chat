@@ -95,7 +95,7 @@ it.each([
     expect(store.getState().assistantInputState.pendingUploads).toEqual([
       expect.objectContaining({ file, status: 'uploading' }),
     ]);
-    expect(instance.getState().input.hasInFlightUploads).toBe(true);
+    expect(instance.state.get().hasInFlightUploads).toBe(true);
     await waitFor(() => expect(fileInput.disabled).toBe(true));
 
     // At the limit, the action can't open a second chooser: a browser opens
@@ -115,8 +115,8 @@ it.each([
       await completed;
     });
     await waitFor(() => {
-      expect(instance.getState().input.hasInFlightUploads).toBe(false);
-      expect(instance.getState().input.structuredData).toEqual(contribution);
+      expect(instance.state.get().hasInFlightUploads).toBe(false);
+      expect(instance.state.get().input.structuredData).toEqual(contribution);
     });
     expect(
       store.getState().assistantInputState.pendingUploads[0]
@@ -143,7 +143,7 @@ it.each([
       expect(fileInput.disabled).toBe(false);
     });
     expect(
-      instance.getState().input.structuredData?.user_defined?.uploaded
+      instance.state.get().input.structuredData?.user_defined?.uploaded
     ).toBeUndefined();
     expect(onFileUpload).toHaveBeenCalledTimes(1);
   }

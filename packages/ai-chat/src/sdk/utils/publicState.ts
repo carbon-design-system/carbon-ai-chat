@@ -142,7 +142,7 @@ function sameMessageReferences(
 }
 
 /**
- * Every public field in the order `getState()` has always listed them. Field
+ * Every public field in the order `state.get()` lists them. Field
  * definitions another layer adds, such as the view's, take their place here.
  */
 const PUBLIC_FIELD_ORDER: readonly PublicStateField[] = [
@@ -163,7 +163,6 @@ const PUBLIC_FIELD_ORDER: readonly PublicStateField[] = [
   'isRestarting',
   'isMessageLoadingCounter',
   'isMessageLoadingText',
-  'isHydratingCounter',
   'activeResponseId',
   'input',
   'customPanels',
@@ -260,10 +259,9 @@ const fieldDefinitions: readonly PublicStateFieldDefinition[] = [
         input.content,
         Boolean(input.focused),
         input.pendingStructuredData,
-        selectHasInFlightUpload(state),
       ];
     },
-    project: ([rawValue, content, focused, structuredData, uploads]) =>
+    project: ([rawValue, content, focused, structuredData]) =>
       freezeClone({
         rawValue,
         content: content ?? {
@@ -272,7 +270,6 @@ const fieldDefinitions: readonly PublicStateFieldDefinition[] = [
         },
         focused,
         structuredData,
-        hasInFlightUploads: uploads,
       }),
   },
 ];
@@ -319,7 +316,7 @@ export class PublicStateSnapshotCache {
 
   /**
    * Adds fields that another layer builds, such as the view's. Each takes its
-   * place in {@link PUBLIC_FIELD_ORDER}, so `getState()` keeps its key order.
+   * place in {@link PUBLIC_FIELD_ORDER}, so `state.get()` keeps its key order.
    * Fields already added are kept.
    */
   addDefinitions(definitions: readonly PublicStateFieldDefinition<never>[]) {

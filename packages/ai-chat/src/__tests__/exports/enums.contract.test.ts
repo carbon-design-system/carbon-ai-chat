@@ -190,7 +190,6 @@ pinMembers('BusEventType', {
   CHUNK_USER_DEFINED_RESPONSE: 'chunk:userDefinedResponse',
   FEEDBACK: 'feedback',
   STOP_STREAMING: 'stopStreaming',
-  STATE_CHANGE: 'state:change',
   DISCLAIMER_ACCEPTED: 'disclaimerAccepted',
   HEADER_MENU_CLICK: 'header:menuClick',
 });

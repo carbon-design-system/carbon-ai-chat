@@ -22,18 +22,18 @@ describe('launcher call to action with a partial view', () => {
       launcher: { desktop: { isOn: true, timeToExpand: 10 } },
     });
     await waitFor(() =>
-      expect(instance.getState().launcherIsExpanded).toBe(true)
+      expect(instance.state.get().launcherIsExpanded).toBe(true)
     );
     await changeView(instance, { mainWindow: true });
     await waitFor(() =>
-      expect(instance.getState().launcherIsExpanded).toBe(false)
+      expect(instance.state.get().launcherIsExpanded).toBe(false)
     );
-    expect(instance.getState().viewState).toMatchObject({
+    expect(instance.state.get().viewState).toMatchObject({
       mainWindow: true,
       launcher: true,
     });
     expect(
-      instance.getState().launcherShouldStartCallToActionCounterIfEnabled
+      instance.state.get().launcherShouldStartCallToActionCounterIfEnabled
     ).toBe(false);
   });
 });

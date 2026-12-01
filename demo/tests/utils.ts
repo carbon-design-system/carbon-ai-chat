@@ -318,7 +318,7 @@ export const openChatWindow = async (page: Page) => {
 
     for (let attempt = 0; attempt < 5; attempt += 1) {
       await window.chatInstance.changeView(mainWindowView);
-      const state = window.chatInstance.getState?.();
+      const state = window.chatInstance.state.get();
       if (state?.viewState?.mainWindow) {
         break;
       }
@@ -326,7 +326,7 @@ export const openChatWindow = async (page: Page) => {
     }
   }, ViewType.MAIN_WINDOW);
   await page.waitForFunction(() => {
-    const state = window.chatInstance?.getState?.();
+    const state = window.chatInstance?.state.get();
     return state?.viewState?.mainWindow === true;
   });
 };
@@ -383,7 +383,7 @@ export const waitForSetChatConfigApplied = async (
 ) => {
   await page.waitForFunction(
     () => {
-      return window.chatInstance && window.chatInstance.getState?.();
+      return window.chatInstance && window.chatInstance.state.get();
     },
     { timeout }
   );

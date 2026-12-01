@@ -120,7 +120,7 @@ function App() {
 
     setClickInProgress(true);
     try {
-      const state = instance.getState();
+      const state = instance.state.get();
       if (state.viewState.mainWindow) {
         // Open now: { mainWindow: false } hides the mainWindow and slides the sidebar out.
         await instance.changeView({ mainWindow: false });

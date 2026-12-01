@@ -186,7 +186,7 @@ describe.each(ELEMENT_TAGS)('boolean attributes on %s', (tag) => {
     'open-chat-by-default="%s" opens the main window at mount',
     async (value) => {
       const { instance } = await mount(tag, { 'open-chat-by-default': value });
-      expect(instance.getState().viewState).toEqual({
+      expect(instance.state.get().viewState).toEqual({
         launcher: false,
         mainWindow: true,
       });
@@ -423,7 +423,7 @@ describe.each(ELEMENT_TAGS)('JSON attributes on %s', (tag) => {
       homescreen: '{"isOn":true,"greeting":"Contract greeting"}',
     });
     await waitFor(() =>
-      expect(instance.getState().homeScreenState.isHomeScreenOpen).toBe(true)
+      expect(instance.state.get().homeScreenState.isHomeScreenOpen).toBe(true)
     );
     expect(shownText(getByTestId(PageObjectId.HOME_SCREEN_PANEL))).toContain(
       'Contract greeting'
@@ -433,7 +433,7 @@ describe.each(ELEMENT_TAGS)('JSON attributes on %s', (tag) => {
   // @covers attribute.launcher
   it('launcher with isOn false draws no launcher', async () => {
     const { instance } = await mount(tag, { launcher: '{"isOn":false}' });
-    expect(instance.getState().viewState.launcher).toBe(true);
+    expect(instance.state.get().viewState.launcher).toBe(true);
     expect(byTestId(PageObjectId.LAUNCHER)).toBeNull();
   });
 
@@ -453,7 +453,7 @@ describe.each(ELEMENT_TAGS)('JSON attributes on %s', (tag) => {
       },
     });
     await pause();
-    expect(instance.getState().messages).toEqual([]);
+    expect(instance.state.get().messages).toEqual([]);
   });
 
   // @covers attribute.history
@@ -616,7 +616,7 @@ describe.each(ELEMENT_TAGS)('invalid JSON attributes on %s', (tag) => {
       { launcher: INVALID_JSON },
       { config: { launcher: { isOn: false } } }
     );
-    expect(instance.getState().viewState.launcher).toBe(true);
+    expect(instance.state.get().viewState.launcher).toBe(true);
     expect(byTestId(PageObjectId.LAUNCHER)).toBeNull();
   });
 
@@ -646,7 +646,7 @@ describe.each(ELEMENT_TAGS)('invalid JSON attributes on %s', (tag) => {
       { config: { homescreen: { isOn: true, greeting: 'From config' } } }
     );
     await waitFor(() =>
-      expect(instance.getState().homeScreenState.isHomeScreenOpen).toBe(true)
+      expect(instance.state.get().homeScreenState.isHomeScreenOpen).toBe(true)
     );
     expect(shownText(getByTestId(PageObjectId.HOME_SCREEN_PANEL))).toContain(
       'From config'
@@ -661,7 +661,7 @@ describe.each(ELEMENT_TAGS)('invalid JSON attributes on %s', (tag) => {
       properties: { config: { messaging: { skipWelcome: true } } },
     });
     await pause();
-    expect(instance.getState().messages).toEqual([]);
+    expect(instance.state.get().messages).toEqual([]);
   });
 
   // @covers attribute.history element.cds-aichat-container.config element.cds-aichat-custom-element.config

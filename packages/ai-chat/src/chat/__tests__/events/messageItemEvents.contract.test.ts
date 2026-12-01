@@ -164,8 +164,8 @@ function summary(event: BusEventFeedback) {
 }
 
 function storedResponse(instance: ChatInstance, id: string): MessageResponse {
-  return instance
-    .getState()
+  return instance.state
+    .get()
     .messages.find((message) => message.id === id) as MessageResponse;
 }
 

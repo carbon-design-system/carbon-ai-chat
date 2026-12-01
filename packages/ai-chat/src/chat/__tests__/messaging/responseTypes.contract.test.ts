@@ -446,7 +446,7 @@ describe('pause items', () => {
   it('raises isMessageLoadingCounter during a typing pause and lowers it after', async () => {
     const { instance } = await contractChat();
     vi.useFakeTimers();
-    expect(instance.getState().isMessageLoadingCounter).toBe(0);
+    expect(instance.state.get().isMessageLoadingCounter).toBe(0);
     await act(() =>
       instance.messaging.addMessage(
         responseOf('r-pause', [
@@ -459,22 +459,19 @@ describe('pause items', () => {
         ])
       )
     );
-    expect(instance.getState().isMessageLoadingCounter).toBe(1);
+    expect(instance.state.get().isMessageLoadingCounter).toBe(1);
     await advance(59_999);
-    expect(instance.getState().isMessageLoadingCounter).toBe(1);
+    expect(instance.state.get().isMessageLoadingCounter).toBe(1);
     await advance(1);
-    expect(instance.getState().isMessageLoadingCounter).toBe(0);
+    expect(instance.state.get().isMessageLoadingCounter).toBe(0);
   });
 
   it('leaves isMessageLoadingCounter at zero during a pause without typing', async () => {
     const { instance } = await contractChat();
     vi.useFakeTimers();
     const counts: number[] = [];
-    instance.on({
-      type: BusEventType.STATE_CHANGE,
-      handler: () => {
-        counts.push(instance.getState().isMessageLoadingCounter);
-      },
+    instance.state.subscribe(() => {
+      counts.push(instance.state.get().isMessageLoadingCounter);
     });
     // The item after the pause fires its event once the pause is over.
     const events = recordEvents(instance, [BusEventType.USER_DEFINED_RESPONSE]);

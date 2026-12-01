@@ -112,7 +112,7 @@ export interface PublicConfig extends Omit<
   /**
    * This is a factory for producing custom implementations of service desks. If this value is set, the chat calls it
    * to create an instance of a {@link ServiceDesk} when it first loads its conversation (the first time it opens or
-   * sends), not when it mounts. Until then, a restored agent chat shows in `getState().humanAgent` with no desk
+   * sends), not when it mounts. Until then, a restored agent chat shows in `state.get().humanAgent` with no desk
    * behind it.
    *
    * A new factory never cuts off a live human agent conversation: the running service desk stays until that

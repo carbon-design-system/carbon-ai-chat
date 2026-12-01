@@ -45,7 +45,7 @@ import {
 
 /** The two call-to-action fields a host reads. */
 function callToAction(instance: ChatInstance) {
-  const state = instance.getState();
+  const state = instance.state.get();
   return {
     expanded: state.launcherIsExpanded,
     counter: state.launcherShouldStartCallToActionCounterIfEnabled,
@@ -104,7 +104,7 @@ describe('launcher.mobile on a phone', () => {
     await waitFor(() => expect(callToAction(instance).expanded).toBe(true));
     await click(getByTestId(PageObjectId.LAUNCHER));
     await waitFor(() =>
-      expect(instance.getState().viewState.mainWindow).toBe(true)
+      expect(instance.state.get().viewState.mainWindow).toBe(true)
     );
   });
 });

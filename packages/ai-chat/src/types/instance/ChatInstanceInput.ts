@@ -141,7 +141,7 @@ export interface ChatInstanceInput {
    *   dispatch — the host owns the `aichatOrigin` meta tagging
    * - `editor.state.doc` for the live PMNode
    * - `editor.getJSON()` for a JSONContent snapshot (equivalent to
-   *   `getState().input.content` but live, not the immutable store copy)
+   *   `state.get().input.content` but live, not the immutable store copy)
    * - `editor.extensionStorage` for per-extension state
    * - `editor.on(...)` for low-level event subscriptions
    *

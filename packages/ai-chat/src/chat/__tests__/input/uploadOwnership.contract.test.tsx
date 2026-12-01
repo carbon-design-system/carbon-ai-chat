@@ -107,7 +107,7 @@ describe('public upload and agent submission ownership', () => {
           type: 'application/pdf',
         }),
       ]);
-      expect(mount.instance.state.get().input.hasInFlightUploads).toBe(true);
+      expect(mount.instance.state.get().hasInFlightUploads).toBe(true);
       await act(async () => {
         await expect(
           mount.instance.messaging.send('Blocked upload send')

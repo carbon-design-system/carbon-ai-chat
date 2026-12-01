@@ -64,19 +64,6 @@ export interface ChatInstance
   once: (handlers: TypeAndHandler | TypeAndHandler[]) => this;
 
   /**
-   * Returns state information of the Carbon AI Chat that could be useful.
-   *
-   * @example Read the current state snapshot
-   * ```ts
-   * const state = instance.getState();
-   * console.log(state); // => the current PublicChatState
-   * ```
-   *
-   * @deprecated Use {@link ChatInstance.state} and call `state.get()` — removed in 2.0.0.
-   */
-  getState: () => PublicChatState;
-
-  /**
    * Manager for accessing and controlling custom panels.
    */
   customPanels?: CustomPanels;
@@ -243,7 +230,7 @@ interface ChatActions {
    * increase or decrease the value. "reset" will set the value back to 0. You may pass undefined as the first value
    * if you just wish to update the message.
    *
-   * You can access the current value via {@link ChatInstance.getState}.
+   * Read the current value with `state.get()` on {@link ChatInstance.state}.
    *
    * @param message You can also, optionally, pass a plain text string as the second argument. It will display next to the loading indicator for
    * you to give meaningful feedback while the message is loading (or simple strings like "Thinking...", etc). The most
@@ -268,7 +255,8 @@ interface ChatActions {
    * increase or decrease the value. "reset" will set the value back to 0. It leaves the message-loading counter from
    * {@link ChatInstance.updateIsMessageLoadingCounter} alone.
    *
-   * You can access the current value via {@link ChatInstance.getState}.
+   * The public `status` reads `loading` only for the chat's own loading, not for this counter. If you call this, keep
+   * your own count.
    *
    * @example Show, then clear, the fullscreen hydration loading state
    * ```ts
@@ -295,8 +283,8 @@ interface ChatActions {
    * the reset goes to {@link PersistedStateConfig.onStateChange} like any other change.
    *
    * It also does the following:
-   * - Closes the main window to the launcher, unless `keepOpenState` is true. This fires
-   *   {@link BusEventType.STATE_CHANGE}, but not {@link BusEventType.VIEW_PRE_CHANGE} or
+   * - Closes the main window to the launcher, unless `keepOpenState` is true. This notifies state listeners
+   *   (`state.subscribe`, `state.select`), but fires no {@link BusEventType.VIEW_PRE_CHANGE} or
    *   {@link BusEventType.VIEW_CHANGE}.
    * - Cancels any in-flight send with {@link CancellationReason.CONVERSATION_RESTARTED} and adds a message that says
    *   the request was canceled.

@@ -134,14 +134,14 @@ describe('updateCatastrophicErrorPanel', () => {
 
   it('fires no event and changes no public state as it opens and closes', async () => {
     const instance = await openChat();
-    const before = instance.getState();
+    const before = instance.state.get();
     const events = recordEvents(instance);
     await update(instance, { isOpen: true, title: 'Contract title' });
     await waitFor(() => expect(panelCount()).toBe(1));
     await update(instance, { isOpen: false });
     await waitFor(() => expect(panelCount()).toBe(0));
     expect(events.types()).toEqual([]);
-    expect(instance.getState()).toEqual(before);
+    expect(instance.state.get()).toEqual(before);
   });
 
   // MAIN-NOTES M50 (2.0.0): updates merge fields rather than replacing state.
@@ -220,7 +220,7 @@ describe('the error panel’s retry button', () => {
         'restartConversation',
       ])
     );
-    expect(instance.getState().messages).toEqual([]);
+    expect(instance.state.get().messages).toEqual([]);
     await waitFor(() => expect(panelCount()).toBe(0));
   });
 

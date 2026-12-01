@@ -162,13 +162,13 @@ describe('header:menuClick from the overflow menu', () => {
       homescreen: { isOn: true, greeting: 'Welcome' },
       header: { menuOptions: [{ text: 'Option A', handler: () => {} }] },
     });
-    expect(instance.getState().homeScreenState.isHomeScreenOpen).toBe(false);
+    expect(instance.state.get().homeScreenState.isHomeScreenOpen).toBe(false);
     const openWhenFired: boolean[] = [];
     instance.on({
       type: BusEventType.HEADER_MENU_CLICK,
       handler: () =>
         openWhenFired.push(
-          instance.getState().homeScreenState.isHomeScreenOpen
+          instance.state.get().homeScreenState.isHomeScreenOpen
         ),
     });
     const events = recordEvents(instance, [BusEventType.HEADER_MENU_CLICK]);
@@ -186,7 +186,7 @@ describe('header:menuClick from the overflow menu', () => {
     ]);
     expect(openWhenFired[events.events.indexOf(itemClicks[0])]).toBe(false);
     await waitFor(() =>
-      expect(instance.getState().homeScreenState.isHomeScreenOpen).toBe(true)
+      expect(instance.state.get().homeScreenState.isHomeScreenOpen).toBe(true)
     );
   });
 
@@ -226,7 +226,7 @@ describe('header:menuClick from the home screen button', () => {
       type: BusEventType.HEADER_MENU_CLICK,
       handler: () =>
         openWhenFired.push(
-          instance.getState().homeScreenState.isHomeScreenOpen
+          instance.state.get().homeScreenState.isHomeScreenOpen
         ),
     });
     const events = recordEvents(instance, [BusEventType.HEADER_MENU_CLICK]);
@@ -240,7 +240,7 @@ describe('header:menuClick from the home screen button', () => {
     ]);
     expect(openWhenFired).toEqual([false]);
     await waitFor(() =>
-      expect(instance.getState().homeScreenState.isHomeScreenOpen).toBe(true)
+      expect(instance.state.get().homeScreenState.isHomeScreenOpen).toBe(true)
     );
   });
 });
@@ -279,7 +279,7 @@ describe('disclaimer acceptance', () => {
         'Contract terms of use'
       )
     );
-    expect(instance.getState().disclaimersAccepted).toEqual({});
+    expect(instance.state.get().disclaimersAccepted).toEqual({});
   });
 
   it('draws no disclaimer panel when isOn is false', async () => {
@@ -294,13 +294,13 @@ describe('disclaimer acceptance', () => {
     instance.on({
       type: BusEventType.DISCLAIMER_ACCEPTED,
       handler: () =>
-        seenInHandler.push(instance.getState().disclaimersAccepted),
+        seenInHandler.push(instance.state.get().disclaimersAccepted),
     });
     const events = recordEvents(instance, [BusEventType.DISCLAIMER_ACCEPTED]);
     await acceptDisclaimer(instance);
     expect(events.types()).toEqual(['disclaimerAccepted']);
     expect(seenInHandler).toEqual([{ [hostname()]: true }]);
-    expect(instance.getState().disclaimersAccepted).toEqual({
+    expect(instance.state.get().disclaimersAccepted).toEqual({
       [hostname()]: true,
     });
   });
@@ -320,7 +320,7 @@ describe('disclaimer acceptance', () => {
         },
       })
     );
-    expect(second.instance.getState().disclaimersAccepted).toEqual({
+    expect(second.instance.state.get().disclaimersAccepted).toEqual({
       [hostname()]: true,
     });
     expect(fired).toEqual([]);
@@ -334,7 +334,7 @@ describe('disclaimer acceptance', () => {
     await rerender(disclaimerProps(changed));
     // `main` marks the hostname `false` rather than removing it.
     await waitFor(() =>
-      expect(instance.getState().disclaimersAccepted).toEqual({
+      expect(instance.state.get().disclaimersAccepted).toEqual({
         [hostname()]: false,
       })
     );
@@ -345,7 +345,7 @@ describe('disclaimer acceptance', () => {
     );
     await acceptDisclaimer(instance);
     expect(events.types()).toEqual(['disclaimerAccepted']);
-    expect(instance.getState().disclaimersAccepted).toEqual({
+    expect(instance.state.get().disclaimersAccepted).toEqual({
       [hostname()]: true,
     });
   });
@@ -359,7 +359,7 @@ describe('disclaimer acceptance', () => {
     );
     const welcome = await backend.next();
     expect(welcome.request.input.text).toBe('');
-    expect(instance.getState().disclaimersAccepted).toEqual({});
+    expect(instance.state.get().disclaimersAccepted).toEqual({});
   });
 });
 
@@ -412,7 +412,7 @@ describe('a throwing handler for an event the user fires', () => {
     });
     await acceptDisclaimer(instance);
     await handlerErrors.expectLogged(BusEventType.DISCLAIMER_ACCEPTED, error);
-    expect(instance.getState().disclaimersAccepted).toEqual({
+    expect(instance.state.get().disclaimersAccepted).toEqual({
       [hostname()]: true,
     });
   });
@@ -435,7 +435,7 @@ describe('a throwing handler for an event the user fires', () => {
     );
     await click(byRole('menuitem', HISTORY_STRINGS.history_view_chats));
     await waitFor(() =>
-      expect(instance.getState().customPanels.history.isOpen).toBe(true)
+      expect(instance.state.get().customPanels.history.isOpen).toBe(true)
     );
   });
 
@@ -456,7 +456,7 @@ describe('a throwing handler for an event the user fires', () => {
       error
     );
     await waitFor(() =>
-      expect(instance.getState().customPanels.history.isOpen).toBe(true)
+      expect(instance.state.get().customPanels.history.isOpen).toBe(true)
     );
   });
 });
@@ -499,7 +499,7 @@ describe('a throwing handler for a default custom panel event', () => {
       expect(events.types()).toContain(BusEventType.CUSTOM_PANEL_OPEN)
     );
     await handlerErrors.expectLogged(BusEventType.CUSTOM_PANEL_OPEN, error);
-    expect(instance.getState().customPanels.default.isOpen).toBe(true);
+    expect(instance.state.get().customPanels.default.isOpen).toBe(true);
 
     await act(() => panel.close());
     await waitFor(() =>
@@ -510,6 +510,6 @@ describe('a throwing handler for a default custom panel event', () => {
         BusEventType.CUSTOM_PANEL_CLOSE,
       ])
     );
-    expect(instance.getState().customPanels.default.isOpen).toBe(false);
+    expect(instance.state.get().customPanels.default.isOpen).toBe(false);
   });
 });

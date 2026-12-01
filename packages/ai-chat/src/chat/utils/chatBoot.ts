@@ -385,8 +385,6 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
       },
     },
 
-    getState: serviceManager.publicStateService.getLive,
-
     writeableElements: createWriteableElements(),
 
     scrollToMessage: (messageID: string, animate?: boolean) => {

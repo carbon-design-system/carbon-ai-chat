@@ -104,7 +104,7 @@ describe('persistedState.initialState', () => {
         } as PersistableState,
       },
     });
-    const state = instance.getState();
+    const state = instance.state.get();
     expect(state.viewState).toEqual(CLOSED);
     expect(state.showUnreadIndicator).toBe(true);
     expect(state.hasSentNonWelcomeMessage).toBe(true);
@@ -126,9 +126,9 @@ describe('persistedState.initialState', () => {
         } as PersistableState,
       },
     });
-    expect(instance.getState().launcherIsExpanded).toBe(false);
+    expect(instance.state.get().launcherIsExpanded).toBe(false);
     expect(
-      instance.getState().launcherShouldStartCallToActionCounterIfEnabled
+      instance.state.get().launcherShouldStartCallToActionCounterIfEnabled
     ).toBe(false);
   });
 
@@ -138,7 +138,7 @@ describe('persistedState.initialState', () => {
         initialState: { viewState: OPEN } as PersistableState,
       },
     });
-    expect(instance.getState().viewState).toEqual(OPEN);
+    expect(instance.state.get().viewState).toEqual(OPEN);
     await waitFor(() => expect(backend.requests).toHaveLength(1));
     const welcome = await backend.next();
     expect(welcome.options.busEventSend.source).toBe(
@@ -154,7 +154,7 @@ describe('persistedState.initialState', () => {
       },
     });
     await pause();
-    expect(instance.getState().viewState).toEqual(CLOSED);
+    expect(instance.state.get().viewState).toEqual(CLOSED);
     expect(backend.requests).toHaveLength(0);
   });
 
@@ -184,7 +184,7 @@ describe('persistedState.initialState', () => {
         initialState: { viewState: CLOSED } as PersistableState,
       },
     });
-    expect(instance.getState().viewState).toEqual(CLOSED);
+    expect(instance.state.get().viewState).toEqual(CLOSED);
     await changeView(instance, ViewType.MAIN_WINDOW);
     await changeView(instance, ViewType.LAUNCHER);
     await showUnread(instance);
@@ -206,7 +206,7 @@ describe('persistedState.onStateChange', () => {
       persistedState: { onStateChange: recorder.onStateChange },
     });
     await pause();
-    expect(instance.getState().viewState).toEqual(CLOSED);
+    expect(instance.state.get().viewState).toEqual(CLOSED);
     expect(recorder.values.map((value) => value.viewState)).toEqual([CLOSED]);
   });
 
@@ -219,7 +219,7 @@ describe('persistedState.onStateChange', () => {
       persistedState: { onStateChange: recorder.onStateChange },
     });
     await pause();
-    expect(instance.getState().viewState).toEqual(OPEN);
+    expect(instance.state.get().viewState).toEqual(OPEN);
     expect(recorder.values.map((value) => value.viewState)).toEqual([OPEN]);
   });
 
@@ -234,7 +234,7 @@ describe('persistedState.onStateChange', () => {
       },
     });
     await pause();
-    expect(instance.getState().viewState).toEqual(allClosed);
+    expect(instance.state.get().viewState).toEqual(allClosed);
     expect(recorder.values).toEqual([]);
   });
 
@@ -248,7 +248,7 @@ describe('persistedState.onStateChange', () => {
       },
     });
     await pause();
-    expect(instance.getState().viewState).toEqual(OPEN);
+    expect(instance.state.get().viewState).toEqual(OPEN);
     expect(recorder.values.map((value) => value.viewState)).toEqual([OPEN]);
   });
 
@@ -278,7 +278,7 @@ describe('persistedState.onStateChange', () => {
     });
     await pause();
     expect(cancelled).toBe(true);
-    expect(instance.getState().viewState.mainWindow).toBe(false);
+    expect(instance.state.get().viewState.mainWindow).toBe(false);
     expect(recorder.values).toEqual([]);
     await changeView(instance, ViewType.MAIN_WINDOW);
     expect(recorder.values.map((value) => value.viewState)).toEqual([OPEN]);
@@ -341,7 +341,7 @@ describe('persistedState.onStateChange', () => {
       instance.updateIsMessageLoadingCounter('increase');
     });
     await pause();
-    expect(instance.getState().input.rawValue).toBe('a draft');
+    expect(instance.state.get().input.rawValue).toBe('a draft');
     expect(instance.state.get().isMessageLoadingCounter).toBe(1);
     // The saved-slice gate also skips transient changes; removing value equality alone has no public effect here.
     expect(recorder.values).toEqual([]);
@@ -355,8 +355,8 @@ describe('persistedState.onStateChange', () => {
       messaging: { skipWelcome: true },
       persistedState: { onStateChange: recorder.onStateChange },
     });
-    expect(instance.getState().viewState).toEqual(CLOSED);
-    expect(instance.getState().wasLoadedFromBrowser).toBe(false);
+    expect(instance.state.get().viewState).toEqual(CLOSED);
+    expect(instance.state.get().wasLoadedFromBrowser).toBe(false);
     await changeView(instance, ViewType.MAIN_WINDOW);
     expect(recorder.last().viewState).toEqual(OPEN);
     expect(readCarbonChatSession()).toEqual(saved);
@@ -378,8 +378,8 @@ describe('persistedState.onStateChange', () => {
       messaging: { skipWelcome: true },
       persistedState: { initialState: recorder.last() },
     });
-    expect(instance.getState().viewState).toEqual(OPEN);
-    expect(instance.getState().hasSentNonWelcomeMessage).toBe(true);
-    expect(instance.getState().wasLoadedFromBrowser).toBe(true);
+    expect(instance.state.get().viewState).toEqual(OPEN);
+    expect(instance.state.get().hasSentNonWelcomeMessage).toBe(true);
+    expect(instance.state.get().wasLoadedFromBrowser).toBe(true);
   });
 });

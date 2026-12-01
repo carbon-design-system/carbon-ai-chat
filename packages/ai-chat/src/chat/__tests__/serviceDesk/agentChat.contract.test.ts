@@ -50,7 +50,7 @@ import {
   typeText,
 } from '../helpers/contract';
 
-const humanAgent = (instance: ChatInstance) => instance.getState().humanAgent;
+const humanAgent = (instance: ChatInstance) => instance.state.get().humanAgent;
 
 /**
  * A closed chat with the desk plugged in and an answering backend. A first
@@ -575,7 +575,7 @@ describe('the connect-to-agent card', () => {
       endedByHumanAgent: false,
       requestCancelled: true,
     });
-    const { messages } = instance.getState();
+    const { messages } = instance.state.get();
     const last = messages[messages.length - 1] as MessageResponse;
     expect(last.output.generic).toEqual([
       expect.objectContaining({
@@ -677,8 +677,8 @@ describe('typing to an agent', () => {
     )[0];
     expect(sent.data.id).toBe(message.id);
     expect(sent.files).toEqual([]);
-    const stored = instance
-      .getState()
+    const stored = instance.state
+      .get()
       .messages.find((stored) => stored.id === message.id) as MessageRequest;
     expect(stored.input.text).toBe('Hello agent');
     expect(stored.history.error_state).toBe(MessageErrorState.NONE);
@@ -710,11 +710,11 @@ describe('typing to an agent', () => {
     const { instance } = await openAndJoin(desk);
     const events = recordEvents(instance, HUMAN_AGENT_EVENTS);
     await typeAndSend('refused');
-    await waitFor(() => expect(instance.getState().status).toBe('error'));
+    await waitFor(() => expect(instance.state.get().status).toBe('error'));
     expect(events.types()).toEqual([BusEventType.HUMAN_AGENT_PRE_SEND]);
     const [message] = desk.desk.sendMessageToAgent.mock.calls[0];
-    const stored = instance
-      .getState()
+    const stored = instance.state
+      .get()
       .messages.find((stored) => stored.id === message.id);
     expect(stored.history.error_state).toBe(MessageErrorState.FAILED);
   });
@@ -733,7 +733,7 @@ describe('typing to an agent', () => {
       );
       const [message, messageID] = desk.desk.sendMessageToAgent.mock.calls[0];
       const errorState = () =>
-        instance.getState().messages.find((stored) => stored.id === message.id)
+        instance.state.get().messages.find((stored) => stored.id === message.id)
           .history.error_state;
       await waitFor(() => expect(errorState()).toBe(MessageErrorState.NONE));
       expect(messageID).not.toBe(message.id);

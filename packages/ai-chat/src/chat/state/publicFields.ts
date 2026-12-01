@@ -19,8 +19,7 @@ function freezeClone<T>(value: T): T {
 
 /**
  * The `PublicChatState` fields the view partition holds. They aren't on
- * `ChatSDKState`, so only the prebuilt chat's `getState()` and
- * `instance.state` have them.
+ * `ChatSDKState`, so only the prebuilt chat's `instance.state` has them.
  */
 const viewPublicFields: readonly PublicStateFieldDefinition<AppState>[] = [
   {
@@ -82,11 +81,6 @@ const viewPublicFields: readonly PublicStateFieldDefinition<AppState>[] = [
   {
     name: 'isMessageLoadingText',
     sources: (state) => [state.view.isMessageLoadingText],
-    project: ([value]) => value,
-  },
-  {
-    name: 'isHydratingCounter',
-    sources: (state) => [state.view.isHydratingCounter],
     project: ([value]) => value,
   },
   {

@@ -150,7 +150,7 @@ describe('native shell lifecycle', () => {
       await expectFocusOnlyByClick(instance);
       await userEvent.keyboard('Mobile draft');
       await waitFor(() =>
-        expect(instance.getState().input.rawValue).toBe('Mobile draft')
+        expect(instance.state.get().input.rawValue).toBe('Mobile draft')
       );
 
       const liveRegions = deepAll('[aria-live]').length;
@@ -201,7 +201,7 @@ describe('native shell lifecycle', () => {
       });
       expect(inputFocused()).toBe(false);
       await expectFocusOnlyByClick(instance);
-      expect(instance.getState().input.rawValue).toBe('Mobile draft');
+      expect(instance.state.get().input.rawValue).toBe('Mobile draft');
 
       await page.viewport(390, 844);
       await waitFor(() => expect(withinViewport()).toBe(true));

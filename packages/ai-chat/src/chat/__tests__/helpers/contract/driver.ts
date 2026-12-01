@@ -44,6 +44,8 @@ export interface ContractDriver extends EventHandlers {
   messages(): readonly Message[];
   /** The conversation's phase. */
   status(): ConversationStatus;
+  /** Calls the listener after each public state change; returns a stop function. */
+  subscribe(listener: () => void): () => void;
 }
 
 /** Makes a driver for one test, from the config the scenario needs. */
@@ -73,8 +75,9 @@ export const instanceDriver: DriverFactory = async (config = {}) => {
     off: (handlers) => instance.off(handlers),
     once: (handlers) => instance.once(handlers),
     send: (message, options) => instance.messaging.send(message, options),
-    messages: () => instance.getState().messages,
-    status: () => instance.getState().status,
+    messages: () => instance.state.get().messages,
+    status: () => instance.state.get().status,
+    subscribe: (listener) => instance.state.subscribe(listener),
   };
 };
 

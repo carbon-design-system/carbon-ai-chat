@@ -25,7 +25,6 @@ import {
 import { ViewState } from '../instance/apiTypes';
 import { FileUpload } from '../config/ServiceDeskConfig';
 import { HumanAgentsOnlineStatus } from '../config/ServiceDeskConfig';
-import { PublicChatState } from '../instance/PublicChatState';
 import { MessageState } from '../config/MessagingConfig';
 
 /**
@@ -240,14 +239,6 @@ export enum BusEventType {
    * This event is fired when the "stop streaming" button in the input field is clicked.
    */
   STOP_STREAMING = 'stopStreaming',
-
-  /**
-   * This event is fired whenever the public state returned by ChatInstance.getState() changes.
-   * This includes changes to viewState, showUnreadIndicator, and other persisted state.
-   *
-   * @deprecated Use {@link ChatInstance.state} and call `state.select()` or `state.subscribe()` — removed in 2.0.0.
-   */
-  STATE_CHANGE = 'state:change',
 
   /**
    * Fired if the disclaimer is accepted.
@@ -1214,30 +1205,6 @@ export interface BusEventFeedback extends BusEvent {
    * When submitting feedback details, this is the list of categories the user selected (if visible).
    */
   categories?: string[];
-}
-
-/**
- * This event is fired whenever the public state returned by ChatInstance.getState() changes.
- * This includes changes to viewState, showUnreadIndicator, and other persisted state.
- *
- * @category Events
- * @deprecated Use {@link ChatInstance.state} and call `state.select()` or `state.subscribe()` — removed in 2.0.0.
- */
-export interface BusEventStateChange extends BusEvent {
-  /**
-   * The type of the event.
-   */
-  type: BusEventType.STATE_CHANGE;
-
-  /**
-   * The previous state before the change.
-   */
-  previousState: PublicChatState;
-
-  /**
-   * The new state after the change.
-   */
-  newState: PublicChatState;
 }
 
 /**

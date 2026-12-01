@@ -60,8 +60,8 @@ describe('failTurn during an upsert pause', () => {
       request_id: sent.sent.request.id,
     });
     const storedResponse = () =>
-      instance
-        .getState()
+      instance.state
+        .get()
         .messages.find((item) => item.id === id) as MessageResponse;
     let writing: Promise<void>;
     await act(async () => {
@@ -71,7 +71,7 @@ describe('failTurn during an upsert pause', () => {
         message
       );
     });
-    expect(instance.getState().isMessageLoadingCounter).toBe(1);
+    expect(instance.state.get().isMessageLoadingCounter).toBe(1);
     expect(instance.state.get().status).toBe('streaming');
     expect(events.events).toHaveLength(0);
     expect(storedResponse().history.error_state).toBeUndefined();

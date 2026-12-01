@@ -412,13 +412,13 @@ describe('a failed welcome request', () => {
         messageID: sent.request.id,
       },
     ]);
-    expect(instance.getState().status).toBe('error');
-    const [welcome] = instance.getState().messages;
+    expect(instance.state.get().status).toBe('error');
+    const [welcome] = instance.state.get().messages;
     expect(welcome.id).toBe(sent.request.id);
     expect(welcome.history?.error_state).toBe(MessageErrorState.FAILED);
     // The welcome request is silent, but its failure adds no inline error
     // response.
-    expect(instance.getState().messages).toHaveLength(1);
+    expect(instance.state.get().messages).toHaveLength(1);
   });
 
   it('reports only MESSAGE_COMMUNICATION after a throwing pre:send handler, reads error, and still fires chat:ready', async () => {
@@ -449,9 +449,9 @@ describe('a failed welcome request', () => {
         otherData: 'welcome handler failed',
       },
     ]);
-    expect(instance.getState().status).toBe('error');
+    expect(instance.state.get().status).toBe('error');
     expect(backend.requests).toHaveLength(0);
-    const messages = instance.getState().messages;
+    const messages = instance.state.get().messages;
     expect(messages).toHaveLength(1);
     expect(messages[0].history?.error_state).toBe(MessageErrorState.FAILED);
   });

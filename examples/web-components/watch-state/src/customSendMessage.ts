@@ -13,7 +13,7 @@
  * Demonstrates: a minimal `messaging.customSendMessage` that lets the host
  * drive `homeScreenState.isHomeScreenOpen` transitions (sending a message
  * leaves the homescreen, returning home re-opens it) so the parent demo can
- * observe `BusEventType.STATE_CHANGE` traffic.
+ * observe them with `instance.state.select`.
  *
  * APIs exercised:
  *   - `MessageRequest`, `CustomSendMessageOptions`, `ChatInstance`

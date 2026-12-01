@@ -13,8 +13,6 @@ import { Node } from '@tiptap/core';
 import type { Extension, JSONContent } from '@tiptap/core';
 
 import {
-  BusEventStateChange,
-  BusEventType,
   ChatInstance,
   getRawText,
   PageObjectId,
@@ -132,17 +130,16 @@ async function updateContent(
   });
 }
 
-/** Each `state:change` from now on, as the input's text and doc. */
+/** Each state update from now on that changes the input, as its text and doc. */
 function recordInputChanges(instance: ChatInstance) {
   const changes: { rawValue: string; content: JSONContent }[] = [];
-  instance.on({
-    type: BusEventType.STATE_CHANGE,
-    handler: (event: BusEventStateChange) => {
-      const { input } = event.newState;
-      if (JSON.stringify(input) !== JSON.stringify(event.previousState.input)) {
-        changes.push({ rawValue: input.rawValue, content: input.content });
-      }
-    },
+  let previous = instance.state.get().input;
+  instance.state.subscribe(() => {
+    const { input } = instance.state.get();
+    if (JSON.stringify(input) !== JSON.stringify(previous)) {
+      changes.push({ rawValue: input.rawValue, content: input.content });
+    }
+    previous = input;
   });
   return changes;
 }
@@ -282,7 +279,7 @@ describe('input.updateContent', () => {
     expect(instance.state.get().input.content).toEqual(textDoc('second'));
   });
 
-  it('publishes matching rawValue and content in every state:change', async () => {
+  it('publishes matching rawValue and content in every state update', async () => {
     const { instance } = await openChat();
     const changes = recordInputChanges(instance);
     await updateContent(instance, () => textDoc('together'));

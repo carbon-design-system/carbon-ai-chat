@@ -13,8 +13,8 @@
  * Demonstrates: rehydrating a conversation that contains multiple
  * `user_defined` cards via `customLoadHistory` + `insertHistory`
  * (returning `HTMLElement` from `renderUserDefinedResponse`), and showing
- * that `activeResponseId` (read via `instance.getState()` and tracked via
- * `BusEventType.STATE_CHANGE`) correctly identifies only the most-recent
+ * that `activeResponseId` (read via `instance.state.get()` and tracked via
+ * `instance.state.select`) correctly identifies only the most-recent
  * card as active across a multi-card view.
  *
  * APIs exercised:
@@ -22,7 +22,7 @@
  *   - `messaging.customLoadHistory` (see `./customLoadHistory.ts`)
  *   - `instance.messaging.clearConversation` / `insertHistory`
  *   - `renderUserDefinedResponse` (returns an `HTMLElement`)
- *   - `BusEventType.STATE_CHANGE` for `activeResponseId`
+ *   - `instance.state.get` / `instance.state.select` for `activeResponseId`
  *   - `MessageResponseTypes.USER_DEFINED` (see `./customSendMessage.ts`)
  *
  * Start reading at: `onBeforeRender` and the `updated()` hook.
@@ -30,14 +30,11 @@
 
 import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
 
-import {
-  BusEventType,
-  type BusEvent,
-  type BusEventStateChange,
-  type ChatInstance,
-  type PublicConfig,
-  type RenderUserDefinedState,
-  type UserDefinedItem,
+import type {
+  ChatInstance,
+  PublicConfig,
+  RenderUserDefinedState,
+  UserDefinedItem,
 } from '@carbon/ai-chat';
 import { html, LitElement, css, PropertyValues } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
@@ -87,21 +84,17 @@ export class Demo extends LitElement {
   private _userDefinedElements = new Map<HTMLElement, TrackedElementData>();
 
   onBeforeRender = (instance: ChatInstance) => {
-    // Order is load-bearing: seed → subscribe → insertHistory. If insertHistory ran first, the resulting STATE_CHANGE for activeResponseId would fire before the listener exists and the seeded null would stick.
-    const initialState = instance.getState();
+    // Order is load-bearing: seed → select → insertHistory. If insertHistory ran first, the activeResponseId change would land before the listener exists and the seeded null would stick.
+    const initialState = instance.state.get();
     this.activeResponseId = initialState.activeResponseId ?? null;
 
-    // BusEventType.STATE_CHANGE: mirror `activeResponseId` into a reactive @state so Lit's `updated()` lifecycle fires and tracked elements can refresh (including for the change emitted by insertHistory below).
-    instance.on({
-      type: BusEventType.STATE_CHANGE,
-      handler: (event: BusEvent) => {
-        const { previousState, newState } = event as BusEventStateChange;
-        // Guard against unrelated state changes so we only re-render when the active response actually flipped.
-        if (previousState?.activeResponseId !== newState?.activeResponseId) {
-          this.activeResponseId = newState.activeResponseId ?? null;
-        }
-      },
-    });
+    // instance.state.select mirrors `activeResponseId` into a reactive @state so Lit's `updated()` lifecycle fires and tracked elements can refresh (including for the change from insertHistory below). The listener runs only when the active response changes.
+    instance.state.select(
+      (state) => state.activeResponseId,
+      (activeResponseId) => {
+        this.activeResponseId = activeResponseId ?? null;
+      }
+    );
 
     // Auto-rehydrate so the example surface has multiple user_defined cards from the start. clearConversation runs first because insertHistory appends; on a fresh chat it is idempotent and defends against re-entry if onBeforeRender ever fires twice.
     void (async () => {

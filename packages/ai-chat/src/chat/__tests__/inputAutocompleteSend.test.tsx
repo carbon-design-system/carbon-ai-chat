@@ -200,7 +200,7 @@ describe('the mounted input custom-list send regression', () => {
       clear.mock.invocationCallOrder[0]
     );
     expect(prompt.getValue()).toBe('');
-    expect(instance.getState().input.rawValue).toBe('');
+    expect(instance.state.get().input.rawValue).toBe('');
   });
 
   it('sends only the selected text instead of the previous editor document', async () => {
@@ -227,7 +227,7 @@ describe('the mounted input custom-list send regression', () => {
       );
       await view.updateComplete;
     });
-    expect(instance.getState().input.content).toEqual(staleDoc);
+    expect(instance.state.get().input.content).toEqual(staleDoc);
     expect(prompt.getValue()).toBe('some typed text');
     const button = await showList();
 
@@ -247,7 +247,7 @@ describe('the mounted input custom-list send regression', () => {
     expect(clear).toHaveBeenCalledTimes(1);
     expect(resetHistory).toHaveBeenCalledTimes(1);
     expect(prompt.getValue()).toBe('');
-    expect(instance.getState().input.rawValue).toBe('');
+    expect(instance.state.get().input.rawValue).toBe('');
   });
 
   it('keeps consumer context, state and DOM across an unrelated header update before sending', async () => {
@@ -332,6 +332,6 @@ describe('the mounted input custom-list send regression', () => {
     expect(clear).toHaveBeenCalledTimes(1);
     expect(resetHistory).toHaveBeenCalledTimes(1);
     expect(prompt.getValue()).toBe('');
-    expect(instance.getState().input.rawValue).toBe('');
+    expect(instance.state.get().input.rawValue).toBe('');
   });
 });

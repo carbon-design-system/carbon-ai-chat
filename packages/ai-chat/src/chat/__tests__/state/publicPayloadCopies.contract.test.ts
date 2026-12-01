@@ -49,7 +49,7 @@ describe('public copies of user-defined payloads', () => {
         );
       }
 
-      const state = instance.getState();
+      const state = instance.state.get();
       const message = state.messages.find(
         (entry) => entry.id === id
       ) as MessageResponse;

@@ -375,11 +375,8 @@ describeShared('addMessage and status', (makeDriver) => {
   it('leaves status ready when no send is pending', async () => {
     const chat = await makeDriver();
     const statuses: string[] = [];
-    chat.on({
-      type: BusEventType.STATE_CHANGE,
-      handler: () => {
-        statuses.push(chat.status());
-      },
+    chat.subscribe(() => {
+      statuses.push(chat.status());
     });
     await act(() => chat.messaging.addMessage(textResponse('Hi', 'r1')));
     expect(statuses.length).toBeGreaterThan(0);

@@ -57,7 +57,7 @@ describe('an upload when its host leaves', () => {
     await addConnect(instance);
     await waitFor(() => expect(desk.desk.startChat).toHaveBeenCalledTimes(1));
     expect(uploadSignal.aborted).toBe(false);
-    expect(instance.getState().humanAgent.isConnected).toBe(false);
+    expect(instance.state.get().humanAgent.isConnected).toBe(false);
 
     mount.unmount();
     await waitFor(() => expect(uploadSignal.aborted).toBe(true));

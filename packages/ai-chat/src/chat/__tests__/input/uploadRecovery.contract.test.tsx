@@ -90,7 +90,7 @@ describe('public upload recovery', () => {
       ]);
       await waitFor(() => expect(names).toEqual(['fits.pdf']));
       await waitFor(() =>
-        expect(mount.instance.state.get().input.hasInFlightUploads).toBe(false)
+        expect(mount.instance.state.get().hasInFlightUploads).toBe(false)
       );
       await waitFor(() =>
         expect(assertiveText()).toContain(
@@ -141,7 +141,7 @@ describe('public upload recovery', () => {
         expect(shownText(mount.host)).toContain('Utility rejected upload')
       );
       await waitFor(() =>
-        expect(mount.instance.state.get().input.hasInFlightUploads).toBe(false)
+        expect(mount.instance.state.get().hasInFlightUploads).toBe(false)
       );
       expect(isDisabled(getByTestId(PageObjectId.INPUT_SEND))).toBe(true);
       expect(backend.requests).toHaveLength(0);
@@ -149,7 +149,7 @@ describe('public upload recovery', () => {
         new File(['good'], 'survived.pdf', { type: 'application/pdf' }),
       ]);
       await waitFor(() =>
-        expect(mount.instance.state.get().input.hasInFlightUploads).toBe(false)
+        expect(mount.instance.state.get().hasInFlightUploads).toBe(false)
       );
       expect(isDisabled(getByTestId(PageObjectId.INPUT_SEND))).toBe(true);
       expect(shownText(mount.host)).toContain('Utility rejected upload');

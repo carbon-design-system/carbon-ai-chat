@@ -142,7 +142,7 @@ describe.each(HOSTS)('length and upload errors through %s', (_name, mount) => {
       }),
     ]);
     await waitFor(() =>
-      expect(instance.getState().input.hasInFlightUploads).toBe(true)
+      expect(instance.state.get().hasInFlightUploads).toBe(true)
     );
 
     await typeText('Too long');
@@ -161,7 +161,7 @@ describe.each(HOSTS)('length and upload errors through %s', (_name, mount) => {
       await upload.promise.catch((): void => undefined);
     });
     await waitFor(() =>
-      expect(instance.getState().input.hasInFlightUploads).toBe(false)
+      expect(instance.state.get().hasInFlightUploads).toBe(false)
     );
     // The failure shows in its own region before either region is checked.
     await waitFor(() => expect(carrying(REASON)).toHaveLength(1));

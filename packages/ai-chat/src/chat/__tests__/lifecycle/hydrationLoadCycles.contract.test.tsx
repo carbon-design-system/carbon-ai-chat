@@ -160,7 +160,7 @@ async function lateOpeningChat() {
     messaging: { customSendMessage: backend.customSendMessage },
   });
   await advance(2 * LOADING_DELAY);
-  expect(chat.mount.instance.getState().viewState.mainWindow).toBe(false);
+  expect(chat.mount.instance.state.get().viewState.mainWindow).toBe(false);
   expect(backend.requests).toHaveLength(0);
   return { ...chat, backend };
 }
@@ -175,7 +175,7 @@ describe('public hydration loading notice across load cycles', () => {
       await changeView(instance, ViewType.MAIN_WINDOW);
       const welcome = await backend.next();
       // Precondition: opening started the first load.
-      expect(instance.getState().status).toBe('loading');
+      expect(instance.state.get().status).toBe('loading');
 
       const seen = await watchLoadingPanel(FAST_LOAD);
       expect(seen.panelShown).toBe(true);
@@ -183,7 +183,7 @@ describe('public hydration loading notice across load cycles', () => {
       await act(async () => {
         welcome.resolve();
       });
-      await waitFor(() => expect(instance.getState().status).toBe('ready'));
+      await waitFor(() => expect(instance.state.get().status).toBe('ready'));
 
       await advance(2 * (LOADING_DELAY + DELIVERY_WINDOW));
       expect(spinnerShown()).toBe(false);
@@ -202,7 +202,7 @@ describe('public hydration loading notice across load cycles', () => {
       const openedAt = vi.getMockedSystemTime()!.getTime();
       await changeView(instance, ViewType.MAIN_WINDOW);
       const welcome = await backend.next();
-      expect(instance.getState().status).toBe('loading');
+      expect(instance.state.get().status).toBe('loading');
 
       const early = await watchLoadingPanel(
         LOADING_DELAY - STEP - (vi.getMockedSystemTime()!.getTime() - openedAt)
@@ -222,7 +222,7 @@ describe('public hydration loading notice across load cycles', () => {
       await act(async () => {
         welcome.resolve();
       });
-      await waitFor(() => expect(instance.getState().status).toBe('ready'));
+      await waitFor(() => expect(instance.state.get().status).toBe('ready'));
       await waitFor(() => expect(shownLoadingPanels()).toHaveLength(0));
       await deliverClosedNotice(instance, log);
       expect(log.count(LOADING)).toBe(1);
@@ -244,7 +244,7 @@ describe('public hydration loading notice across load cycles', () => {
       await act(async () => {
         welcome.resolve();
       });
-      await waitFor(() => expect(instance.getState().status).toBe('ready'));
+      await waitFor(() => expect(instance.state.get().status).toBe('ready'));
       await advance(2 * (LOADING_DELAY + DELIVERY_WINDOW));
       // Precondition: the fast first load itself stayed silent.
       expect(log.count(LOADING)).toBe(0);
@@ -257,14 +257,14 @@ describe('public hydration loading notice across load cycles', () => {
       // Precondition: the restart started a second load, still running.
       const reload = backend.requests[1];
       expect(reload).toBeDefined();
-      expect(instance.getState().status).toBe('loading');
+      expect(instance.state.get().status).toBe('loading');
       expect(seen.panelShown).toBe(true);
       expect(seen.spinner).toBe(false);
       await act(async () => {
         reload.resolve();
         await restarted;
       });
-      await waitFor(() => expect(instance.getState().status).toBe('ready'));
+      await waitFor(() => expect(instance.state.get().status).toBe('ready'));
 
       await advance(2 * (LOADING_DELAY + DELIVERY_WINDOW));
       expect(spinnerShown()).toBe(false);
@@ -285,7 +285,7 @@ describe('public hydration loading notice across load cycles', () => {
     });
     const { instance } = mount;
     try {
-      await waitFor(() => expect(instance.getState().status).toBe('ready'));
+      await waitFor(() => expect(instance.state.get().status).toBe('ready'));
       await advance(2 * (LOADING_DELAY + DELIVERY_WINDOW));
 
       await act(async () => {

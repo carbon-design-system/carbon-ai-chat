@@ -31,7 +31,7 @@ Send through {@link ChatInstanceMessaging.send | messaging.send} with your text 
 
 Your application owns the input label, keyboard behavior, limits and their announcements, errors, busy state, and send button. The chat still announces incoming messages. Use a labeled, focusable control so chat focus actions can reach your composer. If it has no focusable control, those actions leave focus where it is.
 
-Watch {@link BusEventType.STATE_CHANGE} and read {@link ChatInstance.getState} for loading and hydration counters, human-agent state, and `input.hasInFlightUploads`. Combine those fields with your own busy state to gate sending. Public state does not expose every built-in read-only, disabled, or stop-streaming state. Your controls must enforce your application's rules; they cannot mirror all built-in lockouts through public state alone.
+Select the fields you need with {@link ChatInstance.state}: loading counters, `status`, human-agent state, and `hasInFlightUploads`. Combine those fields with your own busy state to gate sending. Public state does not expose every built-in read-only, disabled, or stop-streaming state. Your controls must enforce your application's rules; they cannot mirror all built-in lockouts through public state alone.
 
 The public send method targets assistant messaging. The examples send text to an assistant and do not supply service-desk routing or a stop-streaming control.
 
@@ -39,7 +39,7 @@ The public send method targets assistant messaging. The examples send text to an
 
 If you add uploads, your application handles file selection, validation, progress, cancel and remove actions, errors, and upload state. Send the resulting file data with your message. You can reuse your backend upload handler, but there is no bridge to the built-in upload queue.
 
-Your uploads do not affect `input.hasInFlightUploads`. That flag tracks widget uploads, including transfers that began before a swap. Those transfers still block sends until they finish. Completed built-in attachments remain with the saved built-in draft.
+Your uploads do not affect `hasInFlightUploads`. That flag tracks widget uploads, including transfers that began before a swap. Those transfers still block sends until they finish. Completed built-in attachments remain with the saved built-in draft.
 
 ### Built-in input methods
 
@@ -51,7 +51,7 @@ While custom content exists, even when hidden, the input API cannot edit your co
 | {@link ChatInstanceInput.updateContent        | updateContent}        | Rejects with `Input content is host-owned while CUSTOM_PROMPT_LINE has content.` |
 | {@link ChatInstanceInput.updateStructuredData | updateStructuredData} | Throws the same host-owned-content error.                                        |
 
-Failed writes do not call your updater or queue a value. Without custom content, the existing input API rules apply. `getState().input` describes the built-in input, not your text, focus, attachments, or errors.
+Failed writes do not call your updater or queue a value. Without custom content, the existing input API rules apply. `state.get().input` describes the built-in input, not your text, focus, attachments, or errors.
 
 ## Visibility, disabled states, and errors
 

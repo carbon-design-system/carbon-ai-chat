@@ -37,7 +37,7 @@ const VIEW_EVENTS = [BusEventType.VIEW_PRE_CHANGE, BusEventType.VIEW_CHANGE];
 
 /** The two call-to-action fields a host reads. */
 function callToAction(instance: ChatInstance) {
-  const state = instance.getState();
+  const state = instance.state.get();
   return {
     expanded: state.launcherIsExpanded,
     counter: state.launcherShouldStartCallToActionCounterIfEnabled,
@@ -57,7 +57,7 @@ describe('launcher', () => {
     const events = recordEvents(instance, VIEW_EVENTS);
     await click(getByTestId(PageObjectId.LAUNCHER));
     await waitFor(() =>
-      expect(instance.getState().viewState).toEqual({
+      expect(instance.state.get().viewState).toEqual({
         launcher: false,
         mainWindow: true,
       })
@@ -94,7 +94,7 @@ describe('launcher', () => {
     const events = recordEvents(instance, VIEW_EVENTS);
     await click(getByTestId(PageObjectId.CLOSE_CHAT));
     await waitFor(() =>
-      expect(instance.getState().viewState).toEqual({
+      expect(instance.state.get().viewState).toEqual({
         launcher: true,
         mainWindow: false,
       })
@@ -117,7 +117,7 @@ describe('launcher', () => {
       messaging: { skipWelcome: true },
       launcher: { isOn: false },
     });
-    expect(instance.getState().viewState).toEqual({
+    expect(instance.state.get().viewState).toEqual({
       launcher: true,
       mainWindow: false,
     });
@@ -136,17 +136,17 @@ describe('launcher', () => {
         launcher: { isOn: false },
       });
       await waitFor(() =>
-        expect(instance.getState().viewState.mainWindow).toBe(true)
+        expect(instance.state.get().viewState.mainWindow).toBe(true)
       );
       const events = recordEvents(instance, [BusEventType.VIEW_CHANGE]);
       await changeView(instance, close);
-      expect(instance.getState().viewState.mainWindow).toBe(false);
+      expect(instance.state.get().viewState.mainWindow).toBe(false);
       const [closed] = events.events as BusEventViewChange[];
       expect(closed.oldViewState.mainWindow).toBe(true);
       expect(closed.newViewState.mainWindow).toBe(false);
       expect(byTestId(PageObjectId.LAUNCHER)).toBeNull();
       await changeView(instance, ViewType.MAIN_WINDOW);
-      expect(instance.getState().viewState.mainWindow).toBe(true);
+      expect(instance.state.get().viewState.mainWindow).toBe(true);
       expect(events.events).toHaveLength(2);
     }
   );
@@ -204,7 +204,7 @@ describe('launcher call to action', () => {
         counter: false,
       })
     );
-    expect(instance.getState().viewState.mainWindow).toBe(true);
+    expect(instance.state.get().viewState.mainWindow).toBe(true);
   });
 
   it('stays expanded when changeView opens the main window', async () => {
@@ -258,35 +258,35 @@ describe('unread indicator', () => {
 
   it('is false by default', async () => {
     const { instance } = await mount();
-    expect(instance.getState().showUnreadIndicator).toBe(false);
+    expect(instance.state.get().showUnreadIndicator).toBe(false);
   });
 
   it('starts as launcher.showUnreadIndicator says', async () => {
     const { instance } = await mount(true);
-    expect(instance.getState().showUnreadIndicator).toBe(true);
+    expect(instance.state.get().showUnreadIndicator).toBe(true);
   });
 
   it('follows updateAssistantUnreadIndicatorVisibility', async () => {
     const { instance } = await mount();
     await showUnread(instance);
-    expect(instance.getState().showUnreadIndicator).toBe(true);
+    expect(instance.state.get().showUnreadIndicator).toBe(true);
     await showUnread(instance, false);
-    expect(instance.getState().showUnreadIndicator).toBe(false);
+    expect(instance.state.get().showUnreadIndicator).toBe(false);
   });
 
   it('clears when the main window opens', async () => {
     const { instance } = await mount(true);
     await changeView(instance, ViewType.MAIN_WINDOW);
-    expect(instance.getState().showUnreadIndicator).toBe(false);
+    expect(instance.state.get().showUnreadIndicator).toBe(false);
   });
 
   it('stays set when set while the main window is open, through closing it', async () => {
     const { instance } = await mount();
     await changeView(instance, ViewType.MAIN_WINDOW);
     await showUnread(instance);
-    expect(instance.getState().showUnreadIndicator).toBe(true);
+    expect(instance.state.get().showUnreadIndicator).toBe(true);
     await changeView(instance, ViewType.LAUNCHER);
-    expect(instance.getState().showUnreadIndicator).toBe(true);
+    expect(instance.state.get().showUnreadIndicator).toBe(true);
   });
 
   it('follows a new launcher.showUnreadIndicator on rerender', async () => {
@@ -295,11 +295,11 @@ describe('unread indicator', () => {
       messaging: { skipWelcome: true },
       launcher: { showUnreadIndicator: false },
     });
-    expect(instance.getState().showUnreadIndicator).toBe(false);
+    expect(instance.state.get().showUnreadIndicator).toBe(false);
     await rerender({
       messaging: { skipWelcome: true },
       launcher: { showUnreadIndicator: true },
     });
-    expect(instance.getState().showUnreadIndicator).toBe(true);
+    expect(instance.state.get().showUnreadIndicator).toBe(true);
   });
 });

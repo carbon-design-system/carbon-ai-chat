@@ -264,7 +264,7 @@ describe('the stop control during a chunk stream', () => {
     await pause();
     expect(stopControlShown()).toBe(true);
     // The response is still open until its final_response.
-    expect(chat.instance.getState().status).toBe('streaming');
+    expect(chat.instance.state.get().status).toBe('streaming');
     await addChunk(chat.instance, finalChunk('r1', [textItem('Hello', 'a')]));
     await waitFor(() => expect(sendControlShown()).toBe(true));
   });
@@ -448,7 +448,7 @@ describe('showStopStreamingButton', () => {
   it('shows the stop control with nothing pending, and hides it when set back to false', async () => {
     const chat = await openChat({ input: { showStopStreamingButton: true } });
     await waitFor(() => expect(stopControlShown()).toBe(true));
-    expect(chat.instance.getState().status).toBe('ready');
+    expect(chat.instance.state.get().status).toBe('ready');
     await chat.rerender({
       openChatByDefault: true,
       messaging: { skipWelcome: true },
@@ -492,11 +492,11 @@ const stopButtonCount = () =>
 
 /** The text items of one stored message, from the instance's state. */
 function storedTexts(
-  instance: { getState(): { messages: readonly unknown[] } },
+  instance: { state: { get(): { messages: readonly unknown[] } } },
   id: string
 ): string[] | undefined {
-  const message = instance
-    .getState()
+  const message = instance.state
+    .get()
     .messages.find((value) => (value as MessageResponse).id === id);
   return message ? outputTexts(message as MessageResponse) : undefined;
 }
@@ -538,10 +538,10 @@ describe('the stop button', () => {
     await click(stopButton());
     await act(() => chat.started.done);
     expect(
-      chat.instance.getState().messages.map((message) => message.id)
+      chat.instance.state.get().messages.map((message) => message.id)
     ).toEqual([chat.started.sent.request.id, 'r1']);
     expect(storedTexts(chat.instance, 'r1')).toEqual(['Hello']);
-    expect(chat.instance.getState().status).toBe('ready');
+    expect(chat.instance.state.get().status).toBe('ready');
     await waitFor(() => expect(sendControlShown()).toBe(true));
     expect(stopButtonCount()).toBe(0);
   });
@@ -629,7 +629,7 @@ describe('the stop button', () => {
     await click(stopButton());
     await waitFor(() => expect(stopButton()).toBeEnabled());
     expect(chat.started.sent.options.signal.aborted).toBe(false);
-    expect(chat.instance.getState().status).toBe('streaming');
+    expect(chat.instance.state.get().status).toBe('streaming');
     expect(onError).not.toHaveBeenCalled();
   });
 
@@ -647,10 +647,8 @@ describe('the stop button', () => {
     expect(started.sent.options.signal.reason).toBe(
       CancellationReason.STOP_STREAMING
     );
-    expect(events.typesExcept(BusEventType.STATE_CHANGE)).toEqual([
-      'stopStreaming',
-    ]);
-    const [request, notice] = chat.instance.getState().messages;
+    expect(events.types()).toEqual(['stopStreaming']);
+    const [request, notice] = chat.instance.state.get().messages;
     expect(request.id).toBe(started.sent.request.id);
     expect(notice).toEqual({
       id: expect.any(String),
@@ -665,8 +663,8 @@ describe('the stop button', () => {
         ],
       },
     });
-    expect(chat.instance.getState().messages).toHaveLength(2);
-    expect(chat.instance.getState().status).toBe('ready');
+    expect(chat.instance.state.get().messages).toHaveLength(2);
+    expect(chat.instance.state.get().status).toBe('ready');
     await waitFor(() =>
       expect(shownText(document.body)).toContain(
         STOP_STRINGS.messages_requestCancelled
@@ -696,7 +694,7 @@ describe('the stop button', () => {
     await waitFor(() => expect(stopButton()).toBeEnabled());
     expect(events.types()).toEqual(['stopStreaming']);
     expect(started.sent.options.signal.aborted).toBe(false);
-    expect(chat.instance.getState().status).toBe('submitted');
+    expect(chat.instance.state.get().status).toBe('submitted');
   });
 
   it('drops a later partial_item with no request_id, and keeps the button hidden', async () => {
@@ -709,7 +707,7 @@ describe('the stop button', () => {
       partialText('r1', 'a', ' more', { cancellable: true })
     );
     expect(storedTexts(chat.instance, 'r1')).toEqual(['Hello']);
-    expect(chat.instance.getState().status).toBe('ready');
+    expect(chat.instance.state.get().status).toBe('ready');
     await pause();
     expect(stopButtonCount()).toBe(0);
   });
@@ -723,7 +721,7 @@ describe('the stop button', () => {
     late.streaming_metadata = { response_id: 'r1', request_id: requestID };
     await addChunk(chat.instance, late);
     expect(storedTexts(chat.instance, 'r1')).toEqual(['Hello']);
-    expect(chat.instance.getState().status).toBe('ready');
+    expect(chat.instance.state.get().status).toBe('ready');
     await pause();
     expect(stopButtonCount()).toBe(0);
   });
@@ -749,7 +747,7 @@ describe('the stop button', () => {
       })
     );
     expect(storedTexts(chat.instance, 'r1')).toEqual(['Hello, stopped']);
-    expect(chat.instance.getState().status).toBe('ready');
+    expect(chat.instance.state.get().status).toBe('ready');
     await pause();
     expect(stopButtonCount()).toBe(0);
   });
@@ -796,7 +794,7 @@ describe('the stop button', () => {
       })
     );
     expect(storedTexts(chat.instance, 'r1')).toEqual(['Hello, stopped']);
-    expect(chat.instance.getState().status).toBe('ready');
+    expect(chat.instance.state.get().status).toBe('ready');
     await pause();
     expect(stopButtonCount()).toBe(0);
   });
@@ -828,7 +826,7 @@ describe('the stop button', () => {
     await addChunk(chat.instance, chunk);
     await waitFor(() => expect(stopButtonCount()).toBe(1));
     expect(storedTexts(chat.instance, 'r2')).toEqual(['Hi']);
-    expect(chat.instance.getState().status).toBe('streaming');
+    expect(chat.instance.state.get().status).toBe('streaming');
   });
 
   // @covers instance.messaging.addMessageChunk
@@ -844,7 +842,7 @@ describe('the stop button', () => {
     );
     await waitFor(() => expect(stopButtonCount()).toBe(1));
     expect(storedTexts(chat.instance, 'r2')).toEqual(['Hi']);
-    expect(chat.instance.getState().status).toBe('streaming');
+    expect(chat.instance.state.get().status).toBe('streaming');
   });
 
   // @covers instance.messaging.upsertMessage export.aiChatEntry.MessageState
@@ -880,7 +878,7 @@ describe('the stop button', () => {
       )
     );
     expect(storedTexts(chat.instance, 'r1')).toEqual(['Hello more']);
-    expect(chat.instance.getState().status).toBe('ready');
+    expect(chat.instance.state.get().status).toBe('ready');
     await pause();
     expect(stopButtonCount()).toBe(0);
   });

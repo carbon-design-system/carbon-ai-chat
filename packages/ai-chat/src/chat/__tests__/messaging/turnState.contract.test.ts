@@ -29,7 +29,7 @@ async function host(call: () => unknown): Promise<void> {
 }
 
 const activeResponseId = (instance: ChatInstance) =>
-  instance.getState().activeResponseId;
+  instance.state.get().activeResponseId;
 
 // @covers state.activeResponseId instance.messaging.addMessage instance.messaging.send
 // @covers instance.messaging.addMessageChunk instance.messaging.removeMessages

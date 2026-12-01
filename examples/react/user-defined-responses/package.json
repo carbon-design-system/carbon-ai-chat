@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.26.0-rc.0",
   "type": "module",
-  "description": "React example demonstrating renderUserDefinedResponse with activeResponseId tracking via STATE_CHANGE.",
+  "description": "React example demonstrating renderUserDefinedResponse with activeResponseId tracking via instance.state.select.",
   "scripts": {
     "start": "vite",
     "build": "vite build"

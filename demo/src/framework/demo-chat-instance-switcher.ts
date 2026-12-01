@@ -247,7 +247,7 @@ export class DemoChatInstanceSwitcher extends LitElement {
         return;
       }
 
-      const publicState = nextInstance.getState?.();
+      const publicState = nextInstance.state.get();
 
       if (publicState) {
         this._unreadIndicatorVisible = Boolean(publicState.showUnreadIndicator);

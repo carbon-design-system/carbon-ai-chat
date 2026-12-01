@@ -57,34 +57,34 @@ describe('changeView', () => {
 
   it('starts with only the launcher showing', async () => {
     const instance = await mount();
-    expect(instance.getState().viewState).toEqual(LAUNCHER_ONLY);
+    expect(instance.state.get().viewState).toEqual(LAUNCHER_ONLY);
   });
 
   it('shows only the main window for ViewType.MAIN_WINDOW', async () => {
     const instance = await mount();
     await changeView(instance, ViewType.MAIN_WINDOW);
-    expect(instance.getState().viewState).toEqual(MAIN_WINDOW_ONLY);
+    expect(instance.state.get().viewState).toEqual(MAIN_WINDOW_ONLY);
   });
 
   it('shows only the launcher for ViewType.LAUNCHER', async () => {
     const instance = await mount();
     await changeView(instance, BOTH_OPEN);
     await changeView(instance, ViewType.LAUNCHER);
-    expect(instance.getState().viewState).toEqual(LAUNCHER_ONLY);
+    expect(instance.state.get().viewState).toEqual(LAUNCHER_ONLY);
   });
 
   it('sets both views from a full ViewState', async () => {
     const instance = await mount();
     await changeView(instance, BOTH_OPEN);
-    expect(instance.getState().viewState).toEqual(BOTH_OPEN);
+    expect(instance.state.get().viewState).toEqual(BOTH_OPEN);
     await changeView(instance, ALL_CLOSED);
-    expect(instance.getState().viewState).toEqual(ALL_CLOSED);
+    expect(instance.state.get().viewState).toEqual(ALL_CLOSED);
   });
 
   it('changes only the views a partial ViewState names', async () => {
     const instance = await mount();
     await changeView(instance, { mainWindow: true });
-    expect(instance.getState().viewState).toEqual(BOTH_OPEN);
+    expect(instance.state.get().viewState).toEqual(BOTH_OPEN);
   });
 
   it('ignores an unknown view name or key: no change, no events, and resolves', async () => {
@@ -107,7 +107,7 @@ describe('changeView', () => {
       consoleError.mockRestore();
     }
     expect(events.types()).toEqual([]);
-    expect(instance.getState().viewState).toEqual(LAUNCHER_ONLY);
+    expect(instance.state.get().viewState).toEqual(LAUNCHER_ONLY);
   });
 });
 
@@ -144,19 +144,21 @@ describe('view change events', () => {
     expect(events.types()).toEqual([]);
   });
 
-  it('shows the old view in getState during view:pre:change and the new one during view:change', async () => {
+  it('shows the old view in state.get during view:pre:change and the new one during view:change', async () => {
     const instance = await mount();
     const seen: string[] = [];
     instance.on([
       {
         type: BusEventType.VIEW_PRE_CHANGE,
         handler: () =>
-          seen.push(`pre: ${JSON.stringify(instance.getState().viewState)}`),
+          seen.push(`pre: ${JSON.stringify(instance.state.get().viewState)}`),
       },
       {
         type: BusEventType.VIEW_CHANGE,
         handler: () =>
-          seen.push(`change: ${JSON.stringify(instance.getState().viewState)}`),
+          seen.push(
+            `change: ${JSON.stringify(instance.state.get().viewState)}`
+          ),
       },
     ]);
     await changeView(instance, ViewType.MAIN_WINDOW);
@@ -180,7 +182,7 @@ describe('view change events', () => {
     const events = recordEvents(instance, VIEW_EVENTS);
     await changeView(instance, ViewType.MAIN_WINDOW);
     expect(events.types()).toEqual([BusEventType.VIEW_PRE_CHANGE]);
-    expect(instance.getState().viewState).toEqual(LAUNCHER_ONLY);
+    expect(instance.state.get().viewState).toEqual(LAUNCHER_ONLY);
     // The main window never opened, so no welcome request went out.
     expect(backend.requests).toHaveLength(0);
   });
@@ -199,7 +201,7 @@ describe('view change events', () => {
       BusEventType.VIEW_PRE_CHANGE,
       BusEventType.VIEW_CHANGE,
     ]);
-    expect(instance.getState().viewState).toEqual(LAUNCHER_ONLY);
+    expect(instance.state.get().viewState).toEqual(LAUNCHER_ONLY);
   });
 
   it('uses the view a view:pre:change handler writes into newViewState', async () => {
@@ -212,7 +214,7 @@ describe('view change events', () => {
     });
     const events = recordEvents(instance, [BusEventType.VIEW_CHANGE]);
     await changeView(instance, ViewType.MAIN_WINDOW);
-    expect(instance.getState().viewState).toEqual(BOTH_OPEN);
+    expect(instance.state.get().viewState).toEqual(BOTH_OPEN);
     const [change] = events.of<BusEventViewChange>(BusEventType.VIEW_CHANGE);
     expect(change.newViewState).toEqual(BOTH_OPEN);
   });
@@ -226,7 +228,7 @@ describe('view change events', () => {
       },
     });
     await changeView(instance, ViewType.MAIN_WINDOW);
-    expect(instance.getState().viewState).toEqual(ALL_CLOSED);
+    expect(instance.state.get().viewState).toEqual(ALL_CLOSED);
   });
 
   it('uses the ViewState a view:change handler replaces newViewState with', async () => {
@@ -238,7 +240,7 @@ describe('view change events', () => {
       },
     });
     await changeView(instance, ViewType.MAIN_WINDOW);
-    expect(instance.getState().viewState).toEqual(BOTH_OPEN);
+    expect(instance.state.get().viewState).toEqual(BOTH_OPEN);
   });
 
   it('gives view:change handlers a newViewState they cannot write into', async () => {
@@ -256,7 +258,7 @@ describe('view change events', () => {
     });
     await changeView(instance, ViewType.MAIN_WINDOW);
     expect(writeFailed).toBe(true);
-    expect(instance.getState().viewState).toEqual(MAIN_WINDOW_ONLY);
+    expect(instance.state.get().viewState).toEqual(MAIN_WINDOW_ONLY);
   });
 
   it('waits for an async view:pre:change handler before changing the view', async () => {
@@ -277,14 +279,14 @@ describe('view change events', () => {
     // Gives the pending call time to move on, without settling the gate.
     await pause(20);
     expect(resolved).toBe(false);
-    expect(instance.getState().viewState).toEqual(LAUNCHER_ONLY);
+    expect(instance.state.get().viewState).toEqual(LAUNCHER_ONLY);
     expect(events.types()).toEqual([BusEventType.VIEW_PRE_CHANGE]);
     gate.resolve();
     await act(async () => {
       await call;
     });
     expect(resolved).toBe(true);
-    expect(instance.getState().viewState).toEqual(MAIN_WINDOW_ONLY);
+    expect(instance.state.get().viewState).toEqual(MAIN_WINDOW_ONLY);
   });
 
   it('resolves only after an async view:change handler settles, with the view already changed', async () => {
@@ -304,7 +306,7 @@ describe('view change events', () => {
     // Gives the pending call time to move on, without settling the gate.
     await pause(20);
     expect(resolved).toBe(false);
-    expect(instance.getState().viewState).toEqual(MAIN_WINDOW_ONLY);
+    expect(instance.state.get().viewState).toEqual(MAIN_WINDOW_ONLY);
     gate.resolve();
     await act(async () => {
       await call;
@@ -335,7 +337,7 @@ describe('view change events', () => {
     await act(async () => {
       await outer;
     });
-    expect(instance.getState().viewState).toEqual(MAIN_WINDOW_ONLY);
+    expect(instance.state.get().viewState).toEqual(MAIN_WINDOW_ONLY);
   });
 
   it('rejects with the error a view:pre:change handler throws, leaves the view, and accepts the next call', async () => {
@@ -351,9 +353,9 @@ describe('view change events', () => {
         'handler failed'
       );
     });
-    expect(instance.getState().viewState).toEqual(LAUNCHER_ONLY);
+    expect(instance.state.get().viewState).toEqual(LAUNCHER_ONLY);
     await changeView(instance, ViewType.MAIN_WINDOW);
-    expect(instance.getState().viewState).toEqual(MAIN_WINDOW_ONLY);
+    expect(instance.state.get().viewState).toEqual(MAIN_WINDOW_ONLY);
   });
 });
 
@@ -400,7 +402,7 @@ describe('the view at load', () => {
     const [change] = events.of<BusEventViewChange>(BusEventType.VIEW_CHANGE);
     expect(change.reason).toBe(ViewChangeReason.WEB_CHAT_LOADED);
     expect(change.newViewState).toEqual(MAIN_WINDOW_ONLY);
-    expect(instance.getState().viewState).toEqual(MAIN_WINDOW_ONLY);
+    expect(instance.state.get().viewState).toEqual(MAIN_WINDOW_ONLY);
   });
 
   it('restores the open main window on a remount in the same session', async () => {
@@ -417,7 +419,7 @@ describe('the view at load', () => {
     expect(change.reason).toBe(ViewChangeReason.WEB_CHAT_LOADED);
     expect(change.oldViewState).toEqual(ALL_CLOSED);
     expect(change.newViewState).toEqual(MAIN_WINDOW_ONLY);
-    expect(instance.getState().viewState).toEqual(MAIN_WINDOW_ONLY);
+    expect(instance.state.get().viewState).toEqual(MAIN_WINDOW_ONLY);
   });
 
   it('stays all closed when a view:pre:change handler cancels the change at load', async () => {
@@ -432,7 +434,7 @@ describe('the view at load', () => {
         });
       },
     });
-    expect(instance.getState().viewState).toEqual(ALL_CLOSED);
+    expect(instance.state.get().viewState).toEqual(ALL_CLOSED);
   });
 
   it('starts the chat when a view:pre:change handler opens the main window at load', async () => {
@@ -448,7 +450,7 @@ describe('the view at load', () => {
         });
       },
     });
-    expect(instance.getState().viewState).toEqual(BOTH_OPEN);
+    expect(instance.state.get().viewState).toEqual(BOTH_OPEN);
     const sent = await backend.next();
     expect(sent.options.busEventSend.source).toBe(
       MessageSendSource.WELCOME_REQUEST
@@ -470,7 +472,7 @@ describe('the loading panel', () => {
     });
     await changeView(instance, ViewType.MAIN_WINDOW);
     const sent = await backend.next();
-    expect(instance.getState().status).toBe('loading');
+    expect(instance.state.get().status).toBe('loading');
     await waitFor(() =>
       expect(
         isShownWithin(
@@ -483,7 +485,7 @@ describe('the loading panel', () => {
     await act(async () => {
       sent.resolve();
     });
-    await waitFor(() => expect(instance.getState().status).toBe('ready'));
+    await waitFor(() => expect(instance.state.get().status).toBe('ready'));
     await waitFor(() =>
       expect(allByRole('dialog', LOADING_PANEL_NAME)).toEqual([])
     );

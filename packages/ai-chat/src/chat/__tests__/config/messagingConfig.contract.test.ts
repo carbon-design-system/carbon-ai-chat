@@ -52,7 +52,7 @@ describe('messaging: a chat with no messaging config', () => {
     expect(errors[0].otherData).toEqual(
       expect.stringContaining('messaging.customSendMessage')
     );
-    const messages = instance.getState().messages as MessageRequest[];
+    const messages = instance.state.get().messages as MessageRequest[];
     expect(messages.map((message) => message.history?.error_state)).toEqual([
       MessageErrorState.FAILED,
     ]);
@@ -74,7 +74,7 @@ describe('messaging: a chat with no messaging config', () => {
       'messaging.customSendMessage'
     );
     // The send stands in for the welcome request, so it is the only request.
-    const messages = instance.getState().messages as MessageRequest[];
+    const messages = instance.state.get().messages as MessageRequest[];
     expect(
       messages.map((message) => [
         message.input.text,

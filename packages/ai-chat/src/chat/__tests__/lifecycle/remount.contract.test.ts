@@ -102,16 +102,16 @@ describe.each(HOSTS)('unmount and remount of %s', (host) => {
   it('restores the saved flags, but not the messages', async () => {
     const kit = hostKit();
     const first = await usedMount(host, kit);
-    expect(first.instance.getState().hasSentNonWelcomeMessage).toBe(true);
+    expect(first.instance.state.get().hasSentNonWelcomeMessage).toBe(true);
     first.unmount();
     const { instance } = await mountHost(host, kit);
-    expect(instance.getState().hasSentNonWelcomeMessage).toBe(true);
-    expect(instance.getState().messages.map(({ id }) => id)).not.toContain(
+    expect(instance.state.get().hasSentNonWelcomeMessage).toBe(true);
+    expect(instance.state.get().messages.map(({ id }) => id)).not.toContain(
       'r1'
     );
     await waitFor(() => expect(kit.backend.requests).toHaveLength(2));
     await waitFor(() => expect(kit.readyCount()).toBe(2));
-    const state = instance.getState();
+    const state = instance.state.get();
     expect(state.hasSentNonWelcomeMessage).toBe(true);
     // The restored open window hydrates again, so its only message is a
     // new welcome request.
@@ -128,7 +128,7 @@ describe.each(HOSTS)('unmount and remount of %s', (host) => {
     first.unmount();
     const { instance } = await mountHost(host, kit);
     await pause();
-    expect(instance.getState().showUnreadIndicator).toBe(true);
+    expect(instance.state.get().showUnreadIndicator).toBe(true);
     expect(kit.readyCount()).toBe(0);
     expect(sendSources(kit.backend)).toEqual([]);
 
@@ -148,7 +148,7 @@ describe.each(ELEMENT_TAGS)('unmount and remount of %s, view state', (tag) => {
     first.unmount();
     const { instance } = await mountHost(tag, kit);
     await waitFor(() => expect(kit.readyCount()).toBe(2));
-    expect(instance.getState().viewState).toEqual({
+    expect(instance.state.get().viewState).toEqual({
       launcher: false,
       mainWindow: true,
     });
@@ -185,11 +185,11 @@ describe.each(ELEMENT_TAGS)('removing and adding back the same %s', (tag) => {
     expect(kit.onBeforeRender).toHaveBeenCalledTimes(2);
     await waitFor(() => expect(kit.readyCount()).toBe(2));
     const current: ChatInstance = kit.onBeforeRender.mock.calls[1][0];
-    expect(current.getState().viewState).toEqual({
+    expect(current.state.get().viewState).toEqual({
       launcher: false,
       mainWindow: true,
     });
-    expect(current.getState().messages.map(({ id }) => id)).toEqual([
+    expect(current.state.get().messages.map(({ id }) => id)).toEqual([
       kit.backend.requests[1].request.id,
     ]);
   });

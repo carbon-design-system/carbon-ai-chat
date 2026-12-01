@@ -49,7 +49,7 @@ describe('welcome request', () => {
       messaging: { customSendMessage: backend.customSendMessage },
     });
     expect(backend.requests).toHaveLength(0);
-    expect(instance.getState().messages).toEqual([]);
+    expect(instance.state.get().messages).toEqual([]);
   });
 
   it('sends one welcome request when the main window opens', async () => {
@@ -117,7 +117,7 @@ describe('welcome request', () => {
       messaging: { customSendMessage: backend.customSendMessage },
     });
     const sent = await backend.next();
-    const { messages } = instance.getState();
+    const { messages } = instance.state.get();
     expect(messages.map((message) => message.id)).toEqual([sent.request.id]);
     const welcome = messages[0] as MessageRequest;
     expect(welcome.history?.silent).toBe(true);
@@ -137,12 +137,12 @@ describe('welcome request', () => {
     });
     await waitFor(() => expect(ready.count()).toBe(1));
     expect(backend.requests).toHaveLength(0);
-    expect(instance.getState().messages).toEqual([]);
-    expect(instance.getState().status).toBe('ready');
+    expect(instance.state.get().messages).toEqual([]);
+    expect(instance.state.get().status).toBe('ready');
   });
 });
 
-// @covers state.status state.isHydratingCounter event.chat:ready
+// @covers state.status event.chat:ready
 // @covers instance.messaging.addMessage
 describe('status while the welcome loads', () => {
   contractSetup();
@@ -154,8 +154,7 @@ describe('status while the welcome loads', () => {
       messaging: { customSendMessage: backend.customSendMessage },
     });
     const sent = await backend.next();
-    expect(instance.getState().status).toBe('loading');
-    expect(instance.getState().isHydratingCounter).toBe(1);
+    expect(instance.state.get().status).toBe('loading');
 
     await act(() =>
       instance.messaging.addMessage(
@@ -165,13 +164,12 @@ describe('status while the welcome loads', () => {
       )
     );
     // The welcome reply alone doesn't end loading; the sender settling does.
-    expect(instance.getState().status).toBe('loading');
+    expect(instance.state.get().status).toBe('loading');
 
     await act(async () => {
       sent.resolve();
     });
-    await waitFor(() => expect(instance.getState().status).toBe('ready'));
-    expect(instance.getState().isHydratingCounter).toBe(0);
+    await waitFor(() => expect(instance.state.get().status).toBe('ready'));
   });
 
   it('fires chat:ready once, after the welcome sender settles', async () => {
@@ -201,7 +199,7 @@ describe('hasSentNonWelcomeMessage', () => {
     const { instance } = await contractChat({
       messaging: { skipWelcome: true, customSendMessage: () => undefined },
     });
-    expect(instance.getState().hasSentNonWelcomeMessage).toBe(false);
+    expect(instance.state.get().hasSentNonWelcomeMessage).toBe(false);
   });
 
   it('stays false while a user send waits, and turns true when its reply arrives', async () => {
@@ -213,13 +211,13 @@ describe('hasSentNonWelcomeMessage', () => {
       },
     });
     const started = await startSend(instanceSender(instance, backend), 'hello');
-    expect(instance.getState().hasSentNonWelcomeMessage).toBe(false);
+    expect(instance.state.get().hasSentNonWelcomeMessage).toBe(false);
     await act(() =>
       instance.messaging.addMessage(
         textResponse('hi', 'r1', { request_id: started.sent.request.id })
       )
     );
-    expect(instance.getState().hasSentNonWelcomeMessage).toBe(true);
+    expect(instance.state.get().hasSentNonWelcomeMessage).toBe(true);
     await finishSend(started);
   });
 
@@ -230,7 +228,7 @@ describe('hasSentNonWelcomeMessage', () => {
       messaging: { customSendMessage: backend.customSendMessage },
     });
     const sent = await backend.next();
-    expect(instance.getState().hasSentNonWelcomeMessage).toBe(false);
+    expect(instance.state.get().hasSentNonWelcomeMessage).toBe(false);
     // On `main` the typed `addMessage` has no way to mark a welcome reply
     // (INTENDED.md 08b3: only the untyped `isLatestWelcomeNode` option or
     // history does), so the welcome reply counts as a non-welcome message.
@@ -241,6 +239,6 @@ describe('hasSentNonWelcomeMessage', () => {
         })
       )
     );
-    expect(instance.getState().hasSentNonWelcomeMessage).toBe(true);
+    expect(instance.state.get().hasSentNonWelcomeMessage).toBe(true);
   });
 });

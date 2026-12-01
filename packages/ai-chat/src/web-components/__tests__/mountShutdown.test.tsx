@@ -345,7 +345,7 @@ describe('shutdown through the mount path', () => {
       expect(second.instance).not.toBe(first.instance);
       // The open window was saved, so the new chat opens and loads history.
       await waitFor(() => expect(customLoadHistory).toHaveBeenCalledTimes(2));
-      expect(second.instance.getState().viewState.mainWindow).toBe(true);
+      expect(second.instance.state.get().viewState.mainWindow).toBe(true);
       second.element.remove();
     });
   });

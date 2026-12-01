@@ -103,8 +103,6 @@ describe('messaging.addFile and removeFile (#2351)', () => {
     ]);
     expect(uploads(instance)[0].file).toBe(host.calls[0].file);
     expect(instance.state.get().hasInFlightUploads).toBe(true);
-    // The deprecated field reads the same value.
-    expect(instance.state.get().input.hasInFlightUploads).toBe(true);
   });
 
   it.each([

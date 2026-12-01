@@ -294,7 +294,7 @@ describe('conversation status', () => {
     expect(Object.isFrozen(failure)).toBe(false);
     expect(instance.state.get().error).toEqual(onError.mock.calls[0][0]);
     expect(Object.isFrozen(instance.state.get().error)).toBe(true);
-    expect(instance.getState().error).toBe(instance.state.get().error);
+    expect(instance.state.get().error).toBe(instance.state.get().error);
     expect(instance.state.get().status).toBe('error');
   });
 

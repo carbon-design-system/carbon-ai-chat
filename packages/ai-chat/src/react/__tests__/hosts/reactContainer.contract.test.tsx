@@ -271,10 +271,10 @@ describe.each(REACT_HOSTS)('onAfterRender through %s', (_name, Host) => {
       order.push('before');
       return gate.promise;
     });
-    let viewAtCall: ReturnType<ChatInstance['getState']>['viewState'];
+    let viewAtCall: ReturnType<ChatInstance['state']['get']>['viewState'];
     let inputAtCall: Element | null;
     const onAfterRender = vi.fn((instance: ChatInstance) => {
-      viewAtCall = instance.getState().viewState;
+      viewAtCall = instance.state.get().viewState;
       inputAtCall = byTestId(PageObjectId.INPUT);
       order.push(inputShown() ? 'after:rendered' : 'after:not rendered');
     });
@@ -329,7 +329,7 @@ describe.each(REACT_HOSTS)('onAfterRender through %s', (_name, Host) => {
     await waitFor(() => expect(mainPanelText()).toContain('Still working'));
     await waitFor(() => expect(ready.count()).toBe(1));
     await changeView(instance, ViewType.LAUNCHER);
-    expect(instance.getState().viewState.mainWindow).toBe(false);
+    expect(instance.state.get().viewState.mainWindow).toBe(false);
     await changeView(instance, ViewType.MAIN_WINDOW);
     await act(async () => {
       await instance.input.updateContent(() =>
@@ -454,14 +454,14 @@ describe.each(REACT_HOSTS)(
       });
       // A short wait to show the view stays as it was.
       await pause();
-      expect(instance.getState().viewState.mainWindow).toBe(false);
+      expect(instance.state.get().viewState.mainWindow).toBe(false);
       expect(onViewChange).not.toHaveBeenCalled();
 
       await act(async () => {
         gate.resolve();
         await changed;
       });
-      expect(instance.getState().viewState.mainWindow).toBe(true);
+      expect(instance.state.get().viewState.mainWindow).toBe(true);
       expect(onViewChange).toHaveBeenCalledTimes(1);
     });
 
@@ -1137,7 +1137,7 @@ describe.each(REACT_HOSTS)(
       await pause(100);
       expect(onBeforeRender).toHaveBeenCalledTimes(1);
       expect(onAfterRender).toHaveBeenCalledTimes(1);
-      expect(instance.getState().messages.map(({ id }) => id)).toEqual(['r1']);
+      expect(instance.state.get().messages.map(({ id }) => id)).toEqual(['r1']);
       expect(mainPanelText()).toContain('Kept');
       expect(byRole('button', 'Moved 1')).not.toBeNull();
     });

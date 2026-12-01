@@ -306,7 +306,7 @@ for (const framework of HOSTS) {
         instance.changeView({ mainWindow: false, launcher: true })
       );
       await expect
-        .poll(() => instance.getState().viewState.mainWindow, FOCUS_WAIT)
+        .poll(() => instance.state.get().viewState.mainWindow, FOCUS_WAIT)
         .toBe(false);
       pageControl.focus();
       await act(async () => {

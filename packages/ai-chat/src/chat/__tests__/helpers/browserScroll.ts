@@ -625,7 +625,7 @@ export async function mountScrollChat(
   const root = getChatHost().shadowRoot;
   let list: HTMLElement | null = null;
   while (!list) {
-    if (!instance.getState().viewState.mainWindow) {
+    if (!instance.state.get().viewState.mainWindow) {
       await instance.changeView(ViewType.MAIN_WINDOW);
     }
     await nextFrame();

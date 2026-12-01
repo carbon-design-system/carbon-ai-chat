@@ -173,7 +173,7 @@ describe('upload: the attach button', () => {
   });
 });
 
-// @covers config.upload.onFileUpload state.input.hasInFlightUploads
+// @covers config.upload.onFileUpload state.hasInFlightUploads
 describe('upload: onFileUpload', () => {
   contractSetup();
 
@@ -207,11 +207,11 @@ describe('upload: onFileUpload', () => {
       onFileUpload: uploader.onFileUpload,
     });
     await pickFiles(STRINGS.input_uploadButtonLabel, [makeFile('report.pdf')]);
-    expect(instance.getState().input.structuredData).toBeUndefined();
+    expect(instance.state.get().input.structuredData).toBeUndefined();
     await settle(uploader.calls[0], {
       data: { fields: [fileField('doc', 'ref-1')] },
     });
-    expect(instance.getState().input.structuredData).toEqual({
+    expect(instance.state.get().input.structuredData).toEqual({
       fields: [fileField('doc', 'ref-1')],
     });
   });
@@ -234,7 +234,7 @@ describe('upload: onFileUpload', () => {
         user_defined: { note: 'b' },
       },
     });
-    expect(instance.getState().input.structuredData).toEqual({
+    expect(instance.state.get().input.structuredData).toEqual({
       fields: [fileField('from-b', 'ref-b'), fileField('from-a', 'ref-a')],
       user_defined: { note: 'b' },
     });
@@ -256,7 +256,7 @@ describe('upload: onFileUpload', () => {
       fields: [fileField('doc', 'ref-1')],
     });
     await finishSend(started);
-    expect(instance.getState().input.structuredData).toBeUndefined();
+    expect(instance.state.get().input.structuredData).toBeUndefined();
     expect(allByRole('group', 'report.pdf')).toHaveLength(0);
   });
 
@@ -276,7 +276,7 @@ describe('upload: onFileUpload', () => {
       data: { fields: [fileField('from-b', 'ref-b')] },
     });
     await click(removeButton('a.pdf'));
-    expect(instance.getState().input.structuredData).toEqual({
+    expect(instance.state.get().input.structuredData).toEqual({
       fields: [fileField('from-b', 'ref-b')],
     });
     expect(allByRole('group', 'a.pdf')).toHaveLength(0);
@@ -297,8 +297,8 @@ describe('upload: onFileUpload', () => {
       expect(text).toContain('Contract upload failed: report.pdf');
       expect(text).toContain('Contract reason: too large');
     });
-    expect(instance.getState().input.structuredData).toBeUndefined();
-    expect(instance.getState().input.hasInFlightUploads).toBe(false);
+    expect(instance.state.get().input.structuredData).toBeUndefined();
+    expect(instance.state.get().hasInFlightUploads).toBe(false);
   });
 
   it('sends nothing from a failed file, and the user can remove it', async () => {
@@ -327,16 +327,16 @@ describe('upload: onFileUpload', () => {
       backend
     );
     await pickFiles(STRINGS.input_uploadButtonLabel, [makeFile('report.pdf')]);
-    expect(instance.getState().input.hasInFlightUploads).toBe(true);
+    expect(instance.state.get().hasInFlightUploads).toBe(true);
     await click(removeButton('report.pdf'));
     expect(uploader.calls[0].signal.aborted).toBe(true);
     expect(allByRole('group', 'report.pdf')).toHaveLength(0);
-    expect(instance.getState().input.hasInFlightUploads).toBe(false);
+    expect(instance.state.get().hasInFlightUploads).toBe(false);
     // A host that ignores the signal and resolves anyway adds nothing.
     await settle(uploader.calls[0], {
       data: { fields: [fileField('doc', 'ref-1')] },
     });
-    expect(instance.getState().input.structuredData).toBeUndefined();
+    expect(instance.state.get().input.structuredData).toBeUndefined();
     const started = await startSend(instanceSender(instance, backend), 'hi');
     expect(started.sent.request.input.structured_data).toBeUndefined();
     await finishSend(started);
@@ -352,7 +352,7 @@ describe('upload: onFileUpload', () => {
   });
 });
 
-// @covers config.upload.onFileUpload state.input.hasInFlightUploads
+// @covers config.upload.onFileUpload state.hasInFlightUploads
 // @covers instance.messaging.restartConversation instance.destroySession
 // @covers instance.messaging.clearConversation
 describe('upload: restart, clearConversation, and destroySession', () => {
@@ -378,18 +378,18 @@ describe('upload: restart, clearConversation, and destroySession', () => {
       await pickFiles(STRINGS.input_uploadButtonLabel, [
         makeFile('report.pdf'),
       ]);
-      expect(instance.getState().input.hasInFlightUploads).toBe(true);
+      expect(instance.state.get().hasInFlightUploads).toBe(true);
       await act(async () => {
         await reset(instance);
       });
       expect(uploader.calls[0].signal.aborted).toBe(true);
       expect(allByRole('group', 'report.pdf')).toHaveLength(0);
-      expect(instance.getState().input.hasInFlightUploads).toBe(false);
+      expect(instance.state.get().hasInFlightUploads).toBe(false);
       // A host that ignores the signal and resolves anyway adds nothing.
       await settle(uploader.calls[0], {
         data: { fields: [fileField('doc', 'ref-1')] },
       });
-      expect(instance.getState().input.structuredData).toBeUndefined();
+      expect(instance.state.get().input.structuredData).toBeUndefined();
       const started = await startSend(instanceSender(instance, backend), 'hi');
       expect(started.sent.request.input.structured_data).toBeUndefined();
       await finishSend(started);
@@ -397,7 +397,7 @@ describe('upload: restart, clearConversation, and destroySession', () => {
   }
 });
 
-// @covers state.input.hasInFlightUploads config.upload.onFileUpload instance.messaging.send
+// @covers state.hasInFlightUploads config.upload.onFileUpload instance.messaging.send
 describe('upload: hasInFlightUploads', () => {
   contractSetup();
 
@@ -406,16 +406,16 @@ describe('upload: hasInFlightUploads', () => {
     const { instance } = await openChat({
       onFileUpload: uploader.onFileUpload,
     });
-    expect(instance.getState().input.hasInFlightUploads).toBe(false);
+    expect(instance.state.get().hasInFlightUploads).toBe(false);
     await pickFiles(STRINGS.input_uploadButtonLabel, [
       makeFile('a.pdf'),
       makeFile('b.pdf'),
     ]);
-    expect(instance.getState().input.hasInFlightUploads).toBe(true);
+    expect(instance.state.get().hasInFlightUploads).toBe(true);
     await settle(uploader.calls[0], { data: {} });
-    expect(instance.getState().input.hasInFlightUploads).toBe(true);
+    expect(instance.state.get().hasInFlightUploads).toBe(true);
     await settle(uploader.calls[1], { data: {} });
-    expect(instance.getState().input.hasInFlightUploads).toBe(false);
+    expect(instance.state.get().hasInFlightUploads).toBe(false);
   });
 
   it('turns false when onFileUpload rejects', async () => {
@@ -425,7 +425,7 @@ describe('upload: hasInFlightUploads', () => {
     });
     await pickFiles(STRINGS.input_uploadButtonLabel, [makeFile('a.pdf')]);
     await settle(uploader.calls[0], { error: new Error('nope') });
-    expect(instance.getState().input.hasInFlightUploads).toBe(false);
+    expect(instance.state.get().hasInFlightUploads).toBe(false);
   });
 
   it('disables the send button while true, and enables it once the upload finishes', async () => {
@@ -448,7 +448,7 @@ describe('upload: hasInFlightUploads', () => {
     await pickFiles(STRINGS.input_uploadButtonLabel, [makeFile('a.pdf')]);
     await expect(instance.messaging.send('hi')).rejects.toThrow();
     expect(backend.requests).toHaveLength(0);
-    expect(instance.getState().messages).toEqual([]);
+    expect(instance.state.get().messages).toEqual([]);
     await settle(uploader.calls[0], {
       data: { fields: [fileField('doc', 'ref-1')] },
     });
@@ -589,7 +589,7 @@ describe('upload: maxFiles', () => {
   });
 });
 
-// @covers config.upload.onFileUpload state.input.hasInFlightUploads instance.serviceDesk.updateIsSuspended
+// @covers config.upload.onFileUpload state.hasInFlightUploads instance.serviceDesk.updateIsSuspended
 // C13: 1.x applies upload settlement to the active input after the host awaits.
 describe('prebuilt upload routing across an agent connection', () => {
   contractSetup();
@@ -615,11 +615,11 @@ describe('prebuilt upload routing across an agent connection', () => {
       await pickFiles(STRINGS.input_uploadButtonLabel, [
         makeFile('routing.pdf'),
       ]);
-      expect(instance.getState().input.hasInFlightUploads).toBe(true);
+      expect(instance.state.get().hasInFlightUploads).toBe(true);
       await addConnect(instance, 'upload-connect');
       await waitFor(() => expect(desk.desk.startChat).toHaveBeenCalledTimes(1));
       await act(() => desk.callback().agentJoined(DANA));
-      expect(instance.getState().humanAgent.isConnected).toBe(true);
+      expect(instance.state.get().humanAgent.isConnected).toBe(true);
 
       await settle(
         uploader.calls[0],
@@ -629,8 +629,8 @@ describe('prebuilt upload routing across an agent connection', () => {
       );
       await act(() => instance.serviceDesk.updateIsSuspended(true));
 
-      expect(instance.getState().humanAgent.isSuspended).toBe(true);
-      expect(instance.getState().input.hasInFlightUploads).toBe(true);
+      expect(instance.state.get().humanAgent.isSuspended).toBe(true);
+      expect(instance.state.get().hasInFlightUploads).toBe(true);
     }
   );
 });

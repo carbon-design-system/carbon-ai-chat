@@ -7,7 +7,6 @@
  *  @license
  */
 
-import { BusEventType } from '../../types/events/eventBusTypes';
 import { PublicChatState } from '../../types/instance/PublicChatState';
 import { ConversationState } from '../../types/state/ConversationState';
 import {
@@ -64,13 +63,13 @@ export class PublicStateService {
     return this.getLive();
   };
 
-  getLive = (): PublicChatState => {
+  private getLive = (): PublicChatState => {
     const state = this.serviceManager.store.getState();
     if (this.currentSnapshot && this.currentSnapshotState === state) {
       return this.currentSnapshot;
     }
     const snapshot = this.snapshotFor(state);
-    // Legacy reads can see nested dispatches without replacing the snapshot subscribers are receiving.
+    // A read during publishing, before a snapshot exists, sees nested dispatches without caching them.
     if (!this.isPublishing) {
       this.currentSnapshot = snapshot;
       this.currentSnapshotState = state;
@@ -185,34 +184,17 @@ export class PublicStateService {
     const previousState = this.publishedState;
     this.publishedState = nextState;
 
-    const eventBus = this.serviceManager.eventBus;
-    const hasLegacyListeners = eventBus.hasListeners(BusEventType.STATE_CHANGE);
-    if (!this.listeners.size && !hasLegacyListeners) {
+    if (!this.listeners.size) {
       return;
     }
     if (this.cache.haveSamePublicSources(previousState, nextState)) {
       return;
     }
 
-    const previousSnapshot =
-      this.currentSnapshot && this.currentSnapshotState === previousState
-        ? this.currentSnapshot
-        : this.snapshotFor(previousState);
     const nextSnapshot = this.snapshotFor(nextState);
     const listenerRegistrations = [...this.listeners];
     this.currentSnapshot = nextSnapshot;
     this.currentSnapshotState = nextState;
-
-    if (hasLegacyListeners) {
-      eventBus.fireSync(
-        {
-          type: BusEventType.STATE_CHANGE,
-          previousState: previousSnapshot,
-          newState: nextSnapshot,
-        },
-        this.serviceManager.instance
-      );
-    }
 
     listenerRegistrations.forEach((registration) => {
       if (!registration.active) {

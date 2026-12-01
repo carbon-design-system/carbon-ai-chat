@@ -203,7 +203,7 @@ function DemoApp({ config, settings, onChatInstanceReady }: AppProps) {
    * You can return a React element for each slot.
    */
   const historyIsMobile =
-    instance?.getState().customPanels.history.isMobile ?? false;
+    instance?.state.get().customPanels.history.isMobile ?? false;
 
   // Memoize history panel separately to prevent rerenders when stateText changes
   const historyPanelElement = useMemo(

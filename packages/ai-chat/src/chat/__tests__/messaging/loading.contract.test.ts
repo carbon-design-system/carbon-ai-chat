@@ -9,21 +9,29 @@
 
 import { act, waitFor } from '@testing-library/react';
 
-import { ChatInstance, PublicConfigMessaging } from '../../../aiChatEntry';
+import {
+  ChatInstance,
+  PageObjectId,
+  PublicConfigMessaging,
+} from '../../../aiChatEntry';
 import {
   SentRequest,
   advance,
+  allByRole,
   contractChat,
   contractSetup,
   fakeBackend,
+  getByTestId,
   instanceSender,
+  isShownWithin,
   startSend,
   textResponse,
 } from '../helpers/contract';
 
 /** The two message-loading fields a host reads. */
 function loading(instance: ChatInstance) {
-  const { isMessageLoadingCounter, isMessageLoadingText } = instance.getState();
+  const { isMessageLoadingCounter, isMessageLoadingText } =
+    instance.state.get();
   return { counter: isMessageLoadingCounter, text: isMessageLoadingText };
 }
 
@@ -115,7 +123,7 @@ describe('updateIsMessageLoadingCounter', () => {
   it('leaves the conversation status alone', async () => {
     const instance = await mount();
     await host(() => instance.updateIsMessageLoadingCounter('increase'));
-    expect(instance.getState().status).toBe('ready');
+    expect(instance.state.get().status).toBe('ready');
   });
 });
 
@@ -251,29 +259,42 @@ describe('restart and the message-loading counter', () => {
   });
 });
 
-// @covers instance.updateIsChatLoadingCounter state.isHydratingCounter
-// @covers state.status
+// @covers instance.updateIsChatLoadingCounter state.status
+// @covers export.aiChatEntry.PageObjectId
 describe('updateIsChatLoadingCounter', () => {
   contractSetup();
 
-  async function mount() {
+  const PANEL_NAME = 'Contract chat loading panel';
+
+  async function mount(messaging: Partial<PublicConfigMessaging> = {}) {
     const { instance } = await contractChat({
-      messaging: { skipWelcome: true, customSendMessage: () => undefined },
+      openChatByDefault: true,
+      strings: { aria_hydrationPanel: PANEL_NAME },
+      messaging: {
+        skipWelcome: true,
+        customSendMessage: () => undefined,
+        ...messaging,
+      },
     });
     return instance;
   }
 
-  const hydrating = (instance: ChatInstance) =>
-    instance.getState().isHydratingCounter;
+  /** Whether the loading panel shows, which the counter drives. */
+  const panelShown = () =>
+    allByRole('dialog', PANEL_NAME).some((dialog) =>
+      isShownWithin(dialog, getByTestId(PageObjectId.HYDRATING_PANEL))
+    );
 
-  it('counts increases and decreases in isHydratingCounter', async () => {
+  it('shows the loading panel while increases outnumber decreases', async () => {
     const instance = await mount();
-    expect(hydrating(instance)).toBe(0);
+    expect(panelShown()).toBe(false);
     await host(() => instance.updateIsChatLoadingCounter('increase'));
     await host(() => instance.updateIsChatLoadingCounter('increase'));
-    expect(hydrating(instance)).toBe(2);
+    await waitFor(() => expect(panelShown()).toBe(true));
     await host(() => instance.updateIsChatLoadingCounter('decrease'));
-    expect(hydrating(instance)).toBe(1);
+    expect(panelShown()).toBe(true);
+    await host(() => instance.updateIsChatLoadingCounter('decrease'));
+    await waitFor(() => expect(panelShown()).toBe(false));
   });
 
   // As with the message-loading counter, the instance call's floor and the
@@ -284,30 +305,35 @@ describe('updateIsChatLoadingCounter', () => {
     const instance = await mount();
     await host(() => instance.updateIsChatLoadingCounter('decrease'));
     await host(() => instance.updateIsChatLoadingCounter('increase'));
-    expect(hydrating(instance)).toBe(1);
+    await waitFor(() => expect(panelShown()).toBe(true));
   });
 
   it("floors the counter at 0 when the chat's own loading ends after a reset", async () => {
     const backend = fakeBackend();
-    const { instance } = await contractChat({
-      openChatByDefault: true,
-      messaging: { customSendMessage: backend.customSendMessage },
+    const instance = await mount({
+      skipWelcome: false,
+      customSendMessage: backend.customSendMessage,
     });
     // The chat counts itself loading until its welcome request settles.
     const welcome = await backend.next();
-    expect(hydrating(instance)).toBe(1);
+    await waitFor(() => expect(panelShown()).toBe(true));
     await host(() => instance.updateIsChatLoadingCounter('reset'));
     await host(() => welcome.resolve());
-    await waitFor(() => expect(instance.getState().status).toBe('ready'));
-    expect(hydrating(instance)).toBe(0);
+    await waitFor(() => expect(instance.state.get().status).toBe('ready'));
+    await waitFor(() => expect(panelShown()).toBe(false));
+    // One increase shows the panel only if the counter stopped at 0.
+    await host(() => instance.updateIsChatLoadingCounter('increase'));
+    await waitFor(() => expect(panelShown()).toBe(true));
+    await host(() => instance.updateIsChatLoadingCounter('decrease'));
+    await waitFor(() => expect(panelShown()).toBe(false));
   });
 
   it('leaves status ready while the counter is above 0', async () => {
     const instance = await mount();
     await host(() => instance.updateIsChatLoadingCounter('increase'));
-    expect(hydrating(instance)).toBe(1);
+    await waitFor(() => expect(panelShown()).toBe(true));
     // Only the chat's own hydration sets `loading`.
-    expect(instance.getState().status).toBe('ready');
+    expect(instance.state.get().status).toBe('ready');
   });
 
   it("resets the chat-loading counter to 0 on 'reset', and leaves the message-loading one", async () => {
@@ -315,8 +341,9 @@ describe('updateIsChatLoadingCounter', () => {
     await host(() => instance.updateIsChatLoadingCounter('increase'));
     await host(() => instance.updateIsChatLoadingCounter('increase'));
     await host(() => instance.updateIsMessageLoadingCounter('increase', 'A'));
+    await waitFor(() => expect(panelShown()).toBe(true));
     await host(() => instance.updateIsChatLoadingCounter('reset'));
-    expect(hydrating(instance)).toBe(0);
+    await waitFor(() => expect(panelShown()).toBe(false));
     expect(loading(instance)).toEqual({ counter: 1, text: 'A' });
   });
 });

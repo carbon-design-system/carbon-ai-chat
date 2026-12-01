@@ -142,7 +142,7 @@ function recordPanelEvents(
       handler: (event: { type: string }) => {
         events.push({
           type: event.type,
-          open: instance.getState().customPanels.default.isOpen,
+          open: instance.state.get().customPanels.default.isOpen,
           content: content(),
           connected: host.isConnected,
         });
@@ -592,7 +592,7 @@ describe('native panel composition', () => {
         history: { isOn: true, showMobileMenu: true, startClosed: true },
       });
       await waitFor(() =>
-        expect(instance.getState().customPanels.history.isMobile).toBe(true)
+        expect(instance.state.get().customPanels.history.isMobile).toBe(true)
       );
       const historyHost = instance.writeableElements.historyPanelElement;
       const historyHeading = document.createElement('h2');
@@ -613,8 +613,8 @@ describe('native panel composition', () => {
         ':scope > [slot="body"]'
       );
       expect({
-        mobile: instance.getState().customPanels.history.isMobile,
-        open: instance.getState().customPanels.history.isOpen,
+        mobile: instance.state.get().customPanels.history.isMobile,
+        open: instance.state.get().customPanels.history.isOpen,
         bodySlot: historyBody.assignedSlot?.name,
         historySlot: historyHost.assignedSlot?.name,
         historySlotRoot:
@@ -631,7 +631,7 @@ describe('native panel composition', () => {
       await userEvent.click(closeHistory);
       await waitFor(() => expect(isVisible(history)).toBe(false));
       await waitFor(() =>
-        expect(instance.getState().customPanels.history.isOpen).toBe(false)
+        expect(instance.state.get().customPanels.history.isOpen).toBe(false)
       );
       await host.unmount();
     });

@@ -189,7 +189,7 @@ describe('public typing indicator announcement', () => {
       await act(async () => {
         instance.updateIsMessageLoadingCounter('increase');
       });
-      expect(instance.getState().isMessageLoadingCounter).toBe(1);
+      expect(instance.state.get().isMessageLoadingCounter).toBe(1);
       await pause(DELIVERY_WINDOW);
       expect(log.count(harbor)).toBe(0);
 
@@ -229,7 +229,7 @@ describe('public typing indicator announcement', () => {
       await act(async () => {
         instance.updateIsMessageLoadingCounter('decrease');
       });
-      expect(instance.getState().isMessageLoadingCounter).toBe(0);
+      expect(instance.state.get().isMessageLoadingCounter).toBe(0);
       await pause(DELIVERY_WINDOW);
       expect(log.count(lantern, hidden)).toBe(0);
       const shown = log.mark();

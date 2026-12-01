@@ -7,12 +7,7 @@
  *  @license
  */
 
-import {
-  BusEventType,
-  ChatContainer,
-  ChatInstance,
-  PublicConfig,
-} from '@carbon/ai-chat';
+import { ChatContainer, ChatInstance, PublicConfig } from '@carbon/ai-chat';
 import React, { useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -46,20 +41,13 @@ function App() {
 
   function onBeforeRender(instance: ChatInstance) {
     window.chatInstance = instance;
-    const initialState = instance.getState();
+    const initialState = instance.state.get();
     setActiveResponseId(initialState.activeResponseId ?? null);
 
-    instance.on({
-      type: BusEventType.STATE_CHANGE,
-      handler: (event: any) => {
-        if (
-          event.previousState?.activeResponseId !==
-          event.newState?.activeResponseId
-        ) {
-          setActiveResponseId(event.newState.activeResponseId ?? null);
-        }
-      },
-    });
+    instance.state.select(
+      (state) => state.activeResponseId,
+      (activeResponseId) => setActiveResponseId(activeResponseId ?? null)
+    );
   }
 
   const renderUserDefinedResponse = useMemo(

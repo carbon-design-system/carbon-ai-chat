@@ -69,12 +69,12 @@ describeShared('removeMessages', (makeDriver) => {
     expect(ids(chat)).toEqual(['r1']);
   });
 
-  it('fires no events other than state:change', async () => {
+  it('fires no events', async () => {
     const chat = await makeDriver();
     await addResponses(chat, 'r1', 'r2');
     const events = recordEvents(chat);
     await act(() => chat.messaging.removeMessages(['r1']));
-    expect(events.typesExcept(BusEventType.STATE_CHANGE)).toEqual([]);
+    expect(events.types()).toEqual([]);
   });
 });
 
@@ -262,7 +262,7 @@ async function mountChat(
     openChatByDefault: open,
     messaging: { customSendMessage: backend.customSendMessage, ...messaging },
   });
-  return { instance, backend, messages: () => instance.getState().messages };
+  return { instance, backend, messages: () => instance.state.get().messages };
 }
 
 /** Answers the welcome request a chat opened by default sends on mount. */
@@ -298,7 +298,7 @@ describe('restartConversation with the main window', () => {
     );
     await act(() => chat.instance.messaging.restartConversation());
     expect(chat.backend.requests).toHaveLength(0);
-    expect(chat.instance.getState().status).toBe('ready');
+    expect(chat.instance.state.get().status).toBe('ready');
   });
 
   it('sends a new welcome request with the main window open, and resolves after it settles', async () => {
@@ -327,7 +327,7 @@ describe('restartConversation with the main window', () => {
       await restart;
     });
     expect(ids(chat)).toEqual([welcome.request.id]);
-    expect(chat.instance.getState().status).toBe('ready');
+    expect(chat.instance.state.get().status).toBe('ready');
   });
 
   it('sends no welcome request with skipWelcome, even with the main window open', async () => {

@@ -69,7 +69,7 @@ describe('user-defined responses received between reusable mounts', () => {
         )
       );
       expect(
-        first.instance.getState().messages.find(({ id }) => id === messageID)
+        first.instance.state.get().messages.find(({ id }) => id === messageID)
           ?.context
       ).toEqual({});
 
@@ -88,7 +88,7 @@ describe('user-defined responses received between reusable mounts', () => {
         } else {
           contextsBeforeSecond.push(event.data.fullMessage.context);
           storedContextsBeforeSecond.push(
-            instance.getState().messages.find(({ id }) => id === messageID)
+            instance.state.get().messages.find(({ id }) => id === messageID)
               ?.context
           );
         }
@@ -126,8 +126,8 @@ describe('user-defined responses received between reusable mounts', () => {
       expect(storedContextsBeforeSecond).toEqual([{ first: true }]);
       expect({
         deliveredToSecond: contextsBeforeSecond,
-        finalContext: second.instance
-          .getState()
+        finalContext: second.instance.state
+          .get()
           .messages.find(({ id }) => id === messageID)?.context,
       }).toEqual({
         deliveredToSecond: [{ first: true }],
@@ -191,8 +191,8 @@ describe('user-defined responses received between reusable mounts', () => {
                 if (name === 'reasoning') {
                   reasoningContexts.push(event.data.fullMessage.context);
                   storedBeforeReasoning.push(
-                    instance
-                      .getState()
+                    instance.state
+                      .get()
                       .messages.find(({ id }) => id === messageID)?.context
                   );
                 } else {
@@ -220,7 +220,7 @@ describe('user-defined responses received between reusable mounts', () => {
       expect(storedBeforeReasoning).toEqual([{ first: true, second: true }]);
       expect(reasoningContexts).toEqual([{ first: true, second: true }]);
       expect(
-        second.instance.getState().messages.find(({ id }) => id === messageID)
+        second.instance.state.get().messages.find(({ id }) => id === messageID)
           ?.context
       ).toEqual({ first: true, second: true });
     } finally {
@@ -277,7 +277,7 @@ describe('user-defined responses received between reusable mounts', () => {
       });
       await waitFor(() => expect(frozen).toEqual([true, true]));
       expect(
-        second.instance.getState().messages.find(({ id }) => id === messageID)
+        second.instance.state.get().messages.find(({ id }) => id === messageID)
           ?.context
       ).toEqual({});
     } finally {

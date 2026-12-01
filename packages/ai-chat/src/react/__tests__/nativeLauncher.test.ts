@@ -398,7 +398,7 @@ describe('native launcher', () => {
       );
       fireEvent.click(native.buttonElement());
       await waitFor(() =>
-        expect(instance.getState().viewState.mainWindow).toBe(true)
+        expect(instance.state.get().viewState.mainWindow).toBe(true)
       );
       await act(() => instance.changeView(ViewType.LAUNCHER));
       await waitFor(() =>
@@ -413,7 +413,7 @@ describe('native launcher', () => {
       expect(native.isConnected).toBe(false);
       expect(reopened).not.toBe(native);
       expect(reopened.isConnected).toBe(true);
-      expect(instance.getState().viewState.launcher).toBe(true);
+      expect(instance.state.get().viewState.launcher).toBe(true);
       expect(reopened.buttonElement().getAttribute('tabindex')).not.toBe('-1');
       expect(after).toHaveBeenCalledTimes(1);
     }

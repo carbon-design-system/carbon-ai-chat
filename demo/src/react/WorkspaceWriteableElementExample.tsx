@@ -52,7 +52,7 @@ function WorkspaceWriteableElementExample({
   instance,
   parentStateText,
 }: WorkspaceExampleProps) {
-  const workspaceId = instance?.getState()?.workspace?.workspaceID || 'unknown';
+  const workspaceId = instance?.state.get().workspace?.workspaceID || 'unknown';
 
   const handleClose = () => {
     panel?.close();
