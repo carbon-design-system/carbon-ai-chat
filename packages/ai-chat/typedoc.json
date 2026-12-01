@@ -23,7 +23,7 @@
     "./docs/CustomServiceDesks.md",
     "./docs/Internationalization.md",
     "./docs/DemoAndExamples.md",
-    "./docs/Migration-1.0.0.md"
+    "./docs/Migration-2.0.0.md"
   ],
   "sort": ["alphabetical"],
   "categoryOrder": [
