@@ -87,7 +87,7 @@ export default defineConfig({
     assumptions: { setPublicClassFields: true },
     typescript: { removeClassFieldsWithoutInitializer: true },
   },
-  // The React wrapper tests load the built `es/` and `es-custom/` output.
+  // The React wrapper tests load the built `es/` output.
   // Resolve its dependencies with the `browser` export condition, as the
   // Jest files' `customExportConditions` did, so Lit loads its browser build.
   resolve: {

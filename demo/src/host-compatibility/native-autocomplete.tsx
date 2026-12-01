@@ -9,11 +9,11 @@
 
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import type { Context } from 'react';
-import type PromptLine from '@carbon/ai-chat-components/es/components/prompt-line/src/prompt-line.js';
+import type PromptLine from '@carbon/ai-chat-components/es/components/aichat-prompt-line/aichat-prompt-line.js';
 import type {
   AutocompleteConfig,
   CustomListProps,
-} from '@carbon/ai-chat-components/es/components/prompt-line/src/tiptap/types.js';
+} from '@carbon/ai-chat-components/es/components/aichat-prompt-line/tiptap/types.js';
 
 interface ContentRequest {
   target: HTMLElement;
