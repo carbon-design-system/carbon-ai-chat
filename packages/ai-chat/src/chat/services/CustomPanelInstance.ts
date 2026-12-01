@@ -10,7 +10,7 @@
 import cloneDeep from 'lodash-es/cloneDeep.js';
 import isEqual from 'lodash-es/isEqual.js';
 import {
-  CustomPanelConfigOptions,
+  DefaultCustomPanelConfigOptions,
   WorkspaceCustomPanelConfigOptions,
   CustomPanelInstance,
   CustomPanelOpenOptions,
@@ -93,7 +93,6 @@ function createCustomPanelInstance(
   serviceManager: ServiceManager,
   defaultPanelOptions: CustomPanelOpenOptions = DEFAULT_CUSTOM_PANEL_CONFIG_OPTIONS
 ): CustomPanelInstance {
-  let hostElement;
   let workspaceValues: { stored: unknown; working: unknown };
   let workspaceMessages: {
     message: Message;
@@ -331,7 +330,7 @@ function createCustomPanelInstance(
       }
 
       const resolvedOptions = (options ??
-        defaultPanelOptions) as CustomPanelConfigOptions;
+        defaultPanelOptions) as DefaultCustomPanelConfigOptions;
       const store = chatStore(serviceManager);
       const source =
         panelType === PanelType.WORKSPACE ? takeCardSource() : undefined;
@@ -416,10 +415,6 @@ function createCustomPanelInstance(
       }
     },
   };
-
-  if (hostElement) {
-    customPanelInstance.hostElement = hostElement;
-  }
 
   return Object.freeze(customPanelInstance);
 }

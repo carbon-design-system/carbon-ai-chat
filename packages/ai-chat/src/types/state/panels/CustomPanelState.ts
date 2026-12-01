@@ -7,10 +7,7 @@
  *  @license
  */
 
-import {
-  CustomPanelConfigOptions,
-  DefaultCustomPanelConfigOptions,
-} from '../../instance/apiTypes';
+import { DefaultCustomPanelConfigOptions } from '../../instance/apiTypes';
 
 /**
  * The state of the custom panel.
@@ -29,7 +26,7 @@ interface CustomPanelState {
   /**
    * Config options for the custom panels.
    */
-  options: CustomPanelConfigOptions | DefaultCustomPanelConfigOptions;
+  options: DefaultCustomPanelConfigOptions;
 }
 
 export type { CustomPanelState };

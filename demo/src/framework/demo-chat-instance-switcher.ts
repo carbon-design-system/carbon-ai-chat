@@ -11,26 +11,15 @@ import '@carbon/web-components/es/components/button/index.js';
 import '@carbon/web-components/es/components/tag/index.js';
 import '@carbon/web-components/es/components/dropdown/index.js';
 import '@carbon/web-components/es/components/checkbox/index.js';
-import '@carbon/web-components/es/components/accordion/index.js';
 
 import {
   ChatInstance,
-  CustomPanelOpenOptions,
   IncreaseOrDecrease,
   ViewType,
   WriteableElementName,
 } from '@carbon/ai-chat';
 import { css, html, LitElement, PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
-
-interface PanelControlExample {
-  id: string;
-  buttonLabel: string;
-  description: string;
-  options: CustomPanelOpenOptions;
-  panelBody: string;
-  apiType: 'current' | 'deprecated';
-}
 
 @customElement('demo-chat-instance-switcher')
 export class DemoChatInstanceSwitcher extends LitElement {
@@ -61,18 +50,6 @@ export class DemoChatInstanceSwitcher extends LitElement {
 
     .actions cds-button {
       width: fit-content;
-    }
-
-    .panel-control {
-      display: flex;
-      flex-direction: column;
-      gap: 0.25rem;
-    }
-
-    .panel-control__description {
-      margin: 0;
-      color: var(--cds-text-secondary, #525252);
-      font-size: 0.875rem;
     }
 
     .panel-section-header {
@@ -107,14 +84,6 @@ export class DemoChatInstanceSwitcher extends LitElement {
       flex-direction: column;
       gap: 0.5rem;
     }
-
-    cds-accordion {
-      margin-top: 1rem;
-    }
-
-    cds-accordion-item {
-      margin-bottom: 0;
-    }
   `;
 
   @property({ type: Object })
@@ -133,105 +102,6 @@ export class DemoChatInstanceSwitcher extends LitElement {
   @state() accessor _showChatHeader: boolean = false;
   @state() accessor _openFromSide: boolean = false;
 
-  private readonly _panelExamples: PanelControlExample[] = [
-    {
-      id: 'panel-basic-deprecated',
-      buttonLabel: 'Basic panel',
-      description: 'Basic deprecated panel with title only.',
-      apiType: 'deprecated',
-      options: {
-        title: 'Basic deprecated panel',
-      },
-      panelBody: `
-        <div>
-          <h3>Basic deprecated panel</h3>
-          <p><strong>API:</strong> CustomPanelConfigOptions (Deprecated)</p>
-          <p><strong>⚠️ This API is deprecated. Use DefaultCustomPanelConfigOptions instead.</strong></p>
-          <p>This demonstrates the basic usage of the deprecated CustomPanelConfigOptions interface.</p>
-          <ul>
-            <li><code>title</code>: <strong>"Basic deprecated panel"</strong></li>
-          </ul>
-          <cds-button kind="danger" data-close-panel>
-            Close Panel
-          </cds-button>
-        </div>
-      `,
-    },
-    {
-      id: 'panel-hidden-close-button',
-      buttonLabel: 'Panel with hidden close button',
-      description: 'Hides the close/minimize button in the panel header.',
-      apiType: 'deprecated',
-      options: {
-        title: 'Panel without close button',
-        hideCloseButton: true,
-      },
-      panelBody: `
-        <div>
-          <h3>Panel without close button</h3>
-          <p><strong>API:</strong> CustomPanelConfigOptions (Deprecated)</p>
-          <p><strong>⚠️ This API is deprecated. Use DefaultCustomPanelConfigOptions instead.</strong></p>
-          <p>The close/minimize button in the header is hidden. Users must use the back button or this close button.</p>
-          <ul>
-            <li><code>title</code>: <strong>"Panel without close button"</strong></li>
-            <li><code>hideCloseButton</code>: <strong>true</strong></li>
-          </ul>
-          <cds-button kind="danger" data-close-panel>
-            Close Panel
-          </cds-button>
-        </div>
-      `,
-    },
-    {
-      id: 'panel-hidden-back-button',
-      buttonLabel: 'Panel with hidden back button',
-      description: 'Hides the back button in the panel header.',
-      apiType: 'deprecated',
-      options: {
-        title: 'Panel without back button',
-        hideBackButton: true,
-      },
-      panelBody: `
-        <div>
-          <h3>Panel without back button</h3>
-          <p><strong>API:</strong> CustomPanelConfigOptions (Deprecated)</p>
-          <p><strong>⚠️ This API is deprecated. Use DefaultCustomPanelConfigOptions instead.</strong></p>
-          <p>The back button in the header is hidden. Users are stuck interacting with the panel.</p>
-          <ul>
-            <li><code>title</code>: <strong>"Panel without back button"</strong></li>
-            <li><code>hideBackButton</code>: <strong>true</strong></li>
-          </ul>
-          <cds-button kind="danger" data-close-panel>
-            Close Panel
-          </cds-button>
-        </div>
-      `,
-    },
-    {
-      id: 'panel-hidden-header',
-      buttonLabel: 'Panel with hidden header',
-      description: 'Completely hides the panel header chrome.',
-      apiType: 'deprecated',
-      options: {
-        hidePanelHeader: true,
-      },
-      panelBody: `
-        <div>
-          <h3>Panel with hidden header</h3>
-          <p><strong>API:</strong> CustomPanelConfigOptions (Deprecated)</p>
-          <p><strong>⚠️ This API is deprecated. Use DefaultCustomPanelConfigOptions instead.</strong></p>
-          <p>The entire panel header is hidden, including title, AI slug, minimize button, and back button.</p>
-          <ul>
-            <li><code>hidePanelHeader</code>: <strong>true</strong></li>
-          </ul>
-          <p>This is useful for chrome-free experiences where the panel content provides its own controls.</p>
-          <cds-button kind="danger" data-close-panel>
-            Close Panel
-          </cds-button>
-        </div>
-      `,
-    },
-  ];
   @state() accessor _inputVisible: boolean = true;
   @state() accessor _inputsDisabled: boolean = false;
   @state() accessor _unreadIndicatorVisible: boolean = false;
@@ -287,18 +157,6 @@ export class DemoChatInstanceSwitcher extends LitElement {
         });
       });
     }
-  }
-
-  private _handleOpenCustomPanelExample(example: PanelControlExample) {
-    this._withInstance((instance) => {
-      const panel = instance.customPanels?.getPanel();
-      if (!panel) {
-        return;
-      }
-
-      this._writeCustomPanelContent(example.panelBody);
-      panel.open(example.options);
-    });
   }
 
   private _handleOpenConfiguredPanel = () => {
@@ -654,31 +512,6 @@ export class DemoChatInstanceSwitcher extends LitElement {
               Open Panel
             </cds-button>
           </div>
-
-          <cds-accordion>
-            <cds-accordion-item
-              title="CustomPanelConfigOptions (Deprecated API)">
-              <div class="actions">
-                ${this._panelExamples
-                  .filter((example) => example.apiType === 'deprecated')
-                  .map(
-                    (example) => html`
-                      <div class="panel-control">
-                        <cds-button
-                          kind="secondary"
-                          @click=${() =>
-                            this._handleOpenCustomPanelExample(example)}>
-                          ${example.buttonLabel}
-                        </cds-button>
-                        <p class="panel-control__description">
-                          ${example.description}
-                        </p>
-                      </div>
-                    `
-                  )}
-              </div>
-            </cds-accordion-item>
-          </cds-accordion>
         </div>
       </div>
 

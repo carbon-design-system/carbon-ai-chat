@@ -130,21 +130,6 @@ describe('customPanels.getPanel', () => {
   });
 });
 
-// @covers instance.customPanels.getPanel().hostElement
-describe('custom panel hostElement', () => {
-  contractSetup();
-
-  it.each([PanelType.DEFAULT, PanelType.WORKSPACE, PanelType.HISTORY])(
-    'is undefined for the %s panel, closed or open',
-    async (type) => {
-      const { instance } = await mountOpen();
-      expect(instance.customPanels.getPanel(type).hostElement).toBeUndefined();
-      await openPanel(instance, undefined, type);
-      expect(instance.customPanels.getPanel(type).hostElement).toBeUndefined();
-    }
-  );
-});
-
 // @covers instance.customPanels.getPanel().open instance.customPanels.getPanel().close
 // @covers state.customPanels state.customPanels.default state.customPanels.default.isOpen
 describe('default custom panel state', () => {

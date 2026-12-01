@@ -18,14 +18,10 @@ import {
 } from '../../../aiChatEntry';
 import {
   allByRole,
-  byRole,
-  click,
   contractChat,
   contractSetup,
   getByTestId,
   recordEvents,
-  responseOf,
-  textItem,
 } from '../helpers/contract';
 
 const STRINGS = {
@@ -120,106 +116,6 @@ describe('public host panel lifecycle', () => {
     expect(allByRole('dialog', 'First host panel')).toHaveLength(0);
     await closeDefault(instance);
     expect(events.types()).toEqual([...PANEL_EVENTS, ...PANEL_EVENTS]);
-    expect(instance.state.get().customPanels.default.isOpen).toBe(false);
-  });
-
-  it('applies the legacy close-button override to the panel that requested it', async () => {
-    const { instance } = await mountOpen();
-    await openDefault(instance, {
-      title: 'Legacy controls',
-      hideCloseButton: false,
-      hideBackButton: true,
-      disableAnimation: true,
-    });
-    expect(
-      allByRole('button', STRINGS.launcher_isOpen, panelRoot())
-    ).toHaveLength(1);
-    await closeDefault(instance);
-
-    await openDefault(instance, {
-      title: 'Legacy hidden close',
-      hideCloseButton: true,
-      hideBackButton: true,
-      disableAnimation: true,
-    });
-    expect(allByRole('dialog', 'Legacy hidden close')).toHaveLength(1);
-    expect(
-      allByRole('button', STRINGS.launcher_isOpen, panelRoot())
-    ).toHaveLength(0);
-    expect(instance.state.get().customPanels.default.isOpen).toBe(true);
-  });
-
-  it('delivers the legacy close callback while its disabled default action keeps the chat open', async () => {
-    const { instance } = await mountOpen();
-    let closeCalls = 0;
-    await openDefault(instance, {
-      title: 'Intercepted close',
-      hideBackButton: true,
-      disableDefaultCloseAction: true,
-      onClickClose: () => {
-        closeCalls += 1;
-      },
-    });
-    await click(byRole('button', STRINGS.launcher_isOpen, panelRoot()));
-    await waitFor(() => expect(closeCalls).toBe(1));
-    expect(instance.state.get().viewState.mainWindow).toBe(true);
-    expect(instance.state.get().customPanels.default.isOpen).toBe(true);
-    expect(allByRole('dialog', 'Intercepted close')).toHaveLength(1);
-    await closeDefault(instance);
-    expect(instance.state.get().viewState.mainWindow).toBe(true);
-  });
-
-  it('delivers legacy back and restart callbacks alongside their real default effects', async () => {
-    const { instance } = await mountOpen();
-    const panelEvents = recordEvents(instance, PANEL_EVENTS);
-    const backStates: boolean[] = [];
-    await openDefault(instance, {
-      title: 'Legacy back',
-      onClickBack: () => {
-        backStates.push(instance.state.get().customPanels.default.isOpen);
-      },
-    });
-    await click(
-      byRole('button', STRINGS.general_returnToAssistant, panelRoot())
-    );
-    await waitFor(() =>
-      expect(panelEvents.of(BusEventType.CUSTOM_PANEL_CLOSE)).toHaveLength(1)
-    );
-    expect(backStates).toEqual([false]);
-
-    await act(() =>
-      instance.messaging.addMessage(
-        responseOf('before-legacy-restart', [
-          textItem('A reply before restart'),
-        ])
-      )
-    );
-    expect(instance.state.get().messages.map(({ id }) => id)).toContain(
-      'before-legacy-restart'
-    );
-    let restartCalls = 0;
-    await openDefault(instance, {
-      title: 'Legacy restart',
-      onClickRestart: () => {
-        restartCalls += 1;
-      },
-    });
-    const restarts = recordEvents(instance, [
-      BusEventType.PRE_RESTART_CONVERSATION,
-      BusEventType.RESTART_CONVERSATION,
-    ]);
-    await click(byRole('button', STRINGS.buttons_restart, panelRoot()));
-    await waitFor(() =>
-      expect(restarts.types()).toEqual([
-        BusEventType.PRE_RESTART_CONVERSATION,
-        BusEventType.RESTART_CONVERSATION,
-      ])
-    );
-    await waitFor(() =>
-      expect(panelEvents.of(BusEventType.CUSTOM_PANEL_CLOSE)).toHaveLength(2)
-    );
-    expect(restartCalls).toBe(1);
-    expect(instance.state.get().messages).toEqual([]);
     expect(instance.state.get().customPanels.default.isOpen).toBe(false);
   });
 

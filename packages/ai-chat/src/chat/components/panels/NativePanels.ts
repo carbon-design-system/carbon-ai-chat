@@ -273,21 +273,13 @@ class NativePanels extends NativeChatView {
         this.requestUpdate()
       );
     }
-    const custom = deriveCustomPanelComposition(
-      this.inputs.customPanelState.options
-    );
     const response = deriveResponsePanelComposition(
       this.inputs.responsePanelState,
       this.aiEnabled
     );
     const content: [PanelName, PanelTargetName[]][] = [
       ['error', ['error-body']],
-      [
-        'custom',
-        custom.showPanelHeader
-          ? ['custom-title', 'custom-body']
-          : ['custom-body'],
-      ],
+      ['custom', ['custom-title', 'custom-body']],
       [
         'response',
         this.inputs.responsePanelState.localMessageItem &&
@@ -489,43 +481,26 @@ class NativePanels extends NativeChatView {
     const custom = deriveCustomPanelComposition(
       this.inputs.customPanelState.options
     );
-    const customActions = createCustomPanelActions(
-      this.inputs.customPanelState.options,
-      this.callbacks
-    );
+    const customActions = createCustomPanelActions(this.callbacks);
     return this.renderFrame({
       name: 'custom',
       ...custom,
       open: this.inputs.customPanelState.isOpen,
       label: custom.title || this.language.aria_customPanel,
-      content: html`${
-        custom.showPanelHeader
-          ? html`<div slot="header">
-              ${
-                custom.isLegacy
-                  ? html`<cds-aichat-header-view
-                      .onClose=${customActions.onClose}
-                      .onRestart=${customActions.onRestart}
-                      .onToggleHomeScreen=${this.callbacks.onToggleHomeScreen}
-                      .isHomeScreenActive=${this.inputs.isHomeScreenActive}
-                      .headerConfigOverride=${custom.headerConfigOverride}
-                      .transformIcon=${this.transformHeaderIcon}></cds-aichat-header-view>`
-                  : nothing
-              }
-              <div
-                class=${classMap({ 'cds-aichat--panel-header': true, 'cds-aichat--panel-header--full-width': custom.fullWidth })}>
-                <div class="cds-aichat--panel-header-content">
-                  ${renderPanelHeader({
-                    ...custom,
-                    titleTarget: this.owner.panelTargetFor('custom-title'),
-                    labelBackButton: this.language.general_returnToAssistant,
-                    onClickBack: customActions.onClickBack,
-                  })}
-                </div>
-              </div>
-            </div>`
-          : nothing
-      }${this.target('custom-body')}`,
+      content: html`<div slot="header">
+          <div
+            class=${classMap({ 'cds-aichat--panel-header': true, 'cds-aichat--panel-header--full-width': custom.fullWidth })}>
+            <div class="cds-aichat--panel-header-content">
+              ${renderPanelHeader({
+                ...custom,
+                titleTarget: this.owner.panelTargetFor('custom-title'),
+                labelBackButton: this.language.general_returnToAssistant,
+                onClickBack: customActions.onClickBack,
+              })}
+            </div>
+          </div>
+        </div>
+        ${this.target('custom-body')}`,
     });
   }
 

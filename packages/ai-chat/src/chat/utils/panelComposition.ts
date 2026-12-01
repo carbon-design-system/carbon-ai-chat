@@ -10,11 +10,7 @@
 import type { AppState } from '../../types/state/AppState';
 import type { ChatPrompt } from '../../types/state/ViewPartitionState';
 import type { PromptChoice } from '../state';
-import type { HeaderConfig } from '../../types/config/HeaderConfig';
-import type {
-  CustomPanelConfigOptions,
-  DefaultCustomPanelConfigOptions,
-} from '../../types/instance/apiTypes';
+import type { DefaultCustomPanelConfigOptions } from '../../types/instance/apiTypes';
 import type { ButtonItem } from '../../types/messaging/Messages';
 import { BusEventType } from '../../types/events/eventBusTypes';
 import { ScreenShareState } from '../../types/config/ServiceDeskConfig';
@@ -79,47 +75,20 @@ interface PanelCompositionCallbacks {
   announce(text: string): void;
 }
 
-function isCustomPanelConfigOptions(
-  options: CustomPanelConfigOptions | DefaultCustomPanelConfigOptions
-): options is CustomPanelConfigOptions {
-  const legacy = options as Partial<CustomPanelConfigOptions>;
-  return (
-    typeof legacy.disableDefaultCloseAction === 'boolean' ||
-    typeof legacy.hideCloseButton === 'boolean' ||
-    typeof legacy.onClickBack === 'function' ||
-    typeof legacy.onClickRestart === 'function' ||
-    typeof legacy.onClickClose === 'function'
-  );
-}
-
 function deriveCustomPanelComposition(
-  options: CustomPanelConfigOptions | DefaultCustomPanelConfigOptions
+  options: DefaultCustomPanelConfigOptions
 ) {
-  const isLegacy = isCustomPanelConfigOptions(options);
-  const legacy = isLegacy ? options : undefined;
   const openFromSide = Boolean(
     'openFromSide' in options && options.openFromSide
   );
-  const headerConfigOverride: Partial<HeaderConfig> | undefined = isLegacy
-    ? {
-        hideMinimizeButton:
-          typeof legacy.hideCloseButton === 'boolean'
-            ? legacy.hideCloseButton
-            : undefined,
-        title: legacy.hideBackButton && legacy.title ? legacy.title : undefined,
-      }
-    : undefined;
   return {
-    isLegacy,
     title: options.title,
-    showPanelHeader: !('hidePanelHeader' in options && options.hidePanelHeader),
     showBackButton: !('hideBackButton' in options && options.hideBackButton),
-    headerConfigOverride,
     fullWidth: Boolean('fullWidth' in options && options.fullWidth),
     showFrame: Boolean('showFrame' in options && options.showFrame),
     aiEnabled: Boolean('aiEnabled' in options && options.aiEnabled),
     showChatHeader: Boolean(
-      !isLegacy && 'showChatHeader' in options && options.showChatHeader
+      'showChatHeader' in options && options.showChatHeader
     ),
     openFromSide,
     animationOnOpen: options.disableAnimation
@@ -262,27 +231,10 @@ function createPanelTransitionCallbacks(
   };
 }
 
-function createCustomPanelActions(
-  options: CustomPanelConfigOptions | DefaultCustomPanelConfigOptions,
-  callbacks: PanelCompositionCallbacks
-) {
-  const legacy = isCustomPanelConfigOptions(options) ? options : undefined;
+function createCustomPanelActions(callbacks: PanelCompositionCallbacks) {
   return {
-    onClose: () => {
-      if (!legacy?.disableDefaultCloseAction) {
-        callbacks.onClose();
-      }
-      legacy?.onClickClose?.();
-    },
-    onRestart: () => {
-      callbacks.onRestart();
-      legacy?.onClickRestart?.();
-    },
     onClickBack: () => {
       callbacks.closeCustomPanel();
-      if ('onClickBack' in options) {
-        options.onClickBack?.();
-      }
     },
   };
 }

@@ -25,7 +25,7 @@ import type { MountViewState } from './initialState';
 import type { CatastrophicErrorPanelState } from '../../types/state/panels/CatastrophicErrorPanelState';
 import type { PersistedState } from '../../types/state/PersistedState';
 import type {
-  CustomPanelConfigOptions,
+  DefaultCustomPanelConfigOptions,
   ViewState,
   WorkspaceCustomPanelConfigOptions,
 } from '../../types/instance/apiTypes';
@@ -208,7 +208,7 @@ const viewActions = {
       relatedSearchResult,
     };
   },
-  setCustomPanelConfigOptions(options: CustomPanelConfigOptions) {
+  setCustomPanelConfigOptions(options: DefaultCustomPanelConfigOptions) {
     return { type: SET_CUSTOM_PANEL_OPTIONS, options };
   },
   setCustomPanelOpen(isOpen: boolean) {

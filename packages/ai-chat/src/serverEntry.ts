@@ -24,7 +24,6 @@ export { loadAllLazyDeps } from './testing/helpers';
 export { type ViewState, ViewType } from './types/instance/apiTypes';
 
 export {
-  type CustomPanelConfigOptions,
   type DefaultCustomPanelConfigOptions,
   type WorkspaceCustomPanelConfigOptions,
   type CustomPanelInstance,

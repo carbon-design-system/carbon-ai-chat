@@ -22,7 +22,6 @@ export { PageObjectId, type TestId } from './testing/PageObjectId';
 export { type ViewState, ViewType } from './types/instance/apiTypes';
 
 export {
-  type CustomPanelConfigOptions,
   type DefaultCustomPanelConfigOptions,
   type WorkspaceCustomPanelConfigOptions,
   type CustomPanelInstance,

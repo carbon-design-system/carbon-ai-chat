@@ -231,7 +231,6 @@ describe('native panel composition', () => {
             reactivations += 1;
           }
         });
-        let backCalls = 0;
         await act(() =>
           instance.customPanels.getPanel().open({
             title: '**Native panel**',
@@ -331,23 +330,15 @@ describe('native panel composition', () => {
 
         await act(() =>
           instance.customPanels.getPanel().open({
-            title: 'Legacy **panel**',
+            title: 'Back **panel**',
             disableAnimation: true,
-            hideCloseButton: true,
             hideBackButton: false,
-            onClickBack: () => {
-              backCalls += 1;
-            },
           })
         );
         await waitFor(() => expect(isVisible(button)).toBe(true));
         await waitFor(() => expect(deepActive()).toBe(button));
-        expect(custom.querySelectorAll('cds-aichat-header-view')).toHaveLength(
-          1
-        );
         await userEvent.click(backButton(custom));
         await waitFor(() => expect(isVisible(button)).toBe(false));
-        expect(backCalls).toBe(1);
         expect(customPanelOptions(instance)).toEqual(defaults);
 
         await act(() =>
@@ -390,7 +381,6 @@ describe('native panel composition', () => {
         await waitFor(() => expect(reactivations).toBe(1));
         await userEvent.click(backButton(custom));
         await waitFor(() => expect(isVisible(button)).toBe(false));
-        expect(backCalls).toBe(1);
         expect(customPanelOptions(instance)).toEqual(defaults);
         await act(() => instance.serviceDesk.endConversation());
         await host.unmount();
