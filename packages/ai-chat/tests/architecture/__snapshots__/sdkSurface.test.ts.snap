@@ -99,7 +99,6 @@ enum MessageResponseTypes (src/types/messaging/Messages.ts)
   IFRAME = 'iframe'
   VIDEO = 'video'
   AUDIO = 'audio'
-  DATE = 'date'
   INLINE_ERROR = 'inline_error'
   CARD = 'card'
   CAROUSEL = 'carousel'
@@ -116,7 +115,6 @@ enum MessageSendSource (src/types/events/eventBusTypes.ts)
   OPTION_DROP_DOWN = 'optionDropDown'
   HISTORY_UPDATE = 'historyUpdate'
   INSTANCE_SEND = 'instanceSend'
-  DATE_PICKER = 'datePicker'
   POST_BACK_BUTTON = 'postBackButton'
   HOME_SCREEN_STARTER = 'homeScreenStarter'
   WELCOME_REQUEST = 'welcomeRequest'
@@ -766,9 +764,6 @@ type ChatSDKHandlers (src/types/instance/ChatSDKInstance.ts)
 type ConversationStatus (src/types/instance/ChatSDKState.ts)
   = 'ready' | 'loading' | 'submitted' | 'streaming' | 'error'
 
-type DateItem (src/types/messaging/Messages.ts)
-  = BaseGenericItem<TUserDefinedType>
-
 type DeepPartial (src/types/utilities/DeepPartial.d.ts)
   = { [P in keyof T]?: T[P] extends object ? DeepPartial<T[P]> : T[P]; }
 
@@ -776,7 +771,7 @@ type EventBusHandler (src/types/instance/EventHandlers.ts)
   = (event: T, instance: I) => unknown
 
 type GenericItem (src/types/messaging/Messages.ts)
-  = TextItem<TUserDefinedType> | OptionItem<TUserDefinedType> | ConnectToHumanAgentItem<TUserDefinedType> | ImageItem<TUserDefinedType> | PauseItem<TUserDefinedType> | UserDefinedItem<TUserDefinedType> | IFrameItem<TUserDefinedType> | VideoItem<TUserDefinedType> | AudioItem<TUserDefinedType> | DateItem<TUserDefinedType> | InlineErrorItem<TUserDefinedType> | CardItem<TUserDefinedType> | CarouselItem<TUserDefinedType> | ButtonItem<TUserDefinedType> | GridItem<TUserDefinedType> | ConversationalSearchItem<TUserDefinedType> | PreviewCardItem<TUserDefinedType> | SystemMessageItem<TUserDefinedType>
+  = TextItem<TUserDefinedType> | OptionItem<TUserDefinedType> | ConnectToHumanAgentItem<TUserDefinedType> | ImageItem<TUserDefinedType> | PauseItem<TUserDefinedType> | UserDefinedItem<TUserDefinedType> | IFrameItem<TUserDefinedType> | VideoItem<TUserDefinedType> | AudioItem<TUserDefinedType> | InlineErrorItem<TUserDefinedType> | CardItem<TUserDefinedType> | CarouselItem<TUserDefinedType> | ButtonItem<TUserDefinedType> | GridItem<TUserDefinedType> | ConversationalSearchItem<TUserDefinedType> | PreviewCardItem<TUserDefinedType> | SystemMessageItem<TUserDefinedType>
 
 type HorizontalCellAlignment (src/types/messaging/Messages.ts)
   = 'left' | 'center' | 'right'

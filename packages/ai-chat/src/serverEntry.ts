@@ -270,7 +270,6 @@ export {
   type ConnectToHumanAgentItemTransferInfo,
   type ConversationalSearchItem,
   type ConversationalSearchItemCitation,
-  type DateItem,
   type EventInput,
   type EventInputData,
   type FinalResponseChunk,

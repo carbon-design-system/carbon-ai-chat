@@ -104,7 +104,6 @@ Repeat in React and web-component modes, including RTL and a dark theme. Automat
 - [ ] **code (stream)**
 - [ ] **conversational search**
 - [ ] **conversational search (stream)**
-- [ ] **date**
 - [ ] **grid**
 - [ ] **human agent**
 - [ ] **iframe**

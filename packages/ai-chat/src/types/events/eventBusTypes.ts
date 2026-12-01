@@ -331,15 +331,6 @@ export enum MessageSendSource {
   INSTANCE_SEND = 'instanceSend',
 
   /**
-   * The user chose a value from the date picker.
-   *
-   * @deprecated Removed in 2.0.0, with the date response type. To ask for a date, send a
-   * {@link MessageResponseTypes.USER_DEFINED | user_defined} response with your own date input, or an
-   * {@link MessageResponseTypes.OPTION | option} response with date choices.
-   */
-  DATE_PICKER = 'datePicker',
-
-  /**
    * The user clicked a post back button from a button response.
    */
   POST_BACK_BUTTON = 'postBackButton',

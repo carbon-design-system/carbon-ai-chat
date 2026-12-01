@@ -84,9 +84,6 @@ const ITEMS: Record<MessageResponseTypes, GenericItem> = {
     source: 'https://example.com/audio.mp3',
     title: 'An audio clip',
   },
-  [MessageResponseTypes.DATE]: {
-    response_type: MessageResponseTypes.DATE,
-  },
   [MessageResponseTypes.INLINE_ERROR]: {
     response_type: MessageResponseTypes.INLINE_ERROR,
     text: 'Something went wrong',
@@ -149,7 +146,7 @@ const QUIET_TYPES = Object.values(MessageResponseTypes).filter(
 // "response types in the main panel", one row per type.
 // @covers response-type.text response-type.option response-type.image
 // @covers response-type.pause response-type.user_defined response-type.iframe
-// @covers response-type.video response-type.audio response-type.date
+// @covers response-type.video response-type.audio
 // @covers response-type.inline_error response-type.card response-type.carousel
 // @covers response-type.button response-type.grid
 // @covers response-type.conversational_search response-type.preview_card
@@ -240,19 +237,11 @@ function mainPanel() {
     text: shownText(panel).replace(/\s+/g, ' '),
     buttons: named('button', (element) => element instanceof HTMLButtonElement),
     regions: named('region', () => false),
-    textboxes: named(
-      'textbox',
-      (element) =>
-        element instanceof HTMLInputElement && element.type === 'text'
-    ),
     images: elements
       .filter((element) => element instanceof HTMLImageElement)
       .map((element) => (element as HTMLImageElement).alt),
   };
 }
-
-/** The date picker's label, set through `strings`. */
-const DATE_LABEL = 'Pick the day';
 
 /**
  * What a user sees of each type's item from `ITEMS`, all of it content the
@@ -276,8 +265,6 @@ const SHOWN: Partial<
     expect(regions).toContain('A video'),
   [MessageResponseTypes.AUDIO]: ({ regions }) =>
     expect(regions).toContain('An audio clip'),
-  [MessageResponseTypes.DATE]: ({ textboxes }) =>
-    expect(textboxes).toContain(DATE_LABEL),
   [MessageResponseTypes.INLINE_ERROR]: ({ text }) =>
     expect(text).toContain('Something went wrong'),
   [MessageResponseTypes.CARD]: ({ text }) =>
@@ -297,7 +284,7 @@ const SHOWN: Partial<
 
 // @covers response-type.text response-type.option response-type.image
 // @covers response-type.iframe response-type.video response-type.audio
-// @covers response-type.date response-type.inline_error response-type.card
+// @covers response-type.inline_error response-type.card
 // @covers response-type.carousel response-type.button response-type.grid
 // @covers response-type.conversational_search response-type.preview_card
 // @covers response-type.system
@@ -310,7 +297,6 @@ describe('response types in the main panel', () => {
       const { instance } = await contractChat({
         openChatByDefault: true,
         messaging: { skipWelcome: true },
-        strings: { datePicker_chooseDate: DATE_LABEL },
       });
       await act(() =>
         instance.messaging.addMessage(responseOf(`r-${type}`, [ITEMS[type]]))

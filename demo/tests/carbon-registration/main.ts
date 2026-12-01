@@ -108,19 +108,10 @@ function menuItems() {
 
 async function mountWrapper(name: keyof typeof wrapperEntries) {
   const module = await wrapperEntries[name]();
-  const component =
-    'default' in module
-      ? module.default
-      : 'DatePicker' in module
-        ? module.DatePicker
-        : module.Dropdown;
+  const component = 'default' in module ? module.default : module.Dropdown;
   const props: Record<string, unknown> = { onClick: activate };
   let children: React.ReactNode = 'Action';
-  if (name === 'DatePicker' && 'DatePickerInput' in module) {
-    children = React.createElement(module.DatePickerInput, {
-      labelText: 'Date',
-    });
-  } else if (name === 'Dropdown' && 'DropdownItem' in module) {
+  if (name === 'Dropdown' && 'DropdownItem' in module) {
     props.titleText = 'Select an option';
     props.label = 'Choose';
     children = React.createElement(

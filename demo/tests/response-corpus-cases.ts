@@ -121,11 +121,6 @@ export const RESPONSE_EXPECTATIONS: Record<string, CorpusExpectation> = {
   'code (stream)': code,
   'conversational search': search,
   'conversational search (stream)': search,
-  date: {
-    items: 1,
-    text: [],
-    selectors: [['.cds-aichat--date-picker', 1]],
-  },
   grid: {
     items: 9,
     text: [

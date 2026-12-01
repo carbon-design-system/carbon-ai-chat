@@ -490,14 +490,6 @@ enum MessageResponseTypes {
   AUDIO = 'audio',
 
   /**
-   * Asks the user to provide a date. This may result in a date picker being presented to the user.
-   *
-   * @deprecated Removed in 2.0.0. To ask for a date, send a {@link MessageResponseTypes.USER_DEFINED | user_defined}
-   * response with your own date input, or an {@link MessageResponseTypes.OPTION | option} response with date choices.
-   */
-  DATE = 'date',
-
-  /**
    * Displays a general error message to the user and include developer info to be logged and to debug.
    */
   INLINE_ERROR = 'inline_error',
@@ -984,7 +976,6 @@ type GenericItem<TUserDefinedType = Record<string, unknown>> =
   | IFrameItem<TUserDefinedType>
   | VideoItem<TUserDefinedType>
   | AudioItem<TUserDefinedType>
-  | DateItem<TUserDefinedType>
   | InlineErrorItem<TUserDefinedType>
   | CardItem<TUserDefinedType>
   | CarouselItem<TUserDefinedType>
@@ -2096,18 +2087,6 @@ interface GridItem<TUserDefinedType = Record<string, unknown>>
 }
 
 /**
- * This is the response item that represents a request for a date which should prompt the client to use a date picker or
- * similar control to provide a date. There are currently no additional properties of the response.
- *
- * @deprecated Removed in 2.0.0. To ask for a date, send a {@link MessageResponseTypes.USER_DEFINED | user_defined}
- * response with your own date input, or an {@link MessageResponseTypes.OPTION | option} response with date choices.
- * @category Messaging
- * @category SDK
- */
-type DateItem<TUserDefinedType = Record<string, unknown>> =
-  BaseGenericItem<TUserDefinedType>;
-
-/**
  * @category Messaging
  */
 interface Chunk {
@@ -2639,7 +2618,6 @@ export {
   ConnectToHumanAgentItemTransferInfo,
   ConversationalSearchItem,
   ConversationalSearchItemCitation,
-  DateItem,
   EventInput,
   EventInputData,
   FinalResponseChunk,

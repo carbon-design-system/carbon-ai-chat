@@ -28,7 +28,6 @@ import { findLast } from '../utils/lang/arrayUtils';
 import { deepFreeze } from '../utils/lang/objectUtils';
 import {
   addDefaultsToMessage,
-  isDateResponseType,
   findSelectedChoiceIndex,
   isButtonResponseType,
   isEventRequest,
@@ -513,15 +512,6 @@ function markSelectedOptions({
     if (isResponse(message)) {
       const relatedRequest = relatedMessageByID[message.id];
       const rootItems = localMessagesByOriginalMessageID[message.id];
-
-      rootItems.forEach((localMessage) => {
-        if (isDateResponseType(localMessage as LocalMessageItem)) {
-          if (isRequest(relatedRequest)) {
-            localMessage.ui_state.originalUserText =
-              relatedRequest.history.label;
-          }
-        }
-      });
 
       if (!isRequest(relatedRequest)) {
         return;
