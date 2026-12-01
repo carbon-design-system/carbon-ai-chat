@@ -10,6 +10,7 @@
 import { prefix } from '../../globals/settings.js';
 import CDSSideNavMenu from '@carbon/web-components/es/components/ui-shell/side-nav-menu.js';
 
+import { stylesForHost } from '../../globals/utils/host-styles.js';
 import styles from './chat-history.scss?lit';
 
 /**
@@ -23,7 +24,7 @@ class CDSAIChatHistoryPanelMenu extends CDSSideNavMenu {
     return `${prefix}-aichat-history-panel-menu`;
   }
 
-  static styles = styles;
+  static styles = stylesForHost(styles, this.is);
 }
 
 export { CDSAIChatHistoryPanelMenu };

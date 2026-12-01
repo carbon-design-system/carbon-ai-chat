@@ -345,7 +345,7 @@ class FileUploadItemElement extends LitElement {
     const rules: string[] = [];
     if (this._hasMediaPreview()) {
       rules.push(
-        `:host(cds-file-uploader-item) p.${prefix}--file-filename { margin-inline-start: 2px; }`
+        `:host(:is(*, cds-file-uploader-item)) p.${prefix}--file-filename { margin-inline-start: 2px; }`
       );
     }
     if (this.readOnly) {
@@ -358,7 +358,7 @@ class FileUploadItemElement extends LitElement {
     if (!this.readOnly) {
       // Column gap between the name and the status area.
       rules.push(
-        ':host(cds-file-uploader-item[size][size=md]) { gap: 0 var(--cds-spacing-05, 1rem); }'
+        ':host(:is(*, cds-file-uploader-item)[size][size=md]) { gap: 0 var(--cds-spacing-05, 1rem); }'
       );
       // Column gap between the status area's children (error icon, remove button).
       rules.push(

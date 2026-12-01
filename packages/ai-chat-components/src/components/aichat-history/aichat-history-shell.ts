@@ -11,6 +11,7 @@ import type CDSAIChatHistoryPanelItem from './aichat-history-panel-item.js';
 import type { HistoryItemSelectedEventDetail } from './aichat-history-panel-item.js';
 import { LitElement, html } from 'lit';
 import { prefix } from '../../globals/settings.js';
+import { stylesForHost } from '../../globals/utils/host-styles.js';
 import styles from './chat-history.scss?lit';
 
 /**
@@ -97,7 +98,7 @@ class CDSAIChatHistoryShell extends LitElement {
       <slot></slot>`;
   }
 
-  static styles = styles;
+  static styles = stylesForHost(styles, this.is);
 }
 
 export { CDSAIChatHistoryShell };

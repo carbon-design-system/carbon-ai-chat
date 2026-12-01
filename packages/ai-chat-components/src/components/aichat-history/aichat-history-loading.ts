@@ -12,6 +12,7 @@ import { prefix } from '../../globals/settings.js';
 import { property } from 'lit/decorators.js';
 import '@carbon/web-components/es/components/skeleton-text/index.js';
 
+import { stylesForHost } from '../../globals/utils/host-styles.js';
 import styles from './chat-history.scss?lit';
 
 /**
@@ -45,7 +46,7 @@ class CDSAIChatHistoryLoading extends LitElement {
       <cds-skeleton-text paragraph lineCount="2"> </cds-skeleton-text>`;
   }
 
-  static styles = styles;
+  static styles = stylesForHost(styles, this.is);
 }
 
 export { CDSAIChatHistoryLoading };

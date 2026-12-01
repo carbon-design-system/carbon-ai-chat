@@ -12,6 +12,7 @@ import { property, state, query } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { prefix } from '../../globals/settings.js';
 import commonStyles from '../../globals/scss/common.scss?lit';
+import { stylesForHost } from '../../globals/utils/host-styles.js';
 import styles from './aichat-video-player.scss?lit';
 
 import { detectVideoSource, VideoSource } from './utils/url-detector.js';
@@ -44,7 +45,7 @@ class VideoPlayer extends LitElement {
     return `${prefix}-aichat-video-player`;
   }
 
-  static styles = [commonStyles, styles];
+  static styles = [commonStyles, stylesForHost(styles, this.is)];
 
   /**
    * Video source URL (required)

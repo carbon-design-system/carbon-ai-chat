@@ -33,6 +33,7 @@ import {
 } from '../../globals/utils/menu-item-activation.js';
 import '@carbon/web-components/es/components/icon-button/index.js';
 
+import { stylesForHost } from '../../globals/utils/host-styles.js';
 import styles from './chat-history.scss?lit';
 
 export interface Action {
@@ -418,7 +419,7 @@ class CDSAIChatHistoryPanelItem extends HostListenerMixin(
     `;
   }
 
-  static styles = styles;
+  static styles = stylesForHost(styles, this.is);
 }
 
 export { CDSAIChatHistoryPanelItem };

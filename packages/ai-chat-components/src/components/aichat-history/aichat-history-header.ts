@@ -14,6 +14,7 @@ import { prefix } from '../../globals/settings.js';
 import '@carbon/web-components/es/components/icon-button/index.js';
 import { iconLoader } from '@carbon/web-components/es/globals/internal/icon-loader.js';
 import ChevronLeft16 from '@carbon/icons/es/chevron--left/16.js';
+import { stylesForHost } from '../../globals/utils/host-styles.js';
 import styles from './chat-history.scss?lit';
 
 /**
@@ -92,7 +93,7 @@ class CDSAIChatHistoryHeader extends LitElement {
     `;
   }
 
-  static styles = styles;
+  static styles = stylesForHost(styles, this.is);
 }
 
 export { CDSAIChatHistoryHeader };

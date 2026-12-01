@@ -10,6 +10,7 @@
 import { property } from 'lit/decorators.js';
 import CDSTile from '@carbon/web-components/es/components/tile/tile.js';
 import commonStyles from '../../globals/scss/common.scss?lit';
+import { stylesForHost } from '../../globals/utils/host-styles.js';
 import styles from './aichat-card.scss?lit';
 import { html } from 'lit';
 import { prefix } from '../../globals/settings.js';
@@ -28,7 +29,7 @@ class Card extends CDSTile {
     return `${prefix}-aichat-card`;
   }
 
-  static styles = [commonStyles, styles];
+  static styles = [commonStyles, stylesForHost(styles, this.is)];
 
   /**
    * Specify whether the `Card` layering style. if true, the card will follow carbon layering style, otherwise chat shell layering style.

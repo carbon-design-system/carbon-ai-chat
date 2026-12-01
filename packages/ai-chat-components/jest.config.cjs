@@ -26,6 +26,7 @@ module.exports = {
   testPathIgnorePatterns: [
     '/node_modules/',
     '/src/globals/__tests__/register\\.test\\.',
+    '/src/globals/__tests__/custom-tag-styles\\.test\\.',
     '/src/globals/utils/__tests__/aria-announcer-manager\\.test\\.',
     '/src/globals/utils/__tests__/dynamic-css-var-sheet\\.test\\.',
     '/src/globals/utils/__tests__/root-styles\\.test\\.',
