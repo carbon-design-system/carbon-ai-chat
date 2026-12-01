@@ -18,6 +18,8 @@ import {
 } from '../../../aiChatEntry';
 import {
   allByRole,
+  byRole,
+  click,
   contractChat,
   contractSetup,
   getByTestId,
@@ -117,6 +119,33 @@ describe('public host panel lifecycle', () => {
     await closeDefault(instance);
     expect(events.types()).toEqual([...PANEL_EVENTS, ...PANEL_EVENTS]);
     expect(instance.state.get().customPanels.default.isOpen).toBe(false);
+  });
+
+  it('ignores the panel options 2.0 removed', async () => {
+    const { instance } = await mountOpen();
+    const panelEvents = recordEvents(instance, PANEL_EVENTS);
+    let backCalls = 0;
+    // A JavaScript host can still pass the old fields; the chat ignores them.
+    await openDefault(instance, {
+      title: 'Removed options',
+      hideCloseButton: false,
+      onClickBack: () => {
+        backCalls += 1;
+      },
+    } as unknown as CustomPanelOpenOptions);
+    expect(allByRole('dialog', 'Removed options')).toHaveLength(1);
+    expect(
+      allByRole('button', STRINGS.launcher_isOpen, panelRoot())
+    ).toHaveLength(0);
+
+    await click(
+      byRole('button', STRINGS.general_returnToAssistant, panelRoot())
+    );
+    await waitFor(() =>
+      expect(panelEvents.of(BusEventType.CUSTOM_PANEL_CLOSE)).toHaveLength(1)
+    );
+    expect(instance.state.get().customPanels.default.isOpen).toBe(false);
+    expect(backCalls).toBe(0);
   });
 
   it('keeps the open default panel title and back control when history receives conflicting options', async () => {
