@@ -458,6 +458,28 @@ HTTP: http://example.com
         document.body.removeChild(el);
       });
 
+      it('renders markdown property set before the element upgrades', async () => {
+        // Template content has no custom element registry, so the element
+        // stays un-upgraded until it joins the document.
+        const template = document.createElement('template');
+        template.innerHTML = `<${MARKDOWN_ELEMENT_TAG}></${MARKDOWN_ELEMENT_TAG}>`;
+        const el = template.content
+          .firstElementChild as MarkdownElementInstance;
+        expect(el).to.not.be.instanceOf(
+          customElements.get(MARKDOWN_ELEMENT_TAG)!
+        );
+
+        el.markdown = '# Set Before Upgrade';
+        document.body.append(el);
+        await el.updateComplete;
+
+        expect(el.shadowRoot?.querySelector('h1')?.textContent).to.equal(
+          'Set Before Upgrade'
+        );
+
+        el.remove();
+      });
+
       it('renders nothing with no source', async () => {
         const el = await fixture<MarkdownElementInstance>(
           html`<cds-aichat-markdown></cds-aichat-markdown>`
