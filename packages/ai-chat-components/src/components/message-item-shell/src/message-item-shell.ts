@@ -12,6 +12,7 @@ import { property } from 'lit/decorators.js';
 import { carbonElement } from '../../../globals/decorators/index.js';
 import prefix from '../../../globals/settings.js';
 import commonStyles from '../../../globals/scss/common.scss?lit';
+import { nodeToText } from '../../shared/node-to-text.js';
 import styles from './message-item-shell.scss?lit';
 
 const blockClass = `${prefix}-message-item-shell`;
@@ -20,6 +21,27 @@ const blockClass = `${prefix}-message-item-shell`;
  * Whether a row is sent by the user or received from the assistant.
  */
 export type MessageItemShellRowType = 'request' | 'response';
+
+/**
+ * Where a row asks the list to move focus.
+ */
+export type MessageItemShellMoveFocusDirection = 'previous' | 'next' | 'exit';
+
+/**
+ * Details sent with the move-focus event.
+ */
+export interface MessageItemShellMoveFocusDetail {
+  /** `previous` and `next` are row neighbors. `exit` asks the host to leave the list. */
+  direction: MessageItemShellMoveFocusDirection;
+}
+
+/**
+ * Details sent with the announce event.
+ */
+export interface MessageItemShellAnnounceDetail {
+  /** The text for a screen reader to read. */
+  message: string;
+}
 
 /**
  * The frame for one message row. It provides slots for the byline, content,
@@ -34,10 +56,27 @@ export type MessageItemShellRowType = 'request' | 'response';
  * @slot - default slot. The message content.
  * @slot attachment - File upload chips or other attachments. The shell adds no announcements; the slotted content decides what screen readers hear.
  * @slot footer - Footer content from the host.
+ *
+ * @fires {CustomEvent<MessageItemShellMoveFocusDetail>} cds-aichat-message-item-shell-move-focus -
+ *   Fired when the focus handle gets an ArrowUp, ArrowDown, or Escape key. The row never moves
+ *   focus to another row; the list resolves the target.
+ * @fires {CustomEvent<MessageItemShellAnnounceDetail>} cds-aichat-message-item-shell-announce -
+ *   Fired when the focus handle is activated with Enter, Space, or a click. The detail carries
+ *   the handle's label for the host to announce.
  */
 @carbonElement(blockClass)
 class CDSAIChatMessageItemShell extends LitElement {
   static styles = [commonStyles, styles];
+
+  /** Name of the event fired when the focus handle asks the list to move focus. */
+  static get eventMoveFocus() {
+    return `${blockClass}-move-focus`;
+  }
+
+  /** Name of the event fired when the focus handle asks the host to announce its label. */
+  static get eventAnnounce() {
+    return `${blockClass}-announce`;
+  }
 
   /**
    * Whether the row is a request (outbound) or a response (inbound).
@@ -62,6 +101,14 @@ class CDSAIChatMessageItemShell extends LitElement {
    */
   @property({ type: Boolean, attribute: 'hide-avatar', reflect: true })
   hideAvatar = false;
+
+  /**
+   * Who said the message, such as "Assistant said", in the user's language.
+   * It leads the label a screen reader reads when the row takes focus, and
+   * the row's content follows it.
+   */
+  @property({ attribute: 'focus-handle-label' })
+  focusHandleLabel = '';
 
   /**
    * Watches the slotted byline for an avatar added, removed, or re-slotted
@@ -134,8 +181,136 @@ class CDSAIChatMessageItemShell extends LitElement {
     }
   }
 
+  /**
+   * Moves focus to this row's focus handle and sets the handle's label to
+   * `focusHandleLabel` followed by the row's content text.
+   *
+   * Focus goes to a handle inside the row instead of the row itself. A
+   * focusable row would make a screen reader read all of it each time any
+   * item inside it took focus.
+   *
+   * @returns Whether the handle now has focus. It is `false` when the row is
+   *   hidden or not yet rendered.
+   */
+  focusHandle(): boolean {
+    const handle = this._getHandle();
+    if (!handle) {
+      return false;
+    }
+    const strings: string[] = this.focusHandleLabel
+      ? [this.focusHandleLabel]
+      : [];
+    this._getDefaultSlot()
+      ?.assignedNodes({ flatten: true })
+      .forEach((node) => nodeToText(node, strings));
+    handle.setAttribute('aria-label', strings.join(' '));
+    handle.focus();
+    return this.shadowRoot?.activeElement === handle;
+  }
+
+  private _getHandle(): HTMLElement | null {
+    return (
+      this.renderRoot?.querySelector<HTMLElement>(
+        `.${blockClass}__focus-handle`
+      ) ?? null
+    );
+  }
+
+  private _getDefaultSlot(): HTMLSlotElement | null {
+    return (
+      this.renderRoot?.querySelector<HTMLSlotElement>('slot:not([name])') ??
+      null
+    );
+  }
+
+  /**
+   * Hides the row's content from assistive tech while the handle has focus, so
+   * the handle's label is not read a second time. This edits attributes
+   * directly. A re-render while the handle has focus can drop that focus.
+   */
+  private _setContentHidden(hidden: boolean): void {
+    this.renderRoot
+      .querySelectorAll(`.${blockClass}__byline, .${blockClass}__body`)
+      .forEach((el) => {
+        if (hidden) {
+          el.setAttribute('aria-hidden', 'true');
+        } else {
+          el.removeAttribute('aria-hidden');
+        }
+      });
+  }
+
+  private _handleFocus = (): void => this._setContentHidden(true);
+
+  private _handleBlur = (): void => this._setContentHidden(false);
+
+  /** Fires a bubbling, composed event so a list can hear it through shadow roots. */
+  private _emit<T>(name: string, detail: T): void {
+    this.dispatchEvent(
+      new CustomEvent<T>(name, { bubbles: true, composed: true, detail })
+    );
+  }
+
+  private _announceHandle = (): void => {
+    const message = this._getHandle()?.getAttribute('aria-label');
+    if (message) {
+      this._emit<MessageItemShellAnnounceDetail>(
+        CDSAIChatMessageItemShell.eventAnnounce,
+        { message }
+      );
+    }
+  };
+
+  private _requestMoveFocus(direction: MessageItemShellMoveFocusDirection) {
+    this._emit<MessageItemShellMoveFocusDetail>(
+      CDSAIChatMessageItemShell.eventMoveFocus,
+      { direction }
+    );
+  }
+
+  /**
+   * Home and End are left unbound on purpose. VoiceOver uses them.
+   */
+  private _handleKeyDown = (event: KeyboardEvent): void => {
+    if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) {
+      return;
+    }
+    switch (event.key) {
+      case 'ArrowUp':
+        // Stops the scroller moving from the key. Only the focus change
+        // should scroll it.
+        event.preventDefault();
+        this._requestMoveFocus('previous');
+        break;
+      case 'ArrowDown':
+        event.preventDefault();
+        this._requestMoveFocus('next');
+        break;
+      case 'Escape':
+        event.preventDefault();
+        this._requestMoveFocus('exit');
+        break;
+      case 'Enter':
+      case ' ':
+        // Space would otherwise scroll the panel.
+        event.preventDefault();
+        this._announceHandle();
+        break;
+      default:
+        break;
+    }
+  };
+
   render() {
     return html`
+      <div
+        class="${blockClass}__focus-handle"
+        role="button"
+        tabindex="-1"
+        @focus=${this._handleFocus}
+        @blur=${this._handleBlur}
+        @keydown=${this._handleKeyDown}
+        @click=${this._announceHandle}></div>
       <div class="${blockClass}__byline">
         <slot name="byline" @slotchange=${this._handleBylineSlotChange}></slot>
       </div>

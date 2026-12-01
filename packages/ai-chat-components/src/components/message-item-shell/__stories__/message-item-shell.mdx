@@ -24,7 +24,7 @@ Request and response rows use the same shell. Set `row-type` to `request` or `re
 | `attachment` | File upload status.                                         |
 | `footer`     | Footer content from the host.                               |
 
-The shell adds no screen reader announcements. Your slotted content decides what is announced, including file upload status.
+The shell announces only its focus handle. Your slotted content decides everything else that is announced, including file upload status.
 
 <Canvas of={Stories.Response} />
 
@@ -63,6 +63,35 @@ Slot a `cds-aichat-message-byline` in `byline` and give its avatar `slot="avatar
 ```
 
 <Canvas of={Stories.HiddenAvatar} />
+
+### Focus handle
+
+Each row holds a focus handle. A handle is not a tab stop. A list calls `focusHandle()` to move focus into a row. A screen reader then reads `focus-handle-label` followed by the row's content, such as "Assistant said Open Settings, choose Security, and select Reset password." Content that is `aria-hidden`, hidden, or a button is left out.
+
+Set `focus-handle-label` to the user's language. The row hides its content from assistive tech while the handle has focus, so nothing is read twice.
+
+`focusHandle()` returns `true` when the handle took focus, and `false` when the row is hidden or not yet rendered.
+
+On the handle, the row never moves focus to another row. It fires events for the list to act on.
+
+| Key | Event | Detail |
+| --- | --- | --- |
+| ArrowUp | `cds-aichat-message-item-shell-move-focus` | `{ direction: 'previous' }` |
+| ArrowDown | `cds-aichat-message-item-shell-move-focus` | `{ direction: 'next' }` |
+| Escape | `cds-aichat-message-item-shell-move-focus` | `{ direction: 'exit' }` |
+| Enter, Space, or a click | `cds-aichat-message-item-shell-announce` | `{ message }`, the handle's label |
+
+Keys with Ctrl, Alt, Meta, or Shift do nothing, and Home and End stay unbound because VoiceOver uses them. Arrow keys typed in content inside the row never reach the handle.
+
+```html
+<cds-aichat-message-item-shell
+  row-type="response"
+  focus-handle-label="Assistant said">
+  <div>Content</div>
+</cds-aichat-message-item-shell>
+```
+
+<Canvas of={Stories.FocusHandle} />
 
 ## Component API
 
