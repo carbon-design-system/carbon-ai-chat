@@ -48,6 +48,27 @@ function installDomMocks() {
     }
   }
 
+  // happy-dom has no attachInternals, and Carbon's form-associated elements
+  // (cds-dropdown, for one) call it on construction. Give them an inert
+  // internals object with the members Carbon reads.
+  if (typeof HTMLElement.prototype.attachInternals !== 'function') {
+    Object.defineProperty(HTMLElement.prototype, 'attachInternals', {
+      configurable: true,
+      writable: true,
+      value: () => ({
+        form: null,
+        labels: [],
+        validity: { valid: true },
+        validationMessage: '',
+        willValidate: false,
+        checkValidity: () => true,
+        reportValidity: () => true,
+        setFormValue: () => {},
+        setValidity: () => {},
+      }),
+    });
+  }
+
   // Mock window.matchMedia since it's not available in jsdom
   Object.defineProperty(window, 'matchMedia', {
     writable: true,
