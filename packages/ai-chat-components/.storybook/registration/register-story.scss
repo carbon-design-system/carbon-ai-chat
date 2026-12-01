@@ -12,7 +12,8 @@
 // `:host(cds-aichat-system-message)` rules don't. These blocks restore the
 // layout those rules give the default tag.
 
-@use '@carbon/layout';
+@use '@carbon/styles/scss/spacing';
+@use '@carbon/styles/scss/theme';
 
 // The point of this file is a tag outside the `cds-` names stylelint knows.
 /* stylelint-disable selector-type-no-unknown */
@@ -23,6 +24,16 @@
 }
 
 :host(acme-system-message:not([inline])) {
-  margin-block: layout.$spacing-07 0;
-  margin-inline: layout.$spacing-05;
+  margin-block: spacing.$spacing-07 0;
+  margin-inline: spacing.$spacing-05;
+}
+
+:host(acme-system-message[divider]) {
+  border-block-start: 1px solid;
+  border-block-start-color: theme.$border-subtle;
+  padding-block-start: spacing.$spacing-05;
+}
+
+:host(acme-system-message[response-stopped]) {
+  margin-block-start: spacing.$spacing-05;
 }

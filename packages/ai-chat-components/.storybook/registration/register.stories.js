@@ -21,7 +21,10 @@ import '../../src/components/aichat-system-message/index';
 // The same element under a second tag. The subclass carries host styles for
 // the new tag; without them the element loses its centered layout.
 class AcmeSystemMessage extends CDSAIChatSystemMessage {
-  static is = 'acme-system-message';
+  static get is() {
+    return 'acme-system-message';
+  }
+
   static styles = [CDSAIChatSystemMessage.styles, hostStyles].flat();
 }
 defineCustomElement(AcmeSystemMessage);

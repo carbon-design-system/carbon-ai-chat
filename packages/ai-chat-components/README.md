@@ -18,7 +18,7 @@ This will install the package that contains both the web component and React ver
 
 ## Migrating to 2.0
 
-See the [2.0 migration guide](docs/guides/v2-migration.md).
+See the [2.0 migration guide](https://github.com/carbon-design-system/carbon-ai-chat/blob/next/packages/ai-chat-components/docs/guides/v2-migration.md).
 
 ## Storybook
 

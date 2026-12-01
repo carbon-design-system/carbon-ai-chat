@@ -6,7 +6,7 @@ This guide is for apps that import `@carbon/ai-chat-components` directly. If you
 
 Little of this is available in 1.x. Family barrels, such as `components/card/index.js`, already register their elements in 1.x, so you can switch your imports to them today. `defineCustomElement`, the prefixed build command, and the `aichat-*` folders are new in 2.0. Nothing below is deprecated in 1.x.
 
-For the registration API with running examples, see the [Component registration](../../.storybook/registration/register.mdx) page in this package's Storybook, under Introduction.
+For the registration API with running examples, see the Component registration page in this package's Storybook, under Introduction.
 
 ## What changes
 
@@ -21,7 +21,7 @@ In 2.0 the class files are pure. Importing one gives you the class and registers
 
 Some class files import Carbon's own barrels, such as `@carbon/web-components/es/components/button/index.js`. Those imports still register the Carbon `cds-*` children globally, even when you import only the pure class.
 
-To register every element in the package, import the root entry. It has no bare `@carbon/ai-chat-components` export, as in Carbon's export map:
+To register every element in the package, import the root entry. Like Carbon's package, it has no bare `@carbon/ai-chat-components` export:
 
 ```js
 import '@carbon/ai-chat-components/es';
@@ -38,7 +38,13 @@ grep -rnE "@carbon/ai-chat-components/es/components/[^'\"]+/[^/'\"]+\.js" src \
   | grep -v "/index\.js"
 ```
 
-Change each one to its family's `index.js`. Anything you miss shows up in the browser: an element that matches `:not(:defined)` isn't registered.
+For each hit, pick by how you use the import:
+
+- **For its side effect only:** import the family's `index.js` instead.
+- **For the class:** keep the import, and also import the family's `index.js` or call `defineCustomElement`. The barrels export named classes only, with no default export.
+- **A helper or type file,** such as `defs.js`, `types.js`, or a `tiptap/` module: leave it. It never registered anything.
+
+Anything you miss shows up in the browser: an element that matches `:not(:defined)` isn't registered.
 
 ### The aichat-\* folders are canonical
 
@@ -51,13 +57,16 @@ Most files follow one rule:
 | `<name>/index.js`               | `aichat-<name>/index.js`            |
 | `<name>/src/<element>.js`       | `aichat-<name>/aichat-<element>.js` |
 | `<name>/src/<helper>.js`        | `aichat-<name>/<helper>.js`         |
+| `<name>/src/<dir>/<file>.js`    | `aichat-<name>/<dir>/<file>.js`     |
 
 These folders and files don't follow it:
 
 | 1.x path under `es/components/` | 2.0 path under `es/components/` |
 | --- | --- |
 | `chat-button/` | `aichat-button/`, with `aichat-button.js` and `aichat-button-skeleton.js` |
+| `chat-history/` | `aichat-history/` |
 | `chat-history/src/history-<part>.js` | `aichat-history/aichat-history-<part>.js` |
+| `chat-shell/` | `aichat-shell/` |
 | `chat-shell/src/shell.js` | `aichat-shell/aichat-shell.js` |
 | `chat-shell/src/chat-header.js` | `aichat-shell/aichat-chat-header.js` |
 | `chat-shell/src/panel.js` | `aichat-shell/aichat-panel.js` |
@@ -113,7 +122,7 @@ If your elements extend `LitElement`, Lit ships an equivalent decorator. Only th
   }
 ```
 
-`carbonElement` ignored a second `define()` of the same tag. Lit's `customElement` throws a `NotSupportedError` if the tag or class is already registered. If the same module can load twice in your app, guard the call:
+`carbonElement` ignored a second `define()` of the same tag. Lit's `customElement` throws a `NotSupportedError` if the tag or class is already registered. If the same module can load twice in your app, drop the decorator and guard the define call, or use Option B, which ignores a repeat:
 
 ```js
 if (!customElements.get('my-component')) {
@@ -165,7 +174,7 @@ Tag names and styles keep their values. The `get-name()` and `get-var()` Sass fu
 
 ### A prefixed build, for the whole package
 
-The `create-ai-chat-components-prefixed-build` command writes a copy of this package and of Carbon's web components into your project. It renames every element under your prefix, inner elements included, and rewrites the JavaScript and the styles together:
+The `create-ai-chat-components-prefixed-build` command writes a copy of this package and of Carbon's web components into your project. It deletes whatever the `--out` folder held before, so give it a folder of its own. It renames every element under your prefix, inner elements included, and rewrites the JavaScript and the styles together:
 
 ```sh
 npx -p @carbon/ai-chat-components create-ai-chat-components-prefixed-build --prefix acme --out ./vendor/ai-chat-components-acme
@@ -176,7 +185,7 @@ npx -p @carbon/ai-chat-components create-ai-chat-components-prefixed-build --pre
 + import './vendor/ai-chat-components-acme/ai-chat-components/components/aichat-card/index.js'; // <acme-aichat-card>
 ```
 
-Unlike Carbon's command, ours is named for this package, so it doesn't clash with Carbon's `create-prefixed-build`. Its output has two folders, `ai-chat-components/` and `web-components/`, because it copies Carbon too. Each keeps its source filenames.
+This package's command has its own name, so it doesn't clash with Carbon's `create-prefixed-build`. Its output has two folders, `ai-chat-components/` and `web-components/`, because it copies Carbon too. Each keeps its source filenames.
 
 - **The prefix** uses lowercase letters, digits, and hyphens, and starts with a letter. The command rejects `cds` and any prefix that starts with `cds-`, so `cds-custom` can't be recreated. Pick a new one, such as `acme`.
 - **What takes the prefix:** tag names (`<acme-aichat-card>`, `<acme-button>`), event names (`acme-aichat-…`), and Carbon's `cds--` classes. Design tokens keep `--cds-*`, so your Carbon theme still applies.
@@ -198,7 +207,7 @@ A registry accepts each class once. If the class already has another tag, `defin
 
 Use this only for an element that renders no other custom elements. A renamed composite still renders its inner elements under their `cds-*` tags, because those names are fixed at build time.
 
-**A renamed element loses its host styles.** Its `:host(cds-aichat-…)` rules don't match the new tag. Declare a subclass that adds them again for your tag. The Storybook registration page shows a working example.
+**A renamed element loses its host styles.** Its `:host(cds-aichat-…)` rules don't match the new tag. Declare a subclass that adds them again for your tag. The Storybook registration page shows a working example. Name the subclass's tag with a static getter, `static get is() { return 'acme-system-message'; }`, as the package's classes do. A `static is` field throws when TypeScript compiles with `useDefineForClassFields: false`.
 
 ### A scoped registry, for one leaf element
 
@@ -251,7 +260,7 @@ CodeSnippet, Toolbar, and ChatHeader still accept React icons in their action pr
 
 `es/react/utils/withWebComponentBridge.js` is removed. The wrappers use Lit's native binding instead.
 
-In a DOM-based Jest project, select Lit's browser export. Keep Node and SSR tests in a separate project that uses Node exports:
+In a DOM-based Jest project, select Lit's browser export. Lit's Node export skips event listeners, so DOM tests that load it miss events and property updates. Keep Node and SSR tests in a separate project that uses Node exports:
 
 ```js
 // jest.dom.config.cjs
@@ -268,24 +277,29 @@ Three types that held a React node are now `unknown`, so the package doesn't dep
 | Type | Field | 1.x | 2.0 |
 | --- | --- | --- | --- |
 | `LightDomPortalEventDetail` | `reactNode` | `ReactNode` | `unknown` |
-| `RenderInLightDomArgs` | `content` | `ReactNode` | `unknown` |
-| `TriggerSuggestionConfig` | `renderCustomToken` return | `ReactNode` | `unknown` |
+| `RenderInLightDomArgs` | `content` | `HTMLElement \| ReactNode` | `unknown` |
+| `TriggerSuggestionConfig` | `renderCustomToken` return | `HTMLElement \| ReactNode` | `unknown` |
 
 Code that returns or passes these values still type-checks. Code that reads `reactNode` must narrow it first:
 
 ```diff
-  element.addEventListener('cds-aichat-light-dom-portal', (event) => {
++ import { isValidElement } from 'react';
+  import type { LightDomPortalEventDetail } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/index.js';
+
+  element.addEventListener('cds-aichat-light-dom-portal', ((
+    event: CustomEvent<LightDomPortalEventDetail>
+  ) => {
 -   root.render(event.detail.reactNode);
 +   const { reactNode } = event.detail;
 +   if (isValidElement(reactNode)) {
 +     root.render(reactNode);
 +   }
-  });
+  }) as EventListener);
 ```
 
 `SuggestionItem.avatar` is now `string | CarbonIcon | ((props: { size: number }) => unknown)`. Icons from `@carbon/icons-react` still fit. A class component doesn't, so wrap it in a function.
 
-Some undocumented implementation fields are now `private`, such as History's `_handleNewChatButtonClick`. A subclass that used one fails its type check. Use the element's public properties and events instead.
+Some undocumented implementation fields are now `private`, such as the history toolbar's `_handleNewChatButtonClick`. A subclass that used one fails its type check. Use the element's public properties and events instead.
 
 ## Deprecations at a glance
 
