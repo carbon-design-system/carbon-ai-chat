@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// happy-dom 21 does not retarget event.target out of shadow roots, which the chat's React handlers need; every case here fails at its first click.
+// One case finds the chosen option's button by role after selection. happy-dom, like browsers, applies the inert attribute that button sets; only jsdom ignores it.
 /*
  *  Copyright IBM Corp. 2026
  *

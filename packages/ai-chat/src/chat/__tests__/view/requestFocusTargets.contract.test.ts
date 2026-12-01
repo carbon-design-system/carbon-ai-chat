@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// happy-dom 21 does not retarget event.target out of shadow roots, and focus does not reach the iframe panel there.
+// The iframe case expects focus on the panel's return button. happy-dom gives the iframe client rects, so focus goes to the iframe in the panel body first; jsdom gives it none.
 /*
  *  Copyright IBM Corp. 2026
  *

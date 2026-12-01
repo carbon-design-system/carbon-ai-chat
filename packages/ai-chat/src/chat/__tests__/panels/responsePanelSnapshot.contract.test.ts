@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// happy-dom 21 does not retarget event.target out of shadow roots, which the chat's React handlers need; every case here fails at its first click.
+// One case finds a button behind the open panel by role. happy-dom, like browsers, applies the inert attribute the panel sets on that content; only jsdom ignores it.
 /*
  *  Copyright IBM Corp. 2026
  *
