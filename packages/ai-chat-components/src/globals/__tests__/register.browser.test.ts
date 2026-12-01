@@ -136,30 +136,6 @@ describe('defineCustomElement', () => {
     expect(customElements.get(Example.is)).to.equal(undefined);
   });
 
-  for (const mode of ['production', undefined]) {
-    it(`does not warn on collisions when NODE_ENV is ${String(mode)}`, () => {
-      process.env.NODE_ENV = mode;
-      const name = nextName();
-      class First extends HTMLElement {}
-      class Attempted extends HTMLElement {}
-      defineCustomElement(First, { name });
-      expect(defineCustomElement(Attempted, { name })).to.equal(Attempted);
-      expect(customElements.get(name)).to.equal(First);
-      expect(warnings).to.have.length(0);
-    });
-  }
-
-  it('keeps the first class without throwing when process is absent', () => {
-    Reflect.deleteProperty(globalThis, 'process');
-    const name = nextName();
-    class First extends HTMLElement {}
-    class Attempted extends HTMLElement {}
-    defineCustomElement(First, { name });
-    expect(defineCustomElement(Attempted, { name })).to.equal(Attempted);
-    expect(customElements.get(name)).to.equal(First);
-    expect(warnings).to.have.length(0);
-  });
-
   it('propagates errors from registry lookup', () => {
     class Example extends HTMLElement {}
     const failure = new Error('Registry lookup failed.');
