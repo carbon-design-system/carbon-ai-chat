@@ -269,13 +269,21 @@ class NativePanels extends NativeChatView {
         this.requestUpdate()
       );
     }
+    const custom = deriveCustomPanelComposition(
+      this.inputs.customPanelState.options
+    );
     const response = deriveResponsePanelComposition(
       this.inputs.responsePanelState,
       this.aiEnabled
     );
     const content: [PanelName, PanelTargetName[]][] = [
       ['error', ['error-body']],
-      ['custom', ['custom-title', 'custom-body']],
+      [
+        'custom',
+        custom.showPanelHeader
+          ? ['custom-title', 'custom-body']
+          : ['custom-body'],
+      ],
       [
         'response',
         this.inputs.responsePanelState.localMessageItem &&
@@ -483,20 +491,23 @@ class NativePanels extends NativeChatView {
       ...custom,
       open: this.inputs.customPanelState.isOpen,
       label: custom.title || this.language.aria_customPanel,
-      content: html`<div slot="header">
-          <div
-            class=${classMap({ 'cds-aichat--panel-header': true, 'cds-aichat--panel-header--full-width': custom.fullWidth })}>
-            <div class="cds-aichat--panel-header-content">
-              ${renderPanelHeader({
-                ...custom,
-                titleTarget: this.owner.panelTargetFor('custom-title'),
-                labelBackButton: this.language.general_returnToAssistant,
-                onClickBack: customActions.onClickBack,
-              })}
-            </div>
-          </div>
-        </div>
-        ${this.target('custom-body')}`,
+      content: html`${
+        custom.showPanelHeader
+          ? html`<div slot="header">
+              <div
+                class=${classMap({ 'cds-aichat--panel-header': true, 'cds-aichat--panel-header--full-width': custom.fullWidth })}>
+                <div class="cds-aichat--panel-header-content">
+                  ${renderPanelHeader({
+                    ...custom,
+                    titleTarget: this.owner.panelTargetFor('custom-title'),
+                    labelBackButton: this.language.general_returnToAssistant,
+                    onClickBack: customActions.onClickBack,
+                  })}
+                </div>
+              </div>
+            </div>`
+          : nothing
+      }${this.target('custom-body')}`,
     });
   }
 

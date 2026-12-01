@@ -11,10 +11,6 @@ items:
     kind: symbol
     change: removed
     detection: silent
-  - key: CustomPanelConfigOptions.hidePanelHeader
-    kind: symbol
-    change: removed
-    detection: silent
   - key: CustomPanelConfigOptions.onClickClose
     kind: symbol
     change: removed
@@ -39,7 +35,7 @@ items:
 
 ### Who is affected
 
-Hosts that open the default panel with `CustomPanelConfigOptions`, or pass any of its six old fields. A TypeScript host gets a build error. In JavaScript nothing fails: the chat ignores the old fields, so the panel loses the chat header inside it, and your callbacks stop running.
+Hosts that open the default panel with `CustomPanelConfigOptions`, or pass `hideCloseButton`, `onClickClose`, `onClickRestart`, `onClickBack`, or `disableDefaultCloseAction`. A TypeScript host gets a build error. In JavaScript nothing fails: the chat ignores the old fields, so the panel loses the chat header inside it, and your callbacks stop running.
 
 ### What to do
 
@@ -52,7 +48,7 @@ Type the options as {@link DefaultCustomPanelConfigOptions}. `title`, `hideBackB
 | `onClickClose`, `disableDefaultCloseAction` | Closing the chat fires {@link BusEventType.VIEW_PRE_CHANGE \| view:pre:change}. Set `cancel` there to keep the chat open, and run your follow-up in {@link BusEventType.VIEW_CHANGE \| view:change}. |
 | `onClickRestart` | Listen for {@link BusEventType.PRE_RESTART_CONVERSATION \| pre:restartConversation} or {@link BusEventType.RESTART_CONVERSATION \| restartConversation}. |
 | `onClickBack` | The back button closes the panel, which fires {@link BusEventType.CUSTOM_PANEL_CLOSE \| customPanel:close}. That event also fires when your code closes the panel. |
-| `hidePanelHeader` | No replacement. The default panel always shows its header. Set `hideBackButton` to drop the back button. |
+| `hidePanelHeader` | See the panels topic. |
 
 ### Before (1.x)
 

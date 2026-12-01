@@ -81,6 +81,7 @@ function deriveCustomPanelComposition(
   );
   return {
     title: options.title,
+    showPanelHeader: !('hidePanelHeader' in options && options.hidePanelHeader),
     showBackButton: !('hideBackButton' in options && options.hideBackButton),
     fullWidth: Boolean('fullWidth' in options && options.fullWidth),
     showFrame: Boolean('showFrame' in options && options.showFrame),
