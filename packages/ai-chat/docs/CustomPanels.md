@@ -43,6 +43,29 @@ panel.close();
 
 The panel renders its content through the {@link WriteableElementName.CUSTOM_PANEL_ELEMENT | custom panel slot}, and [Slots](./WriteableElements.md) explains how to render into a slot.
 
+### Open a panel without a header
+
+Set {@link DefaultCustomPanelConfigOptions.hidePanelHeader | hidePanelHeader} when your content brings its own controls, such as a form or a viewer. The panel drops its header, title, and back button, so your content fills it.
+
+```ts
+panel.open({
+  hidePanelHeader: true,
+  // Not shown. Screen readers announce it as the panel's name.
+  title: 'Order form',
+});
+
+// Your content's close button calls this. Escape in the panel also closes it.
+panel.close();
+```
+
+Without a header, the panel still needs a name and a way out:
+
+| Need | What the chat does | What you do |
+| --- | --- | --- |
+| Name | Uses `title` as the panel's accessible name. | Set `title`. |
+| Close | Closes the panel when a user presses Escape in it. | Add a visible close control that calls `close()`. Call `preventDefault()` on an Escape your content handles itself, and the panel stays open. |
+| Focus | Moves focus to the first focusable element in your content, or to the panel when there is none. | Render your content before you call `open()`. |
+
 ### Align rounded corners in a panel
 
 To match the panel's corners, read the corner tokens in your panel content's CSS.
