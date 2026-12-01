@@ -401,113 +401,36 @@ HTTP: http://example.com
       expect(link?.getAttribute('target')).to.equal('_blank');
     });
 
-    describe('Light DOM content handling', () => {
-      it('renders Light DOM content when markdown property is not set', async () => {
+    describe('markdown source', () => {
+      it('renders static source from the markdown attribute', async () => {
+        const el = await fixture<MarkdownElementInstance>(
+          html`<cds-aichat-markdown markdown="# Hello"></cds-aichat-markdown>`
+        );
+
+        await el.updateComplete;
+
+        const h1 = el.shadowRoot?.querySelector('h1');
+        expect(h1).to.not.equal(null);
+        expect(h1?.textContent).to.equal('Hello');
+      });
+
+      it('renders a later markdown property change', async () => {
         const el = await fixture<MarkdownElementInstance>(
           html`<cds-aichat-markdown
-            ># Hello from Light DOM</cds-aichat-markdown
-          >`
+            .markdown=${'# Initial Content'}></cds-aichat-markdown>`
         );
 
         await el.updateComplete;
-
-        const root = el.shadowRoot;
-        if (!root) {
-          throw new Error('Expected shadow root to exist');
-        }
-
-        const h1 = root.querySelector('h1');
-        expect(h1).to.not.equal(null);
-        expect(h1?.textContent).to.equal('Hello from Light DOM');
-      });
-
-      it('updates when Light DOM content changes', async () => {
-        const el = await fixture<MarkdownElementInstance>(
-          html`<cds-aichat-markdown># Initial Content</cds-aichat-markdown>`
+        expect(el.shadowRoot?.querySelector('h1')?.textContent).to.equal(
+          'Initial Content'
         );
 
+        el.markdown = '# Updated Content';
         await el.updateComplete;
 
-        let root = el.shadowRoot;
-        if (!root) {
-          throw new Error('Expected shadow root to exist');
-        }
-
-        let h1 = root.querySelector('h1');
-        expect(h1?.textContent).to.equal('Initial Content');
-
-        // Update Light DOM content
-        el.textContent = '# Updated Content';
-        await el.updateComplete;
-
-        root = el.shadowRoot;
-        if (!root) {
-          throw new Error('Expected shadow root to exist after update');
-        }
-
-        h1 = root.querySelector('h1');
-        expect(h1?.textContent).to.equal('Updated Content');
-      });
-
-      it('prefers markdown property over Light DOM content', async () => {
-        const el = await fixture<MarkdownElementInstance>(
-          html`<cds-aichat-markdown .markdown=${'# From Property'}
-            ># From Light DOM</cds-aichat-markdown
-          >`
+        expect(el.shadowRoot?.querySelector('h1')?.textContent).to.equal(
+          'Updated Content'
         );
-
-        await el.updateComplete;
-
-        const root = el.shadowRoot;
-        if (!root) {
-          throw new Error('Expected shadow root to exist');
-        }
-
-        const h1 = root.querySelector('h1');
-        expect(h1?.textContent).to.equal('From Property');
-      });
-
-      it('stops monitoring Light DOM when markdown property is set', async () => {
-        const el = await fixture<MarkdownElementInstance>(
-          html`<cds-aichat-markdown># Initial Light DOM</cds-aichat-markdown>`
-        );
-
-        await el.updateComplete;
-
-        let root = el.shadowRoot;
-        if (!root) {
-          throw new Error('Expected shadow root to exist');
-        }
-
-        let h1 = root.querySelector('h1');
-        expect(h1?.textContent).to.equal('Initial Light DOM');
-
-        // Set markdown property explicitly
-        el.markdown = '# From Property';
-        await el.updateComplete;
-
-        root = el.shadowRoot;
-        if (!root) {
-          throw new Error('Expected shadow root to exist after property set');
-        }
-
-        h1 = root.querySelector('h1');
-        expect(h1?.textContent).to.equal('From Property');
-
-        // Now update Light DOM - should be ignored
-        el.textContent = '# Updated Light DOM';
-        await el.updateComplete;
-
-        root = el.shadowRoot;
-        if (!root) {
-          throw new Error(
-            'Expected shadow root to exist after Light DOM update'
-          );
-        }
-
-        h1 = root.querySelector('h1');
-        // Should still show property value, not Light DOM
-        expect(h1?.textContent).to.equal('From Property');
       });
 
       it('handles markdown property set before connectedCallback', async () => {
@@ -535,7 +458,7 @@ HTTP: http://example.com
         document.body.removeChild(el);
       });
 
-      it('handles empty Light DOM content gracefully', async () => {
+      it('renders nothing with no source', async () => {
         const el = await fixture<MarkdownElementInstance>(
           html`<cds-aichat-markdown></cds-aichat-markdown>`
         );
@@ -549,78 +472,6 @@ HTTP: http://example.com
 
         // Should render without errors, just empty
         expect(root.textContent?.trim()).to.equal('');
-      });
-
-      it('handles Light DOM with only whitespace', async () => {
-        const el = await fixture<MarkdownElementInstance>(
-          html`<cds-aichat-markdown> </cds-aichat-markdown>`
-        );
-
-        await el.updateComplete;
-
-        const root = el.shadowRoot;
-        if (!root) {
-          throw new Error('Expected shadow root to exist');
-        }
-
-        // Should treat whitespace-only as empty
-        expect(root.textContent?.trim()).to.equal('');
-      });
-
-      it('cleans up MutationObserver on disconnect', async () => {
-        const el = await fixture<MarkdownElementInstance>(
-          html`<cds-aichat-markdown># Light DOM Content</cds-aichat-markdown>`
-        );
-
-        await el.updateComplete;
-
-        // Verify it's working
-        const root = el.shadowRoot;
-        if (!root) {
-          throw new Error('Expected shadow root to exist');
-        }
-
-        const h1 = root.querySelector('h1');
-        expect(h1?.textContent).to.equal('Light DOM Content');
-
-        // Remove from DOM (triggers disconnectedCallback)
-        el.remove();
-
-        // Change the light DOM while detached. A live observer would copy it
-        // into `markdown`.
-        el.textContent = '# Should Not Update';
-        expect(el.textContent).to.equal('# Should Not Update');
-
-        // Observer records arrive on a microtask, and the element copies them
-        // on a further microtask; a macrotask runs after both.
-        await new Promise((resolve) => setTimeout(resolve, 0));
-        await el.updateComplete;
-
-        expect(el.markdown).to.equal('# Light DOM Content');
-      });
-
-      it('handles rapid Light DOM changes', async () => {
-        const el = await fixture<MarkdownElementInstance>(
-          html`<cds-aichat-markdown># Initial</cds-aichat-markdown>`
-        );
-
-        await el.updateComplete;
-
-        // Make multiple rapid changes
-        el.textContent = '# Change 1';
-        el.textContent = '# Change 2';
-        el.textContent = '# Change 3';
-        el.textContent = '# Final Change';
-
-        await el.updateComplete;
-
-        const root = el.shadowRoot;
-        if (!root) {
-          throw new Error('Expected shadow root to exist');
-        }
-
-        const h1 = root.querySelector('h1');
-        expect(h1?.textContent).to.equal('Final Change');
       });
     });
   });
@@ -4728,60 +4579,6 @@ HTTP: http://example.com
       // No handler registered — dispatching must not throw.
       dispatchToggle(checkbox as Element, true);
       expect(checkbox).to.not.equal(null);
-    });
-  });
-
-  describe('light DOM mutation observer ignores slotted descendants', () => {
-    it("does not reparse markdown when a slotted child's content changes", async () => {
-      let hostElement: HTMLDivElement | undefined;
-      const el = await fixture<MarkdownElementInstance>(
-        html`<cds-aichat-markdown
-          .customRenderers=${{
-            table: () => {
-              const div = document.createElement('div');
-              div.textContent = 'initial override';
-              hostElement = div;
-              return div;
-            },
-          }}
-          .markdown=${'| h1 |\n| --- |\n| a |\n\ntrailer'}></cds-aichat-markdown>`
-      );
-      await el.updateComplete;
-      expect(hostElement, 'callback should have run').to.not.equal(undefined);
-
-      const markdownBefore = el.markdown;
-      hostElement!.textContent =
-        'mutated override — should not become markdown source';
-      // Wait long enough for any MutationObserver fallout to flush.
-      await el.updateComplete;
-      await new Promise((resolve) => setTimeout(resolve, 0));
-      await el.updateComplete;
-
-      expect(
-        el.markdown,
-        'slotted-child mutations must not contaminate markdown source'
-      ).to.equal(markdownBefore);
-    });
-
-    it('ignores slotted children when adopting light-DOM markdown', async () => {
-      // Author markdown via light DOM (no explicit `markdown` property).
-      const el = document.createElement(
-        'cds-aichat-markdown'
-      ) as MarkdownElementInstance;
-      el.textContent = 'Hello **light** dom';
-      const host = document.createElement('div');
-      host.setAttribute('slot', 'renderer-x');
-      host.textContent = 'should be ignored';
-      el.appendChild(host);
-      document.body.appendChild(el);
-
-      await el.updateComplete;
-      // The slotted child contributes its text to `el.textContent` but the
-      // slot filter must drop it from the adopted markdown source.
-      expect(el.markdown).to.equal('Hello **light** dom');
-      expect(el.markdown.includes('should be ignored')).to.equal(false);
-
-      el.remove();
     });
   });
 });

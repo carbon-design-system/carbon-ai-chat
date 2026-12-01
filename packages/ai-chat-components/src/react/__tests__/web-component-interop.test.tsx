@@ -351,6 +351,14 @@ describe.each(modes)('exported wrappers (StrictMode=%s)', (isStrict) => {
     expect(ref.current).toBeNull();
   });
 
+  test('exported Markdown sets a single string child as its markdown source', async () => {
+    await renderWrapper(React.createElement(Markdown, null, '**a**'));
+    const host = element<MarkdownElement>('cds-aichat-markdown');
+    await settle(host);
+    expect(host.markdown).toBe('**a**');
+    expect(host.shadowRoot!.querySelector('strong')?.textContent).toBe('a');
+  });
+
   test('exported FileUploads preserves array identity, renders updates, and emits one real remove callback', async () => {
     const first: FileUpload[] = [
       {

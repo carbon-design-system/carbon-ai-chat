@@ -45,21 +45,14 @@ Here is a **formatted** answer with a link to the [docs](https://carbondesignsys
 <cds-aichat-markdown markdown="${markdownContent}"></cds-aichat-markdown>
 ```
 
-### Using slotted content (alternative)
+To change the source later, such as while streaming, set the `markdown` property:
 
-> **Deprecated:** Writing markdown as the element's text is deprecated, and 2.0.0 reads only the `markdown` property. On 1.x it works as before. Set the `markdown` property instead. In React, the `Markdown` wrapper already passes its string children as the `markdown` property, so React text children are not affected.
-
-You can also provide markdown via slotted content, though the attribute-based approach is recommended for better performance, especially when streaming content:
-
-```html
-<cds-aichat-markdown>
-  ## Response Here is a **formatted** answer with a link to the
-  [docs](https://carbondesignsystem.com){target=_blank rel=noopener}. > Remember
-  to set your API key before calling the service. * Item one * Item two
-</cds-aichat-markdown>
+```javascript
+const element = document.querySelector('cds-aichat-markdown');
+element.markdown = '## Updated response';
 ```
 
-**Performance Note:** The `markdown` attribute is more efficient than slotted content because it bypasses the slot change detection mechanism. This is particularly beneficial when streaming markdown content, as it reduces unnecessary DOM operations and improves rendering performance.
+The element reads markdown only from the `markdown` attribute or property. It ignores text you place inside it.
 
 ## Component API
 

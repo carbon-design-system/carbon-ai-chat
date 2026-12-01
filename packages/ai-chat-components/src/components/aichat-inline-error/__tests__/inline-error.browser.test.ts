@@ -81,10 +81,10 @@ describe(blockClass, () => {
     it('shows a slotted markdown element', async () => {
       const el = await fixture<CDSAIChatInlineError>(
         html`<cds-aichat-inline-error
-          ><cds-aichat-markdown remove-html
-            >Try **again**</cds-aichat-markdown
-          ></cds-aichat-inline-error
-        >`
+          ><cds-aichat-markdown
+            remove-html
+            .markdown=${'Try **again**'}></cds-aichat-markdown
+        ></cds-aichat-inline-error>`
       );
       const markdown = el.querySelector('cds-aichat-markdown') as any;
       await markdown.updateComplete;

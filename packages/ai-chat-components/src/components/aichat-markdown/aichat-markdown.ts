@@ -51,48 +51,11 @@ import { nextMarkdownInstanceId } from './utils/slot-names.js';
 const CONSOLE_PREFIX = '[carbon-ai-chat-components]';
 
 /**
- * True if `node` is inside (or is) a light-DOM element with a `slot` attribute
- * set, up to (but not including) `boundary`. Portal hosts mounted by consumers
- * carry a `slot` attribute, so this is used to skip both `textContent`
- * contributions and observed mutations that originated inside a portal subtree.
- */
-function isInsidePortalHost(node: Node, boundary: Node): boolean {
-  let cur: Node | null = node;
-  while (cur && cur !== boundary) {
-    if (cur instanceof Element && cur.hasAttribute('slot')) {
-      return true;
-    }
-    cur = cur.parentNode;
-  }
-  return false;
-}
-
-/**
- * Concatenates the markdown source from `element`'s light-DOM children,
- * skipping any `<element slot="…">` portal hosts so consumer-rendered overrides
- * don't contaminate the parsed markdown source.
- */
-function readLightDomMarkdownSource(element: Element): string {
-  let out = '';
-  for (const child of Array.from(element.childNodes)) {
-    if (child instanceof Element && child.hasAttribute('slot')) {
-      continue;
-    }
-    if (child.nodeType === Node.TEXT_NODE) {
-      out += child.nodeValue ?? '';
-    } else if (child instanceof Element) {
-      out += child.textContent ?? '';
-    }
-  }
-  return out.trim();
-}
-
-/**
  * Renders markdown as Carbon-styled DOM. Streaming-friendly: incremental updates reparse the markdown source into a `TokenTree`, diff it against the prior tree to reuse stable subtrees, then walk it into a Lit `TemplateResult` — Lit's `repeat` directive keys off the diffed nodes so unchanged DOM stays put.
  *
  * ### Lifecycle
  *
- * 1. A property setter (or a light-DOM mutation) lands. `willUpdate` decides whether the change requires a reparse (`markdown`, `removeHTML`, `markdownItPlugins`) or only a re-render (translated strings, `streaming`, `sanitizeHTML`, `customRenderers`).
+ * 1. A property setter lands. `willUpdate` decides whether the change requires a reparse (`markdown`, `removeHTML`, `markdownItPlugins`) or only a re-render (translated strings, `streaming`, `sanitizeHTML`, `customRenderers`).
  * 2. `scheduleRender` throttles bursts to 100ms (leading + trailing).
  * 3. `renderMarkdown` parses (if needed) via {@link markdownToTokenTree}, then calls {@link renderMarkdownTree} to produce both a `TemplateResult` and a batch of {@link MarkdownRendererSlotDescriptor} records.
  * 4. After Lit commits, `updated()` runs `reconcileCustomRendererHosts` — that is where consumer-supplied `customRenderers` callbacks fire and plugin-fallback HTML is adopted into light-DOM slot hosts.
@@ -101,12 +64,6 @@ function readLightDomMarkdownSource(element: Element): string {
  *
  * - {@link markdownItPlugins} runs after the built-in markdown-it plugins (markdown-it-attrs, highlight, task-lists). A new array identity rebuilds the markdown-it instance and forces a full reparse. Tokens introduced by a plugin that the native dispatch can't handle — either an unknown tag, or a plugin-overridden rule on a curated allow-list of leaf tokens — route through `md.renderer.render()` via `./utils/plugin-fallback.ts` and surface as `pluginFallback` descriptors. Their rendered HTML is adopted into a light-DOM slot host so consumer-supplied CSS (e.g. a KaTeX stylesheet on the host page) reaches it.
  * - {@link customRenderers} overrides per-element rendering for `table` and `codeBlock`. The renderer emits a named `<slot>` placeholder; the reconciler invokes the consumer's callback with the parsed data and appends the returned `HTMLElement` as a `<div slot="…">` light-DOM child. Returning the same element reference across renders avoids DOM churn.
- *
- * ### Light-DOM source adoption
- *
- * When the `markdown` property has never been set explicitly, the element treats its light-DOM text content as the initial source and watches for further mutations via a `MutationObserver`. Setting the property explicitly stops the observer — the property is then the authoritative source.
- *
- * Reading markdown from light-DOM text is deprecated, and 2.0.0 removes it. Set the `markdown` property instead.
  *
  * ### Related files
  *
@@ -141,40 +98,12 @@ class CDSAIChatMarkdown extends LitElement {
   removeHTML = false;
 
   /**
-   * Internal storage for markdown content.
-   * @internal
-   */
-  private _markdown = '';
-
-  /**
-   * Flag to temporarily allow internal markdown updates without marking as explicitly set.
-   * @internal
-   */
-  private isInternalMarkdownUpdate = false;
-
-  /**
-   * Direct markdown source input.
-   *
-   * Set the source here. Writing it as the element's text content works on 1.x but is deprecated,
-   * and 2.0.0 reads only this property.
+   * Markdown source. Set it as the `markdown` attribute for static source, or
+   * as the property for source that changes. The element ignores its text
+   * content.
    */
   @property({ type: String })
-  get markdown(): string {
-    return this._markdown;
-  }
-  set markdown(value: string) {
-    const oldValue = this._markdown;
-    this._markdown = value;
-
-    // Track that markdown was explicitly set (not from Light DOM adoption)
-    // Only mark as explicitly set if this is NOT an internal update
-    if (!this.isInternalMarkdownUpdate) {
-      this.markdownPropertyExplicitlySet = true;
-      this.stopObservingLightDom();
-    }
-
-    this.requestUpdate('markdown', oldValue);
-  }
+  markdown = '';
 
   /**
    * If you are actively streaming, setting this to true can help prevent needless UI thrashing when writing
@@ -388,27 +317,6 @@ class CDSAIChatMarkdown extends LitElement {
 
   private connectedOwners: HTMLElement[] = [];
 
-  /**
-   * Tracks whether the markdown property has been explicitly set by the user.
-   * When false, the component will monitor Light DOM changes.
-   * @internal
-   */
-  private markdownPropertyExplicitlySet = false;
-
-  /**
-   * MutationObserver to monitor Light DOM changes when markdown property isn't explicitly set.
-   * @internal
-   */
-  private lightDomObserver: MutationObserver | null = null;
-
-  /**
-   * Generation counter for Light DOM mutation processing. Incremented when a
-   * mutation is observed and decremented when the resulting microtask
-   * completes. `updateComplete` waits while the counter is non-zero.
-   * @internal
-   */
-  private pendingLightDomMutations = 0;
-
   connectedCallback() {
     const ancestors: Node[] = [this];
     let ancestor: Node | null = this.parentNode;
@@ -463,8 +371,6 @@ class CDSAIChatMarkdown extends LitElement {
       this.setAttribute('phone', '');
     }
 
-    this.adoptLightDomMarkdown();
-
     // Task-list checkbox toggles bubble (composed) out of the rendered
     // `cds-checkbox` elements; one delegated listener forwards them to a
     // consumer `checklist.onToggle`.
@@ -486,7 +392,6 @@ class CDSAIChatMarkdown extends LitElement {
       'cds-checkbox-changed',
       this.handleChecklistToggle as EventListener
     );
-    this.stopObservingLightDom();
     const pending = {};
     this.pendingDisconnect = pending;
     queueMicrotask(() => {
@@ -551,77 +456,6 @@ class CDSAIChatMarkdown extends LitElement {
       checkbox.closest('cds-list-item, li')?.textContent?.trim() ?? '';
     onToggle({ id, label, checked });
   };
-
-  private adoptLightDomMarkdown() {
-    // Backward compatibility: treat static light-DOM text as initial markdown
-    // when the explicit `markdown` property was not provided.
-    if (!this.markdownPropertyExplicitlySet) {
-      const lightDomMarkdown = readLightDomMarkdownSource(this);
-      if (lightDomMarkdown) {
-        // Set markdown without triggering the "explicitly set" flag
-        this.isInternalMarkdownUpdate = true;
-        this.markdown = lightDomMarkdown;
-        this.isInternalMarkdownUpdate = false;
-      }
-
-      // Start observing Light DOM changes only if markdown property wasn't explicitly set
-      this.startObservingLightDom();
-    }
-  }
-
-  private startObservingLightDom() {
-    if (this.lightDomObserver || this.markdownPropertyExplicitlySet) {
-      return;
-    }
-
-    this.lightDomObserver = new MutationObserver((records) => {
-      // Only update from Light DOM if markdown property still hasn't been explicitly set
-      if (!this.markdownPropertyExplicitlySet) {
-        // Mutations that happened entirely inside a portal host (a light-DOM
-        // child with a `slot` attribute) are noise from the consumer's
-        // overrides re-rendering — they don't change the markdown source.
-        const relevant = records.filter(
-          (record) => !isInsidePortalHost(record.target, this)
-        );
-        if (relevant.length === 0) {
-          return;
-        }
-
-        // Process the mutation in a microtask so the DOM has settled. Track
-        // it via a counter so `updateComplete` can await any concurrent
-        // mutations without the fragility of a single-slot promise field.
-        this.pendingLightDomMutations += 1;
-        Promise.resolve()
-          .then(() => {
-            const lightDomMarkdown = readLightDomMarkdownSource(this);
-            if (this.markdown !== lightDomMarkdown) {
-              this.isInternalMarkdownUpdate = true;
-              this.markdown = lightDomMarkdown;
-              this.isInternalMarkdownUpdate = false;
-            }
-          })
-          .finally(() => {
-            this.pendingLightDomMutations -= 1;
-          });
-      } else {
-        // If markdown was explicitly set, stop observing
-        this.stopObservingLightDom();
-      }
-    });
-
-    this.lightDomObserver.observe(this, {
-      childList: true,
-      characterData: true,
-      subtree: true,
-    });
-  }
-
-  private stopObservingLightDom() {
-    if (this.lightDomObserver) {
-      this.lightDomObserver.disconnect();
-      this.lightDomObserver = null;
-    }
-  }
 
   protected willUpdate(changed: PropertyValues<this>) {
     // Handle initial render case: if markdown was set before connectedCallback,
@@ -865,28 +699,6 @@ class CDSAIChatMarkdown extends LitElement {
 
     if (this.renderTask) {
       await this.renderTask;
-    }
-
-    // Drain any in-flight Light DOM mutation microtasks and their resulting
-    // renders. Each iteration yields the event loop so newly enqueued
-    // mutations can settle; the counter goes back to zero once everything
-    // has flushed.
-    while (this.pendingLightDomMutations > 0) {
-      await Promise.resolve();
-
-      const postMutationFlush = (
-        this.scheduleRender as {
-          flush?: () => Promise<void> | void;
-        }
-      ).flush?.();
-
-      if (postMutationFlush instanceof Promise) {
-        await postMutationFlush;
-      }
-
-      if (this.renderTask) {
-        await this.renderTask;
-      }
     }
 
     return result;
