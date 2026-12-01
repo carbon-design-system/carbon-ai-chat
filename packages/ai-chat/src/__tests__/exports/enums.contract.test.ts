@@ -150,10 +150,7 @@ pinMembers('CornersType', {
 });
 
 // @covers export.aiChatEntry.BusEventType
-// CLOSE_PANEL_BUTTON_TOGGLED is never fired (MAIN-NOTES M24); only the
-// export is pinned.
 pinMembers('BusEventType', {
-  CLOSE_PANEL_BUTTON_TOGGLED: 'closePanelButton:toggled',
   PRE_RECEIVE: 'pre:receive',
   RECEIVE: 'receive',
   PRE_SEND: 'pre:send',
@@ -214,13 +211,10 @@ pinMembers('MessageSendSource', {
   HOME_SCREEN_INPUT: 'homeScreenInput',
   OPTION_BUTTON: 'optionButton',
   OPTION_DROP_DOWN: 'optionDropDown',
-  HISTORY_UPDATE: 'historyUpdate',
   INSTANCE_SEND: 'instanceSend',
   POST_BACK_BUTTON: 'postBackButton',
   HOME_SCREEN_STARTER: 'homeScreenStarter',
   WELCOME_REQUEST: 'welcomeRequest',
-  EVENT: 'event',
-  OTHER: 'other',
 });
 
 // @covers export.aiChatEntry.ViewChangeReason

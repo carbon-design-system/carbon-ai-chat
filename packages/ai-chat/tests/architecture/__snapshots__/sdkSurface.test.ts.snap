@@ -2,7 +2,6 @@
 
 exports[`reports every type and field the SDK entry reaches 1`] = `
 "enum BusEventType (src/types/events/eventBusTypes.ts)
-  CLOSE_PANEL_BUTTON_TOGGLED = 'closePanelButton:toggled'
   PRE_RECEIVE = 'pre:receive'
   RECEIVE = 'receive'
   PRE_SEND = 'pre:send'
@@ -112,13 +111,10 @@ enum MessageSendSource (src/types/events/eventBusTypes.ts)
   HOME_SCREEN_INPUT = 'homeScreenInput'
   OPTION_BUTTON = 'optionButton'
   OPTION_DROP_DOWN = 'optionDropDown'
-  HISTORY_UPDATE = 'historyUpdate'
   INSTANCE_SEND = 'instanceSend'
   POST_BACK_BUTTON = 'postBackButton'
   HOME_SCREEN_STARTER = 'homeScreenStarter'
   WELCOME_REQUEST = 'welcomeRequest'
-  EVENT = 'event'
-  OTHER = 'other'
 
 enum MessageState (src/types/config/MessagingConfig.ts)
   STREAMING = 'streaming'

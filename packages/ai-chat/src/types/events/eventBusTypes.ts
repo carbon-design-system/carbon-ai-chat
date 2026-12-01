@@ -33,14 +33,6 @@ import { MessageState } from '../config/MessagingConfig';
  */
 export enum BusEventType {
   /**
-   * When a panel has been closed.
-   *
-   * @deprecated The chat never fires this event. Listen for {@link BusEventType.CUSTOM_PANEL_CLOSE} or
-   * {@link BusEventType.WORKSPACE_CLOSE} instead. Removed in 2.0.0.
-   */
-  CLOSE_PANEL_BUTTON_TOGGLED = 'closePanelButton:toggled',
-
-  /**
    * Fired before a message is received. Can take mutations to the message.
    */
   PRE_RECEIVE = 'pre:receive',
@@ -310,13 +302,6 @@ export enum MessageSendSource {
   OPTION_DROP_DOWN = 'optionDropDown',
 
   /**
-   * The message was sent as an event history update.
-   *
-   * @deprecated The chat never sends with this source. Removed in 2.0.0.
-   */
-  HISTORY_UPDATE = 'historyUpdate',
-
-  /**
    * Your code called `instance.messaging.send`.
    */
   INSTANCE_SEND = 'instanceSend',
@@ -335,20 +320,6 @@ export enum MessageSendSource {
    * A default request for the welcome message was made.
    */
   WELCOME_REQUEST = 'welcomeRequest',
-
-  /**
-   * This is used for message events.
-   *
-   * @deprecated The chat never sends with this source. Removed in 2.0.0.
-   */
-  EVENT = 'event',
-
-  /**
-   * Some other source.
-   *
-   * @deprecated The chat never sends with this source. Removed in 2.0.0.
-   */
-  OTHER = 'other',
 }
 
 /**
@@ -361,16 +332,6 @@ export interface BusEvent {
    * The type of this event.
    */
   type: BusEventType;
-}
-
-/**
- * @deprecated The chat never fires {@link BusEventType.CLOSE_PANEL_BUTTON_TOGGLED}. Listen for
- * {@link BusEventType.CUSTOM_PANEL_CLOSE} or {@link BusEventType.WORKSPACE_CLOSE} instead. Removed in 2.0.0.
- *
- * @category Events
- */
-export interface BusEventClosePanelButtonClicked extends BusEvent {
-  type: BusEventType.CLOSE_PANEL_BUTTON_TOGGLED;
 }
 
 /**

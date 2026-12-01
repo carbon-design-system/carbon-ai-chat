@@ -92,7 +92,6 @@ export {
   type BusEventHumanAgentSend,
   type BusEventChatReady,
   type BusEventChunkUserDefinedResponse,
-  type BusEventClosePanelButtonClicked,
   type BusEventCustomFooterSlot,
   type BusEventCustomRequestFooterSlot,
   type BusEventCustomPanelClose,
