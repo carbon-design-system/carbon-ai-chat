@@ -61,7 +61,7 @@ describe('defineCustomElement', () => {
     expect(customElements.get(name)).to.equal(Example);
   });
 
-  it('registers into an injected registry without defining a global tag', () => {
+  it("accepts another window's global registry without defining a local tag", () => {
     const iframe = document.createElement('iframe');
     document.body.append(iframe);
     try {
@@ -97,6 +97,7 @@ describe('defineCustomElement', () => {
     expect(warnings).to.have.length(1);
     expect(warnings[0][0]).to.include(name);
     expect(warnings[0][0]).to.include('@carbon/ai-chat-components');
+    expect(warnings[0][0]).to.include('build-time prefix commands');
   });
 
   it('returns and registers a subclass when a constructor needs an alias', () => {
