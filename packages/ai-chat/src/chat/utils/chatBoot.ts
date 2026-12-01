@@ -179,6 +179,8 @@ export async function initServiceManagerAndInstance(options: {
     subscribe: serviceManager.publicStateService.subscribe,
     select: serviceManager.publicStateService.select,
   };
+  // Lets closing the error panel clear only the catastrophic flag that opening it set.
+  let catastrophicErrorSetByPanel = false;
   const instance: ChatInstance = {
     state,
     on: (handlers: TypeAndHandler | TypeAndHandler[]) => {
@@ -324,15 +326,31 @@ export async function initServiceManagerAndInstance(options: {
     ) => {
       debugLog('Called instance.updateCatastrophicPanel');
 
-      if (
-        panelState.isOpen &&
-        serviceManager.store.getState().catastrophicErrorType !== true
-      ) {
+      const { catastrophicErrorType, catastrophicErrorPanelState } =
+        serviceManager.store.getState();
+      const panelIsOpen = Boolean(catastrophicErrorPanelState?.isOpen);
+      if (panelState.isOpen && catastrophicErrorType !== true) {
         serviceManager.store.dispatch({
           type: 'SET_APP_STATE_VALUE',
           key: 'catastrophicErrorType',
           value: true,
         });
+        catastrophicErrorSetByPanel = true;
+      } else if (panelState.isOpen && !panelIsOpen) {
+        // A render crash set the flag first, so it stays after this panel closes.
+        catastrophicErrorSetByPanel = false;
+      } else if (
+        panelState.isOpen === false &&
+        panelIsOpen &&
+        catastrophicErrorSetByPanel
+      ) {
+        // Otherwise the loading panel stays hidden until a restart.
+        serviceManager.store.dispatch({
+          type: 'SET_APP_STATE_VALUE',
+          key: 'catastrophicErrorType',
+          value: undefined,
+        });
+        catastrophicErrorSetByPanel = false;
       }
 
       serviceManager.store.dispatch(
