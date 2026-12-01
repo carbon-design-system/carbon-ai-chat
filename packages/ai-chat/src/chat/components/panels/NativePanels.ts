@@ -18,8 +18,6 @@ import '@carbon/web-components/es/components/button/index.js';
 import type CDSButton from '@carbon/web-components/es/components/button/button.js';
 import { BUTTON_KIND } from '@carbon/web-components/es/components/button/defs.js';
 import { NativeChatView } from '../shared/NativeChatView';
-import '../header/chat-header';
-import type HeaderView from '../header/chat-header';
 import './native/DisclaimerBody';
 import type DisclaimerBody from './native/DisclaimerBody';
 import './native/ConfirmationBody';
@@ -122,8 +120,6 @@ class NativePanels extends NativeChatView {
   @property({ attribute: false }) inputs?: PanelViewInputs;
   @property({ attribute: false }) callbacks?: PanelCompositionCallbacks;
   @property({ attribute: false }) hosts?: ExtensionHosts;
-  @property({ attribute: false })
-  transformHeaderIcon?: HeaderView['transformIcon'];
   @property({ attribute: false }) onTargetsReady?: () => void;
 
   private language: PanelLanguage;

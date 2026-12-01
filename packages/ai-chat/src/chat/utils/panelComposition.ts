@@ -58,9 +58,7 @@ interface PanelCompositionCallbacks {
   onPanelOpenEnd(event: CustomEvent): void;
   onPanelCloseStart(event: CustomEvent): void;
   onPanelCloseEnd(isPanel: boolean): void;
-  onClose(): void;
   onRestart(): void;
-  onToggleHomeScreen(): void;
   onAcceptDisclaimer(): void;
   answerPrompt(id: string, choice: PromptChoice): void;
   fireCustomPanelEvent(type: CustomPanelEventType): void;
