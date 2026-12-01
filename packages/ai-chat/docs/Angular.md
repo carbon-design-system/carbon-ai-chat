@@ -4,9 +4,9 @@ title: Using with Angular
 
 ## Overview
 
-Angular renders the Carbon AI Chat web components directly. The [web component guide](./WebComponent.md) is your main reference. Its setup, configuration, {@link ChatInstance} API, and customization all apply unchanged. This page covers only the Angular-specific wiring: registering the custom elements, and switching to the `es-custom` build if you use `carbon-angular-components`.
+Angular renders the Carbon AI Chat web components directly. The [web component guide](./WebComponent.md) is your main reference. Its setup, config, {@link ChatInstance} API, and customization all apply. This page covers only what Angular adds: how to use the custom elements in a component, and how to run the chat under your own tag prefix if you also use `carbon-components-angular`.
 
-> **Note**: This page covers only what's specific to Angular. For theming, layout, slotting your own content, and the rest of the shared configuration, see [UI customization](./Customization.md).
+> **Note**: For theming, layout, slots, and other shared settings, see [UI customization](./Customization.md).
 
 ## Installation
 
@@ -26,7 +26,7 @@ yarn add @carbon/ai-chat
 
 ## Basic example
 
-Register the custom elements with `CUSTOM_ELEMENTS_SCHEMA`, then import the web component and use it in your template. Because Angular attribute binding only passes strings, set complex configuration — objects, arrays, functions — as element properties through a `ViewChild`, and set `onBeforeRender` the same way to capture the {@link ChatInstance}:
+Add `CUSTOM_ELEMENTS_SCHEMA` so Angular accepts the chat's tags. Then import the web component and use it in your template. An Angular attribute binding passes only strings. So set objects, arrays, and functions as element properties through a `ViewChild`. Set `onBeforeRender` the same way to capture the {@link ChatInstance}:
 
 ```typescript
 import {
@@ -56,27 +56,86 @@ export class AppComponent {
 }
 ```
 
-This example uses the `cds-aichat-container` float layout. For custom sizing, use `cds-aichat-custom-element` ({@link CdsAiChatCustomElementAttributes}). Everything else works just as the [web component guide](./WebComponent.md) describes: configuration options, the {@link ChatInstance} API, and response rendering.
+This example uses the `cds-aichat-container` float layout. For custom sizing, use `cds-aichat-custom-element` ({@link CdsAiChatCustomElementAttributes}). Config options, the {@link ChatInstance} API, and response rendering work as the [web component guide](./WebComponent.md) describes.
 
-## Using alongside carbon-angular-components
+## Use your own prefix alongside carbon-components-angular
 
-`@carbon/ai-chat` builds on `@carbon/web-components`. When you also use `carbon-angular-components`, the shared `cds-` web-component names collide in the browser's custom-element registry. To avoid the clash, import from the `es-custom` build. It registers every component under a `cds-custom-` prefix:
+`carbon-components-angular` renders its components under Carbon's `cds-*` tag names, such as `<cds-checkbox>`. The chat registers Carbon web components under the same names. On a page with both, the browser upgrades the Angular elements into the chat's web components. To avoid the clash, make a copy of the chat that uses your own tag prefix.
+
+### Generate the prefixed build
+
+`@carbon/ai-chat` ships a command that copies the chat, its parts, and Carbon's web components into one folder in your project. Every tag in the copy uses your prefix:
+
+```sh
+# Run from your Angular project root. `acme` is a placeholder; choose your own prefix.
+# Replaces ./vendor/ai-chat-acme and everything in it.
+npx -p @carbon/ai-chat create-ai-chat-prefixed-build --prefix acme --out ./vendor/ai-chat-acme
+```
+
+- The prefix uses lowercase letters, digits, and hyphens, and starts with a letter. The command rejects `cds` and any prefix that starts with `cds-`.
+- The copied files import React, Lit, and other packages. Install them as direct dependencies of your project. If the output folder can't reach one, the command stops and names the package and version to install.
+- Renaming only the host tag doesn't help. The chat still renders Carbon's `cds-*` elements inside itself, so the whole tree needs the new prefix.
+
+### Keep the generated folder current
+
+Rerun the command after each `@carbon/ai-chat` upgrade. Choose one workflow:
+
+| Workflow | Setup | Trade-off |
+| --- | --- | --- |
+| Regenerate on install | Run the command from a `postinstall` script, and add `/vendor/` to `.gitignore`. | The copy always matches the installed version. Each install runs the command. |
+| Commit the folder | Run the command, then commit `vendor/`. After each upgrade, run it again and commit the result. | Installs and builds don't run the command. If you skip a rerun, the copy stays on the old version. |
+
+For the first workflow, call the command by name in `package.json`. npm puts installed commands on the path for scripts:
+
+```json
+{
+  "scripts": {
+    "postinstall": "create-ai-chat-prefixed-build --prefix acme --out ./vendor/ai-chat-acme"
+  }
+}
+```
+
+### Import the prefixed chat
+
+Import the container entry from the generated folder, and use the prefixed tag in your template. The file name keeps `cds-aichat-container`; only the registered tag changes:
 
 ```typescript
 import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import '@carbon/ai-chat/dist/es-custom/web-components/cds-aichat-container/index.js';
+// This file is in src/app/, and the generated folder is at the project root.
+import '../../vendor/ai-chat-acme/ai-chat/web-components/cds-aichat-container/index.js';
 
 @Component({
   selector: 'app-root',
-  template: `<cds-custom-aichat-container></cds-custom-aichat-container>`,
+  template: `<acme-aichat-container></acme-aichat-container>`,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class AppComponent {}
 ```
 
-The components, properties, and types match the regular build. Only the import paths and the `cds-custom-aichat-*` tag names change. Types come from `@carbon/ai-chat/es-custom`.
+Import the chat's types and values from the generated `ai-chat/aiChatEntry.js`, not from `@carbon/ai-chat`. A value import from `@carbon/ai-chat` also loads the default build. In a dev server, that registers `<cds-aichat-container>` again and adds a second copy of the chat:
+
+```typescript
+// Relative to src/app/, like the import above.
+import {
+  type ChatInstance,
+  MessageResponseTypes,
+} from '../../vendor/ai-chat-acme/ai-chat/aiChatEntry.js';
+```
+
+Set properties and capture the {@link ChatInstance} through a `ViewChild`, as in the [basic example](#basic-example).
+
+### What the prefix changes
+
+| Takes your prefix | Stays the same |
+| --- | --- |
+| Tag names: `<cds-aichat-container>` becomes `<acme-aichat-container>`. | File names inside the generated folder. |
+| DOM event names: `cds-aichat-…` becomes `acme-aichat-…`. | Properties, methods, and types. |
+| Carbon class names: `cds--btn` becomes `acme--btn`. | `--cds-*` theme tokens. Keep your app's usual Carbon theme. |
+
+> **Note**: 2.0.0 removed the `es-custom` build, a copy of the chat with a fixed `cds-custom-` prefix. The command doesn't accept that prefix, so choose your own and update any `cds-custom-aichat-*` tags and selectors.
 
 ## Related
 
 - [Using as a Web component](./WebComponent.md) — the main guide; everything here builds on it.
 - [UI customization](./Customization.md) — theming, layout, and other configuration.
+- [Angular example](https://github.com/carbon-design-system/carbon-ai-chat/tree/next/examples/web-components/frameworks-angular): a runnable app with the prefixed chat beside `carbon-components-angular`.
