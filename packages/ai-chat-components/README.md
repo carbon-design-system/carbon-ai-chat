@@ -16,6 +16,10 @@ yarn add @carbon/ai-chat-components
 
 This will install the package that contains both the web component and React versions of the chat components.
 
+## Migrating to 2.0
+
+See the [2.0 migration guide](docs/guides/v2-migration.md).
+
 ## Storybook
 
 The available AI Chat components are viewable in our storybooks
