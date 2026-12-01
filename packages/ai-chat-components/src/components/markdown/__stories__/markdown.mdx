@@ -47,7 +47,7 @@ Here is a **formatted** answer with a link to the [docs](https://carbondesignsys
 
 ### Using slotted content (alternative)
 
-> **Deprecated:** Writing markdown as the element's text is deprecated, and 2.0.0 reads only the `markdown` property. On 1.x it works as before. Set the `markdown` property instead. In React, the `Markdown` wrapper already passes its string children as the `markdown` property, so React text children are not affected.
+> **Deprecated:** Writing markdown as the element's text is deprecated, and 2.0.0 reads only the `markdown` property. On 1.x it works as before. Set the `markdown` property instead. In React, the `Markdown` wrapper passes a single string child as the `markdown` property, so that keeps working. Mixed children, such as `Hello {name}`, reach the element as text and stop rendering in 2.0.0. Pass one string instead, such as `markdown={`Hello ${name}`}`.
 
 You can also provide markdown via slotted content, though the attribute-based approach is recommended for better performance, especially when streaming content:
 
