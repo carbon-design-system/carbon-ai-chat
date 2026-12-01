@@ -42,6 +42,25 @@ const HANDLER_NOT_FUNCTION = 'The event handler is not a function.';
  */
 const QUEUED_FIRE_TIMEOUT_MS = 10_000;
 
+/**
+ * How long required cleanup, such as destroy, waits for all the handlers of one event before it goes on without them.
+ */
+const REQUIRED_CLEANUP_TIMEOUT_MS = 5_000;
+
+/** What a gate's pre event decided: go ahead, stop by choice, or stop because a handler failed. */
+type GateOutcome =
+  | { kind: 'accepted' }
+  | { kind: 'canceled' }
+  | { kind: 'failed'; error: unknown };
+
+/** How an event fired during required cleanup ended. Cleanup goes on after each of them. */
+type CleanupOutcome = 'settled' | 'failed' | 'timedOut';
+
+/**
+ * Marks the cleanup timer winning its race. A private value, so nothing a handler rejects with can look like it.
+ */
+const CLEANUP_TIMED_OUT = Symbol('cleanupTimedOut');
+
 const noop = () => {
   /* intentionally empty */
 };
@@ -146,6 +165,113 @@ class EventBus {
     }
 
     logEvent('After fire', busEvent);
+  }
+
+  /**
+   * Fires a pre event and reports what its handlers decided. Handlers run as {@link fire} runs them: in order, each
+   * awaited, queued behind an earlier fire of the same type. `cancel` is read once, after the last handler settles,
+   * so a handler may set it after an `await`.
+   *
+   * A throw or rejection skips the later handlers and gives `failed` with the thrown value itself. The gate logs that
+   * failure, so callers don't log it again. A fire that `isCurrent` reports stale, before or after the handlers run,
+   * gives `canceled`.
+   *
+   * @param busEvent The pre event. Handlers may set its `cancel`.
+   * @param instance The instance passed to the handlers.
+   * @param isCurrent Reports whether the action the event belongs to is still wanted.
+   */
+  async gate<T extends BusEvent & { cancel?: boolean }>(
+    busEvent: T,
+    instance: ChatInstance,
+    isCurrent?: () => boolean
+  ): Promise<GateOutcome> {
+    try {
+      await this.fire(busEvent, instance, isCurrent);
+    } catch (error) {
+      consoleError(
+        `A handler for "${busEvent.type}" failed, so the chat stopped the action.`,
+        error
+      );
+      return { kind: 'failed', error };
+    }
+    if (busEvent.cancel || (isCurrent && !isCurrent())) {
+      return { kind: 'canceled' };
+    }
+    return { kind: 'accepted' };
+  }
+
+  /**
+   * Fires a notice. Every handler runs now, in registration order, and nothing waits for one that returns a Promise.
+   * A handler that throws or rejects is logged, and the others still run.
+   *
+   * @param busEvent A single event.
+   * @param instance The instance passed to the handlers.
+   */
+  notify<T extends BusEvent>(busEvent: T, instance: ChatInstance) {
+    logEvent('Before fire', busEvent);
+    const { type } = busEvent;
+    const report = (error: unknown) => {
+      consoleError(
+        `A handler for "${type}" failed. The chat logged the error and went on.`,
+        error
+      );
+    };
+    // Copy the array in case it's modified by an event handler.
+    const handlersCopy = this.handlersByType.get(type)?.slice() ?? [];
+    handlersCopy.forEach((handler) => {
+      try {
+        const result = handler(busEvent, instance);
+        if (typeof (result as PromiseLike<unknown>)?.then === 'function') {
+          Promise.resolve(result).catch(report);
+        }
+      } catch (error) {
+        report(error);
+      }
+    });
+    logEvent('After fire', busEvent);
+  }
+
+  /**
+   * Fires a pre event during cleanup the chat must finish, such as destroy. Handlers can still set the event's
+   * payload, but `cancel` is never read, and the wait for all the handlers together ends after
+   * `REQUIRED_CLEANUP_TIMEOUT_MS`. A failure or a timeout is logged once, and the caller goes on either way. Edits a
+   * handler makes after the timeout are too late to be used.
+   *
+   * @param busEvent The pre event.
+   * @param instance The instance passed to the handlers.
+   */
+  async gateForCleanup<T extends BusEvent>(
+    busEvent: T,
+    instance: ChatInstance
+  ): Promise<CleanupOutcome> {
+    const { type } = busEvent;
+    let timer: ReturnType<typeof setTimeout>;
+    const timedOut = new Promise<typeof CLEANUP_TIMED_OUT>((resolve) => {
+      timer = setTimeout(
+        () => resolve(CLEANUP_TIMED_OUT),
+        REQUIRED_CLEANUP_TIMEOUT_MS
+      );
+    });
+    const fired = this.fire(busEvent, instance);
+    // A failure after the timeout has nobody left to tell; the timeout was already logged.
+    fired.catch(noop);
+    try {
+      if ((await Promise.race([fired, timedOut])) === CLEANUP_TIMED_OUT) {
+        consoleError(
+          `The handlers for "${type}" didn't settle within ${REQUIRED_CLEANUP_TIMEOUT_MS / 1000} seconds, so the chat went on with its cleanup without them.`
+        );
+        return 'timedOut';
+      }
+      return 'settled';
+    } catch (error) {
+      consoleError(
+        `A handler for "${type}" failed. The chat can't stop this cleanup, so it logged the error and went on.`,
+        error
+      );
+      return 'failed';
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   /**
