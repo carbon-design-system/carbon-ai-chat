@@ -220,7 +220,9 @@ function installDomMocks() {
   // listener outside a shadow tree sees the node inside it, where browsers and
   // jsdom give the host in the listener's own tree. React's delegated handlers
   // then find no component for a click inside a Carbon element's shadow root.
-  // Retarget against the current target, as the DOM standard does.
+  // Retarget against the current target, as the DOM standard does. After
+  // dispatch it returns the original target; browsers clear a shadow-tree
+  // target to null there, and no test reads it then.
   const eventTarget = Object.getOwnPropertyDescriptor(
     Event.prototype,
     'target'
@@ -265,10 +267,15 @@ function installDomMocks() {
     // happy-dom 21 builds an event's path from parent nodes alone, so an event
     // on a slotted node skips its slot and the host's shadow tree, where
     // Carbon's dropdown listens for clicks on its items. Its dispatch reads
-    // this path, so step to a node's assigned slot first, as browsers do.
+    // this path, so step to a node's assigned slot first, as browsers do. A
+    // non-composed event stops only at the shadow root its target is in.
+    // happy-dom's document is not an instance of the global Document, so the
+    // step to the window checks the node type.
     Event.prototype.composedPath = function (this: Event): EventTarget[] {
       const path: EventTarget[] = [];
-      let node = eventTarget.get.call(this) as EventTarget | null;
+      const origin = eventTarget.get.call(this) as EventTarget | null;
+      const originRoot = origin instanceof Node ? origin.getRootNode() : null;
+      let node = origin;
       while (node) {
         path.push(node);
         if (!(node instanceof Node)) {
@@ -279,10 +286,16 @@ function installDomMocks() {
           node = slot;
         } else if (node.parentNode) {
           node = node.parentNode;
-        } else if (this.composed && node instanceof ShadowRoot) {
+        } else if (
+          node instanceof ShadowRoot &&
+          (this.composed || node !== originRoot)
+        ) {
           node = node.host;
-        } else if (node instanceof Document && this.type !== 'load') {
-          node = node.defaultView;
+        } else if (
+          node.nodeType === Node.DOCUMENT_NODE &&
+          this.type !== 'load'
+        ) {
+          node = (node as Document).defaultView;
         } else {
           node = null;
         }
@@ -295,6 +308,7 @@ function installDomMocks() {
   // are then assigned to it, as when Lit first renders a host's shadow tree.
   // Browsers signal that slot, and Carbon's date picker builds its calendar
   // only on that event. Signal each inserted shadow-tree slot that has nodes.
+  // A slot moved within its tree is signalled too, where browsers stay quiet.
   if ((globalThis as any).happyDOM) {
     for (const method of ['appendChild', 'insertBefore'] as const) {
       const original = Node.prototype[method] as (
