@@ -11,8 +11,7 @@
  * Miscellaneous utilities that don't fit anywhere else.
  */
 
-import { FileUpload } from '../../types/config/ServiceDeskConfig';
-import { FileStatusValue, WA_CONSOLE_PREFIX } from './constants';
+import { WA_CONSOLE_PREFIX } from './constants';
 import { OnErrorData, OnErrorType } from '../../types/config/ErrorConfig';
 
 /**
@@ -119,14 +118,6 @@ function getResponsiveElementPaddingValue(baseHeight = 180) {
 }
 
 /**
- * Indicates if the given file is valid for uploading. The file must still be in the edit step and it must not
- * contain an error.
- */
-function isValidForUpload(upload: FileUpload) {
-  return upload.status === FileStatusValue.EDIT && !upload.isError;
-}
-
-/**
  * Calls the given onError function.
  */
 function callOnError(onError: (data: OnErrorData) => void, data: OnErrorData) {
@@ -150,6 +141,5 @@ export {
   consoleLog,
   isEnableDebugLog,
   getResponsiveElementPaddingValue,
-  isValidForUpload,
   callOnError,
 };

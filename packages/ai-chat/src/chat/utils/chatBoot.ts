@@ -75,7 +75,7 @@ import { createMountViewState } from '../state/initialState';
  * the rest of the boot pipeline free from null checks for optional config
  * branches. Callers can override any of these via the incoming partial config.
  */
-export const DEFAULT_PUBLIC_CONFIG: Partial<PublicConfig> = {
+const DEFAULT_PUBLIC_CONFIG: Partial<PublicConfig> = {
   assistantName: 'watsonx',
   openChatByDefault: false,
   shouldTakeFocusIfOpensAutomatically: true,
