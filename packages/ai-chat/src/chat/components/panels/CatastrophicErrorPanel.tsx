@@ -7,7 +7,7 @@
  *  @license
  */
 
-import React, { useMemo } from 'react';
+import React, { forwardRef, useImperativeHandle, useMemo, useRef } from 'react';
 import Restart16 from '@carbon/icons/es/restart/16.js';
 import cx from 'classnames';
 
@@ -21,9 +21,17 @@ import { useCarbonTheme } from '../../hooks/useCarbonTheme';
 import { carbonIconToReact } from '../../utils/carbonIcon';
 import { LanguagePack } from '../../../types/config/LanguagePack';
 import { AppState } from '../../../types/state/AppState';
+import type { HasRequestFocus } from '../../../types/utilities/HasRequestFocus';
+import { useAriaAnnouncer } from '../../hooks/useAriaAnnouncer';
 import { useIntl } from '../../hooks/useIntl';
 import { useSelector } from '../../hooks/useSelector';
+import { waitForMarkdownElements } from '../../services/ariaAnnouncer';
 import { shallowEqual } from '../../store/appStore';
+import {
+  doFocus,
+  focusOnFirstFocusableElement,
+  nodeToText,
+} from '../../utils/domUtils';
 
 interface CatastrophicErrorPanelProps {
   title?: string;
@@ -32,13 +40,25 @@ interface CatastrophicErrorPanelProps {
   hideRetryButton?: boolean;
 }
 
-const CatastrophicErrorPanel = ({
-  title,
-  bodyText,
-  onRestart,
-  hideRetryButton,
-}: CatastrophicErrorPanelProps) => {
+interface CatastrophicErrorPanelHandle extends HasRequestFocus {
+  /**
+   * Announces the error title and body, as rendered, through the assertive live region.
+   */
+  announceError: () => Promise<void>;
+}
+
+const CatastrophicErrorPanel = forwardRef<
+  CatastrophicErrorPanelHandle,
+  CatastrophicErrorPanelProps
+>(function CatastrophicErrorPanel(
+  { title, bodyText, onRestart, hideRetryButton },
+  ref
+) {
   const intl = useIntl();
+  const announce = useAriaAnnouncer();
+  const headingRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const retryRef = useRef<HTMLElement>(null);
   const { isDarkTheme } = useCarbonTheme();
   const languagePack = useSelector(
     (state: AppState) => ({
@@ -67,6 +87,31 @@ const CatastrophicErrorPanel = ({
   );
 
   const Restart = carbonIconToReact(Restart16);
+  const showRetryButton = !hideRetryButton && Boolean(onRestart);
+
+  useImperativeHandle(ref, () => ({
+    requestFocus: () => {
+      // Without a focusable retry button the panel has no control, so the heading takes focus instead.
+      if (retryRef.current && focusOnFirstFocusableElement(retryRef.current)) {
+        return true;
+      }
+      if (headingRef.current) {
+        doFocus(headingRef.current);
+        return true;
+      }
+      return false;
+    },
+    announceError: async () => {
+      if (!headingRef.current || !bodyRef.current) {
+        return;
+      }
+      await waitForMarkdownElements(bodyRef.current);
+      const parts: string[] = [];
+      nodeToText(headingRef.current, parts);
+      nodeToText(bodyRef.current, parts);
+      announce?.({ messageText: parts.join(' '), assertive: true });
+    },
+  }));
 
   return (
     <div
@@ -76,14 +121,20 @@ const CatastrophicErrorPanel = ({
       )}>
       <div className="cds-aichat--catastrophic-error__error-text-container">
         <ErrorMessage theme={isDarkTheme ? 'dark' : 'light'} />
-        <div className="cds-aichat--catastrophic-error__error-heading">
+        <div
+          ref={headingRef}
+          className="cds-aichat--catastrophic-error__error-heading"
+          tabIndex={-1}>
           {errorTitle}
         </div>
-        <div className="cds-aichat--catastrophic-error__error-body">
+        <div
+          ref={bodyRef}
+          className="cds-aichat--catastrophic-error__error-body">
           <MarkdownWithDefaults text={errorBodyText} highlight={true} />
         </div>
-        {!hideRetryButton && onRestart && (
+        {showRetryButton && (
           <ChatButton
+            ref={retryRef}
             className="cds-aichat--catastrophic-error__restart-button"
             kind={CHAT_BUTTON_KIND.TERTIARY}
             size={CHAT_BUTTON_SIZE.SMALL}
@@ -95,6 +146,7 @@ const CatastrophicErrorPanel = ({
       </div>
     </div>
   );
-};
+});
 
 export default CatastrophicErrorPanel;
+export type { CatastrophicErrorPanelHandle };

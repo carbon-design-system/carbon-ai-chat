@@ -106,6 +106,7 @@ import type { PublicChatState } from '../types/instance/PublicChatState';
 import type { AutoScrollOptions } from '../types/utilities/HasDoAutoScroll';
 import type { MainWindowFunctions } from '../types/utilities/MainWindowFunctions';
 import { HasRequestFocus } from '../types/utilities/HasRequestFocus';
+import type { CatastrophicErrorPanelHandle } from './components/panels/CatastrophicErrorPanel';
 import { MessageSendSource, BusEventType } from '../types/events/eventBusTypes';
 import type { JSONContent } from '@tiptap/core';
 import { CarbonTheme } from '../types/config/CarbonTheme';
@@ -160,6 +161,8 @@ const selectCatastrophicErrorType = (state: AppState) =>
   state.catastrophicErrorType;
 const selectCatastrophicErrorPanelState = (state: AppState) =>
   state.catastrophicErrorPanelState;
+const selectCatastrophicErrorPanelIsOpen = (state: AppState) =>
+  Boolean(state.catastrophicErrorPanelState?.isOpen);
 const selectIFramePanelState = (state: AppState) => state.iFramePanelState;
 const selectViewSourcePanelState = (state: AppState) =>
   state.viewSourcePanelState;
@@ -216,6 +219,9 @@ function AppShell({
   const allMessageItemsByID = useSelector(selectAllMessageItemsByID);
   const allMessagesByID = useSelector(selectAllMessagesByID);
   const catastrophicErrorType = useSelector(selectCatastrophicErrorType);
+  const catastrophicErrorPanelIsOpen = useSelector(
+    selectCatastrophicErrorPanelIsOpen
+  );
   const catastrophicErrorPanelState = useSelector(
     selectCatastrophicErrorPanelState
   );
@@ -257,6 +263,9 @@ function AppShell({
     useState<HumanAgentConfirmation | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const animationContainerRef = useRef<HTMLElement | null>(null);
+  const catastrophicErrorPanelRef = useRef<CatastrophicErrorPanelHandle | null>(
+    null
+  );
   const disclaimerRef = useRef<CDSButton | null>(null);
   const iframePanelRef = useRef<HasRequestFocus | null>(null);
   const viewSourcePanelRef = useRef<HasRequestFocus | null>(null);
@@ -377,11 +386,13 @@ function AppShell({
   // Focus manager - provides requestFocus function
   const requestFocus = useFocusManager({
     shouldAutoFocus,
+    catastrophicErrorPanelIsOpen,
     showDisclaimer,
     iFramePanelIsOpen: iFramePanelState.isOpen,
     viewSourcePanelIsOpen: viewSourcePanelState.isOpen,
     customPanelIsOpen: customPanelState.isOpen,
     responsePanelIsOpen: responsePanelState.isOpen,
+    catastrophicErrorPanelRef,
     disclaimerRef,
     iframePanelRef,
     viewSourcePanelRef,
@@ -986,6 +997,7 @@ function AppShell({
                 allMessagesByID={allMessagesByID}
                 isInputReadonly={isInputReadonly}
                 catastrophicErrorPanelState={catastrophicErrorPanelState}
+                catastrophicErrorPanelRef={catastrophicErrorPanelRef}
               />
 
               {!customHeaderPresent &&

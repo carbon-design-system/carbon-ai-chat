@@ -19,7 +19,9 @@ import HydrationPanel from './components/panels/HydrationPanel';
 import DisclaimerPanel from './components/panels/DisclaimerPanel';
 import IFramePanel from './components/panels/IFramePanel';
 import ViewSourcePanel from './components/panels/ViewSourcePanel';
-import CatastrophicErrorPanel from './components/panels/CatastrophicErrorPanel';
+import CatastrophicErrorPanel, {
+  type CatastrophicErrorPanelHandle,
+} from './components/panels/CatastrophicErrorPanel';
 import {
   PanelContentErrorBoundary,
   PanelWithFocus,
@@ -78,6 +80,7 @@ interface AppShellPanelsProps extends HasServiceManager {
   allMessagesByID: AppState['allMessagesByID'];
   isInputReadonly: boolean;
   catastrophicErrorPanelState: AppState['catastrophicErrorPanelState'];
+  catastrophicErrorPanelRef: React.RefObject<CatastrophicErrorPanelHandle | null>;
 }
 
 function isCustomPanelConfigOptions(
@@ -129,6 +132,7 @@ export const AppShellPanels = React.memo(function AppShellPanels({
   allMessagesByID,
   isInputReadonly,
   catastrophicErrorPanelState,
+  catastrophicErrorPanelRef,
 }: AppShellPanelsProps) {
   // Only the panel aria labels this host renders — a narrow bag (shallowEqual)
   // so editing an unrelated string doesn't re-render every panel. Bag keys match
@@ -225,9 +229,16 @@ export const AppShellPanels = React.memo(function AppShellPanels({
         aiEnabled={aiEnabled ? true : false}
         priority={100}
         fullWidth={false}
-        showChatHeader={true}>
+        showChatHeader={true}
+        onOpenEnd={(event: CustomEvent) => {
+          onPanelOpenEnd(event);
+          if (!event.detail?.isReactivation) {
+            void catastrophicErrorPanelRef.current?.announceError();
+          }
+        }}>
         <div slot="body" className="cds-aichat--widget--expand-to-fit">
           <CatastrophicErrorPanel
+            ref={catastrophicErrorPanelRef}
             title={catastrophicErrorPanelState?.title}
             bodyText={catastrophicErrorPanelState?.bodyText}
             hideRetryButton={catastrophicErrorPanelState?.hideRetryButton}

@@ -66,11 +66,13 @@ describe('plain hook functions', () => {
     const input = { requestFocus: jest.fn() };
     const options: FocusManagerOptions = {
       shouldAutoFocus: true,
+      catastrophicErrorPanelIsOpen: false,
       showDisclaimer: false,
       iFramePanelIsOpen: true,
       viewSourcePanelIsOpen: false,
       customPanelIsOpen: false,
       responsePanelIsOpen: false,
+      catastrophicErrorPanel: null,
       disclaimer: null,
       iframePanel,
       viewSourcePanel: null,
@@ -84,6 +86,14 @@ describe('plain hook functions', () => {
     requestFocus({ ...options, iFramePanelIsOpen: false });
     expect(input.requestFocus).toHaveBeenCalledTimes(1);
     requestFocus({ ...options, shouldAutoFocus: false });
+    expect(iframePanel.requestFocus).toHaveBeenCalledTimes(1);
+    const catastrophicErrorPanel = { requestFocus: jest.fn() };
+    requestFocus({
+      ...options,
+      catastrophicErrorPanelIsOpen: true,
+      catastrophicErrorPanel,
+    });
+    expect(catastrophicErrorPanel.requestFocus).toHaveBeenCalledTimes(1);
     expect(iframePanel.requestFocus).toHaveBeenCalledTimes(1);
   });
 

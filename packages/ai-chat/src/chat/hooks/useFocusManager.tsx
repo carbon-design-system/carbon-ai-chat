@@ -14,11 +14,13 @@ import type { HasRequestFocus } from '../../types/utilities/HasRequestFocus';
 
 interface UseFocusManagerProps {
   shouldAutoFocus: boolean;
+  catastrophicErrorPanelIsOpen: boolean;
   showDisclaimer: boolean;
   iFramePanelIsOpen: boolean;
   viewSourcePanelIsOpen: boolean;
   customPanelIsOpen: boolean;
   responsePanelIsOpen: boolean;
+  catastrophicErrorPanelRef: React.RefObject<HasRequestFocus | null>;
   disclaimerRef: React.RefObject<CDSButton | null>;
   iframePanelRef: React.RefObject<HasRequestFocus | null>;
   viewSourcePanelRef: React.RefObject<HasRequestFocus | null>;
@@ -33,11 +35,13 @@ interface UseFocusManagerProps {
  */
 export function useFocusManager({
   shouldAutoFocus,
+  catastrophicErrorPanelIsOpen,
   showDisclaimer,
   iFramePanelIsOpen,
   viewSourcePanelIsOpen,
   customPanelIsOpen,
   responsePanelIsOpen,
+  catastrophicErrorPanelRef,
   disclaimerRef,
   iframePanelRef,
   viewSourcePanelRef,
@@ -48,11 +52,13 @@ export function useFocusManager({
   const requestFocus = useCallback(() => {
     requestFocusForTargets({
       shouldAutoFocus,
+      catastrophicErrorPanelIsOpen,
       showDisclaimer,
       iFramePanelIsOpen,
       viewSourcePanelIsOpen,
       customPanelIsOpen,
       responsePanelIsOpen,
+      catastrophicErrorPanel: catastrophicErrorPanelRef.current,
       disclaimer: disclaimerRef.current,
       iframePanel: iframePanelRef.current,
       viewSourcePanel: viewSourcePanelRef.current,
@@ -61,6 +67,8 @@ export function useFocusManager({
       input: inputRef.current,
     });
   }, [
+    catastrophicErrorPanelIsOpen,
+    catastrophicErrorPanelRef,
     customPanelIsOpen,
     customPanelRef,
     disclaimerRef,

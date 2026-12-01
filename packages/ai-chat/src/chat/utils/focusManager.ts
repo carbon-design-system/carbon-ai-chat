@@ -14,11 +14,13 @@ import type { HasRequestFocus } from '../../types/utilities/HasRequestFocus';
 
 export interface FocusManagerOptions {
   shouldAutoFocus: boolean;
+  catastrophicErrorPanelIsOpen: boolean;
   showDisclaimer: boolean;
   iFramePanelIsOpen: boolean;
   viewSourcePanelIsOpen: boolean;
   customPanelIsOpen: boolean;
   responsePanelIsOpen: boolean;
+  catastrophicErrorPanel: HasRequestFocus | null;
   disclaimer: HTMLElement | null;
   iframePanel: HasRequestFocus | null;
   viewSourcePanel: HasRequestFocus | null;
@@ -32,7 +34,9 @@ export function requestFocus(options: FocusManagerOptions): void {
     if (!options.shouldAutoFocus || IS_MOBILE) {
       return;
     }
-    if (options.showDisclaimer) {
+    if (options.catastrophicErrorPanelIsOpen) {
+      options.catastrophicErrorPanel?.requestFocus();
+    } else if (options.showDisclaimer) {
       doFocus(options.disclaimer);
     } else if (options.iFramePanelIsOpen) {
       options.iframePanel?.requestFocus();
