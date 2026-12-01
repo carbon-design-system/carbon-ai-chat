@@ -944,12 +944,7 @@ class MessagesComponent extends PureComponent<MessagesProps, MessagesState> {
         const systemItem = metadata.localMessageItem.item as SystemMessageItem;
         renderMessageArray.push(
           <Fragment key={metadata.messageItemID}>
-            <SystemMessage
-              divider={
-                systemItem.variant === 'divider' ||
-                systemItem.variant === 'date' ||
-                systemItem.variant === 'agent'
-              }>
+            <SystemMessage divider={systemItem.variant === 'divider'}>
               {systemItem.title}
             </SystemMessage>
           </Fragment>

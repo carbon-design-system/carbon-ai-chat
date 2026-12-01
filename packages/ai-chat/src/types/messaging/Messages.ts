@@ -1131,19 +1131,7 @@ interface TextItem<
  * @category Messaging
  * @category SDK
  */
-export type SystemMessageVariant =
-  | 'default'
-  | 'divider'
-  /**
-   * @deprecated Renders the same as `'divider'` (a divider above the text). Use `'divider'`
-   * instead. Will be removed in the next major version.
-   */
-  | 'date'
-  /**
-   * @deprecated Renders the same as `'divider'` (a divider above the text). Use `'divider'`
-   * instead. Will be removed in the next major version.
-   */
-  | 'agent';
+export type SystemMessageVariant = 'default' | 'divider';
 
 /**
  * A system message item that can be returned in a message response. System messages are used for
@@ -1171,7 +1159,7 @@ interface SystemMessageItem<
   /**
    * How the system line is presented when the message renders as a **standalone** system line
    * (response contains only system items): default helper text, or a divider above the text
-   * (`'divider'`, and the deprecated `'agent'` and `'date'`). When system items render **inline**
+   * (`'divider'`). When system items render **inline**
    * inside a bubble, `variant` is ignored and the default inline style is used.
    * @default 'default'
    */
