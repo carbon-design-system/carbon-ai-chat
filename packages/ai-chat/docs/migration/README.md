@@ -4,6 +4,8 @@ Each breaking change in `@carbon/ai-chat` 2.0.0 gets one Markdown file under `2.
 
 This README is for authors. It isn't published.
 
+The hub and topic page titles set the published URLs, such as `Migrating_from_1.x_to_2.0.0.Removed_APIs.html`. Don't retitle them.
+
 ## Add an entry
 
 1. Pick the topic folder. The 16 topics are the `children:` of [../Migration-2.0.0.md](../Migration-2.0.0.md); a folder is the part after `Migration-2.0.0-`. Create the folder if your entry is its first.
@@ -41,7 +43,7 @@ The build fails when:
 - Two items share a `key`, `kind`, and `element`. Each 1.x item belongs to one entry. One key under two kinds, such as a `launcher` config path and a `launcher` slot, is fine.
 - An alias repeats any key or alias in the guide.
 - Two entries in one topic share a title, or a title's anchor clashes with an earlier heading on its page.
-- The body uses `{@include}`, or a `#` or `##` heading.
+- The body uses `{@include}` or `{@includeCode}`, or a `#` or `##` heading.
 - A `{@link}` in the body or a `symbol` replacement names nothing in 2.0.
 
 ### Detection: the worst case wins

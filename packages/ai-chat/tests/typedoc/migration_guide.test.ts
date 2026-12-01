@@ -15,11 +15,16 @@
  */
 
 import {
+  anchorMismatches,
   buildModel,
+  NO_CHANGES,
   renderMap,
-  renderTopicHeader,
+  topicParts,
   validateEntries,
 } from '../../docs/typedoc/migrationGuideCore';
+
+/** The generated Markdown for one entry: its heading, table, and summary. */
+const header = (built: any) => topicParts([built])[0].markdown;
 
 const TOPICS = ['removals', 'events', 'slots', 'theming', 'input'];
 
@@ -262,6 +267,19 @@ describe('validateEntries', () => {
       expect.stringContaining('"## Details"'),
     ]);
   });
+
+  it('rejects an indented ## heading and ignores one inside a longer fence', () => {
+    const errors = errorsFor([
+      entry(
+        data(),
+        'removals',
+        '````md\n```\n## Still fenced\n````\n\n  ## Indented\n'
+      ),
+    ]);
+    expect(errors.map((e) => e.message)).toEqual([
+      expect.stringContaining('"## Indented"'),
+    ]);
+  });
 });
 
 describe('rendering', () => {
@@ -308,14 +326,17 @@ describe('rendering', () => {
   );
 
   it('renders one map row per item', () => {
-    const map = renderMap(model);
+    const map = renderMap(model, new Map([['removals', 'Removed APIs']]));
     const rows = map.split('\n').filter((line) => line.startsWith('| `'));
     expect(rows).toHaveLength(5);
     expect(rows[0]).toBe(
-      '| `--cds-aichat-width` | css-property | Renamed | `--cds-aichat-max-width` | [removals](./Migration-2.0.0-removals.md#three-things-changed) |'
+      '| `--cds-aichat-width` | css-property | Renamed | `--cds-aichat-max-width` | [Removed APIs](./Migration-2.0.0-removals.md#three-things-changed) |'
     );
     expect(map).toContain(
-      '| `cds-aichat-launcher` | element | Removed | - | [removals](./Migration-2.0.0-removals.md#three-things-changed) |'
+      '| `cds-aichat-launcher` | element | Removed | - | [Removed APIs](./Migration-2.0.0-removals.md#three-things-changed) |'
+    );
+    expect(map).toContain(
+      '| `alpha` | config | Removed | - | [events](./Migration-2.0.0-events.md#alpha) |'
     );
   });
 
@@ -345,7 +366,7 @@ describe('rendering', () => {
 
   it('renders a topic section', () => {
     const [built] = model.byTopic.get('removals');
-    expect(renderTopicHeader(built)).toBe(
+    expect(header(built)).toBe(
       [
         '## Three things changed',
         '',
@@ -381,7 +402,7 @@ describe('rendering', () => {
       ],
       slug
     ).entries;
-    expect(renderTopicHeader(built)).toContain(
+    expect(header(built)).toContain(
       '| `BusEventType.STATE_CHANGE` on `cds-aichat-container` (also `state:change`) | Removed | Build time | {@link ChatInstance.state} |'
     );
   });
@@ -391,7 +412,44 @@ describe('rendering', () => {
       [entry(data({ items: [item({ key: 'a|b', kind: 'config' })] }))],
       slug
     ).entries;
-    expect(renderTopicHeader(built)).toContain('| `a\\|b` |');
+    expect(header(built)).toContain('| `a\\|b` |');
+  });
+
+  it('says a reshaped item keeps its name', () => {
+    const [built] = buildModel(
+      [entry(data({ items: [item({ change: 'reshaped' })] }))],
+      slug
+    ).entries;
+    expect(header(built)).toContain('| Reshaped | Build time | Same name |');
+  });
+
+  it('renders the no-changes line for an empty topic', () => {
+    expect(topicParts([])).toEqual([{ markdown: `${NO_CHANGES}\n` }]);
+  });
+
+  it('follows each entry header with that entry', () => {
+    const entries = model.byTopic.get('events');
+    expect(topicParts(entries).map((part: any) => part.entry ?? 'md')).toEqual([
+      'md',
+      entries[0],
+      'md',
+      entries[1],
+    ]);
+  });
+
+  it('flags an entry whose heading anchor was numbered', () => {
+    const [alpha, zeta] = model.byTopic.get('events');
+    const headings = [
+      { level: 2, link: '#overview' },
+      { level: 3, link: '#who-is-affected' },
+      { level: 2, link: '#alpha' },
+      { level: 3, link: '#who-is-affected-1' },
+      { level: 2, link: '#zeta-1' },
+    ];
+    expect(anchorMismatches(headings, [alpha, zeta])).toEqual([
+      { entry: zeta, link: '#zeta-1' },
+    ]);
+    expect(anchorMismatches(headings.slice(0, 1), [])).toEqual([]);
   });
 
   it('renders the no-changes lines for an empty guide', () => {

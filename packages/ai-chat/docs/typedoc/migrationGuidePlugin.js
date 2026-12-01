@@ -18,12 +18,13 @@
  * them in. The hub has lost `children` from its front matter by then, so the
  * topic list comes from re-reading the file.
  *
- * Problems go to `logger.error`, which fails the build and emits no site: a
- * validation warning raised during conversion doesn't count toward
+ * Problems go to `logger.error`, which fails the build: a validation warning
+ * raised during conversion doesn't count toward
  * `treatValidationWarningsAsErrors` (see
  * [demoteValidationWarningsPlugin.js](./demoteValidationWarningsPlugin.js)).
- * Each entry's predicted anchor is checked against its rendered heading,
- * because TypeDoc only warns on a broken anchor.
+ * A problem with an entry fails before any site is written. Each entry's
+ * predicted anchor is checked against its rendered heading, because TypeDoc
+ * only warns on a broken anchor; a mismatch fails the run after rendering.
  *
  * @type {import("typedoc").PluginHost}
  */
@@ -34,10 +35,10 @@ import { basename, dirname, join } from 'node:path';
 import { Converter, MinimalSourceFile, Renderer, Slugger } from 'typedoc';
 
 import {
+  anchorMismatches,
   buildModel,
-  NO_CHANGES,
   renderMap,
-  renderTopicHeader,
+  topicParts,
   validateEntries,
 } from './migrationGuideCore.js';
 
@@ -109,10 +110,17 @@ function readGuide(app, refl, hubPath) {
     refl
   ).frontmatter;
   const topics = [];
+  const topicTitles = new Map();
   for (const child of Array.isArray(children) ? children : []) {
     const topic = TOPIC_FILE.exec(basename(String(child)))?.[1];
+    const page = topic && join(dirname(hubPath), String(child));
     if (topic) {
       topics.push(topic);
+      // TypeDoc reports a missing child itself; the map then shows the folder.
+      const title = existsSync(page)
+        ? parse(app, readFileSync(page, 'utf8'), page, refl).frontmatter.title
+        : undefined;
+      topicTitles.set(topic, typeof title === 'string' ? title : topic);
     } else {
       problems.push(
         `${hubPath}: children entry ${JSON.stringify(child)} is not a Migration-2.0.0-<topic>.md page.`
@@ -135,29 +143,7 @@ function readGuide(app, refl, hubPath) {
   for (const error of validateEntries(entries, topics).errors) {
     problems.push(`${error.file}: ${error.field} ${error.message}`);
   }
-  return { topics, entries, problems };
-}
-
-/**
- * Fails each entry whose rendered heading anchor isn't the one the map
- * links. A heading's anchor counts every earlier heading on its page, so a
- * title that repeats one (such as "Overview") gets a numbered anchor. Entry
- * bodies can't hold `##` headings, so a topic page's last level-2 headings
- * are its entries, in order.
- */
-function checkAnchors(page, entries, fail) {
-  const headings = page.pageSections
-    .flatMap((section) => section.headings)
-    .filter((heading) => heading.level === 2)
-    .slice(-entries.length);
-  entries.forEach((entry, index) => {
-    const link = headings[index]?.link;
-    if (link !== `#${entry.anchor}`) {
-      fail(
-        `${entry.file}: the map links #${entry.anchor}, but the entry's heading renders as ${link ?? 'nothing'}. Another heading on the page has the same text; give the entry a distinct title.`
-      );
-    }
-  });
+  return { topics, topicTitles, entries, problems };
 }
 
 /** @param {import("typedoc").Application} app */
@@ -166,7 +152,11 @@ export function load(app) {
   const fail = (message) => app.logger.error(`${PREFIX} ${message}`);
 
   function onHub(refl, hubPath) {
-    const { topics, entries, problems } = readGuide(app, refl, hubPath);
+    const { topics, topicTitles, entries, problems } = readGuide(
+      app,
+      refl,
+      hubPath
+    );
     problems.forEach(fail);
     if (problems.length) {
       state = { failed: true };
@@ -184,7 +174,7 @@ export function load(app) {
       topicByPage: new Map(),
       renderedTopics: new Set(),
     };
-    appendMarkdown(app, refl, renderMap(model), hubPath);
+    appendMarkdown(app, refl, renderMap(model, topicTitles), hubPath);
     app.logger.info(
       `${PREFIX} rendered ${model.entries.length} entries across ${topics.length} topics.`
     );
@@ -201,16 +191,16 @@ export function load(app) {
       return;
     }
     state.topicByPage.set(refl, topic);
-    const entries = state.model.byTopic.get(topic) ?? [];
-    if (!entries.length) {
-      appendMarkdown(app, refl, `${NO_CHANGES}\n`, path);
-    }
-    for (const entry of entries) {
-      appendMarkdown(app, refl, renderTopicHeader(entry), path);
-      refl.content.push(
-        { kind: 'text', text: '\n\n' },
-        ...state.contentById.get(entry.id)
-      );
+    for (const part of topicParts(state.model.byTopic.get(topic) ?? [])) {
+      if ('markdown' in part) {
+        appendMarkdown(app, refl, part.markdown, path);
+      } else {
+        // Parsed with the entry's own path, so its relative links resolve.
+        refl.content.push(
+          { kind: 'text', text: '\n\n' },
+          ...state.contentById.get(part.entry.id)
+        );
+      }
     }
   }
 
@@ -233,7 +223,13 @@ export function load(app) {
     const topic = state?.topicByPage?.get(page.model);
     if (topic) {
       state.renderedTopics.add(topic);
-      checkAnchors(page, state.model.byTopic.get(topic) ?? [], fail);
+      const headings = page.pageSections.flatMap((section) => section.headings);
+      const entries = state.model.byTopic.get(topic) ?? [];
+      for (const { entry, link } of anchorMismatches(headings, entries)) {
+        fail(
+          `${entry.file}: the map links #${entry.anchor}, but the entry's heading renders as ${link ?? 'nothing'}. Another heading on the page has the same text; give the entry a distinct title.`
+        );
+      }
     }
   });
 

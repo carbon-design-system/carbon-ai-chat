@@ -81,15 +81,26 @@ const isReplacement = (target) =>
 const unknownFields = (object, allowed) =>
   Object.keys(object).filter((name) => !allowed.includes(name));
 
-/** `#` and `##` headings outside fenced code. Entries start at `###`. */
+/**
+ * `#` and `##` headings outside fenced code. Entries start at `###`. Follows
+ * CommonMark: up to three spaces of indent, and a fence closes only on a run
+ * of the same character at least as long, with nothing after it.
+ */
 function topLevelHeadings(body) {
   let fence = null;
   const found = [];
   for (const line of body.split('\n')) {
-    const marker = /^\s*(`{3,}|~{3,})/.exec(line)?.[1][0];
-    if (marker && (!fence || marker === fence)) {
-      fence = fence ? null : marker;
-    } else if (!fence && /^#{1,2}\s/.test(line)) {
+    const run = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
+    if (!fence && run) {
+      fence = run[1];
+    } else if (
+      fence &&
+      run?.[1][0] === fence[0] &&
+      run[1].length >= fence.length &&
+      !run[2].trim()
+    ) {
+      fence = null;
+    } else if (!fence && /^ {0,3}#{1,2}(?:\s|$)/.test(line)) {
       found.push(line.trim());
     }
   }
@@ -177,7 +188,10 @@ function validateEntry(entry, topics, report) {
     );
   }
   if (!isObject(data)) {
-    report('front matter', 'is missing. Start the file with a --- block.');
+    report(
+      'front matter',
+      'must be a YAML mapping of title, summary, issues, and items between --- lines.'
+    );
     return;
   }
   for (const name of unknownFields(data, ENTRY_FIELDS)) {
@@ -203,7 +217,10 @@ function validateEntry(entry, topics, report) {
     report('items', 'is required: a list of one or more changed items.');
   }
   if (entry.body.includes('{@include')) {
-    report('body', 'must not use {@include}. Write the text in the entry.');
+    report(
+      'body',
+      'must not use {@include} or {@includeCode}. Write the text in the entry.'
+    );
   }
   for (const heading of topLevelHeadings(entry.body)) {
     report(
@@ -378,10 +395,15 @@ function itemName(item) {
     : name;
 }
 
-/** 2.0 keys. Symbols link, so the docs build proves each one exists. */
+/**
+ * 2.0 keys. Symbols link, so the docs build proves each one exists. With no
+ * replacement, a reshaped or behavior change keeps its 1.x name.
+ */
 function replacementText(item) {
   if (!item.replacement.length) {
-    return '-';
+    return item.change === 'removed' || item.change === 'renamed'
+      ? '-'
+      : 'Same name';
   }
   return item.replacement
     .map((target) =>
@@ -401,8 +423,12 @@ const byKey = (a, b) =>
 /**
  * The hub's generated sections: the silent changes, then one lookup row per
  * changed item.
+ *
+ * @param {ReturnType<typeof buildModel>} model
+ * @param {Map<string, string>} topicTitles Each topic's page title. A topic
+ *   missing from the map shows its folder name.
  */
-export function renderMap(model) {
+export function renderMap(model, topicTitles = new Map()) {
   const rows = model.entries
     .flatMap((entry) => entry.items.map((item) => ({ entry, item })))
     .sort(byKey);
@@ -438,7 +464,7 @@ export function renderMap(model) {
           item.kind,
           CHANGE_LABELS[item.change],
           replacementText(item),
-          entryLink(entry, entry.topic),
+          entryLink(entry, topicTitles.get(entry.topic) ?? entry.topic),
         ]
           .map(cell)
           .join(' | ')} |`
@@ -454,7 +480,7 @@ export function renderMap(model) {
  * An entry's generated top: its heading, a table of its items, and its
  * summary. The entry's own body follows it on the topic page.
  */
-export function renderTopicHeader(entry) {
+function renderTopicHeader(entry) {
   const lines = [
     `## ${entry.title}`,
     '',
@@ -475,4 +501,44 @@ export function renderTopicHeader(entry) {
   }
   lines.push('', entry.summary, '');
   return `${lines.join('\n')}\n`;
+}
+
+/**
+ * What a topic page gets after its own text, in order: generated Markdown,
+ * and the entries whose parsed bodies follow it.
+ *
+ * @returns {Array<{ markdown: string } | { entry: object }>}
+ */
+export function topicParts(entries) {
+  if (!entries.length) {
+    return [{ markdown: `${NO_CHANGES}\n` }];
+  }
+  return entries.flatMap((entry) => [
+    { markdown: renderTopicHeader(entry) },
+    { entry },
+  ]);
+}
+
+/**
+ * Entries whose rendered heading anchor isn't the one the map links. A
+ * heading's anchor counts every earlier heading on its page, so a title that
+ * repeats one, such as "Overview", gets a numbered anchor. Entry bodies can't
+ * hold `##` headings, so a topic page's last level-2 headings are its
+ * entries, in order.
+ *
+ * @param {Array<{ level: number, link: string }>} headings The page's
+ *   headings, as TypeDoc records them while rendering.
+ * @param {object[]} entries The topic's entries, in page order.
+ * @returns {Array<{ entry: object, link: string | undefined }>}
+ */
+export function anchorMismatches(headings, entries) {
+  if (!entries.length) {
+    return [];
+  }
+  const entryHeadings = headings
+    .filter((heading) => heading.level === 2)
+    .slice(-entries.length);
+  return entries
+    .map((entry, index) => ({ entry, link: entryHeadings[index]?.link }))
+    .filter(({ entry, link }) => link !== `#${entry.anchor}`);
 }
