@@ -1,0 +1,126 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as RegisterStories from './register.stories';
+
+<Meta of={RegisterStories} />
+
+# Component registration
+
+[Source code](https://github.com/carbon-design-system/carbon-ai-chat/blob/next/packages/ai-chat-components/src/globals/register.ts) &nbsp;|&nbsp; [2.0 migration guide](https://github.com/carbon-design-system/carbon-ai-chat/blob/next/packages/ai-chat-components/docs/guides/v2-migration.md)
+
+## Overview
+
+In 2.0, importing a component class doesn't register its tag. Registration is a call you make, or one a family barrel makes for you:
+
+```js
+import { defineCustomElement } from '@carbon/ai-chat-components/es/globals/register.js';
+
+defineCustomElement(SomeClass);
+```
+
+The tag comes from the class's static `is`, and the registry is the global `customElements`, unless you pass others. Registering the same class under the same tag again does nothing. The call returns the class, so a barrel can register and re-export it in one step.
+
+This matches the registration model of Carbon Web Components v3. In 1.x, class files register themselves, and only the family barrels below work the same way. For what to change in your app and the full list of removals, see the [2.0 migration guide](https://github.com/carbon-design-system/carbon-ai-chat/blob/next/packages/ai-chat-components/docs/guides/v2-migration.md).
+
+## Default registration
+
+Import a family barrel to register the elements that family renders. Most apps need nothing else.
+
+```js
+import '@carbon/ai-chat-components/es/components/aichat-system-message/index.js';
+```
+
+<Canvas of={RegisterStories.DefaultRegistration} />
+
+**When to use.** You render the package's `cds-aichat-*` elements in your app, and no other code on the page registers those tags.
+
+## Custom tag name
+
+Pass `name` to register one class under a tag you choose:
+
+```js
+import CDSAIChatSystemMessage from '@carbon/ai-chat-components/es/components/aichat-system-message/aichat-system-message.js';
+import { defineCustomElement } from '@carbon/ai-chat-components/es/globals/register.js';
+
+defineCustomElement(CDSAIChatSystemMessage, { name: 'acme-system-message' });
+```
+
+A registry accepts each class once. If the class already has another tag, `defineCustomElement` registers a subclass under the new name, so instances stay `instanceof` the original class.
+
+The element works, but it loses its host styles. The next section restores them.
+
+**When to use.** A `cds-aichat-*` tag is already taken on the page, and you need to move one element that renders no other custom elements. Two cases need something else:
+
+- A renamed composite still renders its inner elements under their `cds-*` tags. Use the [prefixed build](#prefixed-build).
+- A custom name is still a global registration, so it doesn't isolate two copies of the package. That takes a [scoped registry](#scoped-registry).
+
+## Styling a custom tag
+
+An element's shadow styles are plain classes, so they apply under any tag. Its `:host(cds-aichat-system-message)` rules don't. Declare the same rules for your tag:
+
+```scss
+@use '@carbon/layout';
+
+:host(acme-system-message) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+:host(acme-system-message:not([inline])) {
+  margin-block: layout.$spacing-07 0;
+  margin-inline: layout.$spacing-05;
+}
+```
+
+Then declare a subclass that carries those styles with the element's own. `defineCustomElement` reads the tag from its static `is`:
+
+```js
+import CDSAIChatSystemMessage from '@carbon/ai-chat-components/es/components/aichat-system-message/aichat-system-message.js';
+import { defineCustomElement } from '@carbon/ai-chat-components/es/globals/register.js';
+import hostStyles from './acme-system-message.scss?lit';
+
+class AcmeSystemMessage extends CDSAIChatSystemMessage {
+  static is = 'acme-system-message';
+  static styles = [CDSAIChatSystemMessage.styles, hostStyles].flat();
+}
+
+defineCustomElement(AcmeSystemMessage);
+```
+
+<Canvas of={RegisterStories.CustomTagName} />
+
+**When you need this.** Any time you rename an element that has host styles, which is most of them. Copy its `:host()` blocks from the element's source styles.
+
+## Scoped registry
+
+Pass `registry` to register a class in a `CustomElementRegistry` you own instead of the global one. A shadow root that uses that registry resolves its tags there:
+
+```js
+const registry = new CustomElementRegistry();
+defineCustomElement(CDSAIChatSystemMessage, { registry });
+
+host.attachShadow({ mode: 'open', customElementRegistry: registry });
+```
+
+This needs native browser support or the `@webcomponents/scoped-custom-element-registry` polyfill, so this page has no live example.
+
+**When to use.** The same tag must mean different things in different parts of the page. Two limits apply:
+
+- Only the classes you register land in the scoped registry. Any Carbon children a class file imports still register globally.
+- Elements that React renders resolve their tags in the global registry.
+
+## Prefixed build
+
+`create-ai-chat-components-prefixed-build` writes a copy of this package and of Carbon's web components into your project, with every element renamed under your prefix:
+
+```sh
+npx -p @carbon/ai-chat-components create-ai-chat-components-prefixed-build --prefix acme --out ./vendor/ai-chat-components-acme
+```
+
+```js
+import './vendor/ai-chat-components-acme/ai-chat-components/components/aichat-card/index.js'; // registers <acme-aichat-card>
+```
+
+Tags, event names, and Carbon's `cds--` classes take the prefix. Design tokens keep `--cds-*`, so your Carbon theme still applies. The command rejects `cds` and any prefix that starts with `cds-`.
+
+**When to use.** You want the whole package under your own prefix, or you need it apart from another copy of Carbon. This replaces the 1.x `es-custom` build. The rename happens at build time, so there is no polyfill and no runtime cost. Use it instead of a custom tag name as soon as composites are involved.

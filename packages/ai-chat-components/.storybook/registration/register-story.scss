@@ -1,0 +1,28 @@
+/*
+ *  Copyright IBM Corp. 2026
+ *
+ *  This source code is licensed under the Apache-2.0 license found in the
+ *  LICENSE file in the root directory of this source tree.
+ *
+ *  @license
+ */
+
+// Host styles for the registration page's custom tag. The element's shadow
+// styles are plain classes and still apply under a new tag, but its
+// `:host(cds-aichat-system-message)` rules don't. These blocks restore the
+// layout those rules give the default tag.
+
+@use '@carbon/layout';
+
+// The point of this file is a tag outside the `cds-` names stylelint knows.
+/* stylelint-disable selector-type-no-unknown */
+:host(acme-system-message) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+:host(acme-system-message:not([inline])) {
+  margin-block: layout.$spacing-07 0;
+  margin-inline: layout.$spacing-05;
+}
