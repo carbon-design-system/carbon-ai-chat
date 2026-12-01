@@ -1,5 +1,3 @@
-// @vitest-environment jsdom
-// One case finds a button behind the open panel by role. happy-dom, like browsers, applies the inert attribute the panel sets on that content; only jsdom ignores it.
 /*
  *  Copyright IBM Corp. 2026
  *
@@ -18,10 +16,12 @@ import {
   MessageState,
 } from '../../../aiChatEntry';
 import {
+  allByRole,
   byRole,
   click,
   contractChat,
   contractSetup,
+  mainPanelText,
   pause,
   responseOf,
   shownText,
@@ -126,9 +126,12 @@ describe('response panel opening membership', () => {
   it('keeps an initially empty opening body empty after a later child arrives', async () => {
     const { update, onError } = await mountPanel([]);
     await update([text('Later child', 'later')], [], 'Open updated panel');
+    // The open panel makes the transcript behind it inert, as browsers do, so
+    // the updated button shows there but is out of reach.
     await waitFor(() =>
-      expect(byRole('button', 'Open updated panel')).not.toBeNull()
+      expect(mainPanelText()).toContain('Open updated panel')
     );
+    expect(allByRole('button', 'Open updated panel')).toHaveLength(0);
     await pause();
     await pause(250);
     expect(shownText(byRole('dialog', TITLE))).not.toContain('Later child');

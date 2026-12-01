@@ -1,5 +1,3 @@
-// @vitest-environment jsdom
-// The iframe case expects focus on the panel's return button. happy-dom gives the iframe client rects, so focus goes to the iframe in the panel body first; jsdom gives it none.
 /*
  *  Copyright IBM Corp. 2026
  *
@@ -26,6 +24,7 @@ import {
   click,
   contractChat,
   contractSetup,
+  flatChildren,
   getByTestId,
   isShownWithin,
   responseOf,
@@ -52,13 +51,37 @@ function deepActiveElement(): Element | null {
   return active;
 }
 
-/** jsdom has no layout for the panel's otherwise focusable return button. */
+/**
+ * A DOM shim may report no layout for the panel's otherwise focusable return
+ * button; give it some so focus can land there.
+ */
 function giveButtonLayout(button: HTMLElement): void {
   if (button.getClientRects().length === 0) {
     vi.spyOn(button, 'getClientRects').mockReturnValue([
       new DOMRect(0, 0, 100, 20),
     ] as unknown as DOMRectList);
   }
+}
+
+/** The embedded frame in the iframe panel, by the title its message set. */
+function frameTitled(title: string): HTMLElement {
+  const find = (node: Node): HTMLElement | null => {
+    if (node instanceof HTMLElement && node.getAttribute('title') === title) {
+      return node;
+    }
+    for (const child of flatChildren(node)) {
+      const match = find(child);
+      if (match) {
+        return match;
+      }
+    }
+    return null;
+  };
+  const frame = find(getByTestId(PageObjectId.IFRAME_PANEL));
+  if (!frame) {
+    throw new Error(`no frame titled "${title}" in the iframe panel`);
+  }
+  return frame;
 }
 
 async function addItem(instance: ChatInstance, item: GenericItem) {
@@ -103,6 +126,10 @@ async function openTarget(
     await click(
       byRole('button', 'Contract frameexample.comhttps://example.com/embed')
     );
+    // With layout, as in browsers, focus lands on the frame in the panel body
+    // before the return button in its header. The 2.0 focus policy settles
+    // the final rule.
+    return await waitFor(() => frameTitled('Contract frame'));
   } else if (target === 'view source panel') {
     await addItem(instance, {
       response_type: MessageResponseTypes.CONVERSATIONAL_SEARCH,

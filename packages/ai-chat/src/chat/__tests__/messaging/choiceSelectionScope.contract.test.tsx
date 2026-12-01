@@ -1,5 +1,3 @@
-// @vitest-environment jsdom
-// One case finds the chosen option's button by role after selection. happy-dom, like browsers, applies the inert attribute that button sets; only jsdom ignores it.
 /*
  *  Copyright IBM Corp. 2026
  *
@@ -16,20 +14,37 @@ import {
   type ButtonItem,
   type CardItem,
   type OptionItem,
+  PageObjectId,
 } from '../../../aiChatEntry';
 import {
+  accessibleName,
   addChunk,
   byRole,
   click,
   contractChat,
   contractSetup,
   fakeBackend,
+  flatChildren,
+  getByTestId,
   isDisabled,
   isInFlatTree,
   mainPanelText,
   responseOf,
   textItem,
 } from '../helpers/contract';
+
+/** Every button in the main panel with this text, inert or not. */
+function buttonsNamed(name: string): HTMLElement[] {
+  const found: HTMLElement[] = [];
+  const visit = (node: Node) => {
+    if (node instanceof HTMLButtonElement && accessibleName(node) === name) {
+      found.push(node);
+    }
+    flatChildren(node).forEach(visit);
+  };
+  visit(getByTestId(PageObjectId.MAIN_PANEL));
+  return found;
+}
 
 function postBack(label: string): ButtonItem {
   return {
@@ -157,8 +172,10 @@ describe('public choice selection scope', () => {
       expect(isInFlatTree(yes)).toBe(true);
       expect(isInFlatTree(no)).toBe(true);
       // The rewrite updates the same list rather than drawing a second one.
-      expect(byRole('button', 'Yes')).toBe(yes);
-      expect(byRole('button', 'No')).toBe(no);
+      // The chosen button is inert, so read buttons by their text rather than
+      // through the accessibility tree.
+      expect(buttonsNamed('Yes')).toEqual([yes]);
+      expect(buttonsNamed('No')).toEqual([no]);
       expect(mainPanelText()).not.toContain('Continue?');
       expect(yes.tabIndex).toBe(-1);
       expect(no.tabIndex).toBe(0);
