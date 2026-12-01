@@ -905,7 +905,7 @@ class CDSAIChatMarkdown extends LitElement {
    * @internal
    */
   private offerHost(detail: MarkdownPluginHostMountDetail): boolean {
-    const { slotName } = detail;
+    const slotName = detail.slotName;
     const forwarder = document.createElement('slot');
     forwarder.setAttribute('name', slotName);
     forwarder.setAttribute('slot', slotName);
@@ -926,7 +926,7 @@ class CDSAIChatMarkdown extends LitElement {
 
   private reofferLocalHosts() {
     for (const descriptor of this.latestRendererDescriptors) {
-      const { slotName } = descriptor;
+      const slotName = descriptor.slotName;
       const host = this.slotHosts.get(slotName);
       if (!host || host.parentNode !== this) {
         continue;
@@ -935,7 +935,7 @@ class CDSAIChatMarkdown extends LitElement {
         if (
           this.offerHost({
             kind: 'pluginFallback',
-            slotName,
+            slotName: descriptor.slotName,
             html: descriptor.html,
             isInline: descriptor.isInline,
           })
@@ -945,7 +945,7 @@ class CDSAIChatMarkdown extends LitElement {
       } else {
         this.offerHost({
           kind: 'customRenderer',
-          slotName,
+          slotName: descriptor.slotName,
           element: host,
           isInline: false,
         });

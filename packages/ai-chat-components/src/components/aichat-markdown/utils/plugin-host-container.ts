@@ -207,6 +207,9 @@ const UPDATE = 'cds-aichat-markdown-plugin-host-update';
 const UNMOUNT = 'cds-aichat-markdown-plugin-host-unmount';
 const OWNERSHIP = 'cds-aichat-markdown-plugin-host-ownership';
 
+/** The surfaces that answer an ownership query, in bubbling order. */
+type MarkdownPluginHostOwnershipDetail = HTMLElement[];
+
 const connectedControllers = new WeakMap<HTMLElement, (name: string) => void>();
 
 export function getMarkdownPluginHostTargets(sender: Node): HTMLElement[] {
@@ -227,12 +230,12 @@ export function getMarkdownPluginHostTargets(sender: Node): HTMLElement[] {
  * own `ownsOffer`, so moving `sender` between a surface's shadow tree and its
  * light DOM changes the list even though the surface is still an ancestor.
  * @eventProtocol
- * @fires {CustomEvent<HTMLElement[]>} cds-aichat-markdown-plugin-host-ownership - Collects the connected surfaces that would host an offer from the sender.
+ * @fires {CustomEvent<MarkdownPluginHostOwnershipDetail>} cds-aichat-markdown-plugin-host-ownership - Collects the connected surfaces that would host an offer from the sender.
  */
 export function getMarkdownPluginHostOwners(sender: Element): HTMLElement[] {
-  const owners: HTMLElement[] = [];
+  const owners: MarkdownPluginHostOwnershipDetail = [];
   sender.dispatchEvent(
-    new CustomEvent<HTMLElement[]>(OWNERSHIP, {
+    new CustomEvent<MarkdownPluginHostOwnershipDetail>(OWNERSHIP, {
       bubbles: true,
       composed: true,
       detail: owners,
@@ -434,7 +437,9 @@ export function createMarkdownPluginHostController(
 
   const handleOwnership = (event: Event) => {
     if (ownsOffer(event)) {
-      (event as CustomEvent<HTMLElement[]>).detail?.push(target);
+      (event as CustomEvent<MarkdownPluginHostOwnershipDetail>).detail?.push(
+        target
+      );
     }
   };
 
