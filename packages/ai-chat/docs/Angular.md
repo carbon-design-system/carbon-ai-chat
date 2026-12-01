@@ -30,6 +30,7 @@ Add `CUSTOM_ELEMENTS_SCHEMA` so Angular accepts the chat's tags. Then import the
 
 ```typescript
 import {
+  AfterViewInit,
   Component,
   CUSTOM_ELEMENTS_SCHEMA,
   ElementRef,
@@ -43,8 +44,9 @@ import '@carbon/ai-chat/dist/es/web-components/cds-aichat-container/index.js';
   template: `<cds-aichat-container #chatContainer></cds-aichat-container>`,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class AppComponent {
-  @ViewChild('chatContainer', { static: false }) chatContainer!: ElementRef;
+export class AppComponent implements AfterViewInit {
+  @ViewChild('chatContainer', { static: false })
+  chatContainer!: ElementRef;
 
   ngAfterViewInit() {
     const element = this.chatContainer.nativeElement;
@@ -67,7 +69,7 @@ This example uses the `cds-aichat-container` float layout. For custom sizing, us
 `@carbon/ai-chat` ships a command that copies the chat, its parts, and Carbon's web components into one folder in your project. Every tag in the copy uses your prefix:
 
 ```sh
-# Run from your Angular project root. `acme` is a placeholder; choose your own prefix.
+# Run from your Angular project root. The Angular example uses `acme`; choose your own prefix.
 # Replaces ./vendor/ai-chat-acme and everything in it.
 npx -p @carbon/ai-chat create-ai-chat-prefixed-build --prefix acme --out ./vendor/ai-chat-acme
 ```
@@ -82,47 +84,86 @@ Rerun the command after each `@carbon/ai-chat` upgrade. Choose one workflow:
 
 | Workflow | Setup | Trade-off |
 | --- | --- | --- |
-| Regenerate on install | Run the command from a `postinstall` script, and add `/vendor/` to `.gitignore`. | The copy always matches the installed version. Each install runs the command. |
+| Regenerate from a script | Run the command from a package script, such as `postinstall`, or `prestart` and `prebuild`. Add `/vendor/` to `.gitignore`. | The copy always matches the installed version. Each install, or each start and build, runs the command. |
 | Commit the folder | Run the command, then commit `vendor/`. After each upgrade, run it again and commit the result. | Installs and builds don't run the command. If you skip a rerun, the copy stays on the old version. |
 
-For the first workflow, call the command by name in `package.json`. npm puts installed commands on the path for scripts:
+For the first workflow, call the command by name in `package.json`. npm puts installed commands on the path for scripts. These are the Angular example's scripts:
 
 ```json
 {
   "scripts": {
-    "postinstall": "create-ai-chat-prefixed-build --prefix acme --out ./vendor/ai-chat-acme"
+    "prefixed-build": "create-ai-chat-prefixed-build --prefix acme --out ./vendor/ai-chat-acme",
+    "prestart": "npm run prefixed-build",
+    "start": "vite",
+    "prebuild": "npm run prefixed-build",
+    "build": "vite build"
   }
 }
 ```
 
+The example runs the command before each start and build, because this repository builds the chat after `npm install`. In your app, you can run it on install instead: `"postinstall": "npm run prefixed-build"`. In an Angular CLI app, `start` and `build` run `ng serve` and `ng build`.
+
 ### Import the prefixed chat
 
-Import the container entry from the generated folder, and use the prefixed tag in your template. The file name keeps `cds-aichat-container`; only the registered tag changes:
+Import the container entry from the generated folder, and use the prefixed tag in your template. The file name keeps `cds-aichat-container`; only the registered tag changes. This is the Angular example's `src/app.component.ts`. Its checkbox comes from `carbon-components-angular` and stays an Angular component:
 
 ```typescript
-import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-// This file is in src/app/, and the generated folder is at the project root.
-import '../../vendor/ai-chat-acme/ai-chat/web-components/cds-aichat-container/index.js';
+import {
+  AfterViewInit,
+  Component,
+  CUSTOM_ELEMENTS_SCHEMA,
+  ElementRef,
+  ViewChild,
+} from '@angular/core';
+import { CheckboxModule } from 'carbon-components-angular/checkbox';
+
+// This file is in src/, and the generated folder is at the project root.
+import '../vendor/ai-chat-acme/ai-chat/web-components/cds-aichat-container/index.js';
+
+import { customSendMessage } from './customSendMessage';
 
 @Component({
   selector: 'app-root',
-  template: `<acme-aichat-container></acme-aichat-container>`,
+  imports: [CheckboxModule],
+  template: `
+    <main class="host">
+      <h1>Angular with a prefixed chat</h1>
+      <cds-checkbox [checked]="true">Angular checkbox</cds-checkbox>
+    </main>
+    <acme-aichat-container #chatContainer></acme-aichat-container>
+  `,
+  styles: `
+    .host {
+      padding: 1rem;
+    }
+  `,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class AppComponent {}
+export class AppComponent implements AfterViewInit {
+  @ViewChild('chatContainer', { static: false })
+  chatContainer!: ElementRef;
+
+  ngAfterViewInit() {
+    this.chatContainer.nativeElement.messaging = {
+      customSendMessage,
+    };
+  }
+}
 ```
 
 Import the chat's types and values from the generated `ai-chat/aiChatEntry.js`, not from `@carbon/ai-chat`. A value import from `@carbon/ai-chat` also loads the default build. In a dev server, that registers `<cds-aichat-container>` again and adds a second copy of the chat:
 
 ```typescript
-// Relative to src/app/, like the import above.
+// From the example's src/customSendMessage.ts. Relative to src/, like the import above.
 import {
   type ChatInstance,
+  type CustomSendMessageOptions,
+  type MessageRequest,
   MessageResponseTypes,
-} from '../../vendor/ai-chat-acme/ai-chat/aiChatEntry.js';
+} from '../vendor/ai-chat-acme/ai-chat/aiChatEntry.js';
 ```
 
-Set properties and capture the {@link ChatInstance} through a `ViewChild`, as in the [basic example](#basic-example).
+Set other properties, or capture the {@link ChatInstance} with `onBeforeRender`, through the same `ViewChild`, as in the [basic example](#basic-example).
 
 ### What the prefix changes
 
