@@ -216,6 +216,25 @@ function installDomMocks() {
     });
   }
 
+  installHappyDomEventShims();
+
+  // Replace ResizeObserver with an inert mock. Code calls it with `new`, and a
+  // Vitest mock called that way needs a function implementation, not an arrow.
+  (global as any).ResizeObserver = vi.fn().mockImplementation(function () {
+    return {
+      observe: vi.fn(),
+      unobserve: vi.fn(),
+      disconnect: vi.fn(),
+    };
+  });
+}
+
+/**
+ * Event and slot behavior happy-dom 21 lacks, which Carbon elements and the
+ * chat's React handlers depend on. Each shim follows the DOM standard and
+ * runs only under happy-dom.
+ */
+function installHappyDomEventShims() {
   // happy-dom 21 does not retarget an event's target out of shadow roots: a
   // listener outside a shadow tree sees the node inside it, where browsers and
   // jsdom give the host in the listener's own tree. React's delegated handlers
@@ -345,16 +364,6 @@ function installDomMocks() {
       });
     }
   }
-
-  // Replace ResizeObserver with an inert mock. Code calls it with `new`, and a
-  // Vitest mock called that way needs a function implementation, not an arrow.
-  (global as any).ResizeObserver = vi.fn().mockImplementation(function () {
-    return {
-      observe: vi.fn(),
-      unobserve: vi.fn(),
-      disconnect: vi.fn(),
-    };
-  });
 }
 
 if (typeof window !== 'undefined') {
