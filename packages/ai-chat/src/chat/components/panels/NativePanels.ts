@@ -109,7 +109,6 @@ interface FrameOptions {
   aiEnabled?: boolean;
   bodyNoPadding?: boolean;
   noScroll?: boolean;
-  openFromSide?: boolean;
   animationOnOpen?: string;
   animationOnClose?: string;
   content: unknown;
@@ -427,7 +426,6 @@ class NativePanels extends NativeChatView {
       .aiEnabled=${Boolean(options.aiEnabled)}
       .bodyNoPadding=${Boolean(options.bodyNoPadding)}
       .noScroll=${Boolean(options.noScroll)}
-      .openFromSide=${Boolean(options.openFromSide)}
       .animationOnOpen=${options.animationOnOpen}
       .animationOnClose=${options.animationOnClose}
       @openstart=${events?.onOpenStart}
