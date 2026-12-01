@@ -14,11 +14,26 @@ import type { ChatInstance } from './ChatInstance';
  * This is a subset of the public interface that is managed by the event bus that is used for registering and
  * unregistering event listeners on the bus.
  *
- * If a handler throws or its promise rejects, the chat skips the later handlers for that event. When your call fired
- * the event, such as {@link ChatInstance.changeView}, that call rejects with the error. When the user fired it, such
- * as by pressing the stop button or a feedback button, no call of yours rejects. The chat logs the error to the console
- * and carries on, so catch the error in the handler if you need it.
- * {@link BusEventType.STATE_CHANGE} is the exception: the chat logs the error and still runs the other handlers.
+ * The chat fires two kinds of events, and handles your handlers differently for each.
+ *
+ * A pre event, such as {@link BusEventType.PRE_RECEIVE}, has `pre:` in its name and fires before the chat acts. The
+ * chat calls its handlers one at a time and waits for each, including any Promise it returns. To stop the action,
+ * set `cancel` to `true` on the event. The chat reads `cancel` after the last handler settles, so you can set it
+ * after an `await`. A canceled action fires none of its later events unless that event's docs say so, and the call
+ * that started it resolves. If a handler throws or its Promise rejects, the chat skips the later handlers, stops the
+ * action, and logs the error. The call that started it, such as {@link ChatInstance.changeView}, rejects with the
+ * value you threw.
+ *
+ * Every other event is a notice, such as {@link BusEventType.FEEDBACK}. It tells you about something that already
+ * happened. The chat calls every handler right away, in the order you added them, and never waits for a Promise one
+ * returns. So a notice can't stop or delay the chat. If a handler throws or its Promise rejects, the chat logs the
+ * error and still calls the others. Catch the error in the handler if you need it.
+ *
+ * Some cleanup can't be stopped, such as ending an agent chat when the chat is destroyed. A pre event fired during
+ * that cleanup still calls its handlers, so they can set its payload. But the chat ignores `cancel` and waits at most
+ * 5 seconds for all of them.
+ *
+ * {@link BusEventType.STATE_CHANGE} is a notice too: the chat logs a handler's error and still runs the other handlers.
  *
  * @category Instance
  */
@@ -90,14 +105,14 @@ export interface EventHandlers {
 }
 
 /**
- * The type of handler for event bus events. This function may return a Promise in which case, the bus will await
- * the result and the loop will block until the Promise is resolved.
+ * The type of handler for event bus events. It may return a Promise. For a pre event, the chat waits for that Promise
+ * before it calls the next handler. For a notice, it doesn't wait.
  *
- * An event fired while another event of the same type is still running waits until every handler for the earlier
- * one has settled, so events of one type reach your handlers in the order they were fired. A handler must therefore
- * not wait on a chat call that fires its own event type again, such as awaiting
- * {@link ChatInstanceMessaging.addMessage} inside a {@link BusEventType.RECEIVE} handler. After 10 seconds the chat
- * rejects that inner call and skips its handlers.
+ * A pre event fired while another pre event of the same type is still running waits until every handler for the
+ * earlier one has settled, so pre events of one type reach your handlers in the order they were fired. A pre event
+ * handler must therefore not wait on a chat call that fires its own event type again, such as awaiting
+ * {@link ChatInstanceMessaging.addMessage} inside a {@link BusEventType.PRE_RECEIVE} handler. After 10 seconds the
+ * chat rejects that inner call and skips its handlers.
  *
  * @typeParam T The event this handler receives.
  * @typeParam I The instance this handler receives. Defaults to {@link ChatInstance}; handlers registered
