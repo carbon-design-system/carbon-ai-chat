@@ -72,7 +72,7 @@ export const instanceDriver: DriverFactory = async (config = {}) => {
     on: (handlers) => instance.on(handlers),
     off: (handlers) => instance.off(handlers),
     once: (handlers) => instance.once(handlers),
-    send: (message, options) => instance.send(message, options),
+    send: (message, options) => instance.messaging.send(message, options),
     messages: () => instance.getState().messages,
     status: () => instance.getState().status,
   };
@@ -101,7 +101,7 @@ export function describeShared(
 export type Sender = Pick<ContractDriver, 'send' | 'backend'>;
 
 /**
- * The `startSend` pair for a plain mount: the instance's own `send`, and the
+ * The `startSend` pair for a plain mount: the instance's `messaging.send`, and the
  * fake backend the test passed in as `customSendMessage`.
  */
 export function instanceSender(
@@ -109,7 +109,7 @@ export function instanceSender(
   backend: FakeBackend
 ): Sender {
   return {
-    send: (message, options) => instance.send(message, options),
+    send: (message, options) => instance.messaging.send(message, options),
     backend,
   };
 }

@@ -220,7 +220,9 @@ describe('public human-agent send outcomes', () => {
       // A send from code still goes to the assistant during an agent chat.
       await act(async () => {
         await expect(
-          mount.instance.send('Assistant request after the agent timeout')
+          mount.instance.messaging.send(
+            'Assistant request after the agent timeout'
+          )
         ).rejects.toThrow('Assistant transport failed');
       });
       expect(assistant).toHaveLength(1);

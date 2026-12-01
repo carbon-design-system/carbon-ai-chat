@@ -87,7 +87,7 @@ async function mountChat(): Promise<{
 }
 
 async function send(instance: ChatInstance, text: string) {
-  await act(() => instance.send(text));
+  await act(() => instance.messaging.send(text));
 }
 
 describe('custom request footer layout', () => {

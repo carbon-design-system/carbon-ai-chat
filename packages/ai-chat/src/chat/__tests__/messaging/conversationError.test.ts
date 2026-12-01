@@ -49,7 +49,7 @@ describe('state.error', () => {
     });
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
-    await expect(instance.send('first')).rejects.toBeDefined();
+    await expect(instance.messaging.send('first')).rejects.toBeDefined();
     const [requestID] = requestIDs(instance);
     expect(instance.state.get().error).toEqual({
       errorType: OnErrorType.MESSAGE_COMMUNICATION,
@@ -65,7 +65,7 @@ describe('state.error', () => {
       statuses.push(instance.state.get().status);
       errors.push(instance.state.get().error);
     });
-    await instance.send('second');
+    await instance.messaging.send('second');
     stop();
     // The error clears in the same publication that leaves 'error'.
     expect(errors[statuses.findIndex((status) => status !== 'error')]).toBe(
@@ -83,7 +83,7 @@ describe('state.error', () => {
       },
     });
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    await expect(instance.send('first')).rejects.toBeDefined();
+    await expect(instance.messaging.send('first')).rejects.toBeDefined();
     expect(instance.state.get().error).not.toBeNull();
 
     await instance.messaging.restartConversation();

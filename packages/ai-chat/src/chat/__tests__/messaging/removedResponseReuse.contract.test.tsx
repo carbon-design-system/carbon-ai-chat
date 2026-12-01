@@ -173,7 +173,7 @@ describe('public removed response reuse', () => {
     let replacement: Promise<void> | undefined;
     try {
       await act(async () => {
-        original = mount.instance.send('Original');
+        original = mount.instance.messaging.send('Original');
         void original.catch((): void => undefined);
       });
       await bounded(oldUpdaterEntered.promise, 'Old request updater entry');
@@ -200,7 +200,7 @@ describe('public removed response reuse', () => {
       expect(received).toEqual([]);
 
       await act(async () => {
-        replacement = mount.instance.send('Replacement');
+        replacement = mount.instance.messaging.send('Replacement');
         void replacement.catch((): void => undefined);
       });
       await bounded(replacementStreaming.promise, 'Replacement stream');

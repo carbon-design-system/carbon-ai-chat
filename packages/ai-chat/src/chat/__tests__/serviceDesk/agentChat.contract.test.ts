@@ -67,7 +67,7 @@ async function deskChat(
     serviceDesk: { skipConnectHumanAgentCard: true, ...config.serviceDesk },
     messaging: { customSendMessage: backend.customSendMessage },
   });
-  await act(() => mount.instance.send('hello'));
+  await act(() => mount.instance.messaging.send('hello'));
   return mount;
 }
 
@@ -252,7 +252,7 @@ describe('reloading during an agent chat', () => {
     // state shows before any desk exists; calling it at mount waits for 2.0.0
     // (MAIN-NOTES M85 (2.0.0)).
     expect(desk.factory).not.toHaveBeenCalled();
-    await act(() => instance.send('again'));
+    await act(() => instance.messaging.send('again'));
     expect(desk.factory).toHaveBeenCalledTimes(1);
     expect(desk.factory.mock.calls[0][0].persistedState).toEqual({
       token: 'saved',
@@ -262,7 +262,7 @@ describe('reloading during an agent chat', () => {
   it('reconnects through the desk by default, staying connected', async () => {
     await joinThenUnmount();
     const { instance, reconnect } = await remount(() => Promise.resolve(true));
-    await act(() => instance.send('again'));
+    await act(() => instance.messaging.send('again'));
     await waitFor(() => expect(reconnect).toHaveBeenCalledTimes(1));
     await pause();
     expect(humanAgent(instance).isConnected).toBe(true);
@@ -275,7 +275,7 @@ describe('reloading during an agent chat', () => {
       Promise.resolve(true)
     );
     const events = recordEvents(instance, HUMAN_AGENT_EVENTS);
-    await act(() => instance.send('again'));
+    await act(() => instance.messaging.send('again'));
     await waitFor(() => expect(reconnect).toHaveBeenCalledTimes(1));
     // A short wait proves no end follows.
     await pause();
@@ -300,7 +300,7 @@ describe('reloading during an agent chat', () => {
       const events = recordEvents(instance, HUMAN_AGENT_EVENTS);
       const error = vi.spyOn(console, 'error').mockImplementation(() => {});
       try {
-        await act(() => instance.send('again'));
+        await act(() => instance.messaging.send('again'));
         await waitFor(() =>
           expect(humanAgent(instance).isConnected).toBe(false)
         );
@@ -324,7 +324,7 @@ describe('reloading during an agent chat', () => {
       { serviceDesk: { allowReconnect: false } }
     );
     const events = recordEvents(instance, HUMAN_AGENT_EVENTS);
-    await act(() => instance.send('again'));
+    await act(() => instance.messaging.send('again'));
     await waitFor(() => expect(humanAgent(instance).isConnected).toBe(false));
     await pause();
     expect(reconnect).not.toHaveBeenCalled();
@@ -342,7 +342,7 @@ describe('reloading during an agent chat', () => {
     });
     instance.on({ type: BusEventType.HUMAN_AGENT_PRE_END_CHAT, handler });
     const events = recordEvents(instance, HUMAN_AGENT_EVENTS);
-    await act(() => instance.send('again'));
+    await act(() => instance.messaging.send('again'));
     await waitFor(() => expect(humanAgent(instance).isConnected).toBe(false));
     await pause();
     expect(handler).not.toHaveBeenCalled();
@@ -362,7 +362,7 @@ describe('reloading during an agent chat', () => {
     const events = recordEvents(instance, HUMAN_AGENT_EVENTS);
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     try {
-      await act(() => instance.send('again'));
+      await act(() => instance.messaging.send('again'));
       await waitFor(() => expect(humanAgent(instance).isConnected).toBe(false));
       await pause();
       expect(error.mock.calls.some((call) => call.includes(failure))).toBe(
@@ -397,7 +397,7 @@ describe('a new serviceDeskFactory during an agent chat', () => {
       messaging: { customSendMessage: backend.customSendMessage },
     });
     const { instance, rerender } = await contractChat(props(first));
-    await act(() => instance.send('hello'));
+    await act(() => instance.messaging.send('hello'));
     await joined(instance, first);
     const events = recordEvents(instance, [
       BusEventType.HUMAN_AGENT_PRE_END_CHAT,
@@ -485,7 +485,7 @@ describe('a new serviceDeskFactory with no agent chat', () => {
     // `main` calls the factory at the first load, not at mount (MAIN-NOTES M85
     // (2.0.0)).
     expect(calledBy).toEqual([]);
-    await act(() => instance.send('hello'));
+    await act(() => instance.messaging.send('hello'));
     expect(calledBy).toEqual([3]);
   });
 
@@ -499,7 +499,7 @@ describe('a new serviceDeskFactory with no agent chat', () => {
       { serviceDesk: { skipConnectHumanAgentCard: true } }
     );
     const { instance, rerender } = await contractChat(props());
-    await act(() => instance.send('hello'));
+    await act(() => instance.messaging.send('hello'));
     await rerender(props());
     await rerender(props());
     // `main` rebuilds a loaded desk on every new factory, even with no agent

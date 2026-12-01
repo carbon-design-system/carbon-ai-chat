@@ -170,13 +170,15 @@ sdk.messaging.addMessage(message);
 // @ts-expect-error addMessageChunk stays on the prebuilt chat.
 sdk.messaging.addMessageChunk(chunk);
 
-// SDK messaging sends with the root send's signature (#1826 O1), so either one stands in for the other.
+// SDK messaging sends with the prebuilt chat's messaging.send signature, so either one stands in for the other.
 export const sent: Promise<void> = sdk.messaging.send('Hello', {
   silent: true,
 });
 sdk.messaging.send({ input: { text: 'Hello' } });
-export const sdkSendAsRoot: ChatInstance['send'] = sdk.messaging.send;
-export const rootSendAsSdk: ChatSDKInstanceMessaging['send'] = chat.send;
+export const sdkSendAsChat: ChatInstance['messaging']['send'] =
+  sdk.messaging.send;
+export const chatSendAsSdk: ChatSDKInstanceMessaging['send'] =
+  chat.messaging.send;
 // @ts-expect-error A message is required.
 sdk.messaging.send();
 

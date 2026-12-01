@@ -25,7 +25,7 @@ import {
   textResponse,
 } from '../helpers/contract';
 
-// @covers instance.send event.pre:send event.send state.messages state.status
+// @covers instance.messaging.send event.pre:send event.send state.messages state.status
 // @covers config.messaging.customSendMessage export.aiChatEntry.MessageSendSource
 describeShared('send', (makeDriver) => {
   it('passes the request to customSendMessage with its text', async () => {

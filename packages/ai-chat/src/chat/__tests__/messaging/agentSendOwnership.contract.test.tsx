@@ -131,7 +131,9 @@ describe('public human-agent input ownership', () => {
         desk.desk.sendMessageToAgent.mock.calls[1][0].input
       ).not.toHaveProperty('structured_data');
       await act(() => mount.instance.serviceDesk.endConversation());
-      await act(() => mount.instance.send('Assistant after real agent end'));
+      await act(() =>
+        mount.instance.messaging.send('Assistant after real agent end')
+      );
       expect(assistant).toHaveLength(1);
       expect(assistant[0].input).toMatchObject({
         text: 'Assistant after real agent end',

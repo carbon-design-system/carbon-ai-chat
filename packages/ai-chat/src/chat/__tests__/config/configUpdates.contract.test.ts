@@ -427,7 +427,7 @@ describe('customSendMessage changed mid-conversation', () => {
     );
     let queued: Promise<void>;
     await act(async () => {
-      queued = chat.instance.send('queued');
+      queued = chat.instance.messaging.send('queued');
     });
     await chat.rerender(
       openProps({ messaging: { customSendMessage: second.customSendMessage } })

@@ -25,7 +25,6 @@ import {
   fakeBackend,
   finishSend,
   ids,
-  instanceSender,
   recordEvents,
   startSend,
   textResponse,
@@ -336,53 +335,5 @@ describe('restartConversation with the main window', () => {
     await act(() => chat.instance.messaging.restartConversation());
     expect(chat.backend.requests).toHaveLength(0);
     expect(chat.messages()).toEqual([]);
-  });
-});
-
-// @covers instance.restartConversation event.pre:restartConversation
-// @covers event.restartConversation export.aiChatEntry.CancellationReason
-describe('instance.restartConversation (deprecated)', () => {
-  contractSetup();
-
-  it('fires both restart events, empties messages, and aborts an in-flight send', async () => {
-    const backend = fakeBackend();
-    const { instance } = await contractChat({
-      messaging: { customSendMessage: backend.customSendMessage },
-    });
-    await act(() => instance.messaging.addMessage(textResponse('r1', 'r1')));
-    const { sent, done } = await startSend(
-      instanceSender(instance, backend),
-      'hello'
-    );
-    const events = recordEvents(instance, [
-      BusEventType.PRE_RESTART_CONVERSATION,
-      BusEventType.RESTART_CONVERSATION,
-    ]);
-    await act(() => instance.restartConversation());
-    expect(events.types()).toEqual([
-      'pre:restartConversation',
-      'restartConversation',
-    ]);
-    expect(instance.getState().messages).toEqual([]);
-    expect(sent.options.signal.reason).toBe(
-      CancellationReason.CONVERSATION_RESTARTED
-    );
-    await expect(done).resolves.toBeUndefined();
-  });
-
-  it('sends a new welcome request with the main window open', async () => {
-    const backend = fakeBackend({ autoResolve: true });
-    const { instance } = await contractChat({
-      openChatByDefault: true,
-      messaging: { customSendMessage: backend.customSendMessage },
-    });
-    const first = await backend.next();
-    await act(() => instance.restartConversation());
-    const welcome = await backend.next();
-    expect(welcome.request.id).not.toBe(first.request.id);
-    expect(welcome.request.history?.is_welcome_request).toBe(true);
-    expect(instance.getState().messages.map(({ id }) => id)).toEqual([
-      welcome.request.id,
-    ]);
   });
 });

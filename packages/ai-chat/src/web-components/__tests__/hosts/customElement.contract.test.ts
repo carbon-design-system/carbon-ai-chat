@@ -190,7 +190,7 @@ describe('cds-aichat-custom-element host content', () => {
     );
     await waitFor(() => expect(out.isConnected).toBe(true));
     await act(() =>
-      instance.send({
+      instance.messaging.send({
         input: {
           text: 'custom',
           display_content: {

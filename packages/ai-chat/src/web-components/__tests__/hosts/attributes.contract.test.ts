@@ -127,7 +127,7 @@ async function expectConnectStartsAgentChat(
     },
     ...properties,
   });
-  await act(() => instance.send('hello'));
+  await act(() => instance.messaging.send('hello'));
   await addConnect(instance);
   await waitFor(() => expect(desk.desk.startChat).toHaveBeenCalledTimes(1));
 }

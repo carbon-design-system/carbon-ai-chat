@@ -10,7 +10,6 @@
 import { CustomPanels, ViewState, ViewType } from './apiTypes';
 import { ChatInstanceMessaging } from '../config/MessagingConfig';
 import type { CatastrophicErrorPanelState } from '../state/panels/CatastrophicErrorPanelState';
-import { MessageRequest } from '../messaging/Messages';
 import type { ServiceManager } from '../../sdk/services/ServiceManager';
 import { AutoScrollOptions } from '../utilities/HasDoAutoScroll';
 import type { EventHandlers, TypeAndHandler } from './EventHandlers';
@@ -118,34 +117,6 @@ interface ChatActions {
   requestFocus: () => boolean | void;
 
   /**
-   * Sends the given message to the assistant. It does the same thing as
-   * {@link ChatInstanceMessaging.send}, with the same events, queue, and promise: it resolves after
-   * `customSendMessage` resolves, without waiting for a reply, and rejects when the send fails, times
-   * out, or can't start.
-   *
-   * A send made while the chat loads waits until every `chat:ready` handler
-   * settles. A handler that never settles holds those sends, so they never
-   * reach `customSendMessage`. Sends made after `chat:ready` fires don't wait.
-   *
-   * @param message The message to send.
-   * @param options Options for the message sent.
-   *
-   * @example Move a call to messaging.send
-   * ```ts
-   * // Before
-   * await instance.send("What is the weather today?");
-   * // After
-   * await instance.messaging.send("What is the weather today?");
-   * ```
-   *
-   * @deprecated Use {@link ChatInstanceMessaging.send} instead — removed in 2.0.0.
-   */
-  send: (
-    message: MessageRequest | string,
-    options?: SendOptions
-  ) => Promise<void>;
-
-  /**
    * Fire the view:pre:change and view:change events and change the view of the Carbon AI Chat. If a {@link ViewType} is
    * provided then that view will become visible and the rest will be hidden. If a {@link ViewState} is provided that
    * includes all of the views then all of the views will be changed accordingly. If a partial {@link ViewState} is
@@ -232,16 +203,6 @@ interface ChatActions {
   updateCatastrophicErrorPanel: (
     panelState: CatastrophicErrorPanelState
   ) => void;
-
-  /**
-   * Restarts the conversation with the assistant. This does not make any changes to a conversation with a human agent.
-   * This will clear all the current assistant messages from the main assistant view and cancel any outstanding
-   * messages. This will also clear the current assistant session which will force a new session to start on the
-   * next message.
-   *
-   * @deprecated Use {@link ChatInstanceMessaging.restartConversation} instead — removed in 2.0.0.
-   */
-  restartConversation: () => Promise<void>;
 
   /**
    * Re-pins the last qualifying message to the top of the viewport and recalculates the

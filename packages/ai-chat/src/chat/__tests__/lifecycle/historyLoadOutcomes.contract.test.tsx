@@ -108,7 +108,7 @@ describe('public first history load outcomes', () => {
       ).not.toContain('old-history');
       expect(mainPanelText()).not.toContain('Released old history');
 
-      await act(() => mount.instance.send('After the restart'));
+      await act(() => mount.instance.messaging.send('After the restart'));
       expect(backend.requests).toHaveLength(2);
       expect(backend.requests[1].request.input.text).toBe('After the restart');
       await waitFor(() =>

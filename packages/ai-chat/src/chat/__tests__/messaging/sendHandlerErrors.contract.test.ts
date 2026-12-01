@@ -85,7 +85,7 @@ const HANDLERS: [string, HandlerType][] = [
   ['send', BusEventType.SEND],
 ];
 
-// @covers instance.send event.pre:send event.send state.status state.messages
+// @covers instance.messaging.send event.pre:send event.send state.status state.messages
 // @covers config.messaging.customSendMessage config.onError
 // @covers export.aiChatEntry.OnErrorType export.aiChatEntry.MessageErrorState
 // @covers response-type.inline_error

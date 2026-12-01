@@ -193,7 +193,7 @@ describe('status while the welcome loads', () => {
 });
 
 // @covers state.hasSentNonWelcomeMessage instance.messaging.addMessage
-// @covers instance.send
+// @covers instance.messaging.send
 describe('hasSentNonWelcomeMessage', () => {
   contractSetup();
 

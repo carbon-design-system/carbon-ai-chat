@@ -152,21 +152,21 @@ describe('structured data on send', () => {
     expect(instance.state.get().input.structuredData).toBeUndefined();
   });
 
-  it('goes out with instance.send of a string, and is cleared after', async () => {
+  it('goes out with messaging.send of a string, and is cleared after', async () => {
     const { instance, backend } = await openChat();
     await setData(instance, () => RATING);
     await act(async () => {
-      await instance.send('from code');
+      await instance.messaging.send('from code');
     });
     expect(backend.requests[0].request.input.structured_data).toEqual(RATING);
     expect(instance.state.get().input.structuredData).toBeUndefined();
   });
 
-  it('goes out with an empty-text instance.send', async () => {
+  it('goes out with an empty-text messaging.send', async () => {
     const { instance, backend } = await openChat();
     await setData(instance, () => ({ user_defined: { only: true } }));
     await act(async () => {
-      await instance.send('');
+      await instance.messaging.send('');
     });
     expect(backend.requests[0].request.input).toMatchObject({
       text: '',
@@ -179,13 +179,15 @@ describe('structured data on send', () => {
     await setData(instance, () => RATING);
     const own: StructuredData = { user_defined: { explicit: true } };
     await act(async () => {
-      await instance.send({ input: { text: 'own', structured_data: own } });
+      await instance.messaging.send({
+        input: { text: 'own', structured_data: own },
+      });
     });
     expect(backend.requests[0].request.input.structured_data).toEqual(own);
     // On `main` the pending data is dropped, not kept for the next send.
     expect(instance.state.get().input.structuredData).toBeUndefined();
     await act(async () => {
-      await instance.send('next');
+      await instance.messaging.send('next');
     });
     expect(backend.requests[1].request.input.structured_data).toBeUndefined();
   });
@@ -193,7 +195,7 @@ describe('structured data on send', () => {
   it('leaves structured_data off a send when none is pending', async () => {
     const { instance, backend } = await openChat();
     await act(async () => {
-      await instance.send('plain');
+      await instance.messaging.send('plain');
     });
     expect(backend.requests[0].request.input).not.toHaveProperty(
       'structured_data'

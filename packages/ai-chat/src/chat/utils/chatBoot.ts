@@ -48,7 +48,6 @@ import { OnErrorType } from '../../types/config/ErrorConfig';
 import {
   ChatInstance,
   IncreaseOrDecrease,
-  SendOptions,
 } from '../../types/instance/ChatInstance';
 import {
   AddMessageOptions,
@@ -57,7 +56,6 @@ import {
 import { loadLocale } from '../../sdk/utils/languageUtils';
 import {
   Message,
-  MessageRequest,
   MessageResponse,
   StreamChunk,
 } from '../../types/messaging/Messages';
@@ -290,11 +288,6 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
       () => instance
     ),
 
-    send: (message: MessageRequest | string, options?: SendOptions) => {
-      debugLog('Called instance.send', message, options);
-      return instance.messaging.send(message, options);
-    },
-
     doAutoScroll: (options: AutoScrollOptions = {}) => {
       debugLog('Called instance.doAutoScroll', options);
       serviceManager.view.current?.instance.doAutoScroll(options);
@@ -419,14 +412,6 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
     },
 
     customPanels: createCustomPanelManager(serviceManager),
-
-    restartConversation: async () => {
-      debugLog('Called instance.restartConversation');
-      consoleWarn(
-        'instance.restartConversation is deprecated. Use instance.messaging.restartConversation instead.'
-      );
-      return instance.messaging.restartConversation();
-    },
 
     updateIsMessageLoadingCounter(
       direction: IncreaseOrDecrease,

@@ -326,7 +326,7 @@ export enum MessageSendSource {
   HISTORY_UPDATE = 'historyUpdate',
 
   /**
-   * Your code called `instance.messaging.send`, or the deprecated `instance.send`.
+   * Your code called `instance.messaging.send`.
    */
   INSTANCE_SEND = 'instanceSend',
 

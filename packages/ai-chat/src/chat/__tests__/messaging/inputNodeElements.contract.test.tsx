@@ -165,7 +165,7 @@ describe.each(ELEMENT_TAGS)('public input-node elements on %s', (tag) => {
     );
     const instance = await mountElement(tag, renderNode);
     await act(() =>
-      instance.send(
+      instance.messaging.send(
         requestWith('block', [
           customNode({ label: 'Fallback label' }),
           customNode({ label: 'Replaced label' }),
@@ -191,7 +191,9 @@ describe.each(ELEMENT_TAGS)('public input-node elements on %s', (tag) => {
       const chip = span('Rendered chip');
       const instance = await mountElement(tag, () => chip);
       await act(() =>
-        instance.send(requestWith(kind, [customNode({ label: 'fallback' })]))
+        instance.messaging.send(
+          requestWith(kind, [customNode({ label: 'fallback' })])
+        )
       );
       await waitFor(() => expect(isShownWithin(chip, mainPanel())).toBe(true));
       expect(isInFlatTree(chip)).toBe(true);
@@ -220,7 +222,9 @@ describe.each(ELEMENT_TAGS)('public input-node elements on %s', (tag) => {
       const probe = document.createElement(name);
       const instance = await mountElement(tag, () => probe);
       await act(() =>
-        instance.send(requestWith(kind, [customNode({ label: 'fallback' })]))
+        instance.messaging.send(
+          requestWith(kind, [customNode({ label: 'fallback' })])
+        )
       );
       await waitFor(() => expect(connects.length).toBeGreaterThan(0));
       expect(connects[0]).toBe(true);
@@ -234,7 +238,7 @@ describe.each(ELEMENT_TAGS)('public input-node elements on %s', (tag) => {
       const renderNode = vi.fn(() => document.createElement('input'));
       const instance = await mountElement(tag, renderNode);
       await act(() =>
-        instance.send(
+        instance.messaging.send(
           requestWith(kind, [customNode({ id: 'ada', label: 'Ada' })])
         )
       );
@@ -246,7 +250,7 @@ describe.each(ELEMENT_TAGS)('public input-node elements on %s', (tag) => {
         field.dispatchEvent(new Event('input', { bubbles: true }));
       });
 
-      await act(() => instance.send('unrelated'));
+      await act(() => instance.messaging.send('unrelated'));
       expect(
         instance.state
           .get()
@@ -335,7 +339,9 @@ describe.each(REACT_HOSTS)(
         const instance = await bounded(rendered.promise, 'the first render');
 
         await act(() =>
-          instance.send(requestWith(kind, [customNode({ label: 'fallback' })]))
+          instance.messaging.send(
+            requestWith(kind, [customNode({ label: 'fallback' })])
+          )
         );
         await waitFor(() =>
           expect(allByRole('button', NODE_BUTTON)).toHaveLength(1)

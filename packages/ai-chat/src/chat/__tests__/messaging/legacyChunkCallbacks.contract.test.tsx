@@ -150,7 +150,9 @@ describe('public legacy chunk callbacks', () => {
     try {
       for (const text of ['First failing send', 'Second failing send']) {
         await act(async () => {
-          await expect(mount.instance.send(text)).rejects.toBeInstanceOf(Error);
+          await expect(
+            mount.instance.messaging.send(text)
+          ).rejects.toBeInstanceOf(Error);
         });
       }
       expect(calls).toBe(2);
@@ -196,7 +198,9 @@ describe('public legacy chunk callbacks', () => {
     };
     mount.instance.on(listener);
     try {
-      await act(() => mount.instance.send('Handle the callback failure'));
+      await act(() =>
+        mount.instance.messaging.send('Handle the callback failure')
+      );
       expect(caught).toEqual([false]);
       expect(errors).toEqual([]);
       expect(

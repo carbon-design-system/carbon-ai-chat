@@ -151,7 +151,7 @@ describe('public send failure attribution', () => {
       try {
         controlTimeouts();
         await act(async () => {
-          first = mount.instance.send('Times out');
+          first = mount.instance.messaging.send('Times out');
           void first.catch((): void => undefined);
         });
         const outcome = first.then(
@@ -163,7 +163,7 @@ describe('public send failure attribution', () => {
           request = await bounded(entered[0].promise, 'Timed transport');
         });
         await act(async () => {
-          next = mount.instance.send('Waits behind it');
+          next = mount.instance.messaging.send('Waits behind it');
           void next.catch((): void => undefined);
         });
 

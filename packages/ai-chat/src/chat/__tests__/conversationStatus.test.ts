@@ -55,9 +55,11 @@ describe('conversation status', () => {
       .spyOn(console, 'error')
       .mockImplementation(() => undefined);
 
-    await expect(instance.send('first')).rejects.toThrow('send failed');
+    await expect(instance.messaging.send('first')).rejects.toThrow(
+      'send failed'
+    );
     consoleError.mockRestore();
-    await instance.send('second');
+    await instance.messaging.send('second');
 
     expect(instance.state.get().status).toBe('ready');
   });
@@ -92,9 +94,11 @@ describe('conversation status', () => {
       .spyOn(console, 'error')
       .mockImplementation(() => undefined);
 
-    await expect(instance.send('first')).rejects.toThrow('send failed');
+    await expect(instance.messaging.send('first')).rejects.toThrow(
+      'send failed'
+    );
     consoleError.mockRestore();
-    await instance.send('second');
+    await instance.messaging.send('second');
     release.doResolve();
     await pendingUpsert;
 
@@ -151,7 +155,7 @@ describe('conversation status', () => {
         final_response: { id: 'held-response', output: { generic: [] } },
       });
       await handlerStarted;
-      const send = instance.send('first');
+      const send = instance.messaging.send('first');
       const sendSettled =
         outcome === 'failure'
           ? expect(send).rejects.toThrow('send failed')
@@ -162,7 +166,7 @@ describe('conversation status', () => {
       }
       releaseSend.doResolve();
       await sendSettled;
-      await instance.send('next');
+      await instance.messaging.send('next');
       expect(instance.state.get().status).toBe('ready');
 
       releaseHandler.doResolve();
@@ -203,9 +207,11 @@ describe('conversation status', () => {
     const { instance } = await bootChat(config);
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
-    await expect(instance.send('first')).rejects.toThrow('send failed');
+    await expect(instance.messaging.send('first')).rejects.toThrow(
+      'send failed'
+    );
     expect(instance.state.get().status).toBe('error');
-    await instance.send('next');
+    await instance.messaging.send('next');
 
     expect(instance.state.get().status).toBe('ready');
   });
@@ -240,10 +246,12 @@ describe('conversation status', () => {
     const consoleError = vi
       .spyOn(console, 'error')
       .mockImplementation(() => undefined);
-    await instance.send('first');
-    await expect(instance.send('second')).rejects.toThrow('send failed');
+    await instance.messaging.send('first');
+    await expect(instance.messaging.send('second')).rejects.toThrow(
+      'send failed'
+    );
     consoleError.mockRestore();
-    const pendingSend = instance.send('third');
+    const pendingSend = instance.messaging.send('third');
     await started;
     const statusWhilePending = instance.state.get().status;
     release.doResolve();
@@ -273,7 +281,7 @@ describe('conversation status', () => {
     };
     const { instance } = await bootChat(config);
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    await expect(instance.send('question')).rejects.toThrow('failed');
+    await expect(instance.messaging.send('question')).rejects.toThrow('failed');
     expect(onError).toHaveBeenCalledTimes(1);
     const requestID = instance.state.get().messages[0].id;
     expect(onError.mock.calls[0][0]).toEqual({
@@ -305,7 +313,7 @@ describe('conversation status', () => {
         },
       },
     });
-    const sending = instance.send('queued during loading');
+    const sending = instance.messaging.send('queued during loading');
     await loading;
     expect(instance.state.get().status).toBe('loading');
     expect(customSendMessage).not.toHaveBeenCalled();
@@ -364,7 +372,7 @@ describe('conversation status', () => {
         seen.push(value);
       }
     });
-    await instance.send('stream');
+    await instance.messaging.send('stream');
     unsubscribe();
     expect(seen.indexOf('submitted:')).toBeGreaterThanOrEqual(0);
     expect(seen.indexOf('streaming:one')).toBeGreaterThan(
@@ -396,8 +404,8 @@ describe('conversation status', () => {
         },
       },
     });
-    await instance.send('first');
-    const sending = instance.send('second');
+    await instance.messaging.send('first');
+    const sending = instance.messaging.send('second');
     await started;
     await instance.messaging.upsertMessage(
       'completed',

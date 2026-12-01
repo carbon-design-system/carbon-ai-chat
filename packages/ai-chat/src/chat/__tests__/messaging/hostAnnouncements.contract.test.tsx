@@ -201,7 +201,7 @@ describe('public host message announcements', () => {
     });
     const { instance } = mount;
     try {
-      await act(() => instance.send('Silent request words'));
+      await act(() => instance.messaging.send('Silent request words'));
       await addChunk(
         instance,
         partialText('silent-stream', 'part', 'Silent partial words')
@@ -298,7 +298,7 @@ describe('public host message announcements', () => {
     try {
       await act(async () => {
         await expect(
-          instance.send('Hidden silent question', { silent: true })
+          instance.messaging.send('Hidden silent question', { silent: true })
         ).rejects.toThrow();
       });
       await waitFor(() => expect(mainPanelText()).toContain(notice));

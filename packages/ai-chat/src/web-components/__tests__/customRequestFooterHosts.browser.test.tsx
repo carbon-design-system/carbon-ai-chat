@@ -209,7 +209,7 @@ afterEach(() => {
 describe('custom request footer hosts', () => {
   it('restart removes callback-created wrappers', async () => {
     const { instance } = await HOSTS.react();
-    await act(() => instance.send('before restart'));
+    await act(() => instance.messaging.send('before restart'));
     await untilFooterCount(1);
 
     await act(() => instance.messaging.restartConversation());
@@ -221,7 +221,7 @@ describe('custom request footer hosts', () => {
   describe('web component', () => {
     it('restart removes the wrappers it created', async () => {
       const { instance } = await HOSTS['web component']();
-      await act(() => instance.send('before restart'));
+      await act(() => instance.messaging.send('before restart'));
       await untilFooterCount(1);
 
       await act(() => instance.messaging.restartConversation());
@@ -261,7 +261,7 @@ describe('custom request footer hosts', () => {
       await insertHistory(instance);
       await untilFooterCount(1);
 
-      await act(() => instance.send('a live question'));
+      await act(() => instance.messaging.send('a live question'));
 
       await untilFooterCount(2);
     });

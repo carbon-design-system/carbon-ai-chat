@@ -136,7 +136,7 @@ describe('native shell lifecycle', () => {
       await waitFor(() => expect(withinViewport()).toBe(true));
       const initialHeight = shellHeight();
       await act(async () => {
-        await instance.send('text');
+        await instance.messaging.send('text');
       });
       await waitFor(() =>
         expect(isVisible(deep('.cds-aichat--message'))).toBe(true)

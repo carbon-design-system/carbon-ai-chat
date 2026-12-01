@@ -492,7 +492,7 @@ describeShared('messages from the desk', (makeDriver) => {
   });
 });
 
-// @covers instance.send event.human_agent:pre:send
+// @covers instance.messaging.send event.human_agent:pre:send
 describeShared('send during an agent chat', (makeDriver) => {
   it('goes to customSendMessage, not to the desk', async () => {
     const desk = fakeDesk();

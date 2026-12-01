@@ -461,7 +461,7 @@ describe('home-screen elements', () => {
         customSendMessage: fakeBackend({ autoResolve: true }).customSendMessage,
       },
     });
-    await act(() => instance.send('hello'));
+    await act(() => instance.messaging.send('hello'));
     await waitFor(() =>
       expect(layout(tracked)).toEqual([
         PageObjectId.CLOSE_CHAT,

@@ -200,7 +200,7 @@ describe('homescreen.disableReturn', () => {
       greeting: GREETING,
       disableReturn: true,
     });
-    await act(() => instance.send('hello'));
+    await act(() => instance.messaging.send('hello'));
     await waitForConversation(instance);
     expect(allByRole('button', STRINGS.homeScreen_returnToHome)).toHaveLength(
       0
@@ -212,7 +212,7 @@ describe('homescreen.disableReturn', () => {
       { greeting: GREETING, disableReturn: true },
       { header: { menuOptions: [{ text: 'Option A', handler: () => {} }] } }
     );
-    await act(() => instance.send('hello'));
+    await act(() => instance.messaging.send('hello'));
     await waitForConversation(instance);
     expect(allByRole('menuitem', 'Option A')).toHaveLength(1);
     expect(

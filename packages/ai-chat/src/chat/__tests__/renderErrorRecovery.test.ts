@@ -473,7 +473,7 @@ describe('render errors in response panel content', () => {
       getChatShadowRoot()?.querySelector('.BaseButtonItemComponent__ShowPanel')
     ).toBeTruthy();
 
-    await instance.send({ input: { text: 'hello' } } as any);
+    await instance.messaging.send({ input: { text: 'hello' } } as any);
     await waitFor(() => expect(mockCustomSendMessage).toHaveBeenCalled());
     await waitFor(() => expect(chatText()).toContain('hello'));
     expect(store.getState().view.catastrophicErrorType).toBeUndefined();

@@ -52,7 +52,7 @@ export interface ChatSDKConfigMessaging<
    * restarts.
    *
    * Without it, every send fails, the welcome request included. The message shows as failed,
-   * {@link PublicConfig.onError} reports a message communication error, and {@link ChatInstance.send}
+   * {@link PublicConfig.onError} reports a message communication error, and {@link ChatSDKInstanceMessaging.send | messaging.send}
    * rejects with an error that names this field.
    *
    * Returning nothing instead of a promise is deprecated. 2.0.0 requires a promise.

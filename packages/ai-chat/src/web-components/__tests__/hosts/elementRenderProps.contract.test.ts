@@ -260,7 +260,7 @@ describe.each(ELEMENT_TAGS)('renderCustomRequestFooter on %s', (tag) => {
         customSendMessage: backend.customSendMessage,
       },
     });
-    await act(() => instance.send('Hello there'));
+    await act(() => instance.messaging.send('Hello there'));
     await waitFor(() => expect(shownInMainPanel(out)).toBe(true));
     const [state, handed] = render.mock.calls[0] as unknown as [
       RenderCustomRequestFooterState,
@@ -290,7 +290,7 @@ describe.each(ELEMENT_TAGS)('renderUserDefinedInputNode on %s', (tag) => {
     });
     const node = { type: 'custom', attrs: { label: 'fallback' } };
     await act(() =>
-      instance.send({
+      instance.messaging.send({
         input: {
           text: 'custom',
           display_content: {

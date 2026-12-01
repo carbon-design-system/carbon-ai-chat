@@ -397,7 +397,7 @@ describe('upload: restart, clearConversation, and destroySession', () => {
   }
 });
 
-// @covers state.input.hasInFlightUploads config.upload.onFileUpload instance.send
+// @covers state.input.hasInFlightUploads config.upload.onFileUpload instance.messaging.send
 describe('upload: hasInFlightUploads', () => {
   contractSetup();
 
@@ -446,7 +446,7 @@ describe('upload: hasInFlightUploads', () => {
       backend
     );
     await pickFiles(STRINGS.input_uploadButtonLabel, [makeFile('a.pdf')]);
-    await expect(instance.send('hi')).rejects.toThrow();
+    await expect(instance.messaging.send('hi')).rejects.toThrow();
     expect(backend.requests).toHaveLength(0);
     expect(instance.getState().messages).toEqual([]);
     await settle(uploader.calls[0], {

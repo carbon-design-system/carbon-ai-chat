@@ -169,7 +169,7 @@ describeShared('message timeout', (makeDriver) => {
 });
 
 // @covers config.messaging.customSendMessage state.status state.messages
-// @covers export.aiChatEntry.MessageErrorState instance.send
+// @covers export.aiChatEntry.MessageErrorState instance.messaging.send
 // @covers response-type.inline_error
 describeShared('send failure', (makeDriver) => {
   async function failedSend(

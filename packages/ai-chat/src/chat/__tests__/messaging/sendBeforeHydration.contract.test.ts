@@ -21,7 +21,7 @@ import {
 const listedTexts = (chat: ContractDriver) =>
   chat.messages().map((message) => (message as MessageRequest).input?.text);
 
-// @covers instance.send config.messaging.customSendMessage state.messages
+// @covers instance.messaging.send config.messaging.customSendMessage state.messages
 describeShared(
   'sends made before the first hydration finishes',
   (makeDriver) => {
@@ -47,7 +47,7 @@ describeShared(
   }
 );
 
-// @covers instance.send event.chat:ready config.messaging.customSendMessage
+// @covers instance.messaging.send event.chat:ready config.messaging.customSendMessage
 describeShared(
   'a chat:ready handler during a hydration a send started',
   (makeDriver) => {

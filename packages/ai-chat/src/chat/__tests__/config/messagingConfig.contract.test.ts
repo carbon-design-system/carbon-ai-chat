@@ -65,7 +65,7 @@ describe('messaging: a chat with no messaging config', () => {
     });
     let rejection: unknown;
     await act(async () => {
-      await instance.send('hello').catch((error: unknown) => {
+      await instance.messaging.send('hello').catch((error: unknown) => {
         rejection = error;
       });
     });

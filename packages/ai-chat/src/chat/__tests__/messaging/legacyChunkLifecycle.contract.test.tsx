@@ -163,19 +163,19 @@ describe('public legacy chunk lifecycle', () => {
     let secondSettled = false;
     try {
       await act(async () => {
-        await expect(mount.instance.send('First request')).rejects.toThrow(
-          'Owned first transport failed'
-        );
+        await expect(
+          mount.instance.messaging.send('First request')
+        ).rejects.toThrow('Owned first transport failed');
       });
       await act(async () => {
-        second = mount.instance.send('Second request').then(() => {
+        second = mount.instance.messaging.send('Second request').then(() => {
           secondSettled = true;
         });
         void second.catch((): void => undefined);
       });
       await bounded(enteredSecond.promise, 'Second transport entry');
       await act(async () => {
-        third = mount.instance.send('Third request');
+        third = mount.instance.messaging.send('Third request');
         void third.catch((): void => undefined);
       });
       await addChunk(
