@@ -404,15 +404,15 @@ describe('planted imports', () => {
     }
   );
 
-  // FileUpload moved out of this module so conversation code stops reaching
-  // the input's editor types (#1732 O19). The old path must still fail.
-  it("fails sdk code that imports the input's full types module", () => {
+  // A components module can reach React without registering an element. This
+  // helper imports React directly, and view code already uses it.
+  it('fails sdk code that imports a components module that reaches React', () => {
     const result = plant(
       sdkFile,
-      "import type { FileUpload } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/types.js';"
+      "import { transformReactIconToCarbonIcon } from '@carbon/ai-chat-components/es/react/utils/iconTransform.js';"
     );
     expect(result.frameworks).toContain(
-      `src/sdk/: ${sdkFile} -> ../ai-chat-components/src/components/aichat-prompt-line/types.ts`
+      `src/sdk/: ${sdkFile} -> ../ai-chat-components/src/react/utils/iconTransform.tsx`
     );
   });
 
