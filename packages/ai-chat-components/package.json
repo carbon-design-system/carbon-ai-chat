@@ -32,6 +32,12 @@
     "provenance": true
   },
   "exports": {
+    "./es/components/*": {
+      "default": "./es/components/*"
+    },
+    "./es/globals/*": {
+      "default": "./es/globals/*"
+    },
     "./es": {
       "types": "./es/index.d.ts",
       "default": "./es/index.js"
@@ -41,7 +47,6 @@
       "default": "./es/react/index.js"
     },
     "./es/*": "./es/*",
-    "./es/globals/*": "./es/globals/*",
     "./scss/*": "./scss/*",
     "./custom-elements.json": "./custom-elements.json",
     "./package.json": "./package.json"
@@ -84,10 +89,10 @@
   "dependencies": {
     "@babel/parser": "^7.29.9",
     "@carbon/icon-helpers": "^10.47.0",
-    "@carbon/icons": "^12.0.0-alpha.4",
-    "@carbon/styles": "^2.0.0-alpha.6",
-    "@carbon/utilities": "^1.0.0-alpha.3",
-    "@carbon/web-components": "^3.0.0-alpha.11",
+    "@carbon/icons": "^12.0.0-alpha.7",
+    "@carbon/styles": "^2.0.0-alpha.17",
+    "@carbon/utilities": "^1.0.0-alpha.6",
+    "@carbon/web-components": "^3.0.0-alpha.19",
     "@codemirror/autocomplete": "^6.20.0",
     "@codemirror/commands": "^6.10.1",
     "@codemirror/lang-angular": "^0.1.4",
@@ -140,11 +145,11 @@
     "@babel/preset-env": "^8.0.0",
     "@babel/preset-react": "^8.0.0",
     "@babel/preset-typescript": "^8.0.0",
-    "@carbon/grid": "^12.0.0-alpha.5",
-    "@carbon/icons-react": "^12.0.0-alpha.4",
-    "@carbon/layout": "^12.0.0-alpha.5",
-    "@carbon/react": "^2.0.0-alpha.6",
-    "@carbon/themes": "^12.0.0-alpha.6",
+    "@carbon/grid": "^12.0.0-alpha.9",
+    "@carbon/icons-react": "^12.0.0-alpha.7",
+    "@carbon/layout": "^12.0.0-alpha.9",
+    "@carbon/react": "^2.0.0-alpha.18",
+    "@carbon/themes": "^12.0.0-alpha.11",
     "@custom-elements-manifest/analyzer": "^0.11.0",
     "@happy-dom/jest-environment": "^21.0.4",
     "@mdx-js/mdx": "^3.1.1",

@@ -167,6 +167,11 @@ async function assertPackageAliases(consumer) {
     await realpath(join(componentRoot, 'package.json')),
     'Components must export its package.json, though files no longer lists it.'
   );
+  assert.equal(
+    await realpath(require.resolve('@carbon/ai-chat/package.json')),
+    await realpath(join(chatRoot, 'package.json')),
+    'The chat package must export its package.json, as Carbon does.'
+  );
   assert.deepEqual(chat.exports['./es'], chat.exports['.']);
   assert.deepEqual(chat.exports['./es/aiChatEntry.js'], chat.exports['.']);
   assert.deepEqual(
