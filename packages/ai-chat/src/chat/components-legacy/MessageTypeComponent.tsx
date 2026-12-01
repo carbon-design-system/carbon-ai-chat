@@ -723,7 +723,6 @@ function MessageTypeComponent(props: MessageTypeComponentProps) {
     return (
       <div className="cds-aichat--received--chain-of-thought">
         <ChainOfThoughtToggle
-          panelId={chainOfThoughtPanelId}
           open={isChainOfThoughtOpen}
           closedLabelText={languagePack.chainOfThought_explainabilityLabel}
           openLabelText={languagePack.chainOfThought_explainabilityLabel}

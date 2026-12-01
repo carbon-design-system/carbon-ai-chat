@@ -19,6 +19,11 @@ import { iconLoader } from '@carbon/web-components/es/globals/internal/icon-load
 import styles from './chat-history.scss?lit';
 
 /**
+ * Label for the search clear button when `searchAttributes` sets none.
+ */
+const DEFAULT_CLOSE_BUTTON_LABEL_TEXT = 'Clear search';
+
+/**
  * Attributes that can be passed to the cds-search component.
  */
 export interface SearchAttributes {
@@ -68,15 +73,6 @@ class CDSAIChatHistoryToolbar extends LitElement {
   searchOff;
 
   /**
-   * Accessible label for the search clear button.
-   *
-   * @deprecated Use `searchAttributes['close-button-label-text']` instead.
-   * This property will be removed in a future major version.
-   */
-  @property({ type: String, attribute: 'close-button-label-text' })
-  closeButtonLabelText = 'Clear search';
-
-  /**
    * Toggles the native autofocus attribute on the text input
    */
   @property({ type: Boolean, reflect: true })
@@ -90,7 +86,7 @@ class CDSAIChatHistoryToolbar extends LitElement {
    * Use `.searchAttributes` to set it programmatically.
    *
    * Default values:
-   * - `close-button-label-text`: "Clear search" (can be overridden via deprecated `closeButtonLabelText` property)
+   * - `close-button-label-text`: "Clear search"
    *
    * @example
    * ```javascript
@@ -132,16 +128,15 @@ class CDSAIChatHistoryToolbar extends LitElement {
 
   render() {
     const {
-      closeButtonLabelText,
       newChatLabel,
       searchOff,
       searchAttributes,
       _handleNewChatButtonClick: handleNewChatButtonClick,
     } = this;
 
-    // Use searchAttributes['close-button-label-text'] if provided, otherwise fall back to deprecated property
     const effectiveCloseButtonLabel =
-      searchAttributes?.['close-button-label-text'] ?? closeButtonLabelText;
+      searchAttributes?.['close-button-label-text'] ??
+      DEFAULT_CLOSE_BUTTON_LABEL_TEXT;
 
     return html` <slot name="actions-start"></slot>
       ${

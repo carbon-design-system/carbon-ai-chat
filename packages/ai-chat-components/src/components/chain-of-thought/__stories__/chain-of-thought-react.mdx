@@ -112,7 +112,6 @@ function ChainOfThoughtExample() {
   return (
     <>
       <ChainOfThoughtToggle
-        panelId={panelId}
         open={open}
         openLabelText="Hide chain of thought"
         closedLabelText="Show chain of thought"
@@ -171,7 +170,7 @@ function ChainOfThoughtExample() {
 
 - `<ChainOfThoughtStep>`: Collapsible step row; emits `onBeforeToggle` and `onToggle` events.
 - `<ToolCallData>`: Renders tool description, name, and request/response payloads with markdown helpers via slots.
-- `<ChainOfThoughtToggle>`: Standalone control for opening or closing a chain-of-thought wrapper via `panelId`.
+- `<ChainOfThoughtToggle>`: Standalone control for opening or closing a chain-of-thought wrapper. Pass the `open` value from its `onToggle` event to the wrapper.
 
 ## Feedback
 

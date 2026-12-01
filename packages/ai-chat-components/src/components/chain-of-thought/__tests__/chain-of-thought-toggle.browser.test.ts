@@ -7,7 +7,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { html, fixture, expect } from '@open-wc/testing';
+import { html, fixture, expect, oneEvent } from '@open-wc/testing';
 import '../index.js';
 import ChainOfThoughtToggle from '../src/chain-of-thought-toggle.js';
 
@@ -16,18 +16,9 @@ function toggleButton(el: ChainOfThoughtToggle): HTMLButtonElement {
 }
 
 describe('chain-of-thought toggle', function () {
-  it('gives the button no aria-controls, even with a panel ID', async () => {
-    const el = await fixture<ChainOfThoughtToggle>(
-      html`<cds-aichat-chain-of-thought-toggle
-        panel-id="reasoning-panel"></cds-aichat-chain-of-thought-toggle>`
-    );
-    expect(toggleButton(el).hasAttribute('aria-controls')).to.equal(false);
-  });
-
   it('marks the button expanded or collapsed as the panel opens and closes', async () => {
     const el = await fixture<ChainOfThoughtToggle>(
-      html`<cds-aichat-chain-of-thought-toggle
-        panel-id="reasoning-panel"></cds-aichat-chain-of-thought-toggle>`
+      html`<cds-aichat-chain-of-thought-toggle></cds-aichat-chain-of-thought-toggle>`
     );
     expect(toggleButton(el).getAttribute('aria-expanded')).to.equal('false');
     toggleButton(el).click();
@@ -36,5 +27,17 @@ describe('chain-of-thought toggle', function () {
     toggleButton(el).click();
     await el.updateComplete;
     expect(toggleButton(el).getAttribute('aria-expanded')).to.equal('false');
+  });
+
+  it('fires chain-of-thought-toggle with only the next open state', async () => {
+    const el = await fixture<ChainOfThoughtToggle>(
+      html`<cds-aichat-chain-of-thought-toggle></cds-aichat-chain-of-thought-toggle>`
+    );
+    const toggled = oneEvent(el, 'chain-of-thought-toggle');
+    toggleButton(el).click();
+    const event = await toggled;
+    expect(event.detail).to.deep.equal({ open: true });
+    expect(event.bubbles).to.equal(true);
+    expect(event.composed).to.equal(true);
   });
 });

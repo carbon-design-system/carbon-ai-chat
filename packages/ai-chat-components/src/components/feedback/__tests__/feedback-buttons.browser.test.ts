@@ -16,25 +16,9 @@ function thumbsButtons(el: FeedbackButtons): Element[] {
 }
 
 describe('feedback buttons', function () {
-  it('gives neither thumbs button aria-controls, even with a panel ID', async () => {
-    const el = await fixture<FeedbackButtons>(
-      html`<cds-aichat-feedback-buttons
-        panel-id="feedback-panel"
-        has-positive-details
-        has-negative-details
-        is-negative-open></cds-aichat-feedback-buttons>`
-    );
-    const buttons = thumbsButtons(el);
-    expect(buttons).to.have.length(2);
-    for (const button of buttons) {
-      expect(button.hasAttribute('aria-controls')).to.equal(false);
-    }
-  });
-
   it('marks each thumbs button that has details as expanded or collapsed', async () => {
     const el = await fixture<FeedbackButtons>(
       html`<cds-aichat-feedback-buttons
-        panel-id="feedback-panel"
         has-positive-details
         has-negative-details
         is-negative-open></cds-aichat-feedback-buttons>`
