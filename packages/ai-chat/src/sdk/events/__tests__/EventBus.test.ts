@@ -118,6 +118,17 @@ describe('gate', () => {
     expect(later).not.toHaveBeenCalled();
   });
 
+  it('skips the later handlers after a rejection', async () => {
+    errorLog();
+    const later = vi.fn();
+    const bus = busWith(
+      () => Promise.reject(new Error('first rejected')),
+      later
+    );
+    await bus.gate(preEvent(), instance);
+    expect(later).not.toHaveBeenCalled();
+  });
+
   it('logs a failure once, naming the event type', async () => {
     const log = errorLog();
     const error = new Error('handler threw');
