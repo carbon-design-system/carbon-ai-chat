@@ -56,8 +56,8 @@ function installDomMocks() {
       configurable: true,
       writable: true,
       value: () => ({
-        form: null,
-        labels: [],
+        form: null as HTMLFormElement | null,
+        labels: [] as HTMLLabelElement[],
         validity: { valid: true },
         validationMessage: '',
         willValidate: false,
@@ -150,7 +150,7 @@ function installDomMocks() {
       ) {
         if (
           (node as { element?: unknown }).element &&
-          !Object.hasOwn(node, 'element')
+          !Object.prototype.hasOwnProperty.call(node, 'element')
         ) {
           Object.defineProperty(node, 'element', {
             configurable: true,
