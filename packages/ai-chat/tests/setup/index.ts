@@ -130,6 +130,45 @@ function installDomMocks() {
     });
   }
 
+  // nwsapi, jsdom's selector engine, takes any node with an `element` property
+  // for a pseudo-element event and reads its `type`, so matching a `::before`
+  // or `::after` rule against it throws. `cds-aichat-container` has an internal
+  // `element` property, and Carbon v12's floating-ui reads the computed style
+  // of its ancestors. Hide the property from nwsapi for the length of the call.
+  if (navigator.userAgent.includes('jsdom')) {
+    const computedStyle = window.getComputedStyle;
+    window.getComputedStyle = function (
+      this: Window,
+      element: Element,
+      pseudoElement?: string | null
+    ) {
+      const hidden: Node[] = [];
+      for (
+        let node: Node | null = element;
+        node;
+        node = node.parentNode ?? (node as ShadowRoot).host ?? null
+      ) {
+        if (
+          (node as { element?: unknown }).element &&
+          !Object.hasOwn(node, 'element')
+        ) {
+          Object.defineProperty(node, 'element', {
+            configurable: true,
+            value: undefined,
+          });
+          hidden.push(node);
+        }
+      }
+      try {
+        return computedStyle.call(this, element, pseudoElement);
+      } finally {
+        hidden.forEach(
+          (node) => delete (node as { element?: unknown }).element
+        );
+      }
+    } as typeof window.getComputedStyle;
+  }
+
   // happy-dom 21 has no `assignedSlot`, which jsdom and browsers give every
   // element and text node. Return the open shadow root's slot that lists the
   // node among its assigned nodes, as the DOM standard defines it.
