@@ -281,6 +281,24 @@ describe('cds-aichat-message-item-shell', () => {
       return { moves, announced, prevented: event.defaultPrevented };
     }
 
+    it('has an accessible name before it is ever focused', async () => {
+      const { handle } = await renderRow();
+      expect(handle.getAttribute('aria-label')).to.equal('Assistant said');
+    });
+
+    it('draws a focus ring only while the handle has focus', async () => {
+      const { el, handle } = await renderRow();
+      expect(getComputedStyle(handle).outlineStyle).to.equal('none');
+
+      el.focusHandle();
+      const ring = getComputedStyle(handle);
+      expect(ring.outlineStyle).to.equal('solid');
+      expect(ring.outlineWidth).to.equal('2px');
+
+      handle.blur();
+      expect(getComputedStyle(handle).outlineStyle).to.equal('none');
+    });
+
     it('is not a tab stop and has the button role', async () => {
       const { handle } = await renderRow();
       expect(handle.getAttribute('tabindex')).to.equal('-1');

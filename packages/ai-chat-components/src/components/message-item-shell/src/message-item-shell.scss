@@ -11,6 +11,7 @@
 @use '../../../globals/scss/utilities' as utilities;
 @use '../../../globals/scss/tokens-layout' as component-layout;
 @use '@carbon/layout';
+@use '@carbon/styles/scss/theme';
 
 $block-class: #{$prefix}-message-item-shell;
 
@@ -32,16 +33,14 @@ $block-class: #{$prefix}-message-item-shell;
 
 .#{$block-class}__focus-handle {
   position: absolute;
-  overflow: hidden;
-  padding: 0;
-  border: none;
-  margin: 0;
-  block-size: 1px;
-  clip: rect(0 0 0 0);
-  clip-path: inset(50%);
-  inline-size: 1px;
-  outline: none;
-  white-space: nowrap;
+  inset: 0;
+  // The handle only draws the focus ring. Clicks pass through to the row.
+  pointer-events: none;
+
+  &:focus {
+    outline: 2px solid theme.$focus;
+    outline-offset: -2px;
+  }
 }
 
 .#{$block-class}__byline {

@@ -75,7 +75,7 @@ function Row() {
 
 ### Focus handle
 
-Each row holds a focus handle. A handle is not a tab stop. A list calls `focusHandle()` on the row's ref to move focus into a row. A screen reader then reads `focusHandleLabel` followed by the row's content, such as "Assistant said Open Settings, choose Security, and select Reset password." Content that is `aria-hidden`, hidden, or a button is left out.
+Each row holds a focus handle. The handle is not a tab stop. A list calls `focusHandle()` on the row's ref to move focus into a row. A screen reader then reads `focusHandleLabel` followed by the row's content, such as "Assistant said Open Settings, choose Security, and select Reset password." Content that is `aria-hidden`, hidden, or a button is left out. While the handle has focus, the row shows a focus ring around itself.
 
 Set `focusHandleLabel` to the user's language. The row hides its content from assistive tech while the handle has focus, so nothing is read twice.
 

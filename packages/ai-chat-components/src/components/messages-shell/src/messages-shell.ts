@@ -15,6 +15,7 @@ import prefix from '../../../globals/settings.js';
 import { AriaAnnouncerManager } from '../../../globals/utils/aria-announcer-manager.js';
 import { IS_MOBILE } from '../../../globals/utils/browser-utils.js';
 import { getDeepActiveElement } from '../../../globals/utils/focus-utils.js';
+import { isHiddenFromFocus } from '../../shared/is-hidden-from-focus.js';
 import commonStyles from '../../../globals/scss/common.scss?lit';
 import styles from './messages-shell.scss?lit';
 import {
@@ -112,6 +113,11 @@ export interface MessagesShellScrollDetail {
  * attributes come from `cds-aichat-message-item-shell`; custom rows must add
  * them manually.
  *
+ * Rows must be direct children of the shell. The shell moves focus between
+ * rows that have a `focusHandle()` method, as `cds-aichat-message-item-shell`
+ * does. A row that is `inert`, has `aria-hidden="true"`, or sits inside a
+ * subtree that does, is skipped.
+ *
  * @experimental
  * @element cds-aichat-messages-shell
  *
@@ -120,11 +126,6 @@ export interface MessagesShellScrollDetail {
  * @slot processing - The typing / processing indicator, inside the scroll container.
  * @slot scroll-down - Extra scroll-to-bottom content. Rendered sticky inside the scroller.
  * @slot error - Footer errors anchored below the scroller.
- *
- * Rows must be direct children of the shell. The shell moves focus between
- * rows that have a `focusHandle()` method, as `cds-aichat-message-item-shell`
- * does. A row that is `inert`, has `aria-hidden="true"`, or sits inside a
- * subtree that does, is skipped.
  *
  * @fires {CustomEvent<MessagesShellScrollDetail>} cds-aichat-messages-shell-scroll -
  *   Fired on every scroll event. Detail carries position and geometry readings.
@@ -287,7 +288,8 @@ class CDSAIChatMessagesShell extends LitElement {
       this._onRowAnnounce
     );
     this.addEventListener('focusin', this._onFocusIn);
-    this.addEventListener('pointerdown', this._forgetNavigatedRow);
+    this.addEventListener('focusout', this._onFocusOut);
+    document.addEventListener('pointerdown', this._forgetNavigatedRow, true);
 
     // Create the engine immediately so onHostUpdated calls before first render
     // are safely buffered (the engine guards with `this.disconnected`). The
@@ -350,7 +352,8 @@ class CDSAIChatMessagesShell extends LitElement {
       this._onRowAnnounce
     );
     this.removeEventListener('focusin', this._onFocusIn);
-    this.removeEventListener('pointerdown', this._forgetNavigatedRow);
+    this.removeEventListener('focusout', this._onFocusOut);
+    document.removeEventListener('pointerdown', this._forgetNavigatedRow, true);
     this._announcer.disconnect();
     this._navigatedRow = null;
     this._scroll?.disconnect();
@@ -548,7 +551,7 @@ class CDSAIChatMessagesShell extends LitElement {
   private _isNavigable(row: HTMLElement): row is FocusableRow {
     return (
       typeof (row as Partial<FocusableRow>).focusHandle === 'function' &&
-      !row.closest('[inert], [aria-hidden="true"]')
+      !isHiddenFromFocus(row)
     );
   }
 
@@ -584,12 +587,12 @@ class CDSAIChatMessagesShell extends LitElement {
       return;
     }
     const rows = this._getRows();
+    const current = rows.indexOf(event.target as HTMLElement);
+    if (current === -1) {
+      return;
+    }
     const step = direction === 'next' ? 1 : -1;
-    for (
-      let i = rows.indexOf(event.target as HTMLElement) + step;
-      i >= 0 && i < rows.length;
-      i += step
-    ) {
+    for (let i = current + step; i >= 0 && i < rows.length; i += step) {
       if (this._focusRow(rows[i])) {
         return;
       }
@@ -616,7 +619,20 @@ class CDSAIChatMessagesShell extends LitElement {
         : null;
   };
 
-  /** A click means the user chose where focus goes, so don't return it. */
+  /**
+   * Stops tracking when focus moves to a known element outside the list, such
+   * as Tab to the next control or the host focusing its input. A `null`
+   * target means focus went to `<body>`, which is also what happens when the
+   * focused row is removed, so that case keeps the tracking.
+   */
+  private _onFocusOut = (event: FocusEvent): void => {
+    const next = event.relatedTarget as Node | null;
+    if (next && next !== this && !this.contains(next)) {
+      this._navigatedRow = null;
+    }
+  };
+
+  /** A click anywhere means the user chose where focus goes, so don't return it. */
   private _forgetNavigatedRow = (): void => {
     this._navigatedRow = null;
   };
@@ -625,8 +641,8 @@ class CDSAIChatMessagesShell extends LitElement {
    * Returns focus to the row the user was on after the browser dropped it.
    * Removing or moving a focused element sends focus to `<body>` before the
    * list hears about it. Only that case is restored, so a new message arriving
-   * never pulls focus from somewhere the user chose. A pointer press in the
-   * list, or focus landing anywhere else, ends the tracking before then.
+   * never pulls focus from somewhere the user chose. A pointer press anywhere,
+   * or focus landing on another element, ends the tracking before then.
    */
   private async _restoreNavigatedFocus(): Promise<void> {
     const tracked = this._navigatedRow;
@@ -689,7 +705,9 @@ class CDSAIChatMessagesShell extends LitElement {
     if (!last) {
       return false;
     }
-    const first = rows.find((row) => rowMessageId(row) === rowMessageId(last));
+    // A row with no id and no `data-message-id` stands alone.
+    const key = rowMessageId(last);
+    const first = key ? rows.find((row) => rowMessageId(row) === key) : last;
     return first ? this._focusRow(first) : false;
   }
 

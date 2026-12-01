@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { LitElement, PropertyValues, html } from 'lit';
+import { LitElement, PropertyValues, html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
 import { carbonElement } from '../../../globals/decorators/index.js';
 import prefix from '../../../globals/settings.js';
@@ -307,6 +307,7 @@ class CDSAIChatMessageItemShell extends LitElement {
         class="${blockClass}__focus-handle"
         role="button"
         tabindex="-1"
+        aria-label=${this.focusHandleLabel || nothing}
         @focus=${this._handleFocus}
         @blur=${this._handleBlur}
         @keydown=${this._handleKeyDown}

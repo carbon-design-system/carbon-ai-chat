@@ -738,6 +738,57 @@ describe(blockClass, () => {
       expect(text).to.equal('Said Text a');
     });
 
+    it('skips rows inside an aria-hidden wrapper in a parent component shadow tree', async () => {
+      const host = document.createElement('div');
+      host.attachShadow({ mode: 'open' }).innerHTML =
+        '<div aria-hidden="true"><slot></slot></div>';
+      const el = document.createElement(
+        'cds-aichat-messages-shell'
+      ) as CDSAIChatMessagesShell;
+      el.innerHTML =
+        '<cds-aichat-message-item-shell id="a">A</cds-aichat-message-item-shell>';
+      host.appendChild(el);
+      document.body.appendChild(host);
+      await el.updateComplete;
+      await aTimeout(0);
+      expect(el.focusMessage('a')).to.be.false;
+      expect(el.focusFirstItemOfLastMessage()).to.be.false;
+      host.remove();
+    });
+
+    it('focusFirstItemOfLastMessage treats rows with no ids as separate messages', async () => {
+      const el = await fixture<CDSAIChatMessagesShell>(html`
+        <cds-aichat-messages-shell>
+          <cds-aichat-message-item-shell>One</cds-aichat-message-item-shell>
+          <cds-aichat-message-item-shell>Two</cds-aichat-message-item-shell>
+        </cds-aichat-messages-shell>
+      `);
+      await aTimeout(0);
+      expect(el.focusFirstItemOfLastMessage()).to.be.true;
+      const rows = el.querySelectorAll(rowTag);
+      expect(rows[1].matches(':focus-within')).to.be.true;
+      expect(rows[0].matches(':focus-within')).to.be.false;
+    });
+
+    it('ignores a move-focus event from a row that is not a direct child', async () => {
+      const el = await fixture<CDSAIChatMessagesShell>(html`
+        <cds-aichat-messages-shell>
+          <cds-aichat-message-item-shell id="a"
+            >A</cds-aichat-message-item-shell
+          >
+          <div>
+            <cds-aichat-message-item-shell id="nested"
+              >N</cds-aichat-message-item-shell
+            >
+          </div>
+        </cds-aichat-messages-shell>
+      `);
+      await aTimeout(0);
+      row(el, 'nested').focusHandle();
+      press(row(el, 'nested'), 'ArrowDown');
+      expect(focusedRowId(el)).to.equal('nested');
+    });
+
     describe('when focus is lost while the user is on a row', () => {
       it('returns to the row after it is replaced by one with the same id', async () => {
         const el = await renderList();
@@ -778,16 +829,41 @@ describe(blockClass, () => {
         expect(focusedRowId(el)).to.equal('a');
       });
 
-      it('does not take focus back after the user focuses something else', async () => {
+      it('does not take focus back after the user tabbed or scripted focus elsewhere', async () => {
         const outside = document.createElement('button');
         document.body.appendChild(outside);
         const el = await renderList();
         row(el, 'a').focusHandle();
         outside.focus();
+        // The user then clicks blank page, so focus is on <body> again.
+        outside.blur();
+        expect(document.activeElement).to.equal(document.body);
         el.appendChild(row(el, 'a'));
         await aTimeout(0);
-        expect(document.activeElement).to.equal(outside);
+        expect(focusedRowId(el)).to.be.null;
         outside.remove();
+      });
+
+      it('does not take focus back after a pointer press anywhere', async () => {
+        const el = await renderList();
+        row(el, 'a').focusHandle();
+        document.body.dispatchEvent(
+          new PointerEvent('pointerdown', { bubbles: true })
+        );
+        (document.activeElement as HTMLElement).blur();
+        el.appendChild(row(el, 'a'));
+        await aTimeout(0);
+        expect(focusedRowId(el)).to.be.null;
+      });
+
+      it('does not take focus back after Escape', async () => {
+        const el = await renderList();
+        row(el, 'a').focusHandle();
+        press(row(el, 'a'), 'Escape');
+        (document.activeElement as HTMLElement).blur();
+        el.appendChild(row(el, 'a'));
+        await aTimeout(0);
+        expect(focusedRowId(el)).to.be.null;
       });
 
       it('does not pull focus when a row is added and the user is not in the list', async () => {
