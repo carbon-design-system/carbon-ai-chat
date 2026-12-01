@@ -216,6 +216,122 @@ function installDomMocks() {
     });
   }
 
+  // happy-dom 21 does not retarget an event's target out of shadow roots: a
+  // listener outside a shadow tree sees the node inside it, where browsers and
+  // jsdom give the host in the listener's own tree. React's delegated handlers
+  // then find no component for a click inside a Carbon element's shadow root.
+  // Retarget against the current target, as the DOM standard does.
+  const eventTarget = Object.getOwnPropertyDescriptor(
+    Event.prototype,
+    'target'
+  );
+  if ((globalThis as any).happyDOM && eventTarget?.get) {
+    const containsShadowIncluding = (root: Node, node: unknown) => {
+      for (
+        let current = node instanceof Node ? node : null;
+        current;
+        current =
+          current.parentNode ??
+          (current instanceof ShadowRoot ? current.host : null)
+      ) {
+        if (current === root) {
+          return true;
+        }
+      }
+      return false;
+    };
+    Object.defineProperty(Event.prototype, 'target', {
+      configurable: true,
+      get(this: Event): EventTarget | null {
+        let target = eventTarget.get.call(this) as EventTarget | null;
+        const current = this.currentTarget;
+        if (!current) {
+          return target;
+        }
+        while (target instanceof Node) {
+          const root = target.getRootNode();
+          if (
+            !(root instanceof ShadowRoot) ||
+            containsShadowIncluding(root, current)
+          ) {
+            break;
+          }
+          target = root.host;
+        }
+        return target;
+      },
+    });
+
+    // happy-dom 21 builds an event's path from parent nodes alone, so an event
+    // on a slotted node skips its slot and the host's shadow tree, where
+    // Carbon's dropdown listens for clicks on its items. Its dispatch reads
+    // this path, so step to a node's assigned slot first, as browsers do.
+    Event.prototype.composedPath = function (this: Event): EventTarget[] {
+      const path: EventTarget[] = [];
+      let node = eventTarget.get.call(this) as EventTarget | null;
+      while (node) {
+        path.push(node);
+        if (!(node instanceof Node)) {
+          break;
+        }
+        const slot = (node as Element | Text).assignedSlot;
+        if (slot) {
+          node = slot;
+        } else if (node.parentNode) {
+          node = node.parentNode;
+        } else if (this.composed && node instanceof ShadowRoot) {
+          node = node.host;
+        } else if (node instanceof Document && this.type !== 'load') {
+          node = node.defaultView;
+        } else {
+          node = null;
+        }
+      }
+      return path;
+    };
+  }
+
+  // happy-dom 21 fires no slotchange when a slot is inserted over nodes that
+  // are then assigned to it, as when Lit first renders a host's shadow tree.
+  // Browsers signal that slot, and Carbon's date picker builds its calendar
+  // only on that event. Signal each inserted shadow-tree slot that has nodes.
+  if ((globalThis as any).happyDOM) {
+    for (const method of ['appendChild', 'insertBefore'] as const) {
+      const original = Node.prototype[method] as (
+        this: Node,
+        ...args: unknown[]
+      ) => Node;
+      Object.defineProperty(Node.prototype, method, {
+        configurable: true,
+        writable: true,
+        value: function (this: Node, node: Node, ...rest: unknown[]) {
+          const inShadow =
+            this instanceof ShadowRoot ||
+            this.getRootNode() instanceof ShadowRoot;
+          let slots: HTMLSlotElement[] = [];
+          if (inShadow && node instanceof HTMLSlotElement) {
+            slots = [node];
+          } else if (
+            inShadow &&
+            (node instanceof Element || node instanceof DocumentFragment)
+          ) {
+            slots = Array.from(node.querySelectorAll('slot'));
+          }
+          const result = original.call(this, node, ...rest);
+          for (const slot of slots) {
+            if (slot.assignedNodes().length) {
+              // A promise, not queueMicrotask, which fake timers replace.
+              void Promise.resolve().then(() =>
+                slot.dispatchEvent(new Event('slotchange', { bubbles: true }))
+              );
+            }
+          }
+          return result;
+        },
+      });
+    }
+  }
+
   // Replace ResizeObserver with an inert mock. Code calls it with `new`, and a
   // Vitest mock called that way needs a function implementation, not an arrow.
   (global as any).ResizeObserver = vi.fn().mockImplementation(function () {
