@@ -363,6 +363,22 @@ describe('disclaimer acceptance', () => {
   });
 });
 
+/**
+ * Adds a header:menuClick handler after any already added, and returns a
+ * reader for the menu item clicks it has seen.
+ */
+function itemClicks(instance: ChatInstance) {
+  const handler = vi.fn<(event: BusEventHeaderMenuClick) => void>();
+  instance.on({ type: BusEventType.HEADER_MENU_CLICK, handler });
+  return () =>
+    handler.mock.calls
+      .map(([event]) => event)
+      .filter(
+        (event) => event.clickType === HeaderMenuClickType.OVERFLOW_MENU_ITEM
+      )
+      .map(summary);
+}
+
 /** A handler that throws `error`. */
 function thrower(error: Error) {
   return () => {
@@ -400,6 +416,54 @@ describe('a throwing handler for an event the user fires', () => {
     await click(getByTestId('contract-a'));
     await handlerErrors.expectLogged(BusEventType.HEADER_MENU_CLICK, error);
     expect(optionHandler).toHaveBeenCalledTimes(1);
+  });
+
+  it('still calls the next header:menuClick handler after one throws', async () => {
+    const { instance } = await openConversation({
+      header: {
+        menuOptions: [
+          { text: 'Option A', handler: vi.fn(), testId: 'contract-a' },
+        ],
+      },
+    });
+    handlerErrors.watch();
+    const error = new Error('menu handler failed');
+    instance.on({
+      type: BusEventType.HEADER_MENU_CLICK,
+      handler: thrower(error),
+    });
+    const second = itemClicks(instance);
+    await click(getByTestId('contract-a'));
+    await handlerErrors.expectLogged(BusEventType.HEADER_MENU_CLICK, error);
+    expect(second()).toEqual([
+      {
+        clickType: HeaderMenuClickType.OVERFLOW_MENU_ITEM,
+        menuItemIndex: 0,
+        menuItemText: 'Option A',
+      },
+    ]);
+  });
+
+  it("doesn't wait for a header:menuClick handler that never settles, on this click or the next", async () => {
+    const optionHandler = vi.fn();
+    const { instance } = await openConversation({
+      header: {
+        menuOptions: [
+          { text: 'Option A', handler: optionHandler, testId: 'contract-a' },
+        ],
+      },
+    });
+    instance.on({
+      type: BusEventType.HEADER_MENU_CLICK,
+      handler: () => new Promise<void>(() => undefined),
+    });
+    const second = itemClicks(instance);
+    await click(getByTestId('contract-a'));
+    expect(second()).toHaveLength(1);
+    expect(optionHandler).toHaveBeenCalledTimes(1);
+    await click(getByTestId('contract-a'));
+    expect(second()).toHaveLength(2);
+    expect(optionHandler).toHaveBeenCalledTimes(2);
   });
 
   it('logs a disclaimerAccepted handler error, and the acceptance is still recorded', async () => {

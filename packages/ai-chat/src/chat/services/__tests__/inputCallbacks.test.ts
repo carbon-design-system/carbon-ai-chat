@@ -49,7 +49,8 @@ function setup() {
       removePendingUpload: vi.fn(),
     },
     humanAgentService: { sendMessageToAgent: vi.fn() },
-    fire: vi.fn(),
+    eventBus: { notify: vi.fn() },
+    instance: {},
   };
   const scroll = vi.fn();
   const controller = new InputCallbacks(
@@ -84,7 +85,8 @@ it('cancels deferred scroll on disconnect and delegates navigation and disclaime
     viewChangeReason: 'main_window_minimized',
     mainWindowCloseReason: 'default_minimize',
   });
-  expect(manager.fire).toHaveBeenCalledWith({
-    type: BusEventType.DISCLAIMER_ACCEPTED,
-  });
+  expect(manager.eventBus.notify).toHaveBeenCalledWith(
+    { type: BusEventType.DISCLAIMER_ACCEPTED },
+    manager.instance
+  );
 });

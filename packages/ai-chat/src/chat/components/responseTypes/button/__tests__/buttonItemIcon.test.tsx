@@ -123,7 +123,7 @@ function renderButton(
   const serviceManager = {
     store: { ...makeConfigStore({}), dispatch: vi.fn() },
     actions: { sendWithCatch: vi.fn() },
-    fire: vi.fn(),
+    eventBus: { notify: vi.fn() },
   } as any;
 
   return render(

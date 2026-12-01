@@ -75,7 +75,7 @@ async function createHeader(
     namespace: new NamespaceService('header-test'),
     // The chat's instance holds its writeable elements.
     instance: { writeableElements },
-    fire,
+    eventBus: { notify: fire },
     actions: { errorOccurred: vi.fn() },
   } as unknown as ServiceManager);
   // Count the header's subscriptions to the store and to public state. Public
