@@ -93,9 +93,8 @@ What you'll see after the move:
 
 - Menu items with an `href` still navigate, but lose the native link role, middle-click, and "Copy link address".
 - The copy button's `aria-label` reads the feedback text while "Copied!" shows.
-- Sortable tables sort blank cells first and numeric text by value.
-- Disabled wins over readonly on checkbox, select, textarea, and dropdown.
-- Text renders in IBM Plex Sans 2.0, which comes with `@carbon/styles`.
+- Sortable tables sort numeric text by value, so 9 comes before 10.
+- This package doesn't load font files. If you load IBM Plex through `@carbon/styles` with `$use-per-family-plex: true`, text renders in IBM Plex Sans 2.0. The default `@ibm/plex` path is unchanged.
 
 ## The carbonElement decorator is removed
 
