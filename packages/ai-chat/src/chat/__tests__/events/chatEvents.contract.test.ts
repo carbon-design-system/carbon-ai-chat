@@ -199,12 +199,13 @@ describe('header:menuClick from the overflow menu', () => {
       },
     });
     const option = getByTestId('contract-link');
-    // The option renders as a link to its href, so the click below lands on a
-    // real link rather than on nothing.
-    const link = byRole('link', 'Docs', option);
-    expect(link.getAttribute('href')).toBe('#contract-docs');
+    expect(byRole('menuitem', 'Docs')).toBe(option);
+    // Carbon v12 menu items have no anchor. Activating the option opens its
+    // href, so the click below lands on real navigation rather than nothing.
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
     const events = recordEvents(instance, [BusEventType.HEADER_MENU_CLICK]);
-    await click(link);
+    await click(option);
+    expect(open).toHaveBeenCalledWith('#contract-docs', '_self', 'noopener');
     expect(menuClicks(events, HeaderMenuClickType.OVERFLOW_MENU_ITEM)).toEqual(
       []
     );
