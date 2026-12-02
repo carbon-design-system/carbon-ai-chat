@@ -230,11 +230,37 @@ function installDomMocks() {
 }
 
 /**
- * Event and slot behavior happy-dom 21 lacks, which Carbon elements and the
- * chat's React handlers depend on. Each shim follows the DOM standard and
- * runs only under happy-dom.
+ * Event, slot, and node-name behavior happy-dom 21 lacks, which Carbon
+ * elements, the chat's React handlers, and DOMPurify depend on. Each shim
+ * follows the DOM standard and runs only under happy-dom.
  */
 function installHappyDomEventShims() {
+  // happy-dom 21's `Node.prototype.nodeName` getter returns '' and each
+  // subclass overrides it, where the DOM defines one getter on Node for every
+  // node type. DOMPurify reads names through that Node getter, so it sees every
+  // element as '' and strips the tag, keeping only its text. Answer from the
+  // node's own class, as the standard's single getter does. DOMPurify captures
+  // the getter when it loads, which is after this setup file runs.
+  const nodeName = Object.getOwnPropertyDescriptor(Node.prototype, 'nodeName');
+  if ((globalThis as any).happyDOM && nodeName?.get) {
+    Object.defineProperty(Node.prototype, 'nodeName', {
+      configurable: true,
+      get(this: Node): string {
+        for (
+          let prototype = Object.getPrototypeOf(this);
+          prototype && prototype !== Node.prototype;
+          prototype = Object.getPrototypeOf(prototype)
+        ) {
+          const own = Object.getOwnPropertyDescriptor(prototype, 'nodeName');
+          if (own?.get) {
+            return own.get.call(this);
+          }
+        }
+        return nodeName.get.call(this);
+      },
+    });
+  }
+
   // happy-dom 21 does not retarget an event's target out of shadow roots: a
   // listener outside a shadow tree sees the node inside it, where browsers and
   // jsdom give the host in the listener's own tree. React's delegated handlers
