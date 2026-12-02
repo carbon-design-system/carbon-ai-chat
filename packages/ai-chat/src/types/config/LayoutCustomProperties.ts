@@ -321,12 +321,7 @@ export enum LayoutCustomProperties {
    *
    * The focus outline and error outline are unaffected by this property.
    *
-   * Example — apply via `layout.customProperties`:
-   * ```ts
-   * { "prompt-border": "1px solid var(--cds-border-subtle-01)" }
-   * ```
-   *
-   * Or directly via CSS on any ancestor of the chat host:
+   * Set it with CSS on the chat host or any element that contains it:
    * ```css
    * cds-aichat-custom-element { --cds-aichat-prompt-border: 1px solid var(--cds-border-subtle-01); }
    * ```

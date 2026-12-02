@@ -28,19 +28,15 @@ function ensureHostFillRule(): void {
 export interface StyleInjectionOptions {
   container: HTMLElement | null;
   hostElement?: Element;
-  cssVariableOverrideString: string;
   appStyles: string;
   applicationStylesheet: CSSStyleSheet | null;
-  cssVariableOverrideStylesheet: CSSStyleSheet | null;
 }
 
 export function injectStyles({
   container,
   hostElement,
-  cssVariableOverrideString,
   appStyles,
   applicationStylesheet,
-  cssVariableOverrideStylesheet,
 }: StyleInjectionOptions): void {
   if (!container) {
     return;
@@ -56,30 +52,19 @@ export function injectStyles({
   }
 
   const rootNode = container.getRootNode();
-  const cssVariableStyles = cssVariableOverrideString || '';
 
   if (rootNode instanceof ShadowRoot) {
     // Use Constructable Stylesheets if available
-    if (
-      applicationStylesheet &&
-      'replaceSync' in applicationStylesheet &&
-      cssVariableOverrideStylesheet
-    ) {
+    if (applicationStylesheet && 'replaceSync' in applicationStylesheet) {
       applicationStylesheet.replaceSync(appStyles);
-      cssVariableOverrideStylesheet.replaceSync(cssVariableStyles);
       // Preserve any other sheets already adopted on this root (e.g. the
       // shared dynamic-css-var-sheet used by avatars, iframes, grid cells,
-      // etc.). Filter out our own two so re-running this effect doesn't
+      // etc.). Filter out our own so re-running this effect doesn't
       // accumulate duplicates.
       const otherSheets = Array.from(rootNode.adoptedStyleSheets).filter(
-        (s) =>
-          s !== applicationStylesheet && s !== cssVariableOverrideStylesheet
+        (s) => s !== applicationStylesheet
       );
-      rootNode.adoptedStyleSheets = [
-        ...otherSheets,
-        applicationStylesheet,
-        cssVariableOverrideStylesheet,
-      ];
+      rootNode.adoptedStyleSheets = [...otherSheets, applicationStylesheet];
     } else {
       // Fallback to style elements
       let baseStyles = rootNode.querySelector<HTMLStyleElement>(
@@ -91,15 +76,6 @@ export function injectStyles({
         rootNode.appendChild(baseStyles);
       }
       baseStyles.textContent = appStyles;
-      let variableCustomStyles = rootNode.querySelector<HTMLStyleElement>(
-        'style[data-override-styles]'
-      );
-      if (!variableCustomStyles) {
-        variableCustomStyles = document.createElement('style');
-        variableCustomStyles.dataset.overrideStyles = 'true';
-        rootNode.appendChild(variableCustomStyles);
-      }
-      variableCustomStyles.textContent = cssVariableStyles;
     }
   }
 }

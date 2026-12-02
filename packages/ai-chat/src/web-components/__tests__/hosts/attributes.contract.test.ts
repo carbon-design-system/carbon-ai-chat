@@ -167,12 +167,16 @@ async function expectF6MovesFocusToMessages(
   );
 }
 
-/** Runs `run` with `console.warn` stubbed, and returns each warning as text. */
+/** Runs `run` with `console.warn` stubbed, and returns each warning it logs as text. */
 async function warningsDuring(run: () => Promise<unknown>): Promise<string[]> {
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+  // A spy an earlier test left on console.warn comes back with its old calls, so count only the new ones.
+  const earlier = warn.mock.calls.length;
   try {
     await run();
-    return warn.mock.calls.map((args) => args.map(String).join(' '));
+    return warn.mock.calls
+      .slice(earlier)
+      .map((args) => args.map(String).join(' '));
   } finally {
     warn.mockRestore();
   }
@@ -471,23 +475,6 @@ describe.each(ELEMENT_TAGS)('JSON attributes on %s', (tag) => {
     expect(allByRole('menuitem', STRINGS.history_view_chats)).toHaveLength(1);
   });
 
-  // @covers attribute.layout
-  it('layout customProperties are checked, warning for a bad Carbon token', async () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    try {
-      await mount(tag, {
-        layout: '{"customProperties":{"$button-primary":"red"}}',
-      });
-      expect(
-        warn.mock.calls.filter((args) =>
-          args.some((arg: unknown) => String(arg).includes('$button-primary'))
-        ).length
-      ).toBeGreaterThan(0);
-    } finally {
-      warn.mockRestore();
-    }
-  });
-
   // @covers attribute.service-desk
   it('service-desk with skipConnectHumanAgentCard starts the agent chat on a connect response', async () => {
     await expectConnectStartsAgentChat(tag, {
@@ -677,22 +664,6 @@ describe.each(ELEMENT_TAGS)('invalid JSON attributes on %s', (tag) => {
     );
     expect(allByRole('menuitem', STRINGS.history_new_chat)).toHaveLength(1);
     expect(allByRole('menuitem', STRINGS.history_view_chats)).toHaveLength(1);
-  });
-
-  // @covers attribute.layout element.cds-aichat-container.config element.cds-aichat-custom-element.config
-  it('falls back to config.layout for invalid layout JSON', async () => {
-    // The warning is the only effect of layout a host can see here. jsdom
-    // computes none of the custom properties layout sets, and its other
-    // fields reach only internal elements' attributes and classes.
-    const layout = {
-      customProperties: { '$button-primary': 'red' },
-    } as unknown as PublicConfig['layout'];
-    const warnings = await warningsDuring(() =>
-      mount(tag, { layout: INVALID_JSON }, { config: { layout } })
-    );
-    expect(
-      warnings.filter((text) => text.includes('$button-primary')).length
-    ).toBeGreaterThan(0);
   });
 
   // @covers attribute.keyboardshortcuts element.cds-aichat-container.config element.cds-aichat-custom-element.config

@@ -43,8 +43,8 @@ Chat custom css properties
    * `get-var(name, default)` helper, e.g. `var(--cds-aichat-width, 380px)`.
    *
    * Keeping the defaults in the consumer fallback — instead of declaring them
-   * here — lets a host page (or `layout.customProperties`) override any token by
-   * setting the matching --cds-aichat-* property. A value declared on this
+   * here — lets a host page override any token by setting the matching
+   * --cds-aichat-* property. A value declared on this
    * wrapper would shadow the inherited host value and silently win.
    *
    * Contextual overrides are the deliberate exception: the phone block below

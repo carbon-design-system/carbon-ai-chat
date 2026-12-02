@@ -72,18 +72,6 @@ export class DemoLayoutConfigSwitcher extends LitElement {
 
     const cleaned: LayoutConfig = { ...layout };
 
-    if (cleaned.customProperties !== undefined) {
-      const customPropsEntries = Object.entries(cleaned.customProperties ?? {});
-      const filteredEntries = customPropsEntries.filter(
-        ([, value]) => value !== undefined && value !== ''
-      );
-      if (filteredEntries.length > 0) {
-        cleaned.customProperties = Object.fromEntries(filteredEntries);
-      } else {
-        delete cleaned.customProperties;
-      }
-    }
-
     (Object.keys(cleaned) as (keyof LayoutConfig)[]).forEach((key) => {
       if (cleaned[key] === undefined) {
         delete cleaned[key];

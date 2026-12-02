@@ -8,7 +8,6 @@
  */
 
 import { CornersType, PerCornerConfig } from './CornersType';
-import type { LayoutCustomProperties } from './LayoutCustomProperties';
 
 /**
  * @category Config
@@ -48,37 +47,4 @@ export interface LayoutConfig {
    * Undefined corners in PerCornerConfig will fall back to CornersType.ROUND.
    */
   corners?: CornersType | PerCornerConfig;
-
-  /**
-   * CSS custom property overrides for the chat UI. This is a convenience method; you may also set
-   * these properties via CSS. Unlike page-level CSS, these overrides are injected inside the chat.
-   *
-   * Two token layers are supported, distinguished by the key:
-   *
-   * - **Chat shell tokens** — a value from `LayoutCustomProperties` (e.g. `"width"` or
-   *   `"messages-max-width"`) maps to the matching `--cds-aichat-…` custom property.
-   * - **Carbon theme tokens** — any Carbon token name prefixed with `$` (e.g. `"$button-primary"`)
-   *   maps to the matching `--cds-…` custom property (`--cds-button-primary`). Use this to recolor
-   *   the Carbon components rendered inside the chat. `$`-prefixed values must be hexadecimal colors.
-   *
-   * Values are raw CSS values such as `"420px"`, `"9999"`, or `"#1a1a2e"`.
-   *
-   * Example:
-   * ```ts
-   * {
-   *   width: "420px",
-   *   "messages-max-width": "640px",
-   *   "$button-primary": "#1a1a2e",
-   * }
-   * ```
-   *
-   * @deprecated Set these custom properties with CSS instead, on an element that contains the chat.
-   * They inherit into it. A bare key here is `--cds-aichat-<key>` in CSS, and a `$`-prefixed key is
-   * `--cds-<key>`. Removed in 2.0.0. The v2 styling contract,
-   * [ADR-0004](https://github.com/carbon-design-system/carbon-ai-chat/blob/main/docs/adr/0004-component-styling-contract.md),
-   * proposes CSS as the only way to set these, including on parts of the chat that config can't target.
-   */
-  customProperties?: Partial<
-    Record<LayoutCustomProperties | `$${string}`, string>
-  >;
 }

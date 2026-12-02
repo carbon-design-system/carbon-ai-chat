@@ -55,10 +55,6 @@ const config: PublicConfig = {
   layout: {
     // drop the chrome/border so the chat fills the host element edge-to-edge in this fullscreen baseline.
     showFrame: false,
-    customProperties: {
-      // widen the message column on large viewports while keeping a sensible minimum on small ones.
-      'messages-max-width': `max(60vw, 672px)`,
-    },
   },
   // the example is a dedicated chat surface, so the chat is visible immediately without a launcher click.
   openChatByDefault: true,

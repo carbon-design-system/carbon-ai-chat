@@ -50,7 +50,7 @@ Set them on an element that contains the chat. They inherit through the chat's s
 
 ## Moving from 1.x
 
-The chat no longer takes a Carbon theme from config. To move a 1.x setup to CSS, see the [theming changes](./Migration-2.0.0-theming.md) in the 2.0.0 migration guide.
+The chat no longer takes a Carbon theme or token overrides from config. To move a 1.x setup to CSS, see the [theming changes](./Migration-2.0.0-theming.md) in the 2.0.0 migration guide.
 
 ## Related
 

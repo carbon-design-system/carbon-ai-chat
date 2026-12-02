@@ -427,7 +427,7 @@ A restored conversation whose user message carries an uploaded file. The chat re
 | `BusEventType` | `@carbon/ai-chat` enum | Subscribes to `STATE_CHANGE`. |
 | `history.isOn` | config prop | Turns on the history panel. |
 | `layout.showFrame` | config prop | Disables the chat frame so it fills the host. |
-| `layout.customProperties` | config prop | Sets `messages-max-width` for the full-screen layout. |
+| `--cds-aichat-messages-max-width` | CSS custom property | Widens the message column for the full-screen layout. |
 | `openChatByDefault` | config prop | Opens the chat automatically on mount. |
 | `messaging.customSendMessage` | config prop | Mock backend. |
 | `messaging.customLoadHistory` | config prop | Mock history loader. |
@@ -1295,7 +1295,8 @@ Renders custom content inside the built-in workspace panel of `ChatCustomElement
 | `writeableElements.workspacePanelElement` | render slot | Where the workspace body is rendered. |
 | `MessageResponseTypes.PREVIEW_CARD` / `USER_DEFINED` / `OPTION` / `TEXT` | `@carbon/ai-chat` | Outgoing response types from the mock backend. |
 | `OptionItemPreference.BUTTON` | `@carbon/ai-chat` enum | Inventory-type picker. |
-| `layout.showFrame` / `layout.customProperties` | prop | Flush custom-element layout. |
+| `layout.showFrame` | prop | Flush custom-element layout. |
+| `--cds-aichat-messages-max-width` | CSS custom property | Widens the message column. |
 | `openChatByDefault` | prop | Opens chat on load. |
 
 </details>

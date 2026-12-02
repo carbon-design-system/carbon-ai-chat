@@ -35,7 +35,6 @@ import {
 } from '../../types/config/LauncherConfig';
 import { LayoutConfig } from '../../types/config/LayoutConfig';
 import { ChatShortcutConfig } from '../../types/config/ShortcutConfig';
-import { validateCustomProperties } from './styleUtils';
 import { DEFAULT_THEME_STATE } from '../state/defaults';
 
 const DEFAULT_HEADER: HeaderConfig = {
@@ -123,11 +122,6 @@ function createDerivedConfig(publicConfig: PublicConfig): DerivedConfig {
     corners: getThemeCornersType(publicConfig),
   };
 
-  // Compute CSS variable overrides from theme configuration
-  const cssVariableOverrides = validateCustomProperties(
-    publicConfig.layout?.customProperties || {}
-  );
-
   // Build derived config using deep merge that skips undefined
   const derived = mergeDefaultsDeep(
     {},
@@ -149,7 +143,6 @@ function createDerivedConfig(publicConfig: PublicConfig): DerivedConfig {
   );
 
   return {
-    cssVariableOverrides,
     themeWithDefaults,
     header: derived.header,
     layout: derived.layout,

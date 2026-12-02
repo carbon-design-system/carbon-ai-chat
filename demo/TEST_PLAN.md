@@ -61,7 +61,6 @@ Menu links use the activation helper. They lack native anchor behavior, such as 
 - [ ] **Message timeout:** `messaging.messageTimeoutSecs: 5`
 - [ ] **Loading indicators:** `messaging.messageLoadingIndicatorTimeoutSecs: 1`
 - [ ] **Skip welcome:** `messaging.skipWelcome: true`
-- [ ] **Custom CSS properties:** `layout.customProperties: { height: "300px" }`
 
 #### ChatInstance Methods (Use `window.chatInstance`)
 
