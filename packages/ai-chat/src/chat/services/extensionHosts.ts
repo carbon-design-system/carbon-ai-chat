@@ -18,7 +18,7 @@ import {
   type InputNodeSlotEntry,
 } from '../utils/inputNodeSlots';
 import { LightDomHosts, type LightDomEntry } from './lightDomHosts';
-import { placeHosts } from '../utils/removeHostsOnUnmount';
+import { placeHosts } from '../utils/placeHosts';
 import type { AppState } from '../../types/state/AppState';
 import {
   EMPTY_SLOT_RECORDS,
