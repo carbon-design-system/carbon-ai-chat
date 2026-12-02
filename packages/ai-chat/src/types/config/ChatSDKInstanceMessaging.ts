@@ -27,18 +27,18 @@ import type { MessageState, UpsertMessageUpdater } from './MessagingConfig';
  */
 export interface ChatSDKInstanceMessaging {
   /**
-   * Sends a message to the assistant. Fires `pre:send` and then `send` on the event bus, then
-   * calls {@link ChatSDKConfigMessaging.customSendMessage}. Messages sent while another turn runs
-   * wait in a queue and go out in order.
+   * Sends a message to the assistant. First it fires `pre:send`, before the message shows or does
+   * anything else. Once every `pre:send` handler accepts, the chat shows the message and queues it.
+   * When the message leaves the queue, the chat fires `send` and calls
+   * {@link ChatSDKConfigMessaging.customSendMessage}. Messages sent while another turn runs wait in
+   * the queue and go out in order. The chat doesn't wait for `send` handlers.
    *
    * In the prebuilt chat, sends during a human agent conversation still call
    * {@link ChatSDKConfigMessaging.customSendMessage}. Only what the user types in the chat's input
    * reaches the service desk.
    *
-   * If a send starts loading the prebuilt chat, that send and sends queued behind it during loading
-   * wait until every `chat:ready` handler settles. A handler that never settles holds those sends,
-   * so they never reach `customSendMessage`. If opening the chat starts loading first, sends wait
-   * for that load alone. Sends made after `chat:ready` fires don't wait.
+   * If a send starts loading the prebuilt chat, it waits for the load, and sends made during the
+   * load queue behind it. The chat doesn't wait for `chat:ready` handlers.
    *
    * **When the promise resolves:**
    * - When `customSendMessage` resolves and the chat records the turn as sent. It doesn't wait
@@ -46,14 +46,17 @@ export interface ChatSDKInstanceMessaging {
    *   To react to the assistant's messages, listen for the `receive` event.
    * - When the turn is stopped or canceled before it finishes, or when the conversation restarts
    *   while the message waits in the queue or runs.
+   * - When a `pre:send` handler sets `cancel`, or the conversation restarts while the handlers run.
+   *   Nothing shows, the chat doesn't start loading, and `customSendMessage` isn't called.
    *
    * **When the promise rejects:**
    * - When `customSendMessage` throws or rejects, the turn times out
    *   ({@link ChatSDKConfigMessaging.messageTimeoutSecs}), or you mark the turn failed with
    *   {@link ChatSDKInstanceMessaging.failTurn} before `customSendMessage` resolves. The
    *   conversation's `status` becomes `'error'`.
-   * - In the prebuilt chat, when a `pre:send` or `send` handler throws. The promise rejects with
-   *   that handler's own error, `customSendMessage` isn't called, and `status` stays `'ready'`.
+   * - When a `pre:send` handler throws or rejects. The promise rejects with that handler's own
+   *   error. Nothing shows, `customSendMessage` isn't called, and `status` doesn't change.
+   * - With a `TypeError`, when a `pre:send` handler changes the message's `id`. Nothing shows.
    * - In read-only mode, or while a file upload is still running. In these cases the message isn't
    *   sent and `pre:send` doesn't fire. `state.get().hasInFlightUploads` is `true` while an upload
    *   runs. Files that finished uploading, in `state.get().pendingUploads`, go out with the message.

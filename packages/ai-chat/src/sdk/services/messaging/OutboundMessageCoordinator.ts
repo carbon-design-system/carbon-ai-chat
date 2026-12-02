@@ -186,34 +186,6 @@ class OutboundMessageCoordinator {
   }
 
   /**
-   * Fails a request whose `pre:send` or `send` handler threw, before it reached `customSendMessage`. The request
-   * fails like a rejected send, but the conversation doesn't read `error`, and `send()` rejects with the handler's
-   * own error. A welcome request is the exception: its failure reads `error`, as a rejected welcome send does, and
-   * hydration reports no second error for it.
-   */
-  processHandlerError(pendingRequest: PendingMessageRequest, error: unknown) {
-    if (pendingRequest.isProcessed) {
-      return;
-    }
-
-    const resultText = getSendErrorText(error, false);
-    this.addErrorMessageIfSilent(pendingRequest);
-    const handlerError = {
-      errorType: OnErrorType.MESSAGE_COMMUNICATION,
-      message: 'An error occurred sending a message',
-      otherData: resultText,
-    };
-    if (pendingRequest.source === MessageSendSource.WELCOME_REQUEST) {
-      this.serviceManager.messageCoordinator.fail(
-        { ...handlerError, messageID: pendingRequest.message.id },
-        pendingRequest.generation
-      );
-    }
-    this.serviceManager.actions.errorOccurred(handlerError);
-    this.rejectFinalErrorOnMessage(pendingRequest, resultText, true, error);
-  }
-
-  /**
    * Marks a message as failed and rejects its send with `rejection`, an `Error` with the result text by default.
    * `markFailed: false` rejects and settles the request without marking it, for a turn whose responses show the
    * failure instead.

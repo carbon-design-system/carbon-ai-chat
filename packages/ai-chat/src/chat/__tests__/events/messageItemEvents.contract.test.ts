@@ -513,7 +513,7 @@ describe('customRequestFooterSlot', () => {
     expect(data.message.input.text).toBe('hello');
   });
 
-  it('fires before pre:send, and keeps the text the user submitted when pre:send rewrites it', async () => {
+  it('fires after pre:send accepts, and keeps the text the user submitted when pre:send rewrites it', async () => {
     const { instance, chat } = await mount();
     instance.on({
       type: BusEventType.PRE_SEND,
@@ -527,11 +527,12 @@ describe('customRequestFooterSlot', () => {
       BusEventType.SEND,
     ]);
     const started = await startSend(chat, 'hello');
-    expect(events.types()).toEqual([
-      'customRequestFooterSlot',
-      'pre:send',
-      'send',
-    ]);
+    // Only pre:send is ordered against the footer: send fires when the
+    // queue takes the message, which can come first.
+    expect(events.types().filter((type) => type !== BusEventType.SEND)).toEqual(
+      ['pre:send', 'customRequestFooterSlot']
+    );
+    expect(events.types()).toContain('send');
     expect(started.sent.request.input.text).toBe('rewritten');
     expect(footerEvents(events)[0].data.message.input.text).toBe('hello');
     await finishSend(started);

@@ -9,8 +9,8 @@
 
 /**
  * Compiled under `strict: true` by sdkTypes.test.ts and never run. A handler cancels the action a
- * `pre:` event comes before through one optional `cancel` flag. `pre:send` has no flag in 1.x, and
- * payloads written against the older types, with no `cancel`, still compile.
+ * `pre:` event comes before through one optional `cancel` flag, and payloads written against the
+ * older types, with no `cancel`, still compile.
  */
 
 import {
@@ -32,6 +32,7 @@ async function confirmFirst(event: { cancel?: boolean }) {
 }
 
 export function cancelEach(
+  send: BusEventPreSend,
   receive: BusEventPreReceive,
   restart: BusEventPreReset,
   agentReceive: BusEventHumanAgentPreReceive,
@@ -41,15 +42,10 @@ export function cancelEach(
   end: BusEventHumanAgentPreEndChat
 ) {
   return Promise.all(
-    [receive, restart, agentReceive, agentSend, view, start, end].map(
+    [send, receive, restart, agentReceive, agentSend, view, start, end].map(
       confirmFirst
     )
   );
-}
-
-export function cannotCancelSend(event: BusEventPreSend) {
-  // @ts-expect-error pre:send can't be canceled in 1.x.
-  event.cancel = true;
 }
 
 export const olderPreReset: BusEventPreReset = {

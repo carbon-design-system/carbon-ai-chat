@@ -25,6 +25,14 @@ import {
   textResponse,
 } from '../helpers/contract';
 
+/**
+ * Waits a moment of real time. Handlers use it in place of `pause`, which
+ * wraps `act` and would nest it inside the call that fired the handler.
+ */
+function handlerDelay(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, 10));
+}
+
 // @covers instance.send event.pre:send event.send state.messages state.status
 // @covers config.messaging.customSendMessage export.aiChatEntry.MessageSendSource
 describeShared('send', (makeDriver) => {
@@ -143,6 +151,68 @@ describeShared('send', (makeDriver) => {
     expect(chat.messages().map((message) => message.id)).toEqual([
       started.sent.request.id,
       'r1',
+    ]);
+  });
+
+  it('fires pre:send before the message shows', async () => {
+    const chat = await makeDriver();
+    const shownAtPreSend: number[] = [];
+    chat.on({
+      type: BusEventType.PRE_SEND,
+      handler: () => {
+        shownAtPreSend.push(chat.messages().length);
+      },
+    });
+    await finishSend(await startSend(chat, 'hello'));
+    expect(shownAtPreSend).toEqual([0]);
+    expect(chat.messages()).toHaveLength(1);
+  });
+
+  it('resolves undefined, shows nothing, and fires no send when a pre:send handler cancels after an await', async () => {
+    const chat = await makeDriver();
+    chat.on({
+      type: BusEventType.PRE_SEND,
+      handler: async (event: BusEventPreSend) => {
+        await handlerDelay();
+        event.cancel = true;
+      },
+    });
+    const events = recordEvents(chat, [BusEventType.SEND]);
+    let result: unknown = 'unset';
+    await act(async () => {
+      result = await chat.send('hello');
+    });
+    expect(result).toBeUndefined();
+    expect(chat.messages()).toEqual([]);
+    expect(chat.backend.requests).toHaveLength(0);
+    expect(events.types()).toEqual([]);
+    expect(chat.status()).toBe('ready');
+  });
+
+  it('sends the next message right after a canceled one', async () => {
+    const chat = await makeDriver();
+    chat.on({
+      type: BusEventType.PRE_SEND,
+      handler: async (event: BusEventPreSend) => {
+        if (event.data.input.text === 'first') {
+          await handlerDelay();
+          event.cancel = true;
+        }
+      },
+    });
+    let first: Promise<void>;
+    let second: Promise<void>;
+    await act(async () => {
+      first = chat.send('first');
+      second = chat.send('second');
+    });
+    await expect(first).resolves.toBeUndefined();
+    const sent = await chat.backend.next();
+    expect(sent.request.input.text).toBe('second');
+    await finishSend({ sent, done: second });
+    expect(chat.backend.texts()).toEqual(['second']);
+    expect(chat.messages().map((message) => message.id)).toEqual([
+      sent.request.id,
     ]);
   });
 

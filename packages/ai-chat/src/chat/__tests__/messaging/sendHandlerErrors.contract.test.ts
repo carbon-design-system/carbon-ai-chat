@@ -13,16 +13,12 @@ import {
   BusEventPreSend,
   BusEventSend,
   BusEventType,
-  MessageErrorState,
-  MessageResponseTypes,
   OnErrorData,
-  OnErrorType,
   SendOptions,
 } from '../../../aiChatEntry';
 import {
   ContractDriver,
   DriverFactory,
-  SEND_ERROR_MESSAGE,
   describeShared,
   deferred,
   finishSend,
@@ -80,56 +76,44 @@ async function settle(
   return outcome;
 }
 
-const HANDLERS: [string, HandlerType][] = [
-  ['pre:send', BusEventType.PRE_SEND],
-  ['send', BusEventType.SEND],
-];
+/** Spies on `console.error` for a case whose handler fails, so the log stays quiet. */
+function quietErrors() {
+  return vi.spyOn(console, 'error').mockImplementation(() => {});
+}
 
-// @covers instance.send event.pre:send event.send state.status state.messages
+// @covers instance.send event.pre:send state.status state.messages
 // @covers config.messaging.customSendMessage config.onError
-// @covers export.aiChatEntry.OnErrorType export.aiChatEntry.MessageErrorState
-// @covers response-type.inline_error
-describeShared('a throwing send handler', (makeDriver) => {
-  it.each(HANDLERS)(
-    'rejects send() with the very error a %s handler throws, and calls no customSendMessage',
-    async (_name, type) => {
-      const chat = await makeDriver();
-      const failure = new Error('handler failed');
-      throwFor(chat, type, 'hello', failure);
+describeShared('a throwing pre:send handler', (makeDriver) => {
+  it('rejects send() with the very error it throws, shows nothing, reports no onError, and calls no customSendMessage', async () => {
+    const { chat, errors } = await driverWithOnError(makeDriver);
+    const failure = new Error('handler failed');
+    throwFor(chat, BusEventType.PRE_SEND, 'hello', failure);
+    const log = quietErrors();
+    try {
       const outcome = await settle(chat, 'hello');
       expect(outcome).toEqual({ resolved: false, error: failure });
       expect((outcome as { error: unknown }).error).toBe(failure);
       expect(chat.backend.requests).toHaveLength(0);
-    }
-  );
-
-  it.each(HANDLERS)(
-    'marks the request failed, reports MESSAGE_COMMUNICATION, and reads ready after a throwing %s handler',
-    async (_name, type) => {
-      const { chat, errors } = await driverWithOnError(makeDriver);
-      throwFor(chat, type, 'hello', new Error('handler failed'));
-      await settle(chat, 'hello');
+      expect(chat.messages()).toEqual([]);
       expect(chat.status()).toBe('ready');
-      const messages = chat.messages();
-      expect(messages).toHaveLength(1);
-      expect(messages[0].history?.error_state).toBe(MessageErrorState.FAILED);
-      expect(errors).toEqual([
-        {
-          errorType: OnErrorType.MESSAGE_COMMUNICATION,
-          message: SEND_ERROR_MESSAGE,
-          otherData: 'handler failed',
-        },
-      ]);
+      expect(errors).toEqual([]);
+      // The gate logs the failure once, naming the event.
+      expect(log).toHaveBeenCalledWith(
+        expect.stringContaining('"pre:send"'),
+        failure
+      );
+    } finally {
+      log.mockRestore();
     }
-  );
+  });
 
-  it.each(HANDLERS)(
-    'sends the next queued message after a throwing %s handler',
-    async (_name, type) => {
-      const chat = await makeDriver();
-      // A finished send first, so both sends below queue behind no hydration.
-      await finishSend(await startSend(chat, 'warm up'));
-      throwFor(chat, type, 'first', new Error('handler failed'));
+  it('sends the next queued message', async () => {
+    const chat = await makeDriver();
+    // A finished send first, so both sends below queue behind no hydration.
+    await finishSend(await startSend(chat, 'warm up'));
+    throwFor(chat, BusEventType.PRE_SEND, 'first', new Error('handler failed'));
+    const log = quietErrors();
+    try {
       let first: Promise<void>;
       let second: Promise<void>;
       await act(async () => {
@@ -145,72 +129,107 @@ describeShared('a throwing send handler', (makeDriver) => {
       expect(chat.backend.texts()).toEqual(['warm up', 'second']);
       await finishSend({ sent, done: second });
       await waitFor(() => expect(chat.status()).toBe('ready'));
+    } finally {
+      log.mockRestore();
     }
-  );
+  });
 
-  it.each(HANDLERS)(
-    'adds an inline error response after a silent send whose %s handler throws',
-    async (_name, type) => {
-      const chat = await makeDriver();
-      throwFor(chat, type, 'hello', new Error('handler failed'));
+  it('adds no inline error response after a silent send', async () => {
+    const chat = await makeDriver();
+    throwFor(chat, BusEventType.PRE_SEND, 'hello', new Error('handler failed'));
+    const log = quietErrors();
+    try {
       await settle(chat, 'hello', { silent: true });
-      const messages = chat.messages();
-      expect(messages).toHaveLength(2);
-      const reply = messages[1] as {
-        output?: { generic?: { response_type: string }[] };
-      };
-      expect(reply.output.generic.map((item) => item.response_type)).toEqual([
-        MessageResponseTypes.INLINE_ERROR,
-      ]);
-    }
-  );
-  it.each(HANDLERS)(
-    'ignores a %s handler rejection after clearConversation canceled its send',
-    async (_name, type) => {
-      const { chat, errors } = await driverWithOnError(makeDriver);
-      await finishSend(await startSend(chat, 'warm up'));
-      const gate = deferred();
-      let entered = false;
-      chat.on({
-        type,
-        handler: (event: BusEventPreSend | BusEventSend) => {
-          if (event.data.input.text === 'first') {
-            entered = true;
-            return gate.promise;
-          }
-          return undefined;
-        },
-      });
-      let outcome: Outcome;
-      await act(async () => {
-        chat.send('first', { silent: true }).then(
-          () => {
-            outcome = { resolved: true };
-          },
-          (error) => {
-            outcome = { resolved: false, error };
-          }
-        );
-      });
-      await waitFor(() => expect(entered).toBe(true));
-      await act(() => chat.messaging.clearConversation());
-      await waitFor(() => expect(outcome).toEqual({ resolved: true }));
       expect(chat.messages()).toEqual([]);
-      expect(errors).toEqual([]);
+    } finally {
+      log.mockRestore();
+    }
+  });
 
+  it('fails the send with a TypeError when it changes the message id', async () => {
+    const chat = await makeDriver();
+    chat.on({
+      type: BusEventType.PRE_SEND,
+      handler: (event: BusEventPreSend) => {
+        event.data.id = 'renamed';
+      },
+    });
+    const outcome = await settle(chat, 'hello');
+    expect(outcome.resolved).toBe(false);
+    expect((outcome as { error: unknown }).error).toBeInstanceOf(TypeError);
+    expect(chat.backend.requests).toHaveLength(0);
+    expect(chat.messages()).toEqual([]);
+  });
+
+  it('resolves, shows nothing, and ignores its late rejection after clearConversation', async () => {
+    const { chat, errors } = await driverWithOnError(makeDriver);
+    await finishSend(await startSend(chat, 'warm up'));
+    const gate = deferred();
+    let entered = false;
+    chat.on({
+      type: BusEventType.PRE_SEND,
+      handler: (event: BusEventPreSend) => {
+        if (event.data.input.text === 'first') {
+          entered = true;
+          return gate.promise;
+        }
+        return undefined;
+      },
+    });
+    let outcome: Outcome;
+    await act(async () => {
+      chat.send('first').then(
+        () => {
+          outcome = { resolved: true };
+        },
+        (error) => {
+          outcome = { resolved: false, error };
+        }
+      );
+    });
+    await waitFor(() => expect(entered).toBe(true));
+    await act(() => chat.messaging.clearConversation());
+    expect(chat.messages()).toEqual([]);
+    const log = quietErrors();
+    try {
       await act(async () => {
         gate.reject(new Error('late handler failure'));
       });
-      const next = await startSend(chat, 'after');
-      await finishSend(next);
-      expect(chat.backend.texts()).toEqual(['warm up', 'after']);
-      expect(chat.messages().map((message) => message.id)).toEqual([
-        next.sent.request.id,
-      ]);
-      expect(chat.messages()[0]).toMatchObject({ input: { text: 'after' } });
-      expect(chat.status()).toBe('ready');
-      expect(errors).toEqual([]);
-      expect(outcome).toEqual({ resolved: true });
+      await waitFor(() => expect(outcome).toEqual({ resolved: true }));
+    } finally {
+      log.mockRestore();
     }
-  );
+    const next = await startSend(chat, 'after');
+    await finishSend(next);
+    expect(chat.backend.texts()).toEqual(['warm up', 'after']);
+    expect(chat.messages().map((message) => message.id)).toEqual([
+      next.sent.request.id,
+    ]);
+    expect(chat.status()).toBe('ready');
+    expect(errors).toEqual([]);
+  });
+});
+
+// @covers instance.send event.send config.messaging.customSendMessage
+describeShared('a throwing send handler', (makeDriver) => {
+  it('logs the error, and the message still goes out', async () => {
+    const { chat, errors } = await driverWithOnError(makeDriver);
+    const failure = new Error('handler failed');
+    throwFor(chat, BusEventType.SEND, 'hello', failure);
+    const log = quietErrors();
+    try {
+      const started = await startSend(chat, 'hello');
+      expect(started.sent.request.input.text).toBe('hello');
+      await finishSend(started);
+      expect(chat.messages()).toHaveLength(1);
+      expect(chat.messages()[0].history?.error_state).toBeUndefined();
+      expect(errors).toEqual([]);
+      expect(log).toHaveBeenCalledWith(
+        expect.stringContaining('"send"'),
+        failure
+      );
+    } finally {
+      log.mockRestore();
+    }
+  });
 });

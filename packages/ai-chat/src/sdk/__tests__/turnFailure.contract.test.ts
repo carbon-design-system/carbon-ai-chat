@@ -7,15 +7,11 @@
  *  @license
  */
 
-import type { ChatSDKErrorData, ChatSDKHandlers } from '../index';
+import type { ChatSDKErrorData } from '../index';
 import {
   CancellationReason,
   MessageState,
 } from '../../types/config/MessagingConfig';
-import {
-  BusEventType,
-  type BusEventPreSend,
-} from '../../types/events/eventBusTypes';
 import { MessageErrorState } from '../../types/messaging/LocalMessageItem';
 import type { MessageRequest } from '../../types/messaging/Messages';
 import { textResponse, withSDK } from './helpers/publicContract';
@@ -51,27 +47,23 @@ async function bounded<T>(work: Promise<T>, label: string): Promise<T> {
 }
 
 describe('SDK public turn failure recovery', () => {
-  it('fails a renamed running request and advances its queue before the old transport returns', async () => {
+  it('fails a running request with a host ID and advances its queue before the old transport returns', async () => {
     const entered = [gate(), gate()];
     const finish = [gate(), gate()];
     const requests: MessageRequest[] = [];
     const signals: AbortSignal[] = [];
     await withSDK(
       async (sdk) => {
-        const rename: ChatSDKHandlers = {
-          type: BusEventType.PRE_SEND,
-          handler: (event: BusEventPreSend): void => {
-            if (event.data.input.text === 'Fail this running request') {
-              event.data.id = 'consumer-renamed-failure';
-            }
-          },
-        };
-        sdk.on(rename);
-        const first = watch(sdk.messaging.send('Fail this running request'));
+        const first = watch(
+          sdk.messaging.send({
+            id: 'consumer-renamed-failure',
+            input: { text: 'Fail this running request' },
+          })
+        );
         let second: Promise<void>;
         let failing: Promise<void>;
         try {
-          await bounded(entered[0].promise, 'Renamed real transport entry');
+          await bounded(entered[0].promise, 'Real transport entry');
           expect(requests[0].id).toBe('consumer-renamed-failure');
           second = watch(sdk.messaging.send('Queued successful request'));
           expect(requests).toHaveLength(1);
@@ -112,19 +104,15 @@ describe('SDK public turn failure recovery', () => {
           expect(sdk.state.get().status).toBe('ready');
         } finally {
           finish.forEach((held) => held.resolve());
-          try {
-            await bounded(
-              Promise.allSettled([
-                first,
-                second,
-                failing,
-                ...finish.map((held) => held.promise),
-              ]),
-              'Owned failure queue cleanup'
-            );
-          } finally {
-            sdk.off(rename);
-          }
+          await bounded(
+            Promise.allSettled([
+              first,
+              second,
+              failing,
+              ...finish.map((held) => held.promise),
+            ]),
+            'Owned failure queue cleanup'
+          );
         }
       },
       (request, options) => {

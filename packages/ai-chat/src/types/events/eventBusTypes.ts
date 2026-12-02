@@ -42,22 +42,23 @@ export enum BusEventType {
   CLOSE_PANEL_BUTTON_TOGGLED = 'closePanelButton:toggled',
 
   /**
-   * Fired before a message is received. Can take mutations to the message.
+   * Fired before the chat stores a completed assistant message. Handlers can change the message, or cancel it.
    */
   PRE_RECEIVE = 'pre:receive',
 
   /**
-   * Fired after a message is received.
+   * Fired after the chat stores a completed assistant message. The chat doesn't wait for its handlers.
    */
   RECEIVE = 'receive',
 
   /**
-   * Fired before a message is sent to customSendMessage. Can take mutations to the message.
+   * Fired when a send starts, before the message shows. Handlers can change the message, or cancel the send.
    */
   PRE_SEND = 'pre:send',
 
   /**
-   * Fired after the message is sent to customSendMessage.
+   * Fired when a message leaves the send queue, just before the chat calls customSendMessage. The chat doesn't wait
+   * for its handlers.
    */
   SEND = 'send',
 
@@ -410,18 +411,32 @@ export interface BusEventPreReceive extends BusEvent {
 }
 
 /**
+ * Fires after the chat stores a completed assistant message. It's a notice: the chat calls every handler right
+ * away and doesn't wait for a Promise one returns. A handler that throws is logged, and the other handlers still run.
+ *
  * @category Events
  * @category SDK
  */
 export interface BusEventReceive extends BusEvent {
   type: BusEventType.RECEIVE;
+
+  /**
+   * The message as the chat stored it. It's frozen, and changing it changes nothing in the chat. To change a message
+   * before it's stored, use {@link BusEventType.PRE_RECEIVE}. To change it later, call
+   * {@link ChatSDKInstanceMessaging.upsertMessage}.
+   */
   data: MessageResponse;
 }
 
 /**
- * Fires when a message leaves the send queue, before the chat sends it. Unless the message is
- * silent, it already shows in the conversation. Handlers can change the message that goes out,
- * but this event can't cancel the send.
+ * Fires when a send starts, before the chat does anything else: before the message shows, before the chat starts
+ * loading, and before the message joins the send queue. The chat waits for each handler, in order. Overlapping sends
+ * run their handlers in the order they were sent.
+ *
+ * Handlers can change `data`, the request that goes out, except its `id`. Changing the `id` fails the send with a
+ * `TypeError`. The conversation shows the text as it was submitted, so a changed `input.text` goes to
+ * `customSendMessage` and is stored, but doesn't change the bubble. A handler that throws or rejects stops the send:
+ * the chat logs the error once, and the send rejects with it.
  *
  * @category Events
  * @category SDK
@@ -434,14 +449,30 @@ export interface BusEventPreSend extends BusEvent {
    * The source of the message being sent.
    */
   source: MessageSendSource;
+
+  /**
+   * Set to `true` to stop the send. Nothing shows, the chat doesn't start loading or close the home screen, pending
+   * structured data stays in the input, and `customSendMessage` isn't called. {@link BusEventType.SEND} doesn't fire,
+   * and the send resolves. Text the user typed stays cleared from the input. You can set this after an `await`, such
+   * as after a check on your server.
+   */
+  cancel?: boolean;
 }
 
 /**
+ * Fires when a message leaves the send queue, just before the chat calls `customSendMessage`. It's a notice: the
+ * chat calls every handler right away and doesn't wait for a Promise one returns. A handler that throws is logged,
+ * and the other handlers still run. The message still goes out.
+ *
  * @category Events
  * @category SDK
  */
 export interface BusEventSend extends BusEvent {
   type: BusEventType.SEND;
+
+  /**
+   * The request that goes out, with any edits from {@link BusEventType.PRE_SEND}. It's frozen.
+   */
   data: MessageRequest;
 
   /**
@@ -757,9 +788,8 @@ export interface BusEventCustomRequestFooterSlot extends BusEvent {
      */
     slotName: string;
     /**
-     * The message as the user submitted it, which is what the bubble on screen shows. A
-     * {@link BusEventType.PRE_SEND} handler runs later and may rewrite the text the assistant receives, so this can
-     * differ from what was sent.
+     * The message as the user submitted it, which is what the bubble on screen shows. This event fires after
+     * {@link BusEventType.PRE_SEND} accepts the send, but without its edits, so this can differ from what was sent.
      */
     message: MessageRequest;
   };

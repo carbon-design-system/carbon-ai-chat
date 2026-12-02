@@ -421,38 +421,42 @@ describe('a failed welcome request', () => {
     expect(instance.getState().messages).toHaveLength(1);
   });
 
-  it('reports only MESSAGE_COMMUNICATION after a throwing pre:send handler, reads error, and still fires chat:ready', async () => {
+  it('fails the load with the error a pre:send handler throws on the welcome, shows nothing, and still fires chat:ready', async () => {
     const ready = countChatReady();
     const backend = fakeBackend();
     const errors: OnErrorData[] = [];
-    const { instance } = await contractChat({
-      openChatByDefault: true,
-      onError: (data) => {
-        errors.push(data);
-      },
-      messaging: { customSendMessage: backend.customSendMessage },
-      onBeforeRender: (chatInstance) => {
-        ready.onBeforeRender(chatInstance);
-        chatInstance.on({
-          type: BusEventType.PRE_SEND,
-          handler: () => {
-            throw new Error('welcome handler failed');
-          },
-        });
-      },
-    });
-    await waitFor(() => expect(ready.count()).toBe(1));
-    expect(errors).toEqual([
-      {
-        errorType: OnErrorType.MESSAGE_COMMUNICATION,
-        message: SEND_ERROR_MESSAGE,
-        otherData: 'welcome handler failed',
-      },
-    ]);
-    expect(instance.getState().status).toBe('error');
-    expect(backend.requests).toHaveLength(0);
-    const messages = instance.getState().messages;
-    expect(messages).toHaveLength(1);
-    expect(messages[0].history?.error_state).toBe(MessageErrorState.FAILED);
+    const failure = new Error('welcome handler failed');
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const { instance } = await contractChat({
+        openChatByDefault: true,
+        onError: (data) => {
+          errors.push(data);
+        },
+        messaging: { customSendMessage: backend.customSendMessage },
+        onBeforeRender: (chatInstance) => {
+          ready.onBeforeRender(chatInstance);
+          chatInstance.on({
+            type: BusEventType.PRE_SEND,
+            handler: () => {
+              throw failure;
+            },
+          });
+        },
+      });
+      await waitFor(() => expect(ready.count()).toBe(1));
+      expect(errors).toEqual([
+        {
+          errorType: OnErrorType.HYDRATION,
+          message: 'An error occurred hydrating the conversation',
+          otherData: failure,
+        },
+      ]);
+      expect(instance.getState().status).toBe('error');
+      expect(backend.requests).toHaveLength(0);
+      expect(instance.getState().messages).toEqual([]);
+    } finally {
+      log.mockRestore();
+    }
   });
 });
