@@ -292,6 +292,21 @@ function getDeepActiveElement(): Element | null {
 }
 
 /**
+ * Whether focus is on the container or inside it, including inside a shadow root within it.
+ */
+function isFocusWithin(container: Element): boolean {
+  let active = getDeepActiveElement();
+  while (active) {
+    if (container.contains(active)) {
+      return true;
+    }
+    const root = active.getRootNode();
+    active = root instanceof ShadowRoot ? root.host : null;
+  }
+  return false;
+}
+
+/**
  * Determines if the given node is an HTMLSlotElement.
  * Slot elements are used in shadow DOM to distribute content from the light DOM.
  */
@@ -447,6 +462,7 @@ export {
   isEnterKey,
   getScrollBottom,
   getDeepActiveElement,
+  isFocusWithin,
   nodeToText,
   isDirectionRTL,
 };

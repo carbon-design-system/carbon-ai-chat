@@ -7,7 +7,13 @@
  *  @license
  */
 
-import React, { forwardRef, useImperativeHandle, useMemo, useRef } from 'react';
+import React, {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+} from 'react';
 import Restart16 from '@carbon/icons/es/restart/16.js';
 import cx from 'classnames';
 
@@ -30,8 +36,10 @@ import { shallowEqual } from '../../store/appStore';
 import {
   doFocus,
   focusOnFirstFocusableElement,
+  isFocusWithin,
   nodeToText,
 } from '../../utils/domUtils';
+import type CDSAIChatPanel from '@carbon/ai-chat-components/es/components/chat-shell/src/panel.js';
 
 interface CatastrophicErrorPanelProps {
   title?: string;
@@ -42,9 +50,10 @@ interface CatastrophicErrorPanelProps {
 
 interface CatastrophicErrorPanelHandle extends HasRequestFocus {
   /**
-   * Announces the error title and body, as rendered, through the assertive live region.
+   * Announces the error title and body, as rendered, through the assertive live region. Skipped when focus is in
+   * the panel, because the dialog's name and description already read them.
    */
-  announceError: () => Promise<void>;
+  announceErrorUnlessFocused: () => Promise<void>;
 }
 
 const CatastrophicErrorPanel = forwardRef<
@@ -56,6 +65,7 @@ const CatastrophicErrorPanel = forwardRef<
 ) {
   const intl = useIntl();
   const announce = useAriaAnnouncer();
+  const containerRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const retryRef = useRef<HTMLElement>(null);
@@ -89,6 +99,20 @@ const CatastrophicErrorPanel = forwardRef<
   const Restart = carbonIconToReact(Restart16);
   const showRetryButton = !hideRetryButton && Boolean(onRestart);
 
+  // The panel's dialog sits in its shadow root, which an ID reference can't reach, so name and describe it by element.
+  useEffect(() => {
+    let panel = containerRef.current?.parentElement;
+    while (panel && !('panelAriaDescribedbyElements' in panel)) {
+      panel = panel.parentElement;
+    }
+    if (panel) {
+      Object.assign(panel as CDSAIChatPanel, {
+        panelAriaLabelledbyElements: [headingRef.current],
+        panelAriaDescribedbyElements: [bodyRef.current],
+      });
+    }
+  }, []);
+
   useImperativeHandle(ref, () => ({
     requestFocus: () => {
       // Without a focusable retry button the panel has no control, so the heading takes focus instead.
@@ -101,11 +125,14 @@ const CatastrophicErrorPanel = forwardRef<
       }
       return false;
     },
-    announceError: async () => {
+    announceErrorUnlessFocused: async () => {
       if (!headingRef.current || !bodyRef.current) {
         return;
       }
       await waitForMarkdownElements(bodyRef.current);
+      if (isFocusWithin(containerRef.current)) {
+        return;
+      }
       const parts: string[] = [];
       nodeToText(headingRef.current, parts);
       nodeToText(bodyRef.current, parts);
@@ -115,6 +142,7 @@ const CatastrophicErrorPanel = forwardRef<
 
   return (
     <div
+      ref={containerRef}
       className={cx(
         'cds-aichat--catastrophic-error',
         'cds-aichat--panel-content'
@@ -124,6 +152,8 @@ const CatastrophicErrorPanel = forwardRef<
         <div
           ref={headingRef}
           className="cds-aichat--catastrophic-error__error-heading"
+          role="heading"
+          aria-level={2}
           tabIndex={-1}>
           {errorTitle}
         </div>

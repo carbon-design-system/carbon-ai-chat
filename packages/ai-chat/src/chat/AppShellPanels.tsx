@@ -171,10 +171,20 @@ export const AppShellPanels = React.memo(function AppShellPanels({
     [serviceManager]
   );
 
-  // A panel already open on its first render fires no openend, so announce the error here.
+  // Focus the error panel, then announce the error only if focus stayed outside it.
+  const onCatastrophicErrorPanelOpenEnd = (event: CustomEvent) => {
+    onPanelOpenEnd(event);
+    if (!event.detail?.isReactivation) {
+      void catastrophicErrorPanelRef.current?.announceErrorUnlessFocused();
+    }
+  };
+
+  // A panel already open on its first render fires no openend, so run its open-end work here.
   useOnMount(() => {
     if (catastrophicErrorPanelState?.isOpen) {
-      void catastrophicErrorPanelRef.current?.announceError();
+      onCatastrophicErrorPanelOpenEnd(
+        new CustomEvent('openend', { detail: { isReactivation: false } })
+      );
     }
   });
 
@@ -238,12 +248,7 @@ export const AppShellPanels = React.memo(function AppShellPanels({
         priority={100}
         fullWidth={false}
         showChatHeader={true}
-        onOpenEnd={(event: CustomEvent) => {
-          onPanelOpenEnd(event);
-          if (!event.detail?.isReactivation) {
-            void catastrophicErrorPanelRef.current?.announceError();
-          }
-        }}>
+        onOpenEnd={onCatastrophicErrorPanelOpenEnd}>
         <div slot="body" className="cds-aichat--widget--expand-to-fit">
           <CatastrophicErrorPanel
             ref={catastrophicErrorPanelRef}

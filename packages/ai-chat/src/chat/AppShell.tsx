@@ -10,6 +10,7 @@
 import React, {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -427,8 +428,8 @@ function AppShell({
     inputRef: composerRef,
   });
 
-  // Update the ref with the actual requestFocus function
-  useEffect(() => {
+  // A layout effect, so the ref is set before child effects request focus on mount.
+  useLayoutEffect(() => {
     requestFocusRef.current = requestFocus;
   }, [requestFocus]);
 

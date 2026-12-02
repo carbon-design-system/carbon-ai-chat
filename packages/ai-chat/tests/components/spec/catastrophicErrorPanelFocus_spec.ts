@@ -179,6 +179,24 @@ function historyAfterShellRenders(
   };
 }
 
+/** The dialog inside the error panel's `cds-aichat-panel` shadow root. */
+function getErrorDialog(root: ShadowRoot): Element & {
+  ariaLabelledByElements?: Element[] | null;
+  ariaDescribedByElements?: Element[] | null;
+} {
+  let panel = errorPanel(root).parentElement;
+  while (panel && !panel.shadowRoot?.querySelector('[role="dialog"]')) {
+    panel = panel.parentElement;
+  }
+  return panel.shadowRoot.querySelector('[role="dialog"]');
+}
+
+/** Waits long enough for a debounced announcement to land, then returns what mentions the error title. */
+async function errorAnnouncements(said: string[]): Promise<string[]> {
+  await settle();
+  return said.filter((text) => text.includes(TITLE));
+}
+
 /** A control on the host page, outside the chat. */
 function focusPageButton(): HTMLButtonElement {
   const button = document.createElement('button');
@@ -391,29 +409,62 @@ describe('catastrophic error panel focus and announcement', () => {
     });
   });
 
-  it('announces an error panel already open on the first render, once', async () => {
+  it('names the dialog by its title and describes it by its body', async () => {
+    const { instance, root } = await bootChat();
+
+    act(() => openErrorPanel(instance));
+
+    const dialog = getErrorDialog(root);
+    expect(dialog.ariaLabelledByElements).toEqual([getHeading(root)]);
+    expect(dialog.ariaDescribedByElements).toEqual([
+      errorPanel(root).querySelector(
+        '.cds-aichat--catastrophic-error__error-body'
+      ),
+    ]);
+  });
+
+  it('marks the title as a level 2 heading that script can focus', async () => {
+    const { root } = await bootChat();
+
+    const heading = getHeading(root);
+    expect(heading.getAttribute('role')).toBe('heading');
+    expect(heading.getAttribute('aria-level')).toBe('2');
+    expect(heading.getAttribute('tabindex')).toBe('-1');
+  });
+
+  it.each([
+    ['Retry', false],
+    ['the title', true],
+  ])(
+    'does not announce the error when focus moves to %s',
+    async (_, hideRetryButton) => {
+      const { instance, root, said } = await bootChat();
+
+      act(() => openErrorPanel(instance, hideRetryButton));
+
+      await waitFor(() =>
+        expect(isInside(errorPanel(root), getDeepActiveElement())).toBe(true)
+      );
+      expect(await errorAnnouncements(said)).toEqual([]);
+    }
+  );
+
+  it('announces the error once, assertively, when focus stays outside the panel', async () => {
     const { said } = await bootChatOnPageLoad(
+      { openChatByDefault: true, shouldTakeFocusIfOpensAutomatically: false },
+      (instance) => openErrorPanel(instance)
+    );
+
+    expect(await errorAnnouncements(said)).toEqual([`assertive: ${SPOKEN}`]);
+  });
+
+  it('does not announce an error panel already open on the first render when focus moves to it', async () => {
+    const { root, said } = await bootChatOnPageLoad(
       { openChatByDefault: true },
       (instance) => openErrorPanel(instance)
     );
 
-    expect(said.filter((text) => text.includes(TITLE))).toEqual([
-      `assertive: ${SPOKEN}`,
-    ]);
-  });
-
-  it('announces the rendered title and body once, assertively', async () => {
-    const { instance, said } = await bootChat();
-
-    act(() => openErrorPanel(instance));
-
-    await waitFor(() => expect(said).toContain(`assertive: ${SPOKEN}`));
-    // Give any second announcement time to land before counting.
-    await new Promise((resolve) => {
-      setTimeout(resolve, 600);
-    });
-    expect(said.filter((text) => text.includes(TITLE))).toEqual([
-      `assertive: ${SPOKEN}`,
-    ]);
+    expect(isInside(getRetry(root), getDeepActiveElement())).toBe(true);
+    expect(await errorAnnouncements(said)).toEqual([]);
   });
 });
