@@ -49,9 +49,11 @@ const config: PublicConfig = { injectCarbonTheme: CarbonTheme.G100 };
 @use '@carbon/styles/scss/themes';
 @use '@carbon/styles/scss/theme';
 @use '@carbon/styles/scss/components/button/tokens' as button-tokens;
+@use '@carbon/styles/scss/components/tag/tokens' as tag-tokens;
 
-// Register the button tokens first, so the theme sets them for the chat's buttons.
+// Register the component tokens first, so the theme sets them for the chat's buttons and tags.
 @include theme.add-component-tokens(button-tokens.$button-tokens);
+@include theme.add-component-tokens(tag-tokens.$tag-tokens);
 
 :root {
   @include theme.theme(themes.$g100);

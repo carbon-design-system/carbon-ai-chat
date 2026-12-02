@@ -18,16 +18,18 @@ Add Carbon's theme tokens at the root of your page. With Sass and `@carbon/style
 @use '@carbon/styles/scss/themes';
 @use '@carbon/styles/scss/theme';
 @use '@carbon/styles/scss/components/button/tokens' as button-tokens;
+@use '@carbon/styles/scss/components/tag/tokens' as tag-tokens;
 
-// Register the button tokens first, so the theme sets them for the chat's buttons.
+// Register the component tokens first, so the theme sets them for the chat's buttons and tags.
 @include theme.add-component-tokens(button-tokens.$button-tokens);
+@include theme.add-component-tokens(tag-tokens.$tag-tokens);
 
 :root {
   @include theme.theme(themes.$g100);
 }
 ```
 
-Use `themes.$white`, `themes.$g10`, `themes.$g90`, or `themes.$g100`. Without the button tokens, a dark theme leaves the chat's secondary and tertiary buttons light. Set the theme on `:root`, not on an element around the chat. The chat checks the page root to decide whether the theme is light or dark, so a theme set on a smaller element can leave parts of the chat in the wrong mode.
+Use `themes.$white`, `themes.$g10`, `themes.$g90`, or `themes.$g100`. Without the button and tag tokens, a dark theme leaves the chat's secondary and tertiary buttons and its tags light. Set the theme on `:root`, not on an element around the chat. The chat checks the page root to decide whether the theme is light or dark, so a theme set on a smaller element can leave parts of the chat in the wrong mode.
 
 ## Override specific colors
 
