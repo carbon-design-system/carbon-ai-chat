@@ -23,6 +23,7 @@ import {
   click,
   contractChat,
   contractSetup,
+  deferred,
   fakeBackend,
   getByTestId,
   inputField,
@@ -211,6 +212,105 @@ describe('a send that pre:send cancels', () => {
     expect(instance.state.get().messages).toEqual([]);
     expect(mainPanelText()).not.toContain('typed then canceled');
     expect(backend.requests).toHaveLength(0);
+  });
+});
+
+// @covers event.pre:send
+describe('a send from the input whose pre:send handler throws', () => {
+  contractSetup();
+
+  it('logs the error once', async () => {
+    const backend = fakeBackend({ autoResolve: true });
+    const { instance } = await contractChat({
+      openChatByDefault: true,
+      messaging: {
+        skipWelcome: true,
+        customSendMessage: backend.customSendMessage,
+      },
+    });
+    await waitFor(() => expect(instance.state.get().status).toBe('ready'));
+    const failure = new Error('Owned input pre:send failure');
+    instance.on({
+      type: BusEventType.PRE_SEND,
+      handler: () => {
+        throw failure;
+      },
+    });
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      await typeText('typed then failed');
+      await click(getByTestId(PageObjectId.INPUT_SEND));
+      await pause(DELIVERY_WINDOW);
+      const reports = log.mock.calls.filter((call) => call.includes(failure));
+      expect(reports).toHaveLength(1);
+      expect(reports[0][0]).toContain('"pre:send"');
+      expect(backend.requests).toHaveLength(0);
+    } finally {
+      log.mockRestore();
+    }
+  });
+});
+
+// @covers event.pre:send state.input config.messaging.customSendMessage
+describe('structured data while pre:send handlers run', () => {
+  contractSetup();
+
+  async function heldChat() {
+    const backend = fakeBackend({ autoResolve: true });
+    const { instance } = await contractChat({
+      openChatByDefault: true,
+      messaging: {
+        skipWelcome: true,
+        customSendMessage: backend.customSendMessage,
+      },
+    });
+    await waitFor(() => expect(instance.state.get().status).toBe('ready'));
+    const release = deferred();
+    instance.on({
+      type: BusEventType.PRE_SEND,
+      handler: (event: BusEventPreSend) =>
+        event.data.input.text === 'first' ? release.promise : undefined,
+    });
+    await act(async () => {
+      instance.input.updateStructuredData(() => RATING);
+    });
+    return { instance, backend, release };
+  }
+
+  it('goes out once, with the send that took it, when a second send starts meanwhile', async () => {
+    const { instance, backend, release } = await heldChat();
+    let first: Promise<void>;
+    let second: Promise<void>;
+    await act(async () => {
+      first = instance.messaging.send('first');
+      second = instance.messaging.send('second');
+    });
+    await act(async () => {
+      release.resolve();
+      await Promise.all([first, second]);
+    });
+    expect(backend.texts()).toEqual(['first', 'second']);
+    expect(backend.requests[0].request.input.structured_data).toEqual(RATING);
+    expect(backend.requests[1].request.input.structured_data).toBeUndefined();
+    expect(instance.state.get().input.structuredData).toBeUndefined();
+  });
+
+  it('keeps data set meanwhile for the next message', async () => {
+    const { instance, backend, release } = await heldChat();
+    const later: StructuredData = { fields: [{ id: 'later', value: 1 }] };
+    let first: Promise<void>;
+    await act(async () => {
+      first = instance.messaging.send('first');
+    });
+    await act(async () => {
+      instance.input.updateStructuredData(() => later);
+    });
+    await act(async () => {
+      release.resolve();
+      await first;
+    });
+    expect(backend.requests[0].request.input.structured_data).toEqual(RATING);
+    expect(instance.state.get().input.structuredData).toEqual(later);
   });
 });
 

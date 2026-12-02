@@ -113,7 +113,7 @@ class FullResponseWorkflow {
           message,
           receivedID,
           receivedRequestID,
-          'addMessage'
+          origin === 'chunk' ? 'addMessageChunk' : 'addMessage'
         );
       } catch (error) {
         await this.dropCanceledReply(receivedID);

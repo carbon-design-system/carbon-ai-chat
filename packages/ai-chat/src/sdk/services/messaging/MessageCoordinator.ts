@@ -617,6 +617,19 @@ class MessageCoordinator {
     );
   }
 
+  /**
+   * True once for `error` when a `pre:send` gate failed with it. The gate already logged it, so a caller that logs
+   * send failures skips it.
+   */
+  takeReportedGateFailure(error: unknown): boolean {
+    const reported = this.sendOrder.reportedGateFailure;
+    if (!reported || reported.error !== error) {
+      return false;
+    }
+    this.sendOrder.reportedGateFailure = undefined;
+    return true;
+  }
+
   /** @see TerminationWorkflow.stop */
   stop(): Promise<void> {
     return this.terminationWorkflow.stop();

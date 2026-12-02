@@ -216,6 +216,23 @@ describeShared('send', (makeDriver) => {
     ]);
   });
 
+  it('sends a request that holds a typed array', async () => {
+    const chat = await makeDriver();
+    const request: MessageRequest = {
+      input: {
+        text: 'bytes',
+        structured_data: Object.freeze({
+          user_defined: { bytes: new Uint8Array([1, 2]) },
+        }),
+      },
+    };
+    const started = await startSend(chat, request);
+    const { user_defined: data } = started.sent.request.input.structured_data;
+    expect(Array.from(data.bytes as Uint8Array)).toEqual([1, 2]);
+    await finishSend(started);
+    expect(chat.messages()).toHaveLength(1);
+  });
+
   it('keeps a silent request in messages, marked history.silent', async () => {
     const chat = await makeDriver();
     const { sent } = await startSend(chat, 'quiet', { silent: true });

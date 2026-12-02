@@ -14,7 +14,11 @@ import {
   selectInputState,
   selectIsInputToHumanAgent,
 } from '../../store/selectors';
-import { addDefaultsToMessage, THREAD_ID_MAIN } from '../../utils/messageUtils';
+import {
+  addDefaultsToMessage,
+  getLastAssistantResponseWithContext,
+  THREAD_ID_MAIN,
+} from '../../utils/messageUtils';
 import { consoleError } from '../../utils/miscUtils';
 import { deepFreeze, deepFreezeCopy } from '../../utils/lang/objectUtils';
 import { assertNoInFlightUpload } from './assertNoInFlightUpload';
@@ -44,6 +48,20 @@ interface SendOrder {
     hydration: Promise<void>;
     queued: Promise<void>;
   } | null;
+  /**
+   * The input's pending structured data a send merged and holds while its `pre:send` handlers run, so a send made
+   * meanwhile doesn't merge it too.
+   */
+  claimedPendingData?: StructuredData;
+  /** The last error a `pre:send` gate failed with. The gate logged it, so a caller that logs failures skips it. */
+  reportedGateFailure?: { error: unknown };
+}
+
+/** What a send took from the input: the parts it clears once its `pre:send` handlers accept. */
+interface InputDataClaim {
+  pending: StructuredData | undefined;
+  manual: StructuredData | undefined;
+  uploadIDs: string[];
 }
 
 async function coordinateSend(
@@ -59,13 +77,21 @@ async function coordinateSend(
   assertNoInFlightUpload(store.getState());
   const useBuiltInData = !(presentation?.hasCustomPromptLine() ?? false);
 
-  const { submitted, mergedPendingData } = prepareRequest(
+  const { submitted, claim } = prepareRequest(
     serviceManager,
+    order,
     message,
     options,
     useBuiltInData
   );
-  const accepted = await gatePreSend(serviceManager, submitted, source);
+  let accepted: MessageRequest | undefined;
+  try {
+    accepted = await gatePreSend(serviceManager, order, submitted, source);
+  } finally {
+    if (claim?.pending && order.claimedPendingData === claim.pending) {
+      order.claimedPendingData = undefined;
+    }
+  }
   if (!accepted) {
     return;
   }
@@ -79,15 +105,8 @@ async function coordinateSend(
   presentation?.closeHomeScreenIfOpen();
   presentation?.closeResponsePanelIfOpen();
 
-  // Data that arrived while the gate ran wasn't merged, so it stays for the next message.
-  if (
-    useBuiltInData &&
-    selectInputState(store.getState()).pendingStructuredData ===
-      mergedPendingData
-  ) {
-    store.dispatch(
-      actions.clearStructuredData(selectIsInputToHumanAgent(store.getState()))
-    );
+  if (claim) {
+    clearClaimedInputData(serviceManager, claim);
   }
 
   const { hydrationService } = serviceManager;
@@ -148,15 +167,17 @@ async function coordinateSend(
 
 /**
  * Builds the request the chat would send, on its own copy, with no effect on the chat: defaults, the pending
- * structured data the input holds, and the silent flag. Returns the pending data it merged, so the send clears
- * only that.
+ * structured data the input holds, and the silent flag. Returns what it took from the input, so the send clears
+ * only that. Pending data another send holds while its `pre:send` handlers run is left for that send.
  */
 function prepareRequest(
   serviceManager: ServiceManager,
+  order: SendOrder,
   message: MessageRequest | string,
   options: SendOptions,
   useBuiltInData: boolean
 ) {
+  const state = serviceManager.store.getState();
   const submitted =
     typeof message === 'string'
       ? outgoing.prepareTextRequest(
@@ -169,13 +190,30 @@ function prepareRequest(
       : outgoing.copyRequest(message);
 
   addDefaultsToMessage(submitted);
+  // A reply with context belongs to the main thread, so the next request does too. Set before pre:send, so a
+  // handler's own thread_id stands.
+  if (getLastAssistantResponseWithContext(state)) {
+    submitted.thread_id = THREAD_ID_MAIN;
+  }
 
-  let mergedPendingData: StructuredData | undefined;
-  if (useBuiltInData) {
-    const { pendingStructuredData } = selectInputState(
-      serviceManager.store.getState()
-    );
-    mergedPendingData = pendingStructuredData;
+  let claim: InputDataClaim | undefined;
+  const input = selectInputState(state);
+  const { pendingStructuredData } = input;
+  if (
+    useBuiltInData &&
+    !(
+      pendingStructuredData &&
+      order.claimedPendingData === pendingStructuredData
+    )
+  ) {
+    claim = {
+      pending: pendingStructuredData,
+      manual: input.manualStructuredData,
+      uploadIDs: input.pendingUploads.map(({ id }) => id),
+    };
+    if (pendingStructuredData) {
+      order.claimedPendingData = pendingStructuredData;
+    }
     const prepared = outgoing.prepareStructuredData(
       pendingStructuredData ? submitted.input.structured_data : undefined,
       pendingStructuredData
@@ -191,7 +229,36 @@ function prepareRequest(
     submitted.history.silent = true;
   }
 
-  return { submitted, mergedPendingData };
+  return { submitted, claim };
+}
+
+/**
+ * Clears the input data a send took, once its `pre:send` handlers accept. Data the input gained while they ran stays
+ * for the next message.
+ */
+function clearClaimedInputData(
+  serviceManager: ServiceManager,
+  claim: InputDataClaim
+) {
+  const { store } = serviceManager;
+  const isInputToHumanAgent = selectIsInputToHumanAgent(store.getState());
+  const input = selectInputState(store.getState());
+  const unchanged =
+    input.pendingStructuredData === claim.pending &&
+    input.manualStructuredData === claim.manual &&
+    input.pendingUploads.length === claim.uploadIDs.length;
+  if (unchanged) {
+    store.dispatch(actions.clearStructuredData(isInputToHumanAgent));
+    return;
+  }
+  if (claim.manual && input.manualStructuredData === claim.manual) {
+    store.dispatch(
+      actions.updateStructuredData(undefined, isInputToHumanAgent)
+    );
+  }
+  claim.uploadIDs.forEach((id) => {
+    store.dispatch(actions.removePendingUpload(id, isInputToHumanAgent));
+  });
 }
 
 /**
@@ -203,6 +270,7 @@ function prepareRequest(
  */
 async function gatePreSend(
   serviceManager: ServiceManager,
+  order: SendOrder,
   submitted: MessageRequest,
   source: MessageSendSource
 ): Promise<MessageRequest | undefined> {
@@ -222,6 +290,7 @@ async function gatePreSend(
     return undefined;
   }
   if (outcome.kind === 'failed') {
+    order.reportedGateFailure = { error: outcome.error };
     throw outcome.error;
   }
   if (!candidate.id) {

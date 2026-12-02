@@ -140,6 +140,30 @@ describe('welcome request', () => {
     expect(instance.getState().messages).toEqual([]);
     expect(instance.getState().status).toBe('ready');
   });
+
+  it('sends nothing, shows nothing, and still fires chat:ready when pre:send cancels it', async () => {
+    const backend = fakeBackend();
+    const ready = countChatReady();
+    const { instance } = await contractChat({
+      openChatByDefault: true,
+      messaging: { customSendMessage: backend.customSendMessage },
+      onBeforeRender: (chatInstance) => {
+        ready.onBeforeRender(chatInstance);
+        chatInstance.on({
+          type: BusEventType.PRE_SEND,
+          handler: (event: BusEventPreSend) => {
+            if (event.source === MessageSendSource.WELCOME_REQUEST) {
+              event.cancel = true;
+            }
+          },
+        });
+      },
+    });
+    await waitFor(() => expect(ready.count()).toBe(1));
+    expect(backend.requests).toHaveLength(0);
+    expect(instance.getState().messages).toEqual([]);
+    expect(instance.getState().status).toBe('ready');
+  });
 });
 
 // @covers state.status state.isHydratingCounter event.chat:ready

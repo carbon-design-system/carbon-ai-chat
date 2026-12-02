@@ -14,11 +14,7 @@ import {
 import type { SendOptions } from '../../../types/instance/ChatInstance';
 import type { MessageSendSource } from '../../../types/events/eventBusTypes';
 import actions from '../../store/actions';
-import { deepFreeze } from '../../utils/lang/objectUtils';
-import {
-  getLastAssistantResponseWithContext,
-  THREAD_ID_MAIN,
-} from '../../utils/messageUtils';
+import { deepFreezeCopy } from '../../utils/lang/objectUtils';
 import { OutboundMessageCoordinator } from './OutboundMessageCoordinator';
 import type { ServiceManager } from '../ServiceManager';
 import type { PendingMessageRequest } from './pendingRequestTypes';
@@ -226,11 +222,6 @@ class SendWorkflow {
     const { public: publicConfig } = state.config;
     const { message } = current;
 
-    const lastResponse = getLastAssistantResponseWithContext(state);
-    if (lastResponse) {
-      message.thread_id = THREAD_ID_MAIN;
-    }
-
     const loadingIndicatorTimeout =
       !publicConfig.messaging?.messageLoadingIndicatorTimeoutSecs &&
       publicConfig.messaging?.messageLoadingIndicatorTimeoutSecs !== 0
@@ -243,7 +234,8 @@ class SendWorkflow {
   /** Tells handlers the message is going out. Nothing waits for them, and their errors are only logged. */
   private fireSendEvent(current: PendingMessageRequest) {
     const { message, source } = current;
-    deepFreeze(message);
+    // The queue's own copy; a typed array in it can't be frozen, so it stays as it is.
+    deepFreezeCopy(message, undefined);
     this.serviceManager.eventBus.notify(
       { type: BusEventType.SEND, data: message, source },
       this.serviceManager.instance
