@@ -44,6 +44,10 @@ class CDSAIChatHistoryPanel extends CDSSideNav {
 
   connectedCallback() {
     this.setAttribute('collapse-mode', 'fixed');
+    // Open item menus are moved into the nearest floating menu container.
+    // The panel is a navigation landmark, so a menu is a valid child here;
+    // in the items list it would sit among the list items.
+    this.setAttribute('data-floating-menu-container', '');
     super.connectedCallback();
     this.addEventListener('keydown', this._handleRowKeyDown);
   }

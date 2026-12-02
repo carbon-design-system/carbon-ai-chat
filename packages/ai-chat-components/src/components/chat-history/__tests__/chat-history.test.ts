@@ -629,3 +629,55 @@ describe('history row arrow keys', () => {
     }
   });
 });
+
+describe('history panel with an open actions menu', () => {
+  afterEach(() => resetMouse());
+
+  it('keeps the open menu out of the list, so the list holds only list items', async () => {
+    const host = await fixture(html`
+      <cds-aichat-history-content style="display: block; height: 400px">
+        <cds-aichat-history-panel aria-label="Chat history">
+          <cds-aichat-history-panel-items>
+            <cds-aichat-history-panel-menu expanded title="Today">
+              <cds-aichat-history-panel-item
+                id="a"
+                name="A"></cds-aichat-history-panel-item>
+            </cds-aichat-history-panel-menu>
+            <cds-aichat-history-panel-menu expanded title="Yesterday">
+              <cds-aichat-history-panel-item
+                id="b"
+                name="B"></cds-aichat-history-panel-item>
+            </cds-aichat-history-panel-menu>
+          </cds-aichat-history-panel-items>
+        </cds-aichat-history-panel>
+      </cds-aichat-history-content>
+    `);
+    const item = host.querySelector(
+      'cds-aichat-history-panel-item'
+    ) as LitHost & {
+      actions: unknown[];
+    };
+    item.actions = [{ text: 'Rename' }, { text: 'Delete', delete: true }];
+    await settle(host);
+    await sendMouse({ type: 'move', position: [700, 550] });
+    const menu = item.shadowRoot!.querySelector(
+      'cds-overflow-menu'
+    ) as LitHost & {
+      open: boolean;
+    };
+    const body = menu.querySelector('cds-overflow-menu-body')!;
+    rowButton(item).focus();
+    await sendKeys({ press: 'Tab' });
+    await sendKeys({ press: 'Enter' });
+    await waitUntil(() => menu.open);
+    const list = host.querySelector('cds-aichat-history-panel-items')!;
+    expect(list.getAttribute('role')).to.equal('list');
+    const roles = Array.from(list.children).map((child) =>
+      child.getAttribute('role')
+    );
+    expect(roles).to.deep.equal(['listitem', 'listitem']);
+    expect(body.closest('cds-aichat-history-panel')).to.exist;
+    await sendKeys({ press: 'Escape' });
+    await waitUntil(() => !menu.open);
+  });
+});

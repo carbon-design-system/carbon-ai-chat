@@ -111,6 +111,7 @@
 }
 
 :host(#{$prefix}-history-panel) {
+  position: relative;
   flex: 1;
 
   .cds--side-nav {
