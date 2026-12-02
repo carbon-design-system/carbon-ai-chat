@@ -131,7 +131,7 @@ function installDomMocks() {
     });
   }
 
-  installHappyDomEventShims();
+  installHappyDomShims();
 
   // Replace ResizeObserver with an inert mock. Code calls it with `new`, and a
   // Vitest mock called that way needs a function implementation, not an arrow.
@@ -149,7 +149,7 @@ function installDomMocks() {
  * elements, the chat's React handlers, and DOMPurify depend on. Each shim
  * follows the DOM standard and runs only under happy-dom.
  */
-function installHappyDomEventShims() {
+function installHappyDomShims() {
   // happy-dom 21's `Node.prototype.nodeName` getter returns '' and each
   // subclass overrides it, where the DOM defines one getter on Node for every
   // node type. DOMPurify reads names through that Node getter, so it sees every
