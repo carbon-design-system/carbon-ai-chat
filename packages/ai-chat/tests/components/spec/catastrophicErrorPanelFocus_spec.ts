@@ -22,6 +22,14 @@ import {
   setupBeforeEach,
 } from '../../test_helpers';
 
+let mockIsMobile = false;
+jest.mock('../../../src/chat/utils/browserUtils', () => ({
+  ...jest.requireActual('../../../src/chat/utils/browserUtils'),
+  get IS_MOBILE() {
+    return mockIsMobile;
+  },
+}));
+
 const TITLE = 'Service unavailable';
 const BODY = 'Try again **later**.';
 // The announcer joins each rendered text node with a space, so the bold word splits from its period.
@@ -200,6 +208,7 @@ describe('catastrophic error panel focus and announcement', () => {
       .mockReturnValue(Object.assign([rectangle], { item: () => rectangle }));
   });
   afterEach(() => {
+    mockIsMobile = false;
     jest.restoreAllMocks();
     setupAfterEach();
   });
@@ -322,6 +331,39 @@ describe('catastrophic error panel focus and announcement', () => {
       );
 
       expect(isInside(getRetry(root), getDeepActiveElement())).toBe(true);
+    });
+  });
+
+  describe('on mobile', () => {
+    beforeEach(() => {
+      mockIsMobile = true;
+    });
+
+    it('moves focus to Retry when the error panel opens', async () => {
+      const { instance, root } = await bootChatOnPageLoad({
+        openChatByDefault: true,
+      });
+      focusPageButton();
+
+      act(() => openErrorPanel(instance));
+
+      await waitFor(() =>
+        expect(isInside(getRetry(root), getDeepActiveElement())).toBe(true)
+      );
+    });
+
+    it('leaves the input unfocused when the user opens the chat', async () => {
+      const { instance } = await bootChatOnPageLoad(
+        withoutWelcome({ openChatByDefault: false })
+      );
+      const button = focusPageButton();
+
+      await act(async () => {
+        await instance.changeView(ViewType.MAIN_WINDOW);
+      });
+      await settle();
+
+      expect(getDeepActiveElement()).toBe(button);
     });
   });
 

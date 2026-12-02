@@ -29,7 +29,12 @@ import type {
 } from '../../../src/types/state/AppState';
 import actions from '../../../src/chat/store/actions';
 
-jest.mock('../../../src/chat/utils/browserUtils', () => ({ IS_MOBILE: false }));
+let mockIsMobile = false;
+jest.mock('../../../src/chat/utils/browserUtils', () => ({
+  get IS_MOBILE() {
+    return mockIsMobile;
+  },
+}));
 
 describe('plain hook functions', () => {
   it('gives the disclaimer priority until it is accepted for the current host', () => {
@@ -95,6 +100,37 @@ describe('plain hook functions', () => {
     });
     expect(catastrophicErrorPanel.requestFocus).toHaveBeenCalledTimes(1);
     expect(iframePanel.requestFocus).toHaveBeenCalledTimes(1);
+  });
+
+  describe('on mobile', () => {
+    beforeEach(() => {
+      mockIsMobile = true;
+    });
+    afterEach(() => {
+      mockIsMobile = false;
+    });
+
+    it('focuses an open panel', () => {
+      const options = focusOptions();
+      requestFocus(options);
+      expect(options.iframePanel.requestFocus).toHaveBeenCalledTimes(1);
+    });
+
+    it('focuses the open error panel', () => {
+      const catastrophicErrorPanel = { requestFocus: jest.fn() };
+      requestFocus({
+        ...focusOptions(),
+        catastrophicErrorPanelIsOpen: true,
+        catastrophicErrorPanel,
+      });
+      expect(catastrophicErrorPanel.requestFocus).toHaveBeenCalledTimes(1);
+    });
+
+    it('leaves the input alone, so the keyboard stays closed', () => {
+      const options = { ...focusOptions(), iFramePanelIsOpen: false };
+      requestFocus(options);
+      expect(options.input.requestFocus).not.toHaveBeenCalled();
+    });
   });
 
   it('preserves history open state when startClosed is set', () => {

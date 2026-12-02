@@ -30,9 +30,6 @@ export interface FocusManagerOptions {
 
 export function requestFocus(options: FocusManagerOptions): void {
   try {
-    if (IS_MOBILE) {
-      return;
-    }
     if (options.catastrophicErrorPanelIsOpen) {
       options.catastrophicErrorPanel?.requestFocus();
     } else if (options.showDisclaimer) {
@@ -45,7 +42,8 @@ export function requestFocus(options: FocusManagerOptions): void {
       options.customPanel?.requestFocus();
     } else if (options.responsePanelIsOpen) {
       options.responsePanel?.requestFocus();
-    } else {
+    } else if (!IS_MOBILE) {
+      // On a phone, focusing the input opens the on-screen keyboard.
       options.input?.requestFocus();
     }
   } catch (error) {
