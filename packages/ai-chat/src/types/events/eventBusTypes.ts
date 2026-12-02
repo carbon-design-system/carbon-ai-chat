@@ -116,17 +116,18 @@ export enum BusEventType {
   HISTORY_PANEL_PRE_OPEN = 'historyPanel:pre:open',
 
   /**
-   * Fired before a conversation restarts.
+   * Fired before a conversation restarts. Handlers can cancel the restart.
    */
   PRE_RESTART_CONVERSATION = 'pre:restartConversation',
 
   /**
-   * Fired after a conversation restarts.
+   * Fired after a conversation restarts, before the chat loads the new one. The chat doesn't wait for its handlers.
    */
   RESTART_CONVERSATION = 'restartConversation',
 
   /**
-   * When the chat has finished hydrating from history or welcome node request.
+   * When the chat has finished hydrating from history or welcome node request. The chat doesn't wait for its
+   * handlers.
    */
   CHAT_READY = 'chat:ready',
 
@@ -238,7 +239,8 @@ export enum BusEventType {
   FEEDBACK = 'feedback',
 
   /**
-   * This event is fired when the "stop streaming" button in the input field is clicked.
+   * This event is fired when the "stop streaming" button in the input field is clicked, or when you call
+   * `messaging.stop()`. The chat doesn't wait for its handlers before it stops the turn.
    */
   STOP_STREAMING = 'stopStreaming',
 
@@ -636,6 +638,10 @@ export interface BusEventViewChange extends BusEvent {
 }
 
 /**
+ * Fires after a restart clears the conversation, before the chat loads the new one. It's a notice: the chat calls
+ * every handler right away and doesn't wait for a Promise one returns, so the reload can start while a handler
+ * still runs. Work that must finish before the reload belongs in {@link BusEventType.PRE_RESTART_CONVERSATION}.
+ *
  * @category Events
  * @category SDK
  */
@@ -644,6 +650,9 @@ export interface BusEventReset extends BusEvent {
 }
 
 /**
+ * Fires once the chat has loaded its history or sent its welcome request. It's a notice: the chat calls every
+ * handler right away and doesn't wait for a Promise one returns. Sends don't wait for its handlers.
+ *
  * @category Events
  */
 export interface BusEventChatReady extends BusEvent {
@@ -651,6 +660,12 @@ export interface BusEventChatReady extends BusEvent {
 }
 
 /**
+ * Fires before a restart changes anything. The chat waits for each handler, in order. This is the last point at
+ * which a handler can stop the restart: once every handler accepts, the restart runs to the end. A handler that
+ * throws or rejects stops the restart: the chat logs the error once, and the restart call rejects with it.
+ *
+ * {@link ChatInstanceMessaging.clearConversation} doesn't fire this event.
+ *
  * @category Events
  * @category SDK
  */

@@ -10,6 +10,7 @@
 import { act } from '@testing-library/react';
 
 import {
+  BusEventPreReset,
   BusEventType,
   CancellationReason,
   MessageSendSource,
@@ -30,6 +31,14 @@ import {
   startSend,
   textResponse,
 } from '../helpers/contract';
+
+/**
+ * Waits a moment of real time. Handlers use it in place of `pause`, which
+ * wraps `act` and would nest it inside the call that fired the handler.
+ */
+function handlerDelay(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, 10));
+}
 
 /** Adds complete responses with these IDs, in order. */
 async function addResponses(chat: ContractDriver, ...ids: string[]) {
@@ -250,6 +259,128 @@ describeShared('restartConversation', (makeDriver) => {
     expect(chat.messages()).toEqual([]);
     expect(chat.backend.requests).toHaveLength(1);
     expect(chat.status()).toBe('ready');
+  });
+});
+
+// @covers instance.messaging.restartConversation event.pre:restartConversation
+// @covers event.restartConversation state.messages
+describeShared(
+  'a restart its pre:restartConversation handlers stop',
+  (makeDriver) => {
+    it('resolves undefined, keeps the conversation, and fires no restartConversation when a handler cancels after an await', async () => {
+      const chat = await makeDriver();
+      await addResponses(chat, 'r1', 'r2');
+      chat.on({
+        type: BusEventType.PRE_RESTART_CONVERSATION,
+        handler: async (event: BusEventPreReset) => {
+          await handlerDelay();
+          event.cancel = true;
+        },
+      });
+      const events = recordEvents(chat, [BusEventType.RESTART_CONVERSATION]);
+      let result: unknown = 'unset';
+      await act(async () => {
+        result = await chat.messaging.restartConversation();
+      });
+      expect(result).toBeUndefined();
+      expect(ids(chat)).toEqual(['r1', 'r2']);
+      expect(events.types()).toEqual([]);
+    });
+
+    it('rejects with the very value a handler throws, and keeps the conversation', async () => {
+      const chat = await makeDriver();
+      await addResponses(chat, 'r1');
+      const failure = new Error('pre:restartConversation failed');
+      chat.on({
+        type: BusEventType.PRE_RESTART_CONVERSATION,
+        handler: async () => {
+          await handlerDelay();
+          throw failure;
+        },
+      });
+      const events = recordEvents(chat, [BusEventType.RESTART_CONVERSATION]);
+      let outcome: unknown;
+      await act(async () => {
+        outcome = await chat.messaging.restartConversation().then(
+          () => 'resolved',
+          (error: unknown) => error
+        );
+      });
+      expect(outcome).toBe(failure);
+      expect(ids(chat)).toEqual(['r1']);
+      expect(events.types()).toEqual([]);
+    });
+  }
+);
+
+// @covers instance.messaging.restartConversation event.restartConversation
+// @covers config.openChatByDefault state.messages
+describe('a restartConversation handler after the restart is accepted', () => {
+  contractSetup();
+
+  it.each([
+    [
+      'throws',
+      () => {
+        throw new Error('restartConversation handler failed');
+      },
+    ],
+    ['never settles', () => new Promise<void>(() => {})],
+  ])(
+    'that %s does not stop the reload or its welcome request',
+    async (_name, handler) => {
+      const chat = await mountChat(true);
+      await answerWelcome(chat.backend);
+      const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+      try {
+        chat.instance.on({ type: BusEventType.RESTART_CONVERSATION, handler });
+        let restart: Promise<void>;
+        await act(async () => {
+          restart = chat.instance.messaging.restartConversation();
+        });
+        const welcome = await chat.backend.next();
+        expect(welcome.request.history?.is_welcome_request).toBe(true);
+        await act(async () => {
+          welcome.resolve();
+          await restart;
+        });
+        expect(ids(chat)).toEqual([welcome.request.id]);
+        expect(chat.instance.getState().status).toBe('ready');
+      } finally {
+        log.mockRestore();
+      }
+    }
+  );
+
+  it('that awaits, then inserts history, gets that history ahead of the reload’s welcome', async () => {
+    const chat = await mountChat(true);
+    await answerWelcome(chat.backend);
+    const inserted = deferred();
+    chat.instance.on({
+      type: BusEventType.RESTART_CONVERSATION,
+      handler: async () => {
+        await handlerDelay();
+        await chat.instance.messaging.insertHistory([
+          {
+            message: textResponse('restored', 'restored'),
+            time: new Date().toISOString(),
+          },
+        ]);
+        inserted.resolve();
+      },
+    });
+    let restart: Promise<void>;
+    await act(async () => {
+      restart = chat.instance.messaging.restartConversation();
+    });
+    // The reload doesn't wait for the handler: its welcome request is already out.
+    const welcome = await chat.backend.next();
+    await act(async () => {
+      welcome.resolve();
+      await restart;
+      await inserted.promise;
+    });
+    expect(ids(chat)).toEqual(['restored', welcome.request.id]);
   });
 });
 

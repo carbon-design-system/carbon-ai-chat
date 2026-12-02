@@ -148,62 +148,8 @@ describe('SDK programmatic Stop ownership', () => {
     }, transport.send);
   });
 
-  it('leaves the next turn running when its handler finishes the original turn', async () => {
+  it('fires stopStreaming once for overlapping public calls, without waiting for its handler', async () => {
     const transport = twoTurns();
-    await withSDK(async (sdk) => {
-      let handlerCalls = 0;
-      const handler: ChatSDKHandlers = {
-        type: BusEventType.STOP_STREAMING,
-        handler: async () => {
-          handlerCalls += 1;
-          transport.finish[0].resolve();
-          await bounded(
-            transport.entered[1].promise,
-            'Handler-driven next turn'
-          );
-        },
-      };
-      sdk.on(handler);
-      const first = watch(sdk.messaging.send('Handler finishes this turn'));
-      let second: Promise<void>;
-      let stopping: Promise<void>;
-      try {
-        await bounded(transport.entered[0].promise, 'First transport entry');
-        second = watch(sdk.messaging.send('Keep this next turn running'));
-        expect(transport.texts).toEqual(['Handler finishes this turn']);
-        stopping = watch(sdk.messaging.stop());
-        await bounded(stopping, 'Reentrant-target Stop');
-        await bounded(first, 'Normally finished first send');
-        expect(handlerCalls).toBe(1);
-        expect(transport.texts).toEqual([
-          'Handler finishes this turn',
-          'Keep this next turn running',
-        ]);
-        expect(transport.signals.map((signal) => signal.aborted)).toEqual([
-          false,
-          false,
-        ]);
-        expect(sdk.state.get().status).toBe('submitted');
-        transport.finish[1].resolve();
-        await bounded(second, 'Second send');
-        expect(sdk.state.get().status).toBe('ready');
-      } finally {
-        transport.finish.forEach((held) => held.resolve());
-        try {
-          await bounded(
-            Promise.allSettled([first, second, stopping, ...transport.work]),
-            'Owned reentrant cleanup'
-          );
-        } finally {
-          sdk.off(handler);
-        }
-      }
-    }, transport.send);
-  });
-
-  it('shares one held Stop handler across overlapping public calls', async () => {
-    const transport = twoTurns();
-    const stopEntered = gate();
     const releaseStop = gate();
     await withSDK(async (sdk) => {
       let handlerCalls = 0;
@@ -211,7 +157,6 @@ describe('SDK programmatic Stop ownership', () => {
         type: BusEventType.STOP_STREAMING,
         handler: async () => {
           handlerCalls += 1;
-          stopEntered.resolve();
           await releaseStop.promise;
         },
       };
@@ -222,13 +167,7 @@ describe('SDK programmatic Stop ownership', () => {
       try {
         await bounded(transport.entered[0].promise, 'First transport entry');
         first = watch(sdk.messaging.stop());
-        await bounded(stopEntered.promise, 'Stop handler entry');
         second = watch(sdk.messaging.stop());
-        await new Promise<void>((resolve) => setImmediate(resolve));
-        expect(handlerCalls).toBe(1);
-        expect(transport.signals[0].aborted).toBe(false);
-        expect(sdk.state.get().status).toBe('submitted');
-        releaseStop.resolve();
         await bounded(Promise.all([first, second]), 'Overlapping Stops');
         expect(handlerCalls).toBe(1);
         expect(transport.signals[0].aborted).toBe(true);

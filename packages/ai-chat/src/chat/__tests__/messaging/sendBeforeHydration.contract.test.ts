@@ -9,13 +9,35 @@
 
 import { act, waitFor } from '@testing-library/react';
 
-import { BusEventType, MessageRequest } from '../../../aiChatEntry';
+import {
+  BusEventPreSend,
+  BusEventType,
+  HistoryItem,
+  MessageRequest,
+  ViewType,
+} from '../../../aiChatEntry';
 import {
   ContractDriver,
+  WELCOME,
+  changeView,
+  contractChat,
+  contractSetup,
   deferred,
   describeShared,
+  fakeBackend,
   finishSend,
+  pause,
+  recordEvents,
+  sendSources,
 } from '../helpers/contract';
+
+/**
+ * Waits a moment of real time. Handlers use it in place of `pause`, which
+ * wraps `act` and would nest it inside the call that fired the handler.
+ */
+function handlerDelay(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, 10));
+}
 
 /** The text of each message in the list, in list order. */
 const listedTexts = (chat: ContractDriver) =>
@@ -51,30 +73,33 @@ describeShared(
 describeShared(
   'a chat:ready handler during a hydration a send started',
   (makeDriver) => {
-    it('can await a send, which goes out before the starting send', async () => {
+    it('can await a send, which goes out after the starting send', async () => {
       const chat = await makeDriver();
       let fromReady: Promise<void>;
+      const fromReadySent = deferred();
       chat.on({
         type: BusEventType.CHAT_READY,
         handler: async () => {
           fromReady = chat.send('from ready');
           await fromReady;
+          fromReadySent.resolve();
         },
       });
       let first: Promise<void>;
       await act(async () => {
         first = chat.send('first');
       });
-      const sentFromReady = await chat.backend.next();
-      expect(sentFromReady.request.input.text).toBe('from ready');
-      await finishSend({ sent: sentFromReady, done: fromReady });
       const sentFirst = await chat.backend.next();
       expect(sentFirst.request.input.text).toBe('first');
       await finishSend({ sent: sentFirst, done: first });
-      expect(chat.backend.texts()).toEqual(['from ready', 'first']);
+      const sentFromReady = await chat.backend.next();
+      expect(sentFromReady.request.input.text).toBe('from ready');
+      await finishSend({ sent: sentFromReady, done: fromReady });
+      await act(() => fromReadySent.promise);
+      expect(chat.backend.texts()).toEqual(['first', 'from ready']);
     });
 
-    it('that never settles still lets a send made after it fires go out', async () => {
+    it('that never settles still lets the starting send go out', async () => {
       const chat = await makeDriver();
       const ready = deferred();
       chat.on({
@@ -84,19 +109,52 @@ describeShared(
           return new Promise<void>(() => {});
         },
       });
+      let first: Promise<void>;
       await act(async () => {
-        chat.send('first');
+        first = chat.send('first');
       });
       await ready.promise;
-      let later: Promise<void>;
-      await act(async () => {
-        later = chat.send('later');
-      });
-      await waitFor(() => expect(chat.backend.texts()).toContain('later'));
-      const sentLater = chat.backend.requests.find(
-        (sent) => sent.request.input.text === 'later'
-      );
-      await finishSend({ sent: sentLater, done: later });
+      const sent = await chat.backend.next();
+      expect(sent.request.input.text).toBe('first');
+      await finishSend({ sent, done: first });
     });
   }
 );
+
+// @covers instance.send event.pre:send config.messaging.customLoadHistory
+// @covers config.messaging.customSendMessage export.aiChatEntry.MessageSendSource
+describe('a first send that pre:send cancels before the chat has loaded', () => {
+  contractSetup();
+
+  it('starts no load, and the next open loads the chat and requests the welcome', async () => {
+    const backend = fakeBackend();
+    const customLoadHistory = vi.fn(async (): Promise<HistoryItem[]> => []);
+    const { instance } = await contractChat({
+      messaging: {
+        customSendMessage: backend.customSendMessage,
+        customLoadHistory,
+      },
+    });
+    instance.once({
+      type: BusEventType.PRE_SEND,
+      handler: async (event: BusEventPreSend) => {
+        await handlerDelay();
+        event.cancel = true;
+      },
+    });
+    const ready = recordEvents(instance, [BusEventType.CHAT_READY]);
+    await act(() => instance.messaging.send('first'));
+    await pause();
+    expect(customLoadHistory).not.toHaveBeenCalled();
+    expect(ready.types()).toEqual([]);
+    expect(backend.requests).toHaveLength(0);
+    expect(instance.getState().messages).toEqual([]);
+
+    await changeView(instance, ViewType.MAIN_WINDOW);
+    const welcome = await backend.next();
+    expect(customLoadHistory).toHaveBeenCalledTimes(1);
+    expect(sendSources(backend)).toEqual([WELCOME]);
+    await act(async () => welcome.resolve());
+    await waitFor(() => expect(ready.types()).toEqual(['chat:ready']));
+  });
+});

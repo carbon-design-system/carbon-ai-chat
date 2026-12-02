@@ -36,7 +36,6 @@ import {
   completeText,
   contractChat,
   contractSetup,
-  deferred,
   describeShared,
   fakeBackend,
   finalChunk,
@@ -597,40 +596,45 @@ describe('the stop button', () => {
     );
   });
 
-  it('keeps the button disabled, and the send running, until a stopStreaming handler settles', async () => {
+  it('stops the send without waiting for a stopStreaming handler that never settles', async () => {
     const chat = await streamingChat();
-    const gate = deferred();
     chat.instance.on({
       type: BusEventType.STOP_STREAMING,
-      handler: () => gate.promise,
+      handler: () => new Promise<void>(() => {}),
     });
     await click(stopButton());
-    expect(stopButton()).toBeDisabled();
-    expect(chat.started.sent.options.signal.aborted).toBe(false);
-    await act(async () => {
-      gate.resolve();
-      await chat.started.done;
-    });
+    await act(() => chat.started.done);
     expect(chat.started.sent.options.signal.reason).toBe(
       CancellationReason.STOP_STREAMING
     );
     await waitFor(() => expect(stopButtonCount()).toBe(0));
   });
 
-  it('leaves the stream running, with no onError, and enables the button again when a stopStreaming handler throws', async () => {
+  it('still stops the send, with no onError, when a stopStreaming handler throws', async () => {
     const onError = vi.fn();
     const chat = await streamingChat({ onError });
+    const failure = new Error('handler failed');
     chat.instance.on({
       type: BusEventType.STOP_STREAMING,
       handler: () => {
-        throw new Error('handler failed');
+        throw failure;
       },
     });
-    await click(stopButton());
-    await waitFor(() => expect(stopButton()).toBeEnabled());
-    expect(chat.started.sent.options.signal.aborted).toBe(false);
-    expect(chat.instance.getState().status).toBe('streaming');
-    expect(onError).not.toHaveBeenCalled();
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      await click(stopButton());
+      await act(() => chat.started.done);
+      expect(chat.started.sent.options.signal.reason).toBe(
+        CancellationReason.STOP_STREAMING
+      );
+      expect(onError).not.toHaveBeenCalled();
+      expect(log).toHaveBeenCalledWith(
+        expect.stringContaining('"stopStreaming"'),
+        failure
+      );
+    } finally {
+      log.mockRestore();
+    }
   });
 
   // @covers config.messaging.showStopButtonImmediately
@@ -681,18 +685,13 @@ describe('the stop button', () => {
       input: { showStopStreamingButton: true },
     });
     const started = await startSend(chat.sender, 'hello');
-    const gate = deferred();
     chat.instance.on({
       type: BusEventType.STOP_STREAMING,
-      handler: () => gate.promise,
+      handler: () => new Promise<void>(() => {}),
     });
     const events = recordEvents(chat.instance, [BusEventType.STOP_STREAMING]);
     await click(stopButton());
-    // Its JSDoc: the button is disabled until the host's handlers return.
-    expect(stopButton()).toBeDisabled();
-    await act(async () => {
-      gate.resolve();
-    });
+    // The chat doesn't wait for the handler, so the button is ready again.
     await waitFor(() => expect(stopButton()).toBeEnabled());
     expect(events.types()).toEqual(['stopStreaming']);
     expect(started.sent.options.signal.aborted).toBe(false);

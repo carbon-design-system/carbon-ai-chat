@@ -359,6 +359,13 @@ export interface ChatSDKInstanceMessaging {
    * {@link ChatSDKConfigMessaging.customSendMessage} finishes with that request. It sends no welcome
    * request when {@link HomeScreenConfig.isOn} is set, or when the user has a conversation with a human
    * agent, now or earlier in the session.
+   *
+   * It fires `pre:restartConversation` first. If a handler sets `cancel`, the promise resolves and
+   * the conversation stays as it was. If a handler throws or rejects, the promise rejects with that
+   * handler's own error, and the conversation stays as it was. Once every handler accepts, the
+   * restart can't be stopped. The chat fires `restartConversation` once the old conversation is
+   * cleared, and doesn't wait for its handlers before it loads the new one. Work that must finish
+   * before the reload belongs in `pre:restartConversation`.
    */
   restartConversation: () => Promise<void>;
 }
