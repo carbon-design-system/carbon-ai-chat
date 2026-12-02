@@ -171,7 +171,7 @@ When the query clearly indicates an icon or pictogram:
 Icon export name from the result: use `source.import` (e.g. `"Add"`) verbatim in:
 
 ```js
-import { Add } from "@carbon/icons-react";
+import { Add } from '@carbon/icons-react';
 ```
 
 Normalize slugs: `ai governance` → `ai-governance`; probe `ai--governance` if 0 hits.
