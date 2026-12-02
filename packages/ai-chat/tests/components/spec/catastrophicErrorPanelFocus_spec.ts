@@ -287,7 +287,7 @@ describe('catastrophic error panel focus and announcement', () => {
   describe('when the chat opens on page load', () => {
     it('leaves focus alone with the error panel already open when the host turned focus off', async () => {
       const button = focusPageButton();
-      const { root } = await bootChatOnPageLoad(
+      const { root, said } = await bootChatOnPageLoad(
         withoutWelcome({
           openChatByDefault: true,
           shouldTakeFocusIfOpensAutomatically: false,
@@ -297,6 +297,7 @@ describe('catastrophic error panel focus and announcement', () => {
 
       expect(getRetry(root)).toBeTruthy();
       expect(getDeepActiveElement()).toBe(button);
+      expect(said).toContain(`assertive: ${SPOKEN}`);
     });
 
     it('leaves focus alone with the error panel opening during hydration when the host turned focus off', async () => {
@@ -365,6 +366,17 @@ describe('catastrophic error panel focus and announcement', () => {
 
       expect(getDeepActiveElement()).toBe(button);
     });
+  });
+
+  it('announces an error panel already open on the first render, once', async () => {
+    const { said } = await bootChatOnPageLoad(
+      withoutWelcome({ openChatByDefault: true }),
+      (instance) => openErrorPanel(instance)
+    );
+
+    expect(said.filter((text) => text.includes(TITLE))).toEqual([
+      `assertive: ${SPOKEN}`,
+    ]);
   });
 
   it('announces the rendered title and body once, assertively', async () => {

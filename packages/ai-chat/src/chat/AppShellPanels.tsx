@@ -30,6 +30,7 @@ import { BodyMessageComponents } from './components/responseTypes/message/BodyMe
 import { FooterButtonComponents } from './components/responseTypes/button/FooterButtonComponents';
 import { MessageTypeComponent } from './components-legacy/MessageTypeComponent';
 import { Header } from './components/header/Header';
+import { useOnMount } from './hooks/useOnMount';
 import { useSelector } from './hooks/useSelector';
 import actions from './store/actions';
 import { DEFAULT_CUSTOM_PANEL_CONFIG_OPTIONS } from './store/reducerUtils';
@@ -169,6 +170,13 @@ export const AppShellPanels = React.memo(function AppShellPanels({
     },
     [serviceManager]
   );
+
+  // A panel already open on its first render fires no openend, so announce the error here.
+  useOnMount(() => {
+    if (catastrophicErrorPanelState?.isOpen) {
+      void catastrophicErrorPanelRef.current?.announceError();
+    }
+  });
 
   const aiEnabled = useSelector(
     (state: AppState) => state.config.public.aiEnabled
