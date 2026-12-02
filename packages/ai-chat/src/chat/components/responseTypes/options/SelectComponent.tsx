@@ -183,7 +183,8 @@ function SelectComponent(props: SelectProps) {
         <Dropdown
           id={`cds-aichat--select-uuid-${id}`}
           label={languagePack.options_select}
-          title-text={languagePack.options_select}
+          // Carbon names the trigger by this hidden label, so it holds the question.
+          title-text={title || languagePack.options_select}
           hideLabel
           size={DROPDOWN_SIZE.MEDIUM}
           aria-label={

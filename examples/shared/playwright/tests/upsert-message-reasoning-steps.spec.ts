@@ -37,7 +37,7 @@ for (const mode of ['Reasoning steps', 'Reasoning content']) {
       test.setTimeout(90_000);
       await page.clock.install();
       await page
-        .getByRole('combobox', { name: 'Select an option', exact: true })
+        .getByRole('combobox', { name: 'Pick a reasoning demo', exact: true })
         .click();
       await page.getByRole('option', { name: mode, exact: true }).click();
       const panel = page.getByTestId(PageObjectId.MAIN_PANEL);
@@ -128,7 +128,7 @@ for (const mode of ['Reasoning steps', 'Reasoning content']) {
     page,
   }) => {
     await page
-      .getByRole('combobox', { name: 'Select an option', exact: true })
+      .getByRole('combobox', { name: 'Pick a reasoning demo', exact: true })
       .click();
     await page.getByRole('option', { name: mode, exact: true }).click();
     const panel = page.getByTestId(PageObjectId.MAIN_PANEL);
