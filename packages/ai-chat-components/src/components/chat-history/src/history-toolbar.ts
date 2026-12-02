@@ -23,7 +23,7 @@ import styles from './chat-history.scss?lit';
  * Attributes that can be passed to the cds-search component.
  */
 export interface SearchAttributes {
-  /** Label text for the search icon */
+  /** Accessible label for the search input. Carbon hides it visually. */
   'label-text'?: string;
   /** Placeholder text for the search input */
   placeholder?: string;
@@ -87,6 +87,13 @@ class CDSAIChatHistoryToolbar extends LitElement {
   closeButtonLabelText = 'Clear search';
 
   /**
+   * Accessible label for the search input. Carbon hides it visually.
+   * `searchAttributes['label-text']` overrides it while set.
+   */
+  @property({ type: String, attribute: 'search-label-text' })
+  searchLabelText = 'Search chat history';
+
+  /**
    * Toggles the native autofocus attribute on the text input
    */
   @property({ type: Boolean, reflect: true })
@@ -101,6 +108,7 @@ class CDSAIChatHistoryToolbar extends LitElement {
    *
    * Default values:
    * - `close-button-label-text`: "Clear search" (can be overridden via deprecated `closeButtonLabelText` property)
+   * - `label-text`: "Search chat history" (can be overridden via the `searchLabelText` property)
    *
    * @example
    * ```javascript
@@ -143,6 +151,7 @@ class CDSAIChatHistoryToolbar extends LitElement {
   render() {
     const {
       closeButtonLabelText,
+      searchLabelText,
       newChatLabel,
       searchOff,
       searchAttributes,
@@ -150,22 +159,27 @@ class CDSAIChatHistoryToolbar extends LitElement {
     } = this;
 
     // Use searchAttributes['close-button-label-text'] if provided, otherwise fall back to deprecated property.
-    // The template binds the label itself, so spread leaves it out: spread
+    // The same goes for 'label-text' and searchLabelText, which gives the
+    // search input its accessible name.
+    // The template binds both labels itself, so spread leaves them out: spread
     // removes an attribute when a later object drops its key. Spread always
     // gets an object, even an empty one, so clearing searchAttributes also
     // removes the attributes it set.
     const {
       'close-button-label-text': searchCloseButtonLabel,
+      'label-text': searchInputLabel,
       ...otherSearchAttributes
     } = searchAttributes ?? {};
     const effectiveCloseButtonLabel =
       searchCloseButtonLabel ?? closeButtonLabelText;
+    const effectiveSearchLabel = searchInputLabel ?? searchLabelText;
 
     return html` <slot name="actions-start"></slot>
       ${
         !searchOff
           ? html`<cds-search
               close-button-label-text=${effectiveCloseButtonLabel}
+              label-text=${effectiveSearchLabel}
               ${spread(toSpreadAttributes(otherSearchAttributes))}
               ?autofocus=${this.autofocus}></cds-search>`
           : nothing
