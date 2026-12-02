@@ -1,0 +1,83 @@
+/*
+ *  Copyright IBM Corp. 2026
+ *
+ *  This source code is licensed under the Apache-2.0 license found in the
+ *  LICENSE file in the root directory of this source tree.
+ *
+ *  @license
+ */
+
+// The token layer for a page that loads no other Carbon CSS. These modules
+// emit only `--cds-*` custom properties: no reset, grid, type, or component
+// styles.
+@use '@carbon/styles/scss/theme';
+@use '@carbon/styles/scss/themes';
+@use '@carbon/styles/scss/components/button/tokens' as button-tokens;
+@use '@carbon/styles/scss/components/notification/tokens' as notification-tokens;
+@use '@carbon/styles/scss/components/tag/tokens' as tag-tokens;
+
+// `theme.theme()` writes component tokens only for the groups registered
+// before it runs. Unregistered, buttons, notifications, and tags in the chat
+// fall back to their white-theme values, so a tertiary button stays blue on a
+// dark page.
+@include theme.add-component-tokens(button-tokens.$button-tokens);
+@include theme.add-component-tokens(notification-tokens.$notification-tokens);
+@include theme.add-component-tokens(tag-tokens.$tag-tokens);
+
+// The tokens go on `:root`, not on an element around the chat. The chat reads
+// the document root to decide whether the page is light or dark, and picks
+// its illustrations from that. Dark tokens on a wrapper would leave it on
+// light and show light illustrations on a dark surface. Once the chat derives
+// light or dark from the tokens it inherits, a wrapper works too.
+:root {
+  @include theme.theme(themes.$g100);
+}
+
+// The host page reads the same tokens as the chat, so the two match.
+html,
+body {
+  padding: 0;
+  margin: 0;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--cds-background);
+  block-size: 100vh;
+  color: var(--cds-text-primary);
+  font-family:
+    'IBM Plex Sans',
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    '.SFNSText-Regular',
+    sans-serif;
+}
+
+// The header paints the chat header's tokens, so the page's bar and the
+// chat's bar read as one surface.
+.host-header {
+  flex: none;
+  padding: 1rem;
+  background-color: var(--cds-chat-shell-background);
+  border-block-end: 1px solid var(--cds-border-subtle-01);
+  color: var(--cds-text-primary);
+}
+
+.host-header__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+#root {
+  display: flex;
+  flex: 1;
+  min-block-size: 0;
+}
+
+.chat-custom-element {
+  flex: 1;
+  min-inline-size: 0;
+}

@@ -154,6 +154,10 @@ export const targets = {
     example: 'react/tests-vitest-happydom',
     spec: 'tests-vitest-happydom.spec.ts',
   },
+  'react-theming-dark': {
+    example: 'react/theming-dark',
+    spec: 'theming-dark.spec.ts',
+  },
   'react-theming-plex-override': {
     example: 'react/theming-plex-override',
     spec: 'theming-plex-override.spec.ts',
@@ -337,6 +341,10 @@ export const targets = {
   'web-components-reasoning-with-streaming-generic-items': {
     example: 'web-components/reasoning-with-streaming-generic-items',
     spec: 'reasoning-with-streaming-generic-items.spec.ts',
+  },
+  'web-components-theming-dark': {
+    example: 'web-components/theming-dark',
+    spec: 'theming-dark.spec.ts',
   },
   'web-components-theming-plex-override': {
     example: 'web-components/theming-plex-override',

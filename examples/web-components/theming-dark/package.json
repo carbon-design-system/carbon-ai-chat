@@ -1,0 +1,30 @@
+{
+  "name": "@carbon/ai-chat-examples-web-components-theming-dark",
+  "version": "1.26.0-rc.0",
+  "private": true,
+  "type": "module",
+  "description": "A @carbon/ai-chat web component example that themes a page without Carbon CSS dark, with Carbon g100 tokens at the root.",
+  "scripts": {
+    "start": "vite",
+    "build": "vite build"
+  },
+  "author": "IBM Corp",
+  "license": "Apache-2.0",
+  "browserslist": "> 0.5%, last 2 versions, not dead",
+  "dependencies": {
+    "@carbon/ai-chat": "^1.26.0-rc.0",
+    "@carbon/react": "^2.0.0-alpha.18",
+    "@carbon/styles": "^2.0.0-alpha.17",
+    "@carbon/web-components": "^3.0.0-alpha.19",
+    "lit": "^3.1.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.2",
+    "sass": "^1.101.0",
+    "ts-lit-plugin": "^2.0.2",
+    "typescript": "^6.0.3",
+    "vite": "^8.3.0"
+  }
+}

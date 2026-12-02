@@ -1027,6 +1027,29 @@ Tests `ChatContainer` with Vitest and happy-dom, covering chat mounting, launche
 
 </details>
 
+### [Theming / Dark theme](./theming-dark/README.md)
+
+React integration of `@carbon/ai-chat` on a page that loads no Carbon CSS, themed dark by writing Carbon's g100 tokens on `:root`.
+
+**Start command:** `npm run start --workspace=@carbon/ai-chat-examples-react-theming-dark`
+
+<details>
+<summary>APIs and props demonstrated</summary>
+
+| Symbol | Package / kind | Role in this example |
+| --- | --- | --- |
+| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat into a host element you style. |
+| `PublicConfig` | `@carbon/ai-chat` type | Types the config passed to `ChatCustomElement`. |
+| `messaging.customSendMessage` | config prop | Mock backend. |
+| `layout.showFrame` | config prop | Disables the built-in frame. |
+| `openChatByDefault` | config prop | Opens the chat on mount. |
+| `theme.theme()` | `@carbon/styles` Sass mixin | Writes a theme map as `--cds-*` custom properties. |
+| `themes.$g100` | `@carbon/styles` Sass map | The dark theme's tokens. |
+| `theme.add-component-tokens()` | `@carbon/styles` Sass mixin | Registers a component token group, so `theme.theme()` writes it for the active theme. |
+| `$button-tokens`, `$notification-tokens`, `$tag-tokens` | `@carbon/styles` Sass maps | The button, notification, and tag token groups. |
+
+</details>
+
 ### [Theming / Plex font override](./theming-plex-override/README.md)
 
 React integration of `@carbon/ai-chat` demonstrating how to replace Carbon's built-in Plex font with a custom web font by configuring `@carbon/styles` at compile time.
