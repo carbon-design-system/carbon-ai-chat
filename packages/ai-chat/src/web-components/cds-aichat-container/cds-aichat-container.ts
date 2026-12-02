@@ -36,7 +36,7 @@ import { resolvePromptLineMode } from '../../chat/components/input/promptLineMod
 import { preloadBuildCarbonExtensions } from '../../chat/components/input/buildExtensionsLoader';
 import { consoleError } from '../../chat/utils/miscUtils';
 import { getWindowSize } from '../../chat/utils/windowSize';
-import { placeHosts } from '../../chat/utils/removeHostsOnUnmount';
+import { placeHosts } from '../../chat/utils/placeHosts';
 import {
   BusEventType,
   BusEventViewChange,
