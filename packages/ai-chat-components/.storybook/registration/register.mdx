@@ -83,7 +83,7 @@ An element's shadow styles are plain classes, so they apply under any tag. Its `
 }
 ```
 
-Then declare a subclass that carries those styles with the element's own. `defineCustomElement` reads the tag from its static `is`. Use a getter, as the package's classes do: a `static is` field throws when TypeScript compiles with `useDefineForClassFields: false`.
+Then declare a subclass that carries those styles with the element's own. `defineCustomElement` reads the tag from its static `is`. Use a getter, as the package's classes do: a `static is` field throws when TypeScript compiles with `useDefineForClassFields: false`, because the base class defines `is` as a getter.
 
 ```js
 import CDSAIChatSystemMessage from '@carbon/ai-chat-components/es/components/aichat-system-message/aichat-system-message.js';

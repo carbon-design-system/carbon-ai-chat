@@ -131,7 +131,7 @@ if (!customElements.get('my-component')) {
 
 ### Option B: pure class and defineCustomElement
 
-Drop the decorator, name the tag in a static `is` field, and register the class yourself. This is how the package's own elements work in 2.0:
+Drop the decorator, name the tag in a static `is` getter, and register the class yourself. This is how the package's own elements work in 2.0:
 
 ```diff
 - import { carbonElement as customElement } from '@carbon/ai-chat-components/es/globals/decorators/index.js';
@@ -139,7 +139,9 @@ Drop the decorator, name the tag in a static `is` field, and register the class 
 
 - @customElement('my-component')
   class MyComponent extends LitElement {
-+   static is = 'my-component';
++   static get is() {
++     return 'my-component';
++   }
     // ...
   }
 + defineCustomElement(MyComponent);
@@ -206,7 +208,7 @@ A registry accepts each class once. If the class already has another tag, `defin
 
 Use this only for an element that renders no other custom elements. A renamed composite still renders its inner elements under their `cds-*` tags, because those names are fixed at build time.
 
-**A renamed element loses its host styles.** Its `:host(cds-aichat-…)` rules don't match the new tag. Declare a subclass that adds them again for your tag. The Storybook registration page shows a working example. Name the subclass's tag with a static getter, `static get is() { return 'acme-system-message'; }`, as the package's classes do. A `static is` field throws when TypeScript compiles with `useDefineForClassFields: false`.
+**A renamed element loses its host styles.** Its `:host(cds-aichat-…)` rules don't match the new tag. Declare a subclass that adds them again for your tag. The Storybook registration page shows a working example. Name the subclass's tag with a static getter, `static get is() { return 'acme-system-message'; }`, as the package's classes do. A `static is` field throws here when TypeScript compiles with `useDefineForClassFields: false`, because the base class defines `is` as a getter.
 
 ### A scoped registry, for one leaf element
 
@@ -311,7 +313,7 @@ These are removed or moved in 2.0. None was deprecated in 1.x.
 | Class file imports that register their tag | Pure classes. Import the family `index.js` or call `defineCustomElement` | No |
 | `components/<name>/` folders | `components/aichat-<name>/`. The 1.x paths forward. See [the folder map](#the-aichat--folders-are-canonical) | No |
 | `@carbon/web-components` 2 and Carbon 11 packages | Carbon 12: `@carbon/web-components` 3 | No |
-| `carbonElement` decorator, `es/globals/decorators/*` | Lit's `customElement`, or `static is` with `defineCustomElement` | No |
+| `carbonElement` decorator, `es/globals/decorators/*` | Lit's `customElement`, or a `static get is()` with `defineCustomElement` | No |
 | Sass `$prefix` of `cds-aichat` | `cds`. Add the `aichat` segment | No |
 | `prefix` of `cds-aichat` in `es/globals/settings.js` | `cds`. Add the `aichat` segment | No |
 | `es-custom/*` build (`cds-custom-*`) | `create-ai-chat-components-prefixed-build`, a custom tag name, or a scoped registry | No |
