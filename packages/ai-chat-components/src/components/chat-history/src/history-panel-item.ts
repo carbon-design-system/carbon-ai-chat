@@ -262,15 +262,7 @@ class CDSAIChatHistoryPanelItem extends HostListenerMixin(
    */
   willUpdate(changedProperties: Map<string, any>) {
     super.willUpdate(changedProperties);
-    // Removing the rename input drops focus to the body, so the row takes it
-    // back. A rename that ends because focus moved away leaves focus alone.
-    if (
-      changedProperties.get('rename') === true &&
-      !this.rename &&
-      this.matches(':focus-within')
-    ) {
-      this._focusRowAfterRename = true;
-    }
+    this._noteRenameEnd(changedProperties);
     const menu = this.overflowMenu as (HTMLElement & { open: boolean }) | null;
     if (!changedProperties.has('actions') || !menu?.open) {
       return;
@@ -304,6 +296,20 @@ class CDSAIChatHistoryPanelItem extends HostListenerMixin(
   }
 
   /**
+   * Removing the rename input drops focus to the body, so the row takes it
+   * back. A rename that ends because focus moved away leaves focus alone.
+   */
+  private _noteRenameEnd(changedProperties: Map<string, any>) {
+    if (
+      changedProperties.get('rename') === true &&
+      !this.rename &&
+      this.matches(':focus-within')
+    ) {
+      this._focusRowAfterRename = true;
+    }
+  }
+
+  /**
    * Handler for menu item keydown event
    *
    * * @param event The event.
@@ -329,53 +335,57 @@ class CDSAIChatHistoryPanelItem extends HostListenerMixin(
       return;
     }
 
-    // Handle arrow keys
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       event.stopPropagation();
-
-      const direction = event.key === 'ArrowDown' ? 1 : -1;
-
-      // Find the menu body - the event target is the menu item
-      const target = event.target as HTMLElement;
-      const menuBody = target.closest('cds-overflow-menu-body');
-
-      if (!menuBody) {
-        return;
-      }
-
-      const menuItems = Array.from(
-        menuBody.querySelectorAll('cds-overflow-menu-item:not([disabled])')
-      ) as HTMLElement[];
-
-      if (menuItems.length === 0) {
-        return;
-      }
-
-      const currentIndex = menuItems.findIndex(
-        (item) =>
-          item.contains(document.activeElement) ||
-          item === document.activeElement ||
-          item.matches(':focus-within')
-      );
-
-      let nextIndex: number;
-      if (currentIndex === -1) {
-        // No item focused, focus first or last
-        nextIndex = direction === 1 ? 0 : menuItems.length - 1;
-      } else {
-        // Navigate to next/previous with wrapping
-        nextIndex = currentIndex + direction;
-        if (nextIndex < 0) {
-          nextIndex = menuItems.length - 1;
-        } else if (nextIndex >= menuItems.length) {
-          nextIndex = 0;
-        }
-      }
-
-      menuItems[nextIndex]?.focus();
+      this._focusAdjacentMenuItem(event, event.key === 'ArrowDown' ? 1 : -1);
     }
   };
+
+  /**
+   * Moves focus to the next or previous enabled menu item, wrapping at the
+   * ends.
+   */
+  private _focusAdjacentMenuItem(event: KeyboardEvent, direction: 1 | -1) {
+    // Find the menu body - the event target is the menu item
+    const target = event.target as HTMLElement;
+    const menuBody = target.closest('cds-overflow-menu-body');
+
+    if (!menuBody) {
+      return;
+    }
+
+    const menuItems = Array.from(
+      menuBody.querySelectorAll('cds-overflow-menu-item:not([disabled])')
+    ) as HTMLElement[];
+
+    if (menuItems.length === 0) {
+      return;
+    }
+
+    const currentIndex = menuItems.findIndex(
+      (item) =>
+        item.contains(document.activeElement) ||
+        item === document.activeElement ||
+        item.matches(':focus-within')
+    );
+
+    let nextIndex: number;
+    if (currentIndex === -1) {
+      // No item focused, focus first or last
+      nextIndex = direction === 1 ? 0 : menuItems.length - 1;
+    } else {
+      // Navigate to next/previous with wrapping
+      nextIndex = currentIndex + direction;
+      if (nextIndex < 0) {
+        nextIndex = menuItems.length - 1;
+      } else if (nextIndex >= menuItems.length) {
+        nextIndex = 0;
+      }
+    }
+
+    menuItems[nextIndex]?.focus();
+  }
 
   @HostListener('click')
   // @ts-ignore: The decorator refers to this method but TS thinks this method is not referred to

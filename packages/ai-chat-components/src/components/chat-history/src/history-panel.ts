@@ -97,13 +97,13 @@ class CDSAIChatHistoryPanel extends CDSSideNav {
     }
     event.preventDefault();
     const last = rows.length - 1;
-    const next =
-      key === 'Home'
-        ? 0
-        : key === 'End'
-          ? last
-          : Math.min(last, Math.max(0, index + (key === 'ArrowDown' ? 1 : -1)));
-    rows[next].focus();
+    let next = index + (key === 'ArrowDown' ? 1 : -1);
+    if (key === 'Home') {
+      next = 0;
+    } else if (key === 'End') {
+      next = last;
+    }
+    rows[Math.min(last, Math.max(0, next))].focus();
   };
 
   static styles = styles;
