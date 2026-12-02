@@ -76,8 +76,7 @@ $brand: map.merge(themes.$white, $brand-overrides);
 // The tokens go on `:root`, not on an element around the chat. The chat reads
 // the document root to decide whether the page is light or dark, and picks
 // its illustrations from that. Tokens on a wrapper would leave that choice to
-// the page root, which may not match. Once the chat derives light or dark
-// from the tokens it inherits, a wrapper works too.
+// the page root, which may not match.
 :root {
   @include theme.theme($brand);
 }

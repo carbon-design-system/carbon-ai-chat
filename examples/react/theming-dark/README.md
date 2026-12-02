@@ -36,7 +36,7 @@ The g100 map holds the base tokens. Buttons, notifications, and tags read compon
 
 The tokens sit on `:root`, not on a wrapper around the chat. The chat reads the document root to decide whether the page is light or dark, and picks its illustrations from that. Dark tokens on a wrapper would leave it on light.
 
-The host page reads the same tokens: the body uses `--cds-background` and `--cds-text-primary`, and the header uses `--cds-chat-shell-background` and `--cds-border-subtle-01`, the same tokens the chat's own header uses.
+The host page reads the same tokens: the body uses `--cds-background` and `--cds-text-primary`, and the header uses `--cds-chat-shell-background` and `--cds-border-subtle-02`, the same tokens the chat's own header uses.
 
 The page also loads IBM Plex Sans from a stylesheet link. That's a font file, not Carbon CSS. Without it the chat renders in the system font.
 

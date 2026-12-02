@@ -30,6 +30,7 @@ import { expect, openExample, test, waitForChatReady } from '../helpers';
 const BACKGROUND = 'rgb(22, 22, 22)';
 const CHAT_SHELL_BACKGROUND = 'rgb(38, 38, 38)';
 const TEXT_PRIMARY = 'rgb(244, 244, 244)';
+const BORDER = 'rgb(111, 111, 111)';
 
 test.beforeEach(async ({ page }) => {
   await openExample(page);
@@ -84,13 +85,17 @@ test('host chrome uses the same tokens', async ({ page }) => {
   await expect(page.locator('body')).toHaveCSS('background-color', BACKGROUND);
   await expect(page.locator('body')).toHaveCSS('color', TEXT_PRIMARY);
 
-  // The host header and the chat's header paint the same token. The chat
-  // header has no role or test id, so its class selects it.
+  // The host header and the chat's header paint the same tokens. The chat
+  // header has no role or test id, so its classes select it: the container
+  // paints the fill, and the shell's header slot draws the bottom border.
   const hostHeader = page.getByRole('banner');
   const chatHeader = page.locator('.cds-aichat--header__container');
+  const chatHeaderSlot = page.locator('.header.has-content');
   await expect(chatHeader).toHaveCSS('background-color', CHAT_SHELL_BACKGROUND);
   await expect(hostHeader).toHaveCSS('background-color', CHAT_SHELL_BACKGROUND);
   await expect(hostHeader).toHaveCSS('color', TEXT_PRIMARY);
+  await expect(chatHeaderSlot).toHaveCSS('border-bottom-color', BORDER);
+  await expect(hostHeader).toHaveCSS('border-bottom-color', BORDER);
   await expect(
     hostHeader.getByRole('heading', { name: 'Dark theme host page' })
   ).toBeVisible();

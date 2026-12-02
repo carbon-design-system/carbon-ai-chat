@@ -69,7 +69,7 @@ export class Demo extends LitElement {
       flex: none;
       padding: 1rem;
       background-color: var(--cds-chat-shell-background);
-      border-block-end: 1px solid var(--cds-border-subtle-01);
+      border-block-end: 1px solid var(--cds-border-subtle-02);
       color: var(--cds-text-primary);
     }
 
