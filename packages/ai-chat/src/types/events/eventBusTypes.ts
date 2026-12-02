@@ -660,7 +660,7 @@ export interface BusEventChatReady extends BusEvent {
 }
 
 /**
- * Fires before a restart changes anything. The chat waits for each handler, in order. This is the last point at
+ * Fires before a restart clears the conversation. The chat waits for each handler, in order. This is the last point at
  * which a handler can stop the restart: once every handler accepts, the restart runs to the end. A handler that
  * throws or rejects stops the restart: the chat logs the error once, and the restart call rejects with it.
  *

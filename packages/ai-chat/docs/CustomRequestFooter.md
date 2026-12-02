@@ -17,7 +17,7 @@ Passing the render function is the only opt-in. If you use `renderCustomMessageF
 Your renderer receives:
 
 - The slot name. Treat it as opaque: it keys your render function, and the chat mints a new one when it restores a message from history, so don't store anything against it.
-- The {@link MessageRequest | message} as the user submitted it. That is what the bubble above the footer shows. A {@link BusEventType.PRE_SEND | pre:send} handler runs later and can rewrite the text the assistant receives, so this is not always what was sent.
+- The {@link MessageRequest | message} as the user submitted it. That is what the bubble above the footer shows. The footer renders after a {@link BusEventType.PRE_SEND | pre:send} handler accepts the send, but without its edits, so this is not always what was sent.
 - The {@link ChatInstance | chat instance}, so the footer can call its methods.
 
 ## Messages that get no footer

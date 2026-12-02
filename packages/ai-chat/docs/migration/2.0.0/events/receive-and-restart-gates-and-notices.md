@@ -44,7 +44,7 @@ Hosts with handlers for `pre:receive`, `receive`, `pre:restartConversation`, `re
 - Return a Promise from `receive`, `restartConversation`, `chat:ready`, or `stopStreaming`, and count on the chat to wait for it.
 - Throw in one of those events to stop what the chat does next.
 
-Nothing warns you about these changes. Your code still compiles and runs.
+Most hosts get no warning: the code still compiles and runs. A `pre:receive` handler that changes `id` or `request_id` gets a `TypeError` when the call rejects.
 
 ### What changed
 
@@ -60,7 +60,7 @@ Nothing warns you about these changes. Your code still compiles and runs.
 
 **`restartConversation` is a notice.** It fires once the old conversation is cleared. The chat doesn't wait for its handlers before it loads the new conversation. A handler that throws can't stop the reload. In 1.x, a handler that awaited, then called `insertHistory`, ran before the reload. In 2.0, the reload starts first: its welcome request goes out, and the history you insert lands ahead of the welcome message.
 
-**`chat:ready` and `stopStreaming` are notices.** In 1.x, a send that started loading the chat waited for every `chat:ready` handler, so one that never settled held the send forever. In 2.0, sends don't wait for `chat:ready`. A Stop no longer waits for `stopStreaming` handlers, and a handler that throws doesn't keep the turn running. With `input.showStopStreamingButton`, the button is ready for another click right away, instead of staying disabled while your handler runs.
+**`chat:ready` and `stopStreaming` are notices.** In 1.x, a send that started loading the chat waited for every `chat:ready` handler, so one that never settled held the send forever. In 2.0, sends don't wait for `chat:ready`, so a send made from a `chat:ready` handler now goes out after the send that started loading, not before it. A Stop no longer waits for `stopStreaming` handlers, and a handler that throws doesn't keep the turn running. With `input.showStopStreamingButton`, the button is ready for another click right away, instead of staying disabled while your handler runs.
 
 ### What to do
 

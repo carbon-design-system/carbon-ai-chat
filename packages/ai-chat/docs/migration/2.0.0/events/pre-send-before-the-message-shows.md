@@ -29,7 +29,7 @@ Hosts with a `pre:send` or `send` handler, and hosts that draw request footers. 
 - Throw in `pre:send` or `send` to fail a send, or count on the chat to wait for a `send` handler.
 - Expect `customRequestFooterSlot` to fire before `pre:send`.
 
-Nothing warns you about these changes. Your code still compiles and runs.
+Most hosts get no warning: the code still compiles and runs. A handler that changes the message `id` gets a `TypeError` when the send rejects.
 
 ### What changed
 
@@ -44,7 +44,7 @@ Nothing warns you about these changes. Your code still compiles and runs.
 - `send` doesn't fire, and `customSendMessage` isn't called.
 - The send resolves with no error.
 
-**A `pre:send` failure stops the send too.** A handler that throws or rejects stops it the same way. The chat logs the error once, and the send rejects with the value you threw. In 1.x, the chat showed the message, marked it failed, and reported it through `onError`. In 2.0 nothing shows and `onError` isn't called.
+**A `pre:send` failure stops the send too.** A handler that throws or rejects stops it the same way. The chat logs the error once, and the send rejects with the value you threw. In 1.x, the chat showed the message, marked it failed, and reported it through `onError`. In 2.0 nothing shows and `onError` isn't called. The welcome request is the exception: its failure fails the load, so `onError` gets a `HYDRATION` error and the status becomes `'error'`.
 
 **The message ID is fixed.** A `pre:send` handler can still change the request, such as `input.text`, but not its `id`. Changing the `id` fails the send with a `TypeError`.
 
@@ -59,6 +59,8 @@ Nothing warns you about these changes. Your code still compiles and runs.
 - A `pre:send` handler now runs before earlier sends finish. If it reads the conversation, it sees the state at the time of the send.
 - Move work the send must wait for out of `send` and into `pre:send`, or into your `customSendMessage`.
 - A `pre:send` handler that waits on the user, such as a confirm dialog, holds later sends. A later send waits up to 10 seconds for the handlers before it, then fails.
+- A send whose `pre:send` handlers are still running isn't a turn yet, so Stop has nothing to stop. The send goes out once the handlers accept.
+- The welcome request goes through `pre:send` too, with empty text and the source `MessageSendSource.WELCOME_REQUEST`. Check the source before you cancel on empty text.
 
 ### Before (1.x)
 
@@ -87,6 +89,7 @@ function blockEmptySends(instance: ChatInstance) {
 ```ts
 import {
   BusEventType,
+  MessageSendSource,
   type BusEventPreSend,
   type ChatInstance,
 } from '@carbon/ai-chat';
@@ -95,7 +98,8 @@ function blockEmptySends(instance: ChatInstance) {
   instance.on({
     type: BusEventType.PRE_SEND,
     handler: (event: BusEventPreSend) => {
-      if (!event.data.input.text?.trim()) {
+      const isWelcome = event.source === MessageSendSource.WELCOME_REQUEST;
+      if (!isWelcome && !event.data.input.text?.trim()) {
         // The message never shows, and the send resolves.
         event.cancel = true;
       }

@@ -55,7 +55,9 @@ export interface ChatSDKInstanceMessaging {
    *   {@link ChatSDKInstanceMessaging.failTurn} before `customSendMessage` resolves. The
    *   conversation's `status` becomes `'error'`.
    * - When a `pre:send` handler throws or rejects. The promise rejects with that handler's own
-   *   error. Nothing shows, `customSendMessage` isn't called, and `status` doesn't change.
+   *   error. Nothing shows, `customSendMessage` isn't called, and `status` doesn't change. The
+   *   welcome request is the exception: its failure fails the load, so `onError` gets a
+   *   `HYDRATION` error and `status` becomes `'error'`.
    * - With a `TypeError`, when a `pre:send` handler changes the message's `id`. Nothing shows.
    * - In read-only mode, or while a file upload is still running. In these cases the message isn't
    *   sent and `pre:send` doesn't fire. `state.get().hasInFlightUploads` is `true` while an upload
@@ -111,9 +113,9 @@ export interface ChatSDKInstanceMessaging {
    * Resolves once the abort signal is delivered, without waiting for your `customSendMessage`
    * to return. With no active turn, it resolves at once, fires no event, and changes nothing.
    * Calls made while a stop is running share it, so the turn is stopped once. It never rejects:
-   * if a `stopStreaming` handler throws, the error is logged and the turn still stops. If a handler
-   * ends the turn itself, or the conversation restarts while handlers run, nothing more is
-   * stopped.
+   * if a `stopStreaming` handler throws, the error is logged and the turn still stops. The chat
+   * doesn't wait for `stopStreaming` handlers. If one ends the turn or restarts the conversation
+   * before it returns, nothing more is stopped.
    *
    * @example Stop the response from your own button
    * ```ts
