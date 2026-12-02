@@ -157,3 +157,43 @@ describe('cds-aichat-history-toolbar boolean and unset searchAttributes', () => 
     expect(search(toolbar).hasAttribute('placeholder')).to.be.false;
   });
 });
+
+describe('cds-aichat-history-toolbar autofocus', () => {
+  function search(toolbar: CDSAIChatHistoryToolbar) {
+    return toolbar.shadowRoot!.querySelector('cds-search')!;
+  }
+
+  async function searchInput(toolbar: CDSAIChatHistoryToolbar) {
+    const searchElement = search(toolbar) as HTMLElement & {
+      updateComplete: Promise<boolean>;
+    };
+    await searchElement.updateComplete;
+    return searchElement.shadowRoot!.querySelector('input')!;
+  }
+
+  it('leaves autofocus off the search when autofocus is unset', async () => {
+    const toolbar = await renderToolbar();
+    expect(search(toolbar).hasAttribute('autofocus')).to.be.false;
+    expect((await searchInput(toolbar)).hasAttribute('autofocus')).to.be.false;
+  });
+
+  it('leaves autofocus off the search when autofocus is false', async () => {
+    const toolbar = await renderToolbar();
+    toolbar.autofocus = false;
+    await toolbar.updateComplete;
+    expect(search(toolbar).hasAttribute('autofocus')).to.be.false;
+    expect((await searchInput(toolbar)).hasAttribute('autofocus')).to.be.false;
+  });
+
+  it('turns autofocus on for the search when autofocus is true', async () => {
+    const toolbar = await renderToolbar();
+    toolbar.autofocus = true;
+    await toolbar.updateComplete;
+    expect(search(toolbar).getAttribute('autofocus')).to.equal('');
+    expect((await searchInput(toolbar)).hasAttribute('autofocus')).to.be.true;
+
+    toolbar.autofocus = false;
+    await toolbar.updateComplete;
+    expect(search(toolbar).hasAttribute('autofocus')).to.be.false;
+  });
+});

@@ -167,7 +167,7 @@ class CDSAIChatHistoryToolbar extends LitElement {
           ? html`<cds-search
               close-button-label-text=${effectiveCloseButtonLabel}
               ${spread(toSpreadAttributes(otherSearchAttributes))}
-              autofocus=${this.autofocus}></cds-search>`
+              ?autofocus=${this.autofocus}></cds-search>`
           : nothing
       }
       <slot name="actions-end"></slot>
