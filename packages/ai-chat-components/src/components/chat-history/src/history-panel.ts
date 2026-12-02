@@ -45,7 +45,66 @@ class CDSAIChatHistoryPanel extends CDSSideNav {
   connectedCallback() {
     this.setAttribute('collapse-mode', 'fixed');
     super.connectedCallback();
+    this.addEventListener('keydown', this._handleRowKeyDown);
   }
+
+  disconnectedCallback() {
+    this.removeEventListener('keydown', this._handleRowKeyDown);
+    super.disconnectedCallback();
+  }
+
+  /**
+   * Row buttons of the visible history and search items, in order. Rows in a
+   * collapsed group or in rename mode are left out.
+   */
+  private _getRowButtons() {
+    const hosts = this.querySelectorAll(
+      `${prefix}-history-panel-item:not([rename]), ${prefix}-history-search-item`
+    );
+    return Array.from(hosts)
+      .filter((host) => {
+        const menu = host.closest(`${prefix}-history-panel-menu`) as
+          (HTMLElement & { expanded?: boolean }) | null;
+        return menu?.expanded !== false;
+      })
+      .map((host) =>
+        host.shadowRoot?.querySelector<HTMLButtonElement>(
+          'button.cds--side-nav__link'
+        )
+      )
+      .filter((button): button is HTMLButtonElement => Boolean(button));
+  }
+
+  /**
+   * Up and Down move focus between rows, across groups; Home and End go to
+   * the first and last row. Tab order stays as it is.
+   */
+  private _handleRowKeyDown = (event: KeyboardEvent) => {
+    const { key, altKey, ctrlKey, metaKey, shiftKey } = event;
+    if (
+      !['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(key) ||
+      altKey ||
+      ctrlKey ||
+      metaKey ||
+      shiftKey
+    ) {
+      return;
+    }
+    const rows = this._getRowButtons();
+    const index = rows.indexOf(event.composedPath()[0] as HTMLButtonElement);
+    if (index === -1) {
+      return;
+    }
+    event.preventDefault();
+    const last = rows.length - 1;
+    const next =
+      key === 'Home'
+        ? 0
+        : key === 'End'
+          ? last
+          : Math.min(last, Math.max(0, index + (key === 'ArrowDown' ? 1 : -1)));
+    rows[next].focus();
+  };
 
   static styles = styles;
 }

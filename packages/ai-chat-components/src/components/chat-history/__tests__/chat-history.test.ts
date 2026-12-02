@@ -512,3 +512,120 @@ describe('history focus after delete', () => {
     expect(toolbar.matches(':focus-within')).to.be.true;
   });
 });
+
+describe('history row arrow keys', () => {
+  async function setupPanel() {
+    const host = await fixture(html`
+      <cds-aichat-history-panel aria-label="Chat history">
+        <cds-aichat-history-panel-items>
+          <cds-aichat-history-panel-menu expanded title="Pinned">
+            <cds-aichat-history-panel-item
+              id="p1"
+              name="Pinned"
+              show-actions></cds-aichat-history-panel-item>
+          </cds-aichat-history-panel-menu>
+          <cds-aichat-history-panel-menu expanded title="Today">
+            <cds-aichat-history-panel-item
+              id="t1"
+              name="Today one"
+              show-actions></cds-aichat-history-panel-item>
+            <cds-aichat-history-panel-item
+              id="t2"
+              name="Today two"
+              show-actions></cds-aichat-history-panel-item>
+          </cds-aichat-history-panel-menu>
+          <cds-aichat-history-panel-menu title="Yesterday">
+            <cds-aichat-history-panel-item
+              id="y1"
+              name="Hidden in a collapsed group"
+              show-actions></cds-aichat-history-panel-item>
+          </cds-aichat-history-panel-menu>
+          <cds-aichat-history-panel-menu expanded title="Previous 7 days">
+            <cds-aichat-history-panel-item
+              id="w1"
+              name="Last week"
+              show-actions></cds-aichat-history-panel-item>
+          </cds-aichat-history-panel-menu>
+        </cds-aichat-history-panel-items>
+      </cds-aichat-history-panel>
+    `);
+    const items = Array.from(
+      host.querySelectorAll('cds-aichat-history-panel-item')
+    ) as (LitHost & { actions: unknown[] })[];
+    for (const item of items) {
+      item.actions = [{ text: 'Rename' }, { text: 'Delete', delete: true }];
+    }
+    await settle(host);
+    const item = (id: string) =>
+      host.querySelector(`cds-aichat-history-panel-item[id="${id}"]`)!;
+    const focusedId = () => items.find((entry) => isRowFocused(entry))?.id;
+    return { item, focusedId };
+  }
+
+  it('moves between rows across groups, skips collapsed groups, and stops at the ends', async () => {
+    const { item, focusedId } = await setupPanel();
+    rowButton(item('p1')).focus();
+    const steps = [
+      ['ArrowDown', 't1'],
+      ['ArrowDown', 't2'],
+      ['ArrowDown', 'w1'],
+      ['ArrowDown', 'w1'],
+      ['ArrowUp', 't2'],
+      ['Home', 'p1'],
+      ['ArrowUp', 'p1'],
+      ['End', 'w1'],
+    ] as const;
+    for (const [key, id] of steps) {
+      await sendKeys({ press: key });
+      expect(focusedId(), `${key} → ${id}`).to.equal(id);
+    }
+  });
+
+  it('keeps Tab moving from a row to its menu trigger, and arrows only act on rows', async () => {
+    const { item, focusedId } = await setupPanel();
+    const t1 = item('t1');
+    rowButton(t1).focus();
+    await sendKeys({ press: 'Tab' });
+    const menu = t1.shadowRoot!.querySelector('cds-overflow-menu')!;
+    expect(t1.shadowRoot!.activeElement === menu).to.be.true;
+    await sendKeys({ press: 'End' });
+    expect(t1.shadowRoot!.activeElement === menu).to.be.true;
+    expect(focusedId()).to.be.undefined;
+  });
+
+  it('moves between search result rows', async () => {
+    const host = await fixture(html`
+      <cds-aichat-history-panel aria-label="Search results">
+        <cds-aichat-history-panel-items>
+          <cds-aichat-history-panel-menu expanded title="Search results">
+            <cds-aichat-history-search-item id="s1" date="Monday"
+              >One</cds-aichat-history-search-item
+            >
+            <cds-aichat-history-search-item id="s2" date="Monday"
+              >Two</cds-aichat-history-search-item
+            >
+            <cds-aichat-history-search-item id="s3" date="Monday"
+              >Three</cds-aichat-history-search-item
+            >
+          </cds-aichat-history-panel-menu>
+        </cds-aichat-history-panel-items>
+      </cds-aichat-history-panel>
+    `);
+    await settle(host);
+    const items = Array.from(
+      host.querySelectorAll('cds-aichat-history-search-item')
+    );
+    const focusedId = () => items.find((entry) => isRowFocused(entry))?.id;
+    rowButton(items[0]).focus();
+    for (const [key, id] of [
+      ['ArrowDown', 's2'],
+      ['ArrowDown', 's3'],
+      ['ArrowUp', 's2'],
+      ['End', 's3'],
+      ['Home', 's1'],
+    ] as const) {
+      await sendKeys({ press: key });
+      expect(focusedId(), `${key} → ${id}`).to.equal(id);
+    }
+  });
+});
