@@ -9,15 +9,11 @@
 
 import type { ServiceManager } from '../services/ServiceManager';
 import type {
-  MessageRequest,
   MessageRequestHistory,
   MessageResponseHistory,
 } from '../../types/messaging/Messages';
 import actions from '../store/actions';
-import {
-  isHumanAgentLocalOwner,
-  isHumanAgentMessageOwner,
-} from '../store/messageOwnership';
+import { isHumanAgentMessageOwner } from '../store/messageOwnership';
 
 /** Shared renderers keep HAA metadata on its existing synchronous write path. */
 export function mergeMessageHistoryFromView(
@@ -31,22 +27,5 @@ export function mergeMessageHistoryFromView(
     );
   } else {
     serviceManager.messageCoordinator.mergeMessageHistory(messageID, history);
-  }
-}
-
-export function setMessageOptionSelectedFromView(
-  serviceManager: ServiceManager,
-  localID: string,
-  sentMessage: MessageRequest
-) {
-  if (isHumanAgentLocalOwner(serviceManager.store, localID)) {
-    serviceManager.store.dispatch(
-      actions.messageSetOptionSelected(localID, sentMessage)
-    );
-  } else {
-    serviceManager.messageCoordinator.setMessageOptionSelected(
-      localID,
-      sentMessage
-    );
   }
 }

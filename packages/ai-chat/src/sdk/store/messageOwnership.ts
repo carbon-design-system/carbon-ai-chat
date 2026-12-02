@@ -107,7 +107,7 @@ export function isHumanAgentMessageOwner(
   return stores.get(store)?.messages.has(messageID) ?? false;
 }
 
-export function isHumanAgentLocalOwner(
+function isHumanAgentLocalOwner(
   store: AppStore<ConversationState>,
   localID: string
 ): boolean {

@@ -12,6 +12,7 @@
 import { act, waitFor } from '@testing-library/react';
 import {
   BusEventType,
+  ButtonItemType,
   MessageResponseTypes,
   PageObjectId,
   type BusEventPreSend,
@@ -148,6 +149,49 @@ describe('a send that pre:send cancels', () => {
       sending.stop();
       events.stop();
     }
+  });
+
+  // @covers event.pre:send response-type.button
+  it('leaves a post-back button unchosen, and an accepted click marks it', async () => {
+    const backend = fakeBackend({ autoResolve: true });
+    const { instance } = await contractChat({
+      openChatByDefault: true,
+      messaging: {
+        skipWelcome: true,
+        customSendMessage: backend.customSendMessage,
+      },
+    });
+    const gate = { cancel: true };
+    instance.on({
+      type: BusEventType.PRE_SEND,
+      handler: async (event: BusEventPreSend) => {
+        await handlerDelay();
+        event.cancel = gate.cancel;
+      },
+    });
+    await act(() =>
+      instance.messaging.addMessage(
+        responseOf('choices', [
+          {
+            response_type: MessageResponseTypes.BUTTON,
+            button_type: ButtonItemType.POST_BACK,
+            label: 'Pick me',
+            value: { input: { text: 'Pick me' } },
+          },
+        ])
+      )
+    );
+    const button = await waitFor(() => byRole('button', 'Pick me'));
+    expect(button).toHaveAttribute('aria-pressed', 'false');
+    await click(button);
+    await pause(DELIVERY_WINDOW);
+    expect(button).toHaveAttribute('aria-pressed', 'false');
+    expect(backend.requests).toHaveLength(0);
+
+    gate.cancel = false;
+    await click(button);
+    await waitFor(() => expect(backend.requests).toHaveLength(1));
+    await waitFor(() => expect(button).toHaveAttribute('aria-pressed', 'true'));
   });
 
   // @covers event.pre:send response-type.option

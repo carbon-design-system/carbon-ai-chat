@@ -97,12 +97,6 @@ class MessageCoordinator {
     );
   }
 
-  setMessageOptionSelected(messageID: string, sentMessage: MessageRequest) {
-    this.serviceManager.store.dispatch(
-      actions.messageSetOptionSelected(messageID, sentMessage)
-    );
-  }
-
   private historyWorkflow?: HistoryWorkflow;
 
   private getHistoryWorkflow() {
