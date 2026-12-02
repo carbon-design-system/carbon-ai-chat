@@ -403,6 +403,11 @@ class CDSAIChatHistoryPanelItem extends HostListenerMixin(
   connectedCallback() {
     super.connectedCallback();
 
+    // The parent menu slots this host straight into a <ul>.
+    if (!this.hasAttribute('role')) {
+      this.setAttribute('role', 'listitem');
+    }
+
     // Inherit show-actions from parent panel if not explicitly set on this item
     const parentPanel = this.closest(`${prefix}-history-panel`);
     if (parentPanel && !this.hasAttribute('show-actions')) {

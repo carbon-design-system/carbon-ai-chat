@@ -186,3 +186,60 @@ describe('history panel item rename invalid state', () => {
     );
   });
 });
+
+describe('history item list semantics', () => {
+  it('gives panel and search item hosts the listitem role inside the menu list', async () => {
+    const host = await fixture(html`
+      <cds-aichat-history-panel>
+        <cds-aichat-history-panel-items>
+          <cds-aichat-history-panel-menu expanded title="Today">
+            <cds-aichat-history-panel-item
+              id="a"
+              name="A"></cds-aichat-history-panel-item>
+          </cds-aichat-history-panel-menu>
+          <cds-aichat-history-panel-menu expanded title="Results">
+            <cds-aichat-history-search-item
+              id="b"
+              name="B"
+              date="Monday"></cds-aichat-history-search-item>
+          </cds-aichat-history-panel-menu>
+        </cds-aichat-history-panel-items>
+      </cds-aichat-history-panel>
+    `);
+    const menus = Array.from(
+      host.querySelectorAll('cds-aichat-history-panel-menu')
+    ) as (HTMLElement & { updateComplete: Promise<boolean> })[];
+    await Promise.all(menus.map((menu) => menu.updateComplete));
+
+    for (const menu of menus) {
+      const list = menu.shadowRoot!.querySelector('ul[part="menu-body"]')!;
+      const slot = list.querySelector('slot')!;
+      const children = slot.assignedElements();
+      expect(children).to.have.length(1);
+      for (const child of children) {
+        expect(child.getAttribute('role'), child.localName).to.equal(
+          'listitem'
+        );
+      }
+    }
+  });
+
+  it('keeps a role the host already set', async () => {
+    const host = await fixture(html`
+      <div>
+        <cds-aichat-history-panel-item
+          role="none"
+          name="A"></cds-aichat-history-panel-item>
+        <cds-aichat-history-search-item
+          role="none"
+          name="B"></cds-aichat-history-search-item>
+      </div>
+    `);
+    expect(
+      host.querySelector('cds-aichat-history-panel-item')!.getAttribute('role')
+    ).to.equal('none');
+    expect(
+      host.querySelector('cds-aichat-history-search-item')!.getAttribute('role')
+    ).to.equal('none');
+  });
+});
