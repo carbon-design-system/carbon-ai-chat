@@ -314,7 +314,7 @@ function UnknownNodeSlot({
       return undefined;
     }
     const host = hostRef.current;
-    // A sent paragraph already shows from the page's light DOM, where the
+    // A sent paragraph already shows from the container's light DOM, where the
     // chat's light-DOM portal can't project into it. So the chip places the
     // renderer's content itself: an element goes straight in, and a React
     // node renders through a portal from this component.
