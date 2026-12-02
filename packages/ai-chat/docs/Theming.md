@@ -4,7 +4,7 @@ title: Theming
 
 ## Overview
 
-Set the chat's Carbon theme with CSS on your page. The chat reads the Carbon `--cds-*` tokens that cascade into it, so it follows the theme your page sets. If your page sets no Carbon theme, the chat renders the white theme. It reads your page background and switches to a dark theme only when your page is dark.
+Set the chat's Carbon theme with CSS on your page. The chat reads the Carbon `--cds-*` tokens that cascade into it, so it follows the theme your page sets. If your page sets no Carbon theme, the chat uses Carbon's white values, even on a dark page. To make it dark, add a dark theme's tokens to your page, as shown below.
 
 ## Use your page's Carbon theme
 
