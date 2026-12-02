@@ -8,13 +8,14 @@
  */
 
 import '@carbon/web-components/es/components/icon-button/index.js';
+import type CDSIconButton from '@carbon/web-components/es/components/icon-button/icon-button.js';
 
 import { iconLoader } from '@carbon/web-components/es/globals/internal/icon-loader.js';
 import ThumbsDown16 from '@carbon/icons/es/thumbs-down/16.js';
 import ThumbsDownFilled16 from '@carbon/icons/es/thumbs-down--filled/16.js';
 import ThumbsUp16 from '@carbon/icons/es/thumbs-up/16.js';
 import ThumbsUpFilled16 from '@carbon/icons/es/thumbs-up--filled/16.js';
-import { html, LitElement, nothing } from 'lit';
+import { html, LitElement, PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { carbonElement } from '../../../globals/decorators/index.js';
 import prefix from '../../../globals/settings.js';
@@ -123,6 +124,66 @@ class CDSAIChatFeedbackButtons extends LitElement {
     );
   }
 
+  protected updated(changedProperties: PropertyValues<this>) {
+    super.updated(changedProperties);
+    this._syncButtonStates();
+  }
+
+  /**
+   * Puts the pressed and expanded states on the `<button>` that Carbon renders
+   * inside each thumbs button, since that inner button is what takes focus.
+   * Carbon doesn't forward `aria-expanded`, and its own `aria-pressed` only
+   * appears while a button is selected, so a screen reader wouldn't hear that
+   * an unselected thumb is a toggle.
+   */
+  private async _syncButtonStates() {
+    const positive = this._getThumb(true);
+    const negative = this._getThumb(false);
+    // The inner buttons render in each icon button's own update.
+    await Promise.all([positive?.updateComplete, negative?.updateComplete]);
+
+    const states = [
+      {
+        host: positive,
+        isPressed: this.isPositiveSelected,
+        isExpanded:
+          this.isPositiveDisabled || !this.hasPositiveDetails
+            ? null
+            : Boolean(this.isPositiveOpen),
+      },
+      {
+        host: negative,
+        isPressed: this.isNegativeSelected,
+        isExpanded:
+          this.isNegativeDisabled || !this.hasNegativeDetails
+            ? null
+            : Boolean(this.isNegativeOpen),
+      },
+    ];
+
+    for (const { host, isPressed, isExpanded } of states) {
+      const button = host?.shadowRoot?.querySelector('button');
+      if (!button) {
+        continue;
+      }
+      button.setAttribute('aria-pressed', String(Boolean(isPressed)));
+      if (isExpanded === null) {
+        button.removeAttribute('aria-expanded');
+      } else {
+        button.setAttribute('aria-expanded', String(isExpanded));
+      }
+    }
+  }
+
+  /**
+   * Returns the positive or negative thumbs button.
+   */
+  private _getThumb(isPositive: boolean) {
+    return this.shadowRoot?.querySelector<CDSIconButton>(
+      `.${prefix}--feedback-buttons-${isPositive ? 'positive' : 'negative'}`
+    );
+  }
+
   render() {
     // Detect RTL mode from document direction
     this.isRTL = isDirectionRTL();
@@ -140,14 +201,7 @@ class CDSAIChatFeedbackButtons extends LitElement {
         size="sm"
         align=${tooltipAlign}
         kind="ghost"
-        role="button"
         ?disabled=${this.isPositiveDisabled}
-        aria-expanded="${
-          this.isPositiveDisabled || !this.hasPositiveDetails
-            ? nothing
-            : this.isPositiveOpen
-        }"
-        aria-pressed="${this.isPositiveSelected || nothing}"
         @click="${() => handleButtonClick(true)}">
         <span slot="icon"
           >${iconLoader(
@@ -163,14 +217,7 @@ class CDSAIChatFeedbackButtons extends LitElement {
         size="sm"
         align=${tooltipAlign}
         kind="ghost"
-        role="button"
         ?disabled=${this.isNegativeDisabled}
-        aria-expanded="${
-          this.isNegativeDisabled || !this.hasNegativeDetails
-            ? nothing
-            : this.isNegativeOpen
-        }"
-        aria-pressed="${this.isNegativeSelected || nothing}"
         @click="${() => handleButtonClick(false)}">
         <span slot="icon"
           >${iconLoader(
