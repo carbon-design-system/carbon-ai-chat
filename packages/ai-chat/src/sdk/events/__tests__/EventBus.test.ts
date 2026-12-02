@@ -189,6 +189,27 @@ describe('gate', () => {
     expect(order).toEqual(['start a', 'end a', 'start b', 'end b']);
   });
 
+  it('queues a gate of the same type that a handler starts synchronously', async () => {
+    const order: string[] = [];
+    let inner: Promise<unknown>;
+    const bus = busWith(async (event: PreEvent & { id?: string }) => {
+      order.push(`start ${event.id}`);
+      if (event.id === 'outer') {
+        inner = bus.gate({ ...preEvent(), id: 'inner' } as PreEvent, instance);
+        await nextTurn();
+      }
+      order.push(`end ${event.id}`);
+    });
+    await bus.gate({ ...preEvent(), id: 'outer' } as PreEvent, instance);
+    await inner;
+    expect(order).toEqual([
+      'start outer',
+      'end outer',
+      'start inner',
+      'end inner',
+    ]);
+  });
+
   describe('behind a gate that never settles', () => {
     beforeEach(() => controlTimeouts());
     afterEach(() => vi.useRealTimers());

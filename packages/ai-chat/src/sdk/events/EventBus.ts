@@ -88,8 +88,8 @@ class EventBus {
   /**
    * The latest fire of each event type that has not finished yet. A new fire of a type listed here waits for this one
    * before its handlers start, so overlapping fires of one type run in call order. Fires of different types never
-   * wait on each other. A same-type fire made synchronously from inside a handler runs nested, before this entry is
-   * set, and a fire that timed out stops tracking the one it waited on.
+   * wait on each other. A fire sets its entry before its handlers start, so a same-type fire made synchronously from
+   * inside a handler waits too. A fire that timed out stops tracking the one it waited on.
    */
   private queuedFireByType: Map<BusEventType, QueuedFire> = new Map();
 
@@ -128,7 +128,12 @@ class EventBus {
     }
 
     this.eventsRunningCount++;
-    const thisEntry: QueuedFire = { done: undefined };
+    let settle: () => void;
+    const thisEntry: QueuedFire = {
+      done: new Promise<void>((resolve) => {
+        settle = resolve;
+      }),
+    };
     const release = () => {
       if (this.queuedFireByType.get(type) === thisEntry) {
         this.queuedFireByType.delete(type);
@@ -145,12 +150,13 @@ class EventBus {
         }
       };
       const previousEntry = this.queuedFireByType.get(type);
+      // Queue this fire before any handler runs, so a handler that fires this type again waits behind it.
+      this.queuedFireByType.set(type, thisEntry);
       // With nothing of this type queued, run straight away so the handlers start synchronously as they always have.
       const thisFire = previousEntry
         ? this.runAfter(previousEntry.done, type, run)
         : run();
-      thisEntry.done = thisFire.then(noop, noop);
-      this.queuedFireByType.set(type, thisEntry);
+      thisFire.then(settle, settle);
 
       await thisFire;
     } finally {
