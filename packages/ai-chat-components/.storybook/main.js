@@ -28,6 +28,8 @@ const config = {
   stories: [
     './welcome/welcome.mdx',
     './welcome/styling-and-modifiers.mdx',
+    './registration/register.mdx',
+    './registration/register.stories.js',
     '../src/**/__stories__/!(*-react).mdx',
     '../src/**/__stories__/*.stories.@(js|ts)',
   ],
