@@ -60,15 +60,10 @@ describe.each(STREAM_ROUTES)('cancellable stop through %s', (route) => {
       await stream.write(true);
       await waitFor(() => expect(stop()).toBeEnabled());
       await focusAndPress('{Enter}');
-      await waitFor(() => expect(stream.stopEvents()).toBe(1));
-      await waitFor(() => expect(stop()).toBeDisabled());
-
-      await stream.write(true);
-      expect(stop()).toBeDisabled();
-      await userEvent.click(stop(), { force: true });
-      expect(stream.stopEvents()).toBe(1);
-      await act(async () => stream.releaseStop());
+      // The chat doesn't wait for the stopStreaming handler, whose promise
+      // stays pending here, so the stream stops and the button goes at once.
       await waitFor(() => expect(allByRole('button', STOP)).toHaveLength(0));
+      expect(stream.stopEvents()).toBe(1);
     } finally {
       await act(async () => stream.mount.unmount());
     }
