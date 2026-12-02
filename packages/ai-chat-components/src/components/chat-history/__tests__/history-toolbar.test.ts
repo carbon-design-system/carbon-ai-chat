@@ -72,3 +72,49 @@ describe('cds-aichat-history-toolbar clear button label', () => {
     expect(searchLabel(toolbar)).to.equal('Reset search');
   });
 });
+
+describe('cds-aichat-history-toolbar searchAttributes', () => {
+  function search(toolbar: CDSAIChatHistoryToolbar) {
+    return toolbar.shadowRoot!.querySelector('cds-search')!;
+  }
+
+  it('removes the attributes it set once searchAttributes is undefined', async () => {
+    const toolbar = await renderToolbar();
+    await setSearchAttributes(toolbar, {
+      placeholder: 'Search chats',
+      'label-text': 'Chat search',
+    });
+    expect(search(toolbar).getAttribute('placeholder')).to.equal(
+      'Search chats'
+    );
+    expect(search(toolbar).getAttribute('label-text')).to.equal('Chat search');
+
+    await setSearchAttributes(toolbar, undefined);
+    expect(search(toolbar).hasAttribute('placeholder')).to.be.false;
+    expect(search(toolbar).hasAttribute('label-text')).to.be.false;
+    expect(searchLabel(toolbar)).to.equal('Clear search');
+  });
+
+  it('removes the attributes a new searchAttributes object leaves out', async () => {
+    const toolbar = await renderToolbar();
+    await setSearchAttributes(toolbar, {
+      placeholder: 'Search chats',
+      'label-text': 'Chat search',
+    });
+
+    await setSearchAttributes(toolbar, { 'label-text': 'Find a chat' });
+    expect(search(toolbar).hasAttribute('placeholder')).to.be.false;
+    expect(search(toolbar).getAttribute('label-text')).to.equal('Find a chat');
+  });
+
+  it('applies searchAttributes set again after undefined', async () => {
+    const toolbar = await renderToolbar();
+    await setSearchAttributes(toolbar, { placeholder: 'Search chats' });
+    await setSearchAttributes(toolbar, undefined);
+
+    await setSearchAttributes(toolbar, { placeholder: 'Search chats' });
+    expect(search(toolbar).getAttribute('placeholder')).to.equal(
+      'Search chats'
+    );
+  });
+});
