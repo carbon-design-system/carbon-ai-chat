@@ -118,3 +118,42 @@ describe('cds-aichat-history-toolbar searchAttributes', () => {
     );
   });
 });
+
+describe('cds-aichat-history-toolbar boolean and unset searchAttributes', () => {
+  function search(toolbar: CDSAIChatHistoryToolbar) {
+    return toolbar.shadowRoot!.querySelector('cds-search')!;
+  }
+
+  it('leaves a boolean attribute off when its value is false', async () => {
+    const toolbar = await renderToolbar();
+    await setSearchAttributes(toolbar, { disabled: false });
+    expect(search(toolbar).hasAttribute('disabled')).to.be.false;
+  });
+
+  it('sets a boolean attribute to an empty string when its value is true', async () => {
+    const toolbar = await renderToolbar();
+    await setSearchAttributes(toolbar, { disabled: true });
+    expect(search(toolbar).getAttribute('disabled')).to.equal('');
+
+    await setSearchAttributes(toolbar, { disabled: false });
+    expect(search(toolbar).hasAttribute('disabled')).to.be.false;
+  });
+
+  it('removes an attribute whose key is kept with an undefined value', async () => {
+    const toolbar = await renderToolbar();
+    await setSearchAttributes(toolbar, { placeholder: 'Search chats' });
+
+    await setSearchAttributes(toolbar, { placeholder: undefined });
+    expect(search(toolbar).hasAttribute('placeholder')).to.be.false;
+  });
+
+  it('removes an attribute whose key is kept with a null value', async () => {
+    const toolbar = await renderToolbar();
+    await setSearchAttributes(toolbar, { placeholder: 'Search chats' });
+
+    await setSearchAttributes(toolbar, {
+      placeholder: null as unknown as string,
+    });
+    expect(search(toolbar).hasAttribute('placeholder')).to.be.false;
+  });
+});

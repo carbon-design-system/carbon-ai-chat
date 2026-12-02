@@ -36,6 +36,24 @@ export interface SearchAttributes {
 }
 
 /**
+ * Maps attribute values to the strings Carbon's spread directive expects.
+ * Spread writes `false` as the string "false", which turns a boolean
+ * attribute on, and skips `undefined` without removing the old attribute.
+ * Leaving out `false`, `null`, and `undefined` keys lets spread remove the
+ * attribute. `true` becomes an empty string, the usual boolean form.
+ */
+function toSpreadAttributes(attributes: Record<string, unknown>) {
+  const result: Record<string, string> = {};
+  for (const [name, value] of Object.entries(attributes)) {
+    if (value === false || value === null || value === undefined) {
+      continue;
+    }
+    result[name] = value === true ? '' : String(value);
+  }
+  return result;
+}
+
+/**
  * Chat History Toolbar.
  *
  * @element cds-aichat-history-toolbar
@@ -148,7 +166,7 @@ class CDSAIChatHistoryToolbar extends LitElement {
         !searchOff
           ? html`<cds-search
               close-button-label-text=${effectiveCloseButtonLabel}
-              ${spread(otherSearchAttributes as any)}
+              ${spread(toSpreadAttributes(otherSearchAttributes))}
               autofocus=${this.autofocus}></cds-search>`
           : nothing
       }
