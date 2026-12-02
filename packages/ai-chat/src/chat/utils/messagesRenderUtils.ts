@@ -9,7 +9,11 @@
 
 import { LocalMessageItem } from '../../types/messaging/LocalMessageItem';
 import { Message } from '../../types/messaging/Messages';
-import { isStandaloneSystemMessage } from '../../sdk/utils/messageUtils';
+import {
+  getRequestSenderName,
+  isRequest,
+  isStandaloneSystemMessage,
+} from '../../sdk/utils/messageUtils';
 import type { ChatSDKMessageItem } from '../../types/instance/ChatSDKState';
 import type { DrawnMessageItem } from '../hooks/useDrawnMessageItems';
 
@@ -24,6 +28,7 @@ interface RenderableMessageMetadata {
   messageItem: Readonly<ChatSDKMessageItem>;
   messageItemID: string;
   messagesIndex: number;
+  previousIsUnnamedRequest: boolean;
   showBeforeWelcomeNodeElement: boolean;
 }
 
@@ -47,6 +52,21 @@ function buildRenderableMessageMetadata(
       drawnItems.length - 1 === currentIndex ||
       localMessageItem.fullMessageID !== nextLocalMessageItem.fullMessageID;
 
+    const prevFullMessage =
+      currentIndex > 0 ? drawnItems[currentIndex - 1].message : null;
+    const isCurrentUnnamedRequest = Boolean(
+      fullMessage &&
+      isRequest(fullMessage) &&
+      !getRequestSenderName(fullMessage)
+    );
+    const isPrevUnnamedRequest = Boolean(
+      prevFullMessage &&
+      isRequest(prevFullMessage) &&
+      !getRequestSenderName(prevFullMessage)
+    );
+    const previousIsUnnamedRequest =
+      isCurrentUnnamedRequest && isPrevUnnamedRequest;
+
     metadata.push({
       fullMessage,
       isFirstMessageItem,
@@ -57,6 +77,7 @@ function buildRenderableMessageMetadata(
       messageItem,
       messageItemID: localMessageItem.ui_state.id,
       messagesIndex: currentIndex,
+      previousIsUnnamedRequest,
       showBeforeWelcomeNodeElement:
         localMessageItem.ui_state.isWelcomeResponse && isFirstMessageItem,
     });
