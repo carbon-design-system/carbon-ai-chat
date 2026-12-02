@@ -86,7 +86,7 @@ describe('public upload and agent submission ownership', () => {
       strings,
       messaging: {
         skipWelcome: true,
-        customSendMessage: (request): void => {
+        customSendMessage: async (request) => {
           sent.push(request);
         },
       },
@@ -148,7 +148,7 @@ describe('public upload and agent submission ownership', () => {
       strings,
       messaging: {
         skipWelcome: true,
-        customSendMessage: (request): void => {
+        customSendMessage: async (request) => {
           sent.push(request);
         },
       },

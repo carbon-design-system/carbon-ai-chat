@@ -104,7 +104,7 @@ let reactView: ReturnType<typeof render> | null = null;
 const config = {
   exposeServiceManagerForTesting: true,
   openChatByDefault: true,
-  messaging: { skipWelcome: true, customSendMessage: (): void => undefined },
+  messaging: { skipWelcome: true, customSendMessage: async () => {} },
 } satisfies PublicConfig;
 
 function ReactHost({ onReady }: { onReady: (chat: ChatInstance) => void }) {

@@ -106,7 +106,7 @@ function responseLabels(): string[] {
 describe('a rerender with an equal config', () => {
   contractSetup();
 
-  function sameProps(customSendMessage: () => void): Props {
+  function sameProps(customSendMessage: () => Promise<void>): Props {
     return openProps({
       header: { title: 'Same title' },
       strings: { input_placeholder: 'Same placeholder' },

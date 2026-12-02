@@ -120,7 +120,7 @@ describe('SDK unread message snapshots', () => {
             sdk.state.get().messages.find((message) => message.id === requestID)
           ).toMatchObject({ input: { text: 'Original request' } });
         },
-        (request, _options, instance) => {
+        async (request, _options, instance) => {
           calls += 1;
           requestID = request.id;
           const unread = instance.state.get();

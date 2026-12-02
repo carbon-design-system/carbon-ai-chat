@@ -45,23 +45,24 @@ export interface ChatSDKConfigMessaging<
   messageTimeoutSecs?: number;
 
   /**
-   * Sends a message to your assistant. The chat queues later messages until the promise from the
-   * previous call settles. If the promise rejects, the turn fails.
+   * Sends a message to your assistant. Return a promise: mark the callback `async`, or return one.
+   * The chat holds later messages in a queue until this promise settles. If it rejects, the turn
+   * fails.
    *
-   * The abort signal in `options` fires when the send times out, is stopped, or the conversation
-   * restarts.
+   * The abort signal in `requestOptions` fires with a {@link CancellationReason} when you call
+   * {@link ChatSDKInstanceMessaging.stop}, the conversation restarts or is cleared, the chat is
+   * removed, or you end the turn with {@link ChatSDKInstanceMessaging.failTurn}. It also fires when
+   * the request outlasts the deprecated {@link ChatSDKConfigMessaging.messageTimeoutSecs}.
    *
    * Without it, every send fails, the welcome request included. The message shows as failed,
    * {@link PublicConfig.onError} reports a message communication error, and {@link ChatInstance.send}
    * rejects with an error that names this field.
-   *
-   * Returning nothing instead of a promise is deprecated. 2.0.0 requires a promise.
    */
   customSendMessage?: (
     request: MessageRequest,
     requestOptions: CustomSendMessageOptions,
     instance: I
-  ) => Promise<void> | void;
+  ) => Promise<void>;
 
   /**
    * Loads the conversation's history. When set, the chat uses it instead of any other way of

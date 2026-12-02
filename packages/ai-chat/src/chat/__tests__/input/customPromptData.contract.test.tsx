@@ -72,7 +72,7 @@ describe('public custom prompt data ownership', () => {
           entered.resolve();
           return history.promise;
         },
-        customSendMessage: (request): void => {
+        customSendMessage: async (request) => {
           sent.push(request);
         },
       },
@@ -144,7 +144,7 @@ describe('public custom prompt data ownership', () => {
           loading.resolve();
           return history.promise;
         },
-        customSendMessage: (request): void => {
+        customSendMessage: async (request) => {
           sent.push(request);
         },
       },

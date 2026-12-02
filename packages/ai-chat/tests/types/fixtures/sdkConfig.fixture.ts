@@ -134,7 +134,7 @@ export const prebuiltFromSdk: PublicConfig = {
 // Callbacks on the full config still receive ChatInstance, and onError still receives OnErrorData.
 export const prebuilt: PublicConfig = {
   messaging: {
-    customSendMessage: (_request, _options, instance) => {
+    customSendMessage: async (_request, _options, instance) => {
       const full: ChatInstance = instance;
       full.requestFocus();
     },

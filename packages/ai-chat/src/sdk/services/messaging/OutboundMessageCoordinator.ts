@@ -36,7 +36,7 @@ type CustomSendMessageFn = (
   message: MessageRequest<any>,
   options: CustomSendMessageOptions,
   instance: ChatInstance
-) => void | Promise<void>;
+) => Promise<void>;
 
 function getSendErrorText(error: unknown, processingError: boolean): string {
   if (processingError) {
@@ -384,16 +384,14 @@ class OutboundMessageCoordinator {
           "The chat can't send this message because messaging.customSendMessage isn't set. Set it to send messages to your assistant."
         );
       }
-      await Promise.resolve(
-        customSendMessage(
-          customSendMessageRequest,
-          {
-            signal: current.sendMessageController.signal,
-            silent: current.requestOptions.silent,
-            busEventSend: busEventSend,
-          },
-          this.serviceManager.instance
-        )
+      await customSendMessage(
+        customSendMessageRequest,
+        {
+          signal: current.sendMessageController.signal,
+          silent: current.requestOptions.silent,
+          busEventSend: busEventSend,
+        },
+        this.serviceManager.instance
       );
       await this.processSuccess(current, null);
     } catch (error) {

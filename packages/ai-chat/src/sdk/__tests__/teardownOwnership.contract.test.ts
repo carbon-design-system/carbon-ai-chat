@@ -105,7 +105,7 @@ describe('SDK teardown ownership', () => {
           namespace,
           messaging: {
             skipWelcome: true,
-            customSendMessage: () => {
+            customSendMessage: async () => {
               currentSends += 1;
             },
           },

@@ -85,7 +85,7 @@ const config: PublicConfig = {
   ...(inputParam ? { input: JSON.parse(inputParam) } : {}),
   markdown: { markdownItPlugins: [inlinePlugin] },
   messaging: {
-    customSendMessage: () => undefined,
+    customSendMessage: async () => {},
     // Nothing here replies, so the loading indicator would appear 4s after
     // each send and move the list under a test's pointer.
     messageLoadingIndicatorTimeoutSecs: 0,

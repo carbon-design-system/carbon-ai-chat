@@ -129,7 +129,7 @@ describe('public host service-desk actions', () => {
       openChatByDefault: true,
       messaging: {
         skipWelcome: true,
-        customSendMessage: (request): void => {
+        customSendMessage: async (request) => {
           assistant.push(request.input.text);
         },
       },

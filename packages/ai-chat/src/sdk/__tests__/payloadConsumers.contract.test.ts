@@ -195,7 +195,7 @@ describe('SDK supported payload consumers', () => {
           sdk.off(handler);
         }
       },
-      (request): void => {
+      async (request) => {
         transported.push(request);
       }
     );

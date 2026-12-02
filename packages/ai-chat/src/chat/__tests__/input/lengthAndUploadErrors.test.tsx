@@ -124,7 +124,7 @@ describe.each(HOSTS)('length and upload errors through %s', (_name, mount) => {
     const instance = await mount({
       input: { maxInputCharacters: 5 },
       messaging: {
-        customSendMessage: (request): void => {
+        customSendMessage: async (request) => {
           sent.push(request.input.text);
         },
       },

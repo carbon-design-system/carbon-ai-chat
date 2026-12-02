@@ -81,7 +81,7 @@ describe('public lazy host agent start', () => {
           entered.resolve();
           return history.promise;
         },
-        customSendMessage: (request): void => {
+        customSendMessage: async (request) => {
           sent.push(request.input.text);
         },
       },

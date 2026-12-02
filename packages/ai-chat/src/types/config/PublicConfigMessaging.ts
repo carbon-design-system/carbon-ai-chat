@@ -42,25 +42,25 @@ export interface PublicConfigMessaging extends ChatSDKConfigMessaging<ChatInstan
   messageTimeoutSecs?: number;
 
   /**
-   * A callback for Carbon AI Chat to use to send messages to your assistant.
+   * Sends a message to your assistant. Return a promise: mark the callback `async`, or return one.
+   * The chat holds later messages in a queue until this promise settles. If it rejects, the turn
+   * fails and an error indicator shows next to the user's message.
    *
-   * Carbon AI Chat will queue up any additional user messages until the Promise from a previous call to customSendMessage
-   * has resolved. If you do not make customSendMessage async, it will be up to you to manage what happens when a message is
-   * sent when the previous is still processing. If the Promise rejects, an error indicator will be displayed next to the user's message.
-   *
-   * If the request takes longer than PublicConfigMessaging.messageTimeoutSecs than the AbortSignal will be sent.
+   * The abort signal in `requestOptions` fires with a {@link CancellationReason} when the user
+   * selects Stop or you call {@link ChatInstanceMessaging.stop}, the conversation restarts or is
+   * cleared, the chat is removed from the page, or you end the turn with
+   * {@link ChatInstanceMessaging.failTurn}. It also fires when the request outlasts the deprecated
+   * {@link PublicConfigMessaging.messageTimeoutSecs}.
    *
    * Without it, every send fails, the welcome request included. The message shows as failed,
    * {@link PublicConfig.onError} reports a message communication error, and {@link ChatInstance.send} rejects with
    * an error that names this field.
-   *
-   * Returning nothing instead of a promise is deprecated. 2.0.0 requires a promise.
    */
   customSendMessage?: (
     request: MessageRequest,
     requestOptions: CustomSendMessageOptions,
     instance: ChatInstance
-  ) => Promise<void> | void;
+  ) => Promise<void>;
 
   /**
    * This is a callback function that is used by Carbon AI Chat to retrieve history data for populating the Carbon AI Chat. If
@@ -98,9 +98,6 @@ export interface PublicConfigMessaging extends ChatSDKConfigMessaging<ChatInstan
    * the first upsert recorded as {@link MessageState.STREAMING} whose message carries
    * `streaming_metadata.cancellable`, and hides it once that message reaches
    * {@link MessageState.COMPLETE} or {@link MessageState.ERROR}.
-   *
-   * You must have {@link PublicConfigMessaging.customSendMessage} return a promise for
-   * this setting to work correctly.
    *
    * When `true`, the stop button appears immediately when `customSendMessage` is called,
    * allowing users to cancel requests before the first streaming chunk arrives. This is

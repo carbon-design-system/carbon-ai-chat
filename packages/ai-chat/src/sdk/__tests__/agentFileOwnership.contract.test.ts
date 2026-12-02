@@ -223,7 +223,7 @@ describe('SDK agent availability and file ownership', () => {
           await sdk.serviceDesk.endConversation();
         }
       },
-      (request): void => {
+      async (request) => {
         sent.push(request);
       },
       {
