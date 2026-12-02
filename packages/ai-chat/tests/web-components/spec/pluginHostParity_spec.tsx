@@ -224,11 +224,11 @@ function hostFor(subject: Subject, slotName: string) {
 
 describe('plugin-host protocol: all three containers agree', () => {
   it.each([
-    ['block', false, 'DIV', '1rem'],
-    ['inline', true, 'SPAN', ''],
+    ['block', false, 'DIV'],
+    ['inline', true, 'SPAN'],
   ])(
     'hosts a %s plugin-fallback mount identically',
-    async (label, isInline, tagName, spacing) => {
+    async (label, isInline, tagName) => {
       const results = await acrossSubjects(async (subject) => {
         const slotName = `parity-fallback-${label}-${subject.name}`;
         const event = mountEvent(
@@ -241,7 +241,7 @@ describe('plugin-host protocol: all three containers agree', () => {
           claimed: event.defaultPrevented,
           tagName: host?.tagName,
           slot: host?.getAttribute('slot'),
-          spacing: host?.style.marginBlockStart,
+          style: host?.getAttribute('style'),
           html: host?.innerHTML,
         };
       });
@@ -251,7 +251,9 @@ describe('plugin-host protocol: all three containers agree', () => {
           claimed: true,
           tagName,
           slot: `parity-fallback-${label}-${subject.name}`,
-          spacing,
+          // The markdown element's stack rule spaces the host; an inline
+          // style would outrank page CSS.
+          style: null as string | null,
           html: '<i>x</i>',
         }))
       );
