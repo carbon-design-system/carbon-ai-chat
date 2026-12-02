@@ -421,8 +421,7 @@ function Header(props: HeaderProps, ref: Ref<HasRequestFocus>) {
             slot="decorator"
             className="cds-aichat--header__slug"
             size={AI_LABEL_SIZE.EXTRA_SMALL}
-            aria-label={aiSlugLabel}
-            role="button"
+            buttonLabel={aiSlugLabel}
             alignment={
               isRTL
                 ? POPOVER_ALIGNMENT.BOTTOM_LEFT
