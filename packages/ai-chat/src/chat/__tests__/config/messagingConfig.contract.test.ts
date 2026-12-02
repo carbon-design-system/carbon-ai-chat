@@ -14,6 +14,7 @@ import {
   MessageRequest,
   OnErrorData,
   OnErrorType,
+  PublicConfigMessaging,
   ViewType,
 } from '../../../aiChatEntry';
 import {
@@ -85,5 +86,43 @@ describe('messaging: a chat with no messaging config', () => {
     expect(errors[0].otherData).toEqual(
       expect.stringContaining('messaging.customSendMessage')
     );
+  });
+});
+
+// The type requires a promise, but the chat doesn't check the return value
+// when it runs. A JavaScript host's callback that returns nothing still sends,
+// and each send counts as done as soon as the callback returns.
+// @covers config.messaging.customSendMessage
+describe('messaging: a customSendMessage that returns nothing', () => {
+  contractSetup();
+
+  it('still sends each message in order, and each send resolves', async () => {
+    const errors: OnErrorData[] = [];
+    const sent: string[] = [];
+    const customSendMessage = ((request: MessageRequest) => {
+      sent.push(request.input.text);
+    }) as unknown as PublicConfigMessaging['customSendMessage'];
+    const { instance } = await contractChat({
+      onError: (data) => errors.push(data),
+      messaging: { skipWelcome: true, customSendMessage },
+    });
+    await act(async () => {
+      await Promise.all([
+        instance.messaging.send('first'),
+        instance.messaging.send('second'),
+      ]);
+    });
+    expect(sent).toEqual(['first', 'second']);
+    const messages = instance.getState().messages as MessageRequest[];
+    expect(
+      messages.map((message) => [
+        message.input.text,
+        message.history?.error_state,
+      ])
+    ).toEqual([
+      ['first', undefined],
+      ['second', undefined],
+    ]);
+    expect(errors).toEqual([]);
   });
 });
