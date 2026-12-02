@@ -150,6 +150,11 @@ class CDSAIChatHistoryPanelItem extends HostListenerMixin(
   }
 
   /**
+   * `true` when a rename ends while focus is in the rename input.
+   */
+  private _focusRowAfterRename = false;
+
+  /**
    * MutationObserver to watch for changes to parent panel's always-show-actions attribute
    */
   private _parentObserver?: MutationObserver;
@@ -252,10 +257,20 @@ class CDSAIChatHistoryPanelItem extends HostListenerMixin(
   };
 
   /**
-   * Restore focus before rendering a disabled button can drop it to the body.
+   * Restore focus before a render drops it to the body, from a disabled action
+   * or from the rename input.
    */
   willUpdate(changedProperties: Map<string, any>) {
     super.willUpdate(changedProperties);
+    // Removing the rename input drops focus to the body, so the row takes it
+    // back. A rename that ends because focus moved away leaves focus alone.
+    if (
+      changedProperties.get('rename') === true &&
+      !this.rename &&
+      this.matches(':focus-within')
+    ) {
+      this._focusRowAfterRename = true;
+    }
     const menu = this.overflowMenu as (HTMLElement & { open: boolean }) | null;
     if (!changedProperties.has('actions') || !menu?.open) {
       return;
@@ -471,6 +486,13 @@ class CDSAIChatHistoryPanelItem extends HostListenerMixin(
 
   updated(changedProperties: Map<string, any>) {
     super.updated(changedProperties);
+
+    if (this._focusRowAfterRename) {
+      this._focusRowAfterRename = false;
+      this.shadowRoot
+        ?.querySelector<HTMLElement>('button.cds--side-nav__link')
+        ?.focus();
+    }
 
     if (this.input) {
       this.input.addEventListener('history-panel-item-input-cancel', () => {

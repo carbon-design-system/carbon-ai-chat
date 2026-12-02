@@ -7,7 +7,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { html, fixture, expect } from '@open-wc/testing';
+import { html, fixture, expect, nextFrame, waitUntil } from '@open-wc/testing';
 import { sendKeys } from '@web/test-runner-commands';
 import '../index.js';
 
@@ -307,5 +307,79 @@ describe('history panel item row', () => {
     expect(selections).to.have.length(1);
     await sendKeys({ press: 'Tab' });
     expect(item.shadowRoot!.activeElement === menu).to.be.true;
+  });
+});
+
+type LitHost = HTMLElement & { updateComplete: Promise<boolean> };
+
+function rowButton(item: Element) {
+  return item.shadowRoot!.querySelector(
+    'button.cds--side-nav__link'
+  ) as HTMLButtonElement;
+}
+
+function isRowFocused(item: Element) {
+  return item.shadowRoot!.activeElement === rowButton(item);
+}
+
+describe('history focus after rename', () => {
+  async function setup() {
+    const host = await fixture(html`
+      <div>
+        <button id="outside">Outside</button>
+        <cds-aichat-history-panel-item
+          id="a"
+          name="My chat"
+          show-actions></cds-aichat-history-panel-item>
+      </div>
+    `);
+    const item = host.querySelector(
+      'cds-aichat-history-panel-item'
+    ) as LitHost & { actions: unknown[]; rename: boolean; name: string };
+    item.actions = [{ text: 'Rename' }, { text: 'Delete', delete: true }];
+    await item.updateComplete;
+    rowButton(item).focus();
+    item.rename = true;
+    await item.updateComplete;
+    const input = item.shadowRoot!.querySelector(
+      'cds-aichat-history-panel-item-input'
+    ) as LitHost;
+    await input.updateComplete;
+    await waitUntil(() => input.matches(':focus-within'));
+    const outside = host.querySelector('#outside') as HTMLButtonElement;
+    return { item, input, outside };
+  }
+
+  it('returns focus to the row button after Enter saves a rename', async () => {
+    const { item, input } = await setup();
+    // The input opens with its text selected; type after it instead.
+    const field = input.shadowRoot!.querySelector('input')!;
+    field.setSelectionRange(field.value.length, field.value.length);
+    await sendKeys({ type: ' renamed' });
+    await sendKeys({ press: 'Enter' });
+    await item.updateComplete;
+    await nextFrame();
+    expect(item.rename).to.be.false;
+    expect(item.name).to.equal('My chat renamed');
+    expect(isRowFocused(item)).to.be.true;
+  });
+
+  it('returns focus to the row button after Escape cancels a rename', async () => {
+    const { item } = await setup();
+    await sendKeys({ press: 'Escape' });
+    await item.updateComplete;
+    await nextFrame();
+    expect(item.rename).to.be.false;
+    expect(item.name).to.equal('My chat');
+    expect(isRowFocused(item)).to.be.true;
+  });
+
+  it('leaves focus where the user moved it when the rename ends on blur', async () => {
+    const { item, outside } = await setup();
+    outside.focus();
+    await item.updateComplete;
+    await nextFrame();
+    expect(item.rename).to.be.false;
+    expect(document.activeElement === outside).to.be.true;
   });
 });
