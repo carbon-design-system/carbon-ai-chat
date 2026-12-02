@@ -62,21 +62,10 @@ export async function applyConfigChangesDynamically(
   const currentTheme = currentState.view.derivedConfig.themeWithDefaults;
   const derivedConfig = createDerivedConfig(newConfig);
 
-  // Theme "inherit" mode (originalCarbonTheme === null) resolves the actual
-  // Carbon theme from the host page at boot via ThemeWatcherService. Recomputing
-  // the config would reset the resolved value, so carry the previously derived
-  // theme forward — but ONLY when staying in inherit mode. On an explicit →
-  // inherit transition the previous derivedCarbonTheme is the *explicit* value,
-  // which would now be stale; leaving it at the freshly-built null lets the
-  // ThemeWatcherService (re-)resolve the host theme. The mounted watcher starts
-  // when it sees originalCarbonTheme change to null.
-  const prevInheritMode = currentTheme.originalCarbonTheme === null;
-  const nextInheritMode =
-    derivedConfig.themeWithDefaults.originalCarbonTheme === null;
-  if (nextInheritMode && prevInheritMode) {
-    derivedConfig.themeWithDefaults.derivedCarbonTheme =
-      currentTheme.derivedCarbonTheme;
-  }
+  // The chat always inherits the host page's theme, which ThemeWatcherService
+  // resolves after mount. Recomputing the config resets that value, so carry it forward.
+  derivedConfig.themeWithDefaults.derivedCarbonTheme =
+    currentTheme.derivedCarbonTheme;
 
   // BACKBONE: the shared update path replaces the config, keeping the
   // references of unchanged sub-objects, and pushes the conversation's

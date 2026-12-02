@@ -250,14 +250,6 @@ pinMembers('MessageState', {
   ERROR: 'error',
 });
 
-// @covers export.aiChatEntry.CarbonTheme
-pinMembers('CarbonTheme', {
-  WHITE: 'white',
-  G10: 'g10',
-  G90: 'g90',
-  G100: 'g100',
-});
-
 // @covers export.aiChatEntry.MinimizeButtonIconType
 pinMembers('MinimizeButtonIconType', {
   CLOSE: 'close',

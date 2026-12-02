@@ -85,7 +85,6 @@ export class DemoBody extends LitElement {
     demo-version-switcher,
     demo-page-theme-switcher,
     demo-layout-switcher,
-    demo-theme-switcher,
     demo-homescreen-switcher,
     demo-writeable-elements-switcher,
     demo-markdown-custom-renderers-switcher,
@@ -622,18 +621,6 @@ export class DemoBody extends LitElement {
                     </div>
                   </cds-accordion-item>
                   <cds-accordion-item title="Chat Configuration">
-                    <div
-                      class="config-section"
-                      role="group"
-                      aria-labelledby="carbon-theme-heading">
-                      <div
-                        class="config-section__title"
-                        id="carbon-theme-heading">
-                        Carbon Theme
-                      </div>
-                      <demo-theme-switcher
-                        .config=${this.config}></demo-theme-switcher>
-                    </div>
                     <div
                       class="config-section"
                       role="group"

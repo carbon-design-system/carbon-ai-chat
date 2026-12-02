@@ -7,7 +7,6 @@ Use `window.setChatConfig` to restart the demo with a supplied config instead of
 ```javascript
 await window.setChatConfig({
   header: { title: 'Carbon Assistant', name: 'Carbon' },
-  injectCarbonTheme: 'g100',
   launcher: { isOn: false },
   openChatByDefault: true,
 });
@@ -65,7 +64,6 @@ test('updates header', async ({ page }) => {
   await page.evaluate(async () => {
     await window.setChatConfig({
       header: { title: 'Carbon AI Chat' },
-      injectCarbonTheme: 'g90',
     });
   });
 

@@ -17,13 +17,6 @@ import ObjectMap from '../../types/utilities/ObjectMap';
 import { WA_CONSOLE_PREFIX } from '../../sdk/utils/constants';
 import { CarbonTheme } from '../../types/config/CarbonTheme';
 
-enum CarbonThemeClassNames {
-  WHITE = 'cds--white',
-  G10 = 'cds--g10',
-  G90 = 'cds--g90',
-  G100 = 'cds--g100',
-}
-
 // The prefix that is added to each CSS variable in the application.
 const CSS_VAR_PREFIX = '--cds-';
 const CSS_CHAT_PREFIX = 'aichat-';
@@ -61,7 +54,7 @@ function convertCSSVariablesToString(
   if (allValues.length > 0) {
     // Including a namespace in the styles allows us to support multiple widgets on the same page without their styles
     // conflicting.
-    const rule = `${prefix} .cds-aichat--container--render.cds-aichat--container--render, ${prefix} .cds-aichat--container--render.cds--white, ${prefix} .cds-aichat--container--render.cds--g10, ${prefix} .cds-aichat--container--render.cds--g90, ${prefix} .cds-aichat--container--render.cds--g100`;
+    const rule = `${prefix} .cds-aichat--container--render.cds-aichat--container--render`;
     customPropertiesString = `${rule}${`, :host`}{${allValues}}`;
   }
 
@@ -96,41 +89,17 @@ function validateCustomProperties(
   return result;
 }
 
-// Given a themeState determine which classNames should be used on the "cds-aichat--container--render" element.
+/**
+ * Returns the classes for the "cds-aichat--container--render" element. The chat inherits its Carbon theme from
+ * the host page, so it adds no Carbon theme class: only a light or dark marker for the theme the page resolves
+ * to, and the AI class when AI styling is on.
+ */
 function getThemeClassNames(themeState: ThemeState) {
-  let themeClassnames: string;
-
-  // If no explicit theme was provided, inherit from host and avoid applying Carbon theme classes
-  switch (themeState?.originalCarbonTheme) {
-    case CarbonTheme.WHITE:
-      themeClassnames = CarbonThemeClassNames.WHITE;
-      break;
-    case CarbonTheme.G10:
-      themeClassnames = CarbonThemeClassNames.G10;
-      break;
-    case CarbonTheme.G90:
-      themeClassnames = CarbonThemeClassNames.G90;
-      break;
-    case CarbonTheme.G100:
-      themeClassnames = CarbonThemeClassNames.G100;
-      break;
-    case null:
-      // Inherit mode - don't apply theme classes, inherit from parent
-      themeClassnames = '';
-      // Apply dark theme class if derived theme is dark
-      if (
-        themeState?.derivedCarbonTheme === CarbonTheme.G90 ||
-        themeState?.derivedCarbonTheme === CarbonTheme.G100
-      ) {
-        themeClassnames += 'cds-aichat--dark';
-      } else {
-        themeClassnames += 'cds-aichat--light';
-      }
-      break;
-    default:
-      themeClassnames = CarbonThemeClassNames.G10;
-      break;
-  }
+  let themeClassnames =
+    themeState?.derivedCarbonTheme === CarbonTheme.G90 ||
+    themeState?.derivedCarbonTheme === CarbonTheme.G100
+      ? 'cds-aichat--dark'
+      : 'cds-aichat--light';
 
   if (themeState?.aiEnabled) {
     themeClassnames += ' cds-aichat--ai-theme';

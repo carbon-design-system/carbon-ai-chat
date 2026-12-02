@@ -10,7 +10,6 @@
 import { act, waitFor } from '@testing-library/react';
 import { userEvent } from 'vitest/browser';
 
-import { CarbonTheme } from '../../../types/config/CarbonTheme';
 import { PageObjectId } from '../../../testing/PageObjectId';
 import { ScreenShareState } from '../../../types/config/ServiceDeskConfig';
 import type { ServiceDeskCallback } from '../../../types/config/ServiceDeskConfig';
@@ -36,6 +35,7 @@ describe('native panel bodies', () => {
   contractSetup();
   afterEach(() => {
     document.documentElement.dir = '';
+    document.documentElement.style.removeProperty('--cds-background');
     vi.restoreAllMocks();
   });
 
@@ -59,8 +59,9 @@ describe('native panel bodies', () => {
         }
       );
       document.documentElement.dir = framework === 'react' ? 'ltr' : 'rtl';
+      // Carbon's Gray 100 background, so the chat renders its dark disclaimer icon.
+      document.documentElement.style.setProperty('--cds-background', '#161616');
       const host = await mountPanelHost(framework, 'sidebar', {
-        injectCarbonTheme: CarbonTheme.G100,
         disclaimer: {
           isOn: true,
           disclaimerHTML: Array.from(

@@ -20,7 +20,6 @@ import { PersistedStateConfig } from './PersistedStateConfig';
 import { DeepPartial } from '../utilities/DeepPartial';
 import type { MarkdownItPlugin as _MarkdownItPlugin } from '@carbon/ai-chat-components/es/components/aichat-markdown/index.js';
 import type { KeyboardShortcuts } from './ShortcutConfig';
-import { CarbonTheme } from './CarbonTheme';
 import { DisclaimerPublicConfig } from './DisclaimerConfig';
 import { HeaderConfig } from './HeaderConfig';
 import { HistoryConfig } from './HistoryConfig';
@@ -91,18 +90,6 @@ export interface PublicConfig extends Omit<
    * @internal
    */
   exposeServiceManagerForTesting?: boolean;
-
-  /**
-   * Which Carbon theme tokens to inject. If unset (falsy), the chat inherits tokens from the host page.
-   * Set to a specific theme to force token injection.
-   *
-   * @deprecated Set a Carbon theme on your page instead, on an element that contains the chat. The chat
-   * inherits that theme's tokens, and your own token overrides reach the Carbon components inside it.
-   * Removed in 2.0.0. The v2 styling contract,
-   * [ADR-0004](https://github.com/carbon-design-system/carbon-ai-chat/blob/main/docs/adr/0004-component-styling-contract.md),
-   * proposes that the chat read the theme from your page and never force its own.
-   */
-  injectCarbonTheme?: CarbonTheme;
 
   /**
    * Enables Carbon AI theme styling. Defaults to true.

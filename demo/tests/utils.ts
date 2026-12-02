@@ -250,6 +250,12 @@ interface PrepareDemoPageOptions {
 
   /** Config to deep-link into, merged over the demo's defaults. */
   config?: Record<string, unknown>;
+
+  /**
+   * The Carbon theme the demo page sets on its root, through its page theme switcher. The chat inherits it.
+   * Defaults to the demo's white theme.
+   */
+  pageTheme?: 'white' | 'g10' | 'g90' | 'g100';
 }
 
 /**
@@ -263,7 +269,12 @@ interface PrepareDemoPageOptions {
  */
 export const prepareDemoPage = async (
   page: Page,
-  { setChatConfig = false, settings, config }: PrepareDemoPageOptions = {}
+  {
+    setChatConfig = false,
+    settings,
+    config,
+    pageTheme,
+  }: PrepareDemoPageOptions = {}
 ) => {
   await page.route(/.*ibm-common\.js$/, (route) => route.abort());
   await installTestCsp(page);
@@ -277,6 +288,9 @@ export const prepareDemoPage = async (
   }
   if (config && !setChatConfig) {
     params.set('config', JSON.stringify(config));
+  }
+  if (pageTheme) {
+    params.set('pageTheme', `cds--${pageTheme}`);
   }
   const query = params.toString();
   await page.goto(query ? `/?${query}` : '/');

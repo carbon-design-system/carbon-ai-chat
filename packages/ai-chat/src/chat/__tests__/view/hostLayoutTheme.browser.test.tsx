@@ -20,13 +20,13 @@ import { page, type Locator } from 'vitest/browser';
 import { ChatContainer } from '../../../react/ChatContainer';
 import type { ChatContainerProps } from '../../../types/component/ChatContainer';
 import type { ChatInstance } from '../../../types/instance/ChatInstance';
-import { CarbonTheme } from '../../../types/config/CarbonTheme';
 import {
   ButtonItemType,
   MessageResponseTypes,
   type MessageResponse,
 } from '../../../types/messaging/Messages';
 import { PageObjectId } from '../../../testing/PageObjectId';
+import { deep } from '../helpers/browserPanels';
 import {
   createBaseConfig,
   setupAfterEach,
@@ -164,7 +164,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   setupAfterEach();
-  [...HOST_TOKENS, '--cds-text-primary'].forEach((token) =>
+  [...HOST_TOKENS, '--cds-aichat-width'].forEach((token) =>
     document.documentElement.style.removeProperty(token)
   );
   window.sessionStorage.clear();
@@ -174,10 +174,8 @@ afterEach(async () => {
 
 describe('host layout and theme', () => {
   it('a long iframe preview URL stays as contained as a short preview', async () => {
-    const { instance } = await mount({
-      openChatByDefault: true,
-      layout: { customProperties: { width: '600px' } },
-    });
+    document.documentElement.style.setProperty('--cds-aichat-width', '600px');
+    const { instance } = await mount({ openChatByDefault: true });
     await act(() =>
       instance.messaging.addMessage({
         id: 'host-frame-contrast',
@@ -212,76 +210,24 @@ describe('host layout and theme', () => {
     expect(panelElement.scrollWidth <= panelElement.clientWidth + 1).toBe(true);
   });
 
-  it('a configured Carbon token override paints the action while its theme stays forced', async () => {
-    hostColors('#ffffff', '#654321');
-    document.documentElement.style.setProperty('--cds-text-primary', '#765432');
-    const config: Partial<ChatContainerProps> = {
-      namespace: 'host-forced-override',
-      openChatByDefault: true,
-      injectCarbonTheme: CarbonTheme.G100,
-      layout: { customProperties: { width: '600px' } },
-    };
-    const host = await mount(config);
-    const action = await themeAction(host.instance);
-    const text = 'Forced theme foreground witness';
-    await act(() =>
-      host.instance.messaging.addMessage({
-        id: 'host-forced-text',
-        output: {
-          generic: [{ response_type: MessageResponseTypes.TEXT, text }],
-        },
-      })
-    );
-    const foreground = page
-      .getByTestId(PageObjectId.MAIN_PANEL)
-      .getByText(text, { exact: true });
-    await expect.element(foreground).toBeVisible();
-    const textColor = () => getComputedStyle(foreground.element()).color;
-
-    const before = paintedBackground(action);
-    const forcedText = textColor();
-    // The forced theme, not the host's own token, paints the text.
-    expect(forcedText).not.toBe('rgb(118, 84, 50)');
-    expect(forcedText).not.toBe('rgba(0, 0, 0, 0)');
-    expect(before).not.toBe(SECOND_COLOR);
-    expect(before).not.toBe(FIRST_COLOR);
-
-    await host.update({
-      ...config,
-      layout: {
-        customProperties: { width: '600px', '$button-primary': '#123456' },
-      },
-    });
-    await expect.poll(() => paintedBackground(action)).toBe(FIRST_COLOR);
-    await expect.poll(textColor).toBe(forcedText);
-    // The same chat took the update; it did not remount.
-    expect(host.before).toHaveBeenCalledTimes(1);
-    expect(host.before.mock.calls[0][0]).toBe(host.instance);
-    expect(paintedBackground(action)).not.toBe(before);
-  });
-
-  it('an explicit-to-null update inherits two host colors on the same chat', async () => {
+  it('an inherited theme stays live across a config update', async () => {
     hostColors('#ffffff', '#123456');
-    const config: Partial<ChatContainerProps> = {
+    const host = await mount({
       namespace: 'host-theme-inherit',
       openChatByDefault: true,
-      injectCarbonTheme: CarbonTheme.G90,
-      layout: { customProperties: { width: '600px' } },
-    };
-    const host = await mount(config);
-    const action = await themeAction(host.instance);
-    expect(paintedBackground(action)).not.toBe(FIRST_COLOR);
-
-    // An explicit null at the public JS boundary, which the type leaves out.
-    await host.update({
-      ...config,
-      injectCarbonTheme: null as unknown as CarbonTheme,
     });
+    const action = await themeAction(host.instance);
     await expect.poll(() => paintedBackground(action)).toBe(FIRST_COLOR);
-    expect(host.before).toHaveBeenCalledTimes(1);
 
+    // A dark host background, so the chat resolves a dark theme.
     hostColors('#161616', '#654321');
     await expect.poll(() => paintedBackground(action)).toBe(SECOND_COLOR);
+    const container = () => deep('.cds-aichat--container--render');
+    await expect
+      .poll(() => container()?.classList.contains('cds-aichat--dark'))
+      .toBe(true);
+    const darkTheme = container().dataset.theme;
+    expect(['g90', 'g100']).toContain(darkTheme);
 
     await host.update({ header: { title: 'Inherited theme remains live' } });
     await expect
@@ -291,7 +237,11 @@ describe('host layout and theme', () => {
           .getByTestId(PageObjectId.HEADER_TITLE)
       )
       .toMatchTextContent(/^\s*Inherited theme remains live\s*$/);
-    await expect.poll(() => paintedBackground(action)).toBe(SECOND_COLOR);
+    // The update rebuilt the derived config. The host's background didn't change, so the theme watcher
+    // won't resolve it again: the dark theme has to survive the rebuild.
+    expect(container().dataset.theme).toBe(darkTheme);
+    expect(container().classList.contains('cds-aichat--dark')).toBe(true);
+    expect(paintedBackground(action)).toBe(SECOND_COLOR);
     expect(host.before).toHaveBeenCalledTimes(1);
     expect(host.before.mock.calls[0][0]).toBe(host.instance);
   });

@@ -155,8 +155,14 @@ describe('native disclaimer body', () => {
         disclaimer_title: 'Conditions',
         disclaimer_icon_label: 'Conditions icon',
       },
-      injectCarbonTheme: CarbonTheme.G100,
     });
+    // Rebuilding the config resets the theme, so the theme watcher's dark result goes second.
+    store.dispatch(
+      viewActions.updateThemeState({
+        ...store.getState().view.derivedConfig.themeWithDefaults,
+        derivedCarbonTheme: CarbonTheme.G100,
+      })
+    );
     await flush(view);
     expect(view.querySelector('h1')?.textContent).toBe('Conditions');
     expect(view.querySelector('svg')?.getAttribute('aria-label')).toBe(

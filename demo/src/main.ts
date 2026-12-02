@@ -18,7 +18,6 @@ import './framework/demo-header';
 import './framework/demo-version-switcher';
 import './framework/demo-layout-switcher';
 import './framework/demo-homescreen-switcher';
-import './framework/demo-theme-switcher';
 import './framework/demo-page-theme-switcher';
 import './framework/demo-writeable-elements-switcher';
 import './framework/demo-stop-button-immediate-switcher';

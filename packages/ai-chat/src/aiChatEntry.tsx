@@ -168,7 +168,6 @@ export type { ChatSDKPersistedStateConfig } from './types/config/ChatSDKPersiste
 export type { ChatSDKServiceDeskConfig } from './types/config/ChatSDKServiceDeskConfig';
 export type { ChatSDKUploadConfig } from './types/config/ChatSDKUploadConfig';
 export type { ChatSDKLifecycleConfig } from './types/config/ChatSDKLifecycleConfig';
-export { CarbonTheme } from './types/config/CarbonTheme';
 export type { DisclaimerPublicConfig } from './types/config/DisclaimerConfig';
 export {
   type CustomMenuOption,

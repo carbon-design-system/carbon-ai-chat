@@ -114,12 +114,11 @@ function mergeDefaultsDeep<T>(target: Partial<T>, ...sources: Partial<T>[]): T {
  * Computes the derived values from the public config.
  */
 function createDerivedConfig(publicConfig: PublicConfig): DerivedConfig {
-  // Create the theme state with defaults applied and corners computed
+  // Config can't force a Carbon theme, so the chat always inherits the host page's theme. The theme watcher
+  // resolves the derived theme after mount.
   const themeWithDefaults: ThemeState = {
-    originalCarbonTheme:
-      publicConfig.injectCarbonTheme ?? DEFAULT_THEME_STATE.originalCarbonTheme,
-    derivedCarbonTheme:
-      publicConfig.injectCarbonTheme ?? DEFAULT_THEME_STATE.derivedCarbonTheme,
+    originalCarbonTheme: DEFAULT_THEME_STATE.originalCarbonTheme,
+    derivedCarbonTheme: DEFAULT_THEME_STATE.derivedCarbonTheme,
     aiEnabled: publicConfig.aiEnabled ?? DEFAULT_THEME_STATE.aiEnabled,
     corners: getThemeCornersType(publicConfig),
   };
