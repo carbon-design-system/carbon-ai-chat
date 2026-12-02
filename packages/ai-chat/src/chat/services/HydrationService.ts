@@ -65,6 +65,13 @@ class HydrationService {
   private hydrating = false;
 
   /**
+   * Indicates if a hydration is running. This turns false once the hydration settles, before `chat:ready` fires.
+   */
+  get isHydrating() {
+    return this.hydrating;
+  }
+
+  /**
    * Indicates if a restart is currently in progress.
    */
   private restarting = false;
@@ -235,7 +242,7 @@ class HydrationService {
       await serviceManager.actions.send(
         welcomeRequest,
         MessageSendSource.WELCOME_REQUEST,
-        {},
+        { silent: true },
         true
       );
     } catch (error) {
@@ -358,6 +365,7 @@ class HydrationService {
       }
 
       await this.serviceManager.messageService.cancelAllMessageRequests();
+      this.serviceManager.inputActionsService.cancelPendingUploads();
 
       // Hide the stop streaming button since we've canceled all streams. Unconditional
       // on purpose — everything was just canceled, so there is no other stream to keep
@@ -422,6 +430,7 @@ class HydrationService {
       newPersistedToBrowserStorage.viewState = VIEW_STATE_LAUNCHER_OPEN;
     }
     this.serviceManager.messageService.cancelAllMessageRequests();
+    this.serviceManager.inputActionsService.cancelPendingUploads();
 
     this.serviceManager.messageUpsertCoordinator.clearAll();
 
