@@ -28,7 +28,7 @@ import { AppState } from '../../../types/state/AppState';
 import { HasRequestFocus } from '../../../types/utilities/HasRequestFocus';
 import { doFocusRef } from '../../utils/domUtils';
 import { AnnounceOnMount } from '../../components/helpers/AnnounceOnMount/AnnounceOnMount';
-import { ResponseUserAvatar } from '../ResponseUserAvatar';
+import UserAvatar from '@carbon/ai-chat-components/es/react/user-avatar.js';
 import { AvailabilityMessage } from './AvailabilityMessage';
 
 const ScreenOff = carbonIconToReact(ScreenOff16);
@@ -52,6 +52,7 @@ function HumanAgentBanner(
   const { onButtonClick } = props;
   const languagePack = useSelector(
     (state: AppState) => ({
+      agent_ariaHumanAgentAvatar: state.languagePack.agent_ariaHumanAgentAvatar,
       agent_connecting: state.languagePack.agent_connecting,
       agent_connectWaiting: state.languagePack.agent_connectWaiting,
       agent_connectButtonCancel: state.languagePack.agent_connectButtonCancel,
@@ -94,8 +95,10 @@ function HumanAgentBanner(
     line1 = responseUserProfile?.nickname || languagePack.agent_noName;
     buttonLabel = languagePack.agent_connectedButtonEndChat;
     avatar = (
-      <ResponseUserAvatar
-        responseUserProfile={responseUserProfile}
+      <UserAvatar
+        name={responseUserProfile?.nickname}
+        image={responseUserProfile?.profile_picture_url}
+        label={languagePack.agent_ariaHumanAgentAvatar}
         width="24px"
         height="24px"
       />
