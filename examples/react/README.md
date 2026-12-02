@@ -1027,6 +1027,31 @@ Tests `ChatContainer` with Vitest and happy-dom, covering chat mounting, launche
 
 </details>
 
+### [Theming / Brand color override](./theming-brand-color/README.md)
+
+React integration of `@carbon/ai-chat` on a page that loads no Carbon CSS, with Carbon's blue brand color replaced by purple across every brand token.
+
+**Start command:** `npm run start --workspace=@carbon/ai-chat-examples-react-theming-brand-color`
+
+<details>
+<summary>APIs and props demonstrated</summary>
+
+| Symbol | Package / kind | Role in this example |
+| --- | --- | --- |
+| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat into a host element you style. |
+| `PublicConfig` | `@carbon/ai-chat` type | Types the config passed to `ChatCustomElement`. |
+| `messaging.customSendMessage` | config prop | Mock backend; `brand` returns a reply with a link and two buttons. |
+| `layout.showFrame` | config prop | Disables the built-in frame. |
+| `openChatByDefault` | config prop | Opens the chat on mount. |
+| `MessageResponseTypes.BUTTON` | `@carbon/ai-chat` enum | Adds the primary and tertiary buttons to the brand reply. |
+| `CHAT_BUTTON_KIND` | `@carbon/ai-chat` enum | Sets the second button to tertiary. |
+| `ButtonItemType` | `@carbon/ai-chat` enum | Makes each button send a message back. |
+| `theme.theme()` | `@carbon/styles` Sass mixin | Writes a theme map as `--cds-*` custom properties. |
+| `themes.$white` | `@carbon/styles` Sass map | The base the overrides merge into. |
+| `colors.$purple-*` | `@carbon/styles` Sass variables | The purple ramp the brand tokens move to. |
+
+</details>
+
 ### [Theming / Dark theme](./theming-dark/README.md)
 
 React integration of `@carbon/ai-chat` on a page that loads no Carbon CSS, themed dark by writing Carbon's g100 tokens on `:root`.

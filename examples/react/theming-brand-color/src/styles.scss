@@ -1,0 +1,132 @@
+/*
+ *  Copyright IBM Corp. 2026
+ *
+ *  This source code is licensed under the Apache-2.0 license found in the
+ *  LICENSE file in the root directory of this source tree.
+ *
+ *  @license
+ */
+
+// The token layer for a page that loads no other Carbon CSS. These modules
+// emit only `--cds-*` custom properties: no reset, grid, type, or component
+// styles.
+@use 'sass:map';
+@use '@carbon/styles/scss/colors';
+@use '@carbon/styles/scss/theme';
+@use '@carbon/styles/scss/themes';
+
+// Every token that is blue in Carbon's white theme moves to the purple step
+// at the same position: blue-60 to purple-60, a hover to the matching hover,
+// and a translucent blue to the same purple at the same alpha. Same-step
+// swaps keep contrast, since each purple step is about as dark as its blue
+// step.
+//
+// Left blue on purpose: `support-info`, `support-info-inverse`,
+// `notification-background-info`, `status-blue`, the `tag-*-blue` tokens,
+// and the `syntax-*` tokens. They are semantic colors, not brand colors.
+$brand-overrides: (
+  // Interactive elements and focus
+  'interactive': colors.$purple-60,
+  'focus': colors.$purple-60,
+  'border-interactive': colors.$purple-60,
+  'icon-interactive': colors.$purple-60,
+  'background-brand': colors.$purple-60,
+  'highlight': colors.$purple-20,
+  // Links
+  'link-primary': colors.$purple-60,
+  'link-primary-hover': colors.$purple-70,
+  'link-secondary': colors.$purple-70,
+  'link-inverse': colors.$purple-40,
+  'link-inverse-hover': colors.$purple-30,
+  // Chat
+  'chat-avatar-user': colors.$purple-60,
+  'chat-button': colors.$purple-60,
+  'chat-button-text-hover': colors.$purple-70,
+  // AI surfaces
+  'ai-aura-hover-background': colors.$purple-10,
+  'ai-aura-hover-start': rgba(colors.$purple-50, 0.32),
+  'ai-aura-start': rgba(colors.$purple-50, 0.1),
+  'ai-aura-start-sm': rgba(colors.$purple-50, 0.16),
+  'ai-border-end': colors.$purple-40,
+  'ai-border-start': rgba(colors.$purple-30, 0.64),
+  'ai-border-strong': colors.$purple-50,
+  'ai-drop-shadow': rgba(colors.$purple-60, 0.1),
+  'ai-inner-shadow': rgba(colors.$purple-50, 0.1),
+  'ai-overlay': rgba(colors.$purple-100, 0.5),
+  'ai-popover-caret-bottom': colors.$purple-40,
+  'ai-popover-caret-bottom-background': colors.$purple-10,
+  'ai-popover-caret-bottom-background-actions': colors.$purple-10,
+  'ai-popover-caret-center': colors.$purple-30,
+  'ai-popover-shadow-outer-01': rgba(colors.$purple-70, 0.06),
+  'ai-skeleton-background': colors.$purple-20,
+  'ai-skeleton-element-background': colors.$purple-50,
+  // Buttons. These are component tokens, outside the theme map, so they go
+  // in the map here. Registering Carbon's button token group instead would
+  // write its blue white-theme values after these and win.
+  'button-primary': colors.$purple-60,
+  'button-primary-hover': colors.$purple-60-hover,
+  'button-primary-active': colors.$purple-80,
+  'button-tertiary': colors.$purple-60,
+  'button-tertiary-hover': colors.$purple-60-hover,
+  'button-tertiary-active': colors.$purple-80
+);
+
+$brand: map.merge(themes.$white, $brand-overrides);
+
+// The tokens go on `:root`, not on an element around the chat. The chat reads
+// the document root to decide whether the page is light or dark, and picks
+// its illustrations from that. Tokens on a wrapper would leave that choice to
+// the page root, which may not match. Once the chat derives light or dark
+// from the tokens it inherits, a wrapper works too.
+:root {
+  @include theme.theme($brand);
+}
+
+// The host page reads the same tokens as the chat, so the two match.
+html,
+body {
+  padding: 0;
+  margin: 0;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--cds-background);
+  block-size: 100vh;
+  color: var(--cds-text-primary);
+  font-family:
+    'IBM Plex Sans',
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    '.SFNSText-Regular',
+    sans-serif;
+}
+
+// The header paints the chat header's tokens, so the page's bar and the
+// chat's bar read as one surface.
+.host-header {
+  flex: none;
+  padding: 1rem;
+  background-color: var(--cds-chat-shell-background);
+  border-block-end: 1px solid var(--cds-border-subtle-01);
+  color: var(--cds-text-primary);
+}
+
+.host-header__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+#root {
+  display: flex;
+  flex: 1;
+  min-block-size: 0;
+}
+
+.chat-custom-element {
+  flex: 1;
+  min-inline-size: 0;
+}
