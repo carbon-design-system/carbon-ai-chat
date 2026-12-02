@@ -34,7 +34,7 @@ describe('ChatContainer', () => {
       render(
         <ChatContainer
           messaging={{
-            customSendMessage(_request, _requestOptions, _instance) {
+            async customSendMessage(_request, _requestOptions, _instance) {
               console.log('customSendMessage');
             },
           }}
@@ -60,7 +60,7 @@ describe('ChatContainer', () => {
       render(
         <ChatContainer
           messaging={{
-            customSendMessage(_request, _requestOptions, _instance) {
+            async customSendMessage(_request, _requestOptions, _instance) {
               console.log('customSendMessage');
             },
           }}
@@ -91,7 +91,7 @@ describe('ChatContainer', () => {
       render(
         <ChatContainer
           messaging={{
-            customSendMessage(_request, _requestOptions, _instance) {
+            async customSendMessage(_request, _requestOptions, _instance) {
               console.log('customSendMessage');
             },
           }}
