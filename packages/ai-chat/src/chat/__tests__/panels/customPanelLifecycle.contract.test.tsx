@@ -77,7 +77,7 @@ function panelBody() {
   return panelRoot().querySelector<HTMLElement>(':scope > [slot="body"]');
 }
 
-function pressEscape(target: HTMLElement) {
+function pressEscape(target: HTMLElement, isComposing = false) {
   act(() => {
     target.dispatchEvent(
       new KeyboardEvent('keydown', {
@@ -85,6 +85,7 @@ function pressEscape(target: HTMLElement) {
         bubbles: true,
         composed: true,
         cancelable: true,
+        isComposing,
       })
     );
   });
@@ -264,12 +265,28 @@ describe('public host panel lifecycle', () => {
     pressEscape(body);
     expect(instance.state.get().customPanels.default.isOpen).toBe(true);
 
+    // Escape that ends an input method composition isn't a close request.
+    pressEscape(body, true);
+    expect(instance.state.get().customPanels.default.isOpen).toBe(true);
+
     pressEscape(body);
     await waitFor(() => expect(panelEvents.types()).toEqual(PANEL_EVENTS));
     expect(instance.state.get().customPanels.default.isOpen).toBe(false);
 
-    await openDefault(instance, { hidePanelHeader: true });
+    // Escape is the way back out, so legacy options get their back callback.
+    let backCalls = 0;
+    await openDefault(instance, {
+      hidePanelHeader: true,
+      onClickBack: () => {
+        backCalls += 1;
+      },
+    });
     expect(allByRole('dialog', STRINGS.aria_customPanel)).toHaveLength(1);
+    pressEscape(panelBody());
+    await waitFor(() =>
+      expect(instance.state.get().customPanels.default.isOpen).toBe(false)
+    );
+    expect(backCalls).toBe(1);
   });
 
   it('moves focus into a header-free panel that has nothing focusable', async () => {
@@ -279,13 +296,16 @@ describe('public host panel lifecycle', () => {
       hidePanelHeader: true,
       disableAnimation: true,
     });
-    await waitFor(() =>
-      expect(panelRoot().contains(deepActiveElement())).toBe(true)
-    );
-    pressEscape(deepActiveElement() as HTMLElement);
+    await waitFor(() => expect(deepActiveElement()).toBe(panelBody()));
+    pressEscape(panelBody());
     await waitFor(() =>
       expect(instance.state.get().customPanels.default.isOpen).toBe(false)
     );
+
+    // The body is reused by later panels, so it stops taking focus once
+    // focus leaves it.
+    act(() => panelBody().blur());
+    expect(panelBody().hasAttribute('tabindex')).toBe(false);
   });
 
   it('leaves a panel with a header open on Escape', async () => {

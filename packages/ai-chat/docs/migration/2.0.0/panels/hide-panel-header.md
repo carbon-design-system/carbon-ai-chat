@@ -1,18 +1,18 @@
 ---
 title: Hide the default panel's header with the default panel options
-summary: Pass hidePanelHeader in the default panel options; it works as it did in 1.x.
+summary: Pass hidePanelHeader in the default panel options; Escape now closes a header-free panel.
 issues: [3133]
 items:
   - key: CustomPanelConfigOptions.hidePanelHeader
     kind: symbol
     change: renamed
-    detection: compile
+    detection: silent
     replacement: [DefaultCustomPanelConfigOptions.hidePanelHeader]
 ---
 
 ### Who is affected
 
-Hosts that open the default panel without a header, typing the options as `CustomPanelConfigOptions`. That type is gone in 2.0, so TypeScript hosts get a type error. JavaScript hosts see no change: the panel still opens without a header.
+Hosts that open the default panel without a header. TypeScript hosts that type the options as `CustomPanelConfigOptions` get a type error, since 2.0 removes that type. JavaScript hosts get no signal: the panel still opens without a header, but Escape now closes it.
 
 ### What to do
 

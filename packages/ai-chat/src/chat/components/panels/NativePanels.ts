@@ -259,9 +259,14 @@ class NativePanels extends NativeChatView {
     }
     // A header-free custom panel with nothing focusable would leave focus on
     // the inert chat behind it, where Escape can't reach the panel. Focus the
-    // body so the panel's name is announced and Escape works.
+    // body so the panel's name is announced and Escape works. The body is
+    // reused by every later panel, so it stops being focusable once focus
+    // leaves it.
     if (name === 'custom' && body && !header) {
       body.tabIndex = -1;
+      body.addEventListener('blur', () => body.removeAttribute('tabindex'), {
+        once: true,
+      });
       body.focus({ preventScroll: true });
       return body.matches(':focus');
     }
@@ -515,7 +520,7 @@ class NativePanels extends NativeChatView {
       onKeyDown: custom.showPanelHeader
         ? undefined
         : (event: KeyboardEvent) =>
-            handleHeaderFreePanelKey(event, this.callbacks.closeCustomPanel),
+            handleHeaderFreePanelKey(event, customActions.onClickBack),
       content: html`${
         custom.showPanelHeader
           ? html`<div slot="header">

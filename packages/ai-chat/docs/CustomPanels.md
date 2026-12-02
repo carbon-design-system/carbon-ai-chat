@@ -63,8 +63,8 @@ Without a header, the panel still needs a name and a way out:
 | Need | What the chat does | What you do |
 | --- | --- | --- |
 | Name | Uses `title` as the panel's accessible name. | Set `title`. |
-| Close | Closes the panel when a user presses Escape in it. | Add a visible close control that calls `close()`. Call `preventDefault()` on an Escape your content handles itself, and the panel stays open. |
-| Focus | Moves focus to the first focusable element in your content, or to the panel when there is none. | Render your content before you call `open()`. |
+| Close | Closes the panel when a user presses Escape in it. | Add a visible close control that calls `close()`. Call `preventDefault()` on an Escape your content handles itself, and the panel stays open. A widget that closes its own popup on Escape without `preventDefault()` closes the panel too. |
+| Focus | Moves focus to the first focusable element in your content, or to the panel's content area when there is none. With automatic focus off, or on mobile devices, focus stays where it was. | Render your content before you call `open()`. |
 
 ### Align rounded corners in a panel
 

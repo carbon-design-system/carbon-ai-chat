@@ -356,7 +356,7 @@ function handleHeaderFreePanelKey(
   event: KeyboardEvent,
   onClose: () => void
 ): void {
-  if (event.key === 'Escape' && !event.defaultPrevented) {
+  if (event.key === 'Escape' && !event.defaultPrevented && !event.isComposing) {
     event.preventDefault();
     event.stopPropagation();
     onClose();

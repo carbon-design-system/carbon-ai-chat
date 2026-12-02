@@ -248,10 +248,12 @@ export interface DefaultCustomPanelConfigOptions {
    * to `false`.
    *
    * - **Name:** set {@link title}. It isn't shown, but screen readers announce it as the panel's name.
-   * - **Close:** give your content a control that calls {@link CustomPanelInstance.close}. Pressing Escape in the panel
-   *   also closes it. To keep the panel open, call `preventDefault()` on that Escape `keydown` in your content.
-   * - **Focus:** on open, focus moves to the first focusable element in your content, or to the panel itself when there
-   *   is none. When {@link PublicConfig.shouldTakeFocusIfOpensAutomatically} is `false`, focus stays where it is.
+   * - **Close:** give your content a visible control that calls {@link CustomPanelInstance.close}. Pressing Escape in
+   *   the panel also closes it. To keep the panel open, call `preventDefault()` on that Escape `keydown` in your
+   *   content.
+   * - **Focus:** on open, focus moves to the first focusable element in your content, or to the panel's content area
+   *   when there is none. When {@link PublicConfig.shouldTakeFocusIfOpensAutomatically} is `false`, and on mobile
+   *   devices, focus stays where it is, so your content needs a focusable close control.
    */
   hidePanelHeader?: boolean;
 
