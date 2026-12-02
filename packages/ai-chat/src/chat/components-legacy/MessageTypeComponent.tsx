@@ -24,6 +24,7 @@ import {
   FeedbackInteractionType,
 } from '../../types/events/eventBusTypes';
 import FeedbackButtons from '@carbon/ai-chat-components/es/react/feedback-buttons.js';
+import type { CDSAIChatFeedbackButtons } from '@carbon/ai-chat-components/es/components/feedback/src/feedback-buttons.js';
 import Feedback, {
   type FeedbackInitialValues,
   type FeedbackSubmitDetails,
@@ -151,6 +152,10 @@ function MessageTypeComponent(props: MessageTypeComponentProps) {
   const { formatMessage } = useIntl();
   const languagePack = useSelector(selectMessageTypeStrings, shallowEqual);
   const feedbackDetailsRef = useRef<HTMLDivElement>(undefined);
+  const feedbackButtonsRef = useRef<CDSAIChatFeedbackButtons>(null);
+  // Which thumb gets focus back once its details panel closes from inside the
+  // panel; null when the panel didn't close that way.
+  const focusThumbOnCloseRef = useRef<boolean | null>(null);
   const chainOfThoughtRef = useRef<CDSAIChatChainOfThought>(null);
   const feedbackID = message.item.message_item_options?.feedback?.id;
   const chainOfThoughtPanelId = useUUID();
@@ -191,6 +196,17 @@ function MessageTypeComponent(props: MessageTypeComponentProps) {
   useEffect(() => {
     setIsChainOfThoughtOpen(false);
   }, [message.ui_state.id]);
+
+  // The panel hides as it closes, which would drop focus to the page. Return
+  // focus to the thumb that opened it once the buttons show their new state.
+  useEffect(() => {
+    const isPositive = focusThumbOnCloseRef.current;
+    if (isFeedbackOpen || isPositive === null) {
+      return;
+    }
+    focusThumbOnCloseRef.current = null;
+    feedbackButtonsRef.current?.focusButton(isPositive);
+  }, [isFeedbackOpen]);
 
   // Stable callback so children wrapped in React.memo (BodyMessageComponents,
   // CardItemComponent, GridItemComponent) can actually skip re-renders.
@@ -892,6 +908,7 @@ function MessageTypeComponent(props: MessageTypeComponentProps) {
      * Handles when the feedback submit button is clicked.
      */
     function onSubmit(isPositive: boolean, details: FeedbackSubmitDetails) {
+      focusThumbOnCloseRef.current = isPositive;
       setIsFeedbackSubmitted(true);
       setIsFeedbackOpen(false);
 
@@ -944,7 +961,10 @@ function MessageTypeComponent(props: MessageTypeComponentProps) {
           isOpen={isOpen}
           isReadonly={isFeedbackSubmitted}
           maxLength={max_length}
-          onClose={() => onFeedbackClicked(isPositive)}
+          onClose={() => {
+            focusThumbOnCloseRef.current = isPositive;
+            onFeedbackClicked(isPositive);
+          }}
           onSubmit={(event: CustomEvent<FeedbackSubmitDetails>) =>
             onSubmit(isPositive, event.detail)
           }
@@ -969,6 +989,7 @@ function MessageTypeComponent(props: MessageTypeComponentProps) {
     return {
       buttons: (
         <FeedbackButtons
+          ref={feedbackButtonsRef}
           isPositiveOpen={isFeedbackOpen && isPositiveFeedbackSelected}
           isNegativeOpen={isFeedbackOpen && isNegativeFeedbackSelected}
           isPositiveSelected={isPositiveFeedbackSelected}

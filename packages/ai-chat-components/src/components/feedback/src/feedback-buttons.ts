@@ -124,6 +124,26 @@ class CDSAIChatFeedbackButtons extends LitElement {
     );
   }
 
+  /**
+   * Moves focus to the positive or negative button. Call it when the details
+   * panel that a button opened closes, so focus returns to that button rather
+   * than falling back to the page. If that button is disabled, such as after
+   * feedback is submitted, focus moves to the group that holds both buttons.
+   */
+  async focusButton(isPositive: boolean) {
+    await this.updateComplete;
+    const thumb = this._getThumb(isPositive);
+    await thumb?.updateComplete;
+    const button = thumb?.shadowRoot?.querySelector('button');
+    if (button && !button.disabled) {
+      button.focus();
+      return;
+    }
+    this.shadowRoot
+      ?.querySelector<HTMLElement>(`.${prefix}--feedback-buttons`)
+      ?.focus();
+  }
+
   protected updated(changedProperties: PropertyValues<this>) {
     super.updated(changedProperties);
     this._syncButtonStates();
@@ -195,7 +215,8 @@ class CDSAIChatFeedbackButtons extends LitElement {
     // Flip tooltip alignment in RTL mode
     const tooltipAlign = this.isRTL ? 'top-end' : 'top-start';
 
-    return html`<div class="${prefix}--feedback-buttons">
+    // tabindex="-1" lets focusButton() land on the group when a thumb is disabled.
+    return html`<div class="${prefix}--feedback-buttons" tabindex="-1">
       <cds-icon-button
         class="${prefix}--feedback-buttons-positive"
         size="sm"

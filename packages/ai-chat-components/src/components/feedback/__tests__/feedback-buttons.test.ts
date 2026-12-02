@@ -153,4 +153,35 @@ describe('feedback buttons', function () {
     await expectInnerAttribute(positive, 'aria-pressed', 'false');
     await expectInnerAttribute(positive, 'aria-expanded', 'false');
   });
+
+  it('focusButton moves focus to the chosen thumb', async () => {
+    const el = await fixture<FeedbackButtons>(
+      html`<cds-aichat-feedback-buttons
+        has-negative-details></cds-aichat-feedback-buttons>`
+    );
+    const [positive, negative] = await innerButtons(el);
+
+    await el.focusButton(false);
+    expect(el.shadowRoot!.activeElement).to.equal(thumbsButtons(el)[1]);
+    expect(thumbsButtons(el)[1].shadowRoot!.activeElement).to.equal(negative);
+
+    await el.focusButton(true);
+    expect(thumbsButtons(el)[0].shadowRoot!.activeElement).to.equal(positive);
+  });
+
+  it('focusButton falls back to the group when the thumb is disabled', async () => {
+    const el = await fixture<FeedbackButtons>(
+      html`<cds-aichat-feedback-buttons
+        has-negative-details
+        is-negative-selected
+        is-positive-disabled
+        is-negative-disabled></cds-aichat-feedback-buttons>`
+    );
+    await innerButtons(el);
+
+    await el.focusButton(false);
+    expect(el.shadowRoot!.activeElement).to.equal(
+      el.shadowRoot!.querySelector('.cds-aichat--feedback-buttons')
+    );
+  });
 });
