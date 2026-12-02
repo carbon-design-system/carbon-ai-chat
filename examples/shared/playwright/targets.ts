@@ -154,9 +154,9 @@ export const targets = {
     example: 'react/tests-vitest-happydom',
     spec: 'tests-vitest-happydom.spec.ts',
   },
-  'react-theme-plex-override': {
-    example: 'react/theme-plex-override',
-    spec: 'theme-plex-override.spec.ts',
+  'react-theming-plex-override': {
+    example: 'react/theming-plex-override',
+    spec: 'theming-plex-override.spec.ts',
   },
   'react-upsert-message-reasoning-steps': {
     example: 'react/upsert-message-reasoning-steps',
@@ -338,9 +338,9 @@ export const targets = {
     example: 'web-components/reasoning-with-streaming-generic-items',
     spec: 'reasoning-with-streaming-generic-items.spec.ts',
   },
-  'web-components-theme-plex-override': {
-    example: 'web-components/theme-plex-override',
-    spec: 'theme-plex-override.spec.ts',
+  'web-components-theming-plex-override': {
+    example: 'web-components/theming-plex-override',
+    spec: 'theming-plex-override.spec.ts',
   },
   'web-components-upsert-message-reasoning-steps': {
     example: 'web-components/upsert-message-reasoning-steps',

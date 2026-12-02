@@ -1,9 +1,9 @@
 {
-  "name": "@carbon/ai-chat-examples-web-components-theme-plex-override",
-  "version": "1.26.0-rc.0",
+  "name": "@carbon/ai-chat-examples-react-theming-plex-override",
   "private": true,
+  "version": "1.26.0-rc.0",
   "type": "module",
-  "description": "A @carbon/ai-chat as a web component example that demonstrates how to override the carbon theme plex font.",
+  "description": "A @carbon/ai-chat React example that replaces the Carbon Plex font at compile time.",
   "scripts": {
     "start": "vite",
     "build": "vite build"
@@ -13,15 +13,14 @@
   "browserslist": "> 0.5%, last 2 versions, not dead",
   "dependencies": {
     "@carbon/ai-chat": "^1.26.0-rc.0",
-    "@carbon/ai-chat-components": "^1.16.0-rc.0",
     "@carbon/web-components": "^3.0.0-alpha.19",
     "lit": "^3.1.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
+    "@vitejs/plugin-react": "^6.0.0",
     "sass": "^1.101.0",
-    "ts-lit-plugin": "^2.0.2",
     "typescript": "^6.0.3",
     "vite": "^8.0.16"
   }

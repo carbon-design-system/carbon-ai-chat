@@ -853,11 +853,11 @@ Each reasoning step's `content` is a `GenericItem[]` — a `TextItem` whose `tex
 
 </details>
 
-### [Theme Plex override](./theme-plex-override/README.md)
+### [Theming / Plex font override](./theming-plex-override/README.md)
 
 Lit web-component integration of `@carbon/ai-chat` demonstrating how to replace Carbon's built-in Plex font with a custom web font by configuring `@carbon/styles` at compile time.
 
-**Start command:** `npm run start --workspace=@carbon/ai-chat-examples-web-components-theme-plex-override`
+**Start command:** `npm run start --workspace=@carbon/ai-chat-examples-web-components-theming-plex-override`
 
 <details>
 <summary>APIs and props demonstrated</summary>

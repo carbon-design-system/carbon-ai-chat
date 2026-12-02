@@ -1,13 +1,13 @@
-# Theme Plex override
+# Theming / Plex font override
 
-Lit web-component integration of `@carbon/ai-chat` demonstrating how to replace Carbon's built-in Plex font with a custom web font by configuring `@carbon/styles` at compile time.
+React integration of `@carbon/ai-chat` demonstrating how to replace Carbon's built-in Plex font with a custom web font by configuring `@carbon/styles` at compile time.
 
 ## What this example shows
 
 - Disabling Carbon's automatic Plex `@font-face` generation via `$css--font-face: false` in the `@carbon/styles` SCSS entry point.
 - Substituting a custom web font (Permanent Marker) for all three Carbon font-family keys (`sans`, `mono`, `serif`) using `$font-families`.
 - Declaring a local `@font-face` rule that serves the replacement font from a bundled `.woff2` asset.
-- Mounting `cds-aichat-container` with a `PublicConfig`-shaped messaging config defined outside the component to avoid re-mount churn.
+- Mounting `ChatContainer` with a `PublicConfig` object defined outside the component to avoid re-mount churn.
 - Implementing a mock backend via `customSendMessage` that sends and receives messages.
 - Capturing the `ChatInstance` in `onBeforeRender` and subscribing to `STATE_CHANGE` bus events.
 - Rendering custom response content with `renderUserDefinedResponse`, re-computed off `activeResponseId`.
@@ -22,17 +22,21 @@ Lit web-component integration of `@carbon/ai-chat` demonstrating how to replace 
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `cds-aichat-container` | `@carbon/ai-chat` element | Mounts the chat UI as a custom element. |
-| `PublicConfig` | `@carbon/ai-chat` type | Types the messaging config passed to the element. |
+| `ChatContainer` | `@carbon/ai-chat` component | Mounts the chat UI. |
+| `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `ChatContainer`. |
 | `ChatInstance` | `@carbon/ai-chat` type | Typed reference captured in `onBeforeRender`. |
 | `BusEventType` | `@carbon/ai-chat` enum | Subscribes to `STATE_CHANGE`. |
-| `messaging.customSendMessage` | element property | Mock backend that echoes user input. |
-| `onBeforeRender` | element property | Captures the `ChatInstance` and attaches event listeners. |
-| `renderUserDefinedResponse` | element property | Renders custom response content for user-defined response types. |
+| `messaging.customSendMessage` | config prop | Mock backend that echoes user input. |
+| `onBeforeRender` | component prop | Captures the `ChatInstance` and attaches event listeners. |
+| `renderUserDefinedResponse` | component prop | Renders custom response content for user-defined response types. |
 | `instance.getState` | instance method | Reads the initial `activeResponseId`. |
 | `instance.on` | instance method | Attaches bus event handlers. |
 | `$css--font-face` | `@carbon/styles` SCSS var | Set to `false` to suppress Plex `@font-face` generation. |
 | `$font-families` | `@carbon/styles` SCSS var | Overrides the `sans`, `mono`, and `serif` font-family stacks. |
+
+## Sass settings, not tokens
+
+`$css--font-face` and `$font-families` are Sass settings that `@carbon/styles` reads when this example compiles. They aren't runtime `--cds-*` theme tokens, so changing the font means rebuilding the stylesheet, not setting a custom property.
 
 ## Run it
 
@@ -45,7 +49,7 @@ npm install
 npm run build --workspace=@carbon/ai-chat-components
 npm run build --workspace=@carbon/ai-chat
 
-npm run start --workspace=@carbon/ai-chat-examples-web-components-theme-plex-override
+npm run start --workspace=@carbon/ai-chat-examples-react-theming-plex-override
 ```
 
 See [../README.md](../README.md) for the full setup walkthrough.

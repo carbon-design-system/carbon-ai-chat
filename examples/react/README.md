@@ -1027,11 +1027,11 @@ Tests `ChatContainer` with Vitest and happy-dom, covering chat mounting, launche
 
 </details>
 
-### [Theme Plex override](./theme-plex-override/README.md)
+### [Theming / Plex font override](./theming-plex-override/README.md)
 
 React integration of `@carbon/ai-chat` demonstrating how to replace Carbon's built-in Plex font with a custom web font by configuring `@carbon/styles` at compile time.
 
-**Start command:** `npm run start --workspace=@carbon/ai-chat-examples-react-theme-plex-override`
+**Start command:** `npm run start --workspace=@carbon/ai-chat-examples-react-theming-plex-override`
 
 <details>
 <summary>APIs and props demonstrated</summary>

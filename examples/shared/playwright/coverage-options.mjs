@@ -41,7 +41,7 @@ export const OFF_CONCERN_BACKENDS = [
   'custom-element-as-float',
   'custom-element-as-float-lazy-load',
   'custom-element-lazy-load',
-  'theme-plex-override',
+  'theming-plex-override',
 ];
 
 /**

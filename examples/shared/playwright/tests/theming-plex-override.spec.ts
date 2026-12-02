@@ -6,7 +6,7 @@
  */
 
 /**
- * Tests: Carbon AI Chat — Theme Plex override, detailed behavior.
+ * Tests: Carbon AI Chat — Theming / Plex font override, detailed behavior.
  *
  * Runs against both the React and Web Components examples. Each project
  * checks the same behavior through its own host application.
