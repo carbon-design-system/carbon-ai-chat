@@ -32,6 +32,7 @@ import {
   BusEventType,
   FeedbackInteractionType,
 } from '../../types/events/eventBusTypes';
+import { fireUserEvent } from '../services/fireUserEvent';
 import { isResponse } from '../utils/messageUtils';
 import MessageCustomFooterSlot from './MessageCustomFooterSlot';
 
@@ -166,7 +167,7 @@ function MessageResponseFooter(props: MessageResponseFooterProps) {
       updateFeedbackHistory({ is_positive: isPositive });
       setIsFeedbackSubmitted(true);
 
-      serviceManager.fire({
+      fireUserEvent(serviceManager, {
         type: BusEventType.FEEDBACK,
         messageItem: localMessageItem.item,
         message,
@@ -181,7 +182,7 @@ function MessageResponseFooter(props: MessageResponseFooterProps) {
         });
       }
 
-      serviceManager.fire({
+      fireUserEvent(serviceManager, {
         type: BusEventType.FEEDBACK,
         messageItem: localMessageItem.item,
         message,
@@ -209,7 +210,7 @@ function MessageResponseFooter(props: MessageResponseFooterProps) {
       text: details.text,
       categories: details.selectedCategories,
     };
-    serviceManager.fire(event);
+    fireUserEvent(serviceManager, event);
 
     updateFeedbackHistory({
       is_positive: event.isPositive,
