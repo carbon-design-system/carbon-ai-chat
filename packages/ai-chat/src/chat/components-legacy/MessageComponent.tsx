@@ -684,7 +684,7 @@ class MessageComponent extends PureComponent<MessageProps, MessageState> {
         .formatMessage(
           { id: 'message_labelAssistant' },
           {
-            timestamp: '',
+            timestamp,
             actorName,
           }
         )
@@ -724,7 +724,7 @@ class MessageComponent extends PureComponent<MessageProps, MessageState> {
       label = this.props.intl
         .formatMessage(
           { id: actorName ? 'message_labelUser' : 'message_labelYou' },
-          { timestamp: '', actorName }
+          { timestamp, actorName }
         )
         .trim();
     }
@@ -733,7 +733,6 @@ class MessageComponent extends PureComponent<MessageProps, MessageState> {
       <MessageByline
         slot="byline"
         label={label}
-        timestamp={timestamp}
         data-cds-aichat-exclude-node-read>
         {avatar}
         {reasoning}
