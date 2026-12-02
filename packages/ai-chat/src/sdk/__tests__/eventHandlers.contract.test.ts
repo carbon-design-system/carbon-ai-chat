@@ -28,12 +28,12 @@ import {
 const QUEUE_TIMEOUT_MESSAGE = `earlier ${BusEventType.PRE_RECEIVE} event that had not finished`;
 
 describe('SDK public event handlers', () => {
-  it('settles an earlier async handler before starting the next handler of the same event', async () => {
+  it('settles an earlier async pre:receive handler before starting the next one', async () => {
     await withSDK(async (sdk) => {
       const order: string[] = [];
       sdk.on([
         {
-          type: BusEventType.RECEIVE,
+          type: BusEventType.PRE_RECEIVE,
           handler: async () => {
             order.push('first start');
             await Promise.resolve();
@@ -41,7 +41,7 @@ describe('SDK public event handlers', () => {
           },
         },
         {
-          type: BusEventType.RECEIVE,
+          type: BusEventType.PRE_RECEIVE,
           handler: () => {
             order.push('second');
           },

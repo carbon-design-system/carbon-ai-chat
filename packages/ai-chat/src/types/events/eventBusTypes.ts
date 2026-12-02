@@ -393,6 +393,14 @@ export interface BusEventClosePanelButtonClicked extends BusEvent {
 }
 
 /**
+ * Fires before the chat stores a completed assistant message: one from `addMessage`, the final chunk of a stream, or
+ * an `upsertMessage` call that completes a message. The chat waits for each handler, in order.
+ *
+ * Handlers can change `data`, except its `id` and `request_id`. Changing either fails the call that delivered the
+ * message with a `TypeError`. A handler that throws or rejects stops the message too: the chat logs the error once,
+ * and the call rejects with it. Content that streamed in shows before this event, which fires when the message
+ * completes.
+ *
  * @category Events
  * @category SDK
  */

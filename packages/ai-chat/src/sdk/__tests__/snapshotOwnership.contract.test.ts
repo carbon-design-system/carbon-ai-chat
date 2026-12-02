@@ -11,7 +11,6 @@ import type { ChatSDKState } from '../index';
 import { MessageState } from '../../types/config/MessagingConfig';
 import {
   BusEventType,
-  type BusEventReceive,
   type BusEventUserDefinedResponse,
 } from '../../types/events/eventBusTypes';
 import {
@@ -66,7 +65,6 @@ describe('SDK unread message snapshots', () => {
       label: 'USER_DEFINED_RESPONSE',
       type: BusEventType.USER_DEFINED_RESPONSE,
     },
-    { label: 'RECEIVE', type: BusEventType.RECEIVE },
   ] as const)(
     'retains an unread snapshot before successful $label edits',
     async ({ type }) => {
@@ -78,11 +76,9 @@ describe('SDK unread message snapshots', () => {
           handler: (event) => {
             calls += 1;
             retained = sdk.state.get();
-            const item =
-              type === BusEventType.RECEIVE
-                ? (event as BusEventReceive).data.output.generic[0]
-                : (event as BusEventUserDefinedResponse).data.message;
-            item.user_defined.value = 'after';
+            (
+              event as BusEventUserDefinedResponse
+            ).data.message.user_defined.value = 'after';
           },
         });
 

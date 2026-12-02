@@ -46,7 +46,7 @@ describe('SDK native receive failure', () => {
             )
           ).resolves.toBeUndefined();
           expect(logged).toHaveBeenCalledWith(
-            expect.stringContaining('receive handler threw'),
+            expect.stringContaining('"receive"'),
             failure
           );
           expect(

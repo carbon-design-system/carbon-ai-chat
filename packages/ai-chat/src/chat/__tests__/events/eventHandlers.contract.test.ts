@@ -496,10 +496,13 @@ describeShared('a handler waiting on its own event type', (makeDriver) => {
     try {
       let innerError: unknown;
       let innerSettled = false;
-      const handler = vi.fn((event: BusEventReceive) => {
+      const handler = vi.fn(async (event: BusEventPreReceive) => {
         if (event.data.id !== 'outer') {
           return undefined;
         }
+        // After an await, as a check on a server would be, so the outer
+        // event is already running when the inner one fires.
+        await Promise.resolve();
         return chat.messaging.addMessage(textResponse('inner', 'inner')).then(
           () => {
             innerSettled = true;
@@ -510,7 +513,7 @@ describeShared('a handler waiting on its own event type', (makeDriver) => {
           }
         );
       });
-      chat.on({ type: BusEventType.RECEIVE, handler });
+      chat.on({ type: BusEventType.PRE_RECEIVE, handler });
       let outer: Promise<void>;
       await act(async () => {
         outer = chat.messaging.addMessage(textResponse('outer', 'outer'));

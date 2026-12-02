@@ -126,6 +126,11 @@ export interface ChatInstanceMessaging extends ChatSDKInstanceMessaging {
    * freezes it, so don't change the object afterward. If the message is already frozen, the chat copies it first and
    * stores the copy.
    *
+   * It fires `pre:receive` before it stores the message. If a handler sets `cancel`, the promise resolves and the
+   * message isn't added. If a handler throws or rejects, the promise rejects with that handler's own error, and the
+   * message isn't added. A handler that changes the message's `id` or `request_id` rejects the call with a
+   * `TypeError`. The chat fires `receive` once the message is stored, and doesn't wait for its handlers.
+   *
    * @param message A {@link MessageResponse} object.
    */
   addMessage: (message: MessageResponse) => Promise<void>;

@@ -73,13 +73,13 @@ class FullResponseWorkflow {
     if (!message.id) {
       message.id = uuid();
     }
-    // A handler may change the ID; a streamed reply shows under this one.
+    // A streamed reply shows under this ID, and a pre:receive handler can't change it.
     const receivedID = message.id;
+    const receivedRequestID = message.request_id;
 
     const write = this.serviceManager.messageCoordinator.trackIncomingWrite(
       message.id
     );
-    // A writable pre:receive handler can choose its final ID after a removal.
     const removedIDs = new Set<string>();
     this.pendingReceiveRemovals.add(removedIDs);
     const isCurrent = () =>
@@ -89,16 +89,35 @@ class FullResponseWorkflow {
         type: BusEventType.PRE_RECEIVE,
         data: message,
       };
-      // Fire the pre:receive event. User code is allowed to modify the message at this point.
-      await this.serviceManager.fire(preReceiveEvent, isCurrent);
+      // User code is allowed to modify the message at this point, except its IDs.
+      const outcome = await this.serviceManager.eventBus.gate(
+        preReceiveEvent,
+        this.serviceManager.instance,
+        isCurrent
+      );
 
+      if (outcome.kind === 'failed') {
+        await this.dropCanceledReply(receivedID);
+        throw outcome.error;
+      }
       if (this.isOvertaken(message, initialRestartCount, isCurrent)) {
         // If a restart occurred during the await above, we need to exit.
         return;
       }
-      if (preReceiveEvent.cancel) {
+      if (outcome.kind === 'canceled') {
         await this.dropCanceledReply(receivedID);
         return;
+      }
+      try {
+        this.incomingMessageService.restoreReceiveIdentity(
+          message,
+          receivedID,
+          receivedRequestID,
+          'addMessage'
+        );
+      } catch (error) {
+        await this.dropCanceledReply(receivedID);
+        throw error;
       }
 
       this.serviceManager.messageCoordinator.responseReceived(
@@ -131,13 +150,12 @@ class FullResponseWorkflow {
 
       deepFreeze(message);
 
-      await this.serviceManager.fire(
-        {
-          type: BusEventType.RECEIVE,
-          data: message,
-        },
-        isCurrent
-      );
+      if (isCurrent()) {
+        this.serviceManager.eventBus.notify(
+          { type: BusEventType.RECEIVE, data: message },
+          this.serviceManager.instance
+        );
+      }
 
       this.recordComplete(message.id, initialRestartCount, isCurrent);
     } finally {
@@ -355,16 +373,14 @@ class FullResponseWorkflow {
     if (storedMessage) {
       deepFreeze(storedMessage);
     }
-    await this.serviceManager.fire(
-      {
-        type: BusEventType.RECEIVE,
-        data: message,
-      },
-      isCurrent
-    );
-    if (isCurrent()) {
-      this.serviceManager.messageCoordinator.markIncomingComplete(messageID);
+    if (!isCurrent()) {
+      return;
     }
+    this.serviceManager.eventBus.notify(
+      { type: BusEventType.RECEIVE, data: message },
+      this.serviceManager.instance
+    );
+    this.serviceManager.messageCoordinator.markIncomingComplete(messageID);
   }
 
   /**

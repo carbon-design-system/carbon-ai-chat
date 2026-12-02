@@ -277,8 +277,14 @@ export interface ChatSDKInstanceMessaging {
    *   returns `null`/`undefined`, a message whose `id` differs from `messageID`, or a
    *   non-assistant message (a request or a human-agent message). These cases reject
    *   before any event fires, and store nothing. A {@link BusEventType.PRE_RECEIVE}
-   *   handler that changes the message's `id` also rejects the call with a `TypeError`,
-   *   and the message isn't stored.
+   *   handler that changes the message's `id` or `request_id` also rejects the call with a
+   *   `TypeError`, and the message isn't stored.
+   *
+   *   When a `pre:receive` handler sets `cancel`, the call resolves and the message isn't
+   *   stored. When one throws or rejects, the call rejects with that handler's own error, and
+   *   the message isn't stored. Either way, a reply that was streaming under `messageID` leaves
+   *   the conversation, and `receive` doesn't fire. The chat doesn't wait for `receive`
+   *   handlers, and their edits change nothing stored.
    * @remarks A STREAMING sequence whose host simply stops calling `upsertMessage` without
    *   sending a terminal COMPLETE or ERROR write will leave `streamingState.isDone` as
    *   `false` indefinitely. To settle it, write the message with {@link MessageState.COMPLETE}
