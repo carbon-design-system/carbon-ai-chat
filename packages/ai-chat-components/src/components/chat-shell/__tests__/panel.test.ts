@@ -107,6 +107,22 @@ describe('cds-aichat-panel', function () {
     });
   });
 
+  describe('focusDialog', () => {
+    it('makes the dialog focusable only when asked, then focuses it', async () => {
+      const el = await fixture<CDSAIChatPanel>(
+        html`<cds-aichat-panel open></cds-aichat-panel>`
+      );
+      const dialog =
+        el.shadowRoot!.querySelector<HTMLElement>('[role="dialog"]')!;
+      expect(dialog.hasAttribute('tabindex')).to.be.false;
+
+      expect(el.focusDialog()).to.be.true;
+
+      expect(dialog.getAttribute('tabindex')).to.equal('-1');
+      expect(el.shadowRoot!.activeElement).to.equal(dialog);
+    });
+  });
+
   // ========== Property/Attribute Tests ==========
   describe('Properties and Attributes', () => {
     it('should reflect open attribute', async () => {
