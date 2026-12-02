@@ -131,16 +131,22 @@ class CDSAIChatHistoryToolbar extends LitElement {
       _handleNewChatButtonClick: handleNewChatButtonClick,
     } = this;
 
-    // Use searchAttributes['close-button-label-text'] if provided, otherwise fall back to deprecated property
+    // Use searchAttributes['close-button-label-text'] if provided, otherwise fall back to deprecated property.
+    // The template binds the label itself, so spread leaves it out: spread
+    // removes an attribute when a later object drops its key.
+    const {
+      'close-button-label-text': searchCloseButtonLabel,
+      ...otherSearchAttributes
+    } = searchAttributes ?? {};
     const effectiveCloseButtonLabel =
-      searchAttributes?.['close-button-label-text'] ?? closeButtonLabelText;
+      searchCloseButtonLabel ?? closeButtonLabelText;
 
     return html` <slot name="actions-start"></slot>
       ${
         !searchOff
           ? html`<cds-search
               close-button-label-text=${effectiveCloseButtonLabel}
-              ${searchAttributes ? spread(searchAttributes as any) : nothing}
+              ${searchAttributes ? spread(otherSearchAttributes as any) : nothing}
               autofocus=${this.autofocus}></cds-search>`
           : nothing
       }
