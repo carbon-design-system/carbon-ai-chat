@@ -446,3 +446,69 @@ describe('history overflow menu Escape inside the panel', () => {
     expect(menu.shadowRoot!.activeElement === trigger).to.be.true;
   });
 });
+
+describe('history focus after delete', () => {
+  async function setup(ids: string[], deleteId: string) {
+    const shell = await fixture(html`
+      <cds-aichat-history-shell>
+        <cds-aichat-history-toolbar></cds-aichat-history-toolbar>
+        <cds-aichat-history-content>
+          <cds-aichat-history-panel aria-label="Chat history">
+            <cds-aichat-history-panel-items>
+              <cds-aichat-history-panel-menu expanded title="Today">
+                ${ids.map(
+                  (id) =>
+                    html`<cds-aichat-history-panel-item
+                      id=${id}
+                      name=${`Chat ${id}`}></cds-aichat-history-panel-item>`
+                )}
+              </cds-aichat-history-panel-menu>
+            </cds-aichat-history-panel-items>
+          </cds-aichat-history-panel>
+        </cds-aichat-history-content>
+        <cds-aichat-history-delete-panel
+          item-id=${deleteId}></cds-aichat-history-delete-panel>
+      </cds-aichat-history-shell>
+    `);
+    await settle(shell);
+    const panel = shell.querySelector(
+      'cds-aichat-history-delete-panel'
+    ) as LitHost;
+    // Like an app would, hide the panel and drop the confirmed row.
+    shell.addEventListener('history-delete-cancel', () => panel.remove());
+    shell.addEventListener('history-delete-confirm', () => {
+      shell.querySelector(`[id="${deleteId}"]`)?.remove();
+      panel.remove();
+    });
+    await waitUntil(() => panel.matches(':focus-within'));
+    const button = (kind: string) =>
+      panel.shadowRoot!.querySelector(
+        `cds-aichat-button[kind="${kind}"]`
+      ) as HTMLElement;
+    const item = (id: string) =>
+      shell.querySelector(`cds-aichat-history-panel-item[id="${id}"]`)!;
+    return { shell, button, item };
+  }
+
+  it('returns focus to the row after the delete is cancelled', async () => {
+    const { button, item } = await setup(['a', 'b', 'c'], 'b');
+    button('tertiary').click();
+    await afterRepaint();
+    expect(isRowFocused(item('b'))).to.be.true;
+  });
+
+  it('moves focus to the next row after the delete is confirmed', async () => {
+    const { button, item } = await setup(['a', 'b', 'c'], 'b');
+    button('danger').click();
+    await afterRepaint();
+    expect(isRowFocused(item('c'))).to.be.true;
+  });
+
+  it('moves focus to the toolbar after the last row is deleted', async () => {
+    const { shell, button } = await setup(['a'], 'a');
+    button('danger').click();
+    await afterRepaint();
+    const toolbar = shell.querySelector('cds-aichat-history-toolbar')!;
+    expect(toolbar.matches(':focus-within')).to.be.true;
+  });
+});
