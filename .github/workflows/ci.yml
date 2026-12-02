@@ -1,7 +1,7 @@
 name: ci-check
 on:
   push:
-    # 👇 `next` builds on push too, so PRs into it diff against `next`, not `main`
+    # 👇 Chromatic needs accepted `next` builds, so PRs into `next` compare against `next`, not `main`
     branches: [main, next, release/v*]
   # Every base branch, so each PR in a stack runs the full check.
   pull_request:
