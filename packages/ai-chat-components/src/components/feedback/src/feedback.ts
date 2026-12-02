@@ -251,24 +251,28 @@ class CDSAIChatFeedback extends LitElement {
   }
 
   /**
-   * Called when a category button is clicked.
+   * Called after a category tag toggles, by pointer, Space, or Enter. Reads
+   * the tag's own `selected` value rather than flipping ours, so the panel
+   * and the tag can't drift apart.
    */
-  _handleCategoryClick(event: MouseEvent) {
-    if (this.isReadonly) {
+  _handleCategoryClick(event: Event) {
+    const tag = event.currentTarget as CDSSelectableTag | null;
+    const category = tag?.getAttribute('data-content');
+    if (!tag || !category) {
       return;
     }
 
-    const button = event.currentTarget as HTMLElement | null;
-    const category = button?.getAttribute('data-content');
-    if (!category) {
+    if (this.isReadonly) {
+      // Put the tag back to the recorded selection.
+      tag.selected = this._selectedCategories.has(category);
       return;
     }
 
     const nextSelection = new Set(this._selectedCategories);
-    if (nextSelection.has(category)) {
-      nextSelection.delete(category);
-    } else {
+    if (tag.selected) {
       nextSelection.add(category);
+    } else {
+      nextSelection.delete(category);
     }
 
     this._selectedCategories = nextSelection;
@@ -328,7 +332,7 @@ class CDSAIChatFeedback extends LitElement {
                             data-content="${value}"
                             ?selected=${this._selectedCategories.has(value)}
                             ?disabled=${this.isReadonly}
-                            @click=${this._handleCategoryClick}></cds-selectable-tag>`
+                            @cds-selectable-tag-selected=${this._handleCategoryClick}></cds-selectable-tag>`
                       )}
                     </div>
                   </div>`

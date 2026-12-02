@@ -14,6 +14,7 @@ import {
   elementUpdated,
   waitUntil,
 } from '@open-wc/testing';
+import { sendKeys } from '@web/test-runner-commands';
 import '@carbon/ai-chat-components/es/components/feedback/index.js';
 import Feedback from '@carbon/ai-chat-components/es/components/feedback/src/feedback.js';
 
@@ -114,7 +115,8 @@ describe('feedback', function () {
     expect(firstTag).to.exist;
     expect(firstTag.getAttribute('data-content')).to.equal('Inaccurate');
 
-    firstTag.click();
+    // Click the focusable inner tag, as a user does.
+    (await categoryTags(el))[0].click();
     await elementUpdated(el);
 
     // Find and click the third category tag
@@ -123,7 +125,7 @@ describe('feedback', function () {
     expect(thirdTag).to.exist;
     expect(thirdTag.getAttribute('data-content')).to.equal('Not relevant');
 
-    thirdTag.click();
+    (await categoryTags(el))[2].click();
     await elementUpdated(el);
 
     // Click submit button
@@ -182,6 +184,85 @@ describe('feedback', function () {
     await expectPressed(el, ['true', 'true']);
 
     await toggle(0);
+    await expectPressed(el, ['false', 'true']);
+  });
+
+  it('records each category once per click', async () => {
+    let submitted: string[] | undefined;
+    const el = await fixture<Feedback>(
+      html`<cds-aichat-feedback
+        is-open
+        .categories=${['Inaccurate', 'Unhelpful']}
+        @feedback-submit=${(event: CustomEvent) => {
+          submitted = event.detail.selectedCategories;
+        }}></cds-aichat-feedback>`
+    );
+
+    (await categoryTags(el))[1].click();
+    await expectPressed(el, ['false', 'true']);
+
+    el.shadowRoot!.querySelector<HTMLElement>('cds-button')!.click();
+    expect(submitted).to.deep.equal(['Unhelpful']);
+  });
+
+  it('selects and clears a category with Space and Enter', async () => {
+    let submitted: string[] | undefined;
+    const el = await fixture<Feedback>(
+      html`<cds-aichat-feedback
+        is-open
+        .categories=${['Inaccurate', 'Unhelpful', 'Not relevant']}
+        @feedback-submit=${(event: CustomEvent) => {
+          submitted = event.detail.selectedCategories;
+        }}></cds-aichat-feedback>`
+    );
+    const submit = () =>
+      el.shadowRoot!.querySelector<HTMLElement>('cds-button')!.click();
+
+    (await categoryTags(el))[0].focus();
+    await sendKeys({ press: 'Space' });
+    await expectPressed(el, ['true', 'false', 'false']);
+
+    (await categoryTags(el))[2].focus();
+    await sendKeys({ press: 'Enter' });
+    await expectPressed(el, ['true', 'false', 'true']);
+
+    submit();
+    expect(submitted).to.have.members(['Inaccurate', 'Not relevant']);
+
+    (await categoryTags(el))[0].focus();
+    await sendKeys({ press: 'Enter' });
+    await expectPressed(el, ['false', 'false', 'true']);
+
+    (await categoryTags(el))[2].focus();
+    await sendKeys({ press: 'Space' });
+    await expectPressed(el, ['false', 'false', 'false']);
+
+    submit();
+    expect(submitted).to.deep.equal([]);
+  });
+
+  it('keeps read-only categories unchanged', async () => {
+    const el = await fixture<Feedback>(
+      html`<cds-aichat-feedback
+        is-open
+        is-readonly
+        .categories=${['Inaccurate', 'Unhelpful']}
+        .initialValues=${{
+          selectedCategories: ['Unhelpful'],
+        }}></cds-aichat-feedback>`
+    );
+    await expectPressed(el, ['false', 'true']);
+
+    const tags = await categoryTags(el);
+    tags[0].click();
+    tags[1].click();
+    tags[1].dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'Enter',
+        bubbles: true,
+        composed: true,
+      })
+    );
     await expectPressed(el, ['false', 'true']);
   });
 });
