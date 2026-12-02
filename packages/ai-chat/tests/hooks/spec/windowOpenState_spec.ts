@@ -14,10 +14,12 @@ import {
 
 function setup(overrides: Partial<WindowOpenStateOptions> = {}) {
   const container = document.createElement('div');
-  const options = {
+  const options: WindowOpenStateOptions = {
     viewStateMainWindow: true,
     isHydrated: false,
     useCustomHostElement: false,
+    initialViewChangeComplete: true,
+    takeFocusOnPageLoad: true,
     requestFocus: jest.fn(),
     ...overrides,
   };
@@ -162,5 +164,79 @@ describe('WindowOpenState', () => {
     jest.runAllTimers();
     expect(options.requestFocus).toHaveBeenCalledTimes(2);
     controller.disconnect();
+  });
+
+  describe('page-load open', () => {
+    // The boot order: the shell mounts closed, the initial view change opens the window, then hydration finishes.
+    function bootOpen(takeFocusOnPageLoad: boolean) {
+      const { controller, options } = setup({
+        viewStateMainWindow: false,
+        initialViewChangeComplete: false,
+        takeFocusOnPageLoad,
+      });
+      controller.connect();
+      const opened = { ...options, viewStateMainWindow: true };
+      controller.update(opened);
+      controller.requestAutomaticFocus();
+      controller.update({ ...opened, initialViewChangeComplete: true });
+      const hydrated = {
+        ...opened,
+        initialViewChangeComplete: true,
+        isHydrated: true,
+      };
+      controller.update(hydrated);
+      jest.runAllTimers();
+      return { controller, options, hydrated };
+    }
+
+    it('takes no focus when the host turned it off, then focuses later changes', () => {
+      const { controller, options, hydrated } = bootOpen(false);
+      expect(options.requestFocus).not.toHaveBeenCalled();
+      controller.requestAutomaticFocus();
+      expect(options.requestFocus).toHaveBeenCalledTimes(1);
+      controller.update({ ...hydrated, viewStateMainWindow: false });
+      jest.mocked(options.requestFocus).mockClear();
+      jest.runAllTimers();
+      controller.update(hydrated);
+      expect(options.requestFocus).toHaveBeenCalledTimes(1);
+      controller.disconnect();
+    });
+
+    it('takes focus by default', () => {
+      const { controller, options } = bootOpen(true);
+      // The window opening, the panel request, and the hydration frame.
+      expect(options.requestFocus).toHaveBeenCalledTimes(3);
+      controller.disconnect();
+    });
+
+    it('covers a shell that mounts after the boot opened and hydrated the window', () => {
+      const { controller, options } = setup({
+        isHydrated: true,
+        takeFocusOnPageLoad: false,
+      });
+      controller.connect();
+      jest.runAllTimers();
+      expect(options.requestFocus).not.toHaveBeenCalled();
+      controller.requestAutomaticFocus();
+      expect(options.requestFocus).toHaveBeenCalledTimes(1);
+      controller.disconnect();
+    });
+
+    it('ends when the initial view change leaves the window closed', () => {
+      const { controller, options } = setup({
+        viewStateMainWindow: false,
+        initialViewChangeComplete: false,
+        takeFocusOnPageLoad: false,
+      });
+      controller.connect();
+      controller.update({ ...options, initialViewChangeComplete: true });
+      controller.update({
+        ...options,
+        initialViewChangeComplete: true,
+        viewStateMainWindow: true,
+      });
+      expect(options.requestFocus).toHaveBeenCalledTimes(1);
+      controller.disconnect();
+    });
   });
 });

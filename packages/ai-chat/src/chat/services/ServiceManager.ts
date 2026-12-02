@@ -63,7 +63,12 @@ class ServiceManager {
   /**
    * The current instance of the {@link App} component. This value is not set until app is mounted.
    */
-  appWindow: HasRequestFocus;
+  appWindow: HasRequestFocus & {
+    /**
+     * Requests focus for an automatic change. Skipped during the page-load open when the host turned that focus off.
+     */
+    requestAutomaticFocus: () => void;
+  };
 
   /**
    * The current instance of the Input component. This value is not set until the input is mounted.

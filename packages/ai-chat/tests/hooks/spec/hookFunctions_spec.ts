@@ -61,11 +61,8 @@ describe('plain hook functions', () => {
     expect(getDerivedState(options, 'other.example').showDisclaimer).toBe(true);
   });
 
-  it('focuses the highest-priority open panel and respects disabled auto focus', () => {
-    const iframePanel = { requestFocus: jest.fn() };
-    const input = { requestFocus: jest.fn() };
-    const options: FocusManagerOptions = {
-      shouldAutoFocus: true,
+  function focusOptions(): FocusManagerOptions {
+    return {
       catastrophicErrorPanelIsOpen: false,
       showDisclaimer: false,
       iFramePanelIsOpen: true,
@@ -74,19 +71,22 @@ describe('plain hook functions', () => {
       responsePanelIsOpen: false,
       catastrophicErrorPanel: null,
       disclaimer: null,
-      iframePanel,
+      iframePanel: { requestFocus: jest.fn() },
       viewSourcePanel: null,
       customPanel: null,
       responsePanel: null,
-      input,
+      input: { requestFocus: jest.fn() },
     };
+  }
+
+  it('focuses the highest-priority open panel', () => {
+    const options = focusOptions();
+    const { iframePanel, input } = options;
     requestFocus(options);
     expect(iframePanel.requestFocus).toHaveBeenCalledTimes(1);
     expect(input.requestFocus).not.toHaveBeenCalled();
     requestFocus({ ...options, iFramePanelIsOpen: false });
     expect(input.requestFocus).toHaveBeenCalledTimes(1);
-    requestFocus({ ...options, shouldAutoFocus: false });
-    expect(iframePanel.requestFocus).toHaveBeenCalledTimes(1);
     const catastrophicErrorPanel = { requestFocus: jest.fn() };
     requestFocus({
       ...options,

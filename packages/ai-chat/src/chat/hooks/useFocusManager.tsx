@@ -13,7 +13,6 @@ import { requestFocus as requestFocusForTargets } from '../utils/focusManager';
 import type { HasRequestFocus } from '../../types/utilities/HasRequestFocus';
 
 interface UseFocusManagerProps {
-  shouldAutoFocus: boolean;
   catastrophicErrorPanelIsOpen: boolean;
   showDisclaimer: boolean;
   iFramePanelIsOpen: boolean;
@@ -34,7 +33,6 @@ interface UseFocusManagerProps {
  * Homescreen now uses the same input field as messages, so no special focus handling needed
  */
 export function useFocusManager({
-  shouldAutoFocus,
   catastrophicErrorPanelIsOpen,
   showDisclaimer,
   iFramePanelIsOpen,
@@ -51,7 +49,6 @@ export function useFocusManager({
 }: UseFocusManagerProps) {
   const requestFocus = useCallback(() => {
     requestFocusForTargets({
-      shouldAutoFocus,
       catastrophicErrorPanelIsOpen,
       showDisclaimer,
       iFramePanelIsOpen,
@@ -77,7 +74,6 @@ export function useFocusManager({
     inputRef,
     responsePanelIsOpen,
     responsePanelRef,
-    shouldAutoFocus,
     showDisclaimer,
     viewSourcePanelIsOpen,
     viewSourcePanelRef,

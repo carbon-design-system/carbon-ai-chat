@@ -146,6 +146,10 @@ const selectPublicConfig = (state: AppState) => state.config.public;
 const selectPersistedToBrowserStorage = (state: AppState) =>
   state.persistedToBrowserStorage;
 const selectIsHydrated = (state: AppState) => state.isHydrated;
+const selectInitialViewChangeComplete = (state: AppState) =>
+  state.initialViewChangeComplete;
+const selectTakeFocusOnPageLoad = (state: AppState) =>
+  state.config.public.shouldTakeFocusIfOpensAutomatically ?? true;
 const selectAssistantMessageState = (state: AppState) =>
   state.assistantMessageState;
 const selectIsHydratingCounter = (state: PublicChatState) =>
@@ -184,6 +188,27 @@ interface AppShellProps extends HasServiceManager {
 }
 
 /**
+ * Wraps a focus request so it runs only while the main window is open.
+ */
+function whenMainWindowOpen(
+  serviceManager: HasServiceManager['serviceManager'],
+  request: () => void
+) {
+  return () => {
+    try {
+      if (
+        serviceManager.store.getState().persistedToBrowserStorage.viewState
+          .mainWindow
+      ) {
+        request();
+      }
+    } catch (error) {
+      consoleError('An error occurred in App.requestFocus', error);
+    }
+  };
+}
+
+/**
  * The store-driven application shell. This is the heavy, memoized boundary of
  * the chat: it must depend only on `serviceManager`, store-derived values (via
  * `useSelector`), and stable derived signals. It must never receive raw host
@@ -208,6 +233,10 @@ function AppShell({
     selectPersistedToBrowserStorage
   );
   const isHydrated = useSelector(selectIsHydrated);
+  const initialViewChangeComplete = useSelector(
+    selectInitialViewChangeComplete
+  );
+  const takeFocusOnPageLoad = useSelector(selectTakeFocusOnPageLoad);
   const assistantMessageState = useSelector(selectAssistantMessageState);
   const isHydratingCounter = useStateAccessSelector(
     serviceManager.instance.state,
@@ -371,21 +400,18 @@ function AppShell({
   }, []);
 
   // Use window open state hook
-  const { open, closing, widgetContainerRef } = useWindowOpenState({
-    viewStateMainWindow: viewState.mainWindow,
-    isHydrated,
-    useCustomHostElement,
-    requestFocus: requestFocusCallback,
-  });
-
-  // Auto-focus is based on config only - no dynamic toggling to avoid
-  // interrupting screen reader announcements when messages arrive
-  const shouldAutoFocus =
-    publicConfig.shouldTakeFocusIfOpensAutomatically ?? true;
+  const { open, closing, widgetContainerRef, requestAutomaticFocus } =
+    useWindowOpenState({
+      viewStateMainWindow: viewState.mainWindow,
+      isHydrated,
+      useCustomHostElement,
+      initialViewChangeComplete,
+      takeFocusOnPageLoad,
+      requestFocus: requestFocusCallback,
+    });
 
   // Focus manager - provides requestFocus function
   const requestFocus = useFocusManager({
-    shouldAutoFocus,
     catastrophicErrorPanelIsOpen,
     showDisclaimer,
     iFramePanelIsOpen: iFramePanelState.isOpen,
@@ -593,7 +619,7 @@ function AppShell({
     onPanelOpenEnd,
     onPanelCloseStart,
     onPanelCloseEnd,
-  } = usePanelCallbacks({ requestFocus });
+  } = usePanelCallbacks({ requestFocus: requestAutomaticFocus });
 
   const customHeaderPresent = useWriteableElementPresence(
     WriteableElementName.CUSTOM_HEADER,
@@ -707,19 +733,15 @@ function AppShell({
   });
 
   useOnMount(() => {
-    function requestFocusWrapper() {
-      try {
-        const { persistedToBrowserStorage: persisted } =
-          serviceManager.store.getState();
-        const { viewState: storeViewState } = persisted;
-        if (storeViewState.mainWindow) {
-          mainWindowRef.current?.requestFocus();
-        }
-      } catch (error) {
-        consoleError('An error occurred in App.requestFocus', error);
-      }
-    }
-    serviceManager.appWindow = { requestFocus: requestFocusWrapper };
+    serviceManager.appWindow = {
+      requestFocus: whenMainWindowOpen(serviceManager, () =>
+        mainWindowRef.current?.requestFocus()
+      ),
+      requestAutomaticFocus: whenMainWindowOpen(
+        serviceManager,
+        requestAutomaticFocus
+      ),
+    };
   });
 
   const handleBoundaryError = useCallback(

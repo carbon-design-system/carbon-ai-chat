@@ -13,7 +13,6 @@ import { consoleError } from './miscUtils';
 import type { HasRequestFocus } from '../../types/utilities/HasRequestFocus';
 
 export interface FocusManagerOptions {
-  shouldAutoFocus: boolean;
   catastrophicErrorPanelIsOpen: boolean;
   showDisclaimer: boolean;
   iFramePanelIsOpen: boolean;
@@ -31,7 +30,7 @@ export interface FocusManagerOptions {
 
 export function requestFocus(options: FocusManagerOptions): void {
   try {
-    if (!options.shouldAutoFocus || IS_MOBILE) {
+    if (IS_MOBILE) {
       return;
     }
     if (options.catastrophicErrorPanelIsOpen) {

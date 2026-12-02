@@ -7,8 +7,12 @@
  *  @license
  */
 
-import { act, waitFor } from '@testing-library/react';
+import React from 'react';
+import { act, render, waitFor } from '@testing-library/react';
+import { ChatContainer } from '../../../src/react/ChatContainer';
+import type { PublicConfig } from '../../../src/types/config/PublicConfig';
 import type { ChatInstance } from '../../../src/types/instance/ChatInstance';
+import { ViewType } from '../../../src/types/instance/apiTypes';
 import { getDeepActiveElement } from '../../../src/chat/utils/domUtils';
 import {
   createBaseConfig,
@@ -31,33 +35,140 @@ interface ErrorPanelChat {
   said: string[];
 }
 
-async function bootChat(): Promise<ErrorPanelChat> {
-  const config = createBaseConfig();
-  config.openChatByDefault = true;
-  const instance = await renderChatAndGetInstance(config);
+async function bootChat(config: PublicConfig = {}): Promise<ErrorPanelChat> {
+  const instance = await renderChatAndGetInstance({
+    ...createBaseConfig(),
+    openChatByDefault: true,
+    ...config,
+  });
   const root = getChatShadowRoot();
-  const input = root.querySelector<HTMLElement>('[data-testid="input_field"]');
-  expect(input).toBeTruthy();
+  const input = getInput(root);
   input.focus();
   await waitFor(() => expect(getDeepActiveElement()).toBe(input));
+  return { instance, root, input, said: listen(root) };
+}
 
-  const said: string[] = [];
-  root
-    .querySelectorAll<HTMLElement>('.cds-aichat--aria-announcer [aria-live]')
-    .forEach((region) => {
-      new MutationObserver(() => {
-        const text = region.textContent?.trim();
-        if (text) {
-          said.push(`${region.getAttribute('aria-live')}: ${text}`);
-        }
-      }).observe(region, {
-        childList: true,
-        characterData: true,
-        subtree: true,
-      });
+interface PageLoadChat {
+  instance: ChatInstance;
+  root: ShadowRoot;
+  said: string[];
+}
+
+/**
+ * Boots the chat the way a host page does, so `beforeRender` runs before the shell renders. Resolves once the initial
+ * view change is done, an open window has hydrated, and the focus work after it has run.
+ */
+async function bootChatOnPageLoad(
+  config: PublicConfig,
+  beforeRender?: (instance: ChatInstance) => void
+): Promise<PageLoadChat> {
+  let instance: ChatInstance | null = null;
+  let said: string[] = [];
+  render(
+    React.createElement(ChatContainer, {
+      ...createBaseConfig(),
+      ...config,
+      onBeforeRender: (chatInstance: ChatInstance) => {
+        instance = chatInstance;
+        said = listen(getChatShadowRoot());
+        beforeRender?.(chatInstance);
+      },
+    })
+  );
+  await waitFor(
+    () => {
+      const state = instance?.serviceManager.store.getState();
+      expect(state?.initialViewChangeComplete).toBe(true);
+      expect(
+        state.isHydrated ||
+          !state.persistedToBrowserStorage.viewState.mainWindow
+      ).toBe(true);
+    },
+    { timeout: 5000 }
+  );
+  await settle();
+  return { instance, root: getChatShadowRoot(), said };
+}
+
+/** Gives pending animation frames and panel animation fallbacks time to run. */
+async function settle() {
+  await act(async () => {
+    await new Promise((resolve) => {
+      setTimeout(resolve, 600);
     });
+  });
+}
 
-  return { instance, root, input, said };
+function getInput(root: ShadowRoot): HTMLElement {
+  const input = root.querySelector<HTMLElement>('[data-testid="input_field"]');
+  expect(input).toBeTruthy();
+  return input;
+}
+
+/**
+ * Records every text written to the chat's live regions, prefixed with its politeness. Watches the whole root, so it
+ * also hears regions that render after it starts.
+ */
+function listen(root: ShadowRoot): string[] {
+  const said: string[] = [];
+  new MutationObserver((records) => {
+    const regions = new Set<Element>();
+    records.forEach(({ target }) => {
+      const element = target instanceof Element ? target : target.parentElement;
+      const region = element?.closest(
+        '.cds-aichat--aria-announcer [aria-live]'
+      );
+      if (region) {
+        regions.add(region);
+      }
+    });
+    regions.forEach((region) => {
+      const text = region.textContent?.trim();
+      if (text) {
+        said.push(`${region.getAttribute('aria-live')}: ${text}`);
+      }
+    });
+  }).observe(root, { childList: true, characterData: true, subtree: true });
+  return said;
+}
+
+function openErrorPanel(instance: ChatInstance, hideRetryButton = false) {
+  instance.updateCatastrophicErrorPanel({
+    isOpen: true,
+    title: TITLE,
+    bodyText: BODY,
+    hideRetryButton,
+  });
+}
+
+function getRetry(root: ShadowRoot): Element {
+  return errorPanel(root).querySelector(
+    '.cds-aichat--catastrophic-error__restart-button'
+  );
+}
+
+function getHeading(root: ShadowRoot): Element {
+  return errorPanel(root).querySelector(
+    '.cds-aichat--catastrophic-error__error-heading'
+  );
+}
+
+/** Sending the welcome request focuses the input on its own, outside the focus rules these tests cover. */
+function withoutWelcome(config: PublicConfig): PublicConfig {
+  return {
+    ...config,
+    messaging: { ...createBaseConfig().messaging, skipWelcome: true },
+  };
+}
+
+/** A control on the host page, outside the chat. */
+function focusPageButton(): HTMLButtonElement {
+  const button = document.createElement('button');
+  button.textContent = 'Page control';
+  document.body.appendChild(button);
+  button.focus();
+  expect(document.activeElement).toBe(button);
+  return button;
 }
 
 function errorPanel(root: ShadowRoot): HTMLElement {
@@ -93,65 +204,131 @@ describe('catastrophic error panel focus and announcement', () => {
     setupAfterEach();
   });
 
-  it('moves focus to Retry on open and back to the covered control on close', async () => {
-    const { instance, root, input } = await bootChat();
+  describe.each([true, false])(
+    'after the chat opens, with shouldTakeFocusIfOpensAutomatically %s',
+    (shouldTakeFocusIfOpensAutomatically) => {
+      it('moves focus to Retry on open and back to the covered control on close', async () => {
+        const { instance, root, input } = await bootChat({
+          shouldTakeFocusIfOpensAutomatically,
+        });
 
-    act(() => {
-      instance.updateCatastrophicErrorPanel({
-        isOpen: true,
-        title: TITLE,
-        bodyText: BODY,
+        act(() => openErrorPanel(instance));
+
+        await waitFor(() =>
+          expect(isInside(getRetry(root), getDeepActiveElement())).toBe(true)
+        );
+
+        act(() => {
+          instance.updateCatastrophicErrorPanel({ isOpen: false });
+        });
+
+        await waitFor(() => expect(getDeepActiveElement()).toBe(input));
       });
-    });
 
-    const retry = await waitFor(() => {
-      const button = errorPanel(root).querySelector(
-        '.cds-aichat--catastrophic-error__restart-button'
+      it('moves focus to the heading when the retry button is hidden', async () => {
+        const { instance, root } = await bootChat({
+          shouldTakeFocusIfOpensAutomatically,
+        });
+
+        act(() => openErrorPanel(instance, true));
+
+        await waitFor(() =>
+          expect(getDeepActiveElement()).toBe(getHeading(root))
+        );
+      });
+
+      it('moves focus to the open error panel when the user opens the chat', async () => {
+        const { instance, root } = await bootChatOnPageLoad({
+          openChatByDefault: false,
+          shouldTakeFocusIfOpensAutomatically,
+        });
+        act(() => openErrorPanel(instance));
+        await settle();
+        focusPageButton();
+
+        await act(async () => {
+          await instance.changeView(ViewType.MAIN_WINDOW);
+        });
+
+        await waitFor(() =>
+          expect(isInside(getRetry(root), getDeepActiveElement())).toBe(true)
+        );
+      });
+
+      it('moves focus to the input when the user opens the chat', async () => {
+        const { instance, root } = await bootChatOnPageLoad(
+          withoutWelcome({
+            openChatByDefault: false,
+            shouldTakeFocusIfOpensAutomatically,
+          })
+        );
+        focusPageButton();
+
+        await act(async () => {
+          await instance.changeView(ViewType.MAIN_WINDOW);
+        });
+
+        await waitFor(() =>
+          expect(getDeepActiveElement()).toBe(getInput(root))
+        );
+      });
+    }
+  );
+
+  describe('when the chat opens on page load', () => {
+    it('leaves focus alone with the error panel already open when the host turned focus off', async () => {
+      const button = focusPageButton();
+      const { root } = await bootChatOnPageLoad(
+        withoutWelcome({
+          openChatByDefault: true,
+          shouldTakeFocusIfOpensAutomatically: false,
+        }),
+        (instance) => openErrorPanel(instance)
       );
-      expect(button).toBeTruthy();
-      expect(isInside(button, getDeepActiveElement())).toBe(true);
-      return button;
-    });
-    expect(retry).toBeTruthy();
 
-    act(() => {
-      instance.updateCatastrophicErrorPanel({ isOpen: false });
+      expect(getRetry(root)).toBeTruthy();
+      expect(getDeepActiveElement()).toBe(button);
     });
 
-    await waitFor(() => expect(getDeepActiveElement()).toBe(input));
-  });
-
-  it('moves focus to the heading when the retry button is hidden', async () => {
-    const { instance, root } = await bootChat();
-
-    act(() => {
-      instance.updateCatastrophicErrorPanel({
-        isOpen: true,
-        title: TITLE,
-        bodyText: BODY,
-        hideRetryButton: true,
+    it('leaves focus alone with the error panel opening during hydration when the host turned focus off', async () => {
+      const button = focusPageButton();
+      const { root, said } = await bootChatOnPageLoad({
+        openChatByDefault: true,
+        shouldTakeFocusIfOpensAutomatically: false,
+        messaging: {
+          ...withoutWelcome({}).messaging,
+          customLoadHistory: async (instance) => {
+            // Open the panel once the shell shows, so it opens inside the first open.
+            await waitFor(() => expect(getChatShadowRoot()).toBeTruthy());
+            await waitFor(() =>
+              expect(errorPanel(getChatShadowRoot())).toBeTruthy()
+            );
+            openErrorPanel(instance);
+            return [];
+          },
+        },
       });
+
+      expect(getRetry(root)).toBeTruthy();
+      expect(getDeepActiveElement()).toBe(button);
+      expect(said).toContain(`assertive: ${SPOKEN}`);
     });
 
-    await waitFor(() =>
-      expect(getDeepActiveElement()).toBe(
-        errorPanel(root).querySelector(
-          '.cds-aichat--catastrophic-error__error-heading'
-        )
-      )
-    );
+    it('moves focus to Retry by default', async () => {
+      focusPageButton();
+      const { root } = await bootChatOnPageLoad(
+        { openChatByDefault: true },
+        (instance) => openErrorPanel(instance)
+      );
+
+      expect(isInside(getRetry(root), getDeepActiveElement())).toBe(true);
+    });
   });
 
   it('announces the rendered title and body once, assertively', async () => {
     const { instance, said } = await bootChat();
 
-    act(() => {
-      instance.updateCatastrophicErrorPanel({
-        isOpen: true,
-        title: TITLE,
-        bodyText: BODY,
-      });
-    });
+    act(() => openErrorPanel(instance));
 
     await waitFor(() => expect(said).toContain(`assertive: ${SPOKEN}`));
     // Give any second announcement time to land before counting.
