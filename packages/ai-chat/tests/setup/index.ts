@@ -23,31 +23,6 @@ function installDomMocks() {
   // Mock CSS template literal functions
   (global as any).__CSS_TAG_SYMBOL__ = Symbol('css-tag');
 
-  // Mock CSS functions that might not be available in test environment
-  if (!global.CSSStyleSheet) {
-    (global as any).CSSStyleSheet = class {
-      replaceSync() {}
-      insertRule() {
-        return 0;
-      }
-      deleteRule() {}
-    };
-  }
-
-  // A DOM shim may expose ElementInternals without the form methods Carbon
-  // calls on construction.
-  if (typeof ElementInternals !== 'undefined') {
-    for (const method of ['setFormValue', 'setValidity'] as const) {
-      if (typeof ElementInternals.prototype[method] !== 'function') {
-        Object.defineProperty(ElementInternals.prototype, method, {
-          configurable: true,
-          writable: true,
-          value: vi.fn(),
-        });
-      }
-    }
-  }
-
   // happy-dom has no attachInternals, and Carbon's form-associated elements
   // (cds-dropdown, for one) call it on construction. Give them an inert
   // internals object with the members Carbon reads.
@@ -69,7 +44,8 @@ function installDomMocks() {
     });
   }
 
-  // Mock window.matchMedia since it's not available in jsdom
+  // Pin window.matchMedia to no match, so no media query depends on
+  // happy-dom's window size or settings.
   Object.defineProperty(window, 'matchMedia', {
     writable: true,
     value: vi.fn().mockImplementation((query: string) => ({
@@ -84,14 +60,14 @@ function installDomMocks() {
     })),
   });
 
-  // Mock document.execCommand since it's not available in jsdom but is used
-  // internally by ProseMirror (e.g. safariShadowSelectionRange)
+  // Mock document.execCommand since happy-dom doesn't have it but ProseMirror
+  // calls it internally (e.g. safariShadowSelectionRange)
   if (!document.execCommand) {
     document.execCommand = vi.fn().mockReturnValue(false);
   }
 
-  // Mock elementFromPoint since it's not available in jsdom but is used
-  // internally by ProseMirror/Tiptap (posAtCoords -> root.elementFromPoint).
+  // Mock elementFromPoint where happy-dom lacks it (on ShadowRoot), since
+  // ProseMirror/Tiptap call it internally (posAtCoords -> root.elementFromPoint).
   // Tiptap's placeholder extension viewport tracking (@tiptap/extensions >= 3.27)
   // calls this on editor mount; the editor lives in a shadow root, so patch both
   // Document and ShadowRoot. Returning null mirrors the real "no element at point"
@@ -108,69 +84,8 @@ function installDomMocks() {
       .mockReturnValue(null);
   }
 
-  // Carbon v12's toggletip scrolls its button into view after each update,
-  // and a DOM shim may have no layout to scroll.
-  if (!Element.prototype.scrollIntoView) {
-    Element.prototype.scrollIntoView = vi.fn();
-  }
-
-  // `cds-aichat-custom-element` appends its hide-sheet to the shadow root's
-  // `adoptedStyleSheets`, which jsdom's ShadowRoot does not implement, so
-  // connecting that element would throw before anything renders.
-  const adoptedSheets = new WeakMap<ShadowRoot, unknown[]>();
-  if (!('adoptedStyleSheets' in ShadowRoot.prototype)) {
-    Object.defineProperty(ShadowRoot.prototype, 'adoptedStyleSheets', {
-      configurable: true,
-      get(this: ShadowRoot) {
-        return adoptedSheets.get(this) ?? [];
-      },
-      set(this: ShadowRoot, sheets: unknown[]) {
-        adoptedSheets.set(this, sheets);
-      },
-    });
-  }
-
-  // nwsapi, jsdom's selector engine, takes any node with an `element` property
-  // for a pseudo-element event and reads its `type`, so matching a `::before`
-  // or `::after` rule against it throws. `cds-aichat-container` has an internal
-  // `element` property, and Carbon v12's floating-ui reads the computed style
-  // of its ancestors. Hide the property from nwsapi for the length of the call.
-  if (navigator.userAgent.includes('jsdom')) {
-    const computedStyle = window.getComputedStyle;
-    window.getComputedStyle = function (
-      this: Window,
-      element: Element,
-      pseudoElement?: string | null
-    ) {
-      const hidden: Node[] = [];
-      for (
-        let node: Node | null = element;
-        node;
-        node = node.parentNode ?? (node as ShadowRoot).host ?? null
-      ) {
-        if (
-          (node as { element?: unknown }).element &&
-          !Object.prototype.hasOwnProperty.call(node, 'element')
-        ) {
-          Object.defineProperty(node, 'element', {
-            configurable: true,
-            value: undefined,
-          });
-          hidden.push(node);
-        }
-      }
-      try {
-        return computedStyle.call(this, element, pseudoElement);
-      } finally {
-        hidden.forEach(
-          (node) => delete (node as { element?: unknown }).element
-        );
-      }
-    } as typeof window.getComputedStyle;
-  }
-
-  // happy-dom 21 has no `assignedSlot`, which jsdom and browsers give every
-  // element and text node. Return the open shadow root's slot that lists the
+  // happy-dom 21 has no `assignedSlot`, which browsers give every element
+  // and text node. Return the open shadow root's slot that lists the
   // node among its assigned nodes, as the DOM standard defines it.
   for (const prototype of [Element.prototype, Text.prototype]) {
     if (!('assignedSlot' in prototype)) {
@@ -262,8 +177,8 @@ function installHappyDomEventShims() {
   }
 
   // happy-dom 21 does not retarget an event's target out of shadow roots: a
-  // listener outside a shadow tree sees the node inside it, where browsers and
-  // jsdom give the host in the listener's own tree. React's delegated handlers
+  // listener outside a shadow tree sees the node inside it, where browsers give
+  // the host in the listener's own tree. React's delegated handlers
   // then find no component for a click inside a Carbon element's shadow root.
   // Retarget against the current target, as the DOM standard does. After
   // dispatch it returns the original target; browsers clear a shadow-tree
@@ -403,8 +318,8 @@ if (typeof window !== 'undefined') {
 };
 
 // Vitest turns off happy-dom's error capturing, so an exception thrown by an
-// event listener or timer escapes to its caller. jsdom and browsers report it
-// as a window `error` event and keep dispatching. Restore that behavior.
+// event listener or timer escapes to its caller. Browsers report it as a
+// window `error` event and keep dispatching. Restore that behavior.
 const happyDOM = (globalThis as any).happyDOM;
 if (happyDOM?.settings) {
   happyDOM.settings.disableErrorCapturing = false;

@@ -59,7 +59,7 @@ Read [contract-manifest.md](contract-manifest.md) when you add, change, or remov
 | `src/sdk/**`, `tests/**` | `node` | Node, with no DOM. This shows the engine runs without a view |
 | any other file under `src/` | `happy-dom` | happy-dom |
 
-`.contract` in a name doesn't change the project. Write DOM tests for happy-dom. If a test fails there, adapt it first, keeping the same behavior covered and assertions no weaker. Only a test that needs a DOM behavior happy-dom lacks falls back to jsdom: add `// @vitest-environment jsdom` with a one-line comment naming the behavior.
+`.contract` in a name doesn't change the project. Write DOM tests for happy-dom. If a test fails there, adapt it first, keeping the same behavior covered and assertions no weaker. For a DOM behavior happy-dom lacks, add a standard shim to [the setup file](../tests/setup/index.ts) or write a browser test.
 
 Under `src/sdk/`, add `// @vitest-environment happy-dom` only to prove the SDK leaves a browser API alone, such as storage or cookies, and say so in a comment. Any other test there that needs a DOM belongs in `src/chat/__tests__/`.
 
