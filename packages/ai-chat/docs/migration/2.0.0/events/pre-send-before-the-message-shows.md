@@ -39,7 +39,7 @@ Most hosts get no warning: the code still compiles and runs. A handler that chan
 
 - Nothing shows, and nothing is announced.
 - The home screen and the response panel stay as they were.
-- Pending structured data stays in the input. Text the user typed stays cleared.
+- Pending structured data stays in the input. A canceled send clears the typed text; attachments stay.
 - A chat that hasn't loaded doesn't start loading. The next time the chat opens, it loads and asks for the welcome message as usual.
 - `send` doesn't fire, and `customSendMessage` isn't called.
 - The send resolves with no error.

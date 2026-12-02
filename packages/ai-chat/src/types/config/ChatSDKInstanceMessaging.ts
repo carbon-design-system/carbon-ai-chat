@@ -47,7 +47,8 @@ export interface ChatSDKInstanceMessaging {
    * - When the turn is stopped or canceled before it finishes, or when the conversation restarts
    *   while the message waits in the queue or runs.
    * - When a `pre:send` handler sets `cancel`, or the conversation restarts while the handlers run.
-   *   Nothing shows, the chat doesn't start loading, and `customSendMessage` isn't called.
+   *   Nothing shows, the chat doesn't start loading, and `customSendMessage` isn't called. A
+   *   canceled send clears the typed text; attachments stay.
    *
    * **When the promise rejects:**
    * - When `customSendMessage` throws or rejects, the turn times out

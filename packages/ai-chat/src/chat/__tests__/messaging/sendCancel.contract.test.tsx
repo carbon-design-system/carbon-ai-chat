@@ -237,7 +237,7 @@ describe('a send that pre:send cancels', () => {
   });
 
   // @covers event.pre:send instance.messaging.send
-  it('from the input leaves the input empty and shows nothing', async () => {
+  it('from the input clears the typed text, keeps the attachment, and shows nothing', async () => {
     const backend = fakeBackend({ autoResolve: true });
     const mount = await contractChat({
       openChatByDefault: true,
@@ -245,14 +245,27 @@ describe('a send that pre:send cancels', () => {
         skipWelcome: true,
         customSendMessage: backend.customSendMessage,
       },
+      upload: { onFileUpload: async () => RATING },
     });
     const { instance } = mount;
     await waitFor(() => expect(instance.state.get().status).toBe('ready'));
+    let attached: { id: string };
+    await act(async () => {
+      attached = await instance.messaging.addFile(
+        new File(['owned'], 'kept.txt', { type: 'text/plain' })
+      );
+    });
+    await waitFor(() =>
+      expect(instance.state.get().hasInFlightUploads).toBe(false)
+    );
     cancelSendsOf(instance, 'typed then canceled');
     await typeText('typed then canceled');
     await click(getByTestId(PageObjectId.INPUT_SEND));
     await pause(DELIVERY_WINDOW);
     expect(inputField().value).toBe('');
+    expect(instance.state.get().pendingUploads.map(({ id }) => id)).toEqual([
+      attached.id,
+    ]);
     expect(instance.state.get().messages).toEqual([]);
     expect(mainPanelText()).not.toContain('typed then canceled');
     expect(backend.requests).toHaveLength(0);

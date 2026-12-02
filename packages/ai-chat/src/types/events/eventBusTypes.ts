@@ -463,8 +463,8 @@ export interface BusEventPreSend extends BusEvent {
   /**
    * Set to `true` to stop the send. Nothing shows, the chat doesn't start loading or close the home screen, pending
    * structured data stays in the input, and `customSendMessage` isn't called. {@link BusEventType.SEND} doesn't fire,
-   * and the send resolves. Text the user typed stays cleared from the input. You can set this after an `await`, such
-   * as after a check on your server.
+   * and the send resolves. A canceled send clears the typed text; attachments stay. You can set this after an
+   * `await`, such as after a check on your server.
    */
   cancel?: boolean;
 }
