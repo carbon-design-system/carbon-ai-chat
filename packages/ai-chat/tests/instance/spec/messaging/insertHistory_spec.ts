@@ -32,16 +32,42 @@ import type { LocalMessageItem } from '../../../../src/types/messaging/LocalMess
 
 async function expectRequestSender(text: string, sender: string) {
   await waitFor(() => {
-    const message = Array.from(
+    const messages = Array.from(
       getChatShadowRoot().querySelectorAll('.cds-aichat--message--request')
-    ).find((element) =>
+    );
+    const index = messages.findIndex((element) =>
       element
         .querySelector('cds-aichat-markdown')
         ?.shadowRoot?.textContent.includes(text)
     );
-    expect(
-      message?.querySelector('.cds-aichat--message__label').textContent
-    ).toMatch(new RegExp(`^${sender} `));
+    expect(index).toBeGreaterThanOrEqual(0);
+    const message = messages[index];
+    let byline = message.querySelector('cds-aichat-message-byline') as any;
+    if (!byline) {
+      const isNamed = message.classList.contains(
+        'cds-aichat--message--named-request'
+      );
+      const prevMessage = index > 0 ? messages[index - 1] : null;
+      const prevIsNamed = prevMessage?.classList.contains(
+        'cds-aichat--message--named-request'
+      );
+      if (!isNamed && prevMessage && !prevIsNamed) {
+        for (let i = index - 1; i >= 0; i--) {
+          const prev = messages[i].querySelector(
+            'cds-aichat-message-byline'
+          ) as any;
+          if (prev) {
+            byline = prev;
+            break;
+          }
+        }
+      }
+    }
+    expect(byline).toBeTruthy();
+    const labelText =
+      byline?.shadowRoot?.querySelector('.cds-aichat-message-byline__label')
+        ?.textContent ?? '';
+    expect(labelText).toMatch(new RegExp(`^${sender} `));
   });
 }
 
