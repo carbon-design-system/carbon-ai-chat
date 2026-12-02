@@ -25,7 +25,7 @@ const selectEntries = (snapshot: ExtensionHostsSnapshot) => snapshot.lightDom;
 
 /**
  * Renders the React content that editor tokens and node views place in the
- * page's light DOM through `renderInLightDom`. The host service creates each
+ * container's light DOM through `renderInLightDom`. The host service creates each
  * slot and host; this places the caller's React node in its host.
  */
 function LightDomPortalsContainer({ hosts }: LightDomPortalsContainerProps) {

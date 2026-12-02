@@ -71,7 +71,7 @@ When generating React code, include Carbon SCSS imports in a project-level SCSS 
 tiles, tables, modals, etc.). Without this, all Carbon components render completely unstyled:
 
 ```scss
-@use "@carbon/react";
+@use '@carbon/react';
 ```
 
 **Token namespaces (optional)** — only needed if your custom SCSS uses Carbon tokens. These
@@ -79,30 +79,30 @@ enable `$spacing-*`, `$text-primary`, type mixins, breakpoint helpers, etc. in y
 without a namespace prefix:
 
 ```scss
-@use "@carbon/react/scss/spacing" as *; // only if using $spacing-* tokens
-@use "@carbon/react/scss/theme" as *; // only if using $text-*, $background, etc.
-@use "@carbon/react/scss/type" as *; // only if using type mixins
-@use "@carbon/react/scss/breakpoint" as *; // only if using breakpoint helpers
+@use '@carbon/react/scss/spacing' as *; // only if using $spacing-* tokens
+@use '@carbon/react/scss/theme' as *; // only if using $text-*, $background, etc.
+@use '@carbon/react/scss/type' as *; // only if using type mixins
+@use '@carbon/react/scss/breakpoint' as *; // only if using breakpoint helpers
 ```
 
 **Minimal baseline (components only, no custom SCSS):**
 
 ```scss
 // Component styles — required for Carbon components to render correctly
-@use "@carbon/react";
+@use '@carbon/react';
 ```
 
 **Full baseline (with token imports for custom SCSS):**
 
 ```scss
 // Token namespaces — optional, only if using these tokens in custom styles
-@use "@carbon/react/scss/spacing" as *;
-@use "@carbon/react/scss/theme" as *;
-@use "@carbon/react/scss/type" as *;
-@use "@carbon/react/scss/breakpoint" as *;
+@use '@carbon/react/scss/spacing' as *;
+@use '@carbon/react/scss/theme' as *;
+@use '@carbon/react/scss/type' as *;
+@use '@carbon/react/scss/breakpoint' as *;
 
 // Component styles — required
-@use "@carbon/react";
+@use '@carbon/react';
 
 // Your custom styles below
 ```
@@ -123,8 +123,8 @@ Import the SCSS file in the app entry module **before** any component imports:
 
 ```js
 // src/main.jsx or src/index.jsx
-import "./styles.scss"; // ← Carbon SCSS tokens — must come first
-import App from "./App";
+import './styles.scss'; // ← Carbon SCSS tokens — must come first
+import App from './App';
 ```
 
 The SCSS file may be named `styles.scss`, `App.scss`, or any project-consistent name.
@@ -134,7 +134,7 @@ What matters is consistency and that the import precedes component imports.
 
 ```js
 // ❌ Wrong — CSS file bypasses SCSS token resolution; not aligned with design system guidance
-import "@carbon/styles/css/styles.css";
+import '@carbon/styles/css/styles.css';
 ```
 
 ### IBM Plex font and typography
@@ -169,7 +169,7 @@ IBM-hosted CDN exclusively:
 
 ```css
 /* ❌ Wrong — @import from Google Fonts is not permitted */
-@import url("https://fonts.googleapis.com/css2?family=IBM+Plex...");
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex...');
 ```
 
 Apply typography via semantic HTML tags (`h1`, `h2`, `h3`, `p`) with Carbon type tokens or classes.
@@ -189,7 +189,7 @@ Apply typography via semantic HTML tags (`h1`, `h2`, `h3`, `p`) with Carbon type
 
 ```jsx
 // ❌ Wrong — token strings do NOT resolve at runtime
-<Component style={{ margin: "$spacing-05" }} />
+<Component style={{ margin: '$spacing-05' }} />
 ```
 
 ```jsx
@@ -208,26 +208,26 @@ When the target framework is **Web Components**, prefer a minimal import strateg
 1. **Minimal baseline (always first)**
 
 ```scss
-@use "@carbon/styles/scss/reset";
-@use "@carbon/styles/scss/type";
+@use '@carbon/styles/scss/reset';
+@use '@carbon/styles/scss/type';
 ```
 
 2. **Add grid only when layout utilities are needed**
 
 ```scss
-@use "@carbon/styles/scss/reset";
-@use "@carbon/styles/scss/type";
-@use "@carbon/styles/scss/grid";
+@use '@carbon/styles/scss/reset';
+@use '@carbon/styles/scss/type';
+@use '@carbon/styles/scss/grid';
 ```
 
 3. **Add theme wiring only when explicitly required**
 
 ```scss
-@use "@carbon/styles/scss/reset";
-@use "@carbon/styles/scss/theme";
-@use "@carbon/styles/scss/themes";
-@use "@carbon/styles/scss/type";
-@use "@carbon/styles/scss/grid";
+@use '@carbon/styles/scss/reset';
+@use '@carbon/styles/scss/theme';
+@use '@carbon/styles/scss/themes';
+@use '@carbon/styles/scss/type';
+@use '@carbon/styles/scss/grid';
 ```
 
 ### Project wiring checks
@@ -363,21 +363,21 @@ attribute to set initial focus when the Modal opens (accessibility requirement):
     id="domain"
     labelText="Domain name"
     placeholder="example.com"
-    style={{ marginBottom: "1.5rem" }}
+    style={{ marginBottom: '1.5rem' }}
   />
   <Dropdown
     autoAlign
     id="region"
     titleText="Region"
     label="Select region"
-    items={[{ id: "us-south", text: "US South" }]}
-    itemToString={(item) => item?.text ?? ""}
+    items={[{ id: 'us-south', text: 'US South' }]}
+    itemToString={(item) => item?.text ?? ''}
   />
   <ComboBox
     autoAlign
     id="role"
     titleText="Permissions"
-    items={["Viewer", "Editor", "Manager"]}
+    items={['Viewer', 'Editor', 'Manager']}
   />
 </Modal>
 ```
@@ -439,7 +439,7 @@ Horizontal and vertical tabs use different component sets — never mix them.
 **Horizontal Tabs** — `Tabs` + `TabList`:
 
 ```jsx
-import { Tabs, TabList, Tab, TabPanels, TabPanel } from "@carbon/react";
+import { Tabs, TabList, Tab, TabPanels, TabPanel } from '@carbon/react';
 
 <Tabs>
   <TabList aria-label="List of tabs">
@@ -462,7 +462,7 @@ import {
   Tab,
   TabPanels,
   TabPanel,
-} from "@carbon/react";
+} from '@carbon/react';
 
 <TabsVertical>
   <TabListVertical aria-label="List of vertical tabs">
