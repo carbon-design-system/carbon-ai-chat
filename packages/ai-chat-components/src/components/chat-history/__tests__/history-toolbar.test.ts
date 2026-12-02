@@ -246,6 +246,21 @@ describe('cds-aichat-history-toolbar search label', () => {
     expect(await inputLabel(toolbar)).to.equal('Find a chat');
   });
 
+  it('uses the default label when searchAttributes sets an empty one', async () => {
+    const toolbar = await renderToolbar();
+    await setSearchAttributes(toolbar, { 'label-text': '' });
+    expect(await inputLabel(toolbar)).to.equal('Search chat history');
+  });
+
+  it('uses the search-label-text label when searchAttributes sets an empty one', async () => {
+    const toolbar = await fixture<CDSAIChatHistoryToolbar>(
+      html`<cds-aichat-history-toolbar
+        search-label-text="Search conversations"></cds-aichat-history-toolbar>`
+    );
+    await setSearchAttributes(toolbar, { 'label-text': '' });
+    expect(await inputLabel(toolbar)).to.equal('Search conversations');
+  });
+
   it('keeps the default label when searchAttributes sets only other attributes', async () => {
     const toolbar = await renderToolbar();
     await setSearchAttributes(toolbar, { placeholder: 'Search chats' });

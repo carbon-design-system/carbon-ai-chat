@@ -23,7 +23,10 @@ import styles from './chat-history.scss?lit';
  * Attributes that can be passed to the cds-search component.
  */
 export interface SearchAttributes {
-  /** Accessible label for the search input. Carbon hides it visually. */
+  /**
+   * Accessible label for the search input. Carbon hides it visually.
+   * An empty value falls back to the toolbar's `searchLabelText`.
+   */
   'label-text'?: string;
   /** Placeholder text for the search input */
   placeholder?: string;
@@ -88,7 +91,7 @@ class CDSAIChatHistoryToolbar extends LitElement {
 
   /**
    * Accessible label for the search input. Carbon hides it visually.
-   * `searchAttributes['label-text']` overrides it while set.
+   * A non-empty `searchAttributes['label-text']` overrides it while set.
    */
   @property({ type: String, attribute: 'search-label-text' })
   searchLabelText = 'Search chat history';
@@ -108,7 +111,7 @@ class CDSAIChatHistoryToolbar extends LitElement {
    *
    * Default values:
    * - `close-button-label-text`: "Clear search" (can be overridden via deprecated `closeButtonLabelText` property)
-   * - `label-text`: "Search chat history" (can be overridden via the `searchLabelText` property)
+   * - `label-text`: "Search chat history" (can be overridden via the `searchLabelText` property; an empty value falls back to it)
    *
    * @example
    * ```javascript
@@ -172,7 +175,8 @@ class CDSAIChatHistoryToolbar extends LitElement {
     } = searchAttributes ?? {};
     const effectiveCloseButtonLabel =
       searchCloseButtonLabel ?? closeButtonLabelText;
-    const effectiveSearchLabel = searchInputLabel ?? searchLabelText;
+    // An empty label would leave the input with no accessible name.
+    const effectiveSearchLabel = searchInputLabel || searchLabelText;
 
     return html` <slot name="actions-start"></slot>
       ${
