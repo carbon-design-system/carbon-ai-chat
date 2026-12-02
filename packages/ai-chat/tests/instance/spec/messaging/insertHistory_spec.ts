@@ -41,20 +41,29 @@ async function expectRequestSender(text: string, sender: string) {
     const message = messages[index];
     let byline = message.querySelector('cds-aichat-message-byline') as any;
     if (!byline) {
-      for (let i = index - 1; i >= 0; i--) {
-        const prev = messages[i].querySelector(
-          'cds-aichat-message-byline'
-        ) as any;
-        if (prev) {
-          byline = prev;
-          break;
+      const isNamed = message.classList.contains(
+        'cds-aichat--message--named-request'
+      );
+      const prevMessage = index > 0 ? messages[index - 1] : null;
+      const prevIsNamed = prevMessage?.classList.contains(
+        'cds-aichat--message--named-request'
+      );
+      if (!isNamed && prevMessage && !prevIsNamed) {
+        for (let i = index - 1; i >= 0; i--) {
+          const prev = messages[i].querySelector(
+            'cds-aichat-message-byline'
+          ) as any;
+          if (prev) {
+            byline = prev;
+            break;
+          }
         }
       }
     }
+    expect(byline).toBeTruthy();
     const labelText =
       byline?.shadowRoot?.querySelector('.cds-aichat-message-byline__label')
-        ?.textContent ??
-      [byline?.label, byline?.timestamp].filter(Boolean).join(' ');
+        ?.textContent ?? '';
     expect(labelText).toMatch(new RegExp(`^${sender} `));
   });
 }

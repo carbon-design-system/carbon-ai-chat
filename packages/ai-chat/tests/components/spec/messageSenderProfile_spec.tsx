@@ -56,13 +56,10 @@ function label(message: HTMLElement) {
   if (!byline) {
     return '';
   }
-  const shadowText = byline.shadowRoot?.querySelector(
-    '.cds-aichat-message-byline__label'
-  )?.textContent;
-  if (shadowText) {
-    return shadowText;
-  }
-  return [byline.label, byline.timestamp].filter(Boolean).join(' ');
+  return (
+    byline.shadowRoot?.querySelector('.cds-aichat-message-byline__label')
+      ?.textContent ?? ''
+  );
 }
 
 function avatarImage(message: HTMLElement) {

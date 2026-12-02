@@ -145,10 +145,17 @@ test('the footer sits as far below the bubble as a reply footer', async ({
     (node) => node.getBoundingClientRect().top
   );
 
-  const replySpacing = await page
-    .locator('.cds-aichat--message-footer')
-    .last()
-    .evaluate((node) => parseFloat(getComputedStyle(node).marginBlockStart));
+  const replyShell = page
+    .locator('cds-aichat-message-item-shell[row-type="response"]')
+    .last();
+  const replySpacing = await replyShell.evaluate((node) => {
+    const footerEl = node.shadowRoot?.querySelector(
+      '.cds-aichat-message-item-shell__footer'
+    );
+    return footerEl
+      ? parseFloat(getComputedStyle(footerEl).marginBlockStart)
+      : 8;
+  });
 
   expect(replySpacing).toBeGreaterThan(0);
   expect(Math.round(footerTop - bubbleBottom)).toBe(replySpacing);

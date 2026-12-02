@@ -58,6 +58,7 @@ import {
 import { getBubbleLayout } from '../utils/messageBubbleLayout';
 import { getMessageFileAttachments } from '../utils/fileAttachments';
 import MessageCustomRequestFooterSlot from './MessageCustomRequestFooterSlot';
+import MessageResponseFooter from './MessageResponseFooter';
 import { MessageFileAttachments } from '../components/helpers/MessageFileAttachments/MessageFileAttachments';
 import { messageHasDisplayableContent } from '../utils/streamingUtils';
 import { createDidCatchErrorData } from '../utils/miscUtils';
@@ -1422,43 +1423,56 @@ class MessageComponent extends PureComponent<MessageProps, MessageState> {
           </VisuallyHidden>
         )}
         {isResponse(message) && (
-          <div
-            className={cx(
-              'cds-aichat--received',
-              'cds-aichat--message-vertical-padding',
-              {
-                'cds-aichat--received--text':
-                  responseType === MessageResponseTypes.TEXT,
-                'cds-aichat--received--options':
-                  responseType === MessageResponseTypes.OPTION,
-                'cds-aichat--received--inline-error':
-                  responseType === MessageResponseTypes.INLINE_ERROR,
-                'cds-aichat--received--full-width': bubbleLayout.fullWidth,
-                'cds-aichat--received--inset-footer': bubbleLayout.insetFooter,
-                [`cds-aichat--received--width-${bubbleLayout.widthCap}`]:
-                  bubbleLayout.widthCap !== 'none',
-                'cds-aichat--received--chat-status-message': isConnectionNotice,
-                'cds-aichat--message--historical': fromHistory,
-              }
-            )}
-            ref={this.messageRef}
-            aria-hidden={this.state.focusHandleHasFocus ? 'true' : undefined}>
-            <div className="cds-aichat--received--inner">
-              {isFirstMessageItem &&
-                this.renderReasoningSteps(
-                  message.message_options?.reasoning,
-                  Boolean(
-                    localMessageItem.ui_state.streamingState &&
-                    !localMessageItem.ui_state.streamingState.isDone
-                  )
-                )}
-              {messageComponent}
+          <>
+            <div
+              className={cx(
+                'cds-aichat--received',
+                'cds-aichat--message-vertical-padding',
+                {
+                  'cds-aichat--received--text':
+                    responseType === MessageResponseTypes.TEXT,
+                  'cds-aichat--received--options':
+                    responseType === MessageResponseTypes.OPTION,
+                  'cds-aichat--received--inline-error':
+                    responseType === MessageResponseTypes.INLINE_ERROR,
+                  'cds-aichat--received--full-width': bubbleLayout.fullWidth,
+                  'cds-aichat--received--inset-footer':
+                    bubbleLayout.insetFooter,
+                  [`cds-aichat--received--width-${bubbleLayout.widthCap}`]:
+                    bubbleLayout.widthCap !== 'none',
+                  'cds-aichat--received--chat-status-message':
+                    isConnectionNotice,
+                  'cds-aichat--message--historical': fromHistory,
+                }
+              )}
+              ref={this.messageRef}
+              aria-hidden={this.state.focusHandleHasFocus ? 'true' : undefined}>
+              <div className="cds-aichat--received--inner">
+                {isFirstMessageItem &&
+                  this.renderReasoningSteps(
+                    message.message_options?.reasoning,
+                    Boolean(
+                      localMessageItem.ui_state.streamingState &&
+                      !localMessageItem.ui_state.streamingState.isDone
+                    )
+                  )}
+                {messageComponent}
+              </div>
             </div>
-          </div>
+            <MessageResponseFooter
+              serviceManager={serviceManager}
+              message={localMessageItem}
+              originalMessage={message as MessageResponse}
+              hideFeedback={hideFeedback}
+              allowNewFeedback={allowNewFeedback}
+              scrollElementIntoView={scrollElementIntoView}
+            />
+          </>
         )}
         {messageIsRequest && (
           <>
-            <VisuallyHidden>
+            <VisuallyHidden
+              aria-hidden={this.state.focusHandleHasFocus ? 'true' : undefined}>
               {this.getRequestSaidMessage(message, languagePack)}
             </VisuallyHidden>
             {hasBubbleContent && (
@@ -1475,6 +1489,9 @@ class MessageComponent extends PureComponent<MessageProps, MessageState> {
             {(attachments.length > 0 || messageState?.element) && (
               <div
                 slot="attachment"
+                aria-hidden={
+                  this.state.focusHandleHasFocus ? 'true' : undefined
+                }
                 className={cx('cds-aichat--sent-and-message-state-container', {
                   'cds-aichat--sent-and-message-state--below-message':
                     messageState?.showBelowMessage,

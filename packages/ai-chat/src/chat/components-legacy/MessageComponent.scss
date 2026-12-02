@@ -307,9 +307,12 @@ svg.cds-aichat--sent-file-icon {
   padding-block-end: layout.$spacing-04;
 }
 
+.cds-aichat--received--feedback {
+  inline-size: 100%;
+}
+
 .cds-aichat--message-footer {
   display: flex;
-  margin-block-start: layout.$spacing-03;
 }
 
 /* Layout overrides by shell state (legacy/light DOM). */

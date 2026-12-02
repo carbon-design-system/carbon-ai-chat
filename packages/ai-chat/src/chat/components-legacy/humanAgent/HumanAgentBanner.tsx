@@ -51,6 +51,7 @@ function HumanAgentBanner(
   const { onButtonClick } = props;
   const languagePack = useSelector(
     (state: AppState) => ({
+      agent_ariaHumanAgentAvatar: state.languagePack.agent_ariaHumanAgentAvatar,
       agent_connecting: state.languagePack.agent_connecting,
       agent_connectWaiting: state.languagePack.agent_connectWaiting,
       agent_connectButtonCancel: state.languagePack.agent_connectButtonCancel,
@@ -101,7 +102,7 @@ function HumanAgentBanner(
       <UserAvatar
         name={responseUserProfile?.nickname}
         image={responseUserProfile?.profile_picture_url}
-        label={languagePack.agent_noName}
+        label={languagePack.agent_ariaHumanAgentAvatar}
         width="24px"
         height="24px"
       />
