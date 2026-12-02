@@ -17,6 +17,7 @@ import {
   MessageSendSource,
 } from '../../../aiChatEntry';
 import {
+  deferred,
   describeShared,
   finishSend,
   ids,
@@ -214,6 +215,30 @@ describeShared('send', (makeDriver) => {
     expect(chat.messages().map((message) => message.id)).toEqual([
       sent.request.id,
     ]);
+  });
+
+  // Deliberate for now: whether Stop should cancel a send that is still in
+  // pre:send is an open Stop decision. Until then, there's no turn to stop.
+  it('ignores a Stop made while a pre:send handler is pending, and sends once it accepts', async () => {
+    const chat = await makeDriver();
+    const release = deferred();
+    chat.on({ type: BusEventType.PRE_SEND, handler: () => release.promise });
+    const stops = recordEvents(chat, [BusEventType.STOP_STREAMING]);
+    let done: Promise<void>;
+    await act(async () => {
+      done = chat.send('held');
+    });
+    await act(() => chat.messaging.stop());
+    expect(stops.types()).toEqual([]);
+    expect(chat.backend.requests).toHaveLength(0);
+    await act(async () => {
+      release.resolve();
+    });
+    const sent = await chat.backend.next();
+    expect(sent.request.input.text).toBe('held');
+    expect(sent.options.signal.aborted).toBe(false);
+    await finishSend({ sent, done });
+    expect(stops.types()).toEqual([]);
   });
 
   it('sends a request that holds a typed array', async () => {
