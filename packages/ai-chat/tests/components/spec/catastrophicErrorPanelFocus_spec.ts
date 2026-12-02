@@ -17,6 +17,7 @@ import { getDeepActiveElement } from '../../../src/chat/utils/domUtils';
 import {
   createBaseConfig,
   getChatShadowRoot,
+  mockCustomSendMessage,
   renderChatAndGetInstance,
   setupAfterEach,
   setupBeforeEach,
@@ -161,11 +162,20 @@ function getHeading(root: ShadowRoot): Element {
   );
 }
 
-/** Sending the welcome request focuses the input on its own, outside the focus rules these tests cover. */
-function withoutWelcome(config: PublicConfig): PublicConfig {
+/**
+ * Holds hydration until the shell has rendered, the order a slow history load gives, then runs `whileHydrating`.
+ * With no history, hydration then sends the welcome request.
+ */
+function historyAfterShellRenders(
+  whileHydrating?: (instance: ChatInstance) => void
+): PublicConfig['messaging'] {
   return {
-    ...config,
-    messaging: { ...createBaseConfig().messaging, skipWelcome: true },
+    ...createBaseConfig().messaging,
+    customLoadHistory: async (instance) => {
+      await waitFor(() => expect(errorPanel(getChatShadowRoot())).toBeTruthy());
+      whileHydrating?.(instance);
+      return [];
+    },
   };
 }
 
@@ -265,12 +275,10 @@ describe('catastrophic error panel focus and announcement', () => {
       });
 
       it('moves focus to the input when the user opens the chat', async () => {
-        const { instance, root } = await bootChatOnPageLoad(
-          withoutWelcome({
-            openChatByDefault: false,
-            shouldTakeFocusIfOpensAutomatically,
-          })
-        );
+        const { instance, root } = await bootChatOnPageLoad({
+          openChatByDefault: false,
+          shouldTakeFocusIfOpensAutomatically,
+        });
         focusPageButton();
 
         await act(async () => {
@@ -288,10 +296,10 @@ describe('catastrophic error panel focus and announcement', () => {
     it('leaves focus alone with the error panel already open when the host turned focus off', async () => {
       const button = focusPageButton();
       const { root, said } = await bootChatOnPageLoad(
-        withoutWelcome({
+        {
           openChatByDefault: true,
           shouldTakeFocusIfOpensAutomatically: false,
-        }),
+        },
         (instance) => openErrorPanel(instance)
       );
 
@@ -305,23 +313,27 @@ describe('catastrophic error panel focus and announcement', () => {
       const { root, said } = await bootChatOnPageLoad({
         openChatByDefault: true,
         shouldTakeFocusIfOpensAutomatically: false,
-        messaging: {
-          ...withoutWelcome({}).messaging,
-          customLoadHistory: async (instance) => {
-            // Open the panel once the shell shows, so it opens inside the first open.
-            await waitFor(() => expect(getChatShadowRoot()).toBeTruthy());
-            await waitFor(() =>
-              expect(errorPanel(getChatShadowRoot())).toBeTruthy()
-            );
-            openErrorPanel(instance);
-            return [];
-          },
-        },
+        // The panel opens inside the first open.
+        messaging: historyAfterShellRenders((instance) =>
+          openErrorPanel(instance)
+        ),
       });
 
       expect(getRetry(root)).toBeTruthy();
       expect(getDeepActiveElement()).toBe(button);
       expect(said).toContain(`assertive: ${SPOKEN}`);
+    });
+
+    it('leaves focus alone when the welcome request sends and the host turned focus off', async () => {
+      const button = focusPageButton();
+      await bootChatOnPageLoad({
+        openChatByDefault: true,
+        shouldTakeFocusIfOpensAutomatically: false,
+        messaging: historyAfterShellRenders(),
+      });
+
+      expect(mockCustomSendMessage).toHaveBeenCalled();
+      expect(getDeepActiveElement()).toBe(button);
     });
 
     it('moves focus to Retry by default', async () => {
@@ -353,10 +365,21 @@ describe('catastrophic error panel focus and announcement', () => {
       );
     });
 
+    it('leaves the input unfocused when the welcome request sends on page load', async () => {
+      const button = focusPageButton();
+      await bootChatOnPageLoad({
+        openChatByDefault: true,
+        messaging: historyAfterShellRenders(),
+      });
+
+      expect(mockCustomSendMessage).toHaveBeenCalled();
+      expect(getDeepActiveElement()).toBe(button);
+    });
+
     it('leaves the input unfocused when the user opens the chat', async () => {
-      const { instance } = await bootChatOnPageLoad(
-        withoutWelcome({ openChatByDefault: false })
-      );
+      const { instance } = await bootChatOnPageLoad({
+        openChatByDefault: false,
+      });
       const button = focusPageButton();
 
       await act(async () => {
@@ -370,7 +393,7 @@ describe('catastrophic error panel focus and announcement', () => {
 
   it('announces an error panel already open on the first render, once', async () => {
     const { said } = await bootChatOnPageLoad(
-      withoutWelcome({ openChatByDefault: true }),
+      { openChatByDefault: true },
       (instance) => openErrorPanel(instance)
     );
 
