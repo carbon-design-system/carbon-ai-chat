@@ -74,6 +74,39 @@ describe('cds-aichat-panel', function () {
     });
   });
 
+  describe('accessible name and description by element', () => {
+    it('points the dialog at elements outside its shadow root', async () => {
+      const container = await fixture<HTMLDivElement>(
+        html`<div>
+          <div id="title">Service unavailable</div>
+          <div id="body">Try again later.</div>
+          <cds-aichat-panel
+            open
+            panel-aria-label="Error panel"></cds-aichat-panel>
+        </div>`
+      );
+      const el = container.querySelector<CDSAIChatPanel>('cds-aichat-panel')!;
+      const title = container.querySelector('#title')!;
+      const body = container.querySelector('#body')!;
+      el.panelAriaLabelledbyElements = [title];
+      el.panelAriaDescribedbyElements = [body];
+      await el.updateComplete;
+      const dialog = el.shadowRoot!.querySelector(
+        '[role="dialog"]'
+      ) as Element & {
+        ariaLabelledByElements?: Element[] | null;
+        ariaDescribedByElements?: Element[] | null;
+      };
+      expect(dialog.ariaLabelledByElements).to.deep.equal([title]);
+      expect(dialog.ariaDescribedByElements).to.deep.equal([body]);
+      el.panelAriaLabelledbyElements = undefined;
+      el.panelAriaDescribedbyElements = undefined;
+      await el.updateComplete;
+      expect(dialog.ariaLabelledByElements ?? null).to.equal(null);
+      expect(dialog.ariaDescribedByElements ?? null).to.equal(null);
+    });
+  });
+
   // ========== Property/Attribute Tests ==========
   describe('Properties and Attributes', () => {
     it('should reflect open attribute', async () => {
