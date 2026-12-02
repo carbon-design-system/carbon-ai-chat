@@ -1,5 +1,3 @@
-// @vitest-environment jsdom
-// happy-dom 21 leaves javascript: URLs and inline handlers in DOMPurify's output.
 /*
  *  Copyright IBM Corp. 2026
  *

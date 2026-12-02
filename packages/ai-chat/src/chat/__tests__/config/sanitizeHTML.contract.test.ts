@@ -1,5 +1,3 @@
-// @vitest-environment jsdom
-// happy-dom 21 drops a sanitized <button> that DOMPurify keeps in browsers and jsdom.
 /*
  *  Copyright IBM Corp. 2026
  *

@@ -1,5 +1,3 @@
-// @vitest-environment jsdom
-// Under happy-dom 21 a sent message's inline plugin output never reaches the host's light DOM, so the move cases fail before they move.
 /*
  *  Copyright IBM Corp. 2026
  *
