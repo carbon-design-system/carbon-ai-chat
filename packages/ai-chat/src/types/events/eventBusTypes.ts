@@ -435,10 +435,8 @@ export interface BusEventPreReceive extends BusEvent {
   type: BusEventType.PRE_RECEIVE;
 
   /**
-   * The message the chat is about to receive. A handler can edit it before the chat adds it.
-   *
-   * In 2.0.0, changing its `id` or `request_id` fails the call that added the message with a `TypeError`,
-   * on every path. {@link ChatSDKInstanceMessaging.upsertMessage} already fails this way when `id` changes.
+   * The message the chat is about to store. Handlers can edit it, except its `id` and `request_id`. Changing
+   * either fails the call that delivered the message with a `TypeError`.
    */
   data: MessageResponse;
 
