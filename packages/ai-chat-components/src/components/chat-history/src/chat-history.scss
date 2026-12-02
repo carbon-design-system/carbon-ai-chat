@@ -340,25 +340,24 @@
   outline: none;
 }
 
+// The trigger stays in the tab order, so Shift+Tab from the next row reaches
+// it. It is transparent, and ignores the pointer, until its row is hovered or
+// has focus, which includes the trigger itself having focus.
 #{$cds-prefix}-overflow-menu {
-  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
 }
 
 :host(#{$prefix}-history-panel-item[selected][parent-menu-expanded])
-  #{$cds-prefix}-overflow-menu {
-  visibility: visible;
-}
-
+  #{$cds-prefix}-overflow-menu,
 :host(#{$prefix}-history-panel-item:hover) #{$cds-prefix}-overflow-menu,
 :host(#{$prefix}-history-panel-item:focus) #{$cds-prefix}-overflow-menu,
 :host(#{$prefix}-history-panel-item:focus-within) #{$cds-prefix}-overflow-menu,
-:host(#{$prefix}-history-panel-item) #{$cds-prefix}-overflow-menu[open] {
-  visibility: visible;
-}
-
+:host(#{$prefix}-history-panel-item) #{$cds-prefix}-overflow-menu[open],
 :host(#{$prefix}-history-panel-item[show-actions])
   #{$cds-prefix}-overflow-menu {
-  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
 }
 
 :host(#{$prefix}-history-panel-item[parent-has-icon])
