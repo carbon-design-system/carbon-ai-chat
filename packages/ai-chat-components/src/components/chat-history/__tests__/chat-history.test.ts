@@ -8,6 +8,7 @@
  */
 
 import { html, fixture, expect } from '@open-wc/testing';
+import { sendKeys } from '@web/test-runner-commands';
 import '../index.js';
 
 describe('history delete focus restore', () => {
@@ -241,5 +242,70 @@ describe('history item list semantics', () => {
     expect(
       host.querySelector('cds-aichat-history-search-item')!.getAttribute('role')
     ).to.equal('none');
+  });
+});
+
+describe('history panel item row', () => {
+  async function setup() {
+    const host = await fixture(html`
+      <div style="width: 320px">
+        <cds-aichat-history-panel-item
+          id="a"
+          name="A chat name long enough to need truncating before the menu"
+          show-actions></cds-aichat-history-panel-item>
+      </div>
+    `);
+    const item = host.querySelector(
+      'cds-aichat-history-panel-item'
+    ) as HTMLElement & {
+      actions: unknown[];
+      updateComplete: Promise<boolean>;
+    };
+    item.actions = [{ text: 'Rename' }, { text: 'Delete', delete: true }];
+    await item.updateComplete;
+    const row = item.shadowRoot!.querySelector(
+      'button.cds--side-nav__link'
+    ) as HTMLButtonElement;
+    const name = item.shadowRoot!.querySelector('[part="name"]')!;
+    const menu = item.shadowRoot!.querySelector(
+      'cds-overflow-menu'
+    ) as HTMLElement & { updateComplete: Promise<boolean> };
+    await menu.updateComplete;
+    const selections: Event[] = [];
+    host.addEventListener('history-item-selected', (event) =>
+      selections.push(event)
+    );
+    return { item, row, name, menu, selections };
+  }
+
+  it('keeps the overflow menu outside the row button', async () => {
+    const { row, menu } = await setup();
+    expect(menu).to.exist;
+    expect(row.contains(menu)).to.be.false;
+    expect(row.querySelector('slot, cds-overflow-menu')).to.be.null;
+  });
+
+  it('places the menu at the end of the row, clear of the name', async () => {
+    const { row, name, menu } = await setup();
+    const rowRect = row.getBoundingClientRect();
+    const nameRect = name.getBoundingClientRect();
+    const menuRect = menu.getBoundingClientRect();
+    expect(menuRect.right).to.be.at.most(rowRect.right);
+    expect(menuRect.left).to.be.greaterThan(rowRect.left + rowRect.width / 2);
+    expect(
+      Math.abs(
+        menuRect.top + menuRect.height / 2 - (rowRect.top + rowRect.height / 2)
+      )
+    ).to.be.lessThan(1);
+    expect(nameRect.right).to.be.at.most(menuRect.left + 0.5);
+  });
+
+  it('tabs from the row to the menu trigger and selects the row on Enter', async () => {
+    const { item, row, menu, selections } = await setup();
+    row.focus();
+    await sendKeys({ press: 'Enter' });
+    expect(selections).to.have.length(1);
+    await sendKeys({ press: 'Tab' });
+    expect(item.shadowRoot!.activeElement === menu).to.be.true;
   });
 });

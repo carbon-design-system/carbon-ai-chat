@@ -194,6 +194,28 @@
   }
 }
 
+// The actions sit beside the row button, not inside it, and overlay its end.
+:host(#{$prefix}-history-panel-item) {
+  button.#{$cds-prefix}--side-nav__link {
+    padding-inline-end: layout.$spacing-05 + layout.$spacing-07;
+  }
+
+  .#{$prefix}--history-panel-item__actions {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    inset-block: 0;
+    inset-inline-end: layout.$spacing-05;
+  }
+}
+
+@media (any-hover: hover) {
+  :host(#{$prefix}-history-panel-item:hover:not([selected]))
+    button.#{$cds-prefix}--side-nav__link {
+    background-color: theme.$background-hover;
+  }
+}
+
 :host(#{$prefix}-history-panel-item[rename]) {
   display: flex;
   align-items: center;

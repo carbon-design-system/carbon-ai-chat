@@ -510,42 +510,44 @@ class CDSAIChatHistoryPanelItem extends HostListenerMixin(
       ${
         !rename
           ? html` <button class="${classes}">
-              <span part="name" class="cds--side-nav__link-text">
-                ${name}
-              </span>
-              <slot name="actions">
-                <cds-overflow-menu
-                  align="top-right"
-                  size="sm"
-                  .index=${Math.max(
-                    1,
-                    actions.findIndex((action) => !action.disabled) + 1
-                  )}
-                  @click=${adjustMenuPosition}
-                  @keydown=${handleMenuTriggerKeyDown}>
-                  ${iconLoader(OverflowMenuVertical16, {
-                    class: `${prefix}--overflow-menu__icon`,
-                    slot: 'icon',
-                  })}
-                  <span slot="tooltip-content">${overflowMenuLabel}</span>
-                  <cds-overflow-menu-body flipped>
-                    ${repeat(
-                      actions,
-                      (action) => action.text,
-                      (action) =>
-                        html`<cds-overflow-menu-item
-                          ?danger=${action.delete}
-                          ?divider=${action.divider}
-                          ?disabled=${action.disabled}
-                          @click=${handleMenuItemClick}
-                          @keydown=${handleMenuItemKeyDown}
-                          >${action.text}${action.icon}</cds-overflow-menu-item
-                        >`
+                <span part="name" class="cds--side-nav__link-text">
+                  ${name}
+                </span>
+              </button>
+              <div class="${prefix}--history-panel-item__actions">
+                <slot name="actions">
+                  <cds-overflow-menu
+                    align="top-right"
+                    size="sm"
+                    .index=${Math.max(
+                      1,
+                      actions.findIndex((action) => !action.disabled) + 1
                     )}
-                  </cds-overflow-menu-body>
-                </cds-overflow-menu>
-              </slot>
-            </button>`
+                    @click=${adjustMenuPosition}
+                    @keydown=${handleMenuTriggerKeyDown}>
+                    ${iconLoader(OverflowMenuVertical16, {
+                      class: `${prefix}--overflow-menu__icon`,
+                      slot: 'icon',
+                    })}
+                    <span slot="tooltip-content">${overflowMenuLabel}</span>
+                    <cds-overflow-menu-body flipped>
+                      ${repeat(
+                        actions,
+                        (action) => action.text,
+                        (action) =>
+                          html`<cds-overflow-menu-item
+                            ?danger=${action.delete}
+                            ?divider=${action.divider}
+                            ?disabled=${action.disabled}
+                            @click=${handleMenuItemClick}
+                            @keydown=${handleMenuItemKeyDown}
+                            >${action.text}${action.icon}</cds-overflow-menu-item
+                          >`
+                      )}
+                    </cds-overflow-menu-body>
+                  </cds-overflow-menu>
+                </slot>
+              </div>`
           : html`
               <cds-aichat-history-panel-item-input
                 value="${name}"
