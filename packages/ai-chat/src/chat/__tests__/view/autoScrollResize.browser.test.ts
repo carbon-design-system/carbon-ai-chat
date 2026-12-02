@@ -198,7 +198,7 @@ async function startReadingStream(mode: SendMode) {
       generic: [
         {
           response_type: MessageResponseTypes.TEXT,
-          text: 'Earlier conversation',
+          text: 'Earlier conversation\n\nEarlier paragraph 1\n\nEarlier paragraph 2',
         },
       ],
     },
