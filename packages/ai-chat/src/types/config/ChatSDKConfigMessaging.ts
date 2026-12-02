@@ -66,7 +66,13 @@ export interface ChatSDKConfigMessaging<
 
   /**
    * Loads the conversation's history. When set, the chat uses it instead of any other way of
-   * fetching history. Changing it after the chat has called it has no effect.
+   * fetching history. Return a promise that resolves with the history items: mark the callback
+   * `async`, or return one.
+   *
+   * The chat calls it once, when it first loads the conversation, and not again on a restart.
+   * Changing it after that call has no effect. If the promise rejects, {@link ChatSDKConfig.onError}
+   * reports {@link OnErrorType.HYDRATION}, the conversation's `status` becomes `'error'`, and the
+   * chat sends no welcome request.
    */
   customLoadHistory?: (instance: I) => Promise<HistoryItem[]>;
 }

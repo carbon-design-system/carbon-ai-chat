@@ -63,10 +63,14 @@ export interface PublicConfigMessaging extends ChatSDKConfigMessaging<ChatInstan
   ) => Promise<void>;
 
   /**
-   * This is a callback function that is used by Carbon AI Chat to retrieve history data for populating the Carbon AI Chat. If
-   * this function is defined, it will be used instead of any other mechanism for fetching history.
+   * Loads the conversation's history to populate the chat. When set, the chat uses it instead of
+   * any other way of fetching history. Return a promise that resolves with the history items: mark
+   * the callback `async`, or return one.
    *
-   * If this function is mutated after it was initially called, the chat does not re-call it.
+   * The chat calls it once, when it first loads the conversation, and not again on a restart.
+   * Changing it after that call has no effect. If the promise rejects, {@link PublicConfig.onError}
+   * reports {@link OnErrorType.HYDRATION}, the conversation's `status` becomes `'error'`, and the
+   * chat sends no welcome request.
    */
   customLoadHistory?: (instance: ChatInstance) => Promise<HistoryItem[]>;
 
