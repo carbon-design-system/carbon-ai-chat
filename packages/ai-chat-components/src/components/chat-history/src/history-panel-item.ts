@@ -309,6 +309,14 @@ class CDSAIChatHistoryPanelItem extends HostListenerMixin(
    * * @param event The event.
    */
   private _handleMenuItemKeyDown = (event: KeyboardEvent) => {
+    if (event.key === 'Escape') {
+      // Carbon closes the menu and then focuses the trigger, but the trigger
+      // hides once the menu closes unless focus is already in this row. Focus
+      // it now, while the open menu keeps it visible.
+      this.overflowMenu?.focus();
+      return;
+    }
+
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
       if (!this._handleMenuItemClick(event)) {

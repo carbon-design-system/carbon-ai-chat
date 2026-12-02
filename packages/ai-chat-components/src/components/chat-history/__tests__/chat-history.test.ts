@@ -8,7 +8,7 @@
  */
 
 import { html, fixture, expect, nextFrame, waitUntil } from '@open-wc/testing';
-import { sendKeys } from '@web/test-runner-commands';
+import { resetMouse, sendKeys, sendMouse } from '@web/test-runner-commands';
 import '../index.js';
 
 describe('history delete focus restore', () => {
@@ -312,6 +312,14 @@ describe('history panel item row', () => {
 
 type LitHost = HTMLElement & { updateComplete: Promise<boolean> };
 
+async function settle(root: Element) {
+  const hosts = [root, ...Array.from(root.querySelectorAll('*'))].filter(
+    (el) => 'updateComplete' in el
+  ) as LitHost[];
+  await Promise.all(hosts.map((el) => el.updateComplete));
+  await nextFrame();
+}
+
 function rowButton(item: Element) {
   return item.shadowRoot!.querySelector(
     'button.cds--side-nav__link'
@@ -320,6 +328,12 @@ function rowButton(item: Element) {
 
 function isRowFocused(item: Element) {
   return item.shadowRoot!.activeElement === rowButton(item);
+}
+
+async function afterRepaint() {
+  await nextFrame();
+  await nextFrame();
+  await nextFrame();
 }
 
 describe('history focus after rename', () => {
@@ -381,5 +395,54 @@ describe('history focus after rename', () => {
     await nextFrame();
     expect(item.rename).to.be.false;
     expect(document.activeElement === outside).to.be.true;
+  });
+});
+
+describe('history overflow menu Escape inside the panel', () => {
+  afterEach(() => resetMouse());
+
+  // Without show-actions, the trigger shows only on hover, focus, or open.
+  it('returns focus to the menu trigger', async () => {
+    const host = await fixture(html`
+      <cds-aichat-history-content style="display: block; height: 400px">
+        <cds-aichat-history-panel aria-label="Chat history">
+          <cds-aichat-history-panel-items>
+            <cds-aichat-history-panel-menu expanded title="Today">
+              <cds-aichat-history-panel-item
+                id="a"
+                name="A"></cds-aichat-history-panel-item>
+            </cds-aichat-history-panel-menu>
+          </cds-aichat-history-panel-items>
+        </cds-aichat-history-panel>
+      </cds-aichat-history-content>
+    `);
+    const item = host.querySelector(
+      'cds-aichat-history-panel-item'
+    ) as LitHost & {
+      actions: unknown[];
+    };
+    item.actions = [{ text: 'Rename' }, { text: 'Delete', delete: true }];
+    await settle(host);
+    const menu = item.shadowRoot!.querySelector(
+      'cds-overflow-menu'
+    ) as LitHost & {
+      open: boolean;
+    };
+    const body = menu.querySelector('cds-overflow-menu-body') as LitHost & {
+      open: boolean;
+    };
+    const trigger = menu.shadowRoot!.querySelector('button')!;
+    // Keep the pointer off the row so :hover can't show the trigger.
+    await sendMouse({ type: 'move', position: [700, 550] });
+    rowButton(item).focus();
+    await sendKeys({ press: 'Tab' });
+    expect(menu.shadowRoot!.activeElement === trigger).to.be.true;
+    await sendKeys({ press: 'Enter' });
+    await waitUntil(() => body.open && body.getBoundingClientRect().height > 0);
+    await sendKeys({ press: 'Escape' });
+    await afterRepaint();
+    expect(menu.open).to.be.false;
+    expect(item.shadowRoot!.activeElement === menu).to.be.true;
+    expect(menu.shadowRoot!.activeElement === trigger).to.be.true;
   });
 });
