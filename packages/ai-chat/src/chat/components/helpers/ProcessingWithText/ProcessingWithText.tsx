@@ -8,6 +8,7 @@
  */
 
 import cx from 'classnames';
+import MessageItemShell from '@carbon/ai-chat-components/es/react/message-item-shell.js';
 import Processing from '@carbon/ai-chat-components/es/react/processing.js';
 import React, { useEffect } from 'react';
 import { useAriaAnnouncer } from '../../../hooks/useAriaAnnouncer';
@@ -39,32 +40,27 @@ function ProcessingWithText({
   }, [ariaAnnouncer, isVisible, isTypingMessage]);
 
   return (
-    <div
+    <MessageItemShell
+      rowType="response"
       className={cx(
         `cds-aichat--message cds-aichat--message-${index} cds-aichat--message--last-message`,
         { 'cds-aichat--typing-indicator--hidden': !isVisible }
       )}>
-      <div className="cds-aichat--message--padding">
-        <div className="cds-aichat--assistant-message">
-          <div className="cds-aichat--received cds-aichat--received--loading cds-aichat--message-vertical-padding">
-            <div className="cds-aichat--received--inner">
-              <div className="cds-aichat--processing">
-                <Processing
-                  className="cds-aichat--processing-component"
-                  loop
-                  quickLoad
-                  carbonTheme={carbonTheme}
-                  aria-label={processingLabel}
-                />{' '}
-                <div className="cds-aichat--processing-label">
-                  {statusMessage}
-                </div>
-              </div>
-            </div>
+      <div className="cds-aichat--received cds-aichat--received--loading cds-aichat--message-vertical-padding">
+        <div className="cds-aichat--received--inner">
+          <div className="cds-aichat--processing">
+            <Processing
+              className="cds-aichat--processing-component"
+              loop
+              quickLoad
+              carbonTheme={carbonTheme}
+              aria-label={processingLabel}
+            />{' '}
+            <div className="cds-aichat--processing-label">{statusMessage}</div>
           </div>
         </div>
       </div>
-    </div>
+    </MessageItemShell>
   );
 }
 

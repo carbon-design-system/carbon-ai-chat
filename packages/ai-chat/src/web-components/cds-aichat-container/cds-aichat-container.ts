@@ -37,7 +37,7 @@ import { preloadBuildCarbonExtensions } from '../../chat/components/input/buildE
 import { consoleError } from '../../chat/utils/miscUtils';
 import { getWindowSize } from '../../chat/utils/windowSize';
 import { inputNodeIdentity } from '../../chat/utils/inputNodeSlots';
-import { placeHosts } from '../../chat/utils/removeHostsOnUnmount';
+import { placeHosts } from '../../chat/utils/placeHosts';
 import {
   BusEventType,
   BusEventViewChange,
