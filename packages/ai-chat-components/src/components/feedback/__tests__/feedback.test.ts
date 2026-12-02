@@ -7,7 +7,13 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { html, fixture, expect, elementUpdated } from '@open-wc/testing';
+import {
+  html,
+  fixture,
+  expect,
+  elementUpdated,
+  waitUntil,
+} from '@open-wc/testing';
 import '@carbon/ai-chat-components/es/components/feedback/index.js';
 import Feedback from '@carbon/ai-chat-components/es/components/feedback/src/feedback.js';
 
@@ -16,6 +22,46 @@ import Feedback from '@carbon/ai-chat-components/es/components/feedback/src/feed
  * Documentation on writing tests, plugins, and commands
  * here: https://modern-web.dev/docs/test-runner/overview/
  */
+
+type LitHost = HTMLElement & { updateComplete: Promise<unknown> };
+
+/**
+ * Returns the focusable element inside each category tag: Carbon's inner
+ * `cds-tag`, which carries `role="button"`.
+ */
+async function categoryTags(el: Feedback): Promise<HTMLElement[]> {
+  await el.updateComplete;
+  const hosts = Array.from(
+    el.shadowRoot!.querySelectorAll<LitHost>('cds-selectable-tag')
+  );
+  await Promise.all(hosts.map((host) => host.updateComplete));
+  return hosts.map(
+    (host) => host.shadowRoot!.querySelector('cds-tag') as HTMLElement
+  );
+}
+
+/**
+ * Waits for every category tag's pressed state to match; fails with the
+ * values it saw.
+ */
+async function expectPressed(el: Feedback, expected: string[]) {
+  const read = async () =>
+    (await categoryTags(el)).map((tag) => tag.getAttribute('aria-pressed'));
+  let actual = await read();
+  try {
+    await waitUntil(
+      async () => {
+        actual = await read();
+        return JSON.stringify(actual) === JSON.stringify(expected);
+      },
+      '',
+      { timeout: 1000 }
+    );
+  } catch {
+    // Fall through to the assertion, which reports the actual values.
+  }
+  expect(actual).to.deep.equal(expected);
+}
 
 describe('feedback', function () {
   it('should render', async () => {
@@ -91,5 +137,51 @@ describe('feedback', function () {
     expect(submittedCategories).to.have.lengthOf(2);
     expect(submittedCategories).to.include('Inaccurate');
     expect(submittedCategories).to.include('Not relevant');
+  });
+
+  it('marks unselected category tags as not pressed', async () => {
+    const el = await fixture<Feedback>(
+      html`<cds-aichat-feedback
+        is-open
+        .categories=${['Inaccurate', 'Unhelpful']}></cds-aichat-feedback>`
+    );
+    const tags = await categoryTags(el);
+    expect(tags.map((tag) => tag.getAttribute('role'))).to.deep.equal([
+      'button',
+      'button',
+    ]);
+    await expectPressed(el, ['false', 'false']);
+  });
+
+  it('marks category tags selected by initial values as pressed', async () => {
+    const el = await fixture<Feedback>(
+      html`<cds-aichat-feedback
+        is-open
+        .categories=${['Inaccurate', 'Unhelpful']}
+        .initialValues=${{
+          selectedCategories: ['Unhelpful'],
+        }}></cds-aichat-feedback>`
+    );
+    await expectPressed(el, ['false', 'true']);
+  });
+
+  it('updates the pressed state as a category tag toggles', async () => {
+    const el = await fixture<Feedback>(
+      html`<cds-aichat-feedback
+        is-open
+        .categories=${['Inaccurate', 'Unhelpful']}></cds-aichat-feedback>`
+    );
+    // Click the focusable inner tag, as a user does.
+    const toggle = async (index: number) =>
+      (await categoryTags(el))[index].click();
+
+    await toggle(0);
+    await expectPressed(el, ['true', 'false']);
+
+    await toggle(1);
+    await expectPressed(el, ['true', 'true']);
+
+    await toggle(0);
+    await expectPressed(el, ['false', 'true']);
   });
 });

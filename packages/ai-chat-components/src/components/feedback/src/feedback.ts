@@ -11,6 +11,7 @@ import '../../markdown/index.js';
 import '@carbon/web-components/es/components/button/index.js';
 import '@carbon/web-components/es/components/checkbox/index.js';
 import '@carbon/web-components/es/components/tag/index.js';
+import type CDSSelectableTag from '@carbon/web-components/es/components/tag/selectable-tag.js';
 import '@carbon/web-components/es/components/icon-button/index.js';
 import '@carbon/web-components/es/components/layer/index.js';
 import '@carbon/web-components/es/components/textarea/index.js';
@@ -162,6 +163,34 @@ class CDSAIChatFeedback extends LitElement {
 
     if (changedProperties.has('disclaimerCheckbox')) {
       this._isSubmitDisabled = Boolean(this.disclaimerCheckbox);
+    }
+
+    this._syncCategoryStates();
+  }
+
+  /**
+   * Puts the pressed state on the `cds-tag` inside each category tag, since
+   * that inner tag is what takes focus. Carbon's `cds-selectable-tag` writes
+   * an empty `aria-pressed` while selected and none otherwise, so a screen
+   * reader can't tell which categories are chosen.
+   */
+  private async _syncCategoryStates() {
+    const tags = Array.from(
+      this.shadowRoot?.querySelectorAll<CDSSelectableTag>(
+        'cds-selectable-tag'
+      ) ?? []
+    );
+    // Each tag re-renders its inner tag in its own update, which rewrites
+    // aria-pressed, so set it after that update.
+    await Promise.all(tags.map((tag) => tag.updateComplete));
+    for (const tag of tags) {
+      const category = tag.getAttribute('data-content') ?? '';
+      tag.shadowRoot
+        ?.querySelector('cds-tag')
+        ?.setAttribute(
+          'aria-pressed',
+          String(this._selectedCategories.has(category))
+        );
     }
   }
 
