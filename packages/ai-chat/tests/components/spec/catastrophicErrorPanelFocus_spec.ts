@@ -34,7 +34,8 @@ jest.mock('../../../src/chat/utils/browserUtils', () => ({
 const TITLE = 'Service unavailable';
 const BODY = 'Try again **later**.';
 // The announcer joins each rendered text node with a space, so the bold word splits from its period.
-const SPOKEN = 'Service unavailable Try again later .';
+const SPOKEN_BODY = 'Try again later .';
+const SPOKEN = `Service unavailable ${SPOKEN_BODY}`;
 
 interface ErrorPanelChat {
   instance: ChatInstance;
@@ -262,16 +263,22 @@ describe('catastrophic error panel focus and announcement', () => {
         await waitFor(() => expect(getDeepActiveElement()).toBe(input));
       });
 
-      it('moves focus to the heading when the retry button is hidden', async () => {
-        const { instance, root } = await bootChat({
+      it('moves focus to the dialog when the retry button is hidden, and back on close', async () => {
+        const { instance, root, input } = await bootChat({
           shouldTakeFocusIfOpensAutomatically,
         });
 
         act(() => openErrorPanel(instance, true));
 
         await waitFor(() =>
-          expect(getDeepActiveElement()).toBe(getHeading(root))
+          expect(getDeepActiveElement()).toBe(getErrorDialog(root))
         );
+
+        act(() => {
+          instance.updateCatastrophicErrorPanel({ isOpen: false });
+        });
+
+        await waitFor(() => expect(getDeepActiveElement()).toBe(input));
       });
 
       it('moves focus to the open error panel when the user opens the chat', async () => {
@@ -409,32 +416,47 @@ describe('catastrophic error panel focus and announcement', () => {
     });
   });
 
-  it('names the dialog by its title and describes it by its body', async () => {
+  it('names the dialog by its title and describes it by the body as plain text', async () => {
     const { instance, root } = await bootChat();
 
     act(() => openErrorPanel(instance));
 
     const dialog = getErrorDialog(root);
     expect(dialog.ariaLabelledByElements).toEqual([getHeading(root)]);
-    expect(dialog.ariaDescribedByElements).toEqual([
-      errorPanel(root).querySelector(
-        '.cds-aichat--catastrophic-error__error-body'
-      ),
-    ]);
+    const [description] = dialog.ariaDescribedByElements;
+    await waitFor(() => expect(description.textContent).toBe(SPOKEN_BODY));
+    // Browsing reads the rendered body, so the copy stays out of it.
+    expect(description.getAttribute('aria-hidden')).toBe('true');
   });
 
-  it('marks the title as a level 2 heading that script can focus', async () => {
+  it('keeps the description current when the body changes while open', async () => {
+    const { instance, root } = await bootChat();
+    act(() => openErrorPanel(instance));
+    const [description] = getErrorDialog(root).ariaDescribedByElements;
+    await waitFor(() => expect(description.textContent).toBe(SPOKEN_BODY));
+
+    act(() => {
+      instance.updateCatastrophicErrorPanel({
+        isOpen: true,
+        bodyText: 'Call support.',
+      });
+    });
+
+    await waitFor(() => expect(description.textContent).toBe('Call support.'));
+  });
+
+  it('marks the title as a level 2 heading', async () => {
     const { root } = await bootChat();
 
     const heading = getHeading(root);
     expect(heading.getAttribute('role')).toBe('heading');
     expect(heading.getAttribute('aria-level')).toBe('2');
-    expect(heading.getAttribute('tabindex')).toBe('-1');
+    expect(heading.hasAttribute('tabindex')).toBe(false);
   });
 
   it.each([
     ['Retry', false],
-    ['the title', true],
+    ['the dialog', true],
   ])(
     'does not announce the error when focus moves to %s',
     async (_, hideRetryButton) => {
@@ -442,8 +464,9 @@ describe('catastrophic error panel focus and announcement', () => {
 
       act(() => openErrorPanel(instance, hideRetryButton));
 
+      const panel = (getErrorDialog(root).getRootNode() as ShadowRoot).host;
       await waitFor(() =>
-        expect(isInside(errorPanel(root), getDeepActiveElement())).toBe(true)
+        expect(isInside(panel, getDeepActiveElement())).toBe(true)
       );
       expect(await errorAnnouncements(said)).toEqual([]);
     }

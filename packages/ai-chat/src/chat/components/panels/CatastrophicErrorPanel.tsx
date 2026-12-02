@@ -13,6 +13,7 @@ import React, {
   useImperativeHandle,
   useMemo,
   useRef,
+  useState,
 } from 'react';
 import Restart16 from '@carbon/icons/es/restart/16.js';
 import cx from 'classnames';
@@ -34,7 +35,6 @@ import { useSelector } from '../../hooks/useSelector';
 import { waitForMarkdownElements } from '../../services/ariaAnnouncer';
 import { shallowEqual } from '../../store/appStore';
 import {
-  doFocus,
   focusOnFirstFocusableElement,
   isFocusWithin,
   nodeToText,
@@ -56,6 +56,16 @@ interface CatastrophicErrorPanelHandle extends HasRequestFocus {
   announceErrorUnlessFocused: () => Promise<void>;
 }
 
+/**
+ * The text of a node as a screen reader would hear it, once any markdown in it has rendered.
+ */
+async function getPlainText(node: Node): Promise<string> {
+  await waitForMarkdownElements(node);
+  const parts: string[] = [];
+  nodeToText(node, parts);
+  return parts.join(' ');
+}
+
 const CatastrophicErrorPanel = forwardRef<
   CatastrophicErrorPanelHandle,
   CatastrophicErrorPanelProps
@@ -68,6 +78,9 @@ const CatastrophicErrorPanel = forwardRef<
   const containerRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
+  const descriptionRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<CDSAIChatPanel | null>(null);
+  const [bodyPlainText, setBodyPlainText] = useState('');
   const retryRef = useRef<HTMLElement>(null);
   const { isDarkTheme } = useCarbonTheme();
   const languagePack = useSelector(
@@ -106,37 +119,48 @@ const CatastrophicErrorPanel = forwardRef<
       panel = panel.parentElement;
     }
     if (panel) {
-      Object.assign(panel as CDSAIChatPanel, {
+      panelRef.current = panel as CDSAIChatPanel;
+      Object.assign(panelRef.current, {
         panelAriaLabelledbyElements: [headingRef.current],
-        panelAriaDescribedbyElements: [bodyRef.current],
+        panelAriaDescribedbyElements: [descriptionRef.current],
       });
     }
   }, []);
 
+  // The body renders in the markdown element's shadow root, where a description can't read it, so keep a plain copy.
+  useEffect(() => {
+    let isCurrent = true;
+    void getPlainText(bodyRef.current).then((text) => {
+      if (isCurrent) {
+        setBodyPlainText(text);
+      }
+    });
+    return () => {
+      isCurrent = false;
+    };
+  }, [errorBodyText]);
+
   useImperativeHandle(ref, () => ({
     requestFocus: () => {
-      // Without a focusable retry button the panel has no control, so the heading takes focus instead.
+      // Without a focusable retry button the panel has no control, so the dialog takes focus and reads its name and
+      // description.
       if (retryRef.current && focusOnFirstFocusableElement(retryRef.current)) {
         return true;
       }
-      if (headingRef.current) {
-        doFocus(headingRef.current);
-        return true;
-      }
-      return false;
+      return panelRef.current?.focusDialog?.() ?? false;
     },
     announceErrorUnlessFocused: async () => {
       if (!headingRef.current || !bodyRef.current) {
         return;
       }
-      await waitForMarkdownElements(bodyRef.current);
-      if (isFocusWithin(containerRef.current)) {
+      const [heading, body] = await Promise.all([
+        getPlainText(headingRef.current),
+        getPlainText(bodyRef.current),
+      ]);
+      if (isFocusWithin(panelRef.current ?? containerRef.current)) {
         return;
       }
-      const parts: string[] = [];
-      nodeToText(headingRef.current, parts);
-      nodeToText(bodyRef.current, parts);
-      announce?.({ messageText: parts.join(' '), assertive: true });
+      announce?.({ messageText: `${heading} ${body}`, assertive: true });
     },
   }));
 
@@ -153,14 +177,20 @@ const CatastrophicErrorPanel = forwardRef<
           ref={headingRef}
           className="cds-aichat--catastrophic-error__error-heading"
           role="heading"
-          aria-level={2}
-          tabIndex={-1}>
+          aria-level={2}>
           {errorTitle}
         </div>
         <div
           ref={bodyRef}
           className="cds-aichat--catastrophic-error__error-body">
           <MarkdownWithDefaults text={errorBodyText} highlight={true} />
+        </div>
+        {/* Hidden from browsing, where the rendered body already reads; the dialog's description points here. */}
+        <div
+          ref={descriptionRef}
+          className="cds-aichat--visually-hidden"
+          aria-hidden="true">
+          {bodyPlainText}
         </div>
         {showRetryButton && (
           <ChatButton
