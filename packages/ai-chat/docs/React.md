@@ -73,9 +73,11 @@ import { ChatCustomElement } from '@carbon/ai-chat';
 
 import './App.css';
 
-const ChatOptions = {
+const chatOptions = {
   messaging: {
-    customSendMessage: () => {},
+    customSendMessage: async () => {
+      // Send the message to your assistant here.
+    },
   },
 };
 
@@ -133,9 +135,11 @@ import { AISkeletonPlaceholder } from '@carbon/react';
 import { Chart } from './Chart';
 import { UserDefinedResponseExample } from './Example';
 
-const ChatOptions = {
+const chatOptions = {
   messaging: {
-    customSendMessage: () => {},
+    customSendMessage: async () => {
+      // Send the message to your assistant here.
+    },
   },
 };
 

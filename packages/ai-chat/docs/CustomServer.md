@@ -39,13 +39,11 @@ The chat passes this function three parameters:
 2. {@link CustomSendMessageOptions}: options for that message, including an abort signal to cancel the request.
 3. {@link ChatInstance}: the Carbon AI Chat `instance` object.
 
-The function can return nothing, or it can return a promise. If you return a promise, the chat does this:
+The function must return a promise: mark it `async`, or return one. The chat uses that promise to:
 
 1. Set up a message queue, passing the next message to your function only after the current one completes.
 2. Show a loading indicator if the message takes a while to return (or to return its first chunk if streaming).
 3. Throw a visible error and pass an abort signal if the wait exceeds the `messaging.messageTimeoutSecs` timeout, which you set in your {@link PublicConfig} with {@link PublicConfigMessaging.messageTimeoutSecs | messageTimeoutSecs}. The default is 150 seconds. This timeout is deprecated, and 2.0.0 removes it. See [Time the request yourself](#time-the-request-yourself).
-
-If you do not return a promise, the chat does not queue your messages, and it skips the loading indicator when no first chunk comes back.
 
 ## Delivering responses
 
