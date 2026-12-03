@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { placeHosts } from '../utils/removeHostsOnUnmount';
+import { placeHosts } from '../utils/placeHosts';
 
 interface AutocompleteContentCallbacks {
   onReady(list: HTMLElement): void;
