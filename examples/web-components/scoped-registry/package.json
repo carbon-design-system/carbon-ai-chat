@@ -1,0 +1,25 @@
+{
+  "name": "@carbon/ai-chat-examples-web-components-scoped-registry",
+  "version": "1.26.0-rc.0",
+  "private": true,
+  "type": "module",
+  "description": "Render the same leaf component through global and scoped custom element registries.",
+  "scripts": {
+    "start": "vite",
+    "build": "vite build"
+  },
+  "author": "IBM Corp",
+  "license": "Apache-2.0",
+  "browserslist": "> 0.5%, last 2 versions, not dead",
+  "dependencies": {
+    "@carbon/ai-chat-components": "^1.16.0-rc.0",
+    "@carbon/styles": "^2.0.0-alpha.17"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.2",
+    "@webcomponents/scoped-custom-element-registry": "^0.0.11",
+    "ts-lit-plugin": "^2.0.2",
+    "typescript": "^6.0.3",
+    "vite": "^8.3.0"
+  }
+}
