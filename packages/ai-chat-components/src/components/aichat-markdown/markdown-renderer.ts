@@ -122,6 +122,10 @@ function sanitizeAttrs(attrs: Record<string, string>): Record<string, string> {
       const fragment = DOMPurify.sanitize(`<a ${key}="${value}">`, {
         RETURN_DOM: true,
       });
+      // A null result means DOMPurify kept nothing, so drop the attribute.
+      if (!fragment) {
+        return false;
+      }
       const element = fragment.firstChild as Element | null;
       return element?.getAttribute(key) !== null;
     })
