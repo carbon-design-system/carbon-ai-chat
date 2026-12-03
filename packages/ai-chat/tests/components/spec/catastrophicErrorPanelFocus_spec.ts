@@ -157,6 +157,21 @@ function getRetry(root: ShadowRoot): Element {
   );
 }
 
+function getBody(root: ShadowRoot): Element {
+  return errorPanel(root).querySelector(
+    '.cds-aichat--catastrophic-error__error-body'
+  );
+}
+
+/** The native button inside Retry's shadow root, the element that takes focus. */
+async function getRetryButton(root: ShadowRoot): Promise<HTMLButtonElement> {
+  const retry = getRetry(root) as Element & {
+    updateComplete?: Promise<unknown>;
+  };
+  await retry.updateComplete;
+  return retry.shadowRoot.querySelector('button');
+}
+
 function getHeading(root: ShadowRoot): Element {
   return errorPanel(root).querySelector(
     '.cds-aichat--catastrophic-error__error-heading'
@@ -263,16 +278,15 @@ describe('catastrophic error panel focus and announcement', () => {
         await waitFor(() => expect(getDeepActiveElement()).toBe(input));
       });
 
-      it('moves focus to the dialog when the retry button is hidden, and back on close', async () => {
+      it('moves focus to the body text when the retry button is hidden, and back on close', async () => {
         const { instance, root, input } = await bootChat({
           shouldTakeFocusIfOpensAutomatically,
         });
 
         act(() => openErrorPanel(instance, true));
 
-        await waitFor(() =>
-          expect(getDeepActiveElement()).toBe(getErrorDialog(root))
-        );
+        await waitFor(() => expect(getDeepActiveElement()).toBe(getBody(root)));
+        expect(getBody(root).getAttribute('tabindex')).toBe('-1');
 
         act(() => {
           instance.updateCatastrophicErrorPanel({ isOpen: false });
@@ -416,23 +430,51 @@ describe('catastrophic error panel focus and announcement', () => {
     });
   });
 
-  it('names the dialog by its title and describes it by the body as plain text', async () => {
+  it('names the dialog by its title and leaves the body out of its description', async () => {
     const { instance, root } = await bootChat();
 
     act(() => openErrorPanel(instance));
 
     const dialog = getErrorDialog(root);
     expect(dialog.ariaLabelledByElements).toEqual([getHeading(root)]);
-    const [description] = dialog.ariaDescribedByElements;
-    await waitFor(() => expect(description.textContent).toBe(SPOKEN_BODY));
+    // Retry or the focused body reads the body; a dialog description would read it a second time.
+    expect(dialog.ariaDescribedByElements ?? []).toEqual([]);
+  });
+
+  it('describes Retry by the body as plain text', async () => {
+    const { instance, root } = await bootChat();
+
+    act(() => openErrorPanel(instance));
+
+    let description: Element;
+    await waitFor(async () => {
+      [description] =
+        (await getRetryButton(root)).ariaDescribedByElements ?? [];
+      expect(description?.textContent).toBe(SPOKEN_BODY);
+    });
     // Browsing reads the rendered body, so the copy stays out of it.
     expect(description.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('hides the decorative illustration', async () => {
+    const { instance, root } = await bootChat();
+
+    act(() => openErrorPanel(instance));
+
+    expect(
+      errorPanel(root).querySelector('svg').getAttribute('aria-hidden')
+    ).toBe('true');
   });
 
   it('keeps the description current when the body changes while open', async () => {
     const { instance, root } = await bootChat();
     act(() => openErrorPanel(instance));
-    const [description] = getErrorDialog(root).ariaDescribedByElements;
+    let description: Element;
+    await waitFor(async () => {
+      [description] =
+        (await getRetryButton(root)).ariaDescribedByElements ?? [];
+      expect(description).toBeTruthy();
+    });
     await waitFor(() => expect(description.textContent).toBe(SPOKEN_BODY));
 
     act(() => {
@@ -456,7 +498,7 @@ describe('catastrophic error panel focus and announcement', () => {
 
   it.each([
     ['Retry', false],
-    ['the dialog', true],
+    ['the body text', true],
   ])(
     'does not announce the error when focus moves to %s',
     async (_, hideRetryButton) => {

@@ -35,6 +35,7 @@ import { useSelector } from '../../hooks/useSelector';
 import { waitForMarkdownElements } from '../../services/ariaAnnouncer';
 import { shallowEqual } from '../../store/appStore';
 import {
+  doFocus,
   focusOnFirstFocusableElement,
   isFocusWithin,
   nodeToText,
@@ -112,7 +113,8 @@ const CatastrophicErrorPanel = forwardRef<
   const Restart = carbonIconToReact(Restart16);
   const showRetryButton = !hideRetryButton && Boolean(onRestart);
 
-  // The panel's dialog sits in its shadow root, which an ID reference can't reach, so name and describe it by element.
+  // The panel's dialog sits in its shadow root, which an ID reference can't reach, so name it by element. Retry or
+  // the focused body reads the body, so a description here would read it twice.
   useEffect(() => {
     let panel = containerRef.current?.parentElement;
     while (panel && !('panelAriaDescribedbyElements' in panel)) {
@@ -122,10 +124,24 @@ const CatastrophicErrorPanel = forwardRef<
       panelRef.current = panel as CDSAIChatPanel;
       Object.assign(panelRef.current, {
         panelAriaLabelledbyElements: [headingRef.current],
-        panelAriaDescribedbyElements: [descriptionRef.current],
       });
     }
   }, []);
+
+  // Retry's native button sits in its shadow root, so describe it by element.
+  useEffect(() => {
+    const retry = retryRef.current as
+      (HTMLElement & { updateComplete?: Promise<unknown> }) | null;
+    if (!retry) {
+      return;
+    }
+    void Promise.resolve(retry.updateComplete).then(() => {
+      const button = retry.shadowRoot?.querySelector('button');
+      if (button) {
+        button.ariaDescribedByElements = [descriptionRef.current];
+      }
+    });
+  }, [showRetryButton]);
 
   // The body renders in the markdown element's shadow root, where a description can't read it, so keep a plain copy.
   useEffect(() => {
@@ -142,12 +158,16 @@ const CatastrophicErrorPanel = forwardRef<
 
   useImperativeHandle(ref, () => ({
     requestFocus: () => {
-      // Without a focusable retry button the panel has no control, so the dialog takes focus and reads its name and
-      // description.
+      // Without a focusable retry button the panel has no control, so the body takes focus and reads after the dialog's
+      // name.
       if (retryRef.current && focusOnFirstFocusableElement(retryRef.current)) {
         return true;
       }
-      return panelRef.current?.focusDialog?.() ?? false;
+      if (bodyRef.current) {
+        doFocus(bodyRef.current);
+        return true;
+      }
+      return false;
     },
     announceErrorUnlessFocused: async () => {
       if (!headingRef.current || !bodyRef.current) {
@@ -182,10 +202,11 @@ const CatastrophicErrorPanel = forwardRef<
         </div>
         <div
           ref={bodyRef}
-          className="cds-aichat--catastrophic-error__error-body">
+          className="cds-aichat--catastrophic-error__error-body"
+          tabIndex={-1}>
           <MarkdownWithDefaults text={errorBodyText} highlight={true} />
         </div>
-        {/* Hidden from browsing, where the rendered body already reads; the dialog's description points here. */}
+        {/* Hidden from browsing, where the rendered body already reads; Retry's description points here. */}
         <div
           ref={descriptionRef}
           className="cds-aichat--visually-hidden"
