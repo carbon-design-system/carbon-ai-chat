@@ -144,18 +144,14 @@ class CDSAIChatHistoryToolbar extends LitElement {
       _handleNewChatButtonClick: handleNewChatButtonClick,
     } = this;
 
-    // Use searchAttributes['close-button-label-text'] if provided, otherwise fall back to deprecated property.
-    // The same goes for 'label-text' and searchLabelText, which gives the
-    // search input its accessible name.
-    // The template binds both labels itself, so spread leaves them out: spread
-    // removes an attribute when a later object drops its key. Spread always
-    // gets an object, even an empty one, so clearing searchAttributes also
-    // removes the attributes it set.
+    // Spread removes keys a later object drops, so it always gets an object
+    // and leaves out the two labels the template binds with fallbacks.
     const {
       'close-button-label-text': searchCloseButtonLabel,
       'label-text': searchInputLabel,
       ...otherSearchAttributes
     } = searchAttributes ?? {};
+    // Fall back to the deprecated property.
     const effectiveCloseButtonLabel =
       searchCloseButtonLabel ?? closeButtonLabelText;
     // An empty label would leave the input with no accessible name.
