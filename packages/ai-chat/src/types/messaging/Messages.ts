@@ -2527,6 +2527,9 @@ interface FinalResponseChunk {
   /**
    * The final message response. If this response contains items that were streamed,
    * those items should include {@link ItemStreamingMetadata.id} to avoid remounts.
+   *
+   * The chat copies this message before it adds its defaults, then freezes the copy. Your
+   * object stays as it was and isn't frozen. To know the message's ID, set `id` yourself.
    */
   final_response: MessageResponse;
 }

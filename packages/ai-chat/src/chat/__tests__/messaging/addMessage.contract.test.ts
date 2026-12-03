@@ -168,13 +168,22 @@ describeShared('addMessage', (makeDriver) => {
     expect(plain).not.toHaveProperty('thread_id');
   });
 
-  it("writes defaults onto the host's message object, then freezes it", async () => {
+  it("leaves the host's message object as it was, and unfrozen", async () => {
     const chat = await makeDriver();
     const message = textResponse('Hello', 'r1');
+    const before = structuredClone(message);
+    const events = recordEvents(chat, [BusEventType.RECEIVE]);
     await add(chat, message);
-    expect(typeof message.history.timestamp).toBe('number');
-    expect(Object.isFrozen(message)).toBe(true);
-    expect(Object.isFrozen(message.output.generic[0])).toBe(true);
+    expect(message).toEqual(before);
+    expect(message).not.toHaveProperty('history');
+    expect(message).not.toHaveProperty('ui_state_internal');
+    expect(Object.isFrozen(message)).toBe(false);
+    expect(Object.isFrozen(message.output.generic[0])).toBe(false);
+    const [receive] = events.of<BusEventReceive>(BusEventType.RECEIVE);
+    expect(receive.data).not.toBe(message);
+    expect(typeof receive.data.history.timestamp).toBe('number');
+    expect(Object.isFrozen(receive.data)).toBe(true);
+    expect(Object.isFrozen(receive.data.output.generic[0])).toBe(true);
   });
 
   it("stores and fires receive with a pre:receive handler's edits", async () => {
@@ -195,7 +204,30 @@ describeShared('addMessage', (makeDriver) => {
     ).toEqual(['edited']);
   });
 
-  it('gives a response with no id one, the same in both events, in messages, and on the host object', async () => {
+  it("keeps a pre:receive handler's edits off the host's message object", async () => {
+    const chat = await makeDriver();
+    const message = textResponse('original', 'r1');
+    let preReceiveData: MessageResponse;
+    chat.on({
+      type: BusEventType.PRE_RECEIVE,
+      handler: (event: BusEventPreReceive) => {
+        preReceiveData = event.data;
+        (event.data.output.generic[0] as { text: string }).text = 'edited';
+      },
+    });
+    const events = recordEvents(chat, [BusEventType.RECEIVE]);
+    await add(chat, message);
+    expect(preReceiveData).not.toBe(message);
+    expect(outputTexts(message)).toEqual(['original']);
+    expect(outputTexts(chat.messages()[0] as MessageResponse)).toEqual([
+      'edited',
+    ]);
+    expect(
+      outputTexts(events.of<BusEventReceive>(BusEventType.RECEIVE)[0].data)
+    ).toEqual(['edited']);
+  });
+
+  it("gives a response with no id one, the same in both events and in messages, and leaves the host's object without it", async () => {
     const chat = await makeDriver();
     const events = recordEvents(chat, [
       BusEventType.PRE_RECEIVE,
@@ -203,12 +235,14 @@ describeShared('addMessage', (makeDriver) => {
     ]);
     const message = textResponse('No id');
     await add(chat, message);
-    expect(typeof message.id).toBe('string');
-    expect(message.id.length).toBeGreaterThan(0);
+    expect(message).not.toHaveProperty('id');
+    const [stored] = chat.messages();
+    expect(typeof stored.id).toBe('string');
+    expect(stored.id.length).toBeGreaterThan(0);
     expect(
       events.events.map((event) => (event as BusEventReceive).data.id)
-    ).toEqual([message.id, message.id]);
-    expect(ids(chat)).toEqual([message.id]);
+    ).toEqual([stored.id, stored.id]);
+    expect(ids(chat)).toEqual([stored.id]);
   });
 
   it('keeps a history.silent response in messages and fires both events for it', async () => {

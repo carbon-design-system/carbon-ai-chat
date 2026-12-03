@@ -122,9 +122,10 @@ export interface ChatInstanceMessaging extends ChatSDKInstanceMessaging {
    * {@link ChatInstanceMessaging.upsertMessage}. Nothing stops you from mixing the two flows, but it isn't
    * recommended or fully tested.
    *
-   * The chat writes its defaults onto the message you pass, including a generated `id` when it has none, and then
-   * freezes it, so don't change the object afterward. If the message is already frozen, the chat copies it first and
-   * stores the copy.
+   * The chat copies the message you pass. It adds its defaults to the copy, and an `id` when the message has none,
+   * then freezes the copy. Your object stays as it was and isn't frozen. The events hand over the chat's copy, so a
+   * `pre:receive` handler's edits reach the stored message, not your object. To know the message's ID, set `id`
+   * yourself.
    *
    * @param message A {@link MessageResponse} object.
    */
@@ -170,9 +171,9 @@ export interface ChatInstanceMessaging extends ChatSDKInstanceMessaging {
    * Inserts the given messages into the chat window as part of the chat history. This will fire the history:begin
    * and history:end events. These messages fire no "pre:receive" or "receive" events.
    *
-   * The chat writes its defaults onto each item's message, including a generated `id` when it has none, and then
-   * freezes it, so don't change the object afterward. If a message is already frozen, the chat copies it first and
-   * stores the copy.
+   * The chat copies each item's message. It adds its defaults to the copy, and an `id` when the message has none,
+   * then freezes the copy. Your items stay as they were and aren't frozen, so you can pass the same items again. To
+   * know a message's ID, set `id` yourself.
    */
   insertHistory: (messages: HistoryItem[]) => Promise<void>;
 

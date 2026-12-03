@@ -261,9 +261,10 @@ export interface ChatSDKInstanceMessaging {
    * After the user stops a request, a STREAMING upsert of its response still updates the
    * message, but the stop button doesn't show again.
    *
-   * If the returned message has no `id`, Carbon AI Chat assigns `messageID`. The
-   * cancellation contract for outbound messages is unchanged — see
-   * {@link CustomSendMessageOptions}.
+   * The chat copies the message the updater returns, unless it's the `previous` message the
+   * chat passed in. An object you keep and return stays as it was. If the returned message has
+   * no `id`, Carbon AI Chat gives its copy `messageID`. The cancellation contract for outbound
+   * messages is unchanged — see {@link CustomSendMessageOptions}.
    *
    * @param messageID The stable identifier the chat uses to track this message across
    *   subsequent upserts.

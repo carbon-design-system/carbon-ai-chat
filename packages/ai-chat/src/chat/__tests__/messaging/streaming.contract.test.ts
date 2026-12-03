@@ -187,6 +187,58 @@ describeShared('receive events for a stream', (makeDriver) => {
     ).toEqual(['edited']);
     expect(textsOf(chat, 'r1')).toEqual(['edited']);
   });
+
+  it('stores a frozen final_response and fires both events for it', async () => {
+    const chat = await makeDriver();
+    const events = recordEvents(chat, [
+      BusEventType.PRE_RECEIVE,
+      BusEventType.RECEIVE,
+    ]);
+    await addChunk(chat, partialText('r1', 'a', 'Frozen'));
+    const item = Object.freeze(textItem('Frozen!', 'a'));
+    const chunk = finalChunk('r1', Object.freeze([item]) as GenericItem[]);
+    Object.freeze(chunk.final_response.output);
+    Object.freeze(chunk.final_response);
+    await addChunk(chat, chunk);
+    expect(events.types()).toEqual(['pre:receive', 'receive']);
+    expect(textsOf(chat, 'r1')).toEqual(['Frozen!']);
+  });
+
+  it("leaves the host's final_response as it was and unfrozen, and freezes only the chat's copy", async () => {
+    const chat = await makeDriver();
+    const callback = () => 'host callback';
+    const payload: Record<string, unknown> = { callback, label: 'host' };
+    chat.on({
+      type: BusEventType.PRE_RECEIVE,
+      handler: (event: BusEventPreReceive) => {
+        event.data.output.generic[0].user_defined.label = 'edited';
+      },
+    });
+    const events = recordEvents(chat, [BusEventType.RECEIVE]);
+    await addChunk(chat, partialUserDefined('r1', 'a', { label: 'host' }));
+    const chunk = finalChunk('r1', [userDefinedItem('a', payload)]);
+    const response = chunk.final_response;
+    // JSON leaves the function out; the checks below cover it.
+    const before = JSON.stringify(response);
+    await addChunk(chat, chunk);
+    expect(JSON.stringify(response)).toBe(before);
+    expect(response).not.toHaveProperty('history');
+    expect(payload).toEqual({ callback, label: 'host' });
+    expect(Object.isFrozen(response)).toBe(false);
+    expect(Object.isFrozen(response.output.generic[0])).toBe(false);
+    expect(Object.isFrozen(payload)).toBe(false);
+    expect(Object.isFrozen(callback)).toBe(false);
+    const [receive] = events.of<BusEventReceive>(BusEventType.RECEIVE);
+    expect(receive.data).not.toBe(response);
+    expect(receive.data.output.generic[0].user_defined).toEqual({
+      callback,
+      label: 'edited',
+    });
+    expect(Object.isFrozen(receive.data)).toBe(true);
+    expect(Object.isFrozen(receive.data.output.generic[0].user_defined)).toBe(
+      true
+    );
+  });
 });
 
 // @covers event.chunk:userDefinedResponse event.userDefinedResponse instance.messaging.addMessageChunk

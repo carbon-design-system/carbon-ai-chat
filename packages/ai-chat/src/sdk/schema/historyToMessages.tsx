@@ -11,6 +11,7 @@
  * This file takes history store data and transforms it to the schema we use in the Redux messages array.
  */
 
+import cloneDeep from 'lodash-es/cloneDeep.js';
 import { ServiceManager } from '../services/ServiceManager';
 import { DEFAULT_CHAT_MESSAGES_STATE } from '../store/reducerUtils';
 import {
@@ -25,7 +26,7 @@ import ObjectMap from '../../types/utilities/ObjectMap';
 import { HistoryItem, HistoryNote } from '../../types/messaging/History';
 import { FileStatusValue } from '../utils/constants';
 import { findLast } from '../utils/lang/arrayUtils';
-import { deepFreeze } from '../utils/lang/objectUtils';
+import { deepFreezeCopy } from '../utils/lang/objectUtils';
 import {
   addDefaultsToMessage,
   isDateResponseType,
@@ -219,6 +220,9 @@ async function notesToMessages(
     return;
   }
 
+  // The object the host passed in for each copy the chat loads.
+  const callerMessages = new Map<Message, Message>();
+
   // Find all the messages from history.
   notes.forEach((note) => {
     const sessionHistory = (note as HistoryNote).body;
@@ -230,7 +234,10 @@ async function notesToMessages(
         !isEventRequest(message) &&
         (isRequest(message) || isResponse(message))
       ) {
-        addMessage(message, loadingState, historyItem);
+        // The chat writes onto and freezes its own copy. The host's object stays as it was passed.
+        const copy = cloneDeep(message);
+        callerMessages.set(copy, message);
+        addMessage(copy, loadingState, historyItem);
       }
     };
 
@@ -281,8 +288,10 @@ async function notesToMessages(
   };
   await serviceManager.eventBus.fire(beginEvent, serviceManager.instance);
 
-  // The message is not allowed to be modified so freeze it.
-  allMessages.forEach(deepFreeze);
+  // The message is not allowed to be modified so freeze it, except for values it still shares with the host's object.
+  allMessages.forEach((message) =>
+    deepFreezeCopy(message, callerMessages.get(message))
+  );
 
   // Fire the event that says we're done loading from history.
   await serviceManager.eventBus.fire(

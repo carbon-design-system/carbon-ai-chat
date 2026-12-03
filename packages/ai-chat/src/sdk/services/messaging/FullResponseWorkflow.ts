@@ -7,13 +7,14 @@
  *  @license
  */
 
+import cloneDeep from 'lodash-es/cloneDeep.js';
 import isEqual from 'lodash-es/isEqual.js';
 import actions from '../../store/actions';
 import type {
   MessageWriteOptions,
   ReceivedLocalItems,
 } from '../../store/messageWriteTypes';
-import { deepFreeze } from '../../utils/lang/objectUtils';
+import { deepFreezeCopy } from '../../utils/lang/objectUtils';
 import { consoleError } from '../../utils/miscUtils';
 import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
 import {
@@ -56,12 +57,14 @@ class FullResponseWorkflow {
   constructor(private serviceManager: ServiceManager) {}
 
   async receive(
-    message: MessageResponse,
+    callerMessage: MessageResponse,
     isLatestWelcomeNode = false,
     requestMessage?: MessageRequest,
     origin: 'addMessage' | 'chunk' = 'addMessage',
     isCallerCurrent: () => boolean = () => true
   ) {
+    // The chat writes onto and freezes its own copy. The caller's object stays as it was passed.
+    const message = cloneDeep(callerMessage);
     const { restartCount: initialRestartCount } = this.serviceManager;
     if (
       this.isOutdated(isCallerCurrent, message.request_id ?? requestMessage?.id)
@@ -117,6 +120,7 @@ class FullResponseWorkflow {
           requestMessage,
           restartCount: initialRestartCount,
           isCurrent,
+          callerMessage,
         });
         return;
       }
@@ -128,7 +132,7 @@ class FullResponseWorkflow {
       );
       this.receive(inlineError, false);
 
-      deepFreeze(message);
+      deepFreezeCopy(message, callerMessage);
 
       await this.serviceManager.fire(
         {
@@ -348,11 +352,11 @@ class FullResponseWorkflow {
     if (!isCurrent()) {
       return;
     }
-    deepFreeze(message);
+    deepFreezeCopy(message, options.callerMessage);
     const storedMessage =
       this.serviceManager.store.getState().allMessagesByID[messageID];
     if (storedMessage) {
-      deepFreeze(storedMessage);
+      deepFreezeCopy(storedMessage, options.callerMessage);
     }
     await this.serviceManager.fire(
       {
@@ -390,7 +394,7 @@ class FullResponseWorkflow {
         received
       );
       if (Object.isFrozen(message)) {
-        deepFreeze(owned.message);
+        deepFreezeCopy(owned.message, options.callerMessage);
       }
       if (
         received.localItem &&
