@@ -13,6 +13,8 @@ import type {
   ServiceDeskFactoryParameters,
   ServiceDeskPublicConfig,
 } from './ServiceDeskConfig';
+import type { ChatInstance } from '../instance/ChatInstance';
+import type { ChatSDKConfig } from './ChatSDKConfig';
 import { LauncherConfig } from './LauncherConfig';
 import { PersistedStateConfig } from './PersistedStateConfig';
 import { DeepPartial } from '../utilities/DeepPartial';
@@ -25,6 +27,7 @@ import { HistoryConfig } from './HistoryConfig';
 import { InputConfig } from './InputConfig';
 import { LanguagePack } from './LanguagePack';
 import { LayoutConfig } from './LayoutConfig';
+import type { LifecycleConfig } from './LifecycleConfig';
 import { OnErrorData } from './ErrorConfig';
 import { PublicConfigMessaging } from './PublicConfigMessaging';
 import { UploadConfig } from './UploadConfig';
@@ -35,11 +38,18 @@ import { UploadConfig } from './UploadConfig';
  */
 
 /**
- * Configuration interface for Carbon AI Chat.
+ * Configuration interface for Carbon AI Chat. It extends {@link ChatSDKConfig} with every setting for
+ * the interface, and its callbacks receive {@link ChatInstance}. It is not assignable to
+ * {@link ChatSDKConfig}, because a callback here may use interface members a conversation with no
+ * interface doesn't have. {@link ChatSDKConfig.humanAgentState} is left out, because
+ * {@link PublicConfig.persistedState} saves the human agent connection with the rest of the session.
  *
  * @category Config
  */
-export interface PublicConfig {
+export interface PublicConfig extends Omit<
+  ChatSDKConfig<ChatInstance>,
+  'humanAgentState'
+> {
   /**
    * This is a one-off listener for catastrophic errors. This is used instead of a normal event bus handler because this function can be
    * defined and called before the event bus has been created.
@@ -62,6 +72,9 @@ export interface PublicConfig {
    * This value is only used when a custom element is being used to render the widget. By default, a number of
    * enhancements to the widget are activated on mobile devices which can interfere with a custom element. This
    * value can be used to disable those enhancements while using a custom element.
+   *
+   * @deprecated Removed in 2.0.0, where the chat adds no phone layout of its own and your page
+   * applies it. Set it to `true` now, and lay out the chat for phones on your page.
    */
   disableCustomElementMobileEnhancements?: boolean;
 
@@ -102,13 +115,13 @@ export interface PublicConfig {
    * sends), not when it mounts. Until then, a restored agent chat shows in `getState().humanAgent` with no desk
    * behind it.
    *
-   * If it is changed in the middle of a conversation (you should obviously avoid this) the conversation with the
-   * human agent will be disconnected.
+   * A new factory never cuts off a live human agent conversation: the running service desk stays until that
+   * conversation ends, and the new factory takes over after it. To switch desks at once, call
+   * `serviceDesk.endConversation()` before changing it.
    *
    * This factory is compared by reference. Provide a stable reference (for example
    * a module-level function or a memoized `useCallback`); a new function identity
-   * on every render is treated as a change and, while an agent chat is active, tears
-   * down and rebuilds the service desk connection.
+   * on every render is treated as a change, and rebuilds an idle service desk connection.
    */
   serviceDeskFactory?: (
     parameters: ServiceDeskFactoryParameters
@@ -134,6 +147,8 @@ export interface PublicConfig {
    *
    * Note: this value is used in the aria region label for the Carbon AI Chat. This means this value will be read out loud
    * by users using a screen reader.
+   *
+   * 1.x doesn't check the length. In 2.0.0 the namespace is limited to 30 characters.
    */
   namespace?: string;
 
@@ -215,7 +230,11 @@ export interface PublicConfig {
   homescreen?: HomeScreenConfig;
 
   /**
-   * Configuration for the launcher.
+   * Configuration for the built-in launcher.
+   *
+   * @deprecated Removed in 2.0.0, with the built-in launcher. Use your own launcher instead: set `isOn` to `false`,
+   * render the `cds-aichat-launcher` component or your own button, and open the chat with
+   * {@link ChatInstance.changeView}.
    */
   launcher?: LauncherConfig;
 
@@ -252,6 +271,12 @@ export interface PublicConfig {
    * web-component layers extend this with their own `customRenderers` member.
    */
   markdown?: PublicConfigMarkdown;
+
+  /**
+   * How long the conversation outlives the chat's element. Set
+   * {@link LifecycleConfig.reuseInstance} to keep it through a remount.
+   */
+  lifecycle?: LifecycleConfig;
 }
 
 /**
