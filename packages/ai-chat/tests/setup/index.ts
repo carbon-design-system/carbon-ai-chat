@@ -170,6 +170,49 @@ if (happyDOM?.settings) {
   happyDOM.settings.disableJavaScriptFileLoading = true;
 }
 
+// happy-dom 21 fires `slotchange` only when a child is added, or its `slot`
+// attribute changes, while the matching slot already exists. Browsers also
+// fire it when a newly rendered slot picks up children that were already
+// there, and deliver a nested slot's `slotchange` to the slot it is assigned
+// to. The message shell and byline track their slotted content through
+// `slotchange`, so add both.
+if (happyDOM) {
+  const { LitElement } = await import('lit');
+  const update = LitElement.prototype['update'];
+  LitElement.prototype['update'] = function (
+    this: LitElement,
+    changed: Map<PropertyKey, unknown>
+  ) {
+    const isFirst = !this.hasUpdated;
+    update.call(this, changed);
+    if (isFirst && this.renderRoot instanceof ShadowRoot) {
+      const filled = Array.from(
+        this.renderRoot.querySelectorAll('slot')
+      ).filter((slot) => slot.assignedNodes().length > 0);
+      if (filled.length) {
+        queueMicrotask(() =>
+          filled.forEach((slot) =>
+            slot.dispatchEvent(new Event('slotchange', { bubbles: true }))
+          )
+        );
+      }
+    }
+  };
+  const { dispatchEvent } = EventTarget.prototype;
+  EventTarget.prototype.dispatchEvent = function (
+    this: EventTarget,
+    event: Event
+  ) {
+    const result = dispatchEvent.call(this, event);
+    if (event.type === 'slotchange' && this instanceof HTMLSlotElement) {
+      this.assignedSlot?.dispatchEvent(
+        new Event('slotchange', { bubbles: true })
+      );
+    }
+    return result;
+  };
+}
+
 // In a page, an exception thrown by a timer or microtask callback is reported
 // as a window `error` event, and the page keeps running. Jest's jsdom timers
 // did that; Vitest keeps Node's timers, where it would be an uncaught error.
