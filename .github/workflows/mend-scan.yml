@@ -45,10 +45,12 @@ jobs:
           MEND_ORG: ${{ secrets.MEND_ORG }}
         run: |
           # A successful scan lists each vulnerable package and version, and this
-          # repo's logs are public, so print only the counts. A failed scan prints
-          # everything, because that output is an error rather than findings.
-          if mend dep --non-interactive -s "${MEND_ORG}//PSIRT_PRD0015722//GH_carbon-ai-chat" >"${RUNNER_TEMP}/scan.log" 2>&1; then
-            grep -E '^(Identified|Detected)' "${RUNNER_TEMP}/scan.log" || true
+          # repo's logs are public, so print only the counts and the Mend link.
+          # Fix hints point at other hosts, so matching this one names no package.
+          # A failed scan prints everything, because that output is an error
+          # rather than findings.
+          if mend dep -u --non-interactive -s "${MEND_ORG}//PSIRT_PRD0015722//GH_carbon-ai-chat" >"${RUNNER_TEMP}/scan.log" 2>&1; then
+            grep -E '^(Identified|Detected)|whitesourcesoftware\.com' "${RUNNER_TEMP}/scan.log" || true
           else
             cat "${RUNNER_TEMP}/scan.log"
             exit 1
