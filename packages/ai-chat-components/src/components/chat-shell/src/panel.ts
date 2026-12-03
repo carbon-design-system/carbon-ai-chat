@@ -271,24 +271,6 @@ class CDSAIChatPanel extends LitElement {
     }
   }
 
-  /**
-   * Moves focus to the panel's dialog, so a screen reader reads its name and description. Use it when the panel has
-   * no control to focus. The dialog takes `tabindex="-1"` only once this is called.
-   *
-   * @returns True when the dialog took focus.
-   */
-  focusDialog(): boolean {
-    const dialog = this.renderRoot.querySelector<HTMLElement>('.panel-content');
-    if (!dialog) {
-      return false;
-    }
-    dialog.tabIndex = -1;
-    dialog.focus();
-    return this.renderRoot instanceof ShadowRoot
-      ? this.renderRoot.activeElement === dialog
-      : document.activeElement === dialog;
-  }
-
   private updateAriaElements() {
     const dialog = this.renderRoot.querySelector('.panel-content') as
       | (Element & {
