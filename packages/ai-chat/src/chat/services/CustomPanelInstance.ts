@@ -321,10 +321,21 @@ function createCustomPanelInstance(
       options?: CustomPanelOpenOptions | WorkspaceCustomPanelConfigOptions
     ) {
       // The history panel has no options to show, so it ignores them. It only draws with history on, so opening it
-      // otherwise would report a panel nobody sees.
+      // otherwise would report a panel nobody sees. Every history open, from code or the mobile menu, comes through
+      // here, so its pre event gates them all.
       if (panelType === PanelType.HISTORY) {
         const historyStore = chatStore(serviceManager);
-        if (historyStore.getState().config.public.history?.isOn) {
+        if (!historyStore.getState().config.public.history?.isOn) {
+          return;
+        }
+        const outcome = await serviceManager.eventBus.gate(
+          { type: BusEventType.HISTORY_PANEL_PRE_OPEN },
+          serviceManager.instance
+        );
+        if (outcome.kind === 'failed') {
+          throw outcome.error;
+        }
+        if (outcome.kind === 'accepted') {
           historyStore.dispatch(viewActions.setHistoryPanelOpen(true));
         }
         return;

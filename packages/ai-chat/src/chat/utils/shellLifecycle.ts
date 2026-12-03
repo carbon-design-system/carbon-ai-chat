@@ -18,6 +18,8 @@ import { ChatWidthBreakpoint } from '../../types/state/AppState';
 
 import { CarbonTheme } from '../../types/config/CarbonTheme';
 
+import { PanelType } from '../../types/instance/apiTypes';
+
 import {
   MessageSendSource,
   BusEventType,
@@ -753,12 +755,12 @@ export class ShellLifecycle {
               {
                 text: languagePack.history_view_chats,
                 handler: () => {
-                  fireUserEvent(serviceManager, {
-                    type: BusEventType.HISTORY_PANEL_PRE_OPEN,
-                  });
-                  serviceManager.store.dispatch(
-                    viewActions.setHistoryPanelOpen(true)
-                  );
+                  // The same open a host calls, so its pre event gates this one too. The gate logs a handler's
+                  // failure, so there's nothing left to report here.
+                  serviceManager.instance.customPanels
+                    .getPanel(PanelType.HISTORY)
+                    .open()
+                    .catch(() => {});
                 },
               },
               ...(header?.menuOptions || []),

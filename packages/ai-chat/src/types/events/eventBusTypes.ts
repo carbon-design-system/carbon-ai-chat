@@ -115,9 +115,8 @@ export enum BusEventType {
   HISTORY_PANEL_NEW_CHAT = 'history:newChat',
 
   /**
-   * Fired when the user picks "View chats" in the mobile header menu, before the history panel opens. Only that menu
-   * item fires it; `customPanels.getPanel(PanelType.HISTORY).open()` doesn't. The chat doesn't wait for handlers, so
-   * a handler can't delay or stop the open.
+   * Fired before the history panel opens, from `customPanels.getPanel(PanelType.HISTORY).open()` or the "View chats"
+   * item in the mobile header menu. Handlers can cancel the open.
    */
   HISTORY_PANEL_PRE_OPEN = 'historyPanel:pre:open',
 
@@ -890,13 +889,25 @@ export interface BusEventHistoryPanelNewChat extends BusEvent {
 }
 
 /**
- * Fired when the user picks "View chats" in the mobile header menu, before the history panel opens. The chat doesn't
- * wait for handlers, so a handler can't delay or stop the open.
+ * Fires before the history panel opens, on every layout: from a call to
+ * `customPanels.getPanel(PanelType.HISTORY).open()`, and from the "View chats" item in the mobile header menu, which
+ * makes that call. The chat waits for each handler, in order, and opens the panel only once they all accept.
+ *
+ * Without `history.startClosed`, the panel also shows by itself when the chat is wide enough for the sidebar. That
+ * follows the layout, not an open, so this event doesn't fire for it.
+ *
+ * A handler that throws or rejects keeps the panel closed: the chat logs the error once, and `open()` rejects with
+ * the value you threw. With `history.isOn` off, `open()` does nothing and this event doesn't fire.
  *
  * @category Events
  */
 export interface BusEventHistoryPanelPreOpen extends BusEvent {
   type: BusEventType.HISTORY_PANEL_PRE_OPEN;
+
+  /**
+   * Set to `true` to keep the history panel closed. `open()` resolves. You can set this after an `await`.
+   */
+  cancel?: boolean;
 }
 
 /**

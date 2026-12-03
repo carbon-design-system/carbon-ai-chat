@@ -15,6 +15,7 @@
 
 import {
   BusEventType,
+  type BusEventHistoryPanelPreOpen,
   type BusEventHumanAgentPreEndChat,
   type BusEventHumanAgentPreReceive,
   type BusEventHumanAgentPreSend,
@@ -51,6 +52,10 @@ export function cancelEach(
 export function cannotCancelSend(event: BusEventPreSend) {
   // @ts-expect-error pre:send can't be canceled in 1.x.
   event.cancel = true;
+}
+
+export function cancelHistoryOpen(event: BusEventHistoryPanelPreOpen) {
+  return confirmFirst(event);
 }
 
 export function noCancelViewChange(

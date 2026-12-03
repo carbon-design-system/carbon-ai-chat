@@ -392,7 +392,7 @@ const HISTORY_STRINGS = {
 };
 
 // @covers instance.on event.header:menuClick event.disclaimerAccepted
-// @covers event.history:newChat event.historyPanel:pre:open
+// @covers event.history:newChat
 // @covers config.history.isOn state.customPanels.history.isOpen
 describe('a throwing handler for an event the user fires', () => {
   contractSetup();
@@ -498,27 +498,6 @@ describe('a throwing handler for an event the user fires', () => {
       error
     );
     await click(byRole('menuitem', HISTORY_STRINGS.history_view_chats));
-    await waitFor(() =>
-      expect(instance.getState().customPanels.history.isOpen).toBe(true)
-    );
-  });
-
-  it('logs a historyPanel:pre:open handler error from the mobile history menu, and the panel still opens', async () => {
-    const { instance } = await openConversation({
-      history: { isOn: true },
-      strings: HISTORY_STRINGS,
-    });
-    handlerErrors.watch();
-    const error = new Error('pre:open handler failed');
-    instance.on({
-      type: BusEventType.HISTORY_PANEL_PRE_OPEN,
-      handler: thrower(error),
-    });
-    await click(byRole('menuitem', HISTORY_STRINGS.history_view_chats));
-    await handlerErrors.expectLogged(
-      BusEventType.HISTORY_PANEL_PRE_OPEN,
-      error
-    );
     await waitFor(() =>
       expect(instance.getState().customPanels.history.isOpen).toBe(true)
     );

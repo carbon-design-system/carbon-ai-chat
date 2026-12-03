@@ -10,6 +10,7 @@
 import { act, waitFor } from '@testing-library/react';
 
 import {
+  BusEventHistoryPanelPreOpen,
   BusEventType,
   ChatInstance,
   PanelType,
@@ -20,7 +21,9 @@ import {
   byRole,
   click,
   contractChat,
+  contractCustomElementChat,
   contractSetup,
+  handlerErrorLog,
   isHidden,
   isInFlatTree,
   pause,
@@ -52,6 +55,36 @@ async function mountWithHistory(history: PublicConfig['history'] = {}) {
 
 function historyPanel(instance: ChatInstance) {
   return instance.customPanels.getPanel(PanelType.HISTORY);
+}
+
+/** Records whether the history panel was open each time `historyPanel:pre:open` fired. */
+function openWhenPreOpenFired(instance: ChatInstance): boolean[] {
+  const seen: boolean[] = [];
+  instance.on({
+    type: BusEventType.HISTORY_PANEL_PRE_OPEN,
+    handler: () => {
+      seen.push(instance.state.get().customPanels.history.isOpen);
+    },
+  });
+  return seen;
+}
+
+/** Waits for a later turn of the event loop, outside React's `act`. */
+function laterTurn(): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, 0);
+  });
+}
+
+/** Cancels every `historyPanel:pre:open`, after an `await`. */
+function cancelHistoryOpens(instance: ChatInstance) {
+  instance.on({
+    type: BusEventType.HISTORY_PANEL_PRE_OPEN,
+    handler: async (event: BusEventHistoryPanelPreOpen) => {
+      await laterTurn();
+      event.cancel = true;
+    },
+  });
 }
 
 /** Writes a span into the history panel's writeable element. */
@@ -149,6 +182,47 @@ describe('mobile history menu', () => {
       })
     );
   });
+
+  it('keeps the history panel closed when a historyPanel:pre:open handler cancels view chats', async () => {
+    const { instance } = await mountWithHistory();
+    cancelHistoryOpens(instance);
+    const events = recordEvents(instance, HISTORY_EVENTS);
+    await click(byRole('menuitem', STRINGS.history_view_chats));
+    await waitFor(() =>
+      expect(events.types()).toEqual([BusEventType.HISTORY_PANEL_PRE_OPEN])
+    );
+    // A short wait, past the handler's own, to show the panel stays closed.
+    await pause(50);
+    expect(instance.state.get().customPanels.history).toEqual({
+      isOpen: false,
+      isMobile: true,
+    });
+  });
+
+  describe('with a throwing historyPanel:pre:open handler', () => {
+    const handlerErrors = handlerErrorLog();
+
+    it('logs the error once and keeps the history panel closed', async () => {
+      const { instance } = await mountWithHistory();
+      handlerErrors.watch();
+      const error = new Error('pre:open handler failed');
+      instance.on({
+        type: BusEventType.HISTORY_PANEL_PRE_OPEN,
+        handler: () => {
+          throw error;
+        },
+      });
+      await click(byRole('menuitem', STRINGS.history_view_chats));
+      await handlerErrors.expectLogged(
+        BusEventType.HISTORY_PANEL_PRE_OPEN,
+        error
+      );
+      expect(
+        vi.mocked(console.error).mock.calls.filter((call) => call[1] === error)
+      ).toHaveLength(1);
+      expect(instance.state.get().customPanels.history.isOpen).toBe(false);
+    });
+  });
 });
 
 // @covers event.historyPanel:pre:open instance.customPanels.getPanel().open
@@ -156,21 +230,84 @@ describe('mobile history menu', () => {
 describe('history panel through customPanels', () => {
   contractSetup();
 
-  it('fires no history event when getPanel(HISTORY) opens and closes it', async () => {
-    // `historyPanel:pre:open` fires only from the mobile menu; INTENDED.md row
-    // 09a keeps this.
+  it('fires historyPanel:pre:open before getPanel(HISTORY) opens it, and nothing when it closes', async () => {
     const { instance } = await mountWithHistory();
+    const openWhenFired = openWhenPreOpenFired(instance);
     const events = recordEvents(instance, HISTORY_EVENTS);
     await act(() => historyPanel(instance).open());
+    expect(openWhenFired).toEqual([false]);
     expect(instance.state.get().customPanels.history.isOpen).toBe(true);
     await act(() => historyPanel(instance).close());
-    // A short wait to show nothing fires.
+    // A short wait to show the close fires nothing.
     await pause();
-    expect(events.types()).toEqual([]);
+    expect(events.types()).toEqual([BusEventType.HISTORY_PANEL_PRE_OPEN]);
   });
 
-  it('changes nothing with history off', async () => {
+  it('keeps the panel closed and resolves open when a historyPanel:pre:open handler cancels after an await', async () => {
+    const { instance } = await mountWithHistory();
+    cancelHistoryOpens(instance);
+    await act(async () => {
+      await expect(historyPanel(instance).open()).resolves.toBeUndefined();
+    });
+    expect(instance.state.get().customPanels.history.isOpen).toBe(false);
+  });
+
+  it('rejects open with the value a historyPanel:pre:open handler rejects with, and keeps the panel closed', async () => {
+    const { instance } = await mountWithHistory();
+    const consoleError = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => undefined);
+    const error = new Error('pre:open handler failed');
+    instance.on({
+      type: BusEventType.HISTORY_PANEL_PRE_OPEN,
+      handler: () => Promise.reject(error),
+    });
+    await act(async () => {
+      await expect(historyPanel(instance).open()).rejects.toBe(error);
+    });
+    expect(consoleError).toHaveBeenCalledWith(
+      expect.stringContaining(`"${BusEventType.HISTORY_PANEL_PRE_OPEN}"`),
+      error
+    );
+    expect(instance.state.get().customPanels.history.isOpen).toBe(false);
+  });
+
+  it('gates the desktop sidebar open the same way', async () => {
+    // happy-dom lays nothing out, so give the chat a desktop width.
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(1200);
+    const { instance } = await contractCustomElementChat({
+      openChatByDefault: true,
+      messaging: { skipWelcome: true },
+      history: { isOn: true, startClosed: true },
+      strings: STRINGS,
+    });
+    expect(instance.state.get().customPanels.history).toEqual({
+      isOpen: false,
+      isMobile: false,
+    });
+    const openWhenFired = openWhenPreOpenFired(instance);
+    const cancel = (event: BusEventHistoryPanelPreOpen) => {
+      event.cancel = true;
+    };
+    instance.on({ type: BusEventType.HISTORY_PANEL_PRE_OPEN, handler: cancel });
+    await act(() => historyPanel(instance).open());
+    expect(instance.state.get().customPanels.history.isOpen).toBe(false);
+
+    instance.off({
+      type: BusEventType.HISTORY_PANEL_PRE_OPEN,
+      handler: cancel,
+    });
+    await act(() => historyPanel(instance).open());
+    expect(openWhenFired).toEqual([false, false]);
+    expect(instance.state.get().customPanels.history).toEqual({
+      isOpen: true,
+      isMobile: false,
+    });
+  });
+
+  it('changes nothing and fires nothing with history off', async () => {
     const { instance } = await contractChat({ openChatByDefault: true });
+    const events = recordEvents(instance, HISTORY_EVENTS);
     const content = writeHistoryContent(instance);
     const before = instance.state.get();
     await act(() => historyPanel(instance).open());
@@ -179,6 +316,7 @@ describe('history panel through customPanels', () => {
     expect(instance.state.get()).toEqual(before);
     expect(instance.state.get().customPanels.history.isOpen).toBe(false);
     expect(isInFlatTree(content)).toBe(false);
+    expect(events.types()).toEqual([]);
   });
 });
 
