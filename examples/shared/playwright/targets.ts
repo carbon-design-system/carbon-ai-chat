@@ -358,6 +358,10 @@ export const targets = {
     example: 'web-components/theming-plex-override',
     spec: 'theming-plex-override.spec.ts',
   },
+  'web-components-scoped-registry': {
+    example: 'web-components/scoped-registry',
+    spec: 'scoped-registry-web-components.spec.ts',
+  },
   'web-components-upsert-message-reasoning-steps': {
     example: 'web-components/upsert-message-reasoning-steps',
     spec: 'upsert-message-reasoning-steps.spec.ts',
