@@ -15,6 +15,8 @@
 export interface ViewState {
   /**
    * Whether the launcher is visible or not.
+   *
+   * @deprecated Removed in 2.0.0, with the built-in launcher.
    */
   launcher: boolean;
 
@@ -32,6 +34,9 @@ export interface ViewState {
 export enum ViewType {
   /**
    * The launcher view is used to open the main window.
+   *
+   * @deprecated Removed in 2.0.0, with the built-in launcher. To close the main window, call
+   * {@link ChatInstance.changeView} with `{ mainWindow: false }`.
    */
   LAUNCHER = 'launcher',
 
@@ -239,6 +244,20 @@ export interface DefaultCustomPanelConfigOptions {
   hideBackButton?: boolean;
 
   /**
+   * Hides the panel header, so your content fills the panel. The header's title and back button go with it. Defaults
+   * to `false`.
+   *
+   * - **Name:** set {@link title}. It isn't shown, but screen readers announce it as the panel's name.
+   * - **Close:** give your content a visible control that calls {@link CustomPanelInstance.close}. Pressing Escape in
+   *   the panel also closes it. To keep the panel open, call `preventDefault()` on that Escape `keydown` in your
+   *   content.
+   * - **Focus:** on open, focus moves to the first focusable element in your content, or to the panel's content area
+   *   when there is none. When {@link PublicConfig.shouldTakeFocusIfOpensAutomatically} is `false`, and on mobile
+   *   devices, focus stays where it is, so your content needs a focusable close control.
+   */
+  hidePanelHeader?: boolean;
+
+  /**
    * Controls the icon used for the back button. Use "minimize" to indicate the
    * panel can be returned to, or "close" to indicate the panel will not return.
    */
@@ -282,6 +301,7 @@ export interface DefaultCustomPanelConfigOptions {
  * Options supported by the workspace custom panel implementation.
  *
  * @category Instance
+ * @category SDK
  */
 export interface WorkspaceCustomPanelConfigOptions {
   /**
