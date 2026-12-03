@@ -62,12 +62,13 @@ export enum BusEventType {
   SEND = 'send',
 
   /**
-   * Fired before the view changes (e.g. when the chat window closes).
+   * Fired before the view changes (e.g. when the chat window closes). Handlers can change the new view, or cancel
+   * the change.
    */
   VIEW_PRE_CHANGE = 'view:pre:change',
 
   /**
-   * Fired after the view changes (e.g. when the chat window closes).
+   * Fired after the view changes (e.g. when the chat window closes). The chat doesn't wait for its handlers.
    */
   VIEW_CHANGE = 'view:change',
 
@@ -539,14 +540,17 @@ export interface BusEventHumanAgentSend extends BusEvent {
 }
 
 /**
- * Fires before the view state is updated in the store. This event is awaited, making it ideal for async operations like animations.
+ * Fires before the chat changes the view, such as when the main window opens or closes. The chat waits for each
+ * handler, in order, so a handler can run an animation before the view changes.
+ *
+ * Handlers can change `newViewState`, or set `cancel`. Everything else is read-only. A handler that throws or rejects
+ * stops the change too: the view stays, the chat logs the error once, and {@link ChatInstance.changeView} rejects
+ * with the value you threw.
  *
  * **Event Timing:**
- * 1. VIEW_PRE_CHANGE fires (awaited)
+ * 1. VIEW_PRE_CHANGE fires, and the chat waits for its handlers
  * 2. View state is updated in store
- * 3. VIEW_CHANGE fires (awaited)
- *
- * In 2.0.0, the chat doesn't wait for VIEW_CHANGE handlers in step 3.
+ * 3. VIEW_CHANGE fires, and the chat doesn't wait for its handlers
  *
  * **Use cases:**
  * - Run animations before the view changes
@@ -559,51 +563,43 @@ export interface BusEventViewPreChange extends BusEvent {
   type: BusEventType.VIEW_PRE_CHANGE;
 
   /**
-   * The reason the view is changing.
+   * The reason the view is changing. Read-only.
    */
   reason: ViewChangeReason;
 
   /**
-   * The previous view state before this event.
+   * The view state before this change. It's frozen.
    */
   oldViewState: ViewState;
 
   /**
-   * The new view state that Carbon AI Chat is going to switch to. This new state can be changed by the event handler.
+   * The new view state the chat is going to switch to. Edit it, or replace it with a new object, to change the view
+   * the chat switches to.
    */
   newViewState: ViewState;
 
   /**
    * Set to `true` to cancel the view change. The view stays as it is, and
-   * {@link BusEventType.VIEW_CHANGE} doesn't fire. You can set this after an `await`.
+   * {@link BusEventType.VIEW_CHANGE} doesn't fire. {@link ChatInstance.changeView} resolves. You can set this after
+   * an `await`.
    */
   cancel?: boolean;
-
-  /**
-   * This is used by the event handler to indicate that the view change should be cancelled and Carbon AI Chat's view should
-   * not be changed.
-   *
-   * @deprecated Use {@link BusEventViewPreChange.cancel} — removed in 2.0.0.
-   */
-  cancelViewChange: boolean;
 }
 
 /**
- * Fires after the view state has been updated in the store. This event is awaited, making it ideal for async operations that should happen after the view change.
+ * Fires after the chat changes the view. It's a notice: the chat calls every handler right away and doesn't wait for
+ * a Promise one returns. A handler that throws is logged, and the other handlers still run. A handler can't change or
+ * reverse the view. To change or cancel it, or to run work the chat must wait for, use
+ * {@link BusEventType.VIEW_PRE_CHANGE}.
  *
  * **Event Timing:**
- * 1. VIEW_PRE_CHANGE fires (awaited)
+ * 1. VIEW_PRE_CHANGE fires, and the chat waits for its handlers
  * 2. View state is updated in store
- * 3. VIEW_CHANGE fires (awaited) ← You are here
+ * 3. VIEW_CHANGE fires, and the chat doesn't wait for its handlers ← You are here
  *
  * **Use cases:**
  * - React to completed view changes
- * - Run cleanup or follow-up animations
- * - Cancel and revert the view change (causes immediate revert without firing events)
- *
- * In 2.0.0, the chat doesn't wait for these handlers, and a handler can't change or revert the view. Put
- * work that must finish first in a {@link BusEventType.VIEW_PRE_CHANGE} handler, and change or cancel the
- * view there.
+ * - Start follow-up animations
  *
  * @category Events
  */
@@ -611,32 +607,19 @@ export interface BusEventViewChange extends BusEvent {
   type: BusEventType.VIEW_CHANGE;
 
   /**
-   * The reason the view is changing.
+   * The reason the view changed.
    */
   reason: ViewChangeReason;
 
   /**
-   * The previous view state from before the view:pre:change event.
+   * The view state from before the change.
    */
   oldViewState: ViewState;
 
   /**
-   * The new view state that Carbon AI Chat has switched to. The object is frozen, so a handler can't edit it in place.
-   * To change the view, replace `newViewState` with a new object.
-   *
-   * In 2.0.0, replacing it doesn't change the view. Edit {@link BusEventViewPreChange.newViewState} instead.
+   * The view state the chat switched to. It's frozen, and replacing it changes nothing in the chat.
    */
   newViewState: ViewState;
-
-  /**
-   * This is used by the event handler to indicate that the view change should be cancelled and Carbon AI Chat's view should
-   * not be changed. Since the view has already changed when this event is fired, this property will cause the view to
-   * change back. Note that the view change events are *not* fired when the view changes back.
-   *
-   * @deprecated Removed in 2.0.0. Set {@link BusEventViewPreChange.cancel} instead, which stops the change
-   * before it happens.
-   */
-  cancelViewChange: boolean;
 }
 
 /**

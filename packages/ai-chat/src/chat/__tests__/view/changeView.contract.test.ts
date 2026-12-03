@@ -42,6 +42,13 @@ const MAIN_WINDOW_ONLY: ViewState = { launcher: false, mainWindow: true };
 const ALL_CLOSED: ViewState = { launcher: false, mainWindow: false };
 const BOTH_OPEN: ViewState = { launcher: true, mainWindow: true };
 
+/** Waits for a later turn of the event loop, outside React's `act`. */
+function laterTurn(): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, 0);
+  });
+}
+
 /** Mounts a chat with the launcher showing and no welcome request. */
 async function mount(): Promise<ChatInstance> {
   const { instance } = await contractChat({
@@ -132,7 +139,8 @@ describe('view change events', () => {
       expect(event.reason).toBe(ViewChangeReason.CALLED_CHANGE_VIEW);
       expect(event.oldViewState).toEqual(LAUNCHER_ONLY);
       expect(event.newViewState).toEqual(MAIN_WINDOW_ONLY);
-      expect(event.cancelViewChange).toBe(false);
+      // The deprecated cancelViewChange flag is gone from both payloads.
+      expect(event).not.toHaveProperty('cancelViewChange');
     }
   });
 
@@ -166,31 +174,37 @@ describe('view change events', () => {
     ]);
   });
 
-  it('keeps the view when a view:pre:change handler cancels, and fires no view:change', async () => {
+  it('keeps the view when a view:pre:change handler cancels after an await, fires no view:change, and resolves', async () => {
     const backend = fakeBackend({ autoResolve: true });
     const { instance } = await contractChat({
       messaging: { customSendMessage: backend.customSendMessage },
     });
     instance.on({
       type: BusEventType.VIEW_PRE_CHANGE,
-      handler: (event: BusEventViewPreChange) => {
-        event.cancelViewChange = true;
+      handler: async (event: BusEventViewPreChange) => {
+        await laterTurn();
+        event.cancel = true;
       },
     });
     const events = recordEvents(instance, VIEW_EVENTS);
-    await changeView(instance, ViewType.MAIN_WINDOW);
+    await act(async () => {
+      await expect(
+        instance.changeView(ViewType.MAIN_WINDOW)
+      ).resolves.toBeUndefined();
+    });
     expect(events.types()).toEqual([BusEventType.VIEW_PRE_CHANGE]);
     expect(instance.getState().viewState).toEqual(LAUNCHER_ONLY);
     // The main window never opened, so no welcome request went out.
     expect(backend.requests).toHaveLength(0);
   });
 
-  it('puts the old view back when a view:change handler cancels, without firing again', async () => {
+  it('keeps the new view when a view:change handler sets cancelViewChange', async () => {
     const instance = await mount();
     instance.once({
       type: BusEventType.VIEW_CHANGE,
       handler: (event: BusEventViewChange) => {
-        event.cancelViewChange = true;
+        // The 1.x flag that put the old view back. Nothing reads it now.
+        (event as { cancelViewChange?: boolean }).cancelViewChange = true;
       },
     });
     const events = recordEvents(instance, VIEW_EVENTS);
@@ -199,7 +213,9 @@ describe('view change events', () => {
       BusEventType.VIEW_PRE_CHANGE,
       BusEventType.VIEW_CHANGE,
     ]);
-    expect(instance.getState().viewState).toEqual(LAUNCHER_ONLY);
+    // A short wait to show the view doesn't change back.
+    await pause();
+    expect(instance.getState().viewState).toEqual(MAIN_WINDOW_ONLY);
   });
 
   it('uses the view a view:pre:change handler writes into newViewState', async () => {
@@ -229,7 +245,31 @@ describe('view change events', () => {
     expect(instance.getState().viewState).toEqual(ALL_CLOSED);
   });
 
-  it('uses the ViewState a view:change handler replaces newViewState with', async () => {
+  it('uses the view a view:pre:change handler edits after an await, and gives it a frozen oldViewState', async () => {
+    const instance = await mount();
+    let oldWriteFailed = false;
+    instance.once({
+      type: BusEventType.VIEW_PRE_CHANGE,
+      handler: async (event: BusEventViewPreChange) => {
+        try {
+          event.oldViewState.mainWindow = true;
+        } catch {
+          oldWriteFailed = true;
+        }
+        await laterTurn();
+        event.newViewState.launcher = true;
+      },
+    });
+    const events = recordEvents(instance, [BusEventType.VIEW_CHANGE]);
+    await changeView(instance, ViewType.MAIN_WINDOW);
+    expect(oldWriteFailed).toBe(true);
+    expect(instance.getState().viewState).toEqual(BOTH_OPEN);
+    const [change] = events.of<BusEventViewChange>(BusEventType.VIEW_CHANGE);
+    expect(change.oldViewState).toEqual(LAUNCHER_ONLY);
+    expect(change.newViewState).toEqual(BOTH_OPEN);
+  });
+
+  it('ignores a ViewState a view:change handler replaces newViewState with', async () => {
     const instance = await mount();
     instance.once({
       type: BusEventType.VIEW_CHANGE,
@@ -238,7 +278,9 @@ describe('view change events', () => {
       },
     });
     await changeView(instance, ViewType.MAIN_WINDOW);
-    expect(instance.getState().viewState).toEqual(BOTH_OPEN);
+    // A short wait to show the replacement never lands.
+    await pause();
+    expect(instance.getState().viewState).toEqual(MAIN_WINDOW_ONLY);
   });
 
   it('gives view:change handlers a newViewState they cannot write into', async () => {
@@ -287,29 +329,71 @@ describe('view change events', () => {
     expect(instance.getState().viewState).toEqual(MAIN_WINDOW_ONLY);
   });
 
-  it('resolves only after an async view:change handler settles, with the view already changed', async () => {
+  it("doesn't wait for a view:change handler that never settles, on this change or the next", async () => {
     const instance = await mount();
-    const gate = deferred();
+    const seen: boolean[] = [];
+    instance.on({
+      type: BusEventType.VIEW_CHANGE,
+      handler: (event: BusEventViewChange) => {
+        seen.push(event.newViewState.mainWindow);
+        return new Promise<void>(() => undefined);
+      },
+    });
+    await act(async () => {
+      await expect(
+        instance.changeView(ViewType.MAIN_WINDOW)
+      ).resolves.toBeUndefined();
+    });
+    expect(instance.getState().viewState).toEqual(MAIN_WINDOW_ONLY);
+    await act(async () => {
+      await expect(
+        instance.changeView(ViewType.LAUNCHER)
+      ).resolves.toBeUndefined();
+    });
+    expect(instance.getState().viewState).toEqual(LAUNCHER_ONLY);
+    expect(seen).toEqual([true, false]);
+  });
+
+  it('logs a view:change handler error, keeps the change, and still calls the next handler', async () => {
+    const instance = await mount();
+    const handlerErrors = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => undefined);
+    const error = new Error('view:change handler failed');
     instance.once({
       type: BusEventType.VIEW_CHANGE,
-      handler: () => gate.promise,
+      handler: () => {
+        throw error;
+      },
     });
-    let resolved = false;
-    let call: Promise<void>;
+    const events = recordEvents(instance, [BusEventType.VIEW_CHANGE]);
     await act(async () => {
-      call = instance.changeView(ViewType.MAIN_WINDOW).then(() => {
-        resolved = true;
-      });
+      await expect(
+        instance.changeView(ViewType.MAIN_WINDOW)
+      ).resolves.toBeUndefined();
     });
-    // Gives the pending call time to move on, without settling the gate.
-    await pause(20);
-    expect(resolved).toBe(false);
+    expect(handlerErrors).toHaveBeenCalledWith(
+      expect.stringContaining(`"${BusEventType.VIEW_CHANGE}"`),
+      error
+    );
+    expect(events.types()).toEqual([BusEventType.VIEW_CHANGE]);
     expect(instance.getState().viewState).toEqual(MAIN_WINDOW_ONLY);
-    gate.resolve();
-    await act(async () => {
-      await call;
+  });
+
+  it('lets a view:change handler start the next view change', async () => {
+    const instance = await mount();
+    let next: Promise<void>;
+    instance.once({
+      type: BusEventType.VIEW_CHANGE,
+      handler: (_event: BusEventViewChange, handed: ChatInstance) => {
+        next = handed.changeView(ViewType.LAUNCHER);
+      },
     });
-    expect(resolved).toBe(true);
+    await changeView(instance, ViewType.MAIN_WINDOW);
+    await act(async () => {
+      await expect(next).resolves.toBeUndefined();
+    });
+    expect(instance.getState().viewState).toEqual(LAUNCHER_ONLY);
   });
 
   it('rejects a changeView made while another view change is running', async () => {
@@ -340,17 +424,25 @@ describe('view change events', () => {
 
   it('rejects with the error a view:pre:change handler throws, leaves the view, and accepts the next call', async () => {
     const instance = await mount();
+    const error = new Error('handler failed');
+    // Recorded first: the throw skips the handlers added after it.
+    const events = recordEvents(instance, VIEW_EVENTS);
     instance.once({
       type: BusEventType.VIEW_PRE_CHANGE,
       handler: () => {
-        throw new Error('handler failed');
+        throw error;
       },
     });
+    const consoleError = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => undefined);
     await act(async () => {
-      await expect(instance.changeView(ViewType.MAIN_WINDOW)).rejects.toThrow(
-        'handler failed'
+      await expect(instance.changeView(ViewType.MAIN_WINDOW)).rejects.toBe(
+        error
       );
     });
+    consoleError.mockRestore();
+    expect(events.types()).toEqual([BusEventType.VIEW_PRE_CHANGE]);
     expect(instance.getState().viewState).toEqual(LAUNCHER_ONLY);
     await changeView(instance, ViewType.MAIN_WINDOW);
     expect(instance.getState().viewState).toEqual(MAIN_WINDOW_ONLY);
@@ -427,7 +519,7 @@ describe('the view at load', () => {
         handed.once({
           type: BusEventType.VIEW_PRE_CHANGE,
           handler: (event: BusEventViewPreChange) => {
-            event.cancelViewChange = true;
+            event.cancel = true;
           },
         });
       },

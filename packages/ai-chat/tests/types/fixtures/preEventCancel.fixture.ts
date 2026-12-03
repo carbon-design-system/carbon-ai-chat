@@ -22,6 +22,7 @@ import {
   type BusEventPreReceive,
   type BusEventPreReset,
   type BusEventPreSend,
+  type BusEventViewChange,
   type BusEventViewPreChange,
 } from '../../../src/aiChatEntry';
 
@@ -50,6 +51,16 @@ export function cancelEach(
 export function cannotCancelSend(event: BusEventPreSend) {
   // @ts-expect-error pre:send can't be canceled in 1.x.
   event.cancel = true;
+}
+
+export function noCancelViewChange(
+  pre: BusEventViewPreChange,
+  notice: BusEventViewChange
+) {
+  // @ts-expect-error The old flag is gone; set cancel in view:pre:change.
+  pre.cancelViewChange = true;
+  // @ts-expect-error view:change can't reverse the view.
+  notice.cancelViewChange = true;
 }
 
 export const olderPreReset: BusEventPreReset = {
