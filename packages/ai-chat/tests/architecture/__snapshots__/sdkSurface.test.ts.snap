@@ -542,9 +542,9 @@ interface MessageRequest (src/types/messaging/Messages.ts)
   history?: MessageRequestHistory
   id?: string
   input: TInputType
-  parent_thread_id?: string
-  thread_id?: string
+  output?: never
   ui_state_internal?: MessageUIStateInternal
+  [key: string]: unknown
 
 interface MessageRequestHistory (src/types/messaging/Messages.ts)
   error_state?: MessageErrorState
@@ -561,11 +561,12 @@ interface MessageResponse (src/types/messaging/Messages.ts)
   context?: unknown
   history?: MessageResponseHistory
   id?: string
+  input?: never
   message_options?: MessageResponseOptions
   output: MessageOutput<TGenericType>
   request_id?: string
-  thread_id?: string
   ui_state_internal?: MessageUIStateInternal
+  [key: string]: unknown
 
 interface MessageResponseHistory (src/types/messaging/Messages.ts)
   error_state?: MessageErrorState

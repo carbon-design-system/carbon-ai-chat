@@ -26,6 +26,7 @@ import {
   OnErrorType,
   PublicConfig,
   ServiceDesk,
+  isMessageResponse,
 } from '../../../aiChatEntry';
 import {
   CONNECT_ITEM,
@@ -86,10 +87,8 @@ const agentTypes = (chat: ContractDriver): string[] =>
   chat
     .messages()
     .flatMap((message) =>
-      'output' in message
-        ? (message as MessageResponse).output.generic.map(
-            (item) => item.agent_message_type
-          )
+      isMessageResponse(message)
+        ? message.output.generic.map((item) => item.agent_message_type)
         : []
     )
     .filter(Boolean);

@@ -16,6 +16,7 @@ import {
   MessageResponseTypes,
   MessageSendSource,
   TextItem,
+  isMessageResponse,
 } from '../../../../aiChatEntry';
 
 /** One call the chat made to `customSendMessage`. */
@@ -135,7 +136,9 @@ export function textResponse(
 
 /** The text of every text item in a message's output (none for a request). */
 export function outputTexts(message: Message | MessageResponse): string[] {
-  const generic = 'output' in message ? (message.output?.generic ?? []) : [];
+  const generic = isMessageResponse(message)
+    ? (message.output.generic ?? [])
+    : [];
   return generic
     .filter((item) => item.response_type === MessageResponseTypes.TEXT)
     .map((item) => (item as TextItem).text);

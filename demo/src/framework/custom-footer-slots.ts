@@ -7,7 +7,11 @@
  *  @license
  */
 
-import { Message, MessageResponseTypes } from '@carbon/ai-chat';
+import {
+  isMessageResponse,
+  Message,
+  MessageResponseTypes,
+} from '@carbon/ai-chat';
 
 /**
  * Gives every item in an assistant reply a footer slot, so the demo's slot-visibility toggle puts a footer beneath
@@ -19,7 +23,7 @@ import { Message, MessageResponseTypes } from '@carbon/ai-chat';
  * here more than once keeps the same slot.
  */
 function addCustomFooterSlots(message: Message) {
-  if (!('output' in message) || !message.output?.generic) {
+  if (!isMessageResponse(message) || !message.output.generic) {
     return;
   }
 

@@ -13,6 +13,7 @@ import {
   MessageResponseTypes,
   type BusEventChunkUserDefinedResponse,
   type PublicChatState,
+  isMessageResponse,
 } from '../../../aiChatEntry';
 import {
   addChunk,
@@ -26,7 +27,7 @@ import {
 
 function responseIn(state: PublicChatState, id: string) {
   const message = state.messages.find((value) => value.id === id);
-  if (!message || !('output' in message)) {
+  if (!isMessageResponse(message)) {
     throw new Error(`Expected public response ${id}`);
   }
   return message;

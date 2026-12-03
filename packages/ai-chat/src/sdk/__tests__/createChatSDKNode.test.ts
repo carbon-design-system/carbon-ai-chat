@@ -15,6 +15,7 @@ import {
   type MessageRequest,
   type MessageResponse,
 } from '../../types/messaging/Messages';
+import { isMessageResponse } from '../../types/messaging/messageGuards';
 
 function reply(request: MessageRequest, text: string): MessageResponse {
   return {
@@ -57,7 +58,7 @@ it('sends and receives through a chat createChatSDK started', async () => {
     const texts = chat.state
       .get()
       .messages.flatMap((message) =>
-        'output' in message
+        isMessageResponse(message)
           ? message.output.generic.map((item) =>
               'text' in item ? item.text : ''
             )

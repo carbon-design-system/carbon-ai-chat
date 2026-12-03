@@ -14,6 +14,7 @@ import {
   type MessageResponse,
   type TextItem,
 } from '../../types/messaging/Messages';
+import { isMessageResponse } from '../../types/messaging/messageGuards';
 
 const FIXED_TIMESTAMP = 1700000000000;
 const handles = new Set<ChatSDKHandle>();
@@ -66,7 +67,7 @@ function itemRows(state: ChatSDKState) {
 function messageRows(state: ChatSDKState) {
   return state.messages.map((message) => [
     message.id,
-    'output' in message
+    isMessageResponse(message)
       ? (message.output?.generic ?? []).map((item) => (item as TextItem).text)
       : [],
   ]);

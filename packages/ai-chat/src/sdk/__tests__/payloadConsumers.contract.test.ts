@@ -22,6 +22,7 @@ import {
   type MessageRequest,
   type MessageResponse,
 } from '../../types/messaging/Messages';
+import { isMessageResponse } from '../../types/messaging/messageGuards';
 import { texts, withSDK } from './helpers/publicContract';
 
 describe('SDK supported payload consumers', () => {
@@ -77,6 +78,8 @@ describe('SDK supported payload consumers', () => {
 
   it('keeps a host response getter while streaming and accepts its frozen public snapshot as the completed write', async () => {
     class HostReply implements MessageResponse {
+      [key: string]: unknown;
+
       get id() {
         return 'host-class-reply';
       }
@@ -100,7 +103,7 @@ describe('SDK supported payload consumers', () => {
       const frozen = retained.messages.find(
         ({ id }) => id === 'host-class-reply'
       );
-      if (!frozen || !('output' in frozen)) {
+      if (!isMessageResponse(frozen)) {
         throw new Error('Expected the public host response');
       }
       expect(frozen).toBeInstanceOf(HostReply);
@@ -118,7 +121,7 @@ describe('SDK supported payload consumers', () => {
       const completed = current.messages.find(
         ({ id }) => id === 'host-class-reply'
       );
-      if (!completed || !('output' in completed)) {
+      if (!isMessageResponse(completed)) {
         throw new Error('Expected the completed public host response');
       }
       expect(completed).toBeInstanceOf(HostReply);

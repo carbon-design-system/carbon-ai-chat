@@ -33,9 +33,9 @@ import type { CarbonIcon } from '@carbon/web-components/es/globals/internal/icon
  *
  * A request can carry fields of your own, such as an ID from your back-end. The chat never reads them. It keeps
  * them unchanged in event data, in {@link PublicConfigMessaging.customSendMessage}, in chat state, and on
- * messages you load from history. To set them with type checking, declare them on your own type that extends
- * this one. Messages the chat hands back are typed without your fields, so check that a field is there before
- * you use it.
+ * messages you load from history. Set them on the request like any declared field. When you read one back, its
+ * type is `unknown`, so narrow it before you use it, for example with `typeof`. To tell a request from a
+ * response, use {@link isMessageRequest} or {@link isMessageResponse}.
  *
  * @category Messaging
  * @category SDK
@@ -71,22 +71,14 @@ interface MessageRequest<TInputType extends BaseMessageInput = MessageInput> {
   context?: unknown;
 
   /**
-   * An ID for the thread this request belongs to. If you leave it out, the chat sets it to `"main"`. The chat
-   * doesn't use the value.
-   *
-   * @deprecated Removed in 2.0.0, and the chat stops setting it. Nothing replaces it, because the chat never used
-   * it. If you keep your own value here, you can go on setting it. From 2.0.0, the chat carries it like any field
-   * of your own, typed `unknown`.
+   * Reserved, so a request can't pass for a response. A request never has `output`.
    */
-  thread_id?: string;
+  output?: never;
 
   /**
-   * An ID for the parent of the thread this request belongs to. The chat doesn't set or use it.
-   *
-   * @deprecated Removed in 2.0.0. Nothing replaces it, because the chat never used it. If you keep your own value
-   * here, you can go on setting it. From 2.0.0, the chat carries it like any field of your own, typed `unknown`.
+   * A field of your own. The chat keeps it and never reads it.
    */
-  parent_thread_id?: string;
+  [key: string]: unknown;
 }
 
 /**
@@ -362,9 +354,10 @@ interface MessageInput extends BaseMessageInput {
  * in response to a previous message request.
  *
  * A response can carry fields of your own, such as an ID from your back-end. The chat never reads them. It keeps
- * them unchanged in event data, in chat state, and on messages you load from history. To set them with type
- * checking, declare them on your own type that extends this one. Messages the chat hands back are typed without
- * your fields, so check that a field is there before you use it.
+ * them unchanged in event data, in chat state, and on messages you load from history. Set them on the response
+ * like any declared field. When you read one back, its type is `unknown`, so narrow it before you use it, for
+ * example with `typeof`. To tell a response from a request, use {@link isMessageResponse} or
+ * {@link isMessageRequest}.
  *
  * @category Messaging
  * @category SDK
@@ -395,16 +388,6 @@ interface MessageResponse<TGenericType = GenericItem[]> {
   context?: unknown;
 
   /**
-   * An ID for the thread this response belongs to. If you leave it out, the chat sets it to `"main"`. The chat
-   * doesn't use the value.
-   *
-   * @deprecated Removed in 2.0.0, and the chat stops setting it. Nothing replaces it, because the chat never used
-   * it. If you keep your own value here, you can go on setting it. From 2.0.0, the chat carries it like any field
-   * of your own, typed `unknown`.
-   */
-  thread_id?: string;
-
-  /**
    * Used to store private state information about the message.
    *
    * @internal
@@ -420,6 +403,17 @@ interface MessageResponse<TGenericType = GenericItem[]> {
    * Options for the {@link MessageResponse}. This includes metadata about the user or assistant sending this response.
    */
   message_options?: MessageResponseOptions;
+
+  /**
+   * Reserved, so a response can't pass for a request. A response never has `input`, because the chat treats a
+   * message with `input` as a request.
+   */
+  input?: never;
+
+  /**
+   * A field of your own. The chat keeps it and never reads it.
+   */
+  [key: string]: unknown;
 }
 
 /**

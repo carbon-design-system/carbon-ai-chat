@@ -21,6 +21,7 @@ import {
   MessageResponseTypes,
   TextItem,
 } from '../../../types/messaging/Messages';
+import { isMessageRequest } from '../../../types/messaging/messageGuards';
 import { resolvablePromise } from '../../../sdk/utils/resolvablePromise';
 import { bootPrebuiltChat, mergePublicConfig } from '../../utils/chatBoot';
 import {
@@ -101,7 +102,7 @@ async function bootMode(
   const record = (label: string) => {
     const state = boot.instance.state.get();
     const messages = state.messages.map((message) =>
-      'input' in message
+      isMessageRequest(message)
         ? { request: 'text' in message.input ? message.input.text : 'event' }
         : {
             response: traceResponseID(message),

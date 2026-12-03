@@ -345,6 +345,11 @@ export type {
   SystemMessageVariant,
 } from './types/messaging/Messages';
 
+export {
+  isMessageRequest,
+  isMessageResponse,
+} from './types/messaging/messageGuards';
+
 export type { HistoryItem } from './types/messaging/History';
 
 export { MessageErrorState } from './types/messaging/LocalMessageItem';
