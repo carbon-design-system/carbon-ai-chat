@@ -34,6 +34,7 @@ import { useOnMount } from './hooks/useOnMount';
 import { useSelector } from './hooks/useSelector';
 import actions from './store/actions';
 import { DEFAULT_CUSTOM_PANEL_CONFIG_OPTIONS } from './store/reducerUtils';
+import { fireUserEvent } from './services/fireUserEvent';
 import type {
   CustomPanelConfigOptions,
   DefaultCustomPanelConfigOptions,
@@ -248,6 +249,7 @@ export const AppShellPanels = React.memo(function AppShellPanels({
         priority={100}
         fullWidth={false}
         showChatHeader={true}
+        data-testid={PageObjectId.CATASTROPHIC_PANEL}
         onOpenEnd={onCatastrophicErrorPanelOpenEnd}>
         <div slot="body" className="cds-aichat--widget--expand-to-fit">
           <CatastrophicErrorPanel
@@ -273,7 +275,8 @@ export const AppShellPanels = React.memo(function AppShellPanels({
         onCloseStart={onPanelCloseStart}
         onCloseEnd={() => {
           onPanelCloseEnd(false);
-        }}>
+        }}
+        data-testid={PageObjectId.HYDRATING_PANEL}>
         <div slot="body" className="cds-aichat--widget--expand-to-fit">
           <HydrationPanel isHydrated={isHydratingComplete} />
         </div>
@@ -331,38 +334,35 @@ export const AppShellPanels = React.memo(function AppShellPanels({
             : false
         }
         onOpenStart={() => {
-          serviceManager.eventBus.fire(
-            { type: BusEventType.CUSTOM_PANEL_PRE_OPEN },
-            serviceManager.instance
-          );
+          fireUserEvent(serviceManager, {
+            type: BusEventType.CUSTOM_PANEL_PRE_OPEN,
+          });
           onPanelOpenStart(true);
         }}
         onOpenEnd={(event: CustomEvent) => {
-          serviceManager.eventBus.fire(
-            { type: BusEventType.CUSTOM_PANEL_OPEN },
-            serviceManager.instance
-          );
+          fireUserEvent(serviceManager, {
+            type: BusEventType.CUSTOM_PANEL_OPEN,
+          });
           onPanelOpenEnd(event);
         }}
         onCloseStart={(event: CustomEvent) => {
-          serviceManager.eventBus.fire(
-            { type: BusEventType.CUSTOM_PANEL_PRE_CLOSE },
-            serviceManager.instance
-          );
+          fireUserEvent(serviceManager, {
+            type: BusEventType.CUSTOM_PANEL_PRE_CLOSE,
+          });
           onPanelCloseStart(event);
         }}
         onCloseEnd={() => {
-          serviceManager.eventBus.fire(
-            { type: BusEventType.CUSTOM_PANEL_CLOSE },
-            serviceManager.instance
-          );
+          fireUserEvent(serviceManager, {
+            type: BusEventType.CUSTOM_PANEL_CLOSE,
+          });
           serviceManager.store.dispatch(
             actions.setCustomPanelConfigOptions(
               DEFAULT_CUSTOM_PANEL_CONFIG_OPTIONS
             )
           );
           onPanelCloseEnd(true);
-        }}>
+        }}
+        data-testid={PageObjectId.CUSTOM_PANEL}>
         <PanelWithFocus
           ref={customPanelRef}
           header={

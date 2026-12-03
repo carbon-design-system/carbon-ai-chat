@@ -100,6 +100,7 @@ describe('plain hook functions', () => {
     });
     expect(catastrophicErrorPanel.requestFocus).toHaveBeenCalledTimes(1);
     expect(iframePanel.requestFocus).toHaveBeenCalledTimes(1);
+    expect(input.requestFocus).toHaveBeenCalledTimes(1);
   });
 
   describe('on mobile', () => {

@@ -28,25 +28,34 @@ export interface FocusManagerOptions {
   input: HasRequestFocus | null;
 }
 
-export function requestFocus(options: FocusManagerOptions): void {
+/** Moves focus to the window's current target, and returns whether it found one to focus. */
+export function requestFocus(options: FocusManagerOptions): boolean {
   try {
     if (options.catastrophicErrorPanelIsOpen) {
-      options.catastrophicErrorPanel?.requestFocus();
-    } else if (options.showDisclaimer) {
-      doFocus(options.disclaimer);
-    } else if (options.iFramePanelIsOpen) {
-      options.iframePanel?.requestFocus();
-    } else if (options.viewSourcePanelIsOpen) {
-      options.viewSourcePanel?.requestFocus();
-    } else if (options.customPanelIsOpen) {
-      options.customPanel?.requestFocus();
-    } else if (options.responsePanelIsOpen) {
-      options.responsePanel?.requestFocus();
-    } else if (!IS_MOBILE) {
-      // On a phone, focusing the input opens the on-screen keyboard.
-      options.input?.requestFocus();
+      return Boolean(options.catastrophicErrorPanel?.requestFocus());
     }
+    if (options.showDisclaimer) {
+      return doFocus(options.disclaimer);
+    }
+    if (options.iFramePanelIsOpen) {
+      return Boolean(options.iframePanel?.requestFocus());
+    }
+    if (options.viewSourcePanelIsOpen) {
+      return Boolean(options.viewSourcePanel?.requestFocus());
+    }
+    if (options.customPanelIsOpen) {
+      return Boolean(options.customPanel?.requestFocus());
+    }
+    if (options.responsePanelIsOpen) {
+      return Boolean(options.responsePanel?.requestFocus());
+    }
+    // On a phone, focusing the input opens the on-screen keyboard.
+    if (IS_MOBILE) {
+      return false;
+    }
+    return Boolean(options.input?.requestFocus());
   } catch (error) {
     consoleError('An error occurred in MainWindow.requestFocus', error);
+    return false;
   }
 }

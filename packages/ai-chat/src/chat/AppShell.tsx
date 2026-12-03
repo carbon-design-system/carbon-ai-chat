@@ -46,6 +46,7 @@ import { LocalMessageItem } from '../types/messaging/LocalMessageItem';
 import { AppShellPanels } from './AppShellPanels';
 
 import { HasServiceManager } from './hocs/withServiceManager';
+import { fireUserEvent } from './services/fireUserEvent';
 import { useMobileViewportLayout } from './hooks/useMobileViewportLayout';
 import { useOnMount } from './hooks/useOnMount';
 import { useSelector, useStateAccessSelector } from './hooks/useSelector';
@@ -69,6 +70,7 @@ import {
   selectInputFieldVisible,
   selectInputUploadAndStreamingFields,
   selectLanguagePack,
+  selectLoadedLocale,
   selectStopStreamingButtonVisible,
 } from './store/selectors';
 import { shallowEqual } from './store/appStore';
@@ -193,19 +195,20 @@ interface AppShellProps extends HasServiceManager {
  */
 function whenMainWindowOpen(
   serviceManager: HasServiceManager['serviceManager'],
-  request: () => void
+  request: () => boolean | void
 ) {
-  return () => {
+  return (): boolean => {
     try {
       if (
         serviceManager.store.getState().persistedToBrowserStorage.viewState
           .mainWindow
       ) {
-        request();
+        return Boolean(request());
       }
     } catch (error) {
       consoleError('An error occurred in App.requestFocus', error);
     }
+    return false;
   };
 }
 
@@ -262,6 +265,7 @@ function AppShell({
   const chatWidthBreakpoint = useSelector(selectChatWidthBreakpoint);
 
   const languagePack = useSelector(selectLanguagePack);
+  const loadedLocale = useSelector(selectLoadedLocale);
   const theme = useSelector(selectThemeWithDefaults);
   const layout = useSelector(selectLayoutConfig);
   const launcher = useSelector(selectLauncherConfig);
@@ -649,7 +653,7 @@ function AppShell({
         {
           text: languagePack.history_new_chat,
           handler: () => {
-            serviceManager.fire({
+            fireUserEvent(serviceManager, {
               type: BusEventType.HISTORY_PANEL_NEW_CHAT,
             });
           },
@@ -657,7 +661,7 @@ function AppShell({
         {
           text: languagePack.history_view_chats,
           handler: () => {
-            serviceManager.fire({
+            fireUserEvent(serviceManager, {
               type: BusEventType.HISTORY_PANEL_PRE_OPEN,
             });
 
@@ -1065,7 +1069,7 @@ function AppShell({
                     assistantAvatarUrl={publicConfig.assistantAvatarUrl}
                     intl={intl}
                     onEndHumanAgentChat={showConfirmEndChat}
-                    locale={publicConfig.locale || 'en'}
+                    locale={loadedLocale}
                     carbonTheme={theme.derivedCarbonTheme}
                   />
                 )}

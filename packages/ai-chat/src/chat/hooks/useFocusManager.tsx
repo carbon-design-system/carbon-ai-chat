@@ -48,7 +48,7 @@ export function useFocusManager({
   inputRef,
 }: UseFocusManagerProps) {
   const requestFocus = useCallback(() => {
-    requestFocusForTargets({
+    return requestFocusForTargets({
       catastrophicErrorPanelIsOpen,
       showDisclaimer,
       iFramePanelIsOpen,

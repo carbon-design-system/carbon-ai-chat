@@ -21,7 +21,6 @@ import actions from '../store/actions';
 import { selectInputIsReadonly } from '../store/selectors';
 
 import { ServiceManager } from '../services/ServiceManager';
-import { createAppConfig } from '../store/doCreateStore';
 import { setIntl } from './intlUtils';
 import { consoleDebug, consoleError, consoleWarn, debugLog } from './miscUtils';
 import createHumanAgentService from '../services/haa/HumanAgentServiceImpl';
@@ -124,8 +123,7 @@ export async function initServiceManagerAndInstance(options: {
   dayjs.extend(LocalizedFormat);
 
   // Create service manager
-  const appConfig = createAppConfig(publicConfig);
-  const serviceManager = createServiceManager(appConfig);
+  const serviceManager = createServiceManager(publicConfig);
 
   // Set container + hosting information
   serviceManager.container = container;
@@ -321,9 +319,7 @@ export async function initServiceManagerAndInstance(options: {
       serviceManager.mainWindow?.doScrollToMessage(messageID, animate);
     },
 
-    updateCatastrophicErrorPanel: (
-      panelState: Partial<CatastrophicErrorPanelState>
-    ) => {
+    updateCatastrophicErrorPanel: (panelState: CatastrophicErrorPanelState) => {
       debugLog('Called instance.updateCatastrophicPanel');
 
       const { catastrophicErrorType, catastrophicErrorPanelState } =
@@ -497,7 +493,7 @@ export async function initServiceManagerAndInstance(options: {
 
     requestFocus: () => {
       debugLog('Called instance.requestFocus');
-      serviceManager.appWindow?.requestFocus();
+      return Boolean(serviceManager.appWindow?.requestFocus());
     },
 
     serviceDesk: {
