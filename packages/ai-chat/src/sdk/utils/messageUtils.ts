@@ -10,17 +10,13 @@
 import cloneDeep from 'lodash-es/cloneDeep.js';
 import { DeepPartial } from '../../types/utilities/DeepPartial';
 
-import {
-  ConversationAppConfig,
-  ConversationState,
-} from '../../types/state/ConversationState';
+import { ConversationAppConfig } from '../../types/state/ConversationState';
 import { FileUpload } from '../../types/config/ServiceDeskConfig';
 import {
   LocalMessageItem,
   MessageErrorState,
 } from '../../types/messaging/LocalMessageItem';
 import { FileStatusValue } from './constants';
-import { findLastWithMap } from './lang/arrayUtils';
 import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
 import type { JSONContent } from '@tiptap/core';
 import {
@@ -56,8 +52,6 @@ import {
   UserDefinedItem,
   WithBodyAndFooter,
 } from '../../types/messaging/Messages';
-
-const THREAD_ID_MAIN = 'main';
 
 /**
  * Node types in a display-content doc that are structure alone. Anything else is a
@@ -152,9 +146,6 @@ function addDefaultsToMessage<T extends MessageResponse | MessageRequest>(
 ): T {
   if (!fullMessage.id) {
     fullMessage.id = uuid();
-  }
-  if (!fullMessage.thread_id) {
-    fullMessage.thread_id = THREAD_ID_MAIN;
   }
   if (!fullMessage.history) {
     fullMessage.history = {};
@@ -371,7 +362,6 @@ function createMessageRequestForChoice(
 
   const messageRequest: MessageRequest = {
     id: uuid(),
-    thread_id: THREAD_ID_MAIN,
     input,
   };
   messageRequest.history = {
@@ -406,7 +396,6 @@ function createMessageRequestForButtonItemOption(
 
   const messageRequest: MessageRequest = {
     id: uuid(),
-    thread_id: THREAD_ID_MAIN,
     input,
   };
 
@@ -435,7 +424,6 @@ function createWelcomeRequest(): MessageRequest {
       silent: true,
       is_welcome_request: true,
     },
-    thread_id: THREAD_ID_MAIN,
   });
 }
 
@@ -507,7 +495,6 @@ function createMessageRequestForDate(
  */
 function createMessageResponseForText(
   text: string,
-  threadID: string = THREAD_ID_MAIN,
   responseType = MessageResponseTypes.TEXT,
   context?: unknown
 ): MessageResponse {
@@ -517,7 +504,6 @@ function createMessageResponseForText(
   };
   const messageResponse: MessageResponse = {
     id: uuid(),
-    thread_id: threadID,
     output: {
       generic: [textItem],
     },
@@ -737,21 +723,6 @@ function getMediaDimensions(item: MediaItem) {
 }
 
 /**
- * Returns the last response message from the bot (excludes agent messages) that has a context object on it.
- */
-function getLastAssistantResponseWithContext(state: ConversationState) {
-  const messageIDs = state.assistantMessageState.messageIDs || [];
-  return findLastWithMap(
-    messageIDs,
-    state.allMessagesByID,
-    (message) =>
-      isResponse(message) &&
-      !hasLiveHumanAgentMessage(message) &&
-      Boolean(message.context)
-  ) as MessageResponse;
-}
-
-/**
  * Determines if the given generic item is a system message item (response).
  * This is a type guard that narrows the type to SystemMessageItem.
  */
@@ -912,8 +883,6 @@ export {
   isStreamFinalResponse,
   streamItemID,
   getMediaDimensions,
-  getLastAssistantResponseWithContext,
-  THREAD_ID_MAIN,
   isFullWidthUserDefined,
   isStandaloneSystemMessage,
   getMessageIDForUserInput,

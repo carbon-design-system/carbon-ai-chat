@@ -55,7 +55,6 @@ describeShared('addMessage', (makeDriver) => {
     const messages = chat.messages() as MessageResponse[];
     expect(ids(chat)).toEqual(['r1']);
     expect(messages[0].output.generic).toEqual([textItem('Hello')]);
-    expect(messages[0].thread_id).toBe('main');
     expect(typeof messages[0].history.timestamp).toBe('number');
   });
 
@@ -154,24 +153,25 @@ describeShared('addMessage', (makeDriver) => {
     expect(settled).toBe(true);
   });
 
-  it("stores a frozen message with the host's id, output, and thread_id", async () => {
+  it("stores a frozen message with the host's id, output, and own thread_id, and adds none", async () => {
     const chat = await makeDriver();
-    const message = textResponse('Hello', 'r1');
+    const message = textResponse('Hello', 'r1', { thread_id: 'host-thread' });
     await add(chat, message);
-    const [stored] = chat.messages();
+    await add(chat, textResponse('Bye', 'r2'));
+    const [stored, plain] = chat.messages();
     expect(stored).toMatchObject({
       id: message.id,
       output: message.output,
-      thread_id: message.thread_id,
+      thread_id: 'host-thread',
     });
     expect(Object.isFrozen(stored)).toBe(true);
+    expect(plain).not.toHaveProperty('thread_id');
   });
 
   it("writes defaults onto the host's message object, then freezes it", async () => {
     const chat = await makeDriver();
     const message = textResponse('Hello', 'r1');
     await add(chat, message);
-    expect(message.thread_id).toBe('main');
     expect(typeof message.history.timestamp).toBe('number');
     expect(Object.isFrozen(message)).toBe(true);
     expect(Object.isFrozen(message.output.generic[0])).toBe(true);

@@ -430,7 +430,7 @@ class UpsertWorkflow {
     }
     const { restartCount: initialRestartCount } = stamp;
 
-    // Fill in `history.timestamp`, `thread_id`, and `ui_state_internal` defaults the
+    // Fill in `history.timestamp` and `ui_state_internal` defaults the
     // way `addMessage` does. Without these, message components render-crash because
     // they read `message.history.timestamp` directly.
     const result = addDefaultsToMessage(

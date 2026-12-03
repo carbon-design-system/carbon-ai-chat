@@ -30,7 +30,7 @@ import {
   MessageSendSource,
 } from '../../../types/events/eventBusTypes';
 import { ChatInstance } from '../../../types/instance/ChatInstance';
-import { streamItemID, THREAD_ID_MAIN } from '../../utils/messageUtils';
+import { streamItemID } from '../../utils/messageUtils';
 
 type CustomSendMessageFn = (
   message: MessageRequest<any>,
@@ -95,7 +95,6 @@ class OutboundMessageCoordinator {
       uuid(),
       Date.now(),
       uuid(),
-      THREAD_ID_MAIN,
       MessageResponseTypes.INLINE_ERROR
     );
     store.dispatch(
@@ -268,7 +267,6 @@ class OutboundMessageCoordinator {
       languagePack.messages_requestCancelled,
       uuid(),
       Date.now(),
-      THREAD_ID_MAIN,
       MessageResponseTypes.SYSTEM
     );
     const systemMessageItem = systemMessage.output.generic[0];

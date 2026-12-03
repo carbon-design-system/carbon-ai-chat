@@ -24,13 +24,11 @@ class OutgoingMessageService {
     text: string,
     id: string,
     timestamp: number,
-    threadID: string,
     messageType: MessageInputType.TEXT
   ): MessageRequest {
     return {
       input: { text, message_type: messageType },
       id,
-      thread_id: threadID,
       history: { timestamp },
       ui_state_internal: { from_history: false },
     };
@@ -67,14 +65,12 @@ class OutgoingMessageService {
     title: string,
     id: string,
     timestamp: number,
-    threadID: string,
     responseType: MessageResponseTypes.SYSTEM
   ): MessageResponse {
     return this.prepareResponse(
       { response_type: responseType, title },
       id,
-      timestamp,
-      threadID
+      timestamp
     );
   }
 
@@ -83,14 +79,12 @@ class OutgoingMessageService {
     id: string,
     timestamp: number,
     localID: string,
-    threadID: string,
     responseType: MessageResponseTypes.INLINE_ERROR
   ) {
     const originalMessage = this.prepareResponse(
       { response_type: responseType, text },
       id,
-      timestamp,
-      threadID
+      timestamp
     );
     const localMessage = outputItemData(
       originalMessage.output.generic[0],
@@ -111,13 +105,11 @@ class OutgoingMessageService {
   private prepareResponse(
     item: GenericItem,
     id: string,
-    timestamp: number,
-    threadID: string
+    timestamp: number
   ): MessageResponse {
     return {
       output: { generic: [item] },
       id,
-      thread_id: threadID,
       history: { timestamp },
       ui_state_internal: { from_history: false },
     };

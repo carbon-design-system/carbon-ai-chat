@@ -16,10 +16,6 @@ import type { MessageSendSource } from '../../../types/events/eventBusTypes';
 import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
 import actions from '../../store/actions';
 import { deepFreeze } from '../../utils/lang/objectUtils';
-import {
-  getLastAssistantResponseWithContext,
-  THREAD_ID_MAIN,
-} from '../../utils/messageUtils';
 import { OutgoingMessageService } from './outbound/OutgoingMessageService';
 import { OutboundMessageCoordinator } from './OutboundMessageCoordinator';
 import type { ServiceManager } from '../ServiceManager';
@@ -245,11 +241,6 @@ class SendWorkflow {
     const state = store.getState();
     const { public: publicConfig } = state.config;
     const { message } = current;
-
-    const lastResponse = getLastAssistantResponseWithContext(state);
-    if (lastResponse) {
-      message.thread_id = THREAD_ID_MAIN;
-    }
 
     const loadingIndicatorTimeout =
       !publicConfig.messaging?.messageLoadingIndicatorTimeoutSecs &&
