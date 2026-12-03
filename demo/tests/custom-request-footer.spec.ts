@@ -26,9 +26,8 @@ import {
 // each name, so an unscoped attribute selector counts every footer twice.
 const REQUEST_FOOTER_SLOT = 'div[slot^="request-footer-"]';
 
-// The chat's own wrapper, which renders for every user message whether or not a
-// host filled it.
-const REQUEST_FOOTER_WRAPPER = '.cds-aichat--request-footer-slot';
+// The chat's own forwarding slot, rendered for every user message with a bubble.
+const REQUEST_FOOTER_FORWARDING_SLOT = '.cds-aichat--request-footer-slot';
 
 // A footer the demo filled with its green box. React renders the box as a div in
 // the portal; the web-component demo renders a custom element whose content
@@ -85,9 +84,9 @@ test('slot visibility off fills no footer', async ({ page }) => {
 
   await sendChatMessage(page, 'no box please');
 
-  // The chat still renders its wrapper for the message; the demo just hands it
-  // nothing, so no host element is created.
-  await expect(page.locator(REQUEST_FOOTER_WRAPPER)).toHaveCount(1, {
+  // The chat still renders its forwarding slot for the message; the demo just
+  // hands it nothing, so no host element is created.
+  await expect(page.locator(REQUEST_FOOTER_FORWARDING_SLOT)).toHaveCount(1, {
     timeout: 10000,
   });
   await expect(page.locator(REQUEST_FOOTER_SLOT)).toHaveCount(0);
