@@ -99,6 +99,11 @@ class CDSAIChatMessageItemShell extends LitElement {
     super.connectedCallback();
     if (this.hasUpdated) {
       this._observeByline();
+    } else {
+      // Render the slots in the task the shell connects. Content placed in a
+      // row in that task, such as a host's input-node element, is then
+      // already slotted when it connects. Lit would render a microtask later.
+      this.performUpdate();
     }
   }
 
