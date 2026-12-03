@@ -106,6 +106,18 @@
   // disabled snippet reads as one flat $layer surface.
   .cm-gutters {
     background-color: theme.$layer;
+    color: theme.$text-disabled;
+  }
+
+  // Flatten syntax highlighting so every token, like the line numbers and the
+  // header labels, reads as $text-disabled.
+  .cm-content,
+  .cm-content * {
+    color: theme.$text-disabled;
+  }
+
+  .#{$prefix}--snippet-btn--text {
+    color: theme.$text-disabled;
   }
 
   .#{$prefix}--snippet-container {
@@ -116,7 +128,8 @@
     pointer-events: none;
   }
 
-  .#{$prefix}--snippet__icon {
+  .#{$prefix}--snippet__icon,
+  .cm-foldGutter svg {
     fill: theme.$icon-disabled;
   }
 }

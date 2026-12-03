@@ -87,6 +87,13 @@ $block-class: #{$prefix}-toolbar;
     position: relative;
   }
 
+  // cds-copy-button fills its ghost icon with $icon-primary even when disabled,
+  // from inside its own shadow root. Remap the token so a disabled copy action
+  // matches the other disabled icon buttons.
+  cds-copy-button[disabled] {
+    --cds-icon-primary: #{theme.$icon-disabled};
+  }
+
   .#{$block-class}__actions-container {
     display: flex;
     flex: 1;
