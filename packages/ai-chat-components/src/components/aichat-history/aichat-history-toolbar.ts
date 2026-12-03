@@ -11,6 +11,7 @@ import { LitElement, html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
 import spread from '@carbon/web-components/es/globals/directives/spread.js';
 import { prefix } from '../../globals/settings.js';
+import { toSpreadAttributes } from '../../globals/utils/attribute-values.js';
 
 import '@carbon/web-components/es/components/search/index.js';
 import '@carbon/web-components/es/components/icon-button/index.js';
@@ -27,7 +28,10 @@ const DEFAULT_CLOSE_BUTTON_LABEL_TEXT = 'Clear search';
  * Attributes that can be passed to the cds-search component.
  */
 export interface SearchAttributes {
-  /** Label text for the search icon */
+  /**
+   * Accessible label for the search input. Carbon hides it visually.
+   * An empty value falls back to the toolbar's `searchLabelText`.
+   */
   'label-text'?: string;
   /** Placeholder text for the search input */
   placeholder?: string;
@@ -73,6 +77,13 @@ class CDSAIChatHistoryToolbar extends LitElement {
   searchOff;
 
   /**
+   * Accessible label for the search input. Carbon hides it visually.
+   * A non-empty `searchAttributes['label-text']` overrides it while set.
+   */
+  @property({ type: String, attribute: 'search-label-text' })
+  searchLabelText = 'Search chat history';
+
+  /**
    * Toggles the native autofocus attribute on the text input
    */
   @property({ type: Boolean, reflect: true })
@@ -87,6 +98,7 @@ class CDSAIChatHistoryToolbar extends LitElement {
    *
    * Default values:
    * - `close-button-label-text`: "Clear search"
+   * - `label-text`: "Search chat history" (can be overridden via the `searchLabelText` property; an empty value falls back to it)
    *
    * @example
    * ```javascript
@@ -128,23 +140,33 @@ class CDSAIChatHistoryToolbar extends LitElement {
 
   render() {
     const {
+      searchLabelText,
       newChatLabel,
       searchOff,
       searchAttributes,
       _handleNewChatButtonClick: handleNewChatButtonClick,
     } = this;
 
+    // Spread removes keys a later object drops, so it always gets an object
+    // and leaves out the two labels the template binds with fallbacks.
+    const {
+      'close-button-label-text': searchCloseButtonLabel,
+      'label-text': searchInputLabel,
+      ...otherSearchAttributes
+    } = searchAttributes ?? {};
     const effectiveCloseButtonLabel =
-      searchAttributes?.['close-button-label-text'] ??
-      DEFAULT_CLOSE_BUTTON_LABEL_TEXT;
+      searchCloseButtonLabel ?? DEFAULT_CLOSE_BUTTON_LABEL_TEXT;
+    // An empty label would leave the input with no accessible name.
+    const effectiveSearchLabel = searchInputLabel || searchLabelText;
 
     return html` <slot name="actions-start"></slot>
       ${
         !searchOff
           ? html`<cds-search
               close-button-label-text=${effectiveCloseButtonLabel}
-              ${searchAttributes ? spread(searchAttributes as any) : nothing}
-              autofocus=${this.autofocus}></cds-search>`
+              label-text=${effectiveSearchLabel}
+              ${spread(toSpreadAttributes(otherSearchAttributes))}
+              ?autofocus=${this.autofocus}></cds-search>`
           : nothing
       }
       <slot name="actions-end"></slot>
