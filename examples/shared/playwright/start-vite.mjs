@@ -14,8 +14,9 @@
  * re-optimizes dependencies as the chat's lazy chunks load, which reloads a
  * cold page during the first test.
  */
+import { spawnSync } from 'node:child_process';
 import { createReadStream } from 'node:fs';
-import { stat } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -24,6 +25,21 @@ import { pathToFileURL } from 'node:url';
 const urlVariable = process.argv[2];
 if (!urlVariable) {
   throw new Error('Pass the name of the URL variable to report.');
+}
+
+// Vite's `build()` skips npm's `pre` scripts. An example that generates
+// sources before it builds, such as a prefixed copy of the chat, does it in
+// `prebuild`, so run that first.
+const { scripts } = JSON.parse(
+  await readFile(path.join(process.cwd(), 'package.json'), 'utf8')
+);
+if (scripts?.prebuild) {
+  const { status } = spawnSync('npm', ['run', 'prebuild'], {
+    stdio: ['ignore', 'inherit', 'inherit'],
+  });
+  if (status !== 0) {
+    throw new Error(`The example's prebuild script exited with ${status}.`);
+  }
 }
 
 // Each example brings its own Vite, matching its `vite.config.ts` plugins.

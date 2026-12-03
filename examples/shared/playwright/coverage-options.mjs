@@ -11,6 +11,9 @@
  * accept it.
  */
 
+// Loaded without an import statement, which the note above rules out.
+const { existsSync } = process.getBuiltinModule('node:fs');
+
 /** Host the fixture gives built scripts, so each example keeps its own paths. */
 export const COVERAGE_HOST = 'http://localhost';
 
@@ -54,9 +57,12 @@ export function coverageOptions(outputDir, example) {
     name: `Coverage: ${example}`,
     outputDir,
     // Built sourcemaps name the example's own sources from its root, as
-    // `src/App.tsx`. Package and third-party sources resolve elsewhere.
+    // `src/App.tsx`. Package and third-party sources resolve elsewhere, except
+    // a package whose own maps also start at `src/`. Those files don't exist
+    // in the example, so the check below leaves them out.
     sourcePath: (filePath) =>
-      filePath.startsWith('src/')
+      filePath.startsWith('src/') &&
+      existsSync(new URL(`../../${example}/${filePath}`, import.meta.url))
         ? `examples/${example}/${filePath}`
         : filePath.replace(/^localhost\//, ''),
     // The bundle also holds the chat packages and third-party code.
