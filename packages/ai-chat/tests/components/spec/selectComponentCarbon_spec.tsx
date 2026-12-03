@@ -12,6 +12,7 @@ import { fireEvent, render, waitFor } from '@testing-library/react';
 import SelectComponent from '../../../src/chat/components/responseTypes/options/SelectComponent';
 import { StoreProvider } from '../../../src/chat/providers/StoreProvider';
 import { makeConfigStore } from '../../test_helpers';
+import { enLanguagePack } from '../../../src/types/config/LanguagePack';
 
 jest.mock('../../../src/chat/components/helpers/TextBlock/TextBlock', () => ({
   TextBlock: ({ title, description }: any) => (
@@ -101,5 +102,57 @@ describe('SelectComponent with Carbon dropdown', () => {
     );
 
     expect(onChange).toHaveBeenCalledWith({ selectedItem: options[1] });
+  });
+  describe('accessible name', () => {
+    type CarbonDropdown = HTMLElement & {
+      titleText: string;
+      updateComplete: Promise<unknown>;
+    };
+
+    async function renderNamedSelect(title: string, disableUserInputs = false) {
+      const { container } = render(
+        <StoreProvider store={makeConfigStore({})}>
+          <SelectComponent
+            title={title}
+            description="Choice description"
+            options={[{ label: 'First', value: { input: { text: 'first' } } }]}
+            onChange={jest.fn()}
+            disableUserInputs={disableUserInputs}
+            serviceManager={{ namespace: { suffix: '' } } as any}
+          />
+        </StoreProvider>
+      );
+      const dropdown = container.querySelector(
+        'cds-dropdown'
+      ) as CarbonDropdown;
+      await dropdown.updateComplete;
+      // Carbon names the combobox trigger by its title label, whatever
+      // aria-label says, so that label must hold the question.
+      const trigger = dropdown.shadowRoot!.querySelector('[role="combobox"]')!;
+      const labelID = trigger.getAttribute('aria-labelledby')!;
+      const label = dropdown.shadowRoot!.getElementById(labelID)!;
+      return { dropdown, labelText: label.textContent!.trim() };
+    }
+
+    it('names the dropdown by its title', async () => {
+      const { dropdown, labelText } = await renderNamedSelect('Choose one');
+
+      expect(labelText).toBe('Choose one');
+      expect(
+        (dropdown as CarbonDropdown & { hideLabel: boolean }).hideLabel
+      ).toBe(true);
+    });
+
+    it('keeps the title as the name once the dropdown is disabled', async () => {
+      const { labelText } = await renderNamedSelect('Choose one', true);
+
+      expect(labelText).toBe('Choose one');
+    });
+
+    it('falls back to the select prompt when there is no title', async () => {
+      const { labelText } = await renderNamedSelect('');
+
+      expect(labelText).toBe(enLanguagePack.options_select);
+    });
   });
 });

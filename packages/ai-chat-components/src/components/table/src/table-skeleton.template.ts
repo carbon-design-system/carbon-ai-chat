@@ -17,7 +17,10 @@ import { html } from 'lit';
 function tableSkeletonTemplate(rowCount = 5) {
   // Can add header names to the skeleton if we want to
   // https://web-components.carbondesignsystem.com/?path=/docs/components-datatable-skeleton--overview#custom-headers.
-  return html`<div class="cds-ai-chat-table-container">
+  // Carbon's skeleton puts role="table" on a host that renders a native table,
+  // so screen readers would find empty nested tables. The placeholder carries
+  // no content, so hide it.
+  return html`<div class="cds-ai-chat-table-container" aria-hidden="true">
     <cds-table-skeleton
       row-count=${rowCount}
       column-count="2"

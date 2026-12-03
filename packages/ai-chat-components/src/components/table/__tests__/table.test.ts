@@ -61,3 +61,21 @@ describe('aichat table defaultPageSize', function () {
     expect(el.defaultPageSize).to.equal(5);
   });
 });
+
+describe('aichat table loading skeleton', function () {
+  it('hides the placeholder table from assistive tech', async () => {
+    const el = await fixture<CDSAIChatTable>(
+      html`<cds-aichat-table
+        loading
+        .headers=${headers}
+        .rows=${rows}></cds-aichat-table>`
+    );
+    await el.updateComplete;
+
+    const skeleton = el.shadowRoot!.querySelector('cds-table-skeleton');
+    expect(skeleton).to.exist;
+    // Carbon's skeleton puts role="table" on a host that renders a native
+    // table, so the placeholder reads as a table nested in a table.
+    expect(skeleton!.closest('[aria-hidden="true"]')).to.exist;
+  });
+});

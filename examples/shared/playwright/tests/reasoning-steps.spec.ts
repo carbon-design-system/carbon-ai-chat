@@ -32,9 +32,8 @@ for (const mode of ['Reasoning steps', 'Reasoning content']) {
   test(`retains the completed ${mode.toLowerCase()} trace`, async ({
     page,
   }) => {
-    // The dropdown's combobox is named by its placeholder, not the option title.
     await page
-      .getByRole('combobox', { name: 'Select an option', exact: true })
+      .getByRole('combobox', { name: 'Pick a reasoning demo', exact: true })
       .click();
     await page.getByRole('option', { name: mode, exact: true }).click();
     const panel = page.getByTestId(PageObjectId.MAIN_PANEL);

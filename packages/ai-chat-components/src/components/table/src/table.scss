@@ -24,9 +24,10 @@
   @include rounded-self;
 }
 
-// Carbon link styles for links in table cells
+// Carbon link styles for links in table cells. $link-secondary keeps 4.5:1
+// on striped and hovered rows, where $link-primary falls short.
 a {
-  color: theme.$link-primary;
+  color: theme.$link-secondary;
   outline: none;
   text-decoration: none;
 
@@ -47,13 +48,13 @@ a {
   }
 
   &:visited {
-    color: theme.$link-primary;
+    color: theme.$link-secondary;
   }
 
   &:active {
     @include focus-outline;
 
-    color: theme.$link-primary;
+    color: theme.$link-secondary;
     outline-color: theme.$focus;
     text-decoration: underline;
   }
@@ -66,7 +67,7 @@ a {
   &:active:visited:hover {
     @include focus-outline;
 
-    color: theme.$link-primary;
+    color: theme.$link-secondary;
     outline-color: theme.$focus;
     text-decoration: underline;
   }

@@ -1701,7 +1701,7 @@ test	packages/ai-chat/tests/contract/spec/config/header_spec.ts	"header.actions 
 test	packages/ai-chat/tests/contract/spec/config/header_spec.ts	"header.actions puts the custom actions before the restart and close buttons"	126f635f65a964afafbe00012d46d27abe3bfb619a860fee110ea2d04cb2c3e9
 test	packages/ai-chat/tests/contract/spec/config/header_spec.ts	"header.actions shows each action as a button named by its text"	cb90c613e30c7c4ffe2c1ac443641c9ba14d32722409a91bebc77279b904ff29
 test	packages/ai-chat/tests/contract/spec/config/header_spec.ts	"header.hideDefaultAiLabelContent keeps the default AI label content by default"	e1a86d72adf2fb9ef7f9fe5818450ab9359d529246f36db0f5331d853e434606
-test	packages/ai-chat/tests/contract/spec/config/header_spec.ts	"header.hideDefaultAiLabelContent removes the default AI label content when true, keeping the AI label"	38a28875efd6a403e41e85404d9412bf9503fe609f3438a04d5fd6c0ea9ff2e7
+test	packages/ai-chat/tests/contract/spec/config/header_spec.ts	"header.hideDefaultAiLabelContent removes the default AI label content when true, keeping the AI label"	da3453d10f1efec5088943a9aced055778237e0ab5dcdd5bbb71820442c0a30e
 test	packages/ai-chat/tests/contract/spec/config/header_spec.ts	"header.hideMinimizeButton removes the close button when true"	f2d6178e85b30234bec884ebfdc7472cb0bf3f017e1e4558bfdaf2101b32a05f
 test	packages/ai-chat/tests/contract/spec/config/header_spec.ts	"header.hideMinimizeButton shows the close button by default"	a9c24ad57e95338de54422762f288d9391adb83fbc0837acba40bf2b027776c3
 test	packages/ai-chat/tests/contract/spec/config/header_spec.ts	"header.showRestartButton restarts the conversation when the user clicks it"	523d836d455b7de5844d8f705898b3c7c6f60cd8f015eeedd223fcc41a1f214b
