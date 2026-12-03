@@ -500,6 +500,104 @@ describe('default custom panel pre events gate the change', () => {
   });
 });
 
+// @covers event.customPanel:pre:open event.customPanel:open
+// @covers event.customPanel:pre:close event.customPanel:close
+// @covers instance.customPanels.getPanel().open instance.customPanels.getPanel().close
+// @covers instance.messaging.restartConversation state.customPanels.default.isOpen
+describe('default custom panel changes that overlap', () => {
+  contractSetup();
+
+  it('fires open then close, each once, when the panel closes before it finishes opening', async () => {
+    const { instance } = await mountOpen();
+    const seen = recordWithOpenState(instance);
+    await act(async () => {
+      await instance.customPanels.getPanel().open();
+      await instance.customPanels.getPanel().close();
+    });
+    await waitFor(() => expect(seen).toHaveLength(4));
+    // A short wait to show nothing fires twice.
+    await pause(300);
+    expect(seen).toEqual([
+      'customPanel:pre:open false',
+      'customPanel:open true',
+      'customPanel:pre:close true',
+      'customPanel:close false',
+    ]);
+  });
+
+  it('fires the open still waiting for its transition once when the chat unmounts', async () => {
+    const { instance, unmount } = await mountOpen();
+    const events = recordEvents(instance, PANEL_EVENTS);
+    await openPanel(instance);
+    expect(events.types()).toEqual([BusEventType.CUSTOM_PANEL_PRE_OPEN]);
+    await act(async () => {
+      unmount();
+    });
+    // A short wait to show it fires only once.
+    await pause(300);
+    expect(events.types()).toEqual(OPEN_EVENTS);
+  });
+
+  it('leaves the panel closed when a restart runs while pre:open waits', async () => {
+    const { instance } = await mountOpen();
+    const entered = deferred();
+    const release = deferred();
+    instance.once({
+      type: BusEventType.CUSTOM_PANEL_PRE_OPEN,
+      handler: () => {
+        entered.resolve();
+        return release.promise;
+      },
+    });
+    const events = recordEvents(instance, PANEL_EVENTS);
+    let opening: Promise<void>;
+    await act(async () => {
+      opening = instance.customPanels.getPanel().open({ title: 'Stale panel' });
+      await entered.promise;
+    });
+    await act(() => instance.messaging.restartConversation());
+    let result: unknown = 'unset';
+    await act(async () => {
+      release.resolve();
+      result = await opening;
+    });
+    // A short wait to show nothing opens late.
+    await pause(300);
+    expect(result).toBeUndefined();
+    expect(events.types()).toEqual([BusEventType.CUSTOM_PANEL_PRE_OPEN]);
+    expect(instance.state.get().customPanels.default.isOpen).toBe(false);
+  });
+
+  it('runs one close for a second back button click while the first waits on pre:close', async () => {
+    const { instance } = await mountOpen();
+    const events = recordEvents(instance, PANEL_EVENTS);
+    let backCalls = 0;
+    await openPanel(instance, {
+      onClickBack: () => {
+        backCalls += 1;
+      },
+    });
+    await waitForEvent(events, BusEventType.CUSTOM_PANEL_OPEN);
+    const release = deferred();
+    instance.once({
+      type: BusEventType.CUSTOM_PANEL_PRE_CLOSE,
+      handler: () => release.promise,
+    });
+    const back = byRole('button', STRINGS.general_returnToAssistant);
+    await click(back);
+    await click(back);
+    await act(async () => {
+      release.resolve();
+    });
+    await waitForEvent(events, BusEventType.CUSTOM_PANEL_CLOSE);
+    await waitFor(() => expect(backCalls).toBe(1));
+    // A short wait to show the second click did nothing.
+    await pause(300);
+    expect(events.types()).toEqual([...OPEN_EVENTS, ...CLOSE_EVENTS]);
+    expect(backCalls).toBe(1);
+  });
+});
+
 // @covers event.customPanel:open event.customPanel:close
 // @covers instance.customPanels.getPanel().open instance.customPanels.getPanel().close
 // @covers state.customPanels.default.isOpen

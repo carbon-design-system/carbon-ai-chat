@@ -867,7 +867,8 @@ export interface BusEventHistoryEnd extends BusEvent {
  * chat waits for each handler, and the call resolves only after they settle.
  *
  * A handler that throws or rejects stops the open as an error: the panel stays closed and `open()` rejects with the
- * value the handler threw. Opening a panel that's already open changes its options and fires no events. Another
+ * value the handler threw. A restart or a clear while the handlers run stops the open as a cancel does. Opening a
+ * panel that's already open changes its options and fires no events. Another
  * panel covering or uncovering the custom panel, such as the error panel, fires none of the `customPanel` events.
  *
  * @category Events

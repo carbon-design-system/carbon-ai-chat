@@ -185,6 +185,7 @@ async function closeDefaultPanelForReset(serviceManager: ServiceManager) {
   if (!store.getState().view.customPanelState.isOpen) {
     return;
   }
+  settleDefaultPanelChange(serviceManager);
   await serviceManager.eventBus.gateForCleanup(
     { type: BusEventType.CUSTOM_PANEL_PRE_CLOSE },
     serviceManager.instance
@@ -359,16 +360,18 @@ function createCustomPanelInstance(
   }
 
   /**
-   * Runs a default panel pre event. Resolves `true` when it accepts and `false` when a handler cancels it. A handler
-   * failure rejects with the value the handler threw.
+   * Runs a default panel pre event. Resolves `true` when it accepts and `false` when a handler cancels it, or when a
+   * restart or a clear ran while it waited. A handler failure rejects with the value the handler threw.
    */
   async function gateDefaultPanel(
     type:
       BusEventType.CUSTOM_PANEL_PRE_OPEN | BusEventType.CUSTOM_PANEL_PRE_CLOSE
   ) {
+    const { restartCount } = serviceManager;
     const outcome = await serviceManager.eventBus.gate(
       { type },
-      serviceManager.instance
+      serviceManager.instance,
+      () => serviceManager.restartCount === restartCount
     );
     if (outcome.kind === 'failed') {
       throw outcome.error;
@@ -385,17 +388,18 @@ function createCustomPanelInstance(
     const resolvedOptions = (options ??
       defaultPanelOptions) as CustomPanelConfigOptions;
     const { store } = serviceManager;
-    if (
-      !isDefaultPanelOpen() &&
-      !(await gateDefaultPanel(BusEventType.CUSTOM_PANEL_PRE_OPEN))
-    ) {
-      return;
+    if (!isDefaultPanelOpen()) {
+      // A close still waiting for its transition reports before this open's pre event.
+      settleDefaultPanelChange(serviceManager);
+      if (!(await gateDefaultPanel(BusEventType.CUSTOM_PANEL_PRE_OPEN))) {
+        return;
+      }
     }
     if (isDefaultPanelOpen()) {
       store.dispatch(viewActions.setCustomPanelConfigOptions(resolvedOptions));
       return;
     }
-    // A close still waiting for its transition reports before this open changes the options.
+    // Reports any change that started while the gate waited, before this open sets its options.
     settleDefaultPanelChange(serviceManager);
     store.dispatch(viewActions.setCustomPanelConfigOptions(resolvedOptions));
     store.dispatch(viewActions.setCustomPanelOpen(true));
@@ -404,8 +408,12 @@ function createCustomPanelInstance(
 
   /** Closes the default panel. Closing it while it's closed does nothing. */
   async function closeDefaultPanel() {
+    if (!isDefaultPanelOpen()) {
+      return;
+    }
+    // An open still waiting for its transition reports before this close's pre event.
+    settleDefaultPanelChange(serviceManager);
     if (
-      !isDefaultPanelOpen() ||
       !(await gateDefaultPanel(BusEventType.CUSTOM_PANEL_PRE_CLOSE)) ||
       !isDefaultPanelOpen()
     ) {

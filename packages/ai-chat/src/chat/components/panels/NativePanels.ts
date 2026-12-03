@@ -53,6 +53,19 @@ import {
 import { chatStore } from '../../services/attachChatView';
 import { watchDefaultPanelTransitions } from '../../services/CustomPanelInstance';
 
+/**
+ * Whether a frame shows an open panel or is drawing one open, from the
+ * classes the panel sets for its drawn state.
+ */
+function isDrawnOpen(frame: HTMLElement): boolean {
+  return (
+    frame.classList.contains('panel--open') ||
+    Array.from(frame.classList).some((name) =>
+      name.startsWith('panel--opening--')
+    )
+  );
+}
+
 const PANEL_PRIORITY: Record<PanelName, number> = {
   error: 100,
   hydration: 90,
@@ -421,10 +434,15 @@ class NativePanels extends NativeChatView {
    * while another panel covers this one.
    */
   private readonly customFrameWillTransition = (open: boolean): boolean => {
+    const frame = this.querySelector<HTMLElement>('[data-panel-name="custom"]');
+    // A covered frame, or one that already shows this state because it never
+    // drew the change before, draws nothing.
     if (
       !this.ownerActive ||
       !this.isConnected ||
-      !this.querySelector('[data-panel-name="custom"]')
+      !frame ||
+      frame.inert ||
+      isDrawnOpen(frame) === open
     ) {
       return false;
     }

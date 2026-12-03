@@ -285,6 +285,8 @@ export class ShellLifecycle {
   private readonly uploads: ReturnType<typeof createAssistantUploadCallbacks>;
   private readonly window: WindowOpenState;
   readonly panelCallbacks: PanelCompositionCallbacks;
+  /** The back button's close while it runs. */
+  private backButtonClose?: Promise<boolean>;
   readonly mainWindow: MainWindowFunctions;
   private readonly appWindow: { requestFocus: () => boolean };
 
@@ -338,16 +340,15 @@ export class ShellLifecycle {
       finishCustomPanelTransition: () => {
         finishDefaultPanelTransition(manager);
       },
-      closeCustomPanel: async () => {
-        try {
-          await manager.instance.customPanels
-            .getPanel(PanelType.DEFAULT)
-            .close();
-        } catch {
-          // The event bus already logged the handler that failed.
-          return false;
+      closeCustomPanel: () => {
+        // A second click while the first click's close runs does nothing.
+        if (!this.backButtonClose) {
+          this.backButtonClose = this.closeFromBackButton().finally(() => {
+            this.backButtonClose = undefined;
+          });
+          return this.backButtonClose;
         }
-        return !chatStore(manager).getState().view.customPanelState.isOpen;
+        return Promise.resolve(false);
       },
       closeResponsePanel: () => {
         manager.store.dispatch(viewActions.setResponsePanelIsOpen(false));
@@ -371,6 +372,26 @@ export class ShellLifecycle {
       },
       announce: (text) => viewState.announcer.announce(text),
     };
+  }
+
+  /**
+   * Closes the default panel for its back button. Resolves `true` only when
+   * this close closed it: not when a pre:close handler canceled or failed, or
+   * when a restart or a clear closed it meanwhile.
+   */
+  private async closeFromBackButton(): Promise<boolean> {
+    const manager = this.viewState.serviceManager;
+    const { restartCount } = manager;
+    try {
+      await manager.instance.customPanels.getPanel(PanelType.DEFAULT).close();
+    } catch {
+      // The event bus already logged the handler that failed.
+      return false;
+    }
+    return (
+      manager.restartCount === restartCount &&
+      !chatStore(manager).getState().view.customPanelState.isOpen
+    );
   }
 
   configure(
