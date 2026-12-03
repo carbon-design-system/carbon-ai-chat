@@ -177,7 +177,7 @@
     "rollup-plugin-visualizer": "^6.0.3",
     "sass": "1.108.2",
     "serve": "^14.2.6",
-    "terser": "^5.43.1",
+    "terser": "^5.51.4",
     "ts-lit-plugin": "^2.0.2",
     "tsx": "^4.19.3",
     "typedoc": "^0.28.0",
