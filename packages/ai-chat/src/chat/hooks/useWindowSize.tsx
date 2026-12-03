@@ -11,12 +11,14 @@
  * This is a React hook that will provided access to the current window size and is updated as the window size changes.
  */
 
-import { useContext } from 'react';
+import { useChatMountState } from './useChatMountState';
+import type { ChatMountStateSnapshot } from '../services/chatMountState';
 
-import { WindowSizeContext } from '../contexts/WindowSizeContext';
+const selectWindowSize = (snapshot: ChatMountStateSnapshot) =>
+  snapshot.windowSize;
 
 function useWindowSize() {
-  return useContext(WindowSizeContext);
+  return useChatMountState(selectWindowSize);
 }
 
 export { useWindowSize };
