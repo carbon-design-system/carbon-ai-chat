@@ -18,6 +18,7 @@ import {
   directive,
 } from 'lit/directive.js';
 
+import { toAttributeValue } from '../../../globals/utils/attribute-values.js';
 import { HTML_CONTAINER_SLOT } from './html-helpers.js';
 
 // Generic attribute spread for Lit templates
@@ -28,12 +29,11 @@ class SpreadAttrs extends Directive {
   update(part: any, [attrs]: [Record<string, unknown>]) {
     const el = part.element as Element;
     for (const [k, v] of Object.entries(attrs ?? {})) {
-      if (v === false || v === null || v === undefined) {
+      const value = toAttributeValue(v);
+      if (value === undefined) {
         el.removeAttribute(k);
-      } else if (v === true) {
-        el.setAttribute(k, '');
       } else {
-        el.setAttribute(k, String(v));
+        el.setAttribute(k, value);
       }
     }
     return nothing;
