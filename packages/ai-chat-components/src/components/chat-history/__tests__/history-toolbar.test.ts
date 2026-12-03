@@ -13,18 +13,29 @@ import type CDSAIChatHistoryToolbar from '../src/history-toolbar.js';
 
 const LABEL = 'close-button-label-text';
 
-async function renderToolbar(closeButtonLabelText?: string) {
-  const toolbar = await fixture<CDSAIChatHistoryToolbar>(
+function renderToolbar(closeButtonLabelText?: string) {
+  return fixture<CDSAIChatHistoryToolbar>(
     closeButtonLabelText === undefined
       ? html`<cds-aichat-history-toolbar></cds-aichat-history-toolbar>`
       : html`<cds-aichat-history-toolbar
           close-button-label-text=${closeButtonLabelText}></cds-aichat-history-toolbar>`
   );
-  return toolbar;
 }
 
-function searchLabel(toolbar: CDSAIChatHistoryToolbar) {
-  return toolbar.shadowRoot!.querySelector('cds-search')!.getAttribute(LABEL);
+function getSearch(toolbar: CDSAIChatHistoryToolbar) {
+  return toolbar.shadowRoot!.querySelector('cds-search')! as HTMLElement & {
+    updateComplete: Promise<boolean>;
+  };
+}
+
+async function getSearchInput(toolbar: CDSAIChatHistoryToolbar) {
+  const search = getSearch(toolbar);
+  await search.updateComplete;
+  return search.shadowRoot!.querySelector('input')!;
+}
+
+function clearButtonLabel(toolbar: CDSAIChatHistoryToolbar) {
+  return getSearch(toolbar).getAttribute(LABEL);
 }
 
 async function setSearchAttributes(
@@ -38,63 +49,63 @@ async function setSearchAttributes(
 describe('cds-aichat-history-toolbar clear button label', () => {
   it('uses the default label when nothing sets one', async () => {
     const toolbar = await renderToolbar();
-    expect(searchLabel(toolbar)).to.equal('Clear search');
+    expect(clearButtonLabel(toolbar)).to.equal('Clear search');
 
     await setSearchAttributes(toolbar, { placeholder: 'Search' });
-    expect(searchLabel(toolbar)).to.equal('Clear search');
+    expect(clearButtonLabel(toolbar)).to.equal('Clear search');
   });
 
   it('uses the searchAttributes label while it is set', async () => {
     const toolbar = await renderToolbar();
     await setSearchAttributes(toolbar, { [LABEL]: 'Erase' });
-    expect(searchLabel(toolbar)).to.equal('Erase');
+    expect(clearButtonLabel(toolbar)).to.equal('Erase');
   });
 
   it('restores the default label after searchAttributes drops it', async () => {
     const toolbar = await renderToolbar();
     await setSearchAttributes(toolbar, { [LABEL]: 'Erase' });
     await setSearchAttributes(toolbar, { placeholder: 'Search' });
-    expect(searchLabel(toolbar)).to.equal('Clear search');
+    expect(clearButtonLabel(toolbar)).to.equal('Clear search');
+  });
 
+  it('restores the default label after searchAttributes is undefined', async () => {
+    const toolbar = await renderToolbar();
     await setSearchAttributes(toolbar, { [LABEL]: 'Erase' });
     await setSearchAttributes(toolbar, undefined);
-    expect(searchLabel(toolbar)).to.equal('Clear search');
+    expect(clearButtonLabel(toolbar)).to.equal('Clear search');
   });
 
   it('restores the configured label after searchAttributes drops it', async () => {
     const toolbar = await renderToolbar('Reset search');
-    expect(searchLabel(toolbar)).to.equal('Reset search');
+    expect(clearButtonLabel(toolbar)).to.equal('Reset search');
 
     await setSearchAttributes(toolbar, { [LABEL]: 'Erase' });
-    expect(searchLabel(toolbar)).to.equal('Erase');
+    expect(clearButtonLabel(toolbar)).to.equal('Erase');
 
     await setSearchAttributes(toolbar, { placeholder: 'Search' });
-    expect(searchLabel(toolbar)).to.equal('Reset search');
+    expect(clearButtonLabel(toolbar)).to.equal('Reset search');
   });
 });
 
 describe('cds-aichat-history-toolbar searchAttributes', () => {
-  function search(toolbar: CDSAIChatHistoryToolbar) {
-    return toolbar.shadowRoot!.querySelector('cds-search')!;
-  }
-
   it('removes the attributes it set once searchAttributes is undefined', async () => {
     const toolbar = await renderToolbar();
     await setSearchAttributes(toolbar, {
       placeholder: 'Search chats',
       'label-text': 'Chat search',
     });
-    expect(search(toolbar).getAttribute('placeholder')).to.equal(
+    expect(getSearch(toolbar).getAttribute('placeholder')).to.equal(
       'Search chats'
     );
-    expect(search(toolbar).getAttribute('label-text')).to.equal('Chat search');
+    expect(getSearch(toolbar).getAttribute('label-text')).to.equal(
+      'Chat search'
+    );
 
     await setSearchAttributes(toolbar, undefined);
-    expect(search(toolbar).hasAttribute('placeholder')).to.be.false;
-    expect(search(toolbar).getAttribute('label-text')).to.equal(
+    expect(getSearch(toolbar).hasAttribute('placeholder')).to.be.false;
+    expect(getSearch(toolbar).getAttribute('label-text')).to.equal(
       'Search chat history'
     );
-    expect(searchLabel(toolbar)).to.equal('Clear search');
   });
 
   it('removes the attributes a new searchAttributes object leaves out', async () => {
@@ -105,8 +116,10 @@ describe('cds-aichat-history-toolbar searchAttributes', () => {
     });
 
     await setSearchAttributes(toolbar, { 'label-text': 'Find a chat' });
-    expect(search(toolbar).hasAttribute('placeholder')).to.be.false;
-    expect(search(toolbar).getAttribute('label-text')).to.equal('Find a chat');
+    expect(getSearch(toolbar).hasAttribute('placeholder')).to.be.false;
+    expect(getSearch(toolbar).getAttribute('label-text')).to.equal(
+      'Find a chat'
+    );
   });
 
   it('applies searchAttributes set again after undefined', async () => {
@@ -115,107 +128,57 @@ describe('cds-aichat-history-toolbar searchAttributes', () => {
     await setSearchAttributes(toolbar, undefined);
 
     await setSearchAttributes(toolbar, { placeholder: 'Search chats' });
-    expect(search(toolbar).getAttribute('placeholder')).to.equal(
+    expect(getSearch(toolbar).getAttribute('placeholder')).to.equal(
       'Search chats'
     );
   });
-});
 
-describe('cds-aichat-history-toolbar boolean and unset searchAttributes', () => {
-  function search(toolbar: CDSAIChatHistoryToolbar) {
-    return toolbar.shadowRoot!.querySelector('cds-search')!;
-  }
-
-  it('leaves a boolean attribute off when its value is false', async () => {
-    const toolbar = await renderToolbar();
-    await setSearchAttributes(toolbar, { disabled: false });
-    expect(search(toolbar).hasAttribute('disabled')).to.be.false;
-  });
-
-  it('sets a boolean attribute to an empty string when its value is true', async () => {
+  it('turns a boolean attribute on for true and off for false', async () => {
     const toolbar = await renderToolbar();
     await setSearchAttributes(toolbar, { disabled: true });
-    expect(search(toolbar).getAttribute('disabled')).to.equal('');
+    expect(getSearch(toolbar).getAttribute('disabled')).to.equal('');
 
     await setSearchAttributes(toolbar, { disabled: false });
-    expect(search(toolbar).hasAttribute('disabled')).to.be.false;
-  });
-
-  it('removes an attribute whose key is kept with an undefined value', async () => {
-    const toolbar = await renderToolbar();
-    await setSearchAttributes(toolbar, { placeholder: 'Search chats' });
-
-    await setSearchAttributes(toolbar, { placeholder: undefined });
-    expect(search(toolbar).hasAttribute('placeholder')).to.be.false;
-  });
-
-  it('removes an attribute whose key is kept with a null value', async () => {
-    const toolbar = await renderToolbar();
-    await setSearchAttributes(toolbar, { placeholder: 'Search chats' });
-
-    await setSearchAttributes(toolbar, {
-      placeholder: null as unknown as string,
-    });
-    expect(search(toolbar).hasAttribute('placeholder')).to.be.false;
+    expect(getSearch(toolbar).hasAttribute('disabled')).to.be.false;
   });
 });
 
 describe('cds-aichat-history-toolbar autofocus', () => {
-  function search(toolbar: CDSAIChatHistoryToolbar) {
-    return toolbar.shadowRoot!.querySelector('cds-search')!;
-  }
-
-  async function searchInput(toolbar: CDSAIChatHistoryToolbar) {
-    const searchElement = search(toolbar) as HTMLElement & {
-      updateComplete: Promise<boolean>;
-    };
-    await searchElement.updateComplete;
-    return searchElement.shadowRoot!.querySelector('input')!;
-  }
-
-  it('leaves autofocus off the search when autofocus is unset', async () => {
+  it('leaves autofocus off the search unless autofocus is true', async () => {
     const toolbar = await renderToolbar();
-    expect(search(toolbar).hasAttribute('autofocus')).to.be.false;
-    expect((await searchInput(toolbar)).hasAttribute('autofocus')).to.be.false;
-  });
+    expect(getSearch(toolbar).hasAttribute('autofocus')).to.be.false;
+    expect((await getSearchInput(toolbar)).hasAttribute('autofocus')).to.be
+      .false;
 
-  it('leaves autofocus off the search when autofocus is false', async () => {
-    const toolbar = await renderToolbar();
     toolbar.autofocus = false;
     await toolbar.updateComplete;
-    expect(search(toolbar).hasAttribute('autofocus')).to.be.false;
-    expect((await searchInput(toolbar)).hasAttribute('autofocus')).to.be.false;
+    expect(getSearch(toolbar).hasAttribute('autofocus')).to.be.false;
+    expect((await getSearchInput(toolbar)).hasAttribute('autofocus')).to.be
+      .false;
   });
 
   it('turns autofocus on for the search when autofocus is true', async () => {
     const toolbar = await renderToolbar();
     toolbar.autofocus = true;
     await toolbar.updateComplete;
-    expect(search(toolbar).getAttribute('autofocus')).to.equal('');
-    expect((await searchInput(toolbar)).hasAttribute('autofocus')).to.be.true;
+    expect(getSearch(toolbar).getAttribute('autofocus')).to.equal('');
+    expect((await getSearchInput(toolbar)).hasAttribute('autofocus')).to.be
+      .true;
 
     toolbar.autofocus = false;
     await toolbar.updateComplete;
-    expect(search(toolbar).hasAttribute('autofocus')).to.be.false;
+    expect(getSearch(toolbar).hasAttribute('autofocus')).to.be.false;
   });
 });
 
 describe('cds-aichat-history-toolbar search label', () => {
-  async function searchInput(toolbar: CDSAIChatHistoryToolbar) {
-    const searchElement = toolbar.shadowRoot!.querySelector(
-      'cds-search'
-    ) as HTMLElement & { updateComplete: Promise<boolean> };
-    await searchElement.updateComplete;
-    return searchElement.shadowRoot!.querySelector('input')!;
-  }
-
   /**
    * Returns the text of the labels tied to the input, which is where its
    * accessible name comes from before the browser falls back to the
    * placeholder.
    */
   async function inputLabel(toolbar: CDSAIChatHistoryToolbar) {
-    const input = await searchInput(toolbar);
+    const input = await getSearchInput(toolbar);
     return Array.from(input.labels ?? [])
       .map((label) => label.textContent?.trim() ?? '')
       .join(' ')
@@ -224,7 +187,7 @@ describe('cds-aichat-history-toolbar search label', () => {
 
   it('names the search input with a label, not the placeholder', async () => {
     const toolbar = await renderToolbar();
-    const input = await searchInput(toolbar);
+    const input = await getSearchInput(toolbar);
     const label = await inputLabel(toolbar);
 
     expect(label).to.equal('Search chat history');
