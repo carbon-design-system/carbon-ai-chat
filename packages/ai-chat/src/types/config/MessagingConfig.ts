@@ -7,9 +7,10 @@
  *  @license
  */
 
-import { HistoryItem } from '../messaging/History';
 import type { MessageResponse, StreamChunk } from '../messaging/Messages';
+import type { HistoryItem } from '../messaging/History';
 import { BusEventSend } from '../events/eventBusTypes';
+import type { ChatSDKInstanceMessaging } from './ChatSDKInstanceMessaging';
 
 /**
  * Lifecycle state passed to {@link ChatInstanceMessaging.upsertMessage} to describe the
@@ -24,6 +25,7 @@ import { BusEventSend } from '../events/eventBusTypes';
  * them again. Mixing the flows this way isn't recommended or fully tested, though.
  *
  * @category Messaging
+ * @category SDK
  */
 export enum MessageState {
   /**
@@ -60,6 +62,7 @@ export enum MessageState {
  *   first upsert of a new id.
  * @returns The {@link MessageResponse} to store, optionally as a Promise.
  * @category Messaging
+ * @category SDK
  */
 export type UpsertMessageUpdater = (
   previous: MessageResponse | undefined
@@ -83,16 +86,33 @@ export enum CancellationReason {
 
   /**
    * Message request exceeded the configured timeout duration.
+   *
+   * @deprecated Unchanged on 1.x. Removed in 2.0.0, where the chat no longer times out a request. Time the request in
+   * your {@link PublicConfigMessaging.customSendMessage} instead.
    */
   TIMEOUT = 'Request timeout',
+
+  /**
+   * The chat was removed from the page. Its saved session stays, so the next chat on the page can pick the
+   * conversation up again. Don't treat this reason as the end of the conversation on your server.
+   */
+  CHAT_REMOVED = 'Chat removed',
+
+  /**
+   * You marked the turn failed with {@link ChatSDKInstanceMessaging.failTurn} while it was still
+   * running.
+   */
+  TURN_FAILED = 'Turn failed',
 }
 
 /**
- * Messaging actions for a chat instance.
+ * Messaging actions for a chat instance. It extends {@link ChatSDKInstanceMessaging} with the two older
+ * methods that write assistant messages: {@link ChatInstanceMessaging.addMessage} and
+ * {@link ChatInstanceMessaging.addMessageChunk}.
  *
  * @category Messaging
  */
-export interface ChatInstanceMessaging {
+export interface ChatInstanceMessaging extends ChatSDKInstanceMessaging {
   /**
    * Instructs the widget to process the given message as an incoming message received from the assistant. This will
    * fire a "pre:receive" event immediately and a "receive" event after the event has been processed by the widget.
@@ -105,6 +125,11 @@ export interface ChatInstanceMessaging {
    * The chat writes its defaults onto the message you pass, including a generated `id` when it has none, and then
    * freezes it, so don't change the object afterward. If the message is already frozen, the chat copies it first and
    * stores the copy.
+   *
+   * It fires `pre:receive` before it stores the message. If a handler sets `cancel`, the promise resolves and the
+   * message isn't added. If a handler throws or rejects, the promise rejects with that handler's own error, and the
+   * message isn't added. A handler that changes the message's `id` or `request_id` rejects the call with a
+   * `TypeError`. The chat fires `receive` once the message is stored, and doesn't wait for its handlers.
    *
    * @param message A {@link MessageResponse} object.
    */
@@ -119,100 +144,14 @@ export interface ChatInstanceMessaging {
    * shapes. Nothing stops you from mixing the two flows, but it isn't recommended or fully tested.
    *
    * A chunk stream whose `customSendMessage` throws, or that is canceled before a
-   * `final_response` chunk arrives, will have its `streamingState.isDone` settled to
-   * `true` on the items streamed so far. The host is responsible for calling
-   * `cancelCurrentMessageRequest` (or letting the chat cancel on restart) to settle
-   * the stream; simply stopping calls to `addMessageChunk` without canceling leaves
-   * `streamingState.isDone` as `false` indefinitely.
+   * `final_response` chunk arrives, has `streamingState.isDone` settled to `true` on the
+   * items streamed so far. If you just stop calling `addMessageChunk`, `streamingState.isDone`
+   * stays `false`. To settle a stream, send its `final_response` chunk. To end it early, call
+   * {@link ChatSDKInstanceMessaging.stop}. If the stream breaks, reject the `customSendMessage`
+   * promise, or call {@link ChatSDKInstanceMessaging.failTurn} once that promise has resolved.
+   * A restart of the conversation also settles it.
    */
   addMessageChunk: (chunk: StreamChunk) => Promise<void>;
-
-  /**
-   * Inserts or updates a single message identified by `messageID`. The `updater` receives
-   * the {@link MessageResponse} currently stored under `messageID` (or `undefined` when no
-   * message with that ID exists) and returns the message that should replace it.
-   *
-   * This is the recommended way to add messages for new work, especially more complex UI. One
-   * method covers inserting, streaming, correcting, and regenerating a message.
-   * {@link ChatInstanceMessaging.addMessage} and {@link ChatInstanceMessaging.addMessageChunk}
-   * remain fully supported as the legacy flow, and there are no plans to remove them. Nothing
-   * stops you from mixing the two flows, but it isn't recommended or fully tested.
-   *
-   * Calls targeting the same `messageID` are serialized — each call awaits the previous
-   * call for that ID before running. Calls targeting different `messageID`s run
-   * independently.
-   *
-   * The `state` argument describes the {@link MessageState} the chat records for this
-   * message after the upsert completes; it is applied uniformly to every item in the
-   * returned message. Carbon AI Chat fires {@link BusEventType.PRE_RECEIVE} and
-   * {@link BusEventType.RECEIVE} exactly when this call transitions the message into
-   * {@link MessageState.COMPLETE} from any other state, including the case where the
-   * message did not previously exist. STREAMING-to-STREAMING and COMPLETE-to-COMPLETE
-   * upserts do not fire these events.
-   *
-   * After the user stops a request, a STREAMING upsert of its response still updates the
-   * message, but the stop button doesn't show again.
-   *
-   * If the returned message has no `id`, Carbon AI Chat assigns `messageID`. The
-   * cancellation contract for outbound messages is unchanged — see
-   * {@link CustomSendMessageOptions}.
-   *
-   * @param messageID The stable identifier the chat uses to track this message across
-   *   subsequent upserts.
-   * @param state The {@link MessageState} to record for this message once the updater
-   *   resolves.
-   * @param updater Function that produces the {@link MessageResponse} to store.
-   * @throws `TypeError` when `messageID` is the ID of a request, or when the updater
-   *   returns `null`/`undefined`, a message whose `id` differs from `messageID`, or a
-   *   non-assistant message (a request or a human-agent message). These cases reject
-   *   before any event fires, and store nothing. A {@link BusEventType.PRE_RECEIVE}
-   *   handler that changes the message's `id` also rejects the call with a `TypeError`,
-   *   and the message isn't stored.
-   * @remarks A STREAMING sequence whose host simply stops calling `upsertMessage` without
-   *   sending a terminal COMPLETE or ERROR write will leave `streamingState.isDone` as
-   *   `false` indefinitely. The host is responsible for sending a terminal write, or for
-   *   calling `cancelCurrentMessageRequest` (or restarting the conversation) to settle it.
-   *
-   * @example Insert a complete message
-   * ```ts
-   * await instance.messaging.upsertMessage('welcome', MessageState.COMPLETE, () => ({
-   *   id: 'welcome',
-   *   output: {
-   *     generic: [{ response_type: MessageResponseTypes.TEXT, text: 'Hi! How can I help?' }],
-   *   },
-   * }));
-   * // The message shows, and the chat fires pre:receive and receive once.
-   * ```
-   *
-   * @example Stream a reply, then complete it
-   * ```ts
-   * // Inside customSendMessage(request, options, instance).
-   * // streamAnswer stands in for your own async iterable of text pieces.
-   * const messageID = `${request.id}-reply`;
-   * const toMessage = (text: string): MessageResponse => ({
-   *   id: messageID,
-   *   request_id: request.id,
-   *   output: {
-   *     generic: [
-   *       { response_type: MessageResponseTypes.TEXT, text, streaming_metadata: { id: 'answer' } },
-   *     ],
-   *   },
-   * });
-   *
-   * let text = '';
-   * for await (const piece of streamAnswer(request)) {
-   *   text += piece;
-   *   await instance.messaging.upsertMessage(messageID, MessageState.STREAMING, () => toMessage(text));
-   * }
-   * await instance.messaging.upsertMessage(messageID, MessageState.COMPLETE, () => toMessage(text));
-   * // receive fires once, on the final call.
-   * ```
-   */
-  upsertMessage: (
-    messageID: string,
-    state: MessageState,
-    updater: UpsertMessageUpdater
-  ) => Promise<void>;
 
   /**
    * Removes the messages with the given IDs from the chat view.
@@ -254,6 +193,12 @@ export interface ChatInstanceMessaging {
    * welcome request, and the promise resolves only after {@link PublicConfigMessaging.customSendMessage} finishes with
    * that request. It sends no welcome request when {@link HomeScreenConfig.isOn} is set (it opens the home screen
    * instead) or when the user has a conversation with a human agent, now or earlier in the session.
+   *
+   * It fires `pre:restartConversation` first. If a handler sets `cancel`, the promise resolves and the conversation
+   * stays as it was. If a handler throws or rejects, the promise rejects with that handler's own error, and the
+   * conversation stays as it was. Once every handler accepts, the restart can't be stopped. The chat fires
+   * `restartConversation` once the old conversation is cleared, and doesn't wait for its handlers before it loads the
+   * new one. Work that must finish before the reload belongs in `pre:restartConversation`.
    */
   restartConversation: () => Promise<void>;
 }
@@ -273,6 +218,7 @@ export interface AddMessageOptions {
 
 /**
  * @category Messaging
+ * @category SDK
  */
 export interface CustomSendMessageOptions {
   /**
@@ -299,9 +245,10 @@ export interface CustomSendMessageOptions {
    *   — an option-response control.
    * - {@link MessageSendSource.POST_BACK_BUTTON} — a post-back button in a
    *   response.
-   * - {@link MessageSendSource.DATE_PICKER} — a date-picker response.
+   * - {@link MessageSendSource.DATE_PICKER} — a date-picker response. Deprecated, and removed in
+   *   2.0.0 with the date response type.
    * - {@link MessageSendSource.INSTANCE_SEND} — a programmatic call to
-   *   {@link ChatInstance.send}.
+   *   {@link ChatInstanceMessaging.send}, or to the deprecated {@link ChatInstance.send}.
    * - {@link MessageSendSource.WELCOME_REQUEST} — the internally generated
    *   welcome request fired during hydration.
    *

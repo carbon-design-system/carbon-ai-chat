@@ -28,7 +28,10 @@ import { HumanAgentsOnlineStatus } from '../config/ServiceDeskConfig';
 import { PublicChatState } from '../instance/PublicChatState';
 import { MessageState } from '../config/MessagingConfig';
 
-/** @category Events */
+/**
+ * @category Events
+ * @category SDK
+ */
 export enum BusEventType {
   /**
    * When a panel has been closed.
@@ -39,22 +42,23 @@ export enum BusEventType {
   CLOSE_PANEL_BUTTON_TOGGLED = 'closePanelButton:toggled',
 
   /**
-   * Fired before a message is received. Can take mutations to the message.
+   * Fired before the chat stores a completed assistant message. Handlers can change the message, or cancel it.
    */
   PRE_RECEIVE = 'pre:receive',
 
   /**
-   * Fired after a message is received.
+   * Fired after the chat stores a completed assistant message. The chat doesn't wait for its handlers.
    */
   RECEIVE = 'receive',
 
   /**
-   * Fired before a message is sent to customSendMessage. Can take mutations to the message.
+   * Fired when a send starts, before the message shows. Handlers can change the message, or cancel the send.
    */
   PRE_SEND = 'pre:send',
 
   /**
-   * Fired after the message is sent to customSendMessage.
+   * Fired when a message leaves the send queue, just before the chat calls customSendMessage. The chat doesn't wait
+   * for its handlers.
    */
   SEND = 'send',
 
@@ -91,11 +95,17 @@ export enum BusEventType {
 
   /**
    * Fired when history begins to load.
+   *
+   * @deprecated Removed in 2.0.0. To edit restored messages in 2.0.0, use the `history:pre:load` event,
+   * which fires before the chat adds them to the conversation.
    */
   HISTORY_BEGIN = 'history:begin',
 
   /**
    * Fired after history is loaded.
+   *
+   * @deprecated Removed in 2.0.0. In 2.0.0, listen for the `history:load` event instead, which fires after
+   * the chat adds the restored messages to the conversation.
    */
   HISTORY_END = 'history:end',
 
@@ -112,39 +122,57 @@ export enum BusEventType {
   HISTORY_PANEL_PRE_OPEN = 'historyPanel:pre:open',
 
   /**
-   * Fired before a conversation restarts.
+   * Fired before a conversation restarts. Handlers can cancel the restart.
    */
   PRE_RESTART_CONVERSATION = 'pre:restartConversation',
 
   /**
-   * Fired after a conversation restarts.
+   * Fired after a conversation restarts, before the chat loads the new one. The chat doesn't wait for its handlers.
    */
   RESTART_CONVERSATION = 'restartConversation',
 
   /**
-   * When the chat has finished hydrating from history or welcome node request.
+   * When the chat has finished hydrating from history or welcome node request. The chat doesn't wait for its
+   * handlers.
    */
   CHAT_READY = 'chat:ready',
 
   /**
    * Fired as the default custom panel starts to draw open. It fires after `open()` resolves, when
    * `customPanels.default.isOpen` already reads `true`, so a handler can't run before the change.
+   *
+   * It also fires when a panel that covered the custom panel, such as the error panel, closes and the
+   * custom panel shows again, with no `open()` call. In 2.0.0, covering or uncovering the custom
+   * panel fires none of the `customPanel` events.
    */
   CUSTOM_PANEL_PRE_OPEN = 'customPanel:pre:open',
 
   /**
    * Fired after a custom panel opens.
+   *
+   * It also fires when a panel that covered the custom panel, such as the error panel, closes and the
+   * custom panel shows again. In 2.0.0, covering or uncovering the custom panel fires none of the
+   * `customPanel` events.
    */
   CUSTOM_PANEL_OPEN = 'customPanel:open',
 
   /**
-   * Fired as the default custom panel starts to draw closed. It fires after `close()` resolves, when
-   * `customPanels.default.isOpen` already reads `false`, so a handler can't run before the change.
+   * Fired as the default custom panel starts to draw closed. After a `close()` call, it fires once
+   * `close()` resolves, when `customPanels.default.isOpen` already reads `false`, so a handler can't run
+   * before the change.
+   *
+   * It also fires when another panel, such as the error panel, opens over the custom panel. Then
+   * `customPanels.default.isOpen` stays `true`, because the panel is only covered. In 2.0.0, covering or
+   * uncovering the custom panel fires none of the `customPanel` events.
    */
   CUSTOM_PANEL_PRE_CLOSE = 'customPanel:pre:close',
 
   /**
    * Fired after a custom panel closes.
+   *
+   * It also fires when another panel, such as the error panel, opens over the custom panel. Then
+   * `customPanels.default.isOpen` stays `true`, because the panel is only covered. In 2.0.0, covering or
+   * uncovering the custom panel fires none of the `customPanel` events.
    */
   CUSTOM_PANEL_CLOSE = 'customPanel:close',
 
@@ -230,11 +258,14 @@ export enum BusEventType {
   /**
    * This event is fired when the user interacts with the feedback controls on a message. This includes both the feedback
    * buttons (thumbs up/down) as well as the details popup where the user can submit additional information.
+   *
+   * In 2.0.0, editing this event doesn't change the saved feedback. See {@link BusEventFeedback}.
    */
   FEEDBACK = 'feedback',
 
   /**
-   * This event is fired when the "stop streaming" button in the input field is clicked.
+   * This event is fired when the "stop streaming" button in the input field is clicked, or when you call
+   * `messaging.stop()`. The chat doesn't wait for its handlers before it stops the turn.
    */
   STOP_STREAMING = 'stopStreaming',
 
@@ -271,6 +302,8 @@ export enum ViewChangeReason {
 
   /**
    * Indicates the user clicked on our built-in launcher button that opened the main window.
+   *
+   * @deprecated Removed in 2.0.0, with the built-in launcher.
    */
   LAUNCHER_CLICKED = 'launcherClicked',
 
@@ -290,6 +323,7 @@ export enum ViewChangeReason {
  * The different sources that can cause a send event to occur.
  *
  * @category Events
+ * @category SDK
  */
 export enum MessageSendSource {
   /**
@@ -314,16 +348,22 @@ export enum MessageSendSource {
 
   /**
    * The message was sent as an event history update.
+   *
+   * @deprecated The chat never sends with this source. Removed in 2.0.0.
    */
   HISTORY_UPDATE = 'historyUpdate',
 
   /**
-   * An external call to the public "instance.send" method was made.
+   * Your code called `instance.messaging.send`, or the deprecated `instance.send`.
    */
   INSTANCE_SEND = 'instanceSend',
 
   /**
    * The user chose a value from the date picker.
+   *
+   * @deprecated Removed in 2.0.0, with the date response type. To ask for a date, send a
+   * {@link MessageResponseTypes.USER_DEFINED | user_defined} response with your own date input, or an
+   * {@link MessageResponseTypes.OPTION | option} response with date choices.
    */
   DATE_PICKER = 'datePicker',
 
@@ -344,11 +384,15 @@ export enum MessageSendSource {
 
   /**
    * This is used for message events.
+   *
+   * @deprecated The chat never sends with this source. Removed in 2.0.0.
    */
   EVENT = 'event',
 
   /**
    * Some other source.
+   *
+   * @deprecated The chat never sends with this source. Removed in 2.0.0.
    */
   OTHER = 'other',
 }
@@ -356,6 +400,7 @@ export enum MessageSendSource {
 /**
  * The discriminating union of all the possible bus event types.
  * @category Events
+ * @category SDK
  */
 export interface BusEvent {
   /**
@@ -375,23 +420,66 @@ export interface BusEventClosePanelButtonClicked extends BusEvent {
 }
 
 /**
+ * Fires before the chat stores a completed assistant message: one from `addMessage`, the final chunk of a stream, or
+ * an `upsertMessage` call that completes a message. The chat waits for each handler, in order.
+ *
+ * Handlers can change `data`, except its `id` and `request_id`. Changing either fails the call that delivered the
+ * message with a `TypeError`. A handler that throws or rejects stops the message too: the chat logs the error once,
+ * and the call rejects with it. Content that streamed in shows before this event, which fires when the message
+ * completes.
+ *
  * @category Events
+ * @category SDK
  */
 export interface BusEventPreReceive extends BusEvent {
   type: BusEventType.PRE_RECEIVE;
+
+  /**
+   * The message the chat is about to store. Handlers can edit it, except its `id` and `request_id`. Changing
+   * either fails the call that delivered the message with a `TypeError`.
+   */
   data: MessageResponse;
+
+  /**
+   * Set to `true` to keep this message out of the conversation. The chat doesn't add it, and
+   * {@link BusEventType.RECEIVE} doesn't fire. A message that streamed in fires this event when it
+   * completes, so the chat removes what it already showed and ends the stream. A finished message
+   * already stored under the same ID, such as one in an error state, stays as it was. You can set
+   * this after an `await`, such as after a check on your server.
+   */
+  cancel?: boolean;
 }
 
 /**
+ * Fires after the chat stores a completed assistant message. It's a notice: the chat calls every handler right
+ * away and doesn't wait for a Promise one returns. A handler that throws is logged, and the other handlers still run.
+ *
  * @category Events
+ * @category SDK
  */
 export interface BusEventReceive extends BusEvent {
   type: BusEventType.RECEIVE;
+
+  /**
+   * The message as the chat stored it. It's frozen, and changing it changes nothing in the chat. To change a message
+   * before it's stored, use {@link BusEventType.PRE_RECEIVE}. To change it later, call
+   * {@link ChatSDKInstanceMessaging.upsertMessage}.
+   */
   data: MessageResponse;
 }
 
 /**
+ * Fires when a send starts, before the chat does anything else: before the message shows, before the chat starts
+ * loading, and before the message joins the send queue. The chat waits for each handler, in order. Overlapping sends
+ * run their handlers in the order they were sent.
+ *
+ * Handlers can change `data`, the request that goes out, except its `id`. Changing the `id` fails the send with a
+ * `TypeError`. The conversation shows the text as it was submitted, so a changed `input.text` goes to
+ * `customSendMessage` and is stored, but doesn't change the bubble. A handler that throws or rejects stops the send:
+ * the chat logs the error once, and the send rejects with it.
+ *
  * @category Events
+ * @category SDK
  */
 export interface BusEventPreSend extends BusEvent {
   type: BusEventType.PRE_SEND;
@@ -401,13 +489,30 @@ export interface BusEventPreSend extends BusEvent {
    * The source of the message being sent.
    */
   source: MessageSendSource;
+
+  /**
+   * Set to `true` to stop the send. Nothing shows, the chat doesn't start loading or close the home screen, pending
+   * structured data stays in the input, and `customSendMessage` isn't called. {@link BusEventType.SEND} doesn't fire,
+   * and the send resolves. A canceled send clears the typed text; attachments stay. You can set this after an
+   * `await`, such as after a check on your server.
+   */
+  cancel?: boolean;
 }
 
 /**
+ * Fires when a message leaves the send queue, just before the chat calls `customSendMessage`. It's a notice: the
+ * chat calls every handler right away and doesn't wait for a Promise one returns. A handler that throws is logged,
+ * and the other handlers still run. The message still goes out.
+ *
  * @category Events
+ * @category SDK
  */
 export interface BusEventSend extends BusEvent {
   type: BusEventType.SEND;
+
+  /**
+   * The request that goes out, with any edits from {@link BusEventType.PRE_SEND}. It's frozen.
+   */
   data: MessageRequest;
 
   /**
@@ -418,15 +523,25 @@ export interface BusEventSend extends BusEvent {
 
 /**
  * @category Service desk
+ * @category SDK
  */
 export interface BusEventHumanAgentPreReceive extends BusEvent {
   type: BusEventType.HUMAN_AGENT_PRE_RECEIVE;
   data: MessageResponse;
   responseUserProfile?: ResponseUserProfile;
+
+  /**
+   * Set to `true` to keep this message out of the conversation. The chat doesn't show it, and
+   * {@link BusEventType.HUMAN_AGENT_RECEIVE} doesn't fire. This also works for the chat's own
+   * status messages, such as the one that says an agent joined. The change such a message reports
+   * still happens. You can set this after an `await`.
+   */
+  cancel?: boolean;
 }
 
 /**
  * @category Service desk
+ * @category SDK
  */
 export interface BusEventHumanAgentReceive extends BusEvent {
   type: BusEventType.HUMAN_AGENT_RECEIVE;
@@ -436,15 +551,25 @@ export interface BusEventHumanAgentReceive extends BusEvent {
 
 /**
  * @category Service desk
+ * @category SDK
  */
 export interface BusEventHumanAgentPreSend extends BusEvent {
   type: BusEventType.HUMAN_AGENT_PRE_SEND;
   data: MessageRequest;
   files: FileUpload[];
+
+  /**
+   * Set to `true` to stop this message. The chat doesn't show it or pass it to the service desk,
+   * and {@link BusEventType.HUMAN_AGENT_SEND} doesn't fire. The input has already cleared what the
+   * user submitted, files included, so they don't come back. You can set this after an `await`,
+   * such as after asking the user to confirm.
+   */
+  cancel?: boolean;
 }
 
 /**
  * @category Service desk
+ * @category SDK
  */
 export interface BusEventHumanAgentSend extends BusEvent {
   type: BusEventType.HUMAN_AGENT_SEND;
@@ -459,6 +584,8 @@ export interface BusEventHumanAgentSend extends BusEvent {
  * 1. VIEW_PRE_CHANGE fires (awaited)
  * 2. View state is updated in store
  * 3. VIEW_CHANGE fires (awaited)
+ *
+ * In 2.0.0, the chat doesn't wait for VIEW_CHANGE handlers in step 3.
  *
  * **Use cases:**
  * - Run animations before the view changes
@@ -486,8 +613,16 @@ export interface BusEventViewPreChange extends BusEvent {
   newViewState: ViewState;
 
   /**
+   * Set to `true` to cancel the view change. The view stays as it is, and
+   * {@link BusEventType.VIEW_CHANGE} doesn't fire. You can set this after an `await`.
+   */
+  cancel?: boolean;
+
+  /**
    * This is used by the event handler to indicate that the view change should be cancelled and Carbon AI Chat's view should
    * not be changed.
+   *
+   * @deprecated Use {@link BusEventViewPreChange.cancel} — removed in 2.0.0.
    */
   cancelViewChange: boolean;
 }
@@ -504,6 +639,10 @@ export interface BusEventViewPreChange extends BusEvent {
  * - React to completed view changes
  * - Run cleanup or follow-up animations
  * - Cancel and revert the view change (causes immediate revert without firing events)
+ *
+ * In 2.0.0, the chat doesn't wait for these handlers, and a handler can't change or revert the view. Put
+ * work that must finish first in a {@link BusEventType.VIEW_PRE_CHANGE} handler, and change or cancel the
+ * view there.
  *
  * @category Events
  */
@@ -523,6 +662,8 @@ export interface BusEventViewChange extends BusEvent {
   /**
    * The new view state that Carbon AI Chat has switched to. The object is frozen, so a handler can't edit it in place.
    * To change the view, replace `newViewState` with a new object.
+   *
+   * In 2.0.0, replacing it doesn't change the view. Edit {@link BusEventViewPreChange.newViewState} instead.
    */
   newViewState: ViewState;
 
@@ -530,18 +671,29 @@ export interface BusEventViewChange extends BusEvent {
    * This is used by the event handler to indicate that the view change should be cancelled and Carbon AI Chat's view should
    * not be changed. Since the view has already changed when this event is fired, this property will cause the view to
    * change back. Note that the view change events are *not* fired when the view changes back.
+   *
+   * @deprecated Removed in 2.0.0. Set {@link BusEventViewPreChange.cancel} instead, which stops the change
+   * before it happens.
    */
   cancelViewChange: boolean;
 }
 
 /**
+ * Fires after a restart clears the conversation, before the chat loads the new one. It's a notice: the chat calls
+ * every handler right away and doesn't wait for a Promise one returns, so the reload can start while a handler
+ * still runs. Work that must finish before the reload belongs in {@link BusEventType.PRE_RESTART_CONVERSATION}.
+ *
  * @category Events
+ * @category SDK
  */
 export interface BusEventReset extends BusEvent {
   type: BusEventType.RESTART_CONVERSATION;
 }
 
 /**
+ * Fires once the chat has loaded its history or sent its welcome request. It's a notice: the chat calls every
+ * handler right away and doesn't wait for a Promise one returns. Sends don't wait for its handlers.
+ *
  * @category Events
  */
 export interface BusEventChatReady extends BusEvent {
@@ -549,10 +701,28 @@ export interface BusEventChatReady extends BusEvent {
 }
 
 /**
+ * Fires before a restart clears the conversation. The chat waits for each handler, in order. This is the last point at
+ * which a handler can stop the restart: once every handler accepts, the restart runs to the end. A handler that
+ * throws or rejects stops the restart: the chat logs the error once, and the restart call rejects with it.
+ *
+ * {@link ChatInstanceMessaging.clearConversation} doesn't fire this event.
+ *
  * @category Events
+ * @category SDK
  */
 export interface BusEventPreReset extends BusEvent {
   type: BusEventType.PRE_RESTART_CONVERSATION;
+
+  /**
+   * Set to `true` to stop the restart. The conversation, its queued messages, and any agent chat
+   * stay as they were. {@link BusEventType.RESTART_CONVERSATION} doesn't fire, and
+   * {@link ChatSDKInstanceMessaging.restartConversation} resolves. One write doesn't come back: an
+   * {@link ChatSDKInstanceMessaging.upsertMessage} call that was still waiting on its updater when the
+   * restart began is dropped, even if you cancel. If that call was completing a streamed message,
+   * the message keeps streaming until your next upsert for it. You can set this after an `await`,
+   * such as after asking the user to confirm.
+   */
+  cancel?: boolean;
 }
 
 /**
@@ -580,6 +750,7 @@ export interface BusEventMessageItemCustom extends BusEvent {
  * differs based on implementation.
  *
  * @category Events
+ * @category SDK
  */
 export interface BusEventUserDefinedResponse extends BusEvent {
   type: BusEventType.USER_DEFINED_RESPONSE;
@@ -681,9 +852,8 @@ export interface BusEventCustomRequestFooterSlot extends BusEvent {
      */
     slotName: string;
     /**
-     * The message as the user submitted it, which is what the bubble on screen shows. A
-     * {@link BusEventType.PRE_SEND} handler runs later and may rewrite the text the assistant receives, so this can
-     * differ from what was sent.
+     * The message as the user submitted it, which is what the bubble on screen shows. This event fires after
+     * {@link BusEventType.PRE_SEND} accepts the send, but without its edits, so this can differ from what was sent.
      */
     message: MessageRequest;
   };
@@ -697,7 +867,11 @@ export interface BusEventCustomRequestFooterSlot extends BusEvent {
  * This event is fired when this process begins, before {@link BusEventType.HISTORY_END}. Messages loaded from history
  * fire no {@link BusEventType.PRE_RECEIVE} or {@link BusEventType.RECEIVE} events.
  *
+ * @deprecated Removed in 2.0.0. To edit restored messages in 2.0.0, use the `history:pre:load` event,
+ * which fires before the chat adds them to the conversation.
+ *
  * @category Events
+ * @category SDK
  */
 export interface BusEventHistoryBegin extends BusEvent {
   /**
@@ -714,6 +888,8 @@ export interface BusEventHistoryBegin extends BusEvent {
    * Indicates that modifications were made to the given messages and that updates to those messages should be saved in
    * the history store. This is similar to the update behavior of the "pre:receive" event that is handled
    * automatically.
+   *
+   * @deprecated The chat never reads this field. Removed in 2.0.0.
    */
   updateMessageIDs?: string[];
 }
@@ -726,7 +902,11 @@ export interface BusEventHistoryBegin extends BusEvent {
  * This event is fired when this process ends, after {@link BusEventType.HISTORY_BEGIN}. Messages loaded from history
  * fire no {@link BusEventType.PRE_RECEIVE} or {@link BusEventType.RECEIVE} events.
  *
+ * @deprecated Removed in 2.0.0. In 2.0.0, listen for the `history:load` event instead, which fires after
+ * the chat adds the restored messages to the conversation.
+ *
  * @category Events
+ * @category SDK
  */
 export interface BusEventHistoryEnd extends BusEvent {
   /**
@@ -812,6 +992,20 @@ export interface BusEventWorkspacePreOpen extends BusEvent {
      * The full message response that contains the message item.
      */
     fullMessage: MessageResponse;
+
+    /**
+     * The ID of the message whose preview card opened the workspace. It's missing when code
+     * opened the workspace, and after the conversation restarts. To change that message, call
+     * {@link ChatInstanceMessaging.upsertMessage} with this ID instead of editing this event.
+     */
+    messageID?: string;
+
+    /**
+     * The ID of the preview card item that opened the workspace, the same ID that item has in
+     * {@link ChatSDKState.messageItems}. It's missing when code opened the workspace, and after
+     * the conversation restarts.
+     */
+    itemID?: string;
   };
 }
 
@@ -840,6 +1034,20 @@ export interface BusEventWorkspaceOpen extends BusEvent {
      * The full message response that contains the message item.
      */
     fullMessage: MessageResponse;
+
+    /**
+     * The ID of the message whose preview card opened the workspace. It's missing when code
+     * opened the workspace, and after the conversation restarts. To change that message, call
+     * {@link ChatInstanceMessaging.upsertMessage} with this ID instead of editing this event.
+     */
+    messageID?: string;
+
+    /**
+     * The ID of the preview card item that opened the workspace, the same ID that item has in
+     * {@link ChatSDKState.messageItems}. It's missing when code opened the workspace, and after
+     * the conversation restarts.
+     */
+    itemID?: string;
   };
 }
 
@@ -868,6 +1076,20 @@ export interface BusEventWorkspacePreClose extends BusEvent {
      * The full message response that contains the message item.
      */
     fullMessage: MessageResponse;
+
+    /**
+     * The ID of the message whose preview card opened the workspace. It's missing when code
+     * opened the workspace, and after the conversation restarts. To change that message, call
+     * {@link ChatInstanceMessaging.upsertMessage} with this ID instead of editing this event.
+     */
+    messageID?: string;
+
+    /**
+     * The ID of the preview card item that opened the workspace, the same ID that item has in
+     * {@link ChatSDKState.messageItems}. It's missing when code opened the workspace, and after
+     * the conversation restarts.
+     */
+    itemID?: string;
   };
 }
 
@@ -896,6 +1118,20 @@ export interface BusEventWorkspaceClose extends BusEvent {
      * The full message response that contains the message item.
      */
     fullMessage: MessageResponse;
+
+    /**
+     * The ID of the message whose preview card opened the workspace. It's missing when code
+     * opened the workspace, and after the conversation restarts. To change that message, call
+     * {@link ChatInstanceMessaging.upsertMessage} with this ID instead of editing this event.
+     */
+    messageID?: string;
+
+    /**
+     * The ID of the preview card item that opened the workspace, the same ID that item has in
+     * {@link ChatSDKState.messageItems}. It's missing when code opened the workspace, and after
+     * the conversation restarts.
+     */
+    itemID?: string;
   };
 }
 
@@ -904,6 +1140,7 @@ export interface BusEventWorkspaceClose extends BusEvent {
  * "Request agent" button and before any attempt is made to communicate with the service desk.
  *
  * @category Service desk
+ * @category SDK
  */
 export interface BusEventHumanAgentPreStartChat<
   TPayloadType = unknown,
@@ -919,12 +1156,24 @@ export interface BusEventHumanAgentPreStartChat<
   message: MessageResponse;
 
   /**
+   * Set to `true` to cancel the start. The chat doesn't contact the service desk, and it fires
+   * {@link BusEventType.HUMAN_AGENT_END_CHAT} with `requestCancelled` set. A start from
+   * {@link ChatInstanceServiceDeskActions.startConversation} resolves. You can set this after an
+   * `await`.
+   */
+  cancel?: boolean;
+
+  /**
    * This flag can be set by a listener to indicate that the connection process should be cancelled.
+   *
+   * @deprecated Use {@link BusEventHumanAgentPreStartChat.cancel} — removed in 2.0.0.
    */
   cancelStartChat?: boolean;
 
   /**
    * Some arbitrary payload of data that will be passed to the service desk when a chat is started.
+   * When {@link ChatInstanceServiceDeskActions.startConversation} passes a `payload`, the event
+   * arrives with it set, and a listener can replace it.
    */
   preStartChatPayload?: TPayloadType;
 }
@@ -934,6 +1183,7 @@ export interface BusEventHumanAgentPreStartChat<
  * confirmation modal but it can also be fired if the chat is ended by the agent.
  *
  * @category Service desk
+ * @category SDK
  */
 export interface BusEventHumanAgentPreEndChat<
   TPayloadType = unknown,
@@ -955,7 +1205,17 @@ export interface BusEventHumanAgentPreEndChat<
   preEndChatPayload: TPayloadType;
 
   /**
+   * Set to `true` to keep the agent chat going. The chat doesn't end it or call
+   * {@link ServiceDesk.endChat}, and {@link BusEventType.HUMAN_AGENT_END_CHAT} doesn't fire. A call to
+   * {@link ChatInstanceServiceDeskActions.endConversation} resolves. You can set this after an
+   * `await`.
+   */
+  cancel?: boolean;
+
+  /**
    * This value may be set by a listener to indicate that the process of ending the chat should be canceled.
+   *
+   * @deprecated Use {@link BusEventHumanAgentPreEndChat.cancel} — removed in 2.0.0.
    */
   cancelEndChat: boolean;
 }
@@ -965,6 +1225,7 @@ export interface BusEventHumanAgentPreEndChat<
  * can be fired both from the user leaving the chat or the agent ending the chat.
  *
  * @category Service desk
+ * @category SDK
  */
 export interface BusEventHumanAgentEndChat extends BusEvent {
   /**
@@ -989,6 +1250,7 @@ export interface BusEventHumanAgentEndChat extends BusEvent {
  * from that call. This is particularly useful if some custom code wants to take action if no agents are online.
  *
  * @category Service desk
+ * @category SDK
  */
 export interface BusEventHumanAgentAreAnyAgentsOnline extends BusEvent {
   /**
@@ -1030,6 +1292,10 @@ export enum FeedbackInteractionType {
 /**
  * This event is fired when the user interacts with the feedback controls on a message. This includes both the feedback
  * buttons (thumbs up/down) as well as the details popup where the user can submit additional information.
+ *
+ * In 2.0.0, editing this event doesn't change the saved feedback, and `isPositive` is read-only. To change the
+ * saved `text` or `categories` in 2.0.0, edit them in the `pre:feedback` event. It fires before the chat saves a
+ * submission and before the details popup opens, but not when the popup closes.
  *
  * @category Events
  */
