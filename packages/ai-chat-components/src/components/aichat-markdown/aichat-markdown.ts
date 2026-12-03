@@ -32,6 +32,11 @@ import type {
   MarkdownPluginFallbackMountDetail,
 } from './utils/plugin-host-container.js';
 import {
+  getMarkdownPluginHostOwners,
+  getMarkdownPluginHostTargets,
+  releaseMarkdownPluginHostClaims,
+} from './utils/plugin-host-container.js';
+import {
   renderMarkdownTree,
   type MarkdownCustomRenderers,
   type MarkdownRendererSlotDescriptor,
@@ -46,48 +51,11 @@ import { nextMarkdownInstanceId } from './utils/slot-names.js';
 const CONSOLE_PREFIX = '[carbon-ai-chat-components]';
 
 /**
- * True if `node` is inside (or is) a light-DOM element with a `slot` attribute
- * set, up to (but not including) `boundary`. Portal hosts mounted by consumers
- * carry a `slot` attribute, so this is used to skip both `textContent`
- * contributions and observed mutations that originated inside a portal subtree.
- */
-function isInsidePortalHost(node: Node, boundary: Node): boolean {
-  let cur: Node | null = node;
-  while (cur && cur !== boundary) {
-    if (cur instanceof Element && cur.hasAttribute('slot')) {
-      return true;
-    }
-    cur = cur.parentNode;
-  }
-  return false;
-}
-
-/**
- * Concatenates the markdown source from `element`'s light-DOM children,
- * skipping any `<element slot="…">` portal hosts so consumer-rendered overrides
- * don't contaminate the parsed markdown source.
- */
-function readLightDomMarkdownSource(element: Element): string {
-  let out = '';
-  for (const child of Array.from(element.childNodes)) {
-    if (child instanceof Element && child.hasAttribute('slot')) {
-      continue;
-    }
-    if (child.nodeType === Node.TEXT_NODE) {
-      out += child.nodeValue ?? '';
-    } else if (child instanceof Element) {
-      out += child.textContent ?? '';
-    }
-  }
-  return out.trim();
-}
-
-/**
  * Renders markdown as Carbon-styled DOM. Streaming-friendly: incremental updates reparse the markdown source into a `TokenTree`, diff it against the prior tree to reuse stable subtrees, then walk it into a Lit `TemplateResult` — Lit's `repeat` directive keys off the diffed nodes so unchanged DOM stays put.
  *
  * ### Lifecycle
  *
- * 1. A property setter (or a light-DOM mutation) lands. `willUpdate` decides whether the change requires a reparse (`markdown`, `removeHTML`, `markdownItPlugins`) or only a re-render (translated strings, `streaming`, `sanitizeHTML`, `customRenderers`).
+ * 1. A property setter lands. `willUpdate` decides whether the change requires a reparse (`markdown`, `removeHTML`, `markdownItPlugins`) or only a re-render (translated strings, `streaming`, `sanitizeHTML`, `customRenderers`).
  * 2. `scheduleRender` throttles bursts to 100ms (leading + trailing).
  * 3. `renderMarkdown` parses (if needed) via {@link markdownToTokenTree}, then calls {@link renderMarkdownTree} to produce both a `TemplateResult` and a batch of {@link MarkdownRendererSlotDescriptor} records.
  * 4. After Lit commits, `updated()` runs `reconcileCustomRendererHosts` — that is where consumer-supplied `customRenderers` callbacks fire and plugin-fallback HTML is adopted into light-DOM slot hosts.
@@ -96,10 +64,6 @@ function readLightDomMarkdownSource(element: Element): string {
  *
  * - {@link markdownItPlugins} runs after the built-in markdown-it plugins (markdown-it-attrs, highlight, task-lists). A new array identity rebuilds the markdown-it instance and forces a full reparse. Tokens introduced by a plugin that the native dispatch can't handle — either an unknown tag, or a plugin-overridden rule on a curated allow-list of leaf tokens — route through `md.renderer.render()` via `./utils/plugin-fallback.ts` and surface as `pluginFallback` descriptors. Their rendered HTML is adopted into a light-DOM slot host so consumer-supplied CSS (e.g. a KaTeX stylesheet on the host page) reaches it.
  * - {@link customRenderers} overrides per-element rendering for `table` and `codeBlock`. The renderer emits a named `<slot>` placeholder; the reconciler invokes the consumer's callback with the parsed data and appends the returned `HTMLElement` as a `<div slot="…">` light-DOM child. Returning the same element reference across renders avoids DOM churn.
- *
- * ### Light-DOM source adoption
- *
- * When the `markdown` property has never been set explicitly, the element treats its light-DOM text content as the initial source and watches for further mutations via a `MutationObserver`. Setting the property explicitly stops the observer — the property is then the authoritative source.
  *
  * ### Related files
  *
@@ -134,37 +98,12 @@ class CDSAIChatMarkdown extends LitElement {
   removeHTML = false;
 
   /**
-   * Internal storage for markdown content.
-   * @internal
-   */
-  private _markdown = '';
-
-  /**
-   * Flag to temporarily allow internal markdown updates without marking as explicitly set.
-   * @internal
-   */
-  private isInternalMarkdownUpdate = false;
-
-  /**
-   * Direct markdown source input.
+   * Markdown source. Set it as the `markdown` attribute for static source, or
+   * as the property for source that changes. The element ignores its text
+   * content.
    */
   @property({ type: String })
-  get markdown(): string {
-    return this._markdown;
-  }
-  set markdown(value: string) {
-    const oldValue = this._markdown;
-    this._markdown = value;
-
-    // Track that markdown was explicitly set (not from Light DOM adoption)
-    // Only mark as explicitly set if this is NOT an internal update
-    if (!this.isInternalMarkdownUpdate) {
-      this.markdownPropertyExplicitlySet = true;
-      this.stopObservingLightDom();
-    }
-
-    this.requestUpdate('markdown', oldValue);
-  }
+  markdown = '';
 
   /**
    * If you are actively streaming, setting this to true can help prevent needless UI thrashing when writing
@@ -294,6 +233,8 @@ class CDSAIChatMarkdown extends LitElement {
    */
   private slotHosts: Map<string, HTMLElement> = new Map();
 
+  private slotHostParents = new WeakMap<HTMLElement, Node | null>();
+
   /**
    * `<slot name=X slot=X>` forwarders minted for {@link customRenderers} hosts
    * an outer listener relocated into its own light DOM, keyed by slot name.
@@ -368,36 +309,67 @@ class CDSAIChatMarkdown extends LitElement {
    */
   private hasConnected = false;
 
-  /**
-   * Tracks whether the markdown property has been explicitly set by the user.
-   * When false, the component will monitor Light DOM changes.
-   * @internal
-   */
-  private markdownPropertyExplicitlySet = false;
+  private pendingDisconnect: object | null = null;
 
-  /**
-   * MutationObserver to monitor Light DOM changes when markdown property isn't explicitly set.
-   * @internal
-   */
-  private lightDomObserver: MutationObserver | null = null;
+  private connectedAncestors: Node[] = [];
 
-  /**
-   * Generation counter for Light DOM mutation processing. Incremented when a
-   * mutation is observed and decremented when the resulting microtask
-   * completes. `updateComplete` waits while the counter is non-zero.
-   * @internal
-   */
-  private pendingLightDomMutations = 0;
+  private connectedControllerTargets: HTMLElement[] = [];
+
+  private connectedOwners: HTMLElement[] = [];
 
   connectedCallback() {
+    const ancestors: Node[] = [this];
+    let ancestor: Node | null = this.parentNode;
+    while (ancestor) {
+      ancestors.push(ancestor);
+      ancestor =
+        ancestor instanceof ShadowRoot ? ancestor.host : ancestor.parentNode;
+    }
+    const controllerTargets = getMarkdownPluginHostTargets(this);
+    const sameControllers =
+      controllerTargets.length === this.connectedControllerTargets.length &&
+      controllerTargets.every(
+        (target, index) => target === this.connectedControllerTargets[index]
+      );
+    // A surface still above this element may stop owning its offers, as when
+    // it moves from the surface's shadow tree into its light DOM. Its hosts
+    // then go back to being offered, so the surface's own rule decides again.
+    const owners = getMarkdownPluginHostOwners(this);
+    const sameOwners =
+      owners.length === this.connectedOwners.length &&
+      owners.every((owner, index) => owner === this.connectedOwners[index]);
+    // External event listeners have no registered owner to compare.
+    const unknownClaim =
+      this.connectedControllerTargets.length === 0 &&
+      this.delegatedPluginSlots.size > 0;
+    const sameAncestors =
+      ancestors.length === this.connectedAncestors.length &&
+      ancestors.every(
+        (ancestor, index) => ancestor === this.connectedAncestors[index]
+      );
+    const movedWithinTask =
+      this.pendingDisconnect !== null &&
+      sameControllers &&
+      sameOwners &&
+      (!unknownClaim || sameAncestors);
+    const reofferLocalHosts =
+      movedWithinTask && controllerTargets.length === 0 && !sameAncestors;
+    if (this.pendingDisconnect !== null && !movedWithinTask) {
+      this.releaseRendererHosts();
+    }
+    this.pendingDisconnect = null;
+    this.connectedAncestors = ancestors;
+    this.connectedControllerTargets = controllerTargets;
+    this.connectedOwners = owners;
     super.connectedCallback();
     this.hasConnected = true;
+    if (reofferLocalHosts) {
+      this.reofferLocalHosts();
+    }
 
     if (IS_PHONE) {
       this.setAttribute('phone', '');
     }
-
-    this.adoptLightDomMarkdown();
 
     // Task-list checkbox toggles bubble (composed) out of the rendered
     // `cds-checkbox` elements; one delegated listener forwards them to a
@@ -407,9 +379,11 @@ class CDSAIChatMarkdown extends LitElement {
       this.handleChecklistToggle as EventListener
     );
 
-    // Ensure we parse and render on initial mount, even if markdown was set before connection
-    this.needsReparse = true;
-    this.scheduleRender();
+    // A same-task move keeps the existing renderer results and their state.
+    if (!movedWithinTask) {
+      this.needsReparse = true;
+      this.scheduleRender();
+    }
   }
 
   disconnectedCallback() {
@@ -418,15 +392,34 @@ class CDSAIChatMarkdown extends LitElement {
       'cds-checkbox-changed',
       this.handleChecklistToggle as EventListener
     );
-    this.stopObservingLightDom();
-    // Tear down any adopted slot hosts so they don't leak across re-connect.
-    for (const host of this.slotHosts.values()) {
+    const pending = {};
+    this.pendingDisconnect = pending;
+    queueMicrotask(() => {
+      if (this.pendingDisconnect !== pending || this.isConnected) {
+        return;
+      }
+      this.pendingDisconnect = null;
+      this.releaseRendererHosts();
+      this.connectedAncestors = [];
+      this.connectedControllerTargets = [];
+    });
+  }
+
+  private releaseSlotHost(slotName: string) {
+    const host = this.slotHosts.get(slotName);
+    if (host && host.parentNode === this.slotHostParents.get(host)) {
       host.remove();
     }
-    this.slotHosts.clear();
-    // Ask any delegating chat container to drop its hosts too. The loop above
-    // already detached every relocated node — `slotHosts` holds the reference
-    // wherever the node ended up — so this retires forwarders and announces.
+    if (host) {
+      this.slotHostParents.delete(host);
+    }
+    this.slotHosts.delete(slotName);
+  }
+
+  private releaseRendererHosts() {
+    for (const slotName of this.slotHosts.keys()) {
+      this.releaseSlotHost(slotName);
+    }
     for (const slotName of this.delegatedPluginSlots.keys()) {
       this.retireDelegatedSlot(slotName);
     }
@@ -463,77 +456,6 @@ class CDSAIChatMarkdown extends LitElement {
       checkbox.closest('cds-list-item, li')?.textContent?.trim() ?? '';
     onToggle({ id, label, checked });
   };
-
-  private adoptLightDomMarkdown() {
-    // Backward compatibility: treat static light-DOM text as initial markdown
-    // when the explicit `markdown` property was not provided.
-    if (!this.markdownPropertyExplicitlySet) {
-      const lightDomMarkdown = readLightDomMarkdownSource(this);
-      if (lightDomMarkdown) {
-        // Set markdown without triggering the "explicitly set" flag
-        this.isInternalMarkdownUpdate = true;
-        this.markdown = lightDomMarkdown;
-        this.isInternalMarkdownUpdate = false;
-      }
-
-      // Start observing Light DOM changes only if markdown property wasn't explicitly set
-      this.startObservingLightDom();
-    }
-  }
-
-  private startObservingLightDom() {
-    if (this.lightDomObserver || this.markdownPropertyExplicitlySet) {
-      return;
-    }
-
-    this.lightDomObserver = new MutationObserver((records) => {
-      // Only update from Light DOM if markdown property still hasn't been explicitly set
-      if (!this.markdownPropertyExplicitlySet) {
-        // Mutations that happened entirely inside a portal host (a light-DOM
-        // child with a `slot` attribute) are noise from the consumer's
-        // overrides re-rendering — they don't change the markdown source.
-        const relevant = records.filter(
-          (record) => !isInsidePortalHost(record.target, this)
-        );
-        if (relevant.length === 0) {
-          return;
-        }
-
-        // Process the mutation in a microtask so the DOM has settled. Track
-        // it via a counter so `updateComplete` can await any concurrent
-        // mutations without the fragility of a single-slot promise field.
-        this.pendingLightDomMutations += 1;
-        Promise.resolve()
-          .then(() => {
-            const lightDomMarkdown = readLightDomMarkdownSource(this);
-            if (this.markdown !== lightDomMarkdown) {
-              this.isInternalMarkdownUpdate = true;
-              this.markdown = lightDomMarkdown;
-              this.isInternalMarkdownUpdate = false;
-            }
-          })
-          .finally(() => {
-            this.pendingLightDomMutations -= 1;
-          });
-      } else {
-        // If markdown was explicitly set, stop observing
-        this.stopObservingLightDom();
-      }
-    });
-
-    this.lightDomObserver.observe(this, {
-      childList: true,
-      characterData: true,
-      subtree: true,
-    });
-  }
-
-  private stopObservingLightDom() {
-    if (this.lightDomObserver) {
-      this.lightDomObserver.disconnect();
-      this.lightDomObserver = null;
-    }
-  }
 
   protected willUpdate(changed: PropertyValues<this>) {
     // Handle initial render case: if markdown was set before connectedCallback,
@@ -779,34 +701,69 @@ class CDSAIChatMarkdown extends LitElement {
       await this.renderTask;
     }
 
-    // Drain any in-flight Light DOM mutation microtasks and their resulting
-    // renders. Each iteration yields the event loop so newly enqueued
-    // mutations can settle; the counter goes back to zero once everything
-    // has flushed.
-    while (this.pendingLightDomMutations > 0) {
-      await Promise.resolve();
-
-      const postMutationFlush = (
-        this.scheduleRender as {
-          flush?: () => Promise<void> | void;
-        }
-      ).flush?.();
-
-      if (postMutationFlush instanceof Promise) {
-        await postMutationFlush;
-      }
-
-      if (this.renderTask) {
-        await this.renderTask;
-      }
-    }
-
     return result;
   }
 
   protected updated(changed: PropertyValues<this>) {
     super.updated(changed);
     this.reconcileCustomRendererHosts();
+  }
+
+  /**
+   * Offers a host to a chat container and records the claim. The innermost
+   * hop back to the host is minted before the offer: the claimant fills the
+   * host while it handles the event, and content that connects then must
+   * already be slotted. An unclaimed offer removes the hop again.
+   * @internal
+   */
+  private offerHost(detail: MarkdownPluginHostMountDetail): boolean {
+    const slotName = detail.slotName;
+    const forwarder = document.createElement('slot');
+    forwarder.setAttribute('name', slotName);
+    forwarder.setAttribute('slot', slotName);
+    this.appendChild(forwarder);
+    const mountEvent = new CustomEvent<MarkdownPluginHostMountDetail>(
+      'cds-aichat-markdown-plugin-host-mount',
+      { bubbles: true, composed: true, cancelable: true, detail }
+    );
+    this.dispatchEvent(mountEvent);
+    if (!mountEvent.defaultPrevented) {
+      forwarder.remove();
+      return false;
+    }
+    this.delegatedPluginSlots.add(slotName);
+    this.rendererForwarders.set(slotName, forwarder);
+    return true;
+  }
+
+  private reofferLocalHosts() {
+    for (const descriptor of this.latestRendererDescriptors) {
+      const slotName = descriptor.slotName;
+      const host = this.slotHosts.get(slotName);
+      if (!host || host.parentNode !== this) {
+        continue;
+      }
+      if (descriptor.kind === 'pluginFallback') {
+        if (
+          this.offerHost({
+            kind: 'pluginFallback',
+            slotName: descriptor.slotName,
+            html: descriptor.html,
+            isInline: descriptor.isInline,
+          })
+        ) {
+          this.releaseSlotHost(slotName);
+        }
+      } else {
+        this.offerHost({
+          kind: 'customRenderer',
+          slotName: descriptor.slotName,
+          element: host,
+          isInline: false,
+        });
+        this.slotHostParents.set(host, host.parentNode);
+      }
+    }
   }
 
   /**
@@ -818,26 +775,11 @@ class CDSAIChatMarkdown extends LitElement {
    * a removed host into a blank region instead of the default rendering.
    * @internal
    */
-  /**
-   * Records a claim and mints the innermost hop back to the host the listener
-   * just relocated. Called in the same pass that read the claim because the
-   * mount event fires once per host and is never replayed — minting here is
-   * what makes a claim without its forwarder unrepresentable.
-   * @internal
-   */
-  private adoptDelegatedSlot(slotName: string) {
-    this.delegatedPluginSlots.add(slotName);
-    const forwarder = document.createElement('slot');
-    forwarder.setAttribute('name', slotName);
-    forwarder.setAttribute('slot', slotName);
-    this.rendererForwarders.set(slotName, forwarder);
-    this.appendChild(forwarder);
-  }
-
   private retireDelegatedSlot(slotName: string) {
     this.rendererForwarders.get(slotName)?.remove();
     this.rendererForwarders.delete(slotName);
     this.delegatedPluginSlots.delete(slotName);
+    releaseMarkdownPluginHostClaims(this.connectedControllerTargets, slotName);
     this.dispatchEvent(
       new CustomEvent<MarkdownPluginHostUnmountDetail>(
         'cds-aichat-markdown-plugin-host-unmount',
@@ -878,24 +820,12 @@ class CDSAIChatMarkdown extends LitElement {
           descriptor.slotName
         );
         if (!alreadyDelegated && !this.slotHosts.has(descriptor.slotName)) {
-          const mountEvent = new CustomEvent<MarkdownPluginHostMountDetail>(
-            'cds-aichat-markdown-plugin-host-mount',
-            {
-              bubbles: true,
-              composed: true,
-              cancelable: true,
-              detail: {
-                kind: 'pluginFallback',
-                slotName: descriptor.slotName,
-                html: descriptor.html,
-                isInline: descriptor.isInline,
-              } satisfies MarkdownPluginFallbackMountDetail,
-            }
-          );
-          this.dispatchEvent(mountEvent);
-          if (mountEvent.defaultPrevented) {
-            this.adoptDelegatedSlot(descriptor.slotName);
-          }
+          this.offerHost({
+            kind: 'pluginFallback',
+            slotName: descriptor.slotName,
+            html: descriptor.html,
+            isInline: descriptor.isInline,
+          } satisfies MarkdownPluginFallbackMountDetail);
         } else if (alreadyDelegated) {
           // The chain owns this slot; push HTML updates through a second
           // event so streaming chunks reach the page-level host element.
@@ -928,6 +858,7 @@ class CDSAIChatMarkdown extends LitElement {
           host.setAttribute('slot', descriptor.slotName);
           this.slotHosts.set(descriptor.slotName, host);
           this.appendChild(host);
+          this.slotHostParents.set(host, host.parentNode);
         }
         // Only rewrite innerHTML when the plugin output actually changed;
         // streaming re-renders frequently land here with the same HTML.
@@ -960,11 +891,7 @@ class CDSAIChatMarkdown extends LitElement {
         continue;
       }
       if (result == null) {
-        const existing = this.slotHosts.get(descriptor.slotName);
-        if (existing) {
-          existing.remove();
-          this.slotHosts.delete(descriptor.slotName);
-        }
+        this.releaseSlotHost(descriptor.slotName);
         continue;
       }
       wanted.add(descriptor.slotName);
@@ -983,36 +910,25 @@ class CDSAIChatMarkdown extends LitElement {
         // ownership of the host's content across renders, and mints the slot
         // hop back to it below. If no ancestor takes over (standalone usage,
         // e.g. storybook), host it locally.
-        const mountEvent = new CustomEvent<MarkdownPluginHostMountDetail>(
-          'cds-aichat-markdown-plugin-host-mount',
-          {
-            bubbles: true,
-            composed: true,
-            cancelable: true,
-            detail: {
-              kind: 'customRenderer',
-              slotName: descriptor.slotName,
-              element: host,
-              isInline: false,
-            } satisfies MarkdownCustomRendererMountDetail,
-          }
-        );
-        this.dispatchEvent(mountEvent);
-        if (mountEvent.defaultPrevented) {
-          this.adoptDelegatedSlot(descriptor.slotName);
-        } else {
+        const claimed = this.offerHost({
+          kind: 'customRenderer',
+          slotName: descriptor.slotName,
+          element: host,
+          isInline: false,
+        } satisfies MarkdownCustomRendererMountDetail);
+        if (!claimed) {
           this.appendChild(host);
         }
+        this.slotHostParents.set(host, host.parentNode);
       }
       if (host.firstChild !== result || host.childNodes.length !== 1) {
         host.replaceChildren(result);
       }
     }
 
-    for (const [slotName, host] of this.slotHosts) {
+    for (const slotName of this.slotHosts.keys()) {
       if (!wanted.has(slotName)) {
-        host.remove();
-        this.slotHosts.delete(slotName);
+        this.releaseSlotHost(slotName);
       }
     }
 

@@ -54,7 +54,9 @@ interface ChainOfThoughtToggleEventDetail {
   open: boolean;
 
   /**
-   * The panel id connected to the toggle button.
+   * The ID of the container's content panel. Only the container's
+   * `chain-of-thought-toggled` event sets it; the toggle's
+   * `chain-of-thought-toggle` event leaves it out.
    */
   panelId?: string;
 }

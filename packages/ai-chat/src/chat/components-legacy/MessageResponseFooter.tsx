@@ -15,12 +15,12 @@ import Feedback, {
 } from '@carbon/ai-chat-components/es/react/feedback.js';
 import { prefix } from '@carbon/ai-chat-components/es/globals/settings.js';
 import { useIntl } from '../hooks/useIntl';
-import { useSelector } from '../hooks/useSelector';
-import { shallowEqual } from '../store/appStore';
+import { useSharedSelector } from '../hooks/useSharedSelector';
+import { shallowEqual } from '../../sdk/store/appStore';
 import { AppState } from '../../types/state/AppState';
 import { useUUID } from '../hooks/useUUID';
-import actions from '../store/actions';
-import { ServiceManager } from '../services/ServiceManager';
+import { mergeMessageHistoryFromView } from '../../sdk/utils/messageMetadataCommands';
+import { ServiceManager } from '../../sdk/services/ServiceManager';
 import { LocalMessageItem } from '../../types/messaging/LocalMessageItem';
 import {
   MessageHistoryFeedback,
@@ -33,7 +33,7 @@ import {
   FeedbackInteractionType,
 } from '../../types/events/eventBusTypes';
 import { fireUserEvent } from '../services/fireUserEvent';
-import { isResponse } from '../utils/messageUtils';
+import { isResponse } from '../../sdk/utils/messageUtils';
 import MessageCustomFooterSlot from './MessageCustomFooterSlot';
 
 const selectFeedbackStrings = (state: AppState) => ({
@@ -72,7 +72,7 @@ function MessageResponseFooter(props: MessageResponseFooterProps) {
   } = props;
 
   useIntl();
-  const languagePack = useSelector(selectFeedbackStrings, shallowEqual);
+  const languagePack = useSharedSelector(selectFeedbackStrings, shallowEqual);
 
   const feedbackHistory = useMemo(() => {
     const feedbackID = localMessageItem.item.message_item_options?.feedback?.id;
@@ -149,8 +149,10 @@ function MessageResponseFooter(props: MessageResponseFooterProps) {
           [feedbackID]: data,
         },
       };
-      serviceManager.store.dispatch(
-        actions.mergeMessageHistory(localMessageItem.fullMessageID, history)
+      mergeMessageHistoryFromView(
+        serviceManager,
+        localMessageItem.fullMessageID,
+        history
       );
     }
   }
@@ -285,7 +287,6 @@ function MessageResponseFooter(props: MessageResponseFooterProps) {
             }
             positiveLabel={languagePack.feedback_positiveLabel}
             negativeLabel={languagePack.feedback_negativeLabel}
-            panelID={feedbackPanelID}
             onClick={(event: CustomEvent<{ isPositive: boolean }>) =>
               onFeedbackClicked(event.detail.isPositive)
             }

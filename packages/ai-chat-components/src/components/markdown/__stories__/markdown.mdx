@@ -31,33 +31,27 @@ Use `cds-aichat-markdown` to render AI responses with a predictable set of Markd
 Here's a quick example to get you started using the `markdown` attribute (recommended):
 
 ```html
-<script>
-  const markdownContent = `## Response
+<cds-aichat-markdown
+  markdown="## Response
 
-Here is a **formatted** answer with a link to the [docs](https://carbondesignsystem.com){target=_blank rel=noopener}.
+Here is a **formatted** answer with a link to the [docs](https://carbondesignsystem.com){{target=_blank rel=noopener}}.
 
 > Remember to set your API key before calling the service.
 
 * Item one
-* Item two`;
-</script>
-
-<cds-aichat-markdown markdown="${markdownContent}"></cds-aichat-markdown>
+* Item two"></cds-aichat-markdown>
 ```
 
-### Using slotted content (alternative)
+The attribute keeps line breaks. Inside it, write `&` as `&amp;` and `"` as `&quot;`.
 
-You can also provide markdown via slotted content, though the attribute-based approach is recommended for better performance, especially when streaming content:
+To change the source later, such as while streaming, set the `markdown` property:
 
-```html
-<cds-aichat-markdown>
-  ## Response Here is a **formatted** answer with a link to the
-  [docs](https://carbondesignsystem.com){target=_blank rel=noopener}. > Remember
-  to set your API key before calling the service. * Item one * Item two
-</cds-aichat-markdown>
+```javascript
+const element = document.querySelector('cds-aichat-markdown');
+element.markdown = '## Updated response';
 ```
 
-**Performance Note:** The `markdown` attribute is more efficient than slotted content because it bypasses the slot change detection mechanism. This is particularly beneficial when streaming markdown content, as it reduces unnecessary DOM operations and improves rendering performance.
+The element reads markdown only from the `markdown` attribute or property. It ignores text you place inside it.
 
 ## Component API
 

@@ -82,7 +82,6 @@ class ChainOfThoughtToggleDemo extends LitElement {
       <div class="demo">
         <cds-aichat-chain-of-thought-toggle
           .open=${this.open}
-          panel-id=${this.panelId}
           .openLabelText=${this.openLabelText}
           .closedLabelText=${this.closedLabelText}
           @chain-of-thought-toggle=${this._handleToggle}></cds-aichat-chain-of-thought-toggle>
@@ -157,11 +156,6 @@ export default {
       control: 'text',
       description: 'Label shown when the wrapper is closed.',
     },
-    panelId: {
-      control: 'text',
-      description:
-        'Deprecated, with no effect on the button. Passed back in the toggle event detail.',
-    },
     open: {
       control: 'boolean',
       description: 'Whether the wrapper is expanded.',
@@ -178,7 +172,6 @@ export const Default = {
   args: {
     openLabelText: 'Hide chain of thought',
     closedLabelText: 'Show chain of thought',
-    panelId: 'chain-of-thought-toggle-demo',
     open: true,
     steps: defaultSteps,
   },
@@ -186,7 +179,6 @@ export const Default = {
     <cds-aichat-chain-of-thought-toggle-demo
       open-label-text=${args.openLabelText}
       closed-label-text=${args.closedLabelText}
-      panel-id=${args.panelId}
       .open=${args.open}
       .steps=${args.steps}></cds-aichat-chain-of-thought-toggle-demo>
   `,

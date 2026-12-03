@@ -36,7 +36,7 @@ function MarkdownExample({ content }) {
 
 ### Using children (alternative)
 
-You can also provide markdown via children, though the `markdown` prop is recommended for better performance, especially when streaming content:
+You can also pass the markdown as a single string child. The wrapper sets it as the `markdown` prop:
 
 ```jsx
 import { Markdown } from '@carbon/ai-chat-components/react';
@@ -46,7 +46,7 @@ function MarkdownExample({ content }) {
 }
 ```
 
-**Performance Note:** The `markdown` prop is more efficient than children because it bypasses the slot change detection mechanism. This is particularly beneficial when streaming markdown content, as it reduces unnecessary DOM operations and improves rendering performance.
+The child must be one string or number. Mixed children, such as `<Markdown>Hello {name}</Markdown>`, are an array and don't render. Use a template string instead: ``<Markdown markdown={`Hello ${name}`} />``.
 
 ## Component API
 
