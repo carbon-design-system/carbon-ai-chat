@@ -2258,6 +2258,154 @@ HTTP: http://example.com
           ).to.equal(null);
         });
       }
+
+      // The gap above block plugin output comes from the stack rule on the
+      // markdown element's own `<slot>` placeholder. A margin on the relocated
+      // host collapses with it, so the larger one wins: an inline value would
+      // beat every ordinary page rule and undo the tighter gap after a
+      // heading.
+      describe('plugin output spacing', () => {
+        const SPACING_05 = 16;
+        const SPACING_02 = 4;
+        let pageStyle: HTMLStyleElement | undefined;
+
+        // A leaf block token the element doesn't render itself, so its output
+        // takes the plugin-fallback path. That output is one bare `div`: no
+        // inner element brings a default margin to collapse into the gap.
+        function blockPlugin(md: any) {
+          md.block.ruler.before(
+            'paragraph',
+            'cds_test_block',
+            (
+              state: any,
+              startLine: number,
+              _endLine: number,
+              silent: boolean
+            ) => {
+              const pos = state.bMarks[startLine] + state.tShift[startLine];
+              const line = state.src.slice(pos, state.eMarks[startLine]);
+              if (line !== '::block') {
+                return false;
+              }
+              if (!silent) {
+                const token = state.push('cds_test_block', 'div', 0);
+                token.block = true;
+                token.map = [startLine, startLine + 1];
+              }
+              state.line = startLine + 1;
+              return true;
+            }
+          );
+          md.renderer.rules.cds_test_block = () =>
+            '<div class="cds-test-block">block</div>';
+        }
+
+        afterEach(() => {
+          pageStyle?.remove();
+          pageStyle = undefined;
+        });
+
+        /** Distance from the bottom of the block before the host to its top. */
+        function gapAbove(
+          el: MarkdownElementInstance,
+          previousSelector: string,
+          host: HTMLElement
+        ) {
+          const previous = el.shadowRoot?.querySelector(previousSelector);
+          expect(
+            previous,
+            `the element should render "${previousSelector}"`
+          ).to.not.equal(null);
+          return Math.round(
+            host.getBoundingClientRect().top -
+              (previous as Element).getBoundingClientRect().bottom
+          );
+        }
+
+        /** Renders `markdown` with one block plugin host and measures it. */
+        async function measureHosted(hops: number, markdown: string) {
+          const { pluginHosts, addMarkdown } =
+            await createRelocationHarness(hops);
+          const el = await addMarkdown(markdown, {
+            markdownItPlugins: [blockPlugin],
+          } as Partial<MarkdownElementInstance>);
+          expect(
+            pluginHosts.size,
+            'the block plugin output should be relocated'
+          ).to.equal(1);
+          const [host] = [...pluginHosts.values()];
+          return { el, host };
+        }
+
+        for (const { hops, surface } of TOPOLOGIES) {
+          it(`matches the paragraph gap native blocks get (${surface})`, async () => {
+            const { el, host } = await measureHosted(hops, 'Intro\n\n::block');
+            expect(gapAbove(el, 'p', host)).to.equal(SPACING_05);
+          });
+
+          it(`keeps the tighter gap after a heading (${surface})`, async () => {
+            const { el, host } = await measureHosted(
+              hops,
+              '## Title\n\n::block'
+            );
+            expect(gapAbove(el, 'h2', host)).to.equal(SPACING_02);
+          });
+
+          it(`lets an ordinary page rule raise the gap (${surface})`, async () => {
+            pageStyle = document.createElement('style');
+            pageStyle.textContent = `${HARNESS_TAG} > [slot]:not(slot) { margin-block-start: 3rem; }`;
+            document.head.appendChild(pageStyle);
+
+            const { el, host } = await measureHosted(hops, 'Intro\n\n::block');
+            expect(gapAbove(el, 'p', host)).to.equal(48);
+          });
+        }
+
+        it('gives the same heading gap when the element hosts the output itself', async () => {
+          const el = await fixture<MarkdownElementInstance>(
+            html`<cds-aichat-markdown
+              .markdownItPlugins=${[blockPlugin]}
+              .markdown=${'## Title\n\n::block'}></cds-aichat-markdown>`
+          );
+          await el.updateComplete;
+          const host = el.querySelector<HTMLElement>(':scope > [slot]');
+          expect(
+            host,
+            'with no container listening, the element keeps the host'
+          ).to.not.equal(null);
+          expect(gapAbove(el, 'h2', host as HTMLElement)).to.equal(SPACING_02);
+        });
+
+        it('writes no inline style on a block or an inline host', async () => {
+          const target = await fixture<HTMLElement>(html`<div></div>`);
+          const controller = createMarkdownPluginHostController(target);
+          controller.connect();
+
+          for (const isInline of [false, true]) {
+            target.dispatchEvent(
+              new CustomEvent('cds-aichat-markdown-plugin-host-mount', {
+                bubbles: true,
+                composed: true,
+                cancelable: true,
+                detail: {
+                  kind: 'pluginFallback',
+                  slotName: `spacing-${isInline ? 'inline' : 'block'}`,
+                  html: '<i>x</i>',
+                  isInline,
+                },
+              })
+            );
+          }
+
+          const block = controller.hosts.get('spacing-block');
+          const inline = controller.hosts.get('spacing-inline');
+          expect(block?.tagName).to.equal('DIV');
+          expect(inline?.tagName).to.equal('SPAN');
+          expect(block?.hasAttribute('style')).to.equal(false);
+          expect(inline?.hasAttribute('style')).to.equal(false);
+          controller.disconnect();
+        });
+      });
     });
   });
 
