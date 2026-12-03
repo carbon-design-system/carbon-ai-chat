@@ -14,7 +14,7 @@ import '@carbon/ai-chat-components/es/components/chat-shell/index.js';
 
 import {
   BusEvent,
-  BusEventHistoryBegin,
+  BusEventHistoryPreLoad,
   BusEventMessageItemCustom,
   BusEventPreReceive,
   BusEventType,
@@ -402,7 +402,7 @@ function DemoApp({ config, settings, onChatInstanceReady }: AppProps) {
     instance.on({ type: BusEventType.FEEDBACK, handler: feedbackHandler });
 
     // With the slots shown, replies get a footer slot before the chat reads them: live ones on pre:receive, restored
-    // ones on history:begin, which never passes through pre:receive.
+    // ones on history:pre:load, which never passes through pre:receive.
     instance.on({
       type: BusEventType.PRE_RECEIVE,
       handler: (event: BusEvent) => {
@@ -412,10 +412,10 @@ function DemoApp({ config, settings, onChatInstanceReady }: AppProps) {
       },
     });
     instance.on({
-      type: BusEventType.HISTORY_BEGIN,
+      type: BusEventType.HISTORY_PRE_LOAD,
       handler: (event: BusEvent) => {
         if (showSlotsRef.current) {
-          (event as BusEventHistoryBegin).messages.forEach(
+          (event as BusEventHistoryPreLoad).messages.forEach(
             addCustomFooterSlots
           );
         }

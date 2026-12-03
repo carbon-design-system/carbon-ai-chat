@@ -26,48 +26,56 @@ import {
 } from './helpers/publicContract';
 
 describe('SDK unread message snapshots', () => {
-  it('retains an unread snapshot when a streaming user-defined handler edits and throws', async () => {
+  it('keeps the stored message and resolves the write when a streaming user-defined handler tries an edit and throws', async () => {
     await withSDK(async (sdk) => {
       let retained: ChatSDKState;
       let calls = 0;
+      let editError: unknown;
       const failure = new Error('slot handler failed');
+      const logged = vi
+        .spyOn(console, 'error')
+        .mockImplementation(() => undefined);
       sdk.on({
         type: BusEventType.USER_DEFINED_RESPONSE,
         handler: (event) => {
           calls += 1;
           retained = sdk.state.get();
-          (
-            event as BusEventUserDefinedResponse
-          ).data.message.user_defined.value = 'after';
+          try {
+            (
+              event as BusEventUserDefinedResponse
+            ).data.message.user_defined.value = 'after';
+          } catch (error) {
+            editError = error;
+          }
           throw failure;
         },
       });
 
-      await expect(
-        sdk.messaging.upsertMessage(
+      try {
+        await sdk.messaging.upsertMessage(
           'throwing-slot',
           MessageState.STREAMING,
           () => userDefinedResponse('throwing-slot')
-        )
-      ).rejects.toThrow(failure);
+        );
+        expect(logged).toHaveBeenCalledWith(
+          expect.stringContaining('"userDefinedResponse"'),
+          failure
+        );
+      } finally {
+        logged.mockRestore();
+      }
 
       expect(calls).toBe(1);
-      // First read of retained.messages deliberately occurs after the edit.
+      expect(editError).toBeInstanceOf(TypeError);
       const before = storedResponse(retained, 'throwing-slot');
       const after = storedResponse(sdk.state.get(), 'throwing-slot');
       expect(before.output.generic[0].user_defined.value).toBe('before');
-      expect(after.output.generic[0].user_defined.value).toBe('after');
+      expect(after.output.generic[0].user_defined.value).toBe('before');
       expect(Object.isFrozen(before.output.generic[0].user_defined)).toBe(true);
     });
   });
 
-  it.each([
-    {
-      label: 'USER_DEFINED_RESPONSE',
-      type: BusEventType.USER_DEFINED_RESPONSE,
-    },
-    { label: 'RECEIVE', type: BusEventType.RECEIVE },
-  ] as const)(
+  it.each([{ label: 'RECEIVE', type: BusEventType.RECEIVE }] as const)(
     'retains an unread snapshot before successful $label edits',
     async ({ type }) => {
       await withSDK(async (sdk) => {
@@ -131,7 +139,7 @@ describe('SDK unread message snapshots', () => {
     }
   );
 
-  it('commits both user-defined item and full-message edits through the public event', async () => {
+  it('ignores user-defined item and full-message edits through the public event', async () => {
     await withSDK(async (sdk) => {
       const response = userDefinedResponse('writable-slot');
       response.output.generic.push({
@@ -144,11 +152,17 @@ describe('SDK unread message snapshots', () => {
         handler: (event) => {
           calls += 1;
           const { data } = event as BusEventUserDefinedResponse;
-          expect(Object.isFrozen(data)).toBe(false);
-          data.message.user_defined.value = 'item edit';
-          (
-            (data.fullMessage as MessageResponse).output.generic[1] as TextItem
-          ).text = 'full-message edit';
+          expect(Object.isFrozen(data.message)).toBe(true);
+          expect(Object.isFrozen(data.fullMessage)).toBe(true);
+          expect(() => {
+            data.message.user_defined.value = 'item edit';
+          }).toThrow(TypeError);
+          expect(() => {
+            (
+              (data.fullMessage as MessageResponse).output
+                .generic[1] as TextItem
+            ).text = 'full-message edit';
+          }).toThrow(TypeError);
         },
       });
 
@@ -161,11 +175,9 @@ describe('SDK unread message snapshots', () => {
       expect(calls).toBe(1);
       const stored = storedResponse(sdk.state.get(), response.id);
       expect(stored.output.generic[0].user_defined).toEqual({
-        value: 'item edit',
+        value: 'before',
       });
-      expect(stored.output.generic[1]).toMatchObject({
-        text: 'full-message edit',
-      });
+      expect(stored.output.generic[1]).toMatchObject({ text: 'before' });
       expect(response.output).toEqual(stored.output);
     });
   });

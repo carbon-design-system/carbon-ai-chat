@@ -47,19 +47,24 @@ function gate() {
 }
 
 describe('SDK awaited user-defined response', () => {
-  it('awaits a real SDK response handler before receive and commits its edit before the write settles', async () => {
+  it("settles the write and fires receive without waiting for a held response handler, and ignores the handler's edit", async () => {
     await withSDK(async (sdk) => {
       const entered = gate();
       const release = gate();
       const trace: string[] = [];
+      let editError: unknown;
       sdk.on({
         type: BusEventType.USER_DEFINED_RESPONSE,
         handler: async (event: BusEventUserDefinedResponse) => {
-          expect(Object.isFrozen(event.data.fullMessage)).toBe(false);
+          expect(Object.isFrozen(event.data.fullMessage)).toBe(true);
           trace.push('response:start');
           entered.resolve();
           await release.promise;
-          event.data.message.user_defined.value = 'After awaited response';
+          try {
+            event.data.message.user_defined.value = 'After awaited response';
+          } catch (error) {
+            editError = error;
+          }
           trace.push('response:end');
         },
       });
@@ -69,40 +74,36 @@ describe('SDK awaited user-defined response', () => {
           trace.push('receive');
         },
       });
-      let settled = false;
       const work = sdk.messaging
         .upsertMessage('awaited-response', MessageState.COMPLETE, () =>
           userDefinedResponse('awaited-response')
         )
         .then(() => {
-          settled = true;
           trace.push('write:settled');
         });
       void work.catch((): void => undefined);
       try {
         await bounded(entered.promise, 'Response callback entry');
-        // Let an incorrectly unawaited write settle while this is the only held callback.
+        await bounded(work, 'Response write settlement');
+        expect(trace).toEqual(['response:start', 'receive', 'write:settled']);
+        release.resolve();
         await bounded(
           new Promise<void>((resolve) => {
             setImmediate(resolve);
           }),
           'Response checkpoint'
         );
-        expect(trace).toEqual(['response:start']);
-        expect(settled).toBe(false);
-        release.resolve();
-        await bounded(work, 'Response write settlement');
         expect(trace).toEqual([
           'response:start',
-          'response:end',
           'receive',
           'write:settled',
+          'response:end',
         ]);
-        expect(settled).toBe(true);
+        expect(editError).toBeInstanceOf(TypeError);
         expect(
           storedResponse(sdk.state.get(), 'awaited-response').output.generic[0]
             .user_defined.value
-        ).toBe('After awaited response');
+        ).toBe('before');
       } finally {
         release.resolve();
         await bounded(

@@ -453,6 +453,9 @@ class FullResponseWorkflow {
     const { store, actions: chatActions } = this.serviceManager;
     const generic = message.output.generic;
     let addAfterID: string;
+    // The caller fires `receive` once this call first waits. Slot events don't wait for their handlers, so the loop
+    // waits once before the first of them, which keeps every slot event after `receive`.
+    let hasWaited = false;
 
     for (let index = 0; index < generic.length && isCurrent(); index++) {
       const item = generic[index];
@@ -496,6 +499,10 @@ class FullResponseWorkflow {
           initialRestartCount
         );
         continue;
+      }
+      if (!hasWaited) {
+        hasWaited = true;
+        await Promise.resolve();
       }
       if (!isCurrent()) {
         return;

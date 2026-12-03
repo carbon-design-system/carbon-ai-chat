@@ -463,12 +463,12 @@ describeShared('upsertMessage keeps receive edits', (makeDriver) => {
 });
 
 // @covers instance.messaging.upsertMessage event.userDefinedResponse event.customFooterSlot state.messages
-describeShared('upsertMessage keeps slot edits', (makeDriver) => {
+describeShared('upsertMessage ignores slot edits', (makeDriver) => {
   it.each([
     BusEventType.USER_DEFINED_RESPONSE,
     BusEventType.CUSTOM_FOOTER_SLOT,
   ])(
-    'commits %s edits when its handler throws, without changing a retained snapshot',
+    'keeps the stored message and resolves when a %s handler tries an edit and throws',
     async (type) => {
       const chat = await makeDriver();
       const response: MessageResponse = {
@@ -486,6 +486,7 @@ describeShared('upsertMessage keeps slot edits', (makeDriver) => {
         },
       };
       let retained: MessageResponse;
+      let editError: unknown;
       const failure = new Error('slot handler failed');
       const slot = vi.fn(
         (event: BusEventUserDefinedResponse | BusEventCustomFooterSlot) => {
@@ -497,26 +498,45 @@ describeShared('upsertMessage keeps slot edits', (makeDriver) => {
                   (event as BusEventCustomFooterSlot).data
                     .message as MessageResponse
                 ).output.generic[0];
-          item.user_defined.value = 'edited';
+          try {
+            item.user_defined.value = 'edited';
+          } catch (error) {
+            editError = error;
+          }
           throw failure;
         }
       );
       chat.on({ type, handler: slot });
-      await act(async () => {
-        await expect(
-          chat.messaging.upsertMessage(
-            response.id,
-            MessageState.STREAMING,
-            () => response
-          )
-        ).rejects.toThrow(failure);
-      });
+      const logged = vi
+        .spyOn(console, 'error')
+        .mockImplementation(() => undefined);
+      try {
+        await act(async () => {
+          await expect(
+            chat.messaging.upsertMessage(
+              response.id,
+              MessageState.STREAMING,
+              () => response
+            )
+          ).resolves.toBeUndefined();
+        });
+        expect(logged).toHaveBeenCalledWith(
+          expect.stringContaining(`"${type}"`),
+          failure
+        );
+      } finally {
+        logged.mockRestore();
+      }
       expect(slot).toHaveBeenCalledTimes(1);
+      expect(editError).toBeInstanceOf(TypeError);
       expect(retained.output.generic[0].user_defined.value).toBe('before');
       expect(
         (chat.messages()[0] as MessageResponse).output.generic[0].user_defined
           .value
-      ).toBe('edited');
+      ).toBe('before');
+      expect(response.output.generic[0]).toMatchObject({
+        user_defined: { value: 'before' },
+      });
     }
   );
 });

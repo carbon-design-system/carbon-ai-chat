@@ -1229,51 +1229,42 @@ class UpsertWorkflow {
       ? undefined
       : { refsBefore, previousItems: previousMessage?.output?.generic ?? [] };
 
-    const eventValues = this.captureUpsertEvent(messageID, result, stamp);
-    if (!eventValues) {
-      return;
-    }
-    try {
-      for (const entry of this.fanOutEntries(messageID, result, toIndex)) {
+    for (const entry of this.fanOutEntries(messageID, result, toIndex)) {
+      if (isStale()) {
+        return;
+      }
+      const localItem =
+        entry.index >= fromIndex
+          ? this.localItemToFanOut(messageID, result, entry, skipsUnchanged)
+          : undefined;
+      if (localItem) {
+        // The slot events carry the stored message. A hidden item has no stored nested items, so they come from the
+        // written message.
+        const state = this.serviceManager.store.getState();
+        const message =
+          (state.allMessagesByID[messageID] as MessageResponse) ?? result;
+        const nestedItems = entry.isHidden
+          ? {
+              ...state.allMessageItemsByID,
+              ...this.createHiddenNestedItems(localItem, result),
+            }
+          : state.allMessageItemsByID;
+        await chatActions.handleUserDefinedResponseItems(
+          localItem,
+          message,
+          nextState,
+          nestedItems,
+          () => !isStale()
+        );
         if (isStale()) {
           return;
         }
-        const storedLocalItem =
-          entry.index >= fromIndex
-            ? this.localItemToFanOut(messageID, result, entry, skipsUnchanged)
-            : undefined;
-        if (storedLocalItem) {
-          const localItem = entry.isHidden
-            ? storedLocalItem
-            : eventValues.localItems[storedLocalItem.ui_state.id];
-          if (!localItem) {
-            continue;
-          }
-          const nestedItems = entry.isHidden
-            ? {
-                ...eventValues.localItems,
-                ...this.createHiddenNestedItems(localItem, result),
-              }
-            : eventValues.localItems;
-          await chatActions.handleUserDefinedResponseItems(
-            localItem,
-            result,
-            nextState,
-            nestedItems,
-            () => !isStale()
-          );
-          if (isStale()) {
-            return;
-          }
-          await chatActions.handleCustomFooterSlot(
-            localItem,
-            result,
-            () => !isStale()
-          );
-        }
+        await chatActions.handleCustomFooterSlot(
+          localItem,
+          message,
+          () => !isStale()
+        );
       }
-    } finally {
-      eventValues.commit();
     }
   }
 

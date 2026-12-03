@@ -162,10 +162,13 @@ describe('host fields on message envelopes', () => {
 
   it('keeps host fields on messages loaded from history', async () => {
     const { instance, store } = await bootChat(createBaseConfig());
-    const historyBegin = vi.fn();
-    const historyEnd = vi.fn();
-    instance.on({ type: BusEventType.HISTORY_BEGIN, handler: historyBegin });
-    instance.on({ type: BusEventType.HISTORY_END, handler: historyEnd });
+    const historyPreLoad = vi.fn();
+    const historyLoad = vi.fn();
+    instance.on({
+      type: BusEventType.HISTORY_PRE_LOAD,
+      handler: historyPreLoad,
+    });
+    instance.on({ type: BusEventType.HISTORY_LOAD, handler: historyLoad });
 
     const history: HistoryItem[] = [
       {
@@ -189,8 +192,8 @@ describe('host fields on message envelopes', () => {
       await instance.messaging.insertHistory(history);
     });
 
-    await waitFor(() => expect(historyEnd).toHaveBeenCalled());
-    for (const handler of [historyBegin, historyEnd]) {
+    await waitFor(() => expect(historyLoad).toHaveBeenCalled());
+    for (const handler of [historyPreLoad, historyLoad]) {
       const { messages } = handler.mock.calls[0][0];
       for (const tag of ['history-request', 'history-response']) {
         expectHostFields(

@@ -31,7 +31,7 @@ import {
 describe('user-defined responses received between reusable mounts', () => {
   contractSetup();
 
-  it('keeps edits from both handlers when naming a message with two responses', async () => {
+  it('refires both responses to the next mount without waiting for a held handler, and ignores their edits', async () => {
     const namespace = 'contract-slotless-refire-edits';
     const messageID = 'between-mounts';
     const properties = {
@@ -44,11 +44,8 @@ describe('user-defined responses received between reusable mounts', () => {
       properties,
     });
     const releaseFirst = deferred();
-    const firstStarted = deferred();
     const handled: string[] = [];
-    const handlerErrors: string[] = [];
-    const contextsBeforeSecond: unknown[] = [];
-    const storedContextsBeforeSecond: unknown[] = [];
+    const editErrors: unknown[] = [];
     const slots: string[] = [];
     let second: Awaited<ReturnType<typeof contractElement>>;
     try {
@@ -68,42 +65,24 @@ describe('user-defined responses received between reusable mounts', () => {
           () => response
         )
       );
-      expect(
-        first.instance.getState().messages.find(({ id }) => id === messageID)
-          ?.context
-      ).toEqual({});
 
-      const handler = async (
-        event: BusEventUserDefinedResponse,
-        instance: ChatInstance
-      ) => {
+      const handler = async (event: BusEventUserDefinedResponse) => {
         if (event.data.fullMessage.id !== messageID) {
           return;
         }
         const name = String(event.data.message.user_defined?.name);
         slots.push(event.data.slot);
+        handled.push(name);
         if (name === 'first') {
-          firstStarted.resolve();
           await releaseFirst.promise;
-        } else {
-          contextsBeforeSecond.push(event.data.fullMessage.context);
-          storedContextsBeforeSecond.push(
-            instance.getState().messages.find(({ id }) => id === messageID)
-              ?.context
-          );
         }
         try {
-          event.data.fullMessage.context = {
-            ...(event.data.fullMessage.context as Record<string, unknown>),
-            [name]: true,
-          };
+          event.data.fullMessage.context = { [name]: true };
         } catch (error) {
-          handlerErrors.push(String(error));
-          throw error;
+          editErrors.push(error);
         }
-        handled.push(name);
       };
-      const mounting = contractElement('cds-aichat-container', {
+      second = await contractElement('cds-aichat-container', {
         properties: {
           ...properties,
           onBeforeRender: (instance: ChatInstance) => {
@@ -111,28 +90,19 @@ describe('user-defined responses received between reusable mounts', () => {
           },
         },
       });
-      await firstStarted.promise;
-      expect(handled).toEqual([]);
-      await act(async () => releaseFirst.resolve());
-      second = await mounting;
-      expect(handlerErrors).toEqual([]);
       await waitFor(() => expect(handled).toEqual(['first', 'second']));
-      await pause();
+      await act(async () => releaseFirst.resolve());
+      await waitFor(() => expect(editErrors).toHaveLength(2));
+      editErrors.forEach((error) => expect(error).toBeInstanceOf(TypeError));
 
       expect(slots).toHaveLength(2);
       expect(
         slots.every((slot) => typeof slot === 'string' && slot.length > 0)
       ).toBe(true);
-      expect(storedContextsBeforeSecond).toEqual([{ first: true }]);
-      expect({
-        deliveredToSecond: contextsBeforeSecond,
-        finalContext: second.instance
-          .getState()
-          .messages.find(({ id }) => id === messageID)?.context,
-      }).toEqual({
-        deliveredToSecond: [{ first: true }],
-        finalContext: { first: true, second: true },
-      });
+      expect(
+        second.instance.getState().messages.find(({ id }) => id === messageID)
+          ?.context
+      ).toEqual({});
     } finally {
       releaseFirst.resolve();
       first.remove();
@@ -140,7 +110,7 @@ describe('user-defined responses received between reusable mounts', () => {
     }
   });
 
-  it('delivers committed response edits to the reasoning refire', async () => {
+  it('refires reasoning with the stored message after the output items, untouched by their handlers', async () => {
     const messageID = 'between-mounts-reasoning';
     const properties = {
       namespace: 'contract-slotless-refire-reasoning',
@@ -151,7 +121,6 @@ describe('user-defined responses received between reusable mounts', () => {
     const first = await contractElement('cds-aichat-container', { properties });
     const handled: string[] = [];
     const reasoningContexts: unknown[] = [];
-    const storedBeforeReasoning: unknown[] = [];
     const slots: string[] = [];
     let second: Awaited<ReturnType<typeof contractElement>>;
     try {
@@ -182,7 +151,7 @@ describe('user-defined responses received between reusable mounts', () => {
           onBeforeRender: (instance: ChatInstance) => {
             instance.on({
               type: BusEventType.USER_DEFINED_RESPONSE,
-              handler: async (event: BusEventUserDefinedResponse) => {
+              handler: (event: BusEventUserDefinedResponse) => {
                 if (event.data.fullMessage.id !== messageID) {
                   return;
                 }
@@ -190,19 +159,12 @@ describe('user-defined responses received between reusable mounts', () => {
                 slots.push(event.data.slot);
                 if (name === 'reasoning') {
                   reasoningContexts.push(event.data.fullMessage.context);
-                  storedBeforeReasoning.push(
-                    instance
-                      .getState()
-                      .messages.find(({ id }) => id === messageID)?.context
-                  );
                 } else {
-                  event.data.fullMessage.context = {
-                    ...(event.data.fullMessage.context as Record<
-                      string,
-                      unknown
-                    >),
-                    [name]: true,
-                  };
+                  try {
+                    event.data.fullMessage.context = { [name]: true };
+                  } catch {
+                    // The message is frozen, so the edit throws.
+                  }
                 }
                 handled.push(name);
               },
@@ -217,12 +179,11 @@ describe('user-defined responses received between reusable mounts', () => {
       expect(
         slots.every((slot) => typeof slot === 'string' && slot.length > 0)
       ).toBe(true);
-      expect(storedBeforeReasoning).toEqual([{ first: true, second: true }]);
-      expect(reasoningContexts).toEqual([{ first: true, second: true }]);
+      expect(reasoningContexts).toEqual([{}]);
       expect(
         second.instance.getState().messages.find(({ id }) => id === messageID)
           ?.context
-      ).toEqual({ first: true, second: true });
+      ).toEqual({});
     } finally {
       first.remove();
       second?.remove();

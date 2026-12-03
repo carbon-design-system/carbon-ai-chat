@@ -257,7 +257,7 @@ describe('SDK agent receive policy', () => {
     );
   });
 
-  it('keeps a snapshot taken in a later user-defined callback of an agent message at the earlier item value', async () => {
+  it('stores an agent message as it arrived when a user-defined callback edits it, and still fires the callback for each item', async () => {
     const desk = joinedDesk();
     await withSDK(
       async (sdk) => {
@@ -273,10 +273,14 @@ describe('SDK agent receive policy', () => {
             if (value === 'second') {
               // Taken, and not read, before a handler edits the earlier item.
               held = sdk.state.get();
-              (
-                (event.data.fullMessage as MessageResponse).output
-                  .generic[0] as UserDefinedItem
-              ).user_defined.value = 'edited later';
+              try {
+                (
+                  (event.data.fullMessage as MessageResponse).output
+                    .generic[0] as UserDefinedItem
+                ).user_defined.value = 'edited later';
+              } catch {
+                // The event's message is frozen, so the edit throws.
+              }
             }
           },
         };
@@ -311,7 +315,7 @@ describe('SDK agent receive policy', () => {
           expect(
             storedResponse(sdk.state.get(), 'agent-user-defined').output
               .generic[0]
-          ).toMatchObject({ user_defined: { value: 'edited later' } });
+          ).toMatchObject({ user_defined: { value: 'first' } });
         } finally {
           sdk.off(callback);
           await sdk.serviceDesk.endConversation();

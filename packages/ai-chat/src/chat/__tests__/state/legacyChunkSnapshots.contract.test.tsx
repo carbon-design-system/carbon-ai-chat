@@ -45,14 +45,19 @@ function entryIn(state: PublicChatState, streamID: string) {
 describe('public legacy chunk snapshot ownership', () => {
   contractSetup();
 
-  it('captures the unread snapshot before a real mutable chunk callback changes its payload', async () => {
+  it('keeps the snapshot and the stored chunk when a chunk callback tries to change its payload', async () => {
     const mount = await contractChat({ messaging: { skipWelcome: true } });
     let retained: PublicChatState;
+    let editError: unknown;
     const handler = {
       type: BusEventType.CHUNK_USER_DEFINED_RESPONSE as const,
       handler: (event: BusEventChunkUserDefinedResponse): void => {
         retained = mount.instance.state.get();
-        event.data.messageItem.user_defined.value = 'After consumer edit';
+        try {
+          event.data.messageItem.user_defined.value = 'After consumer edit';
+        } catch (error) {
+          editError = error;
+        }
       },
     };
     mount.instance.on(handler);
@@ -67,19 +72,20 @@ describe('public legacy chunk snapshot ownership', () => {
         partial_item: item('Before consumer edit'),
       });
       expect(retained).toBeDefined();
-      // First read of retained.messages deliberately follows the mutable callback.
+      expect(editError).toBeInstanceOf(TypeError);
+      // First read of retained.messages deliberately follows the callback.
       const before = responseIn(retained, 'mutable-legacy');
       const current = responseIn(mount.instance.state.get(), 'mutable-legacy');
       expect(before.output.generic[0].user_defined.value).toBe(
         'Before consumer edit'
       );
       expect(current.output.generic[0].user_defined.value).toBe(
-        'After consumer edit'
+        'Before consumer edit'
       );
       expect(Object.isFrozen(retained.messages)).toBe(true);
       await addChunk(
         mount.instance,
-        finalChunk('mutable-legacy', [item('After consumer edit')])
+        finalChunk('mutable-legacy', [item('Before consumer edit')])
       );
     } finally {
       mount.instance.off(handler);

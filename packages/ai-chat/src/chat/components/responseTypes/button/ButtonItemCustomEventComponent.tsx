@@ -16,6 +16,7 @@ import { useSelector } from '../../../hooks/useSelector';
 import { useServiceManager } from '../../../hooks/useServiceManager';
 import { fireUserEvent } from '../../../services/fireUserEvent';
 import { selectInputIsReadonly } from '../../../../sdk/store/selectors';
+import { readOnlyValues } from '../../../../sdk/utils/lang/objectUtils';
 import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem';
 import {
   ButtonItem,
@@ -49,8 +50,7 @@ function ButtonItemCustomEventComponent({
   const onClickHandler = useCallback(() => {
     fireUserEvent(serviceManager, {
       type: BusEventType.MESSAGE_ITEM_CUSTOM,
-      messageItem,
-      fullMessage,
+      ...readOnlyValues({ messageItem, fullMessage }),
     });
   }, [messageItem, serviceManager, fullMessage]);
 

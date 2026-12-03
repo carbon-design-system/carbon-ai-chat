@@ -10,7 +10,6 @@
 import { act } from '@testing-library/react';
 import {
   BusEventType,
-  OnErrorType,
   type BusEventChunkUserDefinedResponse,
   type OnErrorData,
 } from '../../../aiChatEntry';
@@ -19,6 +18,7 @@ import {
   contractChat,
   contractSetup,
   finalChunk,
+  handlerErrorLog,
   partialUserDefined,
   textItem,
   textResponse,
@@ -27,15 +27,21 @@ import {
 
 describe('public legacy chunk callbacks', () => {
   contractSetup();
+  const handlerErrors = handlerErrorLog();
 
-  it('commits writable caller event edits and isolates later host mutation from the streamed public value', async () => {
+  it('ignores chunk event edits, and isolates later host mutation from the streamed public value', async () => {
     const mount = await contractChat({ messaging: { skipWelcome: true } });
     const chunk = partialUserDefined('chunk-owned', 'item', {
       value: 'before',
     });
+    let editError: unknown;
     const handler = (event: BusEventChunkUserDefinedResponse) => {
       if (event.data.messageItem.user_defined?.value === 'before') {
-        event.data.messageItem.user_defined.value = 'after';
+        try {
+          event.data.messageItem.user_defined.value = 'after';
+        } catch (error) {
+          editError = error;
+        }
       }
     };
     const listener = {
@@ -49,8 +55,9 @@ describe('public legacy chunk callbacks', () => {
         .messageItems.find((entry) => entry.messageID === 'chunk-owned').item;
     try {
       await addChunk(mount.instance, chunk);
-      expect(chunk.partial_item.user_defined.value).toBe('after');
-      expect(item().user_defined.value).toBe('after');
+      expect(editError).toBeInstanceOf(TypeError);
+      expect(chunk.partial_item.user_defined.value).toBe('before');
+      expect(item().user_defined.value).toBe('before');
       const retained = mount.instance.state.get();
       chunk.partial_item.user_defined.value = 'late host mutation';
       await addChunk(
@@ -58,17 +65,20 @@ describe('public legacy chunk callbacks', () => {
         partialUserDefined('chunk-owned', 'item', { next: 'owned next chunk' })
       );
       expect(item().user_defined).toMatchObject({
-        value: 'after',
+        value: 'before',
         next: 'owned next chunk',
       });
       expect(
         retained.messageItems.find((entry) => entry.messageID === 'chunk-owned')
           .item.user_defined.value
-      ).toBe('after');
+      ).toBe('before');
       await addChunk(
         mount.instance,
         finalChunk('chunk-owned', [
-          userDefinedItem('item', { value: 'after', next: 'owned next chunk' }),
+          userDefinedItem('item', {
+            value: 'before',
+            next: 'owned next chunk',
+          }),
         ])
       );
     } finally {
@@ -77,7 +87,7 @@ describe('public legacy chunk callbacks', () => {
     }
   });
 
-  it('preserves an async falsy chunk rejection without a conversation error and accepts the next chunk', async () => {
+  it('logs an async falsy chunk rejection without failing addMessageChunk or raising a conversation error', async () => {
     const errors: OnErrorData[] = [];
     const mount = await contractChat({
       messaging: { skipWelcome: true },
@@ -92,16 +102,19 @@ describe('public legacy chunk callbacks', () => {
       },
     };
     mount.instance.on(listener);
+    handlerErrors.watch();
     try {
-      await act(async () => {
-        await expect(
-          mount.instance.messaging.addMessageChunk(
-            partialUserDefined('rejected-chunk', 'item', { value: 'before' })
-          )
-        ).rejects.toBe(false);
-      });
+      await addChunk(
+        mount.instance,
+        partialUserDefined('rejected-chunk', 'item', { value: 'before' })
+      );
+      await handlerErrors.expectLogged(
+        BusEventType.CHUNK_USER_DEFINED_RESPONSE,
+        false
+      );
       expect(errors).toEqual([]);
-      expect(mount.instance.state.get().status).toBe('ready');
+      // The chunk was added, so its message is still streaming.
+      expect(mount.instance.state.get().status).toBe('streaming');
       expect(mount.instance.state.get().error).toBeNull();
       mount.instance.off(listener);
       await addChunk(
@@ -121,7 +134,7 @@ describe('public legacy chunk callbacks', () => {
     }
   });
 
-  it('reports one communication error per send that awaits the same falsy chunk rejection', async () => {
+  it('keeps a falsy chunk rejection out of each send that streams the chunk', async () => {
     const errors: OnErrorData[] = [];
     let calls = 0;
     const mount = await contractChat({
@@ -129,10 +142,12 @@ describe('public legacy chunk callbacks', () => {
         skipWelcome: true,
         customSendMessage: async (_request, _options, instance) => {
           calls += 1;
+          const id = `rejected-send-${calls}`;
           await instance.messaging.addMessageChunk(
-            partialUserDefined(`rejected-send-${calls}`, 'item', {
-              value: 'before',
-            })
+            partialUserDefined(id, 'item', { value: 'before' })
+          );
+          await instance.messaging.addMessageChunk(
+            finalChunk(id, [userDefinedItem('item', { value: 'before' })])
           );
         },
       },
@@ -147,24 +162,22 @@ describe('public legacy chunk callbacks', () => {
       },
     };
     mount.instance.on(listener);
+    handlerErrors.watch();
     try {
-      for (const text of ['First failing send', 'Second failing send']) {
+      for (const text of ['First send', 'Second send']) {
         await act(async () => {
-          await expect(mount.instance.send(text)).rejects.toBeInstanceOf(Error);
+          await expect(mount.instance.send(text)).resolves.toBeUndefined();
         });
       }
       expect(calls).toBe(2);
-      expect(errors.map(({ errorType }) => errorType)).toEqual([
-        OnErrorType.MESSAGE_COMMUNICATION,
-        OnErrorType.MESSAGE_COMMUNICATION,
-      ]);
+      expect(errors).toEqual([]);
     } finally {
       mount.instance.off(listener);
       await act(async () => mount.unmount());
     }
   });
 
-  it('keeps a sender-caught chunk callback failure out of onError and finishes its later reply', async () => {
+  it('finishes the later reply when a chunk callback fails, with nothing for the sender to catch', async () => {
     const errors: OnErrorData[] = [];
     const caught: unknown[] = [];
     const mount = await contractChat({
@@ -195,9 +208,10 @@ describe('public legacy chunk callbacks', () => {
       },
     };
     mount.instance.on(listener);
+    handlerErrors.watch();
     try {
       await act(() => mount.instance.send('Handle the callback failure'));
-      expect(caught).toEqual([false]);
+      expect(caught).toEqual([]);
       expect(errors).toEqual([]);
       expect(
         mount.instance.state
@@ -206,7 +220,7 @@ describe('public legacy chunk callbacks', () => {
       ).toMatchObject({
         output: { generic: [{ text: 'Recovered by sender' }] },
       });
-      expect(mount.instance.state.get().status).toBe('ready');
+      expect(mount.instance.state.get().status).not.toBe('error');
     } finally {
       mount.instance.off(listener);
       await act(async () => mount.unmount());

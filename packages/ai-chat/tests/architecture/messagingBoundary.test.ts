@@ -288,9 +288,7 @@ const sharedWrites: Record<string, string[]> = {
   'src/sdk/services/haa/humanAgentUtils.ts': ['addLocalMessageItem'],
 };
 const captureRoots = new Set([
-  messaging + 'coordinateMessageEvents.ts',
   messaging + 'UpsertWorkflow.ts',
-  messaging + 'ChunkWorkflow.ts',
   'src/sdk/services/haa/HumanAgentServiceImpl.ts',
   'src/sdk/services/haa/humanAgentUtils.ts',
   'src/chat/services/CustomPanelInstance.ts',

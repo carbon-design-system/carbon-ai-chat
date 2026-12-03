@@ -153,11 +153,12 @@ const TWO_ITEMS = ['First item', 'Second item'];
 
 /**
  * A reasoning handler that removes its response or restarts the chat, on a
- * response that draws two items. The sibling item's notification is
- * obsolete once the handler returns, and a fresh write still notifies.
+ * response that draws two items, and a fresh write after it, which still
+ * notifies. `obsolete` lists the notifications the reentrant response gives.
  */
 async function reentrantTransition(
-  transition: (sdk: ChatSDKHandle) => Promise<void>
+  transition: (sdk: ChatSDKHandle) => Promise<void>,
+  obsolete: string[]
 ) {
   await withSDK(async (sdk) => {
     let pending: Promise<void> | undefined;
@@ -183,12 +184,12 @@ async function reentrantTransition(
       expect(pending).toBeDefined();
       await bounded(pending, 'Reentrant transition');
       await nextTurn();
-      expect(log.values).toEqual(['sibling', 'sibling', 'obsolete']);
+      expect(log.values).toEqual(['sibling', 'sibling', ...obsolete]);
       expect(has(sdk, 'reentrant')).toBe(false);
 
       await write(sdk, 'fresh', () => reasoningResponse('fresh', ['fresh']));
       await log.delivered('fresh');
-      expect(log.values).toEqual(['sibling', 'sibling', 'obsolete', 'fresh']);
+      expect(log.values).toEqual(['sibling', 'sibling', ...obsolete, 'fresh']);
       expect(texts(storedResponse(sdk.state.get(), 'fresh'))).toEqual([
         'Answer',
       ]);
@@ -199,12 +200,12 @@ async function reentrantTransition(
 }
 
 describe('SDK reasoning notifications', () => {
-  it('delivers reasoning from a native upsert without waiting for its held handler', async () => {
+  it('delivers reasoning from a native upsert, read-only, without waiting for its held handler', async () => {
     await withSDK(async (sdk) => {
       const held = gate();
-      const writable: boolean[] = [];
+      const frozen: boolean[] = [];
       const log = notifications(sdk, (_value, event) => {
-        writable.push(!Object.isFrozen(event.data.fullMessage));
+        frozen.push(Object.isFrozen(event.data.fullMessage));
         return held.promise;
       });
       try {
@@ -213,7 +214,7 @@ describe('SDK reasoning notifications', () => {
           reasoningResponse('native', ['native'])
         );
         expect(log.values).toEqual(['native']);
-        expect(writable).toEqual([true]);
+        expect(frozen).toEqual([true]);
         expect(texts(storedResponse(sdk.state.get(), 'native'))).toEqual([
           'Answer',
         ]);
@@ -223,7 +224,7 @@ describe('SDK reasoning notifications', () => {
     });
   });
 
-  it('holds a later output callback, but not the reasoning write, behind a held reasoning handler', async () => {
+  it('holds neither a later output callback nor the reasoning write behind a held reasoning handler', async () => {
     await withSDK(async (sdk) => {
       const held = gate();
       const log = notifications(sdk, (value) =>
@@ -245,11 +246,7 @@ describe('SDK reasoning notifications', () => {
           });
         void output.catch((): void => undefined);
         await stored(sdk, 'output');
-        await nextTurn();
-        expect(log.values).toEqual(['reasoning']);
-        expect(settled).toBe(false);
-        held.resolve();
-        await bounded(output, 'Output write after the reasoning handler');
+        await bounded(output, 'Output write beside the reasoning handler');
         expect(settled).toBe(true);
         expect(log.values).toEqual(['reasoning', 'output']);
       } finally {
@@ -303,12 +300,18 @@ describe('SDK reasoning notifications', () => {
   });
 
   it('stops sibling reasoning notifications when a reasoning handler removes its response', async () => {
-    await reentrantTransition((sdk) =>
-      sdk.messaging.removeMessages(['reentrant'])
+    await reentrantTransition(
+      (sdk) => sdk.messaging.removeMessages(['reentrant']),
+      ['obsolete']
     );
   });
 
-  it('stops sibling reasoning notifications when a reasoning handler restarts the conversation', async () => {
-    await reentrantTransition((sdk) => sdk.messaging.restartConversation());
+  // A restart runs its pre:restartConversation handlers first, and the chat doesn't wait for the reasoning handler,
+  // so the sibling item notifies before the restart takes effect.
+  it('notifies the sibling reasoning item when a reasoning handler starts a restart, then nothing more from it', async () => {
+    await reentrantTransition(
+      (sdk) => sdk.messaging.restartConversation(),
+      ['obsolete', 'obsolete']
+    );
   });
 });

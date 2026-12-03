@@ -9,7 +9,6 @@
 
 import { act } from '@testing-library/react';
 import { ChatMountState } from '../../services/chatMountState';
-import { resolvablePromise } from '../../../sdk/utils/resolvablePromise';
 import { BusEventType } from '../../../types/events/eventBusTypes';
 import { MessageResponseTypes } from '../../../types/messaging/Messages';
 import type { MainWindowFunctions } from '../../../types/utilities/MainWindowFunctions';
@@ -52,68 +51,51 @@ it.each(['replacement', 'missing'])(
       getMessagesScrollBottom: capture,
       doAutoScroll: oldRestore,
     });
-    const entered = resolvablePromise<void>();
-    const release = resolvablePromise<void>();
+    const newRestore = vi.fn();
     const trace: string[] = [];
+    // The footer replay runs before the scroll restore, so swapping the handle
+    // here shows the restore reads the handle current when it runs.
     boot.instance.on({
       type: BusEventType.CUSTOM_FOOTER_SLOT,
-      handler: async () => {
-        trace.push('footer:start');
-        entered.doResolve();
-        await release;
-        trace.push('footer:end');
+      handler: () => {
+        trace.push('footer');
+        replace =
+          mode === 'replacement'
+            ? (handle) => ({
+                ...handle!,
+                getMessagesScrollBottom: () => 99,
+                doAutoScroll: newRestore,
+              })
+            : () => undefined;
       },
     });
-    let settled = false;
-    let work: Promise<void>;
     try {
-      await act(async () => {
-        work = boot.instance.messaging
-          .insertHistory([
-            {
-              time: new Date().toISOString(),
-              message: {
-                id: 'history-scroll',
-                output: {
-                  generic: [
-                    {
-                      response_type: MessageResponseTypes.TEXT,
-                      text: 'Restored response',
-                      message_item_options: {
-                        custom_footer_slot: {
-                          is_on: true,
-                          slot_name: 'history-scroll-footer',
-                        },
+      await act(() =>
+        boot.instance.messaging.insertHistory([
+          {
+            time: new Date().toISOString(),
+            message: {
+              id: 'history-scroll',
+              output: {
+                generic: [
+                  {
+                    response_type: MessageResponseTypes.TEXT,
+                    text: 'Restored response',
+                    message_item_options: {
+                      custom_footer_slot: {
+                        is_on: true,
+                        slot_name: 'history-scroll-footer',
                       },
                     },
-                  ],
-                },
+                  },
+                ],
               },
             },
-          ])
-          .then(() => {
-            settled = true;
-          });
-        await entered;
-      });
+          },
+        ])
+      );
       expect(capture).toHaveBeenCalled();
-      expect(trace).toEqual(['footer:start']);
-      expect(settled).toBe(false);
-      const newRestore = vi.fn();
-      replace =
-        mode === 'replacement'
-          ? (handle) => ({
-              ...handle!,
-              getMessagesScrollBottom: () => 99,
-              doAutoScroll: newRestore,
-            })
-          : () => undefined;
-      await act(async () => {
-        release.doResolve();
-        await work;
-      });
-      expect(trace).toEqual(['footer:start', 'footer:end']);
-      expect(settled).toBe(true);
+      expect(trace).toEqual(['footer']);
       expect(
         boot.store.getState().allMessagesByID['history-scroll']
       ).toBeDefined();
@@ -124,10 +106,6 @@ it.each(['replacement', 'missing'])(
         expect(newRestore).not.toHaveBeenCalled();
       }
     } finally {
-      await act(async () => {
-        release.doResolve();
-        await work;
-      });
       mainWindow.mockRestore();
     }
   }

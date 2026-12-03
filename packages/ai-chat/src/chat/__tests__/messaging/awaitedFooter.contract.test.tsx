@@ -53,7 +53,7 @@ function gate() {
 describe('public awaited native footer', () => {
   contractSetup();
 
-  it('awaits the actual host footer callback before receive, commits its edit and settles the write', async () => {
+  it('settles the write and fires receive without waiting for a held footer callback, and ignores its edit', async () => {
     const mount = await contractChat({
       openChatByDefault: true,
       messaging: { skipWelcome: true },
@@ -61,14 +61,19 @@ describe('public awaited native footer', () => {
     const entered = gate();
     const release = gate();
     const trace: string[] = [];
+    let editError: unknown;
     const footer = {
       type: BusEventType.CUSTOM_FOOTER_SLOT,
       handler: async (event: BusEventCustomFooterSlot) => {
-        expect(Object.isFrozen(event.data.message)).toBe(false);
+        expect(Object.isFrozen(event.data.message)).toBe(true);
         trace.push('footer:start');
         entered.resolve();
         await release.promise;
-        (event.data.messageItem as TextItem).text = 'After awaited footer';
+        try {
+          (event.data.messageItem as TextItem).text = 'After awaited footer';
+        } catch (error) {
+          editError = error;
+        }
         trace.push('footer:end');
       },
     };
@@ -80,11 +85,12 @@ describe('public awaited native footer', () => {
     };
     mount.instance.on([footer, receive]);
     let work = Promise.resolve();
-    let settled = false;
     try {
       await act(async () => {
-        work = mount.instance.messaging
-          .upsertMessage('awaited-footer', MessageState.COMPLETE, () =>
+        work = mount.instance.messaging.upsertMessage(
+          'awaited-footer',
+          MessageState.COMPLETE,
+          () =>
             responseOf('awaited-footer', [
               {
                 ...textItem('Before footer'),
@@ -96,24 +102,21 @@ describe('public awaited native footer', () => {
                 },
               },
             ])
-          )
-          .then(() => {
-            settled = true;
-          });
+        );
         void work.catch((): void => undefined);
       });
       await bounded(entered.promise, 'Footer callback entry');
-      expect(trace).toEqual(['footer:start']);
-      expect(settled).toBe(false);
+      await act(() => bounded(work, 'Footer write settlement'));
+      expect(trace).toEqual(['footer:start', 'receive']);
       await act(async () => {
         release.resolve();
-        await bounded(work, 'Footer write settlement');
       });
-      expect(trace).toEqual(['footer:start', 'footer:end', 'receive']);
-      expect(settled).toBe(true);
       await waitFor(() =>
-        expect(mainPanelText()).toContain('After awaited footer')
+        expect(trace).toEqual(['footer:start', 'receive', 'footer:end'])
       );
+      expect(editError).toBeInstanceOf(TypeError);
+      expect(mainPanelText()).toContain('Before footer');
+      expect(mainPanelText()).not.toContain('After awaited footer');
     } finally {
       release.resolve();
       try {

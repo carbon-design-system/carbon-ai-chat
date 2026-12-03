@@ -89,7 +89,7 @@ function notifications(
 describe('public mounted reasoning notifications', () => {
   contractSetup();
 
-  it('holds a later output callback, but not the reasoning write, behind a held reasoning handler', async () => {
+  it('holds neither a later output callback nor the reasoning write behind a held reasoning handler', async () => {
     const mount = await contractChat({
       openChatByDefault: true,
       messaging: { skipWelcome: true },
@@ -127,18 +127,13 @@ describe('public mounted reasoning notifications', () => {
           });
         void output.catch((): void => undefined);
       });
-      await waitFor(() =>
-        expect(
-          mount.instance.state.get().messages.some(({ id }) => id === 'output')
-        ).toBe(true)
+      await act(() =>
+        bounded(output, 'Output write beside the reasoning handler')
       );
-      expect(log.values).toEqual(['reasoning']);
-      expect(settled).toBe(false);
-      await act(async () => {
-        held.resolve();
-        await bounded(output, 'Output write after the reasoning handler');
-      });
       expect(settled).toBe(true);
+      expect(
+        mount.instance.state.get().messages.some(({ id }) => id === 'output')
+      ).toBe(true);
       expect(log.values).toEqual(['reasoning', 'output']);
     } finally {
       held.resolve();

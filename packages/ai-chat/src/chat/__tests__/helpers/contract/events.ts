@@ -101,8 +101,11 @@ export function countChatReady(): ChatReadyCounter {
 export interface HandlerErrorLog {
   /** Starts recording `console.error`. Call it after mounting. */
   watch(): void;
-  /** Waits a moment, then expects the chat to have logged `error` for `type`. */
-  expectLogged(type: BusEventType, error: Error): Promise<void>;
+  /**
+   * Waits a moment, then expects the chat to have logged `error` for `type`. A handler can throw any value, so `error`
+   * need not be an `Error`.
+   */
+  expectLogged(type: BusEventType, error: unknown): Promise<void>;
 }
 
 /**

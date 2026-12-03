@@ -41,7 +41,10 @@ it('keeps insertion response and footer replays separate and restores scroll las
   const trace: string[] = [];
   const responses = resolvablePromise<void>();
   const footers = resolvablePromise<void>();
-  const history = { messageHistory: messages() } as LoadedHistory;
+  const history = {
+    messageHistory: messages(),
+    messages: [] as LoadedHistory['messages'],
+  } as LoadedHistory;
   const empty: AppStateMessages = {
     allMessagesByID: {},
     allMessageItemsByID: {},
@@ -52,6 +55,11 @@ it('keeps insertion response and footer replays separate and restores scroll las
     },
   };
   const manager = {
+    eventBus: {
+      notify: ({ type }: { type: string }) => {
+        trace.push(type);
+      },
+    },
     store: {
       getState: () => empty,
       dispatch: () => {
@@ -93,6 +101,7 @@ it('keeps insertion response and footer replays separate and restores scroll las
     'write',
     'complete:historical',
     'write',
+    'history:load',
     'responses',
   ]);
   responses.doResolve();

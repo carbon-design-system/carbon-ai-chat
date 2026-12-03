@@ -147,7 +147,7 @@ export function eventLocalItems(
 }
 
 /** Capture matching references before a handler can replace a caller field. */
-export function eventValueMapper(
+function eventValueMapper(
   storedMessage: object,
   message: object,
   itemPairs: [object, object][] = []

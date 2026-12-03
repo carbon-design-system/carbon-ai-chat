@@ -7,6 +7,7 @@
  *  @license
  */
 
+import React from 'react';
 import { act, waitFor } from '@testing-library/react';
 import {
   BusEventType,
@@ -20,15 +21,18 @@ import {
   contractChat,
   contractSetup,
   mainPanelText,
+  slotted,
 } from '../helpers/contract';
 
 describe('public custom footer writeback', () => {
   contractSetup();
 
-  it('commits nonthrowing footer item and full-message edits to the public state and rendered text', async () => {
-    const mount = await contractChat({
+  it('ignores footer item and full-message edits, and still shows what the host renders into the slot', async () => {
+    const { instance, host, unmount } = await contractChat({
       openChatByDefault: true,
       messaging: { skipWelcome: true },
+      renderCustomMessageFooter: (slotName: string): React.ReactNode =>
+        React.createElement('span', null, `host footer ${slotName}`),
     });
     const response: MessageResponse = {
       id: 'footer-writeback',
@@ -45,43 +49,59 @@ describe('public custom footer writeback', () => {
         ],
       },
     };
-    let calls = 0;
+    const editErrors: unknown[] = [];
     const handler = (event: BusEventCustomFooterSlot) => {
-      calls += 1;
-      (event.data.messageItem as TextItem).text = 'Footer item edit';
-      (event.data.message.output.generic[1] as TextItem).text =
-        'Footer message edit';
+      expect(Object.isFrozen(event.data.message)).toBe(true);
+      expect(Object.isFrozen(event.data.messageItem)).toBe(true);
+      for (const edit of [
+        () => {
+          (event.data.messageItem as TextItem).text = 'Footer item edit';
+        },
+        () => {
+          (event.data.message.output.generic[1] as TextItem).text =
+            'Footer message edit';
+        },
+      ]) {
+        try {
+          edit();
+        } catch (error) {
+          editErrors.push(error);
+        }
+      }
     };
     const listener = { type: BusEventType.CUSTOM_FOOTER_SLOT, handler };
-    mount.instance.on(listener);
+    instance.on(listener);
     try {
       await act(() =>
-        mount.instance.messaging.upsertMessage(
+        instance.messaging.upsertMessage(
           response.id,
           MessageState.STREAMING,
           () => response
         )
       );
-      expect(calls).toBe(1);
+      expect(editErrors).toHaveLength(2);
+      editErrors.forEach((error) => expect(error).toBeInstanceOf(TypeError));
       expect(
-        mount.instance.state
-          .get()
-          .messages.find((item) => item.id === response.id)
+        instance.state.get().messages.find((item) => item.id === response.id)
       ).toMatchObject({
         output: {
-          generic: [
-            { text: 'Footer item edit' },
-            { text: 'Footer message edit' },
-          ],
+          generic: [{ text: 'First before' }, { text: 'Second before' }],
         },
       });
+      expect(response.output.generic).toMatchObject([
+        { text: 'First before' },
+        { text: 'Second before' },
+      ]);
       await waitFor(() => {
-        expect(mainPanelText()).toContain('Footer item edit');
-        expect(mainPanelText()).toContain('Footer message edit');
+        expect(mainPanelText()).toContain('First before');
+        expect(
+          slotted(host, 'writable-footer').map((element) => element.textContent)
+        ).toEqual(['host footer writable-footer']);
       });
+      expect(mainPanelText()).not.toContain('Footer item edit');
     } finally {
-      mount.instance.off(listener);
-      await act(async () => mount.unmount());
+      instance.off(listener);
+      await act(async () => unmount());
     }
   });
 });

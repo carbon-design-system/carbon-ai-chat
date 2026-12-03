@@ -182,13 +182,6 @@ function isRequest(message: unknown): message is MessageRequest<MessageInput> {
 }
 
 /**
- * Indicates if this message was part of a conversation with a live agent.
- */
-function isLiveHumanAgentMessage(message: LocalMessageItem) {
-  return Boolean(message.item.agent_message_type);
-}
-
-/**
  * Indicates if this message contains a message that was part of a conversation with a live agent.
  */
 function hasLiveHumanAgentMessage(message: Message) {
@@ -895,7 +888,6 @@ export {
   renderAsUserDefinedMessage,
   hasServiceDesk,
   hasLiveHumanAgentMessage,
-  isLiveHumanAgentMessage,
   isItemSupportedInResponseBody,
   isCarouselResponseType,
   isResponseWithNestedItems,

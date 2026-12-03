@@ -22,12 +22,10 @@ import {
   MessageResponse,
   MessageResponseTypes,
   MessageState,
-  OnErrorType,
   PageObjectId,
   PublicConfig,
 } from '../../../aiChatEntry';
 import {
-  SEND_ERROR_MESSAGE,
   addChunk,
   allByRole,
   byRole,
@@ -67,9 +65,8 @@ const stopControlShown = () =>
 const sendControlShown = () => byTestId(PageObjectId.INPUT_SEND) !== null;
 
 // @covers instance.messaging.addMessageChunk event.chunk:userDefinedResponse config.onError state.status
-// @covers export.aiChatEntry.OnErrorType
 describeShared('errors during a stream', (makeDriver) => {
-  it('rejects addMessageChunk with a chunk handler’s error, without onError, and keeps the item', async () => {
+  it('logs a chunk handler’s error without failing addMessageChunk or calling onError, and keeps the item', async () => {
     const onError = vi.fn();
     const chat = await makeDriver({ onError });
     const failure = new Error('handler failed');
@@ -79,21 +76,31 @@ describeShared('errors during a stream', (makeDriver) => {
         throw failure;
       },
     });
-    let caught: unknown;
-    await act(async () => {
-      await chat.messaging
-        .addMessageChunk(partialUserDefined('u1', 'ud', { step: 1 }))
-        .catch((error) => {
-          caught = error;
-        });
-    });
-    expect(caught).toBe(failure);
+    const logged = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => undefined);
+    try {
+      await act(async () => {
+        await expect(
+          chat.messaging.addMessageChunk(
+            partialUserDefined('u1', 'ud', { step: 1 })
+          )
+        ).resolves.toBeUndefined();
+      });
+      expect(logged).toHaveBeenCalledWith(
+        expect.stringContaining('"chunk:userDefinedResponse"'),
+        failure
+      );
+    } finally {
+      logged.mockRestore();
+    }
     expect(onError).not.toHaveBeenCalled();
-    expect(chat.status()).toBe('ready');
+    // The chunk was added, so its message is still streaming.
+    expect(chat.status()).toBe('streaming');
     expect(chat.messages().map((message) => message.id)).toEqual(['u1']);
   });
 
-  it('reports a chunk handler error the host rethrows from customSendMessage once, with its message', async () => {
+  it('keeps a chunk handler error out of the send that streams the chunk', async () => {
     const onError = vi.fn();
     const chat = await makeDriver({ onError });
     chat.on({
@@ -102,31 +109,18 @@ describeShared('errors during a stream', (makeDriver) => {
         throw new Error('handler failed');
       },
     });
-    const started = await startSend(chat, 'hello');
-    let chunkError: unknown;
-    await act(async () => {
-      await chat.messaging
-        .addMessageChunk(partialUserDefined('u1', 'ud', { step: 1 }))
-        .catch((error) => {
-          chunkError = error;
-        });
-    });
-    let sendError: unknown;
-    await act(async () => {
-      started.sent.reject(chunkError);
-      await started.done.catch((error) => {
-        sendError = error;
-      });
-    });
-    expect(sendError).toEqual(new Error('handler failed'));
-    expect(onError).toHaveBeenCalledTimes(1);
-    expect(onError).toHaveBeenCalledWith({
-      errorType: OnErrorType.MESSAGE_COMMUNICATION,
-      message: SEND_ERROR_MESSAGE,
-      otherData: 'handler failed',
-      messageID: started.sent.request.id,
-    });
-    expect(chat.status()).toBe('error');
+    const logged = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => undefined);
+    try {
+      const started = await startSend(chat, 'hello');
+      await addChunk(chat, partialUserDefined('u1', 'ud', { step: 1 }));
+      await finishSend(started);
+    } finally {
+      logged.mockRestore();
+    }
+    expect(onError).not.toHaveBeenCalled();
+    expect(chat.status()).not.toBe('error');
   });
 
   it('ignores a chunk for a stream whose send failed', async () => {

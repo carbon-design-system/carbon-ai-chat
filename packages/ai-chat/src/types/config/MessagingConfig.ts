@@ -167,12 +167,17 @@ export interface ChatInstanceMessaging extends ChatSDKInstanceMessaging {
   clearConversation: () => Promise<void>;
 
   /**
-   * Inserts the given messages into the chat window as part of the chat history. This will fire the history:begin
-   * and history:end events. These messages fire no "pre:receive" or "receive" events.
+   * Inserts the given messages into the chat window as part of the chat history. This fires
+   * {@link BusEventType.HISTORY_PRE_LOAD}, where handlers can edit the messages or cancel, then
+   * {@link BusEventType.HISTORY_LOAD} once the messages are in the conversation. These messages fire no
+   * "pre:receive" or "receive" events.
    *
-   * The chat writes its defaults onto each item's message, including a generated `id` when it has none, and then
-   * freezes it, so don't change the object afterward. If a message is already frozen, the chat copies it first and
-   * stores the copy.
+   * Resolves with nothing added when a `history:pre:load` handler cancels. Rejects with the value a handler throws,
+   * or with a `TypeError` when a handler changes a message's `id`.
+   *
+   * The chat writes its defaults onto each item's message, including a generated `id` when it has none. If a message
+   * is already frozen, the chat copies it first. The chat stores copies, so a later change to your objects doesn't
+   * reach the conversation.
    */
   insertHistory: (messages: HistoryItem[]) => Promise<void>;
 

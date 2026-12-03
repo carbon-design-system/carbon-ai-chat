@@ -82,7 +82,7 @@ describe('public legacy receive lifecycle', () => {
     }
   });
 
-  it('resolves receive before a held item callback and keeps a newer response active after the old reveal finishes', async () => {
+  it('shows every item without waiting for a held item callback, and keeps a newer response active', async () => {
     const entered = deferred();
     const release = deferred();
     const mount = await contractChat({
@@ -113,6 +113,10 @@ describe('public legacy receive lifecycle', () => {
       });
       await bounded(entered.promise, 'Actual item callback entry');
       await bounded(receipt, 'Legacy receipt while callback is held');
+      // The chat doesn't wait for the held callback, so the later item shows now.
+      await waitFor(() =>
+        expect(mainPanelText()).toContain('Later item from older response')
+      );
       const accepted = mount.instance.state.get();
       expect(
         accepted.messages.find(({ id }) => id === 'older-reveal')
@@ -130,7 +134,6 @@ describe('public legacy receive lifecycle', () => {
           ],
         },
       });
-      expect(mainPanelText()).not.toContain('Later item from older response');
       await act(() =>
         mount.instance.messaging.addMessage(
           textResponse('Newest response', 'newer-response')
@@ -144,9 +147,7 @@ describe('public legacy receive lifecycle', () => {
       await act(async () => {
         release.resolve();
       });
-      await waitFor(() =>
-        expect(mainPanelText()).toContain('Later item from older response')
-      );
+      expect(mainPanelText()).toContain('Later item from older response');
       expect(mount.instance.state.get().activeResponseId).toBe(
         'newer-response'
       );

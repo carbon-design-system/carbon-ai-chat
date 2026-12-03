@@ -193,7 +193,6 @@ describe('the scans for one streamed upsert', () => {
     expect(Object.keys(short).sort()).toEqual(
       [
         'error state',
-        'event capture',
         'fan-out',
         'orphans',
         'previous items',

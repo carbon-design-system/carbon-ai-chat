@@ -19,7 +19,7 @@ import './explainability-popover-example';
 
 import {
   BusEvent,
-  BusEventHistoryBegin,
+  BusEventHistoryPreLoad,
   BusEventMessageItemCustom,
   BusEventPreReceive,
   BusEventType,
@@ -339,7 +339,7 @@ export class DemoApp extends LitElement {
       handler: this.customFooterHandler,
     });
     // With the slots shown, replies get a footer slot before the chat reads them: live ones on pre:receive, restored
-    // ones on history:begin, which never passes through pre:receive.
+    // ones on history:pre:load, which never passes through pre:receive.
     this.instance.on({
       type: BusEventType.PRE_RECEIVE,
       handler: (event: BusEvent) => {
@@ -349,10 +349,10 @@ export class DemoApp extends LitElement {
       },
     });
     this.instance.on({
-      type: BusEventType.HISTORY_BEGIN,
+      type: BusEventType.HISTORY_PRE_LOAD,
       handler: (event: BusEvent) => {
         if (this.settings.writeableElements === 'true') {
-          (event as BusEventHistoryBegin).messages.forEach(
+          (event as BusEventHistoryPreLoad).messages.forEach(
             addCustomFooterSlots
           );
         }

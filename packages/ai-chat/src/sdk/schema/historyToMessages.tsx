@@ -11,6 +11,7 @@
  * This file takes history store data and transforms it to the schema we use in the Redux messages array.
  */
 
+import cloneDeep from 'lodash-es/cloneDeep.js';
 import { ServiceManager } from '../services/ServiceManager';
 import { DEFAULT_CHAT_MESSAGES_STATE } from '../store/reducerUtils';
 import {
@@ -25,7 +26,7 @@ import ObjectMap from '../../types/utilities/ObjectMap';
 import { HistoryItem, HistoryNote } from '../../types/messaging/History';
 import { FileStatusValue } from '../utils/constants';
 import { findLast } from '../utils/lang/arrayUtils';
-import { deepFreeze } from '../utils/lang/objectUtils';
+import { deepFreezeCopy } from '../utils/lang/objectUtils';
 import {
   addDefaultsToMessage,
   isDateResponseType,
@@ -56,7 +57,7 @@ import {
   SingleOption,
 } from '../../types/messaging/Messages';
 import {
-  BusEventHistoryBegin,
+  BusEventHistoryPreLoad,
   BusEventType,
 } from '../../types/events/eventBusTypes';
 
@@ -65,6 +66,11 @@ interface LoadedHistory {
    * The state of the messages fetched from session history.
    */
   messageHistory: AppStateMessages;
+
+  /**
+   * The restored messages, oldest first, as `history:pre:load` left them. Each is a frozen copy the chat owns.
+   */
+  messages: readonly Message[];
 
   /**
    * The latest channel transfer to an agent response in the conversation history.
@@ -185,6 +191,7 @@ async function notesToLoadedHistory(
       latestTransferToHumanAgentResponse: null,
       latestPanelLocalMessageItem: null,
       optionsSelected: {},
+      messages: [],
     },
     latestMessageResponsePanelID: null,
   };
@@ -275,14 +282,6 @@ async function notesToMessages(
       // a 3rd strike from suggestions.
       allMessages.splice(index, 1);
       delete allMessagesByID[message.id];
-    } else {
-      localMessagesByOriginalMessageID[message.id] = [];
-
-      if (isResponse(message) && message.request_id) {
-        responsesByRequestID[message.request_id] = message;
-      } else if (isRequest(message) && message.history.related_message_id) {
-        relatedMessageByID[message.history.related_message_id] = message;
-      }
     }
   }
 
@@ -291,24 +290,53 @@ async function notesToMessages(
     return;
   }
 
-  // Freeze the array so the listeners can't mess with it.
-  Object.freeze(allMessages);
-
-  // Fire the event that says we're loading from history. The messages are allowed to be modified at this point.
-  const beginEvent: BusEventHistoryBegin = {
-    type: BusEventType.HISTORY_BEGIN,
-    messages: allMessages,
+  // Handlers edit copies, so their edits never reach the objects the host passed in. The list itself is frozen.
+  const originals = allMessages.slice();
+  const preLoadEvent: BusEventHistoryPreLoad = {
+    type: BusEventType.HISTORY_PRE_LOAD,
+    messages: Object.freeze(originals.map((message) => cloneDeep(message))),
   };
-  await serviceManager.eventBus.fire(beginEvent, serviceManager.instance);
-
-  // The message is not allowed to be modified so freeze it.
-  allMessages.forEach(deepFreeze);
-
-  // Fire the event that says we're done loading from history.
-  await serviceManager.eventBus.fire(
-    { type: BusEventType.HISTORY_END, messages: allMessages },
+  const outcome = await serviceManager.eventBus.gate(
+    preLoadEvent,
     serviceManager.instance
   );
+  if (outcome.kind === 'failed') {
+    throw outcome.error;
+  }
+  if (outcome.kind === 'canceled') {
+    // No messages makes the load act as if no history came back.
+    allMessages.length = 0;
+    return;
+  }
+
+  preLoadEvent.messages.forEach((copy, index) => {
+    const { id } = originals[index];
+    if (!copy.id) {
+      copy.id = id;
+    } else if (copy.id !== id) {
+      throw new TypeError(
+        `A ${BusEventType.HISTORY_PRE_LOAD} handler changed the message id from "${id}" to "${copy.id}".`
+      );
+    }
+  });
+
+  // Adopt the edited copies. Values a copy still shares with the host's message, such as functions, stay unfrozen.
+  preLoadEvent.messages.forEach((copy, index) => {
+    deepFreezeCopy(copy, originals[index]);
+    allMessages[index] = copy;
+    allMessagesByID[copy.id] = copy;
+  });
+  loadingState.loadedHistory.messages = preLoadEvent.messages;
+
+  allMessages.forEach((message) => {
+    localMessagesByOriginalMessageID[message.id] = [];
+
+    if (isResponse(message) && message.request_id) {
+      responsesByRequestID[message.request_id] = message;
+    } else if (isRequest(message) && message.history.related_message_id) {
+      relatedMessageByID[message.history.related_message_id] = message;
+    }
+  });
 }
 
 /**

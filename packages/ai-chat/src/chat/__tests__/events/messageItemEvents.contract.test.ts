@@ -15,6 +15,7 @@ import {
   BusEventCustomRequestFooterSlot,
   BusEventFeedback,
   BusEventMessageItemCustom,
+  BusEventPreFeedback,
   BusEventPreSend,
   BusEventType,
   ButtonItemType,
@@ -24,6 +25,7 @@ import {
   MessageRequest,
   MessageResponse,
   MessageResponseTypes,
+  MessageState,
   PublicConfig,
   ViewType,
 } from '../../../aiChatEntry';
@@ -39,6 +41,7 @@ import {
   flatParent,
   finishSend,
   instanceSender,
+  pause,
   recordEvents,
   responseOf,
   roleOf,
@@ -380,6 +383,327 @@ describe('feedback events', () => {
   });
 });
 
+/** Waits a moment of real time, outside `act`, for a handler that awaits before it decides. */
+const handlerDelay = () =>
+  new Promise<void>((resolve) => {
+    setTimeout(resolve, 10);
+  });
+
+/** Records `pre:feedback` and `feedback`, in order. */
+function feedbackGateEvents(instance: ChatInstance) {
+  return recordEvents(instance, [
+    BusEventType.PRE_FEEDBACK,
+    BusEventType.FEEDBACK,
+  ]);
+}
+
+// @covers event.pre:feedback event.feedback
+describe('pre:feedback', () => {
+  contractSetup();
+  const handlerErrors = handlerErrorLog();
+
+  it.each([
+    {
+      interaction: FeedbackInteractionType.SUBMITTED,
+      options: { show_positive_details: false },
+    },
+    { interaction: FeedbackInteractionType.DETAILS_OPENED, options: {} },
+  ])(
+    'fires before feedback for $interaction, with the interaction it gates',
+    async ({ interaction, options }) => {
+      const { instance } = await openChat();
+      await addFeedbackResponse(instance, feedbackItem(options));
+      const events = feedbackGateEvents(instance);
+      await click(byRole('button', STRINGS.feedback_positiveLabel));
+      await waitFor(() =>
+        expect(events.types()).toEqual(['pre:feedback', 'feedback'])
+      );
+      const [pre] = events.of<BusEventPreFeedback>(BusEventType.PRE_FEEDBACK);
+      expect(pre.interactionType).toBe(interaction);
+      expect(pre.isPositive).toBe(true);
+      expect(pre.message.id).toBe('r1');
+      expect(Object.isFrozen(pre.message)).toBe(true);
+      expect(Object.isFrozen(pre.messageItem)).toBe(true);
+    }
+  );
+
+  it('fires only feedback when the details popup closes, so a handler cannot keep it open', async () => {
+    const { instance } = await openChat();
+    await addFeedbackResponse(instance, feedbackItem());
+    instance.on({
+      type: BusEventType.PRE_FEEDBACK,
+      handler: (event: BusEventPreFeedback) => {
+        if (event.interactionType !== FeedbackInteractionType.DETAILS_OPENED) {
+          event.cancel = true;
+        }
+      },
+    });
+    await click(byRole('button', STRINGS.feedback_negativeLabel));
+    await waitFor(() =>
+      expect(ariaOf(STRINGS.feedback_negativeLabel, 'aria-expanded')).toEqual([
+        'true',
+      ])
+    );
+    const events = feedbackGateEvents(instance);
+    await click(byRole('button', STRINGS.feedback_negativeLabel));
+    await waitFor(() =>
+      expect(ariaOf(STRINGS.feedback_negativeLabel, 'aria-expanded')).toEqual([
+        'false',
+      ])
+    );
+    expect(events.types()).toEqual(['feedback']);
+    expect(
+      feedbackEvents(events).map((event) => event.interactionType)
+    ).toEqual([FeedbackInteractionType.DETAILS_CLOSED]);
+  });
+
+  it('saves the text and categories a handler sets after an await, and keeps the other fields read-only', async () => {
+    const { instance } = await openChat();
+    await addFeedbackResponse(
+      instance,
+      feedbackItem({ categories: { positive: ['Fast'], negative: ['Slow'] } })
+    );
+    const readOnlyErrors: unknown[] = [];
+    instance.on({
+      type: BusEventType.PRE_FEEDBACK,
+      handler: async (event: BusEventPreFeedback) => {
+        if (event.interactionType !== FeedbackInteractionType.SUBMITTED) {
+          return;
+        }
+        await handlerDelay();
+        event.text = `${event.text} (reviewed)`;
+        event.categories = [...event.categories, 'Checked'];
+        for (const edit of [
+          () => {
+            (event as { isPositive: boolean }).isPositive = false;
+          },
+          () => {
+            (event as { interactionType: string }).interactionType =
+              FeedbackInteractionType.DETAILS_CLOSED;
+          },
+        ]) {
+          try {
+            edit();
+          } catch (error) {
+            readOnlyErrors.push(error);
+          }
+        }
+      },
+    });
+    const events = feedbackGateEvents(instance);
+    await click(byRole('button', STRINGS.feedback_positiveLabel));
+    await waitFor(() =>
+      expect(ariaOf(STRINGS.feedback_positiveLabel, 'aria-expanded')).toEqual([
+        'true',
+      ])
+    );
+    await click(byRole('button', 'Fast'));
+    await act(async () => {
+      fireEvent.input(inFormWith('textbox', PLACEHOLDER, 'Fast'), {
+        target: { value: 'Nice' },
+      });
+    });
+    await click(inFormWith('button', STRINGS.feedback_submitLabel, 'Fast'));
+    await waitFor(() =>
+      expect(storedResponse(instance, 'r1').history?.feedback).toEqual({
+        'fb-1': {
+          is_positive: true,
+          text: 'Nice (reviewed)',
+          categories: ['Fast', 'Checked'],
+        },
+      })
+    );
+    expect(readOnlyErrors).toHaveLength(2);
+    readOnlyErrors.forEach((error) => expect(error).toBeInstanceOf(TypeError));
+    const submitted = feedbackEvents(events).find(
+      (event) => event.interactionType === FeedbackInteractionType.SUBMITTED
+    );
+    expect(summary(submitted)).toEqual({
+      interactionType: FeedbackInteractionType.SUBMITTED,
+      isPositive: true,
+      text: 'Nice (reviewed)',
+      categories: ['Fast', 'Checked'],
+    });
+  });
+
+  it.each(['cancels', 'throws'])(
+    'saves nothing, leaves the buttons as they were, and fires no feedback when a handler %s after an await',
+    async (outcome) => {
+      const { instance } = await openChat();
+      await addFeedbackResponse(
+        instance,
+        feedbackItem({ show_positive_details: false })
+      );
+      const failure = new Error('feedback check failed');
+      let calls = 0;
+      handlerErrors.watch();
+      const events = feedbackGateEvents(instance);
+      instance.on({
+        type: BusEventType.PRE_FEEDBACK,
+        handler: async (event: BusEventPreFeedback) => {
+          calls += 1;
+          await handlerDelay();
+          if (outcome === 'throws') {
+            throw failure;
+          }
+          event.cancel = true;
+        },
+      });
+      await click(byRole('button', STRINGS.feedback_positiveLabel));
+      await waitFor(() => expect(calls).toBe(1));
+      await pause(100);
+      expect(events.types()).toEqual(['pre:feedback']);
+      expect(storedResponse(instance, 'r1').history?.feedback).toBeUndefined();
+      expect(ariaOf(STRINGS.feedback_positiveLabel, 'aria-pressed')).toEqual(
+        []
+      );
+      if (outcome === 'throws') {
+        await handlerErrors.expectLogged(BusEventType.PRE_FEEDBACK, failure);
+        expect(
+          vi
+            .mocked(console.error)
+            .mock.calls.filter((call) => call.includes(failure))
+        ).toHaveLength(1);
+      }
+      // The buttons still work: the next click asks again.
+      await click(byRole('button', STRINGS.feedback_positiveLabel));
+      await waitFor(() => expect(calls).toBe(2));
+    }
+  );
+
+  it('keeps the details popup closed when a handler cancels the open, and open with the form when it cancels the submission', async () => {
+    const { instance } = await openChat();
+    await addFeedbackResponse(
+      instance,
+      feedbackItem({ categories: { positive: ['Fast'], negative: ['Slow'] } })
+    );
+    let cancelNext = true;
+    instance.on({
+      type: BusEventType.PRE_FEEDBACK,
+      handler: async (event: BusEventPreFeedback) => {
+        await handlerDelay();
+        if (cancelNext) {
+          event.cancel = true;
+        }
+      },
+    });
+    const events = feedbackGateEvents(instance);
+    await click(byRole('button', STRINGS.feedback_positiveLabel));
+    await waitFor(() => expect(events.types()).toEqual(['pre:feedback']));
+    await pause(100);
+    expect(ariaOf(STRINGS.feedback_positiveLabel, 'aria-expanded')).toEqual([
+      'false',
+    ]);
+
+    cancelNext = false;
+    await click(byRole('button', STRINGS.feedback_positiveLabel));
+    await waitFor(() =>
+      expect(ariaOf(STRINGS.feedback_positiveLabel, 'aria-expanded')).toEqual([
+        'true',
+      ])
+    );
+    cancelNext = true;
+    events.clear();
+    await click(byRole('button', 'Fast'));
+    await click(inFormWith('button', STRINGS.feedback_submitLabel, 'Fast'));
+    await waitFor(() => expect(events.types()).toEqual(['pre:feedback']));
+    await pause(100);
+    expect(events.types()).toEqual(['pre:feedback']);
+    expect(ariaOf(STRINGS.feedback_positiveLabel, 'aria-expanded')).toEqual([
+      'true',
+    ]);
+    expect(storedResponse(instance, 'r1').history?.feedback).toBeUndefined();
+  });
+
+  it('saves nothing from a submission whose handler is still running when the popup closes', async () => {
+    const { instance } = await openChat();
+    await addFeedbackResponse(
+      instance,
+      feedbackItem({ categories: { positive: ['Fast'], negative: ['Slow'] } })
+    );
+    let releaseSubmit: () => void;
+    const held = new Promise<void>((resolve) => {
+      releaseSubmit = resolve;
+    });
+    // Recorded first: the held handler holds the handlers after it.
+    const events = feedbackGateEvents(instance);
+    instance.on({
+      type: BusEventType.PRE_FEEDBACK,
+      handler: async (event: BusEventPreFeedback) => {
+        if (event.interactionType === FeedbackInteractionType.SUBMITTED) {
+          await held;
+        }
+      },
+    });
+    await click(byRole('button', STRINGS.feedback_positiveLabel));
+    await waitFor(() =>
+      expect(ariaOf(STRINGS.feedback_positiveLabel, 'aria-expanded')).toEqual([
+        'true',
+      ])
+    );
+    await click(inFormWith('button', STRINGS.feedback_submitLabel, 'Fast'));
+    await waitFor(() =>
+      expect(events.types()).toEqual([
+        'pre:feedback',
+        'feedback',
+        'pre:feedback',
+      ])
+    );
+    await click(byRole('button', STRINGS.feedback_positiveLabel));
+    await waitFor(() =>
+      expect(ariaOf(STRINGS.feedback_positiveLabel, 'aria-expanded')).toEqual([
+        'false',
+      ])
+    );
+    await act(async () => {
+      releaseSubmit();
+      await handlerDelay();
+    });
+    expect(
+      feedbackEvents(events).map((event) => event.interactionType)
+    ).toEqual([
+      FeedbackInteractionType.DETAILS_OPENED,
+      FeedbackInteractionType.DETAILS_CLOSED,
+    ]);
+    expect(storedResponse(instance, 'r1').history?.feedback).toBeUndefined();
+  });
+
+  it('ignores edits to the feedback notice: the saved values stay as submitted', async () => {
+    const { instance } = await openChat();
+    await addFeedbackResponse(
+      instance,
+      feedbackItem({ show_positive_details: false })
+    );
+    const editErrors: unknown[] = [];
+    instance.on({
+      type: BusEventType.FEEDBACK,
+      handler: (event: BusEventFeedback) => {
+        expect(Object.isFrozen(event)).toBe(true);
+        for (const edit of [
+          () => {
+            event.isPositive = false;
+          },
+          () => {
+            event.text = 'Edited in the notice';
+          },
+        ]) {
+          try {
+            edit();
+          } catch (error) {
+            editErrors.push(error);
+          }
+        }
+      },
+    });
+    await click(byRole('button', STRINGS.feedback_positiveLabel));
+    await waitFor(() => expect(editErrors).toHaveLength(2));
+    editErrors.forEach((error) => expect(error).toBeInstanceOf(TypeError));
+    expect(storedResponse(instance, 'r1').history?.feedback).toEqual({
+      'fb-1': { is_positive: true },
+    });
+  });
+});
+
 /** A button that fires `messageItemCustom` when clicked. */
 function customEventButton(label: string): GenericItem {
   return {
@@ -442,6 +766,44 @@ describe('custom event buttons', () => {
     expect(event.fullMessage.id).toBe('r1');
     expect(event.fullMessage.output.generic).toEqual(generic);
     expect(backend.requests).toHaveLength(0);
+  });
+
+  it('gives frozen values a handler cannot change, for a button in an upserted message', async () => {
+    const { instance } = await openChat();
+    await act(() =>
+      instance.messaging.upsertMessage('r1', MessageState.COMPLETE, () =>
+        responseOf('r1', [customEventButton('Contract custom')])
+      )
+    );
+    await waitFor(() =>
+      expect(allByRole('button', 'Contract custom')).toHaveLength(1)
+    );
+    const editErrors: unknown[] = [];
+    instance.on({
+      type: BusEventType.MESSAGE_ITEM_CUSTOM,
+      handler: (event: BusEventMessageItemCustom) => {
+        for (const edit of [
+          () => {
+            event.messageItem.label = 'Edited label';
+          },
+          () => {
+            event.fullMessage.output.generic = [];
+          },
+        ]) {
+          try {
+            edit();
+          } catch (error) {
+            editErrors.push(error);
+          }
+        }
+      },
+    });
+    await click(byRole('button', 'Contract custom'));
+    expect(editErrors).toHaveLength(2);
+    editErrors.forEach((error) => expect(error).toBeInstanceOf(TypeError));
+    expect(storedResponse(instance, 'r1').output.generic).toMatchObject([
+      { label: 'Contract custom' },
+    ]);
   });
 
   it('fires once per click, and the button stays enabled', async () => {

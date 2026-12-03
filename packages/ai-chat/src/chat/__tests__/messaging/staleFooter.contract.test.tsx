@@ -65,7 +65,7 @@ function footerResponse(id: string, text: string) {
 describe('public stale footer callbacks', () => {
   contractSetup();
 
-  it('preserves a restarted footer rejection without restoring its late edits and accepts a current footer', async () => {
+  it("doesn't wait for a held footer callback, and keeps its late edit and rejection out after a restart", async () => {
     const mount = await contractChat({
       openChatByDefault: true,
       messaging: { skipWelcome: true },
@@ -74,6 +74,7 @@ describe('public stale footer callbacks', () => {
     const release = gate();
     const failure = new Error('Held footer rejected after restart');
     const receives: string[] = [];
+    const editErrors: unknown[] = [];
     const footer = {
       type: BusEventType.CUSTOM_FOOTER_SLOT,
       handler: async (event: BusEventCustomFooterSlot) => {
@@ -83,13 +84,21 @@ describe('public stale footer callbacks', () => {
         ) {
           throw new Error('Expected the public text footer item');
         }
+        const { messageItem } = event.data;
+        const edit = (text: string) => {
+          try {
+            messageItem.text = text;
+          } catch (error) {
+            editErrors.push(error);
+          }
+        };
         if (event.data.message.id === 'held-footer') {
           entered.resolve();
           await release.promise;
-          event.data.messageItem.text = 'Late footer edit';
+          edit('Late footer edit');
           throw failure;
         }
-        event.data.messageItem.text = 'Current footer accepted';
+        edit('Current footer edit');
       },
     };
     const receive = {
@@ -99,10 +108,10 @@ describe('public stale footer callbacks', () => {
       },
     };
     mount.instance.on([footer, receive]);
+    const logged = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => undefined);
     const owned: Promise<unknown>[] = [];
-    let settled = false;
-    let observed = Promise.resolve();
-    let rejected = Promise.resolve();
     try {
       await act(async () => {
         const pending = mount.instance.messaging.upsertMessage(
@@ -110,27 +119,11 @@ describe('public stale footer callbacks', () => {
           MessageState.COMPLETE,
           () => footerResponse('held-footer', 'Before held footer')
         );
-        observed = pending.then(
-          () => {
-            settled = true;
-          },
-          () => {
-            settled = true;
-          }
-        );
-        rejected = expect(pending).rejects.toBe(failure);
-        void rejected.catch((): void => undefined);
-        owned.push(pending, observed, rejected);
+        owned.push(pending);
+        await bounded(pending, 'Write beside the held footer');
       });
       await bounded(entered.promise, 'Held footer entry');
-      expect(settled).toBe(false);
-      expect(
-        mount.instance.state
-          .get()
-          .messages.find(({ id }) => id === 'held-footer')
-      ).toMatchObject({
-        output: { generic: [{ text: 'Before held footer' }] },
-      });
+      expect(receives).toEqual(['held-footer']);
       await act(async () => {
         const restart = mount.instance.messaging.restartConversation();
         owned.push(restart);
@@ -147,24 +140,21 @@ describe('public stale footer callbacks', () => {
       await waitFor(() =>
         expect(mainPanelText()).toContain('Current text barrier')
       );
-      expect(
-        mount.instance.state
-          .get()
-          .messages.some(({ id }) => id === 'held-footer')
-      ).toBe(false);
       await act(async () => {
         release.resolve();
-        await bounded(rejected, 'Original held footer rejection');
-        await bounded(observed, 'Held footer settlement');
       });
-      expect(settled).toBe(true);
+      await waitFor(() =>
+        expect(logged).toHaveBeenCalledWith(
+          expect.stringContaining('"customFooterSlot"'),
+          failure
+        )
+      );
       expect(
         mount.instance.state
           .get()
           .messages.some(({ id }) => id === 'held-footer')
       ).toBe(false);
       expect(mainPanelText()).not.toContain('Late footer edit');
-      expect(receives).toEqual(['current-barrier']);
       await act(async () => {
         const current = mount.instance.messaging.upsertMessage(
           'current-footer',
@@ -175,18 +165,19 @@ describe('public stale footer callbacks', () => {
         await bounded(current, 'Current footer write');
       });
       await waitFor(() =>
-        expect(mainPanelText()).toContain('Current footer accepted')
+        expect(mainPanelText()).toContain('Before current footer')
       );
-      expect(
-        mount.instance.state
-          .get()
-          .messages.find(({ id }) => id === 'current-footer')
-      ).toMatchObject({
-        output: { generic: [{ text: 'Current footer accepted' }] },
-      });
-      expect(receives).toEqual(['current-barrier', 'current-footer']);
+      expect(mainPanelText()).not.toContain('Current footer edit');
+      expect(editErrors).toHaveLength(2);
+      editErrors.forEach((error) => expect(error).toBeInstanceOf(TypeError));
+      expect(receives).toEqual([
+        'held-footer',
+        'current-barrier',
+        'current-footer',
+      ]);
     } finally {
       release.resolve();
+      logged.mockRestore();
       try {
         await act(async () => {
           await bounded(Promise.allSettled(owned), 'Owned footer cleanup');

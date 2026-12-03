@@ -9,7 +9,7 @@
 
 import { act, waitFor } from '@testing-library/react';
 import {
-  BusEventHistoryEnd,
+  BusEventHistoryLoad,
   BusEventType,
   BusEventUserDefinedResponse,
   GenericItem,
@@ -58,11 +58,11 @@ describe('history reasoning callback ownership', () => {
   contractSetup();
 
   it.each(['upsert', 'startup'])(
-    'commits writable duplicate reasoning edits after %s while retaining older snapshots',
+    'ignores reasoning edits a userDefinedResponse handler tries after %s, and keeps older snapshots',
     async (origin) => {
       const first = response(['first']);
       const initialReadonly: boolean[] = [];
-      let edits = 0;
+      const editErrors: unknown[] = [];
       const { instance } = await contractChat({
         openChatByDefault: true,
         messaging: {
@@ -81,10 +81,16 @@ describe('history reasoning callback ownership', () => {
                 initialReadonly.push(Object.isFrozen(event.data.fullMessage));
               }
               if (event.data.message.user_defined.value === 'append') {
-                expect(Object.isFrozen(event.data.fullMessage)).toBe(false);
-                event.data.message.user_defined.value = 'edited';
-                event.data.fullMessage.context = { callback: 'edited' };
-                edits += 1;
+                try {
+                  event.data.message.user_defined.value = 'edited';
+                } catch (error) {
+                  editErrors.push(error);
+                }
+                try {
+                  event.data.fullMessage.context = { callback: 'edited' };
+                } catch (error) {
+                  editErrors.push(error);
+                }
               }
             },
           });
@@ -100,25 +106,24 @@ describe('history reasoning callback ownership', () => {
         );
       }
       await waitFor(() => expect(initialReadonly.length).toBeGreaterThan(0));
-      expect(
-        initialReadonly.every((value) => value === (origin === 'startup'))
-      ).toBe(true);
+      expect(initialReadonly.every(Boolean)).toBe(true);
       const before = instance.getState();
       const inserted = response(['replacement first', 'append']);
       await act(() =>
         instance.messaging.insertHistory([{ message: inserted, time: TIME }])
       );
-      await waitFor(() => {
-        expect(edits).toBeGreaterThan(0);
-        expect(
-          reasoningValues(
-            instance.getState().messages.find(({ id }) => id === ID)
-          )
-        ).toEqual(['replacement first', 'edited']);
-      });
+      await waitFor(() => expect(editErrors.length).toBeGreaterThan(0));
+      expect(editErrors.every((error) => error instanceof TypeError)).toBe(
+        true
+      );
+      expect(
+        reasoningValues(
+          instance.getState().messages.find(({ id }) => id === ID)
+        )
+      ).toEqual(['replacement first', 'append']);
       expect(
         instance.getState().messages.find(({ id }) => id === ID).context
-      ).toEqual({ callback: 'edited' });
+      ).toBeUndefined();
       expect(
         reasoningValues(before.messages.find(({ id }) => id === ID))
       ).toEqual(['first']);
@@ -130,29 +135,29 @@ describe('history reasoning callback ownership', () => {
     }
   );
 
-  it('keeps fresh history events readonly while committing writable rendered reasoning edits', async () => {
+  it('keeps fresh history events and rendered reasoning items read-only', async () => {
     let ordinary = 0;
-    let end = 0;
+    let reasoning = 0;
+    let load = 0;
     const { instance } = await contractChat({
       messaging: { skipWelcome: true },
       onBeforeRender: (handed) => {
         handed.on({
-          type: BusEventType.HISTORY_END,
-          handler: (event: BusEventHistoryEnd) => {
+          type: BusEventType.HISTORY_LOAD,
+          handler: (event: BusEventHistoryLoad) => {
             expect(Object.isFrozen(event.messages[0])).toBe(true);
-            end += 1;
+            load += 1;
           },
         });
         handed.on({
           type: BusEventType.USER_DEFINED_RESPONSE,
           handler: (event: BusEventUserDefinedResponse) => {
+            expect(Object.isFrozen(event.data.fullMessage)).toBe(true);
+            expect(Object.isFrozen(event.data.message)).toBe(true);
             if (event.data.message.user_defined.ordinary) {
-              expect(Object.isFrozen(event.data.fullMessage)).toBe(true);
-              expect(Object.isFrozen(event.data.message)).toBe(true);
               ordinary += 1;
             } else {
-              expect(Object.isFrozen(event.data.message)).toBe(false);
-              event.data.message.user_defined.value = 'fresh edited';
+              reasoning += 1;
             }
           },
         });
@@ -170,15 +175,12 @@ describe('history reasoning callback ownership', () => {
     await act(() =>
       instance.messaging.insertHistory([{ message: inserted, time: TIME }])
     );
-    await waitFor(() =>
-      expect(
-        reasoningValues(
-          instance.getState().messages.find(({ id }) => id === ID)
-        )
-      ).toEqual(['fresh edited'])
-    );
+    await waitFor(() => expect(reasoning).toBeGreaterThan(0));
+    expect(
+      reasoningValues(instance.getState().messages.find(({ id }) => id === ID))
+    ).toEqual(['fresh']);
     expect(ordinary).toBeGreaterThan(0);
-    expect(end).toBe(1);
+    expect(load).toBe(1);
     expect(reasoningValues(inserted)).toEqual(['fresh']);
   });
 

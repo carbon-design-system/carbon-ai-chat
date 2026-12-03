@@ -13,8 +13,8 @@ exports[`reports every type and field the SDK entry reaches 1`] = `
   USER_DEFINED_RESPONSE = 'userDefinedResponse'
   CUSTOM_FOOTER_SLOT = 'customFooterSlot'
   CUSTOM_REQUEST_FOOTER_SLOT = 'customRequestFooterSlot'
-  HISTORY_BEGIN = 'history:begin'
-  HISTORY_END = 'history:end'
+  HISTORY_PRE_LOAD = 'history:pre:load'
+  HISTORY_LOAD = 'history:load'
   HISTORY_PANEL_NEW_CHAT = 'history:newChat'
   HISTORY_PANEL_PRE_OPEN = 'historyPanel:pre:open'
   PRE_RESTART_CONVERSATION = 'pre:restartConversation'
@@ -37,6 +37,7 @@ exports[`reports every type and field the SDK entry reaches 1`] = `
   HUMAN_AGENT_END_CHAT = 'human_agent:endChat'
   HUMAN_AGENT_ARE_ANY_AGENTS_ONLINE = 'human_agent:areAnyAgentsOnline'
   CHUNK_USER_DEFINED_RESPONSE = 'chunk:userDefinedResponse'
+  PRE_FEEDBACK = 'pre:feedback'
   FEEDBACK = 'feedback'
   STOP_STREAMING = 'stopStreaming'
   STATE_CHANGE = 'state:change'
@@ -758,7 +759,7 @@ type CardItem (src/types/messaging/Messages.ts)
   = BaseGenericItem<TUserDefinedType> & WithBodyAndFooter & WithWidthOptions
 
 type ChatSDKEventType (src/types/instance/ChatSDKInstance.ts)
-  = BusEventType.PRE_SEND | BusEventType.SEND | BusEventType.PRE_RECEIVE | BusEventType.RECEIVE | BusEventType.USER_DEFINED_RESPONSE | BusEventType.STOP_STREAMING | BusEventType.HISTORY_BEGIN | BusEventType.HISTORY_END | BusEventType.PRE_RESTART_CONVERSATION | BusEventType.RESTART_CONVERSATION | BusEventType.HUMAN_AGENT_PRE_RECEIVE | BusEventType.HUMAN_AGENT_RECEIVE | BusEventType.HUMAN_AGENT_PRE_SEND | BusEventType.HUMAN_AGENT_SEND | BusEventType.HUMAN_AGENT_PRE_START_CHAT | BusEventType.HUMAN_AGENT_PRE_END_CHAT | BusEventType.HUMAN_AGENT_END_CHAT | BusEventType.HUMAN_AGENT_ARE_ANY_AGENTS_ONLINE
+  = BusEventType.PRE_SEND | BusEventType.SEND | BusEventType.PRE_RECEIVE | BusEventType.RECEIVE | BusEventType.USER_DEFINED_RESPONSE | BusEventType.STOP_STREAMING | BusEventType.HISTORY_PRE_LOAD | BusEventType.HISTORY_LOAD | BusEventType.PRE_RESTART_CONVERSATION | BusEventType.RESTART_CONVERSATION | BusEventType.HUMAN_AGENT_PRE_RECEIVE | BusEventType.HUMAN_AGENT_RECEIVE | BusEventType.HUMAN_AGENT_PRE_SEND | BusEventType.HUMAN_AGENT_SEND | BusEventType.HUMAN_AGENT_PRE_START_CHAT | BusEventType.HUMAN_AGENT_PRE_END_CHAT | BusEventType.HUMAN_AGENT_END_CHAT | BusEventType.HUMAN_AGENT_ARE_ANY_AGENTS_ONLINE
 
 type ChatSDKHandlers (src/types/instance/ChatSDKInstance.ts)
   = TypeAndHandler<ChatSDKInstance, ChatSDKEventType> | TypeAndHandler<ChatSDKInstance, ChatSDKEventType>[]
