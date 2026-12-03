@@ -32,9 +32,10 @@ jobs:
           MEND_CLI_BUILD: 26.10.2.6 # 26.10.2-hf2
           MEND_CLI_SHA256: 1fe73c4cec9af6754dfd9abf4c950ffb76a8f1b965df84e4902e51fc847f881f
         run: |
-          curl -fsSL "https://downloads.mend.io/production/unified/${MEND_CLI_BUILD}/linux_amd64/mend" -o mend
-          echo "${MEND_CLI_SHA256}  mend" | sha256sum -c -
-          sudo install -m 0755 mend /usr/local/bin/mend
+          # Download outside the checkout, so the binary isn't in the tree being scanned.
+          curl -fsSL "https://downloads.mend.io/production/unified/${MEND_CLI_BUILD}/linux_amd64/mend" -o "${RUNNER_TEMP}/mend"
+          echo "${MEND_CLI_SHA256}  ${RUNNER_TEMP}/mend" | sha256sum -c -
+          sudo install -m 0755 "${RUNNER_TEMP}/mend" /usr/local/bin/mend
 
       - name: Run Mend scan
         env:
@@ -46,9 +47,9 @@ jobs:
           # A successful scan lists each vulnerable package and version, and this
           # repo's logs are public, so print only the counts. A failed scan prints
           # everything, because that output is an error rather than findings.
-          if mend dep --non-interactive -s "${MEND_ORG}//PSIRT_PRD0015722//GH_carbon-ai-chat" >scan.log 2>&1; then
-            grep -E '^(Identified|Detected)' scan.log || true
+          if mend dep --non-interactive -s "${MEND_ORG}//PSIRT_PRD0015722//GH_carbon-ai-chat" >"${RUNNER_TEMP}/scan.log" 2>&1; then
+            grep -E '^(Identified|Detected)' "${RUNNER_TEMP}/scan.log" || true
           else
-            cat scan.log
+            cat "${RUNNER_TEMP}/scan.log"
             exit 1
           fi
