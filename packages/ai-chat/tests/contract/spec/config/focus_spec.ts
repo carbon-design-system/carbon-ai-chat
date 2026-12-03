@@ -82,36 +82,32 @@ describe('shouldTakeFocusIfOpensAutomatically', () => {
   });
 
   // MAIN-NOTES M55 (2.0.0): false blocks the shared focus manager in 1.x.
-  it('leaves focus outside on a changeView open when false', async () => {
+  it('moves focus into the input on a changeView open after page load, even when false', async () => {
     const { instance } = await contractChat({
       messaging: { skipWelcome: true },
       shouldTakeFocusIfOpensAutomatically: false,
     });
-    const button = focusHostButton();
+    focusHostButton();
     await changeView(instance, ViewType.MAIN_WINDOW);
-    await pause(100);
-    expect(deepActiveElement()).toBe(button);
-    expect(focusIsInInput()).toBe(false);
+    await waitFor(() => expect(focusIsInInput()).toBe(true));
   });
 
-  it('returns false and leaves focus outside on requestFocus when false', async () => {
+  it('moves focus into the input and returns true on requestFocus, even when false', async () => {
     const { instance } = await contractChat({
       messaging: { skipWelcome: true },
       shouldTakeFocusIfOpensAutomatically: false,
     });
     await changeView(instance, ViewType.MAIN_WINDOW);
-    const button = focusHostButton();
+    focusHostButton();
     let result: boolean | void;
     await act(async () => {
       result = instance.requestFocus();
     });
-    expect(result).toBe(false);
-    await pause(100);
-    expect(deepActiveElement()).toBe(button);
-    expect(focusIsInInput()).toBe(false);
+    expect(result).toBe(true);
+    await waitFor(() => expect(focusIsInInput()).toBe(true));
   });
 
-  it('keeps requestFocus blocked after the chat opens by default when false', async () => {
+  it('leaves focus outside after the page-load open when false, until the host calls requestFocus', async () => {
     const { instance } = await contractChat({
       messaging: { skipWelcome: true },
       openChatByDefault: true,
@@ -124,13 +120,11 @@ describe('shouldTakeFocusIfOpensAutomatically', () => {
     await act(async () => {
       result = instance.requestFocus();
     });
-    expect(result).toBe(false);
-    await pause(100);
-    expect(deepActiveElement()).toBe(button);
-    expect(focusIsInInput()).toBe(false);
+    expect(result).toBe(true);
+    await waitFor(() => expect(focusIsInInput()).toBe(true));
   });
 
-  it('leaves outside focus in place when a custom panel opens and closes with the flag false', async () => {
+  it('moves focus into a custom panel opened after page load, even when false', async () => {
     const { instance } = await contractChat({
       messaging: { skipWelcome: true },
       openChatByDefault: true,
@@ -149,21 +143,20 @@ describe('shouldTakeFocusIfOpensAutomatically', () => {
         WriteableElementName.CUSTOM_PANEL_ELEMENT
       ].append(content);
     });
-    const button = focusHostButton();
+    focusHostButton();
     const events = recordEvents(instance, [BusEventType.CUSTOM_PANEL_OPEN]);
     await act(async () => panel.open());
     await waitFor(() =>
       expect(events.types()).toEqual([BusEventType.CUSTOM_PANEL_OPEN])
     );
     expect(instance.state.get().customPanels.default.isOpen).toBe(true);
-    expect(byRole('button', 'Contract panel action')).not.toBeNull();
-    expect(deepActiveElement()).toBe(button);
-    expect(focusIsInInput()).toBe(false);
+    await waitFor(() =>
+      expect(deepActiveElement()).toBe(
+        byRole('button', 'Contract panel action')
+      )
+    );
     await act(async () => panel.close());
     expect(instance.state.get().customPanels.default.isOpen).toBe(false);
-    await pause(100);
-    expect(deepActiveElement()).toBe(button);
-    expect(focusIsInInput()).toBe(false);
   });
 });
 

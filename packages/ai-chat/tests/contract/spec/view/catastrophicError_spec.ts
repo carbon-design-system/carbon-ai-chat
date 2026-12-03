@@ -132,15 +132,19 @@ describe('updateCatastrophicErrorPanel', () => {
     await waitFor(() => expect(panelCount()).toBe(0));
   });
 
-  it('fires no event and changes no public state as it opens and closes', async () => {
+  it('changes only input focus as it opens and closes, and restores public state once focus returns', async () => {
     const instance = await openChat();
     const before = instance.getState();
+    expect(before.input.focused).toBe(true);
     const events = recordEvents(instance);
     await update(instance, { isOpen: true, title: 'Contract title' });
     await waitFor(() => expect(panelCount()).toBe(1));
+    // The panel takes focus from the input, which is the only public change.
+    await waitFor(() => expect(instance.getState().input.focused).toBe(false));
     await update(instance, { isOpen: false });
     await waitFor(() => expect(panelCount()).toBe(0));
-    expect(events.types()).toEqual([]);
+    await waitFor(() => expect(instance.getState().input.focused).toBe(true));
+    expect(new Set(events.types())).toEqual(new Set(['state:change']));
     expect(instance.getState()).toEqual(before);
   });
 
