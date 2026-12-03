@@ -811,6 +811,9 @@ describe('native panel composition', () => {
       await waitFor(() => expect(types).toHaveLength(2));
       await coverWithError(host, true);
       await waitFor(() => expect(isVisible(content)).toBe(false));
+      // The cover itself closed nothing.
+      expect(types).toEqual(PANEL_EVENTS.slice(0, 2));
+      expect(customPanelOptions(instance)).not.toEqual(defaults);
 
       await act(() => instance.customPanels.getPanel().close());
       expect(types).toEqual(PANEL_EVENTS);
