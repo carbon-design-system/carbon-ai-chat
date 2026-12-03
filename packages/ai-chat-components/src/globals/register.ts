@@ -74,8 +74,8 @@ export const defineCustomElement = <
         `[@carbon/ai-chat-components] <${name}> is already defined by a different ` +
           `class. This usually means more than one copy of ` +
           `@carbon/ai-chat-components is on the page; the first definition wins and ` +
-          `components may mix versions. Deduplicate the dependency, or register ` +
-          `into a scoped registry.`
+          `components may mix versions. Deduplicate the dependency, or use the build-time ` +
+          `prefix commands to isolate complete component trees.`
       );
     }
     return clazz;
