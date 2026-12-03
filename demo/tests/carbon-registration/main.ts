@@ -111,22 +111,12 @@ async function mountWrapper(name: keyof typeof wrapperEntries) {
   const component =
     'default' in module
       ? module.default
-      : 'AISlug' in module
-        ? module.AISlug
-        : 'DatePicker' in module
-          ? module.DatePicker
-          : module.Dropdown;
+      : 'DatePicker' in module
+        ? module.DatePicker
+        : module.Dropdown;
   const props: Record<string, unknown> = { onClick: activate };
   let children: React.ReactNode = 'Action';
-  if (name === 'AISlug') {
-    children = React.createElement('div', { slot: 'body-text' }, 'AI details');
-  } else if (name === 'IconButton') {
-    children = React.createElement(
-      'span',
-      { slot: 'tooltip-content' },
-      'Action'
-    );
-  } else if (name === 'DatePicker' && 'DatePickerInput' in module) {
+  if (name === 'DatePicker' && 'DatePickerInput' in module) {
     children = React.createElement(module.DatePickerInput, {
       labelText: 'Date',
     });
@@ -140,25 +130,11 @@ async function mountWrapper(name: keyof typeof wrapperEntries) {
     );
   } else if (name === 'Link' || name === 'ClickableTile') {
     props.href = '#action';
-  } else if (name === 'Menu') {
-    props.open = true;
-    props.position = [40, 40];
-    children = React.createElement('cds-menu-item', { label: 'Action' });
-  } else if (name === 'MenuItem') {
-    props.label = 'Action';
-    children = null;
   } else if (name === 'Loading') {
     props.active = true;
     props.small = true;
     props.description = 'Loading';
     children = null;
-  } else if (name === 'Layer') {
-    delete props.onClick;
-    children = React.createElement(
-      'button',
-      { onClick: activate, type: 'button' },
-      'Action'
-    );
   }
   createRoot(root).render(
     React.createElement(

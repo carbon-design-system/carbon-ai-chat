@@ -214,7 +214,7 @@ function App() {
       const state = instance.getState();
       console.log({ viewState: state.viewState });
       if (state.viewState.mainWindow) {
-        await instance.changeView(ViewType.LAUNCHER);
+        await instance.changeView({ mainWindow: false });
       } else {
         await instance.changeView(ViewType.MAIN_WINDOW);
       }
