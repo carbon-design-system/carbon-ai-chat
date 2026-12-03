@@ -13,16 +13,13 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # The scan needs no `npm install`: it resolves from package-lock.json and
+      # reports the same dependencies against a bare checkout. Node stays
+      # because the scanner shells out to npm to read that lockfile.
       - name: Setup Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '24'
-
-      # The CLI scans installed packages and runs no install step of its own.
-      # Production only: dev dependencies would add about 2,500 packages that
-      # the scan never reported before.
-      - name: Install dependencies
-        run: npm ci --omit=dev --ignore-scripts
 
       # This pins the launcher, which then downloads the scanner it needs. The
       # self-contained build can't replace it: that one expects the scanner to
