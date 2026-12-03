@@ -114,6 +114,17 @@ const FeedbackButtonsWithDetailsDemo = ({
   negativeLabel,
 }) => {
   const panelID = 'feedback-panel-demo';
+  const buttonsRef = React.useRef(null);
+  // Which thumb gets focus back once its panel closes from inside the panel.
+  const [returnFocusTo, setReturnFocusTo] = React.useState(null);
+
+  React.useEffect(() => {
+    if (returnFocusTo === null) {
+      return;
+    }
+    buttonsRef.current?.focusButton(returnFocusTo);
+    setReturnFocusTo(null);
+  }, [returnFocusTo]);
   const [state, setState] = React.useState({
     isPositiveSelected: false,
     isNegativeSelected: false,
@@ -214,8 +225,14 @@ const FeedbackButtonsWithDetailsDemo = ({
         placeholder={placeholder}
         cancelLabel="Close"
         submitLabel="Submit"
-        onClose={() => handleButtonClick(isPositive)}
-        onSubmit={(event) => handleSubmit(isPositive, event.detail)}
+        onClose={() => {
+          handleButtonClick(isPositive);
+          setReturnFocusTo(isPositive);
+        }}
+        onSubmit={(event) => {
+          handleSubmit(isPositive, event.detail);
+          setReturnFocusTo(isPositive);
+        }}
       />
     );
   };
@@ -228,6 +245,7 @@ const FeedbackButtonsWithDetailsDemo = ({
           : 'Negative feedback opens a details panel for more information.'}
       </p>
       <FeedbackButtons
+        ref={buttonsRef}
         isPositiveSelected={state.isPositiveSelected}
         isNegativeSelected={state.isNegativeSelected}
         isPositiveDisabled={state.isNegativeSelected || state.isSubmitted}
