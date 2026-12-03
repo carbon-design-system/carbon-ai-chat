@@ -8,6 +8,7 @@
  */
 
 import '@testing-library/jest-dom/vitest';
+import type { LitElement } from 'lit';
 
 // Set to true to enable console output during tests for debugging
 const ENABLE_CONSOLE_LOGGING = false;
@@ -177,9 +178,9 @@ if (happyDOM?.settings) {
 // to. The message shell and byline track their slotted content through
 // `slotchange`, so add both.
 if (happyDOM) {
-  const { LitElement } = await import('lit');
-  const update = LitElement.prototype['update'];
-  LitElement.prototype['update'] = function (
+  const lit = await import('lit');
+  const update = lit.LitElement.prototype['update'];
+  lit.LitElement.prototype['update'] = function (
     this: LitElement,
     changed: Map<PropertyKey, unknown>
   ) {
