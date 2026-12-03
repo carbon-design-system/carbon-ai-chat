@@ -330,5 +330,8 @@ describe('message list render churn', () => {
   }, 60_000);
 });
 
-/** The store subscriptions a text row's subtree holds, outside the row connector. */
-const ROW_SUBTREE_LISTENERS = 6;
+/**
+ * The store subscriptions a text row's subtree holds, outside the row
+ * connector. One of them is the response footer's language-pack read.
+ */
+const ROW_SUBTREE_LISTENERS = 7;
