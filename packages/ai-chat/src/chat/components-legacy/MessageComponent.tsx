@@ -29,19 +29,17 @@ import InlineError from '@carbon/ai-chat-components/es/react/inline-error.js';
 import VisuallyHidden from '../components/helpers/VisuallyHidden/VisuallyHidden';
 import { HasAriaAnnouncer, withAriaAnnouncer } from '../hocs/withAriaAnnouncer';
 import { HasServiceManager } from '../hocs/withServiceManager';
-import actions from '../store/actions';
+import viewActions from '../state/actions';
+import { chatStore } from '../services/attachChatView';
 import { HasClassName } from '../../types/utilities/HasClassName';
 import HasIntl from '../../types/utilities/HasIntl';
-import { useSelector } from '../hooks/useSelector';
-import { shallowEqual } from '../store/appStore';
-import { useIntl } from '../hooks/useIntl';
-import { useCarbonTheme } from '../hooks/useCarbonTheme';
 import { AppState } from '../../types/state/AppState';
 import {
   LocalMessageItem,
   MessageErrorState,
 } from '../../types/messaging/LocalMessageItem';
-import { FileStatusValue } from '../utils/constants';
+import type { ChatSDKMessageItem } from '../../types/instance/ChatSDKState';
+import { FileStatusValue } from '../../sdk/utils/constants';
 import { doFocusRef } from '../utils/domUtils';
 import {
   getRequestFooterSlotName,
@@ -55,14 +53,14 @@ import {
   isResponse,
   hasRequestBubbleContent,
   renderAsUserDefinedMessage,
-} from '../utils/messageUtils';
+} from '../../sdk/utils/messageUtils';
 import { getBubbleLayout } from '../utils/messageBubbleLayout';
 import { getMessageFileAttachments } from '../utils/fileAttachments';
 import MessageCustomRequestFooterSlot from './MessageCustomRequestFooterSlot';
 import MessageResponseFooter from './MessageResponseFooter';
 import { MessageFileAttachments } from '../components/helpers/MessageFileAttachments/MessageFileAttachments';
-import { messageHasDisplayableContent } from '../utils/streamingUtils';
-import { createDidCatchErrorData } from '../utils/miscUtils';
+import { messageHasDisplayableContent } from '../../sdk/utils/streamingUtils';
+import { createDidCatchErrorData } from '../../sdk/utils/miscUtils';
 import { OnErrorData } from '../../types/config/ErrorConfig';
 import { timestampToTimeString } from '../utils/timeUtils';
 import { type ScrollElementIntoViewFunction } from './MessagesComponent';
@@ -87,7 +85,7 @@ import {
   hasReasoningContent,
   resolveReasoningContainerOpen,
   synthesizeReasoningLocalMessageItem,
-} from '../utils/reasoningContent';
+} from '../../sdk/utils/reasoningContent';
 
 const ChatBot = carbonIconToReact(ChatBot32);
 const CheckmarkFilled = carbonIconToReact(CheckmarkFilled16);
@@ -120,10 +118,10 @@ enum MoveFocusType {
 }
 
 /**
- * The exact set of language-pack strings MessageComponent renders. Selected as a
- * narrow bag (with `shallowEqual` at the injector) so the PureComponent
- * re-renders only when one of THESE strings changes — not on any language-pack
- * edit.
+ * The exact set of language-pack strings MessageComponent renders. The list
+ * selects it once for every row, as a narrow bag compared with `shallowEqual`,
+ * so a row re-renders only when one of THESE strings changes — not on any
+ * language-pack edit.
  */
 const selectMessageLanguagePackStrings = (state: AppState) => ({
   agent_ariaGenericAssistantAvatar:
@@ -149,14 +147,32 @@ type MessageLanguagePackStrings = ReturnType<
 interface MessageProps
   extends HasIntl, HasServiceManager, HasClassName, HasAriaAnnouncer {
   /**
-   * The narrow set of language-pack strings this component renders, injected by
-   * its connector via a `shallowEqual` selector.
+   * The narrow set of language-pack strings this component renders, selected by
+   * the list with `shallowEqual` and shared by every row.
    */
   languagePack: MessageLanguagePackStrings;
   /**
    * The local message item that is part of the original message.
    */
   localMessageItem: LocalMessageItem;
+
+  /**
+   * The item's entry in `instance.state.messageItems`. Where the item came from and what the chat
+   * found about agents are read from it.
+   */
+  messageItem: Readonly<ChatSDKMessageItem>;
+
+  /**
+   * Whether a screen reader should announce this item when it's drawn, from
+   * the item's view flags. Its connector passes it in.
+   */
+  needsAnnouncement?: boolean;
+
+  /**
+   * Whether the chat can't draw this item, from the item's view flags. Its
+   * connector passes it in.
+   */
+  cannotDraw?: boolean;
 
   /**
    * The original message that came from the assistant.
@@ -429,10 +445,16 @@ class MessageComponent extends PureComponent<MessageProps, MessageState> {
 
   componentDidMount() {
     const uiState = this.props.localMessageItem.ui_state;
-    if (uiState.needsAnnouncement) {
+    // A first pass whose renderer threw commits nothing, so keep the
+    // announcement for the pass that renders the error box.
+    if (
+      this.props.needsAnnouncement &&
+      this.ref.current &&
+      this.stillNeedsAnnouncement()
+    ) {
       this.props.ariaAnnouncer(this.ref.current);
       this.props.serviceManager.store.dispatch(
-        actions.setMessageWasAnnounced(uiState.id)
+        viewActions.setMessageItemAnnounced(uiState.id)
       );
     }
     this.syncAutoReasoningState();
@@ -452,10 +474,14 @@ class MessageComponent extends PureComponent<MessageProps, MessageState> {
     const uiState = this.props.localMessageItem.ui_state;
     // A pass that rendered nothing (a failed retry) has nothing to announce, so keep the
     // announcement for the pass that renders the error box.
-    if (uiState.needsAnnouncement && this.ref.current) {
+    if (
+      this.props.needsAnnouncement &&
+      this.ref.current &&
+      this.stillNeedsAnnouncement()
+    ) {
       this.props.ariaAnnouncer(this.ref.current);
       this.props.serviceManager.store.dispatch(
-        actions.setMessageWasAnnounced(uiState.id)
+        viewActions.setMessageItemAnnounced(uiState.id)
       );
     }
     this.syncAutoReasoningState();
@@ -464,13 +490,29 @@ class MessageComponent extends PureComponent<MessageProps, MessageState> {
   }
 
   /**
+   * Whether the store still marks this item as waiting to be announced. The
+   * `needsAnnouncement` prop can be stale: in development, React StrictMode
+   * runs `componentDidMount` a second time before the dispatch that marks the
+   * item announced re-renders it, which would announce the item twice.
+   */
+  private stillNeedsAnnouncement() {
+    const { serviceManager, localMessageItem } = this.props;
+    const state = chatStore(serviceManager).getState();
+    const itemID = serviceManager.publicStateService.messageItemIDOf(
+      localMessageItem.ui_state.id,
+      state
+    );
+    return (
+      itemID !== undefined &&
+      Boolean(state.view.messageItemFlags[itemID]?.needsAnnouncement)
+    );
+  }
+
+  /**
    * Whether this item failed to draw, or the chat already knows it can't.
    */
   private isFailedItem() {
-    return (
-      this.state.didRenderErrorOccur ||
-      Boolean(this.props.localMessageItem.ui_state.cannotDraw)
-    );
+    return this.state.didRenderErrorOccur || Boolean(this.props.cannotDraw);
   }
 
   /**
@@ -482,13 +524,13 @@ class MessageComponent extends PureComponent<MessageProps, MessageState> {
       return true;
     }
 
-    const { localMessageItem, message } = this.props;
+    const { localMessageItem, messageItem } = this.props;
 
     // If the message is a CTA, has a service desk error, and we're supposed to report service desk errors, then we
     // need to render the failed message.
     return (
       isConnectToHumanAgent(localMessageItem.item) &&
-      message.ui_state_internal?.agent_no_service_desk
+      messageItem.humanAgent?.noServiceDesk
     );
   }
 
@@ -952,50 +994,15 @@ class MessageComponent extends PureComponent<MessageProps, MessageState> {
    * `LocalMessageItem` wrappers that never pass through `handleUserDefinedResponseItems`, so without this
    * the host app's portal/slot machinery would never be notified and the items would render as empty slots.
    *
-   * Tracked per-item by stable id so each item fires the event once across the message's lifetime.
+   * Tracked per-item by stable id in the coordinator's session for this item, which headless delivery shares, so
+   * each item fires once across the message's lifetime even when the view attaches or detaches.
    */
   private fireReasoningUserDefinedResponseEvents() {
-    const { message } = this.props;
-    if (!isResponse(message)) {
-      return;
-    }
-    const reasoning = message.message_options?.reasoning;
-    if (!reasoning) {
-      return;
-    }
-
-    const fireForArray = (
-      content: string | GenericItem[] | undefined,
-      slotKey: string
-    ) => {
-      if (!Array.isArray(content)) {
-        return;
-      }
-      content.forEach((item, itemIndex) => {
-        if (item.response_type !== MessageResponseTypes.USER_DEFINED) {
-          return;
-        }
-        const stableId = `${message.id}-reasoning-${slotKey}-item-${itemIndex}`;
-        if (this.firedReasoningUserDefinedIds.has(stableId)) {
-          return;
-        }
-        this.firedReasoningUserDefinedIds.add(stableId);
-        const localItem = synthesizeReasoningLocalMessageItem(
-          item,
-          message.id,
-          stableId
-        );
-        void this.props.serviceManager.actions.handleUserDefinedResponseItems(
-          localItem,
-          message
-        );
-      });
-    };
-
-    fireForArray(reasoning.content, 'intro');
-    reasoning.steps?.forEach((step, index) => {
-      fireForArray(step.content, `step-${index}`);
-    });
+    this.props.serviceManager.messageCoordinator.notifyMountedReasoning(
+      this.props.localMessageItem.ui_state.id,
+      this.props.message,
+      this.firedReasoningUserDefinedIds
+    );
   }
 
   private isAutoReasoning(message: Message) {
@@ -1323,7 +1330,7 @@ class MessageComponent extends PureComponent<MessageProps, MessageState> {
     const { isIntermediateStreaming } = localMessageItem.ui_state;
     const messageItem = localMessageItem.item;
     const responseType = messageItem.response_type;
-    const fromHistory = message.ui_state_internal?.from_history;
+    const fromHistory = this.props.messageItem.origin === 'history';
     const readWidgetSaid = isFirstMessageItem;
 
     if (
@@ -1558,43 +1565,26 @@ function canRenderIntermediateStreaming(type: MessageResponseTypes) {
 }
 
 /**
- * Connects the (Pure)class `MessageComponent` to the store/context for the values
- * it must not receive as churning threaded props: a narrow language-pack bag
- * (`shallowEqual`, so the PureComponent only re-renders when one of its strings
- * changes), the intl formatter, and the two theme primitives. `serviceManager`,
- * `locale`, message data and callbacks stay threaded from `MessagesComponent`.
- * The ref is forwarded so `MessagesComponent` still receives the class instance.
+ * The row the list draws for one message item. The list reads every value the
+ * row shares with the others (the language-pack strings, the intl formatter,
+ * the theme) and the item's view flags, and passes them in, so a row holds no
+ * store subscription of its own. The ref is forwarded so `MessagesComponent`
+ * still receives the class instance.
  */
-type MessageConnectorProps = Omit<
-  MessageProps,
-  'languagePack' | 'intl' | 'useAITheme' | 'carbonTheme'
->;
-
 const MessageComponentConnector = React.forwardRef<
   MessageComponent,
-  MessageConnectorProps
->((props, ref) => {
-  const languagePack = useSelector(
-    selectMessageLanguagePackStrings,
-    shallowEqual
-  );
-  const intl = useIntl();
-  const aiEnabled = useSelector(
-    (state: AppState) => state.config.derived.themeWithDefaults.aiEnabled
-  );
-  const { carbonTheme } = useCarbonTheme();
-  return (
-    <MessageComponent
-      {...(props as unknown as MessageProps)}
-      ref={ref}
-      languagePack={languagePack}
-      intl={intl}
-      useAITheme={aiEnabled}
-      carbonTheme={carbonTheme}
-    />
-  );
-});
+  MessageProps
+>((props, ref) => <MessageComponent {...props} ref={ref} />);
 MessageComponentConnector.displayName = 'MessageComponentConnector';
 
-export default withAriaAnnouncer(MessageComponentConnector);
-export { MessageComponent as MessageClass, MoveFocusType };
+/**
+ * A write changes one row. Memoized, a row whose props and ref didn't change
+ * skips rendering, so a write renders only the row it changed.
+ */
+export default React.memo(withAriaAnnouncer(MessageComponentConnector));
+export {
+  MessageComponent as MessageClass,
+  MoveFocusType,
+  selectMessageLanguagePackStrings,
+  type MessageLanguagePackStrings,
+};

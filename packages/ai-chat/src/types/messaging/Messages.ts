@@ -33,11 +33,12 @@ import type { CarbonIcon } from '@carbon/web-components/es/globals/internal/icon
  *
  * A request can carry fields of your own, such as an ID from your back-end. The chat never reads them. It keeps
  * them unchanged in event data, in {@link PublicConfigMessaging.customSendMessage}, in chat state, and on
- * messages you load from history. To set them with type checking, declare them on your own type that extends
- * this one. Messages the chat hands back are typed without your fields, so check that a field is there before
- * you use it.
+ * messages you load from history. Set them on the request like any declared field. When you read one back, its
+ * type is `unknown`, so narrow it before you use it, for example with `typeof`. To tell a request from a
+ * response, use {@link isMessageRequest} or {@link isMessageResponse}.
  *
  * @category Messaging
+ * @category SDK
  */
 interface MessageRequest<TInputType extends BaseMessageInput = MessageInput> {
   /**
@@ -70,28 +71,21 @@ interface MessageRequest<TInputType extends BaseMessageInput = MessageInput> {
   context?: unknown;
 
   /**
-   * An ID for the thread this request belongs to. If you leave it out, the chat sets it to `"main"`. The chat
-   * doesn't use the value.
-   *
-   * @deprecated Removed in 2.0.0, and the chat stops setting it. Nothing replaces it, because the chat never used
-   * it. If you keep your own value here, you can go on setting it. From 2.0.0, the chat carries it like any field
-   * of your own, typed `unknown`.
+   * Reserved, so a request can't pass for a response. A request never has `output`.
    */
-  thread_id?: string;
+  output?: never;
 
   /**
-   * An ID for the parent of the thread this request belongs to. The chat doesn't set or use it.
-   *
-   * @deprecated Removed in 2.0.0. Nothing replaces it, because the chat never used it. If you keep your own value
-   * here, you can go on setting it. From 2.0.0, the chat carries it like any field of your own, typed `unknown`.
+   * A field of your own. The chat keeps it and never reads it.
    */
-  parent_thread_id?: string;
+  [key: string]: unknown;
 }
 
 /**
  * The set of possible message input types in a request.
  *
  * @category Messaging
+ * @category SDK
  */
 enum MessageInputType {
   /**
@@ -116,6 +110,7 @@ enum InternalMessageRequestType {
 
 /**
  * @category Messaging
+ * @category SDK
  */
 interface BaseMessageInput {
   /**
@@ -128,6 +123,7 @@ interface BaseMessageInput {
  * Base interface for an event message that can be used to send control, updates, or action information to the back-end.
  *
  * @category Messaging
+ * @category SDK
  */
 interface EventInput<
   TEventInputType = EventInputData,
@@ -150,6 +146,7 @@ interface EventInput<
  * specific string in order to create type safety ensuring each event has the right name (e.g. "typeof MY_EVENT_NAME").
  *
  * @category Messaging
+ * @category SDK
  */
 interface EventInputData<TNameType extends string = string> {
   /**
@@ -174,6 +171,7 @@ interface EventInputData<TNameType extends string = string> {
  * backend already names it.
  *
  * @category Messaging
+ * @category SDK
  */
 type StructuredFieldType =
   | 'file'
@@ -258,6 +256,7 @@ type FileFieldValue = InlineFile | ExternalFileReference;
  * A single field within a {@link StructuredData} payload.
  *
  * @category Messaging
+ * @category SDK
  */
 interface StructuredField {
   /**
@@ -294,6 +293,7 @@ interface StructuredField {
  * escape hatch for arbitrary host-defined data.
  *
  * @category Messaging
+ * @category SDK
  */
 interface StructuredData {
   /**
@@ -313,6 +313,7 @@ interface StructuredData {
  * input.
  *
  * @category Messaging
+ * @category SDK
  */
 interface MessageInput extends BaseMessageInput {
   /**
@@ -353,11 +354,13 @@ interface MessageInput extends BaseMessageInput {
  * in response to a previous message request.
  *
  * A response can carry fields of your own, such as an ID from your back-end. The chat never reads them. It keeps
- * them unchanged in event data, in chat state, and on messages you load from history. To set them with type
- * checking, declare them on your own type that extends this one. Messages the chat hands back are typed without
- * your fields, so check that a field is there before you use it.
+ * them unchanged in event data, in chat state, and on messages you load from history. Set them on the response
+ * like any declared field. When you read one back, its type is `unknown`, so narrow it before you use it, for
+ * example with `typeof`. To tell a response from a request, use {@link isMessageResponse} or
+ * {@link isMessageRequest}.
  *
  * @category Messaging
+ * @category SDK
  */
 interface MessageResponse<TGenericType = GenericItem[]> {
   /**
@@ -385,16 +388,6 @@ interface MessageResponse<TGenericType = GenericItem[]> {
   context?: unknown;
 
   /**
-   * An ID for the thread this response belongs to. If you leave it out, the chat sets it to `"main"`. The chat
-   * doesn't use the value.
-   *
-   * @deprecated Removed in 2.0.0, and the chat stops setting it. Nothing replaces it, because the chat never used
-   * it. If you keep your own value here, you can go on setting it. From 2.0.0, the chat carries it like any field
-   * of your own, typed `unknown`.
-   */
-  thread_id?: string;
-
-  /**
    * Used to store private state information about the message.
    *
    * @internal
@@ -410,12 +403,24 @@ interface MessageResponse<TGenericType = GenericItem[]> {
    * Options for the {@link MessageResponse}. This includes metadata about the user or assistant sending this response.
    */
   message_options?: MessageResponseOptions;
+
+  /**
+   * Reserved, so a response can't pass for a request. A response never has `input`, because the chat treats a
+   * message with `input` as a request.
+   */
+  input?: never;
+
+  /**
+   * A field of your own. The chat keeps it and never reads it.
+   */
+  [key: string]: unknown;
 }
 
 /**
  * The output context for a message response from an assistant.
  *
  * @category Messaging
+ * @category SDK
  */
 interface MessageOutput<TGenericType = GenericItem[]> {
   /**
@@ -428,6 +433,7 @@ interface MessageOutput<TGenericType = GenericItem[]> {
  * The set of possible message types in a response.
  *
  * @category Messaging
+ * @category SDK
  */
 enum MessageResponseTypes {
   /**
@@ -479,6 +485,9 @@ enum MessageResponseTypes {
 
   /**
    * Asks the user to provide a date. This may result in a date picker being presented to the user.
+   *
+   * @deprecated Removed in 2.0.0. To ask for a date, send a {@link MessageResponseTypes.USER_DEFINED | user_defined}
+   * response with your own date input, or an {@link MessageResponseTypes.OPTION | option} response with date choices.
    */
   DATE = 'date',
 
@@ -555,6 +564,7 @@ enum MessageResponseTypes {
  * These are the human agent specific message types.
  *
  * @category Service desk
+ * @category SDK
  */
 export enum HumanAgentMessageType {
   /**
@@ -652,12 +662,14 @@ export enum HumanAgentMessageType {
  * A general type to indicate any message.
  *
  * @category Messaging
+ * @category SDK
  */
 export type Message =
   MessageRequest<MessageInput> | MessageRequest<EventInput> | MessageResponse;
 
 /**
  * @category Messaging
+ * @category SDK
  */
 export interface ItemStreamingMetadata {
   /**
@@ -698,6 +710,7 @@ export interface ItemStreamingMetadata {
  * in the chain-of-thought view; when omitted, the UI assumes success.
  *
  * @category Messaging
+ * @category SDK
  */
 export const ChainOfThoughtStepStatus = _ChainOfThoughtStepStatus;
 export type ChainOfThoughtStepStatus = _ChainOfThoughtStepStatus;
@@ -707,6 +720,7 @@ export type ChainOfThoughtStepStatus = _ChainOfThoughtStepStatus;
  * to reach its final answer.
  *
  * @category Messaging
+ * @category SDK
  */
 export interface ChainOfThoughtStep {
   /**
@@ -759,6 +773,7 @@ export interface ChainOfThoughtStep {
  * Options that control additional features available for a message item.
  *
  * @category Messaging
+ * @category SDK
  */
 export interface GenericItemMessageOptions {
   /**
@@ -778,6 +793,7 @@ export interface GenericItemMessageOptions {
  * You may not provide one of the arrays. e.g. you want negative categories but don't care about positive categories.
  *
  * @category Messaging
+ * @category SDK
  */
 export interface GenericItemMessageFeedbackCategories {
   /**
@@ -795,6 +811,7 @@ export interface GenericItemMessageFeedbackCategories {
  * Controls the display of a feedback options (thumbs up/down) for a message item.
  *
  * @category Messaging
+ * @category SDK
  */
 export interface GenericItemMessageFeedbackOptions {
   /**
@@ -874,6 +891,7 @@ export interface GenericItemMessageFeedbackOptions {
  * Options that control the custom content in a message footer.
  *
  * @category Messaging
+ * @category SDK
  */
 export interface GenericItemCustomFooterSlotOptions {
   /**
@@ -913,6 +931,7 @@ export type PartialOrCompleteItemChunk = PartialItemChunk | CompleteItemChunk;
  * shared by all item types.
  *
  * @category Messaging
+ * @category SDK
  */
 interface BaseGenericItem<TUserDefinedType = Record<string, unknown>> {
   /**
@@ -947,6 +966,7 @@ interface BaseGenericItem<TUserDefinedType = Record<string, unknown>> {
  * in the {@link MessageOutput.generic} array.
  *
  * @category Messaging
+ * @category SDK
  */
 type GenericItem<TUserDefinedType = Record<string, unknown>> =
   | TextItem<TUserDefinedType>
@@ -972,6 +992,7 @@ type GenericItem<TUserDefinedType = Record<string, unknown>> =
  * A user defined item returned in a message response from an assistant.
  *
  * @category Messaging
+ * @category SDK
  */
 interface UserDefinedItem<
   TUserDefinedType = Record<string, unknown>,
@@ -986,6 +1007,7 @@ interface UserDefinedItem<
  * This message item represents a preview card that can trigger a workflow view.
  *
  * @category Messaging
+ * @category SDK
  */
 interface PreviewCardItem<
   TUserDefinedType = Record<string, unknown>,
@@ -1086,6 +1108,7 @@ interface PreviewCardItem<
  * responses to make adding support for channels that do not support HTML easier.
  *
  * @category Messaging
+ * @category SDK
  */
 interface TextItem<
   TUserDefinedType = Record<string, unknown>,
@@ -1100,6 +1123,7 @@ interface TextItem<
  * Visual layout for a {@link SystemMessageItem}.
  *
  * @category Messaging
+ * @category SDK
  */
 export type SystemMessageVariant =
   | 'default'
@@ -1123,6 +1147,7 @@ export type SystemMessageVariant =
  * If mixed with other response types, system messages render inline within the message bubble.
  *
  * @category Messaging
+ * @category SDK
  */
 interface SystemMessageItem<
   TUserDefinedType = Record<string, unknown>,
@@ -1152,6 +1177,7 @@ interface SystemMessageItem<
  * indicates that a user's conversation should be escalated to a human agent.
  *
  * @category Messaging
+ * @category SDK
  */
 interface ConnectToHumanAgentItem<
   TUserDefinedType = Record<string, unknown>,
@@ -1187,6 +1213,7 @@ interface ConnectToHumanAgentItem<
  * Additional information as part of a {@link ConnectToHumanAgentItem} that may be needed to perform a transfer to an agent.
  *
  * @category Messaging
+ * @category SDK
  */
 interface ConnectToHumanAgentItemTransferInfo {
   /**
@@ -1208,6 +1235,7 @@ interface ConnectToHumanAgentItemTransferInfo {
  * displaying additional response items.
  *
  * @category Messaging
+ * @category SDK
  */
 interface PauseItem<
   TUserDefinedType = Record<string, unknown>,
@@ -1229,6 +1257,7 @@ interface PauseItem<
  * drop-down or as a list of buttons.
  *
  * @category Messaging
+ * @category SDK
  */
 interface OptionItem<
   TUserDefinedType = Record<string, unknown>,
@@ -1258,6 +1287,7 @@ interface OptionItem<
  * The set of possible response preferences for an options response.
  *
  * @category Messaging
+ * @category SDK
  */
 enum OptionItemPreference {
   /**
@@ -1276,6 +1306,7 @@ enum OptionItemPreference {
  * {@link MessageRequest.history}, even when {@link SingleOption.silent} or {@link ButtonItem.silent} hides the message.
  *
  * @category Messaging
+ * @category SDK
  */
 enum SelectionDisplay {
   /**
@@ -1293,6 +1324,7 @@ enum SelectionDisplay {
  * Represents an individual option that is part of an "options" response.
  *
  * @category Messaging
+ * @category SDK
  */
 interface SingleOption {
   /**
@@ -1326,6 +1358,7 @@ interface SingleOption {
 
 /**
  * @category Messaging
+ * @category SDK
  */
 interface IFrameItem<
   TUserDefinedType = Record<string, unknown>,
@@ -1363,6 +1396,7 @@ interface IFrameItem<
  * Dimension information for displaying a media item.
  *
  * @category Messaging
+ * @category SDK
  */
 interface MediaItemDimensions {
   /**
@@ -1378,6 +1412,7 @@ interface MediaItemDimensions {
  * Uses WebVTT format for accessibility. Rendered as native HTML5 track elements.
  *
  * @category Messaging
+ * @category SDK
  */
 interface MediaSubtitleTrack {
   /**
@@ -1417,6 +1452,7 @@ interface MediaSubtitleTrack {
  * Displayed as readable text below the audio player for accessibility.
  *
  * @category Messaging
+ * @category SDK
  */
 interface MediaTranscript {
   /**
@@ -1444,6 +1480,7 @@ interface MediaTranscript {
  * rely on the platform's built-in accessibility features instead.
  *
  * @category Messaging
+ * @category SDK
  */
 interface MediaFileAccessibility {
   /**
@@ -1463,6 +1500,7 @@ interface MediaFileAccessibility {
  * The different ways an iframe item may be displayed.
  *
  * @category Messaging
+ * @category SDK
  */
 enum IFrameItemDisplayOption {
   /**
@@ -1481,6 +1519,7 @@ enum IFrameItemDisplayOption {
  * accessibility purposes. This is used by the Audio, Video and Image response types.
  *
  * @category Messaging
+ * @category SDK
  */
 interface MediaItem<
   TUserDefinedType = Record<string, unknown>,
@@ -1526,6 +1565,7 @@ interface MediaItem<
  * Citations for text generated by an AI to provide the user with relevant source information and context.
  *
  * @category Messaging
+ * @category SDK
  */
 interface ConversationalSearchItemCitation {
   /**
@@ -1564,6 +1604,7 @@ interface ConversationalSearchItemCitation {
  * A text response generated by AI with an optional list of citations for where the information came from.
  *
  * @category Messaging
+ * @category SDK
  */
 interface ConversationalSearchItem<
   TUserDefinedType = Record<string, unknown>,
@@ -1591,6 +1632,7 @@ interface ConversationalSearchItem<
  * An inline error response generated by a conversational skill provider with a user-friendly text and developer debug info.
  *
  * @category Messaging
+ * @category SDK
  */
 interface InlineErrorItem<
   TUserDefinedType = Record<string, unknown>,
@@ -1629,6 +1671,7 @@ interface InlineErrorItem<
  * The image response type definition. This is currently the same as {@link MediaItem}.
  *
  * @category Messaging
+ * @category SDK
  */
 type ImageItem<TUserDefinedType = Record<string, unknown>> =
   MediaItem<TUserDefinedType>;
@@ -1637,6 +1680,7 @@ type ImageItem<TUserDefinedType = Record<string, unknown>> =
  * The video response type definition for future reuse. This is currently the same as {@link MediaItem}.
  *
  * @category Messaging
+ * @category SDK
  */
 type VideoItem<TUserDefinedType = Record<string, unknown>> =
   MediaItem<TUserDefinedType>;
@@ -1645,12 +1689,14 @@ type VideoItem<TUserDefinedType = Record<string, unknown>> =
  * The audio response type definition for future reuse. This is currently the same as {@link MediaItem}.
  *
  * @category Messaging
+ * @category SDK
  */
 type AudioItem<TUserDefinedType = Record<string, unknown>> =
   MediaItem<TUserDefinedType>;
 
 /**
  * @category Messaging
+ * @category SDK
  */
 enum ButtonItemType {
   /**
@@ -1676,6 +1722,7 @@ enum ButtonItemType {
 
 /**
  * @category Messaging
+ * @category SDK
  */
 enum WidthOptions {
   /**
@@ -1696,6 +1743,7 @@ enum WidthOptions {
 
 /**
  * @category Messaging
+ * @category SDK
  */
 interface WithWidthOptions {
   /**
@@ -1707,6 +1755,7 @@ interface WithWidthOptions {
 
 /**
  * @category Messaging
+ * @category SDK
  */
 interface WithBodyAndFooter {
   /**
@@ -1722,6 +1771,7 @@ interface WithBodyAndFooter {
 
 /**
  * @category Messaging
+ * @category SDK
  */
 interface MessageItemPanelInfo extends WithBodyAndFooter {
   /**
@@ -1807,6 +1857,7 @@ enum ButtonItemKind {
  * by the chat.
  *
  * @category Messaging
+ * @category SDK
  */
 export const CHAT_BUTTON_KIND = _CHAT_BUTTON_KIND;
 export type CHAT_BUTTON_KIND = _CHAT_BUTTON_KIND;
@@ -1816,6 +1867,7 @@ export type CHAT_BUTTON_KIND = _CHAT_BUTTON_KIND;
  * height and padding scale for buttons rendered by the chat.
  *
  * @category Messaging
+ * @category SDK
  */
 export const CHAT_BUTTON_SIZE = _CHAT_BUTTON_SIZE;
 export type CHAT_BUTTON_SIZE = _CHAT_BUTTON_SIZE;
@@ -1824,6 +1876,7 @@ export type CHAT_BUTTON_SIZE = _CHAT_BUTTON_SIZE;
  * This message item represents a button that can perform various actions such as sending messages, opening URLs, or showing panels.
  *
  * @category Messaging
+ * @category SDK
  */
 interface ButtonItem<
   TUserDefinedType = Record<string, unknown>,
@@ -1968,12 +2021,14 @@ interface ButtonItem<
 
 /**
  * @category Messaging
+ * @category SDK
  */
 type CardItem<TUserDefinedType = Record<string, unknown>> =
   BaseGenericItem<TUserDefinedType> & WithBodyAndFooter & WithWidthOptions;
 
 /**
  * @category Messaging
+ * @category SDK
  */
 interface CarouselItem<
   TUserDefinedType = Record<string, unknown>,
@@ -1985,6 +2040,7 @@ interface CarouselItem<
  * Horizontal alignment values for items in a grid response.
  *
  * @category Messaging
+ * @category SDK
  */
 type HorizontalCellAlignment = 'left' | 'center' | 'right';
 
@@ -1992,11 +2048,13 @@ type HorizontalCellAlignment = 'left' | 'center' | 'right';
  * Vertical alignment values for items in a grid response.
  *
  * @category Messaging
+ * @category SDK
  */
 type VerticalCellAlignment = 'top' | 'center' | 'bottom';
 
 /**
  * @category Messaging
+ * @category SDK
  */
 interface GridItem<TUserDefinedType = Record<string, unknown>>
   extends BaseGenericItem<TUserDefinedType>, WithWidthOptions {
@@ -2047,7 +2105,10 @@ interface GridItem<TUserDefinedType = Record<string, unknown>>
  * This is the response item that represents a request for a date which should prompt the client to use a date picker or
  * similar control to provide a date. There are currently no additional properties of the response.
  *
+ * @deprecated Removed in 2.0.0. To ask for a date, send a {@link MessageResponseTypes.USER_DEFINED | user_defined}
+ * response with your own date input, or an {@link MessageResponseTypes.OPTION | option} response with date choices.
  * @category Messaging
+ * @category SDK
  */
 type DateItem<TUserDefinedType = Record<string, unknown>> =
   BaseGenericItem<TUserDefinedType>;
@@ -2113,6 +2174,7 @@ export interface MessageUIStateInternal {
  * If a user elects to open/close the user action will override what is provided here.
  *
  * @category Messaging
+ * @category SDK
  */
 enum ReasoningStepOpenState {
   OPEN = 'open',
@@ -2124,6 +2186,7 @@ enum ReasoningStepOpenState {
  * An individual reasoning step.
  *
  * @category Messaging
+ * @category SDK
  */
 interface ReasoningStep {
   /**
@@ -2156,6 +2219,7 @@ interface ReasoningStep {
  * The interface describing how to pass reasoning steps to the UI.
  *
  * @category Messaging
+ * @category SDK
  */
 interface ReasoningSteps {
   /**
@@ -2189,6 +2253,7 @@ interface ReasoningSteps {
  * This interface contains options for a {@link MessageResponse}.
  *
  * @category Messaging
+ * @category SDK
  */
 interface MessageResponseOptions {
   /**
@@ -2226,6 +2291,7 @@ interface MessageResponseOptions {
  * saved your history store.
  *
  * @category Messaging
+ * @category SDK
  */
 interface MessageResponseHistory {
   /**
@@ -2266,6 +2332,7 @@ interface MessageResponseHistory {
  * saved your history store.
  *
  * @category Messaging
+ * @category SDK
  */
 interface MessageRequestHistory {
   /**
@@ -2363,6 +2430,7 @@ interface MessageRequestHistory {
 
 /**
  * @category Messaging
+ * @category SDK
  */
 interface MessageHistoryFeedback {
   /**
@@ -2472,6 +2540,7 @@ type StreamChunk = PartialItemChunk | CompleteItemChunk | FinalResponseChunk;
  * Types of users we accept messages from.
  *
  * @category Messaging
+ * @category SDK
  */
 enum UserType {
   /**
@@ -2497,6 +2566,7 @@ enum UserType {
  * represent a human agent or a virtual assistant agent.
  *
  * @category Messaging
+ * @category SDK
  */
 interface ResponseUserProfile {
   /**
@@ -2525,6 +2595,7 @@ interface ResponseUserProfile {
  * Identifies the sender displayed for a user request.
  *
  * @category Messaging
+ * @category SDK
  */
 interface RequestUserProfile {
   /**
@@ -2548,6 +2619,7 @@ interface RequestUserProfile {
  * A single search result.
  *
  * @category Messaging
+ * @category SDK
  */
 interface SearchResult {
   /**

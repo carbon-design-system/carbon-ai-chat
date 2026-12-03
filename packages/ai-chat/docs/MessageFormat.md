@@ -65,6 +65,48 @@ const item: GenericItem = {
 
 Footers under a user's own message work the other way around: the chat creates the slot and your server sends nothing. See [Custom request footer](./CustomRequestFooter.md).
 
+## Your own fields
+
+A request or a response can carry fields of your own, such as a trace ID from your back-end. The chat keeps them on the message in events, in chat state, and in history, and never reads them. Give them names of your own, such as an `acme_` prefix, so they can't clash with a field the chat adds later.
+
+Set a field of your own like any other:
+
+```typescript
+const response: MessageResponse = {
+  id: responseID,
+  output: {
+    generic: [{ response_type: MessageResponseTypes.TEXT, text: 'Done.' }],
+  },
+  acme_trace_id: traceID,
+};
+```
+
+When you read it back, its type is `unknown`. Narrow it before you use it:
+
+```typescript
+function traceIDOf(message: Readonly<Message>): string | undefined {
+  const traceID = message.acme_trace_id;
+  return typeof traceID === 'string' ? traceID : undefined;
+}
+```
+
+To tell a request from a response, use {@link isMessageRequest} or {@link isMessageResponse}. A check such as `'input' in message` doesn't narrow a {@link Message}: both types declare `input` and `output`, one of them as reserved.
+
+```typescript
+function messageText(message: Readonly<Message>): string {
+  if (isMessageRequest(message)) {
+    return 'text' in message.input ? (message.input.text ?? '') : 'Chat event';
+  }
+  return `${message.output.generic?.length ?? 0} items`;
+}
+```
+
+Keep these in mind:
+
+- `input` and `output` are reserved. The chat treats a message with `input` as a request, so a response can't carry it, and a request can't carry `output`.
+- A misspelled field name, such as `histroy`, compiles as a field of your own. Check the spelling of the fields the chat declares.
+- To type your messages, extend {@link MessageRequest} or {@link MessageResponse}, or use a `type` alias. An interface that doesn't extend one of them doesn't type-check where the chat takes a message.
+
 ## Streaming
 
 The shapes above describe a complete message. To build a response piece by piece, you have two ways to deliver it:
