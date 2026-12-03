@@ -13,6 +13,7 @@ import {
   MessageErrorState,
   OnErrorType,
   PageObjectId,
+  type BusEventHumanAgentPreSend,
   type BusEventHumanAgentSend,
   type ChatInstance,
   type MessageRequest,
@@ -362,18 +363,23 @@ describe('public human-agent send outcomes', () => {
     }
   });
 
-  it('keeps a same-ID replacement when a held human_agent:send handler edits its old request and settles', async () => {
+  it('keeps a same-ID replacement when a held human_agent:send handler tries to edit its old request', async () => {
     const { errors, mount } = await joinedAgentChat();
     const entered = deferred<MessageRequest>();
     const release = deferred();
-    const finished = deferred();
+    const finished = deferred<unknown>();
     const sendHandler = {
       type: BusEventType.HUMAN_AGENT_SEND,
       handler: async (event: BusEventHumanAgentSend) => {
         entered.resolve(event.data);
         await release.promise;
-        event.data.input.structured_data = { user_defined: { stale: true } };
-        finished.resolve();
+        try {
+          event.data.input.structured_data = { user_defined: { stale: true } };
+          finished.resolve(undefined);
+        } catch (error) {
+          // The notice's data is frozen.
+          finished.resolve(error);
+        }
       },
     };
     mount.instance.on(sendHandler);
@@ -396,9 +402,10 @@ describe('public human-agent send outcomes', () => {
 
       await act(async () => {
         release.resolve();
-        await bounded(finished.promise, 'Held send handler');
+        expect(
+          await bounded(finished.promise, 'Held send handler')
+        ).toBeInstanceOf(TypeError);
       });
-      // Give the send's last write-back a chance to land.
       await pause();
       expect(storedMessage(mount.instance, request.id)).toEqual(replacement);
       expect(storedMessage(mount.instance, request.id)).not.toHaveProperty(
@@ -473,6 +480,142 @@ describe('public human-agent send outcomes', () => {
           await bounded(Promise.allSettled(held.returned), 'Desk cleanup');
           await mount.instance.serviceDesk.endConversation();
         });
+      } finally {
+        await act(async () => mount.unmount());
+      }
+    }
+  });
+
+  it('stops an agent message a human_agent:pre:send handler cancels after an await: nothing shows, nothing reaches the desk, and human_agent:send does not fire', async () => {
+    const { desk, errors, mount } = await joinedAgentChat();
+    let sends = 0;
+    const handlers = [
+      {
+        type: BusEventType.HUMAN_AGENT_PRE_SEND,
+        handler: async (event: BusEventHumanAgentPreSend) => {
+          await Promise.resolve();
+          event.cancel = true;
+        },
+      },
+      {
+        type: BusEventType.HUMAN_AGENT_SEND,
+        handler: () => {
+          sends += 1;
+        },
+      },
+    ];
+    mount.instance.on(handlers);
+    try {
+      const count = mount.instance.state.get().messages.length;
+      await sendFromComposer('Canceled agent request');
+      await pause();
+      expect(desk.desk.sendMessageToAgent).not.toHaveBeenCalled();
+      expect(mount.instance.state.get().messages).toHaveLength(count);
+      expect(mainPanelText()).not.toContain('Canceled agent request');
+      expect(sends).toBe(0);
+      expect(errors).toEqual([]);
+    } finally {
+      mount.instance.off(handlers);
+      try {
+        await act(() => mount.instance.serviceDesk.endConversation());
+      } finally {
+        await act(async () => mount.unmount());
+      }
+    }
+  });
+
+  it('stops an agent message the same way when a human_agent:pre:send handler throws, and logs the error once', async () => {
+    const { desk, errors, mount } = await joinedAgentChat();
+    const failure = new Error('Agent pre:send failure');
+    let sends = 0;
+    const handlers = [
+      {
+        type: BusEventType.HUMAN_AGENT_PRE_SEND,
+        handler: async () => {
+          await Promise.resolve();
+          throw failure;
+        },
+      },
+      {
+        type: BusEventType.HUMAN_AGENT_SEND,
+        handler: () => {
+          sends += 1;
+        },
+      },
+    ];
+    mount.instance.on(handlers);
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    log.mockClear();
+    try {
+      const count = mount.instance.state.get().messages.length;
+      await sendFromComposer('Failed agent request');
+      await pause();
+      expect(desk.desk.sendMessageToAgent).not.toHaveBeenCalled();
+      expect(mount.instance.state.get().messages).toHaveLength(count);
+      expect(mainPanelText()).not.toContain('Failed agent request');
+      expect(sends).toBe(0);
+      expect(
+        log.mock.calls.filter((call) => call.includes(failure))
+      ).toHaveLength(1);
+      expect(errors).toEqual([]);
+    } finally {
+      log.mockRestore();
+      mount.instance.off(handlers);
+      try {
+        await act(() => mount.instance.serviceDesk.endConversation());
+      } finally {
+        await act(async () => mount.unmount());
+      }
+    }
+  });
+
+  it('leaves an agent message sent, not failed, when a human_agent:send handler throws or never settles, and logs the throw once', async () => {
+    const { desk, errors, mount } = await joinedAgentChat();
+    const failure = new Error('Agent send notice failure');
+    const never = deferred();
+    const handlers = [
+      {
+        type: BusEventType.HUMAN_AGENT_SEND,
+        handler: () => {
+          throw failure;
+        },
+      },
+      {
+        type: BusEventType.HUMAN_AGENT_SEND,
+        handler: () => never.promise,
+      },
+    ];
+    mount.instance.on(handlers);
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    log.mockClear();
+    try {
+      await sendFromComposer('Sent despite the notice');
+      await waitFor(() =>
+        expect(desk.desk.sendMessageToAgent).toHaveBeenCalledTimes(1)
+      );
+      await waitFor(() =>
+        expect(mount.instance.state.get().status).toBe('ready')
+      );
+      const [sent] = desk.desk.sendMessageToAgent.mock.calls[0];
+      expect(storedMessage(mount.instance, sent.id)?.history?.error_state).toBe(
+        MessageErrorState.NONE
+      );
+      expect(
+        log.mock.calls.filter((call) => call.includes(failure))
+      ).toHaveLength(1);
+      // The handler that never settles holds no later send.
+      await sendFromComposer('Next agent request');
+      await waitFor(() =>
+        expect(desk.desk.sendMessageToAgent).toHaveBeenCalledTimes(2)
+      );
+      expect(mount.instance.state.get().error).toBeNull();
+      expect(errors).toEqual([]);
+    } finally {
+      never.resolve();
+      log.mockRestore();
+      mount.instance.off(handlers);
+      try {
+        await act(() => mount.instance.serviceDesk.endConversation());
       } finally {
         await act(async () => mount.unmount());
       }

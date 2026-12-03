@@ -198,6 +198,8 @@ export interface ServiceDeskCallback<TPersistedStateType = unknown> {
    * Carbon AI Chat 6.7.0. Earlier versions of Carbon AI Chat will not work if you pass just a string.
    * @param agentID The ID of the agent who is sending the message. If this is not provided, then the ID of the last
    * agent who joined the conversation will be used.
+   * @returns Rejects with the value a {@link BusEventType.HUMAN_AGENT_PRE_RECEIVE} handler threw, or with a
+   * `TypeError` if a handler changed the message's `id`. The message isn't shown then.
    */
   sendMessageToUser(
     message: MessageResponse | string,
@@ -575,7 +577,8 @@ export interface ServiceDesk {
 
   /**
    * Sends a message to the agent in the service desk. Note that the message text may be empty if the user has
-   * selected files to upload and has not chosen to include a message to go along with the files.
+   * selected files to upload and has not chosen to include a message to go along with the files. Changes you make to
+   * `message` aren't stored in the conversation.
    *
    * @param message The message from the user.
    * @param messageID The unique ID of the message assigned by the widget.

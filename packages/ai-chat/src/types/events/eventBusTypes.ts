@@ -486,9 +486,28 @@ export interface BusEventSend extends BusEvent {
  * @category Service desk
  * @category SDK
  */
+/**
+ * Fires before the chat shows a message from a human agent. The chat waits for each handler, in order. A handler
+ * that throws or rejects keeps the message out: the chat logs the error once. For a message your service desk passed
+ * to {@link ServiceDeskCallback.sendMessageToUser}, that call rejects with the value you threw. The chat's own status
+ * messages report a change that still happens, so for them the error is only logged.
+ *
+ * @category Service desk
+ * @category SDK
+ */
 export interface BusEventHumanAgentPreReceive extends BusEvent {
   type: BusEventType.HUMAN_AGENT_PRE_RECEIVE;
+
+  /**
+   * The message the chat is about to show. Handlers can edit it, except its `id`. Changing the `id` keeps the message
+   * out, and `sendMessageToUser` rejects with a `TypeError`.
+   */
   data: MessageResponse;
+
+  /**
+   * The profile of the agent who sent the message. Handlers can edit or replace it, and the message shows with the
+   * result.
+   */
   responseUserProfile?: ResponseUserProfile;
 
   /**
@@ -501,22 +520,46 @@ export interface BusEventHumanAgentPreReceive extends BusEvent {
 }
 
 /**
+ * Fires after the chat adds a message from a human agent. It's a notice: the chat calls every handler right away and
+ * doesn't wait for a Promise one returns. A handler that throws is logged, and the other handlers still run.
+ *
  * @category Service desk
  * @category SDK
  */
 export interface BusEventHumanAgentReceive extends BusEvent {
   type: BusEventType.HUMAN_AGENT_RECEIVE;
+
+  /**
+   * The message as the chat added it. It's frozen, and changing it changes nothing in the chat. To change a message
+   * before it shows, use {@link BusEventType.HUMAN_AGENT_PRE_RECEIVE}.
+   */
   data: MessageResponse;
+
+  /**
+   * The profile of the agent who sent the message, frozen.
+   */
   responseUserProfile?: ResponseUserProfile;
 }
 
 /**
+ * Fires before the chat shows the user's message and passes it to the service desk. The chat waits for each handler,
+ * in order. A handler that throws or rejects stops the message, as a cancel does, and the chat logs the error once.
+ *
  * @category Service desk
  * @category SDK
  */
 export interface BusEventHumanAgentPreSend extends BusEvent {
   type: BusEventType.HUMAN_AGENT_PRE_SEND;
+
+  /**
+   * The message the chat is about to send. Handlers can edit it, except its `id`. Changing the `id` stops the
+   * message, and the chat logs a `TypeError`.
+   */
   data: MessageRequest;
+
+  /**
+   * The files the user is sending with the message. They're frozen: a handler can read them, but not change them.
+   */
   files: FileUpload[];
 
   /**
@@ -529,12 +572,25 @@ export interface BusEventHumanAgentPreSend extends BusEvent {
 }
 
 /**
+ * Fires after the service desk accepts the user's message. It's a notice: the chat calls every handler right away and
+ * doesn't wait for a Promise one returns. A handler that throws is logged, and the other handlers still run. The
+ * message stays sent.
+ *
  * @category Service desk
  * @category SDK
  */
 export interface BusEventHumanAgentSend extends BusEvent {
   type: BusEventType.HUMAN_AGENT_SEND;
+
+  /**
+   * The message as the chat sent it. It's frozen, and changing it changes nothing in the chat. To change a message
+   * before it's sent, use {@link BusEventType.HUMAN_AGENT_PRE_SEND}.
+   */
   data: MessageRequest;
+
+  /**
+   * The files sent with the message, frozen.
+   */
   files: FileUpload[];
 }
 

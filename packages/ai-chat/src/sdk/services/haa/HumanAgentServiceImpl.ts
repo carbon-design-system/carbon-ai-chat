@@ -7,9 +7,7 @@
  *  @license
  */
 
-import { captureMessageEvent } from '../../utils/messageEventOwnership';
 import cloneDeep from 'lodash-es/cloneDeep.js';
-import isEqual from 'lodash-es/isEqual.js';
 import merge from 'lodash-es/merge.js';
 import { DeepPartial } from '../../../types/utilities/DeepPartial';
 
@@ -64,10 +62,11 @@ import {
   StartConversationOptions,
 } from './HumanAgentService';
 import {
-  addHumanAgentEndChatMessage,
+  addHumanAgentStatusMessage,
   addAssistantReturnMessage,
   addMessages,
-  createHumanAgentLocalMessage,
+  frozenCopy,
+  keepMessageID,
   LocalAndOriginalMessagesPair,
   toPair,
 } from './humanAgentUtils';
@@ -97,7 +96,6 @@ import {
 import {
   BusEventHumanAgentPreEndChat,
   BusEventHumanAgentPreReceive,
-  BusEventHumanAgentPreSend,
   BusEventHumanAgentPreStartChat,
   BusEventType,
 } from '../../../types/events/eventBusTypes';
@@ -649,7 +647,7 @@ class HumanAgentServiceImpl implements HumanAgentService {
 
     if (isConnected && showHumanAgentLeftMessage) {
       const { responseUserProfile } = this.persistedHumanAgentState();
-      await addHumanAgentEndChatMessage(
+      await addHumanAgentStatusMessage(
         agentEndChatMessageType,
         responseUserProfile,
         true,
@@ -727,16 +725,27 @@ class HumanAgentServiceImpl implements HumanAgentService {
 
     serviceManager.store.dispatch(actions.clearStructuredData(true));
 
-    // Fire the pre:send event that will allow code to customize the message.
-    const preSendEvent: BusEventHumanAgentPreSend = {
-      type: BusEventType.HUMAN_AGENT_PRE_SEND,
-      data: originalMessage,
-      files: uploads,
-    };
-    await serviceManager.fire(preSendEvent);
-    if (preSendEvent.cancel) {
+    // Handlers can edit the message before it shows or reaches the desk, except its ID.
+    const { id } = originalMessage;
+    const outcome = await serviceManager.eventBus.gate(
+      {
+        type: BusEventType.HUMAN_AGENT_PRE_SEND,
+        data: originalMessage,
+        files: uploads,
+      },
+      serviceManager.instance
+    );
+    // The input that sends to an agent has no Promise to reject, so a failure the gate logged ends here.
+    if (outcome.kind !== 'accepted') {
       return;
     }
+    try {
+      keepMessageID(originalMessage, id, BusEventType.HUMAN_AGENT_PRE_SEND);
+    } catch (error) {
+      consoleError('The chat did not send the message to the agent.', error);
+      return;
+    }
+    const sent = frozenCopy(originalMessage);
 
     // Add the outgoing message to the store immediately.
     const textMessage: LocalMessageItem<TextItem> = inputItemToLocalItem(
@@ -831,20 +840,6 @@ class HumanAgentServiceImpl implements HumanAgentService {
           localMessageID,
           additionalData
         );
-        this.commitOutgoingEdits(originalMessage, textMessage, write.isCurrent);
-        messageSucceeded = true;
-        serviceManager.messageCoordinator.clearFailure(failure);
-        serviceManager.messageCoordinator.requestFinished(
-          originalMessage.id,
-          generation
-        );
-        setCurrentMessageErrorState(MessageErrorState.NONE);
-
-        await serviceManager.fire({
-          type: BusEventType.HUMAN_AGENT_SEND,
-          data: originalMessage,
-          files: uploads,
-        });
       } catch (error) {
         reportFailure({ thrown: error });
         consoleError(
@@ -852,54 +847,22 @@ class HumanAgentServiceImpl implements HumanAgentService {
           error
         );
         setCurrentMessageErrorState(MessageErrorState.FAILED);
-      } finally {
-        this.commitOutgoingEdits(originalMessage, textMessage, write.isCurrent);
+        return;
       }
+      messageSucceeded = true;
+      serviceManager.messageCoordinator.clearFailure(failure);
+      serviceManager.messageCoordinator.requestFinished(
+        originalMessage.id,
+        generation
+      );
+      setCurrentMessageErrorState(MessageErrorState.NONE);
+
+      serviceManager.eventBus.notify(
+        { type: BusEventType.HUMAN_AGENT_SEND, data: sent, files: uploads },
+        serviceManager.instance
+      );
     } finally {
       write.release();
-    }
-  }
-
-  /**
-   * Stores host edits made to an outgoing message after it was added. The service desk callback and
-   * HUMAN_AGENT_SEND handlers may write to the request, while the chat keeps owning its error state.
-   */
-  private commitOutgoingEdits(
-    originalMessage: Message,
-    textMessage: LocalMessageItem<TextItem>,
-    isCurrent: () => boolean
-  ) {
-    if (!isCurrent()) {
-      return;
-    }
-    const { store } = this.serviceManager;
-    const state = store.getState();
-    const storedMessage = state.allMessagesByID[originalMessage.id];
-    if (!storedMessage) {
-      return;
-    }
-    const errorState = storedMessage.history?.error_state;
-    const edited = {
-      ...originalMessage,
-      history: {
-        ...originalMessage.history,
-        ...(errorState === undefined ? {} : { error_state: errorState }),
-      },
-    };
-    if (!isEqual(storedMessage, edited)) {
-      store.dispatch(actions.updateMessage(cloneDeep(edited)));
-    }
-    if (!isCurrent()) {
-      return;
-    }
-    const storedItem = state.allMessageItemsByID[textMessage.ui_state.id];
-    if (storedItem && !isEqual(storedItem.item, textMessage.item)) {
-      store.dispatch(
-        actions.updateLocalMessageItem({
-          ...storedItem,
-          item: cloneDeep(textMessage.item),
-        })
-      );
     }
   }
 
@@ -1287,7 +1250,7 @@ class HumanAgentServiceImpl implements HumanAgentService {
     if (allowEndChatMessages) {
       // If we didn't reconnect, then show the "end chat" messages to the user.
       const { responseUserProfile } = this.persistedHumanAgentState();
-      await addHumanAgentEndChatMessage(
+      await addHumanAgentStatusMessage(
         HumanAgentMessageType.CHAT_WAS_ENDED,
         responseUserProfile,
         false,
@@ -1380,18 +1343,11 @@ class HumanAgentServiceImpl implements HumanAgentService {
     if (!responseUserProfile) {
       responseUserProfile = this.persistedHumanAgentState().responseUserProfile;
     }
-    const created = await createHumanAgentLocalMessage(
+    await addHumanAgentStatusMessage(
       agentMessageType,
-      this.serviceManager,
       responseUserProfile,
-      fireEvents
-    );
-    if (!created) {
-      return;
-    }
-    await addMessages(
-      [toPair([created.localMessage], created.originalMessage)],
-      !this.isSuspended(),
+      fireEvents,
+      this.isSuspended(),
       this.serviceManager
     );
   }
@@ -1594,56 +1550,47 @@ class ServiceDeskCallbackImpl<
 
     responseUserProfile = cloneDeep(responseUserProfile);
 
-    // Fire the pre:receive event that will allow code to customize the message.
+    // Handlers can edit the message and the profile before the message shows, except the message's ID.
+    const { id } = messageResponse;
     const preReceiveEvent: BusEventHumanAgentPreReceive = {
       type: BusEventType.HUMAN_AGENT_PRE_RECEIVE,
       data: messageResponse,
       responseUserProfile,
     };
-    await serviceManager.fire(preReceiveEvent);
-    if (preReceiveEvent.cancel) {
+    const outcome = await serviceManager.eventBus.gate(
+      preReceiveEvent,
+      serviceManager.instance
+    );
+    if (outcome.kind === 'failed') {
+      throw outcome.error;
+    }
+    if (outcome.kind === 'canceled') {
       return;
     }
+    keepMessageID(messageResponse, id, BusEventType.HUMAN_AGENT_PRE_RECEIVE);
 
     messageResponse.message_options = messageResponse.message_options || {};
-    messageResponse.message_options.response_user_profile = responseUserProfile;
+    messageResponse.message_options.response_user_profile =
+      preReceiveEvent.responseUserProfile;
 
     const localMessages = messageResponse.output.generic.map((item: any) => {
       return outputItemToLocalItem(item, messageResponse);
     });
+    const received = frozenCopy(messageResponse);
     await addMessages(
       [toPair(localMessages, messageResponse)],
       !this.service.isSuspended(),
       this.serviceManager
     );
 
-    const stored = serviceManager.store.getState();
-    const storedMessage = stored.allMessagesByID[messageResponse.id];
-    const storedItems = Object.fromEntries(
-      localMessages
-        .map((item) => [
-          item.ui_state.id,
-          stored.allMessageItemsByID[item.ui_state.id],
-        ])
-        .filter(([, item]) => item)
-    );
-    const event =
-      storedMessage &&
-      captureMessageEvent(serviceManager, storedMessage, storedItems, {
-        message: messageResponse,
-        localItems: Object.fromEntries(
-          localMessages.map((item) => [item.ui_state.id, item])
-        ),
-      });
-    try {
-      await serviceManager.fire({
+    serviceManager.eventBus.notify(
+      {
         type: BusEventType.HUMAN_AGENT_RECEIVE,
-        data: messageResponse,
-        responseUserProfile,
-      });
-    } finally {
-      event?.commit();
-    }
+        data: received,
+        responseUserProfile: received.message_options.response_user_profile,
+      },
+      serviceManager.instance
+    );
   }
 
   /**

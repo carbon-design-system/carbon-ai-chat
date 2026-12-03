@@ -279,8 +279,6 @@ const sharedWrites: Record<string, string[]> = {
     'setStopStreamingButtonMetadataDisabled',
   ],
   'src/sdk/services/haa/HumanAgentServiceImpl.ts': [
-    'updateMessage',
-    'updateLocalMessageItem',
     'setMessageUIStateInternalProperty',
     'setMessageErrorState',
     'setMessageResponseHistoryProperty',
@@ -291,8 +289,6 @@ const captureRoots = new Set([
   messaging + 'coordinateMessageEvents.ts',
   messaging + 'UpsertWorkflow.ts',
   messaging + 'ChunkWorkflow.ts',
-  'src/sdk/services/haa/HumanAgentServiceImpl.ts',
-  'src/sdk/services/haa/humanAgentUtils.ts',
   'src/chat/services/CustomPanelInstance.ts',
 ]);
 const calls = callsIn(

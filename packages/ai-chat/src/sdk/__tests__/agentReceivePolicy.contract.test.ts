@@ -185,16 +185,20 @@ describe('SDK agent receive policy', () => {
     );
   });
 
-  it('stores the edits pre:receive and receive handlers make to an agent message, under the ID the chat gave it', async () => {
+  it('stores the edits pre:receive handlers make to an agent message and its profile, under the ID the chat gave it, and none from receive', async () => {
     const desk = joinedDesk();
+    const replacement = {
+      id: 'writeback-agent',
+      nickname: 'Renamed in pre:receive',
+      user_type: UserType.HUMAN,
+    };
     await withSDK(
       async (sdk) => {
         let preData: MessageResponse | undefined;
         let preID: string | undefined;
         let preType: HumanAgentMessageType | undefined;
-        let receivedData: MessageResponse | undefined;
-        let receivedID: string | undefined;
-        let receivedTexts: string[] = [];
+        let received: BusEventHumanAgentReceive | undefined;
+        let receiveEdit: unknown;
         const before: ChatSDKHandlers = {
           type: BusEventType.HUMAN_AGENT_PRE_RECEIVE,
           handler: (event: BusEventHumanAgentPreReceive): void => {
@@ -203,16 +207,19 @@ describe('SDK agent receive policy', () => {
             preType = event.data.output.generic[0].agent_message_type;
             (event.data.output.generic[0] as TextItem).text =
               'Edited before storing';
+            event.responseUserProfile = replacement;
           },
         };
         const after: ChatSDKHandlers = {
           type: BusEventType.HUMAN_AGENT_RECEIVE,
           handler: (event: BusEventHumanAgentReceive): void => {
-            receivedData = event.data;
-            receivedID = event.data.id;
-            receivedTexts = texts(event.data);
-            (event.data.output.generic[0] as TextItem).text =
-              'Edited after storing';
+            received = event;
+            try {
+              (event.data.output.generic[0] as TextItem).text =
+                'Edited after storing';
+            } catch (error) {
+              receiveEdit = error;
+            }
           },
         };
         try {
@@ -236,16 +243,22 @@ describe('SDK agent receive policy', () => {
           expect(typeof preID).toBe('string');
           expect(preID).not.toBe('');
           expect(preType).toBe(HumanAgentMessageType.FROM_HUMAN_AGENT);
-          expect(receivedID).toBe(preID);
-          expect(receivedTexts).toEqual(['Edited before storing']);
-          // Both events carry the desk's own object, which takes the ID.
+          // pre:receive edits the desk's own object, which takes the ID.
           expect(preData).toBe(message);
-          expect(receivedData).toBe(message);
           expect(message.id).toBe(preID);
           expect(typeof message.history?.timestamp).toBe('number');
-          expect(texts(storedResponse(sdk.state.get(), preID))).toEqual([
-            'Edited after storing',
-          ]);
+          // receive gets the chat's frozen copy, so its edit throws.
+          expect(received.data).not.toBe(message);
+          expect(Object.isFrozen(received.data)).toBe(true);
+          expect(receiveEdit).toBeInstanceOf(TypeError);
+          expect(received.data.id).toBe(preID);
+          expect(texts(received.data)).toEqual(['Edited before storing']);
+          expect(received.responseUserProfile).toEqual(replacement);
+          const stored = storedResponse(sdk.state.get(), preID);
+          expect(texts(stored)).toEqual(['Edited before storing']);
+          expect(stored.message_options?.response_user_profile).toEqual(
+            replacement
+          );
           expect(sdk.state.get().humanAgent.isConnected).toBe(true);
         } finally {
           sdk.off([before, after]);
@@ -257,7 +270,139 @@ describe('SDK agent receive policy', () => {
     );
   });
 
-  it('keeps a snapshot taken in a later user-defined callback of an agent message at the earlier item value', async () => {
+  it('rejects sendMessageToUser with a TypeError when a pre:receive handler changes the message id, and shows nothing', async () => {
+    const desk = joinedDesk();
+    await withSDK(
+      async (sdk) => {
+        let receives = 0;
+        const handlers: ChatSDKHandlers = [
+          {
+            type: BusEventType.HUMAN_AGENT_PRE_RECEIVE,
+            handler: (event: BusEventHumanAgentPreReceive): void => {
+              event.data.id = 'renamed-in-pre-receive';
+            },
+          },
+          {
+            type: BusEventType.HUMAN_AGENT_RECEIVE,
+            handler: (): void => {
+              receives += 1;
+            },
+          },
+        ];
+        try {
+          await desk.join(sdk);
+          sdk.on(handlers);
+          const count = sdk.state.get().messages.length;
+          await expect(
+            desk.callback().sendMessageToUser({
+              id: 'agent-original-id',
+              output: {
+                generic: [
+                  {
+                    response_type: MessageResponseTypes.TEXT,
+                    text: 'Kept out',
+                  },
+                ],
+              },
+            })
+          ).rejects.toThrow(TypeError);
+          expect(sdk.state.get().messages).toHaveLength(count);
+          expect(receives).toBe(0);
+        } finally {
+          sdk.off(handlers);
+          await sdk.serviceDesk.endConversation();
+        }
+      },
+      () => undefined,
+      { serviceDeskFactory: desk.factory }
+    );
+  });
+
+  it('rejects sendMessageToUser with the value a pre:receive handler throws, shows nothing, and logs it once', async () => {
+    const desk = joinedDesk();
+    const failure = new Error('Agent pre:receive failure');
+    await withSDK(
+      async (sdk) => {
+        const handler: ChatSDKHandlers = {
+          type: BusEventType.HUMAN_AGENT_PRE_RECEIVE,
+          handler: async (): Promise<void> => {
+            await Promise.resolve();
+            throw failure;
+          },
+        };
+        const logged = vi
+          .spyOn(console, 'error')
+          .mockImplementation(() => undefined);
+        try {
+          await desk.join(sdk);
+          sdk.on(handler);
+          const count = sdk.state.get().messages.length;
+          logged.mockClear();
+          await expect(
+            desk.callback().sendMessageToUser('Failed agent reply')
+          ).rejects.toBe(failure);
+          expect(sdk.state.get().messages).toHaveLength(count);
+          expect(
+            logged.mock.calls.filter((call) => call.includes(failure))
+          ).toHaveLength(1);
+          expect(sdk.state.get().humanAgent.isConnected).toBe(true);
+        } finally {
+          logged.mockRestore();
+          sdk.off(handler);
+          await sdk.serviceDesk.endConversation();
+        }
+      },
+      () => undefined,
+      { serviceDeskFactory: desk.factory }
+    );
+  });
+
+  it("doesn't hold the next agent message behind a receive handler that never settles", async () => {
+    const desk = joinedDesk();
+    const never = gate();
+    await withSDK(
+      async (sdk) => {
+        const seen: string[] = [];
+        const stuck: ChatSDKHandlers = {
+          type: BusEventType.HUMAN_AGENT_RECEIVE,
+          handler: (event: BusEventHumanAgentReceive) => {
+            seen.push(...texts(event.data));
+            return never.promise;
+          },
+        };
+        try {
+          await desk.join(sdk);
+          sdk.on(stuck);
+          await bounded(
+            desk.callback().sendMessageToUser('First agent reply'),
+            'First agent reply'
+          );
+          await bounded(
+            desk.callback().sendMessageToUser('Second agent reply'),
+            'Second agent reply'
+          );
+          expect(seen).toEqual(['First agent reply', 'Second agent reply']);
+          expect(
+            sdk.state
+              .get()
+              .messages.flatMap((message) =>
+                'output' in message ? texts(message) : []
+              )
+          ).toEqual(
+            expect.arrayContaining(['First agent reply', 'Second agent reply'])
+          );
+        } finally {
+          never.resolve();
+          sdk.off(stuck);
+          await sdk.serviceDesk.endConversation();
+        }
+      },
+      () => undefined,
+      { serviceDeskFactory: desk.factory }
+    );
+  });
+
+  it('stores an agent message as it arrived when a user-defined callback edits it, and still fires the callback for each item', async () => {
     const desk = joinedDesk();
     await withSDK(
       async (sdk) => {
@@ -270,6 +415,10 @@ describe('SDK agent receive policy', () => {
               (event.data.message as UserDefinedItem).user_defined?.value
             );
             seen.push(value);
+            if (value === 'first') {
+              (event.data.message as UserDefinedItem).user_defined.value =
+                'edited own item';
+            }
             if (value === 'second') {
               // Taken, and not read, before a handler edits the earlier item.
               held = sdk.state.get();
@@ -311,7 +460,7 @@ describe('SDK agent receive policy', () => {
           expect(
             storedResponse(sdk.state.get(), 'agent-user-defined').output
               .generic[0]
-          ).toMatchObject({ user_defined: { value: 'edited later' } });
+          ).toMatchObject({ user_defined: { value: 'first' } });
         } finally {
           sdk.off(callback);
           await sdk.serviceDesk.endConversation();
