@@ -43,6 +43,17 @@ panel.close();
 
 The panel renders its content through the {@link WriteableElementName.CUSTOM_PANEL_ELEMENT | custom panel slot}, and [Slots](./WriteableElements.md) explains how to render into a slot.
 
+### Panel events
+
+The default panel fires four events, once for each real open or close:
+
+- {@link BusEventType.CUSTOM_PANEL_PRE_OPEN | customPanel:pre:open} and {@link BusEventType.CUSTOM_PANEL_PRE_CLOSE | customPanel:pre:close} run before the panel changes. The chat waits for their handlers. Set `cancel` to `true` to keep the panel as it is; `open()` or `close()` then resolves with nothing changed. The panel's back button goes through the same check.
+- {@link BusEventType.CUSTOM_PANEL_OPEN | customPanel:open} and {@link BusEventType.CUSTOM_PANEL_CLOSE | customPanel:close} fire once the panel finishes opening or closing. The chat doesn't wait for their handlers.
+
+Another panel can cover yours for a while, such as the error panel or a screen share request. A cover isn't a close. Your panel keeps its title, options, and content, `customPanels.default.isOpen` stays `true`, and no event fires. When the cover closes, your panel shows again as it was.
+
+A restart or a clear closes an open panel. Both events still fire, but `cancel` has no effect there.
+
 ### Align rounded corners in a panel
 
 To match the panel's corners, read the corner tokens in your panel content's CSS.
