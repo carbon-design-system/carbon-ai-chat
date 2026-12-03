@@ -90,7 +90,7 @@ export class Demo extends LitElement {
           location=${key}
           .instance=${this.instance}
           .isMobile=${
-            this.instance?.getState().customPanels.history.isMobile ?? false
+            this.instance?.state.get().customPanels.history.isMobile ?? false
           }
           @history-panel-load-chat=${this._loadChat}></history-writeable-element-example>
       </div>

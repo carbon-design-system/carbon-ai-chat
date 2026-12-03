@@ -58,7 +58,7 @@ document.body.append(element);
 async function sendAndRemount(page) {
   await page.waitForFunction(() => window.hostRenders === 1);
   await page.evaluate(async () => {
-    await window.hostInstances[0].send('Packed host first mount');
+    await window.hostInstances[0].messaging.send('Packed host first mount');
     window.hostElement.remove();
     await new Promise((resolve) => setTimeout(resolve, 100));
     document.body.append(window.hostElement);
@@ -68,7 +68,7 @@ async function sendAndRemount(page) {
     if (window.hostInstances[0] === window.hostInstances[1]) {
       throw new Error('A detached remount must create a fresh chat instance.');
     }
-    await window.hostInstances[1].send('Packed host second mount');
+    await window.hostInstances[1].messaging.send('Packed host second mount');
     return {
       renders: window.hostRenders,
       sends: window.hostSends

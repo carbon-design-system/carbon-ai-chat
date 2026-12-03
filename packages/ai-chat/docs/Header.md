@@ -73,7 +73,7 @@ Setting {@link HeaderConfig.isOn | isOn} to `false` hides the header area entire
 
 When the history panel is in mobile mode (the chat is too narrow to show history alongside messages), the built-in header normally renders a menu that lets users open the history panel. With `CUSTOM_HEADER` active that menu is never rendered. If you use `history.isOn: true` in a layout narrow enough to trigger mobile mode, **your custom header owns the mobile history affordances** — the framework provides none.
 
-Read `instance.getState().customPanels.history.isMobile` to know when to render them, and call `instance.customPanels.getPanel(PanelType.HISTORY)?.open()` to open the panel. See [Controlling the panel programmatically](./CustomHistory.md#controlling-the-panel-programmatically) in [CustomHistory.md](./CustomHistory.md) for the full API, including how to subscribe to breakpoint changes.
+Read `instance.state.get().customPanels.history.isMobile` to know when to render them, and call `instance.customPanels.getPanel(PanelType.HISTORY)?.open()` to open the panel. See [Controlling the panel programmatically](./CustomHistory.md#controlling-the-panel-programmatically) in [CustomHistory.md](./CustomHistory.md) for the full API, including how to subscribe to breakpoint changes.
 
 To suppress the built-in mobile menu (and the associated developer warning) without supplying your own controls, set `history.showMobileMenu: false`.
 

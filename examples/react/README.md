@@ -266,9 +266,8 @@ Replace the built-in prompt line with input components from `@carbon/ai-chat-com
 | `onBeforeRender` | Callback | Gets the instance before the first paint. |
 | `instance.send` | Instance method | Sends the host draft. |
 | `instance.messaging.addMessage` | Instance method | Adds the mock reply. |
-| `instance.getState` | Instance method | Reads public loading and upload state. |
-| `instance.on` / `instance.off` | Instance methods | Manage the state subscription. |
-| `BusEventType.STATE_CHANGE` | Event | Updates send availability. |
+| `instance.state.get` | Instance method | Reads public loading and upload state. |
+| `instance.state.select` | Instance method | Updates send availability when it changes. |
 | `messaging.customSendMessage` | Config | Runs the local mock transport. |
 | `layout.showFrame` / `openChatByDefault` | Config | Opens the chat without its floating frame. |
 
@@ -424,7 +423,6 @@ A restored conversation whose user message carries an uploaded file. The chat re
 | `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat into a host element you style. |
 | `PublicConfig` | `@carbon/ai-chat` type | Types the config passed to `ChatCustomElement`. |
 | `ChatInstance` | `@carbon/ai-chat` type | Captured in `onBeforeRender`. |
-| `BusEventType` | `@carbon/ai-chat` enum | Subscribes to `STATE_CHANGE`. |
 | `history.isOn` | config prop | Turns on the history panel. |
 | `layout.showFrame` | config prop | Disables the chat frame so it fills the host. |
 | `layout.customProperties` | config prop | Sets `messages-max-width` for the full-screen layout. |
@@ -434,7 +432,8 @@ A restored conversation whose user message carries an uploaded file. The chat re
 | `className` | component prop | Host class name applied to the custom element. |
 | `onBeforeRender` | component prop | Captures the instance and subscribes to state. |
 | `renderWriteableElements.historyPanelElement` | component prop | React node rendered into the history panel slot. |
-| `instance.getState` | instance method | Reads `customPanels.history.isMobile`. |
+| `instance.state.get` | instance method | Reads the initial `customPanels.history.isMobile`. |
+| `instance.state.select` | instance method | Tracks `customPanels.history.isMobile`. |
 | `instance.messaging.clearConversation` | instance method | Clears the conversation before insertion. |
 | `instance.messaging.insertHistory` | instance method | Inserts the loaded history. |
 
@@ -465,7 +464,7 @@ A restored conversation whose user message carries an uploaded file. The chat re
 
 ### [History / User-defined responses](./history-user-defined-responses/README.md)
 
-React example that rehydrates a conversation containing multiple `user_defined` cards via `customLoadHistory` + `insertHistory`, then uses `instance.getState()` and `BusEventType.STATE_CHANGE` to highlight only the most-recent card as active.
+React example that rehydrates a conversation containing multiple `user_defined` cards via `customLoadHistory` + `insertHistory`, then uses `instance.state.get()` and `instance.state.select()` to highlight only the most-recent card as active.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-react-history-user-defined-responses`
 
@@ -483,9 +482,8 @@ React example that rehydrates a conversation containing multiple `user_defined` 
 | `instance.messaging.insertHistory` | instance method | Inserts the rehydrated `HistoryItem[]` produced by `customLoadHistory`. |
 | `renderUserDefinedResponse` | component prop | Returns a React component for `user_defined` items. |
 | `RenderUserDefinedState` | `@carbon/ai-chat` type | Argument to the render function — exposes `messageItem` and `fullMessage`. |
-| `BusEventType.STATE_CHANGE` | `@carbon/ai-chat` enum | Notifies on `activeResponseId` changes, including the change emitted by `insertHistory`. |
-| `instance.getState` | instance method | Reads the initial `activeResponseId` before any `STATE_CHANGE` events fire. |
-| `instance.on` | instance method | Subscribes the `STATE_CHANGE` handler. |
+| `instance.state.get` | instance method | Reads the initial `activeResponseId` before the selection starts. |
+| `instance.state.select` | instance method | Notifies on `activeResponseId` changes, including the change from `insertHistory`. |
 | `MessageResponseTypes.USER_DEFINED` | `@carbon/ai-chat` enum | Response-type discriminator that routes the message to the render handler. |
 | `MessageInputType.TEXT` | `@carbon/ai-chat` enum | Marks each fabricated user-request `HistoryItem` as a text input. |
 | `HistoryItem` | `@carbon/ai-chat` type | Wrapper produced by `customLoadHistory` for each rehydrated message. |
@@ -1041,12 +1039,11 @@ React integration of `@carbon/ai-chat` demonstrating how to replace Carbon's bui
 | `ChatContainer` | `@carbon/ai-chat` component | Mounts the chat UI. |
 | `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `ChatContainer`. |
 | `ChatInstance` | `@carbon/ai-chat` type | Typed reference captured in `onBeforeRender`. |
-| `BusEventType` | `@carbon/ai-chat` enum | Subscribes to `STATE_CHANGE`. |
 | `messaging.customSendMessage` | config prop | Mock backend that echoes user input. |
-| `onBeforeRender` | component prop | Captures the `ChatInstance` and attaches event listeners. |
+| `onBeforeRender` | component prop | Captures the `ChatInstance` and selects state. |
 | `renderUserDefinedResponse` | component prop | Renders custom response content for user-defined response types. |
-| `instance.getState` | instance method | Reads the initial `activeResponseId`. |
-| `instance.on` | instance method | Attaches bus event handlers. |
+| `instance.state.get` | instance method | Reads the initial `activeResponseId`. |
+| `instance.state.select` | instance method | Tracks `activeResponseId` changes. |
 | `$css--font-face` | `@carbon/styles` SCSS var | Set to `false` to suppress Plex `@font-face` generation. |
 | `$font-families` | `@carbon/styles` SCSS var | Overrides the `sans`, `mono`, and `serif` font-family stacks. |
 
@@ -1157,7 +1154,7 @@ Updates one `user_defined` steps card with `ChatInstance.messaging.upsertMessage
 
 ### [User-defined responses](./user-defined-responses/README.md)
 
-React example that renders `user_defined` responses through the `renderUserDefinedResponse` prop and tracks the most recent message via `STATE_CHANGE` and `activeResponseId`.
+React example that renders `user_defined` responses through the `renderUserDefinedResponse` prop and tracks the most recent message via `instance.state.select` and `activeResponseId`.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-react-user-defined-responses`
 
@@ -1172,9 +1169,8 @@ React example that renders `user_defined` responses through the `renderUserDefin
 | `messaging.customSendMessage` | config prop | Mock backend that emits a `user_defined` response. |
 | `renderUserDefinedResponse` | component prop | Returns a React component for `user_defined` items. |
 | `RenderUserDefinedState` | `@carbon/ai-chat` type | Argument to the render function — exposes the `messageItem` to render. |
-| `BusEventType.STATE_CHANGE` | `@carbon/ai-chat` enum | Notifies on `activeResponseId` changes. |
-| `instance.getState` | instance method | Reads the initial `activeResponseId`. |
-| `instance.on` | instance method | Subscribes the `STATE_CHANGE` handler. |
+| `instance.state.get` | instance method | Reads the initial `activeResponseId`. |
+| `instance.state.select` | instance method | Notifies on `activeResponseId` changes. |
 | `MessageResponseTypes.USER_DEFINED` | `@carbon/ai-chat` enum | Response-type discriminator that routes the message to the render handler. |
 
 </details>

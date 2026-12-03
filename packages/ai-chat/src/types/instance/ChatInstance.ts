@@ -9,73 +9,36 @@
 
 import { CustomPanels, ViewState, ViewType } from './apiTypes';
 import { ChatInstanceMessaging } from '../config/MessagingConfig';
-import type { CatastrophicErrorPanelState } from '../state/AppState';
-import { MessageRequest } from '../messaging/Messages';
-import type { ServiceManager } from '../../chat/services/ServiceManager';
+import type { CatastrophicErrorPanelState } from '../state/panels/CatastrophicErrorPanelState';
+import type { ServiceManager } from '../../sdk/services/ServiceManager';
 import { AutoScrollOptions } from '../utilities/HasDoAutoScroll';
-import type { EventHandlers } from './EventHandlers';
+import type { EventHandlers, TypeAndHandler } from './EventHandlers';
 import type { PublicChatState } from './PublicChatState';
 import type { ChatInstanceInput } from './ChatInstanceInput';
 import type { ChatInstanceServiceDeskActions } from './ChatInstanceServiceDeskActions';
 import type { WriteableElements } from './WriteableElements';
+import type { ChatSDKInstance } from './ChatSDKInstance';
 
 /**
  * The interface represents the API contract with the chat widget and contains all the public methods and properties
- * that can be used with Carbon AI Chat.
+ * that can be used with Carbon AI Chat. It extends {@link ChatSDKInstance}, the conversation without the interface, with
+ * the members that control views, panels, input, focus, and scrolling.
  *
  * @category Instance
  */
-export interface ChatInstance extends EventHandlers, ChatActions {
+export interface ChatInstance
+  extends EventHandlers, ChatActions, ChatSDKInstance {
   /**
    * Reads and observes immutable public state snapshots for this chat instance.
    */
   readonly state: {
-    /**
-     * Returns the current snapshot. The same object is returned until public state changes.
-     *
-     * @example Read the current messages
-     * ```ts
-     * const messages = instance.state.get().messages;
-     * console.log(messages); // => the current public message list
-     * ```
-     */
+    /** {@inheritDoc ChatSDKStateAccess.get} */
     get(): PublicChatState;
 
-    /**
-     * Calls a listener after public state changes. The returned function stops this subscription.
-     *
-     * @example Subscribe to state changes
-     * ```ts
-     * const unsubscribe = instance.state.subscribe(() => {
-     *   console.log(instance.state.get().status);
-     * });
-     *
-     * unsubscribe();
-     * ```
-     */
+    /** {@inheritDoc ChatSDKStateAccess.subscribe} */
     subscribe(listener: () => void): () => void;
 
-    /**
-     * Calls a listener when the selected value changes. The comparison uses `Object.is` by default.
-     * The listener is not called with the current value; read it with `state.get()`.
-     *
-     * @typeParam Selected The selected value.
-     * @param selector Selects a value from the current public state.
-     * @param listener Receives each changed selected value.
-     * @param options Options for comparing selected values.
-     * @param options.isEqual Returns `true` when two selected values are equal.
-     * @returns A function that stops this selection.
-     *
-     * @example Observe the conversation status
-     * ```ts
-     * const unsubscribe = instance.state.select(
-     *   (state) => state.status,
-     *   (status) => console.log(status),
-     * );
-     *
-     * unsubscribe();
-     * ```
-     */
+    /** {@inheritDoc ChatSDKStateAccess.select} */
     select<Selected>(
       selector: (state: PublicChatState) => Selected,
       listener: (value: Selected) => void,
@@ -87,17 +50,18 @@ export interface ChatInstance extends EventHandlers, ChatActions {
   };
 
   /**
-   * Returns state information of the Carbon AI Chat that could be useful.
-   *
-   * @example Read the current state snapshot
-   * ```ts
-   * const state = instance.getState();
-   * console.log(state); // => the current PublicChatState
-   * ```
-   *
-   * @deprecated Use {@link ChatInstance.state} and call `state.get()` — removed in 2.0.0.
+   * Messaging actions for a chat instance.
    */
-  getState: () => PublicChatState;
+  messaging: ChatInstanceMessaging;
+
+  /** {@inheritDoc EventHandlers.on} */
+  on: (handlers: TypeAndHandler | TypeAndHandler[]) => this;
+
+  /** {@inheritDoc EventHandlers.off} */
+  off: (handlers: TypeAndHandler | TypeAndHandler[]) => this;
+
+  /** {@inheritDoc EventHandlers.once} */
+  once: (handlers: TypeAndHandler | TypeAndHandler[]) => this;
 
   /**
    * Manager for accessing and controlling custom panels.
@@ -126,8 +90,9 @@ interface ChatActions {
   messaging: ChatInstanceMessaging;
   /**
    * Moves focus into the chat. The chat decides where focus belongs, such as the input or an open panel. Returns
-   * true when it moved focus there, and false when it found nothing to focus, such as while the main window is
-   * closed. Returns false when {@link PublicConfig.shouldTakeFocusIfOpensAutomatically} is false.
+   * true when it moved focus there, or when that place is a disabled input, which can't take focus. Returns false
+   * when it found nothing to focus, such as while the main window is closed. Returns false when
+   * {@link PublicConfig.shouldTakeFocusIfOpensAutomatically} is false.
    * On a phone the chat never moves focus, so this moves nothing and returns false.
    *
    * @example Move focus into the chat
@@ -137,53 +102,6 @@ interface ChatActions {
    * ```
    */
   requestFocus: () => boolean | void;
-
-  /**
-   * Sends the given message to the assistant. Fires `pre:send` then `send` on
-   * the event bus before delegating to `customSendMessage`. This holds during
-   * an agent chat too: only what the user types in the chat's input reaches
-   * the service desk.
-   *
-   * **Settlement points:**
-   * - Resolves when `customSendMessage` completes. It also resolves at once,
-   *   without waiting for `customSendMessage`, when a stop, a restart, or
-   *   {@link ChatInstanceMessaging.clearConversation} cancels the send. A
-   *   queued send that never reached `customSendMessage` resolves too.
-   * - Rejects when `customSendMessage` throws, when a `pre:send` or `send`
-   *   handler throws (with that handler's error, and without calling
-   *   `customSendMessage`), when the send path fails terminally (for example a
-   *   timeout), when called in read-only mode, or when a file upload is still
-   *   in progress. For the upload case, check
-   *   `instance.getState().input.hasInFlightUploads` before calling.
-   *
-   * The promise settling does **not** mean a response has arrived. Response
-   * delivery is handled asynchronously by `customSendMessage` itself; use
-   * `{@link EventHandlers.on}` with the `receive` event to react to incoming
-   * messages.
-   *
-   * A send made while the chat loads waits until every `chat:ready` handler
-   * settles. A handler that never settles holds those sends, so they never
-   * reach `customSendMessage`. Sends made after `chat:ready` fires don't wait.
-   *
-   * @param message The message to send.
-   * @param options Options for the message sent.
-   *
-   * @example Send a plain-text message
-   * ```ts
-   * await instance.send("What is the weather today?");
-   * // The promise resolves once customSendMessage has completed.
-   * // Listen for the receive event to handle the assistant's response.
-   * ```
-   *
-   * @example Send a message to the assistant without showing it in the UI
-   * ```ts
-   * await instance.send("Resync context", { silent: true });
-   * ```
-   */
-  send: (
-    message: MessageRequest | string,
-    options?: SendOptions
-  ) => Promise<void>;
 
   /**
    * Fire the view:pre:change and view:change events and change the view of the Carbon AI Chat. If a {@link ViewType} is
@@ -201,9 +119,9 @@ interface ChatActions {
    * await instance.changeView(ViewType.MAIN_WINDOW);
    * ```
    *
-   * @example Set both views explicitly with a ViewState
+   * @example Close the main window with a partial ViewState
    * ```ts
-   * await instance.changeView({ launcher: false, mainWindow: true });
+   * await instance.changeView({ mainWindow: false });
    * ```
    */
   changeView: (newView: ViewType | Partial<ViewState>) => Promise<void>;
@@ -225,7 +143,8 @@ interface ChatActions {
   updateInputIsDisabled: (isDisabled: boolean) => void;
 
   /**
-   * @deprecated Configure via {@link LauncherConfig.showUnreadIndicator}.
+   * @deprecated Removed in 2.0.0, with the built-in launcher. Show the unread state on your own launcher instead, such as
+   * with `show-unread-indicator` on the `cds-aichat-launcher` component.
    */
   updateAssistantUnreadIndicatorVisibility: (isVisible: boolean) => void;
 
@@ -273,16 +192,6 @@ interface ChatActions {
   ) => void;
 
   /**
-   * Restarts the conversation with the assistant. This does not make any changes to a conversation with a human agent.
-   * This will clear all the current assistant messages from the main assistant view and cancel any outstanding
-   * messages. This will also clear the current assistant session which will force a new session to start on the
-   * next message.
-   *
-   * @deprecated Use {@link ChatInstanceMessaging.restartConversation} instead.
-   */
-  restartConversation: () => Promise<void>;
-
-  /**
    * Re-pins the last qualifying message to the top of the viewport and recalculates the
    * scroll spacer.
    *
@@ -321,7 +230,7 @@ interface ChatActions {
    * increase or decrease the value. "reset" will set the value back to 0. You may pass undefined as the first value
    * if you just wish to update the message.
    *
-   * You can access the current value via {@link ChatInstance.getState}.
+   * Read the current value with `state.get()` on {@link ChatInstance.state}.
    *
    * @param message You can also, optionally, pass a plain text string as the second argument. It will display next to the loading indicator for
    * you to give meaningful feedback while the message is loading (or simple strings like "Thinking...", etc). The most
@@ -346,7 +255,8 @@ interface ChatActions {
    * increase or decrease the value. "reset" will set the value back to 0. It leaves the message-loading counter from
    * {@link ChatInstance.updateIsMessageLoadingCounter} alone.
    *
-   * You can access the current value via {@link ChatInstance.getState}.
+   * The public `status` reads `loading` only for the chat's own loading, not for this counter. If you call this, keep
+   * your own count.
    *
    * @example Show, then clear, the fullscreen hydration loading state
    * ```ts
@@ -373,8 +283,8 @@ interface ChatActions {
    * the reset goes to {@link PersistedStateConfig.onStateChange} like any other change.
    *
    * It also does the following:
-   * - Closes the main window to the launcher, unless `keepOpenState` is true. This fires
-   *   {@link BusEventType.STATE_CHANGE}, but not {@link BusEventType.VIEW_PRE_CHANGE} or
+   * - Closes the main window to the launcher, unless `keepOpenState` is true. This notifies state listeners
+   *   (`state.subscribe`, `state.select`), but fires no {@link BusEventType.VIEW_PRE_CHANGE} or
    *   {@link BusEventType.VIEW_CHANGE}.
    * - Cancels any in-flight send with {@link CancellationReason.CONVERSATION_RESTARTED} and adds a message that says
    *   the request was canceled.
@@ -399,9 +309,11 @@ interface ChatActions {
 export type IncreaseOrDecrease = 'increase' | 'decrease' | 'reset' | undefined;
 
 /**
- * This interface represents the options for when a MessageRequest is sent to the server with the send method.
+ * This interface represents the options for when a MessageRequest is sent to the server with
+ * {@link ChatInstanceMessaging.send}.
  *
  * @category Instance
+ * @category SDK
  */
 export interface SendOptions {
   /**
@@ -413,9 +325,8 @@ export interface SendOptions {
 
   /**
    * @internal
-   * Optionally, we can provide the original ID of the original message that present an option response_type that
-   * provided the options that were selected. We use this to then set the `ui_state.setOptionSelected` in that
-   * original message to be able to show which option was selected in the UI.
+   * The local ID of the item that offered the choice this request sends, such as an option list. The chat records
+   * the choice for that item, so the UI can show which one the user picked.
    */
   setValueSelectedForMessageID?: string;
 }

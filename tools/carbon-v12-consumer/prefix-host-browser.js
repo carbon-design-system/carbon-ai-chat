@@ -44,7 +44,8 @@ export function mountHost({ prefix, label }) {
   window.describeHost = () => ({
     ready: state.ready,
     callbacks: state.sent,
-    state: state.instance?.getState(),
+    // The historical 1.x build has getState() and no state accessor.
+    state: state.instance?.state?.get() ?? state.instance?.getState?.(),
     tags: [chat, ...collect(chat)]
       .filter((element) => element.localName.includes('-'))
       .map((element) => {

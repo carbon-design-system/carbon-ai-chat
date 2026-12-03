@@ -18,7 +18,6 @@ import type { ChatInstance } from './ChatInstance';
  * the event, such as {@link ChatInstance.changeView}, that call rejects with the error. When the user fired it, such
  * as by pressing the stop button or a feedback button, no call of yours rejects. The chat logs the error to the console
  * and carries on, so catch the error in the handler if you need it.
- * {@link BusEventType.STATE_CHANGE} is the exception: the chat logs the error and still runs the other handlers.
  *
  * @category Instance
  */
@@ -99,26 +98,36 @@ export interface EventHandlers {
  * {@link ChatInstanceMessaging.addMessage} inside a {@link BusEventType.RECEIVE} handler. After 10 seconds the chat
  * rejects that inner call and skips its handlers.
  *
+ * @typeParam T The event this handler receives.
+ * @typeParam I The instance this handler receives. Defaults to {@link ChatInstance}; handlers registered
+ * through {@link ChatSDKInstance.on} receive {@link ChatSDKInstance}.
  * @category Instance
+ * @category SDK
  */
-export type EventBusHandler<T extends BusEvent = BusEvent> = (
+export type EventBusHandler<T extends BusEvent = BusEvent, I = ChatInstance> = (
   event: T,
-  instance: ChatInstance
+  instance: I
 ) => unknown;
 
 /**
  * The type of the object that is passed to the event bus functions (e.g. "on") when registering a handler.
  *
+ * @typeParam I The instance the handler receives. Defaults to {@link ChatInstance}.
+ * @typeParam E The event types the handler can register for. Defaults to every {@link BusEventType}.
  * @category Instance
+ * @category SDK
  */
-export interface TypeAndHandler {
+export interface TypeAndHandler<
+  I = ChatInstance,
+  E extends BusEventType = BusEventType,
+> {
   /**
    * The type of event this handler is for.
    */
-  type: BusEventType;
+  type: E;
 
   /**
    * The handler for events of this type.
    */
-  handler: EventBusHandler;
+  handler: EventBusHandler<BusEvent, I>;
 }

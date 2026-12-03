@@ -41,7 +41,7 @@ instance.input.updateStructuredData((prev) => ({
 }));
 ```
 
-Host data and upload contributions stay separate: uploads merge on top of what you set and never overwrite it, so you never reconcile the two. Read the current merged snapshot from `instance.getState().input.structuredData`.
+Host data and upload contributions stay separate: uploads merge on top of what you set and never overwrite it, so you never reconcile the two. Read the current merged snapshot from `instance.state.get().input.structuredData`.
 
 ## Reading it on your server
 
@@ -111,7 +111,7 @@ async function handleFileUpload(
 }
 ```
 
-Honor the `abortSignal`; it fires when the user removes a pending upload, when the conversation restarts or clears or its session is destroyed, or when the chat unmounts. Throw or reject to mark the file errored in the UI. While an upload is in flight, the Send button is disabled — watch this with {@link PublicInputState.hasInFlightUploads | hasInFlightUploads}.
+Honor the `abortSignal`; it fires when the user removes a pending upload, when the conversation restarts or clears or its session is destroyed, or with reason {@link CancellationReason.CHAT_REMOVED} when the chat is removed from the page. Throw or reject to mark the file errored in the UI. While an upload is in flight, the Send button is disabled — watch this with {@link ChatSDKState.hasInFlightUploads | hasInFlightUploads}.
 
 A `file` field's value is a {@link FileFieldValue | file value}, one of two types. A {@link ExternalFileReference | reference} (`type: "reference"`) points to a file you uploaded yourself — the common case shown above. An {@link InlineFile | inline file} (`type: "inline"`) carries the raw `File` through to `customSendMessage` for you to upload there.
 

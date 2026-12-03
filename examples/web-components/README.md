@@ -250,9 +250,8 @@ Replace the built-in prompt line with input components from `@carbon/ai-chat-com
 | `onAfterRender` | Callback | Gets the instance and subscribes to state. |
 | `instance.send` | Instance method | Sends the host draft. |
 | `instance.messaging.addMessage` | Instance method | Adds the mock reply. |
-| `instance.getState` | Instance method | Reads public loading and upload state. |
-| `instance.on` / `instance.off` | Instance methods | Manage the state subscription. |
-| `BusEventType.STATE_CHANGE` | Event | Updates send availability. |
+| `instance.state.get` | Instance method | Reads public loading and upload state. |
+| `instance.state.select` | Instance method | Updates send availability when it changes. |
 | `messaging.customSendMessage` | Config | Runs the local mock transport. |
 | `layout.showFrame` / `openChatByDefault` | Config | Opens the chat without its floating frame. |
 
@@ -355,8 +354,9 @@ Fullscreen chat driven by `<cds-aichat-custom-element>` that exposes a custom hi
 | `config.openChatByDefault` | property | Opens the main window on mount. |
 | `messaging.customSendMessage` | property | Mock backend for outbound messages. |
 | `messaging.customLoadHistory` | property | Returns stored `HistoryItem[]` for a named conversation. |
-| `onBeforeRender` | property | Captures the `ChatInstance` and subscribes to bus events. |
-| `BusEventType.STATE_CHANGE` | event | Tracks `customPanels.history.isMobile`. |
+| `onBeforeRender` | property | Captures the `ChatInstance` and selects state. |
+| `instance.state.get` | method | Reads the initial `customPanels.history.isMobile`. |
+| `instance.state.select` | method | Tracks `customPanels.history.isMobile`. |
 | `instance.messaging.clearConversation` | method | Resets the current conversation before inserting history. |
 | `instance.messaging.insertHistory` | method | Rehydrates the chat with loaded history. |
 | `historyPanelElement` | slot | Slot hosting the custom history panel. |
@@ -386,7 +386,7 @@ Demonstrates one-shot conversation rehydration: a button clears the active conve
 
 ### [History / User-defined responses](./history-user-defined-responses/README.md)
 
-Lit example that rehydrates a conversation containing multiple `user_defined` cards via `customLoadHistory` + `insertHistory`, then uses `instance.getState()` and `BusEventType.STATE_CHANGE` to highlight only the most-recent card as active.
+Lit example that rehydrates a conversation containing multiple `user_defined` cards via `customLoadHistory` + `insertHistory`, then uses `instance.state.get()` and `instance.state.select()` to highlight only the most-recent card as active.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-web-components-history-user-defined-responses`
 
@@ -404,9 +404,8 @@ Lit example that rehydrates a conversation containing multiple `user_defined` ca
 | `instance.messaging.insertHistory` | instance method | Inserts the rehydrated `HistoryItem[]` produced by `customLoadHistory`. |
 | `renderUserDefinedResponse` | property | Callback returning an `HTMLElement` for `user_defined` items. |
 | `RenderUserDefinedState` | `@carbon/ai-chat` type | Argument to the render callback — exposes `messageItem` and `fullMessage`. |
-| `BusEventType.STATE_CHANGE` | `@carbon/ai-chat` enum | Notifies on `activeResponseId` changes, including the change emitted by `insertHistory`. |
-| `instance.getState` | instance method | Reads the initial `activeResponseId` before any `STATE_CHANGE` events fire. |
-| `instance.on` | instance method | Subscribes the `STATE_CHANGE` handler. |
+| `instance.state.get` | instance method | Reads the initial `activeResponseId` before the selection starts. |
+| `instance.state.select` | instance method | Notifies on `activeResponseId` changes, including the change from `insertHistory`. |
 | `MessageResponseTypes.USER_DEFINED` | `@carbon/ai-chat` enum | Response-type discriminator that routes the message to the render handler. |
 | `MessageInputType.TEXT` | `@carbon/ai-chat` enum | Marks each fabricated user-request `HistoryItem` as a text input. |
 | `HistoryItem` | `@carbon/ai-chat` type | Wrapper produced by `customLoadHistory` for each rehydrated message. |
@@ -888,12 +887,11 @@ Lit web-component integration of `@carbon/ai-chat` demonstrating how to replace 
 | `cds-aichat-container` | `@carbon/ai-chat` element | Mounts the chat UI as a custom element. |
 | `PublicConfig` | `@carbon/ai-chat` type | Types the messaging config passed to the element. |
 | `ChatInstance` | `@carbon/ai-chat` type | Typed reference captured in `onBeforeRender`. |
-| `BusEventType` | `@carbon/ai-chat` enum | Subscribes to `STATE_CHANGE`. |
 | `messaging.customSendMessage` | element property | Mock backend that echoes user input. |
-| `onBeforeRender` | element property | Captures the `ChatInstance` and attaches event listeners. |
+| `onBeforeRender` | element property | Captures the `ChatInstance` and selects state. |
 | `renderUserDefinedResponse` | element property | Renders custom response content for user-defined response types. |
-| `instance.getState` | instance method | Reads the initial `activeResponseId`. |
-| `instance.on` | instance method | Attaches bus event handlers. |
+| `instance.state.get` | instance method | Reads the initial `activeResponseId`. |
+| `instance.state.select` | instance method | Tracks `activeResponseId` changes. |
 | `$css--font-face` | `@carbon/styles` SCSS var | Set to `false` to suppress Plex `@font-face` generation. |
 | `$font-families` | `@carbon/styles` SCSS var | Overrides the `sans`, `mono`, and `serif` font-family stacks. |
 
@@ -1004,7 +1002,7 @@ Updates one `user_defined` steps card with `ChatInstance.messaging.upsertMessage
 
 ### [User-defined responses](./user-defined-responses/README.md)
 
-Lit example that renders `user_defined` responses through the `renderUserDefinedResponse` callback and tracks the most recent message via `STATE_CHANGE` and `activeResponseId`.
+Lit example that renders `user_defined` responses through the `renderUserDefinedResponse` callback and tracks the most recent message via `instance.state.select` and `activeResponseId`.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-web-components-user-defined-responses`
 
@@ -1019,16 +1017,15 @@ Lit example that renders `user_defined` responses through the `renderUserDefined
 | `messaging.customSendMessage` | property | Mock backend that emits a `user_defined` response. |
 | `renderUserDefinedResponse` | property | Callback returning an `HTMLElement` for `user_defined` items. |
 | `RenderUserDefinedState` | `@carbon/ai-chat` type | Argument to the render callback — exposes the `messageItem` to render. |
-| `BusEventType.STATE_CHANGE` | `@carbon/ai-chat` enum | Notifies on `activeResponseId` changes. |
-| `instance.getState` | instance method | Reads the initial `activeResponseId`. |
-| `instance.on` | instance method | Subscribes the `STATE_CHANGE` handler. |
+| `instance.state.get` | instance method | Reads the initial `activeResponseId`. |
+| `instance.state.select` | instance method | Notifies on `activeResponseId` changes. |
 | `MessageResponseTypes.USER_DEFINED` | `@carbon/ai-chat` enum | Response-type discriminator that routes the message to the render handler. |
 
 </details>
 
 ### [Watch state](./watch-state/README.md)
 
-Subscribes to the chat's `STATE_CHANGE` bus event to mirror homescreen visibility into the host UI.
+Selects one public state field with `instance.state.select` to mirror homescreen visibility into the host UI.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-web-components-watch-state`
 
@@ -1042,10 +1039,9 @@ Subscribes to the chat's `STATE_CHANGE` bus event to mirror homescreen visibilit
 | `homescreen.isOn` | property | Enables the homescreen. |
 | `homescreen.greeting` | property | Greeting text on the homescreen. |
 | `homescreen.starters` | property | Starter buttons. |
-| `onBeforeRender` | property | Captures the `ChatInstance` and subscribes to events. |
-| `instance.getState` | method | Reads initial homescreen state. |
-| `instance.on` | method | Subscribes to `STATE_CHANGE`. |
-| `BusEventType.STATE_CHANGE` | enum | Event type observed for state diffs. |
+| `onBeforeRender` | property | Captures the `ChatInstance` and selects state. |
+| `instance.state.get` | method | Reads initial homescreen state. |
+| `instance.state.select` | method | Updates the host when homescreen state changes. |
 | `ChatInstance` | type | Type of the instance handle. |
 | `PublicConfig` | type | Types the chat configuration object. |
 
@@ -1101,20 +1097,19 @@ Workspace feature wrapped in a right-hand sliding sidebar — built on the shipp
 | `layout.corners` | property | Sets `CornersType.SQUARE`. |
 | `openChatByDefault` | property | Opens the chat on load. |
 | `onBeforeRender` | property | Captures the `ChatInstance` and subscribes to events. |
-| `instance.on` | method | Subscribes to state, workspace, and view events. |
+| `instance.on` | method | Subscribes to workspace and view events. |
 | `renderUserDefinedResponse` | property | Renders the outstanding-orders card via a host callback. |
-| `instance.getState` | method | Reads initial `activeResponseId`. |
+| `instance.state.get` | method | Reads initial `activeResponseId`. |
+| `instance.state.select` | method | Tracks `activeResponseId`. |
 | `instance.changeView` | method | Toggles between `LAUNCHER` and `MAIN_WINDOW`. |
 | `instance.customPanels.getPanel` | method | Retrieves the workspace panel handle. |
 | `panel.open` | method | Opens the workspace from the card's maximize button. |
-| `BusEventType.STATE_CHANGE` | enum | Tracks `activeResponseId`. |
 | `BusEventType.WORKSPACE_PRE_OPEN` | enum | Starts sidebar expand animation. |
 | `BusEventType.WORKSPACE_OPEN` | enum | Loads workspace data. |
 | `BusEventType.WORKSPACE_PRE_CLOSE` | enum | Starts sidebar contract animation. |
 | `BusEventType.WORKSPACE_CLOSE` | enum | Clears workspace data. |
 | `BusEventType.VIEW_CHANGE` | enum | Syncs sidebar open/closed state. |
 | `BusEventType.VIEW_PRE_CHANGE` | enum | Plays close animation before view transition. |
-| `ViewType.LAUNCHER` | enum | Launcher view target for `changeView`. |
 | `ViewType.MAIN_WINDOW` | enum | Main-window view target for `changeView`. |
 | `PanelType.WORKSPACE` | enum | Panel key for `customPanels.getPanel`. |
 | `CornersType.SQUARE` | enum | Layout corner style. |

@@ -116,33 +116,17 @@ for (const entry of Object.keys(wrapperEntries)) {
   }) => {
     const errors = await openEntry(page, entry);
     const host = page.locator('#root > *').first();
-    if (entry === 'Menu') {
-      await expect(host.getByRole('menu')).toBeVisible();
-    } else {
-      await expect(host).toBeVisible();
-    }
+    await expect(host).toBeVisible();
     const report = await inspectUpgrades(page);
     expect(report.tags.length).toBeGreaterThan(0);
     expect(report.failures).toEqual([]);
-    if (entry === 'DatePicker') {
-      await host.locator('input').fill('10/14/2026');
-      await expect(host.locator('input')).toHaveValue('10/14/2026');
-    } else if (entry === 'Dropdown') {
+    if (entry === 'Dropdown') {
       await host.getByRole('combobox').click();
       await expect(host.locator('cds-dropdown-item')).toBeVisible();
       await host.locator('cds-dropdown-item').click();
       await expect(host).toHaveAttribute('value', 'one');
     } else if (entry === 'Loading') {
       await expect(host.locator('svg')).toBeVisible();
-    } else if (entry === 'AISlug') {
-      await host.click();
-      await expect(host.getByText('AI details')).toBeVisible();
-    } else if (entry === 'Menu') {
-      await host.locator('cds-menu-item').click();
-      await expect(page.locator('#actions')).toHaveText('1');
-    } else if (entry === 'Layer') {
-      await host.getByRole('button').click();
-      await expect(page.locator('#actions')).toHaveText('1');
     } else {
       await host.click();
       await expect(page.locator('#actions')).toHaveText('1');

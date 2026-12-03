@@ -26,7 +26,7 @@
  *   - The `--cds-aichat-sidebar-width` custom property, overridden to 320px
  *   - `BusEventType.VIEW_CHANGE` / `BusEventType.VIEW_PRE_CHANGE`
  *   - `BusEventViewChange` / `BusEventViewPreChange` payloads
- *   - `ChatInstance.changeView` with `ViewType.MAIN_WINDOW` / `ViewType.LAUNCHER`
+ *   - `ChatInstance.changeView` with `ViewType.MAIN_WINDOW` / `{ mainWindow: false }`
  *   - `PublicConfig.layout.corners` (`CornersType.SQUARE`)
  *   - `PublicConfig.openChatByDefault`
  *   - `PublicConfig.messaging.customSendMessage` (see `./customSendMessage.ts`)
@@ -148,10 +148,10 @@ export class Demo extends LitElement {
 
     this.clickInProgress = true;
     try {
-      const state = this.instance.getState();
+      const state = this.instance.state.get();
       if (state.viewState.mainWindow) {
-        // Open now: LAUNCHER hides the mainWindow and slides the sidebar out.
-        await this.instance.changeView(ViewType.LAUNCHER);
+        // Open now: { mainWindow: false } hides the mainWindow and slides the sidebar out.
+        await this.instance.changeView({ mainWindow: false });
       } else {
         // Closed now: MAIN_WINDOW re-mounts the chat and slides the sidebar in.
         await this.instance.changeView(ViewType.MAIN_WINDOW);
