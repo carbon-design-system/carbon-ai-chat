@@ -441,6 +441,13 @@ describe('view change events', () => {
         error
       );
     });
+    expect(consoleError).toHaveBeenCalledWith(
+      expect.stringContaining(`"${BusEventType.VIEW_PRE_CHANGE}"`),
+      error
+    );
+    expect(
+      consoleError.mock.calls.filter((call) => call[1] === error)
+    ).toHaveLength(1);
     consoleError.mockRestore();
     expect(events.types()).toEqual([BusEventType.VIEW_PRE_CHANGE]);
     expect(instance.getState().viewState).toEqual(LAUNCHER_ONLY);
