@@ -9,7 +9,7 @@
 
 import React from 'react';
 import { act, fireEvent, render, waitFor } from '@testing-library/react';
-import { MessageTypeComponent } from '../../../src/chat/components-legacy/MessageTypeComponent';
+import MessageResponseFooter from '../../../src/chat/components-legacy/MessageResponseFooter';
 import { IntlProvider } from '../../../src/chat/providers/IntlProvider';
 import { StoreProvider } from '../../../src/chat/providers/StoreProvider';
 import { createIntl } from '../../../src/chat/utils/i18n';
@@ -50,15 +50,11 @@ function renderResponseWithFeedback() {
   return render(
     <StoreProvider store={makeConfigStore({})}>
       <IntlProvider intl={intl}>
-        <MessageTypeComponent
+        <MessageResponseFooter
           message={message}
           originalMessage={originalMessage}
           serviceManager={serviceManager}
-          requestInputFocus={jest.fn()}
-          disableUserInputs={false}
-          isMessageForInput={true}
           scrollElementIntoView={jest.fn()}
-          showChainOfThought={false}
           hideFeedback={false}
           allowNewFeedback={true}
         />
