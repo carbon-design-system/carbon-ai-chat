@@ -56,9 +56,35 @@ await instance.messaging.insertHistory(historyItems);
 
 This method:
 
-- Fires {@link BusEventType.HISTORY_BEGIN | HISTORY_BEGIN} and {@link BusEventType.HISTORY_END | HISTORY_END} events
+- Fires {@link BusEventType.HISTORY_PRE_LOAD | HISTORY_PRE_LOAD} before the messages enter the conversation, and {@link BusEventType.HISTORY_LOAD | HISTORY_LOAD} after
 - Can run multiple times
 - Doesn't clear existing messages (call {@link ChatInstanceMessaging.clearConversation | clearConversation} first if needed)
+
+## Editing restored messages
+
+Restored messages fire no `pre:receive` event. To change them before they show, listen for {@link BusEventType.HISTORY_PRE_LOAD | HISTORY_PRE_LOAD}. It fires for both {@link PublicConfigMessaging.customLoadHistory | customLoadHistory} and `insertHistory`, and the chat waits for your handler:
+
+```typescript
+// Your own function, such as one that hides account numbers.
+declare function redact(text: string): string;
+
+instance.on({
+  type: BusEventType.HISTORY_PRE_LOAD,
+  handler: (event: BusEventHistoryPreLoad) => {
+    event.messages.forEach((message) => {
+      if ('input' in message && 'text' in message.input) {
+        message.input.text = redact(message.input.text);
+      }
+    });
+  },
+});
+```
+
+- Edit each message's content. Keep each `id`: changing one fails the load with a `TypeError`.
+- Set `event.cancel = true` to add none of the messages. On the first load, the chat then acts as if no history came back.
+- A handler that throws fails the load.
+
+{@link BusEventType.HISTORY_LOAD | HISTORY_LOAD} tells you the messages are in the conversation. Its messages are frozen, so edit them in `history:pre:load`, or call {@link ChatInstanceMessaging.upsertMessage | upsertMessage} afterward.
 
 ## Restoring file attachments
 
