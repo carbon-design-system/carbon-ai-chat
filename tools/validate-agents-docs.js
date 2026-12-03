@@ -85,7 +85,15 @@ function getPackageRoot(agentsFile) {
     // `examples/react/AGENTS.md` captures its own filename as the "root", and
     // every path resolution below then joins onto a file instead of a folder.
     const match = agentsFile.match(/^(examples\/[^/]+\/[^/]+)\//);
-    return match ? match[1] : path.dirname(agentsFile);
+    if (match) {
+      return match[1];
+    }
+    // Shared examples guidance describes every example, so a bare filename
+    // such as `vite.config.ts` resolves anywhere under examples/.
+    const dir = path.dirname(agentsFile);
+    return dir === 'examples' || dir.startsWith('examples/references')
+      ? 'examples'
+      : dir;
   }
   return null;
 }
@@ -213,6 +221,9 @@ function shouldSkipDocReference(referencePath) {
     referencePath === './ChatContainer.md' ||
     referencePath === 'docs/release-notes.md' ||
     referencePath === '../../tests/store/spec/reactReduxShim_spec.tsx' ||
+    // Files `playwright init-agents` writes; they're never committed.
+    referencePath === 'opencode.json' ||
+    referencePath === 'tests/seed.spec.ts' ||
     referencePath.startsWith('<') ||
     referencePath.includes('<file>') ||
     referencePath.includes('<slug>') ||
