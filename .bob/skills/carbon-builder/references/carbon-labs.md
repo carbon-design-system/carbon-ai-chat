@@ -35,14 +35,14 @@ If any of these are unclear, do not guess from training data or from deprecated 
 Start from the normal React Carbon baseline:
 
 ```scss
-@use "@carbon/react";
+@use '@carbon/react';
 ```
 
 Then verify whether the Labs package requires additional package-specific SCSS.
 
 ```scss
-@use "@carbon/react";
-@use "@carbon-labs/react-processing/scss/index";
+@use '@carbon/react';
+@use '@carbon-labs/react-processing/scss/index';
 ```
 
 Rules:

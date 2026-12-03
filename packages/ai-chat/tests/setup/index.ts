@@ -8,6 +8,7 @@
  */
 
 import '@testing-library/jest-dom/vitest';
+import type { LitElement } from 'lit';
 
 // Set to true to enable console output during tests for debugging
 const ENABLE_CONSOLE_LOGGING = false;
@@ -248,6 +249,49 @@ if (happyDOM?.settings) {
   happyDOM.settings.enableJavaScriptEvaluation = true;
   // Run inline code only; never fetch a script's src.
   happyDOM.settings.disableJavaScriptFileLoading = true;
+}
+
+// happy-dom 21 fires `slotchange` only when a child is added, or its `slot`
+// attribute changes, while the matching slot already exists. Browsers also
+// fire it when a newly rendered slot picks up children that were already
+// there, and deliver a nested slot's `slotchange` to the slot it is assigned
+// to. The message shell and byline track their slotted content through
+// `slotchange`, so add both.
+if (happyDOM) {
+  const lit = await import('lit');
+  const update = lit.LitElement.prototype['update'];
+  lit.LitElement.prototype['update'] = function (
+    this: LitElement,
+    changed: Map<PropertyKey, unknown>
+  ) {
+    const isFirst = !this.hasUpdated;
+    update.call(this, changed);
+    if (isFirst && this.renderRoot instanceof ShadowRoot) {
+      const filled = Array.from(
+        this.renderRoot.querySelectorAll('slot')
+      ).filter((slot) => slot.assignedNodes().length > 0);
+      if (filled.length) {
+        queueMicrotask(() =>
+          filled.forEach((slot) =>
+            slot.dispatchEvent(new Event('slotchange', { bubbles: true }))
+          )
+        );
+      }
+    }
+  };
+  const { dispatchEvent } = EventTarget.prototype;
+  EventTarget.prototype.dispatchEvent = function (
+    this: EventTarget,
+    event: Event
+  ) {
+    const result = dispatchEvent.call(this, event);
+    if (event.type === 'slotchange' && this instanceof HTMLSlotElement) {
+      this.assignedSlot?.dispatchEvent(
+        new Event('slotchange', { bubbles: true })
+      );
+    }
+    return result;
+  };
 }
 
 // In a page, an exception thrown by a timer or microtask callback is reported
