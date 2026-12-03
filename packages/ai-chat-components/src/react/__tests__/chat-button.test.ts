@@ -64,7 +64,11 @@ test.each([
 
     const picked = await render(true);
     expect(picked.isSelected).toBe(true);
-    expect(picked.inert).toBe(true);
+    // A chosen button stays in the accessibility tree as pressed and unavailable.
+    expect(picked.inert).toBe(false);
+    const inner = picked.shadowRoot?.querySelector('button');
+    expect(inner?.getAttribute('aria-pressed')).toBe('true');
+    expect(inner?.getAttribute('aria-disabled')).toBe('true');
     expect(picked.tabIndex).toBe(-1);
     picked.click();
     expect(onClick).toHaveBeenCalledTimes(1);
