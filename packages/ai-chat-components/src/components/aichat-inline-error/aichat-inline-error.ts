@@ -13,6 +13,7 @@ import { iconLoader } from '@carbon/web-components/es/globals/internal/icon-load
 import ErrorFilled16 from '@carbon/icons/es/error--filled/16.js';
 import { prefix } from '../../globals/settings.js';
 import commonStyles from '../../globals/scss/common.scss?lit';
+import { stylesForHost } from '../../globals/utils/host-styles.js';
 import styles from './aichat-inline-error.scss?lit';
 
 const blockClass = `${prefix}-aichat-inline-error`;
@@ -32,7 +33,7 @@ class CDSAIChatInlineError extends LitElement {
     return blockClass;
   }
 
-  static styles = [commonStyles, styles];
+  static styles = [commonStyles, stylesForHost(styles, this.is)];
 
   /**
    * Accessible label for the error icon. Without a label the icon is hidden

@@ -11,6 +11,7 @@ import { LitElement, html } from 'lit';
 import { prefix } from '../../globals/settings.js';
 import { property } from 'lit/decorators.js';
 
+import { stylesForHost } from '../../globals/utils/host-styles.js';
 import styles from './chat-history.scss?lit';
 
 /**
@@ -70,7 +71,7 @@ class CDSAIChatHistoryContent extends LitElement {
     `;
   }
 
-  static styles = styles;
+  static styles = stylesForHost(styles, this.is);
 }
 
 export { CDSAIChatHistoryContent };

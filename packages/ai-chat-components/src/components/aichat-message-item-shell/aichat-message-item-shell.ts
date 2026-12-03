@@ -11,6 +11,7 @@ import { LitElement, PropertyValues, html } from 'lit';
 import { property } from 'lit/decorators.js';
 import { prefix } from '../../globals/settings.js';
 import commonStyles from '../../globals/scss/common.scss?lit';
+import { stylesForHost } from '../../globals/utils/host-styles.js';
 import styles from './aichat-message-item-shell.scss?lit';
 
 const blockClass = `${prefix}-aichat-message-item-shell`;
@@ -39,7 +40,7 @@ class CDSAIChatMessageItemShell extends LitElement {
     return blockClass;
   }
 
-  static styles = [commonStyles, styles];
+  static styles = [commonStyles, stylesForHost(styles, this.is)];
 
   /**
    * Whether the row is a request (outbound) or a response (inbound).

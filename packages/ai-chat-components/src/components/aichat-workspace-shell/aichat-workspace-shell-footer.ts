@@ -15,6 +15,7 @@ import { iconLoader } from '@carbon/web-components/es/globals/internal/icon-load
 import { BUTTON_KIND } from '@carbon/web-components/es/components/button/button.js';
 import { prefix } from '../../globals/settings.js';
 import commonStyles from '../../globals/scss/common.scss?lit';
+import { stylesForHost } from '../../globals/utils/host-styles.js';
 import styles from './aichat-workspace-shell-footer.scss?lit';
 
 export type Action = {
@@ -36,7 +37,7 @@ class CDSAIChatWorkspaceShellFooter extends LitElement {
     return `${prefix}-aichat-workspace-shell-footer`;
   }
 
-  static styles = [commonStyles, styles];
+  static styles = [commonStyles, stylesForHost(styles, this.is)];
 
   /**
    * @internal

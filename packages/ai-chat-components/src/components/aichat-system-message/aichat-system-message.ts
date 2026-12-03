@@ -14,6 +14,7 @@ import { iconLoader } from '@carbon/web-components/es/globals/internal/icon-load
 import { type CarbonIcon } from '@carbon/web-components/es/globals/internal/icon-loader-utils.js';
 import { prefix } from '../../globals/settings.js';
 import commonStyles from '../../globals/scss/common.scss?lit';
+import { stylesForHost } from '../../globals/utils/host-styles.js';
 import styles from './aichat-system-message.scss?lit';
 
 const blockClass = `${prefix}-aichat-system-message`;
@@ -33,7 +34,7 @@ class CDSAIChatSystemMessage extends LitElement {
     return blockClass;
   }
 
-  static styles = [commonStyles, styles];
+  static styles = [commonStyles, stylesForHost(styles, this.is)];
 
   /**
    * If true, the message sits inside a message bubble, which owns the spacing,
