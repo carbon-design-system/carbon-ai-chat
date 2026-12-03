@@ -112,6 +112,46 @@ describe('launcher', () => {
     }
   });
 
+  it.each([
+    [
+      'a launcher click',
+      PageObjectId.LAUNCHER,
+      false,
+      { launcher: true, mainWindow: false },
+    ],
+    [
+      'the header close button',
+      PageObjectId.CLOSE_CHAT,
+      true,
+      { launcher: false, mainWindow: true },
+    ],
+  ] as const)(
+    'keeps the view and logs the error once when a view:pre:change handler throws on %s',
+    async (_name, testId, openChatByDefault, unchanged) => {
+      const { instance } = await contractChat({
+        openChatByDefault,
+        messaging: { skipWelcome: true },
+      });
+      const consoleError = vi
+        .spyOn(console, 'error')
+        .mockImplementation(() => undefined);
+      const error = new Error('view:pre:change handler failed');
+      instance.on({
+        type: BusEventType.VIEW_PRE_CHANGE,
+        handler: () => {
+          throw error;
+        },
+      });
+      await click(getByTestId(testId));
+      // A short wait for the rejected change to settle. An unhandled rejection fails the run.
+      await pause();
+      expect(instance.getState().viewState).toEqual(unchanged);
+      expect(
+        consoleError.mock.calls.filter((call) => call[1] === error)
+      ).toHaveLength(1);
+    }
+  );
+
   it('is not drawn when launcher.isOn is false, though viewState.launcher is true', async () => {
     const { instance } = await contractChat({
       messaging: { skipWelcome: true },
