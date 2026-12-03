@@ -15,7 +15,7 @@ import {
   MessageResponse,
   WidthOptions,
 } from '../../../../types/messaging/Messages';
-import { MessageTypeComponentProps } from '../../../../types/messaging/MessageTypeComponentProps';
+import { MessageTypeComponentProps } from '../../MessageTypeComponentProps';
 import { GridItemCell } from './GridItemCell';
 
 // This regex is for validating a number (1) or pixel value (10px) which are the only valid width values for a column.
@@ -47,7 +47,7 @@ function GridItemComponent({
       {localMessageItem.ui_state.gridLocalMessageItemIDs.map(
         (row, rowIndex) => (
           <div key={`row-${rowIndex}`} className="cds-aichat--grid__row">
-            {row.map((cell, columnIndex) => {
+            {row.map((_cell, columnIndex) => {
               const cellData =
                 localMessageItem.item.rows[rowIndex]?.cells[columnIndex];
               let columnWidthString =
@@ -65,7 +65,6 @@ function GridItemComponent({
                 <GridItemCell
                   localMessageItem={localMessageItem}
                   renderMessageComponent={renderMessageComponent}
-                  cell={cell}
                   originalMessage={originalMessage}
                   cellData={cellData}
                   columnWidthString={columnWidthString}
