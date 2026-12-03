@@ -107,6 +107,18 @@ The `cds-aichat-container` component creates the chat instance when it mounts an
 
 See {@link CdsAiChatContainerAttributes} for the properties and attributes it accepts.
 
+## Scoped registration has component boundaries
+
+Use a scoped registry for a standalone leaf element when you control how it is created. The [scoped registry example](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/web-components/scoped-registry) renders the same Processing class under separate global and private names. It checks rendering and property updates, as well as the absence of the private tag from the global registry. Class-only imports avoid the global registration performed by family barrels.
+
+Use `customElementRegistry` with native `attachShadow` and `registry` with the polyfill. Load the polyfill before Lit or any element class. The [scoped registry guide](https://github.com/carbon-design-system/carbon-ai-chat/blob/main/docs/scoped-registries.md) explains the two options and their failure modes. See the [native browser guide](https://developer.chrome.com/blog/scoped-registries) and the [polyfill source](https://github.com/webcomponents/polyfills/tree/master/packages/scoped-custom-element-registry).
+
+A composite element's own shadow root uses the global registry unless that root also receives a registry. A private definition of the outer tag does not isolate the child tags it renders. The registration helper does not pass a registry through a component tree.
+
+The full chat also crosses a React boundary. React creates custom elements with `document.createElement` and does not pass the containing shadow root's registry. Mounting React inside that root does not change the registry used by those calls. Native APIs offer an explicit registry option for element creation, but React does not use it.
+
+For full chat trees or multiple package versions on one page, use the [build-time prefix commands](https://github.com/carbon-design-system/carbon-ai-chat/blob/main/docs/prefix-build.md). They give the chat and its Carbon children distinct tag names throughout the tree. Scoped leaf registration alone does not provide that isolation.
+
 ## Element metadata
 
 Each chat package ships `custom-elements.json`. Tools can find it through `package.json.customElements`. Both packages set that path to `./custom-elements.json`. They also export the file:

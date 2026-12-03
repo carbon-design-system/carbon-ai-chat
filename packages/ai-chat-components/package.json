@@ -166,6 +166,7 @@
     "@vitest/browser-playwright": "^5.1.2",
     "@vitest/coverage-v8": "^5.1.2",
     "@vscode/markdown-it-katex": "^1.1.2",
+    "@webcomponents/scoped-custom-element-registry": "^0.0.11",
     "autoprefixer": "^10.4.20",
     "brace-expansion": "^5.0.8",
     "concurrently": "^10.0.0",
