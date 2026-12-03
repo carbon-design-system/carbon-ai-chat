@@ -20,7 +20,7 @@ import {
   THREAD_ID_MAIN,
 } from '../../utils/messageUtils';
 import { consoleError } from '../../utils/miscUtils';
-import { deepFreeze, deepFreezeCopy } from '../../utils/lang/objectUtils';
+import { deepFreezeCopy } from '../../utils/lang/objectUtils';
 import { assertNoInFlightUpload } from './assertNoInFlightUpload';
 import type { MessagePresentationPort } from './presentationPort';
 import {
@@ -348,16 +348,13 @@ async function doSend(
     );
   }
 
-  // The chat's own copies freeze around any typed array they hold, which can't be frozen.
+  // The chat freezes only its own copies. It freezes around any typed array they hold, which can't be frozen, and
+  // around any value they still share with the caller's object, which stays as the host passed it.
   deepFreezeCopy(accepted, submitted);
   deepFreezeCopy(
     submitted,
     typeof callerMessage === 'object' ? callerMessage : undefined
   );
-  // Preserve the caller's existing freeze. The chat sends its own copy.
-  if (typeof callerMessage === 'object') {
-    deepFreeze(callerMessage);
-  }
 
   // Fire after dispatch so the slot exists when a host reacts. The event wrapper remains writable,
   // while its message is the frozen request as it was submitted, which is what the bubble shows.

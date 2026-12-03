@@ -124,6 +124,31 @@ describeShared('send', (makeDriver) => {
     expect(ids(chat)).toEqual(['host-id']);
   });
 
+  it("leaves the caller's message unfrozen and unchanged, and sends a frozen copy", async () => {
+    const chat = await makeDriver();
+    chat.on({
+      type: BusEventType.PRE_SEND,
+      handler: (event: BusEventPreSend) => {
+        event.data.input.text = 'edited';
+      },
+    });
+    const events = recordEvents(chat, [BusEventType.SEND]);
+    const request: MessageRequest = { input: { text: 'hello' } };
+    const before = structuredClone(request);
+    const started = await startSend(chat, request);
+    await finishSend(started);
+    const sentEvent = events.of<BusEventSend>(BusEventType.SEND)[0].data;
+    expect(sentEvent).not.toBe(request);
+    expect(sentEvent.input.text).toBe('edited');
+    expect(Object.isFrozen(sentEvent)).toBe(true);
+    expect(Object.isFrozen(request)).toBe(false);
+    expect(Object.isFrozen(request.input)).toBe(false);
+    expect(request).toEqual(before);
+    request.input.text = 'changed after the send';
+    expect(chat.messages()).toHaveLength(1);
+    expect(chat.messages()[0]).toMatchObject({ input: { text: 'edited' } });
+  });
+
   it('gives a string send an ID, and the same ID in state and to the backend', async () => {
     const chat = await makeDriver();
     const { sent } = await startSend(chat, 'hello');

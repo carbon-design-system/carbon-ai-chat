@@ -48,6 +48,8 @@ Most hosts get no warning: the code still compiles and runs. A handler that chan
 
 **The message ID is fixed.** A `pre:send` handler can still change the request, such as `input.text`, but not its `id`. Changing the `id` fails the send with a `TypeError`.
 
+**Your message stays writable.** In 1.x, `messaging.send` froze the object you passed, but 2.0 leaves it as it was and sends its own copy.
+
 **`send` is a notice.** It still fires when the message leaves the queue, just before `customSendMessage`. The chat doesn't wait for a Promise a `send` handler returns. A handler that throws is logged, and the message still goes out.
 
 **`customRequestFooterSlot` fires after `pre:send`.** It still carries the message as the user submitted it, without your `pre:send` edits.
