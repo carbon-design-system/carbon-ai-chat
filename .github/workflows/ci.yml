@@ -1,7 +1,8 @@
 name: ci-check
 on:
   push:
-    branches: [main, release/v*]
+    # 👇 Chromatic needs accepted `next` builds, so PRs into `next` compare against `next`, not `main`
+    branches: [main, next, release/v*]
   # Every base branch, so each PR in a stack runs the full check.
   pull_request:
     types: [opened, synchronize, reopened, edited, labeled, unlabeled]
@@ -276,7 +277,7 @@ jobs:
           workingDir: packages/ai-chat-components
           buildScriptName: storybook:build
           zip: true # Runs Chromatic with the option to compress the build output
-          autoAcceptChanges: 'main' # Option to accept all changes on main
+          autoAcceptChanges: '{main,next}' # Accept pushes to main and next, so each keeps its own baselines
           onlyChanged: true # 👈 Required option to enable TurboSnap
           # 👇 Example apps aren't in the Storybook graph, so their manifests shouldn't disable TurboSnap
           untraced: 'examples/**'
@@ -333,7 +334,7 @@ jobs:
           workingDir: packages/ai-chat-components
           buildScriptName: storybook:react:build
           zip: true # Runs Chromatic with the option to compress the build output
-          autoAcceptChanges: 'main' # Option to accept all changes on main
+          autoAcceptChanges: '{main,next}' # Accept pushes to main and next, so each keeps its own baselines
           onlyChanged: true # 👈 Required option to enable TurboSnap
           # 👇 Example apps aren't in the Storybook graph, so their manifests shouldn't disable TurboSnap
           untraced: 'examples/**'
