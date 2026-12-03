@@ -287,7 +287,6 @@ function MessageResponseFooter(props: MessageResponseFooterProps) {
             }
             positiveLabel={languagePack.feedback_positiveLabel}
             negativeLabel={languagePack.feedback_negativeLabel}
-            panelID={feedbackPanelID}
             onClick={(event: CustomEvent<{ isPositive: boolean }>) =>
               onFeedbackClicked(event.detail.isPositive)
             }
