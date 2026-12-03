@@ -9,7 +9,6 @@
 
 import { fixture, flush, setupNativePanelFixture } from './nativePanelFixture';
 import { ChatWidthBreakpoint } from '../../../../types/state/AppState';
-import { BusEventType } from '../../../../types/events/eventBusTypes';
 import {
   applyConfigChange,
   makeConfigStore,
@@ -48,6 +47,7 @@ describe('native panel composition', () => {
   it('waits for the matching retained layout commit on later opens and rejects retired revisions', async () => {
     const f = await fixture();
     await f.commit();
+    f.callbacks.onPanelOpenStart.mockClear();
     const first = f.hosts.panelTargetFor('custom-body');
     const input = document.createElement('input');
     input.value = 'kept';
@@ -62,16 +62,14 @@ describe('native panel composition', () => {
       .getPanelContentSnapshot()
       .find((request) => request.panel === 'custom');
     expect(f.panel('custom').open).toBe(false);
-    expect(f.callbacks.fireCustomPanelEvent).not.toHaveBeenCalled();
+    expect(f.callbacks.onPanelOpenStart).not.toHaveBeenCalled();
     f.view.inputs = { ...f.view.inputs, contentRevision: {} };
     await flush(f.view);
     expect(f.hosts.commitPanelContent(stale)).toBe(false);
     expect(f.panel('custom').open).toBe(false);
     await f.commit();
     expect(f.panel('custom').open).toBe(true);
-    expect(f.callbacks.fireCustomPanelEvent).toHaveBeenCalledWith(
-      BusEventType.CUSTOM_PANEL_PRE_OPEN
-    );
+    expect(f.callbacks.onPanelOpenStart).toHaveBeenCalledWith(true);
     expect(f.hosts.panelTargetFor('custom-body')).toBe(first);
     expect(first.querySelector('input')).toBe(input);
     expect(input.value).toBe('kept');
@@ -159,7 +157,7 @@ describe('native panel composition', () => {
     expect(f.panel('custom').inert).toBe(true);
     vi.advanceTimersByTime(600);
     await flush(f.view);
-    f.callbacks.fireCustomPanelEvent.mockClear();
+    f.callbacks.finishCustomPanelTransition.mockClear();
     f.callbacks.onPanelOpenEnd.mockClear();
     const observed: {
       target: EventTarget;
@@ -197,7 +195,7 @@ describe('native panel composition', () => {
     expect(
       f.hosts.isPanelContentCommitted('custom', f.view.inputs.contentRevision)
     ).toBe(false);
-    expect(f.callbacks.fireCustomPanelEvent).not.toHaveBeenCalled();
+    expect(f.callbacks.finishCustomPanelTransition).not.toHaveBeenCalled();
     expect(f.callbacks.onPanelOpenEnd).not.toHaveBeenCalled();
     await f.commit();
     vi.advanceTimersByTime(600);
@@ -211,12 +209,9 @@ describe('native panel composition', () => {
         committed: true,
       },
     ]);
-    expect(
-      f.callbacks.fireCustomPanelEvent.mock.calls.map(([type]) => type)
-    ).toEqual([
-      BusEventType.CUSTOM_PANEL_PRE_OPEN,
-      BusEventType.CUSTOM_PANEL_OPEN,
-    ]);
+    // The chat decides from the store whether a finished transition reports;
+    // the frame only says that one finished.
+    expect(f.callbacks.finishCustomPanelTransition).toHaveBeenCalledTimes(1);
     expect(f.callbacks.onPanelOpenEnd).toHaveBeenCalledTimes(1);
     expect(
       f.callbacks.onPanelOpenEnd.mock.calls[0][0].detail.isReactivation
@@ -282,6 +277,54 @@ describe('native panel composition', () => {
     vi.advanceTimersByTime(600);
     await flush(f.view);
     expect(response.open).toBe(false);
+    expect(f.callbacks.clearResponsePanelContent).toHaveBeenCalledTimes(1);
+  });
+
+  it('clears response panel content closed while a cover hides it', async () => {
+    const f = await fixture();
+    await f.commit();
+    f.view.inputs = {
+      ...f.view.inputs,
+      responsePanelState: {
+        ...f.view.inputs.responsePanelState,
+        isOpen: true,
+        localMessageItem: {} as never,
+      },
+      contentRevision: {},
+    };
+    await flush(f.view);
+    await f.commit();
+    vi.advanceTimersByTime(600);
+    await flush(f.view);
+    f.view.inputs = {
+      ...f.view.inputs,
+      catastrophicErrorPanelState: {
+        ...f.view.inputs.catastrophicErrorPanelState,
+        isOpen: true,
+      },
+      contentRevision: {},
+    };
+    await flush(f.view);
+    await f.commit();
+    vi.advanceTimersByTime(600);
+    await flush(f.view);
+    expect(f.panel('response').inert).toBe(true);
+    f.callbacks.onPanelCloseEnd.mockClear();
+
+    f.view.inputs = {
+      ...f.view.inputs,
+      responsePanelState: {
+        ...f.view.inputs.responsePanelState,
+        isOpen: false,
+      },
+      contentRevision: {},
+    };
+    await flush(f.view);
+    await f.commit();
+    vi.advanceTimersByTime(600);
+    await flush(f.view);
+    // The covered panel draws no close, so only the panels can clear it.
+    expect(f.callbacks.onPanelCloseEnd).not.toHaveBeenCalled();
     expect(f.callbacks.clearResponsePanelContent).toHaveBeenCalledTimes(1);
   });
 

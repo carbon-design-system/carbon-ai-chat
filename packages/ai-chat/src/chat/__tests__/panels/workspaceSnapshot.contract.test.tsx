@@ -57,18 +57,23 @@ describe('public workspace state snapshots', () => {
       [false, true].map((readEarly) => ({ type, readEarly }))
     )
   )(
-    'keeps a state read during $type fixed while its handler edits the workspace data (read early: $readEarly)',
+    'keeps a state read during $type fixed, and its handler can’t edit the workspace data (read early: $readEarly)',
     async ({ type, readEarly }) => {
       const { instance } = await mountOpen();
       const panel = instance.customPanels.getPanel(PanelType.WORKSPACE);
       let snapshot: PublicChatState | undefined;
       let earlyRead: unknown = 'not read';
+      let editError: unknown;
       const handler = (event: BusEvent) => {
         snapshot = instance.state.get();
         if (readEarly) {
           earlyRead = snapshot.workspace.additionalData;
         }
-        (event as WorkspaceEvent).data.additionalData.value = 'after';
+        try {
+          (event as WorkspaceEvent).data.additionalData.value = 'after';
+        } catch (error) {
+          editError = error;
+        }
       };
       instance.on({ type, handler });
       try {
@@ -85,9 +90,13 @@ describe('public workspace state snapshots', () => {
         instance.off({ type, handler });
       }
 
-      // The close event runs after close has cleared the workspace.
+      // pre:open runs before the chat stores the data, and close runs after
+      // close has cleared it.
       const seen =
-        type === BusEventType.WORKSPACE_CLOSE ? undefined : { value: 'before' };
+        type === BusEventType.WORKSPACE_PRE_OPEN ||
+        type === BusEventType.WORKSPACE_CLOSE
+          ? undefined
+          : { value: 'before' };
       expect(snapshot).toBeDefined();
       if (readEarly) {
         expect(earlyRead).toEqual(seen);
@@ -95,10 +104,9 @@ describe('public workspace state snapshots', () => {
       expect(snapshot.workspace.additionalData).toEqual(seen);
       expect(snapshot.customPanels.workspace.additionalData).toEqual(seen);
 
-      // Positive control: in the open-phase cells, the current state shows the
-      // handler's edit. In the close-phase cells, close clears the workspace,
-      // so these checks show only that it was cleared.
-      const current = closes(type) ? undefined : { value: 'after' };
+      // The event's data is frozen, so the edit throws and changes nothing.
+      expect(editError).toBeInstanceOf(TypeError);
+      const current = closes(type) ? undefined : { value: 'before' };
       expect(instance.state.get().workspace.additionalData).toEqual(current);
       expect(
         instance.state.get().customPanels.workspace.additionalData

@@ -30,6 +30,8 @@ import { viewActions } from '../state';
 
 import { chatStore } from './attachChatView';
 
+import { closeDefaultPanelForReset } from './CustomPanelInstance';
+
 /**
  * Builds the prebuilt interface's implementation of every view port. The
  * container attaches the result when it boots a mount. Members backed by the
@@ -117,6 +119,7 @@ function createViewBindings(viewState: ChatMountState): ViewBindings {
         store.getState().view.persistedToBrowserStorage.viewState.mainWindow,
       showCatastrophicError: () =>
         store.dispatch(viewActions.setViewValue('catastrophicErrorType', true)),
+      closePanelsForReset: () => closeDefaultPanelForReset(serviceManager),
       changeView: (newView, reason, tryHydrating, forceViewChange) =>
         viewService.changeView(newView, reason, tryHydrating, forceViewChange),
     },

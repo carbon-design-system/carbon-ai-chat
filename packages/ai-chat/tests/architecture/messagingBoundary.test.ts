@@ -293,7 +293,6 @@ const captureRoots = new Set([
   messaging + 'ChunkWorkflow.ts',
   'src/sdk/services/haa/HumanAgentServiceImpl.ts',
   'src/sdk/services/haa/humanAgentUtils.ts',
-  'src/chat/services/CustomPanelInstance.ts',
 ]);
 const calls = callsIn(
   checker,

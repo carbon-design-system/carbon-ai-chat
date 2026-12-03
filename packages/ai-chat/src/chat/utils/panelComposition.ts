@@ -16,7 +16,6 @@ import type {
   DefaultCustomPanelConfigOptions,
 } from '../../types/instance/apiTypes';
 import type { ButtonItem } from '../../types/messaging/Messages';
-import { BusEventType } from '../../types/events/eventBusTypes';
 import { ScreenShareState } from '../../types/config/ServiceDeskConfig';
 import { focusOnFirstFocusableElement } from './domUtils';
 
@@ -51,12 +50,6 @@ interface PanelViewInputs {
   contentRevision: object;
 }
 
-type CustomPanelEventType =
-  | BusEventType.CUSTOM_PANEL_PRE_OPEN
-  | BusEventType.CUSTOM_PANEL_OPEN
-  | BusEventType.CUSTOM_PANEL_PRE_CLOSE
-  | BusEventType.CUSTOM_PANEL_CLOSE;
-
 interface PanelCompositionCallbacks {
   onPanelOpenStart(isPanel: boolean): void;
   onPanelOpenEnd(event: CustomEvent): void;
@@ -67,9 +60,10 @@ interface PanelCompositionCallbacks {
   onToggleHomeScreen(): void;
   onAcceptDisclaimer(): void;
   answerPrompt(id: string, choice: PromptChoice): void;
-  fireCustomPanelEvent(type: CustomPanelEventType): void;
-  resetCustomPanelOptions(): void;
-  closeCustomPanel(): void;
+  /** Tells the chat the default panel's frame finished opening or closing, so a real change can report. */
+  finishCustomPanelTransition(): void;
+  /** Closes the default panel through its `close()`. Resolves `true` once it's closed. */
+  closeCustomPanel(): Promise<boolean>;
   closeResponsePanel(): void;
   clearResponsePanelContent(): void;
   closeIFramePanel(): void;
@@ -221,41 +215,40 @@ function createPanelTransitionCallbacks(
   callbacks: PanelCompositionCallbacks
 ) {
   const isPanel = name !== 'hydration' && name !== 'disclaimer';
+  // The custom panel's events follow its real opens and closes, which the
+  // chat tracks from the store. A frame's transition only says when a change
+  // finished drawing; a cover or uncover has no change waiting, so it reports
+  // nothing.
   return {
     onOpenStart: () => {
-      if (name === 'custom') {
-        callbacks.fireCustomPanelEvent(BusEventType.CUSTOM_PANEL_PRE_OPEN);
-      }
       callbacks.onPanelOpenStart(isPanel);
     },
     onOpenEnd: (event: CustomEvent) => {
       if (name === 'custom') {
-        callbacks.fireCustomPanelEvent(BusEventType.CUSTOM_PANEL_OPEN);
+        callbacks.finishCustomPanelTransition();
       }
       callbacks.onPanelOpenEnd(event);
     },
     onCloseStart: (event: CustomEvent) => {
-      if (name === 'custom') {
-        callbacks.fireCustomPanelEvent(BusEventType.CUSTOM_PANEL_PRE_CLOSE);
-      }
       callbacks.onPanelCloseStart(event);
     },
     onCloseEnd: (event?: Event) => {
       if (name === 'custom') {
-        callbacks.fireCustomPanelEvent(BusEventType.CUSTOM_PANEL_CLOSE);
-        callbacks.resetCustomPanelOptions();
+        callbacks.finishCustomPanelTransition();
       }
       callbacks.onPanelCloseEnd(isPanel);
       // A panel a cover makes inert also slides out, but it stays open and
       // shows again when the cover closes. Only a real close clears its
-      // content.
+      // content. A close while covered has no transition; the panels clear
+      // that one themselves.
       const stillOpen = Boolean(
         (event?.currentTarget as { open?: boolean } | null)?.open
       );
       if (name === 'response' && !stillOpen) {
         callbacks.clearResponsePanelContent();
       }
-      if (name === 'history') {
+      // A cover leaves the history panel open. It closes only for real.
+      if (name === 'history' && !stillOpen) {
         callbacks.closeHistoryPanel();
       }
     },
@@ -279,10 +272,13 @@ function createCustomPanelActions(
       legacy?.onClickRestart?.();
     },
     onClickBack: () => {
-      callbacks.closeCustomPanel();
-      if ('onClickBack' in options) {
-        options.onClickBack?.();
-      }
+      // The back button closes through the panel's own close, so its pre
+      // event can cancel. The host's callback runs once the panel closed.
+      void callbacks.closeCustomPanel().then((closed) => {
+        if (closed && 'onClickBack' in options) {
+          options.onClickBack?.();
+        }
+      });
     },
   };
 }

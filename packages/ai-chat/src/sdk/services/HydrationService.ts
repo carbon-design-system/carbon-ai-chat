@@ -345,6 +345,9 @@ class HydrationService {
       // it visible for.
       serviceManager.messageCoordinator.resetStopButton();
 
+      // A clear closes the view's panels too, though it fires no restart events.
+      await serviceManager.view.current?.instance.closePanelsForReset?.();
+
       serviceManager.messageCoordinator.resetConversationStore();
       if (!skipHydration) {
         // Clear this promise in case the restart event below triggers another hydration.

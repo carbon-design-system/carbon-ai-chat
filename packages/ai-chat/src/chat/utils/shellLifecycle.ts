@@ -126,13 +126,13 @@ import {
 } from '@carbon/ai-chat-components/es/globals/utils/dynamic-css-var-sheet.js';
 
 import styles from '../AppShell.scss';
-import {
-  answerPrompt,
-  DEFAULT_CUSTOM_PANEL_CONFIG_OPTIONS,
-  viewActions,
-} from '../state';
+import { answerPrompt, viewActions } from '../state';
 
 import { chatStore } from '../services/attachChatView';
+
+import { finishDefaultPanelTransition } from '../services/CustomPanelInstance';
+
+import { PanelType } from '../../types/instance/apiTypes';
 
 import { joinPersistedState } from '../state';
 import { writeableElementsOf } from './writeableElements';
@@ -335,18 +335,19 @@ export class ShellLifecycle {
       onAcceptDisclaimer: this.inputCallbacks.onAcceptDisclaimer,
       answerPrompt: (id, choice) =>
         answerPrompt(chatStore(manager), id, choice),
-      fireCustomPanelEvent: (type) => {
-        fireUserEvent(manager, { type });
+      finishCustomPanelTransition: () => {
+        finishDefaultPanelTransition(manager);
       },
-      resetCustomPanelOptions: () => {
-        manager.store.dispatch(
-          viewActions.setCustomPanelConfigOptions(
-            DEFAULT_CUSTOM_PANEL_CONFIG_OPTIONS
-          )
-        );
-      },
-      closeCustomPanel: () => {
-        manager.store.dispatch(viewActions.setCustomPanelOpen(false));
+      closeCustomPanel: async () => {
+        try {
+          await manager.instance.customPanels
+            .getPanel(PanelType.DEFAULT)
+            .close();
+        } catch {
+          // The event bus already logged the handler that failed.
+          return false;
+        }
+        return !chatStore(manager).getState().view.customPanelState.isOpen;
       },
       closeResponsePanel: () => {
         manager.store.dispatch(viewActions.setResponsePanelIsOpen(false));

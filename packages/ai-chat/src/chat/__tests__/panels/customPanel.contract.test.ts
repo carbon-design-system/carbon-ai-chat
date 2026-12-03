@@ -10,6 +10,8 @@
 import { act, waitFor } from '@testing-library/react';
 
 import {
+  BusEventCustomPanelPreClose,
+  BusEventCustomPanelPreOpen,
   BusEventType,
   ChatInstance,
   CustomPanelOpenOptions,
@@ -17,14 +19,17 @@ import {
   PanelType,
   ViewType,
 } from '../../../aiChatEntry';
+import { controlTimeouts } from '../../../sdk/__tests__/helpers/lifecycleControl';
 import {
   EventRecorder,
+  advance,
   allByRole,
   byRole,
   changeView,
   click,
   contractChat,
   contractSetup,
+  deferred,
   getByTestId,
   isHidden,
   isShownWithin,
@@ -216,7 +221,7 @@ describe('default custom panel events', () => {
     );
   });
 
-  it('reports the panel open in state by the time pre:open fires, and closed by pre:close', async () => {
+  it('runs pre:open while the panel is closed and pre:close while it is open; the post events see the change', async () => {
     const { instance } = await mountOpen();
     const seen: string[] = [];
     instance.on(
@@ -235,9 +240,9 @@ describe('default custom panel events', () => {
     await closePanel(instance);
     await waitForEvent(events, BusEventType.CUSTOM_PANEL_CLOSE);
     expect(seen).toEqual([
-      'customPanel:pre:open true',
+      'customPanel:pre:open false',
       'customPanel:open true',
-      'customPanel:pre:close false',
+      'customPanel:pre:close true',
       'customPanel:close false',
     ]);
   });
@@ -299,6 +304,337 @@ describe('default custom panel events', () => {
     await waitForEvent(events, BusEventType.CUSTOM_PANEL_CLOSE);
     expect(events.types()).toEqual([...OPEN_EVENTS, ...CLOSE_EVENTS]);
     expect(instance.state.get().customPanels.default.isOpen).toBe(false);
+  });
+});
+
+/** Records each panel event with what `customPanels.default.isOpen` read then. */
+function recordWithOpenState(instance: ChatInstance) {
+  const seen: string[] = [];
+  instance.on(
+    PANEL_EVENTS.map((type) => ({
+      type,
+      handler: () => {
+        seen.push(
+          `${type} ${instance.state.get().customPanels.default.isOpen}`
+        );
+      },
+    }))
+  );
+  return seen;
+}
+
+// @covers event.customPanel:pre:open event.customPanel:open
+// @covers event.customPanel:pre:close event.customPanel:close
+// @covers instance.customPanels.getPanel().open instance.customPanels.getPanel().close
+// @covers state.customPanels.default.isOpen
+describe('default custom panel pre events gate the change', () => {
+  contractSetup();
+
+  it('waits for an async pre:open handler before the panel opens and open resolves', async () => {
+    const { instance } = await mountOpen();
+    const gate = deferred();
+    instance.once({
+      type: BusEventType.CUSTOM_PANEL_PRE_OPEN,
+      handler: () => gate.promise,
+    });
+    let resolved = false;
+    let opening: Promise<void>;
+    await act(async () => {
+      opening = instance.customPanels
+        .getPanel()
+        .open({ disableAnimation: true })
+        .then(() => {
+          resolved = true;
+        });
+    });
+    // A short wait to show the panel doesn't open while the handler runs.
+    await pause();
+    expect(resolved).toBe(false);
+    expect(instance.state.get().customPanels.default.isOpen).toBe(false);
+    await act(async () => {
+      gate.resolve();
+      await opening;
+    });
+    expect(instance.state.get().customPanels.default.isOpen).toBe(true);
+  });
+
+  it.each([false, true])(
+    'keeps the panel closed with its default name when pre:open cancels (after an await: %s)',
+    async (afterAwait) => {
+      const { instance } = await mountOpen();
+      instance.once({
+        type: BusEventType.CUSTOM_PANEL_PRE_OPEN,
+        handler: async (event: BusEventCustomPanelPreOpen) => {
+          if (afterAwait) {
+            await Promise.resolve();
+          }
+          event.cancel = true;
+        },
+      });
+      const events = recordEvents(instance, PANEL_EVENTS);
+      let result: unknown = 'unset';
+      await act(async () => {
+        result = await instance.customPanels
+          .getPanel()
+          .open({ title: 'Canceled panel', disableAnimation: true });
+      });
+      // A short wait to show no open event follows.
+      await pause(300);
+      expect(result).toBeUndefined();
+      expect(events.types()).toEqual([BusEventType.CUSTOM_PANEL_PRE_OPEN]);
+      expect(instance.state.get().customPanels.default.isOpen).toBe(false);
+      expect(allByRole('dialog', 'Canceled panel')).toHaveLength(0);
+
+      // The panel still opens, with its new options, once nothing cancels.
+      await openPanel(instance, { title: 'Opened panel' });
+      await waitForEvent(events, BusEventType.CUSTOM_PANEL_OPEN);
+      expect(allByRole('dialog', 'Opened panel')).toHaveLength(1);
+    }
+  );
+
+  it('keeps the panel open with its options when pre:close cancels', async () => {
+    const { instance } = await mountOpen();
+    const events = recordEvents(instance, PANEL_EVENTS);
+    await openPanel(instance, { title: 'Kept panel' });
+    await waitForEvent(events, BusEventType.CUSTOM_PANEL_OPEN);
+    instance.once({
+      type: BusEventType.CUSTOM_PANEL_PRE_CLOSE,
+      handler: (event: BusEventCustomPanelPreClose) => {
+        event.cancel = true;
+      },
+    });
+    let result: unknown = 'unset';
+    await act(async () => {
+      result = await instance.customPanels.getPanel().close();
+    });
+    // A short wait to show no close event follows.
+    await pause(300);
+    expect(result).toBeUndefined();
+    expect(events.types()).toEqual([
+      ...OPEN_EVENTS,
+      BusEventType.CUSTOM_PANEL_PRE_CLOSE,
+    ]);
+    expect(instance.state.get().customPanels.default.isOpen).toBe(true);
+    expect(allByRole('dialog', 'Kept panel')).toHaveLength(1);
+  });
+
+  it.each([
+    [BusEventType.CUSTOM_PANEL_PRE_OPEN, false],
+    [BusEventType.CUSTOM_PANEL_PRE_CLOSE, true],
+  ] as const)(
+    'rejects with the value a %s handler throws, logging it once and leaving the panel as it was',
+    async (type, startOpen) => {
+      const { instance } = await mountOpen();
+      const events = recordEvents(instance, PANEL_EVENTS);
+      if (startOpen) {
+        await openPanel(instance, { title: 'Failing panel' });
+        await waitForEvent(events, BusEventType.CUSTOM_PANEL_OPEN);
+      }
+      events.clear();
+      const failure = new Error('Contract panel failure');
+      instance.once({
+        type,
+        handler: () => {
+          throw failure;
+        },
+      });
+      const panel = instance.customPanels.getPanel();
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+      let rejection: unknown;
+      try {
+        await act(async () => {
+          await (startOpen ? panel.close() : panel.open()).catch(
+            (caught: unknown) => {
+              rejection = caught;
+            }
+          );
+        });
+        // A short wait to show no post event follows.
+        await pause(300);
+        expect(
+          error.mock.calls.filter((call) => call.includes(failure))
+        ).toHaveLength(1);
+      } finally {
+        error.mockRestore();
+      }
+      expect(rejection).toBe(failure);
+      expect(events.types()).toEqual([type]);
+      expect(instance.state.get().customPanels.default.isOpen).toBe(startOpen);
+    }
+  );
+
+  it('keeps the panel open, and skips the host back callback, when pre:close cancels a back button click', async () => {
+    const { instance } = await mountOpen();
+    const events = recordEvents(instance, PANEL_EVENTS);
+    let backCalls = 0;
+    await openPanel(instance, {
+      onClickBack: () => {
+        backCalls += 1;
+      },
+    });
+    await waitForEvent(events, BusEventType.CUSTOM_PANEL_OPEN);
+    const canceled = deferred();
+    instance.once({
+      type: BusEventType.CUSTOM_PANEL_PRE_CLOSE,
+      handler: (event: BusEventCustomPanelPreClose) => {
+        event.cancel = true;
+        canceled.resolve();
+      },
+    });
+    await click(byRole('button', STRINGS.general_returnToAssistant));
+    await act(() => canceled.promise);
+    // A short wait to show no close follows.
+    await pause(300);
+    expect(events.types()).toEqual([
+      ...OPEN_EVENTS,
+      BusEventType.CUSTOM_PANEL_PRE_CLOSE,
+    ]);
+    expect(instance.state.get().customPanels.default.isOpen).toBe(true);
+    expect(backCalls).toBe(0);
+
+    // Without the cancel, the button closes the panel, then calls back.
+    await click(byRole('button', STRINGS.general_returnToAssistant));
+    await waitForEvent(events, BusEventType.CUSTOM_PANEL_CLOSE);
+    await waitFor(() => expect(backCalls).toBe(1));
+    expect(instance.state.get().customPanels.default.isOpen).toBe(false);
+  });
+});
+
+// @covers event.customPanel:open event.customPanel:close
+// @covers instance.customPanels.getPanel().open instance.customPanels.getPanel().close
+// @covers state.customPanels.default.isOpen
+describe('default custom panel post events with no transition', () => {
+  contractSetup();
+
+  it('fires open and close as soon as the state changes while the chat window is closed', async () => {
+    const { instance } = await contractChat({ strings: STRINGS });
+    const seen = recordWithOpenState(instance);
+    await openPanel(instance);
+    expect(seen).toEqual([
+      'customPanel:pre:open false',
+      'customPanel:open true',
+    ]);
+    await closePanel(instance);
+    expect(seen.slice(2)).toEqual([
+      'customPanel:pre:close true',
+      'customPanel:close false',
+    ]);
+  });
+
+  it('fires open and close as soon as the state changes with disableAnimation', async () => {
+    const { instance } = await mountOpen();
+    const seen = recordWithOpenState(instance);
+    await openPanel(instance, { disableAnimation: true });
+    expect(seen).toEqual([
+      'customPanel:pre:open false',
+      'customPanel:open true',
+    ]);
+    await closePanel(instance);
+    expect(seen.slice(2)).toEqual([
+      'customPanel:pre:close true',
+      'customPanel:close false',
+    ]);
+  });
+});
+
+// @covers event.customPanel:pre:close event.customPanel:close
+// @covers instance.messaging.restartConversation instance.messaging.clearConversation
+// @covers event.pre:restartConversation event.restartConversation
+// @covers state.customPanels.default.isOpen
+describe('default custom panel closed by a restart or a clear', () => {
+  contractSetup();
+
+  it('fires pre:close, then close once after isOpen reads false, even when pre:close cancels', async () => {
+    const { instance } = await mountOpen();
+    await openPanel(instance, { disableAnimation: true });
+    instance.on({
+      type: BusEventType.CUSTOM_PANEL_PRE_CLOSE,
+      handler: (event: BusEventCustomPanelPreClose) => {
+        event.cancel = true;
+      },
+    });
+    const seen = recordWithOpenState(instance);
+    await act(() => instance.messaging.restartConversation());
+    expect(seen).toEqual([
+      'customPanel:pre:close true',
+      'customPanel:close false',
+    ]);
+    expect(instance.state.get().customPanels.default.isOpen).toBe(false);
+  });
+
+  it('closes the panel once a pre:close handler that never settles has had 5 seconds', async () => {
+    const { instance } = await mountOpen();
+    await openPanel(instance, { disableAnimation: true });
+    // Recorded first: the bus waits on each pre:close handler in turn.
+    const events = recordEvents(instance, [
+      ...PANEL_EVENTS,
+      BusEventType.RESTART_CONVERSATION,
+    ]);
+    const entered = deferred();
+    instance.on({
+      type: BusEventType.CUSTOM_PANEL_PRE_CLOSE,
+      handler: () => {
+        entered.resolve();
+        return new Promise<void>(() => {});
+      },
+    });
+    controlTimeouts();
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    let restarted = false;
+    try {
+      await act(async () => {
+        instance.messaging.restartConversation().then(() => {
+          restarted = true;
+        });
+        await entered.promise;
+      });
+      await advance(4_999);
+      expect(instance.state.get().customPanels.default.isOpen).toBe(true);
+      expect(events.types()).toEqual([BusEventType.CUSTOM_PANEL_PRE_CLOSE]);
+      await advance(1);
+      await advance(1_000);
+      expect(instance.state.get().customPanels.default.isOpen).toBe(false);
+      expect(restarted).toBe(true);
+      expect(
+        error.mock.calls.filter((call) =>
+          String(call[0]).includes(BusEventType.CUSTOM_PANEL_PRE_CLOSE)
+        )
+      ).toHaveLength(1);
+    } finally {
+      error.mockRestore();
+    }
+    expect(events.types()).toEqual([
+      BusEventType.CUSTOM_PANEL_PRE_CLOSE,
+      BusEventType.CUSTOM_PANEL_CLOSE,
+      BusEventType.RESTART_CONVERSATION,
+    ]);
+  });
+
+  it('fires pre:close and close once on clearConversation, with no restart events', async () => {
+    const { instance } = await mountOpen();
+    await openPanel(instance, { disableAnimation: true });
+    const events = recordEvents(instance, [
+      ...PANEL_EVENTS,
+      BusEventType.PRE_RESTART_CONVERSATION,
+      BusEventType.RESTART_CONVERSATION,
+    ]);
+    await act(() => instance.messaging.clearConversation());
+    // A short wait to show nothing fires twice.
+    await pause(300);
+    expect(events.types()).toEqual(CLOSE_EVENTS);
+    expect(instance.state.get().customPanels.default.isOpen).toBe(false);
+  });
+
+  it('fires neither close event when the chat is destroyed', async () => {
+    const { instance, unmount } = await mountOpen();
+    await openPanel(instance, { disableAnimation: true });
+    const events = recordEvents(instance, PANEL_EVENTS);
+    await act(async () => {
+      await unmount();
+    });
+    // A short wait to show nothing fires.
+    await pause(300);
+    expect(events.types()).toEqual([]);
   });
 });
 

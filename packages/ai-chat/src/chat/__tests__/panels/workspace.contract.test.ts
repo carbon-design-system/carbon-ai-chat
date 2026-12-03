@@ -376,31 +376,9 @@ describe('workspace events', () => {
     expect(instance.state.get().workspace.isOpen).toBe(true);
   });
 
-  it('keeps a pre:open handler change to additionalData, in state and in the close events', async () => {
+  it('hands every event a frozen copy of the data, never the object the host opened with', async () => {
     const { instance } = await mountOpen();
-    instance.on({
-      type: BusEventType.WORKSPACE_PRE_OPEN,
-      handler: (event: BusEventWorkspacePreOpen) => {
-        (event.data.additionalData as { source: string }).source = 'handler';
-      },
-    });
-    await openWorkspace(instance, {
-      workspaceId: 'contract-workspace',
-      additionalData: { source: 'host' },
-    });
-    expect(instance.state.get().workspace.additionalData).toEqual({
-      source: 'handler',
-    });
-    const events = recordEvents(instance, WORKSPACE_EVENTS);
-    await closeWorkspace(instance);
-    expect(events.events.map((event) => summary(event).additionalData)).toEqual(
-      [{ source: 'handler' }, { source: 'handler' }]
-    );
-  });
-
-  it('hands every workspace event the additionalData object the host opened with', async () => {
-    const { instance } = await mountOpen();
-    const additionalData = { source: 'host' };
+    const additionalData = { source: 'host', nested: { value: 1 } };
     const events = recordEvents(instance, WORKSPACE_EVENTS);
     await openWorkspace(instance, {
       workspaceId: 'contract-workspace',
@@ -408,13 +386,22 @@ describe('workspace events', () => {
     });
     await closeWorkspace(instance);
     expect(events.types()).toEqual(WORKSPACE_EVENTS);
-    events.events.forEach((event) =>
-      expect(summary(event).additionalData).toBe(additionalData)
-    );
+    for (const event of events.events as WorkspaceEvent[]) {
+      expect(event.data.additionalData).toEqual(additionalData);
+      expect(event.data.additionalData).not.toBe(additionalData);
+      expect(Object.isFrozen(event.data)).toBe(true);
+      expect(Object.isFrozen(event.data.additionalData)).toBe(true);
+      expect(
+        Object.isFrozen(
+          (event.data.additionalData as typeof additionalData).nested
+        )
+      ).toBe(true);
+    }
+    expect(Object.isFrozen(additionalData)).toBe(false);
   });
 
   // @covers instance.state.subscribe
-  it('hands pre:open the replacement object when a state listener opens another workspace', async () => {
+  it('hands each pre:open its own data when a state listener opens another workspace', async () => {
     const { instance } = await mountOpen();
     const replacement = { source: 'replacement' };
     const seen: unknown[] = [];
@@ -446,8 +433,12 @@ describe('workspace events', () => {
       unsubscribe();
     }
     expect(replacementOpen).toBeDefined();
-    expect(seen.length).toBeGreaterThan(0);
-    seen.forEach((value) => expect(value).toBe(replacement));
+    expect(seen).toEqual([{ source: 'first' }, replacement]);
+    expect(instance.state.get().workspace).toMatchObject({
+      isOpen: true,
+      workspaceID: 'second-workspace',
+      additionalData: replacement,
+    });
   });
 
   it('fires no events when a closed workspace is closed', async () => {
@@ -460,7 +451,7 @@ describe('workspace events', () => {
     expect(instance.state.get().workspace).toEqual(CLOSED);
   });
 
-  it('finishes closing an open workspace before opening another with its own ID and data', async () => {
+  it('gates the new open first, then closes the open workspace, and each event carries its own ID and data', async () => {
     const { instance } = await mountOpen();
     await openWorkspace(instance, OPTIONS);
     const events = recordEvents(instance, WORKSPACE_EVENTS);
@@ -477,9 +468,9 @@ describe('workspace events', () => {
       additionalData: { source: 'second' },
     };
     expect(events.events.map(summary)).toEqual([
+      { type: BusEventType.WORKSPACE_PRE_OPEN, ...second },
       { type: BusEventType.WORKSPACE_PRE_CLOSE, ...first },
       { type: BusEventType.WORKSPACE_CLOSE, ...first },
-      { type: BusEventType.WORKSPACE_PRE_OPEN, ...second },
       { type: BusEventType.WORKSPACE_OPEN, ...second },
     ]);
     expect(instance.state.get().workspace).toEqual({
@@ -490,7 +481,9 @@ describe('workspace events', () => {
     });
   });
 
-  // MAIN-NOTES M88: overlapping workspace calls aren't queued.
+  // MAIN-NOTES M88: overlapping workspace calls aren't queued. The open
+  // stores its ID and data only after pre:open accepts, so the close finds
+  // nothing to close and the open keeps them.
   it('a close during pre:open leaves the pending open to finish', async () => {
     const { instance } = await mountOpen();
     const events = recordEvents(instance, WORKSPACE_EVENTS);
@@ -524,15 +517,15 @@ describe('workspace events', () => {
       },
       {
         type: BusEventType.WORKSPACE_OPEN,
-        workspaceId: undefined,
-        additionalData: undefined,
+        workspaceId: 'contract-workspace',
+        additionalData: { source: 'contract' },
       },
     ]);
     expect(instance.state.get().workspace).toEqual({
       isOpen: true,
       options: OPTIONS,
-      workspaceID: undefined,
-      additionalData: undefined,
+      workspaceID: 'contract-workspace',
+      additionalData: { source: 'contract' },
     });
   });
 
@@ -548,12 +541,13 @@ describe('workspace events', () => {
       },
     });
     await openWorkspace(instance, OPTIONS);
-    expect(closed).toBe(true);
+    // The open doesn't wait for its notice, so the close lands after it.
+    await waitFor(() => expect(closed).toBe(true));
     expect(events.types()).toEqual(WORKSPACE_EVENTS);
     expect(instance.state.get().workspace).toEqual(CLOSED);
   });
 
-  it('opens another workspace when a pre:close handler throws, logging the error', async () => {
+  it('keeps the open workspace when its pre:close handler throws during another open, and that open rejects', async () => {
     const { instance } = await mountOpen();
     await openWorkspace(instance, OPTIONS);
     const events = recordEvents(instance, WORKSPACE_EVENTS);
@@ -563,28 +557,253 @@ describe('workspace events', () => {
     });
     instance.on({ type: BusEventType.WORKSPACE_PRE_CLOSE, handler });
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    let rejection: unknown;
     try {
-      await openWorkspace(instance, { workspaceId: 'second-workspace' });
-      expect(error.mock.calls.some((call) => call.includes(failure))).toBe(
-        true
-      );
+      await act(async () => {
+        await workspacePanel(instance)
+          .open({ workspaceId: 'second-workspace' })
+          .catch((caught: unknown) => {
+            rejection = caught;
+          });
+      });
+      expect(
+        error.mock.calls.filter((call) => call.includes(failure))
+      ).toHaveLength(1);
     } finally {
       error.mockRestore();
     }
+    expect(rejection).toBe(failure);
     expect(handler).toHaveBeenCalledTimes(1);
     expect(
       events.events.map((event) => [event.type, summary(event).workspaceId])
     ).toEqual([
-      [BusEventType.WORKSPACE_PRE_CLOSE, 'contract-workspace'],
       [BusEventType.WORKSPACE_PRE_OPEN, 'second-workspace'],
-      [BusEventType.WORKSPACE_OPEN, 'second-workspace'],
+      [BusEventType.WORKSPACE_PRE_CLOSE, 'contract-workspace'],
     ]);
     expect(instance.state.get().workspace).toEqual({
       isOpen: true,
-      options: { preferredLocation: 'end', workspaceId: 'second-workspace' },
-      workspaceID: 'second-workspace',
-      additionalData: undefined,
+      options: OPTIONS,
+      workspaceID: 'contract-workspace',
+      additionalData: { source: 'contract' },
     });
+  });
+});
+
+// @covers event.workspace:pre:open event.workspace:open
+// @covers event.workspace:pre:close event.workspace:close
+// @covers instance.customPanels.getPanel().open instance.customPanels.getPanel().close
+// @covers state.workspace state.workspace.isOpen state.workspace.workspaceID
+// @covers state.workspace.additionalData
+describe('workspace pre events gate the change', () => {
+  contractSetup();
+
+  it('runs pre:open before the chat stores the new ID or data', async () => {
+    const { instance } = await mountOpen();
+    const seen: unknown[] = [];
+    instance.on({
+      type: BusEventType.WORKSPACE_PRE_OPEN,
+      handler: () => {
+        seen.push(instance.state.get().workspace);
+      },
+    });
+    await openWorkspace(instance, OPTIONS);
+    await openWorkspace(instance, {
+      workspaceId: 'second-workspace',
+      additionalData: { source: 'second' },
+    });
+    // The second pre:open still sees the first workspace, open.
+    expect(seen).toEqual([
+      CLOSED,
+      {
+        isOpen: true,
+        options: OPTIONS,
+        workspaceID: 'contract-workspace',
+        additionalData: { source: 'contract' },
+      },
+    ]);
+  });
+
+  it.each([false, true])(
+    'leaves the workspace closed with nothing stored when pre:open cancels (after an await: %s)',
+    async (afterAwait) => {
+      const { instance } = await mountOpen();
+      instance.on({
+        type: BusEventType.WORKSPACE_PRE_OPEN,
+        handler: async (event: BusEventWorkspacePreOpen) => {
+          if (afterAwait) {
+            await Promise.resolve();
+          }
+          event.cancel = true;
+        },
+      });
+      const events = recordEvents(instance, WORKSPACE_EVENTS);
+      let result: unknown = 'unset';
+      await act(async () => {
+        result = await workspacePanel(instance).open(OPTIONS);
+      });
+      expect(result).toBeUndefined();
+      expect(events.types()).toEqual([BusEventType.WORKSPACE_PRE_OPEN]);
+      expect(instance.state.get().workspace).toEqual(CLOSED);
+    }
+  );
+
+  it('leaves the workspace open with its ID and data when pre:close cancels', async () => {
+    const { instance } = await mountOpen();
+    await openWorkspace(instance, OPTIONS);
+    instance.on({
+      type: BusEventType.WORKSPACE_PRE_CLOSE,
+      handler: (event: BusEventWorkspacePreClose) => {
+        event.cancel = true;
+      },
+    });
+    const events = recordEvents(instance, WORKSPACE_EVENTS);
+    let result: unknown = 'unset';
+    await act(async () => {
+      result = await workspacePanel(instance).close();
+    });
+    expect(result).toBeUndefined();
+    expect(events.types()).toEqual([BusEventType.WORKSPACE_PRE_CLOSE]);
+    expect(instance.state.get().workspace).toEqual({
+      isOpen: true,
+      options: OPTIONS,
+      workspaceID: 'contract-workspace',
+      additionalData: { source: 'contract' },
+    });
+  });
+
+  it.each([
+    [
+      'throws',
+      (failure: Error) => () => {
+        throw failure;
+      },
+    ],
+    ['rejects', (failure: Error) => () => Promise.reject(failure)],
+  ] as const)(
+    'rejects open with the value a pre:open handler %s, logging it once and leaving the workspace closed',
+    async (_how, makeHandler) => {
+      const { instance } = await mountOpen();
+      const failure = new Error('Contract pre:open failure');
+      // Recorded first: a failing handler skips the handlers after it.
+      const events = recordEvents(instance, WORKSPACE_EVENTS);
+      instance.on({
+        type: BusEventType.WORKSPACE_PRE_OPEN,
+        handler: makeHandler(failure),
+      });
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+      let rejection: unknown;
+      try {
+        await act(async () => {
+          await workspacePanel(instance)
+            .open(OPTIONS)
+            .catch((caught: unknown) => {
+              rejection = caught;
+            });
+        });
+        expect(
+          error.mock.calls.filter((call) => call.includes(failure))
+        ).toHaveLength(1);
+      } finally {
+        error.mockRestore();
+      }
+      expect(rejection).toBe(failure);
+      expect(events.types()).toEqual([BusEventType.WORKSPACE_PRE_OPEN]);
+      expect(instance.state.get().workspace).toEqual(CLOSED);
+    }
+  );
+
+  it('rejects close with the value a pre:close handler throws, leaving the workspace open', async () => {
+    const { instance } = await mountOpen();
+    await openWorkspace(instance, OPTIONS);
+    const failure = new Error('Contract pre:close failure');
+    // Recorded first: a failing handler skips the handlers after it.
+    const events = recordEvents(instance, WORKSPACE_EVENTS);
+    instance.on({
+      type: BusEventType.WORKSPACE_PRE_CLOSE,
+      handler: () => {
+        throw failure;
+      },
+    });
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    let rejection: unknown;
+    try {
+      await act(async () => {
+        await workspacePanel(instance)
+          .close()
+          .catch((caught: unknown) => {
+            rejection = caught;
+          });
+      });
+    } finally {
+      error.mockRestore();
+    }
+    expect(rejection).toBe(failure);
+    expect(events.types()).toEqual([BusEventType.WORKSPACE_PRE_CLOSE]);
+    expect(instance.state.get().workspace.isOpen).toBe(true);
+    expect(instance.state.get().workspace.workspaceID).toBe(
+      'contract-workspace'
+    );
+  });
+
+  it('leaves the open workspace as it was when the replacing open’s pre:open cancels', async () => {
+    const { instance } = await mountOpen();
+    await openWorkspace(instance, OPTIONS);
+    instance.once({
+      type: BusEventType.WORKSPACE_PRE_OPEN,
+      handler: (event: BusEventWorkspacePreOpen) => {
+        event.cancel = true;
+      },
+    });
+    const events = recordEvents(instance, WORKSPACE_EVENTS);
+    await openWorkspace(instance, {
+      workspaceId: 'second-workspace',
+      additionalData: { source: 'second' },
+    });
+    expect(events.types()).toEqual([BusEventType.WORKSPACE_PRE_OPEN]);
+    expect(instance.state.get().workspace).toEqual({
+      isOpen: true,
+      options: OPTIONS,
+      workspaceID: 'contract-workspace',
+      additionalData: { source: 'contract' },
+    });
+  });
+
+  it('stops the replacing open when the open workspace’s pre:close cancels', async () => {
+    const { instance } = await mountOpen();
+    await openWorkspace(instance, OPTIONS);
+    instance.once({
+      type: BusEventType.WORKSPACE_PRE_CLOSE,
+      handler: (event: BusEventWorkspacePreClose) => {
+        event.cancel = true;
+      },
+    });
+    const events = recordEvents(instance, WORKSPACE_EVENTS);
+    await openWorkspace(instance, { workspaceId: 'second-workspace' });
+    expect(events.types()).toEqual([
+      BusEventType.WORKSPACE_PRE_OPEN,
+      BusEventType.WORKSPACE_PRE_CLOSE,
+    ]);
+    expect(instance.state.get().workspace.workspaceID).toBe(
+      'contract-workspace'
+    );
+  });
+
+  it('doesn’t hold the next call for an open or close handler that never settles', async () => {
+    const { instance } = await mountOpen();
+    const never = new Promise<void>(() => {});
+    instance.on([
+      { type: BusEventType.WORKSPACE_OPEN, handler: () => never },
+      { type: BusEventType.WORKSPACE_CLOSE, handler: () => never },
+    ]);
+    const events = recordEvents(instance, WORKSPACE_EVENTS);
+    await openWorkspace(instance, OPTIONS);
+    await closeWorkspace(instance);
+    await openWorkspace(instance, OPTIONS);
+    expect(events.types()).toEqual([
+      ...WORKSPACE_EVENTS,
+      ...WORKSPACE_EVENTS.slice(0, 2),
+    ]);
+    expect(instance.state.get().workspace.isOpen).toBe(true);
   });
 });
 
@@ -738,7 +957,7 @@ describe('workspace opened from a preview card', () => {
     );
   });
 
-  it('closes the workspace one card opened before another card opens its own', async () => {
+  it('gates another card’s open, then closes the workspace one card opened, then opens its own', async () => {
     const { instance } = await mountForCards();
     await act(() =>
       instance.messaging.addMessage(
@@ -759,16 +978,77 @@ describe('workspace opened from a preview card', () => {
     expect(
       events.events.map((event) => [event.type, summary(event).workspaceId])
     ).toEqual([
+      [BusEventType.WORKSPACE_PRE_OPEN, 'card-b'],
       [BusEventType.WORKSPACE_PRE_CLOSE, 'card-a'],
       [BusEventType.WORKSPACE_CLOSE, 'card-a'],
-      [BusEventType.WORKSPACE_PRE_OPEN, 'card-b'],
       [BusEventType.WORKSPACE_OPEN, 'card-b'],
     ]);
     expect(instance.state.get().workspace.isOpen).toBe(true);
     expect(instance.state.get().workspace.workspaceID).toBe('card-b');
   });
 
-  it('opens another card’s workspace when a pre:close handler throws, logging the error', async () => {
+  it('freezes the card item and its response in every event, so an edit attempt changes nothing stored', async () => {
+    const item = previewCard();
+    const { instance, events } = await openFromCard(item);
+    await act(() => workspacePanel(instance).close());
+    expect(events.types()).toEqual(WORKSPACE_EVENTS);
+    for (const event of events.events as WorkspaceEvent[]) {
+      expect(Object.isFrozen(event.data.message)).toBe(true);
+      expect(Object.isFrozen(event.data.fullMessage)).toBe(true);
+      expect(() => {
+        (event.data.message as { title: string }).title = 'Edited';
+      }).toThrow(TypeError);
+    }
+    const stored = instance.state
+      .get()
+      .messages.find(({ id }) => id === 'r-card');
+    expect(
+      (stored as { output: { generic: PreviewCardItem[] } }).output.generic[0]
+        .title
+    ).toBe('Contract card');
+  });
+
+  it('leaves another card’s workspace open, with its own ID and data, when a card’s pre:open cancels', async () => {
+    const { instance } = await mountForCards();
+    await act(() =>
+      instance.messaging.addMessage(
+        responseOf('r-cards', [
+          previewCard({
+            title: 'Card A',
+            workspace_id: 'card-a',
+            additional_data: { from: 'a' },
+          }),
+          previewCard({ title: 'Card B', workspace_id: 'card-b' }),
+        ])
+      )
+    );
+    const [cardA, cardB] = allByRole('button', STRINGS.previewCard_viewDetails);
+    await click(cardA);
+    await waitFor(() =>
+      expect(instance.state.get().workspace.workspaceID).toBe('card-a')
+    );
+    const canceled = deferred();
+    instance.once({
+      type: BusEventType.WORKSPACE_PRE_OPEN,
+      handler: (event: BusEventWorkspacePreOpen) => {
+        event.cancel = true;
+        canceled.resolve();
+      },
+    });
+    const events = recordEvents(instance, WORKSPACE_EVENTS);
+    await click(cardB);
+    await act(() => canceled.promise);
+    // A short wait to show nothing more fires.
+    await pause();
+    expect(events.types()).toEqual([BusEventType.WORKSPACE_PRE_OPEN]);
+    expect(instance.state.get().workspace).toMatchObject({
+      isOpen: true,
+      workspaceID: 'card-a',
+      additionalData: { from: 'a' },
+    });
+  });
+
+  it('keeps a card’s workspace open when its pre:close handler throws as another card opens, logging the error once', async () => {
     const { instance } = await mountForCards();
     await act(() =>
       instance.messaging.addMessage(
@@ -791,19 +1071,17 @@ describe('workspace opened from a preview card', () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     try {
       await click(cardB);
-      await waitFor(() =>
-        expect(instance.state.get().workspace.workspaceID).toBe('card-b')
-      );
+      await waitFor(() => expect(handler).toHaveBeenCalledTimes(1));
       // A short wait lets a rejection nothing caught surface and fail the test.
       await pause();
-      expect(error.mock.calls.some((call) => call.includes(failure))).toBe(
-        true
-      );
+      expect(
+        error.mock.calls.filter((call) => call.includes(failure))
+      ).toHaveLength(1);
     } finally {
       error.mockRestore();
     }
-    expect(handler).toHaveBeenCalledTimes(1);
     expect(instance.state.get().workspace.isOpen).toBe(true);
+    expect(instance.state.get().workspace.workspaceID).toBe('card-a');
   });
 
   it('logs a pre:open handler that throws when a card opens its workspace, and the card opens it once the handler is gone', async () => {

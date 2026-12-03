@@ -136,64 +136,56 @@ export enum BusEventType {
   CHAT_READY = 'chat:ready',
 
   /**
-   * Fired as the default custom panel starts to draw open. It fires after `open()` resolves, when
-   * `customPanels.default.isOpen` already reads `true`, so a handler can't run before the change.
+   * Fired before the default custom panel opens, while `customPanels.default.isOpen` still reads `false`. The chat
+   * waits for its handlers. Set `cancel` to keep the panel closed. See {@link BusEventCustomPanelPreOpen}.
    *
-   * It also fires when a panel that covered the custom panel, such as the error panel, closes and the
-   * custom panel shows again, with no `open()` call. In 2.0.0, covering or uncovering the custom
-   * panel fires none of the `customPanel` events.
+   * Another panel covering or uncovering the custom panel, such as the error panel, fires none of the
+   * `customPanel` events.
    */
   CUSTOM_PANEL_PRE_OPEN = 'customPanel:pre:open',
 
   /**
-   * Fired after a custom panel opens.
-   *
-   * It also fires when a panel that covered the custom panel, such as the error panel, closes and the
-   * custom panel shows again. In 2.0.0, covering or uncovering the custom panel fires none of the
-   * `customPanel` events.
+   * Fired after the default custom panel opens, once its open transition ends. With no transition to run, it fires
+   * as soon as `customPanels.default.isOpen` turns `true`. See {@link BusEventCustomPanelOpen}.
    */
   CUSTOM_PANEL_OPEN = 'customPanel:open',
 
   /**
-   * Fired as the default custom panel starts to draw closed. After a `close()` call, it fires once
-   * `close()` resolves, when `customPanels.default.isOpen` already reads `false`, so a handler can't run
-   * before the change.
-   *
-   * It also fires when another panel, such as the error panel, opens over the custom panel. Then
-   * `customPanels.default.isOpen` stays `true`, because the panel is only covered. In 2.0.0, covering or
-   * uncovering the custom panel fires none of the `customPanel` events.
+   * Fired before the default custom panel closes, while `customPanels.default.isOpen` still reads `true`. The chat
+   * waits for its handlers. Set `cancel` to keep the panel open. A restart or a clear closes the panel anyway. See
+   * {@link BusEventCustomPanelPreClose}.
    */
   CUSTOM_PANEL_PRE_CLOSE = 'customPanel:pre:close',
 
   /**
-   * Fired after a custom panel closes.
-   *
-   * It also fires when another panel, such as the error panel, opens over the custom panel. Then
-   * `customPanels.default.isOpen` stays `true`, because the panel is only covered. In 2.0.0, covering or
-   * uncovering the custom panel fires none of the `customPanel` events.
+   * Fired after the default custom panel closes, once its close transition ends. With no transition to run, it
+   * fires as soon as `customPanels.default.isOpen` turns `false`. See {@link BusEventCustomPanelClose}.
    */
   CUSTOM_PANEL_CLOSE = 'customPanel:close',
 
   /**
-   * Fired before a workspace opens.
+   * Fired before a workspace opens, before the chat stores its ID or data. The chat waits for its handlers. Set
+   * `cancel` to stop the open. See {@link BusEventWorkspacePreOpen}.
    */
   WORKSPACE_PRE_OPEN = 'workspace:pre:open',
 
   /**
-   * Fired after a workspace opens.
+   * Fired after a workspace opens. The chat doesn't wait for its handlers. See {@link BusEventWorkspaceOpen}.
    */
   WORKSPACE_OPEN = 'workspace:open',
 
   /**
-   * Fired before an open workspace closes through its panel API. Closing a workspace that's already closed fires
-   * nothing. `restartConversation` and `clearConversation` reset an open workspace without firing its close events
-   * or calling its close handlers.
+   * Fired before an open workspace closes through its panel API. The chat waits for its handlers. Set `cancel` to
+   * keep it open. Closing a workspace that's already closed fires nothing. `restartConversation` and
+   * `clearConversation` reset an open workspace without firing its close events or calling its close handlers. See
+   * {@link BusEventWorkspacePreClose}.
    */
   WORKSPACE_PRE_CLOSE = 'workspace:pre:close',
 
   /**
-   * Fired after an open workspace closes through its panel API. Closing an already-closed workspace fires nothing.
-   * `restartConversation` and `clearConversation` reset an open workspace without this event.
+   * Fired after an open workspace closes through its panel API. The chat doesn't wait for its handlers. Closing an
+   * already-closed workspace fires nothing. `restartConversation` and `clearConversation` reset an open workspace
+   * without this event.
    */
   WORKSPACE_CLOSE = 'workspace:close',
 
@@ -870,13 +862,33 @@ export interface BusEventHistoryEnd extends BusEvent {
 }
 
 /**
+ * Fired when `customPanels.getPanel().open()` or `customPanels.getPanel(PanelType.DEFAULT).open()` opens the closed
+ * default custom panel. It runs before anything changes, so `customPanels.default.isOpen` still reads `false`. The
+ * chat waits for each handler, and the call resolves only after they settle.
+ *
+ * A handler that throws or rejects stops the open as an error: the panel stays closed and `open()` rejects with the
+ * value the handler threw. Opening a panel that's already open changes its options and fires no events. Another
+ * panel covering or uncovering the custom panel, such as the error panel, fires none of the `customPanel` events.
+ *
  * @category Events
  */
 export interface BusEventCustomPanelPreOpen extends BusEvent {
   type: BusEventType.CUSTOM_PANEL_PRE_OPEN;
+
+  /**
+   * Set to `true` to keep the panel closed. Its options don't change, {@link BusEventType.CUSTOM_PANEL_OPEN}
+   * doesn't fire, and `open()` resolves with no error. You can set this after an `await`.
+   */
+  cancel?: boolean;
 }
 
 /**
+ * Fired after the default custom panel opens, when `customPanels.default.isOpen` reads `true`. It waits for the
+ * panel's open transition to end. With no transition to run, it fires as soon as the panel opens: while the chat
+ * window is closed, with `disableAnimation`, or while another panel covers the custom panel.
+ *
+ * The chat doesn't wait for its handlers. A handler that throws or rejects is logged.
+ *
  * @category Events
  */
 export interface BusEventCustomPanelOpen extends BusEvent {
@@ -884,13 +896,37 @@ export interface BusEventCustomPanelOpen extends BusEvent {
 }
 
 /**
+ * Fired when `close()` or the panel's back button closes the open default custom panel. It runs before anything
+ * changes, so `customPanels.default.isOpen` still reads `true`. The chat waits for each handler.
+ *
+ * A handler that throws or rejects stops the close as an error: the panel stays open and `close()` rejects with the
+ * value the handler threw.
+ *
+ * A restart or a clear closes an open panel as cleanup the chat must finish. This event still fires first, but
+ * `cancel` is ignored and the chat waits at most 5 seconds for all its handlers. Destroying the chat fires neither
+ * close event.
+ *
  * @category Events
  */
 export interface BusEventCustomPanelPreClose extends BusEvent {
   type: BusEventType.CUSTOM_PANEL_PRE_CLOSE;
+
+  /**
+   * Set to `true` to keep the panel open with its options. {@link BusEventType.CUSTOM_PANEL_CLOSE} doesn't fire,
+   * and `close()` resolves with no error. You can set this after an `await`. A restart or a clear ignores it.
+   */
+  cancel?: boolean;
 }
 
 /**
+ * Fired after the default custom panel closes, when `customPanels.default.isOpen` reads `false`. It waits for the
+ * panel's close transition to end. With no transition to run, it fires as soon as the panel closes: while the chat
+ * window is closed, with `disableAnimation`, or while another panel covers the custom panel. The panel's options
+ * go back to their defaults at the same time.
+ *
+ * A restart or a clear fires it too, after it closes the panel. So does `clearConversation`, which fires no restart
+ * events. The chat doesn't wait for its handlers. A handler that throws or rejects is logged.
+ *
  * @category Events
  */
 export interface BusEventCustomPanelClose extends BusEvent {
@@ -917,10 +953,28 @@ export interface BusEventHistoryPanelPreOpen extends BusEvent {
 }
 
 /**
+ * Fired when the workspace panel's `open()` runs, before anything changes. `data` holds the ID and data the open
+ * proposes, and the chat stores them only once every handler accepts. If a workspace is already open, it stays open
+ * through this event, and closes afterward with its own `workspace:pre:close`.
+ *
+ * The chat waits for each handler. A handler that throws or rejects stops the open as an error: nothing changes, and
+ * `open()` rejects with the value the handler threw.
+ *
+ * Every field of `data` is frozen. A handler can't change the workspace's ID, data, or message through this event,
+ * and an attempt to throws a `TypeError` in strict-mode code. To change the message, call
+ * {@link ChatInstanceMessaging.upsertMessage} with `messageID`.
+ *
  * @category Events
  */
 export interface BusEventWorkspacePreOpen extends BusEvent {
   type: BusEventType.WORKSPACE_PRE_OPEN;
+
+  /**
+   * Set to `true` to stop the open. Nothing is stored, an open workspace stays open, {@link BusEventType.WORKSPACE_OPEN}
+   * doesn't fire, and `open()` resolves with no error. You can set this after an `await`.
+   */
+  cancel?: boolean;
+
   data: {
     /**
      * The ID of the given workspace.
@@ -959,6 +1013,13 @@ export interface BusEventWorkspacePreOpen extends BusEvent {
 }
 
 /**
+ * Fired after a workspace opens, with the ID and data the chat stored. The chat doesn't wait for its handlers, and
+ * `open()` can resolve before they settle. A handler that throws or rejects is logged.
+ *
+ * Every field of `data` is frozen. A handler can't change the workspace's ID, data, or message through this event,
+ * and an attempt to throws a `TypeError` in strict-mode code. To change the message, call
+ * {@link ChatInstanceMessaging.upsertMessage} with `messageID`.
+ *
  * @category Events
  */
 export interface BusEventWorkspaceOpen extends BusEvent {
@@ -1001,10 +1062,28 @@ export interface BusEventWorkspaceOpen extends BusEvent {
 }
 
 /**
+ * Fired when an open workspace closes through the workspace panel's `close()`, or because another workspace opens,
+ * before anything changes. `data` holds the ID and data the workspace has now.
+ *
+ * The chat waits for each handler. A handler that throws or rejects stops the close as an error: the workspace stays
+ * open, and the call that closed it rejects with the value the handler threw.
+ *
+ * Every field of `data` is frozen. A handler can't change the workspace's ID, data, or message through this event,
+ * and an attempt to throws a `TypeError` in strict-mode code. To change the message, call
+ * {@link ChatInstanceMessaging.upsertMessage} with `messageID`.
+ *
  * @category Events
  */
 export interface BusEventWorkspacePreClose extends BusEvent {
   type: BusEventType.WORKSPACE_PRE_CLOSE;
+
+  /**
+   * Set to `true` to keep the workspace open with its ID and data. {@link BusEventType.WORKSPACE_CLOSE} doesn't fire,
+   * and `close()` resolves with no error. When another workspace's open closed it, that open stops too, and resolves
+   * with nothing changed. You can set this after an `await`.
+   */
+  cancel?: boolean;
+
   data: {
     /**
      * The ID of the given workspace.
@@ -1043,6 +1122,13 @@ export interface BusEventWorkspacePreClose extends BusEvent {
 }
 
 /**
+ * Fired after a workspace closes, with the ID and data it had. The chat doesn't wait for its handlers. A handler
+ * that throws or rejects is logged.
+ *
+ * Every field of `data` is frozen. A handler can't change the workspace's ID, data, or message through this event,
+ * and an attempt to throws a `TypeError` in strict-mode code. To change the message, call
+ * {@link ChatInstanceMessaging.upsertMessage} with `messageID`.
+ *
  * @category Events
  */
 export interface BusEventWorkspaceClose extends BusEvent {

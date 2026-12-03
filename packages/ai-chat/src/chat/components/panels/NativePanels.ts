@@ -50,6 +50,8 @@ import {
   handleConfirmationOpen,
   handleConfirmationKey,
 } from '../../utils/panelComposition';
+import { chatStore } from '../../services/attachChatView';
+import { watchDefaultPanelTransitions } from '../../services/CustomPanelInstance';
 
 const PANEL_PRIORITY: Record<PanelName, number> = {
   error: 100,
@@ -142,11 +144,18 @@ class NativePanels extends NativeChatView {
   private releaseOwner?: () => void;
   private requests = new Map<PanelName, PanelContentRequest>();
   private lastDisclaimerButton?: CDSButton;
+  private lastResponseOpen = false;
 
   protected onViewConnected() {
     this.ownerGeneration += 1;
     this.childUpdateError = undefined;
     this.ownerActive = true;
+    this.own(
+      watchDefaultPanelTransitions(
+        this.serviceManager,
+        this.customFrameWillTransition
+      )
+    );
     this.selectStore(
       (state): PanelLanguage => ({
         aria_catastrophicErrorPanel:
@@ -330,6 +339,7 @@ class NativePanels extends NativeChatView {
     if (!this.ownerActive) {
       return;
     }
+    this.clearResponseClosedWhileCovered();
     const generation = ++this.placementGeneration;
     const owner = this.owner;
     const requests = [...this.requests.values()];
@@ -383,6 +393,68 @@ class NativePanels extends NativeChatView {
 
   private target(name: PanelTargetName) {
     return this.owner?.panelTargetFor(name) ?? nothing;
+  }
+
+  /**
+   * True while a higher panel is open over this one. A covered panel draws no
+   * transition when it opens or closes.
+   */
+  private isCovered(name: PanelName): boolean {
+    return Array.from(
+      this.querySelectorAll<HTMLElement & { open: boolean }>(
+        '[data-panel-name]'
+      )
+    ).some((frame) => {
+      const other = frame.dataset.panelName as PanelName;
+      return (
+        other !== name &&
+        frame.open &&
+        PANEL_PRIORITY[other] > PANEL_PRIORITY[name]
+      );
+    });
+  }
+
+  /**
+   * Whether the custom panel's frame draws a transition for a change to this
+   * open state, so its post event waits for that transition to end. No
+   * transition runs while the chat window is closed, with animation off, or
+   * while another panel covers this one.
+   */
+  private readonly customFrameWillTransition = (open: boolean): boolean => {
+    if (
+      !this.ownerActive ||
+      !this.isConnected ||
+      !this.querySelector('[data-panel-name="custom"]')
+    ) {
+      return false;
+    }
+    const { view } = chatStore(this.serviceManager).getState();
+    if (!view.persistedToBrowserStorage.viewState.mainWindow) {
+      return false;
+    }
+    const { animationOnOpen, animationOnClose } = deriveCustomPanelComposition(
+      view.customPanelState.options
+    );
+    if ((open ? animationOnOpen : animationOnClose) === 'none') {
+      return false;
+    }
+    return !this.isCovered('custom');
+  };
+
+  /**
+   * A response panel closed while another covers it gets no `closeend`, so it
+   * clears its content here instead.
+   */
+  private clearResponseClosedWhileCovered() {
+    if (!this.inputs || !this.callbacks) {
+      return;
+    }
+    const { isOpen, localMessageItem } = this.inputs.responsePanelState;
+    const closed = this.lastResponseOpen && !isOpen;
+    this.lastResponseOpen = isOpen;
+    if (closed && localMessageItem && this.isCovered('response')) {
+      this.callbacks.clearResponsePanelContent();
+    }
   }
 
   private frameOpen(name: PanelName, desired: boolean): boolean {

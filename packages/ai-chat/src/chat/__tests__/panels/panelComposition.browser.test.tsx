@@ -41,6 +41,7 @@ import {
   type HostLayout,
   type PanelHost,
 } from '../helpers/browserPanels';
+import { emulateReducedMotion } from '../helpers/browserMedia';
 
 const PANEL_EVENTS = [
   BusEventType.CUSTOM_PANEL_PRE_OPEN,
@@ -314,10 +315,11 @@ describe('native panel composition', () => {
         await waitFor(() => expect(isVisible(button)).toBe(false));
         await waitFor(() => expect(events).toHaveLength(4));
         expect(events.map(({ type }) => type)).toEqual(PANEL_EVENTS);
+        // Each pre event runs before its change, each post event after it.
         expect(events.map(({ open }) => open)).toEqual([
-          true,
-          true,
           false,
+          true,
+          true,
           false,
         ]);
         expect(events.map(({ content }) => content)).toEqual([
@@ -360,6 +362,8 @@ describe('native panel composition', () => {
         );
         await waitFor(() => expect(isVisible(button)).toBe(true));
         await waitFor(() => expect(deepActive()).toBe(button));
+        const coveredOptions = { ...customPanelOptions(instance) };
+        await waitFor(() => expect(events).toHaveLength(10));
         await act(() => instance.serviceDesk.startConversation());
         await act(() => desk.callback.agentJoined(DANA));
         let request: Promise<unknown>;
@@ -369,6 +373,8 @@ describe('native panel composition', () => {
         const prompt = panelFrame(host, 'screenShare');
         await waitFor(() => expect(isVisible(prompt)).toBe(true));
         await waitFor(() => expect(isVisible(button)).toBe(false));
+        // A cover changes no open state.
+        expect(instance.getState().customPanels.default.isOpen).toBe(true);
         const decline = allByRole(
           'button',
           'Decline',
@@ -381,16 +387,21 @@ describe('native panel composition', () => {
         await waitFor(() => expect(isVisible(prompt)).toBe(false));
         await waitFor(() => expect(isVisible(button)).toBe(true));
         // Closing the cover returns focus to the control it covered. The
-        // covered panel's options still reset when another panel covers it.
+        // covered panel keeps its options and fires no events.
         await waitFor(() => expect(deepActive()).toBe(button));
         expect(button.textContent).toBe('Panel count 1');
         expect(button.parentElement).toBe(panelHost);
         expect(instance.writeableElements.customPanelElement).toBe(panelHost);
-        expect(customPanelOptions(instance)).toEqual(defaults);
+        expect(customPanelOptions(instance)).toEqual(coveredOptions);
+        expect(
+          allByRole('dialog', 'Covered panel', panelRegion(host))
+        ).toHaveLength(1);
         await waitFor(() => expect(reactivations).toBe(1));
+        expect(events).toHaveLength(10);
         await userEvent.click(backButton(custom));
         await waitFor(() => expect(isVisible(button)).toBe(false));
         expect(backCalls).toBe(1);
+        await waitFor(() => expect(events).toHaveLength(12));
         expect(customPanelOptions(instance)).toEqual(defaults);
         await act(() => instance.serviceDesk.endConversation());
         await host.unmount();
@@ -677,7 +688,7 @@ describe('native panel composition', () => {
     await waitFor(() => expect(isVisible(content)).toBe(false));
     await waitFor(() => expect(events).toHaveLength(4));
     expect(events.map(({ type }) => type)).toEqual(PANEL_EVENTS);
-    expect(events.map(({ open }) => open)).toEqual([true, true, false, false]);
+    expect(events.map(({ open }) => open)).toEqual([false, true, true, false]);
     expect(
       events.every(
         (event) => event.content === 'Animated panel content' && event.connected
@@ -685,6 +696,183 @@ describe('native panel composition', () => {
     ).toBe(true);
     expect(animationsStarted).toBe(2);
     await host.unmount();
+  });
+
+  // The page doesn't ask for reduced motion, so the panel's CSS animations run.
+  it('fires customPanel:open and customPanel:close once each transition ends', async () => {
+    const host = await prepareHost('react', 'float');
+    const { instance } = host;
+    const frame = panelFrame(host, 'custom');
+    const drawn: string[] = [];
+    instance.on(
+      [BusEventType.CUSTOM_PANEL_OPEN, BusEventType.CUSTOM_PANEL_CLOSE].map(
+        (type) => ({
+          type,
+          handler: () => {
+            drawn.push(
+              `${type} ${frame.classList.contains(type === BusEventType.CUSTOM_PANEL_OPEN ? 'panel--open' : 'panel--closed')}`
+            );
+          },
+        })
+      )
+    );
+    await act(() =>
+      instance.customPanels.getPanel().open({ title: 'Transition panel' })
+    );
+    // open() resolves when the panel starts to draw, before it finishes.
+    expect(drawn).toEqual([]);
+    await waitFor(() => expect(drawn).toHaveLength(1));
+    await act(() => instance.customPanels.getPanel().close());
+    expect(drawn).toHaveLength(1);
+    await waitFor(() => expect(drawn).toHaveLength(2));
+    expect(drawn).toEqual([
+      `${BusEventType.CUSTOM_PANEL_OPEN} true`,
+      `${BusEventType.CUSTOM_PANEL_CLOSE} true`,
+    ]);
+    await host.unmount();
+  });
+
+  describe('a panel that covers the custom panel', () => {
+    afterEach(async () => {
+      await emulateReducedMotion(null);
+    });
+
+    async function coverWithError(host: PanelHost, isOpen: boolean) {
+      await act(async () => {
+        host.instance.updateCatastrophicErrorPanel({ isOpen });
+      });
+      await waitFor(() =>
+        expect(isVisible(panelFrame(host, 'error'))).toBe(isOpen)
+      );
+    }
+
+    async function openCustom(host: PanelHost, title: string) {
+      const content = document.createElement('button');
+      content.type = 'button';
+      content.textContent = `${title} content`;
+      host.instance.writeableElements.customPanelElement.replaceChildren(
+        content
+      );
+      await act(() =>
+        host.instance.customPanels.getPanel().open({ title, showFrame: true })
+      );
+      return content;
+    }
+
+    function panelEventTypes(instance: ChatInstance) {
+      const types: string[] = [];
+      instance.on(
+        PANEL_EVENTS.map((type) => ({
+          type,
+          handler: () => {
+            types.push(type);
+          },
+        }))
+      );
+      return types;
+    }
+
+    it('fires no custom panel events, keeps its options, and changes no open state', async () => {
+      const host = await prepareHost('react', 'float', {
+        exposeServiceManagerForTesting: true,
+      });
+      const { instance } = host;
+      const types = panelEventTypes(instance);
+      const content = await openCustom(host, 'Order details');
+      await waitFor(() => expect(isVisible(content)).toBe(true));
+      await waitFor(() => expect(types).toHaveLength(2));
+      const options = { ...customPanelOptions(instance) };
+
+      await coverWithError(host, true);
+      await waitFor(() => expect(isVisible(content)).toBe(false));
+      expect(instance.getState().customPanels.default.isOpen).toBe(true);
+      expect(customPanelOptions(instance)).toEqual(options);
+
+      await coverWithError(host, false);
+      await waitFor(() => expect(isVisible(content)).toBe(true));
+      expect(
+        allByRole('dialog', 'Order details', panelRegion(host))
+      ).toHaveLength(1);
+      expect(customPanelOptions(instance)).toEqual(options);
+      // A short wait to show nothing fires late.
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      expect(types).toEqual(PANEL_EVENTS.slice(0, 2));
+      await host.unmount();
+    });
+
+    it('resets the options and fires close at once for a close while covered', async () => {
+      const host = await prepareHost('react', 'float', {
+        exposeServiceManagerForTesting: true,
+      });
+      const { instance } = host;
+      const defaults = { ...customPanelOptions(instance) };
+      const types = panelEventTypes(instance);
+      const content = await openCustom(host, 'Closed while covered');
+      await waitFor(() => expect(types).toHaveLength(2));
+      await coverWithError(host, true);
+      await waitFor(() => expect(isVisible(content)).toBe(false));
+
+      await act(() => instance.customPanels.getPanel().close());
+      expect(types).toEqual(PANEL_EVENTS);
+      expect(instance.getState().customPanels.default.isOpen).toBe(false);
+      expect(customPanelOptions(instance)).toEqual(defaults);
+
+      await coverWithError(host, false);
+      // A short wait to show the closed panel stays closed and quiet.
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      expect(isVisible(content)).toBe(false);
+      expect(types).toEqual(PANEL_EVENTS);
+      await host.unmount();
+    });
+
+    for (const motion of ['no-preference', 'reduce'] as const) {
+      it(`fires open once, at once, for a panel opened beneath it (reduced motion: ${motion})`, async () => {
+        await emulateReducedMotion(motion);
+        const host = await prepareHost('react', 'float');
+        const { instance } = host;
+        const types = panelEventTypes(instance);
+        await coverWithError(host, true);
+
+        const content = await openCustom(host, 'Opened beneath');
+        expect(types).toEqual(PANEL_EVENTS.slice(0, 2));
+        expect(instance.getState().customPanels.default.isOpen).toBe(true);
+
+        await coverWithError(host, false);
+        await waitFor(() => expect(isVisible(content)).toBe(true));
+        expect(
+          allByRole('dialog', 'Opened beneath', panelRegion(host))
+        ).toHaveLength(1);
+        // A short wait to show the uncover fires nothing.
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        expect(types).toEqual(PANEL_EVENTS.slice(0, 2));
+        await host.unmount();
+      });
+    }
+
+    it('leaves the mobile history panel open', async () => {
+      await page.viewport(600, 900);
+      const host = await prepareHost('react', 'sidebar', {
+        history: { isOn: true, showMobileMenu: true, startClosed: true },
+      });
+      const { instance } = host;
+      await waitFor(() =>
+        expect(instance.getState().customPanels.history.isMobile).toBe(true)
+      );
+      const heading = document.createElement('h2');
+      heading.textContent = 'Chats';
+      instance.writeableElements.historyPanelElement.append(heading);
+      await act(() => instance.customPanels.getPanel(PanelType.HISTORY).open());
+      await waitFor(() => expect(isVisible(heading)).toBe(true));
+
+      await coverWithError(host, true);
+      await waitFor(() => expect(isVisible(heading)).toBe(false));
+      expect(instance.getState().customPanels.history.isOpen).toBe(true);
+
+      await coverWithError(host, false);
+      await waitFor(() => expect(isVisible(heading)).toBe(true));
+      expect(instance.getState().customPanels.history.isOpen).toBe(true);
+      await host.unmount();
+    });
   });
 
   it('retained response-panel content keeps React context and state through source-message and stream updates', async () => {

@@ -34,13 +34,7 @@ import {
   MessageResponse,
 } from '../../../../types/messaging/Messages';
 
-import { viewActions } from '../../../state';
-import {
-  closeWorkspaceForNext,
-  setWorkspaceCardSource,
-} from '../../../services/CustomPanelInstance';
-import { chatStore } from '../../../services/attachChatView';
-import { consoleError } from '../../../../sdk/utils/miscUtils';
+import { setWorkspaceCardSource } from '../../../services/CustomPanelInstance';
 
 interface PreviewCardComponentProps {
   localMessageItem: LocalMessageItem;
@@ -72,38 +66,18 @@ function PreviewCardComponent(props: PreviewCardComponentProps) {
 
   const isViewing = isOpen && workspaceID === workspace_id;
 
-  const handleClick = useCallback(async () => {
-    // Close the open workspace before storing this card's data, so its close events carry its own data.
-    if (chatStore(serviceManager).getState().view.workspacePanelState.isOpen) {
-      await closeWorkspaceForNext(() => panel.close(), serviceManager);
-    }
-
-    // Store workspace panel data in Redux before opening
-    serviceManager.store.dispatch(
-      viewActions.setWorkspacePanelData({
-        workspaceID: workspace_id,
-        localMessageItem,
-        fullMessage,
-        additionalData: additional_data,
-      })
-    );
-
-    // Name this card as the workspace's source, so its events carry the card's IDs.
+  const handleClick = useCallback(() => {
+    // Name this card as the workspace's source, so the open stores its message and its events carry the card's IDs.
+    // The open stores nothing, and closes no open workspace, until workspace:pre:open accepts.
     setWorkspaceCardSource(serviceManager, fullMessage, localMessageItem);
-    // Open the panel - it will fire WORKSPACE_PRE_OPEN and WORKSPACE_OPEN events. Nothing awaits the click, so a
-    // workspace handler that throws is logged here.
+    // Nothing awaits the click, and the event bus already logged any handler failure.
     panel
       .open({
         ...workspace_options,
         workspaceId: workspace_id,
         additionalData: additional_data,
       })
-      .catch((error) => {
-        consoleError(
-          'A workspace open handler failed while a preview card opened its workspace.',
-          error
-        );
-      });
+      .catch(() => {});
   }, [
     workspace_id,
     workspace_options,
