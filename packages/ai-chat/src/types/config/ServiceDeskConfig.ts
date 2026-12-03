@@ -222,7 +222,9 @@ export interface ServiceDeskCallback<TPersistedStateType = unknown> {
   agentLeftChat(): Promise<void>;
 
   /**
-   * Informs the chat widget that the agent has ended the conversation.
+   * Informs the chat widget that the agent has ended the conversation. The chat fires
+   * {@link BusEventType.HUMAN_AGENT_PRE_END_CHAT} so handlers can set a payload, but no handler can
+   * stop this end, and the chat waits at most 5 seconds for them.
    */
   agentEndedChat(): Promise<void>;
 

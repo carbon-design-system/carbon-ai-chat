@@ -167,7 +167,6 @@ describe('SDK teardown ownership', () => {
         handler: (event: BusEventHumanAgentPreEndChat) => {
           events.push('pre-end');
           event.cancel = true;
-          event.cancelEndChat = true;
           event.preEndChatPayload = 'owned payload';
         },
       };
@@ -319,8 +318,7 @@ describe('SDK teardown ownership', () => {
       );
       expect(fresh.state.get().messages).toEqual([]);
       expect(logged).toHaveBeenCalledWith(
-        expect.stringContaining("didn't settle within 5 seconds"),
-        expect.anything()
+        expect.stringContaining("didn't settle within 5 seconds")
       );
     } finally {
       finishPreEnd.resolve();

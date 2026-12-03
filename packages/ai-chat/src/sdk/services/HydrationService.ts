@@ -332,9 +332,9 @@ class HydrationService {
         await this.hydrationPromise;
       }
 
-      // If we're connected to an agent, we need to end the agent chat.
+      // If we're connected to an agent, we need to end the agent chat. No handler can stop that end.
       if (endHumanAgentConversation && this.isAgentChatLive()) {
-        await serviceManager.humanAgentService.endChat(true, false, false);
+        await serviceManager.humanAgentService.endChatForRestart();
       }
 
       await this.serviceManager.messageCoordinator.cancelAllMessageRequests();

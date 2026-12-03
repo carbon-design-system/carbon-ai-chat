@@ -326,31 +326,33 @@ class HumanAgentServiceImpl implements HumanAgentService {
     }
 
     const { serviceManager } = this;
-    // A throw while this is set came from a host's handler, not the desk.
-    let inPreStartHandlers = false;
+    // Set before the gate, so a second start made while a handler runs throws.
+    this.chatStarted = true;
+    const event = createPreStartChatEvent(originalMessage, options);
+    const outcome = await serviceManager.eventBus.gate(
+      event,
+      serviceManager.instance
+    );
+    if (outcome.kind !== 'accepted') {
+      // A stopped start, canceled or failed, still ends the request it began.
+      this.chatStarted = false;
+      if (outcome.kind === 'failed') {
+        await this.addConnectingError();
+      }
+      serviceManager.store.dispatch(setIsConnecting(false, null));
+      this.fireEndChat(false, true);
+      if (outcome.kind === 'failed') {
+        throw outcome.error;
+      }
+      return;
+    }
 
     try {
-      this.chatStarted = true;
       this.isHumanAgentTyping = false;
       this.uploadingFiles.clear();
       this.serviceManager.store.dispatch(
         updateFilesUploadInProgress(this.uploadingFiles.size > 0)
       );
-
-      // Fire off the pre-start event.
-      const event = createPreStartChatEvent(originalMessage, options);
-      inPreStartHandlers = true;
-      await serviceManager.fire(event);
-      inPreStartHandlers = false;
-
-      if (event.cancel || event.cancelStartChat) {
-        // Abort the connecting.
-        this.chatStarted = false;
-        await this.fireEndChat(false, true);
-        serviceManager.store.dispatch(setIsConnecting(false, null));
-
-        return;
-      }
 
       const agentJoinTimeout =
         serviceManager.store.getState().config.public.serviceDesk
@@ -372,34 +374,43 @@ class HumanAgentServiceImpl implements HumanAgentService {
         preStartChatPayload: event.preStartChatPayload,
       });
     } catch (error) {
-      await this.abandonFailedStart(error, inPreStartHandlers);
+      await this.abandonFailedStart(error);
       throw error;
     }
   }
 
   /**
-   * Backs out of a start that threw: shows the connecting error and stops
-   * connecting. `fromHandler` says a `pre:startChat` handler threw, not the desk.
+   * Backs out of a start the desk failed: shows the connecting error and stops
+   * connecting.
    */
-  private async abandonFailedStart(error: unknown, fromHandler: boolean) {
-    consoleError(
-      fromHandler
-        ? 'A human_agent:pre:startChat handler threw, so the chat did not start the conversation with an agent and showed its connecting error.'
-        : '[startChat] An error with the service desk occurred.',
-      error
-    );
+  private async abandonFailedStart(error: unknown) {
+    consoleError('[startChat] An error with the service desk occurred.', error);
     // If it failed to start, then stop connecting and clear the service desk.
     if (this.serviceDeskCallback) {
       await this.serviceDeskCallback.setErrorStatus({
         type: ErrorType.CONNECTING,
-        // A handler's throw is logged once, above; the desk didn't fail.
-        ...(!fromHandler && { logInfo: error }),
+        logInfo: error,
       });
     }
 
     this.serviceManager.store.dispatch(setIsConnecting(false, null));
     this.chatStarted = false;
     this.cancelHumanAgentJoinedTimer();
+  }
+
+  /**
+   * Adds the inline error that says the chat couldn't connect to an agent, with the desk's own text when it gave one.
+   */
+  async addConnectingError(messageToUser?: string) {
+    const { languagePack } = this.serviceManager.store.getState();
+    const { originalMessage, localMessage } = createLocalMessageForInlineError(
+      messageToUser || languagePack.errors_connectingToHumanAgent
+    );
+    await addMessages(
+      [toPair([localMessage], originalMessage)],
+      !this.isSuspended(),
+      this.serviceManager
+    );
   }
 
   /**
@@ -479,36 +490,29 @@ class HumanAgentServiceImpl implements HumanAgentService {
     }
   }
 
-  /**
-   * Fires the {@link BusEventType.HUMAN_AGENT_PRE_END_CHAT} event. The event fired is returned which can contain information
-   * added by a listener.
-   */
-  async firePreEndChat(
+  /** A `pre:endChat` event, with no payload yet. */
+  private createPreEndChatEvent(
     endedByHumanAgent: boolean
-  ): Promise<BusEventHumanAgentPreEndChat> {
-    // Before ending the chat, fire an event.
-    const event: BusEventHumanAgentPreEndChat = {
+  ): BusEventHumanAgentPreEndChat {
+    return {
       type: BusEventType.HUMAN_AGENT_PRE_END_CHAT,
       endedByHumanAgent,
       preEndChatPayload: null as unknown,
-      cancelEndChat: false,
     };
-
-    await this.serviceManager.fire(event);
-
-    return event;
   }
 
   /**
-   * Fires the {@link BusEventType.HUMAN_AGENT_END_CHAT} event.
+   * Fires the {@link BusEventType.HUMAN_AGENT_END_CHAT} notice.
    */
-  async fireEndChat(endedByHumanAgent: boolean, requestCancelled: boolean) {
-    // Before ending the chat, fire an event.
-    await this.serviceManager.fire({
-      type: BusEventType.HUMAN_AGENT_END_CHAT,
-      endedByHumanAgent,
-      requestCancelled,
-    });
+  fireEndChat(endedByHumanAgent: boolean, requestCancelled: boolean) {
+    this.serviceManager.eventBus.notify(
+      {
+        type: BusEventType.HUMAN_AGENT_END_CHAT,
+        endedByHumanAgent,
+        requestCancelled,
+      },
+      this.serviceManager.instance
+    );
   }
 
   /**
@@ -525,15 +529,36 @@ class HumanAgentServiceImpl implements HumanAgentService {
     showHumanAgentLeftMessage = true,
     showAssistantReturnMessage = true
   ): Promise<void> {
-    // A destroy is already ending it, so this waits for that end.
+    return this.trackEnd(() =>
+      this.runEndChat(
+        endedByUser,
+        showHumanAgentLeftMessage,
+        showAssistantReturnMessage
+      )
+    );
+  }
+
+  /** @see HumanAgentService.endChatForRestart */
+  public endChatForRestart(): Promise<void> {
+    return this.trackEnd(() => this.endChatForCleanup(false));
+  }
+
+  /** Ends the chat because the agent ended it. No handler can stop it. */
+  endChatByAgent(): Promise<void> {
+    return this.trackEnd(() => this.endChatForCleanup(true));
+  }
+
+  /**
+   * Runs an end as the one a destroy waits for, or waits for the destroy's end when one is running. An end asked
+   * for while another runs starts once that one settles, so the desk hears one end.
+   */
+  private trackEnd(run: () => Promise<void>): Promise<void> {
     if (this.endingOnDestroy) {
       return this.endingOnDestroy;
     }
-    const ending = this.runEndChat(
-      endedByUser,
-      showHumanAgentLeftMessage,
-      showAssistantReturnMessage
-    );
+    const ending = this.endingNow
+      ? this.endingNow.catch(ignoreError).then(run)
+      : run();
     this.endingNow = ending;
     const done = () => {
       if (this.endingNow === ending) {
@@ -557,8 +582,15 @@ class HumanAgentServiceImpl implements HumanAgentService {
     const { isConnected } = this.persistedHumanAgentState();
     let event: BusEventHumanAgentPreEndChat;
     if (isConnected) {
-      event = await this.firePreEndChat(false);
-      if (event.cancel || event.cancelEndChat) {
+      event = this.createPreEndChatEvent(false);
+      const outcome = await this.serviceManager.eventBus.gate(
+        event,
+        this.serviceManager.instance
+      );
+      if (outcome.kind === 'failed') {
+        throw outcome.error;
+      }
+      if (outcome.kind === 'canceled') {
         return;
       }
     }
@@ -570,6 +602,36 @@ class HumanAgentServiceImpl implements HumanAgentService {
       showHumanAgentLeftMessage,
       showAssistantReturnMessage,
       endMessageType
+    );
+  }
+
+  /**
+   * Ends the agent chat as cleanup the chat must finish: when the agent ends it, on a restart, and on destroy.
+   * `pre:endChat` still fires so handlers can set the payload, but `cancel` is ignored and the chat waits at most
+   * 5 seconds for them. A payload set after that isn't used. An end by the agent shows the "agent ended" and
+   * "assistant returned" messages; the chat's own ends show neither.
+   */
+  private async endChatForCleanup(endedByHumanAgent: boolean): Promise<void> {
+    if (!this.chatStarted || !this.serviceDesk) {
+      return;
+    }
+    let preEndChatPayload: unknown;
+    if (endedByHumanAgent || this.persistedHumanAgentState().isConnected) {
+      const event = this.createPreEndChatEvent(endedByHumanAgent);
+      const outcome = await this.serviceManager.eventBus.gateForCleanup(
+        event,
+        this.serviceManager.instance
+      );
+      if (outcome !== 'timedOut') {
+        ({ preEndChatPayload } = event);
+      }
+    }
+    await this.doEndChat(
+      endedByHumanAgent,
+      preEndChatPayload,
+      endedByHumanAgent,
+      endedByHumanAgent,
+      endedByHumanAgent ? HUMAN_AGENT_ENDED_CHAT : USER_ENDED_CHAT
     );
   }
 
@@ -597,34 +659,7 @@ class HumanAgentServiceImpl implements HumanAgentService {
       // handlers may cancel it, which leaves the chat started.
       await this.endingNow.catch(ignoreError);
     }
-    if (!this.chatStarted || !this.serviceDesk) {
-      return;
-    }
-    const { isConnected } = this.persistedHumanAgentState();
-    // Handlers see the event and can hand the desk a payload, but the chat
-    // ends whatever they set on it, and doesn't wait on them for long.
-    let event: BusEventHumanAgentPreEndChat | undefined;
-    if (isConnected) {
-      try {
-        event = await resolveOrTimeout(
-          this.firePreEndChat(false),
-          END_CHAT_TIMEOUT_MS
-        );
-      } catch (error) {
-        consoleError(
-          "A human_agent:pre:endChat handler didn't settle within 5 seconds, so the destroyed chat ended the agent conversation without its payload.",
-          error
-        );
-      }
-    }
-    // No left or return message, as a restart's end shows neither.
-    await this.doEndChat(
-      false,
-      event?.preEndChatPayload,
-      false,
-      false,
-      USER_ENDED_CHAT
-    );
+    await this.endChatForCleanup(false);
   }
 
   /**
@@ -660,7 +695,7 @@ class HumanAgentServiceImpl implements HumanAgentService {
     this.isHumanAgentTyping = false;
     this.serviceManager.store.dispatch(endChat());
 
-    await this.fireEndChat(endedByHumanAgent, !isConnected);
+    this.fireEndChat(endedByHumanAgent, !isConnected);
 
     if (isConnected && showAssistantReturnMessage) {
       await addAssistantReturnMessage(
@@ -949,11 +984,13 @@ class HumanAgentServiceImpl implements HumanAgentService {
     }
 
     if (initialRestartCount === this.serviceManager.restartCount) {
-      // Don't await this since we don't want any event handlers to hold up this check.
-      this.serviceManager.fire({
-        type: BusEventType.HUMAN_AGENT_ARE_ANY_AGENTS_ONLINE,
-        areAnyAgentsOnline: resultValue,
-      });
+      this.serviceManager.eventBus.notify(
+        {
+          type: BusEventType.HUMAN_AGENT_ARE_ANY_AGENTS_ONLINE,
+          areAnyAgentsOnline: resultValue,
+        },
+        this.serviceManager.instance
+      );
     }
 
     return resultValue;
@@ -1651,18 +1688,7 @@ class ServiceDeskCallbackImpl<
       return;
     }
 
-    const event = await this.service.firePreEndChat(true);
-    if (event.cancel || event.cancelEndChat) {
-      return;
-    }
-
-    await this.service.doEndChat(
-      true,
-      event.preEndChatPayload,
-      true,
-      true,
-      HUMAN_AGENT_ENDED_CHAT
-    );
+    await this.service.endChatByAgent();
   }
 
   /**
@@ -1722,22 +1748,13 @@ class ServiceDeskCallbackImpl<
       }
       case ErrorType.CONNECTING: {
         // If we can't connect, display an inline error message on the bot view.
-        const { languagePack } = this.serviceManager.store.getState();
-        const message =
-          errorInfo.messageToUser || languagePack.errors_connectingToHumanAgent;
-        const { originalMessage, localMessage } =
-          createLocalMessageForInlineError(message);
-        await addMessages(
-          [toPair([localMessage], originalMessage)],
-          !this.service.isSuspended(),
-          this.serviceManager
-        );
+        await this.service.addConnectingError(errorInfo.messageToUser);
 
         // Cancel the connecting status.
         this.serviceManager.store.dispatch(setIsConnecting(false, null));
         this.service.chatStarted = false;
         this.service.cancelHumanAgentJoinedTimer();
-        await this.service.fireEndChat(false, isConnecting);
+        this.service.fireEndChat(false, isConnecting);
         break;
       }
       case ErrorType.USER_MESSAGE: {
@@ -1998,9 +2015,8 @@ function isScreenShareAnswer(value: unknown): value is ScreenShareState {
 }
 
 /**
- * The `pre:startChat` event for a start. A `payload` from
- * `startConversation` seeds `preStartChatPayload`; without one the event has
- * no such key, as before.
+ * The `pre:startChat` event for a start. Its `message` is a frozen copy, since handlers may only read it. A `payload`
+ * from `startConversation` seeds `preStartChatPayload`; without one the event has no such key, as before.
  */
 function createPreStartChatEvent(
   originalMessage: Message,
@@ -2008,7 +2024,7 @@ function createPreStartChatEvent(
 ): BusEventHumanAgentPreStartChat {
   return {
     type: BusEventType.HUMAN_AGENT_PRE_START_CHAT,
-    message: originalMessage as MessageResponse,
+    message: frozenCopy(originalMessage as MessageResponse),
     ...(options && 'payload' in options
       ? { preStartChatPayload: options.payload }
       : {}),

@@ -60,5 +60,4 @@ export const olderPreEndChat: BusEventHumanAgentPreEndChat = {
   type: BusEventType.HUMAN_AGENT_PRE_END_CHAT,
   endedByHumanAgent: false,
   preEndChatPayload: null,
-  cancelEndChat: false,
 };

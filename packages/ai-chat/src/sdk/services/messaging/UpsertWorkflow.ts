@@ -835,22 +835,18 @@ class UpsertWorkflow {
       if (!eventItem) {
         continue;
       }
-      try {
-        await this.serviceManager.messageCoordinator.handleConnectToHumanAgent(
-          eventItem,
-          result,
-          () => !this.isStale(stamp, result.request_id),
-          {
-            identity:
-              this.serviceManager.messageCoordinator.incomingAgentItemIdentity(
-                result,
-                entry.index
-              ),
-          }
-        );
-      } finally {
-        eventValues.commit();
-      }
+      await this.serviceManager.messageCoordinator.handleConnectToHumanAgent(
+        eventItem,
+        result,
+        () => !this.isStale(stamp, result.request_id),
+        {
+          identity:
+            this.serviceManager.messageCoordinator.incomingAgentItemIdentity(
+              result,
+              entry.index
+            ),
+        }
+      );
     }
   }
 

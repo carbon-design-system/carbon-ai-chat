@@ -198,53 +198,54 @@ export enum BusEventType {
   WORKSPACE_CLOSE = 'workspace:close',
 
   /**
-   * This event is fired before Carbon AI Chat processes a message received from a human agent from a service desk.
-   * You can use this to filter messages before they are displayed to the end user.
+   * Fires before the chat shows a message from a human agent, including the chat's own status messages, such as the
+   * one that says an agent joined. Handlers can edit the message or cancel it.
    */
   HUMAN_AGENT_PRE_RECEIVE = 'human_agent:pre:receive',
 
   /**
-   * This event is fired after Carbon AI Chat processes a message received from a human agent from a service desk.
-   * You can use this to update your history store.
+   * Fires after the chat adds a message from a human agent. A read-only notice: the chat doesn't wait for its
+   * handlers. You can use this to update your history store.
    */
   HUMAN_AGENT_RECEIVE = 'human_agent:receive',
 
   /**
-   * This event is fired before Carbon AI Chat sends a message to a human agent from a service desk.
-   * You can use this to filter messages before they are sent to the agent.
+   * Fires before the chat shows the user's message and passes it to the service desk. Handlers can edit the message
+   * or cancel it.
    */
   HUMAN_AGENT_PRE_SEND = 'human_agent:pre:send',
 
   /**
-   * This event is fired after Carbon AI Chat sends a message to a human agent from a service desk.
-   * You can use this to update your history store.
+   * Fires after the service desk accepts the user's message. A read-only notice: the chat doesn't wait for its
+   * handlers. You can use this to update your history store.
    */
   HUMAN_AGENT_SEND = 'human_agent:send',
 
   /**
-   * This event is fired before a chat with a service desk has started. This occurs as soon as the user clicks the
-   * "Request agent" button and before any attempt is made to communicate with the service desk.
+   * Fires before a chat with a service desk starts: as soon as the user clicks the "Request agent" button, or when
+   * your code starts one, and before the chat contacts the service desk. Handlers can set a payload for the desk or
+   * cancel the start.
    */
   HUMAN_AGENT_PRE_START_CHAT = 'human_agent:pre:startChat',
 
   /**
-   * This event is fired before a chat with an agent is ended. This occurs after the user has selected "Yes" from the
-   * confirmation modal but it can also be fired if the chat is ended by the agent. This isn't fired when a page
-   * reload can't resume the chat; see {@link ServiceDeskPublicConfig.allowReconnect}. It also isn't fired if a request
-   * for an agent is canceled. The human_agent:endChat event is fired in that case.
+   * Fires before a chat with an agent ends: after the user confirms they want to end it, when your code ends it, when
+   * the agent ends it, on a restart, and when the chat is destroyed. Only an end by the user or your code can be
+   * canceled. This isn't fired when a page reload can't resume the chat; see
+   * {@link ServiceDeskPublicConfig.allowReconnect}. It also isn't fired when anything but the agent ends a request
+   * for an agent before an agent joins. The human_agent:endChat event is fired in that case.
    */
   HUMAN_AGENT_PRE_END_CHAT = 'human_agent:pre:endChat',
 
   /**
-   * This event is fired after a chat with an agent has ended. This is fired after {@link BusEventType.HUMAN_AGENT_PRE_END_CHAT} but
-   * can be fired both from the user leaving the chat or the agent ending the chat. A reload that can't resume the
-   * chat ends it locally without this event.
+   * Fires after a chat with an agent ends, or after a request for an agent ends before one joins. A read-only notice:
+   * the chat doesn't wait for its handlers. A reload that can't resume the chat ends it locally without this event.
    */
   HUMAN_AGENT_END_CHAT = 'human_agent:endChat',
 
   /**
-   * This event is fired after Carbon AI Chat calls "areAnyAgentsOnline" for a service desk. It will report the value returned
-   * from that call. This is particularly useful if some custom code wants to take action if no agents are online.
+   * Fires after the chat calls "areAnyAgentsOnline" for a service desk, with the value it returned. A read-only notice:
+   * the chat doesn't wait for its handlers. This is useful if your code wants to act when no agents are online.
    */
   HUMAN_AGENT_ARE_ANY_AGENTS_ONLINE = 'human_agent:areAnyAgentsOnline',
 
@@ -1142,7 +1143,12 @@ export interface BusEventWorkspaceClose extends BusEvent {
 
 /**
  * This event is fired before the user is connected to a service desk. This occurs as soon as the user clicks the
- * "Request agent" button and before any attempt is made to communicate with the service desk.
+ * "Request agent" button, or your code starts a conversation, and before any attempt is made to communicate with the
+ * service desk. The chat waits for each handler, in order.
+ *
+ * A handler that throws or rejects stops the start as an error. The chat logs the error once, shows its connecting
+ * error, and fires {@link BusEventType.HUMAN_AGENT_END_CHAT} with `requestCancelled` set. A start from
+ * {@link ChatInstanceServiceDeskActions.startConversation} rejects with the value you threw.
  *
  * @category Service desk
  * @category SDK
@@ -1156,24 +1162,18 @@ export interface BusEventHumanAgentPreStartChat<
   type: BusEventType.HUMAN_AGENT_PRE_START_CHAT;
 
   /**
-   * The message that was used to trigger the connection to the agent.
+   * The message that was used to trigger the connection to the agent. It's a frozen copy: a handler can read it, but
+   * not change it.
    */
   message: MessageResponse;
 
   /**
    * Set to `true` to cancel the start. The chat doesn't contact the service desk, and it fires
-   * {@link BusEventType.HUMAN_AGENT_END_CHAT} with `requestCancelled` set. A start from
-   * {@link ChatInstanceServiceDeskActions.startConversation} resolves. You can set this after an
-   * `await`.
+   * {@link BusEventType.HUMAN_AGENT_END_CHAT} with `requestCancelled` set. This is the one canceled pre event that
+   * still fires its post event. A start from {@link ChatInstanceServiceDeskActions.startConversation} resolves. You
+   * can set this after an `await`.
    */
   cancel?: boolean;
-
-  /**
-   * This flag can be set by a listener to indicate that the connection process should be cancelled.
-   *
-   * @deprecated Use {@link BusEventHumanAgentPreStartChat.cancel} — removed in 2.0.0.
-   */
-  cancelStartChat?: boolean;
 
   /**
    * Some arbitrary payload of data that will be passed to the service desk when a chat is started.
@@ -1185,7 +1185,13 @@ export interface BusEventHumanAgentPreStartChat<
 
 /**
  * This event is fired before a chat with an agent is ended. This occurs after the user has selected "Yes" from the
- * confirmation modal but it can also be fired if the chat is ended by the agent.
+ * confirmation modal, or when your code calls {@link ChatInstanceServiceDeskActions.endConversation}. The chat waits
+ * for each handler, in order. A handler that throws or rejects keeps the chat going: the chat logs the error once,
+ * and `endConversation` rejects with the value you threw.
+ *
+ * The chat also fires it when it must end the chat: when the agent ends it, on a restart, and when the chat is
+ * destroyed. Then no handler can stop the end. `cancel` is ignored, a handler that throws is only logged, and the chat
+ * waits at most 5 seconds for all the handlers together. A payload set after that isn't used.
  *
  * @category Service desk
  * @category SDK
@@ -1210,24 +1216,20 @@ export interface BusEventHumanAgentPreEndChat<
   preEndChatPayload: TPayloadType;
 
   /**
-   * Set to `true` to keep the agent chat going. The chat doesn't end it or call
+   * Set to `true` to keep the agent chat going, when the user or your code ends it. The chat doesn't end it or call
    * {@link ServiceDesk.endChat}, and {@link BusEventType.HUMAN_AGENT_END_CHAT} doesn't fire. A call to
-   * {@link ChatInstanceServiceDeskActions.endConversation} resolves. You can set this after an
-   * `await`.
+   * {@link ChatInstanceServiceDeskActions.endConversation} resolves. You can set this after an `await`.
+   *
+   * The chat ignores it when the agent ends the chat, on a restart, and when the chat is destroyed.
    */
   cancel?: boolean;
-
-  /**
-   * This value may be set by a listener to indicate that the process of ending the chat should be canceled.
-   *
-   * @deprecated Use {@link BusEventHumanAgentPreEndChat.cancel} — removed in 2.0.0.
-   */
-  cancelEndChat: boolean;
 }
 
 /**
  * This event is fired after a chat with an agent has ended. This is fired after {@link BusEventType.HUMAN_AGENT_PRE_END_CHAT} but
- * can be fired both from the user leaving the chat or the agent ending the chat.
+ * can be fired both from the user leaving the chat or the agent ending the chat. It's a notice: the chat calls every
+ * handler right away and doesn't wait for a Promise one returns. A handler that throws is logged, and the other
+ * handlers still run.
  *
  * @category Service desk
  * @category SDK
@@ -1245,14 +1247,16 @@ export interface BusEventHumanAgentEndChat extends BusEvent {
 
   /**
    * Indicates if the chat was ended because the request for an agent was cancelled or an error occurred while
-   * starting the chat. This means the start never fully started.
+   * starting the chat. This means the start never fully started. It's `true` when a
+   * {@link BusEventType.HUMAN_AGENT_PRE_START_CHAT} handler cancels the start or throws.
    */
   requestCancelled: boolean;
 }
 
 /**
  * This event is fired after Carbon AI Chat calls "areAnyAgentsOnline" for a service desk. It will report the value returned
- * from that call. This is particularly useful if some custom code wants to take action if no agents are online.
+ * from that call. This is particularly useful if some custom code wants to take action if no agents are online. It's a
+ * notice: the chat calls every handler right away and doesn't wait for a Promise one returns.
  *
  * @category Service desk
  * @category SDK
