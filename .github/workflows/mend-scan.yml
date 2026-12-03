@@ -18,23 +18,28 @@ jobs:
         with:
           node-version: '24'
 
-      - name: Setup Java
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: 'temurin'
-          java-version: '17' # Required to run the Mend Unified Agent .jar
+      # The CLI scans installed packages and runs no install step of its own.
+      # Production only: dev dependencies would add about 2,500 packages that
+      # the scan never reported before.
+      - name: Install dependencies
+        run: npm ci --omit=dev --ignore-scripts
 
-      - name: Run Mend Scan
+      - name: Install Mend CLI
         env:
-          WS_APIKEY: ${{ secrets.WS_APIKEY }}
-          WS_USERKEY: ${{ secrets.WS_USERKEY }}
-          WS_WSS_URL: ${{ secrets.WS_WSS_URL }}
-
-          # Project Configuration
-          WS_PRODUCTNAME: 'PSIRT_PRD0015722'
-          WS_PROJECTNAME: 'GH_carbon-ai-chat'
+          # To bump: take a release's "build" from https://downloads.mend.io/matrix.json,
+          # then copy the hash from <download URL>.sha256. Pick a build at least
+          # three days old, since a release name can point at a newer build.
+          MEND_CLI_BUILD: 26.10.2.6 # 26.10.2-hf2
+          MEND_CLI_SHA256: d4f79b95c5d76781f85bfa7a931e31631cb998d865cf8042fd59110e37fd1428
         run: |
-          # Download the latest Mend Unified Agent
-          curl -L https://unified-agent.s3.amazonaws.com/wss-unified-agent.jar -o wss-unified-agent.jar
-          # Execute the scan
-          java -jar wss-unified-agent.jar
+          curl -fsSL "https://downloads.mend.io/production/self-contained/${MEND_CLI_BUILD}/linux_amd64/mend" -o mend
+          echo "${MEND_CLI_SHA256}  mend" | sha256sum -c -
+          sudo install -m 0755 mend /usr/local/bin/mend
+
+      - name: Run Mend scan
+        env:
+          MEND_URL: ${{ secrets.MEND_URL }}
+          MEND_EMAIL: ${{ secrets.MEND_EMAIL }}
+          MEND_USER_KEY: ${{ secrets.WS_USERKEY }}
+          MEND_ORG: ${{ secrets.MEND_ORG }}
+        run: mend dep --non-interactive -s "${MEND_ORG}//PSIRT_PRD0015722//GH_carbon-ai-chat"
