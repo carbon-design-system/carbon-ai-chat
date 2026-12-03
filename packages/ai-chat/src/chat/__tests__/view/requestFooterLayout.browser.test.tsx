@@ -96,7 +96,10 @@ describe('custom request footer layout', () => {
     await send(instance, 'measure me');
 
     await untilDom([document.body, root], () => {
-      expect(isVisible(root.querySelector(REQUEST_FOOTER_WRAPPER))).toBe(true);
+      // The wrapper is a forwarding <slot>, which has no box of its own.
+      expect(root.querySelector(REQUEST_FOOTER_WRAPPER)?.isConnected).toBe(
+        true
+      );
       expect(
         isVisible(
           document.querySelector(`${REQUEST_FOOTER_SLOT} .request-footer-box`)
@@ -105,23 +108,22 @@ describe('custom request footer layout', () => {
     });
     const wrapper = root.querySelector<HTMLElement>(REQUEST_FOOTER_WRAPPER);
 
-    // Measure the whole sent column, not the wrapper alone: a margin on the
-    // wrapper would not show up in its own box but would still push the next
-    // message down.
-    const column = root.querySelector<HTMLElement>('.cds-aichat--sent');
-    const filled = column.getBoundingClientRect().height;
+    // Measure the whole message row, not the wrapper alone: spacing outside
+    // the wrapper's own box would still push the next message down.
+    const message = root.querySelector<HTMLElement>(
+      '.cds-aichat--message--request'
+    );
+    const filled = message.getBoundingClientRect().height;
     expect(filled).toBeGreaterThan(0);
 
-    // Emptying the slot must return the column to the height it has when no
-    // host fills the wrapper.
+    // Emptying the slot must return the message to its unfooted height.
     document
       .querySelectorAll('[slot^="request-footer-"]')
       .forEach((node) => node.parentElement?.removeChild(node));
 
-    const emptied = column.getBoundingClientRect().height;
+    const emptied = message.getBoundingClientRect().height;
 
-    // The wrapper is still in the DOM and still empty, and the column is back
-    // to its unfooted height.
+    // The wrapper is still in the DOM, empty and zero height.
     expect(wrapper.isConnected).toBe(true);
     expect(emptied).toBeLessThan(filled);
     await expect.poll(() => wrapper.getBoundingClientRect().height).toBe(0);
@@ -169,11 +171,17 @@ describe('custom request footer layout', () => {
       bubbles[bubbles.length - 1].getBoundingClientRect().bottom;
     const footerTop = footer.getBoundingClientRect().top;
 
-    const replyFooters = root.querySelectorAll<HTMLElement>(
-      '.cds-aichat--message-footer'
+    // The reply's footer spacing lives in its message-item shell.
+    const replyShells = root.querySelectorAll<HTMLElement>(
+      'cds-aichat-message-item-shell[row-type="response"]'
+    );
+    const replyFooter = replyShells[
+      replyShells.length - 1
+    ].shadowRoot.querySelector<HTMLElement>(
+      '.cds-aichat-message-item-shell__footer'
     );
     const replySpacing = parseFloat(
-      getComputedStyle(replyFooters[replyFooters.length - 1]).marginBlockStart
+      getComputedStyle(replyFooter).marginBlockStart
     );
 
     // The reset zeroed the host's div margin, so the gap is the chat's own.

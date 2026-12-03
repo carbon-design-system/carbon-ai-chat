@@ -55,7 +55,7 @@ import { preloadBuildCarbonExtensions } from '../../chat/components/input/buildE
 import { consoleError } from '../../sdk/utils/miscUtils';
 
 import { inputNodeIdentity } from '../../chat/utils/inputNodeSlots';
-import { placeHosts } from '../../chat/utils/removeHostsOnUnmount';
+import { placeHosts } from '../../chat/utils/placeHosts';
 
 import {
   BusEventType,

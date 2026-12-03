@@ -13,7 +13,7 @@ import { property, state } from 'lit/decorators.js';
 import { prefix } from '@carbon/ai-chat-components/es/globals/settings.js';
 import { createMarkdownPluginHostController } from '@carbon/ai-chat-components/es/components/aichat-markdown/utils/plugin-host-container.js';
 import { FlattenedConfigElement } from '../shared/FlattenedConfigElement';
-import { placeHosts } from '../../chat/utils/removeHostsOnUnmount';
+import { placeHosts } from '../../chat/utils/placeHosts';
 import { isChatContentOffer } from '../shared/pluginHostOffers';
 import { ChatInstance } from '../../types/instance/ChatInstance';
 import type { TypeAndHandler } from '../../types/instance/EventHandlers';
