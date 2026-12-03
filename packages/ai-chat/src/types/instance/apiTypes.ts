@@ -15,6 +15,8 @@
 export interface ViewState {
   /**
    * Whether the launcher is visible or not.
+   *
+   * @deprecated Removed in 2.0.0, with the built-in launcher.
    */
   launcher: boolean;
 
@@ -32,6 +34,9 @@ export interface ViewState {
 export enum ViewType {
   /**
    * The launcher view is used to open the main window.
+   *
+   * @deprecated Removed in 2.0.0, with the built-in launcher. To close the main window, call
+   * {@link ChatInstance.changeView} with `{ mainWindow: false }`.
    */
   LAUNCHER = 'launcher',
 
@@ -108,9 +113,14 @@ export interface CustomPanelInstance {
   hostElement?: HTMLDivElement | undefined;
 
   /**
-   * Opens the custom panel. Opening the workspace panel while a workspace is open closes that workspace first,
-   * firing its close events, then opens the new one. If a `workspace:pre:close` handler throws during that close, the
-   * error is logged and the old workspace closes anyway, without `workspace:close`.
+   * Opens the custom panel. For the default and workspace panels, the panel's pre-open event runs first and can
+   * cancel the open; then the call resolves with nothing changed. A pre-open handler that throws or rejects makes the
+   * call reject with the value it threw, also with nothing changed. The call doesn't wait for the open event's
+   * handlers.
+   *
+   * Opening the workspace panel while a workspace is open runs the new `workspace:pre:open` first. Once it accepts,
+   * the open workspace closes through its own `workspace:pre:close`; if that cancels or fails, the new workspace
+   * doesn't open either.
    *
    * Workspace calls aren't queued. Await each call before making the next to keep its events and data together.
    * Overlapping calls can interleave; closing while a `workspace:pre:open` handler waits doesn't cancel that open.
@@ -120,8 +130,10 @@ export interface CustomPanelInstance {
   open: (options?: CustomPanelOpenOptions) => Promise<void>;
 
   /**
-   * Closes the custom panel. A workspace close doesn't wait for a pending open or cancel it. Await the open before
-   * closing its workspace.
+   * Closes the custom panel. For the default and workspace panels, the panel's pre-close event runs first and can
+   * cancel the close; then the call resolves with the panel still open. A pre-close handler that throws or rejects
+   * makes the call reject with the value it threw. A workspace close doesn't wait for a pending open or cancel it.
+   * Await the open before closing its workspace.
    */
   close: () => Promise<void>;
 }
@@ -188,8 +200,9 @@ export interface CustomPanelConfigOptions {
   onClickRestart?: () => void;
 
   /**
-   * Called after the header's back button is clicked. The panel automatically closes before this callback is invoked,
-   * so you can safely run follow-up logic or analytics once the panel has been dismissed.
+   * Called after the header's back button closes the panel, so you can safely run follow-up logic or analytics once
+   * the panel has been dismissed. If a `customPanel:pre:close` handler cancels or fails that close, the panel stays
+   * open and this isn't called.
    *
    * @deprecated Use {@link DefaultCustomPanelConfigOptions} for default panels.
    */
@@ -282,6 +295,7 @@ export interface DefaultCustomPanelConfigOptions {
  * Options supported by the workspace custom panel implementation.
  *
  * @category Instance
+ * @category SDK
  */
 export interface WorkspaceCustomPanelConfigOptions {
   /**

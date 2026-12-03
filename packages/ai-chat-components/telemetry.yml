@@ -17,6 +17,7 @@ collect:
         - collapse-label
         - collapsible
         - controlled
+        - current-index
         - disabled
         - error-label
         - error-message
@@ -31,6 +32,7 @@ collect:
         - loading-label
         - loading-status-message
         - name
+        - nextBtnText
         - oncds-aichat-autocomplete-navigated
         - oncds-aichat-carousel-onchange
         - oncds-aichat-file-remove
@@ -47,6 +49,7 @@ collect:
         - panel-id
         - placeholder
         - playing
+        - previousBtnText
         - ready-label
         - ready-status-message
         - remove-file-label
@@ -89,10 +92,6 @@ collect:
         - oncds-aichat-card-footer-action
         # cds-aichat-card-steps
         - steps
-        # cds-aichat-carousel
-        - current-index
-        - nextBtnText
-        - previousBtnText
         # cds-aichat-chain-of-thought
         - onchain-of-thought-toggled
         # cds-aichat-chain-of-thought-step

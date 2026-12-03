@@ -92,7 +92,7 @@ export class Demo extends LitElement {
     // Capture the instance so panel actions (open/close) can call back into customPanels.
     this.instance = instance;
 
-    // Subscribe before WORKSPACE_OPEN so callers can veto or mutate the open in a future iteration.
+    // WORKSPACE_PRE_OPEN runs before the workspace opens. A handler can set `event.cancel = true` to stop the open.
     instance.on({
       type: BusEventType.WORKSPACE_PRE_OPEN,
       handler: this.workspacePanelPreOpenHandler,
