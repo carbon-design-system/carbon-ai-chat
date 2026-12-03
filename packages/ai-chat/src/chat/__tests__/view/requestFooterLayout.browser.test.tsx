@@ -96,7 +96,10 @@ describe('custom request footer layout', () => {
     await send(instance, 'measure me');
 
     await untilDom([document.body, root], () => {
-      expect(isVisible(root.querySelector(REQUEST_FOOTER_WRAPPER))).toBe(true);
+      // The wrapper is a forwarding <slot>, which has no box of its own.
+      expect(root.querySelector(REQUEST_FOOTER_WRAPPER)?.isConnected).toBe(
+        true
+      );
       expect(
         isVisible(
           document.querySelector(`${REQUEST_FOOTER_SLOT} .request-footer-box`)
