@@ -117,7 +117,7 @@ const CatastrophicErrorPanel = forwardRef<
   // the focused body reads the body, so a description here would read it twice.
   useEffect(() => {
     let panel = containerRef.current?.parentElement;
-    while (panel && !('panelAriaDescribedbyElements' in panel)) {
+    while (panel && !('panelAriaLabelledbyElements' in panel)) {
       panel = panel.parentElement;
     }
     if (panel) {

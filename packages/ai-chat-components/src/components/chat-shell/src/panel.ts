@@ -124,13 +124,6 @@ class CDSAIChatPanel extends LitElement {
   panelAriaLabelledbyElements?: Element[];
 
   /**
-   * Elements that describe this panel, such as its slotted body text. A screen reader reads them with the panel's
-   * name when focus moves into it.
-   */
-  @property({ attribute: false })
-  panelAriaDescribedbyElements?: Element[];
-
-  /**
    * @internal
    */
   private pendingAnimation: 'opening' | 'closing' | null = null;
@@ -230,10 +223,7 @@ class CDSAIChatPanel extends LitElement {
   }
 
   protected updated(changedProperties: PropertyValues) {
-    if (
-      changedProperties.has('panelAriaLabelledbyElements') ||
-      changedProperties.has('panelAriaDescribedbyElements')
-    ) {
+    if (changedProperties.has('panelAriaLabelledbyElements')) {
       this.updateAriaElements();
     }
     if (changedProperties.has('open') && !this.open) {
@@ -273,15 +263,9 @@ class CDSAIChatPanel extends LitElement {
 
   private updateAriaElements() {
     const dialog = this.renderRoot.querySelector('.panel-content') as
-      | (Element & {
-          ariaLabelledByElements?: Element[] | null;
-          ariaDescribedByElements?: Element[] | null;
-        })
-      | null;
+      (Element & { ariaLabelledByElements?: Element[] | null }) | null;
     if (dialog) {
       dialog.ariaLabelledByElements = this.panelAriaLabelledbyElements ?? null;
-      dialog.ariaDescribedByElements =
-        this.panelAriaDescribedbyElements ?? null;
     }
   }
 
