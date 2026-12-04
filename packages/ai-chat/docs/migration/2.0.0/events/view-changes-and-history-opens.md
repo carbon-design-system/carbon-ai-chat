@@ -41,7 +41,7 @@ TypeScript hosts that name `cancelViewChange` get a build error. Other hosts get
 
 ### What changed
 
-**`view:pre:change` is the one place to change or stop a view change.** Handlers can edit `newViewState`, or replace it, and the chat switches to that view. `oldViewState` is frozen. To stop the change, set `cancel` to `true`, now or after an `await`. The view stays, `view:change` doesn't fire, and `changeView` resolves. A handler that throws or rejects stops the change too, and `changeView` rejects with the value you threw.
+**`view:pre:change` is the one place to change or stop a view change.** Handlers can edit `newViewState`, or replace it, and the chat switches to that view. `oldViewState` is frozen. To stop the change, set `cancel` to `true`, now or after an `await`. The view stays, `view:change` doesn't fire, and `changeView` resolves. A handler that throws or rejects stops the change too, and `changeView` rejects with the value you threw. At load, the chat logs the error, keeps its current view, and still renders.
 
 **`cancelViewChange` is gone from both view events.** In 1.x, it was a second way to cancel in `view:pre:change`. In `view:change`, it put the old view back after the change.
 

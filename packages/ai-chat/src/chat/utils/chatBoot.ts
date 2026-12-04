@@ -524,7 +524,9 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
  * session or opening the default view. Keeps this sequencing in one place so
  * tests and callers can reason about what happens immediately after boot.
  * First, it names the slots an adopted chat missed; see
- * {@link nameSlotsMissedWithoutView}.
+ * {@link nameSlotsMissedWithoutView}. A change that fails, such as one whose
+ * view:pre:change handler throws, leaves the view as it is, as a cancel
+ * would, so the chat still renders.
  */
 export async function performInitialViewChange(serviceManager: ServiceManager) {
   nameSlotsMissedWithoutView(serviceManager);
@@ -538,22 +540,34 @@ export async function performInitialViewChange(serviceManager: ServiceManager) {
     if (openChatByDefault && !wasLoadedFromBrowser) {
       mainWindowOpenReason = MainWindowOpenReason.OPEN_BY_DEFAULT;
     }
-    await serviceManager.actions.changeView(targetViewState, {
-      viewChangeReason: ViewChangeReason.WEB_CHAT_LOADED,
-      mainWindowOpenReason,
-    });
+    await serviceManager.actions
+      .changeView(targetViewState, {
+        viewChangeReason: ViewChangeReason.WEB_CHAT_LOADED,
+        mainWindowOpenReason,
+      })
+      .catch(keepViewAtLoad);
   } else {
     const viewChangeReason = ViewChangeReason.WEB_CHAT_LOADED;
     const tryHydrating = false;
     const forceViewChange = isEqual(targetViewState, VIEW_STATE_ALL_CLOSED);
 
-    await serviceManager.actions.changeView(
-      targetViewState,
-      { viewChangeReason },
-      tryHydrating,
-      forceViewChange
-    );
+    await serviceManager.actions
+      .changeView(
+        targetViewState,
+        { viewChangeReason },
+        tryHydrating,
+        forceViewChange
+      )
+      .catch(keepViewAtLoad);
   }
+}
+
+/**
+ * Ends a failed view change at load without throwing, so boot goes on. The
+ * gate already logged a view:pre:change handler's failure.
+ */
+function keepViewAtLoad(error: unknown) {
+  debugLog('The view change at load failed, so the chat kept its view.', error);
 }
 
 /**
