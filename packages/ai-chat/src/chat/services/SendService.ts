@@ -78,7 +78,13 @@ class SendService {
       this.serviceManager.ariaAnnouncer(languagePack.input_sendingMessage);
     }
 
-    requestComposerFocus(this.serviceManager);
+    if (source === MessageSendSource.WELCOME_REQUEST) {
+      // Hydration sends this on its own, so it follows the automatic focus rules: none during a page-load open the
+      // host kept from taking focus, and no input focus on mobile.
+      this.serviceManager.appWindow?.requestAutomaticFocus();
+    } else {
+      requestComposerFocus(this.serviceManager);
+    }
 
     // Clear any currently active response while awaiting the next one (even before hydration).
     this.serviceManager.store.dispatch(actions.setActiveResponseId(null));

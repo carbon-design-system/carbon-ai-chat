@@ -13,12 +13,13 @@ import { requestFocus as requestFocusForTargets } from '../utils/focusManager';
 import type { HasRequestFocus } from '../../types/utilities/HasRequestFocus';
 
 interface UseFocusManagerProps {
-  shouldAutoFocus: boolean;
+  catastrophicErrorPanelIsOpen: boolean;
   showDisclaimer: boolean;
   iFramePanelIsOpen: boolean;
   viewSourcePanelIsOpen: boolean;
   customPanelIsOpen: boolean;
   responsePanelIsOpen: boolean;
+  catastrophicErrorPanelRef: React.RefObject<HasRequestFocus | null>;
   disclaimerRef: React.RefObject<CDSButton | null>;
   iframePanelRef: React.RefObject<HasRequestFocus | null>;
   viewSourcePanelRef: React.RefObject<HasRequestFocus | null>;
@@ -32,12 +33,13 @@ interface UseFocusManagerProps {
  * Homescreen now uses the same input field as messages, so no special focus handling needed
  */
 export function useFocusManager({
-  shouldAutoFocus,
+  catastrophicErrorPanelIsOpen,
   showDisclaimer,
   iFramePanelIsOpen,
   viewSourcePanelIsOpen,
   customPanelIsOpen,
   responsePanelIsOpen,
+  catastrophicErrorPanelRef,
   disclaimerRef,
   iframePanelRef,
   viewSourcePanelRef,
@@ -47,12 +49,13 @@ export function useFocusManager({
 }: UseFocusManagerProps) {
   const requestFocus = useCallback(() => {
     return requestFocusForTargets({
-      shouldAutoFocus,
+      catastrophicErrorPanelIsOpen,
       showDisclaimer,
       iFramePanelIsOpen,
       viewSourcePanelIsOpen,
       customPanelIsOpen,
       responsePanelIsOpen,
+      catastrophicErrorPanel: catastrophicErrorPanelRef.current,
       disclaimer: disclaimerRef.current,
       iframePanel: iframePanelRef.current,
       viewSourcePanel: viewSourcePanelRef.current,
@@ -61,6 +64,8 @@ export function useFocusManager({
       input: inputRef.current,
     });
   }, [
+    catastrophicErrorPanelIsOpen,
+    catastrophicErrorPanelRef,
     customPanelIsOpen,
     customPanelRef,
     disclaimerRef,
@@ -69,7 +74,6 @@ export function useFocusManager({
     inputRef,
     responsePanelIsOpen,
     responsePanelRef,
-    shouldAutoFocus,
     showDisclaimer,
     viewSourcePanelIsOpen,
     viewSourcePanelRef,

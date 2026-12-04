@@ -472,6 +472,7 @@ export {
   isEnterKey,
   getScrollBottom,
   getDeepActiveElement,
+  isFocusWithin,
   nodeToText,
   isDirectionRTL,
 };
