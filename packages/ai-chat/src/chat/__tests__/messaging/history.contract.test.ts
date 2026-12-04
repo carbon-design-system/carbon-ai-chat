@@ -376,20 +376,3 @@ describe('customLoadHistory at startup', () => {
     expect(stateIDs(instance)).toEqual([welcome.request.id]);
   });
 });
-
-// @covers state.wasLoadedFromBrowser
-describe('state.wasLoadedFromBrowser', () => {
-  contractSetup();
-
-  it('is false on a fresh session and true when a remount restores it', async () => {
-    const config = {
-      openChatByDefault: true,
-      messaging: { skipWelcome: true },
-    };
-    const first = await contractChat(config);
-    expect(first.instance.getState().wasLoadedFromBrowser).toBe(false);
-    first.unmount();
-    const second = await contractChat(config);
-    expect(second.instance.getState().wasLoadedFromBrowser).toBe(true);
-  });
-});

@@ -83,12 +83,12 @@ async function saveOpenSession() {
 // @covers state.hasSentNonWelcomeMessage state.disclaimersAccepted
 // @covers state.homeScreenState state.homeScreenState.isHomeScreenOpen
 // @covers state.homeScreenState.showBackToAssistant state.showUnreadIndicator
-// @covers state.wasLoadedFromBrowser state.launcherIsExpanded
+// @covers state.launcherIsExpanded
 // @covers state.launcherShouldStartCallToActionCounterIfEnabled state.viewState
 describe('persistedState.initialState', () => {
   contractSetup();
 
-  it('boots the saved fields from it, marked as loaded from the browser', async () => {
+  it('boots the saved fields from it', async () => {
     const hostname = window.location.hostname;
     const { instance } = await mountWith({
       persistedState: {
@@ -113,7 +113,9 @@ describe('persistedState.initialState', () => {
       isHomeScreenOpen: true,
       showBackToAssistant: true,
     });
-    expect(state.wasLoadedFromBrowser).toBe(true);
+    expect(Object.keys(instance.state.get())).not.toContain(
+      'wasLoadedFromBrowser'
+    );
   });
 
   it('never restores an expanded launcher or a pending call to action', async () => {
@@ -306,7 +308,7 @@ describe('a session restored from sessionStorage', () => {
 
 // @covers config.persistedState config.persistedState.onStateChange
 // @covers state.viewState state.showUnreadIndicator state.hasSentNonWelcomeMessage
-// @covers state.wasLoadedFromBrowser state.input.rawValue
+// @covers state.input.rawValue
 describe('persistedState.onStateChange', () => {
   contractSetup();
 
@@ -468,7 +470,6 @@ describe('persistedState.onStateChange', () => {
       persistedState: { onStateChange: recorder.onStateChange },
     });
     expect(instance.getState().viewState).toEqual(CLOSED);
-    expect(instance.getState().wasLoadedFromBrowser).toBe(false);
     await changeView(instance, ViewType.MAIN_WINDOW);
     expect(recorder.last().viewState).toEqual(OPEN);
     expect(readCarbonChatSession()).toEqual(saved);
@@ -477,6 +478,7 @@ describe('persistedState.onStateChange', () => {
   it('gives a value that restores the session as the next mount’s initialState', async () => {
     const recorder = stateRecorder();
     const first = await mountWith({
+      namespace: 'restore-saved-first',
       persistedState: { onStateChange: recorder.onStateChange },
     });
     await changeView(first.instance, ViewType.MAIN_WINDOW);
@@ -487,11 +489,14 @@ describe('persistedState.onStateChange', () => {
     first.unmount();
 
     const { instance } = await mountWith({
+      namespace: 'restore-saved-next',
       messaging: { skipWelcome: true },
       persistedState: { initialState: recorder.last() },
     });
     expect(instance.getState().viewState).toEqual(OPEN);
     expect(instance.getState().hasSentNonWelcomeMessage).toBe(true);
-    expect(instance.getState().wasLoadedFromBrowser).toBe(true);
+    expect(Object.keys(instance.state.get())).not.toContain(
+      'wasLoadedFromBrowser'
+    );
   });
 });

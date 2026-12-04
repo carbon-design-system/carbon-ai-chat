@@ -21,8 +21,7 @@ import { VERSION } from '../utils/environmentVariables';
  * Converts a host's {@link PersistableState}, whole or partial, into the saved
  * value the store boots from. It keeps only the fields the host gave a value,
  * so each half of the boot can tell a given field from one to fill, and stamps
- * the current `version`. It marks the session as restored
- * (`wasLoadedFromBrowser`), as the sessionStorage load path does.
+ * the current `version`.
  */
 function fromPersistableState(
   input: Partial<PersistableState>
@@ -33,13 +32,13 @@ function fromPersistableState(
       (given as Record<string, unknown>)[key] = input[key];
     }
   });
-  return { ...given, version: VERSION, wasLoadedFromBrowser: true };
+  return { ...given, version: VERSION };
 }
 
 /**
  * Converts the internal {@link PersistedState} slice into the public {@link PersistableState} handed
  * to {@link PersistedStateConfig.onStateChange}, dropping the framework-internal bookkeeping
- * (`version`, `wasLoadedFromBrowser`). Listing every field explicitly makes this a compile-time guard:
+ * (`version`). Listing every field explicitly makes this a compile-time guard:
  * if {@link PersistedState} gains a field, {@link PersistableState} includes it and this function
  * fails to type-check until the field is handled here.
  */

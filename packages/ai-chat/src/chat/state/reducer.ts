@@ -295,8 +295,6 @@ const viewReducers: Record<string, ViewReducer> = {
       ...state.persistedToBrowserStorage,
       viewState: { ...VIEW_STATE_ALL_CLOSED },
       launcherShouldStartCallToActionCounterIfEnabled: false,
-      // The new mount continues an earlier one, as a restored session does.
-      wasLoadedFromBrowser: true,
     },
   }),
 

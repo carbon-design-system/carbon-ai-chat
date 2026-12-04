@@ -13,16 +13,13 @@ import type { ChatSDKPersistedStateConfig } from './ChatSDKPersistedStateConfig'
 /**
  * The subset of session state that Carbon AI Chat can persist and restore, consumed by
  * {@link PersistedStateConfig}. It is the full internal {@link PersistedState} minus the
- * framework-internal bookkeeping (`version` and `wasLoadedFromBrowser`), so a value produced by
+ * framework-internal bookkeeping (`version`), so a value produced by
  * {@link PersistedStateConfig.onStateChange} can be handed straight back to
  * {@link PersistedStateConfig.initialState} to restore a session.
  *
  * @category Config
  */
-export type PersistableState = Omit<
-  PersistedState,
-  'version' | 'wasLoadedFromBrowser'
->;
+export type PersistableState = Omit<PersistedState, 'version'>;
 
 /**
  * Hands session-state persistence to the host page, set on {@link PublicConfig.persistedState}. By

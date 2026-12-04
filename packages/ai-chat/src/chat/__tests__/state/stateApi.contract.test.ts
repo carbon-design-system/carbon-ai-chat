@@ -66,7 +66,6 @@ describe('state.get', () => {
   it('includes every documented field', async () => {
     const { instance } = await contractChat();
     const documented: (keyof PublicChatState)[] = [
-      'wasLoadedFromBrowser',
       'version',
       'viewState',
       'showUnreadIndicator',
@@ -90,6 +89,9 @@ describe('state.get', () => {
       expect.arrayContaining(documented)
     );
     expect(Object.keys(instance.state.get())).not.toContain('humanAgentState');
+    expect(Object.keys(instance.state.get())).not.toContain(
+      'wasLoadedFromBrowser'
+    );
   });
 });
 

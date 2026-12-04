@@ -16,6 +16,8 @@ import type {
   ChatSDKPersistedStateConfig,
   PersistableState,
   PersistedHumanAgentState,
+  PersistedState,
+  PublicChatState,
   PublicConfig,
 } from '../../../src/aiChatEntry';
 
@@ -36,3 +38,13 @@ export const savedValueRoundTrips = (
 
 export const partialAgentConnection: ChatSDKPersistedStateConfig<PersistedHumanAgentState> =
   { initialState: { isConnected: true } };
+
+export const noRestoreFlag = (
+  state: PublicChatState,
+  saved: PersistedState
+): unknown[] => [
+  // @ts-expect-error The restore flag is gone from public state.
+  state.wasLoadedFromBrowser,
+  // @ts-expect-error The restore flag is gone from saved state.
+  saved.wasLoadedFromBrowser,
+];

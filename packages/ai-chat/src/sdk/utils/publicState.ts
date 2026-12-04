@@ -146,7 +146,6 @@ function sameMessageReferences(
  * definitions another layer adds, such as the view's, take their place here.
  */
 const PUBLIC_FIELD_ORDER: readonly PublicStateField[] = [
-  'wasLoadedFromBrowser',
   'version',
   'viewState',
   'showUnreadIndicator',

@@ -108,7 +108,6 @@ const DEFAULT_PERSISTED_TO_BROWSER: PersistedState = {
     responseUserProfile: null,
   },
   hasSentNonWelcomeMessage: false,
-  wasLoadedFromBrowser: false,
   version: VERSION,
   viewState: VIEW_STATE_ALL_CLOSED,
   showUnreadIndicator: false,
