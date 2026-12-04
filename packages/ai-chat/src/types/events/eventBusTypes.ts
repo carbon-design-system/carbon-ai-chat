@@ -274,6 +274,8 @@ export enum ViewChangeReason {
 
   /**
    * Indicates the user clicked on our built-in launcher button that opened the main window.
+   *
+   * @deprecated Removed in 2.0.0, with the built-in launcher.
    */
   LAUNCHER_CLICKED = 'launcherClicked',
 
@@ -318,6 +320,8 @@ export enum MessageSendSource {
 
   /**
    * The message was sent as an event history update.
+   *
+   * @deprecated The chat never sends with this source. Removed in 2.0.0.
    */
   HISTORY_UPDATE = 'historyUpdate',
 
@@ -352,11 +356,15 @@ export enum MessageSendSource {
 
   /**
    * This is used for message events.
+   *
+   * @deprecated The chat never sends with this source. Removed in 2.0.0.
    */
   EVENT = 'event',
 
   /**
    * Some other source.
+   *
+   * @deprecated The chat never sends with this source. Removed in 2.0.0.
    */
   OTHER = 'other',
 }
