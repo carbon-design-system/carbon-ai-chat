@@ -67,9 +67,10 @@ export interface ChatSDKConfig<I extends ChatSDKInstance = ChatSDKInstance> {
 
   /**
    * Separates this chat from other chats on the same page. It is added to everything that must be
-   * unique, such as session keys. Must be 30 characters or fewer.
+   * unique, such as session keys.
    *
-   * 1.x doesn't check the length. In 2.0.0 the namespace is limited to 30 characters.
+   * Use 64 characters or fewer. A longer namespace is cut to its first 64 characters, and the
+   * chat warns in a development build.
    */
   namespace?: string;
 

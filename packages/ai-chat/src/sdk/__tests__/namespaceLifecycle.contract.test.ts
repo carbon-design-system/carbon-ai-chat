@@ -7,6 +7,8 @@
  *  @license
  */
 
+import type { MockInstance } from 'vitest';
+
 import { createChatSDK } from '../index';
 import { MessageState } from '../../types/config/MessagingConfig';
 import type { ServiceDesk } from '../../types/config/ServiceDeskConfig';
@@ -22,6 +24,20 @@ import {
 } from './helpers/lifecycleControl';
 
 const scope = sdkScope();
+
+/** 70 characters, so the chat keeps the first 64. */
+const LONG = 'owner-a-namespace-well-over-sixty-four-characters-'.padEnd(
+  70,
+  'x'
+);
+const LONG64 = LONG.slice(0, 64);
+
+/** The console warnings that say the chat shortened a namespace to `LONG64`. */
+function shortenedWarnings(consoleWarn: MockInstance): unknown[][] {
+  return consoleWarn.mock.calls.filter(([message]) =>
+    String(message).includes(`shortened it to "${LONG64}"`)
+  );
+}
 
 afterEach(() => {
   scope.destroy();
@@ -112,6 +128,40 @@ describe('SDK namespace lifecycle', () => {
     expect(fresh.state.get().messages).toEqual([]);
     expect(occupied.state.get().messages).toEqual([]);
     expect(unnamed.state.get().messages).toEqual([]);
+  });
+
+  it('shortens a namespace over 64 characters at create, and claims the shortened one', async () => {
+    // The test setup's console mock keeps calls across the file.
+    const consoleWarn = vi.spyOn(console, 'warn');
+    consoleWarn.mockClear();
+    await scope.create({ namespace: LONG });
+    expect(shortenedWarnings(consoleWarn)).toHaveLength(1);
+    await expect(scope.create({ namespace: LONG64 })).rejects.toThrow(
+      `A chat with the namespace "${LONG64}" is already running`
+    );
+  });
+
+  it('moves to the shortened namespace on an update, and warns once', async () => {
+    // The test setup's console mock keeps calls across the file.
+    const consoleWarn = vi.spyOn(console, 'warn');
+    consoleWarn.mockClear();
+    const messaging = {
+      skipWelcome: true,
+      customSendMessage: (): void => undefined,
+    };
+    const current = await scope.create({ namespace: 'owner-short' });
+    await current.updateConfig({ namespace: LONG, messaging });
+    expect(shortenedWarnings(consoleWarn)).toHaveLength(1);
+    await expect(scope.create({ namespace: LONG64 })).rejects.toThrow(
+      'already running'
+    );
+    await scope.create({ namespace: 'owner-short' });
+    await current.updateConfig({
+      namespace: LONG,
+      messaging,
+      isReadonly: true,
+    });
+    expect(shortenedWarnings(consoleWarn)).toHaveLength(1);
   });
 
   it('recovers a failed adoption with the same transcript', async () => {

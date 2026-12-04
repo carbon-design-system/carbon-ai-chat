@@ -17,6 +17,8 @@
  * holds one live claim at a time, so a second one is an error.
  */
 
+import { truncateNamespace } from './services/NamespaceService';
+
 /** How long a released chat waits to be adopted, unless its claim says otherwise. */
 const DEFAULT_RELEASE_GRACE_MS = 3000;
 
@@ -107,6 +109,9 @@ interface ChatRegistry<Chat extends RegisteredChat> {
    * Adopts the namespace's chat while it's in its grace window. Otherwise
    * boots a new one, after the last chat on the namespace finishes shutting
    * down.
+   *
+   * Names compare after they're cut to 64 characters, so two that share their
+   * first 64 are the same namespace.
    *
    * @throws {@link ChatNamespaceError} If another claim on the namespace is
    * live.
@@ -276,7 +281,7 @@ function createChatRegistry<Chat extends RegisteredChat>(): ChatRegistry<Chat> {
   }
 
   function move(entry: Entry<Chat>, claim: object, namespace?: string) {
-    const key = namespace ?? '';
+    const key = truncateNamespace(namespace) ?? '';
     if (!isCurrent(entry) || entry.claim !== claim || key === entry.key) {
       return;
     }
@@ -355,7 +360,7 @@ function createChatRegistry<Chat extends RegisteredChat>(): ChatRegistry<Chat> {
 
   return {
     claim(namespace, options) {
-      const key = namespace ?? '';
+      const key = truncateNamespace(namespace) ?? '';
       const entry = entries.get(key);
       if (entry?.claim) {
         throw collisionError(key);

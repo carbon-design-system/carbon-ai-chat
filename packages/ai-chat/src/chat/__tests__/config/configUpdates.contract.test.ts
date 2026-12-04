@@ -338,6 +338,56 @@ describe('namespace updates', () => {
     await chat.rerender(openProps({ namespace: 'two', strings }));
     await waitFor(() => expect(byRole('region', 'Region two')).not.toBeNull());
   });
+
+  it('shortens a new namespace over 64 characters and warns once per value', async () => {
+    const strings = { window_ariaChatRegionNamespace: 'Region {namespace}' };
+    const long = 'a-namespace-well-over-sixty-four-characters-'.padEnd(70, 'x');
+    const long64 = long.slice(0, 64);
+    // Same first 64 characters, different tail.
+    const long2 = long64.padEnd(70, 'y');
+    // The test setup's console mock keeps calls across the file.
+    const consoleWarn = vi.spyOn(console, 'warn');
+    consoleWarn.mockClear();
+    const warnings = () =>
+      consoleWarn.mock.calls.filter(([message]) =>
+        String(message).includes(`shortened it to "${long64}"`)
+      );
+    const chat = await contractChat(openProps({ namespace: 'one', strings }));
+
+    await chat.rerender(openProps({ namespace: long, strings }));
+    await waitFor(() =>
+      expect(byRole('region', `Region ${long64}`)).not.toBeNull()
+    );
+    expect(warnings()).toHaveLength(1);
+
+    // A change that keeps the same long namespace doesn't warn again.
+    await chat.rerender(
+      openProps({ namespace: long, strings, header: { title: 'New title' } })
+    );
+    await waitFor(() =>
+      expect(shownText(getByTestId(PageObjectId.HEADER_TITLE))).toBe(
+        'New title'
+      )
+    );
+    expect(warnings()).toHaveLength(1);
+
+    // Another long value warns for itself, though it shortens to the same name.
+    await chat.rerender(openProps({ namespace: long2, strings }));
+    await waitFor(() => expect(warnings()).toHaveLength(2));
+    expect(byRole('region', `Region ${long64}`)).not.toBeNull();
+
+    // Going back to the first value doesn't warn a third time.
+    await chat.rerender(
+      openProps({ namespace: long, strings, header: { title: 'Last title' } })
+    );
+    await waitFor(() =>
+      expect(shownText(getByTestId(PageObjectId.HEADER_TITLE))).toBe(
+        'Last title'
+      )
+    );
+    expect(warnings()).toHaveLength(2);
+    expect(byRole('region', `Region ${long64}`)).not.toBeNull();
+  });
 });
 
 // @covers config.input config.input.isDisabled config.input.isSendDisabled state.input.rawValue

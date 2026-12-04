@@ -369,7 +369,7 @@ describe('state.select', () => {
   });
 });
 
-// @covers export.aiChatEntry.readCarbonChatSession
+// @covers export.aiChatEntry.readCarbonChatSession config.namespace
 describe('readCarbonChatSession', () => {
   contractSetup();
 
@@ -388,5 +388,17 @@ describe('readCarbonChatSession', () => {
     const session = readCarbonChatSession();
     expect(session.viewState).toEqual({ launcher: true, mainWindow: false });
     expect(session.showUnreadIndicator).toBe(true);
+  });
+
+  it('finds the session of a namespace over 64 characters under the long or the shortened name', async () => {
+    const long = 'a-namespace-well-over-sixty-four-characters-'.padEnd(70, 'x');
+    const { instance } = await contractChat({
+      namespace: long,
+      messaging: { skipWelcome: true },
+    });
+    await changeView(instance, ViewType.MAIN_WINDOW);
+    const open = { launcher: false, mainWindow: true };
+    expect(readCarbonChatSession(long).viewState).toEqual(open);
+    expect(readCarbonChatSession(long.slice(0, 64)).viewState).toEqual(open);
   });
 });

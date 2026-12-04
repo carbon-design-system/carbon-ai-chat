@@ -8,6 +8,7 @@
  */
 
 import { act } from '@testing-library/react';
+import type { MockInstance } from 'vitest';
 
 import {
   ChatInstance,
@@ -73,14 +74,40 @@ describe('namespace', () => {
     });
   });
 
-  it('accepts a namespace longer than 30 characters', async () => {
-    // `main` doesn't enforce the 30-character limit its JSDoc states; the
-    // whole value is used.
-    const long = 'a-namespace-well-over-thirty-characters';
+  it('truncates a namespace over 64 characters (and warns)', async () => {
+    const long = 'a-namespace-well-over-sixty-four-characters-'.padEnd(70, 'x');
+    const long64 = long.slice(0, 64);
+    // The test setup's console mock keeps calls across the file.
+    const consoleWarn = vi.spyOn(console, 'warn');
+    consoleWarn.mockClear();
     await mount(long);
-    expect(allByRole('region', `Contract region ${long}`)).toHaveLength(1);
+    expect(allByRole('region', `Contract region ${long64}`)).toHaveLength(1);
+    expect(shortenedWarnings(consoleWarn, long64)).toHaveLength(1);
+  });
+
+  it('keeps exactly 64', async () => {
+    const exact = 'a-namespace-of-exactly-sixty-four-characters-'.padEnd(
+      64,
+      'x'
+    );
+    // The test setup's console mock keeps calls across the file.
+    const consoleWarn = vi.spyOn(console, 'warn');
+    consoleWarn.mockClear();
+    await mount(exact);
+    expect(allByRole('region', `Contract region ${exact}`)).toHaveLength(1);
+    expect(shortenedWarnings(consoleWarn, exact)).toHaveLength(0);
   });
 });
+
+/** The console warnings that say the chat shortened a namespace to this one. */
+function shortenedWarnings(
+  consoleWarn: MockInstance,
+  shortened: string
+): unknown[][] {
+  return consoleWarn.mock.calls.filter(([message]) =>
+    String(message).includes(`shortened it to "${shortened}"`)
+  );
+}
 
 /** Mounts an open chat with this config and adds one reply. */
 async function openWithReply(
