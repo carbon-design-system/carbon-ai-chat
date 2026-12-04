@@ -62,7 +62,7 @@ element.onBeforeRender = (instance) => {
   header.setAttribute('role', 'banner');
   header.setAttribute('aria-label', 'Application header');
   header.textContent = 'My custom header';
-  node.appendChild(header);
+  node.replaceChildren(header);
 };
 ```
 
