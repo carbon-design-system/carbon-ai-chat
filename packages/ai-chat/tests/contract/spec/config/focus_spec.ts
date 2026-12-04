@@ -124,7 +124,7 @@ describe('shouldTakeFocusIfOpensAutomatically', () => {
     await waitFor(() => expect(focusIsInInput()).toBe(true));
   });
 
-  it('moves focus into a custom panel opened after page load, even when false', async () => {
+  it('moves focus into a custom panel opened after page load and back to the host control on close, even when false', async () => {
     const { instance } = await contractChat({
       messaging: { skipWelcome: true },
       openChatByDefault: true,
@@ -143,7 +143,7 @@ describe('shouldTakeFocusIfOpensAutomatically', () => {
         WriteableElementName.CUSTOM_PANEL_ELEMENT
       ].append(content);
     });
-    focusHostButton();
+    const button = focusHostButton();
     const events = recordEvents(instance, [BusEventType.CUSTOM_PANEL_OPEN]);
     await act(async () => panel.open());
     await waitFor(() =>
@@ -157,6 +157,7 @@ describe('shouldTakeFocusIfOpensAutomatically', () => {
     );
     await act(async () => panel.close());
     expect(instance.state.get().customPanels.default.isOpen).toBe(false);
+    await waitFor(() => expect(deepActiveElement()).toBe(button));
   });
 });
 

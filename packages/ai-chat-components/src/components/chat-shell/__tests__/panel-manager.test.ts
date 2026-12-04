@@ -95,6 +95,30 @@ describe('PanelManager focus restoration', () => {
     expect(getDeepActiveElement()).to.equal(trigger);
   });
 
+  it('restores the trigger when focus is on content an outer host slots into the panel', async () => {
+    panel.removeAttribute('open');
+    await settle();
+    const outer = document.createElement('div');
+    host.parentElement!.append(outer);
+    const slotted = document.createElement('button');
+    slotted.slot = 'action';
+    slotted.textContent = 'Slotted action';
+    outer.append(slotted);
+    outer.attachShadow({ mode: 'open' }).append(host);
+    const slot = document.createElement('slot');
+    slot.name = 'action';
+    panel.replaceChildren(slot);
+    trigger.focus();
+    panel.setAttribute('open', '');
+    await settle();
+    slotted.focus();
+    expect(getDeepActiveElement()).to.equal(slotted);
+    panel.removeAttribute('open');
+    await settle();
+    expect(getDeepActiveElement()).to.equal(trigger);
+    expect(fallbackCount).to.equal(0);
+  });
+
   it('restores focus when a panel is removed inside an outer shadow root', async () => {
     panel.removeAttribute('open');
     await settle();
