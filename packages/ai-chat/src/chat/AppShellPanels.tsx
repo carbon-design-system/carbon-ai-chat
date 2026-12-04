@@ -172,8 +172,15 @@ export const AppShellPanels = React.memo(function AppShellPanels({
     [serviceManager]
   );
 
-  // Focus the error panel, then announce the error only if focus stayed outside it.
+  // Focus the error panel, then announce the error only if focus stayed outside it. A closed chat does neither; opening
+  // the chat moves focus to the panel.
   const onCatastrophicErrorPanelOpenEnd = (event: CustomEvent) => {
+    if (
+      !serviceManager.store.getState().persistedToBrowserStorage.viewState
+        .mainWindow
+    ) {
+      return;
+    }
     onPanelOpenEnd(event);
     if (!event.detail?.isReactivation) {
       void catastrophicErrorPanelRef.current?.announceErrorUnlessFocused();

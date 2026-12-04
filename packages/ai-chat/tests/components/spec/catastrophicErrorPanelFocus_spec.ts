@@ -523,6 +523,18 @@ describe('catastrophic error panel focus and announcement', () => {
     expect(await errorAnnouncements(said)).toEqual([`assertive: ${SPOKEN}`]);
   });
 
+  it('leaves focus on the page and does not announce when the error panel opens while the chat is closed', async () => {
+    const { instance, said } = await bootChatOnPageLoad({
+      openChatByDefault: false,
+    });
+    const button = focusPageButton();
+
+    act(() => openErrorPanel(instance));
+
+    expect(await errorAnnouncements(said)).toEqual([]);
+    expect(getDeepActiveElement()).toBe(button);
+  });
+
   it('does not announce an error panel already open on the first render when focus moves to it', async () => {
     const { root, said } = await bootChatOnPageLoad(
       { openChatByDefault: true },
