@@ -60,6 +60,22 @@ function constructViewState(
   return newViewState;
 }
 
+/**
+ * The view events' `mainWindowOpenReason`: the caller's reason, only when
+ * the change opens the main window.
+ */
+function openReasonFor(
+  oldViewState: ViewState,
+  newViewState: ViewState,
+  reason: { mainWindowOpenReason?: MainWindowOpenReason }
+): { mainWindowOpenReason?: MainWindowOpenReason } {
+  return reason.mainWindowOpenReason &&
+    newViewState.mainWindow &&
+    !oldViewState.mainWindow
+    ? { mainWindowOpenReason: reason.mainWindowOpenReason }
+    : {};
+}
+
 class ViewService {
   private serviceManager: ServiceManager;
 
@@ -171,6 +187,7 @@ class ViewService {
         oldViewState,
         newViewState,
         cancelViewChange: false,
+        ...openReasonFor(oldViewState, newViewState, reason),
       };
       await this.serviceManager.fire(preViewChangeEvent);
 
@@ -193,6 +210,7 @@ class ViewService {
         oldViewState,
         newViewState,
         cancelViewChange: false,
+        ...openReasonFor(oldViewState, newViewState, reason),
       };
       await this.serviceManager.fire(viewChangeEvent);
 

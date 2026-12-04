@@ -10,6 +10,7 @@
 import isEqual from 'lodash-es/isEqual.js';
 
 import { conversationActions } from '../../sdk/store/conversationActions';
+import { MainWindowOpenReason } from '../../types/events/eventBusTypes';
 import { reconcileObjectReferences } from '../../sdk/utils/reconcileConfig';
 import type { PartitionReducer } from '../../sdk/store/appStore';
 import type { ConversationState } from '../../types/state/AppState';
@@ -280,10 +281,16 @@ const viewReducers: Record<string, ViewReducer> = {
     ...action.mountState,
     initialViewChangeComplete: false,
     // A mount that left before its initial view change drew nothing, so its
-    // target still says where the chat opens.
-    targetViewState: state.initialViewChangeComplete
-      ? state.persistedToBrowserStorage.viewState
-      : state.targetViewState,
+    // target and its reason still say where the chat opens and why.
+    ...(state.initialViewChangeComplete
+      ? {
+          targetViewState: state.persistedToBrowserStorage.viewState,
+          targetOpenReason: MainWindowOpenReason.SESSION_HISTORY,
+        }
+      : {
+          targetViewState: state.targetViewState,
+          targetOpenReason: state.targetOpenReason,
+        }),
     persistedToBrowserStorage: {
       ...state.persistedToBrowserStorage,
       viewState: { ...VIEW_STATE_ALL_CLOSED },

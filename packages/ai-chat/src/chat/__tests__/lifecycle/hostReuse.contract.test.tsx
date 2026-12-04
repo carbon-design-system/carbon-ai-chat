@@ -11,8 +11,10 @@ import React from 'react';
 import { act, render, waitFor } from '@testing-library/react';
 import {
   BusEventType,
+  type BusEventViewChange,
   ChatContainer,
   type ChatInstance,
+  MainWindowOpenReason,
   MessageState,
   type OnErrorData,
   OnErrorType,
@@ -22,6 +24,7 @@ import {
   type ServiceDesk,
   type ServiceDeskCallback,
   UserType,
+  ViewType,
   readCarbonChatSession,
 } from '../../../aiChatEntry';
 import { createChatSDK, type ChatSDKHandle } from '../../../sdk/index';
@@ -34,6 +37,7 @@ import {
   getByTestId,
   shownText,
   pause,
+  recordEvents,
   textResponse,
 } from '../helpers/contract';
 
@@ -278,6 +282,108 @@ describe('public host lifecycle', () => {
       await act(async () => {
         first.unmount();
         second?.unmount();
+      });
+    }
+  });
+
+  // @covers event.view:pre:change event.view:change export.aiChatEntry.MainWindowOpenReason
+  it('says the main window opened from session history when a remount adopts a chat that had it open', async () => {
+    const namespace = 'host-adopt-open-reason';
+    const first = await contractChat({
+      namespace,
+      messaging: { skipWelcome: true },
+      lifecycle: { reuseInstance: true },
+    });
+    let second: Awaited<ReturnType<typeof contractChat>>;
+    try {
+      await act(() => first.instance.changeView(ViewType.MAIN_WINDOW));
+      await act(async () => first.unmount());
+      let events: ReturnType<typeof recordEvents>;
+      second = await contractChat({
+        namespace,
+        messaging: { skipWelcome: true },
+        lifecycle: { reuseInstance: true, onUnmount: 'destroy' },
+        onBeforeRender: (handed) => {
+          events = recordEvents(handed, [
+            BusEventType.VIEW_PRE_CHANGE,
+            BusEventType.VIEW_CHANGE,
+          ]);
+        },
+      });
+      await pause();
+      expect(second.instance.state.get().viewState).toEqual({
+        launcher: false,
+        mainWindow: true,
+      });
+      expect(events.types()).toEqual([
+        BusEventType.VIEW_PRE_CHANGE,
+        BusEventType.VIEW_CHANGE,
+      ]);
+      for (const event of events.events as BusEventViewChange[]) {
+        expect(event.mainWindowOpenReason).toBe(
+          MainWindowOpenReason.SESSION_HISTORY
+        );
+      }
+    } finally {
+      await act(async () => {
+        first.unmount();
+        second?.unmount();
+      });
+    }
+  });
+
+  // @covers config.openChatByDefault export.aiChatEntry.MainWindowOpenReason
+  it('keeps the open and its reason for the next mount when a mount is removed before its first view change', async () => {
+    const namespace = 'host-removed-before-first-view';
+    const removed = deferred();
+    const element = document.createElement(
+      'cds-aichat-container'
+    ) as unknown as ContainerElement;
+    Object.assign(element, {
+      namespace,
+      openChatByDefault: true,
+      messaging: { skipWelcome: true },
+      lifecycle: { reuseInstance: true },
+      onBeforeRender: () => {
+        // A double mount, such as React's StrictMode: the first mount goes
+        // away before it draws anything.
+        element.remove();
+        removed.resolve();
+      },
+    });
+    let next: Awaited<ReturnType<typeof contractChat>>;
+    try {
+      await act(async () => {
+        document.body.appendChild(element);
+      });
+      await bounded(removed.promise, 'Removal during onBeforeRender');
+      let events: ReturnType<typeof recordEvents>;
+      next = await contractChat({
+        namespace,
+        messaging: { skipWelcome: true },
+        lifecycle: { reuseInstance: true, onUnmount: 'destroy' },
+        onBeforeRender: (handed) => {
+          events = recordEvents(handed, [
+            BusEventType.VIEW_PRE_CHANGE,
+            BusEventType.VIEW_CHANGE,
+          ]);
+        },
+      });
+      await pause();
+      expect(next.instance.state.get().viewState).toEqual({
+        launcher: false,
+        mainWindow: true,
+      });
+      expect(events.events).toHaveLength(2);
+      for (const event of events.events as BusEventViewChange[]) {
+        expect(event.mainWindowOpenReason).toBe(
+          MainWindowOpenReason.OPEN_BY_DEFAULT
+        );
+      }
+    } finally {
+      await act(async () => {
+        element.remove();
+        next?.unmount();
       });
     }
   });

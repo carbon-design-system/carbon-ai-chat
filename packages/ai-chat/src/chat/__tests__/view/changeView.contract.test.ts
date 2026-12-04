@@ -14,6 +14,7 @@ import {
   BusEventViewChange,
   BusEventViewPreChange,
   ChatInstance,
+  MainWindowOpenReason,
   MessageSendSource,
   PageObjectId,
   ViewChangeReason,
@@ -64,6 +65,18 @@ describe('changeView', () => {
     const instance = await mount();
     await changeView(instance, ViewType.MAIN_WINDOW);
     expect(instance.getState().viewState).toEqual(MAIN_WINDOW_ONLY);
+  });
+
+  // @covers event.view:pre:change event.view:change
+  it('gives no mainWindowOpenReason on the view events when it opens the main window', async () => {
+    const instance = await mount();
+    const events = recordEvents(instance, VIEW_EVENTS);
+    await changeView(instance, ViewType.MAIN_WINDOW);
+    expect(events.types()).toEqual(VIEW_EVENTS);
+    for (const event of events.events as BusEventViewChange[]) {
+      expect(event.reason).toBe(ViewChangeReason.CALLED_CHANGE_VIEW);
+      expect(event.mainWindowOpenReason).toBeUndefined();
+    }
   });
 
   it('shows only the launcher for ViewType.LAUNCHER', async () => {
@@ -388,6 +401,72 @@ describe('the view at load', () => {
       expect(event.reason).toBe(ViewChangeReason.WEB_CHAT_LOADED);
       expect(event.oldViewState).toEqual(ALL_CLOSED);
       expect(event.newViewState).toEqual(LAUNCHER_ONLY);
+      expect(event.mainWindowOpenReason).toBeUndefined();
+    }
+  });
+
+  // @covers export.aiChatEntry.MainWindowOpenReason config.persistedState.initialState
+  it.each([
+    [
+      'openChatByDefault',
+      { openChatByDefault: true },
+      MainWindowOpenReason.OPEN_BY_DEFAULT,
+    ],
+    [
+      'openChatByDefault, with an initialState that gives no viewState',
+      {
+        openChatByDefault: true,
+        persistedState: { initialState: { hasSentNonWelcomeMessage: true } },
+      },
+      MainWindowOpenReason.OPEN_BY_DEFAULT,
+    ],
+    [
+      'an initialState with the main window open',
+      { persistedState: { initialState: { viewState: MAIN_WINDOW_ONLY } } },
+      MainWindowOpenReason.INITIAL_STATE,
+    ],
+    [
+      'an initialState with the main window open, and openChatByDefault',
+      {
+        openChatByDefault: true,
+        persistedState: { initialState: { viewState: MAIN_WINDOW_ONLY } },
+      },
+      MainWindowOpenReason.INITIAL_STATE,
+    ],
+  ])(
+    'says the main window opened at load for %s',
+    async (_source, props, expected) => {
+      const backend = fakeBackend({ autoResolve: true });
+      const { instance, events } = await mountRecording({
+        ...props,
+        messaging: { customSendMessage: backend.customSendMessage },
+      });
+      expect(instance.state.get().viewState).toEqual(MAIN_WINDOW_ONLY);
+      expect(events.types()).toEqual(VIEW_EVENTS);
+      for (const event of events.events as BusEventViewChange[]) {
+        expect(event.reason).toBe(ViewChangeReason.WEB_CHAT_LOADED);
+        expect(event.mainWindowOpenReason).toBe(expected);
+      }
+    }
+  );
+
+  // @covers export.aiChatEntry.MainWindowOpenReason
+  it('says the main window opened at load from session history when sessionStorage had it open', async () => {
+    const backend = fakeBackend({ autoResolve: true });
+    const first = await contractChat({
+      messaging: { customSendMessage: backend.customSendMessage },
+    });
+    await changeView(first.instance, ViewType.MAIN_WINDOW);
+    first.unmount();
+    const { events } = await mountRecording({
+      openChatByDefault: true,
+      messaging: { customSendMessage: backend.customSendMessage },
+    });
+    expect(events.types()).toEqual(VIEW_EVENTS);
+    for (const event of events.events as BusEventViewChange[]) {
+      expect(event.mainWindowOpenReason).toBe(
+        MainWindowOpenReason.SESSION_HISTORY
+      );
     }
   });
 

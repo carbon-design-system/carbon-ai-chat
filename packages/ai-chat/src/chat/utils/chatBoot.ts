@@ -38,7 +38,6 @@ import { renderAsUserDefinedMessage } from '../../sdk/utils/messageUtils';
 
 import {
   BusEventType,
-  MainWindowOpenReason,
   ViewChangeReason,
   type BusEventUserDefinedResponse,
 } from '../../types/events/eventBusTypes';
@@ -528,19 +527,13 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
  */
 export async function performInitialViewChange(serviceManager: ServiceManager) {
   nameSlotsMissedWithoutView(serviceManager);
-  const initialState = chatStore(serviceManager).getState();
-  const { wasLoadedFromBrowser } = initialState.view.persistedToBrowserStorage;
-  const { targetViewState } = initialState.view;
-  const { openChatByDefault } = initialState.config.public;
+  const { targetViewState, targetOpenReason } =
+    chatStore(serviceManager).getState().view;
 
   if (targetViewState.mainWindow) {
-    let mainWindowOpenReason = MainWindowOpenReason.SESSION_HISTORY;
-    if (openChatByDefault && !wasLoadedFromBrowser) {
-      mainWindowOpenReason = MainWindowOpenReason.OPEN_BY_DEFAULT;
-    }
     await serviceManager.actions.changeView(targetViewState, {
       viewChangeReason: ViewChangeReason.WEB_CHAT_LOADED,
-      mainWindowOpenReason,
+      mainWindowOpenReason: targetOpenReason,
     });
   } else {
     const viewChangeReason = ViewChangeReason.WEB_CHAT_LOADED;

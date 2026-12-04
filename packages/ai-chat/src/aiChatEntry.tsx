@@ -123,6 +123,7 @@ export {
   type BusEventViewPreChange,
   FeedbackInteractionType,
   HeaderMenuClickType,
+  MainWindowOpenReason,
   MessageSendSource,
   ViewChangeReason,
 } from './types/events/eventBusTypes';

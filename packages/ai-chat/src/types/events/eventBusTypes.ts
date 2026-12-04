@@ -292,8 +292,10 @@ export enum BusEventType {
  */
 export enum ViewChangeReason {
   /**
-   * Indicates the Carbon AI Chat has loaded for the first time and a view is trying to open. If openChatByDefault is
-   * true then the main window will be trying to open, otherwise the launcher will be trying to open.
+   * Indicates the Carbon AI Chat has loaded and its first view is opening: the view a saved
+   * {@link PersistedStateConfig.initialState} gives, else the main window when
+   * {@link PublicConfig.openChatByDefault} is true, else the launcher. When the main window opens, the event's
+   * `mainWindowOpenReason` says which.
    */
   WEB_CHAT_LOADED = 'webChatLoaded',
 
@@ -586,6 +588,12 @@ export interface BusEventViewPreChange extends BusEvent {
    * @deprecated Use {@link BusEventViewPreChange.cancel} — removed in 2.0.0.
    */
   cancelViewChange: boolean;
+
+  /**
+   * Why the main window is opening. Set only when this change opens the main window for one of the
+   * {@link MainWindowOpenReason} reasons, such as at load; absent otherwise.
+   */
+  readonly mainWindowOpenReason?: MainWindowOpenReason;
 }
 
 /**
@@ -637,6 +645,12 @@ export interface BusEventViewChange extends BusEvent {
    * before it happens.
    */
   cancelViewChange: boolean;
+
+  /**
+   * Why the main window is opening. Set only when this change opens the main window for one of the
+   * {@link MainWindowOpenReason} reasons, such as at load; absent otherwise.
+   */
+  readonly mainWindowOpenReason?: MainWindowOpenReason;
 }
 
 /**
@@ -1374,9 +1388,15 @@ export enum MainWindowOpenReason {
   OPEN_BY_DEFAULT = 'open_by_default',
 
   /**
-   * Indicates the main window was opened as a result of session history.
+   * Indicates the main window was opened because the chat's own saved session had it open, or because a
+   * remount got back a running chat that had it open.
    */
   SESSION_HISTORY = 'session_history',
+
+  /**
+   * Indicates the main window was opened because {@link PersistedStateConfig.initialState} had it open.
+   */
+  INITIAL_STATE = 'initial_state',
 }
 
 /**

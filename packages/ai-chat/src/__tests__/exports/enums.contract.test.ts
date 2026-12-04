@@ -73,6 +73,14 @@ pinMembers('ViewType', {
   MAIN_WINDOW: 'mainWindow',
 });
 
+// @covers export.aiChatEntry.MainWindowOpenReason
+pinMembers('MainWindowOpenReason', {
+  DEFAULT_LAUNCHER: 'default_launcher',
+  OPEN_BY_DEFAULT: 'open_by_default',
+  SESSION_HISTORY: 'session_history',
+  INITIAL_STATE: 'initial_state',
+});
+
 // @covers export.aiChatEntry.PanelType
 pinMembers('PanelType', {
   DEFAULT: 'default',

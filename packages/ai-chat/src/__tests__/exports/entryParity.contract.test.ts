@@ -37,6 +37,7 @@ const SHARED = [
   'HumanAgentsOnlineStatus',
   'IFrameItemDisplayOption',
   'LayoutCustomProperties',
+  'MainWindowOpenReason',
   'MessageErrorState',
   'MessageInputType',
   'MessageResponseTypes',
@@ -113,6 +114,7 @@ describe('entry exports', () => {
   // @covers export.serverEntry.MessageResponseTypes export.serverEntry.OptionItemPreference export.serverEntry.SelectionDisplay export.serverEntry.WidthOptions
   // @covers export.serverEntry.HumanAgentMessageType export.serverEntry.ChainOfThoughtStepStatus export.serverEntry.CHAT_BUTTON_KIND export.serverEntry.CHAT_BUTTON_SIZE
   // @covers export.serverEntry.ReasoningStepOpenState export.serverEntry.UserType export.serverEntry.MessageErrorState export.serverEntry.enLanguagePack
+  // @covers export.serverEntry.MainWindowOpenReason
   it.each(SHARED)('%s is the same value in both entries', (name) => {
     const fromAiChat = (aiChatEntry as Record<string, unknown>)[name];
     const fromServer = (serverEntry as Record<string, unknown>)[name];
