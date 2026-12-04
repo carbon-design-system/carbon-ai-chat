@@ -46,6 +46,27 @@ const PERSISTABLE_KEYS = [
   'viewState',
 ];
 
+const ALL_CLOSED = { launcher: false, mainWindow: false };
+
+/** A whole value that boots as given: the launcher fields start false. */
+function fullValue(viewState: PersistableState['viewState']): PersistableState {
+  return {
+    viewState,
+    showUnreadIndicator: false,
+    launcherIsExpanded: false,
+    launcherShouldStartCallToActionCounterIfEnabled: false,
+    hasSentNonWelcomeMessage: false,
+    disclaimersAccepted: {},
+    homeScreenState: { isHomeScreenOpen: false, showBackToAssistant: false },
+    humanAgentState: {
+      isConnected: false,
+      isSuspended: false,
+      responseUserProfiles: {},
+      responseUserProfile: null,
+    },
+  };
+}
+
 /** A host's `onStateChange` that keeps every value it gets. */
 function stateRecorder() {
   const values: PersistableState[] = [];
@@ -313,7 +334,7 @@ describe('persistedState.onStateChange', () => {
   contractSetup();
 
   // MAIN-NOTES M79: compare values while retaining real initial view transitions.
-  it('reports the initial launcher transition once', async () => {
+  it('reports the whole state once after the first view change when it gets no initialState', async () => {
     const recorder = stateRecorder();
     const { instance } = await mountWith({
       messaging: { skipWelcome: true },
@@ -322,10 +343,11 @@ describe('persistedState.onStateChange', () => {
     await pause();
     expect(instance.getState().viewState).toEqual(CLOSED);
     expect(recorder.values.map((value) => value.viewState)).toEqual([CLOSED]);
+    expect(Object.keys(recorder.last()).sort()).toEqual(PERSISTABLE_KEYS);
   });
 
   // @covers config.openChatByDefault
-  it('reports the initial openChatByDefault transition once', async () => {
+  it('reports once after the first view change when openChatByDefault opens the main window', async () => {
     const recorder = stateRecorder();
     const { instance } = await mountWith({
       openChatByDefault: true,
@@ -339,31 +361,63 @@ describe('persistedState.onStateChange', () => {
 
   it('is not called at mount when the explicit all-closed view stays unchanged', async () => {
     const recorder = stateRecorder();
-    const allClosed = { launcher: false, mainWindow: false };
     const { instance } = await mountWith({
       messaging: { skipWelcome: true },
       persistedState: {
-        initialState: { viewState: allClosed } as PersistableState,
+        initialState: fullValue(ALL_CLOSED),
         onStateChange: recorder.onStateChange,
       },
     });
     await pause();
-    expect(instance.getState().viewState).toEqual(allClosed);
+    expect(instance.getState().viewState).toEqual(ALL_CLOSED);
     expect(recorder.values).toEqual([]);
   });
 
-  it('reports the initial restored open transition once', async () => {
+  it('is not called at mount when a whole value with the main window open boots as given', async () => {
     const recorder = stateRecorder();
     const { instance } = await mountWith({
       messaging: { skipWelcome: true },
       persistedState: {
-        initialState: { viewState: OPEN } as PersistableState,
+        initialState: fullValue(OPEN),
         onStateChange: recorder.onStateChange,
       },
     });
     await pause();
     expect(instance.getState().viewState).toEqual(OPEN);
-    expect(recorder.values.map((value) => value.viewState)).toEqual([OPEN]);
+    expect(recorder.values).toEqual([]);
+  });
+
+  it('reports the whole state once at mount when the initialState it gets is partial', async () => {
+    const recorder = stateRecorder();
+    await mountWith({
+      messaging: { skipWelcome: true },
+      persistedState: {
+        initialState: { viewState: OPEN },
+        onStateChange: recorder.onStateChange,
+      },
+    });
+    await pause();
+    expect(recorder.values).toHaveLength(1);
+    expect(Object.keys(recorder.last()).sort()).toEqual(PERSISTABLE_KEYS);
+    expect(recorder.last().viewState).toEqual(OPEN);
+  });
+
+  it('holds a change made before the first view change settles, and reports it then', async () => {
+    const recorder = stateRecorder();
+    let heldDuringBeforeRender: number;
+    await contractChat({
+      messaging: { skipWelcome: true },
+      persistedState: { onStateChange: recorder.onStateChange },
+      onBeforeRender: async (instance: ChatInstance) => {
+        await instance.messaging.addMessage(textResponse('Early', 'early'));
+        heldDuringBeforeRender = recorder.values.length;
+      },
+    });
+    await pause();
+    expect(heldDuringBeforeRender).toBe(0);
+    expect(recorder.values).toHaveLength(1);
+    expect(recorder.last().hasSentNonWelcomeMessage).toBe(true);
+    expect(recorder.last().viewState).toEqual(CLOSED);
   });
 
   // @covers config.openChatByDefault event.view:pre:change
@@ -393,9 +447,14 @@ describe('persistedState.onStateChange', () => {
     await pause();
     expect(cancelled).toBe(true);
     expect(instance.getState().viewState.mainWindow).toBe(false);
-    expect(recorder.values).toEqual([]);
+    expect(recorder.values.map((value) => value.viewState)).toEqual([
+      ALL_CLOSED,
+    ]);
     await changeView(instance, ViewType.MAIN_WINDOW);
-    expect(recorder.values.map((value) => value.viewState)).toEqual([OPEN]);
+    expect(recorder.values.map((value) => value.viewState)).toEqual([
+      ALL_CLOSED,
+      OPEN,
+    ]);
   });
 
   it('reports one view change once, with the whole PersistableState and no bookkeeping', async () => {

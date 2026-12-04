@@ -388,6 +388,113 @@ describe('public host lifecycle', () => {
     }
   });
 
+  // @covers config.persistedState.onStateChange config.lifecycle.reuseInstance
+  it('reports nothing when a remount adopts the chat and its view comes back as it was', async () => {
+    const values: PersistableState[] = [];
+    const config: PublicConfig = {
+      namespace: 'host-adopt-silent',
+      messaging: { skipWelcome: true },
+      lifecycle: { reuseInstance: true },
+      persistedState: {
+        // A remount never restarts the launcher's call to action, so the
+        // first mount starts without one too.
+        initialState: {
+          launcherShouldStartCallToActionCounterIfEnabled: false,
+        },
+        onStateChange: (state) => values.push(state),
+      },
+    };
+    const first = await contractChat(config);
+    let second: Awaited<ReturnType<typeof contractChat>>;
+    try {
+      await act(() => first.instance.changeView(ViewType.MAIN_WINDOW));
+      await act(async () => first.unmount());
+      values.length = 0;
+      second = await contractChat({
+        ...config,
+        lifecycle: { reuseInstance: true, onUnmount: 'destroy' },
+      });
+      await pause();
+      expect(second.instance.state.get().viewState).toEqual({
+        launcher: false,
+        mainWindow: true,
+      });
+      expect(values).toEqual([]);
+    } finally {
+      await act(async () => {
+        first.unmount();
+        second?.unmount();
+      });
+    }
+  });
+
+  // @covers config.persistedState.onStateChange event.view:pre:change
+  it('waits for the adopting mount’s first view change, not a released mount’s late one, before it reports', async () => {
+    const values: PersistableState[] = [];
+    const persistedState = {
+      onStateChange: (state: PersistableState) => values.push(state),
+    };
+    /** A mount whose first view:pre:change waits until `held` resolves. */
+    const heldMount = (lifecycle: PublicConfig['lifecycle']) => {
+      const held = deferred();
+      const reached = deferred();
+      const rendered = deferred();
+      const element = document.createElement(
+        'cds-aichat-container'
+      ) as unknown as ContainerElement;
+      Object.assign(element, {
+        namespace: 'host-late-first-view',
+        messaging: { skipWelcome: true },
+        lifecycle,
+        persistedState,
+        onBeforeRender: (instance: ChatInstance) => {
+          instance.once({
+            type: BusEventType.VIEW_PRE_CHANGE,
+            handler: async () => {
+              reached.resolve();
+              await held.promise;
+            },
+          });
+        },
+        onAfterRender: () => rendered.resolve(),
+      });
+      return { element, held, reached, rendered };
+    };
+    const first = heldMount({ reuseInstance: true });
+    const next = heldMount({ reuseInstance: true, onUnmount: 'destroy' });
+    try {
+      await act(async () => {
+        document.body.appendChild(first.element);
+      });
+      await bounded(first.reached.promise, 'First mount’s view change');
+      await act(async () => {
+        first.element.remove();
+        document.body.appendChild(next.element);
+      });
+      // The adopting mount waits for the released one's boot to settle.
+      await act(async () => {
+        first.held.resolve();
+      });
+      await bounded(next.reached.promise, 'Next mount’s view change');
+      await pause();
+      expect(values).toEqual([]);
+      await act(async () => {
+        next.held.resolve();
+      });
+      await bounded(next.rendered.promise, 'Next mount’s render');
+      expect(values.map((value) => value.viewState)).toEqual([
+        { launcher: true, mainWindow: false },
+      ]);
+    } finally {
+      first.held.resolve();
+      next.held.resolve();
+      await act(async () => {
+        first.element.remove();
+        next.element.remove();
+      });
+    }
+  });
+
   it('keeps host-owned state silent on release and reports one clear after destroy stops notifications', async () => {
     const values: PersistableState[] = [];
     const order: string[] = [];

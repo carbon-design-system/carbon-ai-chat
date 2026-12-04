@@ -36,45 +36,60 @@ function chatStore(
 /**
  * Saves the session whenever either half of it changes. By default it goes to
  * session storage. When the host owns persistence (`config.persistedState`),
- * it goes to the host's `onStateChange` instead, once per change of the
- * persistable values: a new slice with equal values, or a change to
- * bookkeeping alone, isn't reported. A change to anything else, such as input
- * text, saves nothing.
+ * it goes to the host's `onStateChange` instead, whenever the persistable
+ * values differ from the last value the host has: the `initialState` it
+ * passed, then the last value reported. A change to anything else, such as
+ * input text, saves nothing.
+ *
+ * Host calls wait for each mount's first view change to settle. Until then
+ * nothing is reported; when it settles, one call reports the state if it
+ * differs. A remount closes the gate again and keeps the last reported value.
  */
 function saveSessionOnChange(serviceManager: ServiceManager) {
   const store = chatStore(serviceManager);
   let previousConversation = store.getState().persistedToBrowserStorage;
   let previousView = store.getState().view.persistedToBrowserStorage;
-  let previousPersistableState = toPersistableState(
-    joinPersistedState(previousConversation, previousView)
-  );
+  // The last value the host has. None counts as different from any state.
+  let hostValue: unknown =
+    store.getState().config.public.persistedState?.initialState;
+  let settled = store.getState().view.initialViewChangeComplete;
   store.subscribe(() => {
     const { persistedToBrowserStorage, view, config } = store.getState();
-    if (
-      previousConversation === persistedToBrowserStorage &&
-      previousView === view.persistedToBrowserStorage
-    ) {
-      return;
-    }
+    const sliceChanged =
+      previousConversation !== persistedToBrowserStorage ||
+      previousView !== view.persistedToBrowserStorage;
     previousConversation = persistedToBrowserStorage;
     previousView = view.persistedToBrowserStorage;
-
-    const saved = joinPersistedState(
-      persistedToBrowserStorage,
-      view.persistedToBrowserStorage
-    );
     const persistedStateConfig = config.public.persistedState;
-    if (
-      persistedStateConfig?.initialState ||
-      persistedStateConfig?.onStateChange
-    ) {
-      const persistableState = toPersistableState(saved);
-      if (!isEqual(previousPersistableState, persistableState)) {
-        previousPersistableState = persistableState;
-        persistedStateConfig.onStateChange?.(persistableState);
+    const hostOwned = Boolean(
+      persistedStateConfig?.initialState || persistedStateConfig?.onStateChange
+    );
+
+    const justSettled = view.initialViewChangeComplete && !settled;
+    settled = view.initialViewChangeComplete;
+    if (!hostOwned) {
+      if (sliceChanged) {
+        serviceManager.userSessionStorageService?.persistSession(
+          joinPersistedState(
+            persistedToBrowserStorage,
+            view.persistedToBrowserStorage
+          )
+        );
       }
-    } else {
-      serviceManager.userSessionStorageService?.persistSession(saved);
+      return;
+    }
+    if (!settled || (!justSettled && !sliceChanged)) {
+      return;
+    }
+    const persistableState = toPersistableState(
+      joinPersistedState(
+        persistedToBrowserStorage,
+        view.persistedToBrowserStorage
+      )
+    );
+    if (!isEqual(hostValue, persistableState)) {
+      hostValue = persistableState;
+      persistedStateConfig.onStateChange?.(persistableState);
     }
   });
 }

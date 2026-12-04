@@ -666,7 +666,18 @@ class ChatContainer extends FlattenedConfigElement {
       state.view.connectAnnouncer(this.shadowRoot);
       this.renderApp();
 
-      await performInitialViewChange(serviceManager);
+      try {
+        await performInitialViewChange(serviceManager);
+      } catch (error) {
+        // A failed first view change has still settled. A released mount
+        // leaves it to the next mount.
+        if (isCurrent()) {
+          serviceManager.store.dispatch(
+            viewActions.setInitialViewChangeComplete(true)
+          );
+        }
+        throw error;
+      }
       if (!isCurrent()) {
         return;
       }
