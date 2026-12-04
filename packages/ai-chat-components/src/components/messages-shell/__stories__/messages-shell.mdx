@@ -25,7 +25,7 @@ The shell places each slot in a fixed region:
 | `scroll-down` | Inside the scroller. It stays sticky near the bottom edge. |
 | `error` | Below the scroller. |
 
-The shell does not scroll for you. Your host moves the scroller and decides when to show the `scroll-down` control. Autoscroll and row navigation are not part of this element yet.
+The shell scrolls the list for you. Use the `scroll-down` slot only for extra controls.
 
 ## Customization
 
@@ -46,6 +46,48 @@ Set `top-handle-label` and `bottom-handle-label` to add keyboard-focusable handl
 ```
 
 <Canvas of={Stories.NoContent} />
+
+### Keyboard navigation
+
+`cds-aichat-messages-shell` moves focus between rows that have a `focusHandle()` method, such as `cds-aichat-message-item-shell`. Give each row an `id`, and set `focus-handle-label` to who said it, in the user's language.
+
+| Key or action | Result |
+| --- | --- |
+| ArrowDown, ArrowUp | Focus the next or previous row. Focus stops at each end. |
+| Top or bottom scroll handle (Enter, Space, or click) | Focus the first or last row. Not on mobile. |
+| Enter or Space on a row | Read the row's label again. |
+| Escape on a row | Fire `cds-aichat-messages-shell-exit`. Move focus out of the list there. |
+
+Rows that are `inert`, have `aria-hidden="true"`, or sit inside a subtree that does, are skipped. That includes a hidden wrapper in a parent component's shadow tree. Keys with Ctrl, Alt, Meta, or Shift do nothing, and Home and End stay unbound because VoiceOver uses them.
+
+If a row is replaced or moved while the user is on it, focus returns to the row with the same `id`. This happens only when focus would otherwise be lost. If the user has since clicked, tabbed away, or pressed Escape, focus stays where they put it.
+
+| Method | Returns |
+| --- | --- |
+| `focusMessage(id)` | `true` when the row with that `id` took focus. |
+| `focusFirstItemOfLastMessage()` | `true` when a row took focus. Rows that share a `data-message-id` are one message. A row with no `data-message-id` and no `id` is its own message. |
+
+Escape is not handled for you. The shell never knows where your input is.
+
+```html
+<cds-aichat-messages-shell
+  top-handle-label="Start of messages"
+  bottom-handle-label="End of messages">
+  <cds-aichat-message-item-shell id="m1" focus-handle-label="Assistant said">
+    Hello
+  </cds-aichat-message-item-shell>
+</cds-aichat-messages-shell>
+```
+
+```javascript
+const shell = document.querySelector('cds-aichat-messages-shell');
+shell.addEventListener('cds-aichat-messages-shell-exit', () => input.focus());
+
+// Elsewhere: move focus into the list.
+shell.focusFirstItemOfLastMessage();
+```
+
+<Canvas of={Stories.KeyboardNavigation} />
 
 ### Read the scroll position
 

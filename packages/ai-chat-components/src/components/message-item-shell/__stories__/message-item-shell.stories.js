@@ -42,12 +42,18 @@ const argTypes = {
     description:
       'Hides the avatar slotted in the byline. The byline keeps the label and timestamp.',
   },
+  focusHandleLabel: {
+    control: 'text',
+    description:
+      'Who said the message, such as "Assistant said". It leads the label a screen reader reads when the row takes focus.',
+  },
 };
 
 const defaultArgs = {
   rowType: 'request',
   fullWidth: false,
   hideAvatar: false,
+  focusHandleLabel: '',
 };
 
 /** Renders one shell row with placeholder slot content. */
@@ -56,7 +62,8 @@ const renderRow = (args) => html`
     class="${storyClass}-${args.rowType}"
     row-type=${args.rowType}
     ?full-width=${args.fullWidth}
-    ?hide-avatar=${args.hideAvatar}>
+    ?hide-avatar=${args.hideAvatar}
+    focus-handle-label=${args.focusHandleLabel}>
     <cds-aichat-message-byline
       slot="byline"
       label=${args.rowType === 'request' ? 'You' : 'Assistant'}
@@ -116,4 +123,40 @@ export const HiddenAvatar = {
     hideAvatar: true,
   },
   render: Default.render,
+};
+
+/**
+ * Moves focus to the row's handle. Press ArrowUp, ArrowDown, Escape, Enter, or
+ * Space there. The events the row fires appear below it.
+ */
+export const FocusHandle = {
+  argTypes,
+  args: {
+    ...defaultArgs,
+    rowType: 'response',
+    focusHandleLabel: 'Assistant said',
+  },
+  render: (args) => {
+    const show = (event) => {
+      const log = event.currentTarget.querySelector('output');
+      log.textContent = `${event.type} ${JSON.stringify(event.detail)}`;
+    };
+    return html`
+      <button
+        type="button"
+        @click=${(event) =>
+          event.target.nextElementSibling
+            .querySelector('cds-aichat-message-item-shell')
+            .focusHandle()}>
+        Focus the row
+      </button>
+      <div
+        class="${storyClass}-container"
+        @cds-aichat-message-item-shell-move-focus=${show}
+        @cds-aichat-message-item-shell-announce=${show}>
+        ${renderRow(args)}
+        <output></output>
+      </div>
+    `;
+  },
 };
