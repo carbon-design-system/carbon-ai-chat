@@ -1,5 +1,5 @@
 kind	file	title	sha256
-context	packages/ai-chat/src/__tests__/exports/entryParity.contract.test.ts	"file"	f1018a82c3227fae8d388380917b2e7cee283e776b65c4840933eaf397db3127
+context	packages/ai-chat/src/__tests__/exports/entryParity.contract.test.ts	"file"	0dea159501e43321b64da340b5ca038d4a059055e0e39c387e80309d297a7ebe
 context	packages/ai-chat/src/__tests__/exports/entryParity.contract.test.ts	"registration:describe:'entry exports'"	6de0b805e982ad073f2a35b79bf63c4a3066d697066de635254304f1a45c127c
 context	packages/ai-chat/src/__tests__/exports/entryParity.contract.test.ts	"registration:describe:'entry exports'/it:'%s is the same value in both entries'"	e90b663be70134567b83f8287c510b743cd390ab92cb76373ac2db35333c630a
 context	packages/ai-chat/src/__tests__/exports/entryParity.contract.test.ts	"registration:describe:'entry exports'/it:'aiChatEntry exports exactly these runtime values'"	cf0b3d5cf59e714ab0ff1bb407e5865a36fc04f2a90790394187bcc6b55e4fad
@@ -20,7 +20,6 @@ context	packages/ai-chat/src/__tests__/exports/enums.contract.test.ts	"call:pinM
 context	packages/ai-chat/src/__tests__/exports/enums.contract.test.ts	"call:pinMembers:\"HumanAgentMessageType\""	1640a7686803f0b69844140fb16dfea2ac98bc091cc6004e23ee5e789a75c370
 context	packages/ai-chat/src/__tests__/exports/enums.contract.test.ts	"call:pinMembers:\"HumanAgentsOnlineStatus\""	65a144d89270da0de1954b716ade38ecd5719ec4f82db217660b76014cc59334
 context	packages/ai-chat/src/__tests__/exports/enums.contract.test.ts	"call:pinMembers:\"IFrameItemDisplayOption\""	e915ba7a785f868b2e19a1a71ae06cb915d4267609ed0652d0da5205438769df
-context	packages/ai-chat/src/__tests__/exports/enums.contract.test.ts	"call:pinMembers:\"LayoutCustomProperties\""	e2f93a5cd4c97b8345134c077e09e90a6cd09fa49293e8218d3cba7764036e16
 context	packages/ai-chat/src/__tests__/exports/enums.contract.test.ts	"call:pinMembers:\"MessageErrorState\""	852fe8a515e17d0bb2108cb2396e9cda7626b31a12dc3a2e81eff6ba57e0e911
 context	packages/ai-chat/src/__tests__/exports/enums.contract.test.ts	"call:pinMembers:\"MessageInputType\""	81472f1f879e21c3fb3ed351ec5752e1bd2fc93c0ffc3be27d0e5059a61b2ec8
 context	packages/ai-chat/src/__tests__/exports/enums.contract.test.ts	"call:pinMembers:\"MessageResponseTypes\""	ad25bba4d901f0371071f5c36e038ab888a3005fba878a5a04f47ff1116f71c5
@@ -2395,7 +2394,6 @@ test	packages/ai-chat/src/__tests__/exports/entryParity.contract.test.ts	"entry 
 test	packages/ai-chat/src/__tests__/exports/entryParity.contract.test.ts	"entry exports HumanAgentMessageType is the same value in both entries"	9e3487a4e4c343465e2aa2c600232f012ad536550123405e56fdd39e19ec209b
 test	packages/ai-chat/src/__tests__/exports/entryParity.contract.test.ts	"entry exports HumanAgentsOnlineStatus is the same value in both entries"	9e3487a4e4c343465e2aa2c600232f012ad536550123405e56fdd39e19ec209b
 test	packages/ai-chat/src/__tests__/exports/entryParity.contract.test.ts	"entry exports IFrameItemDisplayOption is the same value in both entries"	9e3487a4e4c343465e2aa2c600232f012ad536550123405e56fdd39e19ec209b
-test	packages/ai-chat/src/__tests__/exports/entryParity.contract.test.ts	"entry exports LayoutCustomProperties is the same value in both entries"	9e3487a4e4c343465e2aa2c600232f012ad536550123405e56fdd39e19ec209b
 test	packages/ai-chat/src/__tests__/exports/entryParity.contract.test.ts	"entry exports MessageErrorState is the same value in both entries"	9e3487a4e4c343465e2aa2c600232f012ad536550123405e56fdd39e19ec209b
 test	packages/ai-chat/src/__tests__/exports/entryParity.contract.test.ts	"entry exports MessageInputType is the same value in both entries"	9e3487a4e4c343465e2aa2c600232f012ad536550123405e56fdd39e19ec209b
 test	packages/ai-chat/src/__tests__/exports/entryParity.contract.test.ts	"entry exports MessageResponseTypes is the same value in both entries"	9e3487a4e4c343465e2aa2c600232f012ad536550123405e56fdd39e19ec209b
@@ -2443,7 +2441,6 @@ test	packages/ai-chat/src/__tests__/exports/enums.contract.test.ts	"HeaderMenuCl
 test	packages/ai-chat/src/__tests__/exports/enums.contract.test.ts	"HumanAgentMessageType has exactly these members"	5c14689f82eaa47ec128b28da529bad532f3fd9514627ccac6058c7a85907774
 test	packages/ai-chat/src/__tests__/exports/enums.contract.test.ts	"HumanAgentsOnlineStatus has exactly these members"	5c14689f82eaa47ec128b28da529bad532f3fd9514627ccac6058c7a85907774
 test	packages/ai-chat/src/__tests__/exports/enums.contract.test.ts	"IFrameItemDisplayOption has exactly these members"	5c14689f82eaa47ec128b28da529bad532f3fd9514627ccac6058c7a85907774
-test	packages/ai-chat/src/__tests__/exports/enums.contract.test.ts	"LayoutCustomProperties has exactly these members"	5c14689f82eaa47ec128b28da529bad532f3fd9514627ccac6058c7a85907774
 test	packages/ai-chat/src/__tests__/exports/enums.contract.test.ts	"MessageErrorState has exactly these members"	5c14689f82eaa47ec128b28da529bad532f3fd9514627ccac6058c7a85907774
 test	packages/ai-chat/src/__tests__/exports/enums.contract.test.ts	"MessageInputType has exactly these members"	5c14689f82eaa47ec128b28da529bad532f3fd9514627ccac6058c7a85907774
 test	packages/ai-chat/src/__tests__/exports/enums.contract.test.ts	"MessageResponseTypes has exactly these members"	5c14689f82eaa47ec128b28da529bad532f3fd9514627ccac6058c7a85907774

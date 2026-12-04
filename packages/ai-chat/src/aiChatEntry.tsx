@@ -71,7 +71,6 @@ export {
   type WriteableElements,
 } from './types/instance/WriteableElements';
 export type { AutoScrollOptions } from './types/utilities/HasDoAutoScroll';
-export { LayoutCustomProperties } from './types/config/LayoutCustomProperties';
 
 export { CornersType } from './types/config/CornersType';
 export type {

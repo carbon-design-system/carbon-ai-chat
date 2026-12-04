@@ -103,46 +103,6 @@ pinMembers('WriteableElementName', {
   CUSTOM_HEADER: 'customHeader',
 });
 
-// @covers export.aiChatEntry.LayoutCustomProperties
-pinMembers('LayoutCustomProperties', {
-  height: 'height',
-  max_height: 'max-height',
-  width: 'width',
-  min_height: 'min-height',
-  max_width: 'max-width',
-  z_index: 'z-index',
-  bottom_position: 'bottom-position',
-  right_position: 'right-position',
-  top_position: 'top-position',
-  left_position: 'left-position',
-  launcher_default_size: 'launcher-default-size',
-  launcher_position_bottom: 'launcher-position-bottom',
-  launcher_position_right: 'launcher-position-right',
-  launcher_extended_width: 'launcher-extended-width',
-  messages_max_width: 'messages-max-width',
-  messages_min_width: 'messages-min-width',
-  workspace_min_width: 'workspace-min-width',
-  card_max_width: 'card-max-width',
-  launcher_color_background: 'launcher-color-background',
-  launcher_color_avatar: 'launcher-color-avatar',
-  launcher_color_background_hover: 'launcher-color-background-hover',
-  launcher_color_background_active: 'launcher-color-background-active',
-  launcher_color_focus_border: 'launcher-color-focus-border',
-  launcher_mobile_color_text: 'launcher-mobile-color-text',
-  launcher_expanded_message_color_text: 'launcher-expanded-message-color-text',
-  launcher_expanded_message_color_background:
-    'launcher-expanded-message-color-background',
-  launcher_expanded_message_color_background_hover:
-    'launcher-expanded-message-color-background-hover',
-  launcher_expanded_message_color_background_active:
-    'launcher-expanded-message-color-background-active',
-  launcher_expanded_message_color_focus_border:
-    'launcher-expanded-message-color-focus-border',
-  unread_indicator_color_background: 'unread-indicator-color-background',
-  unread_indicator_color_text: 'unread-indicator-color-text',
-  prompt_border: 'prompt-border',
-});
-
 // @covers export.aiChatEntry.CornersType
 pinMembers('CornersType', {
   ROUND: 'round',
