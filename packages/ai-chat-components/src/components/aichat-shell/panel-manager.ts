@@ -16,6 +16,20 @@ import {
 } from '../../globals/utils/focus-utils.js';
 import { prefix } from '../../globals/settings.js';
 
+/** Whether `node` or an ancestor in the flat tree is inert. */
+function isInert(node: Node | null | undefined): boolean {
+  for (let current = node; current;) {
+    if (current instanceof HTMLElement && current.inert) {
+      return true;
+    }
+    current =
+      (current as Element | Text).assignedSlot ??
+      current.parentElement ??
+      (current.getRootNode() as ShadowRoot).host;
+  }
+  return false;
+}
+
 function hasLostPanelFocus(focused: Element | null, focusPath: EventTarget[]) {
   return (
     focused === document.body ||
@@ -44,6 +58,8 @@ export class PanelManager {
   private focusedPanel?: HTMLElement;
   private focusPath: EventTarget[] = [];
   private restoreFrame?: number;
+  private openFocusFrame?: number;
+  private focusInShellAtOpen = new WeakMap<HTMLElement, boolean>();
   private openPanels = new Set<HTMLElement>();
   private contentObserver = new MutationObserver(() => {
     this.observeAssignedPanels();
@@ -58,6 +74,7 @@ export class PanelManager {
   connect() {
     document.addEventListener('focusin', this.onFocusIn);
     this.shellRoot.addEventListener('openstart', this.onOpenStart, true);
+    this.shellRoot.addEventListener('openend', this.onOpenEnd);
     this.shellRoot.addEventListener('closestart', this.onPanelMutation, true);
     this.syncSlotElements();
     this.panelsSlot.addEventListener('slotchange', this.onSlotChange);
@@ -68,6 +85,7 @@ export class PanelManager {
   disconnect() {
     document.removeEventListener('focusin', this.onFocusIn);
     this.shellRoot.removeEventListener('openstart', this.onOpenStart, true);
+    this.shellRoot.removeEventListener('openend', this.onOpenEnd);
     this.shellRoot.removeEventListener(
       'closestart',
       this.onPanelMutation,
@@ -78,6 +96,10 @@ export class PanelManager {
       cancelAnimationFrame(this.restoreFrame);
     }
     this.restoreFrame = undefined;
+    if (this.openFocusFrame !== undefined) {
+      cancelAnimationFrame(this.openFocusFrame);
+    }
+    this.openFocusFrame = undefined;
     this.returnTargets.clear();
     this.openPanels.clear();
     this.activePanel = undefined;
@@ -213,13 +235,50 @@ export class PanelManager {
 
   private onOpenStart = (event: Event) => {
     const panel = event.composedPath()[0] as HTMLElement;
-    if (
-      panel?.localName === `${prefix}-aichat-panel` &&
-      !this.returnTargets.has(panel)
-    ) {
-      this.returnTargets.set(panel, getDeepActiveElement());
+    if (panel?.localName === `${prefix}-aichat-panel`) {
+      const focused = getDeepActiveElement();
+      if (!this.returnTargets.has(panel)) {
+        this.returnTargets.set(panel, focused);
+      }
+      this.focusInShellAtOpen.set(
+        panel,
+        composedContains(this.shellRoot, focused)
+      );
     }
     this.updateState();
+  };
+
+  /**
+   * A first open whose application set no focus would leave focus on the page
+   * body, since the content beneath turns inert. One frame after `openend`,
+   * if focus was in the shell when the panel started opening and is now lost,
+   * focus the panel. An application that focuses in its handler or within the
+   * frame wins. A panel that shows again keeps the covered control's restore.
+   */
+  private onOpenEnd = (event: Event) => {
+    const panel = event.composedPath()[0] as HTMLElement;
+    if (
+      panel?.localName !== `${prefix}-aichat-panel` ||
+      (event as CustomEvent<{ isReactivation?: boolean }>).detail
+        ?.isReactivation ||
+      !this.focusInShellAtOpen.get(panel)
+    ) {
+      return;
+    }
+    if (this.openFocusFrame !== undefined) {
+      cancelAnimationFrame(this.openFocusFrame);
+    }
+    this.openFocusFrame = requestAnimationFrame(() => {
+      this.openFocusFrame = undefined;
+      const focused = getDeepActiveElement();
+      if (
+        this.activePanel === panel &&
+        !panel.inert &&
+        (!focused || focused === document.body || isInert(focused))
+      ) {
+        this.focusFallback();
+      }
+    });
   };
 
   private onFocusIn = (event: FocusEvent) => {
