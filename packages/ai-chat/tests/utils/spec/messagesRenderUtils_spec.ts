@@ -8,12 +8,15 @@
  */
 
 import { buildRenderableMessageMetadata } from '../../../src/chat/utils/messagesRenderUtils';
+import type { DrawnMessageItem } from '../../../src/chat/hooks/useDrawnMessageItems';
 import {
+  Message,
   MessageRequest,
   MessageResponse,
   MessageResponseTypes,
 } from '../../../src/types/messaging/Messages';
 import { LocalMessageItem } from '../../../src/types/messaging/LocalMessageItem';
+import type { ChatSDKMessageItem } from '../../../src/types/instance/ChatSDKState';
 
 function createLocalMessageItem(
   fullMessageID: string,
@@ -24,6 +27,17 @@ function createLocalMessageItem(
     item: { response_type: MessageResponseTypes.TEXT } as any,
     ui_state: { id: itemID },
   };
+}
+
+function toDrawnItems(
+  localItems: LocalMessageItem[],
+  allMessages: Record<string, Message>
+): DrawnMessageItem[] {
+  return localItems.map((localMessageItem) => ({
+    localMessageItem,
+    message: allMessages[localMessageItem.fullMessageID],
+    messageItem: {} as Readonly<ChatSDKMessageItem>,
+  }));
 }
 
 describe('buildRenderableMessageMetadata', () => {
@@ -48,8 +62,7 @@ describe('buildRenderableMessageMetadata', () => {
       };
 
       const metadata = buildRenderableMessageMetadata(
-        localItems,
-        allMessages,
+        toDrawnItems(localItems, allMessages),
         ''
       );
 
@@ -78,8 +91,7 @@ describe('buildRenderableMessageMetadata', () => {
       };
 
       const metadata = buildRenderableMessageMetadata(
-        localItems,
-        allMessages,
+        toDrawnItems(localItems, allMessages),
         ''
       );
 
@@ -108,8 +120,7 @@ describe('buildRenderableMessageMetadata', () => {
       };
 
       const metadata = buildRenderableMessageMetadata(
-        localItems,
-        allMessages,
+        toDrawnItems(localItems, allMessages),
         ''
       );
 
@@ -139,8 +150,7 @@ describe('buildRenderableMessageMetadata', () => {
       };
 
       const metadata = buildRenderableMessageMetadata(
-        localItems,
-        allMessages,
+        toDrawnItems(localItems, allMessages),
         ''
       );
 
