@@ -1,7 +1,7 @@
 ---
 status: proposed
 date: 2026-11-19
-feedback-by: 2026-12-15
+feedback-by: 2027-01-08
 discussion:
 epic: https://github.com/carbon-design-system/carbon-ai-chat/issues/2967
 supersedes:
@@ -444,4 +444,4 @@ Then `'ready'` would also mean your code has finished. A host that never settles
 
 ## Decision
 
-Not decided. Feedback by 2026-12-15 in the RFC discussion linked above.
+Not decided. Feedback by 2027-01-08 in the RFC discussion linked above.
