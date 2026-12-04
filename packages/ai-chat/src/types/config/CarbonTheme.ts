@@ -13,6 +13,9 @@
  * once of the non-inherited values to inject the correct CSS custom property values into the code. See
  * https://carbondesignsystem.com/guidelines/color/tokens.
  *
+ * @deprecated Removed in 2.0.0, with {@link PublicConfig.injectCarbonTheme}, the only config that reads it.
+ * Set a Carbon theme on your page instead. The chat inherits that theme's tokens.
+ *
  * @category Config
  */
 export enum CarbonTheme {
