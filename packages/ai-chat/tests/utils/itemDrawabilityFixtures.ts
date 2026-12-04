@@ -7,6 +7,7 @@
  *  @license
  */
 
+import { act } from '@testing-library/react';
 import {
   createBaseConfig,
   getChatShadowRoot,
@@ -414,8 +415,14 @@ interface WriteOutcome {
   catastrophic: boolean;
 }
 
-/** Lets React commit and the announcer's microtask flush. */
-const settle = () => new Promise((resolve) => setTimeout(resolve, 60));
+/**
+ * Lets React commit and the announcer's microtask flush. `act` drains React's work and a
+ * zero-delay tick drains the microtasks queued behind it, so no wall-clock wait is needed.
+ */
+const settle = () =>
+  act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
 
 /** Renders an open chat that reports to the returned `onError` mock. */
 async function renderOpenChat(onError = jest.fn()) {
