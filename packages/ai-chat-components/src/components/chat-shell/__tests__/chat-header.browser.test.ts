@@ -7,13 +7,14 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { html, fixture, expect } from '@open-wc/testing';
-import '@carbon/ai-chat-components/es/components/chat-shell/index.js';
-import CdsAiChatHeader from '@carbon/ai-chat-components/es/components/chat-shell/src/chat-header.js';
+import { html, fixture, expect, waitUntil } from '@open-wc/testing';
+import '../index.js';
+import CdsAiChatHeader from '../src/chat-header.js';
+import type CDSAIChatToolbar from '../../toolbar/src/toolbar.js';
 import {
   composedContains,
   getDeepActiveElement,
-} from '@carbon/ai-chat-components/es/globals/utils/focus-utils.js';
+} from '../../../globals/utils/focus-utils.js';
 
 // Mock icon objects for testing
 const Close = { name: 'close', size: 16 };
@@ -177,9 +178,14 @@ describe('cds-aichat-chat-header', function () {
       const el = await fixture<CdsAiChatHeader>(html`
         <cds-aichat-chat-header .actions=${actions}></cds-aichat-chat-header>
       `);
-      expect(el.actions).to.deep.equal(actions);
-      const toolbar = el.shadowRoot!.querySelector('cds-aichat-toolbar');
-      expect(toolbar).to.exist;
+      const toolbar =
+        el.shadowRoot!.querySelector<CDSAIChatToolbar>('cds-aichat-toolbar')!;
+      await toolbar.updateComplete;
+
+      expect(toolbar.actions).to.deep.equal(actions);
+      expect(
+        toolbar.shadowRoot!.querySelectorAll('cds-icon-button')
+      ).to.have.length(1);
     });
 
     it('should handle empty actions array', async () => {
@@ -315,15 +321,36 @@ describe('cds-aichat-chat-header', function () {
 
   // ========== Slot Tests ==========
   describe('Slots', () => {
+    // Waits for the toolbar, then returns the header slot for a name and the
+    // toolbar slot it forwards to.
+    async function waitForRenderedSlots(el: CdsAiChatHeader, name: string) {
+      const toolbar =
+        el.shadowRoot!.querySelector<CDSAIChatToolbar>('cds-aichat-toolbar')!;
+      await toolbar.updateComplete;
+      return {
+        headerSlot: el.shadowRoot!.querySelector(`slot[name="${name}"]`),
+        toolbarSlot: toolbar.shadowRoot!.querySelector<HTMLSlotElement>(
+          `slot[name="${name}"]`
+        )!,
+      };
+    }
+
     it('should support decorator slot', async () => {
       const el = await fixture<CdsAiChatHeader>(
         html`<cds-aichat-chat-header>
           <div slot="decorator" id="decorator-content">Decorator</div>
         </cds-aichat-chat-header>`
       );
-      const decorator = el.querySelector('#decorator-content');
-      expect(decorator).to.exist;
-      expect(decorator!.textContent).to.equal('Decorator');
+      const decorator = el.querySelector('#decorator-content')!;
+      const { headerSlot, toolbarSlot } = await waitForRenderedSlots(
+        el,
+        'decorator'
+      );
+
+      expect(decorator.assignedSlot).to.equal(headerSlot);
+      expect(toolbarSlot.assignedElements({ flatten: true })).to.deep.equal([
+        decorator,
+      ]);
     });
 
     it('should support fixed-actions slot', async () => {
@@ -334,9 +361,16 @@ describe('cds-aichat-chat-header', function () {
           </div>
         </cds-aichat-chat-header>`
       );
-      const fixedActions = el.querySelector('#fixed-actions-content');
-      expect(fixedActions).to.exist;
-      expect(fixedActions!.textContent).to.include('Fixed Actions');
+      const fixedActions = el.querySelector('#fixed-actions-content')!;
+      const { headerSlot, toolbarSlot } = await waitForRenderedSlots(
+        el,
+        'fixed-actions'
+      );
+
+      expect(fixedActions.assignedSlot).to.equal(headerSlot);
+      expect(toolbarSlot.assignedElements({ flatten: true })).to.deep.equal([
+        fixedActions,
+      ]);
     });
 
     it('should render a slotted title in the toolbar when no title property is set', async () => {
@@ -524,22 +558,19 @@ describe('cds-aichat-chat-header', function () {
         <cds-aichat-chat-header .actions=${actions}></cds-aichat-chat-header>
       `);
       await el.updateComplete;
-      const toolbar = el.shadowRoot!.querySelector('cds-aichat-toolbar');
-      if (toolbar && typeof (toolbar as any).requestFocus === 'function') {
-        const result = el.requestFocus();
-        expect(result).to.be.true;
-      }
-    });
-
-    it('should delegate focus to toolbar', async () => {
-      const el = await fixture<CdsAiChatHeader>(
-        html`<cds-aichat-chat-header></cds-aichat-chat-header>`
+      const toolbar =
+        el.shadowRoot!.querySelector<CDSAIChatToolbar>('cds-aichat-toolbar')!;
+      await toolbar.updateComplete;
+      const action = toolbar.shadowRoot!.querySelector(
+        'cds-icon-button:not([disabled])'
+      ) as HTMLElement;
+      await waitUntil(
+        () => action.shadowRoot?.querySelector('button'),
+        'the first action renders its inner button'
       );
-      const toolbar = el.shadowRoot!.querySelector('cds-aichat-toolbar');
-      expect(toolbar).to.exist;
-      // Verify that requestFocus delegates to toolbar
-      const result = el.requestFocus();
-      expect(result).to.be.a('boolean');
+
+      expect(el.requestFocus()).to.be.true;
+      expect(composedContains(action, getDeepActiveElement())).to.be.true;
     });
 
     it('should focus a button slotted into navigation', async () => {
