@@ -9,11 +9,14 @@
 
 import isEqual from 'lodash-es/isEqual.js';
 
-import actions from '../store/actions';
-import { ViewState, ViewType } from '../../types/state/AppState';
-import { deepFreeze } from '../utils/lang/objectUtils';
-import { constructViewState } from '../utils/viewStateUtils';
-import { consoleError, debugLog } from '../utils/miscUtils';
+import { AppState, ViewState, ViewType } from '../../types/state/AppState';
+
+import { deepFreeze } from '../../sdk/utils/lang/objectUtils';
+
+import { VIEW_STATE_ALL_CLOSED } from '../../sdk/store/reducerUtils';
+
+import { consoleError, debugLog } from '../../sdk/utils/miscUtils';
+
 import {
   BusEventType,
   BusEventViewChange,
@@ -22,7 +25,40 @@ import {
   MainWindowOpenReason,
   ViewChangeReason,
 } from '../../types/events/eventBusTypes';
-import type { ServiceManager } from './ServiceManager';
+
+import type { ServiceManager } from '../../sdk/services/ServiceManager';
+
+import { viewActions } from '../state';
+
+import { chatStore } from './attachChatView';
+
+/**
+ * Take a newView, either in string format or as a partial {@link ViewState}, and combine it with the current viewState
+ * to form a complete view state that is then returned.
+ */
+function constructViewState(
+  newView: ViewType | Partial<ViewState>,
+  appState: AppState
+): ViewState {
+  const { viewState } = appState.view.persistedToBrowserStorage;
+
+  // Start with the existing view state.
+  let newViewState: ViewState;
+
+  // Depending on the type of newView go through different steps to construct a new viewState.
+  if (typeof newView === 'string') {
+    // If the newView is of type string then set all the views to false except for the view of the provided string
+    // which should be true.
+    newViewState = { ...VIEW_STATE_ALL_CLOSED, [newView]: true };
+  } else {
+    // If the newView is not a string then merge the newView with the existing viewState. This will cause any views
+    // provided in newView to overwrite the existing view state, while preserving the view state of any views not
+    // included in the newView.
+    newViewState = { ...viewState, ...newView };
+  }
+
+  return newViewState;
+}
 
 class ViewService {
   private serviceManager: ServiceManager;
@@ -47,28 +83,28 @@ class ViewService {
     tryHydrating = true,
     forceViewChange = false
   ): Promise<ViewState> {
-    const { store } = this.serviceManager;
-    const { viewState } = store.getState().persistedToBrowserStorage;
+    const store = chatStore(this.serviceManager);
+    const { viewState } = store.getState().view.persistedToBrowserStorage;
 
     // Build the new viewState object.
     let newViewState = constructViewState(newView, store.getState());
 
     if (!isEqual(newViewState, viewState) || forceViewChange) {
-      // Snapshot what was actually requested before any view:pre:change/view:change listener gets a
-      // chance to mutate newViewState (in place or by replacement) via the event payload.
+      // Snapshot what was actually requested before a view:pre:change handler gets a chance to change
+      // newViewState (in place or by replacement) through the event payload.
       const requestedMainWindow = newViewState.mainWindow;
 
       // If the newViewState is different from the current viewState, or the viewChange is being forced to happen, fire
-      // the view:change events and change which views are visible.
+      // the view events and change which views are visible.
       await this.fireViewChangeEventsAndChangeView(newViewState, reason);
 
       // Check and see if the chat should be hydrated.
-      newViewState = store.getState().persistedToBrowserStorage.viewState;
+      newViewState = store.getState().view.persistedToBrowserStorage.viewState;
 
-      // A host's view:pre:change/view:change handler may force the main window open (for example by
-      // mutating event.newViewState.mainWindow) even when the caller didn't request it and passed
-      // tryHydrating false (the deferred-hydration cold-boot path). Hydrate anyway in that case, or
-      // customSendMessage/customLoadHistory would never run for the newly-visible window.
+      // A host's view:pre:change handler may force the main window open (for example by setting
+      // event.newViewState.mainWindow) even when the caller didn't request it and passed tryHydrating false (the
+      // deferred-hydration cold-boot path). Hydrate anyway in that case, or customSendMessage/customLoadHistory would
+      // never run for the newly-visible window.
       const hostForcedMainWindowOpen =
         newViewState.mainWindow && !requestedMainWindow;
 
@@ -87,19 +123,17 @@ class ViewService {
     }
 
     // Return the newViewState. This could be the same as the original viewState if there was no difference between the
-    // original viewState and the proposed newViewState, or it could be an updated viewState. The updated viewState
-    // could be what was originally sent to fireViewChangeEventsAndChangeView, or it could be a viewState that has been
-    // modified by Deb during the view:pre:change event.
+    // original viewState and the proposed newViewState, or if a view:pre:change handler canceled the change. Otherwise
+    // it's the view the chat changed to, which a view:pre:change handler may have edited.
     return newViewState;
   }
 
   /**
-   * Fire the "view:pre:change" and "view:change" events. This will return a boolean to indicate if the process was
-   * cancelled and the view should remain unchanged. If the view change isn't canceled by the events then this will
-   * switch to the newViewState that's been provided. This method is private to force the use of the changeView method
-   * above as an entry point to this method.
+   * Fire the "view:pre:change" gate, change the view to the newViewState it accepts, then fire the "view:change"
+   * notice. This method is private to force the use of the changeView method above as an entry point to this method.
    *
-   * @returns True to indicate that the view was changed. False indicates the view change was cancelled.
+   * A canceled gate leaves the view as it is and fires no view:change. A failed gate leaves the view too, and throws
+   * the value the handler threw. Nothing waits for view:change handlers, and they can't change the view.
    */
   private async fireViewChangeEventsAndChangeView(
     newViewState: ViewState,
@@ -109,73 +143,65 @@ class ViewService {
       mainWindowCloseReason?: MainWindowCloseReason;
     }
   ): Promise<void> {
-    const { store } = this.serviceManager;
+    const store = chatStore(this.serviceManager);
 
-    if (store.getState().viewChanging) {
+    if (store.getState().view.viewChanging) {
       // If the view is already in the middle of changing then throw an error.
       throw new Error(
         'The view may not be changed while a view change event is already running. Please make sure to resolve any promises from these events.'
       );
     }
 
-    store.dispatch(actions.setViewChanging(true));
+    store.dispatch(viewActions.setViewChanging(true));
 
-    const { viewState } = store.getState().persistedToBrowserStorage;
+    const { viewState } = store.getState().view.persistedToBrowserStorage;
     // If we have a mainWindowOpenReason or mainWindowCloseReason then this viewChangeReason will be determined lower down.
     const { viewChangeReason } = reason;
 
-    // Freeze the previous viewState since we don't want to allow Deb to modify it.
+    // The current view is read-only to handlers; only the proposed one is theirs to edit.
     const oldViewState = deepFreeze(viewState);
 
+    let viewChangeEvent: BusEventViewChange;
     try {
-      // Create the view:pre:change event and fire it.
       const preViewChangeEvent: BusEventViewPreChange = {
         type: BusEventType.VIEW_PRE_CHANGE,
         reason: viewChangeReason,
         oldViewState,
         newViewState,
-        cancelViewChange: false,
       };
-      await this.serviceManager.fire(preViewChangeEvent);
-
-      if (preViewChangeEvent.cancelViewChange) {
-        // If the view changing was canceled in the event then log a message and don't change the view.
+      const outcome = await this.serviceManager.eventBus.gate(
+        preViewChangeEvent,
+        this.serviceManager.instance
+      );
+      if (outcome.kind === 'failed') {
+        throw outcome.error;
+      }
+      if (outcome.kind === 'canceled') {
         debugLog('The view changing was canceled by a view:pre:change event.');
         return;
       }
 
-      // If there were no issues with the new view state then use it.
-      newViewState = preViewChangeEvent.newViewState;
+      // Apply the view the handlers accepted, as the chat's own frozen copy, so nothing a handler holds can change it.
+      const acceptedViewState = deepFreeze({
+        ...preViewChangeEvent.newViewState,
+      });
+      store.dispatch(viewActions.setViewState(acceptedViewState));
 
-      // Actually change the viewState in store.
-      store.dispatch(actions.setViewState(deepFreeze(newViewState)));
-
-      // Create the view:change event and fire it.
-      const viewChangeEvent: BusEventViewChange = {
+      viewChangeEvent = {
         type: BusEventType.VIEW_CHANGE,
         reason: viewChangeReason,
         oldViewState,
-        newViewState,
-        cancelViewChange: false,
+        newViewState: acceptedViewState,
       };
-      await this.serviceManager.fire(viewChangeEvent);
-
-      if (viewChangeEvent.cancelViewChange) {
-        // If the view changing was canceled in the event then log a message and switch the viewState back to what it was
-        // originally.
-        store.dispatch(actions.setViewState(oldViewState));
-        debugLog('The view changing was canceled by a view:change event.');
-        return;
-      }
-
-      // If there were no issues with the new view state then use it.
-      newViewState = viewChangeEvent.newViewState;
-
-      // Actually change the viewState in store for the last time.
-      store.dispatch(actions.setViewState(deepFreeze(newViewState)));
     } finally {
-      store.dispatch(actions.setViewChanging(false));
+      store.dispatch(viewActions.setViewChanging(false));
     }
+
+    // The change is over before the notice fires, so a view:change handler may start the next one.
+    this.serviceManager.eventBus.notify(
+      viewChangeEvent,
+      this.serviceManager.instance
+    );
   }
 }
 

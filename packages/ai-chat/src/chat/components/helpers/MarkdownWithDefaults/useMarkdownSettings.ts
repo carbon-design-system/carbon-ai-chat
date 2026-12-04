@@ -9,11 +9,34 @@
 
 import { useMemo } from 'react';
 import { useIntl } from '../../../hooks/useIntl';
-import { useSelector } from '../../../hooks/useSelector';
+import { useSharedSelector } from '../../../hooks/useSharedSelector';
 
 import { useShouldSanitizeHTML } from '../../../hooks/useShouldSanitizeHTML';
 import { AppState } from '../../../../types/state/AppState';
-import { shallowEqual } from '../../../store/appStore';
+import { shallowEqual } from '../../../../sdk/store/appStore';
+
+// Every markdown block in every message row reads these, so each is shared:
+// one store subscription for all of them.
+const selectMarkdownStrings = (state: AppState) => ({
+  codeSnippet_showLessText: state.languagePack.codeSnippet_showLessText,
+  codeSnippet_showMoreText: state.languagePack.codeSnippet_showMoreText,
+  codeSnippet_tooltipContent: state.languagePack.codeSnippet_tooltipContent,
+  codeSnippet_ariaLabelReadOnly:
+    state.languagePack.codeSnippet_ariaLabelReadOnly,
+  codeSnippet_ariaLabelEditable:
+    state.languagePack.codeSnippet_ariaLabelEditable,
+  table_filterPlaceholder: state.languagePack.table_filterPlaceholder,
+  table_previousPage: state.languagePack.table_previousPage,
+  table_nextPage: state.languagePack.table_nextPage,
+  table_itemsPerPage: state.languagePack.table_itemsPerPage,
+  table_downloadButton: state.languagePack.table_downloadButton,
+});
+
+const selectLocale = (state: AppState) => state.config.public.locale || 'en';
+
+// Host markdown config, read from its own store slice (set in ChatAppEntry)
+// rather than a global context provider.
+const selectMarkdownConfig = (state: AppState) => state.view.markdownConfig;
 
 export function useMarkdownSettings(overrideSanitize?: boolean) {
   let doSanitize = useShouldSanitizeHTML();
@@ -21,30 +44,10 @@ export function useMarkdownSettings(overrideSanitize?: boolean) {
     doSanitize = overrideSanitize;
   }
 
-  const languagePack = useSelector(
-    (state: AppState) => ({
-      codeSnippet_showLessText: state.languagePack.codeSnippet_showLessText,
-      codeSnippet_showMoreText: state.languagePack.codeSnippet_showMoreText,
-      codeSnippet_tooltipContent: state.languagePack.codeSnippet_tooltipContent,
-      codeSnippet_ariaLabelReadOnly:
-        state.languagePack.codeSnippet_ariaLabelReadOnly,
-      codeSnippet_ariaLabelEditable:
-        state.languagePack.codeSnippet_ariaLabelEditable,
-      table_filterPlaceholder: state.languagePack.table_filterPlaceholder,
-      table_previousPage: state.languagePack.table_previousPage,
-      table_nextPage: state.languagePack.table_nextPage,
-      table_itemsPerPage: state.languagePack.table_itemsPerPage,
-      table_downloadButton: state.languagePack.table_downloadButton,
-    }),
-    shallowEqual
-  );
+  const languagePack = useSharedSelector(selectMarkdownStrings, shallowEqual);
   const { formatMessage } = useIntl();
-  const locale = useSelector(
-    (state: AppState) => state.config.public.locale || 'en'
-  );
-  // Host markdown config, read from its own store slice (set in ChatAppEntry)
-  // rather than a global context provider.
-  const markdownConfig = useSelector((state: AppState) => state.markdownConfig);
+  const locale = useSharedSelector(selectLocale);
+  const markdownConfig = useSharedSelector(selectMarkdownConfig);
 
   const getPaginationSupplementalText = useMemo(
     () =>
