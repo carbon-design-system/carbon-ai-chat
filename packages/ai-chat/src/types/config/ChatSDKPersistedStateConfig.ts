@@ -22,9 +22,11 @@
  */
 export interface ChatSDKPersistedStateConfig<S> {
   /**
-   * The saved state to start from. When omitted, the chat starts fresh.
+   * The saved state to start from: a value {@link ChatSDKPersistedStateConfig.onStateChange} gave you,
+   * or only the fields you want to set. The chat's defaults fill the fields you leave out. When omitted,
+   * the chat starts fresh.
    */
-  initialState?: S;
+  initialState?: Partial<S>;
 
   /**
    * Called with the complete state whenever it changes. Store it so it can later seed

@@ -30,8 +30,13 @@ function createDefaultViewPersistedState(): ViewPersistedState {
   };
 }
 
-/** The view half of a saved session: everything the conversation doesn't save. */
-function viewHalfOf(saved: PersistedState): ViewPersistedState {
+/**
+ * The view half of a saved session, whole or partial: everything the
+ * conversation doesn't save.
+ */
+function viewHalfOf<T extends Partial<PersistedState>>(
+  saved: T
+): Omit<T, 'humanAgentState' | 'hasSentNonWelcomeMessage'> {
   const {
     humanAgentState: _humanAgentState,
     hasSentNonWelcomeMessage: _hasSentNonWelcomeMessage,

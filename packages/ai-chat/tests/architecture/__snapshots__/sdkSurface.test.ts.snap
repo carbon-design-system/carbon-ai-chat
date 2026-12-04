@@ -315,7 +315,7 @@ interface ChatSDKPendingUpload (src/types/instance/ChatSDKState.ts)
   status: "complete" | "error" | "uploading"
 
 interface ChatSDKPersistedStateConfig (src/types/config/ChatSDKPersistedStateConfig.ts)
-  initialState?: S
+  initialState?: Partial<S>
   onStateChange?: (state: S) => void
 
 interface ChatSDKServiceDeskConfig (src/types/config/ChatSDKServiceDeskConfig.ts)

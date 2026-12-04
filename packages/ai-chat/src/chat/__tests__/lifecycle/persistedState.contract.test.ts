@@ -101,7 +101,7 @@ describe('persistedState.initialState', () => {
             isHomeScreenOpen: true,
             showBackToAssistant: true,
           },
-        } as PersistableState,
+        },
       },
     });
     const state = instance.getState();
@@ -123,7 +123,7 @@ describe('persistedState.initialState', () => {
           viewState: CLOSED,
           launcherIsExpanded: true,
           launcherShouldStartCallToActionCounterIfEnabled: true,
-        } as PersistableState,
+        },
       },
     });
     expect(instance.getState().launcherIsExpanded).toBe(false);
@@ -135,7 +135,7 @@ describe('persistedState.initialState', () => {
   it('opens the main window at load when its view has it open, and sends the welcome', async () => {
     const { instance, backend } = await mountWith({
       persistedState: {
-        initialState: { viewState: OPEN } as PersistableState,
+        initialState: { viewState: OPEN },
       },
     });
     expect(instance.getState().viewState).toEqual(OPEN);
@@ -150,7 +150,7 @@ describe('persistedState.initialState', () => {
     const { instance, backend } = await mountWith({
       openChatByDefault: true,
       persistedState: {
-        initialState: { viewState: CLOSED } as PersistableState,
+        initialState: { viewState: CLOSED },
       },
     });
     await pause();
@@ -158,13 +158,103 @@ describe('persistedState.initialState', () => {
     expect(backend.requests).toHaveLength(0);
   });
 
+  it('boots a partial value with the fields it leaves out at their defaults, so the launcher shows', async () => {
+    const { instance } = await mountWith({
+      messaging: { skipWelcome: true },
+      persistedState: { initialState: { hasSentNonWelcomeMessage: true } },
+    });
+    await pause();
+    const state = instance.state.get();
+    expect(state.viewState).toEqual(CLOSED);
+    expect(state.hasSentNonWelcomeMessage).toBe(true);
+    expect(state.disclaimersAccepted).toEqual({});
+  });
+
+  // @covers config.openChatByDefault
+  it('lets openChatByDefault open the main window when it gives no viewState, and sends the welcome', async () => {
+    const { instance, backend } = await mountWith({
+      openChatByDefault: true,
+      persistedState: { initialState: {} },
+    });
+    expect(instance.state.get().viewState).toEqual(OPEN);
+    await waitFor(() => expect(backend.requests).toHaveLength(1));
+    const welcome = await backend.next();
+    expect(welcome.options.busEventSend.source).toBe(
+      MessageSendSource.WELCOME_REQUEST
+    );
+  });
+
+  // @covers config.openChatByDefault
+  it('keeps the fields it gives when openChatByDefault opens the main window', async () => {
+    const hostname = window.location.hostname;
+    const { instance } = await mountWith({
+      openChatByDefault: true,
+      messaging: { skipWelcome: true },
+      persistedState: {
+        initialState: { disclaimersAccepted: { [hostname]: true } },
+      },
+    });
+    const state = instance.state.get();
+    expect(state.viewState).toEqual(OPEN);
+    expect(state.disclaimersAccepted).toEqual({ [hostname]: true });
+  });
+
+  // @covers config.openChatByDefault config.namespace
+  it.each([
+    [
+      'a value onStateChange gave',
+      async (): Promise<Partial<PersistableState>> => {
+        const recorder = stateRecorder();
+        const source = await mountWith({
+          namespace: 'precedence-saved',
+          messaging: { skipWelcome: true },
+          persistedState: { onStateChange: recorder.onStateChange },
+        });
+        await pause();
+        source.unmount();
+        return recorder.last();
+      },
+    ],
+    [
+      'a value the host built',
+      async (): Promise<Partial<PersistableState>> => ({
+        viewState: CLOSED,
+        hasSentNonWelcomeMessage: true,
+      }),
+    ],
+  ])(
+    'treats %s the same: its viewState wins over openChatByDefault, and without one openChatByDefault opens',
+    async (_source, savedValue) => {
+      const saved = await savedValue();
+      expect(saved.viewState).toEqual(CLOSED);
+      const kept = await mountWith({
+        namespace: 'precedence-kept',
+        openChatByDefault: true,
+        messaging: { skipWelcome: true },
+        persistedState: { initialState: saved },
+      });
+      await pause();
+      expect(kept.instance.state.get().viewState).toEqual(CLOSED);
+      kept.unmount();
+
+      const { viewState: _viewState, ...withoutView } = saved;
+      const opened = await mountWith({
+        namespace: 'precedence-opened',
+        openChatByDefault: true,
+        messaging: { skipWelcome: true },
+        persistedState: { initialState: withoutView },
+      });
+      expect(opened.instance.state.get().viewState).toEqual(OPEN);
+    }
+  );
+
   it('sends the welcome on open even when it says a message was sent', async () => {
     const { instance, backend } = await mountWith({
       persistedState: {
         initialState: {
           viewState: CLOSED,
           hasSentNonWelcomeMessage: true,
-        } as PersistableState,
+        },
       },
     });
     await changeView(instance, ViewType.MAIN_WINDOW);
@@ -181,7 +271,7 @@ describe('persistedState.initialState', () => {
     const { instance } = await mountWith({
       messaging: { skipWelcome: true },
       persistedState: {
-        initialState: { viewState: CLOSED } as PersistableState,
+        initialState: { viewState: CLOSED },
       },
     });
     expect(instance.getState().viewState).toEqual(CLOSED);
@@ -189,6 +279,28 @@ describe('persistedState.initialState', () => {
     await changeView(instance, ViewType.LAUNCHER);
     await showUnread(instance);
     expect(readCarbonChatSession()).toEqual(saved);
+  });
+});
+
+// @covers config.openChatByDefault config.lifecycle.releaseGraceMs state.viewState
+describe('a session restored from sessionStorage', () => {
+  contractSetup();
+
+  it('keeps its saved view over openChatByDefault', async () => {
+    const first = await mountWith({
+      lifecycle: { releaseGraceMs: 0 },
+      messaging: { skipWelcome: true },
+    });
+    expect(readCarbonChatSession().viewState).toEqual(CLOSED);
+    first.unmount();
+    await pause();
+    const { instance, backend } = await mountWith({
+      openChatByDefault: true,
+      lifecycle: { releaseGraceMs: 0 },
+    });
+    await pause();
+    expect(instance.state.get().viewState).toEqual(CLOSED);
+    expect(backend.requests).toHaveLength(0);
   });
 });
 

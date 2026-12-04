@@ -93,13 +93,14 @@ function createInitialState(config: ConversationAppConfig): ConversationState {
 /**
  * The saved session the chat restores at boot, or null for a new one. When
  * the host owns persistence (`config.persistedState`), it's the host's
- * `initialState`; otherwise it's the session storage copy, if any. The shell
- * reads the view half of the same value.
+ * `initialState`; otherwise it's the session storage copy, if any. It holds
+ * only the fields the saved value gives, and each half of the boot fills the
+ * rest. The shell reads the view half of the same value.
  */
 function loadSavedSession(
   publicConfig: ConversationConfig,
   serviceManager: ServiceManager
-): PersistedState | null {
+): Partial<PersistedState> | null {
   // Load once per chat: loading can clear a stale session from storage.
   if (savedSessions.has(serviceManager)) {
     return savedSessions.get(serviceManager);
@@ -110,12 +111,12 @@ function loadSavedSession(
 }
 
 /** The saved session each chat loaded at boot. */
-const savedSessions = new WeakMap<object, PersistedState | null>();
+const savedSessions = new WeakMap<object, Partial<PersistedState> | null>();
 
 function readSavedSession(
   publicConfig: ConversationConfig,
   serviceManager: ServiceManager
-): PersistedState | null {
+): Partial<PersistedState> | null {
   const persistedStateConfig = publicConfig.persistedState;
   const externallyPersisted = Boolean(
     persistedStateConfig?.initialState || persistedStateConfig?.onStateChange

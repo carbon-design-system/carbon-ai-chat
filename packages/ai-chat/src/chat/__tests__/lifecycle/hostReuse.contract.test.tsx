@@ -243,6 +243,45 @@ describe('public host lifecycle', () => {
     }
   });
 
+  // @covers config.persistedState.initialState config.openChatByDefault
+  it('keeps its own state and view when a remount adopts it, and ignores that mount’s initialState and openChatByDefault', async () => {
+    const namespace = 'host-adopt-ignores-initial-state';
+    const first = await contractChat({
+      namespace,
+      messaging: { skipWelcome: true },
+      lifecycle: { reuseInstance: true },
+    });
+    let second: Awaited<ReturnType<typeof contractChat>>;
+    try {
+      await act(() =>
+        first.instance.messaging.addMessage(textResponse('Kept', 'kept'))
+      );
+      await act(async () => first.unmount());
+      second = await contractChat({
+        namespace,
+        openChatByDefault: true,
+        messaging: { skipWelcome: true },
+        lifecycle: { reuseInstance: true, onUnmount: 'destroy' },
+        persistedState: {
+          initialState: {
+            viewState: { launcher: false, mainWindow: true },
+            hasSentNonWelcomeMessage: false,
+          },
+        },
+      });
+      await pause();
+      const state = second.instance.state.get();
+      expect(state.viewState).toEqual({ launcher: true, mainWindow: false });
+      expect(state.hasSentNonWelcomeMessage).toBe(true);
+      expect(state.messages.map((message) => message.id)).toEqual(['kept']);
+    } finally {
+      await act(async () => {
+        first.unmount();
+        second?.unmount();
+      });
+    }
+  });
+
   it('keeps host-owned state silent on release and reports one clear after destroy stops notifications', async () => {
     const values: PersistableState[] = [];
     const order: string[] = [];

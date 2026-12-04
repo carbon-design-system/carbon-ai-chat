@@ -13,28 +13,27 @@
  * where the two shapes are mapped, so the emit and restore paths cannot drift apart.
  */
 
-import cloneDeep from 'lodash-es/cloneDeep.js';
-
 import { PersistableState } from '../../types/config/PersistedStateConfig';
 import { PersistedState } from '../../types/state/PersistedState';
 import { VERSION } from '../utils/environmentVariables';
-import { DEFAULT_PERSISTED_TO_BROWSER } from './reducerUtils';
 
 /**
- * Converts a consumer-provided {@link PersistableState} into the internal {@link PersistedState} used
- * to seed the store at boot. Fills the framework-internal bookkeeping the consumer does not manage:
- * stamps the current `version`, marks the session as restored (`wasLoadedFromBrowser`) so
- * `openChatByDefault` does not re-fire, and — mirroring the sessionStorage load path — never restores
- * an expanded launcher.
+ * Converts a host's {@link PersistableState}, whole or partial, into the saved
+ * value the store boots from. It keeps only the fields the host gave a value,
+ * so each half of the boot can tell a given field from one to fill, and stamps
+ * the current `version`. It marks the session as restored
+ * (`wasLoadedFromBrowser`), as the sessionStorage load path does.
  */
-function fromPersistableState(input: PersistableState): PersistedState {
-  return {
-    ...cloneDeep(DEFAULT_PERSISTED_TO_BROWSER),
-    ...input,
-    version: VERSION,
-    wasLoadedFromBrowser: true,
-    launcherIsExpanded: false,
-  };
+function fromPersistableState(
+  input: Partial<PersistableState>
+): Partial<PersistedState> {
+  const given: Partial<PersistedState> = {};
+  (Object.keys(input) as (keyof PersistableState)[]).forEach((key) => {
+    if (input[key] !== undefined) {
+      (given as Record<string, unknown>)[key] = input[key];
+    }
+  });
+  return { ...given, version: VERSION, wasLoadedFromBrowser: true };
 }
 
 /**

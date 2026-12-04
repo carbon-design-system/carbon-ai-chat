@@ -1,0 +1,38 @@
+/*
+ *  Copyright IBM Corp. 2026
+ *
+ *  This source code is licensed under the Apache-2.0 license found in the
+ *  LICENSE file in the root directory of this source tree.
+ *
+ *  @license
+ */
+
+/**
+ * Compiled under `strict: true` by sdkTypes.test.ts and never run. A host passes only the saved fields
+ * it wants to set; config and the chat's defaults fill the rest.
+ */
+
+import type {
+  ChatSDKPersistedStateConfig,
+  PersistableState,
+  PersistedHumanAgentState,
+  PublicConfig,
+} from '../../../src/aiChatEntry';
+
+export const partialInitialState: PublicConfig = {
+  persistedState: { initialState: { hasSentNonWelcomeMessage: true } },
+};
+
+export const emptyInitialState: PublicConfig = {
+  openChatByDefault: true,
+  persistedState: { initialState: {} },
+};
+
+export const savedValueRoundTrips = (
+  saved: PersistableState
+): PublicConfig => ({
+  persistedState: { initialState: saved },
+});
+
+export const partialAgentConnection: ChatSDKPersistedStateConfig<PersistedHumanAgentState> =
+  { initialState: { isConnected: true } };
