@@ -79,6 +79,10 @@ async function expectLiveReactChat(page: Page) {
     await page.evaluate(() => customElements.get('cds-aichat-react'))
   ).toBeUndefined();
 
+  // The restored welcome text renders after onAfterRender. Wait for it so its
+  // layout can't move the new content while the case clicks it.
+  await expect(page.getByText('Welcome', { exact: true })).toBeVisible();
+
   const instanceBefore = await page.evaluateHandle(
     () => window.hostCompatibility.reactInstance
   );
@@ -245,7 +249,7 @@ async function triggerSlot(page: Page, instanceKey: string, kind: SlotKind) {
   } else if (kind === 'request-footer' || kind === 'input-node') {
     await page.evaluate(
       (key) =>
-        window.hostCompatibility[key as 'reactInstance'].send({
+        window.hostCompatibility[key as 'reactInstance'].messaging.send({
           id: 'rich',
           input: {
             message_type: 'text',
@@ -267,7 +271,7 @@ async function triggerSlot(page: Page, instanceKey: string, kind: SlotKind) {
     // A chip makes the paragraph structured, so the plugin renders inline.
     await page.evaluate(
       (key) =>
-        window.hostCompatibility[key as 'reactInstance'].send({
+        window.hostCompatibility[key as 'reactInstance'].messaging.send({
           id: 'inline',
           input: {
             message_type: 'text',
@@ -356,15 +360,10 @@ for (const [surface, tag] of PROMPT_PART_ROWS) {
   });
 }
 
-test('layout.customProperties prompt-border styles the prompt container with the frame off', async ({
+test('the prompt-border token on the chat element styles the prompt container with the frame off', async ({
   page,
 }) => {
-  const layout = encodeURIComponent(
-    JSON.stringify({
-      showFrame: false,
-      customProperties: { 'prompt-border': '2px solid rgb(0, 0, 255)' },
-    })
-  );
+  const layout = encodeURIComponent(JSON.stringify({ showFrame: false }));
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto(
@@ -372,6 +371,12 @@ test('layout.customProperties prompt-border styles the prompt container with the
   );
   await expect(page.getByTestId(PageObjectId.INPUT)).toBeVisible({
     timeout: 20000,
+  });
+  expect((await readPromptBorder(page)).width).toBe('0px');
+
+  await page.addStyleTag({
+    content:
+      'cds-aichat-custom-element { --cds-aichat-prompt-border: 2px solid rgb(0, 0, 255); }',
   });
 
   await expect

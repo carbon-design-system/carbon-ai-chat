@@ -21,7 +21,7 @@ import { LitElement } from 'lit';
 import type { PropertyDeclaration, PropertyDeclarations } from 'lit';
 
 import { PublicConfig } from '../../types/config/PublicConfig';
-import { consoleWarn } from '../../chat/utils/miscUtils';
+import { consoleWarn } from '../../sdk/utils/miscUtils';
 import {
   FLATTENED_PUBLIC_CONFIG_FIELDS,
   resolveFlattenedConfig,
@@ -109,12 +109,12 @@ interface FlattenedConfigElement extends Partial<PublicConfig> {}
  * @attr hide-avatar
  * @attr history
  * @attr homescreen
- * @attr inject-carbon-theme
  * @attr input
  * @attr is-readonly
  * @attr keyboardshortcuts
  * @attr launcher
  * @attr layout
+ * @attr lifecycle
  * @attr locale
  * @attr messaging
  * @attr namespace

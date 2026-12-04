@@ -7,7 +7,7 @@ Workspace feature wrapped in a right-hand sliding sidebar — built on the shipp
 - Importing `@carbon/ai-chat/css/chat-sidebar-layout.css` for the base sidebar classes (`cds-aichat-sidebar`, `--closing`, `--closed`), then layering local `--expanded` / `--expanding` / `--contracting` modifiers on top.
 - Hosting `cds-aichat-custom-element` inside a fixed right-side sidebar that slides in/out based on `VIEW_CHANGE` / `VIEW_PRE_CHANGE` events.
 - Expanding the sidebar width when the workspace opens and contracting on close, coordinated with `WORKSPACE_PRE_OPEN` / `WORKSPACE_PRE_CLOSE` / `WORKSPACE_OPEN` / `WORKSPACE_CLOSE`.
-- Toggling chat visibility from an external header button via `instance.changeView(ViewType.LAUNCHER | ViewType.MAIN_WINDOW)`.
+- Toggling chat visibility from an external header button via `instance.changeView(ViewType.MAIN_WINDOW)` and `instance.changeView({ mainWindow: false })`.
 - Rendering `<outstanding-orders-card>` slots with a maximize-to-workspace action via the `renderUserDefinedResponse` callback.
 - Rendering one of four workspace views (inventory report/status, outstanding orders, SQL editor) in the `workspacePanelElement` slot.
 
@@ -39,7 +39,6 @@ Workspace feature wrapped in a right-hand sliding sidebar — built on the shipp
 | `BusEventType.WORKSPACE_CLOSE` | enum | Clears workspace data. |
 | `BusEventType.VIEW_CHANGE` | enum | Syncs sidebar open/closed state. |
 | `BusEventType.VIEW_PRE_CHANGE` | enum | Plays close animation before view transition. |
-| `ViewType.LAUNCHER` | enum | Launcher view target for `changeView`. |
 | `ViewType.MAIN_WINDOW` | enum | Main-window view target for `changeView`. |
 | `PanelType.WORKSPACE` | enum | Panel key for `customPanels.getPanel`. |
 | `CornersType.SQUARE` | enum | Layout corner style. |

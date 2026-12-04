@@ -90,13 +90,6 @@ function getSettings() {
     ...config,
     // The AI theme is off in the demo, even when a shared link turns it on.
     aiEnabled: false,
-    // Map legacy nested theme to top-level injectCarbonTheme; "inherit" => undefined
-    injectCarbonTheme:
-      config.injectCarbonTheme !== undefined
-        ? config.injectCarbonTheme
-        : config.theme?.injectCarbonTheme === 'inherit'
-          ? undefined
-          : config.theme?.injectCarbonTheme,
     messaging: {
       customSendMessage,
       ...config.messaging,

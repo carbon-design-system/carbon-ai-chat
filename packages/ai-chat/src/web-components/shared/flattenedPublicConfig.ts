@@ -86,10 +86,6 @@ export const FLATTENED_PUBLIC_CONFIG_FIELDS = [
     options: { type: Boolean, attribute: 'expose-service-manager-for-testing' },
   },
   {
-    name: 'injectCarbonTheme',
-    options: { type: String, attribute: 'inject-carbon-theme' },
-  },
-  {
     name: 'aiEnabled',
     options: { attribute: 'ai-enabled', converter: aiEnabledConverter },
     resolveManually: true,
@@ -140,6 +136,7 @@ export const FLATTENED_PUBLIC_CONFIG_FIELDS = [
   { name: 'strings', options: { type: Object } },
   { name: 'keyboardShortcuts', options: { type: Object } },
   { name: 'markdown', options: { attribute: false } },
+  { name: 'lifecycle', options: { type: Object } },
 ] as const satisfies readonly FlattenedConfigFieldEntry[];
 
 /**

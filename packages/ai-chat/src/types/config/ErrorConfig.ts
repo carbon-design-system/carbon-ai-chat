@@ -7,10 +7,13 @@
  *  @license
  */
 
+import type { ChatSDKErrorData } from './ChatSDKErrorData';
+
 /**
  * The different categories of errors that the system can record. These values are published for end user consumption.
  *
  * @category Config
+ * @category SDK
  */
 export enum OnErrorType {
   /**
@@ -29,8 +32,9 @@ export enum OnErrorType {
   RENDER = 'RENDER',
 
   /**
-   * This indicates a known error with the configuration for a service desk. Fired when a connect_to_agent
-   * response type is received, but none is configured.
+   * This indicates a known error in the chat's configuration. Fired when a connect_to_agent response type is
+   * received but no service desk is configured, and when a chat with {@link LifecycleConfig.reuseInstance} on
+   * doesn't start because another chat on the page holds its namespace.
    */
   INTEGRATION_ERROR = 'INTEGRATION_ERROR',
 
@@ -42,21 +46,12 @@ export enum OnErrorType {
 }
 
 /**
- * Fired when a serious error in the chat occurs.
+ * Fired when a serious error in the chat occurs. It extends {@link ChatSDKErrorData} with
+ * `catastrophicErrorType`, which only the prebuilt chat's error panel uses.
  *
  * @category Config
  */
-export interface OnErrorData {
-  /**
-   * The type of error that occurred.
-   */
-  errorType: OnErrorType;
-
-  /**
-   * A message associated with the error.
-   */
-  message: string;
-
+export interface OnErrorData extends ChatSDKErrorData {
   /**
    * An extra blob of data associated with the error. This may be a stack trace for thrown errors. For a
    * {@link OnErrorType.RENDER} report about an upserted item the chat can't draw, it names the item and the fields

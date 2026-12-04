@@ -40,6 +40,7 @@ import './demo-keyboard-shortcut-switcher';
 import '@carbon/web-components/es/components/button/index.js';
 import './demo-chat-avatar-switcher';
 import './demo-markdown-custom-renderers-switcher';
+import './demo-lifecycle-switcher';
 
 const { defaultConfig, defaultSettings } = getSettings();
 
@@ -84,10 +85,10 @@ export class DemoBody extends LitElement {
     demo-version-switcher,
     demo-page-theme-switcher,
     demo-layout-switcher,
-    demo-theme-switcher,
     demo-homescreen-switcher,
     demo-writeable-elements-switcher,
     demo-markdown-custom-renderers-switcher,
+    demo-lifecycle-switcher,
     demo-direction-switcher,
     demo-upsert-message-switcher,
     demo-chat-version-switcher {
@@ -608,20 +609,18 @@ export class DemoBody extends LitElement {
                       <demo-markdown-custom-renderers-switcher
                         .settings=${this.settings}></demo-markdown-custom-renderers-switcher>
                     </div>
-                  </cds-accordion-item>
-                  <cds-accordion-item title="Chat Configuration">
                     <div
                       class="config-section"
                       role="group"
-                      aria-labelledby="carbon-theme-heading">
-                      <div
-                        class="config-section__title"
-                        id="carbon-theme-heading">
-                        Carbon Theme
+                      aria-labelledby="lifecycle-heading">
+                      <div class="config-section__title" id="lifecycle-heading">
+                        Lifecycle
                       </div>
-                      <demo-theme-switcher
-                        .config=${this.config}></demo-theme-switcher>
+                      <demo-lifecycle-switcher
+                        .config=${this.config}></demo-lifecycle-switcher>
                     </div>
+                  </cds-accordion-item>
+                  <cds-accordion-item title="Chat Configuration">
                     <div
                       class="config-section"
                       role="group"
