@@ -304,11 +304,10 @@ const conversationReadGaps: ConversationReadGap[] = [
   },
   {
     // Hands the instance builder, which wraps the custom panel read above, to
-    // createChatSDK, and builds an adopting mount its own; both go when that
-    // read does.
+    // createChatSDK; it goes when that read does.
     file: 'src/chat/utils/chatBoot.ts',
     read: 'createPrebuiltInstance()',
-    count: 2,
+    count: 1,
     owner: '#2824',
   },
   {
