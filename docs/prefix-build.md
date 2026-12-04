@@ -8,7 +8,7 @@ Use these commands to isolate a full chat tree or multiple package versions on o
 
 ## 2.0 removes the fixed-prefix exports
 
-Both chat packages no longer publish `es-custom`. Old root and deep imports fail with `ERR_PACKAGE_PATH_NOT_EXPORTED`. Generate a build with the commands below and import its files. [#1886](https://github.com/carbon-design-system/carbon-ai-chat/issues/1886) tracks the migration guide, Angular guidance, and consumer rollout.
+Both chat packages no longer publish `es-custom`. Old root and deep imports fail with `ERR_PACKAGE_PATH_NOT_EXPORTED`. Generate a build with the commands below and import its files. The [components 2.0 migration guide](../packages/ai-chat-components/docs/guides/v2-migration.md#the-es-custom-build-is-removed) shows how to move off `es-custom`.
 
 ## For chat
 
@@ -55,4 +55,4 @@ Each layer keeps its filenames. Types sit beside JavaScript, and manifests sit a
 
 Install compatible external dependencies directly in the project that contains the output. This matters with nested installs, including pnpm, where a dependency available inside an installed package may be unavailable from the generated files. The command checks package visibility before replacing the output. If a copied import loses access to a package, the error names the package and its installed source version. Install that version directly, then rerun the command. Your bundler still selects package exports and checks the imported API against your chosen versions.
 
-The implementation copies [Carbon's alpha.3 generator](https://github.com/carbon-design-system/carbon/blob/659c96584a68027d391458b4d9c3dac479e1e357/packages/web-components/bin/create-prefixed-build.js). Local adapters preserve file references and redirect imports across the generated layers. [Consumer migration guidance](https://github.com/carbon-design-system/carbon-ai-chat/issues/1886) remains a separate task.
+The implementation copies [Carbon's alpha.3 generator](https://github.com/carbon-design-system/carbon/blob/659c96584a68027d391458b4d9c3dac479e1e357/packages/web-components/bin/create-prefixed-build.js). Local adapters preserve file references and redirect imports across the generated layers.
