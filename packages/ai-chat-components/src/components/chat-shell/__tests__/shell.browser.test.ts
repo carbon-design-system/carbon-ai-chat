@@ -7,9 +7,11 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { html, fixture, expect } from '@open-wc/testing';
+import { html, fixture, expect, oneEvent } from '@open-wc/testing';
 import '../index.js';
 import CDSAIChatShell from '../src/shell.js';
+import type CDSAIChatPanel from '../src/panel.js';
+import { emulateMedia } from '../../../__tests__/browser/input.js';
 
 const nextFrame = (frames = 1) =>
   new Promise<void>((resolve) => {
@@ -1099,4 +1101,124 @@ describe('cds-aichat-shell', function () {
       expect(inputAndMessages!.classList.contains('at-max-width')).to.be.true;
     });
   });
+});
+
+describe('cds-aichat-shell panel announcements', () => {
+  const modes = [
+    { name: 'with animations', reducedMotion: 'no-preference' },
+    { name: 'under reduced motion', reducedMotion: 'reduce' },
+  ] as const;
+
+  for (const mode of modes) {
+    describe(mode.name, () => {
+      let shell: CDSAIChatShell;
+      let lower: CDSAIChatPanel;
+      let named: CDSAIChatPanel;
+      let cover: CDSAIChatPanel;
+      let spoken: string[];
+
+      beforeEach(async () => {
+        await emulateMedia({ reducedMotion: mode.reducedMotion });
+        shell = await fixture<CDSAIChatShell>(html`
+          <cds-aichat-shell style="width: 400px; height: 500px; display: block">
+            <div slot="messages"><button>Open panel</button></div>
+            <div slot="panels">
+              <cds-aichat-panel
+                panel-aria-label="Lower panel"
+                animation-on-open="fade-in"
+                animation-on-close="fade-out"
+                ><button slot="body">Lower action</button></cds-aichat-panel
+              >
+              <cds-aichat-panel
+                priority="5"
+                panel-aria-label="Unused label"
+                animation-on-open="fade-in"
+                animation-on-close="fade-out"
+                ><div slot="header" id="named-title">Sources</div>
+                <button slot="body">Named action</button></cds-aichat-panel
+              >
+              <cds-aichat-panel
+                priority="10"
+                panel-aria-label="Cover"
+                animation-on-open="fade-in"
+                animation-on-close="fade-out"
+                ><button slot="body">Cover action</button></cds-aichat-panel
+              >
+            </div>
+          </cds-aichat-shell>
+        `);
+        [lower, named, cover] = Array.from(
+          shell.querySelectorAll<CDSAIChatPanel>('cds-aichat-panel')
+        );
+        named.panelAriaLabelledbyElements = [
+          named.querySelector('#named-title')!,
+        ];
+        spoken = [];
+        shell.shadowRoot!.querySelectorAll('[aria-live]').forEach((region) => {
+          new MutationObserver(() => {
+            const text = region.textContent?.trim();
+            if (text) {
+              spoken.push(text);
+            }
+          }).observe(region, {
+            childList: true,
+            characterData: true,
+            subtree: true,
+          });
+        });
+        await nextFrame(2);
+      });
+
+      afterEach(() => emulateMedia({ reducedMotion: null }));
+
+      /** Sets `open`, waits for the event it ends with, then the announcer's debounce. */
+      async function toggle(panel: CDSAIChatPanel, open: boolean) {
+        const done = oneEvent(panel, open ? 'openend' : 'closeend');
+        panel.open = open;
+        await done;
+        return said();
+      }
+
+      /** Closes the cover, waits for `shown` to show again, then the debounce. */
+      async function uncover(shown: CDSAIChatPanel) {
+        const done = oneEvent(shown, 'openend');
+        cover.open = false;
+        await done;
+        return said();
+      }
+
+      async function said() {
+        await new Promise((resolve) => setTimeout(resolve, 400));
+        return spoken.splice(0).join(' ');
+      }
+
+      it('announces a cover as opened only, and a real close as closed', async () => {
+        expect(await toggle(lower, true)).to.equal('Panel opened');
+        expect(await toggle(cover, true)).to.equal('Panel opened');
+        expect(await uncover(lower)).not.to.contain('Panel opened');
+        expect(await toggle(lower, false)).to.equal('Panel closed');
+      });
+
+      it('names a panel that shows again by its label', async () => {
+        await toggle(lower, true);
+        await toggle(cover, true);
+        expect(await uncover(lower)).to.equal('Panel closed Lower panel shown');
+      });
+
+      it('names a panel that shows again by its labelling elements', async () => {
+        await toggle(named, true);
+        await toggle(cover, true);
+        expect(await uncover(named)).to.equal('Panel closed Sources shown');
+      });
+
+      it('formats the shown announcement with the function it is given', async () => {
+        shell.formatPanelShownAnnouncement = (name) => `${name} visible`;
+        await toggle(lower, true);
+        await toggle(cover, true);
+        expect(await uncover(lower)).to.equal(
+          'Panel closed Lower panel visible'
+        );
+      });
+    });
+  }
 });
