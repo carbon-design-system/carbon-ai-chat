@@ -9,8 +9,9 @@
 
 import '../../aichat-shell/index.js';
 
-import { html, fixture, expect } from '@open-wc/testing';
+import { html, fixture, expect, waitUntil } from '@open-wc/testing';
 import CDSAIChatPanel from '../src/panel.js';
+import { emulateMedia } from '../../../__tests__/browser/input.js';
 
 describe('cds-aichat-panel', function () {
   // ========== Basic Rendering Tests ==========
@@ -67,6 +68,32 @@ describe('cds-aichat-panel', function () {
       el.fullWidth = false;
       await el.updateComplete;
       expect(dialog.hasAttribute('aria-modal')).to.be.false;
+    });
+  });
+
+  describe('accessible name by element', () => {
+    it('points the dialog at elements outside its shadow root', async () => {
+      const container = await fixture<HTMLDivElement>(
+        html`<div>
+          <div id="title">Service unavailable</div>
+          <cds-aichat-panel
+            open
+            panel-aria-label="Error panel"></cds-aichat-panel>
+        </div>`
+      );
+      const el = container.querySelector<CDSAIChatPanel>('cds-aichat-panel')!;
+      const title = container.querySelector('#title')!;
+      el.panelAriaLabelledbyElements = [title];
+      await el.updateComplete;
+      const dialog = el.shadowRoot!.querySelector(
+        '[role="dialog"]'
+      ) as Element & {
+        ariaLabelledByElements?: Element[] | null;
+      };
+      expect(dialog.ariaLabelledByElements).to.deep.equal([title]);
+      el.panelAriaLabelledbyElements = undefined;
+      await el.updateComplete;
+      expect(dialog.ariaLabelledByElements ?? null).to.equal(null);
     });
   });
 
@@ -417,6 +444,57 @@ describe('cds-aichat-panel', function () {
       el.inert = false;
       await el.updateComplete;
       expect(isReactivation).to.be.true;
+    });
+
+    describe('opened beneath a cover', () => {
+      afterEach(() => emulateMedia({ reducedMotion: null }));
+
+      // The shell makes a panel inert from its openstart when a higher panel
+      // is active; this listener stands in for it.
+      async function openBeneathCover(animationOnOpen?: string) {
+        const el = await fixture<CDSAIChatPanel>(
+          html`<cds-aichat-panel></cds-aichat-panel>`
+        );
+        el.animationOnOpen = animationOnOpen;
+        const events: string[] = [];
+        for (const type of ['openstart', 'openend', 'closestart', 'closeend']) {
+          el.addEventListener(type, (event) => {
+            const detail = (event as CustomEvent).detail;
+            events.push(detail ? `${type}:${detail.isReactivation}` : type);
+          });
+        }
+        const cover = () => {
+          el.inert = true;
+        };
+        el.addEventListener('openstart', cover, { once: true });
+        el.open = true;
+        await el.updateComplete;
+        await waitUntil(() => events.includes('closeend'));
+        const beforeShow = events.splice(0);
+        el.inert = false;
+        await el.updateComplete;
+        await waitUntil(() => events.some((e) => e.startsWith('openend')));
+        return { beforeShow, onShow: events };
+      }
+
+      const expected = {
+        beforeShow: ['openstart', 'closestart', 'closeend'],
+        onShow: ['openstart', 'openend:false'],
+      };
+
+      it('fires openend only on its first showing, with an open animation', async () => {
+        await emulateMedia({ reducedMotion: 'no-preference' });
+        expect(await openBeneathCover('fade-in')).to.deep.equal(expected);
+      });
+
+      it('fires the same events under reduced motion', async () => {
+        await emulateMedia({ reducedMotion: 'reduce' });
+        expect(await openBeneathCover('fade-in')).to.deep.equal(expected);
+      });
+
+      it('fires the same events with no open animation', async () => {
+        expect(await openBeneathCover()).to.deep.equal(expected);
+      });
     });
 
     it('should emit openstart event when opening', async () => {

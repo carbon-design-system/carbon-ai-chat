@@ -218,9 +218,11 @@ describe('native panel composition', () => {
       BusEventType.CUSTOM_PANEL_OPEN,
     ]);
     expect(f.callbacks.onPanelOpenEnd).toHaveBeenCalledTimes(1);
+    // The custom panel's content commits in the update that opens the error
+    // panel, so it opens beneath the cover and this is its first showing.
     expect(
       f.callbacks.onPanelOpenEnd.mock.calls[0][0].detail.isReactivation
-    ).toBe(true);
+    ).toBe(false);
   });
 
   it('keeps response panel content while a cover hides it and clears it on a real close', async () => {
