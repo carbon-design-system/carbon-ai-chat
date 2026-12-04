@@ -33,6 +33,7 @@ import {
   RenderCustomRequestFooter,
   ServiceDesk,
   ServiceDeskFactoryParameters,
+  TypeAndHandler,
 } from '@carbon/ai-chat';
 import { AISkeletonPlaceholder } from '@carbon/react';
 import React, {
@@ -345,82 +346,90 @@ function DemoApp({ config, settings, onChatInstanceReady }: AppProps) {
     };
   }, [allWriteableElements, showSlots, config.homescreen]);
 
+  // The handlers the last mount added. A chat with reuse on keeps them
+  // through a remount, so onBeforeRender removes them before it adds them again.
+  const addedHandlers = useRef<TypeAndHandler[]>([]);
+
   const onBeforeRender = (instance: ChatInstance) => {
     setInstance(instance);
     // Notify parent component that instance is ready
     onChatInstanceReady?.(instance);
 
-    // Here we are registering an event listener for if someone clicks on a button that throws
-    // a client side event.
-    instance.on({
-      type: BusEventType.MESSAGE_ITEM_CUSTOM,
-      handler: customButtonHandler,
-    });
-
-    // here we add a handler to the workspace pre open and open events
-    instance.on({
-      type: BusEventType.WORKSPACE_PRE_OPEN,
-      handler: (event: BusEvent) => {
-        const { data } = event as BusEventWorkspacePreOpen;
-        console.log(
-          data,
-          'This event can be used to load additional resources into the workspace while displaying a manual loading state. in your writeableElement'
-        );
-        // Expand sidebar when workspace is opening (only in sidebar layout)
-        if (isSidebarLayout) {
-          console.log('Expanding sidebar - workspace opening');
-          setWorkspaceAnimating('expanding');
-          setWorkspaceExpanded(true);
-        }
+    instance.off(addedHandlers.current);
+    addedHandlers.current = [
+      // Here we are registering an event listener for if someone clicks on a button that throws
+      // a client side event.
+      {
+        type: BusEventType.MESSAGE_ITEM_CUSTOM,
+        handler: customButtonHandler,
       },
-    });
 
-    instance.on({
-      type: BusEventType.WORKSPACE_OPEN,
-      handler: customWorkspaceOpenHandler,
-    });
-
-    // Listen for workspace pre-close to contract the sidebar
-    instance.on({
-      type: BusEventType.WORKSPACE_PRE_CLOSE,
-      handler: () => {
-        // Contract sidebar when workspace is closing (only in sidebar layout)
-        if (isSidebarLayout) {
-          console.log('Contracting sidebar - workspace closing');
-          setWorkspaceAnimating('contracting');
-          setWorkspaceExpanded(false);
-        }
-      },
-    });
-
-    instance.on({
-      type: BusEventType.HISTORY_PANEL_NEW_CHAT,
-      handler: () => window.alert('Creating new chat from header menu'),
-    });
-
-    // Handle feedback event.
-    instance.on({ type: BusEventType.FEEDBACK, handler: feedbackHandler });
-
-    // With the slots shown, replies get a footer slot before the chat reads them: live ones on pre:receive, restored
-    // ones on history:begin, which never passes through pre:receive.
-    instance.on({
-      type: BusEventType.PRE_RECEIVE,
-      handler: (event: BusEvent) => {
-        if (showSlotsRef.current) {
-          addCustomFooterSlots((event as BusEventPreReceive).data);
-        }
-      },
-    });
-    instance.on({
-      type: BusEventType.HISTORY_BEGIN,
-      handler: (event: BusEvent) => {
-        if (showSlotsRef.current) {
-          (event as BusEventHistoryBegin).messages.forEach(
-            addCustomFooterSlots
+      // here we add a handler to the workspace pre open and open events
+      {
+        type: BusEventType.WORKSPACE_PRE_OPEN,
+        handler: (event: BusEvent) => {
+          const { data } = event as BusEventWorkspacePreOpen;
+          console.log(
+            data,
+            'This event can be used to load additional resources into the workspace while displaying a manual loading state. in your writeableElement'
           );
-        }
+          // Expand sidebar when workspace is opening (only in sidebar layout)
+          if (isSidebarLayout) {
+            console.log('Expanding sidebar - workspace opening');
+            setWorkspaceAnimating('expanding');
+            setWorkspaceExpanded(true);
+          }
+        },
       },
-    });
+
+      {
+        type: BusEventType.WORKSPACE_OPEN,
+        handler: customWorkspaceOpenHandler,
+      },
+
+      // Listen for workspace pre-close to contract the sidebar
+      {
+        type: BusEventType.WORKSPACE_PRE_CLOSE,
+        handler: () => {
+          // Contract sidebar when workspace is closing (only in sidebar layout)
+          if (isSidebarLayout) {
+            console.log('Contracting sidebar - workspace closing');
+            setWorkspaceAnimating('contracting');
+            setWorkspaceExpanded(false);
+          }
+        },
+      },
+
+      {
+        type: BusEventType.HISTORY_PANEL_NEW_CHAT,
+        handler: () => window.alert('Creating new chat from header menu'),
+      },
+
+      // Handle feedback event.
+      { type: BusEventType.FEEDBACK, handler: feedbackHandler },
+
+      // With the slots shown, replies get a footer slot before the chat reads them: live ones on pre:receive, restored
+      // ones on history:begin, which never passes through pre:receive.
+      {
+        type: BusEventType.PRE_RECEIVE,
+        handler: (event: BusEvent) => {
+          if (showSlotsRef.current) {
+            addCustomFooterSlots((event as BusEventPreReceive).data);
+          }
+        },
+      },
+      {
+        type: BusEventType.HISTORY_BEGIN,
+        handler: (event: BusEvent) => {
+          if (showSlotsRef.current) {
+            (event as BusEventHistoryBegin).messages.forEach(
+              addCustomFooterSlots
+            );
+          }
+        },
+      },
+    ];
+    instance.on(addedHandlers.current);
   };
 
   /**
