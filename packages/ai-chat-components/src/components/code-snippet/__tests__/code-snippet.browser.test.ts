@@ -12,6 +12,14 @@ import '../index.js';
 import CDSAIChatCodeSnippet from '../src/code-snippet.js';
 
 describe('code-snippet', function () {
+  it('renders the host as a block', async () => {
+    const el = await fixture<CDSAIChatCodeSnippet>(
+      html`<cds-aichat-code-snippet
+        code="const x = 1;"></cds-aichat-code-snippet>`
+    );
+    expect(getComputedStyle(el).display).to.equal('block');
+  });
+
   it('should render cds-aichat-code-snippet with copy button in toolbar by default', async () => {
     const el = await fixture<CDSAIChatCodeSnippet>(
       html`<cds-aichat-code-snippet
