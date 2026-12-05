@@ -242,10 +242,8 @@ const viewReducers: Record<string, ViewReducer> = {
     action: { panelState: CatastrophicErrorPanelState }
   ): ViewPartitionState => ({
     ...state,
-    catastrophicErrorPanelState: {
-      ...state.catastrophicErrorPanelState,
-      ...action.panelState,
-    },
+    // Each call replaces the last; an omitted field takes its default.
+    catastrophicErrorPanelState: { ...action.panelState },
   }),
 
   [SET_VIEW_STATE]: (

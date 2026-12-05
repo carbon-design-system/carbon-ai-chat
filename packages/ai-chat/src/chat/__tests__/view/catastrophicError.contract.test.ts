@@ -167,8 +167,7 @@ describe('updateCatastrophicErrorPanel', () => {
     });
   });
 
-  // MAIN-NOTES M50 (2.0.0): updates merge fields rather than replacing state.
-  it('keeps omitted title and retry settings while updating the body, including after reopening', async () => {
+  it('uses the defaults for a title, body, and Retry setting the next call omits, including after reopening', async () => {
     const instance = await openChat({ assistantName: 'Contract bot' });
     await update(instance, {
       isOpen: true,
@@ -182,29 +181,27 @@ describe('updateCatastrophicErrorPanel', () => {
     expect(retryCount()).toBe(0);
     await update(instance, { isOpen: true, bodyText: 'Contract next body' });
     await waitFor(() =>
-      expect(panelText()).toContain('Contract first title Contract next body')
+      expect(panelText()).toContain('Contract went wrong Contract next body')
     );
-    expect(panelText()).not.toContain('Contract first body');
-    expect(retryCount()).toBe(0);
+    expect(panelText()).not.toContain('Contract first');
+    await waitFor(() => expect(retryCount()).toBe(1));
     await update(instance, { isOpen: false });
     await waitFor(() => expect(panelCount()).toBe(0));
     await update(instance, { isOpen: true });
-    await waitFor(() =>
-      expect(panelText()).toContain('Contract first title Contract next body')
-    );
-    expect(panelText()).not.toContain(DEFAULT_TEXT);
-    expect(retryCount()).toBe(0);
+    await waitFor(() => expect(panelText()).toContain(DEFAULT_TEXT));
+    expect(panelText()).not.toContain('Contract next body');
+    expect(retryCount()).toBe(1);
   });
 
-  it('keeps Retry hidden when omitted and shows it when explicitly false', async () => {
+  it('shows Retry when the next call omits hideRetryButton, and hides it when that call sets it', async () => {
     const instance = await openChat();
     await update(instance, { isOpen: true, hideRetryButton: true });
     await waitFor(() => expect(panelCount()).toBe(1));
     expect(retryCount()).toBe(0);
     await update(instance, { isOpen: true });
-    expect(retryCount()).toBe(0);
-    await update(instance, { isOpen: true, hideRetryButton: false });
     await waitFor(() => expect(retryCount()).toBe(1));
+    await update(instance, { isOpen: true, hideRetryButton: true });
+    await waitFor(() => expect(retryCount()).toBe(0));
   });
 
   it('shows a retry button inside the dialog, and none with hideRetryButton', async () => {
