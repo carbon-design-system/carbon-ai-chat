@@ -10,7 +10,10 @@
 import cx from 'classnames';
 import type { JSONContent } from '@tiptap/core';
 
-import type { ChatMountState } from '../services/chatMountState';
+import type {
+  AppWindowHandle,
+  ChatMountState,
+} from '../services/chatMountState';
 
 import type { AppState, PendingUpload } from '../../types/state/AppState';
 
@@ -286,7 +289,7 @@ export class ShellLifecycle {
   private readonly window: WindowOpenState;
   readonly panelCallbacks: PanelCompositionCallbacks;
   readonly mainWindow: MainWindowFunctions;
-  private readonly appWindow: { requestFocus: () => boolean };
+  private readonly appWindow: AppWindowHandle;
 
   constructor(
     readonly viewState: ChatMountState,
@@ -314,21 +317,30 @@ export class ShellLifecycle {
       getMessagesScrollBottom: () =>
         this.getMessages()?.getContainerScrollBottom() ?? 0,
     };
-    this.appWindow = {
-      requestFocus: () => {
+    const whenMainWindowOpen =
+      <T>(request: () => T, closed: T) =>
+      (): T => {
         try {
-          return (
+          if (
             chatStore(manager).getState().view.persistedToBrowserStorage
-              .viewState.mainWindow && this.requestFocus()
-          );
+              .viewState.mainWindow
+          ) {
+            return request();
+          }
         } catch (error) {
           consoleError('An error occurred in App.requestFocus', error);
-          return false;
         }
-      },
+        return closed;
+      };
+    this.appWindow = {
+      requestFocus: whenMainWindowOpen(() => this.requestFocus(), false),
+      requestAutomaticFocus: whenMainWindowOpen(
+        () => this.requestAutomaticFocus(),
+        undefined
+      ),
     };
     this.panelCallbacks = {
-      ...createPanelCallbacks(this.requestFocus),
+      ...createPanelCallbacks(this.requestAutomaticFocus),
       onClose: this.inputCallbacks.onClose,
       onRestart: this.inputCallbacks.onRestart,
       onToggleHomeScreen: this.inputCallbacks.onToggleHomeScreen,
@@ -468,9 +480,22 @@ export class ShellLifecycle {
         state.view.persistedToBrowserStorage.viewState.mainWindow,
       isHydrated: state.isHydrated,
       useCustomHostElement: Boolean(this.options?.hostElement),
+      initialViewChangeComplete: state.view.initialViewChangeComplete,
+      takeFocusOnPageLoad:
+        state.config.public.shouldTakeFocusIfOpensAutomatically ?? true,
       requestFocus: this.requestReadyFocus,
     };
   }
+
+  /**
+   * Moves focus for an automatic change, such as a panel opening. Skipped
+   * during the page-load open when the host turned that focus off.
+   */
+  readonly requestAutomaticFocus = () => {
+    if (this.window.allowsAutomaticFocus()) {
+      this.requestFocus();
+    }
+  };
 
   /**
    * The home screen's Return to conversation. Its button leaves with the home
@@ -502,8 +527,6 @@ export class ShellLifecycle {
       name: Parameters<NonNullable<typeof panels>['requestPanelFocus']>[0]
     ) => ({ requestFocus: () => panels?.requestPanelFocus(name) ?? false });
     return focusTargets({
-      shouldAutoFocus:
-        state.config.public.shouldTakeFocusIfOpensAutomatically ?? true,
       showDisclaimer: derived.showDisclaimer,
       iFramePanelIsOpen: state.view.iFramePanelState.isOpen,
       viewSourcePanelIsOpen: state.view.viewSourcePanelState.isOpen,

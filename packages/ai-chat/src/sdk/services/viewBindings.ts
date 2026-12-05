@@ -25,7 +25,10 @@ import type {
  * that #2706 later turns into a view reaction.
  */
 interface HumanAgentPresentationPort {
-  /** Moves focus into the chat after an agent chat starts or ends. */
+  /**
+   * Moves focus into the chat as an agent chat reconnects. Skipped during the
+   * page-load open when the host turned that focus off.
+   */
   requestFocus(): void;
   /** Reads a file upload's result to screen readers. */
   announce?(message: PortAnnouncement): void;

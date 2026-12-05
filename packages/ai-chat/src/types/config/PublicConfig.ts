@@ -133,9 +133,9 @@ export interface PublicConfig extends Omit<
   serviceDesk?: ServiceDeskPublicConfig;
 
   /**
-   * Whether the chat's shared focus manager can move focus. Defaults to true.
-   * In 1.x, false blocks automatic transitions, focus after {@link ChatInstance.changeView}, and
-   * {@link ChatInstance.requestFocus}. A blocked focus request returns false. Direct user focus is unaffected.
+   * Whether the chat takes focus when it opens on page load, from `openChatByDefault` or a restored session.
+   * Defaults to true. False leaves focus where it is until the page-load open settles. Later opens, panels, and
+   * {@link ChatInstance.requestFocus} move focus as usual.
    */
   shouldTakeFocusIfOpensAutomatically?: boolean;
 

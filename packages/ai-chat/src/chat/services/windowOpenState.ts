@@ -13,6 +13,16 @@ export interface WindowOpenStateOptions {
   viewStateMainWindow: boolean;
   isHydrated: boolean;
   useCustomHostElement: boolean;
+  /**
+   * False until the mount's first view change finishes. A window open by then
+   * is the page-load open.
+   */
+  initialViewChangeComplete: boolean;
+  /**
+   * Whether the page-load open may take focus
+   * (`shouldTakeFocusIfOpensAutomatically`).
+   */
+  takeFocusOnPageLoad: boolean;
   requestFocus: () => void;
 }
 
@@ -33,6 +43,10 @@ export class WindowOpenState {
   private closeElement: HTMLElement | null = null;
   private closeTimeout: ReturnType<typeof setTimeout> | null = null;
   private focusFrame: number | null = null;
+  // The shell mounts once per mount, sometimes after the boot has opened and
+  // hydrated the window, so page load starts here rather than at the first
+  // open.
+  private isPageLoad = true;
 
   constructor(
     private options: WindowOpenStateOptions,
@@ -46,6 +60,22 @@ export class WindowOpenState {
   }
 
   getSnapshot = (): WindowOpenStateSnapshot => this.snapshot;
+
+  /**
+   * Whether an automatic change, such as the window or a panel opening, may
+   * move focus. Not during the page-load open when the host turned that focus
+   * off.
+   */
+  allowsAutomaticFocus(): boolean {
+    return !this.isPageLoad || this.options.takeFocusOnPageLoad;
+  }
+
+  /** Requests focus for an automatic change, through {@link allowsAutomaticFocus}. */
+  requestAutomaticFocus = (): void => {
+    if (this.allowsAutomaticFocus()) {
+      this.options.requestFocus();
+    }
+  };
 
   subscribe = (listener: () => void): (() => void) => {
     this.listeners.add(listener);
@@ -73,7 +103,8 @@ export class WindowOpenState {
       const frame = requestAnimationFrame(() => {
         if (this.focusFrame === frame && this.connected) {
           this.focusFrame = null;
-          this.options.requestFocus();
+          this.requestAutomaticFocus();
+          this.settlePageLoad();
         }
       });
       this.focusFrame = frame;
@@ -84,11 +115,12 @@ export class WindowOpenState {
       this.cancelClose();
       this.setSnapshot({ open: true, closing: false });
       if (opening) {
-        options.requestFocus();
+        this.requestAutomaticFocus();
       }
     } else if (this.snapshot.open && this.closeTimeout === null) {
       this.close();
     }
+    this.settlePageLoad();
   }
 
   setIsHydrationAnimationComplete = (value: boolean): void => {
@@ -133,7 +165,23 @@ export class WindowOpenState {
       this.finishClose,
       CLOSE_ANIMATION_TIMEOUT_MS
     );
-    this.options.requestFocus();
+    this.requestAutomaticFocus();
+  }
+
+  /**
+   * Ends the page-load open after its last automatic focus request: the
+   * window is closed, or it is hydrated with no focus frame pending.
+   */
+  private settlePageLoad(): void {
+    const { initialViewChangeComplete, isHydrated, viewStateMainWindow } =
+      this.options;
+    if (
+      initialViewChangeComplete &&
+      this.focusFrame === null &&
+      (isHydrated || !viewStateMainWindow)
+    ) {
+      this.isPageLoad = false;
+    }
   }
 
   private finishClose = (): void => {

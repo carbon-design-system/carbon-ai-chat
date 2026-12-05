@@ -11,6 +11,7 @@ import { act, waitFor } from '@testing-library/react';
 
 import {
   BusEventType,
+  type BusEventViewPreChange,
   ChatInstance,
   KeyboardShortcuts,
   PageObjectId,
@@ -81,37 +82,51 @@ describe('shouldTakeFocusIfOpensAutomatically', () => {
     await waitFor(() => expect(focusIsInInput()).toBe(true));
   });
 
-  // MAIN-NOTES M55 (2.0.0): false blocks the shared focus manager in 1.x.
-  it('leaves focus outside on a changeView open when false', async () => {
-    const { instance } = await contractChat({
+  it('leaves focus outside when false and the host opens the main window during boot', async () => {
+    const button = focusHostButton();
+    await contractChat({
       messaging: { skipWelcome: true },
       shouldTakeFocusIfOpensAutomatically: false,
+      onBeforeRender: (instance) => {
+        instance.once({
+          type: BusEventType.VIEW_PRE_CHANGE,
+          handler: (event: BusEventViewPreChange) => {
+            event.newViewState.mainWindow = true;
+          },
+        });
+      },
     });
-    const button = focusHostButton();
-    await changeView(instance, ViewType.MAIN_WINDOW);
     await pause(100);
     expect(deepActiveElement()).toBe(button);
     expect(focusIsInInput()).toBe(false);
   });
 
-  it('returns false and leaves focus outside on requestFocus when false', async () => {
+  it('moves focus into the input on a changeView open after page load when false', async () => {
+    const { instance } = await contractChat({
+      messaging: { skipWelcome: true },
+      shouldTakeFocusIfOpensAutomatically: false,
+    });
+    focusHostButton();
+    await changeView(instance, ViewType.MAIN_WINDOW);
+    await waitFor(() => expect(focusIsInInput()).toBe(true));
+  });
+
+  it('moves focus into the input on requestFocus when false', async () => {
     const { instance } = await contractChat({
       messaging: { skipWelcome: true },
       shouldTakeFocusIfOpensAutomatically: false,
     });
     await changeView(instance, ViewType.MAIN_WINDOW);
-    const button = focusHostButton();
+    focusHostButton();
     let result: boolean | void;
     await act(async () => {
       result = instance.requestFocus();
     });
-    expect(result).toBe(false);
-    await pause(100);
-    expect(deepActiveElement()).toBe(button);
-    expect(focusIsInInput()).toBe(false);
+    expect(result).toBe(true);
+    await waitFor(() => expect(focusIsInInput()).toBe(true));
   });
 
-  it('keeps requestFocus blocked after the chat opens by default when false', async () => {
+  it('lets requestFocus move focus after the chat opens by default when false', async () => {
     const { instance } = await contractChat({
       messaging: { skipWelcome: true },
       openChatByDefault: true,
@@ -124,13 +139,25 @@ describe('shouldTakeFocusIfOpensAutomatically', () => {
     await act(async () => {
       result = instance.requestFocus();
     });
-    expect(result).toBe(false);
+    expect(result).toBe(true);
+    await waitFor(() => expect(focusIsInInput()).toBe(true));
+  });
+
+  it('leaves focus outside the chat when false and the welcome request is sent at page load', async () => {
+    const button = focusHostButton();
+    const { instance } = await contractChat({
+      openChatByDefault: true,
+      shouldTakeFocusIfOpensAutomatically: false,
+    });
+    await waitFor(() =>
+      expect(instance.state.get().isHydratingCounter).toBe(0)
+    );
     await pause(100);
     expect(deepActiveElement()).toBe(button);
     expect(focusIsInInput()).toBe(false);
   });
 
-  it('leaves outside focus in place when a custom panel opens and closes with the flag false', async () => {
+  it('moves focus into a custom panel that opens after page load with the flag false, and back on close', async () => {
     const { instance } = await contractChat({
       messaging: { skipWelcome: true },
       openChatByDefault: true,
@@ -150,20 +177,21 @@ describe('shouldTakeFocusIfOpensAutomatically', () => {
       ].append(content);
     });
     const button = focusHostButton();
+    await pause(100);
+    expect(deepActiveElement()).toBe(button);
     const events = recordEvents(instance, [BusEventType.CUSTOM_PANEL_OPEN]);
     await act(async () => panel.open());
     await waitFor(() =>
       expect(events.types()).toEqual([BusEventType.CUSTOM_PANEL_OPEN])
     );
     expect(instance.state.get().customPanels.default.isOpen).toBe(true);
-    expect(byRole('button', 'Contract panel action')).not.toBeNull();
-    expect(deepActiveElement()).toBe(button);
-    expect(focusIsInInput()).toBe(false);
+    await waitFor(() =>
+      expect(deepActiveElement()).toBe(
+        byRole('button', 'Contract panel action')
+      )
+    );
     await act(async () => panel.close());
-    expect(instance.state.get().customPanels.default.isOpen).toBe(false);
-    await pause(100);
-    expect(deepActiveElement()).toBe(button);
-    expect(focusIsInInput()).toBe(false);
+    await waitFor(() => expect(deepActiveElement()).toBe(button));
   });
 });
 

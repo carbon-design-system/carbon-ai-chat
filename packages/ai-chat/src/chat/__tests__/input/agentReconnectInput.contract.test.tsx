@@ -14,10 +14,14 @@ import {
   contractChat,
   contractSetup,
   DANA,
+  deepActiveElement,
   deferred,
   fakeDesk,
+  focusHostButton,
+  focusIsInInput,
   getByTestId,
   inputField,
+  pause,
   typeText,
 } from '../helpers/contract';
 
@@ -105,6 +109,56 @@ describe('public agent reconnect input', () => {
       );
     } finally {
       reconnect.resolve(false);
+      try {
+        await act(() => mount.instance.serviceDesk.endConversation());
+      } finally {
+        await act(async () => mount.unmount());
+      }
+    }
+  });
+
+  it('leaves host focus alone when a saved agent chat reconnects at page load with shouldTakeFocusIfOpensAutomatically false', async () => {
+    const config: Partial<PublicConfig> = {
+      openChatByDefault: true,
+      shouldTakeFocusIfOpensAutomatically: false,
+      messaging: { skipWelcome: true },
+    };
+    const before = fakeDesk();
+    const first = await contractChat({
+      ...config,
+      serviceDeskFactory: before.factory,
+    });
+    await act(() => first.instance.serviceDesk.startConversation());
+    await act(() => before.callback().agentJoined(DANA));
+    await waitFor(() => expect(inputField().disabled).toBe(false));
+    await act(async () => first.unmount());
+
+    const reconnected = deferred();
+    const desk = fakeDesk({
+      reconnect: async () => {
+        reconnected.resolve();
+        return true;
+      },
+    });
+    const button = focusHostButton();
+    const mount = await contractChat({
+      ...config,
+      serviceDeskFactory: desk.factory,
+    });
+    try {
+      await act(() =>
+        bounded(reconnected.promise, 'Saved agent chat reconnect')
+      );
+      await waitFor(() =>
+        expect(mount.instance.state.get().humanAgent).toMatchObject({
+          isReconnecting: false,
+          isConnected: true,
+        })
+      );
+      await pause(100);
+      expect(deepActiveElement()).toBe(button);
+      expect(focusIsInInput()).toBe(false);
+    } finally {
       try {
         await act(() => mount.instance.serviceDesk.endConversation());
       } finally {

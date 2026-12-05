@@ -12,16 +12,26 @@ import { subscribeToIntl } from '../../sdk/utils/intlUtils';
 import type { ServiceManager } from '../../sdk/services/ServiceManager';
 import type { IntlShape } from '../../sdk/utils/i18n';
 import type { Dimension } from '../../types/utilities/Dimension';
-import type { HasRequestFocus } from '../../types/utilities/HasRequestFocus';
 import type { MainWindowFunctions } from '../../types/utilities/MainWindowFunctions';
 import type { AriaAnnouncerFunctionType } from './ariaAnnouncer';
 import type { InputFunctions } from '../utils/inputTypes';
 import { chatStore } from './attachChatView';
 
+/** The shell's focus entry points, while the main window is open. */
+interface AppWindowHandle {
+  /** Moves focus to the chat's current target. */
+  requestFocus: () => boolean;
+  /**
+   * Moves focus for an automatic change, such as an agent reconnecting. Skipped
+   * during the page-load open when the host turned that focus off.
+   */
+  requestAutomaticFocus: () => void;
+}
+
 /** What a connected shell publishes for the view ports. */
 interface ShellHandles {
   mainWindow?: MainWindowFunctions;
-  appWindow?: HasRequestFocus;
+  appWindow?: AppWindowHandle;
   ariaAnnouncer?: AriaAnnouncerFunctionType;
   inputComponent?: InputFunctions | null;
 }
@@ -226,5 +236,6 @@ class ChatMountState {
   }
 }
 
+export type { AppWindowHandle };
 export { ChatMountState };
 export type { ChatMountStateSnapshot };

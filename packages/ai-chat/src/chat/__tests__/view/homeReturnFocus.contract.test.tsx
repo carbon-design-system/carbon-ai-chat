@@ -111,17 +111,10 @@ describe('public home screen return focus', () => {
     }
   });
 
-  it('leaves host focus alone on the return while shouldTakeFocusIfOpensAutomatically is false, and moves it once the host turns it on', async () => {
+  it('moves focus into the input on the return while shouldTakeFocusIfOpensAutomatically is false', async () => {
     const mount = await contractChat(homeProps(false));
     try {
       await leaveHome(mount);
-      const button = await returnFromHome(mount);
-      await pause(FOCUS_SETTLED);
-      expect(deepActiveElement()).toBe(button);
-      expect(focusIsInInput()).toBe(false);
-
-      // Positive control: the same return moves focus once the flag is on.
-      await mount.rerender(homeProps(true));
       await returnFromHome(mount);
       await waitFor(() => expect(focusIsInInput()).toBe(true));
     } finally {

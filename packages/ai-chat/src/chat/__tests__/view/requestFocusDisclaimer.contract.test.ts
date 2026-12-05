@@ -169,14 +169,14 @@ describe('requestFocus while the disclaimer shows', () => {
     }
   });
 
-  it('returns false and leaves focus where it is with shouldTakeFocusIfOpensAutomatically false', async () => {
+  it('returns true and focuses the accept button with shouldTakeFocusIfOpensAutomatically false', async () => {
     const instance = await mountDisclaimer({
       shouldTakeFocusIfOpensAutomatically: false,
     });
     await waitForAcceptEnabled();
-    const button = focusHostButton();
-    expect(await requestFocus(instance)).toBe(false);
-    expect(deepActiveElement()).toBe(button);
+    focusHostButton();
+    expect(await requestFocus(instance)).toBe(true);
+    expect(focusIsOnAccept()).toBe(true);
   });
 
   it('returns false and leaves focus where it is while the main window is closed', async () => {
