@@ -21,10 +21,18 @@
  * and takeover panel report the connection, and the agent's greeting
  * arrives. Only the mock's file-upload timing is random; these tests do not
  * upload.
+ *
+ * Each host also saves the chat's state in `sessionStorage` through
+ * `persistedState`. After a reload, a live agent chat reconnects, and the desk
+ * reads back the conversation ID it saved; a chat the user ended doesn't.
  */
 
 import { PageObjectId } from '@carbon/ai-chat/server';
+import type { Page } from '@playwright/test';
 import { expect, openExample, test, waitForChatReady } from '../helpers';
+
+// The key each host saves the chat's state under.
+const STORAGE_KEY = 'human-agent-example:chat';
 
 test.beforeEach(async ({ page }) => {
   // A controllable clock lets the hand-off test skip past the simulated login.
@@ -38,10 +46,8 @@ test('mounts with a usable prompt', async ({ page }) => {
   await expect(page.getByTestId(PageObjectId.INPUT)).toBeEditable();
 });
 
-test('hands the conversation to a human agent', async ({ page, target }) => {
-  // The mock desk joins after about four seconds of fixed delays and greets
-  // two seconds later.
-  test.setTimeout(30_000);
+/** Requests an agent and waits for the mock desk's greeting. */
+async function connectToAgent(page: Page, target: string) {
   const greeting = target.startsWith('web-components-')
     ? "Hi Bob, I'm Shepard!"
     : "Hi, I'm Shepard!";
@@ -72,4 +78,86 @@ test('hands the conversation to a human agent', async ({ page, target }) => {
   await expect(panel.getByText(greeting)).toBeVisible({
     timeout: 15_000,
   });
+}
+
+/** The conversation ID the mock desk saved with the chat's state. */
+function savedConversationID(page: Page) {
+  return page.evaluate(
+    (key) =>
+      JSON.parse(window.sessionStorage.getItem(key) ?? 'null')?.state
+        ?.humanAgentState?.serviceDeskState?.conversationID,
+    STORAGE_KEY
+  );
+}
+
+test('hands the conversation to a human agent', async ({ page, target }) => {
+  // The mock desk joins after about four seconds of fixed delays and greets
+  // two seconds later.
+  test.setTimeout(30_000);
+  await connectToAgent(page, target);
+});
+
+test('reconnects a live agent chat after a reload', async ({
+  page,
+  target,
+}) => {
+  test.setTimeout(45_000);
+  await connectToAgent(page, target);
+  await expect.poll(() => savedConversationID(page)).toBeTruthy();
+  const conversationID = await savedConversationID(page);
+
+  await page.reload();
+  // Fire the login timer again, as it restarts with the page.
+  await page.clock.fastForward(5_000);
+  const panel = page.getByTestId(PageObjectId.MAIN_PANEL);
+  // The desk got its own saved state back and rejoined the same conversation.
+  await expect(
+    panel.getByText(`Reconnected to conversation ${conversationID}.`, {
+      exact: true,
+    })
+  ).toBeVisible({ timeout: 15_000 });
+  await expect(
+    panel.getByRole('button', { name: 'Disconnect', exact: true })
+  ).toBeVisible();
+});
+
+test("doesn't reconnect after the user ends the agent chat", async ({
+  page,
+  target,
+}) => {
+  test.setTimeout(45_000);
+  await connectToAgent(page, target);
+  const panel = page.getByTestId(PageObjectId.MAIN_PANEL);
+  await panel.getByRole('button', { name: 'Disconnect', exact: true }).click();
+  const confirm = page.getByRole('dialog', {
+    name: 'Disconnect from live agent?',
+  });
+  await expect(confirm).toBeVisible();
+  // The dialog's buttons are slotted into it, so the dialog can't scope them,
+  // and the banner has a "Disconnect" button too. The dialog opens with focus
+  // on "Go back"; Tab moves to its "Disconnect".
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(confirm).toBeHidden();
+  // The host saved the ended chat, so the next load has nothing to rejoin.
+  await expect
+    .poll(() =>
+      page.evaluate(
+        (key) =>
+          JSON.parse(window.sessionStorage.getItem(key) ?? 'null')?.state
+            ?.humanAgentState?.isConnected,
+        STORAGE_KEY
+      )
+    )
+    .toBe(false);
+
+  await page.reload();
+  await waitForChatReady(page, PageObjectId.INPUT);
+  // Run past the desk's reconnect delay and the host's login timer.
+  await page.clock.fastForward(5_000);
+  await expect(page.getByTestId(PageObjectId.INPUT)).toBeEditable();
+  await expect(panel.getByText(/^Reconnected to conversation/)).toHaveCount(0);
+  await expect(
+    panel.getByRole('button', { name: 'Disconnect', exact: true })
+  ).toHaveCount(0);
 });

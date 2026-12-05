@@ -21,7 +21,8 @@
  *     `sendMessageToUser`, `updateAgentAvailability`, `setErrorStatus`,
  *     `beginTransferToAnotherAgent`, `agentLeftChat`, `agentEndedChat`,
  *     `setFileUploadStatus`, `screenShareRequest` / `screenShareEnded`,
- *     `updateCapabilities`
+ *     `updateCapabilities`, `updatePersistedState`
+ *   - `ServiceDeskFactoryParameters.persistedState`, read by `reconnect`
  *   - `ChatInstance.serviceDesk.updateIsSuspended`
  *
  * Start reading at: `MockServiceDesk` and `runSteps`.
@@ -222,6 +223,16 @@ const MOCK_AGENT_PROFILE_EMPTY: ResponseUserProfile = {
   user_type: UserType.HUMAN,
 };
 
+/**
+ * What this desk saves through `callback.updatePersistedState`. The chat keeps
+ * it with the rest of its state and hands it back to the factory as
+ * `persistedState` after a reload, if the page saved that state.
+ */
+interface MockPersistedState {
+  /** The desk's ID for the live conversation, used to reconnect to it. */
+  conversationID?: string;
+}
+
 // The agent we're currently talking to.
 
 // Replace with a real production implementation.
@@ -307,6 +318,10 @@ class MockServiceDesk implements ServiceDesk {
       (startChatOptions.preStartChatPayload as MockPreStartChatPayload) || {
         userName: this.userData?.name ?? '',
       };
+
+    // Save the conversation's ID with the chat's state. After a reload,
+    // `reconnect` reads it back to rejoin the same conversation.
+    this.callback.updatePersistedState({ conversationID: uuid() });
 
     if (this.mockState.connectInfoType === ConnectInfoType.CONNECTING_ERROR) {
       return runSteps(this, START_CHAT_CONNECT_ERROR(this.mockState));
@@ -494,8 +509,23 @@ class MockServiceDesk implements ServiceDesk {
   }
 
   async reconnect(): Promise<boolean> {
+    // The chat calls this after a reload when the saved state says an agent
+    // chat was live. The desk's own saved state comes back as the factory's
+    // `persistedState`; without it, there's no conversation to rejoin.
+    const { conversationID } = (this.factoryParameters.persistedState ??
+      {}) as MockPersistedState;
+    if (!conversationID) {
+      return false;
+    }
     await sleep(2000);
     this.hasStarted = true;
+    // Tell the user once the chat has finished reconnecting.
+    setTimeout(() => {
+      this.sendMessageToUser(
+        `Reconnected to conversation ${conversationID}.`,
+        this.mockState.currentAgent.id
+      );
+    });
     return true;
   }
 }

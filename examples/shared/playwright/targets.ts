@@ -106,6 +106,10 @@ export const targets = {
     example: 'react/messages-custom-request-footer',
     spec: 'messages-custom-request-footer.spec.ts',
   },
+  'react-persisted-state': {
+    example: 'react/persisted-state',
+    spec: 'persisted-state.spec.ts',
+  },
   'react-prompt-line-code-snippet': {
     example: 'react/prompt-line-code-snippet',
     spec: 'prompt-line-code-snippet.spec.ts',
@@ -293,6 +297,10 @@ export const targets = {
   'web-components-messages-custom-request-footer': {
     example: 'web-components/messages-custom-request-footer',
     spec: 'messages-custom-request-footer.spec.ts',
+  },
+  'web-components-persisted-state': {
+    example: 'web-components/persisted-state',
+    spec: 'persisted-state.spec.ts',
   },
   'web-components-prompt-line-code-snippet': {
     example: 'web-components/prompt-line-code-snippet',

@@ -123,7 +123,7 @@ async function runRollup() {
     {
       watch: {
         include: [path.join(paths.src, '/**/*'), extraWatch],
-        exclude: [],
+        exclude: ['**/__tests__/**', '**/tests/**'],
         chokidar: {
           // Delay rebuilds until files settle so the watcher doesn't try to compile half-written artifacts
           awaitWriteFinish: {
@@ -221,6 +221,7 @@ async function runRollup() {
         replace({
           preventAssignment: true,
           'process.env.VERSION': JSON.stringify(pkg.version.split('-')[0]),
+          'process.env.PACKAGE_VERSION': JSON.stringify(pkg.version),
           'process.env.NODE_ENV': JSON.stringify('production'),
         }),
         typescript({

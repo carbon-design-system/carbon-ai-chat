@@ -7,7 +7,7 @@
 
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import messages from '../../../packages/ai-chat/src/chat/languages/en.json';
+import messages from '../../../packages/ai-chat/src/languages/en.json';
 
 // Keep the package source under its own TypeScript settings, not the demo's strict settings.
 const modules = import.meta.glob<Record<string, unknown>>([

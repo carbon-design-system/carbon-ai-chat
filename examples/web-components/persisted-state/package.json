@@ -1,0 +1,28 @@
+{
+  "name": "@carbon/ai-chat-examples-web-components-persisted-state",
+  "version": "1.26.0-rc.0",
+  "private": true,
+  "type": "module",
+  "description": "cds-aichat-custom-element Lit example that keeps the chat's state across a page reload through persistedState.",
+  "scripts": {
+    "start": "vite",
+    "build": "vite build"
+  },
+  "author": "IBM Corp",
+  "license": "Apache-2.0",
+  "browserslist": "> 0.5%, last 2 versions, not dead",
+  "dependencies": {
+    "@carbon/ai-chat": "^1.26.0-rc.0",
+    "@carbon/react": "^2.0.0-alpha.18",
+    "@carbon/web-components": "^3.0.0-alpha.19",
+    "lit": "^3.1.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.2",
+    "ts-lit-plugin": "^2.0.2",
+    "typescript": "^6.0.3",
+    "vite": "^8.3.0"
+  }
+}
