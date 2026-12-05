@@ -60,7 +60,7 @@ function skippedRegistrations(file: string): string[] {
       const skipped =
         (REGISTRARS.has(first) && rest.some((name) => MODIFIERS.has(name))) ||
         (SHORTHANDS.has(first) && rest.length === 0) ||
-        rest.at(-1) === 'skip';
+        rest[rest.length - 1] === 'skip';
       if (skipped) {
         const { line } = source.getLineAndCharacterOfPosition(node.getStart());
         found.push(`${file}:${line + 1} ${node.expression.getText(source)}`);
