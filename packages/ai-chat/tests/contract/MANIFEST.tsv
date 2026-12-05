@@ -1,5 +1,5 @@
 kind	file	title	sha256
-context	packages/ai-chat/src/__tests__/exports/entryParity.contract.test.ts	"file"	cb0007510906b134d5f16232ab6b6a3200dbf309cfd0c76b940e8de2f9926eea
+context	packages/ai-chat/src/__tests__/exports/entryParity.contract.test.ts	"file"	884114e197ae587ac8aba813e3d47f7f1490e569cf890e83b6be6966fba1850b
 context	packages/ai-chat/src/__tests__/exports/entryParity.contract.test.ts	"registration:describe:'entry exports'"	6de0b805e982ad073f2a35b79bf63c4a3066d697066de635254304f1a45c127c
 context	packages/ai-chat/src/__tests__/exports/entryParity.contract.test.ts	"registration:describe:'entry exports'/it:'%s is the same value in both entries'"	e90b663be70134567b83f8287c510b743cd390ab92cb76373ac2db35333c630a
 context	packages/ai-chat/src/__tests__/exports/entryParity.contract.test.ts	"registration:describe:'entry exports'/it:'aiChatEntry exports exactly these runtime values'"	cf0b3d5cf59e714ab0ff1bb407e5865a36fc04f2a90790394187bcc6b55e4fad
@@ -104,6 +104,10 @@ context	packages/ai-chat/src/__tests__/exports/serverEntryNode.contract.test.ts	
 context	packages/ai-chat/src/__tests__/exports/serverEntryNode.contract.test.ts	"registration:describe:'importing serverEntry with no DOM'"	26b35c3450ea53b3f5bca084cfb84cfca7f79cd83f2d8dd21b45fda2da6a1028
 context	packages/ai-chat/src/__tests__/exports/serverEntryNode.contract.test.ts	"registration:describe:'importing serverEntry with no DOM'/it:'loads, exports its values, and defines no DOM globals'"	0ee99fe57768b9441e58c92a312241abce09567ff6e048a08cdf4e4484acde9c
 context	packages/ai-chat/src/__tests__/exports/serverEntryNode.contract.test.ts	"scope:describe:'importing serverEntry with no DOM'"	d914176fd50bd7f565700006a31aa97b79d3ad17cee20c8e5ff2061d5cb74817
+context	packages/ai-chat/src/__tests__/exports/version.contract.test.ts	"file"	fd5c875932d4642fd7af4d1b551133570df70803d741a0a93e69888d05632280
+context	packages/ai-chat/src/__tests__/exports/version.contract.test.ts	"registration:describe:'VERSION'"	337df76ffa7ecb252489418896ea8e17d1ae72200c9db8a40ef3d49e11c13ee7
+context	packages/ai-chat/src/__tests__/exports/version.contract.test.ts	"registration:describe:'VERSION'/it:'is the full package version, prerelease included'"	ee17f03c521294154eb0a7e5328739ac41da60730468a7b7196d52dce034095c
+context	packages/ai-chat/src/__tests__/exports/version.contract.test.ts	"scope:describe:'VERSION'"	d914176fd50bd7f565700006a31aa97b79d3ad17cee20c8e5ff2061d5cb74817
 context	packages/ai-chat/src/chat/__tests__/config/aiThemePrecedence.contract.test.tsx	"file"	df99846e6a6397a0bb54b57aeea96e46a27270f1887adaf40e0b67cb557ebba0
 context	packages/ai-chat/src/chat/__tests__/config/aiThemePrecedence.contract.test.tsx	"registration:describe:'public AI-theme precedence on %s'"	ce9c3948c010a99eb54af2ec29bb44671a7bb3372bcfa6f036b91cb651e81cbc
 context	packages/ai-chat/src/chat/__tests__/config/aiThemePrecedence.contract.test.tsx	"registration:describe:'public AI-theme precedence on %s'/it:'forwards ai-disabled precedence to the shared shell theme and restores it on the same chat'"	57f4eca7d189c5cdf2d22f15c58b87df695eb6cdd8d78f27180c4101aa94c7f7
@@ -2421,6 +2425,7 @@ test	packages/ai-chat/src/__tests__/exports/entryParity.contract.test.ts	"entry 
 test	packages/ai-chat/src/__tests__/exports/entryParity.contract.test.ts	"entry exports ScreenShareState is the same value in both entries"	9e3487a4e4c343465e2aa2c600232f012ad536550123405e56fdd39e19ec209b
 test	packages/ai-chat/src/__tests__/exports/entryParity.contract.test.ts	"entry exports SelectionDisplay is the same value in both entries"	9e3487a4e4c343465e2aa2c600232f012ad536550123405e56fdd39e19ec209b
 test	packages/ai-chat/src/__tests__/exports/entryParity.contract.test.ts	"entry exports UserType is the same value in both entries"	9e3487a4e4c343465e2aa2c600232f012ad536550123405e56fdd39e19ec209b
+test	packages/ai-chat/src/__tests__/exports/entryParity.contract.test.ts	"entry exports VERSION is the same value in both entries"	9e3487a4e4c343465e2aa2c600232f012ad536550123405e56fdd39e19ec209b
 test	packages/ai-chat/src/__tests__/exports/entryParity.contract.test.ts	"entry exports ViewChangeReason is the same value in both entries"	9e3487a4e4c343465e2aa2c600232f012ad536550123405e56fdd39e19ec209b
 test	packages/ai-chat/src/__tests__/exports/entryParity.contract.test.ts	"entry exports ViewType is the same value in both entries"	9e3487a4e4c343465e2aa2c600232f012ad536550123405e56fdd39e19ec209b
 test	packages/ai-chat/src/__tests__/exports/entryParity.contract.test.ts	"entry exports WidthOptions is the same value in both entries"	9e3487a4e4c343465e2aa2c600232f012ad536550123405e56fdd39e19ec209b
@@ -2536,6 +2541,7 @@ test	packages/ai-chat/src/__tests__/exports/languagePack.contract.test.ts	"enLan
 test	packages/ai-chat/src/__tests__/exports/serverEntryImport.contract.test.ts	"importing serverEntry registers no element and touches neither the page nor storage"	a1e5fd18b544598f9d0cfaa4463692442617aed2862ff33e08c30a5f1facc2b2
 test	packages/ai-chat/src/__tests__/exports/serverEntryImport.contract.test.ts	"importing serverEntry sees an element entry register its element, so the spies can fail"	96515626286bdedb6c0c2c0181c1f3dee6b65e807a2647be88c923e39dfa2d28
 test	packages/ai-chat/src/__tests__/exports/serverEntryNode.contract.test.ts	"importing serverEntry with no DOM loads, exports its values, and defines no DOM globals"	268bf767418e303438694c3e851e41951bb0952c5456a1c8089dff779b3a72e6
+test	packages/ai-chat/src/__tests__/exports/version.contract.test.ts	"VERSION is the full package version, prerelease included"	876253f351f6b0230d06a05bd7157e02c02bdd3e12126e0a01ecfdc5e4d44800
 test	packages/ai-chat/src/chat/__tests__/config/aiThemePrecedence.contract.test.tsx	"public AI-theme precedence on cds-aichat-container forwards ai-disabled precedence to the shared shell theme and restores it on the same chat"	8690fe120831f3690661b7c9ea37258e19aecd162fad3e5df1604f44e36dcf3a
 test	packages/ai-chat/src/chat/__tests__/config/aiThemePrecedence.contract.test.tsx	"public AI-theme precedence on cds-aichat-custom-element forwards ai-disabled precedence to the shared shell theme and restores it on the same chat"	8690fe120831f3690661b7c9ea37258e19aecd162fad3e5df1604f44e36dcf3a
 test	packages/ai-chat/src/chat/__tests__/config/configUpdates.contract.test.ts	"a config change leaves the conversation alone keeps messages, the open view, and the input text, and fires no events"	1535683b23fc5013c6a55b7f02be5e2cb48c07f75306ce4e2c01844f79213b7d

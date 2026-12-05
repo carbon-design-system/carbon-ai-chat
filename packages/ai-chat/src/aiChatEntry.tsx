@@ -230,6 +230,8 @@ export {
   renderInLightDom,
 } from './types/utilities/inputUtils';
 
+export { VERSION } from './types/utilities/version';
+
 export type { DeepPartial } from './types/utilities/DeepPartial';
 export type { default as ObjectMap } from './types/utilities/ObjectMap';
 

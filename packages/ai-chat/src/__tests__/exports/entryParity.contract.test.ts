@@ -51,6 +51,7 @@ const SHARED = [
   'ScreenShareState',
   'SelectionDisplay',
   'UserType',
+  'VERSION',
   'ViewChangeReason',
   'ViewType',
   'WidthOptions',

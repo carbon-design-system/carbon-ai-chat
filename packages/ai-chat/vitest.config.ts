@@ -7,6 +7,7 @@
  *  @license
  */
 
+import { readFileSync } from 'fs';
 import { playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
 import { browserCommands } from './tests/setup/browserCommands';
@@ -14,6 +15,12 @@ import { inheritedEnumStrings } from './tests/setup/inheritedEnumStrings';
 import { chatStyleStrings } from './tests/setup/styleStrings';
 
 const root = import.meta.dirname;
+// The full package version, which the build stamps into the public `VERSION`
+// export. Node and happy-dom read it from `test.env`; the browser project has
+// no `process`, so its `define` replaces it there.
+const PACKAGE_VERSION: string = JSON.parse(
+  readFileSync(`${root}/package.json`, 'utf-8')
+).version;
 const tests = ['**/*.test.ts', '**/*.test.tsx'];
 // Every folder the node and happy-dom projects read; their excludes hand each
 // browser test here, so a test file runs in exactly one project.
@@ -56,6 +63,7 @@ export default defineConfig({
   ssr: { resolve: { conditions: ['node'], externalConditions: ['node'] } },
   test: {
     globals: true,
+    env: { PACKAGE_VERSION },
     allowOnly: false,
     passWithNoTests: false,
     environment: 'happy-dom',
@@ -160,6 +168,7 @@ export default defineConfig({
         // under Jest: no VERSION, and NODE_ENV "test".
         define: {
           'process.env.VERSION': 'undefined',
+          'process.env.PACKAGE_VERSION': JSON.stringify(PACKAGE_VERSION),
           'process.env.NODE_ENV': JSON.stringify('test'),
         },
         // The JSX dev runtime is found only after the first test file loads,
