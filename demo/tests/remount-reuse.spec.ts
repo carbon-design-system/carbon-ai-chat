@@ -54,16 +54,19 @@ for (const framework of ['react', 'web-component']) {
     await page.evaluate(() =>
       window.dispatchEvent(new CustomEvent('demo-remount-chat'))
     );
-    await page.waitForFunction(
-      () =>
-        Boolean(window.chatInstance) &&
-        window.chatInstance !== (window as RemountWindow).firstChatInstance
-    );
-    await waitForChatReady(page);
-
     // A new element, so this was a remount, not a move.
-    expect(await firstElement.evaluate((node) => node.isConnected)).toBe(false);
+    await expect
+      .poll(() => firstElement.evaluate((node) => node.isConnected))
+      .toBe(false);
+    await waitForChatReady(page);
     await expect(chatElement).toHaveCount(1);
+    // Every mount of a running chat gets the same instance.
+    expect(
+      await page.evaluate(
+        () =>
+          window.chatInstance === (window as RemountWindow).firstChatInstance
+      )
+    ).toBe(true);
     const after = await page.evaluate(() => ({
       messages: window.chatInstance?.state.get().messages.map(({ id }) => id),
       isConnected: window.chatInstance?.state.get().humanAgent.isConnected,
