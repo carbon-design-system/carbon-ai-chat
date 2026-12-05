@@ -630,6 +630,30 @@ Render your own content beneath a user message — here a copy button — with t
 
 </details>
 
+### [Persisted state](./persisted-state/README.md)
+
+`ChatCustomElement` that keeps the chat's state across a page reload: the page saves what `persistedState.onStateChange` reports and passes it back as `persistedState.initialState`.
+
+**Start command:** `npm run start --workspace=@carbon/ai-chat-examples-react-persisted-state`
+
+<details>
+<summary>APIs and props demonstrated</summary>
+
+| Symbol | Package / kind | Role in this example |
+| --- | --- | --- |
+| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat UI. |
+| `PublicConfig` | `@carbon/ai-chat` type | Types the config. |
+| `persistedState.initialState` | config prop | The saved state the chat boots from. |
+| `persistedState.onStateChange` | config prop | Called with the whole state on each change, for the page to save. |
+| `PersistableState` | `@carbon/ai-chat` type | The value the page saves and passes back. |
+| `VERSION` | `@carbon/ai-chat` constant | The running release, saved with the state so another release's value is dropped. |
+| `disclaimer` | config prop | Turns on the disclaimer whose acceptance is saved. |
+| `messaging.customSendMessage` | config prop | Mock back end. |
+| `layout.showFrame` | config prop | Disables the built-in frame. |
+| `openChatByDefault` | config prop | Opens the chat on the first visit. |
+
+</details>
+
 ### [Prompt line / Code snippet](./prompt-line-code-snippet/README.md)
 
 A custom Tiptap input rule converts triple backticks (` ``` `) in the chat input into an editable `cds-aichat-code-snippet` block. The closing fence is implicit — it's added at send time, never typed. The block grows with content; the prompt-line shell's existing scrollbar takes over when it gets tall. Pressing `Escape` exits the block.

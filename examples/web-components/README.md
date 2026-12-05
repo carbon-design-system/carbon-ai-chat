@@ -541,6 +541,28 @@ Render your own content beneath a user message — here a copy button — with t
 
 </details>
 
+### [Persisted state](./persisted-state/README.md)
+
+`<cds-aichat-custom-element>` that keeps the chat's state across a page reload: the page saves what `persistedState.onStateChange` reports and passes it back as `persistedState.initialState`.
+
+**Start command:** `npm run start --workspace=@carbon/ai-chat-examples-web-components-persisted-state`
+
+<details>
+<summary>APIs and props demonstrated</summary>
+
+| Symbol | Kind | Role in this example |
+| --- | --- | --- |
+| `<cds-aichat-custom-element>` | custom element | Mounts the chat UI. |
+| `persistedState` | property | `initialState` is the saved state the chat boots from; `onStateChange` is called with the whole state on each change, for the page to save. |
+| `PersistableState` | type | The value the page saves and passes back. |
+| `VERSION` | constant | The running release, saved with the state so another release's value is dropped. |
+| `disclaimer` | property | Turns on the disclaimer whose acceptance is saved. |
+| `messaging.customSendMessage` | property | Mock back end. |
+| `layout` | property | Disables the built-in frame. |
+| `openChatByDefault` | property | Opens the chat on the first visit. |
+
+</details>
+
 ### [Prompt line / Code snippet](./prompt-line-code-snippet/README.md)
 
 A custom Tiptap input rule converts triple backticks (` ``` `) in the chat input into an editable `cds-aichat-code-snippet` block. The closing fence is implicit — it's added at send time, never typed. The block grows with content; the prompt-line shell's existing scrollbar takes over when it gets tall. Pressing `Escape` exits the block.
