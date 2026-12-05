@@ -14,7 +14,7 @@ For markdown structure (page anatomy, cross-linking, code blocks, tables), see [
 - **Adding a new document**: follow [doc-style.md](references/doc-style.md#page-anatomy) for `projectDocuments` registration.
 - **Renaming or removing a document**: keep URLs stable where possible. If you must break a URL, flag it in the PR — external links depend on them.
 - **API surface**: if a code example references a type/function, make sure it's actually exported from `aiChatEntry.tsx`. Match `categoryOrder` from [`typedoc.json`](../typedoc.json) when grouping examples.
-- **Migration docs are append-only** within a major. Don't rewrite history in `Migration-1.0.0.md`; add `Migration-<version>.md` for the next major and register it in `projectDocuments`.
+- **The docs carry one migration guide, for the current major.** For 2.0.0, add one entry file per breaking change under `migration/2.0.0/<topic>/`, following [migration/README.md](migration/README.md). Don't edit the map, the topic pages' generated sections, or the hub's `children:`; the docs build renders them.
 
 ## Code examples in docs
 
@@ -24,7 +24,7 @@ For what makes a good example — self-contained, minimal, realistically typed, 
 - For full examples, create a standalone entry in [examples/](../../../examples/) that follows the [Indexer Contract](../../../examples/references/indexer-contract.md). Reference implementation: [examples/react/basic-custom-element-fullscreen/](../../../examples/react/basic-custom-element-fullscreen/).
 - When public API changes, update affected docs and corresponding example projects in the same PR.
 
-`typedoc/` holds the build's TypeDoc plugins and their helper modules — `moduleNamePlugin.js`, `demoteValidationWarningsPlugin.js`, `apiIndexPlugin.js`, and `crossPackageLinksPlugin.js`, each registered in [../typedoc.json](../typedoc.json). Only edit when changing TypeDoc behavior, and keep the directory free of unregistered plugins. The Carbon theme lives in [`packages/typedoc-theme/`](../../typedoc-theme/); see its [AGENTS.md](../../typedoc-theme/AGENTS.md) for the loading model.
+`typedoc/` holds the build's TypeDoc plugins and their helper modules: `moduleNamePlugin.js`, `demoteValidationWarningsPlugin.js`, `migrationGuidePlugin.js`, `apiIndexPlugin.js`, and `crossPackageLinksPlugin.js`, each registered in [../typedoc.json](../typedoc.json). Only edit when changing TypeDoc behavior, and keep the directory free of unregistered plugins. The Carbon theme lives in [`packages/typedoc-theme/`](../../typedoc-theme/); see its [AGENTS.md](../../typedoc-theme/AGENTS.md) for the loading model.
 
 ## Release-owned API artifacts
 

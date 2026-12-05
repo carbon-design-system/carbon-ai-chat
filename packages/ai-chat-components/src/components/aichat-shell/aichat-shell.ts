@@ -21,6 +21,7 @@ import { ResizeObserverManager } from './resize-observer-manager.js';
 import { AriaAnnouncerManager } from '../../globals/utils/aria-announcer-manager.js';
 import { prefix } from '../../globals/settings.js';
 import type { StartOrEnd, SlotConfig } from './types.js';
+import type CDSAIChatPanel from './aichat-panel.js';
 import {
   adoptOnRoot,
   setVarsForSelector,
@@ -29,6 +30,15 @@ import {
 
 const INSTANCE_ATTR = 'data-cds-aichat-shell-id';
 let shellInstanceCounter = 0;
+
+/** A panel's accessible name, as its dialog takes it. */
+function panelName(panel: CDSAIChatPanel): string {
+  const fromElements = (panel.panelAriaLabelledbyElements ?? [])
+    .map((element) => element.textContent?.trim())
+    .filter(Boolean)
+    .join(' ');
+  return fromElements || panel.panelAriaLabel;
+}
 
 /**
  * @fires {CustomEvent<null>} cds-aichat-shell-panel-focus-fallback - A closed panel has no focusable trigger or active panel. Focus an appropriate fallback.
@@ -158,7 +168,17 @@ class CDSAIChatShell extends LitElement {
   panelOpenedAnnouncement = 'Panel opened';
 
   /**
-   * Announcement text for when a panel closes
+   * Formats the announcement for a panel that shows again after the panel
+   * covering it closes. Receives the panel's name: the text of its
+   * `panelAriaLabelledbyElements` when set, else its `panelAriaLabel`.
+   */
+  @property({ attribute: false })
+  formatPanelShownAnnouncement: (name: string) => string = (name) =>
+    `${name} shown`;
+
+  /**
+   * Announcement text for when a panel closes. A panel that a cover hides
+   * stays open, so it isn't announced as closed.
    */
   @property({ type: String, attribute: 'panel-closed-announcement' })
   panelClosedAnnouncement = 'Panel closed';
@@ -326,50 +346,48 @@ class CDSAIChatShell extends LitElement {
    * @internal
    */
   private handlePanelOpen = (event: Event): void => {
-    // Only announce for non-workspace panels (workspace has its own announcement)
-    const target = event.target as HTMLElement;
-
-    // Check if the event target is the internal workspace panel
-    // or if it's a child of the internal panel
-    if (target?.hasAttribute('data-internal-panel')) {
+    const panel = this.announcedPanel(event);
+    if (!panel) {
       return;
     }
-
-    // Also check if the target is inside an internal panel
-    const closestPanel = target?.closest?.(
-      'cds-aichat-panel[data-internal-panel]'
+    const { isReactivation } =
+      (event as CustomEvent<{ isReactivation?: boolean }>).detail ?? {};
+    this.ariaAnnouncerManager?.announce(
+      isReactivation
+        ? this.formatPanelShownAnnouncement(panelName(panel))
+        : this.panelOpenedAnnouncement
     );
-    if (closestPanel) {
-      return;
-    }
-
-    this.ariaAnnouncerManager?.announce(this.panelOpenedAnnouncement);
   };
 
   /**
-   * Handles panel close events and announces to screen readers
+   * Announces a panel closing as it starts to close, so the close reads before
+   * the panel it uncovers, with or without a close animation.
    * @internal
    */
   private handlePanelClose = (event: Event): void => {
-    // Only announce for non-workspace panels (workspace has its own announcement)
-    const target = event.target as HTMLElement;
-
-    // Check if the event target is the internal workspace panel
-    // or if it's a child of the internal panel
-    if (target?.hasAttribute('data-internal-panel')) {
+    const panel = this.announcedPanel(event);
+    // A covered panel closes while it stays open beneath the cover.
+    if (!panel || panel.open) {
       return;
     }
-
-    // Also check if the target is inside an internal panel
-    const closestPanel = target?.closest?.(
-      'cds-aichat-panel[data-internal-panel]'
-    );
-    if (closestPanel) {
-      return;
-    }
-
     this.ariaAnnouncerManager?.announce(this.panelClosedAnnouncement);
   };
+
+  /**
+   * The panel an open or close event comes from, unless it's the internal
+   * workspace panel, which has its own announcements.
+   * @internal
+   */
+  private announcedPanel(event: Event): CDSAIChatPanel | undefined {
+    const panel = event.composedPath()[0] as HTMLElement | undefined;
+    if (
+      panel?.localName !== `${prefix}-aichat-panel` ||
+      panel.hasAttribute('data-internal-panel')
+    ) {
+      return undefined;
+    }
+    return panel as CDSAIChatPanel;
+  }
 
   /**
    * Announces workspace opened to screen readers
@@ -707,7 +725,7 @@ class CDSAIChatShell extends LitElement {
 
     // Listen for panel open/close events
     this.addEventListener('openend', this.handlePanelOpen);
-    this.addEventListener('closeend', this.handlePanelClose);
+    this.addEventListener('closestart', this.handlePanelClose);
 
     // Initialize corner manager
     this.cornerManager = new CornerManager(this._shellSelector, {
@@ -947,7 +965,7 @@ class CDSAIChatShell extends LitElement {
 
     // Clean up event listeners
     this.removeEventListener('openend', this.handlePanelOpen);
-    this.removeEventListener('closeend', this.handlePanelClose);
+    this.removeEventListener('closestart', this.handlePanelClose);
   }
 
   private syncWorkspacePanelState(): void {

@@ -8,6 +8,7 @@
  */
 
 import {
+  composedContains,
   getDeepActiveElement,
   isElementInvisible,
   tryFocus,
@@ -15,15 +16,16 @@ import {
 } from '../../globals/utils/focus-utils.js';
 import { prefix } from '../../globals/settings.js';
 
-function composedContains(
-  container: HTMLElement,
-  element: Element | null
-): boolean {
-  for (let node = element; node;) {
-    if (node === container) {
+/** Whether `node` or an ancestor in the flat tree is inert. */
+function isInert(node: Node | null | undefined): boolean {
+  for (let current = node; current;) {
+    if (current instanceof HTMLElement && current.inert) {
       return true;
     }
-    node = node.parentElement ?? (node.getRootNode() as ShadowRoot).host;
+    current =
+      (current as Element | Text).assignedSlot ??
+      current.parentElement ??
+      (current.getRootNode() as ShadowRoot).host;
   }
   return false;
 }
@@ -56,6 +58,9 @@ export class PanelManager {
   private focusedPanel?: HTMLElement;
   private focusPath: EventTarget[] = [];
   private restoreFrame?: number;
+  private openFocusFrame?: number;
+  private focusInShellAtOpen = new WeakMap<HTMLElement, boolean>();
+  private openPanels = new Set<HTMLElement>();
   private contentObserver = new MutationObserver(() => {
     this.observeAssignedPanels();
     this.updateState();
@@ -69,6 +74,7 @@ export class PanelManager {
   connect() {
     document.addEventListener('focusin', this.onFocusIn);
     this.shellRoot.addEventListener('openstart', this.onOpenStart, true);
+    this.shellRoot.addEventListener('openend', this.onOpenEnd);
     this.shellRoot.addEventListener('closestart', this.onPanelMutation, true);
     this.syncSlotElements();
     this.panelsSlot.addEventListener('slotchange', this.onSlotChange);
@@ -79,6 +85,7 @@ export class PanelManager {
   disconnect() {
     document.removeEventListener('focusin', this.onFocusIn);
     this.shellRoot.removeEventListener('openstart', this.onOpenStart, true);
+    this.shellRoot.removeEventListener('openend', this.onOpenEnd);
     this.shellRoot.removeEventListener(
       'closestart',
       this.onPanelMutation,
@@ -88,7 +95,16 @@ export class PanelManager {
     if (this.restoreFrame !== undefined) {
       cancelAnimationFrame(this.restoreFrame);
     }
+    this.restoreFrame = undefined;
+    if (this.openFocusFrame !== undefined) {
+      cancelAnimationFrame(this.openFocusFrame);
+    }
+    this.openFocusFrame = undefined;
     this.returnTargets.clear();
+    this.openPanels.clear();
+    this.activePanel = undefined;
+    this.focusedPanel = undefined;
+    this.focusPath = [];
     this.panelsSlot.removeEventListener('slotchange', this.onSlotChange);
     this.stopObservingPanels();
   }
@@ -160,6 +176,10 @@ export class PanelManager {
     const previous = this.activePanel;
     const focused = getDeepActiveElement();
     const shouldRestore = this.shouldRestoreOnClose(previous, active, focused);
+    const openBefore = this.openPanels;
+    this.openPanels = new Set(
+      panels.filter((panel) => panel.open).map((panel) => panel.element)
+    );
     this.activePanel = active?.element;
     if (active && !this.returnTargets.has(active.element)) {
       this.returnTargets.set(active.element, focused);
@@ -185,11 +205,17 @@ export class PanelManager {
 
     if (shouldRestore && previous) {
       const target = this.returnTargets.get(previous);
+      // Only panels that were already open before this close may stay open
+      // for the restore. One that opens in the same batch, or later, owns
+      // its own focus.
+      const stillOpen = new Set(
+        [...this.openPanels].filter((panel) => openBefore.has(panel))
+      );
       if (this.restoreFrame !== undefined) {
         cancelAnimationFrame(this.restoreFrame);
       }
       this.restoreFrame = requestAnimationFrame(() =>
-        this.restoreFocus(previous, target)
+        this.restoreFocus(previous, target, stillOpen)
       );
     }
     for (const panel of this.returnTargets.keys()) {
@@ -209,13 +235,50 @@ export class PanelManager {
 
   private onOpenStart = (event: Event) => {
     const panel = event.composedPath()[0] as HTMLElement;
-    if (
-      panel?.localName === `${prefix}-aichat-panel` &&
-      !this.returnTargets.has(panel)
-    ) {
-      this.returnTargets.set(panel, getDeepActiveElement());
+    if (panel?.localName === `${prefix}-aichat-panel`) {
+      const focused = getDeepActiveElement();
+      if (!this.returnTargets.has(panel)) {
+        this.returnTargets.set(panel, focused);
+      }
+      this.focusInShellAtOpen.set(
+        panel,
+        composedContains(this.shellRoot, focused)
+      );
     }
     this.updateState();
+  };
+
+  /**
+   * A first open whose application set no focus would leave focus on the page
+   * body, since the content beneath turns inert. One frame after `openend`,
+   * if focus was in the shell when the panel started opening and is now lost,
+   * focus the panel. An application that focuses in its handler or within the
+   * frame wins. A panel that shows again keeps the covered control's restore.
+   */
+  private onOpenEnd = (event: Event) => {
+    const panel = event.composedPath()[0] as HTMLElement;
+    if (
+      panel?.localName !== `${prefix}-aichat-panel` ||
+      (event as CustomEvent<{ isReactivation?: boolean }>).detail
+        ?.isReactivation ||
+      !this.focusInShellAtOpen.get(panel)
+    ) {
+      return;
+    }
+    if (this.openFocusFrame !== undefined) {
+      cancelAnimationFrame(this.openFocusFrame);
+    }
+    this.openFocusFrame = requestAnimationFrame(() => {
+      this.openFocusFrame = undefined;
+      const focused = getDeepActiveElement();
+      if (
+        this.activePanel === panel &&
+        !panel.inert &&
+        (!focused || focused === document.body || isInert(focused))
+      ) {
+        this.focusFallback();
+      }
+    });
   };
 
   private onFocusIn = (event: FocusEvent) => {
@@ -225,7 +288,29 @@ export class PanelManager {
     );
   };
 
-  private restoreFocus(panel: HTMLElement, target: Element | null | undefined) {
+  private restoreFocus(
+    panel: HTMLElement,
+    target: Element | null | undefined,
+    stillOpen: Set<HTMLElement>
+  ) {
+    if (this.activePanel && this.isPanelAnimating(this.activePanel)) {
+      this.restoreFrame = requestAnimationFrame(() =>
+        this.restoreFocus(panel, target, stillOpen)
+      );
+      return;
+    }
+    // An active panel that opened with or after this close owns focus now,
+    // including the closed panel opening again. A covered panel, or one that
+    // opens beneath it, leaves the active panel unchanged, so the restore
+    // still runs. If the new panel set no focus, use the fallback so focus
+    // doesn't stay on the page body.
+    if (this.activePanel && !stillOpen.has(this.activePanel)) {
+      const focused = getDeepActiveElement();
+      if (!focused || focused === document.body) {
+        this.focusFallback();
+      }
+      return;
+    }
     const focused = getDeepActiveElement();
     if (
       !hasLostPanelFocus(focused, this.focusPath) &&
@@ -234,22 +319,26 @@ export class PanelManager {
     ) {
       return;
     }
-    if (this.activePanel && this.isPanelAnimating(this.activePanel)) {
-      this.restoreFrame = requestAnimationFrame(() =>
-        this.restoreFocus(panel, target)
-      );
-      return;
-    }
+    // A body opener means nothing had focus when the panel opened.
     if (
       target instanceof HTMLElement &&
+      target !== document.body &&
       target.isConnected &&
       (!this.activePanel || composedContains(this.activePanel, target))
     ) {
       target.focus();
-      if (getDeepActiveElement() === target) {
+      if (composedContains(target, getDeepActiveElement())) {
         return;
       }
     }
+    this.focusFallback();
+  }
+
+  /**
+   * Focuses the active panel's first available control, else its dialog. With
+   * no active panel, asks the host for a fallback.
+   */
+  private focusFallback() {
     if (!this.activePanel) {
       this.shellRoot.dispatchEvent(
         new CustomEvent<null>(`${prefix}-aichat-shell-panel-focus-fallback`, {
