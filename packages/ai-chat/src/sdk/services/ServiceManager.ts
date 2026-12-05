@@ -239,12 +239,19 @@ class ServiceManager {
 
   /**
    * Clears the namespace's saved session. Storage the host owns is out of
-   * reach, so its `onStateChange` gets the cleared value instead.
+   * reach, so its `onStateChange` gets the cleared value instead. Its view is
+   * the one a new chat with this config opens to, so a host that saves it and
+   * boots from it gets a new chat's view.
    */
   private clearSavedState() {
     const { config } = this.store.getState();
     const { persistedState } = config.public;
-    const cleared = cloneDeep(DEFAULT_PERSISTED_TO_BROWSER);
+    const cleared = {
+      ...cloneDeep(DEFAULT_PERSISTED_TO_BROWSER),
+      viewState: config.public.openChatByDefault
+        ? { launcher: false, mainWindow: true }
+        : { launcher: true, mainWindow: false },
+    };
     if (persistedState?.initialState || persistedState?.onStateChange) {
       runStep(() =>
         persistedState.onStateChange?.(toPersistableState(cleared))

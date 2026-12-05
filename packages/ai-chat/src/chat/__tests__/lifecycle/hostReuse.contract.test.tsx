@@ -495,6 +495,53 @@ describe('public host lifecycle', () => {
     }
   });
 
+  // @covers config.persistedState.onStateChange config.lifecycle.onUnmount config.openChatByDefault
+  it('reports a cleared value on destroy that boots as a new chat would', async () => {
+    const values: PersistableState[] = [];
+    const first = await contractChat({
+      namespace: 'host-cleared-first',
+      openChatByDefault: true,
+      messaging: { skipWelcome: true },
+      lifecycle: { reuseInstance: true, onUnmount: 'destroy' },
+      persistedState: { onStateChange: (state) => values.push(state) },
+    });
+    let next: Awaited<ReturnType<typeof contractChat>>;
+    try {
+      await act(() =>
+        first.instance.messaging.addMessage(textResponse('Gone', 'gone'))
+      );
+      values.length = 0;
+      await act(async () => first.unmount());
+      await waitFor(() => expect(values).toHaveLength(1));
+      const [cleared] = values;
+      expect(cleared.viewState).toEqual({ launcher: false, mainWindow: true });
+      let events: ReturnType<typeof recordEvents>;
+      next = await contractChat({
+        namespace: 'host-cleared-next',
+        openChatByDefault: true,
+        messaging: { skipWelcome: true },
+        persistedState: { initialState: cleared },
+        onBeforeRender: (handed) => {
+          events = recordEvents(handed, [BusEventType.VIEW_CHANGE]);
+        },
+      });
+      expect(next.instance.state.get().viewState).toEqual({
+        launcher: false,
+        mainWindow: true,
+      });
+      expect(next.instance.state.get().hasSentNonWelcomeMessage).toBe(false);
+      const [change] = events.events as BusEventViewChange[];
+      expect(change.mainWindowOpenReason).toBe(
+        MainWindowOpenReason.INITIAL_STATE
+      );
+    } finally {
+      await act(async () => {
+        first.unmount();
+        next?.unmount();
+      });
+    }
+  });
+
   it('keeps host-owned state silent on release and reports one clear after destroy stops notifications', async () => {
     const values: PersistableState[] = [];
     const order: string[] = [];
@@ -545,6 +592,7 @@ describe('public host lifecycle', () => {
       await waitFor(() => expect(values).toHaveLength(1));
       expect(order).toEqual(['saved']);
       expect(values[0]).toMatchObject({
+        viewState: { launcher: false, mainWindow: true },
         hasSentNonWelcomeMessage: false,
         showUnreadIndicator: false,
         humanAgentState: { isConnected: false },

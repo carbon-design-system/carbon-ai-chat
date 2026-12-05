@@ -55,6 +55,7 @@ export const fieldsMatch: Matches = {
   homescreen: true,
   persistedState: true,
   lifecycle: true,
+  openChatByDefault: true,
 };
 
 type ConversationInput = NonNullable<ConversationConfig['input']>;
