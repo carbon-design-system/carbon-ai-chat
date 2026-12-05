@@ -19,6 +19,7 @@ import '../cds-aichat-container';
 import type ChatElement from '../cds-aichat-container/cds-aichat-container';
 import { ServiceManager } from '../../sdk/services/ServiceManager';
 import type { ChatRenderer } from '../shared/react-renderer';
+import type { PersistableState } from '../../types/config/PersistedStateConfig';
 import type { PublicConfig } from '../../types/config/PublicConfig';
 import type { ChatInstance } from '../../types/instance/ChatInstance';
 import { ViewType } from '../../types/instance/apiTypes';
@@ -82,7 +83,6 @@ const shutDownManagers = () =>
 describe('shutdown through the mount path', () => {
   beforeEach(() => {
     setupBeforeEach();
-    sessionStorage.clear();
     shutdown = vi.spyOn(ServiceManager.prototype, 'shutdown');
   });
   afterEach(() => {
@@ -311,10 +311,16 @@ describe('shutdown through the mount path', () => {
   });
 
   describe('a later mount on a fresh instance (O11)', () => {
-    it('restores the saved session and reloads history', async () => {
+    it('restores the session the host saved and reloads history', async () => {
       const held: Array<{ signal: AbortSignal }> = [];
       const customLoadHistory = vi.fn(async (): Promise<never[]> => []);
+      let saved: PersistableState | undefined;
       const config: Partial<PublicConfig> = {
+        persistedState: {
+          onStateChange: (state) => {
+            saved = state;
+          },
+        },
         messaging: {
           skipWelcome: true,
           customLoadHistory,
@@ -331,15 +337,19 @@ describe('shutdown through the mount path', () => {
       await first.instance.changeView(ViewType.MAIN_WINDOW);
       void first.instance.send('hello').catch(() => {});
       await waitFor(() => expect(held).toHaveLength(1));
-      const saved = { ...sessionStorage };
+      const before = saved;
 
       first.element.remove();
       await flushMicrotasks();
       await shutdown.mock.results[0].value;
       expect(held[0].signal.aborted).toBe(true);
-      expect({ ...sessionStorage }).toEqual(saved);
+      // Shutting down reports nothing new: the host's value stays as it was.
+      expect(saved).toBe(before);
 
-      const second = await mountElement(config);
+      const second = await mountElement({
+        ...config,
+        persistedState: { ...config.persistedState, initialState: saved },
+      });
       expect(second.instance).not.toBe(first.instance);
       // The open window was saved, so the new chat opens and loads history.
       await waitFor(() => expect(customLoadHistory).toHaveBeenCalledTimes(2));

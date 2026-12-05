@@ -23,6 +23,7 @@ import {
   MessageResponse,
   MessageResponseTypes,
   PageObjectId,
+  PersistableState,
   PublicConfig,
   ServiceDeskFactoryParameters,
   ViewType,
@@ -211,10 +212,20 @@ describe('state.humanAgent', () => {
 describe('reloading during an agent chat', () => {
   contractSetup();
 
-  /** Joins an agent chat, saves desk state, and unmounts, keeping session storage. */
+  /** The value the host saved from the last mount's `onStateChange`. */
+  let saved: PersistableState | undefined;
+
+  /** Joins an agent chat, saves desk state, and unmounts, keeping the host's saved value. */
   async function joinThenUnmount(): Promise<void> {
+    saved = undefined;
     const desk = fakeDesk();
-    const { instance, unmount } = await deskChat(desk);
+    const { instance, unmount } = await deskChat(desk, {
+      persistedState: {
+        onStateChange: (state) => {
+          saved = state;
+        },
+      },
+    });
     await joined(instance, desk);
     await act(async () => {
       desk.callback().updatePersistedState({ token: 'saved' });
@@ -222,7 +233,10 @@ describe('reloading during an agent chat', () => {
     unmount();
   }
 
-  /** Mounts again, as a page reload would, and sends to hydrate. */
+  /**
+   * Mounts again, as a page reload would, from the host's saved value unless
+   * `config` says otherwise, and sends to hydrate.
+   */
   async function remount(
     reconnect: (() => Promise<boolean>) | undefined,
     config: Partial<PublicConfig> = {}
@@ -232,6 +246,7 @@ describe('reloading during an agent chat', () => {
     const backend = fakeBackend({ autoResolve: true });
     const { instance } = await contractChat({
       serviceDeskFactory: desk.factory,
+      persistedState: { initialState: saved },
       ...config,
       messaging: { customSendMessage: backend.customSendMessage },
     });
@@ -346,6 +361,22 @@ describe('reloading during an agent chat', () => {
     await waitFor(() => expect(humanAgent(instance).isConnected).toBe(false));
     await pause();
     expect(handler).not.toHaveBeenCalled();
+    expect(events.types()).toEqual([]);
+    expect(desk.desk.endChat).not.toHaveBeenCalled();
+  });
+
+  it('neither reconnects nor ends the desk chat when the host passes no saved value', async () => {
+    await joinThenUnmount();
+    expect(saved.humanAgentState.isConnected).toBe(true);
+    const { desk, instance, reconnect } = await remount(
+      () => Promise.resolve(true),
+      { persistedState: undefined }
+    );
+    const events = recordEvents(instance, HUMAN_AGENT_EVENTS);
+    await act(() => instance.send('again'));
+    await pause();
+    expect(reconnect).not.toHaveBeenCalled();
+    expect(humanAgent(instance).isConnected).toBe(false);
     expect(events.types()).toEqual([]);
     expect(desk.desk.endChat).not.toHaveBeenCalled();
   });

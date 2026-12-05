@@ -88,7 +88,6 @@ const CLIENT_ONLY: Record<string, string> = {
   ChatCustomElement: 'React component value.',
   ChatContainerProps: 'Props of a React component, so client-surface only.',
   ChatCustomElementProps: 'Props of a React component, so client-surface only.',
-  readCarbonChatSession: 'Reads browser session storage.',
   renderTokenChip: 'Renders into the DOM.',
   renderInLightDom: 'Renders into the DOM.',
 };

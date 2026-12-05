@@ -43,7 +43,6 @@ let reset: HTMLStyleElement;
 
 beforeEach(() => {
   setupBeforeEach();
-  window.sessionStorage.clear();
   window.localStorage.clear();
   reset = document.createElement('style');
   reset.textContent = `${GLOBAL_RESET}\n${FOOTER_BOX}`;
@@ -53,7 +52,6 @@ beforeEach(() => {
 afterEach(() => {
   setupAfterEach();
   reset.remove();
-  window.sessionStorage.clear();
   window.localStorage.clear();
 });
 

@@ -34,8 +34,6 @@ interface ChatSDKBootOptions {
    * `{ public: PublicConfig }`; otherwise it's built from `config`.
    */
   appConfig?: ConversationAppConfig;
-  /** Saves and restores the session in browser session storage. */
-  sessionStorage?: boolean;
   /**
    * Loads history and the welcome message before resolving. The prebuilt chat
    * passes `false`: it loads them when its main window first opens.
@@ -126,8 +124,8 @@ async function createChatSDK(
       throw error;
     });
   const claim = chatRegistry.claim(appConfig.public.namespace, {
-    // A prebuilt chat has a view partition and session storage that a chat
-    // with no view lacks, so neither adopts the other.
+    // A prebuilt chat has a view partition that a chat with no view lacks,
+    // so neither adopts the other.
     kind: options.createInstance ? 'prebuilt' : 'sdk',
     boot: () => reporting(bootChat(config, { ...options, appConfig })),
     // A replacement, as `updateConfig` applies one.
@@ -173,9 +171,7 @@ async function bootChat(
   let serviceManager: ServiceManager | undefined;
   try {
     const appConfig = options.appConfig ?? createSDKAppConfig(config);
-    serviceManager = createServiceManager(appConfig, {
-      sessionStorage: options.sessionStorage ?? false,
-    });
+    serviceManager = createServiceManager(appConfig);
     // Slot records live as long as the chat, not a mount (#1741).
     attachSlotTracking(serviceManager);
     options.onServicesCreated?.(serviceManager);

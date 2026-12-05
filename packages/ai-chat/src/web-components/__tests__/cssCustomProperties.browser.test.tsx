@@ -82,14 +82,12 @@ function launcherBackground(launcher: HTMLElement): string | null {
 
 beforeEach(() => {
   setupBeforeEach();
-  window.sessionStorage.clear();
   window.localStorage.clear();
 });
 
 afterEach(() => {
   setupAfterEach();
   document.documentElement.style.removeProperty(TOKEN);
-  window.sessionStorage.clear();
   window.localStorage.clear();
 });
 

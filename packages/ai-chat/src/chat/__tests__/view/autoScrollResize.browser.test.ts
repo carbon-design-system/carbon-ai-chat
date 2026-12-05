@@ -343,7 +343,6 @@ function waitForRowLayoutWith(item: Element) {
 
 beforeEach(async () => {
   setupBeforeEach();
-  window.sessionStorage.clear();
   window.localStorage.clear();
   // The demo's page size, which the fixed chat host fits inside.
   await page.viewport(1280, 720);
@@ -353,7 +352,6 @@ afterEach(() => {
   chat?.unmount();
   chat = undefined;
   setupAfterEach();
-  window.sessionStorage.clear();
   window.localStorage.clear();
 });
 

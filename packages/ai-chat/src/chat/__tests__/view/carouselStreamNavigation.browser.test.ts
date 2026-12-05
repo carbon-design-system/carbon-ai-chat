@@ -66,7 +66,6 @@ const respond: Responder = (text, request, _options, instance) => {
 
 beforeEach(async () => {
   setupBeforeEach();
-  window.sessionStorage.clear();
   window.localStorage.clear();
   // The demo's page size, which holds the floating window.
   await page.viewport(1280, 720);
@@ -76,7 +75,6 @@ afterEach(() => {
   chat?.unmount();
   chat = undefined;
   setupAfterEach();
-  window.sessionStorage.clear();
   window.localStorage.clear();
 });
 

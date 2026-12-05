@@ -19,15 +19,12 @@ import {
 } from '../../chat/__tests__/helpers/chat';
 import { chatStore } from '../../chat/services/attachChatView';
 
-// Each wrapper case must boot from a fresh session, not the previous one's.
 beforeEach(() => {
   setupBeforeEach();
-  window.sessionStorage.clear();
   window.localStorage.clear();
 });
 afterEach(() => {
   setupAfterEach();
-  window.sessionStorage.clear();
   window.localStorage.clear();
 });
 

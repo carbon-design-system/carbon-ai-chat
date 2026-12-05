@@ -378,9 +378,6 @@ afterEach(() => {
     .reverse()
     .forEach((restore) => restore());
   setupAfterEach();
-  // A test that closes the view persists that state. Clear it so later
-  // tests boot open even when an earlier one failed partway.
-  window.sessionStorage.clear();
   window.localStorage.clear();
   vi.restoreAllMocks();
 });

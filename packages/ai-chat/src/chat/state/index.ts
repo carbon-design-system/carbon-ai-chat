@@ -37,7 +37,7 @@ const VIEW_PARTITION_KEY = 'view';
  * @param chat.store The chat's one store.
  * @param chat.publicStateService The chat's public state, which gains the view's fields.
  * @param config The host's config.
- * @param saved The view fields a saved session gives, and where it came from, if one was saved.
+ * @param saved The view fields a saved session gives, if one was saved.
  * @param derivedConfig The values derived from `config`. Boot builds them once, so their warnings print once.
  * @returns Whether this call attached it.
  */

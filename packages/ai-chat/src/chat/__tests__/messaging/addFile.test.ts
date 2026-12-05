@@ -82,7 +82,6 @@ const uploads = (instance: ChatInstance) => instance.state.get().pendingUploads;
 describe('messaging.addFile and removeFile (#2351)', () => {
   beforeEach(() => {
     setupBeforeEach();
-    sessionStorage.clear();
     localStorage.clear();
   });
   afterEach(async () => {

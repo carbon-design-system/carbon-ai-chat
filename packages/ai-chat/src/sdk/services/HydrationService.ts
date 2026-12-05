@@ -424,12 +424,12 @@ class HydrationService {
   }
 
   /**
-   * Remove any record of the current session from the browser's SessionStorage.
+   * Resets the saved session to its defaults. The reset reaches the host's
+   * `onStateChange` like any other change.
    *
    * @param keepOpenState We can optionally just keep around if the chat is currently open or not.
    */
   async destroySession(keepOpenState: boolean) {
-    const { store } = this.serviceManager;
     this.serviceManager.messageCoordinator.cancelAllMessageRequests();
     this.serviceManager.inputActionsService.cancelPendingUploads();
 
@@ -438,14 +438,6 @@ class HydrationService {
     this.serviceManager.store.dispatch(
       actions.resetPersistedState(keepOpenState)
     );
-
-    // The store subscription saves the reset synchronously, so the record is cleared after the
-    // dispatch; it's saved again at the next change. When the host owns persistence there is no
-    // sessionStorage to clear, and the reset flows to its onStateChange callback like any other change.
-    const { persistedState } = store.getState().config.public;
-    if (!persistedState?.initialState && !persistedState?.onStateChange) {
-      this.serviceManager.userSessionStorageService?.clearSession();
-    }
   }
 
   /**

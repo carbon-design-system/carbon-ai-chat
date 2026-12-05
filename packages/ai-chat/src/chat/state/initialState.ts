@@ -10,7 +10,6 @@
 import type { PublicConfig } from '../../types/config/PublicConfig';
 import type { DerivedConfig } from '../../types/state/AppConfig';
 import { createDerivedConfig } from '../utils/appConfig';
-import type { SavedSessionSource } from '../../sdk/store/doCreateStore';
 import { MainWindowOpenReason } from '../../types/events/eventBusTypes';
 import type { ViewState } from '../../types/instance/apiTypes';
 import type {
@@ -45,7 +44,7 @@ function restoreViewPersistedState(
     ...saved,
     viewState: { ...VIEW_STATE_ALL_CLOSED },
     // A restored session never restores an expanded launcher or a pending call
-    // to action, whichever source it came from.
+    // to action.
     launcherIsExpanded: false,
     launcherShouldStartCallToActionCounterIfEnabled: false,
     disclaimersAccepted: {
@@ -59,11 +58,8 @@ function restoreViewPersistedState(
   };
 }
 
-/** The view half of a saved session, and where the session came from. */
-interface SavedViewHalf {
-  state: Partial<ViewPersistedState>;
-  source: SavedSessionSource;
-}
+/** The view half of a saved session: only the fields the saved value gives. */
+type SavedViewHalf = Partial<ViewPersistedState>;
 
 /**
  * The view the first view change opens to, and why the main window opens. A
@@ -74,13 +70,10 @@ function chooseInitialTarget(
   config: PublicConfig,
   saved: SavedViewHalf | null
 ): { view: ViewState; openReason?: MainWindowOpenReason } {
-  if (saved?.state.viewState !== undefined) {
+  if (saved?.viewState !== undefined) {
     return {
-      view: saved.state.viewState,
-      openReason:
-        saved.source === 'host'
-          ? MainWindowOpenReason.INITIAL_STATE
-          : MainWindowOpenReason.SESSION_HISTORY,
+      view: saved.viewState,
+      openReason: MainWindowOpenReason.INITIAL_STATE,
     };
   }
   return config.openChatByDefault
@@ -102,7 +95,7 @@ function createInitialViewState(
   derivedConfig: DerivedConfig = createDerivedConfig(config)
 ): ViewPartitionState {
   const persistedToBrowserStorage = saved
-    ? restoreViewPersistedState(saved.state)
+    ? restoreViewPersistedState(saved)
     : createDefaultViewPersistedState();
   const target = chooseInitialTarget(config, saved);
   if (typeof config.launcher?.showUnreadIndicator === 'boolean') {

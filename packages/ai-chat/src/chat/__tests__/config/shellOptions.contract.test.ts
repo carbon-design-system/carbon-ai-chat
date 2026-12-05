@@ -54,25 +54,6 @@ describe('namespace', () => {
     expect(allByRole('region', 'Contract region')).toHaveLength(1);
   });
 
-  it('keeps each namespace’s open view apart in the same session', async () => {
-    const north = await mount('north');
-    await changeView(north.instance, ViewType.MAIN_WINDOW);
-    north.unmount();
-
-    const south = await mount('south');
-    expect(south.instance.getState().viewState).toEqual({
-      launcher: true,
-      mainWindow: false,
-    });
-    south.unmount();
-
-    const northAgain = await mount('north');
-    expect(northAgain.instance.getState().viewState).toEqual({
-      launcher: false,
-      mainWindow: true,
-    });
-  });
-
   it('accepts a namespace longer than 30 characters', async () => {
     // `main` doesn't enforce the 30-character limit its JSDoc states; the
     // whole value is used.

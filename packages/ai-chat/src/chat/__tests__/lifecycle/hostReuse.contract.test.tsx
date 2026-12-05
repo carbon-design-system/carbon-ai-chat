@@ -25,7 +25,6 @@ import {
   type ServiceDeskCallback,
   UserType,
   ViewType,
-  readCarbonChatSession,
 } from '../../../aiChatEntry';
 import { createChatSDK, type ChatSDKHandle } from '../../../sdk/index';
 import {
@@ -68,6 +67,20 @@ function plainDesk(): ServiceDesk {
     startChat: async () => undefined,
     endChat: async () => undefined,
     sendMessageToAgent: async () => undefined,
+  };
+}
+
+/**
+ * A host's `onStateChange` that keeps every value, and the last one, which a
+ * host passes back as the next mount's `initialState`.
+ */
+function savedState() {
+  const values: PersistableState[] = [];
+  return {
+    onStateChange: (state: PersistableState) => {
+      values.push(state);
+    },
+    last: () => values[values.length - 1],
   };
 }
 
@@ -144,12 +157,14 @@ describe('public host lifecycle', () => {
         },
       };
     };
+    const host = savedState();
     const config: PublicConfig = {
       namespace: 'host-expiry-agent',
       openChatByDefault: true,
       messaging: { skipWelcome: true },
       lifecycle: { reuseInstance: true, releaseGraceMs: 0 },
       serviceDeskFactory: factory,
+      persistedState: { onStateChange: host.onStateChange },
     };
     const first = await contractChat(config);
     let second: Awaited<ReturnType<typeof contractChat>>;
@@ -180,7 +195,7 @@ describe('public host lifecycle', () => {
       );
       expect(starts).toBe(1);
       expect(first.instance.state.get().humanAgent.isConnected).toBe(true);
-      const saved = readCarbonChatSession(config.namespace);
+      const saved = host.last();
       expect(saved.humanAgentState.isConnected).toBe(true);
       controlTimeouts();
       timeoutsControlled = true;
@@ -190,10 +205,13 @@ describe('public host lifecycle', () => {
       });
       vi.useRealTimers();
       timeoutsControlled = false;
-      expect(readCarbonChatSession(config.namespace)).toEqual(saved);
+      expect(host.last()).toEqual(saved);
       expect(ends).toBe(0);
       expect(events).toEqual([]);
-      second = await contractChat(config);
+      second = await contractChat({
+        ...config,
+        persistedState: { ...config.persistedState, initialState: saved },
+      });
       await waitFor(() => expect(reconnects).toBe(1));
       expect(persisted).toHaveLength(2);
       expect(second.instance.state.get().humanAgent).toMatchObject({
@@ -213,29 +231,32 @@ describe('public host lifecycle', () => {
     }
   });
 
-  it('clears the built-in saved session when unmount destroys the conversation', async () => {
+  it('reports the cleared session to onStateChange when unmount destroys the conversation', async () => {
     const namespace = 'host-destroy-storage';
+    const host = savedState();
     const first = await contractChat({
       namespace,
       openChatByDefault: true,
       messaging: { skipWelcome: true },
       lifecycle: { reuseInstance: true, onUnmount: 'destroy' },
+      persistedState: { onStateChange: host.onStateChange },
     });
     let next: Awaited<ReturnType<typeof contractChat>>;
     try {
       await act(() =>
         first.instance.messaging.addMessage(textResponse('Saved', 'saved'))
       );
-      expect(readCarbonChatSession(namespace).hasSentNonWelcomeMessage).toBe(
-        true
-      );
+      expect(host.last().hasSentNonWelcomeMessage).toBe(true);
       await act(async () => first.unmount());
-      await waitFor(() => expect(readCarbonChatSession(namespace)).toBeNull());
+      await waitFor(() =>
+        expect(host.last().hasSentNonWelcomeMessage).toBe(false)
+      );
       next = await contractChat({
         namespace,
         openChatByDefault: true,
         messaging: { skipWelcome: true },
         lifecycle: { reuseInstance: true, onUnmount: 'destroy' },
+        persistedState: { initialState: host.last() },
       });
       expect(next.instance.state.get().messages).toEqual([]);
       expect(next.instance.state.get().hasSentNonWelcomeMessage).toBe(false);
@@ -696,11 +717,13 @@ describe('public host lifecycle', () => {
   it('reconnects a saved agent chat on the desk it was loading when an adopting mount brings a new factory, and moves to that factory once the chat ends', async () => {
     const namespace = 'host-adopted-desk-swap';
     let savedCallback: ServiceDeskCallback;
+    const host = savedState();
     const seed = await contractChat({
       namespace,
       openChatByDefault: true,
       messaging: { skipWelcome: true },
       lifecycle: { reuseInstance: true, releaseGraceMs: 0 },
+      persistedState: { onStateChange: host.onStateChange },
       serviceDeskFactory: async (parameters) => {
         savedCallback = parameters.callback;
         return { ...plainDesk(), reconnect: async () => true };
@@ -761,16 +784,16 @@ describe('public host lifecycle', () => {
       });
       vi.useRealTimers();
       timeoutsControlled = false;
-      // The expired chat left its agent chat connected in the saved session.
-      expect(readCarbonChatSession(namespace).humanAgentState.isConnected).toBe(
-        true
-      );
+      // The expired chat left its agent chat connected in the saved session,
+      // which the host passes back.
+      expect(host.last().humanAgentState.isConnected).toBe(true);
       loading = await contractChat({
         namespace,
         openChatByDefault: true,
         messaging: { skipWelcome: true },
         lifecycle: { reuseInstance: true },
         serviceDeskFactory: loadingFactory,
+        persistedState: { initialState: host.last() },
       });
       await waitFor(() => expect(calls.loadingFactory).toBe(1));
       await act(async () => loading.unmount());
@@ -815,6 +838,7 @@ describe('public host lifecycle', () => {
   it('destroys the conversation when onBeforeRender sets onUnmount to destroy and removes the cds-aichat-container before the chat has applied that config', async () => {
     const namespace = 'host-destroy-before-render';
     const removed = deferred();
+    const host = savedState();
     const saved: unknown[] = [];
     const element = document.createElement(
       'cds-aichat-container'
@@ -824,11 +848,12 @@ describe('public host lifecycle', () => {
       openChatByDefault: true,
       messaging: { skipWelcome: true },
       lifecycle: { reuseInstance: true },
+      persistedState: { onStateChange: host.onStateChange },
       onBeforeRender: async (instance: ChatInstance) => {
         await instance.messaging.addMessage(
           textResponse('Destroyed before render', 'destroyed')
         );
-        saved.push(readCarbonChatSession(namespace));
+        saved.push(host.last());
         // A host that logs out during the first load: the chat has not
         // applied this config yet.
         element.lifecycle = { reuseInstance: true, onUnmount: 'destroy' };
@@ -844,12 +869,15 @@ describe('public host lifecycle', () => {
       await bounded(removed.promise, 'Removal during onBeforeRender');
       expect(saved).toHaveLength(1);
       expect(saved[0]).toMatchObject({ hasSentNonWelcomeMessage: true });
-      await waitFor(() => expect(readCarbonChatSession(namespace)).toBeNull());
+      await waitFor(() =>
+        expect(host.last().hasSentNonWelcomeMessage).toBe(false)
+      );
       next = await contractChat({
         namespace,
         openChatByDefault: true,
         messaging: { skipWelcome: true },
         lifecycle: { reuseInstance: true, onUnmount: 'destroy' },
+        persistedState: { initialState: host.last() },
       });
       expect(next.instance.state.get().messages).toEqual([]);
       expect(next.instance.state.get().hasSentNonWelcomeMessage).toBe(false);

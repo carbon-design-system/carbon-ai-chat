@@ -9,11 +9,7 @@
 
 import { act } from '@testing-library/react';
 
-import {
-  ChatInstance,
-  ViewType,
-  readCarbonChatSession,
-} from '../../../aiChatEntry';
+import { ChatInstance, PersistableState, ViewType } from '../../../aiChatEntry';
 import {
   changeView,
   contractChat,
@@ -26,11 +22,27 @@ import {
 const CLOSED = { launcher: true, mainWindow: false };
 const OPEN = { launcher: false, mainWindow: true };
 
-/** Two chats on one page at once, under the namespaces `north` and `south`. */
+/** The last value a chat reported. */
+const lastOf = (values: PersistableState[]) => values[values.length - 1];
+
+/**
+ * Two chats on one page at once, under the namespaces `north` and `south`.
+ * Each keeps the values its own `onStateChange` reports.
+ */
 async function twoChats() {
-  const config = { messaging: { skipWelcome: true } };
-  const north = await contractChat({ ...config, namespace: 'north' });
-  const south = await contractChat({ ...config, namespace: 'south' });
+  const saved = {
+    north: [] as PersistableState[],
+    south: [] as PersistableState[],
+  };
+  const config = (namespace: 'north' | 'south') => ({
+    namespace,
+    messaging: { skipWelcome: true },
+    persistedState: {
+      onStateChange: (state: PersistableState) => saved[namespace].push(state),
+    },
+  });
+  const north = await contractChat(config('north'));
+  const south = await contractChat(config('south'));
   const idsOf = (instance: ChatInstance) =>
     instance.getState().messages.map(({ id }) => id);
   return {
@@ -39,6 +51,7 @@ async function twoChats() {
     northIDs: () => idsOf(north.instance),
     southIDs: () => idsOf(south.instance),
     unmountNorth: north.unmount,
+    saved,
   };
 }
 
@@ -67,17 +80,16 @@ describe('two chats on one page with different namespaces', () => {
     expect(southEvents.types()).toEqual([]);
   });
 
-  it('saves each chat’s changes under its own namespace while both are mounted', async () => {
+  it('reports each chat’s changes only to its own onStateChange', async () => {
     const chats = await twoChats();
     await changeView(chats.north, ViewType.MAIN_WINDOW);
     await showUnread(chats.south);
-    const north = readCarbonChatSession('north');
-    const south = readCarbonChatSession('south');
+    const north = lastOf(chats.saved.north);
+    const south = lastOf(chats.saved.south);
     expect(north.viewState).toEqual(OPEN);
     expect(north.showUnreadIndicator).toBe(false);
     expect(south.viewState).toEqual(CLOSED);
     expect(south.showUnreadIndicator).toBe(true);
-    expect(readCarbonChatSession()).toBeNull();
   });
 
   it('restarts one chat without touching the other’s messages', async () => {
@@ -93,10 +105,13 @@ describe('two chats on one page with different namespaces', () => {
     const chats = await twoChats();
     await changeView(chats.north, ViewType.MAIN_WINDOW);
     await changeView(chats.south, ViewType.MAIN_WINDOW);
+    const southReports = chats.saved.south.length;
     await act(() => chats.north.destroySession());
     expect(chats.north.getState().viewState).toEqual(CLOSED);
+    expect(lastOf(chats.saved.north).viewState).toEqual(CLOSED);
     expect(chats.south.getState().viewState).toEqual(OPEN);
-    expect(readCarbonChatSession('south').viewState).toEqual(OPEN);
+    expect(chats.saved.south).toHaveLength(southReports);
+    expect(lastOf(chats.saved.south).viewState).toEqual(OPEN);
   });
 
   it('keeps the other chat working after one unmounts', async () => {

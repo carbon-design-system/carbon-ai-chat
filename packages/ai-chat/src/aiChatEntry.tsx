@@ -133,8 +133,6 @@ export type {
   PersistedState,
 } from './types/state/AppState';
 
-export { readCarbonChatSession } from './globals/utils/readCarbonChatSession';
-
 export type { PersistedHumanAgentState } from './types/state/PersistedHumanAgentState';
 
 export type {

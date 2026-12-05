@@ -20,6 +20,8 @@ import type {
   PublicChatState,
   PublicConfig,
 } from '../../../src/aiChatEntry';
+// @ts-expect-error The chat saves no session of its own, so there's nothing for this to read.
+import { readCarbonChatSession } from '../../../src/aiChatEntry';
 
 export const partialInitialState: PublicConfig = {
   persistedState: { initialState: { hasSentNonWelcomeMessage: true } },
@@ -48,3 +50,5 @@ export const noRestoreFlag = (
   // @ts-expect-error The restore flag is gone from saved state.
   saved.wasLoadedFromBrowser,
 ];
+
+export const noBuiltInSessionReader: unknown = readCarbonChatSession;

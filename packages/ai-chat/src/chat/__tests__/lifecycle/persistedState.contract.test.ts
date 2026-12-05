@@ -17,13 +17,16 @@ import {
   PersistableState,
   PublicConfig,
   ViewType,
-  readCarbonChatSession,
 } from '../../../aiChatEntry';
 import {
+  DANA,
+  acceptDisclaimer,
+  addConnect,
   changeView,
   contractChat,
   contractSetup,
   fakeBackend,
+  fakeDesk,
   openChat,
   pause,
   showUnread,
@@ -69,14 +72,6 @@ async function mountWith(config: Partial<PublicConfig>) {
     },
   });
   return { ...chat, backend };
-}
-
-/** Leaves a saved session with the main window open, from a default chat. */
-async function saveOpenSession() {
-  const first = await mountWith({ messaging: { skipWelcome: true } });
-  await changeView(first.instance, ViewType.MAIN_WINDOW);
-  first.unmount();
-  expect(readCarbonChatSession().viewState).toEqual(OPEN);
 }
 
 // @covers config.persistedState config.persistedState.initialState
@@ -266,44 +261,6 @@ describe('persistedState.initialState', () => {
       MessageSendSource.WELCOME_REQUEST
     );
   });
-
-  it('ignores a session saved in sessionStorage, and leaves it as it was', async () => {
-    await saveOpenSession();
-    const saved = readCarbonChatSession();
-    const { instance } = await mountWith({
-      messaging: { skipWelcome: true },
-      persistedState: {
-        initialState: { viewState: CLOSED },
-      },
-    });
-    expect(instance.getState().viewState).toEqual(CLOSED);
-    await changeView(instance, ViewType.MAIN_WINDOW);
-    await changeView(instance, ViewType.LAUNCHER);
-    await showUnread(instance);
-    expect(readCarbonChatSession()).toEqual(saved);
-  });
-});
-
-// @covers config.openChatByDefault config.lifecycle.releaseGraceMs state.viewState
-describe('a session restored from sessionStorage', () => {
-  contractSetup();
-
-  it('keeps its saved view over openChatByDefault', async () => {
-    const first = await mountWith({
-      lifecycle: { releaseGraceMs: 0 },
-      messaging: { skipWelcome: true },
-    });
-    expect(readCarbonChatSession().viewState).toEqual(CLOSED);
-    first.unmount();
-    await pause();
-    const { instance, backend } = await mountWith({
-      openChatByDefault: true,
-      lifecycle: { releaseGraceMs: 0 },
-    });
-    await pause();
-    expect(instance.state.get().viewState).toEqual(CLOSED);
-    expect(backend.requests).toHaveLength(0);
-  });
 });
 
 // @covers config.persistedState config.persistedState.onStateChange
@@ -461,9 +418,7 @@ describe('persistedState.onStateChange', () => {
     expect(recorder.values).toEqual([]);
   });
 
-  it('alone, starts a fresh session: a saved session is neither read nor written', async () => {
-    await saveOpenSession();
-    const saved = readCarbonChatSession();
+  it('alone, starts a fresh session and reports each change', async () => {
     const recorder = stateRecorder();
     const { instance } = await mountWith({
       messaging: { skipWelcome: true },
@@ -472,7 +427,6 @@ describe('persistedState.onStateChange', () => {
     expect(instance.getState().viewState).toEqual(CLOSED);
     await changeView(instance, ViewType.MAIN_WINDOW);
     expect(recorder.last().viewState).toEqual(OPEN);
-    expect(readCarbonChatSession()).toEqual(saved);
   });
 
   it('gives a value that restores the session as the next mount’s initialState', async () => {
@@ -497,6 +451,76 @@ describe('persistedState.onStateChange', () => {
     expect(instance.getState().hasSentNonWelcomeMessage).toBe(true);
     expect(Object.keys(instance.state.get())).not.toContain(
       'wasLoadedFromBrowser'
+    );
+  });
+});
+
+// @covers config.persistedState state.viewState state.disclaimersAccepted
+describe('without persistedState', () => {
+  contractSetup();
+
+  const DISCLAIMER = { isOn: true, disclaimerHTML: '<p>Terms</p>' };
+
+  it('reads and writes no browser storage', async () => {
+    // In happy-dom, the window's storage getters are the spies that see every
+    // use; the prototype spies cover the rest.
+    const storageCalls = (
+      ['getItem', 'setItem', 'removeItem', 'clear', 'key'] as const
+    ).map((method) => vi.spyOn(Storage.prototype, method));
+    const storageGetters = (['sessionStorage', 'localStorage'] as const).map(
+      (name) => vi.spyOn(window, name, 'get')
+    );
+    const spies = [...storageCalls, ...storageGetters];
+    try {
+      const desk = fakeDesk();
+      const { instance, unmount } = await mountWith({
+        disclaimer: DISCLAIMER,
+        serviceDeskFactory: desk.factory,
+        serviceDesk: { skipConnectHumanAgentCard: true },
+        lifecycle: { onUnmount: 'destroy' },
+      });
+      await changeView(instance, ViewType.MAIN_WINDOW);
+      await acceptDisclaimer(instance);
+      await act(() => instance.send('hello'));
+      await addConnect(instance);
+      await waitFor(() => expect(desk.desk.startChat).toHaveBeenCalledTimes(1));
+      await act(() => desk.callback().agentJoined(DANA));
+      expect(instance.state.get().humanAgent.isConnected).toBe(true);
+      await act(() => instance.serviceDesk.endConversation());
+      await act(() => instance.destroySession());
+      unmount();
+      await pause();
+      spies.forEach((spy) => expect(spy).not.toHaveBeenCalled());
+    } finally {
+      spies.forEach((spy) => spy.mockRestore());
+    }
+  });
+
+  it('starts the next mount fresh: the disclaimer asks again and openChatByDefault decides the view', async () => {
+    const first = await mountWith({
+      disclaimer: DISCLAIMER,
+      messaging: { skipWelcome: true },
+    });
+    await changeView(first.instance, ViewType.MAIN_WINDOW);
+    await acceptDisclaimer(first.instance);
+    first.unmount();
+    await pause();
+
+    const { instance } = await mountWith({
+      disclaimer: DISCLAIMER,
+      messaging: { skipWelcome: true },
+    });
+    expect(instance.getState().viewState).toEqual(CLOSED);
+    expect(instance.getState().disclaimersAccepted).toEqual({});
+
+    const next = await mountWith({
+      namespace: 'fresh-open-by-default',
+      disclaimer: DISCLAIMER,
+      openChatByDefault: true,
+      messaging: { skipWelcome: true },
+    });
+    await waitFor(() =>
+      expect(next.instance.getState().viewState).toEqual(OPEN)
     );
   });
 });

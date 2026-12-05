@@ -157,7 +157,6 @@ function hostColors(background: string, button: string) {
 
 beforeEach(async () => {
   setupBeforeEach();
-  window.sessionStorage.clear();
   window.localStorage.clear();
   await page.viewport(1280, 900);
 });
@@ -167,7 +166,6 @@ afterEach(async () => {
   [...HOST_TOKENS, '--cds-text-primary'].forEach((token) =>
     document.documentElement.style.removeProperty(token)
   );
-  window.sessionStorage.clear();
   window.localStorage.clear();
   await page.viewport(800, 600);
 });

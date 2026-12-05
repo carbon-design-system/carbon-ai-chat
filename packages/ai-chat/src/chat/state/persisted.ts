@@ -45,8 +45,8 @@ function viewHalfOf<T extends Partial<PersistedState>>(
 }
 
 /**
- * Joins the two halves back into the saved session the host and session
- * storage see. The wire shape and key order stay as they were.
+ * Joins the two halves back into the saved session the host sees. The wire
+ * shape and key order stay as they were.
  */
 function joinPersistedState(
   conversation: ConversationPersistedState,

@@ -16,6 +16,7 @@ import {
   BusEventViewPreChange,
   ChatInstance,
   PageObjectId,
+  PersistableState,
   PublicConfig,
   ViewChangeReason,
   ViewType,
@@ -219,8 +220,16 @@ describe('launcher call to action', () => {
     expect(callToAction(instance)).toEqual({ expanded: true, counter: false });
   });
 
-  it('resets both flags to false on a remount in the same session', async () => {
-    const first = await contractChat(desktopCallToAction(10));
+  it('resets both flags to false on a remount from the value the host saved', async () => {
+    let saved: PersistableState | undefined;
+    const first = await contractChat({
+      ...desktopCallToAction(10),
+      persistedState: {
+        onStateChange: (state) => {
+          saved = state;
+        },
+      },
+    });
     await waitFor(() =>
       expect(callToAction(first.instance)).toEqual({
         expanded: true,
@@ -228,7 +237,11 @@ describe('launcher call to action', () => {
       })
     );
     first.unmount();
-    const { instance } = await contractChat(desktopCallToAction(10));
+    expect(saved.launcherIsExpanded).toBe(true);
+    const { instance } = await contractChat({
+      ...desktopCallToAction(10),
+      persistedState: { initialState: saved },
+    });
     await pause(100);
     expect(callToAction(instance)).toEqual({ expanded: false, counter: false });
   });

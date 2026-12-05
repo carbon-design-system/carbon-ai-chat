@@ -105,10 +105,8 @@ async function createBody() {
 }
 
 describe('native disclaimer body', () => {
-  // Acceptance persists to session storage; each case starts unaccepted.
   beforeEach(() => {
     setupBeforeEach();
-    window.sessionStorage.clear();
     window.localStorage.clear();
   });
   afterEach(() => {

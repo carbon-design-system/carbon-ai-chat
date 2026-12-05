@@ -55,10 +55,6 @@ async function settle() {
   }
 }
 
-beforeEach(() => {
-  sessionStorage.clear();
-});
-
 afterEach(async () => {
   vi.useRealTimers();
   await Promise.all(managers.splice(0).map((manager) => manager.shutdown()));

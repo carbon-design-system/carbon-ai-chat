@@ -18,7 +18,6 @@ import {
   PersistableState,
   PublicConfig,
   ViewType,
-  readCarbonChatSession,
 } from '../../../aiChatEntry';
 import {
   acceptDisclaimer,
@@ -141,27 +140,20 @@ describe('destroySession', () => {
     expect(status).toBe('ready');
   });
 
-  it('leaves no session in sessionStorage until the next change saves one', async () => {
-    const { instance } = await usedChat();
-    expect(readCarbonChatSession()).not.toBeNull();
-    await destroy(instance);
-    expect(readCarbonChatSession()).toBeNull();
-    await changeView(instance, ViewType.MAIN_WINDOW);
-    const session = readCarbonChatSession();
-    expect(session.viewState).toEqual(OPEN);
-    expect(session.hasSentNonWelcomeMessage).toBe(false);
-    expect(session.showUnreadIndicator).toBe(false);
-  });
-
-  it('starts the next mount in the same session from the reset session', async () => {
-    const first = await usedChat();
+  it('starts the next mount from the reset value onStateChange reported', async () => {
+    const values: PersistableState[] = [];
+    const first = await usedChat({
+      persistedState: { onStateChange: (state) => values.push(state) },
+    });
     await destroy(first.instance);
     first.unmount();
     const { instance } = await contractChat({
       messaging: { skipWelcome: true },
+      persistedState: { initialState: values[values.length - 1] },
     });
     expect(instance.getState().viewState).toEqual(CLOSED);
     expect(instance.getState().hasSentNonWelcomeMessage).toBe(false);
+    expect(instance.getState().showUnreadIndicator).toBe(false);
   });
 
   it('doesn’t hydrate again: reopening sends no welcome and fires no chat:ready', async () => {
@@ -183,7 +175,7 @@ describe('destroySession', () => {
 describe('destroySession with host-owned persistence', () => {
   contractSetup();
 
-  it('reports the reset to onStateChange and writes nothing to sessionStorage', async () => {
+  it('reports the reset to onStateChange', async () => {
     const values: PersistableState[] = [];
     const { instance } = await usedChat({
       persistedState: { onStateChange: (state) => values.push(state) },
@@ -194,6 +186,5 @@ describe('destroySession with host-owned persistence', () => {
     expect(last.viewState).toEqual(CLOSED);
     expect(last.hasSentNonWelcomeMessage).toBe(false);
     expect(last.showUnreadIndicator).toBe(false);
-    expect(readCarbonChatSession()).toBeNull();
   });
 });

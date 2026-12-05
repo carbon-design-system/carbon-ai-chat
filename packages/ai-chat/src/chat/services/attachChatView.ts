@@ -34,12 +34,11 @@ function chatStore(
 }
 
 /**
- * Saves the session whenever either half of it changes. By default it goes to
- * session storage. When the host owns persistence (`config.persistedState`),
- * it goes to the host's `onStateChange` instead, once per change of the
- * persistable values: a new slice with equal values, or a change to
- * bookkeeping alone, isn't reported. A change to anything else, such as input
- * text, saves nothing.
+ * Reports the session to the host's `persistedState.onStateChange` whenever
+ * either half of it changes, once per change of the persistable values: a new
+ * slice with equal values, or a change to bookkeeping alone, isn't reported. A
+ * change to anything else, such as input text, reports nothing. The chat keeps
+ * no copy of its own.
  */
 function saveSessionOnChange(serviceManager: ServiceManager) {
   const store = chatStore(serviceManager);
@@ -63,18 +62,10 @@ function saveSessionOnChange(serviceManager: ServiceManager) {
       persistedToBrowserStorage,
       view.persistedToBrowserStorage
     );
-    const persistedStateConfig = config.public.persistedState;
-    if (
-      persistedStateConfig?.initialState ||
-      persistedStateConfig?.onStateChange
-    ) {
-      const persistableState = toPersistableState(saved);
-      if (!isEqual(previousPersistableState, persistableState)) {
-        previousPersistableState = persistableState;
-        persistedStateConfig.onStateChange?.(persistableState);
-      }
-    } else {
-      serviceManager.userSessionStorageService?.persistSession(saved);
+    const persistableState = toPersistableState(saved);
+    if (!isEqual(previousPersistableState, persistableState)) {
+      previousPersistableState = persistableState;
+      config.public.persistedState?.onStateChange?.(persistableState);
     }
   });
 }
@@ -113,7 +104,7 @@ function attachChatView(
     attachViewState(
       serviceManager,
       publicConfig,
-      saved && { state: viewHalfOf(saved.state), source: saved.source },
+      saved && viewHalfOf(saved),
       derivedConfig
     )
   ) {

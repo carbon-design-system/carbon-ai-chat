@@ -143,10 +143,8 @@ function hasState(view: LauncherView, state: string) {
 }
 
 describe('native launcher', () => {
-  // Each wrapper case must boot from a fresh session, not the previous one's.
   beforeEach(() => {
     setupBeforeEach();
-    window.sessionStorage.clear();
     window.localStorage.clear();
   });
   afterEach(() => {

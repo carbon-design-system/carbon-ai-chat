@@ -8,7 +8,11 @@
  */
 
 import { act, waitFor } from '@testing-library/react';
-import { PageObjectId, type PublicConfig } from '../../../aiChatEntry';
+import {
+  PageObjectId,
+  type PersistableState,
+  type PublicConfig,
+} from '../../../aiChatEntry';
 import {
   click,
   contractChat,
@@ -50,11 +54,17 @@ describe('public agent reconnect input', () => {
       strings: { agent_inputPlaceholderReconnecting: RECONNECTING },
     };
 
-    // A joined agent chat saved to the session, as before a page reload.
+    // A joined agent chat the host saved, as before a page reload.
+    let saved: PersistableState | undefined;
     const before = fakeDesk();
     const first = await contractChat({
       ...config,
       serviceDeskFactory: before.factory,
+      persistedState: {
+        onStateChange: (state) => {
+          saved = state;
+        },
+      },
     });
     await act(() => first.instance.serviceDesk.startConversation());
     await act(() => before.callback().agentJoined(DANA));
@@ -73,6 +83,7 @@ describe('public agent reconnect input', () => {
     const mount = await contractChat({
       ...config,
       serviceDeskFactory: desk.factory,
+      persistedState: { initialState: saved },
     });
     try {
       await act(() =>

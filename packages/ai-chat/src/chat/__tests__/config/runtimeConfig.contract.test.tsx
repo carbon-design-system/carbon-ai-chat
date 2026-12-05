@@ -17,18 +17,15 @@ import {
   PageObjectId,
   type SuggestionItem,
   UserType,
-  ViewType,
   type KeyboardShortcuts,
   type PublicConfig,
   type ServiceDesk,
   type ServiceDeskCallback,
-  readCarbonChatSession,
 } from '../../../aiChatEntry';
 import {
   allByRole,
   byRole,
   byTestId,
-  changeView,
   click,
   contractChat,
   contractSetup,
@@ -462,45 +459,6 @@ describe('public runtime config consumers', () => {
       expect(mount.instance.state.get().input.rawValue).toBe(
         'runtime starter value'
       );
-    } finally {
-      await act(async () => mount.unmount());
-    }
-  });
-
-  it('saves the session under the namespace a running chat is given', async () => {
-    const before = 'runtime-session-before';
-    const after = 'runtime-session-after';
-    const config = (namespace: string) =>
-      props({
-        namespace,
-        strings: {
-          window_ariaChatRegionNamespace: 'Session region {namespace}',
-        },
-      });
-    const mount = await contractChat(config(before));
-    try {
-      await act(() =>
-        mount.instance.messaging.addMessage(
-          textResponse('Saved before the move', 'session-move')
-        )
-      );
-      expect(readCarbonChatSession(before)).toMatchObject({
-        hasSentNonWelcomeMessage: true,
-        viewState: { mainWindow: true },
-      });
-      expect(readCarbonChatSession(after)).toBeNull();
-      await mount.rerender(config(after));
-      await waitFor(() =>
-        expect(allByRole('region', `Session region ${after}`)).toHaveLength(1)
-      );
-      await changeView(mount.instance, ViewType.LAUNCHER);
-      await waitFor(() =>
-        expect(readCarbonChatSession(after)).toMatchObject({
-          hasSentNonWelcomeMessage: true,
-          viewState: { mainWindow: false },
-        })
-      );
-      expect(readCarbonChatSession(before).viewState.mainWindow).toBe(true);
     } finally {
       await act(async () => mount.unmount());
     }

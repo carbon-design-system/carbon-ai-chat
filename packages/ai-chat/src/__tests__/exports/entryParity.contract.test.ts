@@ -74,7 +74,6 @@ const SHARED = [
 const AI_CHAT_ENTRY_ONLY = [
   'ChatContainer',
   'ChatCustomElement',
-  'readCarbonChatSession',
   'renderInLightDom',
   'renderTokenChip',
 ];

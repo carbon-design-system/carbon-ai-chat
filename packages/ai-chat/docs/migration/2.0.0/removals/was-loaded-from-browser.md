@@ -1,6 +1,6 @@
 ---
 title: The browser-restore flag is no longer in state
-summary: Track whether you passed a saved value yourself, or read the saved session before the chat boots.
+summary: Track whether you passed a saved value yourself.
 issues: [2970]
 items:
   - key: PublicChatState.wasLoadedFromBrowser
@@ -21,8 +21,7 @@ In 1.x the flag was also true for any `initialState` you passed, so it couldn't 
 
 ### What to do
 
-- If you pass {@link PersistedStateConfig.initialState}, you already know whether you passed a saved value. Keep that answer yourself.
-- If the chat keeps its session in `sessionStorage`, call {@link readCarbonChatSession} before the chat boots. It returns the saved session, or `null` when there's none.
+- The chat restores a session only from the {@link PersistedStateConfig.initialState} you pass, so you already know whether you passed a saved value. Keep that answer yourself.
 - To learn why the main window opened at load, read `mainWindowOpenReason` on the {@link BusEventType.VIEW_CHANGE} event. See [Chat instance and state](../../../Migration-2.0.0-session.md).
 
 ### Before (1.x)
@@ -34,8 +33,11 @@ const restored = instance.state.get().wasLoadedFromBrowser;
 ### After (2.0)
 
 ```ts
-import { readCarbonChatSession } from '@carbon/ai-chat';
+import type { PersistableState } from '@carbon/ai-chat';
 
-// Before the chat boots.
-const restored = readCarbonChatSession() !== null;
+// Your own copy of the value onStateChange gave you, read before the chat boots.
+const saved: PersistableState | undefined =
+  JSON.parse(sessionStorage.getItem('my-app-chat-state') ?? 'null')?.state ??
+  undefined;
+const restored = saved !== undefined;
 ```

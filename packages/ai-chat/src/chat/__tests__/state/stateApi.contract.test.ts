@@ -14,7 +14,6 @@ import {
   PanelType,
   PublicChatState,
   ViewType,
-  readCarbonChatSession,
 } from '../../../aiChatEntry';
 import {
   changeView,
@@ -368,27 +367,5 @@ describe('state.select', () => {
     await expect(increaseLoading(instance)).resolves.toBeUndefined();
     await increaseLoading(instance);
     expect(values).toEqual([2]);
-  });
-});
-
-// @covers export.aiChatEntry.readCarbonChatSession
-describe('readCarbonChatSession', () => {
-  contractSetup();
-
-  it('returns null before a chat saves a session, then the latest saved view and indicator', async () => {
-    expect(readCarbonChatSession()).toBeNull();
-    const { instance } = await contractChat({
-      messaging: { skipWelcome: true },
-    });
-    await changeView(instance, ViewType.MAIN_WINDOW);
-    expect(readCarbonChatSession().viewState).toEqual({
-      launcher: false,
-      mainWindow: true,
-    });
-    await changeView(instance, ViewType.LAUNCHER);
-    await showUnread(instance);
-    const session = readCarbonChatSession();
-    expect(session.viewState).toEqual({ launcher: true, mainWindow: false });
-    expect(session.showUnreadIndicator).toBe(true);
   });
 });

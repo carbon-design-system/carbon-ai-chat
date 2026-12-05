@@ -57,12 +57,10 @@ async function boot(
 
 beforeEach(() => {
   setupBeforeEach();
-  window.sessionStorage.clear();
   window.localStorage.clear();
 });
 afterEach(() => {
   setupAfterEach();
-  window.sessionStorage.clear();
   window.localStorage.clear();
   vi.restoreAllMocks();
 });

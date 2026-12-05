@@ -26,6 +26,7 @@ import { ServiceManager } from '../../sdk/services/ServiceManager';
 import type { ExtensionHosts } from '../../chat/services/extensionHosts';
 import type { ChatRenderer } from '../shared/react-renderer';
 import { OnErrorType } from '../../types/config/ErrorConfig';
+import type { PersistableState } from '../../types/config/PersistedStateConfig';
 import type { PublicConfig } from '../../types/config/PublicConfig';
 import type { ChatInstance } from '../../types/instance/ChatInstance';
 import type {
@@ -169,7 +170,6 @@ let shutdown: MockInstance;
 
 beforeEach(() => {
   setupBeforeEach();
-  sessionStorage.clear();
   rendered.clear();
   hostsOf.clear();
   shutdown = vi.spyOn(ServiceManager.prototype, 'shutdown');
@@ -405,8 +405,19 @@ describe('lifecycle.onUnmount', () => {
     const record = (event: { type: string }) => {
       seen.push(event.type);
     };
+    // The value the host saved last from `onStateChange`.
+    let last: PersistableState | undefined;
+    const saved = () => last;
     const mounted = await mountElement(
-      { ...config, serviceDeskFactory: factory },
+      {
+        ...config,
+        serviceDeskFactory: factory,
+        persistedState: {
+          onStateChange: (state) => {
+            last = state;
+          },
+        },
+      },
       (instance) =>
         instance.on([
           { type: BusEventType.HUMAN_AGENT_PRE_END_CHAT, handler: record },
@@ -421,9 +432,8 @@ describe('lifecycle.onUnmount', () => {
       user_type: UserType.HUMAN,
     });
     const chat = managerOf(mounted.instance);
-    const sessionKey = chat.userSessionStorageService.getSessionKey();
-    expect(sessionStorage.getItem(sessionKey)).toContain('"isConnected":true');
-    return { mounted, chat, desk: desks[0], seen, sessionKey };
+    expect(saved().humanAgentState.isConnected).toBe(true);
+    return { mounted, chat, desk: desks[0], seen, saved };
   }
 
   it("O15: 'destroy' ends the agent chat, which the host's handlers see, and clears the saved session", async () => {
@@ -431,8 +441,7 @@ describe('lifecycle.onUnmount', () => {
     const config = reuseConfig(namespace, {
       lifecycle: { reuseInstance: true, onUnmount: 'destroy' },
     });
-    const { mounted, chat, desk, seen, sessionKey } =
-      await mountWithAgent(config);
+    const { mounted, chat, desk, seen, saved } = await mountWithAgent(config);
 
     await unmount(mounted);
     await chat.shutdown();
@@ -443,7 +452,7 @@ describe('lifecycle.onUnmount', () => {
       BusEventType.HUMAN_AGENT_PRE_END_CHAT,
       BusEventType.HUMAN_AGENT_END_CHAT,
     ]);
-    expect(sessionStorage.getItem(sessionKey)).toBeNull();
+    expect(saved().humanAgentState.isConnected).toBe(false);
     // Inside what would be the window, a remount starts a new chat.
     const next = await mountElement(reuseConfig(namespace));
     expect(managerOf(next.instance)).not.toBe(chat);
@@ -460,8 +469,7 @@ describe('lifecycle.onUnmount', () => {
       const config = reuseConfig(namespace, {
         lifecycle: { reuseInstance: true, onUnmount },
       });
-      const { mounted, chat, desk, seen, sessionKey } =
-        await mountWithAgent(config);
+      const { mounted, chat, desk, seen, saved } = await mountWithAgent(config);
 
       await unmount(mounted);
       const next = await mountElement(config);
@@ -471,15 +479,13 @@ describe('lifecycle.onUnmount', () => {
       expect(next.instance.state.get().humanAgent.isConnected).toBe(true);
       expect(desk.endChat).not.toHaveBeenCalled();
       expect(seen).toEqual([]);
-      expect(sessionStorage.getItem(sessionKey)).toContain(
-        '"isConnected":true'
-      );
+      expect(saved().humanAgentState.isConnected).toBe(true);
     }
   );
 
   it("with reuse off, 'destroy' does nothing: the chat shuts down and keeps its saved session", async () => {
     const destroy = vi.spyOn(ServiceManager.prototype, 'destroy');
-    const { mounted, chat, desk, seen, sessionKey } = await mountWithAgent({
+    const { mounted, chat, desk, seen, saved } = await mountWithAgent({
       namespace: freshNamespace(),
       messaging: { skipWelcome: true },
       lifecycle: { onUnmount: 'destroy' },
@@ -492,7 +498,7 @@ describe('lifecycle.onUnmount', () => {
     expect(chat.isDestroyed).toBe(false);
     expect(desk.endChat).not.toHaveBeenCalled();
     expect(seen).toEqual([]);
-    expect(sessionStorage.getItem(sessionKey)).toContain('"isConnected":true');
+    expect(saved().humanAgentState.isConnected).toBe(true);
   });
 
   it("a ChatContainer key change with 'destroy' starts a new chat", async () => {

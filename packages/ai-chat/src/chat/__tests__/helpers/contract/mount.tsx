@@ -339,8 +339,8 @@ async function settleLeftoverWork(): Promise<void> {
 /**
  * Standard cleanup: settle backend calls the test left open, unmount React
  * trees, empty the document, clear browser storage, and restore real timers.
- * The chat saves its open view in session storage, so without the clear the next mount in a file
- * would start open and send a welcome request.
+ * The chat writes no storage; the clear keeps one test's own storage use from
+ * reaching the next.
  */
 export async function contractCleanup(): Promise<void> {
   await settleLeftoverWork();

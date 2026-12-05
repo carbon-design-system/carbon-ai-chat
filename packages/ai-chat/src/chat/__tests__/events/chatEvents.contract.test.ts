@@ -16,6 +16,7 @@ import {
   ChatInstance,
   HeaderMenuClickType,
   PageObjectId,
+  PersistableState,
   PanelType,
   PublicConfig,
   ViewType,
@@ -305,13 +306,23 @@ describe('disclaimer acceptance', () => {
     });
   });
 
-  it('keeps acceptance across a remount in the same session, firing nothing', async () => {
-    const first = await contractChat(disclaimerProps());
+  it('keeps acceptance across a remount from the value the host saved, firing nothing', async () => {
+    let saved: PersistableState | undefined;
+    const first = await contractChat(
+      disclaimerProps(DISCLAIMER, {
+        persistedState: {
+          onStateChange: (state) => {
+            saved = state;
+          },
+        },
+      })
+    );
     await acceptDisclaimer(first.instance);
     first.unmount();
     const fired: string[] = [];
     const second = await contractChat(
       disclaimerProps(DISCLAIMER, {
+        persistedState: { initialState: saved },
         onBeforeRender: (instance: ChatInstance) => {
           instance.on({
             type: BusEventType.DISCLAIMER_ACCEPTED,

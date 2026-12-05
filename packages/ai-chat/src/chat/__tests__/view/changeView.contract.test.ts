@@ -17,6 +17,7 @@ import {
   MainWindowOpenReason,
   MessageSendSource,
   PageObjectId,
+  PersistableState,
   ViewChangeReason,
   ViewState,
   ViewType,
@@ -450,26 +451,6 @@ describe('the view at load', () => {
     }
   );
 
-  // @covers export.aiChatEntry.MainWindowOpenReason
-  it('says the main window opened at load from session history when sessionStorage had it open', async () => {
-    const backend = fakeBackend({ autoResolve: true });
-    const first = await contractChat({
-      messaging: { customSendMessage: backend.customSendMessage },
-    });
-    await changeView(first.instance, ViewType.MAIN_WINDOW);
-    first.unmount();
-    const { events } = await mountRecording({
-      openChatByDefault: true,
-      messaging: { customSendMessage: backend.customSendMessage },
-    });
-    expect(events.types()).toEqual(VIEW_EVENTS);
-    for (const event of events.events as BusEventViewChange[]) {
-      expect(event.mainWindowOpenReason).toBe(
-        MainWindowOpenReason.SESSION_HISTORY
-      );
-    }
-  });
-
   it('opens the main window instead when openChatByDefault is set', async () => {
     const backend = fakeBackend({ autoResolve: true });
     const { instance, events } = await mountRecording({
@@ -482,15 +463,22 @@ describe('the view at load', () => {
     expect(instance.getState().viewState).toEqual(MAIN_WINDOW_ONLY);
   });
 
-  it('restores the open main window on a remount in the same session', async () => {
+  it('restores the open main window on a remount from the value the host saved', async () => {
     const backend = fakeBackend({ autoResolve: true });
+    let saved: PersistableState | undefined;
     const first = await contractChat({
       messaging: { customSendMessage: backend.customSendMessage },
+      persistedState: {
+        onStateChange: (state) => {
+          saved = state;
+        },
+      },
     });
     await changeView(first.instance, ViewType.MAIN_WINDOW);
     first.unmount();
     const { instance, events } = await mountRecording({
       messaging: { customSendMessage: backend.customSendMessage },
+      persistedState: { initialState: saved },
     });
     const [change] = events.of<BusEventViewChange>(BusEventType.VIEW_CHANGE);
     expect(change.reason).toBe(ViewChangeReason.WEB_CHAT_LOADED);

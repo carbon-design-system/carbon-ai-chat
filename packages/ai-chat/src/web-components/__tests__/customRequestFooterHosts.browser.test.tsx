@@ -190,7 +190,6 @@ let sizing: HTMLStyleElement;
 
 beforeEach(() => {
   setupBeforeEach();
-  window.sessionStorage.clear();
   window.localStorage.clear();
   sizing = document.createElement('style');
   sizing.textContent =
@@ -202,7 +201,6 @@ beforeEach(() => {
 afterEach(() => {
   setupAfterEach();
   sizing.remove();
-  window.sessionStorage.clear();
   window.localStorage.clear();
 });
 

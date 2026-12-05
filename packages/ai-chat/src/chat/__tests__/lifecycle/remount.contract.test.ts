@@ -10,7 +10,12 @@
 import type { Mock as VitestMock } from 'vitest';
 import { act, waitFor } from '@testing-library/react';
 
-import { ChatInstance, ViewType } from '../../../aiChatEntry';
+import {
+  ChatInstance,
+  PersistableState,
+  PersistedStateConfig,
+  ViewType,
+} from '../../../aiChatEntry';
 import {
   ContractElementTag,
   ELEMENT_TAGS,
@@ -30,23 +35,36 @@ import {
 
 type HostName = 'ChatContainer' | ContractElementTag;
 
+/** An element that takes the `persistedState` property. */
+type PersistedStateHost = { persistedState: PersistedStateConfig };
+
 const HOSTS: HostName[] = ['ChatContainer', ...ELEMENT_TAGS];
 
-/** One host's callbacks and backend, shared by every mount in a test. */
+/**
+ * One host's callbacks, backend, and saved session state, shared by every
+ * mount in a test. Like a host that keeps state across a reload, it saves what
+ * `onStateChange` reports and passes the latest value back to each mount.
+ */
 interface HostKit {
   backend: FakeBackend;
   onBeforeRender: VitestMock;
   onAfterRender: VitestMock;
   readyCount: () => number;
+  persistedState: () => PersistedStateConfig;
 }
 
 function hostKit(): HostKit {
   const ready = countChatReady();
+  let saved: PersistableState | undefined;
+  const onStateChange = (state: PersistableState) => {
+    saved = state;
+  };
   return {
     backend: fakeBackend({ autoResolve: true }),
     onBeforeRender: vi.fn(ready.onBeforeRender),
     onAfterRender: vi.fn(),
     readyCount: ready.count,
+    persistedState: () => ({ initialState: saved, onStateChange }),
   };
 }
 
@@ -62,6 +80,7 @@ async function mountHost(
     onBeforeRender: kit.onBeforeRender,
     onAfterRender: kit.onAfterRender,
     messaging: { customSendMessage: kit.backend.customSendMessage },
+    persistedState: kit.persistedState(),
   };
   if (host === 'ChatContainer') {
     const { instance, unmount } = await contractChat(config);
@@ -165,6 +184,7 @@ describe.each(ELEMENT_TAGS)('removing and adding back the same %s', (tag) => {
       onBeforeRender: kit.onBeforeRender,
       onAfterRender: kit.onAfterRender,
       messaging: { customSendMessage: kit.backend.customSendMessage },
+      persistedState: kit.persistedState(),
     };
     const { instance, element } = await contractElement(tag, {
       properties: config,
@@ -178,6 +198,9 @@ describe.each(ELEMENT_TAGS)('removing and adding back the same %s', (tag) => {
       element.remove();
     });
     await pause();
+    // The host passes the state it saved to the element it adds back.
+    (element as unknown as PersistedStateHost).persistedState =
+      kit.persistedState();
     await act(async () => {
       document.body.appendChild(element);
     });

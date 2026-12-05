@@ -98,8 +98,8 @@ export function mergePublicConfig(config: Partial<PublicConfig>): PublicConfig {
 
 /**
  * Boots the prebuilt chat through `createChatSDK`, with what only the prebuilt
- * chat has: the view partition, session storage, the formatter's locale, and
- * the full {@link ChatInstance}. History waits for the main window to open.
+ * chat has: the view partition, the formatter's locale, and the full
+ * {@link ChatInstance}. History waits for the main window to open.
  *
  * With `lifecycle.reuseInstance` on, it takes a claim on the namespace: a chat
  * released there less than a grace window ago is adopted instead of booted
@@ -150,7 +150,6 @@ export async function bootPrebuiltChat(options: {
 
   const handle = await createChatSDK(undefined, {
     appConfig: { public: publicConfig },
-    sessionStorage: true,
     loadHistory: false,
     onServicesCreated: (serviceManager) => {
       chat = serviceManager;
