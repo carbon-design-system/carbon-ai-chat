@@ -140,7 +140,7 @@ export interface PublicConfig extends Omit<
   shouldTakeFocusIfOpensAutomatically?: boolean;
 
   /**
-   * An optional namespace that can be added to the Carbon AI Chat that must be 30 characters or under. This value is
+   * An optional namespace that can be added to the Carbon AI Chat that must be 64 characters or under. This value is
    * intended to enable multiple instances of the Carbon AI Chat to be used on the same page. The namespace for this web
    * chat. This value is used to generate a value to append to anything unique (id, session keys, etc) to allow
    * multiple Carbon AI Chats on the same page.
@@ -148,7 +148,8 @@ export interface PublicConfig extends Omit<
    * Note: this value is used in the aria region label for the Carbon AI Chat. This means this value will be read out loud
    * by users using a screen reader.
    *
-   * 1.x doesn't check the length. In 2.0.0 the namespace is limited to 30 characters.
+   * 1.x doesn't check the length. In 2.0.0 a longer namespace is truncated to 64 characters, with a
+   * console warning.
    */
   namespace?: string;
 
