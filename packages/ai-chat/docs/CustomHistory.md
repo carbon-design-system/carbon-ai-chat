@@ -176,7 +176,7 @@ The panel body is a slot. Render your own conversation list into the {@link Writ
 </cds-aichat-custom-element>
 ```
 
-See [Slots](./WriteableElements.md) for how slots work across frameworks. The [chat-history-fullscreen example](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/web-components/chat-history-fullscreen) builds a complete panel with pinning, search, rename, and delete. It uses the `cds-aichat-history-*` components from the separate `@carbon/ai-chat-components` package.
+See [Slots](./WriteableElements.md) for how slots work across frameworks. The [history-fullscreen example](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/web-components/history-fullscreen) builds a complete panel with pinning, search, rename, and delete. It uses the `cds-aichat-history-*` components from the separate `@carbon/ai-chat-components` package.
 
 ### Loading a conversation on selection
 
