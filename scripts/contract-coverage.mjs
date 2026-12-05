@@ -32,7 +32,6 @@ const INPUTS = [
   'package-lock.json',
   'scripts/contract-coverage.mjs',
   'scripts/contract-coverage-vitest.mjs',
-  'tools/contract-manifest-lib.mjs',
   `${PACKAGE}/package.json`,
   `${PACKAGE}/vitest.config.ts`,
   `${PACKAGE}/tsconfig.json`,
