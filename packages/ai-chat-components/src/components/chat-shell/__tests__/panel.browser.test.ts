@@ -641,4 +641,35 @@ describe('cds-aichat-panel', function () {
       expect(bodyWrapper!.classList.contains('has-content')).to.be.true;
     });
   });
+
+  // ========== Direction Tests ==========
+  describe('Direction', () => {
+    it('aligns slotted text to the start (right) in a right-to-left container', async () => {
+      const container = await fixture<HTMLDivElement>(
+        html`<div
+          dir="rtl"
+          style="position: relative; inline-size: 400px; block-size: 200px;">
+          <cds-aichat-panel open>
+            <div slot="body">Short</div>
+          </cds-aichat-panel>
+        </div>`
+      );
+      const panel =
+        container.querySelector<CDSAIChatPanel>('cds-aichat-panel')!;
+      await panel.updateComplete;
+      const body = container.querySelector<HTMLElement>('[slot="body"]')!;
+      const range = document.createRange();
+      range.selectNodeContents(body);
+      const textRect = range.getBoundingClientRect();
+      const bodyRect = body.getBoundingClientRect();
+
+      expect(textRect.width).to.be.greaterThan(0);
+      expect(textRect.width).to.be.lessThan(bodyRect.width / 2);
+      // The text hugs the right edge of its line box and leaves the left open.
+      expect(bodyRect.right - textRect.right).to.be.lessThan(1);
+      expect(textRect.left - bodyRect.left).to.be.greaterThan(
+        bodyRect.width / 2
+      );
+    });
+  });
 });
