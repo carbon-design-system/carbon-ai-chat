@@ -173,13 +173,12 @@ Floating-widget replica of `<cds-aichat-custom-element>` whose bundle is dynamic
 | `<cds-aichat-custom-element>` | custom element | Lazy-loaded chat host, animated via float-layout classes. |
 | `<cds-aichat-button>` | custom element | Custom launcher button. |
 | `<cds-aichat-shell>` | custom element | Placeholder skeleton shown during bundle load. |
-| `readCarbonChatSession()` | function | Reads prior session state to decide whether to auto-open. |
 | `@carbon/ai-chat/css/chat-float-layout.css` | stylesheet | Supplies float-layout classes. |
 | `@carbon/ai-chat/css/chat-launcher-layout.css` | stylesheet | Supplies launcher classes. |
 | `messaging.customSendMessage` | property | Mock backend. |
 | `launcher.isOn` | property | Disabled so the custom button is the only launcher. |
 | `onAfterRender` | property | Fires when chat is fully initialized; drops the shell overlay. |
-| `onViewChange` | property | Drives phase transitions on open/close. |
+| `onViewChange` | property | Drives phase transitions on open/close, and records whether the chat is open. |
 | `instance.changeView(ViewType.MAIN_WINDOW)` | method | Forces the chat into the main window after mount. |
 | `animationend` | DOM event | Advances the phase machine. |
 | `has-icon-only`, `icon-description`, `kind`, `size` | attributes | Configure `<cds-aichat-button>`. |
@@ -1114,7 +1113,6 @@ Workspace feature wrapped in a right-hand sliding sidebar — built on the shipp
 | `BusEventType.WORKSPACE_CLOSE` | enum | Clears workspace data. |
 | `BusEventType.VIEW_CHANGE` | enum | Syncs sidebar open/closed state. |
 | `BusEventType.VIEW_PRE_CHANGE` | enum | Plays close animation before view transition. |
-| `ViewType.LAUNCHER` | enum | Launcher view target for `changeView`. |
 | `ViewType.MAIN_WINDOW` | enum | Main-window view target for `changeView`. |
 | `PanelType.WORKSPACE` | enum | Panel key for `customPanels.getPanel`. |
 | `CornersType.SQUARE` | enum | Layout corner style. |
