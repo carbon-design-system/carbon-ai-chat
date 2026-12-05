@@ -302,6 +302,21 @@ Code that returns or passes these values still type-checks. Code that reads `rea
 
 Some undocumented implementation fields are now `private`, such as the history toolbar's `_handleNewChatButtonClick`. A subclass that used one fails its type check. Use the element's public properties and events instead.
 
+## Panels and the shell move focus and announce differently
+
+These change behavior, not API. Apps that build on `cds-aichat-shell` and `cds-aichat-panel` directly may see them:
+
+- **`openend` fires only when a panel shows.** A panel that opens beneath another one used to fire `openend` while hidden, without an animation or under reduced motion, and then report `detail.isReactivation` as `true` when it first showed. It now fires `openend` once, when it first shows, with `detail.isReactivation` set to `false`. Give it initial focus then, as for any other opening.
+- **The shell can focus a panel that opened without focus.** When focus was in the shell as a panel started opening, and one frame after `openend` it has dropped to the page body or into content the panel made inert, the shell focuses the panel's first control, else its dialog. Focus your app sets in its `openend` handler, or within that frame, stays where you put it.
+- **Covers and uncovers read as what they are.** The shell no longer announces "Panel closed" for a panel another one covers. It announces a real close as the close starts, not as it ends. A panel that shows again after its cover closes is announced by name, through the new `formatPanelShownAnnouncement` property, not as "Panel opened".
+- **`panelAriaLabelledbyElements` names a panel from outside its shadow root.** It's new. Pass the panel's title element when an ID in `panelAriaLabelledby` can't reach it.
+
+To keep "Panel opened" for an uncovered panel, return that text from `formatPanelShownAnnouncement`:
+
+```js
+shell.formatPanelShownAnnouncement = () => 'Panel opened';
+```
+
 ## Deprecations at a glance
 
 These are removed or moved in 2.0. None was deprecated in 1.x.
@@ -326,3 +341,5 @@ These are removed or moved in 2.0. None was deprecated in 1.x.
 | `ReactNode` in `LightDomPortalEventDetail.reactNode`, `RenderInLightDomArgs.content`, and the `renderCustomToken` return | `unknown`. Narrow before use | No |
 | Class component as `SuggestionItem.avatar` | A function component or a Carbon icon | No |
 | Undocumented implementation fields | `private`. Use public properties and events | No |
+| `openend` while a panel is hidden beneath another; `isReactivation` true on its first showing | `openend` once, when it first shows, with `isReactivation` false | No |
+| "Panel closed" for a covered panel; "Panel opened" for an uncovered one | No announcement on a cover; the panel's name through `formatPanelShownAnnouncement` on an uncover | No |
