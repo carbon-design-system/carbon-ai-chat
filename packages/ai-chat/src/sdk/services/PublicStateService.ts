@@ -15,7 +15,7 @@ import {
   PublicStateSnapshotCache,
   type PublicStateFieldDefinition,
 } from '../utils/publicState';
-import { consoleError } from '../utils/miscUtils';
+import { errorOnce } from '../utils/miscUtils';
 import type { ServiceManager } from './ServiceManager';
 
 type PublicStateListener = () => void;
@@ -107,7 +107,9 @@ export class PublicStateService {
           listener(nextSelected);
         }
       } catch (error) {
-        consoleError(
+        errorOnce(
+          listener,
+          'selector',
           'A state selector or comparison function threw, so the chat skipped this update and continued.',
           error
         );
@@ -221,7 +223,9 @@ export class PublicStateService {
       try {
         registration.listener();
       } catch (error) {
-        consoleError(
+        errorOnce(
+          registration,
+          'subscriber',
           'A state subscriber threw, so the chat ignored the error and continued.',
           error
         );

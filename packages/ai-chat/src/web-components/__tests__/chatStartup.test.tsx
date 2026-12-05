@@ -272,7 +272,7 @@ describe('cds-aichat-container startup', () => {
 
     await waitFor(() =>
       expect(consoleError).toHaveBeenCalledWith(
-        'Error initializing chat:',
+        '[Chat] Error initializing chat:',
         failure
       )
     );
@@ -662,7 +662,7 @@ describe('cds-aichat-container startup', () => {
 
     await waitFor(() =>
       expect(consoleError).toHaveBeenCalledWith(
-        'Error initializing chat:',
+        '[Chat] Error initializing chat:',
         loadFailure
       )
     );

@@ -12,7 +12,7 @@ import { CarbonTheme } from '../../types/config/CarbonTheme';
 import type { AppState } from '../../types/state/AppState';
 import { ThemeState } from '../../types/state/ThemeState';
 import { getCSSVariableValue, isColorLighterThan } from '../utils/colors';
-import { consoleError } from '../../sdk/utils/miscUtils';
+import { errorOnce } from '../../sdk/utils/miscUtils';
 import { viewActions } from '../state';
 
 enum CARBON_BG_HEX {
@@ -240,7 +240,11 @@ class ThemeWatcherService {
         this.updateTheme(targetTheme);
       }
     } catch (error) {
-      consoleError(`ThemeWatcherService: Error checking theme: ${error}`);
+      errorOnce(
+        this,
+        'check',
+        `ThemeWatcherService: Error checking theme: ${error}`
+      );
     }
   }
 

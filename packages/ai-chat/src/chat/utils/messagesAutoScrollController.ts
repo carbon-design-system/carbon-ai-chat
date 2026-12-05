@@ -9,6 +9,7 @@
 
 import throttle from 'lodash-es/throttle.js';
 import { prefix } from '@carbon/ai-chat-components/es/globals/settings.js';
+import { consoleError } from '../../sdk/utils/miscUtils';
 
 /**
  * Framework-agnostic scroll controller, connected to the view through {@link ScrollHost}.
@@ -1774,7 +1775,7 @@ export class MessagesScrollController {
     } catch (error) {
       // Just ignore any errors. It's not the end of the world if scrolling doesn't work for any reason.
 
-      console.error('An error occurred while attempting to scroll.', error);
+      consoleError('An error occurred while attempting to scroll.', error);
     }
   };
 
@@ -1789,7 +1790,7 @@ export class MessagesScrollController {
     } catch (error) {
       // Just ignore any errors. It's not the end of the world if scrolling doesn't work for any reason.
 
-      console.error('An error occurred while attempting to scroll.', error);
+      consoleError('An error occurred while attempting to scroll.', error);
     }
   };
 
@@ -1901,7 +1902,7 @@ export class MessagesScrollController {
     } catch (error) {
       // Just ignore any errors. It's not the end of the world if scrolling doesn't work for any reason.
 
-      console.error('An error occurred while attempting to scroll.', error);
+      consoleError('An error occurred while attempting to scroll.', error);
     }
   }
 

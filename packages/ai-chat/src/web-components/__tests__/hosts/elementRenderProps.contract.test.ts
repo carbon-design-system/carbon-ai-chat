@@ -144,6 +144,34 @@ describe.each(ELEMENT_TAGS)('renderUserDefinedResponse on %s', (tag) => {
     }
   });
 
+  it('logs an error it throws once, while a streamed item renders again', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const failure = new Error('render failed');
+      const render = vi.fn(() => {
+        throw failure;
+      });
+      const { instance } = await openElement(tag, {
+        renderUserDefinedResponse: render,
+      });
+      error.mockClear();
+      await addChunk(instance, partialUserDefined('r-s', 'w1', { n: 1 }));
+      await waitFor(() => expect(render).toHaveBeenCalled());
+      const callsBefore = render.mock.calls.length;
+      await addChunk(
+        instance,
+        finalChunk('r-s', [userDefinedItem('w1', { n: 2 })])
+      );
+      await waitFor(() =>
+        expect(render.mock.calls.length).toBeGreaterThan(callsBefore)
+      );
+      const logged = error.mock.calls.filter((args) => args.includes(failure));
+      expect(logged).toHaveLength(1);
+    } finally {
+      error.mockRestore();
+    }
+  });
+
   it('uses a callback set after the first render', async () => {
     const { instance, element } = await openElement(tag);
     const out = span('Late widget');

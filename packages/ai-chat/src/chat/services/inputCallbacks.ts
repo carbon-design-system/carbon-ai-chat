@@ -13,6 +13,7 @@ import {
   selectIsInputToHumanAgent,
 } from '../../sdk/store/selectors';
 import { createMessageRequestForText } from '../../sdk/utils/messageUtils';
+import { consoleError } from '../../sdk/utils/miscUtils';
 import { shouldSendSilently } from '../utils/fileAttachments';
 import {
   BusEventType,
@@ -125,7 +126,7 @@ export function requestInputFocus(
     }
     focusComposer();
   } catch (error) {
-    console.error('An error occurred in requestInputFocus', error);
+    consoleError('An error occurred in requestInputFocus', error);
   }
 }
 

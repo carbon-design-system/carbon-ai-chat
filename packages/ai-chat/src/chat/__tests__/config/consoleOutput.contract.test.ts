@@ -152,10 +152,11 @@ describe('console output', () => {
     expect(out.spies.warn).not.toHaveBeenCalled();
   });
 
-  it('prints a warning with the dev prefix in a development build', async () => {
+  it('prints a warning once with the dev prefix in a development build', async () => {
     const { instance } = await openChat();
     out.clear();
     await addChunk(instance, chunkWithoutID('r1'));
+    await addChunk(instance, chunkWithoutID('r2'));
     expect(out.lines('warn')).toHaveLength(1);
     expect(out.lines('warn')[0]).toMatch(/^\[Chat dev\] /);
   });

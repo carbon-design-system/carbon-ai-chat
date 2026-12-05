@@ -62,4 +62,19 @@ describe('PublicStateService', () => {
     expect(counts.get('version')).toBe(1);
     expect(counts.has('input')).toBe(false);
   });
+
+  it('logs a subscriber that throws once, however many updates it misses', () => {
+    const { service, store } = createService();
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    error.mockClear();
+    service.subscribe(() => {
+      throw new Error('subscriber failed');
+    });
+    store.dispatch(viewActions.setViewValue('isMessageLoadingCounter', 1));
+    store.dispatch(viewActions.setViewValue('isMessageLoadingCounter', 2));
+    const logged = error.mock.calls.filter(([text]) =>
+      String(text).includes('A state subscriber threw')
+    );
+    expect(logged).toHaveLength(1);
+  });
 });

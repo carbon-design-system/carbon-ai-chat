@@ -52,7 +52,7 @@ import { resolvePromptLineMode } from '../../chat/components/input/promptLineMod
 
 import { preloadBuildCarbonExtensions } from '../../chat/components/input/buildExtensionsLoader';
 
-import { consoleError } from '../../sdk/utils/miscUtils';
+import { consoleError, errorOnce } from '../../sdk/utils/miscUtils';
 
 import { inputNodeIdentity } from '../../chat/utils/inputNodeSlots';
 import { placeHosts } from '../../chat/utils/placeHosts';
@@ -683,7 +683,7 @@ class ChatContainer extends FlattenedConfigElement {
       }
       state.afterRenderTimer = setTimeout(() => onAfterRender(instance), 0);
     } catch (error) {
-      console.error('Error initializing chat:', error);
+      consoleError('Error initializing chat:', error);
     }
   }
 
@@ -801,14 +801,19 @@ function cachedAdapter<TCallback extends object, TRenderProp>(
 const asSlotContent = (element: HTMLElement | null) =>
   element as unknown as ReactNode;
 
+/**
+ * Calls a host render callback. A callback that throws logs once per chat,
+ * since streaming and re-renders call it again.
+ */
 function renderWCSlotContent(
   callbackName: string,
+  instance: object,
   render: () => HTMLElement | null
 ): ReactNode {
   try {
     return asSlotContent(render());
   } catch (error) {
-    consoleError(`Error in ${callbackName}:`, error);
+    errorOnce(instance, callbackName, `Error in ${callbackName}:`, error);
     return null;
   }
 }
@@ -816,7 +821,7 @@ function renderWCSlotContent(
 const toReactUserDefinedResponse = cachedAdapter(
   (render: WCRenderUserDefinedResponse): RenderUserDefinedResponse =>
     (state, instance) =>
-      renderWCSlotContent('renderUserDefinedResponse', () =>
+      renderWCSlotContent('renderUserDefinedResponse', instance, () =>
         render(state, instance)
       )
 );
@@ -824,7 +829,7 @@ const toReactUserDefinedResponse = cachedAdapter(
 const toReactCustomMessageFooter = cachedAdapter(
   (render: WCRenderCustomMessageFooter): RenderCustomMessageFooter =>
     (slotName, message, messageItem, instance, additionalData) =>
-      renderWCSlotContent('renderCustomMessageFooter', () =>
+      renderWCSlotContent('renderCustomMessageFooter', instance, () =>
         render({ slotName, message, messageItem, additionalData }, instance)
       )
 );
@@ -832,7 +837,7 @@ const toReactCustomMessageFooter = cachedAdapter(
 const toReactCustomRequestFooter = cachedAdapter(
   (render: WCRenderCustomRequestFooter): RenderCustomRequestFooter =>
     (slotName, message, instance) =>
-      renderWCSlotContent('renderCustomRequestFooter', () =>
+      renderWCSlotContent('renderCustomRequestFooter', instance, () =>
         render({ slotName, message }, instance)
       )
 );
@@ -848,7 +853,7 @@ const toReactUserDefinedInputNode = cachedAdapter(
       if (!rendered.has(identity)) {
         rendered.set(
           identity,
-          renderWCSlotContent('renderUserDefinedInputNode', () =>
+          renderWCSlotContent('renderUserDefinedInputNode', instance, () =>
             render(state, instance)
           )
         );

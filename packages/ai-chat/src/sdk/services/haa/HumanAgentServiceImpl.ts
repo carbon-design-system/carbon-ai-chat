@@ -51,7 +51,12 @@ import {
   isConnectToHumanAgent,
   isResponse,
 } from '../../utils/messageUtils';
-import { assertType, consoleError, consoleInfo } from '../../utils/miscUtils';
+import {
+  assertType,
+  consoleError,
+  consoleInfo,
+  errorOnce,
+} from '../../utils/miscUtils';
 import {
   ResolvablePromise,
   resolvablePromise,
@@ -1094,7 +1099,9 @@ class HumanAgentServiceImpl implements HumanAgentService {
     try {
       await this.serviceDesk.userTyping?.(isTyping);
     } catch (error) {
-      consoleError(
+      errorOnce(
+        this.serviceManager,
+        'userTyping',
         '[userTyping] An error with the service desk occurred.',
         error
       );

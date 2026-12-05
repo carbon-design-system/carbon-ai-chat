@@ -21,7 +21,7 @@ import {
   FinalResponseChunk,
   resolveChunkContext,
 } from '../../utils/streamingUtils';
-import { consoleError, consoleWarn } from '../../utils/miscUtils';
+import { consoleError, warnOnce } from '../../utils/miscUtils';
 import {
   ResolvablePromise,
   resolvablePromise,
@@ -578,7 +578,9 @@ class ChunkWorkflow {
       return;
     }
     const idLabel = messageID ? ` for message "${messageID}"` : '';
-    consoleWarn(
+    warnOnce(
+      this.serviceManager,
+      'chunk-missing-id',
       `complete_item${idLabel} is missing streaming_metadata.id. ` +
         'Include streaming_metadata.id to preserve item identity and avoid remounts.'
     );
@@ -605,7 +607,9 @@ class ChunkWorkflow {
       (item) => !item?.streaming_metadata?.id
     ).length;
     if (missingCount > 0) {
-      consoleWarn(
+      warnOnce(
+        this.serviceManager,
+        'final-missing-ids',
         `final_response for message "${messageID}" contains ${missingCount} item(s) ` +
           'without streaming_metadata.id. If this response was streamed, include streaming_metadata.id ' +
           'for streamed items to preserve identity and avoid remounts.'

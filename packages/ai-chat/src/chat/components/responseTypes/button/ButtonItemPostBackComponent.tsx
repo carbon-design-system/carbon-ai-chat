@@ -21,7 +21,7 @@ import {
   createMessageRequestForButtonItemOption,
   resolveChoiceText,
 } from '../../../../sdk/utils/messageUtils';
-import { consoleError } from '../../../../sdk/utils/miscUtils';
+import { errorOnce } from '../../../../sdk/utils/miscUtils';
 import { setMessageOptionSelectedFromView } from '../../../../sdk/utils/messageMetadataCommands';
 import { MessageSendSource } from '../../../../types/events/eventBusTypes';
 import {
@@ -83,7 +83,9 @@ function ButtonItemPostBackComponent({
   }, [messageItem, fullMessageID, requestFocus, serviceManager, ui_state.id]);
 
   if (!controlText) {
-    consoleError(
+    errorOnce(
+      messageItem,
+      'no-label',
       'A post-back button has no label or input text, so the chat did not render it.'
     );
     return null;

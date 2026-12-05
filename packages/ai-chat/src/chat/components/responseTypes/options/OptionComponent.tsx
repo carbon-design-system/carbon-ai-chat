@@ -30,7 +30,7 @@ import {
 } from '../../../../types/messaging/Messages';
 import { MessageSendSource } from '../../../../types/events/eventBusTypes';
 import { TextBlock } from '../../../components/helpers/TextBlock/TextBlock';
-import { consoleError } from '../../../../sdk/utils/miscUtils';
+import { errorOnce } from '../../../../sdk/utils/miscUtils';
 import { useMessageItemFlags } from '../../../hooks/useMessageItemFlags';
 
 interface OnChangeData<ItemType> {
@@ -132,7 +132,9 @@ class OptionComponent extends Component<OptionProps> {
       if (resolveChoiceText(option).controlText) {
         return true;
       }
-      consoleError(
+      errorOnce(
+        option,
+        'no-label',
         'An option has no label or input text, so the chat did not render it.'
       );
       return false;
