@@ -35,9 +35,30 @@ const config: PublicConfig = {
 ```
 
 - {@link PersistedStateConfig.initialState | initialState} replaces the `sessionStorage` read at startup. It's synchronous, so resolve any asynchronous load, such as a fetch from your backend, before you build the chat and pass the resolved value. Omit it to start a fresh session.
-- {@link PersistedStateConfig.onStateChange | onStateChange} replaces the `sessionStorage` write. The chat calls it with the complete {@link PersistableState} whenever that state changes, but skips transient changes such as input text. Store the value verbatim.
+- {@link PersistedStateConfig.onStateChange | onStateChange} replaces the `sessionStorage` write. The chat calls it with the complete {@link PersistableState} whenever that state differs from the last value you have, but skips transient changes such as input text. Store the value verbatim.
 
 Setting either field turns off the internal `sessionStorage` completely, so the chat no longer reads, writes, or clears it.
+
+## When the chat calls onStateChange
+
+The chat calls {@link PersistedStateConfig.onStateChange | onStateChange} when its state differs from the last value you have. That's the `initialState` you passed, then the last value it gave you.
+
+At boot, it waits until the first view change settles: the change is made, a `view:pre:change` handler cancels it, or it fails. Then it calls you once if the state differs, before {@link ChatContainerProps.onAfterRender | onAfterRender}. A change you make before then, such as a message you add in {@link ChatContainerProps.onBeforeRender | onBeforeRender}, is part of that call.
+
+| At boot | `onStateChange` |
+| --- | --- |
+| You pass no `initialState` | One call, with the whole state |
+| You pass part of a value | One call, with the whole state |
+| You pass a whole saved value, and the chat boots as it says | No call |
+| A remount gets back the running chat, with the view it had | No call |
+
+After boot, the chat calls you once for each change.
+
+A first view change that never settles, such as a `view:pre:change` handler that never resolves, means no call at boot.
+
+### After destroy
+
+When the chat is removed with {@link LifecycleConfig.onUnmount | onUnmount} set to `'destroy'`, it clears the session and calls `onStateChange` one last time with the cleared value. Save it as you would any other value. Its view is the one a new chat with your config opens to, so the next boot from it looks like a new chat: with {@link PublicConfig.openChatByDefault | openChatByDefault} on, the main window opens.
 
 ## How the chat fills the rest
 

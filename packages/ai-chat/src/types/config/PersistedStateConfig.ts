@@ -58,16 +58,37 @@ export interface PersistedStateConfig extends ChatSDKPersistedStateConfig<Persis
    *
    * A mount that gets back a chat that's still running, such as a remount with
    * {@link LifecycleConfig.reuseInstance} on, ignores it: the chat keeps its own state and view.
+   *
+   * At boot, {@link PersistedStateConfig.onStateChange} is called only when the booted state differs from
+   * this value. So a full value saved from it, booted as given, makes no call, and a partial value gets
+   * one call with the whole state.
    */
   initialState?: Partial<PersistableState>;
 
   /**
-   * Called once for each change to the persistable session state, so the host can store it wherever it
-   * likes (its own backend, `localStorage`, and so on). Replaces the internal `sessionStorage` write.
-   * Changes are compared by value: an update that leaves every field equal isn't reported. The initial view
-   * transition is reported once, including a restored open view. A mount that leaves the saved values unchanged
-   * makes no call. The argument is the complete {@link PersistableState}; persist it verbatim so it can later seed
-   * {@link PersistedStateConfig.initialState}.
+   * Called when the persistable session state differs from the last value you have, so the host can
+   * store it wherever it likes (its own backend, `localStorage`, and so on). Replaces the internal
+   * `sessionStorage` write. The last value you have is the {@link PersistedStateConfig.initialState} you
+   * passed, then the last value this callback gave you. Values are compared field by field, so an update
+   * that leaves every field equal isn't reported. The argument is the complete {@link PersistableState};
+   * persist it verbatim so it can later seed {@link PersistedStateConfig.initialState}.
+   *
+   * At boot, the chat calls it at most once, after the mount's first view change settles: when the change
+   * is made, when a `view:pre:change` handler cancels it, or when it fails. The call comes before
+   * {@link ChatContainerProps.onAfterRender | onAfterRender}. A change made before then, such as a message
+   * added in {@link ChatContainerProps.onBeforeRender | onBeforeRender}, is part of that call. So:
+   *
+   * - With no `initialState`, it's called once with the whole state.
+   * - With a partial `initialState`, it's called once with the whole state.
+   * - With a full `initialState` that boots as given, it isn't called.
+   * - A mount that gets back a chat that's still running compares with the last value it gave you, so a
+   *   remount that reopens the same view makes no call.
+   * - A first view change that never settles, such as a `view:pre:change` handler that never resolves,
+   *   means no call at boot.
+   *
+   * When {@link LifecycleConfig.onUnmount} is `'destroy'`, the chat clears the session and calls it once
+   * more with the cleared value. Its view is the one a new chat with this config opens to, so a host that
+   * saves it boots as a new chat would.
    */
   onStateChange?: (state: PersistableState) => void;
 }
