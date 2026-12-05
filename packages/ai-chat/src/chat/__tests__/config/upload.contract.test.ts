@@ -118,21 +118,29 @@ describe('upload: the attach button', () => {
   contractSetup();
 
   let consoleError: MockInstance;
+  let consoleWarn: MockInstance;
   beforeEach(() => {
     consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => {});
   });
-  afterEach(() => consoleError?.mockRestore());
+  afterEach(() => {
+    consoleError?.mockRestore();
+    consoleWarn?.mockRestore();
+  });
 
-  /** The console errors that name an upload config field. */
-  const uploadErrors = () =>
-    consoleError.mock.calls
+  /** The lines of one console method that name an upload config field. */
+  const uploadLines = (spy: MockInstance) =>
+    spy.mock.calls
       .map((args) => args.map(String).join(' '))
       .filter((text) => /onFileUpload|isOn/.test(text));
+  const uploadErrors = () => uploadLines(consoleError);
+  const uploadWarnings = () => uploadLines(consoleWarn);
 
-  it('shows when isOn is true and onFileUpload is set, and logs no upload error', async () => {
+  it('shows when isOn is true and onFileUpload is set, and logs no upload error or warning', async () => {
     await openChat({ onFileUpload: fakeUploader().onFileUpload });
     expect(attachButtons()).toHaveLength(1);
     expect(uploadErrors()).toEqual([]);
+    expect(uploadWarnings()).toEqual([]);
   });
 
   it('is absent with no upload config', async () => {
@@ -143,6 +151,7 @@ describe('upload: the attach button', () => {
     await changeView(instance, ViewType.MAIN_WINDOW);
     expect(attachButtons()).toHaveLength(0);
     expect(uploadErrors()).toEqual([]);
+    expect(uploadWarnings()).toEqual([]);
   });
 
   // `main` logs an error for `onFileUpload` without `isOn`. The approved rule
@@ -152,7 +161,7 @@ describe('upload: the attach button', () => {
     ['omitted', {}],
     ['false', { isOn: false }],
   ])(
-    'is absent when isOn is %s, even with onFileUpload set, and logs no upload error',
+    'is absent when isOn is %s, even with onFileUpload set, and logs no upload error or warning',
     async (_label, isOn) => {
       const { instance } = await contractChat({
         strings: STRINGS,
@@ -162,14 +171,16 @@ describe('upload: the attach button', () => {
       await changeView(instance, ViewType.MAIN_WINDOW);
       expect(attachButtons()).toHaveLength(0);
       expect(uploadErrors()).toEqual([]);
+      expect(uploadWarnings()).toEqual([]);
     }
   );
 
-  it('is absent when isOn is true but onFileUpload is missing, and logs an error naming onFileUpload', async () => {
+  it('is absent when isOn is true but onFileUpload is missing, and warns naming onFileUpload', async () => {
     await openChat({});
     expect(attachButtons()).toHaveLength(0);
-    expect(uploadErrors()).toHaveLength(1);
-    expect(uploadErrors()[0]).toContain('onFileUpload');
+    expect(uploadErrors()).toEqual([]);
+    expect(uploadWarnings()).toHaveLength(1);
+    expect(uploadWarnings()[0]).toContain('onFileUpload');
   });
 });
 

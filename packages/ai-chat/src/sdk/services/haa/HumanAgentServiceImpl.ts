@@ -55,6 +55,7 @@ import {
   assertType,
   consoleError,
   consoleInfo,
+  consoleWarn,
   errorOnce,
 } from '../../utils/miscUtils';
 import {
@@ -924,7 +925,7 @@ class HumanAgentServiceImpl implements HumanAgentService {
       this.serviceDesk.filesSelectedForUpload?.(uploads);
     } catch (error) {
       consoleError(
-        '[userReadMessages] An error with the service desk occurred.',
+        '[filesSelectedForUpload] An error with the service desk occurred.',
         error
       );
     }
@@ -1588,7 +1589,7 @@ class ServiceDeskCallbackImpl<
         responseUserProfile =
           this.persistedHumanAgentState().responseUserProfile;
         if (responseUserProfile) {
-          consoleError(
+          consoleWarn(
             `Got agent ID ${agentID} but no agent with that ID joined the conversation. Using the current agent instead.`
           );
         }

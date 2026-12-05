@@ -257,7 +257,7 @@ async function adoptPrebuiltChat(
 function warnAboutUploadConfig(serviceManager: ServiceManager) {
   const uploadConfig = serviceManager.store.getState().config.public.upload;
   if (uploadConfig?.isOn && !uploadConfig.onFileUpload) {
-    consoleError(
+    consoleWarn(
       '[upload] UploadConfig.isOn is true but onFileUpload is not provided. ' +
         'File upload will be disabled. Please provide an onFileUpload handler in config.upload.'
     );
