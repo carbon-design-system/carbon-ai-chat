@@ -24,7 +24,7 @@ Where you go next depends on what you build:
 - [Adding messages (legacy)](./AddMessageChunk.md) — the older chunk-based streaming flow.
 - [Structured data](./StructuredData.md) — send typed fields and uploaded files alongside the user's text.
 - [Conversation history](./CustomHistory.md) — load and restore past conversations.
-- [Session state persistence](./StatePersistence.md) — own where the chat's session and UI state is stored.
+- [Session state persistence](./StatePersistence.md) — save the chat's session and UI state across a reload.
 - [Keeping a chat through a remount](./Lifecycle.md) — keep the conversation when the chat leaves the page and comes back, or end it for good.
 
 ## Connecting your server

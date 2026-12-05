@@ -47,7 +47,7 @@ A user-defined response that arrives during the grace window has no view to rend
 
 A removed chat waits {@link ChatSDKLifecycleConfig.releaseGraceMs | lifecycle.releaseGraceMs} for the next mount, 3000 ms by default. Raise it when your app can take longer than that to mount the chat again, such as while a slow route loads.
 
-During the window, requests, a streaming response, and a human agent conversation keep going. When the window runs out, the chat shuts down. It disconnects from a human agent without ending the conversation, and it keeps saved session state, so the next mount reconnects as it does after a page reload.
+During the window, requests, a streaming response, and a human agent conversation keep going. When the window runs out, the chat shuts down. It disconnects from a human agent without ending the conversation, so the next mount reconnects if you pass back the state you saved, as after a page reload.
 
 ## One chat per namespace
 
@@ -78,19 +78,19 @@ function SupportChat({ user }: { user?: { id: string } }) {
 Removing the chat then ends it for good:
 
 - A live human agent conversation ends. Your handlers see the end-of-chat events, but they can't cancel them. The old instance's `state.get().humanAgent` keeps its last value, so read the end from those events.
-- Saved session state is cleared, so the next user doesn't get the last user's accepted disclaimers or agent connection.
+- Saved session state is cleared: your {@link PersistedStateConfig.onStateChange | onStateChange} gets the cleared value once, so the next user doesn't get the last user's accepted disclaimers or agent connection.
 - The next mount starts a new chat, even inside the grace window. It starts once the old chat finishes ending, which waits for a live human agent conversation to end.
 
-When you own that storage through {@link PublicConfig.persistedState | persistedState}, the chat can't clear your copy. Instead, your `onStateChange` gets the cleared value once. Save it, as you save any other value, so the old conversation doesn't come back on the next boot.
+The chat keeps no copy of its own to clear, and it can't reach yours. Save the cleared value, as you save any other value, so the old conversation doesn't come back on the next boot.
 
 The chat reads `onUnmount` when it's removed, so you can change it until then. The default, `'release'`, keeps the grace window. To start over while the chat stays on the page, call {@link ChatInstanceMessaging.restartConversation | messaging.restartConversation} instead.
 
 ## With reuse off
 
-With `reuseInstance` off, the default, every mount starts a new chat. Removing the chat shuts it down at once: requests are cancelled, a human agent is disconnected without ending the conversation, and saved session state stays for the next mount. `onUnmount` does nothing, and two chats can share a namespace, as before.
+With `reuseInstance` off, the default, every mount starts a new chat. Removing the chat shuts it down at once: requests are cancelled, a human agent is disconnected without ending the conversation, and the session state you saved stays for the next mount. `onUnmount` does nothing, and two chats can share a namespace, as before.
 
 ## Related
 
-- [Session state persistence](./StatePersistence.md) — own where the chat stores its session state, which a destroyed chat clears.
+- [Session state persistence](./StatePersistence.md) — save the chat's session state across a reload; a destroyed chat reports it cleared.
 - [React](./React.md) — render the chat with `ChatContainer` or `ChatCustomElement`.
 - [Web component](./WebComponent.md) — render the chat with `cds-aichat-container` or `cds-aichat-custom-element`.

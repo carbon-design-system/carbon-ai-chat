@@ -29,7 +29,7 @@ Today `openChatByDefault` is the only config setting that fills a saved field. I
 - Give `viewState`, and the chat opens to your view, whatever `openChatByDefault` says.
 - Give an object field, such as `homeScreenState`, whole. The chat uses each field you give as it is.
 
-The same rule holds for a value you saved, a value you build, and the chat's own `sessionStorage`. A saved value from `sessionStorage` always has `viewState`, so it opens as it did in 1.x.
+The same rule holds for a value you saved and a value you build. A value saved from `onStateChange` always has `viewState`, so it opens as it did in 1.x.
 
 A host that passed a value to keep the window closed, such as `{ disclaimersAccepted }` with `openChatByDefault` on, now gets an open window. Nothing warns about it.
 
@@ -40,7 +40,7 @@ The {@link BusEventType.VIEW_PRE_CHANGE} and {@link BusEventType.VIEW_CHANGE} ev
 | At load, the main window opens because | `mainWindowOpenReason` |
 | --- | --- |
 | `initialState.viewState` has it open | {@link MainWindowOpenReason.INITIAL_STATE} |
-| `sessionStorage` had it open, or a remount got back a chat that had it open | {@link MainWindowOpenReason.SESSION_HISTORY} |
+| A remount got back a chat that had it open | {@link MainWindowOpenReason.SESSION_HISTORY} |
 | `openChatByDefault` is on, and no saved `viewState` | {@link MainWindowOpenReason.OPEN_BY_DEFAULT} |
 
 1.x didn't tell you why the window opened. {@link MainWindowOpenReason} is new to the package exports in 2.0.

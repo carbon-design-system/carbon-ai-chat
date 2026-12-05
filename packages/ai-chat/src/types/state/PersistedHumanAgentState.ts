@@ -10,7 +10,7 @@
 import { ResponseUserProfile } from '../messaging/Messages';
 
 /**
- * The subset of HumanAgentState that is persisted to browser storage.
+ * The subset of HumanAgentState that is saved with the session state.
  *
  * @category Instance
  * @category SDK

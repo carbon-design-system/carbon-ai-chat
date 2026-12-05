@@ -142,7 +142,7 @@ export interface PublicConfig extends Omit<
   /**
    * An optional namespace that can be added to the Carbon AI Chat that must be 30 characters or under. This value is
    * intended to enable multiple instances of the Carbon AI Chat to be used on the same page. The namespace for this web
-   * chat. This value is used to generate a value to append to anything unique (id, session keys, etc) to allow
+   * chat. This value is used to generate a value to append to anything unique (such as element ids) to allow
    * multiple Carbon AI Chats on the same page.
    *
    * Note: this value is used in the aria region label for the Carbon AI Chat. This means this value will be read out loud
@@ -168,10 +168,10 @@ export interface PublicConfig extends Omit<
   history?: HistoryConfig;
 
   /**
-   * Hands session-state persistence to the host page. By default the chat persists session state to
-   * the browser's `sessionStorage`; set this to boot from your own
-   * {@link PersistedStateConfig.initialState} and receive changes via
-   * {@link PersistedStateConfig.onStateChange} instead. See {@link PersistedStateConfig}.
+   * Keeps session state across a page reload. The chat saves no session state on its own, so this is the
+   * only way to keep it: boot from your own {@link PersistedStateConfig.initialState} and receive changes
+   * via {@link PersistedStateConfig.onStateChange}. Without it, a reload starts a fresh session. See
+   * {@link PersistedStateConfig}.
    */
   persistedState?: PersistedStateConfig;
 

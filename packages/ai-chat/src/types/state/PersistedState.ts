@@ -13,15 +13,14 @@ import { HomeScreenState } from '../config/HomeScreenConfig';
 import { PersistedHumanAgentState } from './PersistedHumanAgentState';
 
 /**
- * Items stored in sessionStorage.
+ * The session state the chat keeps. A host saves it through {@link PublicConfig.persistedState} to keep it
+ * across a reload.
  *
  * @category Instance
  */
 interface PersistedState {
   /**
-   * The version of the Carbon AI Chat that this data is persisted for. If there are any breaking changes to the
-   * application state and a user reloads and gets a new version of the widget, bad things might happen so we'll
-   * just invalidate the persisted storage if we ever attempt to load an old version on Carbon AI Chat startup.
+   * The release of `@carbon/ai-chat` running this chat, without a prerelease suffix.
    */
   version: string;
 

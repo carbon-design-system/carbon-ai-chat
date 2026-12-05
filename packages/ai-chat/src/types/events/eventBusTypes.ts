@@ -1388,8 +1388,7 @@ export enum MainWindowOpenReason {
   OPEN_BY_DEFAULT = 'open_by_default',
 
   /**
-   * Indicates the main window was opened because the chat's own saved session had it open, or because a
-   * remount got back a running chat that had it open.
+   * Indicates the main window was opened because a remount got back a running chat that had it open.
    */
   SESSION_HISTORY = 'session_history',
 
