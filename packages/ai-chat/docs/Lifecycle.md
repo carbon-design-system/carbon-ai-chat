@@ -37,17 +37,26 @@ A web component takes the same setting through its `lifecycle` property, or as a
 
 When the chat is removed, it keeps running for a short grace window. A chat mounted on the same namespace inside that window picks up the running conversation: the transcript, a live human agent conversation, and an open confirmation, such as the prompt to end an agent chat.
 
-Each mount gets its own {@link ChatInstance}. When a mount is removed, the event handlers and state listeners you added through its instance stop, and it takes no new ones. Add them again in {@link ChatContainerProps.onBeforeRender | onBeforeRender}, which runs for every mount. Nothing tells your code whether a mount got a new chat or a running one. To add a welcome message only once, check `instance.state.get().messages.length` rather than counting mounts.
+Every mount of a running chat gets the same {@link ChatInstance}, so an instance your code kept still reaches the chat after a remount. Don't use that to tell a new chat from a running one: nothing tells your code which one a mount got. To add a welcome message only once, check `instance.state.get().messages.length` rather than counting mounts.
 
-Other calls on the old instance still reach the running chat. Work that started before the remount, such as a slow request, can still add a message, read the state, or change the view. Those calls act on the chat the new mount shows and use its config. {@link ChatInstance.writeableElements | writeableElements} are the exception: each instance keeps its own, and the old ones leave the page with their mount. Once the grace window runs out, the old instance doesn't reach the next chat.
+## Listeners last as long as the chat
 
-A user-defined response that arrives during the grace window has no view to render into. The mount that picks the chat up fires {@link BusEventType.USER_DEFINED_RESPONSE | userDefinedResponse} for it again, so its handler can render it.
+Event handlers and state listeners you add through the instance belong to the chat, not to the mount. They keep running through a remount, including while the chat waits off the page. They stop when you remove them, when the grace window runs out, or when the chat is destroyed.
+
+{@link ChatContainerProps.onBeforeRender | onBeforeRender} runs for every mount, so a listener it adds is added again on each remount unless you remove it first. Add each listener once, and remove it in your cleanup:
+
+- In React, add it in an effect that depends on the instance, and remove it with `off` in the effect's cleanup. The instance stays the same through a remount, so the effect runs once per chat.
+- Elsewhere, pass the same handler each time and remove it before you add it: `instance.off(handler)`, then `instance.on(handler)`. For a state listener, keep the function `state.subscribe` returns, and call it before you subscribe again.
+
+A user-defined response that arrives during the grace window has no view to render into. Your handlers get its {@link BusEventType.USER_DEFINED_RESPONSE | userDefinedResponse} event with no `slot`. The mount that picks the chat up fires the event again with a slot, so render only when `event.data.slot` is set.
+
+{@link ChatInstance.writeableElements | writeableElements} stay with the chat too. The next mount shows the same elements, with what you put in them. Fill them with `replaceChildren` rather than `appendChild`, so a remount doesn't add a second copy.
 
 ## The grace window
 
 A removed chat waits {@link ChatSDKLifecycleConfig.releaseGraceMs | lifecycle.releaseGraceMs} for the next mount, 3000 ms by default. Raise it when your app can take longer than that to mount the chat again, such as while a slow route loads.
 
-During the window, requests, a streaming response, and a human agent conversation keep going. When the window runs out, the chat shuts down. It disconnects from a human agent without ending the conversation, and it keeps saved session state, so the next mount reconnects as it does after a page reload.
+During the window, requests, a streaming response, and a human agent conversation keep going. When the window runs out, the chat shuts down. It disconnects from a human agent without ending the conversation, and it keeps saved session state, so the next mount reconnects as it does after a page reload. Its listeners stop, and the next mount gets a new instance. The old one doesn't reach the new chat.
 
 ## One chat per namespace
 
@@ -77,7 +86,7 @@ function SupportChat({ user }: { user?: { id: string } }) {
 
 Removing the chat then ends it for good:
 
-- A live human agent conversation ends. Your handlers see the end-of-chat events, but they can't cancel them. The old instance's `state.get().humanAgent` keeps its last value, so read the end from those events.
+- A live human agent conversation ends. Your handlers see the end-of-chat events, but they can't cancel them, and then they stop. The old instance's `state.get().humanAgent` keeps its last value, so read the end from those events.
 - Saved session state is cleared, so the next user doesn't get the last user's accepted disclaimers or agent connection.
 - The next mount starts a new chat, even inside the grace window. It starts once the old chat finishes ending, which waits for a live human agent conversation to end.
 

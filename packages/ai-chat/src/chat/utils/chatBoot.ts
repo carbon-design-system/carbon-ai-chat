@@ -32,7 +32,6 @@ import {
 } from '../../sdk/utils/miscUtils';
 import { createConversationInstance } from '../../sdk/services/conversationInstance';
 import { createWriteableElements } from './writeableElements';
-import { dropSubscriptions, mountSubscriptions } from './mountSubscriptions';
 import { applyConfigChangesDynamically } from './dynamicConfigUpdates';
 import { renderAsUserDefinedMessage } from '../../sdk/utils/messageUtils';
 
@@ -231,10 +230,10 @@ export function reportNamespaceError(
 
 /**
  * Hands a running chat to a new mount. Its config is replaced, the view's
- * half included, as an update would replace it. The mount gets its own
- * {@link ChatInstance}, which callbacks and events receive from now on. Its
- * view starts closed and opens to what was showing, as a remount with a
- * saved session does.
+ * half included, as an update would replace it. The mount gets the chat's
+ * {@link ChatInstance}, the same object earlier mounts got, and listeners
+ * already added through it keep running. Its view starts closed and opens to
+ * what was showing, as a remount with a saved session does.
  */
 async function adoptPrebuiltChat(
   serviceManager: ServiceManager,
@@ -245,7 +244,7 @@ async function adoptPrebuiltChat(
     publicConfig,
     serviceManager
   );
-  serviceManager.instance = createPrebuiltInstance(serviceManager);
+  warnAboutUploadConfig(serviceManager);
   serviceManager.store.dispatch(
     viewActions.startNewMount(createMountViewState(publicConfig))
   );
@@ -282,13 +281,6 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
   );
   const instance: ChatInstance = {
     ...conversation,
-
-    // A reused chat outlives this mount; what it subscribed goes with it.
-    ...mountSubscriptions(
-      serviceManager.eventBus,
-      conversation.state,
-      () => instance
-    ),
 
     send: (message: MessageRequest | string, options?: SendOptions) => {
       debugLog('Called instance.send', message, options);
@@ -605,15 +597,16 @@ function nameSlotsMissedWithoutView(serviceManager: ServiceManager) {
 /**
  * Fires each missed message's user-defined items with the state it last had.
  * A message leaves the list once its items fired. If this mount is released
- * part way, the rest stay for the next one.
+ * part way, the rest stay for the next one. The mount is known by its view:
+ * the instance stays the same across mounts.
  */
 async function refireSlotlessResponses(
   serviceManager: ServiceManager,
   missed: Map<string, MessageState | undefined>
 ) {
-  const { instance } = serviceManager;
+  const view = serviceManager.view.current;
   for (const [messageID, state] of [...missed]) {
-    if (serviceManager.instance !== instance) {
+    if (!view || serviceManager.view.current !== view) {
       return;
     }
     const { allMessageItemsByID, allMessagesByID } =
@@ -669,5 +662,3 @@ function refireUnnamedReasoning(
     }
   }
 }
-
-export { dropSubscriptions };

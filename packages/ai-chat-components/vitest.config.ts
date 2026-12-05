@@ -103,6 +103,11 @@ export default defineConfig({
             unit.map((glob) => `${root}/${glob}`)
           ),
           exclude: ['**/node_modules/**', '**/*.browser.test.*'],
+          // Vitest turns every stylesheet into an empty string unless told
+          // otherwise, and happy-dom rejects a string as an adopted style
+          // sheet. Compile `*.scss?lit` imports, as the build does, so a
+          // component from `src/` renders here.
+          css: { include: [/\.scss\?lit$/] },
         },
       },
       {
