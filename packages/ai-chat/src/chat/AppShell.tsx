@@ -219,8 +219,9 @@ function AppShell({
     shell?.setContentConnected(true);
   }, []);
   // Window state lives with React's passive effects. A Suspense hide keeps
-  // them, so a reveal takes no focus; an Activity hide, a StrictMode replay or
-  // an unmount stops it, and the next show takes hydration focus again.
+  // them; an Activity hide, a StrictMode replay or an unmount stops them.
+  // Hydration focus runs once either way, so a reveal or a show takes none,
+  // and a replay before hydration's frame still focuses the first boot.
   useEffect(() => {
     windowShellRef.current?.connectWindowState();
     return () => windowShellRef.current?.disconnectWindowState();

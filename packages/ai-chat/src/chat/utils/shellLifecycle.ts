@@ -416,8 +416,9 @@ export class ShellLifecycle {
   }
 
   /**
-   * Stops window state until the next connect: cancels its close and focus
-   * work, and the next connect takes hydration focus again.
+   * Stops window state until the next connect: cancels its close work. A
+   * hydration focus frame still pending runs without moving focus, and the
+   * next connect takes no hydration focus.
    */
   disconnectWindowState() {
     this.window.disconnect();
@@ -490,8 +491,10 @@ export class ShellLifecycle {
       isHydrated: state.isHydrated,
       useCustomHostElement: Boolean(this.options?.hostElement),
       initialViewChangeComplete: state.view.initialViewChangeComplete,
+      // A mount that took over a running chat takes no page-load focus.
       takeFocusOnPageLoad:
-        state.config.public.shouldTakeFocusIfOpensAutomatically ?? true,
+        !state.view.isAdoptedMount &&
+        (state.config.public.shouldTakeFocusIfOpensAutomatically ?? true),
       requestFocus: this.requestReadyFocus,
     };
   }

@@ -100,10 +100,16 @@ export class WindowOpenState {
       if (this.focusFrame !== null) {
         cancelAnimationFrame(this.focusFrame);
       }
+      // Hydration takes focus once per window state. A frame spent while
+      // disconnected, such as during a hide, still ends page load, and the
+      // show after it takes no focus. A StrictMode replay reconnects before
+      // the frame runs, so the first boot still focuses.
       const frame = requestAnimationFrame(() => {
-        if (this.focusFrame === frame && this.connected) {
+        if (this.focusFrame === frame) {
           this.focusFrame = null;
-          this.requestAutomaticFocus();
+          if (this.connected) {
+            this.requestAutomaticFocus();
+          }
           this.settlePageLoad();
         }
       });
@@ -127,14 +133,13 @@ export class WindowOpenState {
     this.setSnapshot({ isHydrationAnimationComplete: value });
   };
 
+  /**
+   * Stops close work until the next connect. Hydration stays seen, so a
+   * reconnect, such as a host showing the chat again, takes no focus.
+   */
   disconnect(): void {
     this.connected = false;
     this.cancelClose();
-    if (this.focusFrame !== null) {
-      cancelAnimationFrame(this.focusFrame);
-      this.focusFrame = null;
-    }
-    this.wasHydrated = false;
   }
 
   private setSnapshot(change: Partial<WindowOpenStateSnapshot>): void {

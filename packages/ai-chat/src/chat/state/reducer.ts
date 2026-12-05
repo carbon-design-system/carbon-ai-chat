@@ -279,6 +279,7 @@ const viewReducers: Record<string, ViewReducer> = {
     ...state,
     ...action.mountState,
     initialViewChangeComplete: false,
+    isAdoptedMount: true,
     // A mount that left before its initial view change drew nothing, so its
     // target still says where the chat opens.
     targetViewState: state.initialViewChangeComplete

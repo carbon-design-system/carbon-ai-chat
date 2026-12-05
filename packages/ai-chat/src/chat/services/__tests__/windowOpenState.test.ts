@@ -92,7 +92,7 @@ describe('WindowOpenState', () => {
     }
   );
 
-  it('cancels pending focus and close work and resumes after reconnect', () => {
+  it('cancels pending close work and resumes after reconnect', () => {
     const { controller, options, container } = setup({ isHydrated: true });
     controller.connect();
     controller.update({ ...options, viewStateMainWindow: false });
@@ -111,21 +111,56 @@ describe('WindowOpenState', () => {
     controller.disconnect();
   });
 
-  it('refocuses on remount after the hydration focus frame already fired', () => {
-    const frames: FrameRequestCallback[] = [];
-    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
-      frames.push(callback);
-      return frames.length;
+  describe('hydration focus', () => {
+    let frames: FrameRequestCallback[];
+    beforeEach(() => {
+      frames = [];
+      vi.spyOn(window, 'requestAnimationFrame').mockImplementation(
+        (callback) => {
+          frames.push(callback);
+          return frames.length;
+        }
+      );
     });
-    const { controller, options } = setup({ isHydrated: true });
-    controller.connect();
-    frames.shift()(0);
-    controller.disconnect();
-    vi.mocked(options.requestFocus).mockClear();
-    controller.connect();
-    frames.shift()(0);
-    expect(options.requestFocus).toHaveBeenCalledTimes(1);
-    controller.disconnect();
+
+    it('takes no focus on a reconnect after the frame fired', () => {
+      const { controller, options } = setup({ isHydrated: true });
+      controller.connect();
+      frames.shift()(0);
+      expect(options.requestFocus).toHaveBeenCalledTimes(1);
+      controller.disconnect();
+      controller.connect();
+      expect(frames).toHaveLength(0);
+      expect(options.requestFocus).toHaveBeenCalledTimes(1);
+      controller.disconnect();
+    });
+
+    it('focuses once when a StrictMode replay reconnects before the frame', () => {
+      const { controller, options } = setup({ isHydrated: true });
+      controller.connect();
+      controller.disconnect();
+      controller.connect();
+      expect(frames).toHaveLength(1);
+      frames.shift()(0);
+      expect(options.requestFocus).toHaveBeenCalledTimes(1);
+      controller.disconnect();
+    });
+
+    it('spends a frame that runs while disconnected, which ends page load', () => {
+      const { controller, options } = setup({
+        isHydrated: true,
+        takeFocusOnPageLoad: false,
+      });
+      controller.connect();
+      controller.disconnect();
+      frames.shift()(0);
+      controller.connect();
+      expect(frames).toHaveLength(0);
+      expect(options.requestFocus).not.toHaveBeenCalled();
+      controller.requestAutomaticFocus();
+      expect(options.requestFocus).toHaveBeenCalledTimes(1);
+      controller.disconnect();
+    });
   });
 
   describe('page-load open', () => {
