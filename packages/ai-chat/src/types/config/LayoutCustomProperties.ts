@@ -113,6 +113,8 @@ export enum LayoutCustomProperties {
    * Default launcher button size.
    *
    * Defaults to `56px`.
+   *
+   * @deprecated Removed in 2.0.0, with the built-in launcher. Style your own launcher instead.
    */
   launcher_default_size = 'launcher-default-size',
 
@@ -140,6 +142,8 @@ export enum LayoutCustomProperties {
    * Extended launcher width.
    *
    * Defaults to `280px`.
+   *
+   * @deprecated Removed in 2.0.0, with the built-in launcher. Style your own launcher instead.
    */
   launcher_extended_width = 'launcher-extended-width',
 
@@ -193,6 +197,8 @@ export enum LayoutCustomProperties {
    * Shared token.
    *
    * Launcher button background color.
+   *
+   * @deprecated Removed in 2.0.0, with the built-in launcher. Style your own launcher instead.
    */
   launcher_color_background = 'launcher-color-background',
 
@@ -200,6 +206,8 @@ export enum LayoutCustomProperties {
    * Shared token.
    *
    * Launcher avatar/icon color.
+   *
+   * @deprecated Removed in 2.0.0, with the built-in launcher. Style your own launcher instead.
    */
   launcher_color_avatar = 'launcher-color-avatar',
 
@@ -207,6 +215,8 @@ export enum LayoutCustomProperties {
    * Shared token.
    *
    * Launcher hover state background color.
+   *
+   * @deprecated Removed in 2.0.0, with the built-in launcher. Style your own launcher instead.
    */
   launcher_color_background_hover = 'launcher-color-background-hover',
 
@@ -214,6 +224,8 @@ export enum LayoutCustomProperties {
    * Shared token.
    *
    * Launcher active state background color.
+   *
+   * @deprecated Removed in 2.0.0, with the built-in launcher. Style your own launcher instead.
    */
   launcher_color_background_active = 'launcher-color-background-active',
 
@@ -221,6 +233,8 @@ export enum LayoutCustomProperties {
    * Shared token.
    *
    * Launcher focus border color.
+   *
+   * @deprecated Removed in 2.0.0, with the built-in launcher. Style your own launcher instead.
    */
   launcher_color_focus_border = 'launcher-color-focus-border',
 
@@ -228,6 +242,8 @@ export enum LayoutCustomProperties {
    * Shared token.
    *
    * Launcher text color on mobile.
+   *
+   * @deprecated Removed in 2.0.0, with the built-in launcher. Style your own launcher instead.
    */
   launcher_mobile_color_text = 'launcher-mobile-color-text',
 
@@ -235,6 +251,8 @@ export enum LayoutCustomProperties {
    * Shared token.
    *
    * Expanded launcher message text color.
+   *
+   * @deprecated Removed in 2.0.0, with the built-in launcher. Style your own launcher instead.
    */
   launcher_expanded_message_color_text = 'launcher-expanded-message-color-text',
 
@@ -242,6 +260,8 @@ export enum LayoutCustomProperties {
    * Shared token.
    *
    * Expanded launcher message background color.
+   *
+   * @deprecated Removed in 2.0.0, with the built-in launcher. Style your own launcher instead.
    */
   launcher_expanded_message_color_background = 'launcher-expanded-message-color-background',
 
@@ -249,6 +269,8 @@ export enum LayoutCustomProperties {
    * Shared token.
    *
    * Expanded launcher message hover background color.
+   *
+   * @deprecated Removed in 2.0.0, with the built-in launcher. Style your own launcher instead.
    */
   launcher_expanded_message_color_background_hover = 'launcher-expanded-message-color-background-hover',
 
@@ -256,6 +278,8 @@ export enum LayoutCustomProperties {
    * Shared token.
    *
    * Expanded launcher message active background color.
+   *
+   * @deprecated Removed in 2.0.0, with the built-in launcher. Style your own launcher instead.
    */
   launcher_expanded_message_color_background_active = 'launcher-expanded-message-color-background-active',
 
@@ -263,6 +287,8 @@ export enum LayoutCustomProperties {
    * Shared token.
    *
    * Expanded launcher message focus border color.
+   *
+   * @deprecated Removed in 2.0.0, with the built-in launcher. Style your own launcher instead.
    */
   launcher_expanded_message_color_focus_border = 'launcher-expanded-message-color-focus-border',
 
@@ -270,6 +296,8 @@ export enum LayoutCustomProperties {
    * Shared token.
    *
    * Unread indicator background color.
+   *
+   * @deprecated Removed in 2.0.0, with the built-in launcher. Style your own launcher instead.
    */
   unread_indicator_color_background = 'unread-indicator-color-background',
 
@@ -277,6 +305,8 @@ export enum LayoutCustomProperties {
    * Shared token.
    *
    * Unread indicator text color.
+   *
+   * @deprecated Removed in 2.0.0, with the built-in launcher. Style your own launcher instead.
    */
   unread_indicator_color_text = 'unread-indicator-color-text',
 
