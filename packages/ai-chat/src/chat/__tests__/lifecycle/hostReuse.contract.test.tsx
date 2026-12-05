@@ -495,6 +495,52 @@ describe('public host lifecycle', () => {
     }
   });
 
+  // @covers config.persistedState.onStateChange event.view:pre:change
+  it('reports once at boot when a view:pre:change handler fails the first view change', async () => {
+    const values: PersistableState[] = [];
+    const failed = deferred();
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const element = document.createElement(
+      'cds-aichat-container'
+    ) as unknown as ContainerElement;
+    Object.assign(element, {
+      namespace: 'host-failed-first-view',
+      messaging: { skipWelcome: true },
+      persistedState: {
+        onStateChange: (state: PersistableState) => values.push(state),
+      },
+      onBeforeRender: (instance: ChatInstance) => {
+        instance.once({
+          type: BusEventType.VIEW_PRE_CHANGE,
+          handler: () => {
+            failed.resolve();
+            throw new Error('First view change failed');
+          },
+        });
+      },
+    });
+    try {
+      await act(async () => {
+        document.body.appendChild(element);
+      });
+      await bounded(failed.promise, 'First view change');
+      await waitFor(() => expect(values).toHaveLength(1));
+      expect(values[0].viewState).toEqual({
+        launcher: false,
+        mainWindow: false,
+      });
+      expect(error).toHaveBeenCalledWith(
+        'Error initializing chat:',
+        expect.objectContaining({ message: 'First view change failed' })
+      );
+    } finally {
+      error.mockRestore();
+      await act(async () => {
+        element.remove();
+      });
+    }
+  });
+
   // @covers config.persistedState.onStateChange config.lifecycle.onUnmount config.openChatByDefault
   it('reports a cleared value on destroy that boots as a new chat would', async () => {
     const values: PersistableState[] = [];
