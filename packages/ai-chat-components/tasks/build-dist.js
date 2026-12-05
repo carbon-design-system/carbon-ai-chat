@@ -136,7 +136,7 @@ function getRollupConfig() {
         },
       }),
       replace({
-        'process.env.NODE_ENV': 'production',
+        'process.env.NODE_ENV': JSON.stringify('production'),
         preventAssignment: true,
       }),
       terser(),

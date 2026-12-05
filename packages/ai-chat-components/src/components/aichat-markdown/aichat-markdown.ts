@@ -47,6 +47,7 @@ import {
   hasTrailingTableToken,
 } from './utils/streaming-table.js';
 import { nextMarkdownInstanceId } from './utils/slot-names.js';
+import { errorOnce } from '../../globals/internal/console.js';
 
 const CONSOLE_PREFIX = '[carbon-ai-chat-components]';
 
@@ -820,7 +821,12 @@ class CDSAIChatMarkdown extends LitElement {
       // this.renderedContent is what is rendered in the template directly.
       renderAndDispatch(nextTokenTree);
     } catch (error) {
-      console.error(`${CONSOLE_PREFIX} Failed to parse markdown`, error);
+      errorOnce(
+        this,
+        'parse',
+        `${CONSOLE_PREFIX} Failed to parse markdown`,
+        error
+      );
     }
   };
 
@@ -1072,7 +1078,9 @@ class CDSAIChatMarkdown extends LitElement {
           slotName: descriptor.slotName,
         });
       } catch (error) {
-        console.error(
+        errorOnce(
+          this,
+          `renderer:${descriptor.kind}`,
           `[carbon-ai-chat-components] customRenderers.${descriptor.kind} threw`,
           error
         );

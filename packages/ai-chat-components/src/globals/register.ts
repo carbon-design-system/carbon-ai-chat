@@ -10,6 +10,8 @@
  * register through their decorators when imported.
  */
 
+import { isDevelopmentBuild } from './internal/console.js';
+
 /** A custom element constructor whose static `is` supplies its default tag. */
 export interface CarbonCustomElementConstructor extends CustomElementConstructor {
   /** The default tag name for this class. */
@@ -22,15 +24,6 @@ export interface DefineCustomElementOptions {
   name?: string;
   /** The registry to use. Defaults to the global `customElements` registry. */
   registry?: CustomElementRegistry;
-}
-
-function isDevelopment(): boolean {
-  try {
-    return process.env.NODE_ENV === 'development';
-  } catch {
-    // Raw browser ESM has no process global; bundlers replace the expression.
-    return false;
-  }
 }
 
 /**
@@ -66,7 +59,7 @@ export const defineCustomElement = <
   const registry = options.registry ?? customElements;
   const existing = registry.get(name);
   if (existing) {
-    if (existing !== clazz && isDevelopment()) {
+    if (existing !== clazz && isDevelopmentBuild()) {
       globalThis.console?.warn(
         `[@carbon/ai-chat-components] <${name}> is already defined by a different ` +
           `class. This usually means more than one copy of ` +

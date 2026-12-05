@@ -41,8 +41,8 @@ describe('defineCustomElement', () => {
     }
   });
 
-  for (const mode of ['production', undefined]) {
-    it(`does not warn on collisions when NODE_ENV is ${String(mode)}`, () => {
+  for (const mode of ['development', 'test', undefined]) {
+    it(`warns on collisions when NODE_ENV is ${String(mode)}`, () => {
       process.env.NODE_ENV = mode;
       const name = nextName();
       class First extends HTMLElement {}
@@ -50,9 +50,20 @@ describe('defineCustomElement', () => {
       defineCustomElement(First, { name });
       expect(defineCustomElement(Attempted, { name })).to.equal(Attempted);
       expect(customElements.get(name)).to.equal(First);
-      expect(warnings).to.have.length(0);
+      expect(warnings).to.have.length(1);
     });
   }
+
+  it('does not warn on collisions when NODE_ENV is production', () => {
+    process.env.NODE_ENV = 'production';
+    const name = nextName();
+    class First extends HTMLElement {}
+    class Attempted extends HTMLElement {}
+    defineCustomElement(First, { name });
+    expect(defineCustomElement(Attempted, { name })).to.equal(Attempted);
+    expect(customElements.get(name)).to.equal(First);
+    expect(warnings).to.have.length(0);
+  });
 
   it('keeps the first class without throwing when process is absent', () => {
     Reflect.deleteProperty(globalThis, 'process');
