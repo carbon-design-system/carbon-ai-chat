@@ -7,21 +7,19 @@
  *  @license
  */
 
-import { PersistedState } from '../state/AppState';
+import { PersistedState } from '../state/PersistedState';
+import type { ChatSDKPersistedStateConfig } from './ChatSDKPersistedStateConfig';
 
 /**
  * The subset of session state that Carbon AI Chat can persist and restore, consumed by
  * {@link PersistedStateConfig}. It is the full internal {@link PersistedState} minus the
- * framework-internal bookkeeping (`version` and `wasLoadedFromBrowser`), so a value produced by
+ * framework-internal bookkeeping (`version`), so a value produced by
  * {@link PersistedStateConfig.onStateChange} can be handed straight back to
  * {@link PersistedStateConfig.initialState} to restore a session.
  *
  * @category Config
  */
-export type PersistableState = Omit<
-  PersistedState,
-  'version' | 'wasLoadedFromBrowser'
->;
+export type PersistableState = Omit<PersistedState, 'version'>;
 
 /**
  * Hands session-state persistence to the host page, set on {@link PublicConfig.persistedState}. By
@@ -39,22 +37,29 @@ export type PersistableState = Omit<
  *
  * @category Config
  */
-export interface PersistedStateConfig {
+export interface PersistedStateConfig extends ChatSDKPersistedStateConfig<PersistableState> {
   /**
    * The session state to boot from: a value you saved from {@link PersistedStateConfig.onStateChange},
-   * or one you build. When restoring, pass back the whole value you saved. The chat uses it in place of
-   * reading `sessionStorage`. Resolve any asynchronous load (for example from your own backend) before
-   * constructing the chat and pass the resolved value here. When omitted, the chat starts a fresh session
-   * but still reports changes to {@link PersistedStateConfig.onStateChange}.
+   * or only the fields you want to set. Each field you give wins over config. Config fills the fields
+   * you leave out, then the chat's defaults. So leave out `viewState` and
+   * {@link PublicConfig.openChatByDefault} still opens the main window; give it, and the chat opens to
+   * your view instead.
    *
-   * A restored session never restores an expanded launcher or a pending call to action:
+   * The chat uses it in place of reading `sessionStorage`, even when you set no
+   * {@link PersistedStateConfig.onStateChange}. Resolve any asynchronous load (for example from your own
+   * backend) before constructing the chat and pass the resolved value here. When omitted, the chat starts a
+   * fresh session but still reports changes to {@link PersistedStateConfig.onStateChange}.
+   *
+   * Give an object field such as `homeScreenState` whole: the chat uses each field you give as it is.
+   *
+   * A boot never restores an expanded launcher or a pending call to action:
    * `launcherIsExpanded` and `launcherShouldStartCallToActionCounterIfEnabled` always start false, as
    * they do for a session restored from `sessionStorage`.
    *
-   * In 1.x, passing any `initialState` counts as a restored session, so
-   * {@link PublicConfig.openChatByDefault} doesn't open the window.
+   * A mount that gets back a chat that's still running, such as a remount with
+   * {@link LifecycleConfig.reuseInstance} on, ignores it: the chat keeps its own state and view.
    */
-  initialState?: PersistableState;
+  initialState?: Partial<PersistableState>;
 
   /**
    * Called once for each change to the persistable session state, so the host can store it wherever it

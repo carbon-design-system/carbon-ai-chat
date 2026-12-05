@@ -9,6 +9,7 @@
 
 import React, { useCallback, useMemo } from 'react';
 import { Card, CardFooter } from '@carbon/ai-chat-components/es/react/card.js';
+
 import Maximize16 from '@carbon/icons/es/maximize/16.js';
 import View16 from '@carbon/icons/es/view/16.js';
 import {
@@ -17,18 +18,29 @@ import {
 } from '@carbon/web-components/es/components/button/defs.js';
 
 import { useServiceManager } from '../../../hooks/useServiceManager';
+
 import { PanelType } from '../../../../types/instance/apiTypes';
+
 import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem';
+
 import { AppState } from '../../../../types/state/AppState';
+
 import { useSelector } from '../../../hooks/useSelector';
-import { shallowEqual } from '../../../store/appStore';
+
+import { shallowEqual } from '../../../../sdk/store/appStore';
+
 import {
   PreviewCardItem,
   MessageResponse,
 } from '../../../../types/messaging/Messages';
-import actions from '../../../store/actions';
-import { closeWorkspaceForNext } from '../../../services/CustomPanelInstance';
-import { consoleError } from '../../../utils/miscUtils';
+
+import { viewActions } from '../../../state';
+import {
+  closeWorkspaceForNext,
+  setWorkspaceCardSource,
+} from '../../../services/CustomPanelInstance';
+import { chatStore } from '../../../services/attachChatView';
+import { consoleError } from '../../../../sdk/utils/miscUtils';
 
 interface PreviewCardComponentProps {
   localMessageItem: LocalMessageItem;
@@ -47,8 +59,8 @@ function PreviewCardComponent(props: PreviewCardComponentProps) {
   const serviceManager = useServiceManager();
   const { isOpen, workspaceID, viewDetailsLabel, viewingLabel } = useSelector(
     (state: AppState) => ({
-      isOpen: state.workspacePanelState.isOpen,
-      workspaceID: state.workspacePanelState.workspaceID,
+      isOpen: state.view.workspacePanelState.isOpen,
+      workspaceID: state.view.workspacePanelState.workspaceID,
       viewDetailsLabel: state.languagePack.previewCard_viewDetails,
       viewingLabel: state.languagePack.previewCard_viewing,
     }),
@@ -62,13 +74,13 @@ function PreviewCardComponent(props: PreviewCardComponentProps) {
 
   const handleClick = useCallback(async () => {
     // Close the open workspace before storing this card's data, so its close events carry its own data.
-    if (serviceManager.store.getState().workspacePanelState.isOpen) {
+    if (chatStore(serviceManager).getState().view.workspacePanelState.isOpen) {
       await closeWorkspaceForNext(() => panel.close(), serviceManager);
     }
 
     // Store workspace panel data in Redux before opening
     serviceManager.store.dispatch(
-      actions.setWorkspacePanelData({
+      viewActions.setWorkspacePanelData({
         workspaceID: workspace_id,
         localMessageItem,
         fullMessage,
@@ -76,6 +88,8 @@ function PreviewCardComponent(props: PreviewCardComponentProps) {
       })
     );
 
+    // Name this card as the workspace's source, so its events carry the card's IDs.
+    setWorkspaceCardSource(serviceManager, fullMessage, localMessageItem);
     // Open the panel - it will fire WORKSPACE_PRE_OPEN and WORKSPACE_OPEN events. Nothing awaits the click, so a
     // workspace handler that throws is logged here.
     panel

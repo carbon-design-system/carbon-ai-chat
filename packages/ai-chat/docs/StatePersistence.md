@@ -14,6 +14,8 @@ Set {@link PublicConfig.persistedState | persisted state} to take over that stor
 
 {@link PersistableState} is the value passed to and from your storage. Treat a saved value as an opaque blob: store the whole thing and hand it back unchanged. It carries session and UI state such as disclaimer acceptance, home-screen state, and the part of the human-agent connection needed to reconnect after a reload. It never contains conversation message text.
 
+You can also build a value yourself, with only the fields you want to set. See [How the chat fills the rest](#how-the-chat-fills-the-rest).
+
 ## Providing your own storage
 
 Set {@link PersistedStateConfig.initialState | initialState} to boot from stored state, and {@link PersistedStateConfig.onStateChange | onStateChange} to receive changes to store.
@@ -37,11 +39,40 @@ const config: PublicConfig = {
 
 Setting either field turns off the internal `sessionStorage` completely, so the chat no longer reads, writes, or clears it.
 
-Passing any {@link PersistedStateConfig.initialState | initialState} counts as a restored session, so {@link PublicConfig.openChatByDefault | openChatByDefault} doesn't open the chat. This holds for a value you build yourself, not only one you saved.
+## How the chat fills the rest
+
+{@link PersistedStateConfig.initialState | initialState} can be partial. The chat boots each field on its own:
+
+- A field you give wins over config.
+- A field you leave out comes from config, if config has a setting for it. Otherwise the chat uses its default.
+
+Today {@link PublicConfig.openChatByDefault | openChatByDefault} is the only config setting that fills a saved field. It fills `viewState`. So leave out `viewState`, and `openChatByDefault` opens the main window. Give it, and the chat opens to your view instead. A value saved from `sessionStorage` always has `viewState`, so it reopens where it was.
+
+```ts
+import { PublicConfig } from '@carbon/ai-chat';
+
+const config: PublicConfig = {
+  openChatByDefault: true,
+  persistedState: {
+    // No viewState, so openChatByDefault still opens the main window.
+    initialState: {
+      disclaimersAccepted: { [window.location.hostname]: true },
+    },
+  },
+};
+```
+
+Give an object field, such as `homeScreenState`, whole. The chat uses each field you give as it is.
+
+When the main window opens at load, the {@link BusEventType.VIEW_PRE_CHANGE | view:pre:change} and {@link BusEventType.VIEW_CHANGE | view:change} events say why in `mainWindowOpenReason`: {@link MainWindowOpenReason.INITIAL_STATE} for your `viewState`, {@link MainWindowOpenReason.SESSION_HISTORY} for `sessionStorage`, or {@link MainWindowOpenReason.OPEN_BY_DEFAULT} for `openChatByDefault`.
+
+### A remount that keeps the chat
+
+A mount that gets back a chat that's still running, such as a remount with {@link LifecycleConfig.reuseInstance | reuseInstance} on, isn't a boot. It ignores its own `initialState` and `openChatByDefault`. The chat keeps its own state and reopens the view the earlier mount had, with {@link MainWindowOpenReason.SESSION_HISTORY}. To start over, for example when a different user signs in, see [Keeping a chat through a remount](./Lifecycle.md).
 
 ## Do not drop fields
 
-Round-trip the whole {@link PersistableState}. If you store only part of it, the reload regresses:
+When you save a value, round-trip the whole {@link PersistableState}. A field you leave out boots at its default, not at what the user had, so storing only part of it makes the reload regress:
 
 - Dropping `disclaimersAccepted` re-prompts the disclaimer on every reload and blocks messages until the user accepts again.
 - Dropping `humanAgentState` stops an in-progress human-agent conversation from reconnecting.
@@ -51,5 +82,6 @@ Store the value verbatim to avoid all of these.
 
 ## Related
 
+- [Keeping a chat through a remount](./Lifecycle.md) — clear saved session state when the chat is removed for good, such as on logout.
 - [Conversation history](./CustomHistory.md) — save and restore the conversation messages, which are separate from session state.
 - [Server communication](./CustomServer.md) — connect the chat to your own backend.
