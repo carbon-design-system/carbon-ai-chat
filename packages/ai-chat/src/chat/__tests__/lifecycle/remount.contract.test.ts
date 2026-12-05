@@ -10,18 +10,27 @@
 import type { Mock as VitestMock } from 'vitest';
 import { act, waitFor } from '@testing-library/react';
 
-import { ChatInstance, ViewType } from '../../../aiChatEntry';
+import {
+  BusEventType,
+  ChatInstance,
+  PublicConfig,
+  ViewType,
+} from '../../../aiChatEntry';
 import {
   ContractElementTag,
+  DANA,
   ELEMENT_TAGS,
   FakeBackend,
   WELCOME,
+  addConnect,
   changeView,
   contractChat,
+  contractCustomElementChat,
   contractElement,
   contractSetup,
   countChatReady,
   fakeBackend,
+  fakeDesk,
   pause,
   sendSources,
   showUnread,
@@ -196,7 +205,7 @@ describe.each(ELEMENT_TAGS)('removing and adding back the same %s', (tag) => {
 });
 
 // @covers instance.state.subscribe instance.state.select state.messages
-// C14: main remounts a fresh chat; reuse layers keep the same listener boundary.
+// C14: main remounts a fresh chat; with reuse on, listeners stay with the chat.
 describe('state listeners across removal and remount', () => {
   contractSetup();
 
@@ -211,62 +220,265 @@ describe('state listeners across removal and remount', () => {
     });
   }
 
-  it('drops old state listeners while the current mount keeps its listeners', async () => {
+  it('keeps state listeners through a remount', async () => {
     const first = await removableChat('contract-state-remount');
-    const oldSubscriber = vi.fn();
-    const oldSelector = vi.fn();
-    const stopOldSubscriber = first.instance.state.subscribe(oldSubscriber);
-    const stopOldSelector = first.instance.state.select(
+    const subscriber = vi.fn();
+    const selector = vi.fn();
+    const stopSubscriber = first.instance.state.subscribe(subscriber);
+    const stopSelector = first.instance.state.select(
       (state) => state.messages.length,
-      oldSelector
+      selector
     );
     await act(async () => first.remove());
     await pause();
-    oldSubscriber.mockClear();
-    oldSelector.mockClear();
 
     const second = await removableChat('contract-state-remount');
-    const newSubscriber = vi.fn();
-    const newSelector = vi.fn();
-    second.instance.state.subscribe(newSubscriber);
-    second.instance.state.select((state) => state.messages.length, newSelector);
+    subscriber.mockClear();
+    selector.mockClear();
     await act(() =>
       second.instance.messaging.addMessage(textResponse('current', 'new-mount'))
     );
-
-    expect(oldSubscriber).not.toHaveBeenCalled();
-    expect(oldSelector).not.toHaveBeenCalled();
-    expect(newSubscriber).toHaveBeenCalled();
-    expect(newSelector).toHaveBeenLastCalledWith(
+    expect(subscriber).toHaveBeenCalled();
+    expect(selector).toHaveBeenLastCalledWith(
       second.instance.state.get().messages.length
     );
-    stopOldSubscriber();
-    stopOldSelector();
+
+    stopSubscriber();
+    stopSelector();
+    subscriber.mockClear();
+    selector.mockClear();
+    await act(() =>
+      second.instance.messaging.addMessage(textResponse('later', 'stopped'))
+    );
+    expect(subscriber).not.toHaveBeenCalled();
+    expect(selector).not.toHaveBeenCalled();
   });
 
-  it('keeps late listeners on the removed instance out of the current chat', async () => {
+  it('a listener added while no mount holds the chat hears it', async () => {
     const first = await removableChat('contract-state-late');
     await act(async () => first.remove());
     await pause();
-    const second = await removableChat('contract-state-late');
-    const oldSubscriber = vi.fn();
-    const oldSelector = vi.fn();
-    const stopSubscriber = first.instance.state.subscribe(oldSubscriber);
+    const subscriber = vi.fn();
+    const selector = vi.fn();
+    const stopSubscriber = first.instance.state.subscribe(subscriber);
     const stopSelector = first.instance.state.select(
       (state) => state.messages.length,
-      oldSelector
+      selector
     );
+    await act(() =>
+      first.instance.messaging.addMessage(textResponse('away', 'while-away'))
+    );
+    expect(subscriber).toHaveBeenCalled();
+    expect(selector).toHaveBeenLastCalledWith(1);
+
+    const second = await removableChat('contract-state-late');
+    subscriber.mockClear();
+    selector.mockClear();
     await act(() =>
       second.instance.messaging.addMessage(
         textResponse('current', 'late-mount')
       )
     );
+    expect(subscriber).toHaveBeenCalled();
+    expect(selector).toHaveBeenLastCalledWith(2);
+    stopSubscriber();
+    stopSelector();
+  });
+});
 
-    expect(oldSubscriber).not.toHaveBeenCalled();
-    expect(oldSelector).not.toHaveBeenCalled();
-    expect(() => {
-      stopSubscriber();
-      stopSelector();
-    }).not.toThrow();
+type ReuseHost = 'ChatContainer' | 'ChatCustomElement' | ContractElementTag;
+
+const REUSE_HOSTS: ReuseHost[] = [
+  'ChatContainer',
+  'ChatCustomElement',
+  ...ELEMENT_TAGS,
+];
+
+let namespaceCount = 0;
+/** A namespace no other case uses, so no chat in its window crosses over. */
+function freshNamespace() {
+  namespaceCount += 1;
+  return `contract-one-instance-${namespaceCount}`;
+}
+
+/** Mounts an open chat with reuse on through the named host. */
+async function mountReusing(
+  host: ReuseHost,
+  namespace: string,
+  kit: HostKit,
+  lifecycle: PublicConfig['lifecycle'] = {}
+): Promise<{ instance: ChatInstance; unmount: () => void }> {
+  const config = {
+    namespace,
+    openChatByDefault: true,
+    lifecycle: { reuseInstance: true, ...lifecycle },
+    onBeforeRender: kit.onBeforeRender,
+    onAfterRender: kit.onAfterRender,
+    messaging: {
+      skipWelcome: true,
+      customSendMessage: kit.backend.customSendMessage,
+    },
+  };
+  if (host === 'ChatContainer') {
+    const { instance, unmount } = await contractChat(config);
+    return { instance, unmount };
+  }
+  if (host === 'ChatCustomElement') {
+    const { instance, unmount } = await contractCustomElementChat(config);
+    return { instance, unmount };
+  }
+  const { instance, remove } = await contractElement(host, {
+    properties: config,
+  });
+  return { instance, unmount: remove };
+}
+
+/** Takes a mount off the page and lets the chat release it. */
+async function removeMount(mount: { unmount: () => void }) {
+  await act(async () => mount.unmount());
+  await pause();
+}
+
+// @covers config.lifecycle.reuseInstance config.lifecycle.onUnmount
+// @covers config.lifecycle.releaseGraceMs config.onBeforeRender
+// @covers config.onAfterRender config.messaging.customSendMessage
+// @covers instance.on event.send event.receive
+describe.each(REUSE_HOSTS)(
+  'the instance across remounts of %s, with reuse on',
+  (host) => {
+    contractSetup();
+
+    it('hands every mount of a running chat the same instance', async () => {
+      const namespace = freshNamespace();
+      const kit = hostKit();
+      const sent = vi.fn();
+      const first = await mountReusing(host, namespace, kit);
+      first.instance.on({ type: BusEventType.SEND, handler: sent });
+      await act(() => first.instance.messaging.send('From the first mount'));
+      await removeMount(first);
+
+      const next = await mountReusing(host, namespace, kit);
+      await act(() => next.instance.messaging.send('From the next mount'));
+      expect(next.instance).toBe(first.instance);
+      expect(kit.onBeforeRender).toHaveBeenCalledTimes(2);
+      expect(kit.onAfterRender).toHaveBeenCalledTimes(2);
+      expect(sent).toHaveBeenCalledTimes(2);
+      expect(kit.backend.requests).toHaveLength(2);
+      const handed = [
+        ...kit.onBeforeRender.mock.calls.map(([instance]) => instance),
+        ...kit.onAfterRender.mock.calls.map(([instance]) => instance),
+        ...sent.mock.calls.map(([, instance]) => instance),
+        ...kit.backend.requests.map(({ instance }) => instance),
+      ];
+      for (const instance of handed) {
+        expect(instance).toBe(first.instance);
+      }
+    });
+
+    it('hands a new chat a new instance once the grace window runs out', async () => {
+      const namespace = freshNamespace();
+      const kit = hostKit();
+      const first = await mountReusing(host, namespace, kit, {
+        releaseGraceMs: 0,
+      });
+      const received = vi.fn();
+      const subscriber = vi.fn();
+      first.instance.on({ type: BusEventType.RECEIVE, handler: received });
+      first.instance.state.subscribe(subscriber);
+      // With no grace window, the chat shuts down once the mount is gone.
+      await removeMount(first);
+
+      const next = await mountReusing(host, namespace, kit);
+      expect(next.instance).not.toBe(first.instance);
+      subscriber.mockClear();
+      await act(() =>
+        next.instance.messaging.addMessage(textResponse('A new chat', 'new'))
+      );
+      expect(received).not.toHaveBeenCalled();
+      expect(subscriber).not.toHaveBeenCalled();
+    });
+
+    it('hands a new chat a new instance after a destroy', async () => {
+      const namespace = freshNamespace();
+      const kit = hostKit();
+      const first = await mountReusing(host, namespace, kit, {
+        onUnmount: 'destroy',
+      });
+      await removeMount(first);
+
+      const next = await mountReusing(host, namespace, kit);
+      expect(next.instance).not.toBe(first.instance);
+    });
+  }
+);
+
+// @covers config.lifecycle.reuseInstance config.lifecycle.onUnmount
+// @covers instance.on instance.once event.receive event.human_agent:endChat
+describe('listeners on a reused chat', () => {
+  contractSetup();
+
+  it('fires a pending once a single time after the next mount adopts the chat', async () => {
+    const namespace = freshNamespace();
+    const kit = hostKit();
+    const first = await mountReusing('cds-aichat-container', namespace, kit);
+    const once = vi.fn();
+    first.instance.once({ type: BusEventType.RECEIVE, handler: once });
+    await removeMount(first);
+
+    const next = await mountReusing('cds-aichat-container', namespace, kit);
+    await act(() =>
+      next.instance.messaging.addMessage(textResponse('One', 'one'))
+    );
+    await act(() =>
+      next.instance.messaging.addMessage(textResponse('Two', 'two'))
+    );
+    expect(once).toHaveBeenCalledTimes(1);
+    expect(once.mock.calls[0][1]).toBe(next.instance);
+  });
+
+  it('hears the end of an agent chat on destroy, then nothing more', async () => {
+    const namespace = freshNamespace();
+    const desk = fakeDesk();
+    const backend = fakeBackend({ autoResolve: true });
+    const first = await contractChat({
+      namespace,
+      lifecycle: { reuseInstance: true, onUnmount: 'destroy' },
+      serviceDeskFactory: desk.factory,
+      serviceDesk: { skipConnectHumanAgentCard: true },
+      messaging: { customSendMessage: backend.customSendMessage },
+    });
+    await act(() => first.instance.send('hello'));
+    await addConnect(first.instance);
+    await waitFor(() => expect(desk.desk.startChat).toHaveBeenCalledTimes(1));
+    await act(() => desk.callback().agentJoined(DANA));
+    const heard: string[] = [];
+    first.instance.on([
+      {
+        type: BusEventType.HUMAN_AGENT_END_CHAT,
+        handler: () => {
+          heard.push('endChat');
+        },
+      },
+      {
+        type: BusEventType.RECEIVE,
+        handler: () => {
+          heard.push('receive');
+        },
+      },
+    ]);
+
+    await act(async () => first.unmount());
+    await waitFor(() => expect(heard).toEqual(['endChat']));
+
+    const next = await contractChat({
+      namespace,
+      lifecycle: { reuseInstance: true },
+      messaging: { customSendMessage: backend.customSendMessage },
+    });
+    expect(next.instance).not.toBe(first.instance);
+    await act(() =>
+      next.instance.messaging.addMessage(textResponse('A new chat', 'new'))
+    );
+    expect(heard).toEqual(['endChat']);
   });
 });
