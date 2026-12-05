@@ -21,6 +21,8 @@ import {
   click,
   contractChat,
   contractSetup,
+  deepActiveElement,
+  focusHostButton,
   isHidden,
   isInFlatTree,
   pause,
@@ -31,6 +33,7 @@ import {
 // Copy the tests set through `strings`, so they find controls by an accessible
 // name they own rather than by the chat's default text.
 const STRINGS = {
+  aria_historyPanel: 'Contract history panel',
   history_new_chat: 'Contract new chat',
   history_view_chats: 'Contract view chats',
 };
@@ -179,6 +182,28 @@ describe('history panel through customPanels', () => {
     expect(instance.state.get()).toEqual(before);
     expect(instance.state.get().customPanels.history.isOpen).toBe(false);
     expect(isInFlatTree(content)).toBe(false);
+  });
+});
+
+// @covers instance.customPanels.getPanel().open config.strings
+describe('mobile history panel focus and name', () => {
+  contractSetup();
+
+  it('opens as a dialog named from strings, with focus on its first control', async () => {
+    const { instance } = await mountWithHistory();
+    const button = document.createElement('button');
+    button.textContent = 'Contract history action';
+    instance.writeableElements.historyPanelElement.append(button);
+    focusHostButton();
+    await act(() => historyPanel(instance).open());
+    await waitFor(() =>
+      expect(allByRole('dialog', STRINGS.aria_historyPanel)).toHaveLength(1)
+    );
+    await waitFor(() =>
+      expect(deepActiveElement()).toBe(
+        byRole('button', 'Contract history action')
+      )
+    );
   });
 });
 

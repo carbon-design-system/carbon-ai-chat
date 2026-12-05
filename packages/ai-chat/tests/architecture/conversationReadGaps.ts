@@ -375,7 +375,7 @@ const conversationReadGaps: ConversationReadGap[] = [
   {
     file: 'src/chat/utils/shellLifecycle.ts',
     read: 'allMessagesByID',
-    count: 3,
+    count: 2,
     owner: '#2824',
   },
   {

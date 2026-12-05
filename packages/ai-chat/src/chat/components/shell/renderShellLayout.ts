@@ -60,6 +60,7 @@ export interface ShellLayoutInputs {
       | 'messagesAriaLabel'
       | 'panelOpenedAnnouncement'
       | 'panelClosedAnnouncement'
+      | 'formatPanelShownAnnouncement'
       | 'workspaceOpenedAnnouncement'
       | 'workspaceClosedAnnouncement'
       | 'historyShownAnnouncement'
@@ -244,6 +245,7 @@ export function renderShellLayout(
           .messagesAriaLabel=${props.messagesAriaLabel}
           .panelOpenedAnnouncement=${props.panelOpenedAnnouncement}
           .panelClosedAnnouncement=${props.panelClosedAnnouncement}
+          .formatPanelShownAnnouncement=${props.formatPanelShownAnnouncement}
           .workspaceOpenedAnnouncement=${props.workspaceOpenedAnnouncement}
           .workspaceClosedAnnouncement=${props.workspaceClosedAnnouncement}
           .historyShownAnnouncement=${props.historyShownAnnouncement}

@@ -7,59 +7,29 @@
  *  @license
  */
 
-import { IS_MOBILE } from '../../sdk/utils/browserUtils';
-import { doFocus } from './domUtils';
 import { consoleError } from '../../sdk/utils/miscUtils';
-import type { HasRequestFocus } from '../../types/utilities/HasRequestFocus';
 
-export interface FocusManagerOptions {
-  catastrophicErrorPanelIsOpen: boolean;
-  showDisclaimer: boolean;
-  iFramePanelIsOpen: boolean;
-  viewSourcePanelIsOpen: boolean;
-  customPanelIsOpen: boolean;
-  responsePanelIsOpen: boolean;
-  catastrophicErrorPanel: HasRequestFocus | null;
-  disclaimer: HTMLElement | null;
-  iframePanel: HasRequestFocus | null;
-  viewSourcePanel: HasRequestFocus | null;
-  customPanel: HasRequestFocus | null;
-  responsePanel: HasRequestFocus | null;
-  input: HasRequestFocus | null;
+/** Where focus belongs in the open chat, and how to move it there. */
+export interface FocusTarget {
+  /**
+   * Moves focus to the target. Returns whether it found a place to focus. A
+   * target may finish taking focus a frame later, as the rich editor does.
+   */
+  focus(): boolean;
+  /** Whether focus is on the target or inside it now. */
+  hasFocus(): boolean;
 }
 
 /**
- * Focuses the best place in the open chat.
+ * Focuses the target, unless focus is already inside it, so a user on a
+ * panel's third control stays there.
  *
- * @returns Whether it found a place to focus. A target may finish taking focus
- * a frame later, as the rich editor does.
+ * @returns Whether focus is inside the target, or the target found a place to
+ * focus.
  */
-export function requestFocus(options: FocusManagerOptions): boolean {
+export function requestFocus(target: FocusTarget | null): boolean {
   try {
-    if (options.catastrophicErrorPanelIsOpen) {
-      return options.catastrophicErrorPanel?.requestFocus() === true;
-    }
-    if (options.showDisclaimer) {
-      // True only when focus lands on the accept button, so false while it's
-      // disabled.
-      return doFocus(options.disclaimer);
-    }
-    let target: HasRequestFocus | null;
-    if (options.iFramePanelIsOpen) {
-      target = options.iframePanel;
-    } else if (options.viewSourcePanelIsOpen) {
-      target = options.viewSourcePanel;
-    } else if (options.customPanelIsOpen) {
-      target = options.customPanel;
-    } else if (options.responsePanelIsOpen) {
-      target = options.responsePanel;
-    } else if (IS_MOBILE) {
-      // On a phone, focusing the input opens the on-screen keyboard.
-      return false;
-    } else {
-      target = options.input;
-    }
-    return target?.requestFocus() === true;
+    return Boolean(target) && (target.hasFocus() || target.focus());
   } catch (error) {
     consoleError('An error occurred in MainWindow.requestFocus', error);
     return false;

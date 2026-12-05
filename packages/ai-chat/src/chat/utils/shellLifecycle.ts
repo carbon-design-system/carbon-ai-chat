@@ -16,6 +16,7 @@ import type {
 } from '../services/chatMountState';
 
 import type { AppState, PendingUpload } from '../../types/state/AppState';
+import type { IntlShape } from '../../sdk/utils/i18n';
 
 import { ChatWidthBreakpoint } from '../../types/state/AppState';
 
@@ -73,7 +74,7 @@ import {
 import { getDerivedState } from './derivedState';
 import type { PublicChatState } from '../../types/instance/PublicChatState';
 
-import { requestFocus as focusTargets } from './focusManager';
+import { type FocusTarget, requestFocus as focusTargets } from './focusManager';
 
 import { connectMobileViewportLayout } from './mobileViewportLayout';
 
@@ -106,6 +107,7 @@ import {
 } from '../../sdk/utils/miscUtils';
 
 import {
+  IS_MOBILE,
   IS_PHONE,
   IS_PHONE_IN_PORTRAIT_MODE,
   isBrowser,
@@ -519,39 +521,45 @@ export class ShellLifecycle {
       }
     });
   };
-  readonly requestFocus = () => {
-    const state = chatStore(this.viewState.serviceManager).getState();
-    const derived = this.derived(state);
+  /**
+   * Where focus belongs: the open panel on top, else the input. On a phone
+   * the input is never the target, since focusing it opens the on-screen
+   * keyboard.
+   */
+  private focusTarget(): FocusTarget | null {
+    const manager = this.viewState.serviceManager;
     const panels = this.targets?.panels;
-    const handle = (
-      name: Parameters<NonNullable<typeof panels>['requestPanelFocus']>[0]
-    ) => ({ requestFocus: () => panels?.requestPanelFocus(name) ?? false });
-    return focusTargets({
-      catastrophicErrorPanelIsOpen: Boolean(
-        state.view.catastrophicErrorPanelState?.isOpen
-      ),
-      catastrophicErrorPanel: handle('error'),
-      showDisclaimer: derived.showDisclaimer,
-      iFramePanelIsOpen: state.view.iFramePanelState.isOpen,
-      viewSourcePanelIsOpen: state.view.viewSourcePanelState.isOpen,
-      customPanelIsOpen: state.view.customPanelState.isOpen,
-      responsePanelIsOpen: state.view.responsePanelState.isOpen,
-      disclaimer: panels?.disclaimerButton() ?? null,
-      iframePanel: handle('iframe'),
-      viewSourcePanel: handle('citation'),
-      customPanel: handle('custom'),
-      responsePanel:
-        state.view.responsePanelState.localMessageItem &&
-        state.allMessagesByID[
-          state.view.responsePanelState.localMessageItem.fullMessageID
-        ]
-          ? handle('response')
-          : null,
-      input: {
-        requestFocus: () => requestComposerFocus(this.viewState.serviceManager),
-      },
-    });
+    const active = panels?.activePanel();
+    if (active) {
+      return panels.panelFocusTarget(active);
+    }
+    if (IS_MOBILE) {
+      return null;
+    }
+    return {
+      focus: () => requestComposerFocus(manager),
+      hasFocus: () => composerHasFocus(manager),
+    };
+  }
+  readonly requestFocus = () => focusTargets(this.focusTarget());
+  private panelShown?: {
+    intl: IntlShape;
+    format: (panelName: string) => string;
   };
+  /**
+   * Names a panel that shows again after a cover closes. Kept per formatter,
+   * so the shell's property changes only when the language does.
+   */
+  private panelShownFormatter(intl: IntlShape) {
+    if (this.panelShown?.intl !== intl) {
+      this.panelShown = {
+        intl,
+        format: (panelName) =>
+          intl.formatMessage({ id: 'panel_shown' }, { panelName }),
+      };
+    }
+    return this.panelShown.format;
+  }
   readonly requestInputFocus = () => {
     const manager = this.viewState.serviceManager;
     focusInput(
@@ -972,6 +980,7 @@ export class ShellLifecycle {
           messagesAriaLabel: languagePack.aria_messagesRegion,
           panelOpenedAnnouncement: languagePack.panel_opened,
           panelClosedAnnouncement: languagePack.panel_closed,
+          formatPanelShownAnnouncement: this.panelShownFormatter(intl),
           workspaceOpenedAnnouncement: workspacePanelState.options.title
             ? intl.formatMessage(
                 { id: 'workspace_opened' },

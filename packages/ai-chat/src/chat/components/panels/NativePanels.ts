@@ -30,6 +30,14 @@ import type { AppState } from '../../../types/state/AppState';
 import { ChatWidthBreakpoint } from '../../../types/state/AppState';
 import { PageObjectId } from '../../../testing/PageObjectId';
 import { shallowEqual } from '../../../sdk/store/appStore';
+import { composedContains } from '@carbon/ai-chat-components/es/globals/utils/focus-utils.js';
+import {
+  doFocus,
+  focusOnFirstFocusableElement,
+  getDeepActiveElement,
+  isFocusWithin,
+} from '../../utils/domUtils';
+import type { FocusTarget } from '../../utils/focusManager';
 import {
   ExtensionHosts,
   type PanelContentRequest,
@@ -79,6 +87,7 @@ type PanelLanguage = Pick<
   | 'aria_catastrophicErrorPanel'
   | 'aria_customPanel'
   | 'aria_disclaimerPanel'
+  | 'aria_historyPanel'
   | 'aria_hydrationPanel'
   | 'aria_iframePanel'
   | 'aria_responsePanel'
@@ -99,6 +108,18 @@ type PanelLanguage = Pick<
   | 'agent_sharingDeclineButton'
   | 'agent_sharingAcceptButton'
 >;
+
+/** Focuses a panel's dialog, for a panel with no control to focus. */
+function focusDialog(frame: HTMLElement): boolean {
+  const dialog =
+    frame.shadowRoot?.querySelector<HTMLElement>('[role="dialog"]');
+  if (!dialog) {
+    return false;
+  }
+  dialog.tabIndex = -1;
+  dialog.focus();
+  return composedContains(frame, getDeepActiveElement());
+}
 
 interface FrameOptions {
   name: PanelName;
@@ -154,6 +175,7 @@ class NativePanels extends NativeChatView {
           state.languagePack.aria_catastrophicErrorPanel,
         aria_customPanel: state.languagePack.aria_customPanel,
         aria_disclaimerPanel: state.languagePack.aria_disclaimerPanel,
+        aria_historyPanel: state.languagePack.aria_historyPanel,
         aria_hydrationPanel: state.languagePack.aria_hydrationPanel,
         aria_iframePanel: state.languagePack.aria_iframePanel,
         aria_responsePanel: state.languagePack.aria_responsePanel,
@@ -244,22 +266,85 @@ class NativePanels extends NativeChatView {
     });
   }
 
-  requestPanelFocus(name: PanelName): boolean {
+  /**
+   * The open panel on top, by priority, as the shell picks it. Reads the
+   * rendered frames, so it agrees with what shows.
+   */
+  activePanel(): PanelName | undefined {
     if (!this.ownerActive || !this.isConnected) {
-      return false;
+      return undefined;
     }
-    const frame = this.querySelector(`[data-panel-name="${name}"]`);
-    if (name === 'error') {
-      return (
-        frame
-          ?.querySelector<ErrorBody>(`${prefix}-aichat-error-body`)
-          ?.requestFocus() ?? false
-      );
+    let active: PanelName | undefined;
+    for (const frame of this.querySelectorAll<HTMLElement & { open: boolean }>(
+      ':scope > [data-panel-name]'
+    )) {
+      const name = frame.dataset.panelName as PanelName;
+      if (
+        frame.open &&
+        (!active || PANEL_PRIORITY[name] > PANEL_PRIORITY[active])
+      ) {
+        active = name;
+      }
     }
-    return focusPanelBodyBeforeHeader(
-      frame?.querySelector<HTMLElement>(':scope > [slot="body"]'),
-      frame?.querySelector<HTMLElement>(':scope > [slot="header"]')
+    return active;
+  }
+
+  /**
+   * Where focus belongs in a panel: the disclaimer's accept button, a
+   * prompt's buttons, the error panel's Retry or body, else the first control
+   * in the body, then the header, else the dialog.
+   */
+  panelFocusTarget(name: PanelName): FocusTarget | null {
+    if (!this.ownerActive || !this.isConnected) {
+      return null;
+    }
+    const frame = this.querySelector<HTMLElement>(
+      `:scope > [data-panel-name="${name}"]`
     );
+    if (!frame) {
+      return null;
+    }
+    // Host content is slotted in, so follow the flat tree.
+    const hasFocus = () => composedContains(frame, getDeepActiveElement());
+    const slot = (part: string) =>
+      frame.querySelector<HTMLElement>(`:scope > [slot="${part}"]`);
+    switch (name) {
+      case 'disclaimer': {
+        const button = this.disclaimerButton();
+        return {
+          // Focus can't land on the button while it's disabled.
+          focus: () => doFocus(button),
+          hasFocus: () => Boolean(button) && isFocusWithin(button),
+        };
+      }
+      case 'error':
+        return {
+          focus: () =>
+            frame
+              .querySelector<ErrorBody>(`${prefix}-aichat-error-body`)
+              ?.requestFocus() ?? false,
+          hasFocus,
+        };
+      case 'endChat':
+      case 'screenShare':
+        return {
+          focus: () => focusOnFirstFocusableElement(slot('footer')),
+          hasFocus,
+        };
+      default:
+        return {
+          focus: () =>
+            focusPanelBodyBeforeHeader(slot('body'), slot('header')) ||
+            focusDialog(frame),
+          hasFocus,
+        };
+    }
+  }
+
+  /** Moves focus into a panel, and returns whether it landed there. */
+  requestPanelFocus(name: PanelName): boolean {
+    const target = this.panelFocusTarget(name);
+    return Boolean(target) && (target.hasFocus() || target.focus());
   }
 
   disclaimerButton(): CDSButton | null {
@@ -691,6 +776,7 @@ class NativePanels extends NativeChatView {
                 this.renderFrame({
                   name: 'history',
                   open: this.inputs.historyPanelState.isOpen,
+                  label: this.language.aria_historyPanel,
                   fullWidth: true,
                   bodyNoPadding: true,
                   noScroll: true,

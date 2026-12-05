@@ -179,4 +179,34 @@ describe('requestFocus for the current target', () => {
     );
     expect(result).toBe(true);
   });
+
+  it.each(['iframe panel', 'view source panel'] as const)(
+    'moves focus to a custom panel opened over the %s, and returns true there',
+    async (beneath) => {
+      const { instance } = await contractChat({
+        messaging: { skipWelcome: true },
+        strings: {
+          general_returnToAssistant: RETURN_LABEL,
+          conversationalSearch_toggleCitations: 'Contract sources',
+        },
+      });
+      await changeView(instance, ViewType.MAIN_WINDOW);
+      await openTarget(instance, beneath);
+      const destination = await openTarget(instance, 'custom panel');
+      await waitFor(() =>
+        expect(isShownWithin(deepActiveElement(), destination)).toBe(true)
+      );
+      const outside = document.createElement('button');
+      document.body.append(outside);
+      outside.focus();
+      let result: boolean | void;
+      await act(async () => {
+        result = instance.requestFocus();
+      });
+      await waitFor(() =>
+        expect(isShownWithin(deepActiveElement(), destination)).toBe(true)
+      );
+      expect(result).toBe(true);
+    }
+  );
 });
