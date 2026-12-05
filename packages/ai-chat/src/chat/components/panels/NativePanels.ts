@@ -22,6 +22,7 @@ import '../header/chat-header';
 import type HeaderView from '../header/chat-header';
 import './native/DisclaimerBody';
 import type DisclaimerBody from './native/DisclaimerBody';
+import type { ErrorBody } from './native/ErrorBody';
 import './native/ConfirmationBody';
 import './native/HydrationBody';
 import { renderPanelHeader } from './native/panelHeader';
@@ -248,6 +249,13 @@ class NativePanels extends NativeChatView {
       return false;
     }
     const frame = this.querySelector(`[data-panel-name="${name}"]`);
+    if (name === 'error') {
+      return (
+        frame
+          ?.querySelector<ErrorBody>(`${prefix}-aichat-error-body`)
+          ?.requestFocus() ?? false
+      );
+    }
     return focusPanelBodyBeforeHeader(
       frame?.querySelector<HTMLElement>(':scope > [slot="body"]'),
       frame?.querySelector<HTMLElement>(':scope > [slot="header"]')

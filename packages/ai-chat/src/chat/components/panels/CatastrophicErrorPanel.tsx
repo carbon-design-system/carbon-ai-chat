@@ -43,6 +43,7 @@ function CatastrophicErrorPanel({
   const viewState = useChatMountStateInstance();
   const releaseInitialCommit = useRef<() => void>(undefined);
   const [content, setContent] = useState<PanelBodyContentDetail | null>();
+  const bodyRef = useRef<ErrorBody>(null);
   useLayoutEffect(() => {
     const release = viewState.holdInitialReactCommit();
     releaseInitialCommit.current = release;
@@ -53,6 +54,11 @@ function CatastrophicErrorPanel({
       releaseInitialCommit.current?.();
     }
   }, [content, viewState]);
+  useEffect(() => {
+    if (content) {
+      void bodyRef.current?.refreshDescription();
+    }
+  }, [content]);
   const onPanelContentReady = useCallback(
     (event: PanelBodyContentReadyEvent) => {
       const next = event.detail;
@@ -71,6 +77,7 @@ function CatastrophicErrorPanel({
     <>
       <NativeErrorBody
         {...props}
+        ref={bodyRef}
         panelTitle={title}
         onPanelContentReady={onPanelContentReady}
       />

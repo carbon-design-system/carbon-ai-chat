@@ -527,6 +527,10 @@ export class ShellLifecycle {
       name: Parameters<NonNullable<typeof panels>['requestPanelFocus']>[0]
     ) => ({ requestFocus: () => panels?.requestPanelFocus(name) ?? false });
     return focusTargets({
+      catastrophicErrorPanelIsOpen: Boolean(
+        state.view.catastrophicErrorPanelState?.isOpen
+      ),
+      catastrophicErrorPanel: handle('error'),
       showDisclaimer: derived.showDisclaimer,
       iFramePanelIsOpen: state.view.iFramePanelState.isOpen,
       viewSourcePanelIsOpen: state.view.viewSourcePanelState.isOpen,
