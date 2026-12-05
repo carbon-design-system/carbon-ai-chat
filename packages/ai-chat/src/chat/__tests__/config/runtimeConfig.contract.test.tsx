@@ -184,7 +184,7 @@ describe('public runtime config consumers', () => {
         )
       );
       await act(async () => {
-        mount.instance.requestFocus();
+        await mount.instance.requestFocus();
       });
       await waitFor(() => expect(focusIsInInput()).toBe(true));
       await mount.rerender(config({ messageFocusToggle: { isOn: true } }));
@@ -210,7 +210,7 @@ describe('public runtime config consumers', () => {
         )
       );
       await act(async () => {
-        mount.instance.requestFocus();
+        await mount.instance.requestFocus();
       });
       await waitFor(() => expect(focusIsInInput()).toBe(true));
       await mount.rerender(config());

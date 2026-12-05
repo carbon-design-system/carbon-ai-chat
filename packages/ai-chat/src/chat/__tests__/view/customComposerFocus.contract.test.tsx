@@ -63,16 +63,16 @@ describe('public custom composer focus', () => {
       });
       await finishStartup(mount.instance);
       outside.focus();
-      expect(mount.instance.requestFocus()).toBe(false);
+      expect(await mount.instance.requestFocus()).toBe(false);
       expect(activeElement()).toBe(outside);
       await act(async () => mount.instance.updateInputFieldVisibility(true));
-      expect(mount.instance.requestFocus()).toBe(true);
+      expect(await mount.instance.requestFocus()).toBe(true);
       expect(activeElement()).toBe(input);
-      expect(mount.instance.requestFocus()).toBe(true);
+      expect(await mount.instance.requestFocus()).toBe(true);
       expect(activeElement()).toBe(input);
       outside.focus();
       await act(async () => mount.instance.updateInputFieldVisibility(false));
-      expect(mount.instance.requestFocus()).toBe(false);
+      expect(await mount.instance.requestFocus()).toBe(false);
       expect(activeElement()).toBe(outside);
     } finally {
       outside.remove();
@@ -100,9 +100,9 @@ describe('public custom composer focus', () => {
       await act(async () => slot.append(outer));
       await finishStartup(mount.instance);
       outside.focus();
-      expect(mount.instance.requestFocus()).toBe(true);
+      expect(await mount.instance.requestFocus()).toBe(true);
       expect(activeElement()).toBe(input);
-      expect(mount.instance.requestFocus()).toBe(true);
+      expect(await mount.instance.requestFocus()).toBe(true);
       expect(activeElement()).toBe(input);
       await act(async () =>
         slot.replaceChildren(
@@ -111,7 +111,7 @@ describe('public custom composer focus', () => {
         )
       );
       outside.focus();
-      expect(mount.instance.requestFocus()).toBe(false);
+      expect(await mount.instance.requestFocus()).toBe(false);
       expect(activeElement()).toBe(outside);
     } finally {
       outside.remove();

@@ -24,31 +24,31 @@ import {
 describe('requestFocus with a disabled input', () => {
   contractSetup();
 
-  it('returns true while the input is disabled, and leaves focus where it is', async () => {
+  it('resolves false while the input is disabled, and leaves focus where it is', async () => {
     const { instance } = await openChat({ input: { isDisabled: true } });
     expect(inputField().disabled).toBe(true);
     const button = focusHostButton();
-    let result: boolean | void;
+    let result: boolean;
     await act(async () => {
-      result = instance.requestFocus();
+      result = await instance.requestFocus();
     });
-    expect(result).toBe(true);
+    expect(result).toBe(false);
     await pause();
     expect(deepActiveElement()).toBe(button);
   });
 
-  it('returns true while the rich editor input is disabled, and leaves focus where it is', async () => {
+  it('resolves false while the rich editor input is disabled, and leaves focus where it is', async () => {
     const { instance } = await openChat({ input: { isDisabled: true } });
     const editor = await act(async () => instance.input.getEditor());
     expect(editor.isEditable).toBe(false);
     // The loaded editor is the input the chat shows.
     expect(byTestId(PageObjectId.INPUT)).toBe(editor.view.dom);
     const button = focusHostButton();
-    let result: boolean | void;
+    let result: boolean;
     await act(async () => {
-      result = instance.requestFocus();
+      result = await instance.requestFocus();
     });
-    expect(result).toBe(true);
+    expect(result).toBe(false);
     await pause();
     expect(deepActiveElement()).toBe(button);
     expect(editor.isFocused).toBe(false);

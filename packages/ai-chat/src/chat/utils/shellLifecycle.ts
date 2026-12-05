@@ -74,7 +74,11 @@ import {
 import { getDerivedState } from './derivedState';
 import type { PublicChatState } from '../../types/instance/PublicChatState';
 
-import { type FocusTarget, requestFocus as focusTargets } from './focusManager';
+import {
+  type FocusTarget,
+  requestFocus as focusTargets,
+  requestFocusResult,
+} from './focusManager';
 
 import { connectMobileViewportLayout } from './mobileViewportLayout';
 
@@ -335,7 +339,10 @@ export class ShellLifecycle {
         return closed;
       };
     this.appWindow = {
-      requestFocus: whenMainWindowOpen(() => this.requestFocus(), false),
+      requestFocus: whenMainWindowOpen(
+        () => requestFocusResult(this.focusTarget()),
+        Promise.resolve(false)
+      ),
       requestAutomaticFocus: whenMainWindowOpen(
         () => this.requestAutomaticFocus(),
         undefined

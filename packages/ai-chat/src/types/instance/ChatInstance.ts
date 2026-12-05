@@ -103,19 +103,19 @@ interface ChatActions {
    */
   messaging: ChatInstanceMessaging;
   /**
-   * Moves focus into the chat. The chat decides where focus belongs, such as the input or an open panel. Returns
-   * true when it moved focus there, or when that place is a disabled input, which can't take focus. Returns false
-   * when it found nothing to focus, such as while the main window is closed. Returns false when
-   * {@link PublicConfig.shouldTakeFocusIfOpensAutomatically} is false.
-   * On a phone the chat never moves focus, so this moves nothing and returns false.
+   * Moves focus to where it belongs in the open chat: the topmost open panel, or the input. Resolves to true when
+   * focus is on or inside that place once the move settles, and false otherwise: the main window is closed, the
+   * input is disabled, or something moved focus away. Focus already inside that place stays put. On a phone the
+   * input never takes focus, so a call that targets it resolves to false; panels still take focus.
+   * {@link PublicConfig.shouldTakeFocusIfOpensAutomatically} doesn't affect this call. It never rejects.
    *
    * @example Move focus into the chat
    * ```ts
-   * const focused = instance.requestFocus();
-   * // => true when focus moved into the chat
+   * const focused = await instance.requestFocus();
+   * // => true when focus landed in the chat
    * ```
    */
-  requestFocus: () => boolean | void;
+  requestFocus: () => Promise<boolean>;
 
   /**
    * Sends the given message to the assistant. It does the same thing as

@@ -19,8 +19,11 @@ import { chatStore } from './attachChatView';
 
 /** The shell's focus entry points, while the main window is open. */
 interface AppWindowHandle {
-  /** Moves focus to the chat's current target. */
-  requestFocus: () => boolean;
+  /**
+   * Moves focus to the chat's current target, and resolves to whether focus
+   * is on or inside it once the move settles.
+   */
+  requestFocus: () => Promise<boolean>;
   /**
    * Moves focus for an automatic change, such as an agent reconnecting. Skipped
    * during the page-load open when the host turned that focus off.

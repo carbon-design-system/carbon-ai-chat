@@ -69,9 +69,9 @@ async function frames(count: number) {
 /** Blurs the input, asks the chat for focus, then clicks the input. */
 async function expectFocusOnlyByClick(instance: ChatInstance) {
   input().blur();
-  let found: boolean | void;
+  let found: boolean;
   await act(async () => {
-    found = instance.requestFocus();
+    found = await instance.requestFocus();
   });
   // A phone keeps its keyboard closed: requestFocus answers that it moved
   // nothing. The rich editor takes focus a frame after it is asked, so let

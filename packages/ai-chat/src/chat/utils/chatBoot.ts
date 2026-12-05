@@ -514,7 +514,10 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
 
     requestFocus: () => {
       debugLog('Called instance.requestFocus');
-      return serviceManager.view.current?.instance.requestFocus() === true;
+      return (
+        serviceManager.view.current?.instance.requestFocus() ??
+        Promise.resolve(false)
+      );
     },
 
     serviceDesk: conversation.serviceDesk,

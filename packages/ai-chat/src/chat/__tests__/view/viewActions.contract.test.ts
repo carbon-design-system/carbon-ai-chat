@@ -44,7 +44,7 @@ describe('requestFocus', () => {
     const instance = await mountOpen();
     focusHostButton();
     await act(async () => {
-      instance.requestFocus();
+      await instance.requestFocus();
     });
     await waitFor(() =>
       expect(
@@ -56,9 +56,9 @@ describe('requestFocus', () => {
   it('returns true when it moves focus while the main window is open', async () => {
     const instance = await mountOpen();
     focusHostButton();
-    let result: boolean | void;
+    let result: boolean;
     await act(async () => {
-      result = instance.requestFocus();
+      result = await instance.requestFocus();
     });
     expect(result).toBe(true);
   });
@@ -68,13 +68,34 @@ describe('requestFocus', () => {
       messaging: { skipWelcome: true },
     });
     const button = focusHostButton();
-    let result: boolean | void;
+    let result: boolean;
     await act(async () => {
-      result = instance.requestFocus();
+      result = await instance.requestFocus();
     });
     expect(result).toBe(false);
     await pause();
     expect(deepActiveElement()).toBe(button);
+  });
+
+  it('resolves false when a page focus trap pulls focus back out', async () => {
+    const instance = await mountOpen();
+    const button = focusHostButton();
+    const trap = (event: FocusEvent) => {
+      if (event.target !== button) {
+        button.focus();
+      }
+    };
+    document.addEventListener('focusin', trap, true);
+    try {
+      let result: boolean;
+      await act(async () => {
+        result = await instance.requestFocus();
+      });
+      expect(result).toBe(false);
+      expect(deepActiveElement()).toBe(button);
+    } finally {
+      document.removeEventListener('focusin', trap, true);
+    }
   });
 });
 

@@ -118,9 +118,9 @@ describe('shouldTakeFocusIfOpensAutomatically', () => {
     });
     await changeView(instance, ViewType.MAIN_WINDOW);
     focusHostButton();
-    let result: boolean | void;
+    let result: boolean;
     await act(async () => {
-      result = instance.requestFocus();
+      result = await instance.requestFocus();
     });
     expect(result).toBe(true);
     await waitFor(() => expect(focusIsInInput()).toBe(true));
@@ -135,9 +135,9 @@ describe('shouldTakeFocusIfOpensAutomatically', () => {
     const button = focusHostButton();
     await pause(100);
     expect(deepActiveElement()).toBe(button);
-    let result: boolean | void;
+    let result: boolean;
     await act(async () => {
-      result = instance.requestFocus();
+      result = await instance.requestFocus();
     });
     expect(result).toBe(true);
     await waitFor(() => expect(focusIsInInput()).toBe(true));
@@ -216,7 +216,7 @@ async function openWithReply(
   await changeView(instance, ViewType.MAIN_WINDOW);
   await act(() => instance.messaging.addMessage(textResponse('Hi', 'r1')));
   await act(async () => {
-    instance.requestFocus();
+    await instance.requestFocus();
   });
   await waitFor(() => expect(focusIsInInput()).toBe(true));
   return instance;

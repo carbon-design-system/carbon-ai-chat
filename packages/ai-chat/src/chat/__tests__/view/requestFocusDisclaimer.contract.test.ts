@@ -64,10 +64,10 @@ async function waitForAcceptEnabled(): Promise<void> {
 }
 
 /** Calls requestFocus the way a host would, and returns its result. */
-async function requestFocus(instance: ChatInstance): Promise<boolean | void> {
-  let result: boolean | void;
+async function requestFocus(instance: ChatInstance): Promise<boolean> {
+  let result: boolean;
   await act(async () => {
-    result = instance.requestFocus();
+    result = await instance.requestFocus();
   });
   await pause();
   return result;

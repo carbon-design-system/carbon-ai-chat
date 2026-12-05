@@ -147,7 +147,7 @@ async function expectF6MovesFocusToMessages(
   });
   await addReply(instance);
   await act(async () => {
-    instance.requestFocus();
+    await instance.requestFocus();
   });
   await waitFor(() => expect(focusIsInInput()).toBe(true));
   await act(async () => {

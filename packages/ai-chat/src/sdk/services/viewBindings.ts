@@ -57,8 +57,11 @@ interface InputViewPort {
 
 /** The view members behind `ChatInstance` and the instance-facing services. */
 interface InstanceViewPort {
-  /** Moves focus into the chat. Returns true when something took focus. */
-  requestFocus(): boolean;
+  /**
+   * Moves focus into the chat. Resolves to whether focus is on or inside the
+   * chat's target once the move settles.
+   */
+  requestFocus(): Promise<boolean>;
   doAutoScroll(options?: AutoScrollOptions): void;
   scrollToMessage(messageID: string, animate?: boolean): void;
   /** The input's handle while it's rendered, else null. */

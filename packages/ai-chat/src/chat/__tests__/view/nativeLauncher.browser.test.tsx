@@ -185,7 +185,7 @@ describe('native launcher', () => {
         // ready.
         await waitFor(() => expect(editorFocused()).toBe(true));
         await act(async () => {
-          host.instance.requestFocus();
+          await host.instance.requestFocus();
         });
         expect(editorFocused()).toBe(true);
         await host.unmount();

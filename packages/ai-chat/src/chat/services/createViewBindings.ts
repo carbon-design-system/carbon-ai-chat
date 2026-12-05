@@ -106,7 +106,8 @@ function createViewBindings(viewState: ChatMountState): ViewBindings {
       changeMessageLoadingCounter: counters.changeMessageLoadingCounter,
     },
     instance: {
-      requestFocus: () => viewState.appWindow?.requestFocus() === true,
+      requestFocus: () =>
+        viewState.appWindow?.requestFocus() ?? Promise.resolve(false),
       doAutoScroll: (options) => viewState.mainWindow?.doAutoScroll?.(options),
       scrollToMessage: (messageID, animate) =>
         viewState.mainWindow?.doScrollToMessage(messageID, animate),

@@ -54,6 +54,11 @@ export const sdkChangeView = sdk.changeView;
 // ChatInstance extends it, so prebuilt-chat instances work wherever SDK code expects one.
 export const prebuiltAsSdk: ChatSDKInstance = chat;
 
+// requestFocus resolves to whether focus landed; it doesn't return a boolean.
+export const focusResult: Promise<boolean> = chat.requestFocus();
+// @ts-expect-error The result is a promise, so a boolean can't hold it.
+export const focusedNow: boolean = chat.requestFocus();
+
 // SDK handlers accept exactly the 18 conversation events.
 export const sdkEvents: Record<ChatSDKEventType, true> = {
   [BusEventType.PRE_SEND]: true,

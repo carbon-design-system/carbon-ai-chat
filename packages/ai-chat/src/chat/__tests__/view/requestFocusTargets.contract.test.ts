@@ -170,9 +170,9 @@ describe('requestFocus for the current target', () => {
     document.body.append(outside);
     outside.focus();
     expect(deepActiveElement()).toBe(outside);
-    let result: boolean | void;
+    let result: boolean;
     await act(async () => {
-      result = instance.requestFocus();
+      result = await instance.requestFocus();
     });
     await waitFor(() =>
       expect(isShownWithin(deepActiveElement(), destination)).toBe(true)
@@ -199,9 +199,9 @@ describe('requestFocus for the current target', () => {
       const outside = document.createElement('button');
       document.body.append(outside);
       outside.focus();
-      let result: boolean | void;
+      let result: boolean;
       await act(async () => {
-        result = instance.requestFocus();
+        result = await instance.requestFocus();
       });
       await waitFor(() =>
         expect(isShownWithin(deepActiveElement(), destination)).toBe(true)

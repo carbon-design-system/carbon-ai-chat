@@ -292,9 +292,9 @@ for (const framework of HOSTS) {
     it(`${framework} ${direction}: requestFocus reports whether it found a place to focus`, async () => {
       const instance = await openChat(framework, direction);
       const pageControl = focusHostButton();
-      let found: boolean | void;
+      let found: boolean;
       await act(async () => {
-        found = instance.requestFocus();
+        found = await instance.requestFocus();
       });
       expect(found).toBe(true);
       await expect
@@ -310,7 +310,7 @@ for (const framework of HOSTS) {
         .toBe(false);
       pageControl.focus();
       await act(async () => {
-        found = instance.requestFocus();
+        found = await instance.requestFocus();
       });
       expect(found).toBe(false);
       expect(hasFocus(pageControl)).toBe(true);

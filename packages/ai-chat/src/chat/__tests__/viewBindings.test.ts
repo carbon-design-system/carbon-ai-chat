@@ -42,7 +42,7 @@ describe('a mounted chat', () => {
     ).resolves.toBeUndefined();
     expect(instance.getState().viewState.mainWindow).toBe(true);
     // The other view members do nothing, and don't throw, with no view.
-    expect(instance.requestFocus()).toBe(false);
+    expect(await instance.requestFocus()).toBe(false);
     expect(() => instance.doAutoScroll()).not.toThrow();
     expect(() => instance.scrollToMessage('missing', false)).not.toThrow();
     await expect(instance.input.getEditor()).rejects.toThrow(

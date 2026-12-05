@@ -35,3 +35,45 @@ export function requestFocus(target: FocusTarget | null): boolean {
     return false;
   }
 }
+
+/**
+ * How long to wait for an animation frame before checking focus anyway. A
+ * hidden tab runs no frames.
+ */
+const SETTLE_TIMEOUT_MS = 100;
+
+/**
+ * Resolves one animation frame from now, or after a short timeout when no
+ * frame comes. The rich editor takes focus a frame after it's asked, and a
+ * frame queued after that request runs after it.
+ */
+function afterFocusSettles(): Promise<void> {
+  return new Promise((resolve) => {
+    const settle = () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+      resolve();
+    };
+    const frame = requestAnimationFrame(settle);
+    const timer = setTimeout(settle, SETTLE_TIMEOUT_MS);
+  });
+}
+
+/**
+ * Focuses the target, unless focus is already inside it, then resolves to
+ * whether focus is on or inside it once the move settles. Never rejects.
+ */
+export async function requestFocusResult(
+  target: FocusTarget | null
+): Promise<boolean> {
+  if (!requestFocus(target)) {
+    return false;
+  }
+  await afterFocusSettles();
+  try {
+    return target.hasFocus();
+  } catch (error) {
+    consoleError('An error occurred in MainWindow.requestFocus', error);
+    return false;
+  }
+}
