@@ -17,12 +17,15 @@ import type { ChatSDKLifecycleConfig } from './ChatSDKLifecycleConfig';
  * With reuse on, removing the chat from the page releases it rather than shutting it down. It keeps
  * running for {@link ChatSDKLifecycleConfig.releaseGraceMs}, and a chat mounted on the same
  * namespace inside that window picks up the running conversation, with its transcript and any live
- * human agent conversation. Nothing tells your code which one it got. To seed a
- * welcome message once, check `instance.state.get().messages.length` rather than counting mounts.
+ * human agent conversation.
  *
- * Each mount gets its own {@link ChatInstance}. After a remount, calls on the old mount's instance
- * still reach the running chat, but the event handlers and state listeners added through it stop.
- * Add them again in `onBeforeRender`, which runs for every mount.
+ * Every mount of a running chat gets the same {@link ChatInstance}. Don't use that to tell a new
+ * chat from a running one: nothing tells your code which one it got. To seed a welcome message
+ * once, check `instance.state.get().messages.length` rather than counting mounts.
+ *
+ * Event handlers and state listeners added through the instance last as long as the chat: through
+ * a remount, until you remove them, the grace window runs out, or the chat is destroyed. Because
+ * `onBeforeRender` runs for every mount, add each listener once and remove it in your cleanup.
  *
  * A web component takes it through its `lifecycle` property, or as a JSON `lifecycle` attribute.
  *
