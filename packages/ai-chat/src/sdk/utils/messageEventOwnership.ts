@@ -18,7 +18,7 @@ import {
   retainMessageCloneOwnership,
   retainLocalCloneOwnership,
 } from '../store/messageOwnership';
-import { consoleWarn } from './miscUtils';
+import { consoleWarn, isDevelopmentBuild } from './miscUtils';
 
 /** The event types each chat has already warned about, keyed by the chat's service manager. */
 const warnedEditTypes = new WeakMap<object, Set<string>>();
@@ -26,7 +26,7 @@ const warnedEditTypes = new WeakMap<object, Set<string>>();
 /**
  * Watches a workspace or slot event's payload while its handlers run. Call the returned
  * function once they finish. If a handler edited the payload, it warns once per event type
- * per chat, in every build, since 2.0.0 drops these edits. The edit still applies. Receive
+ * per chat, in a development build, since 2.0.0 drops these edits. The edit still applies. Receive
  * and human-agent events document their edits, so their paths don't watch. A payload the
  * host passed in, such as a chunk or its own `additionalData`, also warns if the host edits
  * it while the handlers run.
@@ -36,7 +36,7 @@ export function watchPayloadEdits(
   type: string,
   payload: unknown
 ): () => void {
-  if (warnedEditTypes.get(serviceManager)?.has(type)) {
+  if (!isDevelopmentBuild() || warnedEditTypes.get(serviceManager)?.has(type)) {
     return () => {};
   }
   const before = cloneDeep(payload);

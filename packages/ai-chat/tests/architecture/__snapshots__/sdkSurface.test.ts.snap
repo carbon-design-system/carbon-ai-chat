@@ -239,7 +239,6 @@ interface ChatInstanceServiceDeskActions (src/types/instance/ChatInstanceService
   updateIsSuspended: (isSuspended: boolean) => Promise<void>
 
 interface ChatSDKConfig (src/types/config/ChatSDKConfig.ts)
-  debug?: boolean
   humanAgentState?: ChatSDKPersistedStateConfig<PersistedHumanAgentState>
   isReadonly?: boolean
   lifecycle?: ChatSDKLifecycleConfig

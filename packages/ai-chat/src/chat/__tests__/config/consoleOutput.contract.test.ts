@@ -8,10 +8,11 @@
  */
 
 import type { MockInstance } from 'vitest';
-import { act } from '@testing-library/react';
+import { act, waitFor } from '@testing-library/react';
 
 import {
   BusEventType,
+  BusEventViewPreChange,
   MessageResponseTypes,
   OnErrorData,
   PublicConfig,
@@ -20,9 +21,13 @@ import {
 } from '../../../aiChatEntry';
 import {
   addChunk,
+  addConnect,
   changeView,
   contractChat,
   contractSetup,
+  DANA,
+  fakeBackend,
+  fakeDesk,
   partialUserDefined,
 } from '../helpers/contract';
 
@@ -51,6 +56,9 @@ function chunkWithoutID(responseID: string): StreamChunk {
     complete_item: { response_type: MessageResponseTypes.TEXT, text: 'Hi' },
   } as StreamChunk;
 }
+
+/** A handler that returns a value that isn't a promise, which a JavaScript host can write. */
+const returnsTrue = (() => true) as unknown as () => void;
 
 /** Mounts a chat and opens its main window. */
 async function openChat(config: Partial<PublicConfig> = {}) {
@@ -150,5 +158,124 @@ describe('console output', () => {
     await addChunk(instance, chunkWithoutID('r1'));
     expect(out.lines('warn')).toHaveLength(1);
     expect(out.lines('warn')[0]).toMatch(/^\[Chat dev\] /);
+  });
+
+  it('prints no trace for host calls', async () => {
+    const backend = fakeBackend({ autoResolve: true });
+    const { instance } = await openChat({
+      messaging: {
+        skipWelcome: true,
+        customSendMessage: backend.customSendMessage,
+      },
+    });
+    out.clear();
+    await changeView(instance, ViewType.LAUNCHER);
+    await act(() => instance.messaging.send('hello'));
+    await act(async () => {
+      instance.updateIsChatLoadingCounter('increase');
+      instance.updateIsChatLoadingCounter('decrease');
+    });
+    expect(out.spies.log).not.toHaveBeenCalled();
+    expect(out.spies.debug).not.toHaveBeenCalled();
+  });
+
+  it('prints lifecycle milestones in a development build', async () => {
+    out.clear();
+    const desk = fakeDesk();
+    const backend = fakeBackend({ autoResolve: true });
+    const { instance } = await openChat({
+      serviceDeskFactory: desk.factory,
+      serviceDesk: { skipConnectHumanAgentCard: true },
+      messaging: {
+        skipWelcome: true,
+        customSendMessage: backend.customSendMessage,
+      },
+    });
+    const mounted = out.lines('info');
+    expect(mounted[0]).toBe('[Chat dev] Created the chat.');
+    expect(
+      mounted.filter((text) => text === '[Chat dev] The chat is ready.')
+    ).toHaveLength(1);
+    expect(mounted).toContain('[Chat dev] The view changed.');
+    expect(
+      mounted.every((text) =>
+        [
+          '[Chat dev] Created the chat.',
+          '[Chat dev] The chat is ready.',
+          '[Chat dev] The view changed.',
+        ].includes(text)
+      )
+    ).toBe(true);
+
+    out.clear();
+    instance.on({
+      type: BusEventType.VIEW_PRE_CHANGE,
+      handler: (event: BusEventViewPreChange) => {
+        event.cancelViewChange = true;
+      },
+    });
+    await changeView(instance, ViewType.LAUNCHER);
+    expect(out.lines('info')).toEqual([
+      '[Chat dev] A view:pre:change handler canceled the view change.',
+    ]);
+
+    out.clear();
+    await act(() => instance.messaging.send('hello'));
+    await addConnect(instance);
+    await waitFor(() => expect(desk.desk.startChat).toHaveBeenCalledTimes(1));
+    await act(() => desk.callback().agentJoined(DANA));
+    await act(() => instance.serviceDesk.endConversation());
+    expect(out.lines('info')).toEqual([
+      '[Chat dev] A human agent joined the conversation.',
+      '[Chat dev] The human agent conversation ended.',
+    ]);
+  });
+
+  it('prints no milestones in a production build', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    out.clear();
+    const { instance } = await openChat();
+    await changeView(instance, ViewType.LAUNCHER);
+    expect(out.spies.info).not.toHaveBeenCalled();
+  });
+
+  it('prints former debug hints in a development build', async () => {
+    const markdown = { markdownItPlugins: [] as never[] };
+    const props = { messaging: { skipWelcome: true }, markdown };
+    const mount = await openChat(props);
+    out.clear();
+    await mount.rerender({ ...props, markdown: { ...markdown } });
+    // The element rebuilds its config from the new prop, so the config's own
+    // identity warning can print beside the one naming markdown.
+    const named = out
+      .lines('warn')
+      .filter((text) => /`markdown` prop/.test(String(text)));
+    expect(named).toHaveLength(1);
+    expect(named[0]).toMatch(/^\[Chat dev\] /);
+
+    out.clear();
+    mount.instance.on({
+      type: BusEventType.VIEW_CHANGE,
+      handler: returnsTrue,
+    });
+    await changeView(mount.instance, ViewType.LAUNCHER);
+    await changeView(mount.instance, ViewType.MAIN_WINDOW);
+    expect(out.lines('warn')).toHaveLength(1);
+    expect(out.lines('warn')[0]).toMatch(/returned a non-promise/);
+  });
+
+  it('prints no former debug hints in a production build', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    const markdown = { markdownItPlugins: [] as never[] };
+    const props = { messaging: { skipWelcome: true }, markdown };
+    const mount = await openChat(props);
+    out.clear();
+    await mount.rerender({ ...props, markdown: { ...markdown } });
+    mount.instance.on({
+      type: BusEventType.VIEW_CHANGE,
+      handler: returnsTrue,
+    });
+    await changeView(mount.instance, ViewType.LAUNCHER);
+    expect(out.spies.warn).not.toHaveBeenCalled();
   });
 });

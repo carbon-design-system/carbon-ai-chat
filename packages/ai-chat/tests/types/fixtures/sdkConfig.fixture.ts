@@ -40,6 +40,7 @@ declare const serviceDesk: ServiceDesk;
 // ChatSDKConfig holds exactly the conversation settings that have a runtime in 1.x.
 export const sdkConfigFields: Record<keyof ChatSDKConfig, true> = {
   onError: true,
+  // @ts-expect-error 2.0.0 removes debug; warnings follow the host's build.
   debug: true,
   serviceDeskFactory: true,
   serviceDesk: true,
@@ -127,6 +128,7 @@ export const prebuiltFromSdk: PublicConfig = {
   onError: sdkOnError,
   namespace: 'support',
   isReadonly: false,
+  // @ts-expect-error 2.0.0 removes debug; warnings follow the host's build.
   debug: true,
   serviceDesk: { allowReconnect: false, skipConnectHumanAgentCard: true },
 };

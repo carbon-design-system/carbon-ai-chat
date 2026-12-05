@@ -79,12 +79,6 @@ export interface PublicConfig extends Omit<
   disableCustomElementMobileEnhancements?: boolean;
 
   /**
-   * Enables diagnostic console logs for every chat loaded from the same module on the page.
-   * In 1.x, logging stays enabled after that chat unmounts. A later chat with `debug: false` does not disable it.
-   */
-  debug?: boolean;
-
-  /**
    * Expose internal serviceManager on ChatInstance for testing purposes.
    * This should only be used in test environments.
    *

@@ -234,21 +234,6 @@ describe.each(ELEMENT_TAGS)('boolean attributes on %s', (tag) => {
     expect(deepActiveElement()).toBe(button);
   });
 
-  // @covers attribute.debug
-  it('debug turns on console logging for host calls', async () => {
-    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
-    try {
-      const { instance } = await mount(tag, { debug: '' });
-      log.mockClear();
-      await changeView(instance, ViewType.MAIN_WINDOW);
-      // The log lines are diagnostics, not copy; only that some appear is
-      // pinned.
-      expect(log.mock.calls.length).toBeGreaterThan(0);
-    } finally {
-      log.mockRestore();
-    }
-  });
-
   // @covers attribute.should-sanitize-html
   it('should-sanitize-html strips a javascript: link from a reply', async () => {
     const { instance } = await mountOpen(tag, { 'should-sanitize-html': '' });

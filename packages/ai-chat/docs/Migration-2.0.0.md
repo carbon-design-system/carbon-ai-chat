@@ -25,7 +25,7 @@ children:
 
 Use it as a lookup map. Find a 1.x name from your code in the [lookup map](#lookup-map), then follow its topic link. Each topic page lists its changes, with what to do and code from before and after.
 
-Start with the [changes nothing warns about](#changes-nothing-warns-about). Your build and the browser console flag the rest.
+Start with the [changes nothing warns about](#changes-nothing-warns-about). Your build and the browser console flag the rest. The chat prints its warnings only in a development build, so migrate with your dev server running.
 
 ## How to read an entry
 
@@ -33,7 +33,7 @@ Each entry on a topic page opens with a table of the 1.x items it covers:
 
 - **1.x item** is the name as it appears in your code. It can be a type or member, a config path, a CSS custom property or class, an event, an element tag or attribute, a slot, a language key, or an import path.
 - **Change** says what happened to it. Removed means gone. Renamed means the same job under a new name. Reshaped means the same name with a different type or shape. Behavior means the same name and type with different results.
-- **Detected** says when you find out. Build time means your install, type check, or build fails or warns. Run time means an error or warning when the page runs. Silent means nothing tells you, so you need to search for it.
+- **Detected** says when you find out. Build time means your install, type check, or build fails or warns. Run time means an error when the page runs, or a warning in a development build. Silent means nothing tells you, so you need to search for it.
 - **2.0** names what to use instead, when there is one.
 
 Below the table, a summary says what to do. The sections after it say who is affected and show code from before and after.

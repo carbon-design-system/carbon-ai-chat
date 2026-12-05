@@ -25,10 +25,9 @@ import { attachChatView, chatStore } from '../services/attachChatView';
 import { setIntl } from '../../sdk/utils/intlUtils';
 import {
   callOnError,
-  consoleDebug,
   consoleError,
+  consoleInfo,
   consoleWarn,
-  debugLog,
 } from '../../sdk/utils/miscUtils';
 import { createConversationInstance } from '../../sdk/services/conversationInstance';
 import { createWriteableElements } from './writeableElements';
@@ -291,12 +290,10 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
     ),
 
     send: (message: MessageRequest | string, options?: SendOptions) => {
-      debugLog('Called instance.send', message, options);
       return instance.messaging.send(message, options);
     },
 
     doAutoScroll: (options: AutoScrollOptions = {}) => {
-      debugLog('Called instance.doAutoScroll', options);
       serviceManager.view.current?.instance.doAutoScroll(options);
     },
 
@@ -322,10 +319,6 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
       consoleWarn(
         'instance.updateAssistantUnreadIndicatorVisibility is deprecated, and 2.0.0 removes it with the built-in launcher. Show the unread state on your own launcher, such as with show-unread-indicator on cds-aichat-launcher.'
       );
-      debugLog(
-        'Called instance.updateAssistantUnreadIndicatorVisibility',
-        isVisible
-      );
       serviceManager.store.dispatch(
         viewActions.setLauncherProperty('showUnreadIndicator', isVisible)
       );
@@ -334,8 +327,6 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
     changeView: async (
       newView: ViewType | Partial<ViewState>
     ): Promise<void> => {
-      debugLog('Called instance.changeView', newView);
-
       let issueWithNewView = false;
 
       const viewTypeValues = Object.values<string>(ViewType);
@@ -377,22 +368,18 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
 
     input: {
       updateRawValue: (updater: (previous: string) => string) => {
-        debugLog('Called instance.input.updateRawValue');
         serviceManager.actions.updateRawInputValue(updater);
       },
 
       updateStructuredData: (updater) => {
-        debugLog('Called instance.input.updateStructuredData');
         serviceManager.actions.updateStructuredData(updater);
       },
 
       updateContent: (updater) => {
-        debugLog('Called instance.input.updateContent');
         return serviceManager.actions.updateInputContent(updater);
       },
 
       getEditor: () => {
-        debugLog('Called instance.input.getEditor()');
         return serviceManager.actions.ensureInputEditor();
       },
     },
@@ -402,13 +389,10 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
     writeableElements: createWriteableElements(),
 
     scrollToMessage: (messageID: string, animate?: boolean) => {
-      debugLog('Called instance.scrollToMessage', messageID, animate);
       serviceManager.view.current?.instance.scrollToMessage(messageID, animate);
     },
 
     updateCatastrophicErrorPanel: (panelState: CatastrophicErrorPanelState) => {
-      debugLog('Called instance.updateCatastrophicPanel');
-
       if (
         panelState.isOpen &&
         chatStore(serviceManager).getState().view.catastrophicErrorType !== true
@@ -426,7 +410,6 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
     customPanels: createCustomPanelManager(serviceManager),
 
     restartConversation: async () => {
-      debugLog('Called instance.restartConversation');
       consoleWarn(
         'instance.restartConversation is deprecated. Use instance.messaging.restartConversation instead.'
       );
@@ -437,7 +420,6 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
       direction: IncreaseOrDecrease,
       message?: string
     ): void {
-      debugLog('Called instance.updateIsMessageLoadingCounter', direction);
       serviceManager.messageCoordinator.updateIsMessageLoadingCounter(
         direction,
         message
@@ -445,7 +427,6 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
     },
 
     updateIsChatLoadingCounter(direction: string): void {
-      debugLog('Called instance.updateIsChatLoadingCounter', direction);
       serviceManager.messageCoordinator.updateIsChatLoadingCounter(direction);
     },
 
@@ -454,7 +435,6 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
         message: MessageResponse,
         options: AddMessageOptions = {}
       ) => {
-        debugLog('Called instance.messaging.addMessage', message, options);
         // The chat writes its defaults onto the message, which a frozen one can't take.
         if (Object.isFrozen(message)) {
           message = cloneDeep(message);
@@ -478,7 +458,6 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
         chunk: StreamChunk,
         options: AddMessageOptions = {}
       ) => {
-        debugLog('Called instance.messaging.addMessageChunk', chunk, options);
         try {
           await serviceManager.actions.receiveChunk(chunk, null, options);
         } catch (error) {
@@ -491,14 +470,12 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
     },
 
     requestFocus: () => {
-      debugLog('Called instance.requestFocus');
       return serviceManager.view.current?.instance.requestFocus() === true;
     },
 
     serviceDesk: conversation.serviceDesk,
 
     destroySession: async (keepOpenState: boolean) => {
-      debugLog('Called instance.destroySession', keepOpenState);
       return serviceManager.actions.destroySession(keepOpenState);
     },
   };
@@ -512,9 +489,7 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
     instance.serviceManager = serviceManagerForTesting as ServiceManager;
   }
 
-  if (serviceManager.store.getState().config.public.debug) {
-    consoleDebug('[chatBoot] Created chat instance', instance);
-  }
+  consoleInfo('Created the chat.', instance);
 
   return instance;
 }

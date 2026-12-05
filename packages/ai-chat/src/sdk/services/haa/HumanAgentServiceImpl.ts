@@ -51,7 +51,7 @@ import {
   isConnectToHumanAgent,
   isResponse,
 } from '../../utils/messageUtils';
-import { assertType, consoleError, debugLog } from '../../utils/miscUtils';
+import { assertType, consoleError, consoleInfo } from '../../utils/miscUtils';
 import {
   ResolvablePromise,
   resolvablePromise,
@@ -297,7 +297,6 @@ class HumanAgentServiceImpl implements HumanAgentService {
       }
       this.serviceDesk = serviceDesk;
       validateCustomServiceDesk(this.serviceDesk);
-      debugLog('Initializing a custom service desk');
     }
 
     // If the service desk supports reconnecting, we don't need to show this warning.
@@ -511,6 +510,9 @@ class HumanAgentServiceImpl implements HumanAgentService {
       endedByHumanAgent,
       requestCancelled,
     });
+    if (!requestCancelled) {
+      consoleInfo('The human agent conversation ended.');
+    }
   }
 
   /**
@@ -1492,6 +1494,7 @@ class ServiceDeskCallbackImpl<
 
     // Update the store with the current agent's profile information.
     this.serviceManager.store.dispatch(setHumanAgentJoined(cloneDeep(profile)));
+    consoleInfo('A human agent joined the conversation.');
 
     // Then generate a message we can display in the UI to indicate that the agent has joined.
     await this.service.addHumanAgentLocalMessage(HUMAN_AGENT_JOINED, profile);
@@ -1508,14 +1511,7 @@ class ServiceDeskCallbackImpl<
    * This functionality is not yet implemented.
    */
   async agentReadMessages() {
-    if (this.isDisconnected) {
-      return;
-    }
-    if (!this.service.chatStarted) {
-      // The chat is no longer running.
-      return;
-    }
-    debugLog('[ServiceDeskCallbackImpl] agentReadMessages');
+    // Nothing to do yet.
   }
 
   /**

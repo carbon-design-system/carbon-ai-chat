@@ -96,11 +96,7 @@ import { matchesShortcut } from './keyboardUtils';
 
 import { getDeepActiveElement, SCROLLBAR_WIDTH } from './domUtils';
 
-import {
-  consoleError,
-  consoleWarn,
-  isEnableDebugLog,
-} from '../../sdk/utils/miscUtils';
+import { consoleError, consoleWarn } from '../../sdk/utils/miscUtils';
 
 import {
   IS_PHONE,
@@ -1147,8 +1143,7 @@ export class ShellLifecycle {
       this.customHeaderPresent &&
       config.history?.isOn &&
       state.view.historyPanelState.isMobile &&
-      !this.warnedCustomHeader &&
-      isEnableDebugLog()
+      !this.warnedCustomHeader
     ) {
       this.warnedCustomHeader = true;
       consoleWarn(

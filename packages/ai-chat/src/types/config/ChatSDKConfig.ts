@@ -43,11 +43,6 @@ export interface ChatSDKConfig<I extends ChatSDKInstance = ChatSDKInstance> {
   onError?: (data: ChatSDKErrorData) => void;
 
   /**
-   * Logs detailed messages to the console.
-   */
-  debug?: boolean;
-
-  /**
    * Creates the {@link ServiceDesk} that connects the user to a human agent, when the conversation
    * asks for one.
    *

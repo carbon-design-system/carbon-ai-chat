@@ -20,27 +20,12 @@ import {
 import { OnErrorData, OnErrorType } from '../../types/config/ErrorConfig';
 
 /**
- * A global flag to indicate if we want to show debug messages in the browser console. This is generally set from
- * {@link PublicConfig.debug}.
- */
-let enableDebugLog = false;
-
-/**
  * This is a no-op function that's for the purpose of verifying at build time that a given item matches a given
  * type. To use, pass the item as the "item" parameter and pass the type as the "TItemType" type parameter. Since
  * this is incurring a runtime call for what is really a build-time check, this function should be used sparingly.
  */
 function assertType<TItemType>(item: TItemType): TItemType {
   return item;
-}
-
-/**
- * A simple utility to send a message to the console log but only id debug logging is enabled.
- */
-function debugLog(message: string, ...args: any[]) {
-  if (enableDebugLog) {
-    console.log(`${WA_CONSOLE_PREFIX} ${message}`, ...args);
-  }
 }
 
 /**
@@ -64,20 +49,6 @@ function isDevelopmentBuild(): boolean {
  */
 function consoleError(message: string, ...args: any[]) {
   console.error(`${WA_CONSOLE_PREFIX} ${message}`, ...args);
-}
-
-/**
- * A simple utility to send an error message to the console log.
- */
-function consoleLog(message: string, ...args: any[]) {
-  console.log(`${WA_CONSOLE_PREFIX} ${message}`, ...args);
-}
-
-/**
- * A simple utility to send a message to the console log.
- */
-function consoleDebug(message: string, ...args: any[]) {
-  console.debug(`${WA_CONSOLE_PREFIX} ${message}`, ...args);
 }
 
 /**
@@ -149,21 +120,6 @@ function warnOnce(owner: object, key: string, message: string, ...args: any[]) {
 }
 
 /**
- * Sets a global flag to indicate if we want to show debug messages in the browser console. This is generally set from
- * {@link PublicConfig.debug}.
- */
-function setEnableDebugLog(debug: boolean) {
-  enableDebugLog = debug;
-}
-
-/**
- * Indicates if the global flag to indicate if we want to show debug messages in the browser console is enabled.
- */
-function isEnableDebugLog() {
-  return enableDebugLog;
-}
-
-/**
  * The component-stack details a render error boundary reports. React's
  * `ErrorInfo` and the native views' own details both fit this shape.
  */
@@ -222,18 +178,13 @@ function callOnError(onError: (data: OnErrorData) => void, data: OnErrorData) {
 
 export {
   assertType,
-  debugLog,
   consoleError,
   consoleWarn,
   consoleInfo,
   errorOnce,
   warnOnce,
   isDevelopmentBuild,
-  setEnableDebugLog,
   createDidCatchErrorData,
-  consoleDebug,
-  consoleLog,
-  isEnableDebugLog,
   getResponsiveElementPaddingValue,
   isValidForUpload,
   callOnError,

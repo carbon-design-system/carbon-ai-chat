@@ -23,7 +23,7 @@ import { OnErrorType } from '../../../types/config/ErrorConfig';
 import { PublicConfigMessaging } from '../../../types/config/PublicConfigMessaging';
 import { ServiceManager } from '../ServiceManager';
 import { PendingMessageRequest } from './pendingRequestTypes';
-import { consoleError, debugLog } from '../../utils/miscUtils';
+import { consoleError } from '../../utils/miscUtils';
 import {
   BusEventSend,
   BusEventType,
@@ -351,7 +351,6 @@ class OutboundMessageCoordinator {
       this.serviceManager.store.dispatch(actions.updateMessage(message));
       const customSendMessageRequest = this.outgoing.copyRequest(message);
       // AbortController was already created when message was added to queue
-      debugLog('Called customSendMessage', message);
       const busEventSend: BusEventSend = {
         type: BusEventType.SEND,
         data: customSendMessageRequest,

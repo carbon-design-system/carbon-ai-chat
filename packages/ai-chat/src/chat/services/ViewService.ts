@@ -15,7 +15,7 @@ import { deepFreeze } from '../../sdk/utils/lang/objectUtils';
 
 import { VIEW_STATE_ALL_CLOSED } from '../../sdk/store/reducerUtils';
 
-import { consoleError, debugLog } from '../../sdk/utils/miscUtils';
+import { consoleError, consoleInfo } from '../../sdk/utils/miscUtils';
 
 import {
   BusEventType,
@@ -176,7 +176,7 @@ class ViewService {
 
       if (preViewChangeEvent.cancel || preViewChangeEvent.cancelViewChange) {
         // If the view changing was canceled in the event then log a message and don't change the view.
-        debugLog('The view changing was canceled by a view:pre:change event.');
+        consoleInfo('A view:pre:change handler canceled the view change.');
         return;
       }
 
@@ -200,7 +200,9 @@ class ViewService {
         // If the view changing was canceled in the event then log a message and switch the viewState back to what it was
         // originally.
         store.dispatch(viewActions.setViewState(oldViewState));
-        debugLog('The view changing was canceled by a view:change event.');
+        consoleInfo(
+          'A view:change handler canceled the view change, so the chat restored the previous view.'
+        );
         return;
       }
 
@@ -209,6 +211,7 @@ class ViewService {
 
       // Actually change the viewState in store for the last time.
       store.dispatch(viewActions.setViewState(deepFreeze(newViewState)));
+      consoleInfo('The view changed.', newViewState);
     } finally {
       store.dispatch(viewActions.setViewChanging(false));
     }

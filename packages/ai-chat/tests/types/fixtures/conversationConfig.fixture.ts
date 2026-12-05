@@ -42,6 +42,7 @@ type Matches = {
 // A new conversation field needs a line here, and fails it unless PublicConfig types it the same.
 export const fieldsMatch: Matches = {
   onError: true,
+  // @ts-expect-error 2.0.0 removes debug; warnings follow the host's build.
   debug: true,
   serviceDeskFactory: true,
   serviceDesk: true,
