@@ -512,6 +512,9 @@ React example that rehydrates a conversation containing multiple `user_defined` 
 | `MessageResponseTypes` / `UserType` / `ErrorType` / `AgentAvailability` | `@carbon/ai-chat` enums | Used inside the mock service desk. |
 | `messaging.customSendMessage` | config prop | Mock backend. |
 | `serviceDeskFactory` | config prop | Returns a live-agent service desk instance. |
+| `persistedState` | config prop | Boots from the saved state and reports each change, so an agent chat survives a reload. |
+| `PersistableState` | `@carbon/ai-chat` type | The state the page saves and passes back. |
+| `VERSION` | `@carbon/ai-chat` constant | Saved with the state, so a value another release saved is dropped. |
 
 </details>
 

@@ -427,7 +427,10 @@ Wires a mock service desk into `<cds-aichat-custom-element>` via `serviceDeskFac
 | `<cds-aichat-custom-element>` | custom element | Mounts the chat UI. |
 | `messaging.customSendMessage` | property | Mock backend that routes between bot replies and desk handoff. |
 | `serviceDeskFactory` | property | Async factory returning a `MockServiceDesk`; rebuilt when user data changes. |
-| `ServiceDeskFactoryParameters` | type | Parameters passed to each factory call. |
+| `ServiceDeskFactoryParameters` | type | Parameters passed to each factory call, including the desk's saved `persistedState`. |
+| `persistedState` | property | Boots from the saved state and reports each change, so an agent chat survives a reload. |
+| `PersistableState` | type | The state the page saves and passes back. |
+| `VERSION` | constant | Saved with the state, so a value another release saved is dropped. |
 
 </details>
 
