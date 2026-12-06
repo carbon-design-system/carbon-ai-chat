@@ -16,11 +16,11 @@ import Feedback, {
 import prefix from '@carbon/ai-chat-components/es/globals/settings.js';
 import { useIntl } from '../hooks/useIntl';
 import { useSelector } from '../hooks/useSelector';
-import { shallowEqual } from '../store/appStore';
+import { shallowEqual } from '../../shared/store/appStore';
 import { AppState } from '../../types/state/AppState';
 import { useUUID } from '../hooks/useUUID';
 import { mergeMessageHistoryFromView } from '../utils/messageMetadataCommands';
-import { ServiceManager } from '../services/ServiceManager';
+import { ServiceManager } from '../../shared/services/ServiceManager';
 import { LocalMessageItem } from '../../types/messaging/LocalMessageItem';
 import {
   MessageHistoryFeedback,
@@ -32,8 +32,8 @@ import {
   BusEventType,
   FeedbackInteractionType,
 } from '../../types/events/eventBusTypes';
-import { fireUserEvent } from '../services/fireUserEvent';
-import { isResponse } from '../utils/messageUtils';
+import { fireUserEvent } from '../../shared/services/fireUserEvent';
+import { isResponse } from '../../shared/utils/messageUtils';
 import MessageCustomFooterSlot from './MessageCustomFooterSlot';
 
 const selectFeedbackStrings = (state: AppState) => ({
