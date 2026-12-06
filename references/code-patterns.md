@@ -73,7 +73,7 @@ Never hardcode `cds--` in SCSS or TSX class strings. The build-time prefix comma
 - **The test**: if you can only exercise it by rendering something, it's in the wrong place. Logic in a plain module is testable by calling it.
 - **Framework-agnostic ≠ DOM-free.** Touching `document`, measuring an element, or reading a media query is fine in a plain module — see the existing `utils/` helpers. It's the framework coupling to avoid, not the browser.
 
-Where it goes in `@carbon/ai-chat`: plain functions and DOM setup helpers that return cleanup in `src/chat/utils/`, stateful classes as services (see [packages/ai-chat/AGENTS.md](../packages/ai-chat/AGENTS.md)), state transitions in store reducers. In `@carbon/ai-chat-components`, prefer a sibling module over a method on the Lit element.
+Where it goes in `@carbon/ai-chat`: plain functions in `src/sdk/utils/` when conversation code uses them, DOM setup helpers that return cleanup in `src/chat/utils/`, stateful classes as services (see [packages/ai-chat/AGENTS.md](../packages/ai-chat/AGENTS.md)), state transitions in store reducers. In `@carbon/ai-chat-components`, prefer a sibling module over a method on the Lit element.
 
 Beyond testability, this is directional: the React layer is meant to get thinner over time, and logic that never imported React moves for free.
 
@@ -81,6 +81,10 @@ Beyond testability, this is directional: the React layer is meant to get thinner
 
 - **New UI goes in `components/`**, never `packages/ai-chat/src/chat/components-legacy/` — that directory is closed to new components. Bug fixes and refactors that move components _out_ of it are welcome.
 - **Lift reusable pieces to `@carbon/ai-chat-components`** when a component carries no chat-specific state.
+
+## Console output
+
+Errors print in every build. Warnings, deprecations, hints, and lifecycle notes print only in a development build, where the host's bundler sets `process.env.NODE_ENV` to anything but `production`. Use the helpers, never bare `console.*`, and use the once helpers on a path that repeats. The helpers and their wording: [error-strings.md](../.bob/skills/caic-copy-writer/references/error-strings.md). Never add a config flag or a trace that turns on more output.
 
 ## Comments
 

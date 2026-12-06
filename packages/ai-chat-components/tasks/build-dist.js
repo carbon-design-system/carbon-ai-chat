@@ -117,6 +117,7 @@ function getRollupConfig() {
         sourceMap: true,
       }),
       typescript({
+        tsconfig: path.resolve(__dirname, '../tsconfig.build.json'),
         noEmitOnError: true,
         declaration: false,
         compilerOptions: {
@@ -135,7 +136,7 @@ function getRollupConfig() {
         },
       }),
       replace({
-        'process.env.NODE_ENV': 'production',
+        'process.env.NODE_ENV': JSON.stringify('production'),
         preventAssignment: true,
       }),
       terser(),

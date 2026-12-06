@@ -7,12 +7,13 @@
  *  @license
  */
 
-import type { AppStore } from '../store/appStore';
+import type { AppStore } from '../../sdk/store/appStore';
 import { CarbonTheme } from '../../types/config/CarbonTheme';
-import { AppState, ThemeState } from '../../types/state/AppState';
+import type { AppState } from '../../types/state/AppState';
+import { ThemeState } from '../../types/state/ThemeState';
 import { getCSSVariableValue, isColorLighterThan } from '../utils/colors';
-import { consoleError } from '../utils/miscUtils';
-import { UPDATE_THEME_STATE } from '../store/actions';
+import { errorOnce } from '../../sdk/utils/miscUtils';
+import { viewActions } from '../state';
 
 enum CARBON_BG_HEX {
   WHITE = '#ffffff',
@@ -34,9 +35,42 @@ class ThemeWatcherService {
   private lastBgColor: string | null = null;
   private parentElement: HTMLElement;
 
+  private unsubscribeStore: (() => void) | null = null;
+
   constructor(store: AppStore<AppState>, element = document.documentElement) {
     this.store = store;
     this.parentElement = element;
+  }
+
+  /**
+   * Watches while the config inherits the host's theme, and follows changes
+   * to that setting. The mount calls this at boot. Repeat-safe.
+   */
+  connect(): void {
+    if (this.unsubscribeStore) {
+      return;
+    }
+    let originalTheme = this.configuredTheme();
+    this.unsubscribeStore = this.store.subscribe(() => {
+      const nextTheme = this.configuredTheme();
+      if (nextTheme !== originalTheme) {
+        originalTheme = nextTheme;
+        this.onThemeChange(nextTheme);
+      }
+    });
+    this.onThemeChange(originalTheme);
+  }
+
+  /** Stops watching and following the config. The mount calls this on release. */
+  disconnect(): void {
+    this.unsubscribeStore?.();
+    this.unsubscribeStore = null;
+    this.stopWatching();
+  }
+
+  private configuredTheme() {
+    return this.store.getState().view.derivedConfig.themeWithDefaults
+      .originalCarbonTheme;
   }
 
   /**
@@ -49,7 +83,8 @@ class ThemeWatcherService {
 
     const currentState = this.store.getState();
     if (
-      currentState.config.derived.themeWithDefaults.originalCarbonTheme !== null
+      currentState.view.derivedConfig.themeWithDefaults.originalCarbonTheme !==
+      null
     ) {
       return;
     }
@@ -163,12 +198,12 @@ class ThemeWatcherService {
     try {
       const currentState = this.store.getState();
       const currentTheme =
-        currentState.config.derived.themeWithDefaults.derivedCarbonTheme;
+        currentState.view.derivedConfig.themeWithDefaults.derivedCarbonTheme;
 
       // Only act if we're currently in inherit mode or derived from it
       if (
         this.originalTheme &&
-        currentState.config.derived.themeWithDefaults.originalCarbonTheme
+        currentState.view.derivedConfig.themeWithDefaults.originalCarbonTheme
       ) {
         return;
       }
@@ -205,7 +240,11 @@ class ThemeWatcherService {
         this.updateTheme(targetTheme);
       }
     } catch (error) {
-      consoleError(`ThemeWatcherService: Error checking theme: ${error}`);
+      errorOnce(
+        this,
+        'check',
+        `ThemeWatcherService: Error checking theme: ${error}`
+      );
     }
   }
 
@@ -215,14 +254,11 @@ class ThemeWatcherService {
   private updateTheme(newTheme: CarbonTheme): void {
     const currentState = this.store.getState();
     const newThemeState: ThemeState = {
-      ...currentState.config.derived.themeWithDefaults,
+      ...currentState.view.derivedConfig.themeWithDefaults,
       derivedCarbonTheme: newTheme,
     };
 
-    this.store.dispatch({
-      type: UPDATE_THEME_STATE,
-      themeState: newThemeState,
-    });
+    this.store.dispatch(viewActions.updateThemeState(newThemeState));
   }
 
   /**

@@ -302,6 +302,14 @@ Code that returns or passes these values still type-checks. Code that reads `rea
 
 Some undocumented implementation fields are now `private`, such as the history toolbar's `_handleNewChatButtonClick`. A subclass that used one fails its type check. Use the element's public properties and events instead.
 
+## Warnings print only in development builds
+
+In 2.0, the components print errors in every build. Warnings print only in a development build: one where your bundler sets `process.env.NODE_ENV` to anything but `production`. A page without a bundler, and the CDN bundle, print errors only.
+
+The warning for a tag that a second copy of the package defined now also prints under a test runner (`NODE_ENV=test`) and in Node with no `NODE_ENV`. In 1.x it printed only when `NODE_ENV` was `development`.
+
+The audio and video players no longer warn when the browser blocks autoplay. Errors that repeat during streaming or rendering, such as a markdown parse failure, print once per element.
+
 ## Deprecations at a glance
 
 These are removed or moved in 2.0. None was deprecated in 1.x.
@@ -326,3 +334,4 @@ These are removed or moved in 2.0. None was deprecated in 1.x.
 | `ReactNode` in `LightDomPortalEventDetail.reactNode`, `RenderInLightDomArgs.content`, and the `renderCustomToken` return | `unknown`. Narrow before use | No |
 | Class component as `SuggestionItem.avatar` | A function component or a Carbon icon | No |
 | Undocumented implementation fields | `private`. Use public properties and events | No |
+| Warnings in every build | Warnings only in a development build. See [the section above](#warnings-print-only-in-development-builds) | No |
