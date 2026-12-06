@@ -15,7 +15,7 @@ import Feedback, {
 } from '@carbon/ai-chat-components/es/react/feedback.js';
 import prefix from '@carbon/ai-chat-components/es/globals/settings.js';
 import { useIntl } from '../hooks/useIntl';
-import { useSelector } from '../hooks/useSelector';
+import { useSharedSelector } from '../hooks/useSharedSelector';
 import { shallowEqual } from '../../sdk/store/appStore';
 import { AppState } from '../../types/state/AppState';
 import { useUUID } from '../hooks/useUUID';
@@ -72,7 +72,7 @@ function MessageResponseFooter(props: MessageResponseFooterProps) {
   } = props;
 
   useIntl();
-  const languagePack = useSelector(selectFeedbackStrings, shallowEqual);
+  const languagePack = useSharedSelector(selectFeedbackStrings, shallowEqual);
 
   const feedbackHistory = useMemo(() => {
     const feedbackID = localMessageItem.item.message_item_options?.feedback?.id;
