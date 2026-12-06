@@ -18,17 +18,21 @@
 @use '../../../globals/scss/vars' as *;
 @use '../../../globals/scss/modifiers' as *;
 
-:host-context([data-theme='white']),
-:host-context([storybook-carbon-theme='white']),
-:host-context([data-theme='g10']),
-:host-context([storybook-carbon-theme='g10']),
+// Kept out of the theme selector list below: a browser that rejects any
+// selector in a list drops the whole rule.
 :host {
   // Without this the custom element is inline by default. In text-flow
   // contexts (e.g. a contenteditable) the host then picks up the parent's
   // line-height as phantom inline-box height, leaving leading above/below
   // the snippet.
   display: block;
+}
 
+:host-context([data-theme='white']),
+:host-context([storybook-carbon-theme='white']),
+:host-context([data-theme='g10']),
+:host-context([storybook-carbon-theme='g10']),
+:host {
   @include rounded-modifiers;
 
   // Automatically output all syntax-* tokens from the Carbon $white theme
