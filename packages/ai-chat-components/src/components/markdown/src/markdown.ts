@@ -103,6 +103,8 @@ function readLightDomMarkdownSource(element: Element): string {
  *
  * When the `markdown` property has never been set explicitly, the element treats its light-DOM text content as the initial source and watches for further mutations via a `MutationObserver`. Setting the property explicitly stops the observer — the property is then the authoritative source.
  *
+ * Reading markdown from light-DOM text is deprecated, and 2.0.0 removes it. Set the `markdown` property instead.
+ *
  * ### Related files
  *
  * - `./markdown-token-tree.ts` — markdown-it parse + tree builder + streaming-aware diff (with `cachedHtml` carry-forward for plugin-delegated tokens).
@@ -143,6 +145,9 @@ class CDSAIChatMarkdown extends LitElement {
 
   /**
    * Direct markdown source input.
+   *
+   * Set the source here. Writing it as the element's text content works on 1.x but is deprecated,
+   * and 2.0.0 reads only this property.
    */
   @property({ type: String })
   get markdown(): string {
