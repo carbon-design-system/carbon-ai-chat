@@ -98,7 +98,7 @@ When a property type inside this package references a **Carbon cross-package sym
 
 ```ts
 // In a consumer of InputConfig.ts (e.g. useInputConfig.ts)
-import type { TriggerSuggestionConfig } from '../../types/config/InputConfig'; // ✓
+import type { TriggerSuggestionConfig } from '../../types/config/InputConfig.js'; // ✓
 // import { TriggerSuggestionConfig } from "@carbon/ai-chat-components/...";    // ✗ resolves past our alias
 ```
 

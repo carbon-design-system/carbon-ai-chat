@@ -31,7 +31,7 @@ npm test                        # every Vitest project (see tests.md)
 
 - Follow [component-authoring.md](references/component-authoring.md#manifest-and-react-wrappers) when updating the manifest or React wrappers.
 - **Carbon flavor**: use the [area rules and skill override](../../references/code-patterns.md#carbon-flavor-by-area) for Lit elements and React stories.
-- **ESM `.js` extensions** apply here: relative imports use `.js` even for `.ts` source.
+- **ESM `.js` extensions** apply here: relative imports use `.js` even for `.ts` source. Lint enforces it outside tests and stories.
 - The two Vitest projects and the dependency-inlining rule live in [tests.md](references/tests.md).
 
 ## Definition of done
