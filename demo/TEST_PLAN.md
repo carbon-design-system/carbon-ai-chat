@@ -22,7 +22,7 @@ Automated upload checks: `packages/ai-chat/src/chat/__tests__/inputActionsUpload
 - Native autocomplete fixture: delayed list readiness, keyboard selection, retained React context and state, root replacement, borrowed elements, two chats, direct slots, editor focus, and narrow/wide height caps (`packages/ai-chat/src/chat/__tests__/input/nativeAutocomplete.browser.test.tsx`). The production input uses the same native autocomplete owner.
 - Home starters and return actions: mouse and keyboard paths, input focus, narrow RTL layout, and both host paths (`packages/ai-chat/src/chat/__tests__/panels/homeScreenNavigation.browser.test.ts`).
 - Chat instance controls (focus, scroll, input visibility, restart)
-- Native shell lifecycle: phone viewport resize, same-parent moves with retained message/input and live regions, mobile programmatic-focus suppression, user focus, and close/reopen on both hosts (`packages/ai-chat/src/chat/__tests__/view/mobileShell.browser.test.tsx`).
+- Native shell lifecycle: phone viewport resize, same-parent moves with retained message/input and live regions, mobile programmatic-focus suppression, user focus, and close/reopen on both hosts (`packages/ai-chat/src/chat/__tests__/view/mobileShell.phone.browser.test.tsx`).
 - Remount behavior: under **Chat Configuration → Lifecycle**, pick **Reuse the chat**, send a message, connect to an agent, then select **Remount the chat**. The new chat element keeps the transcript and the agent chat. With **New chat (default)**, a remount starts over; check that by hand. The reuse case runs on both hosts in `tests/remount-reuse.spec.ts`.
 - Slots, layout frame/content width settings
 - Writeable elements, layout frame/content width settings
