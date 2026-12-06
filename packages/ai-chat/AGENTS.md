@@ -25,7 +25,7 @@ Load only what you need:
 - Adding config fields or host properties or attributes, or editing CEM metadata → [manifest guide](references/manifests.md).
 - Adding, moving, or fixing a test, or deciding whether it belongs in the demo → [test guide](references/tests.md).
 - Changing host-visible behavior → [contract tests](references/tests.md#contract-tests-pin-host-behavior): add proof in the same commit; follow the stop rule.
-- Adding, changing, or removing a contract test, or reading the `measure` contract row → [manifest workflow](references/contract-manifest.md).
+- Reading the `measure` contract row, or proving which contract test covers a new runtime branch → [coverage workflow](references/contract-coverage.md).
 - Shipping UI (WCAG 2.1 AA, live regions, announcer helpers, and when to use `assertive`) → [access guide](../../references/accessibility.md).
 - Adding code to `src/sdk/`, or deciding whether it's public → [SDK guide](src/sdk/AGENTS.md).
 - Touching the store → [store guide](src/sdk/store/AGENTS.md).
