@@ -17,17 +17,17 @@
 import React, { useState } from 'react';
 import { fireEvent, render, waitFor } from '@testing-library/react';
 
-import '../../web-components/cds-aichat-container';
-import { ChatContainer } from '../ChatContainer';
-import { ChatCustomElement } from '../ChatCustomElement';
-import { ChatInstance } from '../../types/instance/ChatInstance';
+import '../../web-components/cds-aichat-container/index.js';
+import { ChatContainer } from '../ChatContainer.js';
+import { ChatCustomElement } from '../ChatCustomElement.js';
+import { ChatInstance } from '../../types/instance/ChatInstance.js';
 import {
   createBaseConfig,
   getChatHost,
   setupAfterEach,
   setupBeforeEach,
-} from '../../chat/__tests__/helpers/chat';
-import { untilCalled, untilDom } from '../../chat/__tests__/helpers/waits';
+} from '../../chat/__tests__/helpers/chat.js';
+import { untilCalled, untilDom } from '../../chat/__tests__/helpers/waits.js';
 
 const config = { ...createBaseConfig(), openChatByDefault: true };
 

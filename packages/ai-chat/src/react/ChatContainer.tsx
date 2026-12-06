@@ -18,13 +18,13 @@ import React, {
 } from 'react';
 import { createPortal } from 'react-dom';
 
-import type { ChatAppEntryProps } from '../chat/ChatAppEntry';
-import { ChatContainer as CdsAiChatContainer } from '../web-components/cds-aichat-container/register';
-import type { ChatRenderer } from '../web-components/shared/react-renderer';
-import { ChatContainerProps } from '../types/component/ChatContainer';
-import { WriteableElementName } from '../types/instance/WriteableElements';
-import { FLATTENED_PUBLIC_CONFIG_FIELDS } from '../web-components/shared/flattenedPublicConfig';
-import { isBrowser } from '../sdk/utils/browserUtils';
+import type { ChatAppEntryProps } from '../chat/ChatAppEntry.js';
+import { ChatContainer as CdsAiChatContainer } from '../web-components/cds-aichat-container/register.js';
+import type { ChatRenderer } from '../web-components/shared/react-renderer.js';
+import { ChatContainerProps } from '../types/component/ChatContainer.js';
+import { WriteableElementName } from '../types/instance/WriteableElements.js';
+import { FLATTENED_PUBLIC_CONFIG_FIELDS } from '../web-components/shared/flattenedPublicConfig.js';
+import { isBrowser } from '../sdk/utils/browserUtils.js';
 
 // This component renders nothing on a server, but its hooks still run there,
 // and React 17 and 18 warn that a layout effect does nothing during server

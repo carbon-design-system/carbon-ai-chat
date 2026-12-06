@@ -17,13 +17,13 @@
 import React, { ReactElement } from 'react';
 import { render, act } from '@testing-library/react';
 
-import { useSelector } from '../hooks/useSelector';
-import { selectMessagesState } from '../components-legacy/MessagesComponent';
-import actions from '../../sdk/store/actions';
-import { viewActions } from '../state';
-import { shallowEqual } from '../../sdk/store/appStore';
-import { PublicConfig } from '../../types/config/PublicConfig';
-import { makeConfigStore, TestChatContext } from './helpers/chat';
+import { useSelector } from '../hooks/useSelector.js';
+import { selectMessagesState } from '../components-legacy/MessagesComponent.js';
+import actions from '../../sdk/store/actions.js';
+import { viewActions } from '../state/index.js';
+import { shallowEqual } from '../../sdk/store/appStore.js';
+import { PublicConfig } from '../../types/config/PublicConfig.js';
+import { makeConfigStore, TestChatContext } from './helpers/chat.js';
 
 const makeStore = makeConfigStore;
 

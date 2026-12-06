@@ -8,7 +8,7 @@
  */
 
 import { act, waitFor } from '@testing-library/react';
-import { BusEventType, PageObjectId } from '../../../aiChatEntry';
+import { BusEventType, PageObjectId } from '../../../aiChatEntry.js';
 import {
   allByRole,
   byRole,
@@ -19,7 +19,7 @@ import {
   fakeDesk,
   getByTestId,
   shownText,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 describe('public header navigation event failure', () => {
   contractSetup();

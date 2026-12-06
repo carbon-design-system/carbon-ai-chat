@@ -8,7 +8,7 @@
  */
 
 import { act, waitFor } from '@testing-library/react';
-import { PageObjectId, type StructuredData } from '../../../aiChatEntry';
+import { PageObjectId, type StructuredData } from '../../../aiChatEntry.js';
 import {
   click,
   contractChat,
@@ -17,7 +17,7 @@ import {
   fakeDesk,
   getByTestId,
   typeText,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 describe('public composer agent file ownership', () => {
   contractSetup();

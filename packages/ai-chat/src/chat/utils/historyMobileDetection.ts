@@ -7,13 +7,13 @@
  *  @license
  */
 
-import { getCSSVariableValue } from './colors';
+import { getCSSVariableValue } from './colors.js';
 
-import type { ServiceManager } from '../../sdk/services/ServiceManager';
+import type { ServiceManager } from '../../sdk/services/ServiceManager.js';
 
-import { viewActions } from '../state';
+import { viewActions } from '../state/index.js';
 
-import { chatStore } from '../services/attachChatView';
+import { chatStore } from '../services/attachChatView.js';
 
 export interface HistoryMobileDetectionOptions {
   container: HTMLElement | null;

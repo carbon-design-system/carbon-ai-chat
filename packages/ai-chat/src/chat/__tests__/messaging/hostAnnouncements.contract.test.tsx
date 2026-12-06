@@ -16,7 +16,7 @@ import {
   type ChatInstance,
   type GenericItem,
   type HistoryItem,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   addChunk,
   byRole,
@@ -36,7 +36,7 @@ import {
   showUnread,
   textItem,
   textResponse,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 /**
  * Longer than the shared announcer's delay before it writes a region. Used

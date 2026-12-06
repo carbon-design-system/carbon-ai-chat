@@ -6,36 +6,36 @@
  *
  *  @license
  */
-import type { StoreReduction } from './appStore';
-import type { MessageOwnershipReceipt } from './messageOwnership';
+import type { StoreReduction } from './appStore.js';
+import type { MessageOwnershipReceipt } from './messageOwnership.js';
 
 import cloneDeep from 'lodash-es/cloneDeep.js';
 import isEqual from 'lodash-es/isEqual.js';
 import isPlainObject from 'lodash-es/isPlainObject.js';
 import merge from 'lodash-es/merge.js';
-import { DeepPartial } from '../../types/utilities/DeepPartial';
+import { DeepPartial } from '../../types/utilities/DeepPartial.js';
 
-import { MessageState } from '../../types/config/MessagingConfig';
-import { ConversationState } from '../../types/state/ConversationState';
+import { MessageState } from '../../types/config/MessagingConfig.js';
+import { ConversationState } from '../../types/state/ConversationState.js';
 import {
   AppStateMessages,
   ChatMessagesState,
-} from '../../types/state/ChatMessagesState';
-import { FileUpload } from '../../types/config/ServiceDeskConfig';
+} from '../../types/state/ChatMessagesState.js';
+import { FileUpload } from '../../types/config/ServiceDeskConfig.js';
 import {
   InputState,
   PendingUpload,
   PendingUploadStatus,
-} from '../../types/state/InputState';
-import { PersistedState } from '../../types/state/PersistedState';
+} from '../../types/state/InputState.js';
+import { PersistedState } from '../../types/state/PersistedState.js';
 import {
   LocalMessageItem,
   LocalMessageUIState,
-} from '../../types/messaging/LocalMessageItem';
+} from '../../types/messaging/LocalMessageItem.js';
 
-import { FileStatusValue } from '../utils/constants';
+import { FileStatusValue } from '../utils/constants.js';
 
-import { isResponse } from '../utils/messageUtils';
+import { isResponse } from '../utils/messageUtils.js';
 import {
   ADD_INPUT_FILE,
   ADD_LOCAL_MESSAGE_ITEM,
@@ -75,14 +75,14 @@ import {
   UPDATE_PENDING_UPLOAD,
   REMOVE_PENDING_UPLOAD,
   SET_CONVERSATION_LIFECYCLE,
-} from './actions';
+} from './actions.js';
 
 import type {
   MessageWriteOptions,
   ReceivedLocalItems,
-} from './messageWriteTypes';
+} from './messageWriteTypes.js';
 
-import { humanAgentReducers } from './humanAgentReducers';
+import { humanAgentReducers } from './humanAgentReducers.js';
 
 import {
   applyUpsertErrorState,
@@ -97,9 +97,9 @@ import {
   keepPriorUIStateInternal,
   keepMessageRefIfUnchanged,
   DEFAULT_PERSISTED_TO_BROWSER,
-} from './reducerUtils';
-import { recordChangedKeys, withChangedKeys } from '../utils/messageChanges';
-import { collectNestedLocalIDs } from '../utils/messageScans';
+} from './reducerUtils.js';
+import { recordChangedKeys, withChangedKeys } from '../utils/messageChanges.js';
+import { collectNestedLocalIDs } from '../utils/messageScans.js';
 
 import {
   Message,
@@ -107,7 +107,7 @@ import {
   MessageUIStateInternal,
   MessageResponseHistory,
   MessageRequestHistory,
-} from '../../types/messaging/Messages';
+} from '../../types/messaging/Messages.js';
 
 type ReducerType = (
   state: ConversationState,
@@ -126,9 +126,9 @@ type ReducerType = (
  */
 function rebuildPendingStructuredData(
   inputState: InputState
-): import('../../types/messaging/Messages').StructuredData | undefined {
-  type SD = import('../../types/messaging/Messages').StructuredData;
-  type SF = import('../../types/messaging/Messages').StructuredField;
+): import('../../types/messaging/Messages.js').StructuredData | undefined {
+  type SD = import('../../types/messaging/Messages.js').StructuredData;
+  type SF = import('../../types/messaging/Messages.js').StructuredField;
 
   const parts: SD[] = [];
 
@@ -765,7 +765,7 @@ const stateReducers: { [key: string]: ReducerType } = {
       isInputToHumanAgent,
     }: {
       structuredData:
-        import('../../types/messaging/Messages').StructuredData | undefined;
+        import('../../types/messaging/Messages.js').StructuredData | undefined;
       isInputToHumanAgent: boolean;
     }
   ) => {

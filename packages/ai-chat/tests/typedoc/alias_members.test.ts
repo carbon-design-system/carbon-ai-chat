@@ -26,7 +26,7 @@
  * regenerated at release time, not per PR).
  */
 
-import { isTestPath } from '../architecture/helpers/isTestPath';
+import { isTestPath } from '../architecture/helpers/isTestPath.js';
 import { readdirSync, readFileSync } from 'fs';
 import { join, relative, resolve } from 'path';
 import ts from 'typescript';

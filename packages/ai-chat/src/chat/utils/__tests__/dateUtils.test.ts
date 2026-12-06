@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { sanitizeDateFormat } from '../dateUtils';
+import { sanitizeDateFormat } from '../dateUtils.js';
 
 // A locale's short date format can use one letter for the month or day. The
 // date picker's formatter needs the two-letter tokens.

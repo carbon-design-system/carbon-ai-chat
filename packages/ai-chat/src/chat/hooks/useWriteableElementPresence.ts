@@ -11,11 +11,11 @@ import { useState, useLayoutEffect } from 'react';
 import {
   WriteableElementName,
   WriteableElements,
-} from '../../types/instance/WriteableElements';
+} from '../../types/instance/WriteableElements.js';
 import {
   hasMeaningfulContent,
   observeWriteableElementPresence,
-} from '../utils/writeableElementPresence';
+} from '../utils/writeableElementPresence.js';
 
 export function useWriteableElementPresence(
   name: WriteableElementName,

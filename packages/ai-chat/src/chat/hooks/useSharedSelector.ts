@@ -10,8 +10,8 @@
 // The shim, as `useSelector` uses: React 17 hosts have no
 // `useSyncExternalStore`, and on React 18+ the shim uses React's own.
 import { useSyncExternalStore } from 'use-sync-external-store/shim/index.js';
-import { sharedSelection } from '../utils/sharedSelectors';
-import { useStore } from './useStore';
+import { sharedSelection } from '../utils/sharedSelectors.js';
+import { useStore } from './useStore.js';
 
 /**
  * Selects from the chat's store like `useSelector`, but shares one store

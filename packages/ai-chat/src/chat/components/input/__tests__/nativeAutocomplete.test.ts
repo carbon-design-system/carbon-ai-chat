@@ -24,29 +24,29 @@ import type {
 } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/tiptap/types.js';
 import { AutocompleteController } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/autocomplete-controller.js';
 
-import '../NativeAutocomplete';
-import type NativeAutocomplete from '../NativeAutocomplete';
-import { AutocompleteContentAdapter } from '../AutocompleteContentAdapter';
+import '../NativeAutocomplete.js';
+import type NativeAutocomplete from '../NativeAutocomplete.js';
+import { AutocompleteContentAdapter } from '../AutocompleteContentAdapter.js';
 
-import { AutocompleteContent } from '../../../services/autocompleteContent';
+import { AutocompleteContent } from '../../../services/autocompleteContent.js';
 
-import { ChatMountState } from '../../../services/chatMountState';
+import { ChatMountState } from '../../../services/chatMountState.js';
 
-import type { ServiceManager } from '../../../../sdk/services/ServiceManager';
+import type { ServiceManager } from '../../../../sdk/services/ServiceManager.js';
 
-import { chatMountStateContext } from '../../../../web-components/shared/chat-mount-state-context';
+import { chatMountStateContext } from '../../../../web-components/shared/chat-mount-state-context.js';
 
-import { createIntl } from '../../../../sdk/utils/i18n';
+import { createIntl } from '../../../../sdk/utils/i18n.js';
 
-import { ChatWidthBreakpoint } from '../../../../types/state/AppState';
+import { ChatWidthBreakpoint } from '../../../../types/state/AppState.js';
 
 import {
   makeConfigStore,
   setupAfterEach,
   setupBeforeEach,
-} from '../../../__tests__/helpers/chat';
+} from '../../../__tests__/helpers/chat.js';
 
-import { viewActions } from '../../../state';
+import { viewActions } from '../../../state/index.js';
 
 class AutocompleteProvider extends LitElement {
   readonly provider = new ContextProvider(this, {

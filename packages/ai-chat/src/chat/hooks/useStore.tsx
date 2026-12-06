@@ -19,8 +19,8 @@
  */
 
 import { useContext } from 'react';
-import type { AppStore, UnknownAction } from '../../sdk/store/appStore';
-import { ChatContext } from '../contexts/ChatContext';
+import type { AppStore, UnknownAction } from '../../sdk/store/appStore.js';
+import { ChatContext } from '../contexts/ChatContext.js';
 
 export function useStore<
   RootState,

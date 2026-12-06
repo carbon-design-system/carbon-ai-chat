@@ -14,7 +14,7 @@ import {
   BusEventType,
   MessageResponse,
   ViewType,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   changeView,
   contractChat,
@@ -27,7 +27,7 @@ import {
   recordEvents,
   startSend,
   textResponse,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 describe('late replies to one request', () => {
   contractSetup();

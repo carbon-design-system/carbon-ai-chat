@@ -23,13 +23,13 @@ import {
   ChatCustomElementProps,
   ChatInstance,
   PublicConfig,
-} from '../../../../aiChatEntry';
-import { loadAllLazyDeps } from '../../../../serverEntry';
-import { settleOpenRequests } from './backend';
+} from '../../../../aiChatEntry.js';
+import { loadAllLazyDeps } from '../../../../serverEntry.js';
+import { settleOpenRequests } from './backend.js';
 // The two element entries in package.json's `exports`. Importing them defines
 // `cds-aichat-container` and `cds-aichat-custom-element`.
-import '../../../../web-components/cds-aichat-container/index';
-import '../../../../web-components/cds-aichat-custom-element/index';
+import '../../../../web-components/cds-aichat-container/index.js';
+import '../../../../web-components/cds-aichat-custom-element/index.js';
 
 /** What a contract mount gives a test. */
 export interface ContractMount {

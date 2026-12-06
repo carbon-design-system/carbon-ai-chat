@@ -7,21 +7,21 @@
  *  @license
  */
 
-import type { MessageResponse } from '../../types/messaging/Messages';
+import type { MessageResponse } from '../../types/messaging/Messages.js';
 
-import { resolvablePromise } from '../../sdk/utils/resolvablePromise';
-import { MessageResponseTypes } from '../../types/messaging/Messages';
+import { resolvablePromise } from '../../sdk/utils/resolvablePromise.js';
+import { MessageResponseTypes } from '../../types/messaging/Messages.js';
 
-import { OnErrorType } from '../../types/config/ErrorConfig';
-import { MessageState } from '../../types/config/MessagingConfig';
-import { BusEventType } from '../../types/events/eventBusTypes';
+import { OnErrorType } from '../../types/config/ErrorConfig.js';
+import { MessageState } from '../../types/config/MessagingConfig.js';
+import { BusEventType } from '../../types/events/eventBusTypes.js';
 import {
   createBaseConfig,
   bootChat,
   shutdownBootedChats,
   setupAfterEach,
   setupBeforeEach,
-} from './helpers/chat';
+} from './helpers/chat.js';
 
 describe('conversation status', () => {
   beforeEach(setupBeforeEach);

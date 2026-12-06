@@ -7,8 +7,8 @@
  *  @license
  */
 
-import type { ServiceManager } from '../../sdk/services/ServiceManager';
-import type { FileUpload } from '../../types/config/ServiceDeskConfig';
+import type { ServiceManager } from '../../sdk/services/ServiceManager.js';
+import type { FileUpload } from '../../types/config/ServiceDeskConfig.js';
 
 export function createAssistantUploadCallbacks(serviceManager: ServiceManager) {
   return {

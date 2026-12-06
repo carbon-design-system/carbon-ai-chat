@@ -9,8 +9,11 @@
 
 import type { JSONContent } from '@tiptap/core';
 import isEqual from 'lodash-es/isEqual.js';
-import type { Message, MessageRequest } from '../../types/messaging/Messages';
-import type { RenderUserDefinedInputNodeState } from '../../types/component/ChatContainer';
+import type {
+  Message,
+  MessageRequest,
+} from '../../types/messaging/Messages.js';
+import type { RenderUserDefinedInputNodeState } from '../../types/component/ChatContainer.js';
 
 /**
  * The TipTap node types that the rich user message bubble walker

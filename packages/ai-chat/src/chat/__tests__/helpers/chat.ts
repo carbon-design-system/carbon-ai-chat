@@ -15,27 +15,27 @@ export {
   renderChatAndGetInstance,
   renderChatAndGetInstanceWithStore,
   setupAfterEach,
-} from './render';
-export { type BootedChat, bootChat, shutdownBootedChats } from './boot';
-export { mockCustomSendMessage } from '../../../sdk/__tests__/helpers/config';
-export { createBaseTestProps, createBaseConfig } from './config';
+} from './render.js';
+export { type BootedChat, bootChat, shutdownBootedChats } from './boot.js';
+export { mockCustomSendMessage } from '../../../sdk/__tests__/helpers/config.js';
+export { createBaseTestProps, createBaseConfig } from './config.js';
 export {
   type TestChatContextOptions,
   createTestViewState,
   TestChatContext,
-} from './context';
+} from './context.js';
 export {
   appRootReducer,
   makeConfigStore,
   withView,
   applyConfigChange,
-} from './store';
-export { withPublicState } from '../../../sdk/__tests__/helpers/store';
-export { setupBeforeEach } from '../../../sdk/__tests__/helpers/setup';
-export { slotSourceOf } from '../../../sdk/__tests__/helpers/slots';
+} from './store.js';
+export { withPublicState } from '../../../sdk/__tests__/helpers/store.js';
+export { setupBeforeEach } from '../../../sdk/__tests__/helpers/setup.js';
+export { slotSourceOf } from '../../../sdk/__tests__/helpers/slots.js';
 export {
   itemFlagsFor,
   cannotDrawOf,
   itemsWithOptionSelected,
   needsAnnouncementOf,
-} from './messageFlags';
+} from './messageFlags.js';

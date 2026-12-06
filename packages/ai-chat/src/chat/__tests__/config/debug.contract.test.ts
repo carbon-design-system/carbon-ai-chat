@@ -8,8 +8,12 @@
  */
 
 import type { MockInstance } from 'vitest';
-import { ChatInstance, ViewType } from '../../../aiChatEntry';
-import { changeView, contractChat, contractSetup } from '../helpers/contract';
+import { ChatInstance, ViewType } from '../../../aiChatEntry.js';
+import {
+  changeView,
+  contractChat,
+  contractSetup,
+} from '../helpers/contract/index.js';
 
 /** How many `console.log` calls a host call to `changeView` makes. */
 async function logsDuringChangeView(

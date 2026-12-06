@@ -18,13 +18,13 @@ import { page, userEvent } from 'vitest/browser';
 
 import { deepQuerySelector } from '@carbon/ai-chat-components/es/globals/utils/dom-utils.js';
 
-import { MessageState } from '../../../types/config/MessagingConfig';
+import { MessageState } from '../../../types/config/MessagingConfig.js';
 import {
   type GenericItem,
   MessageResponseTypes,
-} from '../../../types/messaging/Messages';
-import { setupAfterEach, setupBeforeEach } from '../helpers/chat';
-import { untilDom } from '../helpers/waits';
+} from '../../../types/messaging/Messages.js';
+import { setupAfterEach, setupBeforeEach } from '../helpers/chat.js';
+import { untilDom } from '../helpers/waits.js';
 import {
   CODE,
   MARKDOWN,
@@ -42,7 +42,7 @@ import {
   streamText,
   streamUserDefined,
   sendUserDefined,
-} from '../helpers/browserScroll';
+} from '../helpers/browserScroll.js';
 
 interface ScrollFrame {
   offset: number;

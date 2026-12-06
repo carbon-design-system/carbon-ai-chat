@@ -8,8 +8,8 @@
  */
 
 import React from 'react';
-import ClickableTile from '../components/carbon/ClickableTile';
-import { IS_MOBILE } from '../../sdk/utils/browserUtils';
+import ClickableTile from '../components/carbon/ClickableTile.js';
+import { IS_MOBILE } from '../../sdk/utils/browserUtils.js';
 
 interface MessagesScrollHandleProps {
   ariaLabel: string;

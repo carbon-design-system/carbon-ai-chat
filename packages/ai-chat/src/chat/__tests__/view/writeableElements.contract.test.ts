@@ -17,7 +17,7 @@ import {
   MessageRequest,
   PageObjectId,
   WriteableElementName,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   byTestId,
   contractChat,
@@ -29,7 +29,7 @@ import {
   pause,
   slotted,
   textResponse,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 /** The point landmarks a layout reads host content against. */
 const LANDMARKS = [

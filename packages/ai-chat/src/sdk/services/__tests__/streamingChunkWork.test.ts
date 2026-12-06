@@ -13,18 +13,18 @@
  * chunk changed. Each case counts the fields projected and the messages compared for one chunk.
  */
 
-import { EventBus } from '../../events/EventBus';
-import { PublicStateService } from '../PublicStateService';
-import type { ServiceManager } from '../ServiceManager';
-import actions from '../../store/actions';
-import type { LocalMessageItem } from '../../../types/messaging/LocalMessageItem';
+import { EventBus } from '../../events/EventBus.js';
+import { PublicStateService } from '../PublicStateService.js';
+import type { ServiceManager } from '../ServiceManager.js';
+import actions from '../../store/actions.js';
+import type { LocalMessageItem } from '../../../types/messaging/LocalMessageItem.js';
 import {
   type Message,
   type MessageResponse,
   MessageResponseTypes,
   type TextItem,
-} from '../../../types/messaging/Messages';
-import { sdkTestStore } from '../../__tests__/helpers/store';
+} from '../../../types/messaging/Messages.js';
+import { sdkTestStore } from '../../__tests__/helpers/store.js';
 
 const LIVE = 'live';
 

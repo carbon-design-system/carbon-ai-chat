@@ -14,22 +14,22 @@ import { repeat } from 'lit/directives/repeat.js';
 import type CDSAIChatShell from '@carbon/ai-chat-components/es/components/aichat-shell/aichat-shell.js';
 import '@carbon/ai-chat-components/es/components/aichat-shell/index.js';
 import '@carbon/web-components/es/components/layer/index.js';
-import type NativePanels from '../panels/NativePanels';
-import '../panels/NativePanels';
-import type ChatInput from '../input/ChatInput';
-import '../input/ChatInput';
-import type HeaderView from '../header/chat-header';
-import '../header/chat-header';
-import type { HomeScreenProps } from '../homeScreen/home-screen';
-import '../homeScreen/home-screen';
-import '../launcher/launcher';
-import { PageObjectId } from '../../../testing/PageObjectId';
-import { WriteableElementName } from '../../../types/instance/WriteableElements';
+import type NativePanels from '../panels/NativePanels.js';
+import '../panels/NativePanels.js';
+import type ChatInput from '../input/ChatInput.js';
+import '../input/ChatInput.js';
+import type HeaderView from '../header/chat-header.js';
+import '../header/chat-header.js';
+import type { HomeScreenProps } from '../homeScreen/home-screen.js';
+import '../homeScreen/home-screen.js';
+import '../launcher/launcher.js';
+import { PageObjectId } from '../../../testing/PageObjectId.js';
+import { WriteableElementName } from '../../../types/instance/WriteableElements.js';
 import {
   getShellWriteableElements,
   type ShellWriteableElementsOptions,
-} from '../../utils/shellWriteableElements';
-import type { InputFunctions } from '../../utils/inputTypes';
+} from '../../utils/shellWriteableElements.js';
+import type { InputFunctions } from '../../utils/inputTypes.js';
 
 export interface ShellLayoutInputs {
   container: {

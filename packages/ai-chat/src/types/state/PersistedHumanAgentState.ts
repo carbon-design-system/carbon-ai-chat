@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { ResponseUserProfile } from '../messaging/Messages';
+import { ResponseUserProfile } from '../messaging/Messages.js';
 
 /**
  * The subset of HumanAgentState that is persisted to browser storage.

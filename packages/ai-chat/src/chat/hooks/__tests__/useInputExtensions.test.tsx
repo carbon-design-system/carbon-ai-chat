@@ -18,29 +18,29 @@ import { act, cleanup, render } from '@testing-library/react';
 import { ContextProvider } from '@lit/context';
 import { LitElement, nothing } from 'lit';
 import type { PromptLineElement } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/index.js';
-import { NativeInputConfigHarness } from '../../components/input/__tests__/helpers/NativeInputConfigHarness';
-import type ChatInput from '../../components/input/ChatInput';
-import { loadBuildCarbonExtensions } from '../../components/input/buildExtensionsLoader';
-import { useInputConfig } from '../useInputConfig';
-import { ChatContext } from '../../contexts/ChatContext';
-import { ChatMountState } from '../../services/chatMountState';
-import { AutocompleteContent } from '../../services/autocompleteContent';
-import type { ServiceManager } from '../../../sdk/services/ServiceManager';
-import type { InputProps } from '../../utils/inputTypes';
-import { createIntl } from '../../../sdk/utils/i18n';
-import { chatMountStateContext } from '../../../web-components/shared/chat-mount-state-context';
+import { NativeInputConfigHarness } from '../../components/input/__tests__/helpers/NativeInputConfigHarness.js';
+import type ChatInput from '../../components/input/ChatInput.js';
+import { loadBuildCarbonExtensions } from '../../components/input/buildExtensionsLoader.js';
+import { useInputConfig } from '../useInputConfig.js';
+import { ChatContext } from '../../contexts/ChatContext.js';
+import { ChatMountState } from '../../services/chatMountState.js';
+import { AutocompleteContent } from '../../services/autocompleteContent.js';
+import type { ServiceManager } from '../../../sdk/services/ServiceManager.js';
+import type { InputProps } from '../../utils/inputTypes.js';
+import { createIntl } from '../../../sdk/utils/i18n.js';
+import { chatMountStateContext } from '../../../web-components/shared/chat-mount-state-context.js';
 import type {
   InputConfig,
   StartersConfig,
   TriggerSuggestionConfig,
-} from '../../../types/config/InputConfig';
+} from '../../../types/config/InputConfig.js';
 import {
   makeConfigStore,
   setupAfterEach,
   setupBeforeEach,
-} from '../../__tests__/helpers/chat';
+} from '../../__tests__/helpers/chat.js';
 
-vi.mock('../useInputConfig', () => ({
+vi.mock('../useInputConfig.js', () => ({
   useInputConfig: vi.fn(),
 }));
 

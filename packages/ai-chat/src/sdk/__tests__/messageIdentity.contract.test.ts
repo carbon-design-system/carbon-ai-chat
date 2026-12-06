@@ -7,13 +7,17 @@
  *  @license
  */
 
-import { createChatSDK, type ChatSDKHandle, type ChatSDKState } from '../index';
-import { MessageState } from '../../types/config/MessagingConfig';
+import {
+  createChatSDK,
+  type ChatSDKHandle,
+  type ChatSDKState,
+} from '../index.js';
+import { MessageState } from '../../types/config/MessagingConfig.js';
 import {
   MessageResponseTypes,
   type MessageResponse,
   type TextItem,
-} from '../../types/messaging/Messages';
+} from '../../types/messaging/Messages.js';
 
 const FIXED_TIMESTAMP = 1700000000000;
 const handles = new Set<ChatSDKHandle>();

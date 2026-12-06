@@ -12,7 +12,7 @@ import { createOverflowHandler } from '@carbon/utilities';
 import {
   connectInputActionsMenu,
   connectInputActionsOverflow,
-} from '../inputActionsLayout';
+} from '../inputActionsLayout.js';
 
 vi.mock('@floating-ui/dom', () => ({
   autoUpdate: vi.fn(),

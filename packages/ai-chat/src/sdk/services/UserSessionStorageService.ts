@@ -12,12 +12,12 @@
  * navigates to a new page, the state of the window, thread and other UI state items will remain in tact.
  */
 
-import { VERSION } from '../utils/environmentVariables';
-import { PersistedState } from '../../types/state/PersistedState';
-import { IS_SESSION_STORAGE } from '../utils/browserUtils';
-import { consoleError } from '../utils/miscUtils';
-import mockStorage from './mockStorage';
-import { ServiceManager } from './ServiceManager';
+import { VERSION } from '../utils/environmentVariables.js';
+import { PersistedState } from '../../types/state/PersistedState.js';
+import { IS_SESSION_STORAGE } from '../utils/browserUtils.js';
+import { consoleError } from '../utils/miscUtils.js';
+import mockStorage from './mockStorage.js';
+import { ServiceManager } from './ServiceManager.js';
 
 // We use sessionStorage instead of localStorage to not have to have a public cookie policy that must be accepted in EU.
 let storage: Storage | undefined;

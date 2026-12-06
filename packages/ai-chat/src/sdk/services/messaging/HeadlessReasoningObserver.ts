@@ -7,9 +7,9 @@
  *  @license
  */
 
-import type { ServiceManager } from '../ServiceManager';
-import type { LocalMessageItem } from '../../../types/messaging/LocalMessageItem';
-import type { Message } from '../../../types/messaging/Messages';
+import type { ServiceManager } from '../ServiceManager.js';
+import type { LocalMessageItem } from '../../../types/messaging/LocalMessageItem.js';
+import type { Message } from '../../../types/messaging/Messages.js';
 
 export class HeadlessReasoningObserver {
   private sessions = new Map<

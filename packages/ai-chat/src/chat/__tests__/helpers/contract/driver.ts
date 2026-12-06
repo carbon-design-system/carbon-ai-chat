@@ -27,9 +27,9 @@ import {
   MessageRequest,
   PublicConfig,
   SendOptions,
-} from '../../../../aiChatEntry';
-import { FakeBackend, SentRequest, fakeBackend } from './backend';
-import { contractChat, contractSetup } from './mount';
+} from '../../../../aiChatEntry.js';
+import { FakeBackend, SentRequest, fakeBackend } from './backend.js';
+import { contractChat, contractSetup } from './mount.js';
 
 export interface ContractDriver extends EventHandlers {
   /** Names the driver in test titles. */

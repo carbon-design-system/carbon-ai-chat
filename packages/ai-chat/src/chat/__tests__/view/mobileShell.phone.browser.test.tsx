@@ -10,10 +10,10 @@
 import { act, waitFor } from '@testing-library/react';
 import { page, userEvent } from 'vitest/browser';
 
-import { MessageResponseTypes } from '../../../types/messaging/Messages';
-import type { ChatInstance } from '../../../types/instance/ChatInstance';
-import { PageObjectId } from '../../../testing/PageObjectId';
-import { contractSetup, getByTestId } from '../helpers/contract';
+import { MessageResponseTypes } from '../../../types/messaging/Messages.js';
+import type { ChatInstance } from '../../../types/instance/ChatInstance.js';
+import { PageObjectId } from '../../../testing/PageObjectId.js';
+import { contractSetup, getByTestId } from '../helpers/contract/index.js';
 import {
   deep,
   deepActive,
@@ -21,7 +21,7 @@ import {
   isVisible,
   mountPanelHost,
   type HostFramework,
-} from '../helpers/browserPanels';
+} from '../helpers/browserPanels.js';
 
 // The chat detects a phone once, from the user agent and screen size, when
 // it loads. This file runs in the phone browser instances, which load the

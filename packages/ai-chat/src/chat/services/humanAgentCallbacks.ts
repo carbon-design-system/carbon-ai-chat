@@ -7,11 +7,11 @@
  *  @license
  */
 
-import type { ChatMountState } from './chatMountState';
-import type { ServiceManager } from '../../sdk/services/ServiceManager';
-import type { FileUpload } from '../../types/state/AppState';
-import { openPrompt } from '../state';
-import { chatStore } from './attachChatView';
+import type { ChatMountState } from './chatMountState.js';
+import type { ServiceManager } from '../../sdk/services/ServiceManager.js';
+import type { FileUpload } from '../../types/state/AppState.js';
+import { openPrompt } from '../state/index.js';
+import { chatStore } from './attachChatView.js';
 
 export class HumanAgentCallbacks {
   private serviceManager: ServiceManager;

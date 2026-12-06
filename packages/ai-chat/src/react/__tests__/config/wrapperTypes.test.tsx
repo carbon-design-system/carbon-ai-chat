@@ -18,13 +18,13 @@
 
 import React, { type HTMLAttributes, type MouseEvent } from 'react';
 
-import { ChatContainer } from '../../ChatContainer';
+import { ChatContainer } from '../../ChatContainer.js';
 import {
   ChatCustomElement,
   ChatCustomElementProps,
-} from '../../ChatCustomElement';
-import { ChatContainerProps } from '../../../types/component/ChatContainer';
-import { ChatInstance } from '../../../types/instance/ChatInstance';
+} from '../../ChatCustomElement.js';
+import { ChatContainerProps } from '../../../types/component/ChatContainer.js';
+import { ChatInstance } from '../../../types/instance/ChatInstance.js';
 
 type Equals<A, B> =
   (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2

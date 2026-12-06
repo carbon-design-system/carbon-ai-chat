@@ -9,27 +9,27 @@
 
 import React from 'react';
 import { act, render, waitFor } from '@testing-library/react';
-import ChatShell from '../../chat/components/shell/ChatShell';
-import type ChatInput from '../../chat/components/input/ChatInput';
-import type { ChatMountState } from '../../chat/services/chatMountState';
-import { ChatContainer } from '../ChatContainer';
-import { ChatCustomElement } from '../ChatCustomElement';
-import * as resizeLifecycle from '../../chat/utils/resizeObserver';
-import * as mobileLifecycle from '../../chat/utils/mobileViewportLayout';
-import * as writablePresence from '../../chat/utils/writeableElementPresence';
-import * as selectedSubscriptions from '../../chat/utils/selectedSubscription';
-import * as styleInjection from '../../chat/utils/styleInjection';
-import { ShellLifecycle } from '../../chat/utils/shellLifecycle';
-import type { WindowOpenState } from '../../chat/services/windowOpenState';
-import type { ChatInstance } from '../../types/instance/ChatInstance';
-import type { ChatContainerProps } from '../../types/component/ChatContainer';
+import ChatShell from '../../chat/components/shell/ChatShell.js';
+import type ChatInput from '../../chat/components/input/ChatInput.js';
+import type { ChatMountState } from '../../chat/services/chatMountState.js';
+import { ChatContainer } from '../ChatContainer.js';
+import { ChatCustomElement } from '../ChatCustomElement.js';
+import * as resizeLifecycle from '../../chat/utils/resizeObserver.js';
+import * as mobileLifecycle from '../../chat/utils/mobileViewportLayout.js';
+import * as writablePresence from '../../chat/utils/writeableElementPresence.js';
+import * as selectedSubscriptions from '../../chat/utils/selectedSubscription.js';
+import * as styleInjection from '../../chat/utils/styleInjection.js';
+import { ShellLifecycle } from '../../chat/utils/shellLifecycle.js';
+import type { WindowOpenState } from '../../chat/services/windowOpenState.js';
+import type { ChatInstance } from '../../types/instance/ChatInstance.js';
+import type { ChatContainerProps } from '../../types/component/ChatContainer.js';
 import {
   createBaseConfig,
   setupAfterEach,
   setupBeforeEach,
-} from '../../chat/__tests__/helpers/chat';
-import { untilCalled } from '../../chat/__tests__/helpers/waits';
-import { viewActions } from '../../chat/state';
+} from '../../chat/__tests__/helpers/chat.js';
+import { untilCalled } from '../../chat/__tests__/helpers/waits.js';
+import { viewActions } from '../../chat/state/index.js';
 
 const restoreWindow: (() => void)[] = [];
 

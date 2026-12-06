@@ -7,10 +7,10 @@
  *  @license
  */
 
-import type { ChatSDKConfig, ChatSDKHandlers } from '../index';
-import { CancellationReason } from '../../types/config/MessagingConfig';
-import { BusEventType } from '../../types/events/eventBusTypes';
-import { withSDK } from './helpers/publicContract';
+import type { ChatSDKConfig, ChatSDKHandlers } from '../index.js';
+import { CancellationReason } from '../../types/config/MessagingConfig.js';
+import { BusEventType } from '../../types/events/eventBusTypes.js';
+import { withSDK } from './helpers/publicContract.js';
 
 type Send = NonNullable<
   NonNullable<ChatSDKConfig['messaging']>['customSendMessage']

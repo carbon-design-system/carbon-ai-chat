@@ -14,7 +14,7 @@ import {
   PageObjectId,
   type ChatContainerProps,
   type OnErrorData,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   allByRole,
   byRole,
@@ -28,7 +28,7 @@ import {
   shownText,
   textResponse,
   typeText,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 function liveRegions(node: Node = document.documentElement): Element[] {
   if (!(node instanceof Element)) {

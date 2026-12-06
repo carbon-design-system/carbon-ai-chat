@@ -16,26 +16,26 @@ import type { Editor, JSONContent } from '@tiptap/core';
 import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
 import cloneDeep from 'lodash-es/cloneDeep.js';
 
-import { assertNoInFlightUpload } from './messaging/assertNoInFlightUpload';
-import actions from '../store/actions';
+import { assertNoInFlightUpload } from './messaging/assertNoInFlightUpload.js';
+import actions from '../store/actions.js';
 import {
   selectInputState,
   selectIsInputToHumanAgent,
-} from '../store/selectors';
-import { PendingUploadStatus } from '../../types/state/InputState';
-import { StructuredData } from '../../types/messaging/Messages';
-import { consoleError, consoleWarn } from '../utils/miscUtils';
+} from '../store/selectors.js';
+import { PendingUploadStatus } from '../../types/state/InputState.js';
+import { StructuredData } from '../../types/messaging/Messages.js';
+import { consoleError, consoleWarn } from '../utils/miscUtils.js';
 import {
   validateFileSelection,
   type FileUploadValidationConfig,
-} from '../utils/fileUploadValidation';
+} from '../utils/fileUploadValidation.js';
 import {
   FileStatusValue,
   type FileUpload,
-} from '../../types/config/ServiceDeskConfig';
-import { isPlainTextDoc, literalTextToDoc } from '../utils/inputContent';
-import type { ServiceManager } from './ServiceManager';
-import { CancellationReason } from '../../types/config/MessagingConfig';
+} from '../../types/config/ServiceDeskConfig.js';
+import { isPlainTextDoc, literalTextToDoc } from '../utils/inputContent.js';
+import type { ServiceManager } from './ServiceManager.js';
+import { CancellationReason } from '../../types/config/MessagingConfig.js';
 
 /**
  * Module-scoped flag so the deprecation warning for `updateRawValue` is

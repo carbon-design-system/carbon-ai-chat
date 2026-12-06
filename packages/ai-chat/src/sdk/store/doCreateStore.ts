@@ -8,31 +8,31 @@
  */
 
 import cloneDeep from 'lodash-es/cloneDeep.js';
-import { ServiceManager } from '../services/ServiceManager';
+import { ServiceManager } from '../services/ServiceManager.js';
 import {
   ConversationAppConfig,
   ConversationConfig,
   ConversationState,
-} from '../../types/state/ConversationState';
-import { PersistedState } from '../../types/state/PersistedState';
-import { LanguagePack } from '../../types/config/LanguagePack';
-import { DeepPartial } from '../../types/utilities/DeepPartial';
-import { reduceWithMessageOwnership } from './reducers';
-import { AppStore, createStoreFromReduction } from './appStore';
-import { enableMessageOwnership } from './messageOwnership';
-import { copyConfig } from '../utils/copyConfig';
+} from '../../types/state/ConversationState.js';
+import { PersistedState } from '../../types/state/PersistedState.js';
+import { LanguagePack } from '../../types/config/LanguagePack.js';
+import { DeepPartial } from '../../types/utilities/DeepPartial.js';
+import { reduceWithMessageOwnership } from './reducers.js';
+import { AppStore, createStoreFromReduction } from './appStore.js';
+import { enableMessageOwnership } from './messageOwnership.js';
+import { copyConfig } from '../utils/copyConfig.js';
 import {
   DEFAULT_INPUT_STATE,
   DEFAULT_MESSAGE_STATE,
   DEFAULT_PERSISTED_TO_BROWSER,
   DEFAULT_HUMAN_AGENT_STATE,
-} from './reducerUtils';
-import { enLanguagePack } from '../../types/config/LanguagePack';
-import { fromPersistableState } from './persistenceUtils';
+} from './reducerUtils.js';
+import { enLanguagePack } from '../../types/config/LanguagePack.js';
+import { fromPersistableState } from './persistenceUtils.js';
 import {
   humanAgentStateConfig,
   pickHumanAgentState,
-} from './humanAgentStatePersistence';
+} from './humanAgentStatePersistence.js';
 
 /**
  * Builds the active language pack: the `enLanguagePack` defaults overlaid with

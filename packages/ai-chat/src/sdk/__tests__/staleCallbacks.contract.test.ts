@@ -7,18 +7,18 @@
  *  @license
  */
 
-import type { ChatSDKHandlers } from '../index';
+import type { ChatSDKHandlers } from '../index.js';
 import {
   BusEventType,
   type BusEventReceive,
   type BusEventUserDefinedResponse,
-} from '../../types/events/eventBusTypes';
-import { MessageState } from '../../types/config/MessagingConfig';
+} from '../../types/events/eventBusTypes.js';
+import { MessageState } from '../../types/config/MessagingConfig.js';
 import {
   textResponse,
   userDefinedResponse,
   withSDK,
-} from './helpers/publicContract';
+} from './helpers/publicContract.js';
 
 const schedule = globalThis.setTimeout.bind(globalThis);
 const cancel = globalThis.clearTimeout.bind(globalThis);

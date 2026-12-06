@@ -13,25 +13,25 @@ import ChatButton, {
   CHAT_BUTTON_SIZE,
 } from '@carbon/ai-chat-components/es/react/chat-button.js';
 
-import { HasServiceManager } from '../../../hocs/withServiceManager';
-import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem';
+import { HasServiceManager } from '../../../hocs/withServiceManager.js';
+import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem.js';
 import {
   createMessageRequestForChoice,
   findSelectedChoiceIndex,
   getOptionType,
   resolveChoiceText,
-} from '../../../../sdk/utils/messageUtils';
-import SelectComponent from './SelectComponent';
+} from '../../../../sdk/utils/messageUtils.js';
+import SelectComponent from './SelectComponent.js';
 import {
   Message,
   MessageRequest,
   OptionItem,
   SingleOption,
-} from '../../../../types/messaging/Messages';
-import { MessageSendSource } from '../../../../types/events/eventBusTypes';
-import { TextBlock } from '../../../components/helpers/TextBlock/TextBlock';
-import { consoleError } from '../../../../sdk/utils/miscUtils';
-import { useMessageItemFlags } from '../../../hooks/useMessageItemFlags';
+} from '../../../../types/messaging/Messages.js';
+import { MessageSendSource } from '../../../../types/events/eventBusTypes.js';
+import { TextBlock } from '../../../components/helpers/TextBlock/TextBlock.js';
+import { consoleError } from '../../../../sdk/utils/miscUtils.js';
+import { useMessageItemFlags } from '../../../hooks/useMessageItemFlags.js';
 
 interface OnChangeData<ItemType> {
   selectedItem: ItemType | null;

@@ -188,7 +188,7 @@ interface BusEvent (src/types/events/eventBusTypes.ts)
   type: BusEventType
 
 interface BusEventSend (src/types/events/eventBusTypes.ts)
-  data: MessageRequest<import("../messaging/Messages").MessageInput>
+  data: MessageRequest<import("../messaging/Messages.js").MessageInput>
   source: MessageSendSource
   type: BusEventType.SEND
 
@@ -264,13 +264,13 @@ interface ChatSDKErrorData (src/types/config/ChatSDKErrorData.ts)
 
 interface ChatSDKHandle (src/sdk/handle.ts)
   destroy: () => void
-  messaging: import(".").ChatSDKInstanceMessaging
-  off: (handlers: import(".").ChatSDKHandlers) => ChatSDKHandle
-  on: (handlers: import(".").ChatSDKHandlers) => ChatSDKHandle
-  once: (handlers: import(".").ChatSDKHandlers) => ChatSDKHandle
+  messaging: import("./index.js").ChatSDKInstanceMessaging
+  off: (handlers: import("./index.js").ChatSDKHandlers) => ChatSDKHandle
+  on: (handlers: import("./index.js").ChatSDKHandlers) => ChatSDKHandle
+  once: (handlers: import("./index.js").ChatSDKHandlers) => ChatSDKHandle
   release: () => void
-  serviceDesk: import("../types/instance/ChatInstanceServiceDeskActions").ChatInstanceServiceDeskActions
-  state: import(".").ChatSDKStateAccess<import(".").ChatSDKState>
+  serviceDesk: import("../types/instance/ChatInstanceServiceDeskActions.js").ChatInstanceServiceDeskActions
+  state: import("./index.js").ChatSDKStateAccess<import("./index.js").ChatSDKState>
   updateConfig: (next: ChatSDKConfig) => Promise<void>
 
 interface ChatSDKInstance (src/types/instance/ChatSDKInstance.ts)
@@ -279,7 +279,7 @@ interface ChatSDKInstance (src/types/instance/ChatSDKInstance.ts)
   on: (handlers: ChatSDKHandlers) => ChatSDKInstance
   once: (handlers: ChatSDKHandlers) => ChatSDKInstance
   serviceDesk: ChatInstanceServiceDeskActions
-  state: ChatSDKStateAccess<import("./ChatSDKState").ChatSDKState>
+  state: ChatSDKStateAccess<import("./ChatSDKState.js").ChatSDKState>
 
 interface ChatSDKInstanceMessaging (src/types/config/ChatSDKInstanceMessaging.ts)
   addFile: (file: File) => Promise<{ id: string; }>
@@ -456,7 +456,7 @@ interface GridItem (src/types/messaging/Messages.ts)
   vertical_alignment?: VerticalCellAlignment
 
 interface HistoryItem (src/types/messaging/History.ts)
-  message: MessageRequest<import("./Messages").MessageInput> | MessageResponse<Array<import("./Messages").GenericItem<Record<string, unknown>>>>
+  message: MessageRequest<import("./Messages.js").MessageInput> | MessageResponse<Array<import("./Messages.js").GenericItem<Record<string, unknown>>>>
   time: string
 
 interface IFrameItem (src/types/messaging/Messages.ts)

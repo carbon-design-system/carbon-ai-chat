@@ -7,23 +7,26 @@
  *  @license
  */
 
-import { isTestPath } from '../../../../tests/architecture/helpers/isTestPath';
+import { isTestPath } from '../../../../tests/architecture/helpers/isTestPath.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import React, { type ReactElement } from 'react';
 import { act, render } from '@testing-library/react';
 
-import { useSelector } from '../../hooks/useSelector';
+import { useSelector } from '../../hooks/useSelector.js';
 import {
   applyBootConfig,
   applyConfigUpdate,
   createAppliedConfig,
-} from '../appConfigUpdates';
-import { mergePublicConfig } from '../chatBoot';
-import type { ServiceManager } from '../../../sdk/services/ServiceManager';
-import type { PublicConfig } from '../../../types/config/PublicConfig';
-import type { AppState } from '../../../types/state/AppState';
-import { makeConfigStore, TestChatContext } from '../../__tests__/helpers/chat';
+} from '../appConfigUpdates.js';
+import { mergePublicConfig } from '../chatBoot.js';
+import type { ServiceManager } from '../../../sdk/services/ServiceManager.js';
+import type { PublicConfig } from '../../../types/config/PublicConfig.js';
+import type { AppState } from '../../../types/state/AppState.js';
+import {
+  makeConfigStore,
+  TestChatContext,
+} from '../../__tests__/helpers/chat.js';
 
 function sourceFiles(dir: string): string[] {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {

@@ -18,7 +18,7 @@ import {
   type MessageRequest,
   type OnErrorData,
   type PublicConfig,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   advance,
   click,
@@ -35,7 +35,7 @@ import {
   textItem,
   typeText,
   type FakeDesk,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 // Kept from before any test fakes timers, so a bounded wait stays real.
 const schedule = globalThis.setTimeout.bind(globalThis);

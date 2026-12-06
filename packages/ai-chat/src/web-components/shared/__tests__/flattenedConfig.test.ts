@@ -7,8 +7,8 @@
  *  @license
  */
 
-import '../../cds-aichat-container';
-import '../../cds-aichat-custom-element';
+import '../../cds-aichat-container/index.js';
+import '../../cds-aichat-custom-element/index.js';
 
 describe.each(['cds-aichat-container', 'cds-aichat-custom-element'])(
   '%s flattened PublicConfig surface',

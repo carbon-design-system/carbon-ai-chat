@@ -13,13 +13,13 @@ import {
   BusEventStateChange,
   BusEventType,
   MessageState,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   describeShared,
   finishSend,
   startSend,
   upsertText,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 // @covers instance.messaging.upsertMessage state.status
 describeShared('upsertMessage and status', (makeDriver) => {

@@ -11,19 +11,19 @@ import React from 'react';
 import { act, render, waitFor } from '@testing-library/react';
 import { deepQuerySelector } from '@carbon/ai-chat-components/es/globals/utils/dom-utils.js';
 import Edit from '@carbon/icons-react/es/Edit';
-import ChatInput from '../../chat/components/input/ChatInput';
-import { ChatContainer } from '../ChatContainer';
-import { ChatCustomElement } from '../ChatCustomElement';
-import { bootModuleLoader } from '../../web-components/cds-aichat-container/cds-aichat-container';
-import type { ChatContainerProps } from '../../types/component/ChatContainer';
-import type { ChatInstance } from '../../types/instance/ChatInstance';
-import { OnErrorType } from '../../types/config/ErrorConfig';
+import ChatInput from '../../chat/components/input/ChatInput.js';
+import { ChatContainer } from '../ChatContainer.js';
+import { ChatCustomElement } from '../ChatCustomElement.js';
+import { bootModuleLoader } from '../../web-components/cds-aichat-container/cds-aichat-container.js';
+import type { ChatContainerProps } from '../../types/component/ChatContainer.js';
+import type { ChatInstance } from '../../types/instance/ChatInstance.js';
+import { OnErrorType } from '../../types/config/ErrorConfig.js';
 import {
   createBaseConfig,
   setupAfterEach,
   setupBeforeEach,
-} from '../../chat/__tests__/helpers/chat';
-import { chatStore } from '../../chat/services/attachChatView';
+} from '../../chat/__tests__/helpers/chat.js';
+import { chatStore } from '../../chat/services/attachChatView.js';
 
 const wrappers = [
   ['ChatContainer', ChatContainer],

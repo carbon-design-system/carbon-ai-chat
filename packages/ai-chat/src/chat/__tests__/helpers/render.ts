@@ -11,15 +11,15 @@ import React from 'react';
 import { cleanup, render, waitFor, act } from '@testing-library/react';
 // Production defers this module for SSR. Load it here so cold Jest transforms
 // finish before tests start timing mount readiness.
-import '../../ChatAppEntry';
-import { ChatContainer } from '../../../react/ChatContainer';
-import type { PublicConfig } from '../../../types/config/PublicConfig';
-import type { ChatInstance } from '../../../types/instance/ChatInstance';
-import type { AppStore } from '../../../sdk/store/appStore';
-import type { AppState } from '../../../types/state/AppState';
-import type { ServiceManager } from '../../../sdk/services/ServiceManager';
-import { MessageResponseTypes } from '../../../types/messaging/Messages';
-import { chatStore } from '../../services/attachChatView';
+import '../../ChatAppEntry.js';
+import { ChatContainer } from '../../../react/ChatContainer.js';
+import type { PublicConfig } from '../../../types/config/PublicConfig.js';
+import type { ChatInstance } from '../../../types/instance/ChatInstance.js';
+import type { AppStore } from '../../../sdk/store/appStore.js';
+import type { AppState } from '../../../types/state/AppState.js';
+import type { ServiceManager } from '../../../sdk/services/ServiceManager.js';
+import { MessageResponseTypes } from '../../../types/messaging/Messages.js';
+import { chatStore } from '../../services/attachChatView.js';
 
 /**
  * Adds a message holding one `user_defined` item, so a host's

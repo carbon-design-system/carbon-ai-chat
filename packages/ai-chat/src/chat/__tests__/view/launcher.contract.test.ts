@@ -19,7 +19,7 @@ import {
   PublicConfig,
   ViewChangeReason,
   ViewType,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   byTestId,
   changeView,
@@ -31,7 +31,7 @@ import {
   pause,
   recordEvents,
   showUnread,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 const VIEW_EVENTS = [BusEventType.VIEW_PRE_CHANGE, BusEventType.VIEW_CHANGE];
 

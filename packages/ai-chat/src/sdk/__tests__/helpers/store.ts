@@ -7,15 +7,18 @@
  *  @license
  */
 
-import type { ServiceManager } from '../../services/ServiceManager';
-import { PublicStateService } from '../../services/PublicStateService';
-import { EventBus } from '../../events/EventBus';
-import { createStoreFromReduction, type AppStore } from '../../store/appStore';
-import { createInitialState } from '../../store/doCreateStore';
-import { enableMessageOwnership } from '../../store/messageOwnership';
-import { reduceWithMessageOwnership } from '../../store/reducers';
-import type { ConversationState } from '../../../types/state/AppState';
-import { mockCustomSendMessage } from './config';
+import type { ServiceManager } from '../../services/ServiceManager.js';
+import { PublicStateService } from '../../services/PublicStateService.js';
+import { EventBus } from '../../events/EventBus.js';
+import {
+  createStoreFromReduction,
+  type AppStore,
+} from '../../store/appStore.js';
+import { createInitialState } from '../../store/doCreateStore.js';
+import { enableMessageOwnership } from '../../store/messageOwnership.js';
+import { reduceWithMessageOwnership } from '../../store/reducers.js';
+import type { ConversationState } from '../../../types/state/AppState.js';
+import { mockCustomSendMessage } from './config.js';
 
 /**
  * Builds the conversation store the SDK boots with, without the prebuilt

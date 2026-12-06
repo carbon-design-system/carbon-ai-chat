@@ -19,13 +19,13 @@ import type { ToolbarAction } from '@carbon/ai-chat-components/es/react/toolbar.
 import {
   MinimizeButtonIconType,
   type HeaderConfig,
-} from '../../../types/config/HeaderConfig';
+} from '../../../types/config/HeaderConfig.js';
 import {
   BusEventType,
   HeaderMenuClickType,
   type BusEventHeaderMenuClick,
-} from '../../../types/events/eventBusTypes';
-import { PageObjectId } from '../../../testing/PageObjectId';
+} from '../../../types/events/eventBusTypes.js';
+import { PageObjectId } from '../../../testing/PageObjectId.js';
 
 interface HeaderProps {
   onClose: () => void;

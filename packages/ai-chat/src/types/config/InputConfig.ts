@@ -22,7 +22,7 @@ import type {
   SuggestionItem as _SuggestionItem,
   CustomListProps as _CustomListProps,
 } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/index.js';
-import type { ToolbarAction } from './HeaderConfig';
+import type { ToolbarAction } from './HeaderConfig.js';
 
 /**
  * Fields shared by every Carbon suggestion config (mention, command,

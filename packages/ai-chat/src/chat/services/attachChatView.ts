@@ -9,19 +9,19 @@
 
 import isEqual from 'lodash-es/isEqual.js';
 
-import type { ServiceManager } from '../../sdk/services/ServiceManager';
-import type { AppStore } from '../../sdk/store/appStore';
-import { loadSavedSession } from '../../sdk/store/doCreateStore';
-import { toPersistableState } from '../../sdk/store/persistenceUtils';
-import type { PublicConfig } from '../../types/config/PublicConfig';
-import type { AppState } from '../../types/state/AppState';
-import type { DerivedConfig } from '../../types/state/AppConfig';
+import type { ServiceManager } from '../../sdk/services/ServiceManager.js';
+import type { AppStore } from '../../sdk/store/appStore.js';
+import { loadSavedSession } from '../../sdk/store/doCreateStore.js';
+import { toPersistableState } from '../../sdk/store/persistenceUtils.js';
+import type { PublicConfig } from '../../types/config/PublicConfig.js';
+import type { AppState } from '../../types/state/AppState.js';
+import type { DerivedConfig } from '../../types/state/AppConfig.js';
 import {
   attachViewState,
   closePrompt,
   joinPersistedState,
   viewHalfOf,
-} from '../state';
+} from '../state/index.js';
 
 /**
  * The prebuilt chat's store: the conversation partition plus the view

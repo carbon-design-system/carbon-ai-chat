@@ -14,7 +14,7 @@ import {
   PageObjectId,
   type CustomListProps,
   type OnErrorData,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   allByRole,
   byRole,
@@ -23,7 +23,7 @@ import {
   contractSetup,
   getByTestId,
   shownText,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 const BORROWED = 'The borrowed autocomplete control';
 const DISMISS = 'Dismiss the replacement list';

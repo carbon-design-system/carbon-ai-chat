@@ -17,7 +17,7 @@ import {
   partialText,
   textItem,
   textResponse,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 function politeRegions(root: ParentNode = document): HTMLElement[] {
   return Array.from(root.querySelectorAll<HTMLElement>('*')).flatMap((node) => [

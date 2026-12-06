@@ -13,7 +13,7 @@ import {
   MessageState,
   ViewType,
   type PersistableState,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   contractChat,
   contractSetup,
@@ -24,7 +24,7 @@ import {
   responseOf,
   textItem,
   typeText,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 describe('public saved-state callback recovery', () => {
   contractSetup();

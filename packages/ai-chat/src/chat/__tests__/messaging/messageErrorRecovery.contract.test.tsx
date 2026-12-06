@@ -14,7 +14,7 @@ import {
   OnErrorType,
   type GenericItem,
   type OnErrorData,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   addChunk,
   completeText,
@@ -25,7 +25,7 @@ import {
   partialText,
   responseOf,
   textItem,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 const optionWithoutChoices = (): GenericItem =>
   ({ response_type: MessageResponseTypes.OPTION }) as GenericItem;

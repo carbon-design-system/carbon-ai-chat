@@ -10,8 +10,8 @@
 import type { MockInstance } from 'vitest';
 import { act } from '@testing-library/react';
 
-import { ChatInstance } from '../../../aiChatEntry';
-import { contractSetup, openChat } from '../helpers/contract';
+import { ChatInstance } from '../../../aiChatEntry.js';
+import { contractSetup, openChat } from '../helpers/contract/index.js';
 
 async function updateRawValue(
   instance: ChatInstance,

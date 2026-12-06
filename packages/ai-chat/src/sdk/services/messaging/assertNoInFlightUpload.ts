@@ -7,8 +7,8 @@
  *  @license
  */
 
-import { selectHasInFlightUpload } from '../../store/selectors';
-import type { ConversationState } from '../../../types/state/ConversationState';
+import { selectHasInFlightUpload } from '../../store/selectors.js';
+import type { ConversationState } from '../../../types/state/ConversationState.js';
 
 function assertNoInFlightUpload(state: ConversationState) {
   if (selectHasInFlightUpload(state)) {

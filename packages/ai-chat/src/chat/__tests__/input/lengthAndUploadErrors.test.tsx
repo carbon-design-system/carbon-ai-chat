@@ -14,7 +14,7 @@ import {
   PageObjectId,
   PublicConfig,
   StructuredData,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   byRole,
   click,
@@ -26,7 +26,7 @@ import {
   openElement,
   pickFiles,
   typeText,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 const REASON = 'The test upload was rejected.';
 const RECOVERY = 'Remove the attachment and try again.';

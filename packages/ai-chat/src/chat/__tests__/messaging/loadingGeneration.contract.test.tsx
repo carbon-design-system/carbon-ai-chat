@@ -8,14 +8,14 @@
  */
 
 import { act } from '@testing-library/react';
-import { type MessageRequest } from '../../../aiChatEntry';
+import { type MessageRequest } from '../../../aiChatEntry.js';
 import {
   advance,
   contractChat,
   contractSetup,
   deferred,
   textResponse,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 const schedule = globalThis.setTimeout.bind(globalThis);
 const cancel = globalThis.clearTimeout.bind(globalThis);

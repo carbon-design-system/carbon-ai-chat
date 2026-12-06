@@ -11,14 +11,14 @@ import type { Editor, JSONContent } from '@tiptap/core';
 import type {
   MessagePresentationPort,
   PortAnnouncement,
-} from './messaging/presentationPort';
-import type { AutoScrollOptions } from '../../types/utilities/HasDoAutoScroll';
-import type { ViewState, ViewType } from '../../types/instance/apiTypes';
+} from './messaging/presentationPort.js';
+import type { AutoScrollOptions } from '../../types/utilities/HasDoAutoScroll.js';
+import type { ViewState, ViewType } from '../../types/instance/apiTypes.js';
 import type {
   MainWindowCloseReason,
   MainWindowOpenReason,
   ViewChangeReason,
-} from '../../types/events/eventBusTypes';
+} from '../../types/events/eventBusTypes.js';
 
 /**
  * The view work the human-agent service asks for. Each member is a call site

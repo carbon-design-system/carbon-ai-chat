@@ -15,15 +15,19 @@
 
 import { page } from 'vitest/browser';
 
-import { ChatInstance, PageObjectId, PublicConfig } from '../../../aiChatEntry';
+import {
+  ChatInstance,
+  PageObjectId,
+  PublicConfig,
+} from '../../../aiChatEntry.js';
 import {
   byTestId,
   contractChat,
   contractElement,
   contractSetup,
   fakeBackend,
-} from './contract';
-import { isVisible } from './browserPanels';
+} from './contract/index.js';
+import { isVisible } from './browserPanels.js';
 
 export { isVisible };
 

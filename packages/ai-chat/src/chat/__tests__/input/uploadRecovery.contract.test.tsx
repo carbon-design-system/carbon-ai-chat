@@ -8,7 +8,7 @@
  */
 
 import { act, waitFor } from '@testing-library/react';
-import { PageObjectId, type StructuredData } from '../../../aiChatEntry';
+import { PageObjectId, type StructuredData } from '../../../aiChatEntry.js';
 import {
   byRole,
   click,
@@ -19,7 +19,7 @@ import {
   isDisabled,
   pickFiles,
   shownText,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 function uploaded(name: string): StructuredData {
   return {

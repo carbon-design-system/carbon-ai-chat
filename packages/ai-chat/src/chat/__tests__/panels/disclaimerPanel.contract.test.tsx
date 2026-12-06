@@ -12,7 +12,7 @@ import {
   CarbonTheme,
   PageObjectId,
   type ChatContainerProps,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   allByRole,
   byRole,
@@ -24,7 +24,7 @@ import {
   isDisabled,
   shownText,
   type ContractMount,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 const PANEL_NAME = 'Owned disclaimer panel';
 const NOTE_NAME = 'Owned terms note';

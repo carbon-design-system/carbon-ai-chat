@@ -15,7 +15,7 @@
 
 import React from 'react';
 
-import { HasClassName } from '../../../../types/utilities/HasClassName';
+import { HasClassName } from '../../../../types/utilities/HasClassName.js';
 
 interface WriteableElementProps extends HasClassName {
   /**

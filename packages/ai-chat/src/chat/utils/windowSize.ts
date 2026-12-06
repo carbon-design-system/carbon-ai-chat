@@ -7,7 +7,7 @@
  *  @license
  */
 
-import type { Dimension } from '../../types/utilities/Dimension';
+import type { Dimension } from '../../types/utilities/Dimension.js';
 
 export function getWindowSize(
   target: Window | undefined = globalThis.window

@@ -17,7 +17,7 @@ import {
   MessageRequest,
   MessageSendSource,
   ViewType,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   contractChat,
   contractSetup,
@@ -28,7 +28,7 @@ import {
   recordEvents,
   startSend,
   textResponse,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 /** Opens the main window, the way a host's own button would. */
 async function openMainWindow(instance: ChatInstance): Promise<void> {

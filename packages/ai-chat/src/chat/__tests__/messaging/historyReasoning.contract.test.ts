@@ -17,8 +17,8 @@ import {
   MessageResponse,
   MessageResponseTypes,
   MessageState,
-} from '../../../aiChatEntry';
-import { contractChat, contractSetup } from '../helpers/contract';
+} from '../../../aiChatEntry.js';
+import { contractChat, contractSetup } from '../helpers/contract/index.js';
 
 const ID = 'history-reasoning';
 const TIME = '2026-11-02T12:00:00.000Z';

@@ -7,11 +7,11 @@
  *  @license
  */
 
-import { ScrollElementIntoViewFunction } from './MessagesComponent';
-import { HasServiceManager } from '../hocs/withServiceManager';
-import { HasDisplayOverride } from '../../types/utilities/HasDisplayOverride';
-import { LocalMessageItem } from '../../types/messaging/LocalMessageItem';
-import { Message } from '../../types/messaging/Messages';
+import { ScrollElementIntoViewFunction } from './MessagesComponent.js';
+import { HasServiceManager } from '../hocs/withServiceManager.js';
+import { HasDisplayOverride } from '../../types/utilities/HasDisplayOverride.js';
+import { LocalMessageItem } from '../../types/messaging/LocalMessageItem.js';
+import { Message } from '../../types/messaging/Messages.js';
 
 interface MessageContextValues extends HasServiceManager, HasDisplayOverride {
   originalMessage: Message;

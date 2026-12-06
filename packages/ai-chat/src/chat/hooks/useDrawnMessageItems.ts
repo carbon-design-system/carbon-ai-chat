@@ -9,18 +9,18 @@
 
 import { useCallback, useRef } from 'react';
 
-import type { ChatSDKMessageItem } from '../../types/instance/ChatSDKState';
-import type { LocalMessageItem } from '../../types/messaging/LocalMessageItem';
-import type { Message } from '../../types/messaging/Messages';
-import type { AppState } from '../../types/state/AppState';
+import type { ChatSDKMessageItem } from '../../types/instance/ChatSDKState.js';
+import type { LocalMessageItem } from '../../types/messaging/LocalMessageItem.js';
+import type { Message } from '../../types/messaging/Messages.js';
+import type { AppState } from '../../types/state/AppState.js';
 import {
   type NestedList,
   messageItemByID,
   nestedMessageItems,
-} from '../utils/drawnMessageItems';
-import { usePublicChatState } from './usePublicChatState';
-import { useSelector } from './useSelector';
-import { useServiceManager } from './useServiceManager';
+} from '../utils/drawnMessageItems.js';
+import { usePublicChatState } from './usePublicChatState.js';
+import { useSelector } from './useSelector.js';
+import { useServiceManager } from './useServiceManager.js';
 
 /**
  * One item the message list draws: its entry in `instance.state.messageItems`, and the chat's own

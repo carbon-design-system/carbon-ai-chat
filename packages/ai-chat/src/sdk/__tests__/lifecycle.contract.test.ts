@@ -11,10 +11,10 @@ import {
   createChatSDK,
   type ChatSDKConfig,
   type ChatSDKHandle,
-} from '../index';
-import { MessageState } from '../../types/config/MessagingConfig';
-import { BusEventType } from '../../types/events/eventBusTypes';
-import { textResponse } from './helpers/publicContract';
+} from '../index.js';
+import { MessageState } from '../../types/config/MessagingConfig.js';
+import { BusEventType } from '../../types/events/eventBusTypes.js';
+import { textResponse } from './helpers/publicContract.js';
 
 type Transport = NonNullable<
   NonNullable<ChatSDKConfig['messaging']>['customSendMessage']

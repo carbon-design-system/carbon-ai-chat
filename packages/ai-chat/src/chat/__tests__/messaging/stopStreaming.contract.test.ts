@@ -25,7 +25,7 @@ import {
   OnErrorType,
   PageObjectId,
   PublicConfig,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   SEND_ERROR_MESSAGE,
   addChunk,
@@ -53,7 +53,7 @@ import {
   textResponse,
   textsOf,
   type StartedSend,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 /** Swallows a value: an expected rejection, or an `onError` call. */
 const ignore = (): void => undefined;

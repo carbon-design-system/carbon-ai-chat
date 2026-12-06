@@ -7,7 +7,7 @@
  *  @license
  */
 
-import type { ChatShortcutConfig } from '../../types/config/ShortcutConfig';
+import type { ChatShortcutConfig } from '../../types/config/ShortcutConfig.js';
 
 /**
  * Checks if a keyboard event matches the given shortcut configuration.

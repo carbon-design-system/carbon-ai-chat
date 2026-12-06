@@ -7,21 +7,21 @@
  *  @license
  */
 
-import type { ChatSDKErrorData, ChatSDKState } from '../index';
-import { OnErrorType } from '../../types/config/ErrorConfig';
-import { MessageState } from '../../types/config/MessagingConfig';
+import type { ChatSDKErrorData, ChatSDKState } from '../index.js';
+import { OnErrorType } from '../../types/config/ErrorConfig.js';
+import { MessageState } from '../../types/config/MessagingConfig.js';
 import {
   ButtonItemType,
   MessageResponseTypes,
   type GenericItem,
   type MessageResponse,
   type TextItem,
-} from '../../types/messaging/Messages';
+} from '../../types/messaging/Messages.js';
 import {
   FIXED_TIMESTAMP,
   textResponse,
   withSDK,
-} from './helpers/publicContract';
+} from './helpers/publicContract.js';
 
 function response(id: string, generic: GenericItem[]): MessageResponse {
   return { id, history: { timestamp: FIXED_TIMESTAMP }, output: { generic } };

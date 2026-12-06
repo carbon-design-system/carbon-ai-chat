@@ -8,7 +8,7 @@
  */
 
 import type { JSONContent } from '@tiptap/core';
-import { mirrorInputValue, sendInputValue } from '../inputValueSync';
+import { mirrorInputValue, sendInputValue } from '../inputValueSync.js';
 
 function sendFixture() {
   const promptLine = {

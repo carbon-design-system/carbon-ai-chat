@@ -14,7 +14,7 @@ import {
   MessageResponseTypes,
   type ChatInstance,
   type GenericItem,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   byRole,
   click,
@@ -28,7 +28,7 @@ import {
   isShownWithin,
   pause,
   responseOf,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 const CANCEL_REQUEST = 'Cancel the owned agent request';
 

@@ -12,12 +12,12 @@ import {
   type ChatSDKConfig,
   type ChatSDKHandle,
   type ChatSDKState,
-} from '../../index';
+} from '../../index.js';
 import {
   MessageResponseTypes,
   type MessageResponse,
   type TextItem,
-} from '../../../types/messaging/Messages';
+} from '../../../types/messaging/Messages.js';
 
 export const FIXED_TIMESTAMP = 1700000000000;
 let namespaceSequence = 0;

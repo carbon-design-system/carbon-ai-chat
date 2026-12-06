@@ -9,7 +9,7 @@
 
 import { act } from '@testing-library/react';
 
-import { ChatInstance, MessageResponseTypes } from '../../../aiChatEntry';
+import { ChatInstance, MessageResponseTypes } from '../../../aiChatEntry.js';
 import {
   FakeBackend,
   contractChat,
@@ -19,7 +19,7 @@ import {
   instanceSender,
   startSend,
   textResponse,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 /** Runs a host call that changes chat state. */
 async function host(call: () => unknown): Promise<void> {

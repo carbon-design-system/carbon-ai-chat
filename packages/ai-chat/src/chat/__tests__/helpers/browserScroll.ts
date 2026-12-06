@@ -16,13 +16,13 @@
 import React from 'react';
 import { render } from '@testing-library/react';
 
-import '../../../web-components/cds-aichat-container';
-import { ChatContainer } from '../../../react/ChatContainer';
-import { ChatCustomElement } from '../../../react/ChatCustomElement';
-import type { ChatContainerProps } from '../../../types/component/ChatContainer';
-import type { ChatInstance } from '../../../types/instance/ChatInstance';
-import type { CustomSendMessageOptions } from '../../../types/config/MessagingConfig';
-import { MessageState } from '../../../types/config/MessagingConfig';
+import '../../../web-components/cds-aichat-container/index.js';
+import { ChatContainer } from '../../../react/ChatContainer.js';
+import { ChatCustomElement } from '../../../react/ChatCustomElement.js';
+import type { ChatContainerProps } from '../../../types/component/ChatContainer.js';
+import type { ChatInstance } from '../../../types/instance/ChatInstance.js';
+import type { CustomSendMessageOptions } from '../../../types/config/MessagingConfig.js';
+import { MessageState } from '../../../types/config/MessagingConfig.js';
 import type {
   CarouselItem,
   CompleteItemChunk,
@@ -31,12 +31,12 @@ import type {
   MessageResponse,
   PartialItemChunk,
   ReasoningStep,
-} from '../../../types/messaging/Messages';
-import { MessageResponseTypes } from '../../../types/messaging/Messages';
-import { BusEventType } from '../../../types/events/eventBusTypes';
-import { ViewType } from '../../../types/instance/apiTypes';
-import { getChatHost } from './render';
-import { createBaseConfig } from './config';
+} from '../../../types/messaging/Messages.js';
+import { MessageResponseTypes } from '../../../types/messaging/Messages.js';
+import { BusEventType } from '../../../types/events/eventBusTypes.js';
+import { ViewType } from '../../../types/instance/apiTypes.js';
+import { getChatHost } from './render.js';
+import { createBaseConfig } from './config.js';
 
 /**
  * How a response reaches the chat: `addMessage` / `addMessageChunk`, or

@@ -12,7 +12,7 @@ import {
   ViewType,
   type ChatContainerProps,
   type ChatInstance,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   byRole,
   changeView,
@@ -23,7 +23,7 @@ import {
   pause,
   textResponse,
   type ContractMount,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 /**
  * Longer than the shared announcer's delay before it writes a region. Used

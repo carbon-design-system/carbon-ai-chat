@@ -22,7 +22,7 @@ import {
   PageObjectId,
   PublicConfig,
   ViewType,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   allByRole,
   byRole,
@@ -36,7 +36,7 @@ import {
   responseOf,
   shownText,
   textItem,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 const STRINGS = {
   aria_catastrophicErrorPanel: 'Contract error panel',

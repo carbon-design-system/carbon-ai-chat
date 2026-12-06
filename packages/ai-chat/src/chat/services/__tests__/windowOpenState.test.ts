@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { WindowOpenState, WindowOpenStateOptions } from '../windowOpenState';
+import { WindowOpenState, WindowOpenStateOptions } from '../windowOpenState.js';
 
 function setup(overrides: Partial<WindowOpenStateOptions> = {}) {
   const container = document.createElement('div');

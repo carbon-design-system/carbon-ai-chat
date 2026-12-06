@@ -18,7 +18,7 @@ import {
   MessageResponse,
   MessageResponseTypes,
   MessageState,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   deferred,
   describeShared,
@@ -27,7 +27,7 @@ import {
   textResponse,
   textsOf,
   upsertText,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 const RECEIVE_EVENTS = [BusEventType.PRE_RECEIVE, BusEventType.RECEIVE];
 

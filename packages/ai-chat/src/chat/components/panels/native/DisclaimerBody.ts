@@ -12,11 +12,11 @@ import { property } from 'lit/decorators.js';
 import { defineCustomElement } from '@carbon/ai-chat-components/es/globals/register.js';
 import { prefix } from '@carbon/ai-chat-components/es/globals/settings.js';
 import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
-import { CarbonTheme } from '../../../../types/config/CarbonTheme';
-import { shallowEqual } from '../../../../sdk/store/appStore';
-import { DisclaimerReadState } from '../../../utils/panelBodyLifecycle';
-import { NativeChatView } from '../../shared/NativeChatView';
-import { renderChatBubble } from './panelIllustrations';
+import { CarbonTheme } from '../../../../types/config/CarbonTheme.js';
+import { shallowEqual } from '../../../../sdk/store/appStore.js';
+import { DisclaimerReadState } from '../../../utils/panelBodyLifecycle.js';
+import { NativeChatView } from '../../shared/NativeChatView.js';
+import { renderChatBubble } from './panelIllustrations.js';
 
 class DisclaimerBody extends NativeChatView {
   static is = `${prefix}-aichat-disclaimer-body`;

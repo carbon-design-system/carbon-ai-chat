@@ -11,27 +11,27 @@
 // For the prebuilt chat. Conversation code and public types import each
 // module directly, because `AppState` below reaches view code.
 
-export type { AppStateMessages } from './ChatMessagesState';
-export type { InputState, PendingUpload } from './InputState';
-export type { HumanAgentDisplayState } from './HumanAgentState';
-export type { PersistedState } from './PersistedState'; // public — @category Instance
-export { ChatWidthBreakpoint } from './ChatWidthBreakpoint'; // enum (runtime value)
-export type { CatastrophicErrorPanelState } from './panels/CatastrophicErrorPanelState'; // public — @category Instance
+export type { AppStateMessages } from './ChatMessagesState.js';
+export type { InputState, PendingUpload } from './InputState.js';
+export type { HumanAgentDisplayState } from './HumanAgentState.js';
+export type { PersistedState } from './PersistedState.js'; // public — @category Instance
+export { ChatWidthBreakpoint } from './ChatWidthBreakpoint.js'; // enum (runtime value)
+export type { CatastrophicErrorPanelState } from './panels/CatastrophicErrorPanelState.js'; // public — @category Instance
 
 // Pass-throughs that real code imports via state/AppState — kept verbatim:
-export type { ViewState } from '../instance/apiTypes';
-export { ViewType } from '../instance/apiTypes'; // enum (runtime value)
-export type { FileUpload } from '../config/ServiceDeskConfig';
+export type { ViewState } from '../instance/apiTypes.js';
+export { ViewType } from '../instance/apiTypes.js'; // enum (runtime value)
+export type { FileUpload } from '../config/ServiceDeskConfig.js';
 
 // ─── Local imports (used only for the type defined below) ───────────────────
-import type { AppConfig } from './AppConfig';
-import type { ConversationState } from './ConversationState';
-import type { ViewPartitionState } from './ViewPartitionState';
+import type { AppConfig } from './AppConfig.js';
+import type { ConversationState } from './ConversationState.js';
+import type { ViewPartitionState } from './ViewPartitionState.js';
 
 export type {
   ConversationPersistedState,
   ConversationState,
-} from './ConversationState';
+} from './ConversationState.js';
 
 // ─── AppState ────────────────────────────────────────────────────────────────
 

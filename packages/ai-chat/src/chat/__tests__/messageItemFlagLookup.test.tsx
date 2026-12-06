@@ -16,16 +16,16 @@
 import React, { type ReactNode } from 'react';
 import { renderHook } from '@testing-library/react';
 
-import { useMessageItemFlags } from '../hooks/useMessageItemFlags';
+import { useMessageItemFlags } from '../hooks/useMessageItemFlags.js';
 import {
   messageItemFlagsOf,
   selectMessageItemFlagLookup,
-} from '../components-legacy/MessagesComponent';
-import { bootChat, shutdownBootedChats } from './helpers/chat';
-import { TestChatContext } from './helpers/context';
-import { MessageResponseTypes } from '../../types/messaging/Messages';
-import type { AppState } from '../../types/state/AppState';
-import type { HistoryItem } from '../../types/messaging/History';
+} from '../components-legacy/MessagesComponent.js';
+import { bootChat, shutdownBootedChats } from './helpers/chat.js';
+import { TestChatContext } from './helpers/context.js';
+import { MessageResponseTypes } from '../../types/messaging/Messages.js';
+import type { AppState } from '../../types/state/AppState.js';
+import type { HistoryItem } from '../../types/messaging/History.js';
 
 afterEach(shutdownBootedChats);
 

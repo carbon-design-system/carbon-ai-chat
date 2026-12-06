@@ -33,44 +33,44 @@ import type {
   TriggerSuggestionConfig,
 } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/tiptap/types.js';
 import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
-import { NativeChatView } from '../shared/NativeChatView';
-import './NativeAutocomplete';
-import './native/InputActions';
-import './native/PromptLineSlot';
-import type { InputFunctions, InputProps } from '../../utils/inputTypes';
-import type { AutocompleteContent } from '../../services/autocompleteContent';
-import type { ChatMountState } from '../../services/chatMountState';
-import { chatStore } from '../../services/attachChatView';
-import type { ToolbarAction } from '../../../types/config/HeaderConfig';
-import type { IntlShape } from '../../../sdk/utils/i18n';
-import type { LanguagePack } from '../../../types/config/LanguagePack';
-import { ChatWidthBreakpoint } from '../../../types/state/AppState';
-import { WriteableElementName } from '../../../types/instance/WriteableElements';
-import { PageObjectId } from '../../../testing/PageObjectId';
-import { shallowEqual } from '../../../sdk/store/appStore';
-import actions from '../../../sdk/store/actions';
+import { NativeChatView } from '../shared/NativeChatView.js';
+import './NativeAutocomplete.js';
+import './native/InputActions.js';
+import './native/PromptLineSlot.js';
+import type { InputFunctions, InputProps } from '../../utils/inputTypes.js';
+import type { AutocompleteContent } from '../../services/autocompleteContent.js';
+import type { ChatMountState } from '../../services/chatMountState.js';
+import { chatStore } from '../../services/attachChatView.js';
+import type { ToolbarAction } from '../../../types/config/HeaderConfig.js';
+import type { IntlShape } from '../../../sdk/utils/i18n.js';
+import type { LanguagePack } from '../../../types/config/LanguagePack.js';
+import { ChatWidthBreakpoint } from '../../../types/state/AppState.js';
+import { WriteableElementName } from '../../../types/instance/WriteableElements.js';
+import { PageObjectId } from '../../../testing/PageObjectId.js';
+import { shallowEqual } from '../../../sdk/store/appStore.js';
+import actions from '../../../sdk/store/actions.js';
 import {
   selectInputState,
   selectIsInputToHumanAgent,
   selectLanguagePack,
-} from '../../../sdk/store/selectors';
+} from '../../../sdk/store/selectors.js';
 import {
   InputExtensions,
   buildInputExtensions,
-} from '../../services/inputExtensions';
-import { resolvePromptLineMode } from './promptLineMode';
-import { createInputImperativeHandle } from './inputImperativeHandle';
+} from '../../services/inputExtensions.js';
+import { resolvePromptLineMode } from './promptLineMode.js';
+import { createInputImperativeHandle } from './inputImperativeHandle.js';
 import {
   changeInputValue,
   mirrorInputValue,
   sendInputValue,
-} from './inputValueSync';
-import { hasInFlightUpload, hasSendableInput } from './sendableInput';
-import { restoreInputDraft } from '../../utils/restoreInputDraft';
-import { validateFileSelection } from '../../../sdk/utils/fileUploadValidation';
-import { formatShortcutForDisplay } from '../../utils/keyboardUtils';
-import { consoleError } from '../../../sdk/utils/miscUtils';
-import { viewActions } from '../../state';
+} from './inputValueSync.js';
+import { hasInFlightUpload, hasSendableInput } from './sendableInput.js';
+import { restoreInputDraft } from '../../utils/restoreInputDraft.js';
+import { validateFileSelection } from '../../../sdk/utils/fileUploadValidation.js';
+import { formatShortcutForDisplay } from '../../utils/keyboardUtils.js';
+import { consoleError } from '../../../sdk/utils/miscUtils.js';
+import { viewActions } from '../../state/index.js';
 
 const EMPTY_UPLOADS: FileUpload[] = [];
 const descriptorIcon = (icon: ToolbarAction['icon']) => icon as CarbonIcon;

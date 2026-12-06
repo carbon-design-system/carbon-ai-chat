@@ -15,34 +15,34 @@ import { LitElement, nothing } from 'lit';
 import '@carbon/ai-chat-components/es/components/aichat-shell/index.js';
 import type NativePanel from '@carbon/ai-chat-components/es/components/aichat-shell/aichat-panel.js';
 import type NativeShell from '@carbon/ai-chat-components/es/components/aichat-shell/aichat-shell.js';
-import '../NativePanels';
-import type NativePanels from '../NativePanels';
-import { ExtensionHosts } from '../../../services/extensionHosts';
+import '../NativePanels.js';
+import type NativePanels from '../NativePanels.js';
+import { ExtensionHosts } from '../../../services/extensionHosts.js';
 
-import { ChatMountState } from '../../../services/chatMountState';
+import { ChatMountState } from '../../../services/chatMountState.js';
 
-import type { ServiceManager } from '../../../../sdk/services/ServiceManager';
+import type { ServiceManager } from '../../../../sdk/services/ServiceManager.js';
 
 import type {
   PanelViewInputs,
   PanelCompositionCallbacks,
   PanelName,
-} from '../../../utils/panelComposition';
+} from '../../../utils/panelComposition.js';
 
-import { chatMountStateContext } from '../../../../web-components/shared/chat-mount-state-context';
+import { chatMountStateContext } from '../../../../web-components/shared/chat-mount-state-context.js';
 
-import { createIntl } from '../../../../sdk/utils/i18n';
+import { createIntl } from '../../../../sdk/utils/i18n.js';
 
-import { EventBus } from '../../../../sdk/events/EventBus';
+import { EventBus } from '../../../../sdk/events/EventBus.js';
 
 import {
   makeConfigStore,
   setupAfterEach,
   setupBeforeEach,
   slotSourceOf,
-} from '../../../__tests__/helpers/chat';
+} from '../../../__tests__/helpers/chat.js';
 
-import { viewActions } from '../../../state';
+import { viewActions } from '../../../state/index.js';
 
 class PanelProvider extends LitElement {
   readonly provider = new ContextProvider(this, {

@@ -7,8 +7,12 @@
  *  @license
  */
 
-import { fixture, flush, setupNativePanelFixture } from './nativePanelFixture';
-import { ScreenShareState } from '../../../../types/config/ServiceDeskConfig';
+import {
+  fixture,
+  flush,
+  setupNativePanelFixture,
+} from './nativePanelFixture.js';
+import { ScreenShareState } from '../../../../types/config/ServiceDeskConfig.js';
 
 setupNativePanelFixture();
 

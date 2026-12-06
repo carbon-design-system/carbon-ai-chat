@@ -15,7 +15,7 @@ import {
   ChatInstance,
   MessageResponse,
   MessageState,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   contractElement,
   contractSetup,
@@ -23,7 +23,7 @@ import {
   pause,
   responseOf,
   userDefinedItem,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 // @covers config.lifecycle.reuseInstance config.lifecycle.releaseGraceMs
 // @covers event.userDefinedResponse instance.messaging.upsertMessage state.messages

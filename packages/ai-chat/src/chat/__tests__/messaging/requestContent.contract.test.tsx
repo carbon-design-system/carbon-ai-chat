@@ -13,7 +13,7 @@ import {
   BusEventType,
   PageObjectId,
   type MessageRequest,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   allByRole,
   click,
@@ -23,7 +23,7 @@ import {
   getByTestId,
   mainPanelText,
   recordEvents,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 describe('public request content', () => {
   contractSetup();

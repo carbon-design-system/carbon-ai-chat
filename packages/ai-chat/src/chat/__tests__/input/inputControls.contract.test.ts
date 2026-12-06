@@ -15,7 +15,7 @@ import {
   MessageSendSource,
   PageObjectId,
   PublicConfig,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   allByRole,
   byRole,
@@ -29,7 +29,7 @@ import {
   pause,
   shownText,
   typeText,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 const STRINGS = {
   input_actionsMenuLabel: 'Contract input actions',

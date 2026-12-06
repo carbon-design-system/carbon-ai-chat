@@ -9,11 +9,11 @@
 
 import isEqual from 'lodash-es/isEqual.js';
 
-import type { ChatSDKMessageItem } from '../../types/instance/ChatSDKState';
+import type { ChatSDKMessageItem } from '../../types/instance/ChatSDKState.js';
 import {
   type LocalMessageItem,
   MessageErrorState,
-} from '../../types/messaging/LocalMessageItem';
+} from '../../types/messaging/LocalMessageItem.js';
 import {
   type GenericItem,
   HumanAgentMessageType,
@@ -21,11 +21,11 @@ import {
   type MessageRequest,
   type MessageResponse,
   MessageResponseTypes,
-} from '../../types/messaging/Messages';
-import type { HumanAgentsOnlineStatus } from '../../types/config/ServiceDeskConfig';
-import type ObjectMap from '../../types/utilities/ObjectMap';
-import { reportScan } from './messageScans';
-import type { AppStateMessages } from '../../types/state/ChatMessagesState';
+} from '../../types/messaging/Messages.js';
+import type { HumanAgentsOnlineStatus } from '../../types/config/ServiceDeskConfig.js';
+import type ObjectMap from '../../types/utilities/ObjectMap.js';
+import { reportScan } from './messageScans.js';
+import type { AppStateMessages } from '../../types/state/ChatMessagesState.js';
 import {
   getRequestBubbleText,
   isConnectToHumanAgent,
@@ -34,13 +34,16 @@ import {
   isPause,
   isRequest,
   isResponse,
-} from './messageUtils';
+} from './messageUtils.js';
 import {
   type MessageSlices,
   changedMessageIDs,
   localIDsByMessage,
-} from './messageChanges';
-import { type MessageProjectionObserver, publicItemOf } from './publicMessages';
+} from './messageChanges.js';
+import {
+  type MessageProjectionObserver,
+  publicItemOf,
+} from './publicMessages.js';
 
 type Kind = ChatSDKMessageItem['kind'];
 type Status = ChatSDKMessageItem['status'];

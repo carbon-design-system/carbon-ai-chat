@@ -20,12 +20,12 @@ import { iconLoader } from '@carbon/web-components/es/globals/internal/icon-load
 import type { CarbonIcon } from '@carbon/web-components/es/globals/internal/icon-loader-utils.js';
 import Add16 from '@carbon/icons/es/add--large/16.js';
 import OverflowMenuVertical16 from '@carbon/icons/es/overflow-menu--vertical/16.js';
-import { NativeChatView } from '../../shared/NativeChatView';
-import type { ToolbarAction } from '../../../../types/config/HeaderConfig';
+import { NativeChatView } from '../../shared/NativeChatView.js';
+import type { ToolbarAction } from '../../../../types/config/HeaderConfig.js';
 import {
   connectInputActionsMenu,
   connectInputActionsOverflow,
-} from '../../../utils/inputActionsLayout';
+} from '../../../utils/inputActionsLayout.js';
 
 type InputActionIconTransform = (
   icon: ToolbarAction['icon'],

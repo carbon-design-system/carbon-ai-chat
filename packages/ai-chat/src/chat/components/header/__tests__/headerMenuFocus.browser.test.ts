@@ -10,12 +10,12 @@
 import { act } from '@testing-library/react';
 import { userEvent } from 'vitest/browser';
 
-import { PageObjectId } from '../../../../aiChatEntry';
+import { PageObjectId } from '../../../../aiChatEntry.js';
 import {
   allByRole,
   byRole,
   byTestId,
-} from '../../../__tests__/helpers/contract';
+} from '../../../__tests__/helpers/contract/index.js';
 import {
   HOSTS,
   FOCUS_WAIT,
@@ -24,7 +24,7 @@ import {
   hasFocus,
   isVisible,
   openChat,
-} from '../../../__tests__/helpers/browserFocus';
+} from '../../../__tests__/helpers/browserFocus.js';
 
 focusSetup();
 

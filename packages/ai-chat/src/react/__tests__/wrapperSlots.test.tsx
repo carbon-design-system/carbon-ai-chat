@@ -26,15 +26,15 @@ import { act, fireEvent, render, waitFor } from '@testing-library/react';
 import type NativeChatHeader from '@carbon/ai-chat-components/es/components/aichat-shell/aichat-chat-header.js';
 import { deepQuerySelector } from '@carbon/ai-chat-components/es/globals/utils/dom-utils.js';
 
-import '../../web-components/cds-aichat-container';
-import { ChatContainer } from '../ChatContainer';
-import { ChatContainerProps } from '../../types/component/ChatContainer';
-import { ChatInstance } from '../../types/instance/ChatInstance';
+import '../../web-components/cds-aichat-container/index.js';
+import { ChatContainer } from '../ChatContainer.js';
+import { ChatContainerProps } from '../../types/component/ChatContainer.js';
+import { ChatInstance } from '../../types/instance/ChatInstance.js';
 import {
   MessageInputType,
   MessageRequest,
   MessageResponseTypes,
-} from '../../types/messaging/Messages';
+} from '../../types/messaging/Messages.js';
 import {
   addUserDefinedResponse,
   createBaseConfig,
@@ -42,8 +42,8 @@ import {
   getChatShadowRoot,
   setupAfterEach,
   setupBeforeEach,
-} from '../../chat/__tests__/helpers/chat';
-import { untilCalled, untilDom } from '../../chat/__tests__/helpers/waits';
+} from '../../chat/__tests__/helpers/chat.js';
+import { untilCalled, untilDom } from '../../chat/__tests__/helpers/waits.js';
 
 const config = { ...createBaseConfig(), openChatByDefault: true };
 

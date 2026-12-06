@@ -15,8 +15,8 @@
  * This file mounts no chat, so it doesn't call `contractSetup()`.
  */
 
-import * as aiChatEntry from '../../aiChatEntry';
-import * as serverEntry from '../../serverEntry';
+import * as aiChatEntry from '../../aiChatEntry.js';
+import * as serverEntry from '../../serverEntry.js';
 
 /** Runtime values both entries export. */
 const SHARED = [

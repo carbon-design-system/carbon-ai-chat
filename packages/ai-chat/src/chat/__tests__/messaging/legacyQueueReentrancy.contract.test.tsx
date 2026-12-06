@@ -20,7 +20,7 @@ import {
   type MessageResponse,
   type OnErrorData,
   type PartialItemChunk,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   addChunk,
   contractChat,
@@ -32,7 +32,7 @@ import {
   textItem,
   userDefinedItem,
   type Deferred,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 const schedule = globalThis.setTimeout.bind(globalThis);
 const cancel = globalThis.clearTimeout.bind(globalThis);

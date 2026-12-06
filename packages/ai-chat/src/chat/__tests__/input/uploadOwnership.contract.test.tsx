@@ -17,7 +17,7 @@ import {
   type ServiceDesk,
   type ServiceDeskCallback,
   type StructuredData,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   DANA,
   allByRole,
@@ -33,7 +33,7 @@ import {
   shownText,
   textResponse,
   typeText,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 const MANUAL: StructuredData = {
   fields: [{ id: 'account', value: 'consumer-account' }],

@@ -7,10 +7,10 @@
  *  @license
  */
 
-import type { SendOptions } from '../instance/ChatInstance';
-import type { HistoryItem } from '../messaging/History';
-import type { MessageRequest } from '../messaging/Messages';
-import type { MessageState, UpsertMessageUpdater } from './MessagingConfig';
+import type { SendOptions } from '../instance/ChatInstance.js';
+import type { HistoryItem } from '../messaging/History.js';
+import type { MessageRequest } from '../messaging/Messages.js';
+import type { MessageState, UpsertMessageUpdater } from './MessagingConfig.js';
 
 /**
  * Messaging actions for a conversation with no interface. {@link ChatInstanceMessaging} extends it,

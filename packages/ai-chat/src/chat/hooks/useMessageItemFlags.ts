@@ -7,10 +7,10 @@
  *  @license
  */
 
-import type { AppState } from '../../types/state/AppState';
-import type { MessageItemViewFlags } from '../../types/state/ViewPartitionState';
-import { useSelector } from './useSelector';
-import { useServiceManager } from './useServiceManager';
+import type { AppState } from '../../types/state/AppState.js';
+import type { MessageItemViewFlags } from '../../types/state/ViewPartitionState.js';
+import { useSelector } from './useSelector.js';
+import { useServiceManager } from './useServiceManager.js';
 
 /**
  * The view's flags for the message item a local item draws, from the view

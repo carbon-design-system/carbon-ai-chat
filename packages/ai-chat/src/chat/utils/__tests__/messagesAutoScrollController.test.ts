@@ -26,7 +26,7 @@ import {
   type AutoScrollAction,
   type PortableMessage,
   type ScrollHost,
-} from '../messagesAutoScrollController';
+} from '../messagesAutoScrollController.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Shared mock factories

@@ -8,7 +8,7 @@
  */
 
 import { act, waitFor } from '@testing-library/react';
-import { PageObjectId, ViewType } from '../../../aiChatEntry';
+import { PageObjectId, ViewType } from '../../../aiChatEntry.js';
 import {
   advance,
   allByRole,
@@ -19,7 +19,7 @@ import {
   fakeBackend,
   getByTestId,
   isShownWithin,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 const LOADING = 'Owned chat loading notice';
 const CLOSED = 'Owned window closed notice';

@@ -13,8 +13,8 @@ import type {
   GenericItem,
   MessageResponse,
   PartialOrCompleteItemChunk,
-} from '../../../../types/messaging/Messages';
-import type { DeepPartial } from '../../../../types/utilities/DeepPartial';
+} from '../../../../types/messaging/Messages.js';
+import type { DeepPartial } from '../../../../types/utilities/DeepPartial.js';
 
 /** Copies the values used by the targeted write without copying the event chunk. */
 function prepareChunkValues(

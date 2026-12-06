@@ -7,11 +7,11 @@
  *  @license
  */
 
-import { ChatMountState } from '../../services/chatMountState';
-import { ExtensionHosts } from '../../services/extensionHosts';
-import { attachMountView } from '../attachMountView';
-import { bootPrebuiltChat, mergePublicConfig } from '../chatBoot';
-import { createBaseTestProps } from '../../__tests__/helpers/chat';
+import { ChatMountState } from '../../services/chatMountState.js';
+import { ExtensionHosts } from '../../services/extensionHosts.js';
+import { attachMountView } from '../attachMountView.js';
+import { bootPrebuiltChat, mergePublicConfig } from '../chatBoot.js';
+import { createBaseTestProps } from '../../__tests__/helpers/chat.js';
 
 async function bootChat() {
   return bootPrebuiltChat({

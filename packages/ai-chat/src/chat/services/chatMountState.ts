@@ -7,16 +7,16 @@
  *  @license
  */
 
-import { AriaAnnouncer } from './ariaAnnouncer';
-import { subscribeToIntl } from '../../sdk/utils/intlUtils';
-import type { ServiceManager } from '../../sdk/services/ServiceManager';
-import type { IntlShape } from '../../sdk/utils/i18n';
-import type { Dimension } from '../../types/utilities/Dimension';
-import type { HasRequestFocus } from '../../types/utilities/HasRequestFocus';
-import type { MainWindowFunctions } from '../../types/utilities/MainWindowFunctions';
-import type { AriaAnnouncerFunctionType } from './ariaAnnouncer';
-import type { InputFunctions } from '../utils/inputTypes';
-import { chatStore } from './attachChatView';
+import { AriaAnnouncer } from './ariaAnnouncer.js';
+import { subscribeToIntl } from '../../sdk/utils/intlUtils.js';
+import type { ServiceManager } from '../../sdk/services/ServiceManager.js';
+import type { IntlShape } from '../../sdk/utils/i18n.js';
+import type { Dimension } from '../../types/utilities/Dimension.js';
+import type { HasRequestFocus } from '../../types/utilities/HasRequestFocus.js';
+import type { MainWindowFunctions } from '../../types/utilities/MainWindowFunctions.js';
+import type { AriaAnnouncerFunctionType } from './ariaAnnouncer.js';
+import type { InputFunctions } from '../utils/inputTypes.js';
+import { chatStore } from './attachChatView.js';
 
 /** What a connected shell publishes for the view ports. */
 interface ShellHandles {

@@ -13,8 +13,8 @@
 
 import React from 'react';
 
-import { useAriaAnnouncer } from '../hooks/useAriaAnnouncer';
-import type { AriaAnnouncerFunctionType } from '../services/ariaAnnouncer';
+import { useAriaAnnouncer } from '../hooks/useAriaAnnouncer.js';
+import type { AriaAnnouncerFunctionType } from '../services/ariaAnnouncer.js';
 
 /**
  * A simple interface that represents an injected announcer.

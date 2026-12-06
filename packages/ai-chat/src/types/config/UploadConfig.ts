@@ -7,8 +7,8 @@
  *  @license
  */
 
-import { StructuredData } from '../messaging/Messages';
-import type { ChatSDKUploadConfig } from './ChatSDKUploadConfig';
+import { StructuredData } from '../messaging/Messages.js';
+import type { ChatSDKUploadConfig } from './ChatSDKUploadConfig.js';
 
 /**
  * Configuration for file upload behavior in the chat input. It extends {@link ChatSDKUploadConfig}

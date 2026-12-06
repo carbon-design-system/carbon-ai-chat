@@ -7,10 +7,10 @@
  *  @license
  */
 
-import { VERSION } from '../../sdk/utils/environmentVariables';
-import { PersistedState } from '../../types/state/AppState';
-import { IS_SESSION_STORAGE } from '../../sdk/utils/browserUtils';
-import { getSuffix } from '../../sdk/services/NamespaceService';
+import { VERSION } from '../../sdk/utils/environmentVariables.js';
+import { PersistedState } from '../../types/state/AppState.js';
+import { IS_SESSION_STORAGE } from '../../sdk/utils/browserUtils.js';
+import { getSuffix } from '../../sdk/services/NamespaceService.js';
 
 /**
  * Reads and validates the Carbon AI Chat session from sessionStorage.

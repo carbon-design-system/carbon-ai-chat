@@ -9,41 +9,41 @@
 
 import isEqual from 'lodash-es/isEqual.js';
 
-import { VERSION } from '../utils/environmentVariables';
+import { VERSION } from '../utils/environmentVariables.js';
 
-import { ConversationState } from '../../types/state/ConversationState';
+import { ConversationState } from '../../types/state/ConversationState.js';
 import {
   AppStateMessages,
   ChatMessagesState,
-} from '../../types/state/ChatMessagesState';
-import { HumanAgentState } from '../../types/state/HumanAgentState';
-import { InputState } from '../../types/state/InputState';
-import { ViewState } from '../../types/instance/apiTypes';
-import { PersistedState } from '../../types/state/PersistedState';
-import { deepFreeze } from '../utils/lang/objectUtils';
+} from '../../types/state/ChatMessagesState.js';
+import { HumanAgentState } from '../../types/state/HumanAgentState.js';
+import { InputState } from '../../types/state/InputState.js';
+import { ViewState } from '../../types/instance/apiTypes.js';
+import { PersistedState } from '../../types/state/PersistedState.js';
+import { deepFreeze } from '../utils/lang/objectUtils.js';
 
 import {
   LocalMessageItem,
   LocalMessageUIState,
-} from '../../types/messaging/LocalMessageItem';
+} from '../../types/messaging/LocalMessageItem.js';
 
 import {
   GenericItem,
   Message,
   MessageResponse,
-} from '../../types/messaging/Messages';
+} from '../../types/messaging/Messages.js';
 
-import ObjectMap from '../../types/utilities/ObjectMap';
-import { DeepPartial } from '../../types/utilities/DeepPartial';
+import ObjectMap from '../../types/utilities/ObjectMap.js';
+import { DeepPartial } from '../../types/utilities/DeepPartial.js';
 
-import type { MessageWriteOptions } from './messageWriteTypes';
+import type { MessageWriteOptions } from './messageWriteTypes.js';
 
 import {
   createLocalMessageItemsForNestedMessageItems,
   findDrawIssues,
   keepNestedLocalIDs,
   outputItemToLocalItem,
-} from '../schema/outputItemToLocalItem';
+} from '../schema/outputItemToLocalItem.js';
 
 import {
   isCarouselResponseType,
@@ -52,13 +52,13 @@ import {
   isPause,
   isResponseWithNestedItems,
   streamItemID,
-} from '../utils/messageUtils';
-import { withChangedKeys } from '../utils/messageChanges';
+} from '../utils/messageUtils.js';
+import { withChangedKeys } from '../utils/messageChanges.js';
 import {
   collectNestedLocalIDs,
   messageLocalItemIDs,
   topLevelLocalIDsOf,
-} from '../utils/messageScans';
+} from '../utils/messageScans.js';
 
 import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
 

@@ -22,19 +22,19 @@
 import React, { StrictMode, useState } from 'react';
 import { act, fireEvent, render, waitFor } from '@testing-library/react';
 
-import '../cds-aichat-container';
-import '../cds-aichat-custom-element';
-import { ChatContainer } from '../../react/ChatContainer';
-import { ChatCustomElement } from '../../react/ChatCustomElement';
-import * as sdkBoot from '../../sdk/createChatSDK';
-import { ChatInstance } from '../../types/instance/ChatInstance';
-import { ViewType } from '../../types/instance/apiTypes';
-import { PublicConfig } from '../../types/config/PublicConfig';
+import '../cds-aichat-container/index.js';
+import '../cds-aichat-custom-element/index.js';
+import { ChatContainer } from '../../react/ChatContainer.js';
+import { ChatCustomElement } from '../../react/ChatCustomElement.js';
+import * as sdkBoot from '../../sdk/createChatSDK.js';
+import { ChatInstance } from '../../types/instance/ChatInstance.js';
+import { ViewType } from '../../types/instance/apiTypes.js';
+import { PublicConfig } from '../../types/config/PublicConfig.js';
 import {
   BusEventType,
   ViewChangeReason,
-} from '../../types/events/eventBusTypes';
-import { MessageResponseTypes } from '../../types/messaging/Messages';
+} from '../../types/events/eventBusTypes.js';
+import { MessageResponseTypes } from '../../types/messaging/Messages.js';
 import {
   addUserDefinedResponse,
   createBaseConfig,
@@ -42,8 +42,8 @@ import {
   getChatShadowRoot,
   setupAfterEach,
   setupBeforeEach,
-} from '../../chat/__tests__/helpers/chat';
-import { untilCalled, untilDom } from '../../chat/__tests__/helpers/waits';
+} from '../../chat/__tests__/helpers/chat.js';
+import { untilCalled, untilDom } from '../../chat/__tests__/helpers/waits.js';
 
 type ChatElement = HTMLElement & {
   config: PublicConfig;

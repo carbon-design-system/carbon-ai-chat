@@ -17,14 +17,14 @@ import {
   type ChatInstance,
   type MessageRequest,
   type StructuredData,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   contractChat,
   contractSetup,
   DANA,
   fakeDesk,
   getByTestId,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 function textDoc(text: string): JSONContent {
   return {

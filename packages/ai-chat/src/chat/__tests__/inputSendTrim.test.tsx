@@ -10,15 +10,15 @@
 import { act, waitFor } from '@testing-library/react';
 import type { JSONContent } from '@tiptap/core';
 import type { PromptLineElement } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/index.js';
-import type ChatInput from '../components/input/ChatInput';
-import { MessageSendSource } from '../../types/events/eventBusTypes';
+import type ChatInput from '../components/input/ChatInput.js';
+import { MessageSendSource } from '../../types/events/eventBusTypes.js';
 import {
   createBaseConfig,
   getChatShadowRoot,
   renderChatAndGetInstanceWithStore,
   setupAfterEach,
   setupBeforeEach,
-} from './helpers/chat';
+} from './helpers/chat.js';
 
 async function renderInput() {
   const { instance, serviceManager } = await renderChatAndGetInstanceWithStore({

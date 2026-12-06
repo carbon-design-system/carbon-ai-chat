@@ -16,21 +16,27 @@
  * upsert built that the chat can't draw is marked with what it's missing.
  */
 
-import { findDrawIssues } from '../../sdk/schema/outputItemToLocalItem';
-import { conversationActions } from '../../sdk/store/conversationActions';
-import { SET_MESSAGE_ITEM_ANNOUNCED } from './actions';
-import { isResponse } from '../../sdk/utils/messageUtils';
-import { reportScan, topLevelLocalIDsOf } from '../../sdk/utils/messageScans';
+import { findDrawIssues } from '../../sdk/schema/outputItemToLocalItem.js';
+import { conversationActions } from '../../sdk/store/conversationActions.js';
+import { SET_MESSAGE_ITEM_ANNOUNCED } from './actions.js';
+import { isResponse } from '../../sdk/utils/messageUtils.js';
+import {
+  reportScan,
+  topLevelLocalIDsOf,
+} from '../../sdk/utils/messageScans.js';
 import {
   itemIDsByLocalID,
   planStateMessageItems,
   type ItemPlan,
-} from '../../sdk/utils/publicMessageItems';
-import type { LocalMessageItem } from '../../types/messaging/LocalMessageItem';
-import type { Message, MessageRequest } from '../../types/messaging/Messages';
-import type { ConversationState } from '../../types/state/AppState';
-import type { ViewPartitionState } from '../../types/state/ViewPartitionState';
-import type ObjectMap from '../../types/utilities/ObjectMap';
+} from '../../sdk/utils/publicMessageItems.js';
+import type { LocalMessageItem } from '../../types/messaging/LocalMessageItem.js';
+import type {
+  Message,
+  MessageRequest,
+} from '../../types/messaging/Messages.js';
+import type { ConversationState } from '../../types/state/AppState.js';
+import type { ViewPartitionState } from '../../types/state/ViewPartitionState.js';
+import type ObjectMap from '../../types/utilities/ObjectMap.js';
 
 type ItemFlags = ViewPartitionState['messageItemFlags'];
 

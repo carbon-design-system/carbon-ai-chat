@@ -10,17 +10,17 @@
 import { act, waitFor } from '@testing-library/react';
 import { userEvent } from 'vitest/browser';
 
-import { CarbonTheme } from '../../../types/config/CarbonTheme';
-import { PageObjectId } from '../../../testing/PageObjectId';
-import { ScreenShareState } from '../../../types/config/ServiceDeskConfig';
-import type { ServiceDeskCallback } from '../../../types/config/ServiceDeskConfig';
+import { CarbonTheme } from '../../../types/config/CarbonTheme.js';
+import { PageObjectId } from '../../../testing/PageObjectId.js';
+import { ScreenShareState } from '../../../types/config/ServiceDeskConfig.js';
+import type { ServiceDeskCallback } from '../../../types/config/ServiceDeskConfig.js';
 import {
   DANA,
   allByRole,
   contractSetup,
   getByTestId,
   shownText,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 import {
   deep,
   deepActive,
@@ -28,7 +28,7 @@ import {
   isVisible,
   mountPanelHost,
   type HostFramework,
-} from '../helpers/browserPanels';
+} from '../helpers/browserPanels.js';
 
 // The disclaimer counts as read only once its panel body scrolls to the end,
 // and the confirmation body's slotting and spacing come from real CSS.

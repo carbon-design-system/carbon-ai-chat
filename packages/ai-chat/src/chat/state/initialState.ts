@@ -7,13 +7,13 @@
  *  @license
  */
 
-import type { PublicConfig } from '../../types/config/PublicConfig';
-import type { DerivedConfig } from '../../types/state/AppConfig';
-import { createDerivedConfig } from '../utils/appConfig';
+import type { PublicConfig } from '../../types/config/PublicConfig.js';
+import type { DerivedConfig } from '../../types/state/AppConfig.js';
+import { createDerivedConfig } from '../utils/appConfig.js';
 import type {
   ViewPartitionState,
   ViewPersistedState,
-} from '../../types/state/ViewPartitionState';
+} from '../../types/state/ViewPartitionState.js';
 import {
   DEFAULT_CITATION_PANEL_STATE,
   DEFAULT_CUSTOM_PANEL_STATE,
@@ -24,8 +24,8 @@ import {
   VIEW_STATE_ALL_CLOSED,
   VIEW_STATE_LAUNCHER_OPEN,
   VIEW_STATE_MAIN_WINDOW_OPEN,
-} from './defaults';
-import { createDefaultViewPersistedState } from './persisted';
+} from './defaults.js';
+import { createDefaultViewPersistedState } from './persisted.js';
 
 /**
  * Restores the saved view half over the defaults. The saved window state

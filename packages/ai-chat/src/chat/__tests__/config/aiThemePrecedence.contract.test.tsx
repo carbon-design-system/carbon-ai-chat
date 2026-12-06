@@ -8,13 +8,13 @@
  */
 
 import { act, waitFor } from '@testing-library/react';
-import { PageObjectId, type ChatInstance } from '../../../aiChatEntry';
+import { PageObjectId, type ChatInstance } from '../../../aiChatEntry.js';
 import {
   ELEMENT_TAGS,
   getByTestId,
   contractSetup,
   openElement,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 describe.each(ELEMENT_TAGS)('public AI-theme precedence on %s', (tag) => {
   contractSetup();

@@ -13,8 +13,12 @@ import {
   type HistoryItem,
   type MessageRequest,
   type StructuredData,
-} from '../../../aiChatEntry';
-import { contractChat, contractSetup, deferred } from '../helpers/contract';
+} from '../../../aiChatEntry.js';
+import {
+  contractChat,
+  contractSetup,
+  deferred,
+} from '../helpers/contract/index.js';
 
 const PARKED: StructuredData = {
   user_defined: { source: 'built-in composer' },

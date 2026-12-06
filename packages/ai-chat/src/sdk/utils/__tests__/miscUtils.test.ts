@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { getResponsiveElementPaddingValue } from '../miscUtils';
+import { getResponsiveElementPaddingValue } from '../miscUtils.js';
 
 // The top padding that keeps an embedded media player at its aspect ratio,
 // relative to a 320px-wide frame.

@@ -7,14 +7,14 @@
  *  @license
  */
 
-import type { ChatSDKHandle, ChatSDKState } from '../index';
+import type { ChatSDKHandle, ChatSDKState } from '../index.js';
 import {
   CancellationReason,
   MessageState,
-} from '../../types/config/MessagingConfig';
-import type { MessageResponse } from '../../types/messaging/Messages';
-import { bounded, deferred, gate } from './helpers/lifecycleControl';
-import { textResponse, withSDK } from './helpers/publicContract';
+} from '../../types/config/MessagingConfig.js';
+import type { MessageResponse } from '../../types/messaging/Messages.js';
+import { bounded, deferred, gate } from './helpers/lifecycleControl.js';
+import { textResponse, withSDK } from './helpers/publicContract.js';
 
 /** The public status of the item that message `id` shows, if any. */
 function itemStatus(state: ChatSDKState, id: string) {

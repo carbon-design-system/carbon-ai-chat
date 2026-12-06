@@ -17,18 +17,18 @@ import {
   MessageSendSource,
   PageObjectId,
   type BusEventPreSend,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   byTestId,
   contractSetup,
   deepActiveElement,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 import {
   INPUT_HOSTS,
   mountInputHost,
   resetInputHostPage,
   type InputMount,
-} from '../helpers/browserInput';
+} from '../helpers/browserInput.js';
 
 afterEach(resetInputHostPage);
 

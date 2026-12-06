@@ -10,7 +10,7 @@
 import type {
   InputConfig,
   StartersConfig,
-} from '../../../types/config/InputConfig';
+} from '../../../types/config/InputConfig.js';
 
 /**
  * Which prompt-line surface a given input config requires.

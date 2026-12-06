@@ -10,16 +10,16 @@
 import React from 'react';
 import { flushSync } from 'react-dom';
 import { act, render, waitFor } from '@testing-library/react';
-import { ChatContainer } from '../ChatContainer';
-import type { ChatInstance } from '../../types/instance/ChatInstance';
-import type HydrationBody from '../../chat/components/panels/native/HydrationBody';
-import type { ChatMountState } from '../../chat/services/chatMountState';
+import { ChatContainer } from '../ChatContainer.js';
+import type { ChatInstance } from '../../types/instance/ChatInstance.js';
+import type HydrationBody from '../../chat/components/panels/native/HydrationBody.js';
+import type { ChatMountState } from '../../chat/services/chatMountState.js';
 import {
   createBaseConfig,
   getChatShadowRoot,
   setupAfterEach,
   setupBeforeEach,
-} from '../../chat/__tests__/helpers/chat';
+} from '../../chat/__tests__/helpers/chat.js';
 
 // Each wrapper case must boot from a fresh session, not the previous one's.
 beforeEach(() => {

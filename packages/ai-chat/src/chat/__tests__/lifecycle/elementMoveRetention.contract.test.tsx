@@ -8,7 +8,7 @@
  */
 
 import { act, waitFor } from '@testing-library/react';
-import { type ChatInstance, PageObjectId } from '../../../aiChatEntry';
+import { type ChatInstance, PageObjectId } from '../../../aiChatEntry.js';
 import {
   byRole,
   contractSetup,
@@ -18,7 +18,7 @@ import {
   openElement,
   pause,
   textResponse,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 const TABLE = '| a | b |\n| --- | --- |\n| 1 | 2 |';
 

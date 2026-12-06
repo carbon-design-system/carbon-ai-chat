@@ -13,7 +13,7 @@ import {
   MessageResponseTypes,
   type BusEventChunkUserDefinedResponse,
   type PublicChatState,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   addChunk,
   contractChat,
@@ -22,7 +22,7 @@ import {
   outputTexts,
   partialText,
   textItem,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 function responseIn(state: PublicChatState, id: string) {
   const message = state.messages.find((value) => value.id === id);

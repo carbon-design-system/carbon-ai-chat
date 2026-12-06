@@ -8,17 +8,17 @@
  */
 
 import React, { useEffect, useMemo, useRef } from 'react';
-import { ChatContext } from './contexts/ChatContext';
-import { ServiceManager } from '../sdk/services/ServiceManager';
-import type { ChatMountState } from './services/chatMountState';
-import type { ExtensionHosts } from './services/extensionHosts';
-import { UserDefinedResponsePortalsContainer } from './components/portals/UserDefinedResponsePortalsContainer';
-import { CustomFooterPortalsContainer } from './components/portals/CustomFooterPortalsContainer';
-import { CustomRequestFooterPortalsContainer } from './components/portals/CustomRequestFooterPortalsContainer';
-import { WriteableElementsPortalsContainer } from './components/portals/WriteableElementsPortalsContainer';
-import { LightDomPortalsContainer } from './components/portals/LightDomPortalsContainer';
-import { InputNodePortalsContainer } from './components/portals/InputNodePortalsContainer';
-import { AutocompleteContentAdapter } from './components/input/AutocompleteContentAdapter';
+import { ChatContext } from './contexts/ChatContext.js';
+import { ServiceManager } from '../sdk/services/ServiceManager.js';
+import type { ChatMountState } from './services/chatMountState.js';
+import type { ExtensionHosts } from './services/extensionHosts.js';
+import { UserDefinedResponsePortalsContainer } from './components/portals/UserDefinedResponsePortalsContainer.js';
+import { CustomFooterPortalsContainer } from './components/portals/CustomFooterPortalsContainer.js';
+import { CustomRequestFooterPortalsContainer } from './components/portals/CustomRequestFooterPortalsContainer.js';
+import { WriteableElementsPortalsContainer } from './components/portals/WriteableElementsPortalsContainer.js';
+import { LightDomPortalsContainer } from './components/portals/LightDomPortalsContainer.js';
+import { InputNodePortalsContainer } from './components/portals/InputNodePortalsContainer.js';
+import { AutocompleteContentAdapter } from './components/input/AutocompleteContentAdapter.js';
 
 import {
   RenderUserDefinedResponse,
@@ -26,9 +26,9 @@ import {
   RenderCustomMessageFooter,
   RenderCustomRequestFooter,
   RenderWriteableElementResponse,
-} from '../types/component/ChatContainer';
-import { ChatInstance } from '../types/instance/ChatInstance';
-import AppShell from './AppShell';
+} from '../types/component/ChatContainer.js';
+import { ChatInstance } from '../types/instance/ChatInstance.js';
+import AppShell from './AppShell.js';
 
 /**
  * What `cds-aichat-container` hands the renderer for one mount. The host's

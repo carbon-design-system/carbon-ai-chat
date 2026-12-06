@@ -15,7 +15,7 @@ import {
   ChatInstance,
   PublicChatState,
   ViewType,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   changeView,
   contractChat,
@@ -24,7 +24,7 @@ import {
   pause,
   recordEvents,
   showUnread,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 /** Opens the main window and waits until loading ends and the input has focus. */
 async function openAndLoad(instance: ChatInstance): Promise<void> {

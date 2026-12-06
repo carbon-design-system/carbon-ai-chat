@@ -21,15 +21,15 @@ import { render, waitFor } from '@testing-library/react';
 import type { Editor } from '@tiptap/core';
 import '@tiptap/extensions';
 
-import { ChatContainer } from '../ChatContainer';
-import { chatStore } from '../../chat/services/attachChatView';
+import { ChatContainer } from '../ChatContainer.js';
+import { chatStore } from '../../chat/services/attachChatView.js';
 import {
   createBaseConfig,
   setupAfterEach,
   setupBeforeEach,
-} from '../../chat/__tests__/helpers/chat';
-import type { ChatInstance } from '../../types/instance/ChatInstance';
-import type { PublicConfig } from '../../types/config/PublicConfig';
+} from '../../chat/__tests__/helpers/chat.js';
+import type { ChatInstance } from '../../types/instance/ChatInstance.js';
+import type { PublicConfig } from '../../types/config/PublicConfig.js';
 
 // Held as module constants exactly like the reproducing example app, so any
 // churn observed downstream originates in the framework, not the host.

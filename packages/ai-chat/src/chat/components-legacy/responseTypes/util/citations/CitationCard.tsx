@@ -10,13 +10,13 @@
 import Card from '@carbon/ai-chat-components/es/react/card.js';
 import cx from 'classnames';
 import React from 'react';
-import { CitationCardContent, CitationType } from './CitationCardContent';
-import { ExpandToPanelCard } from './ExpandToPanelCard';
+import { CitationCardContent, CitationType } from './CitationCardContent.js';
+import { ExpandToPanelCard } from './ExpandToPanelCard.js';
 import {
   ConversationalSearchItemCitation,
   SearchResult,
-} from '../../../../../types/messaging/Messages';
-import { isValidURL } from '../../../../utils/htmlUtils';
+} from '../../../../../types/messaging/Messages.js';
+import { isValidURL } from '../../../../utils/htmlUtils.js';
 
 /**
  * This component takes a ConversationalSearchItemCitation OR a SearchResult and decides which kind of Card to display

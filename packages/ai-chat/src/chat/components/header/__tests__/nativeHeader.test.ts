@@ -11,21 +11,21 @@ import { ContextProvider } from '@lit/context';
 import { LitElement, nothing } from 'lit';
 import { waitFor } from '@testing-library/react';
 import type NativeChatHeader from '@carbon/ai-chat-components/es/components/aichat-shell/aichat-chat-header.js';
-import HeaderView from '../chat-header';
-import { chatMountStateContext } from '../../../../web-components/shared/chat-mount-state-context';
-import { ChatMountState } from '../../../services/chatMountState';
-import type { ServiceManager } from '../../../../sdk/services/ServiceManager';
-import { NamespaceService } from '../../../../sdk/services/NamespaceService';
-import { createIntl } from '../../../../sdk/utils/i18n';
-import type { HeaderConfig } from '../../../../types/config/HeaderConfig';
-import { WriteableElementName } from '../../../../types/instance/WriteableElements';
+import HeaderView from '../chat-header.js';
+import { chatMountStateContext } from '../../../../web-components/shared/chat-mount-state-context.js';
+import { ChatMountState } from '../../../services/chatMountState.js';
+import type { ServiceManager } from '../../../../sdk/services/ServiceManager.js';
+import { NamespaceService } from '../../../../sdk/services/NamespaceService.js';
+import { createIntl } from '../../../../sdk/utils/i18n.js';
+import type { HeaderConfig } from '../../../../types/config/HeaderConfig.js';
+import { WriteableElementName } from '../../../../types/instance/WriteableElements.js';
 import {
   applyConfigChange,
   makeConfigStore,
   withPublicState,
   setupAfterEach,
   setupBeforeEach,
-} from '../../../__tests__/helpers/chat';
+} from '../../../__tests__/helpers/chat.js';
 
 class HeaderProvider extends LitElement {
   readonly provider = new ContextProvider(this, {

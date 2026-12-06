@@ -8,27 +8,27 @@
  */
 
 import { act, cleanup } from '@testing-library/react';
-import type { ServiceManager } from '../../../sdk/services/ServiceManager';
+import type { ServiceManager } from '../../../sdk/services/ServiceManager.js';
 
-import { MessageState } from '../../../types/config/MessagingConfig';
-import type { PublicConfig } from '../../../types/config/PublicConfig';
+import { MessageState } from '../../../types/config/MessagingConfig.js';
+import type { PublicConfig } from '../../../types/config/PublicConfig.js';
 import {
   BusEventType,
   type BusEventReceive,
-} from '../../../types/events/eventBusTypes';
+} from '../../../types/events/eventBusTypes.js';
 import {
   MessageResponse,
   MessageResponseTypes,
   TextItem,
-} from '../../../types/messaging/Messages';
-import { resolvablePromise } from '../../../sdk/utils/resolvablePromise';
-import { bootPrebuiltChat, mergePublicConfig } from '../../utils/chatBoot';
+} from '../../../types/messaging/Messages.js';
+import { resolvablePromise } from '../../../sdk/utils/resolvablePromise.js';
+import { bootPrebuiltChat, mergePublicConfig } from '../../utils/chatBoot.js';
 import {
   createBaseConfig,
   renderChatAndGetInstanceWithStore,
   setupAfterEach,
   setupBeforeEach,
-} from '../helpers/chat';
+} from '../helpers/chat.js';
 
 beforeEach(setupBeforeEach);
 afterEach(async () => {

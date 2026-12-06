@@ -7,37 +7,37 @@
  *  @license
  */
 
-import { createAppStore } from '../../../sdk/store/appStore';
+import { createAppStore } from '../../../sdk/store/appStore.js';
 
-import { buildLanguagePack } from '../../../sdk/store/doCreateStore';
+import { buildLanguagePack } from '../../../sdk/store/doCreateStore.js';
 
-import actions from '../../../sdk/store/actions';
-import { AppState } from '../../../types/state/AppState';
+import actions from '../../../sdk/store/actions.js';
+import { AppState } from '../../../types/state/AppState.js';
 
 import {
   DEFAULT_INPUT_STATE,
   DEFAULT_CHAT_MESSAGES_STATE,
   DEFAULT_PERSISTED_TO_BROWSER,
   DEFAULT_HUMAN_AGENT_STATE,
-} from '../../../sdk/store/reducerUtils';
+} from '../../../sdk/store/reducerUtils.js';
 
 import {
   MessageResponse,
   MessageResponseTypes,
-} from '../../../types/messaging/Messages';
+} from '../../../types/messaging/Messages.js';
 
-import { DEFAULT_HISTORY_PANEL_STATE } from '..';
-import { appRootReducer } from '../../__tests__/helpers/chat';
+import { DEFAULT_HISTORY_PANEL_STATE } from '../index.js';
+import { appRootReducer } from '../../__tests__/helpers/chat.js';
 
-import { createInitialViewState } from '../initialState';
-import { EventBus } from '../../../sdk/events/EventBus';
-import { PublicStateService } from '../../../sdk/services/PublicStateService';
-import type { ServiceManager } from '../../../sdk/services/ServiceManager';
-import { MessageState } from '../../../types/config/MessagingConfig';
-import type { LocalMessageItem } from '../../../types/messaging/LocalMessageItem';
-import { changedMessageIDs } from '../../../sdk/utils/messageChanges';
+import { createInitialViewState } from '../initialState.js';
+import { EventBus } from '../../../sdk/events/EventBus.js';
+import { PublicStateService } from '../../../sdk/services/PublicStateService.js';
+import type { ServiceManager } from '../../../sdk/services/ServiceManager.js';
+import { MessageState } from '../../../types/config/MessagingConfig.js';
+import type { LocalMessageItem } from '../../../types/messaging/LocalMessageItem.js';
+import { changedMessageIDs } from '../../../sdk/utils/messageChanges.js';
 
-import { VIEW_STATE_ALL_CLOSED, viewHalfOf } from '..';
+import { VIEW_STATE_ALL_CLOSED, viewHalfOf } from '../index.js';
 
 function createInitialAppState(): AppState {
   const config: AppState['config'] = { public: {} };

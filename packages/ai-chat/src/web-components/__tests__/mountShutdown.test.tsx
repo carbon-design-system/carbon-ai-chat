@@ -15,24 +15,24 @@
 import type { MockInstance } from 'vitest';
 import { waitFor } from '@testing-library/react';
 
-import '../cds-aichat-container';
-import type ChatElement from '../cds-aichat-container/cds-aichat-container';
-import { ServiceManager } from '../../sdk/services/ServiceManager';
-import type { ChatRenderer } from '../shared/react-renderer';
-import type { PublicConfig } from '../../types/config/PublicConfig';
-import type { ChatInstance } from '../../types/instance/ChatInstance';
-import { ViewType } from '../../types/instance/apiTypes';
-import { BusEventType } from '../../types/events/eventBusTypes';
+import '../cds-aichat-container/index.js';
+import type ChatElement from '../cds-aichat-container/cds-aichat-container.js';
+import { ServiceManager } from '../../sdk/services/ServiceManager.js';
+import type { ChatRenderer } from '../shared/react-renderer.js';
+import type { PublicConfig } from '../../types/config/PublicConfig.js';
+import type { ChatInstance } from '../../types/instance/ChatInstance.js';
+import { ViewType } from '../../types/instance/apiTypes.js';
+import { BusEventType } from '../../types/events/eventBusTypes.js';
 import {
   MessageResponseTypes,
   type MessageRequest,
-} from '../../types/messaging/Messages';
-import type { CustomSendMessageOptions } from '../../types/config/MessagingConfig';
+} from '../../types/messaging/Messages.js';
+import type { CustomSendMessageOptions } from '../../types/config/MessagingConfig.js';
 import {
   createBaseConfig,
   setupAfterEach,
   setupBeforeEach,
-} from '../../chat/__tests__/helpers/chat';
+} from '../../chat/__tests__/helpers/chat.js';
 
 /** A renderer that renders nothing and reports the first commit at once. */
 const renderer: ChatRenderer = {

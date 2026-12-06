@@ -9,24 +9,24 @@
 
 import { ContextProvider } from '@lit/context';
 import { LitElement, nothing } from 'lit';
-import '../InputActions';
-import type InputActions from '../InputActions';
+import '../InputActions.js';
+import type InputActions from '../InputActions.js';
 import {
   connectInputActionsMenu,
   connectInputActionsOverflow,
-} from '../../../../utils/inputActionsLayout';
-import { ChatMountState } from '../../../../services/chatMountState';
-import type { ServiceManager } from '../../../../../sdk/services/ServiceManager';
-import { chatMountStateContext } from '../../../../../web-components/shared/chat-mount-state-context';
-import { createIntl } from '../../../../../sdk/utils/i18n';
-import type { ToolbarAction } from '../../../../../types/config/HeaderConfig';
+} from '../../../../utils/inputActionsLayout.js';
+import { ChatMountState } from '../../../../services/chatMountState.js';
+import type { ServiceManager } from '../../../../../sdk/services/ServiceManager.js';
+import { chatMountStateContext } from '../../../../../web-components/shared/chat-mount-state-context.js';
+import { createIntl } from '../../../../../sdk/utils/i18n.js';
+import type { ToolbarAction } from '../../../../../types/config/HeaderConfig.js';
 import {
   makeConfigStore,
   setupAfterEach,
   setupBeforeEach,
-} from '../../../../__tests__/helpers/chat';
+} from '../../../../__tests__/helpers/chat.js';
 
-vi.mock('../../../../utils/inputActionsLayout', () => ({
+vi.mock('../../../../utils/inputActionsLayout.js', () => ({
   connectInputActionsMenu: vi.fn(() => vi.fn()),
   connectInputActionsOverflow: vi.fn(() => vi.fn()),
 }));

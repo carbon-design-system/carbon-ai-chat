@@ -12,7 +12,7 @@ import {
   MessageResponseTypes,
   PageObjectId,
   type GenericItem,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   advance,
   allByRole,
@@ -24,7 +24,7 @@ import {
   isShownWithin,
   responseOf,
   shownText,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 const FRAME_TITLE = 'Owned frame';
 const FRAME_SOURCE = 'https://example.com/owned-embed';

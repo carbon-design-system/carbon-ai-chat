@@ -7,14 +7,14 @@
  *  @license
  */
 
-import { IncomingMessageService } from '../IncomingMessageService';
+import { IncomingMessageService } from '../IncomingMessageService.js';
 
 import {
   MessageResponseTypes,
   type MessageResponse,
   type PartialItemChunk,
   type GenericItem,
-} from '../../../../../types/messaging/Messages';
+} from '../../../../../types/messaging/Messages.js';
 
 const incoming = new IncomingMessageService();
 function chunk(): PartialItemChunk {

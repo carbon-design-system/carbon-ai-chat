@@ -16,7 +16,7 @@ import {
   BusEventReceive,
   BusEventType,
   TypeAndHandler,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   ContractDriver,
   advance,
@@ -30,7 +30,7 @@ import {
   recordEvents,
   startSend,
   textResponse,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 /** Adds a complete text response with the given ID, which fires pre:receive and receive. */
 async function add(chat: ContractDriver, id: string): Promise<void> {

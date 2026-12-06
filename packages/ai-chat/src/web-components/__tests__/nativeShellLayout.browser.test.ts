@@ -12,29 +12,29 @@ import { act, render, waitFor } from '@testing-library/react';
 
 import { deepQuerySelector } from '@carbon/ai-chat-components/es/globals/utils/dom-utils.js';
 
-import '../cds-aichat-container';
-import '../cds-aichat-custom-element';
-import { ChatContainer } from '../../react/ChatContainer';
+import '../cds-aichat-container/index.js';
+import '../cds-aichat-custom-element/index.js';
+import { ChatContainer } from '../../react/ChatContainer.js';
 
-import { ChatCustomElement } from '../../react/ChatCustomElement';
+import { ChatCustomElement } from '../../react/ChatCustomElement.js';
 
-import { MessagesComponentClass } from '../../chat/components-legacy/MessagesComponent';
+import { MessagesComponentClass } from '../../chat/components-legacy/MessagesComponent.js';
 
-import type { ChatContainerProps } from '../../types/component/ChatContainer';
+import type { ChatContainerProps } from '../../types/component/ChatContainer.js';
 
-import type { ChatInstance } from '../../types/instance/ChatInstance';
+import type { ChatInstance } from '../../types/instance/ChatInstance.js';
 
-import type { PublicConfig } from '../../types/config/PublicConfig';
+import type { PublicConfig } from '../../types/config/PublicConfig.js';
 
-import { WriteableElementName } from '../../types/instance/WriteableElements';
+import { WriteableElementName } from '../../types/instance/WriteableElements.js';
 
 import {
   createBaseConfig,
   setupAfterEach,
   setupBeforeEach,
-} from '../../chat/__tests__/helpers/chat';
+} from '../../chat/__tests__/helpers/chat.js';
 
-import { viewActions } from '../../chat/state';
+import { viewActions } from '../../chat/state/index.js';
 
 const wrappers = [
   ['ChatContainer', ChatContainer],

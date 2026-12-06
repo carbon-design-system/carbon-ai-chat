@@ -7,8 +7,8 @@
  *  @license
  */
 
-import { MessageState } from '../../types/config/MessagingConfig';
-import { textResponse, withSDK } from './helpers/publicContract';
+import { MessageState } from '../../types/config/MessagingConfig.js';
+import { textResponse, withSDK } from './helpers/publicContract.js';
 
 describe('SDK public state selections', () => {
   it('recovers from an initial selector error and retires a selection inside its own delivery', async () => {

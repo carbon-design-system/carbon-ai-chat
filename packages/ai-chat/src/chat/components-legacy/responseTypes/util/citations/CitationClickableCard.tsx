@@ -9,7 +9,7 @@
 
 import React from 'react';
 
-import { HasChildren } from '../../../../../types/utilities/HasChildren';
+import { HasChildren } from '../../../../../types/utilities/HasChildren.js';
 
 interface CitationClickableCardProps extends HasChildren {
   title: string;

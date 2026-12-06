@@ -7,70 +7,73 @@
  *  @license
  */
 
-import { SendWorkflow } from './SendWorkflow';
-import { TerminationWorkflow } from './TerminationWorkflow';
-import { MessageLoadingManager } from '../../utils/messageServiceUtils';
-import { consoleError } from '../../utils/miscUtils';
-import type { ConversationConfig } from '../../../types/state/ConversationState';
-import { coordinateSend, type SendOrder } from './coordinateSend';
+import { SendWorkflow } from './SendWorkflow.js';
+import { TerminationWorkflow } from './TerminationWorkflow.js';
+import { MessageLoadingManager } from '../../utils/messageServiceUtils.js';
+import { consoleError } from '../../utils/miscUtils.js';
+import type { ConversationConfig } from '../../../types/state/ConversationState.js';
+import { coordinateSend, type SendOrder } from './coordinateSend.js';
 import type {
   LoadingDirection,
   MessagePresentationPort,
   StreamAnnouncementContent,
-} from './presentationPort';
-import type { MessageRequest } from '../../../types/messaging/Messages';
-import type { MessageSendSource } from '../../../types/events/eventBusTypes';
+} from './presentationPort.js';
+import type { MessageRequest } from '../../../types/messaging/Messages.js';
+import type { MessageSendSource } from '../../../types/events/eventBusTypes.js';
 import type {
   SendOptions,
   IncreaseOrDecrease,
-} from '../../../types/instance/ChatInstance';
-import actions from '../../store/actions';
-import type { ServiceManager } from '../ServiceManager';
-import { RequestQueue, type RequestToken } from './state/RequestQueue';
-import type { PendingMessageRequest } from './pendingRequestTypes';
-import { IncomingWriteLifetime } from './IncomingWriteLifetime';
-import { ConversationState } from './state/ConversationState';
+} from '../../../types/instance/ChatInstance.js';
+import actions from '../../store/actions.js';
+import type { ServiceManager } from '../ServiceManager.js';
+import { RequestQueue, type RequestToken } from './state/RequestQueue.js';
+import type { PendingMessageRequest } from './pendingRequestTypes.js';
+import { IncomingWriteLifetime } from './IncomingWriteLifetime.js';
+import { ConversationState } from './state/ConversationState.js';
 
-import { coordinateUserDefinedResponseItems } from './coordinateMessageEvents';
-import type { LocalMessageItem } from '../../../types/messaging/LocalMessageItem';
-import type { Message } from '../../../types/messaging/Messages';
-import type { MessageState } from '../../../types/config/MessagingConfig';
+import { coordinateUserDefinedResponseItems } from './coordinateMessageEvents.js';
+import type { LocalMessageItem } from '../../../types/messaging/LocalMessageItem.js';
+import type { Message } from '../../../types/messaging/Messages.js';
+import type { MessageState } from '../../../types/config/MessagingConfig.js';
 
-import * as messageEvents from './coordinateMessageEvents';
+import * as messageEvents from './coordinateMessageEvents.js';
 import type {
   GenericItem,
   MessageResponse,
   PartialOrCompleteItemChunk,
-} from '../../../types/messaging/Messages';
-import type { DeepPartial } from '../../../types/utilities/DeepPartial';
-import type { AppStateMessages } from '../../../types/state/ChatMessagesState';
+} from '../../../types/messaging/Messages.js';
+import type { DeepPartial } from '../../../types/utilities/DeepPartial.js';
+import type { AppStateMessages } from '../../../types/state/ChatMessagesState.js';
 
-import { coordinateReasoningEvents } from './coordinateReasoningEvents';
-import { HeadlessReasoningObserver } from './HeadlessReasoningObserver';
+import { coordinateReasoningEvents } from './coordinateReasoningEvents.js';
+import { HeadlessReasoningObserver } from './HeadlessReasoningObserver.js';
 
-import { FullResponseWorkflow } from './FullResponseWorkflow';
-import type { UpsertStamp } from './incomingWriteTypes';
-import type { MessageWriteOptions } from '../../store/messageWriteTypes';
-import type { UpsertMessageUpdater } from '../../../types/config/MessagingConfig';
+import { FullResponseWorkflow } from './FullResponseWorkflow.js';
+import type { UpsertStamp } from './incomingWriteTypes.js';
+import type { MessageWriteOptions } from '../../store/messageWriteTypes.js';
+import type { UpsertMessageUpdater } from '../../../types/config/MessagingConfig.js';
 
-import { UpsertWorkflow } from './UpsertWorkflow';
+import { UpsertWorkflow } from './UpsertWorkflow.js';
 
-import { ChunkWorkflow } from './ChunkWorkflow';
-import type { StreamChunk, PauseItem } from '../../../types/messaging/Messages';
-import type { AddMessageOptions } from '../../../types/config/MessagingConfig';
-import { CancellationReason } from '../../../types/config/MessagingConfig';
-import type { ChatSDKErrorData } from '../../../types/config/ChatSDKErrorData';
-import type { FailTurnOptions } from '../../../types/config/ChatSDKInstanceMessaging';
+import { ChunkWorkflow } from './ChunkWorkflow.js';
+import type {
+  StreamChunk,
+  PauseItem,
+} from '../../../types/messaging/Messages.js';
+import type { AddMessageOptions } from '../../../types/config/MessagingConfig.js';
+import { CancellationReason } from '../../../types/config/MessagingConfig.js';
+import type { ChatSDKErrorData } from '../../../types/config/ChatSDKErrorData.js';
+import type { FailTurnOptions } from '../../../types/config/ChatSDKInstanceMessaging.js';
 
-import { HistoryWorkflow } from './HistoryWorkflow';
-import type { HistoryItem } from '../../../types/messaging/History';
-import type { LoadedHistory } from '../../schema/historyToMessages';
-import { resetStopStreamingButton } from '../../utils/streamingUtils';
+import { HistoryWorkflow } from './HistoryWorkflow.js';
+import type { HistoryItem } from '../../../types/messaging/History.js';
+import type { LoadedHistory } from '../../schema/historyToMessages.js';
+import { resetStopStreamingButton } from '../../utils/streamingUtils.js';
 
 import type {
   MessageResponseHistory,
   MessageRequestHistory,
-} from '../../../types/messaging/Messages';
+} from '../../../types/messaging/Messages.js';
 
 /**
  * The message timeout a config asks for: `messaging.messageTimeoutSecs` in

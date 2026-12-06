@@ -29,7 +29,7 @@ import {
   type PublicChatState,
   type StreamChunk,
   type TypeAndHandler,
-} from '../../../src/serverEntry';
+} from '../../../src/serverEntry.js';
 
 declare const sdk: ChatSDKInstance;
 declare const chat: ChatInstance;

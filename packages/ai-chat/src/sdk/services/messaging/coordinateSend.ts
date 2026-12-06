@@ -8,25 +8,28 @@
  */
 
 import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
-import { OutgoingMessageService } from './outbound/OutgoingMessageService';
-import actions from '../../store/actions';
+import { OutgoingMessageService } from './outbound/OutgoingMessageService.js';
+import actions from '../../store/actions.js';
 import {
   selectInputState,
   selectIsInputToHumanAgent,
-} from '../../store/selectors';
-import { addDefaultsToMessage, THREAD_ID_MAIN } from '../../utils/messageUtils';
-import { consoleError } from '../../utils/miscUtils';
-import { deepFreeze } from '../../utils/lang/objectUtils';
-import { assertNoInFlightUpload } from './assertNoInFlightUpload';
-import type { MessagePresentationPort } from './presentationPort';
-import { MessageSendSource } from '../../../types/events/eventBusTypes';
+} from '../../store/selectors.js';
+import {
+  addDefaultsToMessage,
+  THREAD_ID_MAIN,
+} from '../../utils/messageUtils.js';
+import { consoleError } from '../../utils/miscUtils.js';
+import { deepFreeze } from '../../utils/lang/objectUtils.js';
+import { assertNoInFlightUpload } from './assertNoInFlightUpload.js';
+import type { MessagePresentationPort } from './presentationPort.js';
+import { MessageSendSource } from '../../../types/events/eventBusTypes.js';
 import {
   MessageInputType,
   MessageRequest,
   MessageResponseTypes,
-} from '../../../types/messaging/Messages';
-import { SendOptions } from '../../../types/instance/ChatInstance';
-import type { ServiceManager } from '../ServiceManager';
+} from '../../../types/messaging/Messages.js';
+import { SendOptions } from '../../../types/instance/ChatInstance.js';
+import type { ServiceManager } from '../ServiceManager.js';
 
 const outgoing = new OutgoingMessageService();
 

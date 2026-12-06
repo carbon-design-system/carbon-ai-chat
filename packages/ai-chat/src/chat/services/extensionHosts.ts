@@ -12,25 +12,25 @@ import {
   mountHost,
   mountInlineHost,
   unmountHost,
-} from '../components/portals/inputNodeHosts';
+} from '../components/portals/inputNodeHosts.js';
 import {
   collectSlotEntries,
   type InputNodeSlotEntry,
-} from '../utils/inputNodeSlots';
-import { LightDomHosts, type LightDomEntry } from './lightDomHosts';
-import { placeHosts } from '../utils/placeHosts';
-import type { AppState } from '../../types/state/AppState';
+} from '../utils/inputNodeSlots.js';
+import { LightDomHosts, type LightDomEntry } from './lightDomHosts.js';
+import { placeHosts } from '../utils/placeHosts.js';
+import type { AppState } from '../../types/state/AppState.js';
 import {
   EMPTY_SLOT_RECORDS,
   type SlotSource,
-} from '../../sdk/services/slotTracking';
-import type { PanelName } from '../utils/panelComposition';
-import { AutocompleteContent } from './autocompleteContent';
+} from '../../sdk/services/slotTracking.js';
+import type { PanelName } from '../utils/panelComposition.js';
+import { AutocompleteContent } from './autocompleteContent.js';
 import type {
   RenderCustomMessageFooterState,
   RenderCustomRequestFooterState,
   RenderUserDefinedState,
-} from '../../types/component/ChatContainer';
+} from '../../types/component/ChatContainer.js';
 
 interface ExtensionHostsSnapshot {
   readonly userDefinedResponse: Readonly<

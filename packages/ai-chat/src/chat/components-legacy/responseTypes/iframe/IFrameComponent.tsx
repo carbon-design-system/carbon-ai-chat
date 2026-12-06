@@ -7,17 +7,17 @@
  *  @license
  */
 
-import Loading from '../../../components/carbon/Loading';
+import Loading from '../../../components/carbon/Loading.js';
 import React, { useCallback, useEffect, useState } from 'react';
 
-import { useAriaAnnouncer } from '../../../hooks/useAriaAnnouncer';
-import { useSelector } from '../../../hooks/useSelector';
-import { shallowEqual } from '../../../../sdk/store/appStore';
-import { AppState } from '../../../../types/state/AppState';
-import { RESPONSE_TYPE_TIMEOUT_MS } from '../../../../sdk/utils/constants';
-import { MountChildrenOnDelay } from '../../../components/helpers/MountChildrenOnDelay/MountChildrenOnDelay';
+import { useAriaAnnouncer } from '../../../hooks/useAriaAnnouncer.js';
+import { useSelector } from '../../../hooks/useSelector.js';
+import { shallowEqual } from '../../../../sdk/store/appStore.js';
+import { AppState } from '../../../../types/state/AppState.js';
+import { RESPONSE_TYPE_TIMEOUT_MS } from '../../../../sdk/utils/constants.js';
+import { MountChildrenOnDelay } from '../../../components/helpers/MountChildrenOnDelay/MountChildrenOnDelay.js';
 import InlineError from '@carbon/ai-chat-components/es/react/inline-error.js';
-import { MarkdownWithDefaults } from '../../../components/helpers/MarkdownWithDefaults/MarkdownWithDefaults';
+import { MarkdownWithDefaults } from '../../../components/helpers/MarkdownWithDefaults/MarkdownWithDefaults.js';
 
 interface IFrameComponentProps {
   /**

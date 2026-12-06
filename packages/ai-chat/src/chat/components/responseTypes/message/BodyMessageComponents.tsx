@@ -9,10 +9,10 @@
 
 import cx from 'classnames';
 import React from 'react';
-import { useNestedMessageItems } from '../../../hooks/useDrawnMessageItems';
+import { useNestedMessageItems } from '../../../hooks/useDrawnMessageItems.js';
 
-import { MessageTypeComponentProps } from '../../../components-legacy/MessageTypeComponentProps';
-import { MessageResponseTypes } from '../../../../types/messaging/Messages';
+import { MessageTypeComponentProps } from '../../../components-legacy/MessageTypeComponentProps.js';
+import { MessageResponseTypes } from '../../../../types/messaging/Messages.js';
 
 interface BodyMessageComponentsProps extends MessageTypeComponentProps {
   renderMessageComponent: (

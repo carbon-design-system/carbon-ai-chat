@@ -8,8 +8,8 @@
  */
 
 import cloneDeep from 'lodash-es/cloneDeep.js';
-import { inputItemData } from '../../../schema/inputItemData';
-import { outputItemData } from '../../../schema/outputItemData';
+import { inputItemData } from '../../../schema/inputItemData.js';
+import { outputItemData } from '../../../schema/outputItemData.js';
 import type {
   GenericItem,
   MessageInputType,
@@ -17,7 +17,7 @@ import type {
   MessageResponse,
   MessageResponseTypes,
   StructuredData,
-} from '../../../../types/messaging/Messages';
+} from '../../../../types/messaging/Messages.js';
 
 class OutgoingMessageService {
   prepareTextRequest(

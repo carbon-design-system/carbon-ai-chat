@@ -9,14 +9,14 @@
 
 import React from 'react';
 
-import { useSharedSelector } from '../../../hooks/useSharedSelector';
-import { shallowEqual } from '../../../../sdk/store/appStore';
-import { AppState } from '../../../../types/state/AppState';
-import { LocalMessageItemStreamingState } from '../../../../types/messaging/LocalMessageItem';
+import { useSharedSelector } from '../../../hooks/useSharedSelector.js';
+import { shallowEqual } from '../../../../sdk/store/appStore.js';
+import { AppState } from '../../../../types/state/AppState.js';
+import { LocalMessageItemStreamingState } from '../../../../types/messaging/LocalMessageItem.js';
 import InlineError from '@carbon/ai-chat-components/es/react/inline-error.js';
-import { MarkdownWithDefaults } from '../MarkdownWithDefaults/MarkdownWithDefaults';
-import { deriveStreamingItemText } from '../../../../sdk/utils/streamingUtils';
-import { TextItem } from '../../../../types/messaging/Messages';
+import { MarkdownWithDefaults } from '../MarkdownWithDefaults/MarkdownWithDefaults.js';
+import { deriveStreamingItemText } from '../../../../sdk/utils/streamingUtils.js';
+import { TextItem } from '../../../../types/messaging/Messages.js';
 
 interface MarkdownWithErrorHandlingProps {
   /**

@@ -19,26 +19,26 @@
 import React from 'react';
 import { act, render } from '@testing-library/react';
 
-import '../cds-aichat-container';
-import { ChatCustomElement } from '../../react/ChatCustomElement';
-import type { ChatInstance } from '../../types/instance/ChatInstance';
-import type { PublicConfig } from '../../types/config/PublicConfig';
+import '../cds-aichat-container/index.js';
+import { ChatCustomElement } from '../../react/ChatCustomElement.js';
+import type { ChatInstance } from '../../types/instance/ChatInstance.js';
+import type { PublicConfig } from '../../types/config/PublicConfig.js';
 import type {
   RenderCustomMessageFooterState,
   RenderCustomRequestFooterState,
-} from '../../types/component/ChatContainer';
+} from '../../types/component/ChatContainer.js';
 import {
   MessageResponseTypes,
   type MessageRequest,
   type MessageResponse,
-} from '../../types/messaging/Messages';
-import type { HistoryItem } from '../../types/messaging/History';
+} from '../../types/messaging/Messages.js';
+import type { HistoryItem } from '../../types/messaging/History.js';
 import {
   createBaseConfig,
   setupAfterEach,
   setupBeforeEach,
-} from '../../chat/__tests__/helpers/chat';
-import { untilCalled, untilDom } from '../../chat/__tests__/helpers/waits';
+} from '../../chat/__tests__/helpers/chat.js';
+import { untilCalled, untilDom } from '../../chat/__tests__/helpers/waits.js';
 
 // The host element the callback's content lands in. Scoped to `div`: the
 // element also emits a passthrough `<slot slot="...">` for each name.

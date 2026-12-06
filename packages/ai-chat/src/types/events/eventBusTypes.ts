@@ -11,7 +11,7 @@
  * This file contains the type definitions for the event bus.
  */
 
-import { DeepPartial } from '../utilities/DeepPartial';
+import { DeepPartial } from '../utilities/DeepPartial.js';
 
 import {
   ResponseUserProfile,
@@ -21,12 +21,12 @@ import {
   MessageRequest,
   MessageResponse,
   PartialOrCompleteItemChunk,
-} from '../messaging/Messages';
-import { ViewState } from '../instance/apiTypes';
-import { FileUpload } from '../config/ServiceDeskConfig';
-import { HumanAgentsOnlineStatus } from '../config/ServiceDeskConfig';
-import { PublicChatState } from '../instance/PublicChatState';
-import { MessageState } from '../config/MessagingConfig';
+} from '../messaging/Messages.js';
+import { ViewState } from '../instance/apiTypes.js';
+import { FileUpload } from '../config/ServiceDeskConfig.js';
+import { HumanAgentsOnlineStatus } from '../config/ServiceDeskConfig.js';
+import { PublicChatState } from '../instance/PublicChatState.js';
+import { MessageState } from '../config/MessagingConfig.js';
 
 /**
  * @category Events

@@ -8,12 +8,12 @@
  */
 
 import { useMemo } from 'react';
-import { useIntl } from '../../../hooks/useIntl';
-import { useSharedSelector } from '../../../hooks/useSharedSelector';
+import { useIntl } from '../../../hooks/useIntl.js';
+import { useSharedSelector } from '../../../hooks/useSharedSelector.js';
 
-import { useShouldSanitizeHTML } from '../../../hooks/useShouldSanitizeHTML';
-import { AppState } from '../../../../types/state/AppState';
-import { shallowEqual } from '../../../../sdk/store/appStore';
+import { useShouldSanitizeHTML } from '../../../hooks/useShouldSanitizeHTML.js';
+import { AppState } from '../../../../types/state/AppState.js';
+import { shallowEqual } from '../../../../sdk/store/appStore.js';
 
 // Every markdown block in every message row reads these, so each is shared:
 // one store subscription for all of them.

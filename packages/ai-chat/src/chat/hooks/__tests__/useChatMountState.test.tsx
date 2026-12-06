@@ -9,19 +9,19 @@
 
 import React from 'react';
 import { act, render, screen } from '@testing-library/react';
-import { ChatContext } from '../../contexts/ChatContext';
-import { useIntl } from '../useIntl';
-import { useWindowSize } from '../useWindowSize';
-import { createIntl } from '../../../sdk/utils/i18n';
+import { ChatContext } from '../../contexts/ChatContext.js';
+import { useIntl } from '../useIntl.js';
+import { useWindowSize } from '../useWindowSize.js';
+import { createIntl } from '../../../sdk/utils/i18n.js';
 
-import type { ServiceManager } from '../../../sdk/services/ServiceManager';
-import type { LanguagePack } from '../../../types/config/LanguagePack';
+import type { ServiceManager } from '../../../sdk/services/ServiceManager.js';
+import type { LanguagePack } from '../../../types/config/LanguagePack.js';
 
 import {
   createTestViewState,
   makeConfigStore,
   setupAfterEach,
-} from '../../__tests__/helpers/chat';
+} from '../../__tests__/helpers/chat.js';
 
 afterEach(setupAfterEach);
 

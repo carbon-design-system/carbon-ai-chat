@@ -7,23 +7,23 @@
  *  @license
  */
 
-import type { ChatSDKHandle } from '../index';
-import { MessageState } from '../../types/config/MessagingConfig';
+import type { ChatSDKHandle } from '../index.js';
+import { MessageState } from '../../types/config/MessagingConfig.js';
 import {
   BusEventType,
   type BusEventUserDefinedResponse,
-} from '../../types/events/eventBusTypes';
+} from '../../types/events/eventBusTypes.js';
 import {
   MessageResponseTypes,
   type MessageResponse,
-} from '../../types/messaging/Messages';
-import { bounded, gate, nextTurn } from './helpers/lifecycleControl';
+} from '../../types/messaging/Messages.js';
+import { bounded, gate, nextTurn } from './helpers/lifecycleControl.js';
 import {
   FIXED_TIMESTAMP,
   storedResponse,
   texts,
   withSDK,
-} from './helpers/publicContract';
+} from './helpers/publicContract.js';
 
 /**
  * A response that draws one text item per entry in `items`, with one

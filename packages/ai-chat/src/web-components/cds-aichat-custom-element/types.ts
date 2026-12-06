@@ -7,19 +7,19 @@
  *  @license
  */
 
-import type { PublicConfig } from '../../types/config/PublicConfig';
-import type { ChatInstance } from '../../types/instance/ChatInstance';
+import type { PublicConfig } from '../../types/config/PublicConfig.js';
+import type { ChatInstance } from '../../types/instance/ChatInstance.js';
 import type {
   BusEventViewChange,
   BusEventViewPreChange,
-} from '../../types/events/eventBusTypes';
+} from '../../types/events/eventBusTypes.js';
 import type {
   WCMarkdown,
   WCRenderCustomMessageFooter,
   WCRenderCustomRequestFooter,
   WCRenderUserDefinedResponse,
   WCRenderUserDefinedInputNode,
-} from '../../types/component/ChatContainer';
+} from '../../types/component/ChatContainer.js';
 
 /**
  * Attributes interface for the cds-aichat-custom-element web component.

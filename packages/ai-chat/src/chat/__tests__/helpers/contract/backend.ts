@@ -16,7 +16,7 @@ import {
   MessageResponseTypes,
   MessageSendSource,
   TextItem,
-} from '../../../../aiChatEntry';
+} from '../../../../aiChatEntry.js';
 
 /** One call the chat made to `customSendMessage`. */
 export interface SentRequest {

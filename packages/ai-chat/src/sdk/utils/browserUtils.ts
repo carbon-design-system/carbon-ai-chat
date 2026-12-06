@@ -11,7 +11,7 @@
  * Miscellaneous utilities for dealing with the browser.
  */
 
-import { memoizeFunction } from './memoizerUtils';
+import { memoizeFunction } from './memoizerUtils.js';
 
 // Device detection — canonical definitions live in @carbon/ai-chat-components
 export {

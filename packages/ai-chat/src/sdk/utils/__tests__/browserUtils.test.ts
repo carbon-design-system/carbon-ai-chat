@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { conditionalSetTimeout, getURLHostName } from '../browserUtils';
+import { conditionalSetTimeout, getURLHostName } from '../browserUtils.js';
 
 describe('getURLHostName', () => {
   it('should return original string for invalid URLs', () => {

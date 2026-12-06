@@ -11,7 +11,7 @@ import cx from 'classnames';
 import MessageItemShell from '@carbon/ai-chat-components/es/react/message-item-shell.js';
 import Processing from '@carbon/ai-chat-components/es/react/processing.js';
 import React, { useEffect, useRef } from 'react';
-import { useAriaAnnouncer } from '../../../hooks/useAriaAnnouncer';
+import { useAriaAnnouncer } from '../../../hooks/useAriaAnnouncer.js';
 
 interface ProcessingWithTextProps {
   index: number;

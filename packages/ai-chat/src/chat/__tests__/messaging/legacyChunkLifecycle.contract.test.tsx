@@ -18,7 +18,7 @@ import {
   type GenericItem,
   type MessageResponse,
   type OnErrorData,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   addChunk,
   allByRole,
@@ -34,7 +34,7 @@ import {
   slotted,
   textItem,
   userDefinedItem,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 const schedule = globalThis.setTimeout.bind(globalThis);
 const cancel = globalThis.clearTimeout.bind(globalThis);

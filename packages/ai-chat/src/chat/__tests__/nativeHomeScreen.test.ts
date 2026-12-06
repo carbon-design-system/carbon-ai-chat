@@ -11,25 +11,28 @@ import { ContextProvider } from '@lit/context';
 import { LitElement, nothing } from 'lit';
 import React from 'react';
 import { act, render, waitFor } from '@testing-library/react';
-import HomeScreenView from '../components/homeScreen/home-screen';
-import { chatMountStateContext } from '../../web-components/shared/chat-mount-state-context';
-import { ChatMountState } from '../services/chatMountState';
-import type { ServiceManager } from '../../sdk/services/ServiceManager';
-import { NamespaceService } from '../../sdk/services/NamespaceService';
-import { createIntl } from '../../sdk/utils/i18n';
-import actions from '../../sdk/store/actions';
-import { ChatContainer } from '../../react/ChatContainer';
-import type { ChatInstance } from '../../types/instance/ChatInstance';
-import { OnErrorType, type OnErrorData } from '../../types/config/ErrorConfig';
-import { WriteableElementName } from '../../types/instance/WriteableElements';
+import HomeScreenView from '../components/homeScreen/home-screen.js';
+import { chatMountStateContext } from '../../web-components/shared/chat-mount-state-context.js';
+import { ChatMountState } from '../services/chatMountState.js';
+import type { ServiceManager } from '../../sdk/services/ServiceManager.js';
+import { NamespaceService } from '../../sdk/services/NamespaceService.js';
+import { createIntl } from '../../sdk/utils/i18n.js';
+import actions from '../../sdk/store/actions.js';
+import { ChatContainer } from '../../react/ChatContainer.js';
+import type { ChatInstance } from '../../types/instance/ChatInstance.js';
+import {
+  OnErrorType,
+  type OnErrorData,
+} from '../../types/config/ErrorConfig.js';
+import { WriteableElementName } from '../../types/instance/WriteableElements.js';
 import {
   applyConfigChange,
   createBaseConfig,
   makeConfigStore,
   setupAfterEach,
   setupBeforeEach,
-} from './helpers/chat';
-import { chatStore } from '../services/attachChatView';
+} from './helpers/chat.js';
+import { chatStore } from '../services/attachChatView.js';
 
 class HomeProvider extends LitElement {
   readonly provider = new ContextProvider(this, {

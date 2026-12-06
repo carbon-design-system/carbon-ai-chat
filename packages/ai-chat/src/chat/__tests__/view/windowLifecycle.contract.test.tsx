@@ -13,7 +13,7 @@ import {
   ChatContainer,
   ViewType,
   type ChatInstance,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   changeView,
   contractChat,
@@ -23,7 +23,7 @@ import {
   focusHostButton,
   focusIsInInput,
   pause,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 /** A first chat boot's wait, the repo convention. */
 const BOOT = { timeout: 5000 };

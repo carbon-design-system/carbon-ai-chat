@@ -14,13 +14,13 @@ import {
   ChatInstance,
   PageObjectId,
   StructuredData,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   contractSetup,
   getByTestId,
   openChat,
   typeText,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 async function setData(
   instance: ChatInstance,

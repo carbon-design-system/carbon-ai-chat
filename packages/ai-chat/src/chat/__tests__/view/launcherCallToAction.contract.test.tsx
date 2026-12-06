@@ -13,7 +13,7 @@ import {
   ViewType,
   type ChatContainerProps,
   type ChatInstance,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   advance,
   byTestId,
@@ -23,7 +23,7 @@ import {
   getByTestId,
   shownText,
   type ContractMount,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 /** How long the desktop call to action waits before it expands. */
 const TIME_TO_EXPAND = 10_000;

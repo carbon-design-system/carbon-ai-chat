@@ -8,14 +8,14 @@
  */
 
 import { act, waitFor } from '@testing-library/react';
-import { ButtonItemType, MessageResponseTypes } from '../../../aiChatEntry';
+import { ButtonItemType, MessageResponseTypes } from '../../../aiChatEntry.js';
 import {
   byRole,
   contractChat,
   contractSetup,
   getByTestId,
   responseOf,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 describe('public button icon', () => {
   contractSetup();

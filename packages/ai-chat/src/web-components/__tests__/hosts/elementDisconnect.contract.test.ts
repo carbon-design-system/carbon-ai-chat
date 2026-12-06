@@ -20,7 +20,7 @@ import {
   GenericItem,
   MessageResponseTypes,
   ViewType,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   ELEMENT_TAGS,
   changeView,
@@ -30,7 +30,7 @@ import {
   pause,
   responseOf,
   textResponse,
-} from '../../../chat/__tests__/helpers/contract';
+} from '../../../chat/__tests__/helpers/contract/index.js';
 
 const WIDGET: GenericItem = {
   response_type: MessageResponseTypes.USER_DEFINED,

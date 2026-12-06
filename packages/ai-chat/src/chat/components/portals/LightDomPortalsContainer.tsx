@@ -10,11 +10,11 @@
 import React from 'react';
 import ReactDOM from 'react-dom';
 
-import { useExtensionHosts } from '../../hooks/useExtensionHosts';
+import { useExtensionHosts } from '../../hooks/useExtensionHosts.js';
 import type {
   ExtensionHosts,
   ExtensionHostsSnapshot,
-} from '../../services/extensionHosts';
+} from '../../services/extensionHosts.js';
 
 interface LightDomPortalsContainerProps {
   /** Owns the slots, hosts, listener, and observer behind each entry. */

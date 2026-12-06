@@ -7,17 +7,20 @@
  *  @license
  */
 
-import type { ServiceManager } from '../../sdk/services/ServiceManager';
-import type { AppState } from '../../types/state/AppState';
-import { WriteableElementName } from '../../types/instance/WriteableElements';
-import { selectInputState } from '../../sdk/store/selectors';
+import type { ServiceManager } from '../../sdk/services/ServiceManager.js';
+import type { AppState } from '../../types/state/AppState.js';
+import { WriteableElementName } from '../../types/instance/WriteableElements.js';
+import { selectInputState } from '../../sdk/store/selectors.js';
 import {
   getWriteableElementContent,
   hasMeaningfulContent,
-} from './writeableElementPresence';
-import { focusOnFirstFocusableElement, getDeepActiveElement } from './domUtils';
-import { chatStore } from '../services/attachChatView';
-import { writeableElementsOf } from './writeableElements';
+} from './writeableElementPresence.js';
+import {
+  focusOnFirstFocusableElement,
+  getDeepActiveElement,
+} from './domUtils.js';
+import { chatStore } from '../services/attachChatView.js';
+import { writeableElementsOf } from './writeableElements.js';
 
 export function hasCustomPromptLine(manager: ServiceManager): boolean {
   return hasMeaningfulContent(

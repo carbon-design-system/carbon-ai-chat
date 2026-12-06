@@ -18,9 +18,9 @@
 
 import { Editor, Extensions, JSONContent, Node } from '@tiptap/core';
 
-import * as aiChatEntry from '../../aiChatEntry';
-import * as serverEntry from '../../serverEntry';
-import type { SuggestionItem } from '../../aiChatEntry';
+import * as aiChatEntry from '../../aiChatEntry.js';
+import * as serverEntry from '../../serverEntry.js';
+import type { SuggestionItem } from '../../aiChatEntry.js';
 
 type SharedUtils = Pick<
   typeof serverEntry,

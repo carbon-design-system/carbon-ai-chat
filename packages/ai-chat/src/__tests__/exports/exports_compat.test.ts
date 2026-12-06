@@ -40,8 +40,8 @@ type Equals<A, B> =
 type AssertTrue<T extends true> = T;
 
 // Value-side export maps (enums and runtime exports)
-type ClientValues = typeof import('../../aiChatEntry');
-type ServerValues = typeof import('../../serverEntry');
+type ClientValues = typeof import('../../aiChatEntry.js');
+type ServerValues = typeof import('../../serverEntry.js');
 
 // 1) Server exports must be a subset of client exports (additive changes allowed on client)
 type ServerOnlyAllowedKeys = 'loadAllLazyDeps';

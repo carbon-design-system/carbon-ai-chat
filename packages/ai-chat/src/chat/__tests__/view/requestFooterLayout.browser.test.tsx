@@ -16,17 +16,17 @@
 import React from 'react';
 import { act, render } from '@testing-library/react';
 
-import { ChatContainer } from '../../../react/ChatContainer';
-import type { ChatInstance } from '../../../types/instance/ChatInstance';
-import { MessageResponseTypes } from '../../../types/messaging/Messages';
+import { ChatContainer } from '../../../react/ChatContainer.js';
+import type { ChatInstance } from '../../../types/instance/ChatInstance.js';
+import { MessageResponseTypes } from '../../../types/messaging/Messages.js';
 import {
   createBaseConfig,
   getChatShadowRoot,
   setupAfterEach,
   setupBeforeEach,
-} from '../helpers/chat';
-import { isVisible } from '../helpers/browserPanels';
-import { untilCalled, untilDom } from '../helpers/waits';
+} from '../helpers/chat.js';
+import { isVisible } from '../helpers/browserPanels.js';
+import { untilCalled, untilDom } from '../helpers/waits.js';
 
 const REQUEST_FOOTER_SLOT = 'div[slot^="request-footer-"]';
 const REQUEST_FOOTER_WRAPPER = '.cds-aichat--request-footer-slot';

@@ -18,7 +18,7 @@ import {
   OnErrorData,
   OnErrorType,
   SendOptions,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   ContractDriver,
   DriverFactory,
@@ -27,7 +27,7 @@ import {
   deferred,
   finishSend,
   startSend,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 type HandlerType = BusEventType.PRE_SEND | BusEventType.SEND;
 

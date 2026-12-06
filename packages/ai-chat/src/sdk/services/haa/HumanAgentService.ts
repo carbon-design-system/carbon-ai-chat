@@ -10,17 +10,17 @@
 import {
   HumanAgentsOnlineStatus,
   ScreenShareState,
-} from '../../../types/config/ServiceDeskConfig';
-import { FileUpload } from '../../../types/config/ServiceDeskConfig';
-import { LocalMessageItem } from '../../../types/messaging/LocalMessageItem';
-import { ServiceManager } from '../ServiceManager';
+} from '../../../types/config/ServiceDeskConfig.js';
+import { FileUpload } from '../../../types/config/ServiceDeskConfig.js';
+import { LocalMessageItem } from '../../../types/messaging/LocalMessageItem.js';
+import { ServiceManager } from '../ServiceManager.js';
 import {
   ConnectToHumanAgentItem,
   Message,
   MessageResponse,
-} from '../../../types/messaging/Messages';
-import type { ConversationAppConfig } from '../../../types/state/ConversationState';
-import type { ChatInstanceServiceDeskActions } from '../../../types/instance/ChatInstanceServiceDeskActions';
+} from '../../../types/messaging/Messages.js';
+import type { ConversationAppConfig } from '../../../types/state/ConversationState.js';
+import type { ChatInstanceServiceDeskActions } from '../../../types/instance/ChatInstanceServiceDeskActions.js';
 import { JSONContent } from '@tiptap/core';
 
 /**

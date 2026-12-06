@@ -12,11 +12,11 @@ import { property } from 'lit/decorators.js';
 import { defineCustomElement } from '@carbon/ai-chat-components/es/globals/register.js';
 import { prefix } from '@carbon/ai-chat-components/es/globals/settings.js';
 import type CDSAIChatShell from '@carbon/ai-chat-components/es/components/aichat-shell/aichat-shell.js';
-import { NativeChatView } from '../shared/NativeChatView';
-import type { ChatMountState } from '../../services/chatMountState';
-import type NativePanels from '../panels/NativePanels';
-import type ChatInput from '../input/ChatInput';
-import type { MessagesComponentClass } from '../../components-legacy/MessagesComponent';
+import { NativeChatView } from '../shared/NativeChatView.js';
+import type { ChatMountState } from '../../services/chatMountState.js';
+import type NativePanels from '../panels/NativePanels.js';
+import type ChatInput from '../input/ChatInput.js';
+import type { MessagesComponentClass } from '../../components-legacy/MessagesComponent.js';
 import {
   ShellLifecycle,
   selectShellChatState,
@@ -24,17 +24,17 @@ import {
   type ShellOptions,
   type ShellInputConfig,
   type ShellContentState,
-} from '../../utils/shellLifecycle';
-import { shallowEqual } from '../../../sdk/store/appStore';
-import { subscribeToSelectedValue } from '../../utils/selectedSubscription';
+} from '../../utils/shellLifecycle.js';
+import { shallowEqual } from '../../../sdk/store/appStore.js';
+import { subscribeToSelectedValue } from '../../utils/selectedSubscription.js';
 
 import {
   renderShellLayout,
   type ShellLayoutInputs,
   type ShellLayoutRefs,
   type ShellLayoutTargets,
-} from './renderShellLayout';
-import { chatStore } from '../../services/attachChatView';
+} from './renderShellLayout.js';
+import { chatStore } from '../../services/attachChatView.js';
 
 class ChatShell extends NativeChatView {
   static is = `${prefix}-aichat-chat-shell`;

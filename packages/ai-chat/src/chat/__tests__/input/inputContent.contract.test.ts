@@ -20,7 +20,7 @@ import {
   PublicConfig,
   ViewType,
   WriteableElementName,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   allByTestId,
   changeView,
@@ -31,7 +31,7 @@ import {
   openChat,
   pause,
   typeText,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 /** A one-paragraph doc holding this text. */
 function textDoc(text: string): JSONContent {

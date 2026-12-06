@@ -11,7 +11,7 @@ import {
   CancellationReason,
   MessageState,
   UpsertMessageUpdater,
-} from '../../../types/config/MessagingConfig';
+} from '../../../types/config/MessagingConfig.js';
 import {
   GenericItem,
   Message,
@@ -20,32 +20,32 @@ import {
   MessageResponseTypes,
   PauseItem,
   TextItem,
-} from '../../../types/messaging/Messages';
+} from '../../../types/messaging/Messages.js';
 import {
   BusEventPreReceive,
   BusEventReceive,
   BusEventType,
-} from '../../../types/events/eventBusTypes';
+} from '../../../types/events/eventBusTypes.js';
 import {
   LocalMessageItem,
   MessageErrorState,
-} from '../../../types/messaging/LocalMessageItem';
-import { OnErrorType } from '../../../types/config/ErrorConfig';
+} from '../../../types/messaging/LocalMessageItem.js';
+import { OnErrorType } from '../../../types/config/ErrorConfig.js';
 import isEqual from 'lodash-es/isEqual.js';
 import cloneDeep from 'lodash-es/cloneDeep.js';
-import type { UpsertStamp } from './incomingWriteTypes';
-import { IncomingMessageService } from './inbound/IncomingMessageService';
-import actions from '../../store/actions';
+import type { UpsertStamp } from './incomingWriteTypes.js';
+import { IncomingMessageService } from './inbound/IncomingMessageService.js';
+import actions from '../../store/actions.js';
 import {
   captureMessageEvent,
   eventLocalItems,
-} from '../../utils/messageEventOwnership';
-import type { MessageWriteOptions } from '../../store/messageWriteTypes';
+} from '../../utils/messageEventOwnership.js';
+import type { MessageWriteOptions } from '../../store/messageWriteTypes.js';
 import {
   createLocalMessageItemsForNestedMessageItems,
   findDrawIssues,
   outputItemToLocalItem,
-} from '../../schema/outputItemToLocalItem';
+} from '../../schema/outputItemToLocalItem.js';
 import {
   addDefaultsToMessage,
   hasLiveHumanAgentMessage,
@@ -55,14 +55,14 @@ import {
   isItemStillStreaming,
   isRequest,
   streamItemID,
-} from '../../utils/messageUtils';
-import { consoleError } from '../../utils/miscUtils';
+} from '../../utils/messageUtils.js';
+import { consoleError } from '../../utils/miscUtils.js';
 import {
   messageLocalItemIDs,
   topLevelLocalIDsOf,
-} from '../../utils/messageScans';
-import { hasDisplayableContentForItem } from '../../utils/streamingUtils';
-import { ServiceManager } from '../ServiceManager';
+} from '../../utils/messageScans.js';
+import { hasDisplayableContentForItem } from '../../utils/streamingUtils.js';
+import { ServiceManager } from '../ServiceManager.js';
 
 /**
  * Whether `next` is the same version of `previous` with only its native upsert error mark

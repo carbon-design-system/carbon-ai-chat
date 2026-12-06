@@ -14,7 +14,7 @@ import {
   CancellationReason,
   MessageSendSource,
   PublicConfigMessaging,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   ContractDriver,
   FakeBackend,
@@ -29,7 +29,7 @@ import {
   recordEvents,
   startSend,
   textResponse,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 /** Adds complete responses with these IDs, in order. */
 async function addResponses(chat: ContractDriver, ...ids: string[]) {

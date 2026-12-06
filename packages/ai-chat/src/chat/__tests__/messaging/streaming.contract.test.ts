@@ -22,7 +22,7 @@ import {
   MessageResponse,
   MessageResponseTypes,
   MessageState,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   addChunk,
   completeText,
@@ -39,7 +39,7 @@ import {
   textItem,
   textsOf,
   userDefinedItem,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 // @covers instance.messaging.addMessageChunk state.messages
 describeShared('addMessageChunk builds a streamed response', (makeDriver) => {

@@ -8,14 +8,17 @@
  */
 
 import { act, waitFor } from '@testing-library/react';
-import { MessageResponseTypes, type OnErrorData } from '../../../aiChatEntry';
+import {
+  MessageResponseTypes,
+  type OnErrorData,
+} from '../../../aiChatEntry.js';
 import {
   allByRole,
   byRole,
   contractChat,
   contractSetup,
   responseOf,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 describe('public date-picker locale', () => {
   contractSetup();

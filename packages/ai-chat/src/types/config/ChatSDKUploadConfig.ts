@@ -7,7 +7,7 @@
  *  @license
  */
 
-import type { StructuredData } from '../messaging/Messages';
+import type { StructuredData } from '../messaging/Messages.js';
 
 /**
  * Upload settings for a conversation with no interface: the limits

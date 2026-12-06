@@ -7,8 +7,8 @@
  *  @license
  */
 
-import { createAppStore, shallowEqual } from '../../../sdk/store/appStore';
-import { sharedSelection } from '../sharedSelectors';
+import { createAppStore, shallowEqual } from '../../../sdk/store/appStore.js';
+import { sharedSelection } from '../sharedSelectors.js';
 
 interface State {
   count: number;

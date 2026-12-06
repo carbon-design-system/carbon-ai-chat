@@ -16,7 +16,7 @@ import {
   OnErrorType,
   type ButtonItem,
   type OnErrorData,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   byRole,
   click,
@@ -25,7 +25,7 @@ import {
   fakeBackend,
   isDisabled,
   responseOf,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 function postBack(label: string, is?: 'standard-button'): ButtonItem {
   return {

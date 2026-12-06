@@ -8,7 +8,7 @@
  */
 
 import { compute } from 'compute-scroll-into-view';
-import { memoizeFunction } from '../../sdk/utils/memoizerUtils';
+import { memoizeFunction } from '../../sdk/utils/memoizerUtils.js';
 import type { RefObject } from 'react';
 import { tabbable } from 'tabbable';
 import { setVarsForSelector } from '@carbon/ai-chat-components/es/globals/utils/dynamic-css-var-sheet.js';

@@ -7,15 +7,19 @@
  *  @license
  */
 
-import type { ChatSDKConfig, ChatSDKHandle, ChatSDKHandlers } from '../index';
-import { MessageState } from '../../types/config/MessagingConfig';
-import { UserType } from '../../types/messaging/Messages';
+import type {
+  ChatSDKConfig,
+  ChatSDKHandle,
+  ChatSDKHandlers,
+} from '../index.js';
+import { MessageState } from '../../types/config/MessagingConfig.js';
+import { UserType } from '../../types/messaging/Messages.js';
 import {
   BusEventType,
   type BusEventHumanAgentEndChat,
   type BusEventHumanAgentPreEndChat,
-} from '../../types/events/eventBusTypes';
-import { textResponse } from './helpers/publicContract';
+} from '../../types/events/eventBusTypes.js';
+import { textResponse } from './helpers/publicContract.js';
 import {
   bounded,
   controlTimeouts,
@@ -23,7 +27,7 @@ import {
   gate,
   nextTurn,
   sdkScope,
-} from './helpers/lifecycleControl';
+} from './helpers/lifecycleControl.js';
 
 type Connection = NonNullable<
   NonNullable<ChatSDKConfig['humanAgentState']>['initialState']

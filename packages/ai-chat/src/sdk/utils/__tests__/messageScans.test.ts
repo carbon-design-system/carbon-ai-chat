@@ -16,14 +16,14 @@ import {
   messageLocalItemIDs,
   observeMessageScans,
   topLevelLocalIDsOf,
-} from '../messageScans';
-import { planStateMessageItems } from '../publicMessageItems';
-import type { LocalMessageItem } from '../../../types/messaging/LocalMessageItem';
+} from '../messageScans.js';
+import { planStateMessageItems } from '../publicMessageItems.js';
+import type { LocalMessageItem } from '../../../types/messaging/LocalMessageItem.js';
 import {
   type Message,
   MessageResponseTypes,
-} from '../../../types/messaging/Messages';
-import type { AppStateMessages } from '../../../types/state/ChatMessagesState';
+} from '../../../types/messaging/Messages.js';
+import type { AppStateMessages } from '../../../types/state/ChatMessagesState.js';
 
 function text(id: string, messageID: string): LocalMessageItem {
   return {

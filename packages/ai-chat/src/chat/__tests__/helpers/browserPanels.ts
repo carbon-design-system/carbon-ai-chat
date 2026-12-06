@@ -17,13 +17,13 @@ import { act } from '@testing-library/react';
 
 import { deepQuerySelector } from '@carbon/ai-chat-components/es/globals/utils/dom-utils.js';
 
-import type { ChatInstance } from '../../../types/instance/ChatInstance';
-import type { PublicConfig } from '../../../types/config/PublicConfig';
+import type { ChatInstance } from '../../../types/instance/ChatInstance.js';
+import type { PublicConfig } from '../../../types/config/PublicConfig.js';
 import {
   contractChat,
   contractCustomElementChat,
   contractElement,
-} from './contract';
+} from './contract/index.js';
 
 export type HostFramework = 'react' | 'web-component';
 export type HostLayout = 'float' | 'sidebar';

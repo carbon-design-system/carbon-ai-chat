@@ -16,7 +16,7 @@ import {
   type BusEventWorkspaceOpen,
   type ChatInstance,
   type PreviewCardItem,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   allByRole,
   byRole,
@@ -26,7 +26,7 @@ import {
   recordEvents,
   responseOf,
   textItem,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 const STRINGS = {
   previewCard_viewDetails: 'Open host workspace',

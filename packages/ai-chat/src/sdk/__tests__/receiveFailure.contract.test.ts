@@ -7,18 +7,18 @@
  *  @license
  */
 
-import type { ChatSDKHandlers } from '../index';
-import { MessageState } from '../../types/config/MessagingConfig';
+import type { ChatSDKHandlers } from '../index.js';
+import { MessageState } from '../../types/config/MessagingConfig.js';
 import {
   BusEventType,
   type BusEventReceive,
-} from '../../types/events/eventBusTypes';
+} from '../../types/events/eventBusTypes.js';
 import {
   storedResponse,
   textResponse,
   texts,
   withSDK,
-} from './helpers/publicContract';
+} from './helpers/publicContract.js';
 
 describe('SDK native receive failure', () => {
   it('logs a rejected receive handler, resolves its write and accepts the next real response', async () => {

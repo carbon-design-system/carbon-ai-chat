@@ -15,7 +15,7 @@
 
 import React from 'react';
 
-import { GenericItemCustomFooterSlotOptions } from '../../types/messaging/Messages';
+import { GenericItemCustomFooterSlotOptions } from '../../types/messaging/Messages.js';
 
 interface MessageCustomFooterSlotProps {
   /**

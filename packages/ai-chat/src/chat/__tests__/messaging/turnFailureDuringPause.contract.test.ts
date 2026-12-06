@@ -16,7 +16,7 @@ import {
   MessageResponse,
   MessageResponseTypes,
   MessageState,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   advance,
   contractChat,
@@ -29,7 +29,7 @@ import {
   startSend,
   textItem,
   userDefinedItem,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 // @covers instance.messaging.upsertMessage instance.messaging.failTurn event.userDefinedResponse state.messages
 // @covers state.status state.isMessageLoadingCounter

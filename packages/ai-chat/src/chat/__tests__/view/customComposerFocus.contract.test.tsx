@@ -8,8 +8,11 @@
  */
 
 import { act, waitFor } from '@testing-library/react';
-import { WriteableElementName, type ChatInstance } from '../../../aiChatEntry';
-import { contractChat, contractSetup } from '../helpers/contract';
+import {
+  WriteableElementName,
+  type ChatInstance,
+} from '../../../aiChatEntry.js';
+import { contractChat, contractSetup } from '../helpers/contract/index.js';
 
 function activeElement(): Element | null {
   let element = document.activeElement;

@@ -15,9 +15,12 @@ import {
   byRole,
   contractSetup,
   deepActiveElement,
-} from '../helpers/contract';
-import { isVisible } from '../helpers/browserPanels';
-import { STREAM_ROUTES, startCancellableStream } from '../helpers/stopStream';
+} from '../helpers/contract/index.js';
+import { isVisible } from '../helpers/browserPanels.js';
+import {
+  STREAM_ROUTES,
+  startCancellableStream,
+} from '../helpers/stopStream.js';
 
 const STOP = 'Stop response';
 const stop = () => byRole('button', STOP);

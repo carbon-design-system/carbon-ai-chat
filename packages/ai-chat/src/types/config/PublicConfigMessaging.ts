@@ -7,11 +7,11 @@
  *  @license
  */
 
-import { ChatInstance } from '../instance/ChatInstance';
-import type { ChatSDKConfigMessaging } from './ChatSDKConfigMessaging';
-import { CustomSendMessageOptions } from './MessagingConfig';
-import { MessageRequest } from '../messaging/Messages';
-import { HistoryItem } from '../messaging/History';
+import { ChatInstance } from '../instance/ChatInstance.js';
+import type { ChatSDKConfigMessaging } from './ChatSDKConfigMessaging.js';
+import { CustomSendMessageOptions } from './MessagingConfig.js';
+import { MessageRequest } from '../messaging/Messages.js';
+import { HistoryItem } from '../messaging/History.js';
 
 /**
  * Config options for controlling messaging. It extends {@link ChatSDKConfigMessaging} with the two

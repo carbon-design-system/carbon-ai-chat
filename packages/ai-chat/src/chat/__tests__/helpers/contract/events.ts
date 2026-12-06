@@ -14,8 +14,8 @@ import {
   ChatInstance,
   EventHandlers,
   TypeAndHandler,
-} from '../../../../aiChatEntry';
-import { pause } from './timing';
+} from '../../../../aiChatEntry.js';
+import { pause } from './timing.js';
 
 /** Every event type a host can subscribe to. */
 export const ALL_EVENT_TYPES = Object.values(BusEventType) as BusEventType[];

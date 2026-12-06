@@ -9,21 +9,21 @@
 
 import isEqual from 'lodash-es/isEqual.js';
 
-import { ServiceManager } from '../../sdk/services/ServiceManager';
+import { ServiceManager } from '../../sdk/services/ServiceManager.js';
 
-import { PublicConfig } from '../../types/config/PublicConfig';
+import { PublicConfig } from '../../types/config/PublicConfig.js';
 
-import { mergePublicConfig, reportNamespaceError } from './chatBoot';
+import { mergePublicConfig, reportNamespaceError } from './chatBoot.js';
 
-import { applyConfigChangesDynamically } from './dynamicConfigUpdates';
+import { applyConfigChangesDynamically } from './dynamicConfigUpdates.js';
 
-import { consoleError, consoleWarn } from '../../sdk/utils/miscUtils';
+import { consoleError, consoleWarn } from '../../sdk/utils/miscUtils.js';
 
-import { viewActions } from '../state';
+import { viewActions } from '../state/index.js';
 
-import { chatStore } from '../services/attachChatView';
-import { copyConfig } from '../../sdk/utils/copyConfig';
-import type { ChatClaim } from '../../sdk/registry';
+import { chatStore } from '../services/attachChatView.js';
+import { copyConfig } from '../../sdk/utils/copyConfig.js';
+import type { ChatClaim } from '../../sdk/registry.js';
 
 /**
  * The config a mount last applied, plus the props it has already warned about.

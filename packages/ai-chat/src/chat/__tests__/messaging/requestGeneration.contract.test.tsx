@@ -17,7 +17,7 @@ import {
   type MessageRequest,
   type PublicConfig,
   type TypeAndHandler,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   addChunk,
   contractChat,
@@ -29,7 +29,7 @@ import {
   partialUserDefined,
   textItem,
   textResponse,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 async function bounded<T>(work: Promise<T>, label: string): Promise<T> {
   let timer: ReturnType<typeof setTimeout>;

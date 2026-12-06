@@ -12,12 +12,12 @@ import {
   recordChangedKeys,
   withChangedKeys,
   type MessageSlices,
-} from '../messageChanges';
-import type { LocalMessageItem } from '../../../types/messaging/LocalMessageItem';
+} from '../messageChanges.js';
+import type { LocalMessageItem } from '../../../types/messaging/LocalMessageItem.js';
 import {
   type Message,
   MessageResponseTypes,
-} from '../../../types/messaging/Messages';
+} from '../../../types/messaging/Messages.js';
 
 function local(id: string, messageID: string): LocalMessageItem {
   return {

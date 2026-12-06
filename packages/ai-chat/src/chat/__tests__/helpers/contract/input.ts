@@ -19,11 +19,11 @@ import {
   PageObjectId,
   PublicConfig,
   ViewType,
-} from '../../../../aiChatEntry';
-import { changeView } from './actions';
-import { FakeBackend, fakeBackend } from './backend';
-import { getByTestId } from './dom';
-import { contractChat } from './mount';
+} from '../../../../aiChatEntry.js';
+import { changeView } from './actions.js';
+import { FakeBackend, fakeBackend } from './backend.js';
+import { getByTestId } from './dom.js';
+import { contractChat } from './mount.js';
 
 /**
  * Waits for the browser's next animation frames to run, inside `act`.

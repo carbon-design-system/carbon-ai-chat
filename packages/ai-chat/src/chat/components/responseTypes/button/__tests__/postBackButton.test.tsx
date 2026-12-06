@@ -9,16 +9,16 @@
 
 import React from 'react';
 import { render, waitFor } from '@testing-library/react';
-import { ButtonItemPostBackComponent } from '../ButtonItemPostBackComponent';
+import { ButtonItemPostBackComponent } from '../ButtonItemPostBackComponent.js';
 import {
   makeConfigStore,
   TestChatContext,
-} from '../../../../__tests__/helpers/chat';
+} from '../../../../__tests__/helpers/chat.js';
 import {
   ButtonItemType,
   type MessageRequest,
   MessageResponseTypes,
-} from '../../../../../types/messaging/Messages';
+} from '../../../../../types/messaging/Messages.js';
 
 type ButtonHost = HTMLElement & { updateComplete: Promise<unknown> };
 

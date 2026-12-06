@@ -7,15 +7,15 @@
  *  @license
  */
 
-import { WorkspaceCustomPanelConfigOptions } from './apiTypes';
-import type { PersistedState } from '../state/PersistedState';
-import type { StructuredData } from '../messaging/Messages';
+import { WorkspaceCustomPanelConfigOptions } from './apiTypes.js';
+import type { PersistedState } from '../state/PersistedState.js';
+import type { StructuredData } from '../messaging/Messages.js';
 import type { JSONContent } from '@tiptap/core';
 import type {
   ChatSDKState,
   ConversationStatus,
   PublicChatHumanAgentState,
-} from './ChatSDKState';
+} from './ChatSDKState.js';
 
 export type { ConversationStatus, PublicChatHumanAgentState };
 

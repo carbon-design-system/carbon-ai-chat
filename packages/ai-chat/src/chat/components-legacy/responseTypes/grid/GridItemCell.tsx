@@ -8,24 +8,24 @@
  */
 
 import React, { useLayoutEffect, useRef } from 'react';
-import { useSelector } from '../../../hooks/useSelector';
-import { useServiceManager } from '../../../hooks/useServiceManager';
-import { useNestedMessageItems } from '../../../hooks/useDrawnMessageItems';
-import { selectInputIsReadonly } from '../../../../sdk/store/selectors';
-import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem';
-import { THROW_ERROR } from '../../../../sdk/utils/constants';
+import { useSelector } from '../../../hooks/useSelector.js';
+import { useServiceManager } from '../../../hooks/useServiceManager.js';
+import { useNestedMessageItems } from '../../../hooks/useDrawnMessageItems.js';
+import { selectInputIsReadonly } from '../../../../sdk/store/selectors.js';
+import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem.js';
+import { THROW_ERROR } from '../../../../sdk/utils/constants.js';
 import {
   applyDynamicStyles,
   clearDynamicStyles,
-} from '../../../utils/cspStyleUtils';
+} from '../../../utils/cspStyleUtils.js';
 import {
   GenericItem,
   GridItem,
   HorizontalCellAlignment,
   MessageResponse,
   VerticalCellAlignment,
-} from '../../../../types/messaging/Messages';
-import { MessageTypeComponentProps } from '../../MessageTypeComponentProps';
+} from '../../../../types/messaging/Messages.js';
+import { MessageTypeComponentProps } from '../../MessageTypeComponentProps.js';
 
 function GridItemCell({
   cellData,

@@ -22,7 +22,7 @@
 describe('importing serverEntry with no DOM', () => {
   it('loads, exports its values, and defines no DOM globals', async () => {
     expect(typeof (globalThis as any).window).toBe('undefined');
-    const entry = await import('../../serverEntry');
+    const entry = await import('../../serverEntry.js');
     expect(entry.BusEventType.RECEIVE).toBe('receive');
     expect(entry.ViewType.MAIN_WINDOW).toBe('mainWindow');
     expect(typeof (globalThis as any).window).toBe('undefined');

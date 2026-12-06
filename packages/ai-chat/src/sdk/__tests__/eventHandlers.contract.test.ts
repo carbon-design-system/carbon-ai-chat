@@ -7,23 +7,23 @@
  *  @license
  */
 
-import { MessageState } from '../../types/config/MessagingConfig';
+import { MessageState } from '../../types/config/MessagingConfig.js';
 import {
   BusEventType,
   type BusEventPreReceive,
-} from '../../types/events/eventBusTypes';
+} from '../../types/events/eventBusTypes.js';
 import {
   storedResponse,
   textResponse,
   texts,
   withSDK,
-} from './helpers/publicContract';
+} from './helpers/publicContract.js';
 import {
   bounded,
   controlTimeouts,
   gate,
   nextTurn,
-} from './helpers/lifecycleControl';
+} from './helpers/lifecycleControl.js';
 
 const QUEUE_TIMEOUT_MESSAGE = `earlier ${BusEventType.PRE_RECEIVE} event that had not finished`;
 

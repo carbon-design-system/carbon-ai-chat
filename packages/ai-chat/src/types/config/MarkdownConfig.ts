@@ -16,7 +16,7 @@ import type {
   MarkdownRendererLinkResult,
 } from '@carbon/ai-chat-components/es/components/aichat-markdown/index.js';
 
-import type { MarkdownItPlugin } from './PublicConfig';
+import type { MarkdownItPlugin } from './PublicConfig.js';
 
 /**
  * Resolved markdown config consumed by `MarkdownWithDefaults`. The element

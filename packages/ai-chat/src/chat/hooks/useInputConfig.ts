@@ -7,9 +7,9 @@
  *  @license
  */
 
-import { shallowEqual } from '../../sdk/store/appStore';
-import { selectInputConfig } from '../utils/inputConfig';
-import { useSelector } from './useSelector';
+import { shallowEqual } from '../../sdk/store/appStore.js';
+import { selectInputConfig } from '../utils/inputConfig.js';
+import { useSelector } from './useSelector.js';
 
 export function useInputConfig() {
   return useSelector(selectInputConfig, shallowEqual);

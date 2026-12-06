@@ -8,15 +8,15 @@
  */
 
 import isEqual from 'lodash-es/isEqual.js';
-import { PublicConfig } from '../../types/config/PublicConfig';
-import { ServiceManager } from '../../sdk/services/ServiceManager';
-import { createDerivedConfig } from './appConfig';
-import { applyConversationConfig } from '../../sdk/services/applyConfig';
-import { isBrowser } from '../../sdk/utils/browserUtils';
-import { viewActions } from '../state';
-import { chatStore } from '../services/attachChatView';
-import type { AppStore } from '../../sdk/store/appStore';
-import type { AppState } from '../../types/state/AppState';
+import { PublicConfig } from '../../types/config/PublicConfig.js';
+import { ServiceManager } from '../../sdk/services/ServiceManager.js';
+import { createDerivedConfig } from './appConfig.js';
+import { applyConversationConfig } from '../../sdk/services/applyConfig.js';
+import { isBrowser } from '../../sdk/utils/browserUtils.js';
+import { viewActions } from '../state/index.js';
+import { chatStore } from '../services/attachChatView.js';
+import type { AppStore } from '../../sdk/store/appStore.js';
+import type { AppState } from '../../types/state/AppState.js';
 
 /**
  * Applies a runtime `PublicConfig` change to an already-booted `ServiceManager`

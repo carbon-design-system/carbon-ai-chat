@@ -11,12 +11,12 @@ import type {
   CustomFooterSlotState,
   CustomRequestFooterSlotState,
   UserDefinedSlotState,
-} from '../slotTracking';
+} from '../slotTracking.js';
 import type {
   RenderCustomMessageFooterState,
   RenderCustomRequestFooterState,
   RenderUserDefinedState,
-} from '../../../types/component/ChatContainer';
+} from '../../../types/component/ChatContainer.js';
 
 // Shared code can't import the public types (their module imports React), so
 // the tracking restates them. Each pair must match exactly.

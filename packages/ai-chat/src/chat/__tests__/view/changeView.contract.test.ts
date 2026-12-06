@@ -19,7 +19,7 @@ import {
   ViewChangeReason,
   ViewState,
   ViewType,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   EventRecorder,
   allByRole,
@@ -33,7 +33,7 @@ import {
   isShownWithin,
   pause,
   recordEvents,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 const VIEW_EVENTS = [BusEventType.VIEW_PRE_CHANGE, BusEventType.VIEW_CHANGE];
 

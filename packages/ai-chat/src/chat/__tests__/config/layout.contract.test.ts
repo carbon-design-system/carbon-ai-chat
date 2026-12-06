@@ -8,8 +8,8 @@
  */
 
 import type { MockInstance } from 'vitest';
-import { LayoutConfig } from '../../../aiChatEntry';
-import { contractChat, contractSetup } from '../helpers/contract';
+import { LayoutConfig } from '../../../aiChatEntry.js';
+import { contractChat, contractSetup } from '../helpers/contract/index.js';
 
 /** The console warnings that name this custom property key. */
 function warningsNaming(warn: MockInstance, key: string): unknown[][] {

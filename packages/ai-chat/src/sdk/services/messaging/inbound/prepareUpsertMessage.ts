@@ -8,8 +8,8 @@
  */
 
 import cloneDeep from 'lodash-es/cloneDeep.js';
-import { MessageState } from '../../../../types/config/MessagingConfig';
-import type { MessageResponse } from '../../../../types/messaging/Messages';
+import { MessageState } from '../../../../types/config/MessagingConfig.js';
+import type { MessageResponse } from '../../../../types/messaging/Messages.js';
 
 function prepareUpsertMessage(result: MessageResponse): MessageResponse {
   if (result === null || result === undefined) {

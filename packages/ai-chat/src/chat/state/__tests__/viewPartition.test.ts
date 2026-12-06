@@ -7,19 +7,22 @@
  *  @license
  */
 
-import type { ServiceManager } from '../../../sdk/services/ServiceManager';
+import type { ServiceManager } from '../../../sdk/services/ServiceManager.js';
 
 import type {
   ConversationPersistedState,
   ConversationState,
   InputState,
-} from '../../../types/state/AppState';
+} from '../../../types/state/AppState.js';
 import type {
   ViewPartitionState,
   ViewPersistedState,
-} from '../../../types/state/ViewPartitionState';
+} from '../../../types/state/ViewPartitionState.js';
 
-import { setupAfterEach, setupBeforeEach } from '../../__tests__/helpers/chat';
+import {
+  setupAfterEach,
+  setupBeforeEach,
+} from '../../__tests__/helpers/chat.js';
 
 // O1: each slice is in exactly one partition. Saved state is the one slice
 // split by field (#1831 O4): each partition holds a half, with no field in both.

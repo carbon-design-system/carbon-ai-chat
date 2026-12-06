@@ -40,16 +40,16 @@ import {
   ChatCustomElement,
   type ChatInstance,
   type PublicConfig,
-} from '../../../aiChatEntry';
-import type NativeAutocomplete from '../../components/input/NativeAutocomplete';
-import type { AutocompleteContent } from '../../services/autocompleteContent';
-import { chatStore } from '../../services/attachChatView';
+} from '../../../aiChatEntry.js';
+import type NativeAutocomplete from '../../components/input/NativeAutocomplete.js';
+import type { AutocompleteContent } from '../../services/autocompleteContent.js';
+import { chatStore } from '../../services/attachChatView.js';
 import {
   contractElement,
   contractSetup,
   deepActiveElement,
   warmUp,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 type Host = 'react' | 'wc';
 

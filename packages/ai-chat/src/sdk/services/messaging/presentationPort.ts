@@ -7,8 +7,8 @@
  *  @license
  */
 
-import type { DeepPartial } from '../../../types/utilities/DeepPartial';
-import type { ResponseUserProfile } from '../../../types/messaging/Messages';
+import type { DeepPartial } from '../../../types/utilities/DeepPartial.js';
+import type { ResponseUserProfile } from '../../../types/messaging/Messages.js';
 
 interface StreamAnnouncementContent {
   hasReasoning: boolean;
@@ -16,7 +16,7 @@ interface StreamAnnouncementContent {
   responseUserProfile?: DeepPartial<ResponseUserProfile>;
 }
 
-import type { LocalMessageItem } from '../../../types/messaging/LocalMessageItem';
+import type { LocalMessageItem } from '../../../types/messaging/LocalMessageItem.js';
 
 /** A language-pack message for screen readers, with plain string values. */
 interface PortAnnouncement {

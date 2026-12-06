@@ -13,12 +13,12 @@
  * same flag work however long the transcript.
  */
 
-import { bootChat, shutdownBootedChats } from '../../__tests__/helpers/chat';
-import { viewActions } from '..';
-import { observeMessageScans } from '../../../sdk/utils/messageScans';
-import { MessageState } from '../../../types/config/MessagingConfig';
-import { MessageResponseTypes } from '../../../types/messaging/Messages';
-import type { HistoryItem } from '../../../types/messaging/History';
+import { bootChat, shutdownBootedChats } from '../../__tests__/helpers/chat.js';
+import { viewActions } from '../index.js';
+import { observeMessageScans } from '../../../sdk/utils/messageScans.js';
+import { MessageState } from '../../../types/config/MessagingConfig.js';
+import { MessageResponseTypes } from '../../../types/messaging/Messages.js';
+import type { HistoryItem } from '../../../types/messaging/History.js';
 
 afterEach(shutdownBootedChats);
 

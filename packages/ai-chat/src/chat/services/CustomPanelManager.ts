@@ -7,19 +7,19 @@
  *  @license
  */
 
-import { CustomPanels, PanelType } from '../../types/instance/apiTypes';
+import { CustomPanels, PanelType } from '../../types/instance/apiTypes.js';
 import {
   DEFAULT_CUSTOM_PANEL_ID,
   WORKSPACE_CUSTOM_PANEL_ID,
   HISTORY_PANEL_ID,
-} from '../../sdk/utils/constants';
+} from '../../sdk/utils/constants.js';
 
 import {
   createCustomPanelInstance,
   CustomPanelInstance,
-} from './CustomPanelInstance';
-import { ServiceManager } from '../../sdk/services/ServiceManager';
-import { PANEL_CONFIG_OPTIONS_BY_TYPE } from '../state';
+} from './CustomPanelInstance.js';
+import { ServiceManager } from '../../sdk/services/ServiceManager.js';
+import { PANEL_CONFIG_OPTIONS_BY_TYPE } from '../state/index.js';
 
 /**
  * This function takes in the service manager to help create a custom panel manager. The panel manager is created

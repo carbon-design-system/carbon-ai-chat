@@ -6,9 +6,9 @@
  *
  *  @license
  */
-import { commitMessageOwnership } from './messageOwnership';
-import type { MessageOwnershipReceipt } from './messageOwnership';
-import { debugLog, isEnableDebugLog } from '../utils/miscUtils';
+import { commitMessageOwnership } from './messageOwnership.js';
+import type { MessageOwnershipReceipt } from './messageOwnership.js';
+import { debugLog, isEnableDebugLog } from '../utils/miscUtils.js';
 
 /**
  * Compatibility and design notes

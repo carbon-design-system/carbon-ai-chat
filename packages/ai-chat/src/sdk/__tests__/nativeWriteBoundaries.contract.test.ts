@@ -7,15 +7,15 @@
  *  @license
  */
 
-import type { ChatSDKHandlers } from '../index';
-import { BusEventType } from '../../types/events/eventBusTypes';
-import { MessageState } from '../../types/config/MessagingConfig';
+import type { ChatSDKHandlers } from '../index.js';
+import { BusEventType } from '../../types/events/eventBusTypes.js';
+import { MessageState } from '../../types/config/MessagingConfig.js';
 import {
   MessageResponseTypes,
   type GenericItem,
   type MessageResponse,
-} from '../../types/messaging/Messages';
-import { textResponse, withSDK } from './helpers/publicContract';
+} from '../../types/messaging/Messages.js';
+import { textResponse, withSDK } from './helpers/publicContract.js';
 
 async function bounded<T>(work: Promise<T>, label: string): Promise<T> {
   let timer: ReturnType<typeof setTimeout>;

@@ -18,13 +18,16 @@ import {
 } from '@carbon/ai-chat-components/es/components/aichat-button/aichat-button.js';
 import { iconLoader } from '@carbon/web-components/es/globals/internal/icon-loader.js';
 import Restart16 from '@carbon/icons/es/restart/16.js';
-import { NativeChatView } from '../../shared/NativeChatView';
-import { shallowEqual } from '../../../../sdk/store/appStore';
-import { getCarbonTheme, selectCarbonTheme } from '../../../utils/carbonTheme';
-import type { IntlShape } from '../../../../sdk/utils/i18n';
-import type { AppState } from '../../../../types/state/AppState';
-import { renderErrorIllustration } from './panelIllustrations';
-import type { PanelBodyContentDetail } from './panelBodyContent';
+import { NativeChatView } from '../../shared/NativeChatView.js';
+import { shallowEqual } from '../../../../sdk/store/appStore.js';
+import {
+  getCarbonTheme,
+  selectCarbonTheme,
+} from '../../../utils/carbonTheme.js';
+import type { IntlShape } from '../../../../sdk/utils/i18n.js';
+import type { AppState } from '../../../../types/state/AppState.js';
+import { renderErrorIllustration } from './panelIllustrations.js';
+import type { PanelBodyContentDetail } from './panelBodyContent.js';
 import '@carbon/ai-chat-components/es/components/aichat-button/index.js';
 
 interface CatastrophicErrorPanelProps {

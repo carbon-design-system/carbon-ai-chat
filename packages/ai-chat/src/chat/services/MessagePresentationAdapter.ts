@@ -12,9 +12,9 @@ import type {
   MessagePresentationPort,
   PortAnnouncement,
   StreamAnnouncementContent,
-} from '../../sdk/services/messaging/presentationPort';
+} from '../../sdk/services/messaging/presentationPort.js';
 
-import type { LocalMessageItem } from '../../types/messaging/LocalMessageItem';
+import type { LocalMessageItem } from '../../types/messaging/LocalMessageItem.js';
 
 interface MessagePresentationCapabilities {
   openHomeScreen?(): void;

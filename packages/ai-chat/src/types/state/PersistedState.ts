@@ -7,10 +7,10 @@
  *  @license
  */
 
-import { ViewState } from '../instance/apiTypes';
-import ObjectMap from '../utilities/ObjectMap';
-import { HomeScreenState } from '../config/HomeScreenConfig';
-import { PersistedHumanAgentState } from './PersistedHumanAgentState';
+import { ViewState } from '../instance/apiTypes.js';
+import ObjectMap from '../utilities/ObjectMap.js';
+import { HomeScreenState } from '../config/HomeScreenConfig.js';
+import { PersistedHumanAgentState } from './PersistedHumanAgentState.js';
 
 /**
  * Items stored in sessionStorage.

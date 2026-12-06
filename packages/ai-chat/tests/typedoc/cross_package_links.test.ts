@@ -175,8 +175,8 @@ import {
   collectModuleExports,
   discoverReferenceTypes,
   repointCrossPackageReferences,
-} from '../../docs/typedoc/crossPackageLinksCore';
-import { load } from '../../docs/typedoc/crossPackageLinksPlugin';
+} from '../../docs/typedoc/crossPackageLinksCore.js';
+import { load } from '../../docs/typedoc/crossPackageLinksPlugin.js';
 
 const CARBON = '@carbon/ai-chat-components';
 const UPSTREAM = 'es/upstream.d.ts';

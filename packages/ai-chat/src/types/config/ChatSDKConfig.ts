@@ -7,18 +7,18 @@
  *  @license
  */
 
-import type { ChatSDKInstance } from '../instance/ChatSDKInstance';
-import type { PersistedHumanAgentState } from '../state/PersistedHumanAgentState';
-import type { ChatSDKConfigMessaging } from './ChatSDKConfigMessaging';
-import type { ChatSDKErrorData } from './ChatSDKErrorData';
-import type { ChatSDKLifecycleConfig } from './ChatSDKLifecycleConfig';
-import type { ChatSDKPersistedStateConfig } from './ChatSDKPersistedStateConfig';
-import type { ChatSDKServiceDeskConfig } from './ChatSDKServiceDeskConfig';
-import type { ChatSDKUploadConfig } from './ChatSDKUploadConfig';
+import type { ChatSDKInstance } from '../instance/ChatSDKInstance.js';
+import type { PersistedHumanAgentState } from '../state/PersistedHumanAgentState.js';
+import type { ChatSDKConfigMessaging } from './ChatSDKConfigMessaging.js';
+import type { ChatSDKErrorData } from './ChatSDKErrorData.js';
+import type { ChatSDKLifecycleConfig } from './ChatSDKLifecycleConfig.js';
+import type { ChatSDKPersistedStateConfig } from './ChatSDKPersistedStateConfig.js';
+import type { ChatSDKServiceDeskConfig } from './ChatSDKServiceDeskConfig.js';
+import type { ChatSDKUploadConfig } from './ChatSDKUploadConfig.js';
 import type {
   ServiceDesk,
   ServiceDeskFactoryParameters,
-} from './ServiceDeskConfig';
+} from './ServiceDeskConfig.js';
 
 /**
  * The configuration of a conversation with no interface. A setting belongs here when the conversation

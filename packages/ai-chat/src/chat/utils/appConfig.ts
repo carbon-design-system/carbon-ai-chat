@@ -15,28 +15,28 @@
  */
 
 import mergeWith from 'lodash-es/mergeWith.js';
-import { DerivedConfig } from '../../types/state/AppConfig';
-import { ThemeState } from '../../types/state/ThemeState';
-import { IS_PHONE } from '../../sdk/utils/browserUtils';
-import { CornersType } from '../../sdk/utils/constants';
-import { deepFreeze } from '../../sdk/utils/lang/objectUtils';
+import { DerivedConfig } from '../../types/state/AppConfig.js';
+import { ThemeState } from '../../types/state/ThemeState.js';
+import { IS_PHONE } from '../../sdk/utils/browserUtils.js';
+import { CornersType } from '../../sdk/utils/constants.js';
+import { deepFreeze } from '../../sdk/utils/lang/objectUtils.js';
 import {
   PerCornerConfig,
   ResolvedCornerConfig,
-} from '../../types/config/CornersType';
-import { PublicConfig } from '../../types/config/PublicConfig';
+} from '../../types/config/CornersType.js';
+import { PublicConfig } from '../../types/config/PublicConfig.js';
 import {
   HeaderConfig,
   MinimizeButtonIconType,
-} from '../../types/config/HeaderConfig';
+} from '../../types/config/HeaderConfig.js';
 import {
   LauncherConfig,
   TIME_TO_ENTRANCE_ANIMATION_START,
-} from '../../types/config/LauncherConfig';
-import { LayoutConfig } from '../../types/config/LayoutConfig';
-import { ChatShortcutConfig } from '../../types/config/ShortcutConfig';
-import { validateCustomProperties } from './styleUtils';
-import { DEFAULT_THEME_STATE } from '../state/defaults';
+} from '../../types/config/LauncherConfig.js';
+import { LayoutConfig } from '../../types/config/LayoutConfig.js';
+import { ChatShortcutConfig } from '../../types/config/ShortcutConfig.js';
+import { validateCustomProperties } from './styleUtils.js';
+import { DEFAULT_THEME_STATE } from '../state/defaults.js';
 
 const DEFAULT_HEADER: HeaderConfig = {
   isOn: true,

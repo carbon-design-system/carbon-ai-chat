@@ -15,7 +15,7 @@ import {
   StructuredData,
   UploadConfig,
   ViewType,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   DANA,
   addConnect,
@@ -33,7 +33,7 @@ import {
   pickFiles,
   shownText,
   startSend,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 // Copy the tests set through `strings`, so they find controls by names they own.
 const STRINGS = {

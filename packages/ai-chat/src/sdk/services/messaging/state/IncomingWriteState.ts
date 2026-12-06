@@ -7,7 +7,7 @@
  *  @license
  */
 
-import type { MessageState } from '../../../../types/config/MessagingConfig';
+import type { MessageState } from '../../../../types/config/MessagingConfig.js';
 
 export class IncomingWriteState {
   generation = 0;

@@ -8,29 +8,29 @@
  */
 
 import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
-import { OutgoingMessageService } from './outbound/OutgoingMessageService';
-import actions from '../../store/actions';
-import { MessageLoadingManager } from '../../utils/messageServiceUtils';
-import { MessageErrorState } from '../../../types/messaging/LocalMessageItem';
+import { OutgoingMessageService } from './outbound/OutgoingMessageService.js';
+import actions from '../../store/actions.js';
+import { MessageLoadingManager } from '../../utils/messageServiceUtils.js';
+import { MessageErrorState } from '../../../types/messaging/LocalMessageItem.js';
 import {
   MessageInputType,
   MessageRequest,
   MessageResponse,
   MessageResponseTypes,
-} from '../../../types/messaging/Messages';
-import { CustomSendMessageOptions } from '../../../types/config/MessagingConfig';
-import { OnErrorType } from '../../../types/config/ErrorConfig';
-import { PublicConfigMessaging } from '../../../types/config/PublicConfigMessaging';
-import { ServiceManager } from '../ServiceManager';
-import { PendingMessageRequest } from './pendingRequestTypes';
-import { consoleError, debugLog } from '../../utils/miscUtils';
+} from '../../../types/messaging/Messages.js';
+import { CustomSendMessageOptions } from '../../../types/config/MessagingConfig.js';
+import { OnErrorType } from '../../../types/config/ErrorConfig.js';
+import { PublicConfigMessaging } from '../../../types/config/PublicConfigMessaging.js';
+import { ServiceManager } from '../ServiceManager.js';
+import { PendingMessageRequest } from './pendingRequestTypes.js';
+import { consoleError, debugLog } from '../../utils/miscUtils.js';
 import {
   BusEventSend,
   BusEventType,
   MessageSendSource,
-} from '../../../types/events/eventBusTypes';
-import { ChatInstance } from '../../../types/instance/ChatInstance';
-import { streamItemID, THREAD_ID_MAIN } from '../../utils/messageUtils';
+} from '../../../types/events/eventBusTypes.js';
+import { ChatInstance } from '../../../types/instance/ChatInstance.js';
+import { streamItemID, THREAD_ID_MAIN } from '../../utils/messageUtils.js';
 
 type CustomSendMessageFn = (
   message: MessageRequest<any>,

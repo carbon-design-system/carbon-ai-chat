@@ -7,7 +7,7 @@
  *  @license
  */
 
-import actions from '../store/actions';
+import actions from '../store/actions.js';
 import {
   CompleteItemChunk,
   ConversationalSearchItem,
@@ -18,17 +18,17 @@ import {
   StreamChunk,
   TextItem,
   UserDefinedItem,
-} from '../../types/messaging/Messages';
-import { DeepPartial } from '../../types/utilities/DeepPartial';
+} from '../../types/messaging/Messages.js';
+import { DeepPartial } from '../../types/utilities/DeepPartial.js';
 import {
   LocalMessageItem,
   LocalMessageItemStreamingState,
-} from '../../types/messaging/LocalMessageItem';
+} from '../../types/messaging/LocalMessageItem.js';
 import {
   isStreamCompleteItem,
   isStreamFinalResponse,
   isStreamPartialItem,
-} from './messageUtils';
+} from './messageUtils.js';
 
 type StoreLike = {
   dispatch: (action: any) => void;

@@ -13,13 +13,13 @@ import {
   REMOVE_MESSAGES,
   RESTART_CONVERSATION,
   UPSERT_MESSAGE,
-} from './messageActionTypes';
+} from './messageActionTypes.js';
 import {
   MESSAGE_SET_OPTION_SELECTED,
   RESET_PERSISTED_STATE,
   UPDATE_PERSISTED_STATE,
-} from './actions';
-import { HA_SET_IS_CONNECTING } from './humanAgentActions';
+} from './actions.js';
+import { HA_SET_IS_CONNECTING } from './humanAgentActions.js';
 
 /**
  * The conversation actions a store partition may react to, so one dispatch

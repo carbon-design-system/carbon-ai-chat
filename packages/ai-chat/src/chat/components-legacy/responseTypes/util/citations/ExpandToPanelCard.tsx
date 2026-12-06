@@ -10,19 +10,19 @@
 import Card from '@carbon/ai-chat-components/es/react/card.js';
 import React, { useState } from 'react';
 
-import { useServiceManager } from '../../../../hooks/useServiceManager';
+import { useServiceManager } from '../../../../hooks/useServiceManager.js';
 
-import { HasClassName } from '../../../../../types/utilities/HasClassName';
+import { HasClassName } from '../../../../../types/utilities/HasClassName.js';
 
 import {
   CitationCardContent,
   CitationCardProps,
   CitationType,
-} from './CitationCardContent';
+} from './CitationCardContent.js';
 
-import { CitationClickableCard } from './CitationClickableCard';
+import { CitationClickableCard } from './CitationClickableCard.js';
 
-import { viewActions } from '../../../../state';
+import { viewActions } from '../../../../state/index.js';
 
 /**
  * Shows a Citation Card that will add an onClick handler to open up content that doesn't fit in the card IF NEEDED.

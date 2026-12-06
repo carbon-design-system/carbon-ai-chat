@@ -7,17 +7,17 @@
  *  @license
  */
 
-import type { PersistedHumanAgentState } from '../state/PersistedHumanAgentState';
+import type { PersistedHumanAgentState } from '../state/PersistedHumanAgentState.js';
 import type {
   GenericItem,
   Message,
   StructuredData,
-} from '../messaging/Messages';
-import type { ChatSDKErrorData } from '../config/ChatSDKErrorData';
+} from '../messaging/Messages.js';
+import type { ChatSDKErrorData } from '../config/ChatSDKErrorData.js';
 import type {
   AgentAvailability,
   HumanAgentsOnlineStatus,
-} from '../config/ServiceDeskConfig';
+} from '../config/ServiceDeskConfig.js';
 
 /**
  * The current phase of conversation work, exposed as `status` on {@link PublicChatState}.

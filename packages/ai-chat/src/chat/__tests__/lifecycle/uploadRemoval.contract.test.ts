@@ -13,7 +13,7 @@ import {
   CancellationReason,
   StructuredData,
   ViewType,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   addConnect,
   changeView,
@@ -21,7 +21,7 @@ import {
   contractSetup,
   fakeDesk,
   pickFiles,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 // @covers config.upload.onFileUpload instance.serviceDesk.endConversation
 // @covers host.ChatContainer

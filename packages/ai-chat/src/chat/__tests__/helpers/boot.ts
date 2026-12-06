@@ -7,14 +7,17 @@
  *  @license
  */
 
-import { attachMountView, type MountView } from '../../utils/attachMountView';
-import { bootPrebuiltChat, mergePublicConfig } from '../../utils/chatBoot';
-import { chatStore } from '../../services/attachChatView';
-import type { PublicConfig } from '../../../types/config/PublicConfig';
-import type { ChatInstance } from '../../../types/instance/ChatInstance';
-import type { AppStore } from '../../../sdk/store/appStore';
-import type { AppState } from '../../../types/state/AppState';
-import type { ServiceManager } from '../../../sdk/services/ServiceManager';
+import {
+  attachMountView,
+  type MountView,
+} from '../../utils/attachMountView.js';
+import { bootPrebuiltChat, mergePublicConfig } from '../../utils/chatBoot.js';
+import { chatStore } from '../../services/attachChatView.js';
+import type { PublicConfig } from '../../../types/config/PublicConfig.js';
+import type { ChatInstance } from '../../../types/instance/ChatInstance.js';
+import type { AppStore } from '../../../sdk/store/appStore.js';
+import type { AppState } from '../../../types/state/AppState.js';
+import type { ServiceManager } from '../../../sdk/services/ServiceManager.js';
 
 /** A prebuilt chat booted without React, and its view when attached. */
 export interface BootedChat {

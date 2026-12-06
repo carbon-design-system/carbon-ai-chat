@@ -10,7 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
-import { isTestPath } from './isTestPath';
+import { isTestPath } from './isTestPath.js';
 
 /** How an import reaches its target. A `type` edge is erased from emitted code. */
 export type EdgeKind = 'runtime' | 'type';

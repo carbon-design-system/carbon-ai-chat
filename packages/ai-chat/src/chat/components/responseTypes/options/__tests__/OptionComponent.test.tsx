@@ -9,19 +9,19 @@
 
 import React from 'react';
 import { render, screen } from '@testing-library/react';
-import { OptionItemComponent } from '../OptionComponent';
+import { OptionItemComponent } from '../OptionComponent.js';
 import {
   makeConfigStore,
   TestChatContext,
-} from '../../../../__tests__/helpers/chat';
+} from '../../../../__tests__/helpers/chat.js';
 import {
   MessageResponseTypes,
   OptionItemPreference,
-} from '../../../../../types/messaging/Messages';
+} from '../../../../../types/messaging/Messages.js';
 
 // The real text block renders markdown into a shadow root; plain spans keep
 // the title and description queryable.
-vi.mock('../../../helpers/TextBlock/TextBlock', () => ({
+vi.mock('../../../helpers/TextBlock/TextBlock.js', () => ({
   TextBlock: ({ title, description }: any) => (
     <>
       <span>{title}</span>

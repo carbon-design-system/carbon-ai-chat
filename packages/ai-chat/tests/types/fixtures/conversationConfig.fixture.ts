@@ -14,12 +14,12 @@
  * each field for exact equality instead.
  */
 
-import type { InputConfig } from '../../../src/types/config/InputConfig';
-import type { PublicConfig } from '../../../src/types/config/PublicConfig';
+import type { InputConfig } from '../../../src/types/config/InputConfig.js';
+import type { PublicConfig } from '../../../src/types/config/PublicConfig.js';
 import type {
   ConversationAppConfig,
   ConversationConfig,
-} from '../../../src/types/state/ConversationState';
+} from '../../../src/types/state/ConversationState.js';
 
 type Equal<A, B> =
   (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2

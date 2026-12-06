@@ -8,13 +8,13 @@
  */
 
 import React, { type ReactNode, useMemo } from 'react';
-import type { AppStore } from '../../../sdk/store/appStore';
-import type { ServiceManager } from '../../../sdk/services/ServiceManager';
-import { ChatMountState } from '../../services/chatMountState';
-import type { AriaAnnouncerFunctionType } from '../../services/ariaAnnouncer';
-import { ChatContext } from '../../contexts/ChatContext';
-import type { IntlShape } from '../../../sdk/utils/i18n';
-import { getWindowSize } from '../../utils/windowSize';
+import type { AppStore } from '../../../sdk/store/appStore.js';
+import type { ServiceManager } from '../../../sdk/services/ServiceManager.js';
+import { ChatMountState } from '../../services/chatMountState.js';
+import type { AriaAnnouncerFunctionType } from '../../services/ariaAnnouncer.js';
+import { ChatContext } from '../../contexts/ChatContext.js';
+import type { IntlShape } from '../../../sdk/utils/i18n.js';
+import { getWindowSize } from '../../utils/windowSize.js';
 
 export interface TestChatContextOptions {
   /** The store `useSelector` reads. Ignored when `serviceManager` has one. */

@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { validateFileSelection } from '../fileUploadValidation';
+import { validateFileSelection } from '../fileUploadValidation.js';
 
 function fileOfSize(bytes: number, name = 'file.bin', type = ''): File {
   return new File([new Uint8Array(bytes)], name, { type });

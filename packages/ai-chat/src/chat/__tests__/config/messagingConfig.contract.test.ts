@@ -15,13 +15,13 @@ import {
   OnErrorData,
   OnErrorType,
   ViewType,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   SEND_ERROR_MESSAGE,
   changeView,
   contractChat,
   contractSetup,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 /** The fields of an `onError` call a host reads, without `otherData`. */
 const summary = ({ errorType, message }: OnErrorData) => ({

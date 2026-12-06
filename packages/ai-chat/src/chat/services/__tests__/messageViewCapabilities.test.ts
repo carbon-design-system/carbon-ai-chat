@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { MessagePresentationAdapter } from '../MessagePresentationAdapter';
+import { MessagePresentationAdapter } from '../MessagePresentationAdapter.js';
 
 function capabilities() {
   return {

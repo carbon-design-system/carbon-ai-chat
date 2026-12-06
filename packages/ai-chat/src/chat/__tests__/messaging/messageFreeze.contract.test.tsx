@@ -13,7 +13,7 @@ import {
   contractSetup,
   mainPanelText,
   textResponse,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 describe('legacy public message ownership', () => {
   contractSetup();

@@ -10,7 +10,7 @@
 import type { Mock as VitestMock } from 'vitest';
 import { act, waitFor } from '@testing-library/react';
 
-import { ChatInstance, ViewType } from '../../../aiChatEntry';
+import { ChatInstance, ViewType } from '../../../aiChatEntry.js';
 import {
   ContractElementTag,
   ELEMENT_TAGS,
@@ -26,7 +26,7 @@ import {
   sendSources,
   showUnread,
   textResponse,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 type HostName = 'ChatContainer' | ContractElementTag;
 

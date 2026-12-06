@@ -10,15 +10,15 @@
 import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { createComponent, type EventName } from '@lit/react';
 import InlineError from '@carbon/ai-chat-components/es/react/inline-error.js';
-import { useSelector } from '../../hooks/useSelector';
-import type { AppState } from '../../../types/state/AppState';
-import { MarkdownWithDefaults } from '../helpers/MarkdownWithDefaults/MarkdownWithDefaults';
-import IFrameBody, { type IFramePanelMessage } from './native/IFrameBody';
-import { PanelBodyContentAdapter } from './PanelBodyContentAdapter';
+import { useSelector } from '../../hooks/useSelector.js';
+import type { AppState } from '../../../types/state/AppState.js';
+import { MarkdownWithDefaults } from '../helpers/MarkdownWithDefaults/MarkdownWithDefaults.js';
+import IFrameBody, { type IFramePanelMessage } from './native/IFrameBody.js';
+import { PanelBodyContentAdapter } from './PanelBodyContentAdapter.js';
 import type {
   PanelBodyContentDetail,
   PanelBodyContentReadyEvent,
-} from './native/panelBodyContent';
+} from './native/panelBodyContent.js';
 
 interface IFramePanelProps {
   messageItem?: IFramePanelMessage;

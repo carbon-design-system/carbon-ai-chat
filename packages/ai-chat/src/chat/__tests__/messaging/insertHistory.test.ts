@@ -19,16 +19,16 @@ import {
   shutdownBootedChats,
   setupBeforeEach,
   setupAfterEach,
-} from '../helpers/chat';
+} from '../helpers/chat.js';
 import {
   ButtonItemType,
   MessageRequest,
   MessageResponseTypes,
   OptionItemPreference,
   SelectionDisplay,
-} from '../../../types/messaging/Messages';
-import { HistoryItem } from '../../../types/messaging/History';
-import type { LocalMessageItem } from '../../../types/messaging/LocalMessageItem';
+} from '../../../types/messaging/Messages.js';
+import { HistoryItem } from '../../../types/messaging/History.js';
+import type { LocalMessageItem } from '../../../types/messaging/LocalMessageItem.js';
 
 async function expectRequestSender(text: string, sender: string) {
   await waitFor(() => {

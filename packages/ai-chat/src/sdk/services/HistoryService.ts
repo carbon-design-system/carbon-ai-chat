@@ -14,11 +14,11 @@
 import {
   LoadedHistory,
   notesToLoadedHistory,
-} from '../schema/historyToMessages';
-import { HistoryItem, HistoryNote } from '../../types/messaging/History';
+} from '../schema/historyToMessages.js';
+import { HistoryItem, HistoryNote } from '../../types/messaging/History.js';
 
-import { consoleError } from '../utils/miscUtils';
-import { ServiceManager } from './ServiceManager';
+import { consoleError } from '../utils/miscUtils.js';
+import { ServiceManager } from './ServiceManager.js';
 
 class HistoryService {
   /**

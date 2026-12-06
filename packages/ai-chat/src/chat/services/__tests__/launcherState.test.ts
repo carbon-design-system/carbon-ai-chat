@@ -11,10 +11,10 @@ import {
   LauncherOpenState,
   LauncherState,
   type LauncherStateOptions,
-} from '../launcherState';
-import { prefersReducedMotion } from '../../utils/prefersReducedMotion';
+} from '../launcherState.js';
+import { prefersReducedMotion } from '../../utils/prefersReducedMotion.js';
 
-vi.mock('../../utils/prefersReducedMotion');
+vi.mock('../../utils/prefersReducedMotion.js');
 
 function createLauncher(overrides: Partial<LauncherStateOptions> = {}) {
   const options = {

@@ -23,7 +23,7 @@ import {
   type ServiceDesk,
   type ServiceDeskCallback,
   readCarbonChatSession,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   allByRole,
   byRole,
@@ -47,7 +47,7 @@ import {
   shownText,
   textResponse,
   typeText,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 function props(extra: Partial<PublicConfig> = {}): Partial<PublicConfig> {
   return {

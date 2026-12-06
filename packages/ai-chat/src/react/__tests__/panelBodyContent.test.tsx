@@ -10,16 +10,16 @@
 import React, { createContext, useContext, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { act, fireEvent, render, waitFor } from '@testing-library/react';
-import { ChatContainer } from '../ChatContainer';
-import type { ChatInstance } from '../../types/instance/ChatInstance';
-import { ErrorBody } from '../../chat/components/panels/native/ErrorBody';
-import { resolvablePromise } from '../../sdk/utils/resolvablePromise';
+import { ChatContainer } from '../ChatContainer.js';
+import type { ChatInstance } from '../../types/instance/ChatInstance.js';
+import { ErrorBody } from '../../chat/components/panels/native/ErrorBody.js';
+import { resolvablePromise } from '../../sdk/utils/resolvablePromise.js';
 import {
   createBaseConfig,
   getChatShadowRoot,
   setupAfterEach,
   setupBeforeEach,
-} from '../../chat/__tests__/helpers/chat';
+} from '../../chat/__tests__/helpers/chat.js';
 
 const markdownEffects: Array<{
   target: HTMLElement;

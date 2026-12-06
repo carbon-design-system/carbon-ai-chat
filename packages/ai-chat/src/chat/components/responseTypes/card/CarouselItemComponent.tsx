@@ -8,16 +8,16 @@
  */
 
 import React from 'react';
-import { useNestedMessageItems } from '../../../hooks/useDrawnMessageItems';
+import { useNestedMessageItems } from '../../../hooks/useDrawnMessageItems.js';
 
-import { HasRequestFocus } from '../../../../types/utilities/HasRequestFocus';
-import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem';
+import { HasRequestFocus } from '../../../../types/utilities/HasRequestFocus.js';
+import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem.js';
 
-import { CardItemComponent } from './CardItemComponent';
+import { CardItemComponent } from './CardItemComponent.js';
 import {
   CarouselItem,
   MessageResponse,
-} from '../../../../types/messaging/Messages';
+} from '../../../../types/messaging/Messages.js';
 
 interface CarouselItemComponentProps extends HasRequestFocus {
   localMessageItem: LocalMessageItem<CarouselItem>;

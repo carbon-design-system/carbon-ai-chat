@@ -13,14 +13,14 @@ import {
   MessageState,
   type ChatInstance,
   type MessageResponse,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   allByRole,
   byRole,
   click,
   contractChat,
   contractSetup,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 const STOP_NAME = 'Contract native stop';
 const stop = () => byRole('button', STOP_NAME);

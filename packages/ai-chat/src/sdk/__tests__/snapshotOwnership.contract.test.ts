@@ -7,23 +7,23 @@
  *  @license
  */
 
-import type { ChatSDKState } from '../index';
-import { MessageState } from '../../types/config/MessagingConfig';
+import type { ChatSDKState } from '../index.js';
+import { MessageState } from '../../types/config/MessagingConfig.js';
 import {
   BusEventType,
   type BusEventReceive,
   type BusEventUserDefinedResponse,
-} from '../../types/events/eventBusTypes';
+} from '../../types/events/eventBusTypes.js';
 import {
   MessageResponseTypes,
   type MessageResponse,
   type TextItem,
-} from '../../types/messaging/Messages';
+} from '../../types/messaging/Messages.js';
 import {
   storedResponse,
   userDefinedResponse,
   withSDK,
-} from './helpers/publicContract';
+} from './helpers/publicContract.js';
 
 describe('SDK unread message snapshots', () => {
   it('retains an unread snapshot when a streaming user-defined handler edits and throws', async () => {

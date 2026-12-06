@@ -7,11 +7,11 @@
  *  @license
  */
 
-import { EventBus } from '../../../sdk/events/EventBus';
-import { ExtensionHosts } from '../extensionHosts';
-import type { MessageRequest } from '../../../types/messaging/Messages';
+import { EventBus } from '../../../sdk/events/EventBus.js';
+import { ExtensionHosts } from '../extensionHosts.js';
+import type { MessageRequest } from '../../../types/messaging/Messages.js';
 
-import { slotSourceOf } from '../../__tests__/helpers/chat';
+import { slotSourceOf } from '../../__tests__/helpers/chat.js';
 
 afterEach(() => {
   document.body.innerHTML = '';

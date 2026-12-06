@@ -9,10 +9,10 @@
 
 import React from 'react';
 
-import { humanAgentDisplayStateOf } from '../../../sdk/store/selectors';
-import { usePublicChatState } from '../../hooks/usePublicChatState';
-import { HasRequestFocus } from '../../../types/utilities/HasRequestFocus';
-import { HumanAgentBanner } from './HumanAgentBanner';
+import { humanAgentDisplayStateOf } from '../../../sdk/store/selectors.js';
+import { usePublicChatState } from '../../hooks/usePublicChatState.js';
+import { HasRequestFocus } from '../../../types/utilities/HasRequestFocus.js';
+import { HumanAgentBanner } from './HumanAgentBanner.js';
 
 interface HumanAgentBannerContainerProps {
   /**

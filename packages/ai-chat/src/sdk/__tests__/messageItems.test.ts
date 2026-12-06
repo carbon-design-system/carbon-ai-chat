@@ -12,26 +12,26 @@
  * status, an origin, and, on connect-to-agent items, what the chat knew about agents.
  */
 
-import { createChatSDK } from '..';
-import type { ChatSDKHandle } from '../handle';
-import { resolvablePromise } from '../utils/resolvablePromise';
-import { MessageState } from '../../types/config/MessagingConfig';
-import type { ChatSDKConfig } from '../../types/config/ChatSDKConfig';
+import { createChatSDK } from '../index.js';
+import type { ChatSDKHandle } from '../handle.js';
+import { resolvablePromise } from '../utils/resolvablePromise.js';
+import { MessageState } from '../../types/config/MessagingConfig.js';
+import type { ChatSDKConfig } from '../../types/config/ChatSDKConfig.js';
 import {
   HumanAgentsOnlineStatus,
   type ServiceDesk,
   type ServiceDeskCallback,
-} from '../../types/config/ServiceDeskConfig';
-import type { ChatSDKState } from '../../types/instance/ChatSDKState';
-import type { HistoryItem } from '../../types/messaging/History';
+} from '../../types/config/ServiceDeskConfig.js';
+import type { ChatSDKState } from '../../types/instance/ChatSDKState.js';
+import type { HistoryItem } from '../../types/messaging/History.js';
 import {
   type GenericItem,
   type MessageRequest,
   type MessageResponse,
   MessageResponseTypes,
   UserType,
-} from '../../types/messaging/Messages';
-import { MessageErrorState } from '../../types/messaging/LocalMessageItem';
+} from '../../types/messaging/Messages.js';
+import { MessageErrorState } from '../../types/messaging/LocalMessageItem.js';
 
 const text = (value: string, streamID?: string): GenericItem => ({
   response_type: MessageResponseTypes.TEXT,

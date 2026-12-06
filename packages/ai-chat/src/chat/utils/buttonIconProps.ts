@@ -8,8 +8,8 @@
  */
 
 import type { FunctionComponent } from 'react';
-import { ButtonItem } from '../../types/messaging/Messages';
-import { CarbonIconProps, customIconToReact } from './carbonIcon';
+import { ButtonItem } from '../../types/messaging/Messages.js';
+import { CarbonIconProps, customIconToReact } from './carbonIcon.js';
 
 /**
  * The icon props every button type passes to `BaseButtonItemComponent`. The consumer's `icon` wins over the button

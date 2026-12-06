@@ -10,12 +10,12 @@
 import React, { ReactNode, useLayoutEffect } from 'react';
 import ReactDOM from 'react-dom';
 
-import { isElement } from '../../utils/domUtils';
+import { isElement } from '../../utils/domUtils.js';
 import type {
   ExtensionHosts,
   HostKind,
   SlotKind,
-} from '../../services/extensionHosts';
+} from '../../services/extensionHosts.js';
 
 /**
  * Renders one render-prop result into its slot host. React content goes

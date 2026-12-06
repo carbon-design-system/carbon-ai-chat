@@ -14,7 +14,7 @@ import type {
   PublicConfig,
   ServiceDesk,
   ServiceDeskCallback,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   DANA,
   addConnect,
@@ -25,7 +25,7 @@ import {
   contractSetup,
   isShownWithin,
   type ContractMount,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 const END_BUTTON = 'Review this disconnect';
 const END_TITLE = 'End the current agent chat?';

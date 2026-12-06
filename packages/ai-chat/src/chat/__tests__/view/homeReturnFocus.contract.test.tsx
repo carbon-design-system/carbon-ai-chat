@@ -8,7 +8,7 @@
  */
 
 import { act, waitFor } from '@testing-library/react';
-import { type ChatContainerProps } from '../../../aiChatEntry';
+import { type ChatContainerProps } from '../../../aiChatEntry.js';
 import {
   byRole,
   click,
@@ -20,7 +20,7 @@ import {
   focusIsInInput,
   pause,
   type ContractMount,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 const RETURN_HOME = 'Return to the owned home';
 const RETURN_TO_CONVERSATION = 'Return to the owned conversation';

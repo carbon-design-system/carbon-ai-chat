@@ -8,14 +8,14 @@
  */
 
 import { act, waitFor, within } from '@testing-library/react';
-import type { HistoryItem, MessageRequest } from '../../../aiChatEntry';
+import type { HistoryItem, MessageRequest } from '../../../aiChatEntry.js';
 import {
   byRole,
   contractChat,
   contractSetup,
   fakeBackend,
   shownText,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 describe('public attachment history', () => {
   contractSetup();

@@ -8,10 +8,10 @@
  */
 
 import React, { type ReactNode } from 'react';
-import type { OnErrorData } from '../../../types/config/ErrorConfig';
-import { createDidCatchErrorData } from '../../../sdk/utils/miscUtils';
+import type { OnErrorData } from '../../../types/config/ErrorConfig.js';
+import { createDidCatchErrorData } from '../../../sdk/utils/miscUtils.js';
 import InlineError from '@carbon/ai-chat-components/es/react/inline-error.js';
-import { MarkdownWithDefaults } from '../helpers/MarkdownWithDefaults/MarkdownWithDefaults';
+import { MarkdownWithDefaults } from '../helpers/MarkdownWithDefaults/MarkdownWithDefaults.js';
 
 interface PanelContentErrorBoundaryProps {
   children: ReactNode;

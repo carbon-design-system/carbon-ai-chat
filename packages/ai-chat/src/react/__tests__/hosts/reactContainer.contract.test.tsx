@@ -40,7 +40,7 @@ import {
   PageObjectId,
   ViewChangeReason,
   ViewType,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   allByRole,
   allByTestId,
@@ -68,7 +68,7 @@ import {
   startSend,
   textResponse,
   userDefinedItem,
-} from '../../../chat/__tests__/helpers/contract';
+} from '../../../chat/__tests__/helpers/contract/index.js';
 
 type Props = Partial<ChatContainerProps>;
 

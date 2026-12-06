@@ -8,37 +8,37 @@
  */
 
 import Attachment16 from '@carbon/icons/es/attachment/16.js';
-import { carbonIconToReact } from '../utils/carbonIcon';
+import { carbonIconToReact } from '../utils/carbonIcon.js';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { useIntl } from '../hooks/useIntl';
+import { useIntl } from '../hooks/useIntl.js';
 
 import SystemMessageElement from '@carbon/ai-chat-components/es/react/system-message.js';
-import { SystemMessage } from '../components/responseTypes/message/SystemMessage';
-import { ConnectToHumanAgent } from './responseTypes/humanAgent/ConnectToHumanAgent';
-import { AudioComponent } from '../components/responseTypes/media/AudioComponent';
-import { ButtonItemComponent } from '../components/responseTypes/button/ButtonItemComponent';
-import { CardItemComponent } from '../components/responseTypes/card/CardItemComponent';
-import { PreviewCardComponent } from './responseTypes/previewCard/PreviewCardComponent';
-import { CarouselItemComponent } from '../components/responseTypes/card/CarouselItemComponent';
-import { ConversationalSearch } from '../components/responseTypes/conversationalSearch/ConversationalSearch';
-import UserDefinedResponse from '../components/responseTypes/userDefined/UserDefinedResponse';
-import { DatePickerComponent } from '../components/responseTypes/datePicker/DatePickerComponent';
+import { SystemMessage } from '../components/responseTypes/message/SystemMessage.js';
+import { ConnectToHumanAgent } from './responseTypes/humanAgent/ConnectToHumanAgent.js';
+import { AudioComponent } from '../components/responseTypes/media/AudioComponent.js';
+import { ButtonItemComponent } from '../components/responseTypes/button/ButtonItemComponent.js';
+import { CardItemComponent } from '../components/responseTypes/card/CardItemComponent.js';
+import { PreviewCardComponent } from './responseTypes/previewCard/PreviewCardComponent.js';
+import { CarouselItemComponent } from '../components/responseTypes/card/CarouselItemComponent.js';
+import { ConversationalSearch } from '../components/responseTypes/conversationalSearch/ConversationalSearch.js';
+import UserDefinedResponse from '../components/responseTypes/userDefined/UserDefinedResponse.js';
+import { DatePickerComponent } from '../components/responseTypes/datePicker/DatePickerComponent.js';
 import InlineError from '@carbon/ai-chat-components/es/react/inline-error.js';
-import { GridItemComponent } from './responseTypes/grid/GridItemComponent';
-import { IFrameMessage } from './responseTypes/iframe/IFrameMessage';
-import { Image } from './responseTypes/image/Image';
-import { OptionItemComponent } from '../components/responseTypes/options/OptionComponent';
-import { MarkdownWithErrorHandling } from '../components/helpers/MarkdownWithErrorHandling/MarkdownWithErrorHandling';
-import { VideoComponent } from '../components/responseTypes/media/VideoComponent';
-import { useSharedSelector } from '../hooks/useSharedSelector';
-import { shallowEqual } from '../../sdk/store/appStore';
-import { AppState } from '../../types/state/AppState';
-import { useUUID } from '../hooks/useUUID';
+import { GridItemComponent } from './responseTypes/grid/GridItemComponent.js';
+import { IFrameMessage } from './responseTypes/iframe/IFrameMessage.js';
+import { Image } from './responseTypes/image/Image.js';
+import { OptionItemComponent } from '../components/responseTypes/options/OptionComponent.js';
+import { MarkdownWithErrorHandling } from '../components/helpers/MarkdownWithErrorHandling/MarkdownWithErrorHandling.js';
+import { VideoComponent } from '../components/responseTypes/media/VideoComponent.js';
+import { useSharedSelector } from '../hooks/useSharedSelector.js';
+import { shallowEqual } from '../../sdk/store/appStore.js';
+import { AppState } from '../../types/state/AppState.js';
+import { useUUID } from '../hooks/useUUID.js';
 import {
   LocalMessageItem,
   MessageErrorState,
-} from '../../types/messaging/LocalMessageItem';
-import { MessageTypeComponentProps } from './MessageTypeComponentProps';
+} from '../../types/messaging/LocalMessageItem.js';
+import { MessageTypeComponentProps } from './MessageTypeComponentProps.js';
 import {
   getMediaDimensions,
   getRequestBubbleText,
@@ -46,8 +46,8 @@ import {
   isRequest,
   isResponse,
   renderAsUserDefinedMessage,
-} from '../../sdk/utils/messageUtils';
-import { parseUnknownDataToMarkdown } from '../utils/parseUnknownDataToMarkdown';
+} from '../../sdk/utils/messageUtils.js';
+import { parseUnknownDataToMarkdown } from '../utils/parseUnknownDataToMarkdown.js';
 import ChainOfThought from '@carbon/ai-chat-components/es/react/chain-of-thought.js';
 import ChainOfThoughtStep from '@carbon/ai-chat-components/es/react/chain-of-thought-step.js';
 import ChainOfThoughtToggle from '@carbon/ai-chat-components/es/react/chain-of-thought-toggle.js';
@@ -78,9 +78,9 @@ import {
   UserType,
   VideoItem,
   PreviewCardItem,
-} from '../../types/messaging/Messages';
-import { MarkdownWithDefaults } from '../components/helpers/MarkdownWithDefaults/MarkdownWithDefaults';
-import { MessageRichUserContent } from './MessageRichUserContent';
+} from '../../types/messaging/Messages.js';
+import { MarkdownWithDefaults } from '../components/helpers/MarkdownWithDefaults/MarkdownWithDefaults.js';
+import { MessageRichUserContent } from './MessageRichUserContent.js';
 import type { CDSAIChatChainOfThought } from '@carbon/ai-chat-components/es/components/aichat-chain-of-thought/aichat-chain-of-thought.js';
 import Carousel from '@carbon/ai-chat-components/es/react/carousel.js';
 

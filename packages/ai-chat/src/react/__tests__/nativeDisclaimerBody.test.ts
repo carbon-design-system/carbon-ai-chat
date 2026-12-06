@@ -10,20 +10,20 @@
 import { ContextProvider } from '@lit/context';
 import { LitElement, nothing } from 'lit';
 import type NativePanel from '@carbon/ai-chat-components/es/components/aichat-shell/aichat-panel.js';
-import DisclaimerBody from '../../chat/components/panels/native/DisclaimerBody';
-import { ChatMountState } from '../../chat/services/chatMountState';
-import type { ServiceManager } from '../../sdk/services/ServiceManager';
-import { chatMountStateContext } from '../../web-components/shared/chat-mount-state-context';
-import { createIntl } from '../../sdk/utils/i18n';
-import actions from '../../sdk/store/actions';
-import { CarbonTheme } from '../../types/config/CarbonTheme';
+import DisclaimerBody from '../../chat/components/panels/native/DisclaimerBody.js';
+import { ChatMountState } from '../../chat/services/chatMountState.js';
+import type { ServiceManager } from '../../sdk/services/ServiceManager.js';
+import { chatMountStateContext } from '../../web-components/shared/chat-mount-state-context.js';
+import { createIntl } from '../../sdk/utils/i18n.js';
+import actions from '../../sdk/store/actions.js';
+import { CarbonTheme } from '../../types/config/CarbonTheme.js';
 import {
   applyConfigChange,
   makeConfigStore,
   setupAfterEach,
   setupBeforeEach,
-} from '../../chat/__tests__/helpers/chat';
-import { viewActions } from '../../chat/state';
+} from '../../chat/__tests__/helpers/chat.js';
+import { viewActions } from '../../chat/state/index.js';
 
 class DisclaimerProvider extends LitElement {
   readonly provider = new ContextProvider(this, {

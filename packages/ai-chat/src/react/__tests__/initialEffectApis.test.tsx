@@ -10,17 +10,17 @@
 import React, { StrictMode, useEffect } from 'react';
 import { render, waitFor } from '@testing-library/react';
 
-import '../../web-components/cds-aichat-container';
-import { useChatMountStateInstance } from '../../chat/hooks/useChatMountState';
-import type { ChatMountState } from '../../chat/services/chatMountState';
-import { ChatContainer } from '../ChatContainer';
-import { ChatInstance } from '../../types/instance/ChatInstance';
-import { MessageResponseTypes } from '../../types/messaging/Messages';
+import '../../web-components/cds-aichat-container/index.js';
+import { useChatMountStateInstance } from '../../chat/hooks/useChatMountState.js';
+import type { ChatMountState } from '../../chat/services/chatMountState.js';
+import { ChatContainer } from '../ChatContainer.js';
+import { ChatInstance } from '../../types/instance/ChatInstance.js';
+import { MessageResponseTypes } from '../../types/messaging/Messages.js';
 import {
   createBaseConfig,
   setupAfterEach,
   setupBeforeEach,
-} from '../../chat/__tests__/helpers/chat';
+} from '../../chat/__tests__/helpers/chat.js';
 
 describe('public APIs in extension content first effects', () => {
   beforeEach(setupBeforeEach);

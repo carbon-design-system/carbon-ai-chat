@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { observeWriteableSlotPresence } from '../writeableSlotPresence';
+import { observeWriteableSlotPresence } from '../writeableSlotPresence.js';
 
 function fixture() {
   const host = document.createElement('div');

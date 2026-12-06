@@ -7,20 +7,20 @@
  *  @license
  */
 
-import type { AnnounceMessage } from './AnnounceMessage';
-import type { ChatWidthBreakpoint } from './ChatWidthBreakpoint';
-import type { PersistedState } from './PersistedState';
-import type { ViewState } from '../instance/apiTypes';
-import type { MarkdownConfig } from '../config/MarkdownConfig';
-import type { DerivedConfig } from './AppConfig';
-import type { CatastrophicErrorPanelState } from './panels/CatastrophicErrorPanelState';
-import type { IFramePanelState } from './panels/IFramePanelState';
-import type { ViewSourcePanelState } from './panels/ViewSourcePanelState';
-import type { CustomPanelState } from './panels/CustomPanelState';
-import type { WorkspacePanelState } from './panels/WorkspacePanelState';
-import type { HistoryPanelState } from './panels/HistoryPanelState';
-import type { MessagePanelState } from './panels/MessagePanelState';
-import type { MessageRequest } from '../messaging/Messages';
+import type { AnnounceMessage } from './AnnounceMessage.js';
+import type { ChatWidthBreakpoint } from './ChatWidthBreakpoint.js';
+import type { PersistedState } from './PersistedState.js';
+import type { ViewState } from '../instance/apiTypes.js';
+import type { MarkdownConfig } from '../config/MarkdownConfig.js';
+import type { DerivedConfig } from './AppConfig.js';
+import type { CatastrophicErrorPanelState } from './panels/CatastrophicErrorPanelState.js';
+import type { IFramePanelState } from './panels/IFramePanelState.js';
+import type { ViewSourcePanelState } from './panels/ViewSourcePanelState.js';
+import type { CustomPanelState } from './panels/CustomPanelState.js';
+import type { WorkspacePanelState } from './panels/WorkspacePanelState.js';
+import type { HistoryPanelState } from './panels/HistoryPanelState.js';
+import type { MessagePanelState } from './panels/MessagePanelState.js';
+import type { MessageRequest } from '../messaging/Messages.js';
 
 /**
  * The saved view half: every saved field except the agent connection and

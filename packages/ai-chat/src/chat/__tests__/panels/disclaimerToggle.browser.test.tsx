@@ -9,9 +9,13 @@
 
 import { waitFor } from '@testing-library/react';
 
-import { PageObjectId } from '../../../testing/PageObjectId';
-import { byTestId, contractSetup, shownText } from '../helpers/contract';
-import { isVisible, mountPanelHost } from '../helpers/browserPanels';
+import { PageObjectId } from '../../../testing/PageObjectId.js';
+import {
+  byTestId,
+  contractSetup,
+  shownText,
+} from '../helpers/contract/index.js';
+import { isVisible, mountPanelHost } from '../helpers/browserPanels.js';
 
 function disclaimerShown(): boolean {
   return isVisible(byTestId(PageObjectId.DISCLAIMER_PANEL));

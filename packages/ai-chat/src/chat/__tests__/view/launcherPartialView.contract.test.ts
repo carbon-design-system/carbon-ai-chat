@@ -8,7 +8,11 @@
  */
 
 import { waitFor } from '@testing-library/react';
-import { changeView, contractChat, contractSetup } from '../helpers/contract';
+import {
+  changeView,
+  contractChat,
+  contractSetup,
+} from '../helpers/contract/index.js';
 
 // @covers state.launcherIsExpanded state.launcherShouldStartCallToActionCounterIfEnabled
 // @covers state.viewState.launcher state.viewState.mainWindow instance.changeView

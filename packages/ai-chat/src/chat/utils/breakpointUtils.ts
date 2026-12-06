@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { ChatWidthBreakpoint } from '../../types/state/AppState';
+import { ChatWidthBreakpoint } from '../../types/state/AppState.js';
 
 /**
  * Calculate the chat width breakpoint based on the container width

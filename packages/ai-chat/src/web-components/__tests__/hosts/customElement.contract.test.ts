@@ -26,7 +26,7 @@ import {
   MessageResponseTypes,
   PageObjectId,
   ViewType,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   changeView,
   contractElement,
@@ -38,7 +38,7 @@ import {
   pause,
   responseOf,
   userDefinedItem,
-} from '../../../chat/__tests__/helpers/contract';
+} from '../../../chat/__tests__/helpers/contract/index.js';
 
 const HIDDEN = 'cds-aichat--hidden';
 

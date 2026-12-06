@@ -17,30 +17,30 @@ import {
   BUTTON_SIZE,
 } from '@carbon/web-components/es/components/button/defs.js';
 
-import { useServiceManager } from '../../../hooks/useServiceManager';
+import { useServiceManager } from '../../../hooks/useServiceManager.js';
 
-import { PanelType } from '../../../../types/instance/apiTypes';
+import { PanelType } from '../../../../types/instance/apiTypes.js';
 
-import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem';
+import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem.js';
 
-import { AppState } from '../../../../types/state/AppState';
+import { AppState } from '../../../../types/state/AppState.js';
 
-import { useSelector } from '../../../hooks/useSelector';
+import { useSelector } from '../../../hooks/useSelector.js';
 
-import { shallowEqual } from '../../../../sdk/store/appStore';
+import { shallowEqual } from '../../../../sdk/store/appStore.js';
 
 import {
   PreviewCardItem,
   MessageResponse,
-} from '../../../../types/messaging/Messages';
+} from '../../../../types/messaging/Messages.js';
 
-import { viewActions } from '../../../state';
+import { viewActions } from '../../../state/index.js';
 import {
   closeWorkspaceForNext,
   setWorkspaceCardSource,
-} from '../../../services/CustomPanelInstance';
-import { chatStore } from '../../../services/attachChatView';
-import { consoleError } from '../../../../sdk/utils/miscUtils';
+} from '../../../services/CustomPanelInstance.js';
+import { chatStore } from '../../../services/attachChatView.js';
+import { consoleError } from '../../../../sdk/utils/miscUtils.js';
 
 interface PreviewCardComponentProps {
   localMessageItem: LocalMessageItem;

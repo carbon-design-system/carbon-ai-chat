@@ -11,8 +11,8 @@ import {
   StreamState,
   type StreamControllerToken,
   type StreamResponseMeta,
-} from './state/StreamState';
-import { MessageRequest } from '../../../types/messaging/Messages';
+} from './state/StreamState.js';
+import { MessageRequest } from '../../../types/messaging/Messages.js';
 
 type StreamingCurrent =
   | {

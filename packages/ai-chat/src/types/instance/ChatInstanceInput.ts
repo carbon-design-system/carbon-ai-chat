@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { StructuredData } from '../messaging/Messages';
+import { StructuredData } from '../messaging/Messages.js';
 import type { Editor, JSONContent } from '@tiptap/core';
 
 /**

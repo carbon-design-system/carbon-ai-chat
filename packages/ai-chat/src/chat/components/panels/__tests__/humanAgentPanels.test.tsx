@@ -16,20 +16,20 @@ import type NativePanel from '@carbon/ai-chat-components/es/components/aichat-sh
 import type NativeShell from '@carbon/ai-chat-components/es/components/aichat-shell/aichat-shell.js';
 import type CDSButton from '@carbon/web-components/es/components/button/button.js';
 import type Toolbar from '@carbon/ai-chat-components/es/components/aichat-toolbar/aichat-toolbar.js';
-import NativePanels from '../NativePanels';
-import { ExtensionHosts } from '../../../services/extensionHosts';
-import { ChatMountState } from '../../../services/chatMountState';
-import type { ServiceManager } from '../../../../sdk/services/ServiceManager';
+import NativePanels from '../NativePanels.js';
+import { ExtensionHosts } from '../../../services/extensionHosts.js';
+import { ChatMountState } from '../../../services/chatMountState.js';
+import type { ServiceManager } from '../../../../sdk/services/ServiceManager.js';
 import type {
   PanelViewInputs,
   PanelCompositionCallbacks,
-} from '../../../utils/panelComposition';
-import { ScreenShareState } from '../../../../types/config/ServiceDeskConfig';
+} from '../../../utils/panelComposition.js';
+import { ScreenShareState } from '../../../../types/config/ServiceDeskConfig.js';
 import languagePack from '../../../../languages/en.json';
-import { EventBus } from '../../../../sdk/events/EventBus';
-import actions from '../../../../sdk/store/actions';
-import { createIntl } from '../../../../sdk/utils/i18n';
-import { chatMountStateContext } from '../../../../web-components/shared/chat-mount-state-context';
+import { EventBus } from '../../../../sdk/events/EventBus.js';
+import actions from '../../../../sdk/store/actions.js';
+import { createIntl } from '../../../../sdk/utils/i18n.js';
+import { chatMountStateContext } from '../../../../web-components/shared/chat-mount-state-context.js';
 import {
   applyConfigChange,
   makeConfigStore,
@@ -37,13 +37,13 @@ import {
   setupBeforeEach,
   withPublicState,
   slotSourceOf,
-} from '../../../__tests__/helpers/chat';
-import { viewActions } from '../../../state';
+} from '../../../__tests__/helpers/chat.js';
+import { viewActions } from '../../../state/index.js';
 
 const mockFocus = vi.fn();
-vi.mock('../../../utils/domUtils', async () => ({
-  ...(await vi.importActual<typeof import('../../../utils/domUtils')>(
-    '../../../utils/domUtils'
+vi.mock('../../../utils/domUtils.js', async () => ({
+  ...(await vi.importActual<typeof import('../../../utils/domUtils.js')>(
+    '../../../utils/domUtils.js'
   )),
   focusOnFirstFocusableElement: (element: HTMLElement) => mockFocus(element),
 }));
