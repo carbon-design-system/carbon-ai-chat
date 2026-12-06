@@ -173,6 +173,9 @@ export interface PublicConfig extends Omit<
    * the browser's `sessionStorage`; set this to boot from your own
    * {@link PersistedStateConfig.initialState} and receive changes via
    * {@link PersistedStateConfig.onStateChange} instead. See {@link PersistedStateConfig}.
+   *
+   * In 2.0.0 the chat has no built-in storage, so this is the only way to keep session state across
+   * a reload.
    */
   persistedState?: PersistedStateConfig;
 
