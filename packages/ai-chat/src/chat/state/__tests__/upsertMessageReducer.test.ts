@@ -398,6 +398,53 @@ describe('[UPSERT_MESSAGE] full path', () => {
     expectProjectionsToMatch();
   });
 
+  it('prunes a chunk item stored under its no-stream-id key', () => {
+    const live: MessageResponse = { id: 'm3', output: { generic: [] } };
+    store.dispatch(
+      actions.upsertMessage(live, true, undefined, {
+        origin: 'chunk',
+        chunk: {
+          item: { response_type: MessageResponseTypes.TEXT, text: 'plain' },
+          isComplete: false,
+        },
+      })
+    );
+    const chunkKey = 'm3-__no_stream_id__';
+    expect(
+      (store.getState() as AppState).allMessageItemsByID[chunkKey]
+    ).toBeDefined();
+
+    upsert(makeTextResponse('m3', ['plain, upserted']));
+
+    const state = store.getState() as AppState;
+    expect(state.allMessageItemsByID[chunkKey]).toBeUndefined();
+    expect(listed()).toEqual(['m1:one', 'm2:two', 'm3:plain, upserted']);
+    expectProjectionsToMatch();
+  });
+
+  it('removes nested items with their message', () => {
+    upsert({
+      id: 'm3',
+      output: {
+        generic: [
+          {
+            response_type: MessageResponseTypes.CARD,
+            body: [{ response_type: MessageResponseTypes.TEXT, text: 'in' }],
+          } as MessageResponse['output']['generic'][number],
+        ],
+      },
+    });
+    const ofM3 = () =>
+      Object.values((store.getState() as AppState).allMessageItemsByID).filter(
+        (local) => local.fullMessageID === 'm3'
+      );
+    expect(ofM3()).toHaveLength(2);
+
+    store.dispatch(actions.removeMessages(['m3']));
+
+    expect(ofM3()).toHaveLength(0);
+  });
+
   it('matches from scratch after more than 64 writes it never read', () => {
     const reader = publicStateOf();
     const before = reader.get().messages;
