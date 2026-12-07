@@ -340,30 +340,52 @@ async function declarationDiagnostics(consumer, chatRoot, roots, name) {
   return { diagnostics, formatted, checked };
 }
 
-// Everything the public entries reach must type-check. Internal modules also
-// publish declarations, which hosts may not import; their holes are logged.
+// Diagnostics allowed across every published declaration. Internal modules
+// aren't public API, yet the es/* export reaches them, and some still name a
+// stripped @internal type or member, a dayjs type, or a lodash type. The count
+// may only fall: a change that removes holes lowers this number with it.
+const INTERNAL_DECLARATION_DIAGNOSTICS_BASELINE = 18;
+
+// Everything the public entries and the public type modules in es/types reach
+// must type-check. Internal modules also publish declarations, which hosts
+// may not import; their holes are logged and held at the baseline above.
 async function assertPublishedDeclarations(consumer) {
   const chatRoot = await realpath(
     join(consumer, 'node_modules/@carbon/ai-chat')
   );
+  const declarationsUnder = async (folder) =>
+    (await readdir(join(chatRoot, folder), { recursive: true }))
+      .filter((path) => path.endsWith('.d.ts'))
+      .map((path) => join(chatRoot, folder, path));
+  const publicRoots = [
+    ...entryDeclarations.map((path) => join(chatRoot, path)),
+    ...(await declarationsUnder('es/types')),
+  ];
   const entries = await declarationDiagnostics(
     consumer,
     chatRoot,
-    entryDeclarations.map((path) => join(chatRoot, path)),
-    'entries'
+    publicRoots,
+    'public'
   );
   assert.equal(
     entries.diagnostics.length,
     0,
-    `Declarations the entries reach must type-check under node16:\n${entries.formatted}`
+    `Declarations the entries and es/types reach must type-check under node16:\n${entries.formatted}`
   );
-  const all = (await readdir(join(chatRoot, 'es'), { recursive: true }))
-    .filter((path) => path.endsWith('.d.ts'))
-    .map((path) => join(chatRoot, 'es', path));
+  const all = await declarationsUnder('es');
   const internal = await declarationDiagnostics(consumer, chatRoot, all, 'all');
   console.log(
-    `node16: ${entries.checked} declarations the entries reach type-check with skipLibCheck off; ${internal.diagnostics.length} diagnostics across all ${all.length} (declarations-all.log).`
+    `node16: ${entries.checked} declarations the entries and es/types reach type-check with skipLibCheck off; ${internal.diagnostics.length} diagnostics across all ${all.length} (declarations-all.log).`
   );
+  assert.ok(
+    internal.diagnostics.length <= INTERNAL_DECLARATION_DIAGNOSTICS_BASELINE,
+    `Published declarations gained diagnostics: ${internal.diagnostics.length}, baseline ${INTERNAL_DECLARATION_DIAGNOSTICS_BASELINE}. Fix the new ones:\n${internal.formatted}`
+  );
+  if (internal.diagnostics.length < INTERNAL_DECLARATION_DIAGNOSTICS_BASELINE) {
+    console.log(
+      `node16: lower INTERNAL_DECLARATION_DIAGNOSTICS_BASELINE to ${internal.diagnostics.length}.`
+    );
+  }
 }
 
 export async function assertPackedResolution(consumer) {
