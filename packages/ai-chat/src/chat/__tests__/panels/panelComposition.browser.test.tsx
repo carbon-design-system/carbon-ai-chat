@@ -11,27 +11,27 @@ import React, { createContext, useContext, useState } from 'react';
 import { act, render, waitFor } from '@testing-library/react';
 import { page, userEvent } from 'vitest/browser';
 
-import { BusEventType } from '../../../types/events/eventBusTypes';
-import type { ChatInstance } from '../../../types/instance/ChatInstance';
+import { BusEventType } from '../../../types/events/eventBusTypes.js';
+import type { ChatInstance } from '../../../types/instance/ChatInstance.js';
 import {
   ButtonItemType,
   MessageResponseTypes,
-} from '../../../types/messaging/Messages';
-import { PanelType } from '../../../types/instance/apiTypes';
+} from '../../../types/messaging/Messages.js';
+import { PanelType } from '../../../types/instance/apiTypes.js';
 import type {
   ServiceDesk,
   ServiceDeskCallback,
-} from '../../../types/config/ServiceDeskConfig';
-import { MessageState } from '../../../types/config/MessagingConfig';
-import { ChatContainer } from '../../../react/ChatContainer';
-import { chatStore } from '../../services/attachChatView';
+} from '../../../types/config/ServiceDeskConfig.js';
+import { MessageState } from '../../../types/config/MessagingConfig.js';
+import { ChatContainer } from '../../../react/ChatContainer.js';
+import { chatStore } from '../../services/attachChatView.js';
 import {
   DANA,
   allByRole,
   byRole,
   contractSetup,
   shownText,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 import {
   deep,
   deepActive,
@@ -40,7 +40,7 @@ import {
   type HostFramework,
   type HostLayout,
   type PanelHost,
-} from '../helpers/browserPanels';
+} from '../helpers/browserPanels.js';
 
 const PANEL_EVENTS = [
   BusEventType.CUSTOM_PANEL_PRE_OPEN,

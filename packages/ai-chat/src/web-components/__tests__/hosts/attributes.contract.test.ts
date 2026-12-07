@@ -27,7 +27,7 @@ import {
   PageObjectId,
   PublicConfig,
   ViewType,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   ContractElementTag,
   ELEMENT_TAGS,
@@ -55,7 +55,7 @@ import {
   shownText,
   textItem,
   textResponse,
-} from '../../../chat/__tests__/helpers/contract';
+} from '../../../chat/__tests__/helpers/contract/index.js';
 
 type Properties = Record<string, unknown> & Partial<PublicConfig>;
 

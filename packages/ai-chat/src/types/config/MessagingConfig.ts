@@ -7,10 +7,10 @@
  *  @license
  */
 
-import type { MessageResponse, StreamChunk } from '../messaging/Messages';
-import type { HistoryItem } from '../messaging/History';
-import { BusEventSend } from '../events/eventBusTypes';
-import type { ChatSDKInstanceMessaging } from './ChatSDKInstanceMessaging';
+import type { MessageResponse, StreamChunk } from '../messaging/Messages.js';
+import type { HistoryItem } from '../messaging/History.js';
+import { BusEventSend } from '../events/eventBusTypes.js';
+import type { ChatSDKInstanceMessaging } from './ChatSDKInstanceMessaging.js';
 
 /**
  * Lifecycle state passed to {@link ChatInstanceMessaging.upsertMessage} to describe the

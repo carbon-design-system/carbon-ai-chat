@@ -18,22 +18,22 @@
 import React from 'react';
 import { act, fireEvent, render, waitFor } from '@testing-library/react';
 
-import { ChatCustomElement } from '../../ChatCustomElement';
+import { ChatCustomElement } from '../../ChatCustomElement.js';
 
-import { resolvablePromise } from '../../../sdk/utils/resolvablePromise';
+import { resolvablePromise } from '../../../sdk/utils/resolvablePromise.js';
 
-import { BusEventViewPreChange } from '../../../types/events/eventBusTypes';
+import { BusEventViewPreChange } from '../../../types/events/eventBusTypes.js';
 
-import { ChatInstance } from '../../../types/instance/ChatInstance';
+import { ChatInstance } from '../../../types/instance/ChatInstance.js';
 
-import { ViewType } from '../../../types/instance/apiTypes';
+import { ViewType } from '../../../types/instance/apiTypes.js';
 
 import {
   createBaseTestProps,
   getChatShadowRoot,
-} from '../../../chat/__tests__/helpers/chat';
+} from '../../../chat/__tests__/helpers/chat.js';
 
-import { enLanguagePack } from '../../../types/config/LanguagePack';
+import { enLanguagePack } from '../../../types/config/LanguagePack.js';
 
 describe('ChatCustomElement prop forwarding', () => {
   afterEach(() => {

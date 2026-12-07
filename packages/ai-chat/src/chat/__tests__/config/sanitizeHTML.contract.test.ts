@@ -11,7 +11,11 @@
 
 import { act, waitFor } from '@testing-library/react';
 
-import { MarkdownItPlugin, PublicConfig, ViewType } from '../../../aiChatEntry';
+import {
+  MarkdownItPlugin,
+  PublicConfig,
+  ViewType,
+} from '../../../aiChatEntry.js';
 import {
   allByRole,
   byRole,
@@ -26,7 +30,7 @@ import {
   responseOf,
   startSend,
   textItem,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 // How many times a drawn inline handler ran. The handlers count on the shared
 // document: under jsdom in Vitest they run against jsdom's own window, not the

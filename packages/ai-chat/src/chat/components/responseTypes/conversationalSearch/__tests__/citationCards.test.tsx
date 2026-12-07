@@ -9,17 +9,17 @@
 
 import React from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { createTestViewState } from '../../../../__tests__/helpers/chat';
-import { ConversationalSearch } from '../ConversationalSearch';
-import { ChatContext } from '../../../../contexts/ChatContext';
-import { viewActions as actions } from '../../../../state';
-import { LocalMessageItem } from '../../../../../types/messaging/LocalMessageItem';
+import { createTestViewState } from '../../../../__tests__/helpers/chat.js';
+import { ConversationalSearch } from '../ConversationalSearch.js';
+import { ChatContext } from '../../../../contexts/ChatContext.js';
+import { viewActions as actions } from '../../../../state/index.js';
+import { LocalMessageItem } from '../../../../../types/messaging/LocalMessageItem.js';
 import {
   ConversationalSearchItem,
   ConversationalSearchItemCitation,
   MessageResponseTypes,
   SearchResult,
-} from '../../../../../types/messaging/Messages';
+} from '../../../../../types/messaging/Messages.js';
 
 type LitElementLike = HTMLElement & { updateComplete: Promise<boolean> };
 
@@ -42,18 +42,21 @@ const mockLanguagePack = {
   conversationalSearch_streamingIncomplete: 'Incomplete translated',
 };
 
-vi.mock('../../../../hooks/useSelector', () => ({
+vi.mock('../../../../hooks/useSelector.js', () => ({
   useSelector: (selector: (state: unknown) => unknown) =>
     selector({ languagePack: mockLanguagePack }),
 }));
-vi.mock('../../../../hooks/useServiceManager', () => ({
+vi.mock('../../../../hooks/useServiceManager.js', () => ({
   useServiceManager: () => ({ store: { dispatch: mockDispatch } }),
 }));
-vi.mock('../../../helpers/MarkdownWithDefaults/MarkdownWithDefaults', () => ({
-  MarkdownWithDefaults: ({ text }: { text: string }) => (
-    <span data-testid="markdown">{text}</span>
-  ),
-}));
+vi.mock(
+  '../../../helpers/MarkdownWithDefaults/MarkdownWithDefaults.js',
+  () => ({
+    MarkdownWithDefaults: ({ text }: { text: string }) => (
+      <span data-testid="markdown">{text}</span>
+    ),
+  })
+);
 
 const citations: ConversationalSearchItemCitation[] = [
   {

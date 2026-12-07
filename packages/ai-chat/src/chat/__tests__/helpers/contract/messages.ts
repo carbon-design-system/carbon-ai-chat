@@ -25,9 +25,9 @@ import {
   MessageState,
   PartialItemChunk,
   StreamChunk,
-} from '../../../../aiChatEntry';
-import { outputTexts, textResponse } from './backend';
-import { ContractDriver } from './driver';
+} from '../../../../aiChatEntry.js';
+import { outputTexts, textResponse } from './backend.js';
+import { ContractDriver } from './driver.js';
 
 /**
  * The `OnErrorData.message` the chat reports when `customSendMessage` fails.

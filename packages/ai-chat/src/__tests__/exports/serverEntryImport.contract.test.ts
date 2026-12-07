@@ -51,7 +51,7 @@ describe('importing serverEntry', () => {
     let entry: Record<string, unknown> = {};
     vi.resetModules();
     await (async () => {
-      entry = await import('../../serverEntry');
+      entry = await import('../../serverEntry.js');
     })();
     expect(Object.keys(entry)).toContain('BusEventType');
     expect(calledSpies()).toEqual([]);
@@ -61,7 +61,7 @@ describe('importing serverEntry', () => {
   it('sees an element entry register its element, so the spies can fail', async () => {
     vi.resetModules();
     await (async () => {
-      await import('../../web-components/cds-aichat-container/index');
+      await import('../../web-components/cds-aichat-container/index.js');
     })();
     expect(calledSpies()).toContain('customElements.define');
   });

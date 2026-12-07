@@ -21,7 +21,7 @@
 
 import type { ComplexAttributeConverter, PropertyDeclaration } from 'lit';
 
-import { PublicConfig } from '../../types/config/PublicConfig';
+import { PublicConfig } from '../../types/config/PublicConfig.js';
 
 /**
  * A single flattened-config field: a {@link PublicConfig} key plus the exact

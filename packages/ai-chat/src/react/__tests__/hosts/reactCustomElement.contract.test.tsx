@@ -16,7 +16,7 @@
 
 import { act, waitFor } from '@testing-library/react';
 
-import { PageObjectId, ViewType } from '../../../aiChatEntry';
+import { PageObjectId, ViewType } from '../../../aiChatEntry.js';
 import {
   changeView,
   contractCustomElementChat,
@@ -28,7 +28,7 @@ import {
   pause,
   recordEvents,
   textResponse,
-} from '../../../chat/__tests__/helpers/contract';
+} from '../../../chat/__tests__/helpers/contract/index.js';
 
 /** A chat that opens at mount and sends no welcome request. */
 const OPEN = {

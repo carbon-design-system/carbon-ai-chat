@@ -9,12 +9,12 @@
 
 import React from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { ConversationalSearch } from '../ConversationalSearch';
-import { LocalMessageItem } from '../../../../../types/messaging/LocalMessageItem';
+import { ConversationalSearch } from '../ConversationalSearch.js';
+import { LocalMessageItem } from '../../../../../types/messaging/LocalMessageItem.js';
 import {
   ConversationalSearchItem,
   MessageResponseTypes,
-} from '../../../../../types/messaging/Messages';
+} from '../../../../../types/messaging/Messages.js';
 
 const mockLanguagePack = {
   conversationalSearch_citationsLabel: 'Sources translated',
@@ -46,29 +46,32 @@ vi.mock('react', async () => {
     },
   };
 });
-vi.mock('../../../../hooks/useSelector', () => ({
+vi.mock('../../../../hooks/useSelector.js', () => ({
   useSelector: (selector: (state: unknown) => unknown) =>
     selector({ languagePack: mockLanguagePack }),
 }));
-vi.mock('../../../helpers/MarkdownWithDefaults/MarkdownWithDefaults', () => ({
-  MarkdownWithDefaults: ({
-    text,
-    streaming,
-    overrideSanitize,
-  }: {
-    text: string;
-    streaming?: boolean;
-    overrideSanitize?: boolean;
-  }) => (
-    <span
-      data-testid="markdown"
-      data-streaming={Boolean(streaming)}
-      data-sanitize={String(overrideSanitize)}>
-      {text}
-    </span>
-  ),
-}));
-vi.mock('../ConversationalSearchCitations', () => ({
+vi.mock(
+  '../../../helpers/MarkdownWithDefaults/MarkdownWithDefaults.js',
+  () => ({
+    MarkdownWithDefaults: ({
+      text,
+      streaming,
+      overrideSanitize,
+    }: {
+      text: string;
+      streaming?: boolean;
+      overrideSanitize?: boolean;
+    }) => (
+      <span
+        data-testid="markdown"
+        data-streaming={Boolean(streaming)}
+        data-sanitize={String(overrideSanitize)}>
+        {text}
+      </span>
+    ),
+  })
+);
+vi.mock('../ConversationalSearchCitations.js', () => ({
   __esModule: true,
   default: function MockCitations({
     citations,

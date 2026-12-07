@@ -15,8 +15,8 @@ import {
   MessageState,
   type ChatInstance,
   type PartialResponse,
-} from '../../../aiChatEntry';
-import { contractChat, type ContractMount } from './contract';
+} from '../../../aiChatEntry.js';
+import { contractChat, type ContractMount } from './contract/index.js';
 
 /** How a stream reaches the chat: chunk calls, or `upsertMessage`. */
 type StreamRoute = 'addMessageChunk' | 'upsertMessage';

@@ -11,26 +11,26 @@ import type {
   ChatSDKConfig,
   ChatSDKErrorData,
   ChatSDKInstance,
-} from '../index';
-import { MessageState } from '../../types/config/MessagingConfig';
-import { OnErrorType } from '../../types/config/ErrorConfig';
+} from '../index.js';
+import { MessageState } from '../../types/config/MessagingConfig.js';
+import { OnErrorType } from '../../types/config/ErrorConfig.js';
 import type {
   ServiceDesk,
   ServiceDeskCallback,
   StartChatOptions,
-} from '../../types/config/ServiceDeskConfig';
-import { BusEventType } from '../../types/events/eventBusTypes';
+} from '../../types/config/ServiceDeskConfig.js';
+import { BusEventType } from '../../types/events/eventBusTypes.js';
 import {
   MessageResponseTypes,
   UserType,
   type GenericItem,
   type MessageResponse,
-} from '../../types/messaging/Messages';
+} from '../../types/messaging/Messages.js';
 import {
   FIXED_TIMESTAMP,
   storedResponse,
   withSDK,
-} from './helpers/publicContract';
+} from './helpers/publicContract.js';
 
 function integration(
   availability: (

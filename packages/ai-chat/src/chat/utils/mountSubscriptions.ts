@@ -7,10 +7,10 @@
  *  @license
  */
 
-import type { EventBus } from '../../sdk/events/EventBus';
-import { asArray } from '../../sdk/utils/lang/arrayUtils';
-import type { ChatInstance } from '../../types/instance/ChatInstance';
-import type { TypeAndHandler } from '../../types/instance/EventHandlers';
+import type { EventBus } from '../../sdk/events/EventBus.js';
+import { asArray } from '../../sdk/utils/lang/arrayUtils.js';
+import type { ChatInstance } from '../../types/instance/ChatInstance.js';
+import type { TypeAndHandler } from '../../types/instance/EventHandlers.js';
 
 /** Removes the listeners each mount added to its chat. */
 const drops = new WeakMap<ChatInstance, () => void>();

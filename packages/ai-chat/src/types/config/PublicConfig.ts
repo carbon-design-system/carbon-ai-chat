@@ -7,30 +7,30 @@
  *  @license
  */
 
-import { HomeScreenConfig } from './HomeScreenConfig';
+import { HomeScreenConfig } from './HomeScreenConfig.js';
 import type {
   ServiceDesk,
   ServiceDeskFactoryParameters,
   ServiceDeskPublicConfig,
-} from './ServiceDeskConfig';
-import type { ChatInstance } from '../instance/ChatInstance';
-import type { ChatSDKConfig } from './ChatSDKConfig';
-import { LauncherConfig } from './LauncherConfig';
-import { PersistedStateConfig } from './PersistedStateConfig';
-import { DeepPartial } from '../utilities/DeepPartial';
+} from './ServiceDeskConfig.js';
+import type { ChatInstance } from '../instance/ChatInstance.js';
+import type { ChatSDKConfig } from './ChatSDKConfig.js';
+import { LauncherConfig } from './LauncherConfig.js';
+import { PersistedStateConfig } from './PersistedStateConfig.js';
+import { DeepPartial } from '../utilities/DeepPartial.js';
 import type { MarkdownItPlugin as _MarkdownItPlugin } from '@carbon/ai-chat-components/es/components/aichat-markdown/index.js';
-import type { KeyboardShortcuts } from './ShortcutConfig';
-import { CarbonTheme } from './CarbonTheme';
-import { DisclaimerPublicConfig } from './DisclaimerConfig';
-import { HeaderConfig } from './HeaderConfig';
-import { HistoryConfig } from './HistoryConfig';
-import { InputConfig } from './InputConfig';
-import { LanguagePack } from './LanguagePack';
-import { LayoutConfig } from './LayoutConfig';
-import type { LifecycleConfig } from './LifecycleConfig';
-import { OnErrorData } from './ErrorConfig';
-import { PublicConfigMessaging } from './PublicConfigMessaging';
-import { UploadConfig } from './UploadConfig';
+import type { KeyboardShortcuts } from './ShortcutConfig.js';
+import { CarbonTheme } from './CarbonTheme.js';
+import { DisclaimerPublicConfig } from './DisclaimerConfig.js';
+import { HeaderConfig } from './HeaderConfig.js';
+import { HistoryConfig } from './HistoryConfig.js';
+import { InputConfig } from './InputConfig.js';
+import { LanguagePack } from './LanguagePack.js';
+import { LayoutConfig } from './LayoutConfig.js';
+import type { LifecycleConfig } from './LifecycleConfig.js';
+import { OnErrorData } from './ErrorConfig.js';
+import { PublicConfigMessaging } from './PublicConfigMessaging.js';
+import { UploadConfig } from './UploadConfig.js';
 
 /**
  * This file contains the definition for the public application configuration operations that are provided by the

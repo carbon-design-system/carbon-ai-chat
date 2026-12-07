@@ -27,19 +27,19 @@ import {
   resolveInputNodeOwner,
   registerInlineTarget,
   unmountHost,
-} from '../components/portals/inputNodeHosts';
+} from '../components/portals/inputNodeHosts.js';
 
-import { MarkdownWithDefaults } from '../components/helpers/MarkdownWithDefaults/MarkdownWithDefaults';
-import { InlineMarkdown } from '../components/helpers/InlineMarkdown/InlineMarkdown';
+import { MarkdownWithDefaults } from '../components/helpers/MarkdownWithDefaults/MarkdownWithDefaults.js';
+import { InlineMarkdown } from '../components/helpers/InlineMarkdown/InlineMarkdown.js';
 import { renderTokenChip } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/index.js';
 import {
   LIGHT_DOM_PORTAL_EVENT,
   type LightDomPortalEventDetail,
 } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/tiptap/render-in-light-dom.js';
 import type { JSONContent } from '@tiptap/core';
-import type { MessageRequest } from '../../types/messaging/Messages';
-import type { AppState } from '../../types/state/AppState';
-import { useSharedSelector } from '../hooks/useSharedSelector';
+import type { MessageRequest } from '../../types/messaging/Messages.js';
+import type { AppState } from '../../types/state/AppState.js';
+import { useSharedSelector } from '../hooks/useSharedSelector.js';
 
 const INPUT_NODE_SLOT_ATTR = 'data-aichat-input-node-slot';
 const INPUT_NODE_TYPE_ATTR = 'data-aichat-input-node-type';

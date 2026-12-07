@@ -7,9 +7,9 @@
  *  @license
  */
 
-import { useChatMountState } from './useChatMountState';
-import { IntlShape } from '../../sdk/utils/i18n';
-import type { ChatMountStateSnapshot } from '../services/chatMountState';
+import { useChatMountState } from './useChatMountState.js';
+import { IntlShape } from '../../sdk/utils/i18n.js';
+import type { ChatMountStateSnapshot } from '../services/chatMountState.js';
 
 const selectIntl = (snapshot: ChatMountStateSnapshot) => snapshot.intl;
 

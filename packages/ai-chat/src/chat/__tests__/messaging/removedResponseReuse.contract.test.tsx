@@ -20,7 +20,7 @@ import {
   type PublicChatState,
   type TextItem,
   type TypeAndHandler,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   addChunk,
   advance,
@@ -32,7 +32,7 @@ import {
   responseOf,
   textItem,
   textResponse,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 const schedule = globalThis.setTimeout.bind(globalThis);
 const cancel = globalThis.clearTimeout.bind(globalThis);

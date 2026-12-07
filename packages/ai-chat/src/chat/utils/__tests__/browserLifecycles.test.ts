@@ -7,9 +7,9 @@
  *  @license
  */
 
-import { observeResize } from '../resizeObserver';
+import { observeResize } from '../resizeObserver.js';
 
-import { injectStyles, StyleInjectionOptions } from '../styleInjection';
+import { injectStyles, StyleInjectionOptions } from '../styleInjection.js';
 
 vi.mock(
   '@carbon/ai-chat-components/es/globals/utils/dynamic-css-var-sheet.js',

@@ -9,23 +9,23 @@
  *  @license
  */
 
-import { createChatSDK } from '..';
-import { MessageState } from '../../types/config/MessagingConfig';
+import { createChatSDK } from '../index.js';
+import { MessageState } from '../../types/config/MessagingConfig.js';
 import type {
   ServiceDesk,
   ServiceDeskCallback,
-} from '../../types/config/ServiceDeskConfig';
-import type { PersistedHumanAgentState } from '../../types/state/PersistedHumanAgentState';
-import { BusEventType } from '../../types/events/eventBusTypes';
-import type { ChatSDKInstance } from '../../types/instance/ChatSDKInstance';
-import type { HistoryItem } from '../../types/messaging/History';
+} from '../../types/config/ServiceDeskConfig.js';
+import type { PersistedHumanAgentState } from '../../types/state/PersistedHumanAgentState.js';
+import { BusEventType } from '../../types/events/eventBusTypes.js';
+import type { ChatSDKInstance } from '../../types/instance/ChatSDKInstance.js';
+import type { HistoryItem } from '../../types/messaging/History.js';
 import {
   MessageResponseTypes,
   UserType,
   type MessageRequest,
   type MessageResponse,
-} from '../../types/messaging/Messages';
-import { resolvablePromise } from '../utils/resolvablePromise';
+} from '../../types/messaging/Messages.js';
+import { resolvablePromise } from '../utils/resolvablePromise.js';
 
 function textResponse(id: string, text: string): MessageResponse {
   return {
@@ -117,7 +117,7 @@ describe('storage (#1732 O4, O7)', () => {
       ),
     ];
     try {
-      const sdk = await import('..');
+      const sdk = await import('../index.js');
       const chat = await sdk.createChatSDK({
         messaging: { skipWelcome: true },
       });

@@ -32,7 +32,7 @@ import {
   PageObjectId,
   PublicConfig,
   ViewType,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   changeView,
   click,
@@ -41,7 +41,7 @@ import {
   getByTestId,
   pause,
   shownText,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 /** The two call-to-action fields a host reads. */
 function callToAction(instance: ChatInstance) {

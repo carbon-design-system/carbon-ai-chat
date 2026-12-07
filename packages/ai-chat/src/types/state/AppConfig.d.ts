@@ -7,13 +7,13 @@
  *  @license
  */
 
-import { PublicConfig } from '../config/PublicConfig';
-import { HeaderConfig } from '../config/HeaderConfig';
-import { LayoutConfig } from '../config/LayoutConfig';
-import { ThemeState } from './ThemeState';
-import ObjectMap from '../utilities/ObjectMap';
-import { LauncherConfig } from '../config/LauncherConfig';
-import { ChatShortcutConfig } from '../config/ShortcutConfig';
+import { PublicConfig } from '../config/PublicConfig.js';
+import { HeaderConfig } from '../config/HeaderConfig.js';
+import { LayoutConfig } from '../config/LayoutConfig.js';
+import { ThemeState } from './ThemeState.js';
+import ObjectMap from '../utilities/ObjectMap.js';
+import { LauncherConfig } from '../config/LauncherConfig.js';
+import { ChatShortcutConfig } from '../config/ShortcutConfig.js';
 
 /**
  * The prebuilt chat's `config` slice: the host's whole public config. The

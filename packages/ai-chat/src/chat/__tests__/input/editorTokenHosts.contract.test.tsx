@@ -15,7 +15,7 @@ import {
   PageObjectId,
   type ChatInstance,
   type SuggestionItem,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   allByRole,
   byRole,
@@ -26,7 +26,7 @@ import {
   openChat,
   openElement,
   pause,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 const ALICE: SuggestionItem = { id: 'alice', label: 'Alice', value: '@alice' };
 

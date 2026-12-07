@@ -16,7 +16,7 @@ import {
   type ButtonItem,
   type CardItem,
   type OptionItem,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   addChunk,
   byRole,
@@ -29,7 +29,7 @@ import {
   mainPanelText,
   responseOf,
   textItem,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 function postBack(label: string): ButtonItem {
   return {

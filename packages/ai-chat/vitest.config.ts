@@ -9,9 +9,9 @@
 
 import { playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
-import { browserCommands } from './tests/setup/browserCommands';
-import { inheritedEnumStrings } from './tests/setup/inheritedEnumStrings';
-import { chatStyleStrings } from './tests/setup/styleStrings';
+import { browserCommands } from './tests/setup/browserCommands.js';
+import { inheritedEnumStrings } from './tests/setup/inheritedEnumStrings.js';
+import { chatStyleStrings } from './tests/setup/styleStrings.js';
 
 const root = import.meta.dirname;
 const tests = ['**/*.test.ts', '**/*.test.tsx'];

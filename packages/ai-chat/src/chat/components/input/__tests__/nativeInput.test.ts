@@ -20,28 +20,28 @@ import type ErrorMessage from '@carbon/ai-chat-components/es/components/aichat-p
 import type FileUploads from '@carbon/ai-chat-components/es/components/aichat-file-uploads/aichat-file-uploads.js';
 import { FileStatusValue } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/types.js';
 import { textToDoc } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/tiptap/json-utils.js';
-import '../ChatInput';
-import type ChatInput from '../ChatInput';
-import type NativeAutocomplete from '../NativeAutocomplete';
-import type { InputFunctions, InputProps } from '../../../utils/inputTypes';
-import { ChatMountState } from '../../../services/chatMountState';
-import { AutocompleteContent } from '../../../services/autocompleteContent';
-import type { ServiceManager } from '../../../../sdk/services/ServiceManager';
-import { chatMountStateContext } from '../../../../web-components/shared/chat-mount-state-context';
-import { createIntl } from '../../../../sdk/utils/i18n';
-import actions from '../../../../sdk/store/actions';
-import { selectInputState } from '../../../../sdk/store/selectors';
-import * as draftUtils from '../../../utils/restoreInputDraft';
-import * as miscUtils from '../../../../sdk/utils/miscUtils';
+import '../ChatInput.js';
+import type ChatInput from '../ChatInput.js';
+import type NativeAutocomplete from '../NativeAutocomplete.js';
+import type { InputFunctions, InputProps } from '../../../utils/inputTypes.js';
+import { ChatMountState } from '../../../services/chatMountState.js';
+import { AutocompleteContent } from '../../../services/autocompleteContent.js';
+import type { ServiceManager } from '../../../../sdk/services/ServiceManager.js';
+import { chatMountStateContext } from '../../../../web-components/shared/chat-mount-state-context.js';
+import { createIntl } from '../../../../sdk/utils/i18n.js';
+import actions from '../../../../sdk/store/actions.js';
+import { selectInputState } from '../../../../sdk/store/selectors.js';
+import * as draftUtils from '../../../utils/restoreInputDraft.js';
+import * as miscUtils from '../../../../sdk/utils/miscUtils.js';
 import {
   applyConfigChange,
   makeConfigStore,
   setupAfterEach,
   setupBeforeEach,
-} from '../../../__tests__/helpers/chat';
-import { viewActions } from '../../../state';
-import { InputActionsService } from '../../../../sdk/services/InputActionsService';
-import { ViewConnection } from '../../../../sdk/services/viewBindings';
+} from '../../../__tests__/helpers/chat.js';
+import { viewActions } from '../../../state/index.js';
+import { InputActionsService } from '../../../../sdk/services/InputActionsService.js';
+import { ViewConnection } from '../../../../sdk/services/viewBindings.js';
 
 class InputProvider extends LitElement {
   readonly provider = new ContextProvider(this, {

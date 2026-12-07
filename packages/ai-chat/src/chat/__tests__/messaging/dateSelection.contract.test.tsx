@@ -10,7 +10,7 @@
  */
 
 import { act, waitFor } from '@testing-library/react';
-import { MessageResponseTypes } from '../../../aiChatEntry';
+import { MessageResponseTypes } from '../../../aiChatEntry.js';
 import {
   byRole,
   click,
@@ -18,7 +18,7 @@ import {
   contractSetup,
   fakeBackend,
   responseOf,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 describe('public date selection', () => {
   contractSetup();

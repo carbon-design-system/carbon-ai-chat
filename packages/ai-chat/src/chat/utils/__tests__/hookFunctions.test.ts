@@ -7,15 +7,15 @@
  *  @license
  */
 
-import { updateHistoryMobileDetection } from '../historyMobileDetection';
+import { updateHistoryMobileDetection } from '../historyMobileDetection.js';
 
-import { createAppStore } from '../../../sdk/store/appStore';
+import { createAppStore } from '../../../sdk/store/appStore.js';
 
-import type { AppState } from '../../../types/state/AppState';
+import type { AppState } from '../../../types/state/AppState.js';
 
-import { viewActions } from '../../state';
+import { viewActions } from '../../state/index.js';
 
-vi.mock('../../../sdk/utils/browserUtils', () => ({
+vi.mock('../../../sdk/utils/browserUtils.js', () => ({
   IS_MOBILE: false,
 }));
 

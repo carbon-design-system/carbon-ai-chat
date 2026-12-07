@@ -14,24 +14,24 @@
 
 import cloneDeep from 'lodash-es/cloneDeep.js';
 
-import { BusEvent, BusEventType } from '../../types/events/eventBusTypes';
-import { asArray, asyncForEach } from '../utils/lang/arrayUtils';
+import { BusEvent, BusEventType } from '../../types/events/eventBusTypes.js';
+import { asArray, asyncForEach } from '../utils/lang/arrayUtils.js';
 import {
   consoleError,
   consoleLog,
   consoleWarn,
   debugLog,
   isEnableDebugLog,
-} from '../utils/miscUtils';
+} from '../utils/miscUtils.js';
 import {
   ResolvablePromise,
   resolvablePromise,
-} from '../utils/resolvablePromise';
-import { ChatInstance } from '../../types/instance/ChatInstance';
+} from '../utils/resolvablePromise.js';
+import { ChatInstance } from '../../types/instance/ChatInstance.js';
 import {
   EventBusHandler,
   TypeAndHandler,
-} from '../../types/instance/EventHandlers';
+} from '../../types/instance/EventHandlers.js';
 
 const HANDLER_NOT_FUNCTION = 'The event handler is not a function.';
 

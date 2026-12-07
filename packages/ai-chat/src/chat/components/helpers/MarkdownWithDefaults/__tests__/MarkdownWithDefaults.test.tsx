@@ -10,15 +10,15 @@
 import React from 'react';
 import { render } from '@testing-library/react';
 
-import { MarkdownWithDefaults } from '../MarkdownWithDefaults';
+import { MarkdownWithDefaults } from '../MarkdownWithDefaults.js';
 import {
   makeConfigStore,
   TestChatContext,
-} from '../../../../__tests__/helpers/chat';
+} from '../../../../__tests__/helpers/chat.js';
 
 // The format callbacks return their message id and values, so the test can
 // check what each callback asks the language pack for.
-vi.mock('../../../../hooks/useIntl', () => ({
+vi.mock('../../../../hooks/useIntl.js', () => ({
   useIntl: () => ({
     formatMessage: ({ id }: { id: string }, values: unknown) => ({
       id,

@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { isTestPath } from './isTestPath';
+import { isTestPath } from './isTestPath.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';

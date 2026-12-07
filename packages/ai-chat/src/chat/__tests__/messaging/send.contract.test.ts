@@ -15,7 +15,7 @@ import {
   BusEventType,
   MessageRequest,
   MessageSendSource,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   describeShared,
   finishSend,
@@ -23,7 +23,7 @@ import {
   recordEvents,
   startSend,
   textResponse,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 // @covers instance.send event.pre:send event.send state.messages state.status
 // @covers config.messaging.customSendMessage export.aiChatEntry.MessageSendSource

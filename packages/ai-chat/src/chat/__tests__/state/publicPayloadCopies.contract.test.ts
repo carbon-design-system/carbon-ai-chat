@@ -8,14 +8,14 @@
  */
 
 import { act } from '@testing-library/react';
-import { MessageResponse, MessageState } from '../../../aiChatEntry';
+import { MessageResponse, MessageState } from '../../../aiChatEntry.js';
 import {
   addChunk,
   contractChat,
   contractSetup,
   partialUserDefined,
   userDefinedItem,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 // @covers instance.messaging.upsertMessage instance.messaging.addMessageChunk state.messages state.messageItems
 describe('public copies of user-defined payloads', () => {

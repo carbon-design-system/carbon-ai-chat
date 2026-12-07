@@ -16,7 +16,7 @@
 
 import { act } from '@testing-library/react';
 
-import { PageObjectId } from '../../../../aiChatEntry';
+import { PageObjectId } from '../../../../aiChatEntry.js';
 
 /** Every element under `root`, through open shadow roots. */
 function* descendants(root: ParentNode): Generator<Element> {

@@ -9,7 +9,7 @@
 
 import { act, waitFor } from '@testing-library/react';
 
-import { ChatInstance, PublicConfigMessaging } from '../../../aiChatEntry';
+import { ChatInstance, PublicConfigMessaging } from '../../../aiChatEntry.js';
 import {
   SentRequest,
   advance,
@@ -19,7 +19,7 @@ import {
   instanceSender,
   startSend,
   textResponse,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 /** The two message-loading fields a host reads. */
 function loading(instance: ChatInstance) {

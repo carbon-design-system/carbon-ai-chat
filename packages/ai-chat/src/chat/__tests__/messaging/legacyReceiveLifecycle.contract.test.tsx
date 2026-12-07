@@ -12,7 +12,7 @@ import {
   BusEventType,
   MessageResponseTypes,
   type BusEventUserDefinedResponse,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   contractChat,
   contractSetup,
@@ -22,7 +22,7 @@ import {
   textItem,
   textResponse,
   userDefinedItem,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 const schedule = globalThis.setTimeout.bind(globalThis);
 const cancel = globalThis.clearTimeout.bind(globalThis);

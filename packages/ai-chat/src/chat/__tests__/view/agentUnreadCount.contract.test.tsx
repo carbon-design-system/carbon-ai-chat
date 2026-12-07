@@ -13,7 +13,7 @@ import {
   PageObjectId,
   ViewType,
   type MessageResponse,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   accessibleName,
   changeView,
@@ -23,7 +23,7 @@ import {
   fakeDesk,
   getByTestId,
   pause,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 const CLOSED_NAME = 'Open the owned chat';
 const ONE_UNREAD = `${CLOSED_NAME}. 1 owned unread`;

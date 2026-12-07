@@ -7,7 +7,7 @@
  *  @license
  */
 
-import type { ChatSDKLifecycleConfig } from './ChatSDKLifecycleConfig';
+import type { ChatSDKLifecycleConfig } from './ChatSDKLifecycleConfig.js';
 
 /**
  * How long the chat's conversation outlives the element that shows it. It extends

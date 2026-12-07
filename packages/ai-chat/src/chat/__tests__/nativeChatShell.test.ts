@@ -15,34 +15,34 @@ import { act, render, waitFor } from '@testing-library/react';
 
 import { deepQuerySelector } from '@carbon/ai-chat-components/es/globals/utils/dom-utils.js';
 
-import ChatShell from '../components/shell/ChatShell';
-import type HydrationBody from '../components/panels/native/HydrationBody';
-import type ChatInput from '../components/input/ChatInput';
-import type { ChatMountState } from '../services/chatMountState';
+import ChatShell from '../components/shell/ChatShell.js';
+import type HydrationBody from '../components/panels/native/HydrationBody.js';
+import type ChatInput from '../components/input/ChatInput.js';
+import type { ChatMountState } from '../services/chatMountState.js';
 
-import { ChatContainer } from '../../react/ChatContainer';
+import { ChatContainer } from '../../react/ChatContainer.js';
 
-import { getDeepActiveElement } from '../utils/domUtils';
+import { getDeepActiveElement } from '../utils/domUtils.js';
 
-import type { ChatInstance } from '../../types/instance/ChatInstance';
+import type { ChatInstance } from '../../types/instance/ChatInstance.js';
 
-import type { ChatContainerProps } from '../../types/component/ChatContainer';
+import type { ChatContainerProps } from '../../types/component/ChatContainer.js';
 
-import { OnErrorType } from '../../types/config/ErrorConfig';
+import { OnErrorType } from '../../types/config/ErrorConfig.js';
 
-import { ViewType } from '../../types/state/AppState';
+import { ViewType } from '../../types/state/AppState.js';
 
 import {
   createBaseConfig,
   setupAfterEach,
   setupBeforeEach,
-} from './helpers/chat';
+} from './helpers/chat.js';
 
-import { untilCalled, untilDom } from './helpers/waits';
+import { untilCalled, untilDom } from './helpers/waits.js';
 
-import { viewActions } from '../state';
+import { viewActions } from '../state/index.js';
 
-import { chatStore } from '../services/attachChatView';
+import { chatStore } from '../services/attachChatView.js';
 
 class PendingConsumer extends LitElement {
   get updateComplete(): Promise<boolean> {

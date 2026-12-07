@@ -21,7 +21,7 @@ import {
   type MessageRequest,
   type MessageResponse,
   type OptionItem,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   allByRole,
   byRole,
@@ -31,7 +31,7 @@ import {
   fakeBackend,
   responseOf,
   shownText,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 async function mountChoices(selectLabel?: string) {
   const backend = fakeBackend({ autoResolve: true });

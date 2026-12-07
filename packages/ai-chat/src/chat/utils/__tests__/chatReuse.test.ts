@@ -7,17 +7,17 @@
  *  @license
  */
 
-import { bootPrebuiltChat, mergePublicConfig } from '../chatBoot';
-import { createChatSDK, type ChatSDKHandle } from '../../../sdk';
-import { chatRegistry } from '../../../sdk/createChatSDK';
-import type { ServiceManager } from '../../../sdk/services/ServiceManager';
-import type { ChatSDKConfig } from '../../../types/config/ChatSDKConfig';
-import { MessageState } from '../../../types/config/MessagingConfig';
-import type { ChatSDKInstance } from '../../../types/instance/ChatSDKInstance';
+import { bootPrebuiltChat, mergePublicConfig } from '../chatBoot.js';
+import { createChatSDK, type ChatSDKHandle } from '../../../sdk/index.js';
+import { chatRegistry } from '../../../sdk/createChatSDK.js';
+import type { ServiceManager } from '../../../sdk/services/ServiceManager.js';
+import type { ChatSDKConfig } from '../../../types/config/ChatSDKConfig.js';
+import { MessageState } from '../../../types/config/MessagingConfig.js';
+import type { ChatSDKInstance } from '../../../types/instance/ChatSDKInstance.js';
 import {
   type MessageRequest,
   MessageResponseTypes,
-} from '../../../types/messaging/Messages';
+} from '../../../types/messaging/Messages.js';
 
 /** Replies to every request through `upsertMessage`, as a host would. */
 async function echo(

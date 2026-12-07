@@ -15,13 +15,13 @@ import {
   PublicChatState,
   ViewType,
   readCarbonChatSession,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   changeView,
   contractChat,
   contractSetup,
   showUnread,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 /** A public change with a counter a test can step: the loading counter. */
 async function increaseLoading(instance: ChatInstance): Promise<void> {

@@ -13,7 +13,7 @@ import {
   MessageResponseTypes,
   MessageState,
   type ChatInstance,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   allByRole,
   byRole,
@@ -25,7 +25,7 @@ import {
   finishSend,
   instanceSender,
   startSend,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 const STOP = 'Finish owned response';
 

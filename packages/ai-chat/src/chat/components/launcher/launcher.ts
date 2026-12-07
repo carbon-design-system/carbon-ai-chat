@@ -30,32 +30,35 @@ import AiLaunch24 from '@carbon/icons/es/ai-launch/24.js';
 import ChatLaunch24 from '@carbon/icons/es/chat--launch/24.js';
 import Close16 from '@carbon/icons/es/close/16.js';
 
-import type { AppState } from '../../../types/state/AppState';
+import type { AppState } from '../../../types/state/AppState.js';
 
-import { ViewType } from '../../../types/state/AppState';
+import { ViewType } from '../../../types/state/AppState.js';
 
-import { TIME_TO_ENTRANCE_ANIMATION_START } from '../../../types/config/LauncherConfig';
+import { TIME_TO_ENTRANCE_ANIMATION_START } from '../../../types/config/LauncherConfig.js';
 
 import {
   MainWindowOpenReason,
   ViewChangeReason,
-} from '../../../types/events/eventBusTypes';
+} from '../../../types/events/eventBusTypes.js';
 
-import { PageObjectId } from '../../../testing/PageObjectId';
+import { PageObjectId } from '../../../testing/PageObjectId.js';
 
-import { NativeChatView } from '../shared/NativeChatView';
+import { NativeChatView } from '../shared/NativeChatView.js';
 
-import { LauncherState, LauncherOpenState } from '../../services/launcherState';
+import {
+  LauncherState,
+  LauncherOpenState,
+} from '../../services/launcherState.js';
 
-import { shallowEqual } from '../../../sdk/store/appStore';
+import { shallowEqual } from '../../../sdk/store/appStore.js';
 
-import { IS_PHONE } from '../../../sdk/utils/browserUtils';
+import { IS_PHONE } from '../../../sdk/utils/browserUtils.js';
 
-import { doFocus, isDirectionRTL } from '../../utils/domUtils';
+import { doFocus, isDirectionRTL } from '../../utils/domUtils.js';
 
-import type { IntlShape } from '../../../sdk/utils/i18n';
+import type { IntlShape } from '../../../sdk/utils/i18n.js';
 
-import { viewActions } from '../../state';
+import { viewActions } from '../../state/index.js';
 import '@carbon/web-components/es/components/button/index.js';
 
 type LauncherLanguage = Pick<

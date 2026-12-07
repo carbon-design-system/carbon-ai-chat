@@ -7,19 +7,19 @@
  *  @license
  */
 
-import createHumanAgentService from './services/haa/HumanAgentServiceImpl';
-import { createServiceManager } from './services/loadServices';
-import { attachSlotTracking } from './services/slotTracking';
-import { createConversationInstance } from './services/conversationInstance';
-import type { ServiceManager } from './services/ServiceManager';
-import type { ChatSDKConfig } from '../types/config/ChatSDKConfig';
-import type { ChatInstance } from '../types/instance/ChatInstance';
-import type { ChatSDKInstance } from '../types/instance/ChatSDKInstance';
-import type { ConversationAppConfig } from '../types/state/ConversationState';
-import { createHandle, type ChatSDKHandle } from './handle';
-import { createChatRegistry } from './registry';
-import { createSDKAppConfig } from './sdkAppConfig';
-import { applyConversationConfig } from './services/applyConfig';
+import createHumanAgentService from './services/haa/HumanAgentServiceImpl.js';
+import { createServiceManager } from './services/loadServices.js';
+import { attachSlotTracking } from './services/slotTracking.js';
+import { createConversationInstance } from './services/conversationInstance.js';
+import type { ServiceManager } from './services/ServiceManager.js';
+import type { ChatSDKConfig } from '../types/config/ChatSDKConfig.js';
+import type { ChatInstance } from '../types/instance/ChatInstance.js';
+import type { ChatSDKInstance } from '../types/instance/ChatSDKInstance.js';
+import type { ConversationAppConfig } from '../types/state/ConversationState.js';
+import { createHandle, type ChatSDKHandle } from './handle.js';
+import { createChatRegistry } from './registry.js';
+import { createSDKAppConfig } from './sdkAppConfig.js';
+import { applyConversationConfig } from './services/applyConfig.js';
 
 /**
  * The page's chats that can be reused, one per namespace. Module state, so two

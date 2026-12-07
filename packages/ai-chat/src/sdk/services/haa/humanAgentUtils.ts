@@ -7,21 +7,21 @@
  *  @license
  */
 
-import { captureMessageEvent } from '../../utils/messageEventOwnership';
+import { captureMessageEvent } from '../../utils/messageEventOwnership.js';
 import {
   BusEventHumanAgentPreReceive,
   BusEventType,
-} from '../../../types/events/eventBusTypes';
-import { outputItemToLocalItem } from '../../schema/outputItemToLocalItem';
-import actions from '../../store/actions';
-import { markHumanAgentIngress } from '../../store/messageOwnership';
-import { LocalMessageItem } from '../../../types/messaging/LocalMessageItem';
-import { conditionalSetTimeout } from '../../utils/browserUtils';
-import { asyncForEach } from '../../utils/lang/arrayUtils';
-import { deepFreeze } from '../../utils/lang/objectUtils';
-import { createMessageResponseForItem } from '../../utils/messageUtils';
-import { ServiceManager } from '../ServiceManager';
-import { getHumanAgentStatusMessageText } from './agentStatusMessage';
+} from '../../../types/events/eventBusTypes.js';
+import { outputItemToLocalItem } from '../../schema/outputItemToLocalItem.js';
+import actions from '../../store/actions.js';
+import { markHumanAgentIngress } from '../../store/messageOwnership.js';
+import { LocalMessageItem } from '../../../types/messaging/LocalMessageItem.js';
+import { conditionalSetTimeout } from '../../utils/browserUtils.js';
+import { asyncForEach } from '../../utils/lang/arrayUtils.js';
+import { deepFreeze } from '../../utils/lang/objectUtils.js';
+import { createMessageResponseForItem } from '../../utils/messageUtils.js';
+import { ServiceManager } from '../ServiceManager.js';
+import { getHumanAgentStatusMessageText } from './agentStatusMessage.js';
 import {
   HumanAgentMessageType,
   ResponseUserProfile,
@@ -30,8 +30,8 @@ import {
   MessageResponseTypes,
   TextItem,
   SystemMessageItem,
-} from '../../../types/messaging/Messages';
-import { LanguagePack } from '../../../types/config/LanguagePack';
+} from '../../../types/messaging/Messages.js';
+import { LanguagePack } from '../../../types/config/LanguagePack.js';
 import cloneDeep from 'lodash-es/cloneDeep.js';
 
 /**

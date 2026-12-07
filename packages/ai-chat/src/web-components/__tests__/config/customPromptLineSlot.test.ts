@@ -9,14 +9,14 @@
 
 import { act, waitFor } from '@testing-library/react';
 import { deepQuerySelector } from '@carbon/ai-chat-components/es/globals/utils/dom-utils.js';
-import '../../cds-aichat-container';
-import '../../cds-aichat-custom-element';
-import type { ChatInstance } from '../../../types/instance/ChatInstance';
+import '../../cds-aichat-container/index.js';
+import '../../cds-aichat-custom-element/index.js';
+import type { ChatInstance } from '../../../types/instance/ChatInstance.js';
 import {
   createBaseTestProps,
   setupAfterEach,
   setupBeforeEach,
-} from '../../../chat/__tests__/helpers/chat';
+} from '../../../chat/__tests__/helpers/chat.js';
 
 describe.each(['cds-aichat-container', 'cds-aichat-custom-element'])(
   'direct custom prompt line slot on %s',

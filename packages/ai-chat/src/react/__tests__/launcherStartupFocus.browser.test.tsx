@@ -9,15 +9,15 @@
 
 import React from 'react';
 import { render, waitFor } from '@testing-library/react';
-import { ChatContainer } from '../ChatContainer';
-import { ChatCustomElement } from '../ChatCustomElement';
-import type { ChatInstance } from '../../types/instance/ChatInstance';
+import { ChatContainer } from '../ChatContainer.js';
+import { ChatCustomElement } from '../ChatCustomElement.js';
+import type { ChatInstance } from '../../types/instance/ChatInstance.js';
 import {
   createBaseConfig,
   setupAfterEach,
   setupBeforeEach,
-} from '../../chat/__tests__/helpers/chat';
-import { chatStore } from '../../chat/services/attachChatView';
+} from '../../chat/__tests__/helpers/chat.js';
+import { chatStore } from '../../chat/services/attachChatView.js';
 
 // Each wrapper case must boot from a fresh session, not the previous one's.
 beforeEach(() => {

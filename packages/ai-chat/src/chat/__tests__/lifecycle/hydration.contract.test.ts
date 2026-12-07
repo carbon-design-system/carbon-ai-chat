@@ -13,7 +13,7 @@ import {
   HistoryItem,
   PublicConfigMessaging,
   ViewType,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   WELCOME,
   changeView,
@@ -23,7 +23,7 @@ import {
   fakeBackend,
   pause,
   sendSources,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 /**
  * Mounts a closed chat that counts `chat:ready`. The backend answers each

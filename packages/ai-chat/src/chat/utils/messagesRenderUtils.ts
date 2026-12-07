@@ -7,15 +7,15 @@
  *  @license
  */
 
-import { LocalMessageItem } from '../../types/messaging/LocalMessageItem';
-import { Message } from '../../types/messaging/Messages';
+import { LocalMessageItem } from '../../types/messaging/LocalMessageItem.js';
+import { Message } from '../../types/messaging/Messages.js';
 import {
   getRequestSenderName,
   isRequest,
   isStandaloneSystemMessage,
-} from '../../sdk/utils/messageUtils';
-import type { ChatSDKMessageItem } from '../../types/instance/ChatSDKState';
-import type { DrawnMessageItem } from '../hooks/useDrawnMessageItems';
+} from '../../sdk/utils/messageUtils.js';
+import type { ChatSDKMessageItem } from '../../types/instance/ChatSDKState.js';
+import type { DrawnMessageItem } from '../hooks/useDrawnMessageItems.js';
 
 interface RenderableMessageMetadata {
   fullMessage: Message;

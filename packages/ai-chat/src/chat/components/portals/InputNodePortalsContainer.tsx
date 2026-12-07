@@ -13,18 +13,18 @@ import {
   ContentReport,
   RendererReport,
   SlotHostPortal,
-} from './SlotHostPortal';
+} from './SlotHostPortal.js';
 import {
   useExtensionHosts,
   useInputNodePlaced,
-} from '../../hooks/useExtensionHosts';
+} from '../../hooks/useExtensionHosts.js';
 import type {
   ExtensionHosts,
   ExtensionHostsSnapshot,
-} from '../../services/extensionHosts';
-import type { InputNodeSlotEntry } from '../../utils/inputNodeSlots';
-import type { ChatInstance } from '../../../types/instance/ChatInstance';
-import type { RenderUserDefinedInputNode } from '../../../types/component/ChatContainer';
+} from '../../services/extensionHosts.js';
+import type { InputNodeSlotEntry } from '../../utils/inputNodeSlots.js';
+import type { ChatInstance } from '../../../types/instance/ChatInstance.js';
+import type { RenderUserDefinedInputNode } from '../../../types/component/ChatContainer.js';
 
 interface InputNodePortalsContainerProps {
   chatInstance: ChatInstance;

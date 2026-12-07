@@ -10,24 +10,24 @@
 import React from 'react';
 import { act, render, waitFor } from '@testing-library/react';
 import { deepQuerySelector } from '@carbon/ai-chat-components/es/globals/utils/dom-utils.js';
-import ChatInput from '../../chat/components/input/ChatInput';
-import type ChatShell from '../../chat/components/shell/ChatShell';
-import type { ChatMountState } from '../../chat/services/chatMountState';
-import * as customPromptLine from '../../chat/utils/customPromptLine';
-import { ChatContainer } from '../ChatContainer';
-import { ChatCustomElement } from '../ChatCustomElement';
-import { bootModuleLoader } from '../../web-components/cds-aichat-container/cds-aichat-container';
-import type { ChatContainerProps } from '../../types/component/ChatContainer';
-import type { ChatInstance } from '../../types/instance/ChatInstance';
+import ChatInput from '../../chat/components/input/ChatInput.js';
+import type ChatShell from '../../chat/components/shell/ChatShell.js';
+import type { ChatMountState } from '../../chat/services/chatMountState.js';
+import * as customPromptLine from '../../chat/utils/customPromptLine.js';
+import { ChatContainer } from '../ChatContainer.js';
+import { ChatCustomElement } from '../ChatCustomElement.js';
+import { bootModuleLoader } from '../../web-components/cds-aichat-container/cds-aichat-container.js';
+import type { ChatContainerProps } from '../../types/component/ChatContainer.js';
+import type { ChatInstance } from '../../types/instance/ChatInstance.js';
 import {
   createBaseConfig,
   setupAfterEach,
   setupBeforeEach,
-} from '../../chat/__tests__/helpers/chat';
+} from '../../chat/__tests__/helpers/chat.js';
 
 // A browser test can't spy on a module export directly. Spy on the whole
 // module instead; each export keeps its real behavior.
-vi.mock('../../chat/utils/customPromptLine', { spy: true });
+vi.mock('../../chat/utils/customPromptLine.js', { spy: true });
 
 const wrappers = [
   ['ChatContainer', ChatContainer],

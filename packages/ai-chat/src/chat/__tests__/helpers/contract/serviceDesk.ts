@@ -29,8 +29,8 @@ import {
   ServiceDeskFactoryParameters,
   StartChatOptions,
   UserType,
-} from '../../../../aiChatEntry';
-import { responseOf } from './messages';
+} from '../../../../aiChatEntry.js';
+import { responseOf } from './messages.js';
 
 /**
  * A service desk a host would plug in through `serviceDeskFactory`. Each

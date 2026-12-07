@@ -10,22 +10,22 @@
 import { act, waitFor } from '@testing-library/react';
 import { userEvent } from 'vitest/browser';
 
-import { PageObjectId } from '../../../testing/PageObjectId';
+import { PageObjectId } from '../../../testing/PageObjectId.js';
 import {
   allByRole,
   byTestId,
   contractSetup,
   getByTestId,
   isShownWithin,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 import {
   deep,
   deepActive,
   isVisible,
   mountPanelHost,
   type HostFramework,
-} from '../helpers/browserPanels';
-import { emulateReducedMotion } from '../helpers/browserMedia';
+} from '../helpers/browserPanels.js';
+import { emulateReducedMotion } from '../helpers/browserMedia.js';
 
 const AVATAR =
   'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="24" height="24"/%3E';

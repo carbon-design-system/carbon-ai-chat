@@ -9,7 +9,7 @@
 
 import { createContext } from '@lit/context';
 
-import type { ChatMountState } from '../../chat/services/chatMountState';
+import type { ChatMountState } from '../../chat/services/chatMountState.js';
 
 /**
  * The chat's {@link ChatMountState}, provided by `cds-aichat-container` to the

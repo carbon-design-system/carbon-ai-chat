@@ -7,11 +7,11 @@
  *  @license
  */
 
-import { createChatSDK } from '../index';
-import { MessageState } from '../../types/config/MessagingConfig';
-import type { ServiceDesk } from '../../types/config/ServiceDeskConfig';
-import type { HistoryItem } from '../../types/messaging/History';
-import { textResponse } from './helpers/publicContract';
+import { createChatSDK } from '../index.js';
+import { MessageState } from '../../types/config/MessagingConfig.js';
+import type { ServiceDesk } from '../../types/config/ServiceDeskConfig.js';
+import type { HistoryItem } from '../../types/messaging/History.js';
+import { textResponse } from './helpers/publicContract.js';
 import {
   bounded,
   controlTimeouts,
@@ -19,7 +19,7 @@ import {
   deskIntegration,
   gate,
   sdkScope,
-} from './helpers/lifecycleControl';
+} from './helpers/lifecycleControl.js';
 
 const scope = sdkScope();
 

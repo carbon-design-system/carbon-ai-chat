@@ -14,21 +14,21 @@
  */
 
 import { act } from '@testing-library/react';
-import * as objectUtils from '../../sdk/utils/lang/objectUtils';
-import type { HistoryItem } from '../../types/messaging/History';
+import * as objectUtils from '../../sdk/utils/lang/objectUtils.js';
+import type { HistoryItem } from '../../types/messaging/History.js';
 import {
   type GenericItem,
   type MessageResponse,
   MessageResponseTypes,
-} from '../../types/messaging/Messages';
-import type { ChatInstance } from '../../types/instance/ChatInstance';
-import type { PublicChatState } from '../../types/instance/PublicChatState';
+} from '../../types/messaging/Messages.js';
+import type { ChatInstance } from '../../types/instance/ChatInstance.js';
+import type { PublicChatState } from '../../types/instance/PublicChatState.js';
 import {
   createBaseConfig,
   renderChatAndGetInstanceWithStore,
   setupAfterEach,
   setupBeforeEach,
-} from './helpers/chat';
+} from './helpers/chat.js';
 
 const RESPONSE_ID = 'live';
 

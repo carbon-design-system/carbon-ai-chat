@@ -8,7 +8,7 @@
  */
 
 import { act, waitFor } from '@testing-library/react';
-import { type ChatInstance, ViewType } from '../../../aiChatEntry';
+import { type ChatInstance, ViewType } from '../../../aiChatEntry.js';
 import {
   advance,
   allByRole,
@@ -17,7 +17,7 @@ import {
   contractSetup,
   fakeBackend,
   shownText,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 const LOADING = 'Cycle loading notice';
 const CLOSED = 'Cycle window closed notice';

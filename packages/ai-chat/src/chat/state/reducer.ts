@@ -9,32 +9,32 @@
 
 import isEqual from 'lodash-es/isEqual.js';
 
-import { conversationActions } from '../../sdk/store/conversationActions';
-import { reconcileObjectReferences } from '../../sdk/utils/reconcileConfig';
-import type { PartitionReducer } from '../../sdk/store/appStore';
-import type { ConversationState } from '../../types/state/AppState';
+import { conversationActions } from '../../sdk/store/conversationActions.js';
+import { reconcileObjectReferences } from '../../sdk/utils/reconcileConfig.js';
+import type { PartitionReducer } from '../../sdk/store/appStore.js';
+import type { ConversationState } from '../../types/state/AppState.js';
 import type {
   ChatPrompt,
   ViewPartitionState,
-} from '../../types/state/ViewPartitionState';
-import type { DerivedConfig } from '../../types/state/AppConfig';
-import type { ThemeState } from '../../types/state/ThemeState';
-import type { AnnounceMessage } from '../../types/state/AnnounceMessage';
-import type { CatastrophicErrorPanelState } from '../../types/state/panels/CatastrophicErrorPanelState';
-import type { PersistedState } from '../../types/state/PersistedState';
+} from '../../types/state/ViewPartitionState.js';
+import type { DerivedConfig } from '../../types/state/AppConfig.js';
+import type { ThemeState } from '../../types/state/ThemeState.js';
+import type { AnnounceMessage } from '../../types/state/AnnounceMessage.js';
+import type { CatastrophicErrorPanelState } from '../../types/state/panels/CatastrophicErrorPanelState.js';
+import type { PersistedState } from '../../types/state/PersistedState.js';
 import type {
   CustomPanelConfigOptions,
   ViewState,
   WorkspaceCustomPanelConfigOptions,
-} from '../../types/instance/apiTypes';
-import type { LocalMessageItem } from '../../types/messaging/LocalMessageItem';
+} from '../../types/instance/apiTypes.js';
+import type { LocalMessageItem } from '../../types/messaging/LocalMessageItem.js';
 import type {
   ConversationalSearchItemCitation,
   IFrameItem,
   Message,
   SearchResult,
-} from '../../types/messaging/Messages';
-import { HumanAgentMessageType } from '../../types/messaging/Messages';
+} from '../../types/messaging/Messages.js';
+import { HumanAgentMessageType } from '../../types/messaging/Messages.js';
 import {
   ACCEPTED_DISCLAIMER,
   ADD_IS_HYDRATING_COUNTER,
@@ -68,7 +68,7 @@ import {
   SET_VIEW_VALUE,
   SET_DERIVED_CONFIG,
   UPDATE_THEME_STATE,
-} from './actions';
+} from './actions.js';
 import {
   DEFAULT_CITATION_PANEL_STATE,
   DEFAULT_CUSTOM_PANEL_STATE,
@@ -76,10 +76,10 @@ import {
   DEFAULT_WORKSPACE_PANEL_STATE,
   VIEW_STATE_ALL_CLOSED,
   VIEW_STATE_LAUNCHER_OPEN,
-} from './defaults';
-import type { MountViewState } from './initialState';
-import { reactToItemWrites } from './messageItemFlags';
-import { createDefaultViewPersistedState } from './persisted';
+} from './defaults.js';
+import type { MountViewState } from './initialState.js';
+import { reactToItemWrites } from './messageItemFlags.js';
+import { createDefaultViewPersistedState } from './persisted.js';
 
 /** Agent messages that never count as unread. */
 const EXCLUDE_HUMAN_AGENT_UNREAD = new Set([

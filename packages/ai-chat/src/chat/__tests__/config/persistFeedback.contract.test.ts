@@ -16,7 +16,7 @@ import {
   GenericItem,
   PublicConfig,
   ViewType,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   allByRole,
   changeView,
@@ -31,7 +31,7 @@ import {
   responseOf,
   startSend,
   textItem,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 // Copy the tests set through `strings`, so they find the thumbs by names they own.
 const STRINGS = { feedback_positiveLabel: 'Contract thumbs up' };

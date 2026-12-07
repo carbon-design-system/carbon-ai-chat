@@ -18,7 +18,7 @@ import {
   MessageState,
   OnErrorData,
   OnErrorType,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   describeShared,
   finishSend,
@@ -27,7 +27,7 @@ import {
   textResponse,
   textsOf,
   upsertText,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 const RECEIVE_EVENTS = [BusEventType.PRE_RECEIVE, BusEventType.RECEIVE];
 

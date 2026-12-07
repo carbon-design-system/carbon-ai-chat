@@ -17,16 +17,16 @@
 import React from 'react';
 import { render } from '@testing-library/react';
 
-import '../cds-aichat-container';
-import { ChatContainer } from '../../react/ChatContainer';
-import type { PublicConfig } from '../../types/config/PublicConfig';
-import { PageObjectId } from '../../testing/PageObjectId';
+import '../cds-aichat-container/index.js';
+import { ChatContainer } from '../../react/ChatContainer.js';
+import type { PublicConfig } from '../../types/config/PublicConfig.js';
+import { PageObjectId } from '../../testing/PageObjectId.js';
 import {
   createBaseConfig,
   setupAfterEach,
   setupBeforeEach,
-} from '../../chat/__tests__/helpers/chat';
-import { untilCalled, untilDom } from '../../chat/__tests__/helpers/waits';
+} from '../../chat/__tests__/helpers/chat.js';
+import { untilCalled, untilDom } from '../../chat/__tests__/helpers/waits.js';
 
 // A distinctive color that is not any Carbon default, so a match is
 // unambiguous.

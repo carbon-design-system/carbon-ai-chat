@@ -22,22 +22,22 @@
 import React, { ReactElement } from 'react';
 import { render, act } from '@testing-library/react';
 
-import { useSelector } from '../hooks/useSelector';
-import { useShouldSanitizeHTML } from '../hooks/useShouldSanitizeHTML';
-import { selectMessagesState } from '../components-legacy/MessagesComponent';
+import { useSelector } from '../hooks/useSelector.js';
+import { useShouldSanitizeHTML } from '../hooks/useShouldSanitizeHTML.js';
+import { selectMessagesState } from '../components-legacy/MessagesComponent.js';
 import {
   selectInputIsDisabled,
   selectInputUploadAndStreamingFields,
-} from '../../sdk/store/selectors';
-import actions from '../../sdk/store/actions';
-import { shallowEqual } from '../../sdk/store/appStore';
-import { AppState } from '../../types/state/AppState';
-import { PublicConfig } from '../../types/config/PublicConfig';
+} from '../../sdk/store/selectors.js';
+import actions from '../../sdk/store/actions.js';
+import { shallowEqual } from '../../sdk/store/appStore.js';
+import { AppState } from '../../types/state/AppState.js';
+import { PublicConfig } from '../../types/config/PublicConfig.js';
 import {
   makeConfigStore,
   applyConfigChange,
   TestChatContext,
-} from './helpers/chat';
+} from './helpers/chat.js';
 
 /** Build a store seeded from config, using the shared harness. */
 const makeStore = makeConfigStore;

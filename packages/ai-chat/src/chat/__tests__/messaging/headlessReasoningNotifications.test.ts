@@ -11,15 +11,15 @@ import { waitFor } from '@testing-library/react';
 import {
   MessageResponse,
   MessageResponseTypes,
-} from '../../../types/messaging/Messages';
-import { BusEventType } from '../../../types/events/eventBusTypes';
+} from '../../../types/messaging/Messages.js';
+import { BusEventType } from '../../../types/events/eventBusTypes.js';
 import {
   createBaseConfig,
   bootChat,
   setupAfterEach,
   setupBeforeEach,
   shutdownBootedChats,
-} from '../helpers/chat';
+} from '../helpers/chat.js';
 
 const response = (id: string, value: string): MessageResponse => ({
   id,

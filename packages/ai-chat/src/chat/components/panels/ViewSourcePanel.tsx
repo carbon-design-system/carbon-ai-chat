@@ -9,11 +9,11 @@
 
 import React from 'react';
 
-import { SearchResultBodyWithCitationHighlighted } from '../../components-legacy/responseTypes/util/SearchResultBody';
+import { SearchResultBodyWithCitationHighlighted } from '../../components-legacy/responseTypes/util/SearchResultBody.js';
 import type {
   ConversationalSearchItemCitation,
   SearchResult,
-} from '../../../types/messaging/Messages';
+} from '../../../types/messaging/Messages.js';
 
 interface ViewSourcePanelProps {
   citationItem?: ConversationalSearchItemCitation;

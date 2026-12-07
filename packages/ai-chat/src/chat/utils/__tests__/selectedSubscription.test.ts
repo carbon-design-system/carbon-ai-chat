@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { subscribeToSelectedValue } from '../selectedSubscription';
+import { subscribeToSelectedValue } from '../selectedSubscription.js';
 
 function createSource<Snapshot>(initial: Snapshot) {
   let snapshot = initial;

@@ -7,19 +7,19 @@
  *  @license
  */
 
-import { createChatSDK } from '..';
-import type { ChatSDKHandle } from '../handle';
+import { createChatSDK } from '../index.js';
+import type { ChatSDKHandle } from '../handle.js';
 import type {
   ServiceDesk,
   ServiceDeskCallback,
   StartChatOptions,
-} from '../../types/config/ServiceDeskConfig';
-import type { ChatSDKConfig } from '../../types/config/ChatSDKConfig';
+} from '../../types/config/ServiceDeskConfig.js';
+import type { ChatSDKConfig } from '../../types/config/ChatSDKConfig.js';
 import {
   BusEventType,
   type BusEventHumanAgentPreStartChat,
-} from '../../types/events/eventBusTypes';
-import { type MessageResponse } from '../../types/messaging/Messages';
+} from '../../types/events/eventBusTypes.js';
+import { type MessageResponse } from '../../types/messaging/Messages.js';
 
 function mockDesk() {
   let callback: ServiceDeskCallback;

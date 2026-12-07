@@ -7,16 +7,16 @@
  *  @license
  */
 
-import { buildRenderableMessageMetadata } from '../messagesRenderUtils';
-import type { DrawnMessageItem } from '../../hooks/useDrawnMessageItems';
+import { buildRenderableMessageMetadata } from '../messagesRenderUtils.js';
+import type { DrawnMessageItem } from '../../hooks/useDrawnMessageItems.js';
 import {
   Message,
   MessageRequest,
   MessageResponse,
   MessageResponseTypes,
-} from '../../../types/messaging/Messages';
-import { LocalMessageItem } from '../../../types/messaging/LocalMessageItem';
-import type { ChatSDKMessageItem } from '../../../types/instance/ChatSDKState';
+} from '../../../types/messaging/Messages.js';
+import { LocalMessageItem } from '../../../types/messaging/LocalMessageItem.js';
+import type { ChatSDKMessageItem } from '../../../types/instance/ChatSDKState.js';
 
 function createLocalMessageItem(
   fullMessageID: string,

@@ -14,23 +14,23 @@
  * case counts the fields projected and the messages compared for one write.
  */
 
-import { EventBus } from '../../events/EventBus';
-import { PublicStateService } from '../PublicStateService';
-import type { ServiceManager } from '../ServiceManager';
-import actions from '../../store/actions';
-import { MessageState } from '../../../types/config/MessagingConfig';
-import type { LocalMessageItem } from '../../../types/messaging/LocalMessageItem';
+import { EventBus } from '../../events/EventBus.js';
+import { PublicStateService } from '../PublicStateService.js';
+import type { ServiceManager } from '../ServiceManager.js';
+import actions from '../../store/actions.js';
+import { MessageState } from '../../../types/config/MessagingConfig.js';
+import type { LocalMessageItem } from '../../../types/messaging/LocalMessageItem.js';
 import {
   type Message,
   type MessageResponse,
   MessageResponseTypes,
   type TextItem,
-} from '../../../types/messaging/Messages';
-import { sdkTestStore } from '../../__tests__/helpers/store';
-import { withSDK } from '../../__tests__/helpers/publicContract';
-import { observeMessageScans } from '../../utils/messageScans';
-import type { ChatSDKHandle } from '../../handle';
-import type { HistoryItem } from '../../../types/messaging/History';
+} from '../../../types/messaging/Messages.js';
+import { sdkTestStore } from '../../__tests__/helpers/store.js';
+import { withSDK } from '../../__tests__/helpers/publicContract.js';
+import { observeMessageScans } from '../../utils/messageScans.js';
+import type { ChatSDKHandle } from '../../handle.js';
+import type { HistoryItem } from '../../../types/messaging/History.js';
 
 const LIVE = 'live';
 

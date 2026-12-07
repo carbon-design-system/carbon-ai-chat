@@ -15,7 +15,7 @@ import {
   PublicConfig,
   ViewType,
   WriteableElementName,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   byRole,
   changeView,
@@ -26,7 +26,7 @@ import {
   getByTestId,
   isShownWithin,
   pause,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 const ACCEPT_LABEL = 'Contract accept';
 const LINK_LABEL = 'Contract terms';

@@ -18,7 +18,7 @@ import {
   renderChatAndGetInstanceWithStore,
   setupAfterEach,
   setupBeforeEach,
-} from './helpers/chat';
+} from './helpers/chat.js';
 
 const docFromText = (text: string) => ({
   type: 'doc',

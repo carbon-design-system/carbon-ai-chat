@@ -7,28 +7,28 @@
  *  @license
  */
 
-import actions from '../../store/actions';
-import { BusEventType } from '../../../types/events/eventBusTypes';
-import { consoleError } from '../../utils/miscUtils';
-import type { PendingMessageRequest } from './pendingRequestTypes';
+import actions from '../../store/actions.js';
+import { BusEventType } from '../../../types/events/eventBusTypes.js';
+import { consoleError } from '../../utils/miscUtils.js';
+import type { PendingMessageRequest } from './pendingRequestTypes.js';
 import {
   resetStopStreamingButton,
   syncStopStreamingButton,
-} from '../../utils/streamingUtils';
-import { ServiceManager } from '../ServiceManager';
-import { InboundStreamingCoordinator } from './InboundStreamingCoordinator';
-import type { StreamResponseMeta } from './state/StreamState';
-import { OnErrorType } from '../../../types/config/ErrorConfig';
-import { CancellationReason } from '../../../types/config/MessagingConfig';
-import type { ChatSDKErrorData } from '../../../types/config/ChatSDKErrorData';
-import type { FailTurnOptions } from '../../../types/config/ChatSDKInstanceMessaging';
-import { MessageErrorState } from '../../../types/messaging/LocalMessageItem';
+} from '../../utils/streamingUtils.js';
+import { ServiceManager } from '../ServiceManager.js';
+import { InboundStreamingCoordinator } from './InboundStreamingCoordinator.js';
+import type { StreamResponseMeta } from './state/StreamState.js';
+import { OnErrorType } from '../../../types/config/ErrorConfig.js';
+import { CancellationReason } from '../../../types/config/MessagingConfig.js';
+import type { ChatSDKErrorData } from '../../../types/config/ChatSDKErrorData.js';
+import type { FailTurnOptions } from '../../../types/config/ChatSDKInstanceMessaging.js';
+import { MessageErrorState } from '../../../types/messaging/LocalMessageItem.js';
 import {
   isAgentMessage,
   lastTurnRequestID,
   turnHasResponse,
   turnRequestID,
-} from './state/turnTarget';
+} from './state/turnTarget.js';
 
 /** What `state.error.message` says when `failTurn` gets no message. */
 const DEFAULT_TURN_FAILED_MESSAGE = 'The turn was marked failed.';

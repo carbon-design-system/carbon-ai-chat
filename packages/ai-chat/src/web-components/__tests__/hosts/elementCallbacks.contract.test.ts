@@ -22,7 +22,7 @@ import {
   ChatInstance,
   PageObjectId,
   ViewType,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   ContractElementTag,
   ELEMENT_TAGS,
@@ -33,7 +33,7 @@ import {
   deferred,
   headerTitle,
   pause,
-} from '../../../chat/__tests__/helpers/contract';
+} from '../../../chat/__tests__/helpers/contract/index.js';
 
 type Element = HTMLElement & Record<string, unknown>;
 

@@ -17,24 +17,24 @@ import {
   textToDoc,
 } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/index.js';
 import PromptLine from '@carbon/ai-chat-components/es/components/aichat-prompt-line/aichat-prompt-line.js';
-import '../ChatInput';
-import type ChatInput from '../ChatInput';
-import { ChatMountState } from '../../../services/chatMountState';
-import { AutocompleteContent } from '../../../services/autocompleteContent';
-import type { ServiceManager } from '../../../../sdk/services/ServiceManager';
-import type { InputFunctions } from '../../../utils/inputTypes';
-import type { AppConfig } from '../../../../types/state/AppConfig';
-import { chatMountStateContext } from '../../../../web-components/shared/chat-mount-state-context';
-import { createIntl } from '../../../../sdk/utils/i18n';
-import * as miscUtils from '../../../../sdk/utils/miscUtils';
-import actions from '../../../../sdk/store/actions';
-import { selectInputState } from '../../../../sdk/store/selectors';
-import { WriteableElementName } from '../../../../types/instance/WriteableElements';
+import '../ChatInput.js';
+import type ChatInput from '../ChatInput.js';
+import { ChatMountState } from '../../../services/chatMountState.js';
+import { AutocompleteContent } from '../../../services/autocompleteContent.js';
+import type { ServiceManager } from '../../../../sdk/services/ServiceManager.js';
+import type { InputFunctions } from '../../../utils/inputTypes.js';
+import type { AppConfig } from '../../../../types/state/AppConfig.js';
+import { chatMountStateContext } from '../../../../web-components/shared/chat-mount-state-context.js';
+import { createIntl } from '../../../../sdk/utils/i18n.js';
+import * as miscUtils from '../../../../sdk/utils/miscUtils.js';
+import actions from '../../../../sdk/store/actions.js';
+import { selectInputState } from '../../../../sdk/store/selectors.js';
+import { WriteableElementName } from '../../../../types/instance/WriteableElements.js';
 import {
   makeConfigStore,
   setupBeforeEach,
   setupAfterEach,
-} from '../../../__tests__/helpers/chat';
+} from '../../../__tests__/helpers/chat.js';
 import '@carbon/ai-chat-components/es/components/aichat-prompt-line/index.js';
 
 class DraftProvider extends LitElement {

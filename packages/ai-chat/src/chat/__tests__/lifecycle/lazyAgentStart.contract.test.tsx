@@ -15,13 +15,13 @@ import {
   type OnErrorData,
   type PublicConfig,
   type ServiceDesk,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   contractChat,
   contractSetup,
   deferred,
   pause,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 async function bounded<T>(work: Promise<T>, label: string): Promise<T> {
   let timer: ReturnType<typeof setTimeout>;

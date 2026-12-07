@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { HydrationBodyLifecycle } from '../panelBodyLifecycle';
+import { HydrationBodyLifecycle } from '../panelBodyLifecycle.js';
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => {

@@ -7,9 +7,9 @@
  *  @license
  */
 
-import { DeepPartial } from '../utilities/DeepPartial';
+import { DeepPartial } from '../utilities/DeepPartial.js';
 
-import { GenericItem } from './Messages';
+import { GenericItem } from './Messages.js';
 
 /**
  * The different type of error states a given message can be in.

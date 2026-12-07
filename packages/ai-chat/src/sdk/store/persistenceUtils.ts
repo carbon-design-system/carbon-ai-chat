@@ -15,10 +15,10 @@
 
 import cloneDeep from 'lodash-es/cloneDeep.js';
 
-import { PersistableState } from '../../types/config/PersistedStateConfig';
-import { PersistedState } from '../../types/state/PersistedState';
-import { VERSION } from '../utils/environmentVariables';
-import { DEFAULT_PERSISTED_TO_BROWSER } from './reducerUtils';
+import { PersistableState } from '../../types/config/PersistedStateConfig.js';
+import { PersistedState } from '../../types/state/PersistedState.js';
+import { VERSION } from '../utils/environmentVariables.js';
+import { DEFAULT_PERSISTED_TO_BROWSER } from './reducerUtils.js';
 
 /**
  * Converts a consumer-provided {@link PersistableState} into the internal {@link PersistedState} used

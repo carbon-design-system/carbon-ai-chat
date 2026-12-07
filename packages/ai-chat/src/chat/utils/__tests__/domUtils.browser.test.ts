@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { doFocus, getDeepActiveElement } from '../domUtils';
+import { doFocus, getDeepActiveElement } from '../domUtils.js';
 
 // doFocus reports where focus landed, so these run in a real browser, which
 // decides what can take focus.

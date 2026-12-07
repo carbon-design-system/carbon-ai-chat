@@ -13,7 +13,7 @@ import {
 } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/tiptap/render-in-light-dom.js';
 import type { ReactNode } from 'react';
 
-import { placeHosts } from '../utils/placeHosts';
+import { placeHosts } from '../utils/placeHosts.js';
 
 /** One editor token or node view rendered through `renderInLightDom`. */
 interface LightDomEntry {

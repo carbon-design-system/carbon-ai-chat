@@ -8,15 +8,15 @@
  */
 
 import { waitFor } from '@testing-library/react';
-import { MessageResponseTypes } from '../../../types/messaging/Messages';
-import actions from '../../../sdk/store/actions';
+import { MessageResponseTypes } from '../../../types/messaging/Messages.js';
+import actions from '../../../sdk/store/actions.js';
 import {
   createBaseConfig,
   bootChat,
   shutdownBootedChats,
   setupAfterEach,
   setupBeforeEach,
-} from '../helpers/chat';
+} from '../helpers/chat.js';
 
 describe('activeResponseId public state', () => {
   beforeEach(() => {

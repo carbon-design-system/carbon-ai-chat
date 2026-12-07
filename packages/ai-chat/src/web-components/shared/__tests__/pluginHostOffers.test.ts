@@ -16,7 +16,7 @@
  * the decision itself, using the same element nesting the surfaces render.
  */
 
-import { isChatContentOffer } from '../pluginHostOffers';
+import { isChatContentOffer } from '../pluginHostOffers.js';
 
 /** Records what `isChatContentOffer` says when an offer reaches `listener`. */
 function decisionAt(

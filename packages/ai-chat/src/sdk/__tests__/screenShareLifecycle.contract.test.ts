@@ -7,14 +7,14 @@
  *  @license
  */
 
-import type { ChatSDKConfig, ChatSDKHandle } from '../index';
+import type { ChatSDKConfig, ChatSDKHandle } from '../index.js';
 import {
   ScreenShareState,
   type ServiceDesk,
   type ServiceDeskCallback,
-} from '../../types/config/ServiceDeskConfig';
-import { UserType } from '../../types/messaging/Messages';
-import { withSDK } from './helpers/publicContract';
+} from '../../types/config/ServiceDeskConfig.js';
+import { UserType } from '../../types/messaging/Messages.js';
+import { withSDK } from './helpers/publicContract.js';
 
 function gate<T>() {
   let resolve: (value: T) => void;

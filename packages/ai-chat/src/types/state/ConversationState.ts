@@ -7,23 +7,23 @@
  *  @license
  */
 
-import type { ChatSDKConfig } from '../config/ChatSDKConfig';
-import type { ChatSDKErrorData } from '../config/ChatSDKErrorData';
-import type { OnErrorData } from '../config/ErrorConfig';
-import type { HomeScreenConfig } from '../config/HomeScreenConfig';
-import type { LanguagePack } from '../config/LanguagePack';
-import type { LifecycleConfig } from '../config/LifecycleConfig';
-import type { PersistedStateConfig } from '../config/PersistedStateConfig';
-import type { PublicConfigMessaging } from '../config/PublicConfigMessaging';
-import type { ServiceDeskPublicConfig } from '../config/ServiceDeskConfig';
-import type { UploadConfig } from '../config/UploadConfig';
-import type { ChatInstance } from '../instance/ChatInstance';
-import type { ConversationStatus } from '../instance/PublicChatState';
-import type { DeepPartial } from '../utilities/DeepPartial';
-import type { AppStateMessages } from './ChatMessagesState';
-import type { HumanAgentState } from './HumanAgentState';
-import type { InputState } from './InputState';
-import type { PersistedState } from './PersistedState';
+import type { ChatSDKConfig } from '../config/ChatSDKConfig.js';
+import type { ChatSDKErrorData } from '../config/ChatSDKErrorData.js';
+import type { OnErrorData } from '../config/ErrorConfig.js';
+import type { HomeScreenConfig } from '../config/HomeScreenConfig.js';
+import type { LanguagePack } from '../config/LanguagePack.js';
+import type { LifecycleConfig } from '../config/LifecycleConfig.js';
+import type { PersistedStateConfig } from '../config/PersistedStateConfig.js';
+import type { PublicConfigMessaging } from '../config/PublicConfigMessaging.js';
+import type { ServiceDeskPublicConfig } from '../config/ServiceDeskConfig.js';
+import type { UploadConfig } from '../config/UploadConfig.js';
+import type { ChatInstance } from '../instance/ChatInstance.js';
+import type { ConversationStatus } from '../instance/PublicChatState.js';
+import type { DeepPartial } from '../utilities/DeepPartial.js';
+import type { AppStateMessages } from './ChatMessagesState.js';
+import type { HumanAgentState } from './HumanAgentState.js';
+import type { InputState } from './InputState.js';
+import type { PersistedState } from './PersistedState.js';
 
 /**
  * The config conversation code reads: the SDK config, plus the prebuilt-chat

@@ -16,7 +16,7 @@ import {
   finalChunk,
   textItem,
   partialText,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 describe('public unread legacy snapshot', () => {
   contractSetup();

@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { runtimeGraph } from './helpers/messagingBoundary';
+import { runtimeGraph } from './helpers/messagingBoundary.js';
 
 function inspect(source: string) {
   return runtimeGraph(

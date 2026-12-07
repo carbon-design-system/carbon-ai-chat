@@ -12,15 +12,15 @@
  * `onError` gets, and it clears with `status`.
  */
 
-import { OnErrorType } from '../../../types/config/ErrorConfig';
-import type { ChatInstance } from '../../../types/instance/ChatInstance';
+import { OnErrorType } from '../../../types/config/ErrorConfig.js';
+import type { ChatInstance } from '../../../types/instance/ChatInstance.js';
 import {
   createBaseConfig,
   bootChat,
   shutdownBootedChats,
   setupAfterEach,
   setupBeforeEach,
-} from '../helpers/chat';
+} from '../helpers/chat.js';
 
 function requestIDs(instance: ChatInstance) {
   return instance.state

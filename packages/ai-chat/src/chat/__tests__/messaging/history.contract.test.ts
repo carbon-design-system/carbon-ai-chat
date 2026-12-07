@@ -20,7 +20,7 @@ import {
   OnErrorData,
   OnErrorType,
   ViewType,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   EventRecorder,
   contractChat,
@@ -31,7 +31,7 @@ import {
   outputTexts,
   recordEvents,
   textResponse,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 const HISTORY_EVENTS = [BusEventType.HISTORY_BEGIN, BusEventType.HISTORY_END];
 

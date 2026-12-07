@@ -17,7 +17,7 @@ import {
   ChatInstance,
   MessageResponseTypes,
   PageObjectId,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   DANA,
   accessibleName,
@@ -29,9 +29,9 @@ import {
   focusHostButton,
   roleOf,
   shownText,
-} from '../helpers/contract';
-import { deep, deepAll } from '../helpers/browserPanels';
-import { emulateReducedMotion } from '../helpers/browserMedia';
+} from '../helpers/contract/index.js';
+import { deep, deepAll } from '../helpers/browserPanels.js';
+import { emulateReducedMotion } from '../helpers/browserMedia.js';
 import {
   DIRECTIONS,
   HOSTS,
@@ -41,7 +41,7 @@ import {
   hasFocus,
   isVisible,
   openChat,
-} from '../helpers/browserFocus';
+} from '../helpers/browserFocus.js';
 
 /**
  * Where focus goes when a chat surface closes. Each case runs on both hosts

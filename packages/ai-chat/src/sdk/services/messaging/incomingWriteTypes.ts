@@ -7,7 +7,7 @@
  *  @license
  */
 
-import type { MessageResponse } from '../../../types/messaging/Messages';
+import type { MessageResponse } from '../../../types/messaging/Messages.js';
 
 interface UpsertStamp {
   generation: number;

@@ -16,16 +16,16 @@ import {
   shutdownBootedChats,
   setupAfterEach,
   setupBeforeEach,
-} from '../helpers/chat';
-import { BusEventType } from '../../../types/events/eventBusTypes';
-import { MessageState } from '../../../types/config/MessagingConfig';
+} from '../helpers/chat.js';
+import { BusEventType } from '../../../types/events/eventBusTypes.js';
+import { MessageState } from '../../../types/config/MessagingConfig.js';
 import {
   Message,
   MessageRequest,
   MessageResponse,
   MessageResponseTypes,
-} from '../../../types/messaging/Messages';
-import type { HistoryItem } from '../../../types/messaging/History';
+} from '../../../types/messaging/Messages.js';
+import type { HistoryItem } from '../../../types/messaging/History.js';
 
 // Fields a host keeps on a message envelope that the chat doesn't declare. The
 // nested value checks that the chat keeps the whole value, not just its reference.

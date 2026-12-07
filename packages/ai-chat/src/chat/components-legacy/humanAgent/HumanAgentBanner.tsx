@@ -8,8 +8,8 @@
  */
 
 import ScreenOff16 from '@carbon/icons/es/screen--off/16.js';
-import { carbonIconToReact } from '../../utils/carbonIcon';
-import Button, { BUTTON_KIND } from '../../components/carbon/Button';
+import { carbonIconToReact } from '../../utils/carbonIcon.js';
+import Button, { BUTTON_KIND } from '../../components/carbon/Button.js';
 import CDSButton from '@carbon/web-components/es/components/button/button.js';
 import cx from 'classnames';
 import React, {
@@ -18,18 +18,18 @@ import React, {
   useImperativeHandle,
   useRef,
 } from 'react';
-import { useSelector } from '../../hooks/useSelector';
-import { usePublicChatState } from '../../hooks/usePublicChatState';
-import { shallowEqual } from '../../../sdk/store/appStore';
+import { useSelector } from '../../hooks/useSelector.js';
+import { usePublicChatState } from '../../hooks/usePublicChatState.js';
+import { shallowEqual } from '../../../sdk/store/appStore.js';
 
-import { useServiceManager } from '../../hooks/useServiceManager';
-import { humanAgentDisplayStateOf } from '../../../sdk/store/selectors';
-import { AppState } from '../../../types/state/AppState';
-import { HasRequestFocus } from '../../../types/utilities/HasRequestFocus';
-import { doFocusRef } from '../../utils/domUtils';
-import { AnnounceOnMount } from '../../components/helpers/AnnounceOnMount/AnnounceOnMount';
+import { useServiceManager } from '../../hooks/useServiceManager.js';
+import { humanAgentDisplayStateOf } from '../../../sdk/store/selectors.js';
+import { AppState } from '../../../types/state/AppState.js';
+import { HasRequestFocus } from '../../../types/utilities/HasRequestFocus.js';
+import { doFocusRef } from '../../utils/domUtils.js';
+import { AnnounceOnMount } from '../../components/helpers/AnnounceOnMount/AnnounceOnMount.js';
 import UserAvatar from '@carbon/ai-chat-components/es/react/user-avatar.js';
-import { AvailabilityMessage } from './AvailabilityMessage';
+import { AvailabilityMessage } from './AvailabilityMessage.js';
 import '@carbon/web-components/es/components/button/index.js';
 
 const ScreenOff = carbonIconToReact(ScreenOff16);

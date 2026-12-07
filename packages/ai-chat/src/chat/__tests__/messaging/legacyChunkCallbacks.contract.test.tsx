@@ -13,7 +13,7 @@ import {
   OnErrorType,
   type BusEventChunkUserDefinedResponse,
   type OnErrorData,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   addChunk,
   contractChat,
@@ -23,7 +23,7 @@ import {
   textItem,
   textResponse,
   userDefinedItem,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 describe('public legacy chunk callbacks', () => {
   contractSetup();

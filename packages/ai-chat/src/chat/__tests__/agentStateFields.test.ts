@@ -12,21 +12,24 @@
  * running. The cases drive an SDK chat with no view through a mock service desk.
  */
 
-import { createChatSDK } from '../../sdk';
-import type { ChatSDKHandle } from '../../sdk/handle';
-import { resolvablePromise } from '../../sdk/utils/resolvablePromise';
-import type { ChatSDKConfig } from '../../types/config/ChatSDKConfig';
-import { MessageState } from '../../types/config/MessagingConfig';
+import { createChatSDK } from '../../sdk/index.js';
+import type { ChatSDKHandle } from '../../sdk/handle.js';
+import { resolvablePromise } from '../../sdk/utils/resolvablePromise.js';
+import type { ChatSDKConfig } from '../../types/config/ChatSDKConfig.js';
+import { MessageState } from '../../types/config/MessagingConfig.js';
 import {
   type ServiceDesk,
   type ServiceDeskCallback,
-} from '../../types/config/ServiceDeskConfig';
+} from '../../types/config/ServiceDeskConfig.js';
 import {
   BusEventType,
   type BusEventPreReset,
-} from '../../types/events/eventBusTypes';
-import type { PersistedHumanAgentState } from '../../types/state/PersistedHumanAgentState';
-import { MessageResponseTypes, UserType } from '../../types/messaging/Messages';
+} from '../../types/events/eventBusTypes.js';
+import type { PersistedHumanAgentState } from '../../types/state/PersistedHumanAgentState.js';
+import {
+  MessageResponseTypes,
+  UserType,
+} from '../../types/messaging/Messages.js';
 
 const AGENT = { id: 'dana', nickname: 'Dana', user_type: UserType.HUMAN };
 

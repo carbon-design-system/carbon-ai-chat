@@ -12,7 +12,7 @@ import {
   MessageState,
   ReasoningStepOpenState,
   type MessageResponse,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   byRole,
   click,
@@ -21,7 +21,7 @@ import {
   mainPanelText,
   responseOf,
   textItem,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 describe('public reasoning control', () => {
   contractSetup();

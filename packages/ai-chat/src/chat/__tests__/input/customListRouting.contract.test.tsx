@@ -14,7 +14,7 @@ import {
   contractChat,
   contractSetup,
   isInFlatTree,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 const LIST = 'Routed custom suggestions';
 const ITEMS = [{ id: 'result', label: 'alpha beta result' }];

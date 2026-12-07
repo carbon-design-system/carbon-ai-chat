@@ -7,16 +7,16 @@
  *  @license
  */
 
-import { EventBus } from '../../../sdk/events/EventBus';
-import { PublicStateService } from '../../../sdk/services/PublicStateService';
-import { ServiceManager } from '../../../sdk/services/ServiceManager';
+import { EventBus } from '../../../sdk/events/EventBus.js';
+import { PublicStateService } from '../../../sdk/services/PublicStateService.js';
+import { ServiceManager } from '../../../sdk/services/ServiceManager.js';
 
 import {
   createBaseConfig,
   makeConfigStore,
-} from '../../__tests__/helpers/chat';
-import { viewActions } from '..';
-import { viewPublicFields } from '../publicFields';
+} from '../../__tests__/helpers/chat.js';
+import { viewActions } from '../index.js';
+import { viewPublicFields } from '../publicFields.js';
 
 function createService() {
   const counts = new Map<string, number>();

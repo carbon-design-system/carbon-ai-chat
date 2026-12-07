@@ -7,14 +7,18 @@
  *  @license
  */
 
-import { fixture, flush, setupNativePanelFixture } from './nativePanelFixture';
-import { ChatWidthBreakpoint } from '../../../../types/state/AppState';
-import { BusEventType } from '../../../../types/events/eventBusTypes';
+import {
+  fixture,
+  flush,
+  setupNativePanelFixture,
+} from './nativePanelFixture.js';
+import { ChatWidthBreakpoint } from '../../../../types/state/AppState.js';
+import { BusEventType } from '../../../../types/events/eventBusTypes.js';
 import {
   applyConfigChange,
   makeConfigStore,
-} from '../../../__tests__/helpers/chat';
-import { viewActions } from '../../../state';
+} from '../../../__tests__/helpers/chat.js';
+import { viewActions } from '../../../state/index.js';
 
 setupNativePanelFixture();
 

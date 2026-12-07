@@ -22,7 +22,7 @@
  * This file mounts no chat, so it doesn't call `contractSetup()`.
  */
 
-import * as aiChatEntry from '../../aiChatEntry';
+import * as aiChatEntry from '../../aiChatEntry.js';
 
 const ENTRY = aiChatEntry as Record<string, unknown>;
 

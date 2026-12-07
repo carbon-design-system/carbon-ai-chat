@@ -11,7 +11,7 @@
  * Miscellaneous utilities for dealing with HTML.
  */
 
-import { isEmptyString } from './lang/stringUtils';
+import { isEmptyString } from './lang/stringUtils.js';
 
 /**
  * Determines if the given string represents a valid URL. This is a very very very lazy check but a more robust check

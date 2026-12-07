@@ -19,7 +19,7 @@ import {
   PageObjectId,
   ViewType,
   WriteableElementName,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   byRole,
   changeView,
@@ -29,7 +29,7 @@ import {
   getByTestId,
   isShownWithin,
   responseOf,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 const RETURN_LABEL = 'Contract return';
 const ACCEPT_LABEL = 'Contract accept';

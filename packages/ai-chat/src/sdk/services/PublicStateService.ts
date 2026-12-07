@@ -7,16 +7,16 @@
  *  @license
  */
 
-import { BusEventType } from '../../types/events/eventBusTypes';
-import { PublicChatState } from '../../types/instance/PublicChatState';
-import { ConversationState } from '../../types/state/ConversationState';
+import { BusEventType } from '../../types/events/eventBusTypes.js';
+import { PublicChatState } from '../../types/instance/PublicChatState.js';
+import { ConversationState } from '../../types/state/ConversationState.js';
 import {
   PublicStateProjectionObserver,
   PublicStateSnapshotCache,
   type PublicStateFieldDefinition,
-} from '../utils/publicState';
-import { consoleError } from '../utils/miscUtils';
-import type { ServiceManager } from './ServiceManager';
+} from '../utils/publicState.js';
+import { consoleError } from '../utils/miscUtils.js';
+import type { ServiceManager } from './ServiceManager.js';
 
 type PublicStateListener = () => void;
 

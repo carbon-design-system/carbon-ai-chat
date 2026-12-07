@@ -8,19 +8,19 @@
  */
 
 import cloneDeep from 'lodash-es/cloneDeep.js';
-import { DeepPartial } from '../../types/utilities/DeepPartial';
+import { DeepPartial } from '../../types/utilities/DeepPartial.js';
 
 import {
   ConversationAppConfig,
   ConversationState,
-} from '../../types/state/ConversationState';
-import { FileUpload } from '../../types/config/ServiceDeskConfig';
+} from '../../types/state/ConversationState.js';
+import { FileUpload } from '../../types/config/ServiceDeskConfig.js';
 import {
   LocalMessageItem,
   MessageErrorState,
-} from '../../types/messaging/LocalMessageItem';
-import { FileStatusValue } from './constants';
-import { findLastWithMap } from './lang/arrayUtils';
+} from '../../types/messaging/LocalMessageItem.js';
+import { FileStatusValue } from './constants.js';
+import { findLastWithMap } from './lang/arrayUtils.js';
 import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
 import type { JSONContent } from '@tiptap/core';
 import {
@@ -55,7 +55,7 @@ import {
   TextItem,
   UserDefinedItem,
   WithBodyAndFooter,
-} from '../../types/messaging/Messages';
+} from '../../types/messaging/Messages.js';
 
 const THREAD_ID_MAIN = 'main';
 

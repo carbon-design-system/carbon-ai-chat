@@ -12,13 +12,13 @@
  * import the internal test helpers (plan D6).
  */
 
-export * from './actions';
-export * from './backend';
-export * from './dom';
-export * from './driver';
-export * from './events';
-export * from './input';
-export * from './messages';
-export * from './mount';
-export * from './serviceDesk';
-export * from './timing';
+export * from './actions.js';
+export * from './backend.js';
+export * from './dom.js';
+export * from './driver.js';
+export * from './events.js';
+export * from './input.js';
+export * from './messages.js';
+export * from './mount.js';
+export * from './serviceDesk.js';
+export * from './timing.js';

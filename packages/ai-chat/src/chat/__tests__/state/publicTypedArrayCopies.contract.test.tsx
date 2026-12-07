@@ -9,13 +9,13 @@
 
 import React from 'react';
 import { act, waitFor } from '@testing-library/react';
-import { MessageResponse, MessageState } from '../../../aiChatEntry';
+import { MessageResponse, MessageState } from '../../../aiChatEntry.js';
 import {
   byRole,
   contractChat,
   contractSetup,
   userDefinedItem,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 type PayloadBytes = Uint8Array & {
   metadata: { label: string };

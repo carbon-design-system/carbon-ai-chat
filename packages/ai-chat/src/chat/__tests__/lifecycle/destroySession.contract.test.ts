@@ -19,7 +19,7 @@ import {
   PublicConfig,
   ViewType,
   readCarbonChatSession,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   acceptDisclaimer,
   changeView,
@@ -33,7 +33,7 @@ import {
   showUnread,
   startSend,
   textResponse,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 const CLOSED = { launcher: true, mainWindow: false };
 const OPEN = { launcher: false, mainWindow: true };

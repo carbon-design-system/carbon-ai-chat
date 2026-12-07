@@ -17,7 +17,7 @@ import {
   type ChatInstance,
   type ChatContainerProps,
   type PublicConfig,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   allByRole,
   byRole,
@@ -29,7 +29,7 @@ import {
   isHidden,
   shownText,
   textResponse,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 const transport: NonNullable<
   NonNullable<PublicConfig['messaging']>['customSendMessage']

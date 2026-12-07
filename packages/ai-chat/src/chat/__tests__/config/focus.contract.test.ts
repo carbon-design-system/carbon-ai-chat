@@ -16,7 +16,7 @@ import {
   PageObjectId,
   ViewType,
   WriteableElementName,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   byRole,
   byTestId,
@@ -30,7 +30,7 @@ import {
   pause,
   recordEvents,
   textResponse,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 // @covers config.shouldTakeFocusIfOpensAutomatically config.openChatByDefault
 describe('shouldTakeFocusIfOpensAutomatically', () => {

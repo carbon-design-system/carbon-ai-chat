@@ -13,9 +13,9 @@
  * (#1834).
  */
 
-import type { ChatSDKConfig } from '../types/config/ChatSDKConfig';
-import { createChatSDK as bootChatSDK } from './createChatSDK';
-import type { ChatSDKHandle } from './handle';
+import type { ChatSDKConfig } from '../types/config/ChatSDKConfig.js';
+import { createChatSDK as bootChatSDK } from './createChatSDK.js';
+import type { ChatSDKHandle } from './handle.js';
 
 /**
  * Starts a conversation with no interface. Takes no DOM element, touches no
@@ -30,26 +30,26 @@ import type { ChatSDKHandle } from './handle';
 export const createChatSDK: (
   config?: ChatSDKConfig
 ) => Promise<ChatSDKHandle> = (config) => bootChatSDK(config, { reuse: true });
-export type { ChatSDKHandle } from './handle';
+export type { ChatSDKHandle } from './handle.js';
 export type {
   ChatSDKEventType,
   ChatSDKHandlers,
   ChatSDKInstance,
-} from '../types/instance/ChatSDKInstance';
+} from '../types/instance/ChatSDKInstance.js';
 export type {
   ChatSDKMessageItem,
   ChatSDKPendingUpload,
   ChatSDKState,
   ChatSDKStateAccess,
-} from '../types/instance/ChatSDKState';
-export type { ChatSDKConfig } from '../types/config/ChatSDKConfig';
-export type { ChatSDKConfigMessaging } from '../types/config/ChatSDKConfigMessaging';
-export type { ChatSDKErrorData } from '../types/config/ChatSDKErrorData';
+} from '../types/instance/ChatSDKState.js';
+export type { ChatSDKConfig } from '../types/config/ChatSDKConfig.js';
+export type { ChatSDKConfigMessaging } from '../types/config/ChatSDKConfigMessaging.js';
+export type { ChatSDKErrorData } from '../types/config/ChatSDKErrorData.js';
 export type {
   ChatSDKInstanceMessaging,
   FailTurnOptions,
-} from '../types/config/ChatSDKInstanceMessaging';
-export type { ChatSDKPersistedStateConfig } from '../types/config/ChatSDKPersistedStateConfig';
-export type { ChatSDKServiceDeskConfig } from '../types/config/ChatSDKServiceDeskConfig';
-export type { ChatSDKUploadConfig } from '../types/config/ChatSDKUploadConfig';
-export type { ChatSDKLifecycleConfig } from '../types/config/ChatSDKLifecycleConfig';
+} from '../types/config/ChatSDKInstanceMessaging.js';
+export type { ChatSDKPersistedStateConfig } from '../types/config/ChatSDKPersistedStateConfig.js';
+export type { ChatSDKServiceDeskConfig } from '../types/config/ChatSDKServiceDeskConfig.js';
+export type { ChatSDKUploadConfig } from '../types/config/ChatSDKUploadConfig.js';
+export type { ChatSDKLifecycleConfig } from '../types/config/ChatSDKLifecycleConfig.js';

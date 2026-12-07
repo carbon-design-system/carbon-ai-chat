@@ -10,13 +10,13 @@
 import {
   BusEventType,
   type BusEventUserDefinedResponse,
-} from '../../types/events/eventBusTypes';
-import { MessageState } from '../../types/config/MessagingConfig';
+} from '../../types/events/eventBusTypes.js';
+import { MessageState } from '../../types/config/MessagingConfig.js';
 import {
   storedResponse,
   userDefinedResponse,
   withSDK,
-} from './helpers/publicContract';
+} from './helpers/publicContract.js';
 
 const schedule = globalThis.setTimeout.bind(globalThis);
 const cancel = globalThis.clearTimeout.bind(globalThis);

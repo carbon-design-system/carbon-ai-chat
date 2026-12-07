@@ -13,19 +13,19 @@ import {
   renderChatAndGetInstanceWithStore,
   setupAfterEach,
   setupBeforeEach,
-} from './helpers/chat';
+} from './helpers/chat.js';
 
 import { fireEvent } from '@testing-library/react';
 
-import { MessageResponseTypes } from '../../types/messaging/Messages';
+import { MessageResponseTypes } from '../../types/messaging/Messages.js';
 
-import type { KeyboardShortcuts } from '../../types/config/ShortcutConfig';
+import type { KeyboardShortcuts } from '../../types/config/ShortcutConfig.js';
 
-import type { AppStore } from '../../sdk/store/appStore';
+import type { AppStore } from '../../sdk/store/appStore.js';
 
-import type { AppState } from '../../types/state/AppState';
+import type { AppState } from '../../types/state/AppState.js';
 
-import type { ServiceManager } from '../../sdk/services/ServiceManager';
+import type { ServiceManager } from '../../sdk/services/ServiceManager.js';
 
 const ANNOUNCEMENT_ID = 'input_keyboardShortcutAnnouncement';
 

@@ -18,7 +18,7 @@ import {
   OnErrorData,
   OnErrorType,
   PublicConfigMessaging,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   ContractDriver,
   DriverFactory,
@@ -33,7 +33,7 @@ import {
   finishSend,
   startSend,
   textResponse,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 /** What a send's promise settled with. */
 type Outcome = { resolved: true } | { resolved: false; error: unknown };

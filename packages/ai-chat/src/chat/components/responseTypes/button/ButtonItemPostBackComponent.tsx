@@ -8,27 +8,27 @@
  */
 
 import Send16 from '@carbon/icons/es/send/16.js';
-import { carbonIconToReact } from '../../../utils/carbonIcon';
-import { getButtonIconProps } from '../../../utils/buttonIconProps';
+import { carbonIconToReact } from '../../../utils/carbonIcon.js';
+import { getButtonIconProps } from '../../../utils/buttonIconProps.js';
 import React, { useCallback } from 'react';
-import { useSelector } from '../../../hooks/useSelector';
+import { useSelector } from '../../../hooks/useSelector.js';
 
-import { useServiceManager } from '../../../hooks/useServiceManager';
-import { selectInputIsReadonly } from '../../../../sdk/store/selectors';
-import { HasRequestFocus } from '../../../../types/utilities/HasRequestFocus';
-import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem';
+import { useServiceManager } from '../../../hooks/useServiceManager.js';
+import { selectInputIsReadonly } from '../../../../sdk/store/selectors.js';
+import { HasRequestFocus } from '../../../../types/utilities/HasRequestFocus.js';
+import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem.js';
 import {
   createMessageRequestForButtonItemOption,
   resolveChoiceText,
-} from '../../../../sdk/utils/messageUtils';
-import { consoleError } from '../../../../sdk/utils/miscUtils';
-import { setMessageOptionSelectedFromView } from '../../../../sdk/utils/messageMetadataCommands';
-import { MessageSendSource } from '../../../../types/events/eventBusTypes';
+} from '../../../../sdk/utils/messageUtils.js';
+import { consoleError } from '../../../../sdk/utils/miscUtils.js';
+import { setMessageOptionSelectedFromView } from '../../../../sdk/utils/messageMetadataCommands.js';
+import { MessageSendSource } from '../../../../types/events/eventBusTypes.js';
 import {
   ButtonItem,
   MessageRequest,
-} from '../../../../types/messaging/Messages';
-import { BaseButtonItemComponent } from './BaseButtonItemComponent';
+} from '../../../../types/messaging/Messages.js';
+import { BaseButtonItemComponent } from './BaseButtonItemComponent.js';
 
 interface ButtonItemPostBackComponentProps extends HasRequestFocus {
   localMessageItem: LocalMessageItem<ButtonItem>;

@@ -13,7 +13,7 @@ import {
   type ChatInstance,
   type MarkdownItPlugin,
   PageObjectId,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   allByRole,
   byTestId,
@@ -22,7 +22,7 @@ import {
   isShownWithin,
   openElement,
   textResponse,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 const PROBE_TAG = 'contract-relocation-probe';
 

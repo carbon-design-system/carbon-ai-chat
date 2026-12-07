@@ -7,8 +7,8 @@
  *  @license
  */
 
-import { PersistedState } from '../state/PersistedState';
-import type { ChatSDKPersistedStateConfig } from './ChatSDKPersistedStateConfig';
+import { PersistedState } from '../state/PersistedState.js';
+import type { ChatSDKPersistedStateConfig } from './ChatSDKPersistedStateConfig.js';
 
 /**
  * The subset of session state that Carbon AI Chat can persist and restore, consumed by

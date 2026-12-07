@@ -13,23 +13,23 @@ import { ContextProvider } from '@lit/context';
 import { LitElement, nothing } from 'lit';
 import type { PromptLineElement } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/index.js';
 import type InputSendControl from '@carbon/ai-chat-components/es/components/aichat-prompt-line/aichat-input-send-control.js';
-import { NativeInputConfigHarness } from '../../components/input/__tests__/helpers/NativeInputConfigHarness';
-import type ChatInput from '../../components/input/ChatInput';
-import type InputActions from '../../components/input/native/InputActions';
-import { ChatContext } from '../../contexts/ChatContext';
-import { ChatMountState } from '../../services/chatMountState';
-import { AutocompleteContent } from '../../services/autocompleteContent';
-import type { ServiceManager } from '../../../sdk/services/ServiceManager';
-import type { InputProps } from '../../utils/inputTypes';
-import type { InputConfig } from '../../../types/config/InputConfig';
-import { chatMountStateContext } from '../../../web-components/shared/chat-mount-state-context';
-import { createIntl } from '../../../sdk/utils/i18n';
-import actions from '../../../sdk/store/actions';
+import { NativeInputConfigHarness } from '../../components/input/__tests__/helpers/NativeInputConfigHarness.js';
+import type ChatInput from '../../components/input/ChatInput.js';
+import type InputActions from '../../components/input/native/InputActions.js';
+import { ChatContext } from '../../contexts/ChatContext.js';
+import { ChatMountState } from '../../services/chatMountState.js';
+import { AutocompleteContent } from '../../services/autocompleteContent.js';
+import type { ServiceManager } from '../../../sdk/services/ServiceManager.js';
+import type { InputProps } from '../../utils/inputTypes.js';
+import type { InputConfig } from '../../../types/config/InputConfig.js';
+import { chatMountStateContext } from '../../../web-components/shared/chat-mount-state-context.js';
+import { createIntl } from '../../../sdk/utils/i18n.js';
+import actions from '../../../sdk/store/actions.js';
 import {
   makeConfigStore,
   setupAfterEach,
   setupBeforeEach,
-} from '../../__tests__/helpers/chat';
+} from '../../__tests__/helpers/chat.js';
 
 class InputAdapterProvider extends LitElement {
   readonly provider = new ContextProvider(this, {

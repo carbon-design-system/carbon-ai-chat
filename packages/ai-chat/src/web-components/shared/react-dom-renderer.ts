@@ -10,7 +10,7 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 
-import { installDefaultRenderer } from './react-renderer';
+import { installDefaultRenderer } from './react-renderer.js';
 
 /**
  * Installs the renderer for plain web-component hosts: one React root per

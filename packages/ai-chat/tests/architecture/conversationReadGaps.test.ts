@@ -7,12 +7,12 @@
  *  @license
  */
 
-import { isTestPath } from './helpers/isTestPath';
+import { isTestPath } from './helpers/isTestPath.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
-import { conversationReads } from './helpers/conversationReads';
-import { conversationReadGaps } from './conversationReadGaps';
+import { conversationReads } from './helpers/conversationReads.js';
+import { conversationReadGaps } from './conversationReadGaps.js';
 
 const root = path.resolve(import.meta.dirname, '../..');
 

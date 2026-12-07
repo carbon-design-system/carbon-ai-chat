@@ -26,7 +26,7 @@ import {
   OnErrorType,
   PublicConfig,
   ServiceDesk,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   CONNECT_ITEM,
   ContractDriver,
@@ -43,7 +43,7 @@ import {
   recordEvents,
   responseOf,
   startSend,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 /** A driver whose config plugs in the desk, auto-connecting when agents are online. */
 function deskDriver(

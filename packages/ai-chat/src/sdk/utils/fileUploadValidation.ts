@@ -7,7 +7,7 @@
  *  @license
  */
 
-import type { LanguagePack } from '../../types/config/LanguagePack';
+import type { LanguagePack } from '../../types/config/LanguagePack.js';
 
 /**
  * The size/type/count limits a file selection is validated against. Each field

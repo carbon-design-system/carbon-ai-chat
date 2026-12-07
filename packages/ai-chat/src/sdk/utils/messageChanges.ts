@@ -15,9 +15,9 @@
  * them, so it compares every message as before.
  */
 
-import type { LocalMessageItem } from '../../types/messaging/LocalMessageItem';
-import type { Message } from '../../types/messaging/Messages';
-import type ObjectMap from '../../types/utilities/ObjectMap';
+import type { LocalMessageItem } from '../../types/messaging/LocalMessageItem.js';
+import type { Message } from '../../types/messaging/Messages.js';
+import type ObjectMap from '../../types/utilities/ObjectMap.js';
 
 /** The store slices the message projections read. */
 interface MessageSlices {

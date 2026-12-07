@@ -16,7 +16,7 @@ import {
   type PublicConfig,
   type ServiceDesk,
   type ServiceDeskCallback,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   DANA,
   byRole,
@@ -27,7 +27,7 @@ import {
   isHidden,
   isShownWithin,
   typeText,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 function gate() {
   let resolve: () => void;

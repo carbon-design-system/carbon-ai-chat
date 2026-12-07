@@ -15,7 +15,7 @@ import {
   type PublicConfig,
   type ServiceDesk,
   type ServiceDeskCallback,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   DANA,
   allByRole,
@@ -25,7 +25,7 @@ import {
   contractChat,
   contractSetup,
   isShownWithin,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 const TITLE = 'Share this screen with the support agent?';
 const ACCEPT = 'Allow this screen share';

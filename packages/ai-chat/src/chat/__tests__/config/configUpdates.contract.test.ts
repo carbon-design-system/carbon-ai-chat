@@ -27,7 +27,7 @@ import {
   PageObjectId,
   StructuredData,
   ViewType,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   allByRole,
   byRole,
@@ -49,7 +49,7 @@ import {
   startSend,
   textResponse,
   advance,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 type Props = Partial<ChatContainerProps>;
 

@@ -21,12 +21,12 @@ import type {
   ChatCustomElementProps,
   ChatInstance,
   PublicConfig,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   contractCustomElementChat,
   contractElement,
   type ContractElementMount,
-} from './contract';
+} from './contract/index.js';
 
 /** The two host kinds the input tests mount. */
 type InputHost = 'react' | 'web-component';

@@ -9,18 +9,18 @@
 
 import React from 'react';
 import { render } from '@testing-library/react';
-import { ButtonItemCustomEventComponent } from '../ButtonItemCustomEventComponent';
-import { ButtonItemPostBackComponent } from '../ButtonItemPostBackComponent';
-import { ButtonItemShowPanelComponent } from '../ButtonItemShowPanelComponent';
-import { ButtonItemURLComponent } from '../ButtonItemURLComponent';
+import { ButtonItemCustomEventComponent } from '../ButtonItemCustomEventComponent.js';
+import { ButtonItemPostBackComponent } from '../ButtonItemPostBackComponent.js';
+import { ButtonItemShowPanelComponent } from '../ButtonItemShowPanelComponent.js';
+import { ButtonItemURLComponent } from '../ButtonItemURLComponent.js';
 import {
   makeConfigStore,
   TestChatContext,
-} from '../../../../__tests__/helpers/chat';
+} from '../../../../__tests__/helpers/chat.js';
 import {
   ButtonItemType,
   MessageResponseTypes,
-} from '../../../../../types/messaging/Messages';
+} from '../../../../../types/messaging/Messages.js';
 
 // A minimal Carbon icon descriptor that is easy to tell apart from the built-in default icons.
 const CUSTOM_ICON = {

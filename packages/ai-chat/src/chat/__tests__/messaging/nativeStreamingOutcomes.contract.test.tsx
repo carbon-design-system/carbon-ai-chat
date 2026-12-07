@@ -15,7 +15,7 @@ import {
   type GenericItem,
   type OnErrorData,
   type TextItem,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   addChunk,
   completeText,
@@ -28,7 +28,7 @@ import {
   responseOf,
   startSend,
   textItem,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 function grid(cells: Array<{ items?: GenericItem[] }>): GenericItem {
   return {

@@ -14,7 +14,7 @@
 import React from 'react';
 
 import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
-import { CarbonTheme } from '../../types/config/CarbonTheme';
+import { CarbonTheme } from '../../types/config/CarbonTheme.js';
 
 interface AvatarProps {
   theme: CarbonTheme;

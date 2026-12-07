@@ -8,7 +8,7 @@
  */
 
 import { act, waitFor } from '@testing-library/react';
-import { PageObjectId, type PublicConfig } from '../../../aiChatEntry';
+import { PageObjectId, type PublicConfig } from '../../../aiChatEntry.js';
 import {
   click,
   contractChat,
@@ -19,7 +19,7 @@ import {
   getByTestId,
   inputField,
   typeText,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 const RECONNECTING = 'Contract reconnecting to Dana';
 

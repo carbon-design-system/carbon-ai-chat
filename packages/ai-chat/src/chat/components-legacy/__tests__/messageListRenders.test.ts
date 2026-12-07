@@ -27,16 +27,16 @@ import {
   setupAfterEach,
   setupBeforeEach,
   type ChatInstanceWithStore,
-} from '../../__tests__/helpers/chat';
-import { MessagesComponentClass } from '../MessagesComponent';
-import { topLevelMessageItems } from '../../utils/drawnMessageItems';
-import { viewActions } from '../../state';
-import actions from '../../../sdk/store/actions';
+} from '../../__tests__/helpers/chat.js';
+import { MessagesComponentClass } from '../MessagesComponent.js';
+import { topLevelMessageItems } from '../../utils/drawnMessageItems.js';
+import { viewActions } from '../../state/index.js';
+import actions from '../../../sdk/store/actions.js';
 import {
   type MessageResponse,
   MessageResponseTypes,
-} from '../../../types/messaging/Messages';
-import type { DrawnMessageItem } from '../../hooks/useDrawnMessageItems';
+} from '../../../types/messaging/Messages.js';
+import type { DrawnMessageItem } from '../../hooks/useDrawnMessageItems.js';
 
 interface ListCommit {
   /** The drawn items the list drew. */

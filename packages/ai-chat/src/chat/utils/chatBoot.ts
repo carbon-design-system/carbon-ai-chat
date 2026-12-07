@@ -13,62 +13,62 @@ import merge from 'lodash-es/merge.js';
 import cloneDeep from 'lodash-es/cloneDeep.js';
 import isEqual from 'lodash-es/isEqual.js';
 
-import { createChatSDK } from '../../sdk/createChatSDK';
-import { chatOf, claimOf, type ChatSDKHandle } from '../../sdk/handle';
-import { ChatNamespaceError, type ChatClaim } from '../../sdk/registry';
-import actions from '../../sdk/store/actions';
+import { createChatSDK } from '../../sdk/createChatSDK.js';
+import { chatOf, claimOf, type ChatSDKHandle } from '../../sdk/handle.js';
+import { ChatNamespaceError, type ChatClaim } from '../../sdk/registry.js';
+import actions from '../../sdk/store/actions.js';
 
-import { ServiceManager } from '../../sdk/services/ServiceManager';
-import { createDerivedConfig } from './appConfig';
-import { createCustomPanelManager } from '../services/CustomPanelManager';
-import { attachChatView, chatStore } from '../services/attachChatView';
-import { setIntl } from '../../sdk/utils/intlUtils';
+import { ServiceManager } from '../../sdk/services/ServiceManager.js';
+import { createDerivedConfig } from './appConfig.js';
+import { createCustomPanelManager } from '../services/CustomPanelManager.js';
+import { attachChatView, chatStore } from '../services/attachChatView.js';
+import { setIntl } from '../../sdk/utils/intlUtils.js';
 import {
   callOnError,
   consoleDebug,
   consoleError,
   consoleWarn,
   debugLog,
-} from '../../sdk/utils/miscUtils';
-import { createConversationInstance } from '../../sdk/services/conversationInstance';
-import { createWriteableElements } from './writeableElements';
-import { dropSubscriptions, mountSubscriptions } from './mountSubscriptions';
-import { applyConfigChangesDynamically } from './dynamicConfigUpdates';
-import { renderAsUserDefinedMessage } from '../../sdk/utils/messageUtils';
+} from '../../sdk/utils/miscUtils.js';
+import { createConversationInstance } from '../../sdk/services/conversationInstance.js';
+import { createWriteableElements } from './writeableElements.js';
+import { dropSubscriptions, mountSubscriptions } from './mountSubscriptions.js';
+import { applyConfigChangesDynamically } from './dynamicConfigUpdates.js';
+import { renderAsUserDefinedMessage } from '../../sdk/utils/messageUtils.js';
 
 import {
   BusEventType,
   MainWindowOpenReason,
   ViewChangeReason,
   type BusEventUserDefinedResponse,
-} from '../../types/events/eventBusTypes';
-import { VIEW_STATE_ALL_CLOSED } from '../../sdk/store/reducerUtils';
-import { PublicConfig } from '../../types/config/PublicConfig';
-import { OnErrorType } from '../../types/config/ErrorConfig';
+} from '../../types/events/eventBusTypes.js';
+import { VIEW_STATE_ALL_CLOSED } from '../../sdk/store/reducerUtils.js';
+import { PublicConfig } from '../../types/config/PublicConfig.js';
+import { OnErrorType } from '../../types/config/ErrorConfig.js';
 import {
   ChatInstance,
   IncreaseOrDecrease,
   SendOptions,
-} from '../../types/instance/ChatInstance';
+} from '../../types/instance/ChatInstance.js';
 import {
   AddMessageOptions,
   type MessageState,
-} from '../../types/config/MessagingConfig';
-import { loadLocale } from '../../sdk/utils/languageUtils';
+} from '../../types/config/MessagingConfig.js';
+import { loadLocale } from '../../sdk/utils/languageUtils.js';
 import {
   Message,
   MessageRequest,
   MessageResponse,
   StreamChunk,
-} from '../../types/messaging/Messages';
+} from '../../types/messaging/Messages.js';
 import {
   CatastrophicErrorPanelState,
   ViewState,
   ViewType,
-} from '../../types/state/AppState';
-import { AutoScrollOptions } from '../../types/utilities/HasDoAutoScroll';
-import { viewActions } from '../state';
-import { createMountViewState } from '../state/initialState';
+} from '../../types/state/AppState.js';
+import { AutoScrollOptions } from '../../types/utilities/HasDoAutoScroll.js';
+import { viewActions } from '../state/index.js';
+import { createMountViewState } from '../state/initialState.js';
 
 /**
  * Default values applied to the provided `PublicConfig` before boot. This keeps

@@ -13,14 +13,14 @@ import {
   type BusEventPreReceive,
   type BusEventReceive,
   type BusEventStateChange,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   contractChat,
   contractSetup,
   mainPanelText,
   outputTexts,
   textResponse,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 const schedule = globalThis.setTimeout.bind(globalThis);
 const cancel = globalThis.clearTimeout.bind(globalThis);

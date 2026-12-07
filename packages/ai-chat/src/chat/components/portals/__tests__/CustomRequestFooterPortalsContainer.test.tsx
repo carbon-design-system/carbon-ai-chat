@@ -18,13 +18,13 @@
 import React from 'react';
 import { render } from '@testing-library/react';
 
-import { CustomRequestFooterPortalsContainer } from '../CustomRequestFooterPortalsContainer';
-import { EventBus } from '../../../../sdk/events/EventBus';
-import { ExtensionHosts } from '../../../services/extensionHosts';
-import { BusEventType } from '../../../../types/events/eventBusTypes';
-import { ChatInstance } from '../../../../types/instance/ChatInstance';
-import { MessageInputType } from '../../../../types/messaging/Messages';
-import { slotSourceOf } from '../../../__tests__/helpers/chat';
+import { CustomRequestFooterPortalsContainer } from '../CustomRequestFooterPortalsContainer.js';
+import { EventBus } from '../../../../sdk/events/EventBus.js';
+import { ExtensionHosts } from '../../../services/extensionHosts.js';
+import { BusEventType } from '../../../../types/events/eventBusTypes.js';
+import { ChatInstance } from '../../../../types/instance/ChatInstance.js';
+import { MessageInputType } from '../../../../types/messaging/Messages.js';
+import { slotSourceOf } from '../../../__tests__/helpers/chat.js';
 
 const eventBus = new EventBus();
 const chatInstance = eventBus as unknown as ChatInstance;

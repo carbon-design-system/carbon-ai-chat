@@ -9,11 +9,11 @@
 
 import merge from 'lodash-es/merge.js';
 
-import type { ChatSDKConfig } from '../types/config/ChatSDKConfig';
+import type { ChatSDKConfig } from '../types/config/ChatSDKConfig.js';
 import type {
   ConversationAppConfig,
   ConversationConfig,
-} from '../types/state/ConversationState';
+} from '../types/state/ConversationState.js';
 
 /**
  * The config a chat starts from. The conversation reads `messaging` and

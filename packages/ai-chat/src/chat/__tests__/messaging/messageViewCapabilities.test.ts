@@ -8,18 +8,18 @@
  */
 
 import { act } from '@testing-library/react';
-import { ChatMountState } from '../../services/chatMountState';
-import { resolvablePromise } from '../../../sdk/utils/resolvablePromise';
-import { BusEventType } from '../../../types/events/eventBusTypes';
-import { MessageResponseTypes } from '../../../types/messaging/Messages';
-import type { MainWindowFunctions } from '../../../types/utilities/MainWindowFunctions';
+import { ChatMountState } from '../../services/chatMountState.js';
+import { resolvablePromise } from '../../../sdk/utils/resolvablePromise.js';
+import { BusEventType } from '../../../types/events/eventBusTypes.js';
+import { MessageResponseTypes } from '../../../types/messaging/Messages.js';
+import type { MainWindowFunctions } from '../../../types/utilities/MainWindowFunctions.js';
 import {
   createBaseConfig,
   bootChat,
   shutdownBootedChats,
   setupAfterEach,
   setupBeforeEach,
-} from '../helpers/chat';
+} from '../helpers/chat.js';
 
 beforeEach(setupBeforeEach);
 afterEach(async () => {

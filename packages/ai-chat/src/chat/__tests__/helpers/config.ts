@@ -7,9 +7,9 @@
  *  @license
  */
 
-import type { PublicConfig } from '../../../types/config/PublicConfig';
-import type { ChatContainerProps } from '../../../types/component/ChatContainer';
-import { mockCustomSendMessage } from '../../../sdk/__tests__/helpers/config';
+import type { PublicConfig } from '../../../types/config/PublicConfig.js';
+import type { ChatContainerProps } from '../../../types/component/ChatContainer.js';
+import { mockCustomSendMessage } from '../../../sdk/__tests__/helpers/config.js';
 
 /**
  * Creates base test props suitable for testing ChatContainer with required properties.

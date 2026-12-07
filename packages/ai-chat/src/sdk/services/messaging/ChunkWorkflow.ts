@@ -8,36 +8,36 @@
  */
 
 import isEqual from 'lodash-es/isEqual.js';
-import { IncomingMessageService } from './inbound/IncomingMessageService';
+import { IncomingMessageService } from './inbound/IncomingMessageService.js';
 import cloneDeepWith from 'lodash-es/cloneDeepWith.js';
 import {
   captureMessageEvent,
   eventValueMapper,
-} from '../../utils/messageEventOwnership';
+} from '../../utils/messageEventOwnership.js';
 
-import actions from '../../store/actions';
+import actions from '../../store/actions.js';
 import {
   chunkHasDisplayableContent,
   FinalResponseChunk,
   resolveChunkContext,
-} from '../../utils/streamingUtils';
-import { consoleError, consoleWarn } from '../../utils/miscUtils';
+} from '../../utils/streamingUtils.js';
+import { consoleError, consoleWarn } from '../../utils/miscUtils.js';
 import {
   ResolvablePromise,
   resolvablePromise,
-} from '../../utils/resolvablePromise';
+} from '../../utils/resolvablePromise.js';
 import {
   isStreamFinalResponse,
   isStreamPartialItem,
   isTyping,
   renderAsUserDefinedMessage,
   streamItemID,
-} from '../../utils/messageUtils';
-import { sleep } from '../../utils/lang/promiseUtils';
+} from '../../utils/messageUtils.js';
+import { sleep } from '../../utils/lang/promiseUtils.js';
 import {
   AddMessageOptions,
   MessageState,
-} from '../../../types/config/MessagingConfig';
+} from '../../../types/config/MessagingConfig.js';
 import {
   GenericItem,
   ItemStreamingMetadata,
@@ -46,10 +46,10 @@ import {
   PartialOrCompleteItemChunk,
   PauseItem,
   StreamChunk,
-} from '../../../types/messaging/Messages';
-import { DeepPartial } from '../../../types/utilities/DeepPartial';
-import { OnErrorType } from '../../../types/config/ErrorConfig';
-import type { ServiceManager } from '../ServiceManager';
+} from '../../../types/messaging/Messages.js';
+import { DeepPartial } from '../../../types/utilities/DeepPartial.js';
+import { OnErrorType } from '../../../types/config/ErrorConfig.js';
+import type { ServiceManager } from '../ServiceManager.js';
 
 interface RequestChunkErrors {
   restartGeneration: number;

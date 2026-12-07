@@ -7,16 +7,16 @@
  *  @license
  */
 
-import { DeepPartial } from '../utilities/DeepPartial';
+import { DeepPartial } from '../utilities/DeepPartial.js';
 
 import {
   ResponseUserProfile,
   MessageRequest,
   MessageResponse,
-} from '../messaging/Messages';
-import type { ChatInstance } from '../instance/ChatInstance';
-import type { ChatSDKServiceDeskConfig } from './ChatSDKServiceDeskConfig';
-import type { FileUploadCapabilities } from '../instance/FileUploadCapabilities';
+} from '../messaging/Messages.js';
+import type { ChatInstance } from '../instance/ChatInstance.js';
+import type { ChatSDKServiceDeskConfig } from './ChatSDKServiceDeskConfig.js';
+import type { FileUploadCapabilities } from '../instance/FileUploadCapabilities.js';
 
 // Canonical declarations live in @carbon/ai-chat-components; local
 // re-declarations here own the consumer-facing JSDoc + `@category` so

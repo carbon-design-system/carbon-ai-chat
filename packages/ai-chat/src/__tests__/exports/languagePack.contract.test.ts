@@ -17,7 +17,7 @@
  * This file mounts no chat, so it doesn't call `contractSetup()`.
  */
 
-import { enLanguagePack } from '../../aiChatEntry';
+import { enLanguagePack } from '../../aiChatEntry.js';
 
 /** Every key `main` ships, sorted. */
 const KEYS = [

@@ -14,9 +14,9 @@
  * full scan they replace.
  */
 
-import type { LocalMessageItem } from '../../types/messaging/LocalMessageItem';
-import type ObjectMap from '../../types/utilities/ObjectMap';
-import { localIDsByMessage } from './messageChanges';
+import type { LocalMessageItem } from '../../types/messaging/LocalMessageItem.js';
+import type ObjectMap from '../../types/utilities/ObjectMap.js';
+import { localIDsByMessage } from './messageChanges.js';
 
 /** The store slices a scan reads. */
 interface ItemSlices {

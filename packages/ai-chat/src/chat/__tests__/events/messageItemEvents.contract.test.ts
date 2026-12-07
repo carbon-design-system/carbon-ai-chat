@@ -26,7 +26,7 @@ import {
   MessageResponseTypes,
   PublicConfig,
   ViewType,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   allByRole,
   byRole,
@@ -44,7 +44,7 @@ import {
   roleOf,
   startSend,
   textItem,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 // Copy the tests set through `strings`, so they find controls by an accessible
 // name they own rather than by the chat's default text.

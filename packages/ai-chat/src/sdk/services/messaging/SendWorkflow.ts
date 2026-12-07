@@ -10,30 +10,30 @@
 import {
   ResolvablePromise,
   resolvablePromise,
-} from '../../utils/resolvablePromise';
-import type { SendOptions } from '../../../types/instance/ChatInstance';
-import type { MessageSendSource } from '../../../types/events/eventBusTypes';
+} from '../../utils/resolvablePromise.js';
+import type { SendOptions } from '../../../types/instance/ChatInstance.js';
+import type { MessageSendSource } from '../../../types/events/eventBusTypes.js';
 import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
-import actions from '../../store/actions';
-import { deepFreeze } from '../../utils/lang/objectUtils';
+import actions from '../../store/actions.js';
+import { deepFreeze } from '../../utils/lang/objectUtils.js';
 import {
   getLastAssistantResponseWithContext,
   THREAD_ID_MAIN,
-} from '../../utils/messageUtils';
-import { OutgoingMessageService } from './outbound/OutgoingMessageService';
-import { OutboundMessageCoordinator } from './OutboundMessageCoordinator';
-import type { ServiceManager } from '../ServiceManager';
-import type { PendingMessageRequest } from './pendingRequestTypes';
+} from '../../utils/messageUtils.js';
+import { OutgoingMessageService } from './outbound/OutgoingMessageService.js';
+import { OutboundMessageCoordinator } from './OutboundMessageCoordinator.js';
+import type { ServiceManager } from '../ServiceManager.js';
+import type { PendingMessageRequest } from './pendingRequestTypes.js';
 import {
   MessageInputType,
   MessageResponseTypes,
   type MessageRequest,
   type MessageResponse,
-} from '../../../types/messaging/Messages';
-import { BusEventType } from '../../../types/events/eventBusTypes';
-import type { LanguagePack } from '../../../types/config/LanguagePack';
-import { MessageErrorState } from '../../../types/messaging/LocalMessageItem';
-import { CancellationReason } from '../../../types/config/MessagingConfig';
+} from '../../../types/messaging/Messages.js';
+import { BusEventType } from '../../../types/events/eventBusTypes.js';
+import type { LanguagePack } from '../../../types/config/LanguagePack.js';
+import { MessageErrorState } from '../../../types/messaging/LocalMessageItem.js';
+import { CancellationReason } from '../../../types/config/MessagingConfig.js';
 
 const MS_MAX_SILENT_LOADING = 4000;
 

@@ -15,7 +15,7 @@ import {
   PanelType,
   type ChatInstance,
   type CustomPanelOpenOptions,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   allByRole,
   byRole,
@@ -26,7 +26,7 @@ import {
   recordEvents,
   responseOf,
   textItem,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 const STRINGS = {
   aria_customPanel: 'Host panel',

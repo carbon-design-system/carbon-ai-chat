@@ -13,11 +13,11 @@ import { keyed } from 'lit/directives/keyed.js';
 import { defineCustomElement } from '@carbon/ai-chat-components/es/globals/register.js';
 import { prefix } from '@carbon/ai-chat-components/es/globals/settings.js';
 import '@carbon/web-components/es/components/loading/index.js';
-import { NativeChatView } from '../../shared/NativeChatView';
-import { IFrameBodyLifecycle } from '../../../utils/panelBodyLifecycle';
-import type { PanelBodyContentDetail } from './panelBodyContent';
-import { shallowEqual } from '../../../../sdk/store/appStore';
-import type { ChatMountState } from '../../../services/chatMountState';
+import { NativeChatView } from '../../shared/NativeChatView.js';
+import { IFrameBodyLifecycle } from '../../../utils/panelBodyLifecycle.js';
+import type { PanelBodyContentDetail } from './panelBodyContent.js';
+import { shallowEqual } from '../../../../sdk/store/appStore.js';
+import type { ChatMountState } from '../../../services/chatMountState.js';
 
 interface IFramePanelMessage {
   source?: string;

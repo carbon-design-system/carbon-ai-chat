@@ -9,14 +9,14 @@
 
 import React from 'react';
 
-import { HasDisplayOverride } from '../../../../types/utilities/HasDisplayOverride';
-import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem';
-import { IFramePreviewCard } from './IFramePreviewCard';
-import { InlineIFrame } from './InlineIFrame';
+import { HasDisplayOverride } from '../../../../types/utilities/HasDisplayOverride.js';
+import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem.js';
+import { IFramePreviewCard } from './IFramePreviewCard.js';
+import { InlineIFrame } from './InlineIFrame.js';
 import {
   IFrameItem,
   IFrameItemDisplayOption,
-} from '../../../../types/messaging/Messages';
+} from '../../../../types/messaging/Messages.js';
 
 interface IFrameMessageProps extends HasDisplayOverride {
   /**

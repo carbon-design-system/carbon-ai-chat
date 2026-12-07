@@ -18,12 +18,12 @@ import {
   createLocalMessageItemsForNestedMessageItems,
   findDrawIssues,
   outputItemToLocalItem,
-} from '../outputItemToLocalItem';
-import { LocalMessageItem } from '../../../types/messaging/LocalMessageItem';
+} from '../outputItemToLocalItem.js';
+import { LocalMessageItem } from '../../../types/messaging/LocalMessageItem.js';
 import {
   GenericItem,
   MessageResponse,
-} from '../../../types/messaging/Messages';
+} from '../../../types/messaging/Messages.js';
 
 interface DrawFixture {
   name: string;

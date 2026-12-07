@@ -7,29 +7,29 @@
  *  @license
  */
 
-import { getSpeakerName } from '../utils/messageUtils';
-import type { MessageResponse } from '../../types/messaging/Messages';
-import { ChatInstanceService } from './ChatInstanceService';
-import { HydrationService } from './HydrationService';
-import { InputActionsService } from './InputActionsService';
-import { PublicStateService } from './PublicStateService';
-import { MessageCoordinator } from './messaging/MessageCoordinator';
-import { SlotEventService } from './messaging/presentation/SlotEventService';
-import { StreamAnnouncerService } from './messaging/presentation/StreamAnnouncerService';
-import { EventBus } from '../events/EventBus';
-import { HistoryService } from './HistoryService';
-import { NamespaceService } from './NamespaceService';
-import { ServiceManager } from './ServiceManager';
-import { UserSessionStorageService } from './UserSessionStorageService';
+import { getSpeakerName } from '../utils/messageUtils.js';
+import type { MessageResponse } from '../../types/messaging/Messages.js';
+import { ChatInstanceService } from './ChatInstanceService.js';
+import { HydrationService } from './HydrationService.js';
+import { InputActionsService } from './InputActionsService.js';
+import { PublicStateService } from './PublicStateService.js';
+import { MessageCoordinator } from './messaging/MessageCoordinator.js';
+import { SlotEventService } from './messaging/presentation/SlotEventService.js';
+import { StreamAnnouncerService } from './messaging/presentation/StreamAnnouncerService.js';
+import { EventBus } from '../events/EventBus.js';
+import { HistoryService } from './HistoryService.js';
+import { NamespaceService } from './NamespaceService.js';
+import { ServiceManager } from './ServiceManager.js';
+import { UserSessionStorageService } from './UserSessionStorageService.js';
 import {
   humanAgentStateConfig,
   reportHumanAgentStateOnChange,
-} from '../store/humanAgentStatePersistence';
-import { doCreateStore } from '../store/doCreateStore';
-import { refreshLocalizationOnChange } from '../store/subscriptions';
-import type { ConversationAppConfig } from '../../types/state/ConversationState';
-import { assertType, setEnableDebugLog } from '../utils/miscUtils';
-import { setIntl } from '../utils/intlUtils';
+} from '../store/humanAgentStatePersistence.js';
+import { doCreateStore } from '../store/doCreateStore.js';
+import { refreshLocalizationOnChange } from '../store/subscriptions.js';
+import type { ConversationAppConfig } from '../../types/state/ConversationState.js';
+import { assertType, setEnableDebugLog } from '../utils/miscUtils.js';
+import { setIntl } from '../utils/intlUtils.js';
 
 /** How a chat's services are built. */
 interface CreateServiceManagerOptions {

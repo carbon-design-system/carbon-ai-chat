@@ -8,13 +8,13 @@
  */
 
 import { act, waitFor } from '@testing-library/react';
-import { BusEventType } from '../../../aiChatEntry';
+import { BusEventType } from '../../../aiChatEntry.js';
 import {
   byRole,
   click,
   contractChat,
   contractSetup,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 const VIEW_CHATS = 'Owned view chats';
 

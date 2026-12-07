@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { ChatInstance } from '../../../types/instance/ChatInstance';
+import { ChatInstance } from '../../../types/instance/ChatInstance.js';
 import { act, fireEvent, waitFor } from '@testing-library/react';
 import {
   createBaseConfig,
@@ -15,13 +15,13 @@ import {
   renderChatAndGetInstance,
   setupAfterEach,
   setupBeforeEach,
-} from '../../__tests__/helpers/chat';
+} from '../../__tests__/helpers/chat.js';
 import {
   MessageRequest,
   MessageResponseTypes,
   RequestUserProfile,
   UserType,
-} from '../../../types/messaging/Messages';
+} from '../../../types/messaging/Messages.js';
 
 const profile: RequestUserProfile = {
   id: 'jane',

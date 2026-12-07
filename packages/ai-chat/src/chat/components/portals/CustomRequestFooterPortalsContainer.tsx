@@ -9,14 +9,14 @@
 
 import React from 'react';
 
-import { ExtensionSlotHost, RendererReport } from './SlotHostPortal';
-import { useExtensionHosts } from '../../hooks/useExtensionHosts';
+import { ExtensionSlotHost, RendererReport } from './SlotHostPortal.js';
+import { useExtensionHosts } from '../../hooks/useExtensionHosts.js';
 import type {
   ExtensionHosts,
   ExtensionHostsSnapshot,
-} from '../../services/extensionHosts';
-import { ChatInstance } from '../../../types/instance/ChatInstance';
-import { RenderCustomRequestFooter } from '../../../types/component/ChatContainer';
+} from '../../services/extensionHosts.js';
+import { ChatInstance } from '../../../types/instance/ChatInstance.js';
+import { RenderCustomRequestFooter } from '../../../types/component/ChatContainer.js';
 
 interface CustomRequestFooterPortalsContainerProps {
   chatInstance: ChatInstance;

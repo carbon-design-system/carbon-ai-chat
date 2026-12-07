@@ -11,21 +11,21 @@
  * This file takes history store data and transforms it to the schema we use in the Redux messages array.
  */
 
-import { ServiceManager } from '../services/ServiceManager';
-import { DEFAULT_CHAT_MESSAGES_STATE } from '../store/reducerUtils';
+import { ServiceManager } from '../services/ServiceManager.js';
+import { DEFAULT_CHAT_MESSAGES_STATE } from '../store/reducerUtils.js';
 import {
   AppStateMessages,
   ChatMessagesState,
-} from '../../types/state/ChatMessagesState';
+} from '../../types/state/ChatMessagesState.js';
 import {
   LocalMessageItem,
   MessageErrorState,
-} from '../../types/messaging/LocalMessageItem';
-import ObjectMap from '../../types/utilities/ObjectMap';
-import { HistoryItem, HistoryNote } from '../../types/messaging/History';
-import { FileStatusValue } from '../utils/constants';
-import { findLast } from '../utils/lang/arrayUtils';
-import { deepFreeze } from '../utils/lang/objectUtils';
+} from '../../types/messaging/LocalMessageItem.js';
+import ObjectMap from '../../types/utilities/ObjectMap.js';
+import { HistoryItem, HistoryNote } from '../../types/messaging/History.js';
+import { FileStatusValue } from '../utils/constants.js';
+import { findLast } from '../utils/lang/arrayUtils.js';
+import { deepFreeze } from '../utils/lang/objectUtils.js';
 import {
   addDefaultsToMessage,
   isDateResponseType,
@@ -39,12 +39,12 @@ import {
   isResponseWithNestedItems,
   THREAD_ID_MAIN,
   resolveChoiceText,
-} from '../utils/messageUtils';
-import inputItemToLocalItemSchema from './inputItemToLocalItem';
+} from '../utils/messageUtils.js';
+import inputItemToLocalItemSchema from './inputItemToLocalItem.js';
 import {
   createLocalMessageItemsForNestedMessageItems,
   outputItemToLocalItem,
-} from './outputItemToLocalItem';
+} from './outputItemToLocalItem.js';
 import {
   ButtonItem,
   ButtonItemType,
@@ -54,11 +54,11 @@ import {
   MessageResponse,
   PanelItem,
   SingleOption,
-} from '../../types/messaging/Messages';
+} from '../../types/messaging/Messages.js';
 import {
   BusEventHistoryBegin,
   BusEventType,
-} from '../../types/events/eventBusTypes';
+} from '../../types/events/eventBusTypes.js';
 
 interface LoadedHistory {
   /**

@@ -7,9 +7,9 @@
  *  @license
  */
 
-import { ChatMountState } from '../chatMountState';
-import type { ServiceManager } from '../../../sdk/services/ServiceManager';
-import { createIntl } from '../../../sdk/utils/i18n';
+import { ChatMountState } from '../chatMountState.js';
+import type { ServiceManager } from '../../../sdk/services/ServiceManager.js';
+import { createIntl } from '../../../sdk/utils/i18n.js';
 
 const mockAnnounce = vi.fn();
 

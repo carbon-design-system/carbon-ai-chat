@@ -14,27 +14,27 @@ import Feedback, {
   type FeedbackSubmitDetails,
 } from '@carbon/ai-chat-components/es/react/feedback.js';
 import { prefix } from '@carbon/ai-chat-components/es/globals/settings.js';
-import { useIntl } from '../hooks/useIntl';
-import { useSharedSelector } from '../hooks/useSharedSelector';
-import { shallowEqual } from '../../sdk/store/appStore';
-import { AppState } from '../../types/state/AppState';
-import { useUUID } from '../hooks/useUUID';
-import { mergeMessageHistoryFromView } from '../../sdk/utils/messageMetadataCommands';
-import { ServiceManager } from '../../sdk/services/ServiceManager';
-import { LocalMessageItem } from '../../types/messaging/LocalMessageItem';
+import { useIntl } from '../hooks/useIntl.js';
+import { useSharedSelector } from '../hooks/useSharedSelector.js';
+import { shallowEqual } from '../../sdk/store/appStore.js';
+import { AppState } from '../../types/state/AppState.js';
+import { useUUID } from '../hooks/useUUID.js';
+import { mergeMessageHistoryFromView } from '../../sdk/utils/messageMetadataCommands.js';
+import { ServiceManager } from '../../sdk/services/ServiceManager.js';
+import { LocalMessageItem } from '../../types/messaging/LocalMessageItem.js';
 import {
   MessageHistoryFeedback,
   MessageResponse,
   MessageResponseHistory,
-} from '../../types/messaging/Messages';
+} from '../../types/messaging/Messages.js';
 import {
   BusEventFeedback,
   BusEventType,
   FeedbackInteractionType,
-} from '../../types/events/eventBusTypes';
-import { fireUserEvent } from '../services/fireUserEvent';
-import { isResponse } from '../../sdk/utils/messageUtils';
-import MessageCustomFooterSlot from './MessageCustomFooterSlot';
+} from '../../types/events/eventBusTypes.js';
+import { fireUserEvent } from '../services/fireUserEvent.js';
+import { isResponse } from '../../sdk/utils/messageUtils.js';
+import MessageCustomFooterSlot from './MessageCustomFooterSlot.js';
 
 const selectFeedbackStrings = (state: AppState) => ({
   feedback_categoriesLabel: state.languagePack.feedback_categoriesLabel,

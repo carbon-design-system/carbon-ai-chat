@@ -7,10 +7,10 @@
  *  @license
  */
 
-import type { ChatSDKInstance } from '../instance/ChatSDKInstance';
-import type { CustomSendMessageOptions } from './MessagingConfig';
-import type { MessageRequest } from '../messaging/Messages';
-import type { HistoryItem } from '../messaging/History';
+import type { ChatSDKInstance } from '../instance/ChatSDKInstance.js';
+import type { CustomSendMessageOptions } from './MessagingConfig.js';
+import type { MessageRequest } from '../messaging/Messages.js';
+import type { HistoryItem } from '../messaging/History.js';
 
 /**
  * Messaging settings for a conversation with no interface. {@link PublicConfigMessaging} extends it

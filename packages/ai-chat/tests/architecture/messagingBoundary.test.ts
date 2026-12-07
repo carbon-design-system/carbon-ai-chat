@@ -21,7 +21,7 @@ import {
   callsIn,
   isRawStoreDispatch,
   viewCapabilityReads,
-} from './helpers/messagingBoundary';
+} from './helpers/messagingBoundary.js';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const messaging = 'src/sdk/services/messaging/';

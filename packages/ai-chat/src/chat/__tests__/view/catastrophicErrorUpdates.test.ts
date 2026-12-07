@@ -14,7 +14,7 @@ import {
   ChatInstance,
   PublicConfig,
   ViewType,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   allByRole,
   byRole,
@@ -25,7 +25,7 @@ import {
   flatChildren,
   openElement,
   shownText,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 const PANEL_NAME = 'Update error panel';
 

@@ -7,11 +7,11 @@
  *  @license
  */
 
-import { prepareChunkValues, applyChunkData } from './prepareChunk';
+import { prepareChunkValues, applyChunkData } from './prepareChunk.js';
 import cloneDeep from 'lodash-es/cloneDeep.js';
-import type { MessageResponse } from '../../../../types/messaging/Messages';
-import { prepareReceivedMessage } from './prepareReceivedMessage';
-import { prepareUpsertMessage, transitionOf } from './prepareUpsertMessage';
+import type { MessageResponse } from '../../../../types/messaging/Messages.js';
+import { prepareReceivedMessage } from './prepareReceivedMessage.js';
+import { prepareUpsertMessage, transitionOf } from './prepareUpsertMessage.js';
 
 class IncomingMessageService {
   prepareChunkValues = prepareChunkValues;

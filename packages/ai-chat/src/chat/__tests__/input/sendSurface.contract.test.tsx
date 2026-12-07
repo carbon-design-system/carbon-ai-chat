@@ -14,7 +14,7 @@ import {
   PageObjectId,
   type BusEventPreSend,
   type BusEventSend,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   click,
   contractChat,
@@ -24,7 +24,7 @@ import {
   isHidden,
   recordEvents,
   typeText,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 describe('public input send surfaces', () => {
   contractSetup();

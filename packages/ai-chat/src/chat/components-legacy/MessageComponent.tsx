@@ -18,29 +18,32 @@ import UserAvatar from '@carbon/ai-chat-components/es/react/user-avatar.js';
 import type CDSAIChatMessageItemShell from '@carbon/ai-chat-components/es/components/aichat-message-item-shell/aichat-message-item-shell.js';
 import type CDSAIChatReasoningSteps from '@carbon/ai-chat-components/es/components/aichat-reasoning-steps/aichat-reasoning-steps.js';
 import { type ReasoningStepsToggleEventDetail } from '@carbon/ai-chat-components/es/components/aichat-reasoning-steps/aichat-reasoning-steps-toggle.js';
-import { carbonIconToReact } from '../utils/carbonIcon';
-import Loading from '../components/carbon/Loading';
+import { carbonIconToReact } from '../utils/carbonIcon.js';
+import Loading from '../components/carbon/Loading.js';
 import cx from 'classnames';
 import React, { KeyboardEvent, PureComponent } from 'react';
 
-import { nodeToText } from '../utils/domUtils';
-import { Avatar } from './Avatar';
+import { nodeToText } from '../utils/domUtils.js';
+import { Avatar } from './Avatar.js';
 import InlineError from '@carbon/ai-chat-components/es/react/inline-error.js';
-import VisuallyHidden from '../components/helpers/VisuallyHidden/VisuallyHidden';
-import { HasAriaAnnouncer, withAriaAnnouncer } from '../hocs/withAriaAnnouncer';
-import { HasServiceManager } from '../hocs/withServiceManager';
-import viewActions from '../state/actions';
-import { chatStore } from '../services/attachChatView';
-import { HasClassName } from '../../types/utilities/HasClassName';
-import HasIntl from '../../types/utilities/HasIntl';
-import { AppState } from '../../types/state/AppState';
+import VisuallyHidden from '../components/helpers/VisuallyHidden/VisuallyHidden.js';
+import {
+  HasAriaAnnouncer,
+  withAriaAnnouncer,
+} from '../hocs/withAriaAnnouncer.js';
+import { HasServiceManager } from '../hocs/withServiceManager.js';
+import viewActions from '../state/actions.js';
+import { chatStore } from '../services/attachChatView.js';
+import { HasClassName } from '../../types/utilities/HasClassName.js';
+import HasIntl from '../../types/utilities/HasIntl.js';
+import { AppState } from '../../types/state/AppState.js';
 import {
   LocalMessageItem,
   MessageErrorState,
-} from '../../types/messaging/LocalMessageItem';
-import type { ChatSDKMessageItem } from '../../types/instance/ChatSDKState';
-import { FileStatusValue } from '../../sdk/utils/constants';
-import { doFocusRef } from '../utils/domUtils';
+} from '../../types/messaging/LocalMessageItem.js';
+import type { ChatSDKMessageItem } from '../../types/instance/ChatSDKState.js';
+import { FileStatusValue } from '../../sdk/utils/constants.js';
+import { doFocusRef } from '../utils/domUtils.js';
 import {
   getRequestFooterSlotName,
   getRequestSenderName,
@@ -53,18 +56,18 @@ import {
   isResponse,
   hasRequestBubbleContent,
   renderAsUserDefinedMessage,
-} from '../../sdk/utils/messageUtils';
-import { getBubbleLayout } from '../utils/messageBubbleLayout';
-import { getMessageFileAttachments } from '../utils/fileAttachments';
-import MessageCustomRequestFooterSlot from './MessageCustomRequestFooterSlot';
-import MessageResponseFooter from './MessageResponseFooter';
-import { MessageFileAttachments } from '../components/helpers/MessageFileAttachments/MessageFileAttachments';
-import { messageHasDisplayableContent } from '../../sdk/utils/streamingUtils';
-import { createDidCatchErrorData } from '../../sdk/utils/miscUtils';
-import { OnErrorData } from '../../types/config/ErrorConfig';
-import { timestampToTimeString } from '../utils/timeUtils';
-import { type ScrollElementIntoViewFunction } from './MessagesComponent';
-import { MessageTypeComponent } from './MessageTypeComponent';
+} from '../../sdk/utils/messageUtils.js';
+import { getBubbleLayout } from '../utils/messageBubbleLayout.js';
+import { getMessageFileAttachments } from '../utils/fileAttachments.js';
+import MessageCustomRequestFooterSlot from './MessageCustomRequestFooterSlot.js';
+import MessageResponseFooter from './MessageResponseFooter.js';
+import { MessageFileAttachments } from '../components/helpers/MessageFileAttachments/MessageFileAttachments.js';
+import { messageHasDisplayableContent } from '../../sdk/utils/streamingUtils.js';
+import { createDidCatchErrorData } from '../../sdk/utils/miscUtils.js';
+import { OnErrorData } from '../../types/config/ErrorConfig.js';
+import { timestampToTimeString } from '../utils/timeUtils.js';
+import { type ScrollElementIntoViewFunction } from './MessagesComponent.js';
+import { MessageTypeComponent } from './MessageTypeComponent.js';
 import {
   GenericItem,
   HumanAgentMessageType,
@@ -77,15 +80,15 @@ import {
   ReasoningSteps as ReasoningStepsData,
   ResponseUserProfile,
   UserType,
-} from '../../types/messaging/Messages';
-import { LanguagePack } from '../../types/config/LanguagePack';
-import { CarbonTheme } from '../../types/config/CarbonTheme';
-import { MarkdownWithDefaults } from '../components/helpers/MarkdownWithDefaults/MarkdownWithDefaults';
+} from '../../types/messaging/Messages.js';
+import { LanguagePack } from '../../types/config/LanguagePack.js';
+import { CarbonTheme } from '../../types/config/CarbonTheme.js';
+import { MarkdownWithDefaults } from '../components/helpers/MarkdownWithDefaults/MarkdownWithDefaults.js';
 import {
   hasReasoningContent,
   resolveReasoningContainerOpen,
   synthesizeReasoningLocalMessageItem,
-} from '../../sdk/utils/reasoningContent';
+} from '../../sdk/utils/reasoningContent.js';
 
 const ChatBot = carbonIconToReact(ChatBot32);
 const CheckmarkFilled = carbonIconToReact(CheckmarkFilled16);

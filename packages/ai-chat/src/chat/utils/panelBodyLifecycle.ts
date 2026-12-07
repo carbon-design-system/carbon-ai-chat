@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { RESPONSE_TYPE_TIMEOUT_MS } from '../../sdk/utils/constants';
+import { RESPONSE_TYPE_TIMEOUT_MS } from '../../sdk/utils/constants.js';
 
 interface HydrationBodyOptions {
   isHydrated: boolean;

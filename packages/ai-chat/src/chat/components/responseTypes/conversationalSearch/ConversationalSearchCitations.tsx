@@ -9,14 +9,14 @@
 
 import React, { useEffect } from 'react';
 import Carousel from '@carbon/ai-chat-components/es/react/carousel.js';
-import { CitationCard } from '../../../components-legacy/responseTypes/util/citations/CitationCard';
-import { useSelector } from '../../../hooks/useSelector';
-import { shallowEqual } from '../../../../sdk/store/appStore';
-import { AppState } from '../../../../types/state/AppState';
+import { CitationCard } from '../../../components-legacy/responseTypes/util/citations/CitationCard.js';
+import { useSelector } from '../../../hooks/useSelector.js';
+import { shallowEqual } from '../../../../sdk/store/appStore.js';
+import { AppState } from '../../../../types/state/AppState.js';
 import {
   ConversationalSearchItemCitation,
   SearchResult,
-} from '../../../../types/messaging/Messages';
+} from '../../../../types/messaging/Messages.js';
 
 interface ConversationalSearchCitationsProps {
   citations: ConversationalSearchItemCitation[];

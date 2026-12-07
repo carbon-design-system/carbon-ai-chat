@@ -12,20 +12,20 @@ import { act, waitFor } from '@testing-library/react';
 import Add16 from '@carbon/icons/es/add--large/16.js';
 import { page, userEvent } from 'vitest/browser';
 
-import { PageObjectId, type InputConfig } from '../../../aiChatEntry';
+import { PageObjectId, type InputConfig } from '../../../aiChatEntry.js';
 import {
   accessibleName,
   byTestId,
   contractSetup,
   deepActiveElement,
   mainPanelText,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 import {
   INPUT_HOSTS,
   mountInputHost,
   resetInputHostPage,
   type InputMount,
-} from '../helpers/browserInput';
+} from '../helpers/browserInput.js';
 
 /**
  * Shown the way a user sees it: rendered, styled visible, and not empty. A

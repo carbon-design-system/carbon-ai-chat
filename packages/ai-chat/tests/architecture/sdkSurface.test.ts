@@ -9,7 +9,7 @@
 
 import path from 'node:path';
 import ts from 'typescript';
-import { surfaceReport } from './helpers/sdkSurface';
+import { surfaceReport } from './helpers/sdkSurface.js';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const entry = path.join(root, 'src/sdk/index.ts');

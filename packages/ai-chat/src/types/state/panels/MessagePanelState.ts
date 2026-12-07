@@ -7,8 +7,8 @@
  *  @license
  */
 
-import { GenericItem } from '../../messaging/Messages';
-import { LocalMessageItem } from '../../messaging/LocalMessageItem';
+import { GenericItem } from '../../messaging/Messages.js';
+import { LocalMessageItem } from '../../messaging/LocalMessageItem.js';
 
 /**
  * The state of the panel surfaced by response types, either with or without user input.

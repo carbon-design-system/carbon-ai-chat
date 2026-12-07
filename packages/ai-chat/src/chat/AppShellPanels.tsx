@@ -16,44 +16,47 @@ import React, {
 } from 'react';
 import { useSyncExternalStore } from 'use-sync-external-store/shim/index.js';
 
-import type { ExtensionHosts } from './services/extensionHosts';
+import type { ExtensionHosts } from './services/extensionHosts.js';
 
-import type { ShellContentState } from './utils/shellLifecycle';
+import type { ShellContentState } from './utils/shellLifecycle.js';
 
 import {
   PanelContentAdapter,
   type PanelContentParts,
-} from './components/panels/PanelContentAdapter';
+} from './components/panels/PanelContentAdapter.js';
 
-import IFramePanel from './components/panels/IFramePanel';
-import ViewSourcePanel from './components/panels/ViewSourcePanel';
-import CatastrophicErrorPanel from './components/panels/CatastrophicErrorPanel';
-import { PanelContentErrorBoundary } from './components/panels/PanelContentErrorBoundary';
+import IFramePanel from './components/panels/IFramePanel.js';
+import ViewSourcePanel from './components/panels/ViewSourcePanel.js';
+import CatastrophicErrorPanel from './components/panels/CatastrophicErrorPanel.js';
+import { PanelContentErrorBoundary } from './components/panels/PanelContentErrorBoundary.js';
 
-import { BodyMessageComponents } from './components/responseTypes/message/BodyMessageComponents';
+import { BodyMessageComponents } from './components/responseTypes/message/BodyMessageComponents.js';
 
-import { FooterButtonComponents } from './components/responseTypes/button/FooterButtonComponents';
+import { FooterButtonComponents } from './components/responseTypes/button/FooterButtonComponents.js';
 
-import { MessageTypeComponent } from './components-legacy/MessageTypeComponent';
+import { MessageTypeComponent } from './components-legacy/MessageTypeComponent.js';
 
-import { MarkdownWithDefaults } from './components/helpers/MarkdownWithDefaults/MarkdownWithDefaults';
+import { MarkdownWithDefaults } from './components/helpers/MarkdownWithDefaults/MarkdownWithDefaults.js';
 
-import WriteableElement from './components/helpers/WriteableElement/WriteableElement';
-import { useSelector } from './hooks/useSelector';
+import WriteableElement from './components/helpers/WriteableElement/WriteableElement.js';
+import { useSelector } from './hooks/useSelector.js';
 
-import { useChatMountStateInstance } from './hooks/useChatMountState';
+import { useChatMountStateInstance } from './hooks/useChatMountState.js';
 
-import type { ButtonItem, MessageResponse } from '../types/messaging/Messages';
+import type {
+  ButtonItem,
+  MessageResponse,
+} from '../types/messaging/Messages.js';
 
-import type { AppState } from '../types/state/AppState';
+import type { AppState } from '../types/state/AppState.js';
 
-import type { OnErrorData } from '../types/config/ErrorConfig';
+import type { OnErrorData } from '../types/config/ErrorConfig.js';
 
-import type { MessageTypeComponentProps } from './components-legacy/MessageTypeComponentProps';
+import type { MessageTypeComponentProps } from './components-legacy/MessageTypeComponentProps.js';
 
-import type { ServiceManager } from '../sdk/services/ServiceManager';
+import type { ServiceManager } from '../sdk/services/ServiceManager.js';
 
-import { viewActions } from './state';
+import { viewActions } from './state/index.js';
 
 const noScroll = () => {};
 const renderMessageComponent = (props: MessageTypeComponentProps) => (

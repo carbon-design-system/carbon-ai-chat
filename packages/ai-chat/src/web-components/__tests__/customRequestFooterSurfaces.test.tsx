@@ -26,18 +26,18 @@ import { act, waitFor } from '@testing-library/react';
 import React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 
-import '../cds-aichat-container';
-import '../cds-aichat-custom-element';
-import { ChatContainer } from '../../react/ChatContainer';
-import { ChatInstance } from '../../types/instance/ChatInstance';
+import '../cds-aichat-container/index.js';
+import '../cds-aichat-custom-element/index.js';
+import { ChatContainer } from '../../react/ChatContainer.js';
+import { ChatInstance } from '../../types/instance/ChatInstance.js';
 import {
   RenderCustomRequestFooter,
   RenderCustomRequestFooterState,
-} from '../../types/component/ChatContainer';
+} from '../../types/component/ChatContainer.js';
 import {
   createBaseConfig,
   createBaseTestProps,
-} from '../../chat/__tests__/helpers/chat';
+} from '../../chat/__tests__/helpers/chat.js';
 
 const FOOTER_SELECTOR = 'div[slot^="request-footer-"]';
 const roots = new Set<Root>();

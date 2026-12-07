@@ -19,8 +19,8 @@ import { page, userEvent } from 'vitest/browser';
 
 import { deepQuerySelector } from '@carbon/ai-chat-components/es/globals/utils/dom-utils.js';
 
-import { MessageResponseTypes } from '../../../types/messaging/Messages';
-import { setupAfterEach, setupBeforeEach } from '../helpers/chat';
+import { MessageResponseTypes } from '../../../types/messaging/Messages.js';
+import { setupAfterEach, setupBeforeEach } from '../helpers/chat.js';
 import {
   type Responder,
   type ScrollChat,
@@ -29,7 +29,7 @@ import {
   sendAndReceive,
   sendResponse,
   streamCarousel,
-} from '../helpers/browserScroll';
+} from '../helpers/browserScroll.js';
 
 interface CarouselFrame {
   cards: number;

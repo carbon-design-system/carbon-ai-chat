@@ -7,15 +7,15 @@
  *  @license
  */
 
-import type { ChatSDKConfig, ChatSDKErrorData } from '../index';
-import { OnErrorType } from '../../types/config/ErrorConfig';
+import type { ChatSDKConfig, ChatSDKErrorData } from '../index.js';
+import { OnErrorType } from '../../types/config/ErrorConfig.js';
 import type {
   ServiceDesk,
   ServiceDeskCallback,
-} from '../../types/config/ServiceDeskConfig';
-import { UserType } from '../../types/messaging/Messages';
-import { MessageState } from '../../types/config/MessagingConfig';
-import { textResponse, withSDK } from './helpers/publicContract';
+} from '../../types/config/ServiceDeskConfig.js';
+import { UserType } from '../../types/messaging/Messages.js';
+import { MessageState } from '../../types/config/MessagingConfig.js';
+import { textResponse, withSDK } from './helpers/publicContract.js';
 
 type Connection = NonNullable<
   NonNullable<ChatSDKConfig['humanAgentState']>['initialState']

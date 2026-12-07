@@ -8,8 +8,8 @@
  */
 
 import { useSyncExternalStoreWithSelector } from 'use-sync-external-store/shim/with-selector.js';
-import type { PublicChatState } from '../../types/instance/PublicChatState';
-import { useServiceManager } from './useServiceManager';
+import type { PublicChatState } from '../../types/instance/PublicChatState.js';
+import { useServiceManager } from './useServiceManager.js';
 
 export function usePublicChatState<Selected>(
   selector: (state: PublicChatState) => Selected,

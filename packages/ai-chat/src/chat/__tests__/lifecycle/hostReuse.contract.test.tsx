@@ -23,8 +23,8 @@ import {
   type ServiceDeskCallback,
   UserType,
   readCarbonChatSession,
-} from '../../../aiChatEntry';
-import { createChatSDK, type ChatSDKHandle } from '../../../sdk/index';
+} from '../../../aiChatEntry.js';
+import { createChatSDK, type ChatSDKHandle } from '../../../sdk/index.js';
 import {
   allByRole,
   contractChat,
@@ -35,7 +35,7 @@ import {
   shownText,
   pause,
   textResponse,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 type Factory = NonNullable<PublicConfig['serviceDeskFactory']>;
 const schedule = globalThis.setTimeout.bind(globalThis);

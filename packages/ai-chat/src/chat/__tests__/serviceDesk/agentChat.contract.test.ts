@@ -26,7 +26,7 @@ import {
   PublicConfig,
   ServiceDeskFactoryParameters,
   ViewType,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   ContractMount,
   DANA,
@@ -48,7 +48,7 @@ import {
   pickFiles,
   recordEvents,
   typeText,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 const humanAgent = (instance: ChatInstance) => instance.getState().humanAgent;
 

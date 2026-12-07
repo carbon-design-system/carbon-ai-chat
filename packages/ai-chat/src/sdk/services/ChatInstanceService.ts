@@ -10,19 +10,19 @@
 import {
   ServiceManager,
   type UserDefinedElementRegistryItem,
-} from './ServiceManager';
-import type { StartConversationOptions } from './haa/HumanAgentService';
-import { VIEW_STATE_ALL_CLOSED } from '../store/reducerUtils';
-import { hasServiceDesk } from '../utils/messageUtils';
-import { agentUpdateIsSuspended } from '../store/humanAgentActions';
-import { AppStateMessages } from '../../types/state/ChatMessagesState';
-import { ViewState, ViewType } from '../../types/instance/apiTypes';
+} from './ServiceManager.js';
+import type { StartConversationOptions } from './haa/HumanAgentService.js';
+import { VIEW_STATE_ALL_CLOSED } from '../store/reducerUtils.js';
+import { hasServiceDesk } from '../utils/messageUtils.js';
+import { agentUpdateIsSuspended } from '../store/humanAgentActions.js';
+import { AppStateMessages } from '../../types/state/ChatMessagesState.js';
+import { ViewState, ViewType } from '../../types/instance/apiTypes.js';
 
-import { LocalMessageItem } from '../../types/messaging/LocalMessageItem';
+import { LocalMessageItem } from '../../types/messaging/LocalMessageItem.js';
 
-import { HistoryItem } from '../../types/messaging/History';
+import { HistoryItem } from '../../types/messaging/History.js';
 
-import { callOnError, consoleError } from '../utils/miscUtils';
+import { callOnError, consoleError } from '../utils/miscUtils.js';
 import {
   GenericItem,
   Message,
@@ -32,21 +32,21 @@ import {
   ResponseUserProfile,
   StreamChunk,
   StructuredData,
-} from '../../types/messaging/Messages';
+} from '../../types/messaging/Messages.js';
 import {
   AddMessageOptions,
   MessageState,
-} from '../../types/config/MessagingConfig';
+} from '../../types/config/MessagingConfig.js';
 import {
   MainWindowCloseReason,
   MainWindowOpenReason,
   MessageSendSource,
   ViewChangeReason,
-} from '../../types/events/eventBusTypes';
-import { SendOptions } from '../../types/instance/ChatInstance';
-import { PublicChatState } from '../../types/instance/PublicChatState';
-import { OnErrorData } from '../../types/config/ErrorConfig';
-import { DeepPartial } from '../../types/utilities/DeepPartial';
+} from '../../types/events/eventBusTypes.js';
+import { SendOptions } from '../../types/instance/ChatInstance.js';
+import { PublicChatState } from '../../types/instance/PublicChatState.js';
+import { OnErrorData } from '../../types/config/ErrorConfig.js';
+import { DeepPartial } from '../../types/utilities/DeepPartial.js';
 import type { JSONContent } from '@tiptap/core';
 
 /**

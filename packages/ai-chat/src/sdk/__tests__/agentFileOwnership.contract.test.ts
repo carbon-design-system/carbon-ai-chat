@@ -7,18 +7,18 @@
  *  @license
  */
 
-import type { ChatSDKConfig } from '../index';
+import type { ChatSDKConfig } from '../index.js';
 import {
   ErrorType,
   type ServiceDesk,
   type ServiceDeskCallback,
-} from '../../types/config/ServiceDeskConfig';
+} from '../../types/config/ServiceDeskConfig.js';
 import {
   UserType,
   type MessageRequest,
   type StructuredData,
-} from '../../types/messaging/Messages';
-import { withSDK } from './helpers/publicContract';
+} from '../../types/messaging/Messages.js';
+import { withSDK } from './helpers/publicContract.js';
 
 const AGENT = {
   id: 'file-agent',

@@ -13,13 +13,13 @@ import {
   ChatContainer,
   type ChatContainerProps,
   type ChatInstance,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   contractSetup,
   deferred,
   pause,
   textResponse,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 /**
  * Longer than the shared announcer's delay before it writes a region, so a

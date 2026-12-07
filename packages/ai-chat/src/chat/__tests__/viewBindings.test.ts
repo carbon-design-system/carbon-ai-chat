@@ -7,20 +7,20 @@
  *  @license
  */
 
-import { isTestPath } from '../../../tests/architecture/helpers/isTestPath';
+import { isTestPath } from '../../../tests/architecture/helpers/isTestPath.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { cleanup } from '@testing-library/react';
 
-import type { ServiceManager } from '../../sdk/services/ServiceManager';
+import type { ServiceManager } from '../../sdk/services/ServiceManager.js';
 
-import { ViewType } from '../../types/state/AppState';
+import { ViewType } from '../../types/state/AppState.js';
 import {
   createBaseConfig,
   renderChatAndGetInstanceWithStore,
   setupAfterEach,
   setupBeforeEach,
-} from './helpers/chat';
+} from './helpers/chat.js';
 
 describe('a mounted chat', () => {
   beforeEach(setupBeforeEach);

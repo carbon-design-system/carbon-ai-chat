@@ -11,7 +11,7 @@ import type { Extension } from '@tiptap/core';
 import {
   getBuildCarbonExtensionsIfLoaded,
   loadBuildCarbonExtensions,
-} from '../components/input/buildExtensionsLoader';
+} from '../components/input/buildExtensionsLoader.js';
 
 type Builder = NonNullable<ReturnType<typeof getBuildCarbonExtensionsIfLoaded>>;
 type NormalizedConfig = Parameters<Builder>[0];

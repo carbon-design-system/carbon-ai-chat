@@ -13,7 +13,7 @@
  * it needs no docs build.
  */
 
-import { SDK_ROOTS, categories, sdkSurface } from './helpers/sdkSurface';
+import { SDK_ROOTS, categories, sdkSurface } from './helpers/sdkSurface.js';
 
 const surface = sdkSurface();
 const names = new Set(surface.map(({ name }) => name));

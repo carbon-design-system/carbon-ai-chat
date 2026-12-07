@@ -15,12 +15,12 @@ import {
   type BusEventCustomFooterSlot,
   type MessageResponse,
   type TextItem,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   contractChat,
   contractSetup,
   mainPanelText,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 describe('public custom footer writeback', () => {
   contractSetup();

@@ -17,31 +17,31 @@ import {
   RESTART_CONVERSATION,
   UPDATE_MESSAGE,
   UPDATE_LOCAL_MESSAGE_ITEM,
-} from './messageActionTypes';
+} from './messageActionTypes.js';
 
-import { DeepPartial } from '../../types/utilities/DeepPartial';
-import type ObjectMap from '../../types/utilities/ObjectMap';
+import { DeepPartial } from '../../types/utilities/DeepPartial.js';
+import type ObjectMap from '../../types/utilities/ObjectMap.js';
 
-import type { MessageWriteOptions } from './messageWriteTypes';
+import type { MessageWriteOptions } from './messageWriteTypes.js';
 
-import { ConversationState } from '../../types/state/ConversationState';
+import { ConversationState } from '../../types/state/ConversationState.js';
 import {
   AppStateMessages,
   ChatMessagesState,
-} from '../../types/state/ChatMessagesState';
-import { FileUpload } from '../../types/config/ServiceDeskConfig';
-import { InputState } from '../../types/state/InputState';
-import { PersistedState } from '../../types/state/PersistedState';
-import type { StructuredData } from '../../types/messaging/Messages';
+} from '../../types/state/ChatMessagesState.js';
+import { FileUpload } from '../../types/config/ServiceDeskConfig.js';
+import { InputState } from '../../types/state/InputState.js';
+import { PersistedState } from '../../types/state/PersistedState.js';
+import type { StructuredData } from '../../types/messaging/Messages.js';
 
-import type { ConversationStatus } from '../../types/instance/PublicChatState';
-import type { ChatSDKErrorData } from '../../types/config/ChatSDKErrorData';
+import type { ConversationStatus } from '../../types/instance/PublicChatState.js';
+import type { ChatSDKErrorData } from '../../types/config/ChatSDKErrorData.js';
 
 import {
   LocalMessageItem,
   LocalMessageUIState,
   MessageErrorState,
-} from '../../types/messaging/LocalMessageItem';
+} from '../../types/messaging/LocalMessageItem.js';
 
 import {
   Message,
@@ -49,7 +49,7 @@ import {
   MessageRequestHistory,
   MessageResponseHistory,
   MessageUIStateInternal,
-} from '../../types/messaging/Messages';
+} from '../../types/messaging/Messages.js';
 
 const CHANGE_STATE = 'CHANGE_STATE';
 const HYDRATE_CHAT = 'HYDRATE_CHAT';
@@ -476,7 +476,7 @@ const actions = {
    * Adds a new pending upload entry to the input state.
    */
   addPendingUpload(
-    upload: import('../../types/state/InputState').PendingUpload,
+    upload: import('../../types/state/InputState.js').PendingUpload,
     isInputToHumanAgent: boolean
   ) {
     return { type: ADD_PENDING_UPLOAD, upload, isInputToHumanAgent };
@@ -487,7 +487,7 @@ const actions = {
    */
   updatePendingUpload(
     uploadId: string,
-    patch: Partial<import('../../types/state/InputState').PendingUpload>,
+    patch: Partial<import('../../types/state/InputState.js').PendingUpload>,
     isInputToHumanAgent: boolean
   ) {
     return {

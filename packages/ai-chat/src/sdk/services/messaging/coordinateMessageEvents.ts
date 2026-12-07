@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { asyncForEach } from '../../utils/lang/arrayUtils';
+import { asyncForEach } from '../../utils/lang/arrayUtils.js';
 import {
   getRequestFooterSlotName,
   hasRequestFooter,
@@ -16,32 +16,32 @@ import {
   isLiveHumanAgentMessage,
   isResponseWithNestedItems,
   renderAsUserDefinedMessage,
-} from '../../utils/messageUtils';
+} from '../../utils/messageUtils.js';
 import {
   captureMessageEvent,
   eventLocalItems,
   watchPayloadEdits,
-} from '../../utils/messageEventOwnership';
+} from '../../utils/messageEventOwnership.js';
 import {
   BusEventType,
   type BusEventUserDefinedResponse,
   type BusEventChunkUserDefinedResponse,
   type BusEventCustomFooterSlot,
   type BusEventCustomRequestFooterSlot,
-} from '../../../types/events/eventBusTypes';
-import type { LocalMessageItem } from '../../../types/messaging/LocalMessageItem';
+} from '../../../types/events/eventBusTypes.js';
+import type { LocalMessageItem } from '../../../types/messaging/LocalMessageItem.js';
 import type {
   GenericItem,
   Message,
   MessageRequest,
   MessageResponse,
   PartialOrCompleteItemChunk,
-} from '../../../types/messaging/Messages';
-import { MessageState } from '../../../types/config/MessagingConfig';
-import type { AppStateMessages } from '../../../types/state/ChatMessagesState';
-import type { DeepPartial } from '../../../types/utilities/DeepPartial';
-import type { ServiceManager } from '../ServiceManager';
-import type { MessagePresentationPort } from './presentationPort';
+} from '../../../types/messaging/Messages.js';
+import { MessageState } from '../../../types/config/MessagingConfig.js';
+import type { AppStateMessages } from '../../../types/state/ChatMessagesState.js';
+import type { DeepPartial } from '../../../types/utilities/DeepPartial.js';
+import type { ServiceManager } from '../ServiceManager.js';
+import type { MessagePresentationPort } from './presentationPort.js';
 
 /**
  * Fires a slot event for one item and warns once per type if a handler edits its payload.

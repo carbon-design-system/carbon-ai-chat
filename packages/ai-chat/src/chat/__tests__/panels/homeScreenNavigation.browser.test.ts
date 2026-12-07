@@ -14,8 +14,8 @@ import {
   BusEventType,
   MessageSendSource,
   PageObjectId,
-} from '../../../aiChatEntry';
-import { byRole, byTestId } from '../helpers/contract';
+} from '../../../aiChatEntry.js';
+import { byRole, byTestId } from '../helpers/contract/index.js';
 import {
   HOSTS,
   FOCUS_WAIT,
@@ -23,7 +23,7 @@ import {
   hasFocus,
   isVisible,
   openChat,
-} from '../helpers/browserFocus';
+} from '../helpers/browserFocus.js';
 
 focusSetup();
 

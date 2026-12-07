@@ -7,10 +7,13 @@
  *  @license
  */
 
-import { ConversationState } from '../../types/state/ConversationState';
-import { HumanAgentDisplayState } from '../../types/state/HumanAgentState';
-import { InputState, PendingUploadStatus } from '../../types/state/InputState';
-import { LanguagePack } from '../../types/config/LanguagePack';
+import { ConversationState } from '../../types/state/ConversationState.js';
+import { HumanAgentDisplayState } from '../../types/state/HumanAgentState.js';
+import {
+  InputState,
+  PendingUploadStatus,
+} from '../../types/state/InputState.js';
+import { LanguagePack } from '../../types/config/LanguagePack.js';
 
 const getAssistantInputState = (
   state: Pick<ConversationState, 'assistantInputState'>

@@ -8,7 +8,7 @@
  */
 
 import type { PromptLineElement } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/index.js';
-import type { InputFunctions } from '../../utils/inputTypes';
+import type { InputFunctions } from '../../utils/inputTypes.js';
 
 type InputImperativeSurface = Pick<
   PromptLineElement,

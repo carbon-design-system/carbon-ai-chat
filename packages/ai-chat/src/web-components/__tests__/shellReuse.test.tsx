@@ -17,28 +17,31 @@ import type { Mock as VitestMock, MockInstance } from 'vitest';
 import React from 'react';
 import { render, waitFor } from '@testing-library/react';
 
-import '../cds-aichat-container';
-import type ChatElement from '../cds-aichat-container/cds-aichat-container';
-import { ChatContainer } from '../../react/ChatContainer';
-import { createChatSDK } from '../../sdk';
-import { chatRegistry } from '../../sdk/createChatSDK';
-import { ServiceManager } from '../../sdk/services/ServiceManager';
-import type { ExtensionHosts } from '../../chat/services/extensionHosts';
-import type { ChatRenderer } from '../shared/react-renderer';
-import { OnErrorType } from '../../types/config/ErrorConfig';
-import type { PublicConfig } from '../../types/config/PublicConfig';
-import type { ChatInstance } from '../../types/instance/ChatInstance';
+import '../cds-aichat-container/index.js';
+import type ChatElement from '../cds-aichat-container/cds-aichat-container.js';
+import { ChatContainer } from '../../react/ChatContainer.js';
+import { createChatSDK } from '../../sdk/index.js';
+import { chatRegistry } from '../../sdk/createChatSDK.js';
+import { ServiceManager } from '../../sdk/services/ServiceManager.js';
+import type { ExtensionHosts } from '../../chat/services/extensionHosts.js';
+import type { ChatRenderer } from '../shared/react-renderer.js';
+import { OnErrorType } from '../../types/config/ErrorConfig.js';
+import type { PublicConfig } from '../../types/config/PublicConfig.js';
+import type { ChatInstance } from '../../types/instance/ChatInstance.js';
 import type {
   ServiceDesk,
   ServiceDeskCallback,
-} from '../../types/config/ServiceDeskConfig';
-import { BusEventType } from '../../types/events/eventBusTypes';
-import { MessageResponseTypes, UserType } from '../../types/messaging/Messages';
+} from '../../types/config/ServiceDeskConfig.js';
+import { BusEventType } from '../../types/events/eventBusTypes.js';
+import {
+  MessageResponseTypes,
+  UserType,
+} from '../../types/messaging/Messages.js';
 import {
   createBaseConfig,
   setupAfterEach,
   setupBeforeEach,
-} from '../../chat/__tests__/helpers/chat';
+} from '../../chat/__tests__/helpers/chat.js';
 
 /** Each mount the stub renderer was asked to draw into, by element. */
 const rendered = new Set<HTMLElement>();

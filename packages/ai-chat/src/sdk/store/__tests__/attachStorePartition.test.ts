@@ -7,9 +7,13 @@
  *  @license
  */
 
-import { attachStorePartition } from '../attachStorePartition';
-import type { PartitionReducer } from '../appStore';
-import { createAppStore, type AppStore, type UnknownAction } from '../appStore';
+import { attachStorePartition } from '../attachStorePartition.js';
+import type { PartitionReducer } from '../appStore.js';
+import {
+  createAppStore,
+  type AppStore,
+  type UnknownAction,
+} from '../appStore.js';
 
 interface ConversationShape {
   count: number;

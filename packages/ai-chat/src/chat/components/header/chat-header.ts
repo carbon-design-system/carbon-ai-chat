@@ -21,26 +21,26 @@ import Menu16 from '@carbon/icons/es/menu/16.js';
 import type { CarbonIcon } from '@carbon/web-components/es/globals/internal/icon-loader-utils.js';
 import type { Action } from '@carbon/ai-chat-components/es/components/aichat-toolbar/aichat-toolbar.js';
 
-import type { AppState } from '../../../types/state/AppState';
+import type { AppState } from '../../../types/state/AppState.js';
 import type {
   HeaderConfig,
   ToolbarAction,
-} from '../../../types/config/HeaderConfig';
-import { WriteableElementName } from '../../../types/instance/WriteableElements';
-import type { BusEventHeaderMenuClick } from '../../../types/events/eventBusTypes';
-import { NativeChatView } from '../shared/NativeChatView';
-import { fireUserEvent } from '../../services/fireUserEvent';
-import { shallowEqual } from '../../../sdk/store/appStore';
-import { humanAgentDisplayStateOf } from '../../../sdk/store/selectors';
-import { isDirectionRTL } from '../../utils/domUtils';
-import { observeWriteableElementPresence } from '../../utils/writeableElementPresence';
+} from '../../../types/config/HeaderConfig.js';
+import { WriteableElementName } from '../../../types/instance/WriteableElements.js';
+import type { BusEventHeaderMenuClick } from '../../../types/events/eventBusTypes.js';
+import { NativeChatView } from '../shared/NativeChatView.js';
+import { fireUserEvent } from '../../services/fireUserEvent.js';
+import { shallowEqual } from '../../../sdk/store/appStore.js';
+import { humanAgentDisplayStateOf } from '../../../sdk/store/selectors.js';
+import { isDirectionRTL } from '../../utils/domUtils.js';
+import { observeWriteableElementPresence } from '../../utils/writeableElementPresence.js';
 import {
   mergeHeaderConfig,
   deriveHeaderActions,
   deriveHeaderNavigation,
   type HeaderProps,
-} from './headerView';
-import { writeableElementsOf } from '../../utils/writeableElements';
+} from './headerView.js';
+import { writeableElementsOf } from '../../utils/writeableElements.js';
 
 type HeaderLanguage = Pick<
   AppState['languagePack'],

@@ -12,8 +12,12 @@ import {
   BusEventType,
   ViewType,
   type BusEventViewPreChange,
-} from '../../../aiChatEntry';
-import { contractChat, contractSetup, deferred } from '../helpers/contract';
+} from '../../../aiChatEntry.js';
+import {
+  contractChat,
+  contractSetup,
+  deferred,
+} from '../helpers/contract/index.js';
 
 async function bounded<T>(work: Promise<T>, label: string): Promise<T> {
   let timer: ReturnType<typeof setTimeout>;

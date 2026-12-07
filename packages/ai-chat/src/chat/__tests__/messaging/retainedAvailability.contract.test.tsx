@@ -13,8 +13,12 @@ import {
   MessageState,
   type MessageResponse,
   type ServiceDesk,
-} from '../../../aiChatEntry';
-import { contractChat, contractSetup, deferred } from '../helpers/contract';
+} from '../../../aiChatEntry.js';
+import {
+  contractChat,
+  contractSetup,
+  deferred,
+} from '../helpers/contract/index.js';
 
 const schedule = globalThis.setTimeout.bind(globalThis);
 const cancel = globalThis.clearTimeout.bind(globalThis);

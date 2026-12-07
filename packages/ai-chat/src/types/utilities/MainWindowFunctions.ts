@@ -7,8 +7,8 @@
  *  @license
  */
 
-import type { HasRequestFocus } from './HasRequestFocus';
-import type { HasDoAutoScroll } from './HasDoAutoScroll';
+import type { HasRequestFocus } from './HasRequestFocus.js';
+import type { HasDoAutoScroll } from './HasDoAutoScroll.js';
 
 /**
  * The focus and scroll functions that the chat shell exposes to services through

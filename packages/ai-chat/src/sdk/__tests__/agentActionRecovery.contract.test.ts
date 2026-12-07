@@ -7,14 +7,14 @@
  *  @license
  */
 
-import type { ChatSDKConfig, ChatSDKHandlers } from '../index';
+import type { ChatSDKConfig, ChatSDKHandlers } from '../index.js';
 import type {
   ServiceDesk,
   ServiceDeskCallback,
-} from '../../types/config/ServiceDeskConfig';
-import { BusEventType } from '../../types/events/eventBusTypes';
-import { UserType } from '../../types/messaging/Messages';
-import { withSDK } from './helpers/publicContract';
+} from '../../types/config/ServiceDeskConfig.js';
+import { BusEventType } from '../../types/events/eventBusTypes.js';
+import { UserType } from '../../types/messaging/Messages.js';
+import { withSDK } from './helpers/publicContract.js';
 
 function gate() {
   let resolve: () => void;

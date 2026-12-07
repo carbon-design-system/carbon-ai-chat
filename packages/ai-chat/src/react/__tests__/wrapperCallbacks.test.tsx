@@ -30,17 +30,17 @@ import React from 'react';
 import { act, render, waitFor } from '@testing-library/react';
 import { deepQuerySelector } from '@carbon/ai-chat-components/es/globals/utils/dom-utils.js';
 
-import '../../web-components/cds-aichat-container';
-import { ChatContainer } from '../ChatContainer';
-import { resolvablePromise } from '../../sdk/utils/resolvablePromise';
-import { PublicConfig } from '../../types/config/PublicConfig';
-import { ChatInstance } from '../../types/instance/ChatInstance';
+import '../../web-components/cds-aichat-container/index.js';
+import { ChatContainer } from '../ChatContainer.js';
+import { resolvablePromise } from '../../sdk/utils/resolvablePromise.js';
+import { PublicConfig } from '../../types/config/PublicConfig.js';
+import { ChatInstance } from '../../types/instance/ChatInstance.js';
 import {
   createBaseConfig,
   mockCustomSendMessage,
   setupAfterEach,
   setupBeforeEach,
-} from '../../chat/__tests__/helpers/chat';
+} from '../../chat/__tests__/helpers/chat.js';
 
 type Callback = (instance: ChatInstance) => Promise<void> | void;
 

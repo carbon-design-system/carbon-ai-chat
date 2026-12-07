@@ -21,7 +21,7 @@ import {
   PanelType,
   PreviewCardItem,
   WorkspaceCustomPanelConfigOptions,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   advance,
   allByRole,
@@ -35,7 +35,7 @@ import {
   pause,
   recordEvents,
   responseOf,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 const WORKSPACE_EVENTS = [
   BusEventType.WORKSPACE_PRE_OPEN,

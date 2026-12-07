@@ -17,8 +17,8 @@
 
 import { page } from 'vitest/browser';
 
-import { MessageResponseTypes } from '../../../types/messaging/Messages';
-import { setupAfterEach, setupBeforeEach } from '../helpers/chat';
+import { MessageResponseTypes } from '../../../types/messaging/Messages.js';
+import { setupAfterEach, setupBeforeEach } from '../helpers/chat.js';
 import {
   MARKDOWN,
   type Responder,
@@ -28,7 +28,7 @@ import {
   sendAndReceive,
   sendResponse,
   streamCarousel,
-} from '../helpers/browserScroll';
+} from '../helpers/browserScroll.js';
 
 interface ScrollFrame {
   offset: number;

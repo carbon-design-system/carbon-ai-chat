@@ -7,14 +7,14 @@
  *  @license
  */
 
-import { createChatSDK } from '..';
-import { MessageState } from '../../types/config/MessagingConfig';
-import type { ChatSDKInstance } from '../../types/instance/ChatSDKInstance';
+import { createChatSDK } from '../index.js';
+import { MessageState } from '../../types/config/MessagingConfig.js';
+import type { ChatSDKInstance } from '../../types/instance/ChatSDKInstance.js';
 import {
   MessageResponseTypes,
   type MessageRequest,
   type MessageResponse,
-} from '../../types/messaging/Messages';
+} from '../../types/messaging/Messages.js';
 
 function reply(request: MessageRequest, text: string): MessageResponse {
   return {

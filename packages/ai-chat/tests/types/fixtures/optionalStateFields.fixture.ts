@@ -21,7 +21,7 @@ import {
   type ChatSDKState,
   type OnErrorData,
   type PublicChatState,
-} from '../../../src/aiChatEntry';
+} from '../../../src/aiChatEntry.js';
 
 export const olderSdkState: ChatSDKState = {
   messages: [],

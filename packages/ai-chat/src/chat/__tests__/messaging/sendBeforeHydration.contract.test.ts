@@ -9,13 +9,13 @@
 
 import { act, waitFor } from '@testing-library/react';
 
-import { BusEventType, MessageRequest } from '../../../aiChatEntry';
+import { BusEventType, MessageRequest } from '../../../aiChatEntry.js';
 import {
   ContractDriver,
   deferred,
   describeShared,
   finishSend,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 /** The text of each message in the list, in list order. */
 const listedTexts = (chat: ContractDriver) =>

@@ -30,7 +30,7 @@ import {
   RenderUserDefinedInputNodeState,
   RenderUserDefinedState,
   WriteableElementName,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   ELEMENT_TAGS,
   addChunk,
@@ -46,7 +46,7 @@ import {
   responseOf,
   textItem,
   userDefinedItem,
-} from '../../../chat/__tests__/helpers/contract';
+} from '../../../chat/__tests__/helpers/contract/index.js';
 
 /** A span with this text, standing in for what a host renders. */
 function span(text: string): HTMLElement {

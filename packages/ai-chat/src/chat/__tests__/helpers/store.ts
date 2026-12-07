@@ -8,30 +8,30 @@
  */
 
 import { act } from '@testing-library/react';
-import type { PublicConfig } from '../../../types/config/PublicConfig';
+import type { PublicConfig } from '../../../types/config/PublicConfig.js';
 import {
   createStoreFromReduction,
   type AppStore,
-} from '../../../sdk/store/appStore';
-import { enableMessageOwnership } from '../../../sdk/store/messageOwnership';
+} from '../../../sdk/store/appStore.js';
+import { enableMessageOwnership } from '../../../sdk/store/messageOwnership.js';
 import type {
   AppState,
   ConversationState,
-} from '../../../types/state/AppState';
-import { reduceWithMessageOwnership } from '../../../sdk/store/reducers';
-import actions from '../../../sdk/store/actions';
+} from '../../../types/state/AppState.js';
+import { reduceWithMessageOwnership } from '../../../sdk/store/reducers.js';
+import actions from '../../../sdk/store/actions.js';
 import isEqual from 'lodash-es/isEqual.js';
 import {
   buildLanguagePack,
   createInitialState,
-} from '../../../sdk/store/doCreateStore';
-import { createDerivedConfig } from '../../utils/appConfig';
-import { viewActions } from '../../state';
-import { reconcileAppConfigReferences } from '../../../sdk/utils/reconcileConfig';
-import { chatStore } from '../../services/attachChatView';
-import { attachStorePartition } from '../../../sdk/store/attachStorePartition';
-import { viewReducer } from '../../state/reducer';
-import { createInitialViewState } from '../../state/initialState';
+} from '../../../sdk/store/doCreateStore.js';
+import { createDerivedConfig } from '../../utils/appConfig.js';
+import { viewActions } from '../../state/index.js';
+import { reconcileAppConfigReferences } from '../../../sdk/utils/reconcileConfig.js';
+import { chatStore } from '../../services/attachChatView.js';
+import { attachStorePartition } from '../../../sdk/store/attachStorePartition.js';
+import { viewReducer } from '../../state/reducer.js';
+import { createInitialViewState } from '../../state/initialState.js';
 
 /**
  * Runs one action through both partitions the way the store does: the

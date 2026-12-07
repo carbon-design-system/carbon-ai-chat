@@ -17,22 +17,22 @@ import React from 'react';
 import { act, render } from '@testing-library/react';
 import { page, type Locator } from 'vitest/browser';
 
-import { ChatContainer } from '../../../react/ChatContainer';
-import type { ChatContainerProps } from '../../../types/component/ChatContainer';
-import type { ChatInstance } from '../../../types/instance/ChatInstance';
-import { CarbonTheme } from '../../../types/config/CarbonTheme';
+import { ChatContainer } from '../../../react/ChatContainer.js';
+import type { ChatContainerProps } from '../../../types/component/ChatContainer.js';
+import type { ChatInstance } from '../../../types/instance/ChatInstance.js';
+import { CarbonTheme } from '../../../types/config/CarbonTheme.js';
 import {
   ButtonItemType,
   MessageResponseTypes,
   type MessageResponse,
-} from '../../../types/messaging/Messages';
-import { PageObjectId } from '../../../testing/PageObjectId';
+} from '../../../types/messaging/Messages.js';
+import { PageObjectId } from '../../../testing/PageObjectId.js';
 import {
   createBaseConfig,
   setupAfterEach,
   setupBeforeEach,
-} from '../helpers/chat';
-import { untilCalled } from '../helpers/waits';
+} from '../helpers/chat.js';
+import { untilCalled } from '../helpers/waits.js';
 
 const THEME_ACTION = 'Inspect the host theme';
 const FIRST_COLOR = 'rgb(18, 52, 86)';

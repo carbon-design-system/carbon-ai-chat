@@ -21,7 +21,7 @@ import {
   renderMap,
   topicParts,
   validateEntries,
-} from '../../docs/typedoc/migrationGuideCore';
+} from '../../docs/typedoc/migrationGuideCore.js';
 
 /** The generated Markdown for one entry: its heading, table, and summary. */
 const header = (built: any) =>

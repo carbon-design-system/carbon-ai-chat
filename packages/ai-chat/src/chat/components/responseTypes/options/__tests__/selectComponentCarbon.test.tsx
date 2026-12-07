@@ -9,13 +9,13 @@
 
 import React from 'react';
 import { render, waitFor } from '@testing-library/react';
-import SelectComponent from '../SelectComponent';
+import SelectComponent from '../SelectComponent.js';
 import {
   makeConfigStore,
   TestChatContext,
-} from '../../../../__tests__/helpers/chat';
+} from '../../../../__tests__/helpers/chat.js';
 
-vi.mock('../../../helpers/TextBlock/TextBlock', () => ({
+vi.mock('../../../helpers/TextBlock/TextBlock.js', () => ({
   TextBlock: ({ title, description }: any) => (
     <>
       <span>{title}</span>

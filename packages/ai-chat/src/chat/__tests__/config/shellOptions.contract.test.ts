@@ -14,7 +14,7 @@ import {
   PageObjectId,
   PublicConfig,
   ViewType,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   allByRole,
   changeView,
@@ -25,7 +25,7 @@ import {
   pause,
   shownText,
   textResponse,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 // @covers config.namespace
 describe('namespace', () => {

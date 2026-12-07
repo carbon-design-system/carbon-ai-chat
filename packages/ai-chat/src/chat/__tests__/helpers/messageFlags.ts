@@ -7,11 +7,11 @@
  *  @license
  */
 
-import type { AppState } from '../../../types/state/AppState';
+import type { AppState } from '../../../types/state/AppState.js';
 import {
   itemIDsByLocalID,
   planStateMessageItems,
-} from '../../../sdk/utils/publicMessageItems';
+} from '../../../sdk/utils/publicMessageItems.js';
 
 /**
  * The view's flags for the item a local item draws, which the view partition

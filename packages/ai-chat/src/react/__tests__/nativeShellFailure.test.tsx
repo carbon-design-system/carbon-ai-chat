@@ -14,16 +14,16 @@
 
 import React from 'react';
 import { act, render, waitFor } from '@testing-library/react';
-import ChatShell from '../../chat/components/shell/ChatShell';
-import { ChatContainer } from '../ChatContainer';
-import { ChatCustomElement } from '../ChatCustomElement';
-import type { ChatContainerProps } from '../../types/component/ChatContainer';
-import type { ChatInstance } from '../../types/instance/ChatInstance';
+import ChatShell from '../../chat/components/shell/ChatShell.js';
+import { ChatContainer } from '../ChatContainer.js';
+import { ChatCustomElement } from '../ChatCustomElement.js';
+import type { ChatContainerProps } from '../../types/component/ChatContainer.js';
+import type { ChatInstance } from '../../types/instance/ChatInstance.js';
 import {
   createBaseConfig,
   setupAfterEach,
   setupBeforeEach,
-} from '../../chat/__tests__/helpers/chat';
+} from '../../chat/__tests__/helpers/chat.js';
 
 async function boot(
   Wrapper: typeof ChatContainer | typeof ChatCustomElement,

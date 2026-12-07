@@ -9,7 +9,7 @@
 
 import { act } from '@testing-library/react';
 
-import { PageObjectId } from '../../../aiChatEntry';
+import { PageObjectId } from '../../../aiChatEntry.js';
 import {
   byTestId,
   contractSetup,
@@ -18,7 +18,7 @@ import {
   inputField,
   openChat,
   pause,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 // @covers instance.requestFocus config.input.isDisabled
 describe('requestFocus with a disabled input', () => {

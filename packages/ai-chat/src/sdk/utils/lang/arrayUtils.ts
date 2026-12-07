@@ -7,7 +7,7 @@
  *  @license
  */
 
-import ObjectMap from '../../../types/utilities/ObjectMap';
+import ObjectMap from '../../../types/utilities/ObjectMap.js';
 
 /**
  * Coerces the given value into an array. If the value is already an array, it is returned as-is. Otherwise it is

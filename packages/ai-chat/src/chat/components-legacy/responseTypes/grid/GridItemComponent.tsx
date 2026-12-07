@@ -9,14 +9,14 @@
 
 import cx from 'classnames';
 import React from 'react';
-import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem';
+import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem.js';
 import {
   GridItem,
   MessageResponse,
   WidthOptions,
-} from '../../../../types/messaging/Messages';
-import { MessageTypeComponentProps } from '../../MessageTypeComponentProps';
-import { GridItemCell } from './GridItemCell';
+} from '../../../../types/messaging/Messages.js';
+import { MessageTypeComponentProps } from '../../MessageTypeComponentProps.js';
+import { GridItemCell } from './GridItemCell.js';
 
 // This regex is for validating a number (1) or pixel value (10px) which are the only valid width values for a column.
 const VALID_COLUMN_WIDTH_REGEX = /^[0-9]*(px)?$/;

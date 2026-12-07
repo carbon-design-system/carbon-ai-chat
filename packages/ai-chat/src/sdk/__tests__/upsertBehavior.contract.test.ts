@@ -7,22 +7,22 @@
  *  @license
  */
 
-import { MessageState } from '../../types/config/MessagingConfig';
+import { MessageState } from '../../types/config/MessagingConfig.js';
 import {
   BusEventType,
   type BusEvent,
   type BusEventPreReceive,
   type BusEventReceive,
   type BusEventUserDefinedResponse,
-} from '../../types/events/eventBusTypes';
-import { MessageResponseTypes } from '../../types/messaging/Messages';
+} from '../../types/events/eventBusTypes.js';
+import { MessageResponseTypes } from '../../types/messaging/Messages.js';
 import {
   storedResponse,
   textResponse,
   texts,
   userDefinedResponse,
   withSDK,
-} from './helpers/publicContract';
+} from './helpers/publicContract.js';
 
 describe('SDK native upsert behavior', () => {
   it('stores a new complete response under its supplied ID', async () => {

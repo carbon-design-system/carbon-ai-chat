@@ -28,18 +28,18 @@ import React, {
 } from 'react';
 import { act, fireEvent, render, waitFor } from '@testing-library/react';
 
-import { ChatContainer } from '../ChatContainer';
-import { ChatInstance } from '../../types/instance/ChatInstance';
-import { RenderUserDefinedResponse } from '../../types/component/ChatContainer';
-import { MessageResponseTypes } from '../../types/messaging/Messages';
-import { resolvablePromise } from '../../sdk/utils/resolvablePromise';
+import { ChatContainer } from '../ChatContainer.js';
+import { ChatInstance } from '../../types/instance/ChatInstance.js';
+import { RenderUserDefinedResponse } from '../../types/component/ChatContainer.js';
+import { MessageResponseTypes } from '../../types/messaging/Messages.js';
+import { resolvablePromise } from '../../sdk/utils/resolvablePromise.js';
 import {
   addUserDefinedResponse,
   createBaseConfig,
   getChatShadowRoot,
   setupAfterEach,
   setupBeforeEach,
-} from '../../chat/__tests__/helpers/chat';
+} from '../../chat/__tests__/helpers/chat.js';
 
 const ThemeContext = createContext('none');
 

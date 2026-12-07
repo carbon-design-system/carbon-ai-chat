@@ -15,7 +15,7 @@ import {
   BusEventType,
   MessageResponse,
   MessageResponseTypes,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   ContractDriver,
   deferred,
@@ -27,7 +27,7 @@ import {
   startSend,
   textItem,
   textResponse,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 /** Calls `addMessage` inside `act` and waits for it to settle. */
 const add = (chat: ContractDriver, message: MessageResponse) =>

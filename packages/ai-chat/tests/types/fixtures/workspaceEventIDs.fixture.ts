@@ -22,7 +22,7 @@ import {
   type BusEventWorkspacePreOpen,
   type MessageResponse,
   type PreviewCardItem,
-} from '../../../src/aiChatEntry';
+} from '../../../src/aiChatEntry.js';
 
 type IsOptional<T, K extends keyof T> =
   object extends Pick<T, K> ? true : false;

@@ -20,21 +20,21 @@ import { act, render, screen, waitFor } from '@testing-library/react';
 import dayjs from 'dayjs';
 import frLocaleData from 'dayjs/locale/fr.js';
 
-import '../cds-aichat-container';
-import { ChatContainer } from '../../react/ChatContainer';
-import { resolvablePromise } from '../../sdk/utils/resolvablePromise';
-import { localeLoaders } from '../../sdk/utils/languageUtils';
-import actions from '../../sdk/store/actions';
-import { useIntl } from '../../chat/hooks/useIntl';
-import { ChatInstance } from '../../types/instance/ChatInstance';
-import { PublicConfig } from '../../types/config/PublicConfig';
+import '../cds-aichat-container/index.js';
+import { ChatContainer } from '../../react/ChatContainer.js';
+import { resolvablePromise } from '../../sdk/utils/resolvablePromise.js';
+import { localeLoaders } from '../../sdk/utils/languageUtils.js';
+import actions from '../../sdk/store/actions.js';
+import { useIntl } from '../../chat/hooks/useIntl.js';
+import { ChatInstance } from '../../types/instance/ChatInstance.js';
+import { PublicConfig } from '../../types/config/PublicConfig.js';
 import {
   addUserDefinedResponse,
   createBaseConfig,
   setupAfterEach,
   setupBeforeEach,
-} from '../../chat/__tests__/helpers/chat';
-import { chatStore } from '../../chat/services/attachChatView';
+} from '../../chat/__tests__/helpers/chat.js';
+import { chatStore } from '../../chat/services/attachChatView.js';
 
 type ContainerElement = HTMLElement & {
   config: PublicConfig;

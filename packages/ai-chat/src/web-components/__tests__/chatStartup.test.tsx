@@ -20,32 +20,32 @@ import { LitElement } from 'lit';
 import * as richRuntimeLoader from '@carbon/ai-chat-components/es/components/aichat-prompt-line/prompt-line-rich-loader.js';
 import frLocaleData from 'dayjs/locale/fr.js';
 
-import '../cds-aichat-container';
-import * as containerModule from '../cds-aichat-container/cds-aichat-container';
-import '../cds-aichat-custom-element';
-import type ChatElement from '../cds-aichat-container/cds-aichat-container';
-import { ChatCustomElement } from '../../react/ChatCustomElement';
-import { chatMountStateContext } from '../shared/chat-mount-state-context';
-import { ChatContainer } from '../../react/ChatContainer';
-import { resolvablePromise } from '../../sdk/utils/resolvablePromise';
-import * as extensionsLoader from '../../chat/components/input/buildExtensionsLoader';
-import * as chatBoot from '../../chat/utils/chatBoot';
-import { localeLoaders } from '../../sdk/utils/languageUtils';
-import type { ChatAppEntryProps } from '../../chat/ChatAppEntry';
-import type { ChatRenderer } from '../shared/react-renderer';
-import { ChatInstance } from '../../types/instance/ChatInstance';
-import { PublicConfig } from '../../types/config/PublicConfig';
+import '../cds-aichat-container/index.js';
+import * as containerModule from '../cds-aichat-container/cds-aichat-container.js';
+import '../cds-aichat-custom-element/index.js';
+import type ChatElement from '../cds-aichat-container/cds-aichat-container.js';
+import { ChatCustomElement } from '../../react/ChatCustomElement.js';
+import { chatMountStateContext } from '../shared/chat-mount-state-context.js';
+import { ChatContainer } from '../../react/ChatContainer.js';
+import { resolvablePromise } from '../../sdk/utils/resolvablePromise.js';
+import * as extensionsLoader from '../../chat/components/input/buildExtensionsLoader.js';
+import * as chatBoot from '../../chat/utils/chatBoot.js';
+import { localeLoaders } from '../../sdk/utils/languageUtils.js';
+import type { ChatAppEntryProps } from '../../chat/ChatAppEntry.js';
+import type { ChatRenderer } from '../shared/react-renderer.js';
+import { ChatInstance } from '../../types/instance/ChatInstance.js';
+import { PublicConfig } from '../../types/config/PublicConfig.js';
 import {
   BusEventType,
   BusEventUserDefinedResponse,
-} from '../../types/events/eventBusTypes';
-import { MessageResponseTypes } from '../../types/messaging/Messages';
+} from '../../types/events/eventBusTypes.js';
+import { MessageResponseTypes } from '../../types/messaging/Messages.js';
 import {
   createBaseConfig,
   setupAfterEach,
   setupBeforeEach,
-} from '../../chat/__tests__/helpers/chat';
-import { chatStore } from '../../chat/services/attachChatView';
+} from '../../chat/__tests__/helpers/chat.js';
+import { chatStore } from '../../chat/services/attachChatView.js';
 
 class StartupServicesProbe extends LitElement {
   services = new ContextConsumer(this, {

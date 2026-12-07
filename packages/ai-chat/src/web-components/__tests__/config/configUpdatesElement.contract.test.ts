@@ -17,7 +17,7 @@
 
 import { act, waitFor } from '@testing-library/react';
 
-import { PageObjectId, PublicConfig } from '../../../aiChatEntry';
+import { PageObjectId, PublicConfig } from '../../../aiChatEntry.js';
 import {
   ELEMENT_TAGS,
   contractSetup,
@@ -31,7 +31,7 @@ import {
   recordEvents,
   startSend,
   textResponse,
-} from '../../../chat/__tests__/helpers/contract';
+} from '../../../chat/__tests__/helpers/contract/index.js';
 
 /** Sets properties on the element the way a host would, inside `act`. */
 async function setProperties(

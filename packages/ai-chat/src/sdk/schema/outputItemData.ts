@@ -7,11 +7,11 @@
  *  @license
  */
 
-import type { LocalMessageItem } from '../../types/messaging/LocalMessageItem';
+import type { LocalMessageItem } from '../../types/messaging/LocalMessageItem.js';
 import type {
   GenericItem,
   MessageResponse,
-} from '../../types/messaging/Messages';
+} from '../../types/messaging/Messages.js';
 
 function outputItemData(
   item: GenericItem,

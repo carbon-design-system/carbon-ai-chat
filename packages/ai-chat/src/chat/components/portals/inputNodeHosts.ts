@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { placeHosts } from '../../utils/placeHosts';
+import { placeHosts } from '../../utils/placeHosts.js';
 
 interface InlineEntry {
   target?: HTMLElement;

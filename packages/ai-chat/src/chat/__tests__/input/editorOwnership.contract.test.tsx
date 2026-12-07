@@ -8,8 +8,11 @@
  */
 
 import { act } from '@testing-library/react';
-import { WriteableElementName, type ChatInstance } from '../../../aiChatEntry';
-import { contractChat, contractSetup } from '../helpers/contract';
+import {
+  WriteableElementName,
+  type ChatInstance,
+} from '../../../aiChatEntry.js';
+import { contractChat, contractSetup } from '../helpers/contract/index.js';
 
 const schedule = globalThis.setTimeout.bind(globalThis);
 const cancel = globalThis.clearTimeout.bind(globalThis);

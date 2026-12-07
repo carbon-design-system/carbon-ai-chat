@@ -12,13 +12,13 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import { act, fireEvent, render, waitFor } from '@testing-library/react';
 import type { JSONContent } from '@tiptap/core';
 import type { PromptLineElement } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/index.js';
-import type ChatInput from '../components/input/ChatInput';
-import { chatStore } from '../services/attachChatView';
-import { ChatContainer } from '../../react/ChatContainer';
-import type { PublicConfig } from '../../types/config/PublicConfig';
-import type { ChatInstance } from '../../types/instance/ChatInstance';
-import type { CustomListProps } from '../../types/config/InputConfig';
-import { MessageSendSource } from '../../types/events/eventBusTypes';
+import type ChatInput from '../components/input/ChatInput.js';
+import { chatStore } from '../services/attachChatView.js';
+import { ChatContainer } from '../../react/ChatContainer.js';
+import type { PublicConfig } from '../../types/config/PublicConfig.js';
+import type { ChatInstance } from '../../types/instance/ChatInstance.js';
+import type { CustomListProps } from '../../types/config/InputConfig.js';
+import { MessageSendSource } from '../../types/events/eventBusTypes.js';
 import {
   applyConfigChange,
   createBaseConfig,
@@ -27,7 +27,7 @@ import {
   renderChatAndGetInstanceWithStore,
   setupAfterEach,
   setupBeforeEach,
-} from './helpers/chat';
+} from './helpers/chat.js';
 
 const ConsumerContext = createContext('missing consumer context');
 

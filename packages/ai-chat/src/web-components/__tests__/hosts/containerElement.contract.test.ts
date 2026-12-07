@@ -25,7 +25,7 @@ import {
   MessageResponseTypes,
   PageObjectId,
   ViewType,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   allByRole,
   changeView,
@@ -37,7 +37,7 @@ import {
   pause,
   responseOf,
   textItem,
-} from '../../../chat/__tests__/helpers/contract';
+} from '../../../chat/__tests__/helpers/contract/index.js';
 
 /** A plugin that renders inline code as a link to it. */
 function codeAsLink(md: {

@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { nodeToText } from '../domUtils';
+import { nodeToText } from '../domUtils.js';
 
 describe('nodeToText', () => {
   describe('text extraction', () => {

@@ -7,19 +7,19 @@
  *  @license
  */
 
-import type { ChatSDKHandlers } from '../index';
-import { MessageState } from '../../types/config/MessagingConfig';
+import type { ChatSDKHandlers } from '../index.js';
+import { MessageState } from '../../types/config/MessagingConfig.js';
 import {
   BusEventType,
   type BusEventPreReceive,
   type BusEventReceive,
   type BusEventUserDefinedResponse,
-} from '../../types/events/eventBusTypes';
+} from '../../types/events/eventBusTypes.js';
 import {
   MessageResponseTypes,
   type MessageResponse,
-} from '../../types/messaging/Messages';
-import { textResponse, withSDK } from './helpers/publicContract';
+} from '../../types/messaging/Messages.js';
+import { textResponse, withSDK } from './helpers/publicContract.js';
 
 function gate() {
   let resolve: () => void;

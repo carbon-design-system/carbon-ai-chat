@@ -7,14 +7,14 @@
  *  @license
  */
 
-import { HistoryWorkflow } from '../HistoryWorkflow';
+import { HistoryWorkflow } from '../HistoryWorkflow.js';
 
-import type { ServiceManager } from '../../ServiceManager';
+import type { ServiceManager } from '../../ServiceManager.js';
 
-import type { LoadedHistory } from '../../../schema/historyToMessages';
-import type { AppStateMessages } from '../../../../types/state/AppState';
-import { MessageResponseTypes } from '../../../../types/messaging/Messages';
-import { resolvablePromise } from '../../../utils/resolvablePromise';
+import type { LoadedHistory } from '../../../schema/historyToMessages.js';
+import type { AppStateMessages } from '../../../../types/state/AppState.js';
+import { MessageResponseTypes } from '../../../../types/messaging/Messages.js';
+import { resolvablePromise } from '../../../utils/resolvablePromise.js';
 
 function messages(): AppStateMessages {
   return {

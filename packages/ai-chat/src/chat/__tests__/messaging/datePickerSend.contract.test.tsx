@@ -15,7 +15,7 @@ import {
   BusEventType,
   MessageResponseTypes,
   MessageSendSource,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   byRole,
   click,
@@ -24,7 +24,7 @@ import {
   fakeBackend,
   recordEvents,
   responseOf,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 describe('public date-picker send', () => {
   contractSetup();

@@ -33,7 +33,7 @@ import {
   type ServiceDesk,
   type ServiceDeskFactoryParameters,
   type ServiceDeskPublicConfig,
-} from '../../../src/serverEntry';
+} from '../../../src/serverEntry.js';
 
 declare const serviceDesk: ServiceDesk;
 

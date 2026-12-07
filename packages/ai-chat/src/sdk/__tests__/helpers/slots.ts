@@ -7,8 +7,8 @@
  *  @license
  */
 
-import type { ServiceManager } from '../../services/ServiceManager';
-import { slotSource, type SlotSource } from '../../services/slotTracking';
+import type { ServiceManager } from '../../services/ServiceManager.js';
+import { slotSource, type SlotSource } from '../../services/slotTracking.js';
 
 /**
  * A slot source for an `ExtensionHosts` built outside a chat: the tracking

@@ -8,15 +8,15 @@
  */
 
 import { act } from '@testing-library/react';
-import { BusEventType } from '../../types/events/eventBusTypes';
-import { MessageRequest } from '../../types/messaging/Messages';
+import { BusEventType } from '../../types/events/eventBusTypes.js';
+import { MessageRequest } from '../../types/messaging/Messages.js';
 import {
   createBaseConfig,
   bootChat,
   shutdownBootedChats,
   setupBeforeEach,
   setupAfterEach,
-} from './helpers/chat';
+} from './helpers/chat.js';
 
 describe('existing host ownership contracts', () => {
   beforeEach(setupBeforeEach);

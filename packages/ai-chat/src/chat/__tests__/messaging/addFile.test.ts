@@ -14,22 +14,22 @@
 
 import { waitFor } from '@testing-library/react';
 
-import { resolvablePromise } from '../../../sdk/utils/resolvablePromise';
-import type { PublicConfig } from '../../../types/config/PublicConfig';
-import type { UploadConfig } from '../../../types/config/UploadConfig';
-import type { ChatInstance } from '../../../types/instance/ChatInstance';
-import { ViewType } from '../../../types/instance/apiTypes';
+import { resolvablePromise } from '../../../sdk/utils/resolvablePromise.js';
+import type { PublicConfig } from '../../../types/config/PublicConfig.js';
+import type { UploadConfig } from '../../../types/config/UploadConfig.js';
+import type { ChatInstance } from '../../../types/instance/ChatInstance.js';
+import { ViewType } from '../../../types/instance/apiTypes.js';
 import type {
   MessageRequest,
   StructuredData,
-} from '../../../types/messaging/Messages';
+} from '../../../types/messaging/Messages.js';
 import {
   createBaseConfig,
   bootChat,
   shutdownBootedChats,
   setupAfterEach,
   setupBeforeEach,
-} from '../helpers/chat';
+} from '../helpers/chat.js';
 
 /** An `onFileUpload` whose uploads each wait for the test to settle them. */
 function uploader() {

@@ -20,29 +20,32 @@ import { createPortal } from 'react-dom';
 import { transformReactIconToCarbonIcon } from '@carbon/ai-chat-components/es/react/utils/iconTransform.js';
 import NativeChatShell, {
   type ShellLayoutTargets,
-} from './components/shell/ChatShell';
-import type { ShellContentState, ShellOptions } from './utils/shellLifecycle';
-import type { PanelContentParts } from './components/panels/PanelContentAdapter';
-import { useNativeInputConfig } from './hooks/useNativeInputConfig';
-import { useWriteableElementPresence } from './hooks/useWriteableElementPresence';
-import { useChatMountStateInstance } from './hooks/useChatMountState';
-import { useIntl } from './hooks/useIntl';
-import { useSelector } from './hooks/useSelector';
-import { selectLoadedLocale } from '../sdk/store/selectors';
-import { useAppShellPanels } from './AppShellPanels';
-import AppShellErrorBoundary from './AppShellErrorBoundary';
+} from './components/shell/ChatShell.js';
+import type {
+  ShellContentState,
+  ShellOptions,
+} from './utils/shellLifecycle.js';
+import type { PanelContentParts } from './components/panels/PanelContentAdapter.js';
+import { useNativeInputConfig } from './hooks/useNativeInputConfig.js';
+import { useWriteableElementPresence } from './hooks/useWriteableElementPresence.js';
+import { useChatMountStateInstance } from './hooks/useChatMountState.js';
+import { useIntl } from './hooks/useIntl.js';
+import { useSelector } from './hooks/useSelector.js';
+import { selectLoadedLocale } from '../sdk/store/selectors.js';
+import { useAppShellPanels } from './AppShellPanels.js';
+import AppShellErrorBoundary from './AppShellErrorBoundary.js';
 import MessagesComponent, {
   type MessagesComponentClass,
-} from './components-legacy/MessagesComponent';
-import { createDidCatchErrorData } from '../sdk/utils/miscUtils';
-import { useDrawnMessageItems } from './hooks/useDrawnMessageItems';
-import { usePublicChatState } from './hooks/usePublicChatState';
-import { topLevelMessageItems } from './utils/drawnMessageItems';
-import type { AppState } from '../types/state/AppState';
-import type { ExtensionHosts } from './services/extensionHosts';
-import type { HasServiceManager } from './hocs/withServiceManager';
-import { WriteableElementName } from '../types/instance/WriteableElements';
-import { writeableElementsOf } from './utils/writeableElements';
+} from './components-legacy/MessagesComponent.js';
+import { createDidCatchErrorData } from '../sdk/utils/miscUtils.js';
+import { useDrawnMessageItems } from './hooks/useDrawnMessageItems.js';
+import { usePublicChatState } from './hooks/usePublicChatState.js';
+import { topLevelMessageItems } from './utils/drawnMessageItems.js';
+import type { AppState } from '../types/state/AppState.js';
+import type { ExtensionHosts } from './services/extensionHosts.js';
+import type { HasServiceManager } from './hocs/withServiceManager.js';
+import { WriteableElementName } from '../types/instance/WriteableElements.js';
+import { writeableElementsOf } from './utils/writeableElements.js';
 
 const nativeShellEvents = {};
 

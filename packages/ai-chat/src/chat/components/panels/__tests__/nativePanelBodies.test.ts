@@ -17,33 +17,33 @@ import { ContextProvider } from '@lit/context';
 
 import { LitElement, nothing } from 'lit';
 
-import HydrationBody from '../native/HydrationBody';
-import IFrameBody from '../native/IFrameBody';
-import IFramePanel from '../IFramePanel';
-import { IFrameComponent } from '../../../components-legacy/responseTypes/iframe/IFrameComponent';
+import HydrationBody from '../native/HydrationBody.js';
+import IFrameBody from '../native/IFrameBody.js';
+import IFramePanel from '../IFramePanel.js';
+import { IFrameComponent } from '../../../components-legacy/responseTypes/iframe/IFrameComponent.js';
 
-import type { PanelBodyContentReadyEvent } from '../native/panelBodyContent';
+import type { PanelBodyContentReadyEvent } from '../native/panelBodyContent.js';
 
-import { chatMountStateContext } from '../../../../web-components/shared/chat-mount-state-context';
+import { chatMountStateContext } from '../../../../web-components/shared/chat-mount-state-context.js';
 
-import { ChatContext } from '../../../contexts/ChatContext';
+import { ChatContext } from '../../../contexts/ChatContext.js';
 
-import { ChatMountState } from '../../../services/chatMountState';
+import { ChatMountState } from '../../../services/chatMountState.js';
 
-import type { ServiceManager } from '../../../../sdk/services/ServiceManager';
+import type { ServiceManager } from '../../../../sdk/services/ServiceManager.js';
 
-import { NamespaceService } from '../../../../sdk/services/NamespaceService';
+import { NamespaceService } from '../../../../sdk/services/NamespaceService.js';
 
-import { createIntl } from '../../../../sdk/utils/i18n';
+import { createIntl } from '../../../../sdk/utils/i18n.js';
 
 import {
   applyConfigChange,
   makeConfigStore,
   setupAfterEach,
   setupBeforeEach,
-} from '../../../__tests__/helpers/chat';
+} from '../../../__tests__/helpers/chat.js';
 
-import { viewActions } from '../../../state';
+import { viewActions } from '../../../state/index.js';
 
 class PanelBodyProvider extends LitElement {
   readonly provider = new ContextProvider(this, {

@@ -11,7 +11,7 @@ import { act, waitFor } from '@testing-library/react';
 import {
   MessageResponseTypes,
   type MessageResponse,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   allByRole,
   byRole,
@@ -19,7 +19,7 @@ import {
   contractChat,
   contractSetup,
   shownText,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 describe('public citation links', () => {
   contractSetup();

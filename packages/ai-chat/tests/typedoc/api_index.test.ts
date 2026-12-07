@@ -46,9 +46,9 @@ vi.mock('typedoc', () => {
   return { ReflectionKind, Comment };
 });
 
-import { extractRecords } from '../../docs/typedoc/apiIndexCore';
-import { serializeJsonIndex } from '../../docs/typedoc/apiIndexJson';
-import { serializeMarkdown } from '../../docs/typedoc/apiIndexMarkdown';
+import { extractRecords } from '../../docs/typedoc/apiIndexCore.js';
+import { serializeJsonIndex } from '../../docs/typedoc/apiIndexJson.js';
+import { serializeMarkdown } from '../../docs/typedoc/apiIndexMarkdown.js';
 
 const K = {
   Module: 0x2,

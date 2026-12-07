@@ -8,7 +8,7 @@
  */
 
 import { act, waitFor } from '@testing-library/react';
-import { PageObjectId, PanelType } from '../../../aiChatEntry';
+import { PageObjectId, PanelType } from '../../../aiChatEntry.js';
 import {
   allByRole,
   byRole,
@@ -17,7 +17,7 @@ import {
   contractSetup,
   getByTestId,
   isHidden,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 describe('public panel requested before first render', () => {
   contractSetup();

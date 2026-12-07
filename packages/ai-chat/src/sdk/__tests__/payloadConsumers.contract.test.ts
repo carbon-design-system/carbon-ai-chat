@@ -7,13 +7,13 @@
  *  @license
  */
 
-import type { ChatSDKHandlers } from '../index';
-import { MessageState } from '../../types/config/MessagingConfig';
+import type { ChatSDKHandlers } from '../index.js';
+import { MessageState } from '../../types/config/MessagingConfig.js';
 import {
   BusEventType,
   type BusEventUserDefinedResponse,
   type BusEventPreSend,
-} from '../../types/events/eventBusTypes';
+} from '../../types/events/eventBusTypes.js';
 import {
   MessageInputType,
   MessageResponseTypes,
@@ -21,8 +21,8 @@ import {
   type MessageInput,
   type MessageRequest,
   type MessageResponse,
-} from '../../types/messaging/Messages';
-import { texts, withSDK } from './helpers/publicContract';
+} from '../../types/messaging/Messages.js';
+import { texts, withSDK } from './helpers/publicContract.js';
 
 describe('SDK supported payload consumers', () => {
   it('delivers a host widget class without constructing it before its consumer does', async () => {

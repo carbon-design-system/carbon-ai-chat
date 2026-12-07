@@ -13,13 +13,13 @@ import {
   ChatContainer,
   type ChatContainerProps,
   type ChatInstance,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   contractSetup,
   deferred,
   fakeBackend,
   pause,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 const schedule = globalThis.setTimeout.bind(globalThis);
 const cancel = globalThis.clearTimeout.bind(globalThis);

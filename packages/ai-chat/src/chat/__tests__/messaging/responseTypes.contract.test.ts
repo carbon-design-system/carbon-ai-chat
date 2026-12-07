@@ -21,7 +21,7 @@ import {
   MessageState,
   OnErrorType,
   PageObjectId,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   advance,
   byTestId,
@@ -32,7 +32,7 @@ import {
   recordEvents,
   responseOf,
   slotted,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 /** A user_defined item, nested inside the container types below. */
 const nestedUserDefined = (name: string): GenericItem =>

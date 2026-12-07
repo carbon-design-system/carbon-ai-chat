@@ -8,22 +8,22 @@
  */
 
 import ArrowRight16 from '@carbon/icons/es/arrow--right/16.js';
-import { carbonIconToReact } from '../../../utils/carbonIcon';
-import { getButtonIconProps } from '../../../utils/buttonIconProps';
+import { carbonIconToReact } from '../../../utils/carbonIcon.js';
+import { getButtonIconProps } from '../../../utils/buttonIconProps.js';
 import React, { useCallback } from 'react';
-import { useSelector } from '../../../hooks/useSelector';
+import { useSelector } from '../../../hooks/useSelector.js';
 
-import { useServiceManager } from '../../../hooks/useServiceManager';
+import { useServiceManager } from '../../../hooks/useServiceManager.js';
 
-import { selectInputIsReadonly } from '../../../../sdk/store/selectors';
+import { selectInputIsReadonly } from '../../../../sdk/store/selectors.js';
 
-import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem';
+import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem.js';
 
-import { ButtonItem } from '../../../../types/messaging/Messages';
+import { ButtonItem } from '../../../../types/messaging/Messages.js';
 
-import { BaseButtonItemComponent } from './BaseButtonItemComponent';
+import { BaseButtonItemComponent } from './BaseButtonItemComponent.js';
 
-import { viewActions } from '../../../state';
+import { viewActions } from '../../../state/index.js';
 
 interface ButtonItemShowPanelComponentProps {
   localMessageItem: LocalMessageItem<ButtonItem>;

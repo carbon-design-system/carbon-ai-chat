@@ -11,7 +11,7 @@ import { act, waitFor } from '@testing-library/react';
 import {
   MessageResponseTypes,
   type MessageResponse,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   allByRole,
   byRole,
@@ -21,7 +21,7 @@ import {
   isHidden,
   mainPanelText,
   shownText,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 const TOGGLE = 'Show owned highlight sources';
 const NEXT = 'Owned next source';

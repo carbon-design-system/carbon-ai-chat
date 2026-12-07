@@ -9,10 +9,10 @@
 
 import React from 'react';
 import { createComponent } from '@lit/react';
-import ChatInput from '../../ChatInput';
-import { useNativeInputConfig } from '../../../../hooks/useNativeInputConfig';
-import type { AutocompleteContent } from '../../../../services/autocompleteContent';
-import type { InputProps } from '../../../../utils/inputTypes';
+import ChatInput from '../../ChatInput.js';
+import { useNativeInputConfig } from '../../../../hooks/useNativeInputConfig.js';
+import type { AutocompleteContent } from '../../../../services/autocompleteContent.js';
+import type { InputProps } from '../../../../utils/inputTypes.js';
 
 const NativeInput = createComponent({
   tagName: 'cds-aichat-chat-input',

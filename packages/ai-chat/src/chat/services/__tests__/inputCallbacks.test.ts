@@ -7,10 +7,10 @@
  *  @license
  */
 
-import { InputCallbacks } from '../inputCallbacks';
+import { InputCallbacks } from '../inputCallbacks.js';
 
-import type { ServiceManager } from '../../../sdk/services/ServiceManager';
-import { BusEventType } from '../../../types/events/eventBusTypes';
+import type { ServiceManager } from '../../../sdk/services/ServiceManager.js';
+import { BusEventType } from '../../../types/events/eventBusTypes.js';
 
 function setup() {
   const state = {

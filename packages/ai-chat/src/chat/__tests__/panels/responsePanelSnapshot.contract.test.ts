@@ -16,7 +16,7 @@ import {
   GenericItem,
   MessageResponseTypes,
   MessageState,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   byRole,
   click,
@@ -25,7 +25,7 @@ import {
   pause,
   responseOf,
   shownText,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 const TITLE = 'Snapshot panel';
 const LABEL = 'Open snapshot panel';

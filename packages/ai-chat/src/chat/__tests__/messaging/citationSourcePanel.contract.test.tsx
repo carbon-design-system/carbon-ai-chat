@@ -8,7 +8,7 @@
  */
 
 import { act, waitFor } from '@testing-library/react';
-import { MessageResponseTypes } from '../../../aiChatEntry';
+import { MessageResponseTypes } from '../../../aiChatEntry.js';
 import {
   allByRole,
   byRole,
@@ -17,7 +17,7 @@ import {
   contractSetup,
   responseOf,
   shownText,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 describe('public citation source panel', () => {
   contractSetup();

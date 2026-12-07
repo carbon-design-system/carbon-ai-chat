@@ -14,7 +14,7 @@ import {
   type ChatInstance,
   type PublicConfig,
   ViewType,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   type ContractElementTag,
   ELEMENT_TAGS,
@@ -27,7 +27,7 @@ import {
   inputField,
   mainPanelText,
   textResponse,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 type HostName = 'ChatContainer' | ContractElementTag;
 

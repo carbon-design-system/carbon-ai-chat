@@ -12,8 +12,8 @@
 import React from 'react';
 import { render } from '@testing-library/react';
 
-import { MessageFileAttachments } from '../MessageFileAttachments';
-import type { MessageFileAttachment } from '../../../../utils/fileAttachments';
+import { MessageFileAttachments } from '../MessageFileAttachments.js';
+import type { MessageFileAttachment } from '../../../../utils/fileAttachments.js';
 
 const ATTACHMENTS: MessageFileAttachment[] = [
   { id: 'a', name: 'report.pdf', mimeType: 'application/pdf' },

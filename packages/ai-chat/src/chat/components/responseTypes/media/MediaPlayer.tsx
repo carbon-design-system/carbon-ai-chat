@@ -12,13 +12,13 @@ import { AudioPlayer } from '@carbon/ai-chat-components/es/react/audio-player.js
 import { Transcript } from '@carbon/ai-chat-components/es/react/transcript.js';
 import React from 'react';
 
-import { useSelector } from '../../../hooks/useSelector';
-import { shallowEqual } from '../../../../sdk/store/appStore';
-import { VideoComponentConfig } from './VideoComponent';
-import { MessageResponseTypes } from '../../../../types/messaging/Messages';
-import { AppState } from '../../../../types/state/AppState';
+import { useSelector } from '../../../hooks/useSelector.js';
+import { shallowEqual } from '../../../../sdk/store/appStore.js';
+import { VideoComponentConfig } from './VideoComponent.js';
+import { MessageResponseTypes } from '../../../../types/messaging/Messages.js';
+import { AppState } from '../../../../types/state/AppState.js';
 import Card from '@carbon/ai-chat-components/es/react/card.js';
-import { TextBlock } from '../../helpers/TextBlock/TextBlock';
+import { TextBlock } from '../../helpers/TextBlock/TextBlock.js';
 
 /**
  * The parent interface for the different media player types (audio, video) which holds the common properties between

@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { IncomingWriteState } from './state/IncomingWriteState';
+import { IncomingWriteState } from './state/IncomingWriteState.js';
 
 const noop = () => {
   /* intentionally empty */

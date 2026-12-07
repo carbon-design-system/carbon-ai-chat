@@ -19,7 +19,7 @@ import {
   type ChatInstance,
   type MessageRequest,
   type RenderUserDefinedInputNodeState,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   ELEMENT_TAGS,
   allByRole,
@@ -34,7 +34,7 @@ import {
   isShownWithin,
   openElement,
   type ContractElementTag,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 const schedule = globalThis.setTimeout.bind(globalThis);
 const cancel = globalThis.clearTimeout.bind(globalThis);

@@ -8,8 +8,8 @@
  */
 
 import type { Mock as VitestMock } from 'vitest';
-import { createChatRegistry, DEFAULT_RELEASE_GRACE_MS } from '../registry';
-import { resolvablePromise } from '../utils/resolvablePromise';
+import { createChatRegistry, DEFAULT_RELEASE_GRACE_MS } from '../registry.js';
+import { resolvablePromise } from '../utils/resolvablePromise.js';
 
 interface FakeChat {
   id: number;

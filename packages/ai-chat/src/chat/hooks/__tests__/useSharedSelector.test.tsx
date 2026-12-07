@@ -11,10 +11,10 @@ import React, { useState } from 'react';
 import { flushSync } from 'react-dom';
 import { act, render } from '@testing-library/react';
 
-import { createAppStore, shallowEqual } from '../../../sdk/store/appStore';
-import { useSharedSelector } from '../useSharedSelector';
-import { TestChatContext } from '../../__tests__/helpers/context';
-import { setupAfterEach } from '../../__tests__/helpers/chat';
+import { createAppStore, shallowEqual } from '../../../sdk/store/appStore.js';
+import { useSharedSelector } from '../useSharedSelector.js';
+import { TestChatContext } from '../../__tests__/helpers/context.js';
+import { setupAfterEach } from '../../__tests__/helpers/chat.js';
 
 afterEach(setupAfterEach);
 

@@ -7,22 +7,22 @@
  *  @license
  */
 
-import type { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem';
-import type { DeepPartial } from '../../../../types/utilities/DeepPartial';
+import type { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem.js';
+import type { DeepPartial } from '../../../../types/utilities/DeepPartial.js';
 import type {
   GenericItem,
   Message,
   MessageRequest,
   MessageResponse,
   PartialOrCompleteItemChunk,
-} from '../../../../types/messaging/Messages';
-import type { AppStateMessages } from '../../../../types/state/ChatMessagesState';
-import type { MessageState } from '../../../../types/config/MessagingConfig';
+} from '../../../../types/messaging/Messages.js';
+import type { AppStateMessages } from '../../../../types/state/ChatMessagesState.js';
+import type { MessageState } from '../../../../types/config/MessagingConfig.js';
 import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
 import type {
   ServiceManager,
   UserDefinedElementRegistryItem,
-} from '../../ServiceManager';
+} from '../../ServiceManager.js';
 
 class SlotEventService {
   private serviceManager: ServiceManager;

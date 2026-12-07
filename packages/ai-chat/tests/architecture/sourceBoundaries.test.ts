@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { isTestPath } from './helpers/isTestPath';
+import { isTestPath } from './helpers/isTestPath.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
@@ -19,7 +19,7 @@ import {
   folderViolations,
   frameworkViolations,
   typeReferences,
-} from './helpers/sourceBoundaries';
+} from './helpers/sourceBoundaries.js';
 
 const root = path.resolve(import.meta.dirname, '../..');
 

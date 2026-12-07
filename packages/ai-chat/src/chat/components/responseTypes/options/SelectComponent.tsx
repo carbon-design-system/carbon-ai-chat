@@ -7,26 +7,26 @@
  *  @license
  */
 
-import { Dropdown, DropdownItem } from '../../../components/carbon/Dropdown';
+import { Dropdown, DropdownItem } from '../../../components/carbon/Dropdown.js';
 import cx from 'classnames';
 import React, { useEffect, useRef, useState } from 'react';
 
-import { HasServiceManager } from '../../../hocs/withServiceManager';
-import { useCounter } from '../../../hooks/useCounter';
-import { useSelector } from '../../../hooks/useSelector';
-import { shallowEqual } from '../../../../sdk/store/appStore';
-import { AppState } from '../../../../types/state/AppState';
-import { doScrollElementIntoView } from '../../../utils/domUtils';
+import { HasServiceManager } from '../../../hocs/withServiceManager.js';
+import { useCounter } from '../../../hooks/useCounter.js';
+import { useSelector } from '../../../hooks/useSelector.js';
+import { shallowEqual } from '../../../../sdk/store/appStore.js';
+import { AppState } from '../../../../types/state/AppState.js';
+import { doScrollElementIntoView } from '../../../utils/domUtils.js';
 import {
   MessageRequest,
   SingleOption,
-} from '../../../../types/messaging/Messages';
+} from '../../../../types/messaging/Messages.js';
 import { DROPDOWN_SIZE } from '@carbon/web-components/es/components/dropdown/defs.js';
-import { TextBlock } from '../../../components/helpers/TextBlock/TextBlock';
+import { TextBlock } from '../../../components/helpers/TextBlock/TextBlock.js';
 import {
   findSelectedChoiceIndex,
   resolveChoiceText,
-} from '../../../../sdk/utils/messageUtils';
+} from '../../../../sdk/utils/messageUtils.js';
 
 interface OnChangeData<ItemType> {
   selectedItem: ItemType | null;

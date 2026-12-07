@@ -11,9 +11,9 @@ import {
   mountAriaAnnouncer,
   type AriaAnnouncerHandle,
 } from '@carbon/ai-chat-components/es/globals/utils/aria-announcer-manager.js';
-import type { AnnounceMessage } from '../../types/state/AnnounceMessage';
-import type { IntlShape } from '../../sdk/utils/i18n';
-import { nodeToText } from '../utils/domUtils';
+import type { AnnounceMessage } from '../../types/state/AnnounceMessage.js';
+import type { IntlShape } from '../../sdk/utils/i18n.js';
+import { nodeToText } from '../utils/domUtils.js';
 
 type AriaAnnouncerFunctionType = (
   value: Node | AnnounceMessage | string

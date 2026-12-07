@@ -17,17 +17,17 @@ import {
   setupBeforeEach,
   setupAfterEach,
   cannotDrawOf,
-} from './helpers/chat';
+} from './helpers/chat.js';
 import {
   MessageResponse,
   MessageResponseTypes,
-} from '../../types/messaging/Messages';
-import { OnErrorType } from '../../types/config/ErrorConfig';
-import { MessageState } from '../../types/config/MessagingConfig';
-import { ChatInstance } from '../../types/instance/ChatInstance';
-import { MessageClass } from '../components-legacy/MessageComponent';
+} from '../../types/messaging/Messages.js';
+import { OnErrorType } from '../../types/config/ErrorConfig.js';
+import { MessageState } from '../../types/config/MessagingConfig.js';
+import { ChatInstance } from '../../types/instance/ChatInstance.js';
+import { MessageClass } from '../components-legacy/MessageComponent.js';
 import enLanguagePack from '../../languages/en.json';
-import { viewActions } from '../state';
+import { viewActions } from '../state/index.js';
 
 // Records every announcement instead of speaking it.
 const mockAnnounce = vi.fn();
@@ -46,11 +46,11 @@ vi.mock(
 );
 
 // These markers throw from the renderers after the items pass drawability checks.
-vi.mock('../components-legacy/responseTypes/image/Image', async () => {
+vi.mock('../components-legacy/responseTypes/image/Image.js', async () => {
   const React = await vi.importActual<typeof import('react')>('react');
   const actual = await vi.importActual<
-    typeof import('../components-legacy/responseTypes/image/Image')
-  >('../components-legacy/responseTypes/image/Image');
+    typeof import('../components-legacy/responseTypes/image/Image.js')
+  >('../components-legacy/responseTypes/image/Image.js');
   return {
     ...actual,
     Image: (props: { altText?: string }) => {
@@ -65,28 +65,31 @@ vi.mock('../components-legacy/responseTypes/image/Image', async () => {
   };
 });
 
-vi.mock('../components/responseTypes/button/ButtonItemComponent', async () => {
-  const React = await vi.importActual<typeof import('react')>('react');
-  const actual = await vi.importActual<
-    typeof import('../components/responseTypes/button/ButtonItemComponent')
-  >('../components/responseTypes/button/ButtonItemComponent');
-  return {
-    ...actual,
-    ButtonItemComponent: (props: {
-      localMessageItem: { item: { label?: string } };
-    }) => {
-      if (props.localMessageItem.item.label === '__throw__') {
-        throw new Error('Button failed to draw');
-      }
-      return React.createElement(
-        actual.ButtonItemComponent,
-        props as import('react').ComponentProps<
-          typeof actual.ButtonItemComponent
-        >
-      );
-    },
-  };
-});
+vi.mock(
+  '../components/responseTypes/button/ButtonItemComponent.js',
+  async () => {
+    const React = await vi.importActual<typeof import('react')>('react');
+    const actual = await vi.importActual<
+      typeof import('../components/responseTypes/button/ButtonItemComponent.js')
+    >('../components/responseTypes/button/ButtonItemComponent.js');
+    return {
+      ...actual,
+      ButtonItemComponent: (props: {
+        localMessageItem: { item: { label?: string } };
+      }) => {
+        if (props.localMessageItem.item.label === '__throw__') {
+          throw new Error('Button failed to draw');
+        }
+        return React.createElement(
+          actual.ButtonItemComponent,
+          props as import('react').ComponentProps<
+            typeof actual.ButtonItemComponent
+          >
+        );
+      },
+    };
+  }
+);
 
 const ERROR_TEXT = enLanguagePack.errors_singleMessage;
 const BACK_LABEL = enLanguagePack.general_returnToAssistant;

@@ -9,16 +9,16 @@
 
 import { act, fireEvent, waitFor } from '@testing-library/react';
 import { deepQuerySelector } from '@carbon/ai-chat-components/es/globals/utils/dom-utils.js';
-import type InputActions from '../components/input/native/InputActions';
-import { resolvablePromise } from '../../sdk/utils/resolvablePromise';
-import type { StructuredData } from '../../types/messaging/Messages';
+import type InputActions from '../components/input/native/InputActions.js';
+import { resolvablePromise } from '../../sdk/utils/resolvablePromise.js';
+import type { StructuredData } from '../../types/messaging/Messages.js';
 import {
   createBaseConfig,
   getChatShadowRoot,
   renderChatAndGetInstanceWithStore,
   setupAfterEach,
   setupBeforeEach,
-} from './helpers/chat';
+} from './helpers/chat.js';
 
 beforeEach(setupBeforeEach);
 afterEach(() => {

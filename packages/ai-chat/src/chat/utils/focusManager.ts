@@ -7,10 +7,10 @@
  *  @license
  */
 
-import { IS_MOBILE } from '../../sdk/utils/browserUtils';
-import { doFocus } from './domUtils';
-import { consoleError } from '../../sdk/utils/miscUtils';
-import type { HasRequestFocus } from '../../types/utilities/HasRequestFocus';
+import { IS_MOBILE } from '../../sdk/utils/browserUtils.js';
+import { doFocus } from './domUtils.js';
+import { consoleError } from '../../sdk/utils/miscUtils.js';
+import type { HasRequestFocus } from '../../types/utilities/HasRequestFocus.js';
 
 export interface FocusManagerOptions {
   shouldAutoFocus: boolean;

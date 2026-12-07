@@ -7,13 +7,13 @@
  *  @license
  */
 
-import type { MessageState } from '../../types/config/MessagingConfig';
-import type { LocalMessageItem } from '../../types/messaging/LocalMessageItem';
+import type { MessageState } from '../../types/config/MessagingConfig.js';
+import type { LocalMessageItem } from '../../types/messaging/LocalMessageItem.js';
 import type {
   GenericItem,
   MessageRequest,
-} from '../../types/messaging/Messages';
-import type { DeepPartial } from '../../types/utilities/DeepPartial';
+} from '../../types/messaging/Messages.js';
+import type { DeepPartial } from '../../types/utilities/DeepPartial.js';
 
 /**
  * What the chat's own callers of the upsert path pass along with a write. The public

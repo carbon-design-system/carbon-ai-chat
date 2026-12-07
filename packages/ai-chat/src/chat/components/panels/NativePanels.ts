@@ -17,23 +17,23 @@ import '@carbon/ai-chat-components/es/components/aichat-shell/index.js';
 import '@carbon/web-components/es/components/button/index.js';
 import type CDSButton from '@carbon/web-components/es/components/button/button.js';
 import { BUTTON_KIND } from '@carbon/web-components/es/components/button/defs.js';
-import { NativeChatView } from '../shared/NativeChatView';
-import '../header/chat-header';
-import type HeaderView from '../header/chat-header';
-import './native/DisclaimerBody';
-import type DisclaimerBody from './native/DisclaimerBody';
-import './native/ConfirmationBody';
-import './native/HydrationBody';
-import { renderPanelHeader } from './native/panelHeader';
-import type { AppState } from '../../../types/state/AppState';
-import { ChatWidthBreakpoint } from '../../../types/state/AppState';
-import { PageObjectId } from '../../../testing/PageObjectId';
-import { shallowEqual } from '../../../sdk/store/appStore';
+import { NativeChatView } from '../shared/NativeChatView.js';
+import '../header/chat-header.js';
+import type HeaderView from '../header/chat-header.js';
+import './native/DisclaimerBody.js';
+import type DisclaimerBody from './native/DisclaimerBody.js';
+import './native/ConfirmationBody.js';
+import './native/HydrationBody.js';
+import { renderPanelHeader } from './native/panelHeader.js';
+import type { AppState } from '../../../types/state/AppState.js';
+import { ChatWidthBreakpoint } from '../../../types/state/AppState.js';
+import { PageObjectId } from '../../../testing/PageObjectId.js';
+import { shallowEqual } from '../../../sdk/store/appStore.js';
 import {
   ExtensionHosts,
   type PanelContentRequest,
   type PanelTargetName,
-} from '../../services/extensionHosts';
+} from '../../services/extensionHosts.js';
 import {
   type PanelName,
   type PanelViewInputs,
@@ -49,7 +49,7 @@ import {
   focusPanelBodyBeforeHeader,
   handleConfirmationOpen,
   handleConfirmationKey,
-} from '../../utils/panelComposition';
+} from '../../utils/panelComposition.js';
 
 const PANEL_PRIORITY: Record<PanelName, number> = {
   error: 100,

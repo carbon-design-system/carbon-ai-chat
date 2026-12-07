@@ -10,38 +10,38 @@
 import cx from 'classnames';
 import type { JSONContent } from '@tiptap/core';
 
-import type { ChatMountState } from '../services/chatMountState';
+import type { ChatMountState } from '../services/chatMountState.js';
 
-import type { AppState, PendingUpload } from '../../types/state/AppState';
+import type { AppState, PendingUpload } from '../../types/state/AppState.js';
 
-import { ChatWidthBreakpoint } from '../../types/state/AppState';
+import { ChatWidthBreakpoint } from '../../types/state/AppState.js';
 
-import { CarbonTheme } from '../../types/config/CarbonTheme';
+import { CarbonTheme } from '../../types/config/CarbonTheme.js';
 
 import {
   MessageSendSource,
   BusEventType,
-} from '../../types/events/eventBusTypes';
+} from '../../types/events/eventBusTypes.js';
 
-import type { FileUpload } from '../../types/config/ServiceDeskConfig';
+import type { FileUpload } from '../../types/config/ServiceDeskConfig.js';
 
-import type { ExtensionHosts } from '../services/extensionHosts';
+import type { ExtensionHosts } from '../services/extensionHosts.js';
 
-import type { MessagesComponentClass } from '../components-legacy/MessagesComponent';
+import type { MessagesComponentClass } from '../components-legacy/MessagesComponent.js';
 
 import type {
   ShellLayoutInputs,
   ShellLayoutTargets,
-} from '../components/shell/renderShellLayout';
+} from '../components/shell/renderShellLayout.js';
 
 import type {
   PanelViewInputs,
   PanelCompositionCallbacks,
-} from './panelComposition';
+} from './panelComposition.js';
 
-import type { InputFunctions, InputProps } from './inputTypes';
+import type { InputFunctions, InputProps } from './inputTypes.js';
 
-import type { MainWindowFunctions } from '../../types/utilities/MainWindowFunctions';
+import type { MainWindowFunctions } from '../../types/utilities/MainWindowFunctions.js';
 
 import {
   InputCallbacks,
@@ -49,14 +49,14 @@ import {
   shouldDisableInput,
   shouldDisableSend,
   isUploadButtonDisabled,
-} from '../services/inputCallbacks';
+} from '../services/inputCallbacks.js';
 
-import { HumanAgentCallbacks } from '../services/humanAgentCallbacks';
+import { HumanAgentCallbacks } from '../services/humanAgentCallbacks.js';
 
-import { WindowOpenState } from '../services/windowOpenState';
-import { fireUserEvent } from '../services/fireUserEvent';
+import { WindowOpenState } from '../services/windowOpenState.js';
+import { fireUserEvent } from '../services/fireUserEvent.js';
 
-import { shallowEqual } from '../../sdk/store/appStore';
+import { shallowEqual } from '../../sdk/store/appStore.js';
 
 import {
   humanAgentDisplayStateOf,
@@ -65,60 +65,63 @@ import {
   selectInputFieldVisible,
   selectInputUploadAndStreamingFields,
   selectStopStreamingButtonVisible,
-} from '../../sdk/store/selectors';
+} from '../../sdk/store/selectors.js';
 
-import { getDerivedState } from './derivedState';
-import type { PublicChatState } from '../../types/instance/PublicChatState';
+import { getDerivedState } from './derivedState.js';
+import type { PublicChatState } from '../../types/instance/PublicChatState.js';
 
-import { requestFocus as focusTargets } from './focusManager';
+import { requestFocus as focusTargets } from './focusManager.js';
 
-import { connectMobileViewportLayout } from './mobileViewportLayout';
+import { connectMobileViewportLayout } from './mobileViewportLayout.js';
 
-import { injectStyles } from './styleInjection';
+import { injectStyles } from './styleInjection.js';
 
-import { observeResize } from './resizeObserver';
+import { observeResize } from './resizeObserver.js';
 
-import { updateHistoryMobileDetection } from './historyMobileDetection';
+import { updateHistoryMobileDetection } from './historyMobileDetection.js';
 
-import { calculateChatWidthBreakpoint } from './breakpointUtils';
+import { calculateChatWidthBreakpoint } from './breakpointUtils.js';
 
-import { createAssistantUploadCallbacks } from './assistantUploadCallbacks';
+import { createAssistantUploadCallbacks } from './assistantUploadCallbacks.js';
 
-import { createPanelCallbacks } from './panelCallbacks';
+import { createPanelCallbacks } from './panelCallbacks.js';
 
 import {
   composerHasFocus,
   requestComposerFocus,
   selectCustomPromptLineVisible,
-} from './customPromptLine';
+} from './customPromptLine.js';
 
-import { matchesShortcut } from './keyboardUtils';
+import { matchesShortcut } from './keyboardUtils.js';
 
-import { getDeepActiveElement, SCROLLBAR_WIDTH } from './domUtils';
+import { getDeepActiveElement, SCROLLBAR_WIDTH } from './domUtils.js';
 
 import {
   consoleError,
   consoleWarn,
   isEnableDebugLog,
-} from '../../sdk/utils/miscUtils';
+} from '../../sdk/utils/miscUtils.js';
 
 import {
   IS_PHONE,
   IS_PHONE_IN_PORTRAIT_MODE,
   isBrowser,
-} from '../../sdk/utils/browserUtils';
+} from '../../sdk/utils/browserUtils.js';
 
-import { convertCSSVariablesToString, getThemeClassNames } from './styleUtils';
+import {
+  convertCSSVariablesToString,
+  getThemeClassNames,
+} from './styleUtils.js';
 
 import {
   WriteableElementName,
   FileStatusValue,
-} from '../../sdk/utils/constants';
+} from '../../sdk/utils/constants.js';
 
 import {
   hasMeaningfulContent,
   observeWriteableElementPresence,
-} from './writeableElementPresence';
+} from './writeableElementPresence.js';
 
 import {
   adoptOnRoot,
@@ -130,12 +133,12 @@ import {
   answerPrompt,
   DEFAULT_CUSTOM_PANEL_CONFIG_OPTIONS,
   viewActions,
-} from '../state';
+} from '../state/index.js';
 
-import { chatStore } from '../services/attachChatView';
+import { chatStore } from '../services/attachChatView.js';
 
-import { joinPersistedState } from '../state';
-import { writeableElementsOf } from './writeableElements';
+import { joinPersistedState } from '../state/index.js';
+import { writeableElementsOf } from './writeableElements.js';
 
 const applicationStylesheet =
   typeof CSSStyleSheet !== 'undefined' ? new CSSStyleSheet() : null;

@@ -17,7 +17,7 @@ import {
   PublicConfig,
   SuggestionItem,
   TriggerSuggestionConfig,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   FakeBackend,
   allByRole,
@@ -29,7 +29,7 @@ import {
   mainPanelText,
   openChat,
   pause,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 /** Opens a chat (see `openChat`), then loads and focuses its rich editor. */
 async function openEditor(config: Partial<PublicConfig>): Promise<{

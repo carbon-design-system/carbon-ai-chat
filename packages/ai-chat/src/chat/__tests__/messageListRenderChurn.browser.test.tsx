@@ -70,19 +70,19 @@ import React, { act } from 'react';
 import { waitFor } from '@testing-library/react';
 import { createRoot } from 'react-dom/client';
 
-import '../ChatAppEntry';
-import { ChatContainer } from '../../react/ChatContainer';
-import { chatStore } from '../services/attachChatView';
-import type { ChatInstance } from '../../types/instance/ChatInstance';
-import type { PublicConfig } from '../../types/config/PublicConfig';
-import type { HistoryItem } from '../../types/messaging/History';
+import '../ChatAppEntry.js';
+import { ChatContainer } from '../../react/ChatContainer.js';
+import { chatStore } from '../services/attachChatView.js';
+import type { ChatInstance } from '../../types/instance/ChatInstance.js';
+import type { PublicConfig } from '../../types/config/PublicConfig.js';
+import type { HistoryItem } from '../../types/messaging/History.js';
 import {
   MessageResponseTypes,
   type MessageResponse,
-} from '../../types/messaging/Messages';
-import { MessageState } from '../../types/config/MessagingConfig';
-import { getChatShadowRoot } from './helpers/render';
-import { allByRole } from './helpers/contract/dom';
+} from '../../types/messaging/Messages.js';
+import { MessageState } from '../../types/config/MessagingConfig.js';
+import { getChatShadowRoot } from './helpers/render.js';
+import { allByRole } from './helpers/contract/dom.js';
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 

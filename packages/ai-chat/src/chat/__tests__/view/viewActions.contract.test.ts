@@ -9,7 +9,7 @@
 
 import { act, waitFor } from '@testing-library/react';
 
-import { ChatInstance, PageObjectId, ViewType } from '../../../aiChatEntry';
+import { ChatInstance, PageObjectId, ViewType } from '../../../aiChatEntry.js';
 import {
   byRole,
   byTestId,
@@ -25,7 +25,7 @@ import {
   isShownWithin,
   pause,
   startSend,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 // @covers instance.requestFocus
 describe('requestFocus', () => {

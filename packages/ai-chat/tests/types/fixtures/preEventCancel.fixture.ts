@@ -23,7 +23,7 @@ import {
   type BusEventPreReset,
   type BusEventPreSend,
   type BusEventViewPreChange,
-} from '../../../src/aiChatEntry';
+} from '../../../src/aiChatEntry.js';
 
 /** One confirm step fits every event that takes the shared flag. */
 async function confirmFirst(event: { cancel?: boolean }) {

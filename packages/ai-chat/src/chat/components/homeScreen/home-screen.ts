@@ -19,15 +19,15 @@ import {
 import { iconLoader } from '@carbon/web-components/es/globals/internal/icon-loader.js';
 import ArrowRight16 from '@carbon/icons/es/arrow--right/16.js';
 
-import type { AppState } from '../../../types/state/AppState';
-import type { HomeScreenConfig } from '../../../types/config/HomeScreenConfig';
-import type { SendOptions } from '../../../types/instance/ChatInstance';
-import { WriteableElementName } from '../../../types/instance/WriteableElements';
-import { MessageSendSource } from '../../../types/events/eventBusTypes';
-import { PageObjectId } from '../../../testing/PageObjectId';
-import { shallowEqual } from '../../../sdk/store/appStore';
-import { NativeChatView } from '../shared/NativeChatView';
-import { writeableElementsOf } from '../../utils/writeableElements';
+import type { AppState } from '../../../types/state/AppState.js';
+import type { HomeScreenConfig } from '../../../types/config/HomeScreenConfig.js';
+import type { SendOptions } from '../../../types/instance/ChatInstance.js';
+import { WriteableElementName } from '../../../types/instance/WriteableElements.js';
+import { MessageSendSource } from '../../../types/events/eventBusTypes.js';
+import { PageObjectId } from '../../../testing/PageObjectId.js';
+import { shallowEqual } from '../../../sdk/store/appStore.js';
+import { NativeChatView } from '../shared/NativeChatView.js';
+import { writeableElementsOf } from '../../utils/writeableElements.js';
 import '@carbon/ai-chat-components/es/components/aichat-button/index.js';
 
 interface HomeScreenProps {

@@ -14,8 +14,8 @@ import {
   PanelType,
   type BusEvent,
   type PublicChatState,
-} from '../../../aiChatEntry';
-import { contractChat, contractSetup } from '../helpers/contract';
+} from '../../../aiChatEntry.js';
+import { contractChat, contractSetup } from '../helpers/contract/index.js';
 
 const WORKSPACE_EVENTS = [
   BusEventType.WORKSPACE_PRE_OPEN,

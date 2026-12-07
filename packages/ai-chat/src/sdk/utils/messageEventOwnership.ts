@@ -10,15 +10,15 @@
 import cloneDeep from 'lodash-es/cloneDeep.js';
 import cloneDeepWith from 'lodash-es/cloneDeepWith.js';
 import isEqual from 'lodash-es/isEqual.js';
-import type { Message } from '../../types/messaging/Messages';
-import type { LocalMessageItem } from '../../types/messaging/LocalMessageItem';
-import type { ServiceManager } from '../services/ServiceManager';
-import actions from '../store/actions';
+import type { Message } from '../../types/messaging/Messages.js';
+import type { LocalMessageItem } from '../../types/messaging/LocalMessageItem.js';
+import type { ServiceManager } from '../services/ServiceManager.js';
+import actions from '../store/actions.js';
 import {
   retainMessageCloneOwnership,
   retainLocalCloneOwnership,
-} from '../store/messageOwnership';
-import { consoleWarn } from './miscUtils';
+} from '../store/messageOwnership.js';
+import { consoleWarn } from './miscUtils.js';
 
 /** The event types each chat has already warned about, keyed by the chat's service manager. */
 const warnedEditTypes = new WeakMap<object, Set<string>>();

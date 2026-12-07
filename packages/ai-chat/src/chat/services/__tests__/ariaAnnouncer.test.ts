@@ -7,8 +7,8 @@
  *  @license
  */
 
-import { AriaAnnouncer } from '../ariaAnnouncer';
-import type { AnnounceMessage } from '../../../types/state/AnnounceMessage';
+import { AriaAnnouncer } from '../ariaAnnouncer.js';
+import type { AnnounceMessage } from '../../../types/state/AnnounceMessage.js';
 
 const mockAnnounce = vi.fn();
 const mockDisconnect = vi.fn();

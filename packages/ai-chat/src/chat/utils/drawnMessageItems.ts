@@ -7,8 +7,8 @@
  *  @license
  */
 
-import type { ChatSDKMessageItem } from '../../types/instance/ChatSDKState';
-import type { Message } from '../../types/messaging/Messages';
+import type { ChatSDKMessageItem } from '../../types/instance/ChatSDKState.js';
+import type { Message } from '../../types/messaging/Messages.js';
 
 type MessageItems = readonly Readonly<ChatSDKMessageItem>[];
 

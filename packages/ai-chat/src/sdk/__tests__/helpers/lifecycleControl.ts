@@ -11,12 +11,12 @@ import {
   createChatSDK,
   type ChatSDKConfig,
   type ChatSDKHandle,
-} from '../../index';
+} from '../../index.js';
 import type {
   ServiceDesk,
   ServiceDeskCallback,
-} from '../../../types/config/ServiceDeskConfig';
-import { UserType } from '../../../types/messaging/Messages';
+} from '../../../types/config/ServiceDeskConfig.js';
+import { UserType } from '../../../types/messaging/Messages.js';
 
 const schedule = globalThis.setTimeout.bind(globalThis);
 const cancel = globalThis.clearTimeout.bind(globalThis);

@@ -10,11 +10,11 @@
 import React from 'react';
 import IntlMessageFormat from 'intl-messageformat';
 
-import { useIntl } from '../../hooks/useIntl';
-import { isNil } from '../../utils/lang/langUtils';
-import { MarkdownWithDefaults } from '../../components/helpers/MarkdownWithDefaults/MarkdownWithDefaults';
-import { AgentAvailability } from '../../../types/config/ServiceDeskConfig';
-import { LanguagePack } from '../../../types/config/LanguagePack';
+import { useIntl } from '../../hooks/useIntl.js';
+import { isNil } from '../../utils/lang/langUtils.js';
+import { MarkdownWithDefaults } from '../../components/helpers/MarkdownWithDefaults/MarkdownWithDefaults.js';
+import { AgentAvailability } from '../../../types/config/ServiceDeskConfig.js';
+import { LanguagePack } from '../../../types/config/LanguagePack.js';
 
 interface AvailabilityMessageProps {
   availability: AgentAvailability;

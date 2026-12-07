@@ -16,52 +16,55 @@ import { property, state } from 'lit/decorators.js';
 import { prefix } from '@carbon/ai-chat-components/es/globals/settings.js';
 import { createMarkdownPluginHostController } from '@carbon/ai-chat-components/es/components/aichat-markdown/utils/plugin-host-container.js';
 import { preloadPromptLineRich } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/prompt-line-rich-loader.js';
-import { PublicConfig } from '../../types/config/PublicConfig';
+import { PublicConfig } from '../../types/config/PublicConfig.js';
 
-import { FlattenedConfigElement } from '../shared/FlattenedConfigElement';
+import { FlattenedConfigElement } from '../shared/FlattenedConfigElement.js';
 
-import { isChatContentOffer } from '../shared/pluginHostOffers';
+import { isChatContentOffer } from '../shared/pluginHostOffers.js';
 
 import {
   getDefaultRenderer,
   whenDefaultRenderer,
-} from '../shared/react-renderer';
+} from '../shared/react-renderer.js';
 
-import type { ChatRenderer, ChatRenderMount } from '../shared/react-renderer';
+import type {
+  ChatRenderer,
+  ChatRenderMount,
+} from '../shared/react-renderer.js';
 
-import { chatMountStateContext } from '../shared/chat-mount-state-context';
+import { chatMountStateContext } from '../shared/chat-mount-state-context.js';
 
-import { ChatInstance } from '../../types/instance/ChatInstance';
+import { ChatInstance } from '../../types/instance/ChatInstance.js';
 
-import type { TypeAndHandler } from '../../types/instance/EventHandlers';
+import type { TypeAndHandler } from '../../types/instance/EventHandlers.js';
 
-import type { ServiceManager } from '../../sdk/services/ServiceManager';
+import type { ServiceManager } from '../../sdk/services/ServiceManager.js';
 
-import type { MountView } from '../../chat/utils/attachMountView';
-import type { ChatSDKHandle } from '../../sdk/handle';
+import type { MountView } from '../../chat/utils/attachMountView.js';
+import type { ChatSDKHandle } from '../../sdk/handle.js';
 
-import type { AppliedConfig } from '../../chat/utils/appConfigUpdates';
+import type { AppliedConfig } from '../../chat/utils/appConfigUpdates.js';
 
-import type { ChatAppEntryProps } from '../../chat/ChatAppEntry';
+import type { ChatAppEntryProps } from '../../chat/ChatAppEntry.js';
 
-import { resolvablePromise } from '../../sdk/utils/resolvablePromise';
+import { resolvablePromise } from '../../sdk/utils/resolvablePromise.js';
 
-import type { ResolvablePromise } from '../../sdk/utils/resolvablePromise';
+import type { ResolvablePromise } from '../../sdk/utils/resolvablePromise.js';
 
-import { resolvePromptLineMode } from '../../chat/components/input/promptLineMode';
+import { resolvePromptLineMode } from '../../chat/components/input/promptLineMode.js';
 
-import { preloadBuildCarbonExtensions } from '../../chat/components/input/buildExtensionsLoader';
+import { preloadBuildCarbonExtensions } from '../../chat/components/input/buildExtensionsLoader.js';
 
-import { consoleError } from '../../sdk/utils/miscUtils';
+import { consoleError } from '../../sdk/utils/miscUtils.js';
 
-import { inputNodeIdentity } from '../../chat/utils/inputNodeSlots';
-import { placeHosts } from '../../chat/utils/placeHosts';
+import { inputNodeIdentity } from '../../chat/utils/inputNodeSlots.js';
+import { placeHosts } from '../../chat/utils/placeHosts.js';
 
 import {
   BusEventType,
   BusEventViewChange,
   BusEventViewPreChange,
-} from '../../types/events/eventBusTypes';
+} from '../../types/events/eventBusTypes.js';
 
 import type {
   RenderCustomMessageFooter,
@@ -73,11 +76,11 @@ import type {
   WCRenderUserDefinedResponse,
   WCRenderUserDefinedInputNode,
   RenderUserDefinedInputNode,
-} from '../../types/component/ChatContainer';
+} from '../../types/component/ChatContainer.js';
 
 import type { ComponentType, ReactNode } from 'react';
 
-import { viewActions } from '../../chat/state';
+import { viewActions } from '../../chat/state/index.js';
 
 // The prefix build rewrites lowercase tag text; derive uppercase after that
 // rewrite so comparisons still match the registered host.
@@ -122,11 +125,11 @@ interface MountState {
 export const bootModuleLoader = {
   loadBootModules: () =>
     Promise.all([
-      import('../../chat/utils/chatBoot'),
-      import('../../chat/utils/appConfigUpdates'),
-      import('../../chat/ChatAppEntry'),
-      import('../../chat/utils/customPromptLine'),
-      import('../../chat/utils/attachMountView'),
+      import('../../chat/utils/chatBoot.js'),
+      import('../../chat/utils/appConfigUpdates.js'),
+      import('../../chat/ChatAppEntry.js'),
+      import('../../chat/utils/customPromptLine.js'),
+      import('../../chat/utils/attachMountView.js'),
     ]),
 };
 
@@ -749,7 +752,7 @@ class ChatContainer extends FlattenedConfigElement {
  * has already reported if anyone is left to tell.
  */
 async function bootMountChat(
-  chatBoot: typeof import('../../chat/utils/chatBoot'),
+  chatBoot: typeof import('../../chat/utils/chatBoot.js'),
   publicConfig: PublicConfig,
   state: MountState,
   isCurrent: () => boolean,

@@ -19,8 +19,8 @@ import {
   PageObjectId,
   ViewState,
   ViewType,
-} from '../../../../aiChatEntry';
-import { byRole, byTestId, click } from './dom';
+} from '../../../../aiChatEntry.js';
+import { byRole, byTestId, click } from './dom.js';
 
 /** Calls `changeView` the way a host would, and waits for it. */
 export async function changeView(

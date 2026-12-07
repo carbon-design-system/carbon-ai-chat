@@ -12,38 +12,38 @@ import React from 'react';
 import { ContextProvider } from '@lit/context';
 import { LitElement, nothing } from 'lit';
 import { act, fireEvent, render, waitFor } from '@testing-library/react';
-import LauncherView from '../../chat/components/launcher/launcher';
-import { ChatContainer } from '../ChatContainer';
-import { ChatCustomElement } from '../ChatCustomElement';
-import { chatMountStateContext } from '../../web-components/shared/chat-mount-state-context';
-import { ChatMountState } from '../../chat/services/chatMountState';
-import type { ServiceManager } from '../../sdk/services/ServiceManager';
-import { createIntl } from '../../sdk/utils/i18n';
-import { setIntl } from '../../sdk/utils/intlUtils';
-import * as reducedMotion from '../../chat/utils/prefersReducedMotion';
-import actions from '../../sdk/store/actions';
-import { ViewType } from '../../types/state/AppState';
-import type { LauncherConfig } from '../../types/config/LauncherConfig';
-import type { ChatInstance } from '../../types/instance/ChatInstance';
+import LauncherView from '../../chat/components/launcher/launcher.js';
+import { ChatContainer } from '../ChatContainer.js';
+import { ChatCustomElement } from '../ChatCustomElement.js';
+import { chatMountStateContext } from '../../web-components/shared/chat-mount-state-context.js';
+import { ChatMountState } from '../../chat/services/chatMountState.js';
+import type { ServiceManager } from '../../sdk/services/ServiceManager.js';
+import { createIntl } from '../../sdk/utils/i18n.js';
+import { setIntl } from '../../sdk/utils/intlUtils.js';
+import * as reducedMotion from '../../chat/utils/prefersReducedMotion.js';
+import actions from '../../sdk/store/actions.js';
+import { ViewType } from '../../types/state/AppState.js';
+import type { LauncherConfig } from '../../types/config/LauncherConfig.js';
+import type { ChatInstance } from '../../types/instance/ChatInstance.js';
 import {
   MainWindowOpenReason,
   ViewChangeReason,
-} from '../../types/events/eventBusTypes';
+} from '../../types/events/eventBusTypes.js';
 import {
   applyConfigChange,
   createBaseConfig,
   makeConfigStore,
   setupAfterEach,
   setupBeforeEach,
-} from '../../chat/__tests__/helpers/chat';
-import { viewActions } from '../../chat/state';
+} from '../../chat/__tests__/helpers/chat.js';
+import { viewActions } from '../../chat/state/index.js';
 
 // A spec can set whether the chat thinks it runs on a phone; afterEach resets it.
 const device = vi.hoisted(() => ({ isPhone: false }));
 
-vi.mock('../../sdk/utils/browserUtils', async () => ({
-  ...(await vi.importActual<typeof import('../../sdk/utils/browserUtils')>(
-    '../../sdk/utils/browserUtils'
+vi.mock('../../sdk/utils/browserUtils.js', async () => ({
+  ...(await vi.importActual<typeof import('../../sdk/utils/browserUtils.js')>(
+    '../../sdk/utils/browserUtils.js'
   )),
   __esModule: true,
   get IS_PHONE() {

@@ -15,8 +15,11 @@ import {
   click,
   contractSetup,
   pause,
-} from '../helpers/contract';
-import { STREAM_ROUTES, startCancellableStream } from '../helpers/stopStream';
+} from '../helpers/contract/index.js';
+import {
+  STREAM_ROUTES,
+  startCancellableStream,
+} from '../helpers/stopStream.js';
 
 const STOP = 'Stop response';
 const stopButtons = () => allByRole('button', STOP);

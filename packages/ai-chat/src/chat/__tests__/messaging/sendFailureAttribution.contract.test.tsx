@@ -15,7 +15,7 @@ import {
   type BusEventPreSend,
   type MessageRequest,
   type OnErrorData,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   SEND_ERROR_MESSAGE,
   advance,
@@ -24,7 +24,7 @@ import {
   countChatReady,
   deferred,
   fakeBackend,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 // Kept from before any test fakes timers, so a bounded wait stays real.
 const schedule = globalThis.setTimeout.bind(globalThis);

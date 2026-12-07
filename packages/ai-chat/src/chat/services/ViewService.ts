@@ -9,13 +9,13 @@
 
 import isEqual from 'lodash-es/isEqual.js';
 
-import { AppState, ViewState, ViewType } from '../../types/state/AppState';
+import { AppState, ViewState, ViewType } from '../../types/state/AppState.js';
 
-import { deepFreeze } from '../../sdk/utils/lang/objectUtils';
+import { deepFreeze } from '../../sdk/utils/lang/objectUtils.js';
 
-import { VIEW_STATE_ALL_CLOSED } from '../../sdk/store/reducerUtils';
+import { VIEW_STATE_ALL_CLOSED } from '../../sdk/store/reducerUtils.js';
 
-import { consoleError, debugLog } from '../../sdk/utils/miscUtils';
+import { consoleError, debugLog } from '../../sdk/utils/miscUtils.js';
 
 import {
   BusEventType,
@@ -24,13 +24,13 @@ import {
   MainWindowCloseReason,
   MainWindowOpenReason,
   ViewChangeReason,
-} from '../../types/events/eventBusTypes';
+} from '../../types/events/eventBusTypes.js';
 
-import type { ServiceManager } from '../../sdk/services/ServiceManager';
+import type { ServiceManager } from '../../sdk/services/ServiceManager.js';
 
-import { viewActions } from '../state';
+import { viewActions } from '../state/index.js';
 
-import { chatStore } from './attachChatView';
+import { chatStore } from './attachChatView.js';
 
 /**
  * Take a newView, either in string format or as a partial {@link ViewState}, and combine it with the current viewState

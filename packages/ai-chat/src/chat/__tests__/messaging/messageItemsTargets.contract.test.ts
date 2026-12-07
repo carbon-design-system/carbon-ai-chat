@@ -14,8 +14,12 @@ import {
   MessageResponse,
   MessageResponseTypes,
   MessageState,
-} from '../../../aiChatEntry';
-import { completeText, contractChat, contractSetup } from '../helpers/contract';
+} from '../../../aiChatEntry.js';
+import {
+  completeText,
+  contractChat,
+  contractSetup,
+} from '../helpers/contract/index.js';
 
 const text = (value: string): GenericItem => ({
   response_type: MessageResponseTypes.TEXT,

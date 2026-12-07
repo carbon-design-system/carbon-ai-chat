@@ -15,28 +15,31 @@ import {
   CustomPanelInstance,
   CustomPanelOpenOptions,
   PanelType,
-} from '../../types/instance/apiTypes';
+} from '../../types/instance/apiTypes.js';
 
-import { BusEventType } from '../../types/events/eventBusTypes';
+import { BusEventType } from '../../types/events/eventBusTypes.js';
 
-import { ServiceManager } from '../../sdk/services/ServiceManager';
+import { ServiceManager } from '../../sdk/services/ServiceManager.js';
 
 import {
   captureMessageEvent,
   eventLocalItems,
   watchPayloadEdits,
-} from '../../sdk/utils/messageEventOwnership';
+} from '../../sdk/utils/messageEventOwnership.js';
 
-import { deepFreeze } from '../../sdk/utils/lang/objectUtils';
-import { consoleError } from '../../sdk/utils/miscUtils';
+import { deepFreeze } from '../../sdk/utils/lang/objectUtils.js';
+import { consoleError } from '../../sdk/utils/miscUtils.js';
 
-import { Message } from '../../types/messaging/Messages';
+import { Message } from '../../types/messaging/Messages.js';
 
-import { LocalMessageItem } from '../../types/messaging/LocalMessageItem';
+import { LocalMessageItem } from '../../types/messaging/LocalMessageItem.js';
 
-import { DEFAULT_CUSTOM_PANEL_CONFIG_OPTIONS, viewActions } from '../state';
+import {
+  DEFAULT_CUSTOM_PANEL_CONFIG_OPTIONS,
+  viewActions,
+} from '../state/index.js';
 
-import { chatStore } from './attachChatView';
+import { chatStore } from './attachChatView.js';
 
 /**
  * The preview card each chat is about to open its workspace from, until that open takes it.

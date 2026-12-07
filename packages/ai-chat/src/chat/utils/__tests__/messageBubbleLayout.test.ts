@@ -7,11 +7,11 @@
  *  @license
  */
 
-import { getBubbleLayout } from '../messageBubbleLayout';
+import { getBubbleLayout } from '../messageBubbleLayout.js';
 import {
   MessageResponseTypes,
   type GenericItem,
-} from '../../../types/messaging/Messages';
+} from '../../../types/messaging/Messages.js';
 
 const item = (value: Record<string, unknown>) =>
   value as unknown as GenericItem;

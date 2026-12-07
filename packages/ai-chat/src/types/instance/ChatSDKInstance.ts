@@ -7,11 +7,11 @@
  *  @license
  */
 
-import type { BusEventType } from '../events/eventBusTypes';
-import type { ChatSDKInstanceMessaging } from '../config/ChatSDKInstanceMessaging';
-import type { ChatInstanceServiceDeskActions } from './ChatInstanceServiceDeskActions';
-import type { TypeAndHandler } from './EventHandlers';
-import type { ChatSDKStateAccess } from './ChatSDKState';
+import type { BusEventType } from '../events/eventBusTypes.js';
+import type { ChatSDKInstanceMessaging } from '../config/ChatSDKInstanceMessaging.js';
+import type { ChatInstanceServiceDeskActions } from './ChatInstanceServiceDeskActions.js';
+import type { TypeAndHandler } from './EventHandlers.js';
+import type { ChatSDKStateAccess } from './ChatSDKState.js';
 
 /**
  * The 18 events a conversation fires with no interface, and the only ones {@link ChatSDKInstance.on}

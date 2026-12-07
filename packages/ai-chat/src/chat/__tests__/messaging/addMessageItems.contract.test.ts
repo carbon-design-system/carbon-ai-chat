@@ -18,7 +18,7 @@ import {
   MessageResponse,
   MessageResponseTypes,
   ViewType,
-} from '../../../aiChatEntry';
+} from '../../../aiChatEntry.js';
 import {
   ContractDriver,
   advance,
@@ -30,7 +30,7 @@ import {
   slotted,
   textItem,
   textResponse,
-} from '../helpers/contract';
+} from '../helpers/contract/index.js';
 
 const userDefined = (
   fields: Record<string, unknown>,
