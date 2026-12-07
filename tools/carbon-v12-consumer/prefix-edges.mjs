@@ -309,20 +309,7 @@ async function checkOriginalFile(path, originalPath, source) {
 }
 
 export async function originalFileFor(path, layer) {
-  const module = relative(layer.destination, path);
-  const esm = join(layer.source, module);
-  if (
-    await access(esm).then(
-      () => true,
-      () => false
-    )
-  ) {
-    return esm;
-  }
-  if (layer.name === 'ai-chat' && path.endsWith('.d.ts')) {
-    return join(layer.packageRoot, 'dist/types', module);
-  }
-  return esm;
+  return join(layer.source, relative(layer.destination, path));
 }
 
 async function checkGeneratedFile(path, layer, context) {

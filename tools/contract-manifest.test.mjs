@@ -905,7 +905,7 @@ test('passing body edits fail staleness and every discovery input invalidates re
     'export const value = 1;'
   );
   write('packages/ai-chat-components/es/runtime.js', 'export const value = 1;');
-  write('packages/ai-chat/dist/es/runtime.js', 'export const value = 1;');
+  write('packages/ai-chat/es/runtime.js', 'export const value = 1;');
   for (const name of ['contract-manifest.mjs', 'contract-manifest-lib.mjs']) {
     write(`tools/${name}`, readFileSync(new URL(`./${name}`, import.meta.url)));
   }

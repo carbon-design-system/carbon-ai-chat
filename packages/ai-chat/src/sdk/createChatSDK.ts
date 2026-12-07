@@ -17,7 +17,7 @@ import type { ChatInstance } from '../types/instance/ChatInstance.js';
 import type { ChatSDKInstance } from '../types/instance/ChatSDKInstance.js';
 import type { ConversationAppConfig } from '../types/state/ConversationState.js';
 import { createHandle, type ChatSDKHandle } from './handle.js';
-import { createChatRegistry } from './registry.js';
+import { createChatRegistry, type ChatRegistry } from './registry.js';
 import { createSDKAppConfig } from './sdkAppConfig.js';
 import { applyConversationConfig } from './services/applyConfig.js';
 
@@ -25,7 +25,8 @@ import { applyConversationConfig } from './services/applyConfig.js';
  * The page's chats that can be reused, one per namespace. Module state, so two
  * copies of the package on one page don't share it (ADR-0003).
  */
-const chatRegistry = createChatRegistry<ServiceManager>();
+const chatRegistry: ChatRegistry<ServiceManager> =
+  createChatRegistry<ServiceManager>();
 
 /** The prebuilt chat's boot options. Internal; the SDK entry never takes them. */
 interface ChatSDKBootOptions {

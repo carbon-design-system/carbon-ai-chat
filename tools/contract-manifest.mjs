@@ -100,7 +100,7 @@ export function inputFingerprint(root) {
     'packages/ai-chat/tests',
     'packages/ai-chat-components/src',
     'packages/ai-chat-components/es',
-    'packages/ai-chat/dist/es',
+    'packages/ai-chat/es',
   ];
   const files = [
     'package.json',

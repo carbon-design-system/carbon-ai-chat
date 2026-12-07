@@ -48,7 +48,9 @@ jobs:
             packages/ai-chat-components/dist
             packages/ai-chat-components/scss
             packages/ai-chat-components/custom-elements.json
-            packages/ai-chat/dist
+            packages/ai-chat/es
+            packages/ai-chat/scss
+            packages/ai-chat/css
           if-no-files-found: error
           retention-days: 1
 

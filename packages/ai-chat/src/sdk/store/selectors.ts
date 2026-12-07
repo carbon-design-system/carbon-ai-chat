@@ -12,6 +12,7 @@ import { HumanAgentDisplayState } from '../../types/state/HumanAgentState.js';
 import {
   InputState,
   PendingUploadStatus,
+  type StopStreamingButtonState,
 } from '../../types/state/InputState.js';
 import { LanguagePack } from '../../types/config/LanguagePack.js';
 
@@ -204,8 +205,7 @@ type InputUploadAndStreamingFields = Pick<
   | 'maxFiles'
   | 'files'
   | 'pendingUploads'
-  | 'stopStreamingButtonState'
->;
+> & { stopStreamingButtonState: StopStreamingButtonState };
 
 /**
  * The file-upload and stop-streaming-button fields of the active input slice.

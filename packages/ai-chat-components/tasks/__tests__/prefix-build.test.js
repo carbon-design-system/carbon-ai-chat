@@ -117,25 +117,25 @@ async function fixture({ app = false, metadata = true } = {}) {
     await write(path.join(packageRoot, 'package.json'), {
       name: '@carbon/ai-chat',
       type: 'module',
-      module: './dist/es/aiChatEntry.js',
-      types: './dist/types/aiChatEntry.d.ts',
+      module: './es/aiChatEntry.js',
+      types: './es/aiChatEntry.d.ts',
       exports: {
         '.': {
-          types: './dist/types/aiChatEntry.d.ts',
-          import: './dist/es/aiChatEntry.js',
+          types: './es/aiChatEntry.d.ts',
+          import: './es/aiChatEntry.js',
         },
         './es': {
-          types: './dist/types/aiChatEntry.d.ts',
-          import: './dist/es/aiChatEntry.js',
+          types: './es/aiChatEntry.d.ts',
+          import: './es/aiChatEntry.js',
         },
       },
     });
     await write(
-      path.join(packageRoot, 'dist/es/aiChatEntry.js'),
+      path.join(packageRoot, 'es/aiChatEntry.js'),
       'export { ownTag } from "@carbon/ai-chat-components/es"; export const host = "cds-aichat-container";\n'
     );
     await write(
-      path.join(packageRoot, 'dist/types/aiChatEntry.d.ts'),
+      path.join(packageRoot, 'es/aiChatEntry.d.ts'),
       'export { ownTag } from "@carbon/ai-chat-components/es"; export declare const host: "cds-aichat-container";\n'
     );
   }
@@ -798,9 +798,9 @@ test('app invocation copies all three trees and colocates real declarations', as
   assert.equal(loaded.ownTag, 'acme-v2-aichat-card');
 });
 
-test('generates an app build when the optional declarations directory is absent', async () => {
+test('generates an app build when the app ships no declarations', async () => {
   const setup = await fixture({ app: true });
-  await fs.rm(path.join(setup.packageRoot, 'dist/types'), { recursive: true });
+  await fs.rm(path.join(setup.packageRoot, 'es/aiChatEntry.d.ts'));
   successful(invoke(setup, ['--prefix', 'acme', '--out', setup.output]));
   const generated = await import(
     pathToFileURL(path.join(setup.output, 'ai-chat/aiChatEntry.js'))

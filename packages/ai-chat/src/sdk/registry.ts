@@ -372,4 +372,4 @@ function createChatRegistry<Chat extends RegisteredChat>(): ChatRegistry<Chat> {
 }
 
 export { ChatNamespaceError, createChatRegistry, DEFAULT_RELEASE_GRACE_MS };
-export type { ChatClaim };
+export type { ChatClaim, ChatRegistry };

@@ -42,7 +42,7 @@ Options:
                       in your build). Default: ./<prefix>-${name}.
                       Replaces the selected output directory and its contents.
   --src <dir>         Source ESM build to copy for @carbon/${name} only.
-                      Default: this package's ./${name === 'ai-chat' ? 'dist/es' : 'es'}.
+                      Default: this package's ./es.
                       Child packages resolve from this installed package.
   --help              Show this help.
 
@@ -135,10 +135,7 @@ export async function run({ packageRoot, argv = process.argv.slice(2) }) {
     process.exit(1);
   }
 
-  const DEFAULT_SRC = path.resolve(
-    packageRoot,
-    name === 'ai-chat' ? 'dist/es' : 'es'
-  );
+  const DEFAULT_SRC = path.resolve(packageRoot, 'es');
   const source = src ? path.resolve(src) : DEFAULT_SRC;
   try {
     await fs.access(source);

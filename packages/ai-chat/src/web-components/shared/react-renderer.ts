@@ -58,10 +58,6 @@ function whenDefaultRenderer(): Promise<ChatRenderer> {
   return defaultRendererReady;
 }
 
-export {
-  ChatRenderer,
-  ChatRenderMount,
-  getDefaultRenderer,
-  installDefaultRenderer,
-  whenDefaultRenderer,
-};
+export { getDefaultRenderer, installDefaultRenderer, whenDefaultRenderer };
+/** @internal */
+export type { ChatRenderer, ChatRenderMount };

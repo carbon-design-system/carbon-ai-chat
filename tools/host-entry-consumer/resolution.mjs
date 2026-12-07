@@ -7,8 +7,7 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFile, realpath, writeFile } from 'node:fs/promises';
-import { createRequire } from 'node:module';
+import { readFile, readdir, realpath, writeFile } from 'node:fs/promises';
 import { isAbsolute, join, relative, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import * as sass from 'sass';
@@ -301,39 +300,106 @@ async function compileTypes(consumer, name, module, moduleResolution) {
   );
 }
 
+const entryDeclarations = [
+  'aiChatEntry',
+  'serverEntry',
+  'web-components/cds-aichat-container/index',
+  'web-components/cds-aichat-container/cds-aichat-container',
+  'web-components/cds-aichat-custom-element/index',
+  'web-components/cds-aichat-custom-element/cds-aichat-custom-element',
+].map((entry) => `es/${entry}.d.ts`);
+
+// Diagnostics in the chat's own declarations for a node16 host that checks
+// library files, so a relative import that loses its file or names a stripped
+// type fails here.
+async function declarationDiagnostics(consumer, chatRoot, roots, name) {
+  const options = {
+    module: ts.ModuleKind.Node16,
+    moduleResolution: ts.ModuleResolutionKind.Node16,
+    target: ts.ScriptTarget.ES2022,
+    lib: ['lib.es2022.d.ts', 'lib.dom.d.ts', 'lib.dom.iterable.d.ts'],
+    strict: true,
+    noEmit: true,
+    skipLibCheck: false,
+    types: [],
+    esModuleInterop: true,
+  };
+  const program = ts.createProgram(roots, options);
+  const diagnostics = ts
+    .getPreEmitDiagnostics(program)
+    .filter(({ file }) => !file || inside(chatRoot, file.fileName));
+  const formatted = ts.formatDiagnostics(diagnostics, {
+    getCurrentDirectory: () => consumer,
+    getCanonicalFileName: (path) => path,
+    getNewLine: () => '\n',
+  });
+  await writeFile(join(consumer, `declarations-${name}.log`), formatted);
+  const checked = program
+    .getSourceFiles()
+    .filter(({ fileName }) => inside(chatRoot, fileName)).length;
+  return { diagnostics, formatted, checked };
+}
+
+// Everything the public entries reach must type-check. Internal modules also
+// publish declarations, which hosts may not import; their holes are logged.
+async function assertPublishedDeclarations(consumer) {
+  const chatRoot = await realpath(
+    join(consumer, 'node_modules/@carbon/ai-chat')
+  );
+  const entries = await declarationDiagnostics(
+    consumer,
+    chatRoot,
+    entryDeclarations.map((path) => join(chatRoot, path)),
+    'entries'
+  );
+  assert.equal(
+    entries.diagnostics.length,
+    0,
+    `Declarations the entries reach must type-check under node16:\n${entries.formatted}`
+  );
+  const all = (await readdir(join(chatRoot, 'es'), { recursive: true }))
+    .filter((path) => path.endsWith('.d.ts'))
+    .map((path) => join(chatRoot, 'es', path));
+  const internal = await declarationDiagnostics(consumer, chatRoot, all, 'all');
+  console.log(
+    `node16: ${entries.checked} declarations the entries reach type-check with skipLibCheck off; ${internal.diagnostics.length} diagnostics across all ${all.length} (declarations-all.log).`
+  );
+}
+
 export async function assertPackedResolution(consumer) {
-  const require = createRequire(join(consumer, 'package.json'));
   const chat = JSON.parse(
     await readFile(
       join(consumer, 'node_modules/@carbon/ai-chat/package.json'),
       'utf8'
     )
   );
+  // node10 ignores the export map, so typesVersions keeps the subpaths that a
+  // root es folder can't answer on its own.
+  const legacyTypes = {
+    '@carbon/ai-chat/es': 'es/aiChatEntry.d.ts',
+    '@carbon/ai-chat/server': 'es/serverEntry.d.ts',
+  };
   for (const host of ['cds-aichat-container', 'cds-aichat-custom-element']) {
-    const types = `dist/types/web-components/${host}/index.d.ts`;
-    assert.equal(
-      chat.exports[`./dist/es/web-components/${host}/index.js`].types,
-      `./${types}`
-    );
+    const types = `es/web-components/${host}/index.d.ts`;
     assert.deepEqual(chat.typesVersions['*'][`web-components/${host}`], [
       types,
     ]);
-    await readFile(join(consumer, 'node_modules/@carbon/ai-chat', types));
+    legacyTypes[`@carbon/ai-chat/web-components/${host}`] = types;
+  }
+  for (const [specifier, types] of Object.entries(legacyTypes)) {
     const legacy = ts.resolveModuleName(
-      `@carbon/ai-chat/web-components/${host}`,
+      specifier,
       join(consumer, 'legacy.ts'),
       { moduleResolution: ts.ModuleResolutionKind.Node10 },
       ts.sys
     ).resolvedModule;
-    assert.ok(
-      legacy,
-      `The existing legacy typesVersions entry must resolve ${host}.`
-    );
+    assert.ok(legacy, `node10 must resolve types for ${specifier}.`);
     assert.equal(
       await realpath(legacy.resolvedFileName),
       await realpath(join(consumer, 'node_modules/@carbon/ai-chat', types))
     );
-
+  }
+  for (const host of ['cds-aichat-container', 'cds-aichat-custom-element']) {
     for (const tree of ['es']) {
       const specifier = `@carbon/ai-chat/dist/${tree}/web-components/${host}/index.js`;
       const url = execFileSync(
@@ -349,6 +415,7 @@ export async function assertPackedResolution(consumer) {
     }
   }
   await writeFile(join(consumer, 'resolution.ts'), source);
+  await assertPublishedDeclarations(consumer);
   await compileTypes(
     consumer,
     'node16',
@@ -361,10 +428,7 @@ export async function assertPackedResolution(consumer) {
     ts.ModuleKind.ESNext,
     ts.ModuleResolutionKind.Bundler
   );
-  const theme = require
-    .resolve('@carbon/ai-chat/scss/_chat-theme.scss')
-    .replaceAll('\\', '/');
-  const scss = `@use '@carbon/ai-chat-components/scss/utilities' as utilities;\n@use ${JSON.stringify(theme)} as chat;\n.packed-host { --consumer-prefix: #{utilities.$prefix}; z-index: chat.$z-index; }`;
+  const scss = `@use '@carbon/ai-chat-components/scss/utilities' as utilities;\n@use '@carbon/ai-chat/scss/chat-theme' as chat;\n.packed-host { --consumer-prefix: #{utilities.$prefix}; z-index: chat.$z-index; }`;
   const result = sass.compileString(scss, {
     url: pathToFileURL(join(consumer, 'resolution.scss')),
     loadPaths: [join(consumer, 'node_modules')],

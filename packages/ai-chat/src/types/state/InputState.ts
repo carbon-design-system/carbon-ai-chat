@@ -154,6 +154,8 @@ interface InputState extends FileUploadCapabilities {
    * In-flight and completed file uploads initiated via {@link UploadConfig.onFileUpload}.
    * Each entry tracks the lifecycle of one file.  The widget rebuilds
    * `pendingStructuredData` whenever this array changes.
+   *
+   * @internal
    */
   pendingUploads: PendingUpload[];
 
@@ -168,4 +170,4 @@ interface InputState extends FileUploadCapabilities {
   pendingStructuredData?: StructuredData;
 }
 
-export type { InputState };
+export type { InputState, StopStreamingButtonState };

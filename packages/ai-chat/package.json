@@ -6,96 +6,52 @@
   "license": "Apache-2.0",
   "type": "module",
   "customElements": "./custom-elements.json",
-  "module": "./dist/es/aiChatEntry.js",
-  "types": "./dist/types/aiChatEntry.d.ts",
+  "module": "./es/aiChatEntry.js",
+  "types": "./es/aiChatEntry.d.ts",
   "publishConfig": {
     "access": "public",
     "provenance": true
   },
   "exports": {
     ".": {
-      "types": "./dist/types/aiChatEntry.d.ts",
-      "import": "./dist/es/aiChatEntry.js"
+      "types": "./es/aiChatEntry.d.ts",
+      "import": "./es/aiChatEntry.js"
     },
     "./es": {
-      "types": "./dist/types/aiChatEntry.d.ts",
-      "import": "./dist/es/aiChatEntry.js"
+      "types": "./es/aiChatEntry.d.ts",
+      "import": "./es/aiChatEntry.js"
     },
-    "./es/aiChatEntry.js": {
-      "types": "./dist/types/aiChatEntry.d.ts",
-      "import": "./dist/es/aiChatEntry.js"
-    },
-    "./es/serverEntry.js": {
-      "types": "./dist/types/serverEntry.d.ts",
-      "import": "./dist/es/serverEntry.js"
-    },
-    "./es/web-components/cds-aichat-container/index.js": {
-      "types": "./dist/types/web-components/cds-aichat-container/index.d.ts",
-      "import": "./dist/es/web-components/cds-aichat-container/index.js"
-    },
-    "./es/web-components/cds-aichat-container/cds-aichat-container.js": {
-      "types": "./dist/types/web-components/cds-aichat-container/cds-aichat-container.d.ts",
-      "import": "./dist/es/web-components/cds-aichat-container/cds-aichat-container.js"
-    },
-    "./es/web-components/cds-aichat-custom-element/index.js": {
-      "types": "./dist/types/web-components/cds-aichat-custom-element/index.d.ts",
-      "import": "./dist/es/web-components/cds-aichat-custom-element/index.js"
-    },
-    "./es/web-components/cds-aichat-custom-element/cds-aichat-custom-element.js": {
-      "types": "./dist/types/web-components/cds-aichat-custom-element/cds-aichat-custom-element.d.ts",
-      "import": "./dist/es/web-components/cds-aichat-custom-element/cds-aichat-custom-element.js"
-    },
-    "./es/*": "./dist/es/*",
+    "./es/*": "./es/*",
     "./server": {
-      "types": "./dist/types/serverEntry.d.ts",
-      "import": "./dist/es/serverEntry.js"
+      "types": "./es/serverEntry.d.ts",
+      "import": "./es/serverEntry.js"
     },
-    "./dist/es/web-components/cds-aichat-container/index.js": {
-      "types": "./dist/types/web-components/cds-aichat-container/index.d.ts",
-      "import": "./dist/es/web-components/cds-aichat-container/index.js"
-    },
-    "./dist/es/web-components/cds-aichat-container/cds-aichat-container.js": {
-      "types": "./dist/types/web-components/cds-aichat-container/cds-aichat-container.d.ts",
-      "import": "./dist/es/web-components/cds-aichat-container/cds-aichat-container.js"
-    },
-    "./dist/es/web-components/cds-aichat-custom-element/index.js": {
-      "types": "./dist/types/web-components/cds-aichat-custom-element/index.d.ts",
-      "import": "./dist/es/web-components/cds-aichat-custom-element/index.js"
-    },
-    "./dist/es/web-components/cds-aichat-custom-element/cds-aichat-custom-element.js": {
-      "types": "./dist/types/web-components/cds-aichat-custom-element/cds-aichat-custom-element.d.ts",
-      "import": "./dist/es/web-components/cds-aichat-custom-element/cds-aichat-custom-element.js"
-    },
-    "./scss/*": "./dist/scss/*",
-    "./css/*": "./dist/css/*",
-    "./dist/es/*": "./dist/es/*",
+    "./scss/*": "./scss/*",
+    "./css/*": "./css/*",
+    "./dist/es/*": "./es/*",
     "./custom-elements.json": "./custom-elements.json",
     "./package.json": "./package.json"
   },
   "typesVersions": {
     "*": {
       "es": [
-        "dist/types/aiChatEntry.d.ts"
+        "es/aiChatEntry.d.ts"
       ],
       "server": [
-        "dist/types/serverEntry.d.ts"
+        "es/serverEntry.d.ts"
       ],
       "web-components/cds-aichat-container": [
-        "dist/types/web-components/cds-aichat-container/index.d.ts"
+        "es/web-components/cds-aichat-container/index.d.ts"
       ],
       "web-components/cds-aichat-custom-element": [
-        "dist/types/web-components/cds-aichat-custom-element/index.d.ts"
-      ],
-      "es/*": [
-        "dist/types/*"
+        "es/web-components/cds-aichat-custom-element/index.d.ts"
       ]
     }
   },
   "files": [
-    "dist/es",
-    "dist/types",
-    "dist/scss",
-    "dist/css",
+    "es/**/*",
+    "scss/**/*",
+    "css/**/*",
     "telemetry.yml",
     "custom-elements.json",
     "bin/**/*"
@@ -172,7 +128,6 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "rollup": "^4.44.1",
-    "rollup-plugin-dts": "^6.2.1",
     "rollup-plugin-postcss": "^4.0.2",
     "rollup-plugin-visualizer": "^6.0.3",
     "sass": "1.108.2",
@@ -213,7 +168,7 @@
   "scripts": {
     "build": "rollup -c ./tasks/rollup.aichat.js && npm run custom-elements",
     "build:docs": "npm run build && npm run docs",
-    "clean": "node -e \"for (const path of ['dist', 'custom-elements.json']) require('node:fs').rmSync(path, { recursive: true, force: true })\"",
+    "clean": "node -e \"for (const path of ['dist', 'es', 'scss', 'css', 'custom-elements.json']) require('node:fs').rmSync(path, { recursive: true, force: true })\"",
     "docs": "typedoc",
     "docs:api": "cross-env WRITE_API_INDEX=1 typedoc",
     "docs:api:check": "cross-env WRITE_API_INDEX=1 typedoc && git diff --exit-code -- docs/api",

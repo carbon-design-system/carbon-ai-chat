@@ -26,7 +26,7 @@ async function mount() {
   window.consumerState.hosts = [
     {
       // The published manifest path; the generated build keeps the es layout.
-      module: `dist/es/web-components/cds-aichat-${host}/index.js`,
+      module: `es/web-components/cds-aichat-${host}/index.js`,
       tag,
       attributes,
       defaultExportRegistered: customElements.get(tag) === constructor,

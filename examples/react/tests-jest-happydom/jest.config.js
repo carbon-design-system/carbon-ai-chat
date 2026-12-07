@@ -24,9 +24,9 @@ module.exports = {
     // Point imports at the workspace build output so tests exercise the real bundle.
     // You likely won't need to do this since you won't be running in our workspace setup.
     '^@carbon/ai-chat$':
-      '<rootDir>/../../../packages/ai-chat/dist/es/aiChatEntry.js',
+      '<rootDir>/../../../packages/ai-chat/es/aiChatEntry.js',
     '^@carbon/ai-chat/server$':
-      '<rootDir>/../../../packages/ai-chat/dist/es/serverEntry.js',
+      '<rootDir>/../../../packages/ai-chat/es/serverEntry.js',
   },
   setupFilesAfterEnv: ['<rootDir>/src/jest.setup.ts'],
   transformIgnorePatterns: [

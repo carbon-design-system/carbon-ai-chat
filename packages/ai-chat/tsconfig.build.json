@@ -1,0 +1,20 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "declaration": true,
+    "noEmitOnError": true
+  },
+  "include": [],
+  "files": [
+    "src/aiChatEntry.tsx",
+    "src/serverEntry.ts",
+    "src/web-components/cds-aichat-container/index.ts",
+    "src/web-components/cds-aichat-container/cds-aichat-container.ts",
+    "src/web-components/cds-aichat-custom-element/index.ts",
+    "src/web-components/cds-aichat-custom-element/cds-aichat-custom-element.ts",
+    "src/types/utilities/global.d.ts",
+    "src/types/untypedModules.d.ts",
+    "src/types/versionedModules.d.ts"
+  ]
+}

@@ -15,10 +15,9 @@ import typescript from '@rollup/plugin-typescript';
 import autoprefixer from 'autoprefixer';
 import path from 'path';
 import comments from 'postcss-discard-comments';
-import { dts } from 'rollup-plugin-dts';
 import postcss from 'rollup-plugin-postcss';
 import { visualizer } from 'rollup-plugin-visualizer';
-import TypeScript, { parseJsonConfigFileContent, sys } from 'typescript';
+import TypeScript from 'typescript';
 import { fileURLToPath } from 'url';
 import fs from 'fs-extra';
 
@@ -31,6 +30,9 @@ const paths = {
   root: path.resolve(__dirname, '../'),
   src: path.resolve(__dirname, '../src'),
   dist: path.resolve(__dirname, '../dist'),
+  es: path.resolve(__dirname, '../es'),
+  scss: path.resolve(__dirname, '../scss'),
+  css: path.resolve(__dirname, '../css'),
 };
 
 const workspaceDir = path.resolve(__dirname, '../');
@@ -86,35 +88,16 @@ const typescriptWithSafeWatchClose = {
   },
 };
 
-/**
- * Simplified tsconfig for dts plugin.
- */
-const dtsTsConfig = {
-  compilerOptions: {
-    jsx: 'react-jsx', // Enables the new JSX runtime
-    allowSyntheticDefaultImports: true, // Allows default imports for React
-    esModuleInterop: true, // Ensures compatibility with ES modules
-    stripInternal: true, // Strip @internal types from generated .d.ts files
-  },
-  include: [path.join(paths.src, '/**/*')],
-};
-
-/**
- * Some of the config options, like "jsx", need to actually be parsed through typescript before they go to dts plugin.
- */
-const parsedDtsTsConfig = parseJsonConfigFileContent(
-  dtsTsConfig, // Pass the config object directly
-  sys, // File system utilities
-  './', // Base directory for resolving paths
-);
-
 async function runRollup() {
-  // Modules removed since the last build would otherwise stay in dist/es, ship
-  // in a pack, and break the prefixed-build copier. Watch mode keeps the old
-  // tree so the demo can load it until the first rebuild lands.
-  await fs.remove(path.join(paths.dist, 'es-custom'));
+  // Modules removed since the last build would otherwise stay in es, ship in
+  // a pack, and break the prefixed-build copier. Watch mode keeps the old tree
+  // so the demo can load it until the first rebuild lands. Output folders from
+  // older layouts go too, so tools never read a stale copy.
+  for (const legacy of ['es-custom', 'es', 'types', 'scss', 'css']) {
+    await fs.remove(path.join(paths.dist, legacy));
+  }
   if (process.env.ROLLUP_WATCH !== 'true') {
-    await fs.remove(path.join(paths.dist, 'es'));
+    await fs.remove(paths.es);
   }
   const extraWatch = path.resolve(__dirname, '../../ai-chat-components/es/**/*');
 
@@ -167,7 +150,7 @@ async function runRollup() {
         'web-components/cds-aichat-custom-element/cds-aichat-custom-element': path.join(paths.src, '/web-components/cds-aichat-custom-element/cds-aichat-custom-element.ts'),
       },
       output: {
-        dir: path.join(paths.dist, '/es'),
+        dir: paths.es,
         format: 'es',
         // Preserve source paths so package sideEffects rules follow setup code.
         preserveModules: true,
@@ -225,10 +208,11 @@ async function runRollup() {
         }),
         typescript({
           typescript: typescriptWithSafeWatchClose,
-          tsconfig: path.join(paths.root, '/tsconfig.json'),
+          tsconfig: path.join(paths.root, '/tsconfig.build.json'),
+          noEmitOnError: true,
           allowSyntheticDefaultImports: true,
           compilerOptions: {
-            outDir: path.join(paths.dist, '/es'),
+            outDir: paths.es,
           },
         }),
         babel({
@@ -250,30 +234,7 @@ async function runRollup() {
           }
         }),
         process.env.profile === 'true' && visualizer({ gzipSize: true, open: true }),
-      ],
-    },
-    // Type generation for exports.
-    {
-      input: {
-        aiChatEntry: path.join(paths.src, '/aiChatEntry.tsx'),
-        serverEntry: path.join(paths.src, '/serverEntry.ts'),
-        'web-components/cds-aichat-container/index': path.join(paths.src, '/web-components/cds-aichat-container/index.ts'),
-        'web-components/cds-aichat-container/cds-aichat-container': path.join(paths.src, '/web-components/cds-aichat-container/cds-aichat-container.ts'),
-        'web-components/cds-aichat-custom-element/index': path.join(paths.src, '/web-components/cds-aichat-custom-element/index.ts'),
-        'web-components/cds-aichat-custom-element/cds-aichat-custom-element': path.join(paths.src, '/web-components/cds-aichat-custom-element/cds-aichat-custom-element.ts'),
-      },
-      output: {
-        dir: path.join(paths.dist, '/types'),
-        format: 'es',
-        entryFileNames: '[name].d.ts',
-      },
-      external,
-      plugins: [
-        json(),
-        clearTypesPlugin(),
-        dts({
-          compilerOptions: parsedDtsTsConfig.compilerOptions,
-        }),
+        watchTypeSourcesPlugin(),
         postBuildPlugin(),
       ],
     },
@@ -282,15 +243,15 @@ async function runRollup() {
 }
 
 async function postBuild() {
-  // Copy SCSS files from src/globals/scss to dist/scss (public exports)
+  // Copy SCSS files from src/globals/scss to scss (public exports)
   const scssSourceDir = path.resolve(__dirname, "../src/globals/scss");
-  const scssTargetDir = path.resolve(__dirname, "../dist/scss");
+  const scssTargetDir = paths.scss;
   await fs.copy(scssSourceDir, scssTargetDir);
-  console.log("Copied public SCSS files to dist/scss");
+  console.log("Copied public SCSS files to scss");
 
   // Compile public SCSS to CSS
   const sass = await import('sass');
-  const cssTargetDir = path.resolve(__dirname, "../dist/css");
+  const cssTargetDir = paths.css;
   await fs.ensureDir(cssTargetDir);
   const scssEntries = [
     { input: path.resolve(__dirname, "../src/globals/scss/_chat-float-layout.scss"), output: "chat-float-layout.css" },
@@ -314,14 +275,22 @@ async function postBuild() {
 }
 
 
-// rollup-plugin-dts names shared chunks by hash, so each rebuild that changes
-// one leaves the old file behind. Nothing reads dist/types at runtime, so it
-// is cleared on every build, watch rebuilds included.
-function clearTypesPlugin() {
+// The TypeScript plugin watches only the modules Rollup loads, so an edit to a
+// type-only module would not rebuild its declaration. Watch every source file.
+function watchTypeSourcesPlugin() {
   return {
-    name: "clear-types-plugin",
+    name: "watch-type-sources-plugin",
     async buildStart() {
-      await fs.remove(path.join(paths.dist, "types"));
+      const files = await fs.readdir(paths.src, { recursive: true });
+      for (const file of files) {
+        if (
+          /\.tsx?$/.test(file) &&
+          !/(^|\/)__tests__\//.test(file) &&
+          !/\.test\.tsx?$/.test(file)
+        ) {
+          this.addWatchFile(path.join(paths.src, file));
+        }
+      }
     },
   };
 }

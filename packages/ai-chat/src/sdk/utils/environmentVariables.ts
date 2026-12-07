@@ -7,6 +7,11 @@
  *  @license
  */
 
-const VERSION = process.env.VERSION;
+// The build replaces this read with the package version, so the browser never
+// sees a process global. Declare only what the module reads, so the published
+// declarations need no Node types.
+declare const process: { env: { VERSION: string } };
+
+const VERSION: string = process.env.VERSION;
 
 export { VERSION };

@@ -185,4 +185,6 @@ function ChatAppEntry({
   );
 }
 
-export { ChatAppEntry, ChatAppEntryProps };
+export { ChatAppEntry };
+/** @internal */
+export type { ChatAppEntryProps };

@@ -8,7 +8,7 @@
 import fs from 'node:fs/promises';
 import { createRequire, isBuiltin } from 'node:module';
 import path from 'node:path';
-import { exists, inside, realOutputPath } from './prefix-layout.js';
+import { inside, realOutputPath } from './prefix-layout.js';
 import { transformModule } from './prefix-modules.js';
 
 const copiedPackages = new Set([
@@ -40,11 +40,7 @@ function packageFiles(file, layers) {
   }
   const layer = layers.find((candidate) => inside(candidate.destination, file));
   if (layer) {
-    return [layer.types, layer.source]
-      .filter(Boolean)
-      .map((source) =>
-        path.join(source, path.relative(layer.destination, file))
-      );
+    return [path.join(layer.source, path.relative(layer.destination, file))];
   }
   return layers.some((candidate) =>
     inside(path.dirname(candidate.destination), file)
@@ -132,24 +128,17 @@ export async function assertExternalDependencies(layers) {
     await realOutputPath(path.dirname(output)),
     path.basename(output)
   );
-  const lookupLayers = layers.map(({ destination, source, types }) => ({
+  const lookupLayers = layers.map(({ destination, source }) => ({
     destination: path.join(canonicalOutput, path.relative(output, destination)),
     source,
-    types,
   }));
   for (const layer of lookupLayers) {
-    const sources = [layer.source];
-    if (layer.types && (await exists(layer.types))) {
-      sources.push(layer.types);
-    }
-    for (const source of sources) {
-      for await (const file of moduleFiles(source)) {
-        const generated = path.join(
-          layer.destination,
-          path.relative(source, file)
-        );
-        await checkModule(file, generated, cache, lookupLayers);
-      }
+    for await (const file of moduleFiles(layer.source)) {
+      const generated = path.join(
+        layer.destination,
+        path.relative(layer.source, file)
+      );
+      await checkModule(file, generated, cache, lookupLayers);
     }
   }
 }
