@@ -33,7 +33,7 @@ import '@carbon/ai-chat/dist/es/chat.cds-aichat-container.js';
 ### After (2.0)
 
 ```ts
-import '@carbon/ai-chat/dist/es/web-components/cds-aichat-container/index.js';
+import '@carbon/ai-chat/es/web-components/cds-aichat-container/index.js';
 // Or, for the custom element:
-import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
+import '@carbon/ai-chat/es/web-components/cds-aichat-custom-element/index.js';
 ```
