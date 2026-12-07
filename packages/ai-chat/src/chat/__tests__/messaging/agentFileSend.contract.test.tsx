@@ -8,14 +8,18 @@
  */
 
 import { act, waitFor } from '@testing-library/react';
+import { deepQuerySelector } from '@carbon/ai-chat-components/es/globals/utils/dom-utils.js';
 import { PageObjectId, type StructuredData } from '../../../aiChatEntry';
 import {
+  accessibleName,
+  byRole,
   click,
   contractChat,
   contractSetup,
   DANA,
   fakeDesk,
   getByTestId,
+  isDisabled,
   typeText,
 } from '../helpers/contract';
 
@@ -78,6 +82,61 @@ describe('public composer agent file ownership', () => {
       await waitFor(() =>
         expect(mount.instance.state.get().status).toBe('ready')
       );
+    } finally {
+      try {
+        await act(() => mount.instance.serviceDesk.endConversation());
+      } finally {
+        await act(async () => mount.unmount());
+      }
+    }
+  });
+
+  it('shows a file the desk rejects before send as failed, with its reason and a remove button', async () => {
+    const desk = fakeDesk();
+    const mount = await contractChat({
+      openChatByDefault: true,
+      strings: {
+        fileSharing_removeButtonTitleWithName: 'Desk remove {filename}',
+      },
+      messaging: { skipWelcome: true },
+      upload: { onFileUpload: vi.fn() },
+      serviceDeskFactory: desk.factory,
+    });
+    try {
+      await act(async () => {
+        await mount.instance.serviceDesk.startConversation();
+        await desk.callback().agentJoined(DANA);
+        desk.callback().updateCapabilities({
+          allowFileUploads: true,
+          allowMultipleFileUploads: true,
+        });
+      });
+      const file = new File(['big'], 'too-big.txt', { type: 'text/plain' });
+      let fileID: string;
+      await act(async () => {
+        fileID = (await mount.instance.messaging.addFile(file)).id;
+      });
+      await act(() =>
+        desk.callback().setFileUploadStatus(fileID, true, 'Desk size limit')
+      );
+
+      expect(mount.instance.state.get().pendingUploads).toEqual([
+        expect.objectContaining({
+          id: fileID,
+          status: 'error',
+          errorMessage: 'Desk size limit',
+        }),
+      ]);
+      await waitFor(() => {
+        const chip = deepQuerySelector(
+          document,
+          'cds-aichat-file-upload-item'
+        ) as HTMLElement;
+        expect(chip.getAttribute('aria-invalid')).toBe('true');
+        expect(accessibleName(chip)).toContain('Desk size limit');
+      });
+      expect(byRole('button', 'Desk remove too-big.txt')).toBeTruthy();
+      expect(isDisabled(getByTestId(PageObjectId.INPUT_SEND))).toBe(true);
     } finally {
       try {
         await act(() => mount.instance.serviceDesk.endConversation());
