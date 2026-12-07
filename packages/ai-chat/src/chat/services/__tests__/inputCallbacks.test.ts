@@ -14,6 +14,7 @@ import { BusEventType } from '../../../types/events/eventBusTypes';
 
 function setup() {
   const state = {
+    config: { public: {} },
     assistantInputState: {
       files: [{ id: 'assistant-file' }],
       pendingStructuredData: {},
@@ -27,6 +28,8 @@ function setup() {
     view: {
       persistedToBrowserStorage: {
         homeScreenState: { isHomeScreenOpen: true },
+        disclaimersAccepted: {},
+        viewState: { mainWindow: true },
       },
     },
   };
@@ -45,10 +48,12 @@ function setup() {
       }),
       restartConversation: vi.fn(),
       changeView: vi.fn(),
+      hydrateChat: vi.fn(() => Promise.resolve()),
       handleFileSelectedForUpload: vi.fn(),
       removePendingUpload: vi.fn(),
     },
     humanAgentService: { sendMessageToAgent: vi.fn() },
+    hydrationService: { releaseHeldCalls: vi.fn(() => false) },
     fire: vi.fn(),
   };
   const scroll = vi.fn();
@@ -78,7 +83,7 @@ it('cancels deferred scroll on disconnect and delegates navigation and disclaime
   expect(scroll).toHaveBeenCalledTimes(1);
   await controller.onRestart();
   await controller.onClose();
-  controller.onAcceptDisclaimer();
+  await controller.onAcceptDisclaimer();
   expect(manager.actions.restartConversation).toHaveBeenCalledTimes(1);
   expect(manager.actions.changeView).toHaveBeenCalledWith('launcher', {
     viewChangeReason: 'main_window_minimized',
@@ -87,4 +92,5 @@ it('cancels deferred scroll on disconnect and delegates navigation and disclaime
   expect(manager.fire).toHaveBeenCalledWith({
     type: BusEventType.DISCLAIMER_ACCEPTED,
   });
+  expect(manager.actions.hydrateChat).toHaveBeenCalledTimes(1);
 });
