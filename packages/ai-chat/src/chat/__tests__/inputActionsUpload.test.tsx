@@ -9,8 +9,10 @@
 
 import { act, fireEvent, waitFor } from '@testing-library/react';
 import { deepQuerySelector } from '@carbon/ai-chat-components/es/globals/utils/dom-utils.js';
+import type FileUploadsElement from '@carbon/ai-chat-components/es/components/aichat-file-uploads/aichat-file-uploads.js';
 import type InputActions from '../components/input/native/InputActions';
 import { resolvablePromise } from '../../sdk/utils/resolvablePromise';
+import type { ChatInstance } from '../../types/instance/ChatInstance';
 import type { StructuredData } from '../../types/messaging/Messages';
 import {
   createBaseConfig,
@@ -148,3 +150,73 @@ it.each([
     expect(onFileUpload).toHaveBeenCalledTimes(1);
   }
 );
+
+/**
+ * The public list as the chips' input. Compile-time: it assigns with no cast or
+ * mapping. Vitest doesn't type-check, so a break fails `npm run build:docs`.
+ */
+const stateAsChipUploads = (
+  instance: ChatInstance
+): FileUploadsElement['uploads'] => instance.state.get().pendingUploads ?? [];
+
+/** The fields a chip reads. `contributedData` is the chat's, not the chip's. */
+const chipFields = (uploads: FileUploadsElement['uploads']) =>
+  uploads.map(({ id, file, status, errorMessage }) => ({
+    id,
+    file,
+    status,
+    errorMessage,
+  }));
+
+it('gives the input chips the same entries as state.pendingUploads', async () => {
+  const finished = resolvablePromise<StructuredData>();
+  const failed = resolvablePromise<StructuredData>();
+  const onFileUpload = vi
+    .fn()
+    .mockReturnValueOnce(finished)
+    .mockReturnValueOnce(failed);
+  const { instance } = await renderChatAndGetInstanceWithStore({
+    ...createBaseConfig(),
+    openChatByDefault: true,
+    homescreen: { isOn: false },
+    upload: { isOn: true, onFileUpload },
+  });
+  const root = getChatShadowRoot();
+  await waitFor(() => {
+    expect(deepQuerySelector(root, 'cds-aichat-file-uploads')).not.toBeNull();
+  });
+  const chips = deepQuerySelector(
+    root,
+    'cds-aichat-file-uploads'
+  ) as FileUploadsElement;
+  const expectChipsMatchState = () =>
+    waitFor(() => {
+      expect(chipFields(chips.uploads)).toEqual(
+        chipFields(stateAsChipUploads(instance))
+      );
+    });
+
+  await act(async () => {
+    await instance.messaging.addFile(new File(['a'], 'done.txt'));
+    await instance.messaging.addFile(new File(['b'], 'broken.txt'));
+  });
+  await expectChipsMatchState();
+  expect(chips.uploads.map((upload) => upload.status)).toEqual([
+    'uploading',
+    'uploading',
+  ]);
+
+  await act(async () => {
+    finished.doResolve({ user_defined: { done: true } });
+    failed.doReject(new Error('The file is too large.'));
+    await Promise.allSettled([finished, failed]);
+  });
+  await waitFor(() => {
+    expect(chips.uploads.map((upload) => upload.status)).toEqual([
+      'complete',
+      'error',
+    ]);
+  });
+  await expectChipsMatchState();
+  expect(chips.uploads[1].errorMessage).toBe('The file is too large.');
+});

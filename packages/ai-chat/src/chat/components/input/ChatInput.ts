@@ -23,10 +23,8 @@ import Add16 from '@carbon/icons/es/add--large/16.js';
 import Attachment16 from '@carbon/icons/es/attachment/16.js';
 import type { Extension, JSONContent } from '@tiptap/core';
 import type { PromptLineElement } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/index.js';
-import {
-  FileStatusValue,
-  type FileUpload,
-} from '@carbon/ai-chat-components/es/components/aichat-prompt-line/types.js';
+import { FileStatusValue } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/types.js';
+import type { PendingUpload } from '@carbon/ai-chat-components/es/components/aichat-file-uploads/types.js';
 import type {
   AutocompleteConfig,
   StartersConfig,
@@ -72,7 +70,7 @@ import { formatShortcutForDisplay } from '../../utils/keyboardUtils';
 import { consoleError } from '../../../sdk/utils/miscUtils';
 import { viewActions } from '../../state';
 
-const EMPTY_UPLOADS: FileUpload[] = [];
+const EMPTY_UPLOADS: readonly PendingUpload[] = [];
 const descriptorIcon = (icon: ToolbarAction['icon']) => icon as CarbonIcon;
 
 class ChatInput extends NativeChatView {
@@ -95,7 +93,7 @@ class ChatInput extends NativeChatView {
   private bindingGeneration = 0;
   private lifetimeOwner?: ChatMountState;
   private renderedDisableSend = false;
-  private renderedUploads?: FileUpload[];
+  private renderedUploads?: readonly PendingUpload[];
   private surfaceGeneration = 0;
   private surfaceVisible = false;
   private intl: IntlShape;

@@ -7,10 +7,7 @@
  *  @license
  */
 
-import {
-  FileStatusValue,
-  type FileUpload,
-} from '../../../types/config/ServiceDeskConfig';
+import type { PendingUpload } from '@carbon/ai-chat-components/es/components/aichat-file-uploads/types.js';
 
 /**
  * Whether there is anything to send. A staged file is content on its own, so a
@@ -25,14 +22,15 @@ import {
  */
 function hasSendableInput(
   text: string,
-  pendingUploads?: FileUpload[]
+  pendingUploads?: readonly PendingUpload[]
 ): boolean {
   if (text?.trim()) {
     return true;
   }
 
   return Boolean(
-    pendingUploads?.length && !pendingUploads.every((upload) => upload.isError)
+    pendingUploads?.length &&
+    !pendingUploads.every((upload) => upload.status === 'error')
   );
 }
 
@@ -42,11 +40,9 @@ function hasSendableInput(
  * `send` refuses to send during a transfer, so the Send control has to be
  * disabled for the same window. Left enabled it would light up and throw.
  */
-function hasInFlightUpload(pendingUploads?: FileUpload[]): boolean {
+function hasInFlightUpload(pendingUploads?: readonly PendingUpload[]): boolean {
   return Boolean(
-    pendingUploads?.some(
-      (upload) => upload.status === FileStatusValue.UPLOADING
-    )
+    pendingUploads?.some((upload) => upload.status === 'uploading')
   );
 }
 

@@ -11,7 +11,7 @@ import type { JSONContent } from '@tiptap/core';
 import type { PromptLineElement } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/index.js';
 // The pure helpers module: the prompt-line entry registers its elements.
 import { textToDoc } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/tiptap/json-utils.js';
-import type { FileUpload } from '../../../types/config/ServiceDeskConfig';
+import type { PendingUpload } from '@carbon/ai-chat-components/es/components/aichat-file-uploads/types.js';
 import { hasSendableInput } from './sendableInput';
 import { literalTextToDoc } from '../../../sdk/utils/inputContent';
 
@@ -40,7 +40,7 @@ function changeInputValue(
 interface SendInputValueArgs {
   getRawValue: () => string;
   getDisplayContent: () => JSONContent | null;
-  pendingUploads?: FileUpload[];
+  pendingUploads?: readonly PendingUpload[];
   effectiveDisableSend: boolean;
   onSendInput: (text: string, displayContent?: JSONContent) => void;
   clearLocalValue: () => void;

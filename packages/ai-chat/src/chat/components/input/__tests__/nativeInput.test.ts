@@ -267,7 +267,7 @@ it('uses the same value guard for Enter, configured errors, lengths and transfer
     pendingUploads: [
       {
         id: 'upload',
-        status: FileStatusValue.UPLOADING,
+        status: 'uploading',
         file: new File(['upload'], 'upload.txt'),
       },
     ],
@@ -428,9 +428,7 @@ it('clears the native file input before validation, accepts EDIT files once and 
     uploads.shadowRoot.querySelectorAll('[aria-live="assertive"]')
   ).toHaveLength(2);
   await update(view, {
-    pendingUploads: [
-      { id: 'one', status: FileStatusValue.EDIT, file: accepted },
-    ],
+    pendingUploads: [{ id: 'one', status: 'complete', file: accepted }],
   });
   await update(view, { pendingUploads: [] });
   expect(view.querySelector('cds-aichat-file-uploads')).toBe(uploads);
@@ -487,8 +485,7 @@ it('passes Stop its pending callback and clears local pending after settlement',
 it('keeps configured errors live beside failed chips and retains a continuous single error', async () => {
   const upload = {
     id: 'failed',
-    status: FileStatusValue.EDIT,
-    isError: true,
+    status: 'error' as const,
     file: new File(['failed'], 'failed.txt'),
   };
   const { view, announce, prompt } = await fixture({
@@ -648,8 +645,7 @@ it('keeps upload rows keyed and silent between max-length and configured errors'
     pendingUploads: [
       {
         id: 'failed',
-        status: FileStatusValue.EDIT,
-        isError: true,
+        status: 'error',
         file: new File(['failed'], 'failed.txt'),
       },
     ],
@@ -793,7 +789,7 @@ it('does not log automatic draft failures after their owner retires', async () =
 it('sends a staged file without text and preserves the caller disableSend guard', async () => {
   const file = new File(['file'], 'message.txt');
   const { view, control, onSendInput } = await fixture({
-    pendingUploads: [{ id: 'ready', status: FileStatusValue.EDIT, file }],
+    pendingUploads: [{ id: 'ready', status: 'complete', file }],
   });
   expect(control.hasValidInput).toBe(true);
   send(control);

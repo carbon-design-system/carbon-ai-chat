@@ -12,7 +12,7 @@ import type { JSONContent } from '@tiptap/core';
 
 import type { ChatMountState } from '../services/chatMountState';
 
-import type { AppState, PendingUpload } from '../../types/state/AppState';
+import type { AppState } from '../../types/state/AppState';
 
 import { ChatWidthBreakpoint } from '../../types/state/AppState';
 
@@ -110,10 +110,8 @@ import {
 
 import { convertCSSVariablesToString, getThemeClassNames } from './styleUtils';
 
-import {
-  WriteableElementName,
-  FileStatusValue,
-} from '../../sdk/utils/constants';
+import { WriteableElementName } from '../../sdk/utils/constants';
+import { publicDeskFile } from '../../sdk/utils/publicState';
 
 import {
   hasMeaningfulContent,
@@ -269,8 +267,8 @@ export class ShellLifecycle {
   private warnedCustomHeader = false;
   private inputHandle?: InputFunctions;
   private previousInputProps?: InputProps;
-  private pendingUploads?: AppState['assistantInputState']['pendingUploads'];
-  private displayUploads?: FileUpload[];
+  private deskFiles?: FileUpload[];
+  private deskUploads?: InputProps['pendingUploads'];
   private errorInputs?: unknown[];
   private uploadErrors?: InputProps['uploadErrors'];
   private previousContent?: ShellContentState;
@@ -672,22 +670,13 @@ export class ShellLifecycle {
       uploadConfig?.isOn === true &&
       Boolean(uploadConfig.onFileUpload) &&
       !agentDisplayState.isConnectingOrConnected;
-    if (this.pendingUploads !== inputFields.pendingUploads) {
-      this.pendingUploads = inputFields.pendingUploads;
-      this.displayUploads = inputFields.pendingUploads.map(
-        (u: PendingUpload) => ({
-          id: u.id,
-          file: u.file,
-          status:
-            u.status === 'uploading'
-              ? FileStatusValue.UPLOADING
-              : FileStatusValue.EDIT,
-          isError: u.status === 'error',
-          errorMessage: u.errorMessage,
-        })
-      );
+    // The chips take the same entries as the public `pendingUploads`. Assistant
+    // uploads already have that shape; desk files go through the public
+    // projection, kept per list so the chips see a new array only on a change.
+    if (this.deskFiles !== inputFields.files) {
+      this.deskFiles = inputFields.files;
+      this.deskUploads = inputFields.files.map(publicDeskFile);
     }
-    const assistantPendingUploadsForDisplay = this.displayUploads;
     const assistantUploadButtonDisabled =
       isAssistantUploadEnabled &&
       uploadConfig?.maxFiles !== undefined &&
@@ -837,8 +826,8 @@ export class ShellLifecycle {
         ? inputFields.maxFiles
         : uploadConfig?.maxFiles,
       pendingUploads: inputFields.allowFileUploads
-        ? inputFields.files
-        : assistantPendingUploadsForDisplay,
+        ? this.deskUploads
+        : inputFields.pendingUploads,
       onFilesSelectedForUpload: inputFields.allowFileUploads
         ? onFilesSelectedForUpload
         : onAssistantFilesSelectedForUpload,

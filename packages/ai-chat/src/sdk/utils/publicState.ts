@@ -277,6 +277,7 @@ const fieldDefinitions: readonly PublicStateFieldDefinition[] = [
   },
 ];
 
+export { publicDeskFile };
 export type { PublicStateFieldDefinition };
 
 /** The fields built only from the message slices, which share a quick same-reference check. */

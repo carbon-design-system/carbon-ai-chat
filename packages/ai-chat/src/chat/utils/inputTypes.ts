@@ -9,6 +9,7 @@
 
 import type { Editor, JSONContent } from '@tiptap/core';
 import type { FileUpload } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/types.js';
+import type { PendingUpload } from '@carbon/ai-chat-components/es/components/aichat-file-uploads/types.js';
 
 /**
  * Private props shared by the built-in input and its React adapter.
@@ -81,9 +82,10 @@ export interface InputProps {
   maxFiles?: number;
 
   /**
-   * A list of pending file uploads to display in the input area.
+   * The files staged in the input area, in the shape of the public
+   * `pendingUploads`, which the file-upload chips take as is.
    */
-  pendingUploads?: FileUpload[];
+  pendingUploads?: readonly PendingUpload[];
 
   /**
    * The callback that is called when the user selects one or more files to be uploaded.
