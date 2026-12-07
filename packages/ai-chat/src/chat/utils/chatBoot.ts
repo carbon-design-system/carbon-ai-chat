@@ -119,7 +119,7 @@ export async function bootPrebuiltChat(options: {
    * hasn't applied yet, such as one during `onBeforeRender`, still counts.
    * Without it, the chat's own config is read.
    */
-  onUnmount?: () => PublicConfig['lifecycle']['onUnmount'];
+  onUnmount?: () => NonNullable<PublicConfig['lifecycle']>['onUnmount'];
 }): Promise<{
   handle: ChatSDKHandle;
   serviceManager: ServiceManager;
