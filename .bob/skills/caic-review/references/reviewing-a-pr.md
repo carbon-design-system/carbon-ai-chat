@@ -1,6 +1,6 @@
 # reviewing-a-pr.md: what changes when the target is a pull request
 
-Load this when reviewing a pull request, including your own. For a local diff or branch review, use [caic-review's scope rules](../SKILL.md#scope-the-review-first).
+Load this when reviewing a pull request, including your own. To review your own before you call the task done, run the [self-review loop](self-review-loop.md). For a local diff or branch review, use [caic-review's scope rules](../SKILL.md#scope-the-review-first).
 
 Apply [caic-review](../SKILL.md)'s rubric. Return findings in the conversation unless the user has authorized publication.
 

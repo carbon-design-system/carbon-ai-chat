@@ -13,8 +13,13 @@ Run this pass whatever the diff touches. It scores the change against what it ha
 
 ## Hand a self-review to fresh eyes
 
-- **Hand the diff to a sub-agent when you have one.** The context that wrote the diff already justified every choice in it, and re-reading it there replays those justifications instead of testing them.
+A self-review runs in rounds, and the author runs them per [self-review-loop.md](self-review-loop.md). This section is the brief for one round.
+
+- **Hand the diff to a new sub-agent each round when you have one.** The context that wrote the diff already justified every choice in it, and re-reading it there replays those justifications instead of testing them. Never continue an earlier reviewer, and never use a sub-agent that starts with a copy of your conversation.
 - **Pass the requirement, withhold the defense.** The sub-agent gets the diff, this rubric, and what the work had to satisfy: the issue (its Done when, its Constraints, and any amendment or API proposal in its comments) or the user's ask, any ADR it cites, and your plan's acceptance criteria and contract. It does not get your design notes, the options you ruled out, or the plan's Decisions and commentary. The requirement is what the review scores against; your reasoning is the bias you're trying to escape. A concern you already resolved comes back cheap. Answer it in a line, and if the answer was worth having, it belonged in a comment or an ADR.
+- **Pass the facts it can reuse.** Give the gates already run at the current head, each as its command and result, and any build approval the user gave.
+- **Withhold earlier rounds.** Don't pass their findings, which ones you fixed, your declines and reasons, or the round number. A reviewer told "round 2" or "check the fixes" reads only the fixes.
+- **Paste this into the brief as written:** "You are reviewing one round of a self-review. Return findings; edit nothing; start no further round. List every Blocker and Important; the caps on how many to list don't apply. Read the diff, the files it touches, the guidance the rubric sends you to, and what this brief names. Don't read `.github/plan-drafts/` or commit messages. List the passes you ran under **Checked**."
 
 ## Pick the passes from the changed paths
 
