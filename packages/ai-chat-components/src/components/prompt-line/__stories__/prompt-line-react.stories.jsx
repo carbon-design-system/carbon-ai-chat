@@ -43,7 +43,7 @@ import CDSAIChatAutocomplete from '../../../react/autocomplete';
 import CDSAIChatFileUploads from '../../../react/file-uploads';
 import CDSAIChatErrorMessage from '../../../react/error-message';
 import { useChatAutocomplete } from '../../../react/hooks/useChatAutocomplete';
-import { buildCarbonExtensions, FileStatusValue } from '../index';
+import { buildCarbonExtensions } from '../index';
 
 import Chat16 from '@carbon/icons/es/chat/16.js';
 import ChatOff16 from '@carbon/icons/es/chat--off/16.js';
@@ -604,7 +604,7 @@ const FileUploadsStory = ({
     const newUploads = files.map((file) => ({
       id: `file-${Date.now()}-${Math.random().toString(36).slice(2)}`,
       file,
-      status: FileStatusValue.EDIT,
+      status: 'complete',
     }));
 
     setUploads((prev) => [...prev, ...newUploads]);
@@ -624,7 +624,8 @@ const FileUploadsStory = ({
   // Send is valid when there is text, or at least one non-errored upload —
   // matches the demo's hasValidInput logic in Input.tsx.
   const hasValidInputOrUploads =
-    hasValidInput || (uploads.length > 0 && !uploads.every((u) => u.isError));
+    hasValidInput ||
+    (uploads.length > 0 && !uploads.every((u) => u.status === 'error'));
 
   return (
     <Wrapper>
@@ -1075,12 +1076,12 @@ const CDSAIChatFileUploadsAPI = {
       {
         id: 'f1',
         file: new File([''], 'report.pdf'),
-        status: FileStatusValue.EDIT,
+        status: 'complete',
       },
       {
         id: 'f2',
         file: new File([''], 'data.csv'),
-        status: FileStatusValue.UPLOADING,
+        status: 'uploading',
       },
     ]);
     return (

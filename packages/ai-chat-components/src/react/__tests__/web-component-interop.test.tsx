@@ -17,10 +17,7 @@ import type MarkdownElement from '@carbon/ai-chat-components/es/components/aicha
 import type FileUploadsElement from '@carbon/ai-chat-components/es/components/aichat-file-uploads/aichat-file-uploads.js';
 import type PromptLineElement from '@carbon/ai-chat-components/es/components/aichat-prompt-line/aichat-prompt-line.js';
 import type ConversationalSearchElement from '@carbon/ai-chat-components/es/components/aichat-conversational-search/aichat-conversational-search-shell.js';
-import {
-  FileStatusValue,
-  type FileUpload,
-} from '@carbon/ai-chat-components/es/components/aichat-prompt-line/index.js';
+import type { PendingUpload } from '@carbon/ai-chat-components/es/components/aichat-file-uploads/index.js';
 import {
   InteropElement,
   NativeInterop,
@@ -352,18 +349,18 @@ describe.each(modes)('exported wrappers (StrictMode=%s)', (isStrict) => {
   });
 
   test('exported FileUploads preserves array identity, renders updates, and emits one real remove callback', async () => {
-    const first: FileUpload[] = [
+    const first: PendingUpload[] = [
       {
         id: 'first',
         file: new File(['one'], 'first.txt'),
-        status: FileStatusValue.EDIT,
+        status: 'complete',
       },
     ];
-    const second: FileUpload[] = [
+    const second: PendingUpload[] = [
       {
         id: 'second',
         file: new File(['two'], 'second.txt'),
-        status: FileStatusValue.EDIT,
+        status: 'complete',
       },
     ];
     const onFileRemove = vi.fn();
@@ -377,7 +374,7 @@ describe.each(modes)('exported wrappers (StrictMode=%s)', (isStrict) => {
     expect(host.uploads).toBe(first);
     const firstItem = host.shadowRoot!.querySelector(
       'cds-aichat-file-upload-item'
-    ) as LitElement & { upload: FileUpload };
+    ) as LitElement & { upload: PendingUpload };
     await settle(firstItem);
     expect(firstItem.upload).toBe(first[0]);
     expect(firstItem.shadowRoot!.textContent).toContain('first.txt');
@@ -405,7 +402,7 @@ describe.each(modes)('exported wrappers (StrictMode=%s)', (isStrict) => {
     expect(onFileRemove.mock.calls[0][0]).toBeInstanceOf(CustomEvent);
     expect(onFileRemove.mock.calls[0][0].detail).toEqual({ fileId: 'second' });
     expect(host.uploads).toBe(second);
-    const empty: FileUpload[] = [];
+    const empty: PendingUpload[] = [];
     await renderWrapper(
       React.createElement(FileUploads, { ref, uploads: empty, onFileRemove })
     );

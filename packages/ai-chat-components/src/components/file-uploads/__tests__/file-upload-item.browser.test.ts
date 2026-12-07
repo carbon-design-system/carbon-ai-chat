@@ -10,27 +10,22 @@
 import { aTimeout, expect, fixture, html, oneEvent } from '@open-wc/testing';
 import '../index.js';
 import type FileUploadItemElement from '../src/file-upload-item.js';
-import {
-  FileStatusValue,
-  type FileUpload,
-} from '../../prompt-line/src/types.js';
-import type { FileAttachment } from '../src/types.js';
+import type { FileAttachment, PendingUpload } from '../src/types.js';
 
 function makeUpload(
   id: string,
-  status: FileStatusValue,
-  opts: { isError?: boolean; errorMessage?: string; name?: string } = {}
-): FileUpload {
+  status: PendingUpload['status'],
+  opts: { errorMessage?: string; name?: string } = {}
+): PendingUpload {
   return {
     id,
     file: new File(['x'], opts.name ?? `${id}.txt`, { type: 'text/plain' }),
     status,
-    isError: opts.isError,
     errorMessage: opts.errorMessage,
   };
 }
 
-async function mount(upload: FileUpload): Promise<FileUploadItemElement> {
+async function mount(upload: PendingUpload): Promise<FileUploadItemElement> {
   return fixture<FileUploadItemElement>(
     html`<cds-aichat-file-upload-item
       .upload="${upload}"></cds-aichat-file-upload-item>`
@@ -53,12 +48,12 @@ function innerRoot(el: FileUploadItemElement): ShadowRoot {
 
 describe('file-upload-item', () => {
   it('renders a cds-file-uploader-item inside its shadow root', async () => {
-    const el = await mount(makeUpload('a', FileStatusValue.EDIT));
+    const el = await mount(makeUpload('a', 'complete'));
     expect(el.renderRoot.querySelector('cds-file-uploader-item')).to.exist;
   });
 
   it('keeps editable chip spacing without an inline stylesheet', async () => {
-    const el = await mount(makeUpload('a', FileStatusValue.EDIT));
+    const el = await mount(makeUpload('a', 'complete'));
     await settle(el);
     const root = innerRoot(el);
     expect(root.querySelector('style')).to.equal(null);
@@ -69,7 +64,7 @@ describe('file-upload-item', () => {
   });
 
   it('reuses its sheet and preserves other sheets across updates and moves', async () => {
-    const el = await mount(makeUpload('a', FileStatusValue.EDIT));
+    const el = await mount(makeUpload('a', 'complete'));
     await settle(el);
     const root = innerRoot(el);
     const sheets = [...root.adoptedStyleSheets];
@@ -82,9 +77,7 @@ describe('file-upload-item', () => {
     parent.append(destination);
 
     for (let index = 0; index < 2; index++) {
-      el.upload = makeUpload('a', FileStatusValue.EDIT, {
-        isError: index === 0,
-      });
+      el.upload = makeUpload('a', index === 0 ? 'error' : 'complete');
       await settle(el);
       expect([...root.adoptedStyleSheets]).to.deep.equal(expected);
     }
@@ -106,7 +99,7 @@ describe('file-upload-item', () => {
   });
 
   it('styles a new inner root after a null upload with unchanged CSS', async () => {
-    const upload = makeUpload('a', FileStatusValue.EDIT);
+    const upload = makeUpload('a', 'complete');
     const el = await mount(upload);
     await settle(el);
     const previousRoot = innerRoot(el);
@@ -129,8 +122,8 @@ describe('file-upload-item', () => {
   });
 
   it('keeps independent error and read-only styles while states change', async () => {
-    const editable = await mount(makeUpload('a', FileStatusValue.EDIT));
-    const readOnly = await mount(makeUpload('b', FileStatusValue.EDIT));
+    const editable = await mount(makeUpload('a', 'complete'));
+    const readOnly = await mount(makeUpload('b', 'complete'));
     readOnly.readOnly = true;
     await settle(editable);
     await settle(readOnly);
@@ -142,8 +135,7 @@ describe('file-upload-item', () => {
     expect(editableRoot.adoptedStyleSheets.slice(-1)[0]).not.to.equal(
       readOnlyRoot.adoptedStyleSheets.slice(-1)[0]
     );
-    editable.upload = makeUpload('a', FileStatusValue.EDIT, {
-      isError: true,
+    editable.upload = makeUpload('a', 'error', {
       errorMessage: 'Too large',
     });
     await settle(editable);
@@ -163,7 +155,7 @@ describe('file-upload-item', () => {
       getComputedStyle(readOnlyRoot.host, '::after').outlineStyle
     ).to.equal('none');
 
-    editable.upload = makeUpload('a', FileStatusValue.EDIT);
+    editable.upload = makeUpload('a', 'complete');
     readOnly.readOnly = false;
     await settle(editable);
     await settle(readOnly);
@@ -177,7 +169,7 @@ describe('file-upload-item', () => {
   });
 
   it('binds its sheet to the new document after adoption', async () => {
-    const el = await mount(makeUpload('a', FileStatusValue.EDIT));
+    const el = await mount(makeUpload('a', 'complete'));
     await settle(el);
     const previousSheet = innerRoot(el).adoptedStyleSheets.slice(-1)[0];
     const parent = el.parentElement!;
@@ -210,14 +202,14 @@ describe('file-upload-item', () => {
       replaceSync.call(this, text);
     };
     try {
-      const el = await mount(makeUpload('a', FileStatusValue.EDIT));
+      const el = await mount(makeUpload('a', 'complete'));
       await settle(el);
       const root = innerRoot(el);
       const style = root.querySelector('style');
       expect(style).to.exist;
       expect(style!.ownerDocument).to.equal(el.ownerDocument);
       expect(getComputedStyle(root.host).columnGap).to.equal('16px');
-      el.upload = makeUpload('a', FileStatusValue.EDIT, { isError: true });
+      el.upload = makeUpload('a', 'error');
       await settle(el);
       expect(root.querySelectorAll('style').length).to.equal(1);
       expect(root.querySelector('style')).to.equal(style);
@@ -228,7 +220,7 @@ describe('file-upload-item', () => {
   });
 
   it('forwards cds-file-uploader-item-deleted as cds-aichat-file-remove with the correct fileId', async () => {
-    const el = await mount(makeUpload('a', FileStatusValue.EDIT));
+    const el = await mount(makeUpload('a', 'complete'));
 
     const uploaderItem = el.renderRoot.querySelector('cds-file-uploader-item')!;
     setTimeout(() =>
@@ -255,9 +247,7 @@ describe('file-upload-item', () => {
   it('still renders a file-type icon after the icon picker extraction', async () => {
     // makeUpload always builds a text/plain File, and PDF precedes TXT in the
     // shared icon map, so a .pdf name resolves to the PDF icon.
-    const el = await mount(
-      makeUpload('a', FileStatusValue.EDIT, { name: 'a.pdf' })
-    );
+    const el = await mount(makeUpload('a', 'complete', { name: 'a.pdf' }));
     expect(
       el.renderRoot.querySelector('.cds-aichat-file-upload-item__icon svg')
     ).to.exist;
@@ -483,7 +473,7 @@ describe('file-upload-item', () => {
           .upload="${{
             id: 'a',
             file: new File(['x'], 'photo.png', { type: 'image/png' }),
-            status: FileStatusValue.COMPLETE,
+            status: 'complete',
           }}"></cds-aichat-file-upload-item>`
       );
       expect(
@@ -492,10 +482,9 @@ describe('file-upload-item', () => {
     });
   });
 
-  it('reflects isError state onto the inner cds-file-uploader-item', async () => {
+  it('reflects the error status onto the inner cds-file-uploader-item', async () => {
     const el = await mount(
-      makeUpload('a', FileStatusValue.EDIT, {
-        isError: true,
+      makeUpload('a', 'error', {
         errorMessage: 'Too large',
       })
     );
@@ -504,7 +493,7 @@ describe('file-upload-item', () => {
   });
   describe('remove button name', () => {
     it('prefers the named label over the generic one', async () => {
-      const el = await mount(makeUpload('a', FileStatusValue.EDIT));
+      const el = await mount(makeUpload('a', 'complete'));
       el.removeFileNamedLabel = 'Remove a.txt';
       await settle(el);
 
@@ -513,9 +502,9 @@ describe('file-upload-item', () => {
     });
 
     it('gives two chips two distinct button names', async () => {
-      const first = await mount(makeUpload('a', FileStatusValue.EDIT));
+      const first = await mount(makeUpload('a', 'complete'));
       first.removeFileNamedLabel = 'Remove ok.txt';
-      const second = await mount(makeUpload('b', FileStatusValue.EDIT));
+      const second = await mount(makeUpload('b', 'complete'));
       second.removeFileNamedLabel = 'Remove a-reject.txt';
       await settle(first);
       await settle(second);
@@ -533,7 +522,7 @@ describe('file-upload-item', () => {
     });
 
     it('falls back to the generic label when no name is supplied', async () => {
-      const el = await mount(makeUpload('a', FileStatusValue.EDIT));
+      const el = await mount(makeUpload('a', 'complete'));
       await settle(el);
 
       // A chip with no resolvable name states the generic label rather than
@@ -550,7 +539,7 @@ describe('file-upload-item', () => {
       innerRoot(el).querySelectorAll('cds-loading');
 
     it('offers a remove button named after the file, beside the spinner', async () => {
-      const el = await mount(makeUpload('a', FileStatusValue.UPLOADING));
+      const el = await mount(makeUpload('a', 'uploading'));
       el.removeFileNamedLabel = 'Remove a.txt';
       el.uploadingFileLabel = 'Uploading a file';
       await settle(el);
@@ -566,7 +555,7 @@ describe('file-upload-item', () => {
     });
 
     it('fires cds-aichat-file-remove when the user clicks remove', async () => {
-      const el = await mount(makeUpload('a', FileStatusValue.UPLOADING));
+      const el = await mount(makeUpload('a', 'uploading'));
       await settle(el);
 
       setTimeout(() => removeButton(el)!.click());
@@ -575,12 +564,12 @@ describe('file-upload-item', () => {
     });
 
     it('drops the spinner and keeps the same button once the upload finishes', async () => {
-      const el = await mount(makeUpload('a', FileStatusValue.UPLOADING));
+      const el = await mount(makeUpload('a', 'uploading'));
       await settle(el);
       const button = removeButton(el)!;
       button.focus();
 
-      el.upload = makeUpload('a', FileStatusValue.EDIT);
+      el.upload = makeUpload('a', 'complete');
       await settle(el);
       expect(spinners(el)).to.have.lengthOf(0);
       expect(removeButton(el)).to.equal(button);
@@ -589,10 +578,19 @@ describe('file-upload-item', () => {
   });
 
   describe('error state', () => {
+    it('keeps the remove button so the user can clear the failed file', async () => {
+      const el = await mount(makeUpload('a', 'error'));
+      await settle(el);
+
+      const root = innerRoot(el);
+      expect(root.querySelector('button.cds--file-close')).to.exist;
+      expect(root.querySelector('.cds--file-complete')).to.equal(null);
+      expect(root.querySelectorAll('cds-loading')).to.have.lengthOf(0);
+    });
+
     it('marks the host aria-invalid', async () => {
       const el = await mount(
-        makeUpload('a', FileStatusValue.EDIT, {
-          isError: true,
+        makeUpload('a', 'error', {
           errorMessage: 'File is too large.',
         })
       );
@@ -606,8 +604,7 @@ describe('file-upload-item', () => {
 
     it('makes the chip focusable and names it with the file and its reason', async () => {
       const el = await mount(
-        makeUpload('a', FileStatusValue.EDIT, {
-          isError: true,
+        makeUpload('a', 'error', {
           errorMessage: 'File is too large.',
         })
       );
@@ -621,8 +618,7 @@ describe('file-upload-item', () => {
 
     it('prefers the supplied failure text over the raw reason in the name', async () => {
       const el = await mount(
-        makeUpload('a', FileStatusValue.EDIT, {
-          isError: true,
+        makeUpload('a', 'error', {
           errorMessage: 'File is too large.',
         })
       );
@@ -638,7 +634,7 @@ describe('file-upload-item', () => {
       const el = await fixture<FileUploadItemElement>(
         html`<cds-aichat-file-upload-item
           read-only
-          .upload="${makeUpload('a', FileStatusValue.EDIT)}"></cds-aichat-file-upload-item>`
+          .upload="${makeUpload('a', 'complete')}"></cds-aichat-file-upload-item>`
       );
       await settle(el);
 
@@ -646,16 +642,14 @@ describe('file-upload-item', () => {
     });
 
     it('leaves a healthy chip with no error wiring', async () => {
-      const el = await mount(makeUpload('a', FileStatusValue.EDIT));
+      const el = await mount(makeUpload('a', 'complete'));
       await settle(el);
 
       expect(el.hasAttribute('aria-invalid')).to.be.false;
     });
 
     it('stays invalid with a plain name when a failure carries no reason', async () => {
-      const el = await mount(
-        makeUpload('a', FileStatusValue.EDIT, { isError: true })
-      );
+      const el = await mount(makeUpload('a', 'error'));
       await settle(el);
 
       // Still invalid — the state is real even when the host said nothing about
@@ -666,15 +660,14 @@ describe('file-upload-item', () => {
 
     it('clears the error wiring when the upload recovers', async () => {
       const el = await mount(
-        makeUpload('a', FileStatusValue.EDIT, {
-          isError: true,
+        makeUpload('a', 'error', {
           errorMessage: 'Boom',
         })
       );
       await settle(el);
       expect(el.getAttribute('aria-invalid')).to.equal('true');
 
-      el.upload = makeUpload('a', FileStatusValue.EDIT);
+      el.upload = makeUpload('a', 'complete');
       await settle(el);
 
       expect(el.hasAttribute('aria-invalid')).to.be.false;
@@ -685,8 +678,7 @@ describe('file-upload-item', () => {
       const el = await fixture<FileUploadItemElement>(
         html`<cds-aichat-file-upload-item
           read-only
-          .upload="${makeUpload('a', FileStatusValue.EDIT, {
-            isError: true,
+          .upload="${makeUpload('a', 'error', {
             errorMessage: 'Boom',
           })}"></cds-aichat-file-upload-item>`
       );
@@ -699,8 +691,7 @@ describe('file-upload-item', () => {
 
     it('keeps the inline error text out of the chip layout', async () => {
       const el = await mount(
-        makeUpload('a', FileStatusValue.EDIT, {
-          isError: true,
+        makeUpload('a', 'error', {
           errorMessage: 'File is too large.',
         })
       );
@@ -718,8 +709,7 @@ describe('file-upload-item', () => {
 
     it('renders the error-filled icon instead of the warning icon, once', async () => {
       const el = await mount(
-        makeUpload('a', FileStatusValue.EDIT, {
-          isError: true,
+        makeUpload('a', 'error', {
           errorMessage: 'File is too large.',
         })
       );
@@ -739,8 +729,7 @@ describe('file-upload-item', () => {
       );
 
       // A repeat sync (here, a changed message) must not stack or re-swap it.
-      el.upload = makeUpload('a', FileStatusValue.EDIT, {
-        isError: true,
+      el.upload = makeUpload('a', 'error', {
         errorMessage: 'Still too large.',
       });
       await settle(el);
@@ -749,7 +738,7 @@ describe('file-upload-item', () => {
     });
 
     it('spaces the name from the status area by 16px', async () => {
-      const el = await mount(makeUpload('a', FileStatusValue.EDIT));
+      const el = await mount(makeUpload('a', 'complete'));
       await settle(el);
 
       const uploaderItem = el.renderRoot.querySelector(

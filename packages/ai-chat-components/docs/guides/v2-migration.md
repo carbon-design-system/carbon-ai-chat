@@ -302,6 +302,35 @@ Code that returns or passes these values still type-checks. Code that reads `rea
 
 Some undocumented implementation fields are now `private`, such as the history toolbar's `_handleNewChatButtonClick`. A subclass that used one fails its type check. Use the element's public properties and events instead.
 
+## File-upload chips take the chat's pending uploads
+
+`cds-aichat-file-uploads` `uploads` and `cds-aichat-file-upload-item` `upload` take a new type, `PendingUpload`. It's the shape of `@carbon/ai-chat`'s `state.get().pendingUploads`, so a host prompt line passes that list in with no mapping:
+
+```diff
+- fileUploads.uploads = (instance.state.get().pendingUploads ?? []).map((upload) => ({
+-   id: upload.id,
+-   file: upload.file,
+-   status: upload.status === 'uploading' ? FileStatusValue.UPLOADING : FileStatusValue.EDIT,
+-   isError: upload.status === 'error',
+-   errorMessage: upload.errorMessage,
+- }));
++ fileUploads.uploads = instance.state.get().pendingUploads ?? [];
+```
+
+`pendingUploads` is optional in the chat's state type, so keep `?? []` under `strictNullChecks`.
+
+If you build the list yourself, change each entry:
+
+| 1.x `FileUpload` | 2.0 `PendingUpload` |
+| --- | --- |
+| `status: FileStatusValue.EDIT` or `SUCCESS` | `status: 'complete'` |
+| `status: FileStatusValue.UPLOADING` | `status: 'uploading'` |
+| `status: FileStatusValue.COMPLETE` | `status: 'complete'` |
+| `isError: true` | `status: 'error'` |
+| `errorMessage` | `errorMessage`, read when `status` is `'error'` |
+
+Every staged chip now keeps its remove button. A `'complete'` chip no longer shows Carbon's checkmark, and a failed chip shows its error icon beside the remove button. The chips ignore `isError`. `FileUpload` and `FileStatusValue` stay for the service desk API in `@carbon/ai-chat`.
+
 ## Deprecations at a glance
 
 These are removed or moved in 2.0. None was deprecated in 1.x.
@@ -326,3 +355,4 @@ These are removed or moved in 2.0. None was deprecated in 1.x.
 | `ReactNode` in `LightDomPortalEventDetail.reactNode`, `RenderInLightDomArgs.content`, and the `renderCustomToken` return | `unknown`. Narrow before use | No |
 | Class component as `SuggestionItem.avatar` | A function component or a Carbon icon | No |
 | Undocumented implementation fields | `private`. Use public properties and events | No |
+| `FileUpload` in the file-upload chips' `uploads` and `upload` | `PendingUpload`, the shape of `state.get().pendingUploads`. See [the status map](#file-upload-chips-take-the-chats-pending-uploads) | No |

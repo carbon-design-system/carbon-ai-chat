@@ -11,10 +11,7 @@ import { aTimeout, expect, fixture, html, oneEvent } from '@open-wc/testing';
 import '../index.js';
 import '../../prompt-line/index.js';
 import type FileUploadsElement from '../src/file-uploads.js';
-import {
-  FileStatusValue,
-  type FileUpload,
-} from '../../prompt-line/src/types.js';
+import type { PendingUpload } from '../src/types.js';
 
 // Longer than the AriaAnnouncerManager's 250 ms NVDA debounce.
 const ANNOUNCE_DELAY = 320;
@@ -23,14 +20,13 @@ const LIVE_REGION = '.cds-aichat--file-uploads-live-region';
 
 function makeUpload(
   id: string,
-  status: FileStatusValue,
-  opts: { isError?: boolean; errorMessage?: string; name?: string } = {}
-): FileUpload {
+  status: PendingUpload['status'],
+  opts: { errorMessage?: string; name?: string } = {}
+): PendingUpload {
   return {
     id,
     file: new File(['x'], opts.name ?? `${id}.txt`, { type: 'text/plain' }),
     status,
-    isError: opts.isError,
     errorMessage: opts.errorMessage,
   };
 }
@@ -72,7 +68,7 @@ function clearRegions(el: FileUploadsElement): void {
 
 async function setUploads(
   el: FileUploadsElement,
-  uploads: FileUpload[]
+  uploads: PendingUpload[]
 ): Promise<void> {
   el.uploads = uploads;
   await el.updateComplete;
@@ -98,28 +94,28 @@ describe('file-uploads', () => {
 
   it('reflects has-uploads when files are present', async () => {
     const el = await mount();
-    await setUploads(el, [makeUpload('a', FileStatusValue.EDIT)]);
+    await setUploads(el, [makeUpload('a', 'complete')]);
     expect(el.hasAttribute('has-uploads')).to.be.true;
   });
 
   it('announces when a file is added', async () => {
     const el = await mount();
-    await setUploads(el, [makeUpload('a', FileStatusValue.EDIT)]);
+    await setUploads(el, [makeUpload('a', 'complete')]);
     expect(liveTextIn(el, 'polite')).to.contain('File added.');
     expect(liveTextIn(el, 'assertive')).to.equal('');
   });
 
   it('announces an upload starting', async () => {
     const el = await mount();
-    await setUploads(el, [makeUpload('a', FileStatusValue.UPLOADING)]);
+    await setUploads(el, [makeUpload('a', 'uploading')]);
     expect(liveTextIn(el, 'polite')).to.contain('Uploading file');
   });
 
   it('announces upload start when a staged file begins uploading', async () => {
     const el = await mount();
-    await setUploads(el, [makeUpload('a', FileStatusValue.EDIT)]);
+    await setUploads(el, [makeUpload('a', 'complete')]);
     clearRegions(el);
-    await setUploads(el, [makeUpload('a', FileStatusValue.UPLOADING)]);
+    await setUploads(el, [makeUpload('a', 'uploading')]);
     expect(liveTextIn(el, 'polite')).to.contain('Uploading file');
     expect(liveTextIn(el, 'assertive')).to.equal('');
   });
@@ -127,9 +123,9 @@ describe('file-uploads', () => {
   it('coalesces several files added in one frame into one counted announcement', async () => {
     const el = await mount();
     await setUploads(el, [
-      makeUpload('a', FileStatusValue.EDIT),
-      makeUpload('b', FileStatusValue.EDIT),
-      makeUpload('c', FileStatusValue.EDIT),
+      makeUpload('a', 'complete'),
+      makeUpload('b', 'complete'),
+      makeUpload('c', 'complete'),
     ]);
     // One counted message via the default formatter, not "File added." repeated.
     expect(liveTextIn(el, 'polite')).to.contain('3 files added.');
@@ -139,8 +135,8 @@ describe('file-uploads', () => {
   it('coalesces several files starting to upload in one frame', async () => {
     const el = await mount();
     await setUploads(el, [
-      makeUpload('a', FileStatusValue.UPLOADING),
-      makeUpload('b', FileStatusValue.UPLOADING),
+      makeUpload('a', 'uploading'),
+      makeUpload('b', 'uploading'),
     ]);
     expect(liveTextIn(el, 'polite')).to.contain('Uploading 2 files.');
   });
@@ -150,17 +146,17 @@ describe('file-uploads', () => {
     el.getFilesAddedText = ({ count }) => `added ${count} (custom)`;
     await el.updateComplete;
     await setUploads(el, [
-      makeUpload('a', FileStatusValue.EDIT),
-      makeUpload('b', FileStatusValue.EDIT),
+      makeUpload('a', 'complete'),
+      makeUpload('b', 'complete'),
     ]);
     expect(liveTextIn(el, 'polite')).to.contain('added 2 (custom)');
   });
 
   it('announces success on uploading -> settled transition', async () => {
     const el = await mount();
-    await setUploads(el, [makeUpload('a', FileStatusValue.UPLOADING)]);
+    await setUploads(el, [makeUpload('a', 'uploading')]);
     clearRegions(el);
-    await setUploads(el, [makeUpload('a', FileStatusValue.EDIT)]);
+    await setUploads(el, [makeUpload('a', 'complete')]);
     // Success does not block the user, so it stays on the polite channel.
     expect(liveTextIn(el, 'polite')).to.contain('uploaded successfully');
     expect(liveTextIn(el, 'assertive')).to.equal('');
@@ -168,11 +164,10 @@ describe('file-uploads', () => {
 
   it('announces failure assertively, carrying the file-specific reason', async () => {
     const el = await mount();
-    await setUploads(el, [makeUpload('a', FileStatusValue.UPLOADING)]);
+    await setUploads(el, [makeUpload('a', 'uploading')]);
     clearRegions(el);
     await setUploads(el, [
-      makeUpload('a', FileStatusValue.EDIT, {
-        isError: true,
+      makeUpload('a', 'error', {
         errorMessage: 'Boom',
       }),
     ]);
@@ -185,17 +180,15 @@ describe('file-uploads', () => {
   it('keeps both reasons when two uploads fail in the same frame', async () => {
     const el = await mount();
     await setUploads(el, [
-      makeUpload('a', FileStatusValue.UPLOADING),
-      makeUpload('b', FileStatusValue.UPLOADING),
+      makeUpload('a', 'uploading'),
+      makeUpload('b', 'uploading'),
     ]);
     clearRegions(el);
     await setUploads(el, [
-      makeUpload('a', FileStatusValue.EDIT, {
-        isError: true,
+      makeUpload('a', 'error', {
         errorMessage: 'Too big',
       }),
-      makeUpload('b', FileStatusValue.EDIT, {
-        isError: true,
+      makeUpload('b', 'error', {
         errorMessage: 'Wrong type',
       }),
     ]);
@@ -212,11 +205,10 @@ describe('file-uploads', () => {
       `failed: ${messages.join(' | ')}`;
     await el.updateComplete;
     await setUploads(el, [
-      makeUpload('a', FileStatusValue.EDIT, {
-        isError: true,
+      makeUpload('a', 'error', {
         errorMessage: 'Too big',
       }),
-      makeUpload('b', FileStatusValue.EDIT),
+      makeUpload('b', 'complete'),
     ]);
 
     const items = el.renderRoot.querySelectorAll('cds-aichat-file-upload-item');
@@ -232,17 +224,15 @@ describe('file-uploads', () => {
       `failed: ${messages.join(' | ')}`;
     await el.updateComplete;
     await setUploads(el, [
-      makeUpload('a', FileStatusValue.UPLOADING),
-      makeUpload('b', FileStatusValue.UPLOADING),
+      makeUpload('a', 'uploading'),
+      makeUpload('b', 'uploading'),
     ]);
     clearRegions(el);
     await setUploads(el, [
-      makeUpload('a', FileStatusValue.EDIT, {
-        isError: true,
+      makeUpload('a', 'error', {
         errorMessage: 'Too big',
       }),
-      makeUpload('b', FileStatusValue.EDIT, {
-        isError: true,
+      makeUpload('b', 'error', {
         errorMessage: 'Wrong type',
       }),
     ]);
@@ -257,40 +247,35 @@ describe('file-uploads', () => {
   it('re-announces when the reason changes on an already-failed upload', async () => {
     const el = await mount();
     await setUploads(el, [
-      makeUpload('a', FileStatusValue.EDIT, {
-        isError: true,
+      makeUpload('a', 'error', {
         errorMessage: 'Too big',
       }),
     ]);
     clearRegions(el);
     await setUploads(el, [
-      makeUpload('a', FileStatusValue.EDIT, {
-        isError: true,
+      makeUpload('a', 'error', {
         errorMessage: 'Wrong type',
       }),
     ]);
 
-    // The upload never leaves the error state, so the isError edge never fires.
+    // The upload never leaves the error state, so the failure edge never fires.
     expect(liveTextIn(el, 'assertive')).to.contain('Wrong type');
   });
 
   it('speaks the remaining reason when one of two failed files is removed', async () => {
     const el = await mount();
     await setUploads(el, [
-      makeUpload('a', FileStatusValue.EDIT, {
-        isError: true,
+      makeUpload('a', 'error', {
         errorMessage: 'Too big',
       }),
-      makeUpload('b', FileStatusValue.EDIT, {
-        isError: true,
+      makeUpload('b', 'error', {
         errorMessage: 'Wrong type',
       }),
     ]);
     clearRegions(el);
 
     await setUploads(el, [
-      makeUpload('b', FileStatusValue.EDIT, {
-        isError: true,
+      makeUpload('b', 'error', {
         errorMessage: 'Wrong type',
       }),
     ]);
@@ -305,26 +290,23 @@ describe('file-uploads', () => {
       `failed: ${messages.join(' | ')}`;
     await el.updateComplete;
     await setUploads(el, [
-      makeUpload('a', FileStatusValue.UPLOADING),
-      makeUpload('b', FileStatusValue.UPLOADING),
+      makeUpload('a', 'uploading'),
+      makeUpload('b', 'uploading'),
     ]);
 
     // Uploads resolve one at a time, so two failures land in two frames.
     await setUploads(el, [
-      makeUpload('a', FileStatusValue.EDIT, {
-        isError: true,
+      makeUpload('a', 'error', {
         errorMessage: 'Too big',
       }),
-      makeUpload('b', FileStatusValue.UPLOADING),
+      makeUpload('b', 'uploading'),
     ]);
     clearRegions(el);
     await setUploads(el, [
-      makeUpload('a', FileStatusValue.EDIT, {
-        isError: true,
+      makeUpload('a', 'error', {
         errorMessage: 'Too big',
       }),
-      makeUpload('b', FileStatusValue.EDIT, {
-        isError: true,
+      makeUpload('b', 'error', {
         errorMessage: 'Wrong type',
       }),
     ]);
@@ -337,8 +319,7 @@ describe('file-uploads', () => {
   it('stays quiet when the same errored uploads are set again', async () => {
     const el = await mount();
     const failed = () =>
-      makeUpload('a', FileStatusValue.EDIT, {
-        isError: true,
+      makeUpload('a', 'error', {
         errorMessage: 'Too big',
       });
     await setUploads(el, [failed()]);
@@ -351,9 +332,7 @@ describe('file-uploads', () => {
 
   it('announces a failure that carries no reason', async () => {
     const el = await mount();
-    await setUploads(el, [
-      makeUpload('a', FileStatusValue.EDIT, { isError: true }),
-    ]);
+    await setUploads(el, [makeUpload('a', 'error')]);
 
     // A host can throw a bare Error; sending is still blocked.
     expect(liveTextIn(el, 'assertive')).to.contain('error uploading');
@@ -366,9 +345,8 @@ describe('file-uploads', () => {
     const el = await fixture<FileUploadsElement>(
       html`<cds-aichat-file-uploads
         .uploads="${[
-          makeUpload('ok', FileStatusValue.EDIT),
-          makeUpload('bad', FileStatusValue.EDIT, {
-            isError: true,
+          makeUpload('ok', 'complete'),
+          makeUpload('bad', 'error', {
             errorMessage: 'Boom',
           }),
         ]}"></cds-aichat-file-uploads>`
@@ -388,8 +366,7 @@ describe('file-uploads', () => {
     el.uploadFailureLabel = 'Upload failed.';
     await el.updateComplete;
     await setUploads(el, [
-      makeUpload('a', FileStatusValue.EDIT, {
-        isError: true,
+      makeUpload('a', 'error', {
         errorMessage: 'Boom',
       }),
     ]);
@@ -402,8 +379,7 @@ describe('file-uploads', () => {
       `nope (${messages.join(', ')})`;
     await el.updateComplete;
     await setUploads(el, [
-      makeUpload('a', FileStatusValue.EDIT, {
-        isError: true,
+      makeUpload('a', 'error', {
         errorMessage: 'Boom',
       }),
     ]);
@@ -413,8 +389,8 @@ describe('file-uploads', () => {
   it('names each remove button after its own file', async () => {
     const el = await mount();
     await setUploads(el, [
-      makeUpload('a', FileStatusValue.EDIT, { name: 'ok.txt' }),
-      makeUpload('b', FileStatusValue.EDIT, { name: 'a-reject.txt' }),
+      makeUpload('a', 'complete', { name: 'ok.txt' }),
+      makeUpload('b', 'complete', { name: 'a-reject.txt' }),
     ]);
 
     const names = Array.from(
@@ -441,9 +417,7 @@ describe('file-uploads', () => {
     const el = await mount();
     el.getRemoveFileLabel = ({ name }) => `discard ${name}`;
     await el.updateComplete;
-    await setUploads(el, [
-      makeUpload('a', FileStatusValue.EDIT, { name: 'ok.txt' }),
-    ]);
+    await setUploads(el, [makeUpload('a', 'complete', { name: 'ok.txt' })]);
 
     const label = el.renderRoot
       .querySelector('cds-aichat-file-upload-item')!
@@ -455,7 +429,7 @@ describe('file-uploads', () => {
 
   it('announces removal and fires the remove event on a user delete', async () => {
     const el = await mount();
-    await setUploads(el, [makeUpload('a', FileStatusValue.EDIT)]);
+    await setUploads(el, [makeUpload('a', 'complete')]);
     clearRegions(el);
 
     // file-uploads renders <cds-aichat-file-upload-item> elements, not
@@ -481,7 +455,7 @@ describe('file-uploads', () => {
 
   it('does not announce when the list clears for other reasons (e.g. send)', async () => {
     const el = await mount();
-    await setUploads(el, [makeUpload('a', FileStatusValue.EDIT)]);
+    await setUploads(el, [makeUpload('a', 'complete')]);
     clearRegions(el);
     await setUploads(el, []);
     expect(liveText(el)).to.equal('');
@@ -490,7 +464,7 @@ describe('file-uploads', () => {
 
   it('does not re-announce on unrelated prop changes', async () => {
     const el = await mount();
-    await setUploads(el, [makeUpload('a', FileStatusValue.EDIT)]);
+    await setUploads(el, [makeUpload('a', 'complete')]);
     clearRegions(el);
     el.removeFileLabel = 'Remove this file';
     await el.updateComplete;
@@ -500,7 +474,7 @@ describe('file-uploads', () => {
 
   it('disconnects cleanly without leaving pending announcements', async () => {
     const el = await mount();
-    el.uploads = [makeUpload('a', FileStatusValue.UPLOADING)];
+    el.uploads = [makeUpload('a', 'uploading')];
     await el.updateComplete;
     el.remove();
     await aTimeout(ANNOUNCE_DELAY);
@@ -517,9 +491,9 @@ describe('file-uploads', () => {
     it('sorts alphabetically, ignoring case, when nothing has failed', async () => {
       const el = await mount();
       await setUploads(el, [
-        makeUpload('c', FileStatusValue.EDIT, { name: 'charlie.txt' }),
-        makeUpload('a', FileStatusValue.EDIT, { name: 'Bravo.txt' }),
-        makeUpload('b', FileStatusValue.EDIT, { name: 'alpha.txt' }),
+        makeUpload('c', 'complete', { name: 'charlie.txt' }),
+        makeUpload('a', 'complete', { name: 'Bravo.txt' }),
+        makeUpload('b', 'complete', { name: 'alpha.txt' }),
       ]);
       expect(chipOrder(el)).to.deep.equal([
         'Remove alpha.txt',
@@ -531,14 +505,12 @@ describe('file-uploads', () => {
     it('puts failed uploads first, each group sorted alphabetically', async () => {
       const el = await mount();
       await setUploads(el, [
-        makeUpload('a', FileStatusValue.EDIT, { name: 'alpha.txt' }),
-        makeUpload('z', FileStatusValue.EDIT, {
-          isError: true,
+        makeUpload('a', 'complete', { name: 'alpha.txt' }),
+        makeUpload('z', 'error', {
           name: 'zebra.txt',
         }),
-        makeUpload('g', FileStatusValue.EDIT, { name: 'gamma.txt' }),
-        makeUpload('p', FileStatusValue.EDIT, {
-          isError: true,
+        makeUpload('g', 'complete', { name: 'gamma.txt' }),
+        makeUpload('p', 'error', {
           name: 'apple.txt',
         }),
       ]);
@@ -567,15 +539,14 @@ describe('file-uploads', () => {
     it('keeps each chip bound to its own upload when a failure reorders the list', async () => {
       const el = await mount();
       await setUploads(el, [
-        makeUpload('a', FileStatusValue.UPLOADING, { name: 'alpha.txt' }),
-        makeUpload('z', FileStatusValue.UPLOADING, { name: 'zebra.txt' }),
+        makeUpload('a', 'uploading', { name: 'alpha.txt' }),
+        makeUpload('z', 'uploading', { name: 'zebra.txt' }),
       ]);
       const alphaBefore = getChipByFileName(el, 'alpha.txt');
 
       await setUploads(el, [
-        makeUpload('a', FileStatusValue.UPLOADING, { name: 'alpha.txt' }),
-        makeUpload('z', FileStatusValue.EDIT, {
-          isError: true,
+        makeUpload('a', 'uploading', { name: 'alpha.txt' }),
+        makeUpload('z', 'error', {
           name: 'zebra.txt',
         }),
       ]);
@@ -602,8 +573,8 @@ describe('file-uploads', () => {
     it('keeps focus on the focused chip when an asynchronous failure moves it', async () => {
       const el = await mount();
       await setUploads(el, [
-        makeUpload('a', FileStatusValue.UPLOADING, { name: 'alpha.txt' }),
-        makeUpload('z', FileStatusValue.UPLOADING, { name: 'zebra.txt' }),
+        makeUpload('a', 'uploading', { name: 'alpha.txt' }),
+        makeUpload('z', 'uploading', { name: 'zebra.txt' }),
       ]);
       const alpha = getChipByFileName(el, 'alpha.txt');
       alpha.focus();
@@ -611,9 +582,8 @@ describe('file-uploads', () => {
 
       // Zebra fails and sorts ahead of Alpha, moving Alpha's node.
       await setUploads(el, [
-        makeUpload('a', FileStatusValue.UPLOADING, { name: 'alpha.txt' }),
-        makeUpload('z', FileStatusValue.EDIT, {
-          isError: true,
+        makeUpload('a', 'uploading', { name: 'alpha.txt' }),
+        makeUpload('z', 'error', {
           name: 'zebra.txt',
         }),
       ]);
@@ -640,7 +610,7 @@ describe('file-uploads', () => {
     await setUploads(
       el,
       ['alpha', 'bravo', 'charlie', 'delta', 'echo'].map((name) =>
-        makeUpload(name, FileStatusValue.EDIT, {
+        makeUpload(name, 'complete', {
           name: `${name}-with-a-long-file-name.txt`,
         })
       )
