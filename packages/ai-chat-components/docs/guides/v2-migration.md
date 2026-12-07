@@ -319,13 +319,12 @@ Some undocumented implementation fields are now `private`, such as the history t
 
 `pendingUploads` is optional in the chat's state type, so keep `?? []` under `strictNullChecks`.
 
-If you build the list yourself, change each entry:
+If you build the list yourself, import the type from `@carbon/ai-chat-components/es/components/aichat-file-uploads/index.js` and change each entry:
 
 | 1.x `FileUpload` | 2.0 `PendingUpload` |
 | --- | --- |
-| `status: FileStatusValue.EDIT` or `SUCCESS` | `status: 'complete'` |
+| `status: FileStatusValue.EDIT`, `SUCCESS`, or `COMPLETE` | `status: 'complete'` |
 | `status: FileStatusValue.UPLOADING` | `status: 'uploading'` |
-| `status: FileStatusValue.COMPLETE` | `status: 'complete'` |
 | `isError: true` | `status: 'error'` |
 | `errorMessage` | `errorMessage`, read when `status` is `'error'` |
 
