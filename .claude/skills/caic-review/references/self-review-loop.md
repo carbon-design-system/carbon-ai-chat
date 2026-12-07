@@ -23,9 +23,11 @@ Posting to GitHub still needs the user's authorization.
 - **Review the whole task diff**, fixes included, from the same base as round 1. Never just the fix delta.
 - **Run every pass the changed paths call for**, every round. Later rounds don't narrow to the fixes: a second full read finds what the first one missed.
 - **Keep the round record in your conversation.** Write no findings to a file the reviewer can read. A fix commit describes the change, not the finding.
+- **Check your commit bodies yourself.** The reviewer doesn't read commit messages, so hold them to [type 8](../../caic-copy-writer/references/commit-bodies.md) before the hand-back.
 
 ## Act on each finding
 
+- **Check each fix against earlier rounds before you apply it.** If it would revert an earlier fix or restore code an earlier finding flagged, don't apply it: that's [S1](#stop-at-the-first-rule-that-holds).
 - **Blocker: fix it.** If you can't, hold it for the user with the reason: it's outside the task's scope, it has no clear fix, or you can name the path that shows it's wrong. Never decline a Blocker.
 - **Important: fix it when the fix is clear and inside the task's scope.** Otherwise decline it in one line: out of scope (name what it would touch), no clear fix (name the choice it needs), or not a defect (name the path that refutes it).
 - **Rerun the gates the fixes touched**, by the [definition-of-done](../../../../references/definition-of-done.md#minimum-gate-by-area-edited) row for each area a fix edited. A guidance-only fix reruns the guidance gate, not package builds. A build follows the [build preflight](../../../../references/commands.md#build-preflight) and the watcher rule. Fix a failing gate before the next round.
@@ -82,9 +84,10 @@ Put this beside the gate report that [definition-of-done.md](../../../../referen
 | 2 | fresh | 0 | 1 | 0 | 0 | 1 |
 
 Round 1
-- Blocker, `chat/foo.ts:42`: the listener leaks on every close. Fixed. `npm run test --workspace=@carbon/ai-chat`: 0 failed, against a build of this working tree.
+- Blocker, `chat/foo.ts:42`: the listener leaks on every close. Fixed.
 - Important, `chat/bar.ts:10`: `items` holds only the visible rows. Fixed: renamed to `visibleItems`.
 - Important, `types/Config.ts:88`: the JSDoc omits the default. Declined: the type is public, and this task changes no public type.
+- Gates after the fixes: `npm run build:docs --workspace=@carbon/ai-chat`: exit 0. `npm run test --workspace=@carbon/ai-chat`: 0 failed, against `packages/ai-chat-components/es/` from `npm run aiChat:build` in this worktree, run after the last components change, exit 0.
 
 Round 2
 - Important, `types/Config.ts:88`: re-raises the round 1 decline.
