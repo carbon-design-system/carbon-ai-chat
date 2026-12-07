@@ -74,7 +74,7 @@ jobs:
           git pull --ff-only origin "$TARGET_BRANCH"
 
       - name: Use Node.js version from .nvmrc
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: 'catalog-tools/.nvmrc'
 
@@ -115,6 +115,7 @@ jobs:
         run: node catalog-tools/scripts/update-versions-file.cjs
 
       - name: Commit updated catalog
+        id: commit
         env:
           TARGET_BRANCH: ${{ inputs.branch || github.ref_name }}
         run: |
@@ -124,6 +125,7 @@ jobs:
             git add versions.js
             git commit -m 'chore: update versions.js file'
             git push origin "HEAD:$TARGET_BRANCH"
+            echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Prepare catalog upload
@@ -140,3 +142,38 @@ jobs:
           AWS_REGION: ${{ secrets.COMMON_COS_REGION }}
           AWS_S3_ENDPOINT: https://${{ secrets.COMMON_COS_ENDPOINT }}
           SOURCE_DIR: 'catalog-upload'
+
+      # The release PR branch is cut before the CDN publish calls this workflow,
+      # so the commit above stays on the release branch. Copy the catalog into
+      # the open release PR, or into a PR of its own once that PR has merged.
+      # The whole file is copied: the catalog holds every published release.
+      - name: Carry the catalog to main
+        if: steps.commit.outputs.sha != '' && inputs.branch != ''
+        env:
+          GH_TOKEN: ${{ secrets.PAT }}
+          CATALOG_SHA: ${{ steps.commit.outputs.sha }}
+          RELEASE_PR_BRANCH: chore/v${{ inputs.chat_version }}-release
+          CATALOG_BRANCH: chore/v${{ inputs.chat_version }}-versions
+          RELEASE_BRANCH: ${{ inputs.branch }}
+        run: |
+          open=$(gh pr list --base main --head "$RELEASE_PR_BRANCH" --state open --json number --jq length)
+          if [ "$open" = 1 ]; then
+            target="$RELEASE_PR_BRANCH"
+            git fetch origin "$RELEASE_PR_BRANCH"
+          else
+            target="$CATALOG_BRANCH"
+            git fetch origin main
+          fi
+          git switch --detach FETCH_HEAD
+          git checkout "$CATALOG_SHA" -- versions.js
+          if git diff --cached --quiet -- versions.js; then
+            echo "$target already has this catalog."
+            exit 0
+          fi
+          git commit -m 'chore: update versions.js file'
+          git push origin "HEAD:refs/heads/$target"
+          if [ "$target" = "$CATALOG_BRANCH" ]; then
+            gh pr create --base main --head "$CATALOG_BRANCH" \
+              --title "chore: add v$CHAT_VERSION to versions.js" \
+              --body "The v$CHAT_VERSION release PR merged before the CDN publish updated the catalog. This copies \`versions.js\` from \`$RELEASE_BRANCH\`."
+          fi
