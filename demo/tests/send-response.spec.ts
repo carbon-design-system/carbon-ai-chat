@@ -43,6 +43,11 @@ const MODE_CASES: [string, boolean, boolean][] = [
     false,
     false,
   ],
+  [
+    'https://deploy-preview-2711--carbon-ai-chat-demo.netlify.app/?useUpsertMessage',
+    false,
+    false,
+  ],
   ['http://localhost:3000/?useUpsertMessage', true, true],
   ['http://127.0.0.1:3001/?settings=%7B%7D&useUpsertMessage=', true, true],
   ['http://[::1]:3000/?useUpsertMessage', true, true],
@@ -167,6 +172,40 @@ test.describe('demo send mode in the chat', () => {
     expect(requestIDs.length).toBeGreaterThan(1);
     expect(requestIDs[0]).toBeTruthy();
     expect(new Set(requestIDs).size).toBe(1);
+  });
+
+  test('stopping text (stream) keeps one stop notice in the selected mode', async ({
+    page,
+    useUpsertMessage,
+  }) => {
+    await openDemoChat(page);
+    const { calls } = await spyOnMessaging(page);
+    await page.evaluate(() => {
+      void window.chatInstance!.send('text (stream)');
+    });
+    const stop = page.getByRole('button', {
+      name: 'Stop response',
+      exact: true,
+    });
+    await expect(stop).toBeVisible();
+    await expect(
+      page.getByText('Carbon is a', { exact: false }).first()
+    ).toBeVisible();
+    await stop.click();
+    await expect(
+      page.getByText('Response stopped', { exact: true })
+    ).toBeVisible();
+    await expect(
+      page.getByText('Request cancelled', { exact: true })
+    ).toHaveCount(0);
+    await expect(stop).toHaveCount(0);
+    if (useUpsertMessage) {
+      expect(calls).toContain('upsertMessage');
+      expect(calls).not.toContain('addMessageChunk');
+    } else {
+      expect(calls).toContain('addMessageChunk');
+      expect(calls).not.toContain('upsertMessage');
+    }
   });
 
   test('card (stream) renders mid-stream before the final response', async ({
