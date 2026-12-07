@@ -92,14 +92,14 @@ Round 1
 - Gates after the fixes: `npm run build:docs --workspace=@carbon/ai-chat`: exit 0. `npm run test --workspace=@carbon/ai-chat`: 0 failed, against `packages/ai-chat-components/es/` from `npm run aiChat:build` in this worktree, run after the last components change, exit 0.
 
 Round 2
-- Important, `types/Config.ts:88`: re-raises the round 1 decline.
+- Important, `types/Config.ts:88`: the JSDoc omits the default. Re-raises the round 1 decline.
 
 **For you:** the JSDoc default on `types/Config.ts:88`, declined in round 1 and raised again in round 2.
 ```
 
 - **The heading** gives the round count and the stop reason from the table above.
 - **The Reviewer column** says `fresh` or `Same-context review`.
-- **For you** lists what the user decides: re-raises (S2), flip-flops (S1), declines and holds from a round that fixed nothing (S3), held Blockers, and fixes no reviewer saw (S1, S5). Drop it when it's empty.
+- **For you** lists what the user decides: re-raises from any round, flip-flops (S1), declines and holds from a round that fixed nothing (S3), held Blockers, and fixes no reviewer saw (S1, S5). Drop it when it's empty.
 - **Keep the rounds out of the PR body.** [caic-pr](../../caic-pr/SKILL.md) leaves out how you did the work.
 
 ## Related guidance
