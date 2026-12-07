@@ -83,11 +83,6 @@ $messages-max-width: var(--#{$prefix}-messages-max-width, 672px);
   display: none;
 }
 
-:host-context([dir='rtl']) {
-  inset-inline: unset 0;
-  text-align: end;
-}
-
 @media screen and (prefers-reduced-motion: no-preference) {
   :host(.panel--opening--fade-in) {
     animation: motion.$duration-moderate-02 motion.motion(entrance, expressive)
