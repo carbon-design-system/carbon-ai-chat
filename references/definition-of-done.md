@@ -31,7 +31,7 @@ If you deleted a file, dropped an `export`, or removed the last caller of one, a
 
 Report a gate in your hand-back to the developer by showing it: the command you ran and what its output said. PR content follows [caic-pr](../.bob/skills/caic-pr/SKILL.md), which leaves out checks CI runs. "Tests pass" is a claim about the gate, not the gate — and a gate that goes green because an assertion was loosened, a case was deleted, a case was skipped, or a snapshot was regenerated to match current output is not the gate passing either. If you had to change a proof to get green, say which one and why; that is a finding, not a step. The result of a test that reads built output also names the build it ran against, or says that build freshness is unknown → [report the build with the test](commands.md#report-the-build-with-the-test).
 
-Before declaring a task done, self-review the diff in rounds, with a new reviewer each round, per the `caic-review` skill's [self-review-loop.md](../.bob/skills/caic-review/references/self-review-loop.md). Fix every **Blocker** you can, and hold the rest for the user. Fix each **Important** that has a clear fix inside the task's scope, and decline the rest in writing. Stop at the first stop rule that holds, three rounds at most. Report every round in your hand-back.
+Before declaring a task done, self-review the diff in rounds, with a new reviewer each round, per the `caic-review` skill's [self-review-loop.md](../.bob/skills/caic-review/references/self-review-loop.md). That file sets how to act on the findings and when to stop. Report every round in your hand-back.
 
 ## Related guidance
 

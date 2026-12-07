@@ -44,6 +44,8 @@ Two findings match when they name the same root cause, not merely the same line.
 | Matches a declined Important or a held Blocker | A re-raise | Don't act again. List it for the user |
 | Matches a fixed finding | New: the fix didn't hold | Act on it, unless that fix would undo an earlier fix (S1) |
 
+A declined Important that comes back as a Blocker is a Blocker, not a re-raise. Fix it or hold it; a held one goes in **For you** with the other held Blockers.
+
 ## Stop at the first rule that holds
 
 After you act on a round, check these in order. The first that holds is the stop reason. If none holds, start the next round.
