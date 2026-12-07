@@ -606,7 +606,7 @@ class MessageCoordinator {
   ) {
     return coordinateSend(
       this.serviceManager,
-      this.presentation,
+      () => this.presentation,
       this.sendOrder,
       message,
       source,

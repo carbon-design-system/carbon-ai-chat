@@ -108,10 +108,7 @@ export async function applyConfigChangesDynamically(
   // hostname to force them to accept the new disclaimer again.
   if (!isEqual(prevConfig?.disclaimer, newConfig.disclaimer)) {
     clearDisclaimerAcceptance(store);
-  }
-
-  // A disclaimer that turns off releases the load it held.
-  if (prevConfig?.disclaimer?.isOn && !newConfig.disclaimer?.isOn) {
+    // If the change turned the disclaimer off, the load it held starts.
     new ViewService(serviceManager).loadAfterDisclaimer();
   }
 

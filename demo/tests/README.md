@@ -92,7 +92,7 @@ test('updates header', async ({ page }) => {
 ## Helpers
 
 - `prepareDemoPage(page, { setChatConfig: true })` loads `/?config=setChatConfig` and blocks analytics pop-ups
-- `destroyChatSession(page)` clears any existing widget between tests to prevent state leaks
+- `destroyChatSession(page)` removes the chat's saved sessions from `sessionStorage` between tests to prevent state leaks
 - `waitForSetChatConfigApplied(page)` waits for React state updates after `setChatConfig` calls (avoids arbitrary timeouts)
 - `openChatWindow(page)` keeps calling `changeView` until the main window opens (handles async view state changes)
 - `waitForChatReady(page, { panelTestId })` waits for hydration spinner to disappear and specified panel to appear; pass `PageObjectId.DISCLAIMER_PANEL` when a disclaimer overlays the chat or `null` when the chat should stay closed

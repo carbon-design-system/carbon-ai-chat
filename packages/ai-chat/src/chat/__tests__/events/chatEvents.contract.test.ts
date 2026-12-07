@@ -630,16 +630,12 @@ describe('host calls while the disclaimer holds the load', () => {
     expect(counter.backend.texts()).toEqual(['hi']);
   });
 
-  it('runs held calls in the order they were made', async () => {
+  it('starts held calls in the order they were made', async () => {
     const counter = loadCounter();
     const desk = fakeDesk();
     const { instance } = await contractChat(
       heldProps(counter, { serviceDeskFactory: desk.factory })
     );
-    const order: string[] = [];
-    desk.desk.startChat.mockImplementation(async () => {
-      order.push('startChat');
-    });
     const first = instance.messaging.send('one');
     const starting = instance.serviceDesk.startConversation();
     const second = instance.messaging.send('two');
@@ -703,6 +699,28 @@ describe('host calls while the disclaimer holds the load', () => {
     await waitFor(() => expect(starting.state).toBe('rejected'));
     expect(String(starting.error)).toContain('removed');
     expect(counter.counts()).toEqual(NOTHING);
+  });
+
+  it('holds a send made between mounts until the adopting mount’s user accepts', async () => {
+    const counter = loadCounter();
+    const props = heldProps(counter, {
+      namespace: 'disclaimer-adopt',
+      lifecycle: { reuseInstance: true, releaseGraceMs: 2000 },
+    });
+    const first = await contractChat(props);
+    await act(async () => first.unmount());
+    const sending = track(first.instance.messaging.send('hi'));
+    await pause();
+    expect(sending.state).toBe('pending');
+    expect(counter.counts()).toEqual(NOTHING);
+    const second = await contractChat(props);
+    await pause();
+    expect(disclaimerShows()).toBe(true);
+    expect(counter.counts()).toEqual(NOTHING);
+    await acceptDisclaimer(second.instance);
+    await waitFor(() => expect(sending.state).toBe('resolved'));
+    expect(counter.counts().history).toBe(1);
+    expect(counter.backend.texts()).toEqual(['hi']);
   });
 });
 

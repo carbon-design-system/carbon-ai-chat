@@ -20,6 +20,7 @@ import { SendOptions } from '../../types/instance/ChatInstance';
 import { MessageRequest } from '../../types/messaging/Messages';
 import { OnErrorType } from '../../types/config/ErrorConfig';
 import type { ServiceManager } from './ServiceManager';
+import type { ViewBindings } from './viewBindings';
 
 /**
  * Options for restarting a conversation.
@@ -92,8 +93,14 @@ class HydrationService {
   /** Wakes each host call waiting while the view holds the load. */
   private heldCalls: (() => void)[] = [];
 
+  /** The last view attached, which still answers `holdsLoad` between mounts. */
+  private lastView: ViewBindings | undefined;
+
   constructor(serviceManager: ServiceManager) {
     this.serviceManager = serviceManager;
+    serviceManager.view?.subscribe(() => {
+      this.lastView = serviceManager.view.current ?? this.lastView;
+    });
   }
 
   /**
@@ -426,16 +433,20 @@ class HydrationService {
     );
   }
 
-  /** True while the attached view holds the load. False with no view. */
+  /**
+   * True while the view holds the load. Between mounts the last view answers,
+   * so a released chat stays held. A chat that never had a view never holds.
+   */
   private viewHoldsLoad() {
-    return Boolean(this.serviceManager.view?.current?.instance.holdsLoad?.());
+    const view = this.serviceManager.view?.current ?? this.lastView;
+    return Boolean(view?.instance.holdsLoad?.());
   }
 
   /**
    * True while the view holds a load that hasn't started, as the disclaimer
    * does until the user accepts it.
    */
-  isLoadHeld() {
+  private isLoadHeld() {
     return (
       !this.hydrationPromise &&
       !this.serviceManager.isShutdown &&
@@ -444,17 +455,25 @@ class HydrationService {
   }
 
   /**
-   * Waits while {@link isLoadHeld}. Ends when the view releases the hold, the
-   * conversation restarts, or the chat is removed; the caller checks which.
+   * Null unless {@link isLoadHeld}, so a call nothing holds doesn't wait.
+   * Otherwise a promise that waits until the view releases the hold, the
+   * conversation restarts, or the chat is removed. It resolves to true when
+   * the caller may go on: the hold lifted.
    */
-  async waitWhileLoadHeld() {
+  waitIfLoadHeld(): Promise<boolean> | null {
+    return this.isLoadHeld() ? this.waitWhileLoadHeld() : null;
+  }
+
+  private async waitWhileLoadHeld() {
     const { serviceManager } = this;
     const { restartCount } = serviceManager;
-    while (this.isLoadHeld() && restartCount === serviceManager.restartCount) {
+    const current = () => restartCount === serviceManager.restartCount;
+    while (this.isLoadHeld() && current()) {
       await new Promise<void>((resolve) => {
         this.heldCalls.push(resolve);
       });
     }
+    return !serviceManager.isShutdown && current();
   }
 
   /**

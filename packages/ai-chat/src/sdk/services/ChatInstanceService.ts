@@ -361,16 +361,13 @@ class ChatInstanceService {
     const { restartCount } = serviceManager;
     // While the disclaimer holds the load, the start waits for the user to
     // accept it, and a restart or removal in the meantime rejects it.
-    if (serviceManager.hydrationService.isLoadHeld()) {
-      await serviceManager.hydrationService.waitWhileLoadHeld();
-      if (serviceManager.isShutdown) {
-        throw removed();
-      }
-      if (restartCount !== serviceManager.restartCount) {
-        throw new Error(
-          'The conversation restarted while the chat waited for the disclaimer, so startConversation started nothing.'
-        );
-      }
+    const held = serviceManager.hydrationService.waitIfLoadHeld();
+    if (held && !(await held)) {
+      throw serviceManager.isShutdown
+        ? removed()
+        : new Error(
+            'The conversation restarted while the chat waited for the disclaimer, so startConversation started nothing.'
+          );
     }
     const wasLoaded = serviceManager.store.getState().isHydrated;
     const failure = await serviceManager.hydrationService.hydrateChat(

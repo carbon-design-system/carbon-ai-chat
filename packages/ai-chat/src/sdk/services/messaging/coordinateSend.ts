@@ -44,7 +44,7 @@ interface SendOrder {
 
 async function coordinateSend(
   serviceManager: ServiceManager,
-  presentation: MessagePresentationPort | undefined,
+  presentationOf: () => MessagePresentationPort | undefined,
   order: SendOrder,
   message: MessageRequest | string,
   source: MessageSendSource,
@@ -56,17 +56,15 @@ async function coordinateSend(
   // While the disclaimer holds the load, a send waits for the user to accept
   // it. A restart or removal in the meantime ends the send unsent, as it ends
   // a send waiting in the queue.
-  if (!ignoreHydration && serviceManager.hydrationService.isLoadHeld()) {
-    const { restartCount } = serviceManager;
-    await serviceManager.hydrationService.waitWhileLoadHeld();
-    if (
-      serviceManager.isShutdown ||
-      restartCount !== serviceManager.restartCount
-    ) {
-      return;
-    }
+  const held = ignoreHydration
+    ? null
+    : serviceManager.hydrationService.waitIfLoadHeld();
+  if (held && !(await held)) {
+    return;
   }
 
+  // Read after any wait: another mount may have adopted the chat meanwhile.
+  const presentation = presentationOf();
   const useBuiltInData = !(presentation?.hasCustomPromptLine() ?? false);
 
   const messageRequest =

@@ -17,10 +17,14 @@
  * such as one restored through {@link PublicConfig.persistedState}, counts: the disclaimer doesn't show, and
  * the chat loads when it opens.
  *
- * Calls from your own code wait too. {@link ChatSDKInstanceMessaging.send} and
- * {@link ChatInstanceServiceDeskActions.startConversation} made before the user accepts wait, and their promises stay
- * pending until then, or for good if the user never accepts. On acceptance they run in the order you made them. A
- * restart, a clear, or removing the chat while they wait ends them: a send resolves unsent, and a start rejects.
+ * Calls from your own code wait too, while the disclaimer holds a load that hasn't started.
+ * {@link ChatSDKInstanceMessaging.send} and {@link ChatInstanceServiceDeskActions.startConversation} wait, and their
+ * promises stay pending until the user accepts, or for good if the user never does. Then they start in the order you
+ * made them. A restart, a clear, or removing the chat while they wait ends them: a send resolves unsent, and a start
+ * rejects. Calls you make while your `disclaimerAccepted` handlers run don't wait.
+ *
+ * On a chat that has loaded, a disclaimer that shows again, such as after `disclaimerHTML` changes, holds only the
+ * load that a restart starts.
  *
  * @category Config
  */
