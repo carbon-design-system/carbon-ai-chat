@@ -39,6 +39,8 @@ A bundled build or a Sass build fails on a moved path. A page that loads files w
 
 Replace `dist/es/` with `es/`, `dist/scss/` with `scss/`, and `dist/css/` with `css/`. Point type paths at the `.d.ts` file beside each module in `es`, in place of `dist/types/`.
 
+Deep imports are supported only for the entry points, such as `es/web-components/cds-aichat-container/index.js`, and the public type modules under `es/types/`. Other `es/…` modules are internal and can change in any release.
+
 A Sass load path that includes `node_modules` now reaches the chat's partials, as in `@use '@carbon/ai-chat/scss/chat-theme';`.
 
 ### Before (1.x)
