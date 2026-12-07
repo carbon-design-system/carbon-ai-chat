@@ -62,7 +62,7 @@ export interface PublicConfig extends Omit<
   openChatByDefault?: boolean;
 
   /**
-   * Disclaimer screen configuration.
+   * Disclaimer screen configuration. While it shows, the chat loads nothing; see {@link DisclaimerPublicConfig}.
    *
    * If `disclaimerHTML` changes after the disclaimer has been accepted, we request a user to accept again.
    */

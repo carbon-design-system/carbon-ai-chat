@@ -52,6 +52,21 @@ async function coordinateSend(
   ignoreHydration = false
 ) {
   assertNoInFlightUpload(serviceManager.store.getState());
+
+  // While the disclaimer holds the load, a send waits for the user to accept
+  // it. A restart or removal in the meantime ends the send unsent, as it ends
+  // a send waiting in the queue.
+  if (!ignoreHydration && serviceManager.hydrationService.isLoadHeld()) {
+    const { restartCount } = serviceManager;
+    await serviceManager.hydrationService.waitWhileLoadHeld();
+    if (
+      serviceManager.isShutdown ||
+      restartCount !== serviceManager.restartCount
+    ) {
+      return;
+    }
+  }
+
   const useBuiltInData = !(presentation?.hasCustomPromptLine() ?? false);
 
   const messageRequest =

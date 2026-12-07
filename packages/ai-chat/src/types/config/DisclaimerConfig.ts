@@ -10,10 +10,17 @@
 /**
  * Configuration for the disclaimer screen, consumed by {@link PublicConfig.disclaimer}.
  *
- * The disclaimer holds back only user input: the user can't chat until they accept it. The chat still sends the
- * welcome request to {@link PublicConfigMessaging.customSendMessage} while the disclaimer shows. If you need consent
- * first, check `disclaimersAccepted` in {@link ChatInstance.state} before you answer, or set
- * {@link PublicConfigMessaging.skipWelcome}.
+ * Until the user accepts the disclaimer, the chat loads nothing. It doesn't call
+ * {@link PublicConfigMessaging.customLoadHistory}, reconnect a saved human agent chat, or send the welcome request
+ * to {@link PublicConfigMessaging.customSendMessage}. When the user accepts, the
+ * {@link BusEventType.DISCLAIMER_ACCEPTED} handlers run, and then the chat loads. An acceptance the chat already has,
+ * such as one restored through {@link PublicConfig.persistedState}, counts: the disclaimer doesn't show, and
+ * the chat loads when it opens.
+ *
+ * Calls from your own code wait too. {@link ChatSDKInstanceMessaging.send} and
+ * {@link ChatInstanceServiceDeskActions.startConversation} made before the user accepts wait, and their promises stay
+ * pending until then, or for good if the user never accepts. On acceptance they run in the order you made them. A
+ * restart, a clear, or removing the chat while they wait ends them: a send resolves unsent, and a start rejects.
  *
  * @category Config
  */

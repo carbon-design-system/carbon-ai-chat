@@ -28,6 +28,7 @@ import { requestStopFromInput } from './assistantInputCommands';
 import { fireUserEvent } from './fireUserEvent';
 import { viewActions } from '../state';
 import { chatStore } from './attachChatView';
+import { ViewService } from './ViewService';
 
 export class InputCallbacks {
   private scrollTimers = new Set<ReturnType<typeof setTimeout>>();
@@ -99,11 +100,13 @@ export class InputCallbacks {
     }
   };
 
-  onAcceptDisclaimer = () => {
+  onAcceptDisclaimer = async () => {
     this.serviceManager.store.dispatch(viewActions.acceptDisclaimer());
-    fireUserEvent(this.serviceManager, {
+    // Handlers run before the chat loads, so a host can record consent first.
+    await fireUserEvent(this.serviceManager, {
       type: BusEventType.DISCLAIMER_ACCEPTED,
     });
+    new ViewService(this.serviceManager).loadAfterDisclaimer();
   };
 }
 

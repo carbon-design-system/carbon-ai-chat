@@ -28,7 +28,11 @@ import {
 
 import type { ServiceManager } from '../../sdk/services/ServiceManager';
 
+import { isBrowser } from '../../sdk/utils/browserUtils';
+
 import { viewActions } from '../state';
+
+import { loadWaitsForDisclaimer } from '../utils/derivedState';
 
 import { chatStore } from './attachChatView';
 
@@ -111,7 +115,8 @@ class ViewService {
       if (
         (tryHydrating || hostForcedMainWindowOpen) &&
         newViewState.mainWindow &&
-        !store.getState().isHydrated
+        !store.getState().isHydrated &&
+        !this.holdsLoad()
       ) {
         // If it's ok to hydrate, the main window is now visible, and the chat isn't hydrated, then hydrate
         // the chat. Since this function is only responsible for changing the view don't await hydrateChat(), instead
@@ -127,6 +132,41 @@ class ViewService {
     // could be what was originally sent to fireViewChangeEventsAndChangeView, or it could be a viewState that has been
     // modified by Deb during the view:pre:change event.
     return newViewState;
+  }
+
+  /**
+   * True while the disclaimer shows: the chat loads nothing until the user
+   * accepts it.
+   */
+  holdsLoad(): boolean {
+    const state = chatStore(this.serviceManager).getState();
+    return loadWaitsForDisclaimer(
+      state.config.public,
+      state.view.persistedToBrowserStorage.disclaimersAccepted,
+      isBrowser() ? window.location.hostname : 'localhost'
+    );
+  }
+
+  /**
+   * Starts the load the disclaimer held, once the user accepts it or it turns
+   * off. Host calls that waited for it run first, in call order, and the first
+   * one starts the load. With none waiting, the chat loads if its main window
+   * is open. A chat that has loaded already loads nothing more.
+   */
+  loadAfterDisclaimer() {
+    if (this.holdsLoad()) {
+      return;
+    }
+    if (this.serviceManager.hydrationService.releaseHeldCalls()) {
+      return;
+    }
+    const { viewState } = chatStore(this.serviceManager).getState().view
+      .persistedToBrowserStorage;
+    if (viewState.mainWindow) {
+      this.serviceManager.actions.hydrateChat().catch((error) => {
+        consoleError('Error hydrating the chat', error);
+      });
+    }
   }
 
   /**

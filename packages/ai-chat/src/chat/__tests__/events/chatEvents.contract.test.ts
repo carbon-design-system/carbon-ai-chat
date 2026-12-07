@@ -12,15 +12,21 @@ import { act, waitFor } from '@testing-library/react';
 import {
   BusEventHeaderMenuClick,
   BusEventType,
+  BusEventViewPreChange,
   ChatContainerProps,
   ChatInstance,
   HeaderMenuClickType,
+  HistoryItem,
   PageObjectId,
   PanelType,
+  PersistableState,
   PublicConfig,
   ViewType,
+  readCarbonChatSession,
 } from '../../../aiChatEntry';
 import {
+  DANA,
+  WELCOME,
   acceptDisclaimer,
   byRole,
   byTestId,
@@ -29,9 +35,12 @@ import {
   contractChat,
   contractSetup,
   fakeBackend,
+  fakeDesk,
   getByTestId,
   handlerErrorLog,
+  pause,
   recordEvents,
+  sendSources,
   shownText,
   textResponse,
 } from '../helpers/contract';
@@ -282,10 +291,17 @@ describe('disclaimer acceptance', () => {
     expect(instance.getState().disclaimersAccepted).toEqual({});
   });
 
-  it('draws no disclaimer panel when isOn is false', async () => {
-    await contractChat(disclaimerProps({ ...DISCLAIMER, isOn: false }));
+  it('draws no disclaimer panel when isOn is false, and loads on open', async () => {
+    const counter = loadCounter();
+    await contractChat(
+      disclaimerProps(
+        { ...DISCLAIMER, isOn: false },
+        { messaging: counter.messaging }
+      )
+    );
     expect(byTestId(PageObjectId.DISCLAIMER_PANEL)).toBeNull();
     expect(byTestId(PageObjectId.DISCLAIMER_ACCEPT_BUTTON)).toBeNull();
+    await waitFor(() => expect(counter.counts()).toEqual(ONE_LOAD));
   });
 
   it('fires disclaimerAccepted once when the user accepts, after recording it under the page hostname', async () => {
@@ -349,17 +365,344 @@ describe('disclaimer acceptance', () => {
       [hostname()]: true,
     });
   });
+});
 
-  it('sends the welcome request before the user accepts', async () => {
-    const backend = fakeBackend({ autoResolve: true });
+/** A backend that counts what reaches it: history loads and welcome requests. */
+function loadCounter() {
+  const backend = fakeBackend({ autoResolve: true });
+  const customLoadHistory = vi.fn(async (): Promise<HistoryItem[]> => []);
+  return {
+    backend,
+    customLoadHistory,
+    messaging: {
+      skipWelcome: false,
+      customSendMessage: backend.customSendMessage,
+      customLoadHistory,
+    },
+    /** History loads, welcome requests, and every request of any kind. */
+    counts: () => ({
+      history: customLoadHistory.mock.calls.length,
+      welcomes: sendSources(backend).filter((source) => source === WELCOME)
+        .length,
+      sends: backend.requests.length,
+    }),
+  };
+}
+
+const NOTHING = { history: 0, welcomes: 0, sends: 0 };
+const ONE_LOAD = { history: 1, welcomes: 1, sends: 1 };
+
+/** Props for a chat with the disclaimer on whose loads `counter` counts. */
+function heldProps(
+  counter: ReturnType<typeof loadCounter>,
+  extra: Partial<ChatContainerProps> = {}
+): Partial<ChatContainerProps> {
+  return disclaimerProps(DISCLAIMER, {
+    messaging: counter.messaging,
+    ...extra,
+  });
+}
+
+/** Records whether `promise` has settled, and how. */
+function track(promise: Promise<unknown>) {
+  const outcome: {
+    state: 'pending' | 'resolved' | 'rejected';
+    error?: unknown;
+  } = { state: 'pending' };
+  promise.then(
+    () => {
+      outcome.state = 'resolved';
+    },
+    (error) => {
+      outcome.state = 'rejected';
+      outcome.error = error;
+    }
+  );
+  return outcome;
+}
+
+const OPEN_VIEW = { launcher: false, mainWindow: true };
+
+/** Whether the disclaimer panel is open. */
+function disclaimerShows(): boolean {
+  return Boolean(byTestId(PageObjectId.DISCLAIMER_PANEL)?.hasAttribute('open'));
+}
+
+// @covers config.disclaimer.isOn config.messaging.customLoadHistory
+// @covers instance.messaging.send instance.serviceDesk.startConversation
+// @covers instance.messaging.restartConversation instance.messaging.clearConversation
+// @covers config.persistedState.initialState config.lifecycle.onUnmount
+// @covers event.disclaimerAccepted event.view:pre:change
+describe('the disclaimer holds the load', () => {
+  contractSetup();
+
+  it('loads nothing until the user accepts, with the chat open at boot', async () => {
+    const counter = loadCounter();
+    await contractChat(heldProps(counter));
+    await pause();
+    expect(counter.counts()).toEqual(NOTHING);
+    expect(disclaimerShows()).toBe(true);
+  });
+
+  it('loads nothing until the user accepts, with the chat opened later', async () => {
+    const counter = loadCounter();
     const { instance } = await contractChat(
-      disclaimerProps(DISCLAIMER, {
-        messaging: { customSendMessage: backend.customSendMessage },
+      heldProps(counter, { openChatByDefault: false })
+    );
+    await changeView(instance, ViewType.MAIN_WINDOW);
+    await pause();
+    expect(instance.getState().viewState.mainWindow).toBe(true);
+    expect(counter.counts()).toEqual(NOTHING);
+    expect(disclaimerShows()).toBe(true);
+  });
+
+  it('loads once when the user accepts, after an async disclaimerAccepted handler runs', async () => {
+    const counter = loadCounter();
+    const { instance } = await contractChat(heldProps(counter));
+    const seenInHandler: ReturnType<typeof counter.counts>[] = [];
+    instance.on({
+      type: BusEventType.DISCLAIMER_ACCEPTED,
+      handler: async () => {
+        await pause(10);
+        seenInHandler.push(counter.counts());
+      },
+    });
+    await acceptDisclaimer(instance);
+    await waitFor(() => expect(counter.counts()).toEqual(ONE_LOAD));
+    expect(seenInHandler).toEqual([NOTHING]);
+  });
+
+  it('reconnects a saved agent chat only after the user accepts', async () => {
+    const counter = loadCounter();
+    const reconnect = vi.fn(async () => true);
+    const desk = fakeDesk({ reconnect });
+    const { instance } = await contractChat(
+      heldProps(counter, {
+        serviceDeskFactory: desk.factory,
+        persistedState: {
+          initialState: {
+            viewState: OPEN_VIEW,
+            humanAgentState: {
+              isConnected: true,
+              isSuspended: false,
+              responseUserProfile: DANA,
+              responseUserProfiles: {},
+            },
+          } as PersistableState,
+        },
       })
     );
-    const welcome = await backend.next();
-    expect(welcome.request.input.text).toBe('');
-    expect(instance.getState().disclaimersAccepted).toEqual({});
+    await pause();
+    expect(reconnect).not.toHaveBeenCalled();
+    expect(counter.counts().history).toBe(0);
+    await acceptDisclaimer(instance);
+    await waitFor(() => expect(reconnect).toHaveBeenCalledTimes(1));
+    expect(counter.counts().history).toBe(1);
+  });
+
+  it('loads at once when it restores an acceptance', async () => {
+    const counter = loadCounter();
+    await contractChat(
+      heldProps(counter, {
+        persistedState: {
+          initialState: {
+            viewState: OPEN_VIEW,
+            disclaimersAccepted: { [hostname()]: true },
+          } as PersistableState,
+        },
+      })
+    );
+    await waitFor(() => expect(counter.counts()).toEqual(ONE_LOAD));
+    expect(disclaimerShows()).toBe(false);
+  });
+
+  it('loads once when the disclaimer turns off while it holds the load', async () => {
+    const counter = loadCounter();
+    const { rerender } = await contractChat(heldProps(counter));
+    await pause();
+    expect(counter.counts()).toEqual(NOTHING);
+    await rerender(
+      disclaimerProps(
+        { ...DISCLAIMER, isOn: false },
+        { messaging: counter.messaging }
+      )
+    );
+    await waitFor(() => expect(counter.counts()).toEqual(ONE_LOAD));
+  });
+
+  it('loads nothing on a restart while it holds the load, and loads once on accept', async () => {
+    const counter = loadCounter();
+    const { instance } = await contractChat(heldProps(counter));
+    await act(() => instance.messaging.restartConversation());
+    await pause();
+    expect(counter.counts()).toEqual(NOTHING);
+    await acceptDisclaimer(instance);
+    await waitFor(() => expect(counter.counts()).toEqual(ONE_LOAD));
+  });
+
+  it('still loads once on accept after a clear while it holds the load', async () => {
+    const counter = loadCounter();
+    const { instance } = await contractChat(heldProps(counter));
+    await act(() => instance.messaging.clearConversation());
+    await pause();
+    expect(counter.counts()).toEqual(NOTHING);
+    await acceptDisclaimer(instance);
+    await waitFor(() => expect(counter.counts()).toEqual(ONE_LOAD));
+  });
+
+  it('holds the load when a view:pre:change handler forces the window open', async () => {
+    const counter = loadCounter();
+    const { instance } = await contractChat(
+      heldProps(counter, {
+        openChatByDefault: false,
+        onBeforeRender: (handed: ChatInstance) => {
+          handed.on({
+            type: BusEventType.VIEW_PRE_CHANGE,
+            handler: (event: BusEventViewPreChange) => {
+              event.newViewState = { ...event.newViewState, mainWindow: true };
+            },
+          });
+        },
+      })
+    );
+    await pause();
+    expect(instance.getState().viewState.mainWindow).toBe(true);
+    expect(counter.counts()).toEqual(NOTHING);
+    await acceptDisclaimer(instance);
+    await waitFor(() => expect(counter.counts()).toEqual(ONE_LOAD));
+  });
+
+  it('holds a restart’s welcome again after a disclaimer change clears the acceptance', async () => {
+    const counter = loadCounter();
+    const { instance, rerender } = await contractChat(heldProps(counter));
+    await acceptDisclaimer(instance);
+    await waitFor(() => expect(counter.counts()).toEqual(ONE_LOAD));
+    const changed = { isOn: true, disclaimerHTML: '<p>New contract terms</p>' };
+    await rerender(disclaimerProps(changed, { messaging: counter.messaging }));
+    await waitFor(() =>
+      expect(instance.getState().disclaimersAccepted[hostname()]).toBe(false)
+    );
+    await act(() => instance.messaging.restartConversation());
+    await pause();
+    expect(counter.counts().welcomes).toBe(1);
+    await acceptDisclaimer(instance);
+    await waitFor(() => expect(counter.counts().welcomes).toBe(2));
+  });
+
+  it('shows the disclaimer again after a destroying remount, and holds that mount’s load', async () => {
+    const lifecycle = { reuseInstance: true, onUnmount: 'destroy' as const };
+    const namespace = 'disclaimer-destroy';
+    const firstCounter = loadCounter();
+    const first = await contractChat(
+      heldProps(firstCounter, { namespace, lifecycle })
+    );
+    await acceptDisclaimer(first.instance);
+    await waitFor(() => expect(firstCounter.counts()).toEqual(ONE_LOAD));
+    await act(async () => first.unmount());
+    await waitFor(() => expect(readCarbonChatSession(namespace)).toBeNull());
+    const counter = loadCounter();
+    const second = await contractChat(
+      heldProps(counter, { namespace, lifecycle })
+    );
+    await pause();
+    expect(disclaimerShows()).toBe(true);
+    expect(counter.counts()).toEqual(NOTHING);
+    await acceptDisclaimer(second.instance);
+    await waitFor(() => expect(counter.counts()).toEqual(ONE_LOAD));
+  });
+});
+
+// @covers instance.messaging.send instance.serviceDesk.startConversation
+// @covers config.disclaimer.isOn
+describe('host calls while the disclaimer holds the load', () => {
+  contractSetup();
+
+  it('holds a send until the user accepts, then loads with it in the welcome’s place', async () => {
+    const counter = loadCounter();
+    const { instance } = await contractChat(heldProps(counter));
+    const sending = track(instance.messaging.send('hi'));
+    await pause();
+    expect(sending.state).toBe('pending');
+    expect(counter.counts()).toEqual(NOTHING);
+    await acceptDisclaimer(instance);
+    await waitFor(() => expect(sending.state).toBe('resolved'));
+    expect(counter.counts().history).toBe(1);
+    expect(counter.backend.texts()).toEqual(['hi']);
+  });
+
+  it('runs held calls in the order they were made', async () => {
+    const counter = loadCounter();
+    const desk = fakeDesk();
+    const { instance } = await contractChat(
+      heldProps(counter, { serviceDeskFactory: desk.factory })
+    );
+    const order: string[] = [];
+    desk.desk.startChat.mockImplementation(async () => {
+      order.push('startChat');
+    });
+    const first = instance.messaging.send('one');
+    const starting = instance.serviceDesk.startConversation();
+    const second = instance.messaging.send('two');
+    await pause();
+    expect(counter.counts()).toEqual(NOTHING);
+    expect(desk.desk.startChat).not.toHaveBeenCalled();
+    await acceptDisclaimer(instance);
+    await act(() => Promise.all([first, starting, second]));
+    expect(counter.counts().history).toBe(1);
+    expect(counter.backend.texts()).toEqual(['one', 'two']);
+    expect(desk.desk.startChat).toHaveBeenCalledTimes(1);
+  });
+
+  it('holds startConversation until the user accepts, and sends no welcome', async () => {
+    const counter = loadCounter();
+    const desk = fakeDesk();
+    const { instance } = await contractChat(
+      heldProps(counter, { serviceDeskFactory: desk.factory })
+    );
+    const starting = track(instance.serviceDesk.startConversation());
+    await pause();
+    expect(starting.state).toBe('pending');
+    expect(desk.desk.startChat).not.toHaveBeenCalled();
+    expect(counter.counts()).toEqual(NOTHING);
+    await acceptDisclaimer(instance);
+    await waitFor(() => expect(starting.state).toBe('resolved'));
+    expect(desk.desk.startChat).toHaveBeenCalledTimes(1);
+    expect(counter.counts()).toEqual({ history: 1, welcomes: 0, sends: 0 });
+  });
+
+  it('settles a held send unsent and rejects a held start when the conversation restarts', async () => {
+    const counter = loadCounter();
+    const desk = fakeDesk();
+    const { instance } = await contractChat(
+      heldProps(counter, { serviceDeskFactory: desk.factory })
+    );
+    const sending = track(instance.messaging.send('hi'));
+    const starting = track(instance.serviceDesk.startConversation());
+    await pause();
+    await act(() => instance.messaging.restartConversation());
+    await waitFor(() => expect(sending.state).toBe('resolved'));
+    await waitFor(() => expect(starting.state).toBe('rejected'));
+    expect(String(starting.error)).toContain('restarted');
+    expect(counter.counts()).toEqual(NOTHING);
+    expect(desk.desk.startChat).not.toHaveBeenCalled();
+    await acceptDisclaimer(instance);
+    await waitFor(() => expect(counter.counts()).toEqual(ONE_LOAD));
+  });
+
+  it('settles a held send unsent and rejects a held start when the chat is removed', async () => {
+    const counter = loadCounter();
+    const desk = fakeDesk();
+    const { instance, unmount } = await contractChat(
+      heldProps(counter, { serviceDeskFactory: desk.factory })
+    );
+    const sending = track(instance.messaging.send('hi'));
+    const starting = track(instance.serviceDesk.startConversation());
+    await pause();
+    await act(async () => unmount());
+    await waitFor(() => expect(sending.state).toBe('resolved'));
+    await waitFor(() => expect(starting.state).toBe('rejected'));
+    expect(String(starting.error)).toContain('removed');
+    expect(counter.counts()).toEqual(NOTHING);
   });
 });
 

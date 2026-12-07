@@ -40,12 +40,15 @@ export interface ChatSDKInstanceMessaging {
    * so they never reach `customSendMessage`. If opening the chat starts loading first, sends wait
    * for that load alone. Sends made after `chat:ready` fires don't wait.
    *
+   * In the prebuilt chat, while the disclaimer holds the chat's load, a send waits until the user
+   * accepts it, and its promise stays pending until then. See {@link DisclaimerPublicConfig}.
+   *
    * **When the promise resolves:**
    * - When `customSendMessage` resolves and the chat records the turn as sent. It doesn't wait
    *   for a reply: a response that's still streaming keeps streaming after the promise resolves.
    *   To react to the assistant's messages, listen for the `receive` event.
    * - When the turn is stopped or canceled before it finishes, or when the conversation restarts
-   *   while the message waits in the queue or runs.
+   *   while the message waits in the queue or runs, or while it waits for the disclaimer.
    *
    * **When the promise rejects:**
    * - When `customSendMessage` throws or rejects, the turn times out

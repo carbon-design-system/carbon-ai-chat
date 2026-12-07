@@ -15,6 +15,7 @@ import { applyConversationConfig } from '../../sdk/services/applyConfig';
 import { isBrowser } from '../../sdk/utils/browserUtils';
 import { viewActions } from '../state';
 import { chatStore } from '../services/attachChatView';
+import { ViewService } from '../services/ViewService';
 import type { AppStore } from '../../sdk/store/appStore';
 import type { AppState } from '../../types/state/AppState';
 
@@ -107,6 +108,11 @@ export async function applyConfigChangesDynamically(
   // hostname to force them to accept the new disclaimer again.
   if (!isEqual(prevConfig?.disclaimer, newConfig.disclaimer)) {
     clearDisclaimerAcceptance(store);
+  }
+
+  // A disclaimer that turns off releases the load it held.
+  if (prevConfig?.disclaimer?.isOn && !newConfig.disclaimer?.isOn) {
+    new ViewService(serviceManager).loadAfterDisclaimer();
   }
 
   // CONFIG-SEEDED PERSISTED RUNTIME STATE: `showUnreadIndicator` is not pure

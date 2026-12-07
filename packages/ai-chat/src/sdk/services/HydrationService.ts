@@ -89,6 +89,9 @@ class HydrationService {
   /** Why the current hydration failed, if it did. */
   private hydrationFailure: HydrationFailure | undefined;
 
+  /** Wakes each host call waiting while the view holds the load. */
+  private heldCalls: (() => void)[] = [];
+
   constructor(serviceManager: ServiceManager) {
     this.serviceManager = serviceManager;
   }
@@ -323,6 +326,8 @@ class HydrationService {
 
       const restartGeneration =
         serviceManager.messageCoordinator.beginRestart(skipHydration);
+      // Calls held for the disclaimer end with the old conversation.
+      this.releaseHeldCalls();
       this.serviceManager.streamAnnouncerService.clearAll();
 
       this.resetLoadingCounterUnlessOff(state);
@@ -410,10 +415,57 @@ class HydrationService {
     return isConnected || isConnecting;
   }
 
-  /** True while the attached view's main window is open. False with no view. */
-  /** An SDK chat loads at once; the prebuilt chat waits for its window. */
+  /**
+   * An SDK chat loads at once; the prebuilt chat waits for its window, and
+   * for its disclaimer.
+   */
   private shouldHydrateAfterRestart() {
-    return this.loadsWithoutView || this.isMainWindowOpen();
+    return (
+      this.loadsWithoutView ||
+      (this.isMainWindowOpen() && !this.viewHoldsLoad())
+    );
+  }
+
+  /** True while the attached view holds the load. False with no view. */
+  private viewHoldsLoad() {
+    return Boolean(this.serviceManager.view?.current?.instance.holdsLoad?.());
+  }
+
+  /**
+   * True while the view holds a load that hasn't started, as the disclaimer
+   * does until the user accepts it.
+   */
+  isLoadHeld() {
+    return (
+      !this.hydrationPromise &&
+      !this.serviceManager.isShutdown &&
+      this.viewHoldsLoad()
+    );
+  }
+
+  /**
+   * Waits while {@link isLoadHeld}. Ends when the view releases the hold, the
+   * conversation restarts, or the chat is removed; the caller checks which.
+   */
+  async waitWhileLoadHeld() {
+    const { serviceManager } = this;
+    const { restartCount } = serviceManager;
+    while (this.isLoadHeld() && restartCount === serviceManager.restartCount) {
+      await new Promise<void>((resolve) => {
+        this.heldCalls.push(resolve);
+      });
+    }
+  }
+
+  /**
+   * Wakes every call waiting in {@link waitWhileLoadHeld}, in call order.
+   * Returns true when any was waiting.
+   */
+  releaseHeldCalls() {
+    const waiting = this.heldCalls;
+    this.heldCalls = [];
+    waiting.forEach((resume) => resume());
+    return waiting.length > 0;
   }
 
   private isMainWindowOpen() {
