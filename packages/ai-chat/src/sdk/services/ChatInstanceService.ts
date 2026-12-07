@@ -328,11 +328,6 @@ class ChatInstanceService {
     return this.serviceManager.hydrationService.restartConversation(options);
   }
 
-  /** @see HydrationService.destroySession */
-  async destroySession(keepOpenState: boolean) {
-    return this.serviceManager.hydrationService.destroySession(keepOpenState);
-  }
-
   /**
    * Ends the conversation with a human agent. This does not request confirmation from the user first. If the user
    * is not connected or connecting to a human agent, this function has no effect. You can determine if the user is

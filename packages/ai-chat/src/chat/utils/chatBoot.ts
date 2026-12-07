@@ -496,11 +496,6 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
     },
 
     serviceDesk: conversation.serviceDesk,
-
-    destroySession: async (keepOpenState: boolean) => {
-      debugLog('Called instance.destroySession', keepOpenState);
-      return serviceManager.actions.destroySession(keepOpenState);
-    },
   };
 
   // Add serviceManager for testing if the flag is enabled (exclude instance to avoid circular reference)

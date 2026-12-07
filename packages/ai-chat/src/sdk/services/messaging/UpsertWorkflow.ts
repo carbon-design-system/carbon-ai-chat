@@ -323,9 +323,9 @@ class UpsertWorkflow {
   }
 
   /**
-   * Drops every entry from every collection. Called from `restartConversation` and
-   * from {@link ChatInstance.destroySession} so a reset chat does not carry stale state
-   * into a fresh session, and from shutdown with its own abort reason.
+   * Drops every entry from every collection. Called from `restartConversation` so a
+   * restarted chat does not carry stale state into the new conversation, and from
+   * shutdown with its own abort reason.
    */
   clearAll(reason: string = CancellationReason.CONVERSATION_RESTARTED) {
     const controllers = new Set(this.lifetime.streamingControllers.values());

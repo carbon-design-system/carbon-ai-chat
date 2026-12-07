@@ -327,31 +327,6 @@ interface ChatActions {
    * Actions that are related to a service desk integration.
    */
   serviceDesk: ChatInstanceServiceDeskActions;
-
-  /**
-   * Resets the saved session to its defaults and removes its record from the browser's sessionStorage. The chat saves
-   * a new record at its next change. With {@link PublicConfig.persistedState} set, nothing touches sessionStorage:
-   * the reset goes to {@link PersistedStateConfig.onStateChange} like any other change.
-   *
-   * It also does the following:
-   * - Closes the main window to the launcher, unless `keepOpenState` is true. This fires
-   *   {@link BusEventType.STATE_CHANGE}, but not {@link BusEventType.VIEW_PRE_CHANGE} or
-   *   {@link BusEventType.VIEW_CHANGE}.
-   * - Cancels any in-flight send with {@link CancellationReason.CONVERSATION_RESTARTED} and adds a message that says
-   *   the request was canceled.
-   * - Cancels each file upload still in progress: the upload's abort signal fires and its attachment leaves the input.
-   *
-   * The messages stay in place, and a chat that has loaded doesn't load again. Reopening it calls no
-   * {@link PublicConfigMessaging.customLoadHistory}, sends no welcome, and fires no {@link BusEventType.CHAT_READY}.
-   *
-   * @param keepOpenState Keeps the main window open or closed as it is, instead of closing it to the launcher.
-   *
-   * @example Clear the persisted session
-   * ```ts
-   * await instance.destroySession();
-   * ```
-   */
-  destroySession: (keepOpenState?: boolean) => Promise<void>;
 }
 
 /**

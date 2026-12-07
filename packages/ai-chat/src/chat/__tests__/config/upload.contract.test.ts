@@ -353,9 +353,9 @@ describe('upload: onFileUpload', () => {
 });
 
 // @covers config.upload.onFileUpload state.input.hasInFlightUploads
-// @covers instance.messaging.restartConversation instance.destroySession
+// @covers instance.messaging.restartConversation
 // @covers instance.messaging.clearConversation
-describe('upload: restart, clearConversation, and destroySession', () => {
+describe('upload: restart and clearConversation', () => {
   contractSetup();
 
   const resets: [string, (instance: ChatInstance) => Promise<void>][] = [
@@ -364,7 +364,6 @@ describe('upload: restart, clearConversation, and destroySession', () => {
       (instance) => instance.messaging.restartConversation(),
     ],
     ['clearConversation', (instance) => instance.messaging.clearConversation()],
-    ['destroySession', (instance) => instance.destroySession(true)],
   ];
 
   for (const [name, reset] of resets) {

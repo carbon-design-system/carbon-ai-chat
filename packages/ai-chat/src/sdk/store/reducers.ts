@@ -9,7 +9,6 @@
 import type { StoreReduction } from './appStore';
 import type { MessageOwnershipReceipt } from './messageOwnership';
 
-import cloneDeep from 'lodash-es/cloneDeep.js';
 import isEqual from 'lodash-es/isEqual.js';
 import isPlainObject from 'lodash-es/isPlainObject.js';
 import merge from 'lodash-es/merge.js';
@@ -70,7 +69,6 @@ import {
   UPSERT_MESSAGE,
   END_MESSAGE_STREAMING,
   UPDATE_PERSISTED_STATE,
-  RESET_PERSISTED_STATE,
   ADD_PENDING_UPLOAD,
   UPDATE_PENDING_UPLOAD,
   REMOVE_PENDING_UPLOAD,
@@ -96,7 +94,6 @@ import {
   keepStreamedItemsOnly,
   keepPriorUIStateInternal,
   keepMessageRefIfUnchanged,
-  DEFAULT_PERSISTED_TO_BROWSER,
 } from './reducerUtils';
 import { recordChangedKeys, withChangedKeys } from '../utils/messageChanges';
 import { collectNestedLocalIDs } from '../utils/messageScans';
@@ -534,18 +531,6 @@ const stateReducers: { [key: string]: ReducerType } = {
       },
     };
   },
-
-  [RESET_PERSISTED_STATE]: (
-    state: ConversationState,
-    _action: { keepOpenState: boolean }
-  ): ConversationState => ({
-    ...state,
-    persistedToBrowserStorage: {
-      hasSentNonWelcomeMessage:
-        DEFAULT_PERSISTED_TO_BROWSER.hasSentNonWelcomeMessage,
-      humanAgentState: cloneDeep(DEFAULT_PERSISTED_TO_BROWSER.humanAgentState),
-    },
-  }),
 
   [UPDATE_HAS_SENT_NON_WELCOME_MESSAGE]: (
     state: ConversationState,

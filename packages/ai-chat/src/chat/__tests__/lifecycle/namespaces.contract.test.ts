@@ -7,10 +7,11 @@
  *  @license
  */
 
-import { act } from '@testing-library/react';
+import { act, waitFor } from '@testing-library/react';
 
 import {
   ChatInstance,
+  PublicConfig,
   ViewType,
   readCarbonChatSession,
 } from '../../../aiChatEntry';
@@ -26,10 +27,17 @@ import {
 const CLOSED = { launcher: true, mainWindow: false };
 const OPEN = { launcher: false, mainWindow: true };
 
-/** Two chats on one page at once, under the namespaces `north` and `south`. */
-async function twoChats() {
+/**
+ * Two chats on one page at once, under the namespaces `north` and `south`.
+ * `northConfig` adds to the north chat's config.
+ */
+async function twoChats(northConfig: PublicConfig = {}) {
   const config = { messaging: { skipWelcome: true } };
-  const north = await contractChat({ ...config, namespace: 'north' });
+  const north = await contractChat({
+    ...config,
+    ...northConfig,
+    namespace: 'north',
+  });
   const south = await contractChat({ ...config, namespace: 'south' });
   const idsOf = (instance: ChatInstance) =>
     instance.getState().messages.map(({ id }) => id);
@@ -44,7 +52,7 @@ async function twoChats() {
 
 // @covers config.namespace instance.messaging instance.messaging.addMessage
 // @covers instance.messaging.restartConversation state.messages state.viewState
-// @covers instance.destroySession
+// @covers config.lifecycle.onUnmount
 describe('two chats on one page with different namespaces', () => {
   contractSetup();
 
@@ -89,14 +97,19 @@ describe('two chats on one page with different namespaces', () => {
     expect(chats.southIDs()).toEqual(['s1']);
   });
 
-  it('destroys one chat’s session and leaves the other’s', async () => {
-    const chats = await twoChats();
+  it('clears one chat’s saved session when it unmounts with destroy, and leaves the other’s', async () => {
+    const chats = await twoChats({
+      lifecycle: { reuseInstance: true, onUnmount: 'destroy' },
+    });
     await changeView(chats.north, ViewType.MAIN_WINDOW);
     await changeView(chats.south, ViewType.MAIN_WINDOW);
-    await act(() => chats.north.destroySession());
-    expect(chats.north.getState().viewState).toEqual(CLOSED);
+    expect(readCarbonChatSession('north').viewState).toEqual(OPEN);
+    const southSaved = readCarbonChatSession('south');
+    await act(async () => chats.unmountNorth());
+    await waitFor(() => expect(readCarbonChatSession('north')).toBeNull());
     expect(chats.south.getState().viewState).toEqual(OPEN);
-    expect(readCarbonChatSession('south').viewState).toEqual(OPEN);
+    expect(readCarbonChatSession('south')).toEqual(southSaved);
+    expect(southSaved.viewState).toEqual(OPEN);
   });
 
   it('keeps the other chat working after one unmounts', async () => {

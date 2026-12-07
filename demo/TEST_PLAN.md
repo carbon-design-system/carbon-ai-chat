@@ -69,7 +69,6 @@ Menu links use the activation helper. They lack native anchor behavior, such as 
 - [ ] **Messaging:** `instance.messaging.sendMessage('test')`
 - [ ] **Custom load history:** Test with examples/history project
 - [ ] **Scroll to message:** `instance.scrollToMessage('msg-id')`
-- [ ] **Session management:** `instance.destroySession()`
 - [ ] **State access:** `instance.getState()`
 - [ ] **Custom panels:** `instance.customPanels`
 
