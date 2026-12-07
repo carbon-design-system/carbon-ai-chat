@@ -157,7 +157,9 @@ Set **Chat Configuration → Markdown → Table rendering** to `customRenderers.
 
 The mock backend uses `addMessage` / `addMessageChunk` by default. Add `?useUpsertMessage` on a pre-release build to use `upsertMessage`. The mode helper is `src/customSendMessage/sendResponse.ts`.
 
-The flag works on localhost, 127.0.0.1, ::1, and paths under `/tag/next/` or `/tag/alpha/`. These builds show **Chat Configuration → Messaging → Use upsertMessage**. The checkbox sets or clears the flag and reloads the page. Published `/tag/latest/` and `/version/…` pages ignore the flag and hide the checkbox.
+The flag works on localhost, 127.0.0.1, ::1, and paths under `/tag/next/` or `/tag/alpha/`. These builds show **Chat Configuration → Messaging → Use upsertMessage**. The checkbox sets or clears the flag and reloads the page. Published `/tag/latest/` and `/version/…` pages and root Netlify preview URLs ignore the flag and hide the checkbox. Use localhost to test native upserts from a PR checkout.
+
+When stopping `text (stream)` in either mode, keep the partial answer and show only **Response stopped**, without an extra **Request cancelled** notice. Stopping before any response arrives still shows **Request cancelled**.
 
 Three Playwright projects cover send mode:
 
