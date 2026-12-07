@@ -21,7 +21,10 @@ import {
   MessageResponseTypes,
   SystemMessageItem,
 } from '../../../../types/messaging/Messages';
-import { CustomSendMessageOptions } from '../../../../types/config/MessagingConfig';
+import {
+  CustomSendMessageOptions,
+  MessageState,
+} from '../../../../types/config/MessagingConfig';
 import { OnErrorType } from '../../../../types/config/ErrorConfig';
 import { PublicConfigMessaging } from '../../../../types/config/PublicConfigMessaging';
 import { ServiceManager } from '../../ServiceManager';
@@ -278,15 +281,26 @@ class OutboundMessageCoordinator {
   }
 
   /**
-   * Marks a cancelled message as completed without error and creates a system message.
+   * Settles a canceled request and adds a notice if its response has not streamed.
    */
   resolveCancelledMessage(pendingRequest: PendingMessageRequest) {
     const { sendMessagePromise, message } = pendingRequest;
 
     this.setMessageErrorState(pendingRequest, MessageErrorState.NONE);
 
-    // Create a system message to indicate the request was canceled
-    this.createCancellationSystemMessage();
+    const { store, messageUpsertCoordinator, conversationLifecycleService } =
+      this.serviceManager;
+    // Stop settles native streams before this runs, but retains their state and owner.
+    const hasStreamedResponse = Object.keys(
+      store.getState().allMessagesByID
+    ).some(
+      (id) =>
+        messageUpsertCoordinator.getState(id) === MessageState.STREAMING &&
+        conversationLifecycleService.isResponseOwnedByRequest(id, message.id)
+    );
+    if (!hasStreamedResponse) {
+      this.createCancellationSystemMessage();
+    }
 
     if (
       pendingRequest === this.getCurrent() &&
