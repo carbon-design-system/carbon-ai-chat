@@ -408,22 +408,9 @@ it('matches native pause/callback waits, shared Stop and restart invalidation wi
       expect(signal.aborted).toBe(true);
       await oldSend;
       chat.record('stop-completed');
-      expect(chat.cancellationIDs.size).toBe(1);
-      const cancellationID = [...chat.cancellationIDs.keys()][0];
-      expect(
-        chat.store.getState().allMessagesByID[cancellationID]
-      ).toMatchObject({
-        id: cancellationID,
-        output: {
-          generic: [
-            {
-              response_type: MessageResponseTypes.SYSTEM,
-              title:
-                chat.store.getState().languagePack.messages_requestCancelled,
-            },
-          ],
-        },
-      });
+      // The stopped request already streamed a native response, so Stop adds no
+      // cancellation notice.
+      expect(chat.cancellationIDs.size).toBe(0);
       expect(chat.store.getState().allMessagesByID['old-stream'].id).toBe(
         'old-stream'
       );
