@@ -27,7 +27,7 @@ Load this when you need to build, watch, lint, format, test, or run an example/S
 | Guidance validator regression tests (no build) | `npm run test:guidance` |
 | Measurement tool tests (no build) | `npm run test:measure` |
 | Lint + format + license + test gate (no build) | `npm run ci-check` |
-| Remove every `node_modules`, `packages/ai-chat/dist`, and components output (`es/`, `dist/`, `storybook-static/`, plus stale `es-custom/`) | `npm run clean` |
+| Remove every `node_modules`, `packages/ai-chat` output (`dist/`, `es/`, `scss/`, `css/`), and components output (`es/`, `dist/`, `storybook-static/`, plus stale `es-custom/`) | `npm run clean` |
 
 **Always run the npm script, never the underlying binary.** `npx prettier`, a bare `eslint`, or `stylelint` invoked by hand drops the project configuration and ignore rules in `.prettierignore` and will reformat generated output — which is never editable, see [Root AGENTS.md](../AGENTS.md). The scripts are also the only thing CI and husky run, so a hand-rolled invocation can disagree with the gate that actually blocks the merge.
 
@@ -48,9 +48,9 @@ Workspace deps resolve through built artifacts, not TS sources. A test can run o
 
 | Run | Reads built output from | Builds for itself |
 | --- | --- | --- |
-| `@carbon/ai-chat` Vitest | `packages/ai-chat-components/es/`, in every project, `node` included: `src/sdk/` imports its utilities. `tests/build/` also reads `packages/ai-chat/dist/`. Its own code otherwise runs from `src/`. | Nothing |
+| `@carbon/ai-chat` Vitest | `packages/ai-chat-components/es/`, in every project, `node` included: `src/sdk/` imports its utilities. `tests/build/` also reads `packages/ai-chat/es/`. Its own code otherwise runs from `src/`. | Nothing |
 | `@carbon/ai-chat-components` Vitest | Its own `es/`, in each test that imports `@carbon/ai-chat-components/es/…` | Nothing |
-| Demo Playwright | `packages/ai-chat/dist/es/` and `packages/ai-chat-components/es/` | The demo only (`tsc --noEmit && vite build`), never the chat packages. It can skip even that → [demo/AGENTS.md](../demo/AGENTS.md#build-run-test). |
+| Demo Playwright | `packages/ai-chat/es/` and `packages/ai-chat-components/es/` | The demo only (`tsc --noEmit && vite build`), never the chat packages. It can skip even that → [demo/AGENTS.md](../demo/AGENTS.md#build-run-test). |
 | Example tests and e2e | The same two package outputs | At most the example |
 
 `npm run ci-check` never builds the chat packages. Its test step can start the demo and example builds.
@@ -63,7 +63,7 @@ Output directories that exist prove nothing. A build that exited 0 earlier prove
 - **After the last invalidating change** (next section), for every package the test reads. `npm run aiChat:build` builds the components package, then `@carbon/ai-chat`, then the demo.
 - **Finished with exit 0, and you saw it.** Your own command counts. A watcher rebuild counts once you [confirm it](#with-a-watcher-running).
 
-To confirm instead of assume, check the output. Search it for a symbol or string the change added, and check that the matching file is newer than the source edit. The components package's `es/` mirrors `src/`. `@carbon/ai-chat` bundles into `packages/ai-chat/dist/es/`, where chunks from older builds remain.
+To confirm instead of assume, check the output. Search it for a symbol or string the change added, and check that the matching file is newer than the source edit. The components package's `es/` mirrors `src/`. `@carbon/ai-chat` bundles into `packages/ai-chat/es/`, where a watch rebuild leaves chunks from older builds.
 
 **With any of the three missing, freshness is unknown.** Unknown is not "probably fine." Build after coordinating, or report the test result as unverified.
 
@@ -104,7 +104,7 @@ npm run clean && npm install && npm run aiChat:build
 
 Then rerun the same failing command. A pass is consistent with stale state, but does not rule out a flake. Report the result and the evidence for its cause. If it fails again, inspect the source change, then the base branch.
 
-`npm run clean` also removes `packages/ai-chat/dist`. An ordinary `@carbon/ai-chat` build does not: it overwrites the current files there and leaves files from older builds beside them, so a file's presence in that directory is not evidence. When you cannot disturb the current worktree, a fresh worktree with the same changes, installed and built, answers the same question.
+`npm run clean` also removes `packages/ai-chat/es`. A full `@carbon/ai-chat` build clears it too, but a watch rebuild only overwrites the current files and leaves files from older builds beside them, so a file's presence in that directory is not evidence. When you cannot disturb the current worktree, a fresh worktree with the same changes, installed and built, answers the same question.
 
 ### Report the build with the test
 

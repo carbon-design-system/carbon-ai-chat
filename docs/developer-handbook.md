@@ -81,7 +81,7 @@ The measurement commands above are opt-in. No CI job runs them. A score is not a
 
 ### Building the packages
 
-The examples and demo depend on the compiled output of `@carbon/ai-chat` and `@carbon/ai-chat-components`. These packages are linked into `node_modules` via npm workspaces, but their `exports` point to built artifacts (`dist/es/` and `es/`) that don't exist until you run a build. After a fresh clone, always build before starting anything:
+The examples and demo depend on the compiled output of `@carbon/ai-chat` and `@carbon/ai-chat-components`. These packages are linked into `node_modules` via npm workspaces, but their `exports` point to built artifacts (`es/` in each package) that don't exist until you run a build. After a fresh clone, always build before starting anything:
 
 ```bash
 npm run aiChat:build
@@ -92,7 +92,7 @@ npm run aiChat:build
 `npm run aiChat:start` is the primary command for active development on the packages. It first does a full build of both packages, then concurrently starts:
 
 - **`@carbon/ai-chat-components`**: `rollup --watch` (writes to `packages/ai-chat-components/es/`), plus Storybook on ports 6006 and 7007
-- **`@carbon/ai-chat`**: `rollup --watch` (writes to `packages/ai-chat/dist/es/`), plus TypeDoc watcher and a doc server on port 5001
+- **`@carbon/ai-chat`**: `rollup --watch` (writes to `packages/ai-chat/es/`), plus TypeDoc watcher and a doc server on port 5001
 - **Demo**: the demo dev server
 
 `@carbon/ai-chat`'s rollup watcher also watches `packages/ai-chat-components/es/**`, so a components rebuild automatically triggers an `@carbon/ai-chat` rebuild — you only need the one command.
@@ -113,7 +113,7 @@ npm run aiChat:start
 npm run start --workspace=@carbon/ai-chat-examples-react-basic-custom-element-fullscreen
 ```
 
-When `aiChat:start` rebuilds a package, the example's Vite dev server will detect the changed files in `dist/es/` and hot-reload the browser automatically. Each example's `vite.config.ts` lists `@carbon/ai-chat` and `@carbon/ai-chat-components` under `optimizeDeps.exclude` so those rebuilds are not frozen in Vite's pre-bundle.
+When `aiChat:start` rebuilds a package, the example's Vite dev server will detect the changed files in `es/` and hot-reload the browser automatically. Each example's `vite.config.ts` lists `@carbon/ai-chat` and `@carbon/ai-chat-components` under `optimizeDeps.exclude` so those rebuilds are not frozen in Vite's pre-bundle.
 
 All examples default to port 3000. If you need to run more than one example at the same time, override the port with the `PORT` environment variable:
 

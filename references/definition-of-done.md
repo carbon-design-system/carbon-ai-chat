@@ -4,7 +4,7 @@ Load this to pick the minimum verification gate for what you changed, before mar
 
 **Choose the gate by what changed.** Guidance-only edits use the first row below, even when the file lives inside a package. Package builds are not part of that row.
 
-For executable changes, **run the [build preflight](commands.md#build-preflight) before any test in a gate below.** Those tests read built artifacts (`es/`, `dist/es/`), not TS sources, and a test command does not rebuild the chat packages. Stale artifacts cause false failures and hide changes.
+For executable changes, **run the [build preflight](commands.md#build-preflight) before any test in a gate below.** Those tests read built artifacts (`es/`), not TS sources, and a test command does not rebuild the chat packages. Stale artifacts cause false failures and hide changes.
 
 Coordinate builds under the [watcher rule](commands.md#with-a-watcher-running).
 

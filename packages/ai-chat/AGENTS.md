@@ -10,7 +10,7 @@ Carbon AI Chat ships as:
 - Lit web-component wrappers (`cds-aichat-container`, `cds-aichat-custom-element`) under [src/web-components/](src/web-components) that own startup for every host. `cds-aichat-container` renders the React app. Inside it, private Lit views under `src/chat/components/` render the shell, home screen, header, launcher, input, and panels.
 - [The server entry](src/serverEntry.ts) exports only types and utilities safe for server rendering.
 
-All entries build through [the build task](tasks/rollup.aichat.js). Output goes to `dist/es/` with the default `cds` prefix. For custom prefixes, use the [build-time prefix commands](../../docs/prefix-build.md); they copy the installed chat, components, and Carbon trees. The package no longer ships `dist/es-custom/`. TypeDoc writes to `dist/docs/`.
+All entries build through [the build task](tasks/rollup.aichat.js). Modules and their declarations go to `es/` with the default `cds` prefix, Sass to `scss/`, and CSS to `css/`. For custom prefixes, use the [build-time prefix commands](../../docs/prefix-build.md); they copy the installed chat, components, and Carbon trees. The package no longer ships `dist/es-custom/`. TypeDoc writes to `dist/docs/`.
 
 **Carbon flavor**: use `@carbon/web-components` through `@lit/react`; see [the Carbon rules](../../references/code-patterns.md#carbon-flavor-by-area) for the area rules and skill override.
 
@@ -72,7 +72,7 @@ From this package directory:
 npm run build      # rollup + element manifest
 npm run build:docs # rollup + element manifest + typedoc
 npm run docs       # typedoc only — the fast docs loop, no rollup needed
-npm run clean      # remove dist/ and custom-elements.json
+npm run clean      # remove dist/, es/, scss/, css/, and custom-elements.json
 npm start          # rollup --watch + typedoc --watch + local doc server on :5001
 ```
 
