@@ -306,7 +306,7 @@ function assertMenuRuntime(state, label) {
   assert.equal(
     state.headerActions,
     1,
-    'The generated header action must work.'
+    'The slotted header navigation action must work.'
   );
   assert.equal(
     state.historyActions,

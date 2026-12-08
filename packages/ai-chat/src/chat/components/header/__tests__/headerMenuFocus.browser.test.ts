@@ -161,6 +161,17 @@ async function headerNavigationMenu() {
   return { header, overflowMenu, menu, trigger };
 }
 
+/** Expects `navigation` to show, centered within 1px of the header toolbar. */
+function expectCenteredInToolbar(header: HTMLElement, navigation: Element) {
+  const toolbar = header.shadowRoot.querySelector('cds-aichat-toolbar');
+  const center = (element: Element) => {
+    const { top, height } = element.getBoundingClientRect();
+    return top + height / 2;
+  };
+  expect(navigation.getBoundingClientRect().height).toBeGreaterThan(0);
+  expect(Math.abs(center(navigation) - center(toolbar))).toBeLessThanOrEqual(1);
+}
+
 /** Opens the menu from its trigger and waits for its first item's focus. */
 async function openMenu(
   trigger: HTMLElement,
@@ -247,33 +258,50 @@ describe('header navigation menu', () => {
   });
 
   for (const direction of DIRECTIONS) {
-    it(`aligns the trigger and keeps the logical menu alignment in ${direction}`, async () => {
+    it(`aligns the trigger, menu, and title tooltip in ${direction}`, async () => {
       await openChat('react', direction, {
-        header: { menuOptions: [{ text: 'Settings', handler: vi.fn() }] },
+        header: {
+          title: 'Aligned title',
+          menuOptions: [{ text: 'Settings', handler: vi.fn() }],
+        },
       });
-      const { overflowMenu } = await headerNavigationMenu();
+      const { header, overflowMenu } = await headerNavigationMenu();
       expect(overflowMenu.getAttribute('align')).toBe(
         direction === 'rtl' ? 'left' : 'right'
       );
       // A hand-rolled direction ternary here would double-flip the menu.
       expect(overflowMenu.getAttribute('menu-alignment')).toBe('bottom-start');
+      expect(
+        header.querySelector(':scope > [slot="title"]').getAttribute('align')
+      ).toBe(direction === 'rtl' ? 'bottom-end' : 'bottom-start');
     });
   }
 
-  it('centers the navigation vertically in the header toolbar', async () => {
+  it('centers the overflow navigation vertically in the header toolbar', async () => {
     await openChat('react', 'ltr', {
       header: { menuOptions: [{ text: 'Settings', handler: vi.fn() }] },
     });
     const { header, overflowMenu } = await headerNavigationMenu();
-    const toolbar = header.shadowRoot.querySelector('cds-aichat-toolbar');
-    const center = (element: Element) => {
-      const { top, height } = element.getBoundingClientRect();
-      return top + height / 2;
-    };
-    const navigation = overflowMenu.parentElement;
-    expect(navigation.getBoundingClientRect().height).toBeGreaterThan(0);
-    expect(Math.abs(center(navigation) - center(toolbar))).toBeLessThanOrEqual(
-      1
+    expectCenteredInToolbar(header, overflowMenu.parentElement);
+  });
+
+  it('centers the back button vertically in the header toolbar', async () => {
+    const instance = await openChat('react', 'ltr', {
+      header: { title: 'Back button proof' },
+      homescreen: { isOn: true, greeting: 'Home screen proof' },
+    });
+    // Sending leaves the home screen, so the header offers the way back.
+    await act(() => instance.messaging.send('Leave home'));
+    const header = byTestId(PageObjectId.CHAT_HEADER);
+    await expect
+      .poll(
+        () => header.querySelector(':scope > [slot="navigation"]'),
+        FOCUS_WAIT
+      )
+      .not.toBeNull();
+    expectCenteredInToolbar(
+      header,
+      header.querySelector(':scope > [slot="navigation"]')
     );
   });
 
