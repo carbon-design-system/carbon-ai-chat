@@ -52,6 +52,9 @@ const PANEL_EVENTS = [
 const CITATION_TITLE =
   'Carbon Research Database - Internal Collection (IBM Quantum Network)';
 
+const CITATION_TEXT =
+  'Carbon exists in multiple allotropes including diamond, graphite, and fullerenes. Diamond was first synthesized artificially in 1955, while fullerenes were discovered in 1985.';
+
 const SOURCE_PARAGRAPH =
   'Carbon exists in multiple allotropes including diamond, graphite, and fullerenes. Diamond was first synthesized artificially in 1955, while fullerenes were discovered in 1985, and graphene was first isolated in 2004 by Andre Geim and Konstantin Novoselov at the University of Manchester.';
 
@@ -74,7 +77,7 @@ const SEARCH_ITEM = {
     },
     {
       title: CITATION_TITLE,
-      text: 'Carbon exists in multiple allotropes including diamond, graphite, and fullerenes. Diamond was first synthesized artificially in 1955, while fullerenes were discovered in 1985.',
+      text: CITATION_TEXT,
       search_result_idx: 0,
       ranges: [{ start: 138, end: 247 }],
     },
@@ -538,8 +541,14 @@ describe('native panel composition', () => {
       await waitFor(() => slideCounter('2 / 3'));
       await userEvent.click(nextSource());
       await waitFor(() => slideCounter('3 / 3'));
+      // Carbon's clickable card doesn't pass its aria-label to its button yet,
+      // so the card's text names it.
       const sourceCard = await waitFor(() => {
-        const found = allByRole('button', CITATION_TITLE, sources);
+        const found = allByRole(
+          'button',
+          `${CITATION_TITLE}${CITATION_TEXT}View source`,
+          sources
+        );
         expect(found).toHaveLength(1);
         expect(isVisible(found[0])).toBe(true);
         return found[0];
