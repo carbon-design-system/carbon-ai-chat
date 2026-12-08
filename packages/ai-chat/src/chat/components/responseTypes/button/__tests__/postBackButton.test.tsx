@@ -13,6 +13,7 @@ import { ButtonItemPostBackComponent } from '../ButtonItemPostBackComponent';
 import {
   makeConfigStore,
   TestChatContext,
+  withPublicState,
 } from '../../../../__tests__/helpers/chat';
 import {
   ButtonItemType,
@@ -29,11 +30,11 @@ function getButtonHost(container: HTMLElement, is?: string): ButtonHost {
 }
 
 function renderPostBack(overrides: Record<string, unknown> = {}) {
-  // useSelector reads the real store; dispatches go to the mock.
-  const serviceManager = {
+  // Reads see the real store and its public state; dispatches go to the mock.
+  const serviceManager = withPublicState({
     store: { ...makeConfigStore({}), dispatch: vi.fn() },
     actions: { sendWithCatch: vi.fn() },
-  } as any;
+  } as any);
   const localMessageItem = {
     item: {
       response_type: MessageResponseTypes.BUTTON,

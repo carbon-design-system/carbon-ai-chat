@@ -16,6 +16,7 @@ import { ButtonItemURLComponent } from '../ButtonItemURLComponent';
 import {
   makeConfigStore,
   TestChatContext,
+  withPublicState,
 } from '../../../../__tests__/helpers/chat';
 import {
   ButtonItemType,
@@ -119,12 +120,12 @@ function renderButton(
     fullMessageID: 'response-id',
     ui_state: { id: 'local-id' },
   } as any;
-  // useSelector reads the real store; dispatches go to the mock.
-  const serviceManager = {
+  // Reads see the real store and its public state; dispatches go to the mock.
+  const serviceManager = withPublicState({
     store: { ...makeConfigStore({}), dispatch: vi.fn() },
     actions: { sendWithCatch: vi.fn() },
     fire: vi.fn(),
-  } as any;
+  } as any);
 
   return render(
     <TestChatContext serviceManager={serviceManager}>
