@@ -113,7 +113,9 @@ function App() {
           ];
           return (
             <Card isFlush>
-              <Toolbar slot="header" titleText={title} actions={actions} />
+              <Toolbar slot="header" actions={actions}>
+                <div slot="title">{title}</div>
+              </Toolbar>
               <div slot="body">
                 <InlineTablePreview
                   headers={headers.map((c) => c.text)}

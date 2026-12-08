@@ -136,7 +136,10 @@ function createToolbar(prefix, label, state) {
   const toolbar = document.createElement(`${prefix}-aichat-toolbar`);
   toolbar.id = `${label}-toolbar`;
   toolbar.style.inlineSize = '180px';
-  toolbar.titleText = label;
+  const title = document.createElement('span');
+  title.slot = 'title';
+  title.textContent = label;
+  toolbar.append(title);
   toolbar.overflow = true;
   toolbar.actions = Array.from({ length: 8 }, (_, index) => ({
     text: `${label} action ${index}`,

@@ -45,15 +45,20 @@ export default {
         default: html`<div slot="title">
           Title <span class="bold">text</span>
         </div>`,
-        'with truncation': html`<div slot="title">
-          <span class="truncated-text">
-            Lorem ipsum dolor sit amet <span class="bold">consectetur</span>
-          </span>
-        </div>`,
+        'with truncation': html`<cds-aichat-truncated-text
+          slot="title"
+          lines="1"
+          type="tooltip"
+          value="Lorem ipsum dolor sit amet consectetur adipiscing elit"
+          >Lorem ipsum dolor sit amet
+          <span class="bold"
+            >consectetur adipiscing elit</span
+          ></cds-aichat-truncated-text
+        >`,
         none: undefined,
       },
       description:
-        "Title text for the Toolbar component. This Storybook-only control populates the title slot. `slot='title'`",
+        "Title text for the Toolbar component. This Storybook-only control populates the title slot. The toolbar doesn't truncate it; the truncation option slots a `cds-aichat-truncated-text`. `slot='title'`",
     },
     navigation: {
       control: 'select',

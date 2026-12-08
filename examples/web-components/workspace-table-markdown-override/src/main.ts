@@ -88,6 +88,9 @@ const MARKDOWN_CONFIG: WCMarkdown = {
         card.setAttribute('is-flush', '');
         toolbar = document.createElement('cds-aichat-toolbar');
         toolbar.setAttribute('slot', 'header');
+        const toolbarTitle = document.createElement('div');
+        toolbarTitle.setAttribute('slot', 'title');
+        toolbar.appendChild(toolbarTitle);
         body = document.createElement('div');
         body.setAttribute('slot', 'body');
         // The inline preview shares the same `cds-aichat-table` component
@@ -104,10 +107,13 @@ const MARKDOWN_CONFIG: WCMarkdown = {
         table = card.querySelector('cds-aichat-table');
       }
 
-      // Toolbar properties (set imperatively because `actions` is an
-      // object array and `titleText` is a complex property).
+      // Toolbar content. `actions` is set imperatively because it is an
+      // object array; the title goes in the toolbar's title slot.
       if (toolbar) {
-        (toolbar as unknown as { titleText: string }).titleText = title;
+        const toolbarTitle = toolbar.querySelector('[slot="title"]');
+        if (toolbarTitle) {
+          toolbarTitle.textContent = title;
+        }
         const actions: Action[] = [
           {
             text: 'Open in workspace',

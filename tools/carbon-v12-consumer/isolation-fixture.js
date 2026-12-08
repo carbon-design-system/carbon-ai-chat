@@ -87,7 +87,6 @@ export async function propsFor(tag) {
     },
     toolbar: {
       style: { display: 'block', width: '180px' },
-      titleText: 'Isolated toolbar',
       actions: Array.from({ length: 6 }, (_, index) => ({
         text: `Isolated action ${index}`,
         icon: Close16,
@@ -228,6 +227,8 @@ export async function propsFor(tag) {
 // Slotted content an element shows only when a host provides it, so the tags
 // it needs are rendered and checked.
 const slottedContent = {
+  'cds-aichat-toolbar':
+    '<cds-aichat-truncated-text slot="title" lines="1" type="tooltip" value="Isolated toolbar">Isolated toolbar</cds-aichat-truncated-text>',
   'cds-aichat-chat-header':
     '<div slot="navigation"><cds-overflow-menu><span slot="tooltip-content">Isolated navigation</span><cds-menu><cds-menu-item label="Menu action"></cds-menu-item><cds-menu-item-divider></cds-menu-item-divider><cds-menu-item label="Other action"></cds-menu-item></cds-menu></cds-overflow-menu></div>',
 };

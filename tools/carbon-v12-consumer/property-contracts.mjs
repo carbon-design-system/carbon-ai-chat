@@ -21,8 +21,7 @@ import CodeSnippetElement from '${root}/components/aichat-code-snippet/aichat-co
 export const thoughtSteps: NodeListOf<ChainOfThoughtStep> = new ChainOfThought().steps;
 export const listNavigated: boolean = new AutocompleteControllerElement().listNavigated;
 export const publicToolbar = new ToolbarElement();
-publicToolbar.titleText = 'Actions';
-publicToolbar.nameText = 'Assistant';
+publicToolbar.overflow = true;
 export const publicTable = new TableElement();
 publicTable.defaultPageSize = 20;
 
@@ -30,8 +29,10 @@ publicTable.defaultPageSize = 20;
 export const invalidThoughtSteps: number = new ChainOfThought().steps;
 // @ts-expect-error The public controller getter retains its Boolean type.
 export const invalidListNavigated: string = new AutocompleteControllerElement().listNavigated;
-// @ts-expect-error Toolbar labels retain their string property type.
-publicToolbar.titleText = false;
+// @ts-expect-error Toolbar overflow retains its Boolean property type.
+publicToolbar.overflow = 'yes';
+// @ts-expect-error The toolbar takes its title from the title slot.
+publicToolbar.titleText = 'Actions';
 // @ts-expect-error The accessor retains its numeric setter contract.
 publicTable.defaultPageSize = '20';
 // @ts-expect-error Query fields remain private implementation details.

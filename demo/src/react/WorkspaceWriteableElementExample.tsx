@@ -144,11 +144,8 @@ function WorkspaceWriteableElementExample({
 
   return (
     <WorkspaceShell autoCollapsibleHeader>
-      <Toolbar
-        slot="toolbar"
-        actions={toolbarActions}
-        overflow
-        titleText="Optimizing excess inventory">
+      <Toolbar slot="toolbar" actions={toolbarActions} overflow>
+        <div slot="title">Optimizing excess inventory</div>
         <div slot="decorator">
           <AILabel autoAlign={false} size="2xs" align="bottom">
             <AILabelContent>

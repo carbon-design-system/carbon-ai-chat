@@ -10,6 +10,7 @@
 /* eslint-disable */
 import React, { useState } from 'react';
 import Toolbar from '../../../react/toolbar';
+import TruncatedText from '../../../react/truncated-text';
 import {
   Button,
   OverflowMenu,
@@ -49,16 +50,19 @@ export default {
           </div>
         ),
         'with truncation': (
-          <div slot="title">
-            <span class="truncated-text">
-              Lorem ipsum dolor sit amet <span class="bold">consectetur</span>
-            </span>
-          </div>
+          <TruncatedText
+            slot="title"
+            lines={1}
+            type="tooltip"
+            value="Lorem ipsum dolor sit amet consectetur adipiscing elit">
+            Lorem ipsum dolor sit amet{' '}
+            <span class="bold">consectetur adipiscing elit</span>
+          </TruncatedText>
         ),
         none: undefined,
       },
       description:
-        "Title text for the Toolbar component. This Storybook-only control populates the title slot. `slot='title'`",
+        "Title text for the Toolbar component. This Storybook-only control populates the title slot. The toolbar doesn't truncate it; the truncation option slots a `TruncatedText`. `slot='title'`",
     },
     navigation: {
       control: 'select',

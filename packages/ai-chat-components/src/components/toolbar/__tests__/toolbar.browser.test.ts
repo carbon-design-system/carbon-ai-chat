@@ -61,14 +61,59 @@ describe('toolbar', function () {
     expect(el.shadowRoot).to.exist;
   });
 
-  it('should render the title div inside the shadow root', async () => {
+  it('takes its title only from the title slot', async () => {
     const el = await fixture<Toolbar>(
       html`<cds-aichat-toolbar
-        titleText="My Title"
+        titletext="My Title"
+        nametext="My Name"
         .actions=${actionLists['Advanced list'] as Action[]}></cds-aichat-toolbar>`
     );
-    const titleDiv = el.shadowRoot!.querySelector('.cds-aichat-toolbar__title');
-    expect(titleDiv).to.exist;
+    expect('titleText' in el).to.be.false;
+    expect('nameText' in el).to.be.false;
+    const titleSlot = el.shadowRoot!.querySelector<HTMLSlotElement>(
+      '.cds-aichat-toolbar__title slot[name="title"]'
+    )!;
+    expect(titleSlot.assignedNodes({ flatten: true })).to.deep.equal([]);
+    expect(el.shadowRoot!.querySelector('cds-aichat-truncated-text')).to.equal(
+      null
+    );
+    expect(el.shadowRoot!.textContent).to.not.include('My Title');
+  });
+
+  it('shows a slotted cds-aichat-truncated-text on one line with a tooltip', async () => {
+    const value =
+      'A toolbar title much too long to fit on one line of a narrow toolbar';
+    const el = await fixture<Toolbar>(
+      html`<cds-aichat-toolbar style="display: block; inline-size: 180px;">
+        <cds-aichat-truncated-text
+          slot="title"
+          lines="1"
+          type="tooltip"
+          value=${value}
+          >${value}</cds-aichat-truncated-text
+        >
+      </cds-aichat-toolbar>`
+    );
+    const title = el.querySelector<HTMLElement>('cds-aichat-truncated-text')!;
+    const titleSlot =
+      el.shadowRoot!.querySelector<HTMLSlotElement>('slot[name="title"]')!;
+    expect(titleSlot.assignedElements()).to.deep.equal([title]);
+    await waitUntil(
+      () => title.shadowRoot?.querySelector('cds-tooltip-content'),
+      'the cut-off title gets a tooltip'
+    );
+    expect(
+      title
+        .shadowRoot!.querySelector('cds-tooltip-content')!
+        .textContent!.trim()
+    ).to.equal(value);
+    const content = title.shadowRoot!.querySelector<HTMLElement>(
+      '.cds-aichat--truncated-text_content'
+    )!;
+    const lineHeight = parseFloat(getComputedStyle(content).lineHeight);
+    expect(content.getBoundingClientRect().height).to.be.at.most(
+      lineHeight + 1
+    );
   });
 
   it('composes its overflow menu the way the v12 structure expects', async () => {
