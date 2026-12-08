@@ -234,9 +234,12 @@ class ChatCustomElement extends FlattenedConfigElement {
     event: BusEventUserDefinedResponse | BusEventChunkUserDefinedResponse
   ) => {
     const { slot } = event.data;
-    if (!this._userDefinedSlotNames.includes(slot)) {
-      this._userDefinedSlotNames = [...this._userDefinedSlotNames, slot];
+    // A silent item, or one that fired with no view to name its slot, has no
+    // slot to render into. An empty name would add a default slot.
+    if (!slot || this._userDefinedSlotNames.includes(slot)) {
+      return;
     }
+    this._userDefinedSlotNames = [...this._userDefinedSlotNames, slot];
   };
 
   private customFooterHandler = (event: BusEventCustomFooterSlot) => {

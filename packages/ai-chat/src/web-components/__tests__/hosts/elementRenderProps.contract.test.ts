@@ -74,6 +74,45 @@ async function addResponse(
   await act(() => instance.messaging.addMessage(responseOf(id, items)));
 }
 
+/** A slot with no name: the element's default slot. */
+const UNNAMED_SLOT = 'slot:not([name]), slot[name=""]';
+
+const AFTER_SILENT = 'After the silent item';
+
+/** How a test hands the chat a response: whole, or streamed in chunks. */
+const DELIVERIES = ['full', 'streamed'] as const;
+
+/**
+ * Adds one response: a silent user_defined item, then `others` as user_defined
+ * items, then a text marker. Waits until the marker shows and the element has
+ * finished its update, since a silent item shows nothing to wait for.
+ */
+async function addAfterSilent(
+  instance: ChatInstance,
+  element: HTMLElement,
+  delivery: (typeof DELIVERIES)[number],
+  others: [string, Record<string, unknown>][] = []
+) {
+  const userDefined: [string, Record<string, unknown>][] = [
+    ['s1', { silent: true }],
+    ...others,
+  ];
+  const items = [
+    ...userDefined.map(([id, data]) => userDefinedItem(id, data)),
+    textItem(AFTER_SILENT, 't1'),
+  ];
+  if (delivery === 'full') {
+    await addResponse(instance, 'r1', items);
+  } else {
+    for (const [id, data] of userDefined) {
+      await addChunk(instance, partialUserDefined('r1', id, data));
+    }
+    await addChunk(instance, finalChunk('r1', items));
+  }
+  await waitFor(() => expect(mainPanelText()).toContain(AFTER_SILENT));
+  await (element as { updateComplete?: Promise<unknown> }).updateComplete;
+}
+
 // @covers element.cds-aichat-container.renderUserDefinedResponse element.cds-aichat-custom-element.renderUserDefinedResponse
 describe.each(ELEMENT_TAGS)('renderUserDefinedResponse on %s', (tag) => {
   contractSetup();
@@ -176,6 +215,64 @@ describe.each(ELEMENT_TAGS)('user_defined slots on %s', (tag) => {
     await waitFor(() => expect(shownInMainPanel(out)).toBe(true));
     expect(out.getRootNode()).toBe(document);
   });
+
+  it.each(DELIVERIES)(
+    'adds no slot for a silent item (%s)',
+    async (delivery) => {
+      const { instance, element } = await openElement(tag);
+      const slotsBefore = element.shadowRoot.querySelectorAll('slot').length;
+      await addAfterSilent(instance, element, delivery);
+      expect(element.shadowRoot.querySelector(UNNAMED_SLOT)).toBeNull();
+      if (tag === 'cds-aichat-custom-element') {
+        expect(element.shadowRoot.querySelectorAll('slot')).toHaveLength(
+          slotsBefore
+        );
+      }
+    }
+  );
+
+  it.each(DELIVERIES)(
+    'leaves a child with no slot attribute unassigned (%s)',
+    async (delivery) => {
+      const { instance, element } = await openElement(tag);
+      const loose = document.createElement('div');
+      await act(async () => {
+        element.appendChild(loose);
+      });
+      await addAfterSilent(instance, element, delivery);
+      expect(loose.assignedSlot).toBeNull();
+    }
+  );
+
+  it.each(DELIVERIES)(
+    'still slots an item that isn’t silent beside a silent one (%s)',
+    async (delivery) => {
+      const { instance, element } = await openElement(tag);
+      const out = span('Host slotted widget');
+      const slots: string[] = [];
+      instance.on({
+        type: BusEventType.USER_DEFINED_RESPONSE,
+        handler: (event: BusEventUserDefinedResponse) => {
+          if (event.data.slot) {
+            slots.push(event.data.slot);
+            out.slot = event.data.slot;
+            element.appendChild(out);
+          }
+        },
+      });
+      await addAfterSilent(instance, element, delivery, [
+        ['w1', { name: 'widget' }],
+      ]);
+      await waitFor(() => expect(shownInMainPanel(out)).toBe(true));
+      expect(new Set(slots).size).toBe(1);
+      expect(element.shadowRoot.querySelector(UNNAMED_SLOT)).toBeNull();
+      if (tag === 'cds-aichat-custom-element') {
+        expect(
+          element.shadowRoot.querySelectorAll(`slot[name="${slots[0]}"]`)
+        ).toHaveLength(1);
+      }
+    }
+  );
 });
 
 // @covers instance.writeableElements
