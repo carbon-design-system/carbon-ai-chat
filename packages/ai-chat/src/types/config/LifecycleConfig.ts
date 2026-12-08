@@ -15,7 +15,7 @@ import type { ChatSDKLifecycleConfig } from './ChatSDKLifecycleConfig';
  * `onUnmount`, which chooses whether removing the chat keeps its conversation or ends it.
  *
  * With reuse on, removing the chat from the page releases it rather than shutting it down. It keeps
- * running for {@link ChatSDKLifecycleConfig.releaseGraceMs}, and a chat mounted on the same
+ * running for {@link LifecycleConfig.releaseGraceMs}, and a chat mounted on the same
  * namespace inside that window picks up the running conversation, with its transcript and any live
  * human agent conversation.
  *
