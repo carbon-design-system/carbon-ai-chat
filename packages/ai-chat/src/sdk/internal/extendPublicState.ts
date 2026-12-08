@@ -13,7 +13,7 @@ import type { PublicStateFieldDefinition } from '../../shared/utils/publicState'
 /**
  * Adds public state fields that a store partition builds. The prebuilt chat's
  * view uses it for the `PublicChatState` fields that aren't on
- * `ChatSDKState`, so `getState()` keeps its shape. Call it after attaching the
+ * `ChatState`, so `getState()` keeps its shape. Call it after attaching the
  * partition the fields read.
  */
 function extendPublicState<S>(

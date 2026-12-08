@@ -113,8 +113,8 @@ export enum HumanAgentsOnlineStatus {
 /**
  * The parameters that are passed to a service desk factory.
  *
- * @typeParam I The instance the factory receives. Defaults to {@link ChatInstance}; a factory on
- * {@link ChatSDKConfig} receives {@link ChatSDKInstance}.
+ * @typeParam I The instance the factory receives. Defaults to {@link ChatInstance}; a factory on a
+ * conversation with no interface receives that conversation, without the interface members.
  * @category Service desk
  * @category SDK
  */

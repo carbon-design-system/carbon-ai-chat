@@ -32,12 +32,12 @@ export type {
   ChatSDKInstance,
 } from '../types/instance/ChatSDKInstance';
 export type {
-  ChatSDKState,
-  ChatSDKStateAccess,
+  ChatState,
+  ChatStateAccess,
 } from '../types/instance/ChatSDKState';
 export type { ChatSDKConfig } from '../types/config/ChatSDKConfig';
 export type { ChatSDKConfigMessaging } from '../types/config/ChatSDKConfigMessaging';
-export type { ChatSDKErrorData } from '../types/config/ChatSDKErrorData';
+export type { ErrorData } from '../types/config/ChatSDKErrorData';
 export type { ChatSDKInstanceMessaging } from '../types/config/ChatSDKInstanceMessaging';
 export type { ChatSDKPersistedStateConfig } from '../types/config/ChatSDKPersistedStateConfig';
 export type { ChatSDKServiceDeskConfig } from '../types/config/ChatSDKServiceDeskConfig';
