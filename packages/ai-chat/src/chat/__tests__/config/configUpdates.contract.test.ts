@@ -35,7 +35,7 @@ import {
   changeView,
   contractChat,
   contractSetup,
-  countChatReady,
+  countHistoryLoads,
   fakeBackend,
   finishSend,
   getByTestId,
@@ -171,8 +171,8 @@ describe('a config change leaves the conversation alone', () => {
     expect(events.types()).toEqual([]);
   });
 
-  it('runs neither render callback again, and fires no second chat:ready', async () => {
-    const ready = countChatReady();
+  it('runs neither render callback again, and loads no history again', async () => {
+    const ready = countHistoryLoads();
     const onBeforeRender = vi.fn(ready.onBeforeRender);
     const onAfterRender = vi.fn();
     const props = (title: string) =>

@@ -35,10 +35,9 @@ export interface ChatSDKInstanceMessaging {
    * {@link ChatSDKConfigMessaging.customSendMessage}. Only what the user types in the chat's input
    * reaches the service desk.
    *
-   * If a send starts loading the prebuilt chat, that send and sends queued behind it during loading
-   * wait until every `chat:ready` handler settles. A handler that never settles holds those sends,
-   * so they never reach `customSendMessage`. If opening the chat starts loading first, sends wait
-   * for that load alone. Sends made after `chat:ready` fires don't wait.
+   * A send made before history has loaded, such as before the prebuilt chat first opens or with
+   * {@link ChatSDKConfigMessaging.deferHistoryLoad}, loads history first; its message takes the
+   * welcome request's place. A send made while history loads waits for the load to end.
    *
    * **When the promise resolves:**
    * - When `customSendMessage` resolves and the chat records the turn as sent. It doesn't wait

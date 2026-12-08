@@ -21,7 +21,7 @@ import {
   changeView,
   contractCustomElementChat,
   contractSetup,
-  countChatReady,
+  countHistoryLoads,
   getByTestId,
   isShownWithin,
   mainPanelText,
@@ -68,7 +68,7 @@ describe('ChatCustomElement className and id', () => {
   });
 
   it('moves the same chat to the new class and id when the host rerenders with them', async () => {
-    const ready = countChatReady();
+    const ready = countHistoryLoads();
     const onBeforeRender = vi.fn(ready.onBeforeRender);
     const onAfterRender = vi.fn();
     const props = (className: string, id: string) => ({

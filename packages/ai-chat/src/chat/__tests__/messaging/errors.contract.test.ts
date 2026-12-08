@@ -27,7 +27,7 @@ import {
   advance,
   contractChat,
   contractSetup,
-  countChatReady,
+  countHistoryLoads,
   describeShared,
   fakeBackend,
   finishSend,
@@ -382,13 +382,13 @@ describeShared('onError for messaging failures', (makeDriver) => {
 });
 
 // @covers config.onError export.aiChatEntry.OnErrorType state.status
-// @covers event.chat:ready config.openChatByDefault state.messages
+// @covers state.isHistoryLoaded config.openChatByDefault state.messages
 // @covers export.aiChatEntry.MessageErrorState event.pre:send
 describe('a failed welcome request', () => {
   contractSetup();
 
-  it('reports MESSAGE_COMMUNICATION, reads error, and still fires chat:ready', async () => {
-    const ready = countChatReady();
+  it('reports MESSAGE_COMMUNICATION, reads error, and still reports history loaded', async () => {
+    const ready = countHistoryLoads();
     const backend = fakeBackend();
     const errors: OnErrorData[] = [];
     const { instance } = await contractChat({
@@ -421,8 +421,8 @@ describe('a failed welcome request', () => {
     expect(instance.getState().messages).toHaveLength(1);
   });
 
-  it('reports only MESSAGE_COMMUNICATION after a throwing pre:send handler, reads error, and still fires chat:ready', async () => {
-    const ready = countChatReady();
+  it('reports only MESSAGE_COMMUNICATION after a throwing pre:send handler, reads error, and still reports history loaded', async () => {
+    const ready = countHistoryLoads();
     const backend = fakeBackend();
     const errors: OnErrorData[] = [];
     const { instance } = await contractChat({

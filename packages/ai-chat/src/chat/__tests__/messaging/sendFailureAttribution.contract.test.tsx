@@ -21,7 +21,7 @@ import {
   advance,
   contractChat,
   contractSetup,
-  countChatReady,
+  countHistoryLoads,
   deferred,
   fakeBackend,
 } from '../helpers/contract';
@@ -56,7 +56,7 @@ describe('public send failure attribution', () => {
   contractSetup();
 
   it('reports one send error for a welcome request a pre:send handler renames, linked to the renamed request', async () => {
-    const ready = countChatReady();
+    const ready = countHistoryLoads();
     const backend = fakeBackend();
     const errors: OnErrorData[] = [];
     let originalID: string;
@@ -86,7 +86,7 @@ describe('public send failure attribution', () => {
       await act(async () => {
         sent.reject('welcome failed');
       });
-      // chat:ready fires after loading settles, so a second error from loading would show by now.
+      // History counts as loaded once loading settles, so a second error from loading would show by now.
       await waitFor(() => expect(ready.count()).toBe(1));
       expect(errors).toEqual([
         {

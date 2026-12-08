@@ -170,7 +170,6 @@ pinMembers('BusEventType', {
   HISTORY_PANEL_PRE_OPEN: 'historyPanel:pre:open',
   PRE_RESTART_CONVERSATION: 'pre:restartConversation',
   RESTART_CONVERSATION: 'restartConversation',
-  CHAT_READY: 'chat:ready',
   CUSTOM_PANEL_PRE_OPEN: 'customPanel:pre:open',
   CUSTOM_PANEL_OPEN: 'customPanel:open',
   CUSTOM_PANEL_PRE_CLOSE: 'customPanel:pre:close',

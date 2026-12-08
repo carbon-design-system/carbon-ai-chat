@@ -20,7 +20,7 @@ import {
   contractChat,
   contractElement,
   contractSetup,
-  countChatReady,
+  countHistoryLoads,
   fakeBackend,
   pause,
   sendSources,
@@ -41,7 +41,7 @@ interface HostKit {
 }
 
 function hostKit(): HostKit {
-  const ready = countChatReady();
+  const ready = countHistoryLoads();
   return {
     backend: fakeBackend({ autoResolve: true }),
     onBeforeRender: vi.fn(ready.onBeforeRender),
@@ -73,7 +73,7 @@ async function mountHost(
   return { instance, unmount: remove };
 }
 
-/** Mounts, opens the main window, waits for chat:ready, and adds a reply. */
+/** Mounts, opens the main window, waits for history to load, and adds a reply. */
 async function usedMount(host: HostName, kit: HostKit) {
   const mount = await mountHost(host, kit);
   await changeView(mount.instance, ViewType.MAIN_WINDOW);
@@ -84,12 +84,12 @@ async function usedMount(host: HostName, kit: HostKit) {
   return mount;
 }
 
-// @covers event.chat:ready state.messages state.hasSentNonWelcomeMessage
+// @covers state.isHistoryLoaded state.messages state.hasSentNonWelcomeMessage
 // @covers config.messaging.customSendMessage
 describe.each(HOSTS)('unmount and remount of %s', (host) => {
   contractSetup();
 
-  it('runs both render callbacks and fires chat:ready again', async () => {
+  it('runs both render callbacks and loads history again', async () => {
     const kit = hostKit();
     const first = await usedMount(host, kit);
     first.unmount();
@@ -155,11 +155,11 @@ describe.each(ELEMENT_TAGS)('unmount and remount of %s, view state', (tag) => {
   });
 });
 
-// @covers event.chat:ready state.messages state.viewState
+// @covers state.isHistoryLoaded state.messages state.viewState
 describe.each(ELEMENT_TAGS)('removing and adding back the same %s', (tag) => {
   contractSetup();
 
-  it('starts a new chat: both render callbacks and chat:ready again, without the old messages', async () => {
+  it('starts a new chat: both render callbacks and a history load again, without the old messages', async () => {
     const kit = hostKit();
     const config = {
       onBeforeRender: kit.onBeforeRender,

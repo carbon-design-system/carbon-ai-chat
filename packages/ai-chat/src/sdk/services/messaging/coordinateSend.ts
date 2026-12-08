@@ -80,8 +80,8 @@ async function coordinateSend(
   try {
     if (hydrationService.hydrationPromise || ignoreHydration) {
       if (!ignoreHydration) {
-        // Once the hydration has settled, the send that started it waits only on `chat:ready` handlers, which may
-        // themselves await this send, so this send waits on the hydration alone.
+        // Once the hydration has settled, the send that started it queues within a few microtasks, so this send
+        // waits on the hydration alone.
         const starter = order.sendStartingHydration;
         const queueAfterStarter =
           starter?.hydration === hydrationService.hydrationPromise &&

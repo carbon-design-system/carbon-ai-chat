@@ -21,8 +21,6 @@ import type { ChatSDKStateAccess } from './ChatSDKState';
  * {@link BusEventType.CHUNK_USER_DEFINED_RESPONSE} is not here, because it fires only from
  * {@link ChatInstanceMessaging.addMessageChunk}. {@link BusEventType.USER_DEFINED_RESPONSE} is here,
  * because {@link ChatSDKInstanceMessaging.upsertMessage} fires it for a user-defined item.
- * {@link BusEventType.CHAT_READY} is not here, because a conversation with no interface is ready
- * when it is handed to you.
  *
  * @category SDK
  */

@@ -50,7 +50,7 @@ import {
   click,
   contractChat,
   contractSetup,
-  countChatReady,
+  countHistoryLoads,
   deferred,
   fakeBackend,
   finishSend,
@@ -306,7 +306,7 @@ describe.each(REACT_HOSTS)('onAfterRender through %s', (_name, Host) => {
   });
 
   it('leaves the chat working when its promise never settles', async () => {
-    const ready = countChatReady();
+    const ready = countHistoryLoads();
     const onBeforeRender = vi.fn(ready.onBeforeRender);
     const onAfterRender = vi.fn(() => new Promise<void>(() => undefined));
     const backend = fakeBackend({ autoResolve: true });
@@ -1002,12 +1002,12 @@ describe.each(REACT_HOSTS)(
 );
 
 // @covers react.ChatContainer.onBeforeRender react.ChatContainer.onAfterRender
-// @covers react.ChatContainer.renderUserDefinedResponse event.chat:ready event.receive
+// @covers react.ChatContainer.renderUserDefinedResponse state.isHistoryLoaded event.receive
 describe.each(REACT_HOSTS)('%s inside React.StrictMode', (_name, Host) => {
   contractSetup();
 
-  it('starts one chat: each render callback once, chat:ready once, one welcome request', async () => {
-    const ready = countChatReady();
+  it('starts one chat: each render callback once, one history load, one welcome request', async () => {
+    const ready = countHistoryLoads();
     const onBeforeRender = vi.fn(ready.onBeforeRender);
     const onAfterRender = vi.fn();
     const backend = fakeBackend({ autoResolve: true });
@@ -1066,15 +1066,15 @@ describe.each(REACT_HOSTS)('%s inside React.StrictMode', (_name, Host) => {
 });
 
 // @covers react.ChatContainer.onBeforeRender react.ChatContainer.onAfterRender
-// @covers react.ChatContainer.renderWriteableElements event.chat:ready state.messages
+// @covers react.ChatContainer.renderWriteableElements state.isHistoryLoaded state.messages
 describe.each(REACT_HOSTS)(
   'React rerenders, moves, keys, and unmounts of %s',
   (_name, Host) => {
     contractSetup();
 
-    /** Callbacks and a chat:ready count shared by every render in a test. */
+    /** Callbacks and a history-load count shared by every render in a test. */
     function kit() {
-      const ready = countChatReady();
+      const ready = countHistoryLoads();
       return {
         ready,
         onBeforeRender: vi.fn(ready.onBeforeRender),
@@ -1139,7 +1139,7 @@ describe.each(REACT_HOSTS)(
       expect(byRole('button', 'Moved 1')).not.toBeNull();
     });
 
-    // What a fresh mount does (callbacks, chat:ready, empty messages) is in
+    // What a fresh mount does (callbacks, a history load, empty messages) is in
     // src/chat/__tests__/lifecycle/remount.contract.test.ts; this pins only
     // that a new key gives a new instance.
     it('starts a new chat, with a new instance, for a new key', async () => {

@@ -131,11 +131,6 @@ export enum BusEventType {
   RESTART_CONVERSATION = 'restartConversation',
 
   /**
-   * When the chat has finished hydrating from history or welcome node request.
-   */
-  CHAT_READY = 'chat:ready',
-
-  /**
    * Fired as the default custom panel starts to draw open. It fires after `open()` resolves, when
    * `customPanels.default.isOpen` already reads `true`, so a handler can't run before the change.
    *
@@ -645,13 +640,6 @@ export interface BusEventViewChange extends BusEvent {
  */
 export interface BusEventReset extends BusEvent {
   type: BusEventType.RESTART_CONVERSATION;
-}
-
-/**
- * @category Events
- */
-export interface BusEventChatReady extends BusEvent {
-  type: BusEventType.CHAT_READY;
 }
 
 /**

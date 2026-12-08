@@ -70,28 +70,31 @@ export function recordEvents(
   };
 }
 
-/** Counts `chat:ready` from the first moment a host can subscribe. */
-export interface ChatReadyCounter {
+/** Counts finished history loads from the first moment a host can subscribe. */
+export interface HistoryLoadCounter {
   /** Pass this as the mount's `onBeforeRender`. */
   onBeforeRender: (instance: ChatInstance) => void;
-  /** How many times `chat:ready` has fired. */
+  /** How many times `state.isHistoryLoaded` has turned `true`. */
   count(): number;
 }
 
 /**
- * Subscribes to `chat:ready` in `onBeforeRender`, before the chat can fire
- * it, and counts each event.
+ * Selects `state.isHistoryLoaded` in `onBeforeRender`, before the chat can
+ * load, and counts each change to `true`. A load that ends, including a failed
+ * one, and a restart's new welcome each count once.
  */
-export function countChatReady(): ChatReadyCounter {
+export function countHistoryLoads(): HistoryLoadCounter {
   let count = 0;
   return {
     onBeforeRender: (instance) => {
-      instance.on({
-        type: BusEventType.CHAT_READY,
-        handler: () => {
-          count += 1;
-        },
-      });
+      instance.state.select(
+        (state) => state.isHistoryLoaded,
+        (loaded) => {
+          if (loaded) {
+            count += 1;
+          }
+        }
+      );
     },
     count: () => count,
   };

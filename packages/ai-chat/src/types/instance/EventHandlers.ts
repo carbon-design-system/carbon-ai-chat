@@ -76,13 +76,13 @@ export interface EventHandlers {
    * @param handlers The handler or handlers along with the event type to start listening for an event.
    * @returns The instance for method chaining.
    *
-   * @example Run a handler only on the first chat-ready event
+   * @example Run a handler only on the first response
    * ```ts
    * import { BusEventType } from "@carbon/ai-chat";
    *
    * instance.once({
-   *   type: BusEventType.CHAT_READY,
-   *   handler: () => console.log("chat is ready"),
+   *   type: BusEventType.RECEIVE,
+   *   handler: () => console.log("first response received"),
    * });
    * ```
    */

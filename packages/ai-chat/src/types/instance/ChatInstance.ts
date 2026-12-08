@@ -123,9 +123,7 @@ interface ChatActions {
    * `customSendMessage` resolves, without waiting for a reply, and rejects when the send fails, times
    * out, or can't start.
    *
-   * A send made while the chat loads waits until every `chat:ready` handler
-   * settles. A handler that never settles holds those sends, so they never
-   * reach `customSendMessage`. Sends made after `chat:ready` fires don't wait.
+   * A send made while the chat loads history waits for the load to end.
    *
    * @param message The message to send.
    * @param options Options for the message sent.
@@ -342,7 +340,7 @@ interface ChatActions {
    * - Cancels each file upload still in progress: the upload's abort signal fires and its attachment leaves the input.
    *
    * The messages stay in place, and a chat that has loaded doesn't load again. Reopening it calls no
-   * {@link PublicConfigMessaging.customLoadHistory}, sends no welcome, and fires no {@link BusEventType.CHAT_READY}.
+   * {@link PublicConfigMessaging.customLoadHistory} and sends no welcome.
    *
    * @param keepOpenState Keeps the main window open or closed as it is, instead of closing it to the launcher.
    *

@@ -19,7 +19,7 @@ import {
   changeView,
   contractChat,
   contractSetup,
-  countChatReady,
+  countHistoryLoads,
   deferred,
   fakeBackend,
   pause,
@@ -27,7 +27,7 @@ import {
 } from '../helpers/contract';
 
 /**
- * Mounts a closed chat that counts `chat:ready`. The backend answers each
+ * Mounts a closed chat that counts history loads. The backend answers each
  * request at once unless `autoResolve` is false.
  */
 async function closedChat(
@@ -35,7 +35,7 @@ async function closedChat(
   messaging: Partial<PublicConfigMessaging> = {}
 ) {
   const backend = fakeBackend({ autoResolve });
-  const ready = countChatReady();
+  const ready = countHistoryLoads();
   const { instance } = await contractChat({
     onBeforeRender: ready.onBeforeRender,
     messaging: { customSendMessage: backend.customSendMessage, ...messaging },
@@ -44,12 +44,12 @@ async function closedChat(
   return { instance, backend, ready, sources };
 }
 
-// @covers event.chat:ready config.messaging.customSendMessage instance.changeView
+// @covers state.isHistoryLoaded config.messaging.customSendMessage instance.changeView
 // @covers instance.messaging.loadHistory config.messaging.customLoadHistory
 describe('hydration on first open', () => {
   contractSetup();
 
-  it('fires no chat:ready and sends no welcome on a reopen', async () => {
+  it('loads history once and sends no welcome on a reopen', async () => {
     const { instance, ready, sources } = await closedChat();
     expect(instance.state.get().isHistoryLoaded).toBe(false);
     await changeView(instance, ViewType.MAIN_WINDOW);
@@ -109,12 +109,12 @@ describe('hydration on first open', () => {
 });
 
 // @covers instance.messaging instance.messaging.restartConversation
-// @covers instance.messaging.clearConversation event.chat:ready
+// @covers instance.messaging.clearConversation state.isHistoryLoaded
 // @covers config.messaging.customLoadHistory state.status
 describe('restart and clear on a mounted chat', () => {
   contractSetup();
 
-  it('fires chat:ready again after a restart’s new welcome settles', async () => {
+  it('reports history loaded again after a restart’s new welcome settles', async () => {
     const { instance, backend, ready } = await closedChat({
       autoResolve: false,
     });

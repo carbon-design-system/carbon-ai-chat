@@ -64,7 +64,7 @@ class HydrationService {
   private hydrating = false;
 
   /**
-   * Indicates if a hydration is running. This turns false once the hydration settles, before `chat:ready` fires.
+   * Indicates if a hydration is running. This turns false once the hydration settles.
    */
   get isHydrating() {
     return this.hydrating;
@@ -120,8 +120,6 @@ class HydrationService {
     alternateOptions?: SendOptions,
     skipWelcome = false
   ): Promise<HydrationFailure | undefined> {
-    // Make sure we only fire this event once after the thread that actually does the hydration is finished.
-    let fireReady = false;
     try {
       if (!this.hydrationPromise) {
         if (this.waitsForRequest) {
@@ -158,7 +156,6 @@ class HydrationService {
               generation
             );
           });
-        fireReady = true;
       }
 
       await this.hydrationPromise;
@@ -166,11 +163,7 @@ class HydrationService {
       this.hydrating = false;
     }
 
-    const failure = this.hydrationFailure;
-    if (fireReady) {
-      await this.serviceManager.fire({ type: BusEventType.CHAT_READY });
-    }
-    return failure;
+    return this.hydrationFailure;
   }
 
   /**

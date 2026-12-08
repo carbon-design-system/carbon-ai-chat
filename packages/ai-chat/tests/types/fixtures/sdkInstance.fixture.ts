@@ -89,11 +89,6 @@ export const sdkHandlers: ChatSDKHandlers = [
   { type: BusEventType.USER_DEFINED_RESPONSE, handler: () => undefined },
 ];
 
-sdk.on({
-  // @ts-expect-error chat:ready fires only from the prebuilt chat.
-  type: BusEventType.CHAT_READY,
-  handler: () => undefined,
-});
 sdk.once({
   // @ts-expect-error chunk:userDefinedResponse fires only from addMessageChunk.
   type: BusEventType.CHUNK_USER_DEFINED_RESPONSE,
@@ -123,7 +118,7 @@ export type ChatSDKHandlersProbe = ChatSDKHandlers;
 // Prebuilt-chat handlers still accept every event with the full chat instance.
 export const prebuiltChained: ChatInstance = chat
   .on({
-    type: BusEventType.CHAT_READY,
+    type: BusEventType.VIEW_CHANGE,
     handler: (_event, instance) => instance.requestFocus(),
   })
   .once({

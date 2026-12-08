@@ -21,7 +21,7 @@ import {
 import {
   contractChat,
   contractSetup,
-  countChatReady,
+  countHistoryLoads,
   fakeBackend,
   finishSend,
   instanceSender,
@@ -39,7 +39,7 @@ async function openMainWindow(instance: ChatInstance): Promise<void> {
 
 // @covers config.messaging.skipWelcome export.aiChatEntry.MessageSendSource
 // @covers config.openChatByDefault event.pre:send event.send
-// @covers config.messaging.customSendMessage state.messages event.chat:ready
+// @covers config.messaging.customSendMessage state.messages state.isHistoryLoaded
 describe('welcome request', () => {
   contractSetup();
 
@@ -124,9 +124,9 @@ describe('welcome request', () => {
     expect(welcome.history?.is_welcome_request).toBe(true);
   });
 
-  it('sends no welcome request with skipWelcome, and fires chat:ready', async () => {
+  it('sends no welcome request with skipWelcome, and reports history loaded', async () => {
     const backend = fakeBackend();
-    const ready = countChatReady();
+    const ready = countHistoryLoads();
     const { instance } = await contractChat({
       openChatByDefault: true,
       messaging: {
@@ -142,7 +142,7 @@ describe('welcome request', () => {
   });
 });
 
-// @covers state.status state.isHydratingCounter event.chat:ready
+// @covers state.status state.isHydratingCounter state.isHistoryLoaded
 // @covers instance.messaging.addMessage
 describe('status while the welcome loads', () => {
   contractSetup();
@@ -174,21 +174,23 @@ describe('status while the welcome loads', () => {
     expect(instance.getState().isHydratingCounter).toBe(0);
   });
 
-  it('fires chat:ready once, after the welcome sender settles', async () => {
+  it('reports history loaded once, after the welcome sender settles', async () => {
     const backend = fakeBackend();
     const { instance } = await contractChat({
       messaging: { customSendMessage: backend.customSendMessage },
     });
-    const events = recordEvents(instance, [BusEventType.CHAT_READY]);
+    const loaded: boolean[] = [];
+    instance.state.select(
+      (state) => state.isHistoryLoaded,
+      (value) => loaded.push(value)
+    );
     await openMainWindow(instance);
     const sent = await backend.next();
-    expect(events.types()).toEqual([]);
+    expect(instance.state.get().isHistoryLoaded).toBe(false);
     await act(async () => {
       sent.resolve();
     });
-    await waitFor(() =>
-      expect(events.types()).toEqual([BusEventType.CHAT_READY])
-    );
+    await waitFor(() => expect(loaded).toEqual([true]));
   });
 });
 

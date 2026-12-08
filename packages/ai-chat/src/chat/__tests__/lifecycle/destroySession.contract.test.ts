@@ -25,7 +25,7 @@ import {
   changeView,
   contractChat,
   contractSetup,
-  countChatReady,
+  countHistoryLoads,
   fakeBackend,
   instanceSender,
   pause,
@@ -44,7 +44,7 @@ const OPEN = { launcher: false, mainWindow: true };
  */
 async function usedChat(config: Partial<PublicConfig> = {}) {
   const backend = fakeBackend({ autoResolve: true });
-  const ready = countChatReady();
+  const ready = countHistoryLoads();
   const chat = await contractChat({
     ...config,
     onBeforeRender: ready.onBeforeRender,
@@ -165,7 +165,7 @@ describe('destroySession', () => {
     expect(instance.getState().wasLoadedFromBrowser).toBe(false);
   });
 
-  it('doesn’t hydrate again: reopening sends no welcome and fires no chat:ready', async () => {
+  it('doesn’t hydrate again: reopening sends no welcome and loads no history', async () => {
     const { instance, backend, ready } = await usedChat({
       messaging: { skipWelcome: false },
     });

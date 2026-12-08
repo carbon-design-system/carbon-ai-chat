@@ -161,8 +161,8 @@ export interface ChatInstanceMessaging extends ChatSDKInstanceMessaging {
    * progress: the upload's abort signal fires and its attachment leaves the input. It also clears loading indicators
    * unless you have
    * set {@link PublicConfigMessaging.messageLoadingIndicatorTimeoutSecs} to 0. A clear before the chat's first open
-   * leaves loading to that open, which calls {@link PublicConfigMessaging.customLoadHistory}, sends the welcome, and
-   * fires {@link BusEventType.CHAT_READY} as usual.
+   * leaves loading to that open, which calls {@link PublicConfigMessaging.customLoadHistory} and sends the welcome as
+   * usual.
    */
   clearConversation: () => Promise<void>;
 

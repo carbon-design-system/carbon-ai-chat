@@ -91,7 +91,6 @@ export {
   type BusEventHumanAgentPreStartChat,
   type BusEventHumanAgentReceive,
   type BusEventHumanAgentSend,
-  type BusEventChatReady,
   type BusEventChunkUserDefinedResponse,
   type BusEventClosePanelButtonClicked,
   type BusEventCustomFooterSlot,
