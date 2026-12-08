@@ -4,7 +4,7 @@ This guide is for apps that import `@carbon/ai-chat-components` directly. If you
 
 2.0 moves to the registration model of Carbon Web Components v3. Importing a class file no longer registers its tag. Registration is explicit: you import a barrel, or you call `defineCustomElement`.
 
-Little of this is available in 1.x. Family barrels, such as `components/card/index.js`, already register their elements in 1.x, so you can switch your imports to them today. `defineCustomElement`, the prefixed build command, and the `aichat-*` folders are new in 2.0. Nothing below is deprecated in 1.x.
+Little of this is available in 1.x. Family barrels, such as `components/card/index.js`, already register their elements in 1.x, so you can switch your imports to them today. `defineCustomElement`, the prefixed build command, and the `aichat-*` folders are new in 2.0. Only the chat header's title and navigation properties are deprecated in 1.x.
 
 For the registration API with running examples, see the Component registration page in this package's Storybook, under Introduction.
 
@@ -302,9 +302,63 @@ Code that returns or passes these values still type-checks. Code that reads `rea
 
 Some undocumented implementation fields are now `private`, such as the history toolbar's `_handleNewChatButtonClick`. A subclass that used one fails its type check. Use the element's public properties and events instead.
 
+## The chat header takes its title and navigation only from slots
+
+`cds-aichat-chat-header` no longer takes title or navigation properties. Put the title in the `title` slot and your navigation controls in the `navigation` slot. The header no longer builds a back button or overflow menu for you.
+
+```diff
+- <cds-aichat-chat-header header-title="Assistant" header-name="Help"
+-   navigation-type="back" navigation-back-label="Back"></cds-aichat-chat-header>
++ <cds-aichat-chat-header>
++   <div slot="navigation">
++     <cds-icon-button kind="ghost" size="md">
++       <!-- your icon, with slot="icon" -->
++       <span slot="tooltip-content">Back</span>
++     </cds-icon-button>
++   </div>
++   <cds-aichat-truncated-text slot="title" lines="1" type="tooltip" value="Assistant Help">
++     Assistant <strong>Help</strong>
++   </cds-aichat-truncated-text>
++ </cds-aichat-chat-header>
+```
+
+For an overflow menu, slot a `cds-overflow-menu` with a `cds-menu` of `cds-menu-item`s and handle each item's `click`. In React, pass the same markup as children of `ChatHeader`; the `navigationBackIcon` and `navigationOverflowIcon` props are gone.
+
+The header no longer sets `data-testid="chat_header"` inside its shadow root. If your tests use it, set it on the `cds-aichat-chat-header` element. The `NavigationOverflowItem` type is gone; use `BaseOverflowMenuItem` from `es/typings/overflow-menu.js`.
+
+`@carbon/ai-chat`'s `header.title` and `header.name` config don't change.
+
+## The toolbar takes its title only from its slot
+
+`cds-aichat-toolbar` no longer takes `titleText` or `nameText`. Put the title in the `title` slot. The toolbar doesn't truncate it; for one line with a tooltip, slot a `cds-aichat-truncated-text`. The toolbar no longer renders `data-testid="header_title"` or `"header_name"`; add them to your own markup if your tests use them.
+
+```diff
+- <cds-aichat-toolbar titleText="Orders"></cds-aichat-toolbar>
++ <cds-aichat-toolbar>
++   <cds-aichat-truncated-text slot="title" lines="1" type="tooltip" value="Orders">Orders</cds-aichat-truncated-text>
++ </cds-aichat-toolbar>
+```
+
+## The transcript and the feedback disclaimer take their markdown through slots
+
+`cds-aichat-transcript` no longer takes `text`, and `cds-aichat-feedback` no longer takes `disclaimer`. Slot the content instead: the transcript's default slot, shown while it's expanded, and the feedback's `disclaimer` slot. The transcript no longer sanitizes its content, so set `sanitize-html` on the markdown you slot.
+
+```diff
+- <cds-aichat-transcript text="**Speaker:** Hello"></cds-aichat-transcript>
++ <cds-aichat-transcript>
++   <cds-aichat-markdown sanitize-html markdown="**Speaker:** Hello"></cds-aichat-markdown>
++ </cds-aichat-transcript>
+- <cds-aichat-feedback disclaimer="See our [terms](https://example.com)."></cds-aichat-feedback>
++ <cds-aichat-feedback>
++   <cds-aichat-markdown slot="disclaimer" markdown="See our [terms](https://example.com)."></cds-aichat-markdown>
++ </cds-aichat-feedback>
+```
+
+These are component properties only. In `@carbon/ai-chat`, a message's `MediaTranscript.text` and `GenericItemMessageFeedbackOptions.disclaimer` still work, and the chat now renders both with its own markdown settings.
+
 ## Deprecations at a glance
 
-These are removed or moved in 2.0. None was deprecated in 1.x.
+These are removed or moved in 2.0. The last column says which were deprecated in 1.x.
 
 <!-- To add a break: put its ## section above this one, and its row at the end of this table. -->
 
@@ -326,3 +380,10 @@ These are removed or moved in 2.0. None was deprecated in 1.x.
 | `ReactNode` in `LightDomPortalEventDetail.reactNode`, `RenderInLightDomArgs.content`, and the `renderCustomToken` return | `unknown`. Narrow before use | No |
 | Class component as `SuggestionItem.avatar` | A function component or a Carbon icon | No |
 | Undocumented implementation fields | `private`. Use public properties and events | No |
+| `cds-aichat-chat-header` `header-title`, `header-name` | The `title` slot | Yes: JSDoc and Storybook |
+| `cds-aichat-chat-header` `navigation-type`, `navigation-back-*`, `navigation-overflow-*` and their properties | The `navigation` slot | Yes: JSDoc and Storybook |
+| `NavigationOverflowItem` type | `BaseOverflowMenuItem` | No |
+| `data-testid="chat_header"` inside `cds-aichat-chat-header` | Set it on the element | No |
+| `cds-aichat-toolbar` `titleText`, `nameText` | The `title` slot | No |
+| `cds-aichat-transcript` `text` | The default slot | No |
+| `cds-aichat-feedback` `disclaimer` | The `disclaimer` slot | No |
