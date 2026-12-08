@@ -197,12 +197,6 @@ const conversationReadGaps: ConversationReadGap[] = [
   },
   {
     file: 'src/chat/services/attachChatView.ts',
-    read: 'attachViewState()',
-    count: 1,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/services/attachChatView.ts',
     read: 'persistedToBrowserStorage',
     count: 2,
     owner: '#1732',
@@ -291,7 +285,7 @@ const conversationReadGaps: ConversationReadGap[] = [
     file: 'src/chat/utils/chatBoot.ts',
     read: 'attachChatView()',
     count: 1,
-    owner: '#2824',
+    owner: '#1732',
   },
   {
     file: 'src/chat/utils/chatBoot.ts',

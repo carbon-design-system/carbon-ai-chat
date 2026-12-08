@@ -27,6 +27,14 @@ const SDK_ROUTES = new Set([
 ]);
 
 /**
+ * The seam that hands the view partition's reducer to the store, written the
+ * same way. The reducer reacts to conversation actions inside the store, which
+ * is why `src/chat/state/` is exempt; handing it over reads nothing. Other
+ * readers declared in that folder still count where they're called.
+ */
+const VIEW_SEAMS = new Set(['chat/state/index.ts: attachViewState']);
+
+/**
  * Counts each read of conversation data in `files`, keyed `file: read`. A
  * read is one of:
  *
@@ -145,7 +153,8 @@ export function conversationReads(
     const fileName = fn.getSourceFile().fileName;
     return (
       fileName.startsWith(sources) &&
-      !SDK_ROUTES.has(`${fileName.slice(sources.length)}: ${name}`)
+      !SDK_ROUTES.has(`${fileName.slice(sources.length)}: ${name}`) &&
+      !VIEW_SEAMS.has(`${fileName.slice(sources.length)}: ${name}`)
     );
   };
 
