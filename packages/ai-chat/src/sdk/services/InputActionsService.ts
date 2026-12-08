@@ -22,8 +22,15 @@ import {
   selectInputState,
   selectIsInputToHumanAgent,
 } from '../store/selectors';
-import { PendingUploadStatus } from '../../types/state/InputState';
+import {
+  PendingUploadStatus,
+  type InputState,
+} from '../../types/state/InputState';
 import { StructuredData } from '../../types/messaging/Messages';
+import { MessageSendSource } from '../../types/events/eventBusTypes';
+import type { SendOptions } from '../../types/instance/ChatInstance';
+import { createMessageRequestForText } from '../utils/messageUtils';
+import { shouldSendSilently } from '../utils/fileAttachments';
 import { consoleError, consoleWarn } from '../utils/miscUtils';
 import {
   validateFileSelection,
@@ -148,6 +155,62 @@ class InputActionsService {
       throw new Error(
         'Input content is host-owned while CUSTOM_PROMPT_LINE has content.'
       );
+    }
+  }
+
+  /**
+   * Writes the prebuilt input's value or focus to the input it goes to now:
+   * the human agent's while one is connecting or connected, else the
+   * assistant's. It picks from the store, so a write made while public
+   * listeners run can't land in the input the conversation just left.
+   */
+  updateActiveInput(
+    value: Partial<Pick<InputState, 'rawValue' | 'content' | 'focused'>>
+  ) {
+    const { store } = this.serviceManager;
+    store.dispatch(
+      actions.updateInputState(
+        value,
+        selectIsInputToHumanAgent(store.getState())
+      )
+    );
+  }
+
+  /**
+   * Sends what the user typed in the prebuilt input. During a human agent
+   * conversation it goes to the service desk with the files staged for it;
+   * otherwise to the assistant, silently when it has neither text nor a file
+   * to show. The staged files leave the input either way.
+   */
+  sendFromInput(
+    text: string,
+    source: MessageSendSource,
+    options?: SendOptions,
+    displayContent?: JSONContent
+  ) {
+    const { serviceManager } = this;
+    const state = serviceManager.store.getState();
+    const toHumanAgent = selectIsInputToHumanAgent(state);
+    const { files, pendingStructuredData } = selectInputState(state);
+    if (toHumanAgent) {
+      serviceManager.humanAgentService.sendMessageToAgent(
+        text,
+        files,
+        displayContent
+      );
+    } else {
+      serviceManager.actions.sendWithCatch(
+        createMessageRequestForText(text, displayContent),
+        source,
+        {
+          ...options,
+          silent:
+            options?.silent ?? shouldSendSilently(text, pendingStructuredData),
+        }
+      );
+    }
+    if (files.length) {
+      serviceManager.store.dispatch(actions.clearInputFiles(toHumanAgent));
     }
   }
 

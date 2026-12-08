@@ -18,7 +18,7 @@ import type {
  * A file attached to a sent message, reduced to the fields the chat renders.
  *
  * Structurally identical to `FileAttachment` in `@carbon/ai-chat-components`, and
- * declared here on purpose: importing that type would couple `chat/utils/` to the
+ * declared here on purpose: importing that type would couple `sdk/utils/` to the
  * component package, which the SDK import-graph spec walks for. Structural typing
  * makes the hand-off to the Lit element cast-free.
  *

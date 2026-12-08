@@ -38,6 +38,7 @@ import {
   makeConfigStore,
   setupAfterEach,
   setupBeforeEach,
+  withPublicState,
 } from '../../../__tests__/helpers/chat';
 import { viewActions } from '../../../state';
 import { InputActionsService } from '../../../../sdk/services/InputActionsService';
@@ -85,11 +86,12 @@ async function fixture(
   prepare?.(store);
   let currentHandle: InputFunctions | null = null;
   const errorOccurred = vi.fn();
-  const manager = {
+  const manager = withPublicState({
     store,
     intl: createIntl({ locale: 'en', messages: store.getState().languagePack }),
     actions: { errorOccurred },
-  } as unknown as ServiceManager;
+  }) as unknown as ServiceManager;
+  manager.inputActionsService = new InputActionsService(manager);
   const state = new ChatMountState(manager, { width: 800, height: 600 });
   state.connect();
   states.add(state);

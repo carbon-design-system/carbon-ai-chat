@@ -34,7 +34,9 @@ import {
   makeConfigStore,
   setupBeforeEach,
   setupAfterEach,
+  withPublicState,
 } from '../../../__tests__/helpers/chat';
+import { InputActionsService } from '../../../../sdk/services/InputActionsService';
 import '@carbon/ai-chat-components/es/components/aichat-prompt-line/index.js';
 
 class DraftProvider extends LitElement {
@@ -116,14 +118,15 @@ async function setup(
   );
   let inputFunctions: InputFunctions | null = null;
   const wrapper = document.createElement('div');
-  const serviceManager = {
+  const serviceManager = withPublicState({
     store,
     intl: createIntl({ locale: 'en', messages: store.getState().languagePack }),
     actions: { errorOccurred: vi.fn() },
     instance: {
       writeableElements: { [WriteableElementName.CUSTOM_PROMPT_LINE]: wrapper },
     },
-  } as unknown as ServiceManager;
+  }) as unknown as ServiceManager;
+  serviceManager.inputActionsService = new InputActionsService(serviceManager);
   const state = new ChatMountState(serviceManager, { width: 800, height: 600 });
   state.connect();
   states.add(state);
@@ -393,6 +396,18 @@ describe('custom prompt line draft restoration', () => {
     expect(selectInputState(fixture.store.getState()).rawValue).toBe(
       'new draft'
     );
+  });
+
+  it('still restores the rich draft when focus changes while the editor loads', async () => {
+    const gate = deferred<void>();
+    upgrade = gate.promise;
+    const fixture = await setup(rich);
+    await waitFor(() => expect(ensureEditor).toHaveBeenCalled());
+    // Public input is rebuilt with a new content object when focus changes.
+    fixture.store.dispatch(actions.updateInputState({ focused: true }, false));
+    gate.resolve();
+    await expectDraft(fixture, 'parked draft');
+    expect(setContent).toHaveBeenCalledWith(rich);
   });
 
   it('cancels a restore when custom content returns during the upgrade', async () => {

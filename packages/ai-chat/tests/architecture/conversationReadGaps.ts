@@ -130,24 +130,6 @@ const conversationReadGaps: ConversationReadGap[] = [
     owner: '#2824',
   },
   {
-    file: 'src/chat/components/input/ChatInput.ts',
-    read: 'restoreInputDraft()',
-    count: 1,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/components/input/ChatInput.ts',
-    read: 'selectInputState()',
-    count: 3,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/components/input/ChatInput.ts',
-    read: 'selectIsInputToHumanAgent()',
-    count: 8,
-    owner: '#2824',
-  },
-  {
     file: 'src/chat/components/responseTypes/button/ButtonItemCustomEventComponent.tsx',
     read: 'selectInputIsReadonly()',
     count: 1,
@@ -230,18 +212,6 @@ const conversationReadGaps: ConversationReadGap[] = [
     read: 'allMessagesByID',
     count: 1,
     owner: '#1741',
-  },
-  {
-    file: 'src/chat/services/inputCallbacks.ts',
-    read: 'selectInputState()',
-    count: 1,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/services/inputCallbacks.ts',
-    read: 'selectIsInputToHumanAgent()',
-    count: 1,
-    owner: '#2824',
   },
   {
     file: 'src/chat/services/ViewService.ts',
@@ -327,18 +297,6 @@ const conversationReadGaps: ConversationReadGap[] = [
   {
     file: 'src/chat/utils/dynamicConfigUpdates.ts',
     read: 'assistantMessageState.messageIDs',
-    count: 1,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/utils/restoreInputDraft.ts',
-    read: 'selectInputState()',
-    count: 2,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/utils/restoreInputDraft.ts',
-    read: 'selectIsInputToHumanAgent()',
     count: 1,
     owner: '#2824',
   },
