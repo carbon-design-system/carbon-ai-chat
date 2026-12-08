@@ -44,7 +44,12 @@ const actions = [
 function MyComponent() {
   return (
     <ChatHeader slot="header" actions={actions}>
-      <TruncatedText slot="title" lines={1} type="tooltip" value="title name">
+      <TruncatedText
+        slot="title"
+        lines={1}
+        type="tooltip"
+        align="bottom-start"
+        value="title name">
         title <strong>name</strong>
       </TruncatedText>
     </ChatHeader>

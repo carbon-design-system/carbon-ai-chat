@@ -316,13 +316,14 @@ Some undocumented implementation fields are now `private`, such as the history t
 +       <span slot="tooltip-content">Back</span>
 +     </cds-icon-button>
 +   </div>
-+   <cds-aichat-truncated-text slot="title" lines="1" type="tooltip" value="Assistant Help">
++   <cds-aichat-truncated-text slot="title" lines="1" type="tooltip"
++     align="bottom-start" value="Assistant Help">
 +     Assistant <strong>Help</strong>
 +   </cds-aichat-truncated-text>
 + </cds-aichat-chat-header>
 ```
 
-For an overflow menu, slot a `cds-overflow-menu` with a `cds-menu` of `cds-menu-item`s and handle each item's `click`. In React, pass the same markup as children of `ChatHeader`; the `navigationBackIcon` and `navigationOverflowIcon` props are gone.
+For an overflow menu, slot a `cds-overflow-menu` with a `cds-menu` of `cds-menu-item`s and handle each item's `click`. Stop click propagation on the `cds-menu`, or each item click also toggles the menu. In React, pass the same markup as children of `ChatHeader`; the `navigationBackIcon` and `navigationOverflowIcon` props are gone.
 
 The header no longer sets `data-testid="chat_header"` inside its shadow root. If your tests use it, set it on the `cds-aichat-chat-header` element. The `NavigationOverflowItem` type is gone; use `BaseOverflowMenuItem` from `es/typings/overflow-menu.js`.
 
@@ -335,7 +336,8 @@ The header no longer sets `data-testid="chat_header"` inside its shadow root. If
 ```diff
 - <cds-aichat-toolbar titleText="Orders"></cds-aichat-toolbar>
 + <cds-aichat-toolbar>
-+   <cds-aichat-truncated-text slot="title" lines="1" type="tooltip" value="Orders">Orders</cds-aichat-truncated-text>
++   <cds-aichat-truncated-text slot="title" lines="1" type="tooltip"
++     align="bottom-start" value="Orders">Orders</cds-aichat-truncated-text>
 + </cds-aichat-toolbar>
 ```
 

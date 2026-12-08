@@ -65,6 +65,7 @@ const renderTitle = (title, name) =>
       slot="title"
       lines={1}
       type="tooltip"
+      align="bottom-start"
       value={[title, name].filter(Boolean).join(' ')}>
       {title} <strong>{name}</strong>
     </TruncatedText>

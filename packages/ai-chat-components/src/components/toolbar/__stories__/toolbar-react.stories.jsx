@@ -54,6 +54,7 @@ export default {
             slot="title"
             lines={1}
             type="tooltip"
+            align="bottom-start"
             value="Lorem ipsum dolor sit amet consectetur adipiscing elit">
             Lorem ipsum dolor sit amet{' '}
             <span class="bold">consectetur adipiscing elit</span>

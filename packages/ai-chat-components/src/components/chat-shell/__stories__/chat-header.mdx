@@ -39,6 +39,7 @@ Here's a quick example to get you started. The header doesn't truncate its title
     slot="title"
     lines="1"
     type="tooltip"
+    align="bottom-start"
     value="title name">
     title <strong>name</strong>
   </cds-aichat-truncated-text>
@@ -47,7 +48,7 @@ Here's a quick example to get you started. The header doesn't truncate its title
 
 ### Using navigation
 
-Put your navigation controls in the `navigation` slot:
+Put your navigation controls in the `navigation` slot. For an overflow menu, stop click propagation on the `cds-menu`, or each item click also toggles the menu:
 
 ```html
 <!-- Back button navigation -->
@@ -66,7 +67,7 @@ Put your navigation controls in the `navigation` slot:
     <cds-overflow-menu menu-alignment="bottom-start">
       <!-- your icon, with slot="icon" -->
       <span slot="tooltip-content">Menu</span>
-      <cds-menu>
+      <cds-menu @click="${(event) => event.stopPropagation()}">
         <cds-menu-item label="Settings" @click="${onSettings}"></cds-menu-item>
         <cds-menu-item label="Help" @click="${onHelp}"></cds-menu-item>
       </cds-menu>
