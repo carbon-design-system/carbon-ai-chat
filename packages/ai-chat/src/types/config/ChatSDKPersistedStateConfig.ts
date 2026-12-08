@@ -9,10 +9,10 @@
 
 /**
  * Saves state outside the chat and restores it on the next start. Store the value
- * {@link ChatSDKPersistedStateConfig.onStateChange} receives, and pass the last one back as
- * {@link ChatSDKPersistedStateConfig.initialState}. {@link PersistedStateConfig} uses it for the
- * prebuilt chat's whole session, and {@link ChatSDKConfig.humanAgentState} uses it for the human agent
- * connection alone.
+ * {@link PersistedStateConfig.onStateChange} receives, and pass the last one back as
+ * {@link PersistedStateConfig.initialState}. {@link PersistedStateConfig} uses it for the prebuilt
+ * chat's whole session, and the `humanAgentState` setting of a conversation with no interface uses it
+ * for the human agent connection alone.
  *
  * A `createChatSDK` function that starts a conversation with no interface arrives with the
  * `@carbon/ai-chat/sdk` entry point in a 2.x minor release.
@@ -28,7 +28,7 @@ export interface ChatSDKPersistedStateConfig<S> {
 
   /**
    * Called with the complete state whenever it changes. Store it so it can later seed
-   * {@link ChatSDKPersistedStateConfig.initialState}.
+   * {@link PersistedStateConfig.initialState}.
    */
   onStateChange?: (state: S) => void;
 }
