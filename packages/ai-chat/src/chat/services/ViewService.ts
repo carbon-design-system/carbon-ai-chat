@@ -111,7 +111,7 @@ class ViewService {
       if (
         (tryHydrating || hostForcedMainWindowOpen) &&
         newViewState.mainWindow &&
-        !store.getState().isHydrated
+        !this.serviceManager.instance.state.get().isHistoryLoaded
       ) {
         // If it's ok to hydrate, the main window is now visible, and the chat isn't hydrated, then hydrate
         // the chat. Since this function is only responsible for changing the view don't await hydrateChat(), instead

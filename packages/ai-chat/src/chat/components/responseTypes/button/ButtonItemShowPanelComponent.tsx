@@ -11,11 +11,12 @@ import ArrowRight16 from '@carbon/icons/es/arrow--right/16.js';
 import { carbonIconToReact } from '../../../utils/carbonIcon';
 import { getButtonIconProps } from '../../../utils/buttonIconProps';
 import React, { useCallback } from 'react';
-import { useSelector } from '../../../hooks/useSelector';
+import {
+  selectIsReadonly,
+  usePublicChatState,
+} from '../../../hooks/usePublicChatState';
 
 import { useServiceManager } from '../../../hooks/useServiceManager';
-
-import { selectInputIsReadonly } from '../../../../sdk/store/selectors';
 
 import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem';
 
@@ -46,7 +47,7 @@ function ButtonItemShowPanelComponent({
   const serviceManager = useServiceManager();
   const messageItem = localMessageItem.item;
   const { image_url, alt_text, label, kind, size, is } = messageItem;
-  const isInputReadonly = useSelector(selectInputIsReadonly);
+  const isInputReadonly = usePublicChatState(selectIsReadonly);
   const ArrowRight = carbonIconToReact(ArrowRight16);
   const isDisabled = isInputReadonly;
 

@@ -112,48 +112,6 @@ const conversationReadGaps: ConversationReadGap[] = [
     owner: '#2825',
   },
   {
-    file: 'src/chat/components-legacy/MessagesComponent.tsx',
-    read: 'selectInputIsReadonly()',
-    count: 1,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/components-legacy/MessagesComponent.tsx',
-    read: 'selectMessagesState()',
-    count: 1,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/components-legacy/responseTypes/grid/GridItemCell.tsx',
-    read: 'selectInputIsReadonly()',
-    count: 1,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/components/responseTypes/button/ButtonItemCustomEventComponent.tsx',
-    read: 'selectInputIsReadonly()',
-    count: 1,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/components/responseTypes/button/ButtonItemPostBackComponent.tsx',
-    read: 'selectInputIsReadonly()',
-    count: 1,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/components/responseTypes/button/ButtonItemShowPanelComponent.tsx',
-    read: 'selectInputIsReadonly()',
-    count: 1,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/components/responseTypes/card/CardItemComponent.tsx',
-    read: 'selectInputIsReadonly()',
-    count: 1,
-    owner: '#2824',
-  },
-  {
     file: 'src/chat/components/shell/ChatShell.ts',
     read: 'selectShellState()',
     count: 2,
@@ -212,12 +170,6 @@ const conversationReadGaps: ConversationReadGap[] = [
     read: 'allMessagesByID',
     count: 1,
     owner: '#1741',
-  },
-  {
-    file: 'src/chat/services/ViewService.ts',
-    read: 'isHydrated',
-    count: 1,
-    owner: '#2824',
   },
   {
     // Adoption replaces the config the way an update does, from the config

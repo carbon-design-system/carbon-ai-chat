@@ -24,10 +24,7 @@ import {
   HasServiceManager,
   withServiceManager,
 } from '../hocs/withServiceManager';
-import {
-  humanAgentDisplayStateOf,
-  selectInputIsReadonly,
-} from '../../sdk/store/selectors';
+import { humanAgentDisplayStateOf } from '../../sdk/store/selectors';
 import { AppState } from '../../types/state/AppState';
 import { shallowEqual } from '../../sdk/store/appStore';
 import { AutoScrollOptions } from '../../types/utilities/HasDoAutoScroll';
@@ -1078,9 +1075,9 @@ const selectMessagesState = (
   | 'isMessageLoadingText'
   | 'humanAgent'
   | 'publicMessagesByID'
+  | 'isInputReadonly'
 > => ({
   disclaimersAccepted: state.view.persistedToBrowserStorage.disclaimersAccepted,
-  isInputReadonly: selectInputIsReadonly(state),
   disclaimerIsOn: state.config.public.disclaimer?.isOn,
   persistFeedback: state.config.public.persistFeedback,
   hideAvatar: state.config.public.hideAvatar,
@@ -1109,6 +1106,7 @@ const selectPublicMessagesState = (state: PublicChatState) => ({
   isMessageLoadingCounter: state.isMessageLoadingCounter,
   isMessageLoadingText: state.isMessageLoadingText,
   humanAgent: state.humanAgent,
+  isInputReadonly: state.isReadonly,
 });
 
 // Functional wrapper to supply the narrow state slice via hooks
