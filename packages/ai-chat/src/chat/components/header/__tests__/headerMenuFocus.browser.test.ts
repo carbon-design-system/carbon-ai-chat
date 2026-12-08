@@ -161,15 +161,23 @@ async function headerNavigationMenu() {
   return { header, overflowMenu, menu, trigger };
 }
 
-/** Expects `navigation` to show, centered within 1px of the header toolbar. */
-function expectCenteredInToolbar(header: HTMLElement, navigation: Element) {
+/**
+ * Waits for the navigation control (not its slotted wrapper, which the
+ * toolbar stretches either way) to show, centered within 1px of the header
+ * toolbar.
+ */
+async function expectCenteredInToolbar(header: HTMLElement, control: Element) {
   const toolbar = header.shadowRoot.querySelector('cds-aichat-toolbar');
   const center = (element: Element) => {
     const { top, height } = element.getBoundingClientRect();
     return top + height / 2;
   };
-  expect(navigation.getBoundingClientRect().height).toBeGreaterThan(0);
-  expect(Math.abs(center(navigation) - center(toolbar))).toBeLessThanOrEqual(1);
+  await expect
+    .poll(() => control.getBoundingClientRect().height, FOCUS_WAIT)
+    .toBeGreaterThan(0);
+  await expect
+    .poll(() => Math.abs(center(control) - center(toolbar)), FOCUS_WAIT)
+    .toBeLessThanOrEqual(1);
 }
 
 /** Opens the menu from its trigger and waits for its first item's focus. */
@@ -282,7 +290,7 @@ describe('header navigation menu', () => {
       header: { menuOptions: [{ text: 'Settings', handler: vi.fn() }] },
     });
     const { header, overflowMenu } = await headerNavigationMenu();
-    expectCenteredInToolbar(header, overflowMenu.parentElement);
+    await expectCenteredInToolbar(header, overflowMenu);
   });
 
   it('centers the back button vertically in the header toolbar', async () => {
@@ -293,16 +301,10 @@ describe('header navigation menu', () => {
     // Sending leaves the home screen, so the header offers the way back.
     await act(() => instance.messaging.send('Leave home'));
     const header = byTestId(PageObjectId.CHAT_HEADER);
-    await expect
-      .poll(
-        () => header.querySelector(':scope > [slot="navigation"]'),
-        FOCUS_WAIT
-      )
-      .not.toBeNull();
-    expectCenteredInToolbar(
-      header,
-      header.querySelector(':scope > [slot="navigation"]')
-    );
+    const backButton = () =>
+      header.querySelector(':scope > [slot="navigation"] cds-icon-button');
+    await expect.poll(backButton, FOCUS_WAIT).not.toBeNull();
+    await expectCenteredInToolbar(header, backButton());
   });
 
   it('rounds the overflow trigger with --cds-aichat-border-radius when the corner property is unset', async () => {
