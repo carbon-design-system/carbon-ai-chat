@@ -40,18 +40,25 @@ To show custom content, return this from your server (a user-defined card):
 
 The `user_defined_type` field is a unique name for each UI component. Your renderer switches on it to decide what to draw. The `user_defined` response injects into a slot within the chat's shadow DOM. You can style it from global CSS, and it inherits some styling from the chat, such as fonts. You can use Carbon components alongside your own custom components.
 
-Example render for the `promo-card` response:
+Example render for the `promo-card` response, with Carbon's card. Don't rely on the chat's own registration of Carbon elements; import the card and button once in your app:
+
+```ts
+import '@carbon/web-components/es/components/card/index.js';
+import '@carbon/web-components/es/components/button/index.js';
+```
 
 ```html
-<cds-aichat-card>
-  <div slot="card-body">
-    <h4>Upgrade to Pro</h4>
+<cds-card>
+  <cds-card-header>
+    <cds-card-title>Upgrade to Pro</cds-card-title>
+  </cds-card-header>
+  <cds-card-body>
     <p>Unlock higher limits and priority support.</p>
-  </div>
-  <cds-aichat-card-footer slot="card-footer">
-    <cds-aichat-button>Upgrade</cds-aichat-button>
-  </cds-aichat-card-footer>
-</cds-aichat-card>
+  </cds-card-body>
+  <cds-card-footer>
+    <cds-button>Upgrade</cds-button>
+  </cds-card-footer>
+</cds-card>
 ```
 
 For each `user_defined` response, your framework renderer receives the accumulated {@link RenderUserDefinedState | render state}. `messageItem` holds the complete {@link UserDefinedItem | item}, and `partialItems` holds streaming chunks. See [React](./React.md#user-defined-responses) and [web components](./WebComponent.md#user-defined-responses) for the wiring.
