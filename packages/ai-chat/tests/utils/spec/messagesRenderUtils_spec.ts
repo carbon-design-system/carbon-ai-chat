@@ -16,7 +16,7 @@ import {
   MessageResponseTypes,
 } from '../../../src/types/messaging/Messages';
 import { LocalMessageItem } from '../../../src/types/messaging/LocalMessageItem';
-import type { ChatSDKMessageItem } from '../../../src/types/instance/ChatSDKState';
+import type { MessageItem } from '../../../src/types/instance/ChatSDKState';
 
 function createLocalMessageItem(
   fullMessageID: string,
@@ -36,7 +36,7 @@ function toDrawnItems(
   return localItems.map((localMessageItem) => ({
     localMessageItem,
     message: allMessages[localMessageItem.fullMessageID],
-    messageItem: {} as Readonly<ChatSDKMessageItem>,
+    messageItem: {} as Readonly<MessageItem>,
   }));
 }
 

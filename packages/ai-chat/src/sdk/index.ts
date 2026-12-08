@@ -37,9 +37,9 @@ export type {
   ChatSDKInstance,
 } from '../types/instance/ChatSDKInstance';
 export type {
-  ChatSDKMessageItem,
   ChatState,
   ChatStateAccess,
+  MessageItem,
   PendingUpload,
 } from '../types/instance/ChatSDKState';
 export type { ChatSDKConfig } from '../types/config/ChatSDKConfig';

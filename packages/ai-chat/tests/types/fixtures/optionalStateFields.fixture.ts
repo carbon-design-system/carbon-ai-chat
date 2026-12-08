@@ -16,7 +16,7 @@
 import {
   MessageResponseTypes,
   OnErrorType,
-  type ChatSDKMessageItem,
+  type MessageItem,
   type ChatState,
   type ErrorData,
   type OnErrorData,
@@ -59,7 +59,7 @@ export const messageItemsOptionalOnPublic: IsOptional<
   'messageItems'
 > = true;
 
-export const sdkMessageItem: ChatSDKMessageItem = {
+export const sdkMessageItem: MessageItem = {
   id: 'message-1:i:0',
   messageID: 'message-1',
   kind: 'response',

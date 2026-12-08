@@ -73,7 +73,7 @@ export interface PendingUpload {
  *
  * @category SDK
  */
-export interface ChatSDKMessageItem {
+export interface MessageItem {
   /**
    * A stable ID for this item, built from its message's ID:
    *
@@ -133,7 +133,7 @@ export interface ChatSDKMessageItem {
 
   /**
    * `history` when the item's message came from history, such as through `customLoadHistory` or
-   * {@link ChatSDKInstanceMessaging.insertHistory}, and `live` when it arrived in this conversation.
+   * {@link ChatInstanceMessaging.insertHistory}, and `live` when it arrived in this conversation.
    */
   readonly origin: 'history' | 'live';
 
@@ -234,11 +234,11 @@ export interface ChatState {
    * another one right after it. Each entry's `messageID` is in `messages`. Silent requests, pauses, and
    * items marked `user_defined.silent` aren't listed, whether they arrive live or through history.
    * It changes in the same update as `messages`. The array and its entries
-   * are frozen, and the array keeps its object until an entry changes. See {@link ChatSDKMessageItem}.
+   * are frozen, and the array keeps its object until an entry changes. See {@link MessageItem}.
    *
    * Optional in 1.x so that objects typed as this state still compile; the chat always sets it.
    */
-  readonly messageItems?: readonly Readonly<ChatSDKMessageItem>[];
+  readonly messageItems?: readonly Readonly<MessageItem>[];
 
   /** The current conversation phase. See {@link ConversationStatus} for each value and its precedence. */
   readonly status: ConversationStatus;
