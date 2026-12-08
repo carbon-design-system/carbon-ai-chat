@@ -9,7 +9,7 @@
 
 import type { PersistedHumanAgentState } from '../state/PersistedHumanAgentState';
 import type { Message, StructuredData } from '../messaging/Messages';
-import type { ChatSDKErrorData } from '../config/ChatSDKErrorData';
+import type { ErrorData } from '../config/ChatSDKErrorData';
 import type { AgentAvailability } from '../config/ServiceDeskConfig';
 
 /**
@@ -24,7 +24,7 @@ import type { AgentAvailability } from '../config/ServiceDeskConfig';
  * - `error`: the conversation is in a failure state.
  *
  * Failure takes precedence over loading, and loading takes precedence over turn activity.
- * The failure behind `error` is in {@link ChatSDKState.error}. An error status does not
+ * The failure behind `error` is in {@link ChatState.error}. An error status does not
  * guarantee a {@link PublicConfig.onError} call.
  *
  * @category Instance
@@ -150,7 +150,7 @@ export interface ChatState {
    *
    * Optional in 1.x so that objects typed as this state still compile; the chat always sets it.
    */
-  readonly error?: Readonly<ChatSDKErrorData> | null;
+  readonly error?: Readonly<ErrorData> | null;
 
   /**
    * Files attached to the next message, in the order they were added. Each entry shows its upload

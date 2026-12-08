@@ -59,7 +59,7 @@ import { ChunkWorkflow } from './ChunkWorkflow';
 import type { StreamChunk, PauseItem } from '../../../types/messaging/Messages';
 import type { AddMessageOptions } from '../../../types/config/MessagingConfig';
 import { CancellationReason } from '../../../types/config/MessagingConfig';
-import type { ChatSDKErrorData } from '../../../types/config/ChatSDKErrorData';
+import type { ErrorData } from '../../../types/config/ChatSDKErrorData';
 import type { FailTurnOptions } from '../../../types/config/ChatSDKInstanceMessaging';
 
 import { HistoryWorkflow } from './HistoryWorkflow';
@@ -533,8 +533,8 @@ class MessageCoordinator {
 
   private state = new ConversationState();
   /** Each failure token's frozen error. State helpers hold no opaque data. */
-  private failureErrors = new WeakMap<object, Readonly<ChatSDKErrorData>>();
-  private frozenErrors = new WeakSet<ChatSDKErrorData>();
+  private failureErrors = new WeakMap<object, Readonly<ErrorData>>();
+  private frozenErrors = new WeakSet<ErrorData>();
   private failedWhileStreaming = new Set<string>();
   private terminationWorkflow: TerminationWorkflow;
   private sendWorkflow?: SendWorkflow;
@@ -1010,7 +1010,7 @@ class MessageCoordinator {
    * response with no request.
    */
   fail(
-    error: ChatSDKErrorData,
+    error: ErrorData,
     generation = this.currentGeneration,
     failedID = error.messageID
   ) {
@@ -1027,7 +1027,7 @@ class MessageCoordinator {
    * An error this coordinator already froze is reused, so failing again with
    * the same error publishes nothing new.
    */
-  private frozenError(error: ChatSDKErrorData) {
+  private frozenError(error: ErrorData) {
     if (this.frozenErrors.has(error)) {
       return error;
     }

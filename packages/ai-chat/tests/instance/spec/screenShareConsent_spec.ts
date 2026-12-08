@@ -19,7 +19,7 @@ import {
   type ServiceDeskCallback,
   type ServiceDeskPublicConfig,
 } from '../../../src/types/config/ServiceDeskConfig';
-import type { ChatSDKState } from '../../../src/types/instance/ChatSDKState';
+import type { ChatState } from '../../../src/types/instance/ChatSDKState';
 import {
   HumanAgentMessageType,
   UserType,
@@ -59,7 +59,7 @@ function mockDesk() {
 const AGENT = { id: 'dana', nickname: 'Dana', user_type: UserType.HUMAN };
 
 /** The agent status notes in the conversation, oldest first. */
-function agentNotes(state: ChatSDKState) {
+function agentNotes(state: ChatState) {
   return state.messages.flatMap((message) =>
     'output' in message
       ? message.output.generic
