@@ -33,13 +33,13 @@ export interface ChatInstance
    * Reads and observes immutable public state snapshots for this chat instance.
    */
   readonly state: {
-    /** {@inheritDoc ChatSDKStateAccess.get} */
+    /** {@inheritDoc ChatStateAccess.get} */
     get(): PublicChatState;
 
-    /** {@inheritDoc ChatSDKStateAccess.subscribe} */
+    /** {@inheritDoc ChatStateAccess.subscribe} */
     subscribe(listener: () => void): () => void;
 
-    /** {@inheritDoc ChatSDKStateAccess.select} */
+    /** {@inheritDoc ChatStateAccess.select} */
     select<Selected>(
       selector: (state: PublicChatState) => Selected,
       listener: (value: Selected) => void,

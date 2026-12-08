@@ -19,7 +19,7 @@ import {
   type ChatInstance,
   type ChatSDKConfig,
   type ChatSDKConfigMessaging,
-  type ChatSDKErrorData,
+  type ErrorData,
   type ChatSDKInstance,
   type ChatSDKPersistedStateConfig,
   type ChatSDKServiceDeskConfig,
@@ -61,7 +61,7 @@ export const sdkServiceDeskFields: Record<
   agentJoinTimeoutSeconds: true,
   allowReconnect: true,
 };
-export const sdkErrorFields: Record<keyof ChatSDKErrorData, true> = {
+export const sdkErrorFields: Record<keyof ErrorData, true> = {
   errorType: true,
   message: true,
   otherData: true,
@@ -135,7 +135,7 @@ export const prebuiltMessaging: ChatSDKConfigMessaging<ChatInstance> =
   {} as PublicConfigMessaging;
 export const prebuiltServiceDesk: ChatSDKServiceDeskConfig =
   {} as ServiceDeskPublicConfig;
-export const prebuiltError: ChatSDKErrorData = {} as OnErrorData;
+export const prebuiltError: ErrorData = {} as OnErrorData;
 export const defaultFactoryInstance = (
   parameters: ServiceDeskFactoryParameters
 ) => parameters.instance.requestFocus();

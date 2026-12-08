@@ -22,8 +22,8 @@ import {
   type ChatSDKHandlers,
   type ChatSDKInstance,
   type ChatSDKInstanceMessaging,
-  type ChatSDKState,
-  type ChatSDKStateAccess,
+  type ChatState,
+  type ChatStateAccess,
   type EventBusHandler,
   type MessageResponse,
   type PublicChatState,
@@ -174,13 +174,13 @@ chat.messaging.upsertMessage(
 );
 
 // SDK state is the conversation alone.
-export const sdkStateFields: Record<keyof ChatSDKState, true> = {
+export const sdkStateFields: Record<keyof ChatState, true> = {
   messages: true,
   status: true,
   humanAgent: true,
   activeResponseId: true,
 };
-export const sdkState: ChatSDKState = sdk.state.get();
+export const sdkState: ChatState = sdk.state.get();
 // @ts-expect-error View state is not part of the SDK state.
 export const sdkViewState = sdk.state.get().viewState;
 export const unsubscribe: () => void = sdk.state.select(
@@ -190,9 +190,8 @@ export const unsubscribe: () => void = sdk.state.select(
 
 // The prebuilt chat reads the wider state through the same primitive.
 export const prebuiltState: PublicChatState = chat.state.get();
-export const prebuiltStateAsSdk: ChatSDKState = chat.state.get();
-export const prebuiltStateAccess: ChatSDKStateAccess<PublicChatState> =
-  chat.state;
+export const prebuiltStateAsSdk: ChatState = chat.state.get();
+export const prebuiltStateAccess: ChatStateAccess<PublicChatState> = chat.state;
 export const isMainWindowOpen = chat.state.get().viewState.mainWindow;
 chat.state.select(
   (state) => state.input.rawValue,

@@ -54,7 +54,7 @@ export type PublicChatHumanAgentState = Readonly<
  *
  * @category SDK
  */
-export interface ChatSDKState {
+export interface ChatState {
   /**
    * Conversation messages, oldest first, or `[]` when empty. Partial
    * streaming content is included as it arrives. The array and its message
@@ -81,7 +81,7 @@ export interface ChatSDKState {
 
 /**
  * Reads and observes immutable state snapshots of a conversation. `S` is the state there is to read:
- * {@link ChatSDKInstance} reads {@link ChatSDKState}, and {@link ChatInstance} reads the wider
+ * {@link ChatSDKInstance} reads {@link ChatState}, and {@link ChatInstance} reads the wider
  * {@link PublicChatState}.
  *
  * A `createChatSDK` function that starts a conversation with no interface arrives with the
@@ -90,7 +90,7 @@ export interface ChatSDKState {
  * @typeParam S The state snapshot this reads.
  * @category SDK
  */
-export interface ChatSDKStateAccess<S extends ChatSDKState = ChatSDKState> {
+export interface ChatStateAccess<S extends ChatState = ChatState> {
   /**
    * Returns the current snapshot. The same object is returned until public state changes.
    *

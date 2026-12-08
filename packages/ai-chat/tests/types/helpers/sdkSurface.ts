@@ -18,15 +18,15 @@ const entry = path.join(packageRoot, 'src/serverEntry.ts');
 export const SDK_ROOTS = [
   'ChatSDKConfig',
   'ChatSDKConfigMessaging',
-  'ChatSDKErrorData',
+  'ErrorData',
   'ChatSDKEventType',
   'ChatSDKHandlers',
   'ChatSDKInstance',
   'ChatSDKInstanceMessaging',
   'ChatSDKPersistedStateConfig',
   'ChatSDKServiceDeskConfig',
-  'ChatSDKState',
-  'ChatSDKStateAccess',
+  'ChatState',
+  'ChatStateAccess',
 ];
 
 export interface SDKDeclaration {
