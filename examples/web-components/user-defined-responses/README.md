@@ -1,13 +1,13 @@
 # User-defined responses
 
-Lit example that renders `user_defined` responses through the `renderUserDefinedResponse` callback and tracks the most recent message via `instance.state.select` and `activeResponseId`.
+Lit example that renders `user_defined` responses through the `renderUserDefinedResponse` callback and tracks the most recent message by selecting the newest response from `state.messages` with `instance.state.select`.
 
 ## What this example shows
 
 - Mounting `<cds-aichat-custom-element>`.
 - Returning an `HTMLElement` from `renderUserDefinedResponse` for `user_defined` message items.
-- Selecting the chat's `activeResponseId` with `instance.state.select` to update tracked DOM nodes when the latest message changes.
-- Tracking the rendered nodes in a `Map` so the parent component can mutate their content as `activeResponseId` flips.
+- Selecting the newest response ID from `state.messages` with `instance.state.select` to update tracked DOM nodes when the latest message changes.
+- Tracking the rendered nodes in a `Map` so the parent component can mutate their content as the newest response ID changes.
 
 ## When to use this pattern
 
@@ -24,8 +24,8 @@ Lit example that renders `user_defined` responses through the `renderUserDefined
 | `messaging.customSendMessage` | property | Mock backend that emits a `user_defined` response. |
 | `renderUserDefinedResponse` | property | Callback returning an `HTMLElement` for `user_defined` items. |
 | `RenderUserDefinedState` | `@carbon/ai-chat` type | Argument to the render callback — exposes the `messageItem` to render. |
-| `instance.state.get` | instance method | Reads the initial `activeResponseId`. |
-| `instance.state.select` | instance method | Notifies on `activeResponseId` changes. |
+| `instance.state.get` | instance method | Reads the initial newest response from `messages`. |
+| `instance.state.select` | instance method | Notifies when the newest response in `messages` changes. |
 | `MessageResponseTypes.USER_DEFINED` | `@carbon/ai-chat` enum | Response-type discriminator that routes the message to the render handler. |
 
 ## Run it

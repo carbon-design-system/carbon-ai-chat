@@ -3,7 +3,7 @@
   "version": "1.26.0-rc.0",
   "private": true,
   "type": "module",
-  "description": "Web components example demonstrating renderUserDefinedResponse and activeResponseId tracking across multiple user_defined cards rehydrated from customLoadHistory.",
+  "description": "Web components example demonstrating renderUserDefinedResponse and newest-response tracking across multiple user_defined cards rehydrated from customLoadHistory.",
   "scripts": {
     "start": "vite",
     "build": "vite build"

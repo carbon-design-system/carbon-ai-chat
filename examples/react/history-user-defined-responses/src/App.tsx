@@ -12,22 +12,27 @@
  *
  * Demonstrates: rehydrating a conversation that contains multiple
  * `user_defined` cards via `customLoadHistory` + `insertHistory`, and
- * showing that `activeResponseId` (read via `instance.state.get()` and
- * tracked via `instance.state.select`) correctly identifies only the
- * most-recent card as active across a multi-card view.
+ * showing that the newest response in `state.messages` (read via
+ * `instance.state.get()` and tracked via `instance.state.select`) identifies
+ * only the most-recent card as active across a multi-card view.
  *
  * APIs exercised:
  *   - `ChatCustomElement` from `@carbon/ai-chat`
  *   - `messaging.customLoadHistory` (see `./customLoadHistory.ts`)
  *   - `instance.messaging.clearConversation` / `insertHistory`
  *   - `renderUserDefinedResponse` (see `./renderUserDefinedResponse.tsx`)
- *   - `instance.state.get` / `instance.state.select` for `activeResponseId`
+ *   - `instance.state.get` / `instance.state.select` for the newest response in `messages`
  *   - `MessageResponseTypes.USER_DEFINED` (see `./customSendMessage.ts`)
  *
  * Start reading at: `App()` then `onBeforeRender`.
  */
 
-import { ChatCustomElement, ChatInstance, PublicConfig } from '@carbon/ai-chat';
+import {
+  ChatCustomElement,
+  ChatInstance,
+  Message,
+  PublicConfig,
+} from '@carbon/ai-chat';
 import React, { useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -50,18 +55,28 @@ const config: PublicConfig = {
   openChatByDefault: true,
 };
 
+// The newest response in the conversation, whether or not its turn has ended. Requests have `input` and responses have `output`, so this skips the user's messages.
+function newestResponseID(messages: readonly Message[]): string | null {
+  for (let index = messages.length - 1; index >= 0; index -= 1) {
+    if ('output' in messages[index]) {
+      return messages[index].id ?? null;
+    }
+  }
+  return null;
+}
+
 function App() {
-  const [activeResponseId, setActiveResponseId] = useState<string | null>(null);
+  const [latestResponseID, setLatestResponseID] = useState<string | null>(null);
 
   function onBeforeRender(instance: ChatInstance) {
-    // Order is load-bearing: seed → select → insertHistory. If insertHistory ran first, the activeResponseId change would land before the listener exists and the seeded null would stick.
+    // Order is load-bearing: seed → select → insertHistory. If insertHistory ran first, the restored messages would land before the listener exists and the seeded null would stick.
     const initialState = instance.state.get();
-    setActiveResponseId(initialState.activeResponseId ?? null);
+    setLatestResponseID(newestResponseID(initialState.messages));
 
-    // instance.state.select mirrors activeResponseId into React state so each user-defined card can re-render when the latest response in the conversation changes (including the change from insertHistory below). The listener runs only when activeResponseId changes.
+    // instance.state.select mirrors the newest response ID into React state so each user-defined card can re-render when the latest response in the conversation changes (including the change from insertHistory below). The listener runs only when that ID changes.
     instance.state.select(
-      (state) => state.activeResponseId,
-      (activeResponseId) => setActiveResponseId(activeResponseId ?? null)
+      (state) => newestResponseID(state.messages),
+      (responseID) => setLatestResponseID(responseID)
     );
 
     // Auto-rehydrate so the example surface has multiple user_defined cards from the start. clearConversation runs first because insertHistory appends; on a fresh chat it is idempotent and defends against re-entry if onBeforeRender ever fires twice.
@@ -73,8 +88,8 @@ function App() {
   }
 
   const renderUserDefinedResponse = useMemo(
-    () => renderUserDefinedResponseFactory(activeResponseId),
-    [activeResponseId]
+    () => renderUserDefinedResponseFactory(latestResponseID),
+    [latestResponseID]
   );
 
   return (

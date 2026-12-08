@@ -1,13 +1,13 @@
 # User-defined responses
 
-React example that renders `user_defined` responses through the `renderUserDefinedResponse` prop and tracks the most recent message via `instance.state.select` and `activeResponseId`.
+React example that renders `user_defined` responses through the `renderUserDefinedResponse` prop and tracks the most recent message by selecting the newest response from `state.messages` with `instance.state.select`.
 
 ## What this example shows
 
 - Mounting `ChatCustomElement`.
 - Returning a React component from `renderUserDefinedResponse` for `user_defined` message items.
-- Selecting the chat's `activeResponseId` with `instance.state.select` to re-render the user-defined view as the latest message changes.
-- Memoizing the render function with `useMemo` so React only rebuilds it when `activeResponseId` flips.
+- Selecting the newest response ID from `state.messages` with `instance.state.select` to re-render the user-defined view as the latest message changes.
+- Memoizing the render function with `useMemo` so React only rebuilds it when the newest response ID changes.
 
 ## When to use this pattern
 
@@ -24,8 +24,8 @@ React example that renders `user_defined` responses through the `renderUserDefin
 | `messaging.customSendMessage` | config prop | Mock backend that emits a `user_defined` response. |
 | `renderUserDefinedResponse` | component prop | Returns a React component for `user_defined` items. |
 | `RenderUserDefinedState` | `@carbon/ai-chat` type | Argument to the render function — exposes the `messageItem` to render. |
-| `instance.state.get` | instance method | Reads the initial `activeResponseId`. |
-| `instance.state.select` | instance method | Notifies on `activeResponseId` changes. |
+| `instance.state.get` | instance method | Reads the initial newest response from `messages`. |
+| `instance.state.select` | instance method | Notifies when the newest response in `messages` changes. |
 | `MessageResponseTypes.USER_DEFINED` | `@carbon/ai-chat` enum | Response-type discriminator that routes the message to the render handler. |
 
 ## Run it

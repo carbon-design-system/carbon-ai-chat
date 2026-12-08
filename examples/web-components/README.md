@@ -404,8 +404,8 @@ Lit example that rehydrates a conversation containing multiple `user_defined` ca
 | `instance.messaging.insertHistory` | instance method | Inserts the rehydrated `HistoryItem[]` produced by `customLoadHistory`. |
 | `renderUserDefinedResponse` | property | Callback returning an `HTMLElement` for `user_defined` items. |
 | `RenderUserDefinedState` | `@carbon/ai-chat` type | Argument to the render callback — exposes `messageItem` and `fullMessage`. |
-| `instance.state.get` | instance method | Reads the initial `activeResponseId` before the selection starts. |
-| `instance.state.select` | instance method | Notifies on `activeResponseId` changes, including the change from `insertHistory`. |
+| `instance.state.get` | instance method | Reads the initial newest response from `messages` before the selection starts. |
+| `instance.state.select` | instance method | Notifies when the newest response in `messages` changes, including the change from `insertHistory`. |
 | `MessageResponseTypes.USER_DEFINED` | `@carbon/ai-chat` enum | Response-type discriminator that routes the message to the render handler. |
 | `MessageInputType.TEXT` | `@carbon/ai-chat` enum | Marks each fabricated user-request `HistoryItem` as a text input. |
 | `HistoryItem` | `@carbon/ai-chat` type | Wrapper produced by `customLoadHistory` for each rehydrated message. |
@@ -1002,7 +1002,7 @@ Updates one `user_defined` steps card with `ChatInstance.messaging.upsertMessage
 
 ### [User-defined responses](./user-defined-responses/README.md)
 
-Lit example that renders `user_defined` responses through the `renderUserDefinedResponse` callback and tracks the most recent message via `instance.state.select` and `activeResponseId`.
+Lit example that renders `user_defined` responses through the `renderUserDefinedResponse` callback and tracks the most recent message by selecting the newest response from `state.messages` with `instance.state.select`.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-web-components-user-defined-responses`
 
@@ -1017,8 +1017,8 @@ Lit example that renders `user_defined` responses through the `renderUserDefined
 | `messaging.customSendMessage` | property | Mock backend that emits a `user_defined` response. |
 | `renderUserDefinedResponse` | property | Callback returning an `HTMLElement` for `user_defined` items. |
 | `RenderUserDefinedState` | `@carbon/ai-chat` type | Argument to the render callback — exposes the `messageItem` to render. |
-| `instance.state.get` | instance method | Reads the initial `activeResponseId`. |
-| `instance.state.select` | instance method | Notifies on `activeResponseId` changes. |
+| `instance.state.get` | instance method | Reads the initial newest response from `messages`. |
+| `instance.state.select` | instance method | Notifies when the newest response in `messages` changes. |
 | `MessageResponseTypes.USER_DEFINED` | `@carbon/ai-chat` enum | Response-type discriminator that routes the message to the render handler. |
 
 </details>

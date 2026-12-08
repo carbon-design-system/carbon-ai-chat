@@ -11,20 +11,25 @@
  * Example: Carbon AI Chat — User-defined responses
  *
  * Demonstrates: rendering `user_defined` response items via
- * `renderUserDefinedResponse`, with `instance.state.select` tracking of
- * `activeResponseId` so each rendered card can show whether it is the
- * latest message in the conversation.
+ * `renderUserDefinedResponse`, with `instance.state.select` tracking the
+ * newest response in `state.messages` so each rendered card can show
+ * whether it is the latest message in the conversation.
  *
  * APIs exercised:
  *   - `ChatCustomElement` from `@carbon/ai-chat`
  *   - `renderUserDefinedResponse` (see `./renderUserDefinedResponse.tsx`)
- *   - `instance.state.get` / `instance.state.select` for `activeResponseId`
+ *   - `instance.state.get` / `instance.state.select` for the newest response in `messages`
  *   - `MessageResponseTypes.USER_DEFINED` (see `./customSendMessage.ts`)
  *
  * Start reading at: `App()` and `renderUserDefinedResponseFactory`.
  */
 
-import { ChatCustomElement, ChatInstance, PublicConfig } from '@carbon/ai-chat';
+import {
+  ChatCustomElement,
+  ChatInstance,
+  Message,
+  PublicConfig,
+} from '@carbon/ai-chat';
 import React, { useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -44,25 +49,36 @@ const config: PublicConfig = {
   openChatByDefault: true,
 };
 
+// The newest response in the conversation, whether or not its turn has ended.
+// Requests have `input` and responses have `output`, so this skips the user's messages.
+function newestResponseID(messages: readonly Message[]): string | null {
+  for (let index = messages.length - 1; index >= 0; index -= 1) {
+    if ('output' in messages[index]) {
+      return messages[index].id ?? null;
+    }
+  }
+  return null;
+}
+
 function App() {
-  const [activeResponseId, setActiveResponseId] = useState<string | null>(null);
+  const [latestResponseID, setLatestResponseID] = useState<string | null>(null);
 
   function onBeforeRender(instance: ChatInstance) {
     const initialState = instance.state.get();
-    setActiveResponseId(initialState.activeResponseId ?? null);
+    setLatestResponseID(newestResponseID(initialState.messages));
 
-    // instance.state.select mirrors activeResponseId into React state so each
+    // instance.state.select mirrors the newest response ID into React state so each
     // user-defined card can re-render when the latest response in the conversation changes.
-    // The listener runs only when activeResponseId changes.
+    // The listener runs only when that ID changes, not on every new message.
     instance.state.select(
-      (state) => state.activeResponseId,
-      (activeResponseId) => setActiveResponseId(activeResponseId ?? null)
+      (state) => newestResponseID(state.messages),
+      (responseID) => setLatestResponseID(responseID)
     );
   }
 
   const renderUserDefinedResponse = useMemo(
-    () => renderUserDefinedResponseFactory(activeResponseId),
-    [activeResponseId]
+    () => renderUserDefinedResponseFactory(latestResponseID),
+    [latestResponseID]
   );
 
   return (

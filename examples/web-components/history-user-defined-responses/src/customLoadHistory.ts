@@ -13,8 +13,8 @@
  * Demonstrates: returning a `HistoryItem[]` made of three user requests
  * paired with three `MessageResponseTypes.USER_DEFINED` responses, so the
  * chat rehydrates with multiple `user_defined` cards on screen at once.
- * The chat's reducer sets `activeResponseId` to the id of the last
- * inserted message, which makes only the third card render as active.
+ * The host reads the newest response from `state.messages`, which is
+ * the last inserted message, so only the third card renders as active.
  *
  * APIs exercised:
  *   - `HistoryItem`

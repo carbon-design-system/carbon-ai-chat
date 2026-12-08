@@ -6,8 +6,8 @@ Lit example that rehydrates a conversation containing multiple `user_defined` ca
 
 - Pre-loading a transcript of three `user_defined` cards through `customLoadHistory` and `instance.messaging.insertHistory`.
 - Auto-rehydrating in `onBeforeRender` (no host button) by pairing `clearConversation` with `insertHistory`.
-- Reading the initial `activeResponseId` from `instance.state.get()` and keeping it in sync via `instance.state.select()`.
-- Tracking each rendered `HTMLElement` in a `Map` and mutating its content imperatively in `updated()` so all cards refresh when `activeResponseId` flips.
+- Reading the newest response ID from `messages` in `instance.state.get()` and keeping it in sync via `instance.state.select()`.
+- Tracking each rendered `HTMLElement` in a `Map` and mutating its content imperatively in `updated()` so all cards refresh when the newest response ID changes.
 - Sending a new `user_defined` message live and watching the active highlight move from the previous active card to the new one.
 
 ## When to use this pattern
@@ -29,8 +29,8 @@ Lit example that rehydrates a conversation containing multiple `user_defined` ca
 | `instance.messaging.insertHistory` | instance method | Inserts the rehydrated `HistoryItem[]` produced by `customLoadHistory`. |
 | `renderUserDefinedResponse` | property | Callback returning an `HTMLElement` for `user_defined` items. |
 | `RenderUserDefinedState` | `@carbon/ai-chat` type | Argument to the render callback — exposes `messageItem` and `fullMessage`. |
-| `instance.state.get` | instance method | Reads the initial `activeResponseId` before the selection starts. |
-| `instance.state.select` | instance method | Notifies on `activeResponseId` changes, including the change from `insertHistory`. |
+| `instance.state.get` | instance method | Reads the initial newest response from `messages` before the selection starts. |
+| `instance.state.select` | instance method | Notifies when the newest response in `messages` changes, including the change from `insertHistory`. |
 | `MessageResponseTypes.USER_DEFINED` | `@carbon/ai-chat` enum | Response-type discriminator that routes the message to the render handler. |
 | `MessageInputType.TEXT` | `@carbon/ai-chat` enum | Marks each fabricated user-request `HistoryItem` as a text input. |
 | `HistoryItem` | `@carbon/ai-chat` type | Wrapper produced by `customLoadHistory` for each rehydrated message. |
