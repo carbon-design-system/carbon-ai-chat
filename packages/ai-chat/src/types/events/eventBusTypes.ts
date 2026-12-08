@@ -888,7 +888,7 @@ export interface BusEventWorkspacePreOpen extends BusEvent {
 
     /**
      * The ID of the preview card item that opened the workspace, the same ID that item has in
-     * {@link ChatSDKState.messageItems}. It's missing when code opened the workspace, and after
+     * {@link ChatState.messageItems}. It's missing when code opened the workspace, and after
      * the conversation restarts.
      */
     itemID?: string;
@@ -930,7 +930,7 @@ export interface BusEventWorkspaceOpen extends BusEvent {
 
     /**
      * The ID of the preview card item that opened the workspace, the same ID that item has in
-     * {@link ChatSDKState.messageItems}. It's missing when code opened the workspace, and after
+     * {@link ChatState.messageItems}. It's missing when code opened the workspace, and after
      * the conversation restarts.
      */
     itemID?: string;
@@ -972,7 +972,7 @@ export interface BusEventWorkspacePreClose extends BusEvent {
 
     /**
      * The ID of the preview card item that opened the workspace, the same ID that item has in
-     * {@link ChatSDKState.messageItems}. It's missing when code opened the workspace, and after
+     * {@link ChatState.messageItems}. It's missing when code opened the workspace, and after
      * the conversation restarts.
      */
     itemID?: string;
@@ -1014,7 +1014,7 @@ export interface BusEventWorkspaceClose extends BusEvent {
 
     /**
      * The ID of the preview card item that opened the workspace, the same ID that item has in
-     * {@link ChatSDKState.messageItems}. It's missing when code opened the workspace, and after
+     * {@link ChatState.messageItems}. It's missing when code opened the workspace, and after
      * the conversation restarts.
      */
     itemID?: string;
