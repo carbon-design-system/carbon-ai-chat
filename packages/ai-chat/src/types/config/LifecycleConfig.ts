@@ -10,9 +10,9 @@
 import type { ChatSDKLifecycleConfig } from './ChatSDKLifecycleConfig';
 
 /**
- * How long the chat's conversation outlives the element that shows it. It extends
- * {@link ChatSDKLifecycleConfig} with `reuseInstance`, which turns reuse on, and `onUnmount`, which
- * chooses whether removing the chat keeps its conversation or ends it.
+ * How long the chat's conversation outlives the element that shows it. Besides
+ * {@link LifecycleConfig.releaseGraceMs}, it has `reuseInstance`, which turns reuse on, and
+ * `onUnmount`, which chooses whether removing the chat keeps its conversation or ends it.
  *
  * With reuse on, removing the chat from the page releases it rather than shutting it down. It keeps
  * running for {@link ChatSDKLifecycleConfig.releaseGraceMs}, and a chat mounted on the same

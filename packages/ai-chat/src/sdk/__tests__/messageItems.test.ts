@@ -22,7 +22,7 @@ import {
   type ServiceDesk,
   type ServiceDeskCallback,
 } from '../../types/config/ServiceDeskConfig';
-import type { ChatSDKState } from '../../types/instance/ChatSDKState';
+import type { ChatState } from '../../types/instance/ChatSDKState';
 import type { HistoryItem } from '../../types/messaging/History';
 import {
   type GenericItem,
@@ -100,7 +100,7 @@ function richHistory() {
 
 const last = <T>(values: readonly T[]): T => values[values.length - 1];
 
-const ids = (state: ChatSDKState) => state.messageItems.map(({ id }) => id);
+const ids = (state: ChatState) => state.messageItems.map(({ id }) => id);
 
 function mockDesk() {
   let callback: ServiceDeskCallback;
