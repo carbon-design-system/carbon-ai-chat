@@ -676,8 +676,8 @@ export interface BusEventPreReset extends BusEvent {
   /**
    * Set to `true` to stop the restart. The conversation, its queued messages, and any agent chat
    * stay as they were. {@link BusEventType.RESTART_CONVERSATION} doesn't fire, and
-   * {@link ChatSDKInstanceMessaging.restartConversation} resolves. One write doesn't come back: an
-   * {@link ChatSDKInstanceMessaging.upsertMessage} call that was still waiting on its updater when the
+   * {@link ChatInstanceMessaging.restartConversation} resolves. One write doesn't come back: an
+   * {@link ChatInstanceMessaging.upsertMessage} call that was still waiting on its updater when the
    * restart began is dropped, even if you cancel. If that call was completing a streamed message,
    * the message keeps streaming until your next upsert for it. You can set this after an `await`,
    * such as after asking the user to confirm.
@@ -963,7 +963,7 @@ export interface BusEventWorkspacePreOpen extends BusEvent {
 
     /**
      * The ID of the preview card item that opened the workspace, the same ID that item has in
-     * {@link ChatSDKState.messageItems}. It's missing when code opened the workspace, and after
+     * {@link ChatState.messageItems}. It's missing when code opened the workspace, and after
      * the conversation restarts.
      */
     itemID?: string;
@@ -1005,7 +1005,7 @@ export interface BusEventWorkspaceOpen extends BusEvent {
 
     /**
      * The ID of the preview card item that opened the workspace, the same ID that item has in
-     * {@link ChatSDKState.messageItems}. It's missing when code opened the workspace, and after
+     * {@link ChatState.messageItems}. It's missing when code opened the workspace, and after
      * the conversation restarts.
      */
     itemID?: string;
@@ -1047,7 +1047,7 @@ export interface BusEventWorkspacePreClose extends BusEvent {
 
     /**
      * The ID of the preview card item that opened the workspace, the same ID that item has in
-     * {@link ChatSDKState.messageItems}. It's missing when code opened the workspace, and after
+     * {@link ChatState.messageItems}. It's missing when code opened the workspace, and after
      * the conversation restarts.
      */
     itemID?: string;
@@ -1089,7 +1089,7 @@ export interface BusEventWorkspaceClose extends BusEvent {
 
     /**
      * The ID of the preview card item that opened the workspace, the same ID that item has in
-     * {@link ChatSDKState.messageItems}. It's missing when code opened the workspace, and after
+     * {@link ChatState.messageItems}. It's missing when code opened the workspace, and after
      * the conversation restarts.
      */
     itemID?: string;

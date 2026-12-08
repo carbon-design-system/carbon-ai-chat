@@ -7,7 +7,7 @@
  *  @license
  */
 
-import type { ChatSDKConfig, ChatSDKErrorData } from '../index';
+import type { ChatSDKConfig, ErrorData } from '../index';
 import { OnErrorType } from '../../types/config/ErrorConfig';
 import type {
   ServiceDesk,
@@ -129,7 +129,7 @@ describe('SDK callback and saved-connection recovery', () => {
   it('keeps the transport failure and later state delivery when the host onError callback throws', async () => {
     const transportFailure = new Error('Owned transport failure');
     const callbackFailure = new Error('Owned error callback failure');
-    const errors: ChatSDKErrorData[] = [];
+    const errors: ErrorData[] = [];
     const requests: string[] = [];
     await withSDK(
       async (sdk) => {
