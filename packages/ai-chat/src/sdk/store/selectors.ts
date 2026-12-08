@@ -9,7 +9,7 @@
 
 import { ConversationState } from '../../types/state/ConversationState';
 import { HumanAgentDisplayState } from '../../types/state/HumanAgentState';
-import { InputState, PendingUploadStatus } from '../../types/state/InputState';
+import { PendingUploadStatus } from '../../types/state/InputState';
 import { LanguagePack } from '../../types/config/LanguagePack';
 
 const getAssistantInputState = (
@@ -144,58 +144,6 @@ function selectInputIsReadonly(state: ConversationState): boolean {
 }
 
 /**
- * Effective visibility of the stop-streaming button. The chat shows it for a
- * cancellable stream or a pending send; for the assistant input,
- * `PublicConfig.input.showStopStreamingButton` also shows it. The two combine
- * with OR, so the chat hiding its own button at the end of a stream never
- * hides a button the host asked for. The human-agent input has no config
- * baseline.
- */
-function selectStopStreamingButtonVisible(state: ConversationState): boolean {
-  const { isVisible } = selectInputState(state).stopStreamingButtonState;
-  if (selectIsInputToHumanAgent(state)) {
-    return isVisible;
-  }
-  return (
-    isVisible || Boolean(state.config.public.input?.showStopStreamingButton)
-  );
-}
-
-type InputUploadAndStreamingFields = Pick<
-  InputState,
-  | 'allowFileUploads'
-  | 'allowedFileUploadTypes'
-  | 'allowMultipleFileUploads'
-  | 'maxFileSizeBytes'
-  | 'maxFiles'
-  | 'files'
-  | 'pendingUploads'
-  | 'stopStreamingButtonState'
->;
-
-/**
- * The file-upload and stop-streaming-button fields of the active input slice.
- * Returns a fresh object each call, so use with `shallowEqual` so subscribers
- * only re-render when one of these specific fields changes — avoids
- * re-rendering on `rawValue` / `displayValue` updates (every keystroke).
- */
-function selectInputUploadAndStreamingFields(
-  state: ConversationState
-): InputUploadAndStreamingFields {
-  const slice = selectInputState(state);
-  return {
-    allowFileUploads: slice.allowFileUploads,
-    allowedFileUploadTypes: slice.allowedFileUploadTypes,
-    allowMultipleFileUploads: slice.allowMultipleFileUploads,
-    maxFileSizeBytes: slice.maxFileSizeBytes,
-    maxFiles: slice.maxFiles,
-    files: slice.files,
-    pendingUploads: slice.pendingUploads,
-    stopStreamingButtonState: slice.stopStreamingButtonState,
-  };
-}
-
-/**
  * Determines if the currently open panel has a back button visible.
  * Returns true if any panel with a back button is open.
  */
@@ -224,8 +172,6 @@ export {
   selectIsInputToHumanAgent,
   selectInputState,
   selectInputIsReadonly,
-  selectStopStreamingButtonVisible,
-  selectInputUploadAndStreamingFields,
   selectLanguagePack,
   selectLoadedLocale,
   selectHasInFlightUpload,

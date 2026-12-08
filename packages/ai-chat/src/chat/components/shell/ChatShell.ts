@@ -299,7 +299,10 @@ class ChatShell extends NativeChatView {
             state,
             owner.serviceManager.publicStateService.getLive().messages
           ),
-          chat: selectShellChatState(owner.serviceManager.instance.state.get()),
+          // A store subscriber reads the state the store has now.
+          chat: selectShellChatState(
+            owner.serviceManager.publicStateService.getLive()
+          ),
         }),
         () => {
           if (this.isConnected && this.owner === owner) {

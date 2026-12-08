@@ -25,7 +25,12 @@ import { render, act } from '@testing-library/react';
 import { useSelector } from '../hooks/useSelector';
 import { useShouldSanitizeHTML } from '../hooks/useShouldSanitizeHTML';
 import { selectMessagesState } from '../components-legacy/MessagesComponent';
-import { selectInputUploadAndStreamingFields } from '../../sdk/store/selectors';
+import { selectShellChatState } from '../utils/shellLifecycle';
+import {
+  selectIsReadonly,
+  usePublicChatState,
+} from '../hooks/usePublicChatState';
+import { setIsConnecting } from '../../sdk/store/humanAgentActions';
 import { inputIsDisabled } from '../utils/inputRouting';
 import actions from '../../sdk/store/actions';
 import { shallowEqual } from '../../sdk/store/appStore';
@@ -35,6 +40,7 @@ import {
   makeConfigStore,
   applyConfigChange,
   TestChatContext,
+  withPublicState,
 } from './helpers/chat';
 
 /** Build a store seeded from config, using the shared harness. */
@@ -311,28 +317,36 @@ describe('config-change re-render counts', () => {
     expect(messagesBagRenders).toBe(3);
   });
 
-  // Regression: AppShell subscribes to the file-upload + streaming subset of
-  // the active input slice (via selectInputUploadAndStreamingFields +
-  // shallowEqual) rather than the whole slice. A `rawValue` / `content`
-  // update dispatched on every keystroke must NOT re-render that subscriber.
-  it('a rawValue/content update does NOT re-render selectInputUploadAndStreamingFields subscribers', () => {
+  // Regression: the shell subscribes to a narrow selection of public state,
+  // and the read-only buttons and cards to `isReadonly` alone. Public `input`
+  // changes on every keystroke, so neither selection may include it.
+  it('a keystroke re-renders neither the shell selection nor a read-only control; an agent connect re-renders the shell once', () => {
     const store = makeStore(BASE_CONFIG);
-    let uploadProbeRenders = 0;
+    const manager = withPublicState({ store });
+    let shellRenders = 0;
+    let readonlyRenders = 0;
 
-    function UploadFieldsProbe(): ReactElement {
-      useSelector(selectInputUploadAndStreamingFields, shallowEqual);
-      uploadProbeRenders += 1;
+    function ShellProbe(): ReactElement {
+      usePublicChatState(selectShellChatState, shallowEqual);
+      shellRenders += 1;
+      return null;
+    }
+    function ReadonlyControlProbe(): ReactElement {
+      usePublicChatState(selectIsReadonly);
+      readonlyRenders += 1;
       return null;
     }
 
     render(
-      <TestChatContext store={store}>
-        <UploadFieldsProbe />
+      <TestChatContext serviceManager={manager}>
+        <ShellProbe />
+        <ReadonlyControlProbe />
       </TestChatContext>
     );
-    expect(uploadProbeRenders).toBe(1);
+    expect(shellRenders).toBe(1);
+    expect(readonlyRenders).toBe(1);
 
-    // Simulate Input.tsx writing the value on each keystroke.
+    // Simulate the input writing the value on each keystroke.
     act(() => {
       store.dispatch(
         actions.updateInputState(
@@ -349,18 +363,15 @@ describe('config-change re-render counts', () => {
         )
       );
     });
+    expect(manager.instance.state.get().input.rawValue).toBe('hi');
+    expect(shellRenders).toBe(1);
+    expect(readonlyRenders).toBe(1);
 
-    // The probe's selected fields (allowFileUploads, files, pendingUploads,
-    // stopStreamingButtonState, etc.) are untouched, so shallowEqual returns
-    // true and no re-render fires.
-    expect(uploadProbeRenders).toBe(1);
-
-    // Sanity: when a tracked field DOES change, the probe re-renders.
+    // An agent connect changes the shell's routing once, and not read-only.
     act(() => {
-      store.dispatch(
-        actions.updateInputState({ allowFileUploads: true }, false)
-      );
+      store.dispatch(setIsConnecting(true, 'agent-card'));
     });
-    expect(uploadProbeRenders).toBe(2);
+    expect(shellRenders).toBe(2);
+    expect(readonlyRenders).toBe(1);
   });
 });

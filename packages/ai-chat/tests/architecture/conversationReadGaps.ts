@@ -33,20 +33,6 @@
  *   write the host's edits back onto them. Boot builds the panel manager
  *   through `createPrebuiltInstance`, and the manager builds the panels.
  *   Once those payloads are read-only, these reads can use the SDK's entries.
- * - #2824: everything else the prebuilt chat reads from the conversation
- *   partition in 1.x:
- *   - view state the partition still holds: which connect card is
- *     connecting, and the screen-share request the modal shows;
- *   - read-only state, the history load trigger, and attaching the view;
- *   - the shell's home screen and loading decisions, including the message
- *     count a config update checks before it shows the home screen;
- *   - the shell's check that the response panel's message still exists;
- *   - the input slice, its routing to the agent, and its flags, including
- *     when the Stop button shows. Hosts tell whether a turn can be stopped
- *     from `status` (#2693 O8, amended November 10);
- *   - the service desk's upload limits and the files staged for it. Hosts
- *     read pending uploads from `state.pendingUploads` and
- *     `hasInFlightUploads` (#2693 O7, amended November 10).
  * - #1741: slot bookkeeping. #1732: saving the session.
  * - #1833: config updates.
  */
@@ -110,12 +96,6 @@ const conversationReadGaps: ConversationReadGap[] = [
     read: 'allMessagesByID',
     count: 1,
     owner: '#2825',
-  },
-  {
-    file: 'src/chat/components/shell/ChatShell.ts',
-    read: 'selectShellState()',
-    count: 2,
-    owner: '#2824',
   },
   {
     file: 'src/chat/hooks/useDrawnMessageItems.ts',
@@ -233,31 +213,6 @@ const conversationReadGaps: ConversationReadGap[] = [
     read: 'nameSlotsMissedWithoutView()',
     count: 1,
     owner: '#2969',
-  },
-  // The shell also disables send until history loads.
-  {
-    file: 'src/chat/utils/shellLifecycle.ts',
-    read: 'isHydrated',
-    count: 4,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/utils/shellLifecycle.ts',
-    read: 'selectInputIsReadonly()',
-    count: 2,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/utils/shellLifecycle.ts',
-    read: 'selectInputUploadAndStreamingFields()',
-    count: 3,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/utils/shellLifecycle.ts',
-    read: 'selectStopStreamingButtonVisible()',
-    count: 2,
-    owner: '#2824',
   },
 ];
 

@@ -12,7 +12,7 @@ import type { JSONContent } from '@tiptap/core';
 
 import type { ChatMountState } from '../services/chatMountState';
 
-import type { AppState, PendingUpload } from '../../types/state/AppState';
+import type { AppState } from '../../types/state/AppState';
 
 import { ChatWidthBreakpoint } from '../../types/state/AppState';
 
@@ -23,7 +23,10 @@ import {
   BusEventType,
 } from '../../types/events/eventBusTypes';
 
-import type { FileUpload } from '../../types/config/ServiceDeskConfig';
+import type {
+  FileUpload,
+  ServiceDeskCapabilities,
+} from '../../types/config/ServiceDeskConfig';
 
 import type { ExtensionHosts } from '../services/extensionHosts';
 
@@ -58,15 +61,11 @@ import { fireUserEvent } from '../services/fireUserEvent';
 
 import { shallowEqual } from '../../sdk/store/appStore';
 
-import {
-  humanAgentDisplayStateOf,
-  selectInputIsReadonly,
-  selectInputUploadAndStreamingFields,
-  selectStopStreamingButtonVisible,
-} from '../../sdk/store/selectors';
+import { humanAgentDisplayStateOf } from '../../sdk/store/selectors';
 
 import { getDerivedState } from './derivedState';
 import type { PublicChatState } from '../../types/instance/PublicChatState';
+import type { ChatSDKPendingUpload } from '../../types/instance/ChatSDKState';
 
 import { requestFocus as focusTargets } from './focusManager';
 
@@ -199,7 +198,59 @@ export function selectShellChatState(state: PublicChatState) {
     agentDisablesInput: agent.disableInput,
     inputPlaceholderKey: agent.inputPlaceholderKey,
     agentUploadInProgress: Boolean(state.humanAgent.isUploadingFile),
+    deskCapabilities: state.humanAgent.capabilities,
+    isReadonly: state.isReadonly,
+    isHistoryLoaded: state.isHistoryLoaded,
+    isReplyRunning: state.isReplyRunning,
+    canStop: state.canStop,
+    pendingUploads: state.pendingUploads,
   };
+}
+
+const NO_UPLOADS: readonly ChatSDKPendingUpload[] = Object.freeze([]);
+
+const NO_DESK_UPLOADS: Readonly<ServiceDeskCapabilities> = Object.freeze({
+  allowFileUploads: false,
+  allowMultipleFileUploads: false,
+  allowedFileUploadTypes: '',
+});
+
+/**
+ * The files staged for the service desk, in the input's shape, from public
+ * `pendingUploads` while routed. Only the agent slice stages desk files, and
+ * the chat hides its own upload button while routed, so every entry then is a
+ * desk file. A desk file is either ready (`'complete'`) or failed (`'error'`).
+ */
+function deskFilesOf(uploads: readonly ChatSDKPendingUpload[]): FileUpload[] {
+  return uploads.map((upload) =>
+    upload.status === 'error'
+      ? {
+          id: upload.id,
+          file: upload.file,
+          status: FileStatusValue.COMPLETE,
+          isError: true,
+          ...(upload.errorMessage !== undefined && {
+            errorMessage: upload.errorMessage,
+          }),
+        }
+      : { id: upload.id, file: upload.file, status: FileStatusValue.EDIT }
+  );
+}
+
+/** The assistant's uploads, in the input's shape. */
+function assistantUploadsOf(
+  uploads: readonly ChatSDKPendingUpload[]
+): FileUpload[] {
+  return uploads.map((upload) => ({
+    id: upload.id,
+    file: upload.file,
+    status:
+      upload.status === 'uploading'
+        ? FileStatusValue.UPLOADING
+        : FileStatusValue.EDIT,
+    isError: upload.status === 'error',
+    errorMessage: upload.errorMessage,
+  }));
 }
 
 /**
@@ -221,7 +272,6 @@ export function selectShellState(
       state.view.derivedConfig.keyboardShortcuts.messageFocusToggle,
     publicConfig: state.config.public,
     languagePack: state.languagePack,
-    isHydrated: state.isHydrated,
     mainWindow: state.view.persistedToBrowserStorage.viewState.mainWindow,
     launcherVisible: state.view.persistedToBrowserStorage.viewState.launcher,
     disclaimersAccepted:
@@ -241,12 +291,9 @@ export function selectShellState(
     iFramePanelState: state.view.iFramePanelState,
     viewSourcePanelState: state.view.viewSourcePanelState,
     showScreenShareRequest: state.view.screenShareRequestOpen,
-    isInputReadonly: selectInputIsReadonly(state),
     inputFieldVisible: state.view.inputFieldVisible,
-    isStopStreamingButtonVisible: selectStopStreamingButtonVisible(state),
     chatWidthBreakpoint: state.view.chatWidthBreakpoint,
     prompt: state.view.prompt,
-    ...selectInputUploadAndStreamingFields(state),
   };
 }
 
@@ -273,7 +320,8 @@ export class ShellLifecycle {
   private warnedCustomHeader = false;
   private inputHandle?: InputFunctions;
   private previousInputProps?: InputProps;
-  private pendingUploads?: AppState['assistantInputState']['pendingUploads'];
+  private pendingUploads?: readonly ChatSDKPendingUpload[];
+  private pendingUploadsRouted?: boolean;
   private displayUploads?: FileUpload[];
   private errorInputs?: unknown[];
   private uploadErrors?: InputProps['uploadErrors'];
@@ -470,7 +518,10 @@ export class ShellLifecycle {
     return {
       viewStateMainWindow:
         state.view.persistedToBrowserStorage.viewState.mainWindow,
-      isHydrated: state.isHydrated,
+      // A store subscriber calls this, so it reads the state the store has now.
+      isHydrated:
+        this.viewState.serviceManager.publicStateService.getLive()
+          .isHistoryLoaded,
       useCustomHostElement: Boolean(this.options?.hostElement),
       requestFocus: this.requestReadyFocus,
     };
@@ -552,13 +603,11 @@ export class ShellLifecycle {
       displayContent
     );
   private readonly filesForAgent = (uploads: FileUpload[]) => {
-    const manager = this.viewState.serviceManager;
-    const state = chatStore(manager).getState();
+    const { humanAgent } = this.viewState.serviceManager.instance.state.get();
     this.humanAgentCallbacks.onFilesSelectedForUpload(
       uploads,
-      humanAgentDisplayStateOf(manager.instance.state.get().humanAgent)
-        .isConnectingOrConnected,
-      selectInputUploadAndStreamingFields(state).allowMultipleFileUploads,
+      humanAgentDisplayStateOf(humanAgent).isConnectingOrConnected,
+      humanAgent.capabilities.allowMultipleFileUploads,
       this.requestInputFocus
     );
   };
@@ -595,7 +644,7 @@ export class ShellLifecycle {
     const serviceManager = this.viewState.serviceManager;
     const state = chatStore(serviceManager).getState();
     const { hosts, hostElement, writeableElementsPresentKeys } = this.options;
-    const { languagePack, isHydrated } = state;
+    const { languagePack } = state;
     const {
       workspacePanelState,
       historyPanelState,
@@ -626,18 +675,32 @@ export class ShellLifecycle {
     const dir = isBrowser() ? document.dir || 'auto' : 'auto';
     const useCustomHostElement = Boolean(hostElement);
     const { open, closing } = this.window.getSnapshot();
-    const inputFields = selectInputUploadAndStreamingFields(state);
-    const { humanAgent } = this.viewState.serviceManager.instance.state.get();
+    const chat = this.viewState.serviceManager.instance.state.get();
+    const { humanAgent, isHistoryLoaded } = chat;
     const agentDisplayState = humanAgentDisplayStateOf(humanAgent);
-    const isInputReadonly = selectInputIsReadonly(state);
+    const isInputReadonly = chat.isReadonly;
     const toHumanAgent = agentDisplayState.isConnectingOrConnected;
+    const uploads = chat.pendingUploads ?? NO_UPLOADS;
+    // While routed, the files are the desk's and the desk sets the limits.
+    // The assistant's own uploads show only while not routed.
+    const deskUploads = toHumanAgent
+      ? humanAgent.capabilities
+      : NO_DESK_UPLOADS;
     const isInputFieldVisible = inputFieldVisible(
       state.view,
       publicConfig,
       toHumanAgent
     );
+    // Only the assistant input has a Stop button. It shows while the chat
+    // offers Stop for the reply, or while the host's flag asks for it. A
+    // host's button with no reply running stays enabled: its click only
+    // tells the host.
     const isStopStreamingButtonVisible =
-      selectStopStreamingButtonVisible(state);
+      !toHumanAgent &&
+      (chat.isReplyRunning ||
+        Boolean(publicConfig.input?.showStopStreamingButton));
+    const isStopStreamingButtonDisabled =
+      !toHumanAgent && chat.isReplyRunning && !chat.canStop;
     const {
       showDisclaimer,
       showHomeScreen,
@@ -688,37 +751,33 @@ export class ShellLifecycle {
       uploadConfig?.isOn === true &&
       Boolean(uploadConfig.onFileUpload) &&
       !agentDisplayState.isConnectingOrConnected;
-    if (this.pendingUploads !== inputFields.pendingUploads) {
-      this.pendingUploads = inputFields.pendingUploads;
-      this.displayUploads = inputFields.pendingUploads.map(
-        (u: PendingUpload) => ({
-          id: u.id,
-          file: u.file,
-          status:
-            u.status === 'uploading'
-              ? FileStatusValue.UPLOADING
-              : FileStatusValue.EDIT,
-          isError: u.status === 'error',
-          errorMessage: u.errorMessage,
-        })
-      );
+    if (
+      this.pendingUploads !== uploads ||
+      this.pendingUploadsRouted !== toHumanAgent
+    ) {
+      this.pendingUploads = uploads;
+      this.pendingUploadsRouted = toHumanAgent;
+      this.displayUploads = toHumanAgent
+        ? deskFilesOf(uploads)
+        : assistantUploadsOf(uploads);
     }
-    const assistantPendingUploadsForDisplay = this.displayUploads;
+    const displayUploads = this.displayUploads;
     const assistantUploadButtonDisabled =
       isAssistantUploadEnabled &&
       uploadConfig?.maxFiles !== undefined &&
-      inputFields.pendingUploads.length >= uploadConfig.maxFiles;
+      uploads.length >= uploadConfig.maxFiles;
+    const deskFileCount = toHumanAgent ? uploads.length : 0;
     const humanAgentUploadButtonDisabled =
       isUploadButtonDisabled(
-        inputFields.files?.length ?? 0,
+        deskFileCount,
         Boolean(humanAgent.isUploadingFile),
-        inputFields.allowMultipleFileUploads
+        deskUploads.allowMultipleFileUploads
       ) ||
-      (inputFields.maxFiles !== undefined &&
-        inputFields.files.length >= inputFields.maxFiles);
+      (deskUploads.maxFiles !== undefined &&
+        deskFileCount >= deskUploads.maxFiles);
     const errorInputs = [
-      inputFields.files,
-      inputFields.pendingUploads,
+      uploads,
+      toHumanAgent,
       isAssistantUploadEnabled,
       intl,
       languagePack.fileSharing_uploadErrorRecovery,
@@ -727,14 +786,11 @@ export class ShellLifecycle {
       this.errorInputs = errorInputs;
       // With the attach button off, only the host's own control adds files (messaging.addFile),
       // so the input has nothing to remove and the host shows the failure itself.
+      // While routed, every file is the desk's, and a failed one shows too.
       const errors = uploadErrorsFor(
-        [
-          ...inputFields.files.filter((upload) => upload.isError),
-          ...(isAssistantUploadEnabled
-            ? inputFields.pendingUploads
-            : []
-          ).filter((upload) => upload.status === 'error'),
-        ],
+        toHumanAgent || isAssistantUploadEnabled
+          ? uploads.filter((upload) => upload.status === 'error')
+          : [],
         intl,
         languagePack.fileSharing_uploadErrorRecovery
       );
@@ -829,43 +885,39 @@ export class ShellLifecycle {
     const inputSnapshot: InputProps = {
       restoreDraft: restoreDraft.current,
       disableInput: inputDisabled,
-      disableSend: shouldDisableSend(inputDisabled, isHydrated),
+      disableSend: shouldDisableSend(inputDisabled, isHistoryLoaded),
       isInputVisible: isInputFieldVisible,
       onSendInput: onSendInputFromInput,
       onStopStreaming,
       onUserTyping,
       showUploadButton:
-        inputFields.allowFileUploads || isAssistantUploadEnabled,
-      disableUploadButton: inputFields.allowFileUploads
+        deskUploads.allowFileUploads || isAssistantUploadEnabled,
+      disableUploadButton: deskUploads.allowFileUploads
         ? humanAgentUploadButtonDisabled
         : assistantUploadButtonDisabled,
-      allowedFileUploadTypes: inputFields.allowFileUploads
-        ? inputFields.allowedFileUploadTypes
+      allowedFileUploadTypes: deskUploads.allowFileUploads
+        ? deskUploads.allowedFileUploadTypes
         : uploadConfig?.accept,
-      allowMultipleFileUploads: inputFields.allowFileUploads
-        ? inputFields.allowMultipleFileUploads
+      allowMultipleFileUploads: deskUploads.allowFileUploads
+        ? deskUploads.allowMultipleFileUploads
         : uploadConfig?.maxFiles === undefined || uploadConfig.maxFiles > 1,
-      maxFileSizeBytes: inputFields.allowFileUploads
-        ? inputFields.maxFileSizeBytes
+      maxFileSizeBytes: deskUploads.allowFileUploads
+        ? deskUploads.maxFileSizeBytes
         : uploadConfig?.maxFileSizeBytes,
-      maxFiles: inputFields.allowFileUploads
-        ? inputFields.maxFiles
+      maxFiles: deskUploads.allowFileUploads
+        ? deskUploads.maxFiles
         : uploadConfig?.maxFiles,
-      pendingUploads: inputFields.allowFileUploads
-        ? inputFields.files
-        : assistantPendingUploadsForDisplay,
-      onFilesSelectedForUpload: inputFields.allowFileUploads
+      pendingUploads: displayUploads,
+      onFilesSelectedForUpload: deskUploads.allowFileUploads
         ? onFilesSelectedForUpload
         : onAssistantFilesSelectedForUpload,
       onRemoveFile:
-        isAssistantUploadEnabled && !inputFields.allowFileUploads
+        isAssistantUploadEnabled && !deskUploads.allowFileUploads
           ? onRemoveAssistantUpload
           : undefined,
       placeholder: languagePack[agentDisplayState.inputPlaceholderKey],
       isStopStreamingButtonVisible,
-      isStopStreamingButtonDisabled:
-        inputFields.stopStreamingButtonState.isDisabled ||
-        inputFields.stopStreamingButtonState.isMetadataDisabled,
+      isStopStreamingButtonDisabled,
       maxInputChars: publicConfig.input?.maxInputCharacters,
       trackInputState: true,
       rounded:
@@ -1142,7 +1194,7 @@ export class ShellLifecycle {
     // render has nothing to compare with, so it announces only a shown home
     // screen. Nothing is recorded while unhydrated, so a load after a restart
     // compares with the home screen before it.
-    if (state.isHydrated) {
+    if (this.viewState.serviceManager.instance.state.get().isHistoryLoaded) {
       const shown = Boolean(this.derived(state).showHomeScreen);
       if (shown !== this.homeScreenShown) {
         const seenBefore = this.homeScreenShown !== undefined;
