@@ -52,15 +52,23 @@ Branching locally from `upstream/main` does not choose where the branch is hoste
 
 Use the website or the `gh stack` extension, following GitHub's [stack management procedure](https://docs.github.com/en/pull-requests/how-tos/create-pull-requests/managing-stacked-pull-requests). Agents cannot run `gh stack modify`: it opens an interactive terminal UI.
 
-For native stacks, required checks and Actions run as if every PR targets the stack base. The existing [CI filters](../.github/workflows/ci.yml) cover every layer when the stack base matches `main` or `release/v*`; stack #2545 also showed this in practice. See GitHub's [CI guide for stacks](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/optimizing-ci-for-stacked-pull-requests).
+For native stacks, required checks and Actions run as if every PR targets the stack base. [ci.yml](../.github/workflows/ci.yml) runs `ci-check` on pull requests to any base branch, so every layer gets it. See GitHub's [CI guide for stacks](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/optimizing-ci-for-stacked-pull-requests).
 
 ### Fork contributors use sequential PRs or maintainer help
 
 Open the first PR, wait for it to merge, then prepare the next against the updated upstream base. Or ask a maintainer with write access to host the dependent branches upstream. A local branch based on `upstream/main` is still fork-hosted if pushed to the fork.
 
-### Manual chains can miss this repository's CI
+### Update a stack by merging up
 
-A manually chained upper PR targets the lower topic branch without joining a native stack. When that topic branch matches none of the [CI base filters](../.github/workflows/ci.yml), this workflow does not run. Use a native stack or sequential PRs; this policy does not change CI.
+- **Fix a layer with a new commit.** Review follow-ups go on top of the layer's branch. Never amend or rebase a pushed layer.
+- **Put a fix in the layer that owns the code.** That's the layer that introduced it, or the lowest layer where the fix makes sense. Find it with `gh api repos/<owner>/<repo>/stacks/<N>` and `git log -S`. Add a new layer only when no existing one fits.
+- **Carry it up by merging.** Merge each parent into its child, in order: `chore: merge updated <parent> into <child>`. Push each layer as a fast-forward and confirm the remote head with `git ls-remote`.
+- **Let CI check each layer.** Don't run a full local gate at every layer. Test locally only the files you resolved by hand. Fix a red layer with a new commit and carry it up.
+- **Rebase only when asked**, under the permission rule below. Then cherry-pick each child's own commits onto its new parent and push with `--force-with-lease=<branch>:<old sha>`.
+
+A PR whose test merge fails gets no `pull_request` run, so check `gh pr view <N> --json mergeable` before you rely on CI. Only `pull_request_target` checks such as DCO still run.
+
+A layer that moves hundreds of files can show conflicting even though it contains its base. GitHub builds each layer's test merge on the one below, down to current `main`. On a diff that large it skips inexact rename detection, so a `main` edit to a moved file reads as a modify/delete conflict. Merging `main` into that layer alone doesn't help. Merge `main` into the stack's bottom layer and carry it up. To avoid the conflict, keep a move layer under about 400 added plus deleted files, or move the files `main` still edits in a small layer of their own.
 
 ### Get permission for stack pushes and rebases
 
