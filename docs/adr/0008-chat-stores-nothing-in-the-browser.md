@@ -117,7 +117,7 @@ export const VERSION: string;
 
 ### Reference: what carries over from ADR-0002
 
-This record replaces ADR-0002, which decided the headless SDK. Its decision stands, with one change: its storage section said the prebuilt chat keeps its own `sessionStorage` copy. In 2.0.0 it doesn't. The rest, restated:
+This record replaces ADR-0002, which decided the headless SDK. Its decision stands, with two changes. Its storage section said the prebuilt chat keeps its own `sessionStorage` copy; in 2.0.0 it doesn't. And its type names give way to one naming rule. The rest, restated:
 
 - **A headless entry point, `@carbon/ai-chat/sdk`, runs the conversation and renders nothing.** It sends, streams, loads history, runs human agent chats, and keeps state. You compose the interface from `@carbon/ai-chat-components`, your own components, or both.
 - **It imports no React and no Lit.** React hosts can use the optional `useChatSDK` hook from `@carbon/ai-chat/sdk/react`. It ships in the same package, at the same version.
@@ -126,7 +126,7 @@ This record replaces ADR-0002, which decided the headless SDK. Its decision stan
 - **`createChatSDK(config)` starts a conversation** and resolves with a handle that adds `release()`, `destroy()`, and `updateConfig()`. Callbacks receive the conversation without those three.
 - **Chat state is read through `instance.state`.** You watch one value and wake only when it changes. `getState()` and the `STATE_CHANGE` event are deprecated in 1.x and removed in 2.0.0, as are `isHydratingCounter` and `input.hasInFlightUploads`.
 - **The SDK takes the conversation half of the config** and emits the conversation events. Interface options and view events stay with the prebuilt chat.
-- **Shared types keep their names.** A type gets a `ChatSDK…` name only when the SDK's shape differs, and today's name extends it, so no host annotation changes. Everything the SDK reaches is tagged `@category SDK`, so one docs page is the whole surface.
+- **Exported type names follow `[Qualifier] Subject [Role]`.** The role, such as `Config` or `State`, says what the type describes. The qualifier says whose it is: `Chat` for the shared, stable contract (`ChatConfig`, `ChatInstance`, `ChatState`), `ChatUI` for the prebuilt chat's extension of a shared type (`ChatUIConfig`, `ChatUIInstance`), and `ChatSDK` for types only the SDK has, which are `@experimental` and tagged `@category SDK`. A qualified type extends its shared counterpart and never uses `Omit`. So in 2.0.0 today's `ChatInstance` becomes `ChatUIInstance`, and a codemod renames it in your code.
 - **The SDK writes no text.** The prebuilt chat keeps its language pack.
 - **What survives a reload is what you save.** The SDK takes `humanAgentState` and saves only the agent connection. The prebuilt chat takes `persistedState` and saves the whole session. This record makes the prebuilt chat match: nothing survives that you didn't save.
 
