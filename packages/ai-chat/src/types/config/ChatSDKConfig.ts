@@ -88,7 +88,7 @@ export interface ChatSDKConfig<I extends ChatSDKInstance = ChatSDKInstance> {
   humanAgentState?: ChatSDKPersistedStateConfig<PersistedHumanAgentState>;
 
   /**
-   * The limits {@link ChatSDKInstanceMessaging.addFile} checks, and the `onFileUpload` that
+   * The limits {@link ChatInstanceMessaging.addFile} checks, and the `onFileUpload` that
    * transfers each file.
    */
   upload?: ChatSDKUploadConfig;
