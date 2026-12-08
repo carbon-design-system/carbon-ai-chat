@@ -32,9 +32,9 @@ export type {
   ChatSDKInstance,
 } from '../types/instance/ChatSDKInstance';
 export type {
-  ChatSDKPendingUpload,
   ChatState,
   ChatStateAccess,
+  PendingUpload,
 } from '../types/instance/ChatSDKState';
 export type { ChatSDKConfig } from '../types/config/ChatSDKConfig';
 export type { ChatSDKConfigMessaging } from '../types/config/ChatSDKConfigMessaging';

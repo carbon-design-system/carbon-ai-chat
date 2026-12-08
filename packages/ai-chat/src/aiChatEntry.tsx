@@ -38,9 +38,9 @@ export {
   SendOptions,
 } from './types/instance/ChatInstance';
 export {
-  ChatSDKPendingUpload,
   ChatState,
   ChatStateAccess,
+  PendingUpload,
 } from './types/instance/ChatSDKState';
 export { ChatInstanceInput } from './types/instance/ChatInstanceInput';
 export { ChatInstanceServiceDeskActions } from './types/instance/ChatInstanceServiceDeskActions';

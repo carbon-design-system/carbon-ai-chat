@@ -38,7 +38,7 @@ export type ConversationStatus =
  *
  * @category SDK
  */
-export interface ChatSDKPendingUpload {
+export interface PendingUpload {
   /** Made by the chat. {@link ChatSDKInstanceMessaging.addFile} resolves with it, and `removeFile` takes it. */
   readonly id: string;
 
@@ -162,7 +162,7 @@ export interface ChatState {
    *
    * Optional in 1.x so that objects typed as this state still compile; the chat always sets it.
    */
-  readonly pendingUploads?: readonly ChatSDKPendingUpload[];
+  readonly pendingUploads?: readonly PendingUpload[];
 
   /**
    * `true` while any file in `pendingUploads` is still uploading.

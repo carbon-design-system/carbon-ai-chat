@@ -475,7 +475,7 @@ const actions = {
    * Adds a new pending upload entry to the input state.
    */
   addPendingUpload(
-    upload: import('../../types/state/InputState').PendingUpload,
+    upload: import('../../types/state/InputState').TrackedUpload,
     isInputToHumanAgent: boolean
   ) {
     return { type: ADD_PENDING_UPLOAD, upload, isInputToHumanAgent };
@@ -486,7 +486,7 @@ const actions = {
    */
   updatePendingUpload(
     uploadId: string,
-    patch: Partial<import('../../types/state/InputState').PendingUpload>,
+    patch: Partial<import('../../types/state/InputState').TrackedUpload>,
     isInputToHumanAgent: boolean
   ) {
     return {
