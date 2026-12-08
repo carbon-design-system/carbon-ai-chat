@@ -91,9 +91,9 @@ export enum CancellationReason {
 }
 
 /**
- * Messaging actions for a chat instance. It extends {@link ChatSDKInstanceMessaging} with the two older
- * methods that write assistant messages: {@link ChatInstanceMessaging.addMessage} and
- * {@link ChatInstanceMessaging.addMessageChunk}.
+ * Messaging actions for a chat instance. It has every messaging action a conversation with no
+ * interface has, plus the two older methods that write assistant messages:
+ * {@link ChatInstanceMessaging.addMessage} and {@link ChatInstanceMessaging.addMessageChunk}.
  *
  * @category Messaging
  */
