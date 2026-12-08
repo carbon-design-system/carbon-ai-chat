@@ -15,6 +15,7 @@
  * The array should be ordered with newest versions first, there is no sorting later on.
  */
 export const AI_CHAT_VERSIONS = [
+  'v1.26.0',
   'v1.25.0',
   'v1.24.0',
   'v1.23.1',
@@ -53,6 +54,7 @@ export const AI_CHAT_VERSIONS = [
 ];
 
 export const AI_CHAT_COMPONENTS_VERSIONS = [
+  'v1.16.0',
   'v1.15.0',
   'v1.14.0',
   'v1.13.0',
