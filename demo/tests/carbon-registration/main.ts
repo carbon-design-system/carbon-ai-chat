@@ -102,6 +102,30 @@ function configureElement(name: string, element: HTMLElement) {
   Object.assign(element, values);
 }
 
+type IconDescriptor = {
+  elem: string;
+  attrs?: Record<string, unknown>;
+  content?: IconDescriptor[];
+};
+
+/** Renders a `@carbon/icons` descriptor as an SVG element for a slot. */
+function svgIcon(descriptor: IconDescriptor, slot: string): SVGElement {
+  const create = ({ elem, attrs = {}, content = [] }: IconDescriptor) => {
+    const element = document.createElementNS(
+      'http://www.w3.org/2000/svg',
+      elem
+    );
+    for (const [name, value] of Object.entries(attrs)) {
+      element.setAttribute(name, String(value));
+    }
+    element.append(...content.map(create));
+    return element;
+  };
+  const svg = create(descriptor);
+  svg.setAttribute('slot', slot);
+  return svg as SVGElement;
+}
+
 // The overflow menu a host slots into the chat header's navigation slot.
 function headerNavigation() {
   const navigation = document.createElement('div');
@@ -128,7 +152,7 @@ function headerNavigation() {
     menuItem.addEventListener('click', () => activateOverflowMenuItem(item));
     menu.append(menuItem);
   }
-  overflow.append(tooltip, menu);
+  overflow.append(svgIcon(Add16 as IconDescriptor, 'icon'), tooltip, menu);
   navigation.append(overflow);
   return navigation;
 }

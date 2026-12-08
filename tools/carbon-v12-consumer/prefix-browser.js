@@ -152,9 +152,44 @@ function createToolbar(prefix, label, state) {
   return toolbar;
 }
 
+/** Renders a `@carbon/icons` descriptor as an SVG element for a slot. */
+function svgIcon(descriptor, slot) {
+  const create = ({ elem, attrs = {}, content = [] }) => {
+    const element = document.createElementNS(
+      'http://www.w3.org/2000/svg',
+      elem
+    );
+    for (const [name, value] of Object.entries(attrs)) {
+      element.setAttribute(name, String(value));
+    }
+    element.append(...content.map(create));
+    return element;
+  };
+  const svg = create(descriptor);
+  svg.setAttribute('slot', slot);
+  return svg;
+}
+
 function createHeader(prefix, label, state) {
   const header = document.createElement(`${prefix}-aichat-chat-header`);
   header.id = `${label}-header`;
+  if ('navigationType' in header) {
+    // The installed 1.x version builds its own menu from properties.
+    header.headerTitle = `${label} header`;
+    header.navigationType = 'overflow';
+    header.navigationOverflowLabel = `${label} navigation`;
+    header.navigationOverflowIcon = Close16;
+    header.navigationOverflowItems = [
+      {
+        text: `${label} header action`,
+        testId: `${label}-header-action`,
+        onClick() {
+          state.headerActions += 1;
+        },
+      },
+    ];
+    return header;
+  }
   const title = document.createElement('span');
   title.slot = 'title';
   title.textContent = `${label} header`;
@@ -174,7 +209,7 @@ function createHeader(prefix, label, state) {
     state.headerActions += 1;
   });
   menu.append(item);
-  overflow.append(tooltip, menu);
+  overflow.append(svgIcon(Close16, 'icon'), tooltip, menu);
   navigation.append(overflow);
   header.append(navigation, title);
   return header;
@@ -213,10 +248,15 @@ function createTranscript(prefix, label, state) {
   const transcript = document.createElement(`${prefix}-aichat-transcript`);
   transcript.id = `${label}-transcript`;
   transcript.label = `${label} transcript`;
-  const markdown = document.createElement(`${prefix}-aichat-markdown`);
-  markdown.sanitizeHTML = true;
-  markdown.markdown = `${label} expanded transcript`;
-  transcript.append(markdown);
+  if ('text' in transcript) {
+    // The installed 1.x version renders its own markdown from `text`.
+    transcript.text = `${label} expanded transcript`;
+  } else {
+    const markdown = document.createElement(`${prefix}-aichat-markdown`);
+    markdown.sanitizeHTML = true;
+    markdown.markdown = `${label} expanded transcript`;
+    transcript.append(markdown);
+  }
   transcript.addEventListener(`${prefix}-aichat-transcript-toggle`, (event) => {
     state.events += 1;
     transcript.expanded = event.detail.expanded;
