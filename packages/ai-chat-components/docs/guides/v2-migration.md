@@ -80,9 +80,10 @@ The package depends on the Carbon 12 alphas. These are `dependencies`, not peer 
 
 | Package                  | 1.x        | 2.0               |
 | ------------------------ | ---------- | ----------------- |
-| `@carbon/web-components` | `^2.58.1`  | `^3.0.0-alpha.19` |
-| `@carbon/styles`         | `^1.106.0` | `^2.0.0-alpha.17` |
+| `@carbon/web-components` | `^2.58.1`  | `^3.0.0-alpha.25` |
+| `@carbon/styles`         | `^1.106.0` | `^2.0.0-alpha.20` |
 | `@carbon/icons`          | `^11.53.0` | `^12.0.0-alpha.7` |
+| `@carbon/icon-helpers`   | `^10.47.0` | `^11.0.0-alpha.5` |
 | `@carbon/utilities`      | `^0.30.0`  | `^1.0.0-alpha.6`  |
 
 Both copies of Carbon register the same `cds-*` tags, and only the first definition of a tag wins. So if your app uses Carbon web components itself, move it to Carbon 12 too. If you can't, keep this package's Carbon apart with a [prefixed build](#a-prefixed-build-for-the-whole-package).

@@ -13,7 +13,7 @@
   "browserslist": "> 0.5%, last 2 versions, not dead",
   "dependencies": {
     "@carbon/ai-chat-components": "^1.16.0-rc.0",
-    "@carbon/styles": "^2.0.0-alpha.17"
+    "@carbon/styles": "^2.0.0-alpha.20"
   },
   "devDependencies": {
     "@types/node": "^22.20.2",
