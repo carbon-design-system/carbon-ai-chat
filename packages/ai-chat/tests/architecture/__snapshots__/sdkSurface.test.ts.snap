@@ -253,6 +253,7 @@ interface ChatSDKConfig (src/types/config/ChatSDKConfig.ts)
 interface ChatSDKConfigMessaging (src/types/config/ChatSDKConfigMessaging.ts)
   customLoadHistory?: (instance: I) => Promise<HistoryItem[]>
   customSendMessage?: (request: MessageRequest, requestOptions: CustomSendMessageOptions, instance: I) => Promise<void> | void
+  deferHistoryLoad?: boolean
   messageTimeoutSecs?: number
   skipWelcome?: boolean
 
@@ -287,6 +288,7 @@ interface ChatSDKInstanceMessaging (src/types/config/ChatSDKInstanceMessaging.ts
   clearError: () => void
   failTurn: (options?: FailTurnOptions) => Promise<void>
   insertHistory: (messages: HistoryItem[]) => Promise<void>
+  loadHistory: () => Promise<void>
   removeFile: (id: string) => void
   removeMessages: (messageIDs: string[]) => Promise<void>
   restartConversation: () => Promise<void>

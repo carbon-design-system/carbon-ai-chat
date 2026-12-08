@@ -13,6 +13,7 @@ import { attachSlotTracking } from './services/slotTracking';
 import { createConversationInstance } from './services/conversationInstance';
 import type { ServiceManager } from './services/ServiceManager';
 import type { ChatSDKConfig } from '../types/config/ChatSDKConfig';
+import type { ChatSDKConfigMessaging } from '../types/config/ChatSDKConfigMessaging';
 import type { ChatInstance } from '../types/instance/ChatInstance';
 import type { ChatSDKInstance } from '../types/instance/ChatSDKInstance';
 import type { ConversationAppConfig } from '../types/state/ConversationState';
@@ -82,6 +83,13 @@ interface ChatSDKBootOptions {
   adopt?: (serviceManager: ServiceManager) => Promise<void>;
 }
 
+/** Whether a config defers the history load. `PublicConfig` leaves the setting out; it's SDK config. */
+function defersHistoryLoad(config: ConversationAppConfig) {
+  const messaging = config.public.messaging as
+    ChatSDKConfigMessaging | undefined;
+  return Boolean(messaging?.deferHistoryLoad);
+}
+
 /** What `lifecycle.releaseGraceMs` says, for a chat or a config not yet in one. */
 function releaseGraceMsOf(config: ConversationAppConfig) {
   return config.public.lifecycle?.releaseGraceMs;
@@ -96,8 +104,11 @@ function releaseGraceMsOf(config: ConversationAppConfig) {
  * replacement. A create on a namespace whose chat is still held rejects.
  *
  * Resolves once services are built and history has loaded; rejects, after
- * shutting the chat down, if either fails. Internal in 1.x: `@carbon/ai-chat/sdk`
- * publishes it in a 2.x minor release (#1834).
+ * shutting the chat down, if either fails. With `messaging.deferHistoryLoad`,
+ * it resolves before loading, and `messaging.loadHistory()` or a send loads
+ * later. A create that adopts a chat still waiting to load loads it before
+ * resolving, unless its own config defers too. Internal in 1.x:
+ * `@carbon/ai-chat/sdk` publishes it in a 2.x minor release (#1834).
  *
  * @param config - The chat's config.
  * @param options - The prebuilt chat's boot options. Internal.
@@ -135,7 +146,7 @@ async function createChatSDK(
       reporting(
         options.adopt
           ? options.adopt(serviceManager)
-          : applyConversationConfig(serviceManager, appConfig)
+          : adoptSDKChat(serviceManager, appConfig)
       ),
     // The chat's own config once it has one, so an update counts.
     releaseGraceMs: () =>
@@ -190,18 +201,42 @@ async function bootChat(
       (conversation as ChatInstance);
     serviceManager.messageCoordinator.onInstanceReady();
 
-    if (options.loadHistory ?? true) {
-      serviceManager.hydrationService.loadsWithoutView = true;
-      const failure = await serviceManager.hydrationService.hydrateChat();
-      if (failure) {
-        throw failure.error;
-      }
+    if (options.loadHistory ?? !defersHistoryLoad(appConfig)) {
+      await loadNow(serviceManager);
+    } else if (!options.createInstance) {
+      // A chat with no view waits for a host call instead of a window.
+      serviceManager.hydrationService.waitsForRequest = true;
     }
   } catch (error) {
     await serviceManager?.shutdown();
     throw error;
   }
   return serviceManager;
+}
+
+/** Loads history and the welcome, and throws if the load failed. */
+async function loadNow(serviceManager: ServiceManager) {
+  serviceManager.hydrationService.loadsWithoutView = true;
+  const failure = await serviceManager.hydrationService.hydrateChat();
+  if (failure) {
+    throw failure.error;
+  }
+}
+
+/**
+ * Applies an adopting create's config to a chat with no view. A chat still
+ * waiting to load loads now, unless the new config defers too, so a create
+ * resolves after history has loaded whether it booted or adopted.
+ */
+async function adoptSDKChat(
+  serviceManager: ServiceManager,
+  appConfig: ConversationAppConfig
+) {
+  await applyConversationConfig(serviceManager, appConfig);
+  const { hydrationService } = serviceManager;
+  if (hydrationService.waitsForRequest && !defersHistoryLoad(appConfig)) {
+    await loadNow(serviceManager);
+  }
 }
 
 export { createChatSDK, chatRegistry };

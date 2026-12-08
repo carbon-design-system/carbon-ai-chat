@@ -160,6 +160,7 @@ export const sdkMessagingMembers: Record<keyof ChatSDKInstanceMessaging, true> =
     clearConversation: true,
     insertHistory: true,
     restartConversation: true,
+    loadHistory: true,
   };
 
 // SDK messaging writes through upsertMessage only.

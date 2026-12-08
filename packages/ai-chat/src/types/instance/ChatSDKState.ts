@@ -313,7 +313,9 @@ export interface ChatSDKState {
    * counts as finished, and `status` is then `'error'`. It's `false` until the load ends.
    *
    * A restart sets it to `false` again until the new conversation's welcome loads; history itself
-   * loads only once per chat. A clear leaves it `true` once the clear ends.
+   * loads only once per chat. A clear leaves it `true` once the clear ends. With
+   * {@link ChatSDKConfigMessaging.deferHistoryLoad}, it stays `false` until
+   * {@link ChatSDKInstanceMessaging.loadHistory} or a send loads history.
    */
   readonly isHistoryLoaded: boolean;
 

@@ -341,6 +341,32 @@ export interface ChatSDKInstanceMessaging {
   insertHistory: (messages: HistoryItem[]) => Promise<void>;
 
   /**
+   * Loads history and the welcome message, unless the chat has already loaded them. Resolves when
+   * the load ends, at once if it already has. `state.isHistoryLoaded` is `true` by then.
+   *
+   * Use it with {@link ChatSDKConfigMessaging.deferHistoryLoad}, which starts the chat without
+   * loading. In the prebuilt chat it loads now, without waiting for the main window to open, and the
+   * first open then loads nothing more.
+   *
+   * Rejects when the load it starts or waits for fails (`onError` and `state.error` report that
+   * too), when the conversation restarts during the load, or when the chat has shut down. A call
+   * after a load failed resolves without loading again; restart the conversation to try again.
+   *
+   * @example Load history when the user first opens your chat panel
+   * ```ts
+   * const chat = await createChatSDK({
+   *   messaging: { deferHistoryLoad: true, customLoadHistory, customSendMessage },
+   * });
+   *
+   * panelButton.addEventListener("click", async () => {
+   *   await chat.messaging.loadHistory();
+   *   console.log(chat.state.get().isHistoryLoaded); // => true
+   * });
+   * ```
+   */
+  loadHistory: () => Promise<void>;
+
+  /**
    * Restarts the conversation with the assistant. Clears the current assistant messages, cancels any
    * outstanding messages, and clears the assistant session, so the next message starts a new one. A
    * conversation with a human agent is unchanged.

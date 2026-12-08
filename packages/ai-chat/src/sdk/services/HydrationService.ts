@@ -87,6 +87,13 @@ class HydrationService {
    */
   loadsWithoutView = false;
 
+  /**
+   * True for a chat `createChatSDK` started with `deferHistoryLoad`: it loads
+   * nothing until a host call does. The first load turns this off and turns
+   * `loadsWithoutView` on, so a restart after it loads the welcome at once.
+   */
+  waitsForRequest = false;
+
   /** Why the current hydration failed, if it did. */
   private hydrationFailure: HydrationFailure | undefined;
 
@@ -117,6 +124,10 @@ class HydrationService {
     let fireReady = false;
     try {
       if (!this.hydrationPromise) {
+        if (this.waitsForRequest) {
+          this.waitsForRequest = false;
+          this.loadsWithoutView = true;
+        }
         this.hydrating = true;
         const generation =
           this.serviceManager.messageCoordinator.hydrationStarted();

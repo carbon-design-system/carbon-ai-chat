@@ -106,6 +106,8 @@ function createConversationInstance<Self>(
       debugLog('Called instance.messaging.restartConversation');
       return serviceManager.actions.restartConversation();
     },
+
+    loadHistory: () => serviceManager.actions.loadHistoryOnRequest(),
   };
   const serviceDesk: ChatInstanceServiceDeskActions = {
     startConversation: (options) => {

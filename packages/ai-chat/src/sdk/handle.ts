@@ -87,6 +87,7 @@ const MESSAGING_RETURNS: Returns<ChatSDKInstance['messaging']> = {
   clearConversation: 'promise',
   insertHistory: 'promise',
   restartConversation: 'promise',
+  loadHistory: 'promise',
 };
 
 const SERVICE_DESK_RETURNS: Returns<ChatSDKInstance['serviceDesk']> = {

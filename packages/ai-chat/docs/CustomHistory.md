@@ -45,6 +45,28 @@ This function:
 
 The Carbon AI Chat calls {@link ChatInstanceMessaging.insertHistory | insertHistory} with the returned items for you.
 
+## Knowing when history has loaded
+
+The chat loads history and the welcome message when its main window first opens. {@link ChatSDKState.isHistoryLoaded | state.isHistoryLoaded} turns `true` once that load ends, including when it fails. A restart sets it to `false` until the new conversation's welcome loads.
+
+```typescript
+const stop = instance.state.select(
+  (state) => state.isHistoryLoaded,
+  (isHistoryLoaded) => {
+    if (isHistoryLoaded) {
+      console.log('History has loaded');
+    }
+  }
+);
+```
+
+To load before the user opens the chat, call {@link ChatSDKInstanceMessaging.loadHistory | messaging.loadHistory()}. It resolves when the load ends, and opening the chat afterward loads nothing more.
+
+```typescript
+await instance.messaging.loadHistory();
+console.log(instance.state.get().isHistoryLoaded); // => true
+```
+
 ## Manually loading history
 
 For advanced cases like switching between conversations, skip {@link PublicConfigMessaging.customLoadHistory | customLoadHistory} and call {@link ChatInstanceMessaging.insertHistory | insertHistory} directly:

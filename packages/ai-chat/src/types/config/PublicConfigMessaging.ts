@@ -15,11 +15,16 @@ import { HistoryItem } from '../messaging/History';
 
 /**
  * Config options for controlling messaging. It extends {@link ChatSDKConfigMessaging} with the two
- * settings that control the prebuilt chat's loading indicator and stop button.
+ * settings that control the prebuilt chat's loading indicator and stop button. It leaves out
+ * {@link ChatSDKConfigMessaging.deferHistoryLoad}: the prebuilt chat loads history when its main
+ * window first opens, or when you call {@link ChatSDKInstanceMessaging.loadHistory}.
  *
  * @category Config
  */
-export interface PublicConfigMessaging extends ChatSDKConfigMessaging<ChatInstance> {
+export interface PublicConfigMessaging extends Omit<
+  ChatSDKConfigMessaging<ChatInstance>,
+  'deferHistoryLoad'
+> {
   /**
    * Indicates if Carbon AI Chat should make a request for the welcome message when a new conversation begins. If this is
    * true, then Carbon AI Chat will start with an empty conversation.

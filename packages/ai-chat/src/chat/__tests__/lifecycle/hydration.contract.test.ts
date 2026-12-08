@@ -45,6 +45,7 @@ async function closedChat(
 }
 
 // @covers event.chat:ready config.messaging.customSendMessage instance.changeView
+// @covers instance.messaging.loadHistory config.messaging.customLoadHistory
 describe('hydration on first open', () => {
   contractSetup();
 
@@ -78,6 +79,32 @@ describe('hydration on first open', () => {
     await act(async () => history.resolve([]));
     await waitFor(() => expect(ready.count()).toBe(1));
     expect(instance.state.get().isHistoryLoaded).toBe(true);
+  });
+
+  it('loads history before the first open only when the host asks', async () => {
+    let loads = 0;
+    const { instance, sources } = await closedChat(
+      {},
+      {
+        customLoadHistory: async (): Promise<HistoryItem[]> => {
+          loads += 1;
+          return [];
+        },
+      }
+    );
+    await pause();
+    expect(loads).toBe(0);
+
+    await act(() => instance.messaging.loadHistory());
+    expect(loads).toBe(1);
+    expect(sources()).toEqual([WELCOME]);
+    expect(instance.state.get().isHistoryLoaded).toBe(true);
+    expect(instance.state.get().viewState.mainWindow).toBe(false);
+
+    await changeView(instance, ViewType.MAIN_WINDOW);
+    await pause();
+    expect(loads).toBe(1);
+    expect(sources()).toEqual([WELCOME]);
   });
 });
 

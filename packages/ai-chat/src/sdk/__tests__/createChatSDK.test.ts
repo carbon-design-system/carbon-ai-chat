@@ -203,6 +203,7 @@ describe('the handle (#1732 O9–O11)', () => {
       [
         'clearConversation',
         'insertHistory',
+        'loadHistory',
         'addFile',
         'clearError',
         'failTurn',

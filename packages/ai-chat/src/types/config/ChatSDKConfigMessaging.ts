@@ -66,6 +66,21 @@ export interface ChatSDKConfigMessaging<
   /**
    * Loads the conversation's history. When set, the chat uses it instead of any other way of
    * fetching history. Changing it after the chat has called it has no effect.
+   * {@link ChatSDKConfigMessaging.deferHistoryLoad} delays the call until you ask for history.
    */
   customLoadHistory?: (instance: I) => Promise<HistoryItem[]>;
+
+  /**
+   * Starts the chat without loading history or the welcome message. `createChatSDK` resolves once
+   * services are ready, and `state.isHistoryLoaded` stays `false` until you call
+   * {@link ChatSDKInstanceMessaging.loadHistory}. A send before then loads history first, and its
+   * message takes the welcome request's place. A restart before then loads nothing.
+   *
+   * A saved human agent conversation reconnects when the load runs, not when the chat starts, though
+   * `state.humanAgent.isConnected` already reads `true` from the saved state.
+   *
+   * Read when a chat starts. A create that gets back a released chat that hasn't loaded yet loads it
+   * before resolving, unless its own config sets this too.
+   */
+  deferHistoryLoad?: boolean;
 }

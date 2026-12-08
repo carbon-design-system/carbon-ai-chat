@@ -55,6 +55,7 @@ export const sdkMessagingFields: Record<keyof ChatSDKConfigMessaging, true> = {
   messageTimeoutSecs: true,
   customSendMessage: true,
   customLoadHistory: true,
+  deferHistoryLoad: true,
 };
 export const sdkServiceDeskFields: Record<
   keyof ChatSDKServiceDeskConfig,
@@ -78,6 +79,18 @@ export const screenShareHookWithSignal: ChatSDKServiceDeskConfig = {
 export const screenShareHookWithoutOptions: ChatSDKServiceDeskConfig = {
   onScreenShareRequest: async () => ScreenShareState.DECLINED,
 };
+// The SDK can defer the history load; the prebuilt chat loads when its window first opens.
+export const deferredSdkConfig: ChatSDKConfig = {
+  messaging: { deferHistoryLoad: true },
+};
+export const prebuiltDeferHistoryLoad: PublicConfig = {
+  messaging: {
+    skipWelcome: true,
+    // @ts-expect-error deferHistoryLoad is SDK config only.
+    deferHistoryLoad: true,
+  },
+};
+
 // The prebuilt chat's config has no screen-share hook; it always shows its modal.
 export const prebuiltScreenShareHook: ServiceDeskPublicConfig = {
   skipConnectHumanAgentCard: true,
