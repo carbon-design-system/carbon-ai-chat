@@ -67,7 +67,7 @@ export interface PendingUpload {
 
 /**
  * One item the message list draws: a request, one item of a response, an item nested inside another
- * one, or a note. {@link ChatSDKState.messageItems} lists them in the order the list shows them.
+ * one, or a note. {@link ChatState.messageItems} lists them in the order the list shows them.
  *
  * Each entry is frozen. An entry that didn't change keeps its object from one snapshot to the next.
  *
@@ -97,7 +97,7 @@ export interface ChatSDKMessageItem {
    */
   readonly id: string;
 
-  /** The ID of the message in {@link ChatSDKState.messages} this item belongs to. */
+  /** The ID of the message in {@link ChatState.messages} this item belongs to. */
   readonly messageID: string;
 
   /**
@@ -119,7 +119,7 @@ export interface ChatSDKMessageItem {
    * The item as the list draws it. While it streams, this is the content so far. For a request, it's a
    * `text` item with the text the user's message shows. As in `messages`, functions, classes, and other
    * values the chat can't copy pass through by reference, and the snapshot doesn't freeze them.
-   * As in {@link ChatSDKState.messages}, copied non-empty typed arrays remain mutable.
+   * As in {@link ChatState.messages}, copied non-empty typed arrays remain mutable.
    */
   readonly item: Readonly<GenericItem>;
 

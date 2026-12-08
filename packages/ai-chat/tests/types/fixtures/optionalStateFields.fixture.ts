@@ -52,10 +52,8 @@ export const olderOnErrorData: OnErrorData = {
  */
 type IsOptional<T, K extends keyof T> =
   object extends Pick<T, K> ? true : false;
-export const messageItemsOptionalOnSdk: IsOptional<
-  ChatSDKState,
-  'messageItems'
-> = true;
+export const messageItemsOptionalOnSdk: IsOptional<ChatState, 'messageItems'> =
+  true;
 export const messageItemsOptionalOnPublic: IsOptional<
   PublicChatState,
   'messageItems'

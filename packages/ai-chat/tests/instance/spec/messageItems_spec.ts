@@ -25,7 +25,7 @@ import {
 } from '../../../src/types/config/ServiceDeskConfig';
 import type {
   ChatSDKMessageItem,
-  ChatSDKState,
+  ChatState,
 } from '../../../src/types/instance/ChatSDKState';
 import type { HistoryItem } from '../../../src/types/messaging/History';
 import {
@@ -126,7 +126,7 @@ function planOne(message: MessageResponse, items: GenericItem[]) {
   );
 }
 
-const ids = (state: ChatSDKState) => state.messageItems.map(({ id }) => id);
+const ids = (state: ChatState) => state.messageItems.map(({ id }) => id);
 
 function mockDesk() {
   let callback: ServiceDeskCallback;
