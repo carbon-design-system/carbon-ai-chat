@@ -8,7 +8,7 @@
 
 - Kind: Interface
 - Category: Config
-- Reference: https://chat.carbondesignsystem.com/version/v1.26.0-rc.0/docs/interfaces/Type_reference.CustomMenuOption.html
+- Reference: https://chat.carbondesignsystem.com/version/v1.26.0/docs/interfaces/Type_reference.CustomMenuOption.html
 
 A single menu option.
 
@@ -26,7 +26,7 @@ interface CustomMenuOption
 
 If true, the menu option will be disabled and cannot be selected.
 
-[Reference](https://chat.carbondesignsystem.com/version/v1.26.0-rc.0/docs/interfaces/Type_reference.CustomMenuOption.html#disabled)
+[Reference](https://chat.carbondesignsystem.com/version/v1.26.0/docs/interfaces/Type_reference.CustomMenuOption.html#disabled)
 
 ### handler
 
@@ -35,7 +35,7 @@ If true, the menu option will be disabled and cannot be selected.
 The callback handler to call when the option is selected.
 Provide either this or `href`, but not both.
 
-[Reference](https://chat.carbondesignsystem.com/version/v1.26.0-rc.0/docs/interfaces/Type_reference.CustomMenuOption.html#handler)
+[Reference](https://chat.carbondesignsystem.com/version/v1.26.0/docs/interfaces/Type_reference.CustomMenuOption.html#handler)
 
 ### href
 
@@ -44,7 +44,7 @@ Provide either this or `href`, but not both.
 The URL to navigate to when the option is selected.
 Provide either this or `handler`, but not both.
 
-[Reference](https://chat.carbondesignsystem.com/version/v1.26.0-rc.0/docs/interfaces/Type_reference.CustomMenuOption.html#href)
+[Reference](https://chat.carbondesignsystem.com/version/v1.26.0/docs/interfaces/Type_reference.CustomMenuOption.html#href)
 
 ### target
 
@@ -54,7 +54,7 @@ The target attribute for the link when using `href`.
 Defaults to "_self" if not specified.
 Common values: "_self", "_blank", "_parent", "_top"
 
-[Reference](https://chat.carbondesignsystem.com/version/v1.26.0-rc.0/docs/interfaces/Type_reference.CustomMenuOption.html#target)
+[Reference](https://chat.carbondesignsystem.com/version/v1.26.0/docs/interfaces/Type_reference.CustomMenuOption.html#target)
 
 ### testId
 
@@ -65,7 +65,7 @@ Removed in a 2.x minor release. **Experimental.**
 
 A `data-testid` attribute for the menu option, so tests can find it.
 
-[Reference](https://chat.carbondesignsystem.com/version/v1.26.0-rc.0/docs/interfaces/Type_reference.CustomMenuOption.html#testid)
+[Reference](https://chat.carbondesignsystem.com/version/v1.26.0/docs/interfaces/Type_reference.CustomMenuOption.html#testid)
 
 ### text
 
@@ -73,4 +73,4 @@ A `data-testid` attribute for the menu option, so tests can find it.
 
 The text to display for the menu option.
 
-[Reference](https://chat.carbondesignsystem.com/version/v1.26.0-rc.0/docs/interfaces/Type_reference.CustomMenuOption.html#text)
+[Reference](https://chat.carbondesignsystem.com/version/v1.26.0/docs/interfaces/Type_reference.CustomMenuOption.html#text)
