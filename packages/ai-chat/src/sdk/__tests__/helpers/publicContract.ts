@@ -11,7 +11,7 @@ import {
   createChatSDK,
   type ChatSDKConfig,
   type ChatSDKHandle,
-  type ChatSDKState,
+  type ChatState,
 } from '../../index';
 import {
   MessageResponseTypes,
@@ -69,10 +69,7 @@ export function userDefinedResponse(id: string): MessageResponse {
   };
 }
 
-export function storedResponse(
-  state: ChatSDKState,
-  id: string
-): MessageResponse {
+export function storedResponse(state: ChatState, id: string): MessageResponse {
   return state.messages.find((message) => message.id === id) as MessageResponse;
 }
 
