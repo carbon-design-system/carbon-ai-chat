@@ -115,6 +115,14 @@ For a run that reads built output, give each of these with the result:
 
 "Build freshness unknown" is a valid line in a report. Without a build line, the result of such a run is incomplete. The general rule for showing a gate → [definition-of-done.md](definition-of-done.md).
 
+## Changing an npm override
+
+npm keeps existing `package-lock.json` entries, so adding, changing, or removing an `overrides` entry often leaves nested copies at their old versions. Removing one with `--package-lock-only` can leave the lockfile unchanged.
+
+1. Delete the parent package's entry and every `node_modules/<parent>/…` entry under it from `package-lock.json`. Don't delete only the stale nested entry: npm then dedupes to the root copy, which may not satisfy the parent's range.
+2. Run `npm install`. When the chain is pinned to exact versions, run `npm update` on each package in it.
+3. Verify with `npm ls <package>`, and search its output for ` invalid`.
+
 ## scripts/ vs tools/
 
 - **`tools/`** — enforcement. It runs on every commit. A gate calls it: `ci-check`, `lint-staged`, or CI. The license check lives here.
