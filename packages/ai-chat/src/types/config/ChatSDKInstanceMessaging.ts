@@ -14,7 +14,7 @@ import type { MessageState, UpsertMessageUpdater } from './MessagingConfig';
  * Messaging actions for a conversation with no interface. {@link ChatInstanceMessaging} extends it,
  * so a prebuilt chat has all of these too.
  *
- * {@link ChatSDKInstanceMessaging.upsertMessage} writes every assistant message, streamed or not.
+ * {@link ChatInstanceMessaging.upsertMessage} writes every assistant message, streamed or not.
  * The older {@link ChatInstanceMessaging.addMessage} and {@link ChatInstanceMessaging.addMessageChunk}
  * stay on {@link ChatInstanceMessaging}.
  *
@@ -133,9 +133,9 @@ export interface ChatSDKInstanceMessaging {
    * outstanding messages, and clears the assistant session, so the next message starts a new one. A
    * conversation with a human agent is unchanged.
    *
-   * In a prebuilt chat, if the main window is open and {@link ChatSDKConfigMessaging.skipWelcome}
+   * In a prebuilt chat, if the main window is open and {@link PublicConfigMessaging.skipWelcome}
    * is not set, the chat sends a new welcome request. The promise resolves after
-   * {@link ChatSDKConfigMessaging.customSendMessage} finishes with that request. It sends no welcome
+   * {@link PublicConfigMessaging.customSendMessage} finishes with that request. It sends no welcome
    * request when {@link HomeScreenConfig.isOn} is set, or when the user has a conversation with a human
    * agent, now or earlier in the session.
    */

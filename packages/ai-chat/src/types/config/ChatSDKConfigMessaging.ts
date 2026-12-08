@@ -19,8 +19,8 @@ import type { HistoryItem } from '../messaging/History';
  * A `createChatSDK` function that starts a conversation with no interface arrives with the
  * `@carbon/ai-chat/sdk` entry point in a 2.x minor release.
  *
- * @typeParam I The instance each callback receives. Defaults to {@link ChatSDKInstance}; the prebuilt
- * chat passes {@link ChatInstance}.
+ * @typeParam I The instance each callback receives. Defaults to the instance of a conversation with
+ * no interface; the prebuilt chat passes {@link ChatInstance}.
  * @category SDK
  */
 export interface ChatSDKConfigMessaging<
@@ -34,8 +34,8 @@ export interface ChatSDKConfigMessaging<
 
   /**
    * How long a send may go unanswered, in seconds, before it fails and the abort signal passed to
-   * {@link ChatSDKConfigMessaging.customSendMessage} fires. The default is 150 seconds. Set it to 0 to
-   * turn the timeout off. A call to {@link ChatSDKInstanceMessaging.upsertMessage} for the turn ends
+   * {@link PublicConfigMessaging.customSendMessage} fires. The default is 150 seconds. Set it to 0 to
+   * turn the timeout off. A call to {@link ChatInstanceMessaging.upsertMessage} for the turn ends
    * the wait.
    */
   messageTimeoutSecs?: number;
