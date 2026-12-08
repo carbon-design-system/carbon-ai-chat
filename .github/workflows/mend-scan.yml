@@ -13,28 +13,45 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # The scan needs no `npm install`: it resolves from package-lock.json and
+      # reports the same dependencies against a bare checkout. Node stays
+      # because the scanner shells out to npm to read that lockfile.
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
 
-      - name: Setup Java
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: 'temurin'
-          java-version: '17' # Required to run the Mend Unified Agent .jar
-
-      - name: Run Mend Scan
+      # This pins the launcher, which then downloads the scanner it needs. The
+      # self-contained build can't replace it: that one expects the scanner to
+      # be installed already and refuses to fetch it.
+      - name: Install Mend CLI
         env:
-          WS_APIKEY: ${{ secrets.WS_APIKEY }}
-          WS_USERKEY: ${{ secrets.WS_USERKEY }}
-          WS_WSS_URL: ${{ secrets.WS_WSS_URL }}
-
-          # Project Configuration
-          WS_PRODUCTNAME: 'PSIRT_PRD0015722'
-          WS_PROJECTNAME: 'GH_carbon-ai-chat'
+          # To bump: take a release's "build" from https://downloads.mend.io/matrix.json,
+          # then copy the hash from <download URL>.sha256. Pick a build at least
+          # three days old, since a release name can point at a newer build.
+          MEND_CLI_BUILD: 26.10.2.6 # 26.10.2-hf2
+          MEND_CLI_SHA256: 1fe73c4cec9af6754dfd9abf4c950ffb76a8f1b965df84e4902e51fc847f881f
         run: |
-          # Download the latest Mend Unified Agent
-          curl -L https://unified-agent.s3.amazonaws.com/wss-unified-agent.jar -o wss-unified-agent.jar
-          # Execute the scan
-          java -jar wss-unified-agent.jar
+          # Download outside the checkout, so the binary isn't in the tree being scanned.
+          curl -fsSL "https://downloads.mend.io/production/unified/${MEND_CLI_BUILD}/linux_amd64/mend" -o "${RUNNER_TEMP}/mend"
+          echo "${MEND_CLI_SHA256}  ${RUNNER_TEMP}/mend" | sha256sum -c -
+          sudo install -m 0755 "${RUNNER_TEMP}/mend" /usr/local/bin/mend
+
+      - name: Run Mend scan
+        env:
+          MEND_URL: ${{ secrets.MEND_URL }}
+          MEND_EMAIL: ${{ secrets.MEND_EMAIL }}
+          MEND_USER_KEY: ${{ secrets.WS_USERKEY }}
+          MEND_ORG: ${{ secrets.MEND_ORG }}
+        run: |
+          # A successful scan lists each vulnerable package and version, and this
+          # repo's logs are public, so print only the counts. The scan names no
+          # upload target to print: check the Mend project itself for that. A
+          # failed scan prints everything, because that output is an error
+          # rather than findings.
+          if mend dep -u --non-interactive -s "${MEND_ORG}//PSIRT_PRD0015722//GH_carbon-ai-chat" >"${RUNNER_TEMP}/scan.log" 2>&1; then
+            grep -E '^(Identified|Detected)' "${RUNNER_TEMP}/scan.log" || true
+          else
+            cat "${RUNNER_TEMP}/scan.log"
+            exit 1
+          fi
