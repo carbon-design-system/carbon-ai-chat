@@ -38,15 +38,10 @@ export type {
   SendOptions,
 } from './types/instance/ChatInstance';
 export type {
-  ChatSDKEventType,
-  ChatSDKHandlers,
-  ChatSDKInstance,
-} from './types/instance/ChatSDKInstance';
-export type {
-  ChatSDKMessageItem,
-  ChatSDKPendingUpload,
-  ChatSDKState,
-  ChatSDKStateAccess,
+  ChatState,
+  ChatStateAccess,
+  MessageItem,
+  PendingUpload,
 } from './types/instance/ChatSDKState';
 export type { ChatInstanceInput } from './types/instance/ChatInstanceInput';
 export type { ChatInstanceServiceDeskActions } from './types/instance/ChatInstanceServiceDeskActions';
@@ -155,19 +150,10 @@ export {
   MessageState,
   type UpsertMessageUpdater,
 } from './types/config/MessagingConfig';
-export type {
-  ChatSDKInstanceMessaging,
-  FailTurnOptions,
-} from './types/config/ChatSDKInstanceMessaging';
+export type { FailTurnOptions } from './types/config/ChatSDKInstanceMessaging';
 
 export type { PublicConfig } from './types/config/PublicConfig';
-export type { ChatSDKConfig } from './types/config/ChatSDKConfig';
-export type { ChatSDKConfigMessaging } from './types/config/ChatSDKConfigMessaging';
-export type { ChatSDKErrorData } from './types/config/ChatSDKErrorData';
-export type { ChatSDKPersistedStateConfig } from './types/config/ChatSDKPersistedStateConfig';
-export type { ChatSDKServiceDeskConfig } from './types/config/ChatSDKServiceDeskConfig';
-export type { ChatSDKUploadConfig } from './types/config/ChatSDKUploadConfig';
-export type { ChatSDKLifecycleConfig } from './types/config/ChatSDKLifecycleConfig';
+export type { ErrorData } from './types/config/ChatSDKErrorData';
 export { CarbonTheme } from './types/config/CarbonTheme';
 export type { DisclaimerPublicConfig } from './types/config/DisclaimerConfig';
 export {

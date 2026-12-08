@@ -24,7 +24,7 @@ import {
 import { FileUpload } from '../../types/config/ServiceDeskConfig';
 import {
   InputState,
-  PendingUpload,
+  TrackedUpload,
   PendingUploadStatus,
 } from '../../types/state/InputState';
 import { PersistedState } from '../../types/state/PersistedState';
@@ -800,7 +800,7 @@ const stateReducers: { [key: string]: ReducerType } = {
     {
       upload,
       isInputToHumanAgent,
-    }: { upload: PendingUpload; isInputToHumanAgent: boolean }
+    }: { upload: TrackedUpload; isInputToHumanAgent: boolean }
   ) => {
     const currentInputState = getInputState(state, isInputToHumanAgent);
     const nextInputState: InputState = {
@@ -820,7 +820,7 @@ const stateReducers: { [key: string]: ReducerType } = {
       isInputToHumanAgent,
     }: {
       uploadId: string;
-      patch: Partial<PendingUpload>;
+      patch: Partial<TrackedUpload>;
       isInputToHumanAgent: boolean;
     }
   ) => {
