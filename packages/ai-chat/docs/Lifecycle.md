@@ -34,7 +34,7 @@ When the chat is removed, it keeps running for a short grace window. A chat moun
 
 Each mount gets its own {@link ChatInstance}. When a mount is removed, the event handlers and state listeners you added through its instance stop, and it takes no new ones. Add them again in {@link ChatContainerProps.onBeforeRender | onBeforeRender}, which runs for every mount. Nothing tells your code whether a mount got a new chat or a running one. To add a welcome message only once, check `instance.state.get().messages.length` rather than counting mounts.
 
-Other calls on the old instance still reach the running chat. Work that started before the remount, such as a slow request, can still add a message, read the state, or change the view. Those calls act on the chat the new mount shows and use its config. {@link ChatInstance.writeableElements | writeableElements} are the exception: each instance keeps its own, and the old ones leave the page with their mount. Once the grace window runs out, the old instance doesn't reach the next chat.
+Other calls on the old instance still reach the running chat. Work that started before the remount, such as a slow request, can still add a message, read the state, or change the view. Those calls act on the chat the new mount shows and use its config. {@link ChatInstance.writeableElements | writeableElements} are the exception: each instance keeps its own, and the old ones leave the page with their mount. Once the chat shuts down, the old instance doesn't reach the next chat; see [When the chat shuts down](#when-the-chat-shuts-down).
 
 A user-defined response that arrives during the grace window has no view to render into. The mount that picks the chat up fires {@link BusEventType.USER_DEFINED_RESPONSE | userDefinedResponse} for it again, so its handler can render it.
 
@@ -87,6 +87,24 @@ Removing the chat then ends it for good:
 When you own that storage through {@link PublicConfig.persistedState | persistedState}, the chat can't clear your copy. Instead, your `onStateChange` gets the cleared value once. Save it, as you save any other value, so the old conversation doesn't come back on the next boot.
 
 The chat reads `onUnmount` when it's removed, so you can change it until then. The default, `'release'`, keeps the grace window. To start over while the chat stays on the page, call {@link ChatInstanceMessaging.restartConversation | messaging.restartConversation} instead.
+
+## When the chat shuts down
+
+A chat shuts down when its grace window runs out with no new mount, or when it's removed with `onUnmount: 'destroy'`. A destroyed chat shuts down as the destroy starts, so handlers for its end-of-chat events already see it shut down. While the chat runs, in the window or picked up by a new mount, every instance it handed out still reaches it.
+
+After that, its instances tell you the chat is gone:
+
+- A member that returns a promise rejects with an `Error` that names the member, such as `messaging.addMessage` or {@link ChatInstance.changeView | changeView}.
+- Any other member does nothing and logs a console error the first time you call it on that instance. `on` and `once` add no handler, and `state.subscribe` and `state.select` add no listener.
+- Cleanup and reads keep working, with no error: `off`, `state.get()`, `getState()`, an unsubscribe function from an earlier `subscribe` or `select`, and `writeableElements`.
+
+A call that started before the shutdown finishes as it would have. Code that can call the instance late, such as a backend callback, should stop when the `customSendMessage` signal aborts with {@link CancellationReason.CHAT_REMOVED}, or catch the rejection:
+
+```ts
+instance.messaging.addMessage(reply).catch(() => {
+  // The chat shut down; there's nobody left to show the reply to.
+});
+```
 
 ## Related
 

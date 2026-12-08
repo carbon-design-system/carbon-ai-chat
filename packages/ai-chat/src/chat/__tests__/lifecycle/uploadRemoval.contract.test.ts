@@ -33,7 +33,7 @@ describe('an upload when its host leaves', () => {
     const desk = fakeDesk();
     const reasons: unknown[] = [];
     let uploadSignal: AbortSignal;
-    let ending: Promise<void>;
+    let ending: Promise<string>;
     const mount = await contractChat({
       strings: { input_uploadButtonLabel: 'Attach a file' },
       serviceDeskFactory: desk.factory,
@@ -46,7 +46,11 @@ describe('an upload when its host leaves', () => {
           uploadSignal = signal;
           signal.addEventListener('abort', () => {
             reasons.push(signal.reason);
-            ending = instance.serviceDesk.endConversation();
+            // The chat is shutting down, so its instance rejects the call.
+            ending = instance.serviceDesk.endConversation().then(
+              () => 'ended',
+              (error: Error) => error.message
+            );
           });
           return new Promise<StructuredData>(() => {});
         },
@@ -62,7 +66,9 @@ describe('an upload when its host leaves', () => {
 
     mount.unmount();
     await waitFor(() => expect(uploadSignal.aborted).toBe(true));
-    await ending;
+    expect(await ending).toContain(
+      'so serviceDesk.endConversation did nothing'
+    );
 
     expect(reasons).toEqual([CancellationReason.CHAT_REMOVED]);
     expect(desk.desk.endChat).not.toHaveBeenCalled();

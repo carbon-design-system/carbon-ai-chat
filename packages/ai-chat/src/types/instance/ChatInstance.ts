@@ -25,6 +25,12 @@ import type { ChatSDKInstance } from './ChatSDKInstance';
  * that can be used with Carbon AI Chat. It extends {@link ChatSDKInstance}, the conversation without the interface, with
  * the members that control views, panels, input, focus, and scrolling.
  *
+ * Once the chat shuts down, after it's removed from the page and its grace window runs out, or as
+ * `lifecycle.onUnmount: 'destroy'` ends it, the instance tells you so. A member that returns a promise
+ * rejects with an `Error` that names the member. Any other member does nothing and logs a console error
+ * on its first call. `off`, `state.get()`, `getState()`, an earlier unsubscribe function, and
+ * `writeableElements` keep working.
+ *
  * @category Instance
  */
 export interface ChatInstance

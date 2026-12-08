@@ -32,6 +32,7 @@ import {
 } from '../../sdk/utils/miscUtils';
 import { createConversationInstance } from '../../sdk/services/conversationInstance';
 import { createWriteableElements } from './writeableElements';
+import { guardRetiredInstance } from './retiredInstance';
 import { dropSubscriptions, mountSubscriptions } from './mountSubscriptions';
 import { applyConfigChangesDynamically } from './dynamicConfigUpdates';
 import { renderAsUserDefinedMessage } from '../../sdk/utils/messageUtils';
@@ -272,10 +273,12 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
   warnAboutUploadConfig(serviceManager);
 
   // Create the chat instance. Its conversation members are the ones a chat
-  // `createChatSDK` starts has; the rest drive the view.
+  // `createChatSDK` starts has; the rest drive the view. Members that hand
+  // back the instance hand back the guarded one, so chaining can't skip the
+  // guard.
   const conversation = createConversationInstance(
     serviceManager,
-    () => instance
+    () => guarded
   );
   const instance: ChatInstance = {
     ...conversation,
@@ -284,7 +287,7 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
     ...mountSubscriptions(
       serviceManager.eventBus,
       conversation.state,
-      () => instance
+      () => guarded
     ),
 
     send: (message: MessageRequest | string, options?: SendOptions) => {
@@ -513,7 +516,12 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
     consoleDebug('[chatBoot] Created chat instance', instance);
   }
 
-  return instance;
+  // Once the chat shuts down, its calls say so rather than doing nothing.
+  const guarded = guardRetiredInstance(
+    instance,
+    () => serviceManager.isShutdown
+  );
+  return guarded;
 }
 
 /**

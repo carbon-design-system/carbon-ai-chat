@@ -26,7 +26,8 @@ import type { ChatSDKLifecycleConfig } from './ChatSDKLifecycleConfig';
  *
  * Each mount gets its own {@link ChatInstance}. After a remount, calls on the old mount's instance
  * still reach the running chat, but the event handlers and state listeners added through it stop.
- * Add them again in `onBeforeRender`, which runs for every mount.
+ * Add them again in `onBeforeRender`, which runs for every mount. Once the chat shuts down, every
+ * instance it handed out rejects its promise calls and logs a console error for the rest.
  *
  * A web component takes it through its `lifecycle` property, or as a JSON `lifecycle` attribute.
  *

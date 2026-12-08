@@ -17,15 +17,19 @@ import {
 } from '../../../aiChatEntry';
 import {
   type ContractElementTag,
+  DANA,
   ELEMENT_TAGS,
   type FakeBackend,
+  addConnect,
   changeView,
   contractChat,
   contractElement,
   contractSetup,
   fakeBackend,
+  fakeDesk,
   inputField,
   mainPanelText,
+  removePastWindow,
   textResponse,
 } from '../helpers/contract';
 
@@ -50,9 +54,11 @@ async function mountReusing(
   host: HostName,
   namespace: string,
   backend: FakeBackend,
-  lifecycle: PublicConfig['lifecycle'] = {}
+  lifecycle: PublicConfig['lifecycle'] = {},
+  extra: Partial<PublicConfig> = {}
 ): Promise<Mount> {
   const config: PublicConfig = {
+    ...extra,
     namespace,
     openChatByDefault: true,
     lifecycle: { ...lifecycle },
@@ -80,6 +86,9 @@ const messageIDs = (instance: ChatInstance) =>
 // @covers instance.messaging.addMessage instance.messaging.send
 // @covers instance.messaging.restartConversation instance.changeView
 // @covers instance.input.updateRawValue instance.on instance.state.subscribe
+// @covers instance.off instance.updateIsChatLoadingCounter config.lifecycle.onUnmount
+// @covers event.human_agent:endChat config.messaging.customSendMessage
+// @covers instance.requestFocus instance.customPanels
 describe.each(HOSTS)('the instance of a removed %s', (host) => {
   contractSetup();
 
@@ -237,29 +246,157 @@ describe.each(HOSTS)('the instance of a removed %s', (host) => {
     expect(heard).toEqual([]);
   });
 
-  it('resolves and reaches no chat once the grace window runs out', async () => {
+  it('rejects promise calls once the grace window runs out, naming each', async () => {
     const namespace = freshNamespace();
     const backend = fakeBackend({ autoResolve: true });
     const removed = await mount(host, namespace, backend, {
       releaseGraceMs: 0,
     });
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-    await act(async () => {
-      removed.unmount();
-      await vi.advanceTimersByTimeAsync(0);
-    });
-    vi.useRealTimers();
+    await removePastWindow(removed.unmount);
     const next = await mount(host, namespace, backend);
 
     await act(async () => {
       await expect(
         removed.instance.messaging.addMessage(textResponse('Too late', 'late'))
-      ).resolves.toBeUndefined();
+      ).rejects.toThrow('so messaging.addMessage did nothing');
+      await expect(removed.instance.messaging.send('Too late')).rejects.toThrow(
+        'so messaging.send did nothing'
+      );
       await expect(
-        removed.instance.messaging.send('Too late')
-      ).resolves.toBeUndefined();
+        removed.instance.changeView(ViewType.LAUNCHER)
+      ).rejects.toThrow('so changeView did nothing');
     });
     expect(messageIDs(next.instance)).toEqual([]);
     expect(backend.texts()).toEqual([]);
+  });
+
+  it('logs once for each other member it calls, and does nothing', async () => {
+    const namespace = freshNamespace();
+    const backend = fakeBackend({ autoResolve: true });
+    const removed = await mount(host, namespace, backend, {
+      releaseGraceMs: 0,
+    });
+    await removePastWindow(removed.unmount);
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+    logged.mockClear();
+    const heard = vi.fn();
+
+    for (let i = 0; i < 2; i += 1) {
+      expect(() =>
+        removed.instance.updateIsChatLoadingCounter('increase')
+      ).not.toThrow();
+      expect(
+        removed.instance.on({ type: BusEventType.RECEIVE, handler: heard })
+      ).toBe(removed.instance);
+      expect(() => removed.instance.state.subscribe(heard)()).not.toThrow();
+    }
+
+    expect(removed.instance.requestFocus()).toBe(false);
+    const panel = removed.instance.customPanels.getPanel();
+    await act(async () => {
+      await expect(panel.open()).rejects.toThrow(
+        'so customPanels.getPanel().open did nothing'
+      );
+    });
+
+    const logs = logged.mock.calls.map((args) => args.join(' '));
+    for (const member of [
+      'updateIsChatLoadingCounter',
+      'on',
+      'state.subscribe',
+      'requestFocus',
+    ]) {
+      expect(
+        logs.filter((log) => log.includes(`so ${member} did nothing`))
+      ).toHaveLength(1);
+    }
+    expect(
+      logs.filter((log) =>
+        log.includes('so what customPanels.getPanel returns does nothing')
+      )
+    ).toHaveLength(1);
+    expect(logs).toHaveLength(5);
+    const next = await mount(host, namespace, backend);
+    await act(() =>
+      next.instance.messaging.addMessage(textResponse('Now', 'now'))
+    );
+    expect(heard).not.toHaveBeenCalled();
+  });
+
+  it('keeps cleanup and reads quiet', async () => {
+    const namespace = freshNamespace();
+    const backend = fakeBackend({ autoResolve: true });
+    const removed = await mount(host, namespace, backend, {
+      releaseGraceMs: 0,
+    });
+    await act(() =>
+      removed.instance.messaging.addMessage(textResponse('Kept', 'kept'))
+    );
+    const stopListening = removed.instance.state.subscribe(() => {});
+    await removePastWindow(removed.unmount);
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+    logged.mockClear();
+
+    expect(
+      removed.instance.off({ type: BusEventType.RECEIVE, handler: () => {} })
+    ).toBe(removed.instance);
+    expect(messageIDs(removed.instance)).toEqual(['kept']);
+    expect(() => stopListening()).not.toThrow();
+    expect(logged).not.toHaveBeenCalled();
+  });
+
+  it('retires the instance its callbacks received', async () => {
+    const namespace = freshNamespace();
+    const backend = fakeBackend({ autoResolve: true });
+    const removed = await mount(host, namespace, backend, {
+      releaseGraceMs: 0,
+    });
+    await act(() => removed.instance.messaging.send('Hello'));
+    const handed = backend.requests[0].instance;
+    await removePastWindow(removed.unmount);
+
+    await act(async () => {
+      await expect(
+        handed.messaging.addMessage(textResponse('Late reply', 'late'))
+      ).rejects.toThrow('so messaging.addMessage did nothing');
+    });
+  });
+
+  it('retires the instance as soon as a destroy starts, even in an end-of-chat handler', async () => {
+    const namespace = freshNamespace();
+    const backend = fakeBackend({ autoResolve: true });
+    const desk = fakeDesk();
+    const removed = await mount(
+      host,
+      namespace,
+      backend,
+      { onUnmount: 'destroy' },
+      {
+        serviceDeskFactory: desk.factory,
+        serviceDesk: { skipConnectHumanAgentCard: true },
+      }
+    );
+    await addConnect(removed.instance);
+    await waitFor(() => expect(desk.desk.startChat).toHaveBeenCalledTimes(1));
+    await act(() => desk.callback().agentJoined(DANA));
+    const inHandler: Promise<string>[] = [];
+    removed.instance.on({
+      type: BusEventType.HUMAN_AGENT_END_CHAT,
+      handler: () => {
+        inHandler.push(
+          removed.instance.messaging.send('Goodbye').then(
+            () => 'resolved',
+            (error: Error) => error.message
+          )
+        );
+      },
+    });
+
+    await remove(removed);
+    await waitFor(() => expect(inHandler).toHaveLength(1));
+    expect(await inHandler[0]).toContain('so messaging.send did nothing');
+    await expect(removed.instance.messaging.send('After')).rejects.toThrow(
+      'so messaging.send did nothing'
+    );
   });
 });
