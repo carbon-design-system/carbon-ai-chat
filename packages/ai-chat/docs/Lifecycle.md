@@ -52,7 +52,7 @@ A user-defined response that arrives during the grace window has no view to rend
 
 ## The grace window
 
-A removed chat waits {@link ChatSDKLifecycleConfig.releaseGraceMs | lifecycle.releaseGraceMs} for the next mount, 3000 ms by default. Raise it when your app can take longer than that to mount the chat again, such as while a slow route loads.
+A removed chat waits {@link LifecycleConfig.releaseGraceMs | lifecycle.releaseGraceMs} for the next mount, 3000 ms by default. Raise it when your app can take longer than that to mount the chat again, such as while a slow route loads.
 
 During the window, requests, a streaming response, and a human agent conversation keep going. When the window runs out, the chat shuts down. It disconnects from a human agent without ending the conversation, and it keeps saved session state, so the next mount reconnects as it does after a page reload. Its listeners stop, and the next mount gets a new instance. The old one doesn't reach the new chat.
 
