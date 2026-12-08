@@ -26,7 +26,7 @@ Each box is one observable outcome plus the proof it holds. Write the outcome, t
 Run this before review, and again before handing an implementation plan to an executor that wasn't in the planning conversation. The plan review runs it too.
 
 1. Every file, symbol, and command the executor needs is named in the plan or one link away. Nothing leans on the conversation.
-2. The starting point is stated: the base branch, what's already done or shipped, and what to build or install first.
+2. The starting point is stated: the base branch, what's already done or shipped, what to build or install first, and whether the executor may run that without asking.
 3. No implementation step leaves a consequential choice open. Each one is settled here or by a `D<n>`.
 4. New internal state or resources have an owner, a release point, and defined behavior on a repeat or late call.
 5. Each tempting wrong turn is ruled out where it tempts.
