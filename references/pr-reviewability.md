@@ -14,6 +14,11 @@ Each PR has one coherent purpose and leaves the project working when merged. Kee
 
 These are practical policy thresholds, not proven limits for review quality. A justified exception is the reviewer's decision. Do not make arbitrary chunks, ship incomplete work, or defer tests just to lower the count.
 
+Two kinds of change stay in one PR whatever the count:
+
+- **Removals.** A PR that mostly deletes code, such as a deprecated API or dead code, is quick to review. Don't split it or justify its size. Split it only when part of it waits on other work.
+- **Mechanical moves.** A large move or rename, including a test-layout change, goes in one PR, not a stack. The reviewer checks that things moved sensibly and the tests pass, so give them parity evidence in the description: test names, assertion counts, no new skips, and how any removals were found and verified. Commit granularity doesn't matter here. Gate the final head instead of proving each commit green, an exception to [commit sequencing](conventions.md#commit-sequencing).
+
 ## Measure against the intended PR base
 
 Fetch first; local `main` can lag:
