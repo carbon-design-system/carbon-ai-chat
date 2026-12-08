@@ -14,19 +14,22 @@ const packageRoot = path.resolve(__dirname, '../../..');
 const typesRoot = path.join(packageRoot, 'src/types') + path.sep;
 const entry = path.join(packageRoot, 'src/serverEntry.ts');
 
-/** The public names an SDK host starts from. */
+/**
+ * The names an SDK host starts from. Most stay out of the package entries in 1.x, so the walk finds
+ * them in the modules that declare them.
+ */
 export const SDK_ROOTS = [
   'ChatSDKConfig',
   'ChatSDKConfigMessaging',
-  'ChatSDKErrorData',
+  'ErrorData',
   'ChatSDKEventType',
   'ChatSDKHandlers',
   'ChatSDKInstance',
   'ChatSDKInstanceMessaging',
   'ChatSDKPersistedStateConfig',
   'ChatSDKServiceDeskConfig',
-  'ChatSDKState',
-  'ChatSDKStateAccess',
+  'ChatState',
+  'ChatStateAccess',
 ];
 
 export interface SDKDeclaration {
@@ -81,7 +84,7 @@ function omittedDefaults(
  * arguments. It follows a type-parameter default only where a reference leaves that argument out:
  * `TypeAndHandler<I = ChatInstance>` reaches `ChatInstance` only when a reference omits `I`, which
  * the SDK's references never do, while `EventInput` with no argument reaches its default
- * `EventInputData`. Returns the reachable declarations that the root entry exports.
+ * `EventInputData`. Returns the roots and the reachable declarations that the root entry exports.
  */
 export function sdkSurface() {
   const program = ts.createProgram([entry], {
@@ -100,10 +103,22 @@ export function sdkSurface() {
   )) {
     exported.set(resolve(checker, symbol), symbol.name);
   }
-  const roots = [...exported].filter(([, name]) => SDK_ROOTS.includes(name));
+  const roots = new Map<ts.Symbol, string>();
+  for (const file of program.getSourceFiles()) {
+    const moduleSymbol = path.resolve(file.fileName).startsWith(typesRoot)
+      ? checker.getSymbolAtLocation(file)
+      : undefined;
+    for (const symbol of moduleSymbol
+      ? checker.getExportsOfModule(moduleSymbol)
+      : []) {
+      if (SDK_ROOTS.includes(symbol.name)) {
+        roots.set(resolve(checker, symbol), symbol.name);
+      }
+    }
+  }
   const seen = new Set<ts.Symbol>();
   const reached: SDKDeclaration[] = [];
-  const queue: ts.Symbol[] = roots.map(([symbol]) => symbol);
+  const queue: ts.Symbol[] = [...roots.keys()];
   const sdkEvents = new Set<ts.Symbol>();
 
   const enqueue = (symbol: ts.Symbol | undefined) => {
@@ -160,9 +175,10 @@ export function sdkSurface() {
         path.resolve(node.getSourceFile().fileName).startsWith(typesRoot)
       );
       for (const node of declarations) {
-        if (exported.has(symbol)) {
+        const name = exported.get(symbol) ?? roots.get(symbol);
+        if (name) {
           reached.push({
-            name: exported.get(symbol)!,
+            name,
             file: path.relative(packageRoot, node.getSourceFile().fileName),
             node,
             pairedType:

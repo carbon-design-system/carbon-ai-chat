@@ -24,8 +24,8 @@ import {
   type ServiceDeskCallback,
 } from '../../../src/types/config/ServiceDeskConfig';
 import type {
-  ChatSDKMessageItem,
-  ChatSDKState,
+  MessageItem,
+  ChatState,
 } from '../../../src/types/instance/ChatSDKState';
 import type { HistoryItem } from '../../../src/types/messaging/History';
 import {
@@ -126,7 +126,7 @@ function planOne(message: MessageResponse, items: GenericItem[]) {
   );
 }
 
-const ids = (state: ChatSDKState) => state.messageItems.map(({ id }) => id);
+const ids = (state: ChatState) => state.messageItems.map(({ id }) => id);
 
 function mockDesk() {
   let callback: ServiceDeskCallback;
@@ -771,10 +771,9 @@ describe('state.messageItems', () => {
     expect(last(seen)).toEqual([['a b c'], ['a b c']]);
   });
 
-  it('types each entry as a ChatSDKMessageItem', async () => {
+  it('types each entry as a MessageItem', async () => {
     const chat = await chatWithHistory();
-    const entry: Readonly<ChatSDKMessageItem> =
-      chat.state.get().messageItems[0];
+    const entry: Readonly<MessageItem> = chat.state.get().messageItems[0];
     expect(Object.keys(entry).sort()).toEqual(
       ['id', 'item', 'kind', 'messageID', 'origin', 'status'].sort()
     );

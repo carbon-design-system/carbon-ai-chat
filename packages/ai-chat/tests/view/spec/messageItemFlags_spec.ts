@@ -9,7 +9,7 @@
 
 /**
  * The view's per-item flags live in the view partition, keyed by public item
- * ID (`ChatSDKMessageItem.id`), and keep the lifetime they had on an item's
+ * ID (`MessageItem.id`), and keep the lifetime they had on an item's
  * local copy. The first flag there is the choice an option, date, or
  * post-back button sent.
  */

@@ -11,8 +11,8 @@ import { StructuredData } from '../messaging/Messages';
 import type { ChatSDKUploadConfig } from './ChatSDKUploadConfig';
 
 /**
- * Configuration for file upload behavior in the chat input. It extends {@link ChatSDKUploadConfig}
- * with `isOn`, which draws the attach button. {@link ChatInstanceMessaging.addFile} works whenever
+ * Configuration for file upload behavior in the chat input. It has the upload limits and
+ * `onFileUpload` of a conversation with no interface, plus `isOn`, which draws the attach button. {@link ChatInstanceMessaging.addFile} works whenever
  * `onFileUpload` is set, so you can attach files from your own control with the button off.
  *
  * @category Config
