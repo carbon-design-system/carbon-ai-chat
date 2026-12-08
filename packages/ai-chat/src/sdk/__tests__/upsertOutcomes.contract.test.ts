@@ -7,7 +7,7 @@
  *  @license
  */
 
-import type { ChatSDKErrorData, ChatSDKState } from '../index';
+import type { ErrorData, ChatState } from '../index';
 import { OnErrorType } from '../../types/config/ErrorConfig';
 import { MessageState } from '../../types/config/MessagingConfig';
 import {
@@ -35,11 +35,11 @@ function text(value: string, streamID?: string): GenericItem {
   };
 }
 
-function drawn(state: ChatSDKState, id: string) {
+function drawn(state: ChatState, id: string) {
   return state.messageItems!.filter((entry) => entry.messageID === id);
 }
 
-function drawnTexts(state: ChatSDKState, id: string) {
+function drawnTexts(state: ChatState, id: string) {
   return drawn(state, id)
     .filter((entry) => entry.item.response_type === MessageResponseTypes.TEXT)
     .map((entry) => (entry.item as TextItem).text);
@@ -313,7 +313,7 @@ describe('SDK public upsert outcomes', () => {
   });
 
   it('retains the last usable grid only while partial data is streaming', async () => {
-    const errors: ChatSDKErrorData[] = [];
+    const errors: ErrorData[] = [];
     await withSDK(
       async (sdk) => {
         const write = (

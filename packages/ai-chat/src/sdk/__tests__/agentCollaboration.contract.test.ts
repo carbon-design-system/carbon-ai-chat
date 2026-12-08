@@ -7,11 +7,7 @@
  *  @license
  */
 
-import type {
-  ChatSDKConfig,
-  ChatSDKErrorData,
-  ChatSDKInstance,
-} from '../index';
+import type { ChatSDKConfig, ErrorData, ChatSDKInstance } from '../index';
 import { MessageState } from '../../types/config/MessagingConfig';
 import { OnErrorType } from '../../types/config/ErrorConfig';
 import type {
@@ -458,7 +454,7 @@ describe('SDK agent collaboration', () => {
   });
 
   it('reports a missing service desk once through onError and public item state', async () => {
-    const errors: ChatSDKErrorData[] = [];
+    const errors: ErrorData[] = [];
     await withSDK(
       async (sdk) => {
         await sdk.messaging.upsertMessage(
