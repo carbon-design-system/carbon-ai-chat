@@ -16,6 +16,14 @@ import IntlMessageFormat from 'intl-messageformat';
 export type MessageDictionary = Record<string, string>;
 
 /**
+ * The options `formatTime` uses unless a call overrides them: the hour and minute, in the locale's own style.
+ */
+const DEFAULT_TIME_OPTIONS: Intl.DateTimeFormatOptions = {
+  hour: 'numeric',
+  minute: 'numeric',
+};
+
+/**
  * Interface for the custom i18n formatter that replaces react-intl's IntlShape.
  * This is framework-agnostic and can be used with React, web components, or vanilla JS.
  */
@@ -107,6 +115,8 @@ export function createIntl({
   // Cache IntlMessageFormat instances for performance
   // This prevents re-parsing the same message pattern multiple times
   const formatters = new Map<string, IntlMessageFormat>();
+  // Built on the first call to formatTime with no options.
+  let defaultTimeFormat: Intl.DateTimeFormat | undefined;
 
   return {
     locale,
@@ -175,13 +185,24 @@ export function createIntl({
     },
 
     formatTime(date: Date, options?: Intl.DateTimeFormatOptions): string {
+      // An invalid date, such as a history item with a bad time, reads "Invalid Date" without logging on every render.
+      if (Number.isNaN(date.getTime())) {
+        return date.toLocaleTimeString();
+      }
       try {
-        const timeOptions: Intl.DateTimeFormatOptions = {
-          hour: 'numeric',
-          minute: 'numeric',
+        if (!options) {
+          // Every message row formats its time with the defaults, so they share one formatter. A locale change
+          // builds a new `intl`, so the cached formatter can't go stale.
+          defaultTimeFormat ??= new Intl.DateTimeFormat(
+            locale,
+            DEFAULT_TIME_OPTIONS
+          );
+          return defaultTimeFormat.format(date);
+        }
+        return new Intl.DateTimeFormat(locale, {
+          ...DEFAULT_TIME_OPTIONS,
           ...options,
-        };
-        return new Intl.DateTimeFormat(locale, timeOptions).format(date);
+        }).format(date);
       } catch (error) {
         console.error('[i18n] Error formatting time:', error);
         return date.toLocaleTimeString();

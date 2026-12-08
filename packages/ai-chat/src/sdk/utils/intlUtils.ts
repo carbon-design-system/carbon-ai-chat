@@ -7,10 +7,8 @@
  *  @license
  */
 
-import dayjs from 'dayjs';
-
 import { createIntl } from './i18n';
-import { loadLocale } from './languageUtils';
+import { resolveLocale } from './languageUtils';
 import { LanguagePack } from '../../types/config/LanguagePack';
 import { ServiceManager } from '../services/ServiceManager';
 import actions from '../store/actions';
@@ -19,8 +17,9 @@ import actions from '../store/actions';
 const intlListeners = new WeakMap<ServiceManager, Set<() => void>>();
 
 /**
- * Calls `listener` after each new formatter for this service manager. A locale
- * load finishes after its store update, so the store alone cannot signal it.
+ * Calls `listener` after each new formatter for this service manager. The
+ * formatter lives on the service manager, not in the store, so a store
+ * subscription alone cannot signal it.
  */
 function subscribeToIntl(
   serviceManager: ServiceManager,
@@ -51,45 +50,39 @@ function setIntl(
 }
 
 /**
- * Rebuilds `serviceManager.intl` (and, on a locale change, the dayjs locale)
- * from the current store state. This is the single post-boot owner of the i18n
- * formatter: the language-pack subscription calls it whenever the `languagePack`
- * slice or `config.locale` changes, so no update path can leave the formatter
- * showing stale strings or the wrong locale after a runtime change.
+ * Rebuilds `serviceManager.intl` from the current store state. This is the
+ * single post-boot owner of the i18n formatter: the language-pack subscription
+ * calls it whenever the `languagePack` slice or `config.locale` changes, so no
+ * update path can leave the formatter showing stale strings or the wrong locale
+ * after a runtime change.
  *
  * The formatter snapshots its messages at creation, so it must be rebuilt — not
  * mutated — when the strings change.
  *
- * When `localeChanged` is true the locale itself changed: this (re)loads the
- * dayjs locale data (async) and adopts the normalized locale name. When false (a
- * strings-only change) the already-resolved locale is reused, keeping the rebuild
- * synchronous.
+ * When `localeChanged` is true the locale itself changed: the new locale is
+ * resolved to a tag the browser supports. When false (a strings-only change)
+ * the already-resolved locale is reused, so a strings edit never repeats an
+ * unsupported-locale warning.
  */
-async function refreshLocalization(
+function refreshLocalization(
   serviceManager: ServiceManager,
   { localeChanged }: { localeChanged: boolean }
-): Promise<void> {
+): void {
   const state = serviceManager.store.getState();
   const languagePack = state.languagePack;
 
   if (localeChanged) {
     const locale = state.config.public.locale || 'en';
-    const localePack = await loadLocale(locale);
-    // dayjs's locale is global, so a chat that shut down must not set it.
-    if (serviceManager.isShutdown) {
-      return;
-    }
-    dayjs.locale(localePack);
-    setIntl(serviceManager, localePack.name, languagePack);
+    setIntl(serviceManager, resolveLocale(locale), languagePack);
     serviceManager.store.dispatch(
       actions.setAppStateValue('loadedLocale', locale)
     );
   } else {
-    // Strings-only change: keep the locale the formatter already resolved (the
-    // normalized name set at boot / the last locale change), so a strings edit
-    // never silently shifts regional formatting.
+    // Strings-only change: keep the locale the formatter already resolved (at
+    // boot or the last locale change), so a strings edit never silently shifts
+    // regional formatting.
     const locale =
-      serviceManager.intl?.locale || state.config.public.locale || 'en';
+      serviceManager.intl?.locale || resolveLocale(state.config.public.locale);
     setIntl(serviceManager, locale, languagePack);
   }
 }

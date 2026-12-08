@@ -326,6 +326,26 @@ describe('locale updates', () => {
       ])
     );
   });
+
+  it('doesn’t warn again about an unsupported locale on a strings update', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const namesXX = () =>
+      warn.mock.calls.some((call) => String(call[0]).includes('"xx"'));
+    const chat = await contractChat(
+      openProps({ locale: 'xx', strings: LABEL_STRINGS })
+    );
+    expect(namesXX()).toBe(true);
+    warn.mockClear();
+
+    await chat.rerender(
+      openProps({
+        locale: 'xx',
+        strings: { ...LABEL_STRINGS, input_placeholder: 'Changed' },
+      })
+    );
+    await waitFor(() => expect(inputField().placeholder).toBe('Changed'));
+    expect(namesXX()).toBe(false);
+  });
 });
 
 // @covers config.namespace config.strings

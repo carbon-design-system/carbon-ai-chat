@@ -62,7 +62,6 @@ import { MessageFileAttachments } from '../components/helpers/MessageFileAttachm
 import { messageHasDisplayableContent } from '../../sdk/utils/streamingUtils';
 import { createDidCatchErrorData } from '../../sdk/utils/miscUtils';
 import { OnErrorData } from '../../types/config/ErrorConfig';
-import { timestampToTimeString } from '../utils/timeUtils';
 import { type ScrollElementIntoViewFunction } from './MessagesComponent';
 import { MessageTypeComponent } from './MessageTypeComponent';
 import {
@@ -621,7 +620,9 @@ class MessageComponent extends PureComponent<MessageProps, MessageState> {
       carbonTheme,
     } = this.props;
 
-    const timestamp = timestampToTimeString(message.history.timestamp);
+    const timestamp = this.props.intl.formatTime(
+      new Date(message.history.timestamp)
+    );
 
     let label = '';
     let actorName;

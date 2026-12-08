@@ -7,8 +7,6 @@
  *  @license
  */
 
-import dayjs from 'dayjs';
-import LocalizedFormat from 'dayjs/plugin/localizedFormat.js';
 import merge from 'lodash-es/merge.js';
 import cloneDeep from 'lodash-es/cloneDeep.js';
 import isEqual from 'lodash-es/isEqual.js';
@@ -22,7 +20,6 @@ import { ServiceManager } from '../../sdk/services/ServiceManager';
 import { createDerivedConfig } from './appConfig';
 import { createCustomPanelManager } from '../services/CustomPanelManager';
 import { attachChatView, chatStore } from '../services/attachChatView';
-import { setIntl } from '../../sdk/utils/intlUtils';
 import {
   callOnError,
   consoleDebug,
@@ -53,7 +50,6 @@ import {
   AddMessageOptions,
   type MessageState,
 } from '../../types/config/MessagingConfig';
-import { loadLocale } from '../../sdk/utils/languageUtils';
 import {
   Message,
   MessageResponse,
@@ -97,8 +93,8 @@ export function mergePublicConfig(config: Partial<PublicConfig>): PublicConfig {
 
 /**
  * Boots the prebuilt chat through `createChatSDK`, with what only the prebuilt
- * chat has: the view partition, session storage, the formatter's locale, and
- * the full {@link ChatInstance}. History waits for the main window to open.
+ * chat has: the view partition, session storage, and the full
+ * {@link ChatInstance}. History waits for the main window to open.
  *
  * With `lifecycle.reuseInstance` on, it takes a claim on the namespace: a chat
  * released there less than a grace window ago is adopted instead of booted
@@ -141,11 +137,8 @@ export async function bootPrebuiltChat(options: {
         ?.onUnmount);
   const destroysOnUnmount = () => onUnmount() === 'destroy';
 
-  // Extend dayjs with LocalizedFormat plugin once before usage
-  dayjs.extend(LocalizedFormat);
-  // Before the locale loads, as before, so config warnings print first.
+  // Before the services, so config warnings print first.
   const derivedConfig = createDerivedConfig(publicConfig);
-  const localePack = await loadLocale(publicConfig.locale || 'en');
 
   const handle = await createChatSDK(undefined, {
     appConfig: { public: publicConfig },
@@ -157,14 +150,6 @@ export async function bootPrebuiltChat(options: {
       if (publicConfig.lifecycle?.reuseInstance === true) {
         collectSlotlessResponses(serviceManager);
       }
-      // Update Redux with new values for language, locale, and messages
-      setIntl(
-        serviceManager,
-        localePack.name,
-        serviceManager.store.getState().languagePack
-      );
-      // Tell dayjs to globally use the locale
-      dayjs.locale(localePack);
     },
     createInstance: createPrebuiltInstance,
     reuse: publicConfig.lifecycle?.reuseInstance === true,

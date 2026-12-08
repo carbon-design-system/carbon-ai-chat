@@ -18,7 +18,6 @@ import { render, waitFor } from '@testing-library/react';
 import { ContextConsumer } from '@lit/context';
 import { LitElement } from 'lit';
 import * as richRuntimeLoader from '@carbon/ai-chat-components/es/components/aichat-prompt-line/prompt-line-rich-loader.js';
-import frLocaleData from 'dayjs/locale/fr.js';
 
 import '../cds-aichat-container';
 import * as containerModule from '../cds-aichat-container/cds-aichat-container';
@@ -30,7 +29,6 @@ import { ChatContainer } from '../../react/ChatContainer';
 import { resolvablePromise } from '../../sdk/utils/resolvablePromise';
 import * as extensionsLoader from '../../chat/components/input/buildExtensionsLoader';
 import * as chatBoot from '../../chat/utils/chatBoot';
-import { localeLoaders } from '../../sdk/utils/languageUtils';
 import type { ChatAppEntryProps } from '../../chat/ChatAppEntry';
 import type { ChatRenderer } from '../shared/react-renderer';
 import { ChatInstance } from '../../types/instance/ChatInstance';
@@ -359,10 +357,9 @@ describe('cds-aichat-container startup', () => {
     }
   });
 
-  it.each(['locale loading', 'before-render', 'rich preload'])(
+  it.each(['before-render', 'rich preload'])(
     'ignores a retired %s continuation after the same host mounts again',
     async (phase) => {
-      const localeGate = resolvablePromise<ILocale>();
       const beforeGate = resolvablePromise();
       const richGate = resolvablePromise();
       const preloadRich = vi
@@ -374,13 +371,9 @@ describe('cds-aichat-container startup', () => {
       if (phase === 'rich preload') {
         preloadRich.mockReturnValueOnce(richGate);
       }
-      const loadLocale = vi
-        .spyOn(localeLoaders, 'fr')
-        .mockReturnValueOnce(localeGate);
       const initialize = vi.spyOn(chatBoot, 'bootPrebuiltChat');
       const test = createTestRenderer();
       const element = createChatElement(test.renderer, {
-        locale: phase === 'locale loading' ? 'fr' : 'en',
         ...(phase === 'rich preload'
           ? { input: { mention: { trigger: '@', items: [] } } }
           : {}),
@@ -401,9 +394,7 @@ describe('cds-aichat-container startup', () => {
 
       try {
         await waitFor(() => {
-          if (phase === 'locale loading') {
-            expect(loadLocale).toHaveBeenCalledTimes(1);
-          } else if (phase === 'rich preload') {
+          if (phase === 'rich preload') {
             expect(preloadRich).toHaveBeenCalledTimes(1);
           } else {
             expect(element.onBeforeRender).toHaveBeenCalledTimes(1);
@@ -426,7 +417,6 @@ describe('cds-aichat-container startup', () => {
           current.serviceManager === probe.services.value.serviceManager
         ).toBe(true);
 
-        localeGate.doResolve(frLocaleData);
         beforeGate.doResolve();
         richGate.doResolve();
         const retired = await retiredBoot;
@@ -445,9 +435,7 @@ describe('cds-aichat-container startup', () => {
         await settle();
 
         expect(test.renders).toHaveLength(renderCount);
-        expect(element.onBeforeRender).toHaveBeenCalledTimes(
-          phase === 'locale loading' ? 1 : 2
-        );
+        expect(element.onBeforeRender).toHaveBeenCalledTimes(2);
         expect(element.onAfterRender).toHaveBeenCalledTimes(1);
         expect(element.onAfterRender).toHaveBeenCalledWith(current.instance);
         expect(current.instance).not.toBe(retired.instance);
@@ -469,10 +457,8 @@ describe('cds-aichat-container startup', () => {
         expect(probe.parentNode).toBe(element);
       } finally {
         element.remove();
-        localeGate.doResolve(frLocaleData);
         beforeGate.doResolve();
         richGate.doResolve();
-        loadLocale.mockRestore();
         initialize.mockRestore();
         preloadRich.mockRestore();
         preloadExtensions.mockRestore();

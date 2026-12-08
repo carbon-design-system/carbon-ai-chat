@@ -16,7 +16,7 @@ const selectIntl = (snapshot: ChatMountStateSnapshot) => snapshot.intl;
 /**
  * React hook to access the i18n formatter.
  * This replaces react-intl's useIntl() hook. It re-renders when the chat's
- * formatter changes, including after a locale finishes loading.
+ * formatter changes, including after a locale change.
  *
  * @returns The chat's current IntlShape instance
  * @throws Error if used outside of ChatContext

@@ -4,7 +4,7 @@ title: Internationalization
 
 ## Overview
 
-Translate the chat's built-in text, format dates and times for a region, and render right-to-left languages.
+Translate the chat's built-in text, format times for a region, and render right-to-left languages.
 
 ## Languages
 
@@ -29,11 +29,11 @@ Example (Lit web component):
 
 ## Locales
 
-Carbon AI Chat also supports locales that carry a more specific region code, such as `en-gb`. The region code does more than set the language; it also controls formatting such as dates and times. UK English dates use the `dd/mm/yyyy` format, for instance, while US English dates use `mm/dd/yyyy`.
+Set {@link PublicConfig.locale | locale} to a language tag, such as `en-GB` or `sv`. The locale sets how the chat writes times and which plural rules apply to translated text. It doesn't translate the interface; for that, see [Languages](#languages).
 
-Carbon AI Chat supports the locales the [dayjs library](https://github.com/iamkun/dayjs/tree/dev/src/locale) provides.
+A region code changes the format, not just the language. With `en-US` a message time reads `6:45 PM`; with `en-GB` it reads `18:45`.
 
-To switch the locale, set {@link PublicConfig.locale | locale} to the appropriate region code.
+The chat formats with the browser's `Intl` API, so it supports every locale the browser does. Case doesn't matter, and an underscore works in place of a hyphen. If the browser doesn't support the locale, or it isn't a valid tag, the chat uses `en` and logs a warning.
 
 ## Bi-directional support
 

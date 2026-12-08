@@ -132,6 +132,41 @@ describe('locale', () => {
       error.mockRestore();
     }
   });
+
+  it.each(['en-gb', 'en_GB', 'sv'])(
+    'writes a reply’s time on a 24-hour clock for %s',
+    async (locale) => {
+      await openWithReply({ strings: STRINGS, locale });
+      expect(replyTime()).toMatch(/^\d{2}:\d{2}$/);
+    }
+  );
+
+  it('writes a reply’s time in Japanese style for ja', async () => {
+    await openWithReply({ strings: STRINGS, locale: 'ja' });
+    expect(replyTime()).toMatch(/^\d{1,2}:\d{2}$/);
+  });
+
+  it('writes a reply’s time with the browser’s data for ar', async () => {
+    const instance = await openWithReply({ strings: STRINGS, locale: 'ar' });
+    const reply = instance.state
+      .get()
+      .messages.find((message) => message.id === 'r1');
+    expect(replyTime()).toBe(
+      new Intl.DateTimeFormat('ar', { hour: 'numeric', minute: 'numeric' })
+        .format(new Date(reply.history.timestamp))
+        .trim()
+    );
+  });
+
+  it('falls back to English style and warns for a locale the browser doesn’t support', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    warn.mockClear();
+    await openWithReply({ strings: STRINGS, locale: 'xx' });
+    expect(replyTime()).toMatch(/(AM|PM)/);
+    expect(
+      warn.mock.calls.some((call) => String(call[0]).includes('"xx"'))
+    ).toBe(true);
+  });
 });
 
 // @covers config.assistantAvatarUrl config.hideAvatar

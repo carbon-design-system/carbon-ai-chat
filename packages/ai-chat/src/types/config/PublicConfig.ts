@@ -214,6 +214,8 @@ export interface PublicConfig extends Omit<
    * The locale to use for the widget. This controls regional formatting, such as how times and numbers are written
    * and which plural rules apply to translated text. Example values include: 'en', 'en-us', 'fr', 'es'.
    *
+   * Any language tag the browser supports works. Otherwise, the chat uses `en` and logs a warning.
+   *
    * This does not translate the interface. To render the chat in another language, supply the translated text
    * through {@link PublicConfig.strings}.
    */

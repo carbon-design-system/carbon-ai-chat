@@ -16,15 +16,11 @@
  */
 
 import React from 'react';
-import { act, render, screen, waitFor } from '@testing-library/react';
-import dayjs from 'dayjs';
-import frLocaleData from 'dayjs/locale/fr.js';
+import { render, screen, waitFor } from '@testing-library/react';
 
 import '../cds-aichat-container';
 import { ChatContainer } from '../../react/ChatContainer';
 import { resolvablePromise } from '../../sdk/utils/resolvablePromise';
-import { localeLoaders } from '../../sdk/utils/languageUtils';
-import actions from '../../sdk/store/actions';
 import { useIntl } from '../../chat/hooks/useIntl';
 import { ChatInstance } from '../../types/instance/ChatInstance';
 import { PublicConfig } from '../../types/config/PublicConfig';
@@ -146,11 +142,7 @@ describe('config updates after startup', () => {
   beforeEach(setupBeforeEach);
   afterEach(setupAfterEach);
 
-  it('shows a new locale once its data loads, with no other update', async () => {
-    const localeGate = resolvablePromise<ILocale>();
-    const loadFrench = vi
-      .spyOn(localeLoaders, 'fr')
-      .mockReturnValueOnce(localeGate);
+  it('shows a new locale on the update that sets it', async () => {
     function LocaleProbe() {
       return <span data-testid="locale">{useIntl().locale}</span>;
     }
@@ -169,33 +161,15 @@ describe('config updates after startup', () => {
       />
     );
 
-    try {
-      const view = render(chat('en'));
-      await waitFor(() => expect(onAfterRender).toHaveBeenCalled(), {
-        timeout: 5000,
-      });
-      await addUserDefinedResponse(instance, 'locale-probe');
-      const probe = await screen.findByTestId('locale');
-      expect(probe).toHaveTextContent('en');
+    const view = render(chat('en'));
+    await waitFor(() => expect(onAfterRender).toHaveBeenCalled(), {
+      timeout: 5000,
+    });
+    await addUserDefinedResponse(instance, 'locale-probe');
+    const probe = await screen.findByTestId('locale');
+    expect(probe).toHaveTextContent('en');
 
-      view.rerender(chat('fr'));
-      await waitFor(() => expect(loadFrench).toHaveBeenCalled());
-      expect(probe).toHaveTextContent('en');
-
-      // Only the load finishing may change the view: the store records the
-      // loaded locale and nothing else is sent.
-      const dispatch = vi.spyOn(storeOf(instance), 'dispatch');
-      await act(async () => {
-        localeGate.doResolve(frLocaleData);
-        await localeGate;
-      });
-
-      await waitFor(() => expect(probe).toHaveTextContent('fr'));
-      expect(dispatch.mock.calls).toEqual([
-        [actions.setAppStateValue('loadedLocale', 'fr')],
-      ]);
-    } finally {
-      dayjs.locale('en');
-    }
+    view.rerender(chat('fr'));
+    await waitFor(() => expect(probe).toHaveTextContent('fr'));
   });
 });
