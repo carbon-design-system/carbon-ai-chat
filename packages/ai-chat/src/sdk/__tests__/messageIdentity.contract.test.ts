@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { createChatSDK, type ChatSDKHandle, type ChatSDKState } from '../index';
+import { createChatSDK, type ChatSDKHandle, type ChatState } from '../index';
 import { MessageState } from '../../types/config/MessagingConfig';
 import {
   MessageResponseTypes,
@@ -53,7 +53,7 @@ function response(
   };
 }
 
-function itemRows(state: ChatSDKState) {
+function itemRows(state: ChatState) {
   return state.messageItems!.map(({ id, messageID, item, status, origin }) => [
     id,
     messageID,
@@ -63,7 +63,7 @@ function itemRows(state: ChatSDKState) {
   ]);
 }
 
-function messageRows(state: ChatSDKState) {
+function messageRows(state: ChatState) {
   return state.messages.map((message) => [
     message.id,
     'output' in message
