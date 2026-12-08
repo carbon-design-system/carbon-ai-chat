@@ -172,8 +172,9 @@ class ChatShell extends NativeChatView {
     if (this.contentConnected) {
       lifecycle.publishHandles();
     }
+    const { publicStateService } = viewState.serviceManager;
     this.selectStore(
-      selectShellState,
+      (state) => selectShellState(state, publicStateService.getLive().messages),
       () => {
         lifecycle.update();
       },
@@ -294,7 +295,10 @@ class ChatShell extends NativeChatView {
         },
         (state) => ({
           panel: state.view.catastrophicErrorPanelState,
-          shell: selectShellState(state),
+          shell: selectShellState(
+            state,
+            owner.serviceManager.publicStateService.getLive().messages
+          ),
           chat: selectShellChatState(owner.serviceManager.instance.state.get()),
         }),
         () => {

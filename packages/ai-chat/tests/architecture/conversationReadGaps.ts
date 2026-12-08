@@ -220,22 +220,10 @@ const conversationReadGaps: ConversationReadGap[] = [
     owner: '#2824',
   },
   {
-    file: 'src/chat/utils/appConfigUpdates.ts',
-    read: 'applyConfigChangesDynamically()',
-    count: 1,
-    owner: '#1833',
-  },
-  {
     // Adoption replaces the config the way an update does, from the config
     // the chat holds now.
     file: 'src/chat/utils/chatBoot.ts',
     read: 'adoptPrebuiltChat()',
-    count: 1,
-    owner: '#1833',
-  },
-  {
-    file: 'src/chat/utils/chatBoot.ts',
-    read: 'applyConfigChangesDynamically()',
     count: 1,
     owner: '#1833',
   },
@@ -294,29 +282,11 @@ const conversationReadGaps: ConversationReadGap[] = [
     count: 1,
     owner: '#2969',
   },
-  {
-    file: 'src/chat/utils/dynamicConfigUpdates.ts',
-    read: 'assistantMessageState.messageIDs',
-    count: 1,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/utils/shellLifecycle.ts',
-    read: 'allMessagesByID',
-    count: 3,
-    owner: '#2824',
-  },
   // The shell also disables send until history loads.
   {
     file: 'src/chat/utils/shellLifecycle.ts',
     read: 'isHydrated',
     count: 4,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/utils/shellLifecycle.ts',
-    read: 'persistedToBrowserStorage',
-    count: 1,
     owner: '#2824',
   },
   {
