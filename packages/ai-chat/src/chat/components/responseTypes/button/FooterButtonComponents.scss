@@ -5,18 +5,13 @@
  *  LICENSE file in the root directory of this source tree.
  */
 
-@use '@carbon/layout';
 @use '@carbon/styles/scss/theme';
 @use '@carbon/styles/scss/utilities/convert' as *;
-@use '@carbon/styles/scss/components/button/tokens' as *;
 
 // Selectors reused throughout this file.
 $button-item: '.cds-aichat--button-item';
 $footer: '.cds-aichat--footer-button-components';
 $footer-column: '#{$footer}--column';
-
-// The 1px line between footer buttons and above ghost buttons.
-$separator: rem(1px) solid theme.$chat-bubble-border;
 
 // Where `hide_label` buttons place their icon, keyed by the `icon_alignment` value.
 $icon-alignments: (
@@ -25,13 +20,7 @@ $icon-alignments: (
   'end': flex-end,
 );
 
-// The footer sits inside a 1px border, so its inner corners are one pixel tighter than the container's radius.
-@function inner-radius($radius) {
-  @return max(0px, calc(#{$radius} - rem(1px)));
-}
-
-#{$button-item}--selected::part(button),
-.cds-aichat--clickable-image#{$button-item}--selected {
+#{$button-item}--selected::part(button) {
   outline: rem(2px) solid currentColor;
   outline-offset: rem(-2px);
 }
@@ -60,48 +49,6 @@ $icon-alignments: (
   }
 }
 
-// Mixin to apply proper radius
-@mixin footer-button-radius($radius) {
-  // Non-column layout
-  &:not(#{$footer-column}) {
-    gap: rem(1px);
-
-    &:not(:has([kind='ghost'])) {
-      background-color: $button-separator;
-    }
-
-    &:has([kind='ghost']) {
-      border-block-start: $separator;
-    }
-
-    #{$button-item} {
-      &:first-child::part(button) {
-        border-end-start-radius: inner-radius($radius);
-      }
-
-      &:last-child::part(button) {
-        border-end-end-radius: inner-radius($radius);
-      }
-    }
-  }
-
-  // Column layout
-  &#{$footer-column} {
-    flex-direction: column;
-
-    #{$button-item} {
-      &[kind='ghost'] {
-        border-block-start: $separator;
-      }
-
-      &:last-child::part(button) {
-        border-end-end-radius: inner-radius($radius);
-        border-end-start-radius: inner-radius($radius);
-      }
-    }
-  }
-}
-
 #{$footer} {
   display: flex;
   inline-size: 100%;
@@ -113,20 +60,4 @@ $icon-alignments: (
   cds-button[href][kind='ghost'] svg {
     fill: theme.$link-primary;
   }
-}
-
-// Corner rounding styles
-
-// Footer button styles scoped to aichat-card
-cds-aichat-card {
-  #{$footer} {
-    @include footer-button-radius(layout.$spacing-03);
-  }
-}
-// Corner rounding styles end
-
-#{$footer}#{$footer-column}
-  #{$button-item}#{$button-item}:not(:last-child::part(button)) {
-  border-end-end-radius: 0;
-  border-end-start-radius: 0;
 }

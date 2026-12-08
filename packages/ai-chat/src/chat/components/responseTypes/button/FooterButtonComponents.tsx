@@ -10,10 +10,17 @@
 import cx from 'classnames';
 import React from 'react';
 import { useNestedMessageItems } from '../../../hooks/useDrawnMessageItems';
+import { CardFooter } from '../../carbon/Card';
 
 import { MessageTypeComponentProps } from '../../../components-legacy/MessageTypeComponentProps';
 
 interface FooterButtonComponentsProps extends MessageTypeComponentProps {
+  /**
+   * Renders the buttons as direct children of Carbon's `cds-card-footer`, which lays them out in one row. Without
+   * it, the buttons sit in the response panel's footer.
+   */
+  inCard?: boolean;
+
   renderMessageComponent: (
     props: MessageTypeComponentProps & {
       isNestedMessageItem: boolean;
@@ -28,6 +35,7 @@ const NO_FOOTER_ITEMS: readonly string[] = [];
  * {@link #BodyMessageComponents}.
  */
 function FooterButtonComponents(props: FooterButtonComponentsProps) {
+  const { inCard, ...messageProps } = props;
   const nestedItems = useNestedMessageItems(
     props.message.ui_state.id,
     'footer',
@@ -44,7 +52,7 @@ function FooterButtonComponents(props: FooterButtonComponentsProps) {
       return (
         <React.Fragment key={nestedMessageID}>
           {props.renderMessageComponent({
-            ...props,
+            ...messageProps,
             message: messageWithStandardButton,
             isNestedMessageItem: true,
           })}
@@ -53,16 +61,23 @@ function FooterButtonComponents(props: FooterButtonComponentsProps) {
     }
   );
   const totalButtons = buttonComponents.length;
-  const isColumnList = totalButtons > 2;
+  if (!totalButtons) {
+    return null;
+  }
 
-  return totalButtons ? (
+  if (inCard) {
+    return <CardFooter>{buttonComponents}</CardFooter>;
+  }
+
+  const isColumnList = totalButtons > 2;
+  return (
     <div
       className={cx('cds-aichat--footer-button-components', {
         'cds-aichat--footer-button-components--column': isColumnList,
       })}>
       {buttonComponents}
     </div>
-  ) : null;
+  );
 }
 
 export { FooterButtonComponents };
