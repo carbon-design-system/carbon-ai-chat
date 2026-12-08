@@ -108,7 +108,7 @@ function releaseGraceMsOf(config: ConversationAppConfig) {
  * it resolves before loading, and `messaging.loadHistory()` or a send loads
  * later. A create that adopts a chat still waiting to load loads it before
  * resolving, unless its own config defers too. Internal in 1.x:
- * `@carbon/ai-chat/sdk` publishes it in a 2.x minor release (#1834).
+ * `@carbon/ai-chat/sdk` publishes it in a 2.x minor release.
  *
  * @param config - The chat's config.
  * @param options - The prebuilt chat's boot options. Internal.
