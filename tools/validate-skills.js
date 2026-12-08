@@ -267,16 +267,18 @@ function validateSkillShape(name) {
   }
 }
 
-// Targets that are illustrative rather than real repo paths. Plan filenames earn
-// their place here: caic-plan names them throughout, but the files themselves are
-// git-ignored working drafts that only exist mid-effort.
+// Targets that are illustrative rather than real repo paths. Plan filenames (and a
+// plan's STATUS.md and LOG.md) earn their place here: caic-plan names them, but the files
+// themselves are git-ignored working drafts that only exist mid-effort.
 function isPlaceholder(target) {
   return (
     target.includes('path/to/') ||
     target.includes('<') ||
     target.includes('*') ||
     target === 'PLAN.md' ||
-    /^PLAN-.*\.md$/.test(target)
+    /^PLAN-.*\.md$/.test(target) ||
+    target === 'STATUS.md' ||
+    target === 'LOG.md'
   );
 }
 

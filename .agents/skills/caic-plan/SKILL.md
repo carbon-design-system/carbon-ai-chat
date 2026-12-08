@@ -82,7 +82,7 @@ Hand back the plan link, material decisions, remaining blockers, and review evid
 ## Related guidance
 
 - [artifact-choice.md](references/artifact-choice.md) — when the output could be a plan, epic, or ADR
-- [plan-files.md](references/plan-files.md) — when creating plan files or preserving their decisions after execution
+- [plan-files.md](references/plan-files.md) — when creating plan files, tracking a plan across sessions, or preserving its decisions after execution
 - [api-contract.md](references/api-contract.md) — when material public behavior remains undecided
 - [plan-review.md](references/plan-review.md) — when reviewing a plan
 - [writing-plans-well.md](references/writing-plans-well.md) — when refining criteria or plan prose

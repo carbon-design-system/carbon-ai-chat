@@ -2,7 +2,7 @@
 
 Where plan files live, what each one holds, and where what they settled has to land before they are deleted.
 
-Load this when you are about to create or fill `PLAN.md` or a `PLAN-{N}` step file, and again once the last step merges.
+Load this when you are about to create or fill `PLAN.md` or a `PLAN-{N}` step file, when you set up or update a plan's `STATUS.md`, and again once the last step merges.
 
 ## File layout
 
@@ -41,6 +41,15 @@ When evidence disproves a criterion, record the correction and its reason. Prese
 - **Implementation steps** — ordered list. Each step short enough that a reasonable executor can complete it without further design questions. Cite file paths and line numbers for any claim about existing code.
 - **Gate** — the commands that must exit 0 for the areas this step touches, from [definition-of-done.md](../../../../references/definition-of-done.md), plus any manual check (browser smoke, type-check, build). Looked up rather than authored, which is why it is its own section and not the last acceptance box — buried in a checklist it becomes the item nobody reads.
 - **Risk / open questions** — anything you're not sure about; flag uncertainty rather than burying it. A question that changes what the step builds has to close before the step is handed off. Carry forward only the ones the executor can hit and route around.
+
+## Tracking a plan across sessions
+
+When a plan runs over several sessions, keep two more files in its folder:
+
+- **`STATUS.md`** holds current state only. Before stopping, each session rewrites its "Next session" section in full rather than appending, deletes passed gates and merged step rows, and lists merged steps on one Merged line. Per-step detail stays in the step's own file.
+- **`LOG.md`** holds the history, one short entry per session. Past 10 entries, fold all but the last 5 into a Summary at the top.
+
+Start each session by checking `STATUS.md` against git and GitHub; it can lag behind them.
 
 ## Lifecycle
 
