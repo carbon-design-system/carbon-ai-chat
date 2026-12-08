@@ -49,7 +49,7 @@ export type PublicChatHumanAgentState = Readonly<
  * and the human agent connection. {@link PublicChatState} extends it with the state the prebuilt
  * chat keeps for its views, input, and panels.
  *
- * Read it through {@link ChatSDKInstance.state}. A `createChatSDK` function that starts a
+ * In the prebuilt chat, read it through {@link ChatInstance.state}. A `createChatSDK` function that starts a
  * conversation with no interface arrives with the `@carbon/ai-chat/sdk` entry point in a 2.x minor release.
  *
  * @category SDK
@@ -81,7 +81,7 @@ export interface ChatState {
 
 /**
  * Reads and observes immutable state snapshots of a conversation. `S` is the state there is to read:
- * {@link ChatSDKInstance} reads {@link ChatState}, and {@link ChatInstance} reads the wider
+ * a conversation with no interface reads {@link ChatState}, and {@link ChatInstance} reads the wider
  * {@link PublicChatState}.
  *
  * A `createChatSDK` function that starts a conversation with no interface arrives with the

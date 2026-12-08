@@ -18,10 +18,6 @@ import {
   ViewType,
   type BusEventReceive,
   type ChatInstance,
-  type ChatSDKEventType,
-  type ChatSDKHandlers,
-  type ChatSDKInstance,
-  type ChatSDKInstanceMessaging,
   type ChatState,
   type ChatStateAccess,
   type EventBusHandler,
@@ -30,6 +26,13 @@ import {
   type StreamChunk,
   type TypeAndHandler,
 } from '../../../src/serverEntry';
+// The SDK base types stay out of the package entries in 1.x, so they come from their modules.
+import type { ChatSDKInstanceMessaging } from '../../../src/types/config/ChatSDKInstanceMessaging';
+import type {
+  ChatSDKEventType,
+  ChatSDKHandlers,
+  ChatSDKInstance,
+} from '../../../src/types/instance/ChatSDKInstance';
 
 declare const sdk: ChatSDKInstance;
 declare const chat: ChatInstance;

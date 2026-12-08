@@ -22,8 +22,8 @@ import type { ChatSDKInstance } from './ChatSDKInstance';
 
 /**
  * The interface represents the API contract with the chat widget and contains all the public methods and properties
- * that can be used with Carbon AI Chat. It extends {@link ChatSDKInstance}, the conversation without the interface, with
- * the members that control views, panels, input, focus, and scrolling.
+ * that can be used with Carbon AI Chat. It has the members of a conversation with no interface, plus the members that
+ * control views, panels, input, focus, and scrolling.
  *
  * @category Instance
  */

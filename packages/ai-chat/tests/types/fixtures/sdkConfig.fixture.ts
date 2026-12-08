@@ -17,12 +17,7 @@ import {
   OnErrorType,
   ViewType,
   type ChatInstance,
-  type ChatSDKConfig,
-  type ChatSDKConfigMessaging,
   type ErrorData,
-  type ChatSDKInstance,
-  type ChatSDKPersistedStateConfig,
-  type ChatSDKServiceDeskConfig,
   type OnErrorData,
   type PersistedHumanAgentState,
   type PersistableState,
@@ -33,6 +28,12 @@ import {
   type ServiceDeskFactoryParameters,
   type ServiceDeskPublicConfig,
 } from '../../../src/serverEntry';
+// The SDK base types stay out of the package entries in 1.x, so they come from their modules.
+import type { ChatSDKConfig } from '../../../src/types/config/ChatSDKConfig';
+import type { ChatSDKConfigMessaging } from '../../../src/types/config/ChatSDKConfigMessaging';
+import type { ChatSDKPersistedStateConfig } from '../../../src/types/config/ChatSDKPersistedStateConfig';
+import type { ChatSDKServiceDeskConfig } from '../../../src/types/config/ChatSDKServiceDeskConfig';
+import type { ChatSDKInstance } from '../../../src/types/instance/ChatSDKInstance';
 
 declare const serviceDesk: ServiceDesk;
 
