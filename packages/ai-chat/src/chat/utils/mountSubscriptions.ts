@@ -8,7 +8,7 @@
  */
 
 import type { EventBus } from '../../sdk/events/EventBus';
-import { asArray } from '../../sdk/utils/lang/arrayUtils';
+import castArray from 'lodash-es/castArray.js';
 import type { ChatInstance } from '../../types/instance/ChatInstance';
 import type { TypeAndHandler } from '../../types/instance/EventHandlers';
 
@@ -56,7 +56,7 @@ function mountSubscriptions(
         return self();
       }
       record();
-      asArray(handlers).forEach((entry) => {
+      castArray(handlers).forEach((entry) => {
         eventBus.on(entry);
         if (typeof entry.handler === 'function') {
           own.add({ type: entry.type, handler: entry.handler });
@@ -70,7 +70,7 @@ function mountSubscriptions(
         return self();
       }
       record();
-      asArray(handlers).forEach(({ type, handler }) => {
+      castArray(handlers).forEach(({ type, handler }) => {
         if (typeof handler !== 'function') {
           // The bus reports it.
           eventBus.once({ type, handler });
@@ -95,7 +95,7 @@ function mountSubscriptions(
 
     off: (handlers: TypeAndHandler | TypeAndHandler[]) => {
       eventBus.off(handlers);
-      asArray(handlers).forEach(({ type, handler }) => {
+      castArray(handlers).forEach(({ type, handler }) => {
         // As on the bus: no handler removes every handler of the type, and a
         // handler removes one of its copies.
         for (const entry of own) {

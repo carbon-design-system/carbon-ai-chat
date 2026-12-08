@@ -24,7 +24,6 @@ import {
 import ObjectMap from '../../types/utilities/ObjectMap';
 import { HistoryItem, HistoryNote } from '../../types/messaging/History';
 import { FileStatusValue } from '../utils/constants';
-import { findLast } from '../utils/lang/arrayUtils';
 import { deepFreeze } from '../utils/lang/objectUtils';
 import {
   addDefaultsToMessage,
@@ -478,8 +477,7 @@ function markIsLatestWelcomeNode(loadingState: LoadingState) {
   const mainThreadMessages = threadMessagesByThreadID[THREAD_ID_MAIN];
 
   // Look for the most recent welcome message.
-  const welcomeRequest = findLast(
-    mainThreadMessages,
+  const welcomeRequest = mainThreadMessages?.findLast(
     (message) => isRequest(message) && message.history.is_welcome_request
   );
 

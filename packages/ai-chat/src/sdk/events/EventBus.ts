@@ -12,10 +12,11 @@
  * the event is fired.
  */
 
+import castArray from 'lodash-es/castArray.js';
 import cloneDeep from 'lodash-es/cloneDeep.js';
 
 import { BusEvent, BusEventType } from '../../types/events/eventBusTypes';
-import { asArray, asyncForEach } from '../utils/lang/arrayUtils';
+import { asyncForEach } from '../utils/lang/arrayUtils';
 import {
   consoleError,
   consoleLog,
@@ -226,7 +227,7 @@ class EventBus {
    * @returns The instance for method chaining.
    */
   on(handlers: TypeAndHandler | TypeAndHandler[]) {
-    const data = asArray(handlers);
+    const data = castArray(handlers);
     data.forEach(({ type, handler }) => {
       if (!type) {
         throw new Error(
@@ -254,7 +255,7 @@ class EventBus {
    * @returns The instance for method chaining.
    */
   off(handlers: TypeAndHandler | TypeAndHandler[]) {
-    const data: TypeAndHandler[] = asArray(handlers);
+    const data: TypeAndHandler[] = castArray(handlers);
     data.forEach(({ type, handler }) => {
       const handlersForType = this.handlersByType.get(type);
       if (handlersForType) {
@@ -289,7 +290,7 @@ class EventBus {
    * @returns The instance for method chaining.
    */
   once(handlers: TypeAndHandler | TypeAndHandler[]) {
-    const data = asArray(handlers);
+    const data = castArray(handlers);
     data.forEach(({ type, handler }) => {
       if (typeof handler === 'function') {
         const onceHandler = (event: BusEvent, instance: ChatInstance) => {
