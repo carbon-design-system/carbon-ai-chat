@@ -20,7 +20,7 @@ import { InboundStreamingCoordinator } from './InboundStreamingCoordinator';
 import type { StreamResponseMeta } from './state/StreamState';
 import { OnErrorType } from '../../../types/config/ErrorConfig';
 import { CancellationReason } from '../../../types/config/MessagingConfig';
-import type { ChatSDKErrorData } from '../../../types/config/ChatSDKErrorData';
+import type { ErrorData } from '../../../types/config/ChatSDKErrorData';
 import type { FailTurnOptions } from '../../../types/config/ChatSDKInstanceMessaging';
 import { MessageErrorState } from '../../../types/messaging/LocalMessageItem';
 import {
@@ -79,7 +79,7 @@ class TerminationWorkflow {
       return;
     }
     const target = this.failTurnTarget(options.messageID);
-    const error: ChatSDKErrorData = {
+    const error: ErrorData = {
       errorType: OnErrorType.MESSAGE_COMMUNICATION,
       message: options.error?.message ?? DEFAULT_TURN_FAILED_MESSAGE,
       otherData: options.error?.otherData,
