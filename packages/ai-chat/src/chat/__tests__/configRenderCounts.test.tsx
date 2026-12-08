@@ -30,11 +30,15 @@ import {
   selectIsReadonly,
   usePublicChatState,
 } from '../hooks/usePublicChatState';
-import { setIsConnecting } from '../../sdk/store/humanAgentActions';
+import {
+  agentUpdateIsTyping,
+  setIsConnecting,
+} from '../../sdk/store/humanAgentActions';
 import { inputIsDisabled } from '../utils/inputRouting';
 import actions from '../../sdk/store/actions';
 import { shallowEqual } from '../../sdk/store/appStore';
 import { AppState } from '../../types/state/AppState';
+import type { ServiceManager } from '../../sdk/services/ServiceManager';
 import { PublicConfig } from '../../types/config/PublicConfig';
 import {
   makeConfigStore,
@@ -363,9 +367,18 @@ describe('config-change re-render counts', () => {
         )
       );
     });
-    expect(manager.instance.state.get().input.rawValue).toBe('hi');
+    const publicState = (manager as unknown as ServiceManager).instance.state;
+    expect(publicState.get().input.rawValue).toBe('hi');
     expect(shellRenders).toBe(1);
     expect(readonlyRenders).toBe(1);
+
+    // The agent typing rebuilds public `humanAgent`, but none of the
+    // shell's values change.
+    act(() => {
+      store.dispatch(agentUpdateIsTyping(true));
+    });
+    expect(publicState.get().humanAgent.isTyping).toBe(true);
+    expect(shellRenders).toBe(1);
 
     // An agent connect changes the shell's routing once, and not read-only.
     act(() => {

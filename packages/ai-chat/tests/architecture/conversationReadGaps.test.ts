@@ -125,7 +125,7 @@ it('reads the agent connection from instance.state', () => {
   ).toEqual([]);
 });
 
-// #2824: the read-only and history-loaded reads come from instance.state now.
+// The read-only and history-loaded reads come from instance.state now.
 it('reads read-only and history state from instance.state', () => {
   expect(
     current.filter((read) =>

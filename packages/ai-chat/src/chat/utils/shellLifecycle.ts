@@ -198,12 +198,24 @@ export function selectShellChatState(state: PublicChatState) {
     agentDisablesInput: agent.disableInput,
     inputPlaceholderKey: agent.inputPlaceholderKey,
     agentUploadInProgress: Boolean(state.humanAgent.isUploadingFile),
-    deskCapabilities: state.humanAgent.capabilities,
+    // Each limit on its own: `capabilities` is rebuilt whenever any agent
+    // field changes, such as the agent typing.
+    ...deskLimitsOf(state.humanAgent.capabilities),
     isReadonly: state.isReadonly,
     isHistoryLoaded: state.isHistoryLoaded,
     isReplyRunning: state.isReplyRunning,
     canStop: state.canStop,
     pendingUploads: state.pendingUploads,
+  };
+}
+
+function deskLimitsOf(capabilities: Readonly<ServiceDeskCapabilities>) {
+  return {
+    deskAllowsFileUploads: capabilities.allowFileUploads,
+    deskAllowsMultipleFileUploads: capabilities.allowMultipleFileUploads,
+    deskFileUploadTypes: capabilities.allowedFileUploadTypes,
+    deskMaxFileSizeBytes: capabilities.maxFileSizeBytes,
+    deskMaxFiles: capabilities.maxFiles,
   };
 }
 
