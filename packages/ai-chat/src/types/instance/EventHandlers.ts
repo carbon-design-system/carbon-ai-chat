@@ -101,7 +101,7 @@ export interface EventHandlers {
  *
  * @typeParam T The event this handler receives.
  * @typeParam I The instance this handler receives. Defaults to {@link ChatInstance}; handlers registered
- * through {@link ChatSDKInstance.on} receive {@link ChatSDKInstance}.
+ * on a conversation with no interface receive that conversation, without the interface members.
  * @category Instance
  * @category SDK
  */
