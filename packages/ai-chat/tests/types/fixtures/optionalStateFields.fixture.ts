@@ -26,11 +26,20 @@ import {
 export const olderSdkState: ChatSDKState = {
   messages: [],
   status: 'ready',
+  // 2.0.0 requires these fields, so this object has them; the 1.x optional fields stay left out.
+  isReadonly: false,
+  isHistoryLoaded: true,
+  canStop: false,
   humanAgent: {
     isConnected: false,
     isConnecting: false,
     isSuspended: false,
     responseUserProfiles: {},
+    capabilities: {
+      allowFileUploads: false,
+      allowMultipleFileUploads: false,
+      allowedFileUploadTypes: '',
+    },
   },
   activeResponseId: null,
 };

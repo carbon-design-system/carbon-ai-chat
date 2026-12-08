@@ -20,6 +20,7 @@ import {
   contractChat,
   contractSetup,
   countChatReady,
+  deferred,
   fakeBackend,
   pause,
   sendSources,
@@ -49,6 +50,7 @@ describe('hydration on first open', () => {
 
   it('fires no chat:ready and sends no welcome on a reopen', async () => {
     const { instance, ready, sources } = await closedChat();
+    expect(instance.state.get().isHistoryLoaded).toBe(false);
     await changeView(instance, ViewType.MAIN_WINDOW);
     await waitFor(() => expect(ready.count()).toBe(1));
     expect(sources()).toEqual([WELCOME]);
@@ -60,6 +62,22 @@ describe('hydration on first open', () => {
     await pause();
     expect(ready.count()).toBe(1);
     expect(sources()).toEqual([WELCOME]);
+  });
+
+  it('reports history loaded only once customLoadHistory resolves', async () => {
+    const history = deferred<HistoryItem[]>();
+    const { instance, ready } = await closedChat(
+      {},
+      { customLoadHistory: () => history.promise }
+    );
+    await changeView(instance, ViewType.MAIN_WINDOW);
+    await pause();
+    expect(instance.state.get().isHistoryLoaded).toBe(false);
+    expect(ready.count()).toBe(0);
+
+    await act(async () => history.resolve([]));
+    await waitFor(() => expect(ready.count()).toBe(1));
+    expect(instance.state.get().isHistoryLoaded).toBe(true);
   });
 });
 
@@ -85,6 +103,7 @@ describe('restart and clear on a mounted chat', () => {
     await waitFor(() => expect(backend.requests).toHaveLength(2));
     const welcome = await backend.next();
     expect(ready.count()).toBe(1);
+    expect(instance.state.get().isHistoryLoaded).toBe(false);
     await act(async () => {
       welcome.resolve();
       await restart;
@@ -102,9 +121,11 @@ describe('restart and clear on a mounted chat', () => {
     await pause();
     expect(sources()).toEqual([WELCOME]);
     expect(ready.count()).toBe(1);
+    expect(instance.state.get().isHistoryLoaded).toBe(false);
 
     await changeView(instance, ViewType.MAIN_WINDOW);
     await waitFor(() => expect(ready.count()).toBe(2));
+    expect(instance.state.get().isHistoryLoaded).toBe(true);
     expect(sources()).toEqual([WELCOME, WELCOME]);
   });
 
@@ -129,17 +150,19 @@ describe('restart and clear on a mounted chat', () => {
       }
     );
     await act(() => instance.messaging.clearConversation());
+    expect(instance.state.get().isHistoryLoaded).toBe(false);
     await changeView(instance, ViewType.MAIN_WINDOW);
     await waitFor(() => expect(ready.count()).toBe(1));
     expect(loads).toBe(1);
     expect(sources()).toEqual([WELCOME]);
     expect(instance.getState().status).toBe('ready');
 
+    // A clear loads nothing, and a loaded chat reads loaded again once it ends.
     await act(() => instance.messaging.clearConversation());
     await pause();
     expect(loads).toBe(1);
     expect(sources()).toEqual([WELCOME]);
-    expect(ready.count()).toBe(1);
+    expect(instance.state.get().isHistoryLoaded).toBe(true);
   });
 
   it('loads history once for a send before the first open, after a clear', async () => {

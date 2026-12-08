@@ -157,6 +157,57 @@ describe('SDK agent availability and file ownership', () => {
     );
   });
 
+  it('publishes the desk’s limits as humanAgent.capabilities, and staging a file keeps humanAgent', async () => {
+    const desk = integration();
+    await withSDK(
+      async (sdk) => {
+        try {
+          expect(sdk.state.get().humanAgent.capabilities).toEqual({
+            allowFileUploads: false,
+            allowMultipleFileUploads: false,
+            allowedFileUploadTypes: '',
+          });
+          await sdk.serviceDesk.startConversation();
+          await desk.callback.agentJoined(AGENT);
+          desk.callback.updateCapabilities({
+            allowFileUploads: true,
+            allowMultipleFileUploads: true,
+            allowedFileUploadTypes: 'image/*',
+            maxFileSizeBytes: 1024,
+            maxFiles: 2,
+          });
+          const capabilities = {
+            allowFileUploads: true,
+            allowMultipleFileUploads: true,
+            allowedFileUploadTypes: 'image/*',
+            maxFileSizeBytes: 1024,
+            maxFiles: 2,
+          };
+          expect(sdk.state.get().humanAgent.capabilities).toEqual(capabilities);
+          expect(Object.isFrozen(sdk.state.get().humanAgent.capabilities)).toBe(
+            true
+          );
+
+          const before = sdk.state.get().humanAgent;
+          const staged = await sdk.messaging.addFile(png('staged.png'));
+          expect(sdk.state.get().pendingUploads).toHaveLength(1);
+          expect(sdk.state.get().humanAgent).toBe(before);
+          sdk.messaging.removeFile(staged.id);
+
+          desk.callback.updateCapabilities({ maxFiles: 1 });
+          expect(sdk.state.get().humanAgent.capabilities).toEqual({
+            ...capabilities,
+            maxFiles: 1,
+          });
+        } finally {
+          await sdk.serviceDesk.endConversation();
+        }
+      },
+      () => undefined,
+      { serviceDeskFactory: desk.factory }
+    );
+  });
+
   it('finishes an assistant upload in its original input and removes it while the agent input is active', async () => {
     const desk = integration();
     const sent: MessageRequest[] = [];

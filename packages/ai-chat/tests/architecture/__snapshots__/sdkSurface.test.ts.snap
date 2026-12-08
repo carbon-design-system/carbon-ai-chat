@@ -326,9 +326,12 @@ interface ChatSDKServiceDeskConfig (src/types/config/ChatSDKServiceDeskConfig.ts
 
 interface ChatSDKState (src/types/instance/ChatSDKState.ts)
   activeResponseId: string
+  canStop: boolean
   error?: Readonly<ChatSDKErrorData>
   hasInFlightUploads?: boolean
-  humanAgent: Readonly<PersistedHumanAgentState & { isConnecting: boolean; isScreenSharing?: boolean; isReconnecting?: boolean; isTyping?: boolean; availability?: AgentAvailability | null; isUploadingFile?: boolean; }>
+  humanAgent: Readonly<PersistedHumanAgentState & { isConnecting: boolean; isScreenSharing?: boolean; isReconnecting?: boolean; isTyping?: boolean; availability?: AgentAvailability | null; isUploadingFile?: boolean; capabilities: Readonly<ServiceDeskCapabilities>; }>
+  isHistoryLoaded: boolean
+  isReadonly: boolean
   isRestarting?: boolean
   messageItems?: ReadonlyArray<Readonly<ChatSDKMessageItem>>
   messages: ReadonlyArray<Readonly<Message>>

@@ -264,6 +264,7 @@ describe('SDK public lifecycle', () => {
       namespace: 'lifecycle-copy-adopt',
       isReadonly: true,
     });
+    expect(first.state.get().isReadonly).toBe(true);
     await expect(first.messaging.send('blocked')).rejects.toThrow(
       'read only mode'
     );
@@ -282,6 +283,7 @@ describe('SDK public lifecycle', () => {
     };
     const current = await createChatSDK(adopting);
     handles.push(current);
+    expect(current.state.get().isReadonly).toBe(false);
     expect(current.state.get().messages.map(({ id }) => id)).toEqual(['kept']);
     adopting.messaging.customSendMessage = async () => {
       calls.push('caller mutation');
@@ -296,6 +298,12 @@ describe('SDK public lifecycle', () => {
       namespace: 'lifecycle-copy-update',
       isReadonly: true,
     });
+    expect(handle.state.get().isReadonly).toBe(true);
+    const readonly: boolean[] = [];
+    handle.state.select(
+      (state) => state.isReadonly,
+      (value) => readonly.push(value)
+    );
     await expect(handle.messaging.send('blocked')).rejects.toThrow(
       'read only mode'
     );
@@ -309,6 +317,8 @@ describe('SDK public lifecycle', () => {
       },
     };
     await expect(handle.updateConfig(updated)).resolves.toBeUndefined();
+    expect(handle.state.get().isReadonly).toBe(false);
+    expect(readonly).toEqual([false]);
     updated.messaging.customSendMessage = async () => {
       calls.push('caller mutation');
     };

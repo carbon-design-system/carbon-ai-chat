@@ -144,6 +144,7 @@ describe('state:change (deprecated)', () => {
   // Each of those is its own notification after the view change's.
   // @covers instance.state.subscribe state.viewState state.status
   // @covers state.isHydratingCounter state.messages state.input.focused
+  // @covers state.isHistoryLoaded
   it('fires first for the view change on a first open, then for each change the loading and the input make', async () => {
     const backend = fakeBackend({ autoResolve: true });
     const { instance } = await contractChat({
@@ -173,6 +174,7 @@ describe('state:change (deprecated)', () => {
     ]);
     expect(values((state) => state.isHydratingCounter)).toEqual([0, 1, 0]);
     expect(values((state) => state.input.focused)).toEqual([false, true]);
+    expect(values((state) => state.isHistoryLoaded)).toEqual([false, true]);
     expect(
       events[events.length - 1].newState.messages.map(({ id }) => id)
     ).toEqual([backend.requests[0].request.id]);
@@ -182,6 +184,7 @@ describe('state:change (deprecated)', () => {
         'viewState',
         'status',
         'isHydratingCounter',
+        'isHistoryLoaded',
         'messages',
         'input',
       ])

@@ -130,8 +130,9 @@ function resetStopStreamingButton(store: StoreLike) {
     store.dispatch(actions.setStopStreamingButtonMetadataDisabled(false));
   }
   if (stopStreamingState.isVisible) {
-    store.dispatch(actions.setStopStreamingButtonDisabled(false));
+    // Hide first, so public `canStop` never reads `true` between the two writes.
     store.dispatch(actions.setStopStreamingButtonVisible(false));
+    store.dispatch(actions.setStopStreamingButtonDisabled(false));
   }
 }
 

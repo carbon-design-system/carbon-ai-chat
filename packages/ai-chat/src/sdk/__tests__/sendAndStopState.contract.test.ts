@@ -1,0 +1,153 @@
+/*
+ *  Copyright IBM Corp. 2026
+ *
+ *  This source code is licensed under the Apache-2.0 license found in the
+ *  LICENSE file in the root directory of this source tree.
+ *
+ *  @license
+ */
+
+import type { ChatSDKConfig } from '../index';
+import { MessageState } from '../../types/config/MessagingConfig';
+import { ErrorType } from '../../types/config/ServiceDeskConfig';
+import {
+  MessageResponseTypes,
+  type MessageResponse,
+} from '../../types/messaging/Messages';
+import {
+  bounded,
+  deskIntegration,
+  gate,
+  sdkScope,
+} from './helpers/lifecycleControl';
+import { withSDK } from './helpers/publicContract';
+
+type Send = NonNullable<
+  NonNullable<ChatSDKConfig['messaging']>['customSendMessage']
+>;
+
+const scope = sdkScope();
+
+afterEach(() => {
+  scope.destroy();
+});
+
+describe('isReadonly during a human agent conversation', () => {
+  it('follows the desk’s disconnect, not config, while routed to the agent', async () => {
+    const desk = deskIntegration();
+    const handle = await scope.create({
+      namespace: 'readonly-agent',
+      isReadonly: true,
+      serviceDeskFactory: desk.factory,
+    });
+    expect(handle.state.get().isReadonly).toBe(true);
+    try {
+      await desk.connect(handle);
+      expect(handle.state.get().isReadonly).toBe(false);
+
+      await desk.callback.setErrorStatus({
+        type: ErrorType.DISCONNECTED,
+        isDisconnected: true,
+      });
+      expect(handle.state.get().isReadonly).toBe(true);
+      await expect(handle.messaging.send('while down')).rejects.toThrow(
+        'read only mode'
+      );
+
+      await desk.callback.setErrorStatus({
+        type: ErrorType.DISCONNECTED,
+        isDisconnected: false,
+      });
+      expect(handle.state.get().isReadonly).toBe(false);
+    } finally {
+      await handle.serviceDesk.endConversation();
+    }
+    expect(handle.state.get().isReadonly).toBe(true);
+  });
+});
+
+/** A reply whose one text item streams with the given `cancellable` flag. */
+function streamingReply(
+  requestID: string,
+  cancellable: boolean
+): MessageResponse {
+  return {
+    id: 'reply',
+    request_id: requestID,
+    output: {
+      generic: [
+        {
+          response_type: MessageResponseTypes.TEXT,
+          text: 'Partial',
+          streaming_metadata: { id: 'answer', cancellable },
+        },
+      ],
+    },
+  };
+}
+
+describe('canStop', () => {
+  it('is true while a cancellable stream runs, and false once it’s stopped', async () => {
+    const streaming = gate();
+    const finish = gate();
+    const send: Send = async (request, _options, instance) => {
+      await instance.messaging.upsertMessage(
+        'reply',
+        MessageState.STREAMING,
+        () => streamingReply(request.id, true)
+      );
+      streaming.resolve();
+      await finish.promise;
+    };
+    await withSDK(async (sdk) => {
+      const values: boolean[] = [];
+      sdk.state.select(
+        (state) => state.canStop,
+        (value) => values.push(value)
+      );
+      expect(sdk.state.get().canStop).toBe(false);
+
+      const sending = sdk.messaging.send('Tell me a story');
+      await bounded(streaming.promise, 'Stream start');
+      expect(sdk.state.get().canStop).toBe(true);
+
+      await sdk.messaging.stop();
+      expect(sdk.state.get().canStop).toBe(false);
+      finish.resolve();
+      await bounded(sending, 'Stopped send');
+      expect(values).toEqual([true, false]);
+    }, send);
+  });
+
+  it('is false while the stream is in a part it can’t interrupt, and once the turn ends', async () => {
+    let requestID: string;
+    const streaming = gate();
+    const finish = gate();
+    const send: Send = async (request) => {
+      requestID = request.id;
+      streaming.resolve();
+      await finish.promise;
+    };
+    await withSDK(async (sdk) => {
+      const sending = sdk.messaging.send('Tell me a story');
+      await bounded(streaming.promise, 'Transport entry');
+      const write = (state: MessageState, cancellable: boolean) =>
+        sdk.messaging.upsertMessage('reply', state, () =>
+          streamingReply(requestID, cancellable)
+        );
+
+      await write(MessageState.STREAMING, true);
+      expect(sdk.state.get().canStop).toBe(true);
+      await write(MessageState.STREAMING, false);
+      expect(sdk.state.get().canStop).toBe(false);
+      await write(MessageState.STREAMING, true);
+      expect(sdk.state.get().canStop).toBe(true);
+      await write(MessageState.COMPLETE, true);
+
+      finish.resolve();
+      await bounded(sending, 'Send');
+      expect(sdk.state.get().status).toBe('ready');
+      expect(sdk.state.get().canStop).toBe(false);
+    }, send);
+  });
+});

@@ -95,6 +95,11 @@ describe('state.humanAgent', () => {
     isTyping: false,
     availability: null as null,
     isUploadingFile: false,
+    capabilities: {
+      allowFileUploads: false,
+      allowMultipleFileUploads: false,
+      allowedFileUploadTypes: '',
+    },
   };
 
   it('starts with no agent chat', async () => {

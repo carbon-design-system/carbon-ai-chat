@@ -222,6 +222,9 @@ export const sdkStateFields: Record<keyof ChatSDKState, true> = {
   pendingUploads: true,
   hasInFlightUploads: true,
   isRestarting: true,
+  isReadonly: true,
+  isHistoryLoaded: true,
+  canStop: true,
   humanAgent: true,
   activeResponseId: true,
 };

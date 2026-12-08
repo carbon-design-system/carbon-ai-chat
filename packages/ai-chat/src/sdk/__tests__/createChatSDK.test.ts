@@ -74,6 +74,7 @@ describe('boot (#1732 O2, O3)', () => {
       'h1',
     ]);
     expect(chat.state.get().status).toBe('ready');
+    expect(chat.state.get().isHistoryLoaded).toBe(true);
     chat.destroy();
   });
 });
