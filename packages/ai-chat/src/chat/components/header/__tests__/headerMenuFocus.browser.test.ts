@@ -17,6 +17,7 @@ import {
   byTestId,
 } from '../../../__tests__/helpers/contract';
 import {
+  DIRECTIONS,
   HOSTS,
   FOCUS_WAIT,
   focusSetup,
@@ -144,3 +145,151 @@ for (const framework of HOSTS) {
     await expect.poll(() => hasFocus(options), FOCUS_WAIT).toBe(true);
   });
 }
+
+type OverflowMenu = HTMLElement & { updateComplete: Promise<boolean> };
+type Menu = HTMLElement & { open: boolean };
+
+/** The overflow menu the chat slots into its header's navigation slot. */
+async function headerNavigationMenu() {
+  const header = byTestId(PageObjectId.CHAT_HEADER);
+  const overflowMenu = header.querySelector<OverflowMenu>(
+    ':scope > [slot="navigation"] cds-overflow-menu'
+  );
+  await overflowMenu.updateComplete;
+  const menu = overflowMenu.querySelector<Menu>(':scope > cds-menu');
+  const trigger = overflowMenu.shadowRoot.querySelector('button');
+  return { header, overflowMenu, menu, trigger };
+}
+
+/** Opens the menu from its trigger and waits for its first item's focus. */
+async function openMenu(
+  trigger: HTMLElement,
+  menu: Menu,
+  first: HTMLElement
+): Promise<void> {
+  trigger.click();
+  await expect.poll(() => menu.open && hasFocus(first), FOCUS_WAIT).toBe(true);
+}
+
+describe('header navigation menu', () => {
+  it('composes the overflow menu the way Carbon v12 expects', async () => {
+    await openChat('react', 'ltr', {
+      header: {
+        menuOptions: [
+          { text: 'Settings', handler: vi.fn() },
+          { text: 'Help', handler: vi.fn() },
+        ],
+      },
+    });
+    const { overflowMenu, menu } = await headerNavigationMenu();
+    // In Carbon v12 the menu only opens off a direct `cds-menu` child.
+    expect(menu).not.toBeNull();
+    expect(overflowMenu.querySelector('cds-overflow-menu-body')).toBeNull();
+    // `menu-alignment` is logical: Floating UI mirrors start and end against
+    // the computed direction. The trigger sits at the header's inline start.
+    expect(overflowMenu.getAttribute('menu-alignment')).toBe('bottom-start');
+    expect(
+      Array.from(menu.querySelectorAll('cds-menu-item')).map((item) =>
+        item.getAttribute('label')
+      )
+    ).toEqual(['Settings', 'Help']);
+  });
+
+  it('skips a disabled option, wraps focus, and activates with Enter, Space, and a click', async () => {
+    const first = vi.fn();
+    const disabled = vi.fn();
+    await openChat('react', 'ltr', {
+      header: {
+        menuOptions: [
+          { text: 'First', handler: first },
+          { text: 'Disabled', handler: disabled, disabled: true },
+          { text: 'Last', handler: vi.fn() },
+        ],
+      },
+    });
+    const { menu, trigger } = await headerNavigationMenu();
+    const items = Array.from(
+      menu.querySelectorAll<HTMLElement>('cds-menu-item:not([disabled])')
+    );
+    expect(items).toHaveLength(2);
+    await openMenu(trigger, menu, items[0]);
+    await userEvent.keyboard('{ArrowUp}');
+    await expect.poll(() => hasFocus(items[1]), FOCUS_WAIT).toBe(true);
+    await userEvent.keyboard('{ArrowDown}');
+    await expect.poll(() => hasFocus(items[0]), FOCUS_WAIT).toBe(true);
+    await userEvent.keyboard('{ArrowDown}');
+    await expect.poll(() => hasFocus(items[1]), FOCUS_WAIT).toBe(true);
+    await userEvent.keyboard('{Escape}');
+    await expect
+      .poll(() => !menu.open && hasFocus(trigger), FOCUS_WAIT)
+      .toBe(true);
+    for (const key of ['{Enter}', ' ']) {
+      await openMenu(trigger, menu, items[0]);
+      await userEvent.keyboard(key);
+      await expect
+        .poll(() => !menu.open && hasFocus(trigger), FOCUS_WAIT)
+        .toBe(true);
+    }
+    expect(first).toHaveBeenCalledTimes(2);
+
+    await openMenu(trigger, menu, items[0]);
+    await userEvent.click(
+      menu.querySelector<HTMLElement>('cds-menu-item[disabled]'),
+      { force: true }
+    );
+    expect(disabled).not.toHaveBeenCalled();
+    expect(menu.open).toBe(true);
+    await userEvent.click(items[0]);
+    await expect
+      .poll(() => !menu.open && hasFocus(trigger), FOCUS_WAIT)
+      .toBe(true);
+    expect(first).toHaveBeenCalledTimes(3);
+  });
+
+  for (const direction of DIRECTIONS) {
+    it(`aligns the trigger and keeps the logical menu alignment in ${direction}`, async () => {
+      await openChat('react', direction, {
+        header: { menuOptions: [{ text: 'Settings', handler: vi.fn() }] },
+      });
+      const { overflowMenu } = await headerNavigationMenu();
+      expect(overflowMenu.getAttribute('align')).toBe(
+        direction === 'rtl' ? 'left' : 'right'
+      );
+      // A hand-rolled direction ternary here would double-flip the menu.
+      expect(overflowMenu.getAttribute('menu-alignment')).toBe('bottom-start');
+    });
+  }
+
+  it('centers the navigation vertically in the header toolbar', async () => {
+    await openChat('react', 'ltr', {
+      header: { menuOptions: [{ text: 'Settings', handler: vi.fn() }] },
+    });
+    const { header, overflowMenu } = await headerNavigationMenu();
+    const toolbar = header.shadowRoot.querySelector('cds-aichat-toolbar');
+    const center = (element: Element) => {
+      const { top, height } = element.getBoundingClientRect();
+      return top + height / 2;
+    };
+    const navigation = overflowMenu.parentElement;
+    expect(navigation.getBoundingClientRect().height).toBeGreaterThan(0);
+    expect(Math.abs(center(navigation) - center(toolbar))).toBeLessThanOrEqual(
+      1
+    );
+  });
+
+  it('rounds the overflow trigger with --cds-aichat-border-radius when the corner property is unset', async () => {
+    await openChat('react', 'ltr', {
+      header: { menuOptions: [{ text: 'Settings', handler: vi.fn() }] },
+    });
+    const { overflowMenu } = await headerNavigationMenu();
+    const wrapper = overflowMenu.parentElement;
+    wrapper.style.setProperty('--cds-aichat-border-radius', '12px');
+    // `initial` leaves the per-corner property unset, so its fallback applies.
+    wrapper.style.setProperty(
+      '--cds-aichat-border-radius-start-start',
+      'initial'
+    );
+    // calc(12px - 1px)
+    expect(getComputedStyle(overflowMenu).borderStartStartRadius).toBe('11px');
+  });
+});

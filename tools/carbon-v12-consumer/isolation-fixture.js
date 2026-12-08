@@ -95,14 +95,6 @@ export async function propsFor(tag) {
       })),
       overflow: true,
     },
-    'chat-header': {
-      headerTitle: 'Isolated header',
-      navigationType: 'overflow',
-      navigationOverflowItems: [
-        { text: 'Menu action' },
-        { text: 'Other action', divider: true },
-      ],
-    },
     'history-header': {
       headerTitle: 'Isolated history',
       showCloseAction: true,
@@ -231,6 +223,29 @@ export async function propsFor(tag) {
     },
   };
   return cases[suffix] ?? {};
+}
+
+// Slotted content an element shows only when a host provides it, so the tags
+// it needs are rendered and checked.
+const slottedContent = {
+  'cds-aichat-chat-header':
+    '<div slot="navigation"><cds-overflow-menu><span slot="tooltip-content">Isolated navigation</span><cds-menu><cds-menu-item label="Menu action"></cds-menu-item><cds-menu-item-divider></cds-menu-item-divider><cds-menu-item label="Other action"></cds-menu-item></cds-menu></cds-overflow-menu></div>',
+};
+
+function parse(markup) {
+  const template = document.createElement('template');
+  template.innerHTML = markup;
+  return Array.from(template.content.children);
+}
+
+/** Appends the slotted content `element` needs, and returns the nodes. */
+export function appendSlotted(
+  element,
+  markup = slottedContent[element.localName]
+) {
+  const nodes = markup ? parse(markup) : [];
+  element.append(...nodes);
+  return nodes;
 }
 
 export function slotChildren(
@@ -406,18 +421,23 @@ export async function conditionalStates(element) {
     ],
     'cds-aichat-table': [{ loading: true }],
     'cds-aichat-chat-header': [
-      { navigationType: 'back', navigationBackIcon: Close16 },
+      {
+        slotted:
+          '<div slot="navigation"><cds-icon-button kind="ghost"><span slot="tooltip-content">Back</span></cds-icon-button></div>',
+      },
     ],
   };
   const tags = [];
-  for (const props of states[element.localName] ?? []) {
+  for (const { slotted, ...props } of states[element.localName] ?? []) {
     const previous = Object.fromEntries(
       Object.keys(props).map((key) => [key, element[key]])
     );
     Object.assign(element, props);
+    const added = slotted ? appendSlotted(element, slotted) : [];
     await settle();
     tags.push(...runtimeTags());
     Object.assign(element, previous);
+    added.forEach((node) => node.remove());
     await settle();
   }
   return tags;

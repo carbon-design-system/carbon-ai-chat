@@ -8,6 +8,11 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import Add16 from '@carbon/icons/es/add/16.js';
+import {
+  activateOverflowMenuItem,
+  stopMenuClickPropagation,
+  suppressMenuItemSpaceScroll,
+} from '@carbon/ai-chat-components/es/globals/utils/menu-item-activation.js';
 import { elementEntries, wrapperEntries } from './entries';
 
 const root = document.getElementById('root')!;
@@ -44,10 +49,10 @@ function configureElement(name: string, element: HTMLElement) {
   } else if (name === 'history-panel-item-input') {
     values.value = 'Conversation';
   } else if (name === 'chat-header') {
-    values.headerTitle = 'Header';
-    values.navigationType = 'overflow';
-    values.navigationOverflowLabel = 'Options';
-    values.navigationOverflowItems = menuItems();
+    const title = document.createElement('span');
+    title.slot = 'title';
+    title.textContent = 'Header';
+    element.append(headerNavigation(), title);
   } else if (name === 'history-panel-item') {
     values.name = 'Conversation';
     values.showActions = true;
@@ -95,6 +100,37 @@ function configureElement(name: string, element: HTMLElement) {
     element.textContent = 'Slotted content';
   }
   Object.assign(element, values);
+}
+
+// The overflow menu a host slots into the chat header's navigation slot.
+function headerNavigation() {
+  const navigation = document.createElement('div');
+  navigation.slot = 'navigation';
+  const overflow = document.createElement(`${carbonPrefix}-overflow-menu`);
+  overflow.setAttribute('autoalign', '');
+  overflow.setAttribute('menu-alignment', 'bottom-start');
+  const tooltip = document.createElement('span');
+  tooltip.slot = 'tooltip-content';
+  tooltip.textContent = 'Options';
+  const menu = document.createElement(`${carbonPrefix}-menu`);
+  menu.addEventListener('click', stopMenuClickPropagation);
+  for (const item of menuItems()) {
+    if (item.divider) {
+      menu.append(document.createElement(`${carbonPrefix}-menu-item-divider`));
+    }
+    const menuItem = document.createElement(`${carbonPrefix}-menu-item`);
+    menuItem.setAttribute('label', item.text);
+    menuItem.toggleAttribute('disabled', !!item.disabled);
+    if (item.danger) {
+      menuItem.setAttribute('kind', 'danger');
+    }
+    menuItem.addEventListener('keydown', suppressMenuItemSpaceScroll);
+    menuItem.addEventListener('click', () => activateOverflowMenuItem(item));
+    menu.append(menuItem);
+  }
+  overflow.append(tooltip, menu);
+  navigation.append(overflow);
+  return navigation;
 }
 
 function menuItems() {

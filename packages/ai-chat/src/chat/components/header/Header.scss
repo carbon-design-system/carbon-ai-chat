@@ -57,3 +57,45 @@ cds-aichat-header-view {
 .cds-aichat--header__slug-title {
   padding-block-end: layout.$spacing-04;
 }
+
+// Navigation slotted into the chat header. The toolbar centers its own
+// navigation slot's children, but slotted content reaches it through the
+// header's forwarding slot, so center the navigation here.
+.cds-aichat--header__navigation {
+  display: flex;
+  align-items: center;
+  margin-block: auto;
+}
+
+// Wrapper div for the overflow menu - provides positioning context
+.cds-aichat--header__overflow-wrapper {
+  position: relative;
+
+  // Apply rounded corners to the overflow menu in the wrapper
+  cds-overflow-menu {
+    border-start-start-radius: calc(
+      var(
+          --cds-aichat-border-radius-start-start,
+          var(--cds-aichat-border-radius)
+        ) - layout.rem(1px)
+    );
+
+    &::part(button) {
+      border-start-start-radius: calc(
+        var(
+            --cds-aichat-border-radius-start-start,
+            var(--cds-aichat-border-radius)
+          ) - layout.rem(1px)
+      );
+    }
+  }
+}
+
+.cds-aichat--header__overflow-icon {
+  // Ensure the overflow menu icon has the proper color
+  color: theme.$icon-primary;
+}
+
+.cds-aichat--header__name {
+  font-weight: bold;
+}

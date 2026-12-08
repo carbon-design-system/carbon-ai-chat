@@ -14,10 +14,15 @@ import '@carbon/web-components/es/components/button/index.js';
 import '@carbon/web-components/es/components/content-switcher/index.js';
 import { html } from 'lit';
 import { ref, createRef } from 'lit/directives/ref.js';
+import { iconLoader } from '@carbon/web-components/es/globals/internal/icon-loader.js';
 import Close from '@carbon/icons/es/close/16.js';
 import Restart from '@carbon/icons/es/restart/16.js';
 import Menu16 from '@carbon/icons/es/menu/16.js';
 import ChevronLeft from '@carbon/icons/es/chevron--left/16.js';
+import {
+  activateOverflowMenuItem,
+  stopMenuClickPropagation,
+} from '../../../globals/utils/menu-item-activation.js';
 import styles from './story-styles.scss?lit';
 
 const sampleActions = [
@@ -49,20 +54,82 @@ const sampleOverflowItems = [
   },
 ];
 
+/**
+ * The title slot's recommended content: one line, with the whole text in a
+ * tooltip when it's cut off.
+ */
+const renderTitle = (title, name) =>
+  title || name
+    ? html`<cds-aichat-truncated-text
+        slot="title"
+        lines="1"
+        type="tooltip"
+        value=${[title, name].filter(Boolean).join(' ')}
+        >${title} <strong>${name}</strong></cds-aichat-truncated-text
+      >`
+    : '';
+
 export default {
   title: 'Preview/Chat shell/Header',
   args: {
-    headerTitle: 'title',
-    headerName: 'name',
+    title: 'title',
+    name: 'name',
+    navigation: 'none',
   },
   argTypes: {
-    headerTitle: {
+    title: {
       control: 'text',
-      description: 'Main title text',
+      table: { category: 'slot' },
+      description:
+        "Title text. This Storybook-only control fills the title slot with a `cds-aichat-truncated-text`. `slot='title'`",
     },
-    headerName: {
+    name: {
       control: 'text',
-      description: 'Subtitle/name text',
+      table: { category: 'slot' },
+      description:
+        "Name text shown after the title. This Storybook-only control fills the title slot. `slot='title'`",
+    },
+    navigation: {
+      control: 'select',
+      options: ['back', 'overflow', 'none'],
+      mapping: {
+        back: html`<div slot="navigation">
+          <cds-icon-button
+            kind="ghost"
+            size="md"
+            align="bottom-start"
+            enter-delay-ms="0"
+            leave-delay-ms="0"
+            @click=${() => console.log('Back clicked')}>
+            ${iconLoader(ChevronLeft, { slot: 'icon' })}
+            <span slot="tooltip-content">Back</span>
+          </cds-icon-button>
+        </div>`,
+        overflow: html`<div slot="navigation">
+          <cds-overflow-menu
+            autoalign
+            align="bottom-start"
+            menu-alignment="bottom-start"
+            enter-delay-ms="0"
+            leave-delay-ms="0">
+            ${iconLoader(Menu16, { slot: 'icon' })}
+            <span slot="tooltip-content">Menu</span>
+            <cds-menu @click=${stopMenuClickPropagation}>
+              ${sampleOverflowItems.map(
+                (item) =>
+                  html`<cds-menu-item
+                    label=${item.text}
+                    @click=${() =>
+                      activateOverflowMenuItem(item)}></cds-menu-item>`
+              )}
+            </cds-menu>
+          </cds-overflow-menu>
+        </div>`,
+        none: undefined,
+      },
+      table: { category: 'slot' },
+      description:
+        "Navigation controls, such as a back button or an overflow menu. `slot='navigation'`",
     },
     fixedActions: {
       control: 'select',
@@ -123,11 +190,8 @@ export const Default = {
         ${styles}
       </style>
       <cds-aichat-shell>
-        <cds-aichat-chat-header
-          slot="header"
-          .headerTitle=${args.headerTitle}
-          .headerName=${args.headerName}
-          .actions=${actions}>
+        <cds-aichat-chat-header slot="header" .actions=${actions}>
+          ${args.navigation} ${renderTitle(args.title, args.name)}
           ${args.fixedActions}
           ${
             args.aiLabel
@@ -157,21 +221,12 @@ export const Default = {
 
 export const WithOverflowNavigation = {
   args: {
-    navigationOverflowLabel: 'Menu',
-    navigationOverflowAriaLabel: 'Open menu',
+    navigation: 'overflow',
     showActions: true,
     fixedActions: 'none',
     aiLabel: false,
   },
   argTypes: {
-    navigationOverflowLabel: {
-      control: 'text',
-      description: 'Label for overflow menu button',
-    },
-    navigationOverflowAriaLabel: {
-      control: 'text',
-      description: 'Aria label for overflow menu',
-    },
     showActions: {
       control: 'boolean',
       description: 'Show or hide action buttons',
@@ -184,16 +239,8 @@ export const WithOverflowNavigation = {
         ${styles}
       </style>
       <cds-aichat-shell>
-        <cds-aichat-chat-header
-          slot="header"
-          .headerTitle=${args.headerTitle}
-          .headerName=${args.headerName}
-          .actions=${actions}
-          navigation-type="overflow"
-          .navigationOverflowIcon=${Menu16}
-          navigation-overflow-label=${args.navigationOverflowLabel}
-          navigation-overflow-aria-label=${args.navigationOverflowAriaLabel}
-          .navigationOverflowItems=${sampleOverflowItems}>
+        <cds-aichat-chat-header slot="header" .actions=${actions}>
+          ${args.navigation} ${renderTitle(args.title, args.name)}
           ${args.fixedActions}
           ${
             args.aiLabel
@@ -223,10 +270,7 @@ export const WithOverflowNavigation = {
 
 export const WithFocusManagement = {
   args: {
-    headerTitle: 'title',
-    headerName: 'name',
-    navigationType: 'back',
-    navigationBackLabel: 'Back',
+    navigation: 'back',
     showActions: true,
     overflow: false,
     fixedActions: 'none',
@@ -255,15 +299,9 @@ export const WithFocusManagement = {
           <cds-aichat-chat-header
             ${ref(headerRef)}
             slot="header"
-            .headerTitle=${args.headerTitle}
-            .headerName=${args.headerName}
             .actions=${actions}
-            ?overflow=${args.overflow}
-            navigation-type=${args.navigationType}
-            .navigationBackIcon=${ChevronLeft}
-            navigation-back-label=${args.navigationBackLabel}
-            @cds-aichat-chat-header-navigation-back-click=${() =>
-              console.log('Back clicked')}>
+            ?overflow=${args.overflow}>
+            ${args.navigation} ${renderTitle(args.title, args.name)}
             ${args.fixedActions}
             ${
               args.aiLabel

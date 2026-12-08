@@ -15,89 +15,86 @@ import * as ChatHeaderReactStories from './chat-header-react.stories';
 
 ## Overview
 
-The `<ChatHeader>` component wraps the `cds-aichat-chat-header` web component to provide a consistent header interface for chat applications inside React applications. It is built on top of the Toolbar component and includes support for navigation, title display, actions, and custom content through slots.
+The `<ChatHeader>` component wraps the `cds-aichat-chat-header` web component to provide a consistent header interface for chat applications inside React applications. It is built on top of the Toolbar component. It takes its navigation, title, and custom content as children with a `slot`, and renders its actions from the `actions` prop.
 
 The chat header includes support for:
 
-- **Navigation** - Back button or overflow menu for navigation actions
-- **Title Display** - Shows header title and optional subtitle/name
+- **Navigation** - Pass a back button, an overflow menu, or other controls with `slot="navigation"`
+- **Title Display** - Pass the title, and an optional name, with `slot="title"`
 - **Actions** - Configurable action buttons with overflow support
 - **Custom Slots** - Flexible content placement through slots
 - **Focus Management** - Built-in focus management with `requestFocus()` method
 
-> **Deprecated:** The `headerTitle`, `headerName`, `navigationType`, `navigationBack*`, and `navigationOverflow*` props are deprecated, and 2.0.0 removes them. On 1.x they work as before. Use the `title` slot for the title and name, and the `navigation` slot for navigation controls.
-
 ### Getting started
 
-Here's a quick example to get you started.
+Here's a quick example to get you started. The header doesn't truncate its title. For one line with the whole text in a tooltip, pass a `TruncatedText`.
 
 ```jsx
-import { ChatHeader } from '@carbon/ai-chat-components/react';
-import { Close, Restart } from '@carbon/icons-react';
+import { ChatHeader, TruncatedText } from '@carbon/ai-chat-components/react';
+import { Restart } from '@carbon/icons-react';
 
 const actions = [
   {
-    renderIcon: Restart,
-    iconDescription: 'Restart conversation',
+    text: 'Restart conversation',
+    icon: Restart,
     onClick: () => console.log('Restart clicked'),
-  },
-];
-
-const fixedActions = [
-  {
-    renderIcon: Close,
-    iconDescription: 'Close chat',
-    onClick: () => console.log('Close clicked'),
   },
 ];
 
 function MyComponent() {
   return (
-    <ChatHeader
-      slot="header"
-      headerTitle="title"
-      headerName="name"
-      actions={actions}
-      fixedActions={fixedActions}
-    />
+    <ChatHeader slot="header" actions={actions}>
+      <TruncatedText slot="title" lines={1} type="tooltip" value="title name">
+        title <strong>name</strong>
+      </TruncatedText>
+    </ChatHeader>
   );
 }
 ```
 
 ### Using navigation
 
-The header supports different navigation types:
+Pass your navigation controls with `slot="navigation"`:
 
 ```jsx
 import { ChatHeader } from '@carbon/ai-chat-components/react';
+import { IconButton, OverflowMenu, OverflowMenuItem } from '@carbon/react';
 import { ArrowLeft, OverflowMenuVertical } from '@carbon/icons-react';
 
 function ChatWithBackButton() {
   return (
-    <ChatHeader
-      navigationType="back"
-      navigationBackIcon={ArrowLeft}
-      navigationBackLabel="Back"
-      navigationBackOnClick={() => console.log('Back clicked')}
-      headerTitle="Chat"
-    />
+    <ChatHeader>
+      <div slot="navigation">
+        <IconButton
+          kind="ghost"
+          size="md"
+          label="Back"
+          onClick={() => console.log('Back clicked')}>
+          <ArrowLeft />
+        </IconButton>
+      </div>
+      <span slot="title">Chat</span>
+    </ChatHeader>
   );
 }
 
 function ChatWithOverflowMenu() {
-  const menuItems = [
-    { text: 'Settings', onClick: () => console.log('Settings') },
-    { text: 'Help', onClick: () => console.log('Help') },
-  ];
-
   return (
-    <ChatHeader
-      navigationType="overflow"
-      navigationOverflowIcon={OverflowMenuVertical}
-      navigationOverflowLabel="Menu"
-      navigationOverflowItems={menuItems}
-      headerTitle="Chat"
-    />
+    <ChatHeader>
+      <div slot="navigation">
+        <OverflowMenu renderIcon={OverflowMenuVertical} iconDescription="Menu">
+          <OverflowMenuItem
+            itemText="Settings"
+            onClick={() => console.log('Settings')}
+          />
+          <OverflowMenuItem
+            itemText="Help"
+            onClick={() => console.log('Help')}
+          />
+        </OverflowMenu>
+      </div>
+      <span slot="title">Chat</span>
+    </ChatHeader>
   );
 }
 ```
@@ -131,7 +128,9 @@ function ChatWithFocus() {
   return (
     <>
       <button onClick={handleFocus}>Focus Header</button>
-      <ChatHeader ref={headerRef} headerTitle="Chat" actions={[/* ... */]} />
+      <ChatHeader ref={headerRef} actions={[/* ... */]}>
+        <span slot="title">Chat</span>
+      </ChatHeader>
     </>
   );
 }

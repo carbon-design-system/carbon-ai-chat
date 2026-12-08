@@ -234,7 +234,9 @@ describe('React render props through the shared container', () => {
 
       mounted.rerender(host(false, 'Updated header'));
       await waitFor(() =>
-        expect((base as any).headerTitle).toBe('Updated header')
+        expect(
+          base.querySelector('[slot="title"]')?.getAttribute('value')
+        ).toBe('Updated header')
       );
       expect(native.querySelector('cds-ai-label')).toBe(label);
       expect(content.assignedSlot).toBe(slot);

@@ -152,19 +152,28 @@ function createToolbar(prefix, label, state) {
 function createHeader(prefix, label, state) {
   const header = document.createElement(`${prefix}-aichat-chat-header`);
   header.id = `${label}-header`;
-  header.headerTitle = `${label} header`;
-  header.navigationType = 'overflow';
-  header.navigationOverflowLabel = `${label} navigation`;
-  header.navigationOverflowIcon = Close16;
-  header.navigationOverflowItems = [
-    {
-      text: `${label} header action`,
-      testId: `${label}-header-action`,
-      onClick() {
-        state.headerActions += 1;
-      },
-    },
-  ];
+  const title = document.createElement('span');
+  title.slot = 'title';
+  title.textContent = `${label} header`;
+  const navigation = document.createElement('div');
+  navigation.slot = 'navigation';
+  const overflow = document.createElement(`${prefix}-overflow-menu`);
+  const tooltip = document.createElement('span');
+  tooltip.slot = 'tooltip-content';
+  tooltip.textContent = `${label} navigation`;
+  const menu = document.createElement(`${prefix}-menu`);
+  // Keep menu clicks from reaching the overflow menu's own trigger.
+  menu.addEventListener('click', (event) => event.stopPropagation());
+  const item = document.createElement(`${prefix}-menu-item`);
+  item.setAttribute('label', `${label} header action`);
+  item.dataset.testid = `${label}-header-action`;
+  item.addEventListener('click', () => {
+    state.headerActions += 1;
+  });
+  menu.append(item);
+  overflow.append(tooltip, menu);
+  navigation.append(overflow);
+  header.append(navigation, title);
   return header;
 }
 

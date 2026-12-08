@@ -12,9 +12,13 @@ import React, { useState, useRef } from 'react';
 
 import ChatShell from '../../../react/chat-shell';
 import ChatHeader from '../../../react/chat-header';
+import TruncatedText from '../../../react/truncated-text';
 import {
   Button,
   ContentSwitcher,
+  IconButton,
+  OverflowMenu,
+  OverflowMenuItem,
   Switch,
   AILabel,
   AILabelContent,
@@ -51,20 +55,77 @@ const sampleOverflowItems = [
   },
 ];
 
+/**
+ * The title slot's recommended content: one line, with the whole text in a
+ * tooltip when it's cut off.
+ */
+const renderTitle = (title, name) =>
+  title || name ? (
+    <TruncatedText
+      slot="title"
+      lines={1}
+      type="tooltip"
+      value={[title, name].filter(Boolean).join(' ')}>
+      {title} <strong>{name}</strong>
+    </TruncatedText>
+  ) : null;
+
 export default {
   title: 'Preview/Chat shell/Header',
   args: {
-    headerTitle: 'title',
-    headerName: 'name',
+    title: 'title',
+    name: 'name',
+    navigation: 'none',
   },
   argTypes: {
-    headerTitle: {
+    title: {
       control: 'text',
-      description: 'Main title text',
+      table: { category: 'slot' },
+      description:
+        "Title text. This Storybook-only control fills the title slot with a `TruncatedText`. `slot='title'`",
     },
-    headerName: {
+    name: {
       control: 'text',
-      description: 'Subtitle/name text',
+      table: { category: 'slot' },
+      description:
+        "Name text shown after the title. This Storybook-only control fills the title slot. `slot='title'`",
+    },
+    navigation: {
+      control: 'select',
+      options: ['back', 'overflow', 'none'],
+      mapping: {
+        back: (
+          <div slot="navigation">
+            <IconButton
+              size="md"
+              kind="ghost"
+              align="bottom-start"
+              enterDelayMs={0}
+              leaveDelayMs={0}
+              onClick={() => console.log('Back clicked')}
+              label="Back">
+              <ChevronLeft />
+            </IconButton>
+          </div>
+        ),
+        overflow: (
+          <div slot="navigation">
+            <OverflowMenu size="md" renderIcon={Menu} iconDescription="Menu">
+              {sampleOverflowItems.map((item) => (
+                <OverflowMenuItem
+                  key={item.text}
+                  itemText={item.text}
+                  onClick={item.onClick}
+                />
+              ))}
+            </OverflowMenu>
+          </div>
+        ),
+        none: undefined,
+      },
+      table: { category: 'slot' },
+      description:
+        "Navigation controls, such as a back button or an overflow menu. `slot='navigation'`",
     },
     fixedActions: {
       control: 'select',
@@ -122,11 +183,9 @@ export const Default = {
     const actions = args.showActions ? sampleActions : [];
     return (
       <ChatShell>
-        <ChatHeader
-          slot="header"
-          headerTitle={args.headerTitle}
-          headerName={args.headerName}
-          actions={actions}>
+        <ChatHeader slot="header" actions={actions}>
+          {args.navigation}
+          {renderTitle(args.title, args.name)}
           {args.fixedActions}
           {args.aiLabel && (
             <div slot="decorator">
@@ -156,21 +215,12 @@ export const Default = {
 
 export const WithOverflowNavigation = {
   args: {
-    navigationOverflowLabel: 'Menu',
-    navigationOverflowAriaLabel: 'Open menu',
+    navigation: 'overflow',
     showActions: true,
     fixedActions: 'none',
     aiLabel: false,
   },
   argTypes: {
-    navigationOverflowLabel: {
-      control: 'text',
-      description: 'Label for overflow menu button',
-    },
-    navigationOverflowAriaLabel: {
-      control: 'text',
-      description: 'Aria label for overflow menu',
-    },
     showActions: {
       control: 'boolean',
       description: 'Show or hide action buttons',
@@ -180,16 +230,9 @@ export const WithOverflowNavigation = {
     const actions = args.showActions ? sampleActions : [];
     return (
       <ChatShell>
-        <ChatHeader
-          slot="header"
-          headerTitle={args.headerTitle}
-          headerName={args.headerName}
-          actions={actions}
-          navigationType="overflow"
-          navigationOverflowIcon={Menu}
-          navigationOverflowLabel={args.navigationOverflowLabel}
-          navigationOverflowAriaLabel={args.navigationOverflowAriaLabel}
-          navigationOverflowItems={sampleOverflowItems}>
+        <ChatHeader slot="header" actions={actions}>
+          {args.navigation}
+          {renderTitle(args.title, args.name)}
           {args.fixedActions}
           {args.aiLabel && (
             <div slot="decorator">
@@ -219,10 +262,7 @@ export const WithOverflowNavigation = {
 
 export const WithFocusManagement = {
   args: {
-    headerTitle: 'title',
-    headerName: 'name',
-    navigationType: 'back',
-    navigationBackLabel: 'Back',
+    navigation: 'back',
     showActions: true,
     overflow: false,
     fixedActions: 'none',
@@ -248,14 +288,10 @@ export const WithFocusManagement = {
           <ChatHeader
             ref={headerRef}
             slot="header"
-            headerTitle={args.headerTitle}
-            headerName={args.headerName}
             actions={actions}
-            overflow={args.overflow}
-            navigationType={args.navigationType}
-            navigationBackIcon={ChevronLeft}
-            navigationBackLabel={args.navigationBackLabel}
-            navigationBackOnClick={() => console.log('Back clicked')}>
+            overflow={args.overflow}>
+            {args.navigation}
+            {renderTitle(args.title, args.name)}
             {args.fixedActions}
             {args.aiLabel && (
               <div slot="decorator">

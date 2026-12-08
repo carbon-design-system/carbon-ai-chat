@@ -22,17 +22,17 @@ import { PageObjectId as BasePageObjectId } from '@carbon/ai-chat-components/es/
  */
 export enum PageObjectId {
   /**
-   * Chat header container element (from @carbon/ai-chat-components).
+   * The chat header element (from @carbon/ai-chat-components). It contains `HEADER_TITLE` and `HEADER_NAME`.
    */
   CHAT_HEADER = BasePageObjectId.CHAT_HEADER,
 
   /**
-   * Header title element (from @carbon/ai-chat-components).
+   * The header title, from `header.title` (from @carbon/ai-chat-components).
    */
   HEADER_TITLE = BasePageObjectId.HEADER_TITLE,
 
   /**
-   * Header name element (from @carbon/ai-chat-components).
+   * The header name, from `header.name` (from @carbon/ai-chat-components).
    */
   HEADER_NAME = BasePageObjectId.HEADER_NAME,
 

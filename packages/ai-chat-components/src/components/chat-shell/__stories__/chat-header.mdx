@@ -19,50 +19,59 @@ import * as ChatHeaderStories from './chat-header.stories';
 
 ## Overview
 
-Use `cds-aichat-chat-header` to create a consistent header interface for chat applications, built on top of the Toolbar component. It includes support for navigation, title display, actions, and custom content through slots.
+Use `cds-aichat-chat-header` to create a consistent header interface for chat applications, built on top of the Toolbar component. It takes its navigation, title, and custom content through slots, and renders its actions from the `actions` property.
 
 The chat header includes support for:
 
-- **Navigation** - Back button or overflow menu for navigation actions
-- **Title Display** - Shows header title and optional subtitle/name
+- **Navigation** - Put a back button, an overflow menu, or other controls in the `navigation` slot
+- **Title Display** - Put the title, and an optional name, in the `title` slot
 - **Actions** - Configurable action buttons with overflow support
 - **Custom Slots** - Flexible content placement through slots
 - **Focus Management** - Built-in focus management with `requestFocus()` method
 
-> **Deprecated:** The `header-title`, `header-name`, `navigation-type`, `navigation-back-*`, and `navigation-overflow-*` props are deprecated, and 2.0.0 removes them. On 1.x they work as before. Use the `title` slot for the title and name, and the `navigation` slot for navigation controls.
-
 ### Getting started
 
-Here's a quick example to get you started.
+Here's a quick example to get you started. The header doesn't truncate its title. For one line with the whole text in a tooltip, slot a `cds-aichat-truncated-text`.
 
 ```html
-<cds-aichat-chat-header
-  header-title="title"
-  header-name="name"
-  .actions="${actions}"
-  .fixedActions="${fixedActions}">
+<cds-aichat-chat-header .actions="${actions}">
+  <cds-aichat-truncated-text
+    slot="title"
+    lines="1"
+    type="tooltip"
+    value="title name">
+    title <strong>name</strong>
+  </cds-aichat-truncated-text>
 </cds-aichat-chat-header>
 ```
 
 ### Using navigation
 
-The header supports different navigation types:
+Put your navigation controls in the `navigation` slot:
 
 ```html
 <!-- Back button navigation -->
-<cds-aichat-chat-header
-  navigation-type="back"
-  navigation-back-label="Back"
-  .navigationBackOnClick="${()"
-  ="">
-  console.log('Back clicked')}>
+<cds-aichat-chat-header>
+  <div slot="navigation">
+    <cds-icon-button kind="ghost" size="md" @click="${onBack}">
+      <!-- your icon, with slot="icon" -->
+      <span slot="tooltip-content">Back</span>
+    </cds-icon-button>
+  </div>
 </cds-aichat-chat-header>
 
 <!-- Overflow menu navigation -->
-<cds-aichat-chat-header
-  navigation-type="overflow"
-  navigation-overflow-label="Menu"
-  .navigationOverflowItems="${menuItems}">
+<cds-aichat-chat-header>
+  <div slot="navigation">
+    <cds-overflow-menu menu-alignment="bottom-start">
+      <!-- your icon, with slot="icon" -->
+      <span slot="tooltip-content">Menu</span>
+      <cds-menu>
+        <cds-menu-item label="Settings" @click="${onSettings}"></cds-menu-item>
+        <cds-menu-item label="Help" @click="${onHelp}"></cds-menu-item>
+      </cds-menu>
+    </cds-overflow-menu>
+  </div>
 </cds-aichat-chat-header>
 ```
 

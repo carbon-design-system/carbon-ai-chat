@@ -13,17 +13,17 @@
  */
 export enum PageObjectId {
   /**
-   * Chat header container element.
+   * The `cds-aichat-chat-header` element the `@carbon/ai-chat` chat renders. No element in this package sets it.
    */
   CHAT_HEADER = 'chat_header',
 
   /**
-   * Header title element.
+   * The header title the `@carbon/ai-chat` chat slots into its header. No element in this package sets it.
    */
   HEADER_TITLE = 'header_title',
 
   /**
-   * Header name element.
+   * The header name the `@carbon/ai-chat` chat slots into its header. No element in this package sets it.
    */
   HEADER_NAME = 'header_name',
 }

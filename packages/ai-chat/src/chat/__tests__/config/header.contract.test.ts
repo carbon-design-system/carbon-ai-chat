@@ -19,6 +19,7 @@ import {
 } from '../../../aiChatEntry';
 import {
   allByRole,
+  allByTestId,
   byRole,
   byTestId,
   changeView,
@@ -82,6 +83,34 @@ describe('header title and name', () => {
     expect(shownText(getByTestId(PageObjectId.HEADER_NAME)).trim()).toBe(
       'Contract name'
     );
+  });
+
+  it('slots the title and name into the header element, which carries the header test ID', async () => {
+    await openWithHeader({ title: 'Contract title', name: 'Contract name' });
+    const header = getByTestId(PageObjectId.CHAT_HEADER);
+    const title = getByTestId(PageObjectId.HEADER_TITLE);
+    const slotted = Array.from(header.children).find((child) =>
+      child.contains(title)
+    );
+    expect(slotted).toBeDefined();
+    expect(slotted.contains(getByTestId(PageObjectId.HEADER_NAME))).toBe(true);
+    expect(slotted.assignedSlot?.name).toBe('title');
+    expect((slotted.assignedSlot.getRootNode() as ShadowRoot).host).toBe(
+      header
+    );
+    // One line with a tooltip that carries the whole text.
+    expect(slotted.getAttribute('value')).toBe('Contract title Contract name');
+    expect('headerTitle' in header).toBe(false);
+  });
+
+  it('finds the title and name inside the header test ID, the way a host scopes them', async () => {
+    await openWithHeader({ title: 'Contract title', name: 'Contract name' });
+    // `byTestId` with a root walks the DOM and shadow roots only, as
+    // Playwright's and Vitest's locators do, not slot assignment.
+    const header = getByTestId(PageObjectId.CHAT_HEADER);
+    expect(byTestId(PageObjectId.HEADER_TITLE, header)).not.toBeNull();
+    expect(byTestId(PageObjectId.HEADER_NAME, header)).not.toBeNull();
+    expect(allByTestId(PageObjectId.CHAT_HEADER)).toHaveLength(1);
   });
 
   it('shows no title or name text when neither is set', async () => {

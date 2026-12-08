@@ -106,7 +106,7 @@ window.isolationState = {
 function barrelSource(specifier, entries) {
   return `
 import * as barrel from ${JSON.stringify(specifier)};
-import { propsFor, slotChildren, describe, runtimeTags, appendComponent, conditionalStates, assignProps } from './isolation-fixture.js';
+import { propsFor, slotChildren, appendSlotted, describe, runtimeTags, appendComponent, conditionalStates, assignProps } from './isolation-fixture.js';
 const components = [];
 const conditionalTags = [];
 for (const { tag, name } of ${JSON.stringify(entries)}) {
@@ -115,6 +115,7 @@ for (const { tag, name } of ${JSON.stringify(entries)}) {
   const element = document.createElement(tag);
   assignProps(element, await propsFor(tag));
   element.append(...slotChildren());
+  appendSlotted(element);
   await appendComponent(element);
   components.push(await describe(element, constructor));
   conditionalTags.push(...runtimeTags(), ...await conditionalStates(element));
@@ -133,7 +134,7 @@ import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import * as bindings from ${JSON.stringify(entry.path)};
 ${classImport}
-import { propsFor, slotChildren, describe, runtimeTags, conditionalStates } from './isolation-fixture.js';
+import { propsFor, slotChildren, appendSlotted, describe, runtimeTags, conditionalStates } from './isolation-fixture.js';
 const expected = ${JSON.stringify(entry)};
 const Wrapper = bindings[expected.exports[0]];
 const aliasesMatch = expected.exports.every((name) => bindings[name] === Wrapper);
@@ -147,6 +148,7 @@ const children = expected.tag === 'cds-aichat-truncated-text' ? [] : slotChildre
 flushSync(() => root.render(React.createElement(Wrapper, { ...props, ...handlers }, ...children)));
 const element = mount.querySelector(expected.tag);
 if (!element) throw new Error('Wrapper failed to render ' + expected.tag);
+appendSlotted(element);
 const component = await describe(element, Constructor);
 const tags = [...runtimeTags(), ...await conditionalStates(element), ...runtimeTags()];
 const mappedEvents = Object.values(expected.events).map((event) => {

@@ -231,7 +231,9 @@ describe('native header', () => {
     host.shadowRoot.appendChild(view);
     await view.updateComplete;
     expect(subscriptions.size).toBe(count);
-    expect(base().headerTitle).toBe('Changed while detached');
+    expect(base().querySelector('[slot="title"]')?.getAttribute('value')).toBe(
+      'Changed while detached'
+    );
     expect(view.querySelector('.cds-aichat--header__slug-label')).toBeNull();
     renderView.mockClear();
     applyConfigChange(store, {

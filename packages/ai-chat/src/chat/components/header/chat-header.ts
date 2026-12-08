@@ -13,11 +13,21 @@ import { classMap } from 'lit/directives/class-map.js';
 import { defineCustomElement } from '@carbon/ai-chat-components/es/globals/register.js';
 import { prefix } from '@carbon/ai-chat-components/es/globals/settings.js';
 import '@carbon/ai-chat-components/es/components/aichat-shell/index.js';
+import '@carbon/ai-chat-components/es/components/aichat-truncated-text/index.js';
+import {
+  activateOverflowMenuItem,
+  stopMenuClickPropagation,
+  suppressMenuItemSpaceScroll,
+} from '@carbon/ai-chat-components/es/globals/utils/menu-item-activation.js';
 import '@carbon/web-components/es/components/ai-label/index.js';
+import '@carbon/web-components/es/components/icon-button/index.js';
+import '@carbon/web-components/es/components/menu/index.js';
+import '@carbon/web-components/es/components/overflow-menu/index.js';
 import { AI_LABEL_SIZE } from '@carbon/web-components/es/components/ai-label/defs.js';
 import { POPOVER_ALIGNMENT } from '@carbon/web-components/es/components/popover/defs.js';
 import Home16 from '@carbon/icons/es/home/16.js';
 import Menu16 from '@carbon/icons/es/menu/16.js';
+import { iconLoader } from '@carbon/web-components/es/globals/internal/icon-loader.js';
 import type { CarbonIcon } from '@carbon/web-components/es/globals/internal/icon-loader-utils.js';
 import type { Action } from '@carbon/ai-chat-components/es/components/aichat-toolbar/aichat-toolbar.js';
 
@@ -41,6 +51,7 @@ import {
   type HeaderProps,
 } from './headerView';
 import { writeableElementsOf } from '../../utils/writeableElements';
+import { PageObjectId } from '../../../testing/PageObjectId';
 
 type HeaderLanguage = Pick<
   AppState['languagePack'],
@@ -55,6 +66,119 @@ type HeaderLanguage = Pick<
 >;
 
 type HeaderIconTransform = (icon: ToolbarAction['icon']) => CarbonIcon;
+
+type HeaderNavigation = ReturnType<typeof deriveHeaderNavigation>;
+
+// The tooltip settings the header's navigation controls have always used.
+const NAVIGATION_TOOLTIP = {
+  alignment: 'end',
+  position: 'right',
+  enterDelayMs: '0',
+  leaveDelayMs: '0',
+};
+
+/**
+ * The header title and name, slotted into the header's `title` slot as one
+ * line that shows the whole text in a tooltip when it's cut off.
+ */
+function renderTitle(title: string, name: string, isRTL: boolean) {
+  if (!title && !name) {
+    return nothing;
+  }
+  return html`<cds-aichat-truncated-text
+    slot="title"
+    lines="1"
+    type="tooltip"
+    align=${isRTL ? 'bottom-end' : 'bottom-start'}
+    value=${[title, name].filter(Boolean).join(' ')}
+    >${
+      title
+        ? html`<span data-testid=${PageObjectId.HEADER_TITLE}>${title}</span>`
+        : nothing
+    }
+    ${
+      name
+        ? html`<span
+            class="cds-aichat--header__name"
+            data-testid=${PageObjectId.HEADER_NAME}
+            >${name}</span
+          >`
+        : nothing
+    }</cds-aichat-truncated-text
+  >`;
+}
+
+/**
+ * The back button or overflow menu, slotted into the header's `navigation`
+ * slot.
+ */
+function renderNavigation(
+  navigation: HeaderNavigation,
+  backLabel: string,
+  overflowLabel: string,
+  isRTL: boolean
+) {
+  if (navigation.navigationType === 'back') {
+    return html`<div slot="navigation" class="cds-aichat--header__navigation">
+      <cds-icon-button
+        kind="ghost"
+        size="md"
+        tooltip-alignment=${NAVIGATION_TOOLTIP.alignment}
+        tooltip-position=${NAVIGATION_TOOLTIP.position}
+        enter-delay-ms=${NAVIGATION_TOOLTIP.enterDelayMs}
+        leave-delay-ms=${NAVIGATION_TOOLTIP.leaveDelayMs}
+        @click=${navigation.backOnClick}>
+        ${iconLoader(Home16, { slot: 'icon' })}
+        <span slot="tooltip-content">${backLabel}</span>
+      </cds-icon-button>
+    </div>`;
+  }
+  if (
+    navigation.navigationType === 'overflow' &&
+    navigation.overflowItems?.length
+  ) {
+    return html`<div
+      slot="navigation"
+      class="cds-aichat--header__navigation cds-aichat--header__overflow-wrapper">
+      <cds-overflow-menu
+        autoalign
+        align=${isRTL ? 'left' : 'right'}
+        menu-alignment="bottom-start"
+        tooltip-alignment=${NAVIGATION_TOOLTIP.alignment}
+        tooltip-position=${NAVIGATION_TOOLTIP.position}
+        enter-delay-ms=${NAVIGATION_TOOLTIP.enterDelayMs}
+        leave-delay-ms=${NAVIGATION_TOOLTIP.leaveDelayMs}
+        @click=${navigation.overflowOnClick}>
+        ${iconLoader(Menu16, {
+          class: 'cds-aichat--header__overflow-icon',
+          slot: 'icon',
+        })}
+        <span slot="tooltip-content">${overflowLabel}</span>
+        <cds-menu @click=${stopMenuClickPropagation}>
+          ${navigation.overflowItems.map(
+            (item) => html`
+              ${
+                item.divider
+                  ? html`<cds-menu-item-divider></cds-menu-item-divider>`
+                  : nothing
+              }
+              <cds-menu-item
+                label=${item.text}
+                kind=${item.danger ? 'danger' : 'default'}
+                danger-description=${item.dangerDescription || nothing}
+                ?disabled=${item.disabled}
+                data-testid=${item.testId || nothing}
+                @keydown=${suppressMenuItemSpaceScroll}
+                @click=${() => activateOverflowMenuItem(item)}>
+              </cds-menu-item>
+            `
+          )}
+        </cds-menu>
+      </cds-overflow-menu>
+    </div>`;
+  }
+  return nothing;
+}
 
 class HeaderView extends NativeChatView implements HeaderProps {
   static is = `${prefix}-aichat-header-view`;
@@ -87,7 +211,7 @@ class HeaderView extends NativeChatView implements HeaderProps {
   private actionInputs?: unknown[];
   private actions?: Action[];
   private navigationInputs?: unknown[];
-  private navigation?: ReturnType<typeof deriveHeaderNavigation>;
+  private navigation?: HeaderNavigation;
   private readonly fireHeaderMenuClick = (event: BusEventHeaderMenuClick) => {
     fireUserEvent(this.serviceManager, event);
   };
@@ -268,19 +392,17 @@ class HeaderView extends NativeChatView implements HeaderProps {
             headerConfig?.hasContentMaxWidth ?? false,
         })}>
         <cds-aichat-chat-header
+          data-testid=${PageObjectId.CHAT_HEADER}
           .actions=${actions}
           .overflow=${true}
-          .isRTL=${isRTL}
-          .headerTitle=${headerConfig?.title ?? undefined}
-          .headerName=${headerConfig?.name || undefined}
-          .navigationType=${navigation.navigationType}
-          .navigationBackIcon=${Home16}
-          .navigationBackLabel=${languagePack.homeScreen_returnToHome}
-          .navigationBackOnClick=${navigation.backOnClick}
-          .navigationOverflowItems=${navigation.overflowItems}
-          .navigationOverflowLabel=${languagePack.header_overflowMenu_options}
-          .navigationOverflowIcon=${Menu16}
-          .navigationOverflowOnClick=${navigation.overflowOnClick}>
+          .isRTL=${isRTL}>
+          ${renderNavigation(
+            navigation,
+            languagePack.homeScreen_returnToHome,
+            languagePack.header_overflowMenu_options,
+            isRTL
+          )}
+          ${renderTitle(headerConfig?.title, headerConfig?.name, isRTL)}
           ${
             showAiSlugContent
               ? html`

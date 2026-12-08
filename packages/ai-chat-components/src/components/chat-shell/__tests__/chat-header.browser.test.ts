@@ -8,11 +8,6 @@
  */
 
 import { html, fixture, expect, waitUntil } from '@open-wc/testing';
-import {
-  resetMouse,
-  sendKeys,
-  sendMouse,
-} from '../../../__tests__/browser/input.js';
 import '../index.js';
 import CdsAiChatHeader from '../src/chat-header.js';
 import type CDSAIChatToolbar from '../../toolbar/src/toolbar.js';
@@ -25,12 +20,33 @@ import {
 const Close = { name: 'close', size: 16 };
 const Restart = { name: 'restart', size: 16 };
 
-async function clickMenuItem(item: HTMLElement) {
-  const { x, y, width, height } = item.getBoundingClientRect();
-  await sendMouse({
-    type: 'click',
-    position: [Math.round(x + width / 2), Math.round(y + height / 2)],
-  });
+// The title and navigation properties the header no longer takes.
+const REMOVED_PROPERTIES = [
+  'headerTitle',
+  'headerName',
+  'navigationType',
+  'navigationBackIcon',
+  'navigationBackLabel',
+  'navigationBackOnClick',
+  'navigationOverflowItems',
+  'navigationOverflowLabel',
+  'navigationOverflowIcon',
+  'navigationOverflowOnClick',
+];
+
+/** The toolbar inside the header, once it has rendered. */
+async function renderedToolbar(el: CdsAiChatHeader) {
+  const toolbar =
+    el.shadowRoot!.querySelector<CDSAIChatToolbar>('cds-aichat-toolbar')!;
+  await toolbar.updateComplete;
+  return toolbar;
+}
+
+/** The elements a toolbar slot shows, through the header's forwarding slot. */
+function shownInToolbarSlot(toolbar: CDSAIChatToolbar, name: string) {
+  return toolbar
+    .shadowRoot!.querySelector<HTMLSlotElement>(`slot[name="${name}"]`)!
+    .assignedElements({ flatten: true });
 }
 
 describe('cds-aichat-chat-header', function () {
@@ -48,13 +64,8 @@ describe('cds-aichat-chat-header', function () {
       const el = await fixture<CdsAiChatHeader>(
         html`<cds-aichat-chat-header></cds-aichat-chat-header>`
       );
-      expect(el.headerTitle).to.equal('');
-      expect(el.headerName).to.equal('');
       expect(el.actions).to.deep.equal([]);
       expect(el.overflow).to.be.false;
-      expect(el.navigationType).to.equal('none');
-      expect(el.navigationBackLabel).to.equal('');
-      expect(el.navigationOverflowLabel).to.equal('');
     });
 
     it('should render toolbar component', async () => {
@@ -64,47 +75,30 @@ describe('cds-aichat-chat-header', function () {
       const toolbar = el.shadowRoot!.querySelector('cds-aichat-toolbar');
       expect(toolbar).to.exist;
     });
+
+    it('sets no test ID on its toolbar', async () => {
+      const el = await fixture<CdsAiChatHeader>(
+        html`<cds-aichat-chat-header></cds-aichat-chat-header>`
+      );
+      const toolbar = await renderedToolbar(el);
+      expect(toolbar.hasAttribute('data-testid')).to.be.false;
+    });
   });
 
   // ========== Property/Attribute Tests ==========
   describe('Properties and Attributes', () => {
-    it('updates menu and toolbar alignment through the public isRTL property', async () => {
-      const el = await fixture<CdsAiChatHeader>(html`
-        <cds-aichat-chat-header
-          navigation-type="overflow"
-          navigation-overflow-label="More"
-          .navigationOverflowItems=${[{ text: 'Choice', onClick() {} }]}>
-        </cds-aichat-chat-header>
-      `);
+    it('updates toolbar alignment through the public isRTL property', async () => {
+      const el = await fixture<CdsAiChatHeader>(
+        html`<cds-aichat-chat-header></cds-aichat-chat-header>`
+      );
       for (const isRTL of [true, false]) {
         el.isRTL = isRTL;
         await el.updateComplete;
-        expect(
-          el
-            .shadowRoot!.querySelector('cds-overflow-menu')!
-            .getAttribute('align')
-        ).to.equal(isRTL ? 'left' : 'right');
         const toolbar = el.shadowRoot!.querySelector(
           'cds-aichat-toolbar'
         ) as HTMLElement & { isRTL: boolean };
         expect(toolbar.isRTL).to.equal(isRTL);
       }
-    });
-
-    it('should set headerTitle property', async () => {
-      const el = await fixture<CdsAiChatHeader>(
-        html`<cds-aichat-chat-header
-          header-title="title"></cds-aichat-chat-header>`
-      );
-      expect(el.headerTitle).to.equal('title');
-    });
-
-    it('should set headerName property', async () => {
-      const el = await fixture<CdsAiChatHeader>(
-        html`<cds-aichat-chat-header
-          header-name="name"></cds-aichat-chat-header>`
-      );
-      expect(el.headerName).to.equal('name');
     });
 
     it('should set overflow attribute', async () => {
@@ -115,92 +109,31 @@ describe('cds-aichat-chat-header', function () {
       expect(el.hasAttribute('overflow')).to.be.true;
     });
 
-    it('should set navigationType property', async () => {
+    it('takes no title or navigation properties', async () => {
       const el = await fixture<CdsAiChatHeader>(
-        html`<cds-aichat-chat-header
-          navigation-type="back"></cds-aichat-chat-header>`
+        html`<cds-aichat-chat-header></cds-aichat-chat-header>`
       );
-      expect(el.navigationType).to.equal('back');
+      for (const name of REMOVED_PROPERTIES) {
+        expect(name in el, name).to.be.false;
+      }
     });
 
-    it('should set navigationBackLabel property', async () => {
+    it('renders nothing from the removed title and navigation attributes', async () => {
       const el = await fixture<CdsAiChatHeader>(
         html`<cds-aichat-chat-header
+          header-title="Title"
+          header-name="Name"
+          navigation-type="back"
           navigation-back-label="Back"></cds-aichat-chat-header>`
       );
-      expect(el.navigationBackLabel).to.equal('Back');
-    });
-
-    it('should set navigationOverflowLabel property', async () => {
-      const el = await fixture<CdsAiChatHeader>(
-        html`<cds-aichat-chat-header
-          navigation-overflow-label="Menu"></cds-aichat-chat-header>`
-      );
-      expect(el.navigationOverflowLabel).to.equal('Menu');
+      const toolbar = await renderedToolbar(el);
+      expect(shownInToolbarSlot(toolbar, 'title')).to.deep.equal([]);
+      expect(shownInToolbarSlot(toolbar, 'navigation')).to.deep.equal([]);
+      expect(el.shadowRoot!.textContent).to.not.include('Title');
+      expect(toolbar.shadowRoot!.textContent).to.not.include('Title');
+      expect(el.shadowRoot!.querySelector('cds-icon-button')).to.equal(null);
     });
   });
-
-  // ========== Title Rendering Tests ==========
-  describe('Title Rendering', () => {
-    it('should render title when headerTitle is set', async () => {
-      const el = await fixture<CdsAiChatHeader>(
-        html`<cds-aichat-chat-header
-          header-title="title"></cds-aichat-chat-header>`
-      );
-      await el.updateComplete;
-      const toolbar = el.shadowRoot!.querySelector('cds-aichat-toolbar');
-      expect(toolbar).to.exist;
-      // Title is rendered inside toolbar's shadow root via titleText property
-      const truncatedText = toolbar!.shadowRoot!.querySelector(
-        'cds-aichat-truncated-text'
-      );
-      expect(truncatedText).to.exist;
-      expect(truncatedText!.textContent).to.include('title');
-    });
-
-    it('should render both title and name when both are set', async () => {
-      const el = await fixture<CdsAiChatHeader>(
-        html`<cds-aichat-chat-header
-          header-title="title"
-          header-name="name"></cds-aichat-chat-header>`
-      );
-      await el.updateComplete;
-      const toolbar = el.shadowRoot!.querySelector('cds-aichat-toolbar');
-      expect(toolbar).to.exist;
-      // Both title and name are rendered inside toolbar's shadow root
-      const truncatedText = toolbar!.shadowRoot!.querySelector(
-        'cds-aichat-truncated-text'
-      );
-      expect(truncatedText).to.exist;
-      expect(truncatedText!.textContent).to.include('title');
-      expect(truncatedText!.textContent).to.include('name');
-    });
-
-    it('should apply correct CSS classes to title elements', async () => {
-      const el = await fixture<CdsAiChatHeader>(
-        html`<cds-aichat-chat-header
-          header-title="title"
-          header-name="name"></cds-aichat-chat-header>`
-      );
-      await el.updateComplete;
-      const toolbar = el.shadowRoot!.querySelector('cds-aichat-toolbar');
-      expect(toolbar).to.exist;
-      // Wait for toolbar to update
-      if (toolbar && typeof (toolbar as any).updateComplete !== 'undefined') {
-        await (toolbar as any).updateComplete;
-      }
-      // The toolbar renders title/name with its own structure inside truncated-text
-      const truncatedText = toolbar!.shadowRoot!.querySelector(
-        'cds-aichat-truncated-text'
-      );
-      expect(truncatedText).to.exist;
-      // Verify both title and name are rendered in the toolbar
-      const toolbarContent = toolbar!.shadowRoot!.textContent;
-      expect(toolbarContent).to.include('title');
-      expect(toolbarContent).to.include('name');
-    });
-  });
-
   // ========== Actions Tests ==========
   describe('Actions', () => {
     it('should pass actions to toolbar', async () => {
@@ -241,291 +174,12 @@ describe('cds-aichat-chat-header', function () {
     });
   });
 
-  // ========== Navigation Tests ==========
-  describe('Navigation', () => {
-    it('should not render navigation when navigationType is none', async () => {
-      const el = await fixture<CdsAiChatHeader>(
-        html`<cds-aichat-chat-header
-          navigation-type="none"></cds-aichat-chat-header>`
-      );
-      const toolbar = el.shadowRoot!.querySelector('cds-aichat-toolbar')!;
-      const navChildren = Array.from(
-        toolbar.querySelectorAll(':scope > [slot="navigation"]')
-      );
-      expect(navChildren.every((child) => child.tagName === 'SLOT')).to.be.true;
-    });
-
-    it('should render back button when navigationType is back', async () => {
-      const el = await fixture<CdsAiChatHeader>(
-        html`<cds-aichat-chat-header
-          navigation-type="back"
-          navigation-back-label="Back"
-          .navigationBackIcon=${{ name: 'arrow--left', size: 16 }}></cds-aichat-chat-header>`
-      );
-      await el.updateComplete;
-      const toolbar = el.shadowRoot!.querySelector('cds-aichat-toolbar');
-      expect(toolbar).to.exist;
-      // The back button is rendered inside a div with slot="navigation"
-      const navDiv = toolbar!.querySelector('div[slot="navigation"]');
-      expect(navDiv).to.exist;
-      const backButton = navDiv!.querySelector('cds-icon-button');
-      expect(backButton).to.exist;
-    });
-
-    it('should call navigationBackOnClick when back button is clicked', async () => {
-      let clicked = false;
-      const el = await fixture<CdsAiChatHeader>(html`
-        <cds-aichat-chat-header
-          navigation-type="back"
-          .navigationBackIcon=${{ name: 'arrow--left', size: 16 }}
-          .navigationBackOnClick=${() => {
-            clicked = true;
-          }}></cds-aichat-chat-header>
-      `);
-      await el.updateComplete;
-      const toolbar = el.shadowRoot!.querySelector('cds-aichat-toolbar');
-      expect(toolbar).to.exist;
-      const navDiv = toolbar!.querySelector('div[slot="navigation"]');
-      expect(navDiv).to.exist;
-      const backButton = navDiv!.querySelector('cds-icon-button');
-      expect(backButton).to.exist;
-      (backButton as HTMLElement).click();
-      await el.updateComplete;
-      expect(clicked).to.be.true;
-    });
-
-    it('should render overflow menu when navigationType is overflow', async () => {
-      const items = [
-        { text: 'Settings', onClick: () => {} },
-        { text: 'Help', onClick: () => {} },
-      ];
-      const el = await fixture<CdsAiChatHeader>(html`
-        <cds-aichat-chat-header
-          navigation-type="overflow"
-          .navigationOverflowItems=${items}></cds-aichat-chat-header>
-      `);
-      const navSlot = el.shadowRoot!.querySelector('[slot="navigation"]');
-      expect(navSlot).to.exist;
-      const overflowMenu = navSlot!.querySelector('cds-overflow-menu');
-      expect(overflowMenu).to.exist;
-    });
-
-    it('composes the overflow menu the way the v12 structure expects', async () => {
-      const items = [
-        { text: 'Settings', onClick: () => {} },
-        { text: 'Delete', danger: true, divider: true, onClick: () => {} },
-      ];
-      const el = await fixture<CdsAiChatHeader>(html`
-        <cds-aichat-chat-header
-          navigation-type="overflow"
-          .navigationOverflowItems=${items}></cds-aichat-chat-header>
-      `);
-      const overflowMenu = el.shadowRoot!.querySelector(
-        'cds-overflow-menu'
-      ) as HTMLElement;
-
-      // In Carbon v12 the menu only opens off a direct `cds-menu` child.
-      // Anything else leaves it dead and only warns in development.
-      const menu = overflowMenu.querySelector(':scope > cds-menu');
-      expect(menu, 'cds-menu must be a direct child of cds-overflow-menu').to
-        .exist;
-      expect(overflowMenu.querySelector('cds-overflow-menu-body')).to.not.exist;
-
-      // `menu-alignment` is logical: Floating UI mirrors start/end against the
-      // computed direction, so this is a constant, not an isRTL ternary. The
-      // nav trigger sits at the inline-start end of the header.
-      expect(overflowMenu.getAttribute('menu-alignment')).to.equal(
-        'bottom-start'
-      );
-
-      const menuItems = Array.from(menu!.querySelectorAll('cds-menu-item'));
-      expect(menuItems.map((item) => item.getAttribute('label'))).to.deep.equal(
-        ['Settings', 'Delete']
-      );
-      expect(menuItems[1].getAttribute('kind')).to.equal('danger');
-      expect(menu!.querySelector('cds-menu-item-divider')).to.exist;
-    });
-
-    it('opens navigation, skips disabled items, wraps focus and activates with the keyboard', async () => {
-      const originalWarn = console.warn;
-      const menuWarnings: string[] = [];
-      console.warn = (...args: unknown[]) => {
-        const message = args.map(String).join(' ');
-        if (message.includes('expects a direct')) {
-          menuWarnings.push(message);
-        }
-        originalWarn.apply(console, args);
-      };
-      try {
-        let activations = 0;
-        const el = await fixture<CdsAiChatHeader>(html`
-          <cds-aichat-chat-header
-            navigation-type="overflow"
-            navigation-overflow-label="Navigation"
-            .navigationOverflowItems=${[
-              {
-                text: 'First',
-                onClick: () => {
-                  activations += 1;
-                },
-              },
-              {
-                text: 'Disabled',
-                disabled: true,
-                onClick: () => {
-                  activations += 1;
-                },
-              },
-              { text: 'Last', danger: true, divider: true },
-            ]}></cds-aichat-chat-header>
-        `);
-        const overflowMenu = el.shadowRoot!.querySelector(
-          'cds-overflow-menu'
-        ) as HTMLElement & {
-          updateComplete: Promise<boolean>;
-        };
-
-        const menu = overflowMenu.querySelector(
-          ':scope > cds-menu'
-        ) as HTMLElement & {
-          open: boolean;
-        };
-        expect(customElements.get('cds-menu')).to.exist;
-        expect(customElements.get('cds-menu-item')).to.exist;
-        await overflowMenu.updateComplete;
-        const trigger = overflowMenu.shadowRoot!.querySelector('button')!;
-        trigger.click();
-        await waitUntil(() => {
-          const surface =
-            menu.shadowRoot?.querySelector<HTMLElement>('[role="menu"]');
-          return (
-            !!surface &&
-            menu.open &&
-            getComputedStyle(surface).visibility === 'visible' &&
-            getComputedStyle(surface).display !== 'none' &&
-            surface.getBoundingClientRect().height > 0
-          );
-        });
-        const items = Array.from(
-          menu.querySelectorAll<HTMLElement>('cds-menu-item:not([disabled])')
-        );
-        expect(items.length).to.be.greaterThan(1);
-        await waitUntil(() => items[0].matches(':focus'));
-        await sendKeys({ press: 'ArrowUp' });
-        await waitUntil(() => items[items.length - 1].matches(':focus'));
-        await sendKeys({ press: 'ArrowDown' });
-        await waitUntil(() => items[0].matches(':focus'));
-        await sendKeys({ press: 'ArrowDown' });
-        await waitUntil(() => items[1].matches(':focus'));
-        await sendKeys({ press: 'Escape' });
-        await waitUntil(() => !menu.open && trigger.matches(':focus'));
-        for (const activation of ['Enter', 'Space']) {
-          trigger.click();
-          await waitUntil(() => menu.open && items[0].matches(':focus'));
-          await sendKeys({ press: activation });
-          await waitUntil(() => !menu.open && trigger.matches(':focus'));
-        }
-        expect(activations).to.equal(2);
-        trigger.click();
-        await waitUntil(() => menu.open && items[0].matches(':focus'));
-        const disabled = menu.querySelector<HTMLElement>(
-          'cds-menu-item[disabled]'
-        )!;
-        await clickMenuItem(disabled);
-        await overflowMenu.updateComplete;
-        expect(activations).to.equal(2);
-        expect(menu.open).to.be.true;
-        expect(overflowMenu.hasAttribute('open')).to.be.true;
-        await clickMenuItem(items[0]);
-        await waitUntil(() => !menu.open && trigger.matches(':focus'));
-        expect(activations).to.equal(3);
-        await resetMouse();
-        const icon = items[0].shadowRoot!.querySelector(
-          '.cds--menu-item__icon'
-        )!;
-        expect(getComputedStyle(icon).display).to.equal('none');
-        expect(
-          menuWarnings,
-          'Carbon must accept the menu composition'
-        ).to.deep.equal([]);
-      } finally {
-        console.warn = originalWarn;
-      }
-    });
-
-    it('keeps the same logical menu alignment in RTL', async () => {
-      // `menu-alignment` is a logical API -- Floating UI mirrors start/end
-      // against the computed direction. A hand-rolled isRTL ternary here would
-      // double-flip and throw the menu off the panel edge, which is exactly
-      // what this asserts cannot come back.
-      const previousDir = document.documentElement.dir;
-      document.documentElement.dir = 'rtl';
-      try {
-        const el = await fixture<CdsAiChatHeader>(html`
-          <cds-aichat-chat-header
-            navigation-type="overflow"
-            .navigationOverflowItems=${[{ text: 'Settings', onClick: () => {} }]}></cds-aichat-chat-header>
-        `);
-        await el.updateComplete;
-
-        const overflowMenu = el.shadowRoot!.querySelector(
-          'cds-overflow-menu'
-        ) as HTMLElement;
-        expect(overflowMenu.getAttribute('menu-alignment')).to.equal(
-          'bottom-start'
-        );
-      } finally {
-        document.documentElement.dir = previousDir;
-      }
-    });
-
-    it('should align the navigation overflow trigger for LTR and RTL', async () => {
-      const items = [{ text: 'Settings', onClick: () => {} }];
-      const el = await fixture<CdsAiChatHeader>(html`
-        <cds-aichat-chat-header
-          navigation-type="overflow"
-          .navigationOverflowItems=${items}></cds-aichat-chat-header>
-      `);
-      const getMenu = () =>
-        el.shadowRoot!.querySelector('[slot="navigation"] cds-overflow-menu')!;
-      expect(getMenu().getAttribute('align')).to.equal('right');
-
-      document.documentElement.dir = 'rtl';
-      try {
-        el.requestUpdate();
-        await el.updateComplete;
-        expect(getMenu().getAttribute('align')).to.equal('left');
-      } finally {
-        document.documentElement.removeAttribute('dir');
-      }
-    });
-
-    it('should keep navigation-type over a slotted navigation', async () => {
-      const el = await fixture<CdsAiChatHeader>(
-        html`<cds-aichat-chat-header
-          navigation-type="back"
-          .navigationBackIcon=${{ name: 'arrow--left', size: 16 }}>
-          <div slot="navigation" id="custom-nav">Custom Navigation</div>
-        </cds-aichat-chat-header>`
-      );
-      const customNav = el.querySelector<HTMLElement>('#custom-nav')!;
-      const backButton = el.shadowRoot!.querySelector(
-        'div[slot="navigation"] cds-icon-button'
-      );
-
-      expect(customNav.assignedSlot === null).to.be.true;
-      expect(backButton !== null).to.be.true;
-    });
-  });
-
   // ========== Slot Tests ==========
   describe('Slots', () => {
     // Waits for the toolbar, then returns the header slot for a name and the
     // toolbar slot it forwards to.
     async function waitForRenderedSlots(el: CdsAiChatHeader, name: string) {
-      const toolbar =
-        el.shadowRoot!.querySelector<CDSAIChatToolbar>('cds-aichat-toolbar')!;
-      await toolbar.updateComplete;
+      const toolbar = await renderedToolbar(el);
       return {
         headerSlot: el.shadowRoot!.querySelector(`slot[name="${name}"]`),
         toolbarSlot: toolbar.shadowRoot!.querySelector<HTMLSlotElement>(
@@ -572,45 +226,41 @@ describe('cds-aichat-chat-header', function () {
       ]);
     });
 
-    it('should render a slotted title in the toolbar when no title property is set', async () => {
+    it('should render a slotted title in the toolbar', async () => {
       const el = await fixture<CdsAiChatHeader>(
         html`<cds-aichat-chat-header>
           <div slot="title" id="custom-title">Custom Title</div>
         </cds-aichat-chat-header>`
       );
-      const toolbar = el.shadowRoot!.querySelector('cds-aichat-toolbar')!;
       const title = el.querySelector<HTMLElement>('#custom-title')!;
+      const { headerSlot, toolbarSlot } = await waitForRenderedSlots(
+        el,
+        'title'
+      );
 
-      const toolbarSlot =
-        toolbar.shadowRoot!.querySelector('slot[name="title"]');
-      expect(title.assignedSlot?.assignedSlot === toolbarSlot).to.be.true;
+      expect(title.assignedSlot).to.equal(headerSlot);
+      expect(toolbarSlot.assignedElements({ flatten: true })).to.deep.equal([
+        title,
+      ]);
       expect(title.getBoundingClientRect().width).to.be.greaterThan(0);
     });
 
-    it('should keep header-title over a slotted title', async () => {
-      const el = await fixture<CdsAiChatHeader>(
-        html`<cds-aichat-chat-header header-title="Default Title">
-          <div slot="title" id="custom-title">Custom Title</div>
-        </cds-aichat-chat-header>`
-      );
-      const title = el.querySelector<HTMLElement>('#custom-title')!;
-
-      expect(title.assignedSlot === null).to.be.true;
-    });
-
-    it('should render a slotted navigation when navigation-type is not set', async () => {
+    it('should render a slotted navigation in the toolbar', async () => {
       const el = await fixture<CdsAiChatHeader>(
         html`<cds-aichat-chat-header>
           <div slot="navigation" id="custom-nav">Custom Navigation</div>
         </cds-aichat-chat-header>`
       );
-      const toolbar = el.shadowRoot!.querySelector('cds-aichat-toolbar')!;
       const nav = el.querySelector<HTMLElement>('#custom-nav')!;
-
-      const toolbarSlot = toolbar.shadowRoot!.querySelector(
-        'slot[name="navigation"]'
+      const { headerSlot, toolbarSlot } = await waitForRenderedSlots(
+        el,
+        'navigation'
       );
-      expect(nav.assignedSlot?.assignedSlot === toolbarSlot).to.be.true;
+
+      expect(nav.assignedSlot).to.equal(headerSlot);
+      expect(toolbarSlot.assignedElements({ flatten: true })).to.deep.equal([
+        nav,
+      ]);
       expect(nav.getBoundingClientRect().width).to.be.greaterThan(0);
     });
 
@@ -623,8 +273,17 @@ describe('cds-aichat-chat-header', function () {
           <div slot="fixed-actions">Fixed</div>
         </cds-aichat-chat-header>`
       );
-      const toolbar = el.shadowRoot!.querySelector('cds-aichat-toolbar');
-      expect(toolbar).to.exist;
+      const toolbar = await renderedToolbar(el);
+      for (const name of [
+        'navigation',
+        'title',
+        'decorator',
+        'fixed-actions',
+      ]) {
+        expect(shownInToolbarSlot(toolbar, name), name).to.deep.equal([
+          el.querySelector(`[slot="${name}"]`),
+        ]);
+      }
     });
   });
 
@@ -645,48 +304,13 @@ describe('cds-aichat-chat-header', function () {
       expect(result).to.be.false;
     });
 
-    it('should focus navigation element when available', async () => {
-      const el = await fixture<CdsAiChatHeader>(
-        html`<cds-aichat-chat-header
-          navigation-type="back"
-          .navigationBackIcon=${{ name: 'arrow--left', size: 16 }}></cds-aichat-chat-header>`
-      );
-      await el.updateComplete;
-
-      // Wait for toolbar and its children to be fully rendered
-      const toolbar = el.shadowRoot!.querySelector('cds-aichat-toolbar');
-      if (toolbar && typeof (toolbar as any).updateComplete !== 'undefined') {
-        await (toolbar as any).updateComplete;
-      }
-
-      // Wait for icon button to be fully initialized
-      const navDiv = toolbar!.querySelector('div[slot="navigation"]');
-      const backButton = navDiv?.querySelector('cds-icon-button');
-      if (
-        backButton &&
-        typeof (backButton as any).updateComplete !== 'undefined'
-      ) {
-        await (backButton as any).updateComplete;
-      }
-
-      // Additional wait for Carbon components to be fully ready
-      await new Promise((resolve) => setTimeout(resolve, 100));
-
-      const result = el.requestFocus();
-      expect(result).to.be.true;
-      expect(getDeepActiveElement()).to.equal(
-        backButton!.shadowRoot!.querySelector('button')
-      );
-    });
-
     async function renderedControls(
       el: CdsAiChatHeader,
       navigationSelector = 'cds-icon-button'
     ) {
       await el.updateComplete;
-      const toolbar = el.shadowRoot!.querySelector<any>('cds-aichat-toolbar');
-      await toolbar.updateComplete;
-      const navigation = toolbar.querySelector(
+      const toolbar = await renderedToolbar(el);
+      const navigation = el.querySelector(
         `div[slot="navigation"] ${navigationSelector}`
       ) as HTMLElement & { updateComplete: Promise<unknown> };
       await navigation.updateComplete;
@@ -704,34 +328,45 @@ describe('cds-aichat-chat-header', function () {
       return { navigation, actionFocusCalls: () => actionFocusCalls };
     }
 
-    it('stops at a back button that takes focus', async () => {
+    it('stops at a slotted back button that takes focus', async () => {
       const actions = [
         { renderIcon: Restart, iconDescription: 'Restart', onClick: () => {} },
       ];
       const el = await fixture<CdsAiChatHeader>(
-        html`<cds-aichat-chat-header
-          navigation-type="back"
-          .navigationBackIcon=${{ name: 'arrow--left', size: 16 }}
-          .actions=${actions}></cds-aichat-chat-header>`
+        html`<cds-aichat-chat-header .actions=${actions}>
+          <div slot="navigation">
+            <cds-icon-button kind="ghost" size="md">
+              <svg slot="icon"><path d="M0 0h16v16H0z" /></svg>
+              <span slot="tooltip-content">Back</span>
+            </cds-icon-button>
+          </div>
+        </cds-aichat-chat-header>`
       );
       const { navigation, actionFocusCalls } = await renderedControls(el);
 
       expect(el.requestFocus()).to.be.true;
+      expect(getDeepActiveElement()).to.equal(
+        navigation.shadowRoot!.querySelector('button')
+      );
       expect(composedContains(navigation, getDeepActiveElement())).to.be.true;
       expect(actionFocusCalls()).to.equal(0);
     });
 
-    it('stops at an overflow navigation trigger that takes focus', async () => {
+    it('stops at a slotted overflow navigation trigger that takes focus', async () => {
       const actions = [
         { renderIcon: Restart, iconDescription: 'Restart', onClick: () => {} },
       ];
-      const items = [{ text: 'Settings', onClick: () => {} }];
       const el = await fixture<CdsAiChatHeader>(
-        html`<cds-aichat-chat-header
-          navigation-type="overflow"
-          navigation-overflow-label="Options"
-          .navigationOverflowItems=${items}
-          .actions=${actions}></cds-aichat-chat-header>`
+        html`<cds-aichat-chat-header .actions=${actions}>
+          <div slot="navigation">
+            <cds-overflow-menu>
+              <span slot="tooltip-content">Options</span>
+              <cds-menu>
+                <cds-menu-item label="Settings"></cds-menu-item>
+              </cds-menu>
+            </cds-overflow-menu>
+          </div>
+        </cds-aichat-chat-header>`
       );
       const { navigation, actionFocusCalls } = await renderedControls(
         el,
@@ -872,7 +507,8 @@ describe('cds-aichat-chat-header', function () {
 
     it('should return false when the fallback finds only non-focusable content', async () => {
       const el = await fixture<CdsAiChatHeader>(html`
-        <cds-aichat-chat-header header-title="Title">
+        <cds-aichat-chat-header>
+          <span slot="title">Title</span>
           <div slot="fixed-actions">
             <button type="button" disabled>Close</button>
           </div>
@@ -895,103 +531,28 @@ describe('cds-aichat-chat-header', function () {
           iconDescription: 'Restart',
           onClick: () => {},
         },
-      ];
-      const fixedActions = [
         {
           renderIcon: Close,
           iconDescription: 'Close',
           onClick: () => {},
         },
       ];
-      const overflowItems = [
-        { text: 'Settings', onClick: () => {} },
-        { text: 'Help', onClick: () => {} },
-      ];
 
       const el = await fixture<CdsAiChatHeader>(html`
-        <cds-aichat-chat-header
-          header-title="title"
-          header-name="name"
-          navigation-type="overflow"
-          .actions=${actions}
-          .fixedActions=${fixedActions}
-          .navigationOverflowItems=${overflowItems}
-          overflow></cds-aichat-chat-header>
+        <cds-aichat-chat-header .actions=${actions} overflow>
+          <div slot="navigation"><button type="button">Back</button></div>
+          <span slot="title">title <strong>name</strong></span>
+        </cds-aichat-chat-header>
       `);
 
-      expect(el.headerTitle).to.equal('title');
-      expect(el.headerName).to.equal('name');
-      expect(el.navigationType).to.equal('overflow');
       expect(el.actions).to.deep.equal(actions);
       expect(el.overflow).to.be.true;
 
-      const toolbar = el.shadowRoot!.querySelector('cds-aichat-toolbar');
-      expect(toolbar).to.exist;
-    });
-
-    it('should update when properties change', async () => {
-      const el = await fixture<CdsAiChatHeader>(
-        html`<cds-aichat-chat-header
-          header-title="Initial Title"></cds-aichat-chat-header>`
+      const toolbar = await renderedToolbar(el);
+      expect(shownInToolbarSlot(toolbar, 'title')[0].textContent).to.equal(
+        'title name'
       );
-      expect(el.headerTitle).to.equal('Initial Title');
-
-      el.headerTitle = 'Updated Title';
-      await el.updateComplete;
-      expect(el.headerTitle).to.equal('Updated Title');
-
-      const toolbar = el.shadowRoot!.querySelector('cds-aichat-toolbar');
-      expect(toolbar).to.exist;
-      // Wait for toolbar to update
-      if (toolbar && typeof (toolbar as any).updateComplete !== 'undefined') {
-        await (toolbar as any).updateComplete;
-      }
-      const truncatedText = toolbar!.shadowRoot!.querySelector(
-        'cds-aichat-truncated-text'
-      );
-      expect(truncatedText).to.exist;
-      expect(truncatedText!.textContent).to.include('Updated Title');
-    });
-  });
-
-  // ========== CSS Custom Property Tests ==========
-  describe('CSS custom properties', () => {
-    it('should use --cds-aichat-border-radius as fallback for overflow menu corner when per-corner property is unset', async () => {
-      // Note: WTR does not load the shipped stylesheet, so the pre-fix regression
-      // (where :root defined --cds-aichat-border-radius-start-start: 0.5rem and
-      // blocked the fallback entirely) cannot be reproduced here. This test guards
-      // the SCSS fallback chain itself against future regressions.
-      const items = [
-        { text: 'Settings', onClick: () => {} },
-        { text: 'Help', onClick: () => {} },
-      ];
-
-      // Container sets only --cds-aichat-border-radius
-      const container = document.createElement('div');
-      container.style.setProperty('--cds-aichat-border-radius', '12px');
-
-      const el = await fixture<CdsAiChatHeader>(
-        html`<cds-aichat-chat-header
-          navigation-type="overflow"
-          .navigationOverflowItems=${items}></cds-aichat-chat-header>`,
-        { parentNode: container }
-      );
-      await el.updateComplete;
-
-      const overflowWrapper = el.shadowRoot!.querySelector(
-        '.cds-aichat-chat-header-overflow-wrapper'
-      );
-      expect(overflowWrapper, 'overflow wrapper should exist').to.exist;
-
-      const overflowMenu = overflowWrapper!.querySelector('cds-overflow-menu');
-      expect(overflowMenu, 'cds-overflow-menu should exist').to.exist;
-
-      // --cds-aichat-border-radius-start-start is absent from the cascade, so
-      // the fallback var(--cds-aichat-border-radius) = 12px applies:
-      // calc(12px - 1px) = 11px
-      expect(getComputedStyle(overflowMenu!).borderStartStartRadius).to.equal(
-        '11px'
-      );
+      expect(shownInToolbarSlot(toolbar, 'navigation')).to.have.length(1);
     });
   });
 });
