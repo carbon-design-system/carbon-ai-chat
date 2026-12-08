@@ -18,7 +18,7 @@ import type { OnErrorType } from './ErrorConfig';
  *
  * @category SDK
  */
-export interface ChatSDKErrorData {
+export interface ErrorData {
   /**
    * The type of error that occurred.
    */
