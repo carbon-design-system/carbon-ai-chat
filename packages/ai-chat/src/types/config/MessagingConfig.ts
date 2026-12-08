@@ -96,7 +96,7 @@ export enum CancellationReason {
   CHAT_REMOVED = 'Chat removed',
 
   /**
-   * You marked the turn failed with {@link ChatSDKInstanceMessaging.failTurn} while it was still
+   * You marked the turn failed with {@link ChatInstanceMessaging.failTurn} while it was still
    * running.
    */
   TURN_FAILED = 'Turn failed',
