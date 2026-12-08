@@ -7,7 +7,13 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { html, fixture, expect, elementUpdated } from '@open-wc/testing';
+import {
+  html,
+  fixture,
+  expect,
+  elementUpdated,
+  waitUntil,
+} from '@open-wc/testing';
 import '../index.js';
 import Feedback from '../src/feedback.js';
 
@@ -18,6 +24,53 @@ describe('feedback', function () {
     );
     expect(el).to.be.instanceOf(Feedback);
     expect(el.shadowRoot).to.exist;
+  });
+
+  it('takes no disclaimer property', async () => {
+    const el = await fixture<Feedback>(
+      html`<cds-aichat-feedback></cds-aichat-feedback>`
+    );
+    expect('disclaimer' in el).to.be.false;
+  });
+
+  it('shows slotted disclaimer content and hides its wrapper while the slot is empty', async () => {
+    const el = await fixture<Feedback>(
+      html`<cds-aichat-feedback is-open></cds-aichat-feedback>`
+    );
+    const wrapper = el.shadowRoot!.querySelector<HTMLElement>(
+      '.cds-aichat--disclaimer'
+    )!;
+    const slot = wrapper.querySelector<HTMLSlotElement>(
+      'slot[name="disclaimer"]'
+    )!;
+    expect(wrapper.hidden).to.be.true;
+    expect(getComputedStyle(wrapper).display).to.equal('none');
+
+    const disclaimer = document.createElement('p');
+    disclaimer.slot = 'disclaimer';
+    disclaimer.textContent = 'See our terms.';
+    el.append(disclaimer);
+    await waitUntil(() => !wrapper.hidden, 'the disclaimer wrapper shows');
+    await elementUpdated(el);
+    expect(disclaimer.assignedSlot).to.equal(slot);
+    expect(getComputedStyle(wrapper).display).to.not.equal('none');
+    expect(disclaimer.getBoundingClientRect().height).to.be.greaterThan(0);
+
+    disclaimer.remove();
+    await waitUntil(() => wrapper.hidden, 'the empty wrapper hides again');
+  });
+
+  it('disables submit until the disclaimer checkbox is checked', async () => {
+    const el = await fixture<Feedback>(
+      html`<cds-aichat-feedback is-open disclaimer-checkbox="I agree">
+        <p slot="disclaimer">See our terms.</p>
+      </cds-aichat-feedback>`
+    );
+    const submit = el.shadowRoot!.querySelector<
+      HTMLElement & { disabled: boolean }
+    >('cds-button')!;
+    expect(submit.disabled).to.be.true;
+    expect(el.shadowRoot!.querySelector('cds-checkbox')).to.exist;
   });
 
   it('respects max-length attribute', async () => {

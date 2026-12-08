@@ -28,6 +28,7 @@ import styles from './aichat-feedback.scss?lit';
  * @element cds-aichat-feedback
  * @fires {CustomEvent<FeedbackSubmitDetails>} feedback-submit - The feedback form is submitted.
  * @fires {CustomEvent<null>} feedback-close - The feedback form is canceled.
+ * @slot disclaimer - Legal text shown below the form, in helper-text style. Nothing is rendered for this slot while it is empty.
  */
 class CDSAIChatFeedback extends LitElement {
   static get is() {
@@ -91,13 +92,6 @@ class CDSAIChatFeedback extends LitElement {
   categories?: string[];
 
   /**
-   * The legal disclaimer text to show at the bottom of the popup. This text may contain rich markdown content. If this
-   * value is not provided, no text will be shown.
-   */
-  @property({ type: String, attribute: 'disclaimer', reflect: true })
-  disclaimer?: string;
-
-  /**
    * The label text to display with the disclaimer checkbox. If this value is not provided, no checkbox or label text will be displayed.
    */
   @property({ type: String, attribute: 'disclaimer-checkbox', reflect: true })
@@ -154,6 +148,22 @@ class CDSAIChatFeedback extends LitElement {
    */
   @state()
   private _isSubmitDisabled = false;
+
+  /**
+   * Whether anything is slotted into the disclaimer slot.
+   */
+  @state()
+  private _hasDisclaimer = false;
+
+  /**
+   * Tracks whether the disclaimer slot has content, so its wrapper hides
+   * while it's empty.
+   */
+  private _handleDisclaimerSlotChange(event: Event) {
+    this._hasDisclaimer =
+      (event.target as HTMLSlotElement).assignedNodes({ flatten: true })
+        .length > 0;
+  }
 
   /**
    * Called when the properties of the component have changed.
@@ -325,14 +335,13 @@ class CDSAIChatFeedback extends LitElement {
                   </div>`
                 : ''
             }
-            ${
-              this.disclaimer
-                ? html`<div class="${prefix}-aichat--disclaimer">
-                    <cds-aichat-markdown
-                      .markdown=${this.disclaimer}></cds-aichat-markdown>
-                  </div>`
-                : ''
-            }
+            <div
+              class="${prefix}-aichat--disclaimer"
+              ?hidden=${!this._hasDisclaimer}>
+              <slot
+                name="disclaimer"
+                @slotchange=${this._handleDisclaimerSlotChange}></slot>
+            </div>
           </div>
           ${
             this.disclaimerCheckbox

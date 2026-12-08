@@ -131,7 +131,6 @@ export async function propsFor(tag) {
       showBody: true,
       title: 'Isolated feedback',
       categories: ['Useful'],
-      disclaimer: 'Isolated disclaimer',
       disclaimerCheckbox: 'Agree',
       primaryLabel: 'Submit feedback',
     },
@@ -233,6 +232,8 @@ const slottedContent = {
     '<div slot="navigation"><cds-overflow-menu><span slot="tooltip-content">Isolated navigation</span><cds-menu><cds-menu-item label="Menu action"></cds-menu-item><cds-menu-item-divider></cds-menu-item-divider><cds-menu-item label="Other action"></cds-menu-item></cds-menu></cds-overflow-menu></div>',
   'cds-aichat-transcript':
     '<cds-aichat-markdown sanitize-html markdown="Isolated transcript"></cds-aichat-markdown>',
+  'cds-aichat-feedback':
+    '<cds-aichat-markdown slot="disclaimer" markdown="Isolated disclaimer"></cds-aichat-markdown>',
 };
 
 function parse(markup) {

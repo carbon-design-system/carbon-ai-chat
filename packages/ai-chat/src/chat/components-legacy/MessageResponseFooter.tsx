@@ -35,6 +35,7 @@ import {
 import { fireUserEvent } from '../services/fireUserEvent';
 import { isResponse } from '../../sdk/utils/messageUtils';
 import MessageCustomFooterSlot from './MessageCustomFooterSlot';
+import { MarkdownWithDefaults } from '../components/helpers/MarkdownWithDefaults/MarkdownWithDefaults';
 
 const selectFeedbackStrings = (state: AppState) => ({
   feedback_categoriesLabel: state.languagePack.feedback_categoriesLabel,
@@ -262,9 +263,13 @@ function MessageResponseFooter(props: MessageResponseFooterProps) {
         categories={popupCategories}
         categoriesLabel={languagePack.feedback_categoriesLabel}
         placeholder={placeholder || languagePack.feedback_defaultPlaceholder}
-        disclaimer={disclaimer}
-        primaryLabel={languagePack.feedback_submitLabel}
-      />
+        primaryLabel={languagePack.feedback_submitLabel}>
+        {disclaimer && (
+          <div slot="disclaimer">
+            <MarkdownWithDefaults text={disclaimer} />
+          </div>
+        )}
+      </Feedback>
     );
   };
 

@@ -139,19 +139,26 @@ Control visibility of UI elements:
 
 #### Legal Disclaimer
 
-Add a legal notice at the bottom of the panel using the `disclaimer` prop. The text supports markdown.
+Add a legal notice at the bottom of the panel by passing a child with `slot="disclaimer"`. Pass a `Markdown` for markdown. Nothing shows there while there's no such child.
 
 ```jsx
-<Feedback disclaimer="By submitting feedback, you agree to our [Privacy Policy](https://example.com/privacy)." />
+<Feedback>
+  <Markdown
+    slot="disclaimer"
+    markdown="By submitting feedback, you agree to our [Privacy Policy](https://example.com/privacy)."
+  />
+</Feedback>
 ```
 
 To require the user to explicitly acknowledge the disclaimer before submitting, pass a `disclaimerCheckbox` prop with the checkbox label. The submit button remains **disabled** until the checkbox is checked.
 
 ```jsx
-<Feedback
-  disclaimer="By submitting feedback, you agree to our Privacy Policy."
-  disclaimerCheckbox="I have read and agree to the Privacy Policy."
-/>
+<Feedback disclaimerCheckbox="I have read and agree to the Privacy Policy.">
+  <Markdown
+    slot="disclaimer"
+    markdown="By submitting feedback, you agree to our Privacy Policy."
+  />
+</Feedback>
 ```
 
 ## Feedback
