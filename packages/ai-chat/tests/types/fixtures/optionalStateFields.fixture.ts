@@ -30,6 +30,7 @@ export const olderSdkState: ChatSDKState = {
   isReadonly: false,
   isHistoryLoaded: true,
   canStop: false,
+  isReplyRunning: false,
   humanAgent: {
     isConnected: false,
     isConnecting: false,

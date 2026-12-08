@@ -168,6 +168,7 @@ const PUBLIC_FIELD_ORDER: readonly PublicStateField[] = [
   'isReadonly',
   'isHistoryLoaded',
   'canStop',
+  'isReplyRunning',
   'isMessageLoadingCounter',
   'isMessageLoadingText',
   'isHydratingCounter',
@@ -291,6 +292,14 @@ const fieldDefinitions: readonly PublicStateFieldDefinition[] = [
         state.assistantInputState.stopStreamingButtonState;
       return [isVisible && !isDisabled && !isMetadataDisabled];
     },
+    project: ([value]) => value,
+  },
+  {
+    name: 'isReplyRunning',
+    // The Stop button shows for this, so it stays true after a press.
+    sources: (state) => [
+      state.assistantInputState.stopStreamingButtonState.isVisible,
+    ],
     project: ([value]) => value,
   },
   {

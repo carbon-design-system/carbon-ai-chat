@@ -118,14 +118,13 @@ export interface ChatSDKInstanceMessaging {
    * });
    * ```
    *
-   * @example Show your Stop button only while a turn can be stopped
+   * @example Show your Stop button when the chat would show its own
    * ```ts
-   * instance.state.select(
-   *   (state) => state.status === "submitted" || state.status === "streaming",
-   *   (canStop) => {
-   *     stopButton.hidden = !canStop;
-   *   },
-   * );
+   * instance.state.subscribe(() => {
+   *   const { isReplyRunning, canStop } = instance.state.get();
+   *   stopButton.hidden = !isReplyRunning;
+   *   stopButton.disabled = !canStop;
+   * });
    * ```
    */
   stop: () => Promise<void>;

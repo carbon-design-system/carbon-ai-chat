@@ -329,6 +329,18 @@ export interface ChatSDKState {
   readonly canStop: boolean;
 
   /**
+   * `true` while the chat offers to stop the current reply: from the first chunk of a stream marked
+   * cancellable, or, in the prebuilt chat with `messaging.showStopButtonImmediately`, from the send,
+   * until the reply ends. It stays `true` after {@link ChatSDKInstanceMessaging.stop} runs and while
+   * the stream is in a part marked not cancellable; {@link ChatSDKState.canStop} is `false` then.
+   * The prebuilt Stop button shows while it's `true` and is disabled while `canStop` is `false`.
+   *
+   * A reply that never marks a stream cancellable leaves it `false`. To tell whether any reply is in
+   * progress, read `status`.
+   */
+  readonly isReplyRunning: boolean;
+
+  /**
    * Current human agent state.
    */
   readonly humanAgent: PublicChatHumanAgentState;

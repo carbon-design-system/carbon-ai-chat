@@ -29,11 +29,12 @@ items:
 
 TypeScript hosts that build their own objects with these types, such as a mock of the chat's state or of `instance.messaging` in a test. The chat fills in every new member itself, so code that only reads state or calls the chat compiles and runs as before.
 
-State gains four required fields:
+State gains five required fields:
 
 - {@link ChatSDKState.isReadonly} is `true` while a send is blocked.
 - {@link ChatSDKState.isHistoryLoaded} is `true` once history and the welcome message have loaded.
 - {@link ChatSDKState.canStop} is `true` while the current reply can be stopped.
+- {@link ChatSDKState.isReplyRunning} is `true` while the chat offers to stop the current reply, even when it can't be stopped right now.
 - `humanAgent.capabilities` holds the service desk's file upload limits. See {@link PublicChatHumanAgentState}.
 
 Messaging gains {@link ChatSDKInstanceMessaging.loadHistory}, which loads history before the main window first opens.
@@ -71,6 +72,7 @@ const mockState: ChatSDKState = {
   isReadonly: false,
   isHistoryLoaded: true,
   canStop: false,
+  isReplyRunning: false,
   humanAgent: {
     isConnected: false,
     isConnecting: false,

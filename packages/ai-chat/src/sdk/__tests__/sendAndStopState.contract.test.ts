@@ -9,6 +9,7 @@
 
 import type { ChatSDKConfig } from '../index';
 import { MessageState } from '../../types/config/MessagingConfig';
+import { BusEventType } from '../../types/events/eventBusTypes';
 import { ErrorType } from '../../types/config/ServiceDeskConfig';
 import {
   MessageResponseTypes,
@@ -69,7 +70,7 @@ describe('isReadonly during a human agent conversation', () => {
 /** A reply whose one text item streams with the given `cancellable` flag. */
 function streamingReply(
   requestID: string,
-  cancellable: boolean
+  cancellable?: boolean
 ): MessageResponse {
   return {
     id: 'reply',
@@ -148,6 +149,138 @@ describe('canStop', () => {
       await bounded(sending, 'Send');
       expect(sdk.state.get().status).toBe('ready');
       expect(sdk.state.get().canStop).toBe(false);
+    }, send);
+  });
+});
+
+describe('isReplyRunning', () => {
+  it('stays true while Stop handlers run, while canStop turns false', async () => {
+    const streaming = gate();
+    const finish = gate();
+    const handlerRuns = gate();
+    const releaseHandler = gate();
+    const send: Send = async (request, _options, instance) => {
+      await instance.messaging.upsertMessage(
+        'reply',
+        MessageState.STREAMING,
+        () => streamingReply(request.id, true)
+      );
+      streaming.resolve();
+      await finish.promise;
+    };
+    await withSDK(async (sdk) => {
+      const values: boolean[] = [];
+      sdk.state.select(
+        (state) => state.isReplyRunning,
+        (value) => values.push(value)
+      );
+      sdk.on({
+        type: BusEventType.STOP_STREAMING,
+        handler: async () => {
+          handlerRuns.resolve();
+          await releaseHandler.promise;
+        },
+      });
+      expect(sdk.state.get().isReplyRunning).toBe(false);
+
+      const sending = sdk.messaging.send('Tell me a story');
+      await bounded(streaming.promise, 'Stream start');
+      expect(sdk.state.get()).toMatchObject({
+        isReplyRunning: true,
+        canStop: true,
+      });
+
+      const stopping = sdk.messaging.stop();
+      await bounded(handlerRuns.promise, 'Stop handler');
+      expect(sdk.state.get()).toMatchObject({
+        isReplyRunning: true,
+        canStop: false,
+      });
+
+      releaseHandler.resolve();
+      await bounded(stopping, 'Stop');
+      finish.resolve();
+      await bounded(sending, 'Stopped send');
+      expect(sdk.state.get()).toMatchObject({
+        isReplyRunning: false,
+        canStop: false,
+      });
+      expect(values).toEqual([true, false]);
+    }, send);
+  });
+
+  it('stays true while the stream is in a part it can’t interrupt', async () => {
+    let requestID: string;
+    const streaming = gate();
+    const finish = gate();
+    const send: Send = async (request) => {
+      requestID = request.id;
+      streaming.resolve();
+      await finish.promise;
+    };
+    await withSDK(async (sdk) => {
+      const sending = sdk.messaging.send('Tell me a story');
+      await bounded(streaming.promise, 'Transport entry');
+      const write = (state: MessageState, cancellable: boolean) =>
+        sdk.messaging.upsertMessage('reply', state, () =>
+          streamingReply(requestID, cancellable)
+        );
+
+      await write(MessageState.STREAMING, true);
+      await write(MessageState.STREAMING, false);
+      expect(sdk.state.get()).toMatchObject({
+        isReplyRunning: true,
+        canStop: false,
+      });
+      await write(MessageState.COMPLETE, true);
+      finish.resolve();
+      await bounded(sending, 'Send');
+      expect(sdk.state.get().isReplyRunning).toBe(false);
+    }, send);
+  });
+
+  // `status` isn't the Stop button: these turns run while the chat offers no Stop.
+  it('stays false while a send waits for its reply, though status is submitted', async () => {
+    const entered = gate();
+    const finish = gate();
+    const send: Send = async () => {
+      entered.resolve();
+      await finish.promise;
+    };
+    await withSDK(async (sdk) => {
+      const sending = sdk.messaging.send('Hello');
+      await bounded(entered.promise, 'Transport entry');
+      expect(sdk.state.get()).toMatchObject({
+        status: 'submitted',
+        isReplyRunning: false,
+      });
+      finish.resolve();
+      await bounded(sending, 'Send');
+    }, send);
+  });
+
+  it('stays false while a stream that isn’t marked cancellable runs, though status is streaming', async () => {
+    const streaming = gate();
+    const finish = gate();
+    const send: Send = async (request, _options, instance) => {
+      await instance.messaging.upsertMessage(
+        'reply',
+        MessageState.STREAMING,
+        () => streamingReply(request.id)
+      );
+      streaming.resolve();
+      await finish.promise;
+    };
+    await withSDK(async (sdk) => {
+      const sending = sdk.messaging.send('Tell me a story');
+      await bounded(streaming.promise, 'Stream start');
+      expect(sdk.state.get()).toMatchObject({
+        status: 'streaming',
+        isReplyRunning: false,
+        canStop: false,
+      });
+      finish.resolve();
+      await bounded(sending, 'Send');
     }, send);
   });
 });

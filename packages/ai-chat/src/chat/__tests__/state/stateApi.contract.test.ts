@@ -81,6 +81,7 @@ describe('state.get', () => {
       'isReadonly',
       'isHistoryLoaded',
       'canStop',
+      'isReplyRunning',
       'isMessageLoadingCounter',
       'isMessageLoadingText',
       'isHydratingCounter',

@@ -221,6 +221,7 @@ export const sdkStateFields: Record<keyof ChatSDKState, true> = {
   isReadonly: true,
   isHistoryLoaded: true,
   canStop: true,
+  isReplyRunning: true,
   humanAgent: true,
   activeResponseId: true,
 };
