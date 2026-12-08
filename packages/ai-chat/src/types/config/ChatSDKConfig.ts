@@ -10,7 +10,7 @@
 import type { ChatSDKInstance } from '../instance/ChatSDKInstance';
 import type { PersistedHumanAgentState } from '../state/PersistedHumanAgentState';
 import type { ChatSDKConfigMessaging } from './ChatSDKConfigMessaging';
-import type { ChatSDKErrorData } from './ChatSDKErrorData';
+import type { ErrorData } from './ChatSDKErrorData';
 import type { ChatSDKPersistedStateConfig } from './ChatSDKPersistedStateConfig';
 import type { ChatSDKServiceDeskConfig } from './ChatSDKServiceDeskConfig';
 import type { ChatSDKUploadConfig } from './ChatSDKUploadConfig';
@@ -39,7 +39,7 @@ export interface ChatSDKConfig<I extends ChatSDKInstance = ChatSDKInstance> {
    * Called when a serious error occurs. Unlike an event handler, it can be called before the event
    * bus exists.
    */
-  onError?: (data: ChatSDKErrorData) => void;
+  onError?: (data: ErrorData) => void;
 
   /**
    * Logs detailed messages to the console.

@@ -244,7 +244,7 @@ interface ChatSDKConfig (src/types/config/ChatSDKConfig.ts)
   isReadonly?: boolean
   messaging?: ChatSDKConfigMessaging<I>
   namespace?: string
-  onError?: (data: ChatSDKErrorData) => void
+  onError?: (data: ErrorData) => void
   serviceDesk?: ChatSDKServiceDeskConfig
   serviceDeskFactory?: (parameters: ServiceDeskFactoryParameters<I>) => Promise<ServiceDesk>
   upload?: ChatSDKUploadConfig
@@ -255,12 +255,6 @@ interface ChatSDKConfigMessaging (src/types/config/ChatSDKConfigMessaging.ts)
   messageTimeoutSecs?: number
   skipWelcome?: boolean
 
-interface ChatSDKErrorData (src/types/config/ChatSDKErrorData.ts)
-  errorType: OnErrorType
-  message: string
-  messageID?: string
-  otherData?: unknown
-
 interface ChatSDKHandle (src/sdk/handle.ts)
   destroy: () => void
   messaging: import(".").ChatSDKInstanceMessaging
@@ -269,7 +263,7 @@ interface ChatSDKHandle (src/sdk/handle.ts)
   once: (handlers: import(".").ChatSDKHandlers) => ChatSDKHandle
   release: () => void
   serviceDesk: import("../types/instance/ChatInstanceServiceDeskActions").ChatInstanceServiceDeskActions
-  state: import(".").ChatSDKStateAccess<import(".").ChatSDKState>
+  state: import(".").ChatStateAccess<import(".").ChatState>
   updateConfig: (next: ChatSDKConfig) => Promise<void>
 
 interface ChatSDKInstance (src/types/instance/ChatSDKInstance.ts)
@@ -278,7 +272,7 @@ interface ChatSDKInstance (src/types/instance/ChatSDKInstance.ts)
   on: (handlers: ChatSDKHandlers) => ChatSDKInstance
   once: (handlers: ChatSDKHandlers) => ChatSDKInstance
   serviceDesk: ChatInstanceServiceDeskActions
-  state: ChatSDKStateAccess<import("./ChatSDKState").ChatSDKState>
+  state: ChatStateAccess<import("./ChatSDKState").ChatState>
 
 interface ChatSDKInstanceMessaging (src/types/config/ChatSDKInstanceMessaging.ts)
   addFile: (file: File) => Promise<{ id: string; }>
@@ -293,13 +287,6 @@ interface ChatSDKInstanceMessaging (src/types/config/ChatSDKInstanceMessaging.ts
   stop: () => Promise<void>
   upsertMessage: (messageID: string, state: MessageState, updater: UpsertMessageUpdater) => Promise<void>
 
-interface ChatSDKPendingUpload (src/types/instance/ChatSDKState.ts)
-  contributedData?: StructuredData
-  errorMessage?: string
-  file: File
-  id: string
-  status: "uploading" | "complete" | "error"
-
 interface ChatSDKPersistedStateConfig (src/types/config/ChatSDKPersistedStateConfig.ts)
   initialState?: S
   onStateChange?: (state: S) => void
@@ -310,26 +297,26 @@ interface ChatSDKServiceDeskConfig (src/types/config/ChatSDKServiceDeskConfig.ts
   availabilityTimeoutSeconds?: number
   onScreenShareRequest?: (options: { signal: AbortSignal; }) => Promise<ScreenShareState>
 
-interface ChatSDKState (src/types/instance/ChatSDKState.ts)
-  activeResponseId: string
-  error?: Readonly<ChatSDKErrorData>
-  hasInFlightUploads?: boolean
-  humanAgent: Readonly<PersistedHumanAgentState & { isConnecting: boolean; isScreenSharing?: boolean; isReconnecting?: boolean; isTyping?: boolean; availability?: AgentAvailability | null; isUploadingFile?: boolean; }>
-  isRestarting?: boolean
-  messages: ReadonlyArray<Readonly<Message>>
-  pendingUploads?: ReadonlyArray<ChatSDKPendingUpload>
-  status: ConversationStatus
-
-interface ChatSDKStateAccess (src/types/instance/ChatSDKState.ts)
-  get: () => S
-  select: <Selected>(selector: (state: S) => Selected, listener: (value: Selected) => void, options?: { isEqual?: (left: Selected, right: Selected) => boolean; }) => () => void
-  subscribe: (listener: () => void) => () => void
-
 interface ChatSDKUploadConfig (src/types/config/ChatSDKUploadConfig.ts)
   accept?: string
   maxFileSizeBytes?: number
   maxFiles?: number
   onFileUpload?: (file: File, abortSignal: AbortSignal) => Promise<StructuredData>
+
+interface ChatState (src/types/instance/ChatSDKState.ts)
+  activeResponseId: string
+  error?: Readonly<ErrorData>
+  hasInFlightUploads?: boolean
+  humanAgent: Readonly<PersistedHumanAgentState & { isConnecting: boolean; isScreenSharing?: boolean; isReconnecting?: boolean; isTyping?: boolean; availability?: AgentAvailability | null; isUploadingFile?: boolean; }>
+  isRestarting?: boolean
+  messages: ReadonlyArray<Readonly<Message>>
+  pendingUploads?: ReadonlyArray<PendingUpload>
+  status: ConversationStatus
+
+interface ChatStateAccess (src/types/instance/ChatSDKState.ts)
+  get: () => S
+  select: <Selected>(selector: (state: S) => Selected, listener: (value: Selected) => void, options?: { isEqual?: (left: Selected, right: Selected) => boolean; }) => () => void
+  subscribe: (listener: () => void) => () => void
 
 interface ConnectToHumanAgentItem (src/types/messaging/Messages.ts)
   agent_available?: { message: string; }
@@ -381,6 +368,12 @@ interface DisconnectedErrorInfo (src/types/config/ServiceDeskConfig.ts)
 interface EndChatInfo (src/types/config/ServiceDeskConfig.ts)
   endedByHumanAgent: boolean
   preEndChatPayload: TPayloadType
+
+interface ErrorData (src/types/config/ChatSDKErrorData.ts)
+  errorType: OnErrorType
+  message: string
+  messageID?: string
+  otherData?: unknown
 
 interface EventInput (src/types/messaging/Messages.ts)
   event: TEventInputType
@@ -588,6 +581,13 @@ interface PauseItem (src/types/messaging/Messages.ts)
   time?: number
   typing?: boolean
   user_defined?: TUserDefinedType
+
+interface PendingUpload (src/types/instance/ChatSDKState.ts)
+  contributedData?: StructuredData
+  errorMessage?: string
+  file: File
+  id: string
+  status: "error" | "uploading" | "complete"
 
 interface PersistedHumanAgentState (src/types/state/PersistedHumanAgentState.ts)
   isConnected: boolean
