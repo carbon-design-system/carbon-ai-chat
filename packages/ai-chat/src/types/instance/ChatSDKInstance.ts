@@ -11,7 +11,7 @@ import type { BusEventType } from '../events/eventBusTypes';
 import type { ChatSDKInstanceMessaging } from '../config/ChatSDKInstanceMessaging';
 import type { ChatInstanceServiceDeskActions } from './ChatInstanceServiceDeskActions';
 import type { TypeAndHandler } from './EventHandlers';
-import type { ChatSDKStateAccess } from './ChatSDKState';
+import type { ChatStateAccess } from './ChatSDKState';
 
 /**
  * The 18 events a conversation fires with no interface, and the only ones {@link ChatSDKInstance.on}
@@ -84,7 +84,7 @@ export interface ChatSDKInstance {
   /**
    * Reads and observes immutable state snapshots of the conversation.
    */
-  readonly state: ChatSDKStateAccess;
+  readonly state: ChatStateAccess;
 
   /**
    * Adds the given event handler as a listener for events of the given type. Only conversation

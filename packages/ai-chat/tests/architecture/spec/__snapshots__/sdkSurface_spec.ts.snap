@@ -242,7 +242,7 @@ interface ChatSDKConfig (src/types/config/ChatSDKConfig.ts)
   isReadonly?: boolean
   messaging?: ChatSDKConfigMessaging<I>
   namespace?: string
-  onError?: (data: ChatSDKErrorData) => void
+  onError?: (data: ErrorData) => void
   serviceDesk?: ChatSDKServiceDeskConfig
   serviceDeskFactory?: (parameters: ServiceDeskFactoryParameters<I>) => Promise<ServiceDesk>
 
@@ -252,18 +252,13 @@ interface ChatSDKConfigMessaging (src/types/config/ChatSDKConfigMessaging.ts)
   messageTimeoutSecs?: number
   skipWelcome?: boolean
 
-interface ChatSDKErrorData (src/types/config/ChatSDKErrorData.ts)
-  errorType: OnErrorType
-  message: string
-  otherData?: unknown
-
 interface ChatSDKInstance (src/types/instance/ChatSDKInstance.ts)
   messaging: ChatSDKInstanceMessaging
   off: (handlers: ChatSDKHandlers) => ChatSDKInstance
   on: (handlers: ChatSDKHandlers) => ChatSDKInstance
   once: (handlers: ChatSDKHandlers) => ChatSDKInstance
   serviceDesk: ChatInstanceServiceDeskActions
-  state: ChatSDKStateAccess<import("./ChatSDKState").ChatSDKState>
+  state: ChatStateAccess<import("./ChatSDKState").ChatState>
 
 interface ChatSDKInstanceMessaging (src/types/config/ChatSDKInstanceMessaging.ts)
   clearConversation: () => Promise<void>
@@ -281,13 +276,13 @@ interface ChatSDKServiceDeskConfig (src/types/config/ChatSDKServiceDeskConfig.ts
   allowReconnect?: boolean
   availabilityTimeoutSeconds?: number
 
-interface ChatSDKState (src/types/instance/ChatSDKState.ts)
+interface ChatState (src/types/instance/ChatSDKState.ts)
   activeResponseId: string
   humanAgent: Readonly<PersistedHumanAgentState & { isConnecting: boolean; }>
   messages: ReadonlyArray<Readonly<Message>>
   status: ConversationStatus
 
-interface ChatSDKStateAccess (src/types/instance/ChatSDKState.ts)
+interface ChatStateAccess (src/types/instance/ChatSDKState.ts)
   get: () => S
   select: <Selected>(selector: (state: S) => Selected, listener: (value: Selected) => void, options?: { isEqual?: (left: Selected, right: Selected) => boolean; }) => () => void
   subscribe: (listener: () => void) => () => void
@@ -342,6 +337,11 @@ interface DisconnectedErrorInfo (src/types/config/ServiceDeskConfig.ts)
 interface EndChatInfo (src/types/config/ServiceDeskConfig.ts)
   endedByHumanAgent: boolean
   preEndChatPayload: TPayloadType
+
+interface ErrorData (src/types/config/ChatSDKErrorData.ts)
+  errorType: OnErrorType
+  message: string
+  otherData?: unknown
 
 interface EventInput (src/types/messaging/Messages.ts)
   event: TEventInputType
