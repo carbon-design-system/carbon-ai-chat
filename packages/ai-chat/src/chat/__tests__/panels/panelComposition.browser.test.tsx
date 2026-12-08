@@ -817,4 +817,108 @@ describe('native panel composition', () => {
     );
     mounted.unmount();
   });
+
+  describe('a custom panel over a source panel', () => {
+    /** Opens the custom panel, which covers the iframe and citation panels. */
+    async function openCustom(host: PanelHost) {
+      const content = document.createElement('button');
+      content.type = 'button';
+      content.textContent = 'Custom content';
+      host.instance.writeableElements.customPanelElement.replaceChildren(
+        content
+      );
+      await act(() =>
+        host.instance.customPanels.getPanel().open({ title: 'Over a source' })
+      );
+      await waitFor(() => expect(isVisible(content)).toBe(true));
+    }
+
+    for (const framework of ['react', 'web-component'] as HostFramework[]) {
+      it(`${framework} hides the iframe panel, then shows the same frame once the custom panel closes`, async () => {
+        const host = await prepareHost(framework, 'float');
+        const { instance } = host;
+        await act(() =>
+          instance.messaging.addMessage({
+            id: 'covered-iframe',
+            output: {
+              generic: [
+                {
+                  response_type: MessageResponseTypes.IFRAME,
+                  source: 'about:blank',
+                  title: 'Covered frame',
+                },
+              ],
+            },
+          } as never)
+        );
+        const card = await waitFor(() =>
+          byRole('button', 'Covered frameabout:blank', host.root)
+        );
+        await userEvent.click(card);
+        const panel = panelFrame(host, 'iframe');
+        await waitFor(() => expect(isVisible(panel)).toBe(true));
+        const frame = await waitFor(() => {
+          const found = deep('iframe', panel);
+          expect(found).not.toBeNull();
+          return found;
+        });
+
+        await openCustom(host);
+        await waitFor(() => expect(isVisible(panel)).toBe(false));
+
+        await act(() => instance.customPanels.getPanel().close());
+        await waitFor(() => expect(isVisible(panel)).toBe(true));
+        // The panel shows the frame it had, not a reloaded one.
+        expect(deep('iframe', panel)).toBe(frame);
+        await host.unmount();
+      });
+
+      it(`${framework} hides the citation panel, then shows its source again once the custom panel closes`, async () => {
+        const host = await prepareHost(framework, 'float');
+        const { instance } = host;
+        await act(() =>
+          instance.messaging.addMessage({
+            id: 'covered-citation',
+            output: {
+              generic: [
+                {
+                  ...SEARCH_ITEM,
+                  citations: [SEARCH_ITEM.citations[2]],
+                },
+              ],
+            },
+          } as never)
+        );
+        const toggle = await waitFor(() =>
+          byRole('button', 'Open or close the list of sources', host.root)
+        );
+        await userEvent.click(toggle);
+        // The card takes input only once the list of sources has opened. A
+        // pointer click can still miss it while the carousel settles, so press
+        // Enter on it, as the case above does.
+        const card = await waitFor(() => {
+          const found = byRole('button', CITATION_TITLE, host.root);
+          expect(isVisible(found)).toBe(true);
+          return found;
+        });
+        await pressEnterOn(card);
+        const panel = panelFrame(host, 'citation');
+        await waitFor(() => expect(isVisible(panel)).toBe(true));
+        const sourceText = () =>
+          shownText(panel.querySelector(':scope > [slot="body"]')).replace(
+            /\s+/g,
+            ' '
+          );
+        await waitFor(() => expect(sourceText()).toContain(SOURCE_PARAGRAPH));
+
+        await openCustom(host);
+        await waitFor(() => expect(isVisible(panel)).toBe(false));
+
+        await act(() => instance.customPanels.getPanel().close());
+        await waitFor(() => expect(isVisible(panel)).toBe(true));
+        expect(sourceText()).toContain(SOURCE_PARAGRAPH);
+        await host.unmount();
+      });
+    }
+  });
 });
