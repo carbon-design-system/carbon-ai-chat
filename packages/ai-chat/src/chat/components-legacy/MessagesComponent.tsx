@@ -227,11 +227,6 @@ interface MessagesOwnProps extends HasIntl, HasServiceManager {
   onEndHumanAgentChat: () => void;
 
   /**
-   * The current locale.
-   */
-  locale: string;
-
-  /**
    * Indicates which CarbonTheme is in use.
    */
   carbonTheme: CarbonTheme;
@@ -719,7 +714,6 @@ class MessagesComponent extends PureComponent<MessagesProps, MessagesState> {
       isInputReadonly,
       disclaimerIsOn,
       persistFeedback,
-      locale,
       isMessageLoadingCounter,
       hideAvatar,
       intl,
@@ -776,7 +770,6 @@ class MessagesComponent extends PureComponent<MessagesProps, MessagesState> {
         isFirstMessageItem={isFirstMessageItem}
         isLastMessageItem={isLastMessageItem}
         previousIsUnnamedRequest={previousIsUnnamedRequest}
-        locale={locale || 'en'}
         allowNewFeedback={allowNewFeedback}
         hideFeedback={false}
         languagePack={messageLanguagePack}

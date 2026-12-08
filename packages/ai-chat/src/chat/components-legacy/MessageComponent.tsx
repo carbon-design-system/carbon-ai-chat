@@ -228,13 +228,6 @@ interface MessageProps
   isLastMessageItem: boolean;
 
   /**
-   * The current locale. This value is not directly used by this component. It is indirectly used by the dayjs
-   * library which formats the timestamps in this message. However, it needs to be passed a prop to ensure that this
-   * component re-renders if the locale changes.
-   */
-  locale: string;
-
-  /**
    * Indicates if the avatar line should be shown for this message.
    */
   showAvatarLine: boolean;

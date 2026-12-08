@@ -570,7 +570,6 @@ function isAllowedStateField(
     'src/chat/services/createViewBindings.ts': ['catastrophicErrorType'],
     // Config changes use the shared update path.
     'src/sdk/services/applyConfig.ts': ['languagePack'],
-    'src/sdk/utils/intlUtils.ts': ['loadedLocale'],
     'src/chat/utils/appConfigUpdates.ts': ['markdownConfig'],
   };
   return Boolean(

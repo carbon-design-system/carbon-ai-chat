@@ -11,7 +11,6 @@ import { createIntl } from './i18n';
 import { resolveLocale } from './languageUtils';
 import { LanguagePack } from '../../types/config/LanguagePack';
 import { ServiceManager } from '../services/ServiceManager';
-import actions from '../store/actions';
 
 // Keyed by manager rather than stored on it, so tests can stub a manager.
 const intlListeners = new WeakMap<ServiceManager, Set<() => void>>();
@@ -74,9 +73,6 @@ function refreshLocalization(
   if (localeChanged) {
     const locale = state.config.public.locale || 'en';
     setIntl(serviceManager, resolveLocale(locale), languagePack);
-    serviceManager.store.dispatch(
-      actions.setAppStateValue('loadedLocale', locale)
-    );
   } else {
     // Strings-only change: keep the locale the formatter already resolved (at
     // boot or the last locale change), so a strings edit never silently shifts

@@ -28,7 +28,6 @@ import { useWriteableElementPresence } from './hooks/useWriteableElementPresence
 import { useChatMountStateInstance } from './hooks/useChatMountState';
 import { useIntl } from './hooks/useIntl';
 import { useSelector } from './hooks/useSelector';
-import { selectLoadedLocale } from '../sdk/store/selectors';
 import { useAppShellPanels } from './AppShellPanels';
 import AppShellErrorBoundary from './AppShellErrorBoundary';
 import MessagesComponent, {
@@ -135,7 +134,6 @@ function RetainedShellContent({
   );
   const drawnItems = useDrawnMessageItems(messageItems);
   const publicConfig = useSelector((state: AppState) => state.config.public);
-  const loadedLocale = useSelector(selectLoadedLocale);
   const carbonTheme = useSelector(
     (state: AppState) =>
       state.view.derivedConfig.themeWithDefaults.derivedCarbonTheme
@@ -159,7 +157,6 @@ function RetainedShellContent({
             assistantAvatarUrl={publicConfig.assistantAvatarUrl}
             intl={intl}
             onEndHumanAgentChat={content.showConfirmEndChat}
-            locale={loadedLocale}
             carbonTheme={carbonTheme}
           />
         </ShellMessages>
