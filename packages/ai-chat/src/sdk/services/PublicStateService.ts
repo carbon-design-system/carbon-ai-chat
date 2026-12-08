@@ -116,7 +116,7 @@ export class PublicStateService {
   };
 
   /**
-   * The public item ID (`ChatSDKMessageItem.id`) of the local item with this ID, or `undefined`
+   * The public item ID (`MessageItem.id`) of the local item with this ID, or `undefined`
    * when the list doesn't draw it. Internal: the prebuilt list keys its per-item view state by
    * this ID, and its renderers still get local items.
    *
@@ -149,7 +149,7 @@ export class PublicStateService {
    * no such item. Internal: the prebuilt list draws the items in `messageItems`, and finds the local
    * item behind each one with it.
    *
-   * @param itemID The public item ID (`ChatSDKMessageItem.id`).
+   * @param itemID The public item ID (`MessageItem.id`).
    * @param state The store state to read, the chat's current state by default.
    */
   localItemIDOf(
