@@ -279,8 +279,8 @@ export interface ChatSDKInstanceMessaging {
    * @remarks A STREAMING sequence whose host simply stops calling `upsertMessage` without
    *   sending a terminal COMPLETE or ERROR write will leave `streamingState.isDone` as
    *   `false` indefinitely. To settle it, write the message with {@link MessageState.COMPLETE}
-   *   or {@link MessageState.ERROR}. You can also call {@link ChatSDKInstanceMessaging.stop} or
-   *   {@link ChatSDKInstanceMessaging.failTurn}, or restart the conversation.
+   *   or {@link MessageState.ERROR}. You can also call {@link ChatInstanceMessaging.stop} or
+   *   {@link ChatInstanceMessaging.failTurn}, or restart the conversation.
    *
    * @example Insert a complete message
    * ```ts

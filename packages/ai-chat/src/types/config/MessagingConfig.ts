@@ -142,8 +142,8 @@ export interface ChatInstanceMessaging extends ChatSDKInstanceMessaging {
    * `final_response` chunk arrives, has `streamingState.isDone` settled to `true` on the
    * items streamed so far. If you just stop calling `addMessageChunk`, `streamingState.isDone`
    * stays `false`. To settle a stream, send its `final_response` chunk. To end it early, call
-   * {@link ChatSDKInstanceMessaging.stop}. If the stream breaks, reject the `customSendMessage`
-   * promise, or call {@link ChatSDKInstanceMessaging.failTurn} once that promise has resolved.
+   * {@link ChatInstanceMessaging.stop}. If the stream breaks, reject the `customSendMessage`
+   * promise, or call {@link ChatInstanceMessaging.failTurn} once that promise has resolved.
    * A restart of the conversation also settles it.
    */
   addMessageChunk: (chunk: StreamChunk) => Promise<void>;

@@ -39,7 +39,7 @@ export interface ChatSDKConfigMessaging<
    * the wait.
    *
    * @deprecated Unchanged on 1.x. In 2.0.0 the chat no longer times out a request, and this
-   * setting is removed. Time the request in your {@link ChatSDKConfigMessaging.customSendMessage}
+   * setting is removed. Time the request in your {@link PublicConfigMessaging.customSendMessage}
    * and reject its promise. To switch now, set this to `0`.
    */
   messageTimeoutSecs?: number;
