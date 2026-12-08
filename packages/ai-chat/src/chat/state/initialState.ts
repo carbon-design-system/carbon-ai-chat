@@ -96,6 +96,11 @@ function createInitialViewState(
     isHydratingCounter: 0,
     numUnreadMessages: 0,
 
+    // Chat-lifetime view state; a new mount keeps it.
+    screenShareRequestOpen: false,
+    inputFieldVisible: null,
+    activeAgentCardID: null,
+
     persistedToBrowserStorage,
   };
 }

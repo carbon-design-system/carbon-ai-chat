@@ -130,12 +130,6 @@ const conversationReadGaps: ConversationReadGap[] = [
     owner: '#2824',
   },
   {
-    file: 'src/chat/components-legacy/responseTypes/humanAgent/ConnectToHumanAgent.tsx',
-    read: 'humanAgentState.activeLocalMessageID',
-    count: 1,
-    owner: '#2824',
-  },
-  {
     file: 'src/chat/components/input/ChatInput.ts',
     read: 'restoreInputDraft()',
     count: 1,
@@ -206,12 +200,6 @@ const conversationReadGaps: ConversationReadGap[] = [
     read: 'saveSessionOnChange()',
     count: 1,
     owner: '#1732',
-  },
-  {
-    file: 'src/chat/services/createViewBindings.ts',
-    read: 'requestComposerFocus()',
-    count: 1,
-    owner: '#2824',
   },
   {
     file: 'src/chat/services/CustomPanelInstance.ts',
@@ -337,18 +325,6 @@ const conversationReadGaps: ConversationReadGap[] = [
     owner: '#2969',
   },
   {
-    file: 'src/chat/utils/customPromptLine.ts',
-    read: 'selectCustomPromptLineVisible()',
-    count: 1,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/utils/customPromptLine.ts',
-    read: 'selectInputState()',
-    count: 1,
-    owner: '#2824',
-  },
-  {
     file: 'src/chat/utils/dynamicConfigUpdates.ts',
     read: 'assistantMessageState.messageIDs',
     count: 1,
@@ -372,12 +348,6 @@ const conversationReadGaps: ConversationReadGap[] = [
     count: 3,
     owner: '#2824',
   },
-  {
-    file: 'src/chat/utils/shellLifecycle.ts',
-    read: 'humanAgentState.showScreenShareRequest',
-    count: 2,
-    owner: '#2824',
-  },
   // The shell also disables send until history loads.
   {
     file: 'src/chat/utils/shellLifecycle.ts',
@@ -389,30 +359,6 @@ const conversationReadGaps: ConversationReadGap[] = [
     file: 'src/chat/utils/shellLifecycle.ts',
     read: 'persistedToBrowserStorage',
     count: 1,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/utils/shellLifecycle.ts',
-    read: 'requestComposerFocus()',
-    count: 6,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/utils/shellLifecycle.ts',
-    read: 'selectCustomPromptLineVisible()',
-    count: 2,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/utils/shellLifecycle.ts',
-    read: 'selectInputFieldVisible()',
-    count: 2,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/utils/shellLifecycle.ts',
-    read: 'selectInputIsDisabled()',
-    count: 2,
     owner: '#2824',
   },
   {

@@ -44,11 +44,6 @@ interface HumanAgentState {
   activeLocalMessageID?: string;
 
   /**
-   * Indicates if the modal for displaying a screen sharing requests should be shown.
-   */
-  showScreenShareRequest: boolean;
-
-  /**
    * Indicates if the user is currently sharing their screen.
    */
   isScreenSharing: boolean;

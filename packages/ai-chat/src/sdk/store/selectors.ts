@@ -144,37 +144,6 @@ function selectInputIsReadonly(state: ConversationState): boolean {
 }
 
 /**
- * Effective disabled state (editor + send button) of the active input. The
- * assistant input reads `PublicConfig.input.isDisabled` directly; the
- * human-agent input has no isDisabled concept.
- */
-function selectInputIsDisabled(state: ConversationState): boolean {
-  if (selectIsInputToHumanAgent(state)) {
-    return false;
-  }
-  return Boolean(state.config.public.input?.isDisabled);
-}
-
-/**
- * Effective visibility of the active input field. For the assistant input the
- * config baseline is `PublicConfig.input.isVisible`; a non-null override (the
- * deprecated `instance.updateInputFieldVisibility`, or the human-agent flow on
- * its own slice) wins. Defaults to visible when nothing specifies otherwise.
- */
-function selectInputFieldVisible(state: ConversationState): boolean {
-  if (selectIsInputToHumanAgent(state)) {
-    const override = getHumanAgentInputState(state).fieldVisible;
-    return override != null ? override : true;
-  }
-  const override = getAssistantInputState(state).fieldVisible;
-  if (override != null) {
-    return override;
-  }
-  const configured = state.config.public.input?.isVisible;
-  return configured != null ? configured : true;
-}
-
-/**
  * Effective visibility of the stop-streaming button. The chat shows it for a
  * cancellable stream or a pending send; for the assistant input,
  * `PublicConfig.input.showStopStreamingButton` also shows it. The two combine
@@ -255,8 +224,6 @@ export {
   selectIsInputToHumanAgent,
   selectInputState,
   selectInputIsReadonly,
-  selectInputIsDisabled,
-  selectInputFieldVisible,
   selectStopStreamingButtonVisible,
   selectInputUploadAndStreamingFields,
   selectLanguagePack,

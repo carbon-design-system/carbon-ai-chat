@@ -115,16 +115,6 @@ interface InputState extends FileUploadCapabilities {
   focused: boolean;
 
   /**
-   * Runtime override for input-field visibility. `null` means "no override":
-   * the effective value comes from `PublicConfig.input.isVisible` for the
-   * assistant input (read via `selectInputFieldVisible`), or defaults to
-   * visible for the human-agent input. A non-null value (set by the deprecated
-   * `instance.updateInputFieldVisibility`, or by the human-agent flow on its own
-   * input slice) wins over config.
-   */
-  fieldVisible: boolean | null;
-
-  /**
    * Runtime override for the whole-chat read-only state. `null` means "no
    * override": the effective value comes from `PublicConfig.isReadonly` for the
    * assistant input (read via `selectInputIsReadonly`). The human-agent flow

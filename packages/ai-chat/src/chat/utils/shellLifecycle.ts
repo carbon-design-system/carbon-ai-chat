@@ -61,8 +61,6 @@ import { shallowEqual } from '../../sdk/store/appStore';
 import {
   humanAgentDisplayStateOf,
   selectInputIsReadonly,
-  selectInputIsDisabled,
-  selectInputFieldVisible,
   selectInputUploadAndStreamingFields,
   selectStopStreamingButtonVisible,
 } from '../../sdk/store/selectors';
@@ -86,11 +84,12 @@ import { createAssistantUploadCallbacks } from './assistantUploadCallbacks';
 
 import { createPanelCallbacks } from './panelCallbacks';
 
+import { composerHasFocus, requestComposerFocus } from './customPromptLine';
 import {
-  composerHasFocus,
-  requestComposerFocus,
-  selectCustomPromptLineVisible,
-} from './customPromptLine';
+  customPromptLineVisible,
+  inputFieldVisible,
+  inputIsDisabled,
+} from './inputRouting';
 
 import { matchesShortcut } from './keyboardUtils';
 
@@ -234,11 +233,9 @@ export function selectShellState(state: AppState) {
     ),
     iFramePanelState: state.view.iFramePanelState,
     viewSourcePanelState: state.view.viewSourcePanelState,
-    showScreenShareRequest: state.humanAgentState.showScreenShareRequest,
+    showScreenShareRequest: state.view.screenShareRequestOpen,
     isInputReadonly: selectInputIsReadonly(state),
-    isInputDisabled: selectInputIsDisabled(state),
-    isInputFieldVisible: selectInputFieldVisible(state),
-    customInputVisible: selectCustomPromptLineVisible(state),
+    inputFieldVisible: state.view.inputFieldVisible,
     isStopStreamingButtonVisible: selectStopStreamingButtonVisible(state),
     chatWidthBreakpoint: state.view.chatWidthBreakpoint,
     prompt: state.view.prompt,
@@ -623,7 +620,12 @@ export class ShellLifecycle {
     const { humanAgent } = this.viewState.serviceManager.instance.state.get();
     const agentDisplayState = humanAgentDisplayStateOf(humanAgent);
     const isInputReadonly = selectInputIsReadonly(state);
-    const isInputFieldVisible = selectInputFieldVisible(state);
+    const toHumanAgent = agentDisplayState.isConnectingOrConnected;
+    const isInputFieldVisible = inputFieldVisible(
+      state.view,
+      publicConfig,
+      toHumanAgent
+    );
     const isStopStreamingButtonVisible =
       selectStopStreamingButtonVisible(state);
     const {
@@ -634,7 +636,11 @@ export class ShellLifecycle {
     } = this.derived(state);
     const showLauncher =
       launcher.isOn && state.view.persistedToBrowserStorage.viewState.launcher;
-    const inputIsVisible = selectCustomPromptLineVisible(state);
+    const inputIsVisible = customPromptLineVisible(
+      state.view,
+      publicConfig,
+      toHumanAgent
+    );
     const { customPromptLinePresent } = this.options;
     const customHeaderPresent =
       this.customHeaderPresent ??
@@ -731,7 +737,7 @@ export class ShellLifecycle {
     const inputError = publicConfig.input?.error;
     const inputDisabled = shouldDisableInput(
       isInputReadonly,
-      selectInputIsDisabled(state),
+      inputIsDisabled(publicConfig, toHumanAgent),
       agentDisplayState.disableInput
     );
     const headerConfigOverride =
@@ -767,7 +773,7 @@ export class ShellLifecycle {
         : undefined;
     const nextInputs: PanelViewInputs = {
       prompt: state.view.prompt,
-      showScreenShareRequest: state.humanAgentState.showScreenShareRequest,
+      showScreenShareRequest: state.view.screenShareRequestOpen,
       isHydratingComplete,
       shouldShowHydrationPanel,
       isHomeScreenActive: showHomeScreen,

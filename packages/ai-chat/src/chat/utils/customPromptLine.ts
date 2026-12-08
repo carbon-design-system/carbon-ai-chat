@@ -8,9 +8,7 @@
  */
 
 import type { ServiceManager } from '../../sdk/services/ServiceManager';
-import type { AppState } from '../../types/state/AppState';
 import { WriteableElementName } from '../../types/instance/WriteableElements';
-import { selectInputState } from '../../sdk/store/selectors';
 import {
   getWriteableElementContent,
   hasMeaningfulContent,
@@ -18,18 +16,11 @@ import {
 import { focusOnFirstFocusableElement, getDeepActiveElement } from './domUtils';
 import { chatStore } from '../services/attachChatView';
 import { writeableElementsOf } from './writeableElements';
+import { customPromptLineVisible, isInputToHumanAgent } from './inputRouting';
 
 export function hasCustomPromptLine(manager: ServiceManager): boolean {
   return hasMeaningfulContent(
     writeableElementsOf(manager)[WriteableElementName.CUSTOM_PROMPT_LINE]
-  );
-}
-
-export function selectCustomPromptLineVisible(state: AppState): boolean {
-  return (
-    selectInputState(state).fieldVisible ??
-    state.config.public.input?.isVisible ??
-    true
   );
 }
 
@@ -57,7 +48,11 @@ export function requestComposerFocus(manager: ServiceManager): boolean {
   }
   const state = chatStore(manager).getState();
   if (
-    !selectCustomPromptLineVisible(state) ||
+    !customPromptLineVisible(
+      state.view,
+      state.config.public,
+      isInputToHumanAgent(manager.instance.state.get())
+    ) ||
     !state.view.persistedToBrowserStorage.viewState.mainWindow
   ) {
     return false;
