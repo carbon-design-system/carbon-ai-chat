@@ -323,7 +323,7 @@ Some undocumented implementation fields are now `private`, such as the history t
 + </cds-aichat-chat-header>
 ```
 
-For an overflow menu, slot a `cds-overflow-menu` with a `cds-menu` of `cds-menu-item`s and handle each item's `click`. Stop click propagation on the `cds-menu`, or each item click also toggles the menu. In React, pass the same markup as children of `ChatHeader`; the `navigationBackIcon` and `navigationOverflowIcon` props are gone.
+In right-to-left layouts, set the title's `align` to `bottom-end`. For an overflow menu, slot a `cds-overflow-menu` with a `cds-menu` of `cds-menu-item`s and handle each item's `click`. Stop click propagation on the `cds-menu`, or each item click also toggles the menu. In React, pass the same markup as children of `ChatHeader`; the `navigationBackIcon` and `navigationOverflowIcon` props are gone.
 
 The header no longer sets `data-testid="chat_header"` inside its shadow root. If your tests use it, set it on the `cds-aichat-chat-header` element. The `NavigationOverflowItem` type is gone; use `BaseOverflowMenuItem` from `es/typings/overflow-menu.js`.
 
@@ -331,7 +331,7 @@ The header no longer sets `data-testid="chat_header"` inside its shadow root. If
 
 ## The toolbar takes its title only from its slot
 
-`cds-aichat-toolbar` no longer takes `titleText` or `nameText`. Put the title in the `title` slot. The toolbar doesn't truncate it; for one line with a tooltip, slot a `cds-aichat-truncated-text`. The toolbar no longer renders `data-testid="header_title"` or `"header_name"`; add them to your own markup if your tests use them.
+`cds-aichat-toolbar` no longer takes `titleText` or `nameText`. Put the title in the `title` slot. The toolbar doesn't truncate it; for one line with a tooltip, slot a `cds-aichat-truncated-text`. Its `align` of `bottom-start` becomes `bottom-end` in right-to-left layouts. The toolbar no longer renders `data-testid="header_title"` or `"header_name"`; add them to your own markup if your tests use them.
 
 ```diff
 - <cds-aichat-toolbar titleText="Orders"></cds-aichat-toolbar>
