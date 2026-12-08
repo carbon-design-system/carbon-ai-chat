@@ -17,7 +17,7 @@ import {
 import actions from '../../../src/sdk/store/actions';
 import {
   PendingUploadStatus,
-  type PendingUpload,
+  type TrackedUpload,
 } from '../../../src/types/state/AppState';
 import type { StructuredData } from '../../../src/types/messaging/Messages';
 
@@ -26,8 +26,8 @@ import type { StructuredData } from '../../../src/types/messaging/Messages';
 // ---------------------------------------------------------------------------
 
 function makePendingUpload(
-  overrides: Partial<PendingUpload> = {}
-): PendingUpload {
+  overrides: Partial<TrackedUpload> = {}
+): TrackedUpload {
   return {
     id: 'upload-1',
     file: new File(['content'], 'test.pdf', { type: 'application/pdf' }),

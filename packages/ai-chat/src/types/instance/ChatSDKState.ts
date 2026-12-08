@@ -9,7 +9,7 @@
 
 import type { PersistedHumanAgentState } from '../state/PersistedHumanAgentState';
 import type { Message, StructuredData } from '../messaging/Messages';
-import type { ChatSDKErrorData } from '../config/ChatSDKErrorData';
+import type { ErrorData } from '../config/ChatSDKErrorData';
 import type { AgentAvailability } from '../config/ServiceDeskConfig';
 
 /**
@@ -24,7 +24,7 @@ import type { AgentAvailability } from '../config/ServiceDeskConfig';
  * - `error`: the conversation is in a failure state.
  *
  * Failure takes precedence over loading, and loading takes precedence over turn activity.
- * The failure behind `error` is in {@link ChatSDKState.error}. An error status does not
+ * The failure behind `error` is in {@link ChatState.error}. An error status does not
  * guarantee a {@link PublicConfig.onError} call.
  *
  * @category Instance
@@ -38,8 +38,8 @@ export type ConversationStatus =
  *
  * @category SDK
  */
-export interface ChatSDKPendingUpload {
-  /** Made by the chat. {@link ChatSDKInstanceMessaging.addFile} resolves with it, and `removeFile` takes it. */
+export interface PendingUpload {
+  /** Made by the chat. {@link ChatInstanceMessaging.addFile} resolves with it, and `removeFile` takes it. */
   readonly id: string;
 
   /** The file that was added. */
@@ -119,12 +119,12 @@ export type PublicChatHumanAgentState = Readonly<
  * and the human agent connection. {@link PublicChatState} extends it with the state the prebuilt
  * chat keeps for its views, input, and panels.
  *
- * Read it through {@link ChatSDKInstance.state}. A `createChatSDK` function that starts a
+ * In the prebuilt chat, read it through {@link ChatInstance.state}. A `createChatSDK` function that starts a
  * conversation with no interface arrives with the `@carbon/ai-chat/sdk` entry point in a 2.x minor release.
  *
  * @category SDK
  */
-export interface ChatSDKState {
+export interface ChatState {
   /**
    * Conversation messages, oldest first, or `[]` when empty. Partial
    * streaming content is included as it arrives. The array and its message
@@ -138,8 +138,8 @@ export interface ChatSDKState {
   /**
    * The failure behind a `status` of `error`, or `null` when there is none. It's set and cleared
    * together with `status`. A send that fails or times out, a failed history load, a streamed
-   * response the chat can't process, or {@link ChatSDKInstanceMessaging.failTurn} sets it. The next
-   * send, a restart, a history load, or {@link ChatSDKInstanceMessaging.clearError} clears it, and
+   * response the chat can't process, or {@link ChatInstanceMessaging.failTurn} sets it. The next
+   * send, a restart, a history load, or {@link ChatInstanceMessaging.clearError} clears it, and
    * so does a human agent's send that the service desk confirms late.
    *
    * It has the same fields as the object {@link PublicConfig.onError} gets for that failure,
@@ -150,31 +150,31 @@ export interface ChatSDKState {
    *
    * Optional in 1.x so that objects typed as this state still compile; the chat always sets it.
    */
-  readonly error?: Readonly<ChatSDKErrorData> | null;
+  readonly error?: Readonly<ErrorData> | null;
 
   /**
    * Files attached to the next message, in the order they were added. Each entry shows its upload
-   * status. {@link ChatSDKInstanceMessaging.addFile} adds one, and
-   * {@link ChatSDKInstanceMessaging.removeFile} takes one out. The next send carries them, then the
+   * status. {@link ChatInstanceMessaging.addFile} adds one, and
+   * {@link ChatInstanceMessaging.removeFile} takes one out. The next send carries them, then the
    * list empties. During a human agent conversation it lists the files for the service desk, which
    * transfers them when the message is sent; until then they show as `'complete'`. A restart keeps
    * them, as it keeps the prebuilt input's attachments.
    *
    * Optional in 1.x so that objects typed as this state still compile; the chat always sets it.
    */
-  readonly pendingUploads?: readonly ChatSDKPendingUpload[];
+  readonly pendingUploads?: readonly PendingUpload[];
 
   /**
    * `true` while any file in `pendingUploads` is still uploading.
-   * {@link ChatSDKInstanceMessaging.send} rejects while it's `true`.
+   * {@link ChatInstanceMessaging.send} rejects while it's `true`.
    *
    * Optional in 1.x so that objects typed as this state still compile; the chat always sets it.
    */
   readonly hasInFlightUploads?: boolean;
 
   /**
-   * `true` while {@link ChatSDKInstanceMessaging.restartConversation} or
-   * {@link ChatSDKInstanceMessaging.clearConversation} clears the conversation, from when it begins
+   * `true` while {@link ChatInstanceMessaging.restartConversation} or
+   * {@link ChatInstanceMessaging.clearConversation} clears the conversation, from when it begins
    * until it's done. It stays `false` when a {@link BusEventType.PRE_RESTART_CONVERSATION} handler
    * cancels a restart.
    *
@@ -198,7 +198,7 @@ export interface ChatSDKState {
 
 /**
  * Reads and observes immutable state snapshots of a conversation. `S` is the state there is to read:
- * {@link ChatSDKInstance} reads {@link ChatSDKState}, and {@link ChatInstance} reads the wider
+ * a conversation with no interface reads {@link ChatState}, and {@link ChatInstance} reads the wider
  * {@link PublicChatState}.
  *
  * A `createChatSDK` function that starts a conversation with no interface arrives with the
@@ -207,7 +207,7 @@ export interface ChatSDKState {
  * @typeParam S The state snapshot this reads.
  * @category SDK
  */
-export interface ChatSDKStateAccess<S extends ChatSDKState = ChatSDKState> {
+export interface ChatStateAccess<S extends ChatState = ChatState> {
   /**
    * Returns the current snapshot. The same object is returned until public state changes.
    *

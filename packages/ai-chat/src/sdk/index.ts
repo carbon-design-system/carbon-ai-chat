@@ -37,13 +37,13 @@ export type {
   ChatSDKInstance,
 } from '../types/instance/ChatSDKInstance';
 export type {
-  ChatSDKPendingUpload,
-  ChatSDKState,
-  ChatSDKStateAccess,
+  ChatState,
+  ChatStateAccess,
+  PendingUpload,
 } from '../types/instance/ChatSDKState';
 export type { ChatSDKConfig } from '../types/config/ChatSDKConfig';
 export type { ChatSDKConfigMessaging } from '../types/config/ChatSDKConfigMessaging';
-export type { ChatSDKErrorData } from '../types/config/ChatSDKErrorData';
+export type { ErrorData } from '../types/config/ChatSDKErrorData';
 export type {
   ChatSDKInstanceMessaging,
   FailTurnOptions,
