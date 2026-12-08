@@ -16,14 +16,14 @@
 import {
   MessageResponseTypes,
   OnErrorType,
-  type ChatSDKErrorData,
   type ChatSDKMessageItem,
-  type ChatSDKState,
+  type ChatState,
+  type ErrorData,
   type OnErrorData,
   type PublicChatState,
 } from '../../../src/aiChatEntry';
 
-export const olderSdkState: ChatSDKState = {
+export const olderSdkState: ChatState = {
   messages: [],
   status: 'ready',
   humanAgent: {
@@ -35,7 +35,7 @@ export const olderSdkState: ChatSDKState = {
   activeResponseId: null,
 };
 
-export const olderErrorData: ChatSDKErrorData = {
+export const olderErrorData: ErrorData = {
   errorType: OnErrorType.MESSAGE_COMMUNICATION,
   message: 'failed',
 };
