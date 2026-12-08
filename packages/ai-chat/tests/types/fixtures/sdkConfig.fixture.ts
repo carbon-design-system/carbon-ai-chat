@@ -18,12 +18,7 @@ import {
   ScreenShareState,
   ViewType,
   type ChatInstance,
-  type ChatSDKConfig,
-  type ChatSDKConfigMessaging,
-  type ChatSDKErrorData,
-  type ChatSDKInstance,
-  type ChatSDKPersistedStateConfig,
-  type ChatSDKServiceDeskConfig,
+  type ErrorData,
   type OnErrorData,
   type PersistedHumanAgentState,
   type PersistableState,
@@ -34,6 +29,12 @@ import {
   type ServiceDeskFactoryParameters,
   type ServiceDeskPublicConfig,
 } from '../../../src/serverEntry';
+// The SDK base types stay out of the package entries in 1.x, so they come from their modules.
+import type { ChatSDKConfig } from '../../../src/types/config/ChatSDKConfig';
+import type { ChatSDKConfigMessaging } from '../../../src/types/config/ChatSDKConfigMessaging';
+import type { ChatSDKPersistedStateConfig } from '../../../src/types/config/ChatSDKPersistedStateConfig';
+import type { ChatSDKServiceDeskConfig } from '../../../src/types/config/ChatSDKServiceDeskConfig';
+import type { ChatSDKInstance } from '../../../src/types/instance/ChatSDKInstance';
 
 declare const serviceDesk: ServiceDesk;
 
@@ -83,7 +84,7 @@ export const prebuiltScreenShareHook: ServiceDeskPublicConfig = {
   // @ts-expect-error onScreenShareRequest is SDK config only.
   onScreenShareRequest: async () => ScreenShareState.ACCEPTED,
 };
-export const sdkErrorFields: Record<keyof ChatSDKErrorData, true> = {
+export const sdkErrorFields: Record<keyof ErrorData, true> = {
   errorType: true,
   message: true,
   otherData: true,
@@ -158,7 +159,7 @@ export const prebuiltMessaging: ChatSDKConfigMessaging<ChatInstance> =
   {} as PublicConfigMessaging;
 export const prebuiltServiceDesk: ChatSDKServiceDeskConfig =
   {} as ServiceDeskPublicConfig;
-export const prebuiltError: ChatSDKErrorData = {} as OnErrorData;
+export const prebuiltError: ErrorData = {} as OnErrorData;
 export const defaultFactoryInstance = (
   parameters: ServiceDeskFactoryParameters
 ) => parameters.instance.requestFocus();

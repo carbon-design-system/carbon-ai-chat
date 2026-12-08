@@ -12,7 +12,7 @@ import type { PersistedState } from '../state/PersistedState';
 import type { StructuredData } from '../messaging/Messages';
 import type { JSONContent } from '@tiptap/core';
 import type {
-  ChatSDKState,
+  ChatState,
   ConversationStatus,
   PublicChatHumanAgentState,
 } from './ChatSDKState';
@@ -143,13 +143,13 @@ export interface PublicCustomPanelsState {
 
 /**
  * Immutable public state returned by `state.get()` on {@link ChatInstance.state}. It extends
- * {@link ChatSDKState} with the state the prebuilt chat keeps for its views, input, and panels.
+ * {@link ChatState} with the state the prebuilt chat keeps for its views, input, and panels.
  *
  * @interface
  * @category Instance
  */
 export type PublicChatState = Readonly<
-  ChatSDKState &
+  ChatState &
     Omit<PersistedState, 'humanAgentState'> & {
       /**
        * Counter that indicates if a message is loading and a loading indicator should be displayed.
