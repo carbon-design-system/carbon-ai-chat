@@ -37,7 +37,7 @@ export interface ChatSDKUploadConfig {
    * Transfers one file and returns what it adds to the next message. Throw to reject the file; your
    * error's message becomes that file's `errorMessage` in `state.get().pendingUploads`. The signal
    * aborts when the file is removed before it finishes, or with
-   * {@link CancellationReason.CHAT_REMOVED} when the chat is removed.
+   * {@link CancellationReason.CHAT_REMOVED} when the chat shuts down after it's released.
    */
   onFileUpload?: (
     file: File,

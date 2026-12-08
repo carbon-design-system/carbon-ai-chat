@@ -27,7 +27,9 @@ const FLAG_SCANS = ['flagged items', 'undrawable copies', 'plan one message'];
 
 /** Items each flag scan visited during one streamed upsert, after `prior` responses. */
 async function flagScansForOneUpsert(prior: number) {
+  // Each run's chat stays up until the test ends, so each takes its own namespace.
   const { instance, store } = await bootChat({
+    namespace: `flags-${prior}`,
     messaging: { skipWelcome: true, customSendMessage: async () => {} },
   });
   const history = Array.from({ length: prior }, (_, index) => ({

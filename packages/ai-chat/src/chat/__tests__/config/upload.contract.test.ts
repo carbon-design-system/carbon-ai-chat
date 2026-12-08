@@ -12,6 +12,7 @@ import { act, waitFor } from '@testing-library/react';
 
 import {
   ChatInstance,
+  LifecycleConfig,
   StructuredData,
   UploadConfig,
   ViewType,
@@ -93,10 +94,12 @@ async function settle(
 /** Mounts a chat with upload on and opens the main window. */
 async function openChat(
   upload: Partial<UploadConfig>,
-  backend = fakeBackend()
+  backend = fakeBackend(),
+  lifecycle?: LifecycleConfig
 ): Promise<{ instance: ChatInstance; host: HTMLElement; unmount: () => void }> {
   const mount = await contractChat({
     strings: STRINGS,
+    lifecycle,
     messaging: {
       skipWelcome: true,
       customSendMessage: backend.customSendMessage,
@@ -342,9 +345,13 @@ describe('upload: onFileUpload', () => {
     await finishSend(started);
   });
 
-  it('aborts the signal when the chat unmounts mid-upload', async () => {
+  it('aborts the signal when the unmounted chat shuts down mid-upload', async () => {
     const uploader = fakeUploader();
-    const { unmount } = await openChat({ onFileUpload: uploader.onFileUpload });
+    const { unmount } = await openChat(
+      { onFileUpload: uploader.onFileUpload },
+      fakeBackend(),
+      { releaseGraceMs: 0 }
+    );
     await pickFiles(STRINGS.input_uploadButtonLabel, [makeFile('report.pdf')]);
     expect(uploader.calls[0].signal.aborted).toBe(false);
     unmount();

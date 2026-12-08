@@ -211,7 +211,7 @@ describe('public mounted reasoning notifications', () => {
     const first = await contractChat({
       ...options,
       // Long enough that a slow adopting mount still finds it.
-      lifecycle: { reuseInstance: true, releaseGraceMs: 10_000 },
+      lifecycle: { releaseGraceMs: 10_000 },
     });
     let second: ContractMount | undefined;
     try {
@@ -243,7 +243,7 @@ describe('public mounted reasoning notifications', () => {
       ).toBe(true);
       second = await contractChat({
         ...options,
-        lifecycle: { reuseInstance: true, onUnmount: 'destroy' },
+        lifecycle: { onUnmount: 'destroy' },
         onBeforeRender: (instance: ChatInstance) => {
           instance.on(recorder(secondMount));
         },

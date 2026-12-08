@@ -15,9 +15,13 @@
  * of the host element. These smoke tests focus on mount success, supplied
  * light-DOM content, and serialized host markup.
  *
- * APIs exercised: `ChatContainer`, `messaging.customSendMessage`,
- * `renderWriteableElements.headerBottomElement`, `@testing-library/react`
- * (`render`, `act`, `waitFor`).
+ * Each mount sets `lifecycle.onUnmount` to `'destroy'`. A removed chat
+ * otherwise keeps running for a few seconds, and the next test's mount
+ * would pick it up.
+ *
+ * APIs exercised: `ChatContainer`, `lifecycle.onUnmount`,
+ * `messaging.customSendMessage`, `renderWriteableElements.headerBottomElement`,
+ * `@testing-library/react` (`render`, `act`, `waitFor`).
  *
  * Start reading at: the first `it("should render the chat component")`.
  */
@@ -33,6 +37,7 @@ describe('ChatContainer', () => {
     const { container } = await act(() =>
       render(
         <ChatContainer
+          lifecycle={{ onUnmount: 'destroy' }}
           messaging={{
             customSendMessage(_request, _requestOptions, _instance) {
               console.log('customSendMessage');
@@ -59,6 +64,7 @@ describe('ChatContainer', () => {
     const { container } = await act(() =>
       render(
         <ChatContainer
+          lifecycle={{ onUnmount: 'destroy' }}
           messaging={{
             customSendMessage(_request, _requestOptions, _instance) {
               console.log('customSendMessage');
@@ -90,6 +96,7 @@ describe('ChatContainer', () => {
     const { container } = await act(() =>
       render(
         <ChatContainer
+          lifecycle={{ onUnmount: 'destroy' }}
           messaging={{
             customSendMessage(_request, _requestOptions, _instance) {
               console.log('customSendMessage');

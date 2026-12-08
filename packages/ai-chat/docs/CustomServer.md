@@ -233,7 +233,7 @@ The {@link CustomSendMessageOptions.signal | abort signal} fires when a message 
 - {@link CancellationReason.STOP_STREAMING} (`"Stop streaming"`) - the user clicked the stop streaming button
 - {@link CancellationReason.CONVERSATION_RESTARTED} (`"Conversation restarted"`) - the user restarted or cleared the conversation
 - {@link CancellationReason.TIMEOUT} (`"Request timeout"`) - the request exceeded the configured timeout. Deprecated, and 2.0.0 removes it with the timeout. See [Time the request yourself](#time-the-request-yourself).
-- {@link CancellationReason.CHAT_REMOVED} (`"Chat removed"`) - the chat was removed from the page. Its saved session stays, so the next chat on the page can resume the conversation. Don't end the conversation on your server for this reason.
+- {@link CancellationReason.CHAT_REMOVED} (`"Chat removed"`) - the chat shut down: its grace window ran out after it was removed from the page, or `lifecycle.onUnmount: 'destroy'` ended it. A removal alone doesn't abort the request, because a mount inside the window picks it up. After the window runs out, the saved session stays, so the next chat on the page can resume the conversation; don't end the conversation on your server then. After a destroy, the conversation is over, and your app knows it set `onUnmount: 'destroy'`.
 
 Check whether the request was cancelled with `signal.aborted`, or by listening for the "abort" event, and read the reason from `signal.reason`. The abort signal handles every cancellation the same way.
 
@@ -358,7 +358,7 @@ await instance.messaging.upsertMessage(
 - The "stop streaming" button appears with `cancellable: true`. An explicit `false` disables it; see the rules above for mixed items.
 - Clicking the button fires the abort signal (with reason {@link CancellationReason.STOP_STREAMING}), but it does not stop your streaming on its own.
 - Listen for the abort signal and stop your streaming logic. After the stop button, deliver the final state. After restart or clear, skip it.
-- The abort signal also fires on conversation restarts and clears ({@link CancellationReason.CONVERSATION_RESTARTED}), on timeouts ({@link CancellationReason.TIMEOUT}), and when the chat is removed from the page ({@link CancellationReason.CHAT_REMOVED}).
+- The abort signal also fires on conversation restarts and clears ({@link CancellationReason.CONVERSATION_RESTARTED}), on timeouts ({@link CancellationReason.TIMEOUT}), and when the chat shuts down after it's removed from the page ({@link CancellationReason.CHAT_REMOVED}).
 - With {@link ChatInstanceMessaging.addMessageChunk | addMessageChunk}, the button stays visible but disabled until a {@link FinalResponseChunk | final response chunk} arrives. With {@link ChatInstanceMessaging.upsertMessage | upsertMessage}, it hides when the message reaches {@link MessageState.COMPLETE | complete} (or {@link MessageState.ERROR | error}).
 - If a {@link CancellationReason.TIMEOUT | timeout} cancels the message, the UI marks it as errored. The timeout is deprecated; see [Time the request yourself](#time-the-request-yourself).
 

@@ -113,14 +113,14 @@ function applyBootConfig(
  * change to the human agent service while a chat is active ends that chat
  * quietly and recreates the service; see `applyConfigChangesDynamically`.
  *
- * With reuse on, a new namespace moves the chat's claim first. If another
- * chat holds that namespace, it reports the error and changes nothing.
+ * A new namespace moves the chat's claim first. If another chat holds that
+ * namespace, it reports the error and changes nothing.
  */
 function applyConfigUpdate(
   applied: AppliedConfig,
   config: PublicConfig,
   serviceManager: ServiceManager,
-  claim?: ChatClaim<ServiceManager>
+  claim: ChatClaim<ServiceManager>
 ) {
   const next = mergePublicConfig(config);
   const previous = applied.effective;
@@ -147,15 +147,15 @@ function applyConfigUpdate(
 }
 
 /**
- * Files a reused chat under its new namespace. Returns `false` after
+ * Files the chat under its new namespace. Returns `false` after
  * reporting the error when another chat holds that namespace.
  */
 function moveClaim(
-  claim: ChatClaim<ServiceManager> | undefined,
+  claim: ChatClaim<ServiceManager>,
   previous: PublicConfig,
   next: PublicConfig
 ) {
-  if (!claim || previous.namespace === next.namespace) {
+  if (previous.namespace === next.namespace) {
     return true;
   }
   try {

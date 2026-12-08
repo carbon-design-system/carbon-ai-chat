@@ -24,8 +24,7 @@ export interface ChatSDKLifecycleConfig {
    * 3000. Raise it when your app can take longer than that to mount the chat again, such as while
    * a slow route loads.
    *
-   * It's read when the chat is released, so a config change before then counts. In the prebuilt
-   * chat it applies only with {@link LifecycleConfig.reuseInstance} on.
+   * It's read when the chat is released, so a config change before then counts.
    */
   releaseGraceMs?: number;
 }

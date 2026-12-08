@@ -26,6 +26,7 @@ import {
   fakeBackend,
   openChat,
   pause,
+  removePastWindow,
   showUnread,
   textResponse,
   typeText,
@@ -73,9 +74,12 @@ async function mountWith(config: Partial<PublicConfig>) {
 
 /** Leaves a saved session with the main window open, from a default chat. */
 async function saveOpenSession() {
-  const first = await mountWith({ messaging: { skipWelcome: true } });
+  const first = await mountWith({
+    messaging: { skipWelcome: true },
+    lifecycle: { releaseGraceMs: 0 },
+  });
   await changeView(first.instance, ViewType.MAIN_WINDOW);
-  first.unmount();
+  await removePastWindow(first.unmount);
   expect(readCarbonChatSession().viewState).toEqual(OPEN);
 }
 
@@ -366,13 +370,14 @@ describe('persistedState.onStateChange', () => {
     const recorder = stateRecorder();
     const first = await mountWith({
       persistedState: { onStateChange: recorder.onStateChange },
+      lifecycle: { releaseGraceMs: 0 },
     });
     await changeView(first.instance, ViewType.MAIN_WINDOW);
     await act(() =>
       first.instance.messaging.addMessage(textResponse('Hi', 'r1'))
     );
     expect(recorder.last().hasSentNonWelcomeMessage).toBe(true);
-    first.unmount();
+    await removePastWindow(first.unmount);
 
     const { instance } = await mountWith({
       messaging: { skipWelcome: true },

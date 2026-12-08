@@ -10,7 +10,7 @@
 import { bootPrebuiltChat, mergePublicConfig } from '../chatBoot';
 import { createChatSDK, type ChatSDKHandle } from '../../../sdk';
 import { chatRegistry } from '../../../sdk/createChatSDK';
-import type { ServiceManager } from '../../../sdk/services/ServiceManager';
+import { ChatNamespaceError } from '../../../sdk/registry';
 import type { ChatSDKConfig } from '../../../types/config/ChatSDKConfig';
 import { MessageState } from '../../../types/config/MessagingConfig';
 import type { ChatSDKInstance } from '../../../types/instance/ChatSDKInstance';
@@ -64,23 +64,24 @@ describe('reuse through the SDK entry (#2357)', () => {
   });
 });
 
-describe('which creates use the registry (#2357 constraint)', () => {
-  it('the SDK entry claims; the prebuilt chat with reuse off doesn’t', async () => {
+describe('which creates use the registry', () => {
+  it('the SDK entry and the prebuilt chat both claim their namespace', async () => {
     const claim = vi.spyOn(chatRegistry, 'claim');
-    const booted: ServiceManager[] = [];
-    // Two on one namespace each run, as today.
-    for (let i = 0; i < 2; i += 1) {
-      const { serviceManager } = await bootPrebuiltChat({
-        publicConfig: mergePublicConfig({ namespace: 'support' }),
-      });
-      booted.push(serviceManager);
-    }
-    expect(claim).not.toHaveBeenCalled();
-    expect(booted[0]).not.toBe(booted[1]);
-
-    await create({ namespace: 'support' });
+    const { handle } = await bootPrebuiltChat({
+      publicConfig: mergePublicConfig({ namespace: 'support' }),
+    });
     expect(claim).toHaveBeenCalledTimes(1);
     expect(claim.mock.calls[0][0]).toBe('support');
-    await Promise.all(booted.map((manager) => manager.shutdown()));
+    // The namespace is held, so a second prebuilt chat there doesn't start.
+    await expect(
+      bootPrebuiltChat({
+        publicConfig: mergePublicConfig({ namespace: 'support' }),
+      })
+    ).rejects.toBeInstanceOf(ChatNamespaceError);
+
+    await create({ namespace: 'sdk-support' });
+    expect(claim).toHaveBeenCalledTimes(3);
+    expect(claim.mock.calls[2][0]).toBe('sdk-support');
+    handle.destroy();
   });
 });

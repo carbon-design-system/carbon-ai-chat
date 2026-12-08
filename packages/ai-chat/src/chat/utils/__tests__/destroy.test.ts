@@ -66,10 +66,7 @@ afterEach(async () => {
 });
 
 describe('a store listener that ends the chat (DEFERRED review)', () => {
-  it.each([
-    ['destroy()', 'destroy'],
-    ['release() with no reuse', 'release'],
-  ] as const)(
+  it.each([['destroy()', 'destroy']] as const)(
     '%s inside the first listener still runs the later ones once, and none after',
     async (_name, verb) => {
       const { handle, serviceManager, instance } = await prebuilt({});

@@ -253,6 +253,8 @@ describe('native home screen', () => {
         key,
         homescreen: { ...homescreen, greeting },
         openChatByDefault: true,
+        // A key change then starts a new chat rather than keeping this one.
+        lifecycle: { onUnmount: 'destroy' },
         onBeforeRender: (chat) => {
           instance = chat;
         },

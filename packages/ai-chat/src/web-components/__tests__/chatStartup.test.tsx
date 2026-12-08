@@ -429,7 +429,15 @@ describe('cds-aichat-container startup', () => {
         localeGate.doResolve(frLocaleData);
         beforeGate.doResolve();
         richGate.doResolve();
-        const retired = await retiredBoot;
+        if (phase === 'locale loading') {
+          // Released before it claimed its namespace, so it starts no chat.
+          await expect(retiredBoot).rejects.toHaveProperty(
+            'name',
+            'AbortError'
+          );
+        }
+        const retired =
+          phase === 'locale loading' ? undefined : await retiredBoot;
         const event: BusEventUserDefinedResponse = {
           type: BusEventType.USER_DEFINED_RESPONSE,
           data: {
@@ -441,7 +449,9 @@ describe('cds-aichat-container startup', () => {
             fullMessage: { id: 'retired', output: { generic: [] } },
           },
         };
-        await retired.serviceManager.eventBus.fire(event, retired.instance);
+        if (retired) {
+          await retired.serviceManager.eventBus.fire(event, retired.instance);
+        }
         await settle();
 
         expect(test.renders).toHaveLength(renderCount);
@@ -450,17 +460,21 @@ describe('cds-aichat-container startup', () => {
         );
         expect(element.onAfterRender).toHaveBeenCalledTimes(1);
         expect(element.onAfterRender).toHaveBeenCalledWith(current.instance);
-        expect(current.instance).not.toBe(retired.instance);
+        if (retired) {
+          expect(current.instance).not.toBe(retired.instance);
+        }
         expect(
           probe.services.value.serviceManager === current.serviceManager
         ).toBe(true);
         expect([...element.childNodes]).toEqual(currentNodes);
         expect(element.querySelector('[slot="retired-response"]')).toBeNull();
-        expect(
-          Object.values(retired.instance.writeableElements).every(
-            (node) => !node.parentNode
-          )
-        ).toBe(true);
+        if (retired) {
+          expect(
+            Object.values(retired.instance.writeableElements).every(
+              (node) => !node.parentNode
+            )
+          ).toBe(true);
+        }
         expect(
           Object.values(current.instance.writeableElements).every(
             (node) => node.parentNode === element

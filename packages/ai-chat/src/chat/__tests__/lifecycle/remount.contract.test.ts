@@ -10,7 +10,11 @@
 import type { Mock as VitestMock } from 'vitest';
 import { act, waitFor } from '@testing-library/react';
 
-import { ChatInstance, ViewType } from '../../../aiChatEntry';
+import {
+  ChatInstance,
+  type LifecycleConfig,
+  ViewType,
+} from '../../../aiChatEntry';
 import {
   ContractElementTag,
   ELEMENT_TAGS,
@@ -23,6 +27,7 @@ import {
   countChatReady,
   fakeBackend,
   pause,
+  removePastWindow,
   sendSources,
   showUnread,
   textResponse,
@@ -56,12 +61,14 @@ function hostKit(): HostKit {
  */
 async function mountHost(
   host: HostName,
-  kit: HostKit
+  kit: HostKit,
+  lifecycle?: LifecycleConfig
 ): Promise<{ instance: ChatInstance; unmount: () => void }> {
   const config = {
     onBeforeRender: kit.onBeforeRender,
     onAfterRender: kit.onAfterRender,
     messaging: { customSendMessage: kit.backend.customSendMessage },
+    lifecycle,
   };
   if (host === 'ChatContainer') {
     const { instance, unmount } = await contractChat(config);
@@ -74,8 +81,12 @@ async function mountHost(
 }
 
 /** Mounts, opens the main window, waits for chat:ready, and adds a reply. */
-async function usedMount(host: HostName, kit: HostKit) {
-  const mount = await mountHost(host, kit);
+async function usedMount(
+  host: HostName,
+  kit: HostKit,
+  lifecycle?: LifecycleConfig
+) {
+  const mount = await mountHost(host, kit, lifecycle);
   await changeView(mount.instance, ViewType.MAIN_WINDOW);
   await waitFor(() => expect(kit.readyCount()).toBe(1));
   await act(() =>
@@ -84,48 +95,46 @@ async function usedMount(host: HostName, kit: HostKit) {
   return mount;
 }
 
+/** A window that runs out as soon as the chat is removed. */
+const PAST_WINDOW: LifecycleConfig = { releaseGraceMs: 0 };
+
 // @covers event.chat:ready state.messages state.hasSentNonWelcomeMessage
-// @covers config.messaging.customSendMessage
+// @covers config.messaging.customSendMessage config.lifecycle.releaseGraceMs
 describe.each(HOSTS)('unmount and remount of %s', (host) => {
   contractSetup();
 
-  it('runs both render callbacks and fires chat:ready again', async () => {
+  it('runs both render callbacks, but not chat:ready again', async () => {
     const kit = hostKit();
     const first = await usedMount(host, kit);
-    first.unmount();
+    await act(async () => first.unmount());
     await mountHost(host, kit);
     expect(kit.onBeforeRender).toHaveBeenCalledTimes(2);
     expect(kit.onAfterRender).toHaveBeenCalledTimes(2);
-    await waitFor(() => expect(kit.readyCount()).toBe(2));
+    await pause();
+    expect(kit.readyCount()).toBe(1);
   });
 
-  it('restores the saved flags, but not the messages', async () => {
+  it('keeps the messages and the saved flags', async () => {
     const kit = hostKit();
     const first = await usedMount(host, kit);
-    expect(first.instance.getState().hasSentNonWelcomeMessage).toBe(true);
-    first.unmount();
+    await act(async () => first.unmount());
     const { instance } = await mountHost(host, kit);
-    expect(instance.getState().hasSentNonWelcomeMessage).toBe(true);
-    expect(instance.getState().messages.map(({ id }) => id)).not.toContain(
-      'r1'
-    );
-    await waitFor(() => expect(kit.backend.requests).toHaveLength(2));
-    await waitFor(() => expect(kit.readyCount()).toBe(2));
-    const state = instance.getState();
+    await pause();
+    const state = instance.state.get();
     expect(state.hasSentNonWelcomeMessage).toBe(true);
-    // The restored open window hydrates again, so its only message is a
-    // new welcome request.
-    expect(sendSources(kit.backend)).toEqual([WELCOME, WELCOME]);
-    expect(state.messages.map(({ id }) => id)).toEqual([
-      kit.backend.requests[1].request.id,
-    ]);
+    expect(state.messages.map(({ id }) => id)).toEqual(
+      first.instance.state.get().messages.map(({ id }) => id)
+    );
+    expect(state.messages.map(({ id }) => id)).toContain('r1');
+    // The chat already loaded, so it asks for no second welcome.
+    expect(sendSources(kit.backend)).toEqual([WELCOME]);
   });
 
   it('hydrates a remount of a closed chat only when it opens', async () => {
     const kit = hostKit();
     const first = await mountHost(host, kit);
     await showUnread(first.instance);
-    first.unmount();
+    await act(async () => first.unmount());
     const { instance } = await mountHost(host, kit);
     await pause();
     expect(instance.getState().showUnreadIndicator).toBe(true);
@@ -138,20 +147,80 @@ describe.each(HOSTS)('unmount and remount of %s', (host) => {
   });
 });
 
-// @covers state.viewState
+// @covers event.chat:ready state.messages state.hasSentNonWelcomeMessage
+// @covers config.messaging.customSendMessage config.lifecycle.releaseGraceMs
+describe.each(HOSTS)(
+  'unmount and remount of %s after the grace window',
+  (host) => {
+    contractSetup();
+
+    it('runs both render callbacks and fires chat:ready again', async () => {
+      const kit = hostKit();
+      const first = await usedMount(host, kit, PAST_WINDOW);
+      await removePastWindow(first.unmount);
+      await mountHost(host, kit, PAST_WINDOW);
+      expect(kit.onBeforeRender).toHaveBeenCalledTimes(2);
+      expect(kit.onAfterRender).toHaveBeenCalledTimes(2);
+      await waitFor(() => expect(kit.readyCount()).toBe(2));
+    });
+
+    it('restores the saved flags, but not the messages', async () => {
+      const kit = hostKit();
+      const first = await usedMount(host, kit, PAST_WINDOW);
+      expect(first.instance.getState().hasSentNonWelcomeMessage).toBe(true);
+      await removePastWindow(first.unmount);
+      const { instance } = await mountHost(host, kit, PAST_WINDOW);
+      expect(instance.getState().hasSentNonWelcomeMessage).toBe(true);
+      expect(instance.getState().messages.map(({ id }) => id)).not.toContain(
+        'r1'
+      );
+      await waitFor(() => expect(kit.backend.requests).toHaveLength(2));
+      await waitFor(() => expect(kit.readyCount()).toBe(2));
+      const state = instance.getState();
+      expect(state.hasSentNonWelcomeMessage).toBe(true);
+      // The restored open window hydrates again, so its only message is a
+      // new welcome request.
+      expect(sendSources(kit.backend)).toEqual([WELCOME, WELCOME]);
+      expect(state.messages.map(({ id }) => id)).toEqual([
+        kit.backend.requests[1].request.id,
+      ]);
+    });
+
+    it('hydrates a remount of a closed chat only when it opens', async () => {
+      const kit = hostKit();
+      const first = await mountHost(host, kit, PAST_WINDOW);
+      await showUnread(first.instance);
+      await removePastWindow(first.unmount);
+      const { instance } = await mountHost(host, kit, PAST_WINDOW);
+      await pause();
+      expect(instance.getState().showUnreadIndicator).toBe(true);
+      expect(kit.readyCount()).toBe(0);
+      expect(sendSources(kit.backend)).toEqual([]);
+
+      await changeView(instance, ViewType.MAIN_WINDOW);
+      await waitFor(() => expect(kit.readyCount()).toBe(1));
+      expect(sendSources(kit.backend)).toEqual([WELCOME]);
+    });
+  }
+);
+
+// @covers state.viewState event.chat:ready
 describe.each(ELEMENT_TAGS)('unmount and remount of %s, view state', (tag) => {
   contractSetup();
 
-  it('restores the open main window', async () => {
+  it('keeps the open main window', async () => {
     const kit = hostKit();
     const first = await usedMount(tag, kit);
-    first.unmount();
+    await act(async () => first.unmount());
     const { instance } = await mountHost(tag, kit);
-    await waitFor(() => expect(kit.readyCount()).toBe(2));
-    expect(instance.getState().viewState).toEqual({
-      launcher: false,
-      mainWindow: true,
-    });
+    await waitFor(() =>
+      expect(instance.getState().viewState).toEqual({
+        launcher: false,
+        mainWindow: true,
+      })
+    );
+    await pause();
+    expect(kit.readyCount()).toBe(1);
   });
 });
 
@@ -159,7 +228,7 @@ describe.each(ELEMENT_TAGS)('unmount and remount of %s, view state', (tag) => {
 describe.each(ELEMENT_TAGS)('removing and adding back the same %s', (tag) => {
   contractSetup();
 
-  it('starts a new chat: both render callbacks and chat:ready again, without the old messages', async () => {
+  it('keeps the chat: both render callbacks again, but not chat:ready, with the old messages', async () => {
     const kit = hostKit();
     const config = {
       onBeforeRender: kit.onBeforeRender,
@@ -172,6 +241,7 @@ describe.each(ELEMENT_TAGS)('removing and adding back the same %s', (tag) => {
     await changeView(instance, ViewType.MAIN_WINDOW);
     await waitFor(() => expect(kit.readyCount()).toBe(1));
     await act(() => instance.messaging.addMessage(textResponse('Hi', 'r1')));
+    const before = instance.state.get().messages.map(({ id }) => id);
 
     // A removal that outlasts the task releases the chat.
     await act(async () => {
@@ -183,15 +253,17 @@ describe.each(ELEMENT_TAGS)('removing and adding back the same %s', (tag) => {
     });
     await waitFor(() => expect(kit.onAfterRender).toHaveBeenCalledTimes(2));
     expect(kit.onBeforeRender).toHaveBeenCalledTimes(2);
-    await waitFor(() => expect(kit.readyCount()).toBe(2));
     const current: ChatInstance = kit.onBeforeRender.mock.calls[1][0];
-    expect(current.getState().viewState).toEqual({
-      launcher: false,
-      mainWindow: true,
-    });
-    expect(current.getState().messages.map(({ id }) => id)).toEqual([
-      kit.backend.requests[1].request.id,
-    ]);
+    await waitFor(() =>
+      expect(current.getState().viewState).toEqual({
+        launcher: false,
+        mainWindow: true,
+      })
+    );
+    expect(current.getState().messages.map(({ id }) => id)).toEqual(before);
+    expect(before).toContain('r1');
+    expect(kit.readyCount()).toBe(1);
+    expect(sendSources(kit.backend)).toEqual([WELCOME]);
   });
 });
 
@@ -206,7 +278,7 @@ describe('state listeners across removal and remount', () => {
         namespace,
         openChatByDefault: true,
         messaging: { skipWelcome: true },
-        lifecycle: { reuseInstance: true, releaseGraceMs: 2000 },
+        lifecycle: { releaseGraceMs: 2000 },
       },
     });
   }

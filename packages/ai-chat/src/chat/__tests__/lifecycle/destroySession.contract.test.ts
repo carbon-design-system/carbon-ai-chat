@@ -30,6 +30,7 @@ import {
   instanceSender,
   pause,
   recordEvents,
+  removePastWindow,
   showUnread,
   startSend,
   textResponse,
@@ -154,9 +155,9 @@ describe('destroySession', () => {
   });
 
   it('starts the next mount in the same session from the reset session', async () => {
-    const first = await usedChat();
+    const first = await usedChat({ lifecycle: { releaseGraceMs: 0 } });
     await destroy(first.instance);
-    first.unmount();
+    await removePastWindow(first.unmount);
     const { instance } = await contractChat({
       messaging: { skipWelcome: true },
     });

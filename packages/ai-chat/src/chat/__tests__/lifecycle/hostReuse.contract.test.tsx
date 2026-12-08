@@ -144,7 +144,7 @@ describe('public host lifecycle', () => {
       namespace: 'host-expiry-agent',
       openChatByDefault: true,
       messaging: { skipWelcome: true },
-      lifecycle: { reuseInstance: true, releaseGraceMs: 0 },
+      lifecycle: { releaseGraceMs: 0 },
       serviceDeskFactory: factory,
     };
     const first = await contractChat(config);
@@ -215,7 +215,7 @@ describe('public host lifecycle', () => {
       namespace,
       openChatByDefault: true,
       messaging: { skipWelcome: true },
-      lifecycle: { reuseInstance: true, onUnmount: 'destroy' },
+      lifecycle: { onUnmount: 'destroy' },
     });
     let next: Awaited<ReturnType<typeof contractChat>>;
     try {
@@ -231,7 +231,7 @@ describe('public host lifecycle', () => {
         namespace,
         openChatByDefault: true,
         messaging: { skipWelcome: true },
-        lifecycle: { reuseInstance: true, onUnmount: 'destroy' },
+        lifecycle: { onUnmount: 'destroy' },
       });
       expect(next.instance.state.get().messages).toEqual([]);
       expect(next.instance.state.get().hasSentNonWelcomeMessage).toBe(false);
@@ -254,7 +254,7 @@ describe('public host lifecycle', () => {
       namespace: 'host-owned-lifecycle',
       openChatByDefault: true,
       messaging: { skipWelcome: true },
-      lifecycle: { reuseInstance: true, releaseGraceMs: 0 },
+      lifecycle: { releaseGraceMs: 0 },
       persistedState: { onStateChange },
     };
     const first = await contractChat(config);
@@ -280,7 +280,7 @@ describe('public host lifecycle', () => {
       expect(values).toEqual([]);
       second = await contractChat({
         ...config,
-        lifecycle: { reuseInstance: true, onUnmount: 'destroy' },
+        lifecycle: { onUnmount: 'destroy' },
         persistedState: { initialState: saved, onStateChange },
       });
       expect(second.instance.state.get().hasSentNonWelcomeMessage).toBe(true);
@@ -319,7 +319,6 @@ describe('public host lifecycle', () => {
       namespace,
       openChatByDefault: true,
       messaging: { skipWelcome: true },
-      lifecycle: { reuseInstance: true },
       serviceDeskFactory: async () => plainDesk(),
     });
     let enter: () => void;
@@ -362,7 +361,6 @@ describe('public host lifecycle', () => {
             namespace={namespace}
             openChatByDefault
             messaging={{ skipWelcome: true }}
-            lifecycle={{ reuseInstance: true }}
             serviceDeskFactory={heldFactory}
             onBeforeRender={(instance) => {
               abandoned.push(instance);
@@ -378,7 +376,7 @@ describe('public host lifecycle', () => {
             namespace={namespace}
             openChatByDefault
             messaging={{ skipWelcome: true }}
-            lifecycle={{ reuseInstance: true, onUnmount: 'destroy' }}
+            lifecycle={{ onUnmount: 'destroy' }}
             serviceDeskFactory={async () => {
               log.push('third');
               return plainDesk();
@@ -423,7 +421,7 @@ describe('public host lifecycle', () => {
       header: { title: 'Original lifecycle header' },
       openChatByDefault: true,
       messaging: { skipWelcome: true },
-      lifecycle: { reuseInstance: true, onUnmount: 'destroy' },
+      lifecycle: { onUnmount: 'destroy' },
     };
     const mount = await contractChat(config);
     try {
@@ -457,7 +455,7 @@ describe('public host lifecycle', () => {
       namespace,
       openChatByDefault: true,
       messaging: { skipWelcome: true },
-      lifecycle: { reuseInstance: true, onUnmount: 'destroy' },
+      lifecycle: { onUnmount: 'destroy' },
       strings: { window_ariaChatRegionNamespace: 'Moved region {namespace}' },
     });
     const connected: ConnectedContainer[] = [];
@@ -505,7 +503,6 @@ describe('public host lifecycle', () => {
       namespace,
       openChatByDefault: true,
       messaging: { skipWelcome: true },
-      lifecycle: { reuseInstance: true },
     });
     let handle: ChatSDKHandle | undefined;
     let next: ChatSDKHandle | undefined;
@@ -555,7 +552,7 @@ describe('public host lifecycle', () => {
       namespace,
       openChatByDefault: true,
       messaging: { skipWelcome: true },
-      lifecycle: { reuseInstance: true, releaseGraceMs: 0 },
+      lifecycle: { releaseGraceMs: 0 },
       serviceDeskFactory: async (parameters) => {
         savedCallback = parameters.callback;
         return { ...plainDesk(), reconnect: async () => true };
@@ -624,7 +621,6 @@ describe('public host lifecycle', () => {
         namespace,
         openChatByDefault: true,
         messaging: { skipWelcome: true },
-        lifecycle: { reuseInstance: true },
         serviceDeskFactory: loadingFactory,
       });
       await waitFor(() => expect(calls.loadingFactory).toBe(1));
@@ -633,7 +629,7 @@ describe('public host lifecycle', () => {
         namespace,
         openChatByDefault: true,
         messaging: { skipWelcome: true },
-        lifecycle: { reuseInstance: true, onUnmount: 'destroy' },
+        lifecycle: { onUnmount: 'destroy' },
         serviceDeskFactory: nextFactory,
       });
       loadingDesk.resolve();
@@ -678,7 +674,6 @@ describe('public host lifecycle', () => {
       namespace,
       openChatByDefault: true,
       messaging: { skipWelcome: true },
-      lifecycle: { reuseInstance: true },
       onBeforeRender: async (instance: ChatInstance) => {
         await instance.messaging.addMessage(
           textResponse('Destroyed before render', 'destroyed')
@@ -686,7 +681,7 @@ describe('public host lifecycle', () => {
         saved.push(readCarbonChatSession(namespace));
         // A host that logs out during the first load: the chat has not
         // applied this config yet.
-        element.lifecycle = { reuseInstance: true, onUnmount: 'destroy' };
+        element.lifecycle = { onUnmount: 'destroy' };
         element.remove();
         removed.resolve();
       },
@@ -704,7 +699,7 @@ describe('public host lifecycle', () => {
         namespace,
         openChatByDefault: true,
         messaging: { skipWelcome: true },
-        lifecycle: { reuseInstance: true, onUnmount: 'destroy' },
+        lifecycle: { onUnmount: 'destroy' },
       });
       expect(next.instance.state.get().messages).toEqual([]);
       expect(next.instance.state.get().hasSentNonWelcomeMessage).toBe(false);

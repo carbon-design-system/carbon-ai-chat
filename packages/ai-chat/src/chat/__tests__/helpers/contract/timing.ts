@@ -47,3 +47,22 @@ export async function pause(ms = 50): Promise<void> {
     await new Promise((resolve) => setTimeout(resolve, ms));
   });
 }
+
+/**
+ * Removes a chat mounted with `lifecycle: { releaseGraceMs: 0 }` and lets its
+ * grace window run out, so the next mount on its namespace starts a new chat
+ * from the saved session instead of picking up the running one. A short
+ * window alone isn't enough: the release and its timer both run after a
+ * remount that comes quickly.
+ */
+export async function removePastWindow(unmount: () => void): Promise<void> {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  try {
+    await act(async () => {
+      unmount();
+      await vi.advanceTimersByTimeAsync(0);
+    });
+  } finally {
+    vi.useRealTimers();
+  }
+}

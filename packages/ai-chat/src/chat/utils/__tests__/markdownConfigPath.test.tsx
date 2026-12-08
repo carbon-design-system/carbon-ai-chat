@@ -21,6 +21,7 @@ import {
 } from '../appConfigUpdates';
 import { mergePublicConfig } from '../chatBoot';
 import type { ServiceManager } from '../../../sdk/services/ServiceManager';
+import type { ChatClaim } from '../../../sdk/registry';
 import type { PublicConfig } from '../../../types/config/PublicConfig';
 import type { AppState } from '../../../types/state/AppState';
 import { makeConfigStore, TestChatContext } from '../../__tests__/helpers/chat';
@@ -53,6 +54,8 @@ it('applies markdown at startup and on update, and skips equal content (O5, O10)
   const config: PublicConfig = { markdown: { markdownItPlugins: [plugin] } };
   const store = makeConfigStore({});
   const serviceManager = { store } as unknown as ServiceManager;
+  // The namespace never changes here, so the claim is never moved.
+  const claim = {} as ChatClaim<ServiceManager>;
   let renders = 0;
   function MarkdownProbe(): ReactElement {
     useSelector((state: AppState) => state.view.markdownConfig);
@@ -72,11 +75,11 @@ it('applies markdown at startup and on update, and skips equal content (O5, O10)
 
   // Same content in a new object: no write, no re-render.
   const same: PublicConfig = { markdown: { markdownItPlugins: [plugin] } };
-  act(() => applyConfigUpdate(applied, same, serviceManager));
+  act(() => applyConfigUpdate(applied, same, serviceManager, claim));
   expect(renders).toBe(2);
 
   const changed: PublicConfig = { markdown: { markdownItPlugins: [] } };
-  act(() => applyConfigUpdate(applied, changed, serviceManager));
+  act(() => applyConfigUpdate(applied, changed, serviceManager, claim));
   expect(store.getState().view.markdownConfig).toStrictEqual(changed.markdown);
   expect(renders).toBe(3);
 });

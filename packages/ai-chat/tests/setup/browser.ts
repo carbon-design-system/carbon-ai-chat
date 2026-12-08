@@ -13,6 +13,8 @@
 
 import '@testing-library/jest-dom/vitest';
 
+import { drainChatsAroundEachTest } from './chatDrain';
+
 // Set to true to enable console output during tests for debugging
 const ENABLE_CONSOLE_LOGGING = false;
 
@@ -30,3 +32,5 @@ if (!ENABLE_CONSOLE_LOGGING) {
     console[method] = vi.fn();
   });
 }
+
+drainChatsAroundEachTest();

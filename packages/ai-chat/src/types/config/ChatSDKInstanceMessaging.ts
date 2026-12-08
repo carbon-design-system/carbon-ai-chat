@@ -208,7 +208,7 @@ export interface ChatSDKInstanceMessaging {
    * {@link ChatSDKInstanceMessaging.removeFile} while it runs. Progress and failure show in
    * `state.get().pendingUploads`. Rejects when a file breaks a limit, when there's no
    * `onFileUpload` (or, during a human agent conversation, when the desk doesn't take files), or
-   * after the chat was removed.
+   * once the chat has shut down, after its grace window runs out or a destroy starts.
    *
    * @param file The file to attach.
    *

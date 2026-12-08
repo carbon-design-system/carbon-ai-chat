@@ -114,6 +114,7 @@ function ReactHost({ onReady }: { onReady: (chat: ChatInstance) => void }) {
     <ThemeContext.Provider value={theme}>
       <ChatCustomElement
         {...config}
+        namespace="react"
         className="sized"
         onAfterRender={onReady}
       />
@@ -140,7 +141,11 @@ async function mountReactChat(): Promise<Chat> {
 async function mountWebComponentChat(): Promise<Chat> {
   const { instance, element } = await contractElement(
     'cds-aichat-custom-element',
-    { properties: config, attributes: { class: 'sized' } }
+    {
+      // Its own namespace, so it can run beside the React chat.
+      properties: { ...config, namespace: 'wc' },
+      attributes: { class: 'sized' },
+    }
   );
   const outerRoot = element.shadowRoot;
   const container = outerRoot.querySelector<HTMLElement>(

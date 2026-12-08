@@ -39,6 +39,7 @@ describe('an upload when its host leaves', () => {
       serviceDeskFactory: desk.factory,
       serviceDesk: { skipConnectHumanAgentCard: true },
       messaging: { skipWelcome: true },
+      lifecycle: { releaseGraceMs: 0 },
       upload: {
         isOn: true,
         onFileUpload: (_file, signal) => {

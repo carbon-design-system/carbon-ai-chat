@@ -200,7 +200,7 @@ describe('how each host mounts the chat', () => {
       ).toHaveLength(2);
     });
 
-    it('starts one chat under StrictMode with reuse on', async () => {
+    it('starts one chat under StrictMode', async () => {
       const claim = vi.spyOn(sdkBoot.chatRegistry, 'claim');
       const onBeforeRender = vi.fn();
       const onAfterRender = vi.fn();
@@ -210,7 +210,6 @@ describe('how each host mounts the chat', () => {
           <ChatContainer
             {...createBaseConfig()}
             namespace="strict-reuse"
-            lifecycle={{ reuseInstance: true }}
             onBeforeRender={onBeforeRender}
             onAfterRender={onAfterRender}
             onError={onError}
@@ -306,6 +305,9 @@ describe('how each host mounts the chat', () => {
           React.createElement(Wrapper as typeof ChatCustomElement, {
             ...createBaseConfig(),
             openChatByDefault: true,
+            // The removal ends the chat, so the re-added element starts a new
+            // one instead of keeping this one.
+            lifecycle: { onUnmount: 'destroy' },
             className: 'chat-host',
             onBeforeRender: (chat: ChatInstance) => {
               instances.push(chat);

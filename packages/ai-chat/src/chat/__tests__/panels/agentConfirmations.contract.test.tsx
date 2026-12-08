@@ -121,11 +121,10 @@ describe('public human-agent confirmation ownership', () => {
     const reuse: PublicConfig = {
       ...config(desk),
       namespace: 'remaining-store-question',
-      lifecycle: { reuseInstance: true },
     };
     const destroy: PublicConfig = {
       ...reuse,
-      lifecycle: { reuseInstance: true, onUnmount: 'destroy' },
+      lifecycle: { onUnmount: 'destroy' },
     };
     const first = await contractChat(reuse);
     let current: ContractMount | undefined;

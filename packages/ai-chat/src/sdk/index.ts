@@ -29,7 +29,7 @@ import type { ChatSDKHandle } from './handle';
  */
 export const createChatSDK: (
   config?: ChatSDKConfig
-) => Promise<ChatSDKHandle> = (config) => bootChatSDK(config, { reuse: true });
+) => Promise<ChatSDKHandle> = (config) => bootChatSDK(config);
 export type { ChatSDKHandle } from './handle';
 export type {
   ChatSDKEventType,

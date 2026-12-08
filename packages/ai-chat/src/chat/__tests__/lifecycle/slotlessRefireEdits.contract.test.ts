@@ -25,7 +25,7 @@ import {
   userDefinedItem,
 } from '../helpers/contract';
 
-// @covers config.lifecycle.reuseInstance config.lifecycle.releaseGraceMs
+// @covers config.lifecycle.releaseGraceMs
 // @covers event.userDefinedResponse instance.messaging.upsertMessage state.messages
 // @covers instance.messaging.addMessage
 describe('user-defined responses received between reusable mounts', () => {
@@ -38,7 +38,7 @@ describe('user-defined responses received between reusable mounts', () => {
       namespace,
       openChatByDefault: true,
       messaging: { skipWelcome: true },
-      lifecycle: { reuseInstance: true, releaseGraceMs: 2000 },
+      lifecycle: { releaseGraceMs: 2000 },
     };
     const first = await contractElement('cds-aichat-container', {
       properties,
@@ -146,7 +146,7 @@ describe('user-defined responses received between reusable mounts', () => {
       namespace: 'contract-slotless-refire-reasoning',
       openChatByDefault: false,
       messaging: { skipWelcome: true },
-      lifecycle: { reuseInstance: true, releaseGraceMs: 2000 },
+      lifecycle: { releaseGraceMs: 2000 },
     };
     const first = await contractElement('cds-aichat-container', { properties });
     const handled: string[] = [];
@@ -234,7 +234,7 @@ describe('user-defined responses received between reusable mounts', () => {
     const properties = {
       namespace: 'contract-slotless-refire-readonly',
       messaging: { skipWelcome: true },
-      lifecycle: { reuseInstance: true, releaseGraceMs: 2000 },
+      lifecycle: { releaseGraceMs: 2000 },
     };
     const first = await contractElement('cds-aichat-container', { properties });
     const frozen: boolean[] = [];

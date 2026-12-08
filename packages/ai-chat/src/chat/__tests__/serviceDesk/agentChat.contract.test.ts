@@ -47,6 +47,7 @@ import {
   pause,
   pickFiles,
   recordEvents,
+  removePastWindow,
   typeText,
 } from '../helpers/contract';
 
@@ -211,15 +212,20 @@ describe('state.humanAgent', () => {
 describe('reloading during an agent chat', () => {
   contractSetup();
 
-  /** Joins an agent chat, saves desk state, and unmounts, keeping session storage. */
+  /**
+   * Joins an agent chat, saves desk state, and unmounts past the grace
+   * window, so the chat shuts down and keeps session storage.
+   */
   async function joinThenUnmount(): Promise<void> {
     const desk = fakeDesk();
-    const { instance, unmount } = await deskChat(desk);
+    const { instance, unmount } = await deskChat(desk, {
+      lifecycle: { releaseGraceMs: 0 },
+    });
     await joined(instance, desk);
     await act(async () => {
       desk.callback().updatePersistedState({ token: 'saved' });
     });
-    unmount();
+    await removePastWindow(unmount);
   }
 
   /** Mounts again, as a page reload would, and sends to hydrate. */

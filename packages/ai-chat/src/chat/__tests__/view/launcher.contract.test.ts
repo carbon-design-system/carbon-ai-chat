@@ -30,6 +30,7 @@ import {
   getByTestId,
   pause,
   recordEvents,
+  removePastWindow,
   showUnread,
 } from '../helpers/contract';
 
@@ -220,14 +221,17 @@ describe('launcher call to action', () => {
   });
 
   it('resets both flags to false on a remount in the same session', async () => {
-    const first = await contractChat(desktopCallToAction(10));
+    const first = await contractChat({
+      ...desktopCallToAction(10),
+      lifecycle: { releaseGraceMs: 0 },
+    });
     await waitFor(() =>
       expect(callToAction(first.instance)).toEqual({
         expanded: true,
         counter: false,
       })
     );
-    first.unmount();
+    await removePastWindow(first.unmount);
     const { instance } = await contractChat(desktopCallToAction(10));
     await pause(100);
     expect(callToAction(instance)).toEqual({ expanded: false, counter: false });

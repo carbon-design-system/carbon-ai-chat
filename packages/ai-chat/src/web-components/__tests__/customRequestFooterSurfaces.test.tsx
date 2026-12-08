@@ -79,7 +79,8 @@ async function bootWebComponent(
   let instance!: ChatInstance;
   const element = document.createElement(tagName);
   const asHost = element as unknown as Record<string, unknown>;
-  asHost.config = createBaseConfig();
+  // A namespace per surface, so the surfaces can run side by side.
+  asHost.config = { ...createBaseConfig(), namespace: tagName };
   asHost.onBeforeRender = (chatInstance: ChatInstance) => {
     instance = chatInstance;
   };
@@ -120,6 +121,7 @@ async function bootReact(
   root.render(
     React.createElement(ChatContainer, {
       ...createBaseTestProps(),
+      namespace: 'react',
       onBeforeRender: (chatInstance: ChatInstance) => {
         instance = chatInstance;
       },

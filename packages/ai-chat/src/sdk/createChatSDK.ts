@@ -52,18 +52,10 @@ interface ChatSDKBootOptions {
    */
   onServicesCreated?: (serviceManager: ServiceManager) => void;
   /**
-   * Takes a claim on the namespace, so the chat outlives its handle for a
-   * grace window and the next create on the namespace adopts it (ADR-0003).
-   * The SDK entry always reuses. The prebuilt chat reuses only with
-   * `lifecycle.reuseInstance` on; otherwise it never collides with another
-   * chat.
-   */
-  reuse?: boolean;
-  /**
-   * With `reuse`, aborting it releases the claim, even while boot is still
-   * running. The prebuilt chat aborts it when its mount goes away, so a
-   * remount can adopt the chat that mount started. Already aborted, it rejects
-   * with its reason and claims nothing.
+   * Aborting it releases the claim, even while boot is still running. The
+   * prebuilt chat aborts it when its mount goes away, so a remount can adopt
+   * the chat that mount started. Already aborted, it rejects with its reason
+   * and claims nothing.
    */
   signal?: AbortSignal;
   /**
@@ -74,7 +66,7 @@ interface ChatSDKBootOptions {
    */
   destroyOnAbort?: () => boolean;
   /**
-   * With `reuse`, applies this create's config to a chat it adopts. Defaults
+   * Applies this create's config to a chat it adopts. Defaults
    * to replacing the conversation's config, as `updateConfig` does. The
    * prebuilt chat applies its view's half too, and gives the new mount its
    * own instance.
@@ -91,9 +83,10 @@ function releaseGraceMsOf(config: ConversationAppConfig) {
  * Starts a conversation with no interface. Takes no DOM element, touches no
  * DOM, and reads or writes no browser storage.
  *
- * With `reuse`, a create on a namespace whose chat was released less than a
- * grace window ago gets that chat back, with this config applied as a
- * replacement. A create on a namespace whose chat is still held rejects.
+ * It takes a claim on the namespace, so the chat outlives its handle for a
+ * grace window (ADR-0003). A create on a namespace whose chat was released
+ * less than a grace window ago gets that chat back, with this config applied
+ * as a replacement. A create on a namespace whose chat is still held rejects.
  *
  * Resolves once services are built and history has loaded; rejects, after
  * shutting the chat down, if either fails. Internal in 1.x: `@carbon/ai-chat/sdk`
@@ -106,9 +99,6 @@ async function createChatSDK(
   config: ChatSDKConfig = {},
   options: ChatSDKBootOptions = {}
 ): Promise<ChatSDKHandle> {
-  if (!options.reuse) {
-    return createHandle(await bootChat(config, options));
-  }
   const { signal } = options;
   if (signal?.aborted) {
     throw signal.reason;

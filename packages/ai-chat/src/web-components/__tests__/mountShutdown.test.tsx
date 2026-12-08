@@ -8,8 +8,10 @@
  */
 
 /**
- * Removing a chat's host shuts its services down through the one mount path
- * every host shares (#1681 O8, O9, O11, O12).
+ * Removing a chat's host shuts its services down, once its grace window runs
+ * out, through the one mount path every host shares (#1681 O8, O9, O11, O12).
+ * Most cases here set a window of 0 ms, so the chat shuts down right after
+ * the release.
  */
 
 import type { MockInstance } from 'vitest';
@@ -92,7 +94,7 @@ describe('shutdown through the mount path', () => {
   });
 
   describe('removing any host shuts its chat down (O8)', () => {
-    it('aborts a pending send when renderer cleanup throws on removal', async () => {
+    it('aborts a pending send once the window runs out, when renderer cleanup throws on removal', async () => {
       const error = new Error('Renderer cleanup failed during removal');
       const mount = renderer.mount(document.createElement('div'));
       vi.spyOn(renderer, 'mount').mockReturnValueOnce({
@@ -103,6 +105,7 @@ describe('shutdown through the mount path', () => {
       });
       let requestSignal: AbortSignal;
       const { element, instance } = await mountElement({
+        lifecycle: { releaseGraceMs: 0 },
         messaging: {
           skipWelcome: true,
           customSendMessage: (_request, options) => {
@@ -128,7 +131,9 @@ describe('shutdown through the mount path', () => {
         element.remove();
         await flushMicrotasks();
         expect(errors).toEqual([error]);
-        expect(requestSignal.aborted).toBe(true);
+        // Released, not shut down: the send runs until the window runs out.
+        expect(requestSignal.aborted).toBe(false);
+        await waitFor(() => expect(requestSignal.aborted).toBe(true));
       } finally {
         window.removeEventListener('error', onError);
       }
@@ -145,7 +150,7 @@ describe('shutdown through the mount path', () => {
       });
       const config: Partial<PublicConfig> = {
         namespace: 'cleanup-error-release',
-        lifecycle: { reuseInstance: true, releaseGraceMs: 2000 },
+        lifecycle: { releaseGraceMs: 2000 },
         messaging: { skipWelcome: true },
       };
       const first = await mountElement(config);
@@ -192,7 +197,6 @@ describe('shutdown through the mount path', () => {
         second = await mountElement({
           ...config,
           lifecycle: {
-            reuseInstance: true,
             releaseGraceMs: 2000,
             onUnmount: 'destroy',
           },
@@ -255,7 +259,6 @@ describe('shutdown through the mount path', () => {
       const config: Partial<PublicConfig> = {
         namespace: 'cleanup-error-destroy',
         lifecycle: {
-          reuseInstance: true,
           releaseGraceMs: 2000,
           onUnmount: 'destroy',
         },
@@ -315,6 +318,7 @@ describe('shutdown through the mount path', () => {
       const held: Array<{ signal: AbortSignal }> = [];
       const customLoadHistory = vi.fn(async (): Promise<never[]> => []);
       const config: Partial<PublicConfig> = {
+        lifecycle: { releaseGraceMs: 0 },
         messaging: {
           skipWelcome: true,
           customLoadHistory,
@@ -335,6 +339,7 @@ describe('shutdown through the mount path', () => {
 
       first.element.remove();
       await flushMicrotasks();
+      await waitFor(() => expect(shutdown).toHaveBeenCalledTimes(1));
       await shutdown.mock.results[0].value;
       expect(held[0].signal.aborted).toBe(true);
       expect({ ...sessionStorage }).toEqual(saved);
@@ -359,6 +364,7 @@ describe('shutdown through the mount path', () => {
 
     for (let i = 0; i < cycles; i++) {
       const { element, instance } = await mountElement({
+        lifecycle: { releaseGraceMs: 0 },
         messaging: { skipWelcome: true },
       });
       void instance.messaging
@@ -371,6 +377,8 @@ describe('shutdown through the mount path', () => {
         .catch(() => {});
       element.remove();
       await flushMicrotasks();
+      // The next mount starts a new chat only once this one shuts down.
+      await waitFor(() => expect(shutdown).toHaveBeenCalledTimes(i + 1));
     }
     await Promise.all(shutdown.mock.results.map(({ value }) => value));
 

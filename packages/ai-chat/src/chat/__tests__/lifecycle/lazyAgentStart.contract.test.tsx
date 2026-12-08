@@ -21,6 +21,7 @@ import {
   contractSetup,
   deferred,
   pause,
+  removePastWindow,
 } from '../helpers/contract';
 
 async function bounded<T>(work: Promise<T>, label: string): Promise<T> {
@@ -125,6 +126,8 @@ describe('public lazy host agent start', () => {
     const desk = integration();
     const mount = await contractChat({
       serviceDeskFactory: desk.factory,
+      // The window runs out at once, so the removal shuts the chat down.
+      lifecycle: { releaseGraceMs: 0 },
       messaging: {
         skipWelcome: true,
         customLoadHistory: () => {
@@ -140,7 +143,7 @@ describe('public lazy host agent start', () => {
         starting = watch(mount.instance.serviceDesk.startConversation());
       });
       await bounded(entered.promise, 'Removable actual history load');
-      await act(async () => mount.unmount());
+      await removePastWindow(mount.unmount);
       removed = true;
       history.resolve([]);
       await expect(

@@ -252,8 +252,12 @@ function writerFor(instance: ChatInstance, kind: Kind) {
  * Per write, after `size` earlier messages: rows rendered, and store listener
  * calls and their state reads per dispatch.
  */
+let measured = 0;
+
 async function measure(kind: Kind, size: number, options?: MountOptions) {
-  const chat = await mount({}, options);
+  // A namespace per run, so a run never picks up the chat the last one left.
+  measured += 1;
+  const chat = await mount({ namespace: `churn-${measured}` }, options);
   try {
     await act(async () => {
       await chat.instance.messaging.insertHistory(historyOf(size));

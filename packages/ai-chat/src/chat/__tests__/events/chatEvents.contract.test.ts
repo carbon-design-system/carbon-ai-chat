@@ -32,6 +32,7 @@ import {
   getByTestId,
   handlerErrorLog,
   recordEvents,
+  removePastWindow,
   shownText,
   textResponse,
 } from '../helpers/contract';
@@ -306,9 +307,12 @@ describe('disclaimer acceptance', () => {
   });
 
   it('keeps acceptance across a remount in the same session, firing nothing', async () => {
-    const first = await contractChat(disclaimerProps());
+    const first = await contractChat({
+      ...disclaimerProps(),
+      lifecycle: { releaseGraceMs: 0 },
+    });
     await acceptDisclaimer(first.instance);
-    first.unmount();
+    await removePastWindow(first.unmount);
     const fired: string[] = [];
     const second = await contractChat(
       disclaimerProps(DISCLAIMER, {

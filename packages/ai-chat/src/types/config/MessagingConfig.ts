@@ -93,8 +93,10 @@ export enum CancellationReason {
   TIMEOUT = 'Request timeout',
 
   /**
-   * The chat was removed from the page. Its saved session stays, so the next chat on the page can pick the
-   * conversation up again. Don't treat this reason as the end of the conversation on your server.
+   * The chat shut down: its grace window ran out after it was removed from the page, or
+   * `lifecycle.onUnmount: 'destroy'` ended it. After the window runs out, its saved session stays, so the next chat
+   * on the page can pick the conversation up again; don't treat this reason as the end of the conversation on your
+   * server. A removal alone doesn't abort anything: a mount inside the window picks up the running request.
    */
   CHAT_REMOVED = 'Chat removed',
 

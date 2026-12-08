@@ -45,7 +45,7 @@ function freshNamespace() {
   return `removed-mount-${namespaceCount}`;
 }
 
-/** Mounts an open chat with reuse on through the named host. */
+/** Mounts an open chat through the named host. */
 async function mountReusing(
   host: HostName,
   namespace: string,
@@ -55,7 +55,7 @@ async function mountReusing(
   const config: PublicConfig = {
     namespace,
     openChatByDefault: true,
-    lifecycle: { reuseInstance: true, ...lifecycle },
+    lifecycle: { ...lifecycle },
     messaging: {
       skipWelcome: true,
       customSendMessage: backend.customSendMessage,
@@ -76,11 +76,11 @@ const remove = (mount: Mount) => act(async () => mount.unmount());
 const messageIDs = (instance: ChatInstance) =>
   instance.state.get().messages.map(({ id }) => id);
 
-// @covers config.lifecycle.reuseInstance instance.state.get
+// @covers config.lifecycle.releaseGraceMs instance.state.get
 // @covers instance.messaging.addMessage instance.messaging.send
 // @covers instance.messaging.restartConversation instance.changeView
 // @covers instance.input.updateRawValue instance.on instance.state.subscribe
-describe.each(HOSTS)('the instance of a removed %s, with reuse on', (host) => {
+describe.each(HOSTS)('the instance of a removed %s', (host) => {
   contractSetup();
 
   const mounts: Mount[] = [];

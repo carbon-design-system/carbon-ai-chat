@@ -30,6 +30,7 @@ import {
   ids,
   outputTexts,
   recordEvents,
+  removePastWindow,
   textResponse,
 } from '../helpers/contract';
 
@@ -385,10 +386,11 @@ describe('state.wasLoadedFromBrowser', () => {
     const config = {
       openChatByDefault: true,
       messaging: { skipWelcome: true },
+      lifecycle: { releaseGraceMs: 0 },
     };
     const first = await contractChat(config);
     expect(first.instance.getState().wasLoadedFromBrowser).toBe(false);
-    first.unmount();
+    await removePastWindow(first.unmount);
     const second = await contractChat(config);
     expect(second.instance.getState().wasLoadedFromBrowser).toBe(true);
   });

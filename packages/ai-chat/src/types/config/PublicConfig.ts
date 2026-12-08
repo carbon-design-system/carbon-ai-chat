@@ -145,6 +145,10 @@ export interface PublicConfig extends Omit<
    * chat. This value is used to generate a value to append to anything unique (id, session keys, etc) to allow
    * multiple Carbon AI Chats on the same page.
    *
+   * It also names the conversation. A chat mounted on the same namespace inside the grace window picks up the running
+   * conversation. Two chats on the page with the same namespace, or both without one, collide: the second renders
+   * nothing and reports {@link OnErrorType.INTEGRATION_ERROR}.
+   *
    * Note: this value is used in the aria region label for the Carbon AI Chat. This means this value will be read out loud
    * by users using a screen reader.
    *
@@ -273,8 +277,8 @@ export interface PublicConfig extends Omit<
   markdown?: PublicConfigMarkdown;
 
   /**
-   * How long the conversation outlives the chat's element. Set
-   * {@link LifecycleConfig.reuseInstance} to keep it through a remount.
+   * How long the conversation outlives the chat's element, and whether
+   * removing the element ends it.
    */
   lifecycle?: LifecycleConfig;
 }

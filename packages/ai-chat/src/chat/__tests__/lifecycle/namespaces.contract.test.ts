@@ -7,10 +7,13 @@
  *  @license
  */
 
-import { act } from '@testing-library/react';
+import { createElement } from 'react';
+import { act, render, waitFor } from '@testing-library/react';
 
 import {
+  ChatContainer,
   ChatInstance,
+  OnErrorType,
   ViewType,
   readCarbonChatSession,
 } from '../../../aiChatEntry';
@@ -106,5 +109,38 @@ describe('two chats on one page with different namespaces', () => {
     await changeView(chats.south, ViewType.MAIN_WINDOW);
     expect(chats.southIDs()).toEqual(['s1']);
     expect(chats.south.getState().viewState).toEqual(OPEN);
+  });
+});
+
+// @covers config.namespace config.onError
+describe('two chats on one page with no namespace', () => {
+  contractSetup();
+
+  it('renders only the first; the second reports an integration error', async () => {
+    const config = { messaging: { skipWelcome: true } };
+    const first = await contractChat(config);
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const onError = vi.fn();
+    const onBeforeRender = vi.fn();
+    await act(async () => {
+      render(
+        createElement(ChatContainer, { ...config, onError, onBeforeRender })
+      );
+    });
+
+    await waitFor(() => expect(onError).toHaveBeenCalledTimes(1));
+    expect(onError.mock.calls[0][0].errorType).toBe(
+      OnErrorType.INTEGRATION_ERROR
+    );
+    expect(onError.mock.calls[0][0].message).toContain('with no namespace');
+    expect(logged.mock.calls.flat().join(' ')).toContain('with no namespace');
+    expect(onBeforeRender).not.toHaveBeenCalled();
+    // The first chat keeps running.
+    await act(() =>
+      first.instance.messaging.addMessage(textResponse('F', 'f1'))
+    );
+    expect(first.instance.state.get().messages.map(({ id }) => id)).toEqual([
+      'f1',
+    ]);
   });
 });

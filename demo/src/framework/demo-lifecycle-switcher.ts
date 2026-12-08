@@ -16,8 +16,8 @@ import { customElement, property } from 'lit/decorators.js';
 
 /**
  * The window event that tells the demo app to remount its chat element. A
- * remount inside the grace window shows whether `lifecycle.reuseInstance`
- * keeps the conversation.
+ * remount inside the grace window keeps the conversation, unless
+ * `lifecycle.onUnmount` is `'destroy'`.
  */
 export const REMOUNT_CHAT_EVENT = 'demo-remount-chat';
 
@@ -34,12 +34,12 @@ export class DemoLifecycleSwitcher extends LitElement {
 
   dropdownSelected = (event: Event) => {
     const customEvent = event as CustomEvent;
-    const reuseInstance = customEvent.detail.item.value === 'true';
+    const destroys = customEvent.detail.item.value === 'destroy';
     this.dispatchEvent(
       new CustomEvent('config-changed', {
         detail: {
           ...this.config,
-          lifecycle: reuseInstance ? { reuseInstance } : undefined,
+          lifecycle: destroys ? { onUnmount: 'destroy' } : undefined,
         },
         bubbles: true,
         composed: true,
@@ -52,17 +52,20 @@ export class DemoLifecycleSwitcher extends LitElement {
   };
 
   render() {
-    const currentValue = this.config.lifecycle?.reuseInstance
-      ? 'true'
-      : 'false';
+    const currentValue =
+      this.config.lifecycle?.onUnmount === 'destroy' ? 'destroy' : 'release';
 
     return html`<cds-dropdown
         value="${currentValue}"
         title-text="Remount behavior"
-        helper-text="With reuse on, a chat removed and added back within 3 seconds keeps its conversation."
+        helper-text="A chat removed and added back within 3 seconds keeps its conversation, unless it starts fresh."
         @cds-dropdown-selected=${this.dropdownSelected}>
-        <cds-dropdown-item value="false">New chat (default)</cds-dropdown-item>
-        <cds-dropdown-item value="true">Reuse the chat</cds-dropdown-item>
+        <cds-dropdown-item value="release"
+          >Keep the conversation (default)</cds-dropdown-item
+        >
+        <cds-dropdown-item value="destroy"
+          >Start fresh on remount</cds-dropdown-item
+        >
       </cds-dropdown>
       <cds-button
         kind="tertiary"

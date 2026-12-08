@@ -18,6 +18,7 @@ import {
   fakeDesk,
   getByTestId,
   inputField,
+  removePastWindow,
   typeText,
 } from '../helpers/contract';
 
@@ -55,12 +56,13 @@ describe('public agent reconnect input', () => {
     const first = await contractChat({
       ...config,
       serviceDeskFactory: before.factory,
+      lifecycle: { releaseGraceMs: 0 },
     });
     await act(() => first.instance.serviceDesk.startConversation());
     await act(() => before.callback().agentJoined(DANA));
     await waitFor(() => expect(inputField().disabled).toBe(false));
     expect(inputField().placeholder).not.toBe(RECONNECTING);
-    await act(async () => first.unmount());
+    await removePastWindow(first.unmount);
 
     const reconnect = deferred<boolean>();
     const reconnectEntered = deferred();

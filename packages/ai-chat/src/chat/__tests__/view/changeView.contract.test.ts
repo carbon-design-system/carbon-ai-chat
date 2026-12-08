@@ -21,18 +21,19 @@ import {
   ViewType,
 } from '../../../aiChatEntry';
 import {
-  EventRecorder,
   allByRole,
   byRole,
   changeView,
   contractChat,
   contractSetup,
   deferred,
+  EventRecorder,
   fakeBackend,
   getByTestId,
   isShownWithin,
   pause,
   recordEvents,
+  removePastWindow,
 } from '../helpers/contract';
 
 const VIEW_EVENTS = [BusEventType.VIEW_PRE_CHANGE, BusEventType.VIEW_CHANGE];
@@ -407,9 +408,10 @@ describe('the view at load', () => {
     const backend = fakeBackend({ autoResolve: true });
     const first = await contractChat({
       messaging: { customSendMessage: backend.customSendMessage },
+      lifecycle: { releaseGraceMs: 0 },
     });
     await changeView(first.instance, ViewType.MAIN_WINDOW);
-    first.unmount();
+    await removePastWindow(first.unmount);
     const { instance, events } = await mountRecording({
       messaging: { customSendMessage: backend.customSendMessage },
     });

@@ -131,7 +131,10 @@ export enum BusEventType {
   RESTART_CONVERSATION = 'restartConversation',
 
   /**
-   * When the chat has finished hydrating from history or welcome node request.
+   * When the chat has finished hydrating from history or welcome node request. It fires once per
+   * load, not once per mount: a mount that picks up a running chat inside the grace window doesn't
+   * get it again. A restart loads again, so it fires again. Put setup that each mount needs in
+   * `onBeforeRender`, which runs for every mount.
    */
   CHAT_READY = 'chat:ready',
 

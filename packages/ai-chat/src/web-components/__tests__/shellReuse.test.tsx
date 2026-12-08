@@ -8,9 +8,8 @@
  */
 
 /**
- * A shell with `lifecycle.reuseInstance` on keeps its conversation through a
- * remount, unless `lifecycle.onUnmount` destroys it, and one with it off works
- * as before.
+ * A shell keeps its conversation through a remount, unless
+ * `lifecycle.onUnmount` destroys it.
  */
 
 import type { Mock as VitestMock, MockInstance } from 'vitest';
@@ -21,7 +20,6 @@ import '../cds-aichat-container';
 import type ChatElement from '../cds-aichat-container/cds-aichat-container';
 import { ChatContainer } from '../../react/ChatContainer';
 import { createChatSDK } from '../../sdk';
-import { chatRegistry } from '../../sdk/createChatSDK';
 import { ServiceManager } from '../../sdk/services/ServiceManager';
 import type { ExtensionHosts } from '../../chat/services/extensionHosts';
 import type { ChatRenderer } from '../shared/react-renderer';
@@ -69,7 +67,7 @@ function freshNamespace() {
   return `reuse-${namespaceCount}`;
 }
 
-/** A reuse-on config for a namespace, with a short window. */
+/** A config for a namespace, with a short window. */
 function reuseConfig(
   namespace: string,
   config: Partial<PublicConfig> = {}
@@ -77,7 +75,7 @@ function reuseConfig(
   return {
     namespace,
     messaging: { skipWelcome: true },
-    lifecycle: { reuseInstance: true, releaseGraceMs: 2000 },
+    lifecycle: { releaseGraceMs: 2000 },
     ...config,
   };
 }
@@ -307,10 +305,9 @@ describe('two shells on one namespace (O12–O14)', () => {
     expect(rendered.has(element)).toBe(false);
   });
 
-  it('O5: two reuse-on shells with no namespace collide too', async () => {
+  it('O5: two shells with no namespace collide too', async () => {
     const config = {
       messaging: { skipWelcome: true },
-      lifecycle: { reuseInstance: true },
     };
     await mountElement(config);
     const onError = vi.fn();
@@ -321,23 +318,6 @@ describe('two shells on one namespace (O12–O14)', () => {
     await waitFor(() => expect(onError).toHaveBeenCalledTimes(1));
     expect(onError.mock.calls[0][0].message).toContain('with no namespace');
     expect(element.onBeforeRender).not.toHaveBeenCalled();
-  });
-
-  it('two reuse-off shells on one namespace each run their own chat', async () => {
-    const config = { namespace: 'shared', messaging: { skipWelcome: true } };
-    const claim = vi.spyOn(chatRegistry, 'claim');
-    const first = await mountElement(config);
-    const second = await mountElement(config);
-
-    await addMessage(first.instance, 'one');
-    await addMessage(second.instance, 'two');
-
-    expect(managerOf(first.instance)).not.toBe(managerOf(second.instance));
-    const ids = (mounted: Mounted) =>
-      mounted.instance.state.get().messages.map(({ id }) => id);
-    expect(ids(first)).toEqual(['one']);
-    expect(ids(second)).toEqual(['two']);
-    expect(claim).not.toHaveBeenCalled();
   });
 });
 
@@ -365,7 +345,7 @@ describe('what a host sees (O19)', () => {
   });
 });
 
-describe('a namespace change on a reuse-on shell', () => {
+describe('a namespace change on a shell', () => {
   it('onto a held namespace reports and changes nothing', async () => {
     const held = freshNamespace();
     const own = freshNamespace();
@@ -385,7 +365,7 @@ describe('a namespace change on a reuse-on shell', () => {
 });
 
 describe('a prebuilt chat and an SDK chat never adopt each other', () => {
-  it('an SDK create on a mounted reuse-on shell’s namespace rejects', async () => {
+  it('an SDK create on a mounted shell’s namespace rejects', async () => {
     const namespace = freshNamespace();
     await mountElement(reuseConfig(namespace));
 
@@ -398,7 +378,7 @@ describe('a prebuilt chat and an SDK chat never adopt each other', () => {
 /** A response with one user-defined item, under a custom footer. */
 
 describe('lifecycle.onUnmount', () => {
-  /** A reuse-on mount whose host saw the agent chat's end events. */
+  /** A mount whose host saw the agent chat's end events. */
   async function mountWithAgent(config: Partial<PublicConfig>) {
     const { desks, factory } = deskFactory();
     const seen: string[] = [];
@@ -429,7 +409,7 @@ describe('lifecycle.onUnmount', () => {
   it("O15: 'destroy' ends the agent chat, which the host's handlers see, and clears the saved session", async () => {
     const namespace = freshNamespace();
     const config = reuseConfig(namespace, {
-      lifecycle: { reuseInstance: true, onUnmount: 'destroy' },
+      lifecycle: { onUnmount: 'destroy' },
     });
     const { mounted, chat, desk, seen, sessionKey } =
       await mountWithAgent(config);
@@ -458,7 +438,7 @@ describe('lifecycle.onUnmount', () => {
     async (_name, onUnmount) => {
       const namespace = freshNamespace();
       const config = reuseConfig(namespace, {
-        lifecycle: { reuseInstance: true, onUnmount },
+        lifecycle: { onUnmount },
       });
       const { mounted, chat, desk, seen, sessionKey } =
         await mountWithAgent(config);
@@ -477,24 +457,6 @@ describe('lifecycle.onUnmount', () => {
     }
   );
 
-  it("with reuse off, 'destroy' does nothing: the chat shuts down and keeps its saved session", async () => {
-    const destroy = vi.spyOn(ServiceManager.prototype, 'destroy');
-    const { mounted, chat, desk, seen, sessionKey } = await mountWithAgent({
-      namespace: freshNamespace(),
-      messaging: { skipWelcome: true },
-      lifecycle: { onUnmount: 'destroy' },
-    });
-
-    await unmount(mounted);
-    await chat.shutdown();
-
-    expect(destroy).not.toHaveBeenCalled();
-    expect(chat.isDestroyed).toBe(false);
-    expect(desk.endChat).not.toHaveBeenCalled();
-    expect(seen).toEqual([]);
-    expect(sessionStorage.getItem(sessionKey)).toContain('"isConnected":true');
-  });
-
   it("a ChatContainer key change with 'destroy' starts a new chat", async () => {
     const namespace = freshNamespace();
     const onAfterRender = vi.fn();
@@ -505,7 +467,7 @@ describe('lifecycle.onUnmount', () => {
         {...createBaseConfig()}
         namespace={namespace}
         messaging={{ skipWelcome: true }}
-        lifecycle={{ reuseInstance: true, onUnmount: 'destroy' }}
+        lifecycle={{ onUnmount: 'destroy' }}
         onBeforeRender={(instance) => {
           instances.push(instance);
         }}

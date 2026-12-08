@@ -23,6 +23,7 @@ import {
   getByTestId,
   imagesNamed,
   pause,
+  removePastWindow,
   shownText,
   textResponse,
 } from '../helpers/contract';
@@ -41,6 +42,7 @@ describe('namespace', () => {
       namespace,
       strings: STRINGS,
       messaging: { skipWelcome: true },
+      lifecycle: { releaseGraceMs: 0 },
     });
   }
 
@@ -57,14 +59,14 @@ describe('namespace', () => {
   it('keeps each namespace’s open view apart in the same session', async () => {
     const north = await mount('north');
     await changeView(north.instance, ViewType.MAIN_WINDOW);
-    north.unmount();
+    await removePastWindow(north.unmount);
 
     const south = await mount('south');
     expect(south.instance.getState().viewState).toEqual({
       launcher: true,
       mainWindow: false,
     });
-    south.unmount();
+    await removePastWindow(south.unmount);
 
     const northAgain = await mount('north');
     expect(northAgain.instance.getState().viewState).toEqual({

@@ -52,10 +52,10 @@ const response = (
 });
 
 async function viewlessChat(config: PublicConfig) {
-  const { instance, serviceManager } = await bootPrebuiltChat({
+  const { handle, instance, serviceManager } = await bootPrebuiltChat({
     publicConfig: mergePublicConfig(config),
   });
-  return { instance, serviceManager, store: serviceManager.store };
+  return { handle, instance, serviceManager, store: serviceManager.store };
 }
 
 async function bootMode(
@@ -136,8 +136,9 @@ async function bootMode(
       if (withAdapter) {
         manager.messageCoordinator.disposeReasoningObserver();
         cleanup();
-      } else {
-        void manager.shutdown();
+      } else if ('handle' in boot) {
+        // Destroying frees the namespace, so the next boot can claim it.
+        boot.handle.destroy();
       }
     },
   };

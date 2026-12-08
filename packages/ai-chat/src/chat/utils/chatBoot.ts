@@ -102,11 +102,11 @@ export function mergePublicConfig(config: Partial<PublicConfig>): PublicConfig {
  * chat has: the view partition, session storage, the formatter's locale, and
  * the full {@link ChatInstance}. History waits for the main window to open.
  *
- * With `lifecycle.reuseInstance` on, it takes a claim on the namespace: a chat
- * released there less than a grace window ago is adopted instead of booted
- * (ADR-0003), and aborting `signal` releases the claim, or destroys the chat
- * with `lifecycle.onUnmount: 'destroy'`. A namespace another mount holds
- * rejects with a `ChatNamespaceError`.
+ * It takes a claim on the namespace: a chat released there less than a grace
+ * window ago is adopted instead of booted (ADR-0003), and aborting `signal`
+ * releases the claim, or destroys the chat with `lifecycle.onUnmount:
+ * 'destroy'`. A namespace another mount holds rejects with a
+ * `ChatNamespaceError`.
  *
  * This function does not render. Its caller, `cds-aichat-container`, attaches
  * the view and renders the app after the host's `onBeforeRender`.
@@ -124,11 +124,11 @@ export async function bootPrebuiltChat(options: {
   handle: ChatSDKHandle;
   serviceManager: ServiceManager;
   instance: ChatInstance;
-  /** The chat's claim on its namespace, with reuse on. */
-  claim?: ChatClaim<ServiceManager>;
+  /** The chat's claim on its namespace. */
+  claim: ChatClaim<ServiceManager>;
   /**
-   * Whether removing the mount destroys the chat, with reuse on. Read it at
-   * removal: it reads the chat's config, so an update counts.
+   * Whether removing the mount destroys the chat. Read it at removal: it
+   * reads the chat's config, so an update counts.
    */
   destroysOnUnmount: () => boolean;
 }> {
@@ -156,9 +156,7 @@ export async function bootPrebuiltChat(options: {
     onServicesCreated: (serviceManager) => {
       chat = serviceManager;
       attachChatView(serviceManager, publicConfig, derivedConfig);
-      if (publicConfig.lifecycle?.reuseInstance === true) {
-        collectSlotlessResponses(serviceManager);
-      }
+      collectSlotlessResponses(serviceManager);
       // Update Redux with new values for language, locale, and messages
       setIntl(
         serviceManager,
@@ -169,7 +167,6 @@ export async function bootPrebuiltChat(options: {
       dayjs.locale(localePack);
     },
     createInstance: createPrebuiltInstance,
-    reuse: publicConfig.lifecycle?.reuseInstance === true,
     signal,
     destroyOnAbort: destroysOnUnmount,
     adopt: (serviceManager) => adoptPrebuiltChat(serviceManager, publicConfig),
@@ -557,7 +554,7 @@ export async function performInitialViewChange(serviceManager: ServiceManager) {
 }
 
 /**
- * Per reusable chat, each message whose user-defined response last fired with
+ * Per chat, each message whose user-defined response last fired with
  * no slot, and the state that event carried.
  */
 const slotlessMessages = new WeakMap<

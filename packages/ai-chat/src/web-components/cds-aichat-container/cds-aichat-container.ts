@@ -91,13 +91,11 @@ interface MountState {
   /** The chat's handle from `createChatSDK`; releasing the mount releases it. */
   handle?: ChatSDKHandle;
   /**
-   * Aborted when the mount is released. With reuse on, that releases the
-   * chat's claim even while it boots, so a remount can adopt the chat.
+   * Aborted when the mount is released. That releases the chat's claim even
+   * while it boots, so a remount can adopt the chat.
    */
   released: AbortController;
-  /** Whether the chat outlives this mount for the next one to adopt. */
-  reuse?: boolean;
-  /** With reuse, whether removing this mount destroys the chat instead. */
+  /** Whether removing this mount destroys the chat instead of releasing it. */
   destroysOnUnmount?: () => boolean;
   /** Removes the handlers the host added through this mount's instance. */
   dropSubscriptions?: (instance: ChatInstance) => void;
@@ -401,11 +399,9 @@ class ChatContainer extends FlattenedConfigElement {
 
   /**
    * Retires the current mount: no more rendering or callbacks from it, and
-   * nothing it collected survives. Then its chat shuts down: requests and
-   * uploads are cancelled, an agent conversation is disconnected without
-   * ending it, and saved session state stays for the next mount. With reuse
-   * on, the chat waits for the next mount instead, or, with
-   * `lifecycle.onUnmount: 'destroy'`, ends for good.
+   * nothing it collected survives. Then its chat waits a grace window for the
+   * next mount to adopt it, or, with `lifecycle.onUnmount: 'destroy'`, ends
+   * for good.
    */
   private releaseMount() {
     const state = this.current;
@@ -417,7 +413,7 @@ class ChatContainer extends FlattenedConfigElement {
       state.initialViewCommitted.doResolve();
       // The abort reads the same setting, so it destroys a chat that is
       // still booting too.
-      const destroys = Boolean(state.reuse && state.destroysOnUnmount?.());
+      const destroys = Boolean(state.destroysOnUnmount?.());
       try {
         state.released.abort();
         const unmountApp = () => {
@@ -435,11 +431,9 @@ class ChatContainer extends FlattenedConfigElement {
           // chat drops them as it shuts down.
           state.handle.destroy();
         } else {
-          // A reused chat keeps running for the next mount; the host's handlers
+          // The chat keeps running for the next mount; the host's handlers
           // from this one stop, as they do when the chat shuts down.
-          if (state.reuse) {
-            state.dropSubscriptions?.(state.instance);
-          }
+          state.dropSubscriptions?.(state.instance);
           state.handle?.release();
         }
       }
@@ -597,15 +591,14 @@ class ChatContainer extends FlattenedConfigElement {
       const { handle, serviceManager, instance, claim, destroysOnUnmount } =
         booted;
       if (!isCurrent()) {
-        // Released while its services started. Without reuse nothing else
-        // holds them; with it, the abort already released or ended the claim.
+        // Released while its services started. The abort already released or
+        // ended the claim.
         handle.release();
         return;
       }
       // Held first, so a release reaches it even if a step below throws.
       state.serviceManager = serviceManager;
       state.handle = handle;
-      state.reuse = Boolean(claim);
       state.destroysOnUnmount = destroysOnUnmount;
       state.dropSubscriptions = dropSubscriptions;
 
