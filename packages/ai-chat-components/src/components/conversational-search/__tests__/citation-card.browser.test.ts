@@ -11,6 +11,7 @@ import { expect, fixture, html, nextFrame, waitUntil } from '@open-wc/testing';
 import '../index.js';
 import '../../carousel/index.js';
 import CitationCard from '../src/citation-card.js';
+import { sendKeys } from '../../../__tests__/browser/input.js';
 
 const LONG_TEXT = 'Carbon is the design system for IBM products. '.repeat(12);
 
@@ -287,5 +288,76 @@ describe('citation card', () => {
     element.selected = true;
     await element.updateComplete;
     expect(element.hasAttribute('selected')).to.equal(true);
+  });
+
+  it('citation-card: draws its parts with Carbon card elements', async () => {
+    const element = await card({ url: 'https://www.example.com' });
+    const root = element.shadowRoot!;
+    const carbonCard = root.querySelector('cds-card')!;
+    expect(carbonCard).to.not.equal(null);
+    // A static card: the title link is ours, not Carbon's href card.
+    expect(carbonCard.hasAttribute('href')).to.equal(false);
+    expect(carbonCard.hasAttribute('clickable')).to.equal(false);
+    expect(interactive(element)!.closest('cds-card-title')).to.not.equal(null);
+    expect(root.querySelector('cds-card-body slot[name="body"]')).to.not.equal(
+      null
+    );
+    expect(
+      root.querySelector('cds-card-footer [class$="__label"]')
+    ).to.not.equal(null);
+    expect(root.querySelector('cds-aichat-card')).to.equal(null);
+  });
+
+  it('citation-card: a click on the body reaches the title link', async () => {
+    const recorder = recordEvents();
+    const preventNavigation = (event: Event) => event.preventDefault();
+    window.addEventListener('click', preventNavigation);
+    try {
+      const element = await card({ url: 'https://www.example.com' });
+      const body = element.shadowRoot!.querySelector('cds-card-body')!;
+      const box = body.getBoundingClientRect();
+      const target = element.shadowRoot!.elementFromPoint(
+        box.left + box.width / 2,
+        box.top + box.height / 2
+      ) as HTMLElement;
+      expect(interactive(element)!.contains(target)).to.equal(false);
+      target.click();
+      expect(recorder.types()).to.deep.equal([
+        CitationCard.eventCitationSelect,
+      ]);
+    } finally {
+      recorder.stop();
+      window.removeEventListener('click', preventNavigation);
+    }
+  });
+
+  it('citation-card: a click on the body expands an expandable card', async () => {
+    const recorder = recordEvents();
+    try {
+      const element = await card({ expandable: true });
+      element.shadowRoot!.querySelector<HTMLElement>('cds-card-body')!.click();
+      expect(recorder.types()).to.deep.equal([
+        CitationCard.eventCitationExpand,
+        CitationCard.eventCitationSelect,
+      ]);
+    } finally {
+      recorder.stop();
+    }
+  });
+
+  it('citation-card: the focused title link shows a focus outline', async () => {
+    const element = await card({ url: 'https://www.example.com' });
+    const before = document.createElement('button');
+    element.before(before);
+    try {
+      before.focus();
+      await sendKeys({ press: 'Tab' });
+      const link = interactive(element)!;
+      expect(element.shadowRoot!.activeElement).to.equal(link);
+      expect(link.matches(':focus-visible')).to.equal(true);
+      expect(getComputedStyle(link).outlineStyle).to.not.equal('none');
+    } finally {
+      before.remove();
+    }
   });
 });
