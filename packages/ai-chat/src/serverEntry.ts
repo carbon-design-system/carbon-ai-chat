@@ -152,7 +152,6 @@ export { FailTurnOptions } from './types/config/ChatSDKInstanceMessaging';
 
 export { PublicConfig } from './types/config/PublicConfig';
 export { ErrorData } from './types/config/ChatSDKErrorData';
-export { ChatSDKLifecycleConfig } from './types/config/ChatSDKLifecycleConfig';
 export { CarbonTheme } from './types/config/CarbonTheme';
 export { DisclaimerPublicConfig } from './types/config/DisclaimerConfig';
 export {
