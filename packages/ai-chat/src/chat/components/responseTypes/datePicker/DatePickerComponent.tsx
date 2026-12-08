@@ -223,8 +223,10 @@ function DatePickerComponent(props: DatePickerComponentProps) {
       styledElementsRef.current.calendar = calendar;
     }
     if (container) {
+      // Carbon sets `position: fixed` through an ID selector, which outranks the attribute selector this rule
+      // gets. Without `!important` the container stays fixed and the calendar opens far below the input.
       applyDynamicStyles(container, 'date-picker-container', {
-        position: 'unset',
+        position: 'unset !important',
       });
       styledElementsRef.current.container = container;
     }
