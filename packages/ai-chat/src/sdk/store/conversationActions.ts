@@ -19,7 +19,10 @@ import {
   RESET_PERSISTED_STATE,
   UPDATE_PERSISTED_STATE,
 } from './actions';
-import { HA_SET_IS_CONNECTING } from './humanAgentActions';
+import {
+  HA_SET_IS_CONNECTING,
+  HA_SET_SHOW_SCREEN_SHARE_REQUEST,
+} from './humanAgentActions';
 
 /**
  * The conversation actions a store partition may react to, so one dispatch
@@ -49,6 +52,11 @@ const conversationActions = {
   MESSAGE_SET_OPTION_SELECTED,
   /** An agent chat started or stopped connecting: `{ isConnecting }`. */
   HA_SET_IS_CONNECTING,
+  /**
+   * The service desk asked to share the user's screen, or the request ended:
+   * `{ showRequest }`. Only a chat with a view gets a request.
+   */
+  HA_SET_SHOW_SCREEN_SHARE_REQUEST,
   /** Saved state went back to its defaults: `{ keepOpenState }`. */
   RESET_PERSISTED_STATE,
   /** Saved fields were set: `{ chatState }`, any saved field. */

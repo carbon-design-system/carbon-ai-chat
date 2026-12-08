@@ -55,7 +55,7 @@ import {
   renderAsUserDefinedMessage,
 } from '../../sdk/utils/messageUtils';
 import { getBubbleLayout } from '../utils/messageBubbleLayout';
-import { getMessageFileAttachments } from '../utils/fileAttachments';
+import { getMessageFileAttachments } from '../../sdk/utils/fileAttachments';
 import MessageCustomRequestFooterSlot from './MessageCustomRequestFooterSlot';
 import MessageResponseFooter from './MessageResponseFooter';
 import { MessageFileAttachments } from '../components/helpers/MessageFileAttachments/MessageFileAttachments';

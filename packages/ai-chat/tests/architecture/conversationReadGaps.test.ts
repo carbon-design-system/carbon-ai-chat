@@ -179,7 +179,7 @@ import type { ServiceManager } from '../../sdk/services/ServiceManager';
   });
 
   it('counts a second read through an alias', () => {
-    const file = 'src/chat/utils/shellLifecycle.ts';
+    const file = 'src/chat/services/attachChatView.ts';
     const read = `${file}: persistedToBrowserStorage`;
     const reads = conversationReads(
       ts.createProgram(
@@ -188,7 +188,7 @@ import type { ServiceManager } from '../../sdk/services/ServiceManager';
         plantedHost({
           [file]:
             fs.readFileSync(path.join(root, file), 'utf8') +
-            '\nexport const alias = (state: AppState) => { const saved = state.persistedToBrowserStorage; return saved.humanAgentState.isConnected; };\n',
+            "\nimport type { AppState as PlantedState } from '../../types/state/AppState';\nexport const alias = (state: PlantedState) => { const saved = state.persistedToBrowserStorage; return saved.humanAgentState.isConnected; };\n",
         }),
         program
       ),
@@ -236,6 +236,28 @@ import type { ServiceManager } from '../../sdk/services/ServiceManager';
         "import { isSendBlocked } from '../../sdk/services/conversationInstance';\nexport const read = [isSendBlocked];",
     });
     expect([...reads]).toContain(`${planted}: isSendBlocked()`);
+  });
+
+  it('passes attaching the view partition, which hands its reducer to the store', () => {
+    const reads = readsWith({
+      [planted]:
+        header +
+        "import { attachViewState } from '../state';\nexport const attach = [attachViewState];",
+    });
+    expect([...reads].filter((read) => read.startsWith(planted))).toEqual([]);
+  });
+
+  it('fails another reader in the view partition seam’s file', () => {
+    const seam = 'src/chat/state/index.ts';
+    const reads = readsWith({
+      [seam]:
+        fs.readFileSync(path.join(root, seam), 'utf8') +
+        "\nexport const messagesOf = (state: import('../../types/state/AppState').AppState) => state.allMessagesByID;\n",
+      [planted]:
+        header +
+        "import { messagesOf } from '../state';\nexport const read = [messagesOf];",
+    });
+    expect([...reads]).toContain(`${planted}: messagesOf()`);
   });
 
   it('passes view state and config reads', () => {

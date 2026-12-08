@@ -25,10 +25,8 @@ import { render, act } from '@testing-library/react';
 import { useSelector } from '../hooks/useSelector';
 import { useShouldSanitizeHTML } from '../hooks/useShouldSanitizeHTML';
 import { selectMessagesState } from '../components-legacy/MessagesComponent';
-import {
-  selectInputIsDisabled,
-  selectInputUploadAndStreamingFields,
-} from '../../sdk/store/selectors';
+import { selectInputUploadAndStreamingFields } from '../../sdk/store/selectors';
+import { inputIsDisabled } from '../utils/inputRouting';
 import actions from '../../sdk/store/actions';
 import { shallowEqual } from '../../sdk/store/appStore';
 import { AppState } from '../../types/state/AppState';
@@ -76,7 +74,7 @@ describe('config-change re-render counts', () => {
       return null;
     }
     function InputDisabledProbe(): ReactElement {
-      useSelector(selectInputIsDisabled);
+      useSelector((s: AppState) => inputIsDisabled(s.config.public, false));
       counts.inputDisabled += 1;
       return null;
     }
@@ -138,7 +136,7 @@ describe('config-change re-render counts', () => {
       return null;
     }
     function InputDisabledProbe(): ReactElement {
-      useSelector(selectInputIsDisabled);
+      useSelector((s: AppState) => inputIsDisabled(s.config.public, false));
       counts.inputDisabled += 1;
       return null;
     }
@@ -187,7 +185,7 @@ describe('config-change re-render counts', () => {
       return null;
     }
     function InputDisabledProbe(): ReactElement {
-      useSelector(selectInputIsDisabled);
+      useSelector((s: AppState) => inputIsDisabled(s.config.public, false));
       counts.inputDisabled += 1;
       return null;
     }

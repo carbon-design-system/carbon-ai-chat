@@ -86,7 +86,7 @@ export async function applyConfigChangesDynamically(
   // `currentState`, from before the replace.
   const before: HomeScreenBefore = {
     wasOn: Boolean(currentState.config.public.homescreen?.isOn),
-    messageCount: currentState.assistantMessageState.messageIDs.length,
+    messageCount: serviceManager.instance.state.get().messages.length,
   };
   const conversationUpdate = applyConversationConfig(
     serviceManager,

@@ -305,7 +305,7 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
         'instance.updateInputFieldVisibility is deprecated. Use The input.isVisible property to configure this behavior.'
       );
       serviceManager.store.dispatch(
-        actions.updateInputState({ fieldVisible: isVisible }, false)
+        viewActions.setViewValue('inputFieldVisible', isVisible)
       );
     },
 

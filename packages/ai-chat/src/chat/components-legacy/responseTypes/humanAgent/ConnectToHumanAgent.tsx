@@ -67,9 +67,9 @@ function ConnectToHumanAgent(props: ConnectToHumanAgentProps) {
     shallowEqual
   );
   const agentDisplayState = humanAgentDisplayStateOf(humanAgent);
-  // Which card is connecting is view state; public state doesn't publish it.
+  // Which card started the agent conversation is view state.
   const activeLocalMessageID = useSelector(
-    (state: AppState) => state.humanAgentState.activeLocalMessageID
+    (state: AppState) => state.view.activeAgentCardID ?? undefined
   );
 
   // What the chat found about agents when it got the card.

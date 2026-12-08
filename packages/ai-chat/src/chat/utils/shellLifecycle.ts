@@ -61,8 +61,6 @@ import { shallowEqual } from '../../sdk/store/appStore';
 import {
   humanAgentDisplayStateOf,
   selectInputIsReadonly,
-  selectInputIsDisabled,
-  selectInputFieldVisible,
   selectInputUploadAndStreamingFields,
   selectStopStreamingButtonVisible,
 } from '../../sdk/store/selectors';
@@ -86,11 +84,13 @@ import { createAssistantUploadCallbacks } from './assistantUploadCallbacks';
 
 import { createPanelCallbacks } from './panelCallbacks';
 
+import { composerHasFocus, requestComposerFocus } from './customPromptLine';
 import {
-  composerHasFocus,
-  requestComposerFocus,
-  selectCustomPromptLineVisible,
-} from './customPromptLine';
+  customPromptLineVisible,
+  inputFieldVisible,
+  inputIsDisabled,
+} from './inputRouting';
+import { hasPublicMessage } from './publicMessageLookup';
 
 import { matchesShortcut } from './keyboardUtils';
 
@@ -134,7 +134,6 @@ import {
 
 import { chatStore } from '../services/attachChatView';
 
-import { joinPersistedState } from '../state';
 import { writeableElementsOf } from './writeableElements';
 
 const applicationStylesheet =
@@ -203,7 +202,15 @@ export function selectShellChatState(state: PublicChatState) {
   };
 }
 
-export function selectShellState(state: AppState) {
+/**
+ * The shell's reads of the store, which re-render it when they change.
+ * `messages` is public `messages` as the store has it now, read with
+ * `getLive()`, since the store's subscribers may run while public listeners do.
+ */
+export function selectShellState(
+  state: AppState,
+  messages: PublicChatState['messages']
+) {
   return {
     theme: state.view.derivedConfig.themeWithDefaults,
     layout: state.view.derivedConfig.layout,
@@ -227,18 +234,15 @@ export function selectShellState(state: AppState) {
     historyPanelState: state.view.historyPanelState,
     customPanelState: state.view.customPanelState,
     responsePanelState: state.view.responsePanelState,
-    responseHasMessage: Boolean(
-      state.allMessagesByID[
-        state.view.responsePanelState.localMessageItem?.fullMessageID
-      ]
+    responseHasMessage: hasPublicMessage(
+      messages,
+      state.view.responsePanelState.localMessageItem?.fullMessageID
     ),
     iFramePanelState: state.view.iFramePanelState,
     viewSourcePanelState: state.view.viewSourcePanelState,
-    showScreenShareRequest: state.humanAgentState.showScreenShareRequest,
+    showScreenShareRequest: state.view.screenShareRequestOpen,
     isInputReadonly: selectInputIsReadonly(state),
-    isInputDisabled: selectInputIsDisabled(state),
-    isInputFieldVisible: selectInputFieldVisible(state),
-    customInputVisible: selectCustomPromptLineVisible(state),
+    inputFieldVisible: state.view.inputFieldVisible,
     isStopStreamingButtonVisible: selectStopStreamingButtonVisible(state),
     chatWidthBreakpoint: state.view.chatWidthBreakpoint,
     prompt: state.view.prompt,
@@ -515,9 +519,10 @@ export class ShellLifecycle {
       customPanel: handle('custom'),
       responsePanel:
         state.view.responsePanelState.localMessageItem &&
-        state.allMessagesByID[
+        hasPublicMessage(
+          this.viewState.serviceManager.publicStateService.getLive().messages,
           state.view.responsePanelState.localMessageItem.fullMessageID
-        ]
+        )
           ? handle('response')
           : null,
       input: {
@@ -565,13 +570,15 @@ export class ShellLifecycle {
     this.inputHandle = handle;
   }
   private derived(state: AppState) {
+    const saved = state.view.persistedToBrowserStorage;
     return getDerivedState(
       {
         publicConfig: state.config.public,
-        persistedToBrowserStorage: joinPersistedState(
-          state.persistedToBrowserStorage,
-          state.view.persistedToBrowserStorage
-        ),
+        disclaimersAccepted: saved.disclaimersAccepted,
+        isHomeScreenOpen: saved.homeScreenState.isHomeScreenOpen,
+        hasSentNonWelcomeMessage:
+          this.viewState.serviceManager.publicStateService.getLive()
+            .hasSentNonWelcomeMessage,
         // The view's own counter, not the deprecated public field (#2695).
         isHydratingCounter: state.view.isHydratingCounter,
         catastrophicErrorType: state.view.catastrophicErrorType,
@@ -623,7 +630,12 @@ export class ShellLifecycle {
     const { humanAgent } = this.viewState.serviceManager.instance.state.get();
     const agentDisplayState = humanAgentDisplayStateOf(humanAgent);
     const isInputReadonly = selectInputIsReadonly(state);
-    const isInputFieldVisible = selectInputFieldVisible(state);
+    const toHumanAgent = agentDisplayState.isConnectingOrConnected;
+    const isInputFieldVisible = inputFieldVisible(
+      state.view,
+      publicConfig,
+      toHumanAgent
+    );
     const isStopStreamingButtonVisible =
       selectStopStreamingButtonVisible(state);
     const {
@@ -634,7 +646,11 @@ export class ShellLifecycle {
     } = this.derived(state);
     const showLauncher =
       launcher.isOn && state.view.persistedToBrowserStorage.viewState.launcher;
-    const inputIsVisible = selectCustomPromptLineVisible(state);
+    const inputIsVisible = customPromptLineVisible(
+      state.view,
+      publicConfig,
+      toHumanAgent
+    );
     const { customPromptLinePresent } = this.options;
     const customHeaderPresent =
       this.customHeaderPresent ??
@@ -731,7 +747,7 @@ export class ShellLifecycle {
     const inputError = publicConfig.input?.error;
     const inputDisabled = shouldDisableInput(
       isInputReadonly,
-      selectInputIsDisabled(state),
+      inputIsDisabled(publicConfig, toHumanAgent),
       agentDisplayState.disableInput
     );
     const headerConfigOverride =
@@ -767,7 +783,7 @@ export class ShellLifecycle {
         : undefined;
     const nextInputs: PanelViewInputs = {
       prompt: state.view.prompt,
-      showScreenShareRequest: state.humanAgentState.showScreenShareRequest,
+      showScreenShareRequest: state.view.screenShareRequestOpen,
       isHydratingComplete,
       shouldShowHydrationPanel,
       isHomeScreenActive: showHomeScreen,
@@ -775,10 +791,9 @@ export class ShellLifecycle {
       historyPanelState,
       showDisclaimer,
       responsePanelState,
-      responseHasMessage: Boolean(
-        state.allMessagesByID[
-          responsePanelState.localMessageItem?.fullMessageID
-        ]
+      responseHasMessage: hasPublicMessage(
+        serviceManager.publicStateService.getLive().messages,
+        responsePanelState.localMessageItem?.fullMessageID
       ),
       iFramePanelState,
       viewSourcePanelState,

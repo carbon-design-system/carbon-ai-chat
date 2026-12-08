@@ -7,13 +7,6 @@
  *  @license
  */
 
-import actions from '../../sdk/store/actions';
-import {
-  selectInputState,
-  selectIsInputToHumanAgent,
-} from '../../sdk/store/selectors';
-import { createMessageRequestForText } from '../../sdk/utils/messageUtils';
-import { shouldSendSilently } from '../utils/fileAttachments';
 import {
   BusEventType,
   MainWindowCloseReason,
@@ -51,28 +44,12 @@ export class InputCallbacks {
     options?: SendOptions,
     displayContent?: JSONContent
   ) => {
-    const currentState = this.serviceManager.store.getState();
-    const isInputToHumanAgent = selectIsInputToHumanAgent(currentState);
-    const { files, pendingStructuredData } = selectInputState(currentState);
-    if (isInputToHumanAgent) {
-      this.serviceManager.humanAgentService.sendMessageToAgent(
-        text,
-        files,
-        displayContent
-      );
-    } else {
-      const messageRequest = createMessageRequestForText(text, displayContent);
-      this.serviceManager.actions.sendWithCatch(messageRequest, source, {
-        ...options,
-        silent:
-          options?.silent ?? shouldSendSilently(text, pendingStructuredData),
-      });
-    }
-    if (files.length) {
-      this.serviceManager.store.dispatch(
-        actions.clearInputFiles(isInputToHumanAgent)
-      );
-    }
+    this.serviceManager.inputActionsService.sendFromInput(
+      text,
+      source,
+      options,
+      displayContent
+    );
   };
 
   onRestart = async () => {

@@ -29,7 +29,9 @@ import {
   makeConfigStore,
   setupAfterEach,
   setupBeforeEach,
+  withPublicState,
 } from '../../__tests__/helpers/chat';
+import { InputActionsService } from '../../../sdk/services/InputActionsService';
 
 class InputAdapterProvider extends LitElement {
   readonly provider = new ContextProvider(this, {
@@ -65,11 +67,12 @@ async function fixture(
   const store = makeConfigStore({ input });
   prepare?.(store);
   const errorOccurred = vi.fn();
-  const manager = {
+  const manager = withPublicState({
     store,
     intl: createIntl({ locale: 'en', messages: store.getState().languagePack }),
     actions: { errorOccurred },
-  } as unknown as ServiceManager;
+  }) as unknown as ServiceManager;
+  manager.inputActionsService = new InputActionsService(manager);
   const state = new ChatMountState(manager, { width: 800, height: 600 });
   state.connect();
   states.add(state);

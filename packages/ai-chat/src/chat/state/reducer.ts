@@ -711,6 +711,10 @@ function reactToConversation(
         : itemShown(state, action.messageItem, action.message);
     case conversationActions.UPSERT_MESSAGE:
       return reactToUpsert(state, action, after);
+    case conversationActions.HA_SET_SHOW_SCREEN_SHARE_REQUEST:
+      return state.screenShareRequestOpen === action.showRequest
+        ? state
+        : { ...state, screenShareRequestOpen: action.showRequest };
     case conversationActions.HA_SET_IS_CONNECTING:
       // When connecting, clear any unread messages from a previous conversation.
       return action.isConnecting && state.numUnreadMessages !== 0
@@ -734,6 +738,22 @@ function reactToConversation(
 }
 
 /**
+ * Keeps the view's copy of the connect card the agent conversation started
+ * from in step with the conversation's, which the agent service still reads.
+ * It compares with the state after each action, so a copy that went stale for
+ * any reason catches up on the next one.
+ */
+function syncAgentCard(
+  state: ViewPartitionState,
+  after: ConversationState
+): ViewPartitionState {
+  const id = after.humanAgentState.activeLocalMessageID ?? null;
+  return state.activeAgentCardID === id
+    ? state
+    : { ...state, activeAgentCardID: id };
+}
+
+/**
  * The view partition's reducer: its own actions, then its reactions to the
  * conversation action, with the conversation state after that action and,
  * for the per-item flags, the state before it.
@@ -745,9 +765,8 @@ const viewReducer: PartitionReducer<ViewPartitionState, ConversationState> = (
   before
 ) => {
   const own = viewReducers[action.type];
-  const next = reactToConversation(
-    own ? own(state, action) : state,
-    action,
+  const next = syncAgentCard(
+    reactToConversation(own ? own(state, action) : state, action, after),
     after
   );
   const messageItemFlags = reactToItemWrites(
