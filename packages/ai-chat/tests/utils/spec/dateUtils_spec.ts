@@ -11,6 +11,7 @@ import {
   sanitizeDateFormat,
   toUserDateFormat,
   toAssistantDateFormat,
+  isValidTypedDate,
 } from '../../../src/chat/utils/dateUtils';
 
 describe('dateUtils', () => {
@@ -85,6 +86,42 @@ describe('dateUtils', () => {
     it('should handle year boundaries', () => {
       const date = new Date(2023, 11, 31); // December 31, 2023
       expect(toAssistantDateFormat(date)).toBe('2023-12-31');
+    });
+  });
+
+  describe('isValidTypedDate', () => {
+    it.each([
+      ['11/17/2026', 'm/d/Y'],
+      ['1/5/2026', 'm/d/Y'],
+      ['17/11/2026', 'd/m/Y'],
+      ['2026-11-17', 'Y-m-d'],
+      ['02/29/2024', 'm/d/Y'],
+      ['29/02/2024', 'd/m/Y'],
+      [' 11/17/2026 ', 'm/d/Y'],
+    ])('accepts %s for %s', (text, format) => {
+      expect(isValidTypedDate(text, format)).toBe(true);
+    });
+
+    it.each([
+      ['14/40/2025', 'm/d/Y'],
+      ['02/30/2025', 'm/d/Y'],
+      ['02/29/2025', 'm/d/Y'],
+      ['29/02/2025', 'd/m/Y'],
+      ['2025-02-30', 'Y-m-d'],
+      ['77/77/7777', 'm/d/Y'],
+      ['00/10/2025', 'm/d/Y'],
+      ['10/00/2025', 'm/d/Y'],
+      ['test', 'm/d/Y'],
+      ['', 'm/d/Y'],
+      ['11/17', 'm/d/Y'],
+      ['11/17/26', 'm/d/Y'],
+      ['11/17/20266', 'm/d/Y'],
+      ['11/17/2026/1', 'm/d/Y'],
+      ['11-17-2026', 'm/d/Y'],
+      ['1a/17/2026', 'm/d/Y'],
+      ['17/11/2026', 'm/d/Y'],
+    ])('rejects %s for %s', (text, format) => {
+      expect(isValidTypedDate(text, format)).toBe(false);
     });
   });
 });

@@ -18,6 +18,7 @@ import { DATE_PICKER_INPUT_KIND } from '@carbon/web-components/es/components/dat
 import dayjs from 'dayjs';
 import { BaseOptions } from 'flatpickr/dist/types/options';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useAriaAnnouncer } from '../../../hooks/useAriaAnnouncer';
 import { useIntl } from '../../../hooks/useIntl';
 import { useSelector } from '../../../hooks/useSelector';
 import {
@@ -33,6 +34,7 @@ import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem';
 
 import { ENGLISH_US_DATE_FORMAT } from '../../../utils/constants';
 import {
+  isValidTypedDate,
   sanitizeDateFormat,
   toAssistantDateFormat,
   toUserDateFormat,
@@ -74,6 +76,7 @@ function DatePickerComponent(props: DatePickerComponentProps) {
   const { localMessage, disabled, scrollElementIntoView } = props;
   const serviceManager = useServiceManager();
   const { formatMessage } = useIntl();
+  const ariaAnnouncer = useAriaAnnouncer();
   const webChatLocale = useSelector(
     (state: AppState) => state.config.public.locale || 'en'
   );
@@ -90,6 +93,11 @@ function DatePickerComponent(props: DatePickerComponentProps) {
   const [dayjsLocale, setDayjsLocale] = useState<string>();
   const datePickerRef = useRef<any>(null);
   const valueForAssistantRef = useRef<string>(undefined);
+  const [isInvalid, setIsInvalid] = useState(false);
+  // Set while a rejected entry is being handled, so the change event flatpickr fires for the date it rolled the
+  // text into is ignored.
+  const rejectedRef = useRef(false);
+  const lastRejectedTextRef = useRef<string>(undefined);
   // Track elements styled via the dynamic stylesheet so we can drop the
   // rules on unmount and avoid leaking dead selectors.
   const styledElementsRef = useRef<{
@@ -104,6 +112,11 @@ function DatePickerComponent(props: DatePickerComponentProps) {
     }
   );
   const confirmButtonLabel = formatMessage({ id: 'datePicker_confirmDate' });
+  const invalidLabel = formatMessage(
+    { id: 'datePicker_invalidDate' },
+    { format: userDisplayFormat }
+  );
+  const invalidTextID = `${uuidRef.current}-invalid-text`;
   const isDateInfoReady = Boolean(
     flatpickrFormat && userDisplayFormat && flatpickrLocale && dayjsLocale
   );
@@ -145,6 +158,47 @@ function DatePickerComponent(props: DatePickerComponentProps) {
       }
     );
   }, [localMessage, serviceManager, userDisplayValue]);
+
+  /**
+   * Flatpickr rolls typed overflow such as 14/40/2025 into another real date, so the typed text has to be read
+   * before flatpickr parses it. Runs in the capture phase on Enter and on blur.
+   */
+  const checkTypedText = useCallback(
+    (event: Event) => {
+      const input = datePickerRef.current?.querySelector(
+        'cds-date-picker-input'
+      )?.input as HTMLInputElement | undefined;
+      if (!input || event.composedPath()[0] !== input) {
+        return;
+      }
+
+      const text = input.value;
+      if (!text.trim() || isValidTypedDate(text, flatpickrFormat)) {
+        lastRejectedTextRef.current = undefined;
+        setIsInvalid(false);
+        return;
+      }
+
+      rejectedRef.current = true;
+      valueForAssistantRef.current = undefined;
+      setUserDisplayValue(undefined);
+      setIsInvalid(true);
+      if (lastRejectedTextRef.current !== text) {
+        lastRejectedTextRef.current = text;
+        ariaAnnouncer({
+          messageID: 'datePicker_invalidDate',
+          messageValues: { format: userDisplayFormat },
+          assertive: true,
+        });
+      }
+      // Once flatpickr finishes, put back what the user typed so the field matches the error.
+      setTimeout(() => {
+        rejectedRef.current = false;
+        input.value = text;
+      }, 0);
+    },
+    [ariaAnnouncer, flatpickrFormat, userDisplayFormat]
+  );
 
   const handleOpen = useCallback(() => {
     setIsCalendarOpen(true);
@@ -204,6 +258,55 @@ function DatePickerComponent(props: DatePickerComponentProps) {
     };
   }, []);
 
+  useEffect(() => {
+    const picker = datePickerRef.current as HTMLElement | null;
+    if (!picker) {
+      return undefined;
+    }
+    const onKeydown = (event: Event) => {
+      if ((event as KeyboardEvent).key === 'Enter') {
+        checkTypedText(event);
+      }
+    };
+    picker.addEventListener('keydown', onKeydown, true);
+    picker.addEventListener('blur', checkTypedText, true);
+    return () => {
+      picker.removeEventListener('keydown', onKeydown, true);
+      picker.removeEventListener('blur', checkTypedText, true);
+    };
+  }, [isDateInfoReady, checkTypedText]);
+
+  // Carbon renders the error text without tying it to the input, so do that here.
+  useEffect(() => {
+    const pickerInput = datePickerRef.current?.querySelector(
+      'cds-date-picker-input'
+    );
+    if (!pickerInput) {
+      return undefined;
+    }
+    let cancelled = false;
+    pickerInput.updateComplete.then(() => {
+      const input = pickerInput.input as HTMLInputElement | undefined;
+      const requirement = pickerInput.shadowRoot?.querySelector(
+        '.cds--form-requirement'
+      );
+      if (cancelled || !input) {
+        return;
+      }
+      if (isInvalid && requirement) {
+        requirement.id = invalidTextID;
+        input.setAttribute('aria-invalid', 'true');
+        input.setAttribute('aria-describedby', invalidTextID);
+      } else {
+        input.removeAttribute('aria-invalid');
+        input.removeAttribute('aria-describedby');
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isInvalid, isDateInfoReady, invalidTextID]);
+
   useOnMount(() => {
     const localeFromMessage = webChatLocale;
     const { originalUserText } = localMessage.ui_state;
@@ -242,6 +345,9 @@ function DatePickerComponent(props: DatePickerComponentProps) {
           onFocus={handleOpen}
           onClick={handleOpen}
           onChange={(e: CustomEvent) => {
+            if (rejectedRef.current) {
+              return;
+            }
             const dates = e.detail.selectedDates;
             if (dates.length) {
               const date = dates[0];
@@ -250,11 +356,19 @@ function DatePickerComponent(props: DatePickerComponentProps) {
               // Use the date object to get a date string in the expected format.
               setUserDisplayValue(toUserDateFormat(date, userDisplayFormat));
               setIsCalendarOpen(false);
+              lastRejectedTextRef.current = undefined;
+              setIsInvalid(false);
+            } else {
+              // The field was cleared, so there is no date to confirm.
+              valueForAssistantRef.current = undefined;
+              setUserDisplayValue(undefined);
             }
           }}>
           <DatePickerInput
             id={uuidRef.current}
             disabled={disabled}
+            invalid={isInvalid}
+            invalidText={invalidLabel}
             kind={DATE_PICKER_INPUT_KIND.SINGLE}
             label-text={inputLabel}
             placeholder={userDisplayFormat}
