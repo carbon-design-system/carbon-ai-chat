@@ -28,11 +28,11 @@ import type { MessageState, UpsertMessageUpdater } from './MessagingConfig';
 export interface ChatSDKInstanceMessaging {
   /**
    * Sends a message to the assistant. Fires `pre:send` and then `send` on the event bus, then
-   * calls {@link ChatSDKConfigMessaging.customSendMessage}. Messages sent while another turn runs
+   * calls {@link PublicConfigMessaging.customSendMessage}. Messages sent while another turn runs
    * wait in a queue and go out in order.
    *
    * In the prebuilt chat, sends during a human agent conversation still call
-   * {@link ChatSDKConfigMessaging.customSendMessage}. Only what the user types in the chat's input
+   * {@link PublicConfigMessaging.customSendMessage}. Only what the user types in the chat's input
    * reaches the service desk.
    *
    * If a send starts loading the prebuilt chat, that send and sends queued behind it during loading
@@ -49,7 +49,7 @@ export interface ChatSDKInstanceMessaging {
    *
    * **When the promise rejects:**
    * - When `customSendMessage` throws or rejects, the turn times out
-   *   ({@link ChatSDKConfigMessaging.messageTimeoutSecs}), or you mark the turn failed with
+   *   ({@link PublicConfigMessaging.messageTimeoutSecs}), or you mark the turn failed with
    *   {@link ChatSDKInstanceMessaging.failTurn} before `customSendMessage` resolves. The
    *   conversation's `status` becomes `'error'`.
    * - In the prebuilt chat, when a `pre:send` or `send` handler throws. The promise rejects with
@@ -153,7 +153,7 @@ export interface ChatSDKInstanceMessaging {
    * inline error. A turn with no response marks the sent message as failed, as a failed send does.
    * Screen readers hear the same announcement as for a send that fails.
    *
-   * It doesn't call {@link ChatSDKConfig.onError}, because you made the call. Calling it again on
+   * It doesn't call {@link PublicConfig.onError}, because you made the call. Calling it again on
    * the failed turn replaces `state.get().error` without announcing again. The next send, a restart,
    * or {@link ChatSDKInstanceMessaging.clearError} clears the error.
    *
@@ -198,8 +198,8 @@ export interface ChatSDKInstanceMessaging {
 
   /**
    * Attaches a file to the next message, through the same steps the prebuilt input uses. It checks
-   * {@link ChatSDKUploadConfig.accept}, `maxFileSizeBytes`, and `maxFiles`, then calls your
-   * {@link ChatSDKUploadConfig.onFileUpload}. The prebuilt chat's `upload.isOn` setting doesn't
+   * {@link UploadConfig.accept}, `maxFileSizeBytes`, and `maxFiles`, then calls your
+   * {@link UploadConfig.onFileUpload}. The prebuilt chat's `upload.isOn` setting doesn't
    * gate it. During a human agent conversation, it checks the service desk's limits instead and
    * hands the file to the desk, which receives it with the next message.
    *

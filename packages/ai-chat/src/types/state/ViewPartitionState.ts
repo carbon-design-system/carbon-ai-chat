@@ -48,7 +48,7 @@ interface ChatPrompt {
 
 /**
  * The view's flags for one drawn message item. The item is named by its
- * public ID (`ChatSDKMessageItem.id`), which stays the same when the chat
+ * public ID (`MessageItem.id`), which stays the same when the chat
  * rebuilds the item's local copy.
  */
 interface MessageItemViewFlags {
