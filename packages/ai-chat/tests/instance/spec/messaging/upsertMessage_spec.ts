@@ -832,7 +832,7 @@ describe('ChatInstance.messaging.upsertMessage', () => {
             terminal,
             () => response
           );
-          await serviceManager.messageService.cancelCurrentMessageRequest();
+          await serviceManager.messageCoordinator.cancelCurrentMessageRequest();
           await sent;
 
           const messages = instance.getState().messages;
@@ -884,7 +884,7 @@ describe('ChatInstance.messaging.upsertMessage', () => {
 
         try {
           await sendReady;
-          await serviceManager.messageService.cancelCurrentMessageRequest();
+          await serviceManager.messageCoordinator.cancelCurrentMessageRequest();
           await sent;
 
           const responses = instance
