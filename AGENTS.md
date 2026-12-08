@@ -13,6 +13,7 @@ A few things hold everywhere, regardless of what you touch:
 - **Lint, format, and test through the npm scripts**, never the underlying binary. `npx prettier`, bare `eslint`, and `stylelint` drop the scripts' ignore globs and reformat generated output → [commands.md](references/commands.md).
 - **UI changes meet WCAG 2.1 AA** → [accessibility.md](references/accessibility.md) (checklist, live-region patterns, announcer utilities). With browser automation available, also check the change visually.
 - **Use sub-agents, when available, for independent reviews and parallel discovery.** A sub-agent sees none of this conversation, so its brief carries the goal, the constraints, and any approval it relies on, such as a build the user allowed. Do small lookups yourself.
+- **When a prompt makes you the manager of a sub-agent run, only launch sub-agents and relay their reports.** Code, git, builds, checks, reviews, and the final report are sub-agent work. Ask them to report in batches, failures right away, and to hand back an exact resume point, so your context lasts the run.
 
 ## Repository layout
 
