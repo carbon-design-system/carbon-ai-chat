@@ -12,7 +12,7 @@
 // module directly, because `AppState` below reaches view code.
 
 export type { AppStateMessages } from './ChatMessagesState';
-export type { InputState, PendingUpload } from './InputState';
+export type { InputState, TrackedUpload } from './InputState';
 export type { HumanAgentDisplayState } from './HumanAgentState';
 export type { PersistedState } from './PersistedState'; // public — @category Instance
 export { ChatWidthBreakpoint } from './ChatWidthBreakpoint'; // enum (runtime value)
