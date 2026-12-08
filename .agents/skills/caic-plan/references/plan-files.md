@@ -15,6 +15,8 @@ Per-step files open with a "Read first: PLAN.md" pointer and declare their depen
 
 A single-step plan can live entirely in `PLAN.md`; create per-step files only when there's more than one step.
 
+Drafts exist only in the checkout that wrote them. When another worktree or session executes the plan, give it the folder's absolute path, or copy the folder into that worktree's `.github/plan-drafts/` and say which copy is current. [worktrees.md](../../../../references/worktrees.md#clean-up) covers saving drafts before you remove a worktree.
+
 ## What goes in `PLAN.md`
 
 The overview, and the output of the shaping phase. Read once at the start of execution; referenced back to as needed.
@@ -26,21 +28,22 @@ The overview, and the output of the shaping phase. Read once at the start of exe
 - **Per-step breakdown** — a table of step, file, scope, dependencies, and status. Estimate each step's counted size against the [reviewability bands](../../../../references/pr-reviewability.md), and split dependent steps along that policy's boundaries. For a stack, keep one To be diagram of its end state in the format [diagrams.md](../../caic-pr/references/diagrams.md) defines, with no `THIS PR` marks or status labels; each PR copies it and marks its own nodes.
 - **Cross-cutting concerns** — anything that affects multiple steps (telemetry, deprecation timeline, release notes, peer-dep constraints, migration path).
 - **Out of scope** — explicit list of things this plan does _not_ address, so reviewers and executors don't expand scope mid-flight.
-- **Scope, files touched, acceptance criteria, implementation steps, gate, and risk** — in a single-step plan only, which has no step file to hold them. Same rules as a step file below, criteria before implementation steps.
+- **Scope, files touched, acceptance criteria, implementation steps, gate, stop and report, and risk** — in a single-step plan only, which has no step file to hold them. Same rules as a step file below, criteria before implementation steps.
 
 ## What goes in `PLAN-{N}-{title}.md`
 
 The execution detail for one step, on the work fork only — a plan producing issues has none of these. Written so an agent loading cold can implement without re-deriving the design.
 
-When evidence disproves a criterion, record the correction and its reason. Preserve the agreed outcome; ask only if the change alters an approved requirement or unresolved design choice. If Done when must change, update the shaping plan and affected steps. For an issue-owned outcome, use the [amendment route](../../caic-issue/SKILL.md#amending-an-outcome) rather than silently changing its meaning locally.
+When evidence disproves a criterion, the plan's author records the correction and its reason. An executor that didn't write the plan stops and reports instead, unless the user authorized it to amend criteria. Preserve the agreed outcome; ask only if the change alters an approved requirement or unresolved design choice. If Done when must change, update the shaping plan and affected steps. For an issue-owned outcome, use the [amendment route](../../caic-issue/SKILL.md#amending-an-outcome) rather than silently changing its meaning locally.
 
 - **Read-first / depends-on header** — pointer to `PLAN.md` plus any earlier steps that must merge first.
 - **Scope** — one paragraph: what this step does and what it explicitly does not. Resist the urge to repeat `PLAN.md` context here.
 - **Files touched** — concrete paths the executor will create, edit, or delete. For significant new code, identify a nearby precedent and what can be reused. Estimate size when it helps assess scope; a ratio alone does not require extraction or splitting.
 - **Acceptance criteria** — an observable outcome and its proof, defined before the implementation steps. Follow [Acceptance criteria](writing-plans-well.md#acceptance-criteria). Name relevant regression cases and existing tests that protect unchanged behavior. Add no-op or failure cases when they affect this change. For prose, prove what a reader can do after loading it; checking that a string exists is insufficient.
-- **Implementation steps** — ordered list. Each step short enough that a reasonable executor can complete it without further design questions. Cite file paths and line numbers for any claim about existing code.
+- **Implementation steps** — ordered list. Each step short enough that a reasonable executor can complete it without further design questions. Cite file paths and line numbers for any claim about existing code. When the step adds state, a listener, a timer, a subscription, or a cache, name the module that owns it, where it's released, and what happens if it fires twice or after release. When a locally reasonable choice would break a decision, rule it out at that step and cite the decision: "Don't add a custom compare function (D3)."
 - **Gate** — the commands that must exit 0 for the areas this step touches, from [definition-of-done.md](../../../../references/definition-of-done.md), plus any manual check (browser smoke, type-check, build). Looked up rather than authored, which is why it is its own section and not the last acceptance box — buried in a checklist it becomes the item nobody reads.
-- **Risk / open questions** — anything you're not sure about; flag uncertainty rather than burying it. A question that changes what the step builds has to close before the step is handed off. Carry forward only the ones the executor can hit and route around.
+- **Stop and report:** when the executor stops and reports instead of improvising. Always include: a cited fact is wrong in a way that changes the approach, a criterion, or a decision (a moved line number isn't one: find the code by name, note it, and continue); a criterion can't pass without weakening its proof; the fix needs a source file outside Files touched or a change to a decision. Add the step's own, such as "if the store emits before mount, stop: D2 assumed it doesn't."
+- **Risk / open questions** — anything you're not sure about; flag uncertainty rather than burying it. A question that changes what the step builds has to close before the step is handed off. Carry forward only the ones the executor can hit, and say how to route around each one or list it under Stop and report.
 
 ## Tracking a plan across sessions
 

@@ -57,7 +57,7 @@ A criterion traces to an issue outcome, or to the plan's own Done when when ther
 
 Shape `PLAN.md` first: outcomes, decisions, boundaries, and dependencies. On the **plan → issues** fork, stop at the reviewed shaping plan and requested issue drafts. Child issues carry outcomes; their implementers choose proofs.
 
-On the **plan → work** fork, add implementation detail once the step boundaries are stable. A single step stays in `PLAN.md`; multiple steps use `PLAN-{N}-{slug}.md`. Stop when an executor can proceed without an unresolved design choice and can verify the result.
+On the **plan → work** fork, add implementation detail once the step boundaries are stable. A single step stays in `PLAN.md`; multiple steps use `PLAN-{N}-{slug}.md`. Stop when an executor can proceed without an unresolved design choice, can verify the result, and knows when to stop and report. [Ready for a cold executor](references/writing-plans-well.md#ready-for-a-cold-executor) is the check.
 
 ## What goes in `PLAN.md`
 
@@ -75,7 +75,7 @@ For detailed criteria or wording questions, read [writing-plans-well.md](referen
 
 ## Review before executing
 
-Review a drafted or revised plan with fresh eyes using [plan-review.md](references/plan-review.md). Use a sub-agent when available; ask it for findings, then incorporate verified corrections as the author. A feedback-only review of someone else's plan ends with findings.
+Review a drafted or revised plan with fresh eyes using [plan-review.md](references/plan-review.md). Use a sub-agent when available, and give it the plan files and the request, not the planning conversation. Ask it for findings, then incorporate verified corrections as the author. A feedback-only review of someone else's plan ends with findings.
 
 Hand back the plan link, material decisions, remaining blockers, and review evidence. Continue implementation only when the user's request authorizes it. Preserve drafts unless cleanup is requested.
 
@@ -85,6 +85,6 @@ Hand back the plan link, material decisions, remaining blockers, and review evid
 - [plan-files.md](references/plan-files.md) — when creating plan files, tracking a plan across sessions, or preserving its decisions after execution
 - [api-contract.md](references/api-contract.md) — when material public behavior remains undecided
 - [plan-review.md](references/plan-review.md) — when reviewing a plan
-- [writing-plans-well.md](references/writing-plans-well.md) — when refining criteria or plan prose
+- [writing-plans-well.md](references/writing-plans-well.md) — when refining criteria or plan prose, and before handing a plan to an executor
 
 Task input from the user, if any: $ARGUMENTS
