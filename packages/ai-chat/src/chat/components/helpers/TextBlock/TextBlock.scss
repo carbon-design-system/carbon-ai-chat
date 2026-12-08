@@ -14,10 +14,6 @@
   display: flex;
   color: theme.$text-primary;
   min-block-size: initial;
-
-  &--tile {
-    padding: layout.$spacing-05;
-  }
 }
 
 // Title styling
@@ -37,18 +33,6 @@
 
   &-margin {
     margin-block-start: layout.$spacing-02;
-  }
-}
-
-// URL styling
-.cds-aichat--text-block__url {
-  @include type.type-style('caption-01');
-
-  color: theme.$link-primary;
-  min-block-size: unset;
-
-  &-margin {
-    margin-block-start: layout.$spacing-05;
   }
 }
 

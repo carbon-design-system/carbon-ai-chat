@@ -1,3 +1,5 @@
+// @vitest-environment jsdom
+// happy-dom 21 does not retarget event.target out of shadow roots, which the chat's React handlers need; Carbon's card and button render their controls in shadow roots.
 /*
  *  Copyright IBM Corp. 2026
  *
@@ -29,8 +31,8 @@ import {
 const FRAME_TITLE = 'Owned frame';
 const FRAME_SOURCE = 'https://example.com/owned-embed';
 const FRAME_HOST = new URL(FRAME_SOURCE).host;
-/** The preview card's name: its title, the source's host, then the source. */
-const CARD_NAME = `${FRAME_TITLE}example.com${FRAME_SOURCE}`;
+/** The preview card's name: its title, then the source's host. */
+const CARD_NAME = `${FRAME_TITLE} ${FRAME_HOST}`;
 const LOADED = 'Owned frame loaded notice';
 const UNAVAILABLE = 'Owned frame unavailable notice';
 

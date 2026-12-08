@@ -169,12 +169,17 @@ function highlighted() {
   return screen.getByTestId('markdown').textContent;
 }
 
-// Role queries skip the slides the carousel makes inert, so find the card's
-// button by the label it's named with.
+// Role queries skip the slides the carousel makes inert, and Carbon's card
+// renders its button in its shadow root, so find the clickable card by the
+// label it's given.
 function cardButton(title: string) {
-  return document.querySelector<HTMLButtonElement>(
-    `button[aria-label="${title}"]`
+  return document.querySelector<HTMLElement>(
+    `cds-card[clickable][aria-label="${title}"]`
   );
+}
+
+function linkCard() {
+  return screen.getByText('Link source').closest<HTMLElement>('cds-card');
 }
 
 function clickNext(carousel: HTMLElement) {
@@ -231,9 +236,7 @@ afterEach(() => {
 
 it('focus and click select interactive cards', async () => {
   await openSources();
-  const link = screen.getByText('Link source').closest('a');
-  // jsdom can't navigate, so keep the click from trying.
-  link.addEventListener('click', (event) => event.preventDefault());
+  const link = linkCard();
   const expandable = cardButton('Result source');
   expect(highlighted()).toBe(LINK_SELECTED);
 
@@ -247,17 +250,39 @@ it('focus and click select interactive cards', async () => {
   expect(highlighted()).toBe(LINK_SELECTED);
 });
 
+it('link card is a Carbon href card', async () => {
+  await openSources();
+  const link = linkCard();
+  expect(link).toHaveAttribute('href', 'https://www.example.com/page');
+  expect(link).toHaveAttribute('target', '_blank');
+  expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  expect(link).not.toHaveAttribute('clickable');
+});
+
+it('expandable card is a Carbon clickable card with its title as aria-label', async () => {
+  await openSources();
+  const expandable = cardButton('Result source');
+  expect(expandable).not.toBeNull();
+  expect(expandable).not.toHaveAttribute('href');
+
+  fireEvent.click(expandable);
+  expect(mockDispatch).toHaveBeenCalledWith(
+    actions.setViewSourcePanelIsOpen(true, citations[1], searchResults[0])
+  );
+});
+
 it('plain card is not interactive', async () => {
   await openSources();
   const title = screen.getByText('Plain source');
+  const card = title.closest('cds-card');
   expect(title.closest('a, button')).toBeNull();
+  expect(card).not.toHaveAttribute('href');
+  expect(card).not.toHaveAttribute('clickable');
   expect(
-    title
-      .closest('cds-aichat-card')
-      .querySelector('.cds-aichat--citation-card-footer')
+    card.querySelector('.cds-aichat--citation-card-footer')
   ).toBeEmptyDOMElement();
 
-  fireEvent.focus(title.closest('cds-aichat-card'));
+  fireEvent.focus(card);
   fireEvent.click(title);
   expect(highlighted()).toBe(LINK_SELECTED);
   expect(mockDispatch).not.toHaveBeenCalled();

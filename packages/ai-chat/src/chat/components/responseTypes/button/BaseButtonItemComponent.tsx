@@ -176,7 +176,6 @@ function BaseButtonItemComponent({
         renderIcon={renderIcon}
         onClick={onClick}
         disabled={disabled}
-        selected={selected}
         isLink={Boolean(url)}
       />
     );

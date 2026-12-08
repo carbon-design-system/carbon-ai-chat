@@ -100,9 +100,7 @@ async function openTarget(
       source: 'https://example.com/embed',
       title: 'Contract frame',
     });
-    await click(
-      byRole('button', 'Contract frameexample.comhttps://example.com/embed')
-    );
+    await click(byRole('button', 'Contract frame example.com'));
   } else if (target === 'view source panel') {
     await addItem(instance, {
       response_type: MessageResponseTypes.CONVERSATIONAL_SEARCH,
@@ -119,7 +117,13 @@ async function openTarget(
       ],
     });
     await click(byRole('button', 'Contract sources'));
-    await click(await waitFor(() => byRole('button', 'Contract source')));
+    // Carbon's clickable card doesn't pass its aria-label to its button yet,
+    // so the card's text names it.
+    await click(
+      await waitFor(() =>
+        byRole('button', 'Contract sourceContract excerptView source')
+      )
+    );
   } else {
     await addItem(instance, {
       response_type: MessageResponseTypes.BUTTON,

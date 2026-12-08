@@ -7,7 +7,6 @@
  *  @license
  */
 
-import Card from '@carbon/ai-chat-components/es/react/card.js';
 import cx from 'classnames';
 import React, { useCallback, useEffect, useState } from 'react';
 import VisuallyHidden from '../../../components/helpers/VisuallyHidden/VisuallyHidden';
@@ -16,7 +15,13 @@ import { getURLHostName } from '../../../../sdk/utils/browserUtils';
 import { RESPONSE_TYPE_TIMEOUT_MS } from '../../../../sdk/utils/constants';
 import InlineError from '@carbon/ai-chat-components/es/react/inline-error.js';
 import { MarkdownWithDefaults } from '../../../components/helpers/MarkdownWithDefaults/MarkdownWithDefaults';
-import { TextBlock } from '../../../components/helpers/TextBlock/TextBlock';
+import {
+  Card,
+  CardBody,
+  CardHeader,
+  CardMedia,
+  CardTitle,
+} from '../../../components/carbon/Card';
 
 interface ClickableImageProps {
   /**
@@ -33,11 +38,6 @@ interface ClickableImageProps {
    * Indicates if the component should be in the disabled state.
    */
   disabled?: boolean;
-
-  /**
-   * Whether this button is the selected choice.
-   */
-  selected?: boolean;
 
   /**
    * The callback function to fire when the component is clicked.
@@ -113,15 +113,13 @@ function Image(props: ImageProps) {
     buttonAltText,
     isLink,
     disabled,
-    selected,
     onClick,
+    altText,
     target,
     rel = 'noopener noreferrer',
   } = props;
   const [isLoaded, setIsLoaded] = useState(false);
   const [isError, setIsError] = useState(false);
-
-  const hasText = Boolean(title || description || displayURL);
 
   const Icon = renderIcon;
 
@@ -145,79 +143,86 @@ function Image(props: ImageProps) {
     );
   }
 
-  const baseImageCard = (
+  const isClickable = !isLink && Boolean(onClick);
+  const showTitle = Boolean(title) && !hideIconAndTitle;
+  const urlHostName = displayURL && getURLHostName(displayURL);
+  // A clickable card draws its icon in Carbon's clickable footer instead.
+  const icon = Icon && (
+    <Icon
+      slot={isClickable ? 'footer-icon' : undefined}
+      aria-hidden="true"
+      className={cx(
+        'cds-aichat--image__icon',
+        'cds-aichat--direction-has-reversible-svg',
+        {
+          'cds-aichat--image__icon--link': displayURL,
+        }
+      )}
+    />
+  );
+  const inlineIcon = isClickable ? null : icon;
+
+  let text: React.ReactNode = null;
+  if (showTitle) {
+    text = (
+      <CardHeader>
+        <CardTitle
+          description={description}
+          title-truncate="2"
+          description-truncate="3">
+          {title}
+          {(urlHostName || inlineIcon) && (
+            <span slot="title-end" className="cds-aichat--image__title-end">
+              {urlHostName}
+              {inlineIcon}
+            </span>
+          )}
+        </CardTitle>
+      </CardHeader>
+    );
+  } else if (description || urlHostName || inlineIcon) {
+    text = (
+      <CardBody>
+        {description && <div>{description}</div>}
+        {(urlHostName || inlineIcon) && (
+          <div className="cds-aichat--image__title-end">
+            {urlHostName}
+            {inlineIcon}
+          </div>
+        )}
+      </CardBody>
+    );
+  }
+
+  // Carbon's card renders the link or button itself, so the card's text names it.
+  return (
     <Card
       className={cx('cds-aichat--image', {
-        'cds-aichat--image__text-and-icon': hasText && Boolean(renderIcon),
-        'cds-aichat--image__icon-only':
-          !hideIconAndTitle && !title && !description && Boolean(renderIcon),
-      })}>
-      <div slot="media" className="cds-aichat--image__image-wrapper">
-        <ImageOnly
-          {...props}
-          setIsError={setIsError}
-          setIsLoaded={setIsLoaded}
-          isError={isError}
-          isLoaded={isLoaded}
-        />
-      </div>
-      <div slot="body">
-        {hasText && (
-          <TextBlock
-            isInTile
-            title={title}
-            description={description}
-            displayURL={displayURL}
-            urlHostName={displayURL && getURLHostName(displayURL)}
-            hideTitle={hideIconAndTitle}
+        'cds-aichat--clickable-image': isLink || isClickable,
+      })}
+      href={isLink ? displayURL : undefined}
+      target={isLink ? target : undefined}
+      rel={isLink ? rel : undefined}
+      clickable={isClickable}
+      disabled={isClickable && disabled}
+      aria-label={isClickable ? title || altText || description : undefined}
+      onClick={onClick}>
+      <CardMedia>
+        <div className="cds-aichat--image__image-wrapper">
+          <ImageOnly
+            {...props}
+            setIsError={setIsError}
+            setIsLoaded={setIsLoaded}
+            isError={isError}
+            isLoaded={isLoaded}
           />
-        )}
-        {Boolean(Icon) && (
-          <Icon
-            className={cx(
-              'cds-aichat--image__icon',
-              'cds-aichat--direction-has-reversible-svg',
-              {
-                'cds-aichat--image__icon--link': displayURL,
-              }
-            )}
-          />
-        )}
-      </div>
+        </div>
+      </CardMedia>
+      {text}
+      {isClickable && icon}
+      {buttonAltText && <VisuallyHidden>{buttonAltText}</VisuallyHidden>}
     </Card>
   );
-
-  if (isLink) {
-    return (
-      <a
-        className="cds-aichat--clickable-image"
-        href={displayURL}
-        rel={rel}
-        target={target}
-        onClick={onClick}>
-        {baseImageCard}
-        {buttonAltText && <VisuallyHidden>{buttonAltText}</VisuallyHidden>}
-      </a>
-    );
-  }
-
-  if (onClick) {
-    return (
-      <button
-        aria-pressed={selected}
-        className={cx('cds-aichat--clickable-image', {
-          'cds-aichat--button-item--selected': selected,
-        })}
-        type="button"
-        onClick={onClick}
-        disabled={disabled}>
-        {baseImageCard}
-        {buttonAltText && <VisuallyHidden>{buttonAltText}</VisuallyHidden>}
-      </button>
-    );
-  }
-
-  return baseImageCard;
 }
 
 interface ImageOnlyProps extends Partial<ImageProps> {

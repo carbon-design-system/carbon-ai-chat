@@ -7,7 +7,6 @@
  *  @license
  */
 
-import Card from '@carbon/ai-chat-components/es/react/card.js';
 import React, { useState } from 'react';
 
 import { useServiceManager } from '../../../../hooks/useServiceManager';
@@ -20,7 +19,7 @@ import {
   CitationType,
 } from './CitationCardContent';
 
-import { CitationClickableCard } from './CitationClickableCard';
+import { Card, CardBody } from '../../../../components/carbon/Card';
 
 import { viewActions } from '../../../../state';
 
@@ -56,38 +55,35 @@ function ExpandToPanelCard({
     );
   }
 
-  function renderTile(className?: string) {
-    return (
-      <Card className={className}>
-        <div slot="body">
-          <CitationCardContent
-            citation={citation}
-            type={CitationType.EXPAND_IF_NEEDED}
-            setIsExpandable={setIsExpandable}
-            isExpandable={isExpandable}
-          />
-        </div>
-      </Card>
-    );
-  }
-
   if (!citation) {
     return null;
   }
 
-  if (isExpandable) {
-    return (
-      <CitationClickableCard
-        className={className}
-        title={title}
-        onClick={onViewSourcePanelButtonClick}
-        onSelectCitation={onSelectCitation}>
-        {renderTile()}
-      </CitationClickableCard>
-    );
-  }
-
-  return renderTile(className);
+  // Carbon's clickable card renders the button. It's named by the card's text.
+  return (
+    <Card
+      className={className}
+      clickable={isExpandable}
+      aria-label={isExpandable ? title || citation.text : undefined}
+      onClick={
+        isExpandable
+          ? () => {
+              onViewSourcePanelButtonClick();
+              onSelectCitation?.();
+            }
+          : undefined
+      }
+      onFocus={isExpandable ? onSelectCitation : undefined}>
+      <CardBody>
+        <CitationCardContent
+          citation={citation}
+          type={CitationType.EXPAND_IF_NEEDED}
+          setIsExpandable={setIsExpandable}
+          isExpandable={isExpandable}
+        />
+      </CardBody>
+    </Card>
+  );
 }
 
 export { ExpandToPanelCard };

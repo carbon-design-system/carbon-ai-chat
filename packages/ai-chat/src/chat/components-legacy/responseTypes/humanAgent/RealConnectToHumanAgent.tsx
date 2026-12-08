@@ -12,8 +12,14 @@ import Headset16 from '@carbon/icons/es/headset/16.js';
 import HelpDesk16 from '@carbon/icons/es/help-desk/16.js';
 import Logout16 from '@carbon/icons/es/logout/16.js';
 import { carbonIconToReact } from '../../../utils/carbonIcon';
-import Card from '@carbon/ai-chat-components/es/react/card.js';
 import Button from '../../../components/carbon/Button';
+import {
+  Card,
+  CardBody,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '../../../components/carbon/Card';
 import React, { ReactNode, useEffect, useRef, useState } from 'react';
 
 import { HasServiceManager } from '../../../hocs/withServiceManager';
@@ -284,32 +290,27 @@ function RealConnectToHumanAgent(props: RealConnectToHumanAgentProps) {
   }
 
   return (
-    <Card isFlush className="cds-aichat--connect-to-human-agent">
-      <div
-        slot="body"
-        className="cds-aichat--body-message-components__message-wrapper">
-        <div className="cds-aichat--connect-to-human-agent__title">
-          <span>{languagePack.agent_chatTitle}</span>
-        </div>
-        <div className="cds-aichat--connect-to-human-agent__text">
-          {messageToUser}
-        </div>
+    <Card className="cds-aichat--connect-to-human-agent">
+      <CardHeader>
+        <CardTitle>{languagePack.agent_chatTitle}</CardTitle>
+      </CardHeader>
+      <CardBody>
+        <div>{messageToUser}</div>
         {!showDisabled && isSuspended && (
           <div className="cds-aichat--connect-to-human-agent__suspended-warning">
             {languagePack.agent_suspendedWarning}
           </div>
         )}
-      </div>
-      <div slot="footer" className="cds-aichat--footer-button-components">
-        <Button
-          className="cds-aichat--connect-to-human-agent__request-button cds-aichat--button-item"
-          size="md"
-          disabled={showDisabled}
-          onClick={doStartChat}>
-          <ButtonIcon slot="icon" />
+      </CardBody>
+      <CardFooter>
+        <Button size="md" disabled={showDisabled} onClick={doStartChat}>
+          <ButtonIcon
+            slot="icon"
+            className="cds-aichat--direction-has-reversible-svg"
+          />
           {buttonText}
         </Button>
-      </div>
+      </CardFooter>
     </Card>
   );
 }

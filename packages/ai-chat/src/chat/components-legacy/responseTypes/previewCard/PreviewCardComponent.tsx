@@ -7,8 +7,7 @@
  *  @license
  */
 
-import React, { useCallback, useMemo } from 'react';
-import { Card, CardFooter } from '@carbon/ai-chat-components/es/react/card.js';
+import React, { useCallback } from 'react';
 
 import Maximize16 from '@carbon/icons/es/maximize/16.js';
 import View16 from '@carbon/icons/es/view/16.js';
@@ -16,6 +15,15 @@ import {
   BUTTON_KIND,
   BUTTON_SIZE,
 } from '@carbon/web-components/es/components/button/defs.js';
+
+import Button from '../../../components/carbon/Button';
+import {
+  Card,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '../../../components/carbon/Card';
+import { carbonIconToReact } from '../../../utils/carbonIcon';
 
 import { useServiceManager } from '../../../hooks/useServiceManager';
 
@@ -41,6 +49,9 @@ import {
 } from '../../../services/CustomPanelInstance';
 import { chatStore } from '../../../services/attachChatView';
 import { consoleError } from '../../../../sdk/utils/miscUtils';
+
+const Maximize = carbonIconToReact(Maximize16);
+const View = carbonIconToReact(View16);
 
 interface PreviewCardComponentProps {
   localMessageItem: LocalMessageItem;
@@ -114,34 +125,25 @@ function PreviewCardComponent(props: PreviewCardComponentProps) {
     panel,
   ]);
 
-  const footerActions = useMemo(
-    () => [
-      {
-        icon: isViewing ? View16 : Maximize16,
-        id: 'docs',
-        kind: BUTTON_KIND.GHOST,
-        label: isViewing ? viewingLabel : viewDetailsLabel,
-        payload: { test: 'value' },
-        isViewing,
-      },
-    ],
-    [isViewing, viewingLabel, viewDetailsLabel]
-  );
+  const ButtonIcon = isViewing ? View : Maximize;
 
   return (
-    <Card
-      data-rounded
-      isFlush
-      className="cds-aichat-preview-card cds-aichat-preview-card__sm">
-      <div slot="body">
-        <h5 className="cds-aichat-preview-card--title">{title}</h5>
-        <p className="cds-aichat-preview-card--subtitle">{subtitle}</p>
-      </div>
-      <CardFooter
-        actions={footerActions}
-        onFooterAction={handleClick}
-        size={BUTTON_SIZE.MEDIUM}
-      />
+    <Card className="cds-aichat-preview-card cds-aichat-preview-card__sm">
+      <CardHeader>
+        <CardTitle description={subtitle}>
+          <h5 className="cds-aichat-preview-card--title">{title}</h5>
+        </CardTitle>
+      </CardHeader>
+      <CardFooter>
+        <Button
+          kind={BUTTON_KIND.GHOST}
+          size={BUTTON_SIZE.MEDIUM}
+          disabled={isViewing}
+          onClick={handleClick}>
+          <ButtonIcon slot="icon" />
+          {isViewing ? viewingLabel : viewDetailsLabel}
+        </Button>
+      </CardFooter>
     </Card>
   );
 }
