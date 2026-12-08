@@ -24,10 +24,14 @@ import {
 } from '../../../aiChatEntry';
 import {
   advance,
+  allByRole,
+  byRole,
   byTestId,
+  click,
   contractChat,
   contractSetup,
   describeShared,
+  flatChildren,
   ids,
   recordEvents,
   responseOf,
@@ -318,6 +322,61 @@ describe('response types in the main panel', () => {
       await waitFor(() => SHOWN[type](mainPanel()));
     }
   );
+});
+
+/** Every element shown inside `node` in the flat tree, slots followed. */
+function flatElements(node: Node): Element[] {
+  return flatChildren(node).flatMap((child) => [
+    ...(child instanceof Element ? [child] : []),
+    ...flatElements(child),
+  ]);
+}
+
+/** Markdown with formatting, plus an image handler sanitizing must strip. */
+const TRANSCRIPT = [
+  '**Speaker:** Hello there',
+  '',
+  '<img src="x" onerror="alert(1)">',
+].join('\n');
+
+// @covers response-type.audio
+describe('audio transcripts', () => {
+  contractSetup();
+
+  it('shows the transcript as sanitized markdown once the user shows it', async () => {
+    const { instance } = await contractChat({
+      openChatByDefault: true,
+      messaging: { skipWelcome: true },
+      strings: {
+        media_transcript_label: 'Contract transcript',
+        media_transcript_show: 'Reveal',
+      },
+    });
+    const item = {
+      ...ITEMS[MessageResponseTypes.AUDIO],
+      file_accessibility: { transcript: { text: TRANSCRIPT } },
+    } as GenericItem;
+    await act(() =>
+      instance.messaging.addMessage(responseOf('r-transcript', [item]))
+    );
+    const show = await waitFor(() =>
+      byRole('button', 'Reveal Contract transcript')
+    );
+    expect(allByRole('region', 'Contract transcript')).toHaveLength(0);
+    await click(show);
+    const region = await waitFor(() => byRole('region', 'Contract transcript'));
+    await waitFor(() => {
+      const bold = flatElements(region).find(
+        (element) => element.localName === 'strong'
+      );
+      expect(bold?.textContent).toBe('Speaker:');
+    });
+    expect(shownText(region)).toContain('Hello there');
+    // The transcript is sanitized whatever the chat's own setting.
+    expect(
+      flatElements(region).filter((element) => element.hasAttribute('onerror'))
+    ).toEqual([]);
+  });
 });
 
 // @covers response-type.connect_to_agent

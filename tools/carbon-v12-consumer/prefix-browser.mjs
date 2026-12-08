@@ -364,7 +364,7 @@ function assertStyledTags(state, prefix) {
     state.tags.some(
       (tag) => tag.tag === `${prefix}-aichat-markdown` && tag.shadow
     ),
-    'Expanded transcript must render its generated child.'
+    'The slotted transcript markdown must upgrade under the selected prefix.'
   );
 }
 

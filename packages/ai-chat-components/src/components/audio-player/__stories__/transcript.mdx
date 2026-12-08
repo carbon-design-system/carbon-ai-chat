@@ -11,7 +11,7 @@ import * as TranscriptStories from './transcript.stories';
 ## Key Features
 
 - **Expandable/collapsible**: Clean interface that expands on demand
-- **Markdown support**: Render formatted transcript text
+- **Slotted content**: Shows whatever you slot, such as a `cds-aichat-markdown`, only while expanded
 - **Accessibility**: Proper ARIA attributes and keyboard navigation
 - **Event handling**: Custom events for expand/collapse state changes
 - **Internationalization**: Support for multiple languages
@@ -27,13 +27,13 @@ The transcript component is ideal for:
 
 ## Getting started
 
-Here's a quick example to get you started.
+Here's a quick example to get you started. Put the transcript in the default slot. The transcript doesn't sanitize what you slot, so set `sanitize-html` on the markdown.
 
 ```html
-<cds-aichat-transcript
-  text="My text input is, you know, I am a teapot and then my image input is a picture of David Hasselhoff."
-  label="English Transcript"
-  language="en">
+<cds-aichat-transcript label="English Transcript" language="en">
+  <cds-aichat-markdown
+    sanitize-html
+    markdown="My text input is, you know, I am a teapot and then my image input is a picture of David Hasselhoff."></cds-aichat-markdown>
 </cds-aichat-transcript>
 ```
 
@@ -54,10 +54,10 @@ The transcript component works seamlessly with the audio player in a Card layout
   <div slot="body">
     <h4>Audio Title</h4>
     <p>Audio description</p>
-    <cds-aichat-transcript
-      text="Transcript text here..."
-      label="English Transcript"
-      language="en">
+    <cds-aichat-transcript label="English Transcript" language="en">
+      <cds-aichat-markdown
+        sanitize-html
+        markdown="Transcript text here..."></cds-aichat-markdown>
     </cds-aichat-transcript>
   </div>
 </cds-aichat-card>

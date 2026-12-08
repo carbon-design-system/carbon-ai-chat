@@ -444,7 +444,7 @@ const card = new Card();
 card.isFlush = true;
 // @ts-expect-error Generated component property types remain Boolean.
 card.isFlush = 'yes';
-createElement(Transcript, { text: 'Generated transcript', expanded: true });
+createElement(Transcript, { label: 'Generated transcript', expanded: true });
 // @ts-expect-error Generated precise React props retain their Boolean type.
 createElement(Transcript, { expanded: 'yes' });
 export { host, constructor, card };

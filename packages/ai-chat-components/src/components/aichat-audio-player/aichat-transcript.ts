@@ -21,6 +21,7 @@ import ChevronUp16 from '@carbon/icons/es/chevron--up/16.js';
  * Renders as an expandable/collapsible section.
  *
  * @element cds-aichat-transcript
+ * @slot - The transcript content, shown inside the labeled region while `expanded`. Slot a cds-aichat-markdown with `sanitize-html` for markdown.
  * @fires {CustomEvent<TranscriptToggleEventDetail>} cds-aichat-transcript-toggle - Requests the next transcript visibility state.
  */
 class Transcript extends LitElement {
@@ -29,12 +30,6 @@ class Transcript extends LitElement {
   }
 
   static styles = [commonStyles, styles];
-
-  /**
-   * The transcript text (supports markdown)
-   */
-  @property({ type: String })
-  text = '';
 
   /**
    * Optional label for the transcript (defaults to "Transcript")
@@ -128,9 +123,7 @@ class Transcript extends LitElement {
                   class="${prefix}-aichat--transcript__content"
                   role="region"
                   aria-label="${displayLabel}">
-                  <cds-aichat-markdown
-                    .markdown=${this.text}
-                    sanitize-html></cds-aichat-markdown>
+                  <slot></slot>
                 </div>
               `
             : ''

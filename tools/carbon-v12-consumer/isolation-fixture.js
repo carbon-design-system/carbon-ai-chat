@@ -69,7 +69,7 @@ export async function propsFor(tag) {
         { title: 'Active step', kind: 'in-progress' },
       ],
     },
-    transcript: { text: 'Isolated transcript', expanded: true },
+    transcript: { expanded: true },
     'user-message-content': {
       content: {
         type: 'doc',
@@ -231,6 +231,8 @@ const slottedContent = {
     '<cds-aichat-truncated-text slot="title" lines="1" type="tooltip" value="Isolated toolbar">Isolated toolbar</cds-aichat-truncated-text>',
   'cds-aichat-chat-header':
     '<div slot="navigation"><cds-overflow-menu><span slot="tooltip-content">Isolated navigation</span><cds-menu><cds-menu-item label="Menu action"></cds-menu-item><cds-menu-item-divider></cds-menu-item-divider><cds-menu-item label="Other action"></cds-menu-item></cds-menu></cds-overflow-menu></div>',
+  'cds-aichat-transcript':
+    '<cds-aichat-markdown sanitize-html markdown="Isolated transcript"></cds-aichat-markdown>',
 };
 
 function parse(markup) {

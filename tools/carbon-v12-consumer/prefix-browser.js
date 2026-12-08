@@ -213,7 +213,10 @@ function createTranscript(prefix, label, state) {
   const transcript = document.createElement(`${prefix}-aichat-transcript`);
   transcript.id = `${label}-transcript`;
   transcript.label = `${label} transcript`;
-  transcript.text = `${label} expanded transcript`;
+  const markdown = document.createElement(`${prefix}-aichat-markdown`);
+  markdown.sanitizeHTML = true;
+  markdown.markdown = `${label} expanded transcript`;
+  transcript.append(markdown);
   transcript.addEventListener(`${prefix}-aichat-transcript-toggle`, (event) => {
     state.events += 1;
     transcript.expanded = event.detail.expanded;

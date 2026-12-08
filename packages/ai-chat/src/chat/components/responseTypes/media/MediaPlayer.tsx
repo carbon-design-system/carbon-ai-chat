@@ -19,6 +19,7 @@ import { MessageResponseTypes } from '../../../../types/messaging/Messages';
 import { AppState } from '../../../../types/state/AppState';
 import Card from '@carbon/ai-chat-components/es/react/card.js';
 import { TextBlock } from '../../helpers/TextBlock/TextBlock';
+import { MarkdownWithDefaults } from '../../helpers/MarkdownWithDefaults/MarkdownWithDefaults';
 
 /**
  * The parent interface for the different media player types (audio, video) which holds the common properties between
@@ -207,14 +208,22 @@ function MediaPlayerComponent({
             )}
             {transcript && (
               <Transcript
-                text={transcript.text}
                 label={transcript.label || media_transcript_label}
                 language={transcript.language}
                 show-label={media_transcript_show}
                 hide-label={media_transcript_hide}
                 expanded={transcriptExpanded}
-                onTranscriptToggle={handleTranscriptToggle}
-              />
+                onTranscriptToggle={handleTranscriptToggle}>
+                {transcriptExpanded && transcript.text && (
+                  <div>
+                    {/* Transcripts are always sanitized, whatever the chat's setting. */}
+                    <MarkdownWithDefaults
+                      text={transcript.text}
+                      overrideSanitize
+                    />
+                  </div>
+                )}
+              </Transcript>
             )}
           </div>
         </Card>

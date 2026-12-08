@@ -64,10 +64,9 @@ const aggregateCard: CardElement = new AggregateCard();
 aggregateCard.isFlush = true;
 const audio: AudioPlayerElement = new AudioPlayerElement();
 const transcript: TranscriptElement = new TranscriptElement();
-transcript.text = 'Transcript';
 transcript.expanded = true;
 
-const transcriptProps: ComponentProps<typeof Transcript> = { text: 'Transcript', expanded: true };
+const transcriptProps: ComponentProps<typeof Transcript> = { label: 'Transcript', expanded: true };
 // @ts-expect-error Transcript retains its Boolean property type.
 const invalidTranscriptProps: ComponentProps<typeof Transcript> = { expanded: 'yes' };
 const wrappers: ReactElement[] = [

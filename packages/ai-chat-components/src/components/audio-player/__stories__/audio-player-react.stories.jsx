@@ -12,6 +12,7 @@ import React from 'react';
 import AudioPlayer from '../../../react/audio-player';
 import { Transcript } from '../../../react/transcript';
 import Card from '../../../react/card';
+import Markdown from '../../../react/markdown';
 import isChromatic from 'chromatic/isChromatic';
 import './audio-player-react.stories.css';
 
@@ -224,11 +225,9 @@ export const WithTranscript = {
           <p className="audio-player-card-description-with-transcript">
             {description}
           </p>
-          <Transcript
-            text={transcriptText}
-            label={transcriptLabel}
-            language={transcriptLanguage}
-          />
+          <Transcript label={transcriptLabel} language={transcriptLanguage}>
+            <Markdown sanitizeHTML markdown={transcriptText} />
+          </Transcript>
         </div>
       </Card>
     );

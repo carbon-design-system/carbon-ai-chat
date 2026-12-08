@@ -10,7 +10,7 @@ The `<Transcript>` React component provides an accessible, expandable/collapsibl
 ## Key Features
 
 - **Expandable/collapsible**: Clean interface that expands on demand
-- **Markdown support**: Render formatted transcript text
+- **Child content**: Shows its children, such as a `Markdown`, only while expanded
 - **Accessibility**: Proper ARIA attributes and keyboard navigation
 - **Event handling**: React-friendly event callbacks
 - **Internationalization**: Support for multiple languages
@@ -36,16 +36,19 @@ npm install @carbon/ai-chat-components
 
 ### Basic Usage
 
+Pass the transcript as children. The transcript doesn't sanitize its children, so set `sanitizeHTML` on the markdown.
+
 ```jsx
-import { Transcript } from '@carbon/ai-chat-components/react';
+import { Markdown, Transcript } from '@carbon/ai-chat-components/react';
 
 function MyComponent() {
   return (
-    <Transcript
-      text="My text input is, you know, I am a teapot and then my image input is a picture of David Hasselhoff."
-      label="English Transcript"
-      language="en"
-    />
+    <Transcript label="English Transcript" language="en">
+      <Markdown
+        sanitizeHTML
+        markdown="My text input is, you know, I am a teapot and then my image input is a picture of David Hasselhoff."
+      />
+    </Transcript>
   );
 }
 ```
@@ -60,6 +63,7 @@ The transcript component works seamlessly with the audio player in a Card layout
 import {
   AudioPlayer,
   Card,
+  Markdown,
   Transcript,
 } from '@carbon/ai-chat-components/react';
 
@@ -75,11 +79,9 @@ function AudioWithTranscript() {
       <div slot="body">
         <h4>Audio Title</h4>
         <p>Audio description</p>
-        <Transcript
-          text="Transcript text here..."
-          label="English Transcript"
-          language="en"
-        />
+        <Transcript label="English Transcript" language="en">
+          <Markdown sanitizeHTML markdown="Transcript text here..." />
+        </Transcript>
       </div>
     </Card>
   );
@@ -89,7 +91,7 @@ function AudioWithTranscript() {
 ### With Event Handling
 
 ```jsx
-import { Transcript } from '@carbon/ai-chat-components/react';
+import { Markdown, Transcript } from '@carbon/ai-chat-components/react';
 import { useState } from 'react';
 
 function TranscriptWithState() {
@@ -99,14 +101,14 @@ function TranscriptWithState() {
     <div>
       <p>Transcript is currently: {isExpanded ? 'Expanded' : 'Collapsed'}</p>
       <Transcript
-        text="Transcript text here..."
         label="English Transcript"
         language="en"
         expanded={isExpanded}
         onTranscriptToggle={(e) => {
           setIsExpanded(e.detail.expanded);
-        }}
-      />
+        }}>
+        <Markdown sanitizeHTML markdown="Transcript text here..." />
+      </Transcript>
     </div>
   );
 }
