@@ -25,7 +25,7 @@ import type {
 } from '../../../types/instance/ChatInstance';
 import actions from '../../store/actions';
 import type { ServiceManager } from '../ServiceManager';
-import { RequestQueue, type RequestToken } from './state/RequestQueue';
+import { RequestQueue } from './state/RequestQueue';
 import type { PendingMessageRequest } from './pendingRequestTypes';
 import { ConversationState } from './state/ConversationState';
 
@@ -179,8 +179,7 @@ class MessageCoordinator {
   private requestGenerations = new Map<string, number>();
   private processedMessageID: string | null = null;
   public timeoutMS: number;
-  private requestQueue = new RequestQueue();
-  private requests = new WeakMap<RequestToken, PendingMessageRequest>();
+  private requestQueue = new RequestQueue<PendingMessageRequest>();
 
   private sendOrder: SendOrder = { sendStartingHydration: null };
 
@@ -410,14 +409,11 @@ class MessageCoordinator {
   }
 
   enqueueRequest(request: PendingMessageRequest) {
-    const token = Object.freeze({ identity: Symbol() });
-    this.requests.set(token, request);
-    this.requestQueue.enqueue(token);
+    this.requestQueue.enqueue(request);
   }
 
   getCurrentRequest() {
-    const token = this.requestQueue.getCurrent();
-    return token ? this.requests.get(token) : null;
+    return this.requestQueue.getCurrent();
   }
 
   getWaitingRequestCount() {
@@ -425,13 +421,11 @@ class MessageCoordinator {
   }
 
   getFirstWaitingRequest() {
-    const token = this.requestQueue.getWaitingAt(0);
-    return token ? this.requests.get(token) : undefined;
+    return this.requestQueue.getWaitingAt(0);
   }
 
   takeNextRequest() {
-    const token = this.requestQueue.takeNext();
-    return token ? this.requests.get(token) : null;
+    return this.requestQueue.takeNext();
   }
 
   clearCurrentRequest() {
@@ -442,11 +436,10 @@ class MessageCoordinator {
     // Match the original findIndex scan: ID getters can reenter cancellation.
     const count = this.requestQueue.getWaitingCount();
     for (let index = 0; index < count; index++) {
-      const token = this.requestQueue.getWaitingAt(index);
-      const request = this.requests.get(token);
+      const request = this.requestQueue.getWaitingAt(index);
       if (request.message.id === messageID) {
         // Remove the entry now at this index, after the ID getter has run.
-        return this.requests.get(this.requestQueue.removeWaitingAt(index));
+        return this.requestQueue.removeWaitingAt(index);
       }
     }
     return undefined;
