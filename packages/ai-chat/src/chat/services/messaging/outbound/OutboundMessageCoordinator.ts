@@ -136,7 +136,7 @@ class OutboundMessageCoordinator {
 
     this.addErrorMessageIfSilent(pendingRequest);
 
-    this.serviceManager.conversationLifecycleService.fail(
+    this.serviceManager.messageCoordinator.fail(
       { messageID: pendingRequest.message.id },
       pendingRequest.generation
     );
@@ -192,7 +192,7 @@ class OutboundMessageCoordinator {
     const resultText = getSendErrorText(error, false);
     this.addErrorMessageIfSilent(pendingRequest);
     if (pendingRequest.source === MessageSendSource.WELCOME_REQUEST) {
-      this.serviceManager.conversationLifecycleService.fail(
+      this.serviceManager.messageCoordinator.fail(
         { messageID: pendingRequest.message.id },
         pendingRequest.generation
       );
@@ -234,7 +234,7 @@ class OutboundMessageCoordinator {
     this.finishStreamingResponse(pendingRequest);
     sendMessagePromise.doReject(rejection);
     pendingRequest.isProcessed = true;
-    this.serviceManager.conversationLifecycleService.requestFinished(
+    this.serviceManager.messageCoordinator.requestFinished(
       pendingRequest.message.id,
       pendingRequest.generation
     );
@@ -288,7 +288,7 @@ class OutboundMessageCoordinator {
 
     this.setMessageErrorState(pendingRequest, MessageErrorState.NONE);
 
-    const { store, messageUpsertCoordinator, conversationLifecycleService } =
+    const { store, messageUpsertCoordinator, messageCoordinator } =
       this.serviceManager;
     // Stop settles native streams before this runs, but retains their state and owner.
     const hasStreamedResponse = Object.keys(
@@ -296,7 +296,7 @@ class OutboundMessageCoordinator {
     ).some(
       (id) =>
         messageUpsertCoordinator.getState(id) === MessageState.STREAMING &&
-        conversationLifecycleService.isResponseOwnedByRequest(id, message.id)
+        messageCoordinator.isResponseOwnedByRequest(id, message.id)
     );
     if (!hasStreamedResponse) {
       this.createCancellationSystemMessage();
@@ -316,7 +316,7 @@ class OutboundMessageCoordinator {
 
     sendMessagePromise.doResolve();
     pendingRequest.isProcessed = true;
-    this.serviceManager.conversationLifecycleService.requestFinished(
+    this.serviceManager.messageCoordinator.requestFinished(
       pendingRequest.message.id,
       pendingRequest.generation
     );
