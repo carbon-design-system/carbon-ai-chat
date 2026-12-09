@@ -155,6 +155,7 @@ export async function bootPrebuiltChat(options: {
     loadHistory: false,
     onServicesCreated: (serviceManager) => {
       chat = serviceManager;
+      serviceManager.waitsForView = true;
       attachChatView(serviceManager, publicConfig, derivedConfig);
       collectSlotlessResponses(serviceManager);
       // Update Redux with new values for language, locale, and messages

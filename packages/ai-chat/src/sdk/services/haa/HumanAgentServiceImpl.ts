@@ -1927,17 +1927,21 @@ class ServiceDeskCallbackImpl<
     if (!request) {
       request = resolvablePromise();
       this.service.screenShareRequestPromise = request;
-      // A mounted chat always asks with its modal, as before the hook existed. With no
-      // view, the hook answers, or the chat declines. A second request while this one
-      // waits gets the same answer.
-      const hasView = Boolean(this.serviceManager.view?.current);
+      // A mounted chat always asks with its modal, as before the hook existed. So does
+      // a prebuilt chat with no view attached, such as in its grace window: the modal
+      // shows when the next view attaches, and a shutdown first answers CANCELLED. A
+      // chat with no view to wait for lets the hook answer, or declines. A second
+      // request while this one waits gets the same answer.
+      const asksWithModal =
+        Boolean(this.serviceManager.view?.current) ||
+        this.serviceManager.waitsForView;
       // `PublicConfig` leaves the hook out; it's SDK config.
       const sdkServiceDesk = this.serviceManager.store.getState().config.public
         .serviceDesk as ChatSDKServiceDeskConfig | undefined;
-      const onScreenShareRequest = hasView
+      const onScreenShareRequest = asksWithModal
         ? undefined
         : sdkServiceDesk?.onScreenShareRequest;
-      if (!onScreenShareRequest && hasView) {
+      if (asksWithModal) {
         this.serviceManager.store.dispatch(setShowScreenShareRequest(true));
       }
 
@@ -1952,7 +1956,7 @@ class ServiceDeskCallbackImpl<
             .catch((error) =>
               consoleError('Failed to answer a screen-share request.', error)
             );
-        } else if (!hasView) {
+        } else if (!asksWithModal) {
           await this.service.screenShareUpdateRequestState(
             ScreenShareState.DECLINED
           );

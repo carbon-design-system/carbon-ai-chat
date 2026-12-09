@@ -258,6 +258,9 @@ export interface ServiceDeskCallback<TPersistedStateType = unknown> {
    * respond before continuing the conversation. This method returns a Promise that resolves when the user has
    * responded to the request or the request times out.
    *
+   * A request that arrives while a removed chat waits for its next mount stays open. The next mount shows the panel.
+   * If the chat shuts down first, the Promise resolves with {@link ScreenShareState.CANCELLED}.
+   *
    * @returns Returns a Promise that will resolve with the state the of the request. This Promise will reject if no
    * chat with an agent is currently running.
    */
