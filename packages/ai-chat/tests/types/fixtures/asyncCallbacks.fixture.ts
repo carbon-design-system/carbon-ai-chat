@@ -13,10 +13,8 @@
  * compiles, and one that returns nothing or a plain value doesn't.
  */
 
-import type {
-  ChatSDKConfigMessaging,
-  PublicConfig,
-} from '../../../src/serverEntry';
+import type { ChatSDKConfigMessaging } from '../../../src/sdk/index';
+import type { PublicConfig } from '../../../src/serverEntry';
 
 type PublicMessaging = NonNullable<PublicConfig['messaging']>;
 
