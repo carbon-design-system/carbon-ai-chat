@@ -26,7 +26,7 @@ import type {
 } from '../../../types/instance/ChatInstance.js';
 import actions from '../../store/actions.js';
 import type { ServiceManager } from '../ServiceManager.js';
-import { RequestQueue, type RequestToken } from './state/RequestQueue.js';
+import { RequestQueue } from './state/RequestQueue.js';
 import type { PendingMessageRequest } from './pendingRequestTypes.js';
 import { IncomingWriteLifetime } from './IncomingWriteLifetime.js';
 import { ConversationState } from './state/ConversationState.js';
@@ -62,7 +62,7 @@ import type {
 } from '../../../types/messaging/Messages.js';
 import type { AddMessageOptions } from '../../../types/config/MessagingConfig.js';
 import { CancellationReason } from '../../../types/config/MessagingConfig.js';
-import type { ChatSDKErrorData } from '../../../types/config/ChatSDKErrorData.js';
+import type { ErrorData } from '../../../types/config/ChatSDKErrorData.js';
 import type { FailTurnOptions } from '../../../types/config/ChatSDKInstanceMessaging.js';
 
 import { HistoryWorkflow } from './HistoryWorkflow.js';
@@ -557,8 +557,8 @@ class MessageCoordinator {
 
   private state = new ConversationState();
   /** Each failure token's frozen error. State helpers hold no opaque data. */
-  private failureErrors = new WeakMap<object, Readonly<ChatSDKErrorData>>();
-  private frozenErrors = new WeakSet<ChatSDKErrorData>();
+  private failureErrors = new WeakMap<object, Readonly<ErrorData>>();
+  private frozenErrors = new WeakSet<ErrorData>();
   private failedWhileStreaming = new Set<string>();
   private terminationWorkflow: TerminationWorkflow;
   private sendWorkflow?: SendWorkflow;
@@ -566,8 +566,7 @@ class MessageCoordinator {
   private requestGenerations = new Map<string, number>();
   private processedMessageID: string | null = null;
   public timeoutMS: number;
-  private requestQueue = new RequestQueue();
-  private requests = new WeakMap<RequestToken, PendingMessageRequest>();
+  private requestQueue = new RequestQueue<PendingMessageRequest>();
 
   private sendOrder: SendOrder = { sendStartingHydration: null };
 
@@ -808,14 +807,11 @@ class MessageCoordinator {
   }
 
   enqueueRequest(request: PendingMessageRequest) {
-    const token = Object.freeze({ identity: Symbol() });
-    this.requests.set(token, request);
-    this.requestQueue.enqueue(token);
+    this.requestQueue.enqueue(request);
   }
 
   getCurrentRequest() {
-    const token = this.requestQueue.getCurrent();
-    return token ? this.requests.get(token) : null;
+    return this.requestQueue.getCurrent();
   }
 
   getWaitingRequestCount() {
@@ -826,21 +822,17 @@ class MessageCoordinator {
   waitingRequestIDs() {
     const ids = new Set<string>();
     for (let index = 0; index < this.requestQueue.getWaitingCount(); index++) {
-      ids.add(
-        this.requests.get(this.requestQueue.getWaitingAt(index)).message.id
-      );
+      ids.add(this.requestQueue.getWaitingAt(index).message.id);
     }
     return ids;
   }
 
   getFirstWaitingRequest() {
-    const token = this.requestQueue.getWaitingAt(0);
-    return token ? this.requests.get(token) : undefined;
+    return this.requestQueue.getWaitingAt(0);
   }
 
   takeNextRequest() {
-    const token = this.requestQueue.takeNext();
-    return token ? this.requests.get(token) : null;
+    return this.requestQueue.takeNext();
   }
 
   clearCurrentRequest() {
@@ -851,11 +843,10 @@ class MessageCoordinator {
     // Match the original findIndex scan: ID getters can reenter cancellation.
     const count = this.requestQueue.getWaitingCount();
     for (let index = 0; index < count; index++) {
-      const token = this.requestQueue.getWaitingAt(index);
-      const request = this.requests.get(token);
+      const request = this.requestQueue.getWaitingAt(index);
       if (request.message.id === messageID) {
         // Remove the entry now at this index, after the ID getter has run.
-        return this.requests.get(this.requestQueue.removeWaitingAt(index));
+        return this.requestQueue.removeWaitingAt(index);
       }
     }
     return undefined;
@@ -1034,7 +1025,7 @@ class MessageCoordinator {
    * response with no request.
    */
   fail(
-    error: ChatSDKErrorData,
+    error: ErrorData,
     generation = this.currentGeneration,
     failedID = error.messageID
   ) {
@@ -1051,7 +1042,7 @@ class MessageCoordinator {
    * An error this coordinator already froze is reused, so failing again with
    * the same error publishes nothing new.
    */
-  private frozenError(error: ChatSDKErrorData) {
+  private frozenError(error: ErrorData) {
     if (this.frozenErrors.has(error)) {
       return error;
     }

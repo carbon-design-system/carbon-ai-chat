@@ -8,7 +8,7 @@
  */
 
 import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
-import { OutgoingMessageService } from './outbound/OutgoingMessageService.js';
+import { outgoingMessageService } from './outbound/OutgoingMessageService.js';
 import actions from '../../store/actions.js';
 import { MessageLoadingManager } from '../../utils/messageServiceUtils.js';
 import { MessageErrorState } from '../../../types/messaging/LocalMessageItem.js';
@@ -18,7 +18,10 @@ import {
   MessageResponse,
   MessageResponseTypes,
 } from '../../../types/messaging/Messages.js';
-import { CustomSendMessageOptions } from '../../../types/config/MessagingConfig.js';
+import {
+  CustomSendMessageOptions,
+  MessageState,
+} from '../../../types/config/MessagingConfig.js';
 import { OnErrorType } from '../../../types/config/ErrorConfig.js';
 import { PublicConfigMessaging } from '../../../types/config/PublicConfigMessaging.js';
 import { ServiceManager } from '../ServiceManager.js';
@@ -58,7 +61,7 @@ function getSendErrorText(error: unknown, processingError: boolean): string {
  * Retries are expected to be handled by customSendMessage upstream.
  */
 class OutboundMessageCoordinator {
-  private outgoing = new OutgoingMessageService();
+  private outgoing = outgoingMessageService;
 
   constructor(
     private serviceManager: ServiceManager,
@@ -286,15 +289,25 @@ class OutboundMessageCoordinator {
   }
 
   /**
-   * Marks a cancelled message as completed without error and creates a system message.
+   * Settles a canceled request and adds a notice if its response has not streamed.
    */
   resolveCancelledMessage(pendingRequest: PendingMessageRequest) {
     const { sendMessagePromise, message } = pendingRequest;
 
     this.setMessageErrorState(pendingRequest, MessageErrorState.NONE);
 
-    // Create a system message to indicate the request was canceled
-    this.createCancellationSystemMessage();
+    const { store, messageCoordinator } = this.serviceManager;
+    // Stop settles native streams before this runs, but retains their state and owner.
+    const hasStreamedResponse = Object.keys(
+      store.getState().allMessagesByID
+    ).some(
+      (id) =>
+        messageCoordinator.getIncomingState(id) === MessageState.STREAMING &&
+        messageCoordinator.isResponseOwnedByRequest(id, message.id)
+    );
+    if (!hasStreamedResponse) {
+      this.createCancellationSystemMessage();
+    }
 
     if (
       pendingRequest === this.getCurrent() &&

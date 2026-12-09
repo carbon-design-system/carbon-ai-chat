@@ -715,15 +715,26 @@ export interface ItemStreamingMetadata {
  * {@link ChainOfThoughtStep.status}. An icon reflecting this status is rendered
  * in the chain-of-thought view; when omitted, the UI assumes success.
  *
+ * @deprecated Removed in 2.0.0, with {@link ChainOfThoughtStep}. A {@link ReasoningStep} has no status
+ * on 1.x. Until it has one, put the status in the step's `title` or `content`.
+ *
  * @category Messaging
  * @category SDK
  */
 export const ChainOfThoughtStepStatus = _ChainOfThoughtStepStatus;
+/**
+ * @deprecated Removed in 2.0.0, with {@link ChainOfThoughtStep}. A {@link ReasoningStep} has no status
+ * on 1.x. Until it has one, put the status in the step's `title` or `content`.
+ */
 export type ChainOfThoughtStepStatus = _ChainOfThoughtStepStatus;
 
 /**
  * A chain of thought step is meant to show tool calls and other steps made by your agent
  * to reach its final answer.
+ *
+ * @deprecated Removed in 2.0.0, with {@link MessageResponseOptions.chain_of_thought}. Send each step as a
+ * {@link ReasoningStep} in {@link MessageResponseOptions.reasoning} instead. Its `title` and markdown
+ * `content` can hold the tool name, input, and output.
  *
  * @category Messaging
  * @category SDK
@@ -2288,6 +2299,10 @@ interface MessageResponseOptions {
    *
    * Reasoning steps can include that kind of detail depending on your use case, but is meant more for user friendly
    * content than debugging technical internal content.
+   *
+   * @deprecated Removed in 2.0.0, with the chain-of-thought view. Show tool calls and other agent steps as
+   * {@link MessageResponseOptions.reasoning} steps instead. A {@link ReasoningStep} takes markdown or
+   * response items as its `content`, so it can hold a tool's input and output.
    */
   chain_of_thought?: ChainOfThoughtStep[];
 }

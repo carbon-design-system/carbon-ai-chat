@@ -45,12 +45,12 @@ it('reports every type and field the SDK entry reaches', () => {
   expect(report()).toMatchSnapshot();
 });
 
-it('changes the report when a field is added to ChatSDKState', () => {
+it('changes the report when a field is added to ChatState', () => {
   const file = path.join(root, 'src/types/instance/ChatSDKState.ts');
   const text = ts.sys.readFile(file)!;
   const changed = text.replace(
-    'export interface ChatSDKState {',
-    'export interface ChatSDKState {\n  plantedField: number;'
+    'export interface ChatState {',
+    'export interface ChatState {\n  plantedField: number;'
   );
   expect(changed).not.toBe(text);
   const before = report();

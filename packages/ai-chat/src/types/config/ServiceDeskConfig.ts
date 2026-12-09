@@ -51,8 +51,8 @@ export type FileUpload = _FileUpload;
 /**
  * The section of the public config that contains configuration options for service desk integrations.
  *
- * It has every {@link ChatSDKServiceDeskConfig} setting except `onScreenShareRequest`: the prebuilt
- * chat always asks the user with its own consent modal.
+ * It has every service desk setting of a conversation with no interface except
+ * `onScreenShareRequest`: the prebuilt chat always asks the user with its own consent modal.
  *
  * @category Service desk
  */
@@ -119,8 +119,8 @@ export enum HumanAgentsOnlineStatus {
 /**
  * The parameters that are passed to a service desk factory.
  *
- * @typeParam I The instance the factory receives. Defaults to {@link ChatInstance}; a factory on
- * {@link ChatSDKConfig} receives {@link ChatSDKInstance}.
+ * @typeParam I The instance the factory receives. Defaults to {@link ChatInstance}; a factory on a
+ * conversation with no interface receives that conversation, without the interface members.
  * @category Service desk
  * @category SDK
  */
@@ -283,6 +283,9 @@ export interface ServiceDeskCallback<TPersistedStateType = unknown> {
    * When Carbon AI Chat is reloaded, the data provided here will be returned to the service desk via the
    * ServiceDeskFactoryParameters.persistedState property. This data may also be retrieved by using the
    * {@link persistedState} method.
+   *
+   * In 2.0.0 this state survives a reload only when the host saves `humanAgentState` through
+   * {@link PublicConfig.persistedState}.
    *
    * @param state The state to update.
    * @param mergeWithCurrent Indicates if the new state should be merged into the existing state. If false, then the

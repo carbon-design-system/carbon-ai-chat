@@ -16,7 +16,6 @@ import type { Editor, JSONContent } from '@tiptap/core';
 import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
 import cloneDeep from 'lodash-es/cloneDeep.js';
 
-import { assertNoInFlightUpload } from './messaging/assertNoInFlightUpload.js';
 import actions from '../store/actions.js';
 import {
   selectInputState,
@@ -560,10 +559,6 @@ class InputActionsService {
       }
     })();
     return { id: uploadId, done };
-  }
-
-  assertNoInFlightUpload() {
-    assertNoInFlightUpload(this.serviceManager.store.getState());
   }
 }
 

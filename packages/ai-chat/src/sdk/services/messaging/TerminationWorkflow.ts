@@ -20,7 +20,7 @@ import { InboundStreamingCoordinator } from './InboundStreamingCoordinator.js';
 import type { StreamResponseMeta } from './state/StreamState.js';
 import { OnErrorType } from '../../../types/config/ErrorConfig.js';
 import { CancellationReason } from '../../../types/config/MessagingConfig.js';
-import type { ChatSDKErrorData } from '../../../types/config/ChatSDKErrorData.js';
+import type { ErrorData } from '../../../types/config/ChatSDKErrorData.js';
 import type { FailTurnOptions } from '../../../types/config/ChatSDKInstanceMessaging.js';
 import { MessageErrorState } from '../../../types/messaging/LocalMessageItem.js';
 import {
@@ -79,7 +79,7 @@ class TerminationWorkflow {
       return;
     }
     const target = this.failTurnTarget(options.messageID);
-    const error: ChatSDKErrorData = {
+    const error: ErrorData = {
       errorType: OnErrorType.MESSAGE_COMMUNICATION,
       message: options.error?.message ?? DEFAULT_TURN_FAILED_MESSAGE,
       otherData: options.error?.otherData,
@@ -461,6 +461,10 @@ class TerminationWorkflow {
   private clearCurrentQueueItem() {
     this.serviceManager.messageCoordinator.clearCurrentRequest();
   }
+
+  /**
+   * Move to next step in queue.
+   */
   private moveToNextQueueItem() {
     this.serviceManager.messageCoordinator.advanceRequestQueue();
   }

@@ -16,9 +16,9 @@ import {
   selectHasInFlightUpload,
   selectInputState,
 } from '../store/selectors.js';
-import type { PendingUpload } from '../../types/state/InputState.js';
+import type { TrackedUpload } from '../../types/state/InputState.js';
 import type { FileUpload } from '../../types/config/ServiceDeskConfig.js';
-import type { ChatSDKPendingUpload } from '../../types/instance/ChatSDKState.js';
+import type { PendingUpload } from '../../types/instance/ChatSDKState.js';
 import {
   type MessageProjectionObserver,
   type PreparedPublicMessages,
@@ -63,7 +63,7 @@ function freezeClone<T>(value: T): T {
  * A pending upload as hosts see it. The `File` passes through by reference and isn't frozen, since
  * it's the host's own object.
  */
-function publicPendingUpload(upload: PendingUpload): ChatSDKPendingUpload {
+function publicPendingUpload(upload: TrackedUpload): PendingUpload {
   return cachedEntry(upload, () =>
     Object.freeze({
       id: upload.id,
@@ -83,12 +83,9 @@ function publicPendingUpload(upload: PendingUpload): ChatSDKPendingUpload {
  * Each store entry's public copy. Store entries are replaced when they change, so an entry that
  * didn't change keeps its public object while another upload settles.
  */
-const publicEntries = new WeakMap<object, ChatSDKPendingUpload>();
+const publicEntries = new WeakMap<object, PendingUpload>();
 
-function cachedEntry(
-  entry: object,
-  build: () => ChatSDKPendingUpload
-): ChatSDKPendingUpload {
+function cachedEntry(entry: object, build: () => PendingUpload): PendingUpload {
   let cached = publicEntries.get(entry);
   if (!cached) {
     cached = build();
@@ -98,7 +95,7 @@ function cachedEntry(
 }
 
 /** A file staged for the service desk, which transfers it when the message is sent. */
-function publicDeskFile(upload: FileUpload): ChatSDKPendingUpload {
+function publicDeskFile(upload: FileUpload): PendingUpload {
   return cachedEntry(upload, () =>
     Object.freeze({
       id: upload.id,
@@ -235,7 +232,7 @@ const fieldDefinitions: readonly PublicStateFieldDefinition[] = [
     },
     project: ([uploads, deskFiles]) =>
       Object.freeze([
-        ...(uploads as PendingUpload[]).map(publicPendingUpload),
+        ...(uploads as TrackedUpload[]).map(publicPendingUpload),
         ...(deskFiles as FileUpload[]).map(publicDeskFile),
       ]),
   },
