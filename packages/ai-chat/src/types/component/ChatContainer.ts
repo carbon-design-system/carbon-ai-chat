@@ -725,8 +725,7 @@ interface ChatContainerProps extends Omit<PublicConfig, 'markdown'> {
   renderCustomRequestFooter?: RenderCustomRequestFooter;
 
   /**
-   * Renders a user-defined response in page DOM, where page CSS reaches it. Both React hosts use this placement.
-   * The standalone custom element keeps this callback's output inside its shadow root.
+   * Renders a user-defined response in page DOM, where page CSS reaches it. Every host uses this placement.
    */
   renderUserDefinedResponse?: RenderUserDefinedResponse;
 
@@ -743,8 +742,7 @@ interface ChatContainerProps extends Omit<PublicConfig, 'markdown'> {
   renderUserDefinedInputNode?: RenderUserDefinedInputNode;
 
   /**
-   * Renders a writeable element in page DOM. Both React hosts use this placement. The standalone custom element
-   * keeps its instance's writeable elements inside its shadow root.
+   * Renders a writeable element in page DOM. Every host uses this placement.
    */
   renderWriteableElements?: RenderWriteableElementResponse;
 

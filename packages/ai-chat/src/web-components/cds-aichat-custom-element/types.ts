@@ -98,9 +98,8 @@ interface CdsAiChatCustomElementAttributes extends Omit<
 
   /**
    * Optional callback to render user defined responses. The inner container manages event listening, slot
-   * tracking, streaming state, and element lifecycle. Its output and the instance's writeable elements stay
-   * inside this element's shadow root. Page CSS does not reach them. Content you slot by hand stays in page DOM.
-   * The container element and both React hosts use page DOM for callback output and writeable elements.
+   * tracking, streaming state, and element lifecycle. Its output goes in this element's light DOM, as the
+   * instance's writeable elements and content you slot by hand do, so page CSS reaches it.
    */
   renderUserDefinedResponse?: WCRenderUserDefinedResponse;
 

@@ -91,8 +91,8 @@ interface Probe {
 interface Chat {
   instance: ChatInstance;
   container: HTMLElement;
-  /** The element that `outerRoot` holds the list target in. */
-  outerRoot: Document | ShadowRoot;
+  /** The element whose light DOM holds the list target, in page DOM. */
+  placement: HTMLElement;
 }
 
 const chats: Partial<Record<Host, Chat>> = {};
@@ -134,7 +134,7 @@ async function mountReactChat(): Promise<Chat> {
   const container = reactView.container.querySelector<HTMLElement>(
     'cds-aichat-container'
   );
-  return { instance, container, outerRoot: document };
+  return { instance, container, placement: container };
 }
 
 async function mountWebComponentChat(): Promise<Chat> {
@@ -142,11 +142,10 @@ async function mountWebComponentChat(): Promise<Chat> {
     'cds-aichat-custom-element',
     { properties: config, attributes: { class: 'sized' } }
   );
-  const outerRoot = element.shadowRoot;
-  const container = outerRoot.querySelector<HTMLElement>(
+  const container = element.shadowRoot.querySelector<HTMLElement>(
     'cds-aichat-container'
   );
-  return { instance, container, outerRoot };
+  return { instance, container, placement: element };
 }
 
 /** Loads the page styles, sizes the page, and mounts the named chats. */
@@ -449,29 +448,29 @@ function expectReactListPlacement(host: Host) {
   const probe = probes[host];
   const { target, anchor } = probe.snapshot();
   const nativeRoot = probe.native.getRootNode() as ShadowRoot;
-  const container = nativeRoot.host;
   const reactList = target.firstElementChild;
-  const { outerRoot } = chats[host];
+  const { placement } = chats[host];
+  // Through the forwarder an outer chat element adds, if there is one.
+  let slot = target.assignedSlot;
+  while (slot?.assignedSlot) {
+    slot = slot.assignedSlot;
+  }
   const pageReference = document.createElement('div');
   pageReference.className = 'page-styled';
   document.body.appendChild(pageReference);
   try {
     expect(
-      target.parentElement === container &&
-        target.getRootNode() === outerRoot &&
-        reactList.getRootNode() === outerRoot &&
+      target.parentElement === placement &&
+        target.getRootNode() === document &&
+        reactList.getRootNode() === document &&
         anchor.getRootNode() === nativeRoot &&
-        target.assignedSlot?.parentElement === anchor
+        slot?.parentElement === anchor
     ).toBe(true);
     const color = getComputedStyle(reactList).color;
     const pageColor = getComputedStyle(pageReference).color;
     expect(pageColor).toBe('rgb(1, 2, 3)');
-    if (host === 'react') {
-      expect(color).toBe(pageColor);
-    } else {
-      expect(color).toBe(getComputedStyle(target).color);
-      expect(color).not.toBe(pageColor);
-    }
+    // Page CSS reaches the list on both hosts.
+    expect(color).toBe(pageColor);
   } finally {
     pageReference.remove();
   }

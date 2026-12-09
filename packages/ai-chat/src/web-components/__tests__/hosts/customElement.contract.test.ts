@@ -109,12 +109,13 @@ describe('cds-aichat-custom-element visibility', () => {
   });
 });
 
-// MAIN-NOTES M108 (2.0.0): callback output and writeables stay in the shadow root; manual slots stay in page DOM.
+// Callback output and writeable elements sit in the element's own light DOM,
+// page DOM, as content a host slots by hand does.
 // @covers element.cds-aichat-custom-element.renderUserDefinedResponse instance.writeableElements
 describe('cds-aichat-custom-element host content', () => {
   contractSetup();
 
-  it('keeps renderUserDefinedResponse output inside its shadow root', async () => {
+  it('keeps renderUserDefinedResponse output in its own light DOM', async () => {
     const out = document.createElement('span');
     const { instance, element } = await mount({
       openChatByDefault: true,
@@ -131,20 +132,18 @@ describe('cds-aichat-custom-element host content', () => {
       )
     );
     await waitFor(() => expect(out.isConnected).toBe(true));
-    expect(out.getRootNode()).toBe(element.shadowRoot);
-    expect(element.shadowRoot.contains(out)).toBe(true);
+    expect(out.getRootNode()).toBe(document);
+    expect(element.contains(out)).toBe(true);
     expect(isShownWithin(out, getByTestId(PageObjectId.MAIN_PANEL))).toBe(true);
   });
 
-  it('keeps its writeable elements inside its shadow root', async () => {
+  it('keeps its writeable elements in its own light DOM', async () => {
     const { instance, element } = await mount({ openChatByDefault: true });
     const writeable = Object.values(instance.writeableElements);
     expect(writeable.length).toBeGreaterThan(0);
     expect(
       writeable.filter(
-        (node) =>
-          node.getRootNode() !== element.shadowRoot ||
-          !element.shadowRoot.contains(node)
+        (node) => node.getRootNode() !== document || node.parentNode !== element
       )
     ).toEqual([]);
     expect(isInFlatTree(instance.writeableElements.footerElement)).toBe(true);

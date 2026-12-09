@@ -157,6 +157,54 @@ describe.each(ELEMENT_TAGS)('renderUserDefinedResponse on %s', (tag) => {
 });
 
 // With no `renderUserDefinedResponse`, the host listens for the event and
+const SILENT = userDefinedItem('silent', { silent: true });
+
+/** Sends `items`, then a visible marker, as one response. */
+type Delivery = (instance: ChatInstance, items: GenericItem[]) => Promise<void>;
+
+const DELIVERIES: Array<[string, Delivery]> = [
+  [
+    'whole',
+    (instance, items) =>
+      addResponse(instance, 'r1', [...items, textItem('Marker')]),
+  ],
+  [
+    'streamed',
+    async (instance, items) => {
+      for (const item of items) {
+        await addChunk(
+          instance,
+          partialUserDefined(
+            'r1',
+            item.streaming_metadata.id,
+            item.user_defined as Record<string, unknown>
+          )
+        );
+      }
+      await addChunk(
+        instance,
+        finalChunk('r1', [...items, textItem('Marker')])
+      );
+    },
+  ],
+];
+
+/** Waits for the marker, then for the element's own update. */
+async function settle(element: HTMLElement) {
+  await waitFor(() => expect(mainPanelText()).toContain('Marker'));
+  await (element as HTMLElement & { updateComplete?: Promise<unknown> })
+    .updateComplete;
+}
+
+/** Slots with no name in the element's shadow root. */
+function unnamedSlots(element: HTMLElement): HTMLSlotElement[] {
+  return [
+    ...element.shadowRoot.querySelectorAll<HTMLSlotElement>(
+      'slot:not([name]), slot[name=""]'
+    ),
+  ];
+}
+
 // writes its own content into the element under the event's slot name.
 // @covers element.cds-aichat-container.renderUserDefinedResponse element.cds-aichat-custom-element.renderUserDefinedResponse
 describe.each(ELEMENT_TAGS)('user_defined slots on %s', (tag) => {
@@ -175,6 +223,57 @@ describe.each(ELEMENT_TAGS)('user_defined slots on %s', (tag) => {
     await addResponse(instance, 'r1', [WIDGET]);
     await waitFor(() => expect(shownInMainPanel(out)).toBe(true));
     expect(out.getRootNode()).toBe(document);
+  });
+
+  // A silent item gets no slot name, so it adds no slot anywhere. Each case
+  // sends the silent item two ways and ends on a visible marker.
+  describe.each(DELIVERIES)('a silent item sent %s', (_name, deliver) => {
+    it('adds no slot for a silent item', async () => {
+      const { instance, element } = await openElement(tag);
+      const before = element.shadowRoot.querySelectorAll('slot').length;
+      await deliver(instance, [SILENT]);
+      await settle(element);
+      expect(unnamedSlots(element)).toEqual([]);
+      if (tag === 'cds-aichat-custom-element') {
+        expect(element.shadowRoot.querySelectorAll('slot')).toHaveLength(
+          before
+        );
+      }
+    });
+
+    it('leaves a child with no slot attribute unassigned', async () => {
+      const { instance, element } = await openElement(tag);
+      const loose = document.createElement('div');
+      element.appendChild(loose);
+      await deliver(instance, [SILENT]);
+      await settle(element);
+      expect(loose.assignedSlot).toBeNull();
+    });
+
+    it('still slots an item that isn’t silent beside a silent one', async () => {
+      const { instance, element } = await openElement(tag);
+      const slotted: HTMLElement[] = [];
+      instance.on({
+        type: BusEventType.USER_DEFINED_RESPONSE,
+        handler: (event: BusEventUserDefinedResponse) => {
+          if (event.data.slot) {
+            const out = span('Not silent');
+            out.slot = event.data.slot;
+            element.appendChild(out);
+            slotted.push(out);
+          }
+        },
+      });
+      await deliver(instance, [SILENT, userDefinedItem('shown', {})]);
+      await waitFor(() => expect(slotted).toHaveLength(1));
+      await waitFor(() => expect(shownInMainPanel(slotted[0])).toBe(true));
+      expect(unnamedSlots(element)).toEqual([]);
+      if (tag === 'cds-aichat-custom-element') {
+        expect(
+          element.shadowRoot.querySelectorAll(`slot[name="${slotted[0].slot}"]`)
+        ).toHaveLength(1);
+      }
+    });
   });
 });
 
@@ -270,6 +369,62 @@ describe.each(ELEMENT_TAGS)('renderCustomRequestFooter on %s', (tag) => {
     expect(state.message.id).toBe(backend.requests[0].request.id);
     expect(typeof state.slotName).toBe('string');
     expect(handed).toBe(instance);
+  });
+});
+
+/**
+ * Whether `node` is a light-DOM child of `element`, in page DOM, and shows in
+ * the main panel through the chat's slots.
+ */
+function inElementLightDom(node: Node, element: HTMLElement): boolean {
+  return (
+    node.parentNode === element &&
+    node.getRootNode() === document &&
+    shownInMainPanel(node)
+  );
+}
+
+// Every element puts what its render callbacks return in its own light DOM,
+// where page CSS reaches it.
+// @covers element.cds-aichat-container.renderUserDefinedResponse element.cds-aichat-custom-element.renderUserDefinedResponse
+// @covers element.cds-aichat-container.renderCustomMessageFooter element.cds-aichat-custom-element.renderCustomMessageFooter
+// @covers element.cds-aichat-container.renderCustomRequestFooter element.cds-aichat-custom-element.renderCustomRequestFooter
+describe.each(ELEMENT_TAGS)('render callback output placement on %s', (tag) => {
+  contractSetup();
+
+  it('places renderUserDefinedResponse output in the element’s light DOM', async () => {
+    const out = span('Placed widget');
+    const { instance, element } = await openElement(tag, {
+      renderUserDefinedResponse: () => out,
+    });
+    await addResponse(instance, 'r1', [WIDGET]);
+    await waitFor(() => expect(shownInMainPanel(out)).toBe(true));
+    expect(inElementLightDom(out.parentNode, element)).toBe(true);
+  });
+
+  it('places renderCustomMessageFooter output in the element’s light DOM', async () => {
+    const out = span('Placed footer');
+    const { instance, element } = await openElement(tag, {
+      renderCustomMessageFooter: () => out,
+    });
+    await addResponse(instance, 'r1', [footerItem('footer-placed')]);
+    await waitFor(() => expect(shownInMainPanel(out)).toBe(true));
+    expect(inElementLightDom(out.parentNode, element)).toBe(true);
+  });
+
+  it('places renderCustomRequestFooter output in the element’s light DOM', async () => {
+    const backend = fakeBackend({ autoResolve: true });
+    const out = span('Placed request footer');
+    const { instance, element } = await openElement(tag, {
+      renderCustomRequestFooter: () => out,
+      messaging: {
+        skipWelcome: true,
+        customSendMessage: backend.customSendMessage,
+      },
+    });
+    await act(() => instance.send('Hello there'));
+    await waitFor(() => expect(shownInMainPanel(out)).toBe(true));
+    expect(inElementLightDom(out.parentNode, element)).toBe(true);
   });
 });
 

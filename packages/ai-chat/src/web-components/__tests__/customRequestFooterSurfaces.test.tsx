@@ -94,13 +94,8 @@ async function bootWebComponent(
     name: tagName,
     instance,
     host: element,
-    // cds-aichat-custom-element renders the inner container into its shadow
-    // root and owns no slot of its own, so the wrappers land one level in.
-    footers: () => {
-      const owner =
-        element.shadowRoot?.querySelector('cds-aichat-container') ?? element;
-      return [...owner.querySelectorAll(FOOTER_SELECTOR)];
-    },
+    // Both elements place the wrappers in their own light DOM.
+    footers: () => [...element.querySelectorAll(FOOTER_SELECTOR)],
     settle: async () => {
       await (element as unknown as { updateComplete: Promise<void> })
         .updateComplete;

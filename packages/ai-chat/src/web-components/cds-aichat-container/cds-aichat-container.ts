@@ -85,10 +85,6 @@ import type { ComponentType, ReactNode } from 'react';
 
 import { viewActions } from '../../chat/state/index.js';
 
-// The prefix build rewrites lowercase tag text; derive uppercase after that
-// rewrite so comparisons still match the registered host.
-const OUTER_CHAT_TAG_NAME = 'cds-aichat-custom-element'.toUpperCase();
-
 /** Everything one mount holds, from startup until it detaches. */
 interface MountState {
   mount?: ChatRenderMount;
@@ -143,7 +139,8 @@ export const bootModuleLoader = {
  * Content the host slots in — user_defined responses, custom footers,
  * writeable elements, markdown plugin output — stays in this element's light
  * DOM, where page CSS reaches it, and the app's own `<slot>` elements pick it
- * up from the same shadow root.
+ * up from the same shadow root. Inside an outer chat element, that content
+ * goes in the outer element's light DOM instead (see `hostPlacement`).
  */
 class ChatContainer extends FlattenedConfigElement {
   static is = `${prefix}-aichat-container`;
@@ -275,8 +272,8 @@ class ChatContainer extends FlattenedConfigElement {
   /**
    * Optional callback to render user defined responses. When provided, the library manages all event listening,
    * slot tracking, streaming state, and element lifecycle. The callback receives the accumulated state and should
-   * return an HTMLElement or null. The output and writeable elements use this container's light DOM. Page CSS
-   * reaches them when the container is on the page; the standalone custom element nests it in a shadow root.
+   * return an HTMLElement or null. The output and writeable elements go in this element's light DOM, where page
+   * CSS reaches them.
    *
    * When this property is not set, the existing event + manual slot approach continues to work.
    */
@@ -334,25 +331,21 @@ class ChatContainer extends FlattenedConfigElement {
   private _mountHandlers: TypeAndHandler[] = [];
 
   /**
-   * True when an outer chat element (cds-aichat-custom-element) further up
-   * the composed path will catch the host-mount event. When true, this
-   * element only forwards the slot through its render template and lets the
-   * outer element create the page-level host. When false, this element is
-   * outermost and must create the host itself.
+   * True when the outer chat element that set `hostPlacement` is further up
+   * the composed path, so it catches the host-mount event and creates the
+   * page-level host, with the slot that forwards it here. When false, this
+   * element is outermost and must create the host itself. Asking for the
+   * placement's element, not a tag name, covers every tag the outer element
+   * is registered under, prefixed or not.
    */
   private hasOuterChatHandler(event: Event): boolean {
-    const path = event.composedPath();
-    const myIndex = path.indexOf(this);
-    if (myIndex < 0) {
+    const outer = this.hostPlacement?.element;
+    if (!outer || outer === this) {
       return false;
     }
-    for (let i = myIndex + 1; i < path.length; i++) {
-      const node = path[i] as Element;
-      if (node?.tagName === OUTER_CHAT_TAG_NAME) {
-        return true;
-      }
-    }
-    return false;
+    const path = event.composedPath();
+    const myIndex = path.indexOf(this);
+    return myIndex >= 0 && path.indexOf(outer) > myIndex;
   }
 
   /**
