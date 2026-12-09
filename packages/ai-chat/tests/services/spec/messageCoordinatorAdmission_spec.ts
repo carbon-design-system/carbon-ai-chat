@@ -11,7 +11,10 @@ import { makeConfigStore } from '../../test_helpers';
 import actions from '../../../src/shared/store/actions';
 import { PublicStateService } from '../../../src/shared/services/PublicStateService';
 import { MessageCoordinator } from '../../../src/shared/services/messaging/MessageCoordinator';
-import { MessagePresentationAdapter } from '../../../src/chat/services/MessagePresentationAdapter';
+import { ChatViewState } from '../../../src/chat/services/chatViewState';
+import { createViewBindings } from '../../../src/chat/services/createViewBindings';
+import type { InputFunctions } from '../../../src/chat/utils/inputTypes';
+import type { ViewBindings } from '../../../src/shared/services/viewBindings';
 import type { PublicChatState } from '../../../src/types/instance/PublicChatState';
 import type { ServiceManager } from '../../../src/shared/services/ServiceManager';
 import type { MessagePresentationPort } from '../../../src/shared/services/messaging/presentationPort';
@@ -50,6 +53,24 @@ function harness(
     .spyOn(sender, 'handleCustomRequestFooterSlot')
     .mockImplementation(() => footer);
   return { store, hydration, transport, footer, send, sender, manager };
+}
+
+/**
+ * A harness whose view is the one the container builds for a mount, so the
+ * production messaging bindings run against the harness's real store.
+ */
+function harnessWithBootView() {
+  let viewState: ChatViewState;
+  let bindings: ViewBindings;
+  const result = harness((manager) => {
+    viewState = new ChatViewState(manager, { width: 800, height: 600 });
+    bindings = createViewBindings(viewState);
+    return bindings.messaging;
+  });
+  // The harness attaches an idle instance port; attach the full bindings so
+  // the shell's composer handle reaches the messaging port.
+  result.manager.view.attach(bindings);
+  return { ...result, viewState };
 }
 
 it('admits without a view, keeps the hydration wait, and does not wait for the footer', async () => {
@@ -98,6 +119,30 @@ it('blocks an upload that starts during hydration before queue admission', async
     'Cannot send while a file upload is in progress.'
   );
   expect(send).not.toHaveBeenCalled();
+});
+
+it('announces the send and closes an open home screen and response panel through the boot adapter', async () => {
+  const { store, hydration, transport, send, sender, manager, viewState } =
+    harnessWithBootView();
+  const announcer = jest.fn();
+  viewState.setShellHandle('ariaAnnouncer', announcer);
+  store.dispatch(viewActions.setHomeScreenIsOpen(true));
+  store.dispatch(viewActions.setResponsePanelIsOpen(true));
+  const result = sender.send('hello', MessageSendSource.MESSAGE_INPUT);
+  const { input_sendingMessage } = store.getState().languagePack;
+  expect(input_sendingMessage).toEqual(expect.any(String));
+  expect(announcer).toHaveBeenCalledTimes(1);
+  expect(announcer).toHaveBeenCalledWith(input_sendingMessage);
+  const { view } = chatStore(manager).getState();
+  expect(view.persistedToBrowserStorage.homeScreenState.isHomeScreenOpen).toBe(
+    false
+  );
+  expect(view.responsePanelState.isOpen).toBe(false);
+  hydration.doResolve();
+  await Promise.resolve();
+  expect(send).toHaveBeenCalledTimes(1);
+  transport.doResolve();
+  await result;
 });
 
 it('captures custom input before hydration and reads panels after earlier writes', async () => {
@@ -159,23 +204,15 @@ it('publishes the same conversation states with an adapter or without a view', a
   async function run(withAdapter: boolean) {
     const announce = jest.fn();
     const focus = jest.fn(() => false);
-    const makeAdapter = (manager: ServiceManager) =>
-      new MessagePresentationAdapter({
-        hasCustomPromptLine: () => false,
-        announceSending: announce,
-        requestComposerFocus: focus,
-        isHomeScreenOpen: () =>
-          chatStore(manager).getState().view.persistedToBrowserStorage
-            .homeScreenState.isHomeScreenOpen,
-        closeHomeScreen: () =>
-          manager.store.dispatch(viewActions.setHomeScreenIsOpen(false)),
-        isResponsePanelOpen: () =>
-          chatStore(manager).getState().view.responsePanelState.isOpen,
-        closeResponsePanel: () =>
-          manager.store.dispatch(viewActions.setResponsePanelIsOpen(false)),
-      });
+    const booted = withAdapter ? harnessWithBootView() : harness();
     const { store, hydration, transport, footer, send, manager, sender } =
-      harness(withAdapter ? makeAdapter : undefined);
+      booted;
+    if ('viewState' in booted) {
+      booted.viewState.setShellHandle('ariaAnnouncer', announce);
+      booted.viewState.setShellHandle('inputComponent', {
+        requestFocus: focus,
+      } as unknown as InputFunctions);
+    }
     manager.eventBus = {
       hasListeners: () => false,
     } as unknown as ServiceManager['eventBus'];
