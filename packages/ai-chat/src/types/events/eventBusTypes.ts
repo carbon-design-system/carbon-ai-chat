@@ -134,6 +134,12 @@ export enum BusEventType {
   /**
    * When the chat has finished hydrating from history or welcome node request. The chat doesn't wait for its
    * handlers.
+   *
+   * @deprecated Removed in 2.0.0. To run code once the chat first renders, use
+   * {@link ChatContainerProps.onAfterRender | onAfterRender}. For restored messages, listen for
+   * {@link BusEventType.HISTORY_END}, or the `history:load` event in 2.0.0. To know when loading ends, watch
+   * {@link ChatState.status | status} through {@link ChatInstance.state}: it reads `loading` while the chat
+   * loads history and the welcome. In 2.0.0, read the `isHistoryLoaded` state field instead.
    */
   CHAT_READY = 'chat:ready',
 
@@ -463,7 +469,7 @@ export interface BusEventReceive extends BusEvent {
   /**
    * The message as the chat stored it. It's frozen, and changing it changes nothing in the chat. To change a message
    * before it's stored, use {@link BusEventType.PRE_RECEIVE}. To change it later, call
-   * {@link ChatSDKInstanceMessaging.upsertMessage}.
+   * {@link ChatInstanceMessaging.upsertMessage}.
    */
   data: MessageResponse;
 }
@@ -694,6 +700,12 @@ export interface BusEventReset extends BusEvent {
  * Fires once the chat has loaded its history or sent its welcome request. It's a notice: the chat calls every
  * handler right away and doesn't wait for a Promise one returns. Sends don't wait for its handlers.
  *
+ * @deprecated Removed in 2.0.0. To run code once the chat first renders, use
+ * {@link ChatContainerProps.onAfterRender | onAfterRender}. For restored messages, listen for
+ * {@link BusEventType.HISTORY_END}, or the `history:load` event in 2.0.0. To know when loading ends, watch
+ * {@link ChatState.status | status} through {@link ChatInstance.state}: it reads `loading` while the chat
+ * loads history and the welcome. In 2.0.0, read the `isHistoryLoaded` state field instead.
+ *
  * @category Events
  */
 export interface BusEventChatReady extends BusEvent {
@@ -716,8 +728,8 @@ export interface BusEventPreReset extends BusEvent {
   /**
    * Set to `true` to stop the restart. The conversation, its queued messages, and any agent chat
    * stay as they were. {@link BusEventType.RESTART_CONVERSATION} doesn't fire, and
-   * {@link ChatSDKInstanceMessaging.restartConversation} resolves. One write doesn't come back: an
-   * {@link ChatSDKInstanceMessaging.upsertMessage} call that was still waiting on its updater when the
+   * {@link ChatInstanceMessaging.restartConversation} resolves. One write doesn't come back: an
+   * {@link ChatInstanceMessaging.upsertMessage} call that was still waiting on its updater when the
    * restart began is dropped, even if you cancel. If that call was completing a streamed message,
    * the message keeps streaming until your next upsert for it. You can set this after an `await`,
    * such as after asking the user to confirm.
@@ -1002,7 +1014,7 @@ export interface BusEventWorkspacePreOpen extends BusEvent {
 
     /**
      * The ID of the preview card item that opened the workspace, the same ID that item has in
-     * {@link ChatSDKState.messageItems}. It's missing when code opened the workspace, and after
+     * {@link ChatState.messageItems}. It's missing when code opened the workspace, and after
      * the conversation restarts.
      */
     itemID?: string;
@@ -1044,7 +1056,7 @@ export interface BusEventWorkspaceOpen extends BusEvent {
 
     /**
      * The ID of the preview card item that opened the workspace, the same ID that item has in
-     * {@link ChatSDKState.messageItems}. It's missing when code opened the workspace, and after
+     * {@link ChatState.messageItems}. It's missing when code opened the workspace, and after
      * the conversation restarts.
      */
     itemID?: string;
@@ -1086,7 +1098,7 @@ export interface BusEventWorkspacePreClose extends BusEvent {
 
     /**
      * The ID of the preview card item that opened the workspace, the same ID that item has in
-     * {@link ChatSDKState.messageItems}. It's missing when code opened the workspace, and after
+     * {@link ChatState.messageItems}. It's missing when code opened the workspace, and after
      * the conversation restarts.
      */
     itemID?: string;
@@ -1128,7 +1140,7 @@ export interface BusEventWorkspaceClose extends BusEvent {
 
     /**
      * The ID of the preview card item that opened the workspace, the same ID that item has in
-     * {@link ChatSDKState.messageItems}. It's missing when code opened the workspace, and after
+     * {@link ChatState.messageItems}. It's missing when code opened the workspace, and after
      * the conversation restarts.
      */
     itemID?: string;

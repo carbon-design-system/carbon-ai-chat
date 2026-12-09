@@ -8,7 +8,7 @@
  */
 
 import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
-import { OutgoingMessageService } from './outbound/OutgoingMessageService';
+import { outgoingMessageService } from './outbound/OutgoingMessageService';
 import actions from '../../store/actions';
 import {
   selectInputState,
@@ -36,7 +36,7 @@ import {
 import { SendOptions } from '../../../types/instance/ChatInstance';
 import type { ServiceManager } from '../ServiceManager';
 
-const outgoing = new OutgoingMessageService();
+const outgoing = outgoingMessageService;
 
 /**
  * Per-chat send ordering. `sendStartingHydration` is the hydration a send started, and a promise that settles once

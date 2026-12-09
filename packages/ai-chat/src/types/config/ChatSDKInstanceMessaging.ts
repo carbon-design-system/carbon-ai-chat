@@ -16,7 +16,7 @@ import type { MessageState, UpsertMessageUpdater } from './MessagingConfig';
  * Messaging actions for a conversation with no interface. {@link ChatInstanceMessaging} extends it,
  * so a prebuilt chat has all of these too.
  *
- * {@link ChatSDKInstanceMessaging.upsertMessage} writes every assistant message, streamed or not.
+ * {@link ChatInstanceMessaging.upsertMessage} writes every assistant message, streamed or not.
  * The older {@link ChatInstanceMessaging.addMessage} and {@link ChatInstanceMessaging.addMessageChunk}
  * stay on {@link ChatInstanceMessaging}.
  *
@@ -30,11 +30,11 @@ export interface ChatSDKInstanceMessaging {
    * Sends a message to the assistant. First it fires `pre:send`, before the message shows or does
    * anything else. Once every `pre:send` handler accepts, the chat shows the message and queues it.
    * When the message leaves the queue, the chat fires `send` and calls
-   * {@link ChatSDKConfigMessaging.customSendMessage}. Messages sent while another turn runs wait in
+   * {@link PublicConfigMessaging.customSendMessage}. Messages sent while another turn runs wait in
    * the queue and go out in order. The chat doesn't wait for `send` handlers.
    *
    * In the prebuilt chat, sends during a human agent conversation still call
-   * {@link ChatSDKConfigMessaging.customSendMessage}. Only what the user types in the chat's input
+   * {@link PublicConfigMessaging.customSendMessage}. Only what the user types in the chat's input
    * reaches the service desk.
    *
    * If a send starts loading the prebuilt chat, it waits for the load, and sends made during the
@@ -52,8 +52,8 @@ export interface ChatSDKInstanceMessaging {
    *
    * **When the promise rejects:**
    * - When `customSendMessage` throws or rejects, the turn times out
-   *   ({@link ChatSDKConfigMessaging.messageTimeoutSecs}), or you mark the turn failed with
-   *   {@link ChatSDKInstanceMessaging.failTurn} before `customSendMessage` resolves. The
+   *   ({@link PublicConfigMessaging.messageTimeoutSecs}), or you mark the turn failed with
+   *   {@link ChatInstanceMessaging.failTurn} before `customSendMessage` resolves. The
    *   conversation's `status` becomes `'error'`.
    * - When a `pre:send` handler throws or rejects. The promise rejects with that handler's own
    *   error. Nothing shows, `customSendMessage` isn't called, and `status` doesn't change. The
@@ -106,7 +106,7 @@ export interface ChatSDKInstanceMessaging {
    * aren't turns, so a stop leaves them alone.
    *
    * The stop settles the turn at once: `status` returns to `'ready'`, and the stopped turn's
-   * {@link ChatSDKInstanceMessaging.send} promise resolves. Content already streamed stays in the
+   * {@link ChatInstanceMessaging.send} promise resolves. Content already streamed stays in the
    * conversation. Chunks that arrive for the stopped turn afterward are dropped. An
    * `upsertMessage` call still writes, because it's your own write, but it doesn't make the turn
    * active again. Queued messages still go out.
@@ -148,7 +148,7 @@ export interface ChatSDKInstanceMessaging {
    * part of the last turn. It fails assistant turns only.
    *
    * **On a turn that's still running:** it aborts the turn's `customSendMessage` signal with
-   * {@link CancellationReason.TURN_FAILED}. If that turn's {@link ChatSDKInstanceMessaging.send}
+   * {@link CancellationReason.TURN_FAILED}. If that turn's {@link ChatInstanceMessaging.send}
    * promise hasn't settled, it rejects with the error message. Chunks that arrive for the turn
    * afterward are dropped. An `upsertMessage` call still writes, because it's your own write, but
    * `status` stays `'error'`. A resolve that comes later from your `customSendMessage` is ignored.
@@ -159,9 +159,9 @@ export interface ChatSDKInstanceMessaging {
    * inline error. A turn with no response marks the sent message as failed, as a failed send does.
    * Screen readers hear the same announcement as for a send that fails.
    *
-   * It doesn't call {@link ChatSDKConfig.onError}, because you made the call. Calling it again on
+   * It doesn't call {@link PublicConfig.onError}, because you made the call. Calling it again on
    * the failed turn replaces `state.get().error` without announcing again. The next send, a restart,
-   * or {@link ChatSDKInstanceMessaging.clearError} clears the error.
+   * or {@link ChatInstanceMessaging.clearError} clears the error.
    *
    * Resolves once the abort is delivered and the state is updated. Rejects when `messageID` names no
    * message, or a turn other than the active or last one, when the turn is with a human agent, or
@@ -204,14 +204,14 @@ export interface ChatSDKInstanceMessaging {
 
   /**
    * Attaches a file to the next message, through the same steps the prebuilt input uses. It checks
-   * {@link ChatSDKUploadConfig.accept}, `maxFileSizeBytes`, and `maxFiles`, then calls your
-   * {@link ChatSDKUploadConfig.onFileUpload}. The prebuilt chat's `upload.isOn` setting doesn't
+   * {@link UploadConfig.accept}, `maxFileSizeBytes`, and `maxFiles`, then calls your
+   * {@link UploadConfig.onFileUpload}. The prebuilt chat's `upload.isOn` setting doesn't
    * gate it. During a human agent conversation, it checks the service desk's limits instead and
    * hands the file to the desk, which receives it with the next message.
    *
    * Resolves with the file's ID once the upload starts (or, for a service desk, once the file is
    * staged), so you can pass the ID to
-   * {@link ChatSDKInstanceMessaging.removeFile} while it runs. Progress and failure show in
+   * {@link ChatInstanceMessaging.removeFile} while it runs. Progress and failure show in
    * `state.get().pendingUploads`. Rejects when a file breaks a limit, when there's no
    * `onFileUpload` (or, during a human agent conversation, when the desk doesn't take files), or
    * after the chat was removed.
@@ -237,7 +237,7 @@ export interface ChatSDKInstanceMessaging {
    * Takes a file out of the next message. A file still uploading has its upload aborted. An unknown
    * ID does nothing.
    *
-   * @param id The ID {@link ChatSDKInstanceMessaging.addFile} resolved with.
+   * @param id The ID {@link ChatInstanceMessaging.addFile} resolved with.
    */
   removeFile: (id: string) => void;
 
@@ -291,8 +291,8 @@ export interface ChatSDKInstanceMessaging {
    * @remarks A STREAMING sequence whose host simply stops calling `upsertMessage` without
    *   sending a terminal COMPLETE or ERROR write will leave `streamingState.isDone` as
    *   `false` indefinitely. To settle it, write the message with {@link MessageState.COMPLETE}
-   *   or {@link MessageState.ERROR}. You can also call {@link ChatSDKInstanceMessaging.stop} or
-   *   {@link ChatSDKInstanceMessaging.failTurn}, or restart the conversation.
+   *   or {@link MessageState.ERROR}. You can also call {@link ChatInstanceMessaging.stop} or
+   *   {@link ChatInstanceMessaging.failTurn}, or restart the conversation.
    *
    * @example Insert a complete message
    * ```ts
@@ -357,9 +357,9 @@ export interface ChatSDKInstanceMessaging {
    * outstanding messages, and clears the assistant session, so the next message starts a new one. A
    * conversation with a human agent is unchanged.
    *
-   * In a prebuilt chat, if the main window is open and {@link ChatSDKConfigMessaging.skipWelcome}
+   * In a prebuilt chat, if the main window is open and {@link PublicConfigMessaging.skipWelcome}
    * is not set, the chat sends a new welcome request. The promise resolves after
-   * {@link ChatSDKConfigMessaging.customSendMessage} finishes with that request. It sends no welcome
+   * {@link PublicConfigMessaging.customSendMessage} finishes with that request. It sends no welcome
    * request when {@link HomeScreenConfig.isOn} is set, or when the user has a conversation with a human
    * agent, now or earlier in the session.
    *
@@ -374,7 +374,7 @@ export interface ChatSDKInstanceMessaging {
 }
 
 /**
- * Options for {@link ChatSDKInstanceMessaging.failTurn}.
+ * Options for {@link ChatInstanceMessaging.failTurn}.
  *
  * @category Messaging
  * @category SDK

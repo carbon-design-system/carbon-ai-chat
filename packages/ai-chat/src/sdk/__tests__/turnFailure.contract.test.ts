@@ -7,7 +7,7 @@
  *  @license
  */
 
-import type { ChatSDKErrorData } from '../index';
+import type { ErrorData } from '../index';
 import {
   CancellationReason,
   MessageState,
@@ -335,7 +335,7 @@ describe('SDK public turn failure recovery', () => {
     const currentEntered = gate();
     const failCurrent = gate();
     const failure = new Error('Only the current transport failed');
-    const errors: ChatSDKErrorData[] = [];
+    const errors: ErrorData[] = [];
     let currentID: string;
     await withSDK(
       async (sdk) => {

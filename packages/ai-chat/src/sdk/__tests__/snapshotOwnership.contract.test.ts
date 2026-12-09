@@ -7,7 +7,7 @@
  *  @license
  */
 
-import type { ChatSDKState } from '../index';
+import type { ChatState } from '../index';
 import { MessageState } from '../../types/config/MessagingConfig';
 import {
   BusEventType,
@@ -27,7 +27,7 @@ import {
 describe('SDK unread message snapshots', () => {
   it('retains an unread snapshot when a streaming user-defined handler edits and throws', async () => {
     await withSDK(async (sdk) => {
-      let retained: ChatSDKState;
+      let retained: ChatState;
       let calls = 0;
       const failure = new Error('slot handler failed');
       sdk.on({
@@ -69,7 +69,7 @@ describe('SDK unread message snapshots', () => {
     'retains an unread snapshot before successful $label edits',
     async ({ type }) => {
       await withSDK(async (sdk) => {
-        let retained: ChatSDKState;
+        let retained: ChatState;
         let calls = 0;
         sdk.on({
           type,
@@ -102,7 +102,7 @@ describe('SDK unread message snapshots', () => {
   it.each(['unread', 'fresh'] as const)(
     'isolates the %s callback snapshot from transport request edits',
     async (snapshotKind) => {
-      let retained: ChatSDKState;
+      let retained: ChatState;
       let requestID: string;
       let calls = 0;
       await withSDK(
