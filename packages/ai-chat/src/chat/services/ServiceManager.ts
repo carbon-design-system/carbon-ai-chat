@@ -16,8 +16,8 @@ import { AppState } from '../../types/state/AppState';
 import { HumanAgentService } from './haa/HumanAgentService';
 import { CustomPanelManager } from './CustomPanelManager';
 import { HistoryService } from './HistoryService';
-import { MessageUpsertCoordinator } from './MessageUpsertCoordinator';
-import MessageService from './MessageService';
+import { MessageUpsertCoordinator } from './messaging/inbound/MessageUpsertCoordinator';
+import MessageService from './messaging/MessageService';
 import { NamespaceService } from './NamespaceService';
 import { ThemeWatcherService } from './ThemeWatcherService';
 import { UserSessionStorageService } from './UserSessionStorageService';
@@ -26,15 +26,15 @@ import { WriteableElements } from '../../types/instance/WriteableElements';
 import { BusEvent } from '../../types/events/eventBusTypes';
 import type { MainWindowFunctions } from '../../types/utilities/MainWindowFunctions';
 import { ChatInstanceService } from './ChatInstanceService';
-import { ChunkProcessingService } from './ChunkProcessingService';
+import { ChunkProcessingService } from './messaging/inbound/ChunkProcessingService';
 import { HydrationService } from './HydrationService';
 import { InputActionsService } from './InputActionsService';
 import { PublicStateService } from './PublicStateService';
-import { ConversationLifecycleService } from './ConversationLifecycleService';
-import { ReceiveService } from './ReceiveService';
-import { SlotEventService } from './SlotEventService';
-import { SendService } from './SendService';
-import { StreamAnnouncerService } from './StreamAnnouncerService';
+import { MessageCoordinator } from './messaging/MessageCoordinator';
+import { ReceiveService } from './messaging/inbound/ReceiveService';
+import { SlotEventService } from './messaging/presentation/SlotEventService';
+import { SendService } from './messaging/outbound/SendService';
+import { StreamAnnouncerService } from './messaging/presentation/StreamAnnouncerService';
 import { ViewService } from './ViewService';
 import { HasRequestFocus } from '../../types/utilities/HasRequestFocus';
 import type { InputFunctions } from '../components/input/Input';
@@ -106,7 +106,7 @@ class ServiceManager {
   publicStateService: PublicStateService;
 
   /** Coordinates transient loading, send, stream, and error state. */
-  conversationLifecycleService: ConversationLifecycleService;
+  messageCoordinator: MessageCoordinator;
 
   /**
    * Service that owns the inbound receive path.
