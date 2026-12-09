@@ -201,15 +201,22 @@ it('publishes the same conversation states with an adapter or without a view', a
   async function run(withAdapter: boolean) {
     const announce = jest.fn();
     const focus = jest.fn(() => false);
-    const booted = withAdapter ? harnessWithBootView() : harness();
-    const { store, hydration, transport, footer, send, manager, sender } =
-      booted;
-    if ('viewState' in booted) {
-      booted.viewState.setShellHandle('ariaAnnouncer', announce);
-      booted.viewState.setShellHandle('inputComponent', {
-        requestFocus: focus,
-      } as unknown as InputFunctions);
-    }
+    const {
+      store,
+      hydration,
+      transport,
+      footer,
+      send,
+      manager,
+      sender,
+      viewState,
+    } = withAdapter
+      ? harnessWithBootView()
+      : { ...harness(), viewState: undefined as ChatViewState | undefined };
+    viewState?.setShellHandle('ariaAnnouncer', announce);
+    viewState?.setShellHandle('inputComponent', {
+      requestFocus: focus,
+    } as unknown as InputFunctions);
     manager.eventBus = {
       hasListeners: () => false,
     } as unknown as ServiceManager['eventBus'];
