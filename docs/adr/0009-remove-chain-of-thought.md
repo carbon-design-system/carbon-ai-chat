@@ -129,7 +129,7 @@ The list appears above the answer behind a "Show reasoning" toggle. Each step op
 | 1.x | both | Nothing changes at runtime, and nothing warns. Chain of thought keeps rendering as it does today. |
 | 2.0.0 | `@carbon/ai-chat` | Remove `chain_of_thought` from `MessageResponseOptions`. Remove `ChainOfThoughtStep` and `ChainOfThoughtStepStatus` from the browser and server entry points. |
 | 2.0.0 | `@carbon/ai-chat` | Delete the chat's chain-of-thought drawer and its eight language keys. A message that still carries `chain_of_thought` renders without it, with no error or warning. The chat leaves the field on the message like any field of your own, and never reads it. |
-| 2.0.0 | `@carbon/ai-chat-components` | Delete the four elements, their React wrappers and `ChainOfThoughtProps`, their entries in the package's index exports, their types, events, styles, stories, and tests. |
+| 2.0.0 | `@carbon/ai-chat-components` | Delete the four elements, their React wrappers, their entries in the package's index exports, their types, events, styles, stories, and tests. |
 | 2.0.0 | both | Each reasoning step gains a state. This record doesn't set which states exist, how each looks, or what screen readers hear; a later design settles those. It assumes nothing from chain of thought's three statuses or its icons. |
 | 2.0.0 | repository | Delete the `chain-of-thought` example in both flavors, its browser test, and the demo's chain-of-thought scenarios. Reword the reasoning-steps stories and examples that describe themselves in chain-of-thought terms. Each package's 2.0.0 migration guide maps chain of thought to reasoning steps, and the `@carbon/ai-chat` guide lists the eight language keys. |
 
@@ -219,7 +219,7 @@ After, you write the layout as markdown:
 | `description` | The start of `content`. Markdown works the same way. |
 | `request.args` | An "Input" block in `content`. Format it as a JSON code block yourself. |
 | `response.content` | An "Output" block in `content`. Format JSON as a code block yourself; other text passes through as markdown. |
-| `status` | An omitted status showed as success. The step's state, once its design lands. The states may not match chain of thought's three one for one. Until then, put it in the title or in `content`. |
+| `status` | An omitted status showed as success. Once the state design lands, it becomes the step's state, though the states may not match chain of thought's three one for one. Until then, put it in the title or in `content`. |
 | Step number | No field, and none is planned. Add it to the title if you want it. |
 
 ### A message that used both now has one list
