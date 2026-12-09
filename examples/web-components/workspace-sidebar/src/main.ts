@@ -256,8 +256,8 @@ export class Demo extends LitElement {
       // Debug log so the toggle source-of-truth is visible during integration.
       console.log({ viewState: state.viewState });
       if (state.viewState.mainWindow) {
-        // Currently open, so closing the chat is the inverse action; LAUNCHER hides the mainWindow.
-        await this.instance.changeView(ViewType.LAUNCHER);
+        // Currently open, so closing the chat is the inverse action; { mainWindow: false } hides the mainWindow.
+        await this.instance.changeView({ mainWindow: false });
       } else {
         // Currently closed, so re-open by switching to the MAIN_WINDOW view.
         await this.instance.changeView(ViewType.MAIN_WINDOW);
