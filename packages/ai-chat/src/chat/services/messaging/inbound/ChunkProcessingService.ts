@@ -13,32 +13,32 @@ import cloneDeepWith from 'lodash-es/cloneDeepWith.js';
 import {
   captureMessageEvent,
   eventValueMapper,
-} from '../utils/messageEventOwnership';
+} from '../../../utils/messageEventOwnership';
 
-import actions from '../store/actions';
+import actions from '../../../store/actions';
 import {
   applyChunk,
   chunkHasDisplayableContent,
   FinalResponseChunk,
   resolveChunkContext,
-} from '../utils/streamingUtils';
-import { consoleError, consoleWarn } from '../utils/miscUtils';
+} from '../../../utils/streamingUtils';
+import { consoleError, consoleWarn } from '../../../utils/miscUtils';
 import {
   ResolvablePromise,
   resolvablePromise,
-} from '../utils/resolvablePromise';
+} from '../../../utils/resolvablePromise';
 import {
   isStreamFinalResponse,
   isStreamPartialItem,
   isTyping,
   renderAsUserDefinedMessage,
   streamItemID,
-} from '../utils/messageUtils';
-import { sleep } from '../utils/lang/promiseUtils';
+} from '../../../utils/messageUtils';
+import { sleep } from '../../../utils/lang/promiseUtils';
 import {
   AddMessageOptions,
   MessageState,
-} from '../../types/config/MessagingConfig';
+} from '../../../../types/config/MessagingConfig';
 import {
   GenericItem,
   ItemStreamingMetadata,
@@ -47,10 +47,10 @@ import {
   PartialOrCompleteItemChunk,
   PauseItem,
   StreamChunk,
-} from '../../types/messaging/Messages';
-import { DeepPartial } from '../../types/utilities/DeepPartial';
-import { OnErrorType } from '../../types/config/ErrorConfig';
-import type { ServiceManager } from './ServiceManager';
+} from '../../../../types/messaging/Messages';
+import { DeepPartial } from '../../../../types/utilities/DeepPartial';
+import { OnErrorType } from '../../../../types/config/ErrorConfig';
+import type { ServiceManager } from '../../ServiceManager';
 
 interface RequestChunkErrors {
   restartGeneration: number;
@@ -170,7 +170,7 @@ class ChunkProcessingService {
       chunk,
       messageID
     );
-    const lifecycle = this.serviceManager.conversationLifecycleService;
+    const lifecycle = this.serviceManager.messageCoordinator;
     // After the user stops a request, its own response still takes its closing complete_item and
     // final_response, but no more partial content. After a failed send, its own response still
     // takes every chunk.
@@ -290,7 +290,7 @@ class ChunkProcessingService {
 
       if (messageID && (isPartialItem || isCompleteItem)) {
         runCoreOperation(() =>
-          this.serviceManager.conversationLifecycleService.responseStreaming(
+          this.serviceManager.messageCoordinator.responseStreaming(
             messageID,
             undefined,
             requestID
@@ -300,7 +300,7 @@ class ChunkProcessingService {
 
       if (messageID && isStreamFinalResponse(chunk) && isCurrent()) {
         runCoreOperation(() =>
-          this.serviceManager.conversationLifecycleService.responseReceived(
+          this.serviceManager.messageCoordinator.responseReceived(
             messageID,
             undefined,
             requestID
@@ -318,10 +318,8 @@ class ChunkProcessingService {
         '';
       if (
         isPartialItem &&
-        !this.serviceManager.conversationLifecycleService.isRequestStopped(
-          requestID
-        ) &&
-        !this.serviceManager.conversationLifecycleService.isResponseStopped(
+        !this.serviceManager.messageCoordinator.isRequestStopped(requestID) &&
+        !this.serviceManager.messageCoordinator.isResponseStopped(
           cancellationID
         )
       ) {
@@ -416,7 +414,7 @@ class ChunkProcessingService {
         );
       }
       if (terminalConversationFailure) {
-        this.serviceManager.conversationLifecycleService.fail({
+        this.serviceManager.messageCoordinator.fail({
           messageID: requestID ?? messageID,
         });
         requestErrors?.reportedErrors.add(error);
