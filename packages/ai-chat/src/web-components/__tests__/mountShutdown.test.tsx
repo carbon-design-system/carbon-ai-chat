@@ -134,7 +134,7 @@ describe('shutdown through the mount path', () => {
       }
     });
 
-    it('retires reused mount listeners when renderer cleanup throws', async () => {
+    it('keeps a reused chat and its listeners when renderer cleanup throws', async () => {
       const error = new Error('Reusable renderer cleanup failed');
       const mount = renderer.mount(document.createElement('div'));
       vi.spyOn(renderer, 'mount').mockReturnValueOnce({
@@ -207,6 +207,13 @@ describe('shutdown through the mount path', () => {
         second.instance.on({ type: BusEventType.VIEW_CHANGE, handler: liveOn });
         second.instance.state.subscribe(liveState);
         liveState.mockClear();
+        // Listeners added through the first mount's instance stay with the
+        // chat, so they hear the next mount's view change and message too.
+        // Each once has fired a single time by the end, whichever view change
+        // it heard.
+        [oldOn, oldState, lateOn, lateState].forEach((listener) =>
+          listener.mockClear()
+        );
         await second.instance.changeView(ViewType.MAIN_WINDOW);
         await second.instance.messaging.addMessage({
           id: 'after-cleanup-error',
@@ -218,20 +225,21 @@ describe('shutdown through the mount path', () => {
         });
         expect(liveOn).toHaveBeenCalledTimes(1);
         expect(liveState).toHaveBeenCalled();
+        expect(second.instance).toBe(first.instance);
         expect({
           oldOn: oldOn.mock.calls.length,
           oldOnce: oldOnce.mock.calls.length,
-          oldState: oldState.mock.calls.length,
+          oldState: oldState.mock.calls.length > 0,
           lateOn: lateOn.mock.calls.length,
           lateOnce: lateOnce.mock.calls.length,
-          lateState: lateState.mock.calls.length,
+          lateState: lateState.mock.calls.length > 0,
         }).toEqual({
-          oldOn: 0,
-          oldOnce: 0,
-          oldState: 0,
-          lateOn: 0,
-          lateOnce: 0,
-          lateState: 0,
+          oldOn: 1,
+          oldOnce: 1,
+          oldState: true,
+          lateOn: 1,
+          lateOnce: 1,
+          lateState: true,
         });
       } finally {
         if (second) {
