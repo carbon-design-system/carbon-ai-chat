@@ -11,25 +11,23 @@
  * Example: Carbon AI Chat — User-defined responses
  *
  * Demonstrates: rendering `user_defined` response items via
- * `renderUserDefinedResponse`, with `STATE_CHANGE` tracking of
- * `activeResponseId` so each rendered card can show whether it is the
- * latest message in the conversation.
+ * `renderUserDefinedResponse`, with `instance.state.select` tracking the
+ * newest response in `state.messages` so each rendered card can show
+ * whether it is the latest message in the conversation.
  *
  * APIs exercised:
  *   - `ChatCustomElement` from `@carbon/ai-chat`
  *   - `renderUserDefinedResponse` (see `./renderUserDefinedResponse.tsx`)
- *   - `BusEventType.STATE_CHANGE` for `activeResponseId`
+ *   - `instance.state.get` / `instance.state.select` for the newest response in `messages`
  *   - `MessageResponseTypes.USER_DEFINED` (see `./customSendMessage.ts`)
  *
  * Start reading at: `App()` and `renderUserDefinedResponseFactory`.
  */
 
 import {
-  BusEvent,
-  BusEventStateChange,
-  BusEventType,
   ChatCustomElement,
   ChatInstance,
+  Message,
   PublicConfig,
 } from '@carbon/ai-chat';
 import React, { useMemo, useState } from 'react';
@@ -51,30 +49,36 @@ const config: PublicConfig = {
   openChatByDefault: true,
 };
 
+// The newest response in the conversation, whether or not its turn has ended.
+// Requests have `input` and responses have `output`, so this skips the user's messages.
+function newestResponseID(messages: readonly Message[]): string | null {
+  for (let index = messages.length - 1; index >= 0; index -= 1) {
+    if ('output' in messages[index]) {
+      return messages[index].id ?? null;
+    }
+  }
+  return null;
+}
+
 function App() {
-  const [activeResponseId, setActiveResponseId] = useState<string | null>(null);
+  const [latestResponseID, setLatestResponseID] = useState<string | null>(null);
 
   function onBeforeRender(instance: ChatInstance) {
-    const initialState = instance.getState();
-    setActiveResponseId(initialState.activeResponseId ?? null);
+    const initialState = instance.state.get();
+    setLatestResponseID(newestResponseID(initialState.messages));
 
-    // BusEventType.STATE_CHANGE — mirror activeResponseId into React state so each
+    // instance.state.select mirrors the newest response ID into React state so each
     // user-defined card can re-render when the latest response in the conversation changes.
-    instance.on({
-      type: BusEventType.STATE_CHANGE,
-      handler: (event: BusEvent) => {
-        const { previousState, newState } = event as BusEventStateChange;
-        // Skip work unless activeResponseId itself changed; STATE_CHANGE fires for any state slice.
-        if (previousState?.activeResponseId !== newState?.activeResponseId) {
-          setActiveResponseId(newState.activeResponseId ?? null);
-        }
-      },
-    });
+    // The listener runs only when that ID changes, not on every new message.
+    instance.state.select(
+      (state) => newestResponseID(state.messages),
+      (responseID) => setLatestResponseID(responseID)
+    );
   }
 
   const renderUserDefinedResponse = useMemo(
-    () => renderUserDefinedResponseFactory(activeResponseId),
-    [activeResponseId]
+    () => renderUserDefinedResponseFactory(latestResponseID),
+    [latestResponseID]
   );
 
   return (

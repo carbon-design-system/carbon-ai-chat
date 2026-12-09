@@ -114,6 +114,8 @@ See {@link ChatContainerProps} for the accepted props.
 
 To call instance methods later, capture the {@link ChatInstance} from {@link ChatContainerProps.onBeforeRender | onBeforeRender} or {@link ChatContainerProps.onAfterRender | onAfterRender}. See those props for an example.
 
+The chat input is ready to use once `onAfterRender` runs. A first effect in content you render, such as a user-defined response or a writeable element, can run before the input editor is in place. A call such as `requestFocus` can then do nothing. Wait for `onAfterRender` before you call it.
+
 ## User-defined responses
 
 This component can also manage `user_defined` responses (see {@link UserDefinedItem}). To learn what they are and how they're styled, see [Customizing responses](./Responses.md). You must pass a {@link ChatContainerProps.renderUserDefinedResponse | renderUserDefinedResponse} function as a render prop, which returns a React component that renders content for the message tied to that response.
@@ -186,6 +188,8 @@ function renderUserDefinedResponse(
 ```
 
 The renderer can also read your app's state, or drive streaming. Wrap the prop in `useCallback` so it changes only when your state does, and read {@link RenderUserDefinedState.partialItems | partialItems} for streaming — see [the streaming model](./Responses.md#streaming-and-updates) for how `partialItems` and chunk correlation work. For runnable versions, see the [basic](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/react/basic) and [streaming](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/react/reasoning-with-streaming-generic-items) examples.
+
+{@link RenderUserDefinedState.isActiveResponse | isActiveResponse} is `true` while this response is the one the turn in flight is filling ({@link ChatState.activeResponseId | activeResponseId}). When the turn ends, a later response of the same turn takes over, or the next send starts, the chat calls your renderer again with `false`. So you don't need your own state subscription to turn off controls that only make sense while the reply is coming in.
 
 ## Slots
 
@@ -270,4 +274,5 @@ Your backend sends nothing extra for this. Passing the render prop is the whole 
 
 ## Related
 
+- [Keeping a chat through a remount](./Lifecycle.md) — keep the conversation when the chat leaves the page and comes back, or start fresh on logout.
 - [UI customization](./Customization.md) — theme the chat, control its layout, and inject your own content into slots, panels, responses, and footers.

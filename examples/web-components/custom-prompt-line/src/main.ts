@@ -18,7 +18,7 @@ import type {
   InputChangeEventDetail,
   PromptLineElement,
 } from '@carbon/ai-chat-components/es/components/prompt-line/index.js';
-import { BusEventType, type ChatInstance } from '@carbon/ai-chat';
+import type { ChatInstance } from '@carbon/ai-chat';
 import { css, html, LitElement, nothing, unsafeCSS } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { customSendMessage } from './customSendMessage';
@@ -48,16 +48,11 @@ export class Demo extends LitElement {
   private setup = (instance: ChatInstance) => {
     this.unsubscribe?.();
     this.instance = instance;
-    const update = () => {
-      this.blocked = isSendBlocked(instance.getState());
-    };
+    this.blocked = isSendBlocked(instance.state.get());
     // Public state keeps host controls in sync with loading and uploads.
-    const subscription = { type: BusEventType.STATE_CHANGE, handler: update };
-    instance.on(subscription);
-    this.unsubscribe = () => {
-      instance.off(subscription);
-    };
-    update();
+    this.unsubscribe = instance.state.select(isSendBlocked, (blocked) => {
+      this.blocked = blocked;
+    });
   };
 
   private send = async () => {
@@ -65,7 +60,7 @@ export class Demo extends LitElement {
       !this.instance ||
       this.busy ||
       !this.text.trim() ||
-      isSendBlocked(this.instance.getState())
+      isSendBlocked(this.instance.state.get())
     ) {
       return;
     }
@@ -77,7 +72,7 @@ export class Demo extends LitElement {
     this.busy = true;
     this.error = '';
     try {
-      await this.instance.send({
+      await this.instance.messaging.send({
         input: {
           text: this.text,
           structured_data: { fields: [{ id: 'composer', value: 'custom' }] },

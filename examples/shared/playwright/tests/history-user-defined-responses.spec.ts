@@ -11,8 +11,8 @@
  *
  * Runs against both the React and Web Components examples. Each host restores
  * three `user_defined` cards through `insertHistory`, and every card reads
- * `activeResponseId` from chat state to say whether it is the most recent
- * message.
+ * the newest response in `state.messages` to say whether it is the most
+ * recent message.
  *
  * Checks that the chat mounts, that only the last restored card reads "Yes",
  * and that sending a live `user_defined` message moves "Yes" to the new card

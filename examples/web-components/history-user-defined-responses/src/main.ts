@@ -13,16 +13,16 @@
  * Demonstrates: rehydrating a conversation that contains multiple
  * `user_defined` cards via `customLoadHistory` + `insertHistory`
  * (returning `HTMLElement` from `renderUserDefinedResponse`), and showing
- * that `activeResponseId` (read via `instance.getState()` and tracked via
- * `BusEventType.STATE_CHANGE`) correctly identifies only the most-recent
- * card as active across a multi-card view.
+ * that the newest response in `state.messages` (read via
+ * `instance.state.get()` and tracked via `instance.state.select`) identifies
+ * only the most-recent card as active across a multi-card view.
  *
  * APIs exercised:
  *   - `<cds-aichat-custom-element>`
  *   - `messaging.customLoadHistory` (see `./customLoadHistory.ts`)
  *   - `instance.messaging.clearConversation` / `insertHistory`
  *   - `renderUserDefinedResponse` (returns an `HTMLElement`)
- *   - `BusEventType.STATE_CHANGE` for `activeResponseId`
+ *   - `instance.state.get` / `instance.state.select` for the newest response in `messages`
  *   - `MessageResponseTypes.USER_DEFINED` (see `./customSendMessage.ts`)
  *
  * Start reading at: `onBeforeRender` and the `updated()` hook.
@@ -30,14 +30,12 @@
 
 import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
 
-import {
-  BusEventType,
-  type BusEvent,
-  type BusEventStateChange,
-  type ChatInstance,
-  type PublicConfig,
-  type RenderUserDefinedState,
-  type UserDefinedItem,
+import type {
+  ChatInstance,
+  Message,
+  PublicConfig,
+  RenderUserDefinedState,
+  UserDefinedItem,
 } from '@carbon/ai-chat';
 import { html, LitElement, css, PropertyValues } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
@@ -60,6 +58,16 @@ const config: PublicConfig = {
   openChatByDefault: true,
 };
 
+// The newest response in the conversation, whether or not its turn has ended. Requests have `input` and responses have `output`, so this skips the user's messages.
+function newestResponseID(messages: readonly Message[]): string | null {
+  for (let index = messages.length - 1; index >= 0; index -= 1) {
+    if ('output' in messages[index]) {
+      return messages[index].id ?? null;
+    }
+  }
+  return null;
+}
+
 interface TrackedElementData {
   text: string;
   fullMessageId?: string;
@@ -81,27 +89,23 @@ export class Demo extends LitElement {
   `;
 
   @state()
-  accessor activeResponseId: string | null = null;
+  accessor latestResponseID: string | null = null;
 
-  // Each rendered user_defined element is kept alongside its source data so `updated()` can re-render its content imperatively when `activeResponseId` changes; the chat owns these nodes' lifetimes, not Lit.
+  // Each rendered user_defined element is kept alongside its source data so `updated()` can re-render its content imperatively when `latestResponseID` changes; the chat owns these nodes' lifetimes, not Lit.
   private _userDefinedElements = new Map<HTMLElement, TrackedElementData>();
 
   onBeforeRender = (instance: ChatInstance) => {
-    // Order is load-bearing: seed → subscribe → insertHistory. If insertHistory ran first, the resulting STATE_CHANGE for activeResponseId would fire before the listener exists and the seeded null would stick.
-    const initialState = instance.getState();
-    this.activeResponseId = initialState.activeResponseId ?? null;
+    // Order is load-bearing: seed → select → insertHistory. If insertHistory ran first, the restored messages would land before the listener exists and the seeded null would stick.
+    const initialState = instance.state.get();
+    this.latestResponseID = newestResponseID(initialState.messages);
 
-    // BusEventType.STATE_CHANGE: mirror `activeResponseId` into a reactive @state so Lit's `updated()` lifecycle fires and tracked elements can refresh (including for the change emitted by insertHistory below).
-    instance.on({
-      type: BusEventType.STATE_CHANGE,
-      handler: (event: BusEvent) => {
-        const { previousState, newState } = event as BusEventStateChange;
-        // Guard against unrelated state changes so we only re-render when the active response actually flipped.
-        if (previousState?.activeResponseId !== newState?.activeResponseId) {
-          this.activeResponseId = newState.activeResponseId ?? null;
-        }
-      },
-    });
+    // instance.state.select mirrors the newest response ID into a reactive @state so Lit's `updated()` lifecycle fires and tracked elements can refresh (including for the change from insertHistory below). The listener runs only when that ID changes.
+    instance.state.select(
+      (state) => newestResponseID(state.messages),
+      (responseID) => {
+        this.latestResponseID = responseID;
+      }
+    );
 
     // Auto-rehydrate so the example surface has multiple user_defined cards from the start. clearConversation runs first because insertHistory appends; on a fresh chat it is idempotent and defends against re-entry if onBeforeRender ever fires twice.
     void (async () => {
@@ -113,7 +117,7 @@ export class Demo extends LitElement {
 
   protected updated(changedProperties: PropertyValues): void {
     // Lit cannot re-render the chat-owned children declaratively, so when the tracked id changes we walk the Map and mutate each detached element directly.
-    if (changedProperties.has('activeResponseId')) {
+    if (changedProperties.has('latestResponseID')) {
       for (const [el, data] of this._userDefinedElements) {
         // Drop entries whose host node has been removed from the DOM by the chat to keep the Map from leaking across long sessions.
         if (!el.isConnected) {
@@ -127,11 +131,11 @@ export class Demo extends LitElement {
 
   private updateElementContent(el: HTMLElement, data: TrackedElementData) {
     const isLatest =
-      Boolean(this.activeResponseId) &&
-      data.fullMessageId === this.activeResponseId;
+      Boolean(this.latestResponseID) &&
+      data.fullMessageId === this.latestResponseID;
     el.innerHTML = `
       ${data.text}
-      <div>Latest response id: ${this.activeResponseId ?? 'none yet'}</div>
+      <div>Latest response id: ${this.latestResponseID ?? 'none yet'}</div>
       <div>Is this the most recent message? ${isLatest ? 'Yes' : 'Nope'}</div>
     `;
   }
@@ -152,7 +156,7 @@ export class Demo extends LitElement {
         text: messageItem.user_defined.text as string,
         fullMessageId: state.fullMessage?.id,
       };
-      // Register before the first paint so the element is already tracked if `activeResponseId` flips on the very next tick.
+      // Register before the first paint so the element is already tracked if `latestResponseID` flips on the very next tick.
       this._userDefinedElements.set(el, data);
       this.updateElementContent(el, data);
       return el;

@@ -8,7 +8,7 @@ Translate the chat's built-in text, format dates and times for a region, and ren
 
 ## Languages
 
-Most content in Carbon AI Chat originates from an assistant, so it displays in whatever language the assistant wrote it in. Some text is hard-coded, however, such as the "Type something..." placeholder in the input field or "Choose a date" on the date picker; these strings display in English by default, but you can change them.
+Most content in Carbon AI Chat originates from an assistant, so it displays in whatever language the assistant wrote it in. Some text is hard-coded, however, such as the "Type something..." placeholder in the input field; these strings display in English by default, but you can change them.
 
 To change any text string, pass a {@link PublicConfig.strings | strings} prop to the React or web component, providing a partial language pack object that merges with the defaults. The {@link LanguagePack} type lists the available string keys.
 

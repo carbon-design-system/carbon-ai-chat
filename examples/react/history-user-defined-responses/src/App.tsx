@@ -12,27 +12,25 @@
  *
  * Demonstrates: rehydrating a conversation that contains multiple
  * `user_defined` cards via `customLoadHistory` + `insertHistory`, and
- * showing that `activeResponseId` (read via `instance.getState()` and
- * tracked via `BusEventType.STATE_CHANGE`) correctly identifies only the
- * most-recent card as active across a multi-card view.
+ * showing that the newest response in `state.messages` (read via
+ * `instance.state.get()` and tracked via `instance.state.select`) identifies
+ * only the most-recent card as active across a multi-card view.
  *
  * APIs exercised:
  *   - `ChatCustomElement` from `@carbon/ai-chat`
  *   - `messaging.customLoadHistory` (see `./customLoadHistory.ts`)
  *   - `instance.messaging.clearConversation` / `insertHistory`
  *   - `renderUserDefinedResponse` (see `./renderUserDefinedResponse.tsx`)
- *   - `BusEventType.STATE_CHANGE` for `activeResponseId`
+ *   - `instance.state.get` / `instance.state.select` for the newest response in `messages`
  *   - `MessageResponseTypes.USER_DEFINED` (see `./customSendMessage.ts`)
  *
  * Start reading at: `App()` then `onBeforeRender`.
  */
 
 import {
-  BusEvent,
-  BusEventStateChange,
-  BusEventType,
   ChatCustomElement,
   ChatInstance,
+  Message,
   PublicConfig,
 } from '@carbon/ai-chat';
 import React, { useMemo, useState } from 'react';
@@ -57,25 +55,29 @@ const config: PublicConfig = {
   openChatByDefault: true,
 };
 
+// The newest response in the conversation, whether or not its turn has ended. Requests have `input` and responses have `output`, so this skips the user's messages.
+function newestResponseID(messages: readonly Message[]): string | null {
+  for (let index = messages.length - 1; index >= 0; index -= 1) {
+    if ('output' in messages[index]) {
+      return messages[index].id ?? null;
+    }
+  }
+  return null;
+}
+
 function App() {
-  const [activeResponseId, setActiveResponseId] = useState<string | null>(null);
+  const [latestResponseID, setLatestResponseID] = useState<string | null>(null);
 
   function onBeforeRender(instance: ChatInstance) {
-    // Order is load-bearing: seed → subscribe → insertHistory. If insertHistory ran first, the resulting STATE_CHANGE for activeResponseId would fire before the listener exists and the seeded null would stick.
-    const initialState = instance.getState();
-    setActiveResponseId(initialState.activeResponseId ?? null);
+    // Order is load-bearing: seed → select → insertHistory. If insertHistory ran first, the restored messages would land before the listener exists and the seeded null would stick.
+    const initialState = instance.state.get();
+    setLatestResponseID(newestResponseID(initialState.messages));
 
-    // BusEventType.STATE_CHANGE — mirror activeResponseId into React state so each user-defined card can re-render when the latest response in the conversation changes (including the change emitted by insertHistory below).
-    instance.on({
-      type: BusEventType.STATE_CHANGE,
-      handler: (event: BusEvent) => {
-        const { previousState, newState } = event as BusEventStateChange;
-        // Skip work unless activeResponseId itself changed; STATE_CHANGE fires for any state slice.
-        if (previousState?.activeResponseId !== newState?.activeResponseId) {
-          setActiveResponseId(newState.activeResponseId ?? null);
-        }
-      },
-    });
+    // instance.state.select mirrors the newest response ID into React state so each user-defined card can re-render when the latest response in the conversation changes (including the change from insertHistory below). The listener runs only when that ID changes.
+    instance.state.select(
+      (state) => newestResponseID(state.messages),
+      (responseID) => setLatestResponseID(responseID)
+    );
 
     // Auto-rehydrate so the example surface has multiple user_defined cards from the start. clearConversation runs first because insertHistory appends; on a fresh chat it is idempotent and defends against re-entry if onBeforeRender ever fires twice.
     void (async () => {
@@ -86,8 +88,8 @@ function App() {
   }
 
   const renderUserDefinedResponse = useMemo(
-    () => renderUserDefinedResponseFactory(activeResponseId),
-    [activeResponseId]
+    () => renderUserDefinedResponseFactory(latestResponseID),
+    [latestResponseID]
   );
 
   return (
