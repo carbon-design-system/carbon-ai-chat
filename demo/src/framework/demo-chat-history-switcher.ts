@@ -98,7 +98,7 @@ export class DemoChatHistorySwitcher extends LitElement {
         const historyPanel = this.instance.customPanels.getPanel(
           PanelType.HISTORY
         );
-        const isOpen = this.instance.getState().customPanels.history.isOpen;
+        const isOpen = this.instance.state.get().customPanels.history.isOpen;
 
         if (isOpen) {
           await historyPanel.close();

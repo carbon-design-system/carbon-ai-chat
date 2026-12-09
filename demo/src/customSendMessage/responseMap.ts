@@ -25,7 +25,6 @@ import {
   doConversationalSearch,
   doConversationalSearchStreaming,
 } from './doConversationalSearch';
-import { doDate } from './doDate';
 import { doError } from './doError';
 import { doGrid } from './doGrid';
 import { doHumanAgent } from './doHumanAgent';
@@ -104,7 +103,6 @@ const BASE_RESPONSE_MAP: Record<string, ResponseHandler> = sortResponseMap({
       requestOptions,
       requestID
     ),
-  date: (instance, _requestOptions, requestID) => doDate(instance, requestID),
   grid: (instance, _requestOptions, requestID) => doGrid(instance, requestID),
   'human agent': (instance, _requestOptions, requestID) =>
     doHumanAgent(instance, requestID),

@@ -10,12 +10,11 @@
 import './styles.scss';
 import '@carbon/ai-chat/dist/es/web-components/cds-aichat-container/index.js';
 
-import {
-  BusEventType,
-  type ChatInstance,
-  type PublicConfig,
-  type RenderUserDefinedState,
-  type UserDefinedItem,
+import type {
+  ChatInstance,
+  PublicConfig,
+  RenderUserDefinedState,
+  UserDefinedItem,
 } from '@carbon/ai-chat';
 import { html, LitElement, css, PropertyValues } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
@@ -58,20 +57,15 @@ export class Demo extends LitElement {
   onBeforeRender = (instance: ChatInstance) => {
     // Set the instance in state.
     this.instance = instance;
-    const initialState = instance.getState();
+    const initialState = instance.state.get();
     this.activeResponseId = initialState.activeResponseId ?? null;
 
-    instance.on({
-      type: BusEventType.STATE_CHANGE,
-      handler: (event: any) => {
-        if (
-          event.previousState?.activeResponseId !==
-          event.newState?.activeResponseId
-        ) {
-          this.activeResponseId = event.newState.activeResponseId ?? null;
-        }
-      },
-    });
+    instance.state.select(
+      (state) => state.activeResponseId,
+      (activeResponseId) => {
+        this.activeResponseId = activeResponseId ?? null;
+      }
+    );
   };
 
   /**

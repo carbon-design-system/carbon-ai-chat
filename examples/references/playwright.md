@@ -81,7 +81,7 @@ Read [watch state](../shared/playwright/tests/watch-state.spec.ts) when testing 
 
 The host reads `Chat View` before a float example opens. Await the launcher, open it, then await the homescreen and the host's `Homescreen` label. Scope labels to the host's `.watch-state-host` element in either flavor. Minimize and reopen alone cannot prove updates to `homeScreenState.isHomeScreenOpen`; move between the home screen and conversation.
 
-Prefer the host DOM for displayed state. If the host exposes its instance, poll only the relevant `instance.getState()` field. The demo's `window.chatInstance` is not an example convention; do not add a global just for a test.
+Prefer the host DOM for displayed state. If the host exposes its instance, poll only the relevant `instance.state.get()` field. The demo's `window.chatInstance` is not an example convention; do not add a global just for a test.
 
 ## Accessibility
 

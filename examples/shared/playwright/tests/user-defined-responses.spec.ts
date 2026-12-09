@@ -11,9 +11,9 @@
  * Runs against both the React and Web Components examples.
  *
  * The host renders `user_defined` items through `renderUserDefinedResponse` and
- * tracks `activeResponseId` from `STATE_CHANGE`, so each card says whether it
- * is the latest message. The test sends two requests and checks both cards stay
- * and only the newer one reports itself as latest.
+ * tracks `activeResponseId` with `instance.state.select`, so each card says
+ * whether it is the latest message. The test sends two requests and checks
+ * both cards stay and only the newer one reports itself as latest.
  */
 
 import { PageObjectId } from '@carbon/ai-chat/server';
