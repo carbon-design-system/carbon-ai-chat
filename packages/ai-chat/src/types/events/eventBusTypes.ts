@@ -42,32 +42,34 @@ export enum BusEventType {
   CLOSE_PANEL_BUTTON_TOGGLED = 'closePanelButton:toggled',
 
   /**
-   * Fired before a message is received. Can take mutations to the message.
+   * Fired before the chat stores a completed assistant message. Handlers can change the message, or cancel it.
    */
   PRE_RECEIVE = 'pre:receive',
 
   /**
-   * Fired after a message is received.
+   * Fired after the chat stores a completed assistant message. The chat doesn't wait for its handlers.
    */
   RECEIVE = 'receive',
 
   /**
-   * Fired before a message is sent to customSendMessage. Can take mutations to the message.
+   * Fired when a send starts, before the message shows. Handlers can change the message, or cancel the send.
    */
   PRE_SEND = 'pre:send',
 
   /**
-   * Fired after the message is sent to customSendMessage.
+   * Fired when a message leaves the send queue, just before the chat calls customSendMessage. The chat doesn't wait
+   * for its handlers.
    */
   SEND = 'send',
 
   /**
-   * Fired before the view changes (e.g. when the chat window closes).
+   * Fired before the view changes (e.g. when the chat window closes). Handlers can change the new view, or cancel
+   * the change.
    */
   VIEW_PRE_CHANGE = 'view:pre:change',
 
   /**
-   * Fired after the view changes (e.g. when the chat window closes).
+   * Fired after the view changes (e.g. when the chat window closes). The chat doesn't wait for its handlers.
    */
   VIEW_CHANGE = 'view:change',
 
@@ -114,24 +116,24 @@ export enum BusEventType {
   HISTORY_PANEL_NEW_CHAT = 'history:newChat',
 
   /**
-   * Fired when the user picks "View chats" in the mobile header menu, before the history panel opens. Only that menu
-   * item fires it; `customPanels.getPanel(PanelType.HISTORY).open()` doesn't. The chat doesn't wait for handlers, so
-   * a handler can't delay or stop the open.
+   * Fired before the history panel opens, from `customPanels.getPanel(PanelType.HISTORY).open()` or the "View chats"
+   * item in the mobile header menu. Handlers can cancel the open.
    */
   HISTORY_PANEL_PRE_OPEN = 'historyPanel:pre:open',
 
   /**
-   * Fired before a conversation restarts.
+   * Fired before a conversation restarts. Handlers can cancel the restart.
    */
   PRE_RESTART_CONVERSATION = 'pre:restartConversation',
 
   /**
-   * Fired after a conversation restarts.
+   * Fired after a conversation restarts, before the chat loads the new one. The chat doesn't wait for its handlers.
    */
   RESTART_CONVERSATION = 'restartConversation',
 
   /**
-   * When the chat has finished hydrating from history or welcome node request.
+   * When the chat has finished hydrating from history or welcome node request. The chat doesn't wait for its
+   * handlers.
    *
    * @deprecated Removed in 2.0.0. To run code once the chat first renders, use
    * {@link ChatContainerProps.onAfterRender | onAfterRender}. For restored messages, listen for
@@ -142,64 +144,56 @@ export enum BusEventType {
   CHAT_READY = 'chat:ready',
 
   /**
-   * Fired as the default custom panel starts to draw open. It fires after `open()` resolves, when
-   * `customPanels.default.isOpen` already reads `true`, so a handler can't run before the change.
+   * Fired before the default custom panel opens, while `customPanels.default.isOpen` still reads `false`. The chat
+   * waits for its handlers. Set `cancel` to keep the panel closed. See {@link BusEventCustomPanelPreOpen}.
    *
-   * It also fires when a panel that covered the custom panel, such as the error panel, closes and the
-   * custom panel shows again, with no `open()` call. In 2.0.0, covering or uncovering the custom
-   * panel fires none of the `customPanel` events.
+   * Another panel covering or uncovering the custom panel, such as the error panel, fires none of the
+   * `customPanel` events.
    */
   CUSTOM_PANEL_PRE_OPEN = 'customPanel:pre:open',
 
   /**
-   * Fired after a custom panel opens.
-   *
-   * It also fires when a panel that covered the custom panel, such as the error panel, closes and the
-   * custom panel shows again. In 2.0.0, covering or uncovering the custom panel fires none of the
-   * `customPanel` events.
+   * Fired after the default custom panel opens, once its open transition ends. With no transition to run, it fires
+   * as soon as `customPanels.default.isOpen` turns `true`. See {@link BusEventCustomPanelOpen}.
    */
   CUSTOM_PANEL_OPEN = 'customPanel:open',
 
   /**
-   * Fired as the default custom panel starts to draw closed. After a `close()` call, it fires once
-   * `close()` resolves, when `customPanels.default.isOpen` already reads `false`, so a handler can't run
-   * before the change.
-   *
-   * It also fires when another panel, such as the error panel, opens over the custom panel. Then
-   * `customPanels.default.isOpen` stays `true`, because the panel is only covered. In 2.0.0, covering or
-   * uncovering the custom panel fires none of the `customPanel` events.
+   * Fired before the default custom panel closes, while `customPanels.default.isOpen` still reads `true`. The chat
+   * waits for its handlers. Set `cancel` to keep the panel open. A restart or a clear closes the panel anyway. See
+   * {@link BusEventCustomPanelPreClose}.
    */
   CUSTOM_PANEL_PRE_CLOSE = 'customPanel:pre:close',
 
   /**
-   * Fired after a custom panel closes.
-   *
-   * It also fires when another panel, such as the error panel, opens over the custom panel. Then
-   * `customPanels.default.isOpen` stays `true`, because the panel is only covered. In 2.0.0, covering or
-   * uncovering the custom panel fires none of the `customPanel` events.
+   * Fired after the default custom panel closes, once its close transition ends. With no transition to run, it
+   * fires as soon as `customPanels.default.isOpen` turns `false`. See {@link BusEventCustomPanelClose}.
    */
   CUSTOM_PANEL_CLOSE = 'customPanel:close',
 
   /**
-   * Fired before a workspace opens.
+   * Fired before a workspace opens, before the chat stores its ID or data. The chat waits for its handlers. Set
+   * `cancel` to stop the open. See {@link BusEventWorkspacePreOpen}.
    */
   WORKSPACE_PRE_OPEN = 'workspace:pre:open',
 
   /**
-   * Fired after a workspace opens.
+   * Fired after a workspace opens. The chat doesn't wait for its handlers. See {@link BusEventWorkspaceOpen}.
    */
   WORKSPACE_OPEN = 'workspace:open',
 
   /**
-   * Fired before an open workspace closes through its panel API. Closing a workspace that's already closed fires
-   * nothing. `restartConversation` and `clearConversation` reset an open workspace without firing its close events
-   * or calling its close handlers.
+   * Fired before an open workspace closes through its panel API. The chat waits for its handlers. Set `cancel` to
+   * keep it open. Closing a workspace that's already closed fires nothing. `restartConversation` and
+   * `clearConversation` reset an open workspace without firing its close events or calling its close handlers. See
+   * {@link BusEventWorkspacePreClose}.
    */
   WORKSPACE_PRE_CLOSE = 'workspace:pre:close',
 
   /**
-   * Fired after an open workspace closes through its panel API. Closing an already-closed workspace fires nothing.
-   * `restartConversation` and `clearConversation` reset an open workspace without this event.
+   * Fired after an open workspace closes through its panel API. The chat doesn't wait for its handlers. Closing an
+   * already-closed workspace fires nothing. `restartConversation` and `clearConversation` reset an open workspace
+   * without this event.
    */
   WORKSPACE_CLOSE = 'workspace:close',
 
@@ -269,7 +263,8 @@ export enum BusEventType {
   FEEDBACK = 'feedback',
 
   /**
-   * This event is fired when the "stop streaming" button in the input field is clicked.
+   * This event is fired when the "stop streaming" button in the input field is clicked, or when you call
+   * `messaging.stop()`. The chat doesn't wait for its handlers before it stops the turn.
    */
   STOP_STREAMING = 'stopStreaming',
 
@@ -424,6 +419,14 @@ export interface BusEventClosePanelButtonClicked extends BusEvent {
 }
 
 /**
+ * Fires before the chat stores a completed assistant message: one from `addMessage`, the final chunk of a stream, or
+ * an `upsertMessage` call that completes a message. The chat waits for each handler, in order.
+ *
+ * Handlers can change `data`, except its `id` and `request_id`. Changing either fails the call that delivered the
+ * message with a `TypeError`. A handler that throws or rejects stops the message too: the chat logs the error once,
+ * and the call rejects with it. Content that streamed in shows before this event, which fires when the message
+ * completes.
+ *
  * @category Events
  * @category SDK
  */
@@ -431,10 +434,8 @@ export interface BusEventPreReceive extends BusEvent {
   type: BusEventType.PRE_RECEIVE;
 
   /**
-   * The message the chat is about to receive. A handler can edit it before the chat adds it.
-   *
-   * In 2.0.0, changing its `id` or `request_id` fails the call that added the message with a `TypeError`,
-   * on every path. {@link ChatInstanceMessaging.upsertMessage} already fails this way when `id` changes.
+   * The message the chat is about to store. Handlers can edit it, except its `id` and `request_id`. Changing
+   * either fails the call that delivered the message with a `TypeError`.
    */
   data: MessageResponse;
 
@@ -449,18 +450,32 @@ export interface BusEventPreReceive extends BusEvent {
 }
 
 /**
+ * Fires after the chat stores a completed assistant message. It's a notice: the chat calls every handler right
+ * away and doesn't wait for a Promise one returns. A handler that throws is logged, and the other handlers still run.
+ *
  * @category Events
  * @category SDK
  */
 export interface BusEventReceive extends BusEvent {
   type: BusEventType.RECEIVE;
+
+  /**
+   * The message as the chat stored it. It's frozen, and changing it changes nothing in the chat. To change a message
+   * before it's stored, use {@link BusEventType.PRE_RECEIVE}. To change it later, call
+   * {@link ChatInstanceMessaging.upsertMessage}.
+   */
   data: MessageResponse;
 }
 
 /**
- * Fires when a message leaves the send queue, before the chat sends it. Unless the message is
- * silent, it already shows in the conversation. Handlers can change the message that goes out,
- * but this event can't cancel the send.
+ * Fires when a send starts, before the chat does anything else: before the message shows, before the chat starts
+ * loading, and before the message joins the send queue. The chat waits for each handler, in order. Overlapping sends
+ * run their handlers in the order they were sent.
+ *
+ * Handlers can change `data`, the request that goes out, except its `id`. Changing the `id` fails the send with a
+ * `TypeError`. The conversation shows the text as it was submitted, so a changed `input.text` goes to
+ * `customSendMessage` and is stored, but doesn't change the bubble. A handler that throws or rejects stops the send:
+ * the chat logs the error once, and the send rejects with it.
  *
  * @category Events
  * @category SDK
@@ -473,14 +488,30 @@ export interface BusEventPreSend extends BusEvent {
    * The source of the message being sent.
    */
   source: MessageSendSource;
+
+  /**
+   * Set to `true` to stop the send. Nothing shows, the chat doesn't start loading or close the home screen, pending
+   * structured data stays in the input, and `customSendMessage` isn't called. {@link BusEventType.SEND} doesn't fire,
+   * and the send resolves. A canceled send clears the typed text; attachments stay. You can set this after an
+   * `await`, such as after a check on your server.
+   */
+  cancel?: boolean;
 }
 
 /**
+ * Fires when a message leaves the send queue, just before the chat calls `customSendMessage`. It's a notice: the
+ * chat calls every handler right away and doesn't wait for a Promise one returns. A handler that throws is logged,
+ * and the other handlers still run. The message still goes out.
+ *
  * @category Events
  * @category SDK
  */
 export interface BusEventSend extends BusEvent {
   type: BusEventType.SEND;
+
+  /**
+   * The request that goes out, with any edits from {@link BusEventType.PRE_SEND}. It's frozen.
+   */
   data: MessageRequest;
 
   /**
@@ -602,14 +633,17 @@ export interface BusEventHumanAgentSend extends BusEvent {
 }
 
 /**
- * Fires before the view state is updated in the store. This event is awaited, making it ideal for async operations like animations.
+ * Fires before the chat changes the view, such as when the main window opens or closes. The chat waits for each
+ * handler, in order, so a handler can run an animation before the view changes.
+ *
+ * Handlers can change `newViewState`, or set `cancel`. Everything else is read-only. A handler that throws or rejects
+ * stops the change too: the view stays, the chat logs the error once, and {@link ChatInstance.changeView} rejects
+ * with the value you threw.
  *
  * **Event Timing:**
- * 1. VIEW_PRE_CHANGE fires (awaited)
+ * 1. VIEW_PRE_CHANGE fires, and the chat waits for its handlers
  * 2. View state is updated in store
- * 3. VIEW_CHANGE fires (awaited)
- *
- * In 2.0.0, the chat doesn't wait for VIEW_CHANGE handlers in step 3.
+ * 3. VIEW_CHANGE fires, and the chat doesn't wait for its handlers
  *
  * **Use cases:**
  * - Run animations before the view changes
@@ -622,51 +656,43 @@ export interface BusEventViewPreChange extends BusEvent {
   type: BusEventType.VIEW_PRE_CHANGE;
 
   /**
-   * The reason the view is changing.
+   * The reason the view is changing. Read-only.
    */
   reason: ViewChangeReason;
 
   /**
-   * The previous view state before this event.
+   * The view state before this change. It's frozen.
    */
   oldViewState: ViewState;
 
   /**
-   * The new view state that Carbon AI Chat is going to switch to. This new state can be changed by the event handler.
+   * The new view state the chat is going to switch to. Edit it, or replace it with a new object, to change the view
+   * the chat switches to.
    */
   newViewState: ViewState;
 
   /**
    * Set to `true` to cancel the view change. The view stays as it is, and
-   * {@link BusEventType.VIEW_CHANGE} doesn't fire. You can set this after an `await`.
+   * {@link BusEventType.VIEW_CHANGE} doesn't fire. {@link ChatInstance.changeView} resolves. You can set this after
+   * an `await`.
    */
   cancel?: boolean;
-
-  /**
-   * This is used by the event handler to indicate that the view change should be cancelled and Carbon AI Chat's view should
-   * not be changed.
-   *
-   * @deprecated Use {@link BusEventViewPreChange.cancel} — removed in 2.0.0.
-   */
-  cancelViewChange: boolean;
 }
 
 /**
- * Fires after the view state has been updated in the store. This event is awaited, making it ideal for async operations that should happen after the view change.
+ * Fires after the chat changes the view. It's a notice: the chat calls every handler right away and doesn't wait for
+ * a Promise one returns. A handler that throws is logged, and the other handlers still run. A handler can't change or
+ * reverse the view. To change or cancel it, or to run work the chat must wait for, use
+ * {@link BusEventType.VIEW_PRE_CHANGE}.
  *
  * **Event Timing:**
- * 1. VIEW_PRE_CHANGE fires (awaited)
+ * 1. VIEW_PRE_CHANGE fires, and the chat waits for its handlers
  * 2. View state is updated in store
- * 3. VIEW_CHANGE fires (awaited) ← You are here
+ * 3. VIEW_CHANGE fires, and the chat doesn't wait for its handlers ← You are here
  *
  * **Use cases:**
  * - React to completed view changes
- * - Run cleanup or follow-up animations
- * - Cancel and revert the view change (causes immediate revert without firing events)
- *
- * In 2.0.0, the chat doesn't wait for these handlers, and a handler can't change or revert the view. Put
- * work that must finish first in a {@link BusEventType.VIEW_PRE_CHANGE} handler, and change or cancel the
- * view there.
+ * - Start follow-up animations
  *
  * @category Events
  */
@@ -674,35 +700,26 @@ export interface BusEventViewChange extends BusEvent {
   type: BusEventType.VIEW_CHANGE;
 
   /**
-   * The reason the view is changing.
+   * The reason the view changed.
    */
   reason: ViewChangeReason;
 
   /**
-   * The previous view state from before the view:pre:change event.
+   * The view state from before the change.
    */
   oldViewState: ViewState;
 
   /**
-   * The new view state that Carbon AI Chat has switched to. The object is frozen, so a handler can't edit it in place.
-   * To change the view, replace `newViewState` with a new object.
-   *
-   * In 2.0.0, replacing it doesn't change the view. Edit {@link BusEventViewPreChange.newViewState} instead.
+   * The view state the chat switched to. It's frozen, and replacing it changes nothing in the chat.
    */
   newViewState: ViewState;
-
-  /**
-   * This is used by the event handler to indicate that the view change should be cancelled and Carbon AI Chat's view should
-   * not be changed. Since the view has already changed when this event is fired, this property will cause the view to
-   * change back. Note that the view change events are *not* fired when the view changes back.
-   *
-   * @deprecated Removed in 2.0.0. Set {@link BusEventViewPreChange.cancel} instead, which stops the change
-   * before it happens.
-   */
-  cancelViewChange: boolean;
 }
 
 /**
+ * Fires after a restart clears the conversation, before the chat loads the new one. It's a notice: the chat calls
+ * every handler right away and doesn't wait for a Promise one returns, so the reload can start while a handler
+ * still runs. Work that must finish before the reload belongs in {@link BusEventType.PRE_RESTART_CONVERSATION}.
+ *
  * @category Events
  * @category SDK
  */
@@ -711,6 +728,9 @@ export interface BusEventReset extends BusEvent {
 }
 
 /**
+ * Fires once the chat has loaded its history or sent its welcome request. It's a notice: the chat calls every
+ * handler right away and doesn't wait for a Promise one returns. Sends don't wait for its handlers.
+ *
  * @deprecated Removed in 2.0.0. To run code once the chat first renders, use
  * {@link ChatContainerProps.onAfterRender | onAfterRender}. For restored messages, listen for
  * {@link BusEventType.HISTORY_END}, or the `history:load` event in 2.0.0. To know when loading ends, watch
@@ -724,6 +744,12 @@ export interface BusEventChatReady extends BusEvent {
 }
 
 /**
+ * Fires before a restart clears the conversation. The chat waits for each handler, in order. This is the last point at
+ * which a handler can stop the restart: once every handler accepts, the restart runs to the end. A handler that
+ * throws or rejects stops the restart: the chat logs the error once, and the restart call rejects with it.
+ *
+ * {@link ChatInstanceMessaging.clearConversation} doesn't fire this event.
+ *
  * @category Events
  * @category SDK
  */
@@ -869,9 +895,8 @@ export interface BusEventCustomRequestFooterSlot extends BusEvent {
      */
     slotName: string;
     /**
-     * The message as the user submitted it, which is what the bubble on screen shows. A
-     * {@link BusEventType.PRE_SEND} handler runs later and may rewrite the text the assistant receives, so this can
-     * differ from what was sent.
+     * The message as the user submitted it, which is what the bubble on screen shows. This event fires after
+     * {@link BusEventType.PRE_SEND} accepts the send, but without its edits, so this can differ from what was sent.
      */
     message: MessageRequest;
   };
@@ -939,13 +964,34 @@ export interface BusEventHistoryEnd extends BusEvent {
 }
 
 /**
+ * Fired when `customPanels.getPanel().open()` or `customPanels.getPanel(PanelType.DEFAULT).open()` opens the closed
+ * default custom panel. It runs before anything changes, so `customPanels.default.isOpen` still reads `false`. The
+ * chat waits for each handler, and the call resolves only after they settle.
+ *
+ * A handler that throws or rejects stops the open as an error: the panel stays closed and `open()` rejects with the
+ * value the handler threw. A restart or a clear while the handlers run stops the open as a cancel does. Opening a
+ * panel that's already open changes its options and fires no events. Another
+ * panel covering or uncovering the custom panel, such as the error panel, fires none of the `customPanel` events.
+ *
  * @category Events
  */
 export interface BusEventCustomPanelPreOpen extends BusEvent {
   type: BusEventType.CUSTOM_PANEL_PRE_OPEN;
+
+  /**
+   * Set to `true` to keep the panel closed. Its options don't change, {@link BusEventType.CUSTOM_PANEL_OPEN}
+   * doesn't fire, and `open()` resolves with no error. You can set this after an `await`.
+   */
+  cancel?: boolean;
 }
 
 /**
+ * Fired after the default custom panel opens, when `customPanels.default.isOpen` reads `true`. It waits for the
+ * panel's open transition to end. With no transition to run, it fires as soon as the panel opens: while the chat
+ * window is closed, with `disableAnimation`, or while another panel covers the custom panel.
+ *
+ * The chat doesn't wait for its handlers. A handler that throws or rejects is logged.
+ *
  * @category Events
  */
 export interface BusEventCustomPanelOpen extends BusEvent {
@@ -953,13 +999,37 @@ export interface BusEventCustomPanelOpen extends BusEvent {
 }
 
 /**
+ * Fired when `close()` or the panel's back button closes the open default custom panel. It runs before anything
+ * changes, so `customPanels.default.isOpen` still reads `true`. The chat waits for each handler.
+ *
+ * A handler that throws or rejects stops the close as an error: the panel stays open and `close()` rejects with the
+ * value the handler threw.
+ *
+ * A restart or a clear closes an open panel as cleanup the chat must finish. This event still fires first, but
+ * `cancel` is ignored and the chat waits at most 5 seconds for all its handlers. Destroying the chat fires neither
+ * close event.
+ *
  * @category Events
  */
 export interface BusEventCustomPanelPreClose extends BusEvent {
   type: BusEventType.CUSTOM_PANEL_PRE_CLOSE;
+
+  /**
+   * Set to `true` to keep the panel open with its options. {@link BusEventType.CUSTOM_PANEL_CLOSE} doesn't fire,
+   * and `close()` resolves with no error. You can set this after an `await`. A restart or a clear ignores it.
+   */
+  cancel?: boolean;
 }
 
 /**
+ * Fired after the default custom panel closes, when `customPanels.default.isOpen` reads `false`. It waits for the
+ * panel's close transition to end. With no transition to run, it fires as soon as the panel closes: while the chat
+ * window is closed, with `disableAnimation`, or while another panel covers the custom panel. The panel's options
+ * go back to their defaults at the same time.
+ *
+ * A restart or a clear fires it too, after it closes the panel. So does `clearConversation`, which fires no restart
+ * events. The chat doesn't wait for its handlers. A handler that throws or rejects is logged.
+ *
  * @category Events
  */
 export interface BusEventCustomPanelClose extends BusEvent {
@@ -976,20 +1046,50 @@ export interface BusEventHistoryPanelNewChat extends BusEvent {
 }
 
 /**
- * Fired when the user picks "View chats" in the mobile header menu, before the history panel opens. The chat doesn't
- * wait for handlers, so a handler can't delay or stop the open.
+ * Fires before the history panel opens, on every layout: from a call to
+ * `customPanels.getPanel(PanelType.HISTORY).open()`, and from the "View chats" item in the mobile header menu, which
+ * makes that call. The chat waits for each handler, in order, and opens the panel only once they all accept.
+ *
+ * Without `history.startClosed`, the panel also shows by itself when the chat is wide enough for the sidebar. That
+ * follows the layout, not an open, so this event doesn't fire for it.
+ *
+ * A handler that throws or rejects keeps the panel closed: the chat logs the error once, and `open()` rejects with
+ * the value you threw. With `history.isOn` off, `open()` does nothing and this event doesn't fire.
  *
  * @category Events
  */
 export interface BusEventHistoryPanelPreOpen extends BusEvent {
   type: BusEventType.HISTORY_PANEL_PRE_OPEN;
+
+  /**
+   * Set to `true` to keep the history panel closed. `open()` resolves. You can set this after an `await`.
+   */
+  cancel?: boolean;
 }
 
 /**
+ * Fired when the workspace panel's `open()` runs, before anything changes. `data` holds the ID and data the open
+ * proposes, and the chat stores them only once every handler accepts. If a workspace is already open, it stays open
+ * through this event, and closes afterward with its own `workspace:pre:close`.
+ *
+ * The chat waits for each handler. A handler that throws or rejects stops the open as an error: nothing changes, and
+ * `open()` rejects with the value the handler threw.
+ *
+ * Every field of `data` is frozen. A handler can't change the workspace's ID, data, or message through this event,
+ * and an attempt to throws a `TypeError` in strict-mode code. To change the message, call
+ * {@link ChatInstanceMessaging.upsertMessage} with `messageID`.
+ *
  * @category Events
  */
 export interface BusEventWorkspacePreOpen extends BusEvent {
   type: BusEventType.WORKSPACE_PRE_OPEN;
+
+  /**
+   * Set to `true` to stop the open. Nothing is stored, an open workspace stays open, {@link BusEventType.WORKSPACE_OPEN}
+   * doesn't fire, and `open()` resolves with no error. You can set this after an `await`.
+   */
+  cancel?: boolean;
+
   data: {
     /**
      * The ID of the given workspace.
@@ -1028,6 +1128,13 @@ export interface BusEventWorkspacePreOpen extends BusEvent {
 }
 
 /**
+ * Fired after a workspace opens, with the ID and data the chat stored. The chat doesn't wait for its handlers, and
+ * `open()` can resolve before they settle. A handler that throws or rejects is logged.
+ *
+ * Every field of `data` is frozen. A handler can't change the workspace's ID, data, or message through this event,
+ * and an attempt to throws a `TypeError` in strict-mode code. To change the message, call
+ * {@link ChatInstanceMessaging.upsertMessage} with `messageID`.
+ *
  * @category Events
  */
 export interface BusEventWorkspaceOpen extends BusEvent {
@@ -1070,10 +1177,28 @@ export interface BusEventWorkspaceOpen extends BusEvent {
 }
 
 /**
+ * Fired when an open workspace closes through the workspace panel's `close()`, or because another workspace opens,
+ * before anything changes. `data` holds the ID and data the workspace has now.
+ *
+ * The chat waits for each handler. A handler that throws or rejects stops the close as an error: the workspace stays
+ * open, and the call that closed it rejects with the value the handler threw.
+ *
+ * Every field of `data` is frozen. A handler can't change the workspace's ID, data, or message through this event,
+ * and an attempt to throws a `TypeError` in strict-mode code. To change the message, call
+ * {@link ChatInstanceMessaging.upsertMessage} with `messageID`.
+ *
  * @category Events
  */
 export interface BusEventWorkspacePreClose extends BusEvent {
   type: BusEventType.WORKSPACE_PRE_CLOSE;
+
+  /**
+   * Set to `true` to keep the workspace open with its ID and data. {@link BusEventType.WORKSPACE_CLOSE} doesn't fire,
+   * and `close()` resolves with no error. When another workspace's open closed it, that open stops too, and resolves
+   * with nothing changed. You can set this after an `await`.
+   */
+  cancel?: boolean;
+
   data: {
     /**
      * The ID of the given workspace.
@@ -1112,6 +1237,13 @@ export interface BusEventWorkspacePreClose extends BusEvent {
 }
 
 /**
+ * Fired after a workspace closes, with the ID and data it had. The chat doesn't wait for its handlers. A handler
+ * that throws or rejects is logged.
+ *
+ * Every field of `data` is frozen. A handler can't change the workspace's ID, data, or message through this event,
+ * and an attempt to throws a `TypeError` in strict-mode code. To change the message, call
+ * {@link ChatInstanceMessaging.upsertMessage} with `messageID`.
+ *
  * @category Events
  */
 export interface BusEventWorkspaceClose extends BusEvent {

@@ -123,9 +123,8 @@ interface ChatActions {
    * `customSendMessage` resolves, without waiting for a reply, and rejects when the send fails, times
    * out, or can't start.
    *
-   * A send made while the chat loads waits until every `chat:ready` handler
-   * settles. A handler that never settles holds those sends, so they never
-   * reach `customSendMessage`. Sends made after `chat:ready` fires don't wait.
+   * A send made while the chat loads waits for the load. The chat doesn't wait
+   * for `chat:ready` handlers.
    *
    * @param message The message to send.
    * @param options Options for the message sent.
@@ -151,8 +150,10 @@ interface ChatActions {
    * includes all of the views then all of the views will be changed accordingly. If a partial {@link ViewState} is
    * provided then only the views provided will be changed.
    *
-   * The promise rejects if another view change is still running, for example when a view event handler calls
-   * `changeView`. It also rejects with the error a view event handler throws.
+   * The chat waits for {@link BusEventType.VIEW_PRE_CHANGE} handlers, but not for {@link BusEventType.VIEW_CHANGE}
+   * handlers. The promise resolves once the view has changed, or once a `view:pre:change` handler cancels the change.
+   * It rejects with the value a `view:pre:change` handler throws, and the view stays as it was. It also rejects if
+   * another view change is still running, for example when a `view:pre:change` handler calls `changeView`.
    *
    * @example Open the main window
    * ```ts

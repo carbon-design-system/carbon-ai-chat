@@ -94,7 +94,7 @@ function expectCodeCycle(events: SourceEvent[], workspaceID: string) {
 describe('public workspace source ownership', () => {
   contractSetup();
 
-  it('keeps each card source through close before assigning the next card source', async () => {
+  it('keeps each card source through close, with the next card gating its open first', async () => {
     const { instance } = await mountForCards();
     await act(async () => {
       await instance.messaging.addMessage(
@@ -124,19 +124,18 @@ describe('public workspace source ownership', () => {
     await act(() =>
       instance.customPanels.getPanel(PanelType.WORKSPACE).close()
     );
+    const first = ['first-workspace', 'first-card-response', firstID];
+    const second = ['second-workspace', 'second-card-response', secondID];
+    // The second card's pre:open runs before the first workspace closes.
     expect((events.events as SourceEvent[]).map(sourceTuple)).toEqual([
-      ...WORKSPACE_EVENTS.map((type) => [
-        type,
-        'first-workspace',
-        'first-card-response',
-        firstID,
-      ]),
-      ...WORKSPACE_EVENTS.map((type) => [
-        type,
-        'second-workspace',
-        'second-card-response',
-        secondID,
-      ]),
+      [BusEventType.WORKSPACE_PRE_OPEN, ...first],
+      [BusEventType.WORKSPACE_OPEN, ...first],
+      [BusEventType.WORKSPACE_PRE_OPEN, ...second],
+      [BusEventType.WORKSPACE_PRE_CLOSE, ...first],
+      [BusEventType.WORKSPACE_CLOSE, ...first],
+      [BusEventType.WORKSPACE_OPEN, ...second],
+      [BusEventType.WORKSPACE_PRE_CLOSE, ...second],
+      [BusEventType.WORKSPACE_CLOSE, ...second],
     ]);
     expect(instance.state.get().workspace.isOpen).toBe(false);
   });
@@ -206,20 +205,20 @@ describe('public workspace source ownership', () => {
       await panel.open({ workspaceId: 'code-replaces-blank' });
       await panel.close();
     });
-    expect(
-      (events.events.slice(0, 2) as SourceEvent[]).map(sourceTuple)
-    ).toEqual(
-      WORKSPACE_EVENTS.slice(2).map((type) => [
-        type,
-        '',
-        'blank-card-response',
-        itemID,
-      ])
-    );
-    expectCodeCycle(
-      events.events.slice(2) as SourceEvent[],
-      'code-replaces-blank'
-    );
+    const blank = ['', 'blank-card-response', itemID];
+    const code = ['code-replaces-blank', undefined, undefined];
+    expect((events.events as SourceEvent[]).map(sourceTuple)).toEqual([
+      [BusEventType.WORKSPACE_PRE_OPEN, ...code],
+      [BusEventType.WORKSPACE_PRE_CLOSE, ...blank],
+      [BusEventType.WORKSPACE_CLOSE, ...blank],
+      [BusEventType.WORKSPACE_OPEN, ...code],
+      [BusEventType.WORKSPACE_PRE_CLOSE, ...code],
+      [BusEventType.WORKSPACE_CLOSE, ...code],
+    ]);
+    for (const event of [0, 3, 4, 5].map((index) => events.events[index])) {
+      expect((event as SourceEvent).data).not.toHaveProperty('messageID');
+      expect((event as SourceEvent).data).not.toHaveProperty('itemID');
+    }
   });
 
   // @covers instance.messaging.restartConversation event.restartConversation

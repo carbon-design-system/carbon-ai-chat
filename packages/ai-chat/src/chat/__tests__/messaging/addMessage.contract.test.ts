@@ -131,27 +131,14 @@ describeShared('addMessage', (makeDriver) => {
     expect(ids(chat)).toEqual(['r1']);
   });
 
-  it('resolves only after an async receive handler settles', async () => {
+  it('resolves without waiting for an async receive handler', async () => {
     const chat = await makeDriver();
-    const handler = deferred();
-    chat.on({ type: BusEventType.RECEIVE, handler: () => handler.promise });
-    let settled = false;
-    let pending: Promise<void>;
-    await act(async () => {
-      pending = chat.messaging.addMessage(textResponse('Hello', 'r1'));
-      pending.then(() => {
-        settled = true;
-      });
+    chat.on({
+      type: BusEventType.RECEIVE,
+      handler: () => new Promise<void>(() => {}),
     });
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 50));
-    });
-    expect(settled).toBe(false);
-    await act(async () => {
-      handler.resolve();
-      await pending;
-    });
-    expect(settled).toBe(true);
+    await add(chat, textResponse('Hello', 'r1'));
+    expect(ids(chat)).toEqual(['r1']);
   });
 
   it("stores a frozen message with the host's id, output, and thread_id", async () => {
@@ -339,7 +326,7 @@ describeShared('addMessage', (makeDriver) => {
     expect(chat.messages()).toEqual([]);
   });
 
-  it("rejects with a receive handler's error, after it stored the response", async () => {
+  it('resolves, and keeps the response, when a receive handler throws', async () => {
     const chat = await makeDriver();
     const thrown = new Error('receive failed');
     chat.on({
@@ -348,7 +335,18 @@ describeShared('addMessage', (makeDriver) => {
         throw thrown;
       },
     });
-    expect(await addAndCatch(chat, textResponse('Hello', 'r1'))).toBe(thrown);
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      expect(await addAndCatch(chat, textResponse('Hello', 'r1'))).toBe(
+        undefined
+      );
+      expect(log).toHaveBeenCalledWith(
+        expect.stringContaining('"receive"'),
+        thrown
+      );
+    } finally {
+      log.mockRestore();
+    }
     expect(ids(chat)).toEqual(['r1']);
   });
 

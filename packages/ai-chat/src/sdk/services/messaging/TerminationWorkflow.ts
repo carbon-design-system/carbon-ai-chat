@@ -64,7 +64,7 @@ class TerminationWorkflow {
     if (!this.hasActiveTurn()) {
       return Promise.resolve();
     }
-    return this.stopTurn(this.chatShowsStopButton(), false);
+    return this.stopTurn(this.chatShowsStopButton());
   }
 
   /**
@@ -327,17 +327,18 @@ class TerminationWorkflow {
     const chatShowsButton = this.chatShowsStopButton();
     markPending();
     if (chatShowsButton) {
-      return this.stopTurn(true, true);
+      return this.stopTurn(true);
     }
     // A button the host shows for its own work only tells the host.
-    try {
-      await this.serviceManager.fire({ type: BusEventType.STOP_STREAMING });
-    } catch (error) {
-      consoleError('Error stopping stream:', error);
-      this.serviceManager.store.dispatch(
-        actions.setStopStreamingButtonDisabled(false)
-      );
-    }
+    this.notifyStopStreaming();
+  }
+
+  /** Tells handlers the user asked to stop. Nothing waits for them, and their errors are only logged. */
+  private notifyStopStreaming() {
+    this.serviceManager.eventBus.notify(
+      { type: BusEventType.STOP_STREAMING },
+      this.serviceManager.instance
+    );
   }
 
   private chatShowsStopButton() {
@@ -369,27 +370,21 @@ class TerminationWorkflow {
     );
   }
 
-  private stopTurn(chatShowsButton: boolean, fromButton: boolean) {
+  private stopTurn(chatShowsButton: boolean) {
     if (this.stopping && this.isStopTarget(this.stopping.target)) {
       return this.stopping.done;
     }
     const target = this.stopTarget();
-    const done = this.runStop(target, chatShowsButton, fromButton).finally(
-      () => {
-        if (this.stopping?.done === done) {
-          this.stopping = undefined;
-        }
+    const done = this.runStop(target, chatShowsButton).finally(() => {
+      if (this.stopping?.done === done) {
+        this.stopping = undefined;
       }
-    );
+    });
     this.stopping = { target, done };
     return done;
   }
 
-  private async runStop(
-    target: StopTarget,
-    chatShowsButton: boolean,
-    fromButton: boolean
-  ) {
+  private async runStop(target: StopTarget, chatShowsButton: boolean) {
     const { store } = this.serviceManager;
     const enableButton = () => {
       if (chatShowsButton) {
@@ -399,16 +394,7 @@ class TerminationWorkflow {
     if (chatShowsButton) {
       store.dispatch(actions.setStopStreamingButtonDisabled(true));
     }
-    try {
-      await this.serviceManager.fire({ type: BusEventType.STOP_STREAMING });
-    } catch (error) {
-      consoleError('Error stopping stream:', error);
-      // The button keeps its recovery: a failed handler leaves the turn running.
-      if (fromButton) {
-        enableButton();
-        return;
-      }
-    }
+    this.notifyStopStreaming();
     // A handler can end the turn or restart the chat; then the stop has nothing left to cancel.
     if (!this.isStopTarget(target)) {
       return;

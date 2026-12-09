@@ -18,6 +18,8 @@ import { ChatWidthBreakpoint } from '../../types/state/AppState';
 
 import { CarbonTheme } from '../../types/config/CarbonTheme';
 
+import { PanelType } from '../../types/instance/apiTypes';
+
 import {
   MessageSendSource,
   BusEventType,
@@ -126,13 +128,11 @@ import {
 } from '@carbon/ai-chat-components/es/globals/utils/dynamic-css-var-sheet.js';
 
 import styles from '../AppShell.scss';
-import {
-  answerPrompt,
-  DEFAULT_CUSTOM_PANEL_CONFIG_OPTIONS,
-  viewActions,
-} from '../state';
+import { answerPrompt, viewActions } from '../state';
 
 import { chatStore } from '../services/attachChatView';
+
+import { finishDefaultPanelTransition } from '../services/CustomPanelInstance';
 
 import { joinPersistedState } from '../state';
 import { writeableElementsOf } from './writeableElements';
@@ -285,6 +285,8 @@ export class ShellLifecycle {
   private readonly uploads: ReturnType<typeof createAssistantUploadCallbacks>;
   private readonly window: WindowOpenState;
   readonly panelCallbacks: PanelCompositionCallbacks;
+  /** The back button's close while it runs. */
+  private backButtonClose?: Promise<boolean>;
   readonly mainWindow: MainWindowFunctions;
   private readonly appWindow: { requestFocus: () => boolean };
 
@@ -335,18 +337,18 @@ export class ShellLifecycle {
       onAcceptDisclaimer: this.inputCallbacks.onAcceptDisclaimer,
       answerPrompt: (id, choice) =>
         answerPrompt(chatStore(manager), id, choice),
-      fireCustomPanelEvent: (type) => {
-        fireUserEvent(manager, { type });
-      },
-      resetCustomPanelOptions: () => {
-        manager.store.dispatch(
-          viewActions.setCustomPanelConfigOptions(
-            DEFAULT_CUSTOM_PANEL_CONFIG_OPTIONS
-          )
-        );
+      finishCustomPanelTransition: () => {
+        finishDefaultPanelTransition(manager);
       },
       closeCustomPanel: () => {
-        manager.store.dispatch(viewActions.setCustomPanelOpen(false));
+        // A second click while the first click's close runs does nothing.
+        if (!this.backButtonClose) {
+          this.backButtonClose = this.closeFromBackButton().finally(() => {
+            this.backButtonClose = undefined;
+          });
+          return this.backButtonClose;
+        }
+        return Promise.resolve(false);
       },
       closeResponsePanel: () => {
         manager.store.dispatch(viewActions.setResponsePanelIsOpen(false));
@@ -370,6 +372,26 @@ export class ShellLifecycle {
       },
       announce: (text) => viewState.announcer.announce(text),
     };
+  }
+
+  /**
+   * Closes the default panel for its back button. Resolves `true` only when
+   * this close closed it: not when a pre:close handler canceled or failed, or
+   * when a restart or a clear closed it meanwhile.
+   */
+  private async closeFromBackButton(): Promise<boolean> {
+    const manager = this.viewState.serviceManager;
+    const { restartCount } = manager;
+    try {
+      await manager.instance.customPanels.getPanel(PanelType.DEFAULT).close();
+    } catch {
+      // The event bus already logged the handler that failed.
+      return false;
+    }
+    return (
+      manager.restartCount === restartCount &&
+      !chatStore(manager).getState().view.customPanelState.isOpen
+    );
   }
 
   configure(
@@ -753,12 +775,12 @@ export class ShellLifecycle {
               {
                 text: languagePack.history_view_chats,
                 handler: () => {
-                  fireUserEvent(serviceManager, {
-                    type: BusEventType.HISTORY_PANEL_PRE_OPEN,
-                  });
-                  serviceManager.store.dispatch(
-                    viewActions.setHistoryPanelOpen(true)
-                  );
+                  // The same open a host calls, so its pre event gates this one too. The gate logs a handler's
+                  // failure, so there's nothing left to report here.
+                  serviceManager.instance.customPanels
+                    .getPanel(PanelType.HISTORY)
+                    .open()
+                    .catch(() => {});
                 },
               },
               ...(header?.menuOptions || []),

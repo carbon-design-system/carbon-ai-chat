@@ -13,7 +13,7 @@ import {
   CancellationReason,
   MessageState,
   OnErrorType,
-  type BusEventReceive,
+  type BusEventPreReceive,
   type BusEventUserDefinedResponse,
   type ChatInstance,
   type MessageRequest,
@@ -258,8 +258,8 @@ describe('public legacy queue and callback reentry', () => {
         },
       });
       const receive = {
-        type: BusEventType.RECEIVE,
-        handler: async (event: BusEventReceive) => {
+        type: BusEventType.PRE_RECEIVE,
+        handler: async (event: BusEventPreReceive) => {
           if (event.data.id === 'first-response') {
             receiving.resolve();
             await releaseReceive.promise;

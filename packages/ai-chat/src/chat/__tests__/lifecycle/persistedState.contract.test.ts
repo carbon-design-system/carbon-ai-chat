@@ -265,7 +265,7 @@ describe('persistedState.onStateChange', () => {
           handler: (event: BusEventViewPreChange) => {
             if (!cancelled) {
               cancelled = true;
-              event.cancelViewChange = true;
+              event.cancel = true;
             }
           },
         });
