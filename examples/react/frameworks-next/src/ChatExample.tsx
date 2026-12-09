@@ -28,13 +28,13 @@
 // ChatContainer interacts with browser APIs (window, custom elements), so force this module to run on the client.
 'use client';
 
-import { ChatContainer, PublicConfig } from '@carbon/ai-chat';
+import { ChatContainer, ChatUIConfig } from '@carbon/ai-chat';
 import React from 'react';
 
 import { customSendMessage } from './customSendMessage';
 import '@carbon/styles/css/styles.css';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     // route every outbound message through the local mock so the example runs without a real backend; replace with your own `customSendMessage` in production.
     customSendMessage,

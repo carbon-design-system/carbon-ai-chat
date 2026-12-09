@@ -7,25 +7,31 @@
  *  @license
  */
 
-import { CustomPanels, PanelType } from '../../types/instance/apiTypes';
+import {
+  ChatUIInstanceCustomPanels,
+  PanelType,
+} from '../../types/instance/apiTypes';
 import {
   DEFAULT_CUSTOM_PANEL_ID,
   WORKSPACE_CUSTOM_PANEL_ID,
   HISTORY_PANEL_ID,
-} from '../utils/constants';
-import { PANEL_CONFIG_OPTIONS_BY_TYPE } from '../store/reducerUtils';
+} from '../../sdk/utils/constants';
+
 import {
   createCustomPanelInstance,
   CustomPanelInstance,
 } from './CustomPanelInstance';
-import { ServiceManager } from './ServiceManager';
+import { ServiceManager } from '../../sdk/services/ServiceManager';
+import { PANEL_CONFIG_OPTIONS_BY_TYPE } from '../state';
 
 /**
  * This function takes in the service manager to help create a custom panel manager. The panel manager is created
  * using a function instead of a class because a private property at runtime can still be accessible. Instead of
  * creating a private panels property we create the variable within the scope of the function.
  */
-function createCustomPanelManager(serviceManger: ServiceManager): CustomPanels {
+function createCustomPanelManager(
+  serviceManger: ServiceManager
+): ChatUIInstanceCustomPanels {
   // A panels object holding all created panels. In the future if we ever support multiple panels, Deb would be able to
   // populate this object.
   const panels: Record<string, CustomPanelInstance> = {
@@ -60,4 +66,4 @@ function createCustomPanelManager(serviceManger: ServiceManager): CustomPanels {
   });
 }
 
-export { createCustomPanelManager, CustomPanels as CustomPanelManager };
+export { createCustomPanelManager };

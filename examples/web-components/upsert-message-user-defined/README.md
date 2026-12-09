@@ -1,6 +1,6 @@
 # Upsert message user defined
 
-Updates one `user_defined` steps card with `ChatInstance.messaging.upsertMessage`. You can stop a run and start again. When a run finishes, a Carbon toast links to its message with `instance.scrollToMessage`.
+Updates one `user_defined` steps card with `ChatUIInstance.messaging.upsertMessage`. You can stop a run and start again. When a run finishes, a Carbon toast links to its message with `instance.scrollToMessage`.
 
 ## What this example shows
 
@@ -25,12 +25,12 @@ Updates one `user_defined` steps card with `ChatInstance.messaging.upsertMessage
 | `.onBeforeRender` | property (callback) | Keeps the chat instance for the toast action. |
 | `.renderUserDefinedResponse` | property (callback) | Updates the same card element on each upsert. |
 | `messaging.customSendMessage` | config prop | Starts the task when the user sends the trigger text. |
-| `messaging.upsertMessage` | `ChatInstance` method | Adds the card and updates its steps. |
+| `messaging.upsertMessage` | `ChatUIInstance` method | Adds the card and updates its steps. |
 | `MessageState.STREAMING` / `MessageState.COMPLETE` | `@carbon/ai-chat` enum | Shows Stop while work runs. Completes the reply on success. |
 | `CustomSendMessageOptions.signal` | `@carbon/ai-chat` type property | Ends pending waits and skips later writes after Stop. |
 | `MessageResponseTypes.BUTTON` / `ButtonItemType.POST_BACK` | `@carbon/ai-chat` enums | Sends the trigger text to start a run. |
 | `MessageResponseTypes.USER_DEFINED` | `@carbon/ai-chat` enum | Holds the card data for each update. |
-| `instance.scrollToMessage` | `ChatInstance` method | Scrolls to the finished reply from the toast. |
+| `instance.scrollToMessage` | `ChatUIInstance` method | Scrolls to the finished reply from the toast. |
 | `layout.showFrame` | config prop | Hides the built-in frame. |
 | `<cds-aichat-card>` / `<cds-aichat-card-steps>` / `<cds-aichat-card-footer>` | custom elements | Builds the steps card. |
 | `<cds-actionable-notification>` / `<cds-actionable-notification-button>` | custom elements | Shows a toast with a link to the finished reply. |

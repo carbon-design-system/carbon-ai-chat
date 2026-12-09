@@ -9,7 +9,7 @@
 
 import {
   ButtonItemType,
-  ChatInstance,
+  ChatUIInstance,
   MessageRequest,
   MessageResponseTypes,
 } from '@carbon/ai-chat';
@@ -18,7 +18,7 @@ import { BUTTON_KIND } from '@carbon/web-components/es/components/button/defs.js
 
 import { sendResponse } from './sendResponse';
 
-function doImage(instance: ChatInstance, requestID?: MessageRequest['id']) {
+function doImage(instance: ChatUIInstance, requestID?: MessageRequest['id']) {
   return sendResponse(instance, {
     id: uuid(),
     request_id: requestID,

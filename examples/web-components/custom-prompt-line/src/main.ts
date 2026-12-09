@@ -18,7 +18,7 @@ import type {
   InputChangeEventDetail,
   PromptLineElement,
 } from '@carbon/ai-chat-components/es/components/prompt-line/index.js';
-import { BusEventType, type ChatInstance } from '@carbon/ai-chat';
+import { BusEventType, type ChatUIInstance } from '@carbon/ai-chat';
 import { css, html, LitElement, nothing, unsafeCSS } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { customSendMessage } from './customSendMessage';
@@ -37,7 +37,7 @@ export class Demo extends LitElement {
     unsafeCSS(composerStyles),
   ];
 
-  private instance?: ChatInstance;
+  private instance?: ChatUIInstance;
   private unsubscribe?: () => void;
   @state() private custom = true;
   @state() private text = '';
@@ -45,7 +45,7 @@ export class Demo extends LitElement {
   @state() private blocked = true;
   @state() private error = '';
 
-  private setup = (instance: ChatInstance) => {
+  private setup = (instance: ChatUIInstance) => {
     this.unsubscribe?.();
     this.instance = instance;
     const update = () => {
@@ -77,7 +77,7 @@ export class Demo extends LitElement {
     this.busy = true;
     this.error = '';
     try {
-      await this.instance.send({
+      await this.instance.messaging.send({
         input: {
           text: this.text,
           structured_data: { fields: [{ id: 'composer', value: 'custom' }] },

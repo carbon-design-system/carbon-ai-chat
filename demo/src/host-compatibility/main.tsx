@@ -25,7 +25,7 @@
  * - `wc-container`: a `cds-aichat-container` element.
  * - `wc-custom`: a `cds-aichat-custom-element`, sized 400×600.
  *
- * `?layout=` and `?input=` take a JSON `layout` or `input` config, for
+ * `?layout=` and `?promptLine=` take a JSON `layout` or `promptLine` config, for
  * surfaces that need one.
  *
  * Every surface renders inline code through a plugin as page-styled output,
@@ -33,10 +33,10 @@
  */
 
 import type {
-  ChatInstance,
+  ChatUIInstance,
   HistoryItem,
   MarkdownItPlugin,
-  PublicConfig,
+  ChatUIConfig,
 } from '@carbon/ai-chat';
 import React, {
   createContext,
@@ -46,10 +46,14 @@ import React, {
   type ReactNode,
 } from 'react';
 import { createRoot } from 'react-dom/client';
+import {
+  installNativeAutocompleteHarness,
+  type NativeAutocompleteHarness,
+} from './native-autocomplete';
 
-interface Harness {
-  reactInstance?: ChatInstance;
-  wcInstance?: ChatInstance;
+interface Harness extends NativeAutocompleteHarness {
+  reactInstance?: ChatUIInstance;
+  wcInstance?: ChatUIInstance;
   setTheme?: (theme: string) => void;
   scrollHeightBefore?: number;
   loaded: string[];
@@ -68,20 +72,23 @@ const time = new Date().toISOString();
 
 const searchParams = new URLSearchParams(window.location.search);
 const layoutParam = searchParams.get('layout');
-const inputParam = searchParams.get('input');
+const promptLineParam = searchParams.get('promptLine');
 
 const inlinePlugin: MarkdownItPlugin = (md) => {
   md.renderer.rules.code_inline = (tokens, index) =>
     `<span class="page-styled" data-kind="inline-plugin">${md.utils.escapeHtml(tokens[index].content)}</span>`;
 };
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   openChatByDefault: true,
   ...(layoutParam ? { layout: JSON.parse(layoutParam) } : {}),
-  ...(inputParam ? { input: JSON.parse(inputParam) } : {}),
+  ...(promptLineParam ? { promptLine: JSON.parse(promptLineParam) } : {}),
   markdown: { markdownItPlugins: [inlinePlugin] },
   messaging: {
     customSendMessage: () => undefined,
+    // Nothing here replies, so the loading indicator would appear 4s after
+    // each send and move the list under a test's pointer.
+    messageLoadingIndicatorTimeoutSecs: 0,
     // A welcome exchange in history shows the welcome writeable element.
     customLoadHistory: async () =>
       [
@@ -106,6 +113,7 @@ const config: PublicConfig = {
 };
 
 const ThemeContext = createContext('none');
+installNativeAutocompleteHarness(harness, ThemeContext);
 
 function Counter() {
   const theme = useContext(ThemeContext);
@@ -151,7 +159,7 @@ async function mountReact(surface?: string) {
   });
   const props = {
     ...config,
-    onBeforeRender: (instance: ChatInstance) => {
+    onBeforeRender: (instance: ChatUIInstance) => {
       harness.reactInstance = instance;
     },
     onAfterRender: () => rendered(),
@@ -209,8 +217,8 @@ function connectPlainElement() {
   const element = document.createElement(
     'cds-aichat-container'
   ) as HTMLElement & {
-    config: PublicConfig;
-    onBeforeRender: (instance: ChatInstance) => void;
+    config: ChatUIConfig;
+    onBeforeRender: (instance: ChatUIInstance) => void;
   };
   element.id = 'plain-host';
   element.config = config;
@@ -232,6 +240,7 @@ async function mountWebComponent(surface: string) {
   }
   const element = document.createElement(tagName) as HTMLElement &
     Record<string, unknown>;
+  element.id = 'host-compat-wc';
   if (surface === 'wc-custom') {
     element.className = 'sized';
   }
@@ -245,7 +254,7 @@ async function mountWebComponent(surface: string) {
   }: {
     node: { type?: string };
   }) => (node.type === 'taskCard' ? pageStyledElement('input-node') : null);
-  element.onBeforeRender = (instance: ChatInstance) => {
+  element.onBeforeRender = (instance: ChatUIInstance) => {
     harness.wcInstance = instance;
     instance.writeableElements.welcomeNodeBeforeElement?.appendChild(
       pageStyledElement('writeable-element')
@@ -257,6 +266,11 @@ async function mountWebComponent(surface: string) {
 
 async function run() {
   const params = new URLSearchParams(window.location.search);
+  if (params.get('autocomplete') === 'both') {
+    await mountReact('react-custom');
+    await mountWebComponent('wc-custom');
+    return;
+  }
   const surface = params.get('surface');
   if (surface?.startsWith('wc-')) {
     await mountWebComponent(surface);

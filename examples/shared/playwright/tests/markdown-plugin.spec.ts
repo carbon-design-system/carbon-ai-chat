@@ -19,7 +19,7 @@
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
-import { PageObjectId } from '@carbon/ai-chat/server';
+import { PageObjectID } from '@carbon/ai-chat/server';
 import { expect, openExample, test, waitForChatReady } from '../helpers';
 
 test.beforeEach(async ({ page }) => {
@@ -39,12 +39,12 @@ test.beforeEach(async ({ page }) => {
     }
   );
   await openExample(page);
-  await waitForChatReady(page, PageObjectId.INPUT);
+  await waitForChatReady(page, PageObjectID.INPUT);
 });
 
 test('mounts with a usable prompt', async ({ page }) => {
-  await expect(page.getByTestId(PageObjectId.CHAT_WIDGET)).toBeVisible();
-  await expect(page.getByTestId(PageObjectId.INPUT)).toBeEditable();
+  await expect(page.getByTestId(PageObjectID.CHAT_WIDGET)).toBeVisible();
+  await expect(page.getByTestId(PageObjectID.INPUT)).toBeEditable();
 });
 
 test('renders inline and block math with the consumer stylesheet', async ({
@@ -55,7 +55,7 @@ test('renders inline and block math with the consumer stylesheet', async ({
   await expect(inline).toBeVisible();
   await expect(page.locator('.katex-display')).toHaveCount(2);
   await expect(inline).toHaveCSS('font-family', /KaTeX_Main/);
-  await page.getByTestId(PageObjectId.INPUT).fill('math request');
+  await page.getByTestId(PageObjectID.INPUT).fill('math request');
   await page.getByRole('button', { name: /send/i }).click();
   await expect(page.locator('.katex-display')).toHaveCount(4);
 });

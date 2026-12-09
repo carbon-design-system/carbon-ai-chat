@@ -26,7 +26,11 @@
  * Start reading at: the `config` constant, then `App()`, then `customSendMessage.ts`.
  */
 
-import { ChatCustomElement, ChatInstance, PublicConfig } from '@carbon/ai-chat';
+import {
+  ChatCustomElement,
+  ChatUIInstance,
+  ChatUIConfig,
+} from '@carbon/ai-chat';
 import { ActionableNotification } from '@carbon/react';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -39,7 +43,7 @@ import {
 import { renderUserDefinedResponse } from './renderUserDefinedResponse';
 import '@carbon/styles/css/styles.css';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     customSendMessage,
   },
@@ -61,9 +65,9 @@ function App() {
 
   // Stored in a ref (not state) because the toast action reads it at click
   // time — we don't need a re-render when the instance lands.
-  const instanceRef = useRef<ChatInstance | null>(null);
+  const instanceRef = useRef<ChatUIInstance | null>(null);
 
-  const onBeforeRender = useCallback((instance: ChatInstance) => {
+  const onBeforeRender = useCallback((instance: ChatUIInstance) => {
     instanceRef.current = instance;
   }, []);
 

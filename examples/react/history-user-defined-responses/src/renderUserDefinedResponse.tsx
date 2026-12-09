@@ -21,7 +21,7 @@
  * Start reading at: `renderUserDefinedResponseFactory`.
  */
 
-import { ChatInstance, RenderUserDefinedState } from '@carbon/ai-chat';
+import { ChatUIInstance, RenderUserDefinedState } from '@carbon/ai-chat';
 import React from 'react';
 
 import { CustomResponseExample } from './CustomResponseExample';
@@ -31,7 +31,7 @@ import { CustomResponseExample } from './CustomResponseExample';
 function renderUserDefinedResponseFactory(activeResponseId?: string | null) {
   return function renderUserDefinedResponse(
     state: RenderUserDefinedState,
-    _instance: ChatInstance
+    _instance: ChatUIInstance
   ) {
     const { messageItem } = state;
 

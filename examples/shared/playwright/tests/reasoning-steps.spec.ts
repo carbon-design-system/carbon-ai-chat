@@ -16,16 +16,16 @@
  * panel, and check the completed trace is still there.
  */
 
-import { PageObjectId } from '@carbon/ai-chat/server';
+import { PageObjectID } from '@carbon/ai-chat/server';
 import { expect, openExample, test, waitForChatReady } from '../helpers';
 
 test.beforeEach(async ({ page }) => {
   await openExample(page);
-  await waitForChatReady(page, PageObjectId.INPUT);
+  await waitForChatReady(page, PageObjectID.INPUT);
 });
 
 test('mounts with a usable chat surface', async ({ page }) => {
-  await expect(page.getByTestId(PageObjectId.INPUT)).toBeEditable();
+  await expect(page.getByTestId(PageObjectID.INPUT)).toBeEditable();
 });
 
 for (const mode of ['Reasoning steps', 'Reasoning content']) {
@@ -37,7 +37,7 @@ for (const mode of ['Reasoning steps', 'Reasoning content']) {
       .getByRole('combobox', { name: 'Select an option', exact: true })
       .click();
     await page.getByRole('option', { name: mode, exact: true }).click();
-    const panel = page.getByTestId(PageObjectId.MAIN_PANEL);
+    const panel = page.getByTestId(PageObjectID.MAIN_PANEL);
     await expect(
       panel.getByText(
         mode === 'Reasoning steps'

@@ -29,8 +29,8 @@ import {
   BusEventStateChange,
   BusEventType,
   ChatCustomElement,
-  ChatInstance,
-  PublicConfig,
+  ChatUIInstance,
+  ChatUIConfig,
 } from '@carbon/ai-chat';
 import React, { useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -39,7 +39,7 @@ import { customSendMessage } from './customSendMessage';
 import { renderUserDefinedResponseFactory } from './renderUserDefinedResponse';
 import '@carbon/styles/css/styles.css';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     customSendMessage,
   },
@@ -54,7 +54,7 @@ const config: PublicConfig = {
 function App() {
   const [activeResponseId, setActiveResponseId] = useState<string | null>(null);
 
-  function onBeforeRender(instance: ChatInstance) {
+  function onBeforeRender(instance: ChatUIInstance) {
     const initialState = instance.getState();
     setActiveResponseId(initialState.activeResponseId ?? null);
 

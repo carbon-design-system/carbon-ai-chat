@@ -21,8 +21,8 @@
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
 | `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat into a host element you style. |
-| `PublicConfig` | `@carbon/ai-chat` type | Types the config passed to `ChatCustomElement`. |
-| `ChatInstance` | `@carbon/ai-chat` type | Captured in `onBeforeRender`. |
+| `ChatUIConfig` | `@carbon/ai-chat` type | Types the config passed to `ChatCustomElement`. |
+| `ChatUIInstance` | `@carbon/ai-chat` type | Captured in `onBeforeRender`. |
 | `BusEventType` | `@carbon/ai-chat` enum | Subscribes to `STATE_CHANGE`. |
 | `history.isOn` | config prop | Turns on the history panel. |
 | `layout.showFrame` | config prop | Disables the chat frame so it fills the host. |
@@ -44,7 +44,7 @@
 The simplest way to enable chat history is to set `history.isOn: true`:
 
 ```typescript
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   history: {
     isOn: true,
   },
@@ -67,7 +67,7 @@ This is the recommended setup if you want the standard chat history experience w
 To enable chat history with an external control, configure these key properties:
 
 ```typescript
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   history: {
     isOn: true, // Enables history feature and renders slots
     showMobileMenu: false, // Hide mobile menu if using external controls
@@ -138,8 +138,8 @@ if (historyPanel?.isOpen) {
 See [`ChatHistoryExample.tsx`](../chat-history-fullscreen/src/ChatHistoryExample.tsx) for a full implementation. Key patterns:
 
 ````typescript
-// 1. Configure history in PublicConfig
-const config: PublicConfig = {
+// 1. Configure history in ChatUIConfig
+const config: ChatUIConfig = {
   history: {
     isOn: true,
     showMobileMenu: false,  // Hide built-in mobile menu

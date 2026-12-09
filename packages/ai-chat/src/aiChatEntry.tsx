@@ -17,49 +17,60 @@
  */
 
 // Export types and utilities without importing web components
-export { PageObjectId, TestId } from './testing/PageObjectId';
+export { PageObjectID, type TestId } from './testing/PageObjectId';
 
-export { ViewState, ViewType } from './types/instance/apiTypes';
+export { type ViewState, ViewType } from './types/instance/apiTypes';
 
 export {
-  CustomPanelConfigOptions,
-  DefaultCustomPanelConfigOptions,
-  WorkspaceCustomPanelConfigOptions,
-  CustomPanelInstance,
+  type CustomPanelConfigOptions,
+  type DefaultCustomPanelOpenOptions,
+  type WorkspaceCustomPanelOpenOptions,
+  type CustomPanelInstance,
   PanelType,
-  CustomPanels,
-  CustomPanelOpenOptions,
+  type ChatUIInstanceCustomPanels,
+  type CustomPanelOpenOptions,
 } from './types/instance/apiTypes';
 
-export {
+export type {
   ChangeFunction,
-  ChatInstance,
+  ChatUIInstance,
   IncreaseOrDecrease,
   SendOptions,
 } from './types/instance/ChatInstance';
-export { ChatInstanceInput } from './types/instance/ChatInstanceInput';
-export { ChatInstanceServiceDeskActions } from './types/instance/ChatInstanceServiceDeskActions';
-export {
+export type {
+  ChatEventType,
+  ChatInstance,
+  EventBusSubscriptions,
+} from './types/instance/ChatSDKInstance';
+export type {
+  ChatState,
+  ChatStateAccess,
+  MessageItem,
+  PendingUpload,
+} from './types/instance/ChatSDKState';
+export type { ChatUIInstanceInput } from './types/instance/ChatInstanceInput';
+export type { ChatInstanceServiceDesk } from './types/instance/ChatInstanceServiceDeskActions';
+export type {
   EventBusHandler,
-  EventHandlers,
-  TypeAndHandler,
+  EventBus,
+  EventBusSubscription,
 } from './types/instance/EventHandlers';
-export { FileUploadCapabilities } from './types/instance/FileUploadCapabilities';
-export {
-  PublicInputState,
-  PublicCustomPanelsState,
-  PublicHistoryPanelState,
-  PublicDefaultCustomPanelState,
-  PublicChatHumanAgentState,
-  PublicChatState,
+export type { FileUploadCapabilities } from './types/instance/FileUploadCapabilities';
+export type {
+  InputState,
+  CustomPanelsState,
+  HistoryPanelState,
+  DefaultCustomPanelState,
+  HumanAgentState,
+  ChatUIState,
   ConversationStatus,
-  PublicWorkspaceCustomPanelState,
+  WorkspaceCustomPanelState,
 } from './types/instance/PublicChatState';
 export {
   WriteableElementName,
-  WriteableElements,
+  type WriteableElements,
 } from './types/instance/WriteableElements';
-export { AutoScrollOptions } from './types/utilities/HasDoAutoScroll';
+export type { AutoScrollOptions } from './types/utilities/HasDoAutoScroll';
 export { LayoutCustomProperties } from './types/config/LayoutCustomProperties';
 
 export { CornersType } from './types/config/CornersType';
@@ -70,93 +81,99 @@ export type {
 export type { loadAllLazyDeps } from './testing/helpers';
 
 export {
-  BusEvent,
-  BusEventHumanAgentAreAnyAgentsOnline,
-  BusEventHumanAgentEndChat,
-  BusEventHumanAgentPreEndChat,
-  BusEventHumanAgentPreReceive,
-  BusEventHumanAgentPreSend,
-  BusEventHumanAgentPreStartChat,
-  BusEventHumanAgentReceive,
-  BusEventHumanAgentSend,
-  BusEventChatReady,
-  BusEventChunkUserDefinedResponse,
-  BusEventClosePanelButtonClicked,
-  BusEventCustomFooterSlot,
-  BusEventCustomRequestFooterSlot,
-  BusEventCustomPanelClose,
-  BusEventCustomPanelOpen,
-  BusEventCustomPanelPreClose,
-  BusEventCustomPanelPreOpen,
-  BusEventWorkspaceClose,
-  BusEventWorkspaceOpen,
-  BusEventWorkspacePreClose,
-  BusEventWorkspacePreOpen,
-  BusEventFeedback,
-  BusEventHeaderMenuClick,
-  BusEventHistoryBegin,
-  BusEventHistoryEnd,
-  BusEventHistoryPanelNewChat,
-  BusEventHistoryPanelPreOpen,
-  BusEventMessageItemCustom,
-  BusEventPreReceive,
-  BusEventPreReset,
-  BusEventPreSend,
-  BusEventReceive,
-  BusEventReset,
-  BusEventSend,
-  BusEventStateChange,
+  type BusEvent,
+  type BusEventHumanAgentAreAnyAgentsOnline,
+  type BusEventHumanAgentEndChat,
+  type BusEventHumanAgentPreEndChat,
+  type BusEventHumanAgentPreReceive,
+  type BusEventHumanAgentPreSend,
+  type BusEventHumanAgentPreStartChat,
+  type BusEventHumanAgentReceive,
+  type BusEventHumanAgentSend,
+  type BusEventChatReady,
+  type BusEventChunkUserDefinedResponse,
+  type BusEventClosePanelButtonClicked,
+  type BusEventCustomFooterSlot,
+  type BusEventCustomRequestFooterSlot,
+  type BusEventCustomPanelClose,
+  type BusEventCustomPanelOpen,
+  type BusEventCustomPanelPreClose,
+  type BusEventCustomPanelPreOpen,
+  type BusEventWorkspaceClose,
+  type BusEventWorkspaceOpen,
+  type BusEventWorkspacePreClose,
+  type BusEventWorkspacePreOpen,
+  type BusEventFeedback,
+  type BusEventHeaderMenuClick,
+  type BusEventHistoryBegin,
+  type BusEventHistoryEnd,
+  type BusEventHistoryPanelNewChat,
+  type BusEventHistoryPanelPreOpen,
+  type BusEventMessageItemCustom,
+  type BusEventPreReceive,
+  type BusEventPreReset,
+  type BusEventPreSend,
+  type BusEventReceive,
+  type BusEventReset,
+  type BusEventSend,
+  type BusEventStateChange,
   BusEventType,
-  BusEventUserDefinedResponse,
-  BusEventViewChange,
-  BusEventViewPreChange,
+  type BusEventUserDefinedResponse,
+  type BusEventViewChange,
+  type BusEventViewPreChange,
   FeedbackInteractionType,
   HeaderMenuClickType,
   MessageSendSource,
   ViewChangeReason,
 } from './types/events/eventBusTypes';
 
-export {
+export type {
   CatastrophicErrorPanelState,
   PersistedState,
 } from './types/state/AppState';
 
 export { readCarbonChatSession } from './globals/utils/readCarbonChatSession';
 
-export { PersistedHumanAgentState } from './types/state/PersistedHumanAgentState';
+export type { PersistedHumanAgentState } from './types/state/PersistedHumanAgentState';
 
-export {
+export type {
   PersistableState,
   PersistedStateConfig,
 } from './types/config/PersistedStateConfig';
 
-export {
+export type {
   HomeScreenConfig,
   HomeScreenStarterButton,
-  HomeScreenStarterButtons,
+  HomeScreenStartersConfig,
   HomeScreenState,
 } from './types/config/HomeScreenConfig';
 
 export {
   CancellationReason,
-  ChatInstanceMessaging,
-  CustomSendMessageOptions,
+  type ChatUIInstanceMessaging,
+  type CustomSendMessageOptions,
   MessageState,
-  UpsertMessageUpdater,
+  type UpsertMessageUpdater,
 } from './types/config/MessagingConfig';
-
-export { PublicConfig } from './types/config/PublicConfig';
-export { CarbonTheme } from './types/config/CarbonTheme';
-export { DisclaimerPublicConfig } from './types/config/DisclaimerConfig';
-export {
-  CustomMenuOption,
-  HeaderConfig,
-  MinimizeButtonIconType,
-  ToolbarAction,
-} from './types/config/HeaderConfig';
-export { HistoryConfig } from './types/config/HistoryConfig';
 export type {
-  InputConfig,
+  ChatInstanceMessaging,
+  FailTurnOptions,
+} from './types/config/ChatSDKInstanceMessaging';
+
+export type { ChatUIConfig } from './types/config/PublicConfig';
+export type { ChatConfig } from './types/config/ChatSDKConfig';
+export type { ErrorData } from './types/config/ChatSDKErrorData';
+export { CarbonTheme } from './types/config/CarbonTheme';
+export type { DisclaimerConfig } from './types/config/DisclaimerConfig';
+export {
+  type CustomMenuOption,
+  type HeaderConfig,
+  MinimizeButtonIconType,
+  type ToolbarAction,
+} from './types/config/HeaderConfig';
+export type { HistoryConfig } from './types/config/HistoryConfig';
+export type {
+  PromptLineConfig,
   BaseSuggestionConfig,
   TriggerSuggestionConfig,
   AutocompleteConfig,
@@ -164,13 +181,17 @@ export type {
   SuggestionItem,
   CustomListProps,
 } from './types/config/InputConfig';
-export { enLanguagePack, LanguagePack } from './types/config/LanguagePack';
-export { LayoutConfig } from './types/config/LayoutConfig';
-export { OnErrorData, OnErrorType } from './types/config/ErrorConfig';
-export { PublicConfigMessaging } from './types/config/PublicConfigMessaging';
-export { UploadConfig } from './types/config/UploadConfig';
+export { enLanguagePack, type LanguagePack } from './types/config/LanguagePack';
+export type { LayoutConfig } from './types/config/LayoutConfig';
+export { type ChatUIErrorData, ErrorType } from './types/config/ErrorConfig';
+export type { ChatUIMessagingConfig } from './types/config/PublicConfigMessaging';
+export type { MessagingConfig } from './types/config/ChatSDKConfigMessaging';
+export type { ChatUIUploadConfig } from './types/config/UploadConfig';
+export type { UploadConfig } from './types/config/ChatSDKUploadConfig';
+export type { ChatUILifecycleConfig } from './types/config/LifecycleConfig';
+export type { LifecycleConfig } from './types/config/ChatSDKLifecycleConfig';
 
-export {
+export type {
   ChatShortcutConfig,
   KeyboardShortcuts,
 } from './types/config/ShortcutConfig';
@@ -181,7 +202,7 @@ export {
 // for the cross-package re-export rule. Raw `@tiptap/core` types (`Editor`,
 // `Extension`, `JSONContent`, `Node`, ...) are not re-exported — import those
 // from `@tiptap/core` directly. The Carbon suggestion-config types are
-// exported from `./types/config/InputConfig` alongside `InputConfig`.
+// exported from `./types/config/InputConfig` alongside `PromptLineConfig`.
 export type {
   BuildCarbonExtensionsConfig,
   ExcludedTrigger,
@@ -207,114 +228,114 @@ export {
   renderInLightDom,
 } from './types/utilities/inputUtils';
 
-export { DeepPartial } from './types/utilities/DeepPartial';
+export type { DeepPartial } from './types/utilities/DeepPartial';
 export type { default as ObjectMap } from './types/utilities/ObjectMap';
 
 export {
-  AdditionalDataToAgent,
-  AgentAvailability,
+  type AdditionalDataToAgent,
+  type AgentAvailability,
   HumanAgentsOnlineStatus,
-  ConnectingErrorInfo,
-  DisconnectedErrorInfo,
-  EndChatInfo,
-  ErrorType,
+  type ConnectingErrorInfo,
+  type DisconnectedErrorInfo,
+  type EndChatInfo,
+  ServiceDeskErrorType,
   FileStatusValue,
-  FileUpload,
+  type FileUpload,
   ScreenShareState,
-  ServiceDesk,
-  ServiceDeskCallback,
-  ServiceDeskCapabilities,
-  ServiceDeskErrorInfo,
-  ServiceDeskFactoryParameters,
-  ServiceDeskPublicConfig,
-  StartChatOptions,
-  UserMessageErrorInfo,
+  type ServiceDesk,
+  type ServiceDeskCallback,
+  type ServiceDeskCapabilities,
+  type ServiceDeskErrorInfo,
+  type ServiceDeskFactoryOptions,
+  type ServiceDeskConfig,
+  type StartChatOptions,
+  type UserMessageErrorInfo,
 } from './types/config/ServiceDeskConfig';
 
 export {
-  BaseGenericItem,
-  MessageResponseOptions,
-  MessageResponseHistory,
-  MessageRequestHistory,
-  ResponseUserProfile,
-  RequestUserProfile,
-  AudioItem,
-  BaseMessageInput,
-  ButtonItem,
+  type BaseGenericItem,
+  type MessageResponseOptions,
+  type MessageResponseHistory,
+  type MessageRequestHistory,
+  type ResponseUserProfile,
+  type RequestUserProfile,
+  type AudioItem,
+  type BaseMessageInput,
+  type ButtonItem,
   ButtonItemKind,
   ButtonItemType,
-  CardItem,
-  CarouselItem,
-  Chunk,
-  CompleteItemChunk,
-  ConnectToHumanAgentItem,
-  ConnectToHumanAgentItemTransferInfo,
-  ConversationalSearchItem,
-  ConversationalSearchItemCitation,
-  DateItem,
-  EventInput,
-  EventInputData,
-  FinalResponseChunk,
-  GenericItem,
-  GenericItemCustomFooterSlotOptions,
-  GenericItemMessageFeedbackCategories,
-  GridItem,
-  HorizontalCellAlignment,
-  IFrameItem,
+  type CardItem,
+  type CarouselItem,
+  type Chunk,
+  type CompleteItemChunk,
+  type ConnectToHumanAgentItem,
+  type ConnectToHumanAgentItemTransferInfo,
+  type ConversationalSearchItem,
+  type ConversationalSearchItemCitation,
+  type DateItem,
+  type EventInput,
+  type EventInputData,
+  type FinalResponseChunk,
+  type GenericItem,
+  type GenericItemCustomFooterSlotOptions,
+  type GenericItemMessageFeedbackCategories,
+  type GridItem,
+  type HorizontalCellAlignment,
+  type IFrameItem,
   IFrameItemDisplayOption,
-  ImageItem,
-  InlineErrorItem,
-  ItemStreamingMetadata,
-  MediaItem,
-  MediaItemDimensions,
-  MediaSubtitleTrack,
-  MediaTranscript,
-  MediaFileAccessibility,
-  MessageInput,
+  type ImageItem,
+  type InlineErrorItem,
+  type ItemStreamingMetadata,
+  type MediaItem,
+  type MediaItemDimensions,
+  type MediaSubtitleTrack,
+  type MediaTranscript,
+  type MediaFileAccessibility,
+  type MessageInput,
   MessageInputType,
-  MessageItemPanelInfo,
-  MessageOutput,
-  MessageRequest,
-  MessageResponse,
+  type MessageItemPanelInfo,
+  type MessageOutput,
+  type MessageRequest,
+  type MessageResponse,
   MessageResponseTypes,
-  OptionItem,
+  type OptionItem,
   OptionItemPreference,
   SelectionDisplay,
-  PartialItemChunk,
-  PartialItemChunkWithId,
-  PauseItem,
-  PreviewCardItem,
-  StreamChunk,
-  TextItem,
-  UserDefinedItem,
-  VerticalCellAlignment,
-  VideoItem,
+  type PartialItemChunk,
+  type PartialItemChunkWithID,
+  type PauseItem,
+  type PreviewCardItem,
+  type StreamChunk,
+  type TextItem,
+  type UserDefinedItem,
+  type VerticalCellAlignment,
+  type VideoItem,
   WidthOptions,
-  WithBodyAndFooter,
-  WithWidthOptions,
-  SingleOption,
+  type WithBodyAndFooter,
+  type WithWidthOptions,
+  type SingleOption,
   HumanAgentMessageType,
-  ChainOfThoughtStep,
+  type ChainOfThoughtStep,
   ChainOfThoughtStepStatus,
   CHAT_BUTTON_KIND,
   CHAT_BUTTON_SIZE,
-  ReasoningSteps,
-  ReasoningStep,
+  type ReasoningSteps,
+  type ReasoningStep,
   ReasoningStepOpenState,
-  GenericItemMessageFeedbackOptions,
-  GenericItemMessageOptions,
-  Message,
-  PartialOrCompleteItemChunk,
-  PartialResponse,
-  MessageHistoryFeedback,
-  SearchResult,
+  type GenericItemMessageFeedbackOptions,
+  type GenericItemMessageOptions,
+  type Message,
+  type PartialOrCompleteItemChunk,
+  type PartialResponse,
+  type MessageHistoryFeedback,
+  type SearchResult,
   UserType,
-  StructuredData,
-  StructuredField,
-  StructuredFieldType,
-  InlineFile,
-  ExternalFileReference,
-  FileFieldValue,
+  type StructuredData,
+  type StructuredField,
+  type StructuredFieldType,
+  type InlineFile,
+  type ExternalFileReference,
+  type FileFieldValue,
 } from './types/messaging/Messages';
 
 export type {
@@ -322,21 +343,21 @@ export type {
   SystemMessageVariant,
 } from './types/messaging/Messages';
 
-export { HistoryItem } from './types/messaging/History';
+export type { HistoryItem } from './types/messaging/History';
 
 export { MessageErrorState } from './types/messaging/LocalMessageItem';
 
-export {
+export type {
   LauncherCallToActionConfig,
   LauncherConfig,
 } from './types/config/LauncherConfig';
 
-export { CdsAiChatContainerAttributes } from './web-components/cds-aichat-container/cds-aichat-container';
+export type { CdsAiChatContainerAttributes } from './web-components/cds-aichat-container/cds-aichat-container';
 
 export type { CdsAiChatCustomElementAttributes } from './web-components/cds-aichat-custom-element/types';
 
-export {
-  ChatContainerPropsMarkdown,
+export type {
+  ChatContainerMarkdownProps,
   CustomMarkdownRenderers,
   MarkdownCustomRendererMountDetail,
   MarkdownCustomRenderers,
@@ -375,12 +396,12 @@ export {
 
 export type {
   MarkdownItPlugin,
-  PublicConfigMarkdown,
+  MarkdownConfig,
 } from './types/config/PublicConfig';
 
-export { ChatContainer, ChatContainerProps } from './react/ChatContainer';
+export { ChatContainer, type ChatContainerProps } from './react/ChatContainer';
 
 export {
   ChatCustomElement,
-  ChatCustomElementProps,
+  type ChatCustomElementProps,
 } from './react/ChatCustomElement';

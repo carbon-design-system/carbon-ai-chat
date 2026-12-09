@@ -24,7 +24,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   CustomSendMessageOptions,
   MessageRequest,
   MessageResponseTypes,
@@ -47,7 +47,7 @@ function isScenarioKey(value: string): value is ScenarioKey {
   return Object.prototype.hasOwnProperty.call(scenarios, value);
 }
 
-function sendWelcome(instance: ChatInstance) {
+function sendWelcome(instance: ChatUIInstance) {
   instance.messaging.addMessage({
     output: {
       generic: [
@@ -75,7 +75,7 @@ function sendWelcome(instance: ChatInstance) {
 async function customSendMessage(
   request: MessageRequest,
   requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   const trimmedText = request.input.text?.trim() ?? '';
 

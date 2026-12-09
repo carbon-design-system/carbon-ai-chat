@@ -32,7 +32,7 @@
  *   - `renderInLightDom` from `@carbon/ai-chat` (light-DOM portal bridge)
  *   - `Card` from `@carbon/ai-chat-components/es/react/card`
  *   - `CodeSnippet` from `@carbon/ai-chat-components/es/react/code-snippet`
- *   - `PublicConfig.input.tiptap.extensions` (the export is consumed there)
+ *   - `PublicConfig.promptLine.tiptap.extensions` (the export is consumed there)
  *
  * Start reading at: the `Node.create` call below.
  */
@@ -148,7 +148,7 @@ function EditableSnippet({
 /**
  * `Node.create` (from `@tiptap/core`) defines a custom Tiptap node — this is a
  * plain Tiptap extension. The chat does not invent its own node API; it just
- * accepts your extensions via `InputConfig.tiptap.extensions`.
+ * accepts your extensions via `PromptLineConfig.tiptap.extensions`.
  *
  * Node-config flags: `group: "block"` makes it a block-level node (it sits on
  * its own line, between paragraphs); `atom: true` makes it a single
@@ -304,7 +304,7 @@ const impl = Node.create({
   },
 });
 
-// `Node.create` returns a Tiptap `Node`, but `InputConfig.tiptap.extensions`
+// `Node.create` returns a Tiptap `Node`, but `PromptLineConfig.tiptap.extensions`
 // is typed `Extension[]`. Tiptap accepts nodes, marks, and extensions
 // interchangeably in that array at runtime — the cast just bridges the
 // nominal type difference between `Node` and `Extension`.

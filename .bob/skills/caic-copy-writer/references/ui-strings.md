@@ -1,6 +1,6 @@
 # ui-strings.md: strings the chat shows a person (type 6)
 
-Load this before adding or rewording a key in `packages/ai-chat/src/chat/languages/en.json`. **The only type whose reader is not a developer**, and no other file in this repo states a voice for them, so this one does.
+Load this before adding or rewording a key in `packages/ai-chat/src/languages/en.json`. **The only type whose reader is not a developer**, and no other file in this repo states a voice for them, so this one does.
 
 Someone is mid-conversation with an assistant and needs the label to land at a glance.
 
@@ -11,7 +11,7 @@ Someone is mid-conversation with an assistant and needs the label to land at a g
 
 ## An edit here is never "just copy"
 
-[LanguagePack.ts](../../../../packages/ai-chat/src/types/config/LanguagePack.ts) declares `export type LanguagePack = typeof enLanguagePack` over that file, so the JSON *is* a public type source: adding a key widens `PublicConfig.strings`, and renaming or removing one breaks consumers. There is a single locale file (hosts translate through `PublicConfig.strings`), so this gates on types, not on locale parity.
+[LanguagePack.ts](../../../../packages/ai-chat/src/types/config/LanguagePack.ts) declares `export type LanguagePack = typeof enLanguagePack` over that file, so the JSON *is* a public type source: adding a key widens `ChatUIConfig.strings`, and renaming or removing one breaks consumers. There is a single locale file (hosts translate through `ChatUIConfig.strings`), so this gates on types, not on locale parity.
 
 ## Before and after
 
@@ -26,4 +26,4 @@ The `packages/ai-chat/` rows in [definition-of-done.md](../../../../references/d
 
 - [caic-copy-writer](../SKILL.md): the routing table and the draft-measure-revise loop
 - [accessibility.md](../../../../references/accessibility.md): what an announced string owes a screen-reader user
-- [public-jsdoc.md](public-jsdoc.md): the type rules that follow a widened `PublicConfig.strings`
+- [public-jsdoc.md](public-jsdoc.md): the type rules that follow a widened `ChatUIConfig.strings`

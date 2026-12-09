@@ -26,11 +26,11 @@
 | `WCCustomMarkdownRenderers` | `@carbon/ai-chat` type | Shape of `markdown.customRenderers`. |
 | `markdown.customRenderers.table` | config field | Replaces the default markdown table renderer with a card+toolbar HTMLElement. |
 | `MarkdownRendererTableArgs` | `@carbon/ai-chat` type | Argument shape for the table renderer (`headers`, `rows`, `slotName`, …). |
-| `ChatInstance.customPanels` | `@carbon/ai-chat` API | Access to the chat's panel manager. |
-| `CustomPanels.getPanel` | `@carbon/ai-chat` API | Returns a `CustomPanelInstance` for the requested panel type. |
+| `ChatUIInstance.customPanels` | `@carbon/ai-chat` API | Access to the chat's panel manager. |
+| `ChatUIInstanceCustomPanels.getPanel` | `@carbon/ai-chat` API | Returns a `CustomPanelInstance` for the requested panel type. |
 | `PanelType.WORKSPACE` | `@carbon/ai-chat` enum | Selects the workspace panel. |
-| `CustomPanelInstance.open` / `.close` | `@carbon/ai-chat` API | Opens / closes the workspace; `open` takes `WorkspaceCustomPanelConfigOptions`. |
-| `ChatInstance.writeableElements` | `@carbon/ai-chat` API | Slot for assigning the workspace-panel HTMLElement content. |
+| `CustomPanelInstance.open` / `.close` | `@carbon/ai-chat` API | Opens / closes the workspace; `open` takes `WorkspaceCustomPanelOpenOptions`. |
+| `ChatUIInstance.writeableElements` | `@carbon/ai-chat` API | Slot for assigning the workspace-panel HTMLElement content. |
 | `BusEventType.WORKSPACE_CLOSE` | `@carbon/ai-chat` event | Fires when the panel closes — used to clear workspace state. |
 | `<cds-aichat-card>` (`is-flush`) | custom element | Wraps the inline table; `is-flush` removes default padding. |
 | `<cds-aichat-toolbar>` | custom element | Renders the card header with title + right-aligned actions. |

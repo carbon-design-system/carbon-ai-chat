@@ -35,7 +35,7 @@ Targets: <react target>, <web-components target>, already in examples/shared/pla
 3. Heal with playwright-test-healer. Never weaken an assertion; mark a real example bug test.fixme with one line on what happens.
 
 Rules:
-- getByRole or getByLabel first, then PageObjectId test IDs. No CSS or structural selectors for chat markup, and no .first(), .last(), or .nth().
+- getByRole or getByLabel first, then PageObjectID test IDs. No CSS or structural selectors for chat markup, and no .first(), .last(), or .nth().
 - No fixed sleeps, dates, or random values.
 - Read per-flavor text from the target fixture instead of forking the spec.
 - Open the spec with a purpose comment like the existing specs. Do not copy the plan's step numbers into comments.

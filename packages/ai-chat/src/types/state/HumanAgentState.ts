@@ -9,12 +9,12 @@
 
 import { AgentAvailability } from '../config/ServiceDeskConfig';
 import { LanguagePack } from '../config/LanguagePack';
-import { InputState } from './InputState';
+import { InputSlice } from './InputState';
 
 /**
  * This piece of state contains information about any connection to a human agent system.
  */
-interface HumanAgentState {
+interface HumanAgentSlice {
   /**
    * Indicates that we are currently attempting to connect the user to an agent.
    */
@@ -32,13 +32,6 @@ interface HumanAgentState {
    * available.
    */
   availability?: AgentAvailability;
-
-  /**
-   * Indicates the number of messages from an agent that are unread by a user. This is only indicated if the user is
-   * on the assistant view. All agent messages are marked as read if the user switches to the agent view. This count does
-   * not include "agent joined" messages.
-   */
-  numUnreadMessages: number;
 
   /**
    * Indicates if there is currently a file upload in progress.
@@ -68,7 +61,7 @@ interface HumanAgentState {
   /**
    * The state of the input field while connecting or connected to an agent.
    */
-  inputState: InputState;
+  inputState: InputSlice;
 }
 
 /**
@@ -96,4 +89,4 @@ interface HumanAgentDisplayState {
   isHumanAgentTyping: boolean;
 }
 
-export type { HumanAgentState, HumanAgentDisplayState };
+export type { HumanAgentSlice, HumanAgentDisplayState };

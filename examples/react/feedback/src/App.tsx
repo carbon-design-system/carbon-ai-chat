@@ -29,9 +29,9 @@ import {
   BusEventFeedback,
   BusEventType,
   ChatCustomElement,
-  ChatInstance,
+  ChatUIInstance,
   FeedbackInteractionType,
-  PublicConfig,
+  ChatUIConfig,
 } from '@carbon/ai-chat';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
@@ -39,7 +39,7 @@ import { createRoot } from 'react-dom/client';
 import { customSendMessage } from './customSendMessage';
 import '@carbon/styles/css/styles.css';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     customSendMessage,
   },
@@ -62,7 +62,7 @@ function feedbackHandler(event: BusEvent) {
   }
 }
 
-function onBeforeRender(instance: ChatInstance) {
+function onBeforeRender(instance: ChatUIInstance) {
   // Subscribe to BusEventType.FEEDBACK so the host app can forward thumbs up/down submissions to telemetry.
   instance.on({ type: BusEventType.FEEDBACK, handler: feedbackHandler });
 }

@@ -4,7 +4,7 @@ Subscribes to the chat's `STATE_CHANGE` bus event to mirror homescreen visibilit
 
 ## What this example shows
 
-- Capturing the `ChatInstance` via `onBeforeRender`, reading `instance.getState()`, and subscribing to `BusEventType.STATE_CHANGE`.
+- Capturing the `ChatUIInstance` via `onBeforeRender`, reading `instance.getState()`, and subscribing to `BusEventType.STATE_CHANGE`.
 - Reflecting `homeScreenState.isHomeScreenOpen` into a Lit `@state` accessor displayed alongside the floating chat launcher.
 - Configuring a homescreen with greeting and starter buttons.
 
@@ -22,12 +22,12 @@ Subscribes to the chat's `STATE_CHANGE` bus event to mirror homescreen visibilit
 | `homescreen.isOn` | property | Enables the homescreen. |
 | `homescreen.greeting` | property | Greeting text on the homescreen. |
 | `homescreen.starters` | property | Starter buttons. |
-| `onBeforeRender` | property | Captures the `ChatInstance` and subscribes to events. |
+| `onBeforeRender` | property | Captures the `ChatUIInstance` and subscribes to events. |
 | `instance.getState` | method | Reads initial homescreen state. |
 | `instance.on` | method | Subscribes to `STATE_CHANGE`. |
 | `BusEventType.STATE_CHANGE` | enum | Event type observed for state diffs. |
-| `ChatInstance` | type | Type of the instance handle. |
-| `PublicConfig` | type | Types the chat configuration object. |
+| `ChatUIInstance` | type | Type of the instance handle. |
+| `ChatUIConfig` | type | Types the chat configuration object. |
 
 ## Run it
 

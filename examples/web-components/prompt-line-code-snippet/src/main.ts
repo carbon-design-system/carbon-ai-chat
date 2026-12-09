@@ -20,7 +20,7 @@
  *
  * APIs exercised:
  *   - `<cds-aichat-custom-element>` + `.renderUserDefinedInputNode` property
- *   - `PublicConfig.input.tiptap.extensions` (the custom `codeSnippetBlock` node)
+ *   - `PublicConfig.promptLine.tiptap.extensions` (the custom `codeSnippetBlock` node)
  *   - `PublicConfig.layout.showFrame` / `openChatByDefault`
  *
  * Start reading at: the `config` constant, then `render`.
@@ -28,7 +28,7 @@
 
 import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
 import '@carbon/styles/css/styles.css';
-import { type PublicConfig } from '@carbon/ai-chat';
+import { type ChatUIConfig } from '@carbon/ai-chat';
 import { css, html, LitElement } from 'lit';
 import { customElement } from 'lit/decorators.js';
 
@@ -38,13 +38,13 @@ import { renderCodeSnippet } from './renderCodeSnippet';
 
 // Module-scope so the reference is stable across renders — a fresh `input`
 // object (or `tiptap.extensions` array) would make the editor recreate.
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: { customSendMessage },
   layout: {
     showFrame: false,
   },
   openChatByDefault: true,
-  input: {
+  promptLine: {
     // Register the host-defined `codeSnippetBlock` node.
     tiptap: { extensions: [codeSnippetNode] },
   },
@@ -64,7 +64,7 @@ export class Demo extends LitElement {
       <cds-aichat-custom-element
         class="chat-custom-element"
         .messaging=${config.messaging}
-        .input=${config.input}
+        .promptLine=${config.promptLine}
         .layout=${config.layout}
         .openChatByDefault=${config.openChatByDefault}
         .renderUserDefinedInputNode=${renderCodeSnippet}></cds-aichat-custom-element>

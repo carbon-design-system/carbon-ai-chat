@@ -38,7 +38,7 @@ export type BaseSuggestionConfig = _BaseSuggestionConfig;
 
 /**
  * Trigger-character-driven suggestion config consumed by
- * {@link InputConfig.mention} and {@link InputConfig.command}. Adds the
+ * {@link PromptLineConfig.mention} and {@link PromptLineConfig.command}. Adds the
  * trigger character, an optional `triggerPosition`, a custom-token renderer,
  * an `onRemove` callback (the mirror of `onSelect`, fired when a token is
  * deleted), and a `showTriggerInChip` default (whether selected items render
@@ -53,7 +53,7 @@ export type BaseSuggestionConfig = _BaseSuggestionConfig;
 export type TriggerSuggestionConfig = _TriggerSuggestionConfig;
 
 /**
- * Live autocomplete config consumed by {@link InputConfig.autocomplete}.
+ * Live autocomplete config consumed by {@link PromptLineConfig.autocomplete}.
  * Selection inserts plain text rather than a schema node; no chip is
  * rendered.
  *
@@ -63,7 +63,7 @@ export type TriggerSuggestionConfig = _TriggerSuggestionConfig;
 export type AutocompleteConfig = _AutocompleteConfig;
 
 /**
- * Configuration for starter prompts consumed by {@link InputConfig.starters}.
+ * Configuration for starter prompts consumed by {@link PromptLineConfig.starters}.
  * Extends {@link BaseSuggestionConfig} so a `renderCustomList` callback can
  * replace the built-in suggestion list (e.g. to add a header above the items).
  *
@@ -97,39 +97,39 @@ export type SuggestionItem = _SuggestionItem;
 export type CustomListProps = _CustomListProps;
 
 /**
- * Configuration for the input field in the main chat and homescreen.
- * Only {@link InputConfig.isVisible} applies while
+ * Configuration for the prompt line, the input field in the main chat and
+ * on the home screen. Only {@link PromptLineConfig.isOn} applies while
  * {@link WriteableElementName.CUSTOM_PROMPT_LINE} has content.
  *
  * @category Config
  */
-export interface InputConfig {
+export interface PromptLineConfig {
   /**
    * The maximum number of characters allowed in the input field. Defaults to 10000.
    */
   maxInputCharacters?: number;
 
   /**
-   * Controls whether the main input surface is visible when the chat loads.
-   * Defaults to true. Also controls a custom prompt line in assistant and human-agent
-   * views. An override stored for the active input takes precedence. The deprecated
-   * {@link ChatInstance.updateInputFieldVisibility} method overrides the assistant input.
-   * Hiding the custom prompt line preserves its content.
+   * Whether the prompt line shows when the chat loads. Defaults to true.
+   * Also controls a custom prompt line in assistant and human-agent views. An
+   * override stored for the active input takes precedence. The deprecated
+   * {@link ChatUIInstance.updateInputFieldVisibility} method overrides the
+   * assistant input. Hiding the custom prompt line preserves its content.
    */
-  isVisible?: boolean;
+  isOn?: boolean;
 
   /**
    * If true, the main input surface starts in a disabled (read-only) state.
-   * Equivalent to {@link PublicConfig.isReadonly}, but scoped just to the assistant input.
+   * Equivalent to {@link ChatUIConfig.isReadonly}, but scoped just to the assistant input.
    */
   isDisabled?: boolean;
 
   /**
    * If true, the send button renders disabled and Enter-driven send is
-   * gated. Orthogonal to {@link InputConfig.isDisabled}: the editor stays
+   * gated. Orthogonal to {@link PromptLineConfig.isDisabled}: the editor stays
    * editable, only the send path is suppressed.
    *
-   * Programmatic `instance.send(...)` is NOT gated by this flag.
+   * Programmatic `instance.messaging.send(...)` is NOT gated by this flag.
    */
   isSendDisabled?: boolean;
 
@@ -141,7 +141,7 @@ export interface InputConfig {
    * a page reload. Defaults to false.
    *
    * This flag only adds a reason to show the button. The chat still shows it
-   * on its own for {@link PublicConfigMessaging.showStopButtonImmediately} or
+   * on its own for {@link ChatUIMessagingConfig.showStopButtonImmediately} or
    * a cancellable stream, so `false` does not hide it. Restarting or clearing
    * the conversation does not change the flag; set it back to false when your
    * work ends.
@@ -164,7 +164,7 @@ export interface InputConfig {
   mention?: TriggerSuggestionConfig;
 
   /**
-   * `/`-style command trigger config. Same shape as {@link InputConfig.mention};
+   * `/`-style command trigger config. Same shape as {@link PromptLineConfig.mention};
    * inserts a `command` node on selection.
    */
   command?: TriggerSuggestionConfig;
@@ -178,13 +178,13 @@ export interface InputConfig {
   /**
    * Starter prompts shown while the editor is empty + focused + editable.
    * Selection inserts the item's `value` (or `label`) AND auto-sends in
-   * the same turn (gated by {@link InputConfig.isSendDisabled}).
+   * the same turn (gated by {@link PromptLineConfig.isSendDisabled}).
    */
   starters?: StartersConfig;
 
   /**
    * Tiptap-shaped configuration. The `tiptap` namespace signals "you're
-   * stepping into Tiptap's API directly" — use {@link InputConfig.mention} /
+   * stepping into Tiptap's API directly" — use {@link PromptLineConfig.mention} /
    * `command` / `autocomplete` / `starters` for Carbon-curated chat features.
    *
    * The types in this namespace come from Tiptap and follow its releases.
@@ -199,10 +199,10 @@ export interface InputConfig {
      * genuinely different editor and replaces the live one, losing its undo
      * history. The Carbon-curated configs above are compared by value, so
      * rebuilding an equivalent one is free. Callbacks inside them still
-     * compare by reference. On {@link InputConfig.mention} and
-     * {@link InputConfig.command} keep `onSelect`, `onRemove`,
+     * compare by reference. On {@link PromptLineConfig.mention} and
+     * {@link PromptLineConfig.command} keep `onSelect`, `onRemove`,
      * `renderCustomList`, `renderCustomToken`, and a function-valued `items`
-     * stable across renders; on {@link InputConfig.autocomplete}, which carries
+     * stable across renders; on {@link PromptLineConfig.autocomplete}, which carries
      * neither `onRemove` nor `renderCustomToken`, keep `onSelect`,
      * `renderCustomList`, and `items`.
      */
@@ -214,7 +214,7 @@ export interface InputConfig {
    * {@link ToolbarAction} shape. How they render depends on the layout:
    * in the default (compact) layout an Add ("+") button opens a Carbon
    * popover containing these actions; in the expanded layout
-   * ({@link InputConfig.expanded}) they render inline as icon buttons that
+   * ({@link PromptLineConfig.expanded}) they render inline as icon buttons that
    * collapse into a "more" overflow menu when the row runs out of room
    * (set `fixed: true` to keep an action out of the overflow). If file
    * uploads are also enabled, an "Add files" action is automatically
@@ -229,7 +229,7 @@ export interface InputConfig {
    * Renders the input in an expanded layout: the editor fills its own
    * full-width row, with the message actions and send control on a second
    * row beneath it (actions to the start, send to the end). When set, any
-   * {@link InputConfig.actions} render inline as icon buttons in that actions
+   * {@link PromptLineConfig.actions} render inline as icon buttons in that actions
    * row — overflowing into a "more" menu when space is tight — instead of
    * inside the Add ("+") popover, and the
    * {@link WriteableElementName.PROMPT_LINE_ACTIONS_END} slot becomes

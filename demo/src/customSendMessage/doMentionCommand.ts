@@ -8,7 +8,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   MessageRequest,
   MessageResponseTypes,
   SuggestionItem,
@@ -19,7 +19,7 @@ import { RESPONSE_MAP } from './responseMap';
 import { sendResponse } from './sendResponse';
 
 /**
- * Mock `InputConfig.mention` / `InputConfig.command` fixtures and callbacks
+ * Mock `PromptLineConfig.mention` / `PromptLineConfig.command` fixtures and callbacks
  * for the demo.
  *
  * Mirrors `examples/*\/prompt-line-mentions-and-commands`: the `onSelect`/`onRemove`
@@ -129,7 +129,7 @@ function commandOnRemove(item: SuggestionItem): void {
  */
 async function doMentionCommandResponse(
   request: MessageRequest,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ): Promise<void> {
   const fields = request.input.structured_data?.fields ?? [];
   const mentions = fields.filter((f) => f.type === 'mention');

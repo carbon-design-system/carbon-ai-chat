@@ -23,7 +23,7 @@
  * Start reading at: `HistoryState`, then `createHistoryExtension`.
  */
 
-import { getRawText, textToDoc, type ChatInstance } from '@carbon/ai-chat';
+import { getRawText, textToDoc, type ChatUIInstance } from '@carbon/ai-chat';
 import { Extension } from '@tiptap/core';
 
 /**
@@ -42,7 +42,7 @@ interface HistoryState {
   entries: string[];
   historyIndex: number;
   draft: string;
-  instance: ChatInstance | null;
+  instance: ChatUIInstance | null;
 }
 
 function createHistoryState(): HistoryState {

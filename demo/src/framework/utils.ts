@@ -10,7 +10,7 @@
 import {
   CornersType,
   MinimizeButtonIconType,
-  PublicConfig,
+  ChatUIConfig,
 } from '@carbon/ai-chat';
 
 import { customSendMessage } from '../customSendMessage/customSendMessage';
@@ -86,7 +86,7 @@ function getSettings() {
       : {};
   const pageTheme = urlParams.get('pageTheme') || 'cds--white';
 
-  let defaultConfig: PublicConfig = {
+  let defaultConfig: ChatUIConfig = {
     ...config,
     // The AI theme is off in the demo, even when a shared link turns it on.
     aiEnabled: false,
@@ -101,8 +101,8 @@ function getSettings() {
       customSendMessage,
       ...config.messaging,
     },
-    input: {
-      ...config.input,
+    promptLine: {
+      ...config.promptLine,
       // Don't add autocomplete by default - let it be controlled via the switcher
       // Only preserve suggestions if they were explicitly set in config
     },
@@ -130,11 +130,14 @@ function getSettings() {
   // from URL. Functions are stripped during JSON serialization, so if a mention/command
   // config is present but its callbacks are missing (e.g. after a page refresh),
   // restore the mock fixtures/handlers.
-  if (defaultConfig.input?.mention && !defaultConfig.input.mention.onSelect) {
+  if (
+    defaultConfig.promptLine?.mention &&
+    !defaultConfig.promptLine.mention.onSelect
+  ) {
     defaultConfig = {
       ...defaultConfig,
-      input: {
-        ...defaultConfig.input,
+      promptLine: {
+        ...defaultConfig.promptLine,
         mention: {
           trigger: '@',
           items: mentionItems,
@@ -144,11 +147,14 @@ function getSettings() {
       },
     };
   }
-  if (defaultConfig.input?.command && !defaultConfig.input.command.onSelect) {
+  if (
+    defaultConfig.promptLine?.command &&
+    !defaultConfig.promptLine.command.onSelect
+  ) {
     defaultConfig = {
       ...defaultConfig,
-      input: {
-        ...defaultConfig.input,
+      promptLine: {
+        ...defaultConfig.promptLine,
         command: {
           trigger: '/',
           triggerPosition: 'start',
@@ -160,16 +166,16 @@ function getSettings() {
     };
   }
   if (
-    defaultConfig.input?.autocomplete &&
-    Array.isArray(defaultConfig.input.autocomplete.items) &&
-    defaultConfig.input.autocomplete.items.length === 0
+    defaultConfig.promptLine?.autocomplete &&
+    Array.isArray(defaultConfig.promptLine.autocomplete.items) &&
+    defaultConfig.promptLine.autocomplete.items.length === 0
   ) {
     defaultConfig = {
       ...defaultConfig,
-      input: {
-        ...defaultConfig.input,
+      promptLine: {
+        ...defaultConfig.promptLine,
         autocomplete: {
-          ...defaultConfig.input.autocomplete,
+          ...defaultConfig.promptLine.autocomplete,
           items: autocompleteItems,
         },
       },

@@ -26,7 +26,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   HistoryItem,
   MessageInputType,
   MessageResponseTypes,
@@ -51,7 +51,7 @@ const PAIRS: { request: string; cardText: string }[] = [
 
 // Replace with a real production implementation that fetches persisted history from your backend.
 async function customLoadHistory(
-  _instance: ChatInstance
+  _instance: ChatUIInstance
 ): Promise<HistoryItem[]> {
   const history: HistoryItem[] = [];
 

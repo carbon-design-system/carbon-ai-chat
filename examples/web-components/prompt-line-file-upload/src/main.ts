@@ -24,14 +24,14 @@
 
 import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
 
-import { type PublicConfig } from '@carbon/ai-chat';
+import { type ChatUIConfig } from '@carbon/ai-chat';
 import { css, html, LitElement } from 'lit';
 import { customElement } from 'lit/decorators.js';
 
 import { customSendMessage } from './customSendMessage';
 import { mockOnFileUpload } from './mockOnFileUpload';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     // Drive assistant turns from the local `customSendMessage` mock instead
     // of a backend so the example runs without any network dependency.

@@ -21,7 +21,7 @@
  *   - `<cds-aichat-custom-element>`
  *   - `PublicConfig.layout.showFrame`
  *   - `PublicConfig.openChatByDefault`
- *   - `PublicConfig.input.mention` + `PublicConfig.input.command`
+ *   - `PublicConfig.promptLine.mention` + `PublicConfig.promptLine.command`
  *   - `mention.renderCustomToken` for chip rendering in the composer
  *   - `renderUserDefinedInputNode` for chip rendering in sent bubbles
  *   - `mention.onSelect` / `mention.onRemove` keep the structured-data sidecar
@@ -35,8 +35,8 @@ import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.j
 import '@carbon/web-components/es/components/tooltip/index.js';
 import '@carbon/web-components/es/components/tag/index.js';
 import {
-  type ChatInstance,
-  type PublicConfig,
+  type ChatUIInstance,
+  type ChatUIConfig,
   type RenderUserDefinedInputNodeState,
   type SuggestionItem,
   type WCRenderUserDefinedInputNode,
@@ -112,14 +112,14 @@ export class Demo extends LitElement {
   `;
 
   @state()
-  accessor instance!: ChatInstance;
+  accessor instance!: ChatUIInstance;
 
   // Captures the ChatInstance handle so onSelect callbacks can reach input.updateStructuredData later.
-  onBeforeRender = (instance: ChatInstance) => {
+  onBeforeRender = (instance: ChatUIInstance) => {
     this.instance = instance;
   };
 
-  get config(): PublicConfig {
+  get config(): ChatUIConfig {
     return {
       // Routes user input through a local mock instead of a real backend so the example runs offline.
       messaging: { customSendMessage },
@@ -129,7 +129,7 @@ export class Demo extends LitElement {
       },
       // Auto-open the conversation so readers land on the input the example exists to showcase, not a launcher.
       openChatByDefault: true,
-      input: {
+      promptLine: {
         // `@`-mention slot — drives the inline chip UI customized below via renderCustomToken.
         mention: {
           trigger: '@',
@@ -234,7 +234,7 @@ export class Demo extends LitElement {
         class="chat-custom-element"
         .onBeforeRender=${this.onBeforeRender}
         .messaging=${cfg.messaging}
-        .input=${cfg.input}
+        .promptLine=${cfg.promptLine}
         .layout=${cfg.layout}
         .openChatByDefault=${cfg.openChatByDefault}
         .renderUserDefinedInputNode=${renderUserDefinedInputNode}></cds-aichat-custom-element>

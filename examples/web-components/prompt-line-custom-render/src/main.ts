@@ -20,7 +20,7 @@
  *
  * APIs exercised:
  *   - `<cds-aichat-custom-element>` + `.renderUserDefinedInputNode` property
- *   - `PublicConfig.input.tiptap.extensions` (the custom `tileChip` node)
+ *   - `PublicConfig.promptLine.tiptap.extensions` (the custom `tileChip` node)
  *   - `ChatInstance.input.updateContent` (clear + inject the tile)
  *   - `ChatInstance.input.updateStructuredData` (replace the pending metadata)
  *   - `.onBeforeRender` (captures the `ChatInstance`)
@@ -36,7 +36,7 @@ import '@carbon/web-components/es/components/tile/index.js';
 // outside the chat, so they need the Carbon theme tokens (`--cds-*`) on the
 // page.
 import '@carbon/styles/css/styles.css';
-import { type ChatInstance, type PublicConfig } from '@carbon/ai-chat';
+import { type ChatUIInstance, type ChatUIConfig } from '@carbon/ai-chat';
 import { css, html, LitElement } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 
@@ -47,7 +47,7 @@ import { tiles, type Tile } from './tiles';
 
 // Module-scope so the reference is stable across renders — a fresh `input`
 // object (or `tiptap.extensions` array) would make the editor recreate.
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   // Route outbound user messages through the local mock handler.
   messaging: { customSendMessage },
   layout: {
@@ -56,7 +56,7 @@ const config: PublicConfig = {
   },
   // Auto-open so the sidebar shows the conversation from first paint.
   openChatByDefault: true,
-  input: {
+  promptLine: {
     // Register the host-defined `tileChip` node.
     tiptap: { extensions: [tileChipNode] },
   },
@@ -130,9 +130,9 @@ export class Demo extends LitElement {
   // Captured in onBeforeRender so the tile-click handler can reach the live
   // instance.
   @state()
-  accessor instance: ChatInstance | undefined;
+  accessor instance: ChatUIInstance | undefined;
 
-  onBeforeRender = (instance: ChatInstance) => {
+  onBeforeRender = (instance: ChatUIInstance) => {
     this.instance = instance;
   };
 
@@ -204,7 +204,7 @@ export class Demo extends LitElement {
             class="chat-custom-element"
             .onBeforeRender=${this.onBeforeRender}
             .messaging=${config.messaging}
-            .input=${config.input}
+            .promptLine=${config.promptLine}
             .layout=${config.layout}
             .openChatByDefault=${config.openChatByDefault}
             .renderUserDefinedInputNode=${renderTileChip}></cds-aichat-custom-element>

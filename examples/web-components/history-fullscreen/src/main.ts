@@ -32,8 +32,8 @@ import {
   BusEventType,
   type BusEvent,
   type BusEventStateChange,
-  type ChatInstance,
-  type PublicConfig,
+  type ChatUIInstance,
+  type ChatUIConfig,
 } from '@carbon/ai-chat';
 import { html, LitElement, css } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
@@ -41,7 +41,7 @@ import { customElement, state } from 'lit/decorators.js';
 import { customSendMessage } from './customSendMessage';
 import { customLoadHistory } from './customLoadHistory';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   history: {
     // Activates the built-in history panel; without this the writeable element slot is never rendered.
     isOn: true,
@@ -73,7 +73,7 @@ export class Demo extends LitElement {
   `;
 
   @state()
-  accessor instance!: ChatInstance;
+  accessor instance!: ChatUIInstance;
 
   @state()
   accessor valueFromParent: string = Date.now().toString();
@@ -81,7 +81,7 @@ export class Demo extends LitElement {
   @state()
   accessor isMobile: boolean = false;
 
-  onBeforeRender = (instance: ChatInstance) => {
+  onBeforeRender = (instance: ChatUIInstance) => {
     this.instance = instance;
 
     // Mirror the chat's internal mobile breakpoint into local state so the writeable element can swap to a mobile-friendly layout (close button, full-bleed panel) without re-measuring the viewport itself.

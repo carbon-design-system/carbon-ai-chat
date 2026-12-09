@@ -1,10 +1,10 @@
 # Prompt line / Typeahead
 
-`<cds-aichat-custom-element>` configured with `input.autocomplete` so a curated list filters as the user types and renders the matches in a dropdown above the input.
+`<cds-aichat-custom-element>` configured with `promptLine.autocomplete` so a curated list filters as the user types and renders the matches in a dropdown above the input.
 
 ## What this example shows
 
-- Configuring `input.autocomplete` with a single resolver — autocomplete has no trigger character; the dropdown opens whenever there is input and filters as the user types.
+- Configuring `promptLine.autocomplete` with a single resolver — autocomplete has no trigger character; the dropdown opens whenever there is input and filters as the user types.
 - Resolving suggestions asynchronously from an `items` callback that filters a canned list by case-insensitive label match.
 - Returning an empty array when no entries match to suppress the dropdown.
 
@@ -19,9 +19,9 @@
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
 | `<cds-aichat-custom-element>` | custom element | Mounts the chat UI at the fullscreen baseline. |
-| `PublicConfig` | type | Types the config bound to the element's properties. |
+| `ChatUIConfig` | type | Types the config bound to the element's properties. |
 | `SuggestionItem` | type | Shape of each entry returned from `items`. |
-| `.input` (`input.autocomplete`) | property | Registers the typeahead behavior on the input. |
+| `.promptLine` (`promptLine.autocomplete`) | property | Registers the typeahead behavior on the input. |
 | `autocomplete.items` | property | Async filter that returns matching `SuggestionItem`s. |
 | `.layout` (`layout.showFrame`) | property | Hides the default frame so the chat fills the host. |
 | `.openChatByDefault` | property | Mounts straight into the conversation, no launcher. |

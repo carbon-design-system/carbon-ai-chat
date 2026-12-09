@@ -9,7 +9,7 @@
  * Tests: Carbon AI Chat — Prompt line code snippet.
  *
  * Runs against both the React and Web Components examples. Each host adds a
- * block-level Tiptap node through `input.tiptap.extensions`: typing three
+ * block-level Tiptap node through `promptLine.tiptap.extensions`: typing three
  * backticks swaps the paragraph for an editable code snippet, and
  * `renderUserDefinedInputNode` draws a read-only copy in the sent message.
  *
@@ -18,18 +18,18 @@
  * as a snippet and the mock recognizes the fenced block.
  */
 
-import { PageObjectId } from '@carbon/ai-chat/server';
+import { PageObjectID } from '@carbon/ai-chat/server';
 import { expect, openExample, test, waitForChatReady } from '../helpers';
 
 test.beforeEach(async ({ page }) => {
   await openExample(page);
-  await waitForChatReady(page, PageObjectId.INPUT);
+  await waitForChatReady(page, PageObjectID.INPUT);
 });
 
 test('backticks enter a code editor and Escape returns to the prompt', async ({
   page,
 }) => {
-  const input = page.getByTestId(PageObjectId.INPUT);
+  const input = page.getByTestId(PageObjectID.INPUT);
   // Real keystrokes: the input rule and CodeMirror only react to typed input.
   await input.pressSequentially('```');
   const codeEditor = page.getByLabel('Code editor', { exact: true });

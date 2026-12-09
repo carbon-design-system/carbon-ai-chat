@@ -18,13 +18,13 @@
  *   - `ChatCustomElement`
  *   - `PublicConfig.layout.showFrame`
  *   - `PublicConfig.openChatByDefault`
- *   - `PublicConfig.input.autocomplete`
+ *   - `PublicConfig.promptLine.autocomplete`
  *   - `autocomplete.renderCustomList` for the dropdown body
  *
  * Start reading at: `App()` and the `renderCustomList` prop.
  */
 
-import { ChatCustomElement, PublicConfig } from '@carbon/ai-chat';
+import { ChatCustomElement, ChatUIConfig } from '@carbon/ai-chat';
 import React, { useMemo } from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -34,7 +34,7 @@ import { CustomSuggestionList } from './CustomSuggestionList';
 import '@carbon/styles/css/styles.css';
 
 function App() {
-  const config: PublicConfig = useMemo(
+  const config: ChatUIConfig = useMemo(
     () => ({
       // route every user turn through a local stub so the example runs
       // without a live backend.
@@ -47,7 +47,7 @@ function App() {
       // auto-open the conversation so readers land on the input area the
       // example exists to showcase, not a launcher.
       openChatByDefault: true,
-      input: {
+      promptLine: {
         // autocomplete is the typeahead variant that filters items
         // against the live query as the user types — there is no
         // trigger character.

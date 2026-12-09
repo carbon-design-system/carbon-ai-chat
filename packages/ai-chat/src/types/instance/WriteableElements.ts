@@ -70,15 +70,15 @@ export enum WriteableElementName {
    * An empty framework wrapper, whitespace, and comments retain the built-in
    * prompt line. Any host-supplied element counts as content.
    *
-   * Only {@link InputConfig.isVisible} applies to this content. An override for the
-   * active input takes precedence. {@link ChatInstance.updateInputFieldVisibility}
+   * Only {@link PromptLineConfig.isOn} applies to this content. An override for the
+   * active input takes precedence. {@link ChatUIInstance.updateInputFieldVisibility}
    * sets the assistant input's override.
-   * Other {@link InputConfig} fields and the nested prompt-line slots are ignored.
+   * Other {@link PromptLineConfig} fields and the nested prompt-line slots are ignored.
    * The adjacent before-input and after-input slots keep their usual placement.
    *
    * Your application owns the draft, labels, keyboard handling, limits, errors,
-   * uploads, and send controls. Send through {@link ChatInstance.send};
-   * {@link ChatInstanceInput} editor methods reject or throw while content exists,
+   * uploads, and send controls. Send through {@link ChatUIInstanceMessaging.send};
+   * {@link ChatUIInstanceInput} editor methods reject or throw while content exists,
    * even when hidden. The public input state still describes the built-in input.
    */
   CUSTOM_PROMPT_LINE = 'customPromptLine',
@@ -86,7 +86,7 @@ export enum WriteableElementName {
   /**
    * A slot rendered in the input composer's actions row, after the action
    * buttons. Only present when the input uses the expanded layout
-   * ({@link InputConfig.expanded}); in the default compact layout this slot is
+   * ({@link PromptLineConfig.expanded}); in the default compact layout this slot is
    * not rendered, so content assigned to it is not shown.
    */
   PROMPT_LINE_ACTIONS_END = 'promptLineActionsEnd',

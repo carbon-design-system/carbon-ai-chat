@@ -7,12 +7,12 @@
  *  @license
  */
 
-import type { ChatInstance, PublicConfig } from '@carbon/ai-chat';
+import type { ChatUIInstance, ChatUIConfig } from '@carbon/ai-chat';
 
 declare global {
   interface Window {
-    chatInstance?: ChatInstance;
-    setChatConfig?: (config: Partial<PublicConfig>) => Promise<void>;
+    chatInstance?: ChatUIInstance;
+    setChatConfig?: (config: Partial<ChatUIConfig>) => Promise<void>;
   }
 }
 

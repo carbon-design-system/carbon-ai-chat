@@ -24,12 +24,12 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   CustomSendMessageOptions,
   MessageResponse,
   MessageResponseTypes,
   MessageRequest,
-  type PartialItemChunkWithId,
+  type PartialItemChunkWithID,
 } from '@carbon/ai-chat';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
 import { getWatsonxConfig } from './watsonxConfig';
@@ -79,7 +79,7 @@ async function getAccessToken(): Promise<string> {
 async function streamWatsonxResponse(
   input: string,
   _config: ReturnType<typeof getWatsonxConfig>,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ): Promise<void> {
   try {
     // Get access token
@@ -147,7 +147,7 @@ async function streamWatsonxResponse(
 
               if (shouldFlush && textBuffer.trim()) {
                 // Emitting `partial_item` with the same item id appends to the in-progress streamed message.
-                const chunk: PartialItemChunkWithId = {
+                const chunk: PartialItemChunkWithID = {
                   partial_item: {
                     response_type: MessageResponseTypes.TEXT,
                     text: textBuffer,
@@ -170,7 +170,7 @@ async function streamWatsonxResponse(
             if (result.stop_reason && result.stop_reason !== 'not_finished') {
               // Tokens after the last natural boundary still need to reach the UI before the terminal chunk.
               if (textBuffer.trim()) {
-                const bufferChunk: PartialItemChunkWithId = {
+                const bufferChunk: PartialItemChunkWithID = {
                   partial_item: {
                     response_type: MessageResponseTypes.TEXT,
                     text: textBuffer,
@@ -262,7 +262,7 @@ async function streamWatsonxResponse(
 async function customSendMessage(
   request: MessageRequest,
   _requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   // Carbon AI Chat sends an empty-text message at startup; reply with a welcome instead of calling the model.
   if (request.input.text === '') {
