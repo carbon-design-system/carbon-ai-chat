@@ -9,17 +9,18 @@
 
 import React from 'react';
 
-import { HasRequestFocus } from '../../../../types/utilities/HasRequestFocus';
-import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem';
-import { ButtonItemCustomEventComponent } from './ButtonItemCustomEventComponent';
-import { ButtonItemPostBackComponent } from './ButtonItemPostBackComponent';
-import { ButtonItemShowPanelComponent } from './ButtonItemShowPanelComponent';
-import { ButtonItemURLComponent } from './ButtonItemURLComponent';
+import { HasRequestFocus } from '../../../../types/utilities/HasRequestFocus.js';
+import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem.js';
+import { ButtonItemCustomEventComponent } from './ButtonItemCustomEventComponent.js';
+import { ButtonItemPostBackComponent } from './ButtonItemPostBackComponent.js';
+import { ButtonItemShowPanelComponent } from './ButtonItemShowPanelComponent.js';
+import { ButtonItemURLComponent } from './ButtonItemURLComponent.js';
 import {
   ButtonItem,
   ButtonItemType,
   MessageResponse,
-} from '../../../../types/messaging/Messages';
+} from '../../../../types/messaging/Messages.js';
+import { useMessageItemFlags } from '../../../hooks/useMessageItemFlags.js';
 
 interface ButtonItemComponentProps extends HasRequestFocus {
   localMessageItem: LocalMessageItem<ButtonItem>;
@@ -35,6 +36,10 @@ interface ButtonItemComponentProps extends HasRequestFocus {
  * This component determines the button response type to render.
  */
 function ButtonItemComponent(props: ButtonItemComponentProps) {
+  // The request the button sent when the user clicked it, from the item's view flags.
+  const optionSelected = useMessageItemFlags(
+    props.localMessageItem.ui_state.id
+  )?.optionSelected;
   switch (props.localMessageItem.item.button_type) {
     case ButtonItemType.URL:
       return (
@@ -52,6 +57,7 @@ function ButtonItemComponent(props: ButtonItemComponentProps) {
         <ButtonItemCustomEventComponent
           localMessageItem={props.localMessageItem}
           fullMessage={props.fullMessage}
+          optionSelected={optionSelected}
         />
       );
     default:
@@ -60,6 +66,7 @@ function ButtonItemComponent(props: ButtonItemComponentProps) {
           localMessageItem={props.localMessageItem}
           requestFocus={props.requestFocus}
           isMessageForInput={props.isMessageForInput}
+          optionSelected={optionSelected}
         />
       );
   }

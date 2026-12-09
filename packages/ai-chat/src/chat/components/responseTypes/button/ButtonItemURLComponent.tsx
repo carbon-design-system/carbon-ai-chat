@@ -8,17 +8,17 @@
  */
 
 import Launch16 from '@carbon/icons/es/launch/16.js';
-import Link from '../../carbon/Link';
+import Link from '../../carbon/Link.js';
 import {
   carbonIconToReact,
   customIconToReact,
-} from '../../../utils/carbonIcon';
-import { getButtonIconProps } from '../../../utils/buttonIconProps';
+} from '../../../utils/carbonIcon.js';
+import { getButtonIconProps } from '../../../utils/buttonIconProps.js';
 import React from 'react';
 
-import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem';
-import { ButtonItem } from '../../../../types/messaging/Messages';
-import { BaseButtonItemComponent } from './BaseButtonItemComponent';
+import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem.js';
+import { ButtonItem } from '../../../../types/messaging/Messages.js';
+import { BaseButtonItemComponent } from './BaseButtonItemComponent.js';
 
 const LaunchIcon = carbonIconToReact(Launch16);
 

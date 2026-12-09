@@ -21,7 +21,7 @@
 
 import type { ComplexAttributeConverter, PropertyDeclaration } from 'lit';
 
-import { PublicConfig } from '../../types/config/PublicConfig';
+import { PublicConfig } from '../../types/config/PublicConfig.js';
 
 /**
  * A single flattened-config field: a {@link PublicConfig} key plus the exact
@@ -140,6 +140,7 @@ export const FLATTENED_PUBLIC_CONFIG_FIELDS = [
   { name: 'strings', options: { type: Object } },
   { name: 'keyboardShortcuts', options: { type: Object } },
   { name: 'markdown', options: { attribute: false } },
+  { name: 'lifecycle', options: { type: Object } },
 ] as const satisfies readonly FlattenedConfigFieldEntry[];
 
 /**

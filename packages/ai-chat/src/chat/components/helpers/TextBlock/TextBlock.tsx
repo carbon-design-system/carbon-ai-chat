@@ -8,9 +8,9 @@
  */
 import React, { ReactNode } from 'react';
 import cx from 'classnames';
-import { HasClassName } from '../../../../types/utilities/HasClassName';
-import VisuallyHidden from '../VisuallyHidden/VisuallyHidden';
-import { MarkdownWithDefaults } from '../MarkdownWithDefaults/MarkdownWithDefaults';
+import { HasClassName } from '../../../../types/utilities/HasClassName.js';
+import VisuallyHidden from '../VisuallyHidden/VisuallyHidden.js';
+import { MarkdownWithDefaults } from '../MarkdownWithDefaults/MarkdownWithDefaults.js';
 
 type RenderMode = 'markdown' | 'raw';
 

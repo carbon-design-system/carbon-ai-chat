@@ -9,14 +9,14 @@
 
 import React from 'react';
 
-import { useSelector } from '../../../hooks/useSelector';
-import { shallowEqual } from '../../../store/appStore';
-import { AppState } from '../../../../types/state/AppState';
-import { LocalMessageItemStreamingState } from '../../../../types/messaging/LocalMessageItem';
+import { useSharedSelector } from '../../../hooks/useSharedSelector.js';
+import { shallowEqual } from '../../../../sdk/store/appStore.js';
+import { AppState } from '../../../../types/state/AppState.js';
+import { LocalMessageItemStreamingState } from '../../../../types/messaging/LocalMessageItem.js';
 import InlineError from '@carbon/ai-chat-components/es/react/inline-error.js';
-import { MarkdownWithDefaults } from '../MarkdownWithDefaults/MarkdownWithDefaults';
-import { deriveStreamingItemText } from '../../../utils/streamingUtils';
-import { TextItem } from '../../../../types/messaging/Messages';
+import { MarkdownWithDefaults } from '../MarkdownWithDefaults/MarkdownWithDefaults.js';
+import { deriveStreamingItemText } from '../../../../sdk/utils/streamingUtils.js';
+import { TextItem } from '../../../../types/messaging/Messages.js';
 
 interface MarkdownWithErrorHandlingProps {
   /**
@@ -40,6 +40,13 @@ interface MarkdownWithErrorHandlingProps {
   isStreamingError?: boolean;
 }
 
+/** The strings every text item reads, shared by every row. */
+const selectMarkdownErrorStrings = (state: AppState) => ({
+  conversationalSearch_streamingIncomplete:
+    state.languagePack.conversationalSearch_streamingIncomplete,
+  errors_iconLabel: state.languagePack.errors_iconLabel,
+});
+
 /**
  * This item renders some text that may contain rich content. This component also supports the display of text as it
  * is streaming in chunks (currently only TextItem chunks are supported).
@@ -47,12 +54,8 @@ interface MarkdownWithErrorHandlingProps {
 function MarkdownWithErrorHandling(props: MarkdownWithErrorHandlingProps) {
   const { text, streamingState, removeHTML, isStreamingError } = props;
 
-  const languagePack = useSelector(
-    (state: AppState) => ({
-      conversationalSearch_streamingIncomplete:
-        state.languagePack.conversationalSearch_streamingIncomplete,
-      errors_iconLabel: state.languagePack.errors_iconLabel,
-    }),
+  const languagePack = useSharedSelector(
+    selectMarkdownErrorStrings,
     shallowEqual
   );
 
