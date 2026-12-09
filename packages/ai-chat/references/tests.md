@@ -68,6 +68,8 @@ Under `src/sdk/`, add `// @vitest-environment happy-dom` only to prove the SDK l
 
 Put a new shared helper in the `__tests__/helpers/` of the folder whose import rules it fits. Call `shutdownBootedChats()`, from `helpers/boot.ts`, after each test that boots. The `browser` project loads the same helpers; browser tests already use `createBaseConfig()`, `setupBeforeEach()`, `setupAfterEach()` and the waits.
 
+**Every chat keeps its conversation through a remount.** A chat a test removes waits its grace window, and the next mount on its namespace, or with none, picks it up. `tests/setup/chatDrain.ts` shuts every chat down before and after each test, so no chat carries into the next test. Inside one test, a remount within the window adopts the running chat. To test a fresh boot from saved session state, mount with `lifecycle: { releaseGraceMs: 0 }` and remove the chat with `removePastWindow(unmount)`, from `helpers/contract/`. Give two chats live at once their own namespaces.
+
 `tests/setup/` replaces the `console` methods with shared `vi.fn()` mocks, whose calls build up across a file; `vi.spyOn(console, …)` returns that mock ([cleanup](../../../references/writing-tests.md#cleanup-config-restores-spies-you-restore-the-rest)). Before a check that `console` wasn't called, call `mockClear()` after the mount, or match the case's own message.
 
 ## Checks with no module
