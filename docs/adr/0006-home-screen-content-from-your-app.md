@@ -38,7 +38,7 @@ If you use the home screen, you hit these problems today.
 
 ## Proposal
 
-What a React host writes in 2.0.0. `Chat` is 2.0.0's React component for the `cds-aichat` element, today's `ChatCustomElement`, per [ADR-0004](0004-component-styling-contract.md). `messaging.send` is 2.0.0's home for `instance.send`, per [ADR-0002](0002-headless-sdk.md).
+What a React host writes in 2.0.0. `Chat` is 2.0.0's React component for the `cds-aichat` element, today's `ChatCustomElement`, per [#1535](https://github.com/carbon-design-system/carbon-ai-chat/issues/1535), which makes `Chat` and `cds-aichat` the 2.0 entry points. `messaging.send` is 2.0.0's home for `instance.send`, per [ADR-0002](0002-headless-sdk.md).
 
 ```tsx
 import { Chat, type ChatInstance, type PublicConfig } from '@carbon/ai-chat';

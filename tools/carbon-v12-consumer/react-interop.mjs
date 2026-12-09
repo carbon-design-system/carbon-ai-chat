@@ -17,6 +17,10 @@ export async function prepareReactInteropProof({ consumer }) {
     join(directory, 'react-interop-fixture.js'),
     join(consumer, 'react-interop-fixture.js')
   );
+  await copyFile(
+    join(directory, 'react-scoped-registry-fixture.js'),
+    join(consumer, 'react-scoped-registry-fixture.js')
+  );
   await writeFile(
     join(consumer, 'react-interop.html'),
     '<!doctype html><html lang="en"><head><meta charset="UTF-8"><title>React interop</title></head><body><div id="root"></div><script type="module" src="./react-interop-entry.js"></script></body></html>'
@@ -26,14 +30,24 @@ export async function prepareReactInteropProof({ consumer }) {
     `
     import { createRoot } from 'react-dom/client';
     import { flushSync } from 'react-dom';
-    import { startReactInterop } from './react-interop-fixture.js';
+    import { runReactInterop } from './react-interop-fixture.js';
+    import { proveReactScopedRegistryBoundary } from './react-scoped-registry-fixture.js';
     const container = document.getElementById('root');
     let root;
-    startReactInterop({
-      container, expectedMajor: 19,
-      render(node) { flushSync(() => { root ??= createRoot(container); root.render(node); }); },
-      unmount() { flushSync(() => root.unmount()); root = undefined; },
-    });
+    try {
+      const report = await runReactInterop({
+        container, expectedMajor: 19,
+        render(node) { flushSync(() => { root ??= createRoot(container); root.render(node); }); },
+        unmount() { flushSync(() => root.unmount()); root = undefined; },
+      });
+      report.scopedRegistry = await proveReactScopedRegistryBoundary();
+      container.textContent = JSON.stringify(report);
+      container.dataset.interopStatus = 'passed';
+    } catch (error) {
+      container.textContent = String(error.stack ?? error);
+      container.dataset.interopStatus = 'failed';
+      console.error(error);
+    }
   `
   );
 }
@@ -81,13 +95,19 @@ export async function assertReactInteropProof({ consumer, browser, origin }) {
       'events:true',
       'exported-wrappers:true',
     ]);
+    assert.deepEqual(report.scopedRegistry, {
+      reactGlobalRendered: true,
+      reactPrivateRendered: false,
+      parsedPrivateRendered: true,
+      privateDefinedGlobally: false,
+    });
     assert.deepEqual(
       errors,
       [],
       'Packed React interop must have no console, page, or request errors.'
     );
     console.log(
-      `React ${report.react}: packed native interop and four exported wrappers passed with StrictMode.`
+      `React ${report.react}: packed native interop and four exported wrappers passed with StrictMode; scoped registry boundary confirmed.`
     );
   } finally {
     await context.close();

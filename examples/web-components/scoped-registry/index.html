@@ -1,0 +1,64 @@
+<!--
+  Copyright IBM Corp. 2026
+
+  This source code is licensed under the Apache-2.0 license found in the
+  LICENSE file in the root directory of this source tree.
+-->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Scoped registry leaf component</title>
+    <link rel="icon" href="data:," />
+    <link
+      rel="stylesheet"
+      href="https://1.www.s81c.com/common/carbon/plex/sans.css" />
+    <style>
+      body {
+        font-family: 'IBM Plex Sans', system-ui, sans-serif;
+      }
+      main {
+        padding: 2rem;
+      }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+      }
+      section,
+      nav,
+      p,
+      button {
+        margin-block-start: 1rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="cds--grid">
+      <div class="cds--row">
+        <div class="cds--col-sm-4 cds--col-md-8 cds--col-lg-16">
+          <h1>Scoped registry leaf component</h1>
+          <p>Registry mode: <output id="mode"></output></p>
+          <nav aria-label="Registry mode">
+            <a href="?mode=native">Use native registry</a>
+            <a href="?mode=polyfill">Use polyfill registry</a>
+          </nav>
+          <section aria-labelledby="global-title">
+            <h2 id="global-title">Global leaf</h2>
+            <div id="global"></div>
+          </section>
+          <section aria-labelledby="scoped-title">
+            <h2 id="scoped-title">Scoped leaf</h2>
+            <div id="scoped"></div>
+          </section>
+          <p id="result" role="status" aria-label="Registration result"></p>
+          <button id="toggle" type="button" aria-pressed="true" disabled>
+            Loop both indicators
+          </button>
+        </div>
+      </div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

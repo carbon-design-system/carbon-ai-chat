@@ -75,7 +75,7 @@ Props, slots, and style hooks have no such guard yet. Broader guards belong to [
    npm run test:manifest-consumer
    ```
 
-The JSON is generated and ignored: never hand-edit or commit it. The wrappers are checked in and hand-authored. After adding components, regenerate telemetry with `npm run telemetry:config --workspace=@carbon/ai-chat-components`; do not hand-edit `telemetry.yml`.
+The JSON is generated and ignored: never hand-edit or commit it. The wrappers are checked in and hand-authored. Leave `telemetry.yml` alone when adding components: each full release runs `npm run telemetry:config` and commits the result. Never hand-edit it.
 
 ## Naming
 
@@ -91,6 +91,7 @@ The JSON is generated and ignored: never hand-edit or commit it. The wrappers ar
 - Anything exported from a component's `index.ts` is public. Props, slots, events, and CSS custom properties are the contract; mark internal helpers so the CEM analyzer doesn't publish them.
 - **Types are public docs**: follow [types/AGENTS.md](../../ai-chat/src/types/AGENTS.md) for their published surfaces and JSDoc rules; `@category` must match `categoryOrder` in [typedoc.json](../../ai-chat/typedoc.json).
 - **Deprecating or deleting**: mark `@deprecated` in JSDoc, ship a major version, then delete. Removing an exported element without a deprecation window breaks external consumers.
+- **Until 2.0.0 ships, a breaking change adds its migration entry in the same PR**: a `##` section above "Deprecations at a glance" in [docs/guides/v2-migration.md](../docs/guides/v2-migration.md), and a row at the end of that table. Remove this rule once 2.0.0 is released.
 - **React wrappers stay minimal** — no behavior beyond `createComponent`; behavior belongs in the Lit element.
 - **Everything under `es/` is public.** `./es/*` maps every built file, so removing or moving one is breaking. Test files stay out: `tsconfig.json` excludes `__tests__`.
 - **`es/react/*` is ours on purpose.** `@carbon/web-components` ships no React wrappers; Carbon's live in `@carbon/react`. This package publishes and supports its wrappers anyway.
