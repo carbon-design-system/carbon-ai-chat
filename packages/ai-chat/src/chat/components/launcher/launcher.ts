@@ -265,10 +265,13 @@ class LauncherView extends NativeChatView {
 
   private handleToggleOpen = () => {
     this.reduceLauncher();
-    return this.serviceManager?.actions.changeView(ViewType.MAIN_WINDOW, {
-      viewChangeReason: ViewChangeReason.LAUNCHER_CLICKED,
-      mainWindowOpenReason: MainWindowOpenReason.DEFAULT_LAUNCHER,
-    });
+    // A view:pre:change handler's failure is already logged by the gate, so there's nothing left to report here.
+    return this.serviceManager?.actions
+      .changeView(ViewType.MAIN_WINDOW, {
+        viewChangeReason: ViewChangeReason.LAUNCHER_CLICKED,
+        mainWindowOpenReason: MainWindowOpenReason.DEFAULT_LAUNCHER,
+      })
+      .catch(() => {});
   };
 
   protected renderView() {

@@ -337,7 +337,7 @@ describe('reloading during an agent chat', () => {
     await joinThenUnmount();
     const { desk, instance } = await remount(() => Promise.resolve(false));
     const handler = vi.fn((event: BusEventHumanAgentPreEndChat) => {
-      event.cancelEndChat = true;
+      event.cancel = true;
       event.preEndChatPayload = { reason: 'reload' };
     });
     instance.on({ type: BusEventType.HUMAN_AGENT_PRE_END_CHAT, handler });

@@ -29,7 +29,8 @@ export interface ChatInstanceServiceDeskActions {
    * check found no agents online, or an older response, still starts a conversation.
    *
    * The {@link BusEventType.HUMAN_AGENT_PRE_START_CHAT} event fires first, and a handler can cancel
-   * the start. Then the promise resolves and nothing starts.
+   * the start. Then the promise resolves and nothing starts. If a handler throws or rejects, the
+   * promise rejects with the value it threw, and the chat shows its connecting error.
    *
    * If the chat hasn't loaded its history yet, it loads it first. It sends no welcome message then,
    * since the agent conversation takes the welcome's place. The promise resolves when your service
@@ -100,8 +101,11 @@ export interface ChatInstanceServiceDeskActions {
    * is not connected or connecting to a human agent, this function has no effect. You can determine if the user is
    * connected or connecting by calling {@link ChatInstance.getState}. Note that this function
    * returns a Promise that only resolves when the conversation has ended. This includes after the
-   * {@link BusEventType.HUMAN_AGENT_PRE_END_CHAT} and {@link BusEventType.HUMAN_AGENT_END_CHAT} events have been fired and
-   * resolved.
+   * {@link BusEventType.HUMAN_AGENT_PRE_END_CHAT} handlers have settled and {@link BusEventType.HUMAN_AGENT_END_CHAT}
+   * has fired. The chat doesn't wait for `human_agent:endChat` handlers.
+   *
+   * A `human_agent:pre:endChat` handler can cancel the end. Then the promise resolves and the conversation goes on. If a
+   * handler throws or rejects, the conversation goes on and the promise rejects with the value it threw.
    *
    * When an agent has joined, the status message it adds is {@link HumanAgentMessageType.CHAT_WAS_ENDED}. When the user
    * ends the conversation from the chat, it's {@link HumanAgentMessageType.USER_ENDED_CHAT} instead.

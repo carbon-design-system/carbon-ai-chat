@@ -99,8 +99,14 @@ interface HumanAgentService {
   ): Promise<void>;
 
   /**
-   * Ends a live agent chat for a chat being destroyed, as a restart ends one,
-   * except that no handler can cancel it. The end-of-chat events still fire.
+   * Ends a live agent chat for a restart. No handler can cancel it: `pre:endChat` can set the
+   * payload for the desk, and the chat waits at most 5 seconds for its handlers. No "agent left" or
+   * "assistant returned" message shows.
+   */
+  endChatForRestart(): Promise<void>;
+
+  /**
+   * Ends a live agent chat for a chat being destroyed, as a restart ends one.
    * A screen-share request still waiting is cancelled at once.
    * Returns `undefined`, at once, unless an agent chat is connected or
    * connecting.

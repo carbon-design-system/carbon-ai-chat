@@ -147,11 +147,12 @@ describe('public human-agent input ownership', () => {
     }
   });
 
-  it('commits real desk and send-event edits while retaining the unread earlier public snapshot', async () => {
+  it('stores pre:send edits, but not edits the desk or a human_agent:send handler makes', async () => {
     const desk = fakeDesk();
     const edited = textDoc('Display content from the host handler');
     let sent: MessageRequest;
-    let before: ReturnType<ChatInstance['state']['get']>;
+    let files: unknown;
+    let sendEdit: unknown;
     const mount = await contractChat({
       openChatByDefault: true,
       serviceDeskFactory: desk.factory,
@@ -161,6 +162,7 @@ describe('public human-agent input ownership', () => {
       type: BusEventType.HUMAN_AGENT_PRE_SEND as const,
       handler: (event: BusEventHumanAgentPreSend): void => {
         sent = event.data;
+        files = event.files;
         event.data.input.display_content = edited;
         event.data.input.structured_data = {
           user_defined: { value: 'before' },
@@ -170,11 +172,14 @@ describe('public human-agent input ownership', () => {
     const afterSend = {
       type: BusEventType.HUMAN_AGENT_SEND as const,
       handler: (event: BusEventHumanAgentSend): void => {
-        event.data.input.structured_data.user_defined.value = 'after';
+        try {
+          event.data.input.structured_data.user_defined.value = 'after';
+        } catch (error) {
+          sendEdit = error;
+        }
       },
     };
     desk.desk.sendMessageToAgent.mockImplementation(async (message) => {
-      before = mount.instance.state.get();
       message.input.structured_data.user_defined.transport = 'accepted';
     });
     mount.instance.on([preSend, afterSend]);
@@ -188,34 +193,62 @@ describe('public human-agent input ownership', () => {
         await desk.callback().agentJoined(DANA);
       });
       await sendDocument(mount.instance, textDoc('Agent writeback request'));
-      await waitFor(() =>
-        expect(current()).toMatchObject({
-          input: {
-            structured_data: {
-              user_defined: { value: 'after', transport: 'accepted' },
-            },
-          },
-        })
-      );
+      await waitFor(() => expect(sendEdit).toBeInstanceOf(TypeError));
       expect(desk.desk.sendMessageToAgent).toHaveBeenCalledTimes(1);
       expect(
         desk.desk.sendMessageToAgent.mock.calls[0][0].input.display_content
       ).toEqual(edited);
-      expect(before.messages.find(({ id }) => id === sent.id)).toMatchObject({
-        input: { structured_data: { user_defined: { value: 'before' } } },
-      });
-      expect(
-        (before.messages.find(({ id }) => id === sent.id) as MessageRequest)
-          .input.structured_data.user_defined
-      ).not.toHaveProperty('transport');
-      sent.input.structured_data.user_defined.value = 'Retained host mutation';
+      expect(Object.isFrozen(files)).toBe(true);
+      expect(current().input.display_content).toEqual(edited);
       expect(current().input.structured_data.user_defined).toEqual({
-        value: 'after',
-        transport: 'accepted',
+        value: 'before',
       });
       expect(mount.instance.state.get().status).toBe('ready');
     } finally {
       mount.instance.off([preSend, afterSend]);
+      try {
+        await act(() => mount.instance.serviceDesk.endConversation());
+      } finally {
+        await act(async () => mount.unmount());
+      }
+    }
+  });
+
+  it('stops an agent message whose human_agent:pre:send handler changes its id, and logs a TypeError once', async () => {
+    const desk = fakeDesk();
+    const mount = await contractChat({
+      openChatByDefault: true,
+      serviceDeskFactory: desk.factory,
+      messaging: { skipWelcome: true },
+    });
+    const preSend = {
+      type: BusEventType.HUMAN_AGENT_PRE_SEND as const,
+      handler: (event: BusEventHumanAgentPreSend): void => {
+        event.data.id = 'renamed-in-pre-send';
+      },
+    };
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      await act(async () => {
+        await mount.instance.serviceDesk.startConversation();
+        await desk.callback().agentJoined(DANA);
+      });
+      mount.instance.on(preSend);
+      const count = mount.instance.state.get().messages.length;
+      log.mockClear();
+      await sendDocument(mount.instance, textDoc('Renamed agent request'));
+      await waitFor(() =>
+        expect(
+          log.mock.calls.filter((call) =>
+            call.some((arg) => arg instanceof TypeError)
+          )
+        ).toHaveLength(1)
+      );
+      expect(desk.desk.sendMessageToAgent).not.toHaveBeenCalled();
+      expect(mount.instance.state.get().messages).toHaveLength(count);
+    } finally {
+      log.mockRestore();
+      mount.instance.off(preSend);
       try {
         await act(() => mount.instance.serviceDesk.endConversation());
       } finally {

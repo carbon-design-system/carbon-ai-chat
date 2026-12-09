@@ -318,13 +318,14 @@ describeShared('human_agent:pre:startChat', (makeDriver) => {
     });
   });
 
-  it('cancels the start when a handler sets cancelStartChat, firing endChat as a cancelled request', async () => {
+  it('cancels the start when a handler sets cancel after an await, firing endChat as a cancelled request', async () => {
     const desk = fakeDesk();
     const chat = await deskDriver(makeDriver, desk);
     chat.on({
       type: BusEventType.HUMAN_AGENT_PRE_START_CHAT,
-      handler: (event: BusEventHumanAgentPreStartChat) => {
-        event.cancelStartChat = true;
+      handler: async (event: BusEventHumanAgentPreStartChat) => {
+        await Promise.resolve();
+        event.cancel = true;
       },
     });
     await hydrate(chat);
@@ -572,7 +573,6 @@ describeShared('serviceDesk.endConversation', (makeDriver) => {
       expect.objectContaining({
         endedByHumanAgent: false,
         preEndChatPayload: null,
-        cancelEndChat: false,
       })
     );
     expect(events.of(BusEventType.HUMAN_AGENT_END_CHAT)[0]).toEqual({
@@ -606,14 +606,15 @@ describeShared('serviceDesk.endConversation', (makeDriver) => {
     ]);
   });
 
-  it('keeps the chat when a pre:endChat handler sets cancelEndChat', async () => {
+  it('keeps the chat when a pre:endChat handler sets cancel after an await', async () => {
     const desk = fakeDesk();
     const chat = await deskDriver(makeDriver, desk);
     await join(chat, desk);
     chat.on({
       type: BusEventType.HUMAN_AGENT_PRE_END_CHAT,
-      handler: (event: BusEventHumanAgentPreEndChat) => {
-        event.cancelEndChat = true;
+      handler: async (event: BusEventHumanAgentPreEndChat) => {
+        await Promise.resolve();
+        event.cancel = true;
       },
     });
     const events = recordEvents(chat, HUMAN_AGENT_EVENTS);
@@ -687,20 +688,31 @@ describeShared('the agent ending the chat', (makeDriver) => {
     ]);
   });
 
-  it('keeps the chat when a pre:endChat handler cancels', async () => {
+  it('ends the chat even when a pre:endChat handler cancels, keeping the payload it set', async () => {
     const desk = fakeDesk();
     const chat = await deskDriver(makeDriver, desk);
     await join(chat, desk);
     chat.on({
       type: BusEventType.HUMAN_AGENT_PRE_END_CHAT,
       handler: (event: BusEventHumanAgentPreEndChat) => {
-        event.cancelEndChat = true;
+        event.preEndChatPayload = 'kept';
+        event.cancel = true;
       },
     });
     const events = recordEvents(chat, HUMAN_AGENT_EVENTS);
     await act(() => desk.callback().agentEndedChat());
-    expect(events.types()).toEqual([BusEventType.HUMAN_AGENT_PRE_END_CHAT]);
-    expect(desk.desk.endChat).not.toHaveBeenCalled();
+    expect(
+      events.typesExcept(
+        BusEventType.HUMAN_AGENT_PRE_RECEIVE,
+        BusEventType.HUMAN_AGENT_RECEIVE
+      )
+    ).toEqual([
+      BusEventType.HUMAN_AGENT_PRE_END_CHAT,
+      BusEventType.HUMAN_AGENT_END_CHAT,
+    ]);
+    expect(desk.desk.endChat.mock.calls).toEqual([
+      [{ endedByHumanAgent: true, preEndChatPayload: 'kept' }],
+    ]);
   });
 });
 

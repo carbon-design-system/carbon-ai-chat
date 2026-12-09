@@ -391,7 +391,7 @@ const input = useMemo(
 ```
 
 - The flag adds to the chat's own logic. When a request or stream ends, the chat hides only the button it showed, so the button stays while the flag is `true`.
-- The button is disabled until your handlers return, so await your stop call in the handler.
+- The chat doesn't wait for your handlers, so the button is ready for another click right away.
 - Restarting or clearing the conversation does not change the flag.
 - The flag has no effect while the chat is connected to a human agent.
 

@@ -126,6 +126,11 @@ export interface ChatInstanceMessaging extends ChatSDKInstanceMessaging {
    * freezes it, so don't change the object afterward. If the message is already frozen, the chat copies it first and
    * stores the copy.
    *
+   * It fires `pre:receive` before it stores the message. If a handler sets `cancel`, the promise resolves and the
+   * message isn't added. If a handler throws or rejects, the promise rejects with that handler's own error, and the
+   * message isn't added. A handler that changes the message's `id` or `request_id` rejects the call with a
+   * `TypeError`. The chat fires `receive` once the message is stored, and doesn't wait for its handlers.
+   *
    * @param message A {@link MessageResponse} object.
    */
   addMessage: (message: MessageResponse) => Promise<void>;
@@ -193,6 +198,12 @@ export interface ChatInstanceMessaging extends ChatSDKInstanceMessaging {
    * welcome request, and the promise resolves only after {@link PublicConfigMessaging.customSendMessage} finishes with
    * that request. It sends no welcome request when {@link HomeScreenConfig.isOn} is set (it opens the home screen
    * instead) or when the user has a conversation with a human agent, now or earlier in the session.
+   *
+   * It fires `pre:restartConversation` first. If a handler sets `cancel`, the promise resolves and the conversation
+   * stays as it was. If a handler throws or rejects, the promise rejects with that handler's own error, and the
+   * conversation stays as it was. Once every handler accepts, the restart can't be stopped. The chat fires
+   * `restartConversation` once the old conversation is cleared, and doesn't wait for its handlers before it loads the
+   * new one. Work that must finish before the reload belongs in `pre:restartConversation`.
    */
   restartConversation: () => Promise<void>;
 }

@@ -7,19 +7,16 @@
  *  @license
  */
 
-import { captureMessageEvent } from '../../utils/messageEventOwnership';
-import {
-  BusEventHumanAgentPreReceive,
-  BusEventType,
-} from '../../../types/events/eventBusTypes';
+import { BusEventType } from '../../../types/events/eventBusTypes';
 import { outputItemToLocalItem } from '../../schema/outputItemToLocalItem';
 import actions from '../../store/actions';
 import { markHumanAgentIngress } from '../../store/messageOwnership';
 import { LocalMessageItem } from '../../../types/messaging/LocalMessageItem';
 import { conditionalSetTimeout } from '../../utils/browserUtils';
 import { asyncForEach } from '../../utils/lang/arrayUtils';
-import { deepFreeze } from '../../utils/lang/objectUtils';
+import { deepFreezeCopy } from '../../utils/lang/objectUtils';
 import { createMessageResponseForItem } from '../../utils/messageUtils';
+import { consoleError } from '../../utils/miscUtils';
 import { ServiceManager } from '../ServiceManager';
 import { getHumanAgentStatusMessageText } from './agentStatusMessage';
 import {
@@ -49,9 +46,34 @@ function toPair(localMessages: LocalMessageItem[], originalMessage: Message) {
   return { localMessages, originalMessage };
 }
 
+/** A deep-frozen copy of `value`, for a notice's read-only data. */
+function frozenCopy<T>(value: T): T {
+  return deepFreezeCopy(cloneDeep(value), value);
+}
+
+/**
+ * Checks that a pre event's handlers left the message's ID alone. An ID a handler cleared comes back; a changed one
+ * throws a `TypeError`.
+ */
+function keepMessageID(
+  message: Message,
+  id: string,
+  type: BusEventType.HUMAN_AGENT_PRE_SEND | BusEventType.HUMAN_AGENT_PRE_RECEIVE
+) {
+  if (!message.id) {
+    message.id = id;
+  } else if (message.id !== id) {
+    throw new TypeError(
+      `A ${type} handler changed the message id from "${id}" to "${message.id}".`
+    );
+  }
+}
+
 /**
  * Create a local message that represent a status message to display to the user. Returns null
- * when a `human_agent:pre:receive` handler cancels the message.
+ * when a `human_agent:pre:receive` handler cancels the message or fails. The status change
+ * the message reports goes on either way, so a failure is only logged. The caller fires
+ * `human_agent:receive` once it adds the message.
  */
 async function createHumanAgentLocalMessage(
   agentMessageType: HumanAgentMessageType,
@@ -82,21 +104,20 @@ async function createHumanAgentLocalMessage(
   }
 
   if (fireEvents) {
-    const preReceiveEvent: BusEventHumanAgentPreReceive = {
-      type: BusEventType.HUMAN_AGENT_PRE_RECEIVE,
-      data: originalMessage,
-    };
-    await serviceManager.fire(preReceiveEvent);
-    if (preReceiveEvent.cancel) {
+    const { id } = originalMessage;
+    const outcome = await serviceManager.eventBus.gate(
+      { type: BusEventType.HUMAN_AGENT_PRE_RECEIVE, data: originalMessage },
+      serviceManager.instance
+    );
+    if (outcome.kind !== 'accepted') {
       return null;
     }
-  }
-  deepFreeze(originalMessage);
-  if (fireEvents) {
-    await serviceManager.fire({
-      type: BusEventType.HUMAN_AGENT_RECEIVE,
-      data: originalMessage,
-    });
+    try {
+      keepMessageID(originalMessage, id, BusEventType.HUMAN_AGENT_PRE_RECEIVE);
+    } catch (error) {
+      consoleError('The chat did not show the status message.', error);
+      return null;
+    }
   }
 
   return { originalMessage, localMessage };
@@ -210,42 +231,17 @@ async function addMessages(
     await asyncForEach(
       messagePairs,
       async ({ localMessages, originalMessage }) => {
+        // The chat stores the message as it arrived; edits a handler makes to a user_defined event aren't kept.
+        const owned = cloneDeep({ localMessages, originalMessage });
         await asyncForEach(localMessages, async (localMessage, index) => {
-          const state = serviceManager.store.getState();
-          const priorItems = localMessages.slice(0, index);
-          const priorMessage =
-            index > 0 ? state.allMessagesByID[originalMessage.id] : undefined;
-          const event =
-            priorMessage &&
-            captureMessageEvent(
-              serviceManager,
-              priorMessage,
-              Object.fromEntries(
-                priorItems.map((item) => [
-                  item.ui_state.id,
-                  state.allMessageItemsByID[item.ui_state.id],
-                ])
-              ),
-              {
-                message: originalMessage,
-                localItems: Object.fromEntries(
-                  priorItems.map((item) => [item.ui_state.id, item])
-                ),
-              }
-            );
-          try {
-            await serviceManager.actions.handleUserDefinedResponseItems(
-              localMessage,
-              originalMessage
-            );
-          } finally {
-            event?.commit();
-          }
-          const owned = cloneDeep({ localMessage, originalMessage });
+          await serviceManager.actions.handleUserDefinedResponseItems(
+            localMessage,
+            originalMessage
+          );
           serviceManager.store.dispatch(
             markHumanAgentIngress(
               actions.addLocalMessageItem(
-                owned.localMessage,
+                owned.localMessages[index],
                 owned.originalMessage,
                 index === 0
               )
@@ -289,43 +285,54 @@ async function addAssistantReturnMessage(
 }
 
 /**
- * Adds an "end chat" message to the message list. This messages will also be sent to the server to be included in the
- * session history.
+ * Adds a status message, such as an "end chat" message, to the message list. This messages will also be sent to the
+ * server to be included in the session history.
  *
- * @param agentMessageType The type of the "end chat" message.
- * @param responseUserProfile The profile of the agent who ended the chat (or null if not ended by an agent).
- * @param fireEvents Indicates if the agent events should be fired for the "end chat" message.
- * @param wasSuspended Indicates if the conversation was suspended before it was ended.
+ * @param agentMessageType The type of the status message.
+ * @param responseUserProfile The profile of the agent the message is about (or null if there's none).
+ * @param fireEvents Indicates if the agent events should be fired for the status message.
+ * @param wasSuspended Indicates if the conversation is or was suspended, which keeps the message out of the list.
  * @param serviceManager The service manager to use.
  */
-async function addHumanAgentEndChatMessage(
+async function addHumanAgentStatusMessage(
   agentMessageType: HumanAgentMessageType,
   responseUserProfile: ResponseUserProfile,
   fireEvents: boolean,
   wasSuspended: boolean,
   serviceManager: ServiceManager
 ) {
-  const endChatMessage = await createHumanAgentLocalMessage(
+  const statusMessage = await createHumanAgentLocalMessage(
     agentMessageType,
     serviceManager,
     responseUserProfile,
     fireEvents
   );
-  if (!endChatMessage) {
+  if (!statusMessage) {
     return;
   }
+  const { localMessage, originalMessage } = statusMessage;
   await addMessages(
-    [toPair([endChatMessage.localMessage], endChatMessage.originalMessage)],
+    [toPair([localMessage], originalMessage)],
     !wasSuspended,
     serviceManager
   );
+  if (fireEvents) {
+    serviceManager.eventBus.notify(
+      {
+        type: BusEventType.HUMAN_AGENT_RECEIVE,
+        data: frozenCopy(originalMessage),
+      },
+      serviceManager.instance
+    );
+  }
 }
 
 export {
   LocalAndOriginalMessagesPair,
-  createHumanAgentLocalMessage,
+  frozenCopy,
+  keepMessageID,
   addMessages,
   toPair,
-  addHumanAgentEndChatMessage,
+  addHumanAgentStatusMessage,
   addAssistantReturnMessage,
 };

@@ -11,7 +11,6 @@ import type { ChatState } from '../index';
 import { MessageState } from '../../types/config/MessagingConfig';
 import {
   BusEventType,
-  type BusEventReceive,
   type BusEventUserDefinedResponse,
 } from '../../types/events/eventBusTypes';
 import {
@@ -74,42 +73,6 @@ describe('SDK unread message snapshots', () => {
       expect(Object.isFrozen(before.output.generic[0].user_defined)).toBe(true);
     });
   });
-
-  it.each([{ label: 'RECEIVE', type: BusEventType.RECEIVE }] as const)(
-    'retains an unread snapshot before successful $label edits',
-    async ({ type }) => {
-      await withSDK(async (sdk) => {
-        let retained: ChatState;
-        let calls = 0;
-        sdk.on({
-          type,
-          handler: (event) => {
-            calls += 1;
-            retained = sdk.state.get();
-            const item =
-              type === BusEventType.RECEIVE
-                ? (event as BusEventReceive).data.output.generic[0]
-                : (event as BusEventUserDefinedResponse).data.message;
-            item.user_defined.value = 'after';
-          },
-        });
-
-        await sdk.messaging.upsertMessage('owned', MessageState.COMPLETE, () =>
-          userDefinedResponse('owned')
-        );
-
-        expect(calls).toBe(1);
-        // Neither messages nor messageItems was read on retained before the edit.
-        const before = storedResponse(retained, 'owned');
-        const after = storedResponse(sdk.state.get(), 'owned');
-        expect(before.output.generic[0].user_defined.value).toBe('before');
-        expect(after.output.generic[0].user_defined.value).toBe('after');
-        expect(Object.isFrozen(before.output.generic[0].user_defined)).toBe(
-          true
-        );
-      });
-    }
-  );
 
   it.each(['unread', 'fresh'] as const)(
     'isolates the %s callback snapshot from transport request edits',

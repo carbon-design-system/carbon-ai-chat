@@ -66,6 +66,11 @@ interface InstanceViewPort {
   isMainWindowOpen?(): boolean;
   /** Shows the error screen the chat can't recover from. */
   showCatastrophicError?(): void;
+  /**
+   * Closes the view's panels a restart or a clear can't leave open, as cleanup
+   * their handlers can't cancel. Resolves once they're closed.
+   */
+  closePanelsForReset?(): Promise<void>;
 
   /** Changes the main window and launcher state, and fires the view events. */
   changeView(

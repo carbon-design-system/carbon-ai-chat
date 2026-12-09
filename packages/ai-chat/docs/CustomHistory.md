@@ -148,6 +148,8 @@ With {@link PublicConfigMessaging.customLoadHistory | customLoadHistory}, the Ca
 But if you call {@link ChatInstanceMessaging.clearConversation | clearConversation} or {@link ChatInstanceMessaging.insertHistory | insertHistory} yourself, you may want to show a loading indicator while you fetch data. Switching conversations is one example:
 
 ```typescript
+import { PanelType } from '@carbon/ai-chat';
+
 async function switchToConversation(conversationId: string) {
   // Show loading indicator
   instance.updateIsChatLoadingCounter('increase');
@@ -159,6 +161,12 @@ async function switchToConversation(conversationId: string) {
     // Clear current conversation and load new one
     await instance.messaging.clearConversation();
     await instance.messaging.insertHistory(history);
+
+    // The loading indicator doesn't close the history panel. On a phone, the
+    // panel covers the chat, so close it to show the new conversation.
+    if (instance.getState().customPanels.history.isMobile) {
+      await instance.customPanels.getPanel(PanelType.HISTORY).close();
+    }
   } finally {
     // Hide loading indicator
     instance.updateIsChatLoadingCounter('decrease');
@@ -166,7 +174,7 @@ async function switchToConversation(conversationId: string) {
 }
 ```
 
-{@link ChatInstance.updateIsChatLoadingCounter | updateIsChatLoadingCounter} controls the fullscreen hydration loading state. The indicator shows when the internal counter is above zero. Always pair "increase" with "decrease" so the counter resets.
+{@link ChatInstance.updateIsChatLoadingCounter | updateIsChatLoadingCounter} controls the fullscreen hydration loading state. The indicator shows when the internal counter is above zero. Always pair "increase" with "decrease" so the counter resets. The indicator covers an open history panel but leaves it open, so close the panel yourself when the switch should hide it.
 
 ## The history panel
 
@@ -229,6 +237,27 @@ instance.customPanels.getPanel(PanelType.HISTORY)?.close();
 ```
 
 Don't toggle {@link HistoryConfig.isOn | isOn} at runtime to show or hide the panel. Use `open()` and `close()` instead.
+
+Each open fires {@link BusEventType.HISTORY_PANEL_PRE_OPEN | historyPanel:pre:open} first, on every layout. That covers your `open()` calls and the built-in "View chats" menu item, which makes the same call. The chat waits for its handlers. Set `cancel` to `true` to keep the panel closed; `open()` then resolves. If a handler throws, the panel stays closed and `open()` rejects with the value you threw. When `startClosed` is `false`, the panel also shows by itself once the chat is wide enough for the sidebar. That follows the layout and fires no event.
+
+```ts
+import {
+  BusEventType,
+  type BusEventHistoryPanelPreOpen,
+} from '@carbon/ai-chat';
+
+// Your own check, such as whether the user may see past conversations.
+declare function canShowHistory(): Promise<boolean>;
+
+instance.on({
+  type: BusEventType.HISTORY_PANEL_PRE_OPEN,
+  handler: async (event: BusEventHistoryPanelPreOpen) => {
+    if (!(await canShowHistory())) {
+      event.cancel = true;
+    }
+  },
+});
+```
 
 To read the panel's current state, use {@link ChatInstance.getState | getState}. This helps when you build a toggle or adapt to mobile. `customPanels.history` is a {@link PublicHistoryPanelState | history panel state} with `isOpen` and `isMobile`. The panel instance itself doesn't expose an `isOpen` property.
 

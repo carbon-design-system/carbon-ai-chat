@@ -109,9 +109,9 @@ type RenderCustomMessageFooter = (
  * @param slotName The unique identifier for this footer slot. Treat it as opaque: it is a key for your render
  * function, not a reference you can parse. It is also regenerated when the chat restores a message from history, so
  * don't key durable state off it.
- * @param message The message as the user submitted it, which is what the bubble on screen shows. A
- * {@link BusEventType.PRE_SEND} handler runs later and may rewrite the text the assistant receives, so this can
- * differ from what was sent.
+ * @param message The message as the user submitted it, which is what the bubble on screen shows. The footer renders
+ * after {@link BusEventType.PRE_SEND} accepts the send, but without its edits, so this can differ from what was
+ * sent.
  * @param instance The current instance of the Carbon AI Chat.
  *
  * @category React
@@ -210,9 +210,8 @@ interface RenderCustomRequestFooterState {
   slotName: string;
 
   /**
-   * The message as the user submitted it, which is what the bubble on screen shows. A
-   * {@link BusEventType.PRE_SEND} handler runs later and may rewrite the text the assistant receives, so this can
-   * differ from what was sent.
+   * The message as the user submitted it, which is what the bubble on screen shows. The footer renders after
+   * {@link BusEventType.PRE_SEND} accepts the send, but without its edits, so this can differ from what was sent.
    */
   message: MessageRequest;
 }
