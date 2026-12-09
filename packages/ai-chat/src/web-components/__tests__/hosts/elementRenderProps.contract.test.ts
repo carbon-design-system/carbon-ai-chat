@@ -156,7 +156,6 @@ describe.each(ELEMENT_TAGS)('renderUserDefinedResponse on %s', (tag) => {
   });
 });
 
-// With no `renderUserDefinedResponse`, the host listens for the event and
 const SILENT = userDefinedItem('silent', { silent: true });
 
 /** Sends `items`, then a visible marker, as one response. */
@@ -205,6 +204,7 @@ function unnamedSlots(element: HTMLElement): HTMLSlotElement[] {
   ];
 }
 
+// With no `renderUserDefinedResponse`, the host listens for the event and
 // writes its own content into the element under the event's slot name.
 // @covers element.cds-aichat-container.renderUserDefinedResponse element.cds-aichat-custom-element.renderUserDefinedResponse
 describe.each(ELEMENT_TAGS)('user_defined slots on %s', (tag) => {
@@ -223,6 +223,20 @@ describe.each(ELEMENT_TAGS)('user_defined slots on %s', (tag) => {
     await addResponse(instance, 'r1', [WIDGET]);
     await waitFor(() => expect(shownInMainPanel(out)).toBe(true));
     expect(out.getRootNode()).toBe(document);
+  });
+
+  it('shows a child the host names the slot of after adding it', async () => {
+    const { instance, element } = await openElement(tag);
+    const out = span('Renamed into a slot');
+    element.appendChild(out);
+    instance.on({
+      type: BusEventType.USER_DEFINED_RESPONSE,
+      handler: (event: BusEventUserDefinedResponse) => {
+        out.slot = event.data.slot;
+      },
+    });
+    await addResponse(instance, 'r1', [WIDGET]);
+    await waitFor(() => expect(shownInMainPanel(out)).toBe(true));
   });
 
   // A silent item gets no slot name, so it adds no slot anywhere. Each case

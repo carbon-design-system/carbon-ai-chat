@@ -121,7 +121,7 @@ describe('isChatContentOffer', () => {
       expect(decisionAt(customElement, innerContainer, inner)).toBe(true);
     });
 
-    it("declines an offer from the inner container's light DOM, where renderUserDefinedResponse puts responses", () => {
+    it("declines an offer from the inner container's light DOM", () => {
       const response = document.createElement('div');
       inner.appendChild(response);
       const markdown = document.createElement('div');
