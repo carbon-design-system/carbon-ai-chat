@@ -54,11 +54,15 @@ function renderFooter(count: number, inCard?: boolean) {
 }
 
 describe('FooterButtonComponents', () => {
-  it('puts each button straight into Carbon card footer in card mode', () => {
+  it('puts the buttons in a wrapping row in Carbon card footer in card mode', () => {
     const { container } = renderFooter(3, true);
     const footer = container.querySelector('cds-card-footer');
     expect(footer).not.toBeNull();
-    expect(Array.from(footer.children, (child) => child.localName)).toEqual([
+    const row = footer.querySelector(
+      ':scope > .cds-aichat--card-footer-buttons'
+    );
+    expect(row).not.toBeNull();
+    expect(Array.from(row.children, (child) => child.localName)).toEqual([
       'cds-button',
       'cds-button',
       'cds-button',

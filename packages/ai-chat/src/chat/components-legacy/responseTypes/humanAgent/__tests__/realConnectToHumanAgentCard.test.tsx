@@ -72,7 +72,9 @@ describe('RealConnectToHumanAgent on Carbon card', () => {
     expect(card.querySelector('cds-card-body')).toHaveTextContent(
       'Someone can help.'
     );
-    const button = card.querySelector('cds-card-footer > cds-button');
+    const button = card.querySelector(
+      'cds-card-footer > .cds-aichat--card-footer-buttons > cds-button'
+    );
     expect(button).toHaveTextContent('Request a person');
     // The button keeps Carbon's default primary kind, at md.
     expect(button).toHaveProperty('kind', 'primary');
@@ -82,7 +84,11 @@ describe('RealConnectToHumanAgent on Carbon card', () => {
 
   it('asks for focus once after a request, as in 1.x', () => {
     const { container, startChat, requestFocus } = renderCard();
-    fireEvent.click(container.querySelector('cds-card-footer > cds-button'));
+    fireEvent.click(
+      container.querySelector(
+        'cds-card-footer > .cds-aichat--card-footer-buttons > cds-button'
+      )
+    );
     expect(startChat).toHaveBeenCalledTimes(1);
     expect(requestFocus).not.toHaveBeenCalled();
     act(() => {

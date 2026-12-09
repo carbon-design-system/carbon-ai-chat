@@ -17,12 +17,8 @@ import {
 } from '@carbon/web-components/es/components/button/defs.js';
 
 import Button from '../../../components/carbon/Button';
-import {
-  Card,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '../../../components/carbon/Card';
+import { Card, CardHeader, CardTitle } from '../../../components/carbon/Card';
+import { CardFooterButtons } from '../../../components/responseTypes/card/CardFooterButtons';
 import { carbonIconToReact } from '../../../utils/carbonIcon';
 
 import { useServiceManager } from '../../../hooks/useServiceManager';
@@ -134,7 +130,7 @@ function PreviewCardComponent(props: PreviewCardComponentProps) {
           <h5 className="cds-aichat-preview-card--title">{title}</h5>
         </CardTitle>
       </CardHeader>
-      <CardFooter>
+      <CardFooterButtons>
         <Button
           kind={BUTTON_KIND.GHOST}
           size={BUTTON_SIZE.MEDIUM}
@@ -143,7 +139,7 @@ function PreviewCardComponent(props: PreviewCardComponentProps) {
           <ButtonIcon slot="icon" />
           {isViewing ? viewingLabel : viewDetailsLabel}
         </Button>
-      </CardFooter>
+      </CardFooterButtons>
     </Card>
   );
 }

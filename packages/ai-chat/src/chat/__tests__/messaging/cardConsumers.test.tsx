@@ -83,7 +83,7 @@ function postBack(label: string, imageURL?: string): GenericItem {
 describe('card consumers on Carbon card', () => {
   contractSetup();
 
-  it('card response: nested items in the body, footer buttons straight in the footer', async () => {
+  it('card response: nested items in the body, footer buttons in a wrapping row in the footer', async () => {
     const { backend, unmount } = await mountWith([
       {
         response_type: MessageResponseTypes.CARD,
@@ -101,7 +101,10 @@ describe('card consumers on Carbon card', () => {
       expect(shownText(body)).toContain('First nested');
       expect(shownText(body)).toContain('Second nested');
       const footer = card.querySelector('cds-card-footer');
-      const buttons = Array.from(footer.children);
+      const buttons = Array.from(
+        footer.querySelector(':scope > .cds-aichat--card-footer-buttons')
+          .children
+      );
       expect(buttons.map((button) => button.localName)).toEqual([
         'cds-button',
         'cds-button',
@@ -144,7 +147,7 @@ describe('card consumers on Carbon card', () => {
         'Draft'
       );
       const button = card.querySelector(
-        'cds-card-footer > cds-button'
+        'cds-card-footer > .cds-aichat--card-footer-buttons > cds-button'
       ) as HTMLElement & { disabled: boolean };
       expect(button).toHaveAttribute('kind', 'ghost');
       expect(button).toHaveTextContent('Open details');

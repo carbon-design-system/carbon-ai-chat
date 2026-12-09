@@ -10,14 +10,14 @@
 import cx from 'classnames';
 import React from 'react';
 import { useNestedMessageItems } from '../../../hooks/useDrawnMessageItems';
-import { CardFooter } from '../../carbon/Card';
+import { CardFooterButtons } from '../card/CardFooterButtons';
 
 import { MessageTypeComponentProps } from '../../../components-legacy/MessageTypeComponentProps';
 
 interface FooterButtonComponentsProps extends MessageTypeComponentProps {
   /**
-   * Renders the buttons as direct children of Carbon's `cds-card-footer`, which lays them out in one row. Without
-   * it, the buttons sit in the response panel's footer.
+   * Renders the buttons in a card's footer, in a row that wraps. Without it, the buttons sit in the response panel's
+   * footer.
    */
   inCard?: boolean;
 
@@ -66,7 +66,7 @@ function FooterButtonComponents(props: FooterButtonComponentsProps) {
   }
 
   if (inCard) {
-    return <CardFooter>{buttonComponents}</CardFooter>;
+    return <CardFooterButtons>{buttonComponents}</CardFooterButtons>;
   }
 
   const isColumnList = totalButtons > 2;

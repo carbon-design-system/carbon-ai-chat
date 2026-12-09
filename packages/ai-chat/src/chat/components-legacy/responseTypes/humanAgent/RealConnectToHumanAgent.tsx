@@ -16,10 +16,10 @@ import Button from '../../../components/carbon/Button';
 import {
   Card,
   CardBody,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from '../../../components/carbon/Card';
+import { CardFooterButtons } from '../../../components/responseTypes/card/CardFooterButtons';
 import React, { ReactNode, useEffect, useRef, useState } from 'react';
 
 import { HasServiceManager } from '../../../hocs/withServiceManager';
@@ -302,7 +302,7 @@ function RealConnectToHumanAgent(props: RealConnectToHumanAgentProps) {
           </div>
         )}
       </CardBody>
-      <CardFooter>
+      <CardFooterButtons>
         <Button size="md" disabled={showDisabled} onClick={doStartChat}>
           <ButtonIcon
             slot="icon"
@@ -310,7 +310,7 @@ function RealConnectToHumanAgent(props: RealConnectToHumanAgentProps) {
           />
           {buttonText}
         </Button>
-      </CardFooter>
+      </CardFooterButtons>
     </Card>
   );
 }
