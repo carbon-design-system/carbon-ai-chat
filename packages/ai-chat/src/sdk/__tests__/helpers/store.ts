@@ -9,7 +9,7 @@
 
 import type { ServiceManager } from '../../services/ServiceManager';
 import { PublicStateService } from '../../services/PublicStateService';
-import { EventBus } from '../../events/EventBus';
+import { ChatEventBus } from '../../events/EventBus';
 import { createStoreFromReduction, type AppStore } from '../../store/appStore';
 import { createInitialState } from '../../store/doCreateStore';
 import { enableMessageOwnership } from '../../store/messageOwnership';
@@ -42,7 +42,7 @@ export function sdkTestStore(): AppStore<ConversationState> {
 export function withPublicState<Manager extends Pick<ServiceManager, 'store'>>(
   manager: Manager
 ): Manager {
-  const { eventBus = new EventBus() } = manager as Partial<ServiceManager>;
+  const { eventBus = new ChatEventBus() } = manager as Partial<ServiceManager>;
   const service = new PublicStateService(
     Object.assign(manager, { eventBus }) as unknown as ServiceManager
   );

@@ -19,14 +19,14 @@ import React from 'react';
 import { render } from '@testing-library/react';
 
 import { CustomRequestFooterPortalsContainer } from '../CustomRequestFooterPortalsContainer';
-import { EventBus } from '../../../../sdk/events/EventBus';
+import { ChatEventBus } from '../../../../sdk/events/EventBus';
 import { ExtensionHosts } from '../../../services/extensionHosts';
 import { BusEventType } from '../../../../types/events/eventBusTypes';
 import { ChatInstance } from '../../../../types/instance/ChatInstance';
 import { MessageInputType } from '../../../../types/messaging/Messages';
 import { slotSourceOf } from '../../../__tests__/helpers/chat';
 
-const eventBus = new EventBus();
+const eventBus = new ChatEventBus();
 const chatInstance = eventBus as unknown as ChatInstance;
 
 const connectedHosts: ExtensionHosts[] = [];

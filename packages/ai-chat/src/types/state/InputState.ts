@@ -92,7 +92,7 @@ interface StopStreamingButtonState {
 /**
  * The state of the input area where the user types messages.
  */
-interface InputState extends FileUploadCapabilities {
+interface InputSlice extends FileUploadCapabilities {
   /**
    * The canonical raw text value currently inside the input field.
    * ProseMirror's document is the internal source of truth; this is the
@@ -158,8 +158,8 @@ interface InputState extends FileUploadCapabilities {
   pendingUploads: TrackedUpload[];
 
   /**
-   * The merged result of {@link InputState.manualStructuredData} and the
-   * `contributedData` from every completed entry in {@link InputState.pendingUploads}.
+   * The merged result of {@link InputSlice.manualStructuredData} and the
+   * `contributedData` from every completed entry in {@link InputSlice.pendingUploads}.
    * This is the value that gets attached to the outgoing `MessageRequest` on send.
    *
    * Rebuilt automatically by the reducer whenever `manualStructuredData` or
@@ -168,4 +168,4 @@ interface InputState extends FileUploadCapabilities {
   pendingStructuredData?: StructuredData;
 }
 
-export type { InputState };
+export type { InputSlice };

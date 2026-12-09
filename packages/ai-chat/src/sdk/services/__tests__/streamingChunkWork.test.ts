@@ -13,7 +13,7 @@
  * chunk changed. Each case counts the fields projected and the messages compared for one chunk.
  */
 
-import { EventBus } from '../../events/EventBus';
+import { ChatEventBus } from '../../events/EventBus';
 import { PublicStateService } from '../PublicStateService';
 import type { ServiceManager } from '../ServiceManager';
 import actions from '../../store/actions';
@@ -37,7 +37,7 @@ function chatWith(prior: number, read = true) {
   const store = sdkTestStore();
   const serviceManager = {
     store,
-    eventBus: new EventBus(),
+    eventBus: new ChatEventBus(),
     instance: {},
   } as unknown as ServiceManager;
   const service = new PublicStateService(serviceManager, {

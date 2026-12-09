@@ -32,7 +32,7 @@ import type { MarkdownItPlugin } from './PublicConfig';
  * `markdown` prop in `ChatAppEntry` and read with `useSelector` — so it reaches
  * the deep `MarkdownWithDefaults` consumer without a global context provider.
  */
-export interface MarkdownConfig {
+export interface ResolvedMarkdownConfig {
   markdownItPlugins?: MarkdownItPlugin[];
   customRenderers?: {
     table?: (args: unknown) => ReactNode | HTMLElement | null;

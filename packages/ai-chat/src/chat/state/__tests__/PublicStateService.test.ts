@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { EventBus } from '../../../sdk/events/EventBus';
+import { ChatEventBus } from '../../../sdk/events/EventBus';
 import { PublicStateService } from '../../../sdk/services/PublicStateService';
 import { ServiceManager } from '../../../sdk/services/ServiceManager';
 
@@ -21,7 +21,7 @@ import { viewPublicFields } from '../publicFields';
 function createService() {
   const counts = new Map<string, number>();
   const store = makeConfigStore(createBaseConfig());
-  const eventBus = new EventBus();
+  const eventBus = new ChatEventBus();
   const serviceManager = {
     store,
     eventBus,

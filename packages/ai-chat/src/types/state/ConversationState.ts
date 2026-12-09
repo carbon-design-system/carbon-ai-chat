@@ -21,8 +21,8 @@ import type { ChatInstance } from '../instance/ChatInstance';
 import type { ConversationStatus } from '../instance/PublicChatState';
 import type { DeepPartial } from '../utilities/DeepPartial';
 import type { AppStateMessages } from './ChatMessagesState';
-import type { HumanAgentState } from './HumanAgentState';
-import type { InputState } from './InputState';
+import type { HumanAgentSlice } from './HumanAgentState';
+import type { InputSlice } from './InputState';
 import type { PersistedState } from './PersistedState';
 
 /**
@@ -94,7 +94,7 @@ interface ConversationState extends AppStateMessages {
   /**
    * The state of the input area when the user is interacting with an assistant (not a human agent).
    */
-  assistantInputState: InputState;
+  assistantInputState: InputSlice;
 
   /**
    * The external configuration for the chat widget that includes the public config provided by the host page as well
@@ -118,7 +118,7 @@ interface ConversationState extends AppStateMessages {
   /**
    * Volatile UI state related to the current human agent session. This is not persisted and is reset on reload.
    */
-  humanAgentState: HumanAgentState;
+  humanAgentState: HumanAgentSlice;
 
   /**
    * The conversation's half of the saved session: the agent connection, and whether a message was sent. The view

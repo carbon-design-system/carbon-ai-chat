@@ -30,7 +30,7 @@ import { DEFAULT_HISTORY_PANEL_STATE } from '..';
 import { appRootReducer } from '../../__tests__/helpers/chat';
 
 import { createInitialViewState } from '../initialState';
-import { EventBus } from '../../../sdk/events/EventBus';
+import { ChatEventBus } from '../../../sdk/events/EventBus';
 import { PublicStateService } from '../../../sdk/services/PublicStateService';
 import type { ServiceManager } from '../../../sdk/services/ServiceManager';
 import { MessageState } from '../../../types/config/MessagingConfig';
@@ -211,7 +211,7 @@ describe('[UPSERT_MESSAGE] full path', () => {
   function publicStateOf() {
     return new PublicStateService({
       store,
-      eventBus: new EventBus(),
+      eventBus: new ChatEventBus(),
       instance: {},
     } as unknown as ServiceManager);
   }

@@ -17,7 +17,7 @@ import { resolveOrTimeout } from '../utils/lang/promiseUtils';
 import { consoleError } from '../utils/miscUtils';
 import { IntlShape } from '../utils/i18n';
 
-import { EventBus } from '../events/EventBus';
+import { ChatEventBus } from '../events/EventBus';
 import { ConversationState } from '../../types/state/ConversationState';
 import { HumanAgentService } from './haa/HumanAgentService';
 import { HistoryService } from './HistoryService';
@@ -109,7 +109,7 @@ class ServiceManager {
   /**
    * The event bus on which events can be fired.
    */
-  eventBus: EventBus;
+  eventBus: ChatEventBus;
 
   /**
    * The redux store holding the application state.

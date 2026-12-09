@@ -23,7 +23,7 @@ import {
 } from '../../types/instance/apiTypes';
 import type { CustomPanelState } from '../../types/state/panels/CustomPanelState';
 import type { WorkspacePanelState } from '../../types/state/panels/WorkspacePanelState';
-import type { HistoryPanelState } from '../../types/state/panels/HistoryPanelState';
+import type { HistoryPanelSlice } from '../../types/state/panels/HistoryPanelState';
 import type { IFramePanelState } from '../../types/state/panels/IFramePanelState';
 import type { ViewSourcePanelState } from '../../types/state/panels/ViewSourcePanelState';
 import type { MessagePanelState } from '../../types/state/panels/MessagePanelState';
@@ -83,7 +83,7 @@ const DEFAULT_WORKSPACE_PANEL_STATE: WorkspacePanelState = {
 };
 deepFreeze(DEFAULT_WORKSPACE_PANEL_STATE);
 
-const DEFAULT_HISTORY_PANEL_STATE: HistoryPanelState = {
+const DEFAULT_HISTORY_PANEL_STATE: HistoryPanelSlice = {
   isOpen: false,
   isMobile: false,
 };

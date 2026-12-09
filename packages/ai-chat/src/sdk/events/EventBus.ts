@@ -51,7 +51,7 @@ interface QueuedFire {
   done: Promise<void>;
 }
 
-class EventBus {
+class ChatEventBus {
   /**
    * This is a map of all the event handlers by type with the map key being the type of event (e.g. "send").
    */
@@ -367,4 +367,4 @@ function logEvent(message: string, busEvent: BusEvent) {
   }
 }
 
-export { EventBus };
+export { ChatEventBus };

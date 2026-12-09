@@ -33,7 +33,7 @@ import { chatMountStateContext } from '../../../../web-components/shared/chat-mo
 
 import { createIntl } from '../../../../sdk/utils/i18n';
 
-import { EventBus } from '../../../../sdk/events/EventBus';
+import { ChatEventBus } from '../../../../sdk/events/EventBus';
 
 import {
   makeConfigStore,
@@ -89,7 +89,7 @@ export async function fixture(
     };
   };
   const errorOccurred = vi.fn();
-  const eventBus = new EventBus();
+  const eventBus = new ChatEventBus();
   const manager = {
     store,
     eventBus,

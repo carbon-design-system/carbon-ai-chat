@@ -16,8 +16,8 @@ import {
   AppStateMessages,
   ChatMessagesState,
 } from '../../types/state/ChatMessagesState';
-import { HumanAgentState } from '../../types/state/HumanAgentState';
-import { InputState } from '../../types/state/InputState';
+import { HumanAgentSlice } from '../../types/state/HumanAgentState';
+import { InputSlice } from '../../types/state/InputState';
 import { ViewState } from '../../types/instance/apiTypes';
 import { PersistedState } from '../../types/state/PersistedState';
 import { deepFreeze } from '../utils/lang/objectUtils';
@@ -72,7 +72,7 @@ const VIEW_STATE_ALL_CLOSED: ViewState = {
 };
 deepFreeze(VIEW_STATE_ALL_CLOSED);
 
-const DEFAULT_INPUT_STATE: InputState = {
+const DEFAULT_INPUT_STATE: InputSlice = {
   rawValue: '',
   content: { type: 'doc', content: [{ type: 'paragraph' }] },
   focused: false,
@@ -117,7 +117,7 @@ const DEFAULT_PERSISTED_TO_BROWSER: PersistedState = {
 };
 deepFreeze(DEFAULT_PERSISTED_TO_BROWSER);
 
-const DEFAULT_HUMAN_AGENT_STATE: HumanAgentState = {
+const DEFAULT_HUMAN_AGENT_STATE: HumanAgentSlice = {
   // Volatile state (not persisted)
   isConnecting: false,
   isReconnecting: false,

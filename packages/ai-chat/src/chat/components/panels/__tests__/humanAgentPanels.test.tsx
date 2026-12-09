@@ -26,7 +26,7 @@ import type {
 } from '../../../utils/panelComposition';
 import { ScreenShareState } from '../../../../types/config/ServiceDeskConfig';
 import languagePack from '../../../../languages/en.json';
-import { EventBus } from '../../../../sdk/events/EventBus';
+import { ChatEventBus } from '../../../../sdk/events/EventBus';
 import actions from '../../../../sdk/store/actions';
 import { createIntl } from '../../../../sdk/utils/i18n';
 import { chatMountStateContext } from '../../../../web-components/shared/chat-mount-state-context';
@@ -96,7 +96,7 @@ async function fixture(
   store.dispatch(
     viewActions.setViewState({ mainWindow: true, launcher: false })
   );
-  const eventBus = new EventBus();
+  const eventBus = new ChatEventBus();
   const manager = withPublicState({
     store,
     eventBus,

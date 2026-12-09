@@ -23,7 +23,7 @@ import {
 } from '../../types/state/ChatMessagesState';
 import { FileUpload } from '../../types/config/ServiceDeskConfig';
 import {
-  InputState,
+  InputSlice,
   TrackedUpload,
   PendingUploadStatus,
 } from '../../types/state/InputState';
@@ -125,7 +125,7 @@ type ReducerType = (
  * Returns `undefined` when there is nothing to combine.
  */
 function rebuildPendingStructuredData(
-  inputState: InputState
+  inputState: InputSlice
 ): import('../../types/messaging/Messages').StructuredData | undefined {
   type SD = import('../../types/messaging/Messages').StructuredData;
   type SF = import('../../types/messaging/Messages').StructuredField;
@@ -687,7 +687,7 @@ const stateReducers: { [key: string]: ReducerType } = {
 
   [UPDATE_INPUT_STATE]: (
     state: ConversationState,
-    action: { newState: Partial<InputState>; isInputToHumanAgent: boolean }
+    action: { newState: Partial<InputSlice>; isInputToHumanAgent: boolean }
   ) => {
     const currentInputState = getInputState(state, action.isInputToHumanAgent);
     const newInputState = {
@@ -770,7 +770,7 @@ const stateReducers: { [key: string]: ReducerType } = {
     }
   ) => {
     const currentInputState = getInputState(state, isInputToHumanAgent);
-    const nextInputState: InputState = {
+    const nextInputState: InputSlice = {
       ...currentInputState,
       manualStructuredData: structuredData,
     };
@@ -804,7 +804,7 @@ const stateReducers: { [key: string]: ReducerType } = {
     }: { upload: TrackedUpload; isInputToHumanAgent: boolean }
   ) => {
     const currentInputState = getInputState(state, isInputToHumanAgent);
-    const nextInputState: InputState = {
+    const nextInputState: InputSlice = {
       ...currentInputState,
       pendingUploads: [...currentInputState.pendingUploads, upload],
     };
@@ -829,7 +829,7 @@ const stateReducers: { [key: string]: ReducerType } = {
     const nextUploads = currentInputState.pendingUploads.map((u) =>
       u.id === uploadId ? { ...u, ...patch } : u
     );
-    const nextInputState: InputState = {
+    const nextInputState: InputSlice = {
       ...currentInputState,
       pendingUploads: nextUploads,
     };
@@ -849,7 +849,7 @@ const stateReducers: { [key: string]: ReducerType } = {
     const nextUploads = currentInputState.pendingUploads.filter(
       (u) => u.id !== uploadId
     );
-    const nextInputState: InputState = {
+    const nextInputState: InputSlice = {
       ...currentInputState,
       pendingUploads: nextUploads,
     };
@@ -969,7 +969,7 @@ const stateReducers: { [key: string]: ReducerType } = {
  */
 function applyInputState(
   state: ConversationState,
-  newInputState: InputState,
+  newInputState: InputSlice,
   isInputToHumanAgent: boolean
 ): ConversationState {
   if (isInputToHumanAgent) {

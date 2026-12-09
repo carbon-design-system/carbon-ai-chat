@@ -12,7 +12,7 @@ import type { ServiceManager } from '../../../sdk/services/ServiceManager';
 import type {
   ConversationPersistedState,
   ConversationState,
-  InputState,
+  InputSlice,
 } from '../../../types/state/AppState';
 import type {
   ViewPartitionState,
@@ -33,7 +33,7 @@ const noOverlap: [Overlap | SavedOverlap] extends [never] ? true : false = true;
 // O3: the view partition holds no upload list; uploads are conversation state.
 type ViewUploads = Extract<keyof ViewPartitionState, 'pendingUploads'>;
 const noViewUploads: [ViewUploads] extends [never] ? true : false = true;
-const conversationUploads: InputState['pendingUploads'] extends unknown[]
+const conversationUploads: InputSlice['pendingUploads'] extends unknown[]
   ? true
   : false = true;
 

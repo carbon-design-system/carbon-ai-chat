@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { EventBus } from '../../../sdk/events/EventBus';
+import { ChatEventBus } from '../../../sdk/events/EventBus';
 import { ExtensionHosts } from '../extensionHosts';
 import type { MessageRequest } from '../../../types/messaging/Messages';
 
@@ -27,7 +27,7 @@ it('stops following the store after disconnect', () => {
     },
   };
   const hosts = new ExtensionHosts(
-    slotSourceOf(new EventBus()),
+    slotSourceOf(new ChatEventBus()),
     document.createElement('div'),
     store,
     () => false
@@ -62,7 +62,7 @@ it('gives an inline host the class the inline reset styles skip', () => {
     subscribe: () => () => {},
   };
   const hosts = new ExtensionHosts(
-    slotSourceOf(new EventBus()),
+    slotSourceOf(new ChatEventBus()),
     document.createElement('div'),
     store,
     () => false

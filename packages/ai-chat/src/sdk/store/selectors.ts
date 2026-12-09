@@ -9,7 +9,7 @@
 
 import { ConversationState } from '../../types/state/ConversationState';
 import { HumanAgentDisplayState } from '../../types/state/HumanAgentState';
-import { InputState, PendingUploadStatus } from '../../types/state/InputState';
+import { InputSlice, PendingUploadStatus } from '../../types/state/InputState';
 import { LanguagePack } from '../../types/config/LanguagePack';
 
 const getAssistantInputState = (
@@ -193,7 +193,7 @@ function selectStopStreamingButtonVisible(state: ConversationState): boolean {
 }
 
 type InputUploadAndStreamingFields = Pick<
-  InputState,
+  InputSlice,
   | 'allowFileUploads'
   | 'allowedFileUploadTypes'
   | 'allowMultipleFileUploads'
