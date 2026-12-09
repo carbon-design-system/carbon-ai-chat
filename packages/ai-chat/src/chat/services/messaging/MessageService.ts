@@ -172,6 +172,7 @@ class MessageService {
     const current = this.serviceManager.messageCoordinator.getCurrentRequest();
     return current && !current.isProcessed ? current.message.id : undefined;
   }
+
   public registerRequestGeneration(
     requestID: string,
     restartGeneration: number
@@ -181,6 +182,7 @@ class MessageService {
       restartGeneration
     );
   }
+
   public isRequestFromPreviousConversation(
     requestID: string | undefined
   ): boolean {
@@ -251,6 +253,10 @@ class MessageService {
   private clearCurrentQueueItem() {
     this.serviceManager.messageCoordinator.clearCurrentRequest();
   }
+
+  /**
+   * Move to next step in queue.
+   */
   private moveToNextQueueItem() {
     this.serviceManager.messageCoordinator.advanceRequestQueue();
   }
@@ -290,7 +296,7 @@ class MessageService {
     );
     this.serviceManager.messageCoordinator.runQueueIfReady();
 
-    // Return the promise that is either successfully resolve or rejected in this.processSuccess or this.processError.
+    // Return the promise that the core success or error workflow resolves or rejects.
     return sendMessagePromise;
   }
 
