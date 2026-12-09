@@ -7,98 +7,91 @@
  *  @license
  */
 
-import { MessagePresentationAdapter } from '../../../src/chat/services/MessagePresentationAdapter';
+import { ChatViewState } from '../../../src/chat/services/chatViewState';
+import { createViewBindings } from '../../../src/chat/services/createViewBindings';
+import type { InputFunctions } from '../../../src/chat/utils/inputTypes';
 import type { ServiceManager } from '../../../src/sdk/services/ServiceManager';
-import {
-  hasCustomPromptLine,
-  requestComposerFocus,
-} from '../../../src/chat/utils/customPromptLine';
-import {
-  InputViewPort,
-  ViewConnection,
-} from '../../../src/sdk/services/viewBindings';
-import type { MessagePresentationPort } from '../../../src/sdk/services/messaging/presentationPort';
-import { idleInstancePort } from '../helpers/viewBindings';
+import { ViewConnection } from '../../../src/sdk/services/viewBindings';
+import { chatStore } from '../../../src/chat/services/attachChatView';
+import { viewActions } from '../../../src/chat/state';
+import { makeConfigStore } from '../../test_helpers';
 
-/** A manager whose attached view reports `input` as its input handle. */
-function managerWithInput() {
-  const input: { current?: Partial<InputViewPort> } = {};
-  const view = new ViewConnection();
-  view.attach({
-    messaging: {} as MessagePresentationPort,
-    humanAgent: { requestFocus: () => undefined },
-    instance: {
-      ...idleInstancePort(),
-      input: () => (input.current ?? null) as InputViewPort,
-    },
-  });
-  return { manager: { view } as unknown as ServiceManager, input };
+/**
+ * Attaches the bindings the container builds for a mount to a manager with a
+ * real store, and returns their messaging port and the view state that holds
+ * the shell's handles.
+ */
+function bootView() {
+  const manager = {
+    store: makeConfigStore({ messaging: {} }),
+    view: new ViewConnection(),
+  } as unknown as ServiceManager;
+  const viewState = new ChatViewState(manager, { width: 800, height: 600 });
+  const bindings = createViewBindings(viewState);
+  manager.view.attach(bindings);
+  return { manager, viewState, adapter: bindings.messaging };
 }
 
 it('resolves absent and replaced composer handles for each call', () => {
-  const { manager, input } = managerWithInput();
-  const handles: { ariaAnnouncer?: (text: string) => void } = {};
-  let homeOpen = true;
-  let responseOpen = false;
-  const closeResponse = jest.fn();
-  const closeHome = jest.fn(() => {
-    homeOpen = false;
-    responseOpen = true;
-  });
-  const adapter = new MessagePresentationAdapter({
-    hasCustomPromptLine: () => hasCustomPromptLine(manager),
-    requestComposerFocus: () => requestComposerFocus(manager),
-    announceSending: () => handles.ariaAnnouncer?.('sending'),
-    isHomeScreenOpen: () => homeOpen,
-    closeHomeScreen: closeHome,
-    isResponsePanelOpen: () => responseOpen,
-    closeResponsePanel: closeResponse,
-  });
+  const { viewState, adapter } = bootView();
   expect(adapter.hasCustomPromptLine()).toBe(false);
   expect(() => adapter.requestComposerFocus()).not.toThrow();
   expect(() => adapter.announceSending()).not.toThrow();
   const first = jest.fn(() => true);
   const second = jest.fn(() => true);
-  input.current = { requestFocus: first };
+  viewState.setShellHandle('inputComponent', {
+    requestFocus: first,
+  } as unknown as InputFunctions);
   adapter.requestComposerFocus();
-  input.current = { requestFocus: second };
+  viewState.setShellHandle('inputComponent', {
+    requestFocus: second,
+  } as unknown as InputFunctions);
   adapter.requestComposerFocus();
   expect(first).toHaveBeenCalledTimes(1);
   expect(second).toHaveBeenCalledTimes(1);
-  input.current = undefined;
+  viewState.setShellHandle('inputComponent', undefined);
   adapter.requestComposerFocus();
   expect(second).toHaveBeenCalledTimes(1);
-  adapter.closeHomeScreenIfOpen();
-  adapter.closeResponsePanelIfOpen();
-  expect(closeResponse).toHaveBeenCalledTimes(1);
-  adapter.closeHomeScreenIfOpen();
-  expect(closeHome).toHaveBeenCalledTimes(1);
-  adapter.closeHomeScreen();
-  expect(closeHome).toHaveBeenCalledTimes(2);
 });
 
-it('uses the current announcer on each call and tolerates its removal', () => {
-  const handles: { ariaAnnouncer?: (text: string) => void } = {};
-  const adapter = new MessagePresentationAdapter({
-    hasCustomPromptLine: () => false,
-    requestComposerFocus: () => false,
-    announceSending: () => handles.ariaAnnouncer?.('sending'),
-    isHomeScreenOpen: () => false,
-    closeHomeScreen: jest.fn(),
-    isResponsePanelOpen: () => false,
-    closeResponsePanel: jest.fn(),
-  });
+it('reads the store on each call to close an open home screen and response panel', () => {
+  const { manager, adapter } = bootView();
+  const store = chatStore(manager);
+  const homeOpen = () =>
+    store.getState().view.persistedToBrowserStorage.homeScreenState
+      .isHomeScreenOpen;
+  const responseOpen = () => store.getState().view.responsePanelState.isOpen;
+  store.dispatch(viewActions.setHomeScreenIsOpen(true));
+  store.dispatch(viewActions.setResponsePanelIsOpen(true));
+  adapter.closeHomeScreenIfOpen();
+  expect(homeOpen()).toBe(false);
+  expect(responseOpen()).toBe(true);
+  adapter.closeResponsePanelIfOpen();
+  expect(responseOpen()).toBe(false);
+  adapter.closeHomeScreenIfOpen();
+  adapter.closeResponsePanelIfOpen();
+  expect(homeOpen()).toBe(false);
+  expect(responseOpen()).toBe(false);
+  store.dispatch(viewActions.setHomeScreenIsOpen(true));
+  adapter.closeHomeScreen();
+  expect(homeOpen()).toBe(false);
+});
+
+it('announces the sending string to the current announcer and tolerates its removal', () => {
+  const { manager, viewState, adapter } = bootView();
+  const sending = manager.store.getState().languagePack.input_sendingMessage;
+  expect(sending).toEqual(expect.any(String));
   expect(() => adapter.announceSending()).not.toThrow();
   const first = jest.fn();
   const replacement = jest.fn();
-  handles.ariaAnnouncer = first;
+  viewState.setShellHandle('ariaAnnouncer', first);
   adapter.announceSending();
-  handles.ariaAnnouncer = replacement;
+  viewState.setShellHandle('ariaAnnouncer', replacement);
   adapter.announceSending();
-  handles.ariaAnnouncer = undefined;
+  viewState.setShellHandle('ariaAnnouncer', undefined);
   expect(() => adapter.announceSending()).not.toThrow();
   expect(first).toHaveBeenCalledTimes(1);
-  expect(first).toHaveBeenCalledWith('sending');
+  expect(first).toHaveBeenCalledWith(sending);
   expect(replacement).toHaveBeenCalledTimes(1);
-  expect(replacement).toHaveBeenCalledWith('sending');
+  expect(replacement).toHaveBeenCalledWith(sending);
 });
