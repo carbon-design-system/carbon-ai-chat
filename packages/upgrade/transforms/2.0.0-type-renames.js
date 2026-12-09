@@ -164,13 +164,18 @@ function guardNames(renames) {
 
 /**
  * Renames whole words, once each. For code spans and snippets that name a type
- * without importing it.
+ * without importing it. A word inside a module path, such as
+ * `config/InputConfig` or `InputConfig.ts`, names a file, and files keep
+ * their names, so it stays.
  */
 function renameWords(text, renames) {
   if (!renames.size) {
     return text;
   }
-  const pattern = new RegExp(`\\b(${[...renames.keys()].join('|')})\\b`, 'g');
+  const pattern = new RegExp(
+    `(?<!/)\\b(${[...renames.keys()].join('|')})\\b(?!/|\\.(?:d\\.)?[cm]?[jt]sx?\\b|\\.mdx?\\b)`,
+    'g'
+  );
   return text.replace(pattern, (name) => renames.get(name));
 }
 

@@ -74,6 +74,33 @@ describe('type-renames, Markdown', () => {
     );
   });
 
+  it('leaves module paths alone in repo scope', () => {
+    const source = [
+      'See `types/config/InputConfig` and `InputConfig.ts` for `InputConfig`.',
+      '',
+      '```ts',
+      "import { InputConfig } from './config/InputConfig';",
+      "import type { ChatInstance } from '../ChatInstance.js';",
+      'const input: InputConfig = instance.config.input;',
+      '```',
+      '',
+    ].join('\n');
+    const expected = [
+      'See `types/config/InputConfig` and `InputConfig.ts` for `PromptLineConfig`.',
+      '',
+      '```ts',
+      "import { PromptLineConfig } from './config/InputConfig';",
+      "import type { ChatUIInstance } from '../ChatInstance.js';",
+      'const input: PromptLineConfig = instance.config.input;',
+      '```',
+      '',
+    ].join('\n');
+    assert.equal(
+      run(source, '/repo/packages/ai-chat/docs/Input.md', { repo: true }),
+      expected
+    );
+  });
+
   it("leaves a migration entry's 1.x side alone", () => {
     assert.equal(
       run(
