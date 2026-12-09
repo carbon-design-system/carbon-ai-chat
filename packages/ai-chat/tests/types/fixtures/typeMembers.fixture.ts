@@ -82,7 +82,6 @@ export const chatUIConfigKeeps1x: HasKeys<
   | 'history'
   | 'homescreen'
   | 'injectCarbonTheme'
-  | 'input'
   | 'isReadonly'
   | 'keyboardShortcuts'
   | 'launcher'
@@ -96,6 +95,8 @@ export const chatUIConfigKeeps1x: HasKeys<
   | 'openChatByDefault'
   | 'persistFeedback'
   | 'persistedState'
+  // Renamed from 1.x `input`; the old key has no alias.
+  | 'promptLine'
   | 'serviceDesk'
   | 'serviceDeskFactory'
   | 'shouldSanitizeHTML'
