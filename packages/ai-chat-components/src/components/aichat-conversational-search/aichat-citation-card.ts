@@ -32,7 +32,7 @@ export interface CitationCardEventDetail {
  *
  * Place cards in the `citations` slot of
  * `cds-aichat-conversational-search-shell`, which marks the selected card.
- * The Carbon core card is expected to replace this element.
+ * The card is drawn with Carbon's `cds-card`.
  *
  * @experimental
  * @element cds-aichat-citation-card
@@ -71,6 +71,9 @@ class CitationCard extends LitElement {
 
   @query(`.${blockClass}__text`)
   private _text?: HTMLElement;
+
+  @query(`.${blockClass}__action`)
+  private _action?: HTMLElement;
 
   private _resizeObserver?: ResizeObserver;
 
@@ -152,8 +155,18 @@ class CitationCard extends LitElement {
     this._handleSelect();
   }
 
-  // The link or button wraps only the title, so the title is its name. Its
-  // ::after overlay stretches the click target over the whole card.
+  // A click anywhere else on the card activates the title's link or button.
+  // Carbon's card header is a positioned box, so an overlay stretched from
+  // the title would cover only the header.
+  private _handleCardClick(event: MouseEvent) {
+    const action = this._action;
+    if (!action || event.composedPath().includes(action)) {
+      return;
+    }
+    action.click();
+  }
+
+  // The link or button wraps only the title, so the title is its name.
   private _renderTitle() {
     const title = html`<slot name="title"></slot>`;
     if (this.url) {
@@ -209,17 +222,21 @@ class CitationCard extends LitElement {
         class="${blockClass}__frame ${
           interactive ? `${blockClass}__frame--interactive` : ''
         }">
-        <cds-aichat-card class="${blockClass}__card">
-          <div slot="body">
-            <div class="${blockClass}__header">
+        <cds-card class="${blockClass}__card" @click=${this._handleCardClick}>
+          <cds-card-header>
+            <cds-card-title>
               <div class="${blockClass}__title">${this._renderTitle()}</div>
-              <div class="${blockClass}__text">
-                <slot name="body" @slotchange=${this._observe}></slot>
-              </div>
+            </cds-card-title>
+          </cds-card-header>
+          <cds-card-body>
+            <div class="${blockClass}__text">
+              <slot name="body" @slotchange=${this._observe}></slot>
             </div>
+          </cds-card-body>
+          <cds-card-footer>
             <div class="${blockClass}__footer">${this._renderFooter()}</div>
-          </div>
-        </cds-aichat-card>
+          </cds-card-footer>
+        </cds-card>
       </div>
     `;
   }

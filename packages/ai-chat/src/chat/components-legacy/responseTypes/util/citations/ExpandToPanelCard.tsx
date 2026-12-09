@@ -7,18 +7,21 @@
  *  @license
  */
 
-import Card from '@carbon/ai-chat-components/es/react/card.js';
 import React, { useState } from 'react';
 
 import { useServiceManager } from '../../../../hooks/useServiceManager';
-import actions from '../../../../store/actions';
+
 import { HasClassName } from '../../../../../types/utilities/HasClassName';
+
 import {
   CitationCardContent,
   CitationCardProps,
   CitationType,
 } from './CitationCardContent';
-import { CitationClickableCard } from './CitationClickableCard';
+
+import { Card, CardBody } from '../../../../components/carbon/Card';
+
+import { viewActions } from '../../../../state';
 
 /**
  * Shows a Citation Card that will add an onClick handler to open up content that doesn't fit in the card IF NEEDED.
@@ -48,22 +51,7 @@ function ExpandToPanelCard({
     // If a search result is provided we want to show that in the panel with the citation text highlighted, otherwise
     // just show the citation.
     serviceManager.store.dispatch(
-      actions.setViewSourcePanelIsOpen(true, citation, relatedSearchResult)
-    );
-  }
-
-  function renderTile(className?: string) {
-    return (
-      <Card className={className}>
-        <div slot="body">
-          <CitationCardContent
-            citation={citation}
-            type={CitationType.EXPAND_IF_NEEDED}
-            setIsExpandable={setIsExpandable}
-            isExpandable={isExpandable}
-          />
-        </div>
-      </Card>
+      viewActions.setViewSourcePanelIsOpen(true, citation, relatedSearchResult)
     );
   }
 
@@ -71,19 +59,31 @@ function ExpandToPanelCard({
     return null;
   }
 
-  if (isExpandable) {
-    return (
-      <CitationClickableCard
-        className={className}
-        title={title}
-        onClick={onViewSourcePanelButtonClick}
-        onSelectCitation={onSelectCitation}>
-        {renderTile()}
-      </CitationClickableCard>
-    );
-  }
-
-  return renderTile(className);
+  // Carbon's clickable card renders the button. It's named by the card's text.
+  return (
+    <Card
+      className={className}
+      clickable={isExpandable}
+      aria-label={isExpandable ? title || citation.text : undefined}
+      onClick={
+        isExpandable
+          ? () => {
+              onViewSourcePanelButtonClick();
+              onSelectCitation?.();
+            }
+          : undefined
+      }
+      onFocus={isExpandable ? onSelectCitation : undefined}>
+      <CardBody>
+        <CitationCardContent
+          citation={citation}
+          type={CitationType.EXPAND_IF_NEEDED}
+          setIsExpandable={setIsExpandable}
+          isExpandable={isExpandable}
+        />
+      </CardBody>
+    </Card>
+  );
 }
 
 export { ExpandToPanelCard };

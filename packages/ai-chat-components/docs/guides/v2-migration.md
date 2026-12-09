@@ -80,9 +80,10 @@ The package depends on the Carbon 12 alphas. These are `dependencies`, not peer 
 
 | Package                  | 1.x        | 2.0               |
 | ------------------------ | ---------- | ----------------- |
-| `@carbon/web-components` | `^2.58.1`  | `^3.0.0-alpha.19` |
-| `@carbon/styles`         | `^1.106.0` | `^2.0.0-alpha.17` |
+| `@carbon/web-components` | `^2.58.1`  | `^3.0.0-alpha.25` |
+| `@carbon/styles`         | `^1.106.0` | `^2.0.0-alpha.20` |
 | `@carbon/icons`          | `^11.53.0` | `^12.0.0-alpha.7` |
+| `@carbon/icon-helpers`   | `^10.47.0` | `^11.0.0-alpha.5` |
 | `@carbon/utilities`      | `^0.30.0`  | `^1.0.0-alpha.6`  |
 
 Both copies of Carbon register the same `cds-*` tags, and only the first definition of a tag wins. So if your app uses Carbon web components itself, move it to Carbon 12 too. If you can't, keep this package's Carbon apart with a [prefixed build](#a-prefixed-build-for-the-whole-package).
@@ -302,6 +303,16 @@ Code that returns or passes these values still type-checks. Code that reads `rea
 
 Some undocumented implementation fields are now `private`, such as the history toolbar's `_handleNewChatButtonClick`. A subclass that used one fails its type check. Use the element's public properties and events instead.
 
+## Two families draw Carbon's card
+
+The citation card and the markdown code block are drawn with Carbon's `cds-card` instead of `cds-aichat-card`:
+
+- The `aichat-conversational-search` and `aichat-markdown` barrels no longer register `cds-aichat-card`. They register Carbon's `cds-card` and its parts instead. If your own markup uses `cds-aichat-card`, import `aichat-card/index.js` yourself.
+- A markdown code block sits in `cds-card` > `cds-card-body is-flush`. CSS that targeted `cds-aichat-card` around it no longer matches.
+- `cds-aichat-citation-card` keeps its own title link or button, so its accessible name is still the title. A click anywhere on the card activates it.
+
+The prebuilt chat in `@carbon/ai-chat` moves its other cards to Carbon's card too. An expandable citation and an image choice are now Carbon's clickable card. Carbon's card doesn't pass their `aria-label` to its button yet, so an expandable citation is named by all its text, not only its title. An image choice has no selected state and no `aria-pressed`. Text choice buttons keep theirs.
+
 ## Deprecations at a glance
 
 These are removed or moved in 2.0. None was deprecated in 1.x.
@@ -326,3 +337,4 @@ These are removed or moved in 2.0. None was deprecated in 1.x.
 | `ReactNode` in `LightDomPortalEventDetail.reactNode`, `RenderInLightDomArgs.content`, and the `renderCustomToken` return | `unknown`. Narrow before use | No |
 | Class component as `SuggestionItem.avatar` | A function component or a Carbon icon | No |
 | Undocumented implementation fields | `private`. Use public properties and events | No |
+| `cds-aichat-card` registered by the `aichat-conversational-search` and `aichat-markdown` barrels | Carbon's `cds-card`. Import `aichat-card/index.js` yourself if you use it. See [Two families draw Carbon's card](#two-families-draw-carbons-card) | No |

@@ -11,7 +11,7 @@
   "license": "Apache-2.0",
   "dependencies": {
     "@carbon/ai-chat": "^1.26.0",
-    "@carbon/web-components": "^3.0.0-alpha.19",
+    "@carbon/web-components": "^3.0.0-alpha.25",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
@@ -20,7 +20,7 @@
     "@babel/preset-env": "^8.0.0",
     "@babel/preset-react": "^8.0.0",
     "@babel/preset-typescript": "^8.0.0",
-    "@testing-library/jest-dom": "^6.8.0",
+    "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.0.0",
     "@types/jest": "^29.0.0",
     "@types/react": "^19.0.0",
