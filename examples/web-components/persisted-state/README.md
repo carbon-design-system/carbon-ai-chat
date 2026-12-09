@@ -1,0 +1,46 @@
+# Persisted state
+
+`<cds-aichat-custom-element>` that keeps the chat's state across a page reload: the page saves what `persistedState.onStateChange` reports and passes it back as `persistedState.initialState`.
+
+## What this example shows
+
+- Saving the value `onStateChange` reports, whole, and passing it back as `initialState` when the chat mounts.
+- An accepted disclaimer that stays accepted after a reload.
+- Reading the saved value each time the chat mounts, not once at page load, so a later mount gets the latest value.
+- Tagging the saved value with `VERSION` and dropping a value that another release of `@carbon/ai-chat` saved, prereleases included.
+- One storage key per chat, in `sessionStorage`, with a `try`/`catch` for frames that block storage.
+
+## When to use this pattern
+
+- You want a reload to keep the chat's session state: the open window, the accepted disclaimer, the home screen, and a live agent chat. The chat keeps nothing across a reload unless you save it.
+- You need a template for storing the chat's state in `sessionStorage` (one tab), `localStorage` (shared across tabs), or your own back end (follows the user to another device).
+- The saved state holds no messages. To bring the conversation back after a reload, also load it through `messaging.customLoadHistory`.
+
+## APIs and props demonstrated
+
+| Symbol | Kind | Role in this example |
+| --- | --- | --- |
+| `<cds-aichat-custom-element>` | custom element | Mounts the chat UI. |
+| `persistedState` | property | `initialState` is the saved state the chat boots from; `onStateChange` is called with the whole state on each change, for the page to save. |
+| `PersistableState` | type | The value the page saves and passes back. |
+| `VERSION` | constant | The running release, saved with the state so another release's value is dropped. |
+| `disclaimer` | property | Turns on the disclaimer whose acceptance is saved. |
+| `messaging.customSendMessage` | property | Mock back end. |
+| `layout` | property | Disables the built-in frame. |
+| `openChatByDefault` | property | Opens the chat on the first visit. |
+
+## Run it
+
+**Prerequisite — build the core packages first.** Examples consume the built output of `@carbon/ai-chat-components` and `@carbon/ai-chat`; without this step the dev server fails with missing-module errors. Rebuild whenever you change anything under `packages/`.
+
+From the repository root:
+
+```bash
+npm install
+npm run build --workspace=@carbon/ai-chat-components
+npm run build --workspace=@carbon/ai-chat
+
+npm run start --workspace=@carbon/ai-chat-examples-web-components-persisted-state
+```
+
+See [../README.md](../README.md) for the full setup walkthrough.

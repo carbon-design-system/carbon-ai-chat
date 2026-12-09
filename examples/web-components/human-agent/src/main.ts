@@ -13,11 +13,14 @@
  * Demonstrates: handing the conversation off to a live agent through
  * `serviceDeskFactory`, including the pattern for keeping the factory
  * reference stable so the active session is not torn down unnecessarily.
+ * The page saves the chat's state through `persistedState`, so a live agent
+ * chat reconnects after a reload.
  *
  * APIs exercised:
  *   - `<cds-aichat-custom-element>`
  *   - `PublicConfig.serviceDeskFactory`
  *   - `ServiceDesk` (see `./mockServiceDesk.ts`)
+ *   - `PublicConfig.persistedState` (see `./savedChatState.ts`)
  *
  * Start reading at: `createServiceDeskFactory()` and `willUpdate()`.
  */
@@ -33,6 +36,7 @@ import { customElement, state } from 'lit/decorators.js';
 
 import { customSendMessage } from './customSendMessage';
 import { MockServiceDesk } from './mockServiceDesk';
+import { loadChatState, saveChatState } from './savedChatState';
 
 interface UserData {
   name: string;
@@ -66,8 +70,16 @@ export class Demo extends LitElement {
       Promise.resolve(new MockServiceDesk(parameters, currentUserData));
   }
 
+  persistedState: PublicConfig['persistedState'] = {};
+
   connectedCallback(): void {
     super.connectedCallback();
+    // Read the saved state each time the chat mounts. The chat reads
+    // `initialState` only when it boots, so a later change to it does nothing.
+    this.persistedState = {
+      initialState: loadChatState(),
+      onStateChange: saveChatState,
+    };
     // Simulates async user data arriving after mount to exercise the factory rebuild path in willUpdate.
     setTimeout(() => {
       this.userData = { name: 'Bob', id: '1234' };
@@ -84,6 +96,7 @@ export class Demo extends LitElement {
   render() {
     // messaging wires the mock customSendMessage into the chat.
     // serviceDeskFactory produces the MockServiceDesk used for the human agent hand-off.
+    // persistedState saves the chat's state and passes it back on the next load. It includes whether an agent chat was live and what the desk saved, so the chat reconnects after a reload and the desk gets its state back.
     // layout.showFrame is disabled so the chat fills the full-viewport host element instead of rendering the default rounded frame.
     // openChatByDefault is enabled so the demo is immediately usable on load.
     return html`
@@ -91,6 +104,7 @@ export class Demo extends LitElement {
         class="chat-custom-element"
         .messaging=${messagingConfig}
         .serviceDeskFactory=${this.serviceDeskFactory}
+        .persistedState=${this.persistedState}
         .layout=${{ showFrame: false }}
         .openChatByDefault=${true}></cds-aichat-custom-element>
     `;
