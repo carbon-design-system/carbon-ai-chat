@@ -471,9 +471,20 @@ class InputActionsService {
       file,
       status: FileStatusValue.EDIT,
     };
-    store.dispatch(actions.addInputFile(upload, true));
-    this.serviceManager.humanAgentService?.filesSelectedForUpload([upload]);
+    this.stageFilesForHumanAgent([upload]);
     return upload.id;
+  }
+
+  /**
+   * Adds files to the agent input, then tells the service desk, which receives them with the
+   * next message.
+   */
+  stageFilesForHumanAgent(uploads: FileUpload[]) {
+    const { store } = this.serviceManager;
+    uploads.forEach((upload) =>
+      store.dispatch(actions.addInputFile(upload, true))
+    );
+    this.serviceManager.humanAgentService?.filesSelectedForUpload(uploads);
   }
 
   /**

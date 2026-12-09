@@ -46,7 +46,7 @@ export class HumanAgentCallbacks {
     requestInputFocus: () => void
   ) {
     if (isConnectingOrConnected) {
-      this.serviceManager.humanAgentService.filesSelectedForUpload(uploads);
+      this.serviceManager.inputActionsService.stageFilesForHumanAgent(uploads);
       if (!allowMultipleFileUploads) {
         requestInputFocus();
       }

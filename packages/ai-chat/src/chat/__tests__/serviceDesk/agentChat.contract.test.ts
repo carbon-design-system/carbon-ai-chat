@@ -24,6 +24,7 @@ import {
   MessageResponseTypes,
   PageObjectId,
   PublicConfig,
+  ServiceDeskCallback,
   ServiceDeskFactoryParameters,
   ViewType,
 } from '../../../aiChatEntry';
@@ -43,6 +44,7 @@ import {
   fakeBackend,
   fakeDesk,
   getByTestId,
+  isDisabled,
   openChat,
   pause,
   pickFiles,
@@ -767,27 +769,149 @@ describe('typing to an agent', () => {
     expect(desk.desk.sendMessageToAgent).not.toHaveBeenCalled();
     expect(events.types()).toEqual([]);
   });
+});
 
-  // Records the known `main` bug in INTENDED.md "Known `main` bugs":
-  // a file picked during an agent chat reaches `filesSelectedForUpload` but is
-  // never added to the agent input, so the desk's send gets no files.
-  it('passes a picked file to filesSelectedForUpload but not to sendMessageToAgent', async () => {
-    const desk = fakeDesk();
-    await openAndJoin(desk);
-    await act(async () => {
-      desk.callback().updateCapabilities({ allowFileUploads: true });
+const DESK_STRINGS = {
+  ...STRINGS,
+  fileSharing_removeButtonTitleWithName: 'Contract remove {filename}',
+  fileSharing_unsupportedType: 'Contract wrong type {filename}',
+  fileSharing_tooManyFiles: 'Contract too many, at most {maxFiles}',
+};
+
+/** The text of every live region on the page, through shadow roots. */
+function liveText(root: ParentNode = document): string {
+  let text = '';
+  for (const element of Array.from(root.querySelectorAll('*'))) {
+    if (element.getAttribute('aria-live')) {
+      text += ` ${element.textContent ?? ''}`;
+    }
+    if (element.shadowRoot) {
+      text += liveText(element.shadowRoot);
+    }
+  }
+  return text;
+}
+
+/** Opens the chat, joins an agent, and sets the desk's upload capabilities. */
+async function joinWithUploads(
+  desk: FakeDesk,
+  capabilities: Parameters<ServiceDeskCallback['updateCapabilities']>[0]
+) {
+  const opened = await openChat({
+    serviceDeskFactory: desk.factory,
+    strings: DESK_STRINGS,
+  });
+  await addConnect(opened.instance);
+  await waitFor(() => byRole('button', STRINGS.agent_startChat));
+  await click(byRole('button', STRINGS.agent_startChat));
+  await waitFor(() => expect(desk.desk.startChat).toHaveBeenCalledTimes(1));
+  await act(() => desk.callback().agentJoined(DANA));
+  await act(async () => {
+    desk.callback().updateCapabilities({
+      allowFileUploads: true,
+      ...capabilities,
     });
-    const file = new File(['x'], 'report.pdf', { type: 'application/pdf' });
-    await pickFiles(STRINGS.input_uploadButtonLabel, [file]);
+  });
+  return opened;
+}
+
+const pdf = (name: string) =>
+  new File(['x'], name, { type: 'application/pdf' });
+
+// @covers config.serviceDeskFactory state.pendingUploads
+describe('files picked during an agent chat', () => {
+  contractSetup();
+
+  it('shows a picked file as attached and sends it to the desk with the next message', async () => {
+    const desk = fakeDesk();
+    const { instance } = await joinWithUploads(desk, {
+      allowMultipleFileUploads: true,
+    });
+    await pickFiles(STRINGS.input_uploadButtonLabel, [pdf('report.pdf')]);
     await waitFor(() =>
-      expect(desk.desk.filesSelectedForUpload).toHaveBeenCalledTimes(1)
+      expect(instance.state.get().pendingUploads).toEqual([
+        expect.objectContaining({ status: 'complete' }),
+      ])
     );
+    expect(instance.state.get().pendingUploads[0].file.name).toBe('report.pdf');
+    expect(byRole('button', 'Contract remove report.pdf')).not.toBeNull();
+    expect(desk.desk.filesSelectedForUpload).toHaveBeenCalledTimes(1);
     await typeAndSend('with a file');
+    await waitFor(() =>
+      expect(desk.desk.sendMessageToAgent).toHaveBeenCalledTimes(1)
+    );
+    const [, , { filesToUpload }] = desk.desk.sendMessageToAgent.mock.calls[0];
+    expect(filesToUpload.map((upload) => upload.file.name)).toEqual([
+      'report.pdf',
+    ]);
+    expect(instance.state.get().pendingUploads).toEqual([]);
+  });
+
+  it('sends no file after the user removes it', async () => {
+    const desk = fakeDesk();
+    await joinWithUploads(desk, { allowMultipleFileUploads: true });
+    await pickFiles(STRINGS.input_uploadButtonLabel, [pdf('report.pdf')]);
+    await click(byRole('button', 'Contract remove report.pdf'));
+    await typeAndSend('without the file');
     await waitFor(() =>
       expect(desk.desk.sendMessageToAgent).toHaveBeenCalledTimes(1)
     );
     expect(desk.desk.sendMessageToAgent.mock.calls[0][2]).toEqual({
       filesToUpload: [],
     });
+  });
+
+  it('keeps Send disabled while the desk marks a picked file as failed', async () => {
+    const desk = fakeDesk();
+    const { instance } = await joinWithUploads(desk, {
+      allowMultipleFileUploads: true,
+    });
+    await pickFiles(STRINGS.input_uploadButtonLabel, [pdf('report.pdf')]);
+    const [id] = instance.state.get().pendingUploads.map(({ id }) => id);
+    await act(() =>
+      desk.callback().setFileUploadStatus(id, true, 'The desk refused it.')
+    );
+    await typeText('with a failed file');
+    expect(isDisabled(getByTestId(PageObjectId.INPUT_SEND))).toBe(true);
+    await click(getByTestId(PageObjectId.INPUT_SEND));
+    await pause();
+    expect(desk.desk.sendMessageToAgent).not.toHaveBeenCalled();
+  });
+
+  it('announces and stages nothing for a file type the desk does not take', async () => {
+    const desk = fakeDesk();
+    const { instance } = await joinWithUploads(desk, {
+      allowMultipleFileUploads: true,
+      allowedFileUploadTypes: 'image/*',
+    });
+    await pickFiles(STRINGS.input_uploadButtonLabel, [pdf('report.pdf')]);
+    await waitFor(() =>
+      expect(liveText()).toContain('Contract wrong type report.pdf')
+    );
+    expect(instance.state.get().pendingUploads).toEqual([]);
+    expect(desk.desk.filesSelectedForUpload).not.toHaveBeenCalled();
+  });
+
+  it('stages one file for a desk that takes one, announces the rest, then disables the button', async () => {
+    const desk = fakeDesk();
+    const { instance } = await joinWithUploads(desk, {
+      allowMultipleFileUploads: false,
+    });
+    await pickFiles(STRINGS.input_uploadButtonLabel, [
+      pdf('first.pdf'),
+      pdf('second.pdf'),
+    ]);
+    await waitFor(() =>
+      expect(liveText()).toContain('Contract too many, at most 1')
+    );
+    expect(
+      instance.state.get().pendingUploads.map(({ file }) => file.name)
+    ).toEqual(['first.pdf']);
+    expect(desk.desk.filesSelectedForUpload).toHaveBeenCalledTimes(1);
+    await waitFor(() =>
+      expect(
+        isDisabled(byRole('button', STRINGS.input_uploadButtonLabel))
+      ).toBe(true)
+    );
   });
 });

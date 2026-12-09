@@ -172,6 +172,14 @@ export interface ShellContentState {
   showConfirmEndChat: () => void;
 }
 
+/** A desk that takes one file per message limits a pick to one. */
+function deskMaxFiles(fields: {
+  allowMultipleFileUploads?: boolean;
+  maxFiles?: number;
+}): number | undefined {
+  return fields.allowMultipleFileUploads ? fields.maxFiles : 1;
+}
+
 /** The input's error rows for failed uploads, one per file. */
 function uploadErrorsFor(
   failed: Array<{ id: string; file?: File; errorMessage?: string }>,
@@ -834,7 +842,7 @@ export class ShellLifecycle {
         ? inputFields.maxFileSizeBytes
         : uploadConfig?.maxFileSizeBytes,
       maxFiles: inputFields.allowFileUploads
-        ? inputFields.maxFiles
+        ? deskMaxFiles(inputFields)
         : uploadConfig?.maxFiles,
       pendingUploads: inputFields.allowFileUploads
         ? inputFields.files
