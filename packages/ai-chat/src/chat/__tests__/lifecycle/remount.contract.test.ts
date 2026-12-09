@@ -447,7 +447,7 @@ describe('listeners on a reused chat', () => {
       serviceDesk: { skipConnectHumanAgentCard: true },
       messaging: { customSendMessage: backend.customSendMessage },
     });
-    await act(() => first.instance.send('hello'));
+    await act(() => first.instance.messaging.send('hello'));
     await addConnect(first.instance);
     await waitFor(() => expect(desk.desk.startChat).toHaveBeenCalledTimes(1));
     await act(() => desk.callback().agentJoined(DANA));
