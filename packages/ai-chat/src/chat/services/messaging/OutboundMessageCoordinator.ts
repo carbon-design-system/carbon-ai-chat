@@ -8,7 +8,7 @@
  */
 
 import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
-import { OutgoingMessageService } from './outbound/OutgoingMessageService';
+import { outgoingMessageService } from './outbound/OutgoingMessageService';
 import actions from '../../store/actions';
 import { MessageLoadingManager } from '../../utils/messageServiceUtils';
 import { MessageErrorState } from '../../../types/messaging/LocalMessageItem';
@@ -61,7 +61,7 @@ function getSendErrorText(error: unknown, processingError: boolean): string {
  * Retries are expected to be handled by customSendMessage upstream.
  */
 class OutboundMessageCoordinator {
-  private outgoing = new OutgoingMessageService();
+  private outgoing = outgoingMessageService;
 
   constructor(
     private serviceManager: ServiceManager,

@@ -14,7 +14,7 @@ import {
   getLastAssistantResponseWithContext,
   THREAD_ID_MAIN,
 } from '../../utils/messageUtils';
-import { OutgoingMessageService } from './outbound/OutgoingMessageService';
+import { outgoingMessageService } from './outbound/OutgoingMessageService';
 import { OutboundMessageCoordinator } from './OutboundMessageCoordinator';
 import type { ServiceManager } from '../ServiceManager';
 import type { PendingMessageRequest } from './MessageService';
@@ -32,7 +32,7 @@ import { CancellationReason } from '../../../types/config/MessagingConfig';
 const MS_MAX_SILENT_LOADING = 4000;
 
 class SendWorkflow {
-  private outgoing = new OutgoingMessageService();
+  private outgoing = outgoingMessageService;
   private outboundCoordinator: OutboundMessageCoordinator;
 
   constructor(private serviceManager: ServiceManager) {
