@@ -398,13 +398,6 @@ pinMembers('HumanAgentMessageType', {
   SYSTEM: 'system',
 });
 
-// @covers export.aiChatEntry.ChainOfThoughtStepStatus
-pinMembers('ChainOfThoughtStepStatus', {
-  PROCESSING: 'processing',
-  FAILURE: 'failure',
-  SUCCESS: 'success',
-});
-
 // @covers export.aiChatEntry.CHAT_BUTTON_KIND
 pinMembers('CHAT_BUTTON_KIND', {
   PRIMARY: 'primary',

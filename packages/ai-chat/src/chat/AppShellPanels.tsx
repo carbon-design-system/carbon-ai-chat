@@ -125,7 +125,6 @@ export function useAppShellPanels({
             scrollElementIntoView: noScroll,
             serviceManager,
             hideFeedback: true,
-            showChainOfThought: false,
             allowNewFeedback: false,
             renderMessageComponent,
           }

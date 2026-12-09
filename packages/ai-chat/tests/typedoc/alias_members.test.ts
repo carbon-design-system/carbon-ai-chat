@@ -43,8 +43,6 @@ import ts from 'typescript';
 const NOT_OBJECT_SHAPED: Record<string, string> = {
   MarkdownItPlugin: 'union of markdown-it plugin function types and tuples',
   FileStatusValue: 'enum — paired with `export const FileStatusValue`',
-  ChainOfThoughtStepStatus:
-    'enum — paired with `export const ChainOfThoughtStepStatus`',
   CHAT_BUTTON_KIND: 'enum — paired with `export const CHAT_BUTTON_KIND`',
   CHAT_BUTTON_SIZE: 'enum — paired with `export const CHAT_BUTTON_SIZE`',
   MarkdownPluginHostMountDetail:

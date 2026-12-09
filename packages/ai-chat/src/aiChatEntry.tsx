@@ -303,8 +303,6 @@ export {
   type WithWidthOptions,
   type SingleOption,
   HumanAgentMessageType,
-  type ChainOfThoughtStep,
-  ChainOfThoughtStepStatus,
   CHAT_BUTTON_KIND,
   CHAT_BUTTON_SIZE,
   type ReasoningSteps,

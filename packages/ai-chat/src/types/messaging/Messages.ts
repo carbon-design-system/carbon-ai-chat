@@ -22,7 +22,6 @@ import {
   BUTTON_SIZE,
 } from '@carbon/web-components/es/components/button/defs.js';
 import { CHAT_BUTTON_SIZE as _CHAT_BUTTON_SIZE } from '@carbon/ai-chat-components/es/components/aichat-button/defs.js';
-import { ChainOfThoughtStepStatus as _ChainOfThoughtStepStatus } from '@carbon/ai-chat-components/es/components/aichat-chain-of-thought/defs.js';
 import { WorkspaceCustomPanelConfigOptions } from '../instance/apiTypes';
 import type { JSONContent } from '@tiptap/core';
 import type { ComponentType } from 'react';
@@ -708,82 +707,6 @@ export interface ItemStreamingMetadata {
    * indicator from this flag instead.
    */
   stream_stopped?: boolean;
-}
-
-/**
- * The processing status of a single chain-of-thought step, surfaced on
- * {@link ChainOfThoughtStep.status}. An icon reflecting this status is rendered
- * in the chain-of-thought view; when omitted, the UI assumes success.
- *
- * @deprecated Removed in 2.0.0, with {@link ChainOfThoughtStep}. A {@link ReasoningStep} has no status
- * on 1.x. Until it has one, put the status in the step's `title` or `content`.
- *
- * @category Messaging
- * @category SDK
- */
-export const ChainOfThoughtStepStatus = _ChainOfThoughtStepStatus;
-/**
- * @deprecated Removed in 2.0.0, with {@link ChainOfThoughtStep}. A {@link ReasoningStep} has no status
- * on 1.x. Until it has one, put the status in the step's `title` or `content`.
- */
-export type ChainOfThoughtStepStatus = _ChainOfThoughtStepStatus;
-
-/**
- * A chain of thought step is meant to show tool calls and other steps made by your agent
- * to reach its final answer.
- *
- * @deprecated Removed in 2.0.0, with {@link MessageResponseOptions.chain_of_thought}. Send each step as a
- * {@link ReasoningStep} in {@link MessageResponseOptions.reasoning} instead. Its `title` and markdown
- * `content` can hold the tool name, input, and output.
- *
- * @category Messaging
- * @category SDK
- */
-export interface ChainOfThoughtStep {
-  /**
-   * The plain text name of the step.
-   */
-  title?: string;
-
-  /**
-   * An optional human readable description of what the tool does.
-   *
-   * Accepts markdown formatted text.
-   */
-  description?: string;
-
-  /**
-   * The plain text name of the tool called.
-   */
-  tool_name?: string;
-
-  /**
-   * Optional request metadata sent to a tool.
-   */
-  request?: {
-    /**
-     * Arguments sent to the tool. If this is properly formed JSON, it will be shown as a code block.
-     */
-    args?: unknown;
-  };
-
-  /**
-   * Optional response from a tool.
-   */
-  response?: {
-    /**
-     * Content returned by the tool. If this is properly formed JSON, it will be shown as a code block.
-     *
-     * You can also return markdown compatible text here.
-     */
-    content: unknown;
-  };
-
-  /**
-   * Optionally, share the status of this step. An icon will appear in the view showing the status. If no status is
-   * shared, the UI will assume success.
-   */
-  status?: ChainOfThoughtStepStatus;
 }
 
 /**
@@ -2281,30 +2204,11 @@ interface MessageResponseOptions {
   /**
    * Controls the display of the reasoning steps component.
    *
-   * Most people should use reasoning steps instead of chain of thought.
-   *
-   * Chain of thought it meant more for technical "called X API and got Y result back".
-   *
-   * Reasoning steps can include that kind of detail depending on your use case, but is meant more for user friendly
-   * content than debugging technical internal content.
+   * Reasoning steps show the work your agent did to reach its answer, such as the tools it called. A step's
+   * `content` takes markdown or response items, so it can hold a tool's input and output. Write each step for the
+   * people using your chat rather than as a debugging log.
    */
   reasoning?: ReasoningSteps;
-
-  /**
-   * Controls the display of the chain of thought component.
-   *
-   * Most people should use reasoning steps instead of chain of thought.
-   *
-   * Chain of thought it meant more for technical "called X API and got Y result back".
-   *
-   * Reasoning steps can include that kind of detail depending on your use case, but is meant more for user friendly
-   * content than debugging technical internal content.
-   *
-   * @deprecated Removed in 2.0.0, with the chain-of-thought view. Show tool calls and other agent steps as
-   * {@link MessageResponseOptions.reasoning} steps instead. A {@link ReasoningStep} takes markdown or
-   * response items as its `content`, so it can hold a tool's input and output.
-   */
-  chain_of_thought?: ChainOfThoughtStep[];
 }
 
 /**

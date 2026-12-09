@@ -20,7 +20,6 @@ import type { DrawnMessageItem } from '../hooks/useDrawnMessageItems';
 interface RenderableMessageMetadata {
   fullMessage: Message;
   isFirstMessageItem: boolean;
-  isLastMessageItem: boolean;
   isMessageForInput: boolean;
   isStandaloneSystemMessage: boolean;
   localMessageItem: LocalMessageItem;
@@ -47,10 +46,6 @@ function buildRenderableMessageMetadata(
     } = drawnItems[currentIndex];
     const isFirstMessageItem =
       previousMessageID !== localMessageItem.fullMessageID;
-    const nextLocalMessageItem = drawnItems[currentIndex + 1]?.localMessageItem;
-    const isLastMessageItem =
-      drawnItems.length - 1 === currentIndex ||
-      localMessageItem.fullMessageID !== nextLocalMessageItem.fullMessageID;
 
     const prevFullMessage =
       currentIndex > 0 ? drawnItems[currentIndex - 1].message : null;
@@ -70,7 +65,6 @@ function buildRenderableMessageMetadata(
     metadata.push({
       fullMessage,
       isFirstMessageItem,
-      isLastMessageItem,
       isMessageForInput: messageIDForInput === localMessageItem.fullMessageID,
       isStandaloneSystemMessage: isStandaloneSystemMessage(fullMessage),
       localMessageItem,

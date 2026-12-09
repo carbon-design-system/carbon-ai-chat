@@ -224,14 +224,6 @@ interface CarouselItem (src/types/messaging/Messages.ts)
   streaming_metadata?: ItemStreamingMetadata
   user_defined?: TUserDefinedType
 
-interface ChainOfThoughtStep (src/types/messaging/Messages.ts)
-  description?: string
-  request?: { args?: unknown; }
-  response?: { content: unknown; }
-  status?: _ChainOfThoughtStepStatus
-  title?: string
-  tool_name?: string
-
 interface ChatInstanceServiceDeskActions (src/types/instance/ChatInstanceServiceDeskActions.ts)
   endConversation: () => Promise<void>
   startConversation: (options?: { messageID?: string; payload?: unknown; }) => Promise<void>
@@ -568,7 +560,6 @@ interface MessageResponseHistory (src/types/messaging/Messages.ts)
   timestamp?: number
 
 interface MessageResponseOptions (src/types/messaging/Messages.ts)
-  chain_of_thought?: Array<ChainOfThoughtStep>
   reasoning?: ReasoningSteps
   response_user_profile?: ResponseUserProfile
 

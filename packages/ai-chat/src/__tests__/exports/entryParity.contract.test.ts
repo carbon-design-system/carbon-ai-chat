@@ -27,7 +27,6 @@ const SHARED = [
   'CHAT_BUTTON_SIZE',
   'CancellationReason',
   'CarbonTheme',
-  'ChainOfThoughtStepStatus',
   'CornersType',
   'ErrorType',
   'FeedbackInteractionType',
@@ -111,7 +110,7 @@ describe('entry exports', () => {
   // @covers export.serverEntry.HumanAgentsOnlineStatus export.serverEntry.ErrorType export.serverEntry.FileStatusValue export.serverEntry.ScreenShareState
   // @covers export.serverEntry.ButtonItemKind export.serverEntry.ButtonItemType export.serverEntry.IFrameItemDisplayOption export.serverEntry.MessageInputType
   // @covers export.serverEntry.MessageResponseTypes export.serverEntry.OptionItemPreference export.serverEntry.SelectionDisplay export.serverEntry.WidthOptions
-  // @covers export.serverEntry.HumanAgentMessageType export.serverEntry.ChainOfThoughtStepStatus export.serverEntry.CHAT_BUTTON_KIND export.serverEntry.CHAT_BUTTON_SIZE
+  // @covers export.serverEntry.HumanAgentMessageType export.serverEntry.CHAT_BUTTON_KIND export.serverEntry.CHAT_BUTTON_SIZE
   // @covers export.serverEntry.ReasoningStepOpenState export.serverEntry.UserType export.serverEntry.MessageErrorState export.serverEntry.enLanguagePack
   it.each(SHARED)('%s is the same value in both entries', (name) => {
     const fromAiChat = (aiChatEntry as Record<string, unknown>)[name];

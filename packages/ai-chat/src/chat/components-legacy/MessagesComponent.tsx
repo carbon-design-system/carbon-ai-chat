@@ -695,7 +695,6 @@ class MessagesComponent extends PureComponent<MessagesProps, MessagesState> {
    * node.
    * @param isMessageForInput Indicates if this message is part the most recent message response that allows for input.
    * @param isFirstMessageItem Indicates if this message item is the first item in a message response.
-   * @param isLastMessageItem Indicates if this message item is the last item in a message response.
    * @param lastMessageID The ID of the last full message shown.
    */
   renderMessage(
@@ -706,7 +705,6 @@ class MessagesComponent extends PureComponent<MessagesProps, MessagesState> {
     showBeforeWelcomeNodeElement: boolean,
     isMessageForInput: boolean,
     isFirstMessageItem: boolean,
-    isLastMessageItem: boolean,
     lastMessageID: string,
     previousIsUnnamedRequest?: boolean
   ) {
@@ -774,7 +772,6 @@ class MessagesComponent extends PureComponent<MessagesProps, MessagesState> {
         requestMoveFocus={this.requestMoveFocus}
         scrollElementIntoView={this.scrollElementIntoView}
         isFirstMessageItem={isFirstMessageItem}
-        isLastMessageItem={isLastMessageItem}
         previousIsUnnamedRequest={previousIsUnnamedRequest}
         locale={locale || 'en'}
         allowNewFeedback={allowNewFeedback}
@@ -967,7 +964,6 @@ class MessagesComponent extends PureComponent<MessagesProps, MessagesState> {
           metadata.showBeforeWelcomeNodeElement,
           metadata.isMessageForInput,
           metadata.isFirstMessageItem,
-          metadata.isLastMessageItem,
           lastMessageID,
           metadata.previousIsUnnamedRequest
         )
