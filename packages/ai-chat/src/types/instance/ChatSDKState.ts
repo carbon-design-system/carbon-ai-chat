@@ -210,7 +210,7 @@ export type PublicChatHumanAgentState = Readonly<
     /**
      * What the service desk accepts from the user, as it last reported through
      * {@link ServiceDeskCallback.updateCapabilities}. These limits apply while the conversation is routed to
-     * the agent, and {@link ChatSDKInstanceMessaging.addFile} checks them then. With no service desk,
+     * the agent, and {@link ChatInstanceMessaging.addFile} checks them then. With no service desk,
      * or before the desk reports any, `allowFileUploads` is `false` and `allowedFileUploadTypes` is
      * `''`, which accepts any type.
      */
@@ -302,10 +302,10 @@ export interface ChatState {
   readonly isRestarting?: boolean;
 
   /**
-   * Whether sending is blocked. {@link ChatSDKInstanceMessaging.send} rejects while it's `true`,
+   * Whether sending is blocked. {@link ChatInstanceMessaging.send} rejects while it's `true`,
    * and the prebuilt input can't send. While the conversation is routed to a human agent, it's
-   * `true` only while the service desk reports that it's disconnected; {@link ChatSDKConfig.isReadonly}
-   * doesn't apply then. Otherwise it's {@link ChatSDKConfig.isReadonly}.
+   * `true` only while the service desk reports that it's disconnected; {@link PublicConfig.isReadonly}
+   * doesn't apply then. Otherwise it's {@link PublicConfig.isReadonly}.
    */
   readonly isReadonly: boolean;
 
@@ -315,15 +315,15 @@ export interface ChatState {
    *
    * A restart sets it to `false` again until the new conversation's welcome loads; history itself
    * loads only once per chat. A clear leaves it `true` once the clear ends. With
-   * {@link ChatSDKConfigMessaging.deferHistoryLoad}, it stays `false` until
-   * {@link ChatSDKInstanceMessaging.loadHistory} or a send loads history.
+   * `deferHistoryLoad`, it stays `false` until
+   * {@link ChatInstanceMessaging.loadHistory} or a send loads history.
    */
   readonly isHistoryLoaded: boolean;
 
   /**
    * `true` while the current reply can be stopped and nobody has stopped it yet: a stream marked
    * cancellable is running, or, in the prebuilt chat with `messaging.showStopButtonImmediately`, a
-   * send is waiting for its reply. It's `false` from the moment {@link ChatSDKInstanceMessaging.stop}
+   * send is waiting for its reply. It's `false` from the moment {@link ChatInstanceMessaging.stop}
    * or the prebuilt Stop button runs, while the stream is in a part marked not cancellable, and once
    * the turn ends.
    */

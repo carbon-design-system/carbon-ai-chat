@@ -24,11 +24,11 @@ In 1.x, `chat:ready` fired when the chat finished loading history and the welcom
 
 Pick the replacement for what your handler waited for:
 
-- **The chat has loaded and the user can send.** Read {@link ChatSDKState.isHistoryLoaded | state.isHistoryLoaded}, and watch it with `instance.state.select()`. It turns `true` when a load ends, failed loads included, and `false` again during a restart until the new welcome loads.
+- **The chat has loaded and the user can send.** Read {@link ChatState.isHistoryLoaded | state.isHistoryLoaded}, and watch it with `instance.state.select()`. It turns `true` when a load ends, failed loads included, and `false` again during a restart until the new welcome loads.
 - **The restored messages are in the conversation.** Listen for the `history:load` event.
 - **The chat has rendered.** Use the `onAfterRender` callback of `ChatContainer`, `ChatCustomElement`, or the web components.
 
-To load before the user opens the chat, call {@link ChatSDKInstanceMessaging.loadHistory | messaging.loadHistory()}.
+To load before the user opens the chat, call {@link ChatInstanceMessaging.loadHistory | messaging.loadHistory()}.
 
 ### Before (1.x)
 
