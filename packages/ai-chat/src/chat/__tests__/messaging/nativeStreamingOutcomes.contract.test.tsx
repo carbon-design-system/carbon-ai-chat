@@ -11,9 +11,9 @@ import { act, waitFor } from '@testing-library/react';
 import {
   MessageResponseTypes,
   MessageState,
-  OnErrorType,
+  ErrorType,
   type GenericItem,
-  type OnErrorData,
+  type ChatUIErrorData,
   type TextItem,
 } from '../../../aiChatEntry';
 import {
@@ -50,7 +50,7 @@ describe('native streaming public outcomes', () => {
   contractSetup();
 
   it('keeps a native grid useful through partial data, completion failure and repair', async () => {
-    const onError = vi.fn<(...args: [OnErrorData]) => void>();
+    const onError = vi.fn<(...args: [ChatUIErrorData]) => void>();
     const failureText = 'This streamed grid could not be displayed.';
     const { instance } = await contractChat({
       openChatByDefault: true,
@@ -93,7 +93,7 @@ describe('native streaming public outcomes', () => {
     ]);
     await waitFor(() => {
       expect(onError.mock.calls.map(([error]) => error.errorType)).toEqual([
-        OnErrorType.RENDER,
+        ErrorType.RENDER,
       ]);
       expect(mainPanelText()).toContain(failureText);
       expect(mainPanelText()).toContain('Healthy neighboring item');
@@ -122,7 +122,7 @@ describe('native streaming public outcomes', () => {
 
   it('finishes a nested markdown table when the public stop settles its stream', async () => {
     const backend = fakeBackend();
-    const onError = vi.fn<(...args: [OnErrorData]) => void>();
+    const onError = vi.fn<(...args: [ChatUIErrorData]) => void>();
     const { instance } = await contractChat({
       openChatByDefault: true,
       messaging: {
@@ -266,7 +266,7 @@ describe('native streaming public outcomes', () => {
 
   it('keeps cumulative drawn text for named chunks after their send fails', async () => {
     const backend = fakeBackend();
-    const onError = vi.fn<(...args: [OnErrorData]) => void>();
+    const onError = vi.fn<(...args: [ChatUIErrorData]) => void>();
     const { instance } = await contractChat({
       openChatByDefault: true,
       messaging: {
@@ -337,7 +337,7 @@ describe('native streaming public outcomes', () => {
       expect((beforeItem.item as TextItem).text).toBe('Earlier text. ');
       expect(
         onError.mock.calls.some(
-          ([error]) => error.errorType === OnErrorType.RENDER
+          ([error]) => error.errorType === ErrorType.RENDER
         )
       ).toBe(false);
     } finally {

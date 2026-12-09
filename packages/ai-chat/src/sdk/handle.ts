@@ -13,8 +13,8 @@ import type { ServiceManager } from './services/ServiceManager';
 import type { ChatClaim } from './registry';
 import type { ChatSDKConfig } from '../types/config/ChatSDKConfig';
 import { createSDKAppConfig } from './sdkAppConfig';
-import type { ChatSDKInstance } from '../types/instance/ChatSDKInstance';
-import type { PublicChatState } from '../types/instance/PublicChatState';
+import type { ChatInstance } from '../types/instance/ChatSDKInstance';
+import type { ChatUIState } from '../types/instance/PublicChatState';
 
 /**
  * What `createChatSDK` hands back: the conversation, plus the verbs that end
@@ -28,7 +28,7 @@ import type { PublicChatState } from '../types/instance/PublicChatState';
  * they all reject. Either way, the rest do nothing, except `off`, and `state`
  * keeps its last value and notifies nobody.
  */
-interface ChatSDKHandle extends ChatSDKInstance {
+interface ChatSDKHandle extends ChatInstance {
   /**
    * Drops this handle's hold on the conversation. The chat keeps running for
    * a grace window, 3000 ms by default, and a create on its namespace inside
@@ -75,7 +75,7 @@ type ReturnKind<F> = F extends (...args: never[]) => Promise<infer R>
 /** Each member's {@link ReturnKind}, which tells a stopped handle what to return. */
 type Returns<T> = { [K in keyof T]: ReturnKind<T[K]> };
 
-const MESSAGING_RETURNS: Returns<ChatSDKInstance['messaging']> = {
+const MESSAGING_RETURNS: Returns<ChatInstance['messaging']> = {
   send: 'promise',
   stop: 'promise',
   failTurn: 'promise',
@@ -89,7 +89,7 @@ const MESSAGING_RETURNS: Returns<ChatSDKInstance['messaging']> = {
   restartConversation: 'promise',
 };
 
-const SERVICE_DESK_RETURNS: Returns<ChatSDKInstance['serviceDesk']> = {
+const SERVICE_DESK_RETURNS: Returns<ChatInstance['serviceDesk']> = {
   startConversation: 'promise',
   stopScreenShare: 'promise',
   endConversation: 'promise',
@@ -163,7 +163,7 @@ function createHandle(
   let released = false;
   let destroyedHere = false;
   /** The value `state` keeps once this handle lets go of its chat. */
-  let lastState: PublicChatState | undefined;
+  let lastState: ChatUIState | undefined;
   /** This handle's `state` subscriptions, dropped when it lets go. */
   const unsubscribes = new Set<() => void>();
 

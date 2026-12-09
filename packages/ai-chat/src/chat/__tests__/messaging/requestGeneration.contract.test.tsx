@@ -15,8 +15,8 @@ import {
   type BusEventReceive,
   type BusEventChunkUserDefinedResponse,
   type MessageRequest,
-  type PublicConfig,
-  type TypeAndHandler,
+  type ChatUIConfig,
+  type EventBusSubscription,
 } from '../../../aiChatEntry';
 import {
   addChunk,
@@ -56,7 +56,7 @@ function generationTransport() {
   const signals: AbortSignal[] = [];
   const work: Promise<void>[] = [];
   const send: NonNullable<
-    NonNullable<PublicConfig['messaging']>['customSendMessage']
+    NonNullable<ChatUIConfig['messaging']>['customSendMessage']
   > = (request, options, instance) => {
     requests.push(request);
     signals.push(options.signal);
@@ -111,7 +111,7 @@ describe('public host request generation ownership', () => {
       messaging: { skipWelcome: true },
     });
     const received: string[] = [];
-    const handlers: TypeAndHandler[] = [
+    const handlers: EventBusSubscription[] = [
       {
         type: BusEventType.PRE_RECEIVE,
         handler: async (event: BusEventPreReceive) => {
@@ -452,7 +452,7 @@ describe('public host request generation ownership', () => {
         },
       },
     });
-    const handlers: TypeAndHandler[] = [
+    const handlers: EventBusSubscription[] = [
       {
         type: BusEventType.PRE_RECEIVE,
         handler: (event: BusEventPreReceive): void => {

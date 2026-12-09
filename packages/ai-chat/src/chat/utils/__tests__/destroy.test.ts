@@ -11,8 +11,8 @@ import { bootPrebuiltChat, mergePublicConfig } from '../chatBoot';
 import type { ServiceManager } from '../../../sdk/services/ServiceManager';
 import actions from '../../../sdk/store/actions';
 import { MessageState } from '../../../types/config/MessagingConfig';
-import type { PublicConfig } from '../../../types/config/PublicConfig';
-import type { ChatSDKInstance } from '../../../types/instance/ChatSDKInstance';
+import type { ChatUIConfig } from '../../../types/config/PublicConfig';
+import type { ChatInstance } from '../../../types/instance/ChatSDKInstance';
 import {
   type MessageRequest,
   MessageResponseTypes,
@@ -22,7 +22,7 @@ import {
 async function echo(
   request: MessageRequest,
   _options: unknown,
-  instance: ChatSDKInstance
+  instance: ChatInstance
 ) {
   const id = `reply-${request.id}`;
   await instance.messaging.upsertMessage(id, MessageState.COMPLETE, () => ({
@@ -37,7 +37,7 @@ async function echo(
 const managers: ServiceManager[] = [];
 
 /** Boots a prebuilt chat with no view, shut down after the test. */
-async function prebuilt(config: Partial<PublicConfig>) {
+async function prebuilt(config: Partial<ChatUIConfig>) {
   const booted = await bootPrebuiltChat({
     publicConfig: mergePublicConfig({
       messaging: { skipWelcome: true, customSendMessage: echo },

@@ -68,7 +68,7 @@ import {
 } from '../../sdk/store/selectors';
 
 import { getDerivedState } from './derivedState';
-import type { PublicChatState } from '../../types/instance/PublicChatState';
+import type { ChatUIState } from '../../types/instance/PublicChatState';
 
 import { requestFocus as focusTargets } from './focusManager';
 
@@ -193,7 +193,7 @@ function uploadErrorsFor(
 }
 
 /** The shell's reads of public state, which re-render it when they change. */
-export function selectShellChatState(state: PublicChatState) {
+export function selectShellChatState(state: ChatUIState) {
   const agent = humanAgentDisplayStateOf(state.humanAgent);
   return {
     agentConnected: agent.isConnectingOrConnected,

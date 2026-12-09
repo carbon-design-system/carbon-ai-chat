@@ -11,9 +11,9 @@ import type { MockInstance } from 'vitest';
 import {
   BusEvent,
   BusEventType,
-  ChatInstance,
-  EventHandlers,
-  TypeAndHandler,
+  ChatUIInstance,
+  EventBus,
+  EventBusSubscription,
 } from '../../../../aiChatEntry';
 import { pause } from './timing';
 
@@ -41,11 +41,11 @@ export interface EventRecorder {
  * `on`, and records each event in the order the chat fired it.
  */
 export function recordEvents(
-  target: EventHandlers,
+  target: EventBus,
   types: BusEventType[] = ALL_EVENT_TYPES
 ): EventRecorder {
   const events: BusEvent[] = [];
-  const handlers: TypeAndHandler[] = types.map((type) => ({
+  const handlers: EventBusSubscription[] = types.map((type) => ({
     type,
     handler: (event: BusEvent) => {
       events.push(event);
@@ -73,7 +73,7 @@ export function recordEvents(
 /** Counts `chat:ready` from the first moment a host can subscribe. */
 export interface ChatReadyCounter {
   /** Pass this as the mount's `onBeforeRender`. */
-  onBeforeRender: (instance: ChatInstance) => void;
+  onBeforeRender: (instance: ChatUIInstance) => void;
   /** How many times `chat:ready` has fired. */
   count(): number;
 }

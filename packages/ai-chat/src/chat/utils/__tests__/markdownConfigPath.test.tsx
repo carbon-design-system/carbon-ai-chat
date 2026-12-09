@@ -21,7 +21,7 @@ import {
 } from '../appConfigUpdates';
 import { mergePublicConfig } from '../chatBoot';
 import type { ServiceManager } from '../../../sdk/services/ServiceManager';
-import type { PublicConfig } from '../../../types/config/PublicConfig';
+import type { ChatUIConfig } from '../../../types/config/PublicConfig';
 import type { AppState } from '../../../types/state/AppState';
 import { makeConfigStore, TestChatContext } from '../../__tests__/helpers/chat';
 
@@ -50,7 +50,7 @@ it('has one writer for the markdown settings (#1833 O5)', () => {
 
 it('applies markdown at startup and on update, and skips equal content (O5, O10)', () => {
   const plugin = (): void => undefined;
-  const config: PublicConfig = { markdown: { markdownItPlugins: [plugin] } };
+  const config: ChatUIConfig = { markdown: { markdownItPlugins: [plugin] } };
   const store = makeConfigStore({});
   const serviceManager = { store } as unknown as ServiceManager;
   let renders = 0;
@@ -71,11 +71,11 @@ it('applies markdown at startup and on update, and skips equal content (O5, O10)
   expect(renders).toBe(2);
 
   // Same content in a new object: no write, no re-render.
-  const same: PublicConfig = { markdown: { markdownItPlugins: [plugin] } };
+  const same: ChatUIConfig = { markdown: { markdownItPlugins: [plugin] } };
   act(() => applyConfigUpdate(applied, same, serviceManager));
   expect(renders).toBe(2);
 
-  const changed: PublicConfig = { markdown: { markdownItPlugins: [] } };
+  const changed: ChatUIConfig = { markdown: { markdownItPlugins: [] } };
   act(() => applyConfigUpdate(applied, changed, serviceManager));
   expect(store.getState().view.markdownConfig).toStrictEqual(changed.markdown);
   expect(renders).toBe(3);

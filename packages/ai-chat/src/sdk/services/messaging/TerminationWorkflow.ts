@@ -18,7 +18,7 @@ import {
 import { ServiceManager } from '../ServiceManager';
 import { InboundStreamingCoordinator } from './InboundStreamingCoordinator';
 import type { StreamResponseMeta } from './state/StreamState';
-import { OnErrorType } from '../../../types/config/ErrorConfig';
+import { ErrorType } from '../../../types/config/ErrorConfig';
 import { CancellationReason } from '../../../types/config/MessagingConfig';
 import type { ErrorData } from '../../../types/config/ChatSDKErrorData';
 import type { FailTurnOptions } from '../../../types/config/ChatSDKInstanceMessaging';
@@ -80,7 +80,7 @@ class TerminationWorkflow {
     }
     const target = this.failTurnTarget(options.messageID);
     const error: ErrorData = {
-      errorType: OnErrorType.MESSAGE_COMMUNICATION,
+      errorType: ErrorType.MESSAGE_COMMUNICATION,
       message: options.error?.message ?? DEFAULT_TURN_FAILED_MESSAGE,
       otherData: options.error?.otherData,
       // The ID the host's customSendMessage got, which onError reports for a failed send.
@@ -786,7 +786,7 @@ class TerminationWorkflow {
       }
       if (reason === CancellationReason.TIMEOUT) {
         const timeoutError = {
-          errorType: OnErrorType.MESSAGE_COMMUNICATION,
+          errorType: ErrorType.MESSAGE_COMMUNICATION,
           message: reason,
           otherData: undefined as unknown,
           messageID: pendingRequest.message.id,

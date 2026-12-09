@@ -12,10 +12,10 @@ import { act, waitFor } from '@testing-library/react';
 import {
   BusEventType,
   BusEventViewPreChange,
-  ChatInstance,
+  ChatUIInstance,
   MessageSendSource,
   PersistableState,
-  PublicConfig,
+  ChatUIConfig,
   ViewType,
   readCarbonChatSession,
 } from '../../../aiChatEntry';
@@ -59,7 +59,7 @@ function stateRecorder() {
 }
 
 /** Mounts a chat whose welcome requests the backend answers at once. */
-async function mountWith(config: Partial<PublicConfig>) {
+async function mountWith(config: Partial<ChatUIConfig>) {
   const backend = fakeBackend({ autoResolve: true });
   const chat = await contractChat({
     ...config,
@@ -259,7 +259,7 @@ describe('persistedState.onStateChange', () => {
     const backend = fakeBackend({ autoResolve: true });
     const { instance } = await contractChat({
       openChatByDefault: true,
-      onBeforeRender: (handed: ChatInstance) => {
+      onBeforeRender: (handed: ChatUIInstance) => {
         handed.on({
           type: BusEventType.VIEW_PRE_CHANGE,
           handler: (event: BusEventViewPreChange) => {

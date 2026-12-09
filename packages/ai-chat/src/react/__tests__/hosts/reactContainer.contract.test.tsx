@@ -33,11 +33,11 @@ import {
   ChatContainer,
   ChatContainerProps,
   ChatCustomElement,
-  ChatInstance,
+  ChatUIInstance,
   HistoryItem,
   MessageInputType,
   MessageRequest,
-  PageObjectId,
+  PageObjectID,
   ViewChangeReason,
   ViewType,
 } from '../../../aiChatEntry';
@@ -125,13 +125,13 @@ async function calledTimes(mock: VitestMock, times = 1): Promise<void> {
 }
 
 /** The instance a callback mock got on its call at `index`. */
-function instanceFrom(mock: VitestMock, index = 0): ChatInstance {
-  return mock.mock.calls[index][0] as ChatInstance;
+function instanceFrom(mock: VitestMock, index = 0): ChatUIInstance {
+  return mock.mock.calls[index][0] as ChatUIInstance;
 }
 
 /** Whether the chat's input shows anywhere on the page. */
 function inputShown(): boolean {
-  return allByTestId(PageObjectId.INPUT).length > 0;
+  return allByTestId(PageObjectID.INPUT).length > 0;
 }
 
 /** The arguments `console.error` got, in order. */
@@ -270,11 +270,11 @@ describe.each(REACT_HOSTS)('onAfterRender through %s', (_name, Host) => {
       order.push('before');
       return gate.promise;
     });
-    let viewAtCall: ReturnType<ChatInstance['getState']>['viewState'];
+    let viewAtCall: ReturnType<ChatUIInstance['getState']>['viewState'];
     let inputAtCall: Element | null;
-    const onAfterRender = vi.fn((instance: ChatInstance) => {
+    const onAfterRender = vi.fn((instance: ChatUIInstance) => {
       viewAtCall = instance.getState().viewState;
-      inputAtCall = byTestId(PageObjectId.INPUT);
+      inputAtCall = byTestId(PageObjectID.INPUT);
       order.push(inputShown() ? 'after:rendered' : 'after:not rendered');
     });
     await renderTree(<Host {...OPEN} {...{ onBeforeRender, onAfterRender }} />);
@@ -336,7 +336,7 @@ describe.each(REACT_HOSTS)('onAfterRender through %s', (_name, Host) => {
     expect(instance.state.get().input.rawValue).toBe(
       'Send while callback waits'
     );
-    await click(byTestId(PageObjectId.INPUT_SEND));
+    await click(byTestId(PageObjectID.INPUT_SEND));
     await waitFor(() =>
       expect(backend.texts()).toEqual(['Send while callback waits'])
     );
@@ -365,7 +365,7 @@ describe.each(REACT_HOSTS)('onAfterRender through %s', (_name, Host) => {
 /** One call to a view callback, reduced to what a test compares. */
 function viewCall(
   [event, instance]: [BusEventViewPreChange | BusEventViewChange, unknown],
-  expected: ChatInstance
+  expected: ChatUIInstance
 ) {
   return {
     type: event.type,
@@ -385,12 +385,12 @@ describe.each(REACT_HOSTS)(
     async function mountRecording(extra: Props = {}) {
       const calls: [BusEventViewPreChange | BusEventViewChange, unknown][] = [];
       const onViewPreChange = vi.fn(
-        (event: BusEventViewPreChange, instance: ChatInstance) => {
+        (event: BusEventViewPreChange, instance: ChatUIInstance) => {
           calls.push([event, instance]);
         }
       );
       const onViewChange = vi.fn(
-        (event: BusEventViewChange, instance: ChatInstance) => {
+        (event: BusEventViewChange, instance: ChatUIInstance) => {
           calls.push([event, instance]);
         }
       );
@@ -517,7 +517,7 @@ function visibleText(node: Node): string {
 
 /** What the main panel shows a user, with whitespace collapsed. */
 function mainPanelVisibleText(): string {
-  return visibleText(getByTestId(PageObjectId.MAIN_PANEL)).replace(/\s+/g, ' ');
+  return visibleText(getByTestId(PageObjectID.MAIN_PANEL)).replace(/\s+/g, ' ');
 }
 
 /** Footer content a test renders, findable by a test ID it owns. */
@@ -589,7 +589,7 @@ describe('renderCustomRequestFooter', () => {
     expect(slotted(host, slotName).some((slot) => slot.contains(content))).toBe(
       true
     );
-    expect(isShownWithin(content, getByTestId(PageObjectId.MAIN_PANEL))).toBe(
+    expect(isShownWithin(content, getByTestId(PageObjectID.MAIN_PANEL))).toBe(
       true
     );
   });
@@ -698,7 +698,7 @@ describe('renderUserDefinedInputNode', () => {
     );
     const calls = render.mock.calls as unknown as [
       { node: { type: string; attrs: unknown }; message: MessageRequest },
-      ChatInstance,
+      ChatUIInstance,
     ][];
     // A node's call can repeat while the message sends, so only which nodes
     // it is called for is held here.
@@ -717,7 +717,7 @@ describe('renderUserDefinedInputNode', () => {
   it('shows its content in the message in place of the default chips and labels', async () => {
     await mount(custom);
     await waitFor(() => expect(visible(byTestId('node-taskCard'))).toBe(true));
-    const panel = getByTestId(PageObjectId.MAIN_PANEL);
+    const panel = getByTestId(PageObjectID.MAIN_PANEL);
     for (const type of ['mention', 'command', 'taskCard']) {
       expect(isShownWithin(getByTestId(`node-${type}`), panel)).toBe(true);
     }
@@ -835,10 +835,10 @@ describe('renderWriteableElements', () => {
     const line = <textarea aria-label="Host prompt line" />;
     const chat = await contractChat(props({ customPromptLine: line }));
     expect(visible(byRole('textbox', 'Host prompt line'))).toBe(true);
-    expect(byTestId(PageObjectId.INPUT)).toBeNull();
+    expect(byTestId(PageObjectID.INPUT)).toBeNull();
 
     await chat.rerender(props(undefined));
-    await waitFor(() => expect(byTestId(PageObjectId.INPUT)).not.toBeNull());
+    await waitFor(() => expect(byTestId(PageObjectID.INPUT)).not.toBeNull());
     expect(allByRole('textbox', 'Host prompt line')).toHaveLength(0);
   });
 });
@@ -871,7 +871,7 @@ describe.each(REACT_HOSTS)(
     }: {
       theme: string;
       onClick: () => void;
-      onBeforeRender: (instance: ChatInstance) => void;
+      onBeforeRender: (instance: ChatUIInstance) => void;
       onAfterRender: () => void;
     }) {
       return (
@@ -1029,7 +1029,7 @@ describe.each(REACT_HOSTS)('%s inside React.StrictMode', (_name, Host) => {
     expect(onAfterRender).toHaveBeenCalledTimes(1);
     expect(ready.count()).toBe(1);
     expect(backend.requests).toHaveLength(1);
-    expect(allByTestId(PageObjectId.INPUT)).toHaveLength(1);
+    expect(allByTestId(PageObjectID.INPUT)).toHaveLength(1);
   });
 
   it('delivers each event once and shows render-prop content once', async () => {
@@ -1192,7 +1192,7 @@ describe.each(REACT_HOSTS)(
       expect(footer.isConnected).toBe(false);
       expect(footer.textContent).toBe('');
       expect(inputShown()).toBe(false);
-      expect(byTestId(PageObjectId.MAIN_PANEL)).toBeNull();
+      expect(byTestId(PageObjectID.MAIN_PANEL)).toBeNull();
     });
   }
 );

@@ -17,7 +17,7 @@ import type {
 } from '../../types/config/ServiceDeskConfig';
 import type { PersistedHumanAgentState } from '../../types/state/PersistedHumanAgentState';
 import { BusEventType } from '../../types/events/eventBusTypes';
-import type { ChatSDKInstance } from '../../types/instance/ChatSDKInstance';
+import type { ChatInstance } from '../../types/instance/ChatSDKInstance';
 import type { HistoryItem } from '../../types/messaging/History';
 import {
   MessageResponseTypes,
@@ -38,7 +38,7 @@ function textResponse(id: string, text: string): MessageResponse {
 async function echo(
   request: MessageRequest,
   _options: unknown,
-  instance: ChatSDKInstance
+  instance: ChatInstance
 ) {
   const response = {
     ...textResponse(`reply-${request.id}`, 'ok'),
@@ -176,7 +176,7 @@ describe('human agent state (#1732 O5, O6)', () => {
 
 describe('the handle (#1732 O9–O11)', () => {
   it('has the conversation members plus release and destroy; callbacks get neither', async () => {
-    let callbackInstance: ChatSDKInstance;
+    let callbackInstance: ChatInstance;
     const chat = await createChatSDK({
       messaging: {
         customSendMessage: async (request, options, instance) => {

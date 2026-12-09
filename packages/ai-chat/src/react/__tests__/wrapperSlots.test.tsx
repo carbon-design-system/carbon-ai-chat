@@ -29,7 +29,7 @@ import { deepQuerySelector } from '@carbon/ai-chat-components/es/globals/utils/d
 import '../../web-components/cds-aichat-container';
 import { ChatContainer } from '../ChatContainer';
 import { ChatContainerProps } from '../../types/component/ChatContainer';
-import { ChatInstance } from '../../types/instance/ChatInstance';
+import { ChatUIInstance } from '../../types/instance/ChatInstance';
 import {
   MessageInputType,
   MessageRequest,
@@ -82,8 +82,8 @@ function inputFallback(owner: HTMLElement, key: string) {
  * `strict`, the chat renders under `StrictMode`, which replays effects.
  */
 async function boot(props: Partial<ChatContainerProps> = {}, strict = false) {
-  let instance: ChatInstance | null = null;
-  const onBeforeRender = (chat: ChatInstance) => {
+  let instance: ChatUIInstance | null = null;
+  const onBeforeRender = (chat: ChatUIInstance) => {
     instance = chat;
   };
   const Wrapper = strict ? StrictMode : React.Fragment;
@@ -136,7 +136,7 @@ function probe(id: string) {
   return document.querySelector<HTMLElement>(`[data-probe="${id}"]`);
 }
 
-function addFooterMessage(instance: ChatInstance, slotName: string) {
+function addFooterMessage(instance: ChatUIInstance, slotName: string) {
   return act(() =>
     instance.messaging.addMessage({
       id: `with-${slotName}`,
@@ -155,7 +155,7 @@ function addFooterMessage(instance: ChatInstance, slotName: string) {
   );
 }
 
-function sendTaskCard(instance: ChatInstance, id: string) {
+function sendTaskCard(instance: ChatUIInstance, id: string) {
   return sendRequest(instance, {
     id,
     input: {
@@ -174,7 +174,10 @@ function sendTaskCard(instance: ChatInstance, id: string) {
   });
 }
 
-function sendRequest(instance: ChatInstance, request: Partial<MessageRequest>) {
+function sendRequest(
+  instance: ChatUIInstance,
+  request: Partial<MessageRequest>
+) {
   return act(() =>
     instance.send({
       input: { message_type: MessageInputType.TEXT, text: 'hello' },
@@ -304,7 +307,7 @@ describe('React render props through the shared container', () => {
   });
 
   it('renders request footers for history inserted before the chat renders', async () => {
-    let instance: ChatInstance | null = null;
+    let instance: ChatUIInstance | null = null;
     render(
       <ChatContainer
         {...config}
@@ -536,7 +539,7 @@ describe('extension hosts outside React', () => {
   it('keeps the inline fallback until content renders when the renderer arrives late', async () => {
     type InputNodeRenderer = ChatContainerProps['renderUserDefinedInputNode'];
     let setRenderer: (next: InputNodeRenderer) => void;
-    let instance: ChatInstance | null = null;
+    let instance: ChatUIInstance | null = null;
     function LateRenderer() {
       const [renderer, setState] = useState<InputNodeRenderer>();
       setRenderer = (next) => setState(() => next);

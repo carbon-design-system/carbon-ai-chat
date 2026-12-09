@@ -19,8 +19,8 @@ import { page } from 'vitest/browser';
 
 import type {
   ChatCustomElementProps,
-  ChatInstance,
-  PublicConfig,
+  ChatUIInstance,
+  ChatUIConfig,
 } from '../../../aiChatEntry';
 import {
   contractCustomElementChat,
@@ -51,7 +51,7 @@ function installHostStyle() {
 /** A mounted host and the parts of it the input tests reach. */
 export interface InputMount {
   host: InputHost;
-  instance: ChatInstance;
+  instance: ChatUIInstance;
   /** The `cds-aichat-container` that holds the chat's shadow root. */
   container: HTMLElement;
   /** The element the host's slot content goes in. */
@@ -71,7 +71,7 @@ export interface InputMount {
  */
 export async function mountInputHost(
   host: InputHost,
-  config: Partial<PublicConfig> = {}
+  config: Partial<ChatUIConfig> = {}
 ): Promise<InputMount> {
   installHostStyle();
   await page.viewport(1360, 900);

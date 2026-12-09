@@ -28,9 +28,9 @@ vi.hoisted(() => {
 });
 
 import {
-  ChatInstance,
-  PageObjectId,
-  PublicConfig,
+  ChatUIInstance,
+  PageObjectID,
+  ChatUIConfig,
   ViewType,
 } from '../../../aiChatEntry';
 import {
@@ -44,7 +44,7 @@ import {
 } from '../helpers/contract';
 
 /** The two call-to-action fields a host reads. */
-function callToAction(instance: ChatInstance) {
+function callToAction(instance: ChatUIInstance) {
   const state = instance.getState();
   return {
     expanded: state.launcherIsExpanded,
@@ -52,7 +52,7 @@ function callToAction(instance: ChatInstance) {
   };
 }
 
-function withLauncher(launcher: PublicConfig['launcher']) {
+function withLauncher(launcher: ChatUIConfig['launcher']) {
   return contractChat({ messaging: { skipWelcome: true }, launcher });
 }
 
@@ -92,7 +92,7 @@ describe('launcher.mobile on a phone', () => {
       desktop: { title: 'Contract desktop title' },
     });
     await waitFor(() => expect(callToAction(instance).expanded).toBe(true));
-    const text = shownText(getByTestId(PageObjectId.LAUNCHER));
+    const text = shownText(getByTestId(PageObjectID.LAUNCHER));
     expect(text).toContain('Contract mobile title');
     expect(text).not.toContain('Contract desktop title');
   });
@@ -102,7 +102,7 @@ describe('launcher.mobile on a phone', () => {
       mobile: { isOn: true, timeToExpand: 10 },
     });
     await waitFor(() => expect(callToAction(instance).expanded).toBe(true));
-    await click(getByTestId(PageObjectId.LAUNCHER));
+    await click(getByTestId(PageObjectID.LAUNCHER));
     await waitFor(() =>
       expect(instance.getState().viewState.mainWindow).toBe(true)
     );

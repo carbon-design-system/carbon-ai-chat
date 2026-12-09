@@ -15,9 +15,9 @@ import {
   MessageErrorState,
   MessageResponseTypes,
   MessageState,
-  OnErrorData,
-  OnErrorType,
-  PublicConfigMessaging,
+  ChatUIErrorData,
+  ErrorType,
+  ChatUIMessagingConfig,
 } from '../../../aiChatEntry';
 import {
   ContractDriver,
@@ -58,7 +58,7 @@ function errorStateOf(chat: ContractDriver, id: string) {
 // @covers instance.messaging.upsertMessage export.aiChatEntry.MessageState
 describeShared('message timeout', (makeDriver) => {
   /** A driver whose send timers are fake, and a send the backend holds open. */
-  async function timedSend(messaging: Partial<PublicConfigMessaging>) {
+  async function timedSend(messaging: Partial<ChatUIMessagingConfig>) {
     const chat = await makeDriver({ messaging });
     vi.useFakeTimers();
     const started = await startSend(chat, 'hello');
@@ -242,9 +242,9 @@ describeShared('send failure', (makeDriver) => {
 /** Makes a driver whose `onError` records each call. */
 async function driverWithOnError(
   makeDriver: DriverFactory,
-  messaging: Partial<PublicConfigMessaging> = {}
-): Promise<{ chat: ContractDriver; errors: OnErrorData[] }> {
-  const errors: OnErrorData[] = [];
+  messaging: Partial<ChatUIMessagingConfig> = {}
+): Promise<{ chat: ContractDriver; errors: ChatUIErrorData[] }> {
+  const errors: ChatUIErrorData[] = [];
   const chat = await makeDriver({
     onError: (data) => {
       errors.push(data);
@@ -290,7 +290,7 @@ describeShared('onError for messaging failures', (makeDriver) => {
     const { messageID } = await rejectSendWithID(chat, 'backend down');
     expect(errors).toEqual([
       {
-        errorType: OnErrorType.MESSAGE_COMMUNICATION,
+        errorType: ErrorType.MESSAGE_COMMUNICATION,
         message: SEND_ERROR_MESSAGE,
         otherData: 'backend down',
         messageID,
@@ -306,7 +306,7 @@ describeShared('onError for messaging failures', (makeDriver) => {
     );
     expect(errors).toEqual([
       {
-        errorType: OnErrorType.MESSAGE_COMMUNICATION,
+        errorType: ErrorType.MESSAGE_COMMUNICATION,
         message: SEND_ERROR_MESSAGE,
         otherData: 'backend down',
         messageID,
@@ -326,13 +326,13 @@ describeShared('onError for messaging failures', (makeDriver) => {
     expect((second.rejection as Error).message).toBe(fallback);
     expect(errors).toEqual([
       {
-        errorType: OnErrorType.MESSAGE_COMMUNICATION,
+        errorType: ErrorType.MESSAGE_COMMUNICATION,
         message: SEND_ERROR_MESSAGE,
         otherData: fallback,
         messageID: first.messageID,
       },
       {
-        errorType: OnErrorType.MESSAGE_COMMUNICATION,
+        errorType: ErrorType.MESSAGE_COMMUNICATION,
         message: SEND_ERROR_MESSAGE,
         otherData: fallback,
         messageID: second.messageID,
@@ -366,7 +366,7 @@ describeShared('onError for messaging failures', (makeDriver) => {
     await advance(1);
     expect(errors).toEqual([
       {
-        errorType: OnErrorType.MESSAGE_COMMUNICATION,
+        errorType: ErrorType.MESSAGE_COMMUNICATION,
         message: CancellationReason.TIMEOUT,
         otherData: undefined,
         messageID: started.sent.request.id,
@@ -390,7 +390,7 @@ describe('a failed welcome request', () => {
   it('reports MESSAGE_COMMUNICATION, reads error, and still fires chat:ready', async () => {
     const ready = countChatReady();
     const backend = fakeBackend();
-    const errors: OnErrorData[] = [];
+    const errors: ChatUIErrorData[] = [];
     const { instance } = await contractChat({
       openChatByDefault: true,
       onError: (data) => {
@@ -406,7 +406,7 @@ describe('a failed welcome request', () => {
     await waitFor(() => expect(ready.count()).toBe(1));
     expect(errors).toEqual([
       {
-        errorType: OnErrorType.MESSAGE_COMMUNICATION,
+        errorType: ErrorType.MESSAGE_COMMUNICATION,
         message: SEND_ERROR_MESSAGE,
         otherData: 'welcome failed',
         messageID: sent.request.id,
@@ -424,7 +424,7 @@ describe('a failed welcome request', () => {
   it('reports only MESSAGE_COMMUNICATION after a throwing pre:send handler, reads error, and still fires chat:ready', async () => {
     const ready = countChatReady();
     const backend = fakeBackend();
-    const errors: OnErrorData[] = [];
+    const errors: ChatUIErrorData[] = [];
     const { instance } = await contractChat({
       openChatByDefault: true,
       onError: (data) => {
@@ -444,7 +444,7 @@ describe('a failed welcome request', () => {
     await waitFor(() => expect(ready.count()).toBe(1));
     expect(errors).toEqual([
       {
-        errorType: OnErrorType.MESSAGE_COMMUNICATION,
+        errorType: ErrorType.MESSAGE_COMMUNICATION,
         message: SEND_ERROR_MESSAGE,
         otherData: 'welcome handler failed',
       },

@@ -15,9 +15,9 @@
 import { waitFor } from '@testing-library/react';
 
 import { resolvablePromise } from '../../../sdk/utils/resolvablePromise';
-import type { PublicConfig } from '../../../types/config/PublicConfig';
-import type { UploadConfig } from '../../../types/config/UploadConfig';
-import type { ChatInstance } from '../../../types/instance/ChatInstance';
+import type { ChatUIConfig } from '../../../types/config/PublicConfig';
+import type { ChatUIUploadConfig } from '../../../types/config/UploadConfig';
+import type { ChatUIInstance } from '../../../types/instance/ChatInstance';
 import { ViewType } from '../../../types/instance/apiTypes';
 import type {
   MessageRequest,
@@ -54,9 +54,9 @@ const dataFor = (name: string): StructuredData => ({
 });
 
 async function chatWith(
-  upload: UploadConfig,
+  upload: ChatUIUploadConfig,
   sent: MessageRequest[] = [],
-  extra: Partial<PublicConfig> = {}
+  extra: Partial<ChatUIConfig> = {}
 ) {
   const { instance } = await bootChat(
     {
@@ -77,7 +77,8 @@ async function chatWith(
   return instance;
 }
 
-const uploads = (instance: ChatInstance) => instance.state.get().pendingUploads;
+const uploads = (instance: ChatUIInstance) =>
+  instance.state.get().pendingUploads;
 
 describe('messaging.addFile and removeFile (#2351)', () => {
   beforeEach(() => {

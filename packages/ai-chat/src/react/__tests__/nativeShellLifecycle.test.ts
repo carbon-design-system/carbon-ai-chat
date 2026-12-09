@@ -21,7 +21,7 @@ import * as selectedSubscriptions from '../../chat/utils/selectedSubscription';
 import * as styleInjection from '../../chat/utils/styleInjection';
 import { ShellLifecycle } from '../../chat/utils/shellLifecycle';
 import type { WindowOpenState } from '../../chat/services/windowOpenState';
-import type { ChatInstance } from '../../types/instance/ChatInstance';
+import type { ChatUIInstance } from '../../types/instance/ChatInstance';
 import type { ChatContainerProps } from '../../types/component/ChatContainer';
 import {
   createBaseConfig,
@@ -345,7 +345,7 @@ async function boot(
   Wrapper: typeof ChatContainer | typeof ChatCustomElement = ChatContainer,
   props: Partial<ChatContainerProps> = {}
 ) {
-  let instance: ChatInstance;
+  let instance: ChatUIInstance;
   const after = vi.fn();
   const mounted = render(
     React.createElement(Wrapper, {
@@ -688,8 +688,8 @@ it('restores the input registration when an Activity boundary hides and shows th
 
 it('delivers content created while an Activity boundary hides the ChatContainer chat', async () => {
   let setMode: (mode: 'visible' | 'hidden') => void;
-  let instance: ChatInstance;
-  const after = vi.fn((chat: ChatInstance) => {
+  let instance: ChatUIInstance;
+  const after = vi.fn((chat: ChatUIInstance) => {
     instance = chat;
   });
   function Host() {
@@ -749,8 +749,8 @@ it('delivers content created while an Activity boundary hides the ChatContainer 
 
 it('shows error panel content configured while an Activity boundary hides a failed ChatContainer chat', async () => {
   let setMode: (mode: 'visible' | 'hidden') => void;
-  let instance: ChatInstance;
-  const after = vi.fn((chat: ChatInstance) => {
+  let instance: ChatUIInstance;
+  const after = vi.fn((chat: ChatUIInstance) => {
     instance = chat;
   });
   const onError = vi.fn();

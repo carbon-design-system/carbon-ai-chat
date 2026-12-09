@@ -20,11 +20,11 @@ import { html, nothing, render } from 'lit';
 
 import {
   BusEventViewChange,
-  ChatInstance,
+  ChatUIInstance,
   GenericItem,
   MessageRequest,
   MessageResponseTypes,
-  PageObjectId,
+  PageObjectID,
   ViewType,
 } from '../../../aiChatEntry';
 import {
@@ -133,7 +133,7 @@ describe('cds-aichat-custom-element host content', () => {
     await waitFor(() => expect(out.isConnected).toBe(true));
     expect(out.getRootNode()).toBe(element.shadowRoot);
     expect(element.shadowRoot.contains(out)).toBe(true);
-    expect(isShownWithin(out, getByTestId(PageObjectId.MAIN_PANEL))).toBe(true);
+    expect(isShownWithin(out, getByTestId(PageObjectID.MAIN_PANEL))).toBe(true);
   });
 
   it('keeps its writeable elements inside its shadow root', async () => {
@@ -163,8 +163,8 @@ describe('cds-aichat-custom-element host content', () => {
       skipWelcome: true,
       customSendMessage: backend.customSendMessage,
     };
-    let instance: ChatInstance | null = null;
-    const onAfterRender = (handed: ChatInstance) => {
+    let instance: ChatUIInstance | null = null;
+    const onAfterRender = (handed: ChatUIInstance) => {
       instance = handed;
     };
     const root = document.body.appendChild(document.createElement('div'));
@@ -201,7 +201,7 @@ describe('cds-aichat-custom-element host content', () => {
       } as MessageRequest)
     );
     await waitFor(() =>
-      expect(isShownWithin(chip, getByTestId(PageObjectId.MAIN_PANEL))).toBe(
+      expect(isShownWithin(chip, getByTestId(PageObjectID.MAIN_PANEL))).toBe(
         true
       )
     );
@@ -214,14 +214,14 @@ describe('cds-aichat-custom-element host content', () => {
 
     expect(root.textContent).not.toContain('Banner');
     expect(out.isConnected).toBe(true);
-    expect(isShownWithin(out, getByTestId(PageObjectId.MAIN_PANEL))).toBe(true);
+    expect(isShownWithin(out, getByTestId(PageObjectID.MAIN_PANEL))).toBe(true);
     expect(
       Object.values(instance.writeableElements).filter(
         (node) => !node.isConnected
       )
     ).toEqual([]);
     expect(isInFlatTree(instance.writeableElements.footerElement)).toBe(true);
-    expect(isShownWithin(chip, getByTestId(PageObjectId.MAIN_PANEL))).toBe(
+    expect(isShownWithin(chip, getByTestId(PageObjectID.MAIN_PANEL))).toBe(
       true
     );
   });

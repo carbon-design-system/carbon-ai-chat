@@ -12,7 +12,7 @@ import { act, render, waitFor } from '@testing-library/react';
 import {
   ChatContainer,
   ViewType,
-  type ChatInstance,
+  type ChatUIInstance,
 } from '../../../aiChatEntry';
 import {
   changeView,
@@ -83,7 +83,7 @@ describe('public host window lifecycle', () => {
   it('keeps host focus when a host Suspense boundary hides and then reveals the open chat, and moves focus on a reopen after it', async () => {
     const sibling = deferred<{ default: React.ComponentType }>();
     const Sibling = React.lazy(() => sibling.promise);
-    let instance: ChatInstance | undefined;
+    let instance: ChatUIInstance | undefined;
     let after = 0;
     function Page({ suspended }: { suspended: boolean }) {
       return (
@@ -91,7 +91,7 @@ describe('public host window lifecycle', () => {
           <ChatContainer
             openChatByDefault
             messaging={{ skipWelcome: true }}
-            onBeforeRender={(handed: ChatInstance) => {
+            onBeforeRender={(handed: ChatUIInstance) => {
               instance = handed;
             }}
             onAfterRender={() => {

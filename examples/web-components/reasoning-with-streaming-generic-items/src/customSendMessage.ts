@@ -8,7 +8,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   CustomSendMessageOptions,
   GenericItem,
   MessageRequest,
@@ -92,7 +92,7 @@ function cloneSteps(steps: ReasoningStep[]): ReasoningStep[] {
 }
 
 function createShellMessage(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   responseID: string,
   messageOptions: MessageResponseOptions
 ) {
@@ -108,7 +108,7 @@ function createShellMessage(
 }
 
 function pushMessageOptions(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   responseID: string,
   messageOptions: MessageResponseOptions
 ) {
@@ -124,7 +124,7 @@ function pushMessageOptions(
 }
 
 async function streamFinalText(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   responseID: string,
   text: string,
   finalMessageOptions: MessageResponseOptions,
@@ -179,7 +179,7 @@ async function streamFinalText(
   }
 }
 
-async function runScenario(instance: ChatInstance, signal?: AbortSignal) {
+async function runScenario(instance: ChatUIInstance, signal?: AbortSignal) {
   const responseID = crypto.randomUUID();
   const steps: ReasoningStep[] = [];
 
@@ -245,7 +245,7 @@ async function runScenario(instance: ChatInstance, signal?: AbortSignal) {
   );
 }
 
-function sendWelcome(instance: ChatInstance) {
+function sendWelcome(instance: ChatUIInstance) {
   instance.messaging.addMessage({
     output: {
       generic: [
@@ -261,7 +261,7 @@ function sendWelcome(instance: ChatInstance) {
 async function customSendMessage(
   request: MessageRequest,
   requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   const trimmed = request.input.text?.trim() ?? '';
   if (!trimmed) {

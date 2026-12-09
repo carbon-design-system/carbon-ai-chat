@@ -9,15 +9,15 @@
 
 import type { ChatSDKConfig } from '../config/ChatSDKConfig';
 import type { ErrorData } from '../config/ChatSDKErrorData';
-import type { OnErrorData } from '../config/ErrorConfig';
+import type { ChatUIErrorData } from '../config/ErrorConfig';
 import type { HomeScreenConfig } from '../config/HomeScreenConfig';
 import type { LanguagePack } from '../config/LanguagePack';
-import type { LifecycleConfig } from '../config/LifecycleConfig';
+import type { ChatUILifecycleConfig } from '../config/LifecycleConfig';
 import type { PersistedStateConfig } from '../config/PersistedStateConfig';
-import type { PublicConfigMessaging } from '../config/PublicConfigMessaging';
-import type { ServiceDeskPublicConfig } from '../config/ServiceDeskConfig';
-import type { UploadConfig } from '../config/UploadConfig';
-import type { ChatInstance } from '../instance/ChatInstance';
+import type { ChatUIMessagingConfig } from '../config/PublicConfigMessaging';
+import type { ServiceDeskConfig } from '../config/ServiceDeskConfig';
+import type { ChatUIUploadConfig } from '../config/UploadConfig';
+import type { ChatUIInstance } from '../instance/ChatInstance';
 import type { ConversationStatus } from '../instance/PublicChatState';
 import type { DeepPartial } from '../utilities/DeepPartial';
 import type { AppStateMessages } from './ChatMessagesState';
@@ -32,19 +32,19 @@ import type { PersistedState } from './PersistedState';
  * which only the SDK sets. `conversationConfig.fixture.ts` checks it. Internal.
  */
 interface ConversationConfig extends Omit<
-  ChatSDKConfig<ChatInstance>,
+  ChatSDKConfig<ChatUIInstance>,
   'messaging' | 'serviceDesk'
 > {
-  onError?: (data: OnErrorData) => void;
-  messaging?: PublicConfigMessaging;
-  serviceDesk?: ServiceDeskPublicConfig;
+  onError?: (data: ChatUIErrorData) => void;
+  messaging?: ChatUIMessagingConfig;
+  serviceDesk?: ServiceDeskConfig;
   locale?: string;
   strings?: DeepPartial<LanguagePack>;
   assistantName?: string;
-  upload?: UploadConfig;
+  upload?: ChatUIUploadConfig;
   homescreen?: HomeScreenConfig;
   persistedState?: PersistedStateConfig;
-  lifecycle?: LifecycleConfig;
+  lifecycle?: ChatUILifecycleConfig;
 
   /** The input flags the conversation's selectors read. */
   input?: {

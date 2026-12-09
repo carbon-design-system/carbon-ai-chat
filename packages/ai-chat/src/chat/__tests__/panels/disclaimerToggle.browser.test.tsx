@@ -9,12 +9,12 @@
 
 import { waitFor } from '@testing-library/react';
 
-import { PageObjectId } from '../../../testing/PageObjectId';
+import { PageObjectID } from '../../../testing/PageObjectId';
 import { byTestId, contractSetup, shownText } from '../helpers/contract';
 import { isVisible, mountPanelHost } from '../helpers/browserPanels';
 
 function disclaimerShown(): boolean {
-  return isVisible(byTestId(PageObjectId.DISCLAIMER_PANEL));
+  return isVisible(byTestId(PageObjectID.DISCLAIMER_PANEL));
 }
 
 describe('disclaimer', () => {
@@ -26,7 +26,7 @@ describe('disclaimer', () => {
       header: { title: 'With Disclaimer' },
     });
     await waitFor(() => expect(disclaimerShown()).toBe(true));
-    expect(shownText(byTestId(PageObjectId.DISCLAIMER_PANEL))).toContain(
+    expect(shownText(byTestId(PageObjectID.DISCLAIMER_PANEL))).toContain(
       'Test disclaimer message'
     );
 
@@ -35,11 +35,11 @@ describe('disclaimer', () => {
       header: { title: 'No Disclaimer' },
     });
     await waitFor(() =>
-      expect(isVisible(byTestId(PageObjectId.MAIN_PANEL))).toBe(true)
+      expect(isVisible(byTestId(PageObjectID.MAIN_PANEL))).toBe(true)
     );
     expect(disclaimerShown()).toBe(false);
     expect(
-      shownText(byTestId(PageObjectId.CHAT_WIDGET) ?? document.body)
+      shownText(byTestId(PageObjectID.CHAT_WIDGET) ?? document.body)
     ).not.toContain('This should not be shown');
 
     await host.update({
@@ -47,7 +47,7 @@ describe('disclaimer', () => {
       header: { title: 'Disclaimer Enabled Again' },
     });
     await waitFor(() => expect(disclaimerShown()).toBe(true));
-    expect(shownText(byTestId(PageObjectId.DISCLAIMER_PANEL))).toContain(
+    expect(shownText(byTestId(PageObjectID.DISCLAIMER_PANEL))).toContain(
       'Disclaimer is back!'
     );
     await host.unmount();

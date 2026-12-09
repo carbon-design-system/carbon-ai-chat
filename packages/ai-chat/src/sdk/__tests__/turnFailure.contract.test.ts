@@ -7,7 +7,7 @@
  *  @license
  */
 
-import type { ErrorData, ChatSDKHandlers } from '../index';
+import type { ErrorData, EventBusSubscriptions } from '../index';
 import {
   CancellationReason,
   MessageState,
@@ -58,7 +58,7 @@ describe('SDK public turn failure recovery', () => {
     const signals: AbortSignal[] = [];
     await withSDK(
       async (sdk) => {
-        const rename: ChatSDKHandlers = {
+        const rename: EventBusSubscriptions = {
           type: BusEventType.PRE_SEND,
           handler: (event: BusEventPreSend): void => {
             if (event.data.input.text === 'Fail this running request') {

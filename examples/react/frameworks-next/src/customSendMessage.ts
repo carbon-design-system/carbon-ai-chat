@@ -25,7 +25,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   CustomSendMessageOptions,
   MessageRequest,
   MessageResponseTypes,
@@ -38,7 +38,7 @@ Send any message to receive an echo response from the mock backend. The chat its
 async function customSendMessage(
   request: MessageRequest,
   _requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   // Carbon AI Chat issues an empty-string request on first load so the host can post a welcome message before the user types.
   if (request.input.text === '') {

@@ -21,8 +21,8 @@ import { act, render } from '@testing-library/react';
 
 import '../cds-aichat-container';
 import { ChatCustomElement } from '../../react/ChatCustomElement';
-import type { ChatInstance } from '../../types/instance/ChatInstance';
-import type { PublicConfig } from '../../types/config/PublicConfig';
+import type { ChatUIInstance } from '../../types/instance/ChatInstance';
+import type { ChatUIConfig } from '../../types/config/PublicConfig';
 import type {
   RenderCustomMessageFooterState,
   RenderCustomRequestFooterState,
@@ -45,7 +45,7 @@ import { untilCalled, untilDom } from '../../chat/__tests__/helpers/waits';
 const REQUEST_FOOTER_SLOT = 'div[slot^="request-footer-"]';
 const FILLED = '.footer-content';
 
-const config = (): PublicConfig => ({
+const config = (): ChatUIConfig => ({
   ...createBaseConfig(),
   openChatByDefault: true,
   homescreen: { isOn: false },
@@ -78,12 +78,12 @@ function footerContent(text: string): HTMLElement {
 }
 
 interface Host {
-  instance: ChatInstance;
+  instance: ChatUIInstance;
 }
 
 /** The demo's default React host: a `ChatCustomElement` with both footers. */
 async function bootReact(): Promise<Host> {
-  let instance: ChatInstance;
+  let instance: ChatUIInstance;
   const after = vi.fn();
   render(
     <ChatCustomElement
@@ -107,13 +107,13 @@ async function bootReact(): Promise<Host> {
 
 /** The demo's web-component host: a float `cds-aichat-container`. */
 async function bootElement(): Promise<Host> {
-  let instance: ChatInstance;
+  let instance: ChatUIInstance;
   const ready = vi.fn();
   const requestFooters = new Map<string, HTMLElement>();
   const messageFooters = new Map<string, HTMLElement>();
   const element = document.createElement('cds-aichat-container');
   element.config = config();
-  element.onBeforeRender = (chat: ChatInstance) => {
+  element.onBeforeRender = (chat: ChatUIInstance) => {
     instance = chat;
   };
   element.onAfterRender = ready;
@@ -153,7 +153,7 @@ async function untilFooterCount(count: number) {
   );
 }
 
-async function insertHistory(instance: ChatInstance) {
+async function insertHistory(instance: ChatUIInstance) {
   const now = new Date().toISOString();
   const request: MessageRequest = {
     id: 'history-request-1',

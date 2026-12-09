@@ -36,7 +36,7 @@ export enum ViewType {
    * The launcher view is used to open the main window.
    *
    * @deprecated Removed in 2.0.0, with the built-in launcher. To close the main window, call
-   * {@link ChatInstance.changeView} with `{ mainWindow: false }`.
+   * {@link ChatUIInstance.changeView} with `{ mainWindow: false }`.
    */
   LAUNCHER = 'launcher',
 
@@ -81,8 +81,8 @@ export enum PanelType {
 }
 
 export type PanelConfigOptionsByType = {
-  [PanelType.DEFAULT]: DefaultCustomPanelConfigOptions;
-  [PanelType.WORKSPACE]: WorkspaceCustomPanelConfigOptions;
+  [PanelType.DEFAULT]: DefaultCustomPanelOpenOptions;
+  [PanelType.WORKSPACE]: WorkspaceCustomPanelOpenOptions;
 };
 
 /**
@@ -90,7 +90,7 @@ export type PanelConfigOptionsByType = {
  *
  * @category Instance
  */
-export interface CustomPanels {
+export interface ChatUIInstanceCustomPanels {
   /**
    * Gets a custom panel instance.
    */
@@ -138,7 +138,7 @@ export interface CustomPanelInstance {
  *
  * @category Instance
  *
- * @deprecated Use {@link DefaultCustomPanelConfigOptions} for default panels.
+ * @deprecated Use {@link DefaultCustomPanelOpenOptions} for default panels.
  *
  */
 export interface CustomPanelConfigOptions {
@@ -153,7 +153,7 @@ export interface CustomPanelConfigOptions {
   /**
    * Indicates if the close/minimize button in the custom panel should be hidden.
    *
-   * @deprecated Use {@link DefaultCustomPanelConfigOptions} for default panels.
+   * @deprecated Use {@link DefaultCustomPanelOpenOptions} for default panels.
    */
   hideCloseButton?: boolean;
 
@@ -163,7 +163,7 @@ export interface CustomPanelConfigOptions {
    * it to true when you need a chrome-free experience (for example, when the panel content provides its own close
    * controls or you want the panel to cover the chat header without animating the header into view).
    *
-   * @deprecated Use {@link DefaultCustomPanelConfigOptions} for default panels.
+   * @deprecated Use {@link DefaultCustomPanelOpenOptions} for default panels.
    */
   hidePanelHeader?: boolean;
 
@@ -180,7 +180,7 @@ export interface CustomPanelConfigOptions {
    * if you plan to intercept the event and manage closing yourself. The callback still fires even when the default
    * action is disabled.
    *
-   * @deprecated Use {@link DefaultCustomPanelConfigOptions} for default panels.
+   * @deprecated Use {@link DefaultCustomPanelOpenOptions} for default panels.
    */
   onClickClose?: () => void;
 
@@ -188,7 +188,7 @@ export interface CustomPanelConfigOptions {
    * Called when the restart button in the header is clicked. Use this to trigger a conversation reset or your own
    * telemetry when the restart control is surfaced.
    *
-   * @deprecated Use {@link DefaultCustomPanelConfigOptions} for default panels.
+   * @deprecated Use {@link DefaultCustomPanelOpenOptions} for default panels.
    */
   onClickRestart?: () => void;
 
@@ -196,7 +196,7 @@ export interface CustomPanelConfigOptions {
    * Called after the header's back button is clicked. The panel automatically closes before this callback is invoked,
    * so you can safely run follow-up logic or analytics once the panel has been dismissed.
    *
-   * @deprecated Use {@link DefaultCustomPanelConfigOptions} for default panels.
+   * @deprecated Use {@link DefaultCustomPanelOpenOptions} for default panels.
    */
   onClickBack?: () => void;
 
@@ -211,7 +211,7 @@ export interface CustomPanelConfigOptions {
    * to true when you want to keep the experience open or handle closing asynchronously; you'll need to perform the
    * desired close work inside {@link onClickClose}.
    *
-   * @deprecated Use {@link DefaultCustomPanelConfigOptions} for default panels.
+   * @deprecated Use {@link DefaultCustomPanelOpenOptions} for default panels.
    */
   disableDefaultCloseAction?: boolean;
 }
@@ -224,7 +224,7 @@ export interface CustomPanelConfigOptions {
  *
  * @category Instance
  */
-export interface DefaultCustomPanelConfigOptions {
+export interface DefaultCustomPanelOpenOptions {
   /**
    * The panel title displayed in the custom panel header. When a back button is visible the inherited header remains
    * on screen above the panel so this title acts like a breadcrumb; when the back button is hidden, the header fills
@@ -289,7 +289,7 @@ export interface DefaultCustomPanelConfigOptions {
  * @category Instance
  * @category SDK
  */
-export interface WorkspaceCustomPanelConfigOptions {
+export interface WorkspaceCustomPanelOpenOptions {
   /**
    * The title of the workspace. Used for accessibility announcements.
    */
@@ -319,5 +319,5 @@ export interface WorkspaceCustomPanelConfigOptions {
  */
 export type CustomPanelOpenOptions =
   | CustomPanelConfigOptions
-  | DefaultCustomPanelConfigOptions
-  | WorkspaceCustomPanelConfigOptions;
+  | DefaultCustomPanelOpenOptions
+  | WorkspaceCustomPanelOpenOptions;

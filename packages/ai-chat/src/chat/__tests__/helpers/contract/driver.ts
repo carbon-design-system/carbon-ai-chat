@@ -18,26 +18,26 @@
 import { act } from '@testing-library/react';
 
 import {
-  ChatInstance,
-  ChatInstanceMessaging,
-  ChatInstanceServiceDeskActions,
+  ChatUIInstance,
+  ChatUIInstanceMessaging,
+  ChatInstanceServiceDesk,
   ConversationStatus,
-  EventHandlers,
+  EventBus,
   Message,
   MessageRequest,
-  PublicConfig,
+  ChatUIConfig,
   SendOptions,
 } from '../../../../aiChatEntry';
 import { FakeBackend, SentRequest, fakeBackend } from './backend';
 import { contractChat, contractSetup } from './mount';
 
-export interface ContractDriver extends EventHandlers {
+export interface ContractDriver extends EventBus {
   /** Names the driver in test titles. */
   readonly name: string;
   /** The host's `customSendMessage`. */
   readonly backend: FakeBackend;
-  readonly messaging: ChatInstanceMessaging;
-  readonly serviceDesk: ChatInstanceServiceDeskActions;
+  readonly messaging: ChatUIInstanceMessaging;
+  readonly serviceDesk: ChatInstanceServiceDesk;
   /** Sends a message as the user, the way the entry's own send does. */
   send(message: MessageRequest | string, options?: SendOptions): Promise<void>;
   /** The conversation's messages, oldest first. */
@@ -48,7 +48,7 @@ export interface ContractDriver extends EventHandlers {
 
 /** Makes a driver for one test, from the config the scenario needs. */
 export type DriverFactory = (
-  config?: Partial<PublicConfig>
+  config?: Partial<ChatUIConfig>
 ) => Promise<ContractDriver>;
 
 /**
@@ -105,7 +105,7 @@ export type Sender = Pick<ContractDriver, 'send' | 'backend'>;
  * fake backend the test passed in as `customSendMessage`.
  */
 export function instanceSender(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   backend: FakeBackend
 ): Sender {
   return {

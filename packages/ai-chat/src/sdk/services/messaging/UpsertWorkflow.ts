@@ -30,7 +30,7 @@ import {
   LocalMessageItem,
   MessageErrorState,
 } from '../../../types/messaging/LocalMessageItem';
-import { OnErrorType } from '../../../types/config/ErrorConfig';
+import { ErrorType } from '../../../types/config/ErrorConfig';
 import isEqual from 'lodash-es/isEqual.js';
 import cloneDeep from 'lodash-es/cloneDeep.js';
 import type { UpsertStamp } from './incomingWriteTypes';
@@ -324,7 +324,7 @@ class UpsertWorkflow {
 
   /**
    * Drops every entry from every collection. Called from `restartConversation` and
-   * from {@link ChatInstance.destroySession} so a reset chat does not carry stale state
+   * from {@link ChatUIInstance.destroySession} so a reset chat does not carry stale state
    * into a fresh session, and from shutdown with its own abort reason.
    */
   clearAll(reason: string = CancellationReason.CONVERSATION_RESTARTED) {
@@ -1095,7 +1095,7 @@ class UpsertWorkflow {
       }
       const responseType = localItem.item.response_type;
       this.serviceManager.actions.errorOccurred({
-        errorType: OnErrorType.RENDER,
+        errorType: ErrorType.RENDER,
         message: this.serviceManager.intl.formatMessage(
           { id: 'errors_upsertItemCannotDraw' },
           {

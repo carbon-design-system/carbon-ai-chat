@@ -48,7 +48,7 @@ import {
   StreamChunk,
 } from '../../../types/messaging/Messages';
 import { DeepPartial } from '../../../types/utilities/DeepPartial';
-import { OnErrorType } from '../../../types/config/ErrorConfig';
+import { ErrorType } from '../../../types/config/ErrorConfig';
 import type { ServiceManager } from '../ServiceManager';
 
 interface RequestChunkErrors {
@@ -437,7 +437,7 @@ class ChunkWorkflow {
       requestID ??
       (responseID && messageCoordinator.responseRequestID(responseID));
     const chunkError = {
-      errorType: OnErrorType.MESSAGE_COMMUNICATION,
+      errorType: ErrorType.MESSAGE_COMMUNICATION,
       message: 'The chat could not process a streamed response.',
       otherData: error,
       ...(ownerID && { messageID: ownerID }),

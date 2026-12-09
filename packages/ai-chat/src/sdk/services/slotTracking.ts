@@ -14,7 +14,7 @@ import {
   type BusEventCustomRequestFooterSlot,
   type BusEventUserDefinedResponse,
 } from '../../types/events/eventBusTypes';
-import type { TypeAndHandler } from '../../types/instance/EventHandlers';
+import type { EventBusSubscription } from '../../types/instance/EventHandlers';
 import type { MessageState } from '../../types/config/MessagingConfig';
 import type {
   GenericItem,
@@ -123,7 +123,7 @@ function attachSlotTracking(serviceManager: ServiceManager): SlotStores {
   const gates = new Set<() => boolean>();
   requestFooterGates.set(serviceManager, gates);
 
-  const handlers: TypeAndHandler[] = [
+  const handlers: EventBusSubscription[] = [
     {
       type: BusEventType.USER_DEFINED_RESPONSE,
       handler: ({ data }: BusEventUserDefinedResponse) => {

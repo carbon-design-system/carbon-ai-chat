@@ -12,7 +12,7 @@ import {
   BusEventType,
   MessageResponseTypes,
   type BusEventChunkUserDefinedResponse,
-  type PublicChatState,
+  type ChatUIState,
 } from '../../../aiChatEntry';
 import {
   addChunk,
@@ -24,7 +24,7 @@ import {
   textItem,
 } from '../helpers/contract';
 
-function responseIn(state: PublicChatState, id: string) {
+function responseIn(state: ChatUIState, id: string) {
   const message = state.messages.find((value) => value.id === id);
   if (!message || !('output' in message)) {
     throw new Error(`Expected public response ${id}`);
@@ -32,7 +32,7 @@ function responseIn(state: PublicChatState, id: string) {
   return message;
 }
 
-function entryIn(state: PublicChatState, streamID: string) {
+function entryIn(state: ChatUIState, streamID: string) {
   const entry = state.messageItems.find(
     ({ id }) => id === `shared-legacy:s:${streamID}`
   );
@@ -47,7 +47,7 @@ describe('public legacy chunk snapshot ownership', () => {
 
   it('captures the unread snapshot before a real mutable chunk callback changes its payload', async () => {
     const mount = await contractChat({ messaging: { skipWelcome: true } });
-    let retained: PublicChatState;
+    let retained: ChatUIState;
     const handler = {
       type: BusEventType.CHUNK_USER_DEFINED_RESPONSE as const,
       handler: (event: BusEventChunkUserDefinedResponse): void => {

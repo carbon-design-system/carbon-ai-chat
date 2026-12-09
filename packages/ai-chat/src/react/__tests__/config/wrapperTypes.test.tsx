@@ -24,7 +24,7 @@ import {
   ChatCustomElementProps,
 } from '../../ChatCustomElement';
 import { ChatContainerProps } from '../../../types/component/ChatContainer';
-import { ChatInstance } from '../../../types/instance/ChatInstance';
+import { ChatUIInstance } from '../../../types/instance/ChatInstance';
 
 type Equals<A, B> =
   (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2
@@ -34,7 +34,7 @@ type AssertTrue<T extends true> = T;
 
 type ContainerProps = Parameters<typeof ChatContainer>[0];
 type CustomElementProps = Parameters<typeof ChatCustomElement>[0];
-type Lifecycle = (instance: ChatInstance) => Promise<void> | void;
+type Lifecycle = (instance: ChatUIInstance) => Promise<void> | void;
 
 type _ContainerSignature = AssertTrue<
   Equals<
@@ -75,7 +75,7 @@ type _ClickTargetsDiv = AssertTrue<
 function hostCallSites() {
   const onDivClick = (event: MouseEvent<HTMLDivElement>) => event.currentTarget;
   const onHostClick = (event: MouseEvent<HTMLElement>) => event.currentTarget;
-  const lifecycle = async (instance: ChatInstance) => {
+  const lifecycle = async (instance: ChatUIInstance) => {
     await instance.messaging.clearConversation();
   };
 

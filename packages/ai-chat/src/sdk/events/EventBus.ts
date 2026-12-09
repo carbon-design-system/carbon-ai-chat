@@ -27,10 +27,10 @@ import {
   ResolvablePromise,
   resolvablePromise,
 } from '../utils/resolvablePromise';
-import { ChatInstance } from '../../types/instance/ChatInstance';
+import { ChatUIInstance } from '../../types/instance/ChatInstance';
 import {
   EventBusHandler,
-  TypeAndHandler,
+  EventBusSubscription,
 } from '../../types/instance/EventHandlers';
 
 const HANDLER_NOT_FUNCTION = 'The event handler is not a function.';
@@ -94,7 +94,7 @@ class ChatEventBus {
    */
   async fire<T extends BusEvent>(
     busEvent: T,
-    instance: ChatInstance,
+    instance: ChatUIInstance,
     isCurrent?: () => boolean
   ) {
     logEvent('Before fire', busEvent);
@@ -178,7 +178,7 @@ class ChatEventBus {
    */
   private async runHandlers<T extends BusEvent>(
     busEvent: T,
-    instance: ChatInstance
+    instance: ChatUIInstance
   ) {
     const { type } = busEvent;
     const handlersForType = this.handlersByType.get(type);
@@ -205,7 +205,7 @@ class ChatEventBus {
    * @param busEvent A single event.
    * @param instance The current instance of the Carbon AI Chat that is passed to the event handlers
    */
-  fireSync<T extends BusEvent>(busEvent: T, instance: ChatInstance) {
+  fireSync<T extends BusEvent>(busEvent: T, instance: ChatUIInstance) {
     logEvent('Before fire', busEvent);
 
     const { type } = busEvent;
@@ -258,7 +258,7 @@ class ChatEventBus {
    * @param handlers The handler or handlers along with the event type to start listening for events.
    * @returns The instance for method chaining.
    */
-  on(handlers: TypeAndHandler | TypeAndHandler[]) {
+  on(handlers: EventBusSubscription | EventBusSubscription[]) {
     const data = asArray(handlers);
     data.forEach(({ type, handler }) => {
       if (!type) {
@@ -286,8 +286,8 @@ class ChatEventBus {
    * @param handlers The handler or handlers along with the event type to stop listening for events.
    * @returns The instance for method chaining.
    */
-  off(handlers: TypeAndHandler | TypeAndHandler[]) {
-    const data: TypeAndHandler[] = asArray(handlers);
+  off(handlers: EventBusSubscription | EventBusSubscription[]) {
+    const data: EventBusSubscription[] = asArray(handlers);
     data.forEach(({ type, handler }) => {
       const handlersForType = this.handlersByType.get(type);
       if (handlersForType) {
@@ -319,11 +319,11 @@ class ChatEventBus {
    * @param handlers The handler or handlers along with the event type to start listening for an event.
    * @returns The instance for method chaining.
    */
-  once(handlers: TypeAndHandler | TypeAndHandler[]) {
+  once(handlers: EventBusSubscription | EventBusSubscription[]) {
     const data = asArray(handlers);
     data.forEach(({ type, handler }) => {
       if (typeof handler === 'function') {
-        const onceHandler = (event: BusEvent, instance: ChatInstance) => {
+        const onceHandler = (event: BusEvent, instance: ChatUIInstance) => {
           this.off({ type, handler: onceHandler });
           return handler(event, instance);
         };

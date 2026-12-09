@@ -19,7 +19,7 @@ import {
 } from '../../types/events/eventBusTypes';
 import { SendOptions } from '../../types/instance/ChatInstance';
 import { MessageRequest } from '../../types/messaging/Messages';
-import { OnErrorType } from '../../types/config/ErrorConfig';
+import { ErrorType } from '../../types/config/ErrorConfig';
 import type { ServiceManager } from './ServiceManager';
 
 /**
@@ -131,7 +131,7 @@ class HydrationService {
             this.hydrationFailure = { error };
             this.serviceManager.actions.conversationErrorOccurred(
               {
-                errorType: OnErrorType.HYDRATION,
+                errorType: ErrorType.HYDRATION,
                 message: 'An error occurred hydrating the conversation',
                 otherData: error,
               },

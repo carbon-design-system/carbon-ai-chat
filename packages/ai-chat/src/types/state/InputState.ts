@@ -29,7 +29,7 @@ export enum PendingUploadStatus {
 
 /**
  * State for a single file that is being (or has been) uploaded via
- * {@link UploadConfig.onFileUpload}. The chat widget tracks one of these per
+ * {@link ChatUIUploadConfig.onFileUpload}. The chat widget tracks one of these per
  * in-flight or completed upload and uses them to build the
  * `pendingStructuredData` attached to the outgoing message.
  *
@@ -144,14 +144,14 @@ interface InputSlice extends FileUploadCapabilities {
 
   /**
    * Structured data set directly by the host page via
-   * {@link ChatInstanceInput.updateStructuredData}.  This is the "manual" portion of
+   * {@link ChatUIInstanceInput.updateStructuredData}.  This is the "manual" portion of
    * `pendingStructuredData` and is kept separate so that upload contributions can be
    * merged on top without overwriting host-page data.
    */
   manualStructuredData?: StructuredData;
 
   /**
-   * In-flight and completed file uploads initiated via {@link UploadConfig.onFileUpload}.
+   * In-flight and completed file uploads initiated via {@link ChatUIUploadConfig.onFileUpload}.
    * Each entry tracks the lifecycle of one file.  The widget rebuilds
    * `pendingStructuredData` whenever this array changes.
    */

@@ -4,20 +4,20 @@ title: Launcher
 
 ## Overview
 
-The launcher is the corner button that welcomes users and opens the chat. Configure it through the {@link PublicConfig.launcher | launcher config}, supply your own button in its place, or leave it out of the layout entirely.
+The launcher is the corner button that welcomes users and opens the chat. Configure it through the {@link ChatUIConfig.launcher | launcher config}, supply your own button in its place, or leave it out of the layout entirely.
 
-The launcher is optional. Turn it off with `launcher.isOn: false` and open the chat directly with {@link PublicConfig.openChatByDefault | openChatByDefault} — the common setup for embedded layouts with no launcher.
+The launcher is optional. Turn it off with `launcher.isOn: false` and open the chat directly with {@link ChatUIConfig.openChatByDefault | openChatByDefault} — the common setup for embedded layouts with no launcher.
 
-> **Deprecated:** The built-in launcher and its {@link PublicConfig.launcher | launcher config}, including `showUnreadIndicator`, `mobile`, `desktop`, and `avatarUrlOverride`, are deprecated, and 2.0.0 removes them. On 1.x they work as before. Set `launcher.isOn` to `false` and use your own launcher instead: render the `cds-aichat-launcher` component or your own button. Open the chat with `instance.changeView(ViewType.MAIN_WINDOW)` and close it with `instance.changeView({ mainWindow: false })`. The component's `show-unread-indicator` and `launcher-avatar-url` attributes cover the unread dot and the icon.
+> **Deprecated:** The built-in launcher and its {@link ChatUIConfig.launcher | launcher config}, including `showUnreadIndicator`, `mobile`, `desktop`, and `avatarUrlOverride`, are deprecated, and 2.0.0 removes them. On 1.x they work as before. Set `launcher.isOn` to `false` and use your own launcher instead: render the `cds-aichat-launcher` component or your own button. Open the chat with `instance.changeView(ViewType.MAIN_WINDOW)` and close it with `instance.changeView({ mainWindow: false })`. The component's `show-unread-indicator` and `launcher-avatar-url` attributes cover the unread dot and the icon.
 
 ## Configure the launcher
 
-Pass a {@link LauncherConfig | launcher config} on the {@link PublicConfig.launcher | launcher} property. From there you can toggle the launcher's visibility with {@link LauncherConfig.isOn | isOn}, force the unread dot to appear with {@link LauncherConfig.showUnreadIndicator | showUnreadIndicator}, and override the launcher icon separately for each device through {@link LauncherConfig.desktop | desktop} and {@link LauncherConfig.mobile | mobile}.
+Pass a {@link LauncherConfig | launcher config} on the {@link ChatUIConfig.launcher | launcher} property. From there you can toggle the launcher's visibility with {@link LauncherConfig.isOn | isOn}, force the unread dot to appear with {@link LauncherConfig.showUnreadIndicator | showUnreadIndicator}, and override the launcher icon separately for each device through {@link LauncherConfig.desktop | desktop} and {@link LauncherConfig.mobile | mobile}.
 
 ```ts
-import type { PublicConfig } from '@carbon/ai-chat';
+import type { ChatUIConfig } from '@carbon/ai-chat';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   launcher: {
     isOn: true,
     showUnreadIndicator: true,

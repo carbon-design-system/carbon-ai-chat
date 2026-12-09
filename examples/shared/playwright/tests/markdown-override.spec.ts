@@ -17,7 +17,7 @@
  * toggles by keyboard. A fixme records checklist state leaking across replies.
  */
 
-import { PageObjectId } from '@carbon/ai-chat/server';
+import { PageObjectID } from '@carbon/ai-chat/server';
 import { expect, openExample, test, waitForChatReady } from '../helpers';
 
 test.beforeEach(async ({ page }) => {
@@ -31,18 +31,18 @@ test.beforeEach(async ({ page }) => {
     })
   );
   await openExample(page);
-  await waitForChatReady(page, PageObjectId.INPUT);
+  await waitForChatReady(page, PageObjectID.INPUT);
 });
 
 test('mounts with a usable prompt', async ({ page }) => {
-  await expect(page.getByTestId(PageObjectId.CHAT_WIDGET)).toBeVisible();
-  await expect(page.getByTestId(PageObjectId.INPUT)).toBeEditable();
+  await expect(page.getByTestId(PageObjectID.CHAT_WIDGET)).toBeVisible();
+  await expect(page.getByTestId(PageObjectID.INPUT)).toBeEditable();
 });
 
 test('keeps custom tables, transformed links, and actionable checkboxes', async ({
   page,
 }) => {
-  const panel = page.getByTestId(PageObjectId.MAIN_PANEL);
+  const panel = page.getByTestId(PageObjectID.MAIN_PANEL);
   const download = page.getByRole('button', {
     name: 'Download table data',
     exact: true,
@@ -74,7 +74,7 @@ test('keeps custom tables, transformed links, and actionable checkboxes', async 
   await checkbox.focus();
   await checkbox.press('Space');
   await expect(checkbox).toBeChecked();
-  await page.getByTestId(PageObjectId.INPUT).fill('another markdown request');
+  await page.getByTestId(PageObjectID.INPUT).fill('another markdown request');
   await page.getByRole('button', { name: /send/i }).click();
   await expect(page.getByRole('table')).toHaveCount(4);
   await expect(download).toHaveCount(0);
@@ -96,7 +96,7 @@ test.fixme('keeps checklist state per message across a new reply', async ({
   await reviewItem(false).focus();
   await reviewItem(false).press('Space');
   await expect(reviewItem(true)).toHaveCount(1);
-  await page.getByTestId(PageObjectId.INPUT).fill('another markdown request');
+  await page.getByTestId(PageObjectID.INPUT).fill('another markdown request');
   await page.getByRole('button', { name: /send/i }).click();
   await expect(page.getByRole('table')).toHaveCount(4);
   await expect(reviewItem(true)).toHaveCount(1);

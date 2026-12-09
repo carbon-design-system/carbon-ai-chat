@@ -24,11 +24,11 @@ import { ChatContainer } from '../../react/ChatContainer';
 
 import { getDeepActiveElement } from '../utils/domUtils';
 
-import type { ChatInstance } from '../../types/instance/ChatInstance';
+import type { ChatUIInstance } from '../../types/instance/ChatInstance';
 
 import type { ChatContainerProps } from '../../types/component/ChatContainer';
 
-import { OnErrorType } from '../../types/config/ErrorConfig';
+import { ErrorType } from '../../types/config/ErrorConfig';
 
 import { ViewType } from '../../types/state/AppState';
 
@@ -52,7 +52,7 @@ class PendingConsumer extends LitElement {
 customElements.define('test-shell-pending-consumer', PendingConsumer);
 
 async function boot(props: Partial<ChatContainerProps> = {}) {
-  let instance: ChatInstance;
+  let instance: ChatUIInstance;
   const after = vi.fn();
   const tree = (key: string) =>
     React.createElement(ChatContainer, {
@@ -264,7 +264,7 @@ describe('native shell failure surface', () => {
     expect(viewState.inputComponent).toBeFalsy();
     expect(onError).toHaveBeenCalledWith(
       expect.objectContaining({
-        errorType: OnErrorType.RENDER,
+        errorType: ErrorType.RENDER,
         otherData: expect.objectContaining({ error: failure }),
       })
     );
@@ -309,7 +309,7 @@ describe('native shell failure surface', () => {
       expect(onError).toHaveBeenCalledTimes(1);
       expect(onError).toHaveBeenCalledWith(
         expect.objectContaining({
-          errorType: OnErrorType.RENDER,
+          errorType: ErrorType.RENDER,
           catastrophicErrorType: true,
           otherData: expect.objectContaining({ error: failure }),
         })

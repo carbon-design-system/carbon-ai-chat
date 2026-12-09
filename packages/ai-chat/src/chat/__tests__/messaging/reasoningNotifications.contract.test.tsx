@@ -13,10 +13,10 @@ import {
   MessageResponseTypes,
   MessageState,
   type BusEventUserDefinedResponse,
-  type ChatInstance,
+  type ChatUIInstance,
   type GenericItem,
   type MessageResponse,
-  type TypeAndHandler,
+  type EventBusSubscription,
 } from '../../../aiChatEntry';
 import {
   addChunk,
@@ -70,11 +70,11 @@ function reasoningResponse(id: string, values: string[]): MessageResponse {
  * `respond` is the handler's own return, such as a held promise.
  */
 function notifications(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   respond: (value: string) => Promise<void> | void = () => undefined
 ) {
   const values: string[] = [];
-  const listener: TypeAndHandler = {
+  const listener: EventBusSubscription = {
     type: BusEventType.USER_DEFINED_RESPONSE,
     handler: (event: BusEventUserDefinedResponse) => {
       const value = String(event.data.message.user_defined?.value);
@@ -195,7 +195,7 @@ describe('public mounted reasoning notifications', () => {
       messaging: { skipWelcome: true },
     };
     type Delivery = { value: string; slot: string | undefined };
-    const recorder = (deliveries: Delivery[]): TypeAndHandler => ({
+    const recorder = (deliveries: Delivery[]): EventBusSubscription => ({
       type: BusEventType.USER_DEFINED_RESPONSE,
       handler: (event: BusEventUserDefinedResponse) => {
         deliveries.push({
@@ -252,7 +252,7 @@ describe('public mounted reasoning notifications', () => {
       second = await contractChat({
         ...options,
         lifecycle: { reuseInstance: true, onUnmount: 'destroy' },
-        onBeforeRender: (instance: ChatInstance) => {
+        onBeforeRender: (instance: ChatUIInstance) => {
           instance.on(recorder(secondMount));
         },
       });

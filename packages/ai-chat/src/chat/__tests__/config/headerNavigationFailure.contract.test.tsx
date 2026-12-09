@@ -8,7 +8,7 @@
  */
 
 import { act, waitFor } from '@testing-library/react';
-import { BusEventType, PageObjectId } from '../../../aiChatEntry';
+import { BusEventType, PageObjectID } from '../../../aiChatEntry';
 import {
   allByRole,
   byRole,
@@ -62,7 +62,7 @@ describe('public header navigation event failure', () => {
           mount.instance.state.get().homeScreenState.isHomeScreenOpen
         ).toBe(true);
         expect(
-          shownText(getByTestId(PageObjectId.HOME_SCREEN_PANEL))
+          shownText(getByTestId(PageObjectID.HOME_SCREEN_PANEL))
         ).toContain('Owned home greeting');
       });
       await waitFor(() =>

@@ -12,8 +12,8 @@ import { html, nothing, render } from 'lit';
 import type { Editor } from '@tiptap/core';
 
 import {
-  PageObjectId,
-  type ChatInstance,
+  PageObjectID,
+  type ChatUIInstance,
   type SuggestionItem,
 } from '../../../aiChatEntry';
 import {
@@ -47,13 +47,13 @@ function tokenChips() {
     connected: () => made.filter((chip) => chip.isConnected),
     shownInInput: () =>
       made.filter((chip) =>
-        isShownWithin(chip, getByTestId(PageObjectId.INPUT))
+        isShownWithin(chip, getByTestId(PageObjectID.INPUT))
       ),
   };
 }
 
 /** Loads and focuses the chat's rich editor through the public handle. */
-async function focusedEditor(instance: ChatInstance): Promise<Editor> {
+async function focusedEditor(instance: ChatUIInstance): Promise<Editor> {
   const editor = await act(async () => instance.input.getEditor());
   await act(async () => {
     editor.commands.focus();
@@ -168,6 +168,6 @@ describe('public editor token hosts', () => {
 
     expect(element.textContent).not.toContain('Banner');
     expect(chip.isConnected).toBe(true);
-    expect(isShownWithin(chip, getByTestId(PageObjectId.INPUT))).toBe(true);
+    expect(isShownWithin(chip, getByTestId(PageObjectID.INPUT))).toBe(true);
   });
 });

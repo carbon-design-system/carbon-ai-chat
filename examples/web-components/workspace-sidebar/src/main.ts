@@ -42,8 +42,8 @@ import {
   type BusEventWorkspaceClose,
   type BusEventWorkspaceOpen,
   type BusEventWorkspacePreOpen,
-  type ChatInstance,
-  type PublicConfig,
+  type ChatUIInstance,
+  type ChatUIConfig,
   type RenderUserDefinedState,
   type UserDefinedItem,
 } from '@carbon/ai-chat';
@@ -63,7 +63,7 @@ import './styles.css';
 const sleep = (milliseconds: number) =>
   new Promise((resolve) => setTimeout(resolve, milliseconds));
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     // Wire the local mock backend instead of a real assistant so the example runs offline.
     customSendMessage,
@@ -85,7 +85,7 @@ export class Demo extends LitElement {
   }
 
   @state()
-  accessor instance!: ChatInstance;
+  accessor instance!: ChatUIInstance;
 
   @state()
   accessor activeResponseId: string | null = null;
@@ -115,7 +115,7 @@ export class Demo extends LitElement {
   @state()
   accessor clickInProgress: boolean = false;
 
-  onBeforeRender = (instance: ChatInstance) => {
+  onBeforeRender = (instance: ChatUIInstance) => {
     // Cache the ChatInstance so toolbar and card actions can reach customPanels and changeView later.
     this.instance = instance;
     const initialState = instance.getState();

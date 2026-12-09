@@ -13,7 +13,7 @@ import {
   BusEventSend,
   BusEventType,
   MessageSendSource,
-  PageObjectId,
+  PageObjectID,
 } from '../../../aiChatEntry';
 import { byRole, byTestId } from '../helpers/contract';
 import {
@@ -53,7 +53,7 @@ for (const framework of HOSTS) {
         handler: (event: BusEventSend) =>
           sends.push({ text: event.data.input.text, source: event.source }),
       });
-      const homePanel = () => byTestId(PageObjectId.HOME_SCREEN_PANEL);
+      const homePanel = () => byTestId(PageObjectID.HOME_SCREEN_PANEL);
 
       const starter = byRole('button', 'Start conversation');
       if (keyboard) {
@@ -72,7 +72,7 @@ for (const framework of HOSTS) {
         ]);
       await expect.poll(() => isVisible(homePanel()), FOCUS_WAIT).toBe(false);
       await expect
-        .poll(() => hasFocus(byTestId(PageObjectId.INPUT)), FOCUS_WAIT)
+        .poll(() => hasFocus(byTestId(PageObjectID.INPUT)), FOCUS_WAIT)
         .toBe(true);
 
       await userEvent.click(byRole('button', 'Return to the home screen'));
@@ -87,7 +87,7 @@ for (const framework of HOSTS) {
       await expect.poll(() => isVisible(homePanel()), FOCUS_WAIT).toBe(false);
       // The return button leaves with the home screen; focus moves to the input.
       await expect
-        .poll(() => hasFocus(byTestId(PageObjectId.INPUT)), FOCUS_WAIT)
+        .poll(() => hasFocus(byTestId(PageObjectID.INPUT)), FOCUS_WAIT)
         .toBe(true);
       expect(sends).toHaveLength(1);
     });

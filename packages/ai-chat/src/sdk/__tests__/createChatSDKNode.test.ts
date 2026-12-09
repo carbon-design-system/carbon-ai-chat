@@ -9,7 +9,7 @@
 
 import { createChatSDK } from '..';
 import { MessageState } from '../../types/config/MessagingConfig';
-import type { ChatSDKInstance } from '../../types/instance/ChatSDKInstance';
+import type { ChatInstance } from '../../types/instance/ChatSDKInstance';
 import {
   MessageResponseTypes,
   type MessageRequest,
@@ -34,7 +34,7 @@ it('sends and receives through a chat createChatSDK started', async () => {
     async (
       request: MessageRequest,
       _options: unknown,
-      instance: ChatSDKInstance
+      instance: ChatInstance
     ) => {
       const text = (request.input as { text?: string }).text ?? '';
       sent.push(text);

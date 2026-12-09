@@ -11,7 +11,7 @@ import React from 'react';
 import { render, waitFor } from '@testing-library/react';
 import { ChatContainer } from '../ChatContainer';
 import { ChatCustomElement } from '../ChatCustomElement';
-import type { ChatInstance } from '../../types/instance/ChatInstance';
+import type { ChatUIInstance } from '../../types/instance/ChatInstance';
 import {
   createBaseConfig,
   setupAfterEach,
@@ -40,7 +40,7 @@ it.each([
     const outside = document.createElement('button');
     document.body.appendChild(outside);
     outside.focus();
-    let instance: ChatInstance;
+    let instance: ChatUIInstance;
     const beforeStates: boolean[] = [];
     const after = vi.fn();
     const view = render(

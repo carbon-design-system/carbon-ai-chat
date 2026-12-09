@@ -33,8 +33,8 @@ import * as chatBoot from '../../chat/utils/chatBoot';
 import { localeLoaders } from '../../sdk/utils/languageUtils';
 import type { ChatAppEntryProps } from '../../chat/ChatAppEntry';
 import type { ChatRenderer } from '../shared/react-renderer';
-import { ChatInstance } from '../../types/instance/ChatInstance';
-import { PublicConfig } from '../../types/config/PublicConfig';
+import { ChatUIInstance } from '../../types/instance/ChatInstance';
+import { ChatUIConfig } from '../../types/config/PublicConfig';
 import {
   BusEventType,
   BusEventUserDefinedResponse,
@@ -97,7 +97,7 @@ function createTestRenderer({
   return { renderer, renders, mount, unmount, last, setAutoSignal };
 }
 
-function createChatElement(renderer: ChatRenderer, config: PublicConfig = {}) {
+function createChatElement(renderer: ChatRenderer, config: ChatUIConfig = {}) {
   const element = document.createElement('cds-aichat-container') as ChatElement;
   element.config = { ...createBaseConfig(), ...config };
   element.renderer = renderer;
@@ -304,7 +304,7 @@ describe('cds-aichat-container startup', () => {
     const preloadExtensions = vi
       .spyOn(extensionsLoader, 'preloadBuildCarbonExtensions')
       .mockReturnValue(extensionsGate);
-    const renderedConfigs: PublicConfig[] = [];
+    const renderedConfigs: ChatUIConfig[] = [];
     const test = createTestRenderer({
       onRender: (inputs) => {
         if (inputs.renderReady) {
@@ -497,9 +497,9 @@ describe('cds-aichat-container startup', () => {
           }
         },
       });
-      const instances: ChatInstance[] = [];
+      const instances: ChatUIInstance[] = [];
       const element = createChatElement(test.renderer);
-      const onBeforeRender = vi.fn((instance: ChatInstance) => {
+      const onBeforeRender = vi.fn((instance: ChatUIInstance) => {
         instances.push(instance);
       });
       element.onBeforeRender = onBeforeRender;
@@ -611,7 +611,7 @@ describe('cds-aichat-container startup', () => {
   ])(
     'has a usable public input and focus target inside %s after-render',
     async (host) => {
-      const onAfterRender = vi.fn(async (instance: ChatInstance) => {
+      const onAfterRender = vi.fn(async (instance: ChatUIInstance) => {
         const editor = await instance.input.getEditor();
         editor.commands.insertContent('input ready');
         editor.view.focus();

@@ -15,11 +15,11 @@ import type {
   ExtensionHosts,
   ExtensionHostsSnapshot,
 } from '../../services/extensionHosts';
-import { ChatInstance } from '../../../types/instance/ChatInstance';
+import { ChatUIInstance } from '../../../types/instance/ChatInstance';
 import { RenderCustomMessageFooter } from '../../../types/component/ChatContainer';
 
 interface CustomFooterPortalsContainerProps {
-  chatInstance: ChatInstance;
+  chatInstance: ChatUIInstance;
   /** Requests the React content for each message footer. */
   renderCustomMessageFooter?: RenderCustomMessageFooter;
   /** Detaches the slot host when a web-component callback returns no content. */

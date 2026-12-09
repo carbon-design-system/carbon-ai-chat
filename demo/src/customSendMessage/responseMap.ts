@@ -8,7 +8,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   CustomSendMessageOptions,
   MessageRequest,
 } from '@carbon/ai-chat';
@@ -69,7 +69,7 @@ const sortResponseMap = <T extends Record<string, unknown>>(map: T): T =>
   ) as T;
 
 type ResponseHandler = (
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   requestOptions?: CustomSendMessageOptions,
   requestID?: MessageRequest['id']
 ) => Promise<void> | void;

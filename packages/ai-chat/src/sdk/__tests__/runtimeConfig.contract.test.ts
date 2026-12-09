@@ -7,7 +7,7 @@
  *  @license
  */
 
-import type { ChatSDKConfig, ChatSDKHandlers } from '../index';
+import type { ChatSDKConfig, EventBusSubscriptions } from '../index';
 import type { ServiceDesk } from '../../types/config/ServiceDeskConfig';
 import {
   BusEventType,
@@ -81,7 +81,7 @@ describe('SDK runtime service-desk config', () => {
     const release = gate();
     await withSDK(
       async (sdk) => {
-        const preStart: ChatSDKHandlers = {
+        const preStart: EventBusSubscriptions = {
           type: BusEventType.HUMAN_AGENT_PRE_START_CHAT,
           handler: async (event: BusEventHumanAgentPreStartChat) => {
             entered.resolve();

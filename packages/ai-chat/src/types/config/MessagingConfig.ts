@@ -10,10 +10,10 @@
 import type { MessageResponse, StreamChunk } from '../messaging/Messages';
 import type { HistoryItem } from '../messaging/History';
 import { BusEventSend } from '../events/eventBusTypes';
-import type { ChatSDKInstanceMessaging } from './ChatSDKInstanceMessaging';
+import type { ChatInstanceMessaging } from './ChatSDKInstanceMessaging';
 
 /**
- * Lifecycle state passed to {@link ChatInstanceMessaging.upsertMessage} to describe the
+ * Lifecycle state passed to {@link ChatUIInstanceMessaging.upsertMessage} to describe the
  * message's state after the upsert completes. Carbon AI Chat tracks this state internally;
  * it is never written onto a {@link MessageResponse}.
  *
@@ -21,7 +21,7 @@ import type { ChatSDKInstanceMessaging } from './ChatSDKInstanceMessaging';
  * id. Carbon AI Chat records the state per id and fires `pre:receive` and `receive` each
  * time the message moves into {@link COMPLETE} from another state, so a message that goes
  * from COMPLETE to ERROR and back to COMPLETE fires them twice.
- * {@link ChatInstanceMessaging.addMessage} on an id that an upsert already completed fires
+ * {@link ChatUIInstanceMessaging.addMessage} on an id that an upsert already completed fires
  * them again. Mixing the flows this way isn't recommended or fully tested, though.
  *
  * @category Messaging
@@ -53,7 +53,7 @@ export enum MessageState {
 }
 
 /**
- * The updater function passed to {@link ChatInstanceMessaging.upsertMessage}. Receives the
+ * The updater function passed to {@link ChatUIInstanceMessaging.upsertMessage}. Receives the
  * message currently stored under the target ID (or `undefined` when no message with that
  * ID is in the store) and returns the {@link MessageResponse} that should replace it. May
  * be synchronous or asynchronous.
@@ -88,7 +88,7 @@ export enum CancellationReason {
    * Message request exceeded the configured timeout duration.
    *
    * @deprecated Unchanged on 1.x. Removed in 2.0.0, where the chat no longer times out a request. Time the request in
-   * your {@link PublicConfigMessaging.customSendMessage} instead.
+   * your {@link ChatUIMessagingConfig.customSendMessage} instead.
    */
   TIMEOUT = 'Request timeout',
 
@@ -99,7 +99,7 @@ export enum CancellationReason {
   CHAT_REMOVED = 'Chat removed',
 
   /**
-   * You marked the turn failed with {@link ChatInstanceMessaging.failTurn} while it was still
+   * You marked the turn failed with {@link ChatUIInstanceMessaging.failTurn} while it was still
    * running.
    */
   TURN_FAILED = 'Turn failed',
@@ -108,18 +108,18 @@ export enum CancellationReason {
 /**
  * Messaging actions for a chat instance. It has every messaging action a conversation with no
  * interface has, plus the two older methods that write assistant messages:
- * {@link ChatInstanceMessaging.addMessage} and {@link ChatInstanceMessaging.addMessageChunk}.
+ * {@link ChatUIInstanceMessaging.addMessage} and {@link ChatUIInstanceMessaging.addMessageChunk}.
  *
  * @category Messaging
  */
-export interface ChatInstanceMessaging extends ChatSDKInstanceMessaging {
+export interface ChatUIInstanceMessaging extends ChatInstanceMessaging {
   /**
    * Instructs the widget to process the given message as an incoming message received from the assistant. This will
    * fire a "pre:receive" event immediately and a "receive" event after the event has been processed by the widget.
    *
    * This is the legacy way to add a message. It's fully supported and not deprecated, and there are no plans to
    * remove it. For new work, especially more complex UI that updates a message after it renders, use
-   * {@link ChatInstanceMessaging.upsertMessage}. Nothing stops you from mixing the two flows, but it isn't
+   * {@link ChatUIInstanceMessaging.upsertMessage}. Nothing stops you from mixing the two flows, but it isn't
    * recommended or fully tested.
    *
    * The chat writes its defaults onto the message you pass, including a generated `id` when it has none, and then
@@ -134,7 +134,7 @@ export interface ChatInstanceMessaging extends ChatSDKInstanceMessaging {
    * Adds a streaming message chunk to the chat widget.
    *
    * This is the legacy way to stream a message. It's fully supported and not deprecated, and there are no plans to
-   * remove it. For new work, especially more complex UI, use {@link ChatInstanceMessaging.upsertMessage}. You build
+   * remove it. For new work, especially more complex UI, use {@link ChatUIInstanceMessaging.upsertMessage}. You build
    * up the message in your app and apply each update with one call, instead of matching the {@link StreamChunk}
    * shapes. Nothing stops you from mixing the two flows, but it isn't recommended or fully tested.
    *
@@ -142,8 +142,8 @@ export interface ChatInstanceMessaging extends ChatSDKInstanceMessaging {
    * `final_response` chunk arrives, has `streamingState.isDone` settled to `true` on the
    * items streamed so far. If you just stop calling `addMessageChunk`, `streamingState.isDone`
    * stays `false`. To settle a stream, send its `final_response` chunk. To end it early, call
-   * {@link ChatInstanceMessaging.stop}. If the stream breaks, reject the `customSendMessage`
-   * promise, or call {@link ChatInstanceMessaging.failTurn} once that promise has resolved.
+   * {@link ChatUIInstanceMessaging.stop}. If the stream breaks, reject the `customSendMessage`
+   * promise, or call {@link ChatUIInstanceMessaging.failTurn} once that promise has resolved.
    * A restart of the conversation also settles it.
    */
   addMessageChunk: (chunk: StreamChunk) => Promise<void>;
@@ -155,13 +155,13 @@ export interface ChatInstanceMessaging extends ChatSDKInstanceMessaging {
 
   /**
    * Clears the current conversation: removes every message and cancels any outstanding messages. Unlike
-   * {@link ChatInstanceMessaging.restartConversation}, it fires no restart events, sends no new welcome request, and
+   * {@link ChatUIInstanceMessaging.restartConversation}, it fires no restart events, sends no new welcome request, and
    * leaves a conversation with a human agent alone. Like a restart, it resets an open workspace without calling
    * its close handlers or firing `workspace:pre:close` and `workspace:close`. It cancels each file upload still in
    * progress: the upload's abort signal fires and its attachment leaves the input. It also clears loading indicators
    * unless you have
-   * set {@link PublicConfigMessaging.messageLoadingIndicatorTimeoutSecs} to 0. A clear before the chat's first open
-   * leaves loading to that open, which calls {@link PublicConfigMessaging.customLoadHistory}, sends the welcome, and
+   * set {@link ChatUIMessagingConfig.messageLoadingIndicatorTimeoutSecs} to 0. A clear before the chat's first open
+   * leaves loading to that open, which calls {@link ChatUIMessagingConfig.customLoadHistory}, sends the welcome, and
    * fires {@link BusEventType.CHAT_READY} as usual.
    */
   clearConversation: () => Promise<void>;
@@ -180,12 +180,12 @@ export interface ChatInstanceMessaging extends ChatSDKInstanceMessaging {
    * Restarts the conversation with the assistant. This does not make any changes to a conversation with a human agent.
    * This will clear all the current assistant messages from the main assistant view and cancel any outstanding
    * messages. It will also clear any loading indicators UNLESS you have set
-   * {@link PublicConfigMessaging.messageLoadingIndicatorTimeoutSecs} to 0. It also cancels each file upload still in
+   * {@link ChatUIMessagingConfig.messageLoadingIndicatorTimeoutSecs} to 0. It also cancels each file upload still in
    * progress: the upload's abort signal fires and its attachment leaves the input. It resets an open workspace
    * without calling its close handlers or firing `workspace:pre:close` and `workspace:close`.
    *
-   * If the main window is open and {@link PublicConfigMessaging.skipWelcome} isn't set, the chat then sends a new
-   * welcome request, and the promise resolves only after {@link PublicConfigMessaging.customSendMessage} finishes with
+   * If the main window is open and {@link ChatUIMessagingConfig.skipWelcome} isn't set, the chat then sends a new
+   * welcome request, and the promise resolves only after {@link ChatUIMessagingConfig.customSendMessage} finishes with
    * that request. It sends no welcome request when {@link HomeScreenConfig.isOn} is set (it opens the home screen
    * instead) or when the user has a conversation with a human agent, now or earlier in the session.
    */
@@ -237,7 +237,7 @@ export interface CustomSendMessageOptions {
    * - {@link MessageSendSource.DATE_PICKER} — a date-picker response. Deprecated, and removed in
    *   2.0.0 with the date response type.
    * - {@link MessageSendSource.INSTANCE_SEND} — a programmatic call to
-   *   {@link ChatInstanceMessaging.send}, or to the deprecated {@link ChatInstance.send}.
+   *   {@link ChatUIInstanceMessaging.send}, or to the deprecated {@link ChatUIInstance.send}.
    * - {@link MessageSendSource.WELCOME_REQUEST} — the internally generated
    *   welcome request fired during hydration.
    *

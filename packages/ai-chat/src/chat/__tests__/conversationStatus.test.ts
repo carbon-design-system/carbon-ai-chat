@@ -12,7 +12,7 @@ import type { MessageResponse } from '../../types/messaging/Messages';
 import { resolvablePromise } from '../../sdk/utils/resolvablePromise';
 import { MessageResponseTypes } from '../../types/messaging/Messages';
 
-import { OnErrorType } from '../../types/config/ErrorConfig';
+import { ErrorType } from '../../types/config/ErrorConfig';
 import { MessageState } from '../../types/config/MessagingConfig';
 import { BusEventType } from '../../types/events/eventBusTypes';
 import {
@@ -277,7 +277,7 @@ describe('conversation status', () => {
     expect(onError).toHaveBeenCalledTimes(1);
     const requestID = instance.state.get().messages[0].id;
     expect(onError.mock.calls[0][0]).toEqual({
-      errorType: OnErrorType.MESSAGE_COMMUNICATION,
+      errorType: ErrorType.MESSAGE_COMMUNICATION,
       message: 'An error occurred sending a message',
       otherData: 'failed',
       messageID: requestID,

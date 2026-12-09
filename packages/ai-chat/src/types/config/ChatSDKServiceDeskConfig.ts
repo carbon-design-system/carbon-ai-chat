@@ -10,7 +10,7 @@
 import type { ScreenShareState } from './ServiceDeskConfig';
 
 /**
- * The service desk settings a conversation uses with no interface. {@link ServiceDeskPublicConfig}
+ * The service desk settings a conversation uses with no interface. {@link ServiceDeskConfig}
  * extends it with `skipConnectHumanAgentCard`, which only the prebuilt chat's connect card uses,
  * and leaves out `onScreenShareRequest`, because the prebuilt chat asks with its own modal.
  *

@@ -26,8 +26,8 @@ import { resolvablePromise } from '../../sdk/utils/resolvablePromise';
 import { localeLoaders } from '../../sdk/utils/languageUtils';
 import actions from '../../sdk/store/actions';
 import { useIntl } from '../../chat/hooks/useIntl';
-import { ChatInstance } from '../../types/instance/ChatInstance';
-import { PublicConfig } from '../../types/config/PublicConfig';
+import { ChatUIInstance } from '../../types/instance/ChatInstance';
+import { ChatUIConfig } from '../../types/config/PublicConfig';
 import {
   addUserDefinedResponse,
   createBaseConfig,
@@ -37,14 +37,14 @@ import {
 import { chatStore } from '../../chat/services/attachChatView';
 
 type ContainerElement = HTMLElement & {
-  config: PublicConfig;
-  markdown?: PublicConfig['markdown'];
-  onBeforeRender: (instance: ChatInstance) => Promise<void> | void;
-  onAfterRender: (instance: ChatInstance) => void;
+  config: ChatUIConfig;
+  markdown?: ChatUIConfig['markdown'];
+  onBeforeRender: (instance: ChatUIInstance) => Promise<void> | void;
+  onAfterRender: (instance: ChatUIInstance) => void;
   updateComplete: Promise<boolean>;
 };
 
-function storeOf(instance: ChatInstance) {
+function storeOf(instance: ChatUIInstance) {
   return chatStore(instance.serviceManager);
 }
 
@@ -52,10 +52,10 @@ interface Surface {
   name: string;
   /** Boots the chat and returns a function that sets config fields on it. */
   boot: (
-    onBeforeRender: (instance: ChatInstance) => Promise<void> | void,
-    onAfterRender: (instance: ChatInstance) => void,
-    initial?: PublicConfig
-  ) => (fields: Partial<PublicConfig>) => Promise<void>;
+    onBeforeRender: (instance: ChatUIInstance) => Promise<void> | void,
+    onAfterRender: (instance: ChatUIInstance) => void,
+    initial?: ChatUIConfig
+  ) => (fields: Partial<ChatUIConfig>) => Promise<void>;
 }
 
 const base = createBaseConfig();
@@ -63,7 +63,7 @@ const base = createBaseConfig();
 const reactSurface: Surface = {
   name: 'React ChatContainer',
   boot: (onBeforeRender, onAfterRender, initial = base) => {
-    let fields: Partial<PublicConfig> = {};
+    let fields: Partial<ChatUIConfig> = {};
     const view = render(
       <ChatContainer
         {...initial}
@@ -110,13 +110,13 @@ describe.each([reactSurface, webComponentSurface])(
 
     it('applies changes made during onBeforeRender to the original instance once the gate opens', async () => {
       const gate = resolvablePromise();
-      const onBeforeRender = vi.fn((_instance: ChatInstance) => gate);
+      const onBeforeRender = vi.fn((_instance: ChatUIInstance) => gate);
       const onAfterRender = vi.fn();
       const set = surface.boot(onBeforeRender, onAfterRender);
       await waitFor(() => expect(onBeforeRender).toHaveBeenCalled(), {
         timeout: 5000,
       });
-      const instance: ChatInstance = onBeforeRender.mock.calls[0][0];
+      const instance: ChatUIInstance = onBeforeRender.mock.calls[0][0];
 
       await set({ assistantName: 'First' });
       await set({ assistantName: 'Second', isReadonly: true });
@@ -155,7 +155,7 @@ describe('config updates after startup', () => {
       return <span data-testid="locale">{useIntl().locale}</span>;
     }
     const renderUserDefinedResponse = () => <LocaleProbe />;
-    let instance: ChatInstance;
+    let instance: ChatUIInstance;
     const onAfterRender = vi.fn();
     const chat = (locale: string) => (
       <ChatContainer

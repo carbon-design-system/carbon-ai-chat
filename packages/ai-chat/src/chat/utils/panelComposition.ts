@@ -13,7 +13,7 @@ import type { PromptChoice } from '../state';
 import type { HeaderConfig } from '../../types/config/HeaderConfig';
 import type {
   CustomPanelConfigOptions,
-  DefaultCustomPanelConfigOptions,
+  DefaultCustomPanelOpenOptions,
 } from '../../types/instance/apiTypes';
 import type { ButtonItem } from '../../types/messaging/Messages';
 import { BusEventType } from '../../types/events/eventBusTypes';
@@ -80,7 +80,7 @@ interface PanelCompositionCallbacks {
 }
 
 function isCustomPanelConfigOptions(
-  options: CustomPanelConfigOptions | DefaultCustomPanelConfigOptions
+  options: CustomPanelConfigOptions | DefaultCustomPanelOpenOptions
 ): options is CustomPanelConfigOptions {
   const legacy = options as Partial<CustomPanelConfigOptions>;
   return (
@@ -93,7 +93,7 @@ function isCustomPanelConfigOptions(
 }
 
 function deriveCustomPanelComposition(
-  options: CustomPanelConfigOptions | DefaultCustomPanelConfigOptions
+  options: CustomPanelConfigOptions | DefaultCustomPanelOpenOptions
 ) {
   const isLegacy = isCustomPanelConfigOptions(options);
   const legacy = isLegacy ? options : undefined;
@@ -263,7 +263,7 @@ function createPanelTransitionCallbacks(
 }
 
 function createCustomPanelActions(
-  options: CustomPanelConfigOptions | DefaultCustomPanelConfigOptions,
+  options: CustomPanelConfigOptions | DefaultCustomPanelOpenOptions,
   callbacks: PanelCompositionCallbacks
 ) {
   const legacy = isCustomPanelConfigOptions(options) ? options : undefined;

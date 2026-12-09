@@ -19,14 +19,14 @@ import { page, type Locator } from 'vitest/browser';
 
 import { ChatContainer } from '../../../react/ChatContainer';
 import type { ChatContainerProps } from '../../../types/component/ChatContainer';
-import type { ChatInstance } from '../../../types/instance/ChatInstance';
+import type { ChatUIInstance } from '../../../types/instance/ChatInstance';
 import { CarbonTheme } from '../../../types/config/CarbonTheme';
 import {
   ButtonItemType,
   MessageResponseTypes,
   type MessageResponse,
 } from '../../../types/messaging/Messages';
-import { PageObjectId } from '../../../testing/PageObjectId';
+import { PageObjectID } from '../../../testing/PageObjectId';
 import {
   createBaseConfig,
   setupAfterEach,
@@ -46,7 +46,7 @@ const LONG_SOURCE = `https://${Array.from({ length: 8 }, () =>
 ).join('.')}.example/${'unbroken'.repeat(160)}`;
 
 interface Host {
-  instance: ChatInstance;
+  instance: ChatUIInstance;
   before: ReturnType<typeof vi.fn>;
   /** Merges `next` into the props, as the demo's `setChatConfig` does. */
   update: (next: Partial<ChatContainerProps>) => Promise<void>;
@@ -54,8 +54,8 @@ interface Host {
 
 /** Mounts a float `ChatContainer`, open, with no backend reply. */
 async function mount(initial: Partial<ChatContainerProps>): Promise<Host> {
-  let instance: ChatInstance;
-  const before = vi.fn((chat: ChatInstance) => {
+  let instance: ChatUIInstance;
+  const before = vi.fn((chat: ChatUIInstance) => {
     instance = chat;
   });
   const after = vi.fn();
@@ -70,7 +70,7 @@ async function mount(initial: Partial<ChatContainerProps>): Promise<Host> {
   );
   const view = render(tree());
   await untilCalled(after);
-  await expect.element(page.getByTestId(PageObjectId.MAIN_PANEL)).toBeVisible();
+  await expect.element(page.getByTestId(PageObjectID.MAIN_PANEL)).toBeVisible();
   return {
     instance,
     before,
@@ -81,7 +81,7 @@ async function mount(initial: Partial<ChatContainerProps>): Promise<Host> {
       });
       await expect.poll(() => instance.getState().status).toBe('ready');
       await expect
-        .element(page.getByTestId(PageObjectId.MAIN_PANEL))
+        .element(page.getByTestId(PageObjectID.MAIN_PANEL))
         .toBeVisible();
     },
   };
@@ -122,7 +122,7 @@ function paintedBackground(locator: Locator): string {
 }
 
 /** Adds a URL button, whose fill is Carbon's `button-primary`. */
-async function themeAction(instance: ChatInstance): Promise<Locator> {
+async function themeAction(instance: ChatUIInstance): Promise<Locator> {
   const response: MessageResponse = {
     id: 'host-theme-action',
     output: {
@@ -203,7 +203,7 @@ describe('host layout and theme', () => {
     const long = await measuredBox(
       page.getByRole('button', { name: /Layout long frame/ })
     );
-    const panelLocator = page.getByTestId(PageObjectId.MAIN_PANEL);
+    const panelLocator = page.getByTestId(PageObjectID.MAIN_PANEL);
     const panel = await measuredBox(panelLocator);
     expect(Math.abs(long.width - short.width)).toBeLessThanOrEqual(1);
     expect(long.left).toBeGreaterThanOrEqual(panel.left - 1);
@@ -233,7 +233,7 @@ describe('host layout and theme', () => {
       })
     );
     const foreground = page
-      .getByTestId(PageObjectId.MAIN_PANEL)
+      .getByTestId(PageObjectID.MAIN_PANEL)
       .getByText(text, { exact: true });
     await expect.element(foreground).toBeVisible();
     const textColor = () => getComputedStyle(foreground.element()).color;
@@ -287,8 +287,8 @@ describe('host layout and theme', () => {
     await expect
       .element(
         page
-          .getByTestId(PageObjectId.CHAT_HEADER)
-          .getByTestId(PageObjectId.HEADER_TITLE)
+          .getByTestId(PageObjectID.CHAT_HEADER)
+          .getByTestId(PageObjectID.HEADER_TITLE)
       )
       .toMatchTextContent(/^\s*Inherited theme remains live\s*$/);
     await expect.poll(() => paintedBackground(action)).toBe(SECOND_COLOR);

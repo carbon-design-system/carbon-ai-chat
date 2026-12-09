@@ -38,8 +38,8 @@ import type {
 
 import {
   ChatCustomElement,
-  type ChatInstance,
-  type PublicConfig,
+  type ChatUIInstance,
+  type ChatUIConfig,
 } from '../../../aiChatEntry';
 import type NativeAutocomplete from '../../components/input/NativeAutocomplete';
 import type { AutocompleteContent } from '../../services/autocompleteContent';
@@ -89,7 +89,7 @@ interface Probe {
 }
 
 interface Chat {
-  instance: ChatInstance;
+  instance: ChatUIInstance;
   container: HTMLElement;
   /** The element that `outerRoot` holds the list target in. */
   outerRoot: Document | ShadowRoot;
@@ -105,9 +105,9 @@ const config = {
   exposeServiceManagerForTesting: true,
   openChatByDefault: true,
   messaging: { skipWelcome: true, customSendMessage: (): void => undefined },
-} satisfies PublicConfig;
+} satisfies ChatUIConfig;
 
-function ReactHost({ onReady }: { onReady: (chat: ChatInstance) => void }) {
+function ReactHost({ onReady }: { onReady: (chat: ChatUIInstance) => void }) {
   const [theme, changeTheme] = useState('light');
   setTheme = changeTheme;
   return (
@@ -123,8 +123,8 @@ function ReactHost({ onReady }: { onReady: (chat: ChatInstance) => void }) {
 
 async function mountReactChat(): Promise<Chat> {
   await warmUp();
-  let ready: (instance: ChatInstance) => void;
-  const rendered = new Promise<ChatInstance>((resolve) => {
+  let ready: (instance: ChatUIInstance) => void;
+  const rendered = new Promise<ChatUIInstance>((resolve) => {
     ready = resolve;
   });
   await act(async () => {

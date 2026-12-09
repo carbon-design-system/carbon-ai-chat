@@ -11,7 +11,7 @@ import { act, cleanup } from '@testing-library/react';
 import type { ServiceManager } from '../../../sdk/services/ServiceManager';
 
 import { MessageState } from '../../../types/config/MessagingConfig';
-import type { PublicConfig } from '../../../types/config/PublicConfig';
+import type { ChatUIConfig } from '../../../types/config/PublicConfig';
 import {
   BusEventType,
   type BusEventReceive,
@@ -51,7 +51,7 @@ const response = (
   output: { generic: values.map(text) },
 });
 
-async function viewlessChat(config: PublicConfig) {
+async function viewlessChat(config: ChatUIConfig) {
   const { instance, serviceManager } = await bootPrebuiltChat({
     publicConfig: mergePublicConfig(config),
   });
@@ -61,7 +61,7 @@ async function viewlessChat(config: PublicConfig) {
 async function bootMode(
   withAdapter: boolean,
   customSendMessage: NonNullable<
-    PublicConfig['messaging']
+    ChatUIConfig['messaging']
   >['customSendMessage'] = async () => undefined,
   normalizeCancellationIDs = false
 ) {

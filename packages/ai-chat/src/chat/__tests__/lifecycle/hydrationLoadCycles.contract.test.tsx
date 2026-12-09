@@ -8,7 +8,7 @@
  */
 
 import { act, waitFor } from '@testing-library/react';
-import { type ChatInstance, ViewType } from '../../../aiChatEntry';
+import { type ChatUIInstance, ViewType } from '../../../aiChatEntry';
 import {
   advance,
   allByRole,
@@ -144,7 +144,7 @@ async function mountChat(props: Parameters<typeof contractChat>[0]) {
 
 /** Closes the window, whose own notice shows the recorder still hears it. */
 async function deliverClosedNotice(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   log: Log
 ): Promise<void> {
   const before = log.count(CLOSED, 'polite');

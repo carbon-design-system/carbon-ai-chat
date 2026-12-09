@@ -19,8 +19,8 @@ import '../cds-aichat-container';
 import type ChatElement from '../cds-aichat-container/cds-aichat-container';
 import { ServiceManager } from '../../sdk/services/ServiceManager';
 import type { ChatRenderer } from '../shared/react-renderer';
-import type { PublicConfig } from '../../types/config/PublicConfig';
-import type { ChatInstance } from '../../types/instance/ChatInstance';
+import type { ChatUIConfig } from '../../types/config/PublicConfig';
+import type { ChatUIInstance } from '../../types/instance/ChatInstance';
 import { ViewType } from '../../types/instance/apiTypes';
 import { BusEventType } from '../../types/events/eventBusTypes';
 import {
@@ -46,7 +46,7 @@ const renderer: ChatRenderer = {
   }),
 };
 
-function chatElement(config: Partial<PublicConfig> = {}) {
+function chatElement(config: Partial<ChatUIConfig> = {}) {
   const element = document.createElement('cds-aichat-container') as ChatElement;
   element.config = { ...createBaseConfig(), ...config };
   element.renderer = renderer;
@@ -61,9 +61,9 @@ async function flushMicrotasks(count = 10) {
 }
 
 /** Mounts a chat element and resolves with its instance once it rendered. */
-async function mountElement(config: Partial<PublicConfig> = {}) {
+async function mountElement(config: Partial<ChatUIConfig> = {}) {
   const element = chatElement(config);
-  let instance: ChatInstance;
+  let instance: ChatUIInstance;
   element.onBeforeRender = (value) => {
     instance = value;
   };
@@ -143,7 +143,7 @@ describe('shutdown through the mount path', () => {
           throw error;
         },
       });
-      const config: Partial<PublicConfig> = {
+      const config: Partial<ChatUIConfig> = {
         namespace: 'cleanup-error-release',
         lifecycle: { reuseInstance: true, releaseGraceMs: 2000 },
         messaging: { skipWelcome: true },
@@ -170,7 +170,7 @@ describe('shutdown through the mount path', () => {
           event.preventDefault();
         }
       };
-      let second: { element: ChatElement; instance: ChatInstance };
+      let second: { element: ChatElement; instance: ChatUIInstance };
       window.addEventListener('error', onError);
       try {
         first.element.remove();
@@ -260,7 +260,7 @@ describe('shutdown through the mount path', () => {
         },
       });
       let requestSignal: AbortSignal;
-      const config: Partial<PublicConfig> = {
+      const config: Partial<ChatUIConfig> = {
         namespace: 'cleanup-error-destroy',
         lifecycle: {
           reuseInstance: true,
@@ -295,7 +295,7 @@ describe('shutdown through the mount path', () => {
           event.preventDefault();
         }
       };
-      let second: { element: ChatElement; instance: ChatInstance };
+      let second: { element: ChatElement; instance: ChatUIInstance };
       window.addEventListener('error', onError);
       try {
         first.element.remove();
@@ -322,7 +322,7 @@ describe('shutdown through the mount path', () => {
     it('restores the saved session and reloads history', async () => {
       const held: Array<{ signal: AbortSignal }> = [];
       const customLoadHistory = vi.fn(async (): Promise<never[]> => []);
-      const config: Partial<PublicConfig> = {
+      const config: Partial<ChatUIConfig> = {
         messaging: {
           skipWelcome: true,
           customLoadHistory,

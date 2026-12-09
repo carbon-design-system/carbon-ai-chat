@@ -25,7 +25,7 @@ import {
   HeaderMenuClickType,
   type BusEventHeaderMenuClick,
 } from '../../../types/events/eventBusTypes';
-import { PageObjectId } from '../../../testing/PageObjectId';
+import { PageObjectID } from '../../../testing/PageObjectId';
 
 interface HeaderProps {
   onClose: () => void;
@@ -98,7 +98,7 @@ function deriveHeaderActions({
       onClick: onClose,
       size: BUTTON_SIZE.MEDIUM,
       fixed: true,
-      testId: PageObjectId.CLOSE_CHAT,
+      testId: PageObjectID.CLOSE_CHAT,
     });
   }
   return actions;

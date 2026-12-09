@@ -11,7 +11,7 @@ import { act, waitFor } from '@testing-library/react';
 import { userEvent } from 'vitest/browser';
 
 import { CarbonTheme } from '../../../types/config/CarbonTheme';
-import { PageObjectId } from '../../../testing/PageObjectId';
+import { PageObjectID } from '../../../testing/PageObjectId';
 import { ScreenShareState } from '../../../types/config/ServiceDeskConfig';
 import type { ServiceDeskCallback } from '../../../types/config/ServiceDeskConfig';
 import {
@@ -74,10 +74,10 @@ describe('native panel bodies', () => {
       ).toBe(framework);
       await waitFor(() =>
         expect(
-          isVisible(getByTestId(PageObjectId.DISCLAIMER_PANEL, host.root))
+          isVisible(getByTestId(PageObjectID.DISCLAIMER_PANEL, host.root))
         ).toBe(true)
       );
-      const panel = getByTestId(PageObjectId.DISCLAIMER_PANEL, host.root);
+      const panel = getByTestId(PageObjectID.DISCLAIMER_PANEL, host.root);
       const body = panel.querySelector<HTMLElement>(
         'cds-aichat-disclaimer-body'
       );
@@ -94,7 +94,7 @@ describe('native panel bodies', () => {
         svgParent: 'cds-aichat--disclaimer__icon',
       });
       const accept = getByTestId(
-        PageObjectId.DISCLAIMER_ACCEPT_BUTTON,
+        PageObjectID.DISCLAIMER_ACCEPT_BUTTON,
         host.root
       ).shadowRoot.querySelector('button');
       const scrollBody =
@@ -112,12 +112,12 @@ describe('native panel bodies', () => {
       await waitFor(() =>
         expect(
           isVisible(
-            deep(`[data-testid="${PageObjectId.DISCLAIMER_PANEL}"]`, host.root)
+            deep(`[data-testid="${PageObjectID.DISCLAIMER_PANEL}"]`, host.root)
           )
         ).toBe(false)
       );
       await waitFor(() =>
-        expect(isVisible(getByTestId(PageObjectId.MAIN_PANEL, host.root))).toBe(
+        expect(isVisible(getByTestId(PageObjectID.MAIN_PANEL, host.root))).toBe(
           true
         )
       );
@@ -194,7 +194,7 @@ describe('native panel bodies', () => {
         });
       });
       const error = () =>
-        getByTestId(PageObjectId.CATASTROPHIC_PANEL, host.root);
+        getByTestId(PageObjectID.CATASTROPHIC_PANEL, host.root);
       await waitFor(() => {
         expect(shownText(error())).toContain('Higher priority error');
         expect(isVisible(error())).toBe(true);
@@ -213,7 +213,7 @@ describe('native panel bodies', () => {
         expect(isVisible(body.firstElementChild)).toBe(false)
       );
       await waitFor(() =>
-        expect(isVisible(getByTestId(PageObjectId.MAIN_PANEL, host.root))).toBe(
+        expect(isVisible(getByTestId(PageObjectID.MAIN_PANEL, host.root))).toBe(
           true
         )
       );

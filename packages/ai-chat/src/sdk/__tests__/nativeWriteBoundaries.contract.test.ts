@@ -7,7 +7,7 @@
  *  @license
  */
 
-import type { ChatSDKHandlers } from '../index';
+import type { EventBusSubscriptions } from '../index';
 import { BusEventType } from '../../types/events/eventBusTypes';
 import { MessageState } from '../../types/config/MessagingConfig';
 import {
@@ -102,7 +102,7 @@ describe('SDK native write boundaries', () => {
         release = resolve;
       });
       let receives = 0;
-      const receive: ChatSDKHandlers = {
+      const receive: EventBusSubscriptions = {
         type: BusEventType.RECEIVE,
         handler: () => {
           receives += 1;

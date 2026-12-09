@@ -93,7 +93,7 @@ The revision is React's `parts` object; a request counts only for it, while its 
 
 ## The view attach
 
-`boot()` creates the chat, then [`attachMountView`](../src/chat/utils/attachMountView.ts) adds what lives only while a view is mounted: `ChatMountState` (with the host element), the theme watcher, view ports, `ExtensionHosts`, window listeners, and the announcer region. `detach` removes them in release's order. Services hold no DOM; `ChatInstance` holds the writeable elements. `ShellLifecycle` publishes the shell's handles (`mainWindow`, `appWindow`, `ariaAnnouncer`, the input) to `ChatMountState`; the ports read them on each call.
+`boot()` creates the chat, then [`attachMountView`](../src/chat/utils/attachMountView.ts) adds what lives only while a view is mounted: `ChatMountState` (with the host element), the theme watcher, view ports, `ExtensionHosts`, window listeners, and the announcer region. `detach` removes them in release's order. Services hold no DOM; `ChatUIInstance` holds the writeable elements. `ShellLifecycle` publishes the shell's handles (`mainWindow`, `appWindow`, `ariaAnnouncer`, the input) to `ChatMountState`; the ports read them on each call.
 
 ## Debugging across the boundary
 

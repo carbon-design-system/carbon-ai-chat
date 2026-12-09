@@ -11,7 +11,7 @@ import React, { createContext, useContext, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { act, fireEvent, render, waitFor } from '@testing-library/react';
 import { ChatContainer } from '../ChatContainer';
-import type { ChatInstance } from '../../types/instance/ChatInstance';
+import type { ChatUIInstance } from '../../types/instance/ChatInstance';
 import { ErrorBody } from '../../chat/components/panels/native/ErrorBody';
 import { resolvablePromise } from '../../sdk/utils/resolvablePromise';
 import {
@@ -99,9 +99,9 @@ describe('retained panel body content', () => {
   it.each(wrappers)(
     'keeps context, local state and its committed target through %s',
     async (_name, Wrapper) => {
-      let instance: ChatInstance;
+      let instance: ChatUIInstance;
       const snapshots: Array<{ markdown: boolean; passive: number }> = [];
-      const before = (chat: ChatInstance) => {
+      const before = (chat: ChatUIInstance) => {
         instance = chat;
         chat.updateCatastrophicErrorPanel({
           isOpen: false,
@@ -192,7 +192,7 @@ describe('retained panel body content', () => {
   it.each(wrappers)(
     'preserves retained state when %s moves within one task under synchronous flushing',
     async (_name, Wrapper) => {
-      const before = vi.fn((instance: ChatInstance) => {
+      const before = vi.fn((instance: ChatUIInstance) => {
         instance.updateCatastrophicErrorPanel({
           isOpen: false,
           bodyText: 'Retained during move',

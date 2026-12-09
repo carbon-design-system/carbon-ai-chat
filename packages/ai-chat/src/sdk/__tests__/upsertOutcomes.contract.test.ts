@@ -8,7 +8,7 @@
  */
 
 import type { ErrorData, ChatState } from '../index';
-import { OnErrorType } from '../../types/config/ErrorConfig';
+import { ErrorType } from '../../types/config/ErrorConfig';
 import { MessageState } from '../../types/config/MessagingConfig';
 import {
   ButtonItemType,
@@ -354,7 +354,7 @@ describe('SDK public upsert outcomes', () => {
         expect(completed[0]).not.toBe(partial[0]);
         expect(completed[0].status).toBe('complete');
         expect(errors.map(({ errorType }) => errorType)).toEqual([
-          OnErrorType.RENDER,
+          ErrorType.RENDER,
         ]);
         expect(errors[0].otherData).toMatchObject({
           messageID: 'grid',

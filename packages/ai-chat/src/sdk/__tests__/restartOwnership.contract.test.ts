@@ -7,7 +7,7 @@
  *  @license
  */
 
-import type { ChatSDKHandlers } from '../index';
+import type { EventBusSubscriptions } from '../index';
 import {
   CancellationReason,
   MessageState,
@@ -62,7 +62,7 @@ describe('SDK public restart ownership', () => {
         const releaseUpdater = gate();
         const preEntered = gate();
         const releasePre = gate();
-        const handler: ChatSDKHandlers = {
+        const handler: EventBusSubscriptions = {
           type: BusEventType.PRE_RESTART_CONVERSATION,
           handler: async () => {
             preEntered.resolve();
@@ -172,7 +172,7 @@ describe('SDK public restart ownership', () => {
         const updaterEntered = gate();
         const releaseUpdater = gate();
         let queuedCalls = 0;
-        const handlers: ChatSDKHandlers = [
+        const handlers: EventBusSubscriptions = [
           {
             type: BusEventType.PRE_RESTART_CONVERSATION,
             handler: (event: BusEventPreReset): void => {
@@ -265,7 +265,7 @@ describe('SDK public restart ownership', () => {
         () => textResponse('kept-on-throw', 'Kept when restart rejects')
       );
       const failure = new Error('Owned pre-restart rejection');
-      const handler: ChatSDKHandlers = {
+      const handler: EventBusSubscriptions = {
         type: BusEventType.PRE_RESTART_CONVERSATION,
         handler: (event: BusEventPreReset): void => {
           event.cancel = true;
@@ -351,7 +351,7 @@ describe('SDK public restart ownership', () => {
             'Published before canceled restart'
           )
       );
-      const handlers: ChatSDKHandlers = [
+      const handlers: EventBusSubscriptions = [
         {
           type: BusEventType.PRE_RECEIVE,
           handler: async (event: BusEventPreReceive) => {

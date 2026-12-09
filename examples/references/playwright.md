@@ -45,7 +45,7 @@ The shared [launcher](../shared/playwright/start-vite.mjs) builds the example, s
 
 The suite serves production output: a cold dev server re-optimizes dependencies as chat lazy chunks load, reloading the first test.
 
-Import `test` and `expect` from the shared fixture so `page.goto('/')` uses the target's URL. Call `openExample(page)` first; it also asks the page to reduce motion. For an auto-open example, use `waitForChatReady(page, PageObjectId.INPUT)` before chat assertions. For a float example, await `PageObjectId.LAUNCHER`, click it, then await the displayed panel. The fixture checks console and page errors after each test.
+Import `test` and `expect` from the shared fixture so `page.goto('/')` uses the target's URL. Call `openExample(page)` first; it also asks the page to reduce motion. For an auto-open example, use `waitForChatReady(page, PageObjectID.INPUT)` before chat assertions. For a float example, await `PageObjectID.LAUNCHER`, click it, then await the displayed panel. The fixture checks console and page errors after each test.
 
 Fixtures take an object-destructured first argument, as in `async ({ target }, playWrightUse)`. Playwright rejects any other form. Name the second argument `playWrightUse`, not `use`, so the React hooks lint rule does not mistake it for a hook.
 
@@ -56,9 +56,9 @@ Do not add a per-example port table or a probe that closes its listener before t
 Use the first that works:
 
 1. **`getByRole` / `getByLabel`**, where the element has a stable accessible name.
-2. **`PageObjectId`** test IDs from `@carbon/ai-chat/server`, for the contenteditable input and dynamic or localized markup without a stable role or name.
+2. **`PageObjectID`** test IDs from `@carbon/ai-chat/server`, for the contenteditable input and dynamic or localized markup without a stable role or name.
 
-ARIA IDREFs (`aria-labelledby`, `for`) do not cross a shadow-root boundary, so names can fail there even though Playwright locators pierce open shadow roots. Use `PageObjectId` in that case.
+ARIA IDREFs (`aria-labelledby`, `for`) do not cross a shadow-root boundary, so names can fail there even though Playwright locators pierce open shadow roots. Use `PageObjectID` in that case.
 
 ## What to test
 
@@ -70,10 +70,10 @@ A second concern belongs in a second example; see [examples/AGENTS.md](../AGENTS
 
 Read [mentions and commands](../shared/playwright/tests/mentions-and-commands.spec.ts) when testing an editor popup.
 
-- Type into `PageObjectId.INPUT` with `pressSequentially()`. `fill()` replaces text in one update and skips the separate trigger and filter updates.
+- Type into `PageObjectID.INPUT` with `pressSequentially()`. `fill()` replaces text in one update and skips the separate trigger and filter updates.
 - Prove chip atomicity: Backspace removes the trailing space, then a second Backspace removes the whole chip and restores its trigger.
 - Test `/` after a Shift+Enter newline and in an empty input; a mid-line slash must leave the list closed. Await input text before that negative check so an unready editor cannot pass it.
-- Scope the mock's `Mentions:` or `Commands:` summary to the reply in `PageObjectId.MAIN_PANEL`. A label in the editor proves display, not sent structured data.
+- Scope the mock's `Mentions:` or `Commands:` summary to the reply in `PageObjectID.MAIN_PANEL`. A label in the editor proves display, not sent structured data.
 
 ## State reflected in the host
 

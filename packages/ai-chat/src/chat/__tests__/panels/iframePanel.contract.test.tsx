@@ -10,7 +10,7 @@
 import { act, waitFor } from '@testing-library/react';
 import {
   MessageResponseTypes,
-  PageObjectId,
+  PageObjectID,
   type GenericItem,
 } from '../../../aiChatEntry';
 import {
@@ -119,7 +119,7 @@ async function settle<T>(check: () => T): Promise<T> {
 
 /** The iframe panel, found by its public test ID. */
 function framePanel(): HTMLElement {
-  return getByTestId(PageObjectId.IFRAME_PANEL);
+  return getByTestId(PageObjectID.IFRAME_PANEL);
 }
 
 /** Whether some live region shows text that includes `text`. */

@@ -10,7 +10,7 @@
 import { act } from '@testing-library/react';
 import { userEvent } from 'vitest/browser';
 
-import { PageObjectId } from '../../../../aiChatEntry';
+import { PageObjectID } from '../../../../aiChatEntry';
 import {
   allByRole,
   byRole,
@@ -124,7 +124,7 @@ for (const framework of HOSTS) {
     await expect.poll(() => hasFocus(opener), FOCUS_WAIT).toBe(true);
 
     // Start from outside the header, so the header's own focus result shows.
-    byTestId(PageObjectId.INPUT).focus();
+    byTestId(PageObjectID.INPUT).focus();
     // No public API reaches the header's focus handle, so walk out from the
     // close button to the header view element, as the demo did.
     let node: Element | null = opener;

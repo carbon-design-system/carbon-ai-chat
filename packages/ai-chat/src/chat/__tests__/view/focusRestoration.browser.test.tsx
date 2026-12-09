@@ -14,9 +14,9 @@ import Add16 from '@carbon/icons/es/add--large/16.js';
 
 import {
   ButtonItemType,
-  ChatInstance,
+  ChatUIInstance,
   MessageResponseTypes,
-  PageObjectId,
+  PageObjectID,
 } from '../../../aiChatEntry';
 import {
   DANA,
@@ -58,7 +58,7 @@ focusSetup();
 
 /** Opens the custom panel with one button in its slotted content. */
 async function openCustomPanel(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   label: string,
   disableAnimation: boolean,
   closesPanel: boolean
@@ -117,7 +117,7 @@ function screenShareConfig() {
 
 /** Connects a human agent, the state a screen share request needs. */
 async function joinAgent(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   desk: ReturnType<typeof fakeDesk>
 ) {
   await act(() => instance.serviceDesk.startConversation());
@@ -253,7 +253,7 @@ for (const framework of HOSTS) {
             },
           },
         });
-        const homePanel = () => byTestId(PageObjectId.HOME_SCREEN_PANEL);
+        const homePanel = () => byTestId(PageObjectID.HOME_SCREEN_PANEL);
         await userEvent.click(byRole('button', 'Start conversation'));
         await expect.poll(() => isVisible(homePanel()), FOCUS_WAIT).toBe(false);
         await userEvent.click(byRole('button', 'Return to the home screen'));
@@ -267,7 +267,7 @@ for (const framework of HOSTS) {
         }
         await expect.poll(() => isVisible(homePanel()), FOCUS_WAIT).toBe(false);
         await expect
-          .poll(() => hasFocus(byTestId(PageObjectId.INPUT)), FOCUS_WAIT)
+          .poll(() => hasFocus(byTestId(PageObjectID.INPUT)), FOCUS_WAIT)
           .toBe(true);
       });
     }
@@ -285,7 +285,7 @@ for (const framework of HOSTS) {
       await userEvent.keyboard('{Enter}');
       await expect.poll(() => isVisible(close), FOCUS_WAIT).toBe(false);
       await expect
-        .poll(() => hasFocus(byTestId(PageObjectId.INPUT)), FOCUS_WAIT)
+        .poll(() => hasFocus(byTestId(PageObjectID.INPUT)), FOCUS_WAIT)
         .toBe(true);
     });
 
@@ -298,7 +298,7 @@ for (const framework of HOSTS) {
       });
       expect(found).toBe(true);
       await expect
-        .poll(() => hasFocus(byTestId(PageObjectId.INPUT)), FOCUS_WAIT)
+        .poll(() => hasFocus(byTestId(PageObjectID.INPUT)), FOCUS_WAIT)
         .toBe(true);
 
       // Close the window it just focused: nothing in it can take focus now.

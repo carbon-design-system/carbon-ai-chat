@@ -10,9 +10,9 @@
 import { act, waitFor } from '@testing-library/react';
 
 import {
-  ChatInstance,
-  PageObjectId,
-  PublicConfig,
+  ChatUIInstance,
+  PageObjectID,
+  ChatUIConfig,
   ViewType,
   WriteableElementName,
 } from '../../../aiChatEntry';
@@ -33,9 +33,9 @@ const LINK_LABEL = 'Contract terms';
 
 /** Mounts a chat whose disclaimer shows, and opens its main window unless told not to. */
 async function mountDisclaimer(
-  config: Partial<PublicConfig> = {},
+  config: Partial<ChatUIConfig> = {},
   open = true
-): Promise<ChatInstance> {
+): Promise<ChatUIInstance> {
   const { instance } = await contractChat({
     messaging: { skipWelcome: true },
     strings: { disclaimer_acceptance_label: ACCEPT_LABEL },
@@ -53,7 +53,7 @@ async function mountDisclaimer(
 
 /** The disclaimer's accept button, through its public test ID. */
 function acceptButton(): HTMLElement {
-  return getByTestId(PageObjectId.DISCLAIMER_ACCEPT_BUTTON);
+  return getByTestId(PageObjectID.DISCLAIMER_ACCEPT_BUTTON);
 }
 
 /** Waits until the accept button can be pressed, as it can once the text is read. */
@@ -64,7 +64,7 @@ async function waitForAcceptEnabled(): Promise<void> {
 }
 
 /** Calls requestFocus the way a host would, and returns its result. */
-async function requestFocus(instance: ChatInstance): Promise<boolean | void> {
+async function requestFocus(instance: ChatUIInstance): Promise<boolean | void> {
   let result: boolean | void;
   await act(async () => {
     result = instance.requestFocus();

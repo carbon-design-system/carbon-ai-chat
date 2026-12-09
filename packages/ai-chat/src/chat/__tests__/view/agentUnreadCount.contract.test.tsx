@@ -10,7 +10,7 @@
 import { act, waitFor } from '@testing-library/react';
 import {
   HumanAgentMessageType,
-  PageObjectId,
+  PageObjectID,
   ViewType,
   type MessageResponse,
 } from '../../../aiChatEntry';
@@ -29,7 +29,7 @@ const CLOSED_NAME = 'Open the owned chat';
 const ONE_UNREAD = `${CLOSED_NAME}. 1 owned unread`;
 
 function launcherName(): string {
-  return accessibleName(getByTestId(PageObjectId.LAUNCHER));
+  return accessibleName(getByTestId(PageObjectID.LAUNCHER));
 }
 
 describe('public agent unread count', () => {

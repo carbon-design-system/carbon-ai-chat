@@ -15,8 +15,8 @@
 import { act, waitFor } from '@testing-library/react';
 
 import {
-  ChatInstance,
-  PageObjectId,
+  ChatUIInstance,
+  PageObjectID,
   ViewState,
   ViewType,
 } from '../../../../aiChatEntry';
@@ -24,13 +24,13 @@ import { byRole, byTestId, click } from './dom';
 
 /** Calls `changeView` the way a host would, and waits for it. */
 export async function changeView(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   view: ViewType | Partial<ViewState>
 ): Promise<void> {
   await act(async () => {
     // Older 1.x types require a full state even though partials work at runtime.
     await instance.changeView(
-      view as Parameters<ChatInstance['changeView']>[0]
+      view as Parameters<ChatUIInstance['changeView']>[0]
     );
   });
 }
@@ -40,7 +40,7 @@ export async function changeView(
  * messaging field.
  */
 export async function showUnread(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   isVisible = true
 ): Promise<void> {
   await act(async () => {
@@ -88,12 +88,14 @@ export async function pickFiles(
  * acceptance under the page hostname: the button only takes a click once the
  * panel has measured its content.
  */
-export async function acceptDisclaimer(instance: ChatInstance): Promise<void> {
+export async function acceptDisclaimer(
+  instance: ChatUIInstance
+): Promise<void> {
   const accepted = () =>
     instance.getState().disclaimersAccepted[window.location.hostname] === true;
   await waitFor(() => {
     if (!accepted()) {
-      byTestId(PageObjectId.DISCLAIMER_ACCEPT_BUTTON)?.click();
+      byTestId(PageObjectID.DISCLAIMER_ACCEPT_BUTTON)?.click();
     }
     expect(accepted()).toBe(true);
   });

@@ -8,13 +8,13 @@
  */
 
 import type { MockInstance } from 'vitest';
-import { ChatInstance, ViewType } from '../../../aiChatEntry';
+import { ChatUIInstance, ViewType } from '../../../aiChatEntry';
 import { changeView, contractChat, contractSetup } from '../helpers/contract';
 
 /** How many `console.log` calls a host call to `changeView` makes. */
 async function logsDuringChangeView(
   log: MockInstance,
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   view = ViewType.MAIN_WINDOW
 ): Promise<number> {
   log.mockClear();

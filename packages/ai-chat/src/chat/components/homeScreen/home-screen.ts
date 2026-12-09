@@ -24,7 +24,7 @@ import type { HomeScreenConfig } from '../../../types/config/HomeScreenConfig';
 import type { SendOptions } from '../../../types/instance/ChatInstance';
 import { WriteableElementName } from '../../../types/instance/WriteableElements';
 import { MessageSendSource } from '../../../types/events/eventBusTypes';
-import { PageObjectId } from '../../../testing/PageObjectId';
+import { PageObjectID } from '../../../testing/PageObjectId';
 import { shallowEqual } from '../../../sdk/store/appStore';
 import { NativeChatView } from '../shared/NativeChatView';
 import { writeableElementsOf } from '../../utils/writeableElements';
@@ -107,7 +107,7 @@ class HomeScreenView extends NativeChatView implements HomeScreenProps {
 
     return html`
       <div
-        data-testid=${PageObjectId.HOME_SCREEN_PANEL}
+        data-testid=${PageObjectID.HOME_SCREEN_PANEL}
         class=${classMap({
           'cds-aichat--home-screen': true,
           'cds-aichat--home-screen--background-ai-theme': this.aiEnabled,

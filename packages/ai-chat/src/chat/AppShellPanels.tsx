@@ -47,7 +47,7 @@ import type { ButtonItem, MessageResponse } from '../types/messaging/Messages';
 
 import type { AppState } from '../types/state/AppState';
 
-import type { OnErrorData } from '../types/config/ErrorConfig';
+import type { ChatUIErrorData } from '../types/config/ErrorConfig';
 
 import type { MessageTypeComponentProps } from './components-legacy/MessageTypeComponentProps';
 
@@ -97,7 +97,7 @@ export function useAppShellPanels({
     (state: AppState) => state.languagePack.errors_iconLabel
   );
   const onPanelContentError = useCallback(
-    (errorData: OnErrorData) => {
+    (errorData: ChatUIErrorData) => {
       serviceManager.actions.errorOccurred(errorData);
       serviceManager.store.dispatch(
         viewActions.announceMessage({ messageID: 'errors_singleMessage' })

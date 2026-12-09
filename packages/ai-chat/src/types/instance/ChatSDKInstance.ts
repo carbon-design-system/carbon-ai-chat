@@ -8,25 +8,25 @@
  */
 
 import type { BusEventType } from '../events/eventBusTypes';
-import type { ChatSDKInstanceMessaging } from '../config/ChatSDKInstanceMessaging';
-import type { ChatInstanceServiceDeskActions } from './ChatInstanceServiceDeskActions';
-import type { TypeAndHandler } from './EventHandlers';
+import type { ChatInstanceMessaging } from '../config/ChatSDKInstanceMessaging';
+import type { ChatInstanceServiceDesk } from './ChatInstanceServiceDeskActions';
+import type { EventBusSubscription } from './EventHandlers';
 import type { ChatStateAccess } from './ChatSDKState';
 
 /**
  * The 18 events a conversation fires with no interface, and the only ones its instance's `on`
- * accepts. {@link ChatInstance} accepts every {@link BusEventType}, so the interface events stay
+ * accepts. {@link ChatUIInstance} accepts every {@link BusEventType}, so the interface events stay
  * available to a prebuilt chat.
  *
  * {@link BusEventType.CHUNK_USER_DEFINED_RESPONSE} is not here, because it fires only from
- * {@link ChatInstanceMessaging.addMessageChunk}. {@link BusEventType.USER_DEFINED_RESPONSE} is here,
- * because {@link ChatInstanceMessaging.upsertMessage} fires it for a user-defined item.
+ * {@link ChatUIInstanceMessaging.addMessageChunk}. {@link BusEventType.USER_DEFINED_RESPONSE} is here,
+ * because {@link ChatUIInstanceMessaging.upsertMessage} fires it for a user-defined item.
  * {@link BusEventType.CHAT_READY} is not here, because a conversation with no interface is ready
  * when it is handed to you.
  *
  * @category SDK
  */
-export type ChatSDKEventType =
+export type ChatEventType =
   // Messages
   | BusEventType.PRE_SEND
   | BusEventType.SEND
@@ -56,13 +56,13 @@ export type ChatSDKEventType =
  *
  * @category SDK
  */
-export type ChatSDKHandlers =
-  | TypeAndHandler<ChatSDKInstance, ChatSDKEventType>
-  | TypeAndHandler<ChatSDKInstance, ChatSDKEventType>[];
+export type EventBusSubscriptions =
+  | EventBusSubscription<ChatInstance, ChatEventType>
+  | EventBusSubscription<ChatInstance, ChatEventType>[];
 
 /**
  * A conversation with no interface members: messaging, human agent actions, state, and conversation
- * events. {@link ChatInstance} extends it, so a prebuilt chat has all of this too.
+ * events. {@link ChatUIInstance} extends it, so a prebuilt chat has all of this too.
  *
  * Code written against this type works with any chat, because it uses no view, panel, input, or
  * focus member. A `createChatSDK` function that starts a conversation with no interface arrives with
@@ -70,16 +70,16 @@ export type ChatSDKHandlers =
  *
  * @category SDK
  */
-export interface ChatSDKInstance {
+export interface ChatInstance {
   /**
    * Messaging actions for the conversation.
    */
-  messaging: ChatSDKInstanceMessaging;
+  messaging: ChatInstanceMessaging;
 
   /**
    * Actions that are related to a service desk integration.
    */
-  serviceDesk: ChatInstanceServiceDeskActions;
+  serviceDesk: ChatInstanceServiceDesk;
 
   /**
    * Reads and observes immutable state snapshots of the conversation.
@@ -88,7 +88,7 @@ export interface ChatSDKInstance {
 
   /**
    * Adds the given event handler as a listener for events of the given type. Only conversation
-   * events are accepted; see {@link ChatSDKEventType | the conversation events}.
+   * events are accepted; see {@link ChatEventType | the conversation events}.
    *
    * @param handlers The handler or handlers along with the event type to start listening for events.
    * @returns The instance for method chaining.
@@ -103,11 +103,11 @@ export interface ChatSDKInstance {
    * });
    * ```
    */
-  on(handlers: ChatSDKHandlers): this;
+  on(handlers: EventBusSubscriptions): this;
 
   /**
-   * Removes an event listener that was previously added via {@link ChatSDKInstance.on | on} or
-   * {@link ChatSDKInstance.once | once}.
+   * Removes an event listener that was previously added via {@link ChatInstance.on | on} or
+   * {@link ChatInstance.once | once}.
    *
    * @param handlers The handler or handlers along with the event type to stop listening for events.
    * @returns The instance for method chaining.
@@ -123,7 +123,7 @@ export interface ChatSDKInstance {
    * instance.off({ type: BusEventType.RECEIVE, handler: onReceive });
    * ```
    */
-  off(handlers: ChatSDKHandlers): this;
+  off(handlers: EventBusSubscriptions): this;
 
   /**
    * Adds the given event handler as a listener for events of the given type. After the first event is
@@ -142,5 +142,5 @@ export interface ChatSDKInstance {
    * });
    * ```
    */
-  once(handlers: ChatSDKHandlers): this;
+  once(handlers: EventBusSubscriptions): this;
 }

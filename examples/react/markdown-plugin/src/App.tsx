@@ -23,7 +23,7 @@
 import {
   ChatCustomElement,
   type MarkdownItPlugin,
-  type PublicConfig,
+  type ChatUIConfig,
 } from '@carbon/ai-chat';
 import markdownItKatexModule from '@vscode/markdown-it-katex';
 import React, { useMemo } from 'react';
@@ -39,7 +39,7 @@ const markdownItKatex = ((
   }
 ).default ?? markdownItKatexModule) as MarkdownItPlugin;
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     customSendMessage,
   },

@@ -7,7 +7,7 @@
  *  @license
  */
 
-import type { ChatSDKHandlers } from '../index';
+import type { EventBusSubscriptions } from '../index';
 import { MessageState } from '../../types/config/MessagingConfig';
 import {
   BusEventType,
@@ -75,7 +75,7 @@ describe('SDK public write lifetime', () => {
       const entered = gate();
       const release = gate();
       const received: string[] = [];
-      const handler: ChatSDKHandlers = {
+      const handler: EventBusSubscriptions = {
         type: BusEventType.RECEIVE,
         handler: (event: BusEventReceive): void => {
           received.push(event.data.id);
@@ -124,7 +124,7 @@ describe('SDK public write lifetime', () => {
   it('stops nested sibling callbacks when the first callback removes their response', async () => {
     await withSDK(async (sdk) => {
       const calls: string[] = [];
-      const handler: ChatSDKHandlers = {
+      const handler: EventBusSubscriptions = {
         type: BusEventType.USER_DEFINED_RESPONSE,
         handler: async (event: BusEventUserDefinedResponse) => {
           const id = event.data.fullMessage.id;
@@ -170,7 +170,7 @@ describe('SDK public write lifetime', () => {
     await withSDK(
       async (sdk) => {
         const received: string[] = [];
-        const handlers: ChatSDKHandlers = [
+        const handlers: EventBusSubscriptions = [
           {
             type: BusEventType.PRE_RECEIVE,
             handler: (event: BusEventPreReceive): void => {
@@ -272,7 +272,7 @@ describe('SDK public write lifetime', () => {
         textResponse('settled', 'Retained settled text')
       );
       const received: string[] = [];
-      const handlers: ChatSDKHandlers = [
+      const handlers: EventBusSubscriptions = [
         {
           type: BusEventType.PRE_RECEIVE,
           handler: (event: BusEventPreReceive): void => {
@@ -320,7 +320,7 @@ describe('SDK public write lifetime', () => {
       const victimPreReceive = gate();
       const release = gate();
       const received: string[] = [];
-      const handlers: ChatSDKHandlers = [
+      const handlers: EventBusSubscriptions = [
         {
           type: BusEventType.PRE_RECEIVE,
           handler: (event: BusEventPreReceive): void => {

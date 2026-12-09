@@ -20,7 +20,7 @@ import { fireEvent, render, waitFor } from '@testing-library/react';
 import '../../web-components/cds-aichat-container';
 import { ChatContainer } from '../ChatContainer';
 import { ChatCustomElement } from '../ChatCustomElement';
-import { ChatInstance } from '../../types/instance/ChatInstance';
+import { ChatUIInstance } from '../../types/instance/ChatInstance';
 import {
   createBaseConfig,
   getChatHost,
@@ -58,7 +58,7 @@ describe('React render props through the shared container', () => {
   ] as const)(
     'keeps native home content and its assigned slot stable through %s',
     async (_name, Wrapper) => {
-      let instance: ChatInstance;
+      let instance: ChatUIInstance;
       const after = vi.fn();
       const homescreen = { isOn: true, greeting: 'Welcome' };
       const host = (withPortal: boolean, greeting = 'Welcome') => (
@@ -180,7 +180,7 @@ describe('React render props through the shared container', () => {
   ] as const)(
     'keeps native header slots and consumer state through %s updates and custom-header replacement',
     async (_name, Wrapper) => {
-      let instance: ChatInstance;
+      let instance: ChatUIInstance;
       const after = vi.fn();
       const host = (custom = false, title = 'Original header') => (
         <Wrapper

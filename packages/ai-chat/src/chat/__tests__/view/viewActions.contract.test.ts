@@ -9,7 +9,7 @@
 
 import { act, waitFor } from '@testing-library/react';
 
-import { ChatInstance, PageObjectId, ViewType } from '../../../aiChatEntry';
+import { ChatUIInstance, PageObjectID, ViewType } from '../../../aiChatEntry';
 import {
   byRole,
   byTestId,
@@ -31,7 +31,7 @@ import {
 describe('requestFocus', () => {
   contractSetup();
 
-  async function mountOpen(): Promise<ChatInstance> {
+  async function mountOpen(): Promise<ChatUIInstance> {
     const backend = fakeBackend({ autoResolve: true });
     const { instance } = await contractChat({
       messaging: { customSendMessage: backend.customSendMessage },
@@ -48,7 +48,7 @@ describe('requestFocus', () => {
     });
     await waitFor(() =>
       expect(
-        isShownWithin(deepActiveElement(), byTestId(PageObjectId.INPUT))
+        isShownWithin(deepActiveElement(), byTestId(PageObjectID.INPUT))
       ).toBe(true)
     );
   });
@@ -106,7 +106,7 @@ describe('home screen back-to-assistant flag', () => {
   it('is false while the home screen shows on first open', async () => {
     const { instance } = await mountWithHomeScreen();
     await changeView(instance, ViewType.MAIN_WINDOW);
-    expect(byTestId(PageObjectId.HOME_SCREEN_PANEL)).not.toBeNull();
+    expect(byTestId(PageObjectID.HOME_SCREEN_PANEL)).not.toBeNull();
     expect(instance.getState().homeScreenState).toEqual({
       isHomeScreenOpen: true,
       showBackToAssistant: false,
@@ -122,7 +122,7 @@ describe('home screen back-to-assistant flag', () => {
       isHomeScreenOpen: false,
       showBackToAssistant: false,
     });
-    expect(byTestId(PageObjectId.HOME_SCREEN_PANEL)).toBeNull();
+    expect(byTestId(PageObjectID.HOME_SCREEN_PANEL)).toBeNull();
   });
 
   it('turns true when the user goes back to the home screen from a conversation, and the home screen offers the way back', async () => {
@@ -136,12 +136,12 @@ describe('home screen back-to-assistant flag', () => {
         showBackToAssistant: true,
       })
     );
-    expect(byTestId(PageObjectId.HOME_SCREEN_PANEL)).not.toBeNull();
+    expect(byTestId(PageObjectID.HOME_SCREEN_PANEL)).not.toBeNull();
 
     await click(byRole('button', STRINGS.homeScreen_returnToAssistant));
     await waitFor(() =>
       expect(instance.getState().homeScreenState.isHomeScreenOpen).toBe(false)
     );
-    expect(byTestId(PageObjectId.HOME_SCREEN_PANEL)).toBeNull();
+    expect(byTestId(PageObjectID.HOME_SCREEN_PANEL)).toBeNull();
   });
 });

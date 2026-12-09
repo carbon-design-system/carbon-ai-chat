@@ -11,7 +11,7 @@ import { act, waitFor } from '@testing-library/react';
 import {
   MessageResponseTypes,
   MessageState,
-  type ChatInstance,
+  type ChatUIInstance,
   type MessageResponse,
 } from '../../../aiChatEntry';
 import {
@@ -46,7 +46,7 @@ function response(
 }
 
 async function write(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   id: string,
   flags: Array<boolean | undefined>,
   state = MessageState.STREAMING,

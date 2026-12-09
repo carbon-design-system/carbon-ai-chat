@@ -9,7 +9,7 @@
 
 import { act } from '@testing-library/react';
 
-import { PageObjectId } from '../../../aiChatEntry';
+import { PageObjectID } from '../../../aiChatEntry';
 import {
   byTestId,
   contractSetup,
@@ -42,7 +42,7 @@ describe('requestFocus with a disabled input', () => {
     const editor = await act(async () => instance.input.getEditor());
     expect(editor.isEditable).toBe(false);
     // The loaded editor is the input the chat shows.
-    expect(byTestId(PageObjectId.INPUT)).toBe(editor.view.dom);
+    expect(byTestId(PageObjectID.INPUT)).toBe(editor.view.dom);
     const button = focusHostButton();
     let result: boolean | void;
     await act(async () => {

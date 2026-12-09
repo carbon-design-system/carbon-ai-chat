@@ -20,7 +20,7 @@ import '../../../web-components/cds-aichat-container';
 import { ChatContainer } from '../../../react/ChatContainer';
 import { ChatCustomElement } from '../../../react/ChatCustomElement';
 import type { ChatContainerProps } from '../../../types/component/ChatContainer';
-import type { ChatInstance } from '../../../types/instance/ChatInstance';
+import type { ChatUIInstance } from '../../../types/instance/ChatInstance';
 import type { CustomSendMessageOptions } from '../../../types/config/MessagingConfig';
 import { MessageState } from '../../../types/config/MessagingConfig';
 import type {
@@ -217,7 +217,7 @@ interface ResponseStream {
 }
 
 export function sendResponse(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   message: Identified,
   mode: SendMode
 ) {
@@ -240,7 +240,7 @@ type StreamedItem = GenericItem & {
  * snapshot, appending each partial item's text, and sends it whole each time.
  */
 function createResponseStream(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   responseID: string,
   mode: SendMode
 ): ResponseStream {
@@ -338,7 +338,7 @@ function responseID() {
  * then completes the item and sends the final response.
  */
 export async function streamText(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   mode: SendMode,
   requestID: string,
   text: string,
@@ -409,7 +409,7 @@ export async function streamText(
 
 /** Sends the two `user_defined` items a non-streamed custom response has. */
 export function sendUserDefined(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   mode: SendMode,
   requestID: string
 ) {
@@ -441,7 +441,7 @@ export function sendUserDefined(
 
 /** Streams a `user_defined` item word by word. */
 export async function streamUserDefined(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   mode: SendMode,
   requestID: string
 ) {
@@ -478,7 +478,7 @@ export async function streamUserDefined(
  * streams; `addMessageChunk` holds the whole item until its final response.
  */
 export async function streamCarousel(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   requestID: string,
   cardDelay: number
 ) {
@@ -513,7 +513,7 @@ export type Responder = (
   text: string,
   request: MessageRequest,
   options: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) => Promise<void> | void;
 
 /**
@@ -554,7 +554,7 @@ function renderUserDefinedResponse({
 }
 
 export interface ScrollChat {
-  instance: ChatInstance;
+  instance: ChatUIInstance;
   root: ShadowRoot;
   /** `.cds-aichat--messages`. */
   list: HTMLElement;
@@ -587,7 +587,7 @@ export async function mountScrollChat(
       '.scroll-test-host { position: fixed; bottom: 0; inset-inline-end: 0; width: 928px; height: 672px; }';
     document.head.appendChild(style);
   }
-  let instance: ChatInstance;
+  let instance: ChatUIInstance;
   let resolveRendered: () => void;
   const rendered = new Promise<void>((resolve) => {
     resolveRendered = resolve;

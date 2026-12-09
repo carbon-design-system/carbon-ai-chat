@@ -11,9 +11,9 @@ import { act, waitFor } from '@testing-library/react';
 
 import {
   BusEventType,
-  ChatInstance,
+  ChatUIInstance,
   KeyboardShortcuts,
-  PageObjectId,
+  PageObjectID,
   ViewType,
   WriteableElementName,
 } from '../../../aiChatEntry';
@@ -178,7 +178,7 @@ const REPLY_NAME = 'Reply from Contract bot Hi';
  */
 async function openWithReply(
   keyboardShortcuts?: KeyboardShortcuts
-): Promise<ChatInstance> {
+): Promise<ChatUIInstance> {
   const { instance } = await contractChat({
     messaging: { skipWelcome: true },
     assistantName: 'Contract bot',
@@ -223,7 +223,7 @@ describe('keyboardShortcuts.messageFocusToggle', () => {
       expect(deepActiveElement()).toBe(byRole('button', REPLY_NAME))
     );
     expect(
-      isShownWithin(deepActiveElement(), byTestId(PageObjectId.MAIN_PANEL))
+      isShownWithin(deepActiveElement(), byTestId(PageObjectID.MAIN_PANEL))
     ).toBe(true);
     await press(F6);
     await waitFor(() => expect(focusIsInInput()).toBe(true));

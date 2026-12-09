@@ -13,11 +13,11 @@ import {
   BusEventType,
   MessageResponseTypes,
   MessageState,
-  OnErrorType,
+  ErrorType,
   type BusEventUserDefinedResponse,
   type GenericItem,
   type MessageResponse,
-  type OnErrorData,
+  type ChatUIErrorData,
 } from '../../../aiChatEntry';
 import {
   addChunk,
@@ -60,7 +60,7 @@ describe('public legacy chunk lifecycle', () => {
   contractSetup();
 
   it('reveals a chunked grid and its actual nested custom content only at final_response', async () => {
-    const errors: OnErrorData[] = [];
+    const errors: ChatUIErrorData[] = [];
     const mount = await contractChat({
       openChatByDefault: true,
       messaging: { skipWelcome: true },
@@ -132,7 +132,7 @@ describe('public legacy chunk lifecycle', () => {
   it('does not let a late final for a failed request release a newer pending send or its queued successor', async () => {
     const enteredSecond = deferred();
     const finishSecond = deferred();
-    const errors: OnErrorData[] = [];
+    const errors: ChatUIErrorData[] = [];
     const sent: string[] = [];
     let failedRequestID: string;
     const mount = await contractChat({
@@ -198,7 +198,7 @@ describe('public legacy chunk lifecycle', () => {
         'Third request',
       ]);
       expect(errors.map(({ errorType }) => errorType)).toEqual([
-        OnErrorType.MESSAGE_COMMUNICATION,
+        ErrorType.MESSAGE_COMMUNICATION,
       ]);
     } finally {
       finishSecond.resolve();

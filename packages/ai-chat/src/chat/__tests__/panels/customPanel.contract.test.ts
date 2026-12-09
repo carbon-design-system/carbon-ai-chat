@@ -11,9 +11,9 @@ import { act, waitFor } from '@testing-library/react';
 
 import {
   BusEventType,
-  ChatInstance,
+  ChatUIInstance,
   CustomPanelOpenOptions,
-  PageObjectId,
+  PageObjectID,
   PanelType,
   ViewType,
 } from '../../../aiChatEntry';
@@ -63,7 +63,7 @@ async function mountOpen() {
 
 /** Opens a panel the way a host would, and waits for the call. */
 async function openPanel(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   options?: CustomPanelOpenOptions,
   type?: PanelType
 ): Promise<void> {
@@ -74,7 +74,7 @@ async function openPanel(
 
 /** Closes a panel the way a host would, and waits for the call. */
 async function closePanel(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   type?: PanelType
 ): Promise<void> {
   await act(async () => {
@@ -94,7 +94,7 @@ async function waitForEvent(
 }
 
 /** Writes a span into the custom panel's writeable element. */
-function writePanelContent(instance: ChatInstance): HTMLElement {
+function writePanelContent(instance: ChatUIInstance): HTMLElement {
   const span = document.createElement('span');
   span.textContent = 'Contract panel content';
   instance.writeableElements.customPanelElement.append(span);
@@ -342,7 +342,7 @@ describe('customPanelElement', () => {
     const events = recordEvents(instance, PANEL_EVENTS);
     await openPanel(instance);
     await waitForEvent(events, BusEventType.CUSTOM_PANEL_OPEN);
-    const panel = getByTestId(PageObjectId.CUSTOM_PANEL);
+    const panel = getByTestId(PageObjectID.CUSTOM_PANEL);
     expect(isHidden(panel)).toBe(false);
     expect(isShownWithin(content, panel)).toBe(true);
   });

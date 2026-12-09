@@ -12,7 +12,7 @@ import { act, render, waitFor } from '@testing-library/react';
 import {
   ChatContainer,
   type ChatContainerProps,
-  type ChatInstance,
+  type ChatUIInstance,
 } from '../../../aiChatEntry';
 import {
   contractSetup,
@@ -147,7 +147,7 @@ describe('public typing indicator announcement', () => {
       messageTimeoutSecs: 0,
     };
     const rendered = deferred();
-    let instance: ChatInstance | undefined;
+    let instance: ChatUIInstance | undefined;
     const props = (assistantName: string) =>
       ({
         openChatByDefault: true,
@@ -155,7 +155,7 @@ describe('public typing indicator announcement', () => {
         strings,
         homescreen,
         messaging,
-        onBeforeRender: (handed: ChatInstance) => {
+        onBeforeRender: (handed: ChatUIInstance) => {
           instance = handed;
         },
         onAfterRender: () => rendered.resolve(),

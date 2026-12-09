@@ -29,12 +29,12 @@
 
 import {
   ChatCustomElement,
-  type ChatContainerPropsMarkdown,
+  type ChatContainerMarkdownProps,
   type MarkdownRendererCodeBlockArgs,
   type MarkdownRendererImageArgs,
   type MarkdownRendererLinkArgs,
   type MarkdownRendererTableArgs,
-  type PublicConfig,
+  type ChatUIConfig,
 } from '@carbon/ai-chat';
 import Card from '@carbon/ai-chat-components/es/react/card';
 import CodeSnippet from '@carbon/ai-chat-components/es/react/code-snippet';
@@ -52,7 +52,7 @@ import { createRoot } from 'react-dom/client';
 import { customSendMessage } from './customSendMessage';
 import '@carbon/styles/css/styles.css';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     customSendMessage,
   },
@@ -77,7 +77,7 @@ function App() {
   // The customRenderers object must be referentially stable across renders —
   // a fresh object identity would force the markdown element to re-reconcile
   // every slot host on every render.
-  const markdown = useMemo<ChatContainerPropsMarkdown>(
+  const markdown = useMemo<ChatContainerMarkdownProps>(
     () => ({
       customRenderers: {
         // Element replacement — render fenced code without a detected-language

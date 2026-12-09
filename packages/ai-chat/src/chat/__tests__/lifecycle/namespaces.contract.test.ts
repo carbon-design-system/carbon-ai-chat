@@ -10,7 +10,7 @@
 import { act } from '@testing-library/react';
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   ViewType,
   readCarbonChatSession,
 } from '../../../aiChatEntry';
@@ -31,7 +31,7 @@ async function twoChats() {
   const config = { messaging: { skipWelcome: true } };
   const north = await contractChat({ ...config, namespace: 'north' });
   const south = await contractChat({ ...config, namespace: 'south' });
-  const idsOf = (instance: ChatInstance) =>
+  const idsOf = (instance: ChatUIInstance) =>
     instance.getState().messages.map(({ id }) => id);
   return {
     north: north.instance,

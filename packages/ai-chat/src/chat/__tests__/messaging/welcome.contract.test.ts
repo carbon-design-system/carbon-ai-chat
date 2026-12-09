@@ -13,7 +13,7 @@ import {
   BusEventPreSend,
   BusEventSend,
   BusEventType,
-  ChatInstance,
+  ChatUIInstance,
   MessageRequest,
   MessageSendSource,
   ViewType,
@@ -31,7 +31,7 @@ import {
 } from '../helpers/contract';
 
 /** Opens the main window, the way a host's own button would. */
-async function openMainWindow(instance: ChatInstance): Promise<void> {
+async function openMainWindow(instance: ChatUIInstance): Promise<void> {
   await act(async () => {
     await instance.changeView(ViewType.MAIN_WINDOW);
   });

@@ -12,9 +12,9 @@ import { act, waitFor } from '@testing-library/react';
 import {
   BusEventFeedback,
   BusEventType,
-  ChatInstance,
+  ChatUIInstance,
   GenericItem,
-  PublicConfig,
+  ChatUIConfig,
   ViewType,
 } from '../../../aiChatEntry';
 import {
@@ -49,7 +49,7 @@ function feedbackItem(text: string, feedbackID: string): GenericItem {
 }
 
 /** Mounts a chat with the test strings and opens the main window. */
-async function openChat(config: Partial<PublicConfig> = {}) {
+async function openChat(config: Partial<ChatUIConfig> = {}) {
   const backend = fakeBackend();
   const mount = await contractChat({
     ...config,
@@ -65,7 +65,7 @@ async function openChat(config: Partial<PublicConfig> = {}) {
 
 /** Adds a response asking for feedback, and waits for `thumbs` thumbs up. */
 async function addFeedbackResponse(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   id: string,
   thumbs: number
 ): Promise<void> {
@@ -78,7 +78,7 @@ async function addFeedbackResponse(
 }
 
 /** Clicks a thumbs up and returns the ID of the message its event names. */
-async function rate(instance: ChatInstance, button: HTMLElement) {
+async function rate(instance: ChatUIInstance, button: HTMLElement) {
   const events = recordEvents(instance, [BusEventType.FEEDBACK]);
   await click(button);
   events.stop();

@@ -13,10 +13,10 @@ import { act, waitFor } from '@testing-library/react';
 
 import {
   ButtonItemType,
-  ChatInstance,
+  ChatUIInstance,
   GenericItem,
   MessageResponseTypes,
-  PageObjectId,
+  PageObjectID,
   ViewType,
   WriteableElementName,
 } from '../../../aiChatEntry';
@@ -61,18 +61,18 @@ function giveButtonLayout(button: HTMLElement): void {
   }
 }
 
-async function addItem(instance: ChatInstance, item: GenericItem) {
+async function addItem(instance: ChatUIInstance, item: GenericItem) {
   await act(() =>
     instance.messaging.addMessage(responseOf('focus-target', [item]))
   );
 }
 
 async function openTarget(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   target: Target
 ): Promise<HTMLElement> {
   if (target === 'disclaimer') {
-    const button = getByTestId(PageObjectId.DISCLAIMER_ACCEPT_BUTTON);
+    const button = getByTestId(PageObjectID.DISCLAIMER_ACCEPT_BUTTON);
     await waitFor(() =>
       expect(byRole('button', ACCEPT_LABEL).hasAttribute('disabled')).toBe(
         false

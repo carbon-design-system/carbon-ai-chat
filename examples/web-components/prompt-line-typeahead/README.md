@@ -19,7 +19,7 @@
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
 | `<cds-aichat-custom-element>` | custom element | Mounts the chat UI at the fullscreen baseline. |
-| `PublicConfig` | type | Types the config bound to the element's properties. |
+| `ChatUIConfig` | type | Types the config bound to the element's properties. |
 | `SuggestionItem` | type | Shape of each entry returned from `items`. |
 | `.input` (`input.autocomplete`) | property | Registers the typeahead behavior on the input. |
 | `autocomplete.items` | property | Async filter that returns matching `SuggestionItem`s. |

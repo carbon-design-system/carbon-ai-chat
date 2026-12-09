@@ -132,7 +132,7 @@ function selectHasInFlightUpload(state: ConversationState): boolean {
  * Effective read-only state of the active input. The input slices hold a
  * runtime override (`boolean | null`); when it is `null` the value is derived
  * from config. For the assistant input the baseline is
- * {@link PublicConfig.isReadonly}; the human-agent input has no config baseline
+ * {@link ChatUIConfig.isReadonly}; the human-agent input has no config baseline
  * (it is driven entirely by the service-desk flow).
  */
 function selectInputIsReadonly(state: ConversationState): boolean {

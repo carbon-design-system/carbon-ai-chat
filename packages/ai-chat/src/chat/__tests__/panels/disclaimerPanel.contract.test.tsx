@@ -10,7 +10,7 @@
 import { act, waitFor } from '@testing-library/react';
 import {
   CarbonTheme,
-  PageObjectId,
+  PageObjectID,
   type ChatContainerProps,
 } from '../../../aiChatEntry';
 import {
@@ -60,7 +60,7 @@ function disclaimerProps(
 
 /** The Accept control, by its public test ID. */
 function accept(): HTMLElement {
-  return getByTestId(PageObjectId.DISCLAIMER_ACCEPT_BUTTON);
+  return getByTestId(PageObjectID.DISCLAIMER_ACCEPT_BUTTON);
 }
 
 /** Mounts one React host with these props. */

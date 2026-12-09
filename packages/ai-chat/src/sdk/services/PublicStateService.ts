@@ -8,7 +8,7 @@
  */
 
 import { BusEventType } from '../../types/events/eventBusTypes';
-import { PublicChatState } from '../../types/instance/PublicChatState';
+import { ChatUIState } from '../../types/instance/PublicChatState';
 import { ConversationState } from '../../types/state/ConversationState';
 import {
   PublicStateProjectionObserver,
@@ -27,7 +27,7 @@ interface PublicStateListenerRegistration {
 
 export class PublicStateService {
   private cache: PublicStateSnapshotCache;
-  private currentSnapshot: PublicChatState;
+  private currentSnapshot: ChatUIState;
   private currentSnapshotState: ConversationState;
   private publishedState: ConversationState;
   private listeners = new Set<PublicStateListenerRegistration>();
@@ -56,7 +56,7 @@ export class PublicStateService {
     this.currentSnapshotState = undefined;
   }
 
-  get = (): PublicChatState => {
+  get = (): ChatUIState => {
     if (this.isPublishing && this.currentSnapshot) {
       return this.currentSnapshot;
     }
@@ -64,7 +64,7 @@ export class PublicStateService {
     return this.getLive();
   };
 
-  getLive = (): PublicChatState => {
+  getLive = (): ChatUIState => {
     const state = this.serviceManager.store.getState();
     if (this.currentSnapshot && this.currentSnapshotState === state) {
       return this.currentSnapshot;
@@ -92,7 +92,7 @@ export class PublicStateService {
   };
 
   select = <Selected>(
-    selector: (state: PublicChatState) => Selected,
+    selector: (state: ChatUIState) => Selected,
     listener: (value: Selected) => void,
     options?: { isEqual?: (left: Selected, right: Selected) => boolean }
   ): (() => void) => {
@@ -229,7 +229,7 @@ export class PublicStateService {
     });
   }
 
-  private snapshotFor(state: ConversationState): PublicChatState {
+  private snapshotFor(state: ConversationState): ChatUIState {
     if (
       this.currentSnapshot &&
       (this.currentSnapshotState === state ||

@@ -44,8 +44,8 @@ import {
   ViewChangeReason,
 } from '../../types/events/eventBusTypes';
 import { SendOptions } from '../../types/instance/ChatInstance';
-import { PublicChatState } from '../../types/instance/PublicChatState';
-import { OnErrorData } from '../../types/config/ErrorConfig';
+import { ChatUIState } from '../../types/instance/PublicChatState';
+import { ChatUIErrorData } from '../../types/config/ErrorConfig';
 import { DeepPartial } from '../../types/utilities/DeepPartial';
 import type { JSONContent } from '@tiptap/core';
 
@@ -78,7 +78,7 @@ class ChatInstanceService {
   }
 
   /** @see PublicStateService.getPublicChatState */
-  getPublicChatState(): PublicChatState {
+  getPublicChatState(): ChatUIState {
     return this.serviceManager.publicStateService.getPublicChatState();
   }
 
@@ -300,7 +300,7 @@ class ChatInstanceService {
    *
    * @param error Details about the error or the error object.
    */
-  errorOccurred(error: OnErrorData) {
+  errorOccurred(error: ChatUIErrorData) {
     consoleError('An error has occurred', error);
 
     if (error.catastrophicErrorType) {
@@ -312,7 +312,7 @@ class ChatInstanceService {
     );
   }
 
-  conversationErrorOccurred(error: OnErrorData, generation?: number) {
+  conversationErrorOccurred(error: ChatUIErrorData, generation?: number) {
     const failure = this.serviceManager.messageCoordinator.fail(
       error,
       generation
@@ -336,7 +336,7 @@ class ChatInstanceService {
   /**
    * Ends the conversation with a human agent. This does not request confirmation from the user first. If the user
    * is not connected or connecting to a human agent, this function has no effect. You can determine if the user is
-   * connected or connecting by calling {@link ChatInstance.getState}. Note that this function
+   * connected or connecting by calling {@link ChatUIInstance.getState}. Note that this function
    * returns a Promise that only resolves when the conversation has ended. This includes after the
    * {@link BusEventType.HUMAN_AGENT_PRE_END_CHAT} and {@link BusEventType.HUMAN_AGENT_END_CHAT} events have been fired and
    * resolved.

@@ -10,10 +10,10 @@
 import { act, waitFor } from '@testing-library/react';
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   HomeScreenConfig,
   MessageSendSource,
-  PageObjectId,
+  PageObjectID,
   ViewType,
 } from '../../../aiChatEntry';
 import {
@@ -58,14 +58,14 @@ async function openHomeScreen(
 
 /** The text the home screen shows, with whitespace collapsed. */
 function homeScreenText(): string {
-  return shownText(getByTestId(PageObjectId.HOME_SCREEN_PANEL)).replace(
+  return shownText(getByTestId(PageObjectID.HOME_SCREEN_PANEL)).replace(
     /\s+/g,
     ' '
   );
 }
 
 /** Waits until the home screen has closed. */
-async function waitForConversation(instance: ChatInstance): Promise<void> {
+async function waitForConversation(instance: ChatUIInstance): Promise<void> {
   await waitFor(() =>
     expect(instance.state.get().homeScreenState.isHomeScreenOpen).toBe(false)
   );
@@ -117,7 +117,7 @@ describe('homescreen.starters', () => {
     expect(
       isShownWithin(
         byRole('button', 'Starter two'),
-        getByTestId(PageObjectId.HOME_SCREEN_PANEL)
+        getByTestId(PageObjectID.HOME_SCREEN_PANEL)
       )
     ).toBe(true);
   });
@@ -175,7 +175,7 @@ describe('homescreen.customContentOnly', () => {
       instance.writeableElements.homeScreenAfterStartersElement.append(span);
     });
     expect(
-      isShownWithin(span, getByTestId(PageObjectId.HOME_SCREEN_PANEL))
+      isShownWithin(span, getByTestId(PageObjectID.HOME_SCREEN_PANEL))
     ).toBe(true);
     expect(isHidden(span)).toBe(false);
   });

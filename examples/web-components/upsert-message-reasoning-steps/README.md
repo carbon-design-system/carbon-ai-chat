@@ -21,7 +21,7 @@ Mocks two reasoning-streaming patterns — discrete `ReasoningStep` items (the d
 | --- | --- | --- |
 | `<cds-aichat-custom-element>` | custom element | Mounts the chat UI. |
 | `messaging.customSendMessage` | property | Dispatches to the two reasoning scenario runners. |
-| `onBeforeRender` | property | Captures the `ChatInstance`. |
+| `onBeforeRender` | property | Captures the `ChatUIInstance`. |
 | `MessageResponseTypes.OPTION` | enum value | Welcome-message scenario picker. |
 | `OptionItemPreference.DROPDOWN` | enum value | Renders scenario picker as a dropdown. |
 | `ReasoningStep` | type | Individual reasoning step payload. |
@@ -29,8 +29,8 @@ Mocks two reasoning-streaming patterns — discrete `ReasoningStep` items (the d
 | `MessageResponse` | type | Full snapshot returned by each upsert updater. |
 | `MessageState` | enum value | `STREAMING` per update, `COMPLETE` on the final call. |
 | `instance.messaging.upsertMessage` | API | Inserts + updates the welcome and the streamed reasoning in place. |
-| `ChatInstance` | type | Type of the instance handle. |
-| `PublicConfig` | type | Types the chat configuration object. |
+| `ChatUIInstance` | type | Type of the instance handle. |
+| `ChatUIConfig` | type | Types the chat configuration object. |
 
 ## Run it
 

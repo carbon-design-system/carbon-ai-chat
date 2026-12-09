@@ -18,12 +18,12 @@ import { act, waitFor } from '@testing-library/react';
 import { html, nothing, render } from 'lit';
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   GenericItem,
   MarkdownItPlugin,
   MessageRequest,
   MessageResponseTypes,
-  PageObjectId,
+  PageObjectID,
   ViewType,
 } from '../../../aiChatEntry';
 import {
@@ -140,8 +140,8 @@ describe('cds-aichat-container element', () => {
       skipWelcome: true,
       customSendMessage: backend.customSendMessage,
     };
-    let instance: ChatInstance | null = null;
-    const onAfterRender = (handed: ChatInstance) => {
+    let instance: ChatUIInstance | null = null;
+    const onAfterRender = (handed: ChatUIInstance) => {
       instance = handed;
     };
     const root = document.body.appendChild(document.createElement('div'));
@@ -181,7 +181,7 @@ describe('cds-aichat-container element', () => {
         responseOf('r2', [textItem('See `plugin-link` here')])
       )
     );
-    const panel = () => getByTestId(PageObjectId.MAIN_PANEL);
+    const panel = () => getByTestId(PageObjectID.MAIN_PANEL);
     await waitFor(() => expect(isShownWithin(chip, panel())).toBe(true));
     await waitFor(() => expect(isShownWithin(code, panel())).toBe(true));
     const pluginLink = () =>
@@ -211,8 +211,8 @@ describe('cds-aichat-container element', () => {
       markdownItPlugins: [fenceAsLink] as unknown as MarkdownItPlugin[],
     };
     const messaging = { skipWelcome: true };
-    let instance: ChatInstance | null = null;
-    const onAfterRender = (handed: ChatInstance) => {
+    let instance: ChatUIInstance | null = null;
+    const onAfterRender = (handed: ChatUIInstance) => {
       instance = handed;
     };
     const root = document.body.appendChild(document.createElement('div'));
@@ -235,7 +235,7 @@ describe('cds-aichat-container element', () => {
         responseOf('r1', [textItem('```\nblock-link\n```')])
       )
     );
-    const panel = () => getByTestId(PageObjectId.MAIN_PANEL);
+    const panel = () => getByTestId(PageObjectID.MAIN_PANEL);
     const blockLink = () =>
       allByRole('link', 'block-link').find((link) =>
         isShownWithin(link, panel())

@@ -73,8 +73,8 @@ import { createRoot } from 'react-dom/client';
 import '../ChatAppEntry';
 import { ChatContainer } from '../../react/ChatContainer';
 import { chatStore } from '../services/attachChatView';
-import type { ChatInstance } from '../../types/instance/ChatInstance';
-import type { PublicConfig } from '../../types/config/PublicConfig';
+import type { ChatUIInstance } from '../../types/instance/ChatInstance';
+import type { ChatUIConfig } from '../../types/config/PublicConfig';
 import type { HistoryItem } from '../../types/messaging/History';
 import {
   MessageResponseTypes,
@@ -132,7 +132,7 @@ interface MountOptions {
 }
 
 async function mount(
-  config: Partial<PublicConfig> = {},
+  config: Partial<ChatUIConfig> = {},
   { strict = false }: MountOptions = {}
 ) {
   const host = document.createElement('div');
@@ -140,9 +140,9 @@ async function mount(
   document.body.appendChild(host);
   const root = createRoot(host);
   const listeners: ListenerCount = { calls: 0, reads: 0, dispatches: 0 };
-  let instance: ChatInstance | null = null;
+  let instance: ChatUIInstance | null = null;
   let rendered = false;
-  const chatElement = (props: Partial<PublicConfig>) =>
+  const chatElement = (props: Partial<ChatUIConfig>) =>
     React.createElement(ChatContainer, {
       openChatByDefault: true,
       exposeServiceManagerForTesting: true,
@@ -150,7 +150,7 @@ async function mount(
       ...props,
       // Wrap the store before the view mounts, so every listener the view
       // adds is counted.
-      onBeforeRender: (value: ChatInstance) => {
+      onBeforeRender: (value: ChatUIInstance) => {
         if (instance) {
           return;
         }
@@ -183,7 +183,7 @@ async function mount(
         rendered = true;
       },
     } as any);
-  const element = (props: Partial<PublicConfig>) =>
+  const element = (props: Partial<ChatUIConfig>) =>
     strict
       ? React.createElement(React.StrictMode, null, chatElement(props))
       : chatElement(props);
@@ -200,9 +200,9 @@ async function mount(
     });
   }
   return {
-    instance: instance as unknown as ChatInstance,
+    instance: instance as unknown as ChatUIInstance,
     listeners,
-    rerender: (props: Partial<PublicConfig>) =>
+    rerender: (props: Partial<ChatUIConfig>) =>
       act(async () => {
         root.render(element({ ...config, ...props }));
       }),
@@ -217,7 +217,7 @@ function textOf(message: MessageResponse | undefined) {
   return (message?.output?.generic?.[0] as { text?: string })?.text ?? '';
 }
 
-function writerFor(instance: ChatInstance, kind: Kind) {
+function writerFor(instance: ChatUIInstance, kind: Kind) {
   if (kind === 'addMessageChunk') {
     return (text: string) =>
       instance.messaging.addMessageChunk({
@@ -367,7 +367,7 @@ describe('message list render churn', () => {
    * Mounts with `config`, draws `text` as an earlier assistant reply, then
    * streams a later one, so the earlier row is one a write doesn't change.
    */
-  async function earlierRow(text: string, config: Partial<PublicConfig>) {
+  async function earlierRow(text: string, config: Partial<ChatUIConfig>) {
     const chat = await mount(config);
     await act(async () => {
       await chat.instance.messaging.insertHistory([
@@ -446,7 +446,7 @@ describe('message list render churn', () => {
         markdown: {
           customRenderers: { link: () => ({ href: '#after' }) },
         },
-      } as Partial<PublicConfig>);
+      } as Partial<ChatUIConfig>);
       await waitFor(() =>
         expect(docsLink()?.getAttribute('href')).toBe('#after')
       );

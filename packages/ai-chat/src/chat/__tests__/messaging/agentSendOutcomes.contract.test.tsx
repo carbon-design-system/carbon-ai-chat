@@ -11,13 +11,13 @@ import { act, waitFor } from '@testing-library/react';
 import {
   BusEventType,
   MessageErrorState,
-  OnErrorType,
-  PageObjectId,
+  ErrorType,
+  PageObjectID,
   type BusEventHumanAgentSend,
-  type ChatInstance,
+  type ChatUIInstance,
   type MessageRequest,
-  type OnErrorData,
-  type PublicConfig,
+  type ChatUIErrorData,
+  type ChatUIConfig,
 } from '../../../aiChatEntry';
 import {
   advance,
@@ -69,9 +69,9 @@ function controlTimeouts(): void {
 }
 
 /** An open chat whose composer talks to a joined agent. */
-async function joinedAgentChat(config: Partial<PublicConfig> = {}) {
+async function joinedAgentChat(config: Partial<ChatUIConfig> = {}) {
   const desk = fakeDesk();
-  const errors: OnErrorData[] = [];
+  const errors: ChatUIErrorData[] = [];
   const mount = await contractChat({
     openChatByDefault: true,
     onError: (error): void => {
@@ -89,7 +89,7 @@ async function joinedAgentChat(config: Partial<PublicConfig> = {}) {
 
 async function sendFromComposer(text: string): Promise<void> {
   await typeText(text);
-  await click(getByTestId(PageObjectId.INPUT_SEND));
+  await click(getByTestId(PageObjectID.INPUT_SEND));
 }
 
 /**
@@ -124,12 +124,12 @@ async function enteredRequest(
   return request;
 }
 
-function storedMessage(instance: ChatInstance, id: string) {
+function storedMessage(instance: ChatUIInstance, id: string) {
   return instance.state.get().messages.find((message) => message.id === id);
 }
 
 async function replaceWithResponse(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   id: string,
   text: string
 ): Promise<void> {
@@ -164,7 +164,7 @@ describe('public human-agent send outcomes', () => {
       expect(errorState(request.id)).toBe(MessageErrorState.FAILED);
       expect(mount.instance.state.get().status).toBe('error');
       expect(mount.instance.state.get().error).toEqual({
-        errorType: OnErrorType.MESSAGE_COMMUNICATION,
+        errorType: ErrorType.MESSAGE_COMMUNICATION,
         message: UNCONFIRMED,
         messageID: request.id,
       });
@@ -226,12 +226,12 @@ describe('public human-agent send outcomes', () => {
       expect(assistant).toHaveLength(1);
       const newer = mount.instance.state.get().error;
       expect(newer).toMatchObject({
-        errorType: OnErrorType.MESSAGE_COMMUNICATION,
+        errorType: ErrorType.MESSAGE_COMMUNICATION,
         messageID: assistant[0].id,
       });
       expect(errors).toEqual([
         expect.objectContaining({
-          errorType: OnErrorType.MESSAGE_COMMUNICATION,
+          errorType: ErrorType.MESSAGE_COMMUNICATION,
           messageID: assistant[0].id,
         }),
       ]);
@@ -281,7 +281,7 @@ describe('public human-agent send outcomes', () => {
       const [refused] = desk.desk.sendMessageToAgent.mock.calls[0];
       expect(statuses).toEqual(['submitted', 'error']);
       expect(mount.instance.state.get().error).toEqual({
-        errorType: OnErrorType.MESSAGE_COMMUNICATION,
+        errorType: ErrorType.MESSAGE_COMMUNICATION,
         message: REFUSED,
         otherData: deskError,
         messageID: refused.id,
@@ -450,7 +450,7 @@ describe('public human-agent send outcomes', () => {
       // The old send's deadline still fails the conversation; only its message marks are skipped.
       expect(mount.instance.state.get().status).toBe('error');
       expect(mount.instance.state.get().error).toEqual({
-        errorType: OnErrorType.MESSAGE_COMMUNICATION,
+        errorType: ErrorType.MESSAGE_COMMUNICATION,
         message: UNCONFIRMED,
         messageID: request.id,
       });

@@ -24,7 +24,7 @@ import {
   PerCornerConfig,
   ResolvedCornerConfig,
 } from '../../types/config/CornersType';
-import { PublicConfig } from '../../types/config/PublicConfig';
+import { ChatUIConfig } from '../../types/config/PublicConfig';
 import {
   HeaderConfig,
   MinimizeButtonIconType,
@@ -113,7 +113,7 @@ function mergeDefaultsDeep<T>(target: Partial<T>, ...sources: Partial<T>[]): T {
 /**
  * Computes the derived values from the public config.
  */
-function createDerivedConfig(publicConfig: PublicConfig): DerivedConfig {
+function createDerivedConfig(publicConfig: ChatUIConfig): DerivedConfig {
   // Create the theme state with defaults applied and corners computed
   const themeWithDefaults: ThemeState = {
     originalCarbonTheme:
@@ -209,7 +209,7 @@ function normalizeCorners(
 /**
  * Returns the resolved corner configuration for the Carbon AI Chat widget.
  */
-function getThemeCornersType(publicConfig: PublicConfig): ResolvedCornerConfig {
+function getThemeCornersType(publicConfig: ChatUIConfig): ResolvedCornerConfig {
   const layoutState = getLayoutState(publicConfig);
 
   // If frame is disabled or on phone, force all corners to square
@@ -239,7 +239,7 @@ function getThemeCornersType(publicConfig: PublicConfig): ResolvedCornerConfig {
   );
 }
 
-function getLayoutState(publicConfig: PublicConfig): LayoutConfig {
+function getLayoutState(publicConfig: ChatUIConfig): LayoutConfig {
   // Use the same deep merge semantics for layout specifically
   return mergeDefaultsDeep<LayoutConfig>(
     {},

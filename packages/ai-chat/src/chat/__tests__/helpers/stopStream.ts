@@ -13,7 +13,7 @@ import {
   BusEventType,
   MessageResponseTypes,
   MessageState,
-  type ChatInstance,
+  type ChatUIInstance,
   type PartialResponse,
 } from '../../../aiChatEntry';
 import { contractChat, type ContractMount } from './contract';
@@ -30,7 +30,7 @@ export const STREAM_ROUTES: StreamRoute[] = [
 /** A stream that writes one text item and counts stop events. */
 interface CancellableStream {
   mount: ContractMount;
-  instance: ChatInstance;
+  instance: ChatUIInstance;
   /** How many `stopStreaming` events have fired. */
   stopEvents: () => number;
   /** Settles the promise every stop handler returned. */

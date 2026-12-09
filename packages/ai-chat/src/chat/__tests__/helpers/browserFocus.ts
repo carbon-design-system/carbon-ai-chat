@@ -15,7 +15,11 @@
 
 import { page } from 'vitest/browser';
 
-import { ChatInstance, PageObjectId, PublicConfig } from '../../../aiChatEntry';
+import {
+  ChatUIInstance,
+  PageObjectID,
+  ChatUIConfig,
+} from '../../../aiChatEntry';
 import {
   byTestId,
   contractChat,
@@ -76,8 +80,8 @@ export const FOCUS_WAIT = { timeout: 5000 };
 export async function openChat(
   host: Host,
   direction: Direction,
-  config: PublicConfig & Record<string, unknown> = {}
-): Promise<ChatInstance> {
+  config: ChatUIConfig & Record<string, unknown> = {}
+): Promise<ChatUIInstance> {
   document.documentElement.dir = direction;
   const merged = {
     launcher: { isOn: false },
@@ -104,8 +108,8 @@ export async function openChat(
         isVisible(
           byTestId(
             homescreen
-              ? PageObjectId.HOME_SCREEN_PANEL
-              : PageObjectId.MAIN_PANEL
+              ? PageObjectID.HOME_SCREEN_PANEL
+              : PageObjectID.MAIN_PANEL
           )
         ),
       FOCUS_WAIT
@@ -113,7 +117,7 @@ export async function openChat(
     .toBe(true);
   if (!homescreen) {
     await expect
-      .poll(() => hasFocus(byTestId(PageObjectId.INPUT)), FOCUS_WAIT)
+      .poll(() => hasFocus(byTestId(PageObjectID.INPUT)), FOCUS_WAIT)
       .toBe(true);
   }
   return instance;

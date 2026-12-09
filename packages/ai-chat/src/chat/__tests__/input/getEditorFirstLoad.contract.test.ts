@@ -10,11 +10,11 @@
 import { act } from '@testing-library/react';
 import type { JSONContent } from '@tiptap/core';
 
-import { ChatInstance } from '../../../aiChatEntry';
+import { ChatUIInstance } from '../../../aiChatEntry';
 import { contractSetup, openChat } from '../helpers/contract';
 
 /** The editor `input.getEditor` resolves with. */
-type Editor = Awaited<ReturnType<ChatInstance['input']['getEditor']>>;
+type Editor = Awaited<ReturnType<ChatUIInstance['input']['getEditor']>>;
 
 /** A one-paragraph doc holding this text. */
 function textDoc(text: string): JSONContent {

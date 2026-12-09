@@ -8,7 +8,7 @@
  */
 
 import { act, waitFor } from '@testing-library/react';
-import { type ChatInstance, PageObjectId } from '../../../aiChatEntry';
+import { type ChatUIInstance, PageObjectID } from '../../../aiChatEntry';
 import {
   byRole,
   contractSetup,
@@ -23,7 +23,7 @@ import {
 const TABLE = '| a | b |\n| --- | --- |\n| 1 | 2 |';
 
 function shownInMainPanel(node: Node): boolean {
-  return isShownWithin(node, getByTestId(PageObjectId.MAIN_PANEL));
+  return isShownWithin(node, getByTestId(PageObjectID.MAIN_PANEL));
 }
 
 describe('public chat element move', () => {
@@ -37,14 +37,14 @@ describe('public chat element move', () => {
       field.setAttribute('aria-label', 'Retained table field');
       return field;
     };
-    const handed: ChatInstance[] = [];
+    const handed: ChatUIInstance[] = [];
     const destination = document.body.appendChild(
       document.createElement('div')
     );
     const mount = await openElement('cds-aichat-custom-element', {
       homescreen: { isOn: false },
       markdown: { customRenderers: { table } },
-      onBeforeRender: (instance: ChatInstance) => {
+      onBeforeRender: (instance: ChatUIInstance) => {
         handed.push(instance);
       },
     });

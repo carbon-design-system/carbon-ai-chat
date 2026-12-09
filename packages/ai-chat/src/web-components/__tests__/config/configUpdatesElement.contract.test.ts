@@ -17,7 +17,7 @@
 
 import { act, waitFor } from '@testing-library/react';
 
-import { PageObjectId, PublicConfig } from '../../../aiChatEntry';
+import { PageObjectID, ChatUIConfig } from '../../../aiChatEntry';
 import {
   ELEMENT_TAGS,
   contractSetup,
@@ -36,7 +36,7 @@ import {
 /** Sets properties on the element the way a host would, inside `act`. */
 async function setProperties(
   element: HTMLElement & Record<string, unknown>,
-  properties: Record<string, unknown> & Partial<PublicConfig>
+  properties: Record<string, unknown> & Partial<ChatUIConfig>
 ) {
   await act(async () => {
     Object.assign(element, properties);
@@ -136,7 +136,7 @@ describe.each(ELEMENT_TAGS)('config updates on %s', (tag) => {
   // @covers config.input.isDisabled
   it('disables the input through a new input property', async () => {
     const { element } = await openElement(tag);
-    const field = () => getByTestId(PageObjectId.INPUT) as HTMLTextAreaElement;
+    const field = () => getByTestId(PageObjectID.INPUT) as HTMLTextAreaElement;
     expect(field().disabled).toBe(false);
     await setProperties(element, { input: { isDisabled: true } });
     await waitFor(() => expect(field().disabled).toBe(true));

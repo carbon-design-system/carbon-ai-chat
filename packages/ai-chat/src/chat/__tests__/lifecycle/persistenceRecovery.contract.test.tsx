@@ -9,7 +9,7 @@
 
 import { act, waitFor } from '@testing-library/react';
 import {
-  PageObjectId,
+  PageObjectID,
   MessageState,
   ViewType,
   type PersistableState,
@@ -81,7 +81,7 @@ describe('public saved-state callback recovery', () => {
           launcher: true,
         })
       );
-      const launcher = await waitFor(() => getByTestId(PageObjectId.LAUNCHER));
+      const launcher = await waitFor(() => getByTestId(PageObjectID.LAUNCHER));
       await click(launcher);
       await waitFor(() =>
         expect(mount.instance.state.get().viewState).toEqual({
@@ -91,9 +91,9 @@ describe('public saved-state callback recovery', () => {
       );
       await typeText('Recover after save failure');
       await waitFor(() =>
-        expect(isDisabled(getByTestId(PageObjectId.INPUT_SEND))).toBe(false)
+        expect(isDisabled(getByTestId(PageObjectID.INPUT_SEND))).toBe(false)
       );
-      await click(getByTestId(PageObjectId.INPUT_SEND));
+      await click(getByTestId(PageObjectID.INPUT_SEND));
       await waitFor(() =>
         expect(mainPanelText()).toContain('Recovered after save callback')
       );

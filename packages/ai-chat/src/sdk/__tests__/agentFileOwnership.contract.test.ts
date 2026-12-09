@@ -9,7 +9,7 @@
 
 import type { ChatSDKConfig } from '../index';
 import {
-  ErrorType,
+  ServiceDeskErrorType,
   type ServiceDesk,
   type ServiceDeskCallback,
 } from '../../types/config/ServiceDeskConfig';
@@ -99,7 +99,9 @@ describe('SDK agent availability and file ownership', () => {
             isConnecting: true,
             availability: { positionInQueue: 3 },
           });
-          await desk.callback.setErrorStatus({ type: ErrorType.CONNECTING });
+          await desk.callback.setErrorStatus({
+            type: ServiceDeskErrorType.CONNECTING,
+          });
           expect(sdk.state.get().humanAgent.isConnecting).toBe(false);
           expect(sdk.state.get().humanAgent.availability).toBeNull();
         } finally {

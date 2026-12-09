@@ -22,9 +22,9 @@ import {
   MessageResponse,
   MessageResponseTypes,
 } from '../../types/messaging/Messages';
-import { OnErrorType } from '../../types/config/ErrorConfig';
+import { ErrorType } from '../../types/config/ErrorConfig';
 import { MessageState } from '../../types/config/MessagingConfig';
-import { ChatInstance } from '../../types/instance/ChatInstance';
+import { ChatUIInstance } from '../../types/instance/ChatInstance';
 import { MessageClass } from '../components-legacy/MessageComponent';
 import enLanguagePack from '../../languages/en.json';
 import { viewActions } from '../state';
@@ -131,7 +131,7 @@ async function renderOpenChat(onError = vi.fn()) {
 }
 
 const upsert = (
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   id: string,
   state: MessageState,
   items: unknown[]
@@ -237,7 +237,7 @@ describe('renderer exceptions in upserted message items', () => {
       expect(onError).toHaveBeenCalledTimes(1);
       expect(onError.mock.calls[0][0]).toEqual(
         expect.objectContaining({
-          errorType: OnErrorType.RENDER,
+          errorType: ErrorType.RENDER,
           message: 'Message.componentDidCatch',
         })
       );
@@ -265,7 +265,7 @@ const throwingFooterButton = {
 };
 
 const upsertPanelMessage = (
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   panel: Record<string, unknown>
 ) =>
   upsert(instance, 'panel-message', MessageState.COMPLETE, [
@@ -345,7 +345,7 @@ describe('render errors in response panel content', () => {
     expect(panelBackAction()).toBeDefined();
     expect(onError).toHaveBeenCalledTimes(1);
     const [data] = onError.mock.calls[0];
-    expect(data.errorType).toBe(OnErrorType.RENDER);
+    expect(data.errorType).toBe(ErrorType.RENDER);
     expect(data.message).toBe('ResponsePanel.componentDidCatch');
     expect(data.catastrophicErrorType).toBeUndefined();
     await settle();
@@ -370,7 +370,7 @@ describe('render errors in response panel content', () => {
     expect(panelError('body')).toBeFalsy();
     expect(onError).toHaveBeenCalledTimes(1);
     const [data] = onError.mock.calls[0];
-    expect(data.errorType).toBe(OnErrorType.RENDER);
+    expect(data.errorType).toBe(ErrorType.RENDER);
     expect(data.message).toBe('ResponsePanel.componentDidCatch');
     expect(data.catastrophicErrorType).toBeUndefined();
   });

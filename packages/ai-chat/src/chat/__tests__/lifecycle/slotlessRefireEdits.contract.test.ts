@@ -12,7 +12,7 @@ import { act, waitFor } from '@testing-library/react';
 import {
   BusEventType,
   BusEventUserDefinedResponse,
-  ChatInstance,
+  ChatUIInstance,
   MessageResponse,
   MessageState,
 } from '../../../aiChatEntry';
@@ -75,7 +75,7 @@ describe('user-defined responses received between reusable mounts', () => {
 
       const handler = async (
         event: BusEventUserDefinedResponse,
-        instance: ChatInstance
+        instance: ChatUIInstance
       ) => {
         if (event.data.fullMessage.id !== messageID) {
           return;
@@ -106,7 +106,7 @@ describe('user-defined responses received between reusable mounts', () => {
       const mounting = contractElement('cds-aichat-container', {
         properties: {
           ...properties,
-          onBeforeRender: (instance: ChatInstance) => {
+          onBeforeRender: (instance: ChatUIInstance) => {
             instance.on({ type: BusEventType.USER_DEFINED_RESPONSE, handler });
           },
         },
@@ -179,7 +179,7 @@ describe('user-defined responses received between reusable mounts', () => {
       second = await contractElement('cds-aichat-container', {
         properties: {
           ...properties,
-          onBeforeRender: (instance: ChatInstance) => {
+          onBeforeRender: (instance: ChatUIInstance) => {
             instance.on({
               type: BusEventType.USER_DEFINED_RESPONSE,
               handler: async (event: BusEventUserDefinedResponse) => {
@@ -260,7 +260,7 @@ describe('user-defined responses received between reusable mounts', () => {
       second = await contractElement('cds-aichat-container', {
         properties: {
           ...properties,
-          onBeforeRender: (instance: ChatInstance) => {
+          onBeforeRender: (instance: ChatUIInstance) => {
             instance.on({
               type: BusEventType.USER_DEFINED_RESPONSE,
               handler: (event: BusEventUserDefinedResponse) => {

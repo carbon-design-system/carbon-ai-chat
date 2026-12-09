@@ -8,7 +8,7 @@
  */
 
 import { act, waitFor } from '@testing-library/react';
-import { PageObjectId, type StructuredData } from '../../../aiChatEntry';
+import { PageObjectID, type StructuredData } from '../../../aiChatEntry';
 import {
   byRole,
   click,
@@ -97,8 +97,8 @@ describe('public upload recovery', () => {
           'Utility oversized rejection above 10 B'
         )
       );
-      expect(isDisabled(getByTestId(PageObjectId.INPUT_SEND))).toBe(false);
-      await click(getByTestId(PageObjectId.INPUT_SEND));
+      expect(isDisabled(getByTestId(PageObjectID.INPUT_SEND))).toBe(false);
+      await click(getByTestId(PageObjectID.INPUT_SEND));
       await waitFor(() => expect(backend.requests).toHaveLength(1));
       expect(backend.requests[0].request.input.structured_data).toEqual(
         uploaded('fits.pdf')
@@ -143,7 +143,7 @@ describe('public upload recovery', () => {
       await waitFor(() =>
         expect(mount.instance.state.get().input.hasInFlightUploads).toBe(false)
       );
-      expect(isDisabled(getByTestId(PageObjectId.INPUT_SEND))).toBe(true);
+      expect(isDisabled(getByTestId(PageObjectID.INPUT_SEND))).toBe(true);
       expect(backend.requests).toHaveLength(0);
       await pickFiles('Utility attach', [
         new File(['good'], 'survived.pdf', { type: 'application/pdf' }),
@@ -151,14 +151,14 @@ describe('public upload recovery', () => {
       await waitFor(() =>
         expect(mount.instance.state.get().input.hasInFlightUploads).toBe(false)
       );
-      expect(isDisabled(getByTestId(PageObjectId.INPUT_SEND))).toBe(true);
+      expect(isDisabled(getByTestId(PageObjectID.INPUT_SEND))).toBe(true);
       expect(shownText(mount.host)).toContain('Utility rejected upload');
       await click(byRole('button', 'Utility remove failed.pdf'));
       await waitFor(() =>
-        expect(isDisabled(getByTestId(PageObjectId.INPUT_SEND))).toBe(false)
+        expect(isDisabled(getByTestId(PageObjectID.INPUT_SEND))).toBe(false)
       );
       expect(shownText(mount.host)).not.toContain('Utility rejected upload');
-      await click(getByTestId(PageObjectId.INPUT_SEND));
+      await click(getByTestId(PageObjectID.INPUT_SEND));
       await waitFor(() => expect(backend.requests).toHaveLength(1));
       expect(backend.requests[0].request.input.text).toBe('');
       expect(backend.requests[0].request.input.structured_data).toEqual(

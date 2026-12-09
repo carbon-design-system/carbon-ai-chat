@@ -8,7 +8,10 @@
  */
 
 import { act } from '@testing-library/react';
-import { WriteableElementName, type ChatInstance } from '../../../aiChatEntry';
+import {
+  WriteableElementName,
+  type ChatUIInstance,
+} from '../../../aiChatEntry';
 import { contractChat, contractSetup } from '../helpers/contract';
 
 const schedule = globalThis.setTimeout.bind(globalThis);
@@ -31,7 +34,7 @@ async function bounded<T>(work: Promise<T>, label: string): Promise<T> {
   }
 }
 
-type EditorLookup = ReturnType<ChatInstance['input']['getEditor']>;
+type EditorLookup = ReturnType<ChatUIInstance['input']['getEditor']>;
 type LookupOutcome =
   { status: 'resolved' } | { status: 'rejected'; error: unknown };
 

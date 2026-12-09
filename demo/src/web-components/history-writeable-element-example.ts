@@ -9,7 +9,7 @@
 import '@carbon/ai-chat-components/es/components/chat-history/index.js';
 import '@carbon/web-components/es/components/icon-button/index.js';
 
-import { ChatInstance, PanelType } from '@carbon/ai-chat';
+import { ChatUIInstance, PanelType } from '@carbon/ai-chat';
 import { focusElementAfterRepaint } from '@carbon/ai-chat-components/es/globals/utils/focus-utils.js';
 import { css, html, LitElement } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
@@ -75,7 +75,7 @@ export class HistoryWriteableElementExample extends LitElement {
   `;
 
   @property({ type: Object })
-  accessor instance!: ChatInstance;
+  accessor instance!: ChatUIInstance;
 
   @property({ type: Boolean })
   accessor isMobile: boolean = false;
@@ -111,7 +111,7 @@ export class HistoryWriteableElementExample extends LitElement {
   }));
 
   // Loads the chat message history fro selected chat item
-  _loadChat = async (event: CustomEvent, instance: ChatInstance) => {
+  _loadChat = async (event: CustomEvent, instance: ChatUIInstance) => {
     if (!instance) {
       return;
     }

@@ -11,10 +11,10 @@ import { act, waitFor } from '@testing-library/react';
 import type { JSONContent } from '@tiptap/core';
 import {
   BusEventType,
-  PageObjectId,
+  PageObjectID,
   type BusEventHumanAgentPreSend,
   type BusEventHumanAgentSend,
-  type ChatInstance,
+  type ChatUIInstance,
   type MessageRequest,
   type StructuredData,
 } from '../../../aiChatEntry';
@@ -46,10 +46,10 @@ const mentionDoc: JSONContent = {
   ],
 };
 
-async function sendDocument(instance: ChatInstance, content: JSONContent) {
+async function sendDocument(instance: ChatUIInstance, content: JSONContent) {
   await act(() => instance.input.updateContent(() => content));
   const send = await waitFor(() => {
-    const button = getByTestId(PageObjectId.INPUT_SEND);
+    const button = getByTestId(PageObjectID.INPUT_SEND);
     if (button.hasAttribute('disabled')) {
       throw new Error('The current input send control is still disabled');
     }
@@ -151,7 +151,7 @@ describe('public human-agent input ownership', () => {
     const desk = fakeDesk();
     const edited = textDoc('Display content from the host handler');
     let sent: MessageRequest;
-    let before: ReturnType<ChatInstance['state']['get']>;
+    let before: ReturnType<ChatUIInstance['state']['get']>;
     const mount = await contractChat({
       openChatByDefault: true,
       serviceDeskFactory: desk.factory,

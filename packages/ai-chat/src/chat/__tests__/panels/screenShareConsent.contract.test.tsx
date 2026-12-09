@@ -12,7 +12,7 @@
 import { act, waitFor } from '@testing-library/react';
 import {
   ScreenShareState,
-  type PublicConfig,
+  type ChatUIConfig,
   type ServiceDesk,
   type ServiceDeskCallback,
 } from '../../../aiChatEntry';
@@ -35,7 +35,7 @@ const STOP = 'End this screen share';
 function integration() {
   let callback: ServiceDeskCallback;
   let stops = 0;
-  const factory: NonNullable<PublicConfig['serviceDeskFactory']> = async (
+  const factory: NonNullable<ChatUIConfig['serviceDeskFactory']> = async (
     parameters
   ) => {
     callback = parameters.callback;

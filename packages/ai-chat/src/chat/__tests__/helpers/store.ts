@@ -8,7 +8,7 @@
  */
 
 import { act } from '@testing-library/react';
-import type { PublicConfig } from '../../../types/config/PublicConfig';
+import type { ChatUIConfig } from '../../../types/config/PublicConfig';
 import {
   createStoreFromReduction,
   type AppStore,
@@ -55,7 +55,7 @@ export function appRootReducer(
  * does. Use with {@link applyConfigChange} to drive runtime config updates in
  * re-render tests.
  */
-export function makeConfigStore(config: PublicConfig): AppStore<AppState> {
+export function makeConfigStore(config: ChatUIConfig): AppStore<AppState> {
   const store = createStoreFromReduction<ConversationState>(
     reduceWithMessageOwnership,
     createInitialState({ public: config })
@@ -70,7 +70,7 @@ export function makeConfigStore(config: PublicConfig): AppStore<AppState> {
  */
 export function withView(
   store: AppStore<ConversationState>,
-  config: PublicConfig = {}
+  config: ChatUIConfig = {}
 ): AppStore<AppState> {
   attachStorePartition(
     { store },
@@ -90,7 +90,7 @@ export function withView(
  */
 export function applyConfigChange(
   store: AppStore<ConversationState>,
-  nextConfig: PublicConfig
+  nextConfig: ChatUIConfig
 ): void {
   const prevConfig = chatStore({ store }).getState().config;
   const reconciled = reconcileAppConfigReferences(prevConfig, {

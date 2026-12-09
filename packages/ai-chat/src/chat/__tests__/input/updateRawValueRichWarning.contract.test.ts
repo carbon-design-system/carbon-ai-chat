@@ -10,11 +10,11 @@
 import type { MockInstance } from 'vitest';
 import { act } from '@testing-library/react';
 
-import { ChatInstance } from '../../../aiChatEntry';
+import { ChatUIInstance } from '../../../aiChatEntry';
 import { contractSetup, openChat } from '../helpers/contract';
 
 async function updateRawValue(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   updater: (previous: string) => string
 ): Promise<void> {
   await act(async () => {

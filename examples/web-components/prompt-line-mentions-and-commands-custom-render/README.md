@@ -23,8 +23,8 @@ The Mentions & Commands example with a `renderCustomToken` supplied for mentions
 | `<cds-aichat-custom-element>` | custom element | Mounts the chat UI at the fullscreen baseline. |
 | `<cds-tag>` | custom element | Visual chip used inside the custom token renderer. |
 | `<cds-tooltip>` | custom element | Hover affordance wrapping the custom mention chip. |
-| `PublicConfig` | type | Types the config bound to the element's properties. |
-| `ChatInstance` | type | Captured in `onBeforeRender` so `onSelect` can update structured data. |
+| `ChatUIConfig` | type | Types the config bound to the element's properties. |
+| `ChatUIInstance` | type | Captured in `onBeforeRender` so `onSelect` can update structured data. |
 | `SuggestionItem` | type | Shape of each entry; passed to `renderCustomToken`. |
 | `.input` (`input.mention`) | property | Registers the `@`-mention trigger config on the input. |
 | `.input` (`input.command`) | property | Registers the `/`-command trigger config on the input. |
@@ -36,7 +36,7 @@ The Mentions & Commands example with a `renderCustomToken` supplied for mentions
 | `mention.items` / `command.items` | property | Async filter (or static list) narrowing items as the user types. |
 | `mention.onSelect` / `command.onSelect` | property | Hook that runs when the user picks a suggestion. |
 | `mention.onRemove` / `command.onRemove` | property | Mirror of `onSelect`, fired when a user deletes a chip from the input. |
-| `.onBeforeRender` | property | Captures the `ChatInstance` ref used in `onSelect` / `onRemove`. |
+| `.onBeforeRender` | property | Captures the `ChatUIInstance` ref used in `onSelect` / `onRemove`. |
 | `instance.input.updateStructuredData` | method | Adds and removes mention/command picks on the message's structured data. |
 | `.layout` (`layout.showFrame`) | property | Hides the default frame so the chat fills the host. |
 | `.openChatByDefault` | property | Mounts straight into the conversation, no launcher. |

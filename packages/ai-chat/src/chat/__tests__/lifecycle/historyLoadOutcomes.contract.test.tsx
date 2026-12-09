@@ -9,11 +9,11 @@
 
 import { act, waitFor } from '@testing-library/react';
 import {
-  OnErrorType,
+  ErrorType,
   ViewType,
-  type ChatInstance,
+  type ChatUIInstance,
   type HistoryItem,
-  type OnErrorData,
+  type ChatUIErrorData,
 } from '../../../aiChatEntry';
 import {
   contractChat,
@@ -129,7 +129,7 @@ describe('public first history load outcomes', () => {
 
   it('publishes a failed first history load once, with its status, as a frozen error that has no messageID and keeps the loader Error', async () => {
     const failure = new Error('History service unavailable');
-    const errors: OnErrorData[] = [];
+    const errors: ChatUIErrorData[] = [];
     const published: [string, unknown][] = [];
     const backend = fakeBackend({ autoResolve: true });
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -139,7 +139,7 @@ describe('public first history load outcomes', () => {
       onError: (error): void => {
         errors.push(error);
       },
-      onBeforeRender: (instance: ChatInstance) => {
+      onBeforeRender: (instance: ChatUIInstance) => {
         unsubscribe = instance.state.subscribe(() => {
           const { status, error } = instance.state.get();
           published.push([status, error]);
@@ -157,7 +157,7 @@ describe('public first history load outcomes', () => {
       expect(errors).toHaveLength(1);
       const { error } = mount.instance.state.get();
       expect(error).toEqual(errors[0]);
-      expect(error).toMatchObject({ errorType: OnErrorType.HYDRATION });
+      expect(error).toMatchObject({ errorType: ErrorType.HYDRATION });
       expect(error).not.toHaveProperty('messageID');
       expect(Object.isFrozen(error)).toBe(true);
       expect(error?.otherData).toBe(failure);

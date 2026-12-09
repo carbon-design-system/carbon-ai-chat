@@ -7,7 +7,7 @@
  *  @license
  */
 
-import type { PublicConfig } from '../../../types/config/PublicConfig';
+import type { ChatUIConfig } from '../../../types/config/PublicConfig';
 import type { ChatContainerProps } from '../../../types/component/ChatContainer';
 import { mockCustomSendMessage } from '../../../sdk/__tests__/helpers/config';
 
@@ -27,6 +27,6 @@ export function createBaseTestProps(): Partial<ChatContainerProps> {
 /**
  * Creates a base PublicConfig object for tests with required properties.
  */
-export const createBaseConfig = (): PublicConfig => ({
+export const createBaseConfig = (): ChatUIConfig => ({
   ...createBaseTestProps(),
 });

@@ -17,7 +17,7 @@ import { act } from '@testing-library/react';
 import {
   AdditionalDataToAgent,
   BusEventType,
-  ChatInstanceMessaging,
+  ChatUIInstanceMessaging,
   EndChatInfo,
   GenericItem,
   MessageRequest,
@@ -26,7 +26,7 @@ import {
   ResponseUserProfile,
   ServiceDesk,
   ServiceDeskCallback,
-  ServiceDeskFactoryParameters,
+  ServiceDeskFactoryOptions,
   StartChatOptions,
   UserType,
 } from '../../../../aiChatEntry';
@@ -38,7 +38,7 @@ import { responseOf } from './messages';
  * `ServiceDeskCallback` the chat handed to the latest factory call.
  */
 export function fakeDesk(overrides: Partial<ServiceDesk> = {}) {
-  const made: ServiceDeskFactoryParameters[] = [];
+  const made: ServiceDeskFactoryOptions[] = [];
   const mocks = {
     startChat: vi.fn((_message: MessageResponse, _options: StartChatOptions) =>
       Promise.resolve()
@@ -63,7 +63,7 @@ export function fakeDesk(overrides: Partial<ServiceDesk> = {}) {
     ...mocks,
     ...overrides,
   };
-  const factory = vi.fn((parameters: ServiceDeskFactoryParameters) => {
+  const factory = vi.fn((parameters: ServiceDeskFactoryOptions) => {
     made.push(parameters);
     return Promise.resolve(serviceDesk);
   });
@@ -114,7 +114,7 @@ export const HUMAN_AGENT_EVENTS = [
  * anything with the public `messaging` methods: a `ChatInstance` or a driver.
  */
 export async function addConnect(
-  chat: { messaging: Pick<ChatInstanceMessaging, 'addMessage'> },
+  chat: { messaging: Pick<ChatUIInstanceMessaging, 'addMessage'> },
   id = 'r-connect'
 ): Promise<void> {
   await act(() => chat.messaging.addMessage(responseOf(id, [CONNECT_ITEM])));

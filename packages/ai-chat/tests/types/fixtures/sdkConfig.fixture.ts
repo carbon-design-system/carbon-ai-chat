@@ -14,27 +14,27 @@
  */
 
 import {
-  OnErrorType,
+  ErrorType,
   ScreenShareState,
   ViewType,
-  type ChatInstance,
+  type ChatUIInstance,
   type ErrorData,
-  type OnErrorData,
+  type ChatUIErrorData,
   type PersistedHumanAgentState,
   type PersistableState,
   type PersistedStateConfig,
-  type PublicConfig,
-  type PublicConfigMessaging,
+  type ChatUIConfig,
+  type ChatUIMessagingConfig,
   type ServiceDesk,
-  type ServiceDeskFactoryParameters,
-  type ServiceDeskPublicConfig,
+  type ServiceDeskFactoryOptions,
+  type ServiceDeskConfig,
 } from '../../../src/serverEntry';
 // The SDK base types stay out of the package entries in 1.x, so they come from their modules.
 import type { ChatSDKConfig } from '../../../src/types/config/ChatSDKConfig';
-import type { ChatSDKConfigMessaging } from '../../../src/types/config/ChatSDKConfigMessaging';
+import type { MessagingConfig } from '../../../src/types/config/ChatSDKConfigMessaging';
 import type { ChatSDKPersistedStateConfig } from '../../../src/types/config/ChatSDKPersistedStateConfig';
 import type { ChatSDKServiceDeskConfig } from '../../../src/types/config/ChatSDKServiceDeskConfig';
-import type { ChatSDKInstance } from '../../../src/types/instance/ChatSDKInstance';
+import type { ChatInstance } from '../../../src/types/instance/ChatSDKInstance';
 
 declare const serviceDesk: ServiceDesk;
 
@@ -51,7 +51,7 @@ export const sdkConfigFields: Record<keyof ChatSDKConfig, true> = {
   upload: true,
   lifecycle: true,
 };
-export const sdkMessagingFields: Record<keyof ChatSDKConfigMessaging, true> = {
+export const sdkMessagingFields: Record<keyof MessagingConfig, true> = {
   skipWelcome: true,
   messageTimeoutSecs: true,
   customSendMessage: true,
@@ -80,7 +80,7 @@ export const screenShareHookWithoutOptions: ChatSDKServiceDeskConfig = {
   onScreenShareRequest: async () => ScreenShareState.DECLINED,
 };
 // The prebuilt chat's config has no screen-share hook; it always shows its modal.
-export const prebuiltScreenShareHook: ServiceDeskPublicConfig = {
+export const prebuiltScreenShareHook: ServiceDeskConfig = {
   skipConnectHumanAgentCard: true,
   // @ts-expect-error onScreenShareRequest is SDK config only.
   onScreenShareRequest: async () => ScreenShareState.ACCEPTED,
@@ -93,9 +93,9 @@ export const sdkErrorFields: Record<keyof ErrorData, true> = {
 };
 
 // SDK callbacks receive the conversation; a view member fails to compile.
-export const sdkMessaging: ChatSDKConfigMessaging = {
+export const sdkMessaging: MessagingConfig = {
   customSendMessage: (_request, options, instance) => {
-    const conversation: ChatSDKInstance = instance;
+    const conversation: ChatInstance = instance;
     // @ts-expect-error SDK callbacks receive no view members.
     instance.changeView(ViewType.MAIN_WINDOW);
     return conversation.messaging.restartConversation().then(() => {
@@ -118,11 +118,11 @@ export const sdkFactory: ChatSDKConfig['serviceDeskFactory'] = async (
 export const sdkOnError: ChatSDKConfig['onError'] = (data) => {
   // @ts-expect-error The catastrophic-error flag belongs to the prebuilt chat.
   const catastrophic = data.catastrophicErrorType;
-  return catastrophic ?? data.errorType === OnErrorType.HYDRATION;
+  return catastrophic ?? data.errorType === ErrorType.HYDRATION;
 };
 
 // SDK callbacks work unchanged on the full config.
-export const prebuiltFromSdk: PublicConfig = {
+export const prebuiltFromSdk: ChatUIConfig = {
   messaging: sdkMessaging,
   serviceDeskFactory: sdkFactory,
   onError: sdkOnError,
@@ -133,10 +133,10 @@ export const prebuiltFromSdk: PublicConfig = {
 };
 
 // Callbacks on the full config still receive ChatInstance, and onError still receives OnErrorData.
-export const prebuilt: PublicConfig = {
+export const prebuilt: ChatUIConfig = {
   messaging: {
     customSendMessage: (_request, _options, instance) => {
-      const full: ChatInstance = instance;
+      const full: ChatUIInstance = instance;
       full.requestFocus();
     },
     customLoadHistory: async (instance) => {
@@ -156,14 +156,13 @@ export const prebuilt: PublicConfig = {
     return catastrophic;
   },
 };
-export const prebuiltMessaging: ChatSDKConfigMessaging<ChatInstance> =
-  {} as PublicConfigMessaging;
+export const prebuiltMessaging: MessagingConfig<ChatUIInstance> =
+  {} as ChatUIMessagingConfig;
 export const prebuiltServiceDesk: ChatSDKServiceDeskConfig =
-  {} as ServiceDeskPublicConfig;
-export const prebuiltError: ErrorData = {} as OnErrorData;
-export const defaultFactoryInstance = (
-  parameters: ServiceDeskFactoryParameters
-) => parameters.instance.requestFocus();
+  {} as ServiceDeskConfig;
+export const prebuiltError: ErrorData = {} as ChatUIErrorData;
+export const defaultFactoryInstance = (parameters: ServiceDeskFactoryOptions) =>
+  parameters.instance.requestFocus();
 
 // The SDK saves the human agent connection; the full config keeps persistedState instead.
 export const sdkSaved: ChatSDKConfig = {
@@ -178,18 +177,18 @@ export const sdkSaved: ChatSDKConfig = {
 };
 export const savedConnection: ChatSDKPersistedStateConfig<PersistedHumanAgentState> =
   sdkSaved.humanAgentState!;
-export const prebuiltSaved: PublicConfig = {
+export const prebuiltSaved: ChatUIConfig = {
   persistedState: {
     onStateChange: (state) => state.humanAgentState.isConnected,
   },
 };
 export const prebuiltSavedBase: ChatSDKPersistedStateConfig<PersistableState> =
   {} as PersistedStateConfig;
-export const noHumanAgentState: PublicConfig = {
+export const noHumanAgentState: ChatUIConfig = {
   // @ts-expect-error The full config saves the connection through persistedState.
   humanAgentState: {},
 };
 
-export type PublicConfigProbe = PublicConfig;
+export type PublicConfigProbe = ChatUIConfig;
 export type ChatSDKConfigProbe = ChatSDKConfig;
-export type ChatSDKConfigForChatInstanceProbe = ChatSDKConfig<ChatInstance>;
+export type ChatSDKConfigForChatInstanceProbe = ChatSDKConfig<ChatUIInstance>;

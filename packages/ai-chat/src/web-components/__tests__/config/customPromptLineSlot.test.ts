@@ -11,7 +11,7 @@ import { act, waitFor } from '@testing-library/react';
 import { deepQuerySelector } from '@carbon/ai-chat-components/es/globals/utils/dom-utils.js';
 import '../../cds-aichat-container';
 import '../../cds-aichat-custom-element';
-import type { ChatInstance } from '../../../types/instance/ChatInstance';
+import type { ChatUIInstance } from '../../../types/instance/ChatInstance';
 import {
   createBaseTestProps,
   setupAfterEach,
@@ -25,13 +25,13 @@ describe.each(['cds-aichat-container', 'cds-aichat-custom-element'])(
     afterEach(setupAfterEach);
 
     it('replaces the built-in input, guards its API, and restores it when slot content is removed', async () => {
-      let instance: ChatInstance;
+      let instance: ChatUIInstance;
       const element = document.createElement(tag);
       const content = document.createElement('input');
       content.slot = 'customPromptLine';
       content.setAttribute('aria-label', 'Host prompt');
       element.append(content);
-      const onAfterRender = vi.fn((value: ChatInstance) => {
+      const onAfterRender = vi.fn((value: ChatUIInstance) => {
         instance = value;
       });
       const config = createBaseTestProps();

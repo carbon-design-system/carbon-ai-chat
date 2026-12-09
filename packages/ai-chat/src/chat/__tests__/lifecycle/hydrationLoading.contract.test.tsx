@@ -8,7 +8,7 @@
  */
 
 import { act, waitFor } from '@testing-library/react';
-import { PageObjectId, ViewType } from '../../../aiChatEntry';
+import { PageObjectID, ViewType } from '../../../aiChatEntry';
 import {
   advance,
   allByRole,
@@ -153,7 +153,7 @@ describe('public hydration loading notice for a chat open at mount', () => {
       expect(
         isShownWithin(
           byRole('dialog', PANEL_NAME),
-          getByTestId(PageObjectId.HYDRATING_PANEL)
+          getByTestId(PageObjectID.HYDRATING_PANEL)
         )
       ).toBe(true);
 

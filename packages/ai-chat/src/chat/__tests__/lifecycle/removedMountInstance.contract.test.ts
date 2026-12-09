@@ -11,8 +11,8 @@ import { act, waitFor } from '@testing-library/react';
 
 import {
   BusEventType,
-  type ChatInstance,
-  type PublicConfig,
+  type ChatUIInstance,
+  type ChatUIConfig,
   ViewType,
 } from '../../../aiChatEntry';
 import {
@@ -34,7 +34,7 @@ type HostName = 'ChatContainer' | ContractElementTag;
 const HOSTS: HostName[] = ['ChatContainer', ...ELEMENT_TAGS];
 
 interface Mount {
-  instance: ChatInstance;
+  instance: ChatUIInstance;
   unmount: () => void;
 }
 
@@ -50,9 +50,9 @@ async function mountReusing(
   host: HostName,
   namespace: string,
   backend: FakeBackend,
-  lifecycle: PublicConfig['lifecycle'] = {}
+  lifecycle: ChatUIConfig['lifecycle'] = {}
 ): Promise<Mount> {
-  const config: PublicConfig = {
+  const config: ChatUIConfig = {
     namespace,
     openChatByDefault: true,
     lifecycle: { reuseInstance: true, ...lifecycle },
@@ -73,7 +73,7 @@ async function mountReusing(
 
 const remove = (mount: Mount) => act(async () => mount.unmount());
 
-const messageIDs = (instance: ChatInstance) =>
+const messageIDs = (instance: ChatUIInstance) =>
   instance.state.get().messages.map(({ id }) => id);
 
 // @covers config.lifecycle.reuseInstance instance.state.get

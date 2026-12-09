@@ -219,16 +219,16 @@ entity names or migration keywords.
 **Example queries:**
 
 ```json
-{"query": "PublicChatState", "size": 3}
-{"query": "ChatInstance methods", "size": 3}
-{"query": "PublicConfig baseUrl", "size": 3}
+{"query": "ChatUIState", "size": 3}
+{"query": "ChatUIInstance methods", "size": 3}
+{"query": "ChatUIConfig baseUrl", "size": 3}
 {"query": "migration-1.0.0 breaking changes", "size": 3}
 {"query": "custom server configuration", "size": 3}
 {"query": "service desk setup", "size": 3}
 ```
 
-> **Note:** Routing triggers include entity names like `ChatInstance`, `PublicChatState`,
-> `PublicConfig`, and keywords like `migration-1.0.0`, `custom server`, `service desk`,
+> **Note:** Routing triggers include entity names like `ChatUIInstance`, `ChatUIState`,
+> `ChatUIConfig`, and keywords like `migration-1.0.0`, `custom server`, `service desk`,
 > `ai chat`. Generic words like `"assistant"` alone do NOT trigger AI Chat docs routing
 > and will query the main docs index instead.
 

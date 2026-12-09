@@ -13,10 +13,10 @@ import { act, waitFor } from '@testing-library/react';
 import type { JSONContent } from '@tiptap/core';
 import type MarkdownIt from 'markdown-it';
 import {
-  PageObjectId,
-  type ChatInstance,
+  PageObjectID,
+  type ChatUIInstance,
   type ChatContainerProps,
-  type PublicConfig,
+  type ChatUIConfig,
 } from '../../../aiChatEntry';
 import {
   allByRole,
@@ -32,7 +32,7 @@ import {
 } from '../helpers/contract';
 
 const transport: NonNullable<
-  NonNullable<PublicConfig['messaging']>['customSendMessage']
+  NonNullable<ChatUIConfig['messaging']>['customSendMessage']
 > = async (request, _options, instance) => {
   await instance.messaging.addMessage(
     textResponse('Fixture acknowledged', `ack-${request.id}`, {
@@ -70,7 +70,7 @@ const DEPLOY: JSONContent = {
 const BREAK: JSONContent = { type: 'hardBreak' };
 
 async function sendRich(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   id: string,
   ...content: JSONContent[]
 ): Promise<void> {
@@ -93,7 +93,7 @@ function elements(root: Node): Element[] {
 }
 
 function requestContaining(marker: string): Element {
-  const matches = elements(getByTestId(PageObjectId.MAIN_PANEL)).filter(
+  const matches = elements(getByTestId(PageObjectID.MAIN_PANEL)).filter(
     (element) =>
       element.getAttribute('role') === 'heading' &&
       shownText(element).includes(marker)
@@ -111,7 +111,7 @@ function tags(root: Node, name: string): Element[] {
 // Projected inline runs leave fallback DOM under their slot. Read only the
 // assigned flat tree, so the inactive fallback cannot duplicate a live link.
 function link(name: string): HTMLElement {
-  const visible = new Set(elements(getByTestId(PageObjectId.MAIN_PANEL)));
+  const visible = new Set(elements(getByTestId(PageObjectID.MAIN_PANEL)));
   const matches = allByRole('link', name).filter((node) => visible.has(node));
   if (matches.length !== 1) {
     throw new Error(
@@ -400,7 +400,7 @@ describe('public app markdown policy', () => {
           )
         )
       );
-      const panel = getByTestId(PageObjectId.MAIN_PANEL);
+      const panel = getByTestId(PageObjectID.MAIN_PANEL);
       await waitFor(() => {
         expect(byRole('button', 'Copy fixture')).not.toBeNull();
         expect(byRole('textbox', 'Fixture code')).not.toBeNull();

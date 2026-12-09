@@ -15,8 +15,8 @@ import {
   BusEventType,
   MessageErrorState,
   MessageResponseTypes,
-  OnErrorData,
-  OnErrorType,
+  ChatUIErrorData,
+  ErrorType,
   SendOptions,
 } from '../../../aiChatEntry';
 import {
@@ -37,8 +37,8 @@ type Outcome = { resolved: true } | { resolved: false; error: unknown };
 /** A driver whose `onError` records each call. */
 async function driverWithOnError(
   makeDriver: DriverFactory
-): Promise<{ chat: ContractDriver; errors: OnErrorData[] }> {
-  const errors: OnErrorData[] = [];
+): Promise<{ chat: ContractDriver; errors: ChatUIErrorData[] }> {
+  const errors: ChatUIErrorData[] = [];
   const chat = await makeDriver({
     onError: (data) => {
       errors.push(data);
@@ -115,7 +115,7 @@ describeShared('a throwing send handler', (makeDriver) => {
       expect(messages[0].history?.error_state).toBe(MessageErrorState.FAILED);
       expect(errors).toEqual([
         {
-          errorType: OnErrorType.MESSAGE_COMMUNICATION,
+          errorType: ErrorType.MESSAGE_COMMUNICATION,
           message: SEND_ERROR_MESSAGE,
           otherData: 'handler failed',
         },

@@ -12,7 +12,7 @@ import { act, render, waitFor } from '@testing-library/react';
 import {
   ChatContainer,
   type ChatContainerProps,
-  type ChatInstance,
+  type ChatUIInstance,
 } from '../../../aiChatEntry';
 import {
   contractSetup,
@@ -68,7 +68,7 @@ let replies = 0;
  * regions that delivered it.
  */
 async function expectOneDelivery(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   text: string,
   root: ParentNode = document
 ): Promise<HTMLElement[]> {
@@ -110,7 +110,7 @@ type HostElement = HTMLElement & Record<string, unknown>;
 interface ElementHost {
   element: HostElement;
   /** The instance the latest mount handed to `onBeforeRender`. */
-  instance(): ChatInstance;
+  instance(): ChatUIInstance;
   beforeRenders(): number;
   afterRenders(): number;
 }
@@ -123,14 +123,14 @@ function elementHost(beforeRender?: () => Promise<void>): ElementHost {
   const element = document.createElement(
     'cds-aichat-container'
   ) as unknown as HostElement;
-  let instance: ChatInstance | undefined;
+  let instance: ChatUIInstance | undefined;
   let before = 0;
   let after = 0;
   Object.assign(element, {
     openChatByDefault: true,
     messaging: { skipWelcome: true },
   });
-  element.onBeforeRender = (handed: ChatInstance) => {
+  element.onBeforeRender = (handed: ChatUIInstance) => {
     instance = handed;
     before += 1;
     return beforeRender?.();
@@ -261,14 +261,14 @@ describe('public host announcer lifetime', () => {
   });
 
   it('delivers through one announcer when React StrictMode replays the host and it rerenders', async () => {
-    let instance: ChatInstance | undefined;
+    let instance: ChatUIInstance | undefined;
     let after = 0;
     const props = (assistantName: string) =>
       ({
         openChatByDefault: true,
         assistantName,
         messaging: { skipWelcome: true },
-        onBeforeRender: (handed: ChatInstance) => {
+        onBeforeRender: (handed: ChatUIInstance) => {
           instance = handed;
         },
         onAfterRender: () => {

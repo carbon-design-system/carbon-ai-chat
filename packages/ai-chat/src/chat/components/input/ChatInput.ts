@@ -46,7 +46,7 @@ import type { IntlShape } from '../../../sdk/utils/i18n';
 import type { LanguagePack } from '../../../types/config/LanguagePack';
 import { ChatWidthBreakpoint } from '../../../types/state/AppState';
 import { WriteableElementName } from '../../../types/instance/WriteableElements';
-import { PageObjectId } from '../../../testing/PageObjectId';
+import { PageObjectID } from '../../../testing/PageObjectId';
 import { shallowEqual } from '../../../sdk/store/appStore';
 import actions from '../../../sdk/store/actions';
 import {
@@ -792,7 +792,7 @@ class ChatInput extends NativeChatView {
       .disabled=${props.disableInput}
       .placeholder=${props.placeholder || (props.disableInput ? undefined : pack.input_placeholder) || ''}
       aria-label=${pack.input_ariaLabel}
-      .testId=${PageObjectId.INPUT}
+      .testId=${PageObjectID.INPUT}
       @cds-aichat-prompt-change=${this.change}
       @cds-aichat-prompt-focus=${(event: Event) => {
         if (current() && event.currentTarget === this.prompt) {
@@ -865,7 +865,7 @@ class ChatInput extends NativeChatView {
         .isStopStreamingButtonDisabled=${props.isStopStreamingButtonDisabled || this.stopPending}
         .buttonLabel=${pack.input_buttonLabel}
         .stopResponseLabel=${pack.input_stopResponse}
-        .testId=${PageObjectId.INPUT_SEND}
+        .testId=${PageObjectID.INPUT_SEND}
         @cds-aichat-input-send=${(event: Event) => {
           if (
             current() &&

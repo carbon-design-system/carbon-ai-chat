@@ -22,10 +22,10 @@ import { act, waitFor } from '@testing-library/react';
 import {
   BusEventFeedback,
   BusEventType,
-  ChatInstance,
+  ChatUIInstance,
   GenericItem,
-  PageObjectId,
-  PublicConfig,
+  PageObjectID,
+  ChatUIConfig,
   ViewType,
 } from '../../../aiChatEntry';
 import {
@@ -57,7 +57,7 @@ import {
   textResponse,
 } from '../../../chat/__tests__/helpers/contract';
 
-type Properties = Record<string, unknown> & Partial<PublicConfig>;
+type Properties = Record<string, unknown> & Partial<ChatUIConfig>;
 
 /**
  * Connects an element with these attributes. The properties set no welcome
@@ -103,7 +103,7 @@ async function connectAndRender(
 }
 
 /** Adds a text reply and waits for `shown` (its text by default) to show. */
-async function addReply(instance: ChatInstance, text = 'Hi', shown = text) {
+async function addReply(instance: ChatUIInstance, text = 'Hi', shown = text) {
   await act(() => instance.messaging.addMessage(textResponse(text, 'r1')));
   await waitFor(() => expect(mainPanelText()).toContain(shown));
 }
@@ -162,7 +162,7 @@ async function expectF6MovesFocusToMessages(
   });
   await waitFor(() =>
     expect(
-      isShownWithin(deepActiveElement(), getByTestId(PageObjectId.MAIN_PANEL))
+      isShownWithin(deepActiveElement(), getByTestId(PageObjectID.MAIN_PANEL))
     ).toBe(true)
   );
 }
@@ -411,7 +411,7 @@ describe.each(ELEMENT_TAGS)('JSON attributes on %s', (tag) => {
       }),
     });
     await waitFor(() =>
-      expect(shownText(getByTestId(PageObjectId.DISCLAIMER_PANEL))).toContain(
+      expect(shownText(getByTestId(PageObjectID.DISCLAIMER_PANEL))).toContain(
         'Contract terms of use'
       )
     );
@@ -425,7 +425,7 @@ describe.each(ELEMENT_TAGS)('JSON attributes on %s', (tag) => {
     await waitFor(() =>
       expect(instance.getState().homeScreenState.isHomeScreenOpen).toBe(true)
     );
-    expect(shownText(getByTestId(PageObjectId.HOME_SCREEN_PANEL))).toContain(
+    expect(shownText(getByTestId(PageObjectID.HOME_SCREEN_PANEL))).toContain(
       'Contract greeting'
     );
   });
@@ -434,7 +434,7 @@ describe.each(ELEMENT_TAGS)('JSON attributes on %s', (tag) => {
   it('launcher with isOn false draws no launcher', async () => {
     const { instance } = await mount(tag, { launcher: '{"isOn":false}' });
     expect(instance.getState().viewState.launcher).toBe(true);
-    expect(byTestId(PageObjectId.LAUNCHER)).toBeNull();
+    expect(byTestId(PageObjectID.LAUNCHER)).toBeNull();
   });
 
   // @covers attribute.input
@@ -568,7 +568,7 @@ describe.each(ELEMENT_TAGS)('invalid JSON attributes on %s', (tag) => {
           ));
         }
       });
-      expect(getByTestId(PageObjectId.MAIN_PANEL)).not.toBeNull();
+      expect(getByTestId(PageObjectID.MAIN_PANEL)).not.toBeNull();
       expect(onError).not.toHaveBeenCalled();
       if (retained) {
         expect(element[attribute]).toEqual(retained);
@@ -617,7 +617,7 @@ describe.each(ELEMENT_TAGS)('invalid JSON attributes on %s', (tag) => {
       { config: { launcher: { isOn: false } } }
     );
     expect(instance.getState().viewState.launcher).toBe(true);
-    expect(byTestId(PageObjectId.LAUNCHER)).toBeNull();
+    expect(byTestId(PageObjectID.LAUNCHER)).toBeNull();
   });
 
   // @covers attribute.disclaimer element.cds-aichat-container.config element.cds-aichat-custom-element.config
@@ -632,7 +632,7 @@ describe.each(ELEMENT_TAGS)('invalid JSON attributes on %s', (tag) => {
       }
     );
     await waitFor(() =>
-      expect(shownText(getByTestId(PageObjectId.DISCLAIMER_PANEL))).toContain(
+      expect(shownText(getByTestId(PageObjectID.DISCLAIMER_PANEL))).toContain(
         'From config'
       )
     );
@@ -648,7 +648,7 @@ describe.each(ELEMENT_TAGS)('invalid JSON attributes on %s', (tag) => {
     await waitFor(() =>
       expect(instance.getState().homeScreenState.isHomeScreenOpen).toBe(true)
     );
-    expect(shownText(getByTestId(PageObjectId.HOME_SCREEN_PANEL))).toContain(
+    expect(shownText(getByTestId(PageObjectID.HOME_SCREEN_PANEL))).toContain(
       'From config'
     );
   });
@@ -686,7 +686,7 @@ describe.each(ELEMENT_TAGS)('invalid JSON attributes on %s', (tag) => {
     // fields reach only internal elements' attributes and classes.
     const layout = {
       customProperties: { '$button-primary': 'red' },
-    } as unknown as PublicConfig['layout'];
+    } as unknown as ChatUIConfig['layout'];
     const warnings = await warningsDuring(() =>
       mount(tag, { layout: INVALID_JSON }, { config: { layout } })
     );

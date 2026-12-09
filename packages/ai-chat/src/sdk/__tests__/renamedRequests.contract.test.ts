@@ -7,7 +7,7 @@
  *  @license
  */
 
-import type { ChatSDKHandlers } from '../index';
+import type { EventBusSubscriptions } from '../index';
 import { MessageState } from '../../types/config/MessagingConfig';
 import {
   BusEventType,
@@ -47,7 +47,7 @@ describe('SDK public renamed requests', () => {
       async (sdk) => {
         const entered = gate();
         const release = gate();
-        const handler: ChatSDKHandlers = {
+        const handler: EventBusSubscriptions = {
           type: BusEventType.PRE_SEND,
           handler: async (event: BusEventPreSend) => {
             if (event.data.input.text === 'Rename before transport') {
@@ -119,7 +119,7 @@ describe('SDK public renamed requests', () => {
     await withSDK(
       async (sdk) => {
         let next = 0;
-        const handler: ChatSDKHandlers = {
+        const handler: EventBusSubscriptions = {
           type: BusEventType.PRE_SEND,
           handler: (event: BusEventPreSend): void => {
             next += 1;

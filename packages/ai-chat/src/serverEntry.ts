@@ -17,7 +17,7 @@
  */
 
 // Export types and utilities without importing web components
-export { PageObjectId, type TestId } from './testing/PageObjectId';
+export { PageObjectID, type TestId } from './testing/PageObjectId';
 export { loadAllLazyDeps } from './testing/helpers';
 
 // Export all types without the web component implementations
@@ -25,17 +25,17 @@ export { type ViewState, ViewType } from './types/instance/apiTypes';
 
 export {
   type CustomPanelConfigOptions,
-  type DefaultCustomPanelConfigOptions,
-  type WorkspaceCustomPanelConfigOptions,
+  type DefaultCustomPanelOpenOptions,
+  type WorkspaceCustomPanelOpenOptions,
   type CustomPanelInstance,
   PanelType,
-  type CustomPanels,
+  type ChatUIInstanceCustomPanels,
   type CustomPanelOpenOptions,
 } from './types/instance/apiTypes';
 
 export type {
   ChangeFunction,
-  ChatInstance,
+  ChatUIInstance,
   IncreaseOrDecrease,
   SendOptions,
 } from './types/instance/ChatInstance';
@@ -45,23 +45,23 @@ export type {
   MessageItem,
   PendingUpload,
 } from './types/instance/ChatSDKState';
-export type { ChatInstanceInput } from './types/instance/ChatInstanceInput';
-export type { ChatInstanceServiceDeskActions } from './types/instance/ChatInstanceServiceDeskActions';
+export type { ChatUIInstanceInput } from './types/instance/ChatInstanceInput';
+export type { ChatInstanceServiceDesk } from './types/instance/ChatInstanceServiceDeskActions';
 export type {
   EventBusHandler,
-  EventHandlers,
-  TypeAndHandler,
+  EventBus,
+  EventBusSubscription,
 } from './types/instance/EventHandlers';
 export type { FileUploadCapabilities } from './types/instance/FileUploadCapabilities';
 export type {
-  PublicInputState,
-  PublicCustomPanelsState,
-  PublicHistoryPanelState,
-  PublicDefaultCustomPanelState,
-  PublicChatHumanAgentState,
-  PublicChatState,
+  InputState,
+  CustomPanelsState,
+  HistoryPanelState,
+  DefaultCustomPanelState,
+  HumanAgentState,
+  ChatUIState,
   ConversationStatus,
-  PublicWorkspaceCustomPanelState,
+  WorkspaceCustomPanelState,
 } from './types/instance/PublicChatState';
 export {
   WriteableElementName,
@@ -138,23 +138,23 @@ export type {
 export type {
   HomeScreenConfig,
   HomeScreenStarterButton,
-  HomeScreenStarterButtons,
+  HomeScreenStartersConfig,
   HomeScreenState,
 } from './types/config/HomeScreenConfig';
 
 export {
   CancellationReason,
-  type ChatInstanceMessaging,
+  type ChatUIInstanceMessaging,
   type CustomSendMessageOptions,
   MessageState,
   type UpsertMessageUpdater,
 } from './types/config/MessagingConfig';
 export type { FailTurnOptions } from './types/config/ChatSDKInstanceMessaging';
 
-export type { PublicConfig } from './types/config/PublicConfig';
+export type { ChatUIConfig } from './types/config/PublicConfig';
 export type { ErrorData } from './types/config/ChatSDKErrorData';
 export { CarbonTheme } from './types/config/CarbonTheme';
-export type { DisclaimerPublicConfig } from './types/config/DisclaimerConfig';
+export type { DisclaimerConfig } from './types/config/DisclaimerConfig';
 export {
   type CustomMenuOption,
   type HeaderConfig,
@@ -173,10 +173,10 @@ export type {
 } from './types/config/InputConfig';
 export { enLanguagePack, type LanguagePack } from './types/config/LanguagePack';
 export type { LayoutConfig } from './types/config/LayoutConfig';
-export { type OnErrorData, OnErrorType } from './types/config/ErrorConfig';
-export type { PublicConfigMessaging } from './types/config/PublicConfigMessaging';
-export type { UploadConfig } from './types/config/UploadConfig';
-export type { LifecycleConfig } from './types/config/LifecycleConfig';
+export { type ChatUIErrorData, ErrorType } from './types/config/ErrorConfig';
+export type { ChatUIMessagingConfig } from './types/config/PublicConfigMessaging';
+export type { ChatUIUploadConfig } from './types/config/UploadConfig';
+export type { ChatUILifecycleConfig } from './types/config/LifecycleConfig';
 
 export type {
   ChatShortcutConfig,
@@ -222,7 +222,7 @@ export {
   type ConnectingErrorInfo,
   type DisconnectedErrorInfo,
   type EndChatInfo,
-  ErrorType,
+  ServiceDeskErrorType,
   FileStatusValue,
   type FileUpload,
   ScreenShareState,
@@ -230,8 +230,8 @@ export {
   type ServiceDeskCallback,
   type ServiceDeskCapabilities,
   type ServiceDeskErrorInfo,
-  type ServiceDeskFactoryParameters,
-  type ServiceDeskPublicConfig,
+  type ServiceDeskFactoryOptions,
+  type ServiceDeskConfig,
   type StartChatOptions,
   type UserMessageErrorInfo,
 } from './types/config/ServiceDeskConfig';
@@ -286,7 +286,7 @@ export {
   OptionItemPreference,
   SelectionDisplay,
   type PartialItemChunk,
-  type PartialItemChunkWithId,
+  type PartialItemChunkWithID,
   type PauseItem,
   type PreviewCardItem,
   type StreamChunk,
@@ -337,7 +337,7 @@ export type {
 } from './types/config/LauncherConfig';
 
 export type {
-  ChatContainerPropsMarkdown,
+  ChatContainerMarkdownProps,
   CustomMarkdownRenderers,
   MarkdownCustomRendererMountDetail,
   MarkdownCustomRenderers,
@@ -376,7 +376,7 @@ export type {
 
 export type {
   MarkdownItPlugin,
-  PublicConfigMarkdown,
+  MarkdownConfig,
 } from './types/config/PublicConfig';
 
 // Export type-only interfaces for web component attributes without importing the implementations

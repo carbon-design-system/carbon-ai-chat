@@ -13,7 +13,7 @@ import { chatRegistry } from '../../../sdk/createChatSDK';
 import type { ServiceManager } from '../../../sdk/services/ServiceManager';
 import type { ChatSDKConfig } from '../../../types/config/ChatSDKConfig';
 import { MessageState } from '../../../types/config/MessagingConfig';
-import type { ChatSDKInstance } from '../../../types/instance/ChatSDKInstance';
+import type { ChatInstance } from '../../../types/instance/ChatSDKInstance';
 import {
   type MessageRequest,
   MessageResponseTypes,
@@ -23,7 +23,7 @@ import {
 async function echo(
   request: MessageRequest,
   _options: unknown,
-  instance: ChatSDKInstance
+  instance: ChatInstance
 ) {
   const id = `reply-${request.id}`;
   await instance.messaging.upsertMessage(id, MessageState.COMPLETE, () => ({

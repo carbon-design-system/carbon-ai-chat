@@ -11,9 +11,9 @@
 
 import { act, waitFor } from '@testing-library/react';
 import {
-  PageObjectId,
+  PageObjectID,
   type MessageRequest,
-  type PublicConfig,
+  type ChatUIConfig,
   type ServiceDesk,
   type ServiceDeskCallback,
 } from '../../../aiChatEntry';
@@ -44,7 +44,7 @@ describe('public host service-desk actions', () => {
     let starts = 0;
     let ends = 0;
     const factory: NonNullable<
-      PublicConfig['serviceDeskFactory']
+      ChatUIConfig['serviceDeskFactory']
     > = async () => {
       const desk: ServiceDesk = {
         getName: () => 'Home-start contract desk',
@@ -70,7 +70,7 @@ describe('public host service-desk actions', () => {
       },
     });
     try {
-      expect(isHidden(getByTestId(PageObjectId.HOME_SCREEN_PANEL))).toBe(false);
+      expect(isHidden(getByTestId(PageObjectID.HOME_SCREEN_PANEL))).toBe(false);
       expect(mount.instance.state.get().homeScreenState.isHomeScreenOpen).toBe(
         true
       );
@@ -108,7 +108,7 @@ describe('public host service-desk actions', () => {
     const returned: Promise<void>[] = [];
     const sent: MessageRequest[] = [];
     const assistant: string[] = [];
-    const factory: NonNullable<PublicConfig['serviceDeskFactory']> = async (
+    const factory: NonNullable<ChatUIConfig['serviceDeskFactory']> = async (
       parameters
     ) => {
       callback = parameters.callback;
@@ -138,7 +138,7 @@ describe('public host service-desk actions', () => {
     try {
       // The same actual composer/assistant recorder works before the agent joins.
       await typeText('Assistant routing control');
-      await click(getByTestId(PageObjectId.INPUT_SEND));
+      await click(getByTestId(PageObjectID.INPUT_SEND));
       await waitFor(() =>
         expect(assistant).toEqual(['Assistant routing control'])
       );
@@ -148,7 +148,7 @@ describe('public host service-desk actions', () => {
       await act(() => mount.instance.serviceDesk.startConversation());
       await act(() => callback.agentJoined(DANA));
       await typeText('Keep this desk send running');
-      await click(getByTestId(PageObjectId.INPUT_SEND));
+      await click(getByTestId(PageObjectID.INPUT_SEND));
       await waitFor(() => expect(sent).toHaveLength(1));
       expect(sent[0].input.text).toBe('Keep this desk send running');
       expect(mount.instance.state.get().status).toBe('submitted');

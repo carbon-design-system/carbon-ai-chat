@@ -12,9 +12,9 @@
  * Start at isSendBlocked; the host also tracks its own pending send.
  * Public state does not expose all built-in disabled or stop-streaming states.
  */
-import type { PublicChatState } from '@carbon/ai-chat';
+import type { ChatUIState } from '@carbon/ai-chat';
 
-export function isSendBlocked(state: PublicChatState) {
+export function isSendBlocked(state: ChatUIState) {
   return (
     state.isHydratingCounter > 0 ||
     state.isMessageLoadingCounter > 0 ||

@@ -22,7 +22,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   HistoryItem,
   MessageInputType,
   MessageRequest,
@@ -97,7 +97,7 @@ function generateHistoryItem(isResponse: boolean): HistoryItem {
 }
 
 // Replace with a real production implementation.
-async function customLoadHistory(_instance: ChatInstance, count = 20) {
+async function customLoadHistory(_instance: ChatUIInstance, count = 20) {
   // Force an odd length so the conversation ends on a response item rather
   // than dangling on a user request, which matches a realistic history shape.
   const adjustedCount = count % 2 === 0 ? count + 1 : count;

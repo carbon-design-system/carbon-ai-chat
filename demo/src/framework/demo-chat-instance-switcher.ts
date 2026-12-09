@@ -14,7 +14,7 @@ import '@carbon/web-components/es/components/checkbox/index.js';
 import '@carbon/web-components/es/components/accordion/index.js';
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   CustomPanelOpenOptions,
   IncreaseOrDecrease,
   ViewType,
@@ -118,7 +118,7 @@ export class DemoChatInstanceSwitcher extends LitElement {
   `;
 
   @property({ type: Object })
-  accessor chatInstance: ChatInstance | null = null;
+  accessor chatInstance: ChatUIInstance | null = null;
 
   /**
    * Changes on every mount. With reuse on, a remount keeps the same instance,
@@ -263,7 +263,7 @@ export class DemoChatInstanceSwitcher extends LitElement {
   }
 
   private _withInstance<T>(
-    callback: (instance: ChatInstance) => T
+    callback: (instance: ChatUIInstance) => T
   ): T | undefined {
     const instance = this.chatInstance;
     if (!instance) {

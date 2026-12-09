@@ -16,8 +16,8 @@ import { ChatContainer } from '../ChatContainer';
 import { ChatCustomElement } from '../ChatCustomElement';
 import { bootModuleLoader } from '../../web-components/cds-aichat-container/cds-aichat-container';
 import type { ChatContainerProps } from '../../types/component/ChatContainer';
-import type { ChatInstance } from '../../types/instance/ChatInstance';
-import { OnErrorType } from '../../types/config/ErrorConfig';
+import type { ChatUIInstance } from '../../types/instance/ChatInstance';
+import { ErrorType } from '../../types/config/ErrorConfig';
 import {
   createBaseConfig,
   setupAfterEach,
@@ -34,8 +34,8 @@ async function boot(
   Wrapper: (typeof wrappers)[number][1],
   props: Partial<ChatContainerProps>
 ) {
-  let instance: ChatInstance;
-  const after = vi.fn((chat: ChatInstance) => props.onAfterRender?.(chat));
+  let instance: ChatUIInstance;
+  const after = vi.fn((chat: ChatUIInstance) => props.onAfterRender?.(chat));
   render(
     React.createElement(Wrapper, {
       ...createBaseConfig(),
@@ -44,7 +44,7 @@ async function boot(
       shouldTakeFocusIfOpensAutomatically: false,
       homescreen: { isOn: false },
       ...props,
-      onBeforeRender: (chat: ChatInstance) => {
+      onBeforeRender: (chat: ChatUIInstance) => {
         instance = chat;
       },
       onAfterRender: after,
@@ -258,7 +258,7 @@ describe.each(wrappers)('input configuration through %s', (_name, Wrapper) => {
     expect(onError).toHaveBeenCalledTimes(1);
     expect(onError).toHaveBeenCalledWith(
       expect.objectContaining({
-        errorType: OnErrorType.RENDER,
+        errorType: ErrorType.RENDER,
         catastrophicErrorType: true,
         otherData: expect.objectContaining({
           error: expect.objectContaining({

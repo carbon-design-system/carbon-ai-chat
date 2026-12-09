@@ -24,7 +24,7 @@ import * as reducedMotion from '../../chat/utils/prefersReducedMotion';
 import actions from '../../sdk/store/actions';
 import { ViewType } from '../../types/state/AppState';
 import type { LauncherConfig } from '../../types/config/LauncherConfig';
-import type { ChatInstance } from '../../types/instance/ChatInstance';
+import type { ChatUIInstance } from '../../types/instance/ChatInstance';
 import {
   MainWindowOpenReason,
   ViewChangeReason,
@@ -368,7 +368,7 @@ describe('native launcher', () => {
   ] as const)(
     'keeps default launcher markup and click behavior mounted through %s',
     async (_name, Wrapper) => {
-      let instance: ChatInstance;
+      let instance: ChatUIInstance;
       const after = vi.fn();
       render(
         React.createElement(Wrapper, {

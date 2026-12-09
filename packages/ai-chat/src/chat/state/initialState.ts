@@ -7,7 +7,7 @@
  *  @license
  */
 
-import type { PublicConfig } from '../../types/config/PublicConfig';
+import type { ChatUIConfig } from '../../types/config/PublicConfig';
 import type { DerivedConfig } from '../../types/state/AppConfig';
 import { createDerivedConfig } from '../utils/appConfig';
 import type {
@@ -60,7 +60,7 @@ function restoreViewPersistedState(
  * the config, so they're computed once.
  */
 function createInitialViewState(
-  config: PublicConfig,
+  config: ChatUIConfig,
   saved: ViewPersistedState | null,
   derivedConfig: DerivedConfig = createDerivedConfig(config)
 ): ViewPartitionState {
@@ -123,7 +123,7 @@ type MountViewState = Pick<
  * nothing to announce. A reused chat gets them again for each new mount,
  * since a panel's content and the sizes belonged to the mount that left.
  */
-function createMountViewState(config: PublicConfig): MountViewState {
+function createMountViewState(config: ChatUIConfig): MountViewState {
   return {
     iFramePanelState: DEFAULT_IFRAME_PANEL_STATE,
     viewSourcePanelState: DEFAULT_CITATION_PANEL_STATE,

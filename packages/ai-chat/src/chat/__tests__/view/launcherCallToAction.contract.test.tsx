@@ -9,10 +9,10 @@
 
 import { act } from '@testing-library/react';
 import {
-  PageObjectId,
+  PageObjectID,
   ViewType,
   type ChatContainerProps,
-  type ChatInstance,
+  type ChatUIInstance,
 } from '../../../aiChatEntry';
 import {
   advance,
@@ -50,7 +50,7 @@ function launcherProps(
 }
 
 /** The two call-to-action fields a host reads. */
-function callToAction(instance: ChatInstance) {
+function callToAction(instance: ChatUIInstance) {
   const state = instance.getState();
   return {
     expanded: state.launcherIsExpanded,
@@ -99,7 +99,7 @@ describe('public launcher call to action', () => {
         expanded: true,
         counter: false,
       });
-      expect(shownText(getByTestId(PageObjectId.LAUNCHER))).toContain(
+      expect(shownText(getByTestId(PageObjectID.LAUNCHER))).toContain(
         'Owned updated greeting'
       );
     } finally {
@@ -115,14 +115,14 @@ describe('public launcher call to action', () => {
       await changeView(instance, ViewType.MAIN_WINDOW);
       await advance(2 * TIME_TO_EXPAND);
       // The open main window replaces the launcher, and nothing expands.
-      expect(byTestId(PageObjectId.LAUNCHER)).toBeNull();
+      expect(byTestId(PageObjectID.LAUNCHER)).toBeNull();
       expect(callToAction(instance)).toEqual({
         expanded: false,
         counter: true,
       });
 
       await changeView(instance, ViewType.LAUNCHER);
-      expect(getByTestId(PageObjectId.LAUNCHER)).not.toBeNull();
+      expect(getByTestId(PageObjectID.LAUNCHER)).not.toBeNull();
       await advance(TIME_TO_EXPAND - 1);
       expect(callToAction(instance)).toEqual({
         expanded: false,

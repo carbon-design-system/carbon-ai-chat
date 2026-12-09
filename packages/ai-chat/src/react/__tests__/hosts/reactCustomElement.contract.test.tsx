@@ -16,7 +16,7 @@
 
 import { act, waitFor } from '@testing-library/react';
 
-import { PageObjectId, ViewType } from '../../../aiChatEntry';
+import { PageObjectID, ViewType } from '../../../aiChatEntry';
 import {
   changeView,
   contractCustomElementChat,
@@ -48,7 +48,7 @@ describe('ChatCustomElement className and id', () => {
     });
     expect(wrapper.id).toBe('host-chat');
     expect(wrapper.classList.contains('host-chat-class')).toBe(true);
-    expect(isShownWithin(getByTestId(PageObjectId.MAIN_PANEL), wrapper)).toBe(
+    expect(isShownWithin(getByTestId(PageObjectID.MAIN_PANEL), wrapper)).toBe(
       true
     );
     expect(
@@ -62,7 +62,7 @@ describe('ChatCustomElement className and id', () => {
       className: 'host-chat-class',
     });
     expect(wrapper.hasAttribute('id')).toBe(false);
-    expect(isShownWithin(getByTestId(PageObjectId.MAIN_PANEL), wrapper)).toBe(
+    expect(isShownWithin(getByTestId(PageObjectID.MAIN_PANEL), wrapper)).toBe(
       true
     );
   });
@@ -91,7 +91,7 @@ describe('ChatCustomElement className and id', () => {
     expect(chat.wrapper.classList.contains('class-one')).toBe(false);
     expect(document.getElementById('id-one')).toBeNull();
     expect(
-      isShownWithin(getByTestId(PageObjectId.MAIN_PANEL), chat.wrapper)
+      isShownWithin(getByTestId(PageObjectID.MAIN_PANEL), chat.wrapper)
     ).toBe(true);
     // A short wait to show the chat doesn't start again.
     await pause();

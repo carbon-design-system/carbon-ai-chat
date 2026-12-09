@@ -6,7 +6,7 @@
  */
 
 import { readFileSync } from 'fs';
-import { PageObjectId } from '@carbon/ai-chat/server';
+import { PageObjectID } from '@carbon/ai-chat/server';
 import { test, expect, type Page } from '@playwright/test';
 
 test('preserves host DOM props through updates and removal', async ({
@@ -15,7 +15,7 @@ test('preserves host DOM props through updates and removal', async ({
   await page.goto('/?host-props');
   const host = page.getByTestId('props-host');
   const click = page.getByTestId('host-click');
-  await expect(page.getByTestId(PageObjectId.LAUNCHER)).toBeVisible({
+  await expect(page.getByTestId(PageObjectID.LAUNCHER)).toBeVisible({
     timeout: 10000,
   });
   const originalHost = await host.elementHandle();
@@ -81,7 +81,7 @@ test('preserves host DOM props through updates and removal', async ({
   });
   await expect(host).toHaveJSProperty('hidden', true);
   await expect(host).toHaveCSS('display', 'none');
-  await expect(page.getByTestId(PageObjectId.LAUNCHER)).toBeHidden();
+  await expect(page.getByTestId(PageObjectID.LAUNCHER)).toBeHidden();
   await expect(host).toHaveCSS('padding', '4px');
   expect(await host.evaluate((node) => node.style.color)).toBe('');
   await host.dispatchEvent('click');
@@ -93,7 +93,7 @@ test('preserves host DOM props through updates and removal', async ({
   );
   await expect(host).toHaveJSProperty('hidden', false);
   await expect(host).toHaveJSProperty('contentEditable', 'inherit');
-  await expect(page.getByTestId(PageObjectId.LAUNCHER)).toBeVisible();
+  await expect(page.getByTestId(PageObjectID.LAUNCHER)).toBeVisible();
   expect(await host.evaluate((node) => node.style.padding)).toBe('');
   await host.dispatchEvent('click');
   await expect(click).toHaveText('updated:cds-aichat-container');
@@ -118,13 +118,13 @@ test('installs React 18 for this example', () => {
 });
 
 async function sendAndExpectEcho(page: Page, text: string) {
-  const input = page.getByTestId(PageObjectId.INPUT);
+  const input = page.getByTestId(PageObjectID.INPUT);
   await expect(input).toBeVisible({ timeout: 10000 });
   await input.click();
   await input.fill(text);
   // Send through the button once it enables: the rich editor accepts Enter
   // only after it has taken the typed value.
-  const send = page.getByTestId(PageObjectId.INPUT_SEND);
+  const send = page.getByTestId(PageObjectID.INPUT_SEND);
   await expect(send).toBeEnabled({ timeout: 10000 });
   await send.click();
   // The echo, not the sent text: markdown rewrites the quotes around it.
@@ -143,7 +143,7 @@ for (const [label, path] of [
 
     await page.goto(path);
     if (label === 'ChatContainer') {
-      const launcher = page.getByTestId(PageObjectId.LAUNCHER);
+      const launcher = page.getByTestId(PageObjectID.LAUNCHER);
       await expect(launcher).toBeVisible({ timeout: 10000 });
       await launcher.click();
     }

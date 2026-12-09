@@ -15,7 +15,7 @@ import type { PromptLineElement } from '@carbon/ai-chat-components/es/components
 import {
   BusEventType,
   MessageSendSource,
-  PageObjectId,
+  PageObjectID,
   type BusEventPreSend,
 } from '../../../aiChatEntry';
 import {
@@ -62,7 +62,7 @@ describe.each(INPUT_HOSTS)('%s native input', (host) => {
       const prompt = root.querySelector<PromptLineElement>(
         'cds-aichat-chat-input cds-aichat-prompt-line'
       );
-      const input = () => byTestId(PageObjectId.INPUT, root);
+      const input = () => byTestId(PageObjectID.INPUT, root);
       if (runtime === 'rich') {
         await act(async () => {
           await instance.input.getEditor();
@@ -164,7 +164,7 @@ describe.each(INPUT_HOSTS)('%s native input', (host) => {
       editorParent: 'cds-aichat-prompt-line-shell',
       sendParent: 'cds-aichat-prompt-line-shell',
     });
-    const input = byTestId(PageObjectId.INPUT, view) as HTMLTextAreaElement;
+    const input = byTestId(PageObjectID.INPUT, view) as HTMLTextAreaElement;
     expect(input.tagName).toBe('TEXTAREA');
     await userEvent.fill(input, '  First line');
     await userEvent.keyboard('{Shift>}{Enter}{/Shift}');
@@ -185,7 +185,7 @@ describe.each(INPUT_HOSTS)('%s native input', (host) => {
     await expect
       .element(
         page
-          .getByTestId(PageObjectId.MAIN_PANEL)
+          .getByTestId(PageObjectID.MAIN_PANEL)
           .getByRole('heading', { name: 'First line Second line', exact: true })
       )
       .toBeVisible();
@@ -202,7 +202,7 @@ describe.each(INPUT_HOSTS)('%s native input', (host) => {
     const prompt = root.querySelector<PromptLineElement>(
       'cds-aichat-chat-input cds-aichat-prompt-line'
     );
-    const input = () => byTestId(PageObjectId.INPUT, root);
+    const input = () => byTestId(PageObjectID.INPUT, root);
     expect(input().tagName).toBe('TEXTAREA');
     expect(prompt.getEditor()).toBeNull();
     await userEvent.fill(input(), 'Typed draft');

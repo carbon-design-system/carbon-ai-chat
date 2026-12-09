@@ -10,10 +10,10 @@
 import { act, waitFor } from '@testing-library/react';
 import {
   MessageState,
-  OnErrorType,
-  PageObjectId,
+  ErrorType,
+  PageObjectID,
   type ChatContainerProps,
-  type OnErrorData,
+  type ChatUIErrorData,
 } from '../../../aiChatEntry';
 import {
   allByRole,
@@ -50,7 +50,7 @@ describe('public host turn failure recovery', () => {
     const nextAnnouncement = 'Owned later transport failure barrier';
     const inlineFailure = 'The retained reply could not finish.';
     const transportFailure = new Error('Owned later send rejected');
-    const errors: OnErrorData[] = [];
+    const errors: ChatUIErrorData[] = [];
     let laterRequestID: string;
     const send: NonNullable<
       NonNullable<ChatContainerProps['messaging']>['customSendMessage']
@@ -147,7 +147,7 @@ describe('public host turn failure recovery', () => {
       expect(occurrences(firstAnnouncement)).toBe(1);
       expect(errors).toHaveLength(1);
       expect(errors[0]).toMatchObject({
-        errorType: OnErrorType.MESSAGE_COMMUNICATION,
+        errorType: ErrorType.MESSAGE_COMMUNICATION,
         messageID: laterRequestID,
       });
       await act(async () => {
@@ -218,7 +218,7 @@ describe('public host turn failure recovery', () => {
       expect(
         isShownWithin(
           byRole('dialog', dialogName),
-          getByTestId(PageObjectId.CATASTROPHIC_PANEL)
+          getByTestId(PageObjectID.CATASTROPHIC_PANEL)
         )
       ).toBe(true);
       await act(async () => {

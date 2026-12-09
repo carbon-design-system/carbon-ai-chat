@@ -24,11 +24,11 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   CustomSendMessageOptions,
   MessageRequest,
   MessageResponseTypes,
-  PartialItemChunkWithId,
+  PartialItemChunkWithID,
   StreamChunk,
 } from '@carbon/ai-chat';
 import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
@@ -51,7 +51,7 @@ const WORD_DELAY = 40;
 
 // Replace with a real production implementation.
 async function doFakeTextStreaming(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   requestID: MessageRequest['id'],
   signal?: AbortSignal
 ) {
@@ -87,7 +87,7 @@ async function doFakeTextStreaming(
               response_id: responseID,
               request_id: requestID,
             },
-          } as PartialItemChunkWithId);
+          } as PartialItemChunkWithID);
         }
       }, index * WORD_DELAY);
       timeouts.push(timeoutId as unknown as number);
@@ -170,7 +170,7 @@ async function doFakeTextStreaming(
 async function customSendMessage(
   request: MessageRequest,
   requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   // Empty input text is the synthetic "hello" the chat sends when it opens;
   // respond with a non-streamed welcome message instead of running the stream.

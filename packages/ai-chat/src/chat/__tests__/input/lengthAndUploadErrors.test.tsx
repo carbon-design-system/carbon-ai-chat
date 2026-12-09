@@ -10,9 +10,9 @@
 import { act, waitFor } from '@testing-library/react';
 
 import {
-  ChatInstance,
-  PageObjectId,
-  PublicConfig,
+  ChatUIInstance,
+  PageObjectID,
+  ChatUIConfig,
   StructuredData,
 } from '../../../aiChatEntry';
 import {
@@ -94,7 +94,7 @@ const carrying = (text: string) =>
     region.text.includes(text)
   );
 
-type Mount = (config: Partial<PublicConfig>) => Promise<ChatInstance>;
+type Mount = (config: Partial<ChatUIConfig>) => Promise<ChatUIInstance>;
 
 const HOSTS: Array<[string, Mount]> = [
   [
@@ -192,7 +192,7 @@ describe.each(HOSTS)('length and upload errors through %s', (_name, mount) => {
         .map((region) => region.live)
         .sort()
     ).toEqual(['assertive', 'off']);
-    expect(isDisabled(getByTestId(PageObjectId.INPUT_SEND))).toBe(true);
+    expect(isDisabled(getByTestId(PageObjectID.INPUT_SEND))).toBe(true);
     expect(sent).toEqual([]);
   });
 });

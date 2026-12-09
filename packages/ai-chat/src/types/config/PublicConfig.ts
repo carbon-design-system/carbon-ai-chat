@@ -10,10 +10,10 @@
 import { HomeScreenConfig } from './HomeScreenConfig';
 import type {
   ServiceDesk,
-  ServiceDeskFactoryParameters,
-  ServiceDeskPublicConfig,
+  ServiceDeskFactoryOptions,
+  ServiceDeskConfig,
 } from './ServiceDeskConfig';
-import type { ChatInstance } from '../instance/ChatInstance';
+import type { ChatUIInstance } from '../instance/ChatInstance';
 import type { ChatSDKConfig } from './ChatSDKConfig';
 import { LauncherConfig } from './LauncherConfig';
 import { PersistedStateConfig } from './PersistedStateConfig';
@@ -21,16 +21,16 @@ import { DeepPartial } from '../utilities/DeepPartial';
 import type { MarkdownItPlugin as _MarkdownItPlugin } from '@carbon/ai-chat-components/es/components/aichat-markdown/index.js';
 import type { KeyboardShortcuts } from './ShortcutConfig';
 import { CarbonTheme } from './CarbonTheme';
-import { DisclaimerPublicConfig } from './DisclaimerConfig';
+import { DisclaimerConfig } from './DisclaimerConfig';
 import { HeaderConfig } from './HeaderConfig';
 import { HistoryConfig } from './HistoryConfig';
 import { InputConfig } from './InputConfig';
 import { LanguagePack } from './LanguagePack';
 import { LayoutConfig } from './LayoutConfig';
-import type { LifecycleConfig } from './LifecycleConfig';
-import { OnErrorData } from './ErrorConfig';
-import { PublicConfigMessaging } from './PublicConfigMessaging';
-import { UploadConfig } from './UploadConfig';
+import type { ChatUILifecycleConfig } from './LifecycleConfig';
+import { ChatUIErrorData } from './ErrorConfig';
+import { ChatUIMessagingConfig } from './PublicConfigMessaging';
+import { ChatUIUploadConfig } from './UploadConfig';
 
 /**
  * This file contains the definition for the public application configuration operations that are provided by the
@@ -39,21 +39,21 @@ import { UploadConfig } from './UploadConfig';
 
 /**
  * Configuration interface for Carbon AI Chat. It has the settings of a conversation with no interface
- * plus every setting for the interface, and its callbacks receive {@link ChatInstance}, so a callback
+ * plus every setting for the interface, and its callbacks receive {@link ChatUIInstance}, so a callback
  * here may use interface members. It has no `humanAgentState` setting, because
- * {@link PublicConfig.persistedState} saves the human agent connection with the rest of the session.
+ * {@link ChatUIConfig.persistedState} saves the human agent connection with the rest of the session.
  *
  * @category Config
  */
-export interface PublicConfig extends Omit<
-  ChatSDKConfig<ChatInstance>,
+export interface ChatUIConfig extends Omit<
+  ChatSDKConfig<ChatUIInstance>,
   'humanAgentState'
 > {
   /**
    * This is a one-off listener for catastrophic errors. This is used instead of a normal event bus handler because this function can be
    * defined and called before the event bus has been created.
    */
-  onError?: (data: OnErrorData) => void;
+  onError?: (data: ChatUIErrorData) => void;
 
   /**
    * By default, the chat window will be rendered in a "closed" state.
@@ -65,7 +65,7 @@ export interface PublicConfig extends Omit<
    *
    * If `disclaimerHTML` changes after the disclaimer has been accepted, we request a user to accept again.
    */
-  disclaimer?: DisclaimerPublicConfig;
+  disclaimer?: DisclaimerConfig;
 
   /**
    * This value is only used when a custom element is being used to render the widget. By default, a number of
@@ -123,18 +123,18 @@ export interface PublicConfig extends Omit<
    * on every render is treated as a change, and rebuilds an idle service desk connection.
    */
   serviceDeskFactory?: (
-    parameters: ServiceDeskFactoryParameters
+    parameters: ServiceDeskFactoryOptions
   ) => Promise<ServiceDesk>;
 
   /**
    * Any public config to apply to service desks.
    */
-  serviceDesk?: ServiceDeskPublicConfig;
+  serviceDesk?: ServiceDeskConfig;
 
   /**
    * Whether the chat's shared focus manager can move focus. Defaults to true.
-   * In 1.x, false blocks automatic transitions, focus after {@link ChatInstance.changeView}, and
-   * {@link ChatInstance.requestFocus}. A blocked focus request returns false. Direct user focus is unaffected.
+   * In 1.x, false blocks automatic transitions, focus after {@link ChatUIInstance.changeView}, and
+   * {@link ChatUIInstance.requestFocus}. A blocked focus request returns false. Direct user focus is unaffected.
    */
   shouldTakeFocusIfOpensAutomatically?: boolean;
 
@@ -186,7 +186,7 @@ export interface PublicConfig extends Omit<
   /**
    * Config options for controlling messaging.
    */
-  messaging?: PublicConfigMessaging;
+  messaging?: ChatUIMessagingConfig;
 
   /**
    * Sets the chat into a read only mode for displaying old conversations.
@@ -218,7 +218,7 @@ export interface PublicConfig extends Omit<
    * and which plural rules apply to translated text. Example values include: 'en', 'en-us', 'fr', 'es'.
    *
    * This does not translate the interface. To render the chat in another language, supply the translated text
-   * through {@link PublicConfig.strings}.
+   * through {@link ChatUIConfig.strings}.
    */
   locale?: string;
 
@@ -237,7 +237,7 @@ export interface PublicConfig extends Omit<
    *
    * @deprecated Removed in 2.0.0, with the built-in launcher. Use your own launcher instead: set `isOn` to `false`,
    * render the `cds-aichat-launcher` component or your own button, and open the chat with
-   * {@link ChatInstance.changeView}.
+   * {@link ChatUIInstance.changeView}.
    */
   launcher?: LauncherConfig;
 
@@ -252,7 +252,7 @@ export interface PublicConfig extends Omit<
    *
    * @experimental
    */
-  upload?: UploadConfig;
+  upload?: ChatUIUploadConfig;
 
   /**
    * Optional partial language pack overrides. Values merge with defaults.
@@ -273,17 +273,17 @@ export interface PublicConfig extends Omit<
    * Markdown rendering customization. The framework-neutral subset; React and
    * web-component layers extend this with their own `customRenderers` member.
    */
-  markdown?: PublicConfigMarkdown;
+  markdown?: MarkdownConfig;
 
   /**
    * How long the conversation outlives the chat's element. Set
-   * {@link LifecycleConfig.reuseInstance} to keep it through a remount.
+   * {@link ChatUILifecycleConfig.reuseInstance} to keep it through a remount.
    */
-  lifecycle?: LifecycleConfig;
+  lifecycle?: ChatUILifecycleConfig;
 }
 
 /**
- * Element type of {@link PublicConfigMarkdown.markdownItPlugins}. Either a
+ * Element type of {@link MarkdownConfig.markdownItPlugins}. Either a
  * bare plugin function or a `[plugin, options]` / `[plugin, ...params]` tuple
  * matching `MarkdownIt.use(...)`.
  *
@@ -299,7 +299,7 @@ export type MarkdownItPlugin = _MarkdownItPlugin;
  *
  * @category Config
  */
-export interface PublicConfigMarkdown {
+export interface MarkdownConfig {
   /**
    * Markdown-it plugins applied after the built-in plugins
    * (markdown-it-attrs, markdown-it-highlight, markdown-it-task-lists).

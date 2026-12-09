@@ -10,9 +10,9 @@
 import { act } from '@testing-library/react';
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   PanelType,
-  PublicChatState,
+  ChatUIState,
   ViewType,
   readCarbonChatSession,
 } from '../../../aiChatEntry';
@@ -24,7 +24,7 @@ import {
 } from '../helpers/contract';
 
 /** A public change with a counter a test can step: the loading counter. */
-async function increaseLoading(instance: ChatInstance): Promise<void> {
+async function increaseLoading(instance: ChatUIInstance): Promise<void> {
   await act(async () => {
     instance.updateIsMessageLoadingCounter('increase');
   });
@@ -65,7 +65,7 @@ describe('state.get', () => {
 
   it('includes every documented field', async () => {
     const { instance } = await contractChat();
-    const documented: (keyof PublicChatState)[] = [
+    const documented: (keyof ChatUIState)[] = [
       'wasLoadedFromBrowser',
       'version',
       'viewState',

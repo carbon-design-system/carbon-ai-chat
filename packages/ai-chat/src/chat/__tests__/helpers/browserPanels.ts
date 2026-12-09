@@ -17,8 +17,8 @@ import { act } from '@testing-library/react';
 
 import { deepQuerySelector } from '@carbon/ai-chat-components/es/globals/utils/dom-utils.js';
 
-import type { ChatInstance } from '../../../types/instance/ChatInstance';
-import type { PublicConfig } from '../../../types/config/PublicConfig';
+import type { ChatUIInstance } from '../../../types/instance/ChatInstance';
+import type { ChatUIConfig } from '../../../types/config/PublicConfig';
 import {
   contractChat,
   contractCustomElementChat,
@@ -42,13 +42,13 @@ function ensureSidebarStyle() {
 }
 
 export interface PanelHost {
-  instance: ChatInstance;
+  instance: ChatUIInstance;
   /** The `cds-aichat-container` that renders the chat. */
   container: HTMLElement;
   /** That container's shadow root, where the chat's shell renders. */
   root: ShadowRoot;
   /** Changes the host's config, as a page does through props or properties. */
-  update: (config: Partial<PublicConfig>) => Promise<void>;
+  update: (config: Partial<ChatUIConfig>) => Promise<void>;
   /** Removes the host. */
   unmount: () => Promise<void>;
 }
@@ -61,7 +61,7 @@ export interface PanelHost {
 export async function mountPanelHost(
   framework: HostFramework,
   layout: HostLayout,
-  config: Partial<PublicConfig> = {}
+  config: Partial<ChatUIConfig> = {}
 ): Promise<PanelHost> {
   const props = {
     openChatByDefault: true,
@@ -71,11 +71,11 @@ export async function mountPanelHost(
   if (layout === 'sidebar') {
     ensureSidebarStyle();
   }
-  let instance: ChatInstance;
+  let instance: ChatUIInstance;
   let remove: () => void;
   let update: PanelHost['update'];
   if (framework === 'react') {
-    let current: Partial<PublicConfig> = props;
+    let current: Partial<ChatUIConfig> = props;
     const withClass = () =>
       layout === 'float' ? current : { ...current, className: SIDEBAR_CLASS };
     const mount =

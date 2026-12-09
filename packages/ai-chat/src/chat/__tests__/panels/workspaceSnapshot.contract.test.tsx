@@ -13,7 +13,7 @@ import {
   BusEventType,
   PanelType,
   type BusEvent,
-  type PublicChatState,
+  type ChatUIState,
 } from '../../../aiChatEntry';
 import { contractChat, contractSetup } from '../helpers/contract';
 
@@ -61,7 +61,7 @@ describe('public workspace state snapshots', () => {
     async ({ type, readEarly }) => {
       const { instance } = await mountOpen();
       const panel = instance.customPanels.getPanel(PanelType.WORKSPACE);
-      let snapshot: PublicChatState | undefined;
+      let snapshot: ChatUIState | undefined;
       let earlyRead: unknown = 'not read';
       const handler = (event: BusEvent) => {
         snapshot = instance.state.get();

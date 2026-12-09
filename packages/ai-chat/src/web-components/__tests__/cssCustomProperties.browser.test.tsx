@@ -19,8 +19,8 @@ import { render } from '@testing-library/react';
 
 import '../cds-aichat-container';
 import { ChatContainer } from '../../react/ChatContainer';
-import type { PublicConfig } from '../../types/config/PublicConfig';
-import { PageObjectId } from '../../testing/PageObjectId';
+import type { ChatUIConfig } from '../../types/config/PublicConfig';
+import { PageObjectID } from '../../testing/PageObjectId';
 import {
   createBaseConfig,
   setupAfterEach,
@@ -34,7 +34,7 @@ const OVERRIDE = 'rgb(255, 0, 255)';
 const TOKEN = '--cds-aichat-launcher-color-background';
 
 // The float layout renders the launcher.
-const config = (): PublicConfig => ({
+const config = (): ChatUIConfig => ({
   ...createBaseConfig(),
   openChatByDefault: false,
 });
@@ -58,7 +58,7 @@ async function bootElement() {
 /** The launcher, wherever the host's shadow roots put it. */
 function findLauncher(root: ParentNode = document): HTMLElement | null {
   const direct = root.querySelector<HTMLElement>(
-    `[data-testid="${PageObjectId.LAUNCHER}"]`
+    `[data-testid="${PageObjectID.LAUNCHER}"]`
   );
   if (direct) {
     return direct;

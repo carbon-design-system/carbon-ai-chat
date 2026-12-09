@@ -11,9 +11,9 @@ import { act, waitFor } from '@testing-library/react';
 
 import {
   BusEventType,
-  ChatInstance,
+  ChatUIInstance,
   PanelType,
-  PublicConfig,
+  ChatUIConfig,
 } from '../../../aiChatEntry';
 import {
   allByRole,
@@ -41,7 +41,7 @@ const HISTORY_EVENTS = [
 ];
 
 /** Mounts an open chat with history on and the test strings. */
-async function mountWithHistory(history: PublicConfig['history'] = {}) {
+async function mountWithHistory(history: ChatUIConfig['history'] = {}) {
   return contractChat({
     openChatByDefault: true,
     messaging: { skipWelcome: true },
@@ -50,12 +50,12 @@ async function mountWithHistory(history: PublicConfig['history'] = {}) {
   });
 }
 
-function historyPanel(instance: ChatInstance) {
+function historyPanel(instance: ChatUIInstance) {
   return instance.customPanels.getPanel(PanelType.HISTORY);
 }
 
 /** Writes a span into the history panel's writeable element. */
-function writeHistoryContent(instance: ChatInstance): HTMLElement {
+function writeHistoryContent(instance: ChatUIInstance): HTMLElement {
   const span = document.createElement('span');
   span.textContent = 'Contract history content';
   instance.writeableElements.historyPanelElement.append(span);

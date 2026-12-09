@@ -10,9 +10,9 @@
 import { act } from '@testing-library/react';
 import {
   BusEventType,
-  OnErrorType,
+  ErrorType,
   type BusEventChunkUserDefinedResponse,
-  type OnErrorData,
+  type ChatUIErrorData,
 } from '../../../aiChatEntry';
 import {
   addChunk,
@@ -78,7 +78,7 @@ describe('public legacy chunk callbacks', () => {
   });
 
   it('preserves an async falsy chunk rejection without a conversation error and accepts the next chunk', async () => {
-    const errors: OnErrorData[] = [];
+    const errors: ChatUIErrorData[] = [];
     const mount = await contractChat({
       messaging: { skipWelcome: true },
       onError: (error) => {
@@ -122,7 +122,7 @@ describe('public legacy chunk callbacks', () => {
   });
 
   it('reports one communication error per send that awaits the same falsy chunk rejection', async () => {
-    const errors: OnErrorData[] = [];
+    const errors: ChatUIErrorData[] = [];
     let calls = 0;
     const mount = await contractChat({
       messaging: {
@@ -155,8 +155,8 @@ describe('public legacy chunk callbacks', () => {
       }
       expect(calls).toBe(2);
       expect(errors.map(({ errorType }) => errorType)).toEqual([
-        OnErrorType.MESSAGE_COMMUNICATION,
-        OnErrorType.MESSAGE_COMMUNICATION,
+        ErrorType.MESSAGE_COMMUNICATION,
+        ErrorType.MESSAGE_COMMUNICATION,
       ]);
     } finally {
       mount.instance.off(listener);
@@ -165,7 +165,7 @@ describe('public legacy chunk callbacks', () => {
   });
 
   it('keeps a sender-caught chunk callback failure out of onError and finishes its later reply', async () => {
-    const errors: OnErrorData[] = [];
+    const errors: ChatUIErrorData[] = [];
     const caught: unknown[] = [];
     const mount = await contractChat({
       messaging: {

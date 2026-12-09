@@ -24,7 +24,7 @@ import { resolvablePromise } from '../../../sdk/utils/resolvablePromise';
 
 import { BusEventViewPreChange } from '../../../types/events/eventBusTypes';
 
-import { ChatInstance } from '../../../types/instance/ChatInstance';
+import { ChatUIInstance } from '../../../types/instance/ChatInstance';
 
 import { ViewType } from '../../../types/instance/apiTypes';
 
@@ -119,7 +119,7 @@ describe('ChatCustomElement prop forwarding', () => {
   });
 
   it('waits for an async onViewPreChange before hiding the outer div', async () => {
-    let capturedInstance: ChatInstance | null = null;
+    let capturedInstance: ChatUIInstance | null = null;
     const closing = resolvablePromise();
     // Only the close under test waits; the chat's own startup view change
     // must not.
@@ -134,7 +134,7 @@ describe('ChatCustomElement prop forwarding', () => {
         ...createBaseTestProps(),
         className: 'pre-change-host',
         onViewPreChange,
-        onBeforeRender: (instance: ChatInstance) => {
+        onBeforeRender: (instance: ChatUIInstance) => {
           capturedInstance = instance;
         },
         onAfterRender,

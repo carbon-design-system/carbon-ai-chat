@@ -8,7 +8,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   CustomSendMessageOptions,
   Message,
   MessageRequest,
@@ -22,7 +22,7 @@ import {
 export interface SentRequest {
   request: MessageRequest;
   options: CustomSendMessageOptions;
-  instance: ChatInstance;
+  instance: ChatUIInstance;
   /** Settles the call's promise. */
   resolve: () => void;
   /** Rejects the call's promise. */
@@ -35,7 +35,7 @@ export interface FakeBackend {
   customSendMessage: (
     request: MessageRequest,
     options: CustomSendMessageOptions,
-    instance: ChatInstance
+    instance: ChatUIInstance
   ) => Promise<void>;
   /** Every call so far, oldest first. */
   readonly requests: SentRequest[];

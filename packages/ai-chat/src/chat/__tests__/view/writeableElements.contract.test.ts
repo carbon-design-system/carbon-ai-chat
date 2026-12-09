@@ -11,11 +11,11 @@ import { act, waitFor } from '@testing-library/react';
 
 import {
   ChatContainerProps,
-  ChatInstance,
+  ChatUIInstance,
   HistoryItem,
   MessageInputType,
   MessageRequest,
-  PageObjectId,
+  PageObjectID,
   WriteableElementName,
 } from '../../../aiChatEntry';
 import {
@@ -33,16 +33,16 @@ import {
 
 /** The point landmarks a layout reads host content against. */
 const LANDMARKS = [
-  PageObjectId.CLOSE_CHAT,
-  PageObjectId.INPUT,
-  PageObjectId.INPUT_SEND,
+  PageObjectID.CLOSE_CHAT,
+  PageObjectID.INPUT,
+  PageObjectID.INPUT_SEND,
 ];
 
 /** The input's two landmarks, for a layout of the input area only. */
-const INPUT_LANDMARKS = [PageObjectId.INPUT, PageObjectId.INPUT_SEND];
+const INPUT_LANDMARKS = [PageObjectID.INPUT, PageObjectID.INPUT_SEND];
 
 /** The header's landmark, for a layout of the header area only. */
-const HEADER_LANDMARKS = [PageObjectId.CLOSE_CHAT];
+const HEADER_LANDMARKS = [PageObjectID.CLOSE_CHAT];
 
 /**
  * The order a user meets the tracked nodes in, walking the flat tree: the
@@ -52,7 +52,7 @@ const HEADER_LANDMARKS = [PageObjectId.CLOSE_CHAT];
  */
 function layout(
   tracked: Map<Node, string>,
-  landmarks: PageObjectId[] = LANDMARKS
+  landmarks: PageObjectID[] = LANDMARKS
 ): string[] {
   const labels = new Map(tracked);
   for (const id of landmarks) {
@@ -104,7 +104,7 @@ function trackedNode(tracked: Map<Node, string>, label: string): Node {
  * returns the spans keyed for `layout`.
  */
 function write(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   names: WriteableElementName[]
 ): Map<Node, string> {
   const tracked = new Map<Node, string>();
@@ -136,7 +136,7 @@ async function mountWith(
 
 /** Writes after the first render, inside `act` so presence checks re-run. */
 async function writeLater(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   names: WriteableElementName[]
 ): Promise<Map<Node, string>> {
   let tracked: Map<Node, string>;
@@ -171,13 +171,13 @@ const CONVERSATION = [
 
 /** Where `CONVERSATION` shows on `main`, around its landmarks. */
 const CONVERSATION_LAYOUT = [
-  PageObjectId.CLOSE_CHAT,
+  PageObjectID.CLOSE_CHAT,
   N.HEADER_FIXED_ACTIONS_ELEMENT,
   N.HEADER_BOTTOM_ELEMENT,
   N.BEFORE_INPUT_ELEMENT,
-  PageObjectId.INPUT,
+  PageObjectID.INPUT,
   N.PROMPT_LINE_SEND_BUTTON_START,
-  PageObjectId.INPUT_SEND,
+  PageObjectID.INPUT_SEND,
   N.AFTER_INPUT_ELEMENT,
   N.FOOTER_ELEMENT,
 ];
@@ -371,16 +371,16 @@ describe('welcomeNodeBeforeElement', () => {
     await waitFor(() => expect(textNode('Hello from history')).not.toBeNull());
     tracked.set(textNode('Hello from history'), 'welcome reply');
     expect(layout(tracked)).toEqual([
-      PageObjectId.CLOSE_CHAT,
+      PageObjectID.CLOSE_CHAT,
       N.WELCOME_NODE_BEFORE_ELEMENT,
       'welcome reply',
-      PageObjectId.INPUT,
-      PageObjectId.INPUT_SEND,
+      PageObjectID.INPUT,
+      PageObjectID.INPUT_SEND,
     ]);
     expect(
       isShownWithin(
         trackedNode(tracked, N.WELCOME_NODE_BEFORE_ELEMENT),
-        getByTestId(PageObjectId.MAIN_PANEL)
+        getByTestId(PageObjectID.MAIN_PANEL)
       )
     ).toBe(true);
   });
@@ -437,19 +437,19 @@ describe('home-screen elements', () => {
     tracked.set(textNode('Home greeting'), 'greeting');
     tracked.set(textNode('Starter one'), 'starter');
     expect(layout(tracked)).toEqual([
-      PageObjectId.CLOSE_CHAT,
+      PageObjectID.CLOSE_CHAT,
       N.HOME_SCREEN_HEADER_BOTTOM_ELEMENT,
       'greeting',
       'starter',
       N.HOME_SCREEN_AFTER_STARTERS_ELEMENT,
       N.HOME_SCREEN_BEFORE_INPUT_ELEMENT,
-      PageObjectId.INPUT,
-      PageObjectId.INPUT_SEND,
+      PageObjectID.INPUT,
+      PageObjectID.INPUT_SEND,
     ]);
     expect(
       isShownWithin(
         trackedNode(tracked, N.HOME_SCREEN_AFTER_STARTERS_ELEMENT),
-        getByTestId(PageObjectId.HOME_SCREEN_PANEL)
+        getByTestId(PageObjectID.HOME_SCREEN_PANEL)
       )
     ).toBe(true);
   });
@@ -464,11 +464,11 @@ describe('home-screen elements', () => {
     await act(() => instance.send('hello'));
     await waitFor(() =>
       expect(layout(tracked)).toEqual([
-        PageObjectId.CLOSE_CHAT,
+        PageObjectID.CLOSE_CHAT,
         N.HEADER_BOTTOM_ELEMENT,
         N.BEFORE_INPUT_ELEMENT,
-        PageObjectId.INPUT,
-        PageObjectId.INPUT_SEND,
+        PageObjectID.INPUT,
+        PageObjectID.INPUT_SEND,
       ])
     );
   });
@@ -485,10 +485,10 @@ describe('promptLineActionsEnd', () => {
       { input: { expanded: true } }
     );
     expect(layout(tracked, INPUT_LANDMARKS)).toEqual([
-      PageObjectId.INPUT,
+      PageObjectID.INPUT,
       N.PROMPT_LINE_ACTIONS_END,
       N.PROMPT_LINE_SEND_BUTTON_START,
-      PageObjectId.INPUT_SEND,
+      PageObjectID.INPUT_SEND,
     ]);
   });
 
@@ -512,9 +512,9 @@ const inputArea = (tracked: Map<Node, string>) =>
 
 const BUILT_IN_INPUT = [
   N.BEFORE_INPUT_ELEMENT,
-  PageObjectId.INPUT,
+  PageObjectID.INPUT,
   N.PROMPT_LINE_SEND_BUTTON_START,
-  PageObjectId.INPUT_SEND,
+  PageObjectID.INPUT_SEND,
   N.AFTER_INPUT_ELEMENT,
 ];
 
@@ -617,7 +617,7 @@ const HEADER_PARTS = [
 ];
 
 const DEFAULT_HEADER = [
-  PageObjectId.CLOSE_CHAT,
+  PageObjectID.CLOSE_CHAT,
   N.HEADER_FIXED_ACTIONS_ELEMENT,
   N.HEADER_BOTTOM_ELEMENT,
 ];

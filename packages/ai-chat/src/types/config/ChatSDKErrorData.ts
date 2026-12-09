@@ -7,10 +7,10 @@
  *  @license
  */
 
-import type { OnErrorType } from './ErrorConfig';
+import type { ErrorType } from './ErrorConfig';
 
 /**
- * Describes an error in a conversation with no interface. {@link OnErrorData} extends it with the
+ * Describes an error in a conversation with no interface. {@link ChatUIErrorData} extends it with the
  * prebuilt chat's catastrophic-error flag.
  *
  * A `createChatSDK` function that starts a conversation with no interface arrives with the
@@ -22,7 +22,7 @@ export interface ErrorData {
   /**
    * The type of error that occurred.
    */
-  errorType: OnErrorType;
+  errorType: ErrorType;
 
   /**
    * A message associated with the error.

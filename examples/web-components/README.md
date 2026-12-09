@@ -58,10 +58,10 @@ Docked-sidebar chat driven by `<cds-aichat-custom-element>` that hosts the chat 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
 | `<cds-aichat-custom-element>` | custom element | Hosts the chat UI inside a host element styled as a sidebar. |
-| `onBeforeRender` | property | Captures the `ChatInstance` and subscribes to the view-change bus events. |
+| `onBeforeRender` | property | Captures the `ChatUIInstance` and subscribes to the view-change bus events. |
 | `BusEventType.VIEW_CHANGE` | bus event | Reports the resting open/closed view state to update the host class. |
 | `BusEventType.VIEW_PRE_CHANGE` | bus event | Delays the view change so the slide-out animation can finish first. |
-| `ChatInstance.changeView` | instance method | Opens or closes the chat from the header toggle button. |
+| `ChatUIInstance.changeView` | instance method | Opens or closes the chat from the header toggle button. |
 | `ViewType` | enum | Selects `MAIN_WINDOW` or `LAUNCHER` when toggling the view. |
 | `layout.corners` | property | Squares the chat corners to fit the sidebar chrome. |
 | `openChatByDefault` | property | Opens the chat on mount. |
@@ -83,10 +83,10 @@ Docked-sidebar chat driven by `<cds-aichat-custom-element>` narrowed to a 320px 
 | --- | --- | --- |
 | `<cds-aichat-custom-element>` | custom element | Hosts the chat UI inside a host element styled as a sidebar. |
 | `--cds-aichat-sidebar-width` | CSS custom property | Overridden to `320px` to narrow the panel below the `360px` default. |
-| `onBeforeRender` | property | Captures the `ChatInstance` and subscribes to the view-change bus events. |
+| `onBeforeRender` | property | Captures the `ChatUIInstance` and subscribes to the view-change bus events. |
 | `BusEventType.VIEW_CHANGE` | bus event | Reports the resting open/closed view state to update the host class. |
 | `BusEventType.VIEW_PRE_CHANGE` | bus event | Delays the view change so the slide-out animation can finish first. |
-| `ChatInstance.changeView` | instance method | Opens or closes the chat from the header toggle button. |
+| `ChatUIInstance.changeView` | instance method | Opens or closes the chat from the header toggle button. |
 | `ViewType` | enum | Selects `MAIN_WINDOW` or `LAUNCHER` when toggling the view. |
 | `layout.corners` | property | Squares the chat corners to fit the sidebar chrome. |
 | `openChatByDefault` | property | Opens the chat on mount. |
@@ -126,11 +126,11 @@ Mocks a chain-of-thought tool trace: the assistant ships a complete `chain_of_th
 | --- | --- | --- |
 | `<cds-aichat-custom-element>` | custom element | Mounts the chat UI. |
 | `messaging.customSendMessage` | property | Runs the chain-of-thought scenario. |
-| `onBeforeRender` | property | Captures the `ChatInstance`. |
+| `onBeforeRender` | property | Captures the `ChatUIInstance`. |
 | `ChainOfThoughtStep` / `ChainOfThoughtStepStatus` | types | Tool-trace payloads + status badge values. |
 | `MessageResponseOptions` | type | `message_options` carrying `chain_of_thought`. |
-| `ChatInstance` | type | Type of the instance handle. |
-| `PublicConfig` | type | Types the chat configuration object. |
+| `ChatUIInstance` | type | Type of the instance handle. |
+| `ChatUIConfig` | type | Types the chat configuration object. |
 
 </details>
 
@@ -151,7 +151,7 @@ Replicates the built-in float view by combining `<cds-aichat-custom-element>` wi
 | `@carbon/ai-chat/css/chat-launcher-layout.css` | stylesheet | Supplies `cds-aichat-launcher` / `--hidden` classes. |
 | `messaging.customSendMessage` | property | Mock backend that echoes user input. |
 | `launcher.isOn` | property | Disabled (`false`) so the custom button is the only launcher. |
-| `onAfterRender` | property | Captures `ChatInstance` and marks the chat ready. |
+| `onAfterRender` | property | Captures `ChatUIInstance` and marks the chat ready. |
 | `onViewChange` | property | Suppresses default hide behavior and drives phase transitions. |
 | `instance.changeView(ViewType.MAIN_WINDOW)` | method | Opens the chat on launcher click. |
 | `animationend` | DOM event | Advances the phase machine from opening→open / closing→closed. |
@@ -224,7 +224,7 @@ Replaces the built-in chat header with a custom DOM element using `WriteableElem
 | `<cds-aichat-custom-element>` | `@carbon/ai-chat` custom element | Mounts the chat into a host element you style. |
 | `WriteableElementName.CUSTOM_HEADER` | `@carbon/ai-chat` enum value | Key for the header replacement slot. |
 | `onBeforeRender` | component prop | Called before first paint; write custom header DOM here to avoid a flash. |
-| `instance.writeableElements` | `ChatInstance` property | Map of writeable host nodes; `CUSTOM_HEADER` node receives your DOM element. |
+| `instance.writeableElements` | `ChatUIInstance` property | Map of writeable host nodes; `CUSTOM_HEADER` node receives your DOM element. |
 | `messaging.customSendMessage` | config prop | Mock backend. |
 | `layout.showFrame` | config prop | Disables the built-in frame for the fullscreen surface. |
 | `openChatByDefault` | config prop | Opens the chat on mount. |
@@ -276,10 +276,10 @@ Lit example that subscribes to `BusEventType.FEEDBACK` and forwards `FeedbackInt
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
 | `<cds-aichat-custom-element>` | custom element | Mounts the chat as a fullscreen surface. |
-| `PublicConfig.layout.showFrame` | config prop | Disables the default frame so the host element fills its container. |
-| `PublicConfig.openChatByDefault` | config prop | Opens the chat on first paint. |
+| `ChatUIConfig.layout.showFrame` | config prop | Disables the default frame so the host element fills its container. |
+| `ChatUIConfig.openChatByDefault` | config prop | Opens the chat on first paint. |
 | `messaging.customSendMessage` | config prop | Mock backend that emits a response with `message_item_options`. |
-| `onBeforeRender` | property | Captures the `ChatInstance` and subscribes the feedback handler. |
+| `onBeforeRender` | property | Captures the `ChatUIInstance` and subscribes the feedback handler. |
 | `BusEventType.FEEDBACK` | `@carbon/ai-chat` enum | Bus event fired when the user interacts with the feedback widget. |
 | `FeedbackInteractionType.SUBMITTED` | `@carbon/ai-chat` enum | Discriminator for "user clicked submit on the feedback prompt." |
 | `instance.on` | instance method | Subscribes the feedback handler. |
@@ -299,7 +299,7 @@ A restored conversation whose user message carries an uploaded file. The chat re
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
 | `<cds-aichat-custom-element>` | `@carbon/ai-chat` custom element | Mounts the chat into a host element you style. |
-| `PublicConfig` | `@carbon/ai-chat` type | Types the config bound onto the custom element. |
+| `ChatUIConfig` | `@carbon/ai-chat` type | Types the config bound onto the custom element. |
 | `messaging.customLoadHistory` | config prop | Returns the restored conversation on boot. |
 | `messaging.customSendMessage` | config prop | Minimal mock backend so the input stays usable. |
 | `layout.showFrame` | config prop | Disables the built-in frame. |
@@ -330,7 +330,7 @@ Float-layout chat that exposes a custom history panel slot backed by `customLoad
 | `config.history.isOn` | property | Enables the built-in history panel. |
 | `messaging.customSendMessage` | property | Mock backend for outbound messages. |
 | `messaging.customLoadHistory` | property | Returns stored `HistoryItem[]` for a named conversation. |
-| `onBeforeRender` | property | Captures the `ChatInstance`. |
+| `onBeforeRender` | property | Captures the `ChatUIInstance`. |
 | `instance.messaging.clearConversation` | method | Resets the current conversation before inserting history. |
 | `instance.messaging.insertHistory` | method | Rehydrates the chat with loaded history. |
 | `historyPanelElement` | slot | Slot hosting the custom history panel. |
@@ -355,7 +355,7 @@ Fullscreen chat driven by `<cds-aichat-custom-element>` that exposes a custom hi
 | `config.openChatByDefault` | property | Opens the main window on mount. |
 | `messaging.customSendMessage` | property | Mock backend for outbound messages. |
 | `messaging.customLoadHistory` | property | Returns stored `HistoryItem[]` for a named conversation. |
-| `onBeforeRender` | property | Captures the `ChatInstance` and subscribes to bus events. |
+| `onBeforeRender` | property | Captures the `ChatUIInstance` and subscribes to bus events. |
 | `BusEventType.STATE_CHANGE` | event | Tracks `customPanels.history.isMobile`. |
 | `instance.messaging.clearConversation` | method | Resets the current conversation before inserting history. |
 | `instance.messaging.insertHistory` | method | Rehydrates the chat with loaded history. |
@@ -378,7 +378,7 @@ Demonstrates one-shot conversation rehydration: a button clears the active conve
 | `<cds-aichat-custom-element>` | custom element | Mounts the chat UI. |
 | `messaging.customSendMessage` | property | Mock backend for outbound messages. |
 | `messaging.customLoadHistory` | property | Returns a synthetic `HistoryItem[]` of random length. |
-| `onBeforeRender` | property | Captures the `ChatInstance`. |
+| `onBeforeRender` | property | Captures the `ChatUIInstance`. |
 | `instance.messaging.clearConversation` | method | Resets the current conversation before reinserting history. |
 | `instance.messaging.insertHistory` | method | Rehydrates the chat with the loaded items. |
 
@@ -396,8 +396,8 @@ Lit example that rehydrates a conversation containing multiple `user_defined` ca
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
 | `<cds-aichat-custom-element>` | custom element | Mounts the chat as a fullscreen surface. |
-| `PublicConfig.layout.showFrame` | config prop | Disables the default frame so the host element fills its container. |
-| `PublicConfig.openChatByDefault` | config prop | Opens the chat on first paint so the rehydrated cards are immediately visible. |
+| `ChatUIConfig.layout.showFrame` | config prop | Disables the default frame so the host element fills its container. |
+| `ChatUIConfig.openChatByDefault` | config prop | Opens the chat on first paint so the rehydrated cards are immediately visible. |
 | `messaging.customSendMessage` | property | Mock backend that emits a new `user_defined` response on the `user_defined` keyword. |
 | `messaging.customLoadHistory` | property | Mock history loader that returns three pre-built `user_defined` cards. |
 | `instance.messaging.clearConversation` | instance method | Clears the conversation before `insertHistory` so the transcript fully replaces. |
@@ -427,7 +427,7 @@ Wires a mock service desk into `<cds-aichat-custom-element>` via `serviceDeskFac
 | `<cds-aichat-custom-element>` | custom element | Mounts the chat UI. |
 | `messaging.customSendMessage` | property | Mock backend that routes between bot replies and desk handoff. |
 | `serviceDeskFactory` | property | Async factory returning a `MockServiceDesk`; rebuilt when user data changes. |
-| `ServiceDeskFactoryParameters` | type | Parameters passed to each factory call. |
+| `ServiceDeskFactoryOptions` | type | Parameters passed to each factory call. |
 
 </details>
 
@@ -444,7 +444,7 @@ Connects the chat to IBM watsonx.ai via a local Express proxy that streams token
 | --- | --- | --- |
 | `<cds-aichat-custom-element>` | custom element | Mounts the chat UI. |
 | `messaging.customSendMessage` | property | Streams tokens from the watsonx.ai proxy. |
-| `PublicConfig` | type | Types the chat configuration object. |
+| `ChatUIConfig` | type | Types the chat configuration object. |
 
 </details>
 
@@ -555,7 +555,7 @@ A custom Tiptap input rule converts triple backticks (` ``` `) in the chat input
 | `<cds-aichat-custom-element>` | custom element | Mounts the chat UI as a fullscreen surface. |
 | `<cds-aichat-code-snippet>` | `@carbon/ai-chat-components` element | Editable CodeMirror-backed snippet inside the input; read-only in the bubble. |
 | `<cds-aichat-card>` | `@carbon/ai-chat-components` element | Frames the editable snippet; the exit hint sits in its `footer` slot. |
-| `PublicConfig` | type | Types the config bound to the element's properties. |
+| `ChatUIConfig` | type | Types the config bound to the element's properties. |
 | `WCRenderUserDefinedInputNode` | type | Types the `renderUserDefinedInputNode` callback. |
 | `Extension` | `@tiptap/core` type | Types the custom Tiptap node registered on the input. |
 | `renderInLightDom` | helper | Bridges the snippet web component into the page's light DOM. |
@@ -610,8 +610,8 @@ The chat sits in a docked sidebar while the page body holds a grid of clickable 
 | --- | --- | --- |
 | `<cds-aichat-custom-element>` | custom element | Mounts the chat UI inside the docked sidebar container. |
 | `<cds-clickable-tile>` / `<cds-tile>` | custom element | Carbon tiles — the page grid, and the tile injected into the input / bubble. |
-| `PublicConfig` | type | Types the config bound to the element's properties. |
-| `ChatInstance` | type | Captured in `.onBeforeRender` so the tile handler can drive the input. |
+| `ChatUIConfig` | type | Types the config bound to the element's properties. |
+| `ChatUIInstance` | type | Captured in `.onBeforeRender` so the tile handler can drive the input. |
 | `WCRenderUserDefinedInputNode` | type | Types the `renderUserDefinedInputNode` callback. |
 | `Extension` | `@tiptap/core` type | Types the custom Tiptap node registered on the input. |
 | `renderInLightDom` | helper | Bridges the node view's `<cds-tile>` into the page's light DOM. |
@@ -619,7 +619,7 @@ The chat sits in a docked sidebar while the page body holds a grid of clickable 
 | `.input` (`input.tiptap.extensions`) | property | Registers the host-authored `tileChip` Tiptap node on the input. |
 | `instance.input.updateContent` | method | Clears the input and injects the clicked tile as a custom node. |
 | `instance.input.updateStructuredData` | method | Replaces the pending structured data with metadata describing the tile. |
-| `.onBeforeRender` | property | Captures the `ChatInstance` used by the tile-click handler. |
+| `.onBeforeRender` | property | Captures the `ChatUIInstance` used by the tile-click handler. |
 | `.layout` (`layout.showFrame`) | property | Hides the default frame so the chat fills the sidebar. |
 | `.openChatByDefault` | property | Mounts straight into the conversation, no launcher. |
 | `.messaging.customSendMessage` | property | Reads `request.input.structured_data` and echoes the submitted tile. |
@@ -658,14 +658,14 @@ A keyboard-only Tiptap extension intercepts `ArrowUp` / `ArrowDown` in the chat 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
 | `<cds-aichat-custom-element>` | custom element | Mounts the chat UI as a fullscreen surface. |
-| `PublicConfig` | type | Types the config object bound to the element's properties. |
-| `ChatInstance` | type | Provides `instance.input.updateContent` to write text into the editor. |
+| `ChatUIConfig` | type | Types the config object bound to the element's properties. |
+| `ChatUIInstance` | type | Provides `instance.input.updateContent` to write text into the editor. |
 | `Extension.create` | `@tiptap/core` API | Authors the keyboard-only history extension registered on the chat input. |
 | `addKeyboardShortcuts` | `@tiptap/core` API | Hook where `ArrowUp` / `ArrowDown` handlers are declared. |
 | `instance.input.updateContent` | API | Writes recalled history entries (or the saved draft) back into the editor. |
 | `textToDoc` | utility | Converts a plain-text string into a `JSONContent` doc suitable for `updateContent`. |
 | `getRawText` | utility | Extracts the plain-text string from the editor's `JSONContent` to save the draft. |
-| `.onBeforeRender` | property | Callback that fires once with the `ChatInstance` so `historyState.instance` can be populated. |
+| `.onBeforeRender` | property | Callback that fires once with the `ChatUIInstance` so `historyState.instance` can be populated. |
 | `.input` (`tiptap.extensions`) | property | Registers the host-authored history `Extension` on the chat input. |
 | `.layout` (`showFrame`) | property | Hides the default frame so the chat fills the viewport. |
 | `.openChatByDefault` | property | Mounts straight into the conversation, no launcher. |
@@ -685,8 +685,8 @@ A keyboard-only Tiptap extension intercepts `ArrowUp` / `ArrowDown` in the chat 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
 | `<cds-aichat-custom-element>` | custom element | Mounts the chat UI at the fullscreen baseline. |
-| `PublicConfig` | type | Types the config bound to the element's properties. |
-| `ChatInstance` | type | Captured in `onBeforeRender` so `onSelect` can update structured data. |
+| `ChatUIConfig` | type | Types the config bound to the element's properties. |
+| `ChatUIInstance` | type | Captured in `onBeforeRender` so `onSelect` can update structured data. |
 | `SuggestionItem` | type | Shape of each entry returned from `items`. |
 | `.input` (`input.mention`) | property | Registers the `@`-mention trigger config on the input. |
 | `.input` (`input.command`) | property | Registers the `/`-command trigger config on the input. |
@@ -695,7 +695,7 @@ A keyboard-only Tiptap extension intercepts `ArrowUp` / `ArrowDown` in the chat 
 | `mention.items` / `command.items` | property | Async filter (or static list) narrowing items as the user types. |
 | `mention.onSelect` / `command.onSelect` | property | Hook that runs when the user picks a suggestion. |
 | `mention.onRemove` / `command.onRemove` | property | Mirror of `onSelect`, fired when a user deletes a chip from the input. |
-| `.onBeforeRender` | property | Captures the `ChatInstance` ref used in `onSelect` / `onRemove`. |
+| `.onBeforeRender` | property | Captures the `ChatUIInstance` ref used in `onSelect` / `onRemove`. |
 | `instance.input.updateStructuredData` | method | Adds and removes mention/command picks on the message's structured data. |
 | `.layout` (`layout.showFrame`) | property | Hides the default frame so the chat fills the host. |
 | `.openChatByDefault` | property | Mounts straight into the conversation, no launcher. |
@@ -717,8 +717,8 @@ The Mentions & Commands example with a `renderCustomToken` supplied for mentions
 | `<cds-aichat-custom-element>` | custom element | Mounts the chat UI at the fullscreen baseline. |
 | `<cds-tag>` | custom element | Visual chip used inside the custom token renderer. |
 | `<cds-tooltip>` | custom element | Hover affordance wrapping the custom mention chip. |
-| `PublicConfig` | type | Types the config bound to the element's properties. |
-| `ChatInstance` | type | Captured in `onBeforeRender` so `onSelect` can update structured data. |
+| `ChatUIConfig` | type | Types the config bound to the element's properties. |
+| `ChatUIInstance` | type | Captured in `onBeforeRender` so `onSelect` can update structured data. |
 | `SuggestionItem` | type | Shape of each entry; passed to `renderCustomToken`. |
 | `.input` (`input.mention`) | property | Registers the `@`-mention trigger config on the input. |
 | `.input` (`input.command`) | property | Registers the `/`-command trigger config on the input. |
@@ -730,7 +730,7 @@ The Mentions & Commands example with a `renderCustomToken` supplied for mentions
 | `mention.items` / `command.items` | property | Async filter (or static list) narrowing items as the user types. |
 | `mention.onSelect` / `command.onSelect` | property | Hook that runs when the user picks a suggestion. |
 | `mention.onRemove` / `command.onRemove` | property | Mirror of `onSelect`, fired when a user deletes a chip from the input. |
-| `.onBeforeRender` | property | Captures the `ChatInstance` ref used in `onSelect` / `onRemove`. |
+| `.onBeforeRender` | property | Captures the `ChatUIInstance` ref used in `onSelect` / `onRemove`. |
 | `instance.input.updateStructuredData` | method | Adds and removes mention/command picks on the message's structured data. |
 | `.layout` (`layout.showFrame`) | property | Hides the default frame so the chat fills the host. |
 | `.openChatByDefault` | property | Mounts straight into the conversation, no launcher. |
@@ -750,7 +750,7 @@ The Mentions & Commands example with a `renderCustomToken` supplied for mentions
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
 | `<cds-aichat-custom-element>` | custom element | Mounts the chat UI at the fullscreen baseline. |
-| `PublicConfig` | type | Types the config bound to the element's properties. |
+| `ChatUIConfig` | type | Types the config bound to the element's properties. |
 | `SuggestionItem` | type | Shape of each entry returned from `items`. |
 | `.input` (`input.autocomplete`) | property | Registers the typeahead behavior on the input. |
 | `autocomplete.items` | property | Async filter that returns matching `SuggestionItem`s. |
@@ -773,7 +773,7 @@ The Mentions & Commands example with a `renderCustomToken` supplied for mentions
 | --- | --- | --- |
 | `<cds-aichat-custom-element>` | custom element | Mounts the chat UI at the fullscreen baseline. |
 | `<custom-suggestion-list>` | custom element | Lit element returned from `renderCustomList`. |
-| `PublicConfig` | type | Types the config bound to the element's properties. |
+| `ChatUIConfig` | type | Types the config bound to the element's properties. |
 | `SuggestionItem` | type | Shape of each entry returned from `items` and surfaced to `onSelect`. |
 | `CustomListProps` | type | Props (`items`, `query`, `onSelect`, `onDismiss`) given to the custom renderer. |
 | `.input` (`input.autocomplete`) | property | Registers the typeahead behavior on the input. |
@@ -798,13 +798,13 @@ Mocks two reasoning-streaming patterns — discrete `ReasoningStep` items (the d
 | --- | --- | --- |
 | `<cds-aichat-custom-element>` | custom element | Mounts the chat UI. |
 | `messaging.customSendMessage` | property | Dispatches to the two reasoning scenario runners. |
-| `onBeforeRender` | property | Captures the `ChatInstance`. |
+| `onBeforeRender` | property | Captures the `ChatUIInstance`. |
 | `MessageResponseTypes.OPTION` | enum value | Welcome-message scenario picker. |
 | `OptionItemPreference.DROPDOWN` | enum value | Renders scenario picker as a dropdown. |
 | `ReasoningStep` | type | Individual reasoning step payload. |
 | `MessageResponseOptions` | type | `message_options` carrying `reasoning.{steps,content}`. |
-| `ChatInstance` | type | Type of the instance handle. |
-| `PublicConfig` | type | Types the chat configuration object. |
+| `ChatUIInstance` | type | Type of the instance handle. |
+| `ChatUIConfig` | type | Types the chat configuration object. |
 
 </details>
 
@@ -821,12 +821,12 @@ Mocks a controlled reasoning-step flow: the parent reasoning panel stays collaps
 | --- | --- | --- |
 | `<cds-aichat-custom-element>` | custom element | Mounts the chat UI. |
 | `messaging.customSendMessage` | property | Runs the controlled reasoning scenario. |
-| `onBeforeRender` | property | Captures the `ChatInstance`. |
+| `onBeforeRender` | property | Captures the `ChatUIInstance`. |
 | `ReasoningStep` / `ReasoningStepOpenState` | types | Reasoning payloads + controlled open-state values. |
 | `MessageResponseOptions` | type | `message_options` carrying `reasoning.{steps,open_state}`. |
 | `instance.updateIsMessageLoadingCounter` | API | Custom loading label that replaces the default UI. |
-| `ChatInstance` | type | Type of the instance handle. |
-| `PublicConfig` | type | Types the chat configuration object. |
+| `ChatUIInstance` | type | Type of the instance handle. |
+| `ChatUIConfig` | type | Types the chat configuration object. |
 
 </details>
 
@@ -842,13 +842,13 @@ Each reasoning step's `content` is a `GenericItem[]` — a `TextItem` whose `tex
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
 | `cds-aichat-container` | `@carbon/ai-chat` element | Mounts the chat UI. |
-| `PublicConfig` | `@carbon/ai-chat` type | Config shape. |
+| `ChatUIConfig` | `@carbon/ai-chat` type | Config shape. |
 | `BusEventType.USER_DEFINED_RESPONSE` / `BusEventUserDefinedResponse` | `@carbon/ai-chat` | Event the chat fires when a `user_defined` item needs a slot. |
 | `ReasoningStep` with `content: GenericItem[]` | `@carbon/ai-chat` type | Per-step array of inline response items. |
 | `MessageResponseTypes.TEXT` / `MessageResponseTypes.USER_DEFINED` | `@carbon/ai-chat` enum | Item kinds composed into the step's content array. |
 | `UserDefinedItem` | `@carbon/ai-chat` type | The appended summary card payload. |
 | `MessageResponseOptions` / `StreamChunk` | `@carbon/ai-chat` types | Chunk shape used to re-push updated `reasoning.steps` per token. |
-| `instance.messaging.addMessage` / `addMessageChunk` / `instance.on` | `ChatInstance` API | Emit welcome + streamed chunks; subscribe to slot events. |
+| `instance.messaging.addMessage` / `addMessageChunk` / `instance.on` | `ChatUIInstance` API | Emit welcome + streamed chunks; subscribe to slot events. |
 | `CustomSendMessageOptions.signal` | `@carbon/ai-chat` | Abort signal for cancellation. |
 
 </details>
@@ -886,11 +886,11 @@ Lit web-component integration of `@carbon/ai-chat` demonstrating how to replace 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
 | `cds-aichat-container` | `@carbon/ai-chat` element | Mounts the chat UI as a custom element. |
-| `PublicConfig` | `@carbon/ai-chat` type | Types the messaging config passed to the element. |
-| `ChatInstance` | `@carbon/ai-chat` type | Typed reference captured in `onBeforeRender`. |
+| `ChatUIConfig` | `@carbon/ai-chat` type | Types the messaging config passed to the element. |
+| `ChatUIInstance` | `@carbon/ai-chat` type | Typed reference captured in `onBeforeRender`. |
 | `BusEventType` | `@carbon/ai-chat` enum | Subscribes to `STATE_CHANGE`. |
 | `messaging.customSendMessage` | element property | Mock backend that echoes user input. |
-| `onBeforeRender` | element property | Captures the `ChatInstance` and attaches event listeners. |
+| `onBeforeRender` | element property | Captures the `ChatUIInstance` and attaches event listeners. |
 | `renderUserDefinedResponse` | element property | Renders custom response content for user-defined response types. |
 | `instance.getState` | instance method | Reads the initial `activeResponseId`. |
 | `instance.on` | instance method | Attaches bus event handlers. |
@@ -912,7 +912,7 @@ Mocks two reasoning-streaming patterns — discrete `ReasoningStep` items (the d
 | --- | --- | --- |
 | `<cds-aichat-custom-element>` | custom element | Mounts the chat UI. |
 | `messaging.customSendMessage` | property | Dispatches to the two reasoning scenario runners. |
-| `onBeforeRender` | property | Captures the `ChatInstance`. |
+| `onBeforeRender` | property | Captures the `ChatUIInstance`. |
 | `MessageResponseTypes.OPTION` | enum value | Welcome-message scenario picker. |
 | `OptionItemPreference.DROPDOWN` | enum value | Renders scenario picker as a dropdown. |
 | `ReasoningStep` | type | Individual reasoning step payload. |
@@ -920,8 +920,8 @@ Mocks two reasoning-streaming patterns — discrete `ReasoningStep` items (the d
 | `MessageResponse` | type | Full snapshot returned by each upsert updater. |
 | `MessageState` | enum value | `STREAMING` per update, `COMPLETE` on the final call. |
 | `instance.messaging.upsertMessage` | API | Inserts + updates the welcome and the streamed reasoning in place. |
-| `ChatInstance` | type | Type of the instance handle. |
-| `PublicConfig` | type | Types the chat configuration object. |
+| `ChatUIInstance` | type | Type of the instance handle. |
+| `ChatUIConfig` | type | Types the chat configuration object. |
 
 </details>
 
@@ -938,15 +938,15 @@ Mocks a controlled reasoning-step flow delivered through `upsertMessage`: the pa
 | --- | --- | --- |
 | `<cds-aichat-custom-element>` | custom element | Mounts the chat UI. |
 | `messaging.customSendMessage` | property | Runs the controlled reasoning scenario. |
-| `onBeforeRender` | property | Captures the `ChatInstance`. |
+| `onBeforeRender` | property | Captures the `ChatUIInstance`. |
 | `ReasoningStep` / `ReasoningStepOpenState` | types | Reasoning payloads + controlled open-state values. |
 | `MessageResponseOptions` | type | `message_options` carrying `reasoning.{steps,open_state}`. |
 | `MessageResponse` | type | Full snapshot returned by each upsert updater. |
 | `MessageState` | enum value | `STREAMING` per update, `COMPLETE` on the final call. |
 | `instance.messaging.upsertMessage` | API | Inserts + updates the welcome and the reasoning in place. |
 | `instance.updateIsMessageLoadingCounter` | API | Custom loading label that replaces the default UI. |
-| `ChatInstance` | type | Type of the instance handle. |
-| `PublicConfig` | type | Types the chat configuration object. |
+| `ChatUIInstance` | type | Type of the instance handle. |
+| `ChatUIConfig` | type | Types the chat configuration object. |
 
 </details>
 
@@ -962,21 +962,21 @@ Each reasoning step's `content` is a `GenericItem[]` — a `TextItem` whose `tex
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
 | `cds-aichat-container` | `@carbon/ai-chat` element | Mounts the chat UI. |
-| `PublicConfig` | `@carbon/ai-chat` type | Config shape. |
+| `ChatUIConfig` | `@carbon/ai-chat` type | Config shape. |
 | `BusEventType.USER_DEFINED_RESPONSE` / `BusEventUserDefinedResponse` | `@carbon/ai-chat` | Event the chat fires when a `user_defined` item needs a slot. |
 | `ReasoningStep` with `content: GenericItem[]` | `@carbon/ai-chat` type | Per-step array of inline response items. |
 | `MessageResponseTypes.TEXT` / `MessageResponseTypes.USER_DEFINED` | `@carbon/ai-chat` enum | Item kinds composed into the step's content array. |
 | `UserDefinedItem` | `@carbon/ai-chat` type | The appended summary card payload. |
 | `MessageResponseOptions` / `MessageResponse` | `@carbon/ai-chat` types | Snapshot + `message_options` re-sent with updated `reasoning.steps` per upsert. |
 | `MessageState` | `@carbon/ai-chat` enum | `STREAMING` per update, `COMPLETE` on the final call. |
-| `instance.messaging.upsertMessage` / `instance.on` | `ChatInstance` API | Inserts + updates the welcome and steps in place; subscribe to slot events. |
+| `instance.messaging.upsertMessage` / `instance.on` | `ChatUIInstance` API | Inserts + updates the welcome and steps in place; subscribe to slot events. |
 | `CustomSendMessageOptions.signal` | `@carbon/ai-chat` | Abort signal for cancellation. |
 
 </details>
 
 ### [Upsert message user defined](./upsert-message-user-defined/README.md)
 
-Updates one `user_defined` steps card with `ChatInstance.messaging.upsertMessage`. You can stop a run and start again. When a run finishes, a Carbon toast links to its message with `instance.scrollToMessage`.
+Updates one `user_defined` steps card with `ChatUIInstance.messaging.upsertMessage`. You can stop a run and start again. When a run finishes, a Carbon toast links to its message with `instance.scrollToMessage`.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-web-components-upsert-message-user-defined`
 
@@ -990,12 +990,12 @@ Updates one `user_defined` steps card with `ChatInstance.messaging.upsertMessage
 | `.onBeforeRender` | property (callback) | Keeps the chat instance for the toast action. |
 | `.renderUserDefinedResponse` | property (callback) | Updates the same card element on each upsert. |
 | `messaging.customSendMessage` | config prop | Starts the task when the user sends the trigger text. |
-| `messaging.upsertMessage` | `ChatInstance` method | Adds the card and updates its steps. |
+| `messaging.upsertMessage` | `ChatUIInstance` method | Adds the card and updates its steps. |
 | `MessageState.STREAMING` / `MessageState.COMPLETE` | `@carbon/ai-chat` enum | Shows Stop while work runs. Completes the reply on success. |
 | `CustomSendMessageOptions.signal` | `@carbon/ai-chat` type property | Ends pending waits and skips later writes after Stop. |
 | `MessageResponseTypes.BUTTON` / `ButtonItemType.POST_BACK` | `@carbon/ai-chat` enums | Sends the trigger text to start a run. |
 | `MessageResponseTypes.USER_DEFINED` | `@carbon/ai-chat` enum | Holds the card data for each update. |
-| `instance.scrollToMessage` | `ChatInstance` method | Scrolls to the finished reply from the toast. |
+| `instance.scrollToMessage` | `ChatUIInstance` method | Scrolls to the finished reply from the toast. |
 | `layout.showFrame` | config prop | Hides the built-in frame. |
 | `<cds-aichat-card>` / `<cds-aichat-card-steps>` / `<cds-aichat-card-footer>` | custom elements | Builds the steps card. |
 | `<cds-actionable-notification>` / `<cds-actionable-notification-button>` | custom elements | Shows a toast with a link to the finished reply. |
@@ -1014,8 +1014,8 @@ Lit example that renders `user_defined` responses through the `renderUserDefined
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
 | `<cds-aichat-custom-element>` | custom element | Mounts the chat as a fullscreen surface. |
-| `PublicConfig.layout.showFrame` | config prop | Disables the default frame so the host element fills its container. |
-| `PublicConfig.openChatByDefault` | config prop | Opens the chat on first paint. |
+| `ChatUIConfig.layout.showFrame` | config prop | Disables the default frame so the host element fills its container. |
+| `ChatUIConfig.openChatByDefault` | config prop | Opens the chat on first paint. |
 | `messaging.customSendMessage` | property | Mock backend that emits a `user_defined` response. |
 | `renderUserDefinedResponse` | property | Callback returning an `HTMLElement` for `user_defined` items. |
 | `RenderUserDefinedState` | `@carbon/ai-chat` type | Argument to the render callback — exposes the `messageItem` to render. |
@@ -1042,12 +1042,12 @@ Subscribes to the chat's `STATE_CHANGE` bus event to mirror homescreen visibilit
 | `homescreen.isOn` | property | Enables the homescreen. |
 | `homescreen.greeting` | property | Greeting text on the homescreen. |
 | `homescreen.starters` | property | Starter buttons. |
-| `onBeforeRender` | property | Captures the `ChatInstance` and subscribes to events. |
+| `onBeforeRender` | property | Captures the `ChatUIInstance` and subscribes to events. |
 | `instance.getState` | method | Reads initial homescreen state. |
 | `instance.on` | method | Subscribes to `STATE_CHANGE`. |
 | `BusEventType.STATE_CHANGE` | enum | Event type observed for state diffs. |
-| `ChatInstance` | type | Type of the instance handle. |
-| `PublicConfig` | type | Types the chat configuration object. |
+| `ChatUIInstance` | type | Type of the instance handle. |
+| `ChatUIConfig` | type | Types the chat configuration object. |
 
 </details>
 
@@ -1068,7 +1068,7 @@ Demonstrates the workspace panel feature: chat messages can open rich side-by-si
 | `layout.showFrame` | property | Disables the frame chrome. |
 | `layout.customProperties` | property | Passes `messages-max-width`. |
 | `openChatByDefault` | property | Opens the chat on load. |
-| `onBeforeRender` | property | Captures the `ChatInstance` and subscribes to events. |
+| `onBeforeRender` | property | Captures the `ChatUIInstance` and subscribes to events. |
 | `renderUserDefinedResponse` | property | Renders the `outstanding_orders_card`. |
 | `instance.on` | method | Subscribes to workspace events. |
 | `instance.customPanels.getPanel` | method | Retrieves the workspace panel handle. |
@@ -1079,8 +1079,8 @@ Demonstrates the workspace panel feature: chat messages can open rich side-by-si
 | `PanelType.WORKSPACE` | enum | Panel key for `customPanels.getPanel`. |
 | `RenderUserDefinedState` | type | Argument to the render callback. |
 | `UserDefinedItem` | type | Shape of user-defined message items. |
-| `ChatInstance` | type | Type of the instance handle. |
-| `PublicConfig` | type | Types the chat configuration object. |
+| `ChatUIInstance` | type | Type of the instance handle. |
+| `ChatUIConfig` | type | Types the chat configuration object. |
 
 </details>
 
@@ -1100,7 +1100,7 @@ Workspace feature wrapped in a right-hand sliding sidebar — built on the shipp
 | `messaging.customSendMessage` | property | Mock backend. |
 | `layout.corners` | property | Sets `CornersType.SQUARE`. |
 | `openChatByDefault` | property | Opens the chat on load. |
-| `onBeforeRender` | property | Captures the `ChatInstance` and subscribes to events. |
+| `onBeforeRender` | property | Captures the `ChatUIInstance` and subscribes to events. |
 | `instance.on` | method | Subscribes to state, workspace, and view events. |
 | `renderUserDefinedResponse` | property | Renders the outstanding-orders card via a host callback. |
 | `instance.getState` | method | Reads initial `activeResponseId`. |
@@ -1120,8 +1120,8 @@ Workspace feature wrapped in a right-hand sliding sidebar — built on the shipp
 | `iconLoader` | function | Renders the `AiLaunch20` Carbon icon on the header button. |
 | `RenderUserDefinedState` | type | State passed to the `renderUserDefinedResponse` callback. |
 | `UserDefinedItem` | type | Shape of user-defined message items. |
-| `ChatInstance` | type | Type of the instance handle. |
-| `PublicConfig` | type | Types the chat configuration object. |
+| `ChatUIInstance` | type | Type of the instance handle. |
+| `ChatUIConfig` | type | Types the chat configuration object. |
 | `@carbon/ai-chat/css/chat-sidebar-layout.css` | stylesheet | Provides the `cds-aichat-sidebar*` layout classes. |
 
 </details>
@@ -1143,11 +1143,11 @@ Workspace feature wrapped in a right-hand sliding sidebar — built on the shipp
 | `WCCustomMarkdownRenderers` | `@carbon/ai-chat` type | Shape of `markdown.customRenderers`. |
 | `markdown.customRenderers.table` | config field | Replaces the default markdown table renderer with a card+toolbar HTMLElement. |
 | `MarkdownRendererTableArgs` | `@carbon/ai-chat` type | Argument shape for the table renderer (`headers`, `rows`, `slotName`, …). |
-| `ChatInstance.customPanels` | `@carbon/ai-chat` API | Access to the chat's panel manager. |
-| `CustomPanels.getPanel` | `@carbon/ai-chat` API | Returns a `CustomPanelInstance` for the requested panel type. |
+| `ChatUIInstance.customPanels` | `@carbon/ai-chat` API | Access to the chat's panel manager. |
+| `ChatUIInstanceCustomPanels.getPanel` | `@carbon/ai-chat` API | Returns a `CustomPanelInstance` for the requested panel type. |
 | `PanelType.WORKSPACE` | `@carbon/ai-chat` enum | Selects the workspace panel. |
-| `CustomPanelInstance.open` / `.close` | `@carbon/ai-chat` API | Opens / closes the workspace; `open` takes `WorkspaceCustomPanelConfigOptions`. |
-| `ChatInstance.writeableElements` | `@carbon/ai-chat` API | Slot for assigning the workspace-panel HTMLElement content. |
+| `CustomPanelInstance.open` / `.close` | `@carbon/ai-chat` API | Opens / closes the workspace; `open` takes `WorkspaceCustomPanelOpenOptions`. |
+| `ChatUIInstance.writeableElements` | `@carbon/ai-chat` API | Slot for assigning the workspace-panel HTMLElement content. |
 | `BusEventType.WORKSPACE_CLOSE` | `@carbon/ai-chat` event | Fires when the panel closes — used to clear workspace state. |
 | `<cds-aichat-card>` (`is-flush`) | custom element | Wraps the inline table; `is-flush` removes default padding. |
 | `<cds-aichat-toolbar>` | custom element | Renders the card header with title + right-aligned actions. |

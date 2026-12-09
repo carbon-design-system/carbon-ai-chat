@@ -12,8 +12,8 @@ import { act, waitFor } from '@testing-library/react';
 import {
   MessageErrorState,
   MessageRequest,
-  OnErrorData,
-  OnErrorType,
+  ChatUIErrorData,
+  ErrorType,
   ViewType,
 } from '../../../aiChatEntry';
 import {
@@ -24,13 +24,13 @@ import {
 } from '../helpers/contract';
 
 /** The fields of an `onError` call a host reads, without `otherData`. */
-const summary = ({ errorType, message }: OnErrorData) => ({
+const summary = ({ errorType, message }: ChatUIErrorData) => ({
   errorType,
   message,
 });
 
 const failed = {
-  errorType: OnErrorType.MESSAGE_COMMUNICATION,
+  errorType: ErrorType.MESSAGE_COMMUNICATION,
   message: SEND_ERROR_MESSAGE,
 };
 
@@ -42,7 +42,7 @@ describe('messaging: a chat with no messaging config', () => {
   contractSetup();
 
   it('fails the welcome request when it opens, naming customSendMessage in onError', async () => {
-    const errors: OnErrorData[] = [];
+    const errors: ChatUIErrorData[] = [];
     const { instance } = await contractChat({
       onError: (data) => errors.push(data),
     });
@@ -59,7 +59,7 @@ describe('messaging: a chat with no messaging config', () => {
   });
 
   it('rejects a send with an error naming customSendMessage, and marks it failed', async () => {
-    const errors: OnErrorData[] = [];
+    const errors: ChatUIErrorData[] = [];
     const { instance } = await contractChat({
       onError: (data) => errors.push(data),
     });

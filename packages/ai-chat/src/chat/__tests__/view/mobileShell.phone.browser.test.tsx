@@ -11,8 +11,8 @@ import { act, waitFor } from '@testing-library/react';
 import { page, userEvent } from 'vitest/browser';
 
 import { MessageResponseTypes } from '../../../types/messaging/Messages';
-import type { ChatInstance } from '../../../types/instance/ChatInstance';
-import { PageObjectId } from '../../../testing/PageObjectId';
+import type { ChatUIInstance } from '../../../types/instance/ChatInstance';
+import { PageObjectID } from '../../../testing/PageObjectId';
 import { contractSetup, getByTestId } from '../helpers/contract';
 import {
   deep,
@@ -33,7 +33,7 @@ function withinViewport(): boolean {
   const viewport = window.visualViewport;
   const top = viewport.offsetTop;
   const shell = deep('cds-aichat-shell').getBoundingClientRect();
-  const input = getByTestId(PageObjectId.INPUT).getBoundingClientRect();
+  const input = getByTestId(PageObjectID.INPUT).getBoundingClientRect();
   return (
     shell.height > 200 &&
     shell.width > 300 &&
@@ -52,7 +52,7 @@ function shellHeight(): number {
 }
 
 function input(): HTMLElement {
-  return getByTestId(PageObjectId.INPUT);
+  return getByTestId(PageObjectID.INPUT);
 }
 
 function inputFocused(): boolean {
@@ -67,7 +67,7 @@ async function frames(count: number) {
 }
 
 /** Blurs the input, asks the chat for focus, then clicks the input. */
-async function expectFocusOnlyByClick(instance: ChatInstance) {
+async function expectFocusOnlyByClick(instance: ChatUIInstance) {
   input().blur();
   let found: boolean | void;
   await act(async () => {

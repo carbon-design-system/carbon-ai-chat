@@ -41,7 +41,7 @@ import {
   ViewChangeReason,
 } from '../../../types/events/eventBusTypes';
 
-import { PageObjectId } from '../../../testing/PageObjectId';
+import { PageObjectID } from '../../../testing/PageObjectId';
 
 import { NativeChatView } from '../shared/NativeChatView';
 
@@ -337,7 +337,7 @@ class LauncherView extends NativeChatView {
           aria-label=${launcherAriaLabel}
           tooltip-text=${launcherAriaLabel}
           class="cds-aichat--launcher__button"
-          data-testid=${PageObjectId.LAUNCHER}
+          data-testid=${PageObjectID.LAUNCHER}
           kind=${BUTTON_KIND.PRIMARY}
           @click=${this.handleToggleOpen}
           tabindex=${ifDefined(launcherHidden ? -1 : undefined)}

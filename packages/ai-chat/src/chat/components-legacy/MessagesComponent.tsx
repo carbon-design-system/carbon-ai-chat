@@ -65,7 +65,7 @@ import {
   MessageRequest,
   SystemMessageItem,
 } from '../../types/messaging/Messages';
-import type { PublicChatState } from '../../types/instance/PublicChatState';
+import type { ChatUIState } from '../../types/instance/PublicChatState';
 import { LanguagePack } from '../../types/config/LanguagePack';
 import { CarbonTheme } from '../../types/config/CarbonTheme';
 import { ChatShortcutConfig } from '../../types/config/ShortcutConfig';
@@ -261,7 +261,7 @@ interface MessagesInjectedState {
   /** The messages in public state, by ID, to find a response's request. */
   publicMessagesByID: ReadonlyMap<string, Readonly<Message>>;
   /** The agent state, from public state. */
-  humanAgent: PublicChatState['humanAgent'];
+  humanAgent: ChatUIState['humanAgent'];
   disclaimersAccepted: AppState['view']['persistedToBrowserStorage']['disclaimersAccepted'];
   /** Effective whole-chat read-only state (override or config). */
   isInputReadonly: boolean;
@@ -1104,7 +1104,7 @@ const selectMessagesStrings = (
   messages_scrollMoreButton: state.languagePack.messages_scrollMoreButton,
 });
 
-const selectPublicMessagesState = (state: PublicChatState) => ({
+const selectPublicMessagesState = (state: ChatUIState) => ({
   publicMessagesByID: messagesByID(state.messages),
   isMessageLoadingCounter: state.isMessageLoadingCounter,
   isMessageLoadingText: state.isMessageLoadingText,

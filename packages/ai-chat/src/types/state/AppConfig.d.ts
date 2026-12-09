@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { PublicConfig } from '../config/PublicConfig';
+import { ChatUIConfig } from '../config/PublicConfig';
 import { HeaderConfig } from '../config/HeaderConfig';
 import { LayoutConfig } from '../config/LayoutConfig';
 import { ThemeState } from './ThemeState';
@@ -23,7 +23,7 @@ interface AppConfig {
   /**
    * The original set of public configuration data provided by the user.
    */
-  public: PublicConfig;
+  public: ChatUIConfig;
 }
 
 /**

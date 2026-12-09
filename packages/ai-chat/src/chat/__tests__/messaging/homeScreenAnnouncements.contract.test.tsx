@@ -11,7 +11,7 @@ import { act, waitFor } from '@testing-library/react';
 import {
   ViewType,
   type ChatContainerProps,
-  type ChatInstance,
+  type ChatUIInstance,
 } from '../../../aiChatEntry';
 import {
   byRole,
@@ -117,7 +117,7 @@ function recordDeliveries(): DeliveryLog {
 
 interface Recorded {
   mount: ContractMount;
-  instance: ChatInstance;
+  instance: ChatUIInstance;
   log: DeliveryLog;
   props: (strings: typeof STRINGS) => Partial<ChatContainerProps>;
 }
@@ -190,7 +190,7 @@ async function openWithHomeScreen(): Promise<Recorded> {
   return chat;
 }
 
-function homeIsOpen(instance: ChatInstance): boolean {
+function homeIsOpen(instance: ChatUIInstance): boolean {
   return instance.state.get().homeScreenState.isHomeScreenOpen;
 }
 

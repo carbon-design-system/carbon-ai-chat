@@ -14,9 +14,9 @@ import {
   BusEventType,
   BusEventViewChange,
   BusEventViewPreChange,
-  ChatInstance,
-  PageObjectId,
-  PublicConfig,
+  ChatUIInstance,
+  PageObjectID,
+  ChatUIConfig,
   ViewChangeReason,
   ViewType,
 } from '../../../aiChatEntry';
@@ -36,7 +36,7 @@ import {
 const VIEW_EVENTS = [BusEventType.VIEW_PRE_CHANGE, BusEventType.VIEW_CHANGE];
 
 /** The two call-to-action fields a host reads. */
-function callToAction(instance: ChatInstance) {
+function callToAction(instance: ChatUIInstance) {
   const state = instance.getState();
   return {
     expanded: state.launcherIsExpanded,
@@ -55,7 +55,7 @@ describe('launcher', () => {
       messaging: { customSendMessage: backend.customSendMessage },
     });
     const events = recordEvents(instance, VIEW_EVENTS);
-    await click(getByTestId(PageObjectId.LAUNCHER));
+    await click(getByTestId(PageObjectID.LAUNCHER));
     await waitFor(() =>
       expect(instance.getState().viewState).toEqual({
         launcher: false,
@@ -77,11 +77,11 @@ describe('launcher', () => {
     const { instance } = await contractChat({
       messaging: { skipWelcome: true },
     });
-    expect(byTestId(PageObjectId.LAUNCHER)).not.toBeNull();
+    expect(byTestId(PageObjectID.LAUNCHER)).not.toBeNull();
     await changeView(instance, ViewType.MAIN_WINDOW);
-    expect(byTestId(PageObjectId.LAUNCHER)).toBeNull();
+    expect(byTestId(PageObjectID.LAUNCHER)).toBeNull();
     await changeView(instance, ViewType.LAUNCHER);
-    expect(byTestId(PageObjectId.LAUNCHER)).not.toBeNull();
+    expect(byTestId(PageObjectID.LAUNCHER)).not.toBeNull();
   });
 
   // MAIN-NOTES M26 (2.0.0): the emitted literal differs from the enum value.
@@ -92,7 +92,7 @@ describe('launcher', () => {
       messaging: { customSendMessage: backend.customSendMessage },
     });
     const events = recordEvents(instance, VIEW_EVENTS);
-    await click(getByTestId(PageObjectId.CLOSE_CHAT));
+    await click(getByTestId(PageObjectID.CLOSE_CHAT));
     await waitFor(() =>
       expect(instance.getState().viewState).toEqual({
         launcher: true,
@@ -121,7 +121,7 @@ describe('launcher', () => {
       launcher: true,
       mainWindow: false,
     });
-    expect(byTestId(PageObjectId.LAUNCHER)).toBeNull();
+    expect(byTestId(PageObjectID.LAUNCHER)).toBeNull();
   });
 
   it.each([
@@ -144,7 +144,7 @@ describe('launcher', () => {
       const [closed] = events.events as BusEventViewChange[];
       expect(closed.oldViewState.mainWindow).toBe(true);
       expect(closed.newViewState.mainWindow).toBe(false);
-      expect(byTestId(PageObjectId.LAUNCHER)).toBeNull();
+      expect(byTestId(PageObjectID.LAUNCHER)).toBeNull();
       await changeView(instance, ViewType.MAIN_WINDOW);
       expect(instance.getState().viewState.mainWindow).toBe(true);
       expect(events.events).toHaveLength(2);
@@ -153,7 +153,7 @@ describe('launcher', () => {
 });
 
 /** A desktop call to action that expands after `timeToExpand` ms. */
-function desktopCallToAction(timeToExpand: number): Partial<PublicConfig> {
+function desktopCallToAction(timeToExpand: number): Partial<ChatUIConfig> {
   return {
     messaging: { skipWelcome: true },
     launcher: { desktop: { isOn: true, timeToExpand } },
@@ -197,7 +197,7 @@ describe('launcher call to action', () => {
   it('collapses when the launcher is clicked', async () => {
     const { instance } = await contractChat(desktopCallToAction(10));
     await waitFor(() => expect(callToAction(instance).expanded).toBe(true));
-    await click(getByTestId(PageObjectId.LAUNCHER));
+    await click(getByTestId(PageObjectID.LAUNCHER));
     await waitFor(() =>
       expect(callToAction(instance)).toEqual({
         expanded: false,

@@ -28,8 +28,8 @@ import {
   setupAfterEach,
   setupBeforeEach,
 } from '../../chat/__tests__/helpers/chat';
-import type { ChatInstance } from '../../types/instance/ChatInstance';
-import type { PublicConfig } from '../../types/config/PublicConfig';
+import type { ChatUIInstance } from '../../types/instance/ChatInstance';
+import type { ChatUIConfig } from '../../types/config/PublicConfig';
 
 // Held as module constants exactly like the reproducing example app, so any
 // churn observed downstream originates in the framework, not the host.
@@ -39,7 +39,7 @@ const STARTER_ITEMS = [
 ];
 const PEOPLE = [{ id: 'u1', label: 'Alice' }];
 
-function buildConfig(inputHasText: boolean): PublicConfig {
+function buildConfig(inputHasText: boolean): ChatUIConfig {
   return {
     ...createBaseConfig(),
     input: {
@@ -55,11 +55,11 @@ function buildConfig(inputHasText: boolean): PublicConfig {
         },
       ],
     },
-  } as PublicConfig;
+  } as ChatUIConfig;
 }
 
 /** The input config as it landed in the store, past all the reconciliation. */
-function storedInput(instance: ChatInstance) {
+function storedInput(instance: ChatUIInstance) {
   return chatStore(instance.serviceManager).getState().config.public.input;
 }
 
@@ -71,11 +71,11 @@ function starterStorage(editor: Editor): { items: unknown[]; isOn: boolean } {
 
 /** Render the chat and wait for the instance the chat hands back. */
 async function renderChat(
-  config: PublicConfig
-): Promise<{ chat: ChatInstance; rerender: (config: PublicConfig) => void }> {
-  let captured: ChatInstance | null = null;
+  config: ChatUIConfig
+): Promise<{ chat: ChatUIInstance; rerender: (config: ChatUIConfig) => void }> {
+  let captured: ChatUIInstance | null = null;
   let rendered = false;
-  const onBeforeRender = vi.fn((next: ChatInstance) => {
+  const onBeforeRender = vi.fn((next: ChatUIInstance) => {
     captured = next;
   });
   // The editor exists only once the chat has rendered, which is after the
@@ -100,8 +100,8 @@ async function renderChat(
   );
 
   return {
-    chat: captured as unknown as ChatInstance,
-    rerender: (next: PublicConfig) =>
+    chat: captured as unknown as ChatUIInstance,
+    rerender: (next: ChatUIConfig) =>
       result.rerender(
         <ChatContainer
           {...next}
@@ -160,7 +160,7 @@ describe('prompt-line editor stability across runtime config updates', () => {
         ...base.input,
         starters: { items: STARTER_ITEMS, isOn: false },
       },
-    } as PublicConfig);
+    } as ChatUIConfig);
     await waitFor(() => expect(storedInput(chat).starters.isOn).toBe(false));
 
     // Toggling the list applies to extension storage in place; it is not a
@@ -181,7 +181,7 @@ describe('prompt-line editor stability across runtime config updates', () => {
           isOn: false,
         },
       },
-    } as PublicConfig);
+    } as ChatUIConfig);
 
     // Compare labels, not identity — `mergePublicConfig` clones the array.
     await waitFor(() =>
@@ -206,7 +206,7 @@ describe('prompt-line editor stability across runtime config updates', () => {
         mention: { trigger: '@', items: PEOPLE },
         starters: { items: STARTER_ITEMS, isOn: true },
       },
-    } as PublicConfig;
+    } as ChatUIConfig;
     const { chat, rerender } = await renderChat(base);
 
     const editor = await chat.input.getEditor();
@@ -215,7 +215,7 @@ describe('prompt-line editor stability across runtime config updates', () => {
     rerender({
       ...base,
       input: { ...base.input, starters: { items: STARTER_ITEMS, isOn: false } },
-    } as PublicConfig);
+    } as ChatUIConfig);
     await waitFor(() => expect(storedInput(chat).starters.isOn).toBe(false));
 
     expect(await chat.input.getEditor()).toBe(editor);

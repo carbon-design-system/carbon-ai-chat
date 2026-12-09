@@ -7,7 +7,7 @@
  *  @license
  */
 
-import type { ChatSDKConfig, ChatSDKHandlers } from '../index';
+import type { ChatSDKConfig, EventBusSubscriptions } from '../index';
 import { CancellationReason } from '../../types/config/MessagingConfig';
 import { BusEventType } from '../../types/events/eventBusTypes';
 import { withSDK } from './helpers/publicContract';
@@ -72,7 +72,7 @@ describe('SDK programmatic Stop ownership', () => {
     await withSDK(async (sdk) => {
       const failure = new Error('Owned Stop handler failure');
       let handlerCalls = 0;
-      const handler: ChatSDKHandlers = {
+      const handler: EventBusSubscriptions = {
         type: BusEventType.STOP_STREAMING,
         handler: () => {
           handlerCalls += 1;
@@ -152,7 +152,7 @@ describe('SDK programmatic Stop ownership', () => {
     const transport = twoTurns();
     await withSDK(async (sdk) => {
       let handlerCalls = 0;
-      const handler: ChatSDKHandlers = {
+      const handler: EventBusSubscriptions = {
         type: BusEventType.STOP_STREAMING,
         handler: async () => {
           handlerCalls += 1;
@@ -207,7 +207,7 @@ describe('SDK programmatic Stop ownership', () => {
     const releaseStop = gate();
     await withSDK(async (sdk) => {
       let handlerCalls = 0;
-      const handler: ChatSDKHandlers = {
+      const handler: EventBusSubscriptions = {
         type: BusEventType.STOP_STREAMING,
         handler: async () => {
           handlerCalls += 1;

@@ -32,9 +32,9 @@ export const createChatSDK: (
 ) => Promise<ChatSDKHandle> = (config) => bootChatSDK(config, { reuse: true });
 export type { ChatSDKHandle } from './handle';
 export type {
-  ChatSDKEventType,
-  ChatSDKHandlers,
-  ChatSDKInstance,
+  ChatEventType,
+  EventBusSubscriptions,
+  ChatInstance,
 } from '../types/instance/ChatSDKInstance';
 export type {
   ChatState,
@@ -43,13 +43,13 @@ export type {
   PendingUpload,
 } from '../types/instance/ChatSDKState';
 export type { ChatSDKConfig } from '../types/config/ChatSDKConfig';
-export type { ChatSDKConfigMessaging } from '../types/config/ChatSDKConfigMessaging';
+export type { MessagingConfig } from '../types/config/ChatSDKConfigMessaging';
 export type { ErrorData } from '../types/config/ChatSDKErrorData';
 export type {
-  ChatSDKInstanceMessaging,
+  ChatInstanceMessaging,
   FailTurnOptions,
 } from '../types/config/ChatSDKInstanceMessaging';
 export type { ChatSDKPersistedStateConfig } from '../types/config/ChatSDKPersistedStateConfig';
 export type { ChatSDKServiceDeskConfig } from '../types/config/ChatSDKServiceDeskConfig';
-export type { ChatSDKUploadConfig } from '../types/config/ChatSDKUploadConfig';
-export type { ChatSDKLifecycleConfig } from '../types/config/ChatSDKLifecycleConfig';
+export type { UploadConfig } from '../types/config/ChatSDKUploadConfig';
+export type { LifecycleConfig } from '../types/config/ChatSDKLifecycleConfig';

@@ -15,16 +15,16 @@ import {
   BusEventHumanAgentPreEndChat,
   BusEventHumanAgentPreSend,
   BusEventType,
-  ChatInstance,
-  ErrorType,
+  ChatUIInstance,
+  ServiceDeskErrorType,
   HumanAgentMessageType,
   MessageErrorState,
   MessageRequest,
   MessageResponse,
   MessageResponseTypes,
-  PageObjectId,
-  PublicConfig,
-  ServiceDeskFactoryParameters,
+  PageObjectID,
+  ChatUIConfig,
+  ServiceDeskFactoryOptions,
   ViewType,
 } from '../../../aiChatEntry';
 import {
@@ -50,7 +50,7 @@ import {
   typeText,
 } from '../helpers/contract';
 
-const humanAgent = (instance: ChatInstance) => instance.getState().humanAgent;
+const humanAgent = (instance: ChatUIInstance) => instance.getState().humanAgent;
 
 /**
  * A closed chat with the desk plugged in and an answering backend. A first
@@ -58,7 +58,7 @@ const humanAgent = (instance: ChatInstance) => instance.getState().humanAgent;
  */
 async function deskChat(
   desk: FakeDesk,
-  config: Partial<PublicConfig> = {},
+  config: Partial<ChatUIConfig> = {},
   backend: FakeBackend = fakeBackend({ autoResolve: true })
 ): Promise<ContractMount> {
   const mount = await contractChat({
@@ -73,7 +73,7 @@ async function deskChat(
 
 /** Connects (auto, agents online) and has `profile` join. */
 async function joined(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   desk: FakeDesk,
   profile = DANA
 ): Promise<void> {
@@ -225,7 +225,7 @@ describe('reloading during an agent chat', () => {
   /** Mounts again, as a page reload would, and sends to hydrate. */
   async function remount(
     reconnect: (() => Promise<boolean>) | undefined,
-    config: Partial<PublicConfig> = {}
+    config: Partial<ChatUIConfig> = {}
   ) {
     const reconnectMock = reconnect && vi.fn(reconnect);
     const desk = fakeDesk({ reconnect: reconnectMock });
@@ -453,14 +453,14 @@ describe('a new serviceDeskFactory with no agent chat', () => {
     desk: FakeDesk,
     backend: ReturnType<typeof fakeBackend>,
     calledBy: number[],
-    extra: Partial<PublicConfig> = {}
+    extra: Partial<ChatUIConfig> = {}
   ) {
     let renders = 0;
     return () => {
       const render = renders++;
       return {
         ...extra,
-        serviceDeskFactory: (parameters: ServiceDeskFactoryParameters) => {
+        serviceDeskFactory: (parameters: ServiceDeskFactoryOptions) => {
           calledBy.push(render);
           return desk.factory(parameters);
         },
@@ -532,7 +532,7 @@ async function openAndConnectByCard(desk: FakeDesk) {
 async function typeAndSend(text: string): Promise<void> {
   await typeText(text);
   await act(async () => {
-    getByTestId(PageObjectId.INPUT_SEND).click();
+    getByTestId(PageObjectID.INPUT_SEND).click();
   });
 }
 
@@ -739,7 +739,7 @@ describe('typing to an agent', () => {
       expect(messageID).not.toBe(message.id);
       await act(() =>
         desk.callback().setErrorStatus({
-          type: ErrorType.USER_MESSAGE,
+          type: ServiceDeskErrorType.USER_MESSAGE,
           messageID: named === 'given' ? messageID : message.id,
         })
       );

@@ -15,9 +15,9 @@ import type { Extension, JSONContent } from '@tiptap/core';
 import {
   BusEventStateChange,
   BusEventType,
-  ChatInstance,
-  PageObjectId,
-  PublicConfig,
+  ChatUIInstance,
+  PageObjectID,
+  ChatUIConfig,
   ViewType,
   WriteableElementName,
 } from '../../../aiChatEntry';
@@ -61,7 +61,7 @@ const TestChip = Node.create({
   },
 });
 
-const CHIP_CONFIG: Partial<PublicConfig> = {
+const CHIP_CONFIG: Partial<ChatUIConfig> = {
   input: { tiptap: { extensions: [TestChip as unknown as Extension] } },
 };
 
@@ -122,7 +122,7 @@ const LITERAL_DOC: JSONContent = {
 };
 
 async function updateContent(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   updater: (previous: JSONContent) => JSONContent
 ): Promise<void> {
   await act(async () => {
@@ -131,7 +131,7 @@ async function updateContent(
 }
 
 async function updateRawValue(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   updater: (previous: string) => string
 ): Promise<void> {
   await act(async () => {
@@ -140,7 +140,7 @@ async function updateRawValue(
 }
 
 /** The text `updateRawValue` hands its updater, which leaves the draft as is. */
-async function previousRawValue(instance: ChatInstance): Promise<string> {
+async function previousRawValue(instance: ChatUIInstance): Promise<string> {
   let seen: string;
   await updateRawValue(instance, (previous) => {
     seen = previous;
@@ -150,7 +150,7 @@ async function previousRawValue(instance: ChatInstance): Promise<string> {
 }
 
 /** Each `state:change` from now on, as the input's text and doc. */
-function recordInputChanges(instance: ChatInstance) {
+function recordInputChanges(instance: ChatUIInstance) {
   const changes: { rawValue: string; content: JSONContent }[] = [];
   instance.on({
     type: BusEventType.STATE_CHANGE,
@@ -401,13 +401,13 @@ describe('input.updateContent', () => {
     expect(instance.state.get().input.rawValue).toBe('early');
     await waitFor(() =>
       expect(
-        allByTestId(PageObjectId.INPUT).map(
+        allByTestId(PageObjectID.INPUT).map(
           (each) => (each as HTMLTextAreaElement).value
         )
       ).toEqual(['early'])
     );
     await act(async () => {
-      getByTestId(PageObjectId.INPUT_SEND).click();
+      getByTestId(PageObjectID.INPUT_SEND).click();
     });
     await waitFor(() => expect(sent).toEqual(['early']));
   });
@@ -531,7 +531,7 @@ describe('input.updateRawValue', () => {
         },
       });
       await changeView(instance, ViewType.MAIN_WINDOW);
-      let editor: Awaited<ReturnType<ChatInstance['input']['getEditor']>>;
+      let editor: Awaited<ReturnType<ChatUIInstance['input']['getEditor']>>;
       await act(async () => {
         editor = await instance.input.getEditor();
       });
@@ -539,7 +539,7 @@ describe('input.updateRawValue', () => {
       expect(instance.state.get().input.rawValue).toBe(text);
       expect(editor.getText()).toBe(text);
       await act(async () => {
-        getByTestId(PageObjectId.INPUT_SEND).click();
+        getByTestId(PageObjectID.INPUT_SEND).click();
       });
       await waitFor(() => expect(sent).toEqual([text.trim()]));
     }
@@ -563,7 +563,7 @@ describe('input.getEditor', () => {
   it('carries typed text over into the editor it loads', async () => {
     const { instance } = await openChat();
     await typeText('carried over');
-    let editor: Awaited<ReturnType<ChatInstance['input']['getEditor']>>;
+    let editor: Awaited<ReturnType<ChatUIInstance['input']['getEditor']>>;
     await act(async () => {
       editor = await instance.input.getEditor();
     });

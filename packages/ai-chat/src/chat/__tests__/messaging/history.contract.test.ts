@@ -13,12 +13,12 @@ import {
   BusEventHistoryBegin,
   BusEventHistoryEnd,
   BusEventType,
-  ChatInstance,
+  ChatUIInstance,
   HistoryItem,
   Message,
   MessageResponse,
-  OnErrorData,
-  OnErrorType,
+  ChatUIErrorData,
+  ErrorType,
   ViewType,
 } from '../../../aiChatEntry';
 import {
@@ -260,11 +260,11 @@ describeShared('insertHistory', (makeDriver) => {
 
 /** Mounts with a history loader and records history events from the start. */
 async function mountWithHistory(
-  customLoadHistory: (instance: ChatInstance) => Promise<HistoryItem[]>,
+  customLoadHistory: (instance: ChatUIInstance) => Promise<HistoryItem[]>,
   {
     open = true,
     onError,
-  }: { open?: boolean; onError?: (data: OnErrorData) => void } = {}
+  }: { open?: boolean; onError?: (data: ChatUIErrorData) => void } = {}
 ) {
   const backend = fakeBackend({ autoResolve: true });
   let events: EventRecorder;
@@ -282,7 +282,7 @@ async function mountWithHistory(
   return { instance, backend, events };
 }
 
-const stateIDs = (instance: ChatInstance) =>
+const stateIDs = (instance: ChatUIInstance) =>
   instance.getState().messages.map(({ id }) => id);
 
 // @covers config.messaging.customLoadHistory event.history:begin
@@ -291,7 +291,7 @@ describe('customLoadHistory at startup', () => {
   contractSetup();
 
   it('is not called while the main window is closed, then once with the instance when it opens', async () => {
-    const calls: ChatInstance[] = [];
+    const calls: ChatUIInstance[] = [];
     const { instance, events } = await mountWithHistory(
       async (handed) => {
         calls.push(handed);
@@ -345,14 +345,14 @@ describe('customLoadHistory at startup', () => {
 
   it('reports a rejection to onError as HYDRATION, sets status error, and sends no welcome', async () => {
     const failure = new Error('history unavailable');
-    const errors: OnErrorData[] = [];
+    const errors: ChatUIErrorData[] = [];
     const { instance, backend, events } = await mountWithHistory(
       () => Promise.reject(failure),
       { onError: (data) => errors.push(data) }
     );
     await waitFor(() => expect(errors).toHaveLength(1));
     expect(errors[0]).toMatchObject({
-      errorType: OnErrorType.HYDRATION,
+      errorType: ErrorType.HYDRATION,
       otherData: failure,
     });
     await waitFor(() => expect(instance.getState().status).toBe('error'));

@@ -11,9 +11,9 @@ import { act, waitFor } from '@testing-library/react';
 
 import {
   BusEventType,
-  PageObjectId,
+  PageObjectID,
   PanelType,
-  type ChatInstance,
+  type ChatUIInstance,
   type CustomPanelOpenOptions,
 } from '../../../aiChatEntry';
 import {
@@ -42,7 +42,7 @@ const PANEL_EVENTS = [
 ];
 
 function panelRoot() {
-  return getByTestId(PageObjectId.CUSTOM_PANEL);
+  return getByTestId(PageObjectID.CUSTOM_PANEL);
 }
 
 async function mountOpen() {
@@ -57,7 +57,7 @@ async function mountOpen() {
 // The API resolves before the default panel finishes drawing. Wait for its
 // public completion event, and always remove this temporary subscription.
 async function openDefault(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   options?: CustomPanelOpenOptions
 ) {
   const events = recordEvents(instance, [BusEventType.CUSTOM_PANEL_OPEN]);
@@ -71,7 +71,7 @@ async function openDefault(
   }
 }
 
-async function closeDefault(instance: ChatInstance) {
+async function closeDefault(instance: ChatUIInstance) {
   const events = recordEvents(instance, [BusEventType.CUSTOM_PANEL_CLOSE]);
   try {
     await act(() => instance.customPanels.getPanel().close());
@@ -259,7 +259,7 @@ describe('public host panel lifecycle', () => {
   it('reopens workspace with new data and passes the original instance to each open handler', async () => {
     const { instance } = await mountOpen();
     const panel = instance.customPanels.getPanel(PanelType.WORKSPACE);
-    const contexts: ChatInstance[] = [];
+    const contexts: ChatUIInstance[] = [];
     instance.on({
       type: BusEventType.WORKSPACE_OPEN,
       handler: (_event, handed) => {

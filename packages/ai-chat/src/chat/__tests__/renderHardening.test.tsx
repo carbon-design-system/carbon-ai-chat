@@ -22,15 +22,15 @@ import { selectMessagesState } from '../components-legacy/MessagesComponent';
 import actions from '../../sdk/store/actions';
 import { viewActions } from '../state';
 import { shallowEqual } from '../../sdk/store/appStore';
-import { PublicConfig } from '../../types/config/PublicConfig';
+import { ChatUIConfig } from '../../types/config/PublicConfig';
 import { makeConfigStore, TestChatContext } from './helpers/chat';
 
 const makeStore = makeConfigStore;
 
-const BASE_CONFIG: PublicConfig = {
+const BASE_CONFIG: ChatUIConfig = {
   header: { name: 'Assistant' },
   input: { isDisabled: false },
-} as PublicConfig;
+} as ChatUIConfig;
 
 describe('render hardening', () => {
   // Regression for Fix 1: `selectMessagesState` used to map in the whole

@@ -10,9 +10,9 @@
 import { act, waitFor } from '@testing-library/react';
 import type MarkdownIt from 'markdown-it';
 import {
-  type ChatInstance,
+  type ChatUIInstance,
   type MarkdownItPlugin,
-  PageObjectId,
+  PageObjectID,
 } from '../../../aiChatEntry';
 import {
   allByRole,
@@ -38,7 +38,7 @@ class RelocationProbe extends HTMLElement {
     if (firstConnects.some(({ probe }) => probe === this)) {
       return;
     }
-    const panel = byTestId(PageObjectId.MAIN_PANEL);
+    const panel = byTestId(PageObjectID.MAIN_PANEL);
     firstConnects.push({
       probe: this,
       shown: Boolean(panel) && isShownWithin(this, panel),
@@ -67,12 +67,12 @@ function fenceAsLink(md: MarkdownIt): void {
 const asPlugins = (...plugins: unknown[]) => plugins as MarkdownItPlugin[];
 
 /** Adds an assistant response with this text inside `act`. */
-async function addText(instance: ChatInstance, id: string, text: string) {
+async function addText(instance: ChatUIInstance, id: string, text: string) {
   await act(() => instance.messaging.addMessage(textResponse(text, id)));
 }
 
 function shownInMainPanel(node: Node): boolean {
-  return isShownWithin(node, getByTestId(PageObjectId.MAIN_PANEL));
+  return isShownWithin(node, getByTestId(PageObjectID.MAIN_PANEL));
 }
 
 describe('public markdown host relocation on cds-aichat-custom-element', () => {

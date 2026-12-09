@@ -19,8 +19,8 @@ import {
   MessageResponse,
   MessageResponseTypes,
   MessageState,
-  OnErrorType,
-  PageObjectId,
+  ErrorType,
+  PageObjectID,
 } from '../../../aiChatEntry';
 import {
   advance,
@@ -228,7 +228,7 @@ function nameOf(element: Element): string {
  * buttons, regions, and text boxes in it, and its images' alt text.
  */
 function mainPanel() {
-  const panel = byTestId(PageObjectId.MAIN_PANEL);
+  const panel = byTestId(PageObjectID.MAIN_PANEL);
   const elements = [...walk(panel)];
   const named = (role: string, implicit: (element: Element) => boolean) =>
     elements
@@ -330,7 +330,7 @@ describeShared('connect_to_agent through addMessage', (makeDriver) => {
     await act(() => chat.messaging.addMessage(responseOf('r-agent', [item])));
     await waitFor(() => expect(onError).toHaveBeenCalledTimes(1));
     expect(onError.mock.calls[0][0].errorType).toBe(
-      OnErrorType.INTEGRATION_ERROR
+      ErrorType.INTEGRATION_ERROR
     );
     const messages = chat.messages() as MessageResponse[];
     expect(ids(chat)).toEqual(['r-agent']);

@@ -12,9 +12,9 @@ import React from 'react';
 import type { Editor, JSONContent } from '@tiptap/core';
 
 import {
-  ChatInstance,
-  PageObjectId,
-  PublicConfig,
+  ChatUIInstance,
+  PageObjectID,
+  ChatUIConfig,
   SuggestionItem,
   TriggerSuggestionConfig,
 } from '../../../aiChatEntry';
@@ -32,8 +32,8 @@ import {
 } from '../helpers/contract';
 
 /** Opens a chat (see `openChat`), then loads and focuses its rich editor. */
-async function openEditor(config: Partial<PublicConfig>): Promise<{
-  instance: ChatInstance;
+async function openEditor(config: Partial<ChatUIConfig>): Promise<{
+  instance: ChatUIInstance;
   backend: FakeBackend;
   editor: Editor;
 }> {
@@ -144,7 +144,7 @@ describe('input.mention', () => {
     await insert(editor, '@al');
     await choose('Alice');
     await waitFor(() =>
-      expect(isShownWithin(chip, getByTestId(PageObjectId.INPUT))).toBe(true)
+      expect(isShownWithin(chip, getByTestId(PageObjectID.INPUT))).toBe(true)
     );
     expect(chip.getRootNode()).toBe(document);
   });
@@ -207,13 +207,13 @@ describe('input.command', () => {
 /** Clicks the send button, found by its public test ID. */
 async function clickSend(): Promise<void> {
   await act(async () => {
-    getByTestId(PageObjectId.INPUT_SEND).click();
+    getByTestId(PageObjectID.INPUT_SEND).click();
   });
 }
 
 /** The visible elements with this role and name that show in the main panel. */
 function shownInMainPanel(role: string, name: string): HTMLElement[] {
-  const panel = getByTestId(PageObjectId.MAIN_PANEL);
+  const panel = getByTestId(PageObjectID.MAIN_PANEL);
   return allByRole(role, name).filter((element) =>
     isShownWithin(element, panel)
   );

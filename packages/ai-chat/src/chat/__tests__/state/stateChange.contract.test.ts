@@ -12,8 +12,8 @@ import { act, waitFor } from '@testing-library/react';
 import {
   BusEventStateChange,
   BusEventType,
-  ChatInstance,
-  PublicChatState,
+  ChatUIInstance,
+  ChatUIState,
   ViewType,
 } from '../../../aiChatEntry';
 import {
@@ -27,7 +27,7 @@ import {
 } from '../helpers/contract';
 
 /** Opens the main window and waits until loading ends and the input has focus. */
-async function openAndLoad(instance: ChatInstance): Promise<void> {
+async function openAndLoad(instance: ChatUIInstance): Promise<void> {
   await changeView(instance, ViewType.MAIN_WINDOW);
   await waitFor(() => {
     const state = instance.state.get();
@@ -40,10 +40,7 @@ async function openAndLoad(instance: ChatInstance): Promise<void> {
 }
 
 /** The values a field takes across a run of states, without repeats. */
-function steps<T>(
-  states: PublicChatState[],
-  read: (state: PublicChatState) => T
-): T[] {
+function steps<T>(states: ChatUIState[], read: (state: ChatUIState) => T): T[] {
   return states
     .map(read)
     .filter((value, index, all) => index === 0 || value !== all[index - 1]);
@@ -53,13 +50,13 @@ function steps<T>(
 function changedFields(event: BusEventStateChange): string[] {
   return Object.keys(event.newState).filter(
     (key) =>
-      JSON.stringify(event.previousState[key as keyof PublicChatState]) !==
-      JSON.stringify(event.newState[key as keyof PublicChatState])
+      JSON.stringify(event.previousState[key as keyof ChatUIState]) !==
+      JSON.stringify(event.newState[key as keyof ChatUIState])
   );
 }
 
 /** Records `state:change` events through the public `on`. */
-function recordStateChanges(instance: ChatInstance) {
+function recordStateChanges(instance: ChatUIInstance) {
   const recorder = recordEvents(instance, [BusEventType.STATE_CHANGE]);
   return {
     events: () => recorder.of<BusEventStateChange>(BusEventType.STATE_CHANGE),
@@ -164,7 +161,7 @@ describe('state:change (deprecated)', () => {
       viewState: opened.previousState.viewState,
     }).toEqual(opened.previousState);
 
-    const values = <T>(read: (state: PublicChatState) => T) =>
+    const values = <T>(read: (state: ChatUIState) => T) =>
       steps([events[0].previousState, ...events.map((e) => e.newState)], read);
     expect(values((state) => state.status)).toEqual([
       'ready',

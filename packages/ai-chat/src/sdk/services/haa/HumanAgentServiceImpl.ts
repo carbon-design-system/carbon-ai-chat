@@ -82,17 +82,17 @@ import {
 } from '../../../types/messaging/Messages';
 import type { ConversationAppConfig } from '../../../types/state/ConversationState';
 import type { ChatSDKServiceDeskConfig } from '../../../types/config/ChatSDKServiceDeskConfig';
-import { OnErrorType } from '../../../types/config/ErrorConfig';
+import { ErrorType } from '../../../types/config/ErrorConfig';
 import {
   AdditionalDataToAgent,
   AgentAvailability,
-  ErrorType,
+  ServiceDeskErrorType,
   ScreenShareState,
   ServiceDesk,
   ServiceDeskCallback,
   ServiceDeskCapabilities,
   ServiceDeskErrorInfo,
-  ServiceDeskFactoryParameters,
+  ServiceDeskFactoryOptions,
 } from '../../../types/config/ServiceDeskConfig';
 import {
   BusEventHumanAgentPreEndChat,
@@ -285,7 +285,7 @@ class HumanAgentServiceImpl implements HumanAgentService {
     this.serviceDeskFactory = config.public.serviceDeskFactory;
     if (config.public.serviceDeskFactory) {
       // A custom service desk factory was provided so use that to create the service desk.
-      const parameters: ServiceDeskFactoryParameters = {
+      const parameters: ServiceDeskFactoryOptions = {
         callback: this.serviceDeskCallback,
         instance,
         persistedState: serviceDeskState,
@@ -393,7 +393,7 @@ class HumanAgentServiceImpl implements HumanAgentService {
     // If it failed to start, then stop connecting and clear the service desk.
     if (this.serviceDeskCallback) {
       await this.serviceDeskCallback.setErrorStatus({
-        type: ErrorType.CONNECTING,
+        type: ServiceDeskErrorType.CONNECTING,
         // A handler's throw is logged once, above; the desk didn't fail.
         ...(!fromHandler && { logInfo: error }),
       });
@@ -798,7 +798,7 @@ class HumanAgentServiceImpl implements HumanAgentService {
         messageFailed = true;
         failure = serviceManager.messageCoordinator.fail(
           {
-            errorType: OnErrorType.MESSAGE_COMMUNICATION,
+            errorType: ErrorType.MESSAGE_COMMUNICATION,
             message: deskError
               ? 'The service desk could not send the message, so the chat marked it failed.'
               : 'The service desk did not confirm that the message was sent, so the chat marked it failed.',
@@ -1030,7 +1030,7 @@ class HumanAgentServiceImpl implements HumanAgentService {
       }
       if (!hasServiceDesk(config)) {
         this.serviceManager.actions.errorOccurred({
-          errorType: OnErrorType.INTEGRATION_ERROR,
+          errorType: ErrorType.INTEGRATION_ERROR,
           message:
             'Web chat received a "connect_to_agent" message but there is no service desk configured. Check your chat configuration.',
         });
@@ -1747,14 +1747,14 @@ class ServiceDeskCallbackImpl<
     // connecting error instead. This avoids us sending the user a message when we never actually connected.
     if (
       isConnecting &&
-      errorInfo.type === ErrorType.DISCONNECTED &&
+      errorInfo.type === ServiceDeskErrorType.DISCONNECTED &&
       errorInfo.isDisconnected
     ) {
-      errorInfo = { type: ErrorType.CONNECTING };
+      errorInfo = { type: ServiceDeskErrorType.CONNECTING };
     }
 
     switch (errorInfo.type) {
-      case ErrorType.DISCONNECTED: {
+      case ServiceDeskErrorType.DISCONNECTED: {
         if (errorInfo.isDisconnected) {
           // The service desk has become disconnected so show an error and don't allow the user to send messages.
           this.service.showingDisconnectedError = true;
@@ -1773,7 +1773,7 @@ class ServiceDeskCallbackImpl<
         }
         break;
       }
-      case ErrorType.CONNECTING: {
+      case ServiceDeskErrorType.CONNECTING: {
         // If we can't connect, display an inline error message on the bot view.
         const { languagePack } = this.serviceManager.store.getState();
         const message =
@@ -1793,7 +1793,7 @@ class ServiceDeskCallbackImpl<
         await this.service.fireEndChat(false, isConnecting);
         break;
       }
-      case ErrorType.USER_MESSAGE: {
+      case ServiceDeskErrorType.USER_MESSAGE: {
         // The desk gets the item ID in sendMessageToAgent but may name the message's own ID instead.
         const { messageID } = errorInfo;
         const { allMessagesByID, allMessageItemsByID } = store.getState();

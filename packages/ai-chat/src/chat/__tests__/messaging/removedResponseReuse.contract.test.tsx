@@ -17,9 +17,9 @@ import {
   type GenericItem,
   type MessageResponse,
   type PartialItemChunk,
-  type PublicChatState,
+  type ChatUIState,
   type TextItem,
-  type TypeAndHandler,
+  type EventBusSubscription,
 } from '../../../aiChatEntry';
 import {
   addChunk,
@@ -82,7 +82,7 @@ function reusedChunk(text: string, requestID: string): PartialItemChunk {
 }
 
 /** The reused response's text in a public snapshot, if the snapshot has it. */
-function reusedText(state: PublicChatState): string | undefined {
+function reusedText(state: ChatUIState): string | undefined {
   const message = state.messages.find(({ id }) => id === REUSED) as
     MessageResponse | undefined;
   return (message?.output.generic[0] as TextItem | undefined)?.text;
@@ -101,7 +101,7 @@ function pausedResponse(id: string, label: string): MessageResponse {
 }
 
 /** The text of each item the list draws for message `id`. */
-function drawnTexts(state: PublicChatState, id: string): string[] {
+function drawnTexts(state: ChatUIState, id: string): string[] {
   return (state.messageItems ?? [])
     .filter(({ messageID }) => messageID === id)
     .map(({ item }) => (item as TextItem).text);
@@ -162,7 +162,7 @@ describe('public removed response reuse', () => {
       },
     });
     const received: BusEventReceive[] = [];
-    const receive: TypeAndHandler = {
+    const receive: EventBusSubscription = {
       type: BusEventType.RECEIVE,
       handler: (event: BusEventReceive): void => {
         received.push(event);

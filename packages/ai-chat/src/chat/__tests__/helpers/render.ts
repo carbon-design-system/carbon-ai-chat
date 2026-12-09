@@ -13,8 +13,8 @@ import { cleanup, render, waitFor, act } from '@testing-library/react';
 // finish before tests start timing mount readiness.
 import '../../ChatAppEntry';
 import { ChatContainer } from '../../../react/ChatContainer';
-import type { PublicConfig } from '../../../types/config/PublicConfig';
-import type { ChatInstance } from '../../../types/instance/ChatInstance';
+import type { ChatUIConfig } from '../../../types/config/PublicConfig';
+import type { ChatUIInstance } from '../../../types/instance/ChatInstance';
 import type { AppStore } from '../../../sdk/store/appStore';
 import type { AppState } from '../../../types/state/AppState';
 import type { ServiceManager } from '../../../sdk/services/ServiceManager';
@@ -26,7 +26,7 @@ import { chatStore } from '../../services/attachChatView';
  * `renderUserDefinedResponse` gets a slot to render into.
  */
 export async function addUserDefinedResponse(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   id: string,
   userDefined: Record<string, unknown> = {}
 ) {
@@ -71,7 +71,7 @@ export function getChatShadowRoot(
  * Interface for the return value when rendering chat with store access.
  */
 export interface ChatInstanceWithStore {
-  instance: ChatInstance;
+  instance: ChatUIInstance;
   store: AppStore<AppState>;
   serviceManager: ServiceManager;
 }
@@ -84,9 +84,9 @@ export interface ChatInstanceWithStore {
  * @returns Promise that resolves to the ChatInstance
  */
 export const renderChatAndGetInstance = async (
-  config: PublicConfig
-): Promise<ChatInstance> => {
-  let capturedInstance: ChatInstance | null = null;
+  config: ChatUIConfig
+): Promise<ChatUIInstance> => {
+  let capturedInstance: ChatUIInstance | null = null;
   let rendered = false;
   const onBeforeRender = vi.fn((instance) => {
     capturedInstance = instance;
@@ -124,7 +124,7 @@ export const renderChatAndGetInstance = async (
  * @returns Promise that resolves to an object containing instance, store, and serviceManager
  */
 export const renderChatAndGetInstanceWithStore = async (
-  config: PublicConfig
+  config: ChatUIConfig
 ): Promise<ChatInstanceWithStore> => {
   const capturedInstance = await renderChatAndGetInstance(config);
   const serviceManager = capturedInstance.serviceManager;

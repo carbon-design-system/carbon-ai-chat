@@ -21,8 +21,8 @@ import {
   ChatContainerProps,
   ChatCustomElement,
   ChatCustomElementProps,
-  ChatInstance,
-  PublicConfig,
+  ChatUIInstance,
+  ChatUIConfig,
 } from '../../../../aiChatEntry';
 import { loadAllLazyDeps } from '../../../../serverEntry';
 import { settleOpenRequests } from './backend';
@@ -34,7 +34,7 @@ import '../../../../web-components/cds-aichat-custom-element/index';
 /** What a contract mount gives a test. */
 export interface ContractMount {
   /** The instance the host handed to `onBeforeRender`. */
-  instance: ChatInstance;
+  instance: ChatUIInstance;
   /** The `cds-aichat-container` element the React host rendered. */
   host: HTMLElement;
   /** Renders the same host again with new props. */
@@ -110,7 +110,7 @@ const FAKE_TIME_STEPS = 200;
  */
 async function waitForMount(
   signal: MountSignal,
-  handed: () => ChatInstance | null
+  handed: () => ChatUIInstance | null
 ): Promise<void> {
   await getConfig().asyncWrapper(async () => {
     if (vi.isFakeTimers()) {
@@ -139,16 +139,16 @@ export async function contractChat(
   props: Partial<ChatContainerProps> = {}
 ): Promise<ContractMount> {
   await warmUp();
-  let instance: ChatInstance | null = null;
+  let instance: ChatUIInstance | null = null;
   const signal = mountSignal();
   const wrap = (next: Partial<ChatContainerProps>): ChatContainerProps =>
     ({
       ...next,
-      onBeforeRender: (handed: ChatInstance) => {
+      onBeforeRender: (handed: ChatUIInstance) => {
         instance = handed;
         return next.onBeforeRender?.(handed);
       },
-      onAfterRender: (handed: ChatInstance) => {
+      onAfterRender: (handed: ChatUIInstance) => {
         signal.markRendered();
         return next.onAfterRender?.(handed);
       },
@@ -192,7 +192,7 @@ export async function contractCustomElementChat(
   props: Partial<ChatCustomElementProps> = {}
 ): Promise<ContractCustomElementMount> {
   await warmUp();
-  let instance: ChatInstance | null = null;
+  let instance: ChatUIInstance | null = null;
   const signal = mountSignal();
   const wrap = (
     next: Partial<ChatCustomElementProps>
@@ -200,11 +200,11 @@ export async function contractCustomElementChat(
     ({
       className: 'contract-custom-element',
       ...next,
-      onBeforeRender: (handed: ChatInstance) => {
+      onBeforeRender: (handed: ChatUIInstance) => {
         instance = handed;
         return next.onBeforeRender?.(handed);
       },
-      onAfterRender: (handed: ChatInstance) => {
+      onAfterRender: (handed: ChatUIInstance) => {
         signal.markRendered();
         return next.onAfterRender?.(handed);
       },
@@ -246,7 +246,7 @@ export const ELEMENT_TAGS: ContractElementTag[] = [
 
 /** What `contractElement` gives a test. */
 export interface ContractElementMount {
-  instance: ChatInstance;
+  instance: ChatUIInstance;
   element: HTMLElement & Record<string, unknown>;
   /** Removes the element from the document. */
   remove: () => void;
@@ -262,28 +262,28 @@ export async function contractElement(
     properties = {},
     attributes = {},
   }: {
-    properties?: Record<string, unknown> & Partial<PublicConfig>;
+    properties?: Record<string, unknown> & Partial<ChatUIConfig>;
     attributes?: Record<string, string>;
   } = {}
 ): Promise<ContractElementMount> {
   await warmUp();
   const element = document.createElement(tag) as HTMLElement &
     Record<string, unknown>;
-  let instance: ChatInstance | null = null;
+  let instance: ChatUIInstance | null = null;
   const signal = mountSignal();
   const { onBeforeRender, onAfterRender, ...rest } = properties as Record<
     string,
     unknown
   > & {
-    onBeforeRender?: (instance: ChatInstance) => unknown;
-    onAfterRender?: (instance: ChatInstance) => unknown;
+    onBeforeRender?: (instance: ChatUIInstance) => unknown;
+    onAfterRender?: (instance: ChatUIInstance) => unknown;
   };
   Object.assign(element, rest);
-  element.onBeforeRender = (handed: ChatInstance) => {
+  element.onBeforeRender = (handed: ChatUIInstance) => {
     instance = handed;
     return onBeforeRender?.(handed);
   };
-  element.onAfterRender = (handed: ChatInstance) => {
+  element.onAfterRender = (handed: ChatUIInstance) => {
     signal.markRendered();
     return onAfterRender?.(handed);
   };

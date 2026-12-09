@@ -20,7 +20,7 @@ import { PageObjectId as BasePageObjectId } from '@carbon/ai-chat-components/es/
  *
  * @experimental
  */
-export enum PageObjectId {
+export enum PageObjectID {
   /**
    * Chat header container element (from @carbon/ai-chat-components).
    */
@@ -122,4 +122,4 @@ export enum PageObjectId {
  *
  * @experimental
  */
-export type TestId = PageObjectId;
+export type TestId = PageObjectID;

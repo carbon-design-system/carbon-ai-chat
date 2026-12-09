@@ -22,7 +22,7 @@
  * Start reading at: `App()`, then the `onBeforeRender` bridge.
  */
 
-import { ChatContainer, ChatInstance, PublicConfig } from '@carbon/ai-chat';
+import { ChatContainer, ChatUIInstance, ChatUIConfig } from '@carbon/ai-chat';
 import React, { useCallback, useEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Provider } from 'react-redux';
@@ -32,7 +32,7 @@ import { HomescreenStatus } from './HomescreenStatus';
 import { homescreenStateChanged, store } from './store';
 import '@carbon/styles/css/styles.css';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     customSendMessage,
   },
@@ -54,7 +54,7 @@ const config: PublicConfig = {
 function App() {
   const stopSelection = useRef<(() => void) | null>(null);
 
-  const onBeforeRender = useCallback((instance: ChatInstance) => {
+  const onBeforeRender = useCallback((instance: ChatUIInstance) => {
     // Stop an earlier instance before the host attaches a replacement.
     stopSelection.current?.();
     const selectHomescreen = (state: ReturnType<typeof instance.state.get>) =>

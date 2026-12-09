@@ -15,8 +15,8 @@ import type { PromptLineElement } from '@carbon/ai-chat-components/es/components
 import type ChatInput from '../components/input/ChatInput';
 import { chatStore } from '../services/attachChatView';
 import { ChatContainer } from '../../react/ChatContainer';
-import type { PublicConfig } from '../../types/config/PublicConfig';
-import type { ChatInstance } from '../../types/instance/ChatInstance';
+import type { ChatUIConfig } from '../../types/config/PublicConfig';
+import type { ChatUIInstance } from '../../types/instance/ChatInstance';
 import type { CustomListProps } from '../../types/config/InputConfig';
 import { MessageSendSource } from '../../types/events/eventBusTypes';
 import {
@@ -31,8 +31,8 @@ import {
 
 const ConsumerContext = createContext('missing consumer context');
 
-async function renderWithContext(config: PublicConfig, contextValue: string) {
-  let instance: ChatInstance;
+async function renderWithContext(config: ChatUIConfig, contextValue: string) {
+  let instance: ChatUIInstance;
   let rendered = false;
   render(
     <ConsumerContext.Provider value={contextValue}>
@@ -111,7 +111,7 @@ async function renderInput(
         </div>
       ))
   );
-  const config: PublicConfig = {
+  const config: ChatUIConfig = {
     ...createBaseConfig(),
     openChatByDefault: true,
     homescreen: { isOn: false },

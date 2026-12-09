@@ -8,7 +8,10 @@
  */
 
 import { act, waitFor } from '@testing-library/react';
-import { WriteableElementName, type ChatInstance } from '../../../aiChatEntry';
+import {
+  WriteableElementName,
+  type ChatUIInstance,
+} from '../../../aiChatEntry';
 import { contractChat, contractSetup } from '../helpers/contract';
 
 function activeElement(): Element | null {
@@ -31,7 +34,7 @@ function suppliedInput(): HTMLInputElement {
   return input;
 }
 
-async function finishStartup(instance: ChatInstance): Promise<void> {
+async function finishStartup(instance: ChatUIInstance): Promise<void> {
   await waitFor(() => expect(instance.state.get().status).not.toBe('loading'));
   for (let frame = 0; frame < 2; frame++) {
     await act(

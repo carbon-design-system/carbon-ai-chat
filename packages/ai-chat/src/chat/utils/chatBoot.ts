@@ -42,10 +42,10 @@ import {
   type BusEventUserDefinedResponse,
 } from '../../types/events/eventBusTypes';
 import { VIEW_STATE_ALL_CLOSED } from '../../sdk/store/reducerUtils';
-import { PublicConfig } from '../../types/config/PublicConfig';
-import { OnErrorType } from '../../types/config/ErrorConfig';
+import { ChatUIConfig } from '../../types/config/PublicConfig';
+import { ErrorType } from '../../types/config/ErrorConfig';
 import {
-  ChatInstance,
+  ChatUIInstance,
   IncreaseOrDecrease,
   SendOptions,
 } from '../../types/instance/ChatInstance';
@@ -74,7 +74,7 @@ import { createMountViewState } from '../state/initialState';
  * the rest of the boot pipeline free from null checks for optional config
  * branches. Callers can override any of these via the incoming partial config.
  */
-export const DEFAULT_PUBLIC_CONFIG: Partial<PublicConfig> = {
+export const DEFAULT_PUBLIC_CONFIG: Partial<ChatUIConfig> = {
   assistantName: 'watsonx',
   openChatByDefault: false,
   shouldTakeFocusIfOpensAutomatically: true,
@@ -89,17 +89,17 @@ export const DEFAULT_PUBLIC_CONFIG: Partial<PublicConfig> = {
  * Merges a user-supplied partial config with {@link DEFAULT_PUBLIC_CONFIG} to
  * produce a complete `PublicConfig` used throughout the app.
  */
-export function mergePublicConfig(config: Partial<PublicConfig>): PublicConfig {
+export function mergePublicConfig(config: Partial<ChatUIConfig>): ChatUIConfig {
   // Merging into a new object copies plain objects and arrays and keeps
   // functions and class instances by reference, so the host editing its
   // object later changes nothing (#1833).
-  return merge({}, DEFAULT_PUBLIC_CONFIG, config) as PublicConfig;
+  return merge({}, DEFAULT_PUBLIC_CONFIG, config) as ChatUIConfig;
 }
 
 /**
  * Boots the prebuilt chat through `createChatSDK`, with what only the prebuilt
  * chat has: the view partition, session storage, the formatter's locale, and
- * the full {@link ChatInstance}. History waits for the main window to open.
+ * the full {@link ChatUIInstance}. History waits for the main window to open.
  *
  * With `lifecycle.reuseInstance` on, it takes a claim on the namespace: a chat
  * released there less than a grace window ago is adopted instead of booted
@@ -111,18 +111,18 @@ export function mergePublicConfig(config: Partial<PublicConfig>): PublicConfig {
  * the view and renders the app after the host's `onBeforeRender`.
  */
 export async function bootPrebuiltChat(options: {
-  publicConfig: PublicConfig;
+  publicConfig: ChatUIConfig;
   signal?: AbortSignal;
   /**
    * Reads the mount's current `lifecycle.onUnmount`, so a change the chat
    * hasn't applied yet, such as one during `onBeforeRender`, still counts.
    * Without it, the chat's own config is read.
    */
-  onUnmount?: () => PublicConfig['lifecycle']['onUnmount'];
+  onUnmount?: () => ChatUIConfig['lifecycle']['onUnmount'];
 }): Promise<{
   handle: ChatSDKHandle;
   serviceManager: ServiceManager;
-  instance: ChatInstance;
+  instance: ChatUIInstance;
   /** The chat's claim on its namespace, with reuse on. */
   claim?: ChatClaim<ServiceManager>;
   /**
@@ -199,7 +199,7 @@ export function handleBootFailure(
   mount: {
     current: boolean;
     signal: AbortSignal;
-    config: Pick<PublicConfig, 'onError'>;
+    config: Pick<ChatUIConfig, 'onError'>;
   }
 ): boolean {
   if (!mount.current) {
@@ -215,14 +215,14 @@ export function handleBootFailure(
  */
 export function reportNamespaceError(
   error: unknown,
-  config: Pick<PublicConfig, 'onError'>
+  config: Pick<ChatUIConfig, 'onError'>
 ): boolean {
   if (!(error instanceof ChatNamespaceError)) {
     return false;
   }
   consoleError(error.message);
   callOnError(config.onError, {
-    errorType: OnErrorType.INTEGRATION_ERROR,
+    errorType: ErrorType.INTEGRATION_ERROR,
     message: error.message,
   });
   return true;
@@ -231,16 +231,16 @@ export function reportNamespaceError(
 /**
  * Hands a running chat to a new mount. Its config is replaced, the view's
  * half included, as an update would replace it. The mount gets the chat's
- * {@link ChatInstance}, the same object earlier mounts got, and listeners
+ * {@link ChatUIInstance}, the same object earlier mounts got, and listeners
  * already added through it keep running. Its view starts closed and opens to
  * what was showing, as a remount with a saved session does.
  */
 async function adoptPrebuiltChat(
   serviceManager: ServiceManager,
-  publicConfig: PublicConfig
+  publicConfig: ChatUIConfig
 ) {
   await applyConfigChangesDynamically(
-    serviceManager.store.getState().config.public as PublicConfig,
+    serviceManager.store.getState().config.public as ChatUIConfig,
     publicConfig,
     serviceManager
   );
@@ -267,10 +267,12 @@ function warnAboutUploadConfig(serviceManager: ServiceManager) {
 }
 
 /**
- * Builds the prebuilt chat's {@link ChatInstance}: the conversation members a
+ * Builds the prebuilt chat's {@link ChatUIInstance}: the conversation members a
  * chat `createChatSDK` starts has, plus the members that drive the view.
  */
-function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
+function createPrebuiltInstance(
+  serviceManager: ServiceManager
+): ChatUIInstance {
   warnAboutUploadConfig(serviceManager);
 
   // Create the chat instance. Its conversation members are the ones a chat
@@ -279,7 +281,7 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
     serviceManager,
     () => instance
   );
-  const instance: ChatInstance = {
+  const instance: ChatUIInstance = {
     ...conversation,
 
     send: (message: MessageRequest | string, options?: SendOptions) => {

@@ -18,13 +18,13 @@
  * that the custom chip moves from the editor into the sent message.
  */
 
-import { PageObjectId } from '@carbon/ai-chat/server';
+import { PageObjectID } from '@carbon/ai-chat/server';
 import type { Locator } from '@playwright/test';
 import { expect, openExample, test, waitForChatReady } from '../helpers';
 
 test.beforeEach(async ({ page }) => {
   await openExample(page);
-  await waitForChatReady(page, PageObjectId.INPUT);
+  await waitForChatReady(page, PageObjectID.INPUT);
 });
 
 /**
@@ -54,7 +54,7 @@ function slottedInto(locator: Locator) {
 test('a custom mention and a default command reach the mock summary', async ({
   page,
 }) => {
-  const input = page.getByTestId(PageObjectId.INPUT);
+  const input = page.getByTestId(PageObjectID.INPUT);
   const list = page.getByRole('listbox');
 
   // Await the typed text first so an editor that missed the keys cannot pass.
@@ -74,11 +74,11 @@ test('a custom mention and a default command reach the mock summary', async ({
     .getByText('@Jane Smith', { exact: true })
     .filter({ visible: true });
   await expect(chip).toHaveCount(1);
-  expect(await slottedInto(chip)).toContain(PageObjectId.INPUT);
+  expect(await slottedInto(chip)).toContain(PageObjectID.INPUT);
 
   await input.pressSequentially(' review');
   await page.getByRole('button', { name: /send/i }).click();
-  const panel = page.getByTestId(PageObjectId.MAIN_PANEL);
+  const panel = page.getByTestId(PageObjectID.MAIN_PANEL);
   await expect(
     panel.getByText('Mentions: Jane Smith', { exact: false })
   ).toBeVisible();
@@ -89,15 +89,15 @@ test('a custom mention and a default command reach the mock summary', async ({
 
   // The editor's chip is gone; the one left is the sent message's copy.
   await expect(chip).toHaveCount(1);
-  await expect.poll(() => slottedInto(chip)).not.toContain(PageObjectId.INPUT);
-  expect(await slottedInto(chip)).toContain(PageObjectId.MAIN_PANEL);
+  await expect.poll(() => slottedInto(chip)).not.toContain(PageObjectID.INPUT);
+  expect(await slottedInto(chip)).toContain(PageObjectID.MAIN_PANEL);
 });
 
 // The custom chip is not keyboard focusable: Tab from the editor skips it and
 // lands on a toolbar button, so its "Design Lead" tooltip shows only on hover.
 // Tracked in #2518.
 test.fixme('the custom mention tooltip opens by keyboard', async ({ page }) => {
-  const input = page.getByTestId(PageObjectId.INPUT);
+  const input = page.getByTestId(PageObjectID.INPUT);
   await input.pressSequentially('@Jane');
   // Pick by keyboard so the pointer cannot open the tooltip by hovering.
   await expect(page.getByRole('option', { name: /Jane Smith/ })).toBeVisible();

@@ -14,7 +14,7 @@ import '../../web-components/cds-aichat-container';
 import { useChatMountStateInstance } from '../../chat/hooks/useChatMountState';
 import type { ChatMountState } from '../../chat/services/chatMountState';
 import { ChatContainer } from '../ChatContainer';
-import { ChatInstance } from '../../types/instance/ChatInstance';
+import { ChatUIInstance } from '../../types/instance/ChatInstance';
 import { MessageResponseTypes } from '../../types/messaging/Messages';
 import {
   createBaseConfig,
@@ -29,7 +29,7 @@ describe('public APIs in extension content first effects', () => {
   it.each([false, true])(
     'delegates before consumer passive effects and releases handles on unmount (StrictMode: %s)',
     async (strict) => {
-      let instance: ChatInstance;
+      let instance: ChatUIInstance;
       let handles: ChatMountState;
       const calls: Record<string, unknown[]> = { response: [], writeable: [] };
       function Consumer({ id }: { id: string }) {

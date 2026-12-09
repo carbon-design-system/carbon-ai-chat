@@ -15,9 +15,9 @@
 import { act, waitFor } from '@testing-library/react';
 
 import {
-  ChatInstance,
-  PageObjectId,
-  PublicConfig,
+  ChatUIInstance,
+  PageObjectID,
+  ChatUIConfig,
   ViewType,
 } from '../../../../aiChatEntry';
 import { changeView } from './actions';
@@ -49,8 +49,8 @@ async function nextFrames(count: number): Promise<void> {
  * a render late, so the chat's own startup focus can't land in the middle of a
  * test and undo what the test focused, such as an open menu.
  */
-export async function openChat(config: Partial<PublicConfig> = {}): Promise<{
-  instance: ChatInstance;
+export async function openChat(config: Partial<ChatUIConfig> = {}): Promise<{
+  instance: ChatUIInstance;
   backend: FakeBackend;
 }> {
   const backend = fakeBackend({ autoResolve: true });
@@ -70,7 +70,7 @@ export async function openChat(config: Partial<PublicConfig> = {}): Promise<{
 
 /** The input field, found by its public test ID. */
 export function inputField(): HTMLTextAreaElement {
-  return getByTestId(PageObjectId.INPUT) as HTMLTextAreaElement;
+  return getByTestId(PageObjectID.INPUT) as HTMLTextAreaElement;
 }
 
 /**

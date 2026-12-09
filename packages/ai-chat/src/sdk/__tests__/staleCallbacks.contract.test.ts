@@ -7,7 +7,7 @@
  *  @license
  */
 
-import type { ChatSDKHandlers } from '../index';
+import type { EventBusSubscriptions } from '../index';
 import {
   BusEventType,
   type BusEventReceive,
@@ -54,7 +54,7 @@ describe('SDK stale user-defined callbacks', () => {
       const entered = gate();
       const release = gate();
       const receives: string[] = [];
-      const response: ChatSDKHandlers = {
+      const response: EventBusSubscriptions = {
         type: BusEventType.USER_DEFINED_RESPONSE,
         handler: async (event: BusEventUserDefinedResponse) => {
           entered.resolve();
@@ -62,7 +62,7 @@ describe('SDK stale user-defined callbacks', () => {
           event.data.message.user_defined.value = 'Late response edit';
         },
       };
-      const receive: ChatSDKHandlers = {
+      const receive: EventBusSubscriptions = {
         type: BusEventType.RECEIVE,
         handler: (event: BusEventReceive) => {
           receives.push(event.data.id);
@@ -128,7 +128,7 @@ describe('SDK stale user-defined callbacks', () => {
       const entered = gate();
       const release = gate();
       const receives: string[] = [];
-      const response: ChatSDKHandlers = {
+      const response: EventBusSubscriptions = {
         type: BusEventType.USER_DEFINED_RESPONSE,
         handler: async (event: BusEventUserDefinedResponse) => {
           entered.resolve();
@@ -136,7 +136,7 @@ describe('SDK stale user-defined callbacks', () => {
           event.data.message.user_defined.value = 'Late removed edit';
         },
       };
-      const receive: ChatSDKHandlers = {
+      const receive: EventBusSubscriptions = {
         type: BusEventType.RECEIVE,
         handler: (event: BusEventReceive) => {
           receives.push(event.data.id);

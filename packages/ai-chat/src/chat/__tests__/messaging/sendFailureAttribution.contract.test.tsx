@@ -11,10 +11,10 @@ import { act, waitFor } from '@testing-library/react';
 import {
   BusEventType,
   CancellationReason,
-  OnErrorType,
+  ErrorType,
   type BusEventPreSend,
   type MessageRequest,
-  type OnErrorData,
+  type ChatUIErrorData,
 } from '../../../aiChatEntry';
 import {
   SEND_ERROR_MESSAGE,
@@ -58,7 +58,7 @@ describe('public send failure attribution', () => {
   it('reports one send error for a welcome request a pre:send handler renames, linked to the renamed request', async () => {
     const ready = countChatReady();
     const backend = fakeBackend();
-    const errors: OnErrorData[] = [];
+    const errors: ChatUIErrorData[] = [];
     let originalID: string;
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
     const mount = await contractChat({
@@ -90,7 +90,7 @@ describe('public send failure attribution', () => {
       await waitFor(() => expect(ready.count()).toBe(1));
       expect(errors).toEqual([
         {
-          errorType: OnErrorType.MESSAGE_COMMUNICATION,
+          errorType: ErrorType.MESSAGE_COMMUNICATION,
           message: SEND_ERROR_MESSAGE,
           otherData: 'welcome failed',
           messageID: 'renamed-welcome',
@@ -111,7 +111,7 @@ describe('public send failure attribution', () => {
       const entered = [deferred<MessageRequest>(), deferred<MessageRequest>()];
       const finishNext = deferred();
       const signals: AbortSignal[] = [];
-      const errors: OnErrorData[] = [];
+      const errors: ChatUIErrorData[] = [];
       const mount = await contractChat({
         openChatByDefault: true,
         onError: (error): void => {
@@ -178,7 +178,7 @@ describe('public send failure attribution', () => {
         await advance(1);
         expect(signals[0].reason).toBe(CancellationReason.TIMEOUT);
         const timeout = {
-          errorType: OnErrorType.MESSAGE_COMMUNICATION,
+          errorType: ErrorType.MESSAGE_COMMUNICATION,
           message: CancellationReason.TIMEOUT,
           otherData: undefined as unknown,
           messageID: request.id,

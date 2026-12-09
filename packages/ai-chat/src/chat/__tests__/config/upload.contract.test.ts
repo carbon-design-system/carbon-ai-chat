@@ -11,9 +11,9 @@ import type { MockInstance } from 'vitest';
 import { act, waitFor } from '@testing-library/react';
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   StructuredData,
-  UploadConfig,
+  ChatUIUploadConfig,
   ViewType,
 } from '../../../aiChatEntry';
 import {
@@ -92,9 +92,13 @@ async function settle(
 
 /** Mounts a chat with upload on and opens the main window. */
 async function openChat(
-  upload: Partial<UploadConfig>,
+  upload: Partial<ChatUIUploadConfig>,
   backend = fakeBackend()
-): Promise<{ instance: ChatInstance; host: HTMLElement; unmount: () => void }> {
+): Promise<{
+  instance: ChatUIInstance;
+  host: HTMLElement;
+  unmount: () => void;
+}> {
   const mount = await contractChat({
     strings: STRINGS,
     messaging: {
@@ -358,7 +362,7 @@ describe('upload: onFileUpload', () => {
 describe('upload: restart, clearConversation, and destroySession', () => {
   contractSetup();
 
-  const resets: [string, (instance: ChatInstance) => Promise<void>][] = [
+  const resets: [string, (instance: ChatUIInstance) => Promise<void>][] = [
     [
       'restartConversation',
       (instance) => instance.messaging.restartConversation(),

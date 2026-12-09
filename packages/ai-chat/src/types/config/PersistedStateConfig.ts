@@ -25,7 +25,7 @@ export type PersistableState = Omit<
 >;
 
 /**
- * Hands session-state persistence to the host page, set on {@link PublicConfig.persistedState}. By
+ * Hands session-state persistence to the host page, set on {@link ChatUIConfig.persistedState}. By
  * default Carbon AI Chat stores session state in the browser's `sessionStorage`; providing either
  * field replaces that built-in storage — the chat no longer reads or writes `sessionStorage` and
  * instead boots from {@link PersistedStateConfig.initialState} and reports every change to
@@ -38,7 +38,7 @@ export type PersistableState = Omit<
  * Round-trip the whole {@link PersistableState} value. Dropping a field such as `disclaimersAccepted`
  * or `humanAgentState` regresses the experience on reload: the disclaimer re-prompts, and an
  * in-progress human-agent chat can't reconnect. `hasSentNonWelcomeMessage` doesn't decide whether the
- * welcome is sent. A mount with no history sends one unless {@link PublicConfigMessaging.skipWelcome}
+ * welcome is sent. A mount with no history sends one unless {@link ChatUIMessagingConfig.skipWelcome}
  * is set.
  *
  * @category Config
@@ -56,7 +56,7 @@ export interface PersistedStateConfig extends ChatSDKPersistedStateConfig<Persis
    * they do for a session restored from `sessionStorage`.
    *
    * In 1.x, passing any `initialState` counts as a restored session, so
-   * {@link PublicConfig.openChatByDefault} doesn't open the window.
+   * {@link ChatUIConfig.openChatByDefault} doesn't open the window.
    */
   initialState?: PersistableState;
 

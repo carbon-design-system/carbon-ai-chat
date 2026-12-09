@@ -10,9 +10,9 @@
 import { act } from '@testing-library/react';
 
 import {
-  ChatInstance,
-  PageObjectId,
-  PublicConfig,
+  ChatUIInstance,
+  PageObjectID,
+  ChatUIConfig,
   ViewType,
 } from '../../../aiChatEntry';
 import {
@@ -84,8 +84,8 @@ describe('namespace', () => {
 
 /** Mounts an open chat with this config and adds one reply. */
 async function openWithReply(
-  config: Partial<PublicConfig>
-): Promise<ChatInstance> {
+  config: Partial<ChatUIConfig>
+): Promise<ChatUIInstance> {
   const { instance } = await contractChat({
     ...config,
     messaging: { skipWelcome: true },
@@ -97,7 +97,7 @@ async function openWithReply(
 
 /** The time a reply's label shows, read through a label the test owns. */
 function replyTime(): string {
-  const text = shownText(getByTestId(PageObjectId.MAIN_PANEL));
+  const text = shownText(getByTestId(PageObjectID.MAIN_PANEL));
   const match = /Said at ([^|]+)\|/.exec(text);
   if (!match) {
     throw new Error('no reply label shows');
@@ -166,7 +166,7 @@ describe('assistant avatar', () => {
     });
     expect(imagesNamed(STRINGS.agent_ariaGenericAssistantAvatar)).toEqual([]);
     // The reply itself still shows.
-    expect(shownText(getByTestId(PageObjectId.MAIN_PANEL))).toContain('Hi');
+    expect(shownText(getByTestId(PageObjectID.MAIN_PANEL))).toContain('Hi');
   });
 });
 

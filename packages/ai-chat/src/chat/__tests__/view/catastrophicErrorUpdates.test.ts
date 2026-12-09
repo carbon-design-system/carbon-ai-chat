@@ -11,8 +11,8 @@ import { act, waitFor } from '@testing-library/react';
 
 import {
   CatastrophicErrorPanelState,
-  ChatInstance,
-  PublicConfig,
+  ChatUIInstance,
+  ChatUIConfig,
   ViewType,
 } from '../../../aiChatEntry';
 import {
@@ -57,16 +57,16 @@ function boldTexts(node: Node = panel()): string[] {
 
 /** A mounted chat, and a way to change its config the way its host does. */
 interface Host {
-  instance: ChatInstance;
-  updateConfig: (config: Partial<PublicConfig>) => Promise<void>;
+  instance: ChatUIInstance;
+  updateConfig: (config: Partial<ChatUIConfig>) => Promise<void>;
 }
 
-const HOSTS: Array<[string, (config: Partial<PublicConfig>) => Promise<Host>]> =
+const HOSTS: Array<[string, (config: Partial<ChatUIConfig>) => Promise<Host>]> =
   [
     [
       'ChatContainer',
       async (config) => {
-        let current: Partial<PublicConfig> = {
+        let current: Partial<ChatUIConfig> = {
           ...config,
           messaging: { skipWelcome: true },
         };
@@ -100,7 +100,7 @@ const HOSTS: Array<[string, (config: Partial<PublicConfig>) => Promise<Host>]> =
   ];
 
 async function update(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   panelState: CatastrophicErrorPanelState
 ): Promise<void> {
   await act(async () => {

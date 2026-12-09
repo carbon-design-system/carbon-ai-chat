@@ -15,7 +15,7 @@ import {
   BusEventPreReceive,
   BusEventReceive,
   BusEventType,
-  TypeAndHandler,
+  EventBusSubscription,
 } from '../../../aiChatEntry';
 import {
   ContractDriver,
@@ -134,7 +134,7 @@ describeShared('on', (makeDriver) => {
   it('throws for a handler with no type', async () => {
     const chat = await makeDriver();
     expect(() =>
-      chat.on({ type: undefined, handler: vi.fn() } as TypeAndHandler)
+      chat.on({ type: undefined, handler: vi.fn() } as EventBusSubscription)
     ).toThrow();
   });
 
@@ -146,7 +146,7 @@ describeShared('on', (makeDriver) => {
         {
           type: BusEventType.RECEIVE,
           handler: 'not a function',
-        } as unknown as TypeAndHandler,
+        } as unknown as EventBusSubscription,
         { type: BusEventType.RECEIVE, handler },
       ])
     ).not.toThrow();
@@ -212,7 +212,7 @@ describeShared('off', (makeDriver) => {
     const first = vi.fn();
     const second = vi.fn();
     const kept = vi.fn();
-    const handlers: TypeAndHandler[] = [
+    const handlers: EventBusSubscription[] = [
       { type: BusEventType.PRE_RECEIVE, handler: first },
       { type: BusEventType.RECEIVE, handler: second },
     ];
@@ -236,7 +236,7 @@ describeShared('off', (makeDriver) => {
       { type: BusEventType.RECEIVE, handler: second },
       { type: BusEventType.PRE_RECEIVE, handler: otherType },
     ]);
-    chat.off({ type: BusEventType.RECEIVE } as TypeAndHandler);
+    chat.off({ type: BusEventType.RECEIVE } as EventBusSubscription);
     await add(chat, 'r1');
     expect(first).not.toHaveBeenCalled();
     expect(second).not.toHaveBeenCalled();

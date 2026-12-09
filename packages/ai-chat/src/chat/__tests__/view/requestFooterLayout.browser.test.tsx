@@ -17,7 +17,7 @@ import React from 'react';
 import { act, render } from '@testing-library/react';
 
 import { ChatContainer } from '../../../react/ChatContainer';
-import type { ChatInstance } from '../../../types/instance/ChatInstance';
+import type { ChatUIInstance } from '../../../types/instance/ChatInstance';
 import { MessageResponseTypes } from '../../../types/messaging/Messages';
 import {
   createBaseConfig,
@@ -63,10 +63,10 @@ function FooterBox() {
 }
 
 async function mountChat(): Promise<{
-  instance: ChatInstance;
+  instance: ChatUIInstance;
   root: ShadowRoot;
 }> {
-  let instance: ChatInstance;
+  let instance: ChatUIInstance;
   const after = vi.fn();
   render(
     <ChatContainer
@@ -86,7 +86,7 @@ async function mountChat(): Promise<{
   return { instance, root: getChatShadowRoot() };
 }
 
-async function send(instance: ChatInstance, text: string) {
+async function send(instance: ChatUIInstance, text: string) {
   await act(() => instance.send(text));
 }
 

@@ -13,8 +13,8 @@ import Add16 from '@carbon/icons/es/add/16.js';
 
 import {
   MessageSendSource,
-  PageObjectId,
-  PublicConfig,
+  PageObjectID,
+  ChatUIConfig,
 } from '../../../aiChatEntry';
 import {
   allByRole,
@@ -53,12 +53,12 @@ async function pressEnter(): Promise<void> {
 /** Clicks the send button, found by its public test ID. */
 async function clickSend(): Promise<void> {
   await act(async () => {
-    getByTestId(PageObjectId.INPUT_SEND).click();
+    getByTestId(PageObjectID.INPUT_SEND).click();
   });
 }
 
 /** Whether the send button reports itself disabled. */
-const sendIsDisabled = () => isDisabled(getByTestId(PageObjectId.INPUT_SEND));
+const sendIsDisabled = () => isDisabled(getByTestId(PageObjectID.INPUT_SEND));
 
 /** Tries both ways a user sends, then waits long enough to see no request. */
 async function trySendBothWays(): Promise<void> {
@@ -341,7 +341,7 @@ describe('input.error', () => {
 describe('input.actions', () => {
   contractSetup();
 
-  function actionsConfig(onClick: VitestMock): Partial<PublicConfig> {
+  function actionsConfig(onClick: VitestMock): Partial<ChatUIConfig> {
     return {
       strings: STRINGS,
       input: {
@@ -388,7 +388,7 @@ describe('input.actions', () => {
   });
 
   /** One disabled action, which records each run of its onClick. */
-  function disabledActionConfig(onClick: VitestMock): Partial<PublicConfig> {
+  function disabledActionConfig(onClick: VitestMock): Partial<ChatUIConfig> {
     return {
       strings: STRINGS,
       input: {

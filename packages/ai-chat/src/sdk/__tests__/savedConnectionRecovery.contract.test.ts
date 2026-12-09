@@ -8,7 +8,7 @@
  */
 
 import type { ChatSDKConfig, ErrorData } from '../index';
-import { OnErrorType } from '../../types/config/ErrorConfig';
+import { ErrorType } from '../../types/config/ErrorConfig';
 import type {
   ServiceDesk,
   ServiceDeskCallback,
@@ -142,7 +142,7 @@ describe('SDK callback and saved-connection recovery', () => {
             transportFailure.message
           );
           expect(errors.map(({ errorType }) => errorType)).toEqual([
-            OnErrorType.MESSAGE_COMMUNICATION,
+            ErrorType.MESSAGE_COMMUNICATION,
           ]);
           await sdk.messaging.send('Recover request');
           expect(requests).toEqual(['Fail request', 'Recover request']);

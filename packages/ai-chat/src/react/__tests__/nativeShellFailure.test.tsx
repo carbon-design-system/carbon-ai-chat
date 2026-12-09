@@ -18,7 +18,7 @@ import ChatShell from '../../chat/components/shell/ChatShell';
 import { ChatContainer } from '../ChatContainer';
 import { ChatCustomElement } from '../ChatCustomElement';
 import type { ChatContainerProps } from '../../types/component/ChatContainer';
-import type { ChatInstance } from '../../types/instance/ChatInstance';
+import type { ChatUIInstance } from '../../types/instance/ChatInstance';
 import {
   createBaseConfig,
   setupAfterEach,
@@ -29,7 +29,7 @@ async function boot(
   Wrapper: typeof ChatContainer | typeof ChatCustomElement,
   props: Partial<ChatContainerProps> = {}
 ) {
-  let instance: ChatInstance;
+  let instance: ChatUIInstance;
   const onError = vi.fn();
   const after = vi.fn();
   render(
@@ -41,7 +41,7 @@ async function boot(
       homescreen: { isOn: false },
       ...props,
       onError,
-      onBeforeRender: (chat: ChatInstance) => {
+      onBeforeRender: (chat: ChatUIInstance) => {
         instance = chat;
       },
       onAfterRender: after,

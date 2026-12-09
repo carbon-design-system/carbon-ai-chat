@@ -19,8 +19,8 @@ React example that renders `user_defined` responses through the `renderUserDefin
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
 | `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat as a fullscreen surface. |
-| `PublicConfig.layout.showFrame` | config prop | Disables the default frame so the host element fills its container. |
-| `PublicConfig.openChatByDefault` | config prop | Opens the chat on first paint. |
+| `ChatUIConfig.layout.showFrame` | config prop | Disables the default frame so the host element fills its container. |
+| `ChatUIConfig.openChatByDefault` | config prop | Opens the chat on first paint. |
 | `messaging.customSendMessage` | config prop | Mock backend that emits a `user_defined` response. |
 | `renderUserDefinedResponse` | component prop | Returns a React component for `user_defined` items. |
 | `RenderUserDefinedState` | `@carbon/ai-chat` type | Argument to the render function — exposes the `messageItem` to render. |

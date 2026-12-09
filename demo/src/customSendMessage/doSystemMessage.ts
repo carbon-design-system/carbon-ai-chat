@@ -8,7 +8,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   MessageRequest,
   MessageResponseTypes,
   SystemMessageVariant,
@@ -19,7 +19,7 @@ import { MARKDOWN } from './constants';
 import { sendResponse } from './sendResponse';
 
 async function doSystemMessage(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   inline?: boolean,
   variant?: SystemMessageVariant,
   requestID?: MessageRequest['id']

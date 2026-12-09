@@ -11,7 +11,7 @@
 
 import { act, waitFor } from '@testing-library/react';
 import type {
-  PublicConfig,
+  ChatUIConfig,
   ServiceDesk,
   ServiceDeskCallback,
 } from '../../../aiChatEntry';
@@ -38,7 +38,7 @@ function integration() {
   let callback: ServiceDeskCallback;
   const starts: string[] = [];
   let ends = 0;
-  const factory: NonNullable<PublicConfig['serviceDeskFactory']> = async (
+  const factory: NonNullable<ChatUIConfig['serviceDeskFactory']> = async (
     parameters
   ) => {
     callback = parameters.callback;
@@ -70,7 +70,7 @@ function integration() {
 function config(
   desk: ReturnType<typeof integration>,
   cardTitle = CARD_TITLE
-): PublicConfig {
+): ChatUIConfig {
   return {
     openChatByDefault: true,
     messaging: { skipWelcome: true },
@@ -99,7 +99,7 @@ async function join(
 async function disposeReused(
   first: ContractMount,
   current: ContractMount | undefined,
-  destroyConfig: PublicConfig
+  destroyConfig: ChatUIConfig
 ): Promise<void> {
   // A failed assertion before adoption still disposes the owned released chat publicly.
   const mounted =
@@ -118,12 +118,12 @@ describe('public human-agent confirmation ownership', () => {
 
   it('cancels a disconnect and keeps the reopened question actionable across a reused host', async () => {
     const desk = integration();
-    const reuse: PublicConfig = {
+    const reuse: ChatUIConfig = {
       ...config(desk),
       namespace: 'remaining-store-question',
       lifecycle: { reuseInstance: true },
     };
-    const destroy: PublicConfig = {
+    const destroy: ChatUIConfig = {
       ...reuse,
       lifecycle: { reuseInstance: true, onUnmount: 'destroy' },
     };

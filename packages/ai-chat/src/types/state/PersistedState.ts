@@ -40,7 +40,7 @@ interface PersistedState {
 
   /**
    * Indicates if we should show an unread indicator on the launcher. This is set by
-   * {@link ChatInstance.updateAssistantUnreadIndicatorVisibility} and will display an empty circle on
+   * {@link ChatUIInstance.updateAssistantUnreadIndicatorVisibility} and will display an empty circle on
    * the launcher. This setting is overridden if there are any unread human agent messages in which case a circle
    * with a number is displayed.
    *

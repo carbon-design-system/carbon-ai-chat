@@ -22,9 +22,9 @@ import { act, waitFor } from '@testing-library/react';
 import {
   CancellationReason,
   ChatContainerProps,
-  ChatInstance,
+  ChatUIInstance,
   HistoryItem,
-  PageObjectId,
+  PageObjectID,
   StructuredData,
   ViewType,
 } from '../../../aiChatEntry';
@@ -67,21 +67,21 @@ function openProps(extra: Props = {}): Props {
 }
 
 /** Adds a complete text reply the way a host would, inside `act`. */
-async function addReply(instance: ChatInstance, text: string, id: string) {
+async function addReply(instance: ChatUIInstance, text: string, id: string) {
   await act(async () => {
     await instance.messaging.addMessage(textResponse(text, id));
   });
 }
 
 /** Sets the input's text the way a host would, inside `act`. */
-async function typeDraft(instance: ChatInstance, text: string) {
+async function typeDraft(instance: ChatUIInstance, text: string) {
   await act(async () => {
     instance.input.updateRawValue(() => text);
   });
 }
 
 /** Counts calls to a `state.subscribe` listener. */
-function countStateChanges(instance: ChatInstance) {
+function countStateChanges(instance: ChatUIInstance) {
   let calls = 0;
   instance.state.subscribe(() => {
     calls += 1;
@@ -161,7 +161,7 @@ describe('a config change leaves the conversation alone', () => {
       })
     );
     await waitFor(() =>
-      expect(shownText(getByTestId(PageObjectId.HEADER_TITLE))).toBe('After')
+      expect(shownText(getByTestId(PageObjectID.HEADER_TITLE))).toBe('After')
     );
     const after = chat.instance.getState();
     expect(after.messages).toEqual(before.messages);
@@ -200,11 +200,11 @@ describe('header updates', () => {
       openProps({ header: { title: 'Title two', name: 'Name two' } })
     );
     await waitFor(() =>
-      expect(shownText(getByTestId(PageObjectId.HEADER_TITLE))).toBe(
+      expect(shownText(getByTestId(PageObjectID.HEADER_TITLE))).toBe(
         'Title two'
       )
     );
-    expect(shownText(getByTestId(PageObjectId.HEADER_NAME))).toBe('Name two');
+    expect(shownText(getByTestId(PageObjectID.HEADER_NAME))).toBe('Name two');
   });
 
   it('drops a field the new header leaves out, rather than keeping the old value', async () => {
@@ -212,20 +212,20 @@ describe('header updates', () => {
       openProps({ header: { title: 'Kept title', name: 'Dropped name' } })
     );
     await chat.rerender(openProps({ header: { title: 'Kept title' } }));
-    await waitFor(() => expect(byTestId(PageObjectId.HEADER_NAME)).toBeNull());
-    expect(shownText(getByTestId(PageObjectId.HEADER_TITLE))).toBe(
+    await waitFor(() => expect(byTestId(PageObjectID.HEADER_NAME)).toBeNull());
+    expect(shownText(getByTestId(PageObjectID.HEADER_TITLE))).toBe(
       'Kept title'
     );
   });
 
   it('hides the minimize button when hideMinimizeButton turns on, and shows it when it turns off', async () => {
     const chat = await contractChat(openProps());
-    expect(byTestId(PageObjectId.CLOSE_CHAT)).not.toBeNull();
+    expect(byTestId(PageObjectID.CLOSE_CHAT)).not.toBeNull();
     await chat.rerender(openProps({ header: { hideMinimizeButton: true } }));
-    await waitFor(() => expect(byTestId(PageObjectId.CLOSE_CHAT)).toBeNull());
+    await waitFor(() => expect(byTestId(PageObjectID.CLOSE_CHAT)).toBeNull());
     await chat.rerender(openProps({ header: { hideMinimizeButton: false } }));
     await waitFor(() =>
-      expect(byTestId(PageObjectId.CLOSE_CHAT)).not.toBeNull()
+      expect(byTestId(PageObjectID.CLOSE_CHAT)).not.toBeNull()
     );
   });
 });
@@ -365,7 +365,7 @@ describe('input updates', () => {
   it('disables the send button when isSendDisabled turns on, and enables it when it turns off', async () => {
     const chat = await contractChat(openProps());
     await typeDraft(chat.instance, 'ready to send');
-    const sendButton = () => getByTestId(PageObjectId.INPUT_SEND);
+    const sendButton = () => getByTestId(PageObjectID.INPUT_SEND);
     await waitFor(() =>
       expect(sendButton().hasAttribute('disabled')).toBe(false)
     );
@@ -538,7 +538,7 @@ describe('customLoadHistory updates', () => {
   contractSetup();
 
   const loader = () =>
-    vi.fn(async (_instance: ChatInstance): Promise<HistoryItem[]> => []);
+    vi.fn(async (_instance: ChatUIInstance): Promise<HistoryItem[]> => []);
 
   it('calls the loader current when the main window first opens', async () => {
     const first = loader();

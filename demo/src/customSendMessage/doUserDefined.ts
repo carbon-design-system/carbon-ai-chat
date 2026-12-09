@@ -8,7 +8,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   MessageRequest,
   CustomSendMessageOptions,
   MessageResponse,
@@ -29,7 +29,7 @@ async function sleep(milliseconds: number) {
 const FAKE_DATA = `Some text that came from the server inside the user_defined object. Bacon ipsum dolor amet salami capicola chislic, meatball tail beef ham hock brisket cow ground round chuck. Turkey pork loin pastrami, ribeye jerky meatball drumstick kielbasa corned beef shankle picanha. Spare ribs leberkas hamburger strip steak beef ribs sirloin brisket capicola, sausage meatball drumstick ham swine alcatra. Pastrami filet mignon salami, flank short loin t-bone tenderloin ribeye brisket.`;
 
 function doUserDefined(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   requestID?: MessageRequest['id']
 ) {
   return sendResponse(instance, {
@@ -58,7 +58,7 @@ function doUserDefined(
 }
 
 async function doUserDefinedStreaming(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   requestOptions?: CustomSendMessageOptions,
   requestID?: MessageRequest['id']
 ) {

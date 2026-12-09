@@ -13,26 +13,26 @@ import type { MessageRequest } from '../messaging/Messages';
 import type { MessageState, UpsertMessageUpdater } from './MessagingConfig';
 
 /**
- * Messaging actions for a conversation with no interface. {@link ChatInstanceMessaging} extends it,
+ * Messaging actions for a conversation with no interface. {@link ChatUIInstanceMessaging} extends it,
  * so a prebuilt chat has all of these too.
  *
- * {@link ChatInstanceMessaging.upsertMessage} writes every assistant message, streamed or not.
- * The older {@link ChatInstanceMessaging.addMessage} and {@link ChatInstanceMessaging.addMessageChunk}
- * stay on {@link ChatInstanceMessaging}.
+ * {@link ChatUIInstanceMessaging.upsertMessage} writes every assistant message, streamed or not.
+ * The older {@link ChatUIInstanceMessaging.addMessage} and {@link ChatUIInstanceMessaging.addMessageChunk}
+ * stay on {@link ChatUIInstanceMessaging}.
  *
  * A `createChatSDK` function that starts a conversation with no interface arrives with the
  * `@carbon/ai-chat/sdk` entry point in a 2.x minor release.
  *
  * @category SDK
  */
-export interface ChatSDKInstanceMessaging {
+export interface ChatInstanceMessaging {
   /**
    * Sends a message to the assistant. Fires `pre:send` and then `send` on the event bus, then
-   * calls {@link PublicConfigMessaging.customSendMessage}. Messages sent while another turn runs
+   * calls {@link ChatUIMessagingConfig.customSendMessage}. Messages sent while another turn runs
    * wait in a queue and go out in order.
    *
    * In the prebuilt chat, sends during a human agent conversation still call
-   * {@link PublicConfigMessaging.customSendMessage}. Only what the user types in the chat's input
+   * {@link ChatUIMessagingConfig.customSendMessage}. Only what the user types in the chat's input
    * reaches the service desk.
    *
    * If a send starts loading the prebuilt chat, that send and sends queued behind it during loading
@@ -49,8 +49,8 @@ export interface ChatSDKInstanceMessaging {
    *
    * **When the promise rejects:**
    * - When `customSendMessage` throws or rejects, the turn times out
-   *   ({@link PublicConfigMessaging.messageTimeoutSecs}), or you mark the turn failed with
-   *   {@link ChatInstanceMessaging.failTurn} before `customSendMessage` resolves. The
+   *   ({@link ChatUIMessagingConfig.messageTimeoutSecs}), or you mark the turn failed with
+   *   {@link ChatUIInstanceMessaging.failTurn} before `customSendMessage` resolves. The
    *   conversation's `status` becomes `'error'`.
    * - In the prebuilt chat, when a `pre:send` or `send` handler throws. The promise rejects with
    *   that handler's own error, `customSendMessage` isn't called, and `status` stays `'ready'`.
@@ -100,7 +100,7 @@ export interface ChatSDKInstanceMessaging {
    * aren't turns, so a stop leaves them alone.
    *
    * The stop settles the turn at once: `status` returns to `'ready'`, and the stopped turn's
-   * {@link ChatInstanceMessaging.send} promise resolves. Content already streamed stays in the
+   * {@link ChatUIInstanceMessaging.send} promise resolves. Content already streamed stays in the
    * conversation. Chunks that arrive for the stopped turn afterward are dropped. An
    * `upsertMessage` call still writes, because it's your own write, but it doesn't make the turn
    * active again. Queued messages still go out.
@@ -142,7 +142,7 @@ export interface ChatSDKInstanceMessaging {
    * part of the last turn. It fails assistant turns only.
    *
    * **On a turn that's still running:** it aborts the turn's `customSendMessage` signal with
-   * {@link CancellationReason.TURN_FAILED}. If that turn's {@link ChatInstanceMessaging.send}
+   * {@link CancellationReason.TURN_FAILED}. If that turn's {@link ChatUIInstanceMessaging.send}
    * promise hasn't settled, it rejects with the error message. Chunks that arrive for the turn
    * afterward are dropped. An `upsertMessage` call still writes, because it's your own write, but
    * `status` stays `'error'`. A resolve that comes later from your `customSendMessage` is ignored.
@@ -153,9 +153,9 @@ export interface ChatSDKInstanceMessaging {
    * inline error. A turn with no response marks the sent message as failed, as a failed send does.
    * Screen readers hear the same announcement as for a send that fails.
    *
-   * It doesn't call {@link PublicConfig.onError}, because you made the call. Calling it again on
+   * It doesn't call {@link ChatUIConfig.onError}, because you made the call. Calling it again on
    * the failed turn replaces `state.get().error` without announcing again. The next send, a restart,
-   * or {@link ChatInstanceMessaging.clearError} clears the error.
+   * or {@link ChatUIInstanceMessaging.clearError} clears the error.
    *
    * Resolves once the abort is delivered and the state is updated. Rejects when `messageID` names no
    * message, or a turn other than the active or last one, when the turn is with a human agent, or
@@ -198,14 +198,14 @@ export interface ChatSDKInstanceMessaging {
 
   /**
    * Attaches a file to the next message, through the same steps the prebuilt input uses. It checks
-   * {@link UploadConfig.accept}, `maxFileSizeBytes`, and `maxFiles`, then calls your
-   * {@link UploadConfig.onFileUpload}. The prebuilt chat's `upload.isOn` setting doesn't
+   * {@link ChatUIUploadConfig.accept}, `maxFileSizeBytes`, and `maxFiles`, then calls your
+   * {@link ChatUIUploadConfig.onFileUpload}. The prebuilt chat's `upload.isOn` setting doesn't
    * gate it. During a human agent conversation, it checks the service desk's limits instead and
    * hands the file to the desk, which receives it with the next message.
    *
    * Resolves with the file's ID once the upload starts (or, for a service desk, once the file is
    * staged), so you can pass the ID to
-   * {@link ChatInstanceMessaging.removeFile} while it runs. Progress and failure show in
+   * {@link ChatUIInstanceMessaging.removeFile} while it runs. Progress and failure show in
    * `state.get().pendingUploads`. Rejects when a file breaks a limit, when there's no
    * `onFileUpload` (or, during a human agent conversation, when the desk doesn't take files), or
    * after the chat was removed.
@@ -231,7 +231,7 @@ export interface ChatSDKInstanceMessaging {
    * Takes a file out of the next message. A file still uploading has its upload aborted. An unknown
    * ID does nothing.
    *
-   * @param id The ID {@link ChatInstanceMessaging.addFile} resolved with.
+   * @param id The ID {@link ChatUIInstanceMessaging.addFile} resolved with.
    */
   removeFile: (id: string) => void;
 
@@ -242,7 +242,7 @@ export interface ChatSDKInstanceMessaging {
    *
    * This is the recommended way to add messages for new work, especially more complex UI. One
    * method covers inserting, streaming, correcting, and regenerating a message.
-   * {@link ChatInstanceMessaging.addMessage} and {@link ChatInstanceMessaging.addMessageChunk}
+   * {@link ChatUIInstanceMessaging.addMessage} and {@link ChatUIInstanceMessaging.addMessageChunk}
    * remain fully supported as the legacy flow, and there are no plans to remove them. Nothing
    * stops you from mixing the two flows, but it isn't recommended or fully tested.
    *
@@ -279,8 +279,8 @@ export interface ChatSDKInstanceMessaging {
    * @remarks A STREAMING sequence whose host simply stops calling `upsertMessage` without
    *   sending a terminal COMPLETE or ERROR write will leave `streamingState.isDone` as
    *   `false` indefinitely. To settle it, write the message with {@link MessageState.COMPLETE}
-   *   or {@link MessageState.ERROR}. You can also call {@link ChatInstanceMessaging.stop} or
-   *   {@link ChatInstanceMessaging.failTurn}, or restart the conversation.
+   *   or {@link MessageState.ERROR}. You can also call {@link ChatUIInstanceMessaging.stop} or
+   *   {@link ChatUIInstanceMessaging.failTurn}, or restart the conversation.
    *
    * @example Insert a complete message
    * ```ts
@@ -345,9 +345,9 @@ export interface ChatSDKInstanceMessaging {
    * outstanding messages, and clears the assistant session, so the next message starts a new one. A
    * conversation with a human agent is unchanged.
    *
-   * In a prebuilt chat, if the main window is open and {@link PublicConfigMessaging.skipWelcome}
+   * In a prebuilt chat, if the main window is open and {@link ChatUIMessagingConfig.skipWelcome}
    * is not set, the chat sends a new welcome request. The promise resolves after
-   * {@link PublicConfigMessaging.customSendMessage} finishes with that request. It sends no welcome
+   * {@link ChatUIMessagingConfig.customSendMessage} finishes with that request. It sends no welcome
    * request when {@link HomeScreenConfig.isOn} is set, or when the user has a conversation with a human
    * agent, now or earlier in the session.
    */
@@ -355,7 +355,7 @@ export interface ChatSDKInstanceMessaging {
 }
 
 /**
- * Options for {@link ChatInstanceMessaging.failTurn}.
+ * Options for {@link ChatUIInstanceMessaging.failTurn}.
  *
  * @category Messaging
  * @category SDK
@@ -369,7 +369,7 @@ export interface FailTurnOptions {
 
   /**
    * What `state.get().error` shows. Its `errorType` is always
-   * {@link OnErrorType.MESSAGE_COMMUNICATION}, and its `messageID` is the turn's request ID.
+   * {@link ErrorType.MESSAGE_COMMUNICATION}, and its `messageID` is the turn's request ID.
    */
   error?: {
     /** Shown as `state.get().error.message`. Defaults to a general message. */

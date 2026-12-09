@@ -18,13 +18,13 @@ import {
   BusEventPreSend,
   BusEventType,
   ButtonItemType,
-  ChatInstance,
+  ChatUIInstance,
   FeedbackInteractionType,
   GenericItem,
   MessageRequest,
   MessageResponse,
   MessageResponseTypes,
-  PublicConfig,
+  ChatUIConfig,
   ViewType,
 } from '../../../aiChatEntry';
 import {
@@ -92,7 +92,7 @@ function inFormWith(role: string, name: string, category: string): HTMLElement {
 }
 
 /** Mounts a chat with the test strings and opens the main window. */
-async function openChat(config: Partial<PublicConfig> = {}) {
+async function openChat(config: Partial<ChatUIConfig> = {}) {
   const mount = await contractChat({
     ...config,
     strings: STRINGS,
@@ -119,7 +119,7 @@ function feedbackItem(options: Record<string, unknown> = {}): GenericItem {
 
 /** Adds a response holding `item` and waits for the thumbs-up to show. */
 async function addFeedbackResponse(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   item: GenericItem
 ): Promise<void> {
   await act(() => instance.messaging.addMessage(responseOf('r1', [item])));
@@ -163,7 +163,7 @@ function summary(event: BusEventFeedback) {
   };
 }
 
-function storedResponse(instance: ChatInstance, id: string): MessageResponse {
+function storedResponse(instance: ChatUIInstance, id: string): MessageResponse {
   return instance
     .getState()
     .messages.find((message) => message.id === id) as MessageResponse;

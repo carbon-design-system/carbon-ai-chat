@@ -7,7 +7,7 @@
  *  @license
  */
 
-import type { ChatSDKConfig, ChatSDKHandlers } from '../index';
+import type { ChatSDKConfig, EventBusSubscriptions } from '../index';
 import type {
   ServiceDesk,
   ServiceDeskCallback,
@@ -79,7 +79,7 @@ describe('SDK service-desk action recovery', () => {
   it('returns a pre-start consumer failure without starting the desk and can retry after that handler is removed', async () => {
     const desk = integration();
     const failure = new Error('Consumer could not authorize this agent chat');
-    const handler: ChatSDKHandlers = {
+    const handler: EventBusSubscriptions = {
       type: BusEventType.HUMAN_AGENT_PRE_START_CHAT,
       handler: async () => {
         throw failure;
@@ -158,7 +158,7 @@ describe('SDK service-desk action recovery', () => {
         await sdk.serviceDesk.endConversation();
         expect(desk.starts).toBe(1);
         expect(desk.ends).toBe(1);
-        const hold: ChatSDKHandlers = {
+        const hold: EventBusSubscriptions = {
           type: BusEventType.HUMAN_AGENT_PRE_START_CHAT,
           handler: async () => {
             entered.resolve();

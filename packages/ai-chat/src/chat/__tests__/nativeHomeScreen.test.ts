@@ -19,8 +19,11 @@ import { NamespaceService } from '../../sdk/services/NamespaceService';
 import { createIntl } from '../../sdk/utils/i18n';
 import actions from '../../sdk/store/actions';
 import { ChatContainer } from '../../react/ChatContainer';
-import type { ChatInstance } from '../../types/instance/ChatInstance';
-import { OnErrorType, type OnErrorData } from '../../types/config/ErrorConfig';
+import type { ChatUIInstance } from '../../types/instance/ChatInstance';
+import {
+  ErrorType,
+  type ChatUIErrorData,
+} from '../../types/config/ErrorConfig';
 import { WriteableElementName } from '../../types/instance/WriteableElements';
 import {
   applyConfigChange,
@@ -236,10 +239,10 @@ describe('native home screen', () => {
   });
 
   it('delivers native errors through the mounted chat callback and its configured error panel once', async () => {
-    let instance: ChatInstance;
+    let instance: ChatUIInstance;
     const after = vi.fn();
-    const onError = vi.fn((error: OnErrorData) => {
-      if (error.errorType === OnErrorType.RENDER) {
+    const onError = vi.fn((error: ChatUIErrorData) => {
+      if (error.errorType === ErrorType.RENDER) {
         instance.updateCatastrophicErrorPanel({
           isOpen: true,
           title: 'Home screen unavailable',
@@ -283,7 +286,7 @@ describe('native home screen', () => {
     expect(errorOccurred).toHaveBeenCalledTimes(1);
     expect(onError).toHaveBeenCalledWith(
       expect.objectContaining({
-        errorType: OnErrorType.RENDER,
+        errorType: ErrorType.RENDER,
         catastrophicErrorType: true,
         otherData: expect.objectContaining({ error: failure }),
       })

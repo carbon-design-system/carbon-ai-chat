@@ -7,7 +7,11 @@
  *  @license
  */
 
-import type { ChatSDKConfig, ChatSDKHandle, ChatSDKHandlers } from '../index';
+import type {
+  ChatSDKConfig,
+  ChatSDKHandle,
+  EventBusSubscriptions,
+} from '../index';
 import { MessageState } from '../../types/config/MessagingConfig';
 import { UserType } from '../../types/messaging/Messages';
 import {
@@ -46,7 +50,7 @@ describe('SDK teardown ownership', () => {
     const first = await scope.create({ namespace });
     const seen: string[] = [];
     const selected: number[] = [];
-    const original: ChatSDKHandlers = {
+    const original: EventBusSubscriptions = {
       type: BusEventType.SEND,
       handler: () => {
         seen.push('original');
@@ -162,7 +166,7 @@ describe('SDK teardown ownership', () => {
         },
       });
       let unsubscribe = (): void => undefined;
-      const preEnd: ChatSDKHandlers = {
+      const preEnd: EventBusSubscriptions = {
         type: BusEventType.HUMAN_AGENT_PRE_END_CHAT,
         handler: (event: BusEventHumanAgentPreEndChat) => {
           events.push('pre-end');
@@ -171,7 +175,7 @@ describe('SDK teardown ownership', () => {
           event.preEndChatPayload = 'owned payload';
         },
       };
-      const ended: ChatSDKHandlers = {
+      const ended: EventBusSubscriptions = {
         type: BusEventType.HUMAN_AGENT_END_CHAT,
         handler: (event: BusEventHumanAgentEndChat) => {
           events.push('end');
@@ -288,7 +292,7 @@ describe('SDK teardown ownership', () => {
     expect(handle.state.get().humanAgent.isConnected).toBe(true);
     const sending = handle.messaging.send('owned request');
     void sending.catch((): void => undefined);
-    const preEnd: ChatSDKHandlers = {
+    const preEnd: EventBusSubscriptions = {
       type: BusEventType.HUMAN_AGENT_PRE_END_CHAT,
       handler: () => {
         preEndEntered.resolve();
@@ -349,7 +353,7 @@ describe('SDK teardown ownership', () => {
       expect(handle.state.get().humanAgent.isConnected).toBe(true);
       let calls = 0;
       const events: string[] = [];
-      const preEnd: ChatSDKHandlers = {
+      const preEnd: EventBusSubscriptions = {
         type: BusEventType.HUMAN_AGENT_PRE_END_CHAT,
         handler: async (event: BusEventHumanAgentPreEndChat) => {
           calls += 1;
@@ -360,7 +364,7 @@ describe('SDK teardown ownership', () => {
           }
         },
       };
-      const ended: ChatSDKHandlers = {
+      const ended: EventBusSubscriptions = {
         type: BusEventType.HUMAN_AGENT_END_CHAT,
         handler: () => {
           events.push('end');

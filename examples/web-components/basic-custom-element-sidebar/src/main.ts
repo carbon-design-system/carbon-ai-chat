@@ -42,8 +42,8 @@ import {
   type BusEvent,
   type BusEventViewChange,
   type BusEventViewPreChange,
-  type ChatInstance,
-  type PublicConfig,
+  type ChatUIInstance,
+  type ChatUIConfig,
 } from '@carbon/ai-chat';
 import { html, LitElement } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
@@ -57,7 +57,7 @@ import { customSendMessage } from './customSendMessage';
 const sleep = (milliseconds: number) =>
   new Promise((resolve) => setTimeout(resolve, milliseconds));
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     // Wire the local mock backend instead of a real assistant so the example
     // runs offline; see `./customSendMessage.ts`.
@@ -82,7 +82,7 @@ export class Demo extends LitElement {
   }
 
   @state()
-  accessor instance!: ChatInstance;
+  accessor instance!: ChatUIInstance;
 
   // `sideBarOpen` is the resting open/closed state; `sideBarClosing` is the
   // transient state while the slide-out animation plays.
@@ -97,7 +97,7 @@ export class Demo extends LitElement {
   @state()
   accessor clickInProgress: boolean = false;
 
-  onBeforeRender = (instance: ChatInstance) => {
+  onBeforeRender = (instance: ChatUIInstance) => {
     // Cache the instance so the header button can drive changeView later.
     this.instance = instance;
 

@@ -16,16 +16,16 @@
  * Stop tests reject late summary and answer updates, then finish a fresh run.
  */
 
-import { PageObjectId } from '@carbon/ai-chat/server';
+import { PageObjectID } from '@carbon/ai-chat/server';
 import { expect, openExample, test, waitForChatReady } from '../helpers';
 
 test.beforeEach(async ({ page }) => {
   await openExample(page);
-  await waitForChatReady(page, PageObjectId.INPUT);
+  await waitForChatReady(page, PageObjectID.INPUT);
 });
 
 test('mounts with a usable chat surface', async ({ page }) => {
-  await expect(page.getByTestId(PageObjectId.INPUT)).toBeEditable();
+  await expect(page.getByTestId(PageObjectID.INPUT)).toBeEditable();
 });
 
 for (const phase of ['reasoning', 'answer']) {
@@ -40,7 +40,7 @@ for (const phase of ['reasoning', 'answer']) {
         exact: true,
       })
       .click();
-    const panel = page.getByTestId(PageObjectId.MAIN_PANEL);
+    const panel = page.getByTestId(PageObjectID.MAIN_PANEL);
     const stop = page.getByRole('button', {
       name: 'Stop response',
       exact: true,
@@ -107,7 +107,7 @@ for (const phase of ['reasoning', 'answer']) {
       await expect(oldMessage.locator('.reasoning-summary')).toHaveCount(0);
     }
     await expect(stop).toHaveCount(0);
-    await page.getByTestId(PageObjectId.INPUT).fill('Run again');
+    await page.getByTestId(PageObjectID.INPUT).fill('Run again');
     await page
       .getByRole('button', { name: 'Send message', exact: true })
       .click();
@@ -119,7 +119,7 @@ for (const phase of ['reasoning', 'answer']) {
       })
     ).toBeVisible({ timeout: 45_000 });
     await expect(stop).toHaveCount(0);
-    await expect(page.getByTestId(PageObjectId.INPUT)).toBeEditable();
+    await expect(page.getByTestId(PageObjectID.INPUT)).toBeEditable();
     expect(await oldMessage.ariaSnapshot()).toBe(stopped);
     expect(await readSources()).toEqual(stoppedSources);
   });
@@ -134,7 +134,7 @@ test('retains one custom summary per completed reasoning step', async ({
     .click();
   await expect(
     page
-      .getByTestId(PageObjectId.MAIN_PANEL)
+      .getByTestId(PageObjectID.MAIN_PANEL)
       .getByText('then appended a user_defined summary card.', { exact: false })
   ).toBeVisible({ timeout: 45000 });
   await expect(page.getByRole('button', { name: /stop/i })).toHaveCount(0);

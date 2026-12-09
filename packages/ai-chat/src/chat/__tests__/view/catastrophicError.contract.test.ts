@@ -18,9 +18,9 @@ import { act, waitFor } from '@testing-library/react';
 import {
   BusEventType,
   CatastrophicErrorPanelState,
-  ChatInstance,
-  PageObjectId,
-  PublicConfig,
+  ChatUIInstance,
+  PageObjectID,
+  ChatUIConfig,
   ViewType,
 } from '../../../aiChatEntry';
 import {
@@ -64,8 +64,8 @@ const retryCount = () => allByRole('button', STRINGS.buttons_retry).length;
 
 /** Mounts a chat with the test strings, and opens the main window. */
 async function openChat(
-  config: Partial<PublicConfig> = {}
-): Promise<ChatInstance> {
+  config: Partial<ChatUIConfig> = {}
+): Promise<ChatUIInstance> {
   const { instance } = await contractChat({
     ...config,
     strings: STRINGS,
@@ -77,7 +77,7 @@ async function openChat(
 
 /** Calls `updateCatastrophicErrorPanel` the way a host would. */
 async function update(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   panelState: CatastrophicErrorPanelState
 ): Promise<void> {
   await act(async () => {
@@ -109,7 +109,7 @@ describe('updateCatastrophicErrorPanel', () => {
     await update(instance, { isOpen: true });
     await waitFor(() => expect(panelCount()).toBe(1));
     expect(
-      isShownWithin(panel(), getByTestId(PageObjectId.CATASTROPHIC_PANEL))
+      isShownWithin(panel(), getByTestId(PageObjectID.CATASTROPHIC_PANEL))
     ).toBe(true);
   });
 

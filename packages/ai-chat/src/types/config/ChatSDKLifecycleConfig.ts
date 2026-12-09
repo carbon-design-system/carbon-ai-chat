@@ -8,7 +8,7 @@
  */
 
 /**
- * How long a conversation outlives the code that started it. {@link LifecycleConfig} extends it
+ * How long a conversation outlives the code that started it. {@link ChatUILifecycleConfig} extends it
  * with the prebuilt chat's settings.
  *
  * A `createChatSDK` function that starts a conversation with no interface arrives with the
@@ -17,7 +17,7 @@
  *
  * @category SDK
  */
-export interface ChatSDKLifecycleConfig {
+export interface LifecycleConfig {
   /**
    * How long a released chat stays alive, in milliseconds, so the next chat on its namespace can
    * pick up the running conversation. When the window runs out, the chat shuts down. Defaults to
@@ -25,7 +25,7 @@ export interface ChatSDKLifecycleConfig {
    * a slow route loads.
    *
    * It's read when the chat is released, so a config change before then counts. In the prebuilt
-   * chat it applies only with {@link LifecycleConfig.reuseInstance} on.
+   * chat it applies only with {@link ChatUILifecycleConfig.reuseInstance} on.
    */
   releaseGraceMs?: number;
 }

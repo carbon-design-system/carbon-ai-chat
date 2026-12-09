@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { ChatInstance } from '../../../types/instance/ChatInstance';
+import { ChatUIInstance } from '../../../types/instance/ChatInstance';
 import { act, fireEvent, waitFor } from '@testing-library/react';
 import {
   createBaseConfig,
@@ -37,7 +37,10 @@ function request(id: string, userProfile?: RequestUserProfile): MessageRequest {
   };
 }
 
-async function insertRequest(instance: ChatInstance, message: MessageRequest) {
+async function insertRequest(
+  instance: ChatUIInstance,
+  message: MessageRequest
+) {
   await instance.messaging.insertHistory([
     { message, time: '2024-01-01T12:00:00.000Z' },
   ]);

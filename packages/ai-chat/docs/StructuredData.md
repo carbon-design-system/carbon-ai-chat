@@ -6,10 +6,10 @@ title: Structured data
 
 A user's message sometimes carries more than text — a form selection, a rating, or an uploaded file. {@link StructuredData | Structured data} is a typed payload that travels with the user's input, so your agent gets that extra context.
 
-Structured data is request-side only: it travels on {@link MessageInput.structured_data | input.structured_data} in the {@link MessageRequest | request} your {@link PublicConfigMessaging.customSendMessage | customSendMessage} function receives, and it's never part of a {@link MessageResponse | response}. Two sources fill it, and both merge into one payload:
+Structured data is request-side only: it travels on {@link MessageInput.structured_data | input.structured_data} in the {@link MessageRequest | request} your {@link ChatUIMessagingConfig.customSendMessage | customSendMessage} function receives, and it's never part of a {@link MessageResponse | response}. Two sources fill it, and both merge into one payload:
 
-- **The host sets it** — push fields into the pending input with {@link ChatInstanceInput.updateStructuredData | updateStructuredData}.
-- **File uploads contribute it** — when {@link PublicConfig.upload | upload} is on, each file's {@link UploadConfig.onFileUpload | onFileUpload} handler returns a fragment that merges in.
+- **The host sets it** — push fields into the pending input with {@link ChatUIInstanceInput.updateStructuredData | updateStructuredData}.
+- **File uploads contribute it** — when {@link ChatUIConfig.upload | upload} is on, each file's {@link ChatUIUploadConfig.onFileUpload | onFileUpload} handler returns a fragment that merges in.
 
 ## The shape
 
@@ -25,13 +25,13 @@ const data: StructuredData = {
 };
 ```
 
-Each field's `value` is carried as `unknown` — the chat never inspects it, so put whatever your backend needs there and narrow it yourself in {@link PublicConfigMessaging.customSendMessage}.
+Each field's `value` is carried as `unknown` — the chat never inspects it, so put whatever your backend needs there and narrow it yourself in {@link ChatUIMessagingConfig.customSendMessage}.
 
 `type` is optional, and only three values mean anything to the chat: `file` (see [File uploads](#file-uploads) below), and `mention` / `command` (produced by the {@link InputConfig.mention} and {@link InputConfig.command} input nodes). You may set `type` to any other string to tag a field for your own code, but the chat treats it as an opaque pass-through hint.
 
 ## Setting structured data from the host
 
-Call {@link ChatInstanceInput.updateStructuredData | updateStructuredData} with an updater that receives the current pending data (or `undefined`) and returns the next value — return `undefined` to clear it. Whatever is pending merges into the next message the user sends.
+Call {@link ChatUIInstanceInput.updateStructuredData | updateStructuredData} with an updater that receives the current pending data (or `undefined`) and returns the next value — return `undefined` to clear it. Whatever is pending merges into the next message the user sends.
 
 ```typescript
 // Add a field, preserving anything already pending.
@@ -45,7 +45,7 @@ Host data and upload contributions stay separate: uploads merge on top of what y
 
 ## Reading it on your server
 
-Inside {@link PublicConfigMessaging.customSendMessage | customSendMessage}, read the payload off the request. It clears after each send, so the next message starts clean.
+Inside {@link ChatUIMessagingConfig.customSendMessage | customSendMessage}, read the payload off the request. It clears after each send, so the next message starts clean.
 
 Because `value` is `unknown`, narrow it before you use it:
 
@@ -68,10 +68,10 @@ async function customSendMessage(request, requestOptions, instance) {
 
 A file upload is one kind of structured data: an uploaded file becomes a `file`-typed {@link StructuredField | field} that you read on the server exactly like any other field.
 
-Enable it with {@link PublicConfig.upload | upload}. Set `isOn: true`, provide an `onFileUpload` handler, and optionally constrain attachments with `accept`, `maxFileSizeBytes`, and `maxFiles` (see {@link UploadConfig} for the full list):
+Enable it with {@link ChatUIConfig.upload | upload}. Set `isOn: true`, provide an `onFileUpload` handler, and optionally constrain attachments with `accept`, `maxFileSizeBytes`, and `maxFiles` (see {@link ChatUIUploadConfig} for the full list):
 
 ```typescript
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: { customSendMessage },
   upload: {
     isOn: true,
@@ -81,7 +81,7 @@ const config: PublicConfig = {
 };
 ```
 
-{@link UploadConfig.onFileUpload | onFileUpload} runs once per file, the moment it's selected. It receives the `File` and an `AbortSignal` and returns a `Promise<StructuredData>` — typically you upload to your backend and return a reference to the stored file:
+{@link ChatUIUploadConfig.onFileUpload | onFileUpload} runs once per file, the moment it's selected. It receives the `File` and an `AbortSignal` and returns a `Promise<StructuredData>` — typically you upload to your backend and return a reference to the stored file:
 
 ```typescript
 async function handleFileUpload(
@@ -111,7 +111,7 @@ async function handleFileUpload(
 }
 ```
 
-Honor the `abortSignal`; it fires when the user removes a pending upload, when the conversation restarts or clears or its session is destroyed, or with reason {@link CancellationReason.CHAT_REMOVED} when the chat is removed from the page. Throw or reject to mark the file errored in the UI. While an upload is in flight, the Send button is disabled — watch this with {@link PublicInputState.hasInFlightUploads | hasInFlightUploads}.
+Honor the `abortSignal`; it fires when the user removes a pending upload, when the conversation restarts or clears or its session is destroyed, or with reason {@link CancellationReason.CHAT_REMOVED} when the chat is removed from the page. Throw or reject to mark the file errored in the UI. While an upload is in flight, the Send button is disabled — watch this with {@link InputState.hasInFlightUploads | hasInFlightUploads}.
 
 A `file` field's value is a {@link FileFieldValue | file value}, one of two types. A {@link ExternalFileReference | reference} (`type: "reference"`) points to a file you uploaded yourself — the common case shown above. An {@link InlineFile | inline file} (`type: "inline"`) carries the raw `File` through to `customSendMessage` for you to upload there.
 
@@ -133,7 +133,7 @@ A {@link ExternalFileReference | reference} renders from its metadata alone and 
 
 A `file` field whose value is neither shape is skipped, and the rest of the message still renders.
 
-> **Note**: A raw `File` cannot be serialized into a {@link HistoryItem}, so an inline file restored from history has no name left to show and its chip falls back to a generic label. Return an {@link ExternalFileReference | reference} from {@link UploadConfig.onFileUpload | onFileUpload} if you persist conversations. See [Conversation history](./CustomHistory.md).
+> **Note**: A raw `File` cannot be serialized into a {@link HistoryItem}, so an inline file restored from history has no name left to show and its chip falls back to a generic label. Return an {@link ExternalFileReference | reference} from {@link ChatUIUploadConfig.onFileUpload | onFileUpload} if you persist conversations. See [Conversation history](./CustomHistory.md).
 
 ## Related
 

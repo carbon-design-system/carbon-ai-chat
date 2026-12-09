@@ -7,9 +7,9 @@
  *  @license
  */
 
-import type { ChatSDKConfig, ErrorData, ChatSDKInstance } from '../index';
+import type { ChatSDKConfig, ErrorData, ChatInstance } from '../index';
 import { MessageState } from '../../types/config/MessagingConfig';
-import { OnErrorType } from '../../types/config/ErrorConfig';
+import { ErrorType } from '../../types/config/ErrorConfig';
 import type {
   ServiceDesk,
   ServiceDeskCallback,
@@ -36,7 +36,7 @@ function integration(
   const checks: MessageResponse[] = [];
   const starts: { message: MessageResponse; options: StartChatOptions }[] = [];
   let callback: ServiceDeskCallback;
-  let instance: ChatSDKInstance;
+  let instance: ChatInstance;
   let ends = 0;
   const factory: NonNullable<ChatSDKConfig['serviceDeskFactory']> = async (
     parameters
@@ -468,7 +468,7 @@ describe('SDK agent collaboration', () => {
           () => connectResponse('missing', { note: 'Edited' })
         );
         expect(errors).toHaveLength(1);
-        expect(errors[0].errorType).toBe(OnErrorType.INTEGRATION_ERROR);
+        expect(errors[0].errorType).toBe(ErrorType.INTEGRATION_ERROR);
         expect(
           sdk.state
             .get()

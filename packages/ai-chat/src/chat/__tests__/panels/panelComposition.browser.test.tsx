@@ -12,7 +12,7 @@ import { act, render, waitFor } from '@testing-library/react';
 import { page, userEvent } from 'vitest/browser';
 
 import { BusEventType } from '../../../types/events/eventBusTypes';
-import type { ChatInstance } from '../../../types/instance/ChatInstance';
+import type { ChatUIInstance } from '../../../types/instance/ChatInstance';
 import {
   ButtonItemType,
   MessageResponseTypes,
@@ -103,7 +103,7 @@ interface PanelEventSnapshot {
  * The default panel's options. No public state shows them, and the demo test
  * checked they reset to the defaults after each close.
  */
-function customPanelOptions(instance: ChatInstance) {
+function customPanelOptions(instance: ChatUIInstance) {
   return chatStore(instance.serviceManager).getState().view.customPanelState
     .options;
 }
@@ -131,7 +131,7 @@ async function pressEnterOn(element: HTMLElement) {
 }
 
 function recordPanelEvents(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   host: HTMLElement,
   content: () => string
 ) {
@@ -701,7 +701,7 @@ describe('native panel composition', () => {
         </button>
       );
     }
-    let instance: ChatInstance;
+    let instance: ChatUIInstance;
     const after = vi.fn();
     const tree = (theme: string) => (
       <ThemeContext.Provider value={theme}>

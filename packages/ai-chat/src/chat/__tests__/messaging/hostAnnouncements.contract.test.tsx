@@ -13,7 +13,7 @@ import {
   MessageState,
   ViewType,
   type ChatContainerProps,
-  type ChatInstance,
+  type ChatUIInstance,
   type GenericItem,
   type HistoryItem,
 } from '../../../aiChatEntry';
@@ -180,7 +180,7 @@ let barriers = 0;
  * queued before it goes out in or before the same write.
  */
 async function deliverBarrier(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   log: DeliveryLog,
   text: string
 ): Promise<void> {

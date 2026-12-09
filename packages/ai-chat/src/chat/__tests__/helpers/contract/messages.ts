@@ -15,7 +15,7 @@
 import { act } from '@testing-library/react';
 
 import {
-  ChatInstanceMessaging,
+  ChatUIInstanceMessaging,
   CompleteItemChunk,
   FinalResponseChunk,
   GenericItem,
@@ -121,7 +121,7 @@ export function finalChunk(
 
 /** Adds a stream chunk inside `act` and waits for it to settle. */
 export async function addChunk(
-  chat: { messaging: ChatInstanceMessaging },
+  chat: { messaging: ChatUIInstanceMessaging },
   chunk: StreamChunk
 ): Promise<void> {
   await act(async () => {
@@ -131,7 +131,7 @@ export async function addChunk(
 
 /** Upserts `text` as the whole of message `id`, inside `act`. */
 export function upsertText(
-  chat: { messaging: ChatInstanceMessaging },
+  chat: { messaging: ChatUIInstanceMessaging },
   id: string,
   state: MessageState,
   text: string

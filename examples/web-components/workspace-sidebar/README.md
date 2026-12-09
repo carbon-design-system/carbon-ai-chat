@@ -25,7 +25,7 @@ Workspace feature wrapped in a right-hand sliding sidebar — built on the shipp
 | `messaging.customSendMessage` | property | Mock backend. |
 | `layout.corners` | property | Sets `CornersType.SQUARE`. |
 | `openChatByDefault` | property | Opens the chat on load. |
-| `onBeforeRender` | property | Captures the `ChatInstance` and subscribes to events. |
+| `onBeforeRender` | property | Captures the `ChatUIInstance` and subscribes to events. |
 | `instance.on` | method | Subscribes to state, workspace, and view events. |
 | `renderUserDefinedResponse` | property | Renders the outstanding-orders card via a host callback. |
 | `instance.getState` | method | Reads initial `activeResponseId`. |
@@ -45,8 +45,8 @@ Workspace feature wrapped in a right-hand sliding sidebar — built on the shipp
 | `iconLoader` | function | Renders the `AiLaunch20` Carbon icon on the header button. |
 | `RenderUserDefinedState` | type | State passed to the `renderUserDefinedResponse` callback. |
 | `UserDefinedItem` | type | Shape of user-defined message items. |
-| `ChatInstance` | type | Type of the instance handle. |
-| `PublicConfig` | type | Types the chat configuration object. |
+| `ChatUIInstance` | type | Type of the instance handle. |
+| `ChatUIConfig` | type | Types the chat configuration object. |
 | `@carbon/ai-chat/css/chat-sidebar-layout.css` | stylesheet | Provides the `cds-aichat-sidebar*` layout classes. |
 
 ## Run it

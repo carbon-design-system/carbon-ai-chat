@@ -12,8 +12,8 @@ import { act, waitFor } from '@testing-library/react';
 
 import {
   BusEventType,
-  ChatInstance,
-  PublicConfig,
+  ChatUIInstance,
+  ChatUIConfig,
   ViewType,
 } from '../../../aiChatEntry';
 import {
@@ -66,7 +66,7 @@ function hostKit(): HostKit {
 async function mountHost(
   host: HostName,
   kit: HostKit
-): Promise<{ instance: ChatInstance; unmount: () => void }> {
+): Promise<{ instance: ChatUIInstance; unmount: () => void }> {
   const config = {
     onBeforeRender: kit.onBeforeRender,
     onAfterRender: kit.onAfterRender,
@@ -193,7 +193,7 @@ describe.each(ELEMENT_TAGS)('removing and adding back the same %s', (tag) => {
     await waitFor(() => expect(kit.onAfterRender).toHaveBeenCalledTimes(2));
     expect(kit.onBeforeRender).toHaveBeenCalledTimes(2);
     await waitFor(() => expect(kit.readyCount()).toBe(2));
-    const current: ChatInstance = kit.onBeforeRender.mock.calls[1][0];
+    const current: ChatUIInstance = kit.onBeforeRender.mock.calls[1][0];
     expect(current.getState().viewState).toEqual({
       launcher: false,
       mainWindow: true,
@@ -306,8 +306,8 @@ async function mountReusing(
   host: ReuseHost,
   namespace: string,
   kit: HostKit,
-  lifecycle: PublicConfig['lifecycle'] = {}
-): Promise<{ instance: ChatInstance; unmount: () => void }> {
+  lifecycle: ChatUIConfig['lifecycle'] = {}
+): Promise<{ instance: ChatUIInstance; unmount: () => void }> {
   const config = {
     namespace,
     openChatByDefault: true,

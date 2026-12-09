@@ -14,7 +14,7 @@ children:
 
 Connect the Carbon AI Chat to your own server. It supports streaming results, non-streaming results, or a mix of both. You can take on two responsibilities:
 
-1. **Exchanging messages** — receive a {@link MessageRequest | message request} when a user sends a message, and deliver a {@link MessageResponse | message response} back. This page shows how to wire that up with {@link PublicConfigMessaging.customSendMessage | customSendMessage}.
+1. **Exchanging messages** — receive a {@link MessageRequest | message request} when a user sends a message, and deliver a {@link MessageResponse | message response} back. This page shows how to wire that up with {@link ChatUIMessagingConfig.customSendMessage | customSendMessage}.
 2. **Persisting history** — restore past conversations when the chat reopens. See [Conversation history](./CustomHistory.md).
 
 Where you go next depends on what you build:
@@ -29,7 +29,7 @@ Where you go next depends on what you build:
 
 ## Connecting your server
 
-You pass your custom messaging configuration as part of the {@link PublicConfig | config}. You must provide a {@link PublicConfigMessaging.customSendMessage | customSendMessage} function, which the chat calls whenever the user sends a message. It also runs when you call {@link ChatInstanceMessaging.send | messaging.send}.
+You pass your custom messaging configuration as part of the {@link ChatUIConfig | config}. You must provide a {@link ChatUIMessagingConfig.customSendMessage | customSendMessage} function, which the chat calls whenever the user sends a message. It also runs when you call {@link ChatUIInstanceMessaging.send | messaging.send}.
 
 For more information, see [the examples page](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/react/basic-float/src/customSendMessage.ts).
 
@@ -37,22 +37,22 @@ The chat passes this function three parameters:
 
 1. {@link MessageRequest}: the message being sent.
 2. {@link CustomSendMessageOptions}: options for that message, including an abort signal to cancel the request.
-3. {@link ChatInstance}: the Carbon AI Chat `instance` object.
+3. {@link ChatUIInstance}: the Carbon AI Chat `instance` object.
 
 The function can return nothing, or it can return a promise. If you return a promise, the chat does this:
 
 1. Set up a message queue, passing the next message to your function only after the current one completes.
 2. Show a loading indicator if the message takes a while to return (or to return its first chunk if streaming).
-3. Throw a visible error and pass an abort signal if the wait exceeds the `messaging.messageTimeoutSecs` timeout, which you set in your {@link PublicConfig} with {@link PublicConfigMessaging.messageTimeoutSecs | messageTimeoutSecs}. The default is 150 seconds. This timeout is deprecated, and 2.0.0 removes it. See [Time the request yourself](#time-the-request-yourself).
+3. Throw a visible error and pass an abort signal if the wait exceeds the `messaging.messageTimeoutSecs` timeout, which you set in your {@link ChatUIConfig} with {@link ChatUIMessagingConfig.messageTimeoutSecs | messageTimeoutSecs}. The default is 150 seconds. This timeout is deprecated, and 2.0.0 removes it. See [Time the request yourself](#time-the-request-yourself).
 
 If you do not return a promise, the chat does not queue your messages, and it skips the loading indicator when no first chunk comes back.
 
 ## Delivering responses
 
-When you have a response, or part of one, push it to the screen through {@link ChatInstanceMessaging | messaging}. You have two flows:
+When you have a response, or part of one, push it to the screen through {@link ChatUIInstanceMessaging | messaging}. You have two flows:
 
-- **Recommended flow:** {@link ChatInstanceMessaging.upsertMessage | upsertMessage} inserts or updates a message by ID through an updater function. One method covers streaming, regenerate, post-stream fixes, and optimistic updates. Use it for new work, especially more complex UI. See [Adding messages](./UpsertMessage.md).
-- **Legacy flow:** {@link ChatInstanceMessaging.addMessage | addMessage} for one-shot, non-streaming inserts, and {@link ChatInstanceMessaging.addMessageChunk | addMessageChunk} for chunked streaming. Both are fully supported and not deprecated, and there are no plans to remove them. See [Adding messages (legacy)](./AddMessageChunk.md).
+- **Recommended flow:** {@link ChatUIInstanceMessaging.upsertMessage | upsertMessage} inserts or updates a message by ID through an updater function. One method covers streaming, regenerate, post-stream fixes, and optimistic updates. Use it for new work, especially more complex UI. See [Adding messages](./UpsertMessage.md).
+- **Legacy flow:** {@link ChatUIInstanceMessaging.addMessage | addMessage} for one-shot, non-streaming inserts, and {@link ChatUIInstanceMessaging.addMessageChunk | addMessageChunk} for chunked streaming. Both are fully supported and not deprecated, and there are no plans to remove them. See [Adding messages (legacy)](./AddMessageChunk.md).
 
 Nothing stops you from mixing the two flows, but it isn't recommended or fully tested.
 
@@ -60,12 +60,12 @@ For the data shape in either flow, see [Message format](./MessageFormat.md).
 
 ## Ignore replies from before a restart
 
-Set {@link MessageResponse.request_id | request_id} to the outgoing request's {@link MessageRequest.id | id} on every reply or update. Use the request passed to {@link PublicConfigMessaging.customSendMessage | customSendMessage}. The chat then drops replies to requests from before a restart or clear, even if their first response arrives late. You can keep using the same saved chat instance.
+Set {@link MessageResponse.request_id | request_id} to the outgoing request's {@link MessageRequest.id | id} on every reply or update. Use the request passed to {@link ChatUIMessagingConfig.customSendMessage | customSendMessage}. The chat then drops replies to requests from before a restart or clear, even if their first response arrives late. You can keep using the same saved chat instance.
 
 ```typescript
-import type { MessageResponse, PublicConfig } from '@carbon/ai-chat';
+import type { MessageResponse, ChatUIConfig } from '@carbon/ai-chat';
 
-export const config: PublicConfig = {
+export const config: ChatUIConfig = {
   messaging: {
     customSendMessage: async (request, options, instance) => {
       const result = await fetch('/api/chat', {
@@ -97,14 +97,14 @@ Omitted or unknown request IDs keep the prior behavior; they do not provide this
 
 ## Time the request yourself
 
-> **Deprecated:** {@link PublicConfigMessaging.messageTimeoutSecs | messageTimeoutSecs} and {@link CancellationReason.TIMEOUT} are deprecated, and 2.0.0 removes them. On 1.x they work as before: by default, the chat cancels a send that gets no reply in 150 seconds. In 2.0.0 the chat runs no timer on a request.
+> **Deprecated:** {@link ChatUIMessagingConfig.messageTimeoutSecs | messageTimeoutSecs} and {@link CancellationReason.TIMEOUT} are deprecated, and 2.0.0 removes them. On 1.x they work as before: by default, the chat cancels a send that gets no reply in 150 seconds. In 2.0.0 the chat runs no timer on a request.
 
 To switch now, set `messageTimeoutSecs` to `0` and time the request in `customSendMessage`. Combine the chat's abort signal with your own timeout, and pass both to `fetch`. A timeout rejects your promise, and the turn fails.
 
 ```typescript
-import type { MessageResponse, PublicConfig } from '@carbon/ai-chat';
+import type { MessageResponse, ChatUIConfig } from '@carbon/ai-chat';
 
-export const config: PublicConfig = {
+export const config: ChatUIConfig = {
   messaging: {
     messageTimeoutSecs: 0, // Turns off the chat's own timer on 1.x.
     customSendMessage: async (request, options, instance) => {
@@ -137,13 +137,13 @@ While content streams, users can stop the stream in two ways:
 1. Clicking the "stop streaming" button in the input field
 2. Restarting or clearing the conversation
 
-Both actions cancel the request. Cancellation works the same across flows: the same abort signal works whether you deliver responses with {@link ChatInstanceMessaging.addMessageChunk | addMessageChunk} or {@link ChatInstanceMessaging.upsertMessage | upsertMessage}. Only the way you deliver the final state differs.
+Both actions cancel the request. Cancellation works the same across flows: the same abort signal works whether you deliver responses with {@link ChatUIInstanceMessaging.addMessageChunk | addMessageChunk} or {@link ChatUIInstanceMessaging.upsertMessage | upsertMessage}. Only the way you deliver the final state differs.
 
 ### 1. Mark your stream as cancellable
 
 Set `cancellable: true` in the {@link ItemStreamingMetadata | streaming metadata} of the items you stream to show the "stop streaming" button.
 
-With {@link ChatInstanceMessaging.addMessageChunk | addMessageChunk}, set it on the partial item chunk as a {@link StreamChunk | stream chunk}:
+With {@link ChatUIInstanceMessaging.addMessageChunk | addMessageChunk}, set it on the partial item chunk as a {@link StreamChunk | stream chunk}:
 
 ```typescript
 const chunk: StreamChunk = {
@@ -161,11 +161,11 @@ const chunk: StreamChunk = {
 };
 ```
 
-With {@link ChatInstanceMessaging.upsertMessage | upsertMessage}, set it on the item in the message your updater returns while the message is in the {@link MessageState.STREAMING | streaming} state.
+With {@link ChatUIInstanceMessaging.upsertMessage | upsertMessage}, set it on the item in the message your updater returns while the message is in the {@link MessageState.STREAMING | streaming} state.
 
 #### Disable stop during one step
 
-Send `cancellable: false` before a step that must finish, such as saving a batch of records. The button stays visible but disabled. Send `true` after that step to enable it again. This also works when {@link PublicConfigMessaging.showStopButtonImmediately | showStopButtonImmediately} showed the button before the first update. If the button is hidden, `false` leaves it hidden.
+Send `cancellable: false` before a step that must finish, such as saving a batch of records. The button stays visible but disabled. Send `true` after that step to enable it again. This also works when {@link ChatUIMessagingConfig.showStopButtonImmediately | showStopButtonImmediately} showed the button before the first update. If the button is hidden, `false` leaves it hidden.
 
 - With upserts, any explicit `false` in the snapshot wins over `true` on another item.
 - With chunks, the latest explicit value on a partial item applies to that response.
@@ -176,10 +176,10 @@ Send `cancellable: false` before a step that must finish, such as saving a batch
 For a response already streaming through upserts, wrap the step like this. Pass the request's abort signal and keep each item's streaming ID.
 
 ```typescript
-import { ChatInstance, MessageState } from '@carbon/ai-chat';
+import { ChatUIInstance, MessageState } from '@carbon/ai-chat';
 
 async function protectStep(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   responseID: string,
   signal: AbortSignal,
   saveRecords: () => Promise<void>
@@ -243,7 +243,7 @@ import { CancellationReason } from '@carbon/ai-chat';
 async function customSendMessage(
   request: MessageRequest,
   requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   let isCanceled = false;
 
@@ -326,7 +326,7 @@ await instance.messaging.addMessageChunk({
 
 #### With upsertMessage
 
-Call {@link ChatInstanceMessaging.upsertMessage | upsertMessage} with {@link MessageState.COMPLETE | the complete state}, which moves the message out of streaming and hides the "stop streaming" button. To show "Response stopped" below the response, set `streaming_metadata.stream_stopped: true` on its last item. The chat shows the line below every item that carries the flag. The flag needs the item's streaming `id`, so an item without streaming metadata can't carry it:
+Call {@link ChatUIInstanceMessaging.upsertMessage | upsertMessage} with {@link MessageState.COMPLETE | the complete state}, which moves the message out of streaming and hides the "stop streaming" button. To show "Response stopped" below the response, set `streaming_metadata.stream_stopped: true` on its last item. The chat shows the line below every item that carries the flag. The flag needs the item's streaming `id`, so an item without streaming metadata can't carry it:
 
 ```typescript
 await instance.messaging.upsertMessage(
@@ -359,7 +359,7 @@ await instance.messaging.upsertMessage(
 - Clicking the button fires the abort signal (with reason {@link CancellationReason.STOP_STREAMING}), but it does not stop your streaming on its own.
 - Listen for the abort signal and stop your streaming logic. After the stop button, deliver the final state. After restart or clear, skip it.
 - The abort signal also fires on conversation restarts and clears ({@link CancellationReason.CONVERSATION_RESTARTED}), on timeouts ({@link CancellationReason.TIMEOUT}), and when the chat is removed from the page ({@link CancellationReason.CHAT_REMOVED}).
-- With {@link ChatInstanceMessaging.addMessageChunk | addMessageChunk}, the button stays visible but disabled until a {@link FinalResponseChunk | final response chunk} arrives. With {@link ChatInstanceMessaging.upsertMessage | upsertMessage}, it hides when the message reaches {@link MessageState.COMPLETE | complete} (or {@link MessageState.ERROR | error}).
+- With {@link ChatUIInstanceMessaging.addMessageChunk | addMessageChunk}, the button stays visible but disabled until a {@link FinalResponseChunk | final response chunk} arrives. With {@link ChatUIInstanceMessaging.upsertMessage | upsertMessage}, it hides when the message reaches {@link MessageState.COMPLETE | complete} (or {@link MessageState.ERROR | error}).
 - If a {@link CancellationReason.TIMEOUT | timeout} cancels the message, the UI marks it as errored. The timeout is deprecated; see [Time the request yourself](#time-the-request-yourself).
 
 ### Show the button for work outside a request
@@ -397,17 +397,17 @@ const input = useMemo(
 
 ## Welcome messages
 
-By default, if the homescreen is disabled, the chat sends a {@link MessageRequest | message request} the first time a user opens it, with `input.text` set to a blank string and `history.is_welcome_request` set to true. This lets you inject a hard-coded greeting. To skip it, set {@link PublicConfigMessaging.skipWelcome | skipWelcome} to `true`.
+By default, if the homescreen is disabled, the chat sends a {@link MessageRequest | message request} the first time a user opens it, with `input.text` set to a blank string and `history.is_welcome_request` set to true. This lets you inject a hard-coded greeting. To skip it, set {@link ChatUIMessagingConfig.skipWelcome | skipWelcome} to `true`.
 
-To send your own welcome message, set {@link PublicConfigMessaging.skipWelcome | skipWelcome} to `true` and deliver the greeting yourself. For example, you might vary the text by user and respond in kind. Call {@link ChatInstanceMessaging.upsertMessage | upsertMessage} with `MessageState.COMPLETE`, which also lets you update the greeting later. If you use the legacy flow, call {@link ChatInstanceMessaging.addMessage | addMessage} instead.
+To send your own welcome message, set {@link ChatUIMessagingConfig.skipWelcome | skipWelcome} to `true` and deliver the greeting yourself. For example, you might vary the text by user and respond in kind. Call {@link ChatUIInstanceMessaging.upsertMessage | upsertMessage} with `MessageState.COMPLETE`, which also lets you update the greeting later. If you use the legacy flow, call {@link ChatUIInstanceMessaging.addMessage | addMessage} instead.
 
 ## Message loading indicators
 
-By default, the chat shows a loading indicator if no chunk or message arrives before your {@link PublicConfigMessaging.messageLoadingIndicatorTimeoutSecs | loading-indicator timeout} expires. The default is 4 seconds. To turn off this auto-show, set {@link PublicConfigMessaging.messageLoadingIndicatorTimeoutSecs | that timeout} to 0.
+By default, the chat shows a loading indicator if no chunk or message arrives before your {@link ChatUIMessagingConfig.messageLoadingIndicatorTimeoutSecs | loading-indicator timeout} expires. The default is 4 seconds. To turn off this auto-show, set {@link ChatUIMessagingConfig.messageLoadingIndicatorTimeoutSecs | that timeout} to 0.
 
-> **Deprecated:** {@link PublicConfigMessaging.messageLoadingIndicatorTimeoutSecs | messageLoadingIndicatorTimeoutSecs} is deprecated, and 2.0.0 removes it. On 1.x it works as before. In 2.0.0 the chat no longer shows the loading indicator on its own.
+> **Deprecated:** {@link ChatUIMessagingConfig.messageLoadingIndicatorTimeoutSecs | messageLoadingIndicatorTimeoutSecs} is deprecated, and 2.0.0 removes it. On 1.x it works as before. In 2.0.0 the chat no longer shows the loading indicator on its own.
 
-To drive the indicator yourself, set the timeout to 0. Then call {@link ChatInstance.updateIsMessageLoadingCounter | updateIsMessageLoadingCounter} with `"increase"` when your work starts and `"decrease"` when it ends. Do the same if your message streams slowly, has many thinking steps, or makes long-running API calls. If you show your own loading UI, read `instance.state.get().status` instead. It's `'submitted'` while the chat waits for a reply.
+To drive the indicator yourself, set the timeout to 0. Then call {@link ChatUIInstance.updateIsMessageLoadingCounter | updateIsMessageLoadingCounter} with `"increase"` when your work starts and `"decrease"` when it ends. Do the same if your message streams slowly, has many thinking steps, or makes long-running API calls. If you show your own loading UI, read `instance.state.get().status` instead. It's `'submitted'` while the chat waits for a reply.
 
 ## Related
 

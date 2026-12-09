@@ -13,9 +13,9 @@ import {
   BusEventType,
   BusEventViewChange,
   BusEventViewPreChange,
-  ChatInstance,
+  ChatUIInstance,
   MessageSendSource,
-  PageObjectId,
+  PageObjectID,
   ViewChangeReason,
   ViewState,
   ViewType,
@@ -43,7 +43,7 @@ const ALL_CLOSED: ViewState = { launcher: false, mainWindow: false };
 const BOTH_OPEN: ViewState = { launcher: true, mainWindow: true };
 
 /** Mounts a chat with the launcher showing and no welcome request. */
-async function mount(): Promise<ChatInstance> {
+async function mount(): Promise<ChatUIInstance> {
   const { instance } = await contractChat({
     messaging: { skipWelcome: true, customSendMessage: () => undefined },
   });
@@ -360,7 +360,7 @@ describe('view change events', () => {
 /** Mounts with view events recorded from the first moment a host can. */
 async function mountRecording(
   props: Parameters<typeof contractChat>[0] = {}
-): Promise<{ instance: ChatInstance; events: EventRecorder }> {
+): Promise<{ instance: ChatUIInstance; events: EventRecorder }> {
   let events: EventRecorder;
   const { instance } = await contractChat({
     ...props,
@@ -475,7 +475,7 @@ describe('the loading panel', () => {
       expect(
         isShownWithin(
           byRole('dialog', LOADING_PANEL_NAME),
-          getByTestId(PageObjectId.HYDRATING_PANEL)
+          getByTestId(PageObjectID.HYDRATING_PANEL)
         )
       ).toBe(true)
     );

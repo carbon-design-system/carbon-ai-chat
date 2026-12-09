@@ -22,9 +22,9 @@ import {
   MessageResponse,
   MessageResponseTypes,
   MessageState,
-  OnErrorType,
-  PageObjectId,
-  PublicConfig,
+  ErrorType,
+  PageObjectID,
+  ChatUIConfig,
 } from '../../../aiChatEntry';
 import {
   SEND_ERROR_MESSAGE,
@@ -60,11 +60,11 @@ const ignore = (): void => undefined;
 
 /** The input shows, and the stop control has taken the send button's place. */
 const stopControlShown = () =>
-  byTestId(PageObjectId.INPUT) !== null &&
-  byTestId(PageObjectId.INPUT_SEND) === null;
+  byTestId(PageObjectID.INPUT) !== null &&
+  byTestId(PageObjectID.INPUT_SEND) === null;
 
 /** The send button shows. */
-const sendControlShown = () => byTestId(PageObjectId.INPUT_SEND) !== null;
+const sendControlShown = () => byTestId(PageObjectID.INPUT_SEND) !== null;
 
 // @covers instance.messaging.addMessageChunk event.chunk:userDefinedResponse config.onError state.status
 // @covers export.aiChatEntry.OnErrorType
@@ -121,7 +121,7 @@ describeShared('errors during a stream', (makeDriver) => {
     expect(sendError).toEqual(new Error('handler failed'));
     expect(onError).toHaveBeenCalledTimes(1);
     expect(onError).toHaveBeenCalledWith({
-      errorType: OnErrorType.MESSAGE_COMMUNICATION,
+      errorType: ErrorType.MESSAGE_COMMUNICATION,
       message: SEND_ERROR_MESSAGE,
       otherData: 'handler failed',
       messageID: started.sent.request.id,
@@ -179,7 +179,7 @@ describeShared('a restart during a stream', (makeDriver) => {
 });
 
 /** Opens a chat with the fake backend and waits for its send button. */
-async function openChat(config: Partial<PublicConfig> = {}) {
+async function openChat(config: Partial<ChatUIConfig> = {}) {
   const backend = fakeBackend();
   const mount = await contractChat({
     ...config,
@@ -505,7 +505,7 @@ function storedTexts(
  * Opens a chat with the stop strings, sends "hello", and streams a
  * cancellable "Hello" into response `r1`, so the stop button shows.
  */
-async function streamingChat(config: Partial<PublicConfig> = {}) {
+async function streamingChat(config: Partial<ChatUIConfig> = {}) {
   const chat = await openChat({ ...config, strings: STOP_STRINGS });
   const started = await startSend(chat.sender, 'hello');
   await addChunk(

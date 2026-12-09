@@ -35,8 +35,8 @@ import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.j
 import '@carbon/web-components/es/components/tooltip/index.js';
 import '@carbon/web-components/es/components/tag/index.js';
 import {
-  type ChatInstance,
-  type PublicConfig,
+  type ChatUIInstance,
+  type ChatUIConfig,
   type RenderUserDefinedInputNodeState,
   type SuggestionItem,
   type WCRenderUserDefinedInputNode,
@@ -112,14 +112,14 @@ export class Demo extends LitElement {
   `;
 
   @state()
-  accessor instance!: ChatInstance;
+  accessor instance!: ChatUIInstance;
 
   // Captures the ChatInstance handle so onSelect callbacks can reach input.updateStructuredData later.
-  onBeforeRender = (instance: ChatInstance) => {
+  onBeforeRender = (instance: ChatUIInstance) => {
     this.instance = instance;
   };
 
-  get config(): PublicConfig {
+  get config(): ChatUIConfig {
     return {
       // Routes user input through a local mock instead of a real backend so the example runs offline.
       messaging: { customSendMessage },

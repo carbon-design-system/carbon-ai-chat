@@ -17,16 +17,16 @@
  * Stop tests also check that loading clears and a fresh run can finish.
  */
 
-import { PageObjectId } from '@carbon/ai-chat/server';
+import { PageObjectID } from '@carbon/ai-chat/server';
 import { expect, openExample, test, waitForChatReady } from '../helpers';
 
 test.beforeEach(async ({ page }) => {
   await openExample(page);
-  await waitForChatReady(page, PageObjectId.INPUT);
+  await waitForChatReady(page, PageObjectID.INPUT);
 });
 
 test('mounts with a usable chat surface', async ({ page }) => {
-  await expect(page.getByTestId(PageObjectId.INPUT)).toBeEditable();
+  await expect(page.getByTestId(PageObjectID.INPUT)).toBeEditable();
 });
 
 for (const phase of ['reasoning', 'answer']) {
@@ -41,7 +41,7 @@ for (const phase of ['reasoning', 'answer']) {
         exact: true,
       })
       .click();
-    const panel = page.getByTestId(PageObjectId.MAIN_PANEL);
+    const panel = page.getByTestId(PageObjectID.MAIN_PANEL);
     const stop = page.getByRole('button', {
       name: 'Stop response',
       exact: true,
@@ -100,7 +100,7 @@ for (const phase of ['reasoning', 'answer']) {
     expect(await oldMessage.ariaSnapshot()).toBe(stopped);
     expect(await readSources()).toEqual(stoppedSources);
     await expect(stop).toHaveCount(0);
-    await page.getByTestId(PageObjectId.INPUT).fill('Run again');
+    await page.getByTestId(PageObjectID.INPUT).fill('Run again');
     await page
       .getByRole('button', { name: 'Send message', exact: true })
       .click();
@@ -116,7 +116,7 @@ for (const phase of ['reasoning', 'answer']) {
     await expect(
       panel.getByText('Prepare the response...', { exact: true })
     ).toHaveCount(0);
-    await expect(page.getByTestId(PageObjectId.INPUT)).toBeEditable();
+    await expect(page.getByTestId(PageObjectID.INPUT)).toBeEditable();
     expect(await oldMessage.ariaSnapshot()).toBe(stopped);
     expect(await readSources()).toEqual(stoppedSources);
   });
@@ -132,12 +132,12 @@ test('keeps the completed controlled trace collapsed until opened', async ({
     .click();
   // The host-driven loading label tracks the last step, then clears.
   const loadingLabel = page
-    .getByTestId(PageObjectId.MAIN_PANEL)
+    .getByTestId(PageObjectID.MAIN_PANEL)
     .getByText('Prepare the response...', { exact: true });
   await expect(loadingLabel).toBeVisible({ timeout: 30000 });
   await expect(
     page
-      .getByTestId(PageObjectId.MAIN_PANEL)
+      .getByTestId(PageObjectID.MAIN_PANEL)
       .getByText(
         'reasoning example is set to keep all reasoning steps closed by default with a loading indicator visible instead.',
         { exact: false }

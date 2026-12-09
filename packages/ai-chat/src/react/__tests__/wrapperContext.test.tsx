@@ -29,7 +29,7 @@ import React, {
 import { act, fireEvent, render, waitFor } from '@testing-library/react';
 
 import { ChatContainer } from '../ChatContainer';
-import { ChatInstance } from '../../types/instance/ChatInstance';
+import { ChatUIInstance } from '../../types/instance/ChatInstance';
 import { RenderUserDefinedResponse } from '../../types/component/ChatContainer';
 import { MessageResponseTypes } from '../../types/messaging/Messages';
 import { resolvablePromise } from '../../sdk/utils/resolvablePromise';
@@ -66,7 +66,7 @@ const renderProbe: RenderUserDefinedResponse = () => <Probe />;
 interface HostProps {
   theme: string;
   onParentClick?: () => void;
-  onBeforeRender: (instance: ChatInstance) => void;
+  onBeforeRender: (instance: ChatUIInstance) => void;
   label?: string;
 }
 
@@ -103,7 +103,7 @@ describe('React wrappers keep custom content in the host React tree', () => {
 
   describe.each(wrappers)('%s', (_name, Host) => {
     it('runs custom content effects once and keeps its node while a response streams', async () => {
-      let instance: ChatInstance | null = null;
+      let instance: ChatUIInstance | null = null;
       probeEffects = 0;
       render(
         <Host
@@ -255,7 +255,7 @@ describe('React wrappers keep custom content in the host React tree', () => {
   });
 
   it('clears custom message footers when the conversation restarts', async () => {
-    let instance: ChatInstance | null = null;
+    let instance: ChatUIInstance | null = null;
     render(
       <ChatContainer
         {...config}

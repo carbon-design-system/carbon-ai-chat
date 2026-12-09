@@ -13,9 +13,9 @@ import { act, waitFor } from '@testing-library/react';
 import {
   ButtonItemType,
   MessageResponseTypes,
-  OnErrorType,
+  ErrorType,
   type ButtonItem,
-  type OnErrorData,
+  type ChatUIErrorData,
 } from '../../../aiChatEntry';
 import {
   byRole,
@@ -45,7 +45,7 @@ describe('public selected choice controls', () => {
     'distinguishes an obsolete %s button from a selection that survives a failed send',
     async (is) => {
       const backend = fakeBackend();
-      const errors: OnErrorData[] = [];
+      const errors: ChatUIErrorData[] = [];
       const mount = await contractChat({
         openChatByDefault: true,
         messaging: {
@@ -89,7 +89,7 @@ describe('public selected choice controls', () => {
         });
         await waitFor(() =>
           expect(errors.map(({ errorType }) => errorType)).toEqual([
-            OnErrorType.MESSAGE_COMMUNICATION,
+            ErrorType.MESSAGE_COMMUNICATION,
           ])
         );
         await waitFor(() =>
@@ -106,7 +106,7 @@ describe('public selected choice controls', () => {
 
   it('keeps only the chosen quick action inert after its real silent send fails', async () => {
     const backend = fakeBackend();
-    const errors: OnErrorData[] = [];
+    const errors: ChatUIErrorData[] = [];
     const mount = await contractChat({
       openChatByDefault: true,
       messaging: {
@@ -153,7 +153,7 @@ describe('public selected choice controls', () => {
       });
       await waitFor(() =>
         expect(errors.map(({ errorType }) => errorType)).toEqual([
-          OnErrorType.MESSAGE_COMMUNICATION,
+          ErrorType.MESSAGE_COMMUNICATION,
         ])
       );
       await waitFor(() =>

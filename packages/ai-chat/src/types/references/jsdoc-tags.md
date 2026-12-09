@@ -14,7 +14,7 @@ An untagged symbol falls into the `*` catchall. That bucket is not a valid desti
 
 **Anything reachable from the headless SDK surface is tagged `SDK`**, so that one page is the whole surface and a reader never leaves it to find out what a value holds. A type that belongs to the conversation alone carries `SDK` by itself. A type shared with the prebuilt chat — `Message`, `StructuredData`, `ResponseUserProfile` — carries `SDK` alongside the category it already has.
 
-**A type the SDK surface names is also named `ChatSDK…`**, and where that name already ships, today's name extends the SDK's rather than being renamed: `interface ChatInstanceMessaging extends ChatSDKInstanceMessaging {}`. The extension runs outward only — the prebuilt chat's types extend the SDK's, never the reverse. ADR-0002 decides both rules.
+**A type the SDK surface names is also named `ChatSDK…`**, and where that name already ships, today's name extends the SDK's rather than being renamed: `interface ChatUIInstanceMessaging extends ChatInstanceMessaging {}`. The extension runs outward only — the prebuilt chat's types extend the SDK's, never the reverse. ADR-0002 decides both rules.
 
 ## `@experimental`
 
@@ -24,7 +24,7 @@ Public API that may still change. It renders as a visible badge on the docs site
 
 ## `@internal`
 
-Symbols the build pipeline forces into the public types for mechanical reasons, but that consumers must never rely on — for example the plumbing adjacent to [../../sdk/services/ChatInstanceService.ts](../../sdk/services/ChatInstanceService.ts) reached through `ChatInstance.serviceManager`. TypeDoc strips `@internal` from its output, so the rule is simple: if a reader should never see it, tag it.
+Symbols the build pipeline forces into the public types for mechanical reasons, but that consumers must never rely on — for example the plumbing adjacent to [../../sdk/services/ChatInstanceService.ts](../../sdk/services/ChatInstanceService.ts) reached through `ChatUIInstance.serviceManager`. TypeDoc strips `@internal` from its output, so the rule is simple: if a reader should never see it, tag it.
 
 ## `@deprecated`
 

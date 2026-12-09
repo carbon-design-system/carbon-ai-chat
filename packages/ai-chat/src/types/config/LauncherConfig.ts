@@ -12,7 +12,7 @@
  *
  * @deprecated Removed in 2.0.0, with the built-in launcher. Use your own launcher instead: set
  * `isOn` to `false`, render the `cds-aichat-launcher` component or your own button, and open the
- * chat with {@link ChatInstance.changeView}.
+ * chat with {@link ChatUIInstance.changeView}.
  *
  * @category Config
  */
@@ -21,7 +21,7 @@ interface LauncherConfig {
    * If the launcher is visible. Defaults to true.
    *
    * @deprecated Removed in 2.0.0, which shows no built-in launcher. Set it to `false` now and use
-   * your own launcher, as {@link PublicConfig.launcher} describes.
+   * your own launcher, as {@link ChatUIConfig.launcher} describes.
    */
   isOn?: boolean;
 

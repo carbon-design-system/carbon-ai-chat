@@ -25,7 +25,7 @@ import {
 import { ViewState } from '../instance/apiTypes';
 import { FileUpload } from '../config/ServiceDeskConfig';
 import { HumanAgentsOnlineStatus } from '../config/ServiceDeskConfig';
-import { PublicChatState } from '../instance/PublicChatState';
+import { ChatUIState } from '../instance/PublicChatState';
 import { MessageState } from '../config/MessagingConfig';
 
 /**
@@ -136,7 +136,7 @@ export enum BusEventType {
    * @deprecated Removed in 2.0.0. To run code once the chat first renders, use
    * {@link ChatContainerProps.onAfterRender | onAfterRender}. For restored messages, listen for
    * {@link BusEventType.HISTORY_END}, or the `history:load` event in 2.0.0. To know when loading ends, watch
-   * {@link ChatState.status | status} through {@link ChatInstance.state}: it reads `loading` while the chat
+   * {@link ChatState.status | status} through {@link ChatUIInstance.state}: it reads `loading` while the chat
    * loads history and the welcome. In 2.0.0, read the `isHistoryLoaded` state field instead.
    */
   CHAT_READY = 'chat:ready',
@@ -236,7 +236,7 @@ export enum BusEventType {
   /**
    * This event is fired before a chat with an agent is ended. This occurs after the user has selected "Yes" from the
    * confirmation modal but it can also be fired if the chat is ended by the agent. This isn't fired when a page
-   * reload can't resume the chat; see {@link ServiceDeskPublicConfig.allowReconnect}. It also isn't fired if a request
+   * reload can't resume the chat; see {@link ServiceDeskConfig.allowReconnect}. It also isn't fired if a request
    * for an agent is canceled. The human_agent:endChat event is fired in that case.
    */
   HUMAN_AGENT_PRE_END_CHAT = 'human_agent:pre:endChat',
@@ -276,7 +276,7 @@ export enum BusEventType {
    * This event is fired whenever the public state returned by ChatInstance.getState() changes.
    * This includes changes to viewState, showUnreadIndicator, and other persisted state.
    *
-   * @deprecated Use {@link ChatInstance.state} and call `state.select()` or `state.subscribe()` — removed in 2.0.0.
+   * @deprecated Use {@link ChatUIInstance.state} and call `state.select()` or `state.subscribe()` — removed in 2.0.0.
    */
   STATE_CHANGE = 'state:change',
 
@@ -317,7 +317,7 @@ export enum ViewChangeReason {
   MAIN_WINDOW_MINIMIZED = 'mainWindowMinimized',
 
   /**
-   * Indicates the view was changed by a call to {@link ChatInstance.changeView}.
+   * Indicates the view was changed by a call to {@link ChatUIInstance.changeView}.
    */
   CALLED_CHANGE_VIEW = 'calledChangeView',
 }
@@ -433,7 +433,7 @@ export interface BusEventPreReceive extends BusEvent {
    * The message the chat is about to receive. A handler can edit it before the chat adds it.
    *
    * In 2.0.0, changing its `id` or `request_id` fails the call that added the message with a `TypeError`,
-   * on every path. {@link ChatInstanceMessaging.upsertMessage} already fails this way when `id` changes.
+   * on every path. {@link ChatUIInstanceMessaging.upsertMessage} already fails this way when `id` changes.
    */
   data: MessageResponse;
 
@@ -657,7 +657,7 @@ export interface BusEventReset extends BusEvent {
  * @deprecated Removed in 2.0.0. To run code once the chat first renders, use
  * {@link ChatContainerProps.onAfterRender | onAfterRender}. For restored messages, listen for
  * {@link BusEventType.HISTORY_END}, or the `history:load` event in 2.0.0. To know when loading ends, watch
- * {@link ChatState.status | status} through {@link ChatInstance.state}: it reads `loading` while the chat
+ * {@link ChatState.status | status} through {@link ChatUIInstance.state}: it reads `loading` while the chat
  * loads history and the welcome. In 2.0.0, read the `isHistoryLoaded` state field instead.
  *
  * @category Events
@@ -676,8 +676,8 @@ export interface BusEventPreReset extends BusEvent {
   /**
    * Set to `true` to stop the restart. The conversation, its queued messages, and any agent chat
    * stay as they were. {@link BusEventType.RESTART_CONVERSATION} doesn't fire, and
-   * {@link ChatInstanceMessaging.restartConversation} resolves. One write doesn't come back: an
-   * {@link ChatInstanceMessaging.upsertMessage} call that was still waiting on its updater when the
+   * {@link ChatUIInstanceMessaging.restartConversation} resolves. One write doesn't come back: an
+   * {@link ChatUIInstanceMessaging.upsertMessage} call that was still waiting on its updater when the
    * restart began is dropped, even if you cancel. If that call was completing a streamed message,
    * the message keeps streaming until your next upsert for it. You can set this after an `await`,
    * such as after asking the user to confirm.
@@ -734,8 +734,8 @@ export interface BusEventUserDefinedResponse extends BusEvent {
      * The current {@link MessageState} of the containing message at the moment this event
      * fired. Carbon AI Chat populates this whenever it has a recorded lifecycle state for
      * the message — including messages produced through
-     * {@link ChatInstanceMessaging.upsertMessage}, {@link ChatInstanceMessaging.addMessage},
-     * and the final-response transition of {@link ChatInstanceMessaging.addMessageChunk}.
+     * {@link ChatUIInstanceMessaging.upsertMessage}, {@link ChatUIInstanceMessaging.addMessage},
+     * and the final-response transition of {@link ChatUIInstanceMessaging.addMessageChunk}.
      * See {@link MessageState} for the lifecycle values.
      */
     state?: MessageState;
@@ -957,7 +957,7 @@ export interface BusEventWorkspacePreOpen extends BusEvent {
     /**
      * The ID of the message whose preview card opened the workspace. It's missing when code
      * opened the workspace, and after the conversation restarts. To change that message, call
-     * {@link ChatInstanceMessaging.upsertMessage} with this ID instead of editing this event.
+     * {@link ChatUIInstanceMessaging.upsertMessage} with this ID instead of editing this event.
      */
     messageID?: string;
 
@@ -999,7 +999,7 @@ export interface BusEventWorkspaceOpen extends BusEvent {
     /**
      * The ID of the message whose preview card opened the workspace. It's missing when code
      * opened the workspace, and after the conversation restarts. To change that message, call
-     * {@link ChatInstanceMessaging.upsertMessage} with this ID instead of editing this event.
+     * {@link ChatUIInstanceMessaging.upsertMessage} with this ID instead of editing this event.
      */
     messageID?: string;
 
@@ -1041,7 +1041,7 @@ export interface BusEventWorkspacePreClose extends BusEvent {
     /**
      * The ID of the message whose preview card opened the workspace. It's missing when code
      * opened the workspace, and after the conversation restarts. To change that message, call
-     * {@link ChatInstanceMessaging.upsertMessage} with this ID instead of editing this event.
+     * {@link ChatUIInstanceMessaging.upsertMessage} with this ID instead of editing this event.
      */
     messageID?: string;
 
@@ -1083,7 +1083,7 @@ export interface BusEventWorkspaceClose extends BusEvent {
     /**
      * The ID of the message whose preview card opened the workspace. It's missing when code
      * opened the workspace, and after the conversation restarts. To change that message, call
-     * {@link ChatInstanceMessaging.upsertMessage} with this ID instead of editing this event.
+     * {@link ChatUIInstanceMessaging.upsertMessage} with this ID instead of editing this event.
      */
     messageID?: string;
 
@@ -1119,7 +1119,7 @@ export interface BusEventHumanAgentPreStartChat<
   /**
    * Set to `true` to cancel the start. The chat doesn't contact the service desk, and it fires
    * {@link BusEventType.HUMAN_AGENT_END_CHAT} with `requestCancelled` set. A start from
-   * {@link ChatInstanceServiceDeskActions.startConversation} resolves. You can set this after an
+   * {@link ChatInstanceServiceDesk.startConversation} resolves. You can set this after an
    * `await`.
    */
   cancel?: boolean;
@@ -1133,7 +1133,7 @@ export interface BusEventHumanAgentPreStartChat<
 
   /**
    * Some arbitrary payload of data that will be passed to the service desk when a chat is started.
-   * When {@link ChatInstanceServiceDeskActions.startConversation} passes a `payload`, the event
+   * When {@link ChatInstanceServiceDesk.startConversation} passes a `payload`, the event
    * arrives with it set, and a listener can replace it.
    */
   preStartChatPayload?: TPayloadType;
@@ -1168,7 +1168,7 @@ export interface BusEventHumanAgentPreEndChat<
   /**
    * Set to `true` to keep the agent chat going. The chat doesn't end it or call
    * {@link ServiceDesk.endChat}, and {@link BusEventType.HUMAN_AGENT_END_CHAT} doesn't fire. A call to
-   * {@link ChatInstanceServiceDeskActions.endConversation} resolves. You can set this after an
+   * {@link ChatInstanceServiceDesk.endConversation} resolves. You can set this after an
    * `await`.
    */
   cancel?: boolean;
@@ -1297,7 +1297,7 @@ export interface BusEventFeedback extends BusEvent {
  * This includes changes to viewState, showUnreadIndicator, and other persisted state.
  *
  * @category Events
- * @deprecated Use {@link ChatInstance.state} and call `state.select()` or `state.subscribe()` — removed in 2.0.0.
+ * @deprecated Use {@link ChatUIInstance.state} and call `state.select()` or `state.subscribe()` — removed in 2.0.0.
  */
 export interface BusEventStateChange extends BusEvent {
   /**
@@ -1308,12 +1308,12 @@ export interface BusEventStateChange extends BusEvent {
   /**
    * The previous state before the change.
    */
-  previousState: PublicChatState;
+  previousState: ChatUIState;
 
   /**
    * The new state after the change.
    */
-  newState: PublicChatState;
+  newState: ChatUIState;
 }
 
 /**
@@ -1381,7 +1381,7 @@ export enum MainWindowOpenReason {
   DEFAULT_LAUNCHER = 'default_launcher',
 
   /**
-   * Indicates the main window was opened because {@link PublicConfig.openChatByDefault} was set to true.
+   * Indicates the main window was opened because {@link ChatUIConfig.openChatByDefault} was set to true.
    */
   OPEN_BY_DEFAULT = 'open_by_default',
 

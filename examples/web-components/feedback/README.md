@@ -19,10 +19,10 @@ Lit example that subscribes to `BusEventType.FEEDBACK` and forwards `FeedbackInt
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
 | `<cds-aichat-custom-element>` | custom element | Mounts the chat as a fullscreen surface. |
-| `PublicConfig.layout.showFrame` | config prop | Disables the default frame so the host element fills its container. |
-| `PublicConfig.openChatByDefault` | config prop | Opens the chat on first paint. |
+| `ChatUIConfig.layout.showFrame` | config prop | Disables the default frame so the host element fills its container. |
+| `ChatUIConfig.openChatByDefault` | config prop | Opens the chat on first paint. |
 | `messaging.customSendMessage` | config prop | Mock backend that emits a response with `message_item_options`. |
-| `onBeforeRender` | property | Captures the `ChatInstance` and subscribes the feedback handler. |
+| `onBeforeRender` | property | Captures the `ChatUIInstance` and subscribes the feedback handler. |
 | `BusEventType.FEEDBACK` | `@carbon/ai-chat` enum | Bus event fired when the user interacts with the feedback widget. |
 | `FeedbackInteractionType.SUBMITTED` | `@carbon/ai-chat` enum | Discriminator for "user clicked submit on the feedback prompt." |
 | `instance.on` | instance method | Subscribes the feedback handler. |

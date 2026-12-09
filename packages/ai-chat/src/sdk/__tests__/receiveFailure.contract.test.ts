@@ -7,7 +7,7 @@
  *  @license
  */
 
-import type { ChatSDKHandlers } from '../index';
+import type { EventBusSubscriptions } from '../index';
 import { MessageState } from '../../types/config/MessagingConfig';
 import {
   BusEventType,
@@ -27,7 +27,7 @@ describe('SDK native receive failure', () => {
     try {
       await withSDK(async (sdk) => {
         const received: string[] = [];
-        const handler: ChatSDKHandlers = {
+        const handler: EventBusSubscriptions = {
           type: BusEventType.RECEIVE,
           handler: async (event: BusEventReceive) => {
             received.push(event.data.id);

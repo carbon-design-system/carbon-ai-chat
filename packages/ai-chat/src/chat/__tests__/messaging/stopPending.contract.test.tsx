@@ -12,7 +12,7 @@ import {
   BusEventType,
   MessageResponseTypes,
   MessageState,
-  type ChatInstance,
+  type ChatUIInstance,
 } from '../../../aiChatEntry';
 import {
   allByRole,
@@ -30,7 +30,7 @@ import {
 const STOP = 'Finish owned response';
 
 async function write(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   cancellable: boolean
 ): Promise<void> {
   await act(() =>

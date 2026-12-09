@@ -15,11 +15,11 @@ import type {
   ExtensionHosts,
   ExtensionHostsSnapshot,
 } from '../../services/extensionHosts';
-import { ChatInstance } from '../../../types/instance/ChatInstance';
+import { ChatUIInstance } from '../../../types/instance/ChatInstance';
 import { RenderUserDefinedResponse } from '../../../types/component/ChatContainer';
 
 interface UserDefinedResponsePortalsContainerProps {
-  chatInstance: ChatInstance;
+  chatInstance: ChatUIInstance;
   /** Requests the React content for each user-defined response. */
   renderUserDefinedResponse?: RenderUserDefinedResponse;
   /** Detaches the slot host when a web-component callback returns no content. */

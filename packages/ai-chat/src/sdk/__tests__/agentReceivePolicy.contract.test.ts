@@ -7,7 +7,11 @@
  *  @license
  */
 
-import type { ChatSDKConfig, ChatSDKHandle, ChatSDKHandlers } from '../index';
+import type {
+  ChatSDKConfig,
+  ChatSDKHandle,
+  EventBusSubscriptions,
+} from '../index';
 import type {
   ServiceDesk,
   ServiceDeskCallback,
@@ -102,7 +106,7 @@ describe('SDK agent receive policy', () => {
     const received: string[] = [];
     await withSDK(
       async (sdk) => {
-        const policy: ChatSDKHandlers = {
+        const policy: EventBusSubscriptions = {
           type: BusEventType.HUMAN_AGENT_PRE_RECEIVE,
           handler: async (event: BusEventHumanAgentPreReceive) => {
             if (
@@ -120,7 +124,7 @@ describe('SDK agent receive policy', () => {
             }
           },
         };
-        const delivery: ChatSDKHandlers = {
+        const delivery: EventBusSubscriptions = {
           type: BusEventType.HUMAN_AGENT_RECEIVE,
           handler: (event: BusEventHumanAgentReceive): void => {
             received.push(...texts(event.data));
@@ -195,7 +199,7 @@ describe('SDK agent receive policy', () => {
         let receivedData: MessageResponse | undefined;
         let receivedID: string | undefined;
         let receivedTexts: string[] = [];
-        const before: ChatSDKHandlers = {
+        const before: EventBusSubscriptions = {
           type: BusEventType.HUMAN_AGENT_PRE_RECEIVE,
           handler: (event: BusEventHumanAgentPreReceive): void => {
             preData = event.data;
@@ -205,7 +209,7 @@ describe('SDK agent receive policy', () => {
               'Edited before storing';
           },
         };
-        const after: ChatSDKHandlers = {
+        const after: EventBusSubscriptions = {
           type: BusEventType.HUMAN_AGENT_RECEIVE,
           handler: (event: BusEventHumanAgentReceive): void => {
             receivedData = event.data;
@@ -263,7 +267,7 @@ describe('SDK agent receive policy', () => {
       async (sdk) => {
         const seen: string[] = [];
         let held: ReturnType<typeof sdk.state.get> | undefined;
-        const callback: ChatSDKHandlers = {
+        const callback: EventBusSubscriptions = {
           type: BusEventType.USER_DEFINED_RESPONSE,
           handler: (event: BusEventUserDefinedResponse): void => {
             const value = String(

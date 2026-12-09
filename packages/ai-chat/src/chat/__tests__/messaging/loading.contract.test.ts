@@ -9,7 +9,7 @@
 
 import { act, waitFor } from '@testing-library/react';
 
-import { ChatInstance, PublicConfigMessaging } from '../../../aiChatEntry';
+import { ChatUIInstance, ChatUIMessagingConfig } from '../../../aiChatEntry';
 import {
   SentRequest,
   advance,
@@ -22,7 +22,7 @@ import {
 } from '../helpers/contract';
 
 /** The two message-loading fields a host reads. */
-function loading(instance: ChatInstance) {
+function loading(instance: ChatUIInstance) {
   const { isMessageLoadingCounter, isMessageLoadingText } = instance.getState();
   return { counter: isMessageLoadingCounter, text: isMessageLoadingText };
 }
@@ -129,8 +129,8 @@ describe('messageLoadingIndicatorTimeoutSecs', () => {
    * loading timer is a fake one, and starts a send the backend holds open.
    */
   async function pendingSend(
-    messaging: Partial<PublicConfigMessaging> = {}
-  ): Promise<{ instance: ChatInstance; sent: SentRequest }> {
+    messaging: Partial<ChatUIMessagingConfig> = {}
+  ): Promise<{ instance: ChatUIInstance; sent: SentRequest }> {
     const backend = fakeBackend();
     const { instance } = await contractChat({
       messaging: {
@@ -263,7 +263,7 @@ describe('updateIsChatLoadingCounter', () => {
     return instance;
   }
 
-  const hydrating = (instance: ChatInstance) =>
+  const hydrating = (instance: ChatUIInstance) =>
     instance.getState().isHydratingCounter;
 
   it('counts increases and decreases in isHydratingCounter', async () => {

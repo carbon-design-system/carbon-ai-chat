@@ -7,25 +7,23 @@
  *  @license
  */
 
-import type { ChatSDKInstance } from '../instance/ChatSDKInstance';
+import type { ChatInstance } from '../instance/ChatSDKInstance';
 import type { CustomSendMessageOptions } from './MessagingConfig';
 import type { MessageRequest } from '../messaging/Messages';
 import type { HistoryItem } from '../messaging/History';
 
 /**
- * Messaging settings for a conversation with no interface. {@link PublicConfigMessaging} extends it
+ * Messaging settings for a conversation with no interface. {@link ChatUIMessagingConfig} extends it
  * with the settings for the prebuilt chat's loading indicator and stop button.
  *
  * A `createChatSDK` function that starts a conversation with no interface arrives with the
  * `@carbon/ai-chat/sdk` entry point in a 2.x minor release.
  *
  * @typeParam I The instance each callback receives. Defaults to the instance of a conversation with
- * no interface; the prebuilt chat passes {@link ChatInstance}.
+ * no interface; the prebuilt chat passes {@link ChatUIInstance}.
  * @category SDK
  */
-export interface ChatSDKConfigMessaging<
-  I extends ChatSDKInstance = ChatSDKInstance,
-> {
+export interface MessagingConfig<I extends ChatInstance = ChatInstance> {
   /**
    * Starts a new conversation empty, instead of requesting a welcome message. A change after the
    * conversation has started takes effect at the next restart.
@@ -34,12 +32,12 @@ export interface ChatSDKConfigMessaging<
 
   /**
    * How long a send may go unanswered, in seconds, before it fails and the abort signal passed to
-   * {@link PublicConfigMessaging.customSendMessage} fires. The default is 150 seconds. Set it to 0 to
-   * turn the timeout off. A call to {@link ChatInstanceMessaging.upsertMessage} for the turn ends
+   * {@link ChatUIMessagingConfig.customSendMessage} fires. The default is 150 seconds. Set it to 0 to
+   * turn the timeout off. A call to {@link ChatUIInstanceMessaging.upsertMessage} for the turn ends
    * the wait.
    *
    * @deprecated Unchanged on 1.x. In 2.0.0 the chat no longer times out a request, and this
-   * setting is removed. Time the request in your {@link PublicConfigMessaging.customSendMessage}
+   * setting is removed. Time the request in your {@link ChatUIMessagingConfig.customSendMessage}
    * and reject its promise. To switch now, set this to `0`.
    */
   messageTimeoutSecs?: number;
@@ -52,7 +50,7 @@ export interface ChatSDKConfigMessaging<
    * restarts.
    *
    * Without it, every send fails, the welcome request included. The message shows as failed,
-   * {@link PublicConfig.onError} reports a message communication error, and {@link ChatInstance.send}
+   * {@link ChatUIConfig.onError} reports a message communication error, and {@link ChatUIInstance.send}
    * rejects with an error that names this field.
    *
    * Returning nothing instead of a promise is deprecated. 2.0.0 requires a promise.

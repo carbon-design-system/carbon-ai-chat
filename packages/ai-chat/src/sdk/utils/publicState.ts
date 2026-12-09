@@ -10,7 +10,7 @@
 import cloneDeep from 'lodash-es/cloneDeep.js';
 
 import { ConversationState } from '../../types/state/ConversationState';
-import { PublicChatState } from '../../types/instance/PublicChatState';
+import { ChatUIState } from '../../types/instance/PublicChatState';
 import { deepFreeze } from './lang/objectUtils';
 import { selectHasInFlightUpload, selectInputState } from '../store/selectors';
 import type { TrackedUpload } from '../../types/state/InputState';
@@ -31,7 +31,7 @@ import {
 } from './publicMessageItems';
 import type { MessageSlices } from './messageChanges';
 
-type PublicStateField = keyof PublicChatState | 'history';
+type PublicStateField = keyof ChatUIState | 'history';
 
 /**
  * One public field: the state values it's built from, and how to build it.
@@ -345,8 +345,8 @@ export class PublicStateSnapshotCache {
     );
   }
 
-  createSnapshot(state: ConversationState): PublicChatState {
-    const snapshot = {} as PublicChatState;
+  createSnapshot(state: ConversationState): ChatUIState {
+    const snapshot = {} as ChatUIState;
 
     this.definitions.forEach((definition) => {
       const sources = definition.sources(state);

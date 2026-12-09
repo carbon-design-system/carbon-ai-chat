@@ -8,7 +8,7 @@
  */
 
 import { act, waitFor } from '@testing-library/react';
-import { PageObjectId, type PublicConfig } from '../../../aiChatEntry';
+import { PageObjectID, type ChatUIConfig } from '../../../aiChatEntry';
 import {
   click,
   contractChat,
@@ -44,7 +44,7 @@ describe('public agent reconnect input', () => {
   contractSetup();
 
   it('shows the reconnecting placeholder on a disabled input until a saved agent chat reconnects, then sends to the desk', async () => {
-    const config: Partial<PublicConfig> = {
+    const config: Partial<ChatUIConfig> = {
       openChatByDefault: true,
       messaging: { skipWelcome: true },
       strings: { agent_inputPlaceholderReconnecting: RECONNECTING },
@@ -96,7 +96,7 @@ describe('public agent reconnect input', () => {
       });
 
       await typeText('After reconnecting');
-      await click(getByTestId(PageObjectId.INPUT_SEND));
+      await click(getByTestId(PageObjectID.INPUT_SEND));
       await waitFor(() =>
         expect(desk.desk.sendMessageToAgent).toHaveBeenCalledTimes(1)
       );

@@ -11,7 +11,7 @@
 
 import { act, waitFor } from '@testing-library/react';
 
-import { MarkdownItPlugin, PublicConfig, ViewType } from '../../../aiChatEntry';
+import { MarkdownItPlugin, ChatUIConfig, ViewType } from '../../../aiChatEntry';
 import {
   allByRole,
   byRole,
@@ -45,7 +45,7 @@ const RAW_HTML = [
 ].join(' ');
 
 /** Mounts a chat with this config, opens it, and adds a response with `text`. */
-async function showResponse(text: string, config: Partial<PublicConfig> = {}) {
+async function showResponse(text: string, config: Partial<ChatUIConfig> = {}) {
   const mount = await contractChat({
     ...config,
     messaging: { skipWelcome: true, ...config.messaging },

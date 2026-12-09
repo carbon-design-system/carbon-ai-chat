@@ -38,8 +38,8 @@ import {
   BusEventViewChange,
   BusEventViewPreChange,
   ChatCustomElement,
-  ChatInstance,
-  PublicConfig,
+  ChatUIInstance,
+  ChatUIConfig,
   ViewType,
   CornersType,
   RenderUserDefinedState,
@@ -71,7 +71,7 @@ const sleep = (milliseconds: number) =>
  * makes the chat re-render more than it needs to, and makes any effect you key
  * on the config run every render. Keep the reference stable.
  */
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     customSendMessage,
   },
@@ -84,7 +84,7 @@ const config: PublicConfig = {
 };
 
 function App() {
-  const [instance, setInstance] = useState<ChatInstance | null>(null);
+  const [instance, setInstance] = useState<ChatUIInstance | null>(null);
   const [stateText, setStateText] = useState<string>('Initial text');
   const [workspaceData, setWorkspaceData] = useState<{
     type: string | null;
@@ -101,7 +101,7 @@ function App() {
   >(null);
   const [clickInProgress, setClickInProgress] = useState(false);
 
-  function onBeforeRender(instance: ChatInstance) {
+  function onBeforeRender(instance: ChatUIInstance) {
     setInstance(instance);
 
     // BusEventType.WORKSPACE_PRE_OPEN: begin sidebar expansion before the workspace panel renders so the host frame animates in sync.
@@ -175,7 +175,10 @@ function App() {
     setWorkspaceData({ type: null });
   }
 
-  const onViewChange = (event: BusEventViewChange, _instance: ChatInstance) => {
+  const onViewChange = (
+    event: BusEventViewChange,
+    _instance: ChatUIInstance
+  ) => {
     if (event.newViewState.mainWindow) {
       setSideBarOpen(true);
     } else {
@@ -186,7 +189,7 @@ function App() {
 
   const onViewPreChange = async (
     event: BusEventViewPreChange,
-    _instance: ChatInstance
+    _instance: ChatUIInstance
   ) => {
     if (!event.newViewState.mainWindow) {
       setSideBarClosing(true);
@@ -224,7 +227,7 @@ function App() {
   };
 
   const renderUserDefinedResponse = useCallback(
-    (state: RenderUserDefinedState, _instance: ChatInstance) => {
+    (state: RenderUserDefinedState, _instance: ChatUIInstance) => {
       const { messageItem } = state;
       if (messageItem) {
         switch (messageItem.user_defined?.user_defined_type) {

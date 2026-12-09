@@ -25,13 +25,13 @@
 
 import '@carbon/ai-chat-components/es/components/chat-shell/index.js';
 
-import { type ChatInstance, type PublicConfig } from '@carbon/ai-chat';
+import { type ChatUIInstance, type ChatUIConfig } from '@carbon/ai-chat';
 import { LitElement, html, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 
 import { customSendMessage } from './customSendMessage';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     // Routes outbound messages through the local mock so the example renders without a real back-end.
     customSendMessage,
@@ -79,7 +79,7 @@ export class Demo extends LitElement {
   }
 
   // onAfterRender is the earliest signal that the chat is fully initialized and safe to crossfade the loading shell out.
-  _onAfterRender = (_instance: ChatInstance) => {
+  _onAfterRender = (_instance: ChatUIInstance) => {
     this._chatReady = true;
   };
 

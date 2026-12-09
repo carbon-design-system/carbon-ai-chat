@@ -16,11 +16,11 @@ import {
   BusEventWorkspaceOpen,
   BusEventWorkspacePreClose,
   BusEventWorkspacePreOpen,
-  ChatInstance,
+  ChatUIInstance,
   MessageResponseTypes,
   PanelType,
   PreviewCardItem,
-  WorkspaceCustomPanelConfigOptions,
+  WorkspaceCustomPanelOpenOptions,
 } from '../../../aiChatEntry';
 import {
   advance,
@@ -51,7 +51,7 @@ type WorkspaceEvent =
   | BusEventWorkspaceClose;
 
 /** The options a host opens the workspace with in most tests. */
-const OPTIONS: WorkspaceCustomPanelConfigOptions = {
+const OPTIONS: WorkspaceCustomPanelOpenOptions = {
   title: 'Contract workspace',
   preferredLocation: 'start',
   workspaceId: 'contract-workspace',
@@ -71,20 +71,20 @@ async function mountOpen() {
   return contractChat({ openChatByDefault: true });
 }
 
-function workspacePanel(instance: ChatInstance) {
+function workspacePanel(instance: ChatUIInstance) {
   return instance.customPanels.getPanel(PanelType.WORKSPACE);
 }
 
 /** Opens the workspace the way a host would, and waits for the call. */
 async function openWorkspace(
-  instance: ChatInstance,
-  options?: WorkspaceCustomPanelConfigOptions
+  instance: ChatUIInstance,
+  options?: WorkspaceCustomPanelOpenOptions
 ): Promise<void> {
   await act(() => workspacePanel(instance).open(options));
 }
 
 /** Closes the workspace the way a host would, and waits for the call. */
-async function closeWorkspace(instance: ChatInstance): Promise<void> {
+async function closeWorkspace(instance: ChatUIInstance): Promise<void> {
   await act(() => workspacePanel(instance).close());
 }
 
@@ -99,7 +99,7 @@ function summary(event: BusEvent) {
 }
 
 /** Writes a span into the workspace's writeable element. */
-function writeWorkspaceContent(instance: ChatInstance): HTMLElement {
+function writeWorkspaceContent(instance: ChatUIInstance): HTMLElement {
   const span = document.createElement('span');
   span.textContent = 'Contract workspace content';
   instance.writeableElements.workspacePanelElement.append(span);

@@ -10,16 +10,16 @@
 import React from 'react';
 import { act, waitFor } from '@testing-library/react';
 import {
-  type ChatInstance,
-  ErrorType,
+  type ChatUIInstance,
+  ServiceDeskErrorType,
   type GenericItem,
   MessageResponseTypes,
-  PageObjectId,
+  PageObjectID,
   type SuggestionItem,
   UserType,
   ViewType,
   type KeyboardShortcuts,
-  type PublicConfig,
+  type ChatUIConfig,
   type ServiceDesk,
   type ServiceDeskCallback,
   readCarbonChatSession,
@@ -49,7 +49,7 @@ import {
   typeText,
 } from '../helpers/contract';
 
-function props(extra: Partial<PublicConfig> = {}): Partial<PublicConfig> {
+function props(extra: Partial<ChatUIConfig> = {}): Partial<ChatUIConfig> {
   return {
     openChatByDefault: true,
     messaging: { skipWelcome: true },
@@ -92,7 +92,7 @@ function shownTextNode(root: Node, text: string): Text | null {
 }
 
 /** Blurs and then focuses the rich editor, as a user tabbing back would. */
-async function refocusEditor(instance: ChatInstance): Promise<void> {
+async function refocusEditor(instance: ChatUIInstance): Promise<void> {
   const editor = await act(() => instance.input.getEditor());
   await act(async () => {
     editor.commands.blur();
@@ -273,7 +273,7 @@ describe('public runtime config consumers', () => {
         })
       );
       await waitFor(() =>
-        expect(shownText(getByTestId(PageObjectId.HEADER_TITLE))).toBe(
+        expect(shownText(getByTestId(PageObjectID.HEADER_TITLE))).toBe(
           'Updated override host'
         )
       );
@@ -302,7 +302,7 @@ describe('public runtime config consumers', () => {
         sent.push(message.input.text);
       },
     };
-    const config: Partial<PublicConfig> = props({
+    const config: Partial<ChatUIConfig> = props({
       isReadonly: true,
       input: { isDisabled: true, isVisible: false },
       serviceDeskFactory: async (parameters) => {
@@ -323,30 +323,30 @@ describe('public runtime config consumers', () => {
       await waitFor(() => expect(inputField().disabled).toBe(false));
       expect(isHidden(inputField())).toBe(false);
       await typeText('Before disconnection');
-      await click(getByTestId(PageObjectId.INPUT_SEND));
+      await click(getByTestId(PageObjectID.INPUT_SEND));
       await waitFor(() => expect(sent).toEqual(['Before disconnection']));
       await act(() =>
         callback.setErrorStatus({
-          type: ErrorType.DISCONNECTED,
+          type: ServiceDeskErrorType.DISCONNECTED,
           isDisconnected: true,
         })
       );
       await waitFor(() => expect(inputField().disabled).toBe(true));
       await act(() =>
         callback.setErrorStatus({
-          type: ErrorType.DISCONNECTED,
+          type: ServiceDeskErrorType.DISCONNECTED,
           isDisconnected: false,
         })
       );
       await waitFor(() => expect(inputField().disabled).toBe(false));
       await typeText('After reconnection');
-      await click(getByTestId(PageObjectId.INPUT_SEND));
+      await click(getByTestId(PageObjectID.INPUT_SEND));
       await waitFor(() =>
         expect(sent).toEqual(['Before disconnection', 'After reconnection'])
       );
       await act(() => mount.instance.serviceDesk.endConversation());
       await waitFor(() => {
-        const assistantField = byTestId(PageObjectId.INPUT);
+        const assistantField = byTestId(PageObjectID.INPUT);
         expect(assistantField === null || isHidden(assistantField)).toBe(true);
       });
     } finally {
@@ -379,7 +379,7 @@ describe('public runtime config consumers', () => {
           responseOf('retained-widget', [widget])
         )
       );
-      const panel = () => getByTestId(PageObjectId.MAIN_PANEL);
+      const panel = () => getByTestId(PageObjectID.MAIN_PANEL);
       const field = await waitFor(() => {
         const shown = byRole('textbox', 'Retained widget field');
         expect(isShownWithin(shown, panel())).toBe(true);
@@ -398,7 +398,7 @@ describe('public runtime config consumers', () => {
       });
       await mount.rerender(config('Renamed bot', 'After update'));
       await waitFor(() =>
-        expect(shownText(getByTestId(PageObjectId.HEADER_TITLE))).toBe(
+        expect(shownText(getByTestId(PageObjectID.HEADER_TITLE))).toBe(
           'After update'
         )
       );

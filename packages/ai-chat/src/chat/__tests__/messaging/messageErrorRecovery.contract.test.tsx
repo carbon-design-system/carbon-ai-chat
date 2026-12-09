@@ -11,9 +11,9 @@ import { act, waitFor } from '@testing-library/react';
 
 import {
   MessageResponseTypes,
-  OnErrorType,
+  ErrorType,
   type GenericItem,
-  type OnErrorData,
+  type ChatUIErrorData,
 } from '../../../aiChatEntry';
 import {
   addChunk,
@@ -34,7 +34,7 @@ describe('legacy rendered message compatibility', () => {
   contractSetup();
 
   it('contains an addMessage renderer failure and displays later messages', async () => {
-    const onError = vi.fn<(...args: [OnErrorData]) => void>();
+    const onError = vi.fn<(...args: [ChatUIErrorData]) => void>();
     const { instance } = await contractChat({
       openChatByDefault: true,
       messaging: { skipWelcome: true },
@@ -53,7 +53,7 @@ describe('legacy rendered message compatibility', () => {
     );
     await waitFor(() => {
       expect(onError.mock.calls.map(([data]) => data.errorType)).toEqual([
-        OnErrorType.RENDER,
+        ErrorType.RENDER,
       ]);
       expect(mainPanelText()).toContain('Before the broken option');
       expect(mainPanelText()).toContain('This reply could not be displayed.');
@@ -71,12 +71,12 @@ describe('legacy rendered message compatibility', () => {
       expect(mainPanelText()).toContain('A later reply is still displayed')
     );
     expect(onError.mock.calls.map(([data]) => data.errorType)).toEqual([
-      OnErrorType.RENDER,
+      ErrorType.RENDER,
     ]);
   });
 
   it('contains a streamed renderer failure and displays later messages', async () => {
-    const onError = vi.fn<(...args: [OnErrorData]) => void>();
+    const onError = vi.fn<(...args: [ChatUIErrorData]) => void>();
     const { instance } = await contractChat({
       openChatByDefault: true,
       messaging: { skipWelcome: true },
@@ -108,7 +108,7 @@ describe('legacy rendered message compatibility', () => {
     );
     await waitFor(() => {
       expect(onError.mock.calls.map(([data]) => data.errorType)).toEqual([
-        OnErrorType.RENDER,
+        ErrorType.RENDER,
       ]);
       expect(mainPanelText()).toContain('Before the streamed option');
       expect(mainPanelText()).toContain(
@@ -139,7 +139,7 @@ describe('legacy rendered message compatibility', () => {
       expect(mainPanelText()).toContain('A later stream still displays')
     );
     expect(onError.mock.calls.map(([data]) => data.errorType)).toEqual([
-      OnErrorType.RENDER,
+      ErrorType.RENDER,
     ]);
   });
 });

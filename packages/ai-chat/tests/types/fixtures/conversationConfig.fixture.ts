@@ -15,7 +15,7 @@
  */
 
 import type { InputConfig } from '../../../src/types/config/InputConfig';
-import type { PublicConfig } from '../../../src/types/config/PublicConfig';
+import type { ChatUIConfig } from '../../../src/types/config/PublicConfig';
 import type {
   ConversationAppConfig,
   ConversationConfig,
@@ -35,7 +35,7 @@ type Narrowed = 'input';
 type Matches = {
   [K in Exclude<keyof ConversationConfig, SdkOnly | Narrowed>]-?: Equal<
     ConversationConfig[K],
-    PublicConfig[K]
+    ChatUIConfig[K]
   >;
 };
 
@@ -68,7 +68,7 @@ export const inputFlagsMatch: {
 };
 
 export const sdkOnlyIsAbsent: Equal<
-  Extract<keyof PublicConfig, SdkOnly>,
+  Extract<keyof ChatUIConfig, SdkOnly>,
   never
 > = true;
 

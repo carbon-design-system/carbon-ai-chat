@@ -52,16 +52,16 @@ Set them on an element that contains the chat. They inherit through the chat's s
 
 ## Deprecated: force a theme from config
 
-> **Deprecated:** {@link PublicConfig.injectCarbonTheme | injectCarbonTheme} and {@link LayoutConfig.customProperties | customProperties} are deprecated, and 2.0.0 removes them. Set your theme and your overrides with CSS instead, as shown above. Both keep working until 2.0.0. [ADR-0004](https://github.com/carbon-design-system/carbon-ai-chat/blob/main/docs/adr/0004-component-styling-contract.md) explains the change.
+> **Deprecated:** {@link ChatUIConfig.injectCarbonTheme | injectCarbonTheme} and {@link LayoutConfig.customProperties | customProperties} are deprecated, and 2.0.0 removes them. Set your theme and your overrides with CSS instead, as shown above. Both keep working until 2.0.0. [ADR-0004](https://github.com/carbon-design-system/carbon-ai-chat/blob/main/docs/adr/0004-component-styling-contract.md) explains the change.
 
 `injectCarbonTheme` forces one of four themes — {@link CarbonTheme.WHITE}, {@link CarbonTheme.G10}, {@link CarbonTheme.G90}, or {@link CarbonTheme.G100} — by injecting its tokens into the chat's shadow DOM. A forced theme also stops page-level `--cds-*` overrides from reaching the Carbon components inside the chat. Until you move off it, set those overrides through `customProperties`, which the chat injects inside its own DOM. A bare key sets a `--cds-aichat-*` token, and a key prefixed with `$` sets a Carbon `--cds-*` token. `$`-prefixed values must be hexadecimal colors.
 
 ```tsx
 import { ChatContainer, CarbonTheme } from '@carbon/ai-chat';
-import type { PublicConfig } from '@carbon/ai-chat';
+import type { ChatUIConfig } from '@carbon/ai-chat';
 
 // Deprecated: removed in 2.0.0. Use page CSS instead.
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   injectCarbonTheme: CarbonTheme.G100,
   layout: {
     customProperties: {
@@ -87,4 +87,4 @@ See [React](./React.md) and [web components](./WebComponent.md) for how config r
 
 - [Layout](./Layout.md) — the `--cds-aichat-*` sizing and placement tokens. [Launcher](./Launcher.md) covers the launcher and unread-indicator tokens.
 - [@carbon/themes](https://github.com/carbon-design-system/carbon/tree/main/packages/themes) — theme tokens and palette.
-- {@link PublicConfig} — full config reference.
+- {@link ChatUIConfig} — full config reference.

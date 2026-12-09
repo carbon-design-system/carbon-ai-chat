@@ -16,8 +16,8 @@ import {
   MessageResponse,
   MessageResponseTypes,
   MessageState,
-  OnErrorData,
-  OnErrorType,
+  ChatUIErrorData,
+  ErrorType,
 } from '../../../aiChatEntry';
 import {
   describeShared,
@@ -34,7 +34,7 @@ const RECEIVE_EVENTS = [BusEventType.PRE_RECEIVE, BusEventType.RECEIVE];
 // @covers instance.messaging.upsertMessage config.onError state.messages
 describeShared('upsertMessage when the updater fails', (makeDriver) => {
   it('rejects with what a sync updater threw, calls no onError, and keeps the message', async () => {
-    const onError = vi.fn<(...args: [OnErrorData]) => void>();
+    const onError = vi.fn<(...args: [ChatUIErrorData]) => void>();
     const chat = await makeDriver({ onError });
     await upsertText(chat, 'm1', MessageState.STREAMING, 'kept');
     const events = recordEvents(chat, RECEIVE_EVENTS);
@@ -52,7 +52,7 @@ describeShared('upsertMessage when the updater fails', (makeDriver) => {
   });
 
   it('rejects with what an async updater rejected with, and stores nothing for a new ID', async () => {
-    const onError = vi.fn<(...args: [OnErrorData]) => void>();
+    const onError = vi.fn<(...args: [ChatUIErrorData]) => void>();
     const chat = await makeDriver({ onError });
     const error = new Error('later boom');
     await act(async () => {
@@ -210,7 +210,7 @@ describeShared('upsertMessage reports an item it cannot draw', (makeDriver) => {
   it.each([MessageState.COMPLETE, MessageState.ERROR])(
     'calls onError once with RENDER and the item for a %s write, and still resolves',
     async (state) => {
-      const onError = vi.fn<(...args: [OnErrorData]) => void>();
+      const onError = vi.fn<(...args: [ChatUIErrorData]) => void>();
       const chat = await makeDriver({ onError });
       await act(async () => {
         await expect(
@@ -219,7 +219,7 @@ describeShared('upsertMessage reports an item it cannot draw', (makeDriver) => {
       });
       expect(onError).toHaveBeenCalledTimes(1);
       const [report] = onError.mock.calls[0];
-      expect(report.errorType).toBe(OnErrorType.RENDER);
+      expect(report.errorType).toBe(ErrorType.RENDER);
       expect(report.otherData).toEqual({
         messageID: 'g1',
         responseType: MessageResponseTypes.GRID,
@@ -231,7 +231,7 @@ describeShared('upsertMessage reports an item it cannot draw', (makeDriver) => {
   );
 
   it('reports nothing while STREAMING, then once at COMPLETE, and not again for repeats', async () => {
-    const onError = vi.fn<(...args: [OnErrorData]) => void>();
+    const onError = vi.fn<(...args: [ChatUIErrorData]) => void>();
     const chat = await makeDriver({ onError });
     const write = (state: MessageState) =>
       act(() =>

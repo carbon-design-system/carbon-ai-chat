@@ -10,10 +10,10 @@
 import React, { useState } from 'react';
 import { act, waitFor } from '@testing-library/react';
 import {
-  OnErrorType,
-  PageObjectId,
+  ErrorType,
+  PageObjectID,
   type CustomListProps,
-  type OnErrorData,
+  type ChatUIErrorData,
 } from '../../../aiChatEntry';
 import {
   allByRole,
@@ -106,7 +106,7 @@ describe('public custom-list DOM ownership', () => {
   });
 
   it('reports a later React custom-list failure and retires its rendered control while retaining the configured error surface', async () => {
-    const errors: OnErrorData[] = [];
+    const errors: ChatUIErrorData[] = [];
     const mount = await contractChat({
       openChatByDefault: true,
       messaging: { skipWelcome: true },
@@ -132,7 +132,7 @@ describe('public custom-list DOM ownership', () => {
       );
       await waitFor(() => expect(errors).toHaveLength(1));
       expect(errors[0]).toMatchObject({
-        errorType: OnErrorType.RENDER,
+        errorType: ErrorType.RENDER,
         otherData: {
           error: { message: expect.stringContaining(LATE_FAILURE.message) },
         },
@@ -151,7 +151,7 @@ describe('public custom-list DOM ownership', () => {
       );
       await waitFor(() =>
         expect(
-          shownText(getByTestId(PageObjectId.CATASTROPHIC_PANEL))
+          shownText(getByTestId(PageObjectID.CATASTROPHIC_PANEL))
         ).toContain('The host can still explain the failed suggestion list.')
       );
       expect(errors).toHaveLength(1);

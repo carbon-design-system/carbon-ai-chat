@@ -4,12 +4,12 @@ title: Home screen
 
 ## Overview
 
-The home screen is an optional landing view that appears before the first message, and while many use it to offer sample prompts, it is also room to introduce your assistant. Configure the home screen through {@link PublicConfig.homescreen | homescreen} with a {@link HomeScreenConfig | home screen config} object. Enable it by setting {@link HomeScreenConfig.isOn | isOn}.
+The home screen is an optional landing view that appears before the first message, and while many use it to offer sample prompts, it is also room to introduce your assistant. Configure the home screen through {@link ChatUIConfig.homescreen | homescreen} with a {@link HomeScreenConfig | home screen config} object. Enable it by setting {@link HomeScreenConfig.isOn | isOn}.
 
 ```ts
-import type { PublicConfig } from '@carbon/ai-chat';
+import type { ChatUIConfig } from '@carbon/ai-chat';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   homescreen: {
     isOn: true,
     greeting: 'How can I help you today?',
@@ -23,7 +23,7 @@ const config: PublicConfig = {
 
 ## Greeting and starters
 
-Set a welcome message with {@link HomeScreenConfig.greeting | greeting}, and add conversation-starter buttons with {@link HomeScreenConfig.starters | starters}, a {@link HomeScreenStarterButtons} object. Each {@link HomeScreenStarterButton | button} has a {@link HomeScreenStarterButton.label | label} that is also sent as the user's message when the button is clicked, and an optional {@link HomeScreenStarterButton.isSelected | isSelected} renders it as already chosen.
+Set a welcome message with {@link HomeScreenConfig.greeting | greeting}, and add conversation-starter buttons with {@link HomeScreenConfig.starters | starters}, a {@link HomeScreenStartersConfig} object. Each {@link HomeScreenStarterButton | button} has a {@link HomeScreenStarterButton.label | label} that is also sent as the user's message when the button is clicked, and an optional {@link HomeScreenStarterButton.isSelected | isSelected} renders it as already chosen.
 
 ## Custom content
 

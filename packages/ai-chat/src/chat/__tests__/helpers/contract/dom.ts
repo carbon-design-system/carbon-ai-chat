@@ -16,7 +16,7 @@
 
 import { act } from '@testing-library/react';
 
-import { PageObjectId } from '../../../../aiChatEntry';
+import { PageObjectID } from '../../../../aiChatEntry';
 
 /** Every element under `root`, through open shadow roots. */
 function* descendants(root: ParentNode): Generator<Element> {
@@ -44,7 +44,7 @@ function* walk(root: ParentNode): Generator<Element> {
 
 /** The first element with this public test ID, searching shadow roots. */
 export function byTestId(
-  testId: PageObjectId | string,
+  testId: PageObjectID | string,
   root: ParentNode = document
 ): HTMLElement | null {
   for (const element of walk(root)) {
@@ -57,7 +57,7 @@ export function byTestId(
 
 /** Like `byTestId`, but throws when no element has the test ID. */
 export function getByTestId(
-  testId: PageObjectId | string,
+  testId: PageObjectID | string,
   root: ParentNode = document
 ): HTMLElement {
   const element = byTestId(testId, root);
@@ -69,7 +69,7 @@ export function getByTestId(
 
 /** Every element with this public test ID, searching shadow roots. */
 export function allByTestId(
-  testId: PageObjectId | string,
+  testId: PageObjectID | string,
   root: ParentNode = document
 ): HTMLElement[] {
   return [...walk(root)].filter(
@@ -350,7 +350,7 @@ export function isDisabled(element: HTMLElement): boolean {
 
 /** The text the main panel shows, with whitespace collapsed. */
 export function mainPanelText(): string {
-  return shownText(getByTestId(PageObjectId.MAIN_PANEL)).replace(/\s+/g, ' ');
+  return shownText(getByTestId(PageObjectID.MAIN_PANEL)).replace(/\s+/g, ' ');
 }
 
 /**
@@ -402,7 +402,7 @@ export function focusHostButton(): HTMLButtonElement {
 
 /** The header title the chat shows, or `null` when it shows none. */
 export function headerTitle(): string | null {
-  const title = byTestId(PageObjectId.HEADER_TITLE);
+  const title = byTestId(PageObjectID.HEADER_TITLE);
   return title ? shownText(title) : null;
 }
 
@@ -421,6 +421,6 @@ export function imagesNamed(name: string): HTMLImageElement[] {
 
 /** Whether focus is in the chat's input field. */
 export function focusIsInInput(): boolean {
-  const input = byTestId(PageObjectId.INPUT);
+  const input = byTestId(PageObjectID.INPUT);
   return input !== null && isShownWithin(deepActiveElement(), input);
 }

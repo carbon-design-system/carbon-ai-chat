@@ -12,13 +12,13 @@ import {
   BusEventType,
   CancellationReason,
   MessageState,
-  OnErrorType,
+  ErrorType,
   type BusEventReceive,
   type BusEventUserDefinedResponse,
-  type ChatInstance,
+  type ChatUIInstance,
   type MessageRequest,
   type MessageResponse,
-  type OnErrorData,
+  type ChatUIErrorData,
   type PartialItemChunk,
 } from '../../../aiChatEntry';
 import {
@@ -82,23 +82,23 @@ function ownedPartial(
 }
 
 /** True when the chat's public state holds a message with this ID. */
-function hasMessage(instance: ChatInstance, messageID: string): boolean {
+function hasMessage(instance: ChatUIInstance, messageID: string): boolean {
   return instance.state.get().messages.some(({ id }) => id === messageID);
 }
 
 /** True when the chat's public state holds an item from this message. */
-function hasItemsOf(instance: ChatInstance, messageID: string): boolean {
+function hasItemsOf(instance: ChatUIInstance, messageID: string): boolean {
   const { messageItems } = instance.state.get();
   return messageItems.some((item) => item.messageID === messageID);
 }
 
 /** Waits until the chat has loaded and has no turn in progress. */
-async function waitForReady(instance: ChatInstance) {
+async function waitForReady(instance: ChatUIInstance) {
   await waitFor(() => expect(instance.state.get().status).toBe('ready'));
 }
 
 /** Records each status the chat publishes after this call. */
-function recordStatuses(instance: ChatInstance) {
+function recordStatuses(instance: ChatUIInstance) {
   const statuses: string[] = [];
   const unsubscribe = instance.state.select(
     (state) => state.status,
@@ -114,7 +114,7 @@ function recordStatuses(instance: ChatInstance) {
  * request until `finish` settles.
  */
 function mountFailingChat(
-  errors: OnErrorData[],
+  errors: ChatUIErrorData[],
   entered: Deferred<void>,
   finish: Deferred<void>
 ) {
@@ -137,7 +137,10 @@ function mountFailingChat(
 }
 
 /** Fails a real send through the transport and checks the public error. */
-async function failFirstSend(instance: ChatInstance, errors: OnErrorData[]) {
+async function failFirstSend(
+  instance: ChatUIInstance,
+  errors: ChatUIErrorData[]
+) {
   await act(async () => {
     const failed = instance.messaging.send(FAILING_TEXT);
     await expect(failed).rejects.toThrow(FAILURE);
@@ -145,7 +148,7 @@ async function failFirstSend(instance: ChatInstance, errors: OnErrorData[]) {
   expect(instance.state.get().status).toBe('error');
   expect(instance.state.get().error).not.toBeNull();
   expect(errors.map(({ errorType }) => errorType)).toEqual([
-    OnErrorType.MESSAGE_COMMUNICATION,
+    ErrorType.MESSAGE_COMMUNICATION,
   ]);
 }
 
@@ -237,7 +240,7 @@ describe('public legacy queue and callback reentry', () => {
       const finish = [deferred(), deferred(), deferred(), deferred()];
       const requests: MessageRequest[] = [];
       const signals: AbortSignal[] = [];
-      const errors: OnErrorData[] = [];
+      const errors: ChatUIErrorData[] = [];
       const receiving = deferred();
       const releaseReceive = deferred();
       const mount = await contractChat({
@@ -420,7 +423,7 @@ describe('public legacy queue and callback reentry', () => {
   it('restarts an open chat after a real send failure through loading to ready', async () => {
     const entered = deferred();
     const finish = deferred();
-    const errors: OnErrorData[] = [];
+    const errors: ChatUIErrorData[] = [];
     const mount = await mountFailingChat(errors, entered, finish);
     let unsubscribe = (): void => undefined;
     try {
@@ -441,7 +444,7 @@ describe('public legacy queue and callback reentry', () => {
   it('starts the next real send after a failure as submitted and keeps it submitted through an unrelated response', async () => {
     const entered = deferred();
     const finish = deferred();
-    const errors: OnErrorData[] = [];
+    const errors: ChatUIErrorData[] = [];
     const mount = await mountFailingChat(errors, entered, finish);
     let unsubscribe = (): void => undefined;
     let sending: Promise<void> = Promise.resolve();

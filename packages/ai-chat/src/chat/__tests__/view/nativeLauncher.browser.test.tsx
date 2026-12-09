@@ -10,7 +10,7 @@
 import { act, waitFor } from '@testing-library/react';
 import { userEvent } from 'vitest/browser';
 
-import { PageObjectId } from '../../../testing/PageObjectId';
+import { PageObjectID } from '../../../testing/PageObjectId';
 import {
   allByRole,
   byTestId,
@@ -37,7 +37,7 @@ const AVATAR =
 const EXPAND_WAIT = { timeout: 3000 };
 
 function launcher(): HTMLElement {
-  return getByTestId(PageObjectId.LAUNCHER);
+  return getByTestId(PageObjectID.LAUNCHER);
 }
 
 function launcherButton(): HTMLElement {
@@ -46,11 +46,11 @@ function launcherButton(): HTMLElement {
 }
 
 function editorFocused(): boolean {
-  return deepActive() === byTestId(PageObjectId.INPUT);
+  return deepActive() === byTestId(PageObjectID.INPUT);
 }
 
 function mainPanelShown(): boolean {
-  return isVisible(byTestId(PageObjectId.MAIN_PANEL));
+  return isVisible(byTestId(PageObjectID.MAIN_PANEL));
 }
 
 describe('native launcher', () => {
@@ -159,7 +159,7 @@ describe('native launcher', () => {
         await userEvent.keyboard('{Enter}');
         await waitFor(() => expect(mainPanelShown()).toBe(true));
         await waitFor(() => expect(editorFocused()).toBe(true));
-        await userEvent.click(getByTestId(PageObjectId.CLOSE_CHAT));
+        await userEvent.click(getByTestId(PageObjectID.CLOSE_CHAT));
         await waitFor(() => expect(mainPanelShown()).toBe(false));
         await waitFor(() => expect(isVisible(launcher())).toBe(true));
         // After a close, focus has left the window: no control a user can see
@@ -167,7 +167,7 @@ describe('native launcher', () => {
         // focused element is hidden: Chromium moves it to the page body, while
         // Firefox and WebKit leave it on the now hidden control. This pins
         // only that focus left the window; it doesn't set a focus policy.
-        const chatWindow = byTestId(PageObjectId.CHAT_WIDGET);
+        const chatWindow = byTestId(PageObjectID.CHAT_WIDGET);
         expect(chatWindow).not.toBeNull();
         expect(isVisible(chatWindow)).toBe(false);
         const active = deepActive();

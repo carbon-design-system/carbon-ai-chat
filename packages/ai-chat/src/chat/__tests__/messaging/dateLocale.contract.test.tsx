@@ -8,7 +8,10 @@
  */
 
 import { act, waitFor } from '@testing-library/react';
-import { MessageResponseTypes, type OnErrorData } from '../../../aiChatEntry';
+import {
+  MessageResponseTypes,
+  type ChatUIErrorData,
+} from '../../../aiChatEntry';
 import {
   allByRole,
   byRole,
@@ -21,7 +24,7 @@ describe('public date-picker locale', () => {
   contractSetup();
 
   it('loads French date formatting through a supported language with an unsupported region', async () => {
-    const errors: OnErrorData[] = [];
+    const errors: ChatUIErrorData[] = [];
     const mount = await contractChat({
       openChatByDefault: true,
       locale: 'fr-ZZ',

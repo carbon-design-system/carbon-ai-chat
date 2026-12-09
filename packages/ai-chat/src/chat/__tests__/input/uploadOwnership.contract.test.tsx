@@ -10,10 +10,10 @@
 import { act, waitFor } from '@testing-library/react';
 import {
   BusEventType,
-  PageObjectId,
+  PageObjectID,
   type BusEventHumanAgentPreSend,
   type MessageRequest,
-  type PublicConfig,
+  type ChatUIConfig,
   type ServiceDesk,
   type ServiceDeskCallback,
   type StructuredData,
@@ -189,11 +189,11 @@ describe('public upload and agent submission ownership', () => {
       expect(carrying[0].live).toBe('assertive');
       expect(carrying[0].text).toContain(`${TITLE}.`);
       expect(carrying[0].text).toContain(RECOVERY);
-      expect(isDisabled(getByTestId(PageObjectId.INPUT_SEND))).toBe(true);
+      expect(isDisabled(getByTestId(PageObjectID.INPUT_SEND))).toBe(true);
       await click(byRole('button', 'Owner remove zebra.pdf'));
       await click(byRole('button', 'Owner remove Apple.pdf'));
       await typeText('Recovered after removing failed files');
-      await click(getByTestId(PageObjectId.INPUT_SEND));
+      await click(getByTestId(PageObjectID.INPUT_SEND));
       await waitFor(() => expect(sent).toHaveLength(1));
       expect(sent[0].input.text).toBe('Recovered after removing failed files');
     } finally {
@@ -206,7 +206,7 @@ describe('public upload and agent submission ownership', () => {
     const entered = deferred();
     const release = deferred();
     const sent: MessageRequest[] = [];
-    const factory: NonNullable<PublicConfig['serviceDeskFactory']> = async (
+    const factory: NonNullable<ChatUIConfig['serviceDeskFactory']> = async (
       parameters
     ) => {
       callback = parameters.callback;
@@ -241,7 +241,7 @@ describe('public upload and agent submission ownership', () => {
       await act(() => mount.instance.serviceDesk.startConversation());
       await act(() => callback.agentJoined(DANA));
       await typeText('Cancel this actual agent message');
-      await click(getByTestId(PageObjectId.INPUT_SEND));
+      await click(getByTestId(PageObjectID.INPUT_SEND));
       await waitFor(() => expect(handlerWork).toBeDefined());
       await entered.promise;
       expect(sent).toHaveLength(0);
@@ -251,7 +251,7 @@ describe('public upload and agent submission ownership', () => {
       });
       mount.instance.off(handler);
       await typeText('Allow this actual agent message');
-      await click(getByTestId(PageObjectId.INPUT_SEND));
+      await click(getByTestId(PageObjectID.INPUT_SEND));
       await waitFor(() => expect(sent).toHaveLength(1));
       expect(sent[0].input.text).toBe('Allow this actual agent message');
       expect(

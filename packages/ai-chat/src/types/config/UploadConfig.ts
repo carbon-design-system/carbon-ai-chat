@@ -8,19 +8,19 @@
  */
 
 import { StructuredData } from '../messaging/Messages';
-import type { ChatSDKUploadConfig } from './ChatSDKUploadConfig';
+import type { UploadConfig } from './ChatSDKUploadConfig';
 
 /**
  * Configuration for file upload behavior in the chat input. It has the upload limits and
- * `onFileUpload` of a conversation with no interface, plus `isOn`, which draws the attach button. {@link ChatInstanceMessaging.addFile} works whenever
+ * `onFileUpload` of a conversation with no interface, plus `isOn`, which draws the attach button. {@link ChatUIInstanceMessaging.addFile} works whenever
  * `onFileUpload` is set, so you can attach files from your own control with the button off.
  *
  * @category Config
  */
-export interface UploadConfig extends ChatSDKUploadConfig {
+export interface ChatUIUploadConfig extends UploadConfig {
   /**
    * Whether the input shows its file attachment button. Defaults to `false`.
-   * {@link ChatInstanceMessaging.addFile} doesn't need it.
+   * {@link ChatUIInstanceMessaging.addFile} doesn't need it.
    *
    * The button needs `onFileUpload` too. If `isOn` is `true` but `onFileUpload` isn't
    * set, the chat logs an error and hides the attachment button.
@@ -47,7 +47,7 @@ export interface UploadConfig extends ChatSDKUploadConfig {
 
   /**
    * Called once per file when the user selects it, or when you attach one with
-   * {@link ChatInstanceMessaging.addFile}.
+   * {@link ChatUIInstanceMessaging.addFile}.
    *
    * Return a {@link StructuredData} object representing this file's contribution to the
    * pending message. The widget merges the returned `StructuredData` into
@@ -63,7 +63,7 @@ export interface UploadConfig extends ChatSDKUploadConfig {
    * file gets its own row, titled from `fileSharing_uploadErrorTitleWithName`
    * (which names the file). The recovery instruction comes from
    * `fileSharing_uploadErrorRecovery`, so don't repeat it in your own message.
-   * Reword either one through {@link PublicConfig.strings}.
+   * Reword either one through {@link ChatUIConfig.strings}.
    *
    * `fileSharing_uploadErrorTitle` and `fileSharing_uploadErrorRecovery`, with
    * your message, make up the screen-reader announcement,
@@ -74,9 +74,9 @@ export interface UploadConfig extends ChatSDKUploadConfig {
    * @param file - The `File` object selected by the user.
    * @param abortSignal - Fires if the user removes the pending upload before it
    *   completes, if the conversation restarts or clears, or its session is
-   *   destroyed ({@link ChatInstanceMessaging.restartConversation},
-   *   {@link ChatInstanceMessaging.clearConversation},
-   *   {@link ChatInstance.destroySession}), or with reason
+   *   destroyed ({@link ChatUIInstanceMessaging.restartConversation},
+   *   {@link ChatUIInstanceMessaging.clearConversation},
+   *   {@link ChatUIInstance.destroySession}), or with reason
    *   {@link CancellationReason.CHAT_REMOVED} if the chat is removed from the page.
    */
   onFileUpload?: (

@@ -11,7 +11,7 @@ import { act, waitFor } from '@testing-library/react';
 import {
   BusEventType,
   MessageSendSource,
-  PageObjectId,
+  PageObjectID,
   type BusEventPreSend,
   type BusEventSend,
 } from '../../../aiChatEntry';
@@ -47,9 +47,9 @@ describe('public input send surfaces', () => {
       await waitFor(() =>
         expect(mount.instance.state.get().status).toBe('ready')
       );
-      expect(isHidden(getByTestId(PageObjectId.HOME_SCREEN_PANEL))).toBe(false);
+      expect(isHidden(getByTestId(PageObjectID.HOME_SCREEN_PANEL))).toBe(false);
       await typeText('From the home input');
-      await click(getByTestId(PageObjectId.INPUT_SEND));
+      await click(getByTestId(PageObjectID.INPUT_SEND));
       await waitFor(() => expect(backend.requests).toHaveLength(1));
       expect(backend.requests[0].request.input.text).toBe(
         'From the home input'
@@ -74,7 +74,7 @@ describe('public input send surfaces', () => {
         expect(mount.instance.state.get().status).toBe('ready')
       );
       await typeText('From the message input');
-      await click(getByTestId(PageObjectId.INPUT_SEND));
+      await click(getByTestId(PageObjectID.INPUT_SEND));
       await waitFor(() => expect(backend.requests).toHaveLength(2));
       expect(backend.requests[1].request.input.text).toBe(
         'From the message input'

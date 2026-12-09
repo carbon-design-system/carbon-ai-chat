@@ -33,8 +33,8 @@ import { deepQuerySelector } from '@carbon/ai-chat-components/es/globals/utils/d
 import '../../web-components/cds-aichat-container';
 import { ChatContainer } from '../ChatContainer';
 import { resolvablePromise } from '../../sdk/utils/resolvablePromise';
-import { PublicConfig } from '../../types/config/PublicConfig';
-import { ChatInstance } from '../../types/instance/ChatInstance';
+import { ChatUIConfig } from '../../types/config/PublicConfig';
+import { ChatUIInstance } from '../../types/instance/ChatInstance';
 import {
   createBaseConfig,
   mockCustomSendMessage,
@@ -42,10 +42,10 @@ import {
   setupBeforeEach,
 } from '../../chat/__tests__/helpers/chat';
 
-type Callback = (instance: ChatInstance) => Promise<void> | void;
+type Callback = (instance: ChatUIInstance) => Promise<void> | void;
 
 interface MountOptions {
-  config: PublicConfig;
+  config: ChatUIConfig;
   onBeforeRender: Callback;
   onAfterRender: Callback;
 }
@@ -151,7 +151,7 @@ describe('onBeforeRender and onAfterRender across host surfaces', () => {
           order.push('before');
           return gate;
         });
-        const onAfterRender = vi.fn(async (instance: ChatInstance) => {
+        const onAfterRender = vi.fn(async (instance: ChatUIInstance) => {
           order.push(shellRendered() ? 'after:shell' : 'after:no-shell');
           expect(instance.getState().viewState.mainWindow).toBe(false);
           const editor = await instance.input.getEditor();
@@ -269,7 +269,7 @@ describe('onBeforeRender and onAfterRender across host surfaces', () => {
             returned.catch(() => {});
           }
 
-          const instance: ChatInstance = onBeforeRender.mock.calls[0][0];
+          const instance: ChatUIInstance = onBeforeRender.mock.calls[0][0];
           await act(() => instance.send('still interactive'));
           expect(
             mockCustomSendMessage.mock.calls.map(

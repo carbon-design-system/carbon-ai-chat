@@ -23,7 +23,7 @@ import { HumanAgentService } from './haa/HumanAgentService';
 import { HistoryService } from './HistoryService';
 import { NamespaceService } from './NamespaceService';
 import { UserSessionStorageService } from './UserSessionStorageService';
-import { ChatInstance } from '../../types/instance/ChatInstance';
+import { ChatUIInstance } from '../../types/instance/ChatInstance';
 import { BusEvent } from '../../types/events/eventBusTypes';
 import { ChatInstanceService } from './ChatInstanceService';
 import { HydrationService } from './HydrationService';
@@ -65,7 +65,7 @@ class ServiceManager {
   /**
    * The current instance of the Carbon AI Chat.
    */
-  instance: ChatInstance;
+  instance: ChatUIInstance;
 
   /**
    * The class used by the client to execute various chat actions.

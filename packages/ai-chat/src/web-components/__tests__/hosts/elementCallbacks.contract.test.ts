@@ -19,8 +19,8 @@ import { act, waitFor } from '@testing-library/react';
 import {
   BusEventViewChange,
   BusEventViewPreChange,
-  ChatInstance,
-  PageObjectId,
+  ChatUIInstance,
+  PageObjectID,
   ViewType,
 } from '../../../aiChatEntry';
 import {
@@ -66,11 +66,11 @@ describe.each(ELEMENT_TAGS)('onBeforeRender and onAfterRender on %s', (tag) => {
     const calls: string[] = [];
     const before = vi.fn(() => {
       calls.push(
-        `before, launcher drawn: ${!!byTestId(PageObjectId.LAUNCHER)}`
+        `before, launcher drawn: ${!!byTestId(PageObjectID.LAUNCHER)}`
       );
     });
     const after = vi.fn(() => {
-      calls.push(`after, launcher drawn: ${!!byTestId(PageObjectId.LAUNCHER)}`);
+      calls.push(`after, launcher drawn: ${!!byTestId(PageObjectID.LAUNCHER)}`);
     });
     const element = build(tag, {
       onBeforeRender: before,
@@ -82,7 +82,7 @@ describe.each(ELEMENT_TAGS)('onBeforeRender and onAfterRender on %s', (tag) => {
       'before, launcher drawn: false',
       'after, launcher drawn: true',
     ]);
-    const [handed] = before.mock.calls[0] as unknown as [ChatInstance];
+    const [handed] = before.mock.calls[0] as unknown as [ChatUIInstance];
     expect(after.mock.calls[0]).toEqual([handed]);
     expect(handed.getState().viewState).toEqual(CLOSED);
   });
@@ -96,12 +96,12 @@ describe.each(ELEMENT_TAGS)('onBeforeRender and onAfterRender on %s', (tag) => {
     );
     await pause(100);
     expect(after).not.toHaveBeenCalled();
-    expect(byTestId(PageObjectId.LAUNCHER)).toBeNull();
+    expect(byTestId(PageObjectID.LAUNCHER)).toBeNull();
     await act(async () => {
       gate.resolve();
     });
     await waitFor(() => expect(after).toHaveBeenCalledTimes(1));
-    expect(byTestId(PageObjectId.LAUNCHER)).not.toBeNull();
+    expect(byTestId(PageObjectID.LAUNCHER)).not.toBeNull();
   });
 
   // @covers element.cds-aichat-container.onBeforeRender element.cds-aichat-custom-element.onBeforeRender
@@ -129,7 +129,7 @@ describe.each(ELEMENT_TAGS)('onBeforeRender and onAfterRender on %s', (tag) => {
       await pause(100);
       expect(before).toHaveBeenCalledTimes(1);
       expect(after).not.toHaveBeenCalled();
-      expect(byTestId(PageObjectId.LAUNCHER)).toBeNull();
+      expect(byTestId(PageObjectID.LAUNCHER)).toBeNull();
     } finally {
       error.mockRestore();
     }
@@ -200,7 +200,7 @@ describe.each(ELEMENT_TAGS)('onViewPreChange and onViewChange on %s', (tag) => {
     expect(preEvent.newViewState).toEqual(OPEN);
     const [changeEvent, handed] = change.mock.calls[0] as unknown as [
       BusEventViewChange,
-      ChatInstance,
+      ChatUIInstance,
     ];
     expect(changeEvent.oldViewState).toEqual(CLOSED);
     expect(changeEvent.newViewState).toEqual(OPEN);

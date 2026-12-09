@@ -18,7 +18,7 @@ import { ChatContainer } from '../ChatContainer';
 import { ChatCustomElement } from '../ChatCustomElement';
 import { bootModuleLoader } from '../../web-components/cds-aichat-container/cds-aichat-container';
 import type { ChatContainerProps } from '../../types/component/ChatContainer';
-import type { ChatInstance } from '../../types/instance/ChatInstance';
+import type { ChatUIInstance } from '../../types/instance/ChatInstance';
 import {
   createBaseConfig,
   setupAfterEach,
@@ -38,8 +38,8 @@ async function boot(
   Wrapper: (typeof wrappers)[number][1],
   props: Partial<ChatContainerProps>
 ) {
-  let instance: ChatInstance;
-  const after = vi.fn((chat: ChatInstance) => props.onAfterRender?.(chat));
+  let instance: ChatUIInstance;
+  const after = vi.fn((chat: ChatUIInstance) => props.onAfterRender?.(chat));
   render(
     React.createElement(Wrapper, {
       ...createBaseConfig(),
@@ -48,7 +48,7 @@ async function boot(
       shouldTakeFocusIfOpensAutomatically: false,
       homescreen: { isOn: false },
       ...props,
-      onBeforeRender: (chat: ChatInstance) => {
+      onBeforeRender: (chat: ChatUIInstance) => {
         instance = chat;
       },
       onAfterRender: after,

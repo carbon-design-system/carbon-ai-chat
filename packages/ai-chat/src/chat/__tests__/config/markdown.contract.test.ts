@@ -10,9 +10,9 @@
 import { act, waitFor } from '@testing-library/react';
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   MarkdownItPlugin,
-  PublicConfig,
+  ChatUIConfig,
   ViewType,
 } from '../../../aiChatEntry';
 import {
@@ -86,7 +86,7 @@ function codeAsLink(md: MarkdownIt): void {
 const asPlugins = (...plugins: unknown[]) => plugins as MarkdownItPlugin[];
 
 /** Mounts a chat with this config and opens the main window. */
-async function openChat(config: Partial<PublicConfig> = {}) {
+async function openChat(config: Partial<ChatUIConfig> = {}) {
   const mount = await contractChat({
     ...config,
     messaging: { skipWelcome: true, ...config.messaging },
@@ -97,7 +97,7 @@ async function openChat(config: Partial<PublicConfig> = {}) {
 
 /** Adds an assistant response with one text item, and waits for `shown`. */
 async function addText(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   text: string,
   shown: string
 ): Promise<void> {

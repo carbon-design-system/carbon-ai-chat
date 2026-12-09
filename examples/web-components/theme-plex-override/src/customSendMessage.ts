@@ -24,7 +24,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   CustomSendMessageOptions,
   MessageRequest,
   MessageResponseTypes,
@@ -100,7 +100,7 @@ print(generate_lorem_ipsum(2))  # Generates 2 paragraphs of Lorem Ipsum text
 const WORD_DELAY = 40;
 
 async function doFakeTextStreaming(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   signal?: AbortSignal
 ) {
   // mock scaffolding that fakes word-by-word streaming via setTimeout. Replace
@@ -222,7 +222,7 @@ async function doFakeTextStreaming(
 async function customSendMessage(
   request: MessageRequest,
   requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   // the chat invokes `customSendMessage` once with empty input on the
   // welcome turn before the user has typed anything; treat that as the cue to
@@ -268,7 +268,7 @@ async function customSendMessage(
         });
         break;
       case 'stream text':
-        doFakeTextStreaming(instance as ChatInstance, requestOptions.signal);
+        doFakeTextStreaming(instance as ChatUIInstance, requestOptions.signal);
         break;
       default:
         instance.messaging.addMessage({

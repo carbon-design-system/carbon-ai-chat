@@ -11,7 +11,7 @@ import React from 'react';
 import { flushSync } from 'react-dom';
 import { act, render, waitFor } from '@testing-library/react';
 import { ChatContainer } from '../ChatContainer';
-import type { ChatInstance } from '../../types/instance/ChatInstance';
+import type { ChatUIInstance } from '../../types/instance/ChatInstance';
 import type HydrationBody from '../../chat/components/panels/native/HydrationBody';
 import type { ChatMountState } from '../../chat/services/chatMountState';
 import {
@@ -39,8 +39,8 @@ afterEach(() => {
 it.each([['ChatContainer', ChatContainer]] as const)(
   'keeps the loading spinner and notice when %s moves within one task',
   async (_name, Wrapper) => {
-    let instance: ChatInstance;
-    const before = vi.fn((chat: ChatInstance) => {
+    let instance: ChatUIInstance;
+    const before = vi.fn((chat: ChatUIInstance) => {
       instance = chat;
     });
     const after = vi.fn();

@@ -12,11 +12,11 @@ import { act, waitFor } from '@testing-library/react';
 import {
   BusEventType,
   CancellationReason,
-  ChatInstance,
+  ChatUIInstance,
   MessageResponse,
   MessageResponseTypes,
   PersistableState,
-  PublicConfig,
+  ChatUIConfig,
   ViewType,
   readCarbonChatSession,
 } from '../../../aiChatEntry';
@@ -42,7 +42,7 @@ const OPEN = { launcher: false, mainWindow: true };
  * Mounts a chat with the main window open, then adds a reply and shows the
  * unread indicator, so the saved fields differ from their defaults.
  */
-async function usedChat(config: Partial<PublicConfig> = {}) {
+async function usedChat(config: Partial<ChatUIConfig> = {}) {
   const backend = fakeBackend({ autoResolve: true });
   const ready = countChatReady();
   const chat = await contractChat({
@@ -63,7 +63,7 @@ async function usedChat(config: Partial<PublicConfig> = {}) {
   return { ...chat, backend, ready };
 }
 
-const destroy = (instance: ChatInstance, keepOpenState?: boolean) =>
+const destroy = (instance: ChatUIInstance, keepOpenState?: boolean) =>
   act(() => instance.destroySession(keepOpenState));
 
 // @covers instance.destroySession state.hasSentNonWelcomeMessage

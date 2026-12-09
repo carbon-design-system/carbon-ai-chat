@@ -12,13 +12,13 @@ import { act, render, waitFor } from '@testing-library/react';
 import {
   BusEventType,
   ChatContainer,
-  type ChatInstance,
+  type ChatUIInstance,
   MessageState,
-  type OnErrorData,
-  OnErrorType,
+  type ChatUIErrorData,
+  ErrorType,
   type PersistableState,
-  PageObjectId,
-  type PublicConfig,
+  PageObjectID,
+  type ChatUIConfig,
   type ServiceDesk,
   type ServiceDeskCallback,
   UserType,
@@ -37,7 +37,7 @@ import {
   textResponse,
 } from '../helpers/contract';
 
-type Factory = NonNullable<PublicConfig['serviceDeskFactory']>;
+type Factory = NonNullable<ChatUIConfig['serviceDeskFactory']>;
 const schedule = globalThis.setTimeout.bind(globalThis);
 const cancel = globalThis.clearTimeout.bind(globalThis);
 
@@ -77,8 +77,8 @@ type ContainerElement = HTMLElement & Record<string, unknown>;
 interface ConnectedContainer {
   element: ContainerElement;
   outcome: 'rendered' | 'reported';
-  errors: OnErrorData[];
-  instance: ChatInstance | null;
+  errors: ChatUIErrorData[];
+  instance: ChatUIInstance | null;
 }
 
 /**
@@ -86,23 +86,23 @@ interface ConnectedContainer {
  * it has rendered or has reported an error, whichever comes first.
  */
 async function connectContainer(
-  properties: Partial<PublicConfig>
+  properties: Partial<ChatUIConfig>
 ): Promise<ConnectedContainer> {
   const element = document.createElement(
     'cds-aichat-container'
   ) as unknown as ContainerElement;
-  const errors: OnErrorData[] = [];
-  let instance: ChatInstance | null = null;
+  const errors: ChatUIErrorData[] = [];
+  let instance: ChatUIInstance | null = null;
   let settle: (outcome: ConnectedContainer['outcome']) => void;
   const settled = new Promise<ConnectedContainer['outcome']>((resolve) => {
     settle = resolve;
   });
   Object.assign(element, properties, {
-    onError: (data: OnErrorData) => {
+    onError: (data: ChatUIErrorData) => {
       errors.push(data);
       settle('reported');
     },
-    onBeforeRender: (handed: ChatInstance) => {
+    onBeforeRender: (handed: ChatUIInstance) => {
       instance = handed;
     },
     onAfterRender: () => settle('rendered'),
@@ -140,7 +140,7 @@ describe('public host lifecycle', () => {
         },
       };
     };
-    const config: PublicConfig = {
+    const config: ChatUIConfig = {
       namespace: 'host-expiry-agent',
       openChatByDefault: true,
       messaging: { skipWelcome: true },
@@ -250,7 +250,7 @@ describe('public host lifecycle', () => {
       values.push(state);
       order.push('saved');
     };
-    const config: PublicConfig = {
+    const config: ChatUIConfig = {
       namespace: 'host-owned-lifecycle',
       openChatByDefault: true,
       messaging: { skipWelcome: true },
@@ -345,10 +345,10 @@ describe('public host lifecycle', () => {
       });
       return ownedFactory;
     };
-    const abandoned: ChatInstance[] = [];
+    const abandoned: ChatUIInstance[] = [];
     let second: ReturnType<typeof render>;
     let third: ReturnType<typeof render>;
-    let current: ChatInstance;
+    let current: ChatUIInstance;
     try {
       await act(() =>
         first.instance.messaging.addMessage(
@@ -418,7 +418,7 @@ describe('public host lifecycle', () => {
   });
 
   it('copies caller-owned header config and applies an explicit later host update', async () => {
-    const config: PublicConfig = {
+    const config: ChatUIConfig = {
       namespace: 'host-header-copy',
       header: { title: 'Original lifecycle header' },
       openChatByDefault: true,
@@ -433,7 +433,7 @@ describe('public host lifecycle', () => {
           textResponse('Still running', 'copy')
         )
       );
-      expect(shownText(getByTestId(PageObjectId.HEADER_TITLE)).trim()).toBe(
+      expect(shownText(getByTestId(PageObjectID.HEADER_TITLE)).trim()).toBe(
         'Original lifecycle header'
       );
       await mount.rerender({
@@ -441,7 +441,7 @@ describe('public host lifecycle', () => {
         header: { title: 'Explicit lifecycle update' },
       });
       await waitFor(() =>
-        expect(shownText(getByTestId(PageObjectId.HEADER_TITLE)).trim()).toBe(
+        expect(shownText(getByTestId(PageObjectID.HEADER_TITLE)).trim()).toBe(
           'Explicit lifecycle update'
         )
       );
@@ -453,7 +453,7 @@ describe('public host lifecycle', () => {
   it('moves a reused chat to the namespace its cds-aichat-container is given, so a mount on the old one starts a new chat and the new one is held', async () => {
     const from = 'host-move-from';
     const to = 'host-move-to';
-    const properties = (namespace: string): Partial<PublicConfig> => ({
+    const properties = (namespace: string): Partial<ChatUIConfig> => ({
       namespace,
       openChatByDefault: true,
       messaging: { skipWelcome: true },
@@ -485,7 +485,7 @@ describe('public host lifecycle', () => {
       connected.push(blocked);
       expect(blocked.outcome).toBe('reported');
       expect(blocked.errors).toHaveLength(1);
-      expect(blocked.errors[0].errorType).toBe(OnErrorType.INTEGRATION_ERROR);
+      expect(blocked.errors[0].errorType).toBe(ErrorType.INTEGRATION_ERROR);
       expect(blocked.errors[0].message).toContain(`"${to}"`);
       expect(moved.instance.state.get().messages.map(({ id }) => id)).toEqual([
         'moved',
@@ -679,7 +679,7 @@ describe('public host lifecycle', () => {
       openChatByDefault: true,
       messaging: { skipWelcome: true },
       lifecycle: { reuseInstance: true },
-      onBeforeRender: async (instance: ChatInstance) => {
+      onBeforeRender: async (instance: ChatUIInstance) => {
         await instance.messaging.addMessage(
           textResponse('Destroyed before render', 'destroyed')
         );

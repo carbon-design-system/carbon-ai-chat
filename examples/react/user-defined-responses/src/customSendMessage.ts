@@ -24,7 +24,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   CustomSendMessageOptions,
   MessageRequest,
   MessageResponseTypes,
@@ -39,7 +39,7 @@ Type \`user_defined\` to receive a custom response that is rendered by your own 
 async function customSendMessage(
   request: MessageRequest,
   _requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   // Empty input fires once on chat open as a hello-from-the-bot trigger.
   if (request.input.text === '') {

@@ -14,7 +14,7 @@ import {
   MessageResponseTypes,
   PanelType,
   type BusEventWorkspaceOpen,
-  type ChatInstance,
+  type ChatUIInstance,
   type PreviewCardItem,
 } from '../../../aiChatEntry';
 import {
@@ -56,7 +56,7 @@ async function mountForCards() {
   });
 }
 
-function publicCardID(instance: ChatInstance, messageID: string) {
+function publicCardID(instance: ChatUIInstance, messageID: string) {
   return instance.state
     .get()
     .messageItems.find(

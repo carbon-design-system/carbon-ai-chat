@@ -10,10 +10,10 @@
 import { act, waitFor } from '@testing-library/react';
 import {
   BusEventType,
-  OnErrorType,
+  ErrorType,
   type HistoryItem,
-  type OnErrorData,
-  type PublicConfig,
+  type ChatUIErrorData,
+  type ChatUIConfig,
   type ServiceDesk,
 } from '../../../aiChatEntry';
 import {
@@ -47,7 +47,7 @@ function watch<T>(work: Promise<T>): Promise<T> {
 
 function integration() {
   let starts = 0;
-  const factory: NonNullable<PublicConfig['serviceDeskFactory']> = async () => {
+  const factory: NonNullable<ChatUIConfig['serviceDeskFactory']> = async () => {
     const desk: ServiceDesk = {
       getName: () => 'Lazy public start desk',
       startChat: async () => {
@@ -225,7 +225,7 @@ describe('public lazy host agent start', () => {
     const entered = deferred();
     const desk = integration();
     const failure = new Error('Consumer history service unavailable');
-    const errors: OnErrorData[] = [];
+    const errors: ChatUIErrorData[] = [];
     const mount = await contractChat({
       onError: (error): void => {
         errors.push(error);
@@ -251,7 +251,7 @@ describe('public lazy host agent start', () => {
       ).rejects.toBe(failure);
       await waitFor(() => expect(errors).toHaveLength(1));
       expect(errors[0]).toMatchObject({
-        errorType: OnErrorType.HYDRATION,
+        errorType: ErrorType.HYDRATION,
         otherData: failure,
       });
       expect(desk.starts).toBe(0);

@@ -32,7 +32,7 @@ import {
 import actions from '../../sdk/store/actions';
 import { shallowEqual } from '../../sdk/store/appStore';
 import { AppState } from '../../types/state/AppState';
-import { PublicConfig } from '../../types/config/PublicConfig';
+import { ChatUIConfig } from '../../types/config/PublicConfig';
 import {
   makeConfigStore,
   applyConfigChange,
@@ -42,13 +42,13 @@ import {
 /** Build a store seeded from config, using the shared harness. */
 const makeStore = makeConfigStore;
 
-const BASE_CONFIG: PublicConfig = {
+const BASE_CONFIG: ChatUIConfig = {
   header: { name: 'Assistant' },
   layout: { showFrame: true },
   launcher: { isOn: true },
   input: { isDisabled: false },
   shouldSanitizeHTML: true,
-} as PublicConfig;
+} as ChatUIConfig;
 
 describe('config-change re-render counts', () => {
   it('a single input.isDisabled toggle re-renders only the input-flag consumer', () => {
@@ -298,7 +298,7 @@ describe('config-change re-render counts', () => {
     applyConfigChange(store, {
       ...BASE_CONFIG,
       persistFeedback: true,
-    } as PublicConfig);
+    } as ChatUIConfig);
     expect(messagesBagRenders).toBe(2);
 
     // The bag reads the shortcut config from `derived`, so turning the shortcut on must
@@ -309,7 +309,7 @@ describe('config-change re-render counts', () => {
       keyboardShortcuts: {
         messageFocusToggle: { key: 'F6', modifiers: {}, isOn: true },
       },
-    } as PublicConfig);
+    } as ChatUIConfig);
     expect(messagesBagRenders).toBe(3);
   });
 

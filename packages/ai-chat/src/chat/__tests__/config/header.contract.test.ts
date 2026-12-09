@@ -13,8 +13,8 @@ import { act, waitFor } from '@testing-library/react';
 import {
   BusEventType,
   HeaderConfig,
-  PageObjectId,
-  PublicConfig,
+  PageObjectID,
+  ChatUIConfig,
   ViewType,
 } from '../../../aiChatEntry';
 import {
@@ -44,7 +44,7 @@ const STRINGS = {
 /** Mounts a chat with the test strings and this header, and opens it. */
 async function openWithHeader(
   header: HeaderConfig,
-  config: Partial<PublicConfig> = {}
+  config: Partial<ChatUIConfig> = {}
 ) {
   const mount = await contractChat({
     ...config,
@@ -76,17 +76,17 @@ describe('header title and name', () => {
 
   it('shows header.title and header.name under their test IDs', async () => {
     await openWithHeader({ title: 'Contract title', name: 'Contract name' });
-    expect(shownText(getByTestId(PageObjectId.HEADER_TITLE)).trim()).toBe(
+    expect(shownText(getByTestId(PageObjectID.HEADER_TITLE)).trim()).toBe(
       'Contract title'
     );
-    expect(shownText(getByTestId(PageObjectId.HEADER_NAME)).trim()).toBe(
+    expect(shownText(getByTestId(PageObjectID.HEADER_NAME)).trim()).toBe(
       'Contract name'
     );
   });
 
   it('shows no title or name text when neither is set', async () => {
     await openWithHeader({});
-    for (const id of [PageObjectId.HEADER_TITLE, PageObjectId.HEADER_NAME]) {
+    for (const id of [PageObjectID.HEADER_TITLE, PageObjectID.HEADER_NAME]) {
       const element = byTestId(id);
       expect(element === null ? '' : shownText(element).trim()).toBe('');
     }
@@ -99,13 +99,13 @@ describe('header.hideMinimizeButton', () => {
 
   it('shows the close button by default', async () => {
     await openWithHeader({});
-    expect(byTestId(PageObjectId.CLOSE_CHAT)).not.toBeNull();
+    expect(byTestId(PageObjectID.CLOSE_CHAT)).not.toBeNull();
     expect(allByRole('button', STRINGS.launcher_isOpen)).toHaveLength(1);
   });
 
   it('removes the close button when true', async () => {
     await openWithHeader({ hideMinimizeButton: true });
-    expect(byTestId(PageObjectId.CLOSE_CHAT)).toBeNull();
+    expect(byTestId(PageObjectID.CLOSE_CHAT)).toBeNull();
     expect(allByRole('button', STRINGS.launcher_isOpen)).toHaveLength(0);
   });
 });

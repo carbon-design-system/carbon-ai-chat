@@ -16,7 +16,7 @@ import { property, state } from 'lit/decorators.js';
 import { prefix } from '@carbon/ai-chat-components/es/globals/settings.js';
 import { createMarkdownPluginHostController } from '@carbon/ai-chat-components/es/components/aichat-markdown/utils/plugin-host-container.js';
 import { preloadPromptLineRich } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/prompt-line-rich-loader.js';
-import { PublicConfig } from '../../types/config/PublicConfig';
+import { ChatUIConfig } from '../../types/config/PublicConfig';
 
 import { FlattenedConfigElement } from '../shared/FlattenedConfigElement';
 
@@ -31,9 +31,9 @@ import type { ChatRenderer, ChatRenderMount } from '../shared/react-renderer';
 
 import { chatMountStateContext } from '../shared/chat-mount-state-context';
 
-import { ChatInstance } from '../../types/instance/ChatInstance';
+import { ChatUIInstance } from '../../types/instance/ChatInstance';
 
-import type { TypeAndHandler } from '../../types/instance/EventHandlers';
+import type { EventBusSubscription } from '../../types/instance/EventHandlers';
 
 import type { ServiceManager } from '../../sdk/services/ServiceManager';
 
@@ -101,10 +101,10 @@ interface MountState {
   destroysOnUnmount?: () => boolean;
   /** The view attached to the chat: view state, extension hosts, listeners. */
   view?: MountView;
-  instance?: ChatInstance;
-  bootConfig?: PublicConfig;
+  instance?: ChatUIInstance;
+  bootConfig?: ChatUIConfig;
   appliedConfig?: AppliedConfig;
-  applyConfig?: (config: PublicConfig) => void;
+  applyConfig?: (config: ChatUIConfig) => void;
   renderReady: boolean;
   initialViewReady: boolean;
   initialViewCommitted: ResolvablePromise;
@@ -189,7 +189,7 @@ class ChatContainer extends FlattenedConfigElement {
   hostRendersCustomRequestFooter = false;
 
   /**
-   * Called once per mount, after the {@link ChatInstance} is ready and before the chat renders.
+   * Called once per mount, after the {@link ChatUIInstance} is ready and before the chat renders.
    *
    * Use it to capture the instance so you can call instance methods later. Events the chat fires while this runs
    * still reach your render callbacks.
@@ -210,16 +210,16 @@ class ChatContainer extends FlattenedConfigElement {
    * ```
    */
   @property({ attribute: false })
-  onBeforeRender: (instance: ChatInstance) => Promise<void> | void;
+  onBeforeRender: (instance: ChatUIInstance) => Promise<void> | void;
 
   /**
    * Called once per mount, after the chat first renders and applies its initial view.
    *
-   * Like `onBeforeRender`, it receives the {@link ChatInstance}. Use it when you need the instance only after the
+   * Like `onBeforeRender`, it receives the {@link ChatUIInstance}. Use it when you need the instance only after the
    * first render. It does not wait for history to load, and the chat does not wait for a promise it returns.
    */
   @property({ attribute: false })
-  onAfterRender: (instance: ChatInstance) => Promise<void> | void;
+  onAfterRender: (instance: ChatUIInstance) => Promise<void> | void;
 
   /**
    * Called before a view change (the chat opening or closing). Async — return a
@@ -246,7 +246,7 @@ class ChatContainer extends FlattenedConfigElement {
    * is ignored. It also runs at mount, for the chat's move to its first view.
    */
   @property()
-  onViewChange?: (event: BusEventViewChange, instance: ChatInstance) => void;
+  onViewChange?: (event: BusEventViewChange, instance: ChatUIInstance) => void;
 
   /**
    * Optional callback to render user defined responses. When provided, the library manages all event listening,
@@ -304,10 +304,10 @@ class ChatContainer extends FlattenedConfigElement {
    * The chat instance.
    */
   @state()
-  _instance: ChatInstance;
+  _instance: ChatUIInstance;
 
   /** Handlers this element added to the current mount's instance. */
-  private _mountHandlers: TypeAndHandler[] = [];
+  private _mountHandlers: EventBusSubscription[] = [];
 
   /**
    * True when an outer chat element (cds-aichat-custom-element) further up
@@ -456,13 +456,13 @@ class ChatContainer extends FlattenedConfigElement {
   }
 
   /** Records a subscription so {@link releaseMount} can remove it. */
-  private subscribe(handler: TypeAndHandler) {
+  private subscribe(handler: EventBusSubscription) {
     this._mountHandlers.push(handler);
     this._instance.on(handler);
   }
 
   /** Subscribes this element to the mount's instance, then calls the host. */
-  private async runBeforeRender(instance: ChatInstance) {
+  private async runBeforeRender(instance: ChatUIInstance) {
     this._instance = instance;
 
     // Opt-in view-change observation hooks. The float container manages its own
@@ -744,10 +744,10 @@ class ChatContainer extends FlattenedConfigElement {
  */
 async function bootMountChat(
   chatBoot: typeof import('../../chat/utils/chatBoot'),
-  publicConfig: PublicConfig,
+  publicConfig: ChatUIConfig,
   state: MountState,
   isCurrent: () => boolean,
-  onUnmount: () => PublicConfig['lifecycle']['onUnmount']
+  onUnmount: () => ChatUIConfig['lifecycle']['onUnmount']
 ) {
   try {
     return await chatBoot.bootPrebuiltChat({
@@ -860,7 +860,7 @@ declare global {
 
 /**
  * Attributes interface for the cds-aichat-container web component.
- * This interface extends {@link PublicConfig} with additional component-specific props,
+ * This interface extends {@link ChatUIConfig} with additional component-specific props,
  * flattening all config properties as top-level properties for better TypeScript IntelliSense.
  *
  * Object attributes, such as `header`, take JSON. If the JSON doesn't parse,
@@ -876,7 +876,7 @@ declare global {
  *
  * @category Web component
  */
-interface CdsAiChatContainerAttributes extends Omit<PublicConfig, 'markdown'> {
+interface CdsAiChatContainerAttributes extends Omit<ChatUIConfig, 'markdown'> {
   /**
    * Markdown rendering customization. Extends the framework-neutral
    * `PublicConfig.markdown` with web-component `customRenderers`.
@@ -884,7 +884,7 @@ interface CdsAiChatContainerAttributes extends Omit<PublicConfig, 'markdown'> {
   markdown?: WCMarkdown;
 
   /**
-   * Called once per mount, after the {@link ChatInstance} is ready and before the chat renders.
+   * Called once per mount, after the {@link ChatUIInstance} is ready and before the chat renders.
    *
    * Use it to capture the instance so you can call instance methods later. Events the chat fires while this runs
    * still reach your render callbacks.
@@ -896,15 +896,15 @@ interface CdsAiChatContainerAttributes extends Omit<PublicConfig, 'markdown'> {
    * Don't return a promise that waits for `onAfterRender`. That callback runs only after this promise settles, so
    * the chat would never render.
    */
-  onBeforeRender?: (instance: ChatInstance) => Promise<void> | void;
+  onBeforeRender?: (instance: ChatUIInstance) => Promise<void> | void;
 
   /**
    * Called once per mount, after the chat first renders and applies its initial view.
    *
-   * Like `onBeforeRender`, it receives the {@link ChatInstance}. Use it when you need the instance only after the
+   * Like `onBeforeRender`, it receives the {@link ChatUIInstance}. Use it when you need the instance only after the
    * first render. It does not wait for history to load, and the chat does not wait for a promise it returns.
    */
-  onAfterRender?: (instance: ChatInstance) => Promise<void> | void;
+  onAfterRender?: (instance: ChatUIInstance) => Promise<void> | void;
 
   /**
    * Called before a view change (the chat opening or closing). Async — return a Promise to defer the view
@@ -922,7 +922,7 @@ interface CdsAiChatContainerAttributes extends Omit<PublicConfig, 'markdown'> {
    * The chat reads this property once, at its first render, so a later change is ignored. It also runs at mount,
    * for the chat's move to its first view.
    */
-  onViewChange?: (event: BusEventViewChange, instance: ChatInstance) => void;
+  onViewChange?: (event: BusEventViewChange, instance: ChatUIInstance) => void;
 
   /**
    * Optional callback to render user defined responses. When provided, the library manages all event listening,

@@ -21,8 +21,8 @@ import {
   type MessageResponse,
   MessageResponseTypes,
 } from '../../types/messaging/Messages';
-import type { ChatInstance } from '../../types/instance/ChatInstance';
-import type { PublicChatState } from '../../types/instance/PublicChatState';
+import type { ChatUIInstance } from '../../types/instance/ChatInstance';
+import type { ChatUIState } from '../../types/instance/PublicChatState';
 import {
   createBaseConfig,
   renderChatAndGetInstanceWithStore,
@@ -64,7 +64,7 @@ async function mountedChat() {
 
 /** Sends one chunk of text into the streamed item `streamID`. */
 function chunk(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   streamID: string,
   text: string,
   complete = false
@@ -83,7 +83,7 @@ function chunk(
 }
 
 /** The streamed items of the live response, in `messages`, by stream ID. */
-function liveItems(state: PublicChatState): Map<string, GenericItem> {
+function liveItems(state: ChatUIState): Map<string, GenericItem> {
   const live = state.messages.find(
     ({ id }) => id === RESPONSE_ID
   ) as MessageResponse;
@@ -92,14 +92,14 @@ function liveItems(state: PublicChatState): Map<string, GenericItem> {
   );
 }
 
-function entryOf(state: PublicChatState, streamID: string) {
+function entryOf(state: ChatUIState, streamID: string) {
   return state.messageItems.find(
     ({ id }) => id === `${RESPONSE_ID}:s:${streamID}`
   );
 }
 
 /** Streams three items, so each later chunk changes one of three. */
-async function streamThreeItems(instance: ChatInstance) {
+async function streamThreeItems(instance: ChatUIInstance) {
   await chunk(instance, 'a', 'A');
   await chunk(instance, 'b', 'B');
   await chunk(instance, 'c', 'C');

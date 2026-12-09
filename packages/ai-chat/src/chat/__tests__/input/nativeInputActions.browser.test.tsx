@@ -12,7 +12,7 @@ import { act, waitFor } from '@testing-library/react';
 import Add16 from '@carbon/icons/es/add--large/16.js';
 import { page, userEvent } from 'vitest/browser';
 
-import { PageObjectId, type InputConfig } from '../../../aiChatEntry';
+import { PageObjectID, type InputConfig } from '../../../aiChatEntry';
 import {
   accessibleName,
   byTestId,
@@ -196,7 +196,7 @@ describe.each(INPUT_HOSTS)('%s native input actions', (host) => {
     expect(probe.calls).toEqual(['callback']);
     await updateInput(mount, probe, { isDisabled: true });
     await waitFor(() => expect(innerButton(trigger())).toBeDisabled());
-    expect(byTestId(PageObjectId.INPUT, mount.root)).toBeDisabled();
+    expect(byTestId(PageObjectID.INPUT, mount.root)).toBeDisabled();
     await updateInput(mount, probe, { isDisabled: false });
     await waitFor(() => expect(innerButton(trigger())).toBeEnabled());
     await userEvent.click(trigger());
@@ -213,7 +213,7 @@ describe.each(INPUT_HOSTS)('%s native input actions', (host) => {
     await waitFor(() => expect(item('input-action-callback')).toBeTruthy());
     await userEvent.click(item('input-action-callback'));
     expect(probe.calls).toEqual(['callback', 'callback']);
-    const input = byTestId(PageObjectId.INPUT, mount.root);
+    const input = byTestId(PageObjectID.INPUT, mount.root);
     await userEvent.fill(input, 'Input actions send check');
     await userEvent.keyboard('{Enter}');
     await waitFor(() =>

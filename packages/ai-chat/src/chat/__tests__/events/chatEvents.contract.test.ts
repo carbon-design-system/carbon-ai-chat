@@ -13,11 +13,11 @@ import {
   BusEventHeaderMenuClick,
   BusEventType,
   ChatContainerProps,
-  ChatInstance,
+  ChatUIInstance,
   HeaderMenuClickType,
-  PageObjectId,
+  PageObjectID,
   PanelType,
-  PublicConfig,
+  ChatUIConfig,
   ViewType,
 } from '../../../aiChatEntry';
 import {
@@ -48,7 +48,7 @@ const STRINGS = {
  * Mounts a chat with the test strings, opens the main window, and leaves the
  * home screen (a response closes it), so the header shows its navigation.
  */
-async function openConversation(config: Partial<PublicConfig> = {}) {
+async function openConversation(config: Partial<ChatUIConfig> = {}) {
   const mount = await contractChat({
     ...config,
     strings: { ...STRINGS, ...config.strings },
@@ -275,7 +275,7 @@ describe('disclaimer acceptance', () => {
   it('shows the disclaimer HTML in the disclaimer panel, with nothing accepted', async () => {
     const { instance } = await contractChat(disclaimerProps());
     await waitFor(() =>
-      expect(shownText(getByTestId(PageObjectId.DISCLAIMER_PANEL))).toContain(
+      expect(shownText(getByTestId(PageObjectID.DISCLAIMER_PANEL))).toContain(
         'Contract terms of use'
       )
     );
@@ -284,8 +284,8 @@ describe('disclaimer acceptance', () => {
 
   it('draws no disclaimer panel when isOn is false', async () => {
     await contractChat(disclaimerProps({ ...DISCLAIMER, isOn: false }));
-    expect(byTestId(PageObjectId.DISCLAIMER_PANEL)).toBeNull();
-    expect(byTestId(PageObjectId.DISCLAIMER_ACCEPT_BUTTON)).toBeNull();
+    expect(byTestId(PageObjectID.DISCLAIMER_PANEL)).toBeNull();
+    expect(byTestId(PageObjectID.DISCLAIMER_ACCEPT_BUTTON)).toBeNull();
   });
 
   it('fires disclaimerAccepted once when the user accepts, after recording it under the page hostname', async () => {
@@ -312,7 +312,7 @@ describe('disclaimer acceptance', () => {
     const fired: string[] = [];
     const second = await contractChat(
       disclaimerProps(DISCLAIMER, {
-        onBeforeRender: (instance: ChatInstance) => {
+        onBeforeRender: (instance: ChatUIInstance) => {
           instance.on({
             type: BusEventType.DISCLAIMER_ACCEPTED,
             handler: (event) => fired.push(event.type),
@@ -339,7 +339,7 @@ describe('disclaimer acceptance', () => {
       })
     );
     await waitFor(() =>
-      expect(shownText(getByTestId(PageObjectId.DISCLAIMER_PANEL))).toContain(
+      expect(shownText(getByTestId(PageObjectID.DISCLAIMER_PANEL))).toContain(
         'New contract terms'
       )
     );

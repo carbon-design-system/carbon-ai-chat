@@ -11,7 +11,7 @@ import React from 'react';
 import { act, waitFor } from '@testing-library/react';
 import {
   BusEventType,
-  PageObjectId,
+  PageObjectID,
   type MessageRequest,
 } from '../../../aiChatEntry';
 import {
@@ -61,7 +61,7 @@ describe('public request content', () => {
     const events = recordEvents(mount.instance, [
       BusEventType.CUSTOM_REQUEST_FOOTER_SLOT,
     ]);
-    const sendButton = () => getByTestId(PageObjectId.INPUT_SEND);
+    const sendButton = () => getByTestId(PageObjectID.INPUT_SEND);
     try {
       await act(async () => {
         await mount.instance.input.getEditor();
@@ -113,7 +113,7 @@ describe('public request content', () => {
         expect(allByRole('list', 'Utility sent attachments')).toHaveLength(1)
       );
       expect(
-        allByRole('heading', '', getByTestId(PageObjectId.MAIN_PANEL))
+        allByRole('heading', '', getByTestId(PageObjectID.MAIN_PANEL))
       ).toHaveLength(0);
       expect(events.events).toHaveLength(1);
       const whitespace: MessageRequest = {
@@ -145,7 +145,7 @@ describe('public request content', () => {
       expect(backend.requests).toHaveLength(3);
       expect(allByRole('list', 'Utility sent attachments')).toHaveLength(2);
       expect(
-        allByRole('heading', '', getByTestId(PageObjectId.MAIN_PANEL))
+        allByRole('heading', '', getByTestId(PageObjectID.MAIN_PANEL))
       ).toHaveLength(0);
       expect(events.events).toHaveLength(1);
       expect(allByRole('heading', 'Rich caption')).toHaveLength(1);

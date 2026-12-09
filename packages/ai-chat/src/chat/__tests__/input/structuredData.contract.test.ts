@@ -11,8 +11,8 @@ import type { MockInstance } from 'vitest';
 import { act, waitFor } from '@testing-library/react';
 
 import {
-  ChatInstance,
-  PageObjectId,
+  ChatUIInstance,
+  PageObjectID,
   StructuredData,
 } from '../../../aiChatEntry';
 import {
@@ -23,7 +23,7 @@ import {
 } from '../helpers/contract';
 
 async function setData(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   updater: (previous: StructuredData | undefined) => StructuredData | undefined
 ): Promise<void> {
   await act(async () => {
@@ -35,7 +35,7 @@ async function setData(
 async function sendFromInput(text: string): Promise<void> {
   await typeText(text);
   await act(async () => {
-    getByTestId(PageObjectId.INPUT_SEND).click();
+    getByTestId(PageObjectID.INPUT_SEND).click();
   });
 }
 
@@ -131,7 +131,7 @@ describe('input.updateStructuredData', () => {
     const { instance, backend } = await openChat();
     await setData(instance, () => RATING);
     await act(async () => {
-      getByTestId(PageObjectId.INPUT_SEND).click();
+      getByTestId(PageObjectID.INPUT_SEND).click();
     });
     expect(backend.requests).toHaveLength(0);
     expect(instance.state.get().input.structuredData).toEqual(RATING);

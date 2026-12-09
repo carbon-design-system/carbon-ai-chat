@@ -22,8 +22,8 @@ import {
   CustomSendMessageOptions,
   MessageState,
 } from '../../../types/config/MessagingConfig';
-import { OnErrorType } from '../../../types/config/ErrorConfig';
-import { PublicConfigMessaging } from '../../../types/config/PublicConfigMessaging';
+import { ErrorType } from '../../../types/config/ErrorConfig';
+import { ChatUIMessagingConfig } from '../../../types/config/PublicConfigMessaging';
 import { ServiceManager } from '../ServiceManager';
 import { PendingMessageRequest } from './pendingRequestTypes';
 import { consoleError, debugLog } from '../../utils/miscUtils';
@@ -32,13 +32,13 @@ import {
   BusEventType,
   MessageSendSource,
 } from '../../../types/events/eventBusTypes';
-import { ChatInstance } from '../../../types/instance/ChatInstance';
+import { ChatUIInstance } from '../../../types/instance/ChatInstance';
 import { streamItemID, THREAD_ID_MAIN } from '../../utils/messageUtils';
 
 type CustomSendMessageFn = (
   message: MessageRequest<any>,
   options: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) => void | Promise<void>;
 
 function getSendErrorText(error: unknown, processingError: boolean): string {
@@ -76,7 +76,7 @@ class OutboundMessageCoordinator {
       current: PendingMessageRequest,
       received?: MessageResponse
     ) => Promise<void>,
-    private getMessagingConfig: () => PublicConfigMessaging,
+    private getMessagingConfig: () => ChatUIMessagingConfig,
     private finishStreamingResponse: (
       pendingRequest: PendingMessageRequest
     ) => void,
@@ -143,7 +143,7 @@ class OutboundMessageCoordinator {
     const { messageCoordinator } = this.serviceManager;
     const messageID = pendingRequest.message.id;
     const sendError = {
-      errorType: OnErrorType.MESSAGE_COMMUNICATION,
+      errorType: ErrorType.MESSAGE_COMMUNICATION,
       message: 'An error occurred sending a message',
       otherData: resultText,
       messageID,
@@ -202,7 +202,7 @@ class OutboundMessageCoordinator {
     const resultText = getSendErrorText(error, false);
     this.addErrorMessageIfSilent(pendingRequest);
     const handlerError = {
-      errorType: OnErrorType.MESSAGE_COMMUNICATION,
+      errorType: ErrorType.MESSAGE_COMMUNICATION,
       message: 'An error occurred sending a message',
       otherData: resultText,
     };

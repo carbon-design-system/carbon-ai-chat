@@ -8,7 +8,7 @@
  */
 
 import { act, waitFor } from '@testing-library/react';
-import { PageObjectId, type StructuredData } from '../../../aiChatEntry';
+import { PageObjectID, type StructuredData } from '../../../aiChatEntry';
 import {
   click,
   contractChat,
@@ -60,7 +60,7 @@ describe('public composer agent file ownership', () => {
       expect(mount.instance.state.get().humanAgent.isUploadingFile).toBe(false);
 
       await typeText('Here are the agent notes');
-      await click(getByTestId(PageObjectId.INPUT_SEND));
+      await click(getByTestId(PageObjectID.INPUT_SEND));
       await waitFor(() =>
         expect(desk.desk.sendMessageToAgent).toHaveBeenCalledTimes(1)
       );

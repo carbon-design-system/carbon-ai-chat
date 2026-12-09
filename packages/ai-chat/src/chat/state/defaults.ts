@@ -15,11 +15,11 @@ import {
 } from '../../sdk/utils/constants';
 import { VIEW_STATE_ALL_CLOSED } from '../../sdk/store/reducerUtils';
 import {
-  DefaultCustomPanelConfigOptions,
+  DefaultCustomPanelOpenOptions,
   PanelConfigOptionsByType,
   PanelType,
   ViewState,
-  WorkspaceCustomPanelConfigOptions,
+  WorkspaceCustomPanelOpenOptions,
 } from '../../types/instance/apiTypes';
 import type { CustomPanelState } from '../../types/state/panels/CustomPanelState';
 import type { WorkspacePanelState } from '../../types/state/panels/WorkspacePanelState';
@@ -43,7 +43,7 @@ const DEFAULT_THEME_STATE: ThemeState = {
 };
 deepFreeze(DEFAULT_THEME_STATE);
 
-const DEFAULT_CUSTOM_PANEL_CONFIG_OPTIONS: DefaultCustomPanelConfigOptions = {
+const DEFAULT_CUSTOM_PANEL_CONFIG_OPTIONS: DefaultCustomPanelOpenOptions = {
   hideBackButton: false,
   disableAnimation: false,
   fullWidth: false,
@@ -53,10 +53,9 @@ const DEFAULT_CUSTOM_PANEL_CONFIG_OPTIONS: DefaultCustomPanelConfigOptions = {
 };
 deepFreeze(DEFAULT_CUSTOM_PANEL_CONFIG_OPTIONS);
 
-const WORKSPACE_CUSTOM_PANEL_CONFIG_OPTIONS: WorkspaceCustomPanelConfigOptions =
-  {
-    preferredLocation: 'end',
-  };
+const WORKSPACE_CUSTOM_PANEL_CONFIG_OPTIONS: WorkspaceCustomPanelOpenOptions = {
+  preferredLocation: 'end',
+};
 deepFreeze(WORKSPACE_CUSTOM_PANEL_CONFIG_OPTIONS);
 
 const PANEL_CONFIG_OPTIONS_BY_TYPE: PanelConfigOptionsByType = {

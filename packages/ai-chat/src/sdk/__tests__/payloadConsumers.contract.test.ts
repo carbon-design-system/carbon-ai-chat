@@ -7,7 +7,7 @@
  *  @license
  */
 
-import type { ChatSDKHandlers } from '../index';
+import type { EventBusSubscriptions } from '../index';
 import { MessageState } from '../../types/config/MessagingConfig';
 import {
   BusEventType,
@@ -40,7 +40,7 @@ describe('SDK supported payload consumers', () => {
         expect(value).toBe(Widget);
       }
       const rendered: string[] = [];
-      const handler: ChatSDKHandlers = {
+      const handler: EventBusSubscriptions = {
         type: BusEventType.USER_DEFINED_RESPONSE,
         handler: (event: BusEventUserDefinedResponse) => {
           expect(constructions).toBe(0);
@@ -134,7 +134,7 @@ describe('SDK supported payload consumers', () => {
     await withSDK(
       async (sdk) => {
         const normalized: number[][] = [];
-        const handler: ChatSDKHandlers = {
+        const handler: EventBusSubscriptions = {
           type: BusEventType.PRE_SEND,
           handler: (event: BusEventPreSend) => {
             const data = event.data.input.structured_data;

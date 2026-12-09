@@ -8,7 +8,7 @@
  */
 
 import { act, waitFor } from '@testing-library/react';
-import { PageObjectId, PanelType } from '../../../aiChatEntry';
+import { PageObjectID, PanelType } from '../../../aiChatEntry';
 import {
   allByRole,
   byRole,
@@ -43,7 +43,7 @@ describe('public panel requested before first render', () => {
         byRole(
           'button',
           'Return from initial panel',
-          getByTestId(PageObjectId.CUSTOM_PANEL)
+          getByTestId(PageObjectID.CUSTOM_PANEL)
         )
       );
       await waitFor(() =>

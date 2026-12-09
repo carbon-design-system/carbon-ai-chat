@@ -11,8 +11,8 @@ import type { StructuredData } from '../messaging/Messages';
 
 /**
  * Upload settings for a conversation with no interface: the limits
- * {@link ChatInstanceMessaging.addFile} checks, and the `onFileUpload` that transfers each file.
- * Setting `onFileUpload` turns uploads on. {@link UploadConfig} extends it with the prebuilt
+ * {@link ChatUIInstanceMessaging.addFile} checks, and the `onFileUpload` that transfers each file.
+ * Setting `onFileUpload` turns uploads on. {@link ChatUIUploadConfig} extends it with the prebuilt
  * chat's attach button.
  *
  * A `createChatSDK` function that starts a conversation with no interface arrives with the
@@ -20,7 +20,7 @@ import type { StructuredData } from '../messaging/Messages';
  *
  * @category SDK
  */
-export interface ChatSDKUploadConfig {
+export interface UploadConfig {
   /**
    * Accepted MIME types or file extensions, in the format of the HTML `accept` attribute, such as
    * `"image/*"` or `".pdf,.docx"`. All types are accepted when it's left out.

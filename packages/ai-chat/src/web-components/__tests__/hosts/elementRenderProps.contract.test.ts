@@ -19,12 +19,12 @@ import { act, waitFor } from '@testing-library/react';
 import {
   BusEventType,
   BusEventUserDefinedResponse,
-  ChatInstance,
+  ChatUIInstance,
   GenericItem,
   MessageRequest,
   MessageResponseTypes,
   MessageState,
-  PageObjectId,
+  PageObjectID,
   RenderCustomMessageFooterState,
   RenderCustomRequestFooterState,
   RenderUserDefinedInputNodeState,
@@ -57,7 +57,7 @@ function span(text: string): HTMLElement {
 
 /** Whether `node` shows in the chat's main panel. */
 function shownInMainPanel(node: Node): boolean {
-  return isShownWithin(node, getByTestId(PageObjectId.MAIN_PANEL));
+  return isShownWithin(node, getByTestId(PageObjectID.MAIN_PANEL));
 }
 
 const WIDGET: GenericItem = {
@@ -67,7 +67,7 @@ const WIDGET: GenericItem = {
 
 /** Adds a response with these items inside `act`. */
 async function addResponse(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   id: string,
   items: GenericItem[]
 ) {
@@ -89,7 +89,7 @@ describe.each(ELEMENT_TAGS)('renderUserDefinedResponse on %s', (tag) => {
     const [state, handed] = render.mock.calls[0] as unknown as [
       RenderUserDefinedState,
       WriteableElementName,
-      ChatInstance,
+      ChatUIInstance,
     ];
     expect(state).toMatchObject({
       messageItem: WIDGET,
@@ -224,7 +224,7 @@ describe.each(ELEMENT_TAGS)('renderCustomMessageFooter on %s', (tag) => {
     await waitFor(() => expect(shownInMainPanel(out)).toBe(true));
     const [state, handed] = render.mock.calls[0] as unknown as [
       RenderCustomMessageFooterState,
-      ChatInstance,
+      ChatUIInstance,
     ];
     expect(state.slotName).toBe('footer-a');
     expect(state.message.id).toBe('r1');
@@ -264,7 +264,7 @@ describe.each(ELEMENT_TAGS)('renderCustomRequestFooter on %s', (tag) => {
     await waitFor(() => expect(shownInMainPanel(out)).toBe(true));
     const [state, handed] = render.mock.calls[0] as unknown as [
       RenderCustomRequestFooterState,
-      ChatInstance,
+      ChatUIInstance,
     ];
     expect(state.message.input.text).toBe('Hello there');
     expect(state.message.id).toBe(backend.requests[0].request.id);
@@ -305,7 +305,7 @@ describe.each(ELEMENT_TAGS)('renderUserDefinedInputNode on %s', (tag) => {
     expect(chip.getRootNode()).toBe(document);
     const [state, handed] = render.mock.calls[0] as unknown as [
       RenderUserDefinedInputNodeState,
-      ChatInstance,
+      ChatUIInstance,
     ];
     expect(state.node).toEqual(node);
     expect(state.message.input.text).toBe('custom');

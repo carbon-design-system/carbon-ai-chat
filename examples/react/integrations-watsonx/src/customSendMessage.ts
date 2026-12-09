@@ -25,12 +25,12 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   CustomSendMessageOptions,
   MessageResponse,
   MessageResponseTypes,
   MessageRequest,
-  type PartialItemChunkWithId,
+  type PartialItemChunkWithID,
 } from '@carbon/ai-chat';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
 import { getWatsonxConfig } from './watsonxConfig';
@@ -80,7 +80,7 @@ async function getAccessToken(): Promise<string> {
 async function streamWatsonxResponse(
   input: string,
   _config: ReturnType<typeof getWatsonxConfig>,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ): Promise<void> {
   try {
     // Get access token
@@ -153,7 +153,7 @@ async function streamWatsonxResponse(
 
               if (shouldFlush && textBuffer.trim()) {
                 // Send buffered text as a chunk to preserve markdown structure
-                const chunk: PartialItemChunkWithId = {
+                const chunk: PartialItemChunkWithID = {
                   partial_item: {
                     response_type: MessageResponseTypes.TEXT,
                     text: textBuffer,
@@ -175,7 +175,7 @@ async function streamWatsonxResponse(
             if (result.stop_reason && result.stop_reason !== 'not_finished') {
               // Flush any remaining buffer
               if (textBuffer.trim()) {
-                const bufferChunk: PartialItemChunkWithId = {
+                const bufferChunk: PartialItemChunkWithID = {
                   partial_item: {
                     response_type: MessageResponseTypes.TEXT,
                     text: textBuffer,
@@ -263,7 +263,7 @@ async function streamWatsonxResponse(
 async function customSendMessage(
   request: MessageRequest,
   _requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   // an empty input string is the chat's "session start" signal — emit a
   // canned welcome instead of round-tripping to watsonx.ai for nothing.

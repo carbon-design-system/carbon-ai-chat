@@ -61,7 +61,7 @@ import MessageResponseFooter from './MessageResponseFooter';
 import { MessageFileAttachments } from '../components/helpers/MessageFileAttachments/MessageFileAttachments';
 import { messageHasDisplayableContent } from '../../sdk/utils/streamingUtils';
 import { createDidCatchErrorData } from '../../sdk/utils/miscUtils';
-import { OnErrorData } from '../../types/config/ErrorConfig';
+import { ChatUIErrorData } from '../../types/config/ErrorConfig';
 import { timestampToTimeString } from '../utils/timeUtils';
 import { type ScrollElementIntoViewFunction } from './MessagesComponent';
 import { MessageTypeComponent } from './MessageTypeComponent';
@@ -290,7 +290,7 @@ interface MessageState {
    * A render error caught while the item was still streaming. It is reported only if the item still fails once
    * its stream completes.
    */
-  unreportedRenderError?: OnErrorData;
+  unreportedRenderError?: ChatUIErrorData;
 
   /**
    * Indicates if the focus handle has focus. This will be used to display the focus indicator on the message.
@@ -416,7 +416,7 @@ class MessageComponent extends PureComponent<MessageProps, MessageState> {
   /**
    * Reports a render error to `onError`.
    */
-  private reportRenderError(errorData: OnErrorData) {
+  private reportRenderError(errorData: ChatUIErrorData) {
     // An item with no streaming state came from addMessage or a final_response, which reported once per item before
     // recovery existed, so a still-broken newer version of it is the same failure and doesn't report again. Upsert
     // and chunk versions carry streaming state and report each failing version.

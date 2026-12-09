@@ -12,8 +12,8 @@
  * `onError` gets, and it clears with `status`.
  */
 
-import { OnErrorType } from '../../../types/config/ErrorConfig';
-import type { ChatInstance } from '../../../types/instance/ChatInstance';
+import { ErrorType } from '../../../types/config/ErrorConfig';
+import type { ChatUIInstance } from '../../../types/instance/ChatInstance';
 import {
   createBaseConfig,
   bootChat,
@@ -22,7 +22,7 @@ import {
   setupBeforeEach,
 } from '../helpers/chat';
 
-function requestIDs(instance: ChatInstance) {
+function requestIDs(instance: ChatUIInstance) {
   return instance.state
     .get()
     .messages.filter((message) => 'input' in message)
@@ -52,7 +52,7 @@ describe('state.error', () => {
     await expect(instance.send('first')).rejects.toBeDefined();
     const [requestID] = requestIDs(instance);
     expect(instance.state.get().error).toEqual({
-      errorType: OnErrorType.MESSAGE_COMMUNICATION,
+      errorType: ErrorType.MESSAGE_COMMUNICATION,
       message: 'An error occurred sending a message',
       otherData: expect.any(String),
       messageID: requestID,

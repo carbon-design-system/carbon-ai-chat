@@ -20,7 +20,7 @@ Check one behavior at one level. When a cheaper test shows it, delete the costli
 | A cross-module test that drives… | Goes in |
 | --- | --- |
 | `createChatSDK` or the SDK handle | `src/sdk/__tests__/` |
-| the prebuilt chat's `ChatInstance`, through any host | `src/chat/__tests__/` |
+| the prebuilt chat's `ChatUIInstance`, through any host | `src/chat/__tests__/` |
 | a React wrapper's own behavior | `src/react/__tests__/` |
 | the `cds-aichat-*` hosts, or parity across hosts | `src/web-components/__tests__/` |
 
@@ -30,7 +30,7 @@ Tests follow their folder's [import rules](../AGENTS.md#source-boundaries). A te
 
 ## Prefer public behavior
 
-Aim each behavior test at a public boundary: the `ChatInstance`, a host's props, attributes, slots, and events, or the SDK handle. Calling an internal class's exported methods doesn't make a test external.
+Aim each behavior test at a public boundary: the `ChatUIInstance`, a host's props, attributes, slots, and events, or the SDK handle. Calling an internal class's exported methods doesn't make a test external.
 
 Keep an internal-only test when it shows something public tests can't reach cheaply, such as a large input matrix or a structural-sharing check. Say why in a comment: what it protects, why public tests don't cover it, and why it's worth keeping. Reducer tests, today in `src/chat/state/__tests__/`, need no comment: public tests can't cheaply reach their transition logic over many inputs. Nor does a plain unit test beside its own module, even one that imports test helpers. An internal test kept for a matrix public tests can't reach cheaply says so in one line.
 
@@ -58,7 +58,7 @@ Under `src/sdk/`, add `// @vitest-environment happy-dom` only to prove the SDK l
 | Need | Use | From |
 | --- | --- | --- |
 | A conversation store, for an SDK unit test | `sdkTestStore()` | `src/sdk/__tests__/helpers/store.ts` |
-| The prebuilt chat's `ChatInstance`, no render | `bootChat()`, or `bootChat(config, { attach: true })` for a view | `src/chat/__tests__/helpers/boot.ts` |
+| The prebuilt chat's `ChatUIInstance`, no render | `bootChat()`, or `bootChat(config, { attach: true })` for a view | `src/chat/__tests__/helpers/boot.ts` |
 | One component with chat context | `TestChatContext`, `makeConfigStore` | `src/chat/__tests__/helpers/` |
 | Assertions on the rendered chat | `renderChatAndGetInstance()` | `src/chat/__tests__/helpers/render.ts` |
 | A wait on a real event or call | `untilCalled()`, `untilDom()` | `src/chat/__tests__/helpers/waits.ts` |

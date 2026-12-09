@@ -13,7 +13,7 @@ import {
   BusEventType,
   CancellationReason,
   MessageSendSource,
-  PublicConfigMessaging,
+  ChatUIMessagingConfig,
 } from '../../../aiChatEntry';
 import {
   ContractDriver,
@@ -256,7 +256,7 @@ describeShared('restartConversation', (makeDriver) => {
 /** Mounts with the fake backend, and an open main window when `open` is set. */
 async function mountChat(
   open: boolean,
-  messaging: Partial<PublicConfigMessaging> = {}
+  messaging: Partial<ChatUIMessagingConfig> = {}
 ) {
   const backend = fakeBackend();
   const { instance } = await contractChat({

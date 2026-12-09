@@ -29,7 +29,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import '../cds-aichat-container';
 import '../cds-aichat-custom-element';
 import { ChatContainer } from '../../react/ChatContainer';
-import { ChatInstance } from '../../types/instance/ChatInstance';
+import { ChatUIInstance } from '../../types/instance/ChatInstance';
 import {
   RenderCustomRequestFooter,
   RenderCustomRequestFooterState,
@@ -48,7 +48,7 @@ const roots = new Set<Root>();
  */
 interface Surface {
   name: string;
-  instance: ChatInstance;
+  instance: ChatUIInstance;
   host: HTMLElement;
   /** The wrappers this surface has created, wherever it puts them. */
   footers: () => Element[];
@@ -76,11 +76,11 @@ async function bootWebComponent(
     state: RenderCustomRequestFooterState
   ) => HTMLElement | null
 ): Promise<Surface> {
-  let instance!: ChatInstance;
+  let instance!: ChatUIInstance;
   const element = document.createElement(tagName);
   const asHost = element as unknown as Record<string, unknown>;
   asHost.config = createBaseConfig();
-  asHost.onBeforeRender = (chatInstance: ChatInstance) => {
+  asHost.onBeforeRender = (chatInstance: ChatUIInstance) => {
     instance = chatInstance;
   };
   if (renderCustomRequestFooter) {
@@ -111,7 +111,7 @@ async function bootWebComponent(
 async function bootReact(
   renderCustomRequestFooter: RenderCustomRequestFooter
 ): Promise<Surface> {
-  let instance!: ChatInstance;
+  let instance!: ChatUIInstance;
   const mount = document.createElement('div');
   document.body.appendChild(mount);
 
@@ -120,7 +120,7 @@ async function bootReact(
   root.render(
     React.createElement(ChatContainer, {
       ...createBaseTestProps(),
-      onBeforeRender: (chatInstance: ChatInstance) => {
+      onBeforeRender: (chatInstance: ChatUIInstance) => {
         instance = chatInstance;
       },
       renderCustomRequestFooter,

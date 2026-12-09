@@ -11,7 +11,7 @@ import { act, waitFor } from '@testing-library/react';
 
 import {
   HistoryItem,
-  PublicConfigMessaging,
+  ChatUIMessagingConfig,
   ViewType,
 } from '../../../aiChatEntry';
 import {
@@ -31,7 +31,7 @@ import {
  */
 async function closedChat(
   { autoResolve = true }: { autoResolve?: boolean } = {},
-  messaging: Partial<PublicConfigMessaging> = {}
+  messaging: Partial<ChatUIMessagingConfig> = {}
 ) {
   const backend = fakeBackend({ autoResolve });
   const ready = countChatReady();

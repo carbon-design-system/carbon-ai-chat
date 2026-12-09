@@ -25,9 +25,9 @@ import { chatRegistry } from '../../sdk/createChatSDK';
 import { ServiceManager } from '../../sdk/services/ServiceManager';
 import type { ExtensionHosts } from '../../chat/services/extensionHosts';
 import type { ChatRenderer } from '../shared/react-renderer';
-import { OnErrorType } from '../../types/config/ErrorConfig';
-import type { PublicConfig } from '../../types/config/PublicConfig';
-import type { ChatInstance } from '../../types/instance/ChatInstance';
+import { ErrorType } from '../../types/config/ErrorConfig';
+import type { ChatUIConfig } from '../../types/config/PublicConfig';
+import type { ChatUIInstance } from '../../types/instance/ChatInstance';
 import type {
   ServiceDesk,
   ServiceDeskCallback,
@@ -72,8 +72,8 @@ function freshNamespace() {
 /** A reuse-on config for a namespace, with a short window. */
 function reuseConfig(
   namespace: string,
-  config: Partial<PublicConfig> = {}
-): Partial<PublicConfig> {
+  config: Partial<ChatUIConfig> = {}
+): Partial<ChatUIConfig> {
   return {
     namespace,
     messaging: { skipWelcome: true },
@@ -82,7 +82,7 @@ function reuseConfig(
   };
 }
 
-function chatElement(config: Partial<PublicConfig> = {}) {
+function chatElement(config: Partial<ChatUIConfig> = {}) {
   const element = document.createElement('cds-aichat-container') as ChatElement;
   element.config = { ...createBaseConfig(), ...config };
   element.renderer = rendererFor(element);
@@ -98,13 +98,13 @@ async function flushMicrotasks(count = 10) {
 
 interface Mounted {
   element: ChatElement;
-  instance: ChatInstance;
+  instance: ChatUIInstance;
 }
 
 /** Mounts a chat element and resolves once it rendered. */
 async function mountElement(
-  config: Partial<PublicConfig> = {},
-  beforeRender?: (instance: ChatInstance) => void
+  config: Partial<ChatUIConfig> = {},
+  beforeRender?: (instance: ChatUIInstance) => void
 ): Promise<Mounted> {
   const element = chatElement(config);
   const mounted = { element } as Mounted;
@@ -127,11 +127,11 @@ async function unmount({ element }: Mounted) {
 }
 
 /** The chat's own service manager, which the instance's test copy points to. */
-function managerOf(instance: ChatInstance): ServiceManager {
+function managerOf(instance: ChatUIInstance): ServiceManager {
   return (instance.serviceManager.messageCoordinator as any).serviceManager;
 }
 
-async function addMessage(instance: ChatInstance, id: string) {
+async function addMessage(instance: ChatUIInstance, id: string) {
   await instance.messaging.addMessage({
     id,
     output: {
@@ -297,7 +297,7 @@ describe('two shells on one namespace (O12–O14)', () => {
 
     await waitFor(() => expect(onError).toHaveBeenCalledTimes(1));
     expect(onError).toHaveBeenCalledWith({
-      errorType: OnErrorType.INTEGRATION_ERROR,
+      errorType: ErrorType.INTEGRATION_ERROR,
       message: expect.stringContaining(`"${namespace}"`),
     });
     expect(console.error).toHaveBeenCalledWith(
@@ -369,7 +369,7 @@ describe('what a host sees (O19)', () => {
   it('a remount adds no listeners of its own to the chat', async () => {
     const namespace = freshNamespace();
     const onAfterRender = vi.fn();
-    const instances: ChatInstance[] = [];
+    const instances: ChatUIInstance[] = [];
     // The real app renders, so its own subscribers count too.
     const chatFor = (key: number) => (
       <ChatContainer
@@ -426,7 +426,7 @@ describe('a namespace change on a reuse-on shell', () => {
     await waitFor(() => expect(onError).toHaveBeenCalledTimes(1));
 
     expect(onError.mock.calls[0][0].errorType).toBe(
-      OnErrorType.INTEGRATION_ERROR
+      ErrorType.INTEGRATION_ERROR
     );
     expect(chat.store.getState().config.public.namespace).toBe(own);
   });
@@ -447,7 +447,7 @@ describe('a prebuilt chat and an SDK chat never adopt each other', () => {
 
 describe('lifecycle.onUnmount', () => {
   /** A reuse-on mount whose host saw the agent chat's end events. */
-  async function mountWithAgent(config: Partial<PublicConfig>) {
+  async function mountWithAgent(config: Partial<ChatUIConfig>) {
     const { desks, factory } = deskFactory();
     const seen: string[] = [];
     const record = (event: { type: string }) => {
@@ -546,7 +546,7 @@ describe('lifecycle.onUnmount', () => {
   it("a ChatContainer key change with 'destroy' starts a new chat", async () => {
     const namespace = freshNamespace();
     const onAfterRender = vi.fn();
-    const instances: ChatInstance[] = [];
+    const instances: ChatUIInstance[] = [];
     const chatFor = (user: string) => (
       <ChatContainer
         key={user}

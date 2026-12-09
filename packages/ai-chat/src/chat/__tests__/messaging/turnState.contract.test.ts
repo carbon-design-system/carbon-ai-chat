@@ -9,7 +9,7 @@
 
 import { act } from '@testing-library/react';
 
-import { ChatInstance, MessageResponseTypes } from '../../../aiChatEntry';
+import { ChatUIInstance, MessageResponseTypes } from '../../../aiChatEntry';
 import {
   FakeBackend,
   contractChat,
@@ -28,7 +28,7 @@ async function host(call: () => unknown): Promise<void> {
   });
 }
 
-const activeResponseId = (instance: ChatInstance) =>
+const activeResponseId = (instance: ChatUIInstance) =>
   instance.getState().activeResponseId;
 
 // @covers state.activeResponseId instance.messaging.addMessage instance.send
@@ -38,7 +38,7 @@ describe('activeResponseId', () => {
   contractSetup();
 
   async function mount(): Promise<{
-    instance: ChatInstance;
+    instance: ChatUIInstance;
     backend: FakeBackend;
   }> {
     const backend = fakeBackend();

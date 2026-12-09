@@ -20,10 +20,10 @@ import type {
 } from '../config/ServiceDeskConfig';
 
 /**
- * The current phase of conversation work, exposed as `status` on {@link PublicChatState}.
+ * The current phase of conversation work, exposed as `status` on {@link ChatUIState}.
  *
  * - `loading`: the chat itself is loading history and the welcome. Calls to
- *   {@link ChatInstance.updateIsChatLoadingCounter} don't set it.
+ *   {@link ChatUIInstance.updateIsChatLoadingCounter} don't set it.
  * - `submitted`: a send is waiting for its first associated response.
  * - `streaming`: a response is active, or its sender is still pending after a response arrives.
  *   This includes the gap after the response completes and before the sender settles.
@@ -32,7 +32,7 @@ import type {
  *
  * Failure takes precedence over loading, and loading takes precedence over turn activity.
  * The failure behind `error` is in {@link ChatState.error}. An error status does not
- * guarantee a {@link PublicConfig.onError} call.
+ * guarantee a {@link ChatUIConfig.onError} call.
  *
  * @category Instance
  * @category SDK
@@ -46,7 +46,7 @@ export type ConversationStatus =
  * @category SDK
  */
 export interface PendingUpload {
-  /** Made by the chat. {@link ChatInstanceMessaging.addFile} resolves with it, and `removeFile` takes it. */
+  /** Made by the chat. {@link ChatUIInstanceMessaging.addFile} resolves with it, and `removeFile` takes it. */
   readonly id: string;
 
   /** The file that was added. */
@@ -133,7 +133,7 @@ export interface MessageItem {
 
   /**
    * `history` when the item's message came from history, such as through `customLoadHistory` or
-   * {@link ChatInstanceMessaging.insertHistory}, and `live` when it arrived in this conversation.
+   * {@link ChatUIInstanceMessaging.insertHistory}, and `live` when it arrived in this conversation.
    */
   readonly origin: 'history' | 'live';
 
@@ -157,7 +157,7 @@ export interface MessageItem {
  * @category Instance
  * @category SDK
  */
-export type PublicChatHumanAgentState = Readonly<
+export type HumanAgentState = Readonly<
   PersistedHumanAgentState & {
     /** Indicates if Carbon AI Chat is attempting to connect to an agent. */
     isConnecting: boolean;
@@ -165,7 +165,7 @@ export type PublicChatHumanAgentState = Readonly<
     /**
      * `true` from the moment the user accepts a service desk's request to share their screen until
      * the share ends: the service desk ends it, the user clicks the prebuilt chat's "stop sharing"
-     * button, you call {@link ChatInstanceServiceDeskActions.stopScreenShare}, or the conversation
+     * button, you call {@link ChatInstanceServiceDesk.stopScreenShare}, or the conversation
      * with the agent ends. It's never saved, so a reload starts it as `false`. A chat that was
      * removed keeps its last state, so it can still read `true`.
      *
@@ -209,10 +209,10 @@ export type PublicChatHumanAgentState = Readonly<
 
 /**
  * The state a conversation has with no interface: its messages, how the current turn is going,
- * and the human agent connection. {@link PublicChatState} extends it with the state the prebuilt
+ * and the human agent connection. {@link ChatUIState} extends it with the state the prebuilt
  * chat keeps for its views, input, and panels.
  *
- * In the prebuilt chat, read it through {@link ChatInstance.state}. A `createChatSDK` function that starts a
+ * In the prebuilt chat, read it through {@link ChatUIInstance.state}. A `createChatSDK` function that starts a
  * conversation with no interface arrives with the `@carbon/ai-chat/sdk` entry point in a 2.x minor release.
  *
  * @category SDK
@@ -246,11 +246,11 @@ export interface ChatState {
   /**
    * The failure behind a `status` of `error`, or `null` when there is none. It's set and cleared
    * together with `status`. A send that fails or times out, a failed history load, a streamed
-   * response the chat can't process, or {@link ChatInstanceMessaging.failTurn} sets it. The next
-   * send, a restart, a history load, or {@link ChatInstanceMessaging.clearError} clears it, and
+   * response the chat can't process, or {@link ChatUIInstanceMessaging.failTurn} sets it. The next
+   * send, a restart, a history load, or {@link ChatUIInstanceMessaging.clearError} clears it, and
    * so does a human agent's send that the service desk confirms late.
    *
-   * It has the same fields as the object {@link PublicConfig.onError} gets for that failure,
+   * It has the same fields as the object {@link ChatUIConfig.onError} gets for that failure,
    * with `messageID` naming the failed request when the error belongs to a turn. A failure the
    * chat doesn't report to `onError`, such as a human agent's send timing out or a turn you fail
    * with `failTurn`, still sets it.
@@ -262,8 +262,8 @@ export interface ChatState {
 
   /**
    * Files attached to the next message, in the order they were added. Each entry shows its upload
-   * status. {@link ChatInstanceMessaging.addFile} adds one, and
-   * {@link ChatInstanceMessaging.removeFile} takes one out. The next send carries them, then the
+   * status. {@link ChatUIInstanceMessaging.addFile} adds one, and
+   * {@link ChatUIInstanceMessaging.removeFile} takes one out. The next send carries them, then the
    * list empties. During a human agent conversation it lists the files for the service desk, which
    * transfers them when the message is sent; until then they show as `'complete'`. A restart keeps
    * them, as it keeps the prebuilt input's attachments.
@@ -274,15 +274,15 @@ export interface ChatState {
 
   /**
    * `true` while any file in `pendingUploads` is still uploading.
-   * {@link ChatInstanceMessaging.send} rejects while it's `true`.
+   * {@link ChatUIInstanceMessaging.send} rejects while it's `true`.
    *
    * Optional in 1.x so that objects typed as this state still compile; the chat always sets it.
    */
   readonly hasInFlightUploads?: boolean;
 
   /**
-   * `true` while {@link ChatInstanceMessaging.restartConversation} or
-   * {@link ChatInstanceMessaging.clearConversation} clears the conversation, from when it begins
+   * `true` while {@link ChatUIInstanceMessaging.restartConversation} or
+   * {@link ChatUIInstanceMessaging.clearConversation} clears the conversation, from when it begins
    * until it's done. It stays `false` when a {@link BusEventType.PRE_RESTART_CONVERSATION} handler
    * cancels a restart.
    *
@@ -293,7 +293,7 @@ export interface ChatState {
   /**
    * Current human agent state.
    */
-  readonly humanAgent: PublicChatHumanAgentState;
+  readonly humanAgent: HumanAgentState;
 
   /**
    * The message id of the currently active response. The "active response" is the latest response that has been
@@ -306,8 +306,8 @@ export interface ChatState {
 
 /**
  * Reads and observes immutable state snapshots of a conversation. `S` is the state there is to read:
- * a conversation with no interface reads {@link ChatState}, and {@link ChatInstance} reads the wider
- * {@link PublicChatState}.
+ * a conversation with no interface reads {@link ChatState}, and {@link ChatUIInstance} reads the wider
+ * {@link ChatUIState}.
  *
  * A `createChatSDK` function that starts a conversation with no interface arrives with the
  * `@carbon/ai-chat/sdk` entry point in a 2.x minor release.

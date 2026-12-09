@@ -17,30 +17,30 @@ import {
   MessageState,
   ViewType,
   type BusEventReceive,
-  type ChatInstance,
+  type ChatUIInstance,
   type ChatState,
   type ChatStateAccess,
   type EventBusHandler,
   type MessageResponse,
-  type PublicChatState,
+  type ChatUIState,
   type StreamChunk,
-  type TypeAndHandler,
+  type EventBusSubscription,
 } from '../../../src/serverEntry';
 // The SDK base types stay out of the package entries in 1.x, so they come from their modules.
-import type { ChatSDKInstanceMessaging } from '../../../src/types/config/ChatSDKInstanceMessaging';
+import type { ChatInstanceMessaging } from '../../../src/types/config/ChatSDKInstanceMessaging';
 import type {
-  ChatSDKEventType,
-  ChatSDKHandlers,
-  ChatSDKInstance,
+  ChatEventType,
+  EventBusSubscriptions,
+  ChatInstance,
 } from '../../../src/types/instance/ChatSDKInstance';
 
-declare const sdk: ChatSDKInstance;
-declare const chat: ChatInstance;
+declare const sdk: ChatInstance;
+declare const chat: ChatUIInstance;
 declare const message: MessageResponse;
 declare const chunk: StreamChunk;
 
 // The SDK instance has exactly messaging, service-desk actions, state, and the event bus.
-export const sdkMembers: Record<keyof ChatSDKInstance, true> = {
+export const sdkMembers: Record<keyof ChatInstance, true> = {
   messaging: true,
   serviceDesk: true,
   state: true,
@@ -55,10 +55,10 @@ sdk.requestFocus();
 export const sdkChangeView = sdk.changeView;
 
 // ChatInstance extends it, so prebuilt-chat instances work wherever SDK code expects one.
-export const prebuiltAsSdk: ChatSDKInstance = chat;
+export const prebuiltAsSdk: ChatInstance = chat;
 
 // SDK handlers accept exactly the 18 conversation events.
-export const sdkEvents: Record<ChatSDKEventType, true> = {
+export const sdkEvents: Record<ChatEventType, true> = {
   [BusEventType.PRE_SEND]: true,
   [BusEventType.SEND]: true,
   [BusEventType.PRE_RECEIVE]: true,
@@ -79,11 +79,11 @@ export const sdkEvents: Record<ChatSDKEventType, true> = {
   [BusEventType.HUMAN_AGENT_ARE_ANY_AGENTS_ONLINE]: true,
 };
 
-export const sdkHandlers: ChatSDKHandlers = [
+export const sdkHandlers: EventBusSubscriptions = [
   {
     type: BusEventType.RECEIVE,
     handler: (_event, instance) => {
-      const conversation: ChatSDKInstance = instance;
+      const conversation: ChatInstance = instance;
       // @ts-expect-error SDK handlers receive the conversation without view members.
       instance.requestFocus();
       return conversation;
@@ -107,24 +107,24 @@ sdk.off({
   type: BusEventType.VIEW_CHANGE,
   handler: () => undefined,
 });
-export const sdkChained: ChatSDKInstance = sdk.on(sdkHandlers).off(sdkHandlers);
+export const sdkChained: ChatInstance = sdk.on(sdkHandlers).off(sdkHandlers);
 
 // sdkTypes.test.ts checks these probes: a handler typed for the prebuilt chat (an EventBusHandler with
 // its ChatInstance default, or an arrow annotated with ChatInstance) is not an SDK handler under
 // strictFunctionTypes. Assignability is checked there, not here, because the package tsconfig
 // compiles this fixture with that flag off.
-export type PrebuiltReceiveHandlerProbe = TypeAndHandler<
+export type PrebuiltReceiveHandlerProbe = EventBusSubscription<
+  ChatUIInstance,
+  BusEventType.RECEIVE
+>;
+export type SDKReceiveHandlerProbe = EventBusSubscription<
   ChatInstance,
   BusEventType.RECEIVE
 >;
-export type SDKReceiveHandlerProbe = TypeAndHandler<
-  ChatSDKInstance,
-  BusEventType.RECEIVE
->;
-export type ChatSDKHandlersProbe = ChatSDKHandlers;
+export type ChatSDKHandlersProbe = EventBusSubscriptions;
 
 // Prebuilt-chat handlers still accept every event with the full chat instance.
-export const prebuiltChained: ChatInstance = chat
+export const prebuiltChained: ChatUIInstance = chat
   .on({
     type: BusEventType.CHAT_READY,
     handler: (_event, instance) => instance.requestFocus(),
@@ -140,30 +140,29 @@ export const receiveHandler: EventBusHandler<BusEventReceive> = (
   event,
   instance
 ) => {
-  const prebuilt: ChatInstance = instance;
+  const prebuilt: ChatUIInstance = instance;
   prebuilt.scrollToMessage(event.data.id ?? '');
 };
-export const typedHandler: TypeAndHandler = {
+export const typedHandler: EventBusSubscription = {
   type: BusEventType.VIEW_CHANGE,
   handler: (_event, instance) => instance.requestFocus(),
 };
 chat.off(typedHandler);
 
 // SDK messaging has exactly these methods.
-export const sdkMessagingMembers: Record<keyof ChatSDKInstanceMessaging, true> =
-  {
-    send: true,
-    stop: true,
-    failTurn: true,
-    clearError: true,
-    addFile: true,
-    removeFile: true,
-    upsertMessage: true,
-    removeMessages: true,
-    clearConversation: true,
-    insertHistory: true,
-    restartConversation: true,
-  };
+export const sdkMessagingMembers: Record<keyof ChatInstanceMessaging, true> = {
+  send: true,
+  stop: true,
+  failTurn: true,
+  clearError: true,
+  addFile: true,
+  removeFile: true,
+  upsertMessage: true,
+  removeMessages: true,
+  clearConversation: true,
+  insertHistory: true,
+  restartConversation: true,
+};
 
 // SDK messaging writes through upsertMessage only.
 sdk.messaging.upsertMessage('message-1', MessageState.COMPLETE, () => message);
@@ -178,8 +177,8 @@ export const sent: Promise<void> = sdk.messaging.send('Hello', {
   silent: true,
 });
 sdk.messaging.send({ input: { text: 'Hello' } });
-export const sdkSendAsRoot: ChatInstance['send'] = sdk.messaging.send;
-export const rootSendAsSdk: ChatSDKInstanceMessaging['send'] = chat.send;
+export const sdkSendAsRoot: ChatUIInstance['send'] = sdk.messaging.send;
+export const rootSendAsSdk: ChatInstanceMessaging['send'] = chat.send;
 // @ts-expect-error A message is required.
 sdk.messaging.send();
 
@@ -237,9 +236,9 @@ export const unsubscribe: () => void = sdk.state.select(
 );
 
 // The prebuilt chat reads the wider state through the same primitive.
-export const prebuiltState: PublicChatState = chat.state.get();
+export const prebuiltState: ChatUIState = chat.state.get();
 export const prebuiltStateAsSdk: ChatState = chat.state.get();
-export const prebuiltStateAccess: ChatStateAccess<PublicChatState> = chat.state;
+export const prebuiltStateAccess: ChatStateAccess<ChatUIState> = chat.state;
 export const isMainWindowOpen = chat.state.get().viewState.mainWindow;
 chat.state.select(
   (state) => state.input.rawValue,

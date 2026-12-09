@@ -25,7 +25,7 @@
 
 import { LitElement, html } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import type { ChatInstance } from '@carbon/ai-chat';
+import type { ChatUIInstance } from '@carbon/ai-chat';
 import { PanelType } from '@carbon/ai-chat';
 import '@carbon/ai-chat-components/es/components/workspace-shell/index.js';
 import '@carbon/ai-chat-components/es/components/toolbar/index.js';
@@ -267,7 +267,7 @@ export class OutstandingOrdersExample extends LitElement {
   accessor location = '';
 
   @property({ type: Object })
-  accessor instance: ChatInstance | undefined;
+  accessor instance: ChatUIInstance | undefined;
 
   @property({ type: String })
   accessor workspaceId: string | undefined;

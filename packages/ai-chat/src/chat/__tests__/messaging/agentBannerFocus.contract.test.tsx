@@ -12,7 +12,7 @@
 import { act, waitFor } from '@testing-library/react';
 import {
   MessageResponseTypes,
-  type ChatInstance,
+  type ChatUIInstance,
   type GenericItem,
 } from '../../../aiChatEntry';
 import {
@@ -34,7 +34,7 @@ const CANCEL_REQUEST = 'Cancel the owned agent request';
 
 /** Adds an assistant reply that offers one option. */
 async function addOption(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   id: string,
   label: string
 ): Promise<void> {

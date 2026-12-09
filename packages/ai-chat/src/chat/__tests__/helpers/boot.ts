@@ -10,15 +10,15 @@
 import { attachMountView, type MountView } from '../../utils/attachMountView';
 import { bootPrebuiltChat, mergePublicConfig } from '../../utils/chatBoot';
 import { chatStore } from '../../services/attachChatView';
-import type { PublicConfig } from '../../../types/config/PublicConfig';
-import type { ChatInstance } from '../../../types/instance/ChatInstance';
+import type { ChatUIConfig } from '../../../types/config/PublicConfig';
+import type { ChatUIInstance } from '../../../types/instance/ChatInstance';
 import type { AppStore } from '../../../sdk/store/appStore';
 import type { AppState } from '../../../types/state/AppState';
 import type { ServiceManager } from '../../../sdk/services/ServiceManager';
 
 /** A prebuilt chat booted without React, and its view when attached. */
 export interface BootedChat {
-  instance: ChatInstance;
+  instance: ChatUIInstance;
   store: AppStore<AppState>;
   serviceManager: ServiceManager;
   /** The view's ports, when booted with `attach`. */
@@ -44,7 +44,7 @@ const live = new Set<BootedChat>();
  * Call {@link shutdownBootedChats} after each test.
  */
 export async function bootChat(
-  config: Partial<PublicConfig>,
+  config: Partial<ChatUIConfig>,
   { attach = false }: { attach?: boolean } = {}
 ): Promise<BootedChat> {
   const { instance, serviceManager } = await bootPrebuiltChat({

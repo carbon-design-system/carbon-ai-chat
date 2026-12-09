@@ -14,9 +14,9 @@ import type { JSONContent } from '@tiptap/core';
 import {
   ChatContainer,
   ChatCustomElement,
-  PageObjectId,
+  PageObjectID,
   type ChatContainerProps,
-  type ChatInstance,
+  type ChatUIInstance,
   type MessageRequest,
   type RenderUserDefinedInputNodeState,
 } from '../../../aiChatEntry';
@@ -96,7 +96,7 @@ function customNode(attrs: Record<string, string>): JSONContent {
 }
 
 /** A copy of the request as the chat's public state holds it now. */
-function storedRequest(instance: ChatInstance): MessageRequest {
+function storedRequest(instance: ChatUIInstance): MessageRequest {
   const stored = instance.state
     .get()
     .messages.find((message) => message.id === REQUEST_ID);
@@ -110,7 +110,7 @@ function span(text: string): HTMLElement {
 }
 
 function mainPanel(): HTMLElement {
-  return getByTestId(PageObjectId.MAIN_PANEL);
+  return getByTestId(PageObjectID.MAIN_PANEL);
 }
 
 /**
@@ -142,7 +142,7 @@ async function mountElement(
   renderUserDefinedInputNode: (
     state: RenderUserDefinedInputNodeState
   ) => HTMLElement | null
-): Promise<ChatInstance> {
+): Promise<ChatUIInstance> {
   const backend = fakeBackend({ autoResolve: true });
   const { instance } = await openElement(tag, {
     renderUserDefinedInputNode,
@@ -210,7 +210,7 @@ describe.each(ELEMENT_TAGS)('public input-node elements on %s', (tag) => {
         name,
         class extends HTMLElement {
           connectedCallback() {
-            const panel = byTestId(PageObjectId.MAIN_PANEL);
+            const panel = byTestId(PageObjectID.MAIN_PANEL);
             connects.push(
               panel !== null && isShownWithin(this, panel) && isInFlatTree(this)
             );
@@ -312,7 +312,7 @@ describe.each(REACT_HOSTS)(
           };
         };
         const backend = fakeBackend({ autoResolve: true });
-        const rendered = deferred<ChatInstance>();
+        const rendered = deferred<ChatUIInstance>();
         await act(async () => {
           render(
             <StrictMode>

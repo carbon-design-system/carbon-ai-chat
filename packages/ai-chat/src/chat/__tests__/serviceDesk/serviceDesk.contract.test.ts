@@ -17,14 +17,14 @@ import {
   BusEventHumanAgentPreStartChat,
   BusEventHumanAgentReceive,
   BusEventType,
-  ErrorType,
+  ServiceDeskErrorType,
   GenericItem,
   HumanAgentMessageType,
   HumanAgentsOnlineStatus,
   MessageResponse,
   MessageResponseTypes,
-  OnErrorType,
-  PublicConfig,
+  ErrorType,
+  ChatUIConfig,
   ServiceDesk,
 } from '../../../aiChatEntry';
 import {
@@ -49,7 +49,7 @@ import {
 function deskDriver(
   makeDriver: DriverFactory,
   desk: FakeDesk,
-  config: Partial<PublicConfig> = {}
+  config: Partial<ChatUIConfig> = {}
 ): Promise<ContractDriver> {
   return makeDriver({
     serviceDeskFactory: desk.factory,
@@ -131,7 +131,7 @@ describeShared('serviceDeskFactory', (makeDriver) => {
       const chat = await deskDriver(makeDriver, desk, { onError });
       await hydrate(chat);
       expect(onError).toHaveBeenCalledTimes(1);
-      expect(onError.mock.calls[0][0].errorType).toBe(OnErrorType.HYDRATION);
+      expect(onError.mock.calls[0][0].errorType).toBe(ErrorType.HYDRATION);
       expect(chat.backend.texts()).toEqual(['hello']);
     }
   );
@@ -216,7 +216,7 @@ describeShared('checking agent availability', (makeDriver) => {
 // @covers event.human_agent:areAnyAgentsOnline
 describeShared('availabilityTimeoutSeconds', (makeDriver) => {
   /** A desk whose availability check never answers, hydrated, with fake timers on. */
-  async function silentDesk(config: Partial<PublicConfig>) {
+  async function silentDesk(config: Partial<ChatUIConfig>) {
     const desk = fakeDesk({ areAnyAgentsOnline: () => new Promise(() => {}) });
     const chat = await deskDriver(makeDriver, desk, config);
     await hydrate(chat);
@@ -741,7 +741,7 @@ describeShared('desk errors', (makeDriver) => {
     const events = recordEvents(chat, HUMAN_AGENT_EVENTS);
     await act(() =>
       desk.callback().setErrorStatus({
-        type: ErrorType.CONNECTING,
+        type: ServiceDeskErrorType.CONNECTING,
         messageToUser: 'Contract desk is down',
       })
     );
@@ -767,7 +767,7 @@ describeShared('desk errors', (makeDriver) => {
     });
     await connect(chat, desk);
     await act(() =>
-      desk.callback().setErrorStatus({ type: ErrorType.CONNECTING })
+      desk.callback().setErrorStatus({ type: ServiceDeskErrorType.CONNECTING })
     );
     expect(lastItems(chat)).toEqual([
       expect.objectContaining({
@@ -819,7 +819,7 @@ describeShared('desk errors', (makeDriver) => {
     const events = recordEvents(chat, HUMAN_AGENT_EVENTS);
     await act(() =>
       desk.callback().setErrorStatus({
-        type: ErrorType.DISCONNECTED,
+        type: ServiceDeskErrorType.DISCONNECTED,
         isDisconnected: true,
       })
     );
@@ -838,7 +838,7 @@ describeShared('desk errors', (makeDriver) => {
     expect(chat.backend.texts()).toEqual(['hello']);
     await act(() =>
       desk.callback().setErrorStatus({
-        type: ErrorType.DISCONNECTED,
+        type: ServiceDeskErrorType.DISCONNECTED,
         isDisconnected: false,
       })
     );

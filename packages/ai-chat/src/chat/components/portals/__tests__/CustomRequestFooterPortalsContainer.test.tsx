@@ -22,12 +22,12 @@ import { CustomRequestFooterPortalsContainer } from '../CustomRequestFooterPorta
 import { ChatEventBus } from '../../../../sdk/events/EventBus';
 import { ExtensionHosts } from '../../../services/extensionHosts';
 import { BusEventType } from '../../../../types/events/eventBusTypes';
-import { ChatInstance } from '../../../../types/instance/ChatInstance';
+import { ChatUIInstance } from '../../../../types/instance/ChatInstance';
 import { MessageInputType } from '../../../../types/messaging/Messages';
 import { slotSourceOf } from '../../../__tests__/helpers/chat';
 
 const eventBus = new ChatEventBus();
-const chatInstance = eventBus as unknown as ChatInstance;
+const chatInstance = eventBus as unknown as ChatUIInstance;
 
 const connectedHosts: ExtensionHosts[] = [];
 afterEach(() => {

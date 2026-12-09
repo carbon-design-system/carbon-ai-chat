@@ -22,9 +22,9 @@ import { MessagesComponentClass } from '../../chat/components-legacy/MessagesCom
 
 import type { ChatContainerProps } from '../../types/component/ChatContainer';
 
-import type { ChatInstance } from '../../types/instance/ChatInstance';
+import type { ChatUIInstance } from '../../types/instance/ChatInstance';
 
-import type { PublicConfig } from '../../types/config/PublicConfig';
+import type { ChatUIConfig } from '../../types/config/PublicConfig';
 
 import { WriteableElementName } from '../../types/instance/WriteableElements';
 
@@ -41,7 +41,7 @@ const wrappers = [
   ['ChatCustomElement', ChatCustomElement],
 ] as const;
 
-const baseConfig = (): PublicConfig => ({
+const baseConfig = (): ChatUIConfig => ({
   ...createBaseConfig(),
   openChatByDefault: true,
   shouldTakeFocusIfOpensAutomatically: false,
@@ -49,13 +49,13 @@ const baseConfig = (): PublicConfig => ({
 });
 
 interface LayoutFixture {
-  instance: ChatInstance;
+  instance: ChatUIInstance;
   container: HTMLElement;
   root: ShadowRoot;
   shell: HTMLElement;
 }
 
-function readLayout(instance: ChatInstance): LayoutFixture {
+function readLayout(instance: ChatUIInstance): LayoutFixture {
   const container = deepQuerySelector(
     document,
     'cds-aichat-container'
@@ -71,9 +71,9 @@ async function boot(
   Wrapper: (typeof wrappers)[number][1],
   initial: Partial<ChatContainerProps> = {}
 ) {
-  let instance: ChatInstance;
+  let instance: ChatUIInstance;
   const after = vi.fn();
-  const onBeforeRender = (chat: ChatInstance) => {
+  const onBeforeRender = (chat: ChatUIInstance) => {
     instance = chat;
   };
   let props: Partial<ChatContainerProps> = { ...baseConfig(), ...initial };

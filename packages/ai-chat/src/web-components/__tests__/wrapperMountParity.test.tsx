@@ -27,9 +27,9 @@ import '../cds-aichat-custom-element';
 import { ChatContainer } from '../../react/ChatContainer';
 import { ChatCustomElement } from '../../react/ChatCustomElement';
 import * as sdkBoot from '../../sdk/createChatSDK';
-import { ChatInstance } from '../../types/instance/ChatInstance';
+import { ChatUIInstance } from '../../types/instance/ChatInstance';
 import { ViewType } from '../../types/instance/apiTypes';
-import { PublicConfig } from '../../types/config/PublicConfig';
+import { ChatUIConfig } from '../../types/config/PublicConfig';
 import {
   BusEventType,
   ViewChangeReason,
@@ -46,9 +46,9 @@ import {
 import { untilCalled, untilDom } from '../../chat/__tests__/helpers/waits';
 
 type ChatElement = HTMLElement & {
-  config: PublicConfig;
-  onBeforeRender: (instance: ChatInstance) => unknown;
-  onAfterRender: (instance: ChatInstance) => unknown;
+  config: ChatUIConfig;
+  onBeforeRender: (instance: ChatUIInstance) => unknown;
+  onAfterRender: (instance: ChatUIInstance) => unknown;
   renderUserDefinedResponse?: () => HTMLElement | null;
   updateComplete: Promise<boolean>;
 };
@@ -69,8 +69,8 @@ async function settle() {
   await new Promise((resolve) => setTimeout(resolve, 50));
 }
 
-function createElementChat(tag: string, config: PublicConfig = {}) {
-  const instances: ChatInstance[] = [];
+function createElementChat(tag: string, config: ChatUIConfig = {}) {
+  const instances: ChatUIInstance[] = [];
   const onAfterRender = vi.fn();
   const element = document.createElement(tag) as ChatElement;
   element.config = { ...createBaseConfig(), ...config };
@@ -105,7 +105,7 @@ function closedViewEvent() {
 }
 
 /** Fires a bus event straight from an instance, as its services would. */
-function fireFrom(instance: ChatInstance, event: never) {
+function fireFrom(instance: ChatUIInstance, event: never) {
   return instance.serviceManager.eventBus.fire(event, instance);
 }
 
@@ -121,7 +121,7 @@ async function removeAndReadd(node: Node) {
   parent.insertBefore(node, next);
 }
 
-const inlinePluginConfig: PublicConfig = {
+const inlinePluginConfig: ChatUIConfig = {
   openChatByDefault: true,
   markdown: {
     markdownItPlugins: [
@@ -133,7 +133,7 @@ const inlinePluginConfig: PublicConfig = {
   },
 };
 
-async function sendInlinePlugin(instance: ChatInstance, host: HTMLElement) {
+async function sendInlinePlugin(instance: ChatUIInstance, host: HTMLElement) {
   await act(() =>
     instance.send({
       id: 'inline-plugin-move',
@@ -290,7 +290,7 @@ describe('how each host mounts the chat', () => {
     it.each([['ChatContainer', ChatContainer]])(
       '%s resets app state when its chat element is removed and re-added',
       async (_name, Wrapper) => {
-        const instances: ChatInstance[] = [];
+        const instances: ChatUIInstance[] = [];
         const onAfterRender = vi.fn();
 
         function Counter() {
@@ -307,7 +307,7 @@ describe('how each host mounts the chat', () => {
             ...createBaseConfig(),
             openChatByDefault: true,
             className: 'chat-host',
-            onBeforeRender: (chat: ChatInstance) => {
+            onBeforeRender: (chat: ChatUIInstance) => {
               instances.push(chat);
             },
             onAfterRender,

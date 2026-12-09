@@ -6,7 +6,7 @@
  */
 
 import type { Locator, Page } from '@playwright/test';
-import { PageObjectId } from '@carbon/ai-chat/server';
+import { PageObjectID } from '@carbon/ai-chat/server';
 import { test, expect } from './fixtures';
 import {
   prepareDemoPage,
@@ -77,7 +77,7 @@ async function prepareSurfacePage(
   );
   await waitForSetChatConfigApplied(page);
   await openChatWindow(page);
-  await waitForChatReady(page, { panelTestId: PageObjectId.MAIN_PANEL });
+  await waitForChatReady(page, { panelTestId: PageObjectID.MAIN_PANEL });
 }
 
 test.afterEach(async ({ page }) => {
@@ -128,7 +128,7 @@ for (const framework of ['react', 'web-component'] as const) {
         await page.keyboard.press('Escape');
         await expect(aiContent).not.toBeVisible();
         await expect(aiTrigger).toBeFocused();
-        await expect(page.getByTestId(PageObjectId.MAIN_PANEL)).toBeVisible();
+        await expect(page.getByTestId(PageObjectID.MAIN_PANEL)).toBeVisible();
 
         await restartTrigger.focus();
         await expect(restartTrigger).toBeFocused();
@@ -145,7 +145,7 @@ for (const framework of ['react', 'web-component'] as const) {
           tooltipContent.locator('[part="content"]')
         ).not.toBeVisible();
         await expect(restartTrigger).toBeFocused();
-        await expect(page.getByTestId(PageObjectId.MAIN_PANEL)).toBeVisible();
+        await expect(page.getByTestId(PageObjectID.MAIN_PANEL)).toBeVisible();
       }
     });
 
@@ -213,7 +213,7 @@ for (const framework of ['react', 'web-component'] as const) {
         await expect(tile).toBeVisible();
         await page.keyboard.press('Escape');
         await expect(tile).not.toBeVisible();
-        await expect(page.getByTestId(PageObjectId.MAIN_PANEL)).toBeVisible();
+        await expect(page.getByTestId(PageObjectID.MAIN_PANEL)).toBeVisible();
       }
     });
   }
