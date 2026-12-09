@@ -80,9 +80,10 @@ interface RenderUserDefinedState {
 
   /**
    * Whether this response is the one the turn in flight is filling
-   * ({@link ChatSDKState.activeResponseId}). It turns `false` when the turn ends or another
-   * response of the same turn takes over, and the callback runs again with the new value, with
-   * no new event for this response. Use it for controls that only make sense while the reply is
+   * ({@link ChatSDKState.activeResponseId}). It turns `false` when the turn ends, another
+   * response of the same turn takes over, or the next send starts, even while this response
+   * still streams. The callback then runs again with the new value, with no new event for this
+   * response. Use it for controls that only make sense while the reply is
    * still coming in. The chat always sets it.
    */
   isActiveResponse?: boolean;
