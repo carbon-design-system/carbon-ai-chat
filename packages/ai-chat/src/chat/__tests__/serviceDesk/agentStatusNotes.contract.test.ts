@@ -12,19 +12,24 @@ import { act, waitFor } from '@testing-library/react';
 import {
   BusEventType,
   HumanAgentMessageType,
+  PageObjectId,
   ServiceDesk,
 } from '../../../aiChatEntry';
 import {
+  click,
   contractChat,
   contractElement,
   contractSetup,
   fakeDesk,
+  getByTestId,
   pause,
   recordEvents,
+  typeText,
 } from '../helpers/contract';
 import {
   AGENT_NOTE_SCENARIOS,
   NOTE_AGENT,
+  NOTE_DESK_TEXT,
   NOTE_STRINGS,
   SAVED_REPLY,
   noteMarks,
@@ -98,6 +103,43 @@ describe('prebuilt human-agent status notes', () => {
         `text: ${SAVED_REPLY}`,
         HumanAgentMessageType.CHAT_WAS_ENDED,
         `text: ${NOTE_STRINGS.agent_assistantReturned}`,
+      ])
+    );
+  });
+
+  // Not a table row: only the prebuilt input sends a file to the agent, so an
+  // SDK chat can't run it.
+  // @covers instance.messaging.addFile
+  it('adds the desk error for a sent file the desk marks failed', async () => {
+    const desk = noteDesk();
+    const { instance } = await contractChat({
+      openChatByDefault: true,
+      messaging: { skipWelcome: true },
+      serviceDeskFactory: desk.factory,
+    });
+    await act(async () => {
+      await instance.serviceDesk.startConversation();
+      await desk.callback().agentJoined(NOTE_AGENT);
+      desk.callback().updateCapabilities({ allowFileUploads: true });
+    });
+    const { id } = await act(() =>
+      instance.messaging.addFile(new File(['x'], 'note.pdf'))
+    );
+    await typeText('with a file');
+    await click(getByTestId(PageObjectId.INPUT_SEND));
+    await waitFor(() =>
+      expect(
+        desk.desk.sendMessageToAgent.mock.calls[0][2].filesToUpload
+      ).toEqual([expect.objectContaining({ id })])
+    );
+
+    await act(() =>
+      desk.callback().setFileUploadStatus(id, true, NOTE_DESK_TEXT)
+    );
+    await waitFor(() =>
+      expect(noteMarks(instance.getState().messages)).toEqual([
+        HumanAgentMessageType.HUMAN_AGENT_JOINED,
+        `inline_error: ${NOTE_DESK_TEXT}`,
       ])
     );
   });
