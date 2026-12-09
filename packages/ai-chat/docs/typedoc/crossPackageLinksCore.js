@@ -208,7 +208,7 @@ function preferredTarget(type, candidates) {
  * `_MarkdownItPlugin` owned by `MarkdownItPlugin`. Three reach this code:
  * `MarkdownItPlugin`, `FileStatusValue`, and `CHAT_BUTTON_SIZE`.
  * [alias_members.test.ts](../../tests/typedoc/alias_members.test.ts)
- * exempts a fifth alias from `@interface`, `CHAT_BUTTON_KIND`, which resolves
+ * exempts a fourth alias from `@interface`, `CHAT_BUTTON_KIND`, which resolves
  * into `@carbon/web-components` and so never gets this far.
  *
  * Re-pointing one would link a page to itself, so they are skipped. They are
