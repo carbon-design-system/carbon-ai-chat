@@ -38,17 +38,7 @@ To remove a test as a duplicate, show the surviving test covers it. Plant a narr
 
 ## Contract tests pin host behavior
 
-For a change a host can observe, add or change a contract test in the same commit. Coverage added for existing behavior a host can observe is a contract test too, with the same rules and [manifest rows](contract-manifest.md#guard-contract-edits-with-the-manifest). Name it `<name>.contract.test.ts(x)`; it runs in `node` or `happy-dom`. The manifest refuses a `.contract.browser.test` file for now, because CI checks the manifest without a browser. Put it in the folder of the entry it drives (`src/chat/__tests__/<area>/`, `src/sdk/__tests__/`, `src/react/__tests__/hosts/`, `src/web-components/__tests__/`, or `src/__tests__/exports/`). Under `src/chat/__tests__/`, reuse an area folder that fits, such as `serviceDesk/`, before adding one. Shared drivers and fixtures go in `src/chat/__tests__/helpers/contract/`. The SDK's go in `src/sdk/__tests__/helpers/publicContract.ts` and `lifecycleControl.ts`.
-
-Drive the `ChatInstance` handed to a host, public host props or attributes, slots, events, or the handle from `createChatSDK`. Assert returned values, `state.get()` snapshots, the handle's `state`, events, and public callbacks such as `customSendMessage` and render props. A store-shape assertion belongs in an internal test.
-
-Import only the public entries (`src/aiChatEntry`, `src/serverEntry`, `src/sdk/index`, `src/web-components/cds-aichat-{container,custom-element}/index`), `src/types/**`, `src/testing/**`, and the contract helpers. `sourceBoundaries` fails any other import, including through a `vi` module helper.
-
-Find DOM through exported test IDs, slots, parts, roles and accessible names. The documented `cds-aichat--hidden` class is also public. Carbon tag names, Carbon classes, other classes, and markup shape are internal details. Prefer names you set through `config.strings` or message content. Use a browser test when happy-dom cannot show the public effect.
-
-**If an existing contract test fails during a refactor, stop and report the failure. Never edit its expectations to make the refactor pass.** A contract test changes only for a deliberate public behavior change. Record that choice and put the `behavior-change` label on its PR.
-
-Read [contract-manifest.md](contract-manifest.md) when you add, change, or remove a contract test: the manifest commands, the label rule, and checking contract execution.
+For a change a host can observe, add or change a `<name>.contract.test.ts(x)` in the same commit. Where it goes, what it may import and assert, and the stop rule when one fails are in [contract-tests.md](contract-tests.md).
 
 ## Which project runs a file
 
