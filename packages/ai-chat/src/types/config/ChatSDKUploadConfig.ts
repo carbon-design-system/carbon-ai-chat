@@ -11,7 +11,7 @@ import type { StructuredData } from '../messaging/Messages';
 
 /**
  * Upload settings for a conversation with no interface: the limits
- * {@link ChatSDKInstanceMessaging.addFile} checks, and the `onFileUpload` that transfers each file.
+ * {@link ChatInstanceMessaging.addFile} checks, and the `onFileUpload` that transfers each file.
  * Setting `onFileUpload` turns uploads on. {@link UploadConfig} extends it with the prebuilt
  * chat's attach button.
  *
