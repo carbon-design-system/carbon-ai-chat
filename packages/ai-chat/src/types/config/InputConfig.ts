@@ -105,9 +105,13 @@ export type CustomListProps = _CustomListProps;
  */
 export interface InputConfig {
   /**
-   * The maximum number of characters allowed in the input field. Defaults to 10000.
+   * The most characters the built-in input lets a user send. Defaults to 10000. Past it, the
+   * input shows an error and disables Send, and keeps every character typed. Set `false` to turn
+   * the limit off. The input sends its text as typed, with leading and trailing whitespace.
+   * {@link ChatInstanceMessaging.send} never trims or limits text, so enforce your own limit where
+   * the text arrives.
    */
-  maxInputCharacters?: number;
+  maxInputCharacters?: number | false;
 
   /**
    * Controls whether the main input surface is visible when the chat loads.

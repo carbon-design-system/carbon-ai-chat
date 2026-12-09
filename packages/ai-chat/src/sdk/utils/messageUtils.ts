@@ -280,7 +280,7 @@ function hasRequestBubbleContent(
   originalMessage: MessageRequest
 ): boolean {
   return Boolean(
-    getRequestBubbleText(localMessageItem, originalMessage) ||
+    getRequestBubbleText(localMessageItem, originalMessage)?.trim() ||
     hasRenderableDisplayContent(originalMessage.input?.display_content)
   );
 }
@@ -450,7 +450,6 @@ function createMessageRequestForText(
   // We'll clone it and add in the history value which stores the user-visible label in the history store.
   return addDefaultsToMessage<MessageRequest>({
     input: {
-      // The assistant will choke if we send it text with line breaks in it, so we have to remove them first.
       text,
       message_type: MessageInputType.TEXT,
       ...(hasRenderableDisplayContent(displayContent)

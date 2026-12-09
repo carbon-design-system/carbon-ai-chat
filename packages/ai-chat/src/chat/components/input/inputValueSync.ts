@@ -61,7 +61,7 @@ function sendInputValue({
   getPromptLine,
   clearTrackedValue,
 }: SendInputValueArgs) {
-  const text = getRawValue().trim();
+  const text = getRawValue();
   if (!hasSendableInput(text, pendingUploads) || effectiveDisableSend) {
     return;
   }

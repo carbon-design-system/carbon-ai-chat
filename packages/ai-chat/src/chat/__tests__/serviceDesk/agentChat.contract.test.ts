@@ -747,6 +747,37 @@ describe('typing to an agent', () => {
     }
   );
 
+  it('sends a blank caption with a file to the desk as typed, and draws no empty bubble', async () => {
+    const desk = fakeDesk();
+    const { instance } = await openAndJoin(desk);
+    await act(async () => {
+      desk.callback().updateCapabilities({ allowFileUploads: true });
+    });
+    await act(() =>
+      instance.messaging.addFile(
+        new File(['x'], 'caption.pdf', { type: 'application/pdf' })
+      )
+    );
+    await typeAndSend('  ');
+    await waitFor(() =>
+      expect(desk.desk.sendMessageToAgent).toHaveBeenCalledTimes(1)
+    );
+    const [message, , { filesToUpload }] =
+      desk.desk.sendMessageToAgent.mock.calls[0];
+    expect(message.input.text).toBe('  ');
+    expect(filesToUpload.map((upload) => upload.file.name)).toEqual([
+      'caption.pdf',
+    ]);
+    // The file draws its own bubble; the blank caption draws none.
+    const shownRequests = instance.state
+      .get()
+      .messages.flatMap((stored) =>
+        'input' in stored && 'text' in stored.input ? [stored.input.text] : []
+      );
+    expect(shownRequests).toContain('caption.pdf');
+    expect(shownRequests).not.toContain('  ');
+  });
+
   it('tells the desk the user is typing', async () => {
     const desk = fakeDesk();
     await openAndJoin(desk);

@@ -108,7 +108,7 @@ export interface InputProps {
   /**
    * Maximum number of characters allowed to be typed into the input field.
    */
-  maxInputChars?: number;
+  maxInputChars?: number | false;
 
   /**
    * Indicates if this input should stay in sync with the global input state used for ChatInstance APIs.

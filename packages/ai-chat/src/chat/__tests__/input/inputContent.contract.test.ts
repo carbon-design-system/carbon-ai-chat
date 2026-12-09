@@ -563,7 +563,7 @@ describe('input.updateContent', () => {
       await act(async () => {
         getByTestId(PageObjectId.INPUT_SEND).click();
       });
-      await waitFor(() => expect(sent).toEqual([text.trim()]));
+      await waitFor(() => expect(sent).toEqual([text]));
     }
   );
 });

@@ -23,6 +23,7 @@ import {
   getByTestId,
   mainPanelText,
   recordEvents,
+  typeText,
 } from '../helpers/contract';
 
 describe('public request content', () => {
@@ -151,6 +152,61 @@ describe('public request content', () => {
       expect(allByRole('heading', 'Rich caption')).toHaveLength(1);
     } finally {
       events.stop();
+      await act(async () => mount.unmount());
+    }
+  });
+
+  it('sends a blank caption with a file as typed, and draws no empty bubble', async () => {
+    const backend = fakeBackend({ autoResolve: true });
+    const mount = await contractChat({
+      openChatByDefault: true,
+      messaging: {
+        skipWelcome: true,
+        customSendMessage: backend.customSendMessage,
+      },
+      upload: {
+        onFileUpload: async () => ({
+          fields: [
+            {
+              id: 'caption-file',
+              type: 'file',
+              value: {
+                type: 'reference',
+                id: 'caption-reference',
+                name: 'caption.pdf',
+                mime_type: 'application/pdf',
+              },
+            },
+          ],
+        }),
+      },
+      strings: { messages_attachmentsLabel: 'Sent attachments' },
+    });
+    try {
+      await waitFor(() =>
+        expect(mount.instance.state.get().status).toBe('ready')
+      );
+      await act(() =>
+        mount.instance.messaging.addFile(
+          new File(['file'], 'caption.pdf', { type: 'application/pdf' })
+        )
+      );
+      await typeText('  ');
+      await waitFor(() =>
+        expect(mount.instance.state.get().pendingUploads[0]?.status).toBe(
+          'complete'
+        )
+      );
+      await click(getByTestId(PageObjectId.INPUT_SEND));
+      await waitFor(() => expect(backend.requests).toHaveLength(1));
+      expect(backend.requests[0].request.input.text).toBe('  ');
+      await waitFor(() =>
+        expect(allByRole('list', 'Sent attachments')).toHaveLength(1)
+      );
+      expect(
+        allByRole('heading', '', getByTestId(PageObjectId.MAIN_PANEL))
+      ).toHaveLength(0);
+    } finally {
       await act(async () => mount.unmount());
     }
   });

@@ -190,6 +190,21 @@ describe('input.command', () => {
     expect(input.rawValue).toBe('Summarize ');
   });
 
+  it('sends a chosen command as its value, with the space after it', async () => {
+    const { backend, editor } = await openEditor({
+      input: {
+        command: {
+          trigger: '/',
+          items: [{ ...SUMMARIZE, value: '/summarize' }],
+        },
+      },
+    });
+    await insert(editor, '/su');
+    await choose('Summarize');
+    await click(getByTestId(PageObjectId.INPUT_SEND));
+    await waitFor(() => expect(backend.texts()).toEqual(['/summarize ']));
+  });
+
   it('calls onRemove when the command is deleted', async () => {
     const onRemove = vi.fn();
     const { instance, editor } = await openEditor({

@@ -306,6 +306,39 @@ describe('input.maxInputCharacters', () => {
     expect(backend.texts()).toEqual(['123456789']);
   });
 
+  it('does not limit messaging.send with the limit off', async () => {
+    const { instance, backend } = await openChat({
+      input: { maxInputCharacters: false },
+    });
+    await act(async () => {
+      await instance.messaging.send('123456789');
+    });
+    expect(backend.texts()).toEqual(['123456789']);
+  });
+
+  it('does not trim messaging.send', async () => {
+    const { instance, backend } = await openChat();
+    await act(async () => {
+      await instance.messaging.send('  x  ');
+    });
+    expect(backend.texts()).toEqual(['  x  ']);
+  });
+
+  it('turns the limit off with false: no error, Send stays enabled, and every character is sent', async () => {
+    const { backend } = await openChat({
+      strings: STRINGS,
+      input: { maxInputCharacters: false },
+    });
+    const text = 'a'.repeat(10001);
+    await typeText(text);
+    expect(shownText(document.body)).not.toContain(
+      STRINGS.input_maxCharCountExceededTitle
+    );
+    expect(sendIsDisabled()).toBe(false);
+    await clickSend();
+    await waitFor(() => expect(backend.texts()).toEqual([text]));
+  });
+
   it('defaults to 10000', async () => {
     await openChat({ strings: STRINGS });
     await typeText('a'.repeat(10000));

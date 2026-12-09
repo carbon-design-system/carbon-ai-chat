@@ -28,7 +28,7 @@ function sendFixture() {
 }
 
 describe('sendInputValue', () => {
-  it('sends the live trimmed value and the same document before clearing the live surface and slice', () => {
+  it('sends the live value as typed and the same document before clearing the live surface and slice', () => {
     const { args, promptLine: previousPromptLine } = sendFixture();
     const order: string[] = [];
     const document: JSONContent = {
@@ -47,7 +47,7 @@ describe('sendInputValue', () => {
     args.getDisplayContent.mockImplementation(() => displayContent);
     args.onSendInput.mockImplementation((text, content) => {
       order.push('send');
-      expect(text).toBe('current message');
+      expect(text).toBe('  current message \n');
       expect(content).toBe(document);
       expect(displayContent).toBe(document);
       promptLine = nextPromptLine;

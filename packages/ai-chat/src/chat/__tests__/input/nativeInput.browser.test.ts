@@ -143,7 +143,7 @@ describe.each(INPUT_HOSTS)('%s native input', (host) => {
     }
   );
 
-  it(`${host} native input keeps direct slots and distinguishes modified Enter from a trimmed send`, async () => {
+  it(`${host} native input keeps direct slots and distinguishes modified Enter from a send as typed`, async () => {
     const mount = await mountInputHost(host);
     const sends = recordSends(mount);
     const view = mount.root.querySelector<HTMLElement>('cds-aichat-chat-input');
@@ -175,7 +175,7 @@ describe.each(INPUT_HOSTS)('%s native input', (host) => {
     await waitFor(() =>
       expect(sends).toEqual([
         {
-          text: 'First line\nSecond line',
+          text: '  First line\nSecond line  ',
           source: MessageSendSource.MESSAGE_INPUT,
         },
       ])

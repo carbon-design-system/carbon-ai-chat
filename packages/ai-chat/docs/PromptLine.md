@@ -61,7 +61,7 @@ Hide the input with {@link InputConfig.isVisible | isVisible}. Make it read-only
 
 ## Placeholder and character limit
 
-There is no placeholder field. The placeholder is the `input_placeholder` string. You set it with {@link PublicConfig.strings | strings} (see {@link LanguagePack}). The rest of the `input_*` strings label the send, upload, and action buttons. {@link InputConfig.maxInputCharacters | maxInputCharacters} caps the input length. It defaults to 10000.
+There is no placeholder field. The placeholder is the `input_placeholder` string. You set it with {@link PublicConfig.strings | strings} (see {@link LanguagePack}). The rest of the `input_*` strings label the send, upload, and action buttons. {@link InputConfig.maxInputCharacters | maxInputCharacters} caps what the input lets a user send. It defaults to 10000; set it to `false` to turn the limit off. The input sends text as typed, leading and trailing whitespace included. Neither the limit nor any trimming applies to {@link ChatInstanceMessaging.send | messaging.send}, so check length where the text reaches your server.
 
 ## Mentions and commands
 

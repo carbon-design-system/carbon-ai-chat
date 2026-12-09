@@ -81,8 +81,8 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('the mounted input trims sends before clearing its surface', () => {
-  it('trims surrounding spaces before sending and clears content and history once', async () => {
+describe('the mounted input sends its text as typed before clearing its surface', () => {
+  it('keeps surrounding spaces in the send and clears content and history once', async () => {
     const { instance, view, prompt, send, clear, resetHistory } =
       await renderInput();
     await change(view, prompt, '   padded message   ');
@@ -93,7 +93,7 @@ describe('the mounted input trims sends before clearing its surface', () => {
     expect(send).toHaveBeenCalledTimes(1);
     expect(send.mock.calls[0][0]).toEqual(
       expect.objectContaining({
-        input: expect.objectContaining({ text: 'padded message' }),
+        input: expect.objectContaining({ text: '   padded message   ' }),
       })
     );
     expect(send.mock.calls[0][0]).not.toHaveProperty('input.display_content');

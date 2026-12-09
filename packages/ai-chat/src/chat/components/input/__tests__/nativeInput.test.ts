@@ -214,7 +214,7 @@ it('owns the input slot and keeps all shell targets directly slotted', async () 
   expect(actionsEnd.hasAttribute('data-prompt-line-slot')).toBe(true);
 });
 
-it('sends the trimmed value and the identical document before clearing the live surface and tracked slice', async () => {
+it('sends the value as typed and the identical document before clearing the live surface and tracked slice', async () => {
   const { view, prompt, control, store, onSendInput } = await fixture({
     trackInputState: true,
   });
@@ -234,7 +234,7 @@ it('sends the trimmed value and the identical document before clearing the live 
   change(prompt, '  hello  ', content);
   onSendInput.mockImplementation((text, document) => {
     order.push('send');
-    expect(text).toBe('hello');
+    expect(text).toBe('  hello  ');
     expect(document).toBe(content);
     expect(selectInputState(store.getState()).rawValue).toBe('  hello  ');
   });

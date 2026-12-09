@@ -500,8 +500,12 @@ class ChatInput extends NativeChatView {
     this.restoring = { prompt, agent, promise };
   }
 
+  private get maxInputChars() {
+    return this.inputProps.maxInputChars ?? 10000;
+  }
   private get overMaxLength() {
-    return this.rawValue.length > (this.inputProps.maxInputChars ?? 10000);
+    const max = this.maxInputChars;
+    return max !== false && this.rawValue.length > max;
   }
   private get hasUploadErrors() {
     return (this.inputProps.uploadErrors?.length ?? 0) > 0;
@@ -696,7 +700,7 @@ class ChatInput extends NativeChatView {
       });
       const description = this.intl.formatMessage(
         { id: 'input_maxCharCountExceeded' },
-        { max: props.maxInputChars ?? 10000, current: this.rawValue.length }
+        { max: this.maxInputChars, current: this.rawValue.length }
       );
       return {
         title,
