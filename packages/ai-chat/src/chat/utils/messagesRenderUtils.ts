@@ -14,7 +14,7 @@ import {
   isRequest,
   isStandaloneSystemMessage,
 } from '../../sdk/utils/messageUtils';
-import type { ChatSDKMessageItem } from '../../types/instance/ChatSDKState';
+import type { MessageItem } from '../../types/instance/ChatSDKState';
 import type { DrawnMessageItem } from '../hooks/useDrawnMessageItems';
 
 interface RenderableMessageMetadata {
@@ -25,7 +25,7 @@ interface RenderableMessageMetadata {
   isStandaloneSystemMessage: boolean;
   localMessageItem: LocalMessageItem;
   /** The item's entry in `instance.state.messageItems`. */
-  messageItem: Readonly<ChatSDKMessageItem>;
+  messageItem: Readonly<MessageItem>;
   messageItemID: string;
   messagesIndex: number;
   previousIsUnnamedRequest: boolean;
