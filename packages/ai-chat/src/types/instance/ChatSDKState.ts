@@ -331,9 +331,9 @@ export interface ChatState {
   /**
    * `true` while the chat offers to stop the current reply: from the first chunk of a stream marked
    * cancellable, or, in the prebuilt chat with `messaging.showStopButtonImmediately`, from the send,
-   * until the reply ends. It stays `true` while {@link ChatSDKInstanceMessaging.stop} or the
+   * until the reply ends. It stays `true` while {@link ChatInstanceMessaging.stop} or the
    * prebuilt Stop button runs, and while the stream is in a part marked not cancellable;
-   * {@link ChatSDKState.canStop} is `false` then.
+   * {@link ChatState.canStop} is `false` then.
    * The prebuilt Stop button shows while it's `true` and is disabled while `canStop` is `false`.
    *
    * A reply that never marks a stream cancellable leaves it `false`. To tell whether any reply is in
