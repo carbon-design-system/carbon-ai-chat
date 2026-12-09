@@ -20,6 +20,11 @@ import { iconLoader } from '@carbon/web-components/es/globals/internal/icon-load
 import styles from './chat-history.scss?lit';
 
 /**
+ * Label for the search clear button when `searchAttributes` sets none.
+ */
+const DEFAULT_CLOSE_BUTTON_LABEL_TEXT = 'Clear search';
+
+/**
  * Attributes that can be passed to the cds-search component.
  */
 export interface SearchAttributes {
@@ -72,15 +77,6 @@ class CDSAIChatHistoryToolbar extends LitElement {
   searchOff;
 
   /**
-   * Accessible label for the search clear button.
-   *
-   * @deprecated Use `searchAttributes['close-button-label-text']` instead.
-   * This property will be removed in a future major version.
-   */
-  @property({ type: String, attribute: 'close-button-label-text' })
-  closeButtonLabelText = 'Clear search';
-
-  /**
    * Accessible label for the search input. Carbon hides it visually.
    * A non-empty `searchAttributes['label-text']` overrides it while set.
    */
@@ -101,7 +97,7 @@ class CDSAIChatHistoryToolbar extends LitElement {
    * Use `.searchAttributes` to set it programmatically.
    *
    * Default values:
-   * - `close-button-label-text`: "Clear search" (can be overridden via deprecated `closeButtonLabelText` property)
+   * - `close-button-label-text`: "Clear search"
    * - `label-text`: "Search chat history" (can be overridden via the `searchLabelText` property; an empty value falls back to it)
    *
    * @example
@@ -144,7 +140,6 @@ class CDSAIChatHistoryToolbar extends LitElement {
 
   render() {
     const {
-      closeButtonLabelText,
       searchLabelText,
       newChatLabel,
       searchOff,
@@ -159,9 +154,8 @@ class CDSAIChatHistoryToolbar extends LitElement {
       'label-text': searchInputLabel,
       ...otherSearchAttributes
     } = searchAttributes ?? {};
-    // Fall back to the deprecated property.
     const effectiveCloseButtonLabel =
-      searchCloseButtonLabel ?? closeButtonLabelText;
+      searchCloseButtonLabel ?? DEFAULT_CLOSE_BUTTON_LABEL_TEXT;
     // An empty label would leave the input with no accessible name.
     const effectiveSearchLabel = searchInputLabel || searchLabelText;
 
