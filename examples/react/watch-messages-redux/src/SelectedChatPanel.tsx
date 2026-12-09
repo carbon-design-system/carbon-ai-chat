@@ -9,7 +9,11 @@
 
 /** Host panel that reads the narrow Redux mirror through typed selectors. */
 
-import { Message, MessageResponseTypes } from '@carbon/ai-chat';
+import {
+  isMessageRequest,
+  Message,
+  MessageResponseTypes,
+} from '@carbon/ai-chat';
 import React from 'react';
 
 import {
@@ -20,7 +24,7 @@ import {
 } from './store';
 
 function messageText(message: Readonly<Message>) {
-  if ('input' in message) {
+  if (isMessageRequest(message)) {
     return 'text' in message.input
       ? message.input.text || 'User message'
       : 'Chat event';
