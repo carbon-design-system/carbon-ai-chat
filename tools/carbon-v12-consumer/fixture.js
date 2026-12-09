@@ -41,7 +41,10 @@ async function mount() {
   ];
   const toolbar = document.createElement('PREFIX-aichat-toolbar');
   toolbar.id = 'consumer-toolbar';
-  toolbar.titleText = 'Packed consumer';
+  const title = document.createElement('span');
+  title.slot = 'title';
+  title.textContent = 'Packed consumer';
+  toolbar.append(title);
   toolbar.actions = [
     {
       text: 'Run action',

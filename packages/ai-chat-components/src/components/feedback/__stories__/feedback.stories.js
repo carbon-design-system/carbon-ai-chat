@@ -54,7 +54,9 @@ export default {
     },
     disclaimer: {
       control: 'text',
-      description: 'Legal disclaimer text',
+      table: { category: 'slot' },
+      description:
+        "Legal disclaimer markdown. This Storybook-only control slots a `cds-aichat-markdown` into the disclaimer slot. `slot='disclaimer'`",
     },
     disclaimerCheckbox: {
       control: 'text',
@@ -197,7 +199,6 @@ export const WithDisclaimer = {
         .showTextArea=${args.showTextArea}
         ?show-body=${args.showBody}
         .categories=${positiveCategories}
-        disclaimer=${args.disclaimer}
         disclaimer-checkbox=${args.disclaimerCheckbox}
         @feedback-submit=${(event) => {
           const details = event.detail;
@@ -210,6 +211,13 @@ export const WithDisclaimer = {
           console.log('Feedback closed');
         }}
         max-length=${args.maxLength}>
+        ${
+          args.disclaimer
+            ? html`<cds-aichat-markdown
+                slot="disclaimer"
+                .markdown=${args.disclaimer}></cds-aichat-markdown>`
+            : ''
+        }
       </cds-aichat-feedback>
     </div>
   `,

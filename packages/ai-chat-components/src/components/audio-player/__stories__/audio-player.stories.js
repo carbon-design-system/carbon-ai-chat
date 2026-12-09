@@ -228,9 +228,11 @@ export const WithTranscript = {
             ${description}
           </p>
           <cds-aichat-transcript
-            text=${transcriptText}
             label=${transcriptLabel}
             language=${transcriptLanguage}>
+            <cds-aichat-markdown
+              sanitize-html
+              .markdown=${transcriptText}></cds-aichat-markdown>
           </cds-aichat-transcript>
         </div>
       </cds-aichat-card>

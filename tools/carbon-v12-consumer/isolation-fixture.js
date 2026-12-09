@@ -69,7 +69,7 @@ export async function propsFor(tag) {
         { title: 'Active step', kind: 'in-progress' },
       ],
     },
-    transcript: { text: 'Isolated transcript', expanded: true },
+    transcript: { expanded: true },
     'user-message-content': {
       content: {
         type: 'doc',
@@ -87,21 +87,12 @@ export async function propsFor(tag) {
     },
     toolbar: {
       style: { display: 'block', width: '180px' },
-      titleText: 'Isolated toolbar',
       actions: Array.from({ length: 6 }, (_, index) => ({
         text: `Isolated action ${index}`,
         icon: Close16,
         onClick() {},
       })),
       overflow: true,
-    },
-    'chat-header': {
-      headerTitle: 'Isolated header',
-      navigationType: 'overflow',
-      navigationOverflowItems: [
-        { text: 'Menu action' },
-        { text: 'Other action', divider: true },
-      ],
     },
     'history-header': {
       headerTitle: 'Isolated history',
@@ -140,7 +131,6 @@ export async function propsFor(tag) {
       showBody: true,
       title: 'Isolated feedback',
       categories: ['Useful'],
-      disclaimer: 'Isolated disclaimer',
       disclaimerCheckbox: 'Agree',
       primaryLabel: 'Submit feedback',
     },
@@ -231,6 +221,35 @@ export async function propsFor(tag) {
     },
   };
   return cases[suffix] ?? {};
+}
+
+// Slotted content an element shows only when a host provides it, so the tags
+// it needs are rendered and checked.
+const slottedContent = {
+  'cds-aichat-toolbar':
+    '<cds-aichat-truncated-text slot="title" lines="1" type="tooltip" value="Isolated toolbar">Isolated toolbar</cds-aichat-truncated-text>',
+  'cds-aichat-chat-header':
+    '<div slot="navigation"><cds-overflow-menu><span slot="tooltip-content">Isolated navigation</span><cds-menu><cds-menu-item label="Menu action"></cds-menu-item><cds-menu-item-divider></cds-menu-item-divider><cds-menu-item label="Other action"></cds-menu-item></cds-menu></cds-overflow-menu></div>',
+  'cds-aichat-transcript':
+    '<cds-aichat-markdown sanitize-html markdown="Isolated transcript"></cds-aichat-markdown>',
+  'cds-aichat-feedback':
+    '<cds-aichat-markdown slot="disclaimer" markdown="Isolated disclaimer"></cds-aichat-markdown>',
+};
+
+function parse(markup) {
+  const template = document.createElement('template');
+  template.innerHTML = markup;
+  return Array.from(template.content.children);
+}
+
+/** Appends the slotted content `element` needs, and returns the nodes. */
+export function appendSlotted(
+  element,
+  markup = slottedContent[element.localName]
+) {
+  const nodes = markup ? parse(markup) : [];
+  element.append(...nodes);
+  return nodes;
 }
 
 export function slotChildren(
@@ -406,18 +425,23 @@ export async function conditionalStates(element) {
     ],
     'cds-aichat-table': [{ loading: true }],
     'cds-aichat-chat-header': [
-      { navigationType: 'back', navigationBackIcon: Close16 },
+      {
+        slotted:
+          '<div slot="navigation"><cds-icon-button kind="ghost"><span slot="tooltip-content">Back</span></cds-icon-button></div>',
+      },
     ],
   };
   const tags = [];
-  for (const props of states[element.localName] ?? []) {
+  for (const { slotted, ...props } of states[element.localName] ?? []) {
     const previous = Object.fromEntries(
       Object.keys(props).map((key) => [key, element[key]])
     );
     Object.assign(element, props);
+    const added = slotted ? appendSlotted(element, slotted) : [];
     await settle();
     tags.push(...runtimeTags());
     Object.assign(element, previous);
+    added.forEach((node) => node.remove());
     await settle();
   }
   return tags;

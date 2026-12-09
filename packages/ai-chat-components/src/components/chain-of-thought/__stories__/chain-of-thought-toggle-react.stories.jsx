@@ -88,11 +88,6 @@ export default {
       control: 'text',
       description: 'Label shown when the wrapper is closed.',
     },
-    panelId: {
-      control: 'text',
-      description:
-        'Deprecated, with no effect on the button. Passed back in the toggle event detail.',
-    },
     open: {
       control: 'boolean',
       description: 'Whether the wrapper is expanded.',
@@ -133,7 +128,6 @@ export const Default = {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
         <ChainOfThoughtToggle
-          panelId={panelId}
           open={open}
           openLabelText={args.openLabelText}
           closedLabelText={args.closedLabelText}

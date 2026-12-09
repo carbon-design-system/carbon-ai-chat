@@ -136,7 +136,10 @@ function createToolbar(prefix, label, state) {
   const toolbar = document.createElement(`${prefix}-aichat-toolbar`);
   toolbar.id = `${label}-toolbar`;
   toolbar.style.inlineSize = '180px';
-  toolbar.titleText = label;
+  const title = document.createElement('span');
+  title.slot = 'title';
+  title.textContent = label;
+  toolbar.append(title);
   toolbar.overflow = true;
   toolbar.actions = Array.from({ length: 8 }, (_, index) => ({
     text: `${label} action ${index}`,
@@ -149,22 +152,66 @@ function createToolbar(prefix, label, state) {
   return toolbar;
 }
 
+/** Renders a `@carbon/icons` descriptor as an SVG element for a slot. */
+function svgIcon(descriptor, slot) {
+  const create = ({ elem, attrs = {}, content = [] }) => {
+    const element = document.createElementNS(
+      'http://www.w3.org/2000/svg',
+      elem
+    );
+    for (const [name, value] of Object.entries(attrs)) {
+      element.setAttribute(name, String(value));
+    }
+    element.append(...content.map(create));
+    return element;
+  };
+  const svg = create(descriptor);
+  svg.setAttribute('slot', slot);
+  return svg;
+}
+
 function createHeader(prefix, label, state) {
   const header = document.createElement(`${prefix}-aichat-chat-header`);
   header.id = `${label}-header`;
-  header.headerTitle = `${label} header`;
-  header.navigationType = 'overflow';
-  header.navigationOverflowLabel = `${label} navigation`;
-  header.navigationOverflowIcon = Close16;
-  header.navigationOverflowItems = [
-    {
-      text: `${label} header action`,
-      testId: `${label}-header-action`,
-      onClick() {
-        state.headerActions += 1;
+  if ('navigationType' in header) {
+    // The installed 1.x version builds its own menu from properties.
+    header.headerTitle = `${label} header`;
+    header.navigationType = 'overflow';
+    header.navigationOverflowLabel = `${label} navigation`;
+    header.navigationOverflowIcon = Close16;
+    header.navigationOverflowItems = [
+      {
+        text: `${label} header action`,
+        testId: `${label}-header-action`,
+        onClick() {
+          state.headerActions += 1;
+        },
       },
-    },
-  ];
+    ];
+    return header;
+  }
+  const title = document.createElement('span');
+  title.slot = 'title';
+  title.textContent = `${label} header`;
+  const navigation = document.createElement('div');
+  navigation.slot = 'navigation';
+  const overflow = document.createElement(`${prefix}-overflow-menu`);
+  const tooltip = document.createElement('span');
+  tooltip.slot = 'tooltip-content';
+  tooltip.textContent = `${label} navigation`;
+  const menu = document.createElement(`${prefix}-menu`);
+  // Keep menu clicks from reaching the overflow menu's own trigger.
+  menu.addEventListener('click', (event) => event.stopPropagation());
+  const item = document.createElement(`${prefix}-menu-item`);
+  item.setAttribute('label', `${label} header action`);
+  item.dataset.testid = `${label}-header-action`;
+  item.addEventListener('click', () => {
+    state.headerActions += 1;
+  });
+  menu.append(item);
+  overflow.append(svgIcon(Close16, 'icon'), tooltip, menu);
+  navigation.append(overflow);
+  header.append(navigation, title);
   return header;
 }
 
@@ -201,7 +248,15 @@ function createTranscript(prefix, label, state) {
   const transcript = document.createElement(`${prefix}-aichat-transcript`);
   transcript.id = `${label}-transcript`;
   transcript.label = `${label} transcript`;
-  transcript.text = `${label} expanded transcript`;
+  if ('text' in transcript) {
+    // The installed 1.x version renders its own markdown from `text`.
+    transcript.text = `${label} expanded transcript`;
+  } else {
+    const markdown = document.createElement(`${prefix}-aichat-markdown`);
+    markdown.sanitizeHTML = true;
+    markdown.markdown = `${label} expanded transcript`;
+    transcript.append(markdown);
+  }
   transcript.addEventListener(`${prefix}-aichat-transcript-toggle`, (event) => {
     state.events += 1;
     transcript.expanded = event.detail.expanded;

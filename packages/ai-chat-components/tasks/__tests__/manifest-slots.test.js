@@ -621,14 +621,14 @@ test('validates the canonical graph and rejects real missing property prose and 
     files: {
       ...files,
       [toolbar]: files[toolbar].replace(
-        '/** Primary title shown when the title slot is empty. */',
+        '/** Should actions be overflowing. */',
         ''
       ),
     },
   });
   assert.throws(
     () => validateProperties(missing, analyze(missing)),
-    /cds-aichat-toolbar property titleText needs a source description/
+    /cds-aichat-toolbar property overflow needs a source description/
   );
   const fallback = 'src/components/aichat-markdown/utils/plugin-fallback.ts';
   rejectsSourceSlotChange(

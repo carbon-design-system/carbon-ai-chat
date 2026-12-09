@@ -28,7 +28,6 @@ import {
   suppressMenuItemSpaceScroll,
   stopMenuClickPropagation,
 } from '../../globals/utils/menu-item-activation.js';
-import { PageObjectId } from '../../testing/PageObjectId.js';
 import { isDirectionRTL } from '../../globals/utils/rtl-utils.js';
 
 const blockClass = `${prefix}-aichat-toolbar`;
@@ -84,7 +83,7 @@ export interface Action extends BaseOverflowMenuItem {
  *
  * @element cds-aichat-toolbar
  * @slot navigation - Defines the navigation area of the toolbar.
- * @slot title - Defines the title section of the toolbar.
+ * @slot title - Defines the title section of the toolbar. Slot a cds-aichat-truncated-text to truncate it to one line with a tooltip.
  * @slot fixed-actions - Defines the area for displaying actions that are always visible (not overflowed) in the toolbar.
  * @slot decorator - Decorative content such as an AI label.
  *
@@ -111,14 +110,6 @@ class CDSAIChatToolbar extends LitElement {
   /** Should actions be overflowing. */
   @property({ type: Boolean, attribute: 'overflow', reflect: true })
   overflow = false;
-
-  /** Primary title shown when the title slot is empty. */
-  @property({ type: String })
-  titleText?: string;
-
-  /** Name shown above the primary title. */
-  @property({ type: String })
-  nameText?: string;
 
   /** Container holding all action buttons and the overflow menu.
    *  @internal
@@ -357,40 +348,7 @@ class CDSAIChatToolbar extends LitElement {
           </div>
 
           <div data-fixed class="${blockClass}__title">
-            <slot name="title">
-              ${
-                this.titleText || this.nameText
-                  ? html`
-                      <cds-aichat-truncated-text
-                        lines="1"
-                        type="tooltip"
-                        align=${this.rtl ? 'bottom-end' : 'bottom-start'}
-                        value="${[this.titleText, this.nameText]
-                          .filter(Boolean)
-                          .join(' ')}">
-                        ${
-                          this.titleText
-                            ? html`<span
-                                data-testid=${PageObjectId.HEADER_TITLE}
-                                >${this.titleText}</span
-                              >`
-                            : nothing
-                        }
-                        ${this.titleText && this.nameText ? html`` : nothing}
-                        ${
-                          this.nameText
-                            ? html`<span
-                                class="${blockClass}__name"
-                                data-testid=${PageObjectId.HEADER_NAME}
-                                >${this.nameText}</span
-                              >`
-                            : nothing
-                        }
-                      </cds-aichat-truncated-text>
-                    `
-                  : nothing
-              }
-            </slot>
+            <slot name="title"></slot>
           </div>
         </div>
         <div

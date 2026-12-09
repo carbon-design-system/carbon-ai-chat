@@ -12,6 +12,7 @@ import React from 'react';
 import { Transcript } from '../../../react/transcript';
 import { AudioPlayer } from '../../../react/audio-player';
 import { Card } from '../../../react/card';
+import Markdown from '../../../react/markdown';
 import isChromatic from 'chromatic/isChromatic';
 import './transcript-react.stories.css';
 
@@ -19,15 +20,17 @@ const WITH_TRANSCRIPT_SOURCE_CHROMATIC_DATA_URI =
   'data:audio/wav;base64,UklGRiUAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQEAAACA';
 
 // The transcript is controlled, so each story keeps its own expanded state.
-function ToggleableTranscript(props) {
+// Its markdown goes in the default slot, sanitized.
+function ToggleableTranscript({ content, ...props }) {
   const [expanded, setExpanded] = React.useState(false);
 
   return (
     <Transcript
       {...props}
       expanded={expanded}
-      onTranscriptToggle={(e) => setExpanded(e.detail.expanded)}
-    />
+      onTranscriptToggle={(e) => setExpanded(e.detail.expanded)}>
+      <Markdown sanitizeHTML markdown={content} />
+    </Transcript>
   );
 }
 
@@ -35,14 +38,17 @@ export default {
   title: 'Components/Audio player/Transcript',
   component: Transcript,
   args: {
-    text: 'My text input is, you know, I am a teapot and then my image input is a picture of David Hasselhoff.',
+    content:
+      'My text input is, you know, I am a teapot and then my image input is a picture of David Hasselhoff.',
     label: 'English Transcript',
     language: 'en',
   },
   argTypes: {
-    text: {
+    content: {
       control: 'text',
-      description: 'The transcript text content (supports markdown)',
+      table: { category: 'slot' },
+      description:
+        'Transcript markdown. This Storybook-only control passes a sanitized `Markdown` as the child.',
     },
     label: {
       control: 'text',
@@ -57,17 +63,21 @@ export default {
 
 export const Default = {
   render: (args) => {
-    const { text, label, language } = args;
+    const { content, label, language } = args;
 
     return (
-      <ToggleableTranscript text={text} label={label} language={language} />
+      <ToggleableTranscript
+        content={content}
+        label={label}
+        language={language}
+      />
     );
   },
 };
 
 export const LongTranscript = {
   args: {
-    text: `This is a much longer transcript that demonstrates how the component handles extensive content. 
+    content: `This is a much longer transcript that demonstrates how the component handles extensive content. 
 
 The transcript component is designed to be collapsible, allowing users to expand and view the full content when needed, while keeping the interface clean and uncluttered by default.
 
@@ -82,10 +92,14 @@ This makes it ideal for providing detailed transcripts of audio content without 
     language: 'en',
   },
   render: (args) => {
-    const { text, label, language } = args;
+    const { content, label, language } = args;
 
     return (
-      <ToggleableTranscript text={text} label={label} language={language} />
+      <ToggleableTranscript
+        content={content}
+        label={label}
+        language={language}
+      />
     );
   },
 };
@@ -97,7 +111,8 @@ export const WithAudioPlayer = {
       : 'https://web-chat.assistant.test.watson.cloud.ibm.com/assets/Teapot_Hasselhoff.mp3',
     audioTitle: 'Your own mp3 file with transcript',
     audioDescription: 'This example includes a transcript for accessibility.',
-    text: 'My text input is, you know, I am a teapot and then my image input is a picture of David Hasselhoff.',
+    content:
+      'My text input is, you know, I am a teapot and then my image input is a picture of David Hasselhoff.',
     label: 'English Transcript',
     language: 'en',
   },
@@ -116,8 +131,14 @@ export const WithAudioPlayer = {
     },
   },
   render: (args) => {
-    const { audioSource, audioTitle, audioDescription, text, label, language } =
-      args;
+    const {
+      audioSource,
+      audioTitle,
+      audioDescription,
+      content,
+      label,
+      language,
+    } = args;
 
     return (
       <Card>
@@ -131,7 +152,11 @@ export const WithAudioPlayer = {
         <div slot="body" className="audio-player-card-body">
           <h4 className="audio-player-card-title">{audioTitle}</h4>
           <p className="audio-player-card-description">{audioDescription}</p>
-          <ToggleableTranscript text={text} label={label} language={language} />
+          <ToggleableTranscript
+            content={content}
+            label={label}
+            language={language}
+          />
         </div>
       </Card>
     );
@@ -143,19 +168,19 @@ export const MultipleLanguages = {
     return (
       <div className="transcript-examples-container">
         <ToggleableTranscript
-          text="This is an English transcript."
+          content="This is an English transcript."
           label="English Transcript"
           language="en"
         />
 
         <ToggleableTranscript
-          text="Esta es una transcripción en español."
+          content="Esta es una transcripción en español."
           label="Transcripción en español"
           language="es"
         />
 
         <ToggleableTranscript
-          text="これは日本語の文字起こしです。"
+          content="これは日本語の文字起こしです。"
           label="日本語の文字起こし"
           language="ja"
         />
@@ -166,7 +191,7 @@ export const MultipleLanguages = {
 
 export const WithEventHandling = {
   render: function EventHandlingExample(args) {
-    const { text, label, language } = args;
+    const { content, label, language } = args;
     const [isExpanded, setIsExpanded] = React.useState(false);
 
     return (
@@ -176,14 +201,14 @@ export const WithEventHandling = {
           <strong>{isExpanded ? 'Expanded' : 'Collapsed'}</strong>
         </p>
         <Transcript
-          text={text}
           label={label}
           language={language}
           expanded={isExpanded}
           onTranscriptToggle={(e) => {
             setIsExpanded(e.detail.expanded);
-          }}
-        />
+          }}>
+          <Markdown sanitizeHTML markdown={content} />
+        </Transcript>
       </>
     );
   },
