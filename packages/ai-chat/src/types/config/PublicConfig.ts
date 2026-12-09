@@ -37,10 +37,9 @@ import { UploadConfig } from './UploadConfig';
  */
 
 /**
- * Configuration interface for Carbon AI Chat. It extends {@link ChatSDKConfig} with every setting for
- * the interface, and its callbacks receive {@link ChatInstance}. It is not assignable to
- * {@link ChatSDKConfig}, because a callback here may use interface members a conversation with no
- * interface doesn't have. {@link ChatSDKConfig.humanAgentState} is left out, because
+ * Configuration interface for Carbon AI Chat. It has the settings of a conversation with no interface
+ * plus every setting for the interface, and its callbacks receive {@link ChatInstance}, so a callback
+ * here may use interface members. It has no `humanAgentState` setting, because
  * {@link PublicConfig.persistedState} saves the human agent connection with the rest of the session.
  *
  * @category Config
@@ -127,7 +126,7 @@ export interface PublicConfig extends Omit<
   shouldTakeFocusIfOpensAutomatically?: boolean;
 
   /**
-   * An optional namespace that can be added to the Carbon AI Chat that must be 30 characters or under. This value is
+   * An optional namespace that can be added to the Carbon AI Chat that must be 64 characters or under. This value is
    * intended to enable multiple instances of the Carbon AI Chat to be used on the same page. The namespace for this web
    * chat. This value is used to generate a value to append to anything unique (id, session keys, etc) to allow
    * multiple Carbon AI Chats on the same page.
@@ -135,7 +134,8 @@ export interface PublicConfig extends Omit<
    * Note: this value is used in the aria region label for the Carbon AI Chat. This means this value will be read out loud
    * by users using a screen reader.
    *
-   * 1.x doesn't check the length. In 2.0.0 the namespace is limited to 30 characters.
+   * 1.x doesn't check the length. In 2.0.0 a longer namespace is truncated to 64 characters, with a
+   * console warning.
    */
   namespace?: string;
 
@@ -159,6 +159,9 @@ export interface PublicConfig extends Omit<
    * the browser's `sessionStorage`; set this to boot from your own
    * {@link PersistedStateConfig.initialState} and receive changes via
    * {@link PersistedStateConfig.onStateChange} instead. See {@link PersistedStateConfig}.
+   *
+   * In 2.0.0 the chat has no built-in storage, so this is the only way to keep session state across
+   * a reload.
    */
   persistedState?: PersistedStateConfig;
 
