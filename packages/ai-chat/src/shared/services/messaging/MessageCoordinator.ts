@@ -798,9 +798,7 @@ class MessageCoordinator {
   waitingRequestIDs() {
     const ids = new Set<string>();
     for (let index = 0; index < this.requestQueue.getWaitingCount(); index++) {
-      ids.add(
-        this.requests.get(this.requestQueue.getWaitingAt(index)).message.id
-      );
+      ids.add(this.requestQueue.getWaitingAt(index).message.id);
     }
     return ids;
   }
