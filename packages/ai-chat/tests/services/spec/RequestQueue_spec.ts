@@ -12,18 +12,18 @@ import { MessageCoordinator } from '../../../src/chat/services/messaging/Message
 import type { ServiceManager } from '../../../src/chat/services/ServiceManager';
 import type { PendingMessageRequest } from '../../../src/chat/services/messaging/pendingRequestTypes';
 
-it('keeps opaque operations in FIFO order until the current operation releases', () => {
-  const queue = new RequestQueue();
-  const first = Object.freeze({ identity: Symbol('same') });
-  const second = Object.freeze({ identity: Symbol('same') });
-  const third = Object.freeze({ identity: Symbol('third') });
+it('keeps requests in FIFO order until the current request releases', () => {
+  const queue = new RequestQueue<object>();
+  const first = {};
+  const second = {};
+  const third = {};
   queue.enqueue(first);
   queue.enqueue(second);
   queue.enqueue(third);
   expect(queue.takeNext()).toBe(first);
   expect(queue.takeNext()).toBeNull();
   expect(queue.getWaitingCount()).toBe(2);
-  queue.removeWaiting(third);
+  expect(queue.removeWaitingAt(1)).toBe(third);
   expect(queue.getCurrent()).toBe(first);
   expect(queue.getWaitingAt(0)).toBe(second);
   queue.clearCurrent();
