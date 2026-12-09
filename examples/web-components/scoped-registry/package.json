@@ -1,6 +1,6 @@
 {
   "name": "@carbon/ai-chat-examples-web-components-scoped-registry",
-  "version": "1.26.0-rc.0",
+  "version": "1.26.0",
   "private": true,
   "type": "module",
   "description": "Render the same leaf component through global and scoped custom element registries.",
@@ -12,7 +12,7 @@
   "license": "Apache-2.0",
   "browserslist": "> 0.5%, last 2 versions, not dead",
   "dependencies": {
-    "@carbon/ai-chat-components": "^1.16.0-rc.0",
+    "@carbon/ai-chat-components": "^1.16.0",
     "@carbon/styles": "^2.0.0-alpha.17"
   },
   "devDependencies": {
