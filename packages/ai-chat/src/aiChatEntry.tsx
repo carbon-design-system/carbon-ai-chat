@@ -345,7 +345,7 @@ export type {
 
 export type { CdsAiChatContainerAttributes } from './web-components/cds-aichat-container/cds-aichat-container.js';
 
-export type { CdsAiChatCustomElementAttributes } from './web-components/cds-aichat-custom-element/types.js';
+export type { CdsAiChatCustomElementAttributes } from './web-components/cds-aichat/types.js';
 
 export type {
   ChatContainerPropsMarkdown,

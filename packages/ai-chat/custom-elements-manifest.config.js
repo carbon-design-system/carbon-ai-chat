@@ -35,8 +35,7 @@ const hosts = [
   },
   {
     name: 'ChatCustomElement',
-    source:
-      'src/web-components/cds-aichat-custom-element/cds-aichat-custom-element.ts',
+    source: 'src/web-components/cds-aichat/cds-aichat.ts',
     module:
       'es/web-components/cds-aichat-custom-element/cds-aichat-custom-element.js',
     barrel: {
@@ -45,7 +44,7 @@ const hosts = [
     },
     attributesInterface: {
       name: 'CdsAiChatCustomElementAttributes',
-      source: 'src/web-components/cds-aichat-custom-element/types.ts',
+      source: 'src/web-components/cds-aichat/types.ts',
     },
   },
 ];
