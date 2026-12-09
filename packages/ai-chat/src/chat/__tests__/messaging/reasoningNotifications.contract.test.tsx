@@ -182,7 +182,7 @@ describe('public mounted reasoning notifications', () => {
     }
   });
 
-  it('notifies reasoning written while a reused chat is released once on the adopting mount, and never repeats the earlier mount reasoning', async () => {
+  it('notifies reasoning written while a reused chat is released without a slot, then once with one on the adopting mount, and never repeats earlier reasoning', async () => {
     const namespace = 'reasoning-reuse-handoff';
     const options = {
       namespace,
@@ -201,6 +201,8 @@ describe('public mounted reasoning notifications', () => {
     });
     const values = (deliveries: Delivery[]) =>
       deliveries.map(({ value }) => value);
+    const slotted = (deliveries: Delivery[]) =>
+      values(deliveries.filter(({ slot }) => slot));
     const firstMount: Delivery[] = [];
     const secondMount: Delivery[] = [];
     const first = await contractChat({
@@ -231,6 +233,12 @@ describe('public mounted reasoning notifications', () => {
           'Released reasoning write'
         )
       );
+      // The listener belongs to the chat, so it hears the write while no
+      // view holds a slot for it.
+      expect(firstMount[firstMount.length - 1]).toEqual({
+        value: 'second',
+        slot: undefined,
+      });
       expect(
         first.instance.state
           .get()
@@ -252,7 +260,11 @@ describe('public mounted reasoning notifications', () => {
       // Give a late duplicate from the adopting mount's render time to fire.
       await pause();
       expect(values(secondMount)).toEqual(['second']);
-      expect(values(firstMount)).toEqual(['first']);
+      // Each listener hears each reasoning step once with a slot: the first
+      // mount's listener also hears the adopting mount's refire.
+      expect(values(firstMount)).toEqual(['first', 'second', 'second']);
+      expect(slotted(firstMount)).toEqual(['first', 'second']);
+      expect(slotted(secondMount)).toEqual(['second']);
     } finally {
       await act(async () => {
         first.unmount();
