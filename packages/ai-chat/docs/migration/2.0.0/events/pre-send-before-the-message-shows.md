@@ -13,11 +13,6 @@ items:
     change: behavior
     detection: silent
     aliases: ['send']
-  - key: BusEventType.CUSTOM_REQUEST_FOOTER_SLOT
-    kind: event
-    change: behavior
-    detection: silent
-    aliases: ['customRequestFooterSlot']
 ---
 
 ### Who is affected

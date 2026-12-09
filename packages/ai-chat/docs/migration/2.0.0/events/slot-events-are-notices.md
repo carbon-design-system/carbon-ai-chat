@@ -37,6 +37,7 @@ Hosts with a `userDefinedResponse`, `chunk:userDefinedResponse`, `customFooterSl
 - Changes the message or item in the event, and counts on the chat storing the change.
 - Returns a Promise and counts on the chat to wait for it before it shows the next item or settles the call that added the message.
 - Throws to make `addMessageChunk` or `upsertMessage` reject.
+- Expects `customRequestFooterSlot` to fire before `pre:send`.
 
 Most hosts get no warning. In strict-mode code, such as a module, a handler that changes the frozen data throws a `TypeError`, which the chat logs. Other code changes nothing, with no error.
 
@@ -49,6 +50,8 @@ These five events tell you about a message or item the chat shows, so you can re
 - **Errors don't reach the call.** A handler that throws or rejects is logged, and the other handlers still run. In 1.x, a `chunk:userDefinedResponse` handler that threw made `addMessageChunk` reject.
 
 `receive` still fires before the slot events of a message added with `addMessage` or a `final_response` chunk.
+
+`customRequestFooterSlot` now fires after `pre:send`. It carries the message as the user submitted it, without your `pre:send` edits.
 
 ### What to do
 
