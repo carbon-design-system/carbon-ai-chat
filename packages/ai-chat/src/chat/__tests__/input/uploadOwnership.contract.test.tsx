@@ -20,21 +20,18 @@ import {
 } from '../../../aiChatEntry';
 import {
   DANA,
-  addChunk,
   allByRole,
   byRole,
   click,
   contractChat,
   contractSetup,
   deferred,
-  finalChunk,
   getByTestId,
   isDisabled,
-  partialText,
   pause,
   pickFiles,
   shownText,
-  textItem,
+  textResponse,
   typeText,
 } from '../helpers/contract';
 
@@ -83,23 +80,32 @@ describe('public upload and agent submission ownership', () => {
 
   it('preserves the current reply through a blocked upload send and removes only the real file contribution', async () => {
     const upload = deferred<StructuredData>();
+    const openTurn = deferred<void>();
     const sent: MessageRequest[] = [];
     const mount = await contractChat({
       openChatByDefault: true,
       strings,
       messaging: {
         skipWelcome: true,
-        customSendMessage: (request): void => {
+        customSendMessage: (request): Promise<void> | void => {
           sent.push(request);
+          return sent.length === 1 ? openTurn.promise : undefined;
         },
       },
       upload: { isOn: true, onFileUpload: () => upload.promise },
     });
     try {
-      // A streaming reply keeps a turn in flight, so the reply is the active response.
-      await addChunk(
-        mount.instance,
-        partialText('before-upload', 'reply', 'Retained upload reply')
+      // The reply belongs to a send still in flight, so it is the active response.
+      let opened: Promise<void>;
+      await act(async () => {
+        opened = mount.instance.messaging.send('Open turn');
+      });
+      await act(() =>
+        mount.instance.messaging.addMessage(
+          textResponse('Retained upload reply', 'before-upload', {
+            request_id: sent[0].id,
+          })
+        )
       );
       expect(mount.instance.state.get().activeResponseId).toBe('before-upload');
       await act(async () => {
@@ -116,14 +122,12 @@ describe('public upload and agent submission ownership', () => {
           mount.instance.messaging.send('Blocked upload send')
         ).rejects.toThrow(/upload/i);
       });
-      expect(sent).toHaveLength(0);
+      expect(sent).toHaveLength(1);
       expect(mount.instance.state.get().activeResponseId).toBe('before-upload');
-      await addChunk(
-        mount.instance,
-        finalChunk('before-upload', [
-          textItem('Retained upload reply', 'reply'),
-        ])
-      );
+      await act(async () => {
+        openTurn.resolve();
+        await opened;
+      });
       await act(async () => {
         upload.resolve(FILE);
         await upload.promise;
@@ -136,14 +140,15 @@ describe('public upload and agent submission ownership', () => {
       await click(byRole('button', 'Owner remove owned.pdf'));
       expect(mount.instance.state.get().input.structuredData).toEqual(MANUAL);
       await act(() => mount.instance.messaging.send('Manual fields survive'));
-      expect(sent).toHaveLength(1);
-      expect(sent[0].input.structured_data).toEqual(MANUAL);
+      expect(sent).toHaveLength(2);
+      expect(sent[1].input.structured_data).toEqual(MANUAL);
       expect(mount.instance.state.get().messages).toEqual(
         expect.arrayContaining([
           expect.objectContaining({ id: 'before-upload' }),
         ])
       );
     } finally {
+      openTurn.resolve();
       upload.resolve(FILE);
       await upload.promise;
       await act(async () => mount.unmount());
