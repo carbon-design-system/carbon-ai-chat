@@ -8,28 +8,24 @@
  */
 
 /**
- * A string identifying what Carbon Theme we should base UI variables off of.
- * Defaults to "inherit". If you are not hosting the chat on a website that is Carbon styles, you will want to choose
- * once of the non-inherited values to inject the correct CSS custom property values into the code. See
- * https://carbondesignsystem.com/guidelines/color/tokens.
- *
- * @category Config
+ * The Carbon themes the chat can tell apart when it reads the host page's theme. The chat uses these values
+ * internally to choose light or dark styling. Nothing sets them from config, and the package doesn't export them.
  */
 export enum CarbonTheme {
   /**
-   * Injects Carbon white theme tokens.
+   * Carbon's White theme.
    */
   WHITE = 'white',
   /**
-   * Injects Carbon Gray 10 theme tokens.
+   * Carbon's Gray 10 theme.
    */
   G10 = 'g10',
   /**
-   * Injects Carbon Gray 90 theme tokens.
+   * Carbon's Gray 90 theme.
    */
   G90 = 'g90',
   /**
-   * Injects Carbon Gray 100 theme tokens.
+   * Carbon's Gray 100 theme.
    */
   G100 = 'g100',
 }

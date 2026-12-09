@@ -4,7 +4,7 @@
 
 ## What this example shows
 
-- Hosting the chat in a full-screen `ChatCustomElement` with `layout.showFrame: false` and a max-width custom property.
+- Hosting the chat in a full-screen `ChatCustomElement` with `layout.showFrame: false`, and a wider message column set with CSS.
 - Enabling the built-in history panel via `history.isOn: true`.
 - Reacting to `STATE_CHANGE` events to track `customPanels.history.isMobile` for responsive history UI.
 - Rendering a custom history list into the `historyPanelElement` slot.
@@ -26,7 +26,7 @@
 | `BusEventType` | `@carbon/ai-chat` enum | Subscribes to `STATE_CHANGE`. |
 | `history.isOn` | config prop | Turns on the history panel. |
 | `layout.showFrame` | config prop | Disables the chat frame so it fills the host. |
-| `layout.customProperties` | config prop | Sets `messages-max-width` for the full-screen layout. |
+| `--cds-aichat-messages-max-width` | CSS custom property | Widens the message column for the full-screen layout. |
 | `openChatByDefault` | config prop | Opens the chat automatically on mount. |
 | `messaging.customSendMessage` | config prop | Mock backend. |
 | `messaging.customLoadHistory` | config prop | Mock history loader. |

@@ -32,7 +32,8 @@ Renders custom content inside the built-in workspace panel of `ChatCustomElement
 | `writeableElements.workspacePanelElement` | render slot | Where the workspace body is rendered. |
 | `MessageResponseTypes.PREVIEW_CARD` / `USER_DEFINED` / `OPTION` / `TEXT` | `@carbon/ai-chat` | Outgoing response types from the mock backend. |
 | `OptionItemPreference.BUTTON` | `@carbon/ai-chat` enum | Inventory-type picker. |
-| `layout.showFrame` / `layout.customProperties` | prop | Flush custom-element layout. |
+| `layout.showFrame` | prop | Flush custom-element layout. |
+| `--cds-aichat-messages-max-width` | CSS custom property | Widens the message column. |
 | `openChatByDefault` | prop | Opens chat on load. |
 
 ## Run it

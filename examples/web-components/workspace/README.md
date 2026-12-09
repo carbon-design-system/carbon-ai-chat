@@ -22,7 +22,7 @@ Demonstrates the workspace panel feature: chat messages can open rich side-by-si
 | `slot="workspacePanelElement"` | slot | Receives the rendered workspace view. |
 | `messaging.customSendMessage` | property | Mock backend. |
 | `layout.showFrame` | property | Disables the frame chrome. |
-| `layout.customProperties` | property | Passes `messages-max-width`. |
+| `--cds-aichat-messages-max-width` | CSS custom property | Widens the message column. |
 | `openChatByDefault` | property | Opens the chat on load. |
 | `onBeforeRender` | property | Captures the `ChatInstance` and subscribes to events. |
 | `renderUserDefinedResponse` | property | Renders the `outstanding_orders_card`. |

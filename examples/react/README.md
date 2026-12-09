@@ -272,7 +272,7 @@ Replace the built-in prompt line with input components from `@carbon/ai-chat-com
 | `messaging.customSendMessage` | Config | Runs the local mock transport. |
 | `layout.showFrame` / `openChatByDefault` | Config | Opens the chat without its floating frame. |
 
-The input components handle text editing and keyboard behavior. The host owns labels, send handling, errors, limits, busy state, and uploads. This text-only example does not add uploads. Host uploads do not use the built-in queue or its public in-flight flag.
+The input components handle text editing and keyboard behavior. The host owns labels, send handling, errors, limits, busy state, and uploads. This text-only example does not add uploads. A host prompt line can attach files with `instance.messaging.addFile` and `removeFile`. These use the chat's own upload steps, so `pendingUploads` and `hasInFlightUploads` track the files, and sends are refused while one uploads.
 
 Public state does not expose all built-in lockouts or a stop-streaming control. This example blocks sends during a human-agent session; it does not add service-desk routing. Send `fail` to try an error, then edit your draft and retry.
 
@@ -427,7 +427,7 @@ A restored conversation whose user message carries an uploaded file. The chat re
 | `BusEventType` | `@carbon/ai-chat` enum | Subscribes to `STATE_CHANGE`. |
 | `history.isOn` | config prop | Turns on the history panel. |
 | `layout.showFrame` | config prop | Disables the chat frame so it fills the host. |
-| `layout.customProperties` | config prop | Sets `messages-max-width` for the full-screen layout. |
+| `--cds-aichat-messages-max-width` | CSS custom property | Widens the message column for the full-screen layout. |
 | `openChatByDefault` | config prop | Opens the chat automatically on mount. |
 | `messaging.customSendMessage` | config prop | Mock backend. |
 | `messaging.customLoadHistory` | config prop | Mock history loader. |
@@ -1295,7 +1295,8 @@ Renders custom content inside the built-in workspace panel of `ChatCustomElement
 | `writeableElements.workspacePanelElement` | render slot | Where the workspace body is rendered. |
 | `MessageResponseTypes.PREVIEW_CARD` / `USER_DEFINED` / `OPTION` / `TEXT` | `@carbon/ai-chat` | Outgoing response types from the mock backend. |
 | `OptionItemPreference.BUTTON` | `@carbon/ai-chat` enum | Inventory-type picker. |
-| `layout.showFrame` / `layout.customProperties` | prop | Flush custom-element layout. |
+| `layout.showFrame` | prop | Flush custom-element layout. |
+| `--cds-aichat-messages-max-width` | CSS custom property | Widens the message column. |
 | `openChatByDefault` | prop | Opens chat on load. |
 
 </details>

@@ -372,12 +372,12 @@ function assertThemedHost(state, prefix) {
   assert.equal(
     state.themeLayer,
     true,
-    'The selected Carbon theme must reach the generated chat.'
+    "The generated chat must inherit its wrapper's Carbon theme tokens."
   );
   assert.equal(
     state.validThemeValue,
     true,
-    'The actual theme element must resolve a valid --cds-background color.'
+    'An element inside the chat must resolve a valid --cds-background color.'
   );
   assert.ok(
     state.visibleBackground,

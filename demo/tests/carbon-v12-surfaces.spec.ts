@@ -57,9 +57,10 @@ async function prepareSurfacePage(
   await prepareDemoPage(page, {
     setChatConfig: true,
     settings: { framework, writeableElements: 'false' },
+    pageTheme: theme,
   });
   await page.evaluate(
-    async ({ theme, direction }) => {
+    async ({ direction }) => {
       document.documentElement.dir = direction;
       await window.setChatConfig!({
         header: {
@@ -68,12 +69,11 @@ async function prepareSurfacePage(
           showRestartButton: true,
         },
         homescreen: { isOn: false },
-        injectCarbonTheme: theme,
         launcher: { isOn: false },
         openChatByDefault: true,
       });
     },
-    { theme, direction }
+    { direction }
   );
   await waitForSetChatConfigApplied(page);
   await openChatWindow(page);

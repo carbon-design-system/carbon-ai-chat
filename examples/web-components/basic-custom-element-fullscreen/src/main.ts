@@ -42,11 +42,6 @@ const config: PublicConfig = {
     // hide the default rounded chat frame so the chat fills the host element
     // edge-to-edge — required for the fullscreen baseline pattern.
     showFrame: false,
-    customProperties: {
-      // widen the message column past the floating-window default so long-form
-      // content (tables, code blocks) has room to breathe at fullscreen widths.
-      'messages-max-width': `max(60vw, 672px)`,
-    },
   },
   // skip the launcher/closed state — at fullscreen there is no "closed" UI to
   // reveal, so the conversation must be visible from first paint.
@@ -59,6 +54,8 @@ export class Demo extends LitElement {
     .chat-custom-element {
       height: 100vh;
       width: 100vw;
+      /* Widen the message column on large viewports, keeping the default as a minimum. */
+      --cds-aichat-messages-max-width: max(60vw, 672px);
     }
   `;
 

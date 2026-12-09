@@ -41,7 +41,7 @@ Fullscreen chat driven by `<cds-aichat-custom-element>`, letting the host elemen
 | `<cds-aichat-custom-element>` | custom element | Hosts the chat UI at the size of its CSS box. |
 | `messaging.customSendMessage` | property | Mock backend that echoes user input. |
 | `layout.showFrame` | property | Disables the built-in frame. |
-| `layout.customProperties` | property | Overrides internal CSS variables (e.g., `messages-max-width`). |
+| `--cds-aichat-messages-max-width` | CSS custom property | Widens the message column. |
 | `openChatByDefault` | property | Opens the main window on mount. |
 
 </details>
@@ -256,7 +256,7 @@ Replace the built-in prompt line with input components from `@carbon/ai-chat-com
 | `messaging.customSendMessage` | Config | Runs the local mock transport. |
 | `layout.showFrame` / `openChatByDefault` | Config | Opens the chat without its floating frame. |
 
-The input components handle text editing and keyboard behavior. The host owns labels, send handling, errors, limits, busy state, and uploads. This text-only example does not add uploads. Host uploads do not use the built-in queue or its public in-flight flag.
+The input components handle text editing and keyboard behavior. The host owns labels, send handling, errors, limits, busy state, and uploads. This text-only example does not add uploads. A host prompt line can attach files with `instance.messaging.addFile` and `removeFile`. These use the chat's own upload steps, so `pendingUploads` and `hasInFlightUploads` track the files, and sends are refused while one uploads.
 
 Public state does not expose all built-in lockouts or a stop-streaming control. This example blocks sends during a human-agent session; it does not add service-desk routing. Send `fail` to try an error, then edit your draft and retry.
 
@@ -1066,7 +1066,7 @@ Demonstrates the workspace panel feature: chat messages can open rich side-by-si
 | `slot="workspacePanelElement"` | slot | Receives the rendered workspace view. |
 | `messaging.customSendMessage` | property | Mock backend. |
 | `layout.showFrame` | property | Disables the frame chrome. |
-| `layout.customProperties` | property | Passes `messages-max-width`. |
+| `--cds-aichat-messages-max-width` | CSS custom property | Widens the message column. |
 | `openChatByDefault` | property | Opens the chat on load. |
 | `onBeforeRender` | property | Captures the `ChatInstance` and subscribes to events. |
 | `renderUserDefinedResponse` | property | Renders the `outstanding_orders_card`. |
@@ -1114,7 +1114,6 @@ Workspace feature wrapped in a right-hand sliding sidebar — built on the shipp
 | `BusEventType.WORKSPACE_CLOSE` | enum | Clears workspace data. |
 | `BusEventType.VIEW_CHANGE` | enum | Syncs sidebar open/closed state. |
 | `BusEventType.VIEW_PRE_CHANGE` | enum | Plays close animation before view transition. |
-| `ViewType.LAUNCHER` | enum | Launcher view target for `changeView`. |
 | `ViewType.MAIN_WINDOW` | enum | Main-window view target for `changeView`. |
 | `PanelType.WORKSPACE` | enum | Panel key for `customPanels.getPanel`. |
 | `CornersType.SQUARE` | enum | Layout corner style. |

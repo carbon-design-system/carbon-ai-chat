@@ -67,10 +67,6 @@ const config: PublicConfig = {
   layout: {
     // Hides the chat frame chrome so the workspace and chat sit flush in a fullscreen layout.
     showFrame: false,
-    customProperties: {
-      // Caps message bubble width so wide screens still feel readable.
-      'messages-max-width': `max(60vw, 672px)`,
-    },
   },
   // Auto-opens chat on load so the workspace flow can be exercised without a launcher click.
   openChatByDefault: true,
