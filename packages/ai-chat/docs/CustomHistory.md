@@ -204,25 +204,23 @@ instance.customPanels.getPanel(PanelType.HISTORY)?.close();
 
 Don't toggle {@link HistoryConfig.isOn | isOn} at runtime to show or hide the panel. Use `open()` and `close()` instead.
 
-To read the panel's current state, use {@link ChatInstance.getState | getState}. This helps when you build a toggle or adapt to mobile. `customPanels.history` is a {@link PublicHistoryPanelState | history panel state} with `isOpen` and `isMobile`. The panel instance itself doesn't expose an `isOpen` property.
+To read the panel's current state, call `get()` on {@link ChatInstance.state}. This helps when you build a toggle or adapt to mobile. `customPanels.history` is a {@link PublicHistoryPanelState | history panel state} with `isOpen` and `isMobile`. The panel instance itself doesn't expose an `isOpen` property.
 
 ```ts
-const { isOpen, isMobile } = instance.getState().customPanels.history;
+const { isOpen, isMobile } = instance.state.get().customPanels.history;
 ```
 
-To react to changes, subscribe to {@link BusEventType.STATE_CHANGE | STATE_CHANGE} and compare the previous and new state:
+To react to changes, select the value with `select()`. Your listener runs only when the value changes:
 
 ```ts
-instance.on({
-  type: BusEventType.STATE_CHANGE,
-  handler: (event) => {
-    const wasMobile = event.previousState.customPanels.history.isMobile;
-    const isMobile = event.newState.customPanels.history.isMobile;
-    if (wasMobile !== isMobile) {
-      // Adapt your panel UI to the new breakpoint.
-    }
-  },
-});
+const stop = instance.state.select(
+  (state) => state.customPanels.history.isMobile,
+  (isMobile) => {
+    // Adapt your panel UI to the new breakpoint.
+  }
+);
+// Later, when you no longer need updates:
+stop();
 ```
 
 ## Related

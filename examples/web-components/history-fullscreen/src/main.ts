@@ -12,29 +12,23 @@
  *
  * Demonstrates: the same history-panel pattern as `history-float`,
  * but on the fullscreen `<cds-aichat-custom-element>` baseline. Adds a
- * `STATE_CHANGE` subscription on `customPanels.history.isMobile` so the
+ * `instance.state.select` on `customPanels.history.isMobile` so the
  * custom history panel can adapt its layout responsively.
  *
  * APIs exercised:
  *   - `<cds-aichat-custom-element>`
  *   - `PublicConfig.history.isOn`
  *   - `PublicConfig.messaging.customLoadHistory`
- *   - `BusEventType.STATE_CHANGE` for `customPanels.history.isMobile`
+ *   - `instance.state.select` for `customPanels.history.isMobile`
  *
- * Start reading at: `_loadChat`, the `STATE_CHANGE` handler in
+ * Start reading at: `_loadChat`, the `state.select` listener in
  * `onBeforeRender`, and `renderWriteableElementSlots()`.
  */
 
 import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
 import './history-writeable-element-example';
 
-import {
-  BusEventType,
-  type BusEvent,
-  type BusEventStateChange,
-  type ChatInstance,
-  type PublicConfig,
-} from '@carbon/ai-chat';
+import type { ChatInstance, PublicConfig } from '@carbon/ai-chat';
 import { html, LitElement, css } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 
@@ -85,19 +79,14 @@ export class Demo extends LitElement {
     this.instance = instance;
 
     // Mirror the chat's internal mobile breakpoint into local state so the writeable element can swap to a mobile-friendly layout (close button, full-bleed panel) without re-measuring the viewport itself.
-    instance.on({
-      type: BusEventType.STATE_CHANGE,
-      handler: (event: BusEvent) => {
-        const { previousState, newState } = event as BusEventStateChange;
-        // Only react when the mobile flag actually flipped; STATE_CHANGE fires for every state field, so the guard prevents redundant re-renders.
-        if (
-          previousState?.customPanels.history.isMobile !==
-          newState?.customPanels.history.isMobile
-        ) {
-          this.isMobile = newState?.customPanels.history.isMobile;
-        }
-      },
-    });
+    // Seed from the current state, then select the flag; the listener runs only when it flips, so other state changes don't re-render.
+    this.isMobile = instance.state.get().customPanels.history.isMobile;
+    instance.state.select(
+      (state) => state.customPanels.history.isMobile,
+      (isMobile) => {
+        this.isMobile = isMobile;
+      }
+    );
   };
 
   /**
