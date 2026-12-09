@@ -69,7 +69,8 @@ describe('native panel bodies', () => {
           ).join(''),
         },
       });
-      expect(deep('cds-aichat') ? 'web-component' : 'react').toBe(framework);
+      // `Chat` and the web component both render `cds-aichat` for a sidebar.
+      expect(deep('cds-aichat')).not.toBeNull();
       await waitFor(() =>
         expect(
           isVisible(getByTestId(PageObjectId.DISCLAIMER_PANEL, host.root))

@@ -17,11 +17,11 @@ import React from 'react';
 import { act, cleanup, getConfig, render } from '@testing-library/react';
 
 import {
+  Chat,
   ChatContainer,
   ChatContainerProps,
-  ChatCustomElement,
-  ChatCustomElementProps,
   ChatInstance,
+  ChatProps,
   PublicConfig,
 } from '../../../../aiChatEntry.js';
 import { loadAllLazyDeps } from '../../../../serverEntry.js';
@@ -178,26 +178,25 @@ export interface ContractCustomElementMount extends Omit<
   ContractMount,
   'rerender'
 > {
-  /** The element `ChatCustomElement` renders the chat into. */
+  /** The `cds-aichat` element `Chat` renders. */
   wrapper: HTMLElement;
   /** Renders the same host again with new props. */
-  rerender: (props: Partial<ChatCustomElementProps>) => Promise<void>;
+  rerender: (props: Partial<ChatProps>) => Promise<void>;
 }
 
 /**
- * Renders `ChatCustomElement` (the React wrapper for a host-owned element)
- * and waits for its first render. Throws when the wrapper or the
- * `cds-aichat-container` inside it is missing.
+ * Renders `Chat` (the React host for a host-placed element; the deprecated
+ * `ChatCustomElement` is the same component) and waits for its first render.
+ * Throws when its element or the `cds-aichat-container` in the element's
+ * shadow root is missing.
  */
 export async function contractCustomElementChat(
-  props: Partial<ChatCustomElementProps> = {}
+  props: Partial<ChatProps> = {}
 ): Promise<ContractCustomElementMount> {
   await warmUp();
   let instance: ChatInstance | null = null;
   const signal = mountSignal();
-  const wrap = (
-    next: Partial<ChatCustomElementProps>
-  ): ChatCustomElementProps =>
+  const wrap = (next: Partial<ChatProps>): ChatProps =>
     ({
       className: 'contract-custom-element',
       ...next,
@@ -209,18 +208,20 @@ export async function contractCustomElementChat(
         signal.markRendered();
         return next.onAfterRender?.(handed);
       },
-    }) as ChatCustomElementProps;
+    }) as ChatProps;
 
   let result: ReturnType<typeof render>;
   await act(async () => {
-    result = render(<ChatCustomElement {...wrap(props)} />);
+    result = render(<Chat {...wrap(props)} />);
   });
   await waitForMount(signal, () => instance);
 
   const wrapper = result.container.firstElementChild as HTMLElement | null;
-  const host = wrapper?.querySelector<HTMLElement>('cds-aichat-container');
+  const host = wrapper?.shadowRoot?.querySelector<HTMLElement>(
+    'cds-aichat-container'
+  );
   if (!wrapper || !host) {
-    throw new Error('ChatCustomElement rendered no wrapper or no container');
+    throw new Error('Chat rendered no element or no container');
   }
   return {
     instance,
@@ -228,7 +229,7 @@ export async function contractCustomElementChat(
     wrapper,
     rerender: async (next) => {
       await act(async () => {
-        result.rerender(<ChatCustomElement {...wrap(next)} />);
+        result.rerender(<Chat {...wrap(next)} />);
       });
     },
     unmount: () => result.unmount(),

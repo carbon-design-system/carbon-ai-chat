@@ -8,17 +8,17 @@
  */
 
 /**
- * Coverage for `ChatCustomElement`'s prop split. It forwards flattened
- * `PublicConfig` fields to the inner `ChatContainer` (which reconstructs the
- * config) while leaving arbitrary DOM attributes on the wrapper element. Both
- * sides are driven by the shared `FLATTENED_PUBLIC_CONFIG_FIELDS` table, so a
+ * Coverage for `Chat`'s prop split. It sets flattened `PublicConfig` fields as
+ * properties of the `cds-aichat` element it renders (which reconstructs the
+ * config) and leaves arbitrary DOM attributes on that element. Both sides are
+ * driven by the shared `FLATTENED_PUBLIC_CONFIG_FIELDS` table, so a
  * newly-added config field cannot be silently dropped or leaked onto the host.
  */
 
 import React from 'react';
 import { act, fireEvent, render, waitFor } from '@testing-library/react';
 
-import { ChatCustomElement } from '../../ChatCustomElement.js';
+import { Chat } from '../../Chat.js';
 
 import { resolvablePromise } from '../../../sdk/utils/resolvablePromise.js';
 
@@ -35,25 +35,25 @@ import {
 
 import { enLanguagePack } from '../../../types/config/LanguagePack.js';
 
-describe('ChatCustomElement prop forwarding', () => {
+describe('Chat prop forwarding', () => {
   afterEach(() => {
     document.body.innerHTML = '';
     vi.clearAllMocks();
   });
 
-  it('forwards flattened config to the chat and DOM attributes to the wrapper element', async () => {
+  it('forwards flattened config to the chat and DOM attributes to the element', async () => {
     let capturedInstance: any = null;
 
     render(
-      React.createElement(ChatCustomElement, {
+      React.createElement(Chat, {
         ...createBaseTestProps(),
         className: 'my-custom-chat',
         id: 'custom-chat-id',
-        // Flattened PublicConfig fields — must reach the chat through the inner
-        // ChatContainer's shared reconstruction.
+        // Flattened PublicConfig fields — must reach the chat through the
+        // element's shared reconstruction.
         namespace: 'custom-ns',
         strings: { input_placeholder: 'Custom element placeholder' },
-        // An arbitrary DOM attribute — must stay on the wrapper element.
+        // An arbitrary DOM attribute — must stay on the element.
         'aria-label': 'custom chat region',
         onBeforeRender: (instance: any) => {
           capturedInstance = instance;
@@ -76,23 +76,23 @@ describe('ChatCustomElement prop forwarding', () => {
       enLanguagePack.launcher_isOpen
     );
 
-    // className, id, and the arbitrary DOM attribute landed on the wrapper
-    // element — not swallowed into config, not pushed onto the inner host.
+    // className, id, and the arbitrary DOM attribute landed on the element —
+    // not swallowed into config, not pushed onto the inner container.
     const wrapper = document.querySelector('[aria-label="custom chat region"]');
     expect(wrapper).not.toBeNull();
-    expect(wrapper?.tagName).toBe('DIV');
+    expect(wrapper?.tagName).toBe('CDS-AICHAT');
     expect(wrapper?.classList.contains('my-custom-chat')).toBe(true);
     expect(wrapper?.id).toBe('custom-chat-id');
   });
 
-  it('delivers DOM event props with the outer div as the current target', async () => {
+  it('delivers DOM event props with the element as the current target', async () => {
     let capturedInstance: any = null;
     const onClick = vi.fn(
-      (event: React.MouseEvent<HTMLDivElement>) => event.currentTarget
+      (event: React.MouseEvent<HTMLElement>) => event.currentTarget
     );
 
     render(
-      React.createElement(ChatCustomElement, {
+      React.createElement(Chat, {
         ...createBaseTestProps(),
         className: 'event-host',
         onClick,
@@ -105,8 +105,8 @@ describe('ChatCustomElement prop forwarding', () => {
       timeout: 5000,
     });
 
-    const host = document.querySelector<HTMLDivElement>('.event-host');
-    fireEvent.click(host.firstElementChild ?? host);
+    const host = document.querySelector<HTMLElement>('.event-host');
+    fireEvent.click(host);
 
     expect(onClick).toHaveBeenCalledTimes(1);
     expect(onClick.mock.results[0].value).toBe(host);
@@ -118,7 +118,7 @@ describe('ChatCustomElement prop forwarding', () => {
     ).toBe(true);
   });
 
-  it('waits for an async onViewPreChange before hiding the outer div', async () => {
+  it('waits for an async onViewPreChange before hiding the element', async () => {
     let capturedInstance: ChatInstance | null = null;
     const closing = resolvablePromise();
     // Only the close under test waits; the chat's own startup view change
@@ -130,7 +130,7 @@ describe('ChatCustomElement prop forwarding', () => {
     const onAfterRender = vi.fn();
 
     render(
-      React.createElement(ChatCustomElement, {
+      React.createElement(Chat, {
         ...createBaseTestProps(),
         className: 'pre-change-host',
         onViewPreChange,
@@ -144,7 +144,7 @@ describe('ChatCustomElement prop forwarding', () => {
       timeout: 5000,
     });
 
-    const host = document.querySelector<HTMLDivElement>('.pre-change-host');
+    const host = document.querySelector<HTMLElement>('.pre-change-host');
     await act(async () => {
       await capturedInstance.changeView(ViewType.MAIN_WINDOW);
     });

@@ -192,9 +192,8 @@ describe('native panel composition', () => {
       header: { title: 'Panel composition' },
       ...config,
     });
-    expect(Boolean(deep('cds-aichat'))).toBe(
-      framework === 'web-component' && layout !== 'float'
-    );
+    // `Chat` and the web component both render `cds-aichat` for a sidebar.
+    expect(Boolean(deep('cds-aichat'))).toBe(layout !== 'float');
     await waitFor(() =>
       expect(isVisible(panelRegion(host)?.parentElement)).toBe(true)
     );

@@ -66,7 +66,7 @@ type _AllSharedExact = AssertTrue<
 >;
 
 // 3) Server must not export React component values
-type ForbiddenComponentKeys = 'ChatContainer' | 'ChatCustomElement';
+type ForbiddenComponentKeys = 'Chat' | 'ChatContainer' | 'ChatCustomElement';
 type _ServerHasNoComponents = AssertTrue<
   Equals<Extract<keyof ServerValues, ForbiddenComponentKeys>, never>
 >;
@@ -84,6 +84,8 @@ const SERVER_ENTRY = 'serverEntry.ts';
  * from rotting once a name is exported from both entries or dropped entirely.
  */
 const CLIENT_ONLY: Record<string, string> = {
+  Chat: 'React component value.',
+  ChatProps: 'Props of a React component, so client-surface only.',
   ChatContainer: 'React component value.',
   ChatCustomElement: 'React component value.',
   ChatContainerProps: 'Props of a React component, so client-surface only.',
