@@ -143,6 +143,20 @@ describe('SelectComponent with Carbon dropdown', () => {
       ).toBe(true);
     });
 
+    it('names the dropdown by the title as it reads, without markdown', async () => {
+      const { labelText } = await renderNamedSelect(
+        '**Pick** a _demo_ from [the list](https://example.com) `now`'
+      );
+
+      expect(labelText).toBe('Pick a demo from the list now');
+    });
+
+    it('drops HTML tags from the name', async () => {
+      const { labelText } = await renderNamedSelect('Pick <b>one</b>');
+
+      expect(labelText).toBe('Pick one');
+    });
+
     it('keeps the title as the name once the dropdown is disabled', async () => {
       const { labelText } = await renderNamedSelect('Choose one', true);
 
