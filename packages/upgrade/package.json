@@ -5,10 +5,15 @@
   "description": "Codemods that move Carbon AI Chat hosts between major versions.",
   "author": "IBM Corp",
   "license": "Apache-2.0",
+  "bin": {
+    "ai-chat-upgrade": "bin/migrate.js"
+  },
   "scripts": {
+    "migrate": "node bin/migrate.js migrate",
     "test": "node --test"
   },
   "dependencies": {
+    "diff": "8.0.4",
     "jscodeshift": "17.4.0"
   },
   "repository": {
