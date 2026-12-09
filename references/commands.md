@@ -21,8 +21,12 @@ Load this when you need to build, watch, lint, format, test, or run an example/S
 | License header check | `npm run lint:license` |
 | Dead-code check (knip) | `npm run lint:dead` |
 | Prettier check / write | `npm run format` / `npm run format:write` |
-| All package tests | `npm run test` |
+| Package tests and the root tool tests, run concurrently (`@carbon/ai-chat`, `@carbon/ai-chat-components`, `test:versions`, `test:host-entry-consumer`, and the rest). It skips the demo and the examples. | `npm run test` |
+| Just the package tests / just the root tool tests | `npm run test:packages` / `npm run test:root` |
+| Only the `@carbon/ai-chat` specs affected by your diff against `origin/main` (fast local loop; run the full suite before you push) | `npm run test:changed --workspace=@carbon/ai-chat` |
+| Demo Playwright tests (run nightly in [nightly.yml](../.github/workflows/nightly.yml)) | `npm run test:demo` |
 | Example app tests only (run nightly in [nightly.yml](../.github/workflows/nightly.yml)) | `npm run test:examples` |
+| Everything: `test`, then the demo, then the examples | `npm run test:all` |
 | Guidance validator regression tests (no build) | `npm run test:guidance` |
 | Measurement tool tests (no build) | `npm run test:measure` |
 | Lint + format + license + test gate (no build) | `npm run ci-check` |
@@ -52,7 +56,7 @@ Workspace deps resolve through built artifacts, not TS sources. A test can run o
 | Demo Playwright | `packages/ai-chat/dist/es/` and `packages/ai-chat-components/es/` | The demo only (`tsc --noEmit && vite build`), never the chat packages. It can skip even that → [demo/AGENTS.md](../demo/AGENTS.md#build-run-test). |
 | Example tests and e2e | The same two package outputs | At most the example |
 
-`npm run ci-check` never builds the chat packages. Its test step can start the demo and example builds.
+`npm run ci-check` never builds the chat packages, and its test step skips the demo and the examples. `npm run test:all` runs them.
 
 ### Evidence that a build is current
 
