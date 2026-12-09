@@ -12,7 +12,7 @@ import { act, waitFor } from '@testing-library/react';
 import Add16 from '@carbon/icons/es/add--large/16.js';
 import { page, userEvent } from 'vitest/browser';
 
-import { PageObjectID, type InputConfig } from '../../../aiChatEntry';
+import { PageObjectID, type PromptLineConfig } from '../../../aiChatEntry';
 import {
   accessibleName,
   byTestId,
@@ -58,7 +58,7 @@ function slotWrapper(mount: InputMount, name: string): HTMLElement | null {
 interface ActionsProbe {
   calls: string[];
   links: { url: string; target: string }[];
-  input?: InputConfig;
+  input?: PromptLineConfig;
 }
 
 function actionsFor(expanded: boolean, probe: ActionsProbe) {
@@ -130,7 +130,7 @@ async function configureActions(mount: InputMount, expanded: boolean) {
 async function updateInput(
   mount: InputMount,
   probe: ActionsProbe,
-  patch: Partial<InputConfig>
+  patch: Partial<PromptLineConfig>
 ) {
   probe.input = { ...probe.input, ...patch };
   await mount.update({ input: probe.input });

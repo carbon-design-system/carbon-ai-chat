@@ -20,7 +20,7 @@ Write **full** consumer-facing JSDoc at the local re-declaration:
 import type { AutocompleteConfig as _AutocompleteConfig } from '@carbon/ai-chat-components/es/components/prompt-line/index.js';
 
 /**
- * Live autocomplete config consumed by {@link InputConfig.autocomplete}.
+ * Live autocomplete config consumed by {@link PromptLineConfig.autocomplete}.
  * Selection inserts plain text rather than a schema node; no chip is
  * rendered.
  *
@@ -56,7 +56,7 @@ For runtime values, use `export const`:
 import { buildCarbonExtensions as _buildCarbonExtensions } from '@carbon/ai-chat-components/es/components/prompt-line/index.js';
 
 /**
- * Translate the Carbon-curated configs surfaced on {@link InputConfig} into
+ * Translate the Carbon-curated configs surfaced on {@link PromptLineConfig} into
  * a Tiptap `Extension` list. ...
  *
  * @category Utilities
@@ -88,7 +88,7 @@ The match is by name, so the plugin checks two more things. Your name must be on
 Co-locate by topic — each re-declaration sits next to the public type that uses it:
 
 - Carbon input extension factories + JSONContent / light-DOM helpers → [utilities/inputUtils.ts](../utilities/inputUtils.ts).
-- Carbon suggestion-config types (`SuggestionItem`, `TriggerSuggestionConfig`, ...) → [config/InputConfig.ts](../config/InputConfig.ts), alongside `InputConfig`.
+- Carbon suggestion-config types (`SuggestionItem`, `TriggerSuggestionConfig`, ...) → [config/InputConfig.ts](../config/InputConfig.ts), alongside `PromptLineConfig`.
 - Service-desk-related symbols → [config/ServiceDeskConfig.ts](../config/ServiceDeskConfig.ts) (e.g. `FileUpload`, `FileStatusValue`).
 - Header / toolbar symbols → [config/HeaderConfig.ts](../config/HeaderConfig.ts) (e.g. `ToolbarAction`).
 

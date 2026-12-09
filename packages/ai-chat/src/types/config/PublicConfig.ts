@@ -24,7 +24,7 @@ import { CarbonTheme } from './CarbonTheme';
 import { DisclaimerConfig } from './DisclaimerConfig';
 import { HeaderConfig } from './HeaderConfig';
 import { HistoryConfig } from './HistoryConfig';
-import { InputConfig } from './InputConfig';
+import { PromptLineConfig } from './InputConfig';
 import { LanguagePack } from './LanguagePack';
 import { LayoutConfig } from './LayoutConfig';
 import type { ChatUILifecycleConfig } from './LifecycleConfig';
@@ -242,7 +242,7 @@ export interface ChatUIConfig extends ChatConfig<ChatUIInstance> {
   /**
    * Configuration for the main input field on the chat.
    */
-  input?: InputConfig;
+  input?: PromptLineConfig;
 
   /**
    * Configuration for file upload behavior in the chat input.

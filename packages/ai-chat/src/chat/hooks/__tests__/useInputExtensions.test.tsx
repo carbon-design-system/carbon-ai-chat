@@ -30,7 +30,7 @@ import type { InputProps } from '../../utils/inputTypes';
 import { createIntl } from '../../../sdk/utils/i18n';
 import { chatMountStateContext } from '../../../web-components/shared/chat-mount-state-context';
 import type {
-  InputConfig,
+  PromptLineConfig,
   StartersConfig,
   TriggerSuggestionConfig,
 } from '../../../types/config/InputConfig';
@@ -46,7 +46,7 @@ vi.mock('../useInputConfig', () => ({
 
 // Keep item references stable so a changed items array cannot mask a missing dependency.
 const STARTER_ITEMS = [{ id: 's1', label: 'Summarize this' }];
-const InputConfigContext = createContext<InputConfig>({});
+const InputConfigContext = createContext<PromptLineConfig>({});
 const states = new Set<ChatMountState>();
 const owners = new Set<AutocompleteContent>();
 
@@ -86,7 +86,7 @@ async function flush(view: ChatInput) {
   }
 }
 
-async function fixture(input: InputConfig) {
+async function fixture(input: PromptLineConfig) {
   await loadBuildCarbonExtensions();
   const store = makeConfigStore({ input });
   const errorOccurred = vi.fn();

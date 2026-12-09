@@ -10,7 +10,7 @@
 import '@carbon/web-components/es/components/dropdown/index.js';
 import '@carbon/web-components/es/components/checkbox/index.js';
 
-import { InputConfig, ChatUIConfig, ToolbarAction } from '@carbon/ai-chat';
+import { PromptLineConfig, ChatUIConfig, ToolbarAction } from '@carbon/ai-chat';
 import Document16 from '@carbon/icons/es/document/16.js';
 import Language16 from '@carbon/icons/es/language/16.js';
 import Idea16 from '@carbon/icons/es/idea/16.js';
@@ -111,7 +111,9 @@ export class DemoInputConfigSwitcher extends LitElement {
   accessor config!: ChatUIConfig;
 
   private _updateInput(
-    mutate: (input: InputConfig | undefined) => InputConfig | undefined
+    mutate: (
+      input: PromptLineConfig | undefined
+    ) => PromptLineConfig | undefined
   ) {
     const currentInput = this.config.input
       ? { ...this.config.input }
@@ -131,15 +133,15 @@ export class DemoInputConfigSwitcher extends LitElement {
   }
 
   private _normalizeInput(
-    input: InputConfig | undefined
-  ): InputConfig | undefined {
+    input: PromptLineConfig | undefined
+  ): PromptLineConfig | undefined {
     if (!input) {
       return undefined;
     }
 
-    const cleaned: InputConfig = { ...input };
+    const cleaned: PromptLineConfig = { ...input };
 
-    (Object.keys(cleaned) as (keyof InputConfig)[]).forEach((key) => {
+    (Object.keys(cleaned) as (keyof PromptLineConfig)[]).forEach((key) => {
       if (cleaned[key] === undefined) {
         delete cleaned[key];
       }
@@ -197,7 +199,7 @@ export class DemoInputConfigSwitcher extends LitElement {
     const value = customEvent.detail.item.value as string;
 
     this._updateInput((input) => {
-      const next: InputConfig = { ...(input ?? {}) };
+      const next: PromptLineConfig = { ...(input ?? {}) };
 
       if (value === DROPDOWN_TRUE) {
         next.mention = {
@@ -223,7 +225,7 @@ export class DemoInputConfigSwitcher extends LitElement {
     const value = customEvent.detail.item.value as string;
 
     this._updateInput((input) => {
-      const next: InputConfig = { ...(input ?? {}) };
+      const next: PromptLineConfig = { ...(input ?? {}) };
 
       if (value === DROPDOWN_TRUE) {
         next.command = {
@@ -314,7 +316,7 @@ export class DemoInputConfigSwitcher extends LitElement {
     const value = customEvent.detail.item.value as string;
 
     this._updateInput((input) => {
-      const next: InputConfig = { ...(input ?? {}) };
+      const next: PromptLineConfig = { ...(input ?? {}) };
 
       if (value === DROPDOWN_TRUE) {
         next.actions = DEMO_MENU_OPTIONS;
@@ -333,7 +335,7 @@ export class DemoInputConfigSwitcher extends LitElement {
     const value = customEvent.detail.item.value as string;
 
     this._updateInput((input) => {
-      const next: InputConfig = { ...(input ?? {}) };
+      const next: PromptLineConfig = { ...(input ?? {}) };
 
       if (value === DROPDOWN_TRUE) {
         next.autocomplete = { items: autocompleteItems };
@@ -350,7 +352,7 @@ export class DemoInputConfigSwitcher extends LitElement {
     const checked = customEvent.detail.checked as boolean;
 
     this._updateInput((input) => {
-      const next: InputConfig = { ...(input ?? {}) };
+      const next: PromptLineConfig = { ...(input ?? {}) };
 
       if (checked) {
         next.error = {

@@ -21,7 +21,7 @@ import { ChatMountState } from '../../services/chatMountState';
 import { AutocompleteContent } from '../../services/autocompleteContent';
 import type { ServiceManager } from '../../../sdk/services/ServiceManager';
 import type { InputProps } from '../../utils/inputTypes';
-import type { InputConfig } from '../../../types/config/InputConfig';
+import type { PromptLineConfig } from '../../../types/config/InputConfig';
 import { chatMountStateContext } from '../../../web-components/shared/chat-mount-state-context';
 import { createIntl } from '../../../sdk/utils/i18n';
 import actions from '../../../sdk/store/actions';
@@ -58,7 +58,7 @@ async function flush(view: ChatInput) {
 }
 
 async function fixture(
-  input: InputConfig = {},
+  input: PromptLineConfig = {},
   overrides: Partial<InputProps> = {},
   prepare?: (store: ReturnType<typeof makeConfigStore>) => void
 ) {
@@ -102,7 +102,7 @@ async function fixture(
   await act(async () => {
     await flush(view);
   });
-  const changeConfig = async (next: Partial<InputConfig>) => {
+  const changeConfig = async (next: Partial<PromptLineConfig>) => {
     await act(async () => {
       const config = store.getState().config;
       store.dispatch(

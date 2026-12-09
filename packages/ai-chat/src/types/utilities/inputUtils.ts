@@ -79,7 +79,7 @@ export const carbonCommand = _carbonCommand;
  *
  * The extension reports the trigger and nothing else: it resolves no items
  * and inserts no text. Configure autocomplete through
- * {@link InputConfig.autocomplete}, which the chat's autocomplete controller
+ * {@link PromptLineConfig.autocomplete}, which the chat's autocomplete controller
  * reads.
  *
  * @function
@@ -111,7 +111,7 @@ export type ExcludedTrigger = _ExcludedTrigger;
 export const carbonStarterTrigger = _carbonStarterTrigger;
 
 /**
- * Translate the Carbon-curated configs surfaced on {@link InputConfig} into
+ * Translate the Carbon-curated configs surfaced on {@link PromptLineConfig} into
  * a Tiptap `Extension` list. Filters out empty configs so the returned list
  * contains exactly the extensions whose backing config was supplied. Use
  * directly when mounting `<cds-aichat-prompt-line>` outside the chat shell.
@@ -123,7 +123,7 @@ export const buildCarbonExtensions = _buildCarbonExtensions;
 
 /**
  * The input configs {@link buildCarbonExtensions} turns into Tiptap
- * extensions. Each field mirrors the matching one on {@link InputConfig};
+ * extensions. Each field mirrors the matching one on {@link PromptLineConfig};
  * leave a field out to leave its extension out.
  *
  * @category Utilities

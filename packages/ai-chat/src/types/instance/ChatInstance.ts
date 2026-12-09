@@ -175,12 +175,12 @@ interface ChatActions {
   writeableElements: Partial<WriteableElements>;
 
   /**
-   * @deprecated Configure via {@link InputConfig.isVisible}.
+   * @deprecated Configure via {@link PromptLineConfig.isVisible}.
    */
   updateInputFieldVisibility: (isVisible: boolean) => void;
 
   /**
-   * @deprecated Configure via {@link InputConfig.isDisabled}
+   * @deprecated Configure via {@link PromptLineConfig.isDisabled}
    * or {@link ChatUIConfig.isReadonly}.
    */
   updateInputIsDisabled: (isDisabled: boolean) => void;

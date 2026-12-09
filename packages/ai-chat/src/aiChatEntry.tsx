@@ -173,7 +173,7 @@ export {
 } from './types/config/HeaderConfig';
 export type { HistoryConfig } from './types/config/HistoryConfig';
 export type {
-  InputConfig,
+  PromptLineConfig,
   BaseSuggestionConfig,
   TriggerSuggestionConfig,
   AutocompleteConfig,

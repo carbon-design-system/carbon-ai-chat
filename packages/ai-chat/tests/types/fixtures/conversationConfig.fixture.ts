@@ -14,7 +14,7 @@
  * each field for exact equality instead.
  */
 
-import type { InputConfig } from '../../../src/types/config/InputConfig';
+import type { PromptLineConfig } from '../../../src/types/config/InputConfig';
 import type { ChatUIConfig } from '../../../src/types/config/PublicConfig';
 import type {
   ConversationAppConfig,
@@ -60,7 +60,10 @@ export const fieldsMatch: Matches = {
 type ConversationInput = NonNullable<ConversationConfig['input']>;
 
 export const inputFlagsMatch: {
-  [K in keyof ConversationInput]-?: Equal<ConversationInput[K], InputConfig[K]>;
+  [K in keyof ConversationInput]-?: Equal<
+    ConversationInput[K],
+    PromptLineConfig[K]
+  >;
 } = {
   isVisible: true,
   isDisabled: true,

@@ -141,9 +141,9 @@ export interface ChatUIInstanceInput {
   /**
    * Loads the rich Tiptap editor on demand and resolves with the live
    * `Editor`. Chats that don't configure an advanced input feature
-   * ({@link InputConfig.mention} / {@link InputConfig.command} /
-   * {@link InputConfig.autocomplete} / {@link InputConfig.starters} /
-   * {@link InputConfig.tiptap}) render a lightweight textarea and ship no
+   * ({@link PromptLineConfig.mention} / {@link PromptLineConfig.command} /
+   * {@link PromptLineConfig.autocomplete} / {@link PromptLineConfig.starters} /
+   * {@link PromptLineConfig.tiptap}) render a lightweight textarea and ship no
    * Tiptap; the first call to this method dynamically imports the editor and
    * upgrades that textarea in place — already-typed text, the caret, and focus
    * carry over. The upgrade is one-way for the life of the session: once the
@@ -151,7 +151,7 @@ export interface ChatUIInstanceInput {
    *
    * Rejects with `"Input is not currently rendered"` when there is no input
    * surface to upgrade (for example the input is hidden via
-   * {@link InputConfig.isVisible} and also when the
+   * {@link PromptLineConfig.isVisible} and also when the
    * surface is in its deferred-teardown window — that is, the chat container
    * has been removed from the DOM but the teardown macrotask has not yet run or
    * {@link WriteableElementName.CUSTOM_PROMPT_LINE} has content). A custom prompt
