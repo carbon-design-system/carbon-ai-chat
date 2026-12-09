@@ -1,7 +1,7 @@
 {
   "name": "@carbon/ai-chat-components",
   "description": "AI Chat Components",
-  "version": "1.16.0-rc.0",
+  "version": "1.16.0",
   "type": "module",
   "customElements": "./custom-elements.json",
   "typesVersions": {
@@ -173,7 +173,7 @@
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vscode/markdown-it-katex": "^1.1.2",
-    "@web/dev-server": "1.0.1",
+    "@web/dev-server": "1.0.2",
     "@web/dev-server-esbuild": "2.0.1",
     "@web/test-runner": "1.0.1",
     "@web/test-runner-playwright": "^1.0.0",
