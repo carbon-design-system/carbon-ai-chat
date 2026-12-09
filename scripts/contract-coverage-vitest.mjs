@@ -8,12 +8,45 @@
  */
 
 import { spawnSync } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { contractInventory } from '../tools/contract-manifest-lib.mjs';
+
+const PACKAGE = 'packages/ai-chat';
+const SUITE =
+  /^packages\/ai-chat\/src\/(?:.+\/)?__tests__\/.+\.contract\.test\.tsx?$/;
+
+// Every contract suite under the package's source. A file named like a
+// contract test but outside a `__tests__` folder, or with another suffix such
+// as `.contract.browser.test.tsx`, throws: the coverage row runs no browser,
+// so it would otherwise drop out of the row unnoticed.
+export function contractSuites(root) {
+  const walk = (path) =>
+    readdirSync(join(root, path), { withFileTypes: true }).flatMap((entry) => {
+      const child = `${path}/${entry.name}`;
+      if (entry.name === 'node_modules' || entry.isSymbolicLink()) {
+        return [];
+      }
+      if (entry.isDirectory()) {
+        return walk(child);
+      }
+      return entry.name.includes('.contract.') ? [child] : [];
+    });
+  const files = ['src', 'tests']
+    .map((folder) => `${PACKAGE}/${folder}`)
+    .filter((path) => existsSync(join(root, path)))
+    .flatMap(walk)
+    .sort();
+  const strays = files.filter((file) => !SUITE.test(file));
+  if (strays.length) {
+    throw new Error(
+      `Unexpected contract file outside a __tests__ folder, or with an unsupported suffix: ${strays.join(', ')}`
+    );
+  }
+  return files;
+}
 
 export function produceCoverage(directory) {
-  const { specs } = contractInventory(process.cwd());
+  const specs = contractSuites(process.cwd());
   if (!specs.length) {
     throw new Error('No contract suites found');
   }

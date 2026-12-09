@@ -9,7 +9,7 @@
 
 import { useCallback, useRef } from 'react';
 
-import type { ChatSDKMessageItem } from '../../types/instance/ChatSDKState';
+import type { MessageItem } from '../../types/instance/ChatSDKState';
 import type { LocalMessageItem } from '../../types/messaging/LocalMessageItem';
 import type { Message } from '../../types/messaging/Messages';
 import type { AppState } from '../../types/state/AppState';
@@ -28,7 +28,7 @@ import { useServiceManager } from './useServiceManager';
  */
 interface DrawnMessageItem {
   /** The item's entry in `instance.state.messageItems`. */
-  readonly messageItem: Readonly<ChatSDKMessageItem>;
+  readonly messageItem: Readonly<MessageItem>;
 
   /** The chat's own local item the entry is built from. */
   readonly localMessageItem: LocalMessageItem;
@@ -65,7 +65,7 @@ function sameDrawnItems(
  * The same array comes back while no entry, local item, or message changes.
  */
 function useDrawnMessageItems(
-  messageItems: readonly Readonly<ChatSDKMessageItem>[],
+  messageItems: readonly Readonly<MessageItem>[],
   retainedLocalIDs?: readonly string[]
 ): readonly DrawnMessageItem[] {
   const { publicStateService } = useServiceManager();
@@ -126,7 +126,7 @@ function useMessageItemID(localItemID: string): string | undefined {
  */
 function useMessageItem(
   localItemID: string
-): Readonly<ChatSDKMessageItem> | undefined {
+): Readonly<MessageItem> | undefined {
   const itemID = useMessageItemID(localItemID);
   return usePublicChatState((state) =>
     messageItemByID(state.messageItems, itemID)
