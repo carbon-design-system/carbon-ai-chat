@@ -137,7 +137,7 @@ function ErrorMessage({ theme }: ErrorMessageProps) {
   );
 
   return (
-    <svg viewBox="0 0 80 80">
+    <svg viewBox="0 0 80 80" aria-hidden="true">
       <defs>{isDark ? darkGradients : lightGradients}</defs>
       <rect width="80" height="80" fill="none" />
       <polygon

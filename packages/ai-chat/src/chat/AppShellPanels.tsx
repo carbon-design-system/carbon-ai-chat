@@ -19,7 +19,9 @@ import HydrationPanel from './components/panels/HydrationPanel';
 import DisclaimerPanel from './components/panels/DisclaimerPanel';
 import IFramePanel from './components/panels/IFramePanel';
 import ViewSourcePanel from './components/panels/ViewSourcePanel';
-import CatastrophicErrorPanel from './components/panels/CatastrophicErrorPanel';
+import CatastrophicErrorPanel, {
+  type CatastrophicErrorPanelHandle,
+} from './components/panels/CatastrophicErrorPanel';
 import {
   PanelContentErrorBoundary,
   PanelWithFocus,
@@ -28,6 +30,7 @@ import { BodyMessageComponents } from './components/responseTypes/message/BodyMe
 import { FooterButtonComponents } from './components/responseTypes/button/FooterButtonComponents';
 import { MessageTypeComponent } from './components-legacy/MessageTypeComponent';
 import { Header } from './components/header/Header';
+import { useOnMount } from './hooks/useOnMount';
 import { useSelector } from './hooks/useSelector';
 import actions from './store/actions';
 import { DEFAULT_CUSTOM_PANEL_CONFIG_OPTIONS } from './store/reducerUtils';
@@ -79,6 +82,7 @@ interface AppShellPanelsProps extends HasServiceManager {
   allMessagesByID: AppState['allMessagesByID'];
   isInputReadonly: boolean;
   catastrophicErrorPanelState: AppState['catastrophicErrorPanelState'];
+  catastrophicErrorPanelRef: React.RefObject<CatastrophicErrorPanelHandle | null>;
 }
 
 function isCustomPanelConfigOptions(
@@ -130,6 +134,7 @@ export const AppShellPanels = React.memo(function AppShellPanels({
   allMessagesByID,
   isInputReadonly,
   catastrophicErrorPanelState,
+  catastrophicErrorPanelRef,
 }: AppShellPanelsProps) {
   // Only the panel aria labels this host renders — a narrow bag (shallowEqual)
   // so editing an unrelated string doesn't re-render every panel. Bag keys match
@@ -166,6 +171,30 @@ export const AppShellPanels = React.memo(function AppShellPanels({
     },
     [serviceManager]
   );
+
+  // Focus the error panel, then announce the error only if focus stayed outside it. A closed chat does neither; opening
+  // the chat moves focus to the panel.
+  const onCatastrophicErrorPanelOpenEnd = (event: CustomEvent) => {
+    if (
+      !serviceManager.store.getState().persistedToBrowserStorage.viewState
+        .mainWindow
+    ) {
+      return;
+    }
+    onPanelOpenEnd(event);
+    if (!event.detail?.isReactivation) {
+      void catastrophicErrorPanelRef.current?.announceErrorUnlessFocused();
+    }
+  };
+
+  // A panel already open on its first render fires no openend, so run its open-end work here.
+  useOnMount(() => {
+    if (catastrophicErrorPanelState?.isOpen) {
+      onCatastrophicErrorPanelOpenEnd(
+        new CustomEvent('openend', { detail: { isReactivation: false } })
+      );
+    }
+  });
 
   const aiEnabled = useSelector(
     (state: AppState) => state.config.public.aiEnabled
@@ -227,9 +256,11 @@ export const AppShellPanels = React.memo(function AppShellPanels({
         priority={100}
         fullWidth={false}
         showChatHeader={true}
-        data-testid={PageObjectId.CATASTROPHIC_PANEL}>
+        data-testid={PageObjectId.CATASTROPHIC_PANEL}
+        onOpenEnd={onCatastrophicErrorPanelOpenEnd}>
         <div slot="body" className="cds-aichat--widget--expand-to-fit">
           <CatastrophicErrorPanel
+            ref={catastrophicErrorPanelRef}
             title={catastrophicErrorPanelState?.title}
             bodyText={catastrophicErrorPanelState?.bodyText}
             hideRetryButton={catastrophicErrorPanelState?.hideRetryButton}

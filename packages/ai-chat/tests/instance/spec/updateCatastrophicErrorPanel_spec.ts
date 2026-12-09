@@ -7,8 +7,11 @@
  *  @license
  */
 
+import { act, waitFor } from '@testing-library/react';
+import actions from '../../../src/chat/store/actions';
 import {
   createBaseConfig,
+  getChatShadowRoot,
   renderChatAndGetInstance,
   renderChatAndGetInstanceWithStore,
   setupBeforeEach,
@@ -79,5 +82,55 @@ describe('ChatInstance.updateCatastrophicErrorPanel', () => {
     const state = store.getState();
     expect(state.catastrophicErrorPanelState.title).toBe('Custom title');
     expect(state.catastrophicErrorPanelState.bodyText).toBe('Custom body text');
+  });
+
+  it('clears catastrophicErrorType when it closes the panel it opened, so the loading panel can show', async () => {
+    // Earlier tests persist a launcher view, which would override openChatByDefault.
+    window.sessionStorage.clear();
+    const config = createBaseConfig();
+    config.openChatByDefault = true;
+    const { instance, store } = await renderChatAndGetInstanceWithStore(config);
+
+    act(() => {
+      instance.updateCatastrophicErrorPanel({ isOpen: true });
+    });
+    act(() => {
+      instance.updateCatastrophicErrorPanel({ isOpen: false });
+    });
+    expect(store.getState().catastrophicErrorType).toBe(undefined);
+
+    act(() => {
+      instance.updateIsChatLoadingCounter('increase');
+    });
+    // The panel doesn't reflect its label to an attribute, so match the property.
+    await waitFor(() => {
+      const loadingPanel = Array.from(
+        getChatShadowRoot().querySelectorAll<
+          HTMLElement & { panelAriaLabel: string; open: boolean }
+        >('cds-aichat-panel')
+      ).find((panel) => panel.panelAriaLabel === 'Loading panel');
+      expect(loadingPanel?.open).toBe(true);
+    });
+  });
+
+  it('keeps a catastrophicErrorType that a render crash set', async () => {
+    const config = createBaseConfig();
+    const { instance, store } = await renderChatAndGetInstanceWithStore(config);
+
+    act(() => {
+      store.dispatch(actions.setAppStateValue('catastrophicErrorType', true));
+    });
+    act(() => {
+      instance.updateCatastrophicErrorPanel({ isOpen: false });
+    });
+    expect(store.getState().catastrophicErrorType).toBe(true);
+
+    act(() => {
+      instance.updateCatastrophicErrorPanel({ isOpen: true });
+    });
+    act(() => {
+      instance.updateCatastrophicErrorPanel({ isOpen: false });
+    });
+    expect(store.getState().catastrophicErrorType).toBe(true);
   });
 });

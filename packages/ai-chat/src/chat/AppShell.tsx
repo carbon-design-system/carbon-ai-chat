@@ -10,6 +10,7 @@
 import React, {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -108,6 +109,7 @@ import type { PublicChatState } from '../types/instance/PublicChatState';
 import type { AutoScrollOptions } from '../types/utilities/HasDoAutoScroll';
 import type { MainWindowFunctions } from '../types/utilities/MainWindowFunctions';
 import { HasRequestFocus } from '../types/utilities/HasRequestFocus';
+import type { CatastrophicErrorPanelHandle } from './components/panels/CatastrophicErrorPanel';
 import { MessageSendSource, BusEventType } from '../types/events/eventBusTypes';
 import type { JSONContent } from '@tiptap/core';
 import { CarbonTheme } from '../types/config/CarbonTheme';
@@ -147,6 +149,10 @@ const selectPublicConfig = (state: AppState) => state.config.public;
 const selectPersistedToBrowserStorage = (state: AppState) =>
   state.persistedToBrowserStorage;
 const selectIsHydrated = (state: AppState) => state.isHydrated;
+const selectInitialViewChangeComplete = (state: AppState) =>
+  state.initialViewChangeComplete;
+const selectTakeFocusOnPageLoad = (state: AppState) =>
+  state.config.public.shouldTakeFocusIfOpensAutomatically ?? true;
 const selectAssistantMessageState = (state: AppState) =>
   state.assistantMessageState;
 const selectIsHydratingCounter = (state: PublicChatState) =>
@@ -162,6 +168,8 @@ const selectCatastrophicErrorType = (state: AppState) =>
   state.catastrophicErrorType;
 const selectCatastrophicErrorPanelState = (state: AppState) =>
   state.catastrophicErrorPanelState;
+const selectCatastrophicErrorPanelIsOpen = (state: AppState) =>
+  Boolean(state.catastrophicErrorPanelState?.isOpen);
 const selectIFramePanelState = (state: AppState) => state.iFramePanelState;
 const selectViewSourcePanelState = (state: AppState) =>
   state.viewSourcePanelState;
@@ -180,6 +188,28 @@ interface AppShellProps extends HasServiceManager {
    * entirely (render all default elements); see {@link AppShellWriteableElements}.
    */
   writeableElementsPresentKeys?: string;
+}
+
+/**
+ * Wraps a focus request so it runs only while the main window is open.
+ */
+function whenMainWindowOpen(
+  serviceManager: HasServiceManager['serviceManager'],
+  request: () => boolean | void
+) {
+  return (): boolean => {
+    try {
+      if (
+        serviceManager.store.getState().persistedToBrowserStorage.viewState
+          .mainWindow
+      ) {
+        return Boolean(request());
+      }
+    } catch (error) {
+      consoleError('An error occurred in App.requestFocus', error);
+    }
+    return false;
+  };
 }
 
 /**
@@ -207,6 +237,10 @@ function AppShell({
     selectPersistedToBrowserStorage
   );
   const isHydrated = useSelector(selectIsHydrated);
+  const initialViewChangeComplete = useSelector(
+    selectInitialViewChangeComplete
+  );
+  const takeFocusOnPageLoad = useSelector(selectTakeFocusOnPageLoad);
   const assistantMessageState = useSelector(selectAssistantMessageState);
   const isHydratingCounter = useStateAccessSelector(
     serviceManager.instance.state,
@@ -218,6 +252,9 @@ function AppShell({
   const allMessageItemsByID = useSelector(selectAllMessageItemsByID);
   const allMessagesByID = useSelector(selectAllMessagesByID);
   const catastrophicErrorType = useSelector(selectCatastrophicErrorType);
+  const catastrophicErrorPanelIsOpen = useSelector(
+    selectCatastrophicErrorPanelIsOpen
+  );
   const catastrophicErrorPanelState = useSelector(
     selectCatastrophicErrorPanelState
   );
@@ -260,6 +297,9 @@ function AppShell({
     useState<HumanAgentConfirmation | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const animationContainerRef = useRef<HTMLElement | null>(null);
+  const catastrophicErrorPanelRef = useRef<CatastrophicErrorPanelHandle | null>(
+    null
+  );
   const disclaimerRef = useRef<CDSButton | null>(null);
   const iframePanelRef = useRef<HasRequestFocus | null>(null);
   const viewSourcePanelRef = useRef<HasRequestFocus | null>(null);
@@ -365,21 +405,25 @@ function AppShell({
   }, []);
 
   // Use window open state hook
-  const { open, closing, widgetContainerRef } = useWindowOpenState({
-    viewStateMainWindow: viewState.mainWindow,
-    isHydrated,
-    useCustomHostElement,
-    requestFocus: requestFocusCallback,
-  });
+  const { open, closing, widgetContainerRef, requestAutomaticFocus } =
+    useWindowOpenState({
+      viewStateMainWindow: viewState.mainWindow,
+      isHydrated,
+      useCustomHostElement,
+      initialViewChangeComplete,
+      takeFocusOnPageLoad,
+      requestFocus: requestFocusCallback,
+    });
 
   // Focus manager - provides requestFocus function
   const requestFocus = useFocusManager({
-    shouldAutoFocus: publicConfig.shouldTakeFocusIfOpensAutomatically ?? true,
+    catastrophicErrorPanelIsOpen,
     showDisclaimer,
     iFramePanelIsOpen: iFramePanelState.isOpen,
     viewSourcePanelIsOpen: viewSourcePanelState.isOpen,
     customPanelIsOpen: customPanelState.isOpen,
     responsePanelIsOpen: responsePanelState.isOpen,
+    catastrophicErrorPanelRef,
     disclaimerRef,
     iframePanelRef,
     viewSourcePanelRef,
@@ -388,8 +432,8 @@ function AppShell({
     inputRef: composerRef,
   });
 
-  // Update the ref with the actual requestFocus function
-  useEffect(() => {
+  // A layout effect, so the ref is set before child effects request focus on mount.
+  useLayoutEffect(() => {
     requestFocusRef.current = requestFocus;
   }, [requestFocus]);
 
@@ -580,7 +624,7 @@ function AppShell({
     onPanelOpenEnd,
     onPanelCloseStart,
     onPanelCloseEnd,
-  } = usePanelCallbacks({ requestFocus });
+  } = usePanelCallbacks({ requestFocus: requestAutomaticFocus });
 
   const customHeaderPresent = useWriteableElementPresence(
     WriteableElementName.CUSTOM_HEADER,
@@ -694,20 +738,15 @@ function AppShell({
   });
 
   useOnMount(() => {
-    function requestFocusWrapper() {
-      try {
-        const { persistedToBrowserStorage: persisted } =
-          serviceManager.store.getState();
-        const { viewState: storeViewState } = persisted;
-        if (storeViewState.mainWindow) {
-          return Boolean(mainWindowRef.current?.requestFocus());
-        }
-      } catch (error) {
-        consoleError('An error occurred in App.requestFocus', error);
-      }
-      return false;
-    }
-    serviceManager.appWindow = { requestFocus: requestFocusWrapper };
+    serviceManager.appWindow = {
+      requestFocus: whenMainWindowOpen(serviceManager, () =>
+        mainWindowRef.current?.requestFocus()
+      ),
+      requestAutomaticFocus: whenMainWindowOpen(
+        serviceManager,
+        requestAutomaticFocus
+      ),
+    };
   });
 
   const handleBoundaryError = useCallback(
@@ -985,6 +1024,7 @@ function AppShell({
                 allMessagesByID={allMessagesByID}
                 isInputReadonly={isInputReadonly}
                 catastrophicErrorPanelState={catastrophicErrorPanelState}
+                catastrophicErrorPanelRef={catastrophicErrorPanelRef}
               />
 
               {!customHeaderPresent &&

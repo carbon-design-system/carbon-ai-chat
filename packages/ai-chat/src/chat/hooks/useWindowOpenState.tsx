@@ -34,6 +34,8 @@ export function useWindowOpenState(options: WindowOpenStateOptions) {
     viewStateMainWindow,
     isHydrated,
     useCustomHostElement,
+    initialViewChangeComplete,
+    takeFocusOnPageLoad,
     requestFocus,
   } = options;
   useEffect(() => {
@@ -41,6 +43,8 @@ export function useWindowOpenState(options: WindowOpenStateOptions) {
       viewStateMainWindow,
       isHydrated,
       useCustomHostElement,
+      initialViewChangeComplete,
+      takeFocusOnPageLoad,
       requestFocus,
     });
   }, [
@@ -48,12 +52,15 @@ export function useWindowOpenState(options: WindowOpenStateOptions) {
     viewStateMainWindow,
     isHydrated,
     useCustomHostElement,
+    initialViewChangeComplete,
+    takeFocusOnPageLoad,
     requestFocus,
   ]);
 
   return {
     ...snapshot,
     setIsHydrationAnimationComplete: controller.setIsHydrationAnimationComplete,
+    requestAutomaticFocus: controller.requestAutomaticFocus,
     widgetContainerRef,
   };
 }

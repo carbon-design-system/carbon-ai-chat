@@ -159,5 +159,5 @@ class AriaAnnouncer {
   }
 }
 
-export { AriaAnnouncer };
+export { AriaAnnouncer, waitForMarkdownElements };
 export type { AriaAnnouncerFunctionType };

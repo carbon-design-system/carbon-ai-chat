@@ -74,6 +74,30 @@ describe('cds-aichat-panel', function () {
     });
   });
 
+  describe('accessible name by element', () => {
+    it('points the dialog at elements outside its shadow root', async () => {
+      const container = await fixture<HTMLDivElement>(
+        html`<div>
+          <div id="title">Service unavailable</div>
+          <cds-aichat-panel
+            open
+            panel-aria-label="Error panel"></cds-aichat-panel>
+        </div>`
+      );
+      const el = container.querySelector<CDSAIChatPanel>('cds-aichat-panel')!;
+      const title = container.querySelector('#title')!;
+      el.panelAriaLabelledbyElements = [title];
+      await el.updateComplete;
+      const dialog = el.shadowRoot!.querySelector(
+        '[role="dialog"]'
+      ) as Element & { ariaLabelledByElements?: Element[] | null };
+      expect(dialog.ariaLabelledByElements).to.deep.equal([title]);
+      el.panelAriaLabelledbyElements = undefined;
+      await el.updateComplete;
+      expect(dialog.ariaLabelledByElements ?? null).to.equal(null);
+    });
+  });
+
   // ========== Property/Attribute Tests ==========
   describe('Properties and Attributes', () => {
     it('should reflect open attribute', async () => {

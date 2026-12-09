@@ -116,6 +116,14 @@ class CDSAIChatPanel extends LitElement {
   panelAriaLabelledby?: string;
 
   /**
+   * Elements that name this panel, such as its slotted title. An ID in `panelAriaLabelledby` can't reach outside
+   * the panel's shadow root, but an element can. Takes precedence over `panelAriaLabelledby` and `panelAriaLabel`
+   * where the browser supports ARIA element reflection.
+   */
+  @property({ attribute: false })
+  panelAriaLabelledbyElements?: Element[];
+
+  /**
    * @internal
    */
   private pendingAnimation: 'opening' | 'closing' | null = null;
@@ -215,6 +223,9 @@ class CDSAIChatPanel extends LitElement {
   }
 
   protected updated(changedProperties: PropertyValues) {
+    if (changedProperties.has('panelAriaLabelledbyElements')) {
+      this.updateAriaElements();
+    }
     if (changedProperties.has('open') && !this.open) {
       this.hasOpened = false;
     }
@@ -247,6 +258,14 @@ class CDSAIChatPanel extends LitElement {
       changedProperties.has('animationOnClose')
     ) {
       this.updateHostClasses();
+    }
+  }
+
+  private updateAriaElements() {
+    const dialog = this.renderRoot.querySelector('.panel-content') as
+      (Element & { ariaLabelledByElements?: Element[] | null }) | null;
+    if (dialog) {
+      dialog.ariaLabelledByElements = this.panelAriaLabelledbyElements ?? null;
     }
   }
 
