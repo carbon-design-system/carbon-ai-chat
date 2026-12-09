@@ -192,7 +192,7 @@ describe('a screen-share request while the chat waits for its next mount', () =>
 
   it('cancels the request when the grace window runs out first', async () => {
     const desk = integration();
-    await removedWithAgent('screen-share-expiry', desk, 300);
+    await removedWithAgent('screen-share-expiry', desk, 2000);
     let request!: Promise<ScreenShareState>;
     await act(async () => {
       request = desk.callback.screenShareRequest();
