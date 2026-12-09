@@ -7,7 +7,7 @@
  *  @license
  */
 
-import type { ChatSDKHandle, ChatSDKState } from '../index';
+import type { ChatSDKHandle, ChatState } from '../index';
 import {
   CancellationReason,
   MessageState,
@@ -17,7 +17,7 @@ import { bounded, deferred, gate } from './helpers/lifecycleControl';
 import { textResponse, withSDK } from './helpers/publicContract';
 
 /** The public status of the item that message `id` shows, if any. */
-function itemStatus(state: ChatSDKState, id: string) {
+function itemStatus(state: ChatState, id: string) {
   const item = state.messageItems.find((value) => value.messageID === id);
   return item?.status;
 }
