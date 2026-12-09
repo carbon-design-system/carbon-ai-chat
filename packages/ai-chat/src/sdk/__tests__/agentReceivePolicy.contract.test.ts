@@ -416,8 +416,12 @@ describe('SDK agent receive policy', () => {
             );
             seen.push(value);
             if (value === 'first') {
-              (event.data.message as UserDefinedItem).user_defined.value =
-                'edited own item';
+              try {
+                (event.data.message as UserDefinedItem).user_defined.value =
+                  'edited own item';
+              } catch {
+                // The event's item is frozen, so the edit throws.
+              }
             }
             if (value === 'second') {
               // Taken, and not read, before a handler edits the earlier item.
