@@ -83,7 +83,9 @@ describe('aichat table link contrast', function () {
       const table = wrapper.querySelector<CDSAIChatTable>('cds-aichat-table')!;
       await waitUntil(
         () => table.shadowRoot!.querySelector('cds-table-row[even] a'),
-        'the striped row did not render'
+        'the striped row did not render',
+        // The table loads its Carbon parts lazily, which is slow on a cold run.
+        { timeout: 5000 }
       );
       return table;
     }
@@ -113,12 +115,21 @@ describe('aichat table link contrast', function () {
           Math.round(rect.y + rect.height / 2),
         ],
       });
+      // Wait until the row has left its resting background and two reads in a
+      // row agree, so the hover transition has finished.
+      let previousBackground = restingBackground;
       await waitUntil(
-        () => JSON.stringify(paintedBackground(link)) !== restingBackground,
-        'the row did not take its hover background'
+        () => {
+          const background = JSON.stringify(paintedBackground(link));
+          const settled =
+            background !== restingBackground &&
+            background === previousBackground;
+          previousBackground = background;
+          return settled;
+        },
+        'the row did not settle on its hover background',
+        { interval: 50, timeout: 5000 }
       );
-      // Let the background transition settle.
-      await new Promise((resolve) => setTimeout(resolve, 300));
 
       expect(textContrast(link)).to.be.at.least(4.5);
     });
