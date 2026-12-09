@@ -7,7 +7,7 @@ items:
     kind: symbol
     change: removed
     detection: silent
-    replacement: [ChatSDKState.hasInFlightUploads]
+    replacement: [ChatState.hasInFlightUploads]
 ---
 
 ### Who is affected
@@ -16,7 +16,7 @@ Hosts that read `state.input.hasInFlightUploads`, for example to disable their o
 
 ### What to do
 
-Read {@link ChatSDKState.hasInFlightUploads} from the root of the state. It holds the same value.
+Read {@link ChatState.hasInFlightUploads} from the root of the state. It holds the same value.
 
 ### Before (1.x)
 
