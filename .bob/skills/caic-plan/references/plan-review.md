@@ -83,7 +83,7 @@ For each PR / section / phase the plan defines, list the specific changes in sco
 
 ### 4. Execution readiness
 
-For an implementation plan, read the implementation sections as their executor would, using [the checklist](writing-plans-well.md#ready-for-a-cold-executor). Note what you had to discover that the plan didn't say. Mark a miss **Blocking** when the executor must make a consequential choice, must search for a file, symbol, or command the plan doesn't name or link, could satisfy a criterion two ways, or has no Stop and report section. Mark everything else **Optional**. A Blocking miss is a remaining blocker at hand-back. If you reviewed in the context that wrote the plan, say so: that read isn't cold. Skip this section for a shaping plan.
+For an implementation plan, read the implementation sections as their executor would, using [the checklist](writing-plans-well.md#ready-for-a-cold-executor). Note what you had to discover that the plan didn't say. Mark a miss **Blocking** when the executor must make a consequential choice, must pick between several files, symbols, or commands that a search wouldn't settle, could satisfy a criterion two ways, or has no Stop and report section. Mark everything else **Optional**. A Blocking miss is a remaining blocker at hand-back. If you reviewed in the context that wrote the plan, say so: that read isn't cold. Skip this section for a shaping plan.
 
 ### 5. Open questions for the user
 
