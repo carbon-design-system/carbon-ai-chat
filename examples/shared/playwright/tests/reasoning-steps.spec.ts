@@ -17,7 +17,13 @@
  */
 
 import { PageObjectId } from '@carbon/ai-chat/server';
-import { expect, openExample, test, waitForChatReady } from '../helpers';
+import {
+  expect,
+  openExample,
+  pickReasoningDemo,
+  test,
+  waitForChatReady,
+} from '../helpers';
 
 test.beforeEach(async ({ page }) => {
   await openExample(page);
@@ -32,10 +38,7 @@ for (const mode of ['Reasoning steps', 'Reasoning content']) {
   test(`retains the completed ${mode.toLowerCase()} trace`, async ({
     page,
   }) => {
-    await page
-      .getByRole('combobox', { name: 'Pick a reasoning demo', exact: true })
-      .click();
-    await page.getByRole('option', { name: mode, exact: true }).click();
+    await pickReasoningDemo(page, mode);
     const panel = page.getByTestId(PageObjectId.MAIN_PANEL);
     await expect(
       panel.getByText(
