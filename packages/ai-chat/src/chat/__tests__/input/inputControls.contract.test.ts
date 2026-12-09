@@ -13,8 +13,10 @@ import Add16 from '@carbon/icons/es/add/16.js';
 
 import {
   MessageSendSource,
+  OnErrorType,
   PageObjectId,
   PublicConfig,
+  type ToolbarAction,
 } from '../../../aiChatEntry';
 import {
   allByRole,
@@ -543,4 +545,86 @@ describe('input.actions', () => {
       expect(byRole('menuitem', OVERFLOW_ACTION_TEXT)).toBe(item);
     });
   });
+});
+
+// @covers config.input.actions config.onError
+describe('a failing input action', () => {
+  contractSetup();
+
+  beforeEach(() => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  const FAILURE = new Error('host input action failed');
+  const FAILURES = [
+    {
+      how: 'throws',
+      onClick: () => {
+        throw FAILURE;
+      },
+    },
+    { how: 'rejects', onClick: () => Promise.reject(FAILURE) },
+  ];
+
+  function failingConfig(
+    onClick: ToolbarAction['onClick'],
+    onError: VitestMock,
+    other: VitestMock = vi.fn()
+  ) {
+    const failing: ToolbarAction = {
+      text: 'Contract failing action',
+      icon: Add16,
+      onClick,
+    };
+    const config: Partial<PublicConfig> = {
+      strings: STRINGS,
+      onError,
+      input: {
+        actions: [
+          failing,
+          { text: 'Contract other action', icon: Add16, onClick: other },
+        ],
+      },
+    };
+    return { failing, config };
+  }
+
+  async function chooseAction(name: string): Promise<void> {
+    await click(byRole('button', STRINGS.input_actionsMenuLabel));
+    await click(await waitFor(() => byRole('menuitem', name)));
+  }
+
+  it.each(FAILURES)(
+    'reports an action that $how once through onError, with the error and the action',
+    async ({ onClick }) => {
+      const onError = vi.fn();
+      const { failing, config } = failingConfig(onClick, onError);
+      await openChat(config);
+      await chooseAction('Contract failing action');
+      await waitFor(() => expect(onError).toHaveBeenCalledTimes(1));
+      const [data] = onError.mock.calls[0];
+      expect(data.errorType).toBe(OnErrorType.INTEGRATION_ERROR);
+      expect(data.otherData.error).toBe(FAILURE);
+      expect(data.otherData.action).toEqual(failing);
+      await pause();
+      expect(onError).toHaveBeenCalledTimes(1);
+    }
+  );
+
+  it.each(FAILURES)(
+    'keeps the other actions, the menu, and sending working after an action that $how',
+    async ({ onClick }) => {
+      const onError = vi.fn();
+      const other = vi.fn();
+      const { config } = failingConfig(onClick, onError, other);
+      const { backend } = await openChat(config);
+      await chooseAction('Contract failing action');
+      await waitFor(() => expect(onError).toHaveBeenCalledTimes(1));
+      await chooseAction('Contract other action');
+      expect(other).toHaveBeenCalledTimes(1);
+      await typeText('still sending');
+      await clickSend();
+      await waitFor(() => expect(backend.texts()).toEqual(['still sending']));
+    }
+  );
 });

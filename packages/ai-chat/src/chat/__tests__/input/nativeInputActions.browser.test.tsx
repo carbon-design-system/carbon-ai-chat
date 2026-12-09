@@ -390,7 +390,164 @@ describe.each(INPUT_HOSTS)('%s native input actions', (host) => {
     await waitFor(() => expect(actionsEnd()).toHaveAttribute('hidden', ''));
     mount.unmount();
   });
+
+  it(`${host} a failing menu item returns focus to the trigger and leaves the menu working`, async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const onError = vi.fn();
+    const hostDialog = document.createElement('button');
+    hostDialog.type = 'button';
+    hostDialog.textContent = 'Host dialog';
+    document.body.appendChild(hostDialog);
+    const mount = await mountInputHost(host, { onError });
+    await mount.update({
+      input: {
+        expanded: false,
+        isDisabled: false,
+        actions: [
+          {
+            text: 'Throwing action',
+            testId: 'input-action-throws',
+            icon: Add16,
+            onClick: () => {
+              throw new Error('host action failed');
+            },
+          },
+          {
+            text: 'Rejecting action',
+            testId: 'input-action-rejects',
+            icon: Add16,
+            onClick: () => Promise.reject(new Error('host action failed')),
+          },
+          {
+            text: 'Dialog action',
+            testId: 'input-action-dialog',
+            icon: Add16,
+            onClick: () => {
+              hostDialog.focus();
+              return Promise.reject(new Error('host dialog failed'));
+            },
+          },
+        ],
+      },
+    });
+    const actions = () =>
+      mount.root.querySelector<HTMLElement>('cds-aichat-input-actions');
+    const trigger = () =>
+      byTestId('cds-aichat-input-actions-trigger', actions());
+    const menu = () => actions()?.querySelector<HTMLElement>('cds-menu');
+    const item = (testId: string) =>
+      menu()?.querySelector<HTMLElement>(`[data-testid="${testId}"]`);
+    await waitFor(() => expect(isVisible(trigger())).toBe(true));
+
+    await userEvent.click(trigger());
+    await waitFor(() => expect(item('input-action-throws')).toBeTruthy());
+    await userEvent.click(item('input-action-throws'));
+    await waitFor(() => expect(onError).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(menu()).toBeNull());
+    await waitFor(() =>
+      expect(deepActiveElement()).toBe(innerButton(trigger()))
+    );
+    expect(isVisible(trigger())).toBe(true);
+
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() =>
+      expect(
+        isVisible(menu()?.shadowRoot?.querySelector('[role="menu"]'))
+      ).toBe(true)
+    );
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(menu()).toBeNull());
+    await waitFor(() =>
+      expect(deepActiveElement()).toBe(innerButton(trigger()))
+    );
+
+    await userEvent.click(trigger());
+    await waitFor(() => expect(item('input-action-rejects')).toBeTruthy());
+    await userEvent.click(item('input-action-rejects'));
+    await waitFor(() => expect(onError).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(menu()).toBeNull());
+    await waitFor(() =>
+      expect(deepActiveElement()).toBe(innerButton(trigger()))
+    );
+
+    await userEvent.click(trigger());
+    await waitFor(() => expect(item('input-action-dialog')).toBeTruthy());
+    await userEvent.click(item('input-action-dialog'));
+    await waitFor(() => expect(onError).toHaveBeenCalledTimes(3));
+    await waitFor(() => expect(menu()).toBeNull());
+    await pauseFrames();
+    expect(deepActiveElement()).toBe(hostDialog);
+    expect(isVisible(trigger())).toBe(true);
+    hostDialog.remove();
+    mount.unmount();
+  });
+
+  it(`${host} a failing inline action keeps focus and every inline action`, async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const onError = vi.fn();
+    const calls: string[] = [];
+    const mount = await mountInputHost(host, { onError });
+    await mount.update({
+      input: {
+        expanded: true,
+        isDisabled: false,
+        actions: [
+          {
+            text: 'Throwing action',
+            testId: 'input-action-throws',
+            icon: Add16,
+            onClick: () => {
+              throw new Error('host action failed');
+            },
+          },
+          {
+            text: 'Rejecting action',
+            testId: 'input-action-rejects',
+            icon: Add16,
+            onClick: () => Promise.reject(new Error('host action failed')),
+          },
+          {
+            text: 'Other action',
+            testId: 'input-action-other',
+            icon: Add16,
+            onClick: () => calls.push('other'),
+          },
+        ],
+      },
+    });
+    const row = () =>
+      mount.root.querySelector<HTMLElement>(
+        'cds-aichat-input-actions .cds-aichat-input-inline-actions'
+      );
+    const inRow = (testId: string) =>
+      row()?.querySelector<HTMLElement>(`[data-testid="${testId}"]`);
+    const ids = [
+      'input-action-throws',
+      'input-action-rejects',
+      'input-action-other',
+    ];
+    await waitFor(() => expect(row()).not.toHaveAttribute('data-measuring'));
+    for (const [index, testId] of ids.slice(0, 2).entries()) {
+      await userEvent.click(inRow(testId));
+      await waitFor(() => expect(onError).toHaveBeenCalledTimes(index + 1));
+      await pauseFrames();
+      expect(deepActiveElement()).toBe(innerButton(inRow(testId)));
+      for (const id of ids) {
+        expect(isVisible(inRow(id))).toBe(true);
+      }
+    }
+    await userEvent.click(inRow('input-action-other'));
+    expect(calls).toEqual(['other']);
+    mount.unmount();
+  });
 });
+
+/** Waits two animation frames, so any focus move queued after an update lands. */
+async function pauseFrames() {
+  for (let frame = 0; frame < 2; frame += 1) {
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  }
+}
 
 /** A React host's late content for one writable slot. */
 function SlotExample({ value }: { value: string }) {

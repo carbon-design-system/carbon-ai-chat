@@ -20,6 +20,7 @@ import type { ServiceManager } from '../../../../../sdk/services/ServiceManager'
 import { chatMountStateContext } from '../../../../../web-components/shared/chat-mount-state-context';
 import { createIntl } from '../../../../../sdk/utils/i18n';
 import type { ToolbarAction } from '../../../../../types/config/HeaderConfig';
+import { OnErrorType } from '../../../../../types/config/ErrorConfig';
 import {
   makeConfigStore,
   setupAfterEach,
@@ -287,41 +288,67 @@ it('returns focus to the trigger after Escape closes the menu and leaves a blur 
 });
 
 it.each([false, true])(
-  'preserves callback exceptions with expanded=%s and ignores detached action nodes',
+  'reports a throwing callback once with expanded=%s, lets nothing escape, and ignores detached action nodes',
   async (expanded) => {
     const failure = new Error('action failed');
     const selected = vi.fn(() => {
       throw failure;
     });
-    const { view, errorOccurred } = await fixture(
-      [action('One', { onClick: selected })],
-      expanded
-    );
+    const failing = action('One', { onClick: selected });
+    const { view, errorOccurred } = await fixture([failing], expanded);
     if (!expanded) {
       await click(view, '[data-input-actions-trigger]');
     }
     const button = view.querySelector<HTMLElement>('[data-testid="One"]');
-    const uncaught = vi.fn((event: ErrorEvent) => {
-      if (event.error === failure) {
-        event.preventDefault();
-      }
-    });
+    const uncaught = vi.fn();
     window.addEventListener('error', uncaught);
     try {
       button.click();
       await view.updateComplete;
-      expect(uncaught).toHaveBeenCalledTimes(1);
-      expect(uncaught.mock.calls[0][0].error).toBe(failure);
-      expect(errorOccurred).not.toHaveBeenCalled();
+      expect(uncaught).not.toHaveBeenCalled();
+      expect(errorOccurred).toHaveBeenCalledTimes(1);
+      expect(errorOccurred.mock.calls[0][0]).toMatchObject({
+        errorType: OnErrorType.INTEGRATION_ERROR,
+        otherData: { action: failing },
+      });
+      expect(errorOccurred.mock.calls[0][0].otherData.error).toBe(failure);
       expect(view.querySelector('[data-input-actions-trigger]')).not.toBeNull();
       expect(view.querySelector('cds-menu')).toBeNull();
       view.remove();
       button.click();
       expect(selected).toHaveBeenCalledTimes(1);
-      expect(errorOccurred).not.toHaveBeenCalled();
-      expect(uncaught).toHaveBeenCalledTimes(1);
+      expect(errorOccurred).toHaveBeenCalledTimes(1);
     } finally {
       window.removeEventListener('error', uncaught);
+    }
+  }
+);
+
+it.each([false, true])(
+  'reports a rejected callback once with expanded=%s and leaves no unhandled rejection',
+  async (expanded) => {
+    const failure = new Error('action rejected');
+    const failing = action('One', {
+      onClick: () => Promise.reject(failure),
+    });
+    const { view, errorOccurred } = await fixture([failing], expanded);
+    if (!expanded) {
+      await click(view, '[data-input-actions-trigger]');
+    }
+    const unhandled = vi.fn();
+    window.addEventListener('unhandledrejection', unhandled);
+    try {
+      view.querySelector<HTMLElement>('[data-testid="One"]').click();
+      await vi.waitFor(() => expect(errorOccurred).toHaveBeenCalledTimes(1));
+      expect(errorOccurred.mock.calls[0][0].otherData).toEqual({
+        error: failure,
+        action: failing,
+      });
+      await new Promise((resolve) => setTimeout(resolve));
+      expect(unhandled).not.toHaveBeenCalled();
+      expect(errorOccurred).toHaveBeenCalledTimes(1);
+    } finally {
+      window.removeEventListener('unhandledrejection', unhandled);
     }
   }
 );

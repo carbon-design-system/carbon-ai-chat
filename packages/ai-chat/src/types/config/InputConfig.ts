@@ -222,6 +222,16 @@ export interface InputConfig {
    * size is controlled by the input, so a per-action `size` is ignored. An
    * action without an `icon` renders as text in both layouts, named by its
    * `text`.
+   *
+   * An `onClick` may be `async`. If it throws, or the promise it returns
+   * rejects, the chat calls {@link PublicConfig.onError} once with
+   * {@link OnErrorType.INTEGRATION_ERROR} and `otherData: { error, action }`,
+   * where `error` is what was thrown or rejected and `action` is a copy of the
+   * entry the user activated, so match it by its `id`. Only that action stops: the actions stay in place, the
+   * other actions and the menu still work, and the user can still type and
+   * send. After a failed menu item, focus returns to the menu's button unless
+   * your callback moved it. The chat announces nothing, so tell the user what
+   * failed from your `onError`.
    */
   actions?: ToolbarAction[];
 

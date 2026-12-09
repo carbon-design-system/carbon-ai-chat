@@ -41,6 +41,7 @@ import {
   type HeaderProps,
 } from './headerView';
 import { writeableElementsOf } from '../../utils/writeableElements';
+import { runToolbarAction } from '../../utils/runToolbarAction';
 
 type HeaderLanguage = Pick<
   AppState['languagePack'],
@@ -193,6 +194,7 @@ class HeaderView extends NativeChatView implements HeaderProps {
       inputs.some((value, index) => !Object.is(value, this.actionInputs[index]))
     ) {
       this.actionInputs = inputs;
+      const hostActions = headerConfig?.actions ?? [];
       this.actions = deriveHeaderActions({
         headerConfig,
         isOpen: this.isOpen,
@@ -201,8 +203,19 @@ class HeaderView extends NativeChatView implements HeaderProps {
         onRestart: this.onRestart,
         closeButtonLabel: this.languagePack.launcher_isOpen,
         restartButtonLabel: this.languagePack.buttons_restart,
-      }).map((action) => ({
+      }).map((action, index) => ({
         ...action,
+        // The host's own actions come first. Each failure reaches onError and
+        // stops only that action.
+        ...(index < hostActions.length &&
+          action.onClick && {
+            onClick: () => {
+              const { serviceManager } = this;
+              if (serviceManager) {
+                runToolbarAction(serviceManager, hostActions[index]);
+              }
+            },
+          }),
         icon:
           action.icon && this.transformIcon
             ? this.transformIcon(action.icon)

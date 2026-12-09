@@ -13,6 +13,7 @@ import { act, waitFor } from '@testing-library/react';
 import {
   BusEventType,
   HeaderConfig,
+  OnErrorType,
   PageObjectId,
   PublicConfig,
   ViewType,
@@ -186,6 +187,53 @@ describe('header.actions', () => {
     );
     expect(order).toEqual(['action', 'restart', 'close']);
   });
+
+  // @covers config.onError
+  it.each([
+    {
+      how: 'throws',
+      fail: (error: Error) => () => {
+        throw error;
+      },
+    },
+    {
+      how: 'rejects',
+      fail: (error: Error) => () => Promise.reject(error),
+    },
+  ])(
+    'reports an action that $how once through onError, and keeps the others working',
+    async ({ fail }) => {
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      const failure = new Error('host header action failed');
+      const onError = vi.fn();
+      const onB = vi.fn();
+      const failing = {
+        text: 'Contract action A',
+        icon: Add16,
+        onClick: fail(failure),
+      };
+      await openWithHeader(
+        {
+          actions: [
+            failing,
+            { text: 'Contract action B', icon: Add16, onClick: onB },
+          ],
+        },
+        { onError }
+      );
+      await click(byRole('button', 'Contract action A'));
+      await waitFor(() => expect(onError).toHaveBeenCalledTimes(1));
+      expect(onError.mock.calls[0][0]).toMatchObject({
+        errorType: OnErrorType.INTEGRATION_ERROR,
+      });
+      expect(onError.mock.calls[0][0].otherData.error).toBe(failure);
+      expect(onError.mock.calls[0][0].otherData.action).toEqual(failing);
+      await click(byRole('button', 'Contract action B'));
+      expect(onB).toHaveBeenCalledTimes(1);
+      expect(allByRole('button', 'Contract action A')).toHaveLength(1);
+      expect(onError).toHaveBeenCalledTimes(1);
+    }
+  );
 });
 
 // @covers config.header config.header.hideDefaultAiLabelContent

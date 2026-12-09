@@ -26,6 +26,7 @@ import {
   connectInputActionsMenu,
   connectInputActionsOverflow,
 } from '../../../utils/inputActionsLayout';
+import { runToolbarAction } from '../../../utils/runToolbarAction';
 
 type InputActionIconTransform = (
   icon: ToolbarAction['icon'],
@@ -139,7 +140,8 @@ class InputActions extends NativeChatView {
   };
 
   private activate(action: ToolbarAction, close: boolean) {
-    if (!this.isConnected || !this.viewState) {
+    const { serviceManager } = this;
+    if (!this.isConnected || !serviceManager) {
       return;
     }
     if (close) {
@@ -148,9 +150,32 @@ class InputActions extends NativeChatView {
     if (action.href) {
       window.open(action.href, action.target || '_self');
     } else {
-      action.onClick?.();
+      runToolbarAction(
+        serviceManager,
+        action,
+        close ? this.refocusTriggerIfLost : undefined
+      );
     }
   }
+
+  /**
+   * A failed menu item leaves focus nowhere once its menu closes. Send it back
+   * to the trigger, but keep any place the callback moved it to. Checked after
+   * the update that removes the menu, which is what drops focus.
+   */
+  private refocusTriggerIfLost = () => {
+    void this.updateComplete.then(() => {
+      const active = document.activeElement;
+      if (
+        this.isConnected &&
+        (!active || active === document.body || !active.isConnected)
+      ) {
+        this.querySelector<HTMLElement>(
+          '[data-input-actions-trigger]'
+        )?.focus();
+      }
+    });
+  };
 
   private renderIcon(action: ToolbarAction, slot: string) {
     if (!action.icon) {
