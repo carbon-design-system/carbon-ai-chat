@@ -48,6 +48,32 @@ type CreateServiceManagerFunction = (
 ) => ServiceManager;
 
 /**
+ * Builds the adapter that shows a send in the chat view: the sending
+ * announcement, composer focus, and the home screen and response panel closes.
+ */
+function createMessagePresentationAdapter(serviceManager: ServiceManager) {
+  return new MessagePresentationAdapter({
+    hasCustomPromptLine: () => hasCustomPromptLine(serviceManager),
+    requestComposerFocus: () => requestComposerFocus(serviceManager),
+    announceSending: () => {
+      if (serviceManager.ariaAnnouncer) {
+        const languagePack = serviceManager.store.getState().languagePack;
+        serviceManager.ariaAnnouncer(languagePack.input_sendingMessage);
+      }
+    },
+    isHomeScreenOpen: () =>
+      serviceManager.store.getState().persistedToBrowserStorage.homeScreenState
+        .isHomeScreenOpen,
+    closeHomeScreen: () =>
+      serviceManager.store.dispatch(actions.setHomeScreenIsOpen(false)),
+    isResponsePanelOpen: () =>
+      serviceManager.store.getState().responsePanelState.isOpen,
+    closeResponsePanel: () =>
+      serviceManager.store.dispatch(actions.setResponsePanelIsOpen(false)),
+  });
+}
+
+/**
  * This file contains the code needed to bootstrap all the shared services in Carbon AI Chat. Services are used to hold
  * functions that are used throughout the application that need access to the current instance of the Carbon AI Chat.
  */
@@ -76,25 +102,7 @@ function createServiceManager(publicConfig: PublicConfig) {
   serviceManager.publicStateService = new PublicStateService(serviceManager);
   serviceManager.messageCoordinator = new MessageCoordinator(
     serviceManager,
-    new MessagePresentationAdapter({
-      hasCustomPromptLine: () => hasCustomPromptLine(serviceManager),
-      requestComposerFocus: () => requestComposerFocus(serviceManager),
-      announceSending: () => {
-        if (serviceManager.ariaAnnouncer) {
-          const languagePack = serviceManager.store.getState().languagePack;
-          serviceManager.ariaAnnouncer(languagePack.input_sendingMessage);
-        }
-      },
-      isHomeScreenOpen: () =>
-        serviceManager.store.getState().persistedToBrowserStorage
-          .homeScreenState.isHomeScreenOpen,
-      closeHomeScreen: () =>
-        serviceManager.store.dispatch(actions.setHomeScreenIsOpen(false)),
-      isResponsePanelOpen: () =>
-        serviceManager.store.getState().responsePanelState.isOpen,
-      closeResponsePanel: () =>
-        serviceManager.store.dispatch(actions.setResponsePanelIsOpen(false)),
-    })
+    createMessagePresentationAdapter(serviceManager)
   );
   serviceManager.historyService = new HistoryService(serviceManager);
   serviceManager.messageUpsertCoordinator = new MessageUpsertCoordinator(
@@ -189,4 +197,4 @@ function createServiceManager(publicConfig: PublicConfig) {
 }
 assertType<CreateServiceManagerFunction>(createServiceManager);
 
-export { createServiceManager };
+export { createServiceManager, createMessagePresentationAdapter };
