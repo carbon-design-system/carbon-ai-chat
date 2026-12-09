@@ -21,7 +21,8 @@ import { queryAssignedElements } from 'lit/decorators/query-assigned-elements.js
 import { property, state } from 'lit/decorators.js';
 import '@carbon/web-components/es/components/icon-button/icon-button.js';
 import { iconLoader } from '@carbon/web-components/es/globals/internal/icon-loader.js';
-import { ChevronLeft16, ChevronRight16 } from '@carbon/icons';
+import ChevronLeft16 from '@carbon/icons/es/chevron--left/16.js';
+import ChevronRight16 from '@carbon/icons/es/chevron--right/16.js';
 
 const blockClass = `${prefix}-carousel`;
 
