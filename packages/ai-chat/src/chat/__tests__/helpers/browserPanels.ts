@@ -56,7 +56,7 @@ export interface PanelHost {
 /**
  * Mounts one host. `react` uses `ChatContainer` (float) or
  * `ChatCustomElement` (sidebar); `web-component` uses `cds-aichat-container`
- * (float) or `cds-aichat-custom-element` (sidebar).
+ * (float) or `cds-aichat` (sidebar).
  */
 export async function mountPanelHost(
   framework: HostFramework,
@@ -90,7 +90,7 @@ export async function mountPanelHost(
     };
   } else {
     const mount = await contractElement(
-      layout === 'float' ? 'cds-aichat-container' : 'cds-aichat-custom-element',
+      layout === 'float' ? 'cds-aichat-container' : 'cds-aichat',
       {
         properties: props,
         attributes: layout === 'sidebar' ? { class: SIDEBAR_CLASS } : {},

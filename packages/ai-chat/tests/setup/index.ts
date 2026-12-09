@@ -115,7 +115,7 @@ function installDomMocks() {
     Element.prototype.scrollIntoView = vi.fn();
   }
 
-  // `cds-aichat-custom-element` appends its hide-sheet to the shadow root's
+  // `cds-aichat` appends its hide-sheet to the shadow root's
   // `adoptedStyleSheets`, which jsdom's ShadowRoot does not implement, so
   // connecting that element would throw before anything renders.
   const adoptedSheets = new WeakMap<ShadowRoot, unknown[]>();

@@ -191,7 +191,7 @@ describe('native panel composition', () => {
       header: { title: 'Panel composition' },
       ...config,
     });
-    expect(Boolean(deep('cds-aichat-custom-element'))).toBe(
+    expect(Boolean(deep('cds-aichat'))).toBe(
       framework === 'web-component' && layout !== 'float'
     );
     await waitFor(() =>
