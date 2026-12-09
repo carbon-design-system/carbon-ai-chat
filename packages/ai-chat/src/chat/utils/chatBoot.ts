@@ -612,9 +612,10 @@ function nameSlotsMissedWithoutView(serviceManager: ServiceManager) {
  * Fires each missed message's user-defined items with the state it last had.
  * A message leaves the list once its items fired. If this mount is released
  * part way, the rest stay for the next one. The mount is known by its view:
- * the instance stays the same across mounts.
+ * the instance stays the same across mounts. Exported for its unit test,
+ * since a host can't pause a mount part way through the refire.
  */
-async function refireSlotlessResponses(
+export async function refireSlotlessResponses(
   serviceManager: ServiceManager,
   missed: Map<string, MessageState | undefined>
 ) {
