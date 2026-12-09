@@ -135,9 +135,14 @@ describe('SelectComponent with Carbon dropdown', () => {
     }
 
     it('names the dropdown by its title', async () => {
-      const { dropdown, labelText } = await renderNamedSelect('Choose one');
+      const { labelText } = await renderNamedSelect('Choose one');
 
       expect(labelText).toBe('Choose one');
+    });
+
+    it('hides the label that names the dropdown', async () => {
+      const { dropdown } = await renderNamedSelect('Choose one');
+
       expect(
         (dropdown as CarbonDropdown & { hideLabel: boolean }).hideLabel
       ).toBe(true);
