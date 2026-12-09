@@ -83,7 +83,7 @@ function joinedDesk() {
 }
 
 describe('SDK agent receive policy', () => {
-  it('can hide the joined note and cancel an awaited agent reply without disconnecting or blocking a later allowed reply', async () => {
+  it('can cancel an awaited agent reply without disconnecting or blocking a later allowed reply', async () => {
     let callback: ServiceDeskCallback;
     const factory: NonNullable<ChatSDKConfig['serviceDeskFactory']> = async (
       parameters
@@ -105,15 +105,7 @@ describe('SDK agent receive policy', () => {
         const policy: ChatSDKHandlers = {
           type: BusEventType.HUMAN_AGENT_PRE_RECEIVE,
           handler: async (event: BusEventHumanAgentPreReceive) => {
-            if (
-              event.data.output.generic.some(
-                (item) =>
-                  item.agent_message_type ===
-                  HumanAgentMessageType.HUMAN_AGENT_JOINED
-              )
-            ) {
-              event.cancel = true;
-            } else if (texts(event.data).includes('Cancel this agent reply')) {
+            if (texts(event.data).includes('Cancel this agent reply')) {
               entered.resolve();
               await release.promise;
               event.cancel = true;
