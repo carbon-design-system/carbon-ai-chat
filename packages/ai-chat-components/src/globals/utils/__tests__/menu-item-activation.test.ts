@@ -14,15 +14,15 @@ import {
 } from '../menu-item-activation.js';
 
 describe('activateOverflowMenuItem', () => {
-  let open: jest.Mock;
+  let open: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
-    open = jest.fn();
-    jest.spyOn(window, 'open').mockImplementation(open);
+    open = vi.fn();
+    vi.spyOn(window, 'open').mockImplementation(open);
   });
 
   it('calls onClick for an item with no href', () => {
-    const onClick = jest.fn();
+    const onClick = vi.fn();
     activateOverflowMenuItem({ text: 'Rename', onClick });
 
     expect(onClick).toHaveBeenCalledTimes(1);
@@ -59,7 +59,7 @@ describe('activateOverflowMenuItem', () => {
   it('runs both when an item carries href and onClick', () => {
     // The toolbar renders the same Action as a visible icon button that fires
     // both, so the overflow copy must not silently drop one.
-    const onClick = jest.fn();
+    const onClick = vi.fn();
     activateOverflowMenuItem({
       text: 'Docs',
       href: 'https://example.com',
@@ -71,7 +71,7 @@ describe('activateOverflowMenuItem', () => {
   });
 
   it('does nothing for a disabled item', () => {
-    const onClick = jest.fn();
+    const onClick = vi.fn();
     activateOverflowMenuItem({
       text: 'Delete',
       href: 'https://example.com',
@@ -87,7 +87,7 @@ describe('activateOverflowMenuItem', () => {
 describe('suppressMenuItemSpaceScroll', () => {
   it('prevents Space from scrolling without stopping event propagation', () => {
     const event = new KeyboardEvent('keydown', { key: ' ', cancelable: true });
-    const stopPropagation = jest.spyOn(event, 'stopPropagation');
+    const stopPropagation = vi.spyOn(event, 'stopPropagation');
     suppressMenuItemSpaceScroll(event);
     expect(event.defaultPrevented).toBe(true);
     expect(stopPropagation).not.toHaveBeenCalled();
@@ -111,8 +111,8 @@ describe('stopMenuClickPropagation', () => {
     wrapper.append(menu);
     menu.append(item);
     menu.addEventListener('click', stopMenuClickPropagation);
-    const click = jest.fn();
-    const close = jest.fn();
+    const click = vi.fn();
+    const close = vi.fn();
     wrapper.addEventListener('click', click);
     wrapper.addEventListener('cds-menu-close-root-request', close);
     const event = new MouseEvent('click', { bubbles: true, cancelable: true });
