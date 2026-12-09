@@ -12,9 +12,9 @@
 const fs = require('fs');
 const path = require('path');
 const { parseArgs } = require('util');
-const { createTwoFilesPatch } = require('diff');
 const jscodeshift = require('jscodeshift');
 const migrations = require('../migrations');
+const { linePatch } = require('./line-patch');
 
 const USAGE = `Usage: ai-chat-upgrade migrate <name> <paths...> [options]
 
@@ -123,14 +123,8 @@ function main(argv, cwd) {
     if (values.write) {
       fs.writeFileSync(file, result.output);
     } else {
-      const shown = relative(cwd, file);
       process.stdout.write(
-        createTwoFilesPatch(
-          `a/${shown}`,
-          `b/${shown}`,
-          result.source,
-          result.output
-        )
+        linePatch(relative(cwd, file), result.source, result.output)
       );
     }
   }

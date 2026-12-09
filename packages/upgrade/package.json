@@ -13,7 +13,6 @@
     "test": "node --test"
   },
   "dependencies": {
-    "diff": "8.0.4",
     "jscodeshift": "17.4.0"
   },
   "repository": {
