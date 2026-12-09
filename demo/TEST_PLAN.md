@@ -123,8 +123,6 @@ Repeat in React and web-component modes, including RTL and a dark theme. Automat
 - [ ] **text from third party human**
 - [ ] **text from third party bot**
 - [ ] **text (stream) from third party bot**
-- [ ] **text with chain of thought**
-- [ ] **text (stream) with chain of thought**
 - [ ] **html**
 - [ ] **html (stream)**
 - [ ] **user_defined**
@@ -197,7 +195,7 @@ Set `PORT` when another demo is running, for example `PORT=3101 npm test` from `
 
 Run these in both modes:
 
-- [ ] Stream text, reasoning steps and trace, and chain of thought.
+- [ ] Stream text, reasoning steps, and reasoning trace.
 - [ ] Send **table (stream)** and confirm the custom renderer node is reused as chunks arrive.
 - [ ] Send **user_defined (stream)** and **conversational search (stream)**.
 - [ ] Send **text (stream early resolve)** with "Show stop button immediately" on.

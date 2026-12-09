@@ -22,7 +22,6 @@ function doOrderedList(
     undefined,
     undefined,
     undefined,
-    undefined,
     requestID
   );
 }
