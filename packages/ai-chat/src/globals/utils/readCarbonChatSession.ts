@@ -19,6 +19,10 @@ import { getSuffix } from '../../sdk/services/NamespaceService';
  *
  * Pass the same namespace value as {@link PublicConfig.namespace} (if any).
  *
+ * @deprecated Removed in 2.0.0, which no longer saves session state to `sessionStorage`. Set
+ * {@link PublicConfig.persistedState}, save the value {@link PersistedStateConfig.onStateChange}
+ * gives you, and read your own copy instead.
+ *
  * @category Utilities
  *
  * @example
