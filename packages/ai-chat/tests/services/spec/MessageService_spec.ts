@@ -7,11 +7,12 @@
  *  @license
  */
 
+import * as uuidUtils from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
 import MessageService, {
   PendingMessageRequest,
-} from '../../../src/chat/services/MessageService';
-import { ChunkProcessingService } from '../../../src/chat/services/ChunkProcessingService';
-import { ConversationLifecycleService } from '../../../src/chat/services/ConversationLifecycleService';
+} from '../../../src/chat/services/messaging/MessageService';
+import { ChunkProcessingService } from '../../../src/chat/services/messaging/inbound/ChunkProcessingService';
+import { MessageCoordinator } from '../../../src/chat/services/messaging/MessageCoordinator';
 import { ServiceManager } from '../../../src/chat/services/ServiceManager';
 import storeActions from '../../../src/chat/store/actions';
 import {
@@ -103,10 +104,7 @@ const createServiceManagerStub = (
     endAllStreaming: jest.fn(),
     endStreamingForRequest: jest.fn(),
     endStreamingMessage: jest.fn((messageID, generation) => {
-      serviceManager.conversationLifecycleService.responseFinished(
-        messageID,
-        generation
-      );
+      serviceManager.messageCoordinator.responseFinished(messageID, generation);
       store.dispatch(storeActions.endMessageStreaming(messageID));
     }),
   };
@@ -124,8 +122,7 @@ const createServiceManagerStub = (
     },
   } as unknown as ServiceManager;
 
-  serviceManager.conversationLifecycleService =
-    new ConversationLifecycleService(serviceManager);
+  serviceManager.messageCoordinator = new MessageCoordinator(serviceManager);
   serviceManager.chunkProcessingService = new ChunkProcessingService(
     serviceManager
   );
@@ -133,6 +130,56 @@ const createServiceManagerStub = (
 };
 
 describe('MessageService', () => {
+  it.each<[string | undefined, string, number]>([
+    [undefined, 'generated-local', 1],
+    ['', '', 0],
+  ])(
+    'defaults local ID %p only after pre-send completes',
+    async (localID, expectedID, allocations) => {
+      const serviceManager = createServiceManagerStub(
+        jest.fn().mockResolvedValue(undefined)
+      );
+      const service = new MessageService(serviceManager, {
+        messaging: { messageTimeoutSecs: 0 },
+      });
+      const reachedPreSend = createDeferred();
+      const releasePreSend = createDeferred();
+      (serviceManager.eventBus.fire as jest.Mock).mockImplementation(
+        async (event) => {
+          if (event.type === BusEventType.PRE_SEND) {
+            reachedPreSend.resolve();
+            await releasePreSend.promise;
+          }
+        }
+      );
+      const uuid = jest
+        .spyOn(uuidUtils, 'uuid')
+        .mockReturnValue('generated-local');
+      const sent = service.send(
+        createMessage('request'),
+        MessageSendSource.MESSAGE_INPUT,
+        localID
+      );
+      try {
+        await reachedPreSend.promise;
+        expect(uuid).not.toHaveBeenCalled();
+        releasePreSend.resolve();
+        await sent;
+        expect(uuid).toHaveBeenCalledTimes(allocations);
+        expect(serviceManager.store.dispatch).toHaveBeenCalledWith(
+          expect.objectContaining({
+            type: 'UPDATE_LOCAL_MESSAGE_ITEM',
+            messageItem: expect.objectContaining({
+              ui_state: expect.objectContaining({ id: expectedID }),
+            }),
+          })
+        );
+      } finally {
+        releasePreSend.resolve();
+        uuid.mockRestore();
+      }
+    }
+  );
   it('retains request ownership after its callback returns and across restarts', async () => {
     const customSendMessage = jest.fn().mockResolvedValue(undefined);
     const serviceManager = createServiceManagerStub(customSendMessage);
@@ -766,7 +813,7 @@ describe('MessageService', () => {
         message.id === 'm-first' ? first.promise : Promise.resolve()
       );
       const serviceManager = createServiceManagerStub(customSendMessage);
-      const lifecycle = serviceManager.conversationLifecycleService;
+      const lifecycle = serviceManager.messageCoordinator;
       const responseFinished = jest.spyOn(lifecycle, 'responseFinished');
       const messageService = new MessageService(serviceManager, {
         messaging: {
@@ -818,7 +865,7 @@ describe('MessageService', () => {
           : Promise.resolve()
       );
       const serviceManager = createServiceManagerStub(customSendMessage);
-      const lifecycle = serviceManager.conversationLifecycleService;
+      const lifecycle = serviceManager.messageCoordinator;
       const responseFinished = jest.spyOn(lifecycle, 'responseFinished');
       const messageService = new MessageService(serviceManager, {
         messaging: {
