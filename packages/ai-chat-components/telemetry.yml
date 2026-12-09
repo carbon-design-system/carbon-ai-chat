@@ -229,6 +229,7 @@ collect:
         - new-chat-label
         - oncds-search-input
         - onchat-history-new-chat-click
+        - search-label-text
         - search-off
         # cds-aichat-inline-error
         - icon-label

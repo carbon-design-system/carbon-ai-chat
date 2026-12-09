@@ -12,7 +12,7 @@ import type { JSONContent } from '@tiptap/core';
 
 import type { ChatMountState } from '../services/chatMountState';
 
-import type { AppState, PendingUpload } from '../../types/state/AppState';
+import type { AppState, TrackedUpload } from '../../types/state/AppState';
 
 import { ChatWidthBreakpoint } from '../../types/state/AppState';
 
@@ -675,7 +675,7 @@ export class ShellLifecycle {
     if (this.pendingUploads !== inputFields.pendingUploads) {
       this.pendingUploads = inputFields.pendingUploads;
       this.displayUploads = inputFields.pendingUploads.map(
-        (u: PendingUpload) => ({
+        (u: TrackedUpload) => ({
           id: u.id,
           file: u.file,
           status:
