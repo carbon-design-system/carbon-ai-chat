@@ -36,7 +36,7 @@ export interface ChatSDKInstanceMessaging {
    * reaches the service desk.
    *
    * A send made before history has loaded, such as before the prebuilt chat first opens or with
-   * {@link ChatSDKConfigMessaging.deferHistoryLoad}, loads history first; its message takes the
+   * `deferHistoryLoad`, loads history first; its message takes the
    * welcome request's place. A send made while history loads waits for the load to end.
    *
    * **When the promise resolves:**
@@ -342,7 +342,7 @@ export interface ChatSDKInstanceMessaging {
    * Loads history and the welcome message, unless the chat has already loaded them. Resolves when
    * the load ends, at once if it already has. `state.isHistoryLoaded` is `true` by then.
    *
-   * Use it with {@link ChatSDKConfigMessaging.deferHistoryLoad}, which starts the chat without
+   * Use it with `deferHistoryLoad`, which starts the chat without
    * loading. In the prebuilt chat it loads now, without waiting for the main window to open, and the
    * first open then loads nothing more.
    *
