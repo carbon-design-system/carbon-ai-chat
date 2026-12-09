@@ -13,7 +13,6 @@ import ChatShell from '../../chat/components/shell/ChatShell.js';
 import type ChatInput from '../../chat/components/input/ChatInput.js';
 import type { ChatMountState } from '../../chat/services/chatMountState.js';
 import { ChatContainer } from '../ChatContainer.js';
-import { ChatCustomElement } from '../ChatCustomElement.js';
 import * as resizeLifecycle from '../../chat/utils/resizeObserver.js';
 import * as mobileLifecycle from '../../chat/utils/mobileViewportLayout.js';
 import * as writablePresence from '../../chat/utils/writeableElementPresence.js';
@@ -343,7 +342,7 @@ function trackShellResources() {
 }
 
 async function boot(
-  Wrapper: typeof ChatContainer | typeof ChatCustomElement = ChatContainer,
+  Wrapper: typeof ChatContainer = ChatContainer,
   props: Partial<ChatContainerProps> = {}
 ) {
   let instance: ChatInstance;
