@@ -7,7 +7,7 @@ items:
     kind: symbol
     change: removed
     detection: silent
-    replacement: [ChatSDKState.status]
+    replacement: [ChatState.status]
 ---
 
 ### Who is affected
@@ -16,7 +16,7 @@ Hosts that read `isHydratingCounter` to tell whether the chat is loading. A Type
 
 ### What to do
 
-Check whether {@link ChatSDKState.status} is `"loading"`. That covers the chat's own loading. It doesn't follow {@link ChatInstance.updateIsChatLoadingCounter}: if you call it, keep your own count. The full-screen loading panel still follows both.
+Check whether {@link ChatState.status} is `"loading"`. That covers the chat's own loading. It doesn't follow {@link ChatInstance.updateIsChatLoadingCounter}: if you call it, keep your own count. The full-screen loading panel still follows both.
 
 ### Before (1.x)
 
