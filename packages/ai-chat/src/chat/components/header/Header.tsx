@@ -421,7 +421,10 @@ function Header(props: HeaderProps, ref: Ref<HasRequestFocus>) {
             slot="decorator"
             className="cds-aichat--header__slug"
             size={AI_LABEL_SIZE.EXTRA_SMALL}
-            buttonLabel={aiSlugLabel}
+            // Carbon names the button "AI - <buttonLabel>". With no label, leave
+            // the prop out so Carbon's default applies: @lit/react would set an
+            // explicit undefined.
+            {...(aiSlugLabel ? { buttonLabel: aiSlugLabel } : {})}
             alignment={
               isRTL
                 ? POPOVER_ALIGNMENT.BOTTOM_LEFT

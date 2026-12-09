@@ -22,10 +22,11 @@ describe('Header AI label', () => {
   beforeEach(setupBeforeEach);
   afterEach(setupAfterEach);
 
-  it('exposes one button, named from the language pack', async () => {
+  async function renderAILabel(strings?: { ai_slug_label: string }) {
     await renderChatAndGetInstance({
       ...createBaseConfig(),
       openChatByDefault: true,
+      ...(strings ? { strings } : {}),
     });
 
     const aiLabel = await waitFor(() => {
@@ -35,6 +36,11 @@ describe('Header AI label', () => {
       return element;
     });
     await aiLabel.updateComplete;
+    return aiLabel;
+  }
+
+  it('exposes one button, named from the language pack', async () => {
+    const aiLabel = await renderAILabel();
 
     // Carbon renders the label's own button, so the host adds no second one.
     expect(aiLabel.hasAttribute('role')).toBe(false);
@@ -44,5 +50,15 @@ describe('Header AI label', () => {
     expect(button?.getAttribute('aria-label')).toBe(
       `AI - ${enLanguagePack.ai_slug_label}`
     );
+  });
+
+  it("falls back to Carbon's button name when the label is empty", async () => {
+    const aiLabel = await renderAILabel({ ai_slug_label: '' });
+    const carbonDefault = (document.createElement('cds-ai-label') as CDSAILabel)
+      .buttonLabel;
+
+    const button = aiLabel.shadowRoot?.querySelector('button');
+    expect(carbonDefault).toBeTruthy();
+    expect(button?.getAttribute('aria-label')).toBe(`AI - ${carbonDefault}`);
   });
 });
