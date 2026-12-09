@@ -285,9 +285,7 @@ const sharedWrites: Record<string, string[]> = {
   ],
   'src/sdk/services/haa/humanAgentUtils.ts': ['addLocalMessageItem'],
 };
-const captureRoots = new Set([
-  messaging + 'UpsertWorkflow.ts',
-]);
+const captureRoots = new Set([messaging + 'UpsertWorkflow.ts']);
 const calls = callsIn(
   checker,
   allFiles.map((f) => program.getSourceFile(f)!)
