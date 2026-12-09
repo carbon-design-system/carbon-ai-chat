@@ -14,8 +14,9 @@ import { MessageRequest } from '../messaging/Messages';
 import { HistoryItem } from '../messaging/History';
 
 /**
- * Config options for controlling messaging. It has the messaging settings of a conversation with no
- * interface, plus the two settings that control the prebuilt chat's loading indicator and stop button.
+ * Config options for controlling messaging. It extends {@link MessagingConfig}, the messaging settings
+ * it shares with a conversation with no interface, with the two settings that control the prebuilt
+ * chat's loading indicator and stop button.
  *
  * @category Config
  */
@@ -48,7 +49,7 @@ export interface ChatUIMessagingConfig extends MessagingConfig<ChatUIInstance> {
    * has resolved. If you do not make customSendMessage async, it will be up to you to manage what happens when a message is
    * sent when the previous is still processing. If the Promise rejects, an error indicator will be displayed next to the user's message.
    *
-   * If the request takes longer than PublicConfigMessaging.messageTimeoutSecs than the AbortSignal will be sent.
+   * If the request takes longer than ChatUIMessagingConfig.messageTimeoutSecs than the AbortSignal will be sent.
    *
    * Without it, every send fails, the welcome request included. The message shows as failed,
    * {@link ChatUIConfig.onError} reports a message communication error, and {@link ChatUIInstance.send} rejects with

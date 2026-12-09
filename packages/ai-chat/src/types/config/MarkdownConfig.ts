@@ -22,7 +22,7 @@ import type { MarkdownItPlugin } from './PublicConfig';
  * Resolved markdown config consumed by `MarkdownWithDefaults`. The element
  * replacements (`table`, `codeBlock`) accept callbacks returning either a
  * `ReactNode` (set by the React `ChatContainer` from
- * `ChatContainerPropsMarkdown.customRenderers`) or an `HTMLElement | null` (set
+ * `ChatContainerMarkdownProps.customRenderers`) or an `HTMLElement | null` (set
  * by `cds-aichat-container` / `cds-aichat-custom-element` from
  * `WCMarkdown.customRenderers`); the component dispatches based on the runtime
  * return type. The attribute transforms (`link`, `image`) and the `checklist`

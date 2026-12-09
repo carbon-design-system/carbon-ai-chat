@@ -58,7 +58,7 @@ interface ConversationConfig extends Omit<
 
 /**
  * The conversation's view of the `config` slice. The prebuilt chat stores its
- * whole `PublicConfig` there; conversation code reads only these fields. The
+ * whole `ChatUIConfig` there; conversation code reads only these fields. The
  * values the prebuilt chat derives from its config live in its view partition.
  */
 interface ConversationAppConfig {

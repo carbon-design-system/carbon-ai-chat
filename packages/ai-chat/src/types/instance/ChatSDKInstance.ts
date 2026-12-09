@@ -20,7 +20,7 @@ import type { ChatStateAccess } from './ChatSDKState';
  *
  * {@link BusEventType.CHUNK_USER_DEFINED_RESPONSE} is not here, because it fires only from
  * {@link ChatUIInstanceMessaging.addMessageChunk}. {@link BusEventType.USER_DEFINED_RESPONSE} is here,
- * because {@link ChatUIInstanceMessaging.upsertMessage} fires it for a user-defined item.
+ * because {@link ChatInstanceMessaging.upsertMessage} fires it for a user-defined item.
  * {@link BusEventType.CHAT_READY} is not here, because a conversation with no interface is ready
  * when it is handed to you.
  *
@@ -61,13 +61,15 @@ export type EventBusSubscriptions =
   | EventBusSubscription<ChatInstance, ChatEventType>[];
 
 /**
- * A conversation with no interface members: messaging, human agent actions, state, and conversation
- * events. {@link ChatUIInstance} extends it, so a prebuilt chat has all of this too.
+ * The instance members the prebuilt chat and a conversation with no interface share: messaging,
+ * human agent actions, state, and conversation events. {@link ChatUIInstance} extends it, so a
+ * prebuilt chat has all of this too.
  *
  * Code written against this type works with any chat, because it uses no view, panel, input, or
  * focus member. A `createChatSDK` function that starts a conversation with no interface arrives with
  * the `@carbon/ai-chat/sdk` entry point in a 2.x minor release.
  *
+ * @category Instance
  * @category SDK
  */
 export interface ChatInstance extends EventBus<ChatInstance, ChatEventType> {

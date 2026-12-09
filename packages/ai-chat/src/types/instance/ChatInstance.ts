@@ -71,7 +71,7 @@ export interface ChatUIInstance
    * @example Read the current state snapshot
    * ```ts
    * const state = instance.getState();
-   * console.log(state); // => the current PublicChatState
+   * console.log(state); // => the current ChatUIState
    * ```
    *
    * @deprecated Use {@link ChatUIInstance.state} and call `state.get()` — removed in 2.0.0.
@@ -85,7 +85,7 @@ export interface ChatUIInstance
 
   /**
    * Internal testing property that exposes the serviceManager.
-   * Only available when exposeServiceManagerForTesting is set to true in PublicConfig.
+   * Only available when exposeServiceManagerForTesting is set to true in ChatUIConfig.
    *
    * @internal
    */

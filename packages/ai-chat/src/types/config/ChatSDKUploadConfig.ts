@@ -10,14 +10,15 @@
 import type { StructuredData } from '../messaging/Messages';
 
 /**
- * Upload settings for a conversation with no interface: the limits
- * {@link ChatUIInstanceMessaging.addFile} checks, and the `onFileUpload` that transfers each file.
+ * The upload settings the prebuilt chat and a conversation with no interface share: the limits
+ * {@link ChatInstanceMessaging.addFile} checks, and the `onFileUpload` that transfers each file.
  * Setting `onFileUpload` turns uploads on. {@link ChatUIUploadConfig} extends it with the prebuilt
  * chat's attach button.
  *
  * A `createChatSDK` function that starts a conversation with no interface arrives with the
  * `@carbon/ai-chat/sdk` entry point in a 2.x minor release.
  *
+ * @category Config
  * @category SDK
  */
 export interface UploadConfig {

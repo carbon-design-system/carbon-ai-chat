@@ -8,13 +8,15 @@
  */
 
 /**
- * How long a conversation outlives the code that started it. {@link ChatUILifecycleConfig} extends it
- * with the prebuilt chat's settings.
+ * How long a conversation outlives the code that started it, for the prebuilt chat and a
+ * conversation with no interface alike. {@link ChatUILifecycleConfig} extends it with the prebuilt
+ * chat's settings.
  *
  * A `createChatSDK` function that starts a conversation with no interface arrives with the
  * `@carbon/ai-chat/sdk` entry point in a 2.x minor release. Its chats always stay alive for this
  * window after they're released.
  *
+ * @category Config
  * @category SDK
  */
 export interface LifecycleConfig {

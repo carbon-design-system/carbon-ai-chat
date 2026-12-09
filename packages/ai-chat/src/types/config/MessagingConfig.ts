@@ -106,8 +106,9 @@ export enum CancellationReason {
 }
 
 /**
- * Messaging actions for a chat instance. It has every messaging action a conversation with no
- * interface has, plus the two older methods that write assistant messages:
+ * Messaging actions for a chat instance. It extends {@link ChatInstanceMessaging}, the messaging
+ * actions it shares with a conversation with no interface, with the two older methods that write
+ * assistant messages:
  * {@link ChatUIInstanceMessaging.addMessage} and {@link ChatUIInstanceMessaging.addMessageChunk}.
  *
  * @category Messaging

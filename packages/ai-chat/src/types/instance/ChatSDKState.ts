@@ -32,7 +32,7 @@ import type {
  *
  * Failure takes precedence over loading, and loading takes precedence over turn activity.
  * The failure behind `error` is in {@link ChatState.error}. An error status does not
- * guarantee a {@link ChatUIConfig.onError} call.
+ * guarantee a {@link ChatConfig.onError} call.
  *
  * @category Instance
  * @category SDK
@@ -46,7 +46,7 @@ export type ConversationStatus =
  * @category SDK
  */
 export interface PendingUpload {
-  /** Made by the chat. {@link ChatUIInstanceMessaging.addFile} resolves with it, and `removeFile` takes it. */
+  /** Made by the chat. {@link ChatInstanceMessaging.addFile} resolves with it, and `removeFile` takes it. */
   readonly id: string;
 
   /** The file that was added. */
@@ -133,7 +133,7 @@ export interface MessageItem {
 
   /**
    * `history` when the item's message came from history, such as through `customLoadHistory` or
-   * {@link ChatUIInstanceMessaging.insertHistory}, and `live` when it arrived in this conversation.
+   * {@link ChatInstanceMessaging.insertHistory}, and `live` when it arrived in this conversation.
    */
   readonly origin: 'history' | 'live';
 
@@ -246,11 +246,11 @@ export interface ChatState {
   /**
    * The failure behind a `status` of `error`, or `null` when there is none. It's set and cleared
    * together with `status`. A send that fails or times out, a failed history load, a streamed
-   * response the chat can't process, or {@link ChatUIInstanceMessaging.failTurn} sets it. The next
-   * send, a restart, a history load, or {@link ChatUIInstanceMessaging.clearError} clears it, and
+   * response the chat can't process, or {@link ChatInstanceMessaging.failTurn} sets it. The next
+   * send, a restart, a history load, or {@link ChatInstanceMessaging.clearError} clears it, and
    * so does a human agent's send that the service desk confirms late.
    *
-   * It has the same fields as the object {@link ChatUIConfig.onError} gets for that failure,
+   * It has the same fields as the object {@link ChatConfig.onError} gets for that failure,
    * with `messageID` naming the failed request when the error belongs to a turn. A failure the
    * chat doesn't report to `onError`, such as a human agent's send timing out or a turn you fail
    * with `failTurn`, still sets it.
@@ -262,8 +262,8 @@ export interface ChatState {
 
   /**
    * Files attached to the next message, in the order they were added. Each entry shows its upload
-   * status. {@link ChatUIInstanceMessaging.addFile} adds one, and
-   * {@link ChatUIInstanceMessaging.removeFile} takes one out. The next send carries them, then the
+   * status. {@link ChatInstanceMessaging.addFile} adds one, and
+   * {@link ChatInstanceMessaging.removeFile} takes one out. The next send carries them, then the
    * list empties. During a human agent conversation it lists the files for the service desk, which
    * transfers them when the message is sent; until then they show as `'complete'`. A restart keeps
    * them, as it keeps the prebuilt input's attachments.
@@ -274,15 +274,15 @@ export interface ChatState {
 
   /**
    * `true` while any file in `pendingUploads` is still uploading.
-   * {@link ChatUIInstanceMessaging.send} rejects while it's `true`.
+   * {@link ChatInstanceMessaging.send} rejects while it's `true`.
    *
    * Optional in 1.x so that objects typed as this state still compile; the chat always sets it.
    */
   readonly hasInFlightUploads?: boolean;
 
   /**
-   * `true` while {@link ChatUIInstanceMessaging.restartConversation} or
-   * {@link ChatUIInstanceMessaging.clearConversation} clears the conversation, from when it begins
+   * `true` while {@link ChatInstanceMessaging.restartConversation} or
+   * {@link ChatInstanceMessaging.clearConversation} clears the conversation, from when it begins
    * until it's done. It stays `false` when a {@link BusEventType.PRE_RESTART_CONVERSATION} handler
    * cancels a restart.
    *

@@ -278,7 +278,7 @@ export interface ServiceDeskCallback<TPersistedStateType = unknown> {
    * sparingly. Also, the value provided here must be JSON serializable.
    *
    * When Carbon AI Chat is reloaded, the data provided here will be returned to the service desk via the
-   * ServiceDeskFactoryParameters.persistedState property. This data may also be retrieved by using the
+   * ServiceDeskFactoryOptions.persistedState property. This data may also be retrieved by using the
    * {@link persistedState} method.
    *
    * In 2.0.0 this state survives a reload only when the host saves `humanAgentState` through
