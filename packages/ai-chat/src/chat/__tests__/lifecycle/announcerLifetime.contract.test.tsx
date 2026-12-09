@@ -243,7 +243,8 @@ describe('public host announcer lifetime', () => {
     await waitFor(() => expect(liveRegions(host.element)).toEqual([]));
     await attach(host);
     await waitFor(() => expect(host.afterRenders()).toBe(2), BOOT);
-    expect(host.instance()).not.toBe(first);
+    // The remount adopts the chat and its instance; the live regions are new.
+    expect(host.instance()).toBe(first);
     const fresh = liveRegions(host.element);
     expect(fresh.length).toBeGreaterThan(0);
     expect(retired.some((region) => fresh.includes(region))).toBe(false);

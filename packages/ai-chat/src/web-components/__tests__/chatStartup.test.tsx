@@ -461,20 +461,14 @@ describe('cds-aichat-container startup', () => {
         expect(element.onAfterRender).toHaveBeenCalledTimes(1);
         expect(element.onAfterRender).toHaveBeenCalledWith(current.instance);
         if (retired) {
-          expect(current.instance).not.toBe(retired.instance);
+          // The remount adopted the chat the retired boot started.
+          expect(current.instance).toBe(retired.instance);
         }
         expect(
           probe.services.value.serviceManager === current.serviceManager
         ).toBe(true);
         expect([...element.childNodes]).toEqual(currentNodes);
         expect(element.querySelector('[slot="retired-response"]')).toBeNull();
-        if (retired) {
-          expect(
-            Object.values(retired.instance.writeableElements).every(
-              (node) => !node.parentNode
-            )
-          ).toBe(true);
-        }
         expect(
           Object.values(current.instance.writeableElements).every(
             (node) => node.parentNode === element
@@ -558,11 +552,12 @@ describe('cds-aichat-container startup', () => {
           timeout: 5000,
         }
       );
-      // Only the phases that reached the host's callback have a retired
-      // instance to differ from.
+      // Only the phases that reached the host's callback handed out an
+      // instance before the removal. The remount adopts that chat, so it
+      // hands back the same one.
       expect(instances).toHaveLength(phase === 'mount' ? 1 : 2);
       if (instances.length === 2) {
-        expect(instances[1] === instances[0]).toBe(false);
+        expect(instances[1] === instances[0]).toBe(true);
       }
     }
   );
@@ -606,7 +601,8 @@ describe('cds-aichat-container startup', () => {
       await waitFor(() =>
         expect(element.onAfterRender).toHaveBeenCalledTimes(1)
       );
-      expect(test.last().instance).not.toBe(retired.instance);
+      // The remount adopts the chat, and with it the instance.
+      expect(test.last().instance).toBe(retired.instance);
       expect(test.last().initialViewReady).toBe(true);
       expect(element.onAfterRender).toHaveBeenCalledWith(test.last().instance);
       expect(element.onBeforeRender).toHaveBeenCalledTimes(2);

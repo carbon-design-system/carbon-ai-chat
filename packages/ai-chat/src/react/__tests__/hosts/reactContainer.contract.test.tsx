@@ -1139,10 +1139,11 @@ describe.each(REACT_HOSTS)(
       expect(byRole('button', 'Moved 1')).not.toBeNull();
     });
 
-    // What a fresh mount does (callbacks, chat:ready, empty messages) is in
+    // What an adopting mount does (callbacks, chat:ready, kept messages) is in
     // src/chat/__tests__/lifecycle/remount.contract.test.ts; this pins only
-    // that a new key gives a new instance.
-    it('starts a new chat, with a new instance, for a new key', async () => {
+    // that a new key keeps the chat's instance, while the host's own React
+    // content mounts again.
+    it('keeps the chat, with its instance, for a new key', async () => {
       const { onBeforeRender, onAfterRender } = kit();
       const chat = (key: string) => (
         <Host
@@ -1161,7 +1162,7 @@ describe.each(REACT_HOSTS)(
 
       await tree.rerender(chat('two'));
       await calledTimes(onAfterRender, 2);
-      expect(instanceFrom(onBeforeRender, 1)).not.toBe(first);
+      expect(instanceFrom(onBeforeRender, 1)).toBe(first);
       expect(byRole('button', 'Keyed 0')).not.toBeNull();
       expect(allByRole('button', 'Keyed 1')).toHaveLength(0);
     });

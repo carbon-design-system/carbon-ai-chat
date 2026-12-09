@@ -80,18 +80,22 @@ export interface ChatReadyCounter {
 
 /**
  * Subscribes to `chat:ready` in `onBeforeRender`, before the chat can fire
- * it, and counts each event.
+ * it, and counts each event. A remount hands back the same instance, whose
+ * listeners last as long as the chat, so it removes its handler before it
+ * adds it again.
  */
 export function countChatReady(): ChatReadyCounter {
   let count = 0;
+  const listener = {
+    type: BusEventType.CHAT_READY,
+    handler: () => {
+      count += 1;
+    },
+  };
   return {
     onBeforeRender: (instance) => {
-      instance.on({
-        type: BusEventType.CHAT_READY,
-        handler: () => {
-          count += 1;
-        },
-      });
+      instance.off(listener);
+      instance.on(listener);
     },
     count: () => count,
   };
