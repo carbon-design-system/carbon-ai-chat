@@ -286,3 +286,114 @@ describe('user-defined responses received between reusable mounts', () => {
     }
   });
 });
+
+// @covers config.lifecycle.reuseInstance config.lifecycle.releaseGraceMs
+// @covers event.userDefinedResponse instance.on instance.messaging.addMessage
+describe('a mount removed while it fires the responses its chat missed', () => {
+  contractSetup();
+
+  interface Fired {
+    id: string;
+    slot: string | undefined;
+    phase: string;
+  }
+
+  /**
+   * Releases a chat, adds two user-defined responses while no mount holds it,
+   * and mounts it again with the first response's handler held, so the mount
+   * is part way through firing them again. One handler, added through the
+   * chat's instance, records each event with the phase the test is in.
+   */
+  async function heldPartWay(namespace: string) {
+    const properties = {
+      namespace,
+      openChatByDefault: true,
+      messaging: { skipWelcome: true },
+      lifecycle: { reuseInstance: true, releaseGraceMs: 2000 },
+    };
+    const first = await contractElement('cds-aichat-container', {
+      properties,
+    });
+    const hold = deferred();
+    const started = deferred();
+    const fired: Fired[] = [];
+    const state = { phase: 'first' };
+    first.instance.on({
+      type: BusEventType.USER_DEFINED_RESPONSE,
+      handler: async (event: BusEventUserDefinedResponse) => {
+        const id = event.data.fullMessage.id;
+        fired.push({ id, slot: event.data.slot, phase: state.phase });
+        if (id === 'missed-1' && event.data.slot && state.phase === 'held') {
+          started.resolve();
+          await hold.promise;
+        }
+      },
+    });
+    await act(async () => first.remove());
+    await pause();
+    state.phase = 'away';
+    await act(() =>
+      first.instance.messaging.addMessage(
+        responseOf('missed-1', [userDefinedItem('missed-1-item', { n: 1 })])
+      )
+    );
+    await act(() =>
+      first.instance.messaging.addMessage(
+        responseOf('missed-2', [userDefinedItem('missed-2-item', { n: 2 })])
+      )
+    );
+    state.phase = 'held';
+    const second = await contractElement('cds-aichat-container', {
+      properties,
+    });
+    await started.promise;
+    await act(async () => second.remove());
+    await pause();
+    const mountAgain = () =>
+      contractElement('cds-aichat-container', { properties });
+    return { fired, hold, state, mountAgain };
+  }
+
+  const slotted = (fired: Fired[], phase: string) =>
+    fired
+      .filter((event) => event.phase === phase && event.slot)
+      .map(({ id }) => id);
+
+  it('leaves the rest for the mount that adopts the chat next', async () => {
+    const { fired, hold, state, mountAgain } = await heldPartWay(
+      'contract-slotless-refire-adopted'
+    );
+    // Events that fire while no mount holds the chat carry no slot.
+    expect(fired.filter(({ phase }) => phase === 'away')).toEqual([
+      { id: 'missed-1', slot: undefined, phase: 'away' },
+      { id: 'missed-2', slot: undefined, phase: 'away' },
+    ]);
+
+    state.phase = 'adopted';
+    const third = await mountAgain();
+    await act(async () => hold.resolve());
+    await waitFor(() =>
+      expect(slotted(fired, 'adopted')).toEqual(['missed-1', 'missed-2'])
+    );
+    await pause();
+    expect(slotted(fired, 'adopted')).toEqual(['missed-1', 'missed-2']);
+    third.remove();
+  });
+
+  it('fires nothing more while no mount holds the chat', async () => {
+    const { fired, hold, state, mountAgain } = await heldPartWay(
+      'contract-slotless-refire-released'
+    );
+    state.phase = 'released';
+    await act(async () => hold.resolve());
+    await pause();
+    expect(fired.filter(({ phase }) => phase === 'released')).toEqual([]);
+
+    state.phase = 'adopted';
+    const third = await mountAgain();
+    await waitFor(() =>
+      expect(slotted(fired, 'adopted')).toEqual(['missed-2'])
+    );
+    third.remove();
+  });
+});

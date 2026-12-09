@@ -30,6 +30,7 @@ const KINDS = [
 const CHANGE_LABELS = {
   removed: 'Removed',
   renamed: 'Renamed',
+  deprecated: 'Deprecated',
   reshaped: 'Reshaped',
   behavior: 'Behavior',
 };
@@ -120,11 +121,14 @@ function elementProblem(item) {
   return isCodeSpanText(item.element) ? null : 'must be a tag name.';
 }
 
+/** Changes that point the host at a new name, so they need a replacement. */
+const NEEDS_REPLACEMENT = ['renamed', 'deprecated'];
+
 /** Where an item's `replacement` is wrong, or null. */
 function replacementProblem(item) {
   if (item.replacement === undefined) {
-    return item.change === 'renamed'
-      ? 'is required when change is renamed.'
+    return NEEDS_REPLACEMENT.includes(item.change)
+      ? `is required when change is ${item.change}.`
       : null;
   }
   return isListOf(item.replacement, isReplacement)

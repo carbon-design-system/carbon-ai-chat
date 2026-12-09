@@ -20,7 +20,7 @@ import {
   getLastAssistantResponseWithContext,
   THREAD_ID_MAIN,
 } from '../../utils/messageUtils.js';
-import { OutgoingMessageService } from './outbound/OutgoingMessageService.js';
+import { outgoingMessageService } from './outbound/OutgoingMessageService.js';
 import { OutboundMessageCoordinator } from './OutboundMessageCoordinator.js';
 import type { ServiceManager } from '../ServiceManager.js';
 import type { PendingMessageRequest } from './pendingRequestTypes.js';
@@ -38,7 +38,7 @@ import { CancellationReason } from '../../../types/config/MessagingConfig.js';
 const MS_MAX_SILENT_LOADING = 4000;
 
 class SendWorkflow {
-  private outgoing = new OutgoingMessageService();
+  private outgoing = outgoingMessageService;
   private outboundCoordinator: OutboundMessageCoordinator;
 
   constructor(private serviceManager: ServiceManager) {
@@ -481,7 +481,7 @@ class SendWorkflow {
     );
     this.serviceManager.messageCoordinator.runQueueIfReady();
 
-    // Return the promise that is either successfully resolve or rejected in this.processSuccess or this.processError.
+    // Return the promise that the core success or error workflow resolves or rejects.
     return sendMessagePromise;
   }
 }

@@ -24,8 +24,8 @@ Load only what you need:
 - Changing hooks or view-owned logic in `utils/` or `services/` → [hook guide](src/chat/hooks/AGENTS.md).
 - Adding config fields or host properties or attributes, or editing CEM metadata → [manifest guide](references/manifests.md).
 - Adding, moving, or fixing a test, or deciding whether it belongs in the demo → [test guide](references/tests.md).
-- Changing host-visible behavior → [contract tests](references/tests.md#contract-tests-pin-host-behavior): add proof in the same commit; follow the stop rule.
-- Adding, changing, or removing a contract test, or reading the `measure` contract row → [manifest workflow](references/contract-manifest.md).
+- Changing host-visible behavior → [contract tests](references/contract-tests.md): add proof in the same commit; follow the stop rule.
+- Reading the `measure` contract row, or proving which contract test covers a new runtime branch → [coverage workflow](references/contract-coverage.md).
 - Shipping UI (WCAG 2.1 AA, live regions, announcer helpers, and when to use `assertive`) → [access guide](../../references/accessibility.md).
 - Adding code to `src/sdk/`, or deciding whether it's public → [SDK guide](src/sdk/AGENTS.md).
 - Touching the store → [store guide](src/sdk/store/AGENTS.md).
@@ -35,7 +35,7 @@ Load only what you need:
 
 ## Where things live
 
-- [src/sdk/](src/sdk/) — the headless engine: everything a chat needs to run without a view. `createChatSDK` starts a chat with no view, DOM, or storage, and returns a handle with `release()` and `destroy()`. `registry.ts` keeps one chat per namespace: a released chat waits a grace window, and a create on its namespace inside the window gets it back ([ADR-0003](../../docs/adr/0003-chat-survives-remount.md)). The SDK entry always goes through it; the prebuilt chat does only with `lifecycle.reuseInstance` on, and then gives each mount its own `ChatInstance`. A chat with a view and one without never adopt each other. Internal in 1.x: `index.ts` is its future public entry, and no package entry point exports it.
+- [src/sdk/](src/sdk/) — the headless engine: everything a chat needs to run without a view. `createChatSDK` starts a chat with no view, DOM, or storage, and returns a handle with `release()` and `destroy()`. `registry.ts` keeps one chat per namespace: a released chat waits a grace window, and a create on its namespace inside the window gets it back ([ADR-0003](../../docs/adr/0003-chat-survives-remount.md)). The SDK entry always goes through it; the prebuilt chat does only with `lifecycle.reuseInstance` on, and then hands every mount of a chat the same `ChatInstance`, whose listeners last as long as the chat. A chat with a view and one without never adopt each other. Internal in 1.x: `index.ts` is its future public entry, and no package entry point exports it.
   - `store/` — Redux-style store, plus the seams the prebuilt chat uses to attach its view partition to it.
   - `services/`: chat services wired through `ServiceManager.ts` and `loadServices.ts`. `ChatInstanceService.ts` holds the instance API. Add its new public methods to [`ChatInstance`](src/types/instance/ChatInstance.ts) too.
   - `services/messaging/`: `MessageCoordinator` and its private workflows, pure `inbound/`, `outbound/`, and `state/` helpers, and the presentation port. The human-agent service lives in `services/haa/`.
