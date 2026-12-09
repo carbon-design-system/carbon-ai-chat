@@ -2,7 +2,7 @@
 status: proposed
 date: 2026-12-07
 feedback-by: 2026-12-18
-discussion:
+discussion: https://github.com/carbon-design-system/carbon-ai-chat/discussions/3259
 epic: https://github.com/carbon-design-system/carbon-ai-chat/issues/3215
 supersedes: 0002
 superseded-by:
