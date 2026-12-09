@@ -250,9 +250,7 @@ function deskFilesOf(uploads: readonly PendingUpload[]): FileUpload[] {
 }
 
 /** The assistant's uploads, in the input's shape. */
-function assistantUploadsOf(
-  uploads: readonly PendingUpload[]
-): FileUpload[] {
+function assistantUploadsOf(uploads: readonly PendingUpload[]): FileUpload[] {
   return uploads.map((upload) => ({
     id: upload.id,
     file: upload.file,
