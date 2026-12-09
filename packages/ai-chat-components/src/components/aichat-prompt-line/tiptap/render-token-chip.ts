@@ -18,6 +18,7 @@
 
 import { setVarsForSelector } from '../../../globals/utils/dynamic-css-var-sheet.js';
 import { renderInLightDom } from './render-in-light-dom.js';
+import { errorOnce } from '../../../globals/internal/console.js';
 import type { SuggestionItem, TriggerSuggestionConfig } from './types.js';
 
 let tokenStyleRulesInstalled = false;
@@ -123,7 +124,9 @@ export function renderTokenChip(args: RenderTokenChipArgs): HTMLElement {
   try {
     result = renderer(item);
   } catch (error) {
-    console.error(
+    errorOnce(
+      renderer,
+      'render',
       'Error in renderCustomToken, falling back to default chip:',
       error
     );

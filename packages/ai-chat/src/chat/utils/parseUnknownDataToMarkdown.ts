@@ -7,6 +7,11 @@
  *  @license
  */
 
+import { errorOnce } from '../../sdk/utils/miscUtils';
+
+/** The owner of once-only errors for values that aren't objects. */
+const PRIMITIVE_OWNER = {};
+
 /**
  * Attempts to parse the given value into a markdown string. If the value is an object or a JSON string,
  * it is pretty printed as a code block. Otherwise, string content is returned as-is and other primitives are
@@ -36,7 +41,9 @@ function parseUnknownDataToMarkdown(data: unknown): string | undefined {
 
     return String(data);
   } catch (error) {
-    console.error('Cannot parse step content', error);
+    const owner =
+      typeof data === 'object' && data !== null ? data : PRIMITIVE_OWNER;
+    errorOnce(owner, 'stringify', 'Cannot parse step content', error);
     return undefined;
   }
 }

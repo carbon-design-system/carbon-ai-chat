@@ -18,6 +18,7 @@
  */
 
 import { BaseProvider, ProviderConfig } from './base-provider.js';
+import { consoleWarn } from '../../../globals/internal/console.js';
 
 /**
  * Provider for native HTML5 audio files
@@ -110,13 +111,13 @@ export class NativeAudioProvider extends BaseProvider {
     this.audioElement.src = url;
     this.audioElement.load();
 
-    // Auto-play if configured
+    // Auto-play if configured. A browser that blocks auto-play rejects, which
+    // is its policy, not an error, so the rejection is ignored.
     if (this.config.playing) {
       try {
         await this.audioElement.play();
-      } catch (error) {
-        // Auto-play might be blocked by browser
-        console.warn('[NativeAudioProvider] Auto-play was prevented:', error);
+      } catch {
+        // Blocked by the browser.
       }
     }
   }
@@ -127,7 +128,7 @@ export class NativeAudioProvider extends BaseProvider {
   play(): void {
     if (this.audioElement) {
       this.audioElement.play().catch((error) => {
-        console.warn('Play was prevented:', error);
+        consoleWarn('Play was prevented:', error);
       });
     }
   }

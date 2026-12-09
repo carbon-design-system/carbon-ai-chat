@@ -6,7 +6,7 @@
  */
 
 import assert from 'node:assert/strict';
-import { copyFile, readFile, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const helperSpecifier = '@carbon/ai-chat-components/es/globals/register.js';
@@ -110,12 +110,19 @@ await build({
     await runNpm(['run', 'build:registration', '--', mode]);
   }
   const dist = join(consumer, 'dist');
+  const globals = join(
+    consumer,
+    'node_modules/@carbon/ai-chat-components/es/globals'
+  );
   await copyFile(
-    join(
-      consumer,
-      'node_modules/@carbon/ai-chat-components/es/globals/register.js'
-    ),
+    join(globals, 'register.js'),
     join(dist, 'registration-raw-helper.js')
+  );
+  // The helper imports its console check by relative path; copy it alongside.
+  await mkdir(join(dist, 'internal'), { recursive: true });
+  await copyFile(
+    join(globals, 'internal/console.js'),
+    join(dist, 'internal/console.js')
   );
   await writeFile(
     join(dist, 'registration-raw.js'),

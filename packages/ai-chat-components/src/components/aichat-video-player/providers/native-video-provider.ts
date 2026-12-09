@@ -18,6 +18,7 @@
  */
 
 import { BaseProvider, ProviderConfig } from './base-provider.js';
+import { consoleWarn } from '../../../globals/internal/console.js';
 
 /**
  * Provider for native HTML5 video files
@@ -121,9 +122,9 @@ export class NativeVideoProvider extends BaseProvider {
     if (this.config.playing) {
       try {
         await this.videoElement.play();
-      } catch (error) {
-        // Auto-play might be blocked by browser
-        console.warn('Auto-play was prevented:', error);
+      } catch {
+        // A browser that blocks auto-play rejects, which is its policy, not an
+        // error, so the rejection is ignored.
       }
     }
   }
@@ -134,7 +135,7 @@ export class NativeVideoProvider extends BaseProvider {
   play(): void {
     if (this.videoElement) {
       this.videoElement.play().catch((error) => {
-        console.warn('Play was prevented:', error);
+        consoleWarn('Play was prevented:', error);
       });
     }
   }
