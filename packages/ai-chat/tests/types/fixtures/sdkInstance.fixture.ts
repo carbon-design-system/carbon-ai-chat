@@ -18,18 +18,21 @@ import {
   ViewType,
   type BusEventReceive,
   type ChatInstance,
-  type ChatSDKEventType,
-  type ChatSDKHandlers,
-  type ChatSDKInstance,
-  type ChatSDKInstanceMessaging,
-  type ChatSDKState,
-  type ChatSDKStateAccess,
+  type ChatState,
+  type ChatStateAccess,
   type EventBusHandler,
   type MessageResponse,
   type PublicChatState,
   type StreamChunk,
   type TypeAndHandler,
 } from '../../../src/serverEntry';
+// The SDK base types stay out of the package entries in 1.x, so they come from their modules.
+import type { ChatSDKInstanceMessaging } from '../../../src/types/config/ChatSDKInstanceMessaging';
+import type {
+  ChatSDKEventType,
+  ChatSDKHandlers,
+  ChatSDKInstance,
+} from '../../../src/types/instance/ChatSDKInstance';
 
 declare const sdk: ChatSDKInstance;
 declare const chat: ChatInstance;
@@ -216,7 +219,7 @@ chat.messaging.upsertMessage(
 );
 
 // SDK state is the conversation alone.
-export const sdkStateFields: Record<keyof ChatSDKState, true> = {
+export const sdkStateFields: Record<keyof ChatState, true> = {
   messages: true,
   messageItems: true,
   status: true,
@@ -227,7 +230,7 @@ export const sdkStateFields: Record<keyof ChatSDKState, true> = {
   humanAgent: true,
   activeResponseId: true,
 };
-export const sdkState: ChatSDKState = sdk.state.get();
+export const sdkState: ChatState = sdk.state.get();
 // @ts-expect-error View state is not part of the SDK state.
 export const sdkViewState = sdk.state.get().viewState;
 export const unsubscribe: () => void = sdk.state.select(
@@ -237,9 +240,8 @@ export const unsubscribe: () => void = sdk.state.select(
 
 // The prebuilt chat reads the wider state through the same primitive.
 export const prebuiltState: PublicChatState = chat.state.get();
-export const prebuiltStateAsSdk: ChatSDKState = chat.state.get();
-export const prebuiltStateAccess: ChatSDKStateAccess<PublicChatState> =
-  chat.state;
+export const prebuiltStateAsSdk: ChatState = chat.state.get();
+export const prebuiltStateAccess: ChatStateAccess<PublicChatState> = chat.state;
 export const isMainWindowOpen = chat.state.get().viewState.mainWindow;
 chat.state.select(
   (state) => state.input.rawValue,
