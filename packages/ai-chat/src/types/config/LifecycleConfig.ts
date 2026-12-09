@@ -10,24 +10,28 @@
 import type { ChatSDKLifecycleConfig } from './ChatSDKLifecycleConfig';
 
 /**
- * How long the chat's conversation outlives the element that shows it. It extends
- * {@link ChatSDKLifecycleConfig} with `onUnmount`, which chooses whether removing the chat keeps
- * its conversation or ends it.
+ * How long the chat's conversation outlives the element that shows it. Besides
+ * {@link LifecycleConfig.releaseGraceMs}, it has `onUnmount`, which chooses whether removing the
+ * chat keeps its conversation or ends it.
  *
  * Removing the chat from the page releases it rather than shutting it down. It keeps running for
- * {@link ChatSDKLifecycleConfig.releaseGraceMs}, and a chat mounted on the same namespace inside
- * that window picks up the running conversation, with its transcript and any live human agent
- * conversation. Nothing tells your code which one it got. To seed a welcome message once, check
- * `instance.state.get().messages.length` rather than counting mounts.
+ * {@link LifecycleConfig.releaseGraceMs}, and a chat mounted on the same namespace inside that
+ * window picks up the running conversation, with its transcript and any live human agent
+ * conversation.
  *
  * The namespace identifies the chat: two chats on screen with the same namespace, or both with
  * none, are an error. The second one doesn't render, and reports the error through `onError` and
  * the console. Give each chat its own namespace.
  *
- * Each mount gets its own {@link ChatInstance}. After a remount, calls on the old mount's instance
- * still reach the running chat, but the event handlers and state listeners added through it stop.
- * Add them again in `onBeforeRender`, which runs for every mount. Once the chat shuts down, every
- * instance it handed out rejects its promise calls and logs a console error for the rest.
+ * Every mount of a running chat gets the same {@link ChatInstance}. Don't use that to tell a new
+ * chat from a running one: nothing tells your code which one it got. To seed a welcome message
+ * once, check `instance.state.get().messages.length` rather than counting mounts.
+ *
+ * Event handlers and state listeners added through the instance last as long as the chat: through
+ * a remount, until you remove them, the grace window runs out, or the chat is destroyed. Because
+ * `onBeforeRender` runs for every mount, add each listener once and remove it in your cleanup.
+ * Once the chat shuts down, its instance rejects its promise calls and logs a console error for
+ * the rest.
  *
  * A web component takes it through its `lifecycle` property, or as a JSON `lifecycle` attribute.
  *

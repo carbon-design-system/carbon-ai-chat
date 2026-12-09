@@ -68,8 +68,7 @@ interface ChatSDKBootOptions {
   /**
    * Applies this create's config to a chat it adopts. Defaults
    * to replacing the conversation's config, as `updateConfig` does. The
-   * prebuilt chat applies its view's half too, and gives the new mount its
-   * own instance.
+   * prebuilt chat applies its view's half too.
    */
   adopt?: (serviceManager: ServiceManager) => Promise<void>;
 }

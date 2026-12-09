@@ -97,8 +97,6 @@ interface MountState {
   released: AbortController;
   /** Whether removing this mount destroys the chat instead of releasing it. */
   destroysOnUnmount?: () => boolean;
-  /** Removes the handlers the host added through this mount's instance. */
-  dropSubscriptions?: (instance: ChatInstance) => void;
   /** The view attached to the chat: view state, extension hosts, listeners. */
   view?: MountView;
   instance?: ChatInstance;
@@ -400,8 +398,8 @@ class ChatContainer extends FlattenedConfigElement {
   /**
    * Retires the current mount: no more rendering or callbacks from it, and
    * nothing it collected survives. Then its chat waits a grace window for the
-   * next mount to adopt it, or, with `lifecycle.onUnmount: 'destroy'`, ends
-   * for good.
+   * next mount to adopt it, keeping the listeners the host added through its
+   * instance, or, with `lifecycle.onUnmount: 'destroy'`, ends for good.
    */
   private releaseMount() {
     const state = this.current;
@@ -431,9 +429,8 @@ class ChatContainer extends FlattenedConfigElement {
           // chat drops them as it shuts down.
           state.handle.destroy();
         } else {
-          // The chat keeps running for the next mount; the host's handlers
-          // from this one stop, as they do when the chat shuts down.
-          state.dropSubscriptions?.(state.instance);
+          // The chat keeps running, with the host's handlers, for the next
+          // mount.
           state.handle?.release();
         }
       }
@@ -572,8 +569,7 @@ class ChatContainer extends FlattenedConfigElement {
       if (!isCurrent()) {
         return;
       }
-      const { mergePublicConfig, performInitialViewChange, dropSubscriptions } =
-        chatBoot;
+      const { mergePublicConfig, performInitialViewChange } = chatBoot;
       const config = this.resolvedConfig;
       const publicConfig = mergePublicConfig(config);
       const booted = await bootMountChat(
@@ -600,7 +596,6 @@ class ChatContainer extends FlattenedConfigElement {
       state.serviceManager = serviceManager;
       state.handle = handle;
       state.destroysOnUnmount = destroysOnUnmount;
-      state.dropSubscriptions = dropSubscriptions;
 
       state.bootConfig = config;
       state.appliedConfig = createAppliedConfig(publicConfig, config);

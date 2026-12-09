@@ -8,7 +8,7 @@
 
 - Kind: Interface
 - Category: Config
-- Reference: https://chat.carbondesignsystem.com/version/v1.26.0-rc.0/docs/interfaces/Type_reference.PersistedStateConfig.html
+- Reference: https://chat.carbondesignsystem.com/version/v1.26.0/docs/interfaces/Type_reference.PersistedStateConfig.html
 
 Hands session-state persistence to the host page, set on PublicConfig.persistedState. By
 default Carbon AI Chat stores session state in the browser's `sessionStorage`; providing either
@@ -42,7 +42,7 @@ but still reports changes to PersistedStateConfig.onStateChange.
 In 1.x, passing any `initialState` counts as a restored session, so
 PublicConfig.openChatByDefault doesn't open the window.
 
-[Reference](https://chat.carbondesignsystem.com/version/v1.26.0-rc.0/docs/interfaces/Type_reference.PersistedStateConfig.html#initialstate)
+[Reference](https://chat.carbondesignsystem.com/version/v1.26.0/docs/interfaces/Type_reference.PersistedStateConfig.html#initialstate)
 
 ### onStateChange
 
@@ -53,7 +53,7 @@ Called whenever the persistable session state changes, so the host can store it 
 argument is the complete PersistableState; persist it verbatim so it can later seed
 PersistedStateConfig.initialState.
 
-[Reference](https://chat.carbondesignsystem.com/version/v1.26.0-rc.0/docs/interfaces/Type_reference.PersistedStateConfig.html#onstatechange)
+[Reference](https://chat.carbondesignsystem.com/version/v1.26.0/docs/interfaces/Type_reference.PersistedStateConfig.html#onstatechange)
 
 ## Related
 

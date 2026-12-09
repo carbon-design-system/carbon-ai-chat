@@ -180,6 +180,11 @@ export class DemoBody extends LitElement {
   private configManager: ConfigManager;
   private reactAppManager: ReactAppManager;
   private chatInstance: ChatInstance | null = null;
+  /**
+   * Counts mounts. A running chat hands every mount the same instance,
+   * so this tells the instance switcher a mount happened.
+   */
+  private chatMount = 0;
 
   constructor() {
     super();
@@ -229,6 +234,7 @@ export class DemoBody extends LitElement {
    */
   private _setChatInstance(instance: ChatInstance | null) {
     this.chatInstance = instance;
+    this.chatMount += 1;
 
     if (instance) {
       window.chatInstance = instance;
@@ -750,7 +756,10 @@ export class DemoBody extends LitElement {
                     this.chatInstance
                       ? html`<cds-accordion-item title="Chat instance methods">
                           <demo-chat-instance-switcher
-                            .chatInstance=${this.chatInstance}></demo-chat-instance-switcher>
+                            .chatInstance=${this.chatInstance}
+                            .chatMount=${
+                              this.chatMount
+                            }></demo-chat-instance-switcher>
                         </cds-accordion-item>`
                       : null
                   }
