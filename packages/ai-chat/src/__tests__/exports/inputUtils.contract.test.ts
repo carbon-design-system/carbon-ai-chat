@@ -76,9 +76,8 @@ describe.each(ENTRIES)('%s plain-text projection', (_, utils) => {
       paragraph(text('line'), { type: 'hardBreak' }, text('break')),
       paragraph()
     );
-    // MAIN-NOTES M70/M71 (2.0.0): the public projection uses one newline for each break.
     expect(utils.getRawText(content)).toBe(
-      'hi @alice and /summarize\nline\nbreak\n'
+      'hi @alice and /summarize\n\nline\nbreak\n\n'
     );
   });
 
@@ -95,24 +94,26 @@ describe.each(ENTRIES)('%s plain-text projection', (_, utils) => {
     expect(utils.getRawText(doc(paragraph(empty)))).toBe('Bob');
   });
 
-  it('starts a paragraph for every newline', () => {
-    // MAIN-NOTES M70/M71 (2.0.0): public text conversion keeps one paragraph per line.
+  it('starts a paragraph at two newlines and a line break at one', () => {
     expect(utils.textToDoc('one\n\ntwo\nthree')).toEqual(
       doc(
         paragraph(text('one')),
-        paragraph(),
-        paragraph(text('two')),
-        paragraph(text('three'))
+        paragraph(text('two'), { type: 'hardBreak' }, text('three'))
       )
     );
   });
 
-  it.each(['', 'one line', 'a\nb', '\n\ntrailing\n'])(
-    'round-trips %j through textToDoc and getRawText',
-    (value) => {
-      expect(utils.getRawText(utils.textToDoc(value))).toBe(value);
-    }
-  );
+  it.each([
+    '',
+    'one line',
+    'a\nb',
+    'a\n\nb',
+    'a\n\n\nb',
+    '\n\ntrailing\n',
+    '\n\n\n\n',
+  ])('round-trips %j through textToDoc and getRawText', (value) => {
+    expect(utils.getRawText(utils.textToDoc(value))).toBe(value);
+  });
 });
 
 // @covers export.aiChatEntry.removeNodesByType export.serverEntry.removeNodesByType
@@ -185,8 +186,7 @@ describe.each(ENTRIES)('%s JSONContent walkers', (_, utils) => {
       }
       return node.type === 'mention' ? text(String(node.attrs?.value)) : node;
     });
-    // MAIN-NOTES M70/M71 (2.0.0): public paragraph boundaries use one newline.
-    expect(utils.getRawText(mapped)).toBe('a@aliceb\n@alice');
+    expect(utils.getRawText(mapped)).toBe('a@aliceb\n\n@alice');
     expect(utils.findNodesByType(mapped, 'command')).toEqual([]);
   });
 

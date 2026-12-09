@@ -302,6 +302,26 @@ Code that returns or passes these values still type-checks. Code that reads `rea
 
 Some undocumented implementation fields are now `private`, such as the history toolbar's `_handleNewChatButtonClick`. A subclass that used one fails its type check. Use the element's public properties and events instead.
 
+## Prompt-line text follows one rule
+
+In 1.x, `cds-aichat-prompt-line` read its draft differently in textarea mode, in rich mode, and in the `getRawText` and `textToDoc` helpers. In 2.0 all four follow one rule:
+
+- A boundary between two paragraphs is two newlines, `"\n\n"`.
+- A line break is one newline, `"\n"`.
+- A mention or command is its `SuggestionItem.value`, or its bare label when it has no value. Rich mode used to read it as the trigger plus the label.
+
+`getRawText(textToDoc(s)) === s` holds for every string, and the `rawValue` in `cds-aichat-prompt-change` and `getValue()` both equal `getRawText` of the doc.
+
+Every string you write to the element is literal text, read as `textToDoc` reads it. That covers `setContent(string)`, `insertContent(string)`, a string `content`, paste, drop, starters, and autocomplete items. Rich mode used to parse such a string as HTML, so `<b>` was bold; now it's the characters `<b>`. The editor's own `editor.commands` from `getEditor()` still parse strings as Tiptap does.
+
+```diff
+  const editor = await promptLine.ensureEditor();
+- promptLine.setContent('<p>one</p><p>two</p>');
++ promptLine.setContent('one\n\ntwo');
+```
+
+If you split `rawValue` into paragraphs, split on `"\n\n"`. If you build documents for `setContent`, build them with `textToDoc`, or pass JSON. Chat hosts get the same change through `@carbon/ai-chat`; its migration guide's Input topic covers what they see.
+
 ## Deprecations at a glance
 
 These are removed or moved in 2.0. None was deprecated in 1.x.
@@ -326,3 +346,4 @@ These are removed or moved in 2.0. None was deprecated in 1.x.
 | `ReactNode` in `LightDomPortalEventDetail.reactNode`, `RenderInLightDomArgs.content`, and the `renderCustomToken` return | `unknown`. Narrow before use | No |
 | Class component as `SuggestionItem.avatar` | A function component or a Carbon icon | No |
 | Undocumented implementation fields | `private`. Use public properties and events | No |
+| Prompt-line text: one newline per paragraph in the helpers and textarea mode, HTML strings in rich mode | Two newlines per paragraph and one per line break in both modes and both helpers. Strings are literal text. See [the text rule](#prompt-line-text-follows-one-rule) | No |

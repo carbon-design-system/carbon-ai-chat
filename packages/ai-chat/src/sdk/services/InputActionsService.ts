@@ -153,11 +153,7 @@ class InputActionsService {
     if (editor) {
       previous = editor.getJSON();
     } else {
-      let previousRaw = (selectInputState(state).rawValue ?? '') as string;
-      if (previousRaw === '\n') {
-        previousRaw = '';
-      }
-      previous = textToDoc(previousRaw);
+      previous = textToDoc(selectInputState(state).rawValue ?? '');
     }
 
     let next: JSONContent;

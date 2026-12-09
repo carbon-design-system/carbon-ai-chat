@@ -17,6 +17,7 @@
 import { expect } from '@open-wc/testing';
 import { Editor } from '@tiptap/core';
 import DocumentNode from '@tiptap/extension-document';
+import HardBreakNode from '@tiptap/extension-hard-break';
 import ParagraphNode from '@tiptap/extension-paragraph';
 import TextNode from '@tiptap/extension-text';
 
@@ -27,6 +28,7 @@ import {
 import { carbonAutocomplete } from '../tiptap/carbon-autocomplete.js';
 import { carbonCommand, carbonMention } from '../tiptap/carbon-mention.js';
 import { carbonStarterTrigger } from '../tiptap/carbon-starter-trigger.js';
+import { getRawText } from '../tiptap/json-utils.js';
 import {
   dispatchTriggerChange,
   resetTriggerChangeState,
@@ -58,62 +60,46 @@ const STARTERS: StartersConfig = {
   ],
 };
 
-interface ChainStub {
-  focus: () => ChainStub;
-  insertContentAt: (
-    range: { from: number; to: number },
-    nodes: unknown[]
-  ) => ChainStub;
-  run: () => void;
-}
+let releaseEditors: (() => void)[] = [];
 
-interface EditorStub {
-  insertContent: (text: string) => void;
-  insertContentAt: ChainStub['insertContentAt'];
-  selectionFrom: number;
-  rawValue: string;
-}
+afterEach(() => {
+  releaseEditors.forEach((release) => release());
+  releaseEditors = [];
+});
 
-function makeEditorStub(): { editor: EditorStub; promptLine: any } {
-  const editor: EditorStub = {
-    selectionFrom: 0,
-    rawValue: '',
-    insertContent(text: string) {
-      this.rawValue += text;
-    },
-    insertContentAt(range, nodes) {
-      // Approximate: append text contributions so we can assert routing.
-      for (const node of nodes as any[]) {
-        if (node.type === 'text') {
-          this.rawValue += node.text ?? '';
-        } else {
-          this.rawValue += node.attrs?.value ?? node.attrs?.label ?? '';
-        }
-      }
-      return chain;
-    },
-  };
-  const chain: ChainStub = {
-    focus: () => chain,
-    insertContentAt: (range, nodes) => editor.insertContentAt(range, nodes),
-    run: () => {},
-  };
-  const editorWrapper = {
-    commands: {
-      insertContent: (t: string) => editor.insertContent(t),
-    },
-    chain: () => chain,
-    state: {
-      get selection() {
-        return { from: editor.selectionFrom };
+/**
+ * A real editor with the mention node, so a selection runs the transaction it
+ * would in the prompt line. `editor.rawValue` reads the doc as `getRawText`.
+ */
+function makeEditorStub(): {
+  editor: { readonly rawValue: string };
+  promptLine: any;
+} {
+  const mount = document.createElement('div');
+  document.body.appendChild(mount);
+  const real = new Editor({
+    element: mount,
+    extensions: [
+      DocumentNode,
+      ParagraphNode,
+      TextNode,
+      HardBreakNode,
+      carbonMention({ trigger: '@', items: USERS }),
+    ],
+    content: '',
+  });
+  releaseEditors.push(() => {
+    real.destroy();
+    mount.remove();
+  });
+  return {
+    editor: {
+      get rawValue() {
+        return getRawText(real.getJSON());
       },
     },
-    getJSON: () => ({ type: 'doc', content: [] }),
+    promptLine: { getEditor: () => real },
   };
-  const promptLine = {
-    getEditor: () => editorWrapper,
-  };
-  return { editor, promptLine };
 }
 
 function flush(): Promise<void> {
@@ -366,7 +352,7 @@ describe('AutocompleteController', () => {
     expect(last[0].label).to.equal('fast-second');
   });
 
-  it('select() routes a mention through editor.chain().insertContentAt(...)', async () => {
+  it('select() inserts a mention that reads as its value, then a space', async () => {
     const { editor, promptLine } = makeEditorStub();
     const controller = new AutocompleteController({
       mention: { trigger: '@', items: USERS },
@@ -376,14 +362,14 @@ describe('AutocompleteController', () => {
     controller.handleTriggerChange({
       type: 'mention',
       query: '',
-      triggerOffset: 0,
+      triggerOffset: 1,
     });
     await flush();
     controller.select(USERS[0]);
-    expect(editor.rawValue).to.contain('@alice');
+    expect(editor.rawValue).to.equal('@alice ');
   });
 
-  it('select() routes a starter through editor.commands.insertContent and fires onStarterSelected', async () => {
+  it('select() inserts a starter and fires onStarterSelected with the text', async () => {
     const { editor, promptLine } = makeEditorStub();
     let starterText: string | null = null;
     const controller = new AutocompleteController({
@@ -403,10 +389,44 @@ describe('AutocompleteController', () => {
     await flush();
     controller.select(STARTERS.items[0]);
     expect(editor.rawValue).to.equal('Say hello');
-    // onStarterSelected receives the editor's rawValue projection — our
-    // stub's `projectRawValue` will read an empty doc, so we only verify
-    // the callback fired.
-    expect(starterText).to.not.equal(null);
+    expect(starterText).to.equal('Say hello');
+  });
+
+  it('select() inserts a starter value literally, with a line break for a newline', async () => {
+    const { editor, promptLine } = makeEditorStub();
+    const controller = new AutocompleteController({
+      starters: {
+        items: [{ id: 'multi', label: 'Two lines', value: '<b>one</b>\ntwo' }],
+        disableDirectSend: true,
+      },
+      onChange: () => {},
+    });
+    controller.setPromptLine(promptLine);
+    controller.handleTriggerChange({
+      type: 'starter',
+      query: '',
+      triggerOffset: 0,
+    });
+    await flush();
+    controller.select({
+      id: 'multi',
+      label: 'Two lines',
+      value: '<b>one</b>\ntwo',
+    });
+    expect(promptLine.getEditor().getJSON()).to.deep.equal({
+      type: 'doc',
+      content: [
+        {
+          type: 'paragraph',
+          content: [
+            { type: 'text', text: '<b>one</b>' },
+            { type: 'hardBreak' },
+            { type: 'text', text: 'two' },
+          ],
+        },
+      ],
+    });
+    expect(editor.rawValue).to.equal('<b>one</b>\ntwo');
   });
 
   it('isSendDisabled=true suppresses onStarterSelected', async () => {
@@ -1395,7 +1415,7 @@ describe('AutocompleteController', () => {
       controller.handleTriggerChange({
         type: 'autocomplete',
         query: 'al',
-        triggerOffset: 0,
+        triggerOffset: 1,
       });
       await flush();
       controller.select(USERS[0]);
@@ -1403,6 +1423,28 @@ describe('AutocompleteController', () => {
       // chip node — the range arithmetic @tiptap/suggestion used to supply.
       expect(selected).to.equal(USERS[0]);
       expect(editor.rawValue).to.equal('@alice');
+    });
+
+    it('inserts an autocomplete value with a newline as a line break', async () => {
+      const { editor, promptLine } = makeEditorStub();
+      const item = { id: 'two', label: 'Two lines', value: 'one\ntwo' };
+      const controller = new AutocompleteController({
+        autocomplete: { items: [item] },
+        onChange: () => {},
+      });
+      controller.setPromptLine(promptLine);
+      controller.handleTriggerChange({
+        type: 'autocomplete',
+        query: 'on',
+        triggerOffset: 1,
+      });
+      await flush();
+      controller.select(item);
+      const [paragraph] = promptLine.getEditor().getJSON().content;
+      expect(
+        paragraph.content.map((node: { type: string }) => node.type)
+      ).to.deep.equal(['text', 'hardBreak', 'text']);
+      expect(editor.rawValue).to.equal('one\ntwo');
     });
 
     it('fires the autocomplete config onSelect for an item reported as sent', async () => {

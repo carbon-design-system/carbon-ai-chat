@@ -156,10 +156,10 @@ describe('public runtime config consumers', () => {
       expect(current.isFocused).toBe(true);
       await waitFor(() => expect(byRole('option', 'Alice')).not.toBeNull());
       await click(byRole('option', 'Alice'));
-      expect(mount.instance.state.get().input.rawValue).toContain(
-        'Draft @Alice'
+      // The mention reads as its value, then the space the picker adds.
+      expect(mount.instance.state.get().input.rawValue).toBe(
+        'Draft @alice  end'
       );
-      expect(mount.instance.state.get().input.rawValue).toContain('end');
       await click(byRole('button', 'Draft actions'));
       await waitFor(() =>
         expect(isDisabled(byRole('menuitem', 'Review draft'))).toBe(true)

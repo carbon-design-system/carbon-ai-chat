@@ -121,7 +121,8 @@ describe('input.mention', () => {
       label: 'Alice',
       value: '@alice',
     });
-    expect(instance.state.get().input.rawValue).toBe('@Alice ');
+    // A token reads as its value.
+    expect(instance.state.get().input.rawValue).toBe('@alice ');
     // Choosing a mention never sends.
     expect(backend.requests).toHaveLength(0);
   });
@@ -185,7 +186,8 @@ describe('input.command', () => {
       id: 'sum',
       label: 'Summarize',
     });
-    expect(input.rawValue).toBe('/Summarize ');
+    // An item with no value reads as its bare label, without the trigger.
+    expect(input.rawValue).toBe('Summarize ');
   });
 
   it('calls onRemove when the command is deleted', async () => {

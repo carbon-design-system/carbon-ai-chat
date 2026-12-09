@@ -98,28 +98,98 @@ const BREAKS_DOC: JSONContent = {
   content: [...LINE_BREAK_DOC.content, textDoc('three').content[0]],
 };
 
-const PARAGRAPHS_DOC: JSONContent = {
-  type: 'doc',
-  content: [textDoc('one').content[0], textDoc('two').content[0]],
-};
-
 const LITERAL_TEXT = '\n<tag>\n\nlast\n';
 const LITERAL_DOC: JSONContent = {
   type: 'doc',
   content: [
     {
       type: 'paragraph',
+      content: [{ type: 'hardBreak' }, { type: 'text', text: '<tag>' }],
+    },
+    {
+      type: 'paragraph',
+      content: [{ type: 'text', text: 'last' }, { type: 'hardBreak' }],
+    },
+  ],
+};
+
+/** A paragraph holding "hi ", Alice as a mention, then a space. */
+const MENTION_DOC: JSONContent = {
+  type: 'doc',
+  content: [
+    {
+      type: 'paragraph',
       content: [
-        { type: 'hardBreak' },
-        { type: 'text', text: '<tag>' },
-        { type: 'hardBreak' },
-        { type: 'hardBreak' },
-        { type: 'text', text: 'last' },
-        { type: 'hardBreak' },
+        { type: 'text', text: 'hi ' },
+        {
+          type: 'mention',
+          attrs: {
+            id: 'alice',
+            label: 'Alice',
+            value: '@alice',
+            trigger: '@',
+            data: null,
+          },
+        },
+        { type: 'text', text: ' ' },
       ],
     },
   ],
 };
+
+const MENTION_CONFIG: Partial<PublicConfig> = {
+  input: {
+    mention: {
+      trigger: '@',
+      items: [{ id: 'alice', label: 'Alice', value: '@alice' }],
+    },
+  },
+};
+
+type TypeInto = (text: string) => Promise<void>;
+
+/**
+ * The two input surfaces. `load` readies one and returns how to type into it:
+ * the plain field takes the text as the browser reports it, and the rich
+ * editor takes it as a user's keystrokes: a blank line is a new paragraph, and
+ * any other newline is a Shift+Enter.
+ */
+const SURFACES: {
+  name: string;
+  load: (instance: ChatInstance) => Promise<TypeInto>;
+}[] = [
+  {
+    name: 'plain field',
+    load: async () => typeText,
+  },
+  {
+    name: 'rich editor',
+    load: async (instance) => {
+      const editor = await act(async () => instance.input.getEditor());
+      return async (text) => {
+        await act(async () => {
+          text.split('\n\n').forEach((paragraph, index) => {
+            if (index > 0) {
+              editor.commands.splitBlock();
+            }
+            paragraph.split('\n').forEach((line, lineIndex) => {
+              if (lineIndex > 0) {
+                editor.view.dispatch(
+                  editor.state.tr.replaceSelectionWith(
+                    editor.schema.nodes.hardBreak.create()
+                  )
+                );
+              }
+              if (line) {
+                editor.view.dispatch(editor.state.tr.insertText(line));
+              }
+            });
+          });
+        });
+      };
+    },
+  },
+];
 
 async function updateContent(
   instance: ChatInstance,
@@ -171,42 +241,44 @@ describe('state.input', () => {
     expect(Object.isFrozen(instance.state.get().input.content)).toBe(true);
   });
 
-  // MAIN-NOTES M71 (2.0.0): plain and rich editors retain distinct projections.
-  it('keeps a typed newline in the plain field, as a paragraph boundary', async () => {
+  it('keeps a typed newline in the plain field as a line break, which the rich editor reads the same', async () => {
     const { instance } = await openChat();
     await typeText('one\ntwo');
     expect(instance.state.get().input.rawValue).toBe('one\ntwo');
-    expect(instance.state.get().input.content).toEqual(PARAGRAPHS_DOC);
+    expect(instance.state.get().input.content).toEqual(LINE_BREAK_DOC);
+    const editor = await act(async () => instance.input.getEditor());
+    expect(editor.getJSON()).toEqual(LINE_BREAK_DOC);
+    expect(instance.state.get().input.rawValue).toBe('one\ntwo');
   });
 
-  it('reads paragraph and hard breaks as one newline each in the plain field', async () => {
-    const { instance } = await openChat();
-    await updateContent(instance, () => BREAKS_DOC);
-    expect(instance.state.get().input.rawValue).toBe('one\ntwo\nthree');
-    expect(instance.state.get().input.content).toEqual({
-      type: 'doc',
-      content: [...PARAGRAPHS_DOC.content, textDoc('three').content[0]],
-    });
-    expect(inputField().value).toBe('one\ntwo\nthree');
-    expect(getRawText(instance.state.get().input.content)).toBe(
-      'one\ntwo\nthree'
-    );
-  });
+  it.each(SURFACES)(
+    'reads a paragraph break as two newlines and a line break as one in the $name',
+    async ({ load }) => {
+      const { instance } = await openChat();
+      await load(instance);
+      await updateContent(instance, () => BREAKS_DOC);
+      expect(instance.state.get().input.rawValue).toBe('one\ntwo\n\nthree');
+      expect(getRawText(instance.state.get().input.content)).toBe(
+        'one\ntwo\n\nthree'
+      );
+    }
+  );
 
-  it('reads a paragraph break as two newlines and a line break as one in the rich editor', async () => {
-    const { instance } = await openChat();
-    await act(async () => {
-      await instance.input.getEditor();
-    });
-    await updateContent(instance, () => BREAKS_DOC);
-    expect(instance.state.get().input.rawValue).toBe('one\ntwo\n\nthree');
-    expect(instance.state.get().input.content).toEqual(BREAKS_DOC);
-    expect(getRawText(instance.state.get().input.content)).toBe(
-      'one\ntwo\nthree'
-    );
-  });
+  it.each(SURFACES)(
+    'publishes rawValue as getRawText of content after typing and updateContent in the $name',
+    async ({ load }) => {
+      const { instance } = await openChat();
+      const type = await load(instance);
+      await type('one\ntwo');
+      const afterTyping = instance.state.get().input;
+      expect(afterTyping.rawValue).toBe(getRawText(afterTyping.content));
+      await updateContent(instance, () => BREAKS_DOC);
+      const afterUpdate = instance.state.get().input;
+      expect(afterUpdate.rawValue).toBe(getRawText(afterUpdate.content));
+    }
+  );
 
-  it('pastes one paragraph per line while the rich text projection separates paragraphs with two newlines', async () => {
+  it('pastes a newline as a line break and a blank line as a paragraph break', async () => {
     const { instance } = await openChat();
     const editor = await act(async () => instance.input.getEditor());
     // jsdom has no clipboard, so this stands in for a user's paste.
@@ -220,15 +292,17 @@ describe('state.input', () => {
     await act(async () => {
       editor.view.dom.dispatchEvent(paste);
     });
-    expect(instance.state.get().input.rawValue).toBe('one\n\ntwo\n\n\n\nthree');
-    expect(instance.state.get().input.content).toEqual({
-      type: 'doc',
-      content: [
-        ...PARAGRAPHS_DOC.content,
-        { type: 'paragraph' },
-        textDoc('three').content[0],
-      ],
-    });
+    expect(instance.state.get().input.rawValue).toBe('one\ntwo\n\nthree');
+    expect(instance.state.get().input.content).toEqual(BREAKS_DOC);
+    expect(getRawText(instance.state.get().input.content)).toBe(
+      instance.state.get().input.rawValue
+    );
+  });
+
+  it('reads a mention as its value in the rich editor', async () => {
+    const { instance } = await openChat(MENTION_CONFIG);
+    await updateContent(instance, () => MENTION_DOC);
+    expect(instance.state.get().input.rawValue).toBe('hi @alice ');
   });
 });
 
@@ -265,6 +339,64 @@ describe('input.updateContent', () => {
     });
     expect(seen).toEqual([textDoc('typed')]);
   });
+
+  const DRAFTS = [
+    { label: 'a line break', draft: 'one\ntwo' },
+    { label: 'a paragraph break', draft: 'one\n\ntwo' },
+    { label: 'a lone newline', draft: '\n' },
+  ];
+
+  it.each(
+    SURFACES.flatMap((surface) =>
+      DRAFTS.map((row) => ({ ...row, name: surface.name, load: surface.load }))
+    )
+  )(
+    'gives the updater a doc that reads as rawValue for $label in the $name',
+    async ({ load, draft }) => {
+      const { instance } = await openChat();
+      const type = await load(instance);
+      await type(draft);
+      expect(instance.state.get().input.rawValue).toBe(draft);
+      let previousText: string;
+      await updateContent(instance, (previous) => {
+        previousText = getRawText(previous);
+        return previous;
+      });
+      expect(previousText).toBe(draft);
+    }
+  );
+
+  it('gives the updater a doc that reads as rawValue for a mention in the rich editor', async () => {
+    const { instance } = await openChat(MENTION_CONFIG);
+    await updateContent(instance, () => MENTION_DOC);
+    const { rawValue } = instance.state.get().input;
+    let previousText: string;
+    await updateContent(instance, (previous) => {
+      previousText = getRawText(previous);
+      return previous;
+    });
+    expect(previousText).toBe(rawValue);
+  });
+
+  it.each([
+    { name: 'plain field', config: {}, rich: false },
+    { name: 'rich editor', config: {}, rich: true },
+    {
+      name: 'input before it renders',
+      config: { input: { isVisible: false } },
+      rich: false,
+    },
+  ])(
+    'writes a plain-text doc with the same rawValue to the $name',
+    async ({ config, rich }) => {
+      const { instance } = await openChat(config);
+      if (rich) {
+        await act(async () => instance.input.getEditor());
+      }
+      await updateContent(instance, () => BREAKS_DOC);
+      expect(instance.state.get().input.rawValue).toBe('one\ntwo\n\nthree');
+    }
+  );
 
   it('keeps no link to the doc the updater got or returned', async () => {
     const { instance } = await openChat();

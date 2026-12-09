@@ -27,8 +27,9 @@ export type { ConversationStatus, PublicChatHumanAgentState };
 export interface PublicInputState {
   /**
    * Raw text currently queued in the input before being sent to customSendMessage.
-   * In 1.x, the plain field joins paragraphs with one newline; the rich editor joins them with two.
-   * Both use one newline for a hard break.
+   * Both editors read it from {@link PublicInputState.content} with {@link getRawText}: a paragraph
+   * boundary is two newlines, a line break is one, and a mention or command is its
+   * {@link SuggestionItem.value}.
    */
   rawValue: string;
 
@@ -37,7 +38,9 @@ export interface PublicInputState {
    * change: user typing, paste, trigger-driven mentions/commands, host-pushed
    * `updateContent` writes, and any host-dispatched transactions. Always
    * consistent with `rawValue` (both derive from the same underlying
-   * document; no extra storage).
+   * document; no extra storage). The plain field builds it from its text
+   * with {@link textToDoc}: a blank line starts a paragraph, and any other
+   * newline is a `hardBreak`.
    *
    * Hosts persisting this value should serialize through `editor.getJSON()`
    * (canonical) rather than partial walks; the JSONContent shape is

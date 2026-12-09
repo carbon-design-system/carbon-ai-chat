@@ -95,8 +95,8 @@ interface StopStreamingButtonState {
 interface InputState extends FileUploadCapabilities {
   /**
    * The canonical raw text value currently inside the input field.
-   * ProseMirror's document is the internal source of truth; this is the
-   * serialized output.
+   * ProseMirror's document is the internal source of truth; this is its
+   * `getRawText` projection.
    */
   rawValue: string;
 

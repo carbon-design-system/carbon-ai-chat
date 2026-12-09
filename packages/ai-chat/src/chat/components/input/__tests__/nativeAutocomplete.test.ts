@@ -23,6 +23,8 @@ import type {
   TriggerChangeEventDetail,
 } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/tiptap/types.js';
 import { AutocompleteController } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/autocomplete-controller.js';
+import type { JSONContent } from '@tiptap/core';
+import { getRawText } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/tiptap/json-utils.js';
 
 import '../NativeAutocomplete';
 import type NativeAutocomplete from '../NativeAutocomplete';
@@ -135,16 +137,31 @@ async function fixture(configure?: (view: NativeAutocomplete) => void) {
   let text = '';
   const chain = {
     focus: vi.fn().mockReturnThis(),
-    insertContentAt: vi.fn().mockReturnThis(),
+    command: vi.fn().mockReturnThis(),
     run: vi.fn(),
+  };
+  // A transaction just deep enough for a literal insert at the selection:
+  // nodes stay JSON, and the inserted paragraphs read back as text.
+  const tr = {
+    doc: {
+      type: {
+        schema: {
+          nodes: { hardBreak: {} },
+          nodeFromJSON: (json: JSONContent) => json,
+        },
+      },
+    },
+    replaceSelection: (slice: { content: { content: JSONContent[] } }) => {
+      text += getRawText({ type: 'doc', content: slice.content.content });
+    },
   };
   const editor = {
     view: { dom: editorDOM },
     state: { selection: { from: 4 } },
     commands: {
-      insertContent: vi.fn((value: string) => {
-        text += value;
-      }),
+      command: vi.fn((run: (props: { tr: typeof tr }) => boolean) =>
+        run({ tr })
+      ),
     },
     chain: () => chain,
     getJSON: () => ({
@@ -763,13 +780,15 @@ describe('native autocomplete', () => {
     });
     await f.trigger('', 'starter');
     props.onSelect(items[0]);
-    expect(f.editor.commands.insertContent).toHaveBeenCalledWith('Alpha value');
+    expect(f.editor.getJSON().content[0].content[0].text).toBe('Alpha value');
     expect(onStarter).toHaveBeenCalledWith('Alpha value');
     f.view.isSendDisabled = true;
     await flush(f.view);
     await f.trigger('', 'starter');
     props.onSelect(items[1]);
-    expect(f.editor.commands.insertContent).toHaveBeenLastCalledWith('Beta');
+    expect(f.editor.getJSON().content[0].content[0].text).toBe(
+      'Alpha valueBeta'
+    );
     expect(onStarter).toHaveBeenCalledTimes(1);
   });
 

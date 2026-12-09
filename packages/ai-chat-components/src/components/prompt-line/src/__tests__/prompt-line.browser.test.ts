@@ -377,10 +377,11 @@ describe('<cds-aichat-prompt-line> (rich upgrade)', function () {
     getTextarea(el).setSelectionRange(8, 8);
     el.rich = true;
     await waitForRich(el, describeUpgrade);
-    // Paragraph-per-line conversion adds a position for the preceding newline.
+    // The newline becomes a line break, which costs one position like a
+    // character, so the caret sits at offset + 1.
     const { from, to } = el.getEditor()!.state.selection;
-    expect(from).to.equal(10);
-    expect(to).to.equal(10);
+    expect(from).to.equal(9);
+    expect(to).to.equal(9);
   });
 
   it('defers the upgrade until IME composition ends', async () => {
@@ -582,6 +583,76 @@ describe('<cds-aichat-prompt-line> (rich upgrade)', function () {
     await new Promise((resolve) => requestAnimationFrame(resolve));
     await new Promise((resolve) => requestAnimationFrame(resolve));
     expect(el.hasFocus()).to.equal(true);
+  });
+});
+
+describe('<cds-aichat-prompt-line> string writes in rich mode', function () {
+  const LINE_BREAK = {
+    type: 'doc',
+    content: [
+      {
+        type: 'paragraph',
+        content: [
+          { type: 'text', text: 'a' },
+          { type: 'hardBreak' },
+          { type: 'text', text: 'b' },
+        ],
+      },
+    ],
+  };
+
+  it('reads a string set as content as literal text', async () => {
+    const el = await makePromptLine({ rich: true });
+    await waitForRich(el, describeUpgrade);
+    el.setContent('a\nb');
+    expect(el.getEditor()!.getJSON()).to.deep.equal(LINE_BREAK);
+    expect(el.getValue()).to.equal('a\nb');
+  });
+
+  it('shows markup in a string as its characters', async () => {
+    const el = await makePromptLine({ rich: true });
+    await waitForRich(el, describeUpgrade);
+    el.setContent('<b>x</b>');
+    expect(el.getEditor()!.getJSON()).to.deep.equal({
+      type: 'doc',
+      content: [
+        { type: 'paragraph', content: [{ type: 'text', text: '<b>x</b>' }] },
+      ],
+    });
+  });
+
+  it('inserts a string newline as a line break', async () => {
+    const el = await makePromptLine({ rich: true });
+    await waitForRich(el, describeUpgrade);
+    el.insertContent('a\nb');
+    expect(el.getEditor()!.getJSON()).to.deep.equal(LINE_BREAK);
+    el.insertContent('\n\nc', { at: 1 });
+    expect(el.getValue()).to.equal('\n\nca\nb');
+  });
+
+  it('seeds the rich editor from a string content property as literal text', async () => {
+    const el = await fixture<PromptLineElement>(html`
+      <cds-aichat-prompt-line
+        rich
+        aria-label="test prompt"
+        .content=${'<i>one</i>\n\ntwo'}></cds-aichat-prompt-line>
+    `);
+    await waitForRich(el, describeUpgrade);
+    expect(el.getEditor()!.getJSON()).to.deep.equal({
+      type: 'doc',
+      content: [
+        { type: 'paragraph', content: [{ type: 'text', text: '<i>one</i>' }] },
+        { type: 'paragraph', content: [{ type: 'text', text: 'two' }] },
+      ],
+    });
+  });
+
+  it('reads the same text in both modes after a Shift+Enter draft upgrades', async () => {
+    const el = await makePromptLine();
+    typeInto(el, 'one\ntwo');
+    el.rich = true;
+    await waitForRich(el, describeUpgrade);
+    expect(el.getValue()).to.equal('one\ntwo');
   });
 });
 

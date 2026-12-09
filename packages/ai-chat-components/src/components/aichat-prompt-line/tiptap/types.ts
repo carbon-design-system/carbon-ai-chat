@@ -24,7 +24,12 @@ export interface SuggestionItem {
   id: string;
   /** Display label shown in the suggestion list. */
   label: string;
-  /** String value inserted into the message on selection. Defaults to label. */
+  /**
+   * String value inserted into the message on selection. Defaults to label.
+   * A chosen mention or command reads as this value in the prompt line's
+   * text, not as its trigger plus label. With no value, it reads as the bare
+   * label.
+   */
   value?: string;
   /** Optional description shown below the label. */
   description?: string;

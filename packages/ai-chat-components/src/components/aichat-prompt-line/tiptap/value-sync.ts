@@ -9,8 +9,8 @@
 
 /**
  * Tiptap value-sync extension. Emits `cds-aichat-prompt-change` on every
- * doc-changing transaction with the editor's current `getText()` (rawValue)
- * and `getJSON()` (Tiptap-native content shape).
+ * doc-changing transaction with the editor's text, read by `getRawText`
+ * (rawValue), and `getJSON()` (Tiptap-native content shape).
  *
  * Origin-awareness lives in `extension.storage.lastTransactionIsHost`, set by
  * the plugin's `appendTransaction` hook before the view-update fires. Host
@@ -23,6 +23,7 @@ import type { InputChangeEventDetail } from '../types.js';
 import { Extension } from '@tiptap/core';
 import { Plugin } from '@tiptap/pm/state';
 
+import { projectRawValue } from './json-utils.js';
 import { isHostOrigin } from './origin-meta.js';
 
 export interface ValueSyncStorage {
@@ -60,7 +61,7 @@ export const ValueSync = Extension.create<unknown, ValueSyncStorage>({
                 'cds-aichat-prompt-change',
                 {
                   detail: {
-                    rawValue: editor.getText(),
+                    rawValue: projectRawValue(editor),
                     content: editor.getJSON(),
                   },
                   bubbles: true,

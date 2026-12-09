@@ -105,7 +105,9 @@ class PromptLineElement extends LitElement {
 
   /**
    * Initial / current content. Accepts Tiptap-native JSONContent or a plain
-   * string. In textarea mode JSONContent is flattened to plain text.
+   * string. A string is literal text, never HTML: `"\n\n"` starts a
+   * paragraph and `"\n"` is a line break, as `textToDoc` reads it. In
+   * textarea mode JSONContent is flattened to plain text with `getRawText`.
    */
   @property({ type: Object, attribute: false })
   content?: JSONContent | string;
@@ -412,9 +414,10 @@ class PromptLineElement extends LitElement {
   }
 
   /**
-   * Current plain-text value. Works in both modes (in rich mode this mirrors
-   * `getEditor()?.getText()`), so callers don't need to branch on `getEditor()`
-   * being `null`.
+   * Current plain-text value, read the same way in both modes: a paragraph
+   * boundary is `"\n\n"`, a line break is `"\n"`, and a mention or command
+   * is its `value`, as `getRawText` reads the doc. Callers don't need to
+   * branch on `getEditor()` being `null`.
    */
   getValue(): string {
     return this._controller?.getValue() ?? '';
@@ -439,10 +442,18 @@ class PromptLineElement extends LitElement {
     this._controller?.clearContent();
   }
 
+  /**
+   * Replace the content. A string is literal text, never HTML, read as
+   * `textToDoc` reads it. An updater gets the current doc.
+   */
   setContent(next: JSONContent | string | SetContentUpdater): void {
     this._controller?.setContent(next);
   }
 
+  /**
+   * Insert at the caret, or at `opts.at`. A string is literal text, never
+   * HTML: `"\n\n"` starts a paragraph and `"\n"` is a line break.
+   */
   insertContent(
     content: JSONContent | string,
     opts: { at?: number } = {}

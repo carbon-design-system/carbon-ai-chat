@@ -13,7 +13,6 @@ import type { PromptLineElement } from '@carbon/ai-chat-components/es/components
 import { textToDoc } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/tiptap/json-utils.js';
 import type { FileUpload } from '../../../types/config/ServiceDeskConfig';
 import { hasSendableInput } from './sendableInput';
-import { literalTextToDoc } from '../../../sdk/utils/inputContent';
 
 interface InputValueChange {
   rawValue: string;
@@ -112,7 +111,7 @@ function mirrorInputValue({
   }
   const promptLine = getPromptLine();
   if (promptLine && promptLine.getValue() !== rawValue) {
-    promptLine.setContent(literalTextToDoc(rawValue));
+    promptLine.setContent(textToDoc(rawValue));
   }
 }
 

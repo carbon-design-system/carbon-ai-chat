@@ -281,7 +281,7 @@ describe('custom prompt line draft restoration', () => {
     expect(fixture.prompt().getEditor()).toBeNull();
   });
 
-  it('restores literal HTML-looking text and repeated edge newlines as hard breaks', async () => {
+  it('restores literal HTML-looking text, paragraphs, and edge line breaks', async () => {
     const text = '\n<tag>\n\nlast\n';
     const fixture = await setup(textToDoc(text));
     await expectDraft(fixture, text);
@@ -290,14 +290,11 @@ describe('custom prompt line draft restoration', () => {
       content: [
         {
           type: 'paragraph',
-          content: [
-            { type: 'hardBreak' },
-            { type: 'text', text: '<tag>' },
-            { type: 'hardBreak' },
-            { type: 'hardBreak' },
-            { type: 'text', text: 'last' },
-            { type: 'hardBreak' },
-          ],
+          content: [{ type: 'hardBreak' }, { type: 'text', text: '<tag>' }],
+        },
+        {
+          type: 'paragraph',
+          content: [{ type: 'text', text: 'last' }, { type: 'hardBreak' }],
         },
       ],
     });

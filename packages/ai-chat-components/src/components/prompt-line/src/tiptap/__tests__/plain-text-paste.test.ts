@@ -49,6 +49,20 @@ function dispatchPaste(editor: Editor, text: string): void {
   );
 }
 
+function dispatchDrop(editor: Editor, text: string, pos: number): void {
+  // happy-dom has no layout, so posAtCoords stands in for the drop point.
+  editor.view.posAtCoords = () => ({ pos, inside: -1 });
+  const event = {
+    dataTransfer: { getData: () => text },
+    clientX: 0,
+    clientY: 0,
+    preventDefault: () => {},
+  } as unknown as DragEvent;
+  editor.view.someProp('handleDrop', (fn) =>
+    fn(editor.view, event, null as never, false)
+  );
+}
+
 describe('tiptap/plain-text-paste', function () {
   let cleanup: (() => void) | undefined;
   let initialBodyChildCount: number;
@@ -83,26 +97,45 @@ describe('tiptap/plain-text-paste', function () {
     expect(getRawText(editor.getJSON())).to.equal('hello world');
   });
 
-  it('starts a paragraph at each newline and merges the surrounding text', () => {
+  it('turns a newline into a line break and merges the surrounding text', () => {
     const { editor, cleanup: c } = makeEditor('world');
     cleanup = c;
 
     editor.commands.setTextSelection(3);
     dispatchPaste(editor, 'a\nb');
 
-    expect(editor.getJSON().content?.length).to.equal(2);
+    expect(editor.getJSON().content?.length).to.equal(1);
     expect(getRawText(editor.getJSON())).to.equal('woa\nbrld');
   });
 
-  it('keeps an empty paragraph for a pasted blank line', () => {
+  it('starts a paragraph at a blank line', () => {
     const { editor, cleanup: c } = makeEditor('world');
     cleanup = c;
 
     editor.commands.setTextSelection(3);
     dispatchPaste(editor, 'a\n\nb');
 
-    expect(editor.getJSON().content?.length).to.equal(3);
+    expect(editor.getJSON().content?.length).to.equal(2);
     expect(getRawText(editor.getJSON())).to.equal('woa\n\nbrld');
+  });
+
+  it('inserts markup as literal characters', () => {
+    const { editor, cleanup: c } = makeEditor();
+    cleanup = c;
+
+    dispatchPaste(editor, '<b>x</b>');
+
+    expect(editor.getJSON()).to.deep.equal(textToDoc('<b>x</b>'));
+  });
+
+  it('drops text the way it pastes it', () => {
+    const { editor, cleanup: c } = makeEditor('world');
+    cleanup = c;
+
+    dispatchDrop(editor, '<b>a</b>\nb\n\nc', 3);
+
+    expect(getRawText(editor.getJSON())).to.equal('wo<b>a</b>\nb\n\ncrld');
+    expect(editor.getJSON().content?.length).to.equal(2);
   });
 
   it('reads back pasted text the way textToDoc builds it', () => {
@@ -133,7 +166,7 @@ describe('tiptap/plain-text-paste', function () {
     dispatchPaste(editor, 'a\nb');
 
     expect(editor.getJSON().content?.length).to.equal(2);
-    expect(getRawText(editor.getJSON())).to.equal('woa\nbrld');
+    expect(getRawText(editor.getJSON())).to.equal('woa\n\nbrld');
   });
 
   it('collapses the caret after text pasted over a selection', () => {
@@ -155,11 +188,11 @@ describe('tiptap/plain-text-paste', function () {
     dispatchPaste(editor, '\n\n');
     editor.commands.insertContent('Z');
 
-    expect(editor.getJSON().content?.length).to.equal(3);
+    expect(editor.getJSON().content?.length).to.equal(2);
     expect(getRawText(editor.getJSON())).to.equal('\n\nZ');
   });
 
-  it('keeps a pasted lone newline as two paragraphs when replacing a select-all', () => {
+  it('keeps a pasted lone newline as a line break when replacing a select-all', () => {
     const { editor, cleanup: c } = makeEditor('<p>one</p><p>two</p>');
     cleanup = c;
 
@@ -167,7 +200,7 @@ describe('tiptap/plain-text-paste', function () {
     dispatchPaste(editor, '\n');
     editor.commands.insertContent('Z');
 
-    expect(editor.getJSON().content?.length).to.equal(2);
+    expect(editor.getJSON().content?.length).to.equal(1);
     expect(getRawText(editor.getJSON())).to.equal('\nZ');
   });
 });

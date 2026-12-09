@@ -8,23 +8,51 @@
  */
 
 /**
- * Tiptap plain-text-paste extension. Intercepts paste/drop events,
- * extracts plain text, and inserts one paragraph per line. Only requires
- * `paragraph` and `text` nodes.
+ * Tiptap plain-text-paste extension. Intercepts paste/drop events, extracts
+ * plain text, and inserts it literally, as {@link textToDoc} reads text. Also
+ * exports the helpers every other string write in the prompt line uses, so a
+ * string never parses as HTML. Only requires `paragraph` and `text` nodes.
  */
 
 import { Extension } from '@tiptap/core';
 import { Fragment, Slice } from '@tiptap/pm/model';
 import type { Schema } from '@tiptap/pm/model';
-import { Plugin } from '@tiptap/pm/state';
+import { Plugin, TextSelection, type Transaction } from '@tiptap/pm/state';
 
-function linesToNodes(schema: Schema, lines: string[]) {
-  return lines.map((line) => {
-    if (line.length === 0) {
-      return schema.nodes.paragraph.create();
-    }
-    return schema.nodes.paragraph.create(null, schema.text(line));
-  });
+import { textToDoc } from './json-utils.js';
+
+/**
+ * Build `text` as an open slice of paragraphs, read as {@link textToDoc} reads
+ * it. Open at both ends, so its first and last paragraphs merge into the
+ * paragraph it lands in. A schema without `hardBreak` starts a paragraph at
+ * every newline instead.
+ */
+export function literalTextSlice(schema: Schema, text: string): Slice {
+  const normalized = text.replace(/\r\n?/g, '\n');
+  const doc = textToDoc(
+    schema.nodes.hardBreak ? normalized : normalized.replace(/\n/g, '\n\n')
+  );
+  const nodes = (doc.content ?? []).map((node) => schema.nodeFromJSON(node));
+  return new Slice(Fragment.from(nodes), 1, 1);
+}
+
+/**
+ * Replace `range`, or the selection when there's none, with `text` read
+ * literally, and put the caret after it.
+ */
+export function insertLiteralText(
+  tr: Transaction,
+  text: string,
+  range?: { from: number; to: number }
+): Transaction {
+  const slice = literalTextSlice(tr.doc.type.schema, text);
+  if (!range) {
+    return tr.replaceSelection(slice);
+  }
+  tr.replace(range.from, range.to, slice);
+  return tr.setSelection(
+    TextSelection.near(tr.doc.resolve(tr.mapping.map(range.to)))
+  );
 }
 
 function createPastePlugin(): Plugin {
@@ -36,18 +64,7 @@ function createPastePlugin(): Plugin {
           return false;
         }
 
-        const { schema } = view.state;
-        const nodes = linesToNodes(
-          schema,
-          text.replace(/\r\n?/g, '\n').split('\n')
-        );
-
-        // openStart=1/openEnd=1 marks the boundary paragraphs as open so
-        // ProseMirror merges them into the surrounding content rather than
-        // inserting closed blocks that would split the enclosing paragraph.
-        const slice = new Slice(Fragment.from(nodes), 1, 1);
-        const tr = view.state.tr.replaceSelection(slice);
-        view.dispatch(tr.scrollIntoView());
+        view.dispatch(insertLiteralText(view.state.tr, text).scrollIntoView());
         return true;
       },
 
@@ -63,10 +80,6 @@ function createPastePlugin(): Plugin {
           return true; // block the drop
         }
 
-        const { schema } = view.state;
-        const lines = text.replace(/\r\n?/g, '\n').split('\n');
-        const nodes = linesToNodes(schema, lines);
-
         const pos = view.posAtCoords({
           left: event.clientX,
           top: event.clientY,
@@ -75,7 +88,7 @@ function createPastePlugin(): Plugin {
           return true;
         }
 
-        const slice = new Slice(Fragment.from(nodes), 1, 1);
+        const slice = literalTextSlice(view.state.schema, text);
         const tr = view.state.tr.replace(pos.pos, pos.pos, slice);
         view.dispatch(tr.scrollIntoView());
         event.preventDefault();

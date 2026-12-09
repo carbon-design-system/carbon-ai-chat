@@ -20,8 +20,8 @@ Call {@link ChatInstanceInput.updateContent} with an updater over the input's do
 
 - `updateContent` returns a promise. While a custom prompt line has content, it rejects instead of throwing.
 - It also accepts rich content, so the 1.x limit to plain paragraphs and unmarked text is gone.
-- `getRawText` joins paragraphs and line breaks with one newline each, as the 1.x updater's `previous` did.
-- `textToDoc` writes one paragraph per line. While the rich editor is open, 1.x wrote line breaks inside one paragraph instead. Build the document yourself if you need that.
+- `getRawText` reads a paragraph boundary as two newlines and a line break as one. The 1.x updater's `previous` read each as one newline.
+- `textToDoc` starts a paragraph at each `"\n\n"` and writes each other `"\n"` as a line break, so the two helpers undo each other. See [Input](../../../Migration-2.0.0-input.md) for the rule both editors now follow.
 
 ### Before (1.x)
 
