@@ -18,7 +18,7 @@ See the [React](./React.md) and [web component](./WebComponent.md) docs. Angular
 
 ## Configuration
 
-Each component accepts {@link ChatUIConfig} options as props that control how the chat looks and behaves before your users see it. Set where the chat renders along with its size, frame, and corners ({@link LayoutConfig}); choose which surfaces appear — the {@link LauncherConfig launcher} (IBM's or your own), {@link HeaderConfig header}, {@link HomeScreenConfig home screen}, and {@link PromptLineConfig prompt line}; control how the chat reaches your server ({@link PublicConfigMessaging}); and set its theme, language, and assistant identity. See {@link ChatUIConfig} for every option.
+Each component accepts {@link ChatUIConfig} options as props that control how the chat looks and behaves before your users see it. Set where the chat renders along with its size, frame, and corners ({@link LayoutConfig}); choose which surfaces appear — the {@link LauncherConfig launcher} (IBM's or your own), {@link HeaderConfig header}, {@link HomeScreenConfig home screen}, and {@link PromptLineConfig prompt line}; control how the chat reaches your server ({@link ChatUIMessagingConfig}); and set its theme, language, and assistant identity. See {@link ChatUIConfig} for every option.
 
 ## Instance methods
 
