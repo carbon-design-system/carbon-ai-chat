@@ -68,7 +68,7 @@ Open the first PR, wait for it to merge, then prepare the next against the updat
 
 A PR whose test merge fails gets no `pull_request` run, so check `gh pr view <N> --json mergeable` before you rely on CI. Only `pull_request_target` checks such as DCO still run.
 
-A layer that moves hundreds of files can show conflicting even though it contains its base. GitHub builds each layer's test merge on the one below, down to current `main`. On a diff that large it skips inexact rename detection, so a `main` edit to a moved file reads as a modify/delete conflict. Merging `main` into that layer alone doesn't help. Merge `main` into the stack's bottom layer and carry it up. To avoid the conflict, keep a move layer under about 400 added plus deleted files, or move the files `main` still edits in a small layer of their own.
+When a stack already has a layer that moves hundreds of files, that layer can show conflicting even though it contains its base. A move that stands alone still goes in one PR, as above. GitHub builds each layer's test merge on the one below, down to current `main`. On a diff that large it skips inexact rename detection, so a `main` edit to a moved file reads as a modify/delete conflict. Merging `main` into that layer alone doesn't help. Merge `main` into the stack's bottom layer and carry it up. To avoid the conflict, move the files `main` still edits in a small layer of their own.
 
 ### Get permission for stack pushes and rebases
 
