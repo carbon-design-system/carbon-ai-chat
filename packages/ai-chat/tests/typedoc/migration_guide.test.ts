@@ -119,14 +119,18 @@ describe('validateEntries', () => {
     ]);
   });
 
-  it('requires a replacement for renamed', () => {
-    const errors = errorsFor([
-      entry(data({ items: [item({ change: 'renamed' })] })),
-    ]);
-    expect(errors).toEqual([
-      expect.objectContaining({ field: 'items[0].replacement' }),
-    ]);
-  });
+  it.each(['renamed', 'deprecated'])(
+    'requires a replacement for %s',
+    (change) => {
+      const errors = errorsFor([entry(data({ items: [item({ change })] }))]);
+      expect(errors).toEqual([
+        expect.objectContaining({
+          field: 'items[0].replacement',
+          message: `is required when change is ${change}.`,
+        }),
+      ]);
+    }
+  );
 
   it('requires an element for attributes and slots', () => {
     const errors = errorsFor([
@@ -414,6 +418,30 @@ describe('rendering', () => {
       slug
     ).entries;
     expect(header(built)).toContain('| `a\\|b` |');
+  });
+
+  it('renders a deprecated item with its replacement', () => {
+    const [built] = buildModel(
+      [
+        entry(
+          data({
+            items: [
+              item({
+                key: 'cds-aichat-container',
+                kind: 'element',
+                change: 'deprecated',
+                detection: 'silent',
+                replacement: ['cds-aichat'],
+              }),
+            ],
+          })
+        ),
+      ],
+      slug
+    ).entries;
+    expect(header(built)).toContain(
+      '| `cds-aichat-container` | Deprecated | Silent | `cds-aichat` |'
+    );
   });
 
   it('says a reshaped item keeps its name', () => {
