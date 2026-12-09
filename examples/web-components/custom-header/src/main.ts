@@ -83,7 +83,7 @@ export class Demo extends LitElement {
     title.textContent = 'Custom Header';
 
     header.appendChild(title);
-    node!.appendChild(header);
+    node!.replaceChildren(header);
   };
 
   render() {
