@@ -10,34 +10,34 @@
 import {
   createLocalMessageForInlineError,
   outputItemToLocalItem,
-} from '../schema/outputItemToLocalItem';
-import actions from '../store/actions';
-import { MessageLoadingManager } from '../utils/messageServiceUtils';
-import { MessageErrorState } from '../../types/messaging/LocalMessageItem';
+} from '../../../schema/outputItemToLocalItem';
+import actions from '../../../store/actions';
+import { MessageLoadingManager } from '../../../utils/messageServiceUtils';
+import { MessageErrorState } from '../../../../types/messaging/LocalMessageItem';
 import {
   MessageInputType,
   MessageRequest,
   MessageResponse,
   MessageResponseTypes,
   SystemMessageItem,
-} from '../../types/messaging/Messages';
+} from '../../../../types/messaging/Messages';
 import {
   CustomSendMessageOptions,
   MessageState,
-} from '../../types/config/MessagingConfig';
-import { OnErrorType } from '../../types/config/ErrorConfig';
-import { PublicConfigMessaging } from '../../types/config/PublicConfigMessaging';
-import { ServiceManager } from './ServiceManager';
-import { PendingMessageRequest } from './MessageService';
+} from '../../../../types/config/MessagingConfig';
+import { OnErrorType } from '../../../../types/config/ErrorConfig';
+import { PublicConfigMessaging } from '../../../../types/config/PublicConfigMessaging';
+import { ServiceManager } from '../../ServiceManager';
+import { PendingMessageRequest } from '../MessageService';
 import cloneDeep from 'lodash-es/cloneDeep.js';
-import { consoleError, debugLog } from '../utils/miscUtils';
+import { consoleError, debugLog } from '../../../utils/miscUtils';
 import {
   BusEventSend,
   BusEventType,
   MessageSendSource,
-} from '../../types/events/eventBusTypes';
-import { ChatInstance } from '../../types/instance/ChatInstance';
-import { addDefaultsToMessage } from '../utils/messageUtils';
+} from '../../../../types/events/eventBusTypes';
+import { ChatInstance } from '../../../../types/instance/ChatInstance';
+import { addDefaultsToMessage } from '../../../utils/messageUtils';
 
 type CustomSendMessageFn = (
   message: MessageRequest<any>,
@@ -136,7 +136,7 @@ class OutboundMessageCoordinator {
 
     this.addErrorMessageIfSilent(pendingRequest);
 
-    this.serviceManager.conversationLifecycleService.fail(
+    this.serviceManager.messageCoordinator.fail(
       { messageID: pendingRequest.message.id },
       pendingRequest.generation
     );
@@ -192,7 +192,7 @@ class OutboundMessageCoordinator {
     const resultText = getSendErrorText(error, false);
     this.addErrorMessageIfSilent(pendingRequest);
     if (pendingRequest.source === MessageSendSource.WELCOME_REQUEST) {
-      this.serviceManager.conversationLifecycleService.fail(
+      this.serviceManager.messageCoordinator.fail(
         { messageID: pendingRequest.message.id },
         pendingRequest.generation
       );
@@ -234,7 +234,7 @@ class OutboundMessageCoordinator {
     this.finishStreamingResponse(pendingRequest);
     sendMessagePromise.doReject(rejection);
     pendingRequest.isProcessed = true;
-    this.serviceManager.conversationLifecycleService.requestFinished(
+    this.serviceManager.messageCoordinator.requestFinished(
       pendingRequest.message.id,
       pendingRequest.generation
     );
@@ -288,7 +288,7 @@ class OutboundMessageCoordinator {
 
     this.setMessageErrorState(pendingRequest, MessageErrorState.NONE);
 
-    const { store, messageUpsertCoordinator, conversationLifecycleService } =
+    const { store, messageUpsertCoordinator, messageCoordinator } =
       this.serviceManager;
     // Stop settles native streams before this runs, but retains their state and owner.
     const hasStreamedResponse = Object.keys(
@@ -296,7 +296,7 @@ class OutboundMessageCoordinator {
     ).some(
       (id) =>
         messageUpsertCoordinator.getState(id) === MessageState.STREAMING &&
-        conversationLifecycleService.isResponseOwnedByRequest(id, message.id)
+        messageCoordinator.isResponseOwnedByRequest(id, message.id)
     );
     if (!hasStreamedResponse) {
       this.createCancellationSystemMessage();
@@ -316,7 +316,7 @@ class OutboundMessageCoordinator {
 
     sendMessagePromise.doResolve();
     pendingRequest.isProcessed = true;
-    this.serviceManager.conversationLifecycleService.requestFinished(
+    this.serviceManager.messageCoordinator.requestFinished(
       pendingRequest.message.id,
       pendingRequest.generation
     );
