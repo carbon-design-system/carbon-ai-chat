@@ -1,0 +1,54 @@
+---
+title: Callback content and writeable elements now sit in the chat element's light DOM
+summary: Style this content with ordinary page CSS, and stop reaching it through the chat element's shadow root.
+issues: [1535]
+items:
+  - key: CdsAiChatCustomElementAttributes.renderUserDefinedResponse
+    kind: symbol
+    change: behavior
+    detection: silent
+  - key: CdsAiChatCustomElementAttributes.renderCustomMessageFooter
+    kind: symbol
+    change: behavior
+    detection: silent
+  - key: CdsAiChatCustomElementAttributes.renderCustomRequestFooter
+    kind: symbol
+    change: behavior
+    detection: silent
+  - key: ChatInstance.writeableElements
+    kind: symbol
+    change: behavior
+    detection: silent
+---
+
+### Who is affected
+
+Hosts that use the `cds-aichat-custom-element` web component and either style or look up what the chat shows for them. That covers what the three render callbacks return and the instance's writeable elements. In 1.x, the element kept this content inside its shadow root. In 2.0, the content sits in the element's light DOM, which is part of the page, and slots show it in the chat. Chips from a custom `renderCustomToken` and a custom autocomplete list move the same way.
+
+These hosts see no change, because their content was already part of the page:
+
+- React hosts.
+- Hosts of `cds-aichat-container`.
+- Content you put in a slot yourself.
+- Output from markdown renderers and plugins.
+- What `renderUserDefinedInputNode` returns for a sent message.
+
+### What to do
+
+- Look up this content through the element itself, not through its shadow root.
+- Page CSS now reaches this content. Check that broad rules, such as `p { margin: 0 }`, don't restyle it.
+- Remove any styles you added to the element's shadow root to reach this content.
+
+### Before (1.x)
+
+```ts
+const chat = document.querySelector('cds-aichat-custom-element');
+const widget = chat.shadowRoot.querySelector('.my-widget');
+```
+
+### After (2.0)
+
+```ts
+const chat = document.querySelector('cds-aichat-custom-element');
+const widget = chat.querySelector('.my-widget');
+```
