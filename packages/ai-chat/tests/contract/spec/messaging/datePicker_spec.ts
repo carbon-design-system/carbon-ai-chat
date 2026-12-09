@@ -84,9 +84,13 @@ async function typeAndEnter(box: HTMLInputElement, text: string) {
   await pause(20);
 }
 
-async function showDatePicker(backend = fakeBackend({ autoResolve: true })) {
+async function showDatePicker(
+  backend = fakeBackend({ autoResolve: true }),
+  locale?: string
+) {
   const { instance } = await contractChat({
     openChatByDefault: true,
+    locale,
     messaging: {
       skipWelcome: true,
       customSendMessage: backend.customSendMessage,
@@ -137,6 +141,43 @@ describe('date response typed input', () => {
     const { box } = await showDatePicker();
     await typeAndEnter(box, '14/40/2025');
     await waitFor(() => expect(assertiveText()).toContain(ERROR));
+  });
+
+  it('announces the error once when Enter is followed by blur', async () => {
+    const { box } = await showDatePicker();
+    // The announcer rotates regions and clears the others, so count the writes rather than the text.
+    let writes = 0;
+    const observer = new MutationObserver((records) => {
+      for (const record of records) {
+        writes += Array.from(record.addedNodes).filter((node) =>
+          node.textContent?.includes(ERROR)
+        ).length;
+      }
+    });
+    [...walk(document.body)]
+      .filter((element) => element.getAttribute('aria-live') === 'assertive')
+      .forEach((region) => observer.observe(region, { childList: true }));
+
+    await typeAndEnter(box, '14/40/2025');
+    await waitFor(() => expect(assertiveText()).toContain(ERROR));
+    await act(async () => box.blur());
+    await pause(400);
+    observer.disconnect();
+
+    expect(writes).toBe(1);
+  });
+
+  it('confirms a valid date typed with the locale’s own separator', async () => {
+    const backend = fakeBackend({ autoResolve: true });
+    const { box } = await showDatePicker(backend, 'de');
+    await typeAndEnter(box, '17.11.2026');
+
+    expect(box.getAttribute('aria-invalid')).toBeNull();
+    await waitFor(() => expect(confirmButton()).toBeDefined());
+    await act(async () => confirmButton().click());
+    await waitFor(() => expect(backend.requests).toHaveLength(1));
+
+    expect(backend.requests[0].request.input.text).toBe('2026-11-17');
   });
 
   it('takes the confirm button away when text replaces a valid date', async () => {

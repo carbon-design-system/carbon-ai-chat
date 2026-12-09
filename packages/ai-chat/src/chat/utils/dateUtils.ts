@@ -66,13 +66,15 @@ function toAssistantDateFormat(date: Date) {
  * Returns true when the typed text is a real calendar date in the given flatpickr format. Flatpickr rolls
  * overflow like 14/40/2025 into another date, so this checks the text before it is parsed.
  *
+ * Flatpickr ignores which separator sits between the parts, and the placeholder uses the locale's own (such as "."),
+ * so any of "/", "-", or "." is accepted in the typed text.
+ *
  * @param text The text the user typed.
  * @param flatpickrFormat A format from getFlatpickrDateFormat, such as "m/d/Y", "d/m/Y", or "Y-m-d".
  */
 function isValidTypedDate(text: string, flatpickrFormat: string) {
-  const separator = flatpickrFormat.includes('-') ? '-' : '/';
-  const order = flatpickrFormat.split(separator);
-  const parts = text.trim().split(separator);
+  const order = flatpickrFormat.split(/[-/]/);
+  const parts = text.trim().split(/[./-]/);
   if (parts.length !== order.length || !parts.every((p) => /^\d+$/.test(p))) {
     return false;
   }

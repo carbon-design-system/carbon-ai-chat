@@ -98,6 +98,9 @@ describe('dateUtils', () => {
       ['02/29/2024', 'm/d/Y'],
       ['29/02/2024', 'd/m/Y'],
       [' 11/17/2026 ', 'm/d/Y'],
+      ['17.11.2026', 'd/m/Y'],
+      ['2026.11.17', 'Y/m/d'],
+      ['11-17-2026', 'm/d/Y'],
     ])('accepts %s for %s', (text, format) => {
       expect(isValidTypedDate(text, format)).toBe(true);
     });
@@ -117,7 +120,7 @@ describe('dateUtils', () => {
       ['11/17/26', 'm/d/Y'],
       ['11/17/20266', 'm/d/Y'],
       ['11/17/2026/1', 'm/d/Y'],
-      ['11-17-2026', 'm/d/Y'],
+      ['31.02.2026', 'd/m/Y'],
       ['1a/17/2026', 'm/d/Y'],
       ['17/11/2026', 'm/d/Y'],
     ])('rejects %s for %s', (text, format) => {
