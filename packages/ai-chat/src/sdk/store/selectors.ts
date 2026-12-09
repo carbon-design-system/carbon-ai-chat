@@ -250,8 +250,16 @@ function selectLoadedLocale(
   return state.loadedLocale;
 }
 
+/** The response the turn in flight is filling, or `null` between turns. */
+function selectActiveResponseID(
+  state: Pick<ConversationState, 'assistantMessageState'>
+): string | null {
+  return state.assistantMessageState.activeResponseId ?? null;
+}
+
 export {
   humanAgentDisplayStateOf,
+  selectActiveResponseID,
   selectIsInputToHumanAgent,
   selectInputState,
   selectInputIsReadonly,

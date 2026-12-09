@@ -54,7 +54,7 @@ Example render for the `promo-card` response:
 </cds-aichat-card>
 ```
 
-For each `user_defined` response, your framework renderer receives the accumulated {@link RenderUserDefinedState | render state}. `messageItem` holds the complete {@link UserDefinedItem | item}, and `partialItems` holds streaming chunks. See [React](./React.md#user-defined-responses) and [web components](./WebComponent.md#user-defined-responses) for the wiring.
+For each `user_defined` response, your framework renderer receives the accumulated {@link RenderUserDefinedState | render state}. `messageItem` holds the complete {@link UserDefinedItem | item}, `partialItems` holds streaming chunks, and `isActiveResponse` says whether this response is the chat's active response. See [React](./React.md#user-defined-responses) and [web components](./WebComponent.md#user-defined-responses) for the wiring.
 
 ### Streaming and updates
 

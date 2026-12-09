@@ -12,12 +12,20 @@ import { slotSource, type SlotSource } from '../../services/slotTracking';
 
 /**
  * A slot source for an `ExtensionHosts` built outside a chat: the tracking
- * listens on `events`, the instance or event bus the spec fires through.
+ * listens on `events`, the instance or event bus the spec fires through. Its
+ * public state has no active response and never changes.
  */
 export function slotSourceOf(events: unknown): SlotSource {
   const eventBus =
     events && typeof (events as { on?: unknown }).on === 'function'
       ? events
       : { on: (): void => undefined };
-  return slotSource({ eventBus } as unknown as ServiceManager);
+  const publicStateService = {
+    get: () => ({ activeResponseId: null as string | null }),
+    select: () => (): void => undefined,
+  };
+  return slotSource({
+    eventBus,
+    publicStateService,
+  } as unknown as ServiceManager);
 }

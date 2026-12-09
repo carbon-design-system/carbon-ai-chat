@@ -38,12 +38,15 @@ import {
   fakeBackend,
   finalChunk,
   getByTestId,
+  instanceSender,
   isShownWithin,
   isInFlatTree,
   mainPanelText,
   openElement,
   partialUserDefined,
+  recordEvents,
   responseOf,
+  startSend,
   textItem,
   userDefinedItem,
 } from '../../../chat/__tests__/helpers/contract';
@@ -153,6 +156,82 @@ describe.each(ELEMENT_TAGS)('renderUserDefinedResponse on %s', (tag) => {
     });
     await addResponse(instance, 'r1', [WIDGET]);
     await waitFor(() => expect(shownInMainPanel(out)).toBe(true));
+  });
+});
+
+// @covers element.cds-aichat-container.renderUserDefinedResponse element.cds-aichat-custom-element.renderUserDefinedResponse state.activeResponseId
+describe.each(ELEMENT_TAGS)('isActiveResponse on %s', (tag) => {
+  contractSetup();
+
+  /**
+   * Opens the element and starts a turn. Each call to the callback is kept,
+   * with whether its flag disagreed with `state.get()` at that moment.
+   */
+  async function mountInTurn() {
+    const backend = fakeBackend();
+    const calls: RenderUserDefinedState[] = [];
+    const disagreements: RenderUserDefinedState[] = [];
+    // The callback reads the instance the mount hands back.
+    const mounted: { instance?: ChatInstance } = {};
+    const render = (state: RenderUserDefinedState) => {
+      calls.push(state);
+      const named =
+        mounted.instance.state.get().activeResponseId === state.fullMessage?.id;
+      if (Boolean(state.isActiveResponse) !== named) {
+        disagreements.push(state);
+      }
+      return span(`Widget ${state.fullMessage?.id}`);
+    };
+    const { instance } = await openElement(tag, {
+      renderUserDefinedResponse: render,
+      messaging: { customSendMessage: backend.customSendMessage },
+    });
+    mounted.instance = instance;
+    const events = recordEvents(instance, [BusEventType.USER_DEFINED_RESPONSE]);
+    const turn = await startSend(instanceSender(instance, backend), 'hello');
+    return {
+      instance,
+      turn,
+      disagreements,
+      /** Adds a widget reply to the turn. */
+      reply: (id: string) =>
+        act(() =>
+          instance.messaging.addMessage({
+            ...responseOf(id, [WIDGET]),
+            request_id: turn.sent.request.id,
+          })
+        ),
+      callsFor: (id: string) =>
+        calls.filter((state) => state.fullMessage?.id === id),
+      /** Whether the last call for this reply said it was active. */
+      lastFlag: (id: string) =>
+        calls.filter((state) => state.fullMessage?.id === id).pop()
+          ?.isActiveResponse,
+      eventsFor: (id: string) =>
+        events
+          .of<BusEventUserDefinedResponse>(BusEventType.USER_DEFINED_RESPONSE)
+          .filter((event) => event.data.fullMessage?.id === id).length,
+    };
+  }
+
+  it('is true on the first call for a reply of the turn in flight', async () => {
+    const chat = await mountInTurn();
+    await chat.reply('r1');
+    await waitFor(() => expect(chat.callsFor('r1').length).toBeGreaterThan(0));
+    expect(chat.callsFor('r1')[0].isActiveResponse).toBe(true);
+    expect(chat.disagreements).toEqual([]);
+  });
+
+  it('turns false on an earlier reply when a later one takes over, with no new event for it', async () => {
+    const chat = await mountInTurn();
+    await chat.reply('r1');
+    await waitFor(() => expect(chat.lastFlag('r1')).toBe(true));
+    const r1Events = chat.eventsFor('r1');
+    await chat.reply('r2');
+    await waitFor(() => expect(chat.lastFlag('r1')).toBe(false));
+    expect(chat.lastFlag('r2')).toBe(true);
+    expect(chat.eventsFor('r1')).toBe(r1Events);
+    expect(chat.disagreements).toEqual([]);
   });
 });
 

@@ -77,6 +77,13 @@ interface RenderUserDefinedState {
    * without inspecting the message items directly.
    */
   state?: MessageState;
+
+  /**
+   * Whether this response is the one {@link ChatSDKState.activeResponseId} names. When that
+   * ID changes, the callback runs again with the new value, with no new event for this
+   * response. The chat always sets it.
+   */
+  isActiveResponse?: boolean;
 }
 
 /**

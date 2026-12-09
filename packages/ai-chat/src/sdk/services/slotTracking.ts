@@ -40,6 +40,7 @@ interface UserDefinedSlotState {
   messageItem?: GenericItem;
   partialItems?: DeepPartial<GenericItem>[];
   state?: MessageState;
+  isActiveResponse?: boolean;
 }
 
 /** One custom footer slot. Matches `RenderCustomMessageFooterState`. */
@@ -123,6 +124,32 @@ function attachSlotTracking(serviceManager: ServiceManager): SlotStores {
   const gates = new Set<() => boolean>();
   requestFooterGates.set(serviceManager, gates);
 
+  // The response each user-defined slot belongs to. Kept here rather than on
+  // the records, which are the objects hosts receive. The flag reads public
+  // state, so it always agrees with what `state.get()` gives a host.
+  const responseIDBySlot = new Map<string, string>();
+  const { publicStateService } = serviceManager;
+  const isActive = (slot: string) => {
+    const responseID = responseIDBySlot.get(slot);
+    return (
+      responseID !== undefined &&
+      responseID === publicStateService.get().activeResponseId
+    );
+  };
+  const setResponseSlot = (
+    slot: string,
+    responseID: string | undefined,
+    record: UserDefinedSlotState
+  ) => {
+    if (responseID) {
+      responseIDBySlot.set(slot, responseID);
+    }
+    setSlot(userDefinedResponse, slot, {
+      ...record,
+      isActiveResponse: isActive(slot),
+    });
+  };
+
   const handlers: TypeAndHandler[] = [
     {
       type: BusEventType.USER_DEFINED_RESPONSE,
@@ -130,7 +157,7 @@ function attachSlotTracking(serviceManager: ServiceManager): SlotStores {
         if (!data.slot) {
           return;
         }
-        setSlot(userDefinedResponse, data.slot, {
+        setResponseSlot(data.slot, data.fullMessage?.id, {
           fullMessage: data.fullMessage,
           messageItem: data.message,
           state: data.state,
@@ -145,13 +172,13 @@ function attachSlotTracking(serviceManager: ServiceManager): SlotStores {
           return;
         }
         if ('complete_item' in chunk) {
-          setSlot(userDefinedResponse, slot, {
+          setResponseSlot(slot, chunk.streaming_metadata?.response_id, {
             messageItem: chunk.complete_item,
           });
         } else if ('partial_item' in chunk) {
           const partialItems =
             userDefinedResponse.get()[slot]?.partialItems ?? [];
-          setSlot(userDefinedResponse, slot, {
+          setResponseSlot(slot, chunk.streaming_metadata?.response_id, {
             partialItems: [...partialItems, chunk.partial_item],
           });
         }
@@ -181,6 +208,7 @@ function attachSlotTracking(serviceManager: ServiceManager): SlotStores {
     {
       type: BusEventType.RESTART_CONVERSATION,
       handler: () => {
+        responseIDBySlot.clear();
         userDefinedResponse.set(EMPTY);
         customFooter.set(EMPTY);
         customRequestFooter.set(EMPTY);
@@ -188,6 +216,26 @@ function attachSlotTracking(serviceManager: ServiceManager): SlotStores {
     },
   ];
   serviceManager.eventBus.on(handlers);
+
+  // When the active response changes, only the slots whose flag flips get new
+  // records, so the others stay the same objects.
+  publicStateService.select(
+    (state) => state.activeResponseId,
+    () => {
+      const records = userDefinedResponse.get();
+      let changed: Record<string, UserDefinedSlotState> | undefined;
+      for (const [slot, record] of Object.entries(records)) {
+        const isActiveResponse = isActive(slot);
+        if (Boolean(record.isActiveResponse) !== isActiveResponse) {
+          changed ??= { ...records };
+          changed[slot] = { ...record, isActiveResponse };
+        }
+      }
+      if (changed) {
+        userDefinedResponse.set(changed);
+      }
+    }
+  );
 
   const stores: SlotStores = Object.freeze({
     userDefinedResponse: readOnly(userDefinedResponse),

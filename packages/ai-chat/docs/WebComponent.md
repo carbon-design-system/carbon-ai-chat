@@ -234,6 +234,22 @@ renderUserDefinedCallback = (
 
 See [the streaming model](./Responses.md#streaming-and-updates) for how `partialItems` and chunk correlation work.
 
+### Knowing which response is active
+
+{@link RenderUserDefinedState.isActiveResponse | isActiveResponse} is `true` while this response is the one {@link ChatSDKState.activeResponseId | activeResponseId} names. When that ID changes, the callback runs again for each response whose flag changed, even though no new event arrived for it. Use the flag to turn controls on or off without your own state subscription.
+
+```typescript
+renderUserDefinedCallback = (
+  state: RenderUserDefinedState
+): HTMLElement | null => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = 'Approve';
+  button.disabled = !state.isActiveResponse;
+  return button;
+};
+```
+
 For fine-grained control, subscribe to the {@link BusEventType.USER_DEFINED_RESPONSE | USER_DEFINED_RESPONSE} and {@link BusEventType.CHUNK_USER_DEFINED_RESPONSE | CHUNK_USER_DEFINED_RESPONSE} events directly and manage the slots yourself. The [chat-history-float example](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/web-components/chat-history-float) uses this approach.
 
 ## Slots

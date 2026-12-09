@@ -12,7 +12,11 @@ import cloneDeep from 'lodash-es/cloneDeep.js';
 import { ConversationState } from '../../types/state/ConversationState';
 import { PublicChatState } from '../../types/instance/PublicChatState';
 import { deepFreeze } from './lang/objectUtils';
-import { selectHasInFlightUpload, selectInputState } from '../store/selectors';
+import {
+  selectActiveResponseID,
+  selectHasInFlightUpload,
+  selectInputState,
+} from '../store/selectors';
 import type { PendingUpload } from '../../types/state/InputState';
 import type { FileUpload } from '../../types/config/ServiceDeskConfig';
 import type { ChatSDKPendingUpload } from '../../types/instance/ChatSDKState';
@@ -247,7 +251,7 @@ const fieldDefinitions: readonly PublicStateFieldDefinition[] = [
   },
   {
     name: 'activeResponseId',
-    sources: (state) => [state.assistantMessageState.activeResponseId ?? null],
+    sources: (state) => [selectActiveResponseID(state)],
     project: ([value]) => value,
   },
   {
