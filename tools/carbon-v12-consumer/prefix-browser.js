@@ -125,7 +125,8 @@ export async function describePrefix(label) {
     events: state.events,
     unprefixedEvents: state.unprefixedEvents,
     transcriptExpanded: state.transcript.expanded,
-    state: state.instance?.getState(),
+    // The historical 1.x build has getState() and no state accessor.
+    state: state.instance?.state?.get() ?? state.instance?.getState?.(),
     ...buttonEvidence(controls, label),
     ...themeEvidence(state),
     tags: tagEvidence(controls),

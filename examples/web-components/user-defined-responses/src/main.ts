@@ -12,14 +12,14 @@
  *
  * Demonstrates: rendering `user_defined` response items via
  * `renderUserDefinedResponse` (returning an HTMLElement), with
- * `STATE_CHANGE` tracking of `activeResponseId`. Tracked elements are
- * stored in a Map so the parent component can mutate their content as
- * the active response changes.
+ * `instance.state.select` tracking of `activeResponseId`. Tracked
+ * elements are stored in a Map so the parent component can mutate their
+ * content as the active response changes.
  *
  * APIs exercised:
  *   - `<cds-aichat-custom-element>`
  *   - `renderUserDefinedResponse` (returns an `HTMLElement`)
- *   - `BusEventType.STATE_CHANGE` for `activeResponseId`
+ *   - `instance.state.get` / `instance.state.select` for `activeResponseId`
  *   - `MessageResponseTypes.USER_DEFINED` (see `./customSendMessage.ts`)
  *
  * Start reading at: `renderUserDefinedCallback` and the `updated()` hook.
@@ -27,14 +27,11 @@
 
 import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
 
-import {
-  BusEventType,
-  type BusEvent,
-  type BusEventStateChange,
-  type ChatInstance,
-  type PublicConfig,
-  type RenderUserDefinedState,
-  type UserDefinedItem,
+import type {
+  ChatInstance,
+  PublicConfig,
+  RenderUserDefinedState,
+  UserDefinedItem,
 } from '@carbon/ai-chat';
 import { html, LitElement, css, PropertyValues } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
@@ -82,20 +79,16 @@ export class Demo extends LitElement {
 
   onBeforeRender = (instance: ChatInstance) => {
     // Seed from the current state so the very first render reflects an already-active response when the chat reopens with history.
-    const initialState = instance.getState();
+    const initialState = instance.state.get();
     this.activeResponseId = initialState.activeResponseId ?? null;
 
-    // BusEventType.STATE_CHANGE: mirror `activeResponseId` into a reactive @state so Lit's `updated()` lifecycle fires and tracked elements can refresh.
-    instance.on({
-      type: BusEventType.STATE_CHANGE,
-      handler: (event: BusEvent) => {
-        const { previousState, newState } = event as BusEventStateChange;
-        // Guard against unrelated state changes so we only re-render when the active response actually flipped.
-        if (previousState?.activeResponseId !== newState?.activeResponseId) {
-          this.activeResponseId = newState.activeResponseId ?? null;
-        }
-      },
-    });
+    // instance.state.select mirrors `activeResponseId` into a reactive @state so Lit's `updated()` lifecycle fires and tracked elements can refresh. The listener runs only when the active response changes.
+    instance.state.select(
+      (state) => state.activeResponseId,
+      (activeResponseId) => {
+        this.activeResponseId = activeResponseId ?? null;
+      }
+    );
   };
 
   protected updated(changedProperties: PropertyValues): void {

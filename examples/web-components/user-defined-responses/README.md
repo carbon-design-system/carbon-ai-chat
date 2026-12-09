@@ -1,12 +1,12 @@
 # User-defined responses
 
-Lit example that renders `user_defined` responses through the `renderUserDefinedResponse` callback and tracks the most recent message via `STATE_CHANGE` and `activeResponseId`.
+Lit example that renders `user_defined` responses through the `renderUserDefinedResponse` callback and tracks the most recent message via `instance.state.select` and `activeResponseId`.
 
 ## What this example shows
 
 - Mounting `<cds-aichat-custom-element>`.
 - Returning an `HTMLElement` from `renderUserDefinedResponse` for `user_defined` message items.
-- Subscribing to `BusEventType.STATE_CHANGE` to track the chat's `activeResponseId` and update tracked DOM nodes when the latest message changes.
+- Selecting the chat's `activeResponseId` with `instance.state.select` to update tracked DOM nodes when the latest message changes.
 - Tracking the rendered nodes in a `Map` so the parent component can mutate their content as `activeResponseId` flips.
 
 ## When to use this pattern
@@ -24,9 +24,8 @@ Lit example that renders `user_defined` responses through the `renderUserDefined
 | `messaging.customSendMessage` | property | Mock backend that emits a `user_defined` response. |
 | `renderUserDefinedResponse` | property | Callback returning an `HTMLElement` for `user_defined` items. |
 | `RenderUserDefinedState` | `@carbon/ai-chat` type | Argument to the render callback — exposes the `messageItem` to render. |
-| `BusEventType.STATE_CHANGE` | `@carbon/ai-chat` enum | Notifies on `activeResponseId` changes. |
-| `instance.getState` | instance method | Reads the initial `activeResponseId`. |
-| `instance.on` | instance method | Subscribes the `STATE_CHANGE` handler. |
+| `instance.state.get` | instance method | Reads the initial `activeResponseId`. |
+| `instance.state.select` | instance method | Notifies on `activeResponseId` changes. |
 | `MessageResponseTypes.USER_DEFINED` | `@carbon/ai-chat` enum | Response-type discriminator that routes the message to the render handler. |
 
 ## Run it

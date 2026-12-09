@@ -13,8 +13,8 @@
  *
  * Opens the floating chat and checks the host's state mirror through homescreen,
  * conversation, and return-home transitions. Checks the initial visible mirror
- * and updates from the host's subscription: `instance.state.select()` in the
- * React host, STATE_CHANGE in Web Components. Start with the launcher below.
+ * and updates from the host's `instance.state.select()` subscription in both
+ * hosts. Start with the launcher below.
  */
 
 import { PageObjectId } from '@carbon/ai-chat/server';
