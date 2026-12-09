@@ -157,15 +157,8 @@ function renderNavigation(
         <cds-menu @click=${stopMenuClickPropagation}>
           ${navigation.overflowItems.map(
             (item) => html`
-              ${
-                item.divider
-                  ? html`<cds-menu-item-divider></cds-menu-item-divider>`
-                  : nothing
-              }
               <cds-menu-item
                 label=${item.text}
-                kind=${item.danger ? 'danger' : 'default'}
-                danger-description=${item.dangerDescription || nothing}
                 ?disabled=${item.disabled}
                 data-testid=${item.testId || nothing}
                 @keydown=${suppressMenuItemSpaceScroll}
