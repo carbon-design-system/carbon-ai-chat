@@ -280,4 +280,95 @@ describe('public upload and agent submission ownership', () => {
       }
     }
   });
+
+  type Settle = (upload: {
+    resolve: (data: StructuredData) => void;
+    reject: (error: unknown) => void;
+  }) => void;
+
+  it.each<{
+    outcome: string;
+    settle: Settle;
+    settled: object;
+    structuredData: StructuredData | undefined;
+    shown: string[];
+  }>([
+    {
+      outcome: 'completes',
+      settle: (upload) => upload.resolve(FILE),
+      settled: { status: 'complete', contributedData: FILE },
+      structuredData: FILE,
+      shown: [],
+    },
+    {
+      outcome: 'fails',
+      settle: (upload) => upload.reject(new Error(REASON)),
+      settled: { status: 'error', errorMessage: REASON },
+      structuredData: undefined,
+      shown: [REASON],
+    },
+  ])(
+    'settles a picked file that $outcome during an agent chat in the assistant draft it started in',
+    async ({ settle, settled, structuredData, shown }) => {
+      const upload = deferred<StructuredData>();
+      upload.promise.catch(() => {});
+      let callback: ServiceDeskCallback;
+      const factory: NonNullable<PublicConfig['serviceDeskFactory']> = async (
+        parameters
+      ) => {
+        callback = parameters.callback;
+        return {
+          getName: () => 'Upload owner desk',
+          startChat: async () => undefined,
+          endChat: async () => undefined,
+          sendMessageToAgent: async () => undefined,
+        };
+      };
+      const UPLOADING = 'Owner uploading';
+      const mount = await contractChat({
+        openChatByDefault: true,
+        strings: { ...strings, fileSharing_statusUploading: UPLOADING },
+        messaging: { skipWelcome: true },
+        upload: { isOn: true, onFileUpload: () => upload.promise },
+        serviceDeskFactory: factory,
+      });
+      try {
+        await pickFiles(ATTACH, [
+          new File(['owned'], 'owned.pdf', { type: 'application/pdf' }),
+        ]);
+        expect(mount.instance.state.get().pendingUploads).toEqual([
+          expect.objectContaining({ status: 'uploading' }),
+        ]);
+        await act(() => mount.instance.serviceDesk.startConversation());
+        await act(() => callback.agentJoined(DANA));
+        expect(mount.instance.state.get().pendingUploads).toEqual([]);
+        await act(async () => {
+          settle(upload);
+          await upload.promise.catch(() => {});
+        });
+        await pause();
+        // The agent draft never gets the upload.
+        expect(mount.instance.state.get().pendingUploads).toEqual([]);
+        await act(() => mount.instance.serviceDesk.endConversation());
+        await waitFor(() =>
+          expect(mount.instance.state.get().pendingUploads).toEqual([
+            expect.objectContaining(settled),
+          ])
+        );
+        expect(mount.instance.state.get().input.structuredData).toEqual(
+          structuredData
+        );
+        expect(
+          await waitFor(() => byRole('button', 'Owner remove owned.pdf'))
+        ).toBeTruthy();
+        for (const text of shown) {
+          expect(shownText(mount.host)).toContain(text);
+        }
+        expect(shownText(mount.host)).not.toContain(UPLOADING);
+      } finally {
+        upload.resolve(FILE);
+        await act(async () => mount.unmount());
+      }
+    }
+  );
 });

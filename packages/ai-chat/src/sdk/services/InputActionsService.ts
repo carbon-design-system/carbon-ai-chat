@@ -405,9 +405,7 @@ class InputActionsService {
     ) {
       return;
     }
-    await this.startUpload(file, uploadConfig.onFileUpload, () =>
-      selectIsInputToHumanAgent(this.serviceManager.store.getState())
-    ).done;
+    await this.startUpload(file, uploadConfig.onFileUpload).done;
   }
 
   /**
@@ -438,11 +436,7 @@ class InputActionsService {
       uploadConfig,
       'config'
     );
-    return {
-      id: this.startUpload(file, uploadConfig.onFileUpload, () =>
-        selectIsInputToHumanAgent(state)
-      ).id,
-    };
+    return { id: this.startUpload(file, uploadConfig.onFileUpload).id };
   }
 
   /** Stages a file for the service desk, which receives it with the next message. */
@@ -508,12 +502,12 @@ class InputActionsService {
 
   /**
    * Adds a pending upload and runs `onFileUpload` for it. Returns its ID at once, and `done`
-   * once the upload settles.
+   * once the upload settles. It settles in the draft it started in, even after the input
+   * switches between the assistant and an agent.
    */
   private startUpload(
     file: File,
-    onFileUpload: (file: File, signal: AbortSignal) => Promise<StructuredData>,
-    inputForCompletion: () => boolean
+    onFileUpload: (file: File, signal: AbortSignal) => Promise<StructuredData>
   ) {
     const { store } = this.serviceManager;
     const uploadId = uuid();
@@ -538,7 +532,7 @@ class InputActionsService {
             actions.updatePendingUpload(
               uploadId,
               { status: PendingUploadStatus.COMPLETE, contributedData },
-              inputForCompletion()
+              toHumanAgent
             )
           );
         }
@@ -552,7 +546,7 @@ class InputActionsService {
           actions.updatePendingUpload(
             uploadId,
             { status: PendingUploadStatus.ERROR, errorMessage },
-            inputForCompletion()
+            toHumanAgent
           )
         );
       } finally {

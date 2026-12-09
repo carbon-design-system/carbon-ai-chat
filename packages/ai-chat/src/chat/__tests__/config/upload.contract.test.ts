@@ -590,12 +590,11 @@ describe('upload: maxFiles', () => {
 });
 
 // @covers config.upload.onFileUpload state.input.hasInFlightUploads instance.serviceDesk.updateIsSuspended
-// C13: 1.x applies upload settlement to the active input after the host awaits.
 describe('prebuilt upload routing across an agent connection', () => {
   contractSetup();
 
   it.each(['complete', 'error'] as const)(
-    'keeps the original pending upload when %s settles while the input goes to an agent',
+    'settles the upload as %s in the input it started in, after an agent joins',
     async (outcome) => {
       const uploader = fakeUploader();
       const desk = fakeDesk();
@@ -630,7 +629,10 @@ describe('prebuilt upload routing across an agent connection', () => {
       await act(() => instance.serviceDesk.updateIsSuspended(true));
 
       expect(instance.getState().humanAgent.isSuspended).toBe(true);
-      expect(instance.getState().input.hasInFlightUploads).toBe(true);
+      expect(instance.getState().input.hasInFlightUploads).toBe(false);
+      expect(instance.state.get().pendingUploads).toEqual([
+        expect.objectContaining({ status: outcome }),
+      ]);
     }
   );
 });
