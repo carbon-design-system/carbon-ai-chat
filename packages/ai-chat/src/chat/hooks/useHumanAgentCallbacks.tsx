@@ -8,7 +8,7 @@
  */
 
 import { useCallback, useMemo } from 'react';
-import { HumanAgentCallbacks } from '../services/humanAgentCallbacks';
+import { HumanAgentCallbacks } from '../services/haa/humanAgentCallbacks';
 import type { ChatViewStateSnapshot } from '../services/chatViewState';
 import type { FileUpload } from '../../types/state/AppState';
 import { useChatViewState, useChatViewStateInstance } from './useChatViewState';
