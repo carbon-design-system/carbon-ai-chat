@@ -320,6 +320,8 @@ The chain-of-thought elements are gone. Use the reasoning-steps elements to show
 | `ChainOfThoughtToggle` | `ReasoningStepsToggle` |
 | `ToolCallData`         | None                   |
 
+`ReasoningSteps` has no toggle props. Move `ChainOfThought`'s `onToggle` to `ReasoningStepsToggle`'s `onToggle`, and set `open` on the steps from it. Move `onStepToggle` to `onToggle` on each `ReasoningStep`.
+
 These exports are gone too:
 
 | Removed export | Kind |
@@ -347,7 +349,7 @@ These imports are gone, and nothing forwards them:
 | `es/react/tool-call-data.js` | None |
 | CDN bundle `chain-of-thought.min.js` | `reasoning-steps.min.js` |
 
-A reasoning step has no status yet. Until it does, put your own status icon in its `title` slot.
+A reasoning step has no status yet. Until it does, put your own status icon in its `title` slot, next to the title text. Slotted content replaces the `title` attribute, so an icon alone loses the text.
 
 ```diff
 - import '@carbon/ai-chat-components/es/components/aichat-chain-of-thought/index.js';
@@ -370,6 +372,13 @@ A reasoning step has no status yet. Until it does, put your own status icon in i
 +     <p><strong>Output:</strong> ["doc-1", "doc-2"]</p>
 +   </cds-aichat-reasoning-step>
 + </cds-aichat-reasoning-steps>
++ <script>
++   const toggle = document.querySelector('cds-aichat-reasoning-steps-toggle');
++   const steps = document.querySelector('#steps');
++   toggle.addEventListener('reasoning-steps-toggle', (event) => {
++     steps.open = event.detail.open;
++   });
++ </script>
 ```
 
 ## Deprecations at a glance
