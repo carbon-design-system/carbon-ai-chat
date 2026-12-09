@@ -9,13 +9,13 @@
 
 import React from 'react';
 
-import { useSelector } from '../../../hooks/useSelector';
-import { shallowEqual } from '../../../store/appStore';
+import { useSharedSelector } from '../../../hooks/useSharedSelector';
+import { shallowEqual } from '../../../../sdk/store/appStore';
 import { AppState } from '../../../../types/state/AppState';
 import { LocalMessageItemStreamingState } from '../../../../types/messaging/LocalMessageItem';
 import InlineError from '@carbon/ai-chat-components/es/react/inline-error.js';
 import { MarkdownWithDefaults } from '../MarkdownWithDefaults/MarkdownWithDefaults';
-import { deriveStreamingItemText } from '../../../utils/streamingUtils';
+import { deriveStreamingItemText } from '../../../../sdk/utils/streamingUtils';
 import { TextItem } from '../../../../types/messaging/Messages';
 
 interface MarkdownWithErrorHandlingProps {
@@ -40,6 +40,13 @@ interface MarkdownWithErrorHandlingProps {
   isStreamingError?: boolean;
 }
 
+/** The strings every text item reads, shared by every row. */
+const selectMarkdownErrorStrings = (state: AppState) => ({
+  conversationalSearch_streamingIncomplete:
+    state.languagePack.conversationalSearch_streamingIncomplete,
+  errors_iconLabel: state.languagePack.errors_iconLabel,
+});
+
 /**
  * This item renders some text that may contain rich content. This component also supports the display of text as it
  * is streaming in chunks (currently only TextItem chunks are supported).
@@ -47,12 +54,8 @@ interface MarkdownWithErrorHandlingProps {
 function MarkdownWithErrorHandling(props: MarkdownWithErrorHandlingProps) {
   const { text, streamingState, removeHTML, isStreamingError } = props;
 
-  const languagePack = useSelector(
-    (state: AppState) => ({
-      conversationalSearch_streamingIncomplete:
-        state.languagePack.conversationalSearch_streamingIncomplete,
-      errors_iconLabel: state.languagePack.errors_iconLabel,
-    }),
+  const languagePack = useSharedSelector(
+    selectMarkdownErrorStrings,
     shallowEqual
   );
 
