@@ -302,6 +302,76 @@ Code that returns or passes these values still type-checks. Code that reads `rea
 
 Some undocumented implementation fields are now `private`, such as the history toolbar's `_handleNewChatButtonClick`. A subclass that used one fails its type check. Use the element's public properties and events instead.
 
+## Chain of thought is removed
+
+The chain-of-thought elements are gone. Use the reasoning-steps elements to show your agent's tool calls. A step's body takes any markup, so it can hold a tool's input and output. The prebuilt chat drops its message option too. See the message objects page of the `@carbon/ai-chat` 2.0 migration guide.
+
+| Removed element | Use instead |
+| --- | --- |
+| `cds-aichat-chain-of-thought` | `cds-aichat-reasoning-steps` |
+| `cds-aichat-chain-of-thought-step` | `cds-aichat-reasoning-step` |
+| `cds-aichat-chain-of-thought-toggle` | `cds-aichat-reasoning-steps-toggle` |
+| `cds-aichat-tool-call-data` | None. Put the tool's name, input, and output in the step body |
+
+| Removed React wrapper  | Use instead            |
+| ---------------------- | ---------------------- |
+| `ChainOfThought`       | `ReasoningSteps`       |
+| `ChainOfThoughtStep`   | `ReasoningStep`        |
+| `ChainOfThoughtToggle` | `ReasoningStepsToggle` |
+| `ToolCallData`         | None                   |
+
+These exports are gone too:
+
+| Removed export | Kind |
+| --- | --- |
+| `CDSAIChatChainOfThought`, `CDSAIChatChainOfThoughtStep`, `CDSAIChatChainOfThoughtToggle`, `CDSAIChatToolCallData` | Element classes, from the root entry |
+| `ChainOfThoughtStepStatus` | Enum |
+| `ChainOfThoughtOnToggle`, `ChainOfThoughtToggleEventDetail`, `ChainOfThoughtStepToggleEventDetail` | Types |
+| `ChainOfThoughtProps` | React wrapper props |
+
+Their events no longer fire. Remove your listeners:
+
+| Removed event | Nearest reasoning-steps event |
+| --- | --- |
+| `chain-of-thought-toggle` | `reasoning-steps-toggle`, on the toggle |
+| `chain-of-thought-toggled` | None. Set `open` on the steps when the toggle fires |
+| `chain-of-thought-step-beingtoggled` | `reasoning-step-beingtoggled` |
+| `chain-of-thought-step-toggled` | `reasoning-step-toggled` |
+
+These imports are gone, and nothing forwards them:
+
+| Removed import | Use instead |
+| --- | --- |
+| `es/components/aichat-chain-of-thought/*`, and the 1.x `es/components/chain-of-thought/*` | `es/components/aichat-reasoning-steps/index.js` |
+| `es/react/chain-of-thought.js`, `chain-of-thought-step.js`, `chain-of-thought-toggle.js` | `es/react/reasoning-steps.js`, `reasoning-step.js`, `reasoning-steps-toggle.js` |
+| `es/react/tool-call-data.js` | None |
+| CDN bundle `chain-of-thought.min.js` | `reasoning-steps.min.js` |
+
+A reasoning step has no status yet. Until it does, put your own status icon in its `title` slot.
+
+```diff
+- import '@carbon/ai-chat-components/es/components/aichat-chain-of-thought/index.js';
++ import '@carbon/ai-chat-components/es/components/aichat-reasoning-steps/index.js';
+
+- <cds-aichat-chain-of-thought-toggle panel-id="steps"></cds-aichat-chain-of-thought-toggle>
+- <cds-aichat-chain-of-thought id="steps" panel-id="steps">
+-   <cds-aichat-chain-of-thought-step title="Vector search" status="success">
+-     <cds-aichat-tool-call-data tool-name="semantic_search">
+-       <div slot="input">{ "query": "user request" }</div>
+-       <div slot="output">["doc-1", "doc-2"]</div>
+-     </cds-aichat-tool-call-data>
+-   </cds-aichat-chain-of-thought-step>
+- </cds-aichat-chain-of-thought>
++ <cds-aichat-reasoning-steps-toggle panel-id="steps"></cds-aichat-reasoning-steps-toggle>
++ <cds-aichat-reasoning-steps id="steps">
++   <cds-aichat-reasoning-step title="Vector search">
++     <p><strong>Tool:</strong> semantic_search</p>
++     <p><strong>Input:</strong> { "query": "user request" }</p>
++     <p><strong>Output:</strong> ["doc-1", "doc-2"]</p>
++   </cds-aichat-reasoning-step>
++ </cds-aichat-reasoning-steps>
+```
+
 ## Deprecations at a glance
 
 These are removed or moved in 2.0. None was deprecated in 1.x.
@@ -326,3 +396,9 @@ These are removed or moved in 2.0. None was deprecated in 1.x.
 | `ReactNode` in `LightDomPortalEventDetail.reactNode`, `RenderInLightDomArgs.content`, and the `renderCustomToken` return | `unknown`. Narrow before use | No |
 | Class component as `SuggestionItem.avatar` | A function component or a Carbon icon | No |
 | Undocumented implementation fields | `private`. Use public properties and events | No |
+| `cds-aichat-chain-of-thought`, `cds-aichat-chain-of-thought-step`, `cds-aichat-chain-of-thought-toggle` | `cds-aichat-reasoning-steps`, `cds-aichat-reasoning-step`, `cds-aichat-reasoning-steps-toggle`. See [the chain-of-thought section](#chain-of-thought-is-removed) | No |
+| `cds-aichat-tool-call-data` | Removed. Put tool data in the reasoning step body | No |
+| `ChainOfThought`, `ChainOfThoughtStep`, `ChainOfThoughtToggle` React wrappers | `ReasoningSteps`, `ReasoningStep`, `ReasoningStepsToggle` | No |
+| `ToolCallData` React wrapper | Removed | No |
+| `ChainOfThoughtStepStatus`, `ChainOfThoughtOnToggle`, `ChainOfThoughtToggleEventDetail`, `ChainOfThoughtStepToggleEventDetail`, `ChainOfThoughtProps` | Removed | No |
+| `chain-of-thought.min.js` CDN bundle | `reasoning-steps.min.js` | No |

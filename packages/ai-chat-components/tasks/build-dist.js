@@ -32,7 +32,6 @@ const componentEntries = {
   'audio-player.min': 'src/components/aichat-audio-player/index.ts',
   'card.min': 'src/components/aichat-card/index.ts',
   'carousel.min': 'src/components/aichat-carousel/index.ts',
-  'chain-of-thought.min': 'src/components/aichat-chain-of-thought/index.ts',
   'chat-button.min': 'src/components/aichat-button/index.ts',
   'chat-history.min': 'src/components/aichat-history/index.ts',
   'chat-shell.min': 'src/components/aichat-shell/index.ts',
