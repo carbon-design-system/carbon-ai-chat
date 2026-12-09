@@ -15,7 +15,7 @@ Hosts with `upload.onFileUpload` and a service desk, whose users pick a file in 
 
 In 1.x, the upload finished in whichever input was active when it settled. If an agent had joined by then, its result went to the agent's input, where the file didn't exist. The assistant input showed the file as uploading forever, and the file's `contributedData` never reached {@link PublicInputState.structuredData}.
 
-In 2.0, the upload finishes in the input where the user picked it, whether it succeeds or fails. When the agent chat ends, the assistant input shows the file as uploaded or failed. Its `contributedData` joins `structuredData`, and the file's entry in {@link ChatSDKState.pendingUploads} carries the result or the `errorMessage`. While the agent chat runs, both show the agent's input, which never holds the file.
+In 2.0, the upload finishes in the input where the user picked it, whether it succeeds or fails. When the agent chat ends, the assistant input shows the file as uploaded or failed. Its `contributedData` joins `structuredData`, and the file's entry in {@link ChatState.pendingUploads} carries the result or the `errorMessage`. While the agent chat runs, both show the agent's input, which never holds the file.
 
 ### What to do
 
