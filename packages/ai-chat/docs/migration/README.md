@@ -31,9 +31,9 @@ Each item:
 | `key` | yes | The 1.x name as a host writes it. Symbols use the API index syntax, `ChatInstance.getState`. Config paths start at the config root, `launcher.isOn`. CSS properties keep the leading `--`. Import paths are full, `@carbon/ai-chat/es-custom`. Attributes and slots are the bare name. |
 | `kind` | yes | `symbol`, `config`, `css-property`, `css-class`, `event`, `element`, `attribute`, `slot`, `language-key`, or `import-path`. Use the most specific one; `symbol` covers other exported types, functions, and members. A bus event is `event`, keyed by its `BusEventType` member, with its string name as an alias. |
 | `element` | for `attribute` and `slot` | The tag the attribute or slot belongs to. Optional for an `event` that a DOM element fires. Not allowed on other kinds. |
-| `change` | yes | `removed`, `renamed` (same job, new name), `reshaped` (same name, new type or shape), or `behavior` (same name and type, different result). |
+| `change` | yes | `removed`, `renamed` (same job, new name), `deprecated` (still works in 2.0, with a new name to move to), `reshaped` (same name, new type or shape), or `behavior` (same name and type, different result). |
 | `detection` | yes | When the host finds out: `compile` (install, type check, or build fails or warns), `runtime` (an error or warning when the page runs), or `silent` (nothing tells them). |
-| `replacement` | for `renamed` | A list of 2.0 keys. Each takes the item's `kind` unless written as `{ key: …, kind: … }`. A `symbol` replacement renders as a `{@link}`, so the build proves it exists. |
+| `replacement` | for `renamed` and `deprecated` | A list of 2.0 keys. Each takes the item's `kind` unless written as `{ key: …, kind: … }`. A `symbol` replacement renders as a `{@link}`, so the build proves it exists. |
 | `aliases` | no | Other spellings a host's code may hold, such as an event's string name, `state:change`. |
 
 The build fails when:
