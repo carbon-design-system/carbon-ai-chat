@@ -44,6 +44,8 @@ const config = [
       // generated output — must not be linted
       '**/custom-elements.json',
       'packages/ai-chat-components/.storybook-react/manifest-wrapper-registry.generated.js',
+      // codemod inputs and expected outputs, compared byte for byte
+      'packages/upgrade/transforms/__testfixtures__/**',
     ],
   },
 

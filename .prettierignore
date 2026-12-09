@@ -35,6 +35,10 @@ references
 
 packages/ai-chat/tasks/rollup.aichat.js
 
+# Codemod inputs and expected outputs. The tests compare them byte for byte with
+# what the codemod prints, which keeps the input's formatting.
+packages/upgrade/transforms/__testfixtures__/
+
 # Generated API symbol index — validated by the docs/api drift check, not prettier.
 # (The markdown embeds TypeDoc signatures / author @example code verbatim, which
 # prettier would reformat, conflicting with the byte-exact drift check.)

@@ -1,0 +1,19 @@
+{
+  "name": "@carbon/ai-chat-upgrade",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Codemods that move Carbon AI Chat hosts between major versions.",
+  "author": "IBM Corp",
+  "license": "Apache-2.0",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "jscodeshift": "17.4.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/carbon-design-system/carbon-ai-chat.git",
+    "directory": "packages/upgrade"
+  }
+}
