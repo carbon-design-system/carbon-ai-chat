@@ -15,7 +15,7 @@ Per-step files open with a "Read first: PLAN.md" pointer and declare their depen
 
 A single-step plan can live entirely in `PLAN.md`; create per-step files only when there's more than one step.
 
-Drafts exist only in the checkout that wrote them. When another worktree or session executes the plan, give it the folder's absolute path, or copy the folder into that worktree's `.github/plan-drafts/` and say which copy is current. [worktrees.md](../../../../references/worktrees.md#clean-up) covers saving drafts before you remove a worktree.
+Drafts exist only in the checkout that wrote them. When another worktree or session executes the plan, give it the folder's absolute path, or copy the folder into that worktree's `.github/plan-drafts/` and say which copy is current. Only the session driving the plan writes its `STATUS.md` and `LOG.md`. Other sessions report back to it, and a copied folder leaves those two files out. [worktrees.md](../../../../references/worktrees.md#clean-up) covers saving drafts before you remove a worktree.
 
 ## What goes in `PLAN.md`
 
