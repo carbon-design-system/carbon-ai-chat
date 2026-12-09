@@ -8,7 +8,7 @@
  */
 
 import type { ChatSDKConfig } from '../config/ChatSDKConfig';
-import type { ChatSDKErrorData } from '../config/ChatSDKErrorData';
+import type { ErrorData } from '../config/ChatSDKErrorData';
 import type { OnErrorData } from '../config/ErrorConfig';
 import type { HomeScreenConfig } from '../config/HomeScreenConfig';
 import type { LanguagePack } from '../config/LanguagePack';
@@ -78,7 +78,7 @@ interface ConversationState extends AppStateMessages {
   conversationStatus: ConversationStatus;
 
   /** The frozen error behind a `conversationStatus` of `error`, else `null`. */
-  conversationError: Readonly<ChatSDKErrorData> | null;
+  conversationError: Readonly<ErrorData> | null;
 
   /**
    * Whether we have hydrated Carbon AI Chat. This means we have loaded session history if it exists as well as the
