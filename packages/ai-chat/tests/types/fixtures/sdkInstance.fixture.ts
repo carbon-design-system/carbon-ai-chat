@@ -225,7 +225,7 @@ export const sdkStateFields: Record<keyof ChatState, true> = {
   hasInFlightUploads: true,
   isRestarting: true,
   humanAgent: true,
-  activeResponseId: true,
+  activeResponseID: true,
 };
 export const sdkState: ChatState = sdk.state.get();
 // @ts-expect-error View state is not part of the SDK state.

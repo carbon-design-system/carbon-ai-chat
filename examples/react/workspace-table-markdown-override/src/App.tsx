@@ -106,7 +106,7 @@ function App() {
                   .open({
                     title,
                     preferredLocation: 'end',
-                    workspaceId: slotName,
+                    workspaceID: slotName,
                   });
               },
             },

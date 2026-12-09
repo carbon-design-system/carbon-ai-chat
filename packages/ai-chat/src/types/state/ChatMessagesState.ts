@@ -28,7 +28,7 @@ interface ChatMessagesState {
   /**
    * The id of the most recently active response (including streaming).
    */
-  activeResponseId: string | null;
+  activeResponseID: string | null;
 }
 
 /**

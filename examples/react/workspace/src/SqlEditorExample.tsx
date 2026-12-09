@@ -36,7 +36,7 @@ import Close16 from '@carbon/icons-react/es/Close.js';
 
 interface SqlEditorExampleProps {
   instance?: ChatUIInstance;
-  workspaceId?: string;
+  workspaceID?: string;
   additionalData?: any;
 }
 
@@ -116,7 +116,7 @@ LIMIT 100;`;
 
 export function SqlEditorExample({
   instance,
-  workspaceId,
+  workspaceID,
   additionalData,
 }: SqlEditorExampleProps) {
   const [sqlContent, setSqlContent] = useState(SQL_CONTENT);
@@ -174,10 +174,10 @@ export function SqlEditorExample({
 
   React.useEffect(() => {
     console.log('SqlEditorExample rendered', {
-      workspaceId,
+      workspaceID,
       additionalData,
     });
-  }, [workspaceId, additionalData]);
+  }, [workspaceID, additionalData]);
 
   return (
     <WorkspaceShell autoCollapsibleHeader>

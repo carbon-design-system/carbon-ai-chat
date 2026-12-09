@@ -106,7 +106,7 @@ export const chatUIConfigKeeps1x: HasKeys<
 
 export const chatUIStateKeeps1x: HasKeys<
   ChatUIState,
-  | 'activeResponseId'
+  | 'activeResponseID'
   | 'customPanels'
   | 'disclaimersAccepted'
   | 'error'
@@ -173,7 +173,7 @@ export const sharedConfig: Equal<
 
 export const sharedState: Equal<
   keyof ChatState,
-  | 'activeResponseId'
+  | 'activeResponseID'
   | 'error'
   | 'hasInFlightUploads'
   | 'humanAgent'

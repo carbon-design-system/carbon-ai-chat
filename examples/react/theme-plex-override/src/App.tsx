@@ -42,29 +42,29 @@ const config: ChatUIConfig = {
 };
 
 function App() {
-  const [activeResponseId, setActiveResponseId] = useState<string | null>(null);
+  const [activeResponseID, setActiveResponseId] = useState<string | null>(null);
 
   function onBeforeRender(instance: ChatUIInstance) {
     window.chatInstance = instance;
     const initialState = instance.getState();
-    setActiveResponseId(initialState.activeResponseId ?? null);
+    setActiveResponseId(initialState.activeResponseID ?? null);
 
     instance.on({
       type: BusEventType.STATE_CHANGE,
       handler: (event: any) => {
         if (
-          event.previousState?.activeResponseId !==
-          event.newState?.activeResponseId
+          event.previousState?.activeResponseID !==
+          event.newState?.activeResponseID
         ) {
-          setActiveResponseId(event.newState.activeResponseId ?? null);
+          setActiveResponseId(event.newState.activeResponseID ?? null);
         }
       },
     });
   }
 
   const renderUserDefinedResponse = useMemo(
-    () => renderUserDefinedResponseFactory(activeResponseId),
-    [activeResponseId]
+    () => renderUserDefinedResponseFactory(activeResponseID),
+    [activeResponseID]
   );
 
   return (

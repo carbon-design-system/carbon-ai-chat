@@ -137,7 +137,7 @@ const MARKDOWN_CONFIG: WCMarkdown = {
               chatInstance.customPanels?.getPanel(PanelType.WORKSPACE).open({
                 title,
                 preferredLocation: 'end',
-                workspaceId: slotName,
+                workspaceID: slotName,
               });
             },
           },

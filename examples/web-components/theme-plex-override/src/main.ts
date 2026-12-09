@@ -47,11 +47,11 @@ export class Demo extends LitElement {
   accessor instance!: ChatUIInstance;
 
   @state()
-  accessor activeResponseId: string | null = null;
+  accessor activeResponseID: string | null = null;
 
   /**
    * Tracks callback-rendered elements so we can update their content
-   * when parent state (activeResponseId) changes.
+   * when parent state (activeResponseID) changes.
    */
   private _userDefinedElements = new Map<HTMLElement, TrackedElementData>();
 
@@ -59,27 +59,27 @@ export class Demo extends LitElement {
     // Set the instance in state.
     this.instance = instance;
     const initialState = instance.getState();
-    this.activeResponseId = initialState.activeResponseId ?? null;
+    this.activeResponseID = initialState.activeResponseID ?? null;
 
     instance.on({
       type: BusEventType.STATE_CHANGE,
       handler: (event: any) => {
         if (
-          event.previousState?.activeResponseId !==
-          event.newState?.activeResponseId
+          event.previousState?.activeResponseID !==
+          event.newState?.activeResponseID
         ) {
-          this.activeResponseId = event.newState.activeResponseId ?? null;
+          this.activeResponseID = event.newState.activeResponseID ?? null;
         }
       },
     });
   };
 
   /**
-   * When activeResponseId changes, update all tracked user_defined elements
+   * When activeResponseID changes, update all tracked user_defined elements
    * so the "is this the most recent message" display stays current.
    */
   protected updated(changedProperties: PropertyValues): void {
-    if (changedProperties.has('activeResponseId')) {
+    if (changedProperties.has('activeResponseID')) {
       for (const [el, data] of this._userDefinedElements) {
         if (!el.isConnected) {
           this._userDefinedElements.delete(el);
@@ -92,11 +92,11 @@ export class Demo extends LitElement {
 
   private updateElementContent(el: HTMLElement, data: TrackedElementData) {
     const isLatest =
-      Boolean(this.activeResponseId) &&
-      data.fullMessageId === this.activeResponseId;
+      Boolean(this.activeResponseID) &&
+      data.fullMessageId === this.activeResponseID;
     el.innerHTML = `
       ${data.text}
-      <div>Latest response id: ${this.activeResponseId ?? 'none yet'}</div>
+      <div>Latest response id: ${this.activeResponseID ?? 'none yet'}</div>
       <div>Is this the most recent message? ${isLatest ? 'Yes' : 'Nope'}</div>
     `;
   }

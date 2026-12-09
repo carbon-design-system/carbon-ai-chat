@@ -12,13 +12,13 @@
  *
  * Demonstrates: rendering `user_defined` response items via
  * `renderUserDefinedResponse`, with `STATE_CHANGE` tracking of
- * `activeResponseId` so each rendered card can show whether it is the
+ * `activeResponseID` so each rendered card can show whether it is the
  * latest message in the conversation.
  *
  * APIs exercised:
  *   - `ChatCustomElement` from `@carbon/ai-chat`
  *   - `renderUserDefinedResponse` (see `./renderUserDefinedResponse.tsx`)
- *   - `BusEventType.STATE_CHANGE` for `activeResponseId`
+ *   - `BusEventType.STATE_CHANGE` for `activeResponseID`
  *   - `MessageResponseTypes.USER_DEFINED` (see `./customSendMessage.ts`)
  *
  * Start reading at: `App()` and `renderUserDefinedResponseFactory`.
@@ -52,29 +52,29 @@ const config: ChatUIConfig = {
 };
 
 function App() {
-  const [activeResponseId, setActiveResponseId] = useState<string | null>(null);
+  const [activeResponseID, setActiveResponseId] = useState<string | null>(null);
 
   function onBeforeRender(instance: ChatUIInstance) {
     const initialState = instance.getState();
-    setActiveResponseId(initialState.activeResponseId ?? null);
+    setActiveResponseId(initialState.activeResponseID ?? null);
 
-    // BusEventType.STATE_CHANGE — mirror activeResponseId into React state so each
+    // BusEventType.STATE_CHANGE — mirror activeResponseID into React state so each
     // user-defined card can re-render when the latest response in the conversation changes.
     instance.on({
       type: BusEventType.STATE_CHANGE,
       handler: (event: BusEvent) => {
         const { previousState, newState } = event as BusEventStateChange;
-        // Skip work unless activeResponseId itself changed; STATE_CHANGE fires for any state slice.
-        if (previousState?.activeResponseId !== newState?.activeResponseId) {
-          setActiveResponseId(newState.activeResponseId ?? null);
+        // Skip work unless activeResponseID itself changed; STATE_CHANGE fires for any state slice.
+        if (previousState?.activeResponseID !== newState?.activeResponseID) {
+          setActiveResponseId(newState.activeResponseID ?? null);
         }
       },
     });
   }
 
   const renderUserDefinedResponse = useMemo(
-    () => renderUserDefinedResponseFactory(activeResponseId),
-    [activeResponseId]
+    () => renderUserDefinedResponseFactory(activeResponseID),
+    [activeResponseID]
   );
 
   return (

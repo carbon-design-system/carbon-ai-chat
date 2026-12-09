@@ -301,7 +301,7 @@ interface ChatSDKServiceDeskConfig (src/types/config/ChatSDKServiceDeskConfig.ts
   skipConnectHumanAgentCard?: boolean
 
 interface ChatState (src/types/instance/ChatSDKState.ts)
-  activeResponseId: string
+  activeResponseID: string
   error?: Readonly<ErrorData>
   hasInFlightUploads?: boolean
   humanAgent: Readonly<PersistedHumanAgentState & { isConnecting: boolean; isScreenSharing?: boolean; isReconnecting?: boolean; isTyping?: boolean; availability?: AgentAvailability | null; isUploadingFile?: boolean; }>
@@ -772,7 +772,7 @@ interface WorkspaceCustomPanelOpenOptions (src/types/instance/apiTypes.ts)
   additionalData?: unknown
   preferredLocation?: "start" | "end"
   title?: string
-  workspaceId?: string
+  workspaceID?: string
 
 type AudioItem (src/types/messaging/Messages.ts)
   = MediaItem<TUserDefinedType>

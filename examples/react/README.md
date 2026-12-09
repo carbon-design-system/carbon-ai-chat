@@ -483,8 +483,8 @@ React example that rehydrates a conversation containing multiple `user_defined` 
 | `instance.messaging.insertHistory` | instance method | Inserts the rehydrated `HistoryItem[]` produced by `customLoadHistory`. |
 | `renderUserDefinedResponse` | component prop | Returns a React component for `user_defined` items. |
 | `RenderUserDefinedState` | `@carbon/ai-chat` type | Argument to the render function — exposes `messageItem` and `fullMessage`. |
-| `BusEventType.STATE_CHANGE` | `@carbon/ai-chat` enum | Notifies on `activeResponseId` changes, including the change emitted by `insertHistory`. |
-| `instance.getState` | instance method | Reads the initial `activeResponseId` before any `STATE_CHANGE` events fire. |
+| `BusEventType.STATE_CHANGE` | `@carbon/ai-chat` enum | Notifies on `activeResponseID` changes, including the change emitted by `insertHistory`. |
+| `instance.getState` | instance method | Reads the initial `activeResponseID` before any `STATE_CHANGE` events fire. |
 | `instance.on` | instance method | Subscribes the `STATE_CHANGE` handler. |
 | `MessageResponseTypes.USER_DEFINED` | `@carbon/ai-chat` enum | Response-type discriminator that routes the message to the render handler. |
 | `MessageInputType.TEXT` | `@carbon/ai-chat` enum | Marks each fabricated user-request `HistoryItem` as a text input. |
@@ -1045,7 +1045,7 @@ React integration of `@carbon/ai-chat` demonstrating how to replace Carbon's bui
 | `messaging.customSendMessage` | config prop | Mock backend that echoes user input. |
 | `onBeforeRender` | component prop | Captures the `ChatUIInstance` and attaches event listeners. |
 | `renderUserDefinedResponse` | component prop | Renders custom response content for user-defined response types. |
-| `instance.getState` | instance method | Reads the initial `activeResponseId`. |
+| `instance.getState` | instance method | Reads the initial `activeResponseID`. |
 | `instance.on` | instance method | Attaches bus event handlers. |
 | `$css--font-face` | `@carbon/styles` SCSS var | Set to `false` to suppress Plex `@font-face` generation. |
 | `$font-families` | `@carbon/styles` SCSS var | Overrides the `sans`, `mono`, and `serif` font-family stacks. |
@@ -1157,7 +1157,7 @@ Updates one `user_defined` steps card with `ChatUIInstance.messaging.upsertMessa
 
 ### [User-defined responses](./user-defined-responses/README.md)
 
-React example that renders `user_defined` responses through the `renderUserDefinedResponse` prop and tracks the most recent message via `STATE_CHANGE` and `activeResponseId`.
+React example that renders `user_defined` responses through the `renderUserDefinedResponse` prop and tracks the most recent message via `STATE_CHANGE` and `activeResponseID`.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-react-user-defined-responses`
 
@@ -1172,8 +1172,8 @@ React example that renders `user_defined` responses through the `renderUserDefin
 | `messaging.customSendMessage` | config prop | Mock backend that emits a `user_defined` response. |
 | `renderUserDefinedResponse` | component prop | Returns a React component for `user_defined` items. |
 | `RenderUserDefinedState` | `@carbon/ai-chat` type | Argument to the render function — exposes the `messageItem` to render. |
-| `BusEventType.STATE_CHANGE` | `@carbon/ai-chat` enum | Notifies on `activeResponseId` changes. |
-| `instance.getState` | instance method | Reads the initial `activeResponseId`. |
+| `BusEventType.STATE_CHANGE` | `@carbon/ai-chat` enum | Notifies on `activeResponseID` changes. |
+| `instance.getState` | instance method | Reads the initial `activeResponseID`. |
 | `instance.on` | instance method | Subscribes the `STATE_CHANGE` handler. |
 | `MessageResponseTypes.USER_DEFINED` | `@carbon/ai-chat` enum | Response-type discriminator that routes the message to the render handler. |
 
@@ -1194,7 +1194,7 @@ Shows how to select public messages and conversation status into React while a b
 | `instance.state.get()` | `ChatUIInstance` method | Seeds messages and status. |
 | `instance.state.select()` | `ChatUIInstance` method | Updates messages and status separately. |
 | `ChatUIState.messages` | `@carbon/ai-chat` state field | Supplies the public transcript. |
-| `ChatUIState.activeResponseId` | `@carbon/ai-chat` state field | Identifies the response for the host to complete. |
+| `ChatUIState.activeResponseID` | `@carbon/ai-chat` state field | Identifies the response for the host to complete. |
 | `ChatUIState.status` | `@carbon/ai-chat` state field | Supplies the current conversation phase. |
 | `instance.messaging.upsertMessage()` | `ChatUIInstance` method | Publishes partial and complete response snapshots. |
 | `MessageState` | `@carbon/ai-chat` enum | Marks the response as streaming or complete. |
@@ -1216,7 +1216,7 @@ Shows how to select public messages and conversation status into Redux Toolkit w
 | `instance.state.get()` | `ChatUIInstance` method | Seeds messages and status. |
 | `instance.state.select()` | `ChatUIInstance` method | Dispatches messages and status separately. |
 | `ChatUIState.messages` | `@carbon/ai-chat` state field | Supplies the public transcript. |
-| `ChatUIState.activeResponseId` | `@carbon/ai-chat` state field | Identifies the response for the host to complete. |
+| `ChatUIState.activeResponseID` | `@carbon/ai-chat` state field | Identifies the response for the host to complete. |
 | `ChatUIState.status` | `@carbon/ai-chat` state field | Supplies the current conversation phase. |
 | `configureStore` | `@reduxjs/toolkit` function | Creates the narrow host store. |
 | `createSlice` | `@reduxjs/toolkit` function | Defines messages and status actions. |

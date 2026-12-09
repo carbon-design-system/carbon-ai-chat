@@ -81,7 +81,7 @@ function App() {
   const [stateText, setStateText] = useState<string>('Initial text');
   const [workspaceData, setWorkspaceData] = useState<{
     type: string | null;
-    workspaceId?: string;
+    workspaceID?: string;
     additionalData?: any;
   }>({ type: null });
 
@@ -94,7 +94,7 @@ function App() {
       handler: customWorkspacePreOpenHandler,
     });
 
-    // Subscribes to BusEventType.WORKSPACE_OPEN to capture workspaceId/additionalData and select the writeable element to render.
+    // Subscribes to BusEventType.WORKSPACE_OPEN to capture workspaceID/additionalData and select the writeable element to render.
     instance.on({
       type: BusEventType.WORKSPACE_OPEN,
       handler: customWorkspaceOpenHandler,
@@ -129,9 +129,9 @@ function App() {
     console.log(data, 'Workspace panel opened');
 
     // Extract workspace data from the event
-    const { workspaceId, additionalData } = data;
+    const { workspaceID, additionalData } = data;
     const type = (additionalData as { type?: string })?.type || null;
-    setWorkspaceData({ type, workspaceId, additionalData });
+    setWorkspaceData({ type, workspaceID, additionalData });
   }
 
   function customWorkspaceCloseHandler(event: BusEvent) {
@@ -150,9 +150,9 @@ function App() {
           case 'outstanding_orders_card':
             return (
               <OutstandingOrdersCard
-                workspaceId={messageItem.user_defined.workspace_id as string}
+                workspaceID={messageItem.user_defined.workspace_id as string}
                 onMaximize={() => {
-                  const workspaceId = messageItem.user_defined
+                  const workspaceID = messageItem.user_defined
                     ?.workspace_id as string;
                   const additionalData =
                     messageItem.user_defined?.additional_data;
@@ -160,7 +160,7 @@ function App() {
                   // Seeds workspaceData before opening so the writeable element resolves on the first render after the panel opens.
                   setWorkspaceData({
                     type: (additionalData as { type?: string })?.type || null,
-                    workspaceId,
+                    workspaceID,
                     additionalData,
                   });
 
@@ -170,7 +170,7 @@ function App() {
                   );
                   if (panel) {
                     panel.open({
-                      workspaceId,
+                      workspaceID,
                       additionalData,
                     });
                   }
@@ -199,7 +199,7 @@ function App() {
             location="workspacePanelElement"
             instance={instance}
             parentStateText={stateText}
-            workspaceId={workspaceData.workspaceId}
+            workspaceID={workspaceData.workspaceID}
             additionalData={workspaceData.additionalData}
           />
         );
@@ -209,7 +209,7 @@ function App() {
           <InventoryStatusExample
             location="workspacePanelElement"
             instance={instance}
-            workspaceId={workspaceData.workspaceId}
+            workspaceID={workspaceData.workspaceID}
             additionalData={workspaceData.additionalData}
           />
         );
@@ -219,7 +219,7 @@ function App() {
           <OutstandingOrdersExample
             location="workspacePanelElement"
             instance={instance}
-            workspaceId={workspaceData.workspaceId}
+            workspaceID={workspaceData.workspaceID}
             additionalData={workspaceData.additionalData}
           />
         );
@@ -228,7 +228,7 @@ function App() {
         component = (
           <SqlEditorExample
             instance={instance}
-            workspaceId={workspaceData.workspaceId}
+            workspaceID={workspaceData.workspaceID}
             additionalData={workspaceData.additionalData}
           />
         );

@@ -12,7 +12,7 @@ import React from 'react';
 
 import { CustomResponseExample } from './CustomResponseExample';
 
-function renderUserDefinedResponseFactory(activeResponseId?: string | null) {
+function renderUserDefinedResponseFactory(activeResponseID?: string | null) {
   return function renderUserDefinedResponse(
     state: RenderUserDefinedState,
     _instance: ChatUIInstance
@@ -23,7 +23,7 @@ function renderUserDefinedResponseFactory(activeResponseId?: string | null) {
 
     if (messageItem) {
       const isActive =
-        Boolean(activeResponseId) && state.fullMessage?.id === activeResponseId;
+        Boolean(activeResponseID) && state.fullMessage?.id === activeResponseID;
 
       switch (messageItem.user_defined?.user_defined_type) {
         case 'my_unique_identifier':
@@ -31,7 +31,7 @@ function renderUserDefinedResponseFactory(activeResponseId?: string | null) {
             <CustomResponseExample
               data={messageItem.user_defined as { type: string; text: string }}
               isLatestMessage={isActive}
-              latestResponseId={activeResponseId ?? undefined}
+              latestResponseId={activeResponseID ?? undefined}
             />
           );
         default:

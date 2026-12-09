@@ -28,11 +28,11 @@ Workspace feature wrapped in a right-hand sliding sidebar — built on the shipp
 | `onBeforeRender` | property | Captures the `ChatUIInstance` and subscribes to events. |
 | `instance.on` | method | Subscribes to state, workspace, and view events. |
 | `renderUserDefinedResponse` | property | Renders the outstanding-orders card via a host callback. |
-| `instance.getState` | method | Reads initial `activeResponseId`. |
+| `instance.getState` | method | Reads initial `activeResponseID`. |
 | `instance.changeView` | method | Toggles between `LAUNCHER` and `MAIN_WINDOW`. |
 | `instance.customPanels.getPanel` | method | Retrieves the workspace panel handle. |
 | `panel.open` | method | Opens the workspace from the card's maximize button. |
-| `BusEventType.STATE_CHANGE` | enum | Tracks `activeResponseId`. |
+| `BusEventType.STATE_CHANGE` | enum | Tracks `activeResponseID`. |
 | `BusEventType.WORKSPACE_PRE_OPEN` | enum | Starts sidebar expand animation. |
 | `BusEventType.WORKSPACE_OPEN` | enum | Loads workspace data. |
 | `BusEventType.WORKSPACE_PRE_CLOSE` | enum | Starts sidebar contract animation. |

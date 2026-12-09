@@ -12,7 +12,7 @@
  *
  * Demonstrates: rehydrating a conversation that contains multiple
  * `user_defined` cards via `customLoadHistory` + `insertHistory`, and
- * showing that `activeResponseId` (read via `instance.getState()` and
+ * showing that `activeResponseID` (read via `instance.getState()` and
  * tracked via `BusEventType.STATE_CHANGE`) correctly identifies only the
  * most-recent card as active across a multi-card view.
  *
@@ -21,7 +21,7 @@
  *   - `messaging.customLoadHistory` (see `./customLoadHistory.ts`)
  *   - `instance.messaging.clearConversation` / `insertHistory`
  *   - `renderUserDefinedResponse` (see `./renderUserDefinedResponse.tsx`)
- *   - `BusEventType.STATE_CHANGE` for `activeResponseId`
+ *   - `BusEventType.STATE_CHANGE` for `activeResponseID`
  *   - `MessageResponseTypes.USER_DEFINED` (see `./customSendMessage.ts`)
  *
  * Start reading at: `App()` then `onBeforeRender`.
@@ -58,21 +58,21 @@ const config: ChatUIConfig = {
 };
 
 function App() {
-  const [activeResponseId, setActiveResponseId] = useState<string | null>(null);
+  const [activeResponseID, setActiveResponseId] = useState<string | null>(null);
 
   function onBeforeRender(instance: ChatUIInstance) {
-    // Order is load-bearing: seed → subscribe → insertHistory. If insertHistory ran first, the resulting STATE_CHANGE for activeResponseId would fire before the listener exists and the seeded null would stick.
+    // Order is load-bearing: seed → subscribe → insertHistory. If insertHistory ran first, the resulting STATE_CHANGE for activeResponseID would fire before the listener exists and the seeded null would stick.
     const initialState = instance.getState();
-    setActiveResponseId(initialState.activeResponseId ?? null);
+    setActiveResponseId(initialState.activeResponseID ?? null);
 
-    // BusEventType.STATE_CHANGE — mirror activeResponseId into React state so each user-defined card can re-render when the latest response in the conversation changes (including the change emitted by insertHistory below).
+    // BusEventType.STATE_CHANGE — mirror activeResponseID into React state so each user-defined card can re-render when the latest response in the conversation changes (including the change emitted by insertHistory below).
     instance.on({
       type: BusEventType.STATE_CHANGE,
       handler: (event: BusEvent) => {
         const { previousState, newState } = event as BusEventStateChange;
-        // Skip work unless activeResponseId itself changed; STATE_CHANGE fires for any state slice.
-        if (previousState?.activeResponseId !== newState?.activeResponseId) {
-          setActiveResponseId(newState.activeResponseId ?? null);
+        // Skip work unless activeResponseID itself changed; STATE_CHANGE fires for any state slice.
+        if (previousState?.activeResponseID !== newState?.activeResponseID) {
+          setActiveResponseId(newState.activeResponseID ?? null);
         }
       },
     });
@@ -86,8 +86,8 @@ function App() {
   }
 
   const renderUserDefinedResponse = useMemo(
-    () => renderUserDefinedResponseFactory(activeResponseId),
-    [activeResponseId]
+    () => renderUserDefinedResponseFactory(activeResponseID),
+    [activeResponseID]
   );
 
   return (

@@ -28,13 +28,13 @@ async function host(call: () => unknown): Promise<void> {
   });
 }
 
-const activeResponseId = (instance: ChatUIInstance) =>
-  instance.getState().activeResponseId;
+const activeResponseID = (instance: ChatUIInstance) =>
+  instance.getState().activeResponseID;
 
-// @covers state.activeResponseId instance.messaging.addMessage instance.send
+// @covers state.activeResponseID instance.messaging.addMessage instance.send
 // @covers instance.messaging.addMessageChunk instance.messaging.removeMessages
 // @covers instance.messaging.clearConversation instance.messaging.restartConversation
-describe('activeResponseId', () => {
+describe('activeResponseID', () => {
   contractSetup();
 
   async function mount(): Promise<{
@@ -53,30 +53,30 @@ describe('activeResponseId', () => {
 
   it('starts null', async () => {
     const { instance } = await mount();
-    expect(activeResponseId(instance)).toBeNull();
+    expect(activeResponseID(instance)).toBeNull();
   });
 
   it('names the latest response the host added', async () => {
     const { instance } = await mount();
     await host(() => instance.messaging.addMessage(textResponse('a', 'r1')));
-    expect(activeResponseId(instance)).toBe('r1');
+    expect(activeResponseID(instance)).toBe('r1');
     await host(() => instance.messaging.addMessage(textResponse('b', 'r2')));
-    expect(activeResponseId(instance)).toBe('r2');
+    expect(activeResponseID(instance)).toBe('r2');
   });
 
   it('clears on send, and names the reply once it arrives', async () => {
     const { instance, backend } = await mount();
     await host(() => instance.messaging.addMessage(textResponse('a', 'r1')));
     const started = await startSend(instanceSender(instance, backend), 'hello');
-    expect(activeResponseId(instance)).toBeNull();
+    expect(activeResponseID(instance)).toBeNull();
     await host(() =>
       instance.messaging.addMessage(
         textResponse('b', 'r2', { request_id: started.sent.request.id })
       )
     );
-    expect(activeResponseId(instance)).toBe('r2');
+    expect(activeResponseID(instance)).toBe('r2');
     await finishSend(started);
-    expect(activeResponseId(instance)).toBe('r2');
+    expect(activeResponseID(instance)).toBe('r2');
   });
 
   it('names a streamed response from its first chunk', async () => {
@@ -91,7 +91,7 @@ describe('activeResponseId', () => {
         streaming_metadata: { response_id: 'stream-1' },
       })
     );
-    expect(activeResponseId(instance)).toBe('stream-1');
+    expect(activeResponseID(instance)).toBe('stream-1');
   });
 
   it('falls back to the previous response when the latest is removed', async () => {
@@ -99,20 +99,20 @@ describe('activeResponseId', () => {
     await host(() => instance.messaging.addMessage(textResponse('a', 'r1')));
     await host(() => instance.messaging.addMessage(textResponse('b', 'r2')));
     await host(() => instance.messaging.removeMessages(['r2']));
-    expect(activeResponseId(instance)).toBe('r1');
+    expect(activeResponseID(instance)).toBe('r1');
   });
 
   it('clears on clearConversation', async () => {
     const { instance } = await mount();
     await host(() => instance.messaging.addMessage(textResponse('a', 'r1')));
     await host(() => instance.messaging.clearConversation());
-    expect(activeResponseId(instance)).toBeNull();
+    expect(activeResponseID(instance)).toBeNull();
   });
 
   it('clears on restartConversation', async () => {
     const { instance } = await mount();
     await host(() => instance.messaging.addMessage(textResponse('a', 'r1')));
     await host(() => instance.messaging.restartConversation());
-    expect(activeResponseId(instance)).toBeNull();
+    expect(activeResponseID(instance)).toBeNull();
   });
 });

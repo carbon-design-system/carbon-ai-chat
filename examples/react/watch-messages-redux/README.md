@@ -26,7 +26,7 @@ Shows how to select public messages and conversation status into Redux Toolkit w
 | `instance.state.get()` | `ChatUIInstance` method | Seeds messages and status. |
 | `instance.state.select()` | `ChatUIInstance` method | Dispatches messages and status separately. |
 | `ChatUIState.messages` | `@carbon/ai-chat` state field | Supplies the public transcript. |
-| `ChatUIState.activeResponseId` | `@carbon/ai-chat` state field | Identifies the response for the host to complete. |
+| `ChatUIState.activeResponseID` | `@carbon/ai-chat` state field | Identifies the response for the host to complete. |
 | `ChatUIState.status` | `@carbon/ai-chat` state field | Supplies the current conversation phase. |
 | `configureStore` | `@reduxjs/toolkit` function | Creates the narrow host store. |
 | `createSlice` | `@reduxjs/toolkit` function | Defines messages and status actions. |

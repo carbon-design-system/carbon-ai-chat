@@ -148,11 +148,11 @@ class HistoryWorkflow {
     const lastMessage = lastId
       ? newAppStateMessages.allMessagesByID[lastId]
       : null;
-    const activeResponseId =
+    const activeResponseID =
       lastMessage && isResponse(lastMessage) ? lastMessage.id : null;
 
     this.serviceManager.store.dispatch(
-      actions.setActiveResponseId(activeResponseId)
+      actions.setActiveResponseId(activeResponseID)
     );
     await this.serviceManager.messageCoordinator.createElementsForUserDefinedResponses(
       history.messageHistory

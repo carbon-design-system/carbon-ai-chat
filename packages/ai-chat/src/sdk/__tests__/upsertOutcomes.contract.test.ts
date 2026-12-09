@@ -103,7 +103,7 @@ describe('SDK public upsert outcomes', () => {
       await write(['Fixed child', 'Draft child']);
       const before = sdk.state.get();
       const beforeItems = drawn(before, 'model');
-      expect(before.activeResponseId).toBe('model');
+      expect(before.activeResponseID).toBe('model');
       expect(beforeItems.map(({ id, parentID }) => [id, parentID])).toEqual([
         ['model:i:0', undefined],
         ['model:i:0:i:0', 'model:i:0'],
@@ -115,10 +115,10 @@ describe('SDK public upsert outcomes', () => {
       await sdk.messaging.upsertMessage('prior', MessageState.COMPLETE, () =>
         textResponse('prior', 'Prior message edited')
       );
-      expect(sdk.state.get().activeResponseId).toBe('prior');
+      expect(sdk.state.get().activeResponseID).toBe('prior');
       await write(['Fixed child', 'Final child']);
       const edited = sdk.state.get();
-      expect(edited.activeResponseId).toBe('model');
+      expect(edited.activeResponseID).toBe('model');
       expect(edited.messages.map(({ id }) => id)).toEqual(['prior', 'model']);
       expect(drawnTexts(edited, 'model')).toEqual([
         'Fixed child',
@@ -137,7 +137,7 @@ describe('SDK public upsert outcomes', () => {
         'model:i:0:f:0',
       ]);
       expect(drawnTexts(after, 'model')).toEqual(['Fixed child']);
-      expect(after.activeResponseId).toBe('model');
+      expect(after.activeResponseID).toBe('model');
       expect(drawnTexts(before, 'model')).toEqual([
         'Fixed child',
         'Draft child',

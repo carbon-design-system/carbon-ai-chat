@@ -54,7 +54,7 @@ type WorkspaceEvent =
 const OPTIONS: WorkspaceCustomPanelOpenOptions = {
   title: 'Contract workspace',
   preferredLocation: 'start',
-  workspaceId: 'contract-workspace',
+  workspaceID: 'contract-workspace',
   additionalData: { source: 'contract' },
 };
 
@@ -93,7 +93,7 @@ function summary(event: BusEvent) {
   const { data } = event as WorkspaceEvent;
   return {
     type: event.type,
-    workspaceId: data.workspaceId,
+    workspaceID: data.workspaceID,
     additionalData: data.additionalData,
   };
 }
@@ -112,7 +112,7 @@ function writeWorkspaceContent(instance: ChatUIInstance): HTMLElement {
 // @covers state.customPanels.workspace.isOpen state.customPanels.workspace.options
 // @covers state.customPanels.workspace.workspaceID
 // @covers state.customPanels.workspace.additionalData
-// @covers state.workspace.options.title state.workspace.options.workspaceId
+// @covers state.workspace.options.title state.workspace.options.workspaceID
 // @covers state.workspace.options.additionalData
 // @covers instance.customPanels.getPanel().open instance.customPanels.getPanel().close
 describe('workspace state', () => {
@@ -271,19 +271,19 @@ describe('workspace state', () => {
 describe('workspace events', () => {
   contractSetup();
 
-  it('fires pre:open then open with the workspaceId and additionalData', async () => {
+  it('fires pre:open then open with the workspaceID and additionalData', async () => {
     const { instance } = await mountOpen();
     const events = recordEvents(instance, WORKSPACE_EVENTS);
     await openWorkspace(instance, OPTIONS);
     expect(events.events.map(summary)).toEqual([
       {
         type: BusEventType.WORKSPACE_PRE_OPEN,
-        workspaceId: 'contract-workspace',
+        workspaceID: 'contract-workspace',
         additionalData: { source: 'contract' },
       },
       {
         type: BusEventType.WORKSPACE_OPEN,
-        workspaceId: 'contract-workspace',
+        workspaceID: 'contract-workspace',
         additionalData: { source: 'contract' },
       },
     ]);
@@ -297,15 +297,28 @@ describe('workspace events', () => {
     expect(events.events.map(summary)).toEqual([
       {
         type: BusEventType.WORKSPACE_PRE_CLOSE,
-        workspaceId: 'contract-workspace',
+        workspaceID: 'contract-workspace',
         additionalData: { source: 'contract' },
       },
       {
         type: BusEventType.WORKSPACE_CLOSE,
-        workspaceId: 'contract-workspace',
+        workspaceID: 'contract-workspace',
         additionalData: { source: 'contract' },
       },
     ]);
+  });
+
+  it('carries the ID only as workspaceID, never as workspaceId', async () => {
+    const { instance } = await mountOpen();
+    const events = recordEvents(instance, WORKSPACE_EVENTS);
+    await openWorkspace(instance, OPTIONS);
+    await closeWorkspace(instance);
+    expect(events.events).toHaveLength(4);
+    for (const event of events.events) {
+      const { data } = event as WorkspaceEvent;
+      expect(data).toHaveProperty('workspaceID', 'contract-workspace');
+      expect(data).not.toHaveProperty('workspaceId');
+    }
   });
 
   it('fires pre:open while closed and open once open; pre:close while open and close once closed', async () => {
@@ -336,12 +349,12 @@ describe('workspace events', () => {
     expect(events.events.map(summary)).toEqual([
       {
         type: BusEventType.WORKSPACE_PRE_OPEN,
-        workspaceId: undefined,
+        workspaceID: undefined,
         additionalData: undefined,
       },
       {
         type: BusEventType.WORKSPACE_OPEN,
-        workspaceId: undefined,
+        workspaceID: undefined,
         additionalData: undefined,
       },
     ]);
@@ -385,7 +398,7 @@ describe('workspace events', () => {
       },
     });
     await openWorkspace(instance, {
-      workspaceId: 'contract-workspace',
+      workspaceID: 'contract-workspace',
       additionalData: { source: 'host' },
     });
     expect(instance.state.get().workspace.additionalData).toEqual({
@@ -403,7 +416,7 @@ describe('workspace events', () => {
     const additionalData = { source: 'host' };
     const events = recordEvents(instance, WORKSPACE_EVENTS);
     await openWorkspace(instance, {
-      workspaceId: 'contract-workspace',
+      workspaceID: 'contract-workspace',
       additionalData,
     });
     await closeWorkspace(instance);
@@ -431,14 +444,14 @@ describe('workspace events', () => {
         instance.state.get().workspace.workspaceID === 'first-workspace'
       ) {
         replacementOpen = workspacePanel(instance).open({
-          workspaceId: 'second-workspace',
+          workspaceID: 'second-workspace',
           additionalData: replacement,
         });
       }
     });
     try {
       await openWorkspace(instance, {
-        workspaceId: 'first-workspace',
+        workspaceID: 'first-workspace',
         additionalData: { source: 'first' },
       });
       await act(() => replacementOpen);
@@ -465,15 +478,15 @@ describe('workspace events', () => {
     await openWorkspace(instance, OPTIONS);
     const events = recordEvents(instance, WORKSPACE_EVENTS);
     await openWorkspace(instance, {
-      workspaceId: 'second-workspace',
+      workspaceID: 'second-workspace',
       additionalData: { source: 'second' },
     });
     const first = {
-      workspaceId: 'contract-workspace',
+      workspaceID: 'contract-workspace',
       additionalData: { source: 'contract' },
     };
     const second = {
-      workspaceId: 'second-workspace',
+      workspaceID: 'second-workspace',
       additionalData: { source: 'second' },
     };
     expect(events.events.map(summary)).toEqual([
@@ -519,12 +532,12 @@ describe('workspace events', () => {
     expect(events.events.map(summary)).toEqual([
       {
         type: BusEventType.WORKSPACE_PRE_OPEN,
-        workspaceId: 'contract-workspace',
+        workspaceID: 'contract-workspace',
         additionalData: { source: 'contract' },
       },
       {
         type: BusEventType.WORKSPACE_OPEN,
-        workspaceId: undefined,
+        workspaceID: undefined,
         additionalData: undefined,
       },
     ]);
@@ -564,7 +577,7 @@ describe('workspace events', () => {
     instance.on({ type: BusEventType.WORKSPACE_PRE_CLOSE, handler });
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     try {
-      await openWorkspace(instance, { workspaceId: 'second-workspace' });
+      await openWorkspace(instance, { workspaceID: 'second-workspace' });
       expect(error.mock.calls.some((call) => call.includes(failure))).toBe(
         true
       );
@@ -573,7 +586,7 @@ describe('workspace events', () => {
     }
     expect(handler).toHaveBeenCalledTimes(1);
     expect(
-      events.events.map((event) => [event.type, summary(event).workspaceId])
+      events.events.map((event) => [event.type, summary(event).workspaceID])
     ).toEqual([
       [BusEventType.WORKSPACE_PRE_CLOSE, 'contract-workspace'],
       [BusEventType.WORKSPACE_PRE_OPEN, 'second-workspace'],
@@ -581,7 +594,7 @@ describe('workspace events', () => {
     ]);
     expect(instance.state.get().workspace).toEqual({
       isOpen: true,
-      options: { preferredLocation: 'end', workspaceId: 'second-workspace' },
+      options: { preferredLocation: 'end', workspaceID: 'second-workspace' },
       workspaceID: 'second-workspace',
       additionalData: undefined,
     });
@@ -702,7 +715,7 @@ describe('workspace opened from a preview card', () => {
       isOpen: true,
       options: {
         preferredLocation: 'start',
-        workspaceId: 'card-workspace',
+        workspaceID: 'card-workspace',
         additionalData: { from: 'card' },
       },
       workspaceID: 'card-workspace',
@@ -718,7 +731,7 @@ describe('workspace opened from a preview card', () => {
       [BusEventType.WORKSPACE_PRE_OPEN, BusEventType.WORKSPACE_OPEN].map(
         (type) => ({
           type,
-          workspaceId: 'card-workspace',
+          workspaceID: 'card-workspace',
           additionalData: { from: 'card' },
           message: undefined as unknown,
           fullMessage: undefined as unknown,
@@ -757,7 +770,7 @@ describe('workspace opened from a preview card', () => {
     await click(cardB);
     await waitFor(() => expect(events.types()).toHaveLength(4));
     expect(
-      events.events.map((event) => [event.type, summary(event).workspaceId])
+      events.events.map((event) => [event.type, summary(event).workspaceID])
     ).toEqual([
       [BusEventType.WORKSPACE_PRE_CLOSE, 'card-a'],
       [BusEventType.WORKSPACE_CLOSE, 'card-a'],

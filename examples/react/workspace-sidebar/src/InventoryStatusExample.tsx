@@ -12,7 +12,7 @@
  *
  * Demonstrates: rendering inside the `workspacePanelElement` WriteableElement
  * slot from a `PREVIEW_CARD` whose `additional_data.type` is
- * `inventory_status`. The component echoes the `workspaceId` and
+ * `inventory_status`. The component echoes the `workspaceID` and
  * `additionalData` payload it received and calls
  * `instance.customPanels.getPanel(PanelType.WORKSPACE).close()` from its
  * Close / Cancel actions to dismiss the panel.
@@ -44,14 +44,14 @@ import { AILabel, Tag } from '@carbon/react';
 interface InventoryStatusExampleProps {
   location: string;
   instance: ChatUIInstance;
-  workspaceId?: string;
+  workspaceID?: string;
   additionalData?: any;
 }
 
 function InventoryStatusExample({
   location,
   instance,
-  workspaceId,
+  workspaceID,
   additionalData,
 }: InventoryStatusExampleProps) {
   const handleClose = () => {
@@ -154,7 +154,7 @@ function InventoryStatusExample({
           Location: <strong>{location}</strong>
         </p>
         <p>
-          Workspace ID: <strong>{workspaceId || 'Not provided'}</strong>
+          Workspace ID: <strong>{workspaceID || 'Not provided'}</strong>
         </p>
         <br />
         <h4>Additional Data from Preview Card:</h4>

@@ -57,7 +57,7 @@ const fullMessage: MessageResponse = {
 
 export const olderPreOpen: BusEventWorkspacePreOpen = {
   type: BusEventType.WORKSPACE_PRE_OPEN,
-  data: { workspaceId: 'plan', message: card, fullMessage },
+  data: { workspaceID: 'plan', message: card, fullMessage },
 };
 
 export const olderClose: BusEventWorkspaceClose = {

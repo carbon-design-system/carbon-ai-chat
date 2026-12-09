@@ -41,7 +41,7 @@ export class OutstandingOrdersExample extends LitElement {
   accessor instance: ChatUIInstance | undefined;
 
   @property({ type: String })
-  accessor workspaceId: string | undefined;
+  accessor workspaceID: string | undefined;
 
   @property({ type: Object })
   accessor additionalData: any;
@@ -62,7 +62,7 @@ export class OutstandingOrdersExample extends LitElement {
     // Debug wiring so payload shape from panel.open() is observable when the workspace mounts.
     console.log('OutstandingOrdersExample rendered', {
       location: this.location,
-      workspaceId: this.workspaceId,
+      workspaceID: this.workspaceID,
       additionalData: this.additionalData,
     });
   }

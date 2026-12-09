@@ -269,7 +269,7 @@ describe('public host panel lifecycle', () => {
     for (const cycle of [1, 2]) {
       await act(() =>
         panel.open({
-          workspaceId: `cycle-${cycle}`,
+          workspaceID: `cycle-${cycle}`,
           additionalData: { cycle },
         })
       );
@@ -301,7 +301,7 @@ describe('public host panel lifecycle', () => {
       disableAnimation: true,
     });
     const workspace = instance.customPanels.getPanel(PanelType.WORKSPACE);
-    await act(() => workspace.open({ workspaceId: 'beside-default' }));
+    await act(() => workspace.open({ workspaceID: 'beside-default' }));
     expect(instance.state.get().workspace.isOpen).toBe(true);
     expect(instance.state.get().customPanels.default.isOpen).toBe(true);
     await act(() => workspace.close());

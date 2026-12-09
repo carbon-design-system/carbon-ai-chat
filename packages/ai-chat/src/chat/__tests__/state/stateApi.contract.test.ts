@@ -81,7 +81,7 @@ describe('state.get', () => {
       'isMessageLoadingCounter',
       'isMessageLoadingText',
       'isHydratingCounter',
-      'activeResponseId',
+      'activeResponseID',
       'input',
       'customPanels',
       'workspace',

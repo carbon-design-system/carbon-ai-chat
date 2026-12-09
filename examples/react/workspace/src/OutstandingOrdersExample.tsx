@@ -44,19 +44,19 @@ import './OutstandingOrdersExample.css';
 interface OutstandingOrdersExampleProps {
   location: string;
   instance: ChatUIInstance;
-  workspaceId?: string;
+  workspaceID?: string;
   additionalData?: any;
 }
 
 export function OutstandingOrdersExample({
   location,
   instance,
-  workspaceId,
+  workspaceID,
   additionalData,
 }: OutstandingOrdersExampleProps) {
   console.log('OutstandingOrdersExample rendered', {
     location,
-    workspaceId,
+    workspaceID,
     additionalData,
   });
 

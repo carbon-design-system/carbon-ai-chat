@@ -11,7 +11,7 @@
  * Workspace component for the workspace example (excess inventory report).
  *
  * Demonstrates: the `workspacePanelElement` writeable element receiving
- * `workspaceId` and `additional_data` from a PREVIEW_CARD click, then closing
+ * `workspaceID` and `additional_data` from a PREVIEW_CARD click, then closing
  * itself via `instance.customPanels.getPanel(PanelType.WORKSPACE).close()`.
  *
  * APIs exercised:
@@ -64,7 +64,7 @@ interface InventoryReportExampleProps {
   location: string;
   instance: ChatUIInstance;
   parentStateText: string;
-  workspaceId?: string;
+  workspaceID?: string;
   additionalData?: any;
 }
 
@@ -72,7 +72,7 @@ function InventoryReportExample({
   location,
   instance,
   parentStateText,
-  workspaceId,
+  workspaceID,
   additionalData,
 }: InventoryReportExampleProps) {
   const handleClose = () => {
@@ -287,7 +287,7 @@ function InventoryReportExample({
         <br />
         <h4>Data Flow Demonstration:</h4>
         <p>
-          Workspace ID: <strong>{workspaceId || 'Not provided'}</strong>
+          Workspace ID: <strong>{workspaceID || 'Not provided'}</strong>
         </p>
         <br />
         <h4>Additional Data from Preview Card:</h4>

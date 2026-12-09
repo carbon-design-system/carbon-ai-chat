@@ -32,7 +32,7 @@ function messages(): AppStateMessages {
     assistantMessageState: {
       messageIDs: ['historical'],
       localMessageIDs: [],
-      activeResponseId: null,
+      activeResponseID: null,
     },
   };
 }
@@ -48,7 +48,7 @@ it('keeps insertion response and footer replays separate and restores scroll las
     assistantMessageState: {
       messageIDs: [],
       localMessageIDs: [],
-      activeResponseId: null,
+      activeResponseID: null,
     },
   };
   const manager = {

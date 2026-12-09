@@ -11,7 +11,7 @@
  * Mock backend for the Watch / Messages example.
  *
  * A welcome button starts one partial response with a request-derived ID.
- * The host completes that response through the public activeResponseId.
+ * The host completes that response through the public activeResponseID.
  */
 
 import {

@@ -286,7 +286,7 @@ const stateIDs = (instance: ChatUIInstance) =>
   instance.getState().messages.map(({ id }) => id);
 
 // @covers config.messaging.customLoadHistory event.history:begin
-// @covers event.history:end state.messages state.status state.activeResponseId
+// @covers event.history:end state.messages state.status state.activeResponseID
 describe('customLoadHistory at startup', () => {
   contractSetup();
 
@@ -326,7 +326,7 @@ describe('customLoadHistory at startup', () => {
     expect(eventIDs(end)).toEqual(['q1', 'a1']);
     const state = instance.getState();
     expect(state.messages[1]).toMatchObject({ request_id: 'q1' });
-    expect(state.activeResponseId).toBe('a1');
+    expect(state.activeResponseID).toBe('a1');
     expect(state.status).toBe('ready');
     expect(backend.requests).toHaveLength(0);
   });

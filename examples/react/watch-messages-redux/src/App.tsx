@@ -48,10 +48,10 @@ function App() {
       return;
     }
     const snapshot = instance.state.get();
-    if (snapshot?.status !== 'streaming' || !snapshot.activeResponseId) {
+    if (snapshot?.status !== 'streaming' || !snapshot.activeResponseID) {
       return;
     }
-    const id = snapshot.activeResponseId;
+    const id = snapshot.activeResponseID;
     void instance.messaging.upsertMessage(
       id,
       MessageState.COMPLETE,

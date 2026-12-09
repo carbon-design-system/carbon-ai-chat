@@ -937,7 +937,7 @@ export interface BusEventWorkspacePreOpen extends BusEvent {
     /**
      * The ID of the given workspace.
      */
-    workspaceId?: string;
+    workspaceID?: string;
 
     /**
      * Additional meta data.
@@ -979,7 +979,7 @@ export interface BusEventWorkspaceOpen extends BusEvent {
     /**
      * The ID of the given workspace.
      */
-    workspaceId?: string;
+    workspaceID?: string;
 
     /**
      * Additional meta data.
@@ -1021,7 +1021,7 @@ export interface BusEventWorkspacePreClose extends BusEvent {
     /**
      * The ID of the given workspace.
      */
-    workspaceId?: string;
+    workspaceID?: string;
 
     /**
      * Additional meta data.
@@ -1063,7 +1063,7 @@ export interface BusEventWorkspaceClose extends BusEvent {
     /**
      * The ID of the given workspace.
      */
-    workspaceId?: string;
+    workspaceID?: string;
 
     /**
      * Additional meta data.

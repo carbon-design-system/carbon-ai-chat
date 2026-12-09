@@ -303,7 +303,7 @@ export interface WorkspaceCustomPanelOpenOptions {
   /**
    * The ID of the workspace being opened. This will be included in WORKSPACE_PRE_CLOSE and WORKSPACE_CLOSE events.
    */
-  workspaceId?: string;
+  workspaceID?: string;
 
   /**
    * Additional metadata associated with the workspace. This will be included in WORKSPACE_PRE_CLOSE and WORKSPACE_CLOSE events.

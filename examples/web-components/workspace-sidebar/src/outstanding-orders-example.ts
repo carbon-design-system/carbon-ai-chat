@@ -270,7 +270,7 @@ export class OutstandingOrdersExample extends LitElement {
   accessor instance: ChatUIInstance | undefined;
 
   @property({ type: String })
-  accessor workspaceId: string | undefined;
+  accessor workspaceID: string | undefined;
 
   @property({ type: Object })
   accessor additionalData: any;
@@ -291,7 +291,7 @@ export class OutstandingOrdersExample extends LitElement {
     // Debug log surfaces the data flowed in from the preview-card maximize handler so integrators can verify the payload.
     console.log('OutstandingOrdersExample rendered', {
       location: this.location,
-      workspaceId: this.workspaceId,
+      workspaceID: this.workspaceID,
       additionalData: this.additionalData,
     });
   }

@@ -95,7 +95,7 @@ function PreviewCardComponent(props: PreviewCardComponentProps) {
     panel
       .open({
         ...workspace_options,
-        workspaceId: workspace_id,
+        workspaceID: workspace_id,
         additionalData: additional_data,
       })
       .catch((error) => {

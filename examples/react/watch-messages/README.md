@@ -26,7 +26,7 @@ Shows how to select public messages and conversation status into React while a b
 | `instance.state.get()` | `ChatUIInstance` method | Seeds messages and status. |
 | `instance.state.select()` | `ChatUIInstance` method | Updates messages and status separately. |
 | `ChatUIState.messages` | `@carbon/ai-chat` state field | Supplies the public transcript. |
-| `ChatUIState.activeResponseId` | `@carbon/ai-chat` state field | Identifies the response for the host to complete. |
+| `ChatUIState.activeResponseID` | `@carbon/ai-chat` state field | Identifies the response for the host to complete. |
 | `ChatUIState.status` | `@carbon/ai-chat` state field | Supplies the current conversation phase. |
 | `instance.messaging.upsertMessage()` | `ChatUIInstance` method | Publishes partial and complete response snapshots. |
 | `MessageState` | `@carbon/ai-chat` enum | Marks the response as streaming or complete. |

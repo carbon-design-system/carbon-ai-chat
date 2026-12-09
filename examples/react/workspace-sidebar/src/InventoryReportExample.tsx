@@ -12,7 +12,7 @@
  *
  * Demonstrates: rendering inside the `workspacePanelElement` WriteableElement
  * slot from a `PREVIEW_CARD` message whose `additional_data.type` is
- * `inventory_report`. Receives `workspaceId` and `additionalData` props so the
+ * `inventory_report`. Receives `workspaceID` and `additionalData` props so the
  * panel can echo them back, and uses
  * `instance.customPanels.getPanel(PanelType.WORKSPACE).close()` to dismiss
  * itself when the user picks Close or Cancel.
@@ -67,7 +67,7 @@ interface InventoryReportExampleProps {
   location: string;
   instance: ChatUIInstance;
   parentStateText: string;
-  workspaceId?: string;
+  workspaceID?: string;
   additionalData?: any;
 }
 
@@ -75,7 +75,7 @@ function InventoryReportExample({
   location,
   instance,
   parentStateText,
-  workspaceId,
+  workspaceID,
   additionalData,
 }: InventoryReportExampleProps) {
   const handleClose = () => {
@@ -290,7 +290,7 @@ function InventoryReportExample({
         <br />
         <h4>Data Flow Demonstration:</h4>
         <p>
-          Workspace ID: <strong>{workspaceId || 'Not provided'}</strong>
+          Workspace ID: <strong>{workspaceID || 'Not provided'}</strong>
         </p>
         <br />
         <h4>Additional Data from Preview Card:</h4>

@@ -1,13 +1,13 @@
 # User-defined responses
 
-React example that renders `user_defined` responses through the `renderUserDefinedResponse` prop and tracks the most recent message via `STATE_CHANGE` and `activeResponseId`.
+React example that renders `user_defined` responses through the `renderUserDefinedResponse` prop and tracks the most recent message via `STATE_CHANGE` and `activeResponseID`.
 
 ## What this example shows
 
 - Mounting `ChatCustomElement`.
 - Returning a React component from `renderUserDefinedResponse` for `user_defined` message items.
-- Subscribing to `BusEventType.STATE_CHANGE` to track the chat's `activeResponseId` and re-render the user-defined view as the latest message changes.
-- Memoizing the render function with `useMemo` so React only rebuilds it when `activeResponseId` flips.
+- Subscribing to `BusEventType.STATE_CHANGE` to track the chat's `activeResponseID` and re-render the user-defined view as the latest message changes.
+- Memoizing the render function with `useMemo` so React only rebuilds it when `activeResponseID` flips.
 
 ## When to use this pattern
 
@@ -24,8 +24,8 @@ React example that renders `user_defined` responses through the `renderUserDefin
 | `messaging.customSendMessage` | config prop | Mock backend that emits a `user_defined` response. |
 | `renderUserDefinedResponse` | component prop | Returns a React component for `user_defined` items. |
 | `RenderUserDefinedState` | `@carbon/ai-chat` type | Argument to the render function — exposes the `messageItem` to render. |
-| `BusEventType.STATE_CHANGE` | `@carbon/ai-chat` enum | Notifies on `activeResponseId` changes. |
-| `instance.getState` | instance method | Reads the initial `activeResponseId`. |
+| `BusEventType.STATE_CHANGE` | `@carbon/ai-chat` enum | Notifies on `activeResponseID` changes. |
+| `instance.getState` | instance method | Reads the initial `activeResponseID`. |
 | `instance.on` | instance method | Subscribes the `STATE_CHANGE` handler. |
 | `MessageResponseTypes.USER_DEFINED` | `@carbon/ai-chat` enum | Response-type discriminator that routes the message to the render handler. |
 

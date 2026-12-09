@@ -98,7 +98,7 @@ describe('public upload and agent submission ownership', () => {
           textResponse('Retained upload reply', 'before-upload')
         )
       );
-      expect(mount.instance.state.get().activeResponseId).toBe('before-upload');
+      expect(mount.instance.state.get().activeResponseID).toBe('before-upload');
       await act(async () => {
         mount.instance.input.updateStructuredData(() => MANUAL);
       });
@@ -114,7 +114,7 @@ describe('public upload and agent submission ownership', () => {
         ).rejects.toThrow(/upload/i);
       });
       expect(sent).toHaveLength(0);
-      expect(mount.instance.state.get().activeResponseId).toBe('before-upload');
+      expect(mount.instance.state.get().activeResponseID).toBe('before-upload');
       await act(async () => {
         upload.resolve(FILE);
         await upload.promise;

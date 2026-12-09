@@ -74,7 +74,7 @@ describe('public workspace state snapshots', () => {
       try {
         await act(() =>
           panel.open({
-            workspaceId: 'snapshot-workspace',
+            workspaceID: 'snapshot-workspace',
             additionalData: { value: 'before' },
           })
         );
@@ -111,7 +111,7 @@ describe('public workspace state snapshots', () => {
     const source = { nested: { value: 'source' } };
     await act(() =>
       instance.customPanels.getPanel(PanelType.WORKSPACE).open({
-        workspaceId: 'frozen-copy',
+        workspaceID: 'frozen-copy',
         additionalData: source,
       })
     );
@@ -135,7 +135,7 @@ describe('public workspace state snapshots', () => {
     const source = { nested: { value: 'original' } };
     await act(() =>
       instance.customPanels.getPanel(PanelType.WORKSPACE).open({
-        workspaceId: 'host-owned-data',
+        workspaceID: 'host-owned-data',
         additionalData: source,
       })
     );

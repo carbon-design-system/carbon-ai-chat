@@ -270,10 +270,10 @@ const actions = {
     return { type: SET_CONVERSATION_LIFECYCLE, status, error };
   },
 
-  setActiveResponseId(activeResponseId: string | null) {
+  setActiveResponseId(activeResponseID: string | null) {
     return {
       type: SET_ACTIVE_RESPONSE_ID,
-      activeResponseId,
+      activeResponseID,
     };
   },
 

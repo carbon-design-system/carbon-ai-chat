@@ -152,9 +152,9 @@ describe('public host state reentry', () => {
         sending.catch((): void => {});
         await bounded(entered.promise, 'Real current transport');
       });
-      expect(mount.instance.state.get().activeResponseId).toBeNull();
+      expect(mount.instance.state.get().activeResponseID).toBeNull();
       unsubscribe = mount.instance.state.select(
-        (state) => state.activeResponseId,
+        (state) => state.activeResponseID,
         (id) => {
           if (!replaced && id === 'reentry-response') {
             replaced = true;

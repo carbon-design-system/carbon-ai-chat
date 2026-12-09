@@ -134,7 +134,7 @@ deepFreeze(DEFAULT_HUMAN_AGENT_STATE);
 const DEFAULT_CHAT_MESSAGES_STATE: ChatMessagesState = {
   localMessageIDs: [],
   messageIDs: [],
-  activeResponseId: null,
+  activeResponseID: null,
 };
 deepFreeze(DEFAULT_CHAT_MESSAGES_STATE);
 

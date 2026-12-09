@@ -161,7 +161,7 @@ const PUBLIC_FIELD_ORDER: readonly PublicStateField[] = [
   'isMessageLoadingCounter',
   'isMessageLoadingText',
   'isHydratingCounter',
-  'activeResponseId',
+  'activeResponseID',
   'input',
   'customPanels',
   'workspace',
@@ -244,8 +244,8 @@ const fieldDefinitions: readonly PublicStateFieldDefinition[] = [
     project: ([value]) => value,
   },
   {
-    name: 'activeResponseId',
-    sources: (state) => [state.assistantMessageState.activeResponseId ?? null],
+    name: 'activeResponseID',
+    sources: (state) => [state.assistantMessageState.activeResponseID ?? null],
     project: ([value]) => value,
   },
   {

@@ -21,7 +21,7 @@ function doPreviewCard(
   preferredLocation?: 'start' | 'end',
   requestID?: MessageRequest['id']
 ) {
-  const workspaceId = uuid();
+  const workspaceID = uuid();
 
   return sendResponse(instance, {
     id: uuid(),
@@ -34,12 +34,12 @@ function doPreviewCard(
         },
         {
           title: 'Optimizing excess inventory',
-          subtitle: `Workspace id ${workspaceId} Created on: ${new Date().toLocaleDateString()}`,
+          subtitle: `Workspace id ${workspaceID} Created on: ${new Date().toLocaleDateString()}`,
           response_type: MessageResponseTypes.PREVIEW_CARD,
           workspace_options: {
             preferredLocation,
           },
-          workspace_id: workspaceId,
+          workspace_id: workspaceID,
           additional_data: {
             data: 'some additional data for the workspace',
           },

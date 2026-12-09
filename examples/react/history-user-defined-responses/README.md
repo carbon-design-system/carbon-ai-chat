@@ -6,8 +6,8 @@ React example that rehydrates a conversation containing multiple `user_defined` 
 
 - Pre-loading a transcript of three `user_defined` cards through `customLoadHistory` and `instance.messaging.insertHistory`.
 - Auto-rehydrating in `onBeforeRender` (no host button) by pairing `clearConversation` with `insertHistory`.
-- Reading the initial `activeResponseId` from `instance.getState()` and keeping it in sync via `BusEventType.STATE_CHANGE`.
-- Threading `activeResponseId` through a memoized `renderUserDefinedResponse` factory so each rendered card knows whether it is the most-recent message.
+- Reading the initial `activeResponseID` from `instance.getState()` and keeping it in sync via `BusEventType.STATE_CHANGE`.
+- Threading `activeResponseID` through a memoized `renderUserDefinedResponse` factory so each rendered card knows whether it is the most-recent message.
 - Sending a new `user_defined` message live and watching the active highlight move from the previous active card to the new one.
 
 ## When to use this pattern
@@ -29,8 +29,8 @@ React example that rehydrates a conversation containing multiple `user_defined` 
 | `instance.messaging.insertHistory` | instance method | Inserts the rehydrated `HistoryItem[]` produced by `customLoadHistory`. |
 | `renderUserDefinedResponse` | component prop | Returns a React component for `user_defined` items. |
 | `RenderUserDefinedState` | `@carbon/ai-chat` type | Argument to the render function — exposes `messageItem` and `fullMessage`. |
-| `BusEventType.STATE_CHANGE` | `@carbon/ai-chat` enum | Notifies on `activeResponseId` changes, including the change emitted by `insertHistory`. |
-| `instance.getState` | instance method | Reads the initial `activeResponseId` before any `STATE_CHANGE` events fire. |
+| `BusEventType.STATE_CHANGE` | `@carbon/ai-chat` enum | Notifies on `activeResponseID` changes, including the change emitted by `insertHistory`. |
+| `instance.getState` | instance method | Reads the initial `activeResponseID` before any `STATE_CHANGE` events fire. |
 | `instance.on` | instance method | Subscribes the `STATE_CHANGE` handler. |
 | `MessageResponseTypes.USER_DEFINED` | `@carbon/ai-chat` enum | Response-type discriminator that routes the message to the render handler. |
 | `MessageInputType.TEXT` | `@carbon/ai-chat` enum | Marks each fabricated user-request `HistoryItem` as a text input. |

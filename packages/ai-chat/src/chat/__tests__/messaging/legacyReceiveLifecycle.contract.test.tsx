@@ -138,7 +138,7 @@ describe('public legacy receive lifecycle', () => {
       );
       await waitFor(() => expect(mainPanelText()).toContain('Newest response'));
       expect(accepted.messages.map(({ id }) => id)).toEqual(['older-reveal']);
-      expect(mount.instance.state.get().activeResponseId).toBe(
+      expect(mount.instance.state.get().activeResponseID).toBe(
         'newer-response'
       );
       await act(async () => {
@@ -147,7 +147,7 @@ describe('public legacy receive lifecycle', () => {
       await waitFor(() =>
         expect(mainPanelText()).toContain('Later item from older response')
       );
-      expect(mount.instance.state.get().activeResponseId).toBe(
+      expect(mount.instance.state.get().activeResponseID).toBe(
         'newer-response'
       );
     } finally {

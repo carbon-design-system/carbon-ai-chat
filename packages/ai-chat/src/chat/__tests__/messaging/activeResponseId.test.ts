@@ -18,7 +18,7 @@ import {
   setupBeforeEach,
 } from '../helpers/chat';
 
-describe('activeResponseId public state', () => {
+describe('activeResponseID public state', () => {
   beforeEach(() => {
     setupBeforeEach();
   });
@@ -57,10 +57,10 @@ describe('activeResponseId public state', () => {
     ]);
 
     await waitFor(() =>
-      expect(instance.getState().activeResponseId).toBe('hist-2')
+      expect(instance.getState().activeResponseID).toBe('hist-2')
     );
 
     store.dispatch(actions.restartConversation());
-    expect(instance.getState().activeResponseId).toBeNull();
+    expect(instance.getState().activeResponseID).toBeNull();
   });
 });

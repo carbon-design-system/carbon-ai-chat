@@ -404,8 +404,8 @@ Lit example that rehydrates a conversation containing multiple `user_defined` ca
 | `instance.messaging.insertHistory` | instance method | Inserts the rehydrated `HistoryItem[]` produced by `customLoadHistory`. |
 | `renderUserDefinedResponse` | property | Callback returning an `HTMLElement` for `user_defined` items. |
 | `RenderUserDefinedState` | `@carbon/ai-chat` type | Argument to the render callback — exposes `messageItem` and `fullMessage`. |
-| `BusEventType.STATE_CHANGE` | `@carbon/ai-chat` enum | Notifies on `activeResponseId` changes, including the change emitted by `insertHistory`. |
-| `instance.getState` | instance method | Reads the initial `activeResponseId` before any `STATE_CHANGE` events fire. |
+| `BusEventType.STATE_CHANGE` | `@carbon/ai-chat` enum | Notifies on `activeResponseID` changes, including the change emitted by `insertHistory`. |
+| `instance.getState` | instance method | Reads the initial `activeResponseID` before any `STATE_CHANGE` events fire. |
 | `instance.on` | instance method | Subscribes the `STATE_CHANGE` handler. |
 | `MessageResponseTypes.USER_DEFINED` | `@carbon/ai-chat` enum | Response-type discriminator that routes the message to the render handler. |
 | `MessageInputType.TEXT` | `@carbon/ai-chat` enum | Marks each fabricated user-request `HistoryItem` as a text input. |
@@ -892,7 +892,7 @@ Lit web-component integration of `@carbon/ai-chat` demonstrating how to replace 
 | `messaging.customSendMessage` | element property | Mock backend that echoes user input. |
 | `onBeforeRender` | element property | Captures the `ChatUIInstance` and attaches event listeners. |
 | `renderUserDefinedResponse` | element property | Renders custom response content for user-defined response types. |
-| `instance.getState` | instance method | Reads the initial `activeResponseId`. |
+| `instance.getState` | instance method | Reads the initial `activeResponseID`. |
 | `instance.on` | instance method | Attaches bus event handlers. |
 | `$css--font-face` | `@carbon/styles` SCSS var | Set to `false` to suppress Plex `@font-face` generation. |
 | `$font-families` | `@carbon/styles` SCSS var | Overrides the `sans`, `mono`, and `serif` font-family stacks. |
@@ -1004,7 +1004,7 @@ Updates one `user_defined` steps card with `ChatUIInstance.messaging.upsertMessa
 
 ### [User-defined responses](./user-defined-responses/README.md)
 
-Lit example that renders `user_defined` responses through the `renderUserDefinedResponse` callback and tracks the most recent message via `STATE_CHANGE` and `activeResponseId`.
+Lit example that renders `user_defined` responses through the `renderUserDefinedResponse` callback and tracks the most recent message via `STATE_CHANGE` and `activeResponseID`.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-web-components-user-defined-responses`
 
@@ -1019,8 +1019,8 @@ Lit example that renders `user_defined` responses through the `renderUserDefined
 | `messaging.customSendMessage` | property | Mock backend that emits a `user_defined` response. |
 | `renderUserDefinedResponse` | property | Callback returning an `HTMLElement` for `user_defined` items. |
 | `RenderUserDefinedState` | `@carbon/ai-chat` type | Argument to the render callback — exposes the `messageItem` to render. |
-| `BusEventType.STATE_CHANGE` | `@carbon/ai-chat` enum | Notifies on `activeResponseId` changes. |
-| `instance.getState` | instance method | Reads the initial `activeResponseId`. |
+| `BusEventType.STATE_CHANGE` | `@carbon/ai-chat` enum | Notifies on `activeResponseID` changes. |
+| `instance.getState` | instance method | Reads the initial `activeResponseID`. |
 | `instance.on` | instance method | Subscribes the `STATE_CHANGE` handler. |
 | `MessageResponseTypes.USER_DEFINED` | `@carbon/ai-chat` enum | Response-type discriminator that routes the message to the render handler. |
 
@@ -1072,9 +1072,9 @@ Demonstrates the workspace panel feature: chat messages can open rich side-by-si
 | `renderUserDefinedResponse` | property | Renders the `outstanding_orders_card`. |
 | `instance.on` | method | Subscribes to workspace events. |
 | `instance.customPanels.getPanel` | method | Retrieves the workspace panel handle. |
-| `panel.open` | method | Opens the workspace with `workspaceId`/`additionalData`. |
+| `panel.open` | method | Opens the workspace with `workspaceID`/`additionalData`. |
 | `BusEventType.WORKSPACE_PRE_OPEN` | enum | Pre-open lifecycle hook. |
-| `BusEventType.WORKSPACE_OPEN` | enum | Workspace opened; extracts `workspaceId`/`additionalData`. |
+| `BusEventType.WORKSPACE_OPEN` | enum | Workspace opened; extracts `workspaceID`/`additionalData`. |
 | `BusEventType.WORKSPACE_CLOSE` | enum | Workspace closed; clears state. |
 | `PanelType.WORKSPACE` | enum | Panel key for `customPanels.getPanel`. |
 | `RenderUserDefinedState` | type | Argument to the render callback. |
@@ -1103,11 +1103,11 @@ Workspace feature wrapped in a right-hand sliding sidebar — built on the shipp
 | `onBeforeRender` | property | Captures the `ChatUIInstance` and subscribes to events. |
 | `instance.on` | method | Subscribes to state, workspace, and view events. |
 | `renderUserDefinedResponse` | property | Renders the outstanding-orders card via a host callback. |
-| `instance.getState` | method | Reads initial `activeResponseId`. |
+| `instance.getState` | method | Reads initial `activeResponseID`. |
 | `instance.changeView` | method | Toggles between `LAUNCHER` and `MAIN_WINDOW`. |
 | `instance.customPanels.getPanel` | method | Retrieves the workspace panel handle. |
 | `panel.open` | method | Opens the workspace from the card's maximize button. |
-| `BusEventType.STATE_CHANGE` | enum | Tracks `activeResponseId`. |
+| `BusEventType.STATE_CHANGE` | enum | Tracks `activeResponseID`. |
 | `BusEventType.WORKSPACE_PRE_OPEN` | enum | Starts sidebar expand animation. |
 | `BusEventType.WORKSPACE_OPEN` | enum | Loads workspace data. |
 | `BusEventType.WORKSPACE_PRE_CLOSE` | enum | Starts sidebar contract animation. |

@@ -288,7 +288,7 @@ function applyReceivedWrite(
     );
     return {
       state: applyAssistantMessageState(full.state, {
-        activeResponseId: message.id,
+        activeResponseID: message.id,
       }),
       ownership: { kind: 'upsert', messageID: full.messageID },
     };
@@ -417,7 +417,7 @@ const stateReducers: { [key: string]: ReducerType } = {
       ...state.assistantMessageState,
       localMessageIDs: [],
       messageIDs: [],
-      activeResponseId: null,
+      activeResponseID: null,
     },
     allMessageItemsByID: {},
     allMessagesByID: {},
@@ -451,7 +451,7 @@ const stateReducers: { [key: string]: ReducerType } = {
       ...newState,
       assistantMessageState: {
         ...newState.assistantMessageState,
-        activeResponseId: messageIDs.length
+        activeResponseID: messageIDs.length
           ? messageIDs[messageIDs.length - 1]
           : null,
       },
@@ -951,13 +951,13 @@ const stateReducers: { [key: string]: ReducerType } = {
 
   [SET_ACTIVE_RESPONSE_ID]: (
     state: ConversationState,
-    { activeResponseId }: { activeResponseId: string | null }
+    { activeResponseID }: { activeResponseID: string | null }
   ) => {
     return {
       ...state,
       assistantMessageState: {
         ...state.assistantMessageState,
-        activeResponseId,
+        activeResponseID,
       },
     };
   },
@@ -1066,7 +1066,7 @@ const ownershipReducers: {
         ...state.assistantMessageState,
         messageIDs: newMessageIDs,
         localMessageIDs: newMessageItemsIDs,
-        activeResponseId: newMessageIDs.length
+        activeResponseID: newMessageIDs.length
           ? newMessageIDs[newMessageIDs.length - 1]
           : null,
       },
@@ -1219,7 +1219,7 @@ const ownershipReducers: {
         allMessageItemsByID: newLocalItemsByID,
         assistantMessageState: {
           ...state.assistantMessageState,
-          activeResponseId: messageID,
+          activeResponseID: messageID,
         },
       };
     } else {
@@ -1250,7 +1250,7 @@ const ownershipReducers: {
           ...state.assistantMessageState,
           messageIDs: nextMessageIDs,
           localMessageIDs: newLocalMessageIDs,
-          activeResponseId: messageID,
+          activeResponseID: messageID,
         },
       };
     }

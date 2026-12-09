@@ -10,7 +10,7 @@ React integration of `@carbon/ai-chat` demonstrating how to replace Carbon's bui
 - Mounting `ChatContainer` with a `ChatUIConfig` object defined outside the component to avoid re-mount churn.
 - Implementing a mock backend via `customSendMessage` that sends and receives messages.
 - Capturing the `ChatUIInstance` in `onBeforeRender` and subscribing to `STATE_CHANGE` bus events.
-- Rendering custom response content with `renderUserDefinedResponse`, re-computed off `activeResponseId`.
+- Rendering custom response content with `renderUserDefinedResponse`, re-computed off `activeResponseID`.
 
 ## When to use this pattern
 
@@ -29,7 +29,7 @@ React integration of `@carbon/ai-chat` demonstrating how to replace Carbon's bui
 | `messaging.customSendMessage` | config prop | Mock backend that echoes user input. |
 | `onBeforeRender` | component prop | Captures the `ChatUIInstance` and attaches event listeners. |
 | `renderUserDefinedResponse` | component prop | Renders custom response content for user-defined response types. |
-| `instance.getState` | instance method | Reads the initial `activeResponseId`. |
+| `instance.getState` | instance method | Reads the initial `activeResponseID`. |
 | `instance.on` | instance method | Attaches bus event handlers. |
 | `$css--font-face` | `@carbon/styles` SCSS var | Set to `false` to suppress Plex `@font-face` generation. |
 | `$font-families` | `@carbon/styles` SCSS var | Overrides the `sans`, `mono`, and `serif` font-family stacks. |

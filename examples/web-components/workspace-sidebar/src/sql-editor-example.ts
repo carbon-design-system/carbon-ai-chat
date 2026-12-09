@@ -51,7 +51,7 @@ export class SqlEditorExample extends LitElement {
   accessor instance: ChatUIInstance | undefined;
 
   @property({ type: String })
-  accessor workspaceId: string | undefined;
+  accessor workspaceID: string | undefined;
 
   @property({ type: Object })
   accessor additionalData: any;
@@ -163,7 +163,7 @@ LIMIT 100;`;
     super.connectedCallback();
     // Debug log surfaces the data flowed in from the WORKSPACE_OPEN payload so integrators can verify the routing.
     console.log('SqlEditorExample rendered', {
-      workspaceId: this.workspaceId,
+      workspaceID: this.workspaceID,
       additionalData: this.additionalData,
     });
   }

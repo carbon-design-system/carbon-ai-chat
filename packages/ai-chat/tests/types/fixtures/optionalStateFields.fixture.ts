@@ -32,7 +32,7 @@ export const olderSdkState: ChatState = {
     isSuspended: false,
     responseUserProfiles: {},
   },
-  activeResponseId: null,
+  activeResponseID: null,
 };
 
 export const olderErrorData: ErrorData = {

@@ -69,14 +69,14 @@ function publicCardID(instance: ChatUIInstance, messageID: string) {
 function sourceTuple(event: SourceEvent) {
   return [
     event.type,
-    event.data.workspaceId,
+    event.data.workspaceID,
     event.data.messageID,
     event.data.itemID,
   ];
 }
 
 function expectCodeCycle(events: SourceEvent[], workspaceID: string) {
-  expect(events.map(({ type, data }) => [type, data.workspaceId])).toEqual(
+  expect(events.map(({ type, data }) => [type, data.workspaceID])).toEqual(
     WORKSPACE_EVENTS.map((type) => [type, workspaceID])
   );
   for (const { data } of events) {
@@ -146,7 +146,7 @@ describe('public workspace source ownership', () => {
     const panel = instance.customPanels.getPanel(PanelType.WORKSPACE);
     const events = recordEvents(instance, WORKSPACE_EVENTS);
     await act(async () => {
-      await panel.open({ workspaceId: 'initial-code' });
+      await panel.open({ workspaceID: 'initial-code' });
       await panel.close();
     });
     expectCodeCycle(events.events as SourceEvent[], 'initial-code');
@@ -172,7 +172,7 @@ describe('public workspace source ownership', () => {
     await act(() => panel.close());
     events.clear();
     await act(async () => {
-      await panel.open({ workspaceId: 'code-after-card' });
+      await panel.open({ workspaceID: 'code-after-card' });
       await panel.close();
     });
     expectCodeCycle(events.events as SourceEvent[], 'code-after-card');
@@ -203,7 +203,7 @@ describe('public workspace source ownership', () => {
     events.clear();
     const panel = instance.customPanels.getPanel(PanelType.WORKSPACE);
     await act(async () => {
-      await panel.open({ workspaceId: 'code-replaces-blank' });
+      await panel.open({ workspaceID: 'code-replaces-blank' });
       await panel.close();
     });
     expect(

@@ -166,7 +166,7 @@ function createCustomPanelInstance(
       };
     }
     return {
-      workspaceId: workspaceID,
+      workspaceID,
       additionalData: workspaceValues.working,
       message:
         localMessageItem &&
@@ -345,12 +345,12 @@ function createCustomPanelInstance(
         await closeWorkspaceForNext(customPanelInstance.close, serviceManager);
       }
 
-      // For workspace panels, extract and store workspaceId and additionalData if provided
+      // For workspace panels, extract and store workspaceID and additionalData if provided
       if (panelType === PanelType.WORKSPACE && options) {
         const workspaceOptions = options as WorkspaceCustomPanelOpenOptions;
-        if (workspaceOptions.workspaceId || workspaceOptions.additionalData) {
+        if (workspaceOptions.workspaceID || workspaceOptions.additionalData) {
           const action = viewActions.setWorkspacePanelData({
-            workspaceID: workspaceOptions.workspaceId,
+            workspaceID: workspaceOptions.workspaceID,
             additionalData: workspaceOptions.additionalData,
           });
           workspaceValues = {
