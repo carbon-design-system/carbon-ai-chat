@@ -78,6 +78,20 @@ export const defineCustomElement = <
     return clazz;
   }
 
+  // A registry accepts each constructor only once, so aliases need a subclass.
+  const defineAlias = () => {
+    const ScopedElement = class extends (clazz as unknown as CustomElementConstructor) {};
+    Object.defineProperty(ScopedElement, 'is', { value: name });
+    registry.define(name, ScopedElement);
+    return ScopedElement as unknown as T;
+  };
+
+  // Ask first where the registry can say: happy-dom rejects a reused
+  // constructor with a plain DOMException, not a NotSupportedError.
+  if (registry.getName?.(clazz)) {
+    return defineAlias();
+  }
+
   try {
     registry.define(name, clazz as unknown as CustomElementConstructor);
   } catch (error) {
@@ -87,12 +101,7 @@ export const defineCustomElement = <
     ) {
       throw error;
     }
-
-    // A registry accepts each constructor only once, so aliases need a subclass.
-    const ScopedElement = class extends (clazz as unknown as CustomElementConstructor) {};
-    Object.defineProperty(ScopedElement, 'is', { value: name });
-    registry.define(name, ScopedElement);
-    return ScopedElement as unknown as T;
+    return defineAlias();
   }
 
   return clazz;

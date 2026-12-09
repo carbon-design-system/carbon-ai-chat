@@ -64,4 +64,17 @@ describe('defineCustomElement', () => {
     expect(customElements.get(name)).to.equal(First);
     expect(warnings).to.have.length(0);
   });
+
+  it('registers an alias subclass in happy-dom, which throws a plain error on reuse', () => {
+    class Example extends HTMLElement {
+      static is = nextName();
+    }
+    defineCustomElement(Example);
+    const name = nextName();
+    const Alias = defineCustomElement(Example, { name });
+    expect(Alias).not.to.equal(Example);
+    expect(customElements.get(name)).to.equal(Alias);
+    expect(customElements.get(Example.is)).to.equal(Example);
+    expect(new Alias()).to.be.instanceOf(Example);
+  });
 });
