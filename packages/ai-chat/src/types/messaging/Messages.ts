@@ -567,7 +567,8 @@ enum MessageResponseTypes {
 }
 
 /**
- * These are the human agent specific message types.
+ * These are the human agent specific message types. Apart from the messages to and from the agent, they mark the
+ * status messages that only the prebuilt chat adds to its conversation. A chat with no interface adds none.
  *
  * @category Service desk
  * @category SDK

@@ -106,10 +106,11 @@ export interface MessageItem {
    *
    * - `request`: what the user sent.
    * - `response`: an item of an assistant's or a human agent's response.
-   * - `system`: a note, such as "Request cancelled" or a human agent joining or leaving. A response
-   *   counts as a note when each of its items is a `system` or `inline_error` item, or a human agent
-   *   status message. That includes a response you add yourself, so one made only of those items is a
-   *   `system` entry too.
+   * - `system`: a note, such as "Request cancelled", or, in the prebuilt chat, a human agent joining
+   *   or leaving. A chat with no interface adds no human agent notes. A response counts as a note
+   *   when each of its items is a `system` or `inline_error` item, or a human agent status message.
+   *   That includes a response you add yourself, so one made only of those items is a `system` entry
+   *   too.
    */
   readonly kind: 'request' | 'response' | 'system';
 

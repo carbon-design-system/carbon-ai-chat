@@ -488,9 +488,10 @@ export interface BusEventHumanAgentPreReceive extends BusEvent {
 
   /**
    * Set to `true` to keep this message out of the conversation. The chat doesn't show it, and
-   * {@link BusEventType.HUMAN_AGENT_RECEIVE} doesn't fire. This also works for the chat's own
-   * status messages, such as the one that says an agent joined. The change such a message reports
-   * still happens. You can set this after an `await`.
+   * {@link BusEventType.HUMAN_AGENT_RECEIVE} doesn't fire. This also works for the prebuilt chat's
+   * own status messages, such as the one that says an agent joined. The change such a message
+   * reports still happens. A chat with no interface adds no status messages, so they never reach
+   * this event there. You can set this after an `await`.
    */
   cancel?: boolean;
 }

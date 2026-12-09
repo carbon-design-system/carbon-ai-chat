@@ -146,6 +146,9 @@ export interface ServiceDeskFactoryParameters<I = ChatInstance> {
  * chat to do something. When a service desk integration instance is created, Carbon AI Chat will provide an
  * implementation of this interface to the integration for it to use.
  *
+ * The status notes these methods describe, such as the agent-joined message, are the prebuilt chat's. A chat with
+ * no interface updates its state and fires its events, but adds no note.
+ *
  * @category Service desk
  * @category SDK
  */
@@ -213,9 +216,9 @@ export interface ServiceDeskCallback<TPersistedStateType = unknown> {
   beginTransferToAnotherAgent(profile?: ResponseUserProfile): Promise<void>;
 
   /**
-   * Informs the chat widget that the agent has left the conversation. This does not end the conversation itself,
-   * rather the only action that occurs is the visitor receives the agent left status message. If the user sends
-   * another message, it is up to the service desk to decide what to do with it.
+   * Informs the chat widget that the agent has left the conversation. This does not end the conversation itself.
+   * The chat clears the agent's profile, and the prebuilt chat shows the user an agent-left status message. If the
+   * user sends another message, it is up to the service desk to decide what to do with it.
    */
   agentLeftChat(): Promise<void>;
 
@@ -240,12 +243,12 @@ export interface ServiceDeskCallback<TPersistedStateType = unknown> {
    *
    * The second occurs after the user has sent the file and the service desk has begun to upload the file. In this
    * case, the file no longer appears in the input area but appears as a sent message in the message list. If an
-   * error occurs during this time, an icon will appear next to the message to indicate an error occurred and an
-   * error message will be added to the message list.
+   * error occurs during this time, an icon will appear next to the message to indicate an error occurred, and the
+   * prebuilt chat adds the error message to the message list.
    *
    * @param fileID The ID of the file upload to update.
    * @param isError Indicates that the upload has an error or failed to upload.
-   * @param errorMessage An error message to display along with a file in error.
+   * @param errorMessage An error message to display along with a file in error. Only the prebuilt chat shows it.
    */
   setFileUploadStatus(
     fileID: string,
@@ -417,8 +420,8 @@ export interface ConnectingErrorInfo extends BaseErrorInfo {
   type: ErrorType.CONNECTING;
 
   /**
-   * An optional message that is displayed to the user in the assistant view. If this value is not provided, a default
-   * message will be shown instead.
+   * An optional message that the prebuilt chat displays to the user in the assistant view. If this value is not
+   * provided, the prebuilt chat shows a default message instead. A chat with no interface adds neither.
    *
    * Note that support for this field was added in Carbon AI Chat 6.7.0. It will be ignored in earlier versions.
    */

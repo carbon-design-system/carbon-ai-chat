@@ -15,7 +15,8 @@ import type { ScreenShareState } from './ServiceDeskConfig';
  * and leaves out `onScreenShareRequest`, because the prebuilt chat asks with its own modal.
  *
  * A `createChatSDK` function that starts a conversation with no interface arrives with the
- * `@carbon/ai-chat/sdk` entry point in a 2.x minor release.
+ * `@carbon/ai-chat/sdk` entry point in a 2.x minor release. That conversation adds no human-agent
+ * status notes, such as "Agent joined"; the docs for `createChatSDK` list what to read instead.
  *
  * @category SDK
  */
@@ -45,7 +46,7 @@ export interface ChatSDKServiceDeskConfig {
    *
    * Only a conversation with no interface calls it. The prebuilt chat's config has no such
    * setting: it always shows its consent modal. With no hook, a conversation with no interface
-   * answers {@link ScreenShareState.DECLINED}.
+   * answers {@link ScreenShareState.DECLINED} and adds no note.
    *
    * `signal` aborts when the request ends before you answer: the service desk cancels it, the
    * conversation with the agent ends, or the chat is removed. The service desk has already been told
