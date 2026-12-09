@@ -122,7 +122,7 @@ describe.each(HOSTS)('length and upload errors through %s', (_name, mount) => {
     const upload = deferred<StructuredData>();
     const sent: string[] = [];
     const instance = await mount({
-      input: { maxInputCharacters: 5 },
+      promptLine: { maxInputCharacters: 5 },
       messaging: {
         customSendMessage: (request): void => {
           sent.push(request.input.text);

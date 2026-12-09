@@ -21,7 +21,7 @@
  *   - `ChatCustomElement`
  *   - `PublicConfig.layout.showFrame`
  *   - `PublicConfig.openChatByDefault`
- *   - `PublicConfig.input.mention` + `PublicConfig.input.command`
+ *   - `PublicConfig.promptLine.mention` + `PublicConfig.promptLine.command`
  *   - `mention.renderCustomToken` for chip rendering in the composer
  *   - `renderUserDefinedInputNode` for chip rendering in sent bubbles
  *   - `mention.onSelect` / `mention.onRemove` keep the structured-data sidecar
@@ -83,7 +83,7 @@ function App() {
       // auto-open the conversation so readers land on the input area
       // the example exists to showcase, not a launcher.
       openChatByDefault: true,
-      input: {
+      promptLine: {
         // declare the @-mention trigger that this example exists to
         // demonstrate alongside the default-rendered /-command trigger.
         mention: {

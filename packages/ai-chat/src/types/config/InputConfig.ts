@@ -97,8 +97,8 @@ export type SuggestionItem = _SuggestionItem;
 export type CustomListProps = _CustomListProps;
 
 /**
- * Configuration for the input field in the main chat and homescreen.
- * Only {@link PromptLineConfig.isVisible} applies while
+ * Configuration for the prompt line, the input field in the main chat and
+ * on the home screen. Only {@link PromptLineConfig.isOn} applies while
  * {@link WriteableElementName.CUSTOM_PROMPT_LINE} has content.
  *
  * @category Config
@@ -110,13 +110,13 @@ export interface PromptLineConfig {
   maxInputCharacters?: number;
 
   /**
-   * Controls whether the main input surface is visible when the chat loads.
-   * Defaults to true. Also controls a custom prompt line in assistant and human-agent
-   * views. An override stored for the active input takes precedence. The deprecated
-   * {@link ChatUIInstance.updateInputFieldVisibility} method overrides the assistant input.
-   * Hiding the custom prompt line preserves its content.
+   * Whether the prompt line shows when the chat loads. Defaults to true.
+   * Also controls a custom prompt line in assistant and human-agent views. An
+   * override stored for the active input takes precedence. The deprecated
+   * {@link ChatUIInstance.updateInputFieldVisibility} method overrides the
+   * assistant input. Hiding the custom prompt line preserves its content.
    */
-  isVisible?: boolean;
+  isOn?: boolean;
 
   /**
    * If true, the main input surface starts in a disabled (read-only) state.

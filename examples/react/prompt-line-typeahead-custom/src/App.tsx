@@ -18,7 +18,7 @@
  *   - `ChatCustomElement`
  *   - `PublicConfig.layout.showFrame`
  *   - `PublicConfig.openChatByDefault`
- *   - `PublicConfig.input.autocomplete`
+ *   - `PublicConfig.promptLine.autocomplete`
  *   - `autocomplete.renderCustomList` for the dropdown body
  *
  * Start reading at: `App()` and the `renderCustomList` prop.
@@ -47,7 +47,7 @@ function App() {
       // auto-open the conversation so readers land on the input area the
       // example exists to showcase, not a launcher.
       openChatByDefault: true,
-      input: {
+      promptLine: {
         // autocomplete is the typeahead variant that filters items
         // against the live query as the user types — there is no
         // trigger character.

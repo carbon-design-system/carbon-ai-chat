@@ -74,14 +74,14 @@ function nodeTypes(content: JSONContent): string[] {
 const ALICE: SuggestionItem = { id: 'alice', label: 'Alice', value: '@alice' };
 const BOB: SuggestionItem = { id: 'bob', label: 'Bob', value: '@bob' };
 
-// @covers config.input config.input.mention state.input.content
-describe('input.mention', () => {
+// @covers config.promptLine config.promptLine.mention state.input.content
+describe('promptLine.mention', () => {
   contractSetup();
 
   it('asks items for the text typed after the trigger', async () => {
     const queries: string[] = [];
     const { editor } = await openEditor({
-      input: {
+      promptLine: {
         mention: {
           trigger: '@',
           items: (query) => {
@@ -98,7 +98,7 @@ describe('input.mention', () => {
 
   it('filters an item list by the typed text', async () => {
     const { editor } = await openEditor({
-      input: { mention: { trigger: '@', items: [ALICE, BOB] } },
+      promptLine: { mention: { trigger: '@', items: [ALICE, BOB] } },
     });
     await insert(editor, '@bo');
     await waitFor(() => expect(options('Bob')).toHaveLength(1));
@@ -108,7 +108,7 @@ describe('input.mention', () => {
   it('inserts a mention node for the chosen item and calls onSelect', async () => {
     const onSelect = vi.fn();
     const { instance, editor, backend } = await openEditor({
-      input: { mention: { trigger: '@', items: [ALICE], onSelect } },
+      promptLine: { mention: { trigger: '@', items: [ALICE], onSelect } },
     });
     await insert(editor, '@al');
     await choose('Alice');
@@ -133,7 +133,7 @@ describe('input.mention', () => {
     const chip = document.createElement('span');
     chip.textContent = 'Custom Alice';
     const { editor } = await openEditor({
-      input: {
+      promptLine: {
         mention: {
           trigger: '@',
           items: [ALICE],
@@ -151,7 +151,7 @@ describe('input.mention', () => {
 
   it('offers nothing without the trigger', async () => {
     const { editor } = await openEditor({
-      input: { mention: { trigger: '@', items: [ALICE] } },
+      promptLine: { mention: { trigger: '@', items: [ALICE] } },
     });
     await insert(editor, 'al');
     // A short wait proves no list opens.
@@ -160,8 +160,8 @@ describe('input.mention', () => {
   });
 });
 
-// @covers config.input config.input.command state.input.content state.input.rawValue
-describe('input.command', () => {
+// @covers config.promptLine config.promptLine.command state.input.content state.input.rawValue
+describe('promptLine.command', () => {
   contractSetup();
 
   const SUMMARIZE: SuggestionItem = { id: 'sum', label: 'Summarize' };
@@ -170,7 +170,7 @@ describe('input.command', () => {
   it('inserts a command node for the chosen item and calls onSelect', async () => {
     const onSelect = vi.fn();
     const { instance, editor } = await openEditor({
-      input: {
+      promptLine: {
         command: { trigger: '/', items: [SUMMARIZE, TRANSLATE], onSelect },
       },
     });
@@ -191,7 +191,7 @@ describe('input.command', () => {
   it('calls onRemove when the command is deleted', async () => {
     const onRemove = vi.fn();
     const { instance, editor } = await openEditor({
-      input: { command: { trigger: '/', items: [SUMMARIZE], onRemove } },
+      promptLine: { command: { trigger: '/', items: [SUMMARIZE], onRemove } },
     });
     await insert(editor, '/su');
     await choose('Summarize');
@@ -219,7 +219,7 @@ function shownInMainPanel(role: string, name: string): HTMLElement[] {
   );
 }
 
-// @covers config.input.mention
+// @covers config.promptLine.mention
 describe('input token chips in a sent message', () => {
   contractSetup();
 
@@ -246,7 +246,7 @@ describe('input token chips in a sent message', () => {
   for (const [kind, renderCustomToken] of renderers) {
     it(`draws a chip with the renderCustomToken the input used, which returns ${kind}`, async () => {
       const { instance, editor, backend } = await openEditor({
-        input: {
+        promptLine: {
           mention: { trigger: '@', items: [ALICE], renderCustomToken },
         },
       });
@@ -268,7 +268,7 @@ describe('input token chips in a sent message', () => {
 
   it('draws the default chip without a renderCustomToken', async () => {
     const { instance, editor, backend } = await openEditor({
-      input: { mention: { trigger: '@', items: [ALICE] } },
+      promptLine: { mention: { trigger: '@', items: [ALICE] } },
     });
     await insert(editor, '@al');
     await choose('Alice');
@@ -279,8 +279,8 @@ describe('input token chips in a sent message', () => {
   });
 });
 
-// @covers config.input config.input.autocomplete
-describe('input.autocomplete', () => {
+// @covers config.promptLine config.promptLine.autocomplete
+describe('promptLine.autocomplete', () => {
   contractSetup();
 
   const HELLO: SuggestionItem = { id: 'hello', label: 'hello world' };
@@ -288,7 +288,7 @@ describe('input.autocomplete', () => {
   it('asks items for the typed text and sends a chosen item', async () => {
     const queries: string[] = [];
     const { instance, editor, backend } = await openEditor({
-      input: {
+      promptLine: {
         autocomplete: {
           items: (query) => {
             queries.push(query);
@@ -306,7 +306,7 @@ describe('input.autocomplete', () => {
 
   it('inserts a chosen item instead with disableDirectSend', async () => {
     const { instance, editor, backend } = await openEditor({
-      input: { autocomplete: { disableDirectSend: true, items: [HELLO] } },
+      promptLine: { autocomplete: { disableDirectSend: true, items: [HELLO] } },
     });
     await insert(editor, 'hel');
     await choose('hello world');
@@ -319,7 +319,7 @@ describe('input.autocomplete', () => {
   it('calls onSelect for a chosen item that sends', async () => {
     const onSelect = vi.fn();
     const sent = await openEditor({
-      input: { autocomplete: { items: [HELLO], onSelect } },
+      promptLine: { autocomplete: { items: [HELLO], onSelect } },
     });
     await insert(sent.editor, 'hel');
     await choose('hello world');
@@ -334,7 +334,7 @@ describe('input.autocomplete', () => {
       .mockImplementation(() => {});
     try {
       const sent = await openEditor({
-        input: {
+        promptLine: {
           autocomplete: {
             items: [HELLO],
             onSelect: () => {
@@ -360,7 +360,7 @@ describe('input.autocomplete', () => {
   it('calls onSelect for an item inserted with disableDirectSend', async () => {
     const onSelect = vi.fn();
     const { editor } = await openEditor({
-      input: {
+      promptLine: {
         autocomplete: { disableDirectSend: true, items: [HELLO], onSelect },
       },
     });
@@ -386,7 +386,7 @@ describe('input.autocomplete', () => {
     try {
       const { instance, editor, backend } = await openEditor({
         onError,
-        input: {
+        promptLine: {
           autocomplete: {
             disableDirectSend: true,
             items: [HELLO],
@@ -423,7 +423,7 @@ describe('input.autocomplete', () => {
 
   it('waits for minQueryLength characters', async () => {
     const { editor } = await openEditor({
-      input: { autocomplete: { minQueryLength: 2, items: [HELLO] } },
+      promptLine: { autocomplete: { minQueryLength: 2, items: [HELLO] } },
     });
     await insert(editor, 'h');
     // A short wait proves no list opens.
@@ -434,8 +434,8 @@ describe('input.autocomplete', () => {
   });
 });
 
-// @covers config.input config.input.starters
-describe('input.starters', () => {
+// @covers config.promptLine config.promptLine.starters
+describe('promptLine.starters', () => {
   contractSetup();
 
   const STARTER: SuggestionItem = {
@@ -446,7 +446,7 @@ describe('input.starters', () => {
 
   it('shows while the input is empty and focused, and sends the value of a chosen one', async () => {
     const { instance, backend } = await openEditor({
-      input: { starters: { items: [STARTER] } },
+      promptLine: { starters: { items: [STARTER] } },
     });
     await choose('Contract starter');
     await waitFor(() => expect(backend.texts()).toEqual(['starter value']));
@@ -455,7 +455,9 @@ describe('input.starters', () => {
 
   it('sends the label when an item has no value', async () => {
     const { backend } = await openEditor({
-      input: { starters: { items: [{ id: 'start', label: 'Label only' }] } },
+      promptLine: {
+        starters: { items: [{ id: 'start', label: 'Label only' }] },
+      },
     });
     await choose('Label only');
     await waitFor(() => expect(backend.texts()).toEqual(['Label only']));
@@ -463,7 +465,7 @@ describe('input.starters', () => {
 
   it('hides once the input has text', async () => {
     const { editor } = await openEditor({
-      input: { starters: { items: [STARTER] } },
+      promptLine: { starters: { items: [STARTER] } },
     });
     await waitFor(() => expect(options('Contract starter')).toHaveLength(1));
     await insert(editor, 'typed');
@@ -472,7 +474,7 @@ describe('input.starters', () => {
 
   it('shows nothing with isOn false', async () => {
     await openEditor({
-      input: { starters: { isOn: false, items: [STARTER] } },
+      promptLine: { starters: { isOn: false, items: [STARTER] } },
     });
     // A short wait proves no list opens.
     await pause();
@@ -481,7 +483,7 @@ describe('input.starters', () => {
 
   it('sends nothing, and inserts nothing, with isSendDisabled', async () => {
     const { instance, backend } = await openEditor({
-      input: { isSendDisabled: true, starters: { items: [STARTER] } },
+      promptLine: { isSendDisabled: true, starters: { items: [STARTER] } },
     });
     await choose('Contract starter');
     // A short wait proves no send follows.
@@ -492,7 +494,7 @@ describe('input.starters', () => {
 
   it('inserts a clicked starter instead of sending it with disableDirectSend', async () => {
     const { instance, backend } = await openEditor({
-      input: { starters: { disableDirectSend: true, items: [STARTER] } },
+      promptLine: { starters: { disableDirectSend: true, items: [STARTER] } },
     });
     await choose('Contract starter');
     // A short wait proves no send follows.

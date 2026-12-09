@@ -110,7 +110,7 @@ describe('public runtime config consumers', () => {
     const config = (disabled: boolean) =>
       props({
         strings: { input_actionsMenuLabel: 'Draft actions' },
-        input: {
+        promptLine: {
           mention: {
             trigger: '@',
             items: [{ id: 'alice', label: 'Alice', value: '@alice' }],
@@ -304,7 +304,7 @@ describe('public runtime config consumers', () => {
     };
     const config: Partial<ChatUIConfig> = props({
       isReadonly: true,
-      input: { isDisabled: true, isVisible: false },
+      promptLine: { isDisabled: true, isOn: false },
       serviceDeskFactory: async (parameters) => {
         callback = parameters.callback;
         return desk;
@@ -438,7 +438,7 @@ describe('public runtime config consumers', () => {
     };
     type StarterFlags = { isOn?: boolean; disableDirectSend?: boolean };
     const config = (starters: StarterFlags) =>
-      props({ messaging, input: { starters: { items, ...starters } } });
+      props({ messaging, promptLine: { starters: { items, ...starters } } });
     const starterOptions = () => allByRole('option', 'Runtime starter');
     const mount = await contractChat(config({}));
     try {

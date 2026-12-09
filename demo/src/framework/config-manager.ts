@@ -121,25 +121,25 @@ export class ConfigManager {
       // Strip function-valued fields from input sub-configs so they don't
       // appear as "[object Object]" in the URL. All are re-injected by
       // getSettings() on page load whenever the relevant config is present.
-      input: config.input
+      promptLine: config.promptLine
         ? {
-            ...config.input,
-            mention: config.input.mention
+            ...config.promptLine,
+            mention: config.promptLine.mention
               ? {
-                  ...config.input.mention,
+                  ...config.promptLine.mention,
                   onSelect: undefined,
                   onRemove: undefined,
                 }
               : undefined,
-            command: config.input.command
+            command: config.promptLine.command
               ? {
-                  ...config.input.command,
+                  ...config.promptLine.command,
                   onSelect: undefined,
                   onRemove: undefined,
                 }
               : undefined,
-            autocomplete: config.input.autocomplete
-              ? { ...config.input.autocomplete, items: [] }
+            autocomplete: config.promptLine.autocomplete
+              ? { ...config.promptLine.autocomplete, items: [] }
               : undefined,
           }
         : undefined,

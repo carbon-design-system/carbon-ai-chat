@@ -640,7 +640,7 @@ class ChatContainer extends FlattenedConfigElement {
       // chunks; config changes during the wait are applied before rendering.
       // A custom prompt line replaces the editor, so it never loads them.
       if (
-        resolvePromptLineMode(this.resolvedConfig.input) === 'rich' &&
+        resolvePromptLineMode(this.resolvedConfig.promptLine) === 'rich' &&
         !hasCustomPromptLine(serviceManager) &&
         !this.hostRendersCustomPromptLine
       ) {

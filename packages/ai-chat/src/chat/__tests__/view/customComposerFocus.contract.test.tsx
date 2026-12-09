@@ -52,7 +52,7 @@ describe('public custom composer focus', () => {
   it('focuses supplied input content only while the public visibility override permits it', async () => {
     const mount = await contractChat({
       openChatByDefault: true,
-      input: { isVisible: false },
+      promptLine: { isOn: false },
       messaging: { skipWelcome: true },
     });
     const outside = document.createElement('button');

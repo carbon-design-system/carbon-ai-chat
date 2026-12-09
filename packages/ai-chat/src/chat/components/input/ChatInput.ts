@@ -221,10 +221,10 @@ class ChatInput extends NativeChatView {
     );
     this.selectStore(
       (next) => ({
-        rich: resolvePromptLineMode(next.config.public.input) === 'rich',
-        disabled: Boolean(next.config.public.input?.isSendDisabled),
-        expanded: Boolean(next.config.public.input?.expanded),
-        extensions: next.config.public.input?.tiptap?.extensions,
+        rich: resolvePromptLineMode(next.config.public.promptLine) === 'rich',
+        disabled: Boolean(next.config.public.promptLine?.isSendDisabled),
+        expanded: Boolean(next.config.public.promptLine?.expanded),
+        extensions: next.config.public.promptLine?.tiptap?.extensions,
       }),
       (config) => {
         this.configRich = config.rich;

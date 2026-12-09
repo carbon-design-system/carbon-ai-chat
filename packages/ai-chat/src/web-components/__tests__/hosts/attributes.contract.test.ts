@@ -437,9 +437,9 @@ describe.each(ELEMENT_TAGS)('JSON attributes on %s', (tag) => {
     expect(byTestId(PageObjectID.LAUNCHER)).toBeNull();
   });
 
-  // @covers attribute.input
-  it('input with isDisabled disables the field', async () => {
-    await mountOpen(tag, { input: '{"isDisabled":true}' });
+  // @covers attribute.prompt-line
+  it('prompt-line with isDisabled disables the field', async () => {
+    await mountOpen(tag, { 'prompt-line': '{"isDisabled":true}' });
     expect(inputField().disabled).toBe(true);
   });
 
@@ -513,7 +513,7 @@ const JSON_ATTRIBUTES = [
   'messaging',
   'homescreen',
   'launcher',
-  'input',
+  'prompt-line',
   'strings',
   'keyboardshortcuts',
 ];
@@ -525,14 +525,19 @@ const RETAINED_JSON_PROPERTIES: Record<string, object> = {
   history: { isOn: true },
   messaging: { skipWelcome: true },
   homescreen: { isOn: false, greeting: 'Retained greeting' },
-  input: { maxInputCharacters: 73 },
+  'prompt-line': { maxInputCharacters: 73 },
   strings: { input_placeholder: 'Retained input text' },
+};
+
+/** The property a JSON attribute sets, where the two names differ. */
+const PROPERTY_FOR_ATTRIBUTE: Record<string, string> = {
+  'prompt-line': 'promptLine',
 };
 
 describe.each(ELEMENT_TAGS)('invalid JSON attributes on %s', (tag) => {
   contractSetup();
 
-  // @covers attribute.disclaimer attribute.service-desk attribute.header attribute.history attribute.layout attribute.messaging attribute.homescreen attribute.launcher attribute.input attribute.strings attribute.keyboardshortcuts
+  // @covers attribute.disclaimer attribute.service-desk attribute.header attribute.history attribute.layout attribute.messaging attribute.homescreen attribute.launcher attribute.prompt-line attribute.strings attribute.keyboardshortcuts
   it.each(JSON_ATTRIBUTES)(
     'ignores invalid %s JSON, warning with the attribute name',
     async (attribute) => {
@@ -540,6 +545,7 @@ describe.each(ELEMENT_TAGS)('invalid JSON attributes on %s', (tag) => {
       // The attribute sets the same field as the `messaging` property, so the
       // welcome request is skipped through config instead.
       const retained = RETAINED_JSON_PROPERTIES[attribute];
+      const property = PROPERTY_FOR_ATTRIBUTE[attribute] ?? attribute;
       let element: Awaited<ReturnType<typeof mountOpen>>['element'];
       const warnings = await warningsDuring(async () => {
         if (retained) {
@@ -547,12 +553,12 @@ describe.each(ELEMENT_TAGS)('invalid JSON attributes on %s', (tag) => {
             tag,
             {},
             {
-              [attribute]: retained,
+              [property]: retained,
               onError,
               config: { messaging: { skipWelcome: true } },
             }
           ));
-          expect(element[attribute]).toEqual(retained);
+          expect(element[property]).toEqual(retained);
           await act(async () => {
             element.setAttribute(attribute, INVALID_JSON);
           });
@@ -571,7 +577,7 @@ describe.each(ELEMENT_TAGS)('invalid JSON attributes on %s', (tag) => {
       expect(getByTestId(PageObjectID.MAIN_PANEL)).not.toBeNull();
       expect(onError).not.toHaveBeenCalled();
       if (retained) {
-        expect(element[attribute]).toEqual(retained);
+        expect(element[property]).toEqual(retained);
       }
       expect(warnings.filter((text) => text.includes(attribute))).toHaveLength(
         1
@@ -589,12 +595,12 @@ describe.each(ELEMENT_TAGS)('invalid JSON attributes on %s', (tag) => {
     expect(headerTitle()).toBe('From config');
   });
 
-  // @covers attribute.input element.cds-aichat-container.config element.cds-aichat-custom-element.config
-  it('falls back to config.input for invalid input JSON', async () => {
+  // @covers attribute.prompt-line element.cds-aichat-container.config element.cds-aichat-custom-element.config
+  it('falls back to config.promptLine for invalid prompt-line JSON', async () => {
     await mountOpen(
       tag,
-      { input: INVALID_JSON },
-      { config: { input: { isDisabled: true } } }
+      { 'prompt-line': INVALID_JSON },
+      { config: { promptLine: { isDisabled: true } } }
     );
     expect(inputField().disabled).toBe(true);
   });

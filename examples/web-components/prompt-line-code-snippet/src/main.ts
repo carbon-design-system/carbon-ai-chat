@@ -20,7 +20,7 @@
  *
  * APIs exercised:
  *   - `<cds-aichat-custom-element>` + `.renderUserDefinedInputNode` property
- *   - `PublicConfig.input.tiptap.extensions` (the custom `codeSnippetBlock` node)
+ *   - `PublicConfig.promptLine.tiptap.extensions` (the custom `codeSnippetBlock` node)
  *   - `PublicConfig.layout.showFrame` / `openChatByDefault`
  *
  * Start reading at: the `config` constant, then `render`.
@@ -44,7 +44,7 @@ const config: ChatUIConfig = {
     showFrame: false,
   },
   openChatByDefault: true,
-  input: {
+  promptLine: {
     // Register the host-defined `codeSnippetBlock` node.
     tiptap: { extensions: [codeSnippetNode] },
   },
@@ -64,7 +64,7 @@ export class Demo extends LitElement {
       <cds-aichat-custom-element
         class="chat-custom-element"
         .messaging=${config.messaging}
-        .input=${config.input}
+        .promptLine=${config.promptLine}
         .layout=${config.layout}
         .openChatByDefault=${config.openChatByDefault}
         .renderUserDefinedInputNode=${renderCodeSnippet}></cds-aichat-custom-element>

@@ -110,7 +110,7 @@ function assertEditorAccepts(editor: Editor, content: JSONContent) {
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error);
     throw new TypeError(
-      `ChatInstance.input.updateContent can't apply this content, so the input keeps its draft: ${detail}. Pass JSON the editor's schema can read, and add any node or mark type it lacks through input.tiptap.extensions.`
+      `ChatInstance.input.updateContent can't apply this content, so the input keeps its draft: ${detail}. Pass JSON the editor's schema can read, and add any node or mark type it lacks through promptLine.tiptap.extensions.`
     );
   }
 }

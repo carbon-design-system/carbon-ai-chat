@@ -78,7 +78,7 @@ describe.each(INPUT_HOSTS)('%s native input', (host) => {
       act(() => input().focus());
       expect(deepActiveElement()).toBe(input());
 
-      await mount.update({ input: { isDisabled: true } });
+      await mount.update({ promptLine: { isDisabled: true } });
       await waitFor(() => expect(prompt.disabled).toBe(true));
       await waitFor(() => expect(prompt.placeholder).toBe(''));
       const emptyParagraph = () =>
@@ -107,7 +107,7 @@ describe.each(INPUT_HOSTS)('%s native input', (host) => {
       await userEvent.keyboard('Blocked');
       expect(instance.getState().input.rawValue).toBe('');
 
-      await mount.update({ input: { isDisabled: false } });
+      await mount.update({ promptLine: { isDisabled: false } });
       await waitFor(() => expect(prompt.disabled).toBe(false));
       await waitFor(() => expect(prompt.placeholder).toBe(placeholder));
       if (runtime === 'rich') {
@@ -271,7 +271,7 @@ describe.each(INPUT_HOSTS)('%s native input', (host) => {
     });
     const customExtension = chip as unknown as Extension;
     await mount.update({
-      input: {
+      promptLine: {
         expanded: false,
         isDisabled: false,
         tiptap: { extensions: [customExtension] },

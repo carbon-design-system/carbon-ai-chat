@@ -135,16 +135,16 @@ describe('onBeforeRender and onAfterRender across host surfaces', () => {
 
   describe.each(surfaces)('$name', (surface) => {
     it.each([
-      { mode: 'on-demand editor', input: undefined },
+      { mode: 'on-demand editor', promptLine: undefined },
       {
         mode: 'preconfigured rich editor',
-        input: {
+        promptLine: {
           mention: { trigger: '@', items: [{ id: 'person', label: 'Person' }] },
         },
       },
     ])(
       'awaits before-render and resolves editor access in onAfterRender ($mode)',
-      async ({ input }) => {
+      async ({ promptLine }) => {
         const gate = resolvablePromise();
         const order: string[] = [];
         const onBeforeRender = vi.fn(() => {
@@ -161,7 +161,11 @@ describe('onBeforeRender and onAfterRender across host surfaces', () => {
         });
 
         surface.mount({
-          config: { ...createBaseConfig(), openChatByDefault: false, input },
+          config: {
+            ...createBaseConfig(),
+            openChatByDefault: false,
+            promptLine,
+          },
           onBeforeRender,
           onAfterRender,
         });

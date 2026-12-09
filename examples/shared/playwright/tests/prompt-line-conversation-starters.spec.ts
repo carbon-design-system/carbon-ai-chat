@@ -9,7 +9,7 @@
  * Tests: Carbon AI Chat — Prompt line conversation starters.
  *
  * Runs against both the React and Web Components examples. Each host sets
- * `input.starters` so a starter list opens on an empty, focused editor, and
+ * `promptLine.starters` so a starter list opens on an empty, focused editor, and
  * an action button flips `starters.isOn`. Picking a starter sends it at once.
  *
  * Checks that a starter sends by mouse and by arrow keys and Enter, and that

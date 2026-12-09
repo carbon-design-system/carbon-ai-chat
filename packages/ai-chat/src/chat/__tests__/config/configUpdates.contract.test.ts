@@ -102,7 +102,7 @@ function responseLabels(): string[] {
   return mainPanelText().match(/From [^|]*\|/g) ?? [];
 }
 
-// @covers config.messaging config.header config.strings config.input
+// @covers config.messaging config.header config.strings config.promptLine
 describe('a rerender with an equal config', () => {
   contractSetup();
 
@@ -110,7 +110,7 @@ describe('a rerender with an equal config', () => {
     return openProps({
       header: { title: 'Same title' },
       strings: { input_placeholder: 'Same placeholder' },
-      input: { isDisabled: false },
+      promptLine: { isDisabled: false },
       messaging: { customSendMessage },
     });
   }
@@ -340,7 +340,7 @@ describe('namespace updates', () => {
   });
 });
 
-// @covers config.input config.input.isDisabled config.input.isSendDisabled state.input.rawValue
+// @covers config.promptLine config.promptLine.isDisabled config.promptLine.isSendDisabled state.input.rawValue
 describe('input updates', () => {
   contractSetup();
 
@@ -351,14 +351,14 @@ describe('input updates', () => {
     await waitFor(() =>
       expect(chat.instance.getState().input.focused).toBe(true)
     );
-    await chat.rerender(openProps({ input: { isDisabled: true } }));
+    await chat.rerender(openProps({ promptLine: { isDisabled: true } }));
     await waitFor(() => expect(inputField().disabled).toBe(true));
     // Disabling takes focus from the input; its text stays.
     expect(chat.instance.getState().input).toMatchObject({
       rawValue: 'my draft',
       focused: false,
     });
-    await chat.rerender(openProps({ input: { isDisabled: false } }));
+    await chat.rerender(openProps({ promptLine: { isDisabled: false } }));
     await waitFor(() => expect(inputField().disabled).toBe(false));
   });
 
@@ -369,13 +369,13 @@ describe('input updates', () => {
     await waitFor(() =>
       expect(sendButton().hasAttribute('disabled')).toBe(false)
     );
-    await chat.rerender(openProps({ input: { isSendDisabled: true } }));
+    await chat.rerender(openProps({ promptLine: { isSendDisabled: true } }));
     await waitFor(() =>
       expect(sendButton().hasAttribute('disabled')).toBe(true)
     );
     expect(inputField().disabled).toBe(false);
     expect(chat.instance.getState().input.rawValue).toBe('ready to send');
-    await chat.rerender(openProps({ input: { isSendDisabled: false } }));
+    await chat.rerender(openProps({ promptLine: { isSendDisabled: false } }));
     await waitFor(() =>
       expect(sendButton().hasAttribute('disabled')).toBe(false)
     );

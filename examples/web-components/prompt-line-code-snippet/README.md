@@ -4,7 +4,7 @@ A custom Tiptap input rule converts triple backticks (` ``` `) in the chat input
 
 ## What this example shows
 
-- Registering a host-authored block-level Tiptap node on the chat input via `ChatUIConfig.input.tiptap.extensions`.
+- Registering a host-authored block-level Tiptap node on the chat input via `ChatUIConfig.promptLine.tiptap.extensions`.
 - Driving insertion with a Tiptap `InputRule` (regex `/^```$/`) so the user types three backticks and the paragraph is swapped for an empty code-snippet block.
 - Mounting `<cds-aichat-code-snippet editable highlight>` inside the node view via `renderInLightDom`, so CodeMirror and Carbon styles work even though the chat input lives inside a shadow root.
 - Wrapping the editor in a `<cds-aichat-card>` so it reads as a contained region, with an `Esc to exit code editor` hint in the card's `footer` slot — styled by Carbon's `cds--form__helper-text` class, no custom CSS.
@@ -31,7 +31,7 @@ A custom Tiptap input rule converts triple backticks (` ``` `) in the chat input
 | `Extension` | `@tiptap/core` type | Types the custom Tiptap node registered on the input. |
 | `renderInLightDom` | helper | Bridges the snippet web component into the page's light DOM. |
 | `.renderUserDefinedInputNode` | property | Renders the custom `codeSnippetBlock` node inside the sent user message bubble. |
-| `.input` (`input.tiptap.extensions`) | property | Registers the host-authored `codeSnippetBlock` Tiptap node on the input. |
+| `.promptLine` (`promptLine.tiptap.extensions`) | property | Registers the host-authored `codeSnippetBlock` Tiptap node on the input. |
 | `.layout` (`layout.showFrame`) | property | Hides the default frame so the chat fills the viewport. |
 | `.openChatByDefault` | property | Mounts straight into the conversation, no launcher. |
 | `.messaging.customSendMessage` | property | Mock backend; confirms whether the outgoing text contained a fenced block. |

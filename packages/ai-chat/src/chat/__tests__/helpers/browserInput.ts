@@ -83,7 +83,7 @@ export async function mountInputHost(
     header: { isOn: true },
     upload: { isOn: false },
     ...config,
-    input: { expanded: false, isDisabled: false, ...config.input },
+    promptLine: { expanded: false, isDisabled: false, ...config.promptLine },
   };
   let mount: InputMount;
   if (host === 'react') {

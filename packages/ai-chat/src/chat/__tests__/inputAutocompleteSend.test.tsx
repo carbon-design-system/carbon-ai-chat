@@ -115,7 +115,7 @@ async function renderInput(
     ...createBaseConfig(),
     openChatByDefault: true,
     homescreen: { isOn: false },
-    input: {
+    promptLine: {
       autocomplete: {
         items: [{ id: 'selected', label: selectedText }],
         minQueryLength: 0,

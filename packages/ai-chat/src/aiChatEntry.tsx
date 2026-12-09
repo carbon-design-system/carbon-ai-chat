@@ -202,7 +202,7 @@ export type {
 // for the cross-package re-export rule. Raw `@tiptap/core` types (`Editor`,
 // `Extension`, `JSONContent`, `Node`, ...) are not re-exported — import those
 // from `@tiptap/core` directly. The Carbon suggestion-config types are
-// exported from `./types/config/InputConfig` alongside `InputConfig`.
+// exported from `./types/config/InputConfig` alongside `PromptLineConfig`.
 export type {
   BuildCarbonExtensionsConfig,
   ExcludedTrigger,

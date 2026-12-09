@@ -4,7 +4,7 @@ The chat sits in a docked sidebar while the page body holds a grid of clickable 
 
 ## What this example shows
 
-- Registering a host-authored Tiptap node on the chat input via `ChatUIConfig.input.tiptap.extensions` — its node view renders a Carbon `<cds-tile>`.
+- Registering a host-authored Tiptap node on the chat input via `ChatUIConfig.promptLine.tiptap.extensions` — its node view renders a Carbon `<cds-tile>`.
 - Bridging a node view's content into the page's light DOM with `renderInLightDom`, so the self-styled `<cds-tile>` displays correctly even though the editor runs inside the chat's shadow root.
 - Driving the input from outside the chat with `instance.input.updateContent` — a single fresh document atomically clears the previous tile and injects the clicked one.
 - Replacing the pending structured data with `instance.input.updateStructuredData`, using the `user_defined` escape hatch, so only the most recently clicked tile rides along with the next send.
@@ -29,7 +29,7 @@ The chat sits in a docked sidebar while the page body holds a grid of clickable 
 | `Extension` | `@tiptap/core` type | Types the custom Tiptap node registered on the input. |
 | `renderInLightDom` | helper | Bridges the node view's `<cds-tile>` into the page's light DOM. |
 | `.renderUserDefinedInputNode` | property | Renders the custom `tileChip` node inside the sent user message bubble. |
-| `.input` (`input.tiptap.extensions`) | property | Registers the host-authored `tileChip` Tiptap node on the input. |
+| `.promptLine` (`promptLine.tiptap.extensions`) | property | Registers the host-authored `tileChip` Tiptap node on the input. |
 | `instance.input.updateContent` | method | Clears the input and injects the clicked tile as a custom node. |
 | `instance.input.updateStructuredData` | method | Replaces the pending structured data with metadata describing the tile. |
 | `.onBeforeRender` | property | Captures the `ChatUIInstance` used by the tile-click handler. |

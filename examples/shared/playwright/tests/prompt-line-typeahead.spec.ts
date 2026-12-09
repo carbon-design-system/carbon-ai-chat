@@ -9,7 +9,7 @@
  * Tests: Carbon AI Chat — Prompt line typeahead.
  *
  * Runs against both the React and Web Components examples. Each host sets
- * `input.autocomplete` with an `items` resolver that filters a canned list as
+ * `promptLine.autocomplete` with an `items` resolver that filters a canned list as
  * the user types, with no trigger character, and returns nothing to hide it.
  *
  * Checks that a matching suggestion sends by mouse and by arrow keys and

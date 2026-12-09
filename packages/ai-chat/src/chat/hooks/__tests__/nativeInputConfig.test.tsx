@@ -62,7 +62,7 @@ async function fixture(
   overrides: Partial<InputProps> = {},
   prepare?: (store: ReturnType<typeof makeConfigStore>) => void
 ) {
-  const store = makeConfigStore({ input });
+  const store = makeConfigStore({ promptLine: input });
   prepare?.(store);
   const errorOccurred = vi.fn();
   const manager = {
@@ -111,7 +111,7 @@ async function fixture(
             ...config,
             public: {
               ...config.public,
-              input: { ...config.public.input, ...next },
+              promptLine: { ...config.public.promptLine, ...next },
             },
           },
         })

@@ -133,12 +133,12 @@ describe.each(ELEMENT_TAGS)('config updates on %s', (tag) => {
     expect(second.texts()).toEqual(['to the second']);
   });
 
-  // @covers config.input.isDisabled
+  // @covers config.promptLine.isDisabled
   it('disables the input through a new input property', async () => {
     const { element } = await openElement(tag);
     const field = () => getByTestId(PageObjectID.INPUT) as HTMLTextAreaElement;
     expect(field().disabled).toBe(false);
-    await setProperties(element, { input: { isDisabled: true } });
+    await setProperties(element, { promptLine: { isDisabled: true } });
     await waitFor(() => expect(field().disabled).toBe(true));
   });
 });

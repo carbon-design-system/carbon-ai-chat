@@ -104,7 +104,7 @@ describe('public pending Stop control', () => {
     const backend = fakeBackend();
     const mount = await contractChat({
       openChatByDefault: true,
-      input: { showStopStreamingButton: true },
+      promptLine: { showStopStreamingButton: true },
       messaging: {
         skipWelcome: true,
         showStopButtonImmediately: true,

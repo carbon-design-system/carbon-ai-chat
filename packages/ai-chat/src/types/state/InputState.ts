@@ -116,7 +116,7 @@ interface InputSlice extends FileUploadCapabilities {
 
   /**
    * Runtime override for input-field visibility. `null` means "no override":
-   * the effective value comes from `ChatUIConfig.input.isVisible` for the
+   * the effective value comes from `ChatUIConfig.promptLine.isOn` for the
    * assistant input (read via `selectInputFieldVisible`), or defaults to
    * visible for the human-agent input. A non-null value (set by the deprecated
    * `instance.updateInputFieldVisibility`, or by the human-agent flow on its own

@@ -728,7 +728,7 @@ export class ShellLifecycle {
       this.uploadErrors = errors.length ? errors : undefined;
     }
     const inputUploadErrors = this.uploadErrors;
-    const inputError = publicConfig.input?.error;
+    const inputError = publicConfig.promptLine?.error;
     const inputDisabled = shouldDisableInput(
       isInputReadonly,
       selectInputIsDisabled(state),
@@ -851,7 +851,7 @@ export class ShellLifecycle {
       isStopStreamingButtonDisabled:
         inputFields.stopStreamingButtonState.isDisabled ||
         inputFields.stopStreamingButtonState.isMetadataDisabled,
-      maxInputChars: publicConfig.input?.maxInputCharacters,
+      maxInputChars: publicConfig.promptLine?.maxInputCharacters,
       trackInputState: true,
       rounded:
         chatWidthBreakpoint === ChatWidthBreakpoint.WIDE &&

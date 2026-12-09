@@ -151,7 +151,7 @@ export interface ChatUIInstanceInput {
    *
    * Rejects with `"Input is not currently rendered"` when there is no input
    * surface to upgrade (for example the input is hidden via
-   * {@link PromptLineConfig.isVisible} and also when the
+   * {@link PromptLineConfig.isOn} and also when the
    * surface is in its deferred-teardown window — that is, the chat container
    * has been removed from the DOM but the teardown macrotask has not yet run or
    * {@link WriteableElementName.CUSTOM_PROMPT_LINE} has content). A custom prompt

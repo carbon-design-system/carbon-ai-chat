@@ -606,7 +606,7 @@ describe('prebuilt upload routing across an agent connection', () => {
       const backend = fakeBackend({ autoResolve: true });
       const { instance } = await contractChat({
         strings: STRINGS,
-        input: { expanded: true },
+        promptLine: { expanded: true },
         serviceDeskFactory: desk.factory,
         serviceDesk: { skipConnectHumanAgentCard: true },
         messaging: {

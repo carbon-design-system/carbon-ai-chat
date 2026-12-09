@@ -58,7 +58,7 @@ function slotWrapper(mount: InputMount, name: string): HTMLElement | null {
 interface ActionsProbe {
   calls: string[];
   links: { url: string; target: string }[];
-  input?: PromptLineConfig;
+  promptLine?: PromptLineConfig;
 }
 
 function actionsFor(expanded: boolean, probe: ActionsProbe) {
@@ -117,8 +117,8 @@ async function configureActions(mount: InputMount, expanded: boolean) {
     probe.links.push({ url: String(url), target });
     return null;
   });
-  probe.input = { expanded, actions: actionsFor(expanded, probe) };
-  await mount.update({ input: probe.input });
+  probe.promptLine = { expanded, actions: actionsFor(expanded, probe) };
+  await mount.update({ promptLine: probe.promptLine });
   await waitFor(() =>
     expect(
       isVisible(mount.root.querySelector('cds-aichat-input-actions'))
@@ -132,8 +132,8 @@ async function updateInput(
   probe: ActionsProbe,
   patch: Partial<PromptLineConfig>
 ) {
-  probe.input = { ...probe.input, ...patch };
-  await mount.update({ input: probe.input });
+  probe.promptLine = { ...probe.promptLine, ...patch };
+  await mount.update({ promptLine: probe.promptLine });
 }
 
 /** The inner `<button>` of a Carbon icon button. */
@@ -205,9 +205,9 @@ describe.each(INPUT_HOSTS)('%s native input actions', (host) => {
         isVisible(menu()?.shadowRoot?.querySelector('[role="menu"]'))
       ).toBe(true)
     );
-    await updateInput(mount, probe, { isVisible: false });
+    await updateInput(mount, probe, { isOn: false });
     await waitFor(() => expect(actions()).toBeNull());
-    await updateInput(mount, probe, { isVisible: true });
+    await updateInput(mount, probe, { isOn: true });
     await waitFor(() => expect(trigger()).toBeTruthy());
     await userEvent.click(trigger());
     await waitFor(() => expect(item('input-action-callback')).toBeTruthy());
@@ -291,7 +291,7 @@ describe.each(INPUT_HOSTS)('%s native input actions', (host) => {
 
   it(`${host} writable prompt slots keep empty layout, late text, borrowed identity, and reconnect`, async () => {
     const mount = await mountInputHost(host);
-    await mount.update({ input: { expanded: true, isDisabled: false } });
+    await mount.update({ promptLine: { expanded: true, isDisabled: false } });
     const actionsEnd = () => slotWrapper(mount, 'promptLineActionsEnd');
     const sendStart = () => slotWrapper(mount, 'promptLineSendButtonStart');
     await waitFor(() => expect(actionsEnd()).toHaveAttribute('hidden', ''));
@@ -319,10 +319,10 @@ describe.each(INPUT_HOSTS)('%s native input actions', (host) => {
     await waitFor(() => expect(isVisible(actionsEnd())).toBe(true));
     expect(isVisible(borrowed)).toBe(true);
     expect(byTestId('borrowed-input-action', mount.slotHost)).toBe(borrowed);
-    await mount.update({ input: { expanded: false, isDisabled: false } });
+    await mount.update({ promptLine: { expanded: false, isDisabled: false } });
     await waitFor(() => expect(actionsEnd()).toBeNull());
     expect(borrowed.parentElement).toBe(wrapper);
-    await mount.update({ input: { expanded: true, isDisabled: false } });
+    await mount.update({ promptLine: { expanded: true, isDisabled: false } });
     await waitFor(() => expect(isVisible(borrowed)).toBe(true));
     await userEvent.click(borrowed);
     expect(calls).toEqual(['borrowed', 'borrowed']);
@@ -340,7 +340,7 @@ describe.each(INPUT_HOSTS)('%s native input actions', (host) => {
 
   it(`${host} late host-rendered prompt slots retain their consumer nodes on unrelated config`, async () => {
     const mount = await mountInputHost(host);
-    await mount.update({ input: { expanded: true, isDisabled: false } });
+    await mount.update({ promptLine: { expanded: true, isDisabled: false } });
     const actionsEnd = () => slotWrapper(mount, 'promptLineActionsEnd');
     await waitFor(() => expect(actionsEnd()).toHaveAttribute('hidden', ''));
     const consumer = () => {

@@ -46,12 +46,12 @@ const BASE_CONFIG: ChatUIConfig = {
   header: { name: 'Assistant' },
   layout: { showFrame: true },
   launcher: { isOn: true },
-  input: { isDisabled: false },
+  promptLine: { isDisabled: false },
   shouldSanitizeHTML: true,
 } as ChatUIConfig;
 
 describe('config-change re-render counts', () => {
-  it('a single input.isDisabled toggle re-renders only the input-flag consumer', () => {
+  it('a single promptLine.isDisabled toggle re-renders only the input-flag consumer', () => {
     const store = makeStore(BASE_CONFIG);
     const counts = {
       header: 0,
@@ -98,10 +98,10 @@ describe('config-change re-render counts', () => {
       inputDisabled: 1,
     });
 
-    // Toggle ONLY input.isDisabled.
+    // Toggle ONLY promptLine.isDisabled.
     applyConfigChange(store, {
       ...BASE_CONFIG,
-      input: { isDisabled: true },
+      promptLine: { isDisabled: true },
     });
 
     // Only the input-flag consumer re-rendered. Header / languagePack / sanitize

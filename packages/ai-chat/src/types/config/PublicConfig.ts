@@ -240,9 +240,10 @@ export interface ChatUIConfig extends ChatConfig<ChatUIInstance> {
   launcher?: LauncherConfig;
 
   /**
-   * Configuration for the main input field on the chat.
+   * Configuration for the prompt line, the input field at the bottom of the
+   * chat.
    */
-  input?: PromptLineConfig;
+  promptLine?: PromptLineConfig;
 
   /**
    * Configuration for file upload behavior in the chat input.

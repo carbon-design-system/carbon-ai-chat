@@ -387,14 +387,16 @@ test('layout.customProperties prompt-border styles the prompt container with the
 test('page CSS styles the prompt container when the rich editor is mounted', async ({
   page,
 }) => {
-  const input = encodeURIComponent(
+  const promptLine = encodeURIComponent(
     JSON.stringify({
       mention: { trigger: '@', items: [{ id: 'ada', label: 'Ada' }] },
     })
   );
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto(`/host-compatibility.html?surface=wc-custom&input=${input}`);
+  await page.goto(
+    `/host-compatibility.html?surface=wc-custom&promptLine=${promptLine}`
+  );
   await expect(page.locator('cds-aichat-prompt-line[rich]')).toHaveCount(1, {
     timeout: 20000,
   });

@@ -38,7 +38,7 @@ it.each([
       ...createBaseConfig(),
       openChatByDefault: true,
       homescreen: { isOn: false },
-      input: { expanded, actions: [] },
+      promptLine: { expanded, actions: [] },
       upload: { isOn: true, accept: '.txt', maxFiles: 1, onFileUpload },
     });
     const root = getChatShadowRoot();

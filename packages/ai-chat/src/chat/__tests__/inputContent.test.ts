@@ -31,7 +31,7 @@ const docFromText = (text: string) => ({
 });
 
 // A minimal inline atom node so a host can stage a custom node via
-// `input.tiptap.extensions` and exercise the lazy lite -> rich upgrade.
+// `promptLine.tiptap.extensions` and exercise the lazy lite -> rich upgrade.
 const TestChip = Node.create({
   name: 'testChip',
   group: 'inline',
@@ -52,8 +52,8 @@ const chipDoc = () => ({
 
 function configWithChip() {
   const config = createBaseConfig();
-  config.input = {
-    ...config.input,
+  config.promptLine = {
+    ...config.promptLine,
     tiptap: { extensions: [TestChip as unknown as Extension] },
   };
   return config;

@@ -6,7 +6,7 @@ The Mentions & Commands example with a `renderCustomToken` supplied for mentions
 
 - Replacing the default mention chip with a custom inline element via `mention.renderCustomToken`, returning a `<cds-tooltip>`-wrapped `<cds-tag>`.
 - Rendering the same chip in the sent message bubble via `renderUserDefinedInputNode`, which the chat calls for each `mention` and `command` node. Returning `null` for commands keeps their default chip.
-- Mixing custom and default token rendering across the two slots — only `input.mention` sets `renderCustomToken`, so commands fall back to the built-in chip.
+- Mixing custom and default token rendering across the two slots — only `promptLine.mention` sets `renderCustomToken`, so commands fall back to the built-in chip.
 - Using `<cds-tooltip autoalign>` so the popover escapes the editor's `overflow: auto` clip via `position: fixed`. With `align="top"` we request placement above the chip; on this chat-input surface the popover currently flips to the side — a Carbon WC behavior difference from the React `Tooltip` tracked at [carbon-ai-chat#1449](https://github.com/carbon-design-system/carbon-ai-chat/issues/1449) (sub-issue of #731).
 - Persisting selections via `instance.input.updateStructuredData` (same flow as the non-custom example) so the custom rendering does not change the structured-data wire format, with a symmetric `onRemove` that drops a chip's field when it is deleted before sending.
 
@@ -26,8 +26,8 @@ The Mentions & Commands example with a `renderCustomToken` supplied for mentions
 | `ChatUIConfig` | type | Types the config bound to the element's properties. |
 | `ChatUIInstance` | type | Captured in `onBeforeRender` so `onSelect` can update structured data. |
 | `SuggestionItem` | type | Shape of each entry; passed to `renderCustomToken`. |
-| `.input` (`input.mention`) | property | Registers the `@`-mention trigger config on the input. |
-| `.input` (`input.command`) | property | Registers the `/`-command trigger config on the input. |
+| `.promptLine` (`promptLine.mention`) | property | Registers the `@`-mention trigger config on the input. |
+| `.promptLine` (`promptLine.command`) | property | Registers the `/`-command trigger config on the input. |
 | `mention.renderCustomToken` | property | Returns an `HTMLElement` rendered in place of the default mention chip. |
 | `.renderUserDefinedInputNode` | property | Renders the custom mention chip inside the sent user message bubble. |
 | `WCRenderUserDefinedInputNode` | type | Types the `renderUserDefinedInputNode` callback. |

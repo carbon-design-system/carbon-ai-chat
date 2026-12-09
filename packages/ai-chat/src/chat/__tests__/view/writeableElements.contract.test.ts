@@ -475,14 +475,14 @@ describe('home-screen elements', () => {
 });
 
 // @covers writeable-element.promptLineActionsEnd
-// @covers writeable-element.promptLineSendButtonStart config.input.expanded
+// @covers writeable-element.promptLineSendButtonStart config.promptLine.expanded
 describe('promptLineActionsEnd', () => {
   contractSetup();
 
-  it('shows after the input field and before the send-button content with input.expanded', async () => {
+  it('shows after the input field and before the send-button content with promptLine.expanded', async () => {
     const { tracked } = await mountWith(
       [N.PROMPT_LINE_ACTIONS_END, N.PROMPT_LINE_SEND_BUTTON_START],
-      { input: { expanded: true } }
+      { promptLine: { expanded: true } }
     );
     expect(layout(tracked, INPUT_LANDMARKS)).toEqual([
       PageObjectID.INPUT,
@@ -520,7 +520,7 @@ const BUILT_IN_INPUT = [
 
 // @covers writeable-element.customPromptLine writeable-element.beforeInputElement
 // @covers writeable-element.afterInputElement writeable-element.promptLineSendButtonStart
-// @covers config.input.isVisible instance.updateInputFieldVisibility
+// @covers config.promptLine.isOn instance.updateInputFieldVisibility
 describe('customPromptLine', () => {
   contractSetup();
 
@@ -581,9 +581,9 @@ describe('customPromptLine', () => {
     ]);
   });
 
-  it('hides with input.isVisible false, and shows again on updateInputFieldVisibility(true)', async () => {
+  it('hides with promptLine.isOn false, and shows again on updateInputFieldVisibility(true)', async () => {
     const { instance, tracked } = await mountWith(AROUND_INPUT, {
-      input: { isVisible: false },
+      promptLine: { isOn: false },
     });
     expect(inputArea(tracked)).toEqual([
       N.BEFORE_INPUT_ELEMENT,

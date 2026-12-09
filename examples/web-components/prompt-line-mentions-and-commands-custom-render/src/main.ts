@@ -21,7 +21,7 @@
  *   - `<cds-aichat-custom-element>`
  *   - `PublicConfig.layout.showFrame`
  *   - `PublicConfig.openChatByDefault`
- *   - `PublicConfig.input.mention` + `PublicConfig.input.command`
+ *   - `PublicConfig.promptLine.mention` + `PublicConfig.promptLine.command`
  *   - `mention.renderCustomToken` for chip rendering in the composer
  *   - `renderUserDefinedInputNode` for chip rendering in sent bubbles
  *   - `mention.onSelect` / `mention.onRemove` keep the structured-data sidecar
@@ -129,7 +129,7 @@ export class Demo extends LitElement {
       },
       // Auto-open the conversation so readers land on the input the example exists to showcase, not a launcher.
       openChatByDefault: true,
-      input: {
+      promptLine: {
         // `@`-mention slot — drives the inline chip UI customized below via renderCustomToken.
         mention: {
           trigger: '@',
@@ -234,7 +234,7 @@ export class Demo extends LitElement {
         class="chat-custom-element"
         .onBeforeRender=${this.onBeforeRender}
         .messaging=${cfg.messaging}
-        .input=${cfg.input}
+        .promptLine=${cfg.promptLine}
         .layout=${cfg.layout}
         .openChatByDefault=${cfg.openChatByDefault}
         .renderUserDefinedInputNode=${renderUserDefinedInputNode}></cds-aichat-custom-element>

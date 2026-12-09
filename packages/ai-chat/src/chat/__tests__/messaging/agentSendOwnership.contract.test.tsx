@@ -67,7 +67,7 @@ describe('public human-agent input ownership', () => {
     const preSend: Array<{ content: JSONContent; data: StructuredData }> = [];
     const mount = await contractChat({
       openChatByDefault: true,
-      input: {
+      promptLine: {
         mention: { trigger: '@', items: [{ id: 'agent-1', label: 'Dana' }] },
       },
       serviceDeskFactory: desk.factory,

@@ -364,7 +364,7 @@ await instance.messaging.upsertMessage(
 
 ### Show the button for work outside a request
 
-Some work outlives `customSendMessage`, such as a backend agent run that keeps going after the call resolves, or one that is still running when the page reloads. To show the button for that work, set {@link PromptLineConfig.showStopStreamingButton | input.showStopStreamingButton}. A click fires {@link BusEventType.STOP_STREAMING}; stop your work there and set the flag back to `false`.
+Some work outlives `customSendMessage`, such as a backend agent run that keeps going after the call resolves, or one that is still running when the page reloads. To show the button for that work, set {@link PromptLineConfig.showStopStreamingButton | promptLine.showStopStreamingButton}. A click fires {@link BusEventType.STOP_STREAMING}; stop your work there and set the flag back to `false`.
 
 ```tsx
 import { BusEventType, ChatContainer } from '@carbon/ai-chat';

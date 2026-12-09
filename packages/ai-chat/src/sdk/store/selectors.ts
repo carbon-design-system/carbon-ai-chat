@@ -145,19 +145,19 @@ function selectInputIsReadonly(state: ConversationState): boolean {
 
 /**
  * Effective disabled state (editor + send button) of the active input. The
- * assistant input reads `PublicConfig.input.isDisabled` directly; the
+ * assistant input reads `PublicConfig.promptLine.isDisabled` directly; the
  * human-agent input has no isDisabled concept.
  */
 function selectInputIsDisabled(state: ConversationState): boolean {
   if (selectIsInputToHumanAgent(state)) {
     return false;
   }
-  return Boolean(state.config.public.input?.isDisabled);
+  return Boolean(state.config.public.promptLine?.isDisabled);
 }
 
 /**
  * Effective visibility of the active input field. For the assistant input the
- * config baseline is `PublicConfig.input.isVisible`; a non-null override (the
+ * config baseline is `PublicConfig.promptLine.isOn`; a non-null override (the
  * deprecated `instance.updateInputFieldVisibility`, or the human-agent flow on
  * its own slice) wins. Defaults to visible when nothing specifies otherwise.
  */
@@ -170,14 +170,14 @@ function selectInputFieldVisible(state: ConversationState): boolean {
   if (override != null) {
     return override;
   }
-  const configured = state.config.public.input?.isVisible;
+  const configured = state.config.public.promptLine?.isOn;
   return configured != null ? configured : true;
 }
 
 /**
  * Effective visibility of the stop-streaming button. The chat shows it for a
  * cancellable stream or a pending send; for the assistant input,
- * `PublicConfig.input.showStopStreamingButton` also shows it. The two combine
+ * `PublicConfig.promptLine.showStopStreamingButton` also shows it. The two combine
  * with OR, so the chat hiding its own button at the end of a stream never
  * hides a button the host asked for. The human-agent input has no config
  * baseline.
@@ -188,7 +188,8 @@ function selectStopStreamingButtonVisible(state: ConversationState): boolean {
     return isVisible;
   }
   return (
-    isVisible || Boolean(state.config.public.input?.showStopStreamingButton)
+    isVisible ||
+    Boolean(state.config.public.promptLine?.showStopStreamingButton)
   );
 }
 

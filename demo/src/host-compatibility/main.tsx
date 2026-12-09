@@ -25,7 +25,7 @@
  * - `wc-container`: a `cds-aichat-container` element.
  * - `wc-custom`: a `cds-aichat-custom-element`, sized 400×600.
  *
- * `?layout=` and `?input=` take a JSON `layout` or `input` config, for
+ * `?layout=` and `?promptLine=` take a JSON `layout` or `promptLine` config, for
  * surfaces that need one.
  *
  * Every surface renders inline code through a plugin as page-styled output,
@@ -72,7 +72,7 @@ const time = new Date().toISOString();
 
 const searchParams = new URLSearchParams(window.location.search);
 const layoutParam = searchParams.get('layout');
-const inputParam = searchParams.get('input');
+const promptLineParam = searchParams.get('promptLine');
 
 const inlinePlugin: MarkdownItPlugin = (md) => {
   md.renderer.rules.code_inline = (tokens, index) =>
@@ -82,7 +82,7 @@ const inlinePlugin: MarkdownItPlugin = (md) => {
 const config: ChatUIConfig = {
   openChatByDefault: true,
   ...(layoutParam ? { layout: JSON.parse(layoutParam) } : {}),
-  ...(inputParam ? { input: JSON.parse(inputParam) } : {}),
+  ...(promptLineParam ? { promptLine: JSON.parse(promptLineParam) } : {}),
   markdown: { markdownItPlugins: [inlinePlugin] },
   messaging: {
     customSendMessage: () => undefined,

@@ -18,7 +18,7 @@
  * Raw `@tiptap/core` types (`Editor`, `Extension`, `JSONContent`, `Node`, ...)
  * are intentionally NOT re-exported — import those from `@tiptap/core`
  * directly. The Carbon suggestion-config types live in
- * [config/InputConfig.ts](../config/InputConfig.ts) alongside `InputConfig`.
+ * [config/InputConfig.ts](../config/InputConfig.ts) alongside `PromptLineConfig`.
  */
 
 import {

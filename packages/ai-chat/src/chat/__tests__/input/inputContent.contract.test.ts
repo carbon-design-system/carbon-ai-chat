@@ -47,7 +47,7 @@ const EMPTY_DOC: JSONContent = {
   content: [{ type: 'paragraph' }],
 };
 
-/** A host node, installed through `input.tiptap.extensions`. */
+/** A host node, installed through `promptLine.tiptap.extensions`. */
 const TestChip = Node.create({
   name: 'testChip',
   group: 'inline',
@@ -62,7 +62,7 @@ const TestChip = Node.create({
 });
 
 const CHIP_CONFIG: Partial<ChatUIConfig> = {
-  input: { tiptap: { extensions: [TestChip as unknown as Extension] } },
+  promptLine: { tiptap: { extensions: [TestChip as unknown as Extension] } },
 };
 
 function chipDoc(text: string): JSONContent {
@@ -325,7 +325,7 @@ describe('input.updateContent', () => {
     );
   });
 
-  // @covers config.input.tiptap
+  // @covers config.promptLine.tiptap
   it('loads the rich editor for a node a host extension adds, and keeps the node', async () => {
     const { instance } = await openChat(CHIP_CONFIG);
     await updateContent(instance, () => chipDoc('hi '));
@@ -361,7 +361,7 @@ describe('input.updateContent', () => {
     );
   });
 
-  // @covers config.input.tiptap
+  // @covers config.promptLine.tiptap
   it('clears a rich draft with an empty doc', async () => {
     const { instance } = await openChat(CHIP_CONFIG);
     await updateContent(instance, () => chipDoc('hi '));
@@ -372,7 +372,7 @@ describe('input.updateContent', () => {
   });
 
   it('seeds plain text while the input is hidden, and rejects a rich doc', async () => {
-    const { instance } = await openChat({ input: { isVisible: false } });
+    const { instance } = await openChat({ promptLine: { isOn: false } });
     await updateContent(instance, () => textDoc('seeded'));
     expect(instance.state.get().input.rawValue).toBe('seeded');
     expect(instance.state.get().input.content).toEqual(textDoc('seeded'));
@@ -506,7 +506,7 @@ describe('input.updateRawValue', () => {
     expect(editor.getText()).toBe(LITERAL_TEXT);
   });
 
-  // @covers config.input.tiptap
+  // @covers config.promptLine.tiptap
   it.each([
     { name: 'a multi-line draft', text: 'one\ntwo', content: LINE_BREAK_DOC },
     {
@@ -545,7 +545,7 @@ describe('input.updateRawValue', () => {
     }
   );
 
-  // @covers config.input.tiptap
+  // @covers config.promptLine.tiptap
   it('throws without calling the updater while the doc has a non-text node', async () => {
     const { instance } = await openChat(CHIP_CONFIG);
     await updateContent(instance, () => chipDoc('hi '));
@@ -589,7 +589,7 @@ describe('input.getEditor', () => {
   });
 
   it('rejects while the input is hidden', async () => {
-    const { instance } = await openChat({ input: { isVisible: false } });
+    const { instance } = await openChat({ promptLine: { isOn: false } });
     await expect(instance.input.getEditor()).rejects.toThrow(
       'Input is not currently rendered'
     );

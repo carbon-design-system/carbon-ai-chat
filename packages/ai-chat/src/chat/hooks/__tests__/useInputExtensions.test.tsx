@@ -88,7 +88,7 @@ async function flush(view: ChatInput) {
 
 async function fixture(input: PromptLineConfig) {
   await loadBuildCarbonExtensions();
-  const store = makeConfigStore({ input });
+  const store = makeConfigStore({ promptLine: input });
   const errorOccurred = vi.fn();
   const manager = {
     store,

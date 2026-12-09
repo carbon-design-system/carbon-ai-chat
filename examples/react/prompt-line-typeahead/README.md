@@ -1,10 +1,10 @@
 # Prompt line / Typeahead
 
-`ChatCustomElement` configured with `input.autocomplete` so a curated list filters as the user types and renders the matches in a dropdown above the input.
+`ChatCustomElement` configured with `promptLine.autocomplete` so a curated list filters as the user types and renders the matches in a dropdown above the input.
 
 ## What this example shows
 
-- Configuring `input.autocomplete` with a single resolver — autocomplete has no trigger character; the dropdown opens whenever there is input and filters as the user types.
+- Configuring `promptLine.autocomplete` with a single resolver — autocomplete has no trigger character; the dropdown opens whenever there is input and filters as the user types.
 - Resolving suggestions asynchronously from an `items` callback that filters a canned list by case-insensitive label match.
 - Returning an empty array when no entries match to suppress the dropdown.
 
@@ -21,7 +21,7 @@
 | `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat UI at the fullscreen baseline. |
 | `ChatUIConfig` | `@carbon/ai-chat` type | Types the config object passed to `ChatCustomElement`. |
 | `SuggestionItem` | `@carbon/ai-chat` type | Shape of each entry returned from `items`. |
-| `input.autocomplete` | config prop | Registers the typeahead behavior on the input. |
+| `promptLine.autocomplete` | config prop | Registers the typeahead behavior on the input. |
 | `autocomplete.items` | config prop | Async filter that returns matching `SuggestionItem`s. |
 | `layout.showFrame` | config prop | Hides the default frame so the chat fills the host. |
 | `openChatByDefault` | config prop | Mounts straight into the conversation, no launcher. |

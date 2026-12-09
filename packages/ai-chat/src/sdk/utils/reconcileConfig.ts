@@ -59,7 +59,7 @@ function reconcileObjectReferences<T extends object>(prev: T, next: T): T {
 /**
  * Preserves object references for the parts of `next` that are value-equal to
  * `prev`, so a config change that only touches one field (e.g. toggling
- * `input.isDisabled`) does not hand every `config.public.*` sub-object — nor
+ * `promptLine.isDisabled`) does not hand every `config.public.*` sub-object — nor
  * the `public` / top-level `config` objects themselves — a fresh reference.
  * Selectors that read an unchanged sub-object then keep their identity and skip
  * re-rendering. The prebuilt chat's derived values get the same one-level pass
@@ -69,33 +69,33 @@ function reconcileObjectReferences<T extends object>(prev: T, next: T): T {
  * previously stored config) before dispatching the replace. At boot there is no
  * previous config; pass `null` and `next` is returned as-is.
  *
- * Reconciliation is one level deep, with `public.input` the single deliberate
- * exception — see the comment at that call. Everything else stays all-or-nothing
- * per top-level key.
+ * Reconciliation is one level deep, with `public.promptLine` the single
+ * deliberate exception — see the comment at that call. Everything else stays
+ * all-or-nothing per top-level key.
  */
-function reconcileAppConfigReferences<C extends { public: { input?: object } }>(
-  prev: C | null | undefined,
-  next: C
-): C {
+function reconcileAppConfigReferences<
+  C extends { public: { promptLine?: object } },
+>(prev: C | null | undefined, next: C): C {
   if (!prev) {
     return next;
   }
 
   const publicConfig = reconcileObjectReferences(prev.public, next.public);
 
-  // `input` is the one key reconciled a second level down. It is the only slot
-  // whose siblings are consumed as memo dependencies, so an unrelated change
-  // inside it (an action's `disabled` flag flipping as the user types) would
-  // otherwise hand `input.starters` / `input.mention` / `input.tiptap` fresh
-  // references and rebuild the prompt-line's extensions for nothing.
+  // `promptLine` is the one key reconciled a second level down. It is the
+  // only slot whose siblings are consumed as memo dependencies, so an
+  // unrelated change inside it (an action's `disabled` flag flipping as the
+  // user types) would otherwise hand `promptLine.starters`,
+  // `promptLine.mention`, and `promptLine.tiptap` fresh references and
+  // rebuild the prompt-line's extensions for nothing.
   if (
-    prev.public.input &&
-    publicConfig.input &&
-    publicConfig.input !== prev.public.input
+    prev.public.promptLine &&
+    publicConfig.promptLine &&
+    publicConfig.promptLine !== prev.public.promptLine
   ) {
-    publicConfig.input = reconcileObjectReferences(
-      prev.public.input,
-      publicConfig.input
+    publicConfig.promptLine = reconcileObjectReferences(
+      prev.public.promptLine,
+      publicConfig.promptLine
     );
   }
 

@@ -10,14 +10,14 @@
 /**
  * Example: Carbon AI Chat — Typeahead
  *
- * Demonstrates: configuring `input.autocomplete` so a curated list filters
+ * Demonstrates: configuring `promptLine.autocomplete` so a curated list filters
  * as the user types and renders in a dropdown above the input.
  *
  * APIs exercised:
  *   - `ChatCustomElement`
  *   - `PublicConfig.layout.showFrame`
  *   - `PublicConfig.openChatByDefault`
- *   - `PublicConfig.input.autocomplete`
+ *   - `PublicConfig.promptLine.autocomplete`
  *   - `autocomplete.items` (resolver returning the filtered list)
  *
  * Start reading at: `App()` and the `useMemo`'d `config`.
@@ -42,7 +42,7 @@ function App() {
       },
       // auto-open the conversation on mount so readers land directly in the input area the example showcases.
       openChatByDefault: true,
-      input: {
+      promptLine: {
         // register an autocomplete provider — this is the surface the example exists to demonstrate.
         // The dropdown opens above the input and filters as the user types; there is no trigger character.
         autocomplete: {

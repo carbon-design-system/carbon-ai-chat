@@ -80,7 +80,7 @@ describe.each(wrappers)('input configuration through %s', (_name, Wrapper) => {
     };
     await boot(Wrapper, {
       homescreen: { isOn: true, greeting: 'Welcome' },
-      input: {
+      promptLine: {
         expanded: true,
         actions: [
           {
@@ -150,7 +150,7 @@ describe.each(wrappers)('input configuration through %s', (_name, Wrapper) => {
     const onClick = vi.fn();
     const f = await boot(Wrapper, {
       onError,
-      input: {
+      promptLine: {
         expanded: true,
         actions: [
           {
@@ -206,7 +206,7 @@ describe.each(wrappers)('input configuration through %s', (_name, Wrapper) => {
     const onError = vi.fn();
     const f = await boot(Wrapper, {
       onError,
-      input: {
+      promptLine: {
         expanded: true,
         actions: [
           {
@@ -251,7 +251,9 @@ describe.each(wrappers)('input configuration through %s', (_name, Wrapper) => {
     const onError = vi.fn();
     const f = await boot(Wrapper, {
       onError,
-      input: { actions: [{ id: 'broken', text: 'Broken action', icon: Icon }] },
+      promptLine: {
+        actions: [{ id: 'broken', text: 'Broken action', icon: Icon }],
+      },
     });
 
     expect(renderIcon).toHaveBeenCalled();
@@ -301,7 +303,9 @@ describe.each(wrappers)('input configuration through %s', (_name, Wrapper) => {
     const onError = vi.fn();
     const f = await boot(Wrapper, {
       onError,
-      input: { actions: [{ id: 'unused', text: 'Unused action', icon: Icon }] },
+      promptLine: {
+        actions: [{ id: 'unused', text: 'Unused action', icon: Icon }],
+      },
       renderWriteableElements: {
         customPromptLine: <button type="button">Custom composer</button>,
       },

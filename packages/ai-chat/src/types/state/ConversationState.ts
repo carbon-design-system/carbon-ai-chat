@@ -48,9 +48,9 @@ interface ConversationConfig extends Omit<
   persistedState?: PersistedStateConfig;
   lifecycle?: ChatUILifecycleConfig;
 
-  /** The input flags the conversation's selectors read. */
-  input?: {
-    isVisible?: boolean;
+  /** The prompt-line flags the conversation's selectors read. */
+  promptLine?: {
+    isOn?: boolean;
     isDisabled?: boolean;
     showStopStreamingButton?: boolean;
   };

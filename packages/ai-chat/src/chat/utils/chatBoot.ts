@@ -296,7 +296,7 @@ function createPrebuiltInstance(
 
     updateInputFieldVisibility: (isVisible: boolean) => {
       consoleWarn(
-        'instance.updateInputFieldVisibility is deprecated. Use The input.isVisible property to configure this behavior.'
+        'instance.updateInputFieldVisibility is deprecated. Use the promptLine.isOn property to configure this behavior.'
       );
       serviceManager.store.dispatch(
         actions.updateInputState({ fieldVisible: isVisible }, false)
@@ -305,7 +305,7 @@ function createPrebuiltInstance(
 
     updateInputIsDisabled: (isDisabled: boolean) => {
       consoleWarn(
-        'instance.updateInputIsDisabled is deprecated. Use the input.isDisabled property to configure this behavior.'
+        'instance.updateInputIsDisabled is deprecated. Use the promptLine.isDisabled property to configure this behavior.'
       );
       serviceManager.store.dispatch(
         actions.updateInputState({ isReadonly: isDisabled }, false)

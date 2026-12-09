@@ -9,7 +9,7 @@
  * Tests: Carbon AI Chat — Prompt line code snippet.
  *
  * Runs against both the React and Web Components examples. Each host adds a
- * block-level Tiptap node through `input.tiptap.extensions`: typing three
+ * block-level Tiptap node through `promptLine.tiptap.extensions`: typing three
  * backticks swaps the paragraph for an editable code snippet, and
  * `renderUserDefinedInputNode` draws a read-only copy in the sent message.
  *

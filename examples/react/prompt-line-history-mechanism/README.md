@@ -4,7 +4,7 @@ A keyboard-only Tiptap extension intercepts `ArrowUp` / `ArrowDown` in the chat 
 
 ## What this example shows
 
-- Registering a keyboard-only Tiptap extension on the chat input via `ChatUIConfig.input.tiptap.extensions` — no custom node, no node view, no `renderInLightDom`.
+- Registering a keyboard-only Tiptap extension on the chat input via `ChatUIConfig.promptLine.tiptap.extensions` — no custom node, no node view, no `renderInLightDom`.
 - Using `Extension.create` + `addKeyboardShortcuts` to intercept `ArrowUp` / `ArrowDown` with ProseMirror position checks: only fire when the cursor is at position 1 (start of the single paragraph) or at the last position of the doc, and only when the doc has a single block so normal cursor movement in multi-paragraph text is never interrupted.
 - Writing recalled text into the editor via `instance.input.updateContent((prev) => textToDoc(text))`.
 - Saving the in-progress draft with `getRawText(editor.getJSON())` on the first `ArrowUp` and restoring it when `ArrowDown` moves past entry 0.
@@ -31,7 +31,7 @@ A keyboard-only Tiptap extension intercepts `ArrowUp` / `ArrowDown` in the chat 
 | `textToDoc` | `@carbon/ai-chat` utility | Converts a plain-text string into a `JSONContent` doc suitable for `updateContent`. |
 | `getRawText` | `@carbon/ai-chat` utility | Extracts the plain-text string from the editor's `JSONContent` to save the draft. |
 | `onBeforeRender` | component prop | Callback that fires once with the `ChatUIInstance` so `historyState.instance` can be populated. |
-| `input.tiptap.extensions` | config prop | Registers the host-authored history `Extension` on the chat input. |
+| `promptLine.tiptap.extensions` | config prop | Registers the host-authored history `Extension` on the chat input. |
 | `layout.showFrame` | config prop | Hides the default frame so the chat fills the viewport. |
 | `openChatByDefault` | config prop | Mounts straight into the conversation, no launcher. |
 | `messaging.customSendMessage` | config prop | Captures sent text into `state.entries` and provides the mock response. |

@@ -11,7 +11,7 @@
  * Example: Carbon AI Chat — Prompt Line Conversation Starters (Web components)
  *
  * Demonstrates: surfacing conversation-starter prompts in the prompt line using
- * `input.starters` with a `renderCustomList` that adds a "Prompt suggestions"
+ * `promptLine.starters` with a `renderCustomList` that adds a "Prompt suggestions"
  * header by setting `headerConfig` on `<cds-aichat-autocomplete>`.
  *
  * The starters appear immediately when the editor is focused and empty (no
@@ -25,11 +25,11 @@
  *   - `<cds-aichat-custom-element>`
  *   - `PublicConfig.layout.showFrame`
  *   - `PublicConfig.openChatByDefault`
- *   - `PublicConfig.input.expanded`
- *   - `PublicConfig.input.starters` as `StartersConfig` (items + renderCustomList + isOn)
+ *   - `PublicConfig.promptLine.expanded`
+ *   - `PublicConfig.promptLine.starters` as `StartersConfig` (items + renderCustomList + isOn)
  *   - `starters.renderCustomList` (adds the "Prompt suggestions" header)
  *   - `starters.isOn` (toggled by the Chat action button)
- *   - `PublicConfig.input.actions` (one toggle action that enables/disables starters)
+ *   - `PublicConfig.promptLine.actions` (one toggle action that enables/disables starters)
  *   - `<cds-aichat-autocomplete>` from `@carbon/ai-chat-components`
  *   - `cds-aichat-prompt-change` event (tracks whether the input has text)
  *
@@ -129,7 +129,7 @@ export class Demo extends LitElement {
       },
       // Auto-open on mount so readers land directly in the chat view.
       openChatByDefault: true,
-      input: {
+      promptLine: {
         // Expanded layout: the editor occupies its own full-width row, with
         // the action buttons and send control on a second row beneath it.
         expanded: true,
@@ -172,7 +172,7 @@ export class Demo extends LitElement {
         .messaging=${cfg.messaging}
         .layout=${cfg.layout}
         .openChatByDefault=${cfg.openChatByDefault}
-        .input=${cfg.input}
+        .promptLine=${cfg.promptLine}
         @cds-aichat-prompt-change=${this._onPromptChange}></cds-aichat-custom-element>
     `;
   }

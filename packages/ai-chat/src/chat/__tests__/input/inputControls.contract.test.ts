@@ -127,8 +127,8 @@ describe('sending from the input', () => {
   });
 });
 
-// @covers config.input config.input.isDisabled
-describe('input.isDisabled', () => {
+// @covers config.promptLine config.promptLine.isDisabled
+describe('promptLine.isDisabled', () => {
   contractSetup();
 
   let consoleWarn: MockInstance;
@@ -141,7 +141,7 @@ describe('input.isDisabled', () => {
 
   it('disables the field and the send button, and sends nothing', async () => {
     const { instance, backend } = await openChat({
-      input: { isDisabled: true },
+      promptLine: { isDisabled: true },
     });
     await act(async () => {
       await instance.input.updateContent(() => ({
@@ -159,7 +159,7 @@ describe('input.isDisabled', () => {
 
   it('still lets instance.send through', async () => {
     const { instance, backend } = await openChat({
-      input: { isDisabled: true },
+      promptLine: { isDisabled: true },
     });
     await act(async () => {
       await instance.send('from code');
@@ -169,7 +169,7 @@ describe('input.isDisabled', () => {
 
   // @covers instance.updateInputIsDisabled
   it('is not lifted by updateInputIsDisabled(false)', async () => {
-    const { instance } = await openChat({ input: { isDisabled: true } });
+    const { instance } = await openChat({ promptLine: { isDisabled: true } });
     await act(async () => {
       instance.updateInputIsDisabled(false);
     });
@@ -236,13 +236,13 @@ describe('updateInputIsDisabled', () => {
   });
 });
 
-// @covers config.input config.input.isSendDisabled
-describe('input.isSendDisabled', () => {
+// @covers config.promptLine config.promptLine.isSendDisabled
+describe('promptLine.isSendDisabled', () => {
   contractSetup();
 
   it('keeps the field editable but sends nothing from it', async () => {
     const { instance, backend } = await openChat({
-      input: { isSendDisabled: true },
+      promptLine: { isSendDisabled: true },
     });
     await typeText('held');
     expect(inputField().disabled).toBe(false);
@@ -254,7 +254,7 @@ describe('input.isSendDisabled', () => {
 
   it('still lets instance.send through', async () => {
     const { instance, backend } = await openChat({
-      input: { isSendDisabled: true },
+      promptLine: { isSendDisabled: true },
     });
     await act(async () => {
       await instance.send('from code');
@@ -263,14 +263,14 @@ describe('input.isSendDisabled', () => {
   });
 });
 
-// @covers config.input config.input.maxInputCharacters
-describe('input.maxInputCharacters', () => {
+// @covers config.promptLine config.promptLine.maxInputCharacters
+describe('promptLine.maxInputCharacters', () => {
   contractSetup();
 
   it('sends a draft at the limit', async () => {
     const { backend } = await openChat({
       strings: STRINGS,
-      input: { maxInputCharacters: 5 },
+      promptLine: { maxInputCharacters: 5 },
     });
     await typeText('12345');
     expect(shownText(document.body)).not.toContain(
@@ -283,7 +283,7 @@ describe('input.maxInputCharacters', () => {
   it('shows the over-limit error and blocks sending past the limit, keeping every character', async () => {
     const { instance, backend } = await openChat({
       strings: STRINGS,
-      input: { maxInputCharacters: 5 },
+      promptLine: { maxInputCharacters: 5 },
     });
     await typeText('123456');
     expect(shownText(document.body)).toContain(
@@ -298,7 +298,7 @@ describe('input.maxInputCharacters', () => {
   it('does not limit instance.send', async () => {
     const { instance, backend } = await openChat({
       strings: STRINGS,
-      input: { maxInputCharacters: 5 },
+      promptLine: { maxInputCharacters: 5 },
     });
     await act(async () => {
       await instance.send('123456789');
@@ -318,13 +318,13 @@ describe('input.maxInputCharacters', () => {
   });
 });
 
-// @covers config.input config.input.error
-describe('input.error', () => {
+// @covers config.promptLine config.promptLine.error
+describe('promptLine.error', () => {
   contractSetup();
 
   it('shows the error title and description', async () => {
     await openChat({
-      input: {
+      promptLine: {
         error: {
           title: 'Contract error title',
           description: 'Contract error description',
@@ -337,14 +337,14 @@ describe('input.error', () => {
   });
 });
 
-// @covers config.input config.input.actions
-describe('input.actions', () => {
+// @covers config.promptLine config.promptLine.actions
+describe('promptLine.actions', () => {
   contractSetup();
 
   function actionsConfig(onClick: VitestMock): Partial<ChatUIConfig> {
     return {
       strings: STRINGS,
-      input: {
+      promptLine: {
         actions: [
           {
             text: 'Contract action',
@@ -391,7 +391,7 @@ describe('input.actions', () => {
   function disabledActionConfig(onClick: VitestMock): Partial<ChatUIConfig> {
     return {
       strings: STRINGS,
-      input: {
+      promptLine: {
         actions: [
           {
             text: 'Contract disabled action',
@@ -434,7 +434,7 @@ describe('input.actions', () => {
     const onClick = vi.fn();
     await openChat({
       strings: STRINGS,
-      input: { actions: [{ text: 'Contract text action', onClick }] },
+      promptLine: { actions: [{ text: 'Contract text action', onClick }] },
     });
     await click(byRole('button', STRINGS.input_actionsMenuLabel));
     await click(
@@ -443,11 +443,11 @@ describe('input.actions', () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
-  // @covers config.input.expanded
+  // @covers config.promptLine.expanded
   it('shows an action without an icon as a button named by its text in the expanded layout', async () => {
     const onClick = vi.fn();
     await openChat({
-      input: {
+      promptLine: {
         expanded: true,
         actions: [{ text: 'Contract text action', onClick }],
       },
@@ -481,7 +481,7 @@ describe('input.actions', () => {
     try {
       await openChat({
         strings: { input_actionsOverflowLabel: OVERFLOW_LABEL },
-        input: {
+        promptLine: {
           expanded: true,
           actions: [
             ...Array.from({ length: 7 }, (_, index) => ({
@@ -519,7 +519,7 @@ describe('input.actions', () => {
     }
   }
 
-  // @covers config.input.expanded
+  // @covers config.promptLine.expanded
   it('shows a readable action without an icon in expanded overflow, and runs it on selection', async () => {
     const onClick = vi.fn();
     await withExpandedOverflowAction(onClick, false, async (item) => {
@@ -533,7 +533,7 @@ describe('input.actions', () => {
     });
   });
 
-  // @covers config.input.expanded
+  // @covers config.promptLine.expanded
   it('does not run a disabled expanded overflow action on a mouse click', async () => {
     const onClick = vi.fn();
     await withExpandedOverflowAction(onClick, true, async (item) => {

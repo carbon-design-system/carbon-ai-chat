@@ -19,7 +19,7 @@ import {
 const LIST = 'Routed custom suggestions';
 const ITEMS = [{ id: 'result', label: 'alpha beta result' }];
 
-// @covers config.input.autocomplete
+// @covers config.promptLine.autocomplete
 describe('public custom-list key routing', () => {
   contractSetup();
 
@@ -28,7 +28,7 @@ describe('public custom-list key routing', () => {
     const mount = await contractChat({
       openChatByDefault: true,
       messaging: { skipWelcome: true },
-      input: {
+      promptLine: {
         autocomplete: {
           items: ITEMS,
           minQueryLength: 1,

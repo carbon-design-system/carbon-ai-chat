@@ -135,7 +135,7 @@ export const FLATTENED_PUBLIC_CONFIG_FIELDS = [
   { name: 'locale', options: { type: String } },
   { name: 'homescreen', options: { type: Object } },
   { name: 'launcher', options: { type: Object } },
-  { name: 'input', options: { type: Object } },
+  { name: 'promptLine', options: { type: Object, attribute: 'prompt-line' } },
   { name: 'upload', options: { attribute: false, type: Object } },
   { name: 'strings', options: { type: Object } },
   { name: 'keyboardShortcuts', options: { type: Object } },

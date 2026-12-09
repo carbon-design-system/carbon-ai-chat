@@ -205,7 +205,7 @@ for (const framework of HOSTS) {
           })
         );
         await openChat(framework, direction, {
-          input: { expanded, actions },
+          promptLine: { expanded, actions },
           strings: {
             input_actionsMenuLabel: ACTIONS_MENU,
             input_actionsOverflowLabel: ACTIONS_MENU,

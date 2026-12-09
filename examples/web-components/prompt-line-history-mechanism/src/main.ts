@@ -19,7 +19,7 @@
  *
  * APIs exercised:
  *   - `<cds-aichat-custom-element>` + `.onBeforeRender` property
- *   - `PublicConfig.input.tiptap.extensions` (the history keyboard extension)
+ *   - `PublicConfig.promptLine.tiptap.extensions` (the history keyboard extension)
  *   - `PublicConfig.layout.showFrame` / `openChatByDefault`
  *   - `instance.input.updateContent` + `textToDoc` / `getRawText`
  *
@@ -51,7 +51,7 @@ const config: ChatUIConfig = {
     showFrame: false,
   },
   openChatByDefault: true,
-  input: {
+  promptLine: {
     // Register the history keyboard extension. A non-empty `extensions`
     // array causes `resolvePromptLineMode` to switch the input to Tiptap
     // rich mode automatically — no extra config needed.
@@ -77,7 +77,7 @@ export class Demo extends LitElement {
       <cds-aichat-custom-element
         class="chat-custom-element"
         .messaging=${config.messaging}
-        .input=${config.input}
+        .promptLine=${config.promptLine}
         .layout=${config.layout}
         .openChatByDefault=${config.openChatByDefault}
         .onBeforeRender=${this.onBeforeRender}></cds-aichat-custom-element>

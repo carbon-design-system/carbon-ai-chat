@@ -1,10 +1,10 @@
 # Prompt line / Mentions & commands
 
-`ChatCustomElement` configured with `input.mention` for `@`-picking team members anywhere in the message and `input.command` for `/`-commands constrained to the start of the line.
+`ChatCustomElement` configured with `promptLine.mention` for `@`-picking team members anywhere in the message and `promptLine.command` for `/`-commands constrained to the start of the line.
 
 ## What this example shows
 
-- Configuring two discrete suggestion slots on `PromptLineConfig`: `input.mention` triggered by `@` and `input.command` triggered by `/`.
+- Configuring two discrete suggestion slots on `PromptLineConfig`: `promptLine.mention` triggered by `@` and `promptLine.command` triggered by `/`.
 - Restricting commands to the beginning of the line via `command.triggerPosition: "start"`.
 - Showing all candidates immediately on trigger and narrowing them as the user types via the async `items` filter (returning the full list when the query is empty).
 - Persisting selected mentions and commands as `StructuredData` fields by calling `instance.input.updateStructuredData` inside `onSelect`.
@@ -25,8 +25,8 @@
 | `ChatUIConfig` | `@carbon/ai-chat` type | Types the config object passed to `ChatCustomElement`. |
 | `ChatUIInstance` | `@carbon/ai-chat` type | Captured in `onBeforeRender` so `onSelect` can update structured data. |
 | `SuggestionItem` | `@carbon/ai-chat` type | Shape of each entry returned from `items`. |
-| `input.mention` | config prop | Registers the `@`-mention trigger config on the input. |
-| `input.command` | config prop | Registers the `/`-command trigger config on the input. |
+| `promptLine.mention` | config prop | Registers the `@`-mention trigger config on the input. |
+| `promptLine.command` | config prop | Registers the `/`-command trigger config on the input. |
 | `mention.trigger` / `command.trigger` | config prop | Character (`@` or `/`) that opens the suggestion list. |
 | `command.triggerPosition` | config prop | `"start"` constrains commands to the beginning of the line. |
 | `mention.items` / `command.items` | config prop | Async filter (or static list) narrowing items as the user types. |

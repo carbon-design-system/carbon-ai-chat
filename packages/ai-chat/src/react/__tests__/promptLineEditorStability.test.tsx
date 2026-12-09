@@ -42,7 +42,7 @@ const PEOPLE = [{ id: 'u1', label: 'Alice' }];
 function buildConfig(inputHasText: boolean): ChatUIConfig {
   return {
     ...createBaseConfig(),
-    input: {
+    promptLine: {
       starters: { items: STARTER_ITEMS, isOn: true },
       actions: [
         {
@@ -60,7 +60,7 @@ function buildConfig(inputHasText: boolean): ChatUIConfig {
 
 /** The input config as it landed in the store, past all the reconciliation. */
 function storedInput(instance: ChatUIInstance) {
-  return chatStore(instance.serviceManager).getState().config.public.input;
+  return chatStore(instance.serviceManager).getState().config.public.promptLine;
 }
 
 /** The starter trigger's live storage on the mounted editor. */
@@ -117,7 +117,7 @@ describe('prompt-line editor stability across runtime config updates', () => {
   afterEach(setupAfterEach);
 
   // Pins the reference reconciliation: an unrelated input field changes, and
-  // `input.starters` keeps its previous reference, so the extension memo never
+  // `promptLine.starters` keeps its previous reference, so the extension memo never
   // recomputes and `setExtensions` is never reached. The two cases below are
   // what pin the value comparison.
   it('keeps the live editor and its undo history when a sibling field changes', async () => {
@@ -156,8 +156,8 @@ describe('prompt-line editor stability across runtime config updates', () => {
 
     rerender({
       ...base,
-      input: {
-        ...base.input,
+      promptLine: {
+        ...base.promptLine,
         starters: { items: STARTER_ITEMS, isOn: false },
       },
     } as ChatUIConfig);
@@ -174,8 +174,8 @@ describe('prompt-line editor stability across runtime config updates', () => {
 
     rerender({
       ...base,
-      input: {
-        ...base.input,
+      promptLine: {
+        ...base.promptLine,
         starters: {
           items: [{ id: 's9', label: 'Something else' }],
           isOn: false,
@@ -202,7 +202,7 @@ describe('prompt-line editor stability across runtime config updates', () => {
     // to survive. That `isEqual` rule has no other coverage on the React path.
     const base = {
       ...createBaseConfig(),
-      input: {
+      promptLine: {
         mention: { trigger: '@', items: PEOPLE },
         starters: { items: STARTER_ITEMS, isOn: true },
       },
@@ -214,7 +214,10 @@ describe('prompt-line editor stability across runtime config updates', () => {
 
     rerender({
       ...base,
-      input: { ...base.input, starters: { items: STARTER_ITEMS, isOn: false } },
+      promptLine: {
+        ...base.promptLine,
+        starters: { items: STARTER_ITEMS, isOn: false },
+      },
     } as ChatUIConfig);
     await waitFor(() => expect(storedInput(chat).starters.isOn).toBe(false));
 

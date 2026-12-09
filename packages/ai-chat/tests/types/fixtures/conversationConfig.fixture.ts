@@ -30,7 +30,7 @@ type Equal<A, B> =
 type SdkOnly = 'humanAgentState';
 
 /** Restated as the three flags conversation code reads; checked below. */
-type Narrowed = 'input';
+type Narrowed = 'promptLine';
 
 type Matches = {
   [K in Exclude<keyof ConversationConfig, SdkOnly | Narrowed>]-?: Equal<
@@ -57,15 +57,15 @@ export const fieldsMatch: Matches = {
   lifecycle: true,
 };
 
-type ConversationInput = NonNullable<ConversationConfig['input']>;
+type ConversationPromptLine = NonNullable<ConversationConfig['promptLine']>;
 
-export const inputFlagsMatch: {
-  [K in keyof ConversationInput]-?: Equal<
-    ConversationInput[K],
+export const promptLineFlagsMatch: {
+  [K in keyof ConversationPromptLine]-?: Equal<
+    ConversationPromptLine[K],
     PromptLineConfig[K]
   >;
 } = {
-  isVisible: true,
+  isOn: true,
   isDisabled: true,
   showStopStreamingButton: true,
 };

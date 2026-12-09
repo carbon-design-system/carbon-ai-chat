@@ -19,7 +19,7 @@
  *
  * APIs exercised:
  *   - `ChatCustomElement` + `onBeforeRender`
- *   - `PublicConfig.input.tiptap.extensions` (the history keyboard extension)
+ *   - `PublicConfig.promptLine.tiptap.extensions` (the history keyboard extension)
  *   - `PublicConfig.layout.showFrame` / `openChatByDefault`
  *   - `instance.input.updateContent` + `textToDoc` / `getRawText`
  *
@@ -64,7 +64,7 @@ function App() {
       },
       // Auto-open so the conversation shows from first paint.
       openChatByDefault: true,
-      input: {
+      promptLine: {
         // Register the history keyboard extension. A non-empty `extensions`
         // array causes `resolvePromptLineMode` to switch the input to Tiptap
         // rich mode automatically — no extra config needed.

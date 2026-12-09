@@ -322,7 +322,7 @@ describe('cds-aichat-container startup', () => {
     try {
       await waitFor(() => expect(element.onBeforeRender).toHaveBeenCalled());
       const instance = test.last().instance;
-      element.input = { mention: { trigger: '@', items: [] } };
+      element.promptLine = { mention: { trigger: '@', items: [] } };
       await element.updateComplete;
       beforeGate.doResolve();
       await waitFor(() => {
@@ -331,7 +331,7 @@ describe('cds-aichat-container startup', () => {
       });
 
       element.assistantName = 'Latest';
-      element.input = { command: { trigger: '/', items: [] } };
+      element.promptLine = { command: { trigger: '/', items: [] } };
       await element.updateComplete;
       expect(renderedConfigs).toHaveLength(0);
       expect(element.onAfterRender).not.toHaveBeenCalled();
@@ -346,7 +346,7 @@ describe('cds-aichat-container startup', () => {
         expect(element.onAfterRender).toHaveBeenCalledTimes(1)
       );
       expect(renderedConfigs[0].assistantName).toBe('Latest');
-      expect(renderedConfigs[0].input).toEqual(element.input);
+      expect(renderedConfigs[0].promptLine).toEqual(element.promptLine);
       expect(test.last().instance).toBe(instance);
       expect(element.onBeforeRender).toHaveBeenCalledTimes(1);
     } finally {
@@ -382,7 +382,7 @@ describe('cds-aichat-container startup', () => {
       const element = createChatElement(test.renderer, {
         locale: phase === 'locale loading' ? 'fr' : 'en',
         ...(phase === 'rich preload'
-          ? { input: { mention: { trigger: '@', items: [] } } }
+          ? { promptLine: { mention: { trigger: '@', items: [] } } }
           : {}),
       });
       const probe = document.createElement(

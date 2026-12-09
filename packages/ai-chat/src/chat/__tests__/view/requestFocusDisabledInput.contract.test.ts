@@ -20,12 +20,12 @@ import {
   pause,
 } from '../helpers/contract';
 
-// @covers instance.requestFocus config.input.isDisabled
+// @covers instance.requestFocus config.promptLine.isDisabled
 describe('requestFocus with a disabled input', () => {
   contractSetup();
 
   it('returns true while the input is disabled, and leaves focus where it is', async () => {
-    const { instance } = await openChat({ input: { isDisabled: true } });
+    const { instance } = await openChat({ promptLine: { isDisabled: true } });
     expect(inputField().disabled).toBe(true);
     const button = focusHostButton();
     let result: boolean | void;
@@ -38,7 +38,7 @@ describe('requestFocus with a disabled input', () => {
   });
 
   it('returns true while the rich editor input is disabled, and leaves focus where it is', async () => {
-    const { instance } = await openChat({ input: { isDisabled: true } });
+    const { instance } = await openChat({ promptLine: { isDisabled: true } });
     const editor = await act(async () => instance.input.getEditor());
     expect(editor.isEditable).toBe(false);
     // The loaded editor is the input the chat shows.

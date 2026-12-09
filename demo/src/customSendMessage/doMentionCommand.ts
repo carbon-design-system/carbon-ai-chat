@@ -19,7 +19,7 @@ import { RESPONSE_MAP } from './responseMap';
 import { sendResponse } from './sendResponse';
 
 /**
- * Mock `InputConfig.mention` / `InputConfig.command` fixtures and callbacks
+ * Mock `PromptLineConfig.mention` / `PromptLineConfig.command` fixtures and callbacks
  * for the demo.
  *
  * Mirrors `examples/*\/prompt-line-mentions-and-commands`: the `onSelect`/`onRemove`

@@ -30,8 +30,8 @@ import type { AppState } from '../../types/state/AppState';
  *    derived values (`view.derivedConfig`). Everything a
  *    component reads reactively from config then updates on the next render with
  *    no extra work here — header, layout, theme, `assistantName`,
- *    `input.maxInputCharacters`, the input flags (`input.isVisible` /
- *    `input.isDisabled` / `isReadonly`, read through the `selectInput*`
+ *    `promptLine.maxInputCharacters`, the input flags (`promptLine.isOn` /
+ *    `promptLine.isDisabled` / `isReadonly`, read through the `selectInput*`
  *    selectors), and so on.
  *
  * 2. The per-field `if` blocks below gate the ONLY work the config replace

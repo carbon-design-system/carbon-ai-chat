@@ -70,7 +70,7 @@ export enum WriteableElementName {
    * An empty framework wrapper, whitespace, and comments retain the built-in
    * prompt line. Any host-supplied element counts as content.
    *
-   * Only {@link PromptLineConfig.isVisible} applies to this content. An override for the
+   * Only {@link PromptLineConfig.isOn} applies to this content. An override for the
    * active input takes precedence. {@link ChatUIInstance.updateInputFieldVisibility}
    * sets the assistant input's override.
    * Other {@link PromptLineConfig} fields and the nested prompt-line slots are ignored.

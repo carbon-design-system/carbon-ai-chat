@@ -233,16 +233,16 @@ describe('custom prompt line draft restoration', () => {
           const view = this.closest<ChatInput>('cds-aichat-chat-input');
           const store = draftStores.get(view);
           const config = store.getState().config;
-          const extensions = config.public.input?.tiptap?.extensions ?? [];
+          const extensions = config.public.promptLine?.tiptap?.extensions ?? [];
           if (!extensions.includes(bold)) {
             const next: AppConfig = {
               ...config,
               public: {
                 ...config.public,
-                input: {
-                  ...config.public.input,
+                promptLine: {
+                  ...config.public.promptLine,
                   tiptap: {
-                    ...config.public.input?.tiptap,
+                    ...config.public.promptLine?.tiptap,
                     extensions: [...extensions, bold],
                   },
                 },

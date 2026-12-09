@@ -11,7 +11,7 @@
  * The Tiptap input utilities, as a host uses them outside the chat: the
  * JSONContent helpers on plain docs, and the extension factories in a
  * standalone editor. The shared ones run against both entries. Inside the
- * chat, `config.input` drives the same factories (see `input/`).
+ * chat, `config.promptLine` drives the same factories (see `input/`).
  *
  * This file mounts no chat, so it doesn't call `contractSetup()`.
  */

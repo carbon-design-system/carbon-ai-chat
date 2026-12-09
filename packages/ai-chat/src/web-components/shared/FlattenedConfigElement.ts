@@ -110,7 +110,6 @@ interface FlattenedConfigElement extends Partial<ChatUIConfig> {}
  * @attr history
  * @attr homescreen
  * @attr inject-carbon-theme
- * @attr input
  * @attr is-readonly
  * @attr keyboardshortcuts
  * @attr launcher
@@ -121,6 +120,7 @@ interface FlattenedConfigElement extends Partial<ChatUIConfig> {}
  * @attr namespace
  * @attr open-chat-by-default
  * @attr persist-feedback
+ * @attr prompt-line
  * @attr service-desk
  * @attr should-sanitize-html
  * @attr should-take-focus-if-opens-automatically

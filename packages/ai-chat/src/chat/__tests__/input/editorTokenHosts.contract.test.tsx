@@ -89,14 +89,14 @@ async function nextFrames(count: number): Promise<void> {
   }
 }
 
-// @covers config.input.mention
+// @covers config.promptLine.mention
 describe('public editor token hosts', () => {
   contractSetup();
 
   it('releases a renderCustomToken chip from page DOM when its token leaves the input, and shows one chip when it is chosen again', async () => {
     const chips = tokenChips();
     const { instance } = await openChat({
-      input: {
+      promptLine: {
         mention: {
           trigger: '@',
           items: [ALICE],
@@ -131,7 +131,7 @@ describe('public editor token hosts', () => {
   it('keeps a renderCustomToken chip in the input when a Lit template clears the chat element’s trailing part', async () => {
     const chips = tokenChips();
     const { instance, element } = await openElement('cds-aichat-container', {
-      input: {
+      promptLine: {
         mention: {
           trigger: '@',
           items: [ALICE],

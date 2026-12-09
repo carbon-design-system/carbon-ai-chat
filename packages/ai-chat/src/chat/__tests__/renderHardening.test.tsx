@@ -29,7 +29,7 @@ const makeStore = makeConfigStore;
 
 const BASE_CONFIG: ChatUIConfig = {
   header: { name: 'Assistant' },
-  input: { isDisabled: false },
+  promptLine: { isDisabled: false },
 } as ChatUIConfig;
 
 describe('render hardening', () => {

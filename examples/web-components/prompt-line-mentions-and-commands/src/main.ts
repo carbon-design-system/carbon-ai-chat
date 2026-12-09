@@ -10,8 +10,8 @@
 /**
  * Example: Carbon AI Chat — Mentions and commands (Web components)
  *
- * Demonstrates: configuring `input.mention` for `@`-picking team members
- * anywhere in the message and `input.command` for `/`-commands constrained
+ * Demonstrates: configuring `promptLine.mention` for `@`-picking team members
+ * anywhere in the message and `promptLine.command` for `/`-commands constrained
  * to the start of the line, then keeping the structured-data sidecar in sync
  * with the editor via the `onSelect` / `onRemove` pair and
  * `updateStructuredData` — so deleting a chip before sending also drops its
@@ -21,7 +21,7 @@
  *   - `<cds-aichat-custom-element>`
  *   - `PublicConfig.layout.showFrame`
  *   - `PublicConfig.openChatByDefault`
- *   - `PublicConfig.input.mention` + `PublicConfig.input.command`
+ *   - `PublicConfig.promptLine.mention` + `PublicConfig.promptLine.command`
  *   - `mention.onSelect` / `mention.onRemove` (and the command equivalents)
  *
  * Start reading at: the `Demo` element below.
@@ -65,7 +65,7 @@ export class Demo extends LitElement {
       },
       // Auto-open the conversation so readers land on the input the example exists to showcase, not a launcher.
       openChatByDefault: true,
-      input: {
+      promptLine: {
         // `@`-mention slot — fires anywhere in the message body. Async source
         // so a real implementation can swap to a network call without changing
         // the contract.
@@ -171,7 +171,7 @@ export class Demo extends LitElement {
         class="chat-custom-element"
         .onBeforeRender=${this.onBeforeRender}
         .messaging=${cfg.messaging}
-        .input=${cfg.input}
+        .promptLine=${cfg.promptLine}
         .layout=${cfg.layout}
         .openChatByDefault=${cfg.openChatByDefault}></cds-aichat-custom-element>
     `;

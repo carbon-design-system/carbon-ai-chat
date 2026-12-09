@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { PageObjectID } from '../../../aiChatEntry';
+import { PageObjectID, type ChatUIConfig } from '../../../aiChatEntry';
 import {
   byTestId,
   contractSetup,
@@ -21,8 +21,8 @@ function inputShown(): boolean {
   return field !== null && !isHidden(field);
 }
 
-// @covers config.input config.input.isVisible
-describe('input.isVisible', () => {
+// @covers config.promptLine config.promptLine.isOn
+describe('promptLine.isOn', () => {
   contractSetup();
 
   it('shows the input when unset', async () => {
@@ -31,12 +31,18 @@ describe('input.isVisible', () => {
   });
 
   it('shows the input when true', async () => {
-    await openChat({ input: { isVisible: true } });
+    await openChat({ promptLine: { isOn: true } });
     expect(inputShown()).toBe(true);
   });
 
   it('hides the input when false', async () => {
-    await openChat({ input: { isVisible: false } });
+    await openChat({ promptLine: { isOn: false } });
     expect(inputShown()).toBe(false);
+  });
+
+  it('ignores the 1.x input key', async () => {
+    const legacy = { input: { isVisible: false } };
+    await openChat(legacy as Partial<ChatUIConfig>);
+    expect(inputShown()).toBe(true);
   });
 });

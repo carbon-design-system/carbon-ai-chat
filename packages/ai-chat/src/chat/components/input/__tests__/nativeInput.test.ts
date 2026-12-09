@@ -203,7 +203,7 @@ it('owns the input slot and keeps all shell targets directly slotted', async () 
   expect(sendStart.nextElementSibling.tagName.toLowerCase()).toBe(
     'cds-aichat-input-send-control'
   );
-  applyConfigChange(store, { input: { expanded: true } });
+  applyConfigChange(store, { promptLine: { expanded: true } });
   await flush(view);
   const actionsEnd = shell.querySelector(
     'cds-aichat-prompt-line-slot[slot="message-actions"]'
@@ -274,7 +274,7 @@ it('uses the same value guard for Enter, configured errors, lengths and transfer
   });
   send(control);
   await update(view, { pendingUploads: [] });
-  applyConfigChange(store, { input: { isSendDisabled: true } });
+  applyConfigChange(store, { promptLine: { isSendDisabled: true } });
   await flush(view);
   send(control);
   expect(control.disableSend).toBe(true);
@@ -980,7 +980,7 @@ it('retains a configured extension and its live custom node view on unrelated up
   });
   const extensions = [token as unknown as Extension];
   const { view, prompt, store } = await fixture({}, (store) => {
-    applyConfigChange(store, { input: { tiptap: { extensions } } });
+    applyConfigChange(store, { promptLine: { tiptap: { extensions } } });
   });
   const editor = await view.inputFunctions.ensureEditor();
   view.inputFunctions.setContent({
@@ -1006,7 +1006,7 @@ it('retains a configured extension and its live custom node view on unrelated up
   editor.commands.insertContentAt(6, ' typing');
   applyConfigChange(store, {
     header: { title: 'Unrelated title' },
-    input: { tiptap: { extensions } },
+    promptLine: { tiptap: { extensions } },
   });
   await flush(view);
   expect(view.inputFunctions.getEditor()).toBe(editor);
@@ -1135,7 +1135,7 @@ it('notifies current handle changes for real lifetimes while same-task moves ret
 
 it('removes its moved actions placeholder on compact layout and creates one replacement on expansion', async () => {
   const { view, store } = await fixture();
-  applyConfigChange(store, { input: { expanded: true } });
+  applyConfigChange(store, { promptLine: { expanded: true } });
   await flush(view);
   const selector = 'cds-aichat-prompt-line-slot[slot="message-actions"]';
   const original = view.querySelector(selector);
@@ -1143,11 +1143,11 @@ it('removes its moved actions placeholder on compact layout and creates one repl
   original.parentElement.append(original);
   await flush(view);
   expect(view.querySelector(selector)).toBe(original);
-  applyConfigChange(store, { input: { expanded: false } });
+  applyConfigChange(store, { promptLine: { expanded: false } });
   await flush(view);
   expect(view.querySelector(selector)).toBeNull();
   expect(original.isConnected).toBe(false);
-  applyConfigChange(store, { input: { expanded: true } });
+  applyConfigChange(store, { promptLine: { expanded: true } });
   await flush(view);
   expect(view.querySelectorAll(selector)).toHaveLength(1);
   expect(view.querySelector(selector)).not.toBe(original);

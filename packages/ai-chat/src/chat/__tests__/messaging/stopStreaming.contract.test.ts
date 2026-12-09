@@ -441,30 +441,34 @@ describe('showStopButtonImmediately', () => {
   });
 });
 
-// @covers config.input.showStopStreamingButton
+// @covers config.promptLine.showStopStreamingButton
 describe('showStopStreamingButton', () => {
   contractSetup();
 
   it('shows the stop control with nothing pending, and hides it when set back to false', async () => {
-    const chat = await openChat({ input: { showStopStreamingButton: true } });
+    const chat = await openChat({
+      promptLine: { showStopStreamingButton: true },
+    });
     await waitFor(() => expect(stopControlShown()).toBe(true));
     expect(chat.instance.getState().status).toBe('ready');
     await chat.rerender({
       openChatByDefault: true,
       messaging: { skipWelcome: true },
-      input: { showStopStreamingButton: false },
+      promptLine: { showStopStreamingButton: false },
     });
     await waitFor(() => expect(sendControlShown()).toBe(true));
     await chat.rerender({
       openChatByDefault: true,
       messaging: { skipWelcome: true },
-      input: { showStopStreamingButton: true },
+      promptLine: { showStopStreamingButton: true },
     });
     await waitFor(() => expect(stopControlShown()).toBe(true));
   });
 
   it('keeps the stop control through a restart', async () => {
-    const chat = await openChat({ input: { showStopStreamingButton: true } });
+    const chat = await openChat({
+      promptLine: { showStopStreamingButton: true },
+    });
     await waitFor(() => expect(stopControlShown()).toBe(true));
     await act(() => chat.instance.messaging.restartConversation());
     await act(async () => {
@@ -674,11 +678,11 @@ describe('the stop button', () => {
     );
   });
 
-  // @covers config.input.showStopStreamingButton
+  // @covers config.promptLine.showStopStreamingButton
   it('fires stopStreaming but leaves the send running when only showStopStreamingButton shows it', async () => {
     const chat = await openChat({
       strings: STOP_STRINGS,
-      input: { showStopStreamingButton: true },
+      promptLine: { showStopStreamingButton: true },
     });
     const started = await startSend(chat.sender, 'hello');
     const gate = deferred();

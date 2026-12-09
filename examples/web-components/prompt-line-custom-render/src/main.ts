@@ -20,7 +20,7 @@
  *
  * APIs exercised:
  *   - `<cds-aichat-custom-element>` + `.renderUserDefinedInputNode` property
- *   - `PublicConfig.input.tiptap.extensions` (the custom `tileChip` node)
+ *   - `PublicConfig.promptLine.tiptap.extensions` (the custom `tileChip` node)
  *   - `ChatInstance.input.updateContent` (clear + inject the tile)
  *   - `ChatInstance.input.updateStructuredData` (replace the pending metadata)
  *   - `.onBeforeRender` (captures the `ChatInstance`)
@@ -56,7 +56,7 @@ const config: ChatUIConfig = {
   },
   // Auto-open so the sidebar shows the conversation from first paint.
   openChatByDefault: true,
-  input: {
+  promptLine: {
     // Register the host-defined `tileChip` node.
     tiptap: { extensions: [tileChipNode] },
   },
@@ -204,7 +204,7 @@ export class Demo extends LitElement {
             class="chat-custom-element"
             .onBeforeRender=${this.onBeforeRender}
             .messaging=${config.messaging}
-            .input=${config.input}
+            .promptLine=${config.promptLine}
             .layout=${config.layout}
             .openChatByDefault=${config.openChatByDefault}
             .renderUserDefinedInputNode=${renderTileChip}></cds-aichat-custom-element>

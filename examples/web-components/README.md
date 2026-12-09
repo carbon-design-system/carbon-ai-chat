@@ -560,7 +560,7 @@ A custom Tiptap input rule converts triple backticks (` ``` `) in the chat input
 | `Extension` | `@tiptap/core` type | Types the custom Tiptap node registered on the input. |
 | `renderInLightDom` | helper | Bridges the snippet web component into the page's light DOM. |
 | `.renderUserDefinedInputNode` | property | Renders the custom `codeSnippetBlock` node inside the sent user message bubble. |
-| `.input` (`input.tiptap.extensions`) | property | Registers the host-authored `codeSnippetBlock` Tiptap node on the input. |
+| `.promptLine` (`promptLine.tiptap.extensions`) | property | Registers the host-authored `codeSnippetBlock` Tiptap node on the input. |
 | `.layout` (`layout.showFrame`) | property | Hides the default frame so the chat fills the viewport. |
 | `.openChatByDefault` | property | Mounts straight into the conversation, no launcher. |
 | `.messaging.customSendMessage` | property | Mock backend; confirms whether the outgoing text contained a fenced block. |
@@ -572,7 +572,7 @@ A custom Tiptap input rule converts triple backticks (` ``` `) in the chat input
 
 ### [Prompt line / Conversation starters](./prompt-line-conversation-starters/README.md)
 
-`<cds-aichat-custom-element>` configured with `input.expanded` layout and `input.starters` so conversation-starter prompts appear immediately when the editor is focused and empty — no typing required. A `renderCustomList` callback creates a `<cds-aichat-autocomplete>` element with a "Prompt suggestions" header above the list.
+`<cds-aichat-custom-element>` configured with `promptLine.expanded` layout and `promptLine.starters` so conversation-starter prompts appear immediately when the editor is focused and empty — no typing required. A `renderCustomList` callback creates a `<cds-aichat-autocomplete>` element with a "Prompt suggestions" header above the list.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-web-components-prompt-line-conversation-starters`
 
@@ -585,12 +585,12 @@ A custom Tiptap input rule converts triple backticks (` ``` `) in the chat input
 | `messaging.customSendMessage` | property | Mock backend that echoes the user's message. |
 | `layout.showFrame` | property | Hides the default frame so the chat fills the host. |
 | `openChatByDefault` | property | Mounts straight into the conversation, no launcher. |
-| `input.expanded` | property | Switches the prompt line to the expanded (two-row) layout. |
-| `input.starters` | property | Shows the starter list on empty-editor focus; auto-sends on selection. |
+| `promptLine.expanded` | property | Switches the prompt line to the expanded (two-row) layout. |
+| `promptLine.starters` | property | Shows the starter list on empty-editor focus; auto-sends on selection. |
 | `starters.items` | property | Static list of conversation-starter prompts. |
 | `starters.renderCustomList` | property | Imperatively creates `<cds-aichat-autocomplete>` with a "Prompt suggestions" header. |
 | `starters.isOn` | property | Toggles the starters list on/off without removing the config. |
-| `input.actions` | property | Single toggle action that enables or disables the starters list. |
+| `promptLine.actions` | property | Single toggle action that enables or disables the starters list. |
 | `<cds-aichat-autocomplete>` | custom element | Renders the starter dropdown with `headerConfig`. |
 | `onBeforeRender` | property | Subscribes to `cds-aichat-prompt-change` to track editor content. |
 | `cds-aichat-prompt-change` | event | Fires when the editor content changes; used to disable the toggle when not empty. |
@@ -616,7 +616,7 @@ The chat sits in a docked sidebar while the page body holds a grid of clickable 
 | `Extension` | `@tiptap/core` type | Types the custom Tiptap node registered on the input. |
 | `renderInLightDom` | helper | Bridges the node view's `<cds-tile>` into the page's light DOM. |
 | `.renderUserDefinedInputNode` | property | Renders the custom `tileChip` node inside the sent user message bubble. |
-| `.input` (`input.tiptap.extensions`) | property | Registers the host-authored `tileChip` Tiptap node on the input. |
+| `.promptLine` (`promptLine.tiptap.extensions`) | property | Registers the host-authored `tileChip` Tiptap node on the input. |
 | `instance.input.updateContent` | method | Clears the input and injects the clicked tile as a custom node. |
 | `instance.input.updateStructuredData` | method | Replaces the pending structured data with metadata describing the tile. |
 | `.onBeforeRender` | property | Captures the `ChatUIInstance` used by the tile-click handler. |
@@ -666,7 +666,7 @@ A keyboard-only Tiptap extension intercepts `ArrowUp` / `ArrowDown` in the chat 
 | `textToDoc` | utility | Converts a plain-text string into a `JSONContent` doc suitable for `updateContent`. |
 | `getRawText` | utility | Extracts the plain-text string from the editor's `JSONContent` to save the draft. |
 | `.onBeforeRender` | property | Callback that fires once with the `ChatUIInstance` so `historyState.instance` can be populated. |
-| `.input` (`tiptap.extensions`) | property | Registers the host-authored history `Extension` on the chat input. |
+| `.promptLine` (`tiptap.extensions`) | property | Registers the host-authored history `Extension` on the chat input. |
 | `.layout` (`showFrame`) | property | Hides the default frame so the chat fills the viewport. |
 | `.openChatByDefault` | property | Mounts straight into the conversation, no launcher. |
 | `.messaging.customSendMessage` | property | Captures sent text into `state.entries` and provides the mock response. |
@@ -675,7 +675,7 @@ A keyboard-only Tiptap extension intercepts `ArrowUp` / `ArrowDown` in the chat 
 
 ### [Prompt line / Mentions & commands](./prompt-line-mentions-and-commands/README.md)
 
-`<cds-aichat-custom-element>` configured with `input.mention` for `@`-picking team members anywhere in the message and `input.command` for `/`-commands constrained to the start of the line.
+`<cds-aichat-custom-element>` configured with `promptLine.mention` for `@`-picking team members anywhere in the message and `promptLine.command` for `/`-commands constrained to the start of the line.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-web-components-prompt-line-mentions-and-commands`
 
@@ -688,8 +688,8 @@ A keyboard-only Tiptap extension intercepts `ArrowUp` / `ArrowDown` in the chat 
 | `ChatUIConfig` | type | Types the config bound to the element's properties. |
 | `ChatUIInstance` | type | Captured in `onBeforeRender` so `onSelect` can update structured data. |
 | `SuggestionItem` | type | Shape of each entry returned from `items`. |
-| `.input` (`input.mention`) | property | Registers the `@`-mention trigger config on the input. |
-| `.input` (`input.command`) | property | Registers the `/`-command trigger config on the input. |
+| `.promptLine` (`promptLine.mention`) | property | Registers the `@`-mention trigger config on the input. |
+| `.promptLine` (`promptLine.command`) | property | Registers the `/`-command trigger config on the input. |
 | `mention.trigger` / `command.trigger` | property | Character (`@` or `/`) that opens the suggestion list. |
 | `command.triggerPosition` | property | `"start"` constrains commands to the beginning of the line. |
 | `mention.items` / `command.items` | property | Async filter (or static list) narrowing items as the user types. |
@@ -720,8 +720,8 @@ The Mentions & Commands example with a `renderCustomToken` supplied for mentions
 | `ChatUIConfig` | type | Types the config bound to the element's properties. |
 | `ChatUIInstance` | type | Captured in `onBeforeRender` so `onSelect` can update structured data. |
 | `SuggestionItem` | type | Shape of each entry; passed to `renderCustomToken`. |
-| `.input` (`input.mention`) | property | Registers the `@`-mention trigger config on the input. |
-| `.input` (`input.command`) | property | Registers the `/`-command trigger config on the input. |
+| `.promptLine` (`promptLine.mention`) | property | Registers the `@`-mention trigger config on the input. |
+| `.promptLine` (`promptLine.command`) | property | Registers the `/`-command trigger config on the input. |
 | `mention.renderCustomToken` | property | Returns an `HTMLElement` rendered in place of the default mention chip. |
 | `.renderUserDefinedInputNode` | property | Renders the custom mention chip inside the sent user message bubble. |
 | `WCRenderUserDefinedInputNode` | type | Types the `renderUserDefinedInputNode` callback. |
@@ -740,7 +740,7 @@ The Mentions & Commands example with a `renderCustomToken` supplied for mentions
 
 ### [Prompt line / Typeahead](./prompt-line-typeahead/README.md)
 
-`<cds-aichat-custom-element>` configured with `input.autocomplete` so a curated list filters as the user types and renders the matches in a dropdown above the input.
+`<cds-aichat-custom-element>` configured with `promptLine.autocomplete` so a curated list filters as the user types and renders the matches in a dropdown above the input.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-web-components-prompt-line-typeahead`
 
@@ -752,7 +752,7 @@ The Mentions & Commands example with a `renderCustomToken` supplied for mentions
 | `<cds-aichat-custom-element>` | custom element | Mounts the chat UI at the fullscreen baseline. |
 | `ChatUIConfig` | type | Types the config bound to the element's properties. |
 | `SuggestionItem` | type | Shape of each entry returned from `items`. |
-| `.input` (`input.autocomplete`) | property | Registers the typeahead behavior on the input. |
+| `.promptLine` (`promptLine.autocomplete`) | property | Registers the typeahead behavior on the input. |
 | `autocomplete.items` | property | Async filter that returns matching `SuggestionItem`s. |
 | `.layout` (`layout.showFrame`) | property | Hides the default frame so the chat fills the host. |
 | `.openChatByDefault` | property | Mounts straight into the conversation, no launcher. |
@@ -762,7 +762,7 @@ The Mentions & Commands example with a `renderCustomToken` supplied for mentions
 
 ### [Prompt line / Typeahead (custom list)](./prompt-line-typeahead-custom/README.md)
 
-`<cds-aichat-custom-element>` with `input.autocomplete` whose dropdown is replaced by a fully custom Lit element supplied through `renderCustomList`.
+`<cds-aichat-custom-element>` with `promptLine.autocomplete` whose dropdown is replaced by a fully custom Lit element supplied through `renderCustomList`.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-web-components-prompt-line-typeahead-custom`
 
@@ -776,7 +776,7 @@ The Mentions & Commands example with a `renderCustomToken` supplied for mentions
 | `ChatUIConfig` | type | Types the config bound to the element's properties. |
 | `SuggestionItem` | type | Shape of each entry returned from `items` and surfaced to `onSelect`. |
 | `CustomListProps` | type | Props (`items`, `query`, `onSelect`, `onDismiss`) given to the custom renderer. |
-| `.input` (`input.autocomplete`) | property | Registers the typeahead behavior on the input. |
+| `.promptLine` (`promptLine.autocomplete`) | property | Registers the typeahead behavior on the input. |
 | `autocomplete.renderCustomList` | property | Returns an `HTMLElement` that replaces the default dropdown. |
 | `autocomplete.items` | property | Async filter providing entries to the custom list. |
 | `.layout` (`layout.showFrame`) | property | Hides the default frame so the chat fills the host. |

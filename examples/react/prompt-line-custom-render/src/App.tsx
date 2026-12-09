@@ -20,7 +20,7 @@
  *
  * APIs exercised:
  *   - `ChatCustomElement` + `renderUserDefinedInputNode` prop
- *   - `PublicConfig.input.tiptap.extensions` (the custom `tileChip` node)
+ *   - `PublicConfig.promptLine.tiptap.extensions` (the custom `tileChip` node)
  *   - `ChatInstance.input.updateContent` (clear + inject the tile)
  *   - `ChatInstance.input.updateStructuredData` (replace the pending metadata)
  *   - `onBeforeRender` (captures the `ChatInstance`)
@@ -67,7 +67,7 @@ function App() {
       },
       // Auto-open so the sidebar shows the conversation from first paint.
       openChatByDefault: true,
-      input: {
+      promptLine: {
         // Register the host-defined `tileChip` node. The reference is stable
         // (module singleton) so the editor is not recreated on every render.
         tiptap: { extensions: [tileChipNode] },

@@ -64,7 +64,7 @@ describe('public custom-list DOM ownership', () => {
     const mount = await contractChat({
       openChatByDefault: true,
       messaging: { skipWelcome: true },
-      input: {
+      promptLine: {
         autocomplete: {
           items: ITEMS,
           minQueryLength: 1,
@@ -113,7 +113,7 @@ describe('public custom-list DOM ownership', () => {
       onError: (error) => {
         errors.push(error);
       },
-      input: {
+      promptLine: {
         autocomplete: {
           items: ITEMS,
           minQueryLength: 1,

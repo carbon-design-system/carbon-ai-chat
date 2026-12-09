@@ -54,9 +54,9 @@ const TEXTUAL_NODE_TYPES = new Set(['doc', 'paragraph', 'text', 'hardBreak']);
 // The input's custom renderer for each token type. Every sent chip of a type
 // reads the same one, so each selector is shared by all of them.
 const selectMentionRenderer = (state: AppState) =>
-  state.config.public.input?.mention?.renderCustomToken;
+  state.config.public.promptLine?.mention?.renderCustomToken;
 const selectCommandRenderer = (state: AppState) =>
-  state.config.public.input?.command?.renderCustomToken;
+  state.config.public.promptLine?.command?.renderCustomToken;
 const selectNoRenderer = (): undefined => undefined;
 
 /** The selector for a node type's custom token renderer. */
