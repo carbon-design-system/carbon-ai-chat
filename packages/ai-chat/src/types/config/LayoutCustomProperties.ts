@@ -14,6 +14,9 @@
  *
  * You can use any standard CSS as the value.
  *
+ * @deprecated Removed in 2.0.0, with {@link LayoutConfig.customProperties}, the only config that reads it.
+ * Set the `--cds-aichat-*` custom properties in CSS instead.
+ *
  * @category Config
  */
 export enum LayoutCustomProperties {
