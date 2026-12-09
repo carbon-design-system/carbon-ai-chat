@@ -120,6 +120,13 @@ export class DemoChatInstanceSwitcher extends LitElement {
   @property({ type: Object })
   accessor chatInstance: ChatInstance | null = null;
 
+  /**
+   * Changes on every mount. With reuse on, a remount keeps the same instance,
+   * so this is what tells the switcher to read the chat again.
+   */
+  @property({ type: Number })
+  accessor chatMount = 0;
+
   @state() accessor _isRestarting: boolean = false;
 
   // Panel configuration state
@@ -237,7 +244,7 @@ export class DemoChatInstanceSwitcher extends LitElement {
   @state() accessor _unreadIndicatorVisible: boolean = false;
 
   protected updated(changed: PropertyValues) {
-    if (changed.has('chatInstance')) {
+    if (changed.has('chatInstance') || changed.has('chatMount')) {
       const nextInstance = this.chatInstance;
       if (!nextInstance) {
         this._inputVisible = true;
