@@ -109,9 +109,9 @@ type RenderCustomMessageFooter = (
  * @param slotName The unique identifier for this footer slot. Treat it as opaque: it is a key for your render
  * function, not a reference you can parse. It is also regenerated when the chat restores a message from history, so
  * don't key durable state off it.
- * @param message The message as the user submitted it, which is what the bubble on screen shows. A
- * {@link BusEventType.PRE_SEND} handler runs later and may rewrite the text the assistant receives, so this can
- * differ from what was sent.
+ * @param message The message as the user submitted it, which is what the bubble on screen shows. The footer renders
+ * after {@link BusEventType.PRE_SEND} accepts the send, but without its edits, so this can differ from what was
+ * sent.
  * @param instance The current instance of the Carbon AI Chat.
  *
  * @category React
@@ -210,9 +210,8 @@ interface RenderCustomRequestFooterState {
   slotName: string;
 
   /**
-   * The message as the user submitted it, which is what the bubble on screen shows. A
-   * {@link BusEventType.PRE_SEND} handler runs later and may rewrite the text the assistant receives, so this can
-   * differ from what was sent.
+   * The message as the user submitted it, which is what the bubble on screen shows. The footer renders after
+   * {@link BusEventType.PRE_SEND} accepts the send, but without its edits, so this can differ from what was sent.
    */
   message: MessageRequest;
 }
@@ -274,6 +273,11 @@ type RenderUserDefinedInputNode = (
  * TipTap nodes in user message bubbles. Mirrors
  * {@link RenderUserDefinedInputNode} but returns an `HTMLElement` (or `null`).
  * The library moves / removes the element as messages mount and unmount.
+ *
+ * The chat calls it once per node and keeps the returned element while that
+ * node stays the same. A message update that leaves the node unchanged, such
+ * as a status change, does not call it again, so the element keeps its state
+ * but does not see that update. A change to the node calls it again.
  *
  * @category Web component
  */

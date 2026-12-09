@@ -8,6 +8,7 @@
  */
 
 import React, { useMemo, useRef, useState } from 'react';
+import cloneDeep from 'lodash-es/cloneDeep.js';
 import FeedbackButtons from '@carbon/ai-chat-components/es/react/feedback-buttons.js';
 import Feedback, {
   type FeedbackInitialValues,
@@ -15,25 +16,27 @@ import Feedback, {
 } from '@carbon/ai-chat-components/es/react/feedback.js';
 import { prefix } from '@carbon/ai-chat-components/es/globals/settings.js';
 import { useIntl } from '../hooks/useIntl';
-import { useSelector } from '../hooks/useSelector';
-import { shallowEqual } from '../store/appStore';
+import { useSharedSelector } from '../hooks/useSharedSelector';
+import { shallowEqual } from '../../sdk/store/appStore';
 import { AppState } from '../../types/state/AppState';
 import { useUUID } from '../hooks/useUUID';
-import actions from '../store/actions';
-import { ServiceManager } from '../services/ServiceManager';
+import { mergeMessageHistoryFromView } from '../../sdk/utils/messageMetadataCommands';
+import { ServiceManager } from '../../sdk/services/ServiceManager';
 import { LocalMessageItem } from '../../types/messaging/LocalMessageItem';
 import {
+  GenericItem,
   MessageHistoryFeedback,
   MessageResponse,
   MessageResponseHistory,
 } from '../../types/messaging/Messages';
 import {
   BusEventFeedback,
+  BusEventPreFeedback,
   BusEventType,
   FeedbackInteractionType,
 } from '../../types/events/eventBusTypes';
-import { fireUserEvent } from '../services/fireUserEvent';
-import { isResponse } from '../utils/messageUtils';
+import { deepFreeze, readOnlyValues } from '../../sdk/utils/lang/objectUtils';
+import { isResponse } from '../../sdk/utils/messageUtils';
 import MessageCustomFooterSlot from './MessageCustomFooterSlot';
 
 const selectFeedbackStrings = (state: AppState) => ({
@@ -72,7 +75,7 @@ function MessageResponseFooter(props: MessageResponseFooterProps) {
   } = props;
 
   useIntl();
-  const languagePack = useSelector(selectFeedbackStrings, shallowEqual);
+  const languagePack = useSharedSelector(selectFeedbackStrings, shallowEqual);
 
   const feedbackHistory = useMemo(() => {
     const feedbackID = localMessageItem.item.message_item_options?.feedback?.id;
@@ -95,6 +98,10 @@ function MessageResponseFooter(props: MessageResponseFooterProps) {
   const [isFeedbackOpen, setIsFeedbackOpen] = useState<boolean>(false);
   const feedbackPanelID = useUUID();
   const feedbackDetailsRef = useRef<HTMLDivElement>(null);
+  // Set while a `pre:feedback` gate runs, so a second click can't start another interaction from the same state.
+  const isFeedbackGatePending = useRef(false);
+  // Counts closes of the details popup. A close during a gate ends that interaction, so the gate's result is dropped.
+  const feedbackCloseCount = useRef(0);
 
   const feedbackInitialValues: FeedbackInitialValues = useMemo(
     () => ({
@@ -149,10 +156,108 @@ function MessageResponseFooter(props: MessageResponseFooterProps) {
           [feedbackID]: data,
         },
       };
-      serviceManager.store.dispatch(
-        actions.mergeMessageHistory(localMessageItem.fullMessageID, history)
+      mergeMessageHistoryFromView(
+        serviceManager,
+        localMessageItem.fullMessageID,
+        history
       );
     }
+  }
+
+  /** Frozen copies of the item and message, for the feedback events' read-only fields. */
+  function frozenTarget() {
+    return readOnlyValues({ messageItem: localMessageItem.item, message });
+  }
+
+  /**
+   * Runs `pre:feedback` for an interaction, then calls `apply` and fires `feedback` only if every handler accepts it.
+   * A cancel or a failure leaves the controls as they were; the bus logs a failure.
+   */
+  async function gateFeedback(
+    isPositive: boolean,
+    interactionType: FeedbackInteractionType,
+    apply: (text?: string, categories?: string[]) => void,
+    details?: FeedbackSubmitDetails
+  ) {
+    if (isFeedbackGatePending.current) {
+      return;
+    }
+    const target = frozenTarget();
+    const readOnly = (value: unknown) => ({ value, enumerable: true });
+    const event = Object.defineProperties(
+      {
+        type: BusEventType.PRE_FEEDBACK,
+        text: details?.text,
+        categories: details?.selectedCategories
+          ? [...details.selectedCategories]
+          : undefined,
+      },
+      {
+        messageItem: readOnly(target.messageItem),
+        message: readOnly(target.message),
+        isPositive: readOnly(isPositive),
+        interactionType: readOnly(interactionType),
+      }
+    ) as BusEventPreFeedback;
+    isFeedbackGatePending.current = true;
+    const closeCount = feedbackCloseCount.current;
+    let outcome;
+    try {
+      outcome = await serviceManager.eventBus.gate(
+        event,
+        serviceManager.instance
+      );
+    } finally {
+      isFeedbackGatePending.current = false;
+    }
+    if (
+      outcome.kind !== 'accepted' ||
+      closeCount !== feedbackCloseCount.current
+    ) {
+      return;
+    }
+    const { text, categories } = event;
+    apply(text, categories);
+    notifyFeedback(target, isPositive, interactionType, text, categories);
+  }
+
+  function notifyFeedback(
+    target: { messageItem: GenericItem; message: MessageResponse },
+    isPositive: boolean,
+    interactionType: FeedbackInteractionType,
+    text?: string,
+    categories?: string[]
+  ) {
+    const event: BusEventFeedback = {
+      type: BusEventType.FEEDBACK,
+      messageItem: target.messageItem,
+      message: target.message,
+      interactionType,
+      isPositive,
+    };
+    if (text !== undefined) {
+      event.text = text;
+    }
+    if (categories !== undefined) {
+      event.categories = cloneDeep(categories);
+    }
+    serviceManager.eventBus.notify(deepFreeze(event), serviceManager.instance);
+  }
+
+  /** The record the chat saves for a submission, without the fields nobody set. */
+  function feedbackRecord(
+    isPositive: boolean,
+    text?: string,
+    categories?: string[]
+  ): MessageHistoryFeedback {
+    const record: MessageHistoryFeedback = { is_positive: isPositive };
+    if (text !== undefined) {
+      record.text = text;
+    }
+    if (categories !== undefined) {
+      record.categories = cloneDeep(categories);
+    }
+    return record;
   }
 
   function onFeedbackClicked(isPositive: boolean) {
@@ -162,61 +267,63 @@ function MessageResponseFooter(props: MessageResponseFooterProps) {
     const openDetails =
       (isPositive ? show_positive_details : show_negative_details) &&
       toggleToSelected;
+    const setSelection = () => {
+      setIsPositiveFeedbackSelected(isPositive ? toggleToSelected : false);
+      setIsNegativeFeedbackSelected(isPositive ? false : toggleToSelected);
+    };
 
-    if (toggleToSelected && !openDetails) {
-      updateFeedbackHistory({ is_positive: isPositive });
-      setIsFeedbackSubmitted(true);
-
-      fireUserEvent(serviceManager, {
-        type: BusEventType.FEEDBACK,
-        messageItem: localMessageItem.item,
-        message,
-        interactionType: FeedbackInteractionType.SUBMITTED,
+    if (!toggleToSelected) {
+      // Closing the details popup can't be stopped, so it fires only the notice.
+      feedbackCloseCount.current += 1;
+      setIsFeedbackOpen(false);
+      setSelection();
+      notifyFeedback(
+        frozenTarget(),
         isPositive,
-      } satisfies BusEventFeedback);
-    } else {
-      setIsFeedbackOpen(openDetails);
-      if (openDetails && scrollElementIntoView && feedbackDetailsRef.current) {
-        setTimeout(() => {
-          scrollElementIntoView(feedbackDetailsRef.current!, 48, 56);
-        });
-      }
-
-      fireUserEvent(serviceManager, {
-        type: BusEventType.FEEDBACK,
-        messageItem: localMessageItem.item,
-        message,
-        interactionType: openDetails
-          ? FeedbackInteractionType.DETAILS_OPENED
-          : FeedbackInteractionType.DETAILS_CLOSED,
-        isPositive,
-      } satisfies BusEventFeedback);
+        FeedbackInteractionType.DETAILS_CLOSED
+      );
+      return;
     }
 
-    setIsPositiveFeedbackSelected(isPositive ? toggleToSelected : false);
-    setIsNegativeFeedbackSelected(isPositive ? false : toggleToSelected);
+    if (openDetails) {
+      void gateFeedback(
+        isPositive,
+        FeedbackInteractionType.DETAILS_OPENED,
+        () => {
+          setIsFeedbackOpen(true);
+          setSelection();
+          if (scrollElementIntoView && feedbackDetailsRef.current) {
+            setTimeout(() => {
+              scrollElementIntoView(feedbackDetailsRef.current!, 48, 56);
+            });
+          }
+        }
+      );
+      return;
+    }
+
+    void gateFeedback(
+      isPositive,
+      FeedbackInteractionType.SUBMITTED,
+      (text, categories) => {
+        updateFeedbackHistory(feedbackRecord(isPositive, text, categories));
+        setIsFeedbackSubmitted(true);
+        setSelection();
+      }
+    );
   }
 
   function onSubmit(isPositive: boolean, details: FeedbackSubmitDetails) {
-    setIsFeedbackSubmitted(true);
-    setIsFeedbackOpen(false);
-
-    const event: BusEventFeedback = {
-      type: BusEventType.FEEDBACK,
-      messageItem: localMessageItem.item,
-      message,
-      interactionType: FeedbackInteractionType.SUBMITTED,
+    void gateFeedback(
       isPositive,
-      text: details.text,
-      categories: details.selectedCategories,
-    };
-    fireUserEvent(serviceManager, event);
-
-    updateFeedbackHistory({
-      is_positive: event.isPositive,
-      text: event.text,
-      categories: event.categories,
-    });
+      FeedbackInteractionType.SUBMITTED,
+      (text, categories) => {
+        setIsFeedbackSubmitted(true);
+        setIsFeedbackOpen(false);
+        updateFeedbackHistory(feedbackRecord(isPositive, text, categories));
+      },
+      details
+    );
   }
 
   const renderFeedbackPopup = (isPositive: boolean) => {
