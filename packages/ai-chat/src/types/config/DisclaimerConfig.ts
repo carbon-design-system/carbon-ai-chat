@@ -18,7 +18,7 @@
  * the chat loads when it opens.
  *
  * Calls from your own code wait too, while the disclaimer holds a load that hasn't started.
- * {@link ChatSDKInstanceMessaging.send} and {@link ChatInstanceServiceDeskActions.startConversation} wait, and their
+ * {@link ChatInstanceMessaging.send} and {@link ChatInstanceServiceDeskActions.startConversation} wait, and their
  * promises stay pending until the user accepts, or for good if the user never does. Then they start in the order you
  * made them. A restart, a clear, or removing the chat while they wait ends them: a send resolves unsent, and a start
  * rejects. Calls you make while your `disclaimerAccepted` handlers run don't wait.
