@@ -12,7 +12,9 @@ import type { PersistedState } from '../../types/state/AppState';
 
 export interface DerivedStateOptions {
   publicConfig: PublicConfig;
-  persistedToBrowserStorage: PersistedState;
+  disclaimersAccepted: PersistedState['disclaimersAccepted'];
+  isHomeScreenOpen: boolean;
+  hasSentNonWelcomeMessage: boolean;
   isHydratingCounter: number;
   catastrophicErrorType: string | null | boolean;
   viewStateMainWindow: boolean;
@@ -30,7 +32,9 @@ export interface DerivedState {
 export function getDerivedState(
   {
     publicConfig,
-    persistedToBrowserStorage,
+    disclaimersAccepted,
+    isHomeScreenOpen,
+    hasSentNonWelcomeMessage,
     isHydratingCounter,
     catastrophicErrorType,
     viewStateMainWindow,
@@ -38,15 +42,11 @@ export function getDerivedState(
   hostname: string
 ): DerivedState {
   const showDisclaimer =
-    publicConfig.disclaimer?.isOn &&
-    !persistedToBrowserStorage.disclaimersAccepted[hostname];
+    publicConfig.disclaimer?.isOn && !disclaimersAccepted[hostname];
   const showHomeScreen =
-    publicConfig.homescreen?.isOn &&
-    persistedToBrowserStorage.homeScreenState.isHomeScreenOpen &&
-    !showDisclaimer;
+    publicConfig.homescreen?.isOn && isHomeScreenOpen && !showDisclaimer;
   const useHomeScreenVersion =
-    Boolean(publicConfig.homescreen?.isOn) &&
-    !persistedToBrowserStorage.hasSentNonWelcomeMessage;
+    Boolean(publicConfig.homescreen?.isOn) && !hasSentNonWelcomeMessage;
   const shouldShowHydrationPanel =
     Boolean(isHydratingCounter) &&
     !catastrophicErrorType &&

@@ -46,7 +46,10 @@ const cspInstalledPages = new WeakSet<Page>();
  * fetched. Idempotent per page so beforeEach + prepareDemoPage callers don't
  * stack duplicate route handlers.
  */
-export const installTestCsp = async (page: Page) => {
+export const installTestCsp = async (
+  page: Page,
+  transformDocument?: (body: string) => string
+) => {
   if (cspInstalledPages.has(page)) {
     return;
   }
@@ -83,7 +86,11 @@ export const installTestCsp = async (page: Page) => {
     if (status >= 300 && status < 400) {
       return route.fulfill({ response });
     }
-    const body = await response.text();
+    // Fixtures can externalize their styles before the unchanged policy applies.
+    const originalBody = await response.text();
+    const body = transformDocument
+      ? transformDocument(originalBody)
+      : originalBody;
     const cspMeta = `<meta http-equiv="Content-Security-Policy" content="${TEST_CSP}">`;
     // Match `<head>` with or without attributes so e.g. `<head data-foo>`
     // doesn't silently no-op the CSP injection.
@@ -240,6 +247,9 @@ interface PrepareDemoPageOptions {
    * slots, for instance.
    */
   settings?: Partial<Record<string, string>>;
+
+  /** Config to deep-link into, merged over the demo's defaults. */
+  config?: Record<string, unknown>;
 }
 
 /**
@@ -253,7 +263,7 @@ interface PrepareDemoPageOptions {
  */
 export const prepareDemoPage = async (
   page: Page,
-  { setChatConfig = false, settings }: PrepareDemoPageOptions = {}
+  { setChatConfig = false, settings, config }: PrepareDemoPageOptions = {}
 ) => {
   await page.route(/.*ibm-common\.js$/, (route) => route.abort());
   await installTestCsp(page);
@@ -264,6 +274,9 @@ export const prepareDemoPage = async (
   }
   if (settings) {
     params.set('settings', JSON.stringify(settings));
+  }
+  if (config && !setChatConfig) {
+    params.set('config', JSON.stringify(config));
   }
   const query = params.toString();
   await page.goto(query ? `/?${query}` : '/');
@@ -406,7 +419,7 @@ export const sendChatMessage = async (page: Page, text: string) => {
     });
 
     // Send the message
-    await window.chatInstance.send(message);
+    await window.chatInstance.messaging.send(message);
 
     // Wait for the response
     await responseReceived;

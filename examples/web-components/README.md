@@ -256,7 +256,7 @@ Replace the built-in prompt line with input components from `@carbon/ai-chat-com
 | `messaging.customSendMessage` | Config | Runs the local mock transport. |
 | `layout.showFrame` / `openChatByDefault` | Config | Opens the chat without its floating frame. |
 
-The input components handle text editing and keyboard behavior. The host owns labels, send handling, errors, limits, busy state, and uploads. This text-only example does not add uploads. Host uploads do not use the built-in queue or its public in-flight flag.
+The input components handle text editing and keyboard behavior. The host owns labels, send handling, errors, limits, busy state, and uploads. This text-only example does not add uploads. A host prompt line can attach files with `instance.messaging.addFile` and `removeFile`. These use the chat's own upload steps, so `pendingUploads` and `hasInFlightUploads` track the files, and sends are refused while one uploads.
 
 Public state does not expose all built-in lockouts or a stop-streaming control. This example blocks sends during a human-agent session; it does not add service-desk routing. Send `fail` to try an error, then edit your draft and retry.
 
@@ -1114,7 +1114,6 @@ Workspace feature wrapped in a right-hand sliding sidebar — built on the shipp
 | `BusEventType.WORKSPACE_CLOSE` | enum | Clears workspace data. |
 | `BusEventType.VIEW_CHANGE` | enum | Syncs sidebar open/closed state. |
 | `BusEventType.VIEW_PRE_CHANGE` | enum | Plays close animation before view transition. |
-| `ViewType.LAUNCHER` | enum | Launcher view target for `changeView`. |
 | `ViewType.MAIN_WINDOW` | enum | Main-window view target for `changeView`. |
 | `PanelType.WORKSPACE` | enum | Panel key for `customPanels.getPanel`. |
 | `CornersType.SQUARE` | enum | Layout corner style. |

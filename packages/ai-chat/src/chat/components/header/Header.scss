@@ -11,7 +11,11 @@
 @use '@carbon/styles/scss/type';
 @use '../../../globals/scss/chat-theme';
 
-// Writeable element styling (used by AppShellWriteableElements)
+cds-aichat-header-view {
+  display: contents;
+}
+
+// Consumer header content projected through the native header slots.
 // Only apply max-width constraint when header is configured to constrain width
 .cds-aichat--widget--max-width
   .cds-aichat--header-bottom-element.cds-aichat--header-constrain-width {

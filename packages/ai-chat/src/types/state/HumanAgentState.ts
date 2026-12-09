@@ -34,13 +34,6 @@ interface HumanAgentState {
   availability?: AgentAvailability;
 
   /**
-   * Indicates the number of messages from an agent that are unread by a user. This is only indicated if the user is
-   * on the assistant view. All agent messages are marked as read if the user switches to the agent view. This count does
-   * not include "agent joined" messages.
-   */
-  numUnreadMessages: number;
-
-  /**
    * Indicates if there is currently a file upload in progress.
    */
   fileUploadInProgress: boolean;
@@ -49,11 +42,6 @@ interface HumanAgentState {
    * The ID of the locale message that was used to start the current conversation with an agent.
    */
   activeLocalMessageID?: string;
-
-  /**
-   * Indicates if the modal for displaying a screen sharing requests should be shown.
-   */
-  showScreenShareRequest: boolean;
 
   /**
    * Indicates if the user is currently sharing their screen.
