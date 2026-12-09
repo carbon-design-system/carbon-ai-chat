@@ -38,8 +38,7 @@
  *   - view state the partition still holds: which connect card is
  *     connecting, and the screen-share request the modal shows;
  *   - read-only state, the history load trigger, and attaching the view;
- *   - the shell's home screen and loading decisions, including the message
- *     count a config update checks before it shows the home screen;
+ *   - the shell's home screen and loading decisions;
  *   - the shell's check that the response panel's message still exists;
  *   - the input slice, its routing to the agent, and its flags, including
  *     when the Stop button shows. Hosts tell whether a turn can be stopped
@@ -48,7 +47,6 @@
  *     read pending uploads from `state.pendingUploads` and
  *     `hasInFlightUploads` (#2693 O7, amended November 10).
  * - #1741: slot bookkeeping. #1732: saving the session.
- * - #1833: config updates.
  */
 
 interface ConversationReadGap {
@@ -218,14 +216,6 @@ const conversationReadGaps: ConversationReadGap[] = [
     read: 'isHydrated',
     count: 1,
     owner: '#2824',
-  },
-  {
-    // Adoption replaces the config the way an update does, from the config
-    // the chat holds now.
-    file: 'src/chat/utils/chatBoot.ts',
-    read: 'adoptPrebuiltChat()',
-    count: 1,
-    owner: '#1833',
   },
   {
     file: 'src/chat/utils/chatBoot.ts',
