@@ -9,7 +9,7 @@
 
 import { act } from '@testing-library/react';
 
-import { ChatInstance } from '../../../aiChatEntry';
+import { ChatInstance, MessageState } from '../../../aiChatEntry';
 import {
   FakeBackend,
   addChunk,
@@ -198,6 +198,43 @@ describe('activeResponseId', () => {
     stop();
     expect(seen).not.toContain('a-reply');
     expect(activeResponseId(instance)).toBeNull();
+    await finishSend({ sent: second, done: queued });
+  });
+
+  it('never gives the ID back to an earlier turn’s reply that still streams', async () => {
+    const { instance, backend, turn } = await mountInTurn();
+    const upsertA = (text: string, state: MessageState) =>
+      host(() =>
+        instance.messaging.upsertMessage('a-reply', state, () =>
+          textResponse(text, 'a-reply', { request_id: turn.sent.request.id })
+        )
+      );
+    await upsertA('one', MessageState.STREAMING);
+    expect(activeResponseId(instance)).toBe('a-reply');
+    let queued: Promise<void>;
+    await host(() => {
+      queued = instance.messaging.send('second');
+    });
+    // An upsert stream doesn't hold the queue, so the next send starts while it streams.
+    await finishSend(turn);
+    const second = await backend.next();
+    const seen: (string | null)[] = [];
+    const stop = instance.state.select(
+      (state) => state.activeResponseId,
+      (id) => seen.push(id)
+    );
+    await upsertA('one two', MessageState.STREAMING);
+    expect(activeResponseId(instance)).toBeNull();
+    await host(() =>
+      instance.messaging.addMessage(
+        textResponse('b', 'b-reply', { request_id: second.request.id })
+      )
+    );
+    await upsertA('one two three', MessageState.STREAMING);
+    expect(activeResponseId(instance)).toBe('b-reply');
+    await upsertA('one two three', MessageState.COMPLETE);
+    stop();
+    expect(seen).not.toContain('a-reply');
     await finishSend({ sent: second, done: queued });
   });
 

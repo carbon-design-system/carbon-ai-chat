@@ -14,7 +14,7 @@ items:
 
 Hosts that read `activeResponseId` from chat state, most often to keep controls in the newest `user_defined` response enabled. In 2.0 the field is named `activeResponseID`, so a TypeScript host gets a type error at each read. The new meaning gives no signal, and renaming the read doesn't fix it.
 
-In 1.x the field kept the last response after its turn ended. It also named a response you added outside any turn, and the last history message after a load. In 2.0 it names a response only while that response's turn is in flight. A turn starts when a send leaves the queue. It ends when your `customSendMessage` promise settles and none of its responses is still streaming. The field is `null` before the first reply, after the turn ends, after Stop or a failed turn, and after a history load.
+In 1.x the field kept the last response after its turn ended. It also named a response you added outside any turn, and the last history message after a load. In 2.0 it names a response only while that response's turn is in flight. A turn starts when a send leaves the queue. It ends when your `customSendMessage` promise settles and none of its responses is still streaming. A response that streams in with no send counts as a turn while it streams. The field is `null` before the first reply, after the turn ends, after Stop or a failed turn, and after a history load.
 
 ### What to do
 

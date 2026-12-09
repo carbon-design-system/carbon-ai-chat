@@ -45,6 +45,7 @@ import {
   ViewType,
 } from '../../../aiChatEntry';
 import {
+  addChunk,
   allByRole,
   allByTestId,
   byRole,
@@ -56,6 +57,7 @@ import {
   countChatReady,
   deferred,
   fakeBackend,
+  finalChunk,
   finishSend,
   flatChildren,
   getByTestId,
@@ -64,6 +66,7 @@ import {
   isInFlatTree,
   isShownWithin,
   mainPanelText,
+  partialUserDefined,
   pause,
   recordEvents,
   responseOf,
@@ -705,6 +708,8 @@ describe('renderUserDefinedResponse isActiveResponse', () => {
             request_id: turn.sent.request.id,
           })
         ),
+      /** Every call so far, oldest first, for chunks that carry no full message. */
+      calls,
       callsFor: (id: string) =>
         calls.filter((state) => state.fullMessage?.id === id),
       /** Whether the last call for this reply said it was active. */
@@ -736,6 +741,21 @@ describe('renderUserDefinedResponse isActiveResponse', () => {
     expect(chat.lastFlag('r2')).toBe(true);
     expect(chat.eventsFor('r1')).toBe(r1Events);
     expect(chat.disagreements).toEqual([]);
+  });
+
+  it('is true for a streamed reply of the turn in flight, and false once the turn ends', async () => {
+    const chat = await mountInTurn();
+    await addChunk(chat.instance, partialUserDefined('r-s', 'w1', { n: 1 }));
+    await waitFor(() => expect(chat.calls.length).toBeGreaterThan(0));
+    expect(chat.calls[0].partialItems).toHaveLength(1);
+    expect(chat.calls[0].isActiveResponse).toBe(true);
+    await addChunk(
+      chat.instance,
+      finalChunk('r-s', [userDefinedItem('w1', { n: 1 })])
+    );
+    await waitFor(() => expect(chat.lastFlag('r-s')).toBe(true));
+    await finishSend(chat.turn);
+    await waitFor(() => expect(chat.lastFlag('r-s')).toBe(false));
   });
 
   it('turns false when the turn ends, with no new event for the reply', async () => {
