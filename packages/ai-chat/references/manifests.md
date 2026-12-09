@@ -4,7 +4,7 @@ Edit the source table and public types when changing flattened host config. The 
 
 The public host interfaces can extend a config field's type. The plugin reads those overrides from source too. The field table still controls its HTML attribute. Keep each host linked to its public interface in the analyzer config.
 
-`npm run build --workspace=@carbon/ai-chat` bundles the package, then runs its `custom-elements` script. The analyzer generates `custom-elements.json`; never edit or commit it. `npm run test:manifest --workspace=@carbon/ai-chat` runs the pure analyzer fixtures. The package test script runs them before Jest.
+`npm run build --workspace=@carbon/ai-chat` bundles the package, then runs its `custom-elements` script. The analyzer generates `custom-elements.json`; never edit or commit it. `npm run test:manifest --workspace=@carbon/ai-chat` runs the pure analyzer fixtures. The package test script runs them before Vitest.
 
 The Rollup watcher does not rerun the analyzer. After table, type, or host metadata edits, run `npm run custom-elements --workspace=@carbon/ai-chat` from the root to refresh the CEM.
 
@@ -24,7 +24,7 @@ Its negative mutations catch missing or duplicate fields, lost host overrides, a
 
 ## Steps for a config or host change
 
-- Add config fields to `PublicConfig` and `FLATTENED_PUBLIC_CONFIG_FIELDS`. Use literal entries that the analyzer can read.
+- Add config fields to `PublicConfig` and `FLATTENED_PUBLIC_CONFIG_FIELDS`. Use literal entries that the analyzer can read. A conversation field that belongs on `ChatSDKConfig` goes there instead: `PublicConfig` inherits it, and the analyzer reads the bases listed in `configBases`, minus the keys `PublicConfig` omits.
 - Keep runtime attribute options accurate. `attribute: false` means property-only. Keep `aiEnabled` Boolean in the public type despite its custom converter.
 - Put host-specific type overrides in the linked public host interface. Keep that interface association in the analyzer config.
 - For own reactive fields, keep the decorator, source type, and public interface aligned. Default Lit attribute names are lowercase.
