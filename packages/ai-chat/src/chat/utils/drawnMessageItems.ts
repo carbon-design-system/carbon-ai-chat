@@ -7,10 +7,10 @@
  *  @license
  */
 
-import type { ChatSDKMessageItem } from '../../types/instance/ChatSDKState';
+import type { MessageItem } from '../../types/instance/ChatSDKState';
 import type { Message } from '../../types/messaging/Messages';
 
-type MessageItems = readonly Readonly<ChatSDKMessageItem>[];
+type MessageItems = readonly Readonly<MessageItem>[];
 
 /**
  * Which of its parent's lists a nested item is in: `body` for a carousel's or a card's items, `footer`
@@ -33,7 +33,7 @@ function listKey(list: NestedList): string {
  * `<parentID>:f:<index>` for a footer item, and `<parentID>:i:<row>.<column>.<index>` for a grid cell
  * item.
  */
-function listKeyOf(item: Readonly<ChatSDKMessageItem>): string {
+function listKeyOf(item: Readonly<MessageItem>): string {
   const [marker, position] = item.id.slice(item.parentID.length + 1).split(':');
   if (marker === 'f') {
     return 'footer';
@@ -44,9 +44,9 @@ function listKeyOf(item: Readonly<ChatSDKMessageItem>): string {
 
 interface ItemIndex {
   topLevel: MessageItems;
-  byID: ReadonlyMap<string, Readonly<ChatSDKMessageItem>>;
+  byID: ReadonlyMap<string, Readonly<MessageItem>>;
   /** Each parent's nested items, by list key, in order. */
-  children: Map<string, Map<string, Readonly<ChatSDKMessageItem>[]>>;
+  children: Map<string, Map<string, Readonly<MessageItem>[]>>;
 }
 
 /** Each `messageItems` array's index, built once per array. */
@@ -55,12 +55,9 @@ const indexes = new WeakMap<MessageItems, ItemIndex>();
 function indexOf(messageItems: MessageItems): ItemIndex {
   let index = indexes.get(messageItems);
   if (!index) {
-    const topLevel: Readonly<ChatSDKMessageItem>[] = [];
-    const byID = new Map<string, Readonly<ChatSDKMessageItem>>();
-    const children = new Map<
-      string,
-      Map<string, Readonly<ChatSDKMessageItem>[]>
-    >();
+    const topLevel: Readonly<MessageItem>[] = [];
+    const byID = new Map<string, Readonly<MessageItem>>();
+    const children = new Map<string, Map<string, Readonly<MessageItem>[]>>();
     messageItems.forEach((item) => {
       byID.set(item.id, item);
       if (item.parentID === undefined) {
@@ -110,7 +107,7 @@ function nestedMessageItems(
 function messageItemByID(
   messageItems: MessageItems | undefined,
   itemID: string | undefined
-): Readonly<ChatSDKMessageItem> | undefined {
+): Readonly<MessageItem> | undefined {
   return messageItems && itemID !== undefined
     ? indexOf(messageItems).byID.get(itemID)
     : undefined;
