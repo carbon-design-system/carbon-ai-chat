@@ -88,10 +88,10 @@ describe('native stream stop notices', () => {
       expect(started.sent.options.signal.reason).toBe(
         CancellationReason.STOP_STREAMING
       );
-      expect(instance.getState().messages.map((message) => message.id)).toEqual(
-        [started.sent.request.id, response.id]
-      );
-      expect(instance.getState().status).toBe('ready');
+      expect(
+        instance.state.get().messages.map((message) => message.id)
+      ).toEqual([started.sent.request.id, response.id]);
+      expect(instance.state.get().status).toBe('ready');
       expect(allByRole('button', strings.input_stopResponse)).toHaveLength(0);
 
       await act(() =>
@@ -122,11 +122,11 @@ describe('native stream stop notices', () => {
       expect(shownText(document.body)).not.toContain(
         strings.messages_requestCancelled
       );
-      expect(instance.getState().messages.map((message) => message.id)).toEqual(
-        [started.sent.request.id, response.id]
-      );
-      const storedResponse = instance
-        .getState()
+      expect(
+        instance.state.get().messages.map((message) => message.id)
+      ).toEqual([started.sent.request.id, response.id]);
+      const storedResponse = instance.state
+        .get()
         .messages.find(
           (message) => message.id === response.id
         ) as MessageResponse;
@@ -154,7 +154,7 @@ describe('native stream stop notices', () => {
       );
       await click(byRole('button', strings.input_stopResponse));
       await act(() => started.done);
-      const messages = instance.getState().messages;
+      const messages = instance.state.get().messages;
       expect(messages.map((message) => message.id).slice(0, 2)).toEqual([
         started.sent.request.id,
         response.id,
@@ -183,8 +183,8 @@ describe('native stream stop notices', () => {
       const started = await startSend(sender, 'hello');
       await click(byRole('button', strings.input_stopResponse));
       await act(() => started.done);
-      const responses = instance
-        .getState()
+      const responses = instance.state
+        .get()
         .messages.filter(
           (message) =>
             message.id !== started.sent.request.id && message.id !== 'unrelated'
@@ -194,7 +194,7 @@ describe('native stream stop notices', () => {
         response_type: 'system',
         title: strings.messages_requestCancelled,
       });
-      expect(instance.getState().status).toBe('ready');
+      expect(instance.state.get().status).toBe('ready');
       await waitFor(() =>
         expect(shownText(document.body)).toContain(
           strings.messages_requestCancelled
