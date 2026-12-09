@@ -31,7 +31,7 @@ interface CatastrophicErrorPanelState {
   /**
    * When true, the panel renders without the built-in retry button. The consumer is then responsible
    * for closing the panel by calling `instance.updateCatastrophicErrorPanel({ isOpen: false })` once
-   * their own recovery flow completes.
+   * their own recovery flow completes. Defaults to false on each call.
    */
   hideRetryButton?: boolean;
 }
