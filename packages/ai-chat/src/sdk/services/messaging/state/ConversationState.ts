@@ -325,9 +325,13 @@ class ConversationState {
    * True when the response belongs to the turn in flight: it streams, the request that owns it
    * is in flight, or no request owns it and a turn is in flight. A response an earlier request
    * owns never does once a later request has started, even while it still streams.
+   * `requestID` is the write's own request, the owner when none was recorded: a write for a
+   * stopped request records none.
    */
-  belongsToTurnInFlight(messageID: string) {
-    const owner = this.responseOwners.get(messageID);
+  belongsToTurnInFlight(messageID: string, requestID?: string) {
+    const owner = this.responseOwners.has(messageID)
+      ? this.responseOwners.get(messageID)
+      : requestID && this.resolveRequestID(requestID);
     if (
       owner !== undefined &&
       this.newestRequest !== undefined &&

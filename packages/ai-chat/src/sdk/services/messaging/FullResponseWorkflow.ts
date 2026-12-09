@@ -418,7 +418,7 @@ class FullResponseWorkflow {
     };
     write({ nestedLocalItems: [] });
     if (isCurrent()) {
-      messageService.nameActiveResponse(message.id);
+      messageService.nameActiveResponse(message.id, message.request_id);
     }
 
     // `showStopButtonImmediately` put the button up for the request; the response takes

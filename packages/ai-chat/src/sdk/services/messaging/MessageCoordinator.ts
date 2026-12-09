@@ -24,6 +24,7 @@ import type {
   SendOptions,
   IncreaseOrDecrease,
 } from '../../../types/instance/ChatInstance';
+import type { ConversationStatus } from '../../../types/instance/ChatSDKState';
 import actions from '../../store/actions';
 import { selectActiveResponseID } from '../../store/selectors';
 import type { ServiceManager } from '../ServiceManager';
@@ -1082,16 +1083,29 @@ class MessageCoordinator {
 
   /**
    * Names `messageID` as the active response, if it belongs to the turn in flight. Writers call
-   * it right after they store the response, before its slots fire.
+   * it right after they store the response, before its slots fire. `requestID` is the request
+   * the write names, if any.
    */
-  nameActiveResponse(messageID: string) {
+  nameActiveResponse(messageID: string, requestID?: string) {
     const { store } = this.serviceManager;
     if (
-      this.state.belongsToTurnInFlight(messageID) &&
+      this.isActiveResponse(this.state.getStatus(), messageID, requestID) &&
       selectActiveResponseID(store.getState()) !== messageID
     ) {
       store.dispatch(actions.setActiveResponseId(messageID));
     }
+  }
+
+  /** A failed turn has ended, even while one of its responses still streams. */
+  private isActiveResponse(
+    status: ConversationStatus,
+    messageID: string,
+    requestID?: string
+  ) {
+    return (
+      status !== 'error' &&
+      this.state.belongsToTurnInFlight(messageID, requestID)
+    );
   }
 
   /**
@@ -1105,7 +1119,7 @@ class MessageCoordinator {
     const state = this.serviceManager.store.getState();
     const named = selectActiveResponseID(state);
     const activeResponseID =
-      !startsTurn && named && this.state.belongsToTurnInFlight(named)
+      !startsTurn && named && this.isActiveResponse(status, named)
         ? named
         : null;
     if (

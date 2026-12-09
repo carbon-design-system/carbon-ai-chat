@@ -137,6 +137,47 @@ describe('activeResponseId', () => {
     expect(activeResponseId(instance)).toBeNull();
   });
 
+  it('clears in the same update that sets status to error while a reply still streams', async () => {
+    const { instance, turn } = await mountInTurn();
+    turn.done.catch((): void => undefined);
+    await addChunk(instance, partialText('stream-1', 'item-1', 'hi'));
+    expect(activeResponseId(instance)).toBe('stream-1');
+    const seen: [string, string | null][] = [];
+    const stop = instance.state.subscribe(() => {
+      const { status, activeResponseId: id } = instance.state.get();
+      seen.push([status, id]);
+    });
+    await host(() =>
+      instance.messaging.failTurn({ error: { message: 'Stream closed' } })
+    );
+    stop();
+    expect(seen).toContainEqual(['error', null]);
+    expect(seen.filter(([status, id]) => status === 'error' && id)).toEqual([]);
+  });
+
+  it('never names a late reply of a stopped turn during the next turn', async () => {
+    const { instance, backend, turn } = await mountInTurn();
+    await host(() => instance.messaging.stop());
+    await act(async () => {
+      turn.sent.resolve();
+      await turn.done.catch((): void => undefined);
+    });
+    const second = await startSend(instanceSender(instance, backend), 'second');
+    await host(() =>
+      instance.messaging.addMessage(
+        textResponse('late', 'a-late', { request_id: turn.sent.request.id })
+      )
+    );
+    expect(activeResponseId(instance)).toBeNull();
+    await host(() =>
+      instance.messaging.addMessage(
+        textResponse('b', 'b-reply', { request_id: second.sent.request.id })
+      )
+    );
+    expect(activeResponseId(instance)).toBe('b-reply');
+    await finishSend(second);
+  });
+
   it('clears in the same update that sets status to ready', async () => {
     const { instance, turn, reply } = await mountInTurn();
     await reply('a', 'r1');

@@ -539,7 +539,10 @@ class UpsertWorkflow {
       holdFromIndex,
       ownerRequestID
     );
-    this.serviceManager.messageCoordinator.nameActiveResponse(messageID);
+    this.serviceManager.messageCoordinator.nameActiveResponse(
+      messageID,
+      ownerRequestID
+    );
 
     await this.fanOutChangedSlots(
       messageID,
