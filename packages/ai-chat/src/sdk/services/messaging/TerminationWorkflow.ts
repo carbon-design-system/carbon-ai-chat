@@ -461,6 +461,10 @@ class TerminationWorkflow {
   private clearCurrentQueueItem() {
     this.serviceManager.messageCoordinator.clearCurrentRequest();
   }
+
+  /**
+   * Move to next step in queue.
+   */
   private moveToNextQueueItem() {
     this.serviceManager.messageCoordinator.advanceRequestQueue();
   }
