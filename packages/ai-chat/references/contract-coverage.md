@@ -1,6 +1,6 @@
 # contract-coverage.md — checking which `@carbon/ai-chat` contract tests run your code
 
-Load this when `npm run measure` reports a `contract` row, or when you need to prove which contract test covers a new runtime branch. What a contract test covers, and the stop rule when one fails, are in [tests.md](tests.md#contract-tests-pin-host-behavior).
+Load this when `npm run measure` reports a `contract` row, or when you need to prove which contract test covers a new runtime branch. What a contract test covers, and the stop rule when one fails, are in [contract-tests.md](contract-tests.md).
 
 ## Check contract execution
 
