@@ -140,7 +140,7 @@ export const bootModuleLoader = {
  * writeable elements, markdown plugin output — stays in this element's light
  * DOM, where page CSS reaches it, and the app's own `<slot>` elements pick it
  * up from the same shadow root. Inside an outer chat element, that content
- * goes in the outer element's light DOM instead (see `hostPlacement`).
+ * goes in the outer element's light DOM instead.
  */
 class ChatContainer extends FlattenedConfigElement {
   static is = `${prefix}-aichat-container`;

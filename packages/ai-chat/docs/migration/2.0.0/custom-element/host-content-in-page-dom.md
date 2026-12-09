@@ -19,11 +19,19 @@ items:
     kind: symbol
     change: behavior
     detection: silent
+  - key: renderInLightDom
+    kind: symbol
+    change: behavior
+    detection: silent
+  - key: input.autocomplete.renderCustomList
+    kind: config
+    change: behavior
+    detection: silent
 ---
 
 ### Who is affected
 
-Hosts that use the `cds-aichat-custom-element` web component and either style or look up what the chat shows for them. That covers what the three render callbacks return and the instance's writeable elements. In 1.x, the element kept this content inside its shadow root. In 2.0, the content sits in the element's light DOM, which is part of the page, and slots show it in the chat. Chips from a custom `renderCustomToken` and a custom autocomplete list move the same way.
+Hosts that use the `cds-aichat-custom-element` web component and either style or look up what the chat shows for them. That covers what the three render callbacks return and the instance's writeable elements. In 1.x, the element kept this content inside its shadow root. In 2.0, the content sits in the element's light DOM, which is part of the page, and slots show it in the chat. Input content moves the same way: what you render with `renderInLightDom`, chips from `renderCustomToken`, and a list that `renderCustomList` returns as React content. A list returned as an element still sits inside the input.
 
 These hosts see no change, because their content was already part of the page:
 
@@ -35,6 +43,7 @@ These hosts see no change, because their content was already part of the page:
 
 ### What to do
 
+- Search your code for `shadowRoot` on `cds-aichat-custom-element`, and for stylesheets you add to that shadow root.
 - Look up this content through the element itself, not through its shadow root.
 - Page CSS now reaches this content. Check that broad rules, such as `p { margin: 0 }`, don't restyle it.
 - Remove any styles you added to the element's shadow root to reach this content.
