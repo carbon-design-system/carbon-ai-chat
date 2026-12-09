@@ -27,7 +27,7 @@
  * - InboundStreamingCoordinator: streaming id tracking (response_id/item_id), finalization, cancellation cleanup.
  */
 import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
-import { OutgoingMessageService } from './outbound/OutgoingMessageService';
+import { outgoingMessageService } from './outbound/OutgoingMessageService';
 import actions from '../../store/actions';
 import { deepFreeze } from '../../utils/lang/objectUtils';
 import { MessageLoadingManager } from '../../utils/messageServiceUtils';
@@ -163,7 +163,7 @@ export interface PendingMessageRequest extends SendMessageRequest {
 }
 
 class MessageService {
-  private outgoing = new OutgoingMessageService();
+  private outgoing = outgoingMessageService;
 
   private nonCancellableResponseIDs = new Set<string>();
 
