@@ -21,7 +21,7 @@ children:
 
 ## Overview
 
-2.0.0 is the first major release since 1.0.0. It removes the APIs that 1.x deprecated, renames others, and changes some behavior. This guide covers `@carbon/ai-chat`.
+2.0.0 is the first major release since 1.0.0. It removes the APIs that 1.x deprecated, renames others, deprecates a few, and changes some behavior. This guide covers `@carbon/ai-chat`.
 
 Use it as a lookup map. Find a 1.x name from your code in the [lookup map](#lookup-map), then follow its topic link. Each topic page lists its changes, with what to do and code from before and after.
 
@@ -32,7 +32,7 @@ Start with the [changes nothing warns about](#changes-nothing-warns-about). Your
 Each entry on a topic page opens with a table of the 1.x items it covers:
 
 - **1.x item** is the name as it appears in your code. It can be a type or member, a config path, a CSS custom property or class, an event, an element tag or attribute, a slot, a language key, or an import path.
-- **Change** says what happened to it. Removed means gone. Renamed means the same job under a new name. Reshaped means the same name with a different type or shape. Behavior means the same name and type with different results.
+- **Change** says what happened to it. Removed means gone. Renamed means the same job under a new name. Deprecated means it still works in 2.0, but you should move to the name in the 2.0 column. Reshaped means the same name with a different type or shape. Behavior means the same name and type with different results.
 - **Detected** says when you find out. Build time means your install, type check, or build fails or warns. Run time means an error or warning when the page runs. Silent means nothing tells you, so you need to search for it.
 - **2.0** names what to use instead, when there is one.
 
