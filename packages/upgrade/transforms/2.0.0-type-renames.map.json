@@ -1,0 +1,275 @@
+{
+  "host": [
+    {
+      "from": "ChatInstance",
+      "to": "ChatUIInstance",
+      "kind": "type",
+      "meaning": true
+    },
+    {
+      "from": "ChatInstanceMessaging",
+      "to": "ChatUIInstanceMessaging",
+      "kind": "type",
+      "meaning": true
+    },
+    {
+      "from": "ChatInstanceInput",
+      "to": "ChatUIInstanceInput",
+      "kind": "type"
+    },
+    {
+      "from": "ChatInstanceServiceDeskActions",
+      "to": "ChatInstanceServiceDesk",
+      "kind": "type"
+    },
+    { "from": "PublicConfig", "to": "ChatUIConfig", "kind": "type" },
+    {
+      "from": "PublicConfigMessaging",
+      "to": "ChatUIMessagingConfig",
+      "kind": "type"
+    },
+    {
+      "from": "UploadConfig",
+      "to": "ChatUIUploadConfig",
+      "kind": "type",
+      "meaning": true
+    },
+    {
+      "from": "LifecycleConfig",
+      "to": "ChatUILifecycleConfig",
+      "kind": "type",
+      "meaning": true
+    },
+    { "from": "OnErrorData", "to": "ChatUIErrorData", "kind": "type" },
+    {
+      "from": "ServiceDeskPublicConfig",
+      "to": "ServiceDeskConfig",
+      "kind": "type"
+    },
+    {
+      "from": "DisclaimerPublicConfig",
+      "to": "DisclaimerConfig",
+      "kind": "type"
+    },
+    { "from": "PublicConfigMarkdown", "to": "MarkdownConfig", "kind": "type" },
+    { "from": "PublicChatState", "to": "ChatUIState", "kind": "type" },
+    {
+      "from": "PublicChatHumanAgentState",
+      "to": "HumanAgentState",
+      "kind": "type"
+    },
+    { "from": "PublicInputState", "to": "InputState", "kind": "type" },
+    {
+      "from": "PublicHistoryPanelState",
+      "to": "HistoryPanelState",
+      "kind": "type"
+    },
+    {
+      "from": "PublicCustomPanelsState",
+      "to": "CustomPanelsState",
+      "kind": "type"
+    },
+    {
+      "from": "PublicDefaultCustomPanelState",
+      "to": "DefaultCustomPanelState",
+      "kind": "type"
+    },
+    {
+      "from": "PublicWorkspaceCustomPanelState",
+      "to": "WorkspaceCustomPanelState",
+      "kind": "type"
+    },
+    {
+      "from": "DefaultCustomPanelConfigOptions",
+      "to": "DefaultCustomPanelOpenOptions",
+      "kind": "type"
+    },
+    {
+      "from": "WorkspaceCustomPanelConfigOptions",
+      "to": "WorkspaceCustomPanelOpenOptions",
+      "kind": "type"
+    },
+    {
+      "from": "ChatContainerPropsMarkdown",
+      "to": "ChatContainerMarkdownProps",
+      "kind": "type"
+    },
+    { "from": "PageObjectId", "to": "PageObjectID", "kind": "both" },
+    {
+      "from": "PartialItemChunkWithId",
+      "to": "PartialItemChunkWithID",
+      "kind": "type"
+    },
+    { "from": "EventHandlers", "to": "EventBus", "kind": "type" },
+    { "from": "TypeAndHandler", "to": "EventBusSubscription", "kind": "type" },
+    {
+      "from": "ErrorType",
+      "to": "ServiceDeskErrorType",
+      "kind": "both",
+      "meaning": true
+    },
+    { "from": "OnErrorType", "to": "ErrorType", "kind": "both" },
+    { "from": "InputConfig", "to": "PromptLineConfig", "kind": "type" },
+    {
+      "from": "RenderCustomMessageFooter",
+      "to": "RenderCustomResponseFooter",
+      "kind": "type"
+    },
+    {
+      "from": "RenderCustomMessageFooterState",
+      "to": "RenderCustomResponseFooterState",
+      "kind": "type"
+    },
+    {
+      "from": "WCRenderCustomMessageFooter",
+      "to": "WCRenderCustomResponseFooter",
+      "kind": "type"
+    },
+    {
+      "from": "HomeScreenStarterButtons",
+      "to": "HomeScreenStartersConfig",
+      "kind": "type"
+    },
+    {
+      "from": "CustomPanels",
+      "to": "ChatUIInstanceCustomPanels",
+      "kind": "type"
+    },
+    {
+      "from": "ServiceDeskFactoryParameters",
+      "to": "ServiceDeskFactoryOptions",
+      "kind": "type"
+    }
+  ],
+  "repo": {
+    "rows": [
+      { "from": "ChatSDKInstance", "to": "ChatInstance", "kind": "type" },
+      {
+        "from": "ChatSDKInstanceMessaging",
+        "to": "ChatInstanceMessaging",
+        "kind": "type"
+      },
+      {
+        "from": "ChatSDKConfigMessaging",
+        "to": "MessagingConfig",
+        "kind": "type"
+      },
+      {
+        "from": "ChatSDKLifecycleConfig",
+        "to": "LifecycleConfig",
+        "kind": "type"
+      },
+      { "from": "ChatSDKUploadConfig", "to": "UploadConfig", "kind": "type" },
+      { "from": "ChatSDKEventType", "to": "ChatEventType", "kind": "type" },
+      {
+        "from": "ChatSDKHandlers",
+        "to": "EventBusSubscriptions",
+        "kind": "type"
+      },
+      {
+        "from": "InputState",
+        "to": "InputSlice",
+        "kind": "type",
+        "meaning": true
+      },
+      {
+        "from": "HumanAgentState",
+        "to": "HumanAgentSlice",
+        "kind": "type",
+        "meaning": true
+      },
+      {
+        "from": "HistoryPanelState",
+        "to": "HistoryPanelSlice",
+        "kind": "type",
+        "meaning": true
+      },
+      {
+        "from": "MarkdownConfig",
+        "to": "ResolvedMarkdownConfig",
+        "kind": "type",
+        "meaning": true
+      },
+      {
+        "from": "EventBus",
+        "to": "ChatEventBus",
+        "kind": "both",
+        "meaning": true
+      }
+    ],
+    "files": [
+      "packages/ai-chat/src/aiChatEntry",
+      "packages/ai-chat/src/serverEntry",
+      "packages/ai-chat/src/sdk",
+      "packages/ai-chat/src/sdk/events/EventBus",
+      "packages/ai-chat/src/testing/PageObjectId",
+      "packages/ai-chat/src/types/component/ChatContainer",
+      "packages/ai-chat/src/types/config/ChatSDKConfigMessaging",
+      "packages/ai-chat/src/types/config/ChatSDKInstanceMessaging",
+      "packages/ai-chat/src/types/config/ChatSDKLifecycleConfig",
+      "packages/ai-chat/src/types/config/ChatSDKUploadConfig",
+      "packages/ai-chat/src/types/config/DisclaimerConfig",
+      "packages/ai-chat/src/types/config/ErrorConfig",
+      "packages/ai-chat/src/types/config/HomeScreenConfig",
+      "packages/ai-chat/src/types/config/InputConfig",
+      "packages/ai-chat/src/types/config/LifecycleConfig",
+      "packages/ai-chat/src/types/config/MarkdownConfig",
+      "packages/ai-chat/src/types/config/MessagingConfig",
+      "packages/ai-chat/src/types/config/PublicConfig",
+      "packages/ai-chat/src/types/config/PublicConfigMessaging",
+      "packages/ai-chat/src/types/config/ServiceDeskConfig",
+      "packages/ai-chat/src/types/config/UploadConfig",
+      "packages/ai-chat/src/types/instance/ChatInstance",
+      "packages/ai-chat/src/types/instance/ChatInstanceInput",
+      "packages/ai-chat/src/types/instance/ChatInstanceServiceDeskActions",
+      "packages/ai-chat/src/types/instance/ChatSDKInstance",
+      "packages/ai-chat/src/types/instance/ChatSDKState",
+      "packages/ai-chat/src/types/instance/EventHandlers",
+      "packages/ai-chat/src/types/instance/PublicChatState",
+      "packages/ai-chat/src/types/instance/apiTypes",
+      "packages/ai-chat/src/types/messaging/Messages",
+      "packages/ai-chat/src/types/state/AppState",
+      "packages/ai-chat/src/types/state/HumanAgentState",
+      "packages/ai-chat/src/types/state/InputState",
+      "packages/ai-chat/src/types/state/panels/HistoryPanelState",
+      "packages/ai-chat/src/web-components/cds-aichat-container",
+      "packages/ai-chat/src/web-components/cds-aichat-custom-element"
+    ]
+  },
+  "twoPointOhOnly": [
+    "ChatUIInstance",
+    "ChatUIInstanceMessaging",
+    "ChatUIInstanceInput",
+    "ChatInstanceServiceDesk",
+    "ChatUIConfig",
+    "ChatUIMessagingConfig",
+    "ChatUIUploadConfig",
+    "ChatUILifecycleConfig",
+    "ChatUIErrorData",
+    "ServiceDeskConfig",
+    "DisclaimerConfig",
+    "MarkdownConfig",
+    "ChatUIState",
+    "HumanAgentState",
+    "InputState",
+    "HistoryPanelState",
+    "CustomPanelsState",
+    "DefaultCustomPanelState",
+    "WorkspaceCustomPanelState",
+    "DefaultCustomPanelOpenOptions",
+    "WorkspaceCustomPanelOpenOptions",
+    "ChatContainerMarkdownProps",
+    "PageObjectID",
+    "PartialItemChunkWithID",
+    "EventBus",
+    "EventBusSubscription",
+    "ServiceDeskErrorType",
+    "PromptLineConfig",
+    "RenderCustomResponseFooter",
+    "RenderCustomResponseFooterState",
+    "WCRenderCustomResponseFooter",
+    "HomeScreenStartersConfig",
+    "ChatUIInstanceCustomPanels",
+    "ServiceDeskFactoryOptions"
+  ]
+}
