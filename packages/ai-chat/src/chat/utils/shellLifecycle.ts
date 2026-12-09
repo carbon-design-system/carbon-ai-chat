@@ -134,8 +134,6 @@ import { chatStore } from '../services/attachChatView';
 
 import { finishDefaultPanelTransition } from '../services/CustomPanelInstance';
 
-import { PanelType } from '../../types/instance/apiTypes';
-
 import { joinPersistedState } from '../state';
 import { writeableElementsOf } from './writeableElements';
 
