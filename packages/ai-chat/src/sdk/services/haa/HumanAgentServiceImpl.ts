@@ -1124,16 +1124,18 @@ class HumanAgentServiceImpl implements HumanAgentService {
    */
   private async handleHumanAgentJoinedTimeout() {
     // Display an error to the user.
-    const message =
-      this.serviceManager.store.getState().languagePack
-        .errors_noHumanAgentsJoined;
-    const { originalMessage, localMessage } =
-      createLocalMessageForInlineError(message);
-    await addMessages(
-      [toPair([localMessage], originalMessage)],
-      !this.isSuspended(),
-      this.serviceManager
-    );
+    if (this.serviceManager.writesNotes) {
+      const message =
+        this.serviceManager.store.getState().languagePack
+          .errors_noHumanAgentsJoined;
+      const { originalMessage, localMessage } =
+        createLocalMessageForInlineError(message);
+      await addMessages(
+        [toPair([localMessage], originalMessage)],
+        !this.isSuspended(),
+        this.serviceManager
+      );
+    }
 
     // End the chat.
     this.endChat(false);
@@ -1775,16 +1777,19 @@ class ServiceDeskCallbackImpl<
       }
       case ErrorType.CONNECTING: {
         // If we can't connect, display an inline error message on the bot view.
-        const { languagePack } = this.serviceManager.store.getState();
-        const message =
-          errorInfo.messageToUser || languagePack.errors_connectingToHumanAgent;
-        const { originalMessage, localMessage } =
-          createLocalMessageForInlineError(message);
-        await addMessages(
-          [toPair([localMessage], originalMessage)],
-          !this.service.isSuspended(),
-          this.serviceManager
-        );
+        if (this.serviceManager.writesNotes) {
+          const { languagePack } = this.serviceManager.store.getState();
+          const message =
+            errorInfo.messageToUser ||
+            languagePack.errors_connectingToHumanAgent;
+          const { originalMessage, localMessage } =
+            createLocalMessageForInlineError(message);
+          await addMessages(
+            [toPair([localMessage], originalMessage)],
+            !this.service.isSuspended(),
+            this.serviceManager
+          );
+        }
 
         // Cancel the connecting status.
         this.serviceManager.store.dispatch(setIsConnecting(false, null));
@@ -1869,7 +1874,7 @@ class ServiceDeskCallbackImpl<
         // double-reading), mirroring the success announcement above.
         this.announceInView('fileSharing_uploadFailed');
 
-        if (errorMessage) {
+        if (errorMessage && this.serviceManager.writesNotes) {
           // Generate an inline error message to show the error to the user.
           const { originalMessage, localMessage } =
             createLocalMessageForInlineError(errorMessage);

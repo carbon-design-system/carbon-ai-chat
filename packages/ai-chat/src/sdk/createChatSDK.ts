@@ -38,6 +38,11 @@ interface ChatSDKBootOptions {
   /** Saves and restores the session in browser session storage. */
   sessionStorage?: boolean;
   /**
+   * Adds the human-agent status notes and the desk's error text to the
+   * transcript. The prebuilt chat passes `true`, with or without a view.
+   */
+  writesNotes?: boolean;
+  /**
    * Loads history and the welcome message before resolving. The prebuilt chat
    * passes `false`: it loads them when its main window first opens.
    */
@@ -186,6 +191,7 @@ async function bootChat(
     serviceManager = createServiceManager(appConfig, {
       sessionStorage: options.sessionStorage ?? false,
     });
+    serviceManager.writesNotes = options.writesNotes ?? false;
     // Slot records live as long as the chat, not a mount (#1741).
     attachSlotTracking(serviceManager);
     options.onServicesCreated?.(serviceManager);

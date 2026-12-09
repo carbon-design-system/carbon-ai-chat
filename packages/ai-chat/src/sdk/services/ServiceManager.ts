@@ -170,6 +170,12 @@ class ServiceManager {
   isShutdown = false;
 
   /**
+   * Whether the human-agent service adds its status notes and desk-text items to the transcript.
+   * Only the prebuilt chat sets it; a chat created with `createChatSDK` writes no text.
+   */
+  writesNotes = false;
+
+  /**
    * True once {@link destroy} has started. A handle that didn't destroy the
    * chat reads it to stop reaching the chat.
    */

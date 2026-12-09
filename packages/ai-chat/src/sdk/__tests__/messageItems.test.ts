@@ -27,6 +27,7 @@ import type { HistoryItem } from '../../types/messaging/History';
 import {
   type GenericItem,
   type MessageRequest,
+  HumanAgentMessageType,
   type MessageResponse,
   MessageResponseTypes,
   UserType,
@@ -382,7 +383,7 @@ describe('state.messageItems', () => {
   });
 
   describe('kind', () => {
-    it("marks the chat's own notes as system: a cancelled request, and an agent joining", async () => {
+    it('marks notes as system: a cancelled request, and an agent status message the host adds', async () => {
       const desk = mockDesk();
       const aborted = resolvablePromise<void>();
       const chat = await sdkChat({
@@ -407,28 +408,36 @@ describe('state.messageItems', () => {
         user_type: UserType.HUMAN,
       });
       await desk.callback().sendMessageToUser('Hi, I am Dana', 'dana');
+      // An SDK chat writes no agent status notes, so the host adds its own.
+      await chat.messaging.insertHistory([
+        {
+          message: response('left', [
+            {
+              ...text('Dana left the chat'),
+              agent_message_type: HumanAgentMessageType.HUMAN_AGENT_LEFT_CHAT,
+            },
+          ]),
+          time: '2026-01-01T00:00:00.000Z',
+        },
+      ]);
 
-      const kinds = chat.state
+      const all = chat.state
         .get()
         .messageItems.map(({ kind, item }) => [
           kind,
           item.response_type,
           'title' in item ? item.title : (item as { text?: string }).text,
         ]);
+      const isLeft = ([, , value]: unknown[]) => value === 'Dana left the chat';
+      const left = all.filter(isLeft);
+      const kinds = all.filter((entry) => !isLeft(entry));
       expect(kinds).toEqual([
         ['request', MessageResponseTypes.TEXT, 'Hello'],
         ['system', MessageResponseTypes.SYSTEM, 'Request cancelled'],
-        [
-          'system',
-          MessageResponseTypes.SYSTEM,
-          expect.stringContaining('Dana'),
-        ],
-        [
-          'system',
-          MessageResponseTypes.TEXT,
-          expect.stringContaining('request a new agent'),
-        ],
         ['response', MessageResponseTypes.TEXT, 'Hi, I am Dana'],
+      ]);
+      expect(left).toEqual([
+        ['system', MessageResponseTypes.TEXT, 'Dana left the chat'],
       ]);
     });
 
