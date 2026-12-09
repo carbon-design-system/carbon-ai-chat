@@ -7,12 +7,12 @@
  *  @license
  */
 
-import actions from '../store/actions';
+import actions from '../../sdk/store/actions';
 import {
   selectInputState,
   selectIsInputToHumanAgent,
-} from '../store/selectors';
-import { createMessageRequestForText } from '../utils/messageUtils';
+} from '../../sdk/store/selectors';
+import { createMessageRequestForText } from '../../sdk/utils/messageUtils';
 import { shouldSendSilently } from '../utils/fileAttachments';
 import {
   BusEventType,
@@ -21,12 +21,13 @@ import {
   ViewChangeReason,
 } from '../../types/events/eventBusTypes';
 import { ViewType } from '../../types/instance/apiTypes';
-import type { ServiceManager } from './ServiceManager';
-import type { AppState } from '../../types/state/AppState';
+import type { ServiceManager } from '../../sdk/services/ServiceManager';
 import type { SendOptions } from '../../types/instance/ChatInstance';
 import type { JSONContent } from '@tiptap/core';
 import { requestStopFromInput } from './assistantInputCommands';
 import { fireUserEvent } from './fireUserEvent';
+import { viewActions } from '../state';
+import { chatStore } from './attachChatView';
 
 export class InputCallbacks {
   private scrollTimers = new Set<ReturnType<typeof setTimeout>>();
@@ -79,17 +80,20 @@ export class InputCallbacks {
   };
 
   onClose = async () => {
-    await this.serviceManager.actions.changeView(ViewType.LAUNCHER, {
-      viewChangeReason: 'main_window_minimized' as ViewChangeReason,
-      mainWindowCloseReason: MainWindowCloseReason.DEFAULT_MINIMIZE,
-    });
+    try {
+      await this.serviceManager.actions.changeView(ViewType.LAUNCHER, {
+        viewChangeReason: 'main_window_minimized' as ViewChangeReason,
+        mainWindowCloseReason: MainWindowCloseReason.DEFAULT_MINIMIZE,
+      });
+    } catch {
+      // A view:pre:change handler's failure is already logged by the gate, so there's nothing left to report here.
+    }
   };
 
   onToggleHomeScreen = () => {
-    const willShowMessages =
-      this.serviceManager.store.getState().persistedToBrowserStorage
-        .homeScreenState.isHomeScreenOpen;
-    this.serviceManager.store.dispatch(actions.toggleHomeScreen());
+    const willShowMessages = chatStore(this.serviceManager).getState().view
+      .persistedToBrowserStorage.homeScreenState.isHomeScreenOpen;
+    this.serviceManager.store.dispatch(viewActions.toggleHomeScreen());
     if (willShowMessages) {
       const timer = setTimeout(() => {
         this.scrollTimers.delete(timer);
@@ -100,7 +104,7 @@ export class InputCallbacks {
   };
 
   onAcceptDisclaimer = () => {
-    this.serviceManager.store.dispatch(actions.acceptDisclaimer());
+    this.serviceManager.store.dispatch(viewActions.acceptDisclaimer());
     fireUserEvent(this.serviceManager, {
       type: BusEventType.DISCLAIMER_ACCEPTED,
     });
@@ -139,11 +143,6 @@ export function shouldDisableInput(
 
 export function shouldDisableSend(inputDisabled: boolean, isHydrated: boolean) {
   return inputDisabled || !isHydrated;
-}
-
-export function selectInputUploads(state: AppState) {
-  const { files, allowMultipleFileUploads } = selectInputState(state);
-  return { files, allowMultipleFileUploads };
 }
 
 export function isUploadButtonDisabled(
