@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { html, fixture, expect } from '@open-wc/testing';
+import { html, fixture, expect, waitUntil } from '@open-wc/testing';
 import '@carbon/ai-chat-components/es/components/table/index.js';
 import CDSAIChatTable from '@carbon/ai-chat-components/es/components/table/src/table.js';
 
@@ -21,6 +21,62 @@ const headers = [{ text: 'A' }, { text: 'B' }];
 const rows = Array.from({ length: 24 }, (_, i) => ({
   cells: [{ text: `row ${i} A` }, { text: `row ${i} B` }],
 }));
+
+describe('aichat table locale', function () {
+  async function renderWithLocale(locale: string) {
+    const errors: unknown[] = [];
+    const onError = (event: ErrorEvent) => {
+      errors.push(event.error);
+      event.preventDefault();
+    };
+    const onRejection = (event: PromiseRejectionEvent) => {
+      errors.push(event.reason);
+      event.preventDefault();
+    };
+    window.addEventListener('error', onError);
+    window.addEventListener('unhandledrejection', onRejection);
+    try {
+      const el = await fixture<CDSAIChatTable>(
+        html`<cds-aichat-table
+          .headers=${headers}
+          .rows=${rows}
+          locale=${locale}></cds-aichat-table>`
+      );
+      await el.updateComplete;
+      // The table shows a skeleton until its runtime loads.
+      await waitUntil(
+        () => el.shadowRoot?.querySelector('cds-table'),
+        'cds-table never rendered',
+        { timeout: 10000 }
+      );
+      const carbonTable = el.shadowRoot?.querySelector('cds-table') as
+        | (HTMLElement & { locale: string; updateComplete: Promise<unknown> })
+        | null;
+      await carbonTable?.updateComplete;
+      return { carbonTable, errors };
+    } finally {
+      window.removeEventListener('error', onError);
+      window.removeEventListener('unhandledrejection', onRejection);
+    }
+  }
+
+  it('renders with an underscore locale and gives Carbon the hyphenated tag', async () => {
+    const { carbonTable, errors } = await renderWithLocale('en_GB');
+    expect(errors).to.deep.equal([]);
+    expect(carbonTable?.locale).to.equal('en-GB');
+  });
+
+  it('falls back to en for a locale Intl rejects', async () => {
+    const { carbonTable, errors } = await renderWithLocale('not a locale');
+    expect(errors).to.deep.equal([]);
+    expect(carbonTable?.locale).to.equal('en');
+  });
+
+  it('passes a valid locale through', async () => {
+    const { carbonTable } = await renderWithLocale('fr-CA');
+    expect(carbonTable?.locale).to.equal('fr-CA');
+  });
+});
 
 describe('aichat table defaultPageSize', function () {
   it('cascades into the current page size after first mount', async () => {
