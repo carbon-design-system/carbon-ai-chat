@@ -45,7 +45,7 @@ import {
   dummyActions,
   filterItems,
 } from './story-data.js';
-import { buildCarbonExtensions, FileStatusValue } from '../index';
+import { buildCarbonExtensions } from '../index';
 
 // ---------------------------------------------------------------------------
 // Stateful element: Inline actions with responsive overflow
@@ -451,7 +451,7 @@ class PromptLineFileUploadsStory extends LitElement {
     const newUploads = files.map((file) => ({
       id: `file-${Date.now()}-${Math.random().toString(36).slice(2)}`,
       file,
-      status: FileStatusValue.EDIT,
+      status: 'complete',
     }));
 
     this._uploads = [...this._uploads, ...newUploads];
@@ -469,7 +469,8 @@ class PromptLineFileUploadsStory extends LitElement {
       // Send is valid when there is text, or at least one non-errored upload.
       const hasText = e.detail.rawValue.length > 0;
       const hasUploads =
-        this._uploads.length > 0 && !this._uploads.every((u) => u.isError);
+        this._uploads.length > 0 &&
+        !this._uploads.every((u) => u.status === 'error');
       sendControl.hasValidInput = hasText || hasUploads;
     }
     action('cds-aichat-prompt-change')(e.detail);

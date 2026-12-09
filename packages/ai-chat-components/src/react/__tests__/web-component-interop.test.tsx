@@ -17,15 +17,13 @@ import type MarkdownElement from '@carbon/ai-chat-components/es/components/aicha
 import type FileUploadsElement from '@carbon/ai-chat-components/es/components/aichat-file-uploads/aichat-file-uploads.js';
 import type PromptLineElement from '@carbon/ai-chat-components/es/components/aichat-prompt-line/aichat-prompt-line.js';
 import type ConversationalSearchElement from '@carbon/ai-chat-components/es/components/aichat-conversational-search/aichat-conversational-search-shell.js';
-import {
-  FileStatusValue,
-  type FileUpload,
-} from '@carbon/ai-chat-components/es/components/aichat-prompt-line/index.js';
+import type { PendingUpload } from '@carbon/ai-chat-components/es/components/aichat-file-uploads/index.js';
 import {
   InteropElement,
   NativeInterop,
   type InteropDetail,
 } from './web-component-interop-fixture.js';
+import resolutions from 'virtual:caic-interop-resolutions';
 
 declare const CAIC_INTEROP_REACT_MAJOR: number | undefined;
 const major = Number(React.version.split('.')[0]);
@@ -53,7 +51,14 @@ async function render(node: React.ReactNode) {
     if (major === 17) {
       dom.render(node, container);
     } else {
-      root ??= (await import('react-dom/client')).createRoot(container);
+      // React 17 has no `react-dom/client`. A variable specifier keeps Vite
+      // from resolving it when the file is transformed.
+      const client = 'react-dom/client';
+      root ??= (
+        (await import(
+          /* @vite-ignore */ client
+        )) as typeof import('react-dom/client')
+      ).createRoot(container);
       root!.render(node);
     }
     mounted = true;
@@ -97,10 +102,11 @@ afterEach(async () => {
 test('loads the browser Lit entry and matching React, ReactDOM, and JSX runtimes', () => {
   expect(major).toBe(expectedMajor);
   expect(dom.version).toBe(React.version);
-  const normalize = (path: string) => path.replaceAll('\\', '/');
-  const reactPath = normalize(require.resolve('react'));
-  const domPath = normalize(require.resolve('react-dom'));
-  const jsxPath = normalize(require.resolve('react/jsx-runtime'));
+  const normalize = (path = '') => path.replaceAll('\\', '/');
+  const reactPath = normalize(resolutions['react']);
+  const domPath = normalize(resolutions['react-dom']);
+  const jsxPath = normalize(resolutions['react/jsx-runtime']);
+  const litReactPath = normalize(resolutions['@lit/react']);
   console.info(
     'Interop runtime',
     JSON.stringify({
@@ -109,7 +115,7 @@ test('loads the browser Lit entry and matching React, ReactDOM, and JSX runtimes
       reactPath,
       domPath,
       jsxPath,
-      litReactPath: normalize(require.resolve('@lit/react')),
+      litReactPath,
       fixtureRegistered:
         customElements.get('caic-interop-fixture') === InteropElement,
     })
@@ -121,12 +127,8 @@ test('loads the browser Lit entry and matching React, ReactDOM, and JSX runtimes
   expect(reactPath).toContain(`${runtimeRoot}react/index.js`);
   expect(domPath).toContain(`${runtimeRoot}react-dom/index.js`);
   expect(jsxPath).toContain(`${runtimeRoot}react/jsx-runtime.js`);
-  expect(normalize(require.resolve('@lit/react'))).not.toContain(
-    '/@lit/react/node/'
-  );
-  expect(normalize(require.resolve('@lit/react'))).toMatch(
-    /\/@lit\/react\/(development\/)?index\.js$/
-  );
+  expect(litReactPath).not.toContain('/@lit/react/node/');
+  expect(litReactPath).toMatch(/\/@lit\/react\/(development\/)?index\.js$/);
   expect(customElements.get('caic-interop-fixture')).toBe(InteropElement);
 });
 
@@ -203,12 +205,12 @@ describe.each(modes)('native Lit interop (StrictMode=%s)', (isStrict) => {
   });
 
   test('replaces/removes custom and native DOM handlers without duplicates, and honors cancellation', async () => {
-    const first = jest.fn((event: CustomEvent<InteropDetail>) =>
+    const first = vi.fn((event: CustomEvent<InteropDetail>) =>
       event.preventDefault()
     );
-    const second = jest.fn((_event: CustomEvent<InteropDetail>) => {});
-    const nativeFirst = jest.fn((_event: MouseEvent) => {});
-    const nativeSecond = jest.fn((_event: MouseEvent) => {});
+    const second = vi.fn((_event: CustomEvent<InteropDetail>) => {});
+    const nativeFirst = vi.fn((_event: MouseEvent) => {});
+    const nativeSecond = vi.fn((_event: MouseEvent) => {});
     await render(
       strict(
         React.createElement(NativeInterop, {
@@ -272,8 +274,8 @@ describe.each(modes)('native Lit interop (StrictMode=%s)', (isStrict) => {
   });
 
   test('replaces and removes native host click handlers exactly once', async () => {
-    const first = jest.fn();
-    const second = jest.fn();
+    const first = vi.fn();
+    const second = vi.fn();
     await render(
       strict(React.createElement(NativeInterop, { onClick: first }), isStrict)
     );
@@ -303,7 +305,7 @@ describe.each(modes)('native Lit interop (StrictMode=%s)', (isStrict) => {
 
   test('forwards callback refs to the concrete element and clears changed refs and unmounted refs', async () => {
     const objects = React.createRef<InteropElement>();
-    const callback = jest.fn((_host: InteropElement | null) => {});
+    const callback = vi.fn((_host: InteropElement | null) => {});
     await render(
       strict(React.createElement(NativeInterop, { ref: objects }), isStrict)
     );
@@ -347,21 +349,21 @@ describe.each(modes)('exported wrappers (StrictMode=%s)', (isStrict) => {
   });
 
   test('exported FileUploads preserves array identity, renders updates, and emits one real remove callback', async () => {
-    const first: FileUpload[] = [
+    const first: PendingUpload[] = [
       {
         id: 'first',
         file: new File(['one'], 'first.txt'),
-        status: FileStatusValue.EDIT,
+        status: 'complete',
       },
     ];
-    const second: FileUpload[] = [
+    const second: PendingUpload[] = [
       {
         id: 'second',
         file: new File(['two'], 'second.txt'),
-        status: FileStatusValue.EDIT,
+        status: 'complete',
       },
     ];
-    const onFileRemove = jest.fn();
+    const onFileRemove = vi.fn();
     const ref = React.createRef<FileUploadsElement>();
     await renderWrapper(
       React.createElement(FileUploads, { ref, uploads: first, onFileRemove })
@@ -372,7 +374,7 @@ describe.each(modes)('exported wrappers (StrictMode=%s)', (isStrict) => {
     expect(host.uploads).toBe(first);
     const firstItem = host.shadowRoot!.querySelector(
       'cds-aichat-file-upload-item'
-    ) as LitElement & { upload: FileUpload };
+    ) as LitElement & { upload: PendingUpload };
     await settle(firstItem);
     expect(firstItem.upload).toBe(first[0]);
     expect(firstItem.shadowRoot!.textContent).toContain('first.txt');
@@ -400,7 +402,7 @@ describe.each(modes)('exported wrappers (StrictMode=%s)', (isStrict) => {
     expect(onFileRemove.mock.calls[0][0]).toBeInstanceOf(CustomEvent);
     expect(onFileRemove.mock.calls[0][0].detail).toEqual({ fileId: 'second' });
     expect(host.uploads).toBe(second);
-    const empty: FileUpload[] = [];
+    const empty: PendingUpload[] = [];
     await renderWrapper(
       React.createElement(FileUploads, { ref, uploads: empty, onFileRemove })
     );
@@ -425,7 +427,7 @@ describe.each(modes)('exported wrappers (StrictMode=%s)', (isStrict) => {
     };
     const extensions: never[] = [];
     const ref = React.createRef<PromptLineElement>();
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     await renderWrapper(
       React.createElement(PromptLine, {
         ref,
@@ -491,7 +493,7 @@ describe.each(modes)('exported wrappers (StrictMode=%s)', (isStrict) => {
 
   test('exported conversational search keeps controlled state and emits one callback per actual toggle', async () => {
     const ref = React.createRef<ConversationalSearchElement>();
-    const onCitationsToggle = jest.fn();
+    const onCitationsToggle = vi.fn();
     const view = (open: boolean) =>
       React.createElement(
         ConversationalSearchShell,
