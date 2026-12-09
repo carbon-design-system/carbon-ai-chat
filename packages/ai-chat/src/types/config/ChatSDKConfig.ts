@@ -10,7 +10,7 @@
 import type { ChatSDKInstance } from '../instance/ChatSDKInstance';
 import type { PersistedHumanAgentState } from '../state/PersistedHumanAgentState';
 import type { ChatSDKConfigMessaging } from './ChatSDKConfigMessaging';
-import type { ChatSDKErrorData } from './ChatSDKErrorData';
+import type { ErrorData } from './ChatSDKErrorData';
 import type { ChatSDKLifecycleConfig } from './ChatSDKLifecycleConfig';
 import type { ChatSDKPersistedStateConfig } from './ChatSDKPersistedStateConfig';
 import type { ChatSDKServiceDeskConfig } from './ChatSDKServiceDeskConfig';
@@ -31,8 +31,8 @@ import type {
  * A `createChatSDK` function that starts a conversation with no interface arrives with the
  * `@carbon/ai-chat/sdk` entry point in a 2.x minor release.
  *
- * @typeParam I The instance every callback receives. Defaults to {@link ChatSDKInstance};
- * {@link PublicConfig} passes {@link ChatInstance}.
+ * @typeParam I The instance every callback receives. Defaults to the instance of a conversation
+ * with no interface; {@link PublicConfig} passes {@link ChatInstance}.
  * @category SDK
  */
 export interface ChatSDKConfig<I extends ChatSDKInstance = ChatSDKInstance> {
@@ -40,7 +40,7 @@ export interface ChatSDKConfig<I extends ChatSDKInstance = ChatSDKInstance> {
    * Called when a serious error occurs. Unlike an event handler, it can be called before the event
    * bus exists.
    */
-  onError?: (data: ChatSDKErrorData) => void;
+  onError?: (data: ErrorData) => void;
 
   /**
    * Logs detailed messages to the console.
@@ -87,12 +87,12 @@ export interface ChatSDKConfig<I extends ChatSDKInstance = ChatSDKInstance> {
   /**
    * Saves and restores the human agent connection, so a reload can reconnect to a live human agent
    * conversation. Only the connection is saved; the conversation's messages come back through
-   * {@link ChatSDKConfigMessaging.customLoadHistory}.
+   * {@link PublicConfigMessaging.customLoadHistory}.
    */
   humanAgentState?: ChatSDKPersistedStateConfig<PersistedHumanAgentState>;
 
   /**
-   * The limits {@link ChatSDKInstanceMessaging.addFile} checks, and the `onFileUpload` that
+   * The limits {@link ChatInstanceMessaging.addFile} checks, and the `onFileUpload` that
    * transfers each file.
    */
   upload?: ChatSDKUploadConfig;

@@ -38,10 +38,9 @@ import { UploadConfig } from './UploadConfig';
  */
 
 /**
- * Configuration interface for Carbon AI Chat. It extends {@link ChatSDKConfig} with every setting for
- * the interface, and its callbacks receive {@link ChatInstance}. It is not assignable to
- * {@link ChatSDKConfig}, because a callback here may use interface members a conversation with no
- * interface doesn't have. {@link ChatSDKConfig.humanAgentState} is left out, because
+ * Configuration interface for Carbon AI Chat. It has the settings of a conversation with no interface
+ * plus every setting for the interface, and its callbacks receive {@link ChatInstance}, so a callback
+ * here may use interface members. It has no `humanAgentState` setting, because
  * {@link PublicConfig.persistedState} saves the human agent connection with the rest of the session.
  *
  * @category Config
@@ -174,6 +173,9 @@ export interface PublicConfig extends Omit<
    * the browser's `sessionStorage`; set this to boot from your own
    * {@link PersistedStateConfig.initialState} and receive changes via
    * {@link PersistedStateConfig.onStateChange} instead. See {@link PersistedStateConfig}.
+   *
+   * In 2.0.0 the chat has no built-in storage, so this is the only way to keep session state across
+   * a reload.
    */
   persistedState?: PersistedStateConfig;
 

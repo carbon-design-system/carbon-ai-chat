@@ -23,6 +23,10 @@ import {
  * Pass the same namespace value as {@link PublicConfig.namespace} (if any). A namespace longer than 64
  * characters is cut to its first 64, as the chat cuts it.
  *
+ * @deprecated Removed in 2.0.0, which no longer saves session state to `sessionStorage`. Set
+ * {@link PublicConfig.persistedState}, save the value {@link PersistedStateConfig.onStateChange}
+ * gives you, and read your own copy instead.
+ *
  * @category Utilities
  *
  * @example
