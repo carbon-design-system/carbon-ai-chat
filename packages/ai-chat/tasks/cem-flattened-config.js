@@ -153,7 +153,7 @@ function requireMatchingNames(fields, members) {
   }
 }
 
-function configType(member, typeModule, interfaceName = 'PublicConfig') {
+function configType(member, typeModule, interfaceName = 'ChatUIConfig') {
   if (['boolean', 'string', 'number'].includes(member.type.text)) {
     return member.type;
   }
@@ -184,13 +184,13 @@ function addFields(
       type: configType(
         source,
         typeModule,
-        override ? interfaceName : 'PublicConfig'
+        override ? interfaceName : 'ChatUIConfig'
       ),
     };
     if (name === 'config') {
       member.type = {
-        text: 'PublicConfig',
-        references: [{ name: 'PublicConfig', module: typeModule }],
+        text: 'ChatUIConfig',
+        references: [{ name: 'ChatUIConfig', module: typeModule }],
       };
     }
     declaration.members = declaration.members.filter(
@@ -538,12 +538,12 @@ function readSyntheticProperties(ts, node) {
 function omittedKeys(ts, typeArguments) {
   const [target, keys] = typeArguments ?? [];
   if (!target || !keys || !ts.isTypeReferenceNode(target)) {
-    fail('PublicConfig must omit keys from a named config base.');
+    fail('ChatUIConfig must omit keys from a named config base.');
   }
   const omitted = new Set();
   for (const key of ts.isUnionTypeNode(keys) ? keys.types : [keys]) {
     if (!ts.isLiteralTypeNode(key) || !ts.isStringLiteral(key.literal)) {
-      fail('PublicConfig must omit string-literal keys.');
+      fail('ChatUIConfig must omit string-literal keys.');
     }
     omitted.add(key.literal.text);
   }
@@ -557,7 +557,7 @@ function configHeritage(ts, declaration, baseNames) {
   }
   const types = clauses.flatMap((clause) => clause.types);
   if (clauses.length !== 1 || types.length !== 1) {
-    fail('PublicConfig may extend only one config base.');
+    fail('ChatUIConfig may extend only one config base.');
   }
   const [type] = types;
   const { base, omitted } =
@@ -565,7 +565,7 @@ function configHeritage(ts, declaration, baseNames) {
       ? omittedKeys(ts, type.typeArguments)
       : { base: type.expression, omitted: new Set() };
   if (!ts.isIdentifier(base) || !baseNames.includes(base.text)) {
-    fail('PublicConfig inheritance needs explicit analyzer support.');
+    fail('ChatUIConfig inheritance needs explicit analyzer support.');
   }
   return { name: base.text, omitted };
 }
@@ -592,7 +592,7 @@ function inheritedMembers(base, heritage, own) {
   }
   for (const name of heritage.omitted) {
     if (!base.has(name)) {
-      fail(`PublicConfig omits "${name}", which ${heritage.name} lacks.`);
+      fail(`ChatUIConfig omits "${name}", which ${heritage.name} lacks.`);
     }
   }
   const members = new Map(
@@ -703,7 +703,7 @@ export function createFlattenedConfigPlugin({
       if (
         path === resolve(publicConfigPath) &&
         ts.isInterfaceDeclaration(node) &&
-        node.name.text === 'PublicConfig'
+        node.name.text === 'ChatUIConfig'
       ) {
         configHeritageInfo = configHeritage(
           ts,
@@ -737,7 +737,7 @@ export function createFlattenedConfigPlugin({
     packageLinkPhase({ customElementsManifest }) {
       if (!fields || !configMembers || !synthetic || !baseMembers) {
         fail(
-          'include the field table, PublicConfig, and FlattenedConfigElement sources in analyzer globs.'
+          'include the field table, ChatUIConfig, and FlattenedConfigElement sources in analyzer globs.'
         );
       }
       if (configHeritageInfo) {

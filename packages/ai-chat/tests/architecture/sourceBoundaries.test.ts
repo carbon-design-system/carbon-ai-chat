@@ -237,7 +237,7 @@ it('keeps view handles out of conversation services and the SDK', () => {
 // The whole store's type includes the view partition, so only the prebuilt
 // chat may name it. Conversation code sees ConversationState (#1831 O5, O6).
 // The whole config reaches view code too, so conversation code reads
-// ConversationConfig, which the shell's PublicConfig fills (D5).
+// ConversationConfig, which the shell's ChatUIConfig fills (D5).
 it('keeps the view partition and the whole config out of SDK code', () => {
   const conversation = files.filter((file) => file.startsWith('src/sdk/'));
   expect([
@@ -247,7 +247,7 @@ it('keeps the view partition and the whole config out of SDK code', () => {
       new Set([
         'AppConfig',
         'AppState',
-        'PublicConfig',
+        'ChatUIConfig',
         'ViewPartitionState',
         'ViewPersistedState',
       ])

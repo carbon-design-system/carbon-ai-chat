@@ -103,7 +103,7 @@ describe('updateCatastrophicErrorPanel', () => {
     expect(panelText()).not.toContain('**');
   });
 
-  // @covers export.aiChatEntry.PageObjectId
+  // @covers export.aiChatEntry.PageObjectID
   it('shows the dialog inside the catastrophic panel test ID', async () => {
     const instance = await openChat();
     await update(instance, { isOpen: true });

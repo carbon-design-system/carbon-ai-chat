@@ -26,13 +26,13 @@ it('starts from every SDK root', () => {
 
 it('stops at the conversation, without reaching the prebuilt chat', () => {
   for (const name of [
-    'ChatInstance',
-    'ChatInstanceMessaging',
-    'PublicChatState',
-    'PublicConfig',
-    'PublicConfigMessaging',
-    'OnErrorData',
-    'ServiceDeskPublicConfig',
+    'ChatUIInstance',
+    'ChatUIInstanceMessaging',
+    'ChatUIState',
+    'ChatUIConfig',
+    'ChatUIMessagingConfig',
+    'ChatUIErrorData',
+    'ServiceDeskConfig',
     'PersistedStateConfig',
   ]) {
     expect(names.has(name)).toBe(false);

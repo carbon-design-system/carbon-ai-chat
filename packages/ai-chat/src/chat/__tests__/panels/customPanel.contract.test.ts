@@ -335,7 +335,7 @@ describe('customPanelElement', () => {
     expect(isHidden(content)).toBe(true);
   });
 
-  // @covers export.aiChatEntry.PageObjectId
+  // @covers export.aiChatEntry.PageObjectID
   it('shows inside the element with the custom panel test ID while open', async () => {
     const { instance } = await mountOpen();
     const content = writePanelContent(instance);

@@ -49,6 +49,12 @@ enum ButtonItemType (src/types/messaging/Messages.ts)
   SHOW_PANEL = 'show_panel'
   URL = 'url'
 
+enum ErrorType (src/types/config/ErrorConfig.ts)
+  MESSAGE_COMMUNICATION = 'MESSAGE_COMMUNICATION'
+  RENDER = 'RENDER'
+  INTEGRATION_ERROR = 'INTEGRATION_ERROR'
+  HYDRATION = 'HYDRATION'
+
 enum HumanAgentMessageType (src/types/messaging/Messages.ts)
   INLINE_ERROR = 'inline_error'
   FROM_HUMAN_AGENT = 'from_agent'
@@ -127,12 +133,6 @@ enum MessageState (src/types/config/MessagingConfig.ts)
   STREAMING = 'streaming'
   COMPLETE = 'complete'
   ERROR = 'error'
-
-enum OnErrorType (src/types/config/ErrorConfig.ts)
-  MESSAGE_COMMUNICATION = 'MESSAGE_COMMUNICATION'
-  RENDER = 'RENDER'
-  INTEGRATION_ERROR = 'INTEGRATION_ERROR'
-  HYDRATION = 'HYDRATION'
 
 enum OptionItemPreference (src/types/messaging/Messages.ts)
   DROPDOWN = 'dropdown'
@@ -232,50 +232,15 @@ interface ChainOfThoughtStep (src/types/messaging/Messages.ts)
   title?: string
   tool_name?: string
 
-interface ChatInstanceServiceDeskActions (src/types/instance/ChatInstanceServiceDeskActions.ts)
-  endConversation: () => Promise<void>
-  startConversation: (options?: { messageID?: string; payload?: unknown; }) => Promise<void>
-  stopScreenShare: () => Promise<void>
-  updateIsSuspended: (isSuspended: boolean) => Promise<void>
-
-interface ChatSDKConfig (src/types/config/ChatSDKConfig.ts)
-  debug?: boolean
-  humanAgentState?: ChatSDKPersistedStateConfig<PersistedHumanAgentState>
-  isReadonly?: boolean
-  lifecycle?: ChatSDKLifecycleConfig
-  messaging?: ChatSDKConfigMessaging<I>
-  namespace?: string
-  onError?: (data: ErrorData) => void
-  serviceDesk?: ChatSDKServiceDeskConfig
-  serviceDeskFactory?: (parameters: ServiceDeskFactoryParameters<I>) => Promise<ServiceDesk>
-  upload?: ChatSDKUploadConfig
-
-interface ChatSDKConfigMessaging (src/types/config/ChatSDKConfigMessaging.ts)
-  customLoadHistory?: (instance: I) => Promise<HistoryItem[]>
-  customSendMessage?: (request: MessageRequest, requestOptions: CustomSendMessageOptions, instance: I) => Promise<void> | void
-  messageTimeoutSecs?: number
-  skipWelcome?: boolean
-
-interface ChatSDKHandle (src/sdk/handle.ts)
-  destroy: () => void
-  messaging: import(".").ChatSDKInstanceMessaging
-  off: (handlers: import(".").ChatSDKHandlers) => ChatSDKHandle
-  on: (handlers: import(".").ChatSDKHandlers) => ChatSDKHandle
-  once: (handlers: import(".").ChatSDKHandlers) => ChatSDKHandle
-  release: () => void
-  serviceDesk: import("../types/instance/ChatInstanceServiceDeskActions").ChatInstanceServiceDeskActions
-  state: import(".").ChatStateAccess<import(".").ChatState>
-  updateConfig: (next: ChatSDKConfig) => Promise<void>
-
-interface ChatSDKInstance (src/types/instance/ChatSDKInstance.ts)
-  messaging: ChatSDKInstanceMessaging
-  off: (handlers: ChatSDKHandlers) => ChatSDKInstance
-  on: (handlers: ChatSDKHandlers) => ChatSDKInstance
-  once: (handlers: ChatSDKHandlers) => ChatSDKInstance
-  serviceDesk: ChatInstanceServiceDeskActions
+interface ChatInstance (src/types/instance/ChatSDKInstance.ts)
+  messaging: ChatInstanceMessaging
+  off: (handlers: EventBusSubscriptions) => ChatInstance
+  on: (handlers: EventBusSubscriptions) => ChatInstance
+  once: (handlers: EventBusSubscriptions) => ChatInstance
+  serviceDesk: ChatInstanceServiceDesk
   state: ChatStateAccess<import("./ChatSDKState").ChatState>
 
-interface ChatSDKInstanceMessaging (src/types/config/ChatSDKInstanceMessaging.ts)
+interface ChatInstanceMessaging (src/types/config/ChatSDKInstanceMessaging.ts)
   addFile: (file: File) => Promise<{ id: string; }>
   clearConversation: () => Promise<void>
   clearError: () => void
@@ -288,8 +253,34 @@ interface ChatSDKInstanceMessaging (src/types/config/ChatSDKInstanceMessaging.ts
   stop: () => Promise<void>
   upsertMessage: (messageID: string, state: MessageState, updater: UpsertMessageUpdater) => Promise<void>
 
-interface ChatSDKLifecycleConfig (src/types/config/ChatSDKLifecycleConfig.ts)
-  releaseGraceMs?: number
+interface ChatInstanceServiceDesk (src/types/instance/ChatInstanceServiceDeskActions.ts)
+  endConversation: () => Promise<void>
+  startConversation: (options?: { messageID?: string; payload?: unknown; }) => Promise<void>
+  stopScreenShare: () => Promise<void>
+  updateIsSuspended: (isSuspended: boolean) => Promise<void>
+
+interface ChatSDKConfig (src/types/config/ChatSDKConfig.ts)
+  debug?: boolean
+  humanAgentState?: ChatSDKPersistedStateConfig<PersistedHumanAgentState>
+  isReadonly?: boolean
+  lifecycle?: LifecycleConfig
+  messaging?: MessagingConfig<I>
+  namespace?: string
+  onError?: (data: ErrorData) => void
+  serviceDesk?: ChatSDKServiceDeskConfig
+  serviceDeskFactory?: (parameters: ServiceDeskFactoryOptions<I>) => Promise<ServiceDesk>
+  upload?: UploadConfig
+
+interface ChatSDKHandle (src/sdk/handle.ts)
+  destroy: () => void
+  messaging: import(".").ChatInstanceMessaging
+  off: (handlers: import(".").EventBusSubscriptions) => ChatSDKHandle
+  on: (handlers: import(".").EventBusSubscriptions) => ChatSDKHandle
+  once: (handlers: import(".").EventBusSubscriptions) => ChatSDKHandle
+  release: () => void
+  serviceDesk: import("../types/instance/ChatInstanceServiceDeskActions").ChatInstanceServiceDesk
+  state: import(".").ChatStateAccess<import(".").ChatState>
+  updateConfig: (next: ChatSDKConfig) => Promise<void>
 
 interface ChatSDKPersistedStateConfig (src/types/config/ChatSDKPersistedStateConfig.ts)
   initialState?: S
@@ -300,12 +291,6 @@ interface ChatSDKServiceDeskConfig (src/types/config/ChatSDKServiceDeskConfig.ts
   allowReconnect?: boolean
   availabilityTimeoutSeconds?: number
   onScreenShareRequest?: (options: { signal: AbortSignal; }) => Promise<ScreenShareState>
-
-interface ChatSDKUploadConfig (src/types/config/ChatSDKUploadConfig.ts)
-  accept?: string
-  maxFileSizeBytes?: number
-  maxFiles?: number
-  onFileUpload?: (file: File, abortSignal: AbortSignal) => Promise<StructuredData>
 
 interface ChatState (src/types/instance/ChatSDKState.ts)
   activeResponseId: string
@@ -341,7 +326,7 @@ interface ConnectToHumanAgentItemTransferInfo (src/types/messaging/Messages.ts)
 interface ConnectingErrorInfo (src/types/config/ServiceDeskConfig.ts)
   logInfo?: unknown
   messageToUser?: string
-  type: ErrorType.CONNECTING
+  type: ServiceDeskErrorType.CONNECTING
 
 interface ConversationalSearchItem (src/types/messaging/Messages.ts)
   agent_message_type?: HumanAgentMessageType
@@ -368,17 +353,21 @@ interface CustomSendMessageOptions (src/types/config/MessagingConfig.ts)
 interface DisconnectedErrorInfo (src/types/config/ServiceDeskConfig.ts)
   isDisconnected: boolean
   logInfo?: unknown
-  type: ErrorType.DISCONNECTED
+  type: ServiceDeskErrorType.DISCONNECTED
 
 interface EndChatInfo (src/types/config/ServiceDeskConfig.ts)
   endedByHumanAgent: boolean
   preEndChatPayload: TPayloadType
 
 interface ErrorData (src/types/config/ChatSDKErrorData.ts)
-  errorType: OnErrorType
+  errorType: ErrorType
   message: string
   messageID?: string
   otherData?: unknown
+
+interface EventBusSubscription (src/types/instance/EventHandlers.ts)
+  handler: EventBusHandler<BusEvent, I>
+  type: E
 
 interface EventInput (src/types/messaging/Messages.ts)
   event: TEventInputType
@@ -467,6 +456,9 @@ interface ItemStreamingMetadata (src/types/messaging/Messages.ts)
   cancellable?: boolean
   id: string
   stream_stopped?: boolean
+
+interface LifecycleConfig (src/types/config/ChatSDKLifecycleConfig.ts)
+  releaseGraceMs?: number
 
 interface MediaFileAccessibility (src/types/messaging/Messages.ts)
   subtitle_tracks?: Array<MediaSubtitleTrack>
@@ -577,6 +569,12 @@ interface MessageUIStateInternal (src/types/messaging/Messages.ts)
   agent_no_service_desk?: boolean
   from_history?: boolean
 
+interface MessagingConfig (src/types/config/ChatSDKConfigMessaging.ts)
+  customLoadHistory?: (instance: I) => Promise<HistoryItem[]>
+  customSendMessage?: (request: MessageRequest, requestOptions: CustomSendMessageOptions, instance: I) => Promise<void> | void
+  messageTimeoutSecs?: number
+  skipWelcome?: boolean
+
 interface OptionItem (src/types/messaging/Messages.ts)
   agent_message_type?: HumanAgentMessageType
   description?: string
@@ -621,7 +619,7 @@ interface PreviewCardItem (src/types/messaging/Messages.ts)
   title?: string
   user_defined?: TUserDefinedType
   workspace_id: string
-  workspace_options?: WorkspaceCustomPanelConfigOptions
+  workspace_options?: WorkspaceCustomPanelOpenOptions
 
 interface ReasoningStep (src/types/messaging/Messages.ts)
   content?: string | Array<GenericItem<Record<string, unknown>>>
@@ -680,7 +678,7 @@ interface ServiceDeskCallback (src/types/config/ServiceDeskConfig.ts)
   updateCapabilities: (capabilities: Partial<ServiceDeskCapabilities>) => void
   updatePersistedState: (state: DeepPartial<TPersistedStateType>, mergeWithCurrent?: boolean) => void
 
-interface ServiceDeskFactoryParameters (src/types/config/ServiceDeskConfig.ts)
+interface ServiceDeskFactoryOptions (src/types/config/ServiceDeskConfig.ts)
   callback: ServiceDeskCallback<unknown>
   instance: I
   persistedState: unknown
@@ -721,9 +719,11 @@ interface TextItem (src/types/messaging/Messages.ts)
   text?: string
   user_defined?: TUserDefinedType
 
-interface TypeAndHandler (src/types/instance/EventHandlers.ts)
-  handler: EventBusHandler<BusEvent, I>
-  type: E
+interface UploadConfig (src/types/config/ChatSDKUploadConfig.ts)
+  accept?: string
+  maxFileSizeBytes?: number
+  maxFiles?: number
+  onFileUpload?: (file: File, abortSignal: AbortSignal) => Promise<StructuredData>
 
 interface UserDefinedItem (src/types/messaging/Messages.ts)
   agent_message_type?: HumanAgentMessageType
@@ -736,7 +736,7 @@ interface UserDefinedItem (src/types/messaging/Messages.ts)
 interface UserMessageErrorInfo (src/types/config/ServiceDeskConfig.ts)
   logInfo?: unknown
   messageID: string
-  type: ErrorType.USER_MESSAGE
+  type: ServiceDeskErrorType.USER_MESSAGE
 
 interface WithBodyAndFooter (src/types/messaging/Messages.ts)
   body?: Array<GenericItem<Record<string, unknown>>>
@@ -745,7 +745,7 @@ interface WithBodyAndFooter (src/types/messaging/Messages.ts)
 interface WithWidthOptions (src/types/messaging/Messages.ts)
   max_width?: WidthOptions
 
-interface WorkspaceCustomPanelConfigOptions (src/types/instance/apiTypes.ts)
+interface WorkspaceCustomPanelOpenOptions (src/types/instance/apiTypes.ts)
   additionalData?: unknown
   preferredLocation?: "start" | "end"
   title?: string
@@ -757,11 +757,8 @@ type AudioItem (src/types/messaging/Messages.ts)
 type CardItem (src/types/messaging/Messages.ts)
   = BaseGenericItem<TUserDefinedType> & WithBodyAndFooter & WithWidthOptions
 
-type ChatSDKEventType (src/types/instance/ChatSDKInstance.ts)
+type ChatEventType (src/types/instance/ChatSDKInstance.ts)
   = BusEventType.PRE_SEND | BusEventType.SEND | BusEventType.PRE_RECEIVE | BusEventType.RECEIVE | BusEventType.USER_DEFINED_RESPONSE | BusEventType.STOP_STREAMING | BusEventType.HISTORY_BEGIN | BusEventType.HISTORY_END | BusEventType.PRE_RESTART_CONVERSATION | BusEventType.RESTART_CONVERSATION | BusEventType.HUMAN_AGENT_PRE_RECEIVE | BusEventType.HUMAN_AGENT_RECEIVE | BusEventType.HUMAN_AGENT_PRE_SEND | BusEventType.HUMAN_AGENT_SEND | BusEventType.HUMAN_AGENT_PRE_START_CHAT | BusEventType.HUMAN_AGENT_PRE_END_CHAT | BusEventType.HUMAN_AGENT_END_CHAT | BusEventType.HUMAN_AGENT_ARE_ANY_AGENTS_ONLINE
-
-type ChatSDKHandlers (src/types/instance/ChatSDKInstance.ts)
-  = TypeAndHandler<ChatSDKInstance, ChatSDKEventType> | TypeAndHandler<ChatSDKInstance, ChatSDKEventType>[]
 
 type ConversationStatus (src/types/instance/ChatSDKState.ts)
   = 'ready' | 'loading' | 'submitted' | 'streaming' | 'error'
@@ -774,6 +771,9 @@ type DeepPartial (src/types/utilities/DeepPartial.d.ts)
 
 type EventBusHandler (src/types/instance/EventHandlers.ts)
   = (event: T, instance: I) => unknown
+
+type EventBusSubscriptions (src/types/instance/ChatSDKInstance.ts)
+  = EventBusSubscription<ChatInstance, ChatEventType> | EventBusSubscription<ChatInstance, ChatEventType>[]
 
 type GenericItem (src/types/messaging/Messages.ts)
   = TextItem<TUserDefinedType> | OptionItem<TUserDefinedType> | ConnectToHumanAgentItem<TUserDefinedType> | ImageItem<TUserDefinedType> | PauseItem<TUserDefinedType> | UserDefinedItem<TUserDefinedType> | IFrameItem<TUserDefinedType> | VideoItem<TUserDefinedType> | AudioItem<TUserDefinedType> | DateItem<TUserDefinedType> | InlineErrorItem<TUserDefinedType> | CardItem<TUserDefinedType> | CarouselItem<TUserDefinedType> | ButtonItem<TUserDefinedType> | GridItem<TUserDefinedType> | ConversationalSearchItem<TUserDefinedType> | PreviewCardItem<TUserDefinedType> | SystemMessageItem<TUserDefinedType>

@@ -42,7 +42,7 @@ const fields = `
   { name: 'keyboardShortcuts', options: { type: Object } },
   { name: 'onError', options: { attribute: false } }
 `;
-const config = `export interface PublicConfig {
+const config = `export interface ChatUIConfig {
   /** Enables the AI theme. */
   aiEnabled?: boolean;
   assistantAvatarUrl?: string;
@@ -55,7 +55,7 @@ const configBase = `export interface ConfigBase<I = unknown> {
   dropped?: (instance: I) => void;
 }`;
 const base = `
-  import type { PublicConfig } from './config';
+  import type { ChatUIConfig } from './config';
   function buildFlattenedProperties() {
     const properties = {
       config: { attribute: false, type: Object },
@@ -65,11 +65,11 @@ const base = `
   }
   export class FlattenedConfigElement {
     /** Base settings. */
-    config?: PublicConfig;
+    config?: ChatUIConfig;
     aiDisabled?: boolean;
     public inheritedMember?: string;
     private cache?: object;
-    protected resolvedConfig?: PublicConfig;
+    protected resolvedConfig?: ChatUIConfig;
   }
 `;
 
@@ -324,11 +324,11 @@ test('derives property types and the exact special and synthetic attributes', ()
     assert.equal(members.get('aiEnabled').description, 'Enables the AI theme.');
     assert.equal(members.get('assistantAvatarUrl').type.text, 'string');
     assert.deepEqual(members.get('keyboardShortcuts').type, {
-      text: 'PublicConfig["keyboardShortcuts"]',
-      references: [{ name: 'PublicConfig', module: typeModule }],
+      text: 'ChatUIConfig["keyboardShortcuts"]',
+      references: [{ name: 'ChatUIConfig', module: typeModule }],
     });
-    assert.equal(members.get('onError').type.text, 'PublicConfig["onError"]');
-    assert.equal(members.get('config').type.text, 'PublicConfig');
+    assert.equal(members.get('onError').type.text, 'ChatUIConfig["onError"]');
+    assert.equal(members.get('config').type.text, 'ChatUIConfig');
     assert.equal(members.get('aiDisabled').type.text, 'boolean');
     assert.deepEqual(
       declaration.attributes
@@ -503,7 +503,7 @@ test('host interface overrides retain specialized types and table-owned attribut
   const overrides = Object.fromEntries(
     associatedHosts.map(({ attributesInterface }) => [
       attributesInterface.source,
-      `export interface ${attributesInterface.name} extends PublicConfig {
+      `export interface ${attributesInterface.name} extends ChatUIConfig {
       /** Host-specific shortcut support. */
       keyboardShortcuts?: HostShortcuts;
       onError?: HostErrorHandler;
@@ -595,7 +595,7 @@ for (const [label, expression] of [
   });
 }
 
-test('fails when a PublicConfig field is missing from the table', () => {
+test('fails when a ChatUIConfig field is missing from the table', () => {
   assert.throws(
     () =>
       manifest({
@@ -608,7 +608,7 @@ test('fails when a PublicConfig field is missing from the table', () => {
   );
 });
 
-test('fails when the table names a field absent from PublicConfig', () => {
+test('fails when the table names a field absent from ChatUIConfig', () => {
   assert.throws(
     () =>
       manifest({
@@ -631,14 +631,14 @@ test('fails when synthetic property declarations and options disagree', () => {
   );
 });
 
-test('reads fields PublicConfig inherits from a config base, minus omitted keys', () => {
+test('reads fields ChatUIConfig inherits from a config base, minus omitted keys', () => {
   const result = manifest({
     [tablePath]: `export const FLATTENED_PUBLIC_CONFIG_FIELDS = [${fields},
       { name: 'baseOnly', options: { type: String } }
     ] as const satisfies readonly Entry[];`,
     [publicConfigPath]: config.replace(
-      'export interface PublicConfig {',
-      "export interface PublicConfig extends Omit<ConfigBase<Instance>, 'dropped'> {"
+      'export interface ChatUIConfig {',
+      "export interface ChatUIConfig extends Omit<ConfigBase<Instance>, 'dropped'> {"
     ),
   });
   const declaration = result.modules[0].declarations[0];
@@ -656,26 +656,26 @@ test('reads fields PublicConfig inherits from a config base, minus omitted keys'
   );
 });
 
-test('fails when PublicConfig extends a type that is not a config base', () => {
+test('fails when ChatUIConfig extends a type that is not a config base', () => {
   assert.throws(
     () =>
       manifest({
         [publicConfigPath]: config.replace(
-          'export interface PublicConfig {',
-          'export interface PublicConfig extends Other {'
+          'export interface ChatUIConfig {',
+          'export interface ChatUIConfig extends Other {'
         ),
       }),
     /inheritance needs explicit analyzer support/
   );
 });
 
-test('fails when PublicConfig omits a key its config base lacks', () => {
+test('fails when ChatUIConfig omits a key its config base lacks', () => {
   assert.throws(
     () =>
       manifest({
         [publicConfigPath]: config.replace(
-          'export interface PublicConfig {',
-          "export interface PublicConfig extends Omit<ConfigBase, 'absent'> {"
+          'export interface ChatUIConfig {',
+          "export interface ChatUIConfig extends Omit<ConfigBase, 'absent'> {"
         ),
       }),
     /omits "absent"/
@@ -727,7 +727,7 @@ test('reads all current source fields without loading a DOM-dependent host', () 
     )
     .statements.find(
       (node) =>
-        ts.isInterfaceDeclaration(node) && node.name.text === 'PublicConfig'
+        ts.isInterfaceDeclaration(node) && node.name.text === 'ChatUIConfig'
     );
   const sdkConfigInterface = ts
     .createSourceFile(
@@ -747,7 +747,7 @@ test('reads all current source fields without loading a DOM-dependent host', () 
     ...sdkConfigInterface.members,
   ]) {
     if (field.name.text === 'humanAgentState') {
-      // PublicConfig omits it; persistedState saves the connection instead.
+      // ChatUIConfig omits it; persistedState saves the connection instead.
       assert.equal(names.has(field.name.text), false);
     } else {
       assert.ok(names.has(field.name.text), field.name.text);

@@ -87,7 +87,7 @@ const HANDLERS: [string, HandlerType][] = [
 
 // @covers instance.send event.pre:send event.send state.status state.messages
 // @covers config.messaging.customSendMessage config.onError
-// @covers export.aiChatEntry.OnErrorType export.aiChatEntry.MessageErrorState
+// @covers export.aiChatEntry.ErrorType export.aiChatEntry.MessageErrorState
 // @covers response-type.inline_error
 describeShared('a throwing send handler', (makeDriver) => {
   it.each(HANDLERS)(

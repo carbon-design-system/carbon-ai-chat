@@ -456,7 +456,7 @@ describe('the view at load', () => {
   });
 });
 
-// @covers export.aiChatEntry.PageObjectId config.strings state.status
+// @covers export.aiChatEntry.PageObjectID config.strings state.status
 describe('the loading panel', () => {
   contractSetup();
 

@@ -254,7 +254,7 @@ async function driverWithOnError(
   return { chat, errors };
 }
 
-// @covers config.onError export.aiChatEntry.OnErrorType
+// @covers config.onError export.aiChatEntry.ErrorType
 // @covers config.messaging.messageTimeoutSecs config.messaging.customSendMessage
 describeShared('onError for messaging failures', (makeDriver) => {
   // `main` reports a failed or timed-out send without a `messageID`. The
@@ -381,7 +381,7 @@ describeShared('onError for messaging failures', (makeDriver) => {
   });
 });
 
-// @covers config.onError export.aiChatEntry.OnErrorType state.status
+// @covers config.onError export.aiChatEntry.ErrorType state.status
 // @covers event.chat:ready config.openChatByDefault state.messages
 // @covers export.aiChatEntry.MessageErrorState event.pre:send
 describe('a failed welcome request', () => {

@@ -71,14 +71,14 @@ function probe(fixture: string, name: string) {
   return checker.getDeclaredTypeOfSymbol(symbol);
 }
 
-it('keeps PublicConfig unassignable to ChatSDKConfig', () => {
+it('keeps ChatUIConfig unassignable to ChatSDKConfig', () => {
   const config = (name: string) => probe('sdkConfig.fixture.ts', name);
   const publicConfig = config('PublicConfigProbe');
   // Its callbacks may use view members the SDK cannot supply.
   expect(
     checker.isTypeAssignableTo(publicConfig, config('ChatSDKConfigProbe'))
   ).toBe(false);
-  // Only the callback instance type blocks it: bound to ChatInstance, the full config fits.
+  // Only the callback instance type blocks it: bound to ChatUIInstance, the full config fits.
   expect(
     checker.isTypeAssignableTo(
       publicConfig,

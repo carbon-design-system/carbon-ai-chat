@@ -16,7 +16,7 @@
  *
  * MAIN-NOTES M103: some names and values don't follow one style (snake_case
  * `human_agent:*` event values, sentence-case `CancellationReason` values,
- * UPPER_CASE `OnErrorType` values, numeric `ErrorType` and
+ * UPPER_CASE `ErrorType` values, numeric `ServiceDeskErrorType` and
  * `MessageErrorState`). They're pinned as `main` has them.
  *
  * This file mounts no chat, so it doesn't call `contractSetup()`.
@@ -45,8 +45,8 @@ function pinMembers(name: string, expected: Record<string, unknown>): void {
   });
 }
 
-// @covers export.aiChatEntry.PageObjectId
-pinMembers('PageObjectId', {
+// @covers export.aiChatEntry.PageObjectID
+pinMembers('PageObjectID', {
   CHAT_HEADER: 'chat_header',
   HEADER_TITLE: 'header_title',
   HEADER_NAME: 'header_name',
@@ -267,8 +267,8 @@ pinMembers('MinimizeButtonIconType', {
   SIDE_PANEL_DOWN: 'side-panel-down',
 });
 
-// @covers export.aiChatEntry.OnErrorType
-pinMembers('OnErrorType', {
+// @covers export.aiChatEntry.ErrorType
+pinMembers('ErrorType', {
   MESSAGE_COMMUNICATION: 'MESSAGE_COMMUNICATION',
   RENDER: 'RENDER',
   INTEGRATION_ERROR: 'INTEGRATION_ERROR',
@@ -282,8 +282,8 @@ pinMembers('HumanAgentsOnlineStatus', {
   UNKNOWN: 'unknown',
 });
 
-// @covers export.aiChatEntry.ErrorType
-pinMembers('ErrorType', {
+// @covers export.aiChatEntry.ServiceDeskErrorType
+pinMembers('ServiceDeskErrorType', {
   CONNECTING: 1,
   DISCONNECTED: 2,
   USER_MESSAGE: 3,

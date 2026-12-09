@@ -67,7 +67,7 @@ const stopControlShown = () =>
 const sendControlShown = () => byTestId(PageObjectID.INPUT_SEND) !== null;
 
 // @covers instance.messaging.addMessageChunk event.chunk:userDefinedResponse config.onError state.status
-// @covers export.aiChatEntry.OnErrorType
+// @covers export.aiChatEntry.ErrorType
 describeShared('errors during a stream', (makeDriver) => {
   it('rejects addMessageChunk with a chunk handler’s error, without onError, and keeps the item', async () => {
     const onError = vi.fn();
@@ -199,7 +199,7 @@ type ChunkChat = Awaited<ReturnType<typeof openChat>>;
 /** The stop button's name, for chunk cases that check whether it's enabled. */
 const CHUNK_STOP = 'Contract chunk stop';
 
-// @covers instance.messaging.addMessageChunk export.aiChatEntry.PageObjectId
+// @covers instance.messaging.addMessageChunk export.aiChatEntry.PageObjectID
 describe('the stop control during a chunk stream', () => {
   contractSetup();
 

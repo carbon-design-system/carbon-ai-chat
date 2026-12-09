@@ -172,7 +172,7 @@ function renderSpec({ concern, startup, purpose }) {
 ${comment}
  */
 
-import { PageObjectId } from '@carbon/ai-chat/server';
+import { PageObjectID } from '@carbon/ai-chat/server';
 import { expect, openExample, test } from '../../../shared/playwright/helpers';
 
 test.beforeEach(async ({ page }) => {
@@ -180,7 +180,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('mounts with the ${startup} visible', async ({ page }) => {
-  await expect(page.getByTestId(PageObjectId.${startupIds[startup]})).toBeVisible();
+  await expect(page.getByTestId(PageObjectID.${startupIds[startup]})).toBeVisible();
 });
 
 test.fixme('${concern} behavior', async () => {

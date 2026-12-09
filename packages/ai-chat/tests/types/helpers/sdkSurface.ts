@@ -20,12 +20,12 @@ const entry = path.join(packageRoot, 'src/serverEntry.ts');
  */
 export const SDK_ROOTS = [
   'ChatSDKConfig',
-  'ChatSDKConfigMessaging',
+  'MessagingConfig',
   'ErrorData',
-  'ChatSDKEventType',
-  'ChatSDKHandlers',
-  'ChatSDKInstance',
-  'ChatSDKInstanceMessaging',
+  'ChatEventType',
+  'EventBusSubscriptions',
+  'ChatInstance',
+  'ChatInstanceMessaging',
   'ChatSDKPersistedStateConfig',
   'ChatSDKServiceDeskConfig',
   'ChatState',
@@ -80,9 +80,9 @@ function omittedDefaults(
 
 /**
  * Every type an SDK host can reach from {@link SDK_ROOTS}, plus the payloads of the events in
- * `ChatSDKEventType`. The walk follows type references through members, heritage clauses, and type
+ * `ChatEventType`. The walk follows type references through members, heritage clauses, and type
  * arguments. It follows a type-parameter default only where a reference leaves that argument out:
- * `TypeAndHandler<I = ChatInstance>` reaches `ChatInstance` only when a reference omits `I`, which
+ * `EventBusSubscription<I = ChatUIInstance>` reaches `ChatUIInstance` only when a reference omits `I`, which
  * the SDK's references never do, while `EventInput` with no argument reaches its default
  * `EventInputData`. Returns the roots and the reachable declarations that the root entry exports.
  */
@@ -155,7 +155,7 @@ export function sdkSurface() {
       )) {
         visit(fallback, owner);
       }
-      if (owner.name === 'ChatSDKEventType' && symbol) {
+      if (owner.name === 'ChatEventType' && symbol) {
         sdkEvents.add(resolve(checker, symbol));
       }
     } else if (ts.isTypeQueryNode(node)) {

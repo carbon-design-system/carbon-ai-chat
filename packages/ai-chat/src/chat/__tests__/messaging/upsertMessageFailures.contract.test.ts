@@ -205,7 +205,7 @@ function rowlessGrid(id: string): MessageResponse {
 }
 
 // @covers instance.messaging.upsertMessage config.onError export.aiChatEntry.MessageState
-// @covers export.aiChatEntry.OnErrorType
+// @covers export.aiChatEntry.ErrorType
 describeShared('upsertMessage reports an item it cannot draw', (makeDriver) => {
   it.each([MessageState.COMPLETE, MessageState.ERROR])(
     'calls onError once with RENDER and the item for a %s write, and still resolves',

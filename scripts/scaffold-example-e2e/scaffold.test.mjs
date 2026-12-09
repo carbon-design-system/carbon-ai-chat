@@ -96,7 +96,7 @@ function installPlaywright(root) {
   write(
     root,
     'node_modules/@carbon/ai-chat/server.mjs',
-    'export const PageObjectId = { INPUT: "input", LAUNCHER: "launcher", HOME_SCREEN_PANEL: "homescreen" };\n'
+    'export const PageObjectID = { INPUT: "input", LAUNCHER: "launcher", HOME_SCREEN_PANEL: "homescreen" };\n'
   );
 }
 
@@ -434,7 +434,7 @@ test('startup checks observe the selected surface without opening a panel', asyn
     function visit(node) {
       if (
         ts.isPropertyAccessExpression(node) &&
-        node.expression.getText() === 'PageObjectId'
+        node.expression.getText() === 'PageObjectID'
       ) {
         selectedIds.push(node.name.text);
       }
