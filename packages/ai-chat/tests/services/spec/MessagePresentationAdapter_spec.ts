@@ -7,31 +7,19 @@
  *  @license
  */
 
-import { MessagePresentationAdapter } from '../../../src/chat/services/messaging/presentation/MessagePresentationAdapter';
+import { createMessagePresentationAdapter } from '../../../src/chat/services/loadServices';
 import type { ServiceManager } from '../../../src/chat/services/ServiceManager';
-import {
-  hasCustomPromptLine,
-  requestComposerFocus,
-} from '../../../src/chat/utils/customPromptLine';
+import actions from '../../../src/chat/store/actions';
+import { makeConfigStore } from '../../test_helpers';
+
+/** A manager with a real store and no view handles yet. */
+function managerWithStore() {
+  return { store: makeConfigStore({ messaging: {} }) } as ServiceManager;
+}
 
 it('resolves absent and replaced composer handles for each call', () => {
-  const manager = {} as ServiceManager;
-  let homeOpen = true;
-  let responseOpen = false;
-  const closeResponse = jest.fn();
-  const closeHome = jest.fn(() => {
-    homeOpen = false;
-    responseOpen = true;
-  });
-  const adapter = new MessagePresentationAdapter({
-    hasCustomPromptLine: () => hasCustomPromptLine(manager),
-    requestComposerFocus: () => requestComposerFocus(manager),
-    announceSending: () => manager.ariaAnnouncer?.('sending'),
-    isHomeScreenOpen: () => homeOpen,
-    closeHomeScreen: closeHome,
-    isResponsePanelOpen: () => responseOpen,
-    closeResponsePanel: closeResponse,
-  });
+  const manager = managerWithStore();
+  const adapter = createMessagePresentationAdapter(manager);
   expect(adapter.hasCustomPromptLine()).toBe(false);
   expect(() => adapter.requestComposerFocus()).not.toThrow();
   expect(() => adapter.announceSending()).not.toThrow();
@@ -50,26 +38,36 @@ it('resolves absent and replaced composer handles for each call', () => {
   manager.inputComponent = undefined;
   adapter.requestComposerFocus();
   expect(second).toHaveBeenCalledTimes(1);
-  adapter.closeHomeScreenIfOpen();
-  adapter.closeResponsePanelIfOpen();
-  expect(closeResponse).toHaveBeenCalledTimes(1);
-  adapter.closeHomeScreenIfOpen();
-  expect(closeHome).toHaveBeenCalledTimes(1);
-  adapter.closeHomeScreen();
-  expect(closeHome).toHaveBeenCalledTimes(2);
 });
 
-it('uses the current announcer on each call and tolerates its removal', () => {
-  const manager = {} as ServiceManager;
-  const adapter = new MessagePresentationAdapter({
-    hasCustomPromptLine: () => false,
-    requestComposerFocus: () => false,
-    announceSending: () => manager.ariaAnnouncer?.('sending'),
-    isHomeScreenOpen: () => false,
-    closeHomeScreen: jest.fn(),
-    isResponsePanelOpen: () => false,
-    closeResponsePanel: jest.fn(),
-  });
+it('reads the store on each call to close an open home screen and response panel', () => {
+  const manager = managerWithStore();
+  const { store } = manager;
+  const adapter = createMessagePresentationAdapter(manager);
+  const homeOpen = () =>
+    store.getState().persistedToBrowserStorage.homeScreenState.isHomeScreenOpen;
+  const responseOpen = () => store.getState().responsePanelState.isOpen;
+  store.dispatch(actions.setHomeScreenIsOpen(true));
+  store.dispatch(actions.setResponsePanelIsOpen(true));
+  adapter.closeHomeScreenIfOpen();
+  expect(homeOpen()).toBe(false);
+  expect(responseOpen()).toBe(true);
+  adapter.closeResponsePanelIfOpen();
+  expect(responseOpen()).toBe(false);
+  adapter.closeHomeScreenIfOpen();
+  adapter.closeResponsePanelIfOpen();
+  expect(homeOpen()).toBe(false);
+  expect(responseOpen()).toBe(false);
+  store.dispatch(actions.setHomeScreenIsOpen(true));
+  adapter.closeHomeScreen();
+  expect(homeOpen()).toBe(false);
+});
+
+it('announces the sending string to the current announcer and tolerates its removal', () => {
+  const manager = managerWithStore();
+  const adapter = createMessagePresentationAdapter(manager);
+  const sending = manager.store.getState().languagePack.input_sendingMessage;
+  expect(sending).toEqual(expect.any(String));
   expect(() => adapter.announceSending()).not.toThrow();
   const first = jest.fn();
   const replacement = jest.fn();
@@ -80,7 +78,7 @@ it('uses the current announcer on each call and tolerates its removal', () => {
   manager.ariaAnnouncer = undefined;
   expect(() => adapter.announceSending()).not.toThrow();
   expect(first).toHaveBeenCalledTimes(1);
-  expect(first).toHaveBeenCalledWith('sending');
+  expect(first).toHaveBeenCalledWith(sending);
   expect(replacement).toHaveBeenCalledTimes(1);
-  expect(replacement).toHaveBeenCalledWith('sending');
+  expect(replacement).toHaveBeenCalledWith(sending);
 });

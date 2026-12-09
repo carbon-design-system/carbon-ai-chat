@@ -11,7 +11,7 @@ import { makeConfigStore } from '../../test_helpers';
 import actions from '../../../src/chat/store/actions';
 import { PublicStateService } from '../../../src/chat/services/PublicStateService';
 import { MessageCoordinator } from '../../../src/chat/services/messaging/MessageCoordinator';
-import { MessagePresentationAdapter } from '../../../src/chat/services/messaging/presentation/MessagePresentationAdapter';
+import { createMessagePresentationAdapter } from '../../../src/chat/services/loadServices';
 import type { PublicChatState } from '../../../src/types/instance/PublicChatState';
 import type { ServiceManager } from '../../../src/chat/services/ServiceManager';
 import type { MessagePresentationPort } from '../../../src/chat/services/messaging/presentationPort';
@@ -95,6 +95,30 @@ it('blocks an upload that starts during hydration before queue admission', async
   expect(send).not.toHaveBeenCalled();
 });
 
+it('announces the send and closes an open home screen and response panel through the boot adapter', async () => {
+  const { store, hydration, transport, send, sender, manager } = harness(
+    createMessagePresentationAdapter
+  );
+  const announcer = jest.fn();
+  manager.ariaAnnouncer = announcer;
+  store.dispatch(actions.setHomeScreenIsOpen(true));
+  store.dispatch(actions.setResponsePanelIsOpen(true));
+  const result = sender.send('hello', MessageSendSource.MESSAGE_INPUT);
+  const { input_sendingMessage } = store.getState().languagePack;
+  expect(input_sendingMessage).toEqual(expect.any(String));
+  expect(announcer).toHaveBeenCalledTimes(1);
+  expect(announcer).toHaveBeenCalledWith(input_sendingMessage);
+  expect(
+    store.getState().persistedToBrowserStorage.homeScreenState.isHomeScreenOpen
+  ).toBe(false);
+  expect(store.getState().responsePanelState.isOpen).toBe(false);
+  hydration.doResolve();
+  await Promise.resolve();
+  expect(send).toHaveBeenCalledTimes(1);
+  transport.doResolve();
+  await result;
+});
+
 it('captures custom input before hydration and reads panels after earlier writes', async () => {
   let custom = true;
   let homeOpen = false;
@@ -154,23 +178,12 @@ it('publishes the same conversation states with an adapter or without a view', a
   async function run(withAdapter: boolean) {
     const announce = jest.fn();
     const focus = jest.fn(() => false);
-    const makeAdapter = (manager: ServiceManager) =>
-      new MessagePresentationAdapter({
-        hasCustomPromptLine: () => false,
-        announceSending: announce,
-        requestComposerFocus: focus,
-        isHomeScreenOpen: () =>
-          manager.store.getState().persistedToBrowserStorage.homeScreenState
-            .isHomeScreenOpen,
-        closeHomeScreen: () =>
-          manager.store.dispatch(actions.setHomeScreenIsOpen(false)),
-        isResponsePanelOpen: () =>
-          manager.store.getState().responsePanelState.isOpen,
-        closeResponsePanel: () =>
-          manager.store.dispatch(actions.setResponsePanelIsOpen(false)),
-      });
     const { store, hydration, transport, footer, send, manager, sender } =
-      harness(withAdapter ? makeAdapter : undefined);
+      harness(withAdapter ? createMessagePresentationAdapter : undefined);
+    manager.ariaAnnouncer = announce;
+    manager.inputComponent = {
+      requestFocus: focus,
+    } as unknown as ServiceManager['inputComponent'];
     manager.eventBus = {
       hasListeners: () => false,
     } as unknown as ServiceManager['eventBus'];
