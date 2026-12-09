@@ -12,8 +12,8 @@
  * it wants to set; config and the chat's defaults fill the rest.
  */
 
+import type { ChatSDKPersistedStateConfig } from '../../../src/sdk/index';
 import type {
-  ChatSDKPersistedStateConfig,
   PersistableState,
   PersistedHumanAgentState,
   PersistedState,
