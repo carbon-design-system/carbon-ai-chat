@@ -45,7 +45,7 @@ interface CdsAiChatCustomElementAttributes extends Omit<
 > {
   /**
    * Markdown rendering customization. Extends the framework-neutral
-   * `PublicConfig.markdown` with web-component `customRenderers`.
+   * `ChatUIConfig.markdown` with web-component `customRenderers`.
    */
   markdown?: WCMarkdown;
 

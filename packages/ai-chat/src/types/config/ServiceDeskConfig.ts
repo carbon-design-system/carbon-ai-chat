@@ -66,8 +66,9 @@ export interface ServiceDeskConfig {
 
   /**
    * Indicates if Carbon AI Chat should auto-connect to an agent whenever it receives a connect_to_agent response and
-   * agents are available. This essentially mimics the user clicking the "Request agent" button on the card. The
-   * card is still displayed to the user.
+   * agents are available. In the prebuilt chat, this mimics the user clicking the "Request agent" button on the
+   * card, and the card is still displayed to the user. A conversation with no interface starts the agent chat the
+   * same way.
    */
   skipConnectHumanAgentCard?: boolean;
 

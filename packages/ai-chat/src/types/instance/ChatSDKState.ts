@@ -208,13 +208,14 @@ export type HumanAgentState = Readonly<
 >;
 
 /**
- * The state a conversation has with no interface: its messages, how the current turn is going,
- * and the human agent connection. {@link ChatUIState} extends it with the state the prebuilt
- * chat keeps for its views, input, and panels.
+ * The state the prebuilt chat and a conversation with no interface share: the messages, how the
+ * current turn is going, and the human agent connection. {@link ChatUIState} extends it with the
+ * state the prebuilt chat keeps for its views, input, and panels.
  *
  * In the prebuilt chat, read it through {@link ChatUIInstance.state}. A `createChatSDK` function that starts a
  * conversation with no interface arrives with the `@carbon/ai-chat/sdk` entry point in a 2.x minor release.
  *
+ * @category Instance
  * @category SDK
  */
 export interface ChatState {
@@ -305,14 +306,15 @@ export interface ChatState {
 }
 
 /**
- * Reads and observes immutable state snapshots of a conversation. `S` is the state there is to read:
- * a conversation with no interface reads {@link ChatState}, and {@link ChatUIInstance} reads the wider
- * {@link ChatUIState}.
+ * Reads and observes immutable state snapshots of a chat, in the prebuilt chat and in a
+ * conversation with no interface. `S` is the state there is to read: {@link ChatInstance} reads
+ * {@link ChatState}, and {@link ChatUIInstance} reads the wider {@link ChatUIState}.
  *
  * A `createChatSDK` function that starts a conversation with no interface arrives with the
  * `@carbon/ai-chat/sdk` entry point in a 2.x minor release.
  *
  * @typeParam S The state snapshot this reads.
+ * @category Instance
  * @category SDK
  */
 export interface ChatStateAccess<S extends ChatState = ChatState> {

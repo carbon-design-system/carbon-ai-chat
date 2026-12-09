@@ -40,8 +40,9 @@ import { ChatUIUploadConfig } from './UploadConfig';
 /**
  * Configuration interface for Carbon AI Chat. It extends {@link ChatConfig}, the settings it shares
  * with a conversation with no interface, with every setting for the interface. Its callbacks receive
- * {@link ChatUIInstance}, so a callback here may use interface members.
- * {@link ChatUIConfig.persistedState} saves the human agent connection with the rest of the session.
+ * {@link ChatUIInstance}, so a callback here may use interface members. It has no `humanAgentState`
+ * setting, because {@link ChatUIConfig.persistedState} saves the human agent connection with the rest
+ * of the session.
  *
  * @category Config
  */

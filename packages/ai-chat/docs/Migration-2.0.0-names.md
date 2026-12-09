@@ -25,7 +25,7 @@ Four names stay in 2.0.0 for a different, smaller type: `ChatInstance`, `ChatIns
 
 ### What it changes and what it leaves alone
 
-The codemod renames only names that come from an import of `@carbon/ai-chat`, `@carbon/ai-chat/server`, or a deeper path in the package. It renames named and namespace imports with every place your code uses them, `import('@carbon/ai-chat')` type queries, re-exports, and enum members such as `PageObjectId.INPUT`. Where you import a type under another name, it renames only the import. It also renames the JavaScript and TypeScript code blocks in your `.md` and `.mdx` files.
+The codemod renames only names that come from an import of `@carbon/ai-chat`, `@carbon/ai-chat/server`, or a deeper path in the package. It renames named and namespace imports with every place your code uses them, `import('@carbon/ai-chat')` type queries, re-exports, and the enum members you read from a renamed enum. Where you import a type under another name, it renames only the import. It also renames the JavaScript and TypeScript code blocks in your `.md` and `.mdx` files.
 
 It leaves these alone:
 

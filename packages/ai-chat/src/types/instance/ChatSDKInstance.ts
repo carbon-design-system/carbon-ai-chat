@@ -14,9 +14,9 @@ import type { EventBus, EventBusSubscription } from './EventHandlers';
 import type { ChatStateAccess } from './ChatSDKState';
 
 /**
- * The 18 events a conversation fires with no interface, and the only ones its instance's `on`
- * accepts. {@link ChatUIInstance} accepts every {@link BusEventType}, so the interface events stay
- * available to a prebuilt chat.
+ * The 18 conversation events the prebuilt chat and a conversation with no interface share, and the
+ * only ones {@link ChatInstance.on} accepts. {@link ChatUIInstance} accepts every
+ * {@link BusEventType}, so the interface events stay available to a prebuilt chat.
  *
  * {@link BusEventType.CHUNK_USER_DEFINED_RESPONSE} is not here, because it fires only from
  * {@link ChatUIInstanceMessaging.addMessageChunk}. {@link BusEventType.USER_DEFINED_RESPONSE} is here,
@@ -24,6 +24,7 @@ import type { ChatStateAccess } from './ChatSDKState';
  * {@link BusEventType.CHAT_READY} is not here, because a conversation with no interface is ready
  * when it is handed to you.
  *
+ * @category Instance
  * @category SDK
  */
 export type ChatEventType =
@@ -50,10 +51,10 @@ export type ChatEventType =
   | BusEventType.HUMAN_AGENT_ARE_ANY_AGENTS_ONLINE;
 
 /**
- * The handler or handlers passed to `on`, `off`, and `once` on the instance of a conversation with
- * no interface. Each handler registers for one of the conversation events and receives that
- * instance.
+ * The handler or handlers passed to `on`, `off`, and `once` on {@link ChatInstance}. Each handler
+ * registers for one of the conversation events in {@link ChatEventType} and receives the instance.
  *
+ * @category Instance
  * @category SDK
  */
 export type EventBusSubscriptions =
