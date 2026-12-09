@@ -686,8 +686,8 @@ export interface ItemStreamingMetadata {
    * Marks the item as stopped before it finished, for example after the user clicks the stop
    * streaming button. Set it on the last version of the item you send, including its copy in a
    * final response. The chat shows a "Response stopped" line below every item that carries the
-   * flag, so set it on one item per response. Version 2.0.0 removes the line; render your own
-   * indicator from this flag instead.
+   * flag, so set it on one item per response. A stop that comes before any response shows
+   * "Request cancelled" instead, and the chat never shows both. Version 2.0.0 keeps the line.
    */
   stream_stopped?: boolean;
 }
