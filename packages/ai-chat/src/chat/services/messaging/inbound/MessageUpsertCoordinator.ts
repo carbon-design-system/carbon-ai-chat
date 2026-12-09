@@ -11,7 +11,7 @@ import {
   CancellationReason,
   MessageState,
   UpsertMessageUpdater,
-} from '../../types/config/MessagingConfig';
+} from '../../../../types/config/MessagingConfig';
 import {
   GenericItem,
   Message,
@@ -20,30 +20,30 @@ import {
   MessageResponseTypes,
   PauseItem,
   TextItem,
-} from '../../types/messaging/Messages';
+} from '../../../../types/messaging/Messages';
 import {
   BusEventPreReceive,
   BusEventReceive,
   BusEventType,
-} from '../../types/events/eventBusTypes';
-import { LocalMessageItem } from '../../types/messaging/LocalMessageItem';
-import { OnErrorType } from '../../types/config/ErrorConfig';
+} from '../../../../types/events/eventBusTypes';
+import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem';
+import { OnErrorType } from '../../../../types/config/ErrorConfig';
 import isEqual from 'lodash-es/isEqual.js';
 import cloneDeep from 'lodash-es/cloneDeep.js';
-import actions from '../store/actions';
+import actions from '../../../store/actions';
 import {
   captureMessageEvent,
   eventLocalItems,
-} from '../utils/messageEventOwnership';
+} from '../../../utils/messageEventOwnership';
 import type {
   MessageWriteOptions,
   ReceivedLocalItems,
-} from '../store/messageWriteTypes';
+} from '../../../store/messageWriteTypes';
 import {
   createLocalMessageItemsForNestedMessageItems,
   findDrawIssues,
   outputItemToLocalItem,
-} from '../schema/outputItemToLocalItem';
+} from '../../../schema/outputItemToLocalItem';
 import {
   addDefaultsToMessage,
   hasLiveHumanAgentMessage,
@@ -53,11 +53,11 @@ import {
   isItemStillStreaming,
   isRequest,
   streamItemID,
-} from '../utils/messageUtils';
-import { deepFreeze } from '../utils/lang/objectUtils';
-import { consoleError } from '../utils/miscUtils';
-import { hasDisplayableContentForItem } from '../utils/streamingUtils';
-import { ServiceManager } from './ServiceManager';
+} from '../../../utils/messageUtils';
+import { deepFreeze } from '../../../utils/lang/objectUtils';
+import { consoleError } from '../../../utils/miscUtils';
+import { hasDisplayableContentForItem } from '../../../utils/streamingUtils';
+import { ServiceManager } from '../../ServiceManager';
 
 /**
  * Whether an upserted item counts as content for the stream-start announcement. A text
@@ -210,9 +210,7 @@ class MessageUpsertCoordinator {
       // same id closes the stream. Without this, the stop button would stay up with
       // nothing left to take it down.
       if (this.streamingIDs.delete(messageID)) {
-        this.serviceManager.conversationLifecycleService.responseFinished(
-          messageID
-        );
+        this.serviceManager.messageCoordinator.responseFinished(messageID);
         this.serviceManager.messageService.hideStopStreamingButtonIfIdle();
       }
     }
@@ -257,7 +255,7 @@ class MessageUpsertCoordinator {
   endAllStreaming(reason: string = CancellationReason.STOP_STREAMING): boolean {
     const controllers = new Set(this.streamingControllers.values());
     const settledAny = this.streamingIDs.size > 0;
-    const lifecycle = this.serviceManager.conversationLifecycleService;
+    const lifecycle = this.serviceManager.messageCoordinator;
     for (const messageID of this.streamingIDs) {
       const requestID = lifecycle.responseRequestID(messageID);
       if (requestID) {
@@ -277,7 +275,7 @@ class MessageUpsertCoordinator {
 
   endStreamingForRequest(requestID: string, generation?: number) {
     const responseIDs =
-      this.serviceManager.conversationLifecycleService.requestStopped(
+      this.serviceManager.messageCoordinator.requestStopped(
         requestID,
         generation
       ) ?? [];
@@ -297,7 +295,7 @@ class MessageUpsertCoordinator {
   endStreamingMessage(messageID: string, generation?: number) {
     this.streamingIDs.delete(messageID);
     this.streamingControllers.delete(messageID);
-    this.serviceManager.conversationLifecycleService.responseFinished(
+    this.serviceManager.messageCoordinator.responseFinished(
       messageID,
       generation
     );
@@ -324,7 +322,7 @@ class MessageUpsertCoordinator {
     this.chainByID.delete(messageID);
     this.streamingIDs.delete(messageID);
     this.streamingControllers.delete(messageID);
-    this.serviceManager.conversationLifecycleService.responseRemoved(messageID);
+    this.serviceManager.messageCoordinator.responseRemoved(messageID);
     this.pausesRunByID.delete(messageID);
     if (wasStreaming) {
       this.serviceManager.messageService.hideStopStreamingButtonIfIdle();
@@ -350,9 +348,7 @@ class MessageUpsertCoordinator {
     this.chainByID.clear();
     this.stateByID.clear();
     for (const messageID of this.streamingIDs) {
-      this.serviceManager.conversationLifecycleService.responseFinished(
-        messageID
-      );
+      this.serviceManager.messageCoordinator.responseFinished(messageID);
     }
     this.streamingIDs.clear();
     this.streamingControllers.clear();
@@ -502,14 +498,10 @@ class MessageUpsertCoordinator {
     }
     const ownerRequestID =
       result.request_id ??
-      this.serviceManager.conversationLifecycleService.responseRequestID(
-        messageID
-      ) ??
+      this.serviceManager.messageCoordinator.responseRequestID(messageID) ??
       requestID;
     const isStopped =
-      this.serviceManager.conversationLifecycleService.isRequestStopped(
-        ownerRequestID
-      );
+      this.serviceManager.messageCoordinator.isRequestStopped(ownerRequestID);
     const refsBefore = this.snapshotLocalItemRefs(messageID);
     const previousMessage = this.serviceManager.store.getState()
       .allMessagesByID[messageID] as MessageResponse | undefined;
@@ -522,9 +514,10 @@ class MessageUpsertCoordinator {
             (id) =>
               previousState.allMessageItemsByID[id]?.fullMessageID === messageID
           );
+    const ownedResult = cloneDeep(result);
     this.serviceManager.store.dispatch(
       actions.upsertMessage(
-        cloneDeep(result),
+        ownedResult,
         nextState === MessageState.STREAMING && !isStopped,
         holdFromIndex,
         options
@@ -653,10 +646,9 @@ class MessageUpsertCoordinator {
     // This updater is the chat's immutable chunk merge, not a host callback.
     const result = await updater(this.getStoredResponse(messageID));
     if (!this.isStale(stamp, result.request_id)) {
-      const isStopped =
-        this.serviceManager.conversationLifecycleService.isRequestStopped(
-          options.chunk?.requestID
-        );
+      const isStopped = this.serviceManager.messageCoordinator.isRequestStopped(
+        options.chunk?.requestID
+      );
       this.serviceManager.store.dispatch(
         actions.upsertMessage(result, true, undefined, {
           ...options,
@@ -957,8 +949,9 @@ class MessageUpsertCoordinator {
       const previousHoldFromIndex = pauseIndex;
       pauseIndex = this.findPauseToRun(messageID, result);
       const refsBefore = this.snapshotLocalItemRefs(messageID);
+      const ownedResult = cloneDeep(result);
       store.dispatch(
-        actions.upsertMessage(cloneDeep(result), isStreaming, pauseIndex, {
+        actions.upsertMessage(ownedResult, isStreaming, pauseIndex, {
           pauseReveal: { originalLocalIDs, previousHoldFromIndex },
         })
       );
@@ -1076,7 +1069,7 @@ class MessageUpsertCoordinator {
     holdFromIndex: number,
     requestID?: string
   ) {
-    const lifecycle = this.serviceManager.conversationLifecycleService;
+    const lifecycle = this.serviceManager.messageCoordinator;
     if (
       nextState === MessageState.STREAMING &&
       lifecycle.isRequestStopped(requestID)
