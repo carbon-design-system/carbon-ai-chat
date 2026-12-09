@@ -6,6 +6,7 @@ It is a **router**: find your package and your task below, then read the linked 
 
 A few things hold everywhere, regardless of what you touch:
 
+- **`next` is the branch for the chat's next major version; `main` is the current release line.** When you find a bug on `next`, ask the user before you look for it on `main`. If `main` has it too, decide with the user whether to fix it there as well.
 - **Tests and workspace deps read built output** (`dist/es/`, `es/`), not TS sources. A fresh checkout or worktree needs `npm install && npm run aiChat:build`. Before a test that reads built output, show the build is current; existing output or an earlier exit 0 is not proof → [build preflight](references/commands.md#build-preflight). Guidance-only edits need no build.
 - **Ask before you start a build or watcher the user didn't request.** Most developers keep `npm run aiChat:start` running, and a parallel build races it.
 - **Read [worktrees.md](references/worktrees.md) before you create, enter, move, or remove a worktree.** Create worktrees with git in `../<repo>.worktrees/<slug>`, never in `/tmp`, a scratchpad, or inside the checkout. Claude Code's own worktrees (`--worktree`, `EnterWorktree`, `isolation: "worktree"`) land inside the checkout, so this repo doesn't use them.

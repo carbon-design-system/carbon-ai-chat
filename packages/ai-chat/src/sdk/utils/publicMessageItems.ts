@@ -9,7 +9,7 @@
 
 import isEqual from 'lodash-es/isEqual.js';
 
-import type { ChatSDKMessageItem } from '../../types/instance/ChatSDKState';
+import type { MessageItem } from '../../types/instance/ChatSDKState';
 import {
   type LocalMessageItem,
   MessageErrorState,
@@ -42,8 +42,8 @@ import {
 } from './messageChanges';
 import { type MessageProjectionObserver, publicItemOf } from './publicMessages';
 
-type Kind = ChatSDKMessageItem['kind'];
-type Status = ChatSDKMessageItem['status'];
+type Kind = MessageItem['kind'];
+type Status = MessageItem['status'];
 
 /**
  * What one entry is built from. Everything but `local` is a value the entry shows, so
@@ -56,7 +56,7 @@ interface ItemPlan {
   parentID: string | undefined;
   local: LocalMessageItem;
   status: Status;
-  origin: ChatSDKMessageItem['origin'];
+  origin: MessageItem['origin'];
   isConnectToAgent: boolean;
   onlineStatus: HumanAgentsOnlineStatus | null | undefined;
   noServiceDesk: boolean | undefined;
@@ -317,7 +317,7 @@ interface PlanGroup {
   localID: string;
   plans: readonly ItemPlan[];
   values: readonly (readonly unknown[])[];
-  entries?: readonly Readonly<ChatSDKMessageItem>[];
+  entries?: readonly Readonly<MessageItem>[];
 }
 
 /** Plans one top-level local item of a message, with `locals`, the message's top-level local items. */
@@ -509,7 +509,7 @@ function drawnItem(plan: ItemPlan): GenericItem {
   return item;
 }
 
-function buildEntry(plan: ItemPlan): Readonly<ChatSDKMessageItem> {
+function buildEntry(plan: ItemPlan): Readonly<MessageItem> {
   return Object.freeze({
     id: plan.id,
     messageID: plan.messageID,
@@ -678,15 +678,15 @@ export class MessageItemsPlanner {
 export class PublicMessageItemsProjection {
   private entries = new Map<
     string,
-    { values: readonly unknown[]; entry: Readonly<ChatSDKMessageItem> }
+    { values: readonly unknown[]; entry: Readonly<MessageItem> }
   >();
 
-  private array: readonly Readonly<ChatSDKMessageItem>[] = Object.freeze([]);
+  private array: readonly Readonly<MessageItem>[] = Object.freeze([]);
 
   /** The plan `array` was projected from, when it came from a planner. */
   private plan: MessageItemsPlan | undefined;
 
-  project(plans: readonly ItemPlan[]): readonly Readonly<ChatSDKMessageItem>[] {
+  project(plans: readonly ItemPlan[]): readonly Readonly<MessageItem>[] {
     this.plan = undefined;
     return this.keepOrReplace(this.projectAll(plans, plans.map(planValues)));
   }
@@ -695,7 +695,7 @@ export class PublicMessageItemsProjection {
    * Projects a planner's plan. When it replaced only some groups of the plan projected last, only
    * those groups' entries are checked, and the array is a new list of the same entries otherwise.
    */
-  projectPlan(plan: MessageItemsPlan): readonly Readonly<ChatSDKMessageItem>[] {
+  projectPlan(plan: MessageItemsPlan): readonly Readonly<MessageItem>[] {
     if (plan === this.plan) {
       return this.array;
     }
@@ -766,7 +766,7 @@ export class PublicMessageItemsProjection {
     });
   }
 
-  private keepOrReplace(next: readonly Readonly<ChatSDKMessageItem>[]) {
+  private keepOrReplace(next: readonly Readonly<MessageItem>[]) {
     if (
       this.array.length !== next.length ||
       next.some((entry, index) => entry !== this.array[index])
