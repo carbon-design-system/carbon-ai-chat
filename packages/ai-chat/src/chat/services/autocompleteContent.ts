@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { placeHosts } from '../utils/placeHosts.js';
+import { lightDomPlacement, type HostPlacement } from '../utils/placeHosts.js';
 
 interface AutocompleteContentCallbacks {
   onReady(list: HTMLElement): void;
@@ -40,6 +40,20 @@ interface AutocompleteContentSnapshot {
 }
 
 const EMPTY: AutocompleteContentSnapshot = Object.freeze({ request: null });
+
+/**
+ * Whether `node` shows through `slot`, directly or by way of the slots that
+ * forward it from an outer chat element.
+ */
+function projectsInto(node: Element, slot: HTMLSlotElement): boolean {
+  for (let current = node.assignedSlot; current;) {
+    if (current === slot) {
+      return true;
+    }
+    current = current.assignedSlot;
+  }
+  return false;
+}
 let nextSlot = 0;
 
 /** One chat's custom-list DOM lifetime, separate from suggestion resolution. */
@@ -57,7 +71,16 @@ class AutocompleteContent {
   private elementPlaced = false;
   private elementObserver?: MutationObserver;
 
-  constructor(private readonly chatWrapper: HTMLElement | undefined) {}
+  /**
+   * `chatWrapper` is the chat element whose shadow root holds the input. A
+   * React list's host goes where `placement` puts it, by default
+   * `chatWrapper`'s own light DOM.
+   */
+  constructor(
+    private readonly chatWrapper: HTMLElement | undefined,
+    private readonly placement: HostPlacement | undefined = chatWrapper &&
+      lightDomPlacement(chatWrapper)
+  ) {}
 
   getSnapshot = (): AutocompleteContentSnapshot => this.snapshot;
 
@@ -186,8 +209,8 @@ class AutocompleteContent {
       if (this.slot.parentElement !== request.anchor) {
         request.anchor.appendChild(this.slot);
       }
-      if (this.host.parentElement !== this.chatWrapper) {
-        placeHosts(this.chatWrapper, [this.host]);
+      if (this.host.parentElement !== this.placement.element) {
+        this.placement.place([this.host]);
       }
     } else {
       // A consumer that adopted the borrowed element keeps it until this list
@@ -237,9 +260,9 @@ class AutocompleteContent {
       ? request.target.isConnected &&
           request.target.parentElement === request.anchor
       : request.target.isConnected &&
-          request.target.parentElement === this.chatWrapper &&
+          request.target.parentElement === this.placement.element &&
           this.slot?.parentElement === request.anchor &&
-          request.target.assignedSlot === this.slot;
+          projectsInto(request.target, this.slot);
   }
 
   isReady(request: AutocompleteContentRecord): boolean {

@@ -18,7 +18,7 @@ import {
   type InputNodeSlotEntry,
 } from '../utils/inputNodeSlots.js';
 import { LightDomHosts, type LightDomEntry } from './lightDomHosts.js';
-import { placeHosts } from '../utils/placeHosts.js';
+import { lightDomPlacement, type HostPlacement } from '../utils/placeHosts.js';
 import type { AppState } from '../../types/state/AppState.js';
 import {
   EMPTY_SLOT_RECORDS,
@@ -136,9 +136,9 @@ function isTokenNode(entry: InputNodeSlotEntry): boolean {
  *
  * A host's identity is separate from its attachment. `hostFor` creates one
  * detached host per slot and keeps it, so a view can ask for it while it
- * renders. The service attaches it to the chat element only while the chat is
- * connected, its kind has a render callback, the view reported content, and
- * the record still exists.
+ * renders. The service attaches it through the placement only while the chat
+ * is connected, its kind has a render callback, the view reported content,
+ * and the record still exists.
  *
  * Panel targets stay inside the chat's shadow root. The native panel region
  * places them, then the existing React tree commits their content. Revision
@@ -173,15 +173,25 @@ class ExtensionHosts {
    * request-footer event, so a callback set after boot still collects
    * footers. That event fires for every user message, so a chat without the
    * callback keeps none.
+   *
+   * `chatWrapper` is the chat element whose shadow root holds the app: panel
+   * targets and inline input nodes stay with it. Hosts go where `placement`
+   * puts them, by default `chatWrapper`'s own light DOM.
    */
   constructor(
     private readonly slots: SlotSource,
     private readonly chatWrapper: HTMLElement | undefined,
     private readonly store: MessagesStore,
-    private readonly isRequestFooterEnabled: () => boolean
+    private readonly isRequestFooterEnabled: () => boolean,
+    private readonly placement: HostPlacement | undefined = chatWrapper &&
+      lightDomPlacement(chatWrapper)
   ) {
-    this.lightDom = new LightDomHosts(chatWrapper, this.onLightDomChange);
-    this.autocompleteContent = new AutocompleteContent(chatWrapper);
+    this.lightDom = new LightDomHosts(
+      chatWrapper,
+      this.onLightDomChange,
+      placement
+    );
+    this.autocompleteContent = new AutocompleteContent(chatWrapper, placement);
   }
 
   getSnapshot = (): ExtensionHostsSnapshot => this.snapshot;
@@ -542,7 +552,7 @@ class ExtensionHosts {
         });
       } else {
         element.setAttribute('slot', key);
-        mountHost(chatWrapper, element, key, host.isToken);
+        mountHost(chatWrapper, element, key, host.isToken, this.placement);
         host.release = () => unmountHost(chatWrapper, element, key);
       }
     } else if (!shouldAttach && host.release) {
@@ -557,9 +567,9 @@ class ExtensionHosts {
       this.renderers.has(kind) &&
       host.hasContent &&
       slot in this.snapshot[kind];
-    if (shouldAttach && this.chatWrapper) {
-      if (host.element.parentNode !== this.chatWrapper) {
-        placeHosts(this.chatWrapper, [host.element]);
+    if (shouldAttach && this.placement) {
+      if (host.element.parentNode !== this.placement.element) {
+        this.placement.place([host.element]);
       }
     } else {
       this.detach(host);
@@ -572,9 +582,7 @@ class ExtensionHosts {
 
   // A host element someone moved out of the chat element stays where it is.
   private detachElement(element: HTMLElement): void {
-    if (this.chatWrapper && element.parentNode === this.chatWrapper) {
-      element.remove();
-    }
+    this.placement?.release(element);
   }
 
   private notify(): void {

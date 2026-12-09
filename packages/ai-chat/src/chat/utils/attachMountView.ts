@@ -18,6 +18,7 @@ import { ExtensionHosts } from '../services/extensionHosts.js';
 import { ThemeWatcherService } from '../services/ThemeWatcherService.js';
 import { chatStore } from '../services/attachChatView.js';
 import { getWindowSize } from './windowSize.js';
+import type { HostPlacement } from './placeHosts.js';
 
 let bootContainerRulesInstalled = false;
 
@@ -43,8 +44,13 @@ function ensureBootContainerStyleRules(): void {
 
 interface MountViewOptions {
   serviceManager: ServiceManager;
-  /** The chat element: extension content goes in its light DOM. */
+  /** The chat element whose shadow root holds the app. */
   chatElement: HTMLElement;
+  /**
+   * Where extension content goes. Without it, content goes in
+   * `chatElement`'s light DOM.
+   */
+  placement?: HostPlacement;
   /** The element React renders into, inside the chat element's shadow root. */
   renderTarget: HTMLElement;
   /** The host's element, when the chat renders into one rather than floating. */
@@ -76,6 +82,7 @@ interface MountView {
 function attachMountView({
   serviceManager,
   chatElement,
+  placement,
   renderTarget,
   customHostElement,
   isRequestFooterEnabled,
@@ -116,7 +123,8 @@ function attachMountView({
       slotSource(serviceManager),
       chatElement,
       serviceManager.store,
-      isRequestFooterEnabled
+      isRequestFooterEnabled,
+      placement
     );
     hosts.connect();
     undo.unshift(() => hosts.disconnect());

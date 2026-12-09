@@ -13,7 +13,7 @@ import {
 } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/tiptap/render-in-light-dom.js';
 import type { ReactNode } from 'react';
 
-import { placeHosts } from '../utils/placeHosts.js';
+import { lightDomPlacement, type HostPlacement } from '../utils/placeHosts.js';
 
 /** One editor token or node view rendered through `renderInLightDom`. */
 interface LightDomEntry {
@@ -29,9 +29,10 @@ interface LightDomEntry {
 let lightDomSlotCounter = 0;
 
 /**
- * Places editor content in the container's light DOM for one chat element. It
- * answers the editor's portal requests, and drops entries whose `<slot>` left
- * the editor. `ExtensionHosts` connects it and publishes its entries.
+ * Places editor content in light DOM for one chat element. It answers the
+ * editor's portal requests from `chatWrapper`, puts each host where
+ * `placement` says, and drops entries whose `<slot>` left the editor.
+ * `ExtensionHosts` connects it and publishes its entries.
  */
 class LightDomHosts {
   entries: readonly LightDomEntry[] = [];
@@ -40,7 +41,9 @@ class LightDomHosts {
 
   constructor(
     private readonly chatWrapper: HTMLElement | undefined,
-    private readonly onChange: () => void
+    private readonly onChange: () => void,
+    private readonly placement: HostPlacement | undefined = chatWrapper &&
+      lightDomPlacement(chatWrapper)
   ) {}
 
   /**
@@ -54,12 +57,11 @@ class LightDomHosts {
     this.connected = true;
     this.chatWrapper?.addEventListener(LIGHT_DOM_PORTAL_EVENT, this.onPortal);
     this.prune();
-    if (this.chatWrapper) {
-      placeHosts(
-        this.chatWrapper,
+    if (this.placement) {
+      this.placement.place(
         this.entries
           .map((entry) => entry.hostElement)
-          .filter((element) => element.parentNode !== this.chatWrapper)
+          .filter((element) => element.parentNode !== this.placement.element)
       );
     }
     this.syncObserver();
@@ -80,9 +82,9 @@ class LightDomHosts {
   }
 
   /**
-   * Answers the editor's request to place content in the container's light DOM: a
-   * `<slot>` goes into the editor's container, and a host with the matching
-   * slot name goes into the chat element.
+   * Answers the editor's request to place content in light DOM: a `<slot>`
+   * goes into the editor's container, and a host with the matching slot name
+   * goes where the placement puts it.
    */
   private onPortal = (event: Event) => {
     const { container, fallback, reactNode, htmlElement, hostTag } = (
@@ -101,7 +103,7 @@ class LightDomHosts {
 
     const hostElement = document.createElement(hostTag ?? 'span');
     hostElement.setAttribute('slot', key);
-    placeHosts(this.chatWrapper, [hostElement]);
+    this.placement.place([hostElement]);
     if (htmlElement) {
       hostElement.appendChild(htmlElement);
     }
@@ -152,9 +154,7 @@ class LightDomHosts {
   }
 
   private detach(element: HTMLElement): void {
-    if (this.chatWrapper && element.parentNode === this.chatWrapper) {
-      element.remove();
-    }
+    this.placement?.release(element);
   }
 }
 

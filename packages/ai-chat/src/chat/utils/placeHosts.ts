@@ -28,3 +28,30 @@ export function placeHosts(wrapper: HTMLElement, hosts: HTMLElement[]): void {
     wrapper.insertBefore(host, before);
   });
 }
+
+/**
+ * Where the chat puts the content it renders for a host: one element's light
+ * DOM. The chat element whose shadow root holds the app is a separate owner;
+ * an outer element can place for it.
+ */
+export interface HostPlacement {
+  /** The element whose light DOM holds the hosts. */
+  readonly element: HTMLElement;
+  /** Puts `hosts` in `element`'s light DOM, as {@link placeHosts} orders them. */
+  place(hosts: HTMLElement[]): void;
+  /** Takes `host` out of `element`. A host someone moved elsewhere stays. */
+  release(host: HTMLElement): void;
+}
+
+/** Places hosts straight into `element`'s light DOM. */
+export function lightDomPlacement(element: HTMLElement): HostPlacement {
+  return {
+    element,
+    place: (hosts) => placeHosts(element, hosts),
+    release: (host) => {
+      if (host.parentNode === element) {
+        host.remove();
+      }
+    },
+  };
+}

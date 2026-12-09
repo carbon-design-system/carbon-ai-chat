@@ -58,7 +58,10 @@ import { preloadBuildCarbonExtensions } from '../../chat/components/input/buildE
 import { consoleError } from '../../sdk/utils/miscUtils.js';
 
 import { inputNodeIdentity } from '../../chat/utils/inputNodeSlots.js';
-import { placeHosts } from '../../chat/utils/placeHosts.js';
+import {
+  lightDomPlacement,
+  type HostPlacement,
+} from '../../chat/utils/placeHosts.js';
 
 import {
   BusEventType,
@@ -192,6 +195,22 @@ class ChatContainer extends FlattenedConfigElement {
 
   /** @internal */
   hostRendersCustomRequestFooter = false;
+
+  /**
+   * Where the chat puts the content it renders for the host: render-callback
+   * output, writeable elements, and editor content. An outer chat element
+   * sets it so that content lands in the outer element's light DOM. Without
+   * it, content goes in this element's own light DOM. Set it before the
+   * element connects.
+   *
+   * @internal
+   */
+  hostPlacement?: HostPlacement;
+
+  /** The placement the current mount uses. */
+  private placement(): HostPlacement {
+    return this.hostPlacement ?? lightDomPlacement(this);
+  }
 
   /**
    * Called once per mount, after the {@link ChatInstance} is ready and before the chat renders.
@@ -355,7 +374,7 @@ class ChatContainer extends FlattenedConfigElement {
     ownsOffer: (event) => isChatContentOffer(event, this),
     shouldDefer: (event) =>
       !isChatContentOffer(event, this) || this.hasOuterChatHandler(event),
-    placeHost: (host) => placeHosts(this, [host]),
+    placeHost: (host) => this.placement().place([host]),
   });
 
   connectedCallback() {
@@ -451,10 +470,11 @@ class ChatContainer extends FlattenedConfigElement {
     this._instance?.off(this._mountHandlers);
     this._mountHandlers = [];
 
+    const placement = this.placement();
     Object.values(this._instance?.writeableElements ?? {}).forEach(
       (element) => {
-        if (element?.parentNode === this) {
-          element.remove();
+        if (element) {
+          placement.release(element);
         }
       }
     );
@@ -511,7 +531,7 @@ class ChatContainer extends FlattenedConfigElement {
         unattached.push(element);
       }
     });
-    placeHosts(this, unattached);
+    this.placement().place(unattached);
   }
 
   /**
@@ -631,6 +651,7 @@ class ChatContainer extends FlattenedConfigElement {
       state.view = attachMountView({
         serviceManager,
         chatElement: this,
+        placement: this.placement(),
         renderTarget: this.renderTarget,
         customHostElement: this.element,
         isRequestFooterEnabled: () =>
