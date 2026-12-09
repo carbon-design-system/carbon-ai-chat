@@ -19,7 +19,8 @@ import {
 /**
  * The theme tokens a table row and its links read, as `@carbon/themes`
  * defines them for White and Gray 90 at layer one. `@carbon/themes` can't be
- * imported here, because it loads a CommonJS dependency.
+ * imported here, because it loads a CommonJS dependency. Copied from
+ * `@carbon/themes` 11.84.0; check them again when that version changes.
  */
 const themes: Record<string, Record<string, string>> = {
   white: {
