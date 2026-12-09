@@ -11,76 +11,10 @@ import { html, fixture, expect, waitUntil } from '@open-wc/testing';
 import { resetMouse, sendMouse } from '@web/test-runner-commands';
 import '@carbon/ai-chat-components/es/components/table/index.js';
 import type CDSAIChatTable from '@carbon/ai-chat-components/es/components/table/src/table.js';
-
-/**
- * axe misreads the backgrounds of Carbon's shadow-DOM table rows, so these
- * tests compute contrast from computed styles. The cell background is
- * composited up the flat tree, the way the browser paints it.
- */
-
-type RGBA = { r: number; g: number; b: number; a: number };
-
-function parseColor(value: string): RGBA {
-  const [r, g, b, a = 1] = value.match(/[\d.]+/g)!.map(Number);
-  return { r, g, b, a };
-}
-
-function blend(top: RGBA, bottom: RGBA): RGBA {
-  const mix = (front: number, back: number) =>
-    front * top.a + back * (1 - top.a);
-  return {
-    r: mix(top.r, bottom.r),
-    g: mix(top.g, bottom.g),
-    b: mix(top.b, bottom.b),
-    a: 1,
-  };
-}
-
-function luminance({ r, g, b }: RGBA) {
-  const [lr, lg, lb] = [r, g, b].map((channel) => {
-    const value = channel / 255;
-    return value <= 0.03928
-      ? value / 12.92
-      : Math.pow((value + 0.055) / 1.055, 2.4);
-  });
-  return 0.2126 * lr + 0.7152 * lg + 0.0722 * lb;
-}
-
-function flatParent(node: Element): Element | null {
-  return (
-    node.assignedSlot ??
-    node.parentElement ??
-    ((node.getRootNode() as ShadowRoot).host || null)
-  );
-}
-
-function paintedBackground(node: Element): RGBA {
-  const layers: RGBA[] = [];
-  for (let current: Element | null = node; current;) {
-    const color = parseColor(getComputedStyle(current).backgroundColor);
-    if (color.a > 0) {
-      layers.push(color);
-      if (color.a === 1) {
-        break;
-      }
-    }
-    current = flatParent(current);
-  }
-  return layers
-    .reverse()
-    .reduce(
-      (bottom, top) => blend(top, bottom),
-      parseColor('rgb(255,255,255)')
-    );
-}
-
-function linkContrast(link: HTMLAnchorElement) {
-  const text = luminance(parseColor(getComputedStyle(link).color));
-  const background = luminance(paintedBackground(link));
-  const ratio =
-    (Math.max(text, background) + 0.05) / (Math.min(text, background) + 0.05);
-  return Math.round(ratio * 100) / 100;
-}
+import {
+  paintedBackground,
+  textContrast,
+} from '../../../globals/utils/__tests__/color-contrast.js';
 
 /**
  * The theme tokens a table row and its links read, as `@carbon/themes`
@@ -160,7 +94,7 @@ describe('aichat table link contrast', function () {
         'cds-table-row[even] a'
       )!;
 
-      expect(linkContrast(link)).to.be.at.least(4.5);
+      expect(textContrast(link)).to.be.at.least(4.5);
     });
 
     it(`keeps links at 4.5:1 on a hovered row in ${themeName}`, async () => {
@@ -186,7 +120,7 @@ describe('aichat table link contrast', function () {
       // Let the background transition settle.
       await new Promise((resolve) => setTimeout(resolve, 300));
 
-      expect(linkContrast(link)).to.be.at.least(4.5);
+      expect(textContrast(link)).to.be.at.least(4.5);
     });
   });
 });
