@@ -7,7 +7,7 @@
  *  @license
  */
 
-import type { AppState } from '../../types/state/AppState';
+import type { AppState } from '../../types/state/AppState.js';
 
 export function selectShouldSanitizeHTML(state: AppState): boolean {
   return Boolean(state.config.public.shouldSanitizeHTML);

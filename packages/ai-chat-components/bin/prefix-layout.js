@@ -112,19 +112,14 @@ async function layerAt(packageRoot, output, override) {
     await fs.readFile(path.join(packageRoot, 'package.json'), 'utf8')
   );
   const name = metadata.name.slice('@carbon/'.length);
-  const esm = path.join(packageRoot, metadata.name === APP ? 'dist/es' : 'es');
+  const esm = path.join(packageRoot, 'es');
   const source = override ?? esm;
   const destination = path.join(output, name);
   const roots = [{ source: esm, destination }];
   if (override && override !== esm) {
     roots.push({ source: override, destination });
   }
-  const types =
-    metadata.name === APP ? path.join(packageRoot, 'dist/types') : undefined;
-  if (types && (await exists(types))) {
-    roots.push({ source: types, destination });
-  }
-  return { name, packageRoot, metadata, source, destination, roots, types };
+  return { name, packageRoot, metadata, source, destination, roots };
 }
 
 async function childRoot(parent, name) {
@@ -297,12 +292,6 @@ export async function copyLayer(layer) {
     recursive: true,
     dereference: true,
   });
-  if (layer.types && (await exists(layer.types))) {
-    await fs.cp(layer.types, layer.destination, {
-      recursive: true,
-      dereference: true,
-    });
-  }
   const license = path.join(layer.packageRoot, 'LICENSE');
   if (await exists(license)) {
     await fs.copyFile(license, path.join(layer.destination, 'LICENSE'));

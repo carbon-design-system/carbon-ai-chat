@@ -20,12 +20,12 @@
 import { LitElement } from 'lit';
 import type { PropertyDeclaration, PropertyDeclarations } from 'lit';
 
-import { PublicConfig } from '../../types/config/PublicConfig';
-import { consoleWarn } from '../../chat/utils/miscUtils';
+import { PublicConfig } from '../../types/config/PublicConfig.js';
+import { consoleWarn } from '../../sdk/utils/miscUtils.js';
 import {
   FLATTENED_PUBLIC_CONFIG_FIELDS,
   resolveFlattenedConfig,
-} from './flattenedPublicConfig';
+} from './flattenedPublicConfig.js';
 
 /** The field values a resolved config was built from, in table order. */
 function configInputs(source: FlattenedConfigElement): unknown[] {
@@ -115,6 +115,7 @@ interface FlattenedConfigElement extends Partial<PublicConfig> {}
  * @attr keyboardshortcuts
  * @attr launcher
  * @attr layout
+ * @attr lifecycle
  * @attr locale
  * @attr messaging
  * @attr namespace

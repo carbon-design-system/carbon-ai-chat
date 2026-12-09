@@ -6,96 +6,52 @@
   "license": "Apache-2.0",
   "type": "module",
   "customElements": "./custom-elements.json",
-  "module": "./dist/es/aiChatEntry.js",
-  "types": "./dist/types/aiChatEntry.d.ts",
+  "module": "./es/aiChatEntry.js",
+  "types": "./es/aiChatEntry.d.ts",
   "publishConfig": {
     "access": "public",
     "provenance": true
   },
   "exports": {
     ".": {
-      "types": "./dist/types/aiChatEntry.d.ts",
-      "import": "./dist/es/aiChatEntry.js"
+      "types": "./es/aiChatEntry.d.ts",
+      "import": "./es/aiChatEntry.js"
     },
     "./es": {
-      "types": "./dist/types/aiChatEntry.d.ts",
-      "import": "./dist/es/aiChatEntry.js"
+      "types": "./es/aiChatEntry.d.ts",
+      "import": "./es/aiChatEntry.js"
     },
-    "./es/aiChatEntry.js": {
-      "types": "./dist/types/aiChatEntry.d.ts",
-      "import": "./dist/es/aiChatEntry.js"
-    },
-    "./es/serverEntry.js": {
-      "types": "./dist/types/serverEntry.d.ts",
-      "import": "./dist/es/serverEntry.js"
-    },
-    "./es/web-components/cds-aichat-container/index.js": {
-      "types": "./dist/types/web-components/cds-aichat-container/index.d.ts",
-      "import": "./dist/es/web-components/cds-aichat-container/index.js"
-    },
-    "./es/web-components/cds-aichat-container/cds-aichat-container.js": {
-      "types": "./dist/types/web-components/cds-aichat-container/cds-aichat-container.d.ts",
-      "import": "./dist/es/web-components/cds-aichat-container/cds-aichat-container.js"
-    },
-    "./es/web-components/cds-aichat-custom-element/index.js": {
-      "types": "./dist/types/web-components/cds-aichat-custom-element/index.d.ts",
-      "import": "./dist/es/web-components/cds-aichat-custom-element/index.js"
-    },
-    "./es/web-components/cds-aichat-custom-element/cds-aichat-custom-element.js": {
-      "types": "./dist/types/web-components/cds-aichat-custom-element/cds-aichat-custom-element.d.ts",
-      "import": "./dist/es/web-components/cds-aichat-custom-element/cds-aichat-custom-element.js"
-    },
-    "./es/*": "./dist/es/*",
+    "./es/*": "./es/*",
     "./server": {
-      "types": "./dist/types/serverEntry.d.ts",
-      "import": "./dist/es/serverEntry.js"
+      "types": "./es/serverEntry.d.ts",
+      "import": "./es/serverEntry.js"
     },
-    "./dist/es/web-components/cds-aichat-container/index.js": {
-      "types": "./dist/types/web-components/cds-aichat-container/index.d.ts",
-      "import": "./dist/es/web-components/cds-aichat-container/index.js"
-    },
-    "./dist/es/web-components/cds-aichat-container/cds-aichat-container.js": {
-      "types": "./dist/types/web-components/cds-aichat-container/cds-aichat-container.d.ts",
-      "import": "./dist/es/web-components/cds-aichat-container/cds-aichat-container.js"
-    },
-    "./dist/es/web-components/cds-aichat-custom-element/index.js": {
-      "types": "./dist/types/web-components/cds-aichat-custom-element/index.d.ts",
-      "import": "./dist/es/web-components/cds-aichat-custom-element/index.js"
-    },
-    "./dist/es/web-components/cds-aichat-custom-element/cds-aichat-custom-element.js": {
-      "types": "./dist/types/web-components/cds-aichat-custom-element/cds-aichat-custom-element.d.ts",
-      "import": "./dist/es/web-components/cds-aichat-custom-element/cds-aichat-custom-element.js"
-    },
-    "./scss/*": "./dist/scss/*",
-    "./css/*": "./dist/css/*",
-    "./dist/es/*": "./dist/es/*",
+    "./scss/*": "./scss/*",
+    "./css/*": "./css/*",
+    "./dist/es/*": "./es/*",
     "./custom-elements.json": "./custom-elements.json",
     "./package.json": "./package.json"
   },
   "typesVersions": {
     "*": {
       "es": [
-        "dist/types/aiChatEntry.d.ts"
+        "es/aiChatEntry.d.ts"
       ],
       "server": [
-        "dist/types/serverEntry.d.ts"
+        "es/serverEntry.d.ts"
       ],
       "web-components/cds-aichat-container": [
-        "dist/types/web-components/cds-aichat-container/index.d.ts"
+        "es/web-components/cds-aichat-container/index.d.ts"
       ],
       "web-components/cds-aichat-custom-element": [
-        "dist/types/web-components/cds-aichat-custom-element/index.d.ts"
-      ],
-      "es/*": [
-        "dist/types/*"
+        "es/web-components/cds-aichat-custom-element/index.d.ts"
       ]
     }
   },
   "files": [
-    "dist/es",
-    "dist/types",
-    "dist/scss",
-    "dist/css",
+    "es/**/*",
+    "scss/**/*",
+    "css/**/*",
     "telemetry.yml",
     "custom-elements.json",
     "bin/**/*"
@@ -112,6 +68,20 @@
     "**/web-components/cds-aichat-container/index.js",
     "**/web-components/cds-aichat-container/register.js",
     "**/web-components/cds-aichat-custom-element/index.js",
+    "**/chat/components/header/chat-header.js",
+    "**/chat/components/homeScreen/home-screen.js",
+    "**/chat/components/input/ChatInput.js",
+    "**/chat/components/input/NativeAutocomplete.js",
+    "**/chat/components/input/native/InputActions.js",
+    "**/chat/components/input/native/PromptLineSlot.js",
+    "**/chat/components/launcher/launcher.js",
+    "**/chat/components/panels/NativePanels.js",
+    "**/chat/components/panels/native/ConfirmationBody.js",
+    "**/chat/components/panels/native/DisclaimerBody.js",
+    "**/chat/components/panels/native/ErrorBody.js",
+    "**/chat/components/panels/native/HydrationBody.js",
+    "**/chat/components/panels/native/IFrameBody.js",
+    "**/chat/components/shell/ChatShell.js",
     "**/*.css",
     "**/*.scss"
   ],
@@ -135,38 +105,38 @@
     "@rollup/plugin-replace": "^6.0.2",
     "@rollup/plugin-terser": "^1.0.0",
     "@rollup/plugin-typescript": "^12.1.4",
-    "@testing-library/jest-dom": "^6.4.8",
+    "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.0",
-    "@types/jest": "^30.0.0",
     "@types/lodash-es": "^4.17.12",
     "@types/markdown-it": "^14.1.2",
     "@types/node": "^24.0.12",
     "@types/react": "^19.2.1",
     "@types/react-dom": "^19.2.1",
     "@types/use-sync-external-store": "^1.5.0",
+    "@vitest/browser-playwright": "^5.1.2",
+    "@vitest/coverage-v8": "^5.1.2",
     "autoprefixer": "^10.4.21",
-    "babel-jest": "^30.5.2",
     "concurrently": "^10.0.0",
     "fs-extra": "^11.3.2",
-    "identity-obj-proxy": "^3.0.0",
-    "jest": "^30.0.0",
-    "jest-environment-jsdom": "^30.0.0",
+    "globby": "^16.0.0",
+    "happy-dom": "^21.0.4",
+    "jsdom": "^26.1.0",
     "lit": "^3.1.0",
+    "playwright": "^1.64.1",
     "postcss": "^8.5.23",
     "postcss-discard-comments": "^8.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "rollup": "^4.44.1",
-    "rollup-plugin-dts": "^6.2.1",
     "rollup-plugin-postcss": "^4.0.2",
     "rollup-plugin-visualizer": "^6.0.3",
     "sass": "1.108.2",
     "serve": "^14.2.6",
     "terser": "^5.51.4",
-    "ts-jest": "^29.4.13",
     "ts-lit-plugin": "^2.0.2",
     "tsx": "^4.19.3",
     "typedoc": "^0.28.0",
+    "vitest": "^5.1.2",
     "wait-on": "^9.0.1"
   },
   "peerDependencies": {
@@ -198,15 +168,17 @@
   "scripts": {
     "build": "rollup -c ./tasks/rollup.aichat.js && npm run custom-elements",
     "build:docs": "npm run build && npm run docs",
-    "clean": "node -e \"for (const path of ['dist', 'custom-elements.json']) require('node:fs').rmSync(path, { recursive: true, force: true })\"",
+    "clean": "node -e \"for (const path of ['dist', 'es', 'scss', 'css', 'custom-elements.json']) require('node:fs').rmSync(path, { recursive: true, force: true })\"",
     "docs": "typedoc",
     "docs:api": "cross-env WRITE_API_INDEX=1 typedoc",
     "docs:api:check": "cross-env WRITE_API_INDEX=1 typedoc && git diff --exit-code -- docs/api",
     "postinstall": "ibmtelemetry --config=telemetry.yml",
     "start": "concurrently \"rollup -c ./tasks/rollup.aichat.js --watch\" \"typedoc --watch\" \"serve dist/docs/carbon-tsdocs -l 5001 --no-port-switching\" \"wait-on dist/docs/carbon-tsdocs/index.html && open http://localhost:5001\"",
     "telemetry:config": "npx -y @ibm/telemetry-js-config-generator update --id ef967584-5788-47d4-b9c2-a60da7ad901d --endpoint https://www-api.ibm.com/ibm-telemetry/v1/metrics --files ./src --wc",
-    "test": "npm run test:manifest && jest",
-    "test:coverage": "npm run test:manifest && jest --coverage --coverageReporters=text --coverageReporters=text-summary",
+    "test": "npm run test:manifest && vitest run",
+    "test:coverage": "npm run test:manifest && vitest run --coverage --coverage.reporter=text --coverage.reporter=text-summary",
+    "test:updateSnapshot": "vitest run --update",
+    "test:watch": "vitest",
     "test:manifest": "node --test tasks/__tests__/*.test.js",
     "custom-elements": "cem analyze --config ./custom-elements-manifest.config.js"
   },

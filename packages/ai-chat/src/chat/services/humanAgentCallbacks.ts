@@ -7,49 +7,34 @@
  *  @license
  */
 
-import type { ServiceManager } from './ServiceManager';
-import type { FileUpload } from '../../types/state/AppState';
+import type { ChatMountState } from './chatMountState.js';
+import type { ServiceManager } from '../../sdk/services/ServiceManager.js';
+import type { FileUpload } from '../../types/state/AppState.js';
+import { openPrompt } from '../state/index.js';
+import { chatStore } from './attachChatView.js';
 
 export class HumanAgentCallbacks {
-  private showEndChatConfirmation = false;
-  private listeners = new Set<() => void>();
+  private serviceManager: ServiceManager;
 
-  constructor(private serviceManager: ServiceManager) {}
-
-  subscribe = (listener: () => void) => {
-    this.listeners.add(listener);
-    return () => {
-      this.listeners.delete(listener);
-    };
-  };
-
-  getSnapshot = () => this.showEndChatConfirmation;
-
-  private setConfirmation(value: boolean) {
-    if (this.showEndChatConfirmation !== value) {
-      this.showEndChatConfirmation = value;
-      this.listeners.forEach((listener) => listener());
-    }
+  constructor(mountState: ChatMountState) {
+    this.serviceManager = mountState.serviceManager;
   }
 
+  /**
+   * Asks whether to end the agent chat. The prompt lives as long as the chat,
+   * so its answer closes over the chat, not this mount.
+   */
   showConfirmEndChat = () => {
-    this.setConfirmation(true);
-  };
-
-  hideConfirmEndChat = () => {
-    this.setConfirmation(false);
-  };
-
-  confirmHumanAgentEndChat = () => {
-    this.hideConfirmEndChat();
-    this.serviceManager.humanAgentService.endChat(true);
+    const { serviceManager } = this;
+    openPrompt(
+      chatStore(serviceManager),
+      { kind: 'endChat' },
+      { onConfirm: () => serviceManager.humanAgentService.endChat(true) }
+    );
   };
 
   onUserTyping = (isTyping: boolean) => {
-    if (
-      this.serviceManager.store.getState().persistedToBrowserStorage
-        .humanAgentState.isConnected
-    ) {
+    if (this.serviceManager.instance.state.get().humanAgent.isConnected) {
       this.serviceManager.humanAgentService.userTyping(isTyping);
     }
   };

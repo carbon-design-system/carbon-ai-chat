@@ -9,7 +9,7 @@
 
 import InlineError from '@carbon/ai-chat-components/es/react/inline-error.js';
 import React from 'react';
-import { MarkdownWithDefaults } from '../../helpers/MarkdownWithDefaults/MarkdownWithDefaults';
+import { MarkdownWithDefaults } from '../../helpers/MarkdownWithDefaults/MarkdownWithDefaults.js';
 
 export class CitationsErrorBoundary extends React.Component<
   { children: React.ReactNode; errorText: string; iconLabel: string },

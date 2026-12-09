@@ -8,24 +8,27 @@
  */
 
 import Send16 from '@carbon/icons/es/send/16.js';
-import { carbonIconToReact } from '../../../utils/carbonIcon';
-import { getButtonIconProps } from '../../../utils/buttonIconProps';
+import { carbonIconToReact } from '../../../utils/carbonIcon.js';
+import { getButtonIconProps } from '../../../utils/buttonIconProps.js';
 import React, { useCallback } from 'react';
-import { useSelector } from '../../../hooks/useSelector';
+import { useSelector } from '../../../hooks/useSelector.js';
 
-import { useServiceManager } from '../../../hooks/useServiceManager';
-import { selectInputIsReadonly } from '../../../store/selectors';
-import { HasRequestFocus } from '../../../../types/utilities/HasRequestFocus';
-import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem';
+import { useServiceManager } from '../../../hooks/useServiceManager.js';
+import { selectInputIsReadonly } from '../../../../sdk/store/selectors.js';
+import { HasRequestFocus } from '../../../../types/utilities/HasRequestFocus.js';
+import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem.js';
 import {
   createMessageRequestForButtonItemOption,
   resolveChoiceText,
-} from '../../../utils/messageUtils';
-import { consoleError } from '../../../utils/miscUtils';
-import actions from '../../../store/actions';
-import { MessageSendSource } from '../../../../types/events/eventBusTypes';
-import { ButtonItem } from '../../../../types/messaging/Messages';
-import { BaseButtonItemComponent } from './BaseButtonItemComponent';
+} from '../../../../sdk/utils/messageUtils.js';
+import { consoleError } from '../../../../sdk/utils/miscUtils.js';
+import { setMessageOptionSelectedFromView } from '../../../../sdk/utils/messageMetadataCommands.js';
+import { MessageSendSource } from '../../../../types/events/eventBusTypes.js';
+import {
+  ButtonItem,
+  MessageRequest,
+} from '../../../../types/messaging/Messages.js';
+import { BaseButtonItemComponent } from './BaseButtonItemComponent.js';
 
 interface ButtonItemPostBackComponentProps extends HasRequestFocus {
   localMessageItem: LocalMessageItem<ButtonItem>;
@@ -34,6 +37,11 @@ interface ButtonItemPostBackComponentProps extends HasRequestFocus {
    * Indicates if this message is part the most recent message response that allows for input.
    */
   isMessageForInput: boolean;
+
+  /**
+   * The request the button sent when the user clicked it, from the item's view flags.
+   */
+  optionSelected?: MessageRequest;
 }
 
 /**
@@ -44,6 +52,7 @@ function ButtonItemPostBackComponent({
   localMessageItem,
   requestFocus,
   isMessageForInput,
+  optionSelected,
 }: ButtonItemPostBackComponentProps) {
   const serviceManager = useServiceManager();
   const Send = carbonIconToReact(Send16);
@@ -52,7 +61,7 @@ function ButtonItemPostBackComponent({
   const { image_url, alt_text, kind, size, is } = messageItem;
   const isInputReadonly = useSelector(selectInputIsReadonly);
   const { controlText } = resolveChoiceText(messageItem);
-  const isSelected = Boolean(ui_state.optionSelected);
+  const isSelected = Boolean(optionSelected);
   const isDisabled = !isMessageForInput || isSelected || isInputReadonly;
 
   const onClickHandler = useCallback(() => {
@@ -62,21 +71,16 @@ function ButtonItemPostBackComponent({
     );
 
     requestFocus();
-    serviceManager.store.dispatch(
-      actions.messageSetOptionSelected(ui_state.id, messageRequest)
+    setMessageOptionSelectedFromView(
+      serviceManager,
+      ui_state.id,
+      messageRequest
     );
     serviceManager.actions.sendWithCatch(
       messageRequest,
       MessageSendSource.POST_BACK_BUTTON
     );
-  }, [
-    messageItem,
-    fullMessageID,
-    requestFocus,
-    serviceManager.store,
-    serviceManager.actions,
-    ui_state.id,
-  ]);
+  }, [messageItem, fullMessageID, requestFocus, serviceManager, ui_state.id]);
 
   if (!controlText) {
     consoleError(

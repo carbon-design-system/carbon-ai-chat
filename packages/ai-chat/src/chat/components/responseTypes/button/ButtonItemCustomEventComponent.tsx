@@ -8,21 +8,22 @@
  */
 
 import TouchInteraction16 from '@carbon/icons/es/touch--interaction/16.js';
-import { carbonIconToReact } from '../../../utils/carbonIcon';
-import { getButtonIconProps } from '../../../utils/buttonIconProps';
+import { carbonIconToReact } from '../../../utils/carbonIcon.js';
+import { getButtonIconProps } from '../../../utils/buttonIconProps.js';
 import React, { useCallback } from 'react';
-import { useSelector } from '../../../hooks/useSelector';
+import { useSelector } from '../../../hooks/useSelector.js';
 
-import { useServiceManager } from '../../../hooks/useServiceManager';
-import { fireUserEvent } from '../../../services/fireUserEvent';
-import { selectInputIsReadonly } from '../../../store/selectors';
-import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem';
+import { useServiceManager } from '../../../hooks/useServiceManager.js';
+import { fireUserEvent } from '../../../services/fireUserEvent.js';
+import { selectInputIsReadonly } from '../../../../sdk/store/selectors.js';
+import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem.js';
 import {
   ButtonItem,
+  MessageRequest,
   MessageResponse,
-} from '../../../../types/messaging/Messages';
-import { BusEventType } from '../../../../types/events/eventBusTypes';
-import { BaseButtonItemComponent } from './BaseButtonItemComponent';
+} from '../../../../types/messaging/Messages.js';
+import { BusEventType } from '../../../../types/events/eventBusTypes.js';
+import { BaseButtonItemComponent } from './BaseButtonItemComponent.js';
 
 /**
  * This component is for a button response type where the button_type is "custom_event" that fires an event when
@@ -31,17 +32,18 @@ import { BaseButtonItemComponent } from './BaseButtonItemComponent';
 function ButtonItemCustomEventComponent({
   localMessageItem,
   fullMessage,
+  optionSelected,
 }: {
   localMessageItem: LocalMessageItem<ButtonItem>;
   fullMessage: MessageResponse;
+  /** The request recorded for the button, from the item's view flags. */
+  optionSelected?: MessageRequest;
 }) {
   const serviceManager = useServiceManager();
   const messageItem = localMessageItem.item;
-  const { ui_state } = localMessageItem;
   const { image_url, alt_text, label, kind, value, size, is } = messageItem;
   const isInputReadonly = useSelector(selectInputIsReadonly);
-  const isDisabled =
-    Boolean(value && ui_state.optionSelected) || isInputReadonly;
+  const isDisabled = Boolean(value && optionSelected) || isInputReadonly;
   const TouchInteraction = carbonIconToReact(TouchInteraction16);
 
   const onClickHandler = useCallback(async () => {

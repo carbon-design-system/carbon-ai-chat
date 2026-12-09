@@ -22,7 +22,7 @@
  */
 
 import { useSyncExternalStoreWithSelector } from 'use-sync-external-store/shim/with-selector.js';
-import { useStore } from './useStore';
+import { useStore } from './useStore.js';
 
 /**
  * Select a slice and subscribe to changes.
@@ -38,25 +38,6 @@ export function useSelector<RootState, Selected>(
     store.subscribe,
     store.getState,
     store.getState,
-    selector,
-    equalityFn
-  );
-}
-
-interface StateAccess<State> {
-  get(): State;
-  subscribe(listener: () => void): () => void;
-}
-
-export function useStateAccessSelector<State, Selected>(
-  stateAccess: StateAccess<State>,
-  selector: (state: State) => Selected,
-  equalityFn?: (left: Selected, right: Selected) => boolean
-): Selected {
-  return useSyncExternalStoreWithSelector(
-    stateAccess.subscribe,
-    stateAccess.get,
-    stateAccess.get,
     selector,
     equalityFn
   );

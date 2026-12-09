@@ -20,11 +20,11 @@ module.exports = {
   testRegex: '(/__tests__/.*|(\\.|/)(test|spec))\\.(tsx?|jsx?)$',
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json'],
   moduleNameMapper: {
-    // Resolve @carbon/ai-chat imports to the local dist build for deterministic snapshots.
+    // Resolve @carbon/ai-chat imports to the local build for deterministic snapshots.
     '^@carbon/ai-chat$':
-      '<rootDir>/../../../packages/ai-chat/dist/es/aiChatEntry.js',
+      '<rootDir>/../../../packages/ai-chat/es/aiChatEntry.js',
     '^@carbon/ai-chat/server$':
-      '<rootDir>/../../../packages/ai-chat/dist/es/serverEntry.js',
+      '<rootDir>/../../../packages/ai-chat/es/serverEntry.js',
   },
   setupFilesAfterEnv: ['<rootDir>/src/jest.setup.ts'],
   transformIgnorePatterns: [
