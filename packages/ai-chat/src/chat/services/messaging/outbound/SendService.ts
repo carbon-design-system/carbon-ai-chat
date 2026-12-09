@@ -8,7 +8,7 @@
  */
 
 import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
-import { OutgoingMessageService } from './OutgoingMessageService';
+import { outgoingMessageService } from './OutgoingMessageService';
 import actions from '../../../store/actions';
 import {
   selectInputState,
@@ -34,7 +34,7 @@ import { SendOptions } from '../../../../types/instance/ChatInstance';
 import type { ServiceManager } from '../../ServiceManager';
 
 class SendService {
-  private outgoing = new OutgoingMessageService();
+  private outgoing = outgoingMessageService;
 
   private serviceManager: ServiceManager;
 
