@@ -80,10 +80,14 @@ export class InputCallbacks {
   };
 
   onClose = async () => {
-    await this.serviceManager.actions.changeView(ViewType.LAUNCHER, {
-      viewChangeReason: 'main_window_minimized' as ViewChangeReason,
-      mainWindowCloseReason: MainWindowCloseReason.DEFAULT_MINIMIZE,
-    });
+    try {
+      await this.serviceManager.actions.changeView(ViewType.LAUNCHER, {
+        viewChangeReason: 'main_window_minimized' as ViewChangeReason,
+        mainWindowCloseReason: MainWindowCloseReason.DEFAULT_MINIMIZE,
+      });
+    } catch {
+      // A view:pre:change handler's failure is already logged by the gate, so there's nothing left to report here.
+    }
   };
 
   onToggleHomeScreen = () => {

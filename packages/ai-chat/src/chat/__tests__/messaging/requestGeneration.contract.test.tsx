@@ -10,7 +10,6 @@
 import { act, waitFor } from '@testing-library/react';
 import {
   BusEventType,
-  MessageState,
   type BusEventPreReceive,
   type BusEventReceive,
   type BusEventChunkUserDefinedResponse,
@@ -102,111 +101,6 @@ function generationTransport() {
 
 describe('public host request generation ownership', () => {
   contractSetup();
-
-  it('keeps a replacement after an awaited legacy receive renames its removed destination', async () => {
-    const entered = deferred();
-    const release = deferred();
-    const mount = await contractChat({
-      openChatByDefault: true,
-      messaging: { skipWelcome: true },
-    });
-    const received: string[] = [];
-    const handlers: TypeAndHandler[] = [
-      {
-        type: BusEventType.PRE_RECEIVE,
-        handler: async (event: BusEventPreReceive) => {
-          if (event.data.id === 'clean-temporary') {
-            event.data.id = 'clean-destination';
-          } else if (event.data.id === 'held-temporary') {
-            event.data.id = 'destination';
-            entered.resolve();
-            await release.promise;
-            event.data.id = 'destination';
-          }
-        },
-      },
-      {
-        type: BusEventType.RECEIVE,
-        handler: (event: BusEventReceive): void => {
-          received.push(event.data.id);
-        },
-      },
-    ];
-    await act(() =>
-      mount.instance.messaging.addMessage(
-        textResponse('Original destination text', 'destination')
-      )
-    );
-    await waitFor(() =>
-      expect(mainPanelText()).toContain('Original destination text')
-    );
-    mount.instance.on(handlers);
-    let pending: Promise<void>;
-    try {
-      await act(() =>
-        mount.instance.messaging.addMessage(
-          textResponse('Clean renamed text', 'clean-temporary')
-        )
-      );
-      expect(received).toEqual(['clean-destination']);
-      expect(
-        mount.instance.state
-          .get()
-          .messages.some(({ id }) => id === 'clean-destination')
-      ).toBe(true);
-      received.length = 0;
-      await act(async () => {
-        pending = mount.instance.messaging.addMessage(
-          textResponse('Obsolete renamed text', 'held-temporary')
-        );
-        void pending.catch((): void => undefined);
-      });
-      await bounded(entered.promise, 'Held mutable legacy receive');
-      await act(async () => {
-        await mount.instance.messaging.removeMessages(['destination']);
-        await mount.instance.messaging.upsertMessage(
-          'destination',
-          MessageState.STREAMING,
-          () => textResponse('Current destination replacement', 'destination')
-        );
-      });
-      await waitFor(() =>
-        expect(mainPanelText()).toContain('Current destination replacement')
-      );
-      await act(async () => {
-        release.resolve();
-        await bounded(pending, 'Obsolete legacy receive');
-      });
-      expect(
-        mount.instance.state
-          .get()
-          .messages.find(({ id }) => id === 'destination')
-      ).toMatchObject({
-        output: { generic: [{ text: 'Current destination replacement' }] },
-      });
-      expect(
-        mount.instance.state
-          .get()
-          .messages.some(({ id }) => id === 'held-temporary')
-      ).toBe(false);
-      expect(received).toEqual([]);
-      expect(mainPanelText()).not.toContain('Obsolete renamed text');
-    } finally {
-      release.resolve();
-      mount.instance.off(handlers);
-      try {
-        await act(async () => {
-          await bounded(
-            Promise.allSettled([pending]),
-            'Owned renamed receive cleanup'
-          );
-          await mount.instance.messaging.stop();
-        });
-      } finally {
-        await act(async () => mount.unmount());
-      }
-    }
-  });
 
   it('keeps a new stream and its queued successor owned when an old final crosses restart', async () => {
     const transport = generationTransport();

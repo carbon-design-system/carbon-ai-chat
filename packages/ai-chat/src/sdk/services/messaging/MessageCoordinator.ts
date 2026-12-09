@@ -97,12 +97,6 @@ class MessageCoordinator {
     );
   }
 
-  setMessageOptionSelected(messageID: string, sentMessage: MessageRequest) {
-    this.serviceManager.store.dispatch(
-      actions.messageSetOptionSelected(messageID, sentMessage)
-    );
-  }
-
   private historyWorkflow?: HistoryWorkflow;
 
   private getHistoryWorkflow() {
@@ -586,11 +580,13 @@ class MessageCoordinator {
   }
 
   /**
-   * Sends the given message to the assistant. Fires `pre:send` then `send` on
-   * the event bus before delegating to `customSendMessage`. Resolves when
-   * `customSendMessage` completes or when the turn is stopped; rejects when
-   * `customSendMessage` throws, when a `pre:send` or `send` handler throws, when
-   * the send path fails terminally, or when a file upload is still in progress.
+   * Sends the given message to the assistant. Gates on `pre:send` before any
+   * effect, then shows and queues the message; `send` fires as it leaves the
+   * queue, just before `customSendMessage`. Resolves when `customSendMessage`
+   * completes, when the turn is stopped, or when a `pre:send` handler cancels;
+   * rejects when `customSendMessage` throws, when a `pre:send` handler fails,
+   * when the send path fails terminally, or when a file upload is still in
+   * progress.
    *
    * @param message The message to send.
    * @param source The source of the message.
@@ -612,6 +608,19 @@ class MessageCoordinator {
       options,
       ignoreHydration
     );
+  }
+
+  /**
+   * True once for `error` when a `pre:send` gate failed with it. The gate already logged it, so a caller that logs
+   * send failures skips it.
+   */
+  takeReportedGateFailure(error: unknown): boolean {
+    const reported = this.sendOrder.reportedGateFailure;
+    if (!reported || reported.error !== error) {
+      return false;
+    }
+    this.sendOrder.reportedGateFailure = undefined;
+    return true;
   }
 
   /** @see TerminationWorkflow.stop */

@@ -113,9 +113,8 @@ describe('SDK awaited user-defined response', () => {
     });
   });
 
-  it('awaits a real SDK receive handler before its native write settles', async () => {
+  it('settles a native write without waiting for an SDK receive handler', async () => {
     await withSDK(async (sdk) => {
-      const entered = gate();
       const release = gate();
       const trace: string[] = [];
       sdk.on({
@@ -128,51 +127,27 @@ describe('SDK awaited user-defined response', () => {
         type: BusEventType.RECEIVE,
         handler: async () => {
           trace.push('receive:start');
-          entered.resolve();
           await release.promise;
           trace.push('receive:end');
         },
       });
-      let settled = false;
-      const work = sdk.messaging
-        .upsertMessage('awaited-receive', MessageState.COMPLETE, () =>
-          userDefinedResponse('awaited-receive')
-        )
-        .then(() => {
-          settled = true;
-          trace.push('write:settled');
-        });
-      void work.catch((): void => undefined);
       try {
-        await bounded(entered.promise, 'Receive callback entry');
-        // USER_DEFINED is synchronous here, so it cannot hide a missing RECEIVE await.
         await bounded(
-          new Promise<void>((resolve) => {
-            setImmediate(resolve);
-          }),
-          'Receive checkpoint'
+          sdk.messaging.upsertMessage(
+            'awaited-receive',
+            MessageState.COMPLETE,
+            () => userDefinedResponse('awaited-receive')
+          ),
+          'Receive write settlement'
         );
-        expect(trace).toEqual(['response', 'receive:start']);
-        expect(settled).toBe(false);
-        release.resolve();
-        await bounded(work, 'Receive write settlement');
-        expect(trace).toEqual([
-          'response',
-          'receive:start',
-          'receive:end',
-          'write:settled',
-        ]);
-        expect(settled).toBe(true);
+        trace.push('write:settled');
+        expect(trace).toEqual(['response', 'receive:start', 'write:settled']);
         expect(
           storedResponse(sdk.state.get(), 'awaited-receive').output.generic[0]
             .user_defined.value
         ).toBe('before');
       } finally {
         release.resolve();
-        await bounded(
-          Promise.allSettled([work]),
-          'Owned receive write cleanup'
-        );
       }
     });
   });

@@ -9,12 +9,13 @@
 
 /**
  * Compiled under `strict: true` by sdkTypes.test.ts and never run. A handler cancels the action a
- * `pre:` event comes before through one optional `cancel` flag. `pre:send` has no flag in 1.x, and
- * payloads written against the older types, with no `cancel`, still compile.
+ * `pre:` event comes before through one optional `cancel` flag, and payloads written against the
+ * older types, with no `cancel`, still compile.
  */
 
 import {
   BusEventType,
+  type BusEventHistoryPanelPreOpen,
   type BusEventHumanAgentPreEndChat,
   type BusEventHumanAgentPreReceive,
   type BusEventHumanAgentPreSend,
@@ -22,6 +23,7 @@ import {
   type BusEventPreReceive,
   type BusEventPreReset,
   type BusEventPreSend,
+  type BusEventViewChange,
   type BusEventViewPreChange,
 } from '../../../src/aiChatEntry';
 
@@ -32,6 +34,7 @@ async function confirmFirst(event: { cancel?: boolean }) {
 }
 
 export function cancelEach(
+  send: BusEventPreSend,
   receive: BusEventPreReceive,
   restart: BusEventPreReset,
   agentReceive: BusEventHumanAgentPreReceive,
@@ -41,15 +44,24 @@ export function cancelEach(
   end: BusEventHumanAgentPreEndChat
 ) {
   return Promise.all(
-    [receive, restart, agentReceive, agentSend, view, start, end].map(
+    [send, receive, restart, agentReceive, agentSend, view, start, end].map(
       confirmFirst
     )
   );
 }
 
-export function cannotCancelSend(event: BusEventPreSend) {
-  // @ts-expect-error pre:send can't be canceled in 1.x.
-  event.cancel = true;
+export function cancelHistoryOpen(event: BusEventHistoryPanelPreOpen) {
+  return confirmFirst(event);
+}
+
+export function noCancelViewChange(
+  pre: BusEventViewPreChange,
+  notice: BusEventViewChange
+) {
+  // @ts-expect-error The old flag is gone; set cancel in view:pre:change.
+  pre.cancelViewChange = true;
+  // @ts-expect-error view:change can't reverse the view.
+  notice.cancelViewChange = true;
 }
 
 export const olderPreReset: BusEventPreReset = {

@@ -14,16 +14,24 @@ import {
   selectInputState,
   selectIsInputToHumanAgent,
 } from '../../store/selectors';
-import { addDefaultsToMessage, THREAD_ID_MAIN } from '../../utils/messageUtils';
+import {
+  addDefaultsToMessage,
+  getLastAssistantResponseWithContext,
+  THREAD_ID_MAIN,
+} from '../../utils/messageUtils';
 import { consoleError } from '../../utils/miscUtils';
-import { deepFreeze } from '../../utils/lang/objectUtils';
+import { deepFreezeCopy } from '../../utils/lang/objectUtils';
 import { assertNoInFlightUpload } from './assertNoInFlightUpload';
 import type { MessagePresentationPort } from './presentationPort';
-import { MessageSendSource } from '../../../types/events/eventBusTypes';
+import {
+  BusEventType,
+  MessageSendSource,
+} from '../../../types/events/eventBusTypes';
 import {
   MessageInputType,
   MessageRequest,
   MessageResponseTypes,
+  StructuredData,
 } from '../../../types/messaging/Messages';
 import { SendOptions } from '../../../types/instance/ChatInstance';
 import type { ServiceManager } from '../ServiceManager';
@@ -40,6 +48,20 @@ interface SendOrder {
     hydration: Promise<void>;
     queued: Promise<void>;
   } | null;
+  /**
+   * The input's pending structured data a send merged and holds while its `pre:send` handlers run, so a send made
+   * meanwhile doesn't merge it too.
+   */
+  claimedPendingData?: StructuredData;
+  /** The last error a `pre:send` gate failed with. The gate logged it, so a caller that logs failures skips it. */
+  reportedGateFailure?: { error: unknown };
+}
+
+/** What a send took from the input: the parts it clears once its `pre:send` handlers accept. */
+interface InputDataClaim {
+  pending: StructuredData | undefined;
+  manual: StructuredData | undefined;
+  uploadIDs: string[];
 }
 
 async function coordinateSend(
@@ -51,28 +73,41 @@ async function coordinateSend(
   options: SendOptions = {},
   ignoreHydration = false
 ) {
-  assertNoInFlightUpload(serviceManager.store.getState());
+  const { store } = serviceManager;
+  assertNoInFlightUpload(store.getState());
   const useBuiltInData = !(presentation?.hasCustomPromptLine() ?? false);
 
-  const messageRequest =
-    typeof message === 'string'
-      ? outgoing.prepareTextRequest(
-          message,
-          uuid(),
-          Date.now(),
-          THREAD_ID_MAIN,
-          MessageInputType.TEXT
-        )
-      : message;
+  const { submitted, claim } = prepareRequest(
+    serviceManager,
+    order,
+    message,
+    options,
+    useBuiltInData
+  );
+  let accepted: MessageRequest | undefined;
+  try {
+    accepted = await gatePreSend(serviceManager, order, submitted, source);
+  } finally {
+    if (claim?.pending && order.claimedPendingData === claim.pending) {
+      order.claimedPendingData = undefined;
+    }
+  }
+  if (!accepted) {
+    return;
+  }
 
   presentation?.announceSending();
   presentation?.requestComposerFocus();
 
   // Clear any currently active response while awaiting the next one (even before hydration).
-  serviceManager.store.dispatch(actions.setActiveResponseId(null));
+  store.dispatch(actions.setActiveResponseId(null));
 
   presentation?.closeHomeScreenIfOpen();
   presentation?.closeResponsePanelIfOpen();
+
+  if (claim) {
+    clearClaimedInputData(serviceManager, claim);
+  }
 
   const { hydrationService } = serviceManager;
   let releaseLaterSends = () => {};
@@ -80,8 +115,7 @@ async function coordinateSend(
   try {
     if (hydrationService.hydrationPromise || ignoreHydration) {
       if (!ignoreHydration) {
-        // Once the hydration has settled, the send that started it waits only on `chat:ready` handlers, which may
-        // themselves await this send, so this send waits on the hydration alone.
+        // A send made while the hydration that an earlier send started is running queues after that send.
         const starter = order.sendStartingHydration;
         const queueAfterStarter =
           starter?.hydration === hydrationService.hydrationPromise &&
@@ -94,7 +128,7 @@ async function coordinateSend(
       // If no hydration has started, then we need to start the hydration and use this message as the alternate for
       // the welcome node.
       presentation?.closeHomeScreen();
-      const hydrated = hydrationService.hydrateChat(messageRequest, options);
+      const hydrated = hydrationService.hydrateChat(accepted, options);
       let resolveQueued: () => void;
       const starter = {
         hydration: hydrationService.hydrationPromise,
@@ -114,15 +148,16 @@ async function coordinateSend(
 
     // Re-check: an upload can begin while hydration is awaited above, and the
     // message would otherwise go out without that file's contributed data.
-    assertNoInFlightUpload(serviceManager.store.getState());
+    assertNoInFlightUpload(store.getState());
 
     // `doSend` queues the message before its first await.
     sending = doSend(
       serviceManager,
-      messageRequest,
+      message,
+      submitted,
+      accepted,
       source,
-      options,
-      useBuiltInData
+      options
     );
   } finally {
     releaseLaterSends();
@@ -131,51 +166,164 @@ async function coordinateSend(
 }
 
 /**
- * Inner send: fires `pre:send` and `send`, then calls `customSendMessage` via
- * `MessageCoordinator`. Resolves when `customSendMessage` completes or the turn
- * is stopped; rejects when `customSendMessage` or a `pre:send` or `send`
- * handler throws, or the send path fails terminally. Retries are handled
- * upstream by `customSendMessage`.
+ * Builds the request the chat would send, on its own copy, with no effect on the chat: defaults, the pending
+ * structured data the input holds, and the silent flag. Returns what it took from the input, so the send clears
+ * only that. Pending data another send holds while its `pre:send` handlers run is left for that send.
  */
-async function doSend(
+function prepareRequest(
   serviceManager: ServiceManager,
-  message: MessageRequest,
-  source: MessageSendSource,
+  order: SendOrder,
+  message: MessageRequest | string,
   options: SendOptions,
   useBuiltInData: boolean
-): Promise<void> {
-  const { store } = serviceManager;
+) {
+  const state = serviceManager.store.getState();
+  const submitted =
+    typeof message === 'string'
+      ? outgoing.prepareTextRequest(
+          message,
+          uuid(),
+          Date.now(),
+          THREAD_ID_MAIN,
+          MessageInputType.TEXT
+        )
+      : outgoing.copyRequest(message);
 
-  addDefaultsToMessage(message);
-
-  if (useBuiltInData) {
-    const inputState = selectInputState(store.getState());
-    const prepared = outgoing.prepareStructuredData(
-      inputState.pendingStructuredData
-        ? message.input.structured_data
-        : undefined,
-      inputState.pendingStructuredData
-    );
-    if (prepared.usedPendingData) {
-      message.input.structured_data = prepared.structuredData;
-    }
-    store.dispatch(
-      actions.clearStructuredData(selectIsInputToHumanAgent(store.getState()))
-    );
+  addDefaultsToMessage(submitted);
+  // A reply with context belongs to the main thread, so the next request does too. Set before pre:send, so a
+  // handler's own thread_id stands.
+  if (getLastAssistantResponseWithContext(state)) {
+    submitted.thread_id = THREAD_ID_MAIN;
   }
 
-  // Grab the original text before it can be modified by a pre:send handler.
-  const originalUserText = outgoing.originalText(message);
+  let claim: InputDataClaim | undefined;
+  const input = selectInputState(state);
+  const { pendingStructuredData } = input;
+  if (
+    useBuiltInData &&
+    !(
+      pendingStructuredData &&
+      order.claimedPendingData === pendingStructuredData
+    )
+  ) {
+    claim = {
+      pending: pendingStructuredData,
+      manual: input.manualStructuredData,
+      uploadIDs: input.pendingUploads.map(({ id }) => id),
+    };
+    if (pendingStructuredData) {
+      order.claimedPendingData = pendingStructuredData;
+    }
+    const prepared = outgoing.prepareStructuredData(
+      pendingStructuredData ? submitted.input.structured_data : undefined,
+      pendingStructuredData
+    );
+    if (prepared.usedPendingData) {
+      submitted.input.structured_data = prepared.structuredData;
+    }
+  }
 
   // If the options object instructs us to create a silent message, update the history object to respect the silent
   // setting. This means that the message will not show in the UI, but will be sent to the API.
   if (options.silent) {
-    message.history.silent = true;
+    submitted.history.silent = true;
   }
 
+  return { submitted, claim };
+}
+
+/**
+ * Clears the input data a send took, once its `pre:send` handlers accept. Data the input gained while they ran stays
+ * for the next message.
+ */
+function clearClaimedInputData(
+  serviceManager: ServiceManager,
+  claim: InputDataClaim
+) {
+  const { store } = serviceManager;
+  const isInputToHumanAgent = selectIsInputToHumanAgent(store.getState());
+  const input = selectInputState(store.getState());
+  const unchanged =
+    input.pendingStructuredData === claim.pending &&
+    input.manualStructuredData === claim.manual &&
+    input.pendingUploads.length === claim.uploadIDs.length;
+  if (unchanged) {
+    store.dispatch(actions.clearStructuredData(isInputToHumanAgent));
+    return;
+  }
+  if (claim.manual && input.manualStructuredData === claim.manual) {
+    store.dispatch(
+      actions.updateStructuredData(undefined, isInputToHumanAgent)
+    );
+  }
+  claim.uploadIDs.forEach((id) => {
+    store.dispatch(actions.removePendingUpload(id, isInputToHumanAgent));
+  });
+}
+
+/**
+ * Fires `pre:send` on a writable copy of the request. Returns the copy, with the handlers' edits, once they accept.
+ * Returns nothing when a handler canceled the send, or a restart or shutdown dropped it while they ran. Rejects with
+ * the handler's own error when one fails, and with a `TypeError` when one changed the request's ID.
+ *
+ * An event message goes out without the gate, as it always has.
+ */
+async function gatePreSend(
+  serviceManager: ServiceManager,
+  order: SendOrder,
+  submitted: MessageRequest,
+  source: MessageSendSource
+): Promise<MessageRequest | undefined> {
+  const candidate = outgoing.copyRequest(submitted);
+  if (candidate.input.message_type === MessageInputType.EVENT) {
+    return candidate;
+  }
+  const { restartCount } = serviceManager;
+  const isCurrent = () =>
+    restartCount === serviceManager.restartCount && !serviceManager.isShutdown;
+  const outcome = await serviceManager.eventBus.gate(
+    { type: BusEventType.PRE_SEND, data: candidate, source },
+    serviceManager.instance,
+    isCurrent
+  );
+  if (!isCurrent() || outcome.kind === 'canceled') {
+    return undefined;
+  }
+  if (outcome.kind === 'failed') {
+    order.reportedGateFailure = { error: outcome.error };
+    throw outcome.error;
+  }
+  if (!candidate.id) {
+    candidate.id = submitted.id;
+  } else if (candidate.id !== submitted.id) {
+    throw new TypeError(
+      `send: pre:send handler changed message id from "${submitted.id}" to "${candidate.id}".`
+    );
+  }
+  return candidate;
+}
+
+/**
+ * Shows and queues a request its `pre:send` handlers accepted, then waits for `customSendMessage`. Resolves when
+ * `customSendMessage` completes or the turn is stopped; rejects when `customSendMessage` fails or the send path
+ * fails terminally. Retries are handled upstream by `customSendMessage`.
+ *
+ * The bubble shows the text as it was submitted; the stored request and the one that goes out carry the handlers'
+ * edits.
+ */
+async function doSend(
+  serviceManager: ServiceManager,
+  callerMessage: MessageRequest | string,
+  submitted: MessageRequest,
+  accepted: MessageRequest,
+  source: MessageSendSource,
+  options: SendOptions
+): Promise<void> {
+  const { store } = serviceManager;
+
   const { localMessage } = outgoing.prepareLocalItem(
-    message,
-    originalUserText,
+    accepted,
+    outgoing.originalText(submitted),
     uuid(),
     MessageResponseTypes.TEXT
   );
@@ -183,10 +331,10 @@ async function doSend(
   // If history.silent is set to true, we don't add the message to the redux store as we do not want to show it.
   // Likewise, in schema/historyToMessages, if the message is coming from the history store, we do not add it to redux
   // either.
-  if (!message.history.silent) {
-    store.dispatch(actions.addLocalMessageItem(localMessage, message, true));
+  if (!accepted.history.silent) {
+    store.dispatch(actions.addLocalMessageItem(localMessage, accepted, true));
   } else {
-    store.dispatch(actions.addMessage(message));
+    store.dispatch(actions.addMessage(accepted));
   }
 
   // This message is coming from an option/suggestion response type, and we need to let the previous message that
@@ -195,29 +343,32 @@ async function doSend(
     store.dispatch(
       actions.messageSetOptionSelected(
         options.setValueSelectedForMessageID,
-        message
+        accepted
       )
     );
   }
 
-  // Preserve the caller's existing freeze after assigning defaults and adding the message.
-  // MessageCoordinator receives a writable copy for pre:send handlers when this request leaves the queue;
-  // their accepted edits replace the stored request.
-  deepFreeze(message);
+  // The chat freezes only its own copies. It freezes around any typed array they hold, which can't be frozen, and
+  // around any value they still share with the caller's object, which stays as the host passed it.
+  deepFreezeCopy(accepted, submitted);
+  deepFreezeCopy(
+    submitted,
+    typeof callerMessage === 'object' ? callerMessage : undefined
+  );
 
   // Fire after dispatch so the slot exists when a host reacts. The event wrapper remains writable,
-  // while its message is the original, now-frozen caller object.
+  // while its message is the frozen request as it was submitted, which is what the bubble shows.
   //
   // Deliberately not awaited: the send does not depend on the footer's content, and awaiting would let a host
   // handler that throws, never settles, or sends a message of its own take the send down with it.
   serviceManager.messageCoordinator
-    .handleCustomRequestFooterSlot(localMessage, message)
+    .handleCustomRequestFooterSlot(localMessage, submitted)
     .catch((error) => {
       consoleError('A customRequestFooterSlot handler failed.', error);
     });
 
   await serviceManager.messageCoordinator.enqueueMessage(
-    outgoing.copyRequest(message),
+    outgoing.copyRequest(accepted),
     source,
     localMessage.ui_state.id,
     options
