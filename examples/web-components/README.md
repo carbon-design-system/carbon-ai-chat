@@ -853,6 +853,27 @@ Each reasoning step's `content` is a `GenericItem[]` — a `TextItem` whose `tex
 
 </details>
 
+### [Scoped registry](./scoped-registry/README.md)
+
+Render one Processing leaf class under separate global and private tag names.
+
+**Start command:** `npm run start --workspace=@carbon/ai-chat-examples-web-components-scoped-registry`
+
+<details>
+<summary>APIs and props demonstrated</summary>
+
+| Symbol | Kind | Role in this example |
+| --- | --- | --- |
+| `CDSAIChatProcessing` | element class | Renders the same leaf under two tag names. |
+| `defineCustomElement` | function | Registers a class with an explicit name and registry. |
+| `CustomElementRegistry` | browser API | Holds the private tag definition. |
+| `Element.attachShadow` | browser API | Uses `customElementRegistry` natively or `registry` with the polyfill. |
+| `ShadowRoot.innerHTML` | browser API | Parses the private tag inside its registry's scope. |
+| `loop` | property | Switches both indicators to their looping variant. |
+| `quick-load` | attribute | Removes the indicators' entry delay. |
+
+</details>
+
 ### [Theme Plex override](./theme-plex-override/README.md)
 
 Lit web-component integration of `@carbon/ai-chat` demonstrating how to replace Carbon's built-in Plex font with a custom web font by configuring `@carbon/styles` at compile time.

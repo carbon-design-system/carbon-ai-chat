@@ -49,9 +49,9 @@ export interface MarkdownPluginFallbackMountDetail {
   html: string;
   /**
    * True when the plugin's token is inline, such as a `math_inline` span.
-   * Picks the host tag — `span` when true, so the output stays in paragraph
-   * flow, `div` when false — and gates the block spacing that matches the
-   * markdown element's own stack gap.
+   * Picks the host tag: `span` when true, so the output stays in paragraph
+   * flow, and `div` when false. The markdown element spaces a block host the
+   * same as its own blocks.
    */
   isInline: boolean;
 }
@@ -275,12 +275,9 @@ export function createMarkdownPluginHostController(
     if (!host) {
       host = document.createElement(detail.isInline ? 'span' : 'div');
       host.setAttribute('slot', detail.slotName);
-      // Match `.cds-aichat-markdown-stack > *:not(:first-child)` spacing;
-      // shadow CSS doesn't reach a host in page light DOM, so apply it inline.
-      // Inline output flows with text and gets no extra spacing.
-      if (!detail.isInline) {
-        host.style.marginBlockStart = '1rem';
-      }
+      // No inline spacing, as for custom-renderer hosts: the `<slot>`
+      // placeholder carries the stack gap. A margin here collapses with that
+      // gap, and a style attribute would outrank page CSS.
       hosts.set(detail.slotName, host);
       target.appendChild(host);
     }

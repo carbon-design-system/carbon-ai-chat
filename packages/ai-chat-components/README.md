@@ -16,6 +16,14 @@ yarn add @carbon/ai-chat-components
 
 This will install the package that contains both the web component and React versions of the chat components.
 
+## Migrating to 2.0
+
+See the [2.0 migration guide](https://github.com/carbon-design-system/carbon-ai-chat/blob/next/packages/ai-chat-components/docs/guides/v2-migration.md).
+
+## Scoped registration
+
+Use the [scoped registry example](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/web-components/scoped-registry) to register a standalone leaf under a private tag name. It covers native and polyfill shadow roots. Registering only a composite element privately does not isolate its children, and React's element creation does not use a containing shadow root's registry. For full trees or multiple package versions, use the [build-time prefix commands](https://github.com/carbon-design-system/carbon-ai-chat/blob/main/docs/prefix-build.md).
+
 ## Storybook
 
 The available AI Chat components are viewable in our storybooks

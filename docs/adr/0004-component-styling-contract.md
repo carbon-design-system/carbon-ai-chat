@@ -1,35 +1,37 @@
 ---
 status: proposed
 date: 2026-10-06
-feedback-by: 2026-12-07
+feedback-by: 2026-12-14
 discussion: https://github.com/carbon-design-system/carbon-ai-chat/discussions/2481
-epic: https://github.com/carbon-design-system/carbon-ai-chat/issues/2765, https://github.com/carbon-design-system/carbon-ai-chat/issues/1543, https://github.com/carbon-design-system/carbon-ai-chat/issues/1800, https://github.com/carbon-design-system/carbon-ai-chat/issues/1929, https://github.com/carbon-design-system/carbon-ai-chat/issues/1529, https://github.com/carbon-design-system/carbon-ai-chat/issues/2807, https://github.com/carbon-design-system/carbon-ai-chat/issues/2808
+epic: https://github.com/carbon-design-system/carbon-ai-chat/issues/2765, https://github.com/carbon-design-system/carbon-ai-chat/issues/1543, https://github.com/carbon-design-system/carbon-ai-chat/issues/1804, https://github.com/carbon-design-system/carbon-ai-chat/issues/2807
 supersedes:
 superseded-by:
 ---
 
-# ADR-0004: Make every v2 component styleable through public hooks, inside the prebuilt chat too
+# ADR-0004: Make every v2 component styleable through public hooks
 
 ## Summary
 
-Teams have built their own chat components because the styling limits block adoption. Page CSS stops at each component's shadow root. In the prebuilt chat it stops sooner: the chat renders every component inside its own shadow root, so page CSS reaches only inherited tokens and a single forwarded part. **Keep shadow DOM. In `@carbon/ai-chat-components@2`, expose every meaningful surface through public CSS hooks. In `@carbon/ai-chat` 2.x, forward those hooks through the prebuilt chat so they work there too.** Cover every component retained or introduced in v2, including its React wrapper. Here, v2 means the 2.x line, and 2.0.0 is its first release.
+Teams have built their own chat components because the styling limits block adoption. Page CSS stops at each component's shadow root. **Keep shadow DOM. In `@carbon/ai-chat-components@2`, expose every meaningful surface through public CSS hooks.** Cover every component retained or introduced in v2, including its React wrapper. Here, v2 means the 2.x line, and 2.0.0 is its first release.
+
+This record covers the components. The prebuilt chat puts one more shadow root above them, and only tokens and its one forwarded part, `prompt-container`, cross it. To style any other part, compose your own chat from these components and the headless SDK, which runs the conversation and renders nothing. There, every hook works from your page. That is far more work than a CSS rule, and this record accepts that cost for now.
 
 | The proposal | The boundary |
 | --- | --- |
-| `@carbon/ai-chat-components`: parts for local CSS, tokens for shared values, slots for specific replacement needs | Full styling access over the existing structure |
-| `@carbon/ai-chat`: every component hook works from the chat's element, plus parts for the chat's regions and messages | A forwarded part rule applies chat-wide; only tokens scope to a region or a message |
+| Parts for local CSS, tokens for shared values, slots for specific replacement needs | Full styling access over the existing structure |
 | Stable hook names, roles, states, and documented token behavior | Layout and default appearance can evolve; review extensive overrides when upgrading |
-| 2.0.0 ships what changes what you see, plus the checks. Hooks arrive in 2.x minors. | 1.x gets deprecations only, and no new hooks |
+| 2.0.0 ships what changes what you see, plus the checks. Other hooks arrive in 2.x minors. | 1.x gets deprecations only, and no new hooks |
+| The prebuilt chat stops forcing a theme and drops its override map, so tokens you set reach every component in it | Parts and states on components the prebuilt chat renders stay out of reach. A chat you compose with the headless SDK gets every hook. |
 
-Feedback wanted: **Which styling task would still be blocked? Which behavior needs an explicit upgrade guarantee? Which region of the prebuilt chat do you need to scope a style to?**
+Feedback wanted: **Which styling task would still be blocked? Which behavior needs an explicit upgrade guarantee? Which styling task would force you to compose a chat you'd otherwise take prebuilt?**
 
 ## Motivation
 
 A host class cannot style autocomplete's inner padding box today. React wrappers pass classes and styles through, but page selectors stop at the shadow root.
 
-The prebuilt chat adds one more boundary above all of them. In 2.0 its element is `cds-aichat`, the new name for today's `cds-aichat-custom-element`, and it renders the whole chat inside its own shadow root. A hook on a component inside the chat is out of reach, even after this proposal adds it. Say you want larger text in messages. The only route that avoids private selectors today is setting Carbon's type token on the whole chat. That changes every element that uses the same type style, the prompt line included.
+The prebuilt chat adds one more boundary above all of them. In 2.0 its element is `cds-aichat`, the new name for today's `cds-aichat-custom-element` per [#1535](https://github.com/carbon-design-system/carbon-ai-chat/issues/1535), and it renders the whole chat inside its own shadow root. A hook on a component inside the chat is out of reach from your page, even after this proposal adds it. Only inherited tokens and one forwarded part, `prompt-container`, cross that root.
 
-The two packages could be separate records, and the Proposal keeps them apart. This record still holds both, because the `@carbon/ai-chat` half exists only to make the component half usable in the prebuilt chat. A reader deciding on either needs the other.
+This record doesn't open that boundary. [ADR-0002](0002-headless-sdk.md) adds a headless SDK that runs the conversation and renders nothing, so you can compose a chat from these components in your own page. There, your selectors reach each component, and every hook in this contract works. The prebuilt chat gets tokens. Forwarding hooks through the chat's element, or a chat rendered in light DOM, could close the gap later. Both are in Alternatives.
 
 The [source findings](#source-findings-behind-the-proposal) show why the contract needs nested hooks, source docs, and support for existing light-DOM paths. These examples come from source gaps, not reported consumer stylesheets.
 
@@ -37,7 +39,7 @@ This answers [#2275](https://github.com/carbon-design-system/carbon-ai-chat/issu
 
 ## Proposal
 
-The Proposal has three parts: what `@carbon/ai-chat-components` promises, what `@carbon/ai-chat` adds for the prebuilt chat, and how the two meet. Versioning and the release plan cover both, and come last.
+The Proposal has two parts: what `@carbon/ai-chat-components` promises, and what you get in each kind of chat. The prebuilt chat gets tokens, and a chat you compose gets every hook. Versioning and the release plan come last.
 
 ### `@carbon/ai-chat-components`: every surface has a public hook
 
@@ -52,7 +54,7 @@ The Proposal has three parts: what `@carbon/ai-chat-components` promises, what `
   padding-block: 0.75rem;
 }
 
-/* Proposed v2: the public part changes each option's content padding. */
+/* Proposed v2, standalone or in a chat you compose: the public part changes each option's content padding. */
 .product-suggestions::part(item-content) {
   padding-block: 0.75rem;
 }
@@ -63,7 +65,7 @@ The Proposal has three parts: what `@carbon/ai-chat-components` promises, what `
 }
 ```
 
-The same CSS works on `<cds-aichat-autocomplete class="product-suggestions">`. `suggestions` is your app's data; plain HTML consumers set the element's `items` property. These part names are examples of the proposed API. This example styles a standalone autocomplete. Inside the prebuilt chat, the same part is `cds-aichat::part(autocomplete-item-content)`, as the `@carbon/ai-chat` part explains.
+The same CSS works on `<cds-aichat-autocomplete class="product-suggestions">`. `suggestions` is your app's data; plain HTML consumers set the element's `items` property. These part names are examples of the proposed API. This example styles a standalone autocomplete. Inside the prebuilt chat, your page can't reach this part. In a chat you compose with the headless SDK, the same CSS works.
 
 #### Reference: every surface stays reachable
 
@@ -74,7 +76,7 @@ The same CSS works on `<cds-aichat-autocomplete class="product-suggestions">`. `
 | A region's layout, overflow, type, border, or animation | Parts, or documented selectors on an existing light-DOM surface |
 | Hover or focus styles | Native pseudo-classes after the part |
 | One node's state or position: active, selected, first, last | A token in that node's part list, such as `::part(item last)` |
-| The whole component's state: expanded, loading, disabled, layout or responsive mode | `:state()` on the host. A reflected attribute works only when the component stands alone. |
+| The whole component's state: expanded, loading, disabled, layout or responsive mode | `:state()` on the host. An attribute selector can't follow a part, so a reflected attribute can't be selected from your page once another component nests this one. |
 | Rendered content, such as markdown | A part for each element role, such as `heading heading-2`, `list`, `list-item`, `link`, `blockquote`, or `code-inline` |
 | Content or markup | A slot or renderer API for that use case |
 
@@ -99,11 +101,11 @@ A pseudo-element after a part, such as `::before`, `::placeholder`, or `::marker
 ```css
 /* Proposed v2, standalone component: page CSS reaches Carbon's inner button through our alias. */
 cds-aichat-input-send-control::part(submit-button) {
-  border-radius: 1rem;
+  padding-inline: 1rem;
 }
 ```
 
-Forward needed parts through every nested shadow boundary. That includes the code snippet, table, and Carbon list elements that markdown renders. `exportparts` has no wildcard, so list each alias, state tokens included. Inside the stated Carbon range, the parent owns its aliases even if Carbon renames a part. **If a dependency lacks a hook, fix it upstream or change the composition.** Private-class patches and a tracked issue do not satisfy coverage.
+Forward needed parts through every nested shadow boundary. That includes the code snippet, table, and Carbon list elements that markdown renders. `exportparts` has no wildcard, so list each alias, state tokens included. Inside the stated Carbon range, the parent owns its aliases even if Carbon renames a part. When a component forwards the parts of another component in this package, each alias is the child's tag without `cds-aichat-`, then the part, state tokens included: markdown's `heading` becomes `markdown-heading`. One rule then styles that child wherever it's nested. **If a dependency lacks a hook, fix it upstream or change the composition.** Private-class patches and a tracked issue do not satisfy coverage.
 
 The page's Carbon can differ from the one this package builds against. v2 depends on `@carbon/web-components@3`, where the first copy to define a tag wins and a later copy is skipped without failing. A forwarded alias can then miss with no error. State the Carbon range each forwarded part supports, and test both ends of it. Compare the parts Carbon renders, not its manifest alone.
 
@@ -118,7 +120,7 @@ An overlay moved to `document.body` leaves the host's tree, so `::part()` cannot
 ```css
 /* Component-side pattern: inherit the public value, then use a fallback. */
 .surface {
-  border-radius: var(--cds-aichat-border-radius, 0.5rem);
+  max-inline-size: var(--cds-aichat-messages-max-width, 672px);
 }
 
 /* Light-DOM surface: a named layer lets any unlayered page rule win. */
@@ -141,7 +143,7 @@ An overlay moved to `document.body` leaves the host's tree, so `::part()` cannot
 | --- | --- |
 | Light-DOM defaults go in one named, documented `@layer` and use `:where()` | The package's rules and yours share a tree there. An unlayered rule beats every layered one, so a utility class in one of your layers cannot override it without `!important`. `:where()` lets a rule you add to that layer win. |
 | Never write inline styles or document-scoped rules onto the component's own host | The host sits in your tree. An inline style there beats your selectors, and an unlayered rule beats your layers. Runtime values go on internal nodes, under private names. |
-| Never write or reset a public token or a Carbon token on or below the host, except on a parted node to set a default for that node's children | A reset on `:host` masks the value you set on an ancestor. A write on an internal node masks it on the host too. On a parted node, your rule on that part still wins. Carbon 12 sets button corners for a container's buttons the same way, but on hosts, where your rule can't reach. |
+| Never write or reset a public token or a Carbon token on or below the host, except on a parted node to set a default for that node's children | A reset on `:host` masks the value you set on an ancestor. A write on an internal node masks it on the host too. On a parted node, your rule on that part still wins. |
 | Theme and direction defaults react to inherited tokens or `:dir()`, never `:host-context()` | The CSS Working Group removed `:host-context()` from the specification, and only Chromium supports it. [MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/:host-context) |
 | No behavior depends solely on a transition or animation event, or on a size, overflow, or display value you can change on a part | Your CSS can remove the transition or change the value. |
 
@@ -153,17 +155,17 @@ Back each transition or animation event with a timeout or state-driven logic. Hi
 
 Normal outside part rules beat normal shadow styles, even normal inline styles. Inner `!important` reverses that priority. This holds for shadow surfaces only; on a light-DOM surface, inline style, layer, specificity, and order decide. [CSS Cascade](https://www.w3.org/TR/css-cascade-6/#cascade-sort)
 
-Public tokens retain their stated effects. Distinguish them from computed internal values; the token boundary remains open below. Defaults and published examples must meet [WCAG 2.1 AA](../../references/accessibility.md), including relevant state, responsive, reduced-motion, and forced-colors behavior. Consumer CSS can still make the result inaccessible.
+Public tokens retain their stated effects. Distinguish them from computed internal values, as the next section does. Defaults and published examples must meet [WCAG 2.1 AA](../../references/accessibility.md), including relevant state, responsive, reduced-motion, and forced-colors behavior. Consumer CSS can still make the result inaccessible.
 
-#### Reference: values you choose are public; values the chat measures are private
+#### Reference: values you choose are public; values a component measures or uses internally are private
 
 ```css
 /* Proposed v2, your page: a value you choose is a public input. */
-cds-aichat {
-  --cds-aichat-border-radius: 1rem;
+cds-aichat-shell {
+  --cds-aichat-messages-max-width: 48rem;
 }
 
-/* Proposed v2, library code: a measured value is private. Don't set or read it. */
+/* Proposed v2, library code: a measured or internal value is private. Don't set or read it. */
 .panel {
   inset-block-start: var(--_cds-aichat-header-height);
 }
@@ -171,13 +173,20 @@ cds-aichat {
 
 | Kind of value | Name | Promise |
 | --- | --- | --- |
-| A value you choose, such as a radius, a width, or a color | `--cds-aichat-…` | Public input. Documented, and its stated effect holds for the whole major. |
-| A value the chat measures, such as the header's height | `--_cds-aichat-…` | Private. Its name and math can change in any release. |
+| A value you choose, such as a width, a position, or a border | `--cds-aichat-…` | Public input. Documented, and its stated effect holds for the whole major. |
+| A value a component measures or uses internally, such as the shell's header height, a default it picks, or a value it hands to a child | `--_cds-aichat-…` | Private. Its name and math can change in any release. |
 
-- **Overriding a measured value.** If you need to, the chat exposes a public setting and documents when it wins over the measurement.
-- **A value JavaScript sets can still be public.** `--cds-aichat-autocomplete-max-height` is documented, so it stays public. Your value wins. The chat's measured height applies only when you set none.
-- **Corners follow Carbon 12, and are tokens only.** A base corner token plus four per-corner tokens with short logical suffixes, like Carbon's `--cds-button-radius` and `--cds-button-radius-ss`, `-se`, `-es`, and `-ee`. A per-corner token wins over the base. #1874 picks the exact names once Carbon's beta settles.
+- **Overriding a measured value.** If you need to, the component exposes a public setting and documents when it wins over the measurement.
+- **A measured value can back a public one.** `--cds-aichat-autocomplete-max-height` is documented, so it stays public, and your value wins. When you set none, the autocomplete falls back to a measured height. The code that measures it, such as the prebuilt chat, sets a property on `cds-aichat-autocomplete`. The component keeps that value under its own private name, so the private name stays inside one package.
 - **The check is mechanical.** `validate:styling` rejects a public or Carbon token written on or below a host, except on a parted node, and a `--_cds-aichat-` name in the docs.
+
+#### Corners are out of scope
+
+This record doesn't decide corners. [#1874](https://github.com/carbon-design-system/carbon-ai-chat/issues/1874), which gives the shell its own corner syntax apart from the corner tokens components read, decides how components and the shell round their corners, and how your content matches them. Earlier versions of this record proposed a corner model; #1874 owns it now.
+
+One corner rule stays here: `data-rounded` and `data-stacked` go away in 2.0.0. Carbon has no attribute-based rounding.
+
+The shell's `slot-*` parts, one for each region it lays out, are parts like any other under this record. Whether they carry the shell's corner defaults is for #1874 to decide.
 
 #### Reference: document hooks and test their stated effects
 
@@ -207,103 +216,51 @@ The proposed gate is `npm run validate:styling --workspace=@carbon/ai-chat-compo
 
 Browser tests cover nested parts, states, layout modes, inherited and per-instance tokens, light-DOM content, and editors. One fixture loads a hostile global stylesheet against both light-DOM and shadow surfaces: a layered reset and utility classes, a `p { margin }` reset, and `* { box-sizing }`. Page rules must win on a standalone component's light-DOM surfaces, shadow surfaces must keep their defaults, and behavior must survive. Check layout and accessibility too. These tests protect stated effects, not every possible consumer stylesheet.
 
-### `@carbon/ai-chat`: the prebuilt chat forwards every hook
+### `@carbon/ai-chat`: tokens in the prebuilt chat, every hook in a chat you compose
 
 ```css
-/* Proposed v2: scope Carbon's body type to the message list. */
-/* Region and forwarded part names are examples of the proposed API. */
-cds-aichat::part(messages) {
-  --cds-body-01-font-size: 1.125rem;
-  --cds-body-01-line-height: 1.75rem;
-  /* Markdown's phone layout reads body-02 today. */
-  --cds-body-02-font-size: 1.25rem;
-  --cds-body-02-line-height: 1.875rem;
-}
-
-/* Proposed v2: markdown's own heading part, forwarded with its tag prefix. */
-/* It matches every markdown heading in this chat, in every region. */
-cds-aichat::part(markdown-heading-2) {
-  margin-block-start: 1.5rem;
-}
-
-/* Proposed v2: a component's own state, through the part on its host. */
-cds-aichat::part(autocomplete):state(expanded) {
-  outline: 2px solid var(--cds-focus);
+/* Proposed 2.0, prebuilt chat: it reads Carbon and chat tokens from your page. */
+/* They inherit through its shadow root into every component. */
+cds-aichat {
+  --cds-aichat-messages-max-width: 48rem;
+  --cds-layer-01: #f4f4f4;
 }
 ```
 
-A token set on a region part reaches every component inside that region, through any number of shadow roots. It stops only where something inside resets it. This contract forbids that for our components. Carbon 12 still does it for some of its own tokens: its button set resets button corners on its host. A forwarded part takes any declaration, as it does on the component itself.
-
-#### Reference: the chat's element
-
-| Rule | Reason |
-| --- | --- |
-| In 2.0, every host styles `cds-aichat`. React's `Chat` renders that element itself, not a wrapper around it. | One selector works for every host. Today React's custom-element component renders a `div` around the float container, so a `cds-aichat` rule would match nothing for React hosts. |
-| The deprecated `cds-aichat-container`, and React's `ChatContainer` that renders it, get the same forwarding while they ship | [#1929](https://github.com/carbon-design-system/carbon-ai-chat/issues/1929) makes `cds-aichat` the 2.0 entry point and deprecates the float container, which keeps working. `cds-aichat` may render that container inside its own shadow root, a second boundary. |
-| Each shadow boundary between a component and the chat's element forwards the full list | A list that stops one boundary short fails with no error |
-
-#### Reference: what crosses the chat's boundary
-
-| Rule | Reason |
-| --- | --- |
-| Every part, token, and `:state()` a component publishes works from the chat's element | Page selectors stop at the chat's shadow root, and `::part()` reaches only parts exported to the element you select |
-| A forwarded name is the tag of the component that renders the part, without `cds-aichat-`, then the part. State and position tokens take the prefix too: `markdown-heading`, `markdown-heading-2`. | Two components can share a part name, such as `item`, and `exportparts` has no namespace |
-| The name stays the same however deep the component sits. A component that nests markdown forwards markdown's parts under markdown's prefix. | One rule then styles every markdown heading, including markdown inside the feedback disclaimer or a transcript. Aliases for Carbon's parts still belong to the parent. |
-| The chat puts a part named for each component on that component's host, such as `autocomplete` | So the component's `:state()` hooks follow it: `::part(autocomplete):state(expanded)` |
-| A light-DOM surface inside the chat, such as the prompt-line editor, carries parts | The chat's shadow root stops your selectors and your layer order, so parts are the only way in |
-| Reflected host attributes, documented light-DOM selectors, and the layer name don't cross | None of them can follow `::part()`. [#1877](https://github.com/carbon-design-system/carbon-ai-chat/issues/1877) hands phone layout to your CSS, so you scope a layout mode with your own class. |
-| The build generates each forwarding list from the components' documented hooks | `exportparts` has no wildcard. A hand-kept list drifts when a component adds a part. |
-| A part the chat already forwards keeps its name, such as `prompt-container` | 1.x documents it on the chat's element |
-
-#### Reference: regions and messages
-
-| Rule | Reason |
-| --- | --- |
-| Every region the shell renders gets a region part: the shell's own `slot-` part, forwarded under its plain name. Today that's `header`, `header-after`, `messages`, `input-before`, `input`, `input-after`, `workspace`, `history`, `footer`, and `panels`. | One node per region, and one rule instead of a hand-picked list. A token on it inherits into the content placed there. In `messages`, that includes the home screen. |
-| Each region the shell adds gets one too | The shell's rework can add regions |
-| The chat adds a `message` part on each message row | A token or layout change often needs a scope smaller than a region |
-| `message` carries tokens for its kind, `request` or `response`, and its position among the rendered rows, `first` or `last`: `message response last` | Structural pseudo-classes cannot follow a part. `last` moves as rows arrive, including while a response streams. A state token, such as one for streaming, can come in a minor. |
-| The home screen has no region part of its own | Its content is yours in 2.0 and sits in your page's DOM, where your CSS reaches it |
-
-A forwarded part rule applies to the whole chat. Nothing structural can follow `::part()`, so `::part(messages) ::part(markdown-heading)` is invalid, and you can't style a heading in only the last message. Scope a part rule to one chat with a class on its element. Scope a value to a region or a message with a token on its part. A token set on `::part(message last)` reaches the headings in that message.
-
-#### Reference: corners in the prebuilt chat
+```html
+<!-- A chat you compose: the headless SDK runs the conversation, and this markup is yours. -->
+<!-- Your code sets the markdown element's markdown property from the SDK's messages. -->
+<article class="my-chat">
+  <div class="text-response">
+    <cds-aichat-markdown></cds-aichat-markdown>
+  </div>
+</article>
+```
 
 ```css
-/* Proposed v2, your slotted content: match the chat's corners. */
-/* Token names are examples; #1874 picks them. */
-.my-card {
-  border-start-start-radius: var(--cds-aichat-border-radius-ss);
-  border-start-end-radius: var(--cds-aichat-border-radius-se);
-}
-
-/* Proposed v2: square the corners in the input region. */
-cds-aichat::part(input) {
-  --cds-aichat-border-radius: 0;
+/* Proposed v2, composed chat: your selectors set the scope, and the part takes any declaration. */
+/* The part name is an example of the proposed API. */
+.my-chat .text-response cds-aichat-markdown::part(paragraph) {
+  font-size: 1.125rem;
 }
 ```
 
-The shell sets the corner tokens on each region part, as the default for the content inside. That's the parted-node default the rules allow, and it's how Carbon 12's containers set corners for their buttons. Your content reads the tokens to match the chat's rounding. A rule you set on the region part wins. `data-rounded` and `data-stacked` go away. Carbon has no attribute-based rounding, so tokens are the one way to round.
+| You want to | Prebuilt chat | A chat you compose |
+| --- | --- | --- |
+| Set a Carbon or chat token | On the chat's element or any ancestor. It reaches every component, except where a component sets a default on a parted node. | On any element of yours |
+| Style a part, or select a component's `:state()` | Out of reach for components the chat renders, except `prompt-container` | Works, as on a standalone component |
+| Style a component in content you supply, such as a writeable element | Works where that content sits in your page's DOM. #1535 decides where each kind sits in 2.0. | Works |
+| Scope a style to one region, message, or response type | A token applies to the whole chat. Larger message text means a larger `--cds-body-01-font-size`, which changes every surface that reads it. | Your own markup sets the scope |
 
-#### Reference: theme and override config
+The prebuilt chat is the first consumer of these components, so the token rules bind it too. It never resets a token you set, except as a default on a parted node. A browser check in `@carbon/ai-chat` sets tokens on the chat's element and confirms they reach the components inside. The chat keeps forwarding `prompt-container`, the one part it forwards today.
 
-In 2.0 the chat forces no theme and has no override map. [#1792](https://github.com/carbon-design-system/carbon-ai-chat/issues/1792) removes `injectCarbonTheme`, and [#1645](https://github.com/carbon-design-system/carbon-ai-chat/issues/1645) removes `layout.customProperties`. You set Carbon and chat tokens with CSS, on the chat's element or one of its parts.
+In 2.0 the chat forces no theme and has no override map. [#1792](https://github.com/carbon-design-system/carbon-ai-chat/issues/1792) removes both `injectCarbonTheme` and `layout.customProperties`, along with the public `CarbonTheme` and `LayoutCustomProperties` enums that typed them. You set Carbon and chat tokens with CSS.
 
-### How the two packages interact
-
-| Where they meet | How it works |
-| --- | --- |
-| Forwarded names | `@carbon/ai-chat` generates its forwarding lists from the components' manifest at build time. A check in `@carbon/ai-chat` fails when a component hook isn't forwarded. |
-| Mixed versions | `@carbon/ai-chat` accepts a range of component versions. A component release can add a part the chat doesn't forward yet. Until `@carbon/ai-chat` is rebuilt against it, `::part(markdown-new-part)` matches nothing, with no error. |
-| Component states | Components publish whole-component states with `:state()`, not reflected attributes. The chat parts each component host it renders, so those states work from the chat's element. A browser fixture confirms `::part()` followed by `:state()` across the chat's boundaries before this is accepted. |
-| Tokens | Tokens inherit through both packages' shadow roots. The one-writer rule binds both: neither resets a token you set, except as a default on a parted node. |
-| Corners | Components read the corner tokens. The chat's shell sets them on its region parts. |
-| Carbon | Both packages share one Carbon range, tested at both ends. The prefixed build renames all three packages' tags together. |
-| Checks | `validate:styling` runs in `@carbon/ai-chat-components`. The forwarding check runs in `@carbon/ai-chat`, against the components' published hooks. Browser checks run each published example standalone and from each chat element. |
+[ADR-0002](0002-headless-sdk.md) decided the headless SDK, `@carbon/ai-chat/sdk`. Its general release is planned for 2.0.0 and can land in a 2.x minor. This record plans no follow-up for the prebuilt chat's boundary. If tokens and a composed chat prove not enough, the two deferred options in Alternatives get revisited. Accepting this record doesn't reject them.
 
 ### Reference: stable hooks allow layout changes
 
-This policy covers both packages, and starts with the styling surface published in v2. A hook is a part, a state or position token, a host state, a public token, a slot, a documented light-DOM selector, or the layer name. A hook must keep reaching a useful target for its named role. Retaining its name on an inert wrapper is a break.
+This policy starts with the styling surface published in v2. A hook is a part, a state or position token, a host state, a public token, a slot, a documented light-DOM selector, or the layer name. A hook must keep reaching a useful target for its named role. Retaining its name on an inert wrapper is a break.
 
 | Change | Version treatment |
 | --- | --- |
@@ -320,37 +277,32 @@ As part of the accepted v2 work, update `packages/ai-chat-components/AGENTS.md` 
 
 Audit dependencies and retrofit every component retained or introduced in v2. Work lands in batches across 2.x minors, and v2 claims complete coverage only once supported components have no gaps. Components removed before v2 need no retrofit under this ADR. Existing 1.x guidance and the release process for its migration remain in force.
 
-The prebuilt chat is in scope. Its 1.x refactor ([#1951](https://github.com/carbon-design-system/carbon-ai-chat/issues/1951)) moves the shell onto published components. Whatever shape it leaves, coverage isn't complete while a hook stops at the chat's element.
+The prebuilt chat renders these components, so it picks up each hook's defaults and token behavior as they land. A part inside it stays out of reach from your page. A chat composed with the headless SDK can use each hook from the release that adds it.
 
 2.0.0 ships what changes what you see, plus the checks, so every later hook is checked from the release that adds it. Adding a hook is a minor.
 
 | Lands in | `@carbon/ai-chat-components` | `@carbon/ai-chat` |
 | --- | --- | --- |
-| 1.x | Nothing new | `injectCarbonTheme`, `layout.customProperties`, `data-rounded`, and `data-stacked` deprecated, each with its replacement |
-| 2.0.0 | The checks and manifest work; components stop resetting tokens you set; light-DOM defaults move into the named layer; `:host-context()` replaced; private values and corner tokens renamed | React's `Chat` renders `cds-aichat`; theme config, override config, `data-rounded`, and `data-stacked` removed; the shell's corner defaults move onto region parts; the forwarding check |
-| 2.x minors | Component parts and `:state()` hooks, a batch at a time; the overlay styling path; transition-only fixes | Forwarding, component host parts, and region and message parts |
+| 1.x | None | `injectCarbonTheme` and `layout.customProperties` deprecated, each with its replacement |
+| 2.0.0 | The checks and manifest work; components stop resetting tokens you set; light-DOM defaults move into the named layer; `:host-context()` removed, and a lint rule keeps it out; private values renamed; `data-rounded` and `data-stacked` removed | Theme config and override config removed, with their enums; the check that tokens reach the components |
+| 2.x minors | Component parts and `:state()` hooks, a batch at a time; the overlay styling path; transition-only fixes | No new hooks planned |
 
 ## Consumer impact
 
 ```css
-/* 1.x: your slotted content reads the chat's corners. */
-.my-card {
-  border-start-start-radius: var(--cds-aichat-border-radius-start-start);
+/* 1.x: your slotted content reads a value the shell measures. */
+.my-panel-content {
+  padding-block-start: var(--cds-aichat-header-height);
 }
 
-/* 2.0: the token is renamed. The old name above resolves to nothing, */
-/* so the corner goes square, with no error. The new name is an example; #1874 picks it. */
-.my-card {
-  border-start-start-radius: var(--cds-aichat-border-radius-ss);
-}
+/* 2.0: the shell measures it under a private name. The name above resolves to nothing, */
+/* so the padding drops to zero, with no error. */
 ```
 
 **Renamed and removed styling fails silently.** Nothing errors; the value goes back to its default.
 
-- **Corner tokens.** 2.0.0 renames the documented per-corner family, `--cds-aichat-border-radius-start-start` and its three siblings. CSS that reads or sets the old names stops matching the chat.
-- **`data-rounded` and `data-stacked`.** 2.0.0 removes them. Slotted content that relied on them loses its rounding. Read the corner tokens instead; 1.x deprecates both attributes and points there.
-- **Measured values.** 2.0.0 makes every measured value private. If you set one, such as `--cds-aichat-header-height`, it stops having any effect.
-- **React's wrapper.** In 2.0, React's `Chat` renders `cds-aichat` itself, with no `div` around it. Your `className` and `id` land on that element. A selector that reaches through the old wrapper, such as `.my-chat > cds-aichat-container`, stops matching.
+- **Measured and internal values.** 2.0.0 makes every measured or internal value private. If your CSS reads or sets one, such as `--cds-aichat-header-height`, it stops having any effect.
+- **`data-rounded` and `data-stacked`.** 2.0.0 removes them. Slotted content that relied on them loses its rounding, and `data-stacked` content also loses its column layout. #1874 decides how your content matches the chat's corners in 2.0.0.
 
 The migration guide lists each rename and removal.
 
@@ -365,9 +317,9 @@ The migration guide lists each rename and removal.
 
 Before removing or renaming any styling hook, deprecate it in a stable release and publish migration guidance. Publish a replacement for a rename. Keep the old hook through that major; no extra full-major waiting period applies. Audit existing exposed names before changing them, even when their JSDoc is missing.
 
-In the prebuilt chat, every forwarded and region part is new, and they arrive in 2.x minors. Until then, you can only scope a token to the whole chat. `prompt-container` keeps its name. A page that styles `cds-aichat-custom-element` keeps working in 2.0, because #1535 keeps that tag as a deprecated alias.
+In the prebuilt chat, this record adds no hook your page can set beyond tokens, and a token applies to the whole chat. `cds-aichat::part(prompt-container)` keeps working. To style any other part, compose your own chat with the headless SDK.
 
-A token you set on a chat part sits below the chat's root, so it wins over a value set there. 1.x marks `injectCarbonTheme` and `layout.customProperties` deprecated, and links here. Both keep working until 2.0.0.
+1.x marks `injectCarbonTheme` and `layout.customProperties` deprecated, and links here. Both keep working until 2.0.0.
 
 The v2 retrofit does not translate private selectors or add guarantees to 1.x. Fixing defaults that masked inherited tokens can change existing pages; call those changes out in release notes. Light-DOM defaults now yield to page resets, so a global `p { margin }` rule can change a standalone editor with no build error. Review extensive overrides when upgrading, including compatible releases that change layout or defaults.
 
@@ -377,7 +329,7 @@ More public hooks mean more roles and aliases to preserve. Retrofitting editors 
 
 Forwarded aliases hold only inside a stated Carbon range. Outside it, a page's Carbon copy can make an alias miss with no error. Testing both ends adds a second Carbon install to the browser checks.
 
-The prebuilt chat's forwarding list grows with every component hook, and it spans two packages, so a mixed install can miss a new part silently. Forwarded part rules also apply chat-wide; only tokens scope to a region or a message.
+Parts stay out of reach in the prebuilt chat. A team that wants one spacing change there has to compose its own chat, which is far more work than a CSS rule. A composed chat writes its own user-facing text and owns its layout. Until the message-list and response-type components are stable, it also renders those itself. If that proves too much to ask, the chat's boundary gets revisited.
 
 ## Alternatives
 
@@ -385,38 +337,33 @@ The prebuilt chat's forwarding list grows with every component hook, and it span
 | --- | --- |
 | Tokens only | Rejected as the whole contract: cannot address arbitrary CSS on each layout box. Keep tokens for shared values. |
 | Parts only on each element's own markup | Insufficient: nested controls stay hidden. Adopt parts with forwarding inside each component. |
-| Two records: the component contract here, and the prebuilt chat in its own ADR | Rejected: the halves split cleanly, but the chat half only exists to make the component half usable in the prebuilt chat. One record keeps one decision and one discussion. The Proposal still separates them by package. |
-| Render the prebuilt chat in light DOM, with each component keeping its own shadow root | Rejected: the chat places your user-defined responses, custom footers, and writeable elements through native slots in its shadow root. Without one, it must move nodes your framework owns. Its own layout styles would join your page, so a `p { margin }` reset reaches them. Its token overrides would move to a document sheet scoped per chat. Its gain is plain selectors: `cds-aichat-markdown { … }` would work as written. |
-| Keep React's wrapper `div`, and document `cds-aichat-container` for React hosts | Rejected: React hosts would write a deprecated tag into their CSS, and it would break silently when the float container is removed |
-| Forward component parts under their own names | Rejected: two components can share a part name, such as `item`, and `exportparts` has no namespace. |
-| Mirror each component state as a token on its forwarded parts | Rejected: it multiplies the forwarding lists. `:state()` on a parted host does the same job, if the browser fixture confirms it. This is the fallback if it doesn't. |
-| Region parts and tokens only; defer component forwarding | The middle path. It covers the font-size case at a fraction of the cost: region parts need only a short, fixed list. It leaves every layout and spacing change blocked, because spacing is fixed at build time, not a token. A heading's margin needs a part. Rejected as the whole answer. |
-| Keep `data-rounded` and `data-stacked` as a convenience over the tokens | Rejected: Carbon 12 has no attribute-based rounding, so the chat would keep a second rounding model Carbon doesn't share |
-| Let you add a stylesheet inside the chat's shadow root, limited to public component parts | Rejected: real descendant selectors would let you scope a part rule to a region. But the chat's own markup becomes selectable, so it couples to private structure. It still stops at nested roots, such as markdown rendered inside another component. |
-| A type setting in the chat's markdown config | Rejected as the styling path: a JavaScript setting can't follow media queries, themes, or layers, and each new request becomes another option. A token on a region part does the same job. |
+| Forward every component hook through the prebuilt chat's element, under prefixed names | Deferred: an earlier version of this record proposed it. Its gain is that a prebuilt-chat host gets every part with one CSS rule, and no rebuild. But nothing structural can follow `::part()`, so a forwarded part rule applies chat-wide. Each scope you want, such as one response type, needs a name the chat publishes first, and only token values can be scoped to it. That list grows with every request. The forwarding lists also span two packages, so a mixed install can miss a new part with no error. |
+| Forward only the shell's region parts, its `slot-*` parts, through the prebuilt chat | Deferred: the shell already renders these parts, and the list is short and fixed. It would let a token scope to one region, such as larger text in the message list. It doesn't reach a single message or response type, and it commits names before hosts have tried a composed chat. It is the first step to take if tokens prove too coarse. |
+| Render the prebuilt chat in light DOM, or add a second chat element that does | Deferred: your selectors would reach every component, and scope them, as they do in a composed chat. But the chat's own stylesheet and markup join your page. Without a shadow root, `slot` children aren't projected at all, so content you place that way would have to move to the chat's element-based APIs. A second element avoids breaking the first, but adds a second render structure to build and test. That is too large a change to commit to 2.0.0. Revisit it if tokens and a composed chat don't cover what hosts need. |
+| Let you add a stylesheet inside the prebuilt chat's shadow root | Deferred: real descendant selectors would let you scope a part rule to a region or message. But the chat's own markup becomes selectable, so your CSS couples to private structure. It still stops at nested roots, such as markdown inside another component, and it isn't CSS-only. |
+| Keep `data-rounded` and `data-stacked` | Rejected: Carbon 12 has no attribute-based rounding, so the chat would keep a rounding model Carbon doesn't share |
 | Slot-first replacement | Rejected as the styling default: makes consumers rebuild behavior to change appearance. Add slots for concrete replacement needs. |
-| Light DOM everywhere or per-instance opt-out | Rejected for this retrofit: loses existing native slot composition and isolation, or requires two render structures. Preserve current light-DOM paths. |
-| Render markdown in light DOM instead of adding role parts | Rejected for this retrofit: page resets leak into every standalone message, and inside the prebuilt chat page selectors still can't reach it. The light-DOM layer rule then covers all rendered content, and the slots that project plugin output need a replacement. Its gain is ordinary selectors with no part list. |
+| Light DOM for every component, or a per-instance opt-out | Rejected for this retrofit: loses existing native slot composition and isolation, or requires two render structures. Preserve current light-DOM paths. |
+| Render markdown in light DOM instead of adding role parts | Rejected for this retrofit: page resets leak into every standalone message, and inside today's prebuilt chat page selectors still can't reach it. The light-DOM layer rule then covers all rendered content, and the slots that project plugin output need a replacement. Its gain is ordinary selectors with no part list. |
 | Stylesheet injection or subclassing | Rejected as the main escape hatch: couples CSS to private structure and still leaves nested roots. |
-| Ship the prebuilt chat's region parts in 1.x | Rejected: adding a part breaks nothing, and 1.x hosts could scope a token to messages sooner. But the names would become promises before this contract settles. The 1.x shell work would then have to preserve them through its own DOM changes. |
 | Isolate Carbon in every build, by default prefix or scoped registries | Rejected: a default prefix gives every host a second tag namespace to style, for a skew only some pages have. Scoped registries don't isolate the tags an element renders inside itself. React also creates elements through the page-wide registry, so they can't work across the React boundary. The prefixed build makes isolation an opt-in. |
-| Separate React implementations or headless replacements | Rejected for this contract: duplicates behavior or makes consumers own rendering just to change CSS. |
+| Separate React implementations, or unstyled copies of each component | Rejected for the component contract: duplicates behavior. Composing a chat with the headless SDK is different: it reuses these components, and this record accepts its cost for part-level styling in a chat. See Drawbacks. |
 
 Parts, tokens, and slots form one styling contract with distinct jobs. [CSS Shadow Parts](https://www.w3.org/TR/css-shadow-parts-1/), [Lit shadow DOM](https://lit.dev/docs/components/shadow-dom/#implementing-createrenderroot)
 
 ## Open questions
 
-### Does `::part()` followed by `:state()` work through the chat's boundaries?
+### Are tokens enough in the prebuilt chat?
 
-The specification allows a non-structural pseudo-class after a part, and `:state()` is one. This proposal relies on it for component states inside the chat. A browser fixture has to confirm it in every supported browser, across both of the chat's shadow boundaries. If it fails anywhere, the fallback is mirroring each state as a token on the component's parts.
+This record gives the prebuilt chat tokens, and sends part-level styling to a chat you compose with the headless SDK. If hosts need parts inside the prebuilt chat, Alternatives lists the options, from forwarding only the region parts to a chat rendered in light DOM. No date or threshold triggers that review; reports in the RFC discussion do. Which styling task would force you to compose a chat you'd otherwise take prebuilt?
 
-### Should Carbon stop resetting its own tokens on hosts?
+### Is it a promise which Carbon token a surface reads?
 
-Carbon 12's button set resets the button corner tokens on its host. A corner token you set on a region part then never reaches buttons inside a button set. Do we ask Carbon to set those defaults where a page rule can still win, or document the gap?
+Markdown reads Carbon's body type tokens, so setting `--cds-body-01-font-size` on it changes its text today. Its phone layout reads a different token. This proposal promises that a Carbon token you set reaches the component. It doesn't say whether a component can change which Carbon token a surface reads in a minor. A promise means documenting every Carbon token each component reads. No promise means an override through a Carbon token can stop working with no error, and the part is the route that holds. The question matters most in the prebuilt chat, where tokens are the only route.
 
-### When does the prefixed build ship?
+### Does `::part()` followed by `:state()` work in every supported browser?
 
-Opt-in isolation rests on the prefixed build (#1884), which has no scheduled release. Without it, a page whose Carbon falls outside the stated range has no fix.
+The specification allows a non-structural pseudo-class after a part, and `:state()` is one. This proposal relies on it for the state of a component nested inside another. A browser fixture has to confirm it in every supported browser. If it fails anywhere, the fallback is mirroring each state as a token on the nested component's parts.
 
 ### Which styling task is still blocked?
 
@@ -424,7 +371,7 @@ Which concrete styling task still needs a private selector or a stronger upgrade
 
 ## Decision
 
-Not decided. Feedback is due December 7, 2026, in the [RFC discussion](https://github.com/carbon-design-system/carbon-ai-chat/discussions/2481). A maintainer decides on or after that date.
+Not decided. Feedback is due December 14, 2026, in the [RFC discussion](https://github.com/carbon-design-system/carbon-ai-chat/discussions/2481). A maintainer decides on or after that date.
 
 <details>
 <summary>Appendix: evidence and references</summary>
@@ -446,9 +393,8 @@ Selected findings from October 6, 2026, at [commit b7c6a58](https://github.com/c
 | [Truncated text](https://github.com/carbon-design-system/carbon-ai-chat/blob/cedcb5d52ed95d2ea372b4be98f49448d0954d93/packages/ai-chat-components/src/components/truncated-text/src/truncated-text.ts#L209-L217) runs its focus step only on `transitionend`. [Its transition](https://github.com/carbon-design-system/carbon-ai-chat/blob/cedcb5d52ed95d2ea372b4be98f49448d0954d93/packages/ai-chat-components/src/components/truncated-text/src/truncated-text.scss#L38-L42) exists only under `prefers-reduced-motion: no-preference`. [Panel](https://github.com/carbon-design-system/carbon-ai-chat/blob/cedcb5d52ed95d2ea372b4be98f49448d0954d93/packages/ai-chat-components/src/components/chat-shell/src/panel.ts#L452-L469) completes on a timeout when no animation starts. | Behavior tied to a transition stops when the transition is absent or overridden. A timeout fallback or state-driven logic survives. |
 | [Panel](https://github.com/carbon-design-system/carbon-ai-chat/blob/cedcb5d52ed95d2ea372b4be98f49448d0954d93/packages/ai-chat-components/src/components/chat-shell/src/panel.scss#L86) and [code snippet](https://github.com/carbon-design-system/carbon-ai-chat/blob/cedcb5d52ed95d2ea372b4be98f49448d0954d93/packages/ai-chat-components/src/components/code-snippet/src/code-snippet.scss#L21-L24) set direction and theme defaults with `:host-context()`. | Defaults rest on a selector removed from the specification. Use inherited tokens or `:dir()`. |
 | [`@carbon/web-components`](https://github.com/carbon-design-system/carbon-ai-chat/blob/cedcb5d52ed95d2ea372b4be98f49448d0954d93/packages/ai-chat-components/package.json#L56) is a regular `^2.58.1` dependency today. v2 moves to `@carbon/web-components@3`. | A page can load a second Carbon copy that registers first. Forwarded aliases need a stated range and tests at both ends. |
-| [`cds-aichat-container`](https://github.com/carbon-design-system/carbon-ai-chat/blob/c68508d881d596e6f2a70ef6673329f160b1004b/packages/ai-chat/src/web-components/cds-aichat-container/cds-aichat-container.ts#L96-L103) keeps host content in its light DOM and projects it through the chat's slots. It [renders the app](https://github.com/carbon-design-system/carbon-ai-chat/blob/c68508d881d596e6f2a70ef6673329f160b1004b/packages/ai-chat/src/web-components/cds-aichat-container/cds-aichat-container.ts#L661-L668) into its own shadow root. React's `ChatContainer` [renders the same element](https://github.com/carbon-design-system/carbon-ai-chat/blob/c68508d881d596e6f2a70ef6673329f160b1004b/packages/ai-chat/src/react/ChatContainer.tsx#L228). | Page selectors and `::part()` stop at the chat's element. A light-DOM chat would lose that slot projection. |
-| [`cds-aichat-custom-element`](https://github.com/carbon-design-system/carbon-ai-chat/blob/c68508d881d596e6f2a70ef6673329f160b1004b/packages/ai-chat/src/web-components/cds-aichat-custom-element/index.ts#L355-L367) renders the container in a second shadow root and forwards `prompt-container`. The chat's input [forwards it first](https://github.com/carbon-design-system/carbon-ai-chat/blob/c68508d881d596e6f2a70ef6673329f160b1004b/packages/ai-chat/src/chat/components/input/Input.tsx#L692), into the container's root. The prompt-line shell [documents that part](https://github.com/carbon-design-system/carbon-ai-chat/blob/c68508d881d596e6f2a70ef6673329f160b1004b/packages/ai-chat-components/src/components/prompt-line/src/prompt-line-shell.ts#L48-L56) on the custom element only. A [demo test](https://github.com/carbon-design-system/carbon-ai-chat/blob/c68508d881d596e6f2a70ef6673329f160b1004b/demo/tests/react-host-compatibility.spec.ts#L313-L357) checks the part from every entry point. | Forwarding through the prebuilt chat already works for one part, across both boundaries. Each boundary needs the full list, and existing forwarded names are already public. |
-| [Markdown](https://github.com/carbon-design-system/carbon-ai-chat/blob/c68508d881d596e6f2a70ef6673329f160b1004b/packages/ai-chat-components/src/components/markdown/src/markdown.scss#L24) reads Carbon's type tokens with fallbacks and never sets them. Its [phone layout](https://github.com/carbon-design-system/carbon-ai-chat/blob/c68508d881d596e6f2a70ef6673329f160b1004b/packages/ai-chat-components/src/components/markdown/src/markdown.scss#L224-L235) switches to `body-02`. | A token set on a region part reaches markdown through every boundary. Layout modes can read a different token. |
+| [`cds-aichat-container`](https://github.com/carbon-design-system/carbon-ai-chat/blob/c68508d881d596e6f2a70ef6673329f160b1004b/packages/ai-chat/src/web-components/cds-aichat-container/cds-aichat-container.ts#L96-L103) keeps host content in its light DOM and projects it through the chat's slots. It [renders the app](https://github.com/carbon-design-system/carbon-ai-chat/blob/c68508d881d596e6f2a70ef6673329f160b1004b/packages/ai-chat/src/web-components/cds-aichat-container/cds-aichat-container.ts#L661-L668) into its own shadow root. React's `ChatContainer` [renders the same element](https://github.com/carbon-design-system/carbon-ai-chat/blob/c68508d881d596e6f2a70ef6673329f160b1004b/packages/ai-chat/src/react/ChatContainer.tsx#L228). | Page selectors and `::part()` stop at the chat's element. Inherited tokens cross it. |
+| [Markdown](https://github.com/carbon-design-system/carbon-ai-chat/blob/c68508d881d596e6f2a70ef6673329f160b1004b/packages/ai-chat-components/src/components/markdown/src/markdown.scss#L24) reads Carbon's type tokens with fallbacks and never sets them. Its [phone layout](https://github.com/carbon-design-system/carbon-ai-chat/blob/c68508d881d596e6f2a70ef6673329f160b1004b/packages/ai-chat-components/src/components/markdown/src/markdown.scss#L224-L235) switches to `body-02`. | A Carbon token set on an ancestor reaches markdown through every boundary. Layout modes can read a different token. |
 | The build [generates](https://github.com/carbon-design-system/carbon-ai-chat/blob/cedcb5d52ed95d2ea372b4be98f49448d0954d93/packages/ai-chat-components/package.json#L35) a Custom Elements Manifest and [ships](https://github.com/carbon-design-system/carbon-ai-chat/blob/cedcb5d52ed95d2ea372b4be98f49448d0954d93/packages/ai-chat-components/package.json#L28) it. When this row was written, component source had no `@csspart` or `@cssprop` tag. By November 9, one component, the conversational-search shell, documents one part. | The manifest lists almost no parts or tokens today, so coverage needs a mechanical definition, not a manifest count. |
 
 ### Standards and library precedents
