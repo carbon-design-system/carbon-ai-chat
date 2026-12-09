@@ -22,7 +22,7 @@ import type {
 } from '../../types/component/ChatContainer.js';
 
 /**
- * Attributes interface for the cds-aichat-custom-element web component.
+ * Attributes interface for the cds-aichat web component.
  * Extends {@link PublicConfig} with component-specific props, flattening all
  * config properties as top-level properties for TypeScript IntelliSense.
  *
@@ -39,10 +39,7 @@ import type {
  *
  * @category Web component
  */
-interface CdsAiChatCustomElementAttributes extends Omit<
-  PublicConfig,
-  'markdown'
-> {
+interface CdsAiChatAttributes extends Omit<PublicConfig, 'markdown'> {
   /**
    * Markdown rendering customization. Extends the framework-neutral
    * `PublicConfig.markdown` with web-component `customRenderers`.
@@ -129,4 +126,12 @@ interface CdsAiChatCustomElementAttributes extends Omit<
   renderUserDefinedInputNode?: WCRenderUserDefinedInputNode;
 }
 
-export { CdsAiChatCustomElementAttributes };
+/**
+ * The attributes of the `cds-aichat-custom-element` alias tag.
+ *
+ * @deprecated Use {@link CdsAiChatAttributes}, the same type under its new name.
+ * @category Web component
+ */
+type CdsAiChatCustomElementAttributes = CdsAiChatAttributes;
+
+export { CdsAiChatAttributes, CdsAiChatCustomElementAttributes };

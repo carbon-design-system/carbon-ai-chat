@@ -30,17 +30,19 @@ import type {
 } from '../../types/component/ChatContainer.js';
 
 /**
- * cds-aichat-custom-element renders a cds-aichat-container in its shadow root and hands it this element to fill, so
+ * cds-aichat renders a cds-aichat-container in its shadow root and hands it this element to fill, so
  * no default "floating" element is created. Everything the chat shows for the host sits in this element's light DOM,
  * where page CSS reaches it: content you slot by hand, what the render callbacks return, the instance's writeable
  * elements, markdown renderer output, and custom input content. Slots show it in the chat.
  *
  * Without an onViewChange property, it hides and shows itself as the chat closes and opens.
  *
- * The custom element should be sized using external CSS. When hidden, the 'cds-aichat--hidden' class is added to set dimensions to 0x0.
+ * The element should be sized using external CSS. When hidden, the 'cds-aichat--hidden' class is added to set dimensions to 0x0.
+ *
+ * `cds-aichat-custom-element` is a deprecated alias tag for the same class, and behaves the same.
  */
-class ChatCustomElement extends FlattenedConfigElement {
-  static is = `${prefix}-aichat-custom-element`;
+class ChatElement extends FlattenedConfigElement {
+  static is = `${prefix}-aichat`;
 
   /**
    * Shared stylesheet for hiding styles.
@@ -51,7 +53,7 @@ class ChatCustomElement extends FlattenedConfigElement {
     // Hide styles that override any external sizing. `CSSStyleSheet` is absent
     // on a server and `replaceSync` in jsdom, so skip styling there rather than
     // throwing at module-evaluation time.
-    ChatCustomElement.hideSheet?.replaceSync?.(`
+    ChatElement.hideSheet?.replaceSync?.(`
       :host {
         display: block;
       }
@@ -76,10 +78,10 @@ class ChatCustomElement extends FlattenedConfigElement {
     const root = super.createRenderRoot() as ShadowRoot;
 
     // now TS knows root.adoptedStyleSheets exists
-    if (ChatCustomElement.hideSheet) {
+    if (ChatElement.hideSheet) {
       root.adoptedStyleSheets = [
         ...root.adoptedStyleSheets,
-        ChatCustomElement.hideSheet,
+        ChatElement.hideSheet,
       ];
     }
     return root;
@@ -103,7 +105,7 @@ class ChatCustomElement extends FlattenedConfigElement {
    * const onBeforeRender = (instance: ChatInstance) => {
    *   this.instance = instance;
    * };
-   * // <cds-aichat-custom-element .onBeforeRender=${onBeforeRender}></cds-aichat-custom-element>
+   * // <cds-aichat .onBeforeRender=${onBeforeRender}></cds-aichat>
    * ```
    */
   @property({ attribute: false })
@@ -248,7 +250,7 @@ class ChatCustomElement extends FlattenedConfigElement {
 
   /**
    * The container half of the plugin-host protocol. Hosts land in this
-   * element's own light DOM — page DOM, since a `cds-aichat-custom-element` is
+   * element's own light DOM — page DOM, since a `cds-aichat` is
    * always the outermost chat element in its shadow chain — so a
    * consumer-loaded stylesheet reaches the plugin output. There is no outer
    * chat ancestor to defer to, so this surface takes every offer from the
@@ -424,7 +426,10 @@ class ChatCustomElement extends FlattenedConfigElement {
   }
 }
 
-export type { CdsAiChatCustomElementAttributes } from './types.js';
+export type {
+  CdsAiChatAttributes,
+  CdsAiChatCustomElementAttributes,
+} from './types.js';
 
-export { ChatCustomElement };
-export default ChatCustomElement;
+export { ChatElement };
+export default ChatElement;

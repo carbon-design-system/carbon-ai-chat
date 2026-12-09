@@ -12,4 +12,7 @@
  * @module
  */
 
-export type { CdsAiChatCustomElementAttributes } from '../cds-aichat/types.js';
+export type {
+  CdsAiChatAttributes,
+  CdsAiChatCustomElementAttributes,
+} from '../cds-aichat/types.js';

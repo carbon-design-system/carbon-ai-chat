@@ -18,6 +18,7 @@ const configBases = [
   { name: 'ChatSDKConfig', source: 'src/types/config/ChatSDKConfig.ts' },
 ];
 const basePath = 'src/web-components/shared/FlattenedConfigElement.ts';
+const prefix = readPrefixSetting();
 const hosts = [
   {
     name: 'ChatContainer',
@@ -34,7 +35,26 @@ const hosts = [
     },
   },
   {
+    name: 'ChatElement',
+    source: 'src/web-components/cds-aichat/cds-aichat.ts',
+    module: 'es/web-components/cds-aichat/cds-aichat.js',
+    barrel: {
+      source: 'src/web-components/cds-aichat/index.ts',
+      module: 'es/web-components/cds-aichat/index.js',
+    },
+    registrationSource: 'src/web-components/cds-aichat/register.ts',
+    attributesInterface: {
+      name: 'CdsAiChatAttributes',
+      source: 'src/web-components/cds-aichat/types.ts',
+    },
+  },
+  {
+    // The deprecated tag. The same class registers it, so its declaration is
+    // a copy of `ChatElement`'s under the old name, tag, and module.
     name: 'ChatCustomElement',
+    aliasOf: 'ChatElement',
+    tagName: `${prefix}-aichat-custom-element`,
+    deprecated: `Use \`${prefix}-aichat\`.`,
     source: 'src/web-components/cds-aichat/cds-aichat.ts',
     module:
       'es/web-components/cds-aichat-custom-element/cds-aichat-custom-element.js',
@@ -42,8 +62,9 @@ const hosts = [
       source: 'src/web-components/cds-aichat-custom-element/index.ts',
       module: 'es/web-components/cds-aichat-custom-element/index.js',
     },
+    registrationSource: 'src/web-components/cds-aichat/register.ts',
     attributesInterface: {
-      name: 'CdsAiChatCustomElementAttributes',
+      name: 'CdsAiChatAttributes',
       source: 'src/web-components/cds-aichat/types.ts',
     },
   },
@@ -65,7 +86,7 @@ export default {
   litelement: true,
   packagejson: false,
   plugins: [
-    carbonElementTagPlugin({ prefix: readPrefixSetting() }),
+    carbonElementTagPlugin({ prefix }),
     internalMembersPlugin(),
     // Keep last: it replaces the module list that earlier plugins look up by source path.
     createFlattenedConfigPlugin({

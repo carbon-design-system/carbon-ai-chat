@@ -18,6 +18,7 @@
         "src/sdk/index.ts",
         "src/web-components/**/index.ts",
         "src/web-components/cds-aichat-*/cds-aichat-*.ts",
+        "src/web-components/cds-aichat/{cds-aichat,register}.ts",
         "src/web-components/cds-aichat-custom-element/types.ts",
         "tasks/rollup.aichat.js",
         "tests/**/*.{ts,tsx}",

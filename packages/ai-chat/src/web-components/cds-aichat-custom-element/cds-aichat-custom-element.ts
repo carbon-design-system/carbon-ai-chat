@@ -15,5 +15,21 @@
  * @module
  */
 
-export type { CdsAiChatCustomElementAttributes } from '../cds-aichat/types.js';
-export { ChatCustomElement, default } from '../cds-aichat/cds-aichat.js';
+import { ChatElement } from '../cds-aichat/cds-aichat.js';
+
+/**
+ * The chat element's class under its 1.x name.
+ *
+ * @deprecated Use `ChatElement`, the default export of
+ * `@carbon/ai-chat/es/web-components/cds-aichat/cds-aichat.js`.
+ */
+const ChatCustomElement = ChatElement;
+/** @deprecated Use `ChatElement`. */
+type ChatCustomElement = ChatElement;
+
+export type {
+  CdsAiChatAttributes,
+  CdsAiChatCustomElementAttributes,
+} from '../cds-aichat/types.js';
+export { ChatCustomElement };
+export default ChatElement;

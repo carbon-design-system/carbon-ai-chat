@@ -311,7 +311,7 @@ const tag = 'cds-aichat-card'; const css = '--cds-token .cds-card';
 test('preserves the actual host module export and constructor for hyphenated prefixes in JS and DTS', async () => {
   const source = await fs.readFile(
     new URL(
-      '../../../ai-chat/src/web-components/cds-aichat-custom-element/index.ts',
+      '../../../ai-chat/src/web-components/cds-aichat/index.ts',
       import.meta.url
     ),
     'utf8'

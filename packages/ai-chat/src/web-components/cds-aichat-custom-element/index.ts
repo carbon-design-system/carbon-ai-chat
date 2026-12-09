@@ -7,21 +7,14 @@
  *  @license
  */
 
-import { defineCustomElement } from '@carbon/ai-chat-components/es/globals/register.js';
-import ChatCustomElement from '../cds-aichat/cds-aichat.js';
-import { installReactDomRenderer } from '../shared/react-dom-renderer.js';
-import '../cds-aichat-container/index.js';
+/**
+ * The 1.x entry for the chat element. It loads the `cds-aichat` entry, which
+ * registers `cds-aichat` and this folder's tag, `cds-aichat-custom-element`,
+ * as an alias.
+ *
+ * @deprecated Import `@carbon/ai-chat/es/web-components/cds-aichat/index.js`.
+ * @module
+ */
 
-export { default as __cds_aichat_container_register } from '../cds-aichat-container/index.js';
-
-installReactDomRenderer();
-
-defineCustomElement(ChatCustomElement);
-
-// The host class stays a default export so `ChatCustomElement` keeps naming the
-// root React type below; import the pure class entry for a named class.
-export default ChatCustomElement;
-export type { CdsAiChatCustomElementAttributes } from '../cds-aichat/types.js';
-// Before these paths had their own declarations they resolved to the root ones.
-// Keep those names so existing type imports through them still compile.
-export type * from '../../aiChatEntry.js';
+export * from '../cds-aichat/index.js';
+export { default } from '../cds-aichat/index.js';
