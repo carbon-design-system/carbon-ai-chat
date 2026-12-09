@@ -385,41 +385,40 @@ describeShared('handlers while an event runs', (makeDriver) => {
     await finishSend({ sent, done });
   });
 
-  it('waits for a send handler’s promise before it calls customSendMessage', async () => {
+  it('doesn’t wait for a send handler’s promise before it calls customSendMessage', async () => {
     const chat = await makeDriver();
-    const gate = deferred();
-    chat.on({ type: BusEventType.SEND, handler: () => gate.promise });
-    let done: Promise<void>;
-    await act(async () => {
-      done = chat.send('hello');
+    chat.on({
+      type: BusEventType.SEND,
+      handler: () => new Promise<void>(() => {}),
     });
-    await pause();
-    expect(chat.backend.requests).toHaveLength(0);
-    await act(async () => {
-      gate.resolve();
-    });
-    const sent = await chat.backend.next();
-    expect(sent.request.input.text).toBe('hello');
-    await finishSend({ sent, done });
+    const started = await startSend(chat, 'hello');
+    expect(started.sent.request.input.text).toBe('hello');
+    await finishSend(started);
+    expect(chat.messages()).toHaveLength(1);
   });
 
-  it('skips the later handlers for an event when one throws, and runs them all for the next', async () => {
+  it('skips the later pre:receive handlers when one throws, and runs them all for the next', async () => {
     const chat = await makeDriver();
     const later = vi.fn();
     chat.once({
-      type: BusEventType.RECEIVE,
+      type: BusEventType.PRE_RECEIVE,
       handler: () => {
-        throw new Error('receive failed');
+        throw new Error('pre:receive failed');
       },
     });
-    chat.on({ type: BusEventType.RECEIVE, handler: later });
-    // The call rejects with the handler's error; the messaging specs cover
-    // that, so it is only caught here.
-    await act(async () => {
-      await chat.messaging
-        .addMessage(textResponse('r1', 'r1'))
-        .catch((): void => undefined);
-    });
+    chat.on({ type: BusEventType.PRE_RECEIVE, handler: later });
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      // The call rejects with the handler's error; the messaging specs cover
+      // that, so it is only caught here.
+      await act(async () => {
+        await chat.messaging
+          .addMessage(textResponse('r1', 'r1'))
+          .catch((): void => undefined);
+      });
+    } finally {
+      log.mockRestore();
+    }
     expect(later).not.toHaveBeenCalled();
     await add(chat, 'r2');
     expect(idsOf(later)).toEqual(['r2']);
@@ -497,10 +496,13 @@ describeShared('a handler waiting on its own event type', (makeDriver) => {
     try {
       let innerError: unknown;
       let innerSettled = false;
-      const handler = vi.fn((event: BusEventReceive) => {
+      const handler = vi.fn(async (event: BusEventPreReceive) => {
         if (event.data.id !== 'outer') {
           return undefined;
         }
+        // After an await, as a check on a server would be, so the outer
+        // event is already running when the inner one fires.
+        await Promise.resolve();
         return chat.messaging.addMessage(textResponse('inner', 'inner')).then(
           () => {
             innerSettled = true;
@@ -511,7 +513,7 @@ describeShared('a handler waiting on its own event type', (makeDriver) => {
           }
         );
       });
-      chat.on({ type: BusEventType.RECEIVE, handler });
+      chat.on({ type: BusEventType.PRE_RECEIVE, handler });
       let outer: Promise<void>;
       await act(async () => {
         outer = chat.messaging.addMessage(textResponse('outer', 'outer'));

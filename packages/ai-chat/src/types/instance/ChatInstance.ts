@@ -123,9 +123,8 @@ interface ChatActions {
    * `customSendMessage` resolves, without waiting for a reply, and rejects when the send fails, times
    * out, or can't start.
    *
-   * A send made while the chat loads waits until every `chat:ready` handler
-   * settles. A handler that never settles holds those sends, so they never
-   * reach `customSendMessage`. Sends made after `chat:ready` fires don't wait.
+   * A send made while the chat loads waits for the load. The chat doesn't wait
+   * for `chat:ready` handlers.
    *
    * @param message The message to send.
    * @param options Options for the message sent.

@@ -56,7 +56,7 @@ import {
   isRequest,
   streamItemID,
 } from '../../utils/messageUtils';
-import { consoleError } from '../../utils/miscUtils';
+import { deepFreezeCopy } from '../../utils/lang/objectUtils';
 import {
   messageLocalItemIDs,
   topLevelLocalIDsOf,
@@ -1009,29 +1009,47 @@ class UpsertWorkflow {
   }
 
   /**
-   * Phase 2: fire `pre:receive` and re-validate the id in case a listener mutated it.
-   * Returns true when a handler canceled the write.
+   * Phase 2: gate on `pre:receive`, then check that its handlers left the IDs alone.
+   * Returns true when a handler canceled the write. A failed gate, or a changed ID, rejects,
+   * and a reply that was streaming under this ID leaves the conversation, as a cancel does.
    */
   private async firePreReceive(
     messageID: string,
     result: MessageResponse,
     isStale: () => boolean
   ): Promise<boolean> {
+    const requestID = result.request_id;
     const preReceiveEvent: BusEventPreReceive = {
       type: BusEventType.PRE_RECEIVE,
       data: result,
     };
-    await this.serviceManager.fire(preReceiveEvent, () => !isStale());
-    if (result.id !== messageID) {
-      if (!result.id) {
-        result.id = messageID;
-      } else {
-        throw new TypeError(
-          `upsertMessage: pre:receive handler changed message id from "${messageID}" to "${result.id}".`
+    const outcome = await this.serviceManager.eventBus.gate(
+      preReceiveEvent,
+      this.serviceManager.instance,
+      () => !isStale()
+    );
+    try {
+      if (outcome.kind === 'failed') {
+        throw outcome.error;
+      }
+      if (outcome.kind === 'canceled') {
+        return true;
+      }
+      this.incomingMessageService.restoreReceiveIdentity(
+        result,
+        messageID,
+        requestID,
+        'upsertMessage'
+      );
+      return false;
+    } catch (error) {
+      if (!isStale()) {
+        await this.serviceManager.messageCoordinator.dropCanceledReply(
+          messageID
         );
       }
+      throw error;
     }
-    return Boolean(preReceiveEvent.cancel);
   }
 
   /**
@@ -1391,26 +1409,22 @@ class UpsertWorkflow {
     result: MessageResponse,
     stamp: UpsertStamp
   ): Promise<void> {
+    if (this.isStale(stamp, result.request_id)) {
+      return;
+    }
+    // Handlers read a frozen copy of what the chat stored, so their edits change nothing.
+    const stored = this.serviceManager.store.getState().allMessagesByID[
+      messageID
+    ] as MessageResponse;
     const receiveEvent: BusEventReceive = {
       type: BusEventType.RECEIVE,
-      data: result,
+      data: deepFreezeCopy(cloneDeep(stored), stored),
     };
-    const eventValues = this.captureUpsertEvent(messageID, result, stamp);
-    try {
-      await this.serviceManager.fire(
-        receiveEvent,
-        () => !this.isStale(stamp, result.request_id)
-      );
-    } catch (error) {
-      consoleError('upsertMessage: receive handler threw, continuing.', error);
-    } finally {
-      eventValues?.commit();
-    }
-    if (!this.isStale(stamp, result.request_id)) {
-      this.serviceManager.messageCoordinator.finalizeStreamingMessage(
-        messageID
-      );
-    }
+    this.serviceManager.eventBus.notify(
+      receiveEvent,
+      this.serviceManager.instance
+    );
+    this.serviceManager.messageCoordinator.finalizeStreamingMessage(messageID);
   }
 }
 

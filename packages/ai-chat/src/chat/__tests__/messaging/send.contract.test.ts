@@ -17,6 +17,7 @@ import {
   MessageSendSource,
 } from '../../../aiChatEntry';
 import {
+  deferred,
   describeShared,
   finishSend,
   ids,
@@ -24,6 +25,14 @@ import {
   startSend,
   textResponse,
 } from '../helpers/contract';
+
+/**
+ * Waits a moment of real time. Handlers use it in place of `pause`, which
+ * wraps `act` and would nest it inside the call that fired the handler.
+ */
+function handlerDelay(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, 10));
+}
 
 // @covers instance.send event.pre:send event.send state.messages state.status
 // @covers config.messaging.customSendMessage export.aiChatEntry.MessageSendSource
@@ -115,6 +124,31 @@ describeShared('send', (makeDriver) => {
     expect(ids(chat)).toEqual(['host-id']);
   });
 
+  it("leaves the caller's message unfrozen and unchanged, and sends a frozen copy", async () => {
+    const chat = await makeDriver();
+    chat.on({
+      type: BusEventType.PRE_SEND,
+      handler: (event: BusEventPreSend) => {
+        event.data.input.text = 'edited';
+      },
+    });
+    const events = recordEvents(chat, [BusEventType.SEND]);
+    const request: MessageRequest = { input: { text: 'hello' } };
+    const before = structuredClone(request);
+    const started = await startSend(chat, request);
+    await finishSend(started);
+    const sentEvent = events.of<BusEventSend>(BusEventType.SEND)[0].data;
+    expect(sentEvent).not.toBe(request);
+    expect(sentEvent.input.text).toBe('edited');
+    expect(Object.isFrozen(sentEvent)).toBe(true);
+    expect(Object.isFrozen(request)).toBe(false);
+    expect(Object.isFrozen(request.input)).toBe(false);
+    expect(request).toEqual(before);
+    request.input.text = 'changed after the send';
+    expect(chat.messages()).toHaveLength(1);
+    expect(chat.messages()[0]).toMatchObject({ input: { text: 'edited' } });
+  });
+
   it('gives a string send an ID, and the same ID in state and to the backend', async () => {
     const chat = await makeDriver();
     const { sent } = await startSend(chat, 'hello');
@@ -144,6 +178,109 @@ describeShared('send', (makeDriver) => {
       started.sent.request.id,
       'r1',
     ]);
+  });
+
+  it('fires pre:send before the message shows', async () => {
+    const chat = await makeDriver();
+    const shownAtPreSend: number[] = [];
+    chat.on({
+      type: BusEventType.PRE_SEND,
+      handler: () => {
+        shownAtPreSend.push(chat.messages().length);
+      },
+    });
+    await finishSend(await startSend(chat, 'hello'));
+    expect(shownAtPreSend).toEqual([0]);
+    expect(chat.messages()).toHaveLength(1);
+  });
+
+  it('resolves undefined, shows nothing, and fires no send when a pre:send handler cancels after an await', async () => {
+    const chat = await makeDriver();
+    chat.on({
+      type: BusEventType.PRE_SEND,
+      handler: async (event: BusEventPreSend) => {
+        await handlerDelay();
+        event.cancel = true;
+      },
+    });
+    const events = recordEvents(chat, [BusEventType.SEND]);
+    let result: unknown = 'unset';
+    await act(async () => {
+      result = await chat.send('hello');
+    });
+    expect(result).toBeUndefined();
+    expect(chat.messages()).toEqual([]);
+    expect(chat.backend.requests).toHaveLength(0);
+    expect(events.types()).toEqual([]);
+    expect(chat.status()).toBe('ready');
+  });
+
+  it('sends the next message right after a canceled one', async () => {
+    const chat = await makeDriver();
+    chat.on({
+      type: BusEventType.PRE_SEND,
+      handler: async (event: BusEventPreSend) => {
+        if (event.data.input.text === 'first') {
+          await handlerDelay();
+          event.cancel = true;
+        }
+      },
+    });
+    let first: Promise<void>;
+    let second: Promise<void>;
+    await act(async () => {
+      first = chat.send('first');
+      second = chat.send('second');
+    });
+    await expect(first).resolves.toBeUndefined();
+    const sent = await chat.backend.next();
+    expect(sent.request.input.text).toBe('second');
+    await finishSend({ sent, done: second });
+    expect(chat.backend.texts()).toEqual(['second']);
+    expect(chat.messages().map((message) => message.id)).toEqual([
+      sent.request.id,
+    ]);
+  });
+
+  // Deliberate for now: whether Stop should cancel a send that is still in
+  // pre:send is an open Stop decision. Until then, there's no turn to stop.
+  it('ignores a Stop made while a pre:send handler is pending, and sends once it accepts', async () => {
+    const chat = await makeDriver();
+    const release = deferred();
+    chat.on({ type: BusEventType.PRE_SEND, handler: () => release.promise });
+    const stops = recordEvents(chat, [BusEventType.STOP_STREAMING]);
+    let done: Promise<void>;
+    await act(async () => {
+      done = chat.send('held');
+    });
+    await act(() => chat.messaging.stop());
+    expect(stops.types()).toEqual([]);
+    expect(chat.backend.requests).toHaveLength(0);
+    await act(async () => {
+      release.resolve();
+    });
+    const sent = await chat.backend.next();
+    expect(sent.request.input.text).toBe('held');
+    expect(sent.options.signal.aborted).toBe(false);
+    await finishSend({ sent, done });
+    expect(stops.types()).toEqual([]);
+  });
+
+  it('sends a request that holds a typed array', async () => {
+    const chat = await makeDriver();
+    const request: MessageRequest = {
+      input: {
+        text: 'bytes',
+        structured_data: Object.freeze({
+          user_defined: { bytes: new Uint8Array([1, 2]) },
+        }),
+      },
+    };
+    const started = await startSend(chat, request);
+    const { user_defined: data } = started.sent.request.input.structured_data;
+    expect(Array.from(data.bytes as Uint8Array)).toEqual([1, 2]);
+    await finishSend(started);
+    expect(chat.messages()).toHaveLength(1);
   });
 
   it('keeps a silent request in messages, marked history.silent', async () => {

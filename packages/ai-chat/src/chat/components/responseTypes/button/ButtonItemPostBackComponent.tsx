@@ -22,7 +22,6 @@ import {
   resolveChoiceText,
 } from '../../../../sdk/utils/messageUtils';
 import { consoleError } from '../../../../sdk/utils/miscUtils';
-import { setMessageOptionSelectedFromView } from '../../../../sdk/utils/messageMetadataCommands';
 import { MessageSendSource } from '../../../../types/events/eventBusTypes';
 import {
   ButtonItem,
@@ -71,14 +70,11 @@ function ButtonItemPostBackComponent({
     );
 
     requestFocus();
-    setMessageOptionSelectedFromView(
-      serviceManager,
-      ui_state.id,
-      messageRequest
-    );
+    // The send marks this button chosen once its pre:send handlers accept.
     serviceManager.actions.sendWithCatch(
       messageRequest,
-      MessageSendSource.POST_BACK_BUTTON
+      MessageSendSource.POST_BACK_BUTTON,
+      { setValueSelectedForMessageID: ui_state.id }
     );
   }, [messageItem, fullMessageID, requestFocus, serviceManager, ui_state.id]);
 

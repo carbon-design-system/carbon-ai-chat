@@ -435,16 +435,11 @@ function guardedMetadataWrites() {
       'mergeMessageHistory',
       'mergeMessageHistory',
     ],
-    setMessageOptionSelectedFromView: [
-      'isHumanAgentLocalOwner',
-      'messageSetOptionSelected',
-      'setMessageOptionSelected',
-    ],
   };
   const functions = get(metadataFile).statements.filter(
     ts.isFunctionDeclaration
   );
-  if (functions.length !== 2) {
+  if (functions.length !== 1) {
     issues.push('unexpected metadata entry');
   }
   for (const fn of functions) {
@@ -535,7 +530,6 @@ it('keeps ownership bookkeeping and ingress annotations at their exact internal 
     retainMessageCloneOwnership: ['src/sdk/utils/messageEventOwnership.ts'],
     retainLocalCloneOwnership: ['src/sdk/utils/messageEventOwnership.ts'],
     isHumanAgentMessageOwner: [metadataFile],
-    isHumanAgentLocalOwner: [metadataFile],
   };
   const seen = new Map<string, Set<string>>();
   for (const call of calls) {

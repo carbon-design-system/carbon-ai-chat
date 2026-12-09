@@ -428,40 +428,6 @@ describeShared('upsertMessage mixed with addMessage', (makeDriver) => {
   });
 });
 
-// @covers instance.messaging.upsertMessage event.receive state.messages
-describeShared('upsertMessage keeps receive edits', (makeDriver) => {
-  it('commits receive edits even when its handler throws, without changing a retained snapshot', async () => {
-    const chat = await makeDriver();
-    const response = textResponse('before', 'receive-edit');
-    let retained: MessageResponse;
-    const failure = new Error('receive handler failed');
-    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const receive = vi.fn((event: BusEventReceive) => {
-      retained = chat.messages()[0] as MessageResponse;
-      expect(event.data).toBe(response);
-      (event.data.output.generic[0] as { text: string }).text = 'edited';
-      throw failure;
-    });
-    chat.on({ type: BusEventType.RECEIVE, handler: receive });
-    try {
-      await act(async () => {
-        await expect(
-          chat.messaging.upsertMessage(
-            response.id,
-            MessageState.COMPLETE,
-            () => response
-          )
-        ).resolves.toBeUndefined();
-      });
-      expect(receive).toHaveBeenCalledTimes(1);
-      expect(outputTexts(retained)).toEqual(['before']);
-      expect(textsOf(chat, response.id)).toEqual(['edited']);
-    } finally {
-      log.mockRestore();
-    }
-  });
-});
-
 // @covers instance.messaging.upsertMessage event.userDefinedResponse event.customFooterSlot state.messages
 describeShared('upsertMessage keeps slot edits', (makeDriver) => {
   it.each([
