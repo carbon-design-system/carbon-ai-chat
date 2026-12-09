@@ -8,11 +8,11 @@
  */
 
 import { makeConfigStore } from '../../test_helpers';
-import { ChunkProcessingService } from '../../../src/chat/services/ChunkProcessingService';
-import { ConversationLifecycleService } from '../../../src/chat/services/ConversationLifecycleService';
+import { ChunkProcessingService } from '../../../src/chat/services/messaging/inbound/ChunkProcessingService';
+import { MessageCoordinator } from '../../../src/chat/services/messaging/MessageCoordinator';
 import { HydrationService } from '../../../src/chat/services/HydrationService';
-import { MessageUpsertCoordinator } from '../../../src/chat/services/MessageUpsertCoordinator';
-import { ReceiveService } from '../../../src/chat/services/ReceiveService';
+import { MessageUpsertCoordinator } from '../../../src/chat/services/messaging/inbound/MessageUpsertCoordinator';
+import { ReceiveService } from '../../../src/chat/services/messaging/inbound/ReceiveService';
 import { ServiceManager } from '../../../src/chat/services/ServiceManager';
 import { resolvablePromise } from '../../../src/chat/utils/resolvablePromise';
 import { PublicConfig } from '../../../src/types/config/PublicConfig';
@@ -62,9 +62,7 @@ function createHarness(config: PublicConfig = {}) {
     },
   } as unknown as ServiceManager;
   manager.chunkProcessingService = new ChunkProcessingService(manager);
-  manager.conversationLifecycleService = new ConversationLifecycleService(
-    manager
-  );
+  manager.messageCoordinator = new MessageCoordinator(manager);
   manager.hydrationService = new HydrationService(manager);
   manager.messageUpsertCoordinator = new MessageUpsertCoordinator(manager);
   const service = new ReceiveService(manager);
