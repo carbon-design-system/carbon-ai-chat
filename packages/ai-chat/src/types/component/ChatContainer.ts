@@ -775,6 +775,10 @@ interface ChatProps extends Omit<PublicConfig, 'markdown'> {
  * `className`, `id`, `style`, or `aria-*`) are forwarded to the underlying
  * host element.
  *
+ * @deprecated Use {@link ChatProps} with {@link Chat}, and apply the float
+ * layout classes yourself, as
+ * [Floating layout](../../../docs/Layout.md#floating-layout) shows. 2.x keeps
+ * `ChatContainer` working.
  * @category React
  */
 interface ChatContainerProps extends Omit<

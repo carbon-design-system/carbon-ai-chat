@@ -18,6 +18,8 @@ import { useChatHostElement } from './useChatHostElement.js';
  * The ChatContainer renders the chat through the `cds-aichat-container` web component, keeping the React app in the
  * host application's React tree.
  *
+ * @deprecated Use {@link Chat}, and apply the float layout classes yourself, as
+ * [Floating layout](../../docs/Layout.md#floating-layout) shows. 2.x keeps this component working.
  * @category React
  */
 function ChatContainer(
