@@ -7,17 +7,25 @@
  *  @license
  */
 
-import { VERSION } from '../../chat/utils/environmentVariables';
+import { VERSION } from '../../sdk/utils/environmentVariables';
 import { PersistedState } from '../../types/state/AppState';
-import { IS_SESSION_STORAGE } from '../../chat/utils/browserUtils';
-import { getSuffix } from '../../chat/services/NamespaceService';
+import { IS_SESSION_STORAGE } from '../../sdk/utils/browserUtils';
+import {
+  getSuffix,
+  truncateNamespace,
+} from '../../sdk/services/NamespaceService';
 
 /**
  * Reads and validates the Carbon AI Chat session from sessionStorage.
  * Returns null if no session exists, if the data is corrupt, or if the
  * session was written by a different version of the library (version mismatch).
  *
- * Pass the same namespace value as {@link PublicConfig.namespace} (if any).
+ * Pass the same namespace value as {@link PublicConfig.namespace} (if any). A namespace longer than 64
+ * characters is cut to its first 64, as the chat cuts it.
+ *
+ * @deprecated Removed in 2.0.0, which no longer saves session state to `sessionStorage`. Set
+ * {@link PublicConfig.persistedState}, save the value {@link PersistedStateConfig.onStateChange}
+ * gives you, and read your own copy instead.
  *
  * @category Utilities
  *
@@ -37,7 +45,7 @@ function readCarbonChatSession(namespace?: string): PersistedState | null {
     if (!IS_SESSION_STORAGE()) {
       return null;
     }
-    const key = `CARBON_CHAT_SESSION${getSuffix(namespace)}`;
+    const key = `CARBON_CHAT_SESSION${getSuffix(truncateNamespace(namespace))}`;
     const raw = window.sessionStorage.getItem(key);
     if (!raw) {
       return null;
