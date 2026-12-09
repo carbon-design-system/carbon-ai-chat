@@ -182,7 +182,7 @@ afterEach(() => {
 });
 
 describe('a remount inside the window keeps the conversation', () => {
-  it('O1: keeps the transcript, in the same chat, with a new instance', async () => {
+  it('O1: keeps the transcript, in the same chat, with the same instance', async () => {
     const namespace = freshNamespace();
     const first = await mountElement(reuseConfig(namespace));
     await addMessage(first.instance, 'kept');
@@ -193,7 +193,7 @@ describe('a remount inside the window keeps the conversation', () => {
 
     expect(managerOf(second.instance)).toBe(chat);
     expect(chat.isShutdown).toBe(false);
-    expect(second.instance).not.toBe(first.instance);
+    expect(second.instance).toBe(first.instance);
     expect(second.instance.state.get().messages.map(({ id }) => id)).toEqual(
       first.instance.state.get().messages.map(({ id }) => id)
     );
@@ -203,7 +203,7 @@ describe('a remount inside the window keeps the conversation', () => {
     expect(shutdown).not.toHaveBeenCalled();
   });
 
-  it("drops the released mount's state listeners while the adopted mount keeps its listeners", async () => {
+  it("keeps the first mount's state listeners, beside the adopting mount's, until they're removed", async () => {
     const namespace = freshNamespace();
     const config = reuseConfig(namespace);
     const first = await mountElement(config);
@@ -215,8 +215,6 @@ describe('a remount inside the window keeps the conversation', () => {
       oldSelector
     );
     await unmount(first);
-    oldSubscriber.mockClear();
-    oldSelector.mockClear();
 
     const second = await mountElement(config);
     const newSubscriber = vi.fn();
@@ -225,16 +223,19 @@ describe('a remount inside the window keeps the conversation', () => {
     second.instance.state.select((state) => state.messages.length, newSelector);
     await addMessage(second.instance, 'adopted');
 
-    expect(oldSubscriber).not.toHaveBeenCalled();
-    expect(oldSelector).not.toHaveBeenCalled();
+    const length = second.instance.state.get().messages.length;
+    expect(oldSubscriber).toHaveBeenCalled();
+    expect(oldSelector).toHaveBeenLastCalledWith(length);
     expect(newSubscriber).toHaveBeenCalled();
-    expect(newSelector).toHaveBeenLastCalledWith(
-      second.instance.state.get().messages.length
-    );
+    expect(newSelector).toHaveBeenLastCalledWith(length);
     stopOldSubscriber();
     stopOldSelector();
+    oldSubscriber.mockClear();
+    oldSelector.mockClear();
     newSubscriber.mockClear();
     await addMessage(second.instance, 'still-mounted');
+    expect(oldSubscriber).not.toHaveBeenCalled();
+    expect(oldSelector).not.toHaveBeenCalled();
     expect(newSubscriber).toHaveBeenCalled();
   });
 
@@ -277,7 +278,7 @@ describe('a remount inside the window keeps the conversation', () => {
       expect(mounted.element.onAfterRender).toHaveBeenCalled()
     );
 
-    expect(mounted.instance).not.toBe(firstInstance);
+    expect(mounted.instance).toBe(firstInstance);
     expect(managerOf(mounted.instance)).toBe(chat);
     expect(
       mounted.instance.state.get().messages.some(({ id }) => id === 'moved')
@@ -342,7 +343,7 @@ describe('two shells on one namespace (O12–O14)', () => {
 });
 
 describe('what a host sees (O19)', () => {
-  it('handlers from the released mount stop; the new mount’s run once', async () => {
+  it('handlers from the first mount keep running; each one runs once', async () => {
     const namespace = freshNamespace();
     const oldHandler = vi.fn();
     const oldOnce = vi.fn();
@@ -358,10 +359,57 @@ describe('what a host sees (O19)', () => {
     );
     await addMessage(second.instance, 'after');
 
-    expect(oldHandler).not.toHaveBeenCalled();
-    expect(oldOnce).not.toHaveBeenCalled();
+    expect(second.instance).toBe(first.instance);
+    expect(oldHandler).toHaveBeenCalledTimes(1);
+    expect(oldOnce).toHaveBeenCalledTimes(1);
     expect(newHandler).toHaveBeenCalledTimes(1);
     expect(newHandler.mock.calls[0][1]).toBe(second.instance);
+  });
+
+  it('a remount adds no listeners of its own to the chat', async () => {
+    const namespace = freshNamespace();
+    const onAfterRender = vi.fn();
+    const instances: ChatInstance[] = [];
+    // The real app renders, so its own subscribers count too.
+    const chatFor = (key: number) => (
+      <ChatContainer
+        key={key}
+        {...createBaseConfig()}
+        namespace={namespace}
+        openChatByDefault
+        messaging={{ skipWelcome: true }}
+        lifecycle={{ reuseInstance: true }}
+        onBeforeRender={(instance) => {
+          instances.push(instance);
+        }}
+        onAfterRender={onAfterRender}
+      />
+    );
+    const settle = () => new Promise((resolve) => setTimeout(resolve, 50));
+    const view = render(chatFor(0));
+    await waitFor(() => expect(onAfterRender).toHaveBeenCalledTimes(1), {
+      timeout: 5000,
+    });
+    await settle();
+    const chat = managerOf(instances[0]);
+    const counts = () => ({
+      bus: [...(chat.eventBus as any).handlersByType.values()].flat().length,
+      state: (chat.publicStateService as any).listeners.size,
+    });
+    const afterFirstMount = counts();
+
+    for (let remount = 1; remount <= 3; remount++) {
+      view.rerender(chatFor(remount));
+      await waitFor(
+        () => expect(onAfterRender).toHaveBeenCalledTimes(remount + 1),
+        { timeout: 5000 }
+      );
+      await settle();
+    }
+
+    expect(managerOf(instances[3])).toBe(chat);
+    expect(counts()).toEqual(afterFirstMount);
+    view.unmount();
   });
 });
 

@@ -12,10 +12,9 @@ import messages from '../../../packages/ai-chat/src/languages/en.json';
 // Keep the package source under its own TypeScript settings, not the demo's strict settings.
 const modules = import.meta.glob<Record<string, unknown>>([
   '../../../packages/ai-chat/src/chat/components/responseTypes/conversationalSearch/ConversationalSearch.tsx',
-  '../../../packages/ai-chat/src/chat/contexts/StoreContext.tsx',
-  '../../../packages/ai-chat/src/chat/contexts/IntlContext.ts',
-  '../../../packages/ai-chat/src/chat/contexts/WindowSizeContext.tsx',
-  '../../../packages/ai-chat/src/chat/utils/i18n.ts',
+  '../../../packages/ai-chat/src/chat/contexts/ChatContext.ts',
+  '../../../packages/ai-chat/src/chat/services/chatMountState.ts',
+  '../../../packages/ai-chat/src/sdk/utils/i18n.ts',
 ]);
 
 export async function mountConversationalSearch(root: HTMLElement) {
@@ -23,23 +22,20 @@ export async function mountConversationalSearch(root: HTMLElement) {
     await modules[
       '../../../packages/ai-chat/src/chat/components/responseTypes/conversationalSearch/ConversationalSearch.tsx'
     ]();
-  const storeModule =
+  const contextModule =
     await modules[
-      '../../../packages/ai-chat/src/chat/contexts/StoreContext.tsx'
+      '../../../packages/ai-chat/src/chat/contexts/ChatContext.ts'
     ]();
-  const intlModule =
+  const mountStateModule =
     await modules[
-      '../../../packages/ai-chat/src/chat/contexts/IntlContext.ts'
+      '../../../packages/ai-chat/src/chat/services/chatMountState.ts'
     ]();
   const formatterModule =
-    await modules['../../../packages/ai-chat/src/chat/utils/i18n.ts']();
-  const windowModule =
-    await modules[
-      '../../../packages/ai-chat/src/chat/contexts/WindowSizeContext.tsx'
-    ]();
+    await modules['../../../packages/ai-chat/src/sdk/utils/i18n.ts']();
   const state = {
     languagePack: messages,
     config: { public: { locale: 'en', shouldSanitizeHTML: true } },
+    view: {},
   };
   const store = {
     getState: () => state,
@@ -61,33 +57,30 @@ export async function mountConversationalSearch(root: HTMLElement) {
     componentModule.ConversationalSearch as React.ComponentType<
       Record<string, unknown>
     >;
-  const StoreContext = storeModule.StoreContext as React.Context<typeof store>;
-  const IntlContext = intlModule.IntlContext as React.Context<unknown>;
-  const WindowSizeContext = windowModule.WindowSizeContext as React.Context<{
-    width: number;
-    height: number;
-  }>;
+  const ChatContext = contextModule.ChatContext as React.Context<unknown>;
+  const ChatMountState = mountStateModule.ChatMountState as new (
+    serviceManager: unknown,
+    windowSize: { width: number; height: number }
+  ) => unknown;
   const createIntl = formatterModule.createIntl as (config: {
     locale: string;
     messages: Record<string, string>;
   }) => unknown;
+  // The chat's view reads its store, formatter, and window size from one
+  // mount state, so a stub service manager carries the first two.
+  const mountState = new ChatMountState(
+    { store, intl: createIntl({ locale: 'en', messages }) },
+    { width: innerWidth, height: innerHeight }
+  );
   createRoot(root).render(
     React.createElement(
-      StoreContext.Provider,
-      { value: store },
-      React.createElement(
-        IntlContext.Provider,
-        { value: createIntl({ locale: 'en', messages }) },
-        React.createElement(
-          WindowSizeContext.Provider,
-          { value: { width: innerWidth, height: innerHeight } },
-          React.createElement(ConversationalSearch, {
-            localMessageItem: item,
-            scrollElementIntoView: () => undefined,
-            isStreamingError: false,
-          })
-        )
-      )
+      ChatContext.Provider,
+      { value: mountState },
+      React.createElement(ConversationalSearch, {
+        localMessageItem: item,
+        scrollElementIntoView: () => undefined,
+        isStreamingError: false,
+      })
     )
   );
 }
