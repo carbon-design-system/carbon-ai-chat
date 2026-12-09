@@ -236,7 +236,7 @@ See [the streaming model](./Responses.md#streaming-and-updates) for how `partial
 
 ### Knowing which response is active
 
-{@link RenderUserDefinedState.isActiveResponse | isActiveResponse} is `true` while this response is the one {@link ChatSDKState.activeResponseId | activeResponseId} names. When that ID changes, the callback runs again for each response whose flag changed, even though no new event arrived for it. Use the flag to turn controls on or off without your own state subscription.
+{@link RenderUserDefinedState.isActiveResponse | isActiveResponse} is `true` while this response is the one the turn in flight is filling ({@link ChatSDKState.activeResponseId | activeResponseId}). It turns `false` when the turn ends or a later response of the same turn takes over. Then the callback runs again for each response whose flag changed, even though no new event arrived for it. Use the flag for controls that only make sense while the reply is still coming in.
 
 ```typescript
 renderUserDefinedCallback = (

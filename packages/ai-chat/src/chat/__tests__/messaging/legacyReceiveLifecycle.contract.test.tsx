@@ -17,8 +17,11 @@ import {
   contractChat,
   contractSetup,
   deferred,
+  fakeBackend,
+  instanceSender,
   mainPanelText,
   responseOf,
+  startSend,
   textItem,
   textResponse,
   userDefinedItem,
@@ -85,10 +88,17 @@ describe('public legacy receive lifecycle', () => {
   it('resolves receive before a held item callback and keeps a newer response active after the old reveal finishes', async () => {
     const entered = deferred();
     const release = deferred();
+    const backend = fakeBackend();
     const mount = await contractChat({
       openChatByDefault: true,
-      messaging: { skipWelcome: true },
+      messaging: {
+        skipWelcome: true,
+        customSendMessage: backend.customSendMessage,
+      },
     });
+    // Both responses answer a send that stays in flight, so the active response is named.
+    const turn = await startSend(instanceSender(mount.instance, backend), 'go');
+    const requestID = turn.sent.request.id;
     const listener = {
       type: BusEventType.USER_DEFINED_RESPONSE,
       handler: (event: BusEventUserDefinedResponse): Promise<void> | void => {
@@ -103,12 +113,13 @@ describe('public legacy receive lifecycle', () => {
     let receipt = Promise.resolve();
     try {
       await act(async () => {
-        receipt = mount.instance.messaging.addMessage(
-          responseOf('older-reveal', [
+        receipt = mount.instance.messaging.addMessage({
+          ...responseOf('older-reveal', [
             userDefinedItem('gate', { value: 'held callback' }),
             textItem('Later item from older response', 'later'),
-          ])
-        );
+          ]),
+          request_id: requestID,
+        });
         void receipt.catch((): void => undefined);
       });
       await bounded(entered.promise, 'Actual item callback entry');
@@ -133,11 +144,16 @@ describe('public legacy receive lifecycle', () => {
       expect(mainPanelText()).not.toContain('Later item from older response');
       await act(() =>
         mount.instance.messaging.addMessage(
-          textResponse('Newest response', 'newer-response')
+          textResponse('Newest response', 'newer-response', {
+            request_id: requestID,
+          })
         )
       );
       await waitFor(() => expect(mainPanelText()).toContain('Newest response'));
-      expect(accepted.messages.map(({ id }) => id)).toEqual(['older-reveal']);
+      expect(accepted.messages.map(({ id }) => id)).toEqual([
+        requestID,
+        'older-reveal',
+      ]);
       expect(mount.instance.state.get().activeResponseId).toBe(
         'newer-response'
       );

@@ -137,7 +137,8 @@ describe('SDK public upsert outcomes', () => {
         'model:i:0:f:0',
       ]);
       expect(drawnTexts(after, 'model')).toEqual(['Fixed child']);
-      expect(after.activeResponseId).toBe('model');
+      // The COMPLETE write ends the only stream, so no turn is in flight.
+      expect(after.activeResponseId).toBeNull();
       expect(drawnTexts(before, 'model')).toEqual([
         'Fixed child',
         'Draft child',

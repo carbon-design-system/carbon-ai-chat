@@ -326,7 +326,7 @@ describe('customLoadHistory at startup', () => {
     expect(eventIDs(end)).toEqual(['q1', 'a1']);
     const state = instance.state.get();
     expect(state.messages[1]).toMatchObject({ request_id: 'q1' });
-    expect(state.activeResponseId).toBe('a1');
+    expect(state.activeResponseId).toBeNull();
     expect(state.status).toBe('ready');
     expect(backend.requests).toHaveLength(0);
   });

@@ -28,8 +28,9 @@ describe('activeResponseId public state', () => {
     setupAfterEach();
   });
 
-  it('sets the active response from hydrated history and clears on restart', async () => {
-    const { instance, store } = await bootChat(createBaseConfig());
+  it('leaves the active response unset after history loads, and clears it on restart', async () => {
+    const { instance, store, serviceManager } =
+      await bootChat(createBaseConfig());
 
     await instance.messaging.insertHistory([
       {
@@ -57,8 +58,17 @@ describe('activeResponseId public state', () => {
     ]);
 
     await waitFor(() =>
-      expect(instance.state.get().activeResponseId).toBe('hist-2')
+      expect(instance.state.get().messages.map(({ id }) => id)).toEqual([
+        'hist-1',
+        'hist-2',
+      ])
     );
+    expect(instance.state.get().activeResponseId).toBeNull();
+
+    // A turn in flight names a response with no owner, so restart has one to clear.
+    serviceManager.messageCoordinator.requestStarted('request-1');
+    serviceManager.messageCoordinator.nameActiveResponse('hist-2');
+    expect(instance.state.get().activeResponseId).toBe('hist-2');
 
     store.dispatch(actions.restartConversation());
     expect(instance.state.get().activeResponseId).toBeNull();

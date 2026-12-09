@@ -25,6 +25,7 @@ import type {
   IncreaseOrDecrease,
 } from '../../../types/instance/ChatInstance';
 import actions from '../../store/actions';
+import { selectActiveResponseID } from '../../store/selectors';
 import type { ServiceManager } from '../ServiceManager';
 import { RequestQueue, type RequestToken } from './state/RequestQueue';
 import type { PendingMessageRequest } from './pendingRequestTypes';
@@ -891,7 +892,8 @@ class MessageCoordinator {
     request: { id?: string } = { id: messageID }
   ) {
     if (this.state.requestStarted(messageID, generation, request)) {
-      this.publish();
+      // A new turn starts with no reply, even if the last one's reply has no owner.
+      this.publish(true);
     }
   }
 
@@ -1078,16 +1080,41 @@ class MessageCoordinator {
     }
   }
 
-  private publish() {
+  /**
+   * Names `messageID` as the active response, if it belongs to the turn in flight. Writers call
+   * it right after they store the response, before its slots fire.
+   */
+  nameActiveResponse(messageID: string) {
+    const { store } = this.serviceManager;
+    if (
+      this.state.belongsToTurnInFlight(messageID) &&
+      selectActiveResponseID(store.getState()) !== messageID
+    ) {
+      store.dispatch(actions.setActiveResponseId(messageID));
+    }
+  }
+
+  /**
+   * Mirrors status, error, and the active response into the store, in one update. The active
+   * response stays only while it belongs to the turn in flight, so it clears where `status`
+   * leaves `submitted` or `streaming`.
+   */
+  private publish(startsTurn = false) {
     const status = this.state.getStatus();
     const error = this.currentError();
     const state = this.serviceManager.store.getState();
+    const named = selectActiveResponseID(state);
+    const activeResponseID =
+      !startsTurn && named && this.state.belongsToTurnInFlight(named)
+        ? named
+        : null;
     if (
       state.conversationStatus !== status ||
-      state.conversationError !== error
+      state.conversationError !== error ||
+      named !== activeResponseID
     ) {
       this.serviceManager.store.dispatch(
-        actions.setConversationLifecycle(status, error)
+        actions.setConversationLifecycle(status, error, activeResponseID)
       );
     }
   }

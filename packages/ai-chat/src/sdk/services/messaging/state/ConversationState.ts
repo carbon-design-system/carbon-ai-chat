@@ -312,6 +312,25 @@ class ConversationState {
     return false;
   }
 
+  /** True while a send's request is in flight or a response streams. */
+  isTurnInFlight() {
+    return this.activeRequests.size > 0 || this.activeResponses.size > 0;
+  }
+
+  /**
+   * True when the response belongs to the turn in flight: it streams, the request that owns it
+   * is in flight, or no request owns it and a turn is in flight.
+   */
+  belongsToTurnInFlight(messageID: string) {
+    if (this.activeResponses.has(messageID)) {
+      return true;
+    }
+    const owner = this.responseOwners.get(messageID);
+    return owner === undefined
+      ? this.isTurnInFlight()
+      : this.activeRequests.has(owner);
+  }
+
   getStatus(): ConversationStatus {
     if (this.failure) {
       return 'error';
@@ -319,17 +338,17 @@ class ConversationState {
     if (this.hydrating) {
       return 'loading';
     }
+    if (!this.isTurnInFlight()) {
+      return 'ready';
+    }
     if (this.activeResponses.size) {
       return 'streaming';
     }
-    if (this.activeRequests.size) {
-      return [...this.activeRequests.keys()].some((id) =>
-        this.respondedRequests.has(id)
-      )
-        ? 'streaming'
-        : 'submitted';
-    }
-    return 'ready';
+    return [...this.activeRequests.keys()].some((id) =>
+      this.respondedRequests.has(id)
+    )
+      ? 'streaming'
+      : 'submitted';
   }
 }
 

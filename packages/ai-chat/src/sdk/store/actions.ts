@@ -265,9 +265,15 @@ const actions = {
 
   setConversationLifecycle(
     status: ConversationStatus,
-    error: Readonly<ChatSDKErrorData> | null
+    error: Readonly<ChatSDKErrorData> | null,
+    activeResponseId: string | null
   ) {
-    return { type: SET_CONVERSATION_LIFECYCLE, status, error };
+    return {
+      type: SET_CONVERSATION_LIFECYCLE,
+      status,
+      error,
+      activeResponseId,
+    };
   },
 
   setActiveResponseId(activeResponseId: string | null) {

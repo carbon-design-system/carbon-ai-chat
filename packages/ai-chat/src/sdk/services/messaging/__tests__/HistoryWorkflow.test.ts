@@ -92,7 +92,6 @@ it('keeps insertion response and footer replays separate and restores scroll las
     'load',
     'write',
     'complete:historical',
-    'write',
     'responses',
   ]);
   responses.doResolve();

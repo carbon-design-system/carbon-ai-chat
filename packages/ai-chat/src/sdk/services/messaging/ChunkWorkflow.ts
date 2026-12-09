@@ -15,7 +15,6 @@ import {
   eventValueMapper,
 } from '../../utils/messageEventOwnership';
 
-import actions from '../../store/actions';
 import {
   chunkHasDisplayableContent,
   FinalResponseChunk,
@@ -263,7 +262,7 @@ class ChunkWorkflow {
       requestErrors,
       isCurrent: isWriteCurrent,
     } = this.chunkQueue[0];
-    const { store, restartCount: initialRestartCount } = this.serviceManager;
+    const { restartCount: initialRestartCount } = this.serviceManager;
     const isCurrent = () =>
       isWriteCurrent() &&
       restartGeneration === this.restartGeneration &&
@@ -339,7 +338,7 @@ class ChunkWorkflow {
       }
       if (messageID) {
         runCoreOperation(() =>
-          store.dispatch(actions.setActiveResponseId(messageID))
+          this.serviceManager.messageCoordinator.nameActiveResponse(messageID)
         );
       }
 

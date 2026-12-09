@@ -287,9 +287,7 @@ function applyReceivedWrite(
       message
     );
     return {
-      state: applyAssistantMessageState(full.state, {
-        activeResponseId: message.id,
-      }),
+      state: full.state,
       ownership: { kind: 'upsert', messageID: full.messageID },
     };
   }
@@ -429,11 +427,19 @@ const stateReducers: { [key: string]: ReducerType } = {
     action: {
       status: ConversationState['conversationStatus'];
       error: ConversationState['conversationError'];
+      activeResponseId: string | null;
     }
   ): ConversationState => ({
     ...state,
     conversationStatus: action.status,
     conversationError: action.error,
+    assistantMessageState:
+      state.assistantMessageState.activeResponseId === action.activeResponseId
+        ? state.assistantMessageState
+        : {
+            ...state.assistantMessageState,
+            activeResponseId: action.activeResponseId,
+          },
   }),
 
   [HYDRATE_MESSAGE_HISTORY]: (
@@ -445,15 +451,12 @@ const stateReducers: { [key: string]: ReducerType } = {
       ...action.messageHistory,
     };
 
-    const messageIDs = newState.assistantMessageState.messageIDs;
-
+    // History is never a turn's reply, so the active response stays as it was.
     return {
       ...newState,
       assistantMessageState: {
         ...newState.assistantMessageState,
-        activeResponseId: messageIDs.length
-          ? messageIDs[messageIDs.length - 1]
-          : null,
+        activeResponseId: state.assistantMessageState.activeResponseId,
       },
     };
   },
@@ -1066,9 +1069,12 @@ const ownershipReducers: {
         ...state.assistantMessageState,
         messageIDs: newMessageIDs,
         localMessageIDs: newMessageItemsIDs,
-        activeResponseId: newMessageIDs.length
-          ? newMessageIDs[newMessageIDs.length - 1]
-          : null,
+        // Removing the active response clears it; no other message takes its place.
+        activeResponseId: messageIDs.includes(
+          state.assistantMessageState.activeResponseId
+        )
+          ? null
+          : state.assistantMessageState.activeResponseId,
       },
     };
 
@@ -1217,10 +1223,6 @@ const ownershipReducers: {
                 [messageID]: nextMessageRef,
               }),
         allMessageItemsByID: newLocalItemsByID,
-        assistantMessageState: {
-          ...state.assistantMessageState,
-          activeResponseId: messageID,
-        },
       };
     } else {
       const { otherLocalIDs, insertPoint } = computeLocalIDInsertionPoint(
@@ -1250,7 +1252,6 @@ const ownershipReducers: {
           ...state.assistantMessageState,
           messageIDs: nextMessageIDs,
           localMessageIDs: newLocalMessageIDs,
-          activeResponseId: messageID,
         },
       };
     }

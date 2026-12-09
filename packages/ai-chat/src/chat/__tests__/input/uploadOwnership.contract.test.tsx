@@ -20,18 +20,21 @@ import {
 } from '../../../aiChatEntry';
 import {
   DANA,
+  addChunk,
   allByRole,
   byRole,
   click,
   contractChat,
   contractSetup,
   deferred,
+  finalChunk,
   getByTestId,
   isDisabled,
+  partialText,
   pause,
   pickFiles,
   shownText,
-  textResponse,
+  textItem,
   typeText,
 } from '../helpers/contract';
 
@@ -93,10 +96,10 @@ describe('public upload and agent submission ownership', () => {
       upload: { isOn: true, onFileUpload: () => upload.promise },
     });
     try {
-      await act(() =>
-        mount.instance.messaging.addMessage(
-          textResponse('Retained upload reply', 'before-upload')
-        )
+      // A streaming reply keeps a turn in flight, so the reply is the active response.
+      await addChunk(
+        mount.instance,
+        partialText('before-upload', 'reply', 'Retained upload reply')
       );
       expect(mount.instance.state.get().activeResponseId).toBe('before-upload');
       await act(async () => {
@@ -115,6 +118,12 @@ describe('public upload and agent submission ownership', () => {
       });
       expect(sent).toHaveLength(0);
       expect(mount.instance.state.get().activeResponseId).toBe('before-upload');
+      await addChunk(
+        mount.instance,
+        finalChunk('before-upload', [
+          textItem('Retained upload reply', 'reply'),
+        ])
+      );
       await act(async () => {
         upload.resolve(FILE);
         await upload.promise;

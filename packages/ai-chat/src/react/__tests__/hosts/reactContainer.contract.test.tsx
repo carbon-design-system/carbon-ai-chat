@@ -737,6 +737,17 @@ describe('renderUserDefinedResponse isActiveResponse', () => {
     expect(chat.eventsFor('r1')).toBe(r1Events);
     expect(chat.disagreements).toEqual([]);
   });
+
+  it('turns false when the turn ends, with no new event for the reply', async () => {
+    const chat = await mountInTurn();
+    await chat.reply('r1');
+    await waitFor(() => expect(chat.lastFlag('r1')).toBe(true));
+    const r1Events = chat.eventsFor('r1');
+    await finishSend(chat.turn);
+    await waitFor(() => expect(chat.lastFlag('r1')).toBe(false));
+    expect(chat.eventsFor('r1')).toBe(r1Events);
+    expect(chat.disagreements).toEqual([]);
+  });
 });
 
 // @covers react.ChatContainer.renderUserDefinedInputNode
