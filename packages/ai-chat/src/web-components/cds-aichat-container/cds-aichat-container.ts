@@ -139,6 +139,13 @@ export const bootModuleLoader = {
  * DOM, where page CSS reaches it, and the app's own `<slot>` elements pick it
  * up from the same shadow root. Inside an outer chat element, that content
  * goes in the outer element's light DOM instead.
+ *
+ * `cds-aichat` renders this element inside its shadow root, and keeps doing
+ * so. Mounting it on a page as the float chat is deprecated.
+ *
+ * @deprecated As a host element, use `cds-aichat` and apply the float layout
+ * classes yourself, as the Layout guide's "Floating layout" section shows. 2.x
+ * keeps this element working as the float chat.
  */
 class ChatContainer extends FlattenedConfigElement {
   static is = `${prefix}-aichat-container`;
@@ -244,7 +251,7 @@ class ChatContainer extends FlattenedConfigElement {
    * Called before a view change (the chat opening or closing). Async — return a
    * Promise to defer the view change until it resolves.
    *
-   * This is an opt-in observation hook. Unlike `cds-aichat-custom-element`, the
+   * This is an opt-in observation hook. Unlike `cds-aichat`, the
    * container has no wrapping element to size, so no default visibility
    * behavior runs when this property is omitted.
    *
@@ -257,7 +264,7 @@ class ChatContainer extends FlattenedConfigElement {
   /**
    * Called when a view change (the chat opening or closing) is complete.
    *
-   * This is an opt-in observation hook. Unlike `cds-aichat-custom-element`, the
+   * This is an opt-in observation hook. Unlike `cds-aichat`, the
    * container has no wrapping element to size, so no default visibility
    * behavior runs when this property is omitted.
    *
@@ -891,6 +898,10 @@ declare global {
  * `"off"`, and `"no"` turn it off, and removing it leaves the field to
  * `config`, or its default.
  *
+ * @deprecated Use {@link CdsAiChatAttributes} with `cds-aichat`, and apply the
+ * float layout classes yourself, as
+ * [Floating layout](../../../docs/Layout.md#floating-layout) shows. 2.x keeps
+ * `cds-aichat-container` working.
  * @category Web component
  */
 interface CdsAiChatContainerAttributes extends Omit<PublicConfig, 'markdown'> {

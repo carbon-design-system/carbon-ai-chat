@@ -331,7 +331,7 @@ export enum LayoutCustomProperties {
    *
    * Or directly via CSS on any ancestor of the chat host:
    * ```css
-   * cds-aichat-custom-element { --cds-aichat-prompt-border: 1px solid var(--cds-border-subtle-01); }
+   * cds-aichat { --cds-aichat-prompt-border: 1px solid var(--cds-border-subtle-01); }
    * ```
    */
   prompt_border = 'prompt-border',

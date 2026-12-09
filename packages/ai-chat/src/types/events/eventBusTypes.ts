@@ -726,7 +726,7 @@ export interface BusEventUserDefinedResponse extends BusEvent {
     fullMessage: Message;
 
     /**
-     * The slot name for users of the web components cds-aichat-container or cds-aichat-custom-element.
+     * The slot name for users of the web components cds-aichat-container or cds-aichat.
      */
     slot?: string;
 
@@ -760,7 +760,7 @@ export interface BusEventChunkUserDefinedResponse extends BusEvent {
     chunk: PartialOrCompleteItemChunk;
 
     /**
-     * The slot name for users of the web components cds-aichat-container or cds-aichat-custom-element.
+     * The slot name for users of the web components cds-aichat-container or cds-aichat.
      */
     slot?: string;
   };

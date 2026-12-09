@@ -10,7 +10,7 @@
 /**
  * Shared Lit base class for the web components that expose a flattened
  * {@link PublicConfig} surface (`cds-aichat-container` and
- * `cds-aichat-custom-element`).
+ * `cds-aichat`).
  *
  * It contributes every flattened reactive property from the single
  * {@link FLATTENED_PUBLIC_CONFIG_FIELDS} table and derives `resolvedConfig`

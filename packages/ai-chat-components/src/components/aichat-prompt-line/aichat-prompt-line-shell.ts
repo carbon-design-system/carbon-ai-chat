@@ -46,11 +46,11 @@ import styles from './aichat-prompt-line-shell.scss?lit';
  * }
  * ```
  *
- * When embedded inside `cds-aichat-custom-element`, the part is forwarded
+ * When embedded inside `cds-aichat`, the part is forwarded
  * through the shadow hierarchy and reachable from the outermost host:
  *
  * ```css
- * cds-aichat-custom-element::part(prompt-container) {
+ * cds-aichat::part(prompt-container) {
  *   border: 1px solid var(--cds-border-subtle-01);
  * }
  * ```
@@ -62,7 +62,7 @@ import styles from './aichat-prompt-line-shell.scss?lit';
  * chat host can set it:
  *
  * ```css
- * cds-aichat-custom-element {
+ * cds-aichat {
  *   --cds-aichat-prompt-border: 1px solid var(--cds-border-subtle-01);
  * }
  * ```

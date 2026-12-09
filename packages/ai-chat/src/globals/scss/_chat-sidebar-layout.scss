@@ -11,7 +11,7 @@
  *
  * These styles dock the chat to the inline edge of the viewport as a fixed-width
  * panel that slides in and out. They can be applied to ChatCustomElement (or the
- * cds-aichat-custom-element host) so the open/closed view changes animate.
+ * cds-aichat host) so the open/closed view changes animate.
  * Logical properties give automatic RTL support.
  *
  * Usage (Sass — mixin, for composing into your own stylesheet):
