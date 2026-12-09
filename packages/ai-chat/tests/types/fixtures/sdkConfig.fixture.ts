@@ -32,7 +32,6 @@ import {
 // The SDK base types stay out of the package entries in 1.x, so they come from their modules.
 import type { ChatSDKConfig } from '../../../src/types/config/ChatSDKConfig';
 import type { MessagingConfig } from '../../../src/types/config/ChatSDKConfigMessaging';
-import type { ChatSDKPersistedStateConfig } from '../../../src/types/config/ChatSDKPersistedStateConfig';
 import type { ChatSDKServiceDeskConfig } from '../../../src/types/config/ChatSDKServiceDeskConfig';
 import type { ChatInstance } from '../../../src/types/instance/ChatSDKInstance';
 
@@ -62,6 +61,7 @@ export const sdkServiceDeskFields: Record<
   true
 > = {
   availabilityTimeoutSeconds: true,
+  skipConnectHumanAgentCard: true,
   agentJoinTimeoutSeconds: true,
   allowReconnect: true,
   onScreenShareRequest: true,
@@ -175,14 +175,14 @@ export const sdkSaved: ChatSDKConfig = {
     onStateChange: (state: PersistedHumanAgentState) => state.isConnected,
   },
 };
-export const savedConnection: ChatSDKPersistedStateConfig<PersistedHumanAgentState> =
+export const savedConnection: PersistedStateConfig<PersistedHumanAgentState> =
   sdkSaved.humanAgentState!;
 export const prebuiltSaved: ChatUIConfig = {
   persistedState: {
     onStateChange: (state) => state.humanAgentState.isConnected,
   },
 };
-export const prebuiltSavedBase: ChatSDKPersistedStateConfig<PersistableState> =
+export const prebuiltSavedBase: PersistedStateConfig<PersistableState> =
   {} as PersistedStateConfig;
 export const noHumanAgentState: ChatUIConfig = {
   // @ts-expect-error The full config saves the connection through persistedState.

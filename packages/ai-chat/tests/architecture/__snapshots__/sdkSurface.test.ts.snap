@@ -232,6 +232,17 @@ interface ChainOfThoughtStep (src/types/messaging/Messages.ts)
   title?: string
   tool_name?: string
 
+interface ChatConfig (src/types/config/ChatSDKConfig.ts)
+  debug?: boolean
+  isReadonly?: boolean
+  lifecycle?: LifecycleConfig
+  messaging?: MessagingConfig<I>
+  namespace?: string
+  onError?: (data: ErrorData) => void
+  serviceDesk?: ServiceDeskConfig
+  serviceDeskFactory?: (parameters: ServiceDeskFactoryOptions<I>) => Promise<ServiceDesk>
+  upload?: UploadConfig
+
 interface ChatInstance (src/types/instance/ChatSDKInstance.ts)
   messaging: ChatInstanceMessaging
   off: (handlers: EventBusSubscriptions) => ChatInstance
@@ -261,7 +272,7 @@ interface ChatInstanceServiceDesk (src/types/instance/ChatInstanceServiceDeskAct
 
 interface ChatSDKConfig (src/types/config/ChatSDKConfig.ts)
   debug?: boolean
-  humanAgentState?: ChatSDKPersistedStateConfig<PersistedHumanAgentState>
+  humanAgentState?: PersistedStateConfig<PersistedHumanAgentState>
   isReadonly?: boolean
   lifecycle?: LifecycleConfig
   messaging?: MessagingConfig<I>
@@ -282,15 +293,12 @@ interface ChatSDKHandle (src/sdk/handle.ts)
   state: import(".").ChatStateAccess<import(".").ChatState>
   updateConfig: (next: ChatSDKConfig) => Promise<void>
 
-interface ChatSDKPersistedStateConfig (src/types/config/ChatSDKPersistedStateConfig.ts)
-  initialState?: S
-  onStateChange?: (state: S) => void
-
 interface ChatSDKServiceDeskConfig (src/types/config/ChatSDKServiceDeskConfig.ts)
   agentJoinTimeoutSeconds?: number
   allowReconnect?: boolean
   availabilityTimeoutSeconds?: number
   onScreenShareRequest?: (options: { signal: AbortSignal; }) => Promise<ScreenShareState>
+  skipConnectHumanAgentCard?: boolean
 
 interface ChatState (src/types/instance/ChatSDKState.ts)
   activeResponseId: string
@@ -364,6 +372,11 @@ interface ErrorData (src/types/config/ChatSDKErrorData.ts)
   message: string
   messageID?: string
   otherData?: unknown
+
+interface EventBus (src/types/instance/EventHandlers.ts)
+  off: (handlers: EventBusSubscription<I, E> | EventBusSubscription<I, E>[]) => EventBus<I, E>
+  on: (handlers: EventBusSubscription<I, E> | EventBusSubscription<I, E>[]) => EventBus<I, E>
+  once: (handlers: EventBusSubscription<I, E> | EventBusSubscription<I, E>[]) => EventBus<I, E>
 
 interface EventBusSubscription (src/types/instance/EventHandlers.ts)
   handler: EventBusHandler<BusEvent, I>
@@ -609,6 +622,10 @@ interface PersistedHumanAgentState (src/types/state/PersistedHumanAgentState.ts)
   responseUserProfiles: Record<string, ResponseUserProfile>
   serviceDeskState?: unknown
 
+interface PersistedStateConfig (src/types/config/PersistedStateConfig.ts)
+  initialState?: S
+  onStateChange?: (state: S) => void
+
 interface PreviewCardItem (src/types/messaging/Messages.ts)
   additional_data?: unknown
   agent_message_type?: HumanAgentMessageType
@@ -677,6 +694,12 @@ interface ServiceDeskCallback (src/types/config/ServiceDeskConfig.ts)
   updateAgentAvailability: (availability: AgentAvailability) => Promise<void>
   updateCapabilities: (capabilities: Partial<ServiceDeskCapabilities>) => void
   updatePersistedState: (state: DeepPartial<TPersistedStateType>, mergeWithCurrent?: boolean) => void
+
+interface ServiceDeskConfig (src/types/config/ServiceDeskConfig.ts)
+  agentJoinTimeoutSeconds?: number
+  allowReconnect?: boolean
+  availabilityTimeoutSeconds?: number
+  skipConnectHumanAgentCard?: boolean
 
 interface ServiceDeskFactoryOptions (src/types/config/ServiceDeskConfig.ts)
   callback: ServiceDeskCallback<unknown>

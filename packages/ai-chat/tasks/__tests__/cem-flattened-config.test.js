@@ -714,7 +714,7 @@ test('reads all current source fields without loading a DOM-dependent host', () 
     },
     [],
     hosts,
-    [{ name: 'ChatSDKConfig', source: sdkConfigPath }]
+    [{ name: 'ChatConfig', source: sdkConfigPath }]
   );
   const declaration = result.modules[0].declarations[0];
   const names = new Set(declaration.members.map((member) => member.name));
@@ -729,7 +729,7 @@ test('reads all current source fields without loading a DOM-dependent host', () 
       (node) =>
         ts.isInterfaceDeclaration(node) && node.name.text === 'ChatUIConfig'
     );
-  const sdkConfigInterface = ts
+  const sharedConfigInterface = ts
     .createSourceFile(
       sdkConfigPath,
       sdkConfigSource,
@@ -738,21 +738,18 @@ test('reads all current source fields without loading a DOM-dependent host', () 
     )
     .statements.find(
       (node) =>
-        ts.isInterfaceDeclaration(node) && node.name.text === 'ChatSDKConfig'
+        ts.isInterfaceDeclaration(node) && node.name.text === 'ChatConfig'
     );
   assert.ok(configInterface.members.length > 0);
-  assert.ok(sdkConfigInterface.members.length > 0);
+  assert.ok(sharedConfigInterface.members.length > 0);
   for (const field of [
     ...configInterface.members,
-    ...sdkConfigInterface.members,
+    ...sharedConfigInterface.members,
   ]) {
-    if (field.name.text === 'humanAgentState') {
-      // ChatUIConfig omits it; persistedState saves the connection instead.
-      assert.equal(names.has(field.name.text), false);
-    } else {
-      assert.ok(names.has(field.name.text), field.name.text);
-    }
+    assert.ok(names.has(field.name.text), field.name.text);
   }
+  // Only the SDK config has it; persistedState saves the connection instead.
+  assert.equal(names.has('humanAgentState'), false);
   for (const name of [
     'onError',
     'serviceDeskFactory',

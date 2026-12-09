@@ -26,7 +26,7 @@ export const SDK_ROOTS = [
   'EventBusSubscriptions',
   'ChatInstance',
   'ChatInstanceMessaging',
-  'ChatSDKPersistedStateConfig',
+  'PersistedStateConfig',
   'ChatSDKServiceDeskConfig',
   'ChatState',
   'ChatStateAccess',

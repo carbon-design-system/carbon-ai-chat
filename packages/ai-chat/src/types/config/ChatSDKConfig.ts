@@ -12,30 +12,29 @@ import type { PersistedHumanAgentState } from '../state/PersistedHumanAgentState
 import type { MessagingConfig } from './ChatSDKConfigMessaging';
 import type { ErrorData } from './ChatSDKErrorData';
 import type { LifecycleConfig } from './ChatSDKLifecycleConfig';
-import type { ChatSDKPersistedStateConfig } from './ChatSDKPersistedStateConfig';
 import type { ChatSDKServiceDeskConfig } from './ChatSDKServiceDeskConfig';
 import type { UploadConfig } from './ChatSDKUploadConfig';
+import type { PersistedStateConfig } from './PersistedStateConfig';
 import type {
   ServiceDesk,
+  ServiceDeskConfig,
   ServiceDeskFactoryOptions,
 } from './ServiceDeskConfig';
 
 /**
- * The configuration of a conversation with no interface. A setting belongs here when the conversation
- * behaves differently without it, even with nothing drawn. {@link ChatUIConfig} extends it with every
- * interface setting.
+ * The settings the prebuilt chat and a conversation with no interface share. A setting belongs here
+ * when the conversation behaves differently without it, even with nothing drawn.
+ * {@link ChatUIConfig} extends it with every interface setting.
  *
  * A callback written for this config works unchanged on {@link ChatUIConfig}. A callback that uses an
  * interface member, such as {@link ChatUIInstance.requestFocus}, fails to compile here.
  *
- * A `createChatSDK` function that starts a conversation with no interface arrives with the
- * `@carbon/ai-chat/sdk` entry point in a 2.x minor release.
- *
- * @typeParam I The instance every callback receives. Defaults to the instance of a conversation
- * with no interface; {@link ChatUIConfig} passes {@link ChatUIInstance}.
+ * @typeParam I The instance every callback receives. Defaults to {@link ChatInstance}, the instance
+ * of a conversation with no interface; {@link ChatUIConfig} passes {@link ChatUIInstance}.
+ * @category Config
  * @category SDK
  */
-export interface ChatSDKConfig<I extends ChatInstance = ChatInstance> {
+export interface ChatConfig<I extends ChatInstance = ChatInstance> {
   /**
    * Called when a serious error occurs. Unlike an event handler, it can be called before the event
    * bus exists.
@@ -63,7 +62,7 @@ export interface ChatSDKConfig<I extends ChatInstance = ChatInstance> {
   /**
    * Settings for the service desk.
    */
-  serviceDesk?: ChatSDKServiceDeskConfig;
+  serviceDesk?: ServiceDeskConfig;
 
   /**
    * Separates this chat from other chats on the same page. It is added to everything that must be
@@ -85,14 +84,7 @@ export interface ChatSDKConfig<I extends ChatInstance = ChatInstance> {
   isReadonly?: boolean;
 
   /**
-   * Saves and restores the human agent connection, so a reload can reconnect to a live human agent
-   * conversation. Only the connection is saved; the conversation's messages come back through
-   * {@link ChatUIMessagingConfig.customLoadHistory}.
-   */
-  humanAgentState?: ChatSDKPersistedStateConfig<PersistedHumanAgentState>;
-
-  /**
-   * The limits {@link ChatUIInstanceMessaging.addFile} checks, and the `onFileUpload` that
+   * The limits {@link ChatInstanceMessaging.addFile} checks, and the `onFileUpload` that
    * transfers each file.
    */
   upload?: UploadConfig;
@@ -101,4 +93,31 @@ export interface ChatSDKConfig<I extends ChatInstance = ChatInstance> {
    * How long the conversation outlives the code that started it.
    */
   lifecycle?: LifecycleConfig;
+}
+
+/**
+ * The configuration of a conversation with no interface: {@link ChatConfig} plus the settings only
+ * that conversation reads.
+ *
+ * A `createChatSDK` function that starts a conversation with no interface arrives with the
+ * `@carbon/ai-chat/sdk` entry point in a 2.x minor release.
+ *
+ * @typeParam I The instance every callback receives.
+ * @category SDK
+ * @experimental
+ */
+export interface ChatSDKConfig<
+  I extends ChatInstance = ChatInstance,
+> extends ChatConfig<I> {
+  /**
+   * Settings for the service desk, including how to ask the user to share their screen.
+   */
+  serviceDesk?: ChatSDKServiceDeskConfig;
+
+  /**
+   * Saves and restores the human agent connection, so a reload can reconnect to a live human agent
+   * conversation. Only the connection is saved; the conversation's messages come back through
+   * {@link MessagingConfig.customLoadHistory}.
+   */
+  humanAgentState?: PersistedStateConfig<PersistedHumanAgentState>;
 }

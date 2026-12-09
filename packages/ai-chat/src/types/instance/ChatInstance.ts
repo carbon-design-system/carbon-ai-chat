@@ -22,12 +22,14 @@ import type { ChatInstance } from './ChatSDKInstance';
 
 /**
  * The interface represents the API contract with the chat widget and contains all the public methods and properties
- * that can be used with Carbon AI Chat. It has the members of a conversation with no interface, plus the members that
- * control views, panels, input, focus, and scrolling.
+ * that can be used with Carbon AI Chat. It extends {@link ChatInstance}, the members it shares with a conversation with
+ * no interface, with the members that control views, panels, input, focus, and scrolling. Its event handlers accept
+ * every {@link BusEventType} and receive this instance.
  *
  * @category Instance
  */
-export interface ChatUIInstance extends EventBus, ChatActions, ChatInstance {
+export interface ChatUIInstance
+  extends EventBus<ChatUIInstance>, ChatActions, ChatInstance {
   /**
    * Reads and observes immutable public state snapshots for this chat instance.
    */

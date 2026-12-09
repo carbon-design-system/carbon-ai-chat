@@ -10,7 +10,7 @@
 import type { BusEventType } from '../events/eventBusTypes';
 import type { ChatInstanceMessaging } from '../config/ChatSDKInstanceMessaging';
 import type { ChatInstanceServiceDesk } from './ChatInstanceServiceDeskActions';
-import type { EventBusSubscription } from './EventHandlers';
+import type { EventBus, EventBusSubscription } from './EventHandlers';
 import type { ChatStateAccess } from './ChatSDKState';
 
 /**
@@ -70,7 +70,7 @@ export type EventBusSubscriptions =
  *
  * @category SDK
  */
-export interface ChatInstance {
+export interface ChatInstance extends EventBus<ChatInstance, ChatEventType> {
   /**
    * Messaging actions for the conversation.
    */

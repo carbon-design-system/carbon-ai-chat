@@ -27,6 +27,8 @@ import type { ChatUIState } from '../types/instance/PublicChatState';
  * such as `addFile`, which rejects. Once another handle destroys the chat,
  * they all reject. Either way, the rest do nothing, except `off`, and `state`
  * keeps its last value and notifies nobody.
+ *
+ * @experimental
  */
 interface ChatSDKHandle extends ChatInstance {
   /**

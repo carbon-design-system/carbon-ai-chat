@@ -15,7 +15,6 @@ import {
   MessageResponse,
 } from '../messaging/Messages';
 import type { ChatUIInstance } from '../instance/ChatInstance';
-import type { ChatSDKServiceDeskConfig } from './ChatSDKServiceDeskConfig';
 import type { FileUploadCapabilities } from '../instance/FileUploadCapabilities';
 
 // Canonical declarations live in @carbon/ai-chat-components; local
@@ -49,17 +48,15 @@ export type FileStatusValue = _FileStatusValue;
 export type FileUpload = _FileUpload;
 
 /**
- * The section of the public config that contains configuration options for service desk integrations.
- *
- * It has every service desk setting of a conversation with no interface except
- * `onScreenShareRequest`: the prebuilt chat always asks the user with its own consent modal.
+ * The configuration options for service desk integrations, set on {@link ChatConfig.serviceDesk}.
+ * The prebuilt chat and a conversation with no interface share them. Only a conversation with no
+ * interface adds `onScreenShareRequest`: the prebuilt chat always asks the user with its own consent
+ * modal.
  *
  * @category Service desk
+ * @category SDK
  */
-export interface ServiceDeskConfig extends Omit<
-  ChatSDKServiceDeskConfig,
-  'onScreenShareRequest'
-> {
+export interface ServiceDeskConfig {
   /**
    * The timeout value in seconds to use when determining agent availability. When a connect_to_agent response is
    * received, the system will ask the service desk if any agents are available. If no response is received within

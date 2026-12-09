@@ -38,6 +38,11 @@ export type {
   SendOptions,
 } from './types/instance/ChatInstance';
 export type {
+  ChatEventType,
+  ChatInstance,
+  EventBusSubscriptions,
+} from './types/instance/ChatSDKInstance';
+export type {
   ChatState,
   ChatStateAccess,
   MessageItem,
@@ -150,9 +155,13 @@ export {
   MessageState,
   type UpsertMessageUpdater,
 } from './types/config/MessagingConfig';
-export type { FailTurnOptions } from './types/config/ChatSDKInstanceMessaging';
+export type {
+  ChatInstanceMessaging,
+  FailTurnOptions,
+} from './types/config/ChatSDKInstanceMessaging';
 
 export type { ChatUIConfig } from './types/config/PublicConfig';
+export type { ChatConfig } from './types/config/ChatSDKConfig';
 export type { ErrorData } from './types/config/ChatSDKErrorData';
 export { CarbonTheme } from './types/config/CarbonTheme';
 export type { DisclaimerConfig } from './types/config/DisclaimerConfig';
@@ -176,8 +185,11 @@ export { enLanguagePack, type LanguagePack } from './types/config/LanguagePack';
 export type { LayoutConfig } from './types/config/LayoutConfig';
 export { type ChatUIErrorData, ErrorType } from './types/config/ErrorConfig';
 export type { ChatUIMessagingConfig } from './types/config/PublicConfigMessaging';
+export type { MessagingConfig } from './types/config/ChatSDKConfigMessaging';
 export type { ChatUIUploadConfig } from './types/config/UploadConfig';
+export type { UploadConfig } from './types/config/ChatSDKUploadConfig';
 export type { ChatUILifecycleConfig } from './types/config/LifecycleConfig';
+export type { LifecycleConfig } from './types/config/ChatSDKLifecycleConfig';
 
 export type {
   ChatShortcutConfig,

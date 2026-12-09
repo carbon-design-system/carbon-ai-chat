@@ -7,37 +7,19 @@
  *  @license
  */
 
-import type { ScreenShareState } from './ServiceDeskConfig';
+import type { ScreenShareState, ServiceDeskConfig } from './ServiceDeskConfig';
 
 /**
- * The service desk settings a conversation uses with no interface. {@link ServiceDeskConfig}
- * extends it with `skipConnectHumanAgentCard`, which only the prebuilt chat's connect card uses,
- * and leaves out `onScreenShareRequest`, because the prebuilt chat asks with its own modal.
+ * The service desk settings of a conversation with no interface: {@link ServiceDeskConfig} plus a
+ * hook that asks the user to share their screen, which the prebuilt chat does with its own modal.
  *
  * A `createChatSDK` function that starts a conversation with no interface arrives with the
  * `@carbon/ai-chat/sdk` entry point in a 2.x minor release.
  *
  * @category SDK
+ * @experimental
  */
-export interface ChatSDKServiceDeskConfig {
-  /**
-   * How long to wait, in seconds, for the service desk to say whether any agents are available. If
-   * it doesn't answer in time, the chat treats no agents as available.
-   */
-  availabilityTimeoutSeconds?: number;
-
-  /**
-   * How long to wait, in seconds, for an agent to join after one is requested, before the chat ends
-   * the request. No limit by default.
-   */
-  agentJoinTimeoutSeconds?: number;
-
-  /**
-   * Whether the chat reconnects to a live human agent conversation when it starts. Works only with a
-   * service desk that supports reconnecting. Defaults to true.
-   */
-  allowReconnect?: boolean;
-
+export interface ChatSDKServiceDeskConfig extends ServiceDeskConfig {
   /**
    * Answers a service desk's request to share the user's screen, with your own consent flow. Resolve
    * with {@link ScreenShareState.ACCEPTED}, {@link ScreenShareState.DECLINED}, or

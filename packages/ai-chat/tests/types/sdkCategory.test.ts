@@ -32,8 +32,8 @@ it('stops at the conversation, without reaching the prebuilt chat', () => {
     'ChatUIConfig',
     'ChatUIMessagingConfig',
     'ChatUIErrorData',
-    'ServiceDeskConfig',
-    'PersistedStateConfig',
+    'ChatUIUploadConfig',
+    'ChatUILifecycleConfig',
   ]) {
     expect(names.has(name)).toBe(false);
   }

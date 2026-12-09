@@ -20,9 +20,15 @@ import type { ChatUIInstance } from './ChatInstance';
  * and carries on, so catch the error in the handler if you need it.
  * {@link BusEventType.STATE_CHANGE} is the exception: the chat logs the error and still runs the other handlers.
  *
+ * @typeParam I The instance each handler receives. Defaults to {@link ChatUIInstance}.
+ * @typeParam E The event types a handler can register for. Defaults to every {@link BusEventType}.
  * @category Instance
+ * @category SDK
  */
-export interface EventBus {
+export interface EventBus<
+  I = ChatUIInstance,
+  E extends BusEventType = BusEventType,
+> {
   /**
    * Adds the given event handler as a listener for events of the given type.
    *
@@ -48,7 +54,9 @@ export interface EventBus {
    *   });
    * ```
    */
-  on: (handlers: EventBusSubscription | EventBusSubscription[]) => EventBus;
+  on: (
+    handlers: EventBusSubscription<I, E> | EventBusSubscription<I, E>[]
+  ) => EventBus<I, E>;
 
   /**
    * Removes an event listener that was previously added via {@link on} or {@link once}.
@@ -67,7 +75,9 @@ export interface EventBus {
    * instance.off({ type: BusEventType.RECEIVE, handler: onReceive });
    * ```
    */
-  off: (handlers: EventBusSubscription | EventBusSubscription[]) => EventBus;
+  off: (
+    handlers: EventBusSubscription<I, E> | EventBusSubscription<I, E>[]
+  ) => EventBus<I, E>;
 
   /**
    * Adds the given event handler as a listener for events of the given type. After the first event is handled, this
@@ -86,7 +96,9 @@ export interface EventBus {
    * });
    * ```
    */
-  once: (handlers: EventBusSubscription | EventBusSubscription[]) => EventBus;
+  once: (
+    handlers: EventBusSubscription<I, E> | EventBusSubscription<I, E>[]
+  ) => EventBus<I, E>;
 }
 
 /**

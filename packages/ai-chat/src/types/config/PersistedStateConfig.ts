@@ -8,7 +8,6 @@
  */
 
 import { PersistedState } from '../state/PersistedState';
-import type { ChatSDKPersistedStateConfig } from './ChatSDKPersistedStateConfig';
 
 /**
  * The subset of session state that Carbon AI Chat can persist and restore, consumed by
@@ -41,9 +40,14 @@ export type PersistableState = Omit<
  * welcome is sent. A mount with no history sends one unless {@link ChatUIMessagingConfig.skipWelcome}
  * is set.
  *
+ * A conversation with no interface uses the same shape for its `humanAgentState` setting, which
+ * saves only the human agent connection.
+ *
+ * @typeParam S The state that is saved and restored. Defaults to the prebuilt chat's whole session.
  * @category Config
+ * @category SDK
  */
-export interface PersistedStateConfig extends ChatSDKPersistedStateConfig<PersistableState> {
+export interface PersistedStateConfig<S = PersistableState> {
   /**
    * The session state to boot from: a value you saved from {@link PersistedStateConfig.onStateChange},
    * or one you build. When restoring, pass back the whole value you saved. The chat uses it in place of
@@ -58,15 +62,15 @@ export interface PersistedStateConfig extends ChatSDKPersistedStateConfig<Persis
    * In 1.x, passing any `initialState` counts as a restored session, so
    * {@link ChatUIConfig.openChatByDefault} doesn't open the window.
    */
-  initialState?: PersistableState;
+  initialState?: S;
 
   /**
    * Called once for each change to the persistable session state, so the host can store it wherever it
    * likes (its own backend, `localStorage`, and so on). Replaces the internal `sessionStorage` write.
    * Changes are compared by value: an update that leaves every field equal isn't reported. The initial view
    * transition is reported once, including a restored open view. A mount that leaves the saved values unchanged
-   * makes no call. The argument is the complete {@link PersistableState}; persist it verbatim so it can later seed
+   * makes no call. The argument is the complete state; persist it verbatim so it can later seed
    * {@link PersistedStateConfig.initialState}.
    */
-  onStateChange?: (state: PersistableState) => void;
+  onStateChange?: (state: S) => void;
 }

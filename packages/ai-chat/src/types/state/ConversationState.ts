@@ -7,7 +7,7 @@
  *  @license
  */
 
-import type { ChatSDKConfig } from '../config/ChatSDKConfig';
+import type { ChatConfig, ChatSDKConfig } from '../config/ChatSDKConfig';
 import type { ErrorData } from '../config/ChatSDKErrorData';
 import type { ChatUIErrorData } from '../config/ErrorConfig';
 import type { HomeScreenConfig } from '../config/HomeScreenConfig';
@@ -26,18 +26,20 @@ import type { InputSlice } from './InputState';
 import type { PersistedState } from './PersistedState';
 
 /**
- * The config conversation code reads: the SDK config, plus the prebuilt-chat
- * fields it still reads. The prebuilt chat stores its whole `PublicConfig`
- * here, so each field has `PublicConfig`'s type, except `humanAgentState`,
- * which only the SDK sets. `conversationConfig.fixture.ts` checks it. Internal.
+ * The config conversation code reads: the shared config, plus the prebuilt-chat
+ * fields it still reads and the SDK's `humanAgentState`. The prebuilt chat
+ * stores its whole `ChatUIConfig` here, so each field has `ChatUIConfig`'s
+ * type, except `humanAgentState`, which only the SDK sets.
+ * `conversationConfig.fixture.ts` checks it. Internal.
  */
 interface ConversationConfig extends Omit<
-  ChatSDKConfig<ChatUIInstance>,
-  'messaging' | 'serviceDesk'
+  ChatConfig<ChatUIInstance>,
+  'messaging'
 > {
   onError?: (data: ChatUIErrorData) => void;
   messaging?: ChatUIMessagingConfig;
   serviceDesk?: ServiceDeskConfig;
+  humanAgentState?: ChatSDKConfig['humanAgentState'];
   locale?: string;
   strings?: DeepPartial<LanguagePack>;
   assistantName?: string;

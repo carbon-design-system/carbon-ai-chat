@@ -14,7 +14,7 @@ import type {
   ServiceDeskConfig,
 } from './ServiceDeskConfig';
 import type { ChatUIInstance } from '../instance/ChatInstance';
-import type { ChatSDKConfig } from './ChatSDKConfig';
+import type { ChatConfig } from './ChatSDKConfig';
 import { LauncherConfig } from './LauncherConfig';
 import { PersistedStateConfig } from './PersistedStateConfig';
 import { DeepPartial } from '../utilities/DeepPartial';
@@ -38,17 +38,14 @@ import { ChatUIUploadConfig } from './UploadConfig';
  */
 
 /**
- * Configuration interface for Carbon AI Chat. It has the settings of a conversation with no interface
- * plus every setting for the interface, and its callbacks receive {@link ChatUIInstance}, so a callback
- * here may use interface members. It has no `humanAgentState` setting, because
+ * Configuration interface for Carbon AI Chat. It extends {@link ChatConfig}, the settings it shares
+ * with a conversation with no interface, with every setting for the interface. Its callbacks receive
+ * {@link ChatUIInstance}, so a callback here may use interface members.
  * {@link ChatUIConfig.persistedState} saves the human agent connection with the rest of the session.
  *
  * @category Config
  */
-export interface ChatUIConfig extends Omit<
-  ChatSDKConfig<ChatUIInstance>,
-  'humanAgentState'
-> {
+export interface ChatUIConfig extends ChatConfig<ChatUIInstance> {
   /**
    * This is a one-off listener for catastrophic errors. This is used instead of a normal event bus handler because this function can be
    * defined and called before the event bus has been created.
