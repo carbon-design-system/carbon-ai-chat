@@ -51,7 +51,7 @@ describe('ChatContainer', () => {
     const { container } = await renderChatContainer(
       <ChatContainer
         messaging={{
-          customSendMessage(_request, _requestOptions, instance) {
+          async customSendMessage(_request, _requestOptions, instance) {
             instance.messaging.addMessage({
               output: {
                 generic: [
@@ -84,7 +84,7 @@ describe('ChatContainer', () => {
     const { container } = await renderChatContainer(
       <ChatContainer
         messaging={{
-          customSendMessage(_request, _requestOptions, instance) {
+          async customSendMessage(_request, _requestOptions, instance) {
             instance.messaging.addMessage({
               output: {
                 generic: [
@@ -148,7 +148,7 @@ describe('ChatContainer', () => {
     const { container } = await renderChatContainer(
       <ChatContainer
         messaging={{
-          customSendMessage(_request, _requestOptions, _instance) {
+          async customSendMessage(_request, _requestOptions, _instance) {
             console.log('customSendMessage');
           },
         }}
@@ -182,7 +182,7 @@ describe('ChatContainer', () => {
     const { container } = await renderChatContainer(
       <ChatContainer
         messaging={{
-          customSendMessage(_request, _requestOptions, instance) {
+          async customSendMessage(_request, _requestOptions, instance) {
             instance.messaging.addMessage({
               output: {
                 generic: [
@@ -232,7 +232,7 @@ describe('ChatContainer', () => {
       const { container } = await renderChatContainer(
         <ChatContainer
           messaging={{
-            customSendMessage(request, _requestOptions, instance) {
+            async customSendMessage(request, _requestOptions, instance) {
               requests.push(request.input.text);
               if (!request.input.text) {
                 return;
