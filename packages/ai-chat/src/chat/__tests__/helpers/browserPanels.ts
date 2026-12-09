@@ -45,6 +45,11 @@ export interface PanelHost {
   instance: ChatInstance;
   /** The `cds-aichat-container` that renders the chat. */
   container: HTMLElement;
+  /**
+   * The element whose light DOM holds the host's content: the container
+   * itself on the page, or the `cds-aichat` whose shadow root holds it.
+   */
+  slotHost: HTMLElement;
   /** That container's shadow root, where the chat's shell renders. */
   root: ShadowRoot;
   /** Changes the host's config, as a page does through props or properties. */
@@ -108,15 +113,30 @@ export async function mountPanelHost(
     document,
     'cds-aichat-container'
   ) as HTMLElement;
+  const outer = container.getRootNode();
   return {
     instance,
     container,
+    slotHost:
+      outer instanceof ShadowRoot ? (outer.host as HTMLElement) : container,
     root: container.shadowRoot,
     update,
     unmount: async () => {
       await act(async () => remove());
     },
   };
+}
+
+/**
+ * The slot in `root` that shows `node`, following the forwarding slots an
+ * outer `cds-aichat` adds.
+ */
+export function appSlot(node: Element, root: Node): HTMLSlotElement | null {
+  let slot = node.assignedSlot;
+  while (slot && slot.getRootNode() !== root) {
+    slot = slot.assignedSlot;
+  }
+  return slot;
 }
 
 /** The first match for `selector`, searching through open shadow roots. */
