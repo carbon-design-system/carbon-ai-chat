@@ -8,7 +8,7 @@
 
 - Kind: Interface
 - Category: Messaging
-- Reference: https://chat.carbondesignsystem.com/version/v1.26.0-rc.0/docs/interfaces/Type_reference.MessageResponse.html
+- Reference: https://chat.carbondesignsystem.com/version/v1.26.0/docs/interfaces/Type_reference.MessageResponse.html
 
 This interface represents the main response content that is received by a client from an assistant. It is generally
 in response to a previous message request.
@@ -32,7 +32,7 @@ interface MessageResponse
 
 The context information returned by the back-end.
 
-[Reference](https://chat.carbondesignsystem.com/version/v1.26.0-rc.0/docs/interfaces/Type_reference.MessageResponse.html#context)
+[Reference](https://chat.carbondesignsystem.com/version/v1.26.0/docs/interfaces/Type_reference.MessageResponse.html#context)
 
 ### history
 
@@ -40,7 +40,7 @@ The context information returned by the back-end.
 
 The history information to store as part of this request.
 
-[Reference](https://chat.carbondesignsystem.com/version/v1.26.0-rc.0/docs/interfaces/Type_reference.MessageResponse.html#history)
+[Reference](https://chat.carbondesignsystem.com/version/v1.26.0/docs/interfaces/Type_reference.MessageResponse.html#history)
 
 ### id
 
@@ -48,7 +48,7 @@ The history information to store as part of this request.
 
 A unique identifier for this response object.
 
-[Reference](https://chat.carbondesignsystem.com/version/v1.26.0-rc.0/docs/interfaces/Type_reference.MessageResponse.html#id)
+[Reference](https://chat.carbondesignsystem.com/version/v1.26.0/docs/interfaces/Type_reference.MessageResponse.html#id)
 
 ### message_options
 
@@ -56,7 +56,7 @@ A unique identifier for this response object.
 
 Options for the MessageResponse. This includes metadata about the user or assistant sending this response.
 
-[Reference](https://chat.carbondesignsystem.com/version/v1.26.0-rc.0/docs/interfaces/Type_reference.MessageResponse.html#message_options)
+[Reference](https://chat.carbondesignsystem.com/version/v1.26.0/docs/interfaces/Type_reference.MessageResponse.html#message_options)
 
 ### output
 
@@ -64,7 +64,7 @@ Options for the MessageResponse. This includes metadata about the user or assist
 
 The output from the back-end to be rendered or processed by the client.
 
-[Reference](https://chat.carbondesignsystem.com/version/v1.26.0-rc.0/docs/interfaces/Type_reference.MessageResponse.html#output)
+[Reference](https://chat.carbondesignsystem.com/version/v1.26.0/docs/interfaces/Type_reference.MessageResponse.html#output)
 
 ### request_id
 
@@ -76,7 +76,7 @@ restarted or cleared on this instance, the chat ignores the response. Omitted or
 keep the existing behavior and do not provide this protection. Request IDs must be unique
 across conversations on the instance. Include this ID on every response update.
 
-[Reference](https://chat.carbondesignsystem.com/version/v1.26.0-rc.0/docs/interfaces/Type_reference.MessageResponse.html#request_id)
+[Reference](https://chat.carbondesignsystem.com/version/v1.26.0/docs/interfaces/Type_reference.MessageResponse.html#request_id)
 
 ### thread_id
 
@@ -89,4 +89,4 @@ of your own, typed `unknown`.
 An ID for the thread this response belongs to. If you leave it out, the chat sets it to `"main"`. The chat
 doesn't use the value.
 
-[Reference](https://chat.carbondesignsystem.com/version/v1.26.0-rc.0/docs/interfaces/Type_reference.MessageResponse.html#thread_id)
+[Reference](https://chat.carbondesignsystem.com/version/v1.26.0/docs/interfaces/Type_reference.MessageResponse.html#thread_id)

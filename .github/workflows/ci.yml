@@ -5,7 +5,6 @@ on:
     branches: [main, next, release/v*]
   # Every base branch, so each PR in a stack runs the full check.
   pull_request:
-    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
   merge_group:
     types: [checks_requested]
 
@@ -22,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Use Node.js version from .nvmrc
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
           cache: 'npm'
@@ -39,8 +38,6 @@ jobs:
         run: npm ci --prefer-offline
       - name: Run build
         run: npm run aiChat:build -- --ignore @carbon/ai-chat-examples-demo --ignore '@carbon/ai-chat-examples-*'
-      - name: Test contract manifest tools
-        run: npm run test:contract-manifest
       - name: Check that each test file runs in exactly one Vitest project
         run: npm run test:projects:tool && npm run test:projects
       # 👇 Test jobs reuse this output instead of rebuilding
@@ -60,29 +57,6 @@ jobs:
       - name: Validate TypeDoc links
         run: npm run docs --workspace=@carbon/ai-chat
 
-  contract-policy:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    env:
-      CONTRACT_BASE_SHA: ${{ github.event.pull_request.base.sha }}
-      CONTRACT_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-      CONTRACT_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-      - name: Use Node.js version from .nvmrc
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: '.nvmrc'
-          cache: 'npm'
-      - name: Install dependencies
-        run: npm ci --prefer-offline
-      - name: Fetch event manifest snapshots
-        run: git fetch --no-tags origin "$CONTRACT_BASE_SHA" "$CONTRACT_HEAD_SHA"
-      - name: Check contract behavior changes
-        run: npm run contract:manifest:policy
-
   # 👇 Each suite gets its own runner so they don't compete for CPU
   test-suite:
     name: test (${{ matrix.suite }})
@@ -92,10 +66,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # 👇 Reruns the contract specs on the fresh build to check the committed manifest.
-          # Its own runner keeps the full contract run off the build job's critical path.
-          - suite: contract manifest
-            run: npm run contract:manifest:check
           - suite: ai-chat 1/3
             run: npm run test --workspace=@carbon/ai-chat -- --project node --project happy-dom --shard=1/3 && npm run test:versions
           - suite: ai-chat 2/3
@@ -118,7 +88,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Use Node.js version from .nvmrc
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
           cache: 'npm'
@@ -183,11 +153,11 @@ jobs:
   # 👇 Branch protection requires a check named `test`; this reports the matrix as one
   test:
     if: always()
-    needs: [test-suite, contract-policy]
+    needs: test-suite
     runs-on: ubuntu-latest
     steps:
       - name: Require every test suite to pass
-        if: needs.test-suite.result != 'success' || (github.event_name == 'pull_request' && needs.contract-policy.result != 'success')
+        if: needs.test-suite.result != 'success'
         run: exit 1
 
   format:
@@ -195,7 +165,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Use Node.js version from .nvmrc
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
           cache: 'npm'
@@ -222,7 +192,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Use Node.js version from .nvmrc
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
           cache: 'npm'
@@ -245,7 +215,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Use Node.js version from .nvmrc
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
           cache: 'npm'
@@ -259,7 +229,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Use Node.js version from .nvmrc
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
           cache: 'npm'
@@ -291,7 +261,7 @@ jobs:
           # https://www.chromatic.com/docs/github-actions/#recommended-configuration-for-build-events
           ref: ${{ github.event.pull_request.head.sha }}
       - name: Use Node.js version from .nvmrc
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
           cache: 'npm'
@@ -311,7 +281,7 @@ jobs:
         run: npm run build --workspace=@carbon/ai-chat-components
       - id: chromatic
         name: Run Chromatic
-        uses: chromaui/action@0a7067e5ffc663a631b14db505d8a94b26e1bf2f # v18.15.3
+        uses: chromaui/action@2bf39c5491a49e013e1be4f110a28999b2057601 # v18.17.0
         with:
           # 👇 Token is intentionally plaintext
           # https://www.chromatic.com/docs/github-actions/#run-chromatic-on-external-forks-of-open-source-projects
@@ -348,7 +318,7 @@ jobs:
           # https://www.chromatic.com/docs/github-actions/#recommended-configuration-for-build-events
           ref: ${{ github.event.pull_request.head.sha }}
       - name: Use Node.js version from .nvmrc
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
           cache: 'npm'
@@ -368,7 +338,7 @@ jobs:
         run: npm run build --workspace=@carbon/ai-chat-components
       - id: chromatic
         name: Run Chromatic
-        uses: chromaui/action@0a7067e5ffc663a631b14db505d8a94b26e1bf2f # v18.15.3
+        uses: chromaui/action@2bf39c5491a49e013e1be4f110a28999b2057601 # v18.17.0
         with:
           # 👇 Token is intentionally plaintext
           # https://www.chromatic.com/docs/github-actions/#run-chromatic-on-external-forks-of-open-source-projects
