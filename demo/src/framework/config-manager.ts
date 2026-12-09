@@ -7,7 +7,7 @@
  *  @license
  */
 
-import type { PublicConfig, ChatInstance } from '@carbon/ai-chat';
+import type { ChatUIConfig, ChatUIInstance } from '@carbon/ai-chat';
 import isEqual from 'lodash-es/isEqual';
 import type { Settings } from './types';
 import { updateQueryParamsWithoutRefresh } from './utils';
@@ -30,19 +30,19 @@ export class ConfigManager {
    * properties like homescreen or disclaimer are modified.
    */
   async processConfigChange(
-    newConfig: PublicConfig,
-    oldConfig: PublicConfig,
+    newConfig: ChatUIConfig,
+    oldConfig: ChatUIConfig,
     settings: Settings,
-    chatInstance: ChatInstance | null,
+    chatInstance: ChatUIInstance | null,
     options: {
       triggerSetChatConfigMode: boolean;
-      onReactRender?: (config: PublicConfig) => Promise<void>;
+      onReactRender?: (config: ChatUIConfig) => Promise<void>;
     }
-  ): Promise<PublicConfig> {
+  ): Promise<ChatUIConfig> {
     // Use newConfig as the base since all switchers dispatch the full desired
     // config (via {...this.config, ...changes}).  Only messaging.customSendMessage
     // needs recovery from oldConfig because functions can't survive URL serialization.
-    const config: PublicConfig = {
+    const config: ChatUIConfig = {
       ...newConfig,
       messaging: {
         ...(newConfig.messaging || {}),
@@ -91,7 +91,7 @@ export class ConfigManager {
    * during serialization since functions cannot be JSON stringified.
    */
   private async updateQueryParameters(
-    config: PublicConfig,
+    config: ChatUIConfig,
     settings: Settings,
     triggerSetChatConfigMode: boolean
   ): Promise<void> {
@@ -102,7 +102,7 @@ export class ConfigManager {
     }
 
     // Create config copy without non-serializable functions (functions cannot be JSON stringified)
-    const configForSerialization: PublicConfig = {
+    const configForSerialization: ChatUIConfig = {
       ...config,
       messaging: config.messaging
         ? {
@@ -161,7 +161,9 @@ export class ConfigManager {
    * a complete chat session restart to take effect properly. This method handles
    * the destruction and restart process.
    */
-  private async restartChatSession(chatInstance: ChatInstance): Promise<void> {
+  private async restartChatSession(
+    chatInstance: ChatUIInstance
+  ): Promise<void> {
     // Brief delay to ensure config changes are applied
     await new Promise((resolve) => setTimeout(resolve, 100));
     await chatInstance.destroySession(true);

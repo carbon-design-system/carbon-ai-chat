@@ -24,13 +24,13 @@
 
 import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
 
-import { type PublicConfig } from '@carbon/ai-chat';
+import { type ChatUIConfig } from '@carbon/ai-chat';
 import { css, html, LitElement } from 'lit';
 import { customElement } from 'lit/decorators.js';
 
 import { customSendMessage } from './customSendMessage';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     // Route every user message through the watsonx.ai SSE bridge instead of the default backend.
     customSendMessage,

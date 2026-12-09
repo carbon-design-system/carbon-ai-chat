@@ -23,8 +23,8 @@ Code-split `ChatCustomElement` rendered as a floating widget with a custom launc
 | --- | --- | --- |
 | `ChatCustomElement` | `@carbon/ai-chat` component (lazy) | Dynamically imported; hosts the float chat. |
 | `readCarbonChatSession` | `@carbon/ai-chat` function | Reads prior `viewState.mainWindow` to decide auto-mount. |
-| `PublicConfig` | `@carbon/ai-chat` type | Types the config. |
-| `ChatInstance` | `@carbon/ai-chat` type | Captured via `onAfterRender`. |
+| `ChatUIConfig` | `@carbon/ai-chat` type | Types the config. |
+| `ChatUIInstance` | `@carbon/ai-chat` type | Captured via `onAfterRender`. |
 | `BusEventViewChange` | `@carbon/ai-chat` type | Event payload for `onViewChange`. |
 | `ViewType` | `@carbon/ai-chat` enum | `MAIN_WINDOW` passed to `changeView`. |
 | `ChatShell` | `@carbon/ai-chat-components` React wrapper | Fixed overlay covering load + init phases. |

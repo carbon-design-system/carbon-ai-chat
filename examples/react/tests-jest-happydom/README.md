@@ -1,25 +1,25 @@
 # Tests / Jest (happy-dom)
 
-Jest + `@happy-dom/jest-environment` setup that exercises `ChatContainer` end-to-end, including shadow-DOM queries via `PageObjectId` selectors.
+Jest + `@happy-dom/jest-environment` setup that exercises `ChatContainer` end-to-end, including shadow-DOM queries via `PageObjectID` selectors.
 
 ## What this example shows
 
 - Running `@carbon/ai-chat` React components under Jest with `@happy-dom/jest-environment`.
-- Querying inside web-component shadow DOM (which happy-dom supports) using `PageObjectId` selectors exposed by `@carbon/ai-chat`.
+- Querying inside web-component shadow DOM (which happy-dom supports) using `PageObjectID` selectors exposed by `@carbon/ai-chat`.
 - Rendering `ChatContainer` with an inline `customSendMessage` that injects deterministic assistant replies via `instance.messaging.addMessage`.
 - Using `@testing-library/react` + `@testing-library/jest-dom` helpers (`waitFor`, etc.) against the shadow DOM.
 
 ## When to use this pattern
 
 - You need shadow-DOM-aware Jest tests (e.g., assertions on rendered chat bubbles, buttons, etc.).
-- You want a reference for writing `PageObjectId`-driven integration tests for Carbon AI Chat.
+- You want a reference for writing `PageObjectID`-driven integration tests for Carbon AI Chat.
 
 ## APIs and props demonstrated
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
 | `ChatContainer` | `@carbon/ai-chat` component | Mounted under test. |
-| `PageObjectId` | `@carbon/ai-chat` | Stable selector IDs used to query shadow-DOM elements. |
+| `PageObjectID` | `@carbon/ai-chat` | Stable selector IDs used to query shadow-DOM elements. |
 | `MessageResponseTypes` | `@carbon/ai-chat` enum | `TEXT` used when injecting deterministic replies. |
 | `messaging.customSendMessage` | config prop | Inline mock that injects `instance.messaging.addMessage` responses. |
 | `instance.messaging.addMessage` | instance method | Used inside the inline mock to stage assistant output. |

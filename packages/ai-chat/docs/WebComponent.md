@@ -10,7 +10,7 @@ Carbon AI Chat exports two web components.
 
 You don't need {@link CdsAiChatContainerAttributes | cds-aichat-container} for a float layout: the classes are exported, so you can apply them to {@link CdsAiChatCustomElementAttributes | cds-aichat-custom-element} yourself and get the same widget — see [Float layout](#float-layout). Reach for {@link CdsAiChatContainerAttributes | cds-aichat-container} only when you'd rather skip that wiring.
 
-You get the {@link ChatInstance} from {@link CdsAiChatContainerAttributes.onBeforeRender}, which you need before any slotted content.
+You get the {@link ChatUIInstance} from {@link CdsAiChatContainerAttributes.onBeforeRender}, which you need before any slotted content.
 
 > **Note**: This page covers only what's specific to web components. For theming, layout, slotting your own content, and the rest of the configuration shared across every framework, see [UI customization](./Customization.md).
 
@@ -101,7 +101,7 @@ The float layout pins the chat to a corner of the page as a launcher button that
 
 {@link CdsAiChatContainerAttributes | cds-aichat-container} renders the floating widget for you — it applies the [float layout classes](./Layout.md#floating-layout) and has no element to size. Reach for it when you want the classic corner launcher and pop-over window with no layout work.
 
-The `cds-aichat-container` component creates the chat instance when it mounts and destroys it when it unmounts. Configuration changes apply in place — the chat watches property changes and updates without recreating the instance.
+The `cds-aichat-container` component creates the chat instance when it mounts and destroys it when it unmounts, unless {@link ChatUILifecycleConfig.reuseInstance | lifecycle.reuseInstance} keeps it for a remount ([Keeping a chat through a remount](./Lifecycle.md)). Configuration changes apply in place — the chat watches property changes and updates without recreating the instance.
 
 `onViewChange` and `onViewPreChange` also work on `cds-aichat-container` as opt-in observation hooks — use them for analytics or to mirror the chat's open state into your own UI. Because the float container has no wrapping element to size, it has no default visibility behavior: the callbacks fire when you provide them.
 
@@ -132,7 +132,7 @@ The chat manifest lists both host tags. It describes their public properties and
 
 ## Accessing instance methods
 
-Capture the {@link ChatInstance} from {@link CdsAiChatContainerAttributes.onBeforeRender} or {@link CdsAiChatContainerAttributes.onAfterRender} when you need to call instance methods later. See those props for an example.
+Capture the {@link ChatUIInstance} from {@link CdsAiChatContainerAttributes.onBeforeRender} or {@link CdsAiChatContainerAttributes.onAfterRender} when you need to call instance methods later. See those props for an example.
 
 ## User defined responses
 
@@ -148,8 +148,8 @@ Provide a callback that receives the accumulated {@link RenderUserDefinedState} 
 import '@carbon/ai-chat/dist/es/web-components/cds-aichat-container/index.js';
 
 import {
-  type ChatInstance,
-  type PublicConfig,
+  type ChatUIInstance,
+  type ChatUIConfig,
   type RenderUserDefinedState,
   type UserDefinedItem,
 } from '@carbon/ai-chat';
@@ -158,7 +158,7 @@ import { customElement, state } from 'lit/decorators.js';
 
 import { customSendMessage } from './customSendMessage';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     customSendMessage,
   },
@@ -167,15 +167,15 @@ const config: PublicConfig = {
 @customElement('my-app')
 export class Demo extends LitElement {
   @state()
-  accessor instance!: ChatInstance;
+  accessor instance!: ChatUIInstance;
 
-  onBeforeRender = (instance: ChatInstance) => {
+  onBeforeRender = (instance: ChatUIInstance) => {
     this.instance = instance;
   };
 
   renderUserDefinedCallback = (
     state: RenderUserDefinedState,
-    instance: ChatInstance
+    instance: ChatUIInstance
   ): HTMLElement | null => {
     const messageItem = state.messageItem as UserDefinedItem | undefined;
 
@@ -296,4 +296,5 @@ There is no static-slot alternative here. The chat mints the slot name, so marku
 
 ## Related
 
+- [Keeping a chat through a remount](./Lifecycle.md) — keep the conversation when the chat leaves the page and comes back, or start fresh on logout.
 - [UI customization](./Customization.md) — theme the chat, control its layout, and inject your own content into slots, panels, responses, and footers.

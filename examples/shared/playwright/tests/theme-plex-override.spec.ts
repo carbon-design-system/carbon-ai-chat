@@ -17,22 +17,22 @@
  * replacement face loads and the prompt's computed font family uses it.
  */
 
-import { PageObjectId } from '@carbon/ai-chat/server';
+import { PageObjectID } from '@carbon/ai-chat/server';
 import type { Locator } from '@playwright/test';
 import { expect, openExample, test, waitForChatReady } from '../helpers';
 
 test.beforeEach(async ({ page }) => {
   await openExample(page);
-  await page.getByTestId(PageObjectId.LAUNCHER).click();
-  await waitForChatReady(page, PageObjectId.INPUT);
+  await page.getByTestId(PageObjectID.LAUNCHER).click();
+  await waitForChatReady(page, PageObjectID.INPUT);
 });
 
 test('mounts with a usable chat surface', async ({ page }) => {
-  await expect(page.getByTestId(PageObjectId.INPUT)).toBeEditable();
+  await expect(page.getByTestId(PageObjectID.INPUT)).toBeEditable();
 });
 
 test('loads the bundled replacement font for chat input', async ({ page }) => {
-  const input = page.getByTestId(PageObjectId.INPUT);
+  const input = page.getByTestId(PageObjectID.INPUT);
   await expect
     .poll(() =>
       input.evaluate(async (element) => {
@@ -60,9 +60,9 @@ function usesReplacementFont(locator: Locator) {
 test('renders reply text and code in the replacement font', async ({
   page,
 }) => {
-  await page.getByTestId(PageObjectId.INPUT).fill('text');
+  await page.getByTestId(PageObjectID.INPUT).fill('text');
   await page.getByRole('button', { name: /send/i }).click();
-  const panel = page.getByTestId(PageObjectId.MAIN_PANEL);
+  const panel = page.getByTestId(PageObjectID.MAIN_PANEL);
   // Body text uses the `sans` family; the inline code span uses `mono`.
   await usesReplacementFont(
     panel.getByText('Lorem ipsum odor amet, consectetuer adipiscing elit.', {
@@ -77,7 +77,7 @@ test('renders reply text and code in the replacement font', async ({
 test('renders the custom response in the replacement font', async ({
   page,
 }) => {
-  await page.getByTestId(PageObjectId.INPUT).fill('user_defined');
+  await page.getByTestId(PageObjectID.INPUT).fill('user_defined');
   await page.getByRole('button', { name: /send/i }).click();
   // The custom response is host-rendered and slotted, so select it by the
   // example's own class; the announcer's off-screen copy is excluded.

@@ -13,7 +13,7 @@ Selects one public chat state field into Redux Toolkit so any component can read
 ## When to use this pattern
 
 - Your application already uses Redux Toolkit and you want chat state available alongside the rest of your app state.
-- You want components decoupled from the `ChatInstance` to read chat state via selectors.
+- You want components decoupled from the `ChatUIInstance` to read chat state via selectors.
 - You want chat state visible in Redux DevTools alongside your other slices.
 
 ## APIs and props demonstrated
@@ -25,9 +25,9 @@ Selects one public chat state field into Redux Toolkit so any component can read
 | `homescreen.isOn` | config prop | Gives the selected field a visible state change. |
 | `homescreen.greeting` | config prop | Greeting text on the homescreen. |
 | `homescreen.starters` | config prop | Starter buttons. |
-| `onBeforeRender` | component prop | Captures the `ChatInstance` and wires the state selection. |
-| `instance.state.get()` | `ChatInstance` method | Seeds the Redux value. |
-| `instance.state.select()` | `ChatInstance` method | Dispatches when the selected value changes. |
+| `onBeforeRender` | component prop | Captures the `ChatUIInstance` and wires the state selection. |
+| `instance.state.get()` | `ChatUIInstance` method | Seeds the Redux value. |
+| `instance.state.select()` | `ChatUIInstance` method | Dispatches when the selected value changes. |
 | `configureStore` | `@reduxjs/toolkit` function | Creates the Redux store. |
 | `createSlice` | `@reduxjs/toolkit` function | Defines the selected chat-state slice. |
 | `Provider` | `react-redux` component | Provides the store to the React tree. |

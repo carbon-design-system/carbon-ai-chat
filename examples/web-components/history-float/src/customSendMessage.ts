@@ -24,7 +24,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   CustomSendMessageOptions,
   MessageRequest,
   MessageResponseTypes,
@@ -101,7 +101,7 @@ const WORD_DELAY = 40;
 
 // Simulates a streamed assistant reply by emitting partial text chunks on a fixed cadence. Replace with a real production implementation that pipes back-end stream events into `addMessageChunk`.
 async function doFakeTextStreaming(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   signal?: AbortSignal
 ) {
   const responseID = uuid();
@@ -215,7 +215,7 @@ async function doFakeTextStreaming(
 async function customSendMessage(
   request: MessageRequest,
   requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   // Empty text is treated as the chat opening event, so respond with the welcome message that lists supported demo commands.
   if (request.input.text === '') {
@@ -244,7 +244,7 @@ async function customSendMessage(
         });
         break;
       case 'stream text':
-        doFakeTextStreaming(instance as ChatInstance, requestOptions.signal);
+        doFakeTextStreaming(instance as ChatUIInstance, requestOptions.signal);
         break;
       default:
         instance.messaging.addMessage({

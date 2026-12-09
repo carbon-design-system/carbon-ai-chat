@@ -17,18 +17,18 @@
  * query matches.
  */
 
-import { PageObjectId } from '@carbon/ai-chat/server';
+import { PageObjectID } from '@carbon/ai-chat/server';
 import { expect, openExample, test, waitForChatReady } from '../helpers';
 
 test.beforeEach(async ({ page }) => {
   await openExample(page);
-  await waitForChatReady(page, PageObjectId.INPUT);
+  await waitForChatReady(page, PageObjectID.INPUT);
 });
 
 test('matching suggestions send directly and clear the editor', async ({
   page,
 }) => {
-  const input = page.getByTestId(PageObjectId.INPUT);
+  const input = page.getByTestId(PageObjectID.INPUT);
   await input.fill('carbon');
   await page
     .getByRole('option', { name: /What is Carbon Design System/ })
@@ -36,13 +36,13 @@ test('matching suggestions send directly and clear the editor', async ({
   await expect(input).toBeEmpty();
   await expect(
     page
-      .getByTestId(PageObjectId.MAIN_PANEL)
+      .getByTestId(PageObjectID.MAIN_PANEL)
       .getByText('What is Carbon Design System?', { exact: true })
   ).toBeVisible();
 });
 
 test('no matches hide the list and a new query recovers', async ({ page }) => {
-  const input = page.getByTestId(PageObjectId.INPUT);
+  const input = page.getByTestId(PageObjectID.INPUT);
   await input.fill('carbon');
   await expect(page.getByRole('listbox')).toBeVisible();
   await input.fill('zzzz-no-match');
@@ -54,7 +54,7 @@ test('no matches hide the list and a new query recovers', async ({ page }) => {
 });
 
 test('arrow keys select a suggestion and Enter sends it', async ({ page }) => {
-  const input = page.getByTestId(PageObjectId.INPUT);
+  const input = page.getByTestId(PageObjectID.INPUT);
   await input.fill('carbon');
   const second = page.getByRole('option', {
     name: /How do I contribute to Carbon/,
@@ -67,7 +67,7 @@ test('arrow keys select a suggestion and Enter sends it', async ({ page }) => {
   await input.press('Enter');
   await expect(
     page
-      .getByTestId(PageObjectId.MAIN_PANEL)
+      .getByTestId(PageObjectID.MAIN_PANEL)
       .getByText('How do I contribute to Carbon?', { exact: true })
   ).toBeVisible();
   await expect(input).toBeEmpty();

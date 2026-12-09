@@ -23,7 +23,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   CustomSendMessageOptions,
   MessageRequest,
   MessageResponseTypes,
@@ -37,7 +37,7 @@ Try sending a message to see the chat view, or click the home icon to see the ho
 async function customSendMessage(
   request: MessageRequest,
   _requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   const inputText = (request.input.text || '').trim().toLowerCase();
 

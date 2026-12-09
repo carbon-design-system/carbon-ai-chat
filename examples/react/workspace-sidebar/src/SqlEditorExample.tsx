@@ -28,7 +28,7 @@
 
 import './WorkspaceWriteableElementExample.css';
 import React, { useState } from 'react';
-import { ChatInstance, PanelType } from '@carbon/ai-chat';
+import { ChatUIInstance, PanelType } from '@carbon/ai-chat';
 import WorkspaceShell, {
   WorkspaceShellHeader,
   WorkspaceShellBody,
@@ -39,7 +39,7 @@ import CodeSnippet from '@carbon/ai-chat-components/es/react/code-snippet.js';
 import Close16 from '@carbon/icons-react/es/Close.js';
 
 interface SqlEditorExampleProps {
-  instance?: ChatInstance;
+  instance?: ChatUIInstance;
   workspaceId?: string;
   additionalData?: any;
 }

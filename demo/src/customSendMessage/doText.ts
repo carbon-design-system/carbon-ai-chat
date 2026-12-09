@@ -10,7 +10,7 @@
 import {
   ChainOfThoughtStep,
   ChainOfThoughtStepStatus,
-  ChatInstance,
+  ChatUIInstance,
   CompleteItemChunk,
   CustomSendMessageOptions,
   GenericItemMessageFeedbackOptions,
@@ -260,7 +260,7 @@ function returnChainOfStepByStatus(
 }
 
 async function doTextStreaming(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   text: string = MARKDOWN,
   cancellable = true,
   wordDelay = WORD_DELAY,
@@ -562,7 +562,7 @@ async function doTextStreaming(
 }
 
 function doWelcomeText(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   requestID?: MessageRequest['id']
 ) {
   const options = Object.keys(RESPONSE_MAP).map((key) => ({
@@ -589,7 +589,7 @@ function doWelcomeText(
 }
 
 function doText(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   text: string = MARKDOWN,
   userProfile?: ResponseUserProfile,
   chainOfThought?: ChainOfThoughtStep[],
@@ -673,7 +673,7 @@ function doText(
 }
 
 function doTextWithHumanProfile(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   text: string = MARKDOWN,
   responseUserProfile: ResponseUserProfile = defaultHumanUserProfile,
   requestID?: MessageRequest['id']
@@ -690,7 +690,7 @@ function doTextWithHumanProfile(
 }
 
 function doTextWithNonWatsonAssistantProfile(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   text: string = MARKDOWN,
   responseUserProfile: ResponseUserProfile = defaultAlternativeAssistantProfile,
   requestID?: MessageRequest['id']
@@ -707,7 +707,7 @@ function doTextWithNonWatsonAssistantProfile(
 }
 
 function doTextWithWatsonAgentProfile(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   text: string = MARKDOWN,
   responseUserProfile: ResponseUserProfile = defaultWatsonAgentProfile,
   requestID?: MessageRequest['id']
@@ -724,7 +724,7 @@ function doTextWithWatsonAgentProfile(
 }
 
 async function doTextStreamingWithNonWatsonAssistantProfile(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   text: string = MARKDOWN,
   cancellable = true,
   userProfile: ResponseUserProfile = defaultAlternativeAssistantProfile,
@@ -746,7 +746,7 @@ async function doTextStreamingWithNonWatsonAssistantProfile(
 }
 
 async function doTextChainOfThoughtStreaming(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   text: string = CHAIN_OF_THOUGHT_TEXT_STREAM,
   cancellable = true,
   userProfile?: ResponseUserProfile,
@@ -769,7 +769,7 @@ async function doTextChainOfThoughtStreaming(
 }
 
 function doTextChainOfThought(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   text: string = CHAIN_OF_THOUGHT_TEXT,
   userProfile?: ResponseUserProfile,
   chainOfThought: ChainOfThoughtStep[] = fullChainOfThought,
@@ -787,7 +787,7 @@ function doTextChainOfThought(
 }
 
 async function doTextWithReasoningStepsStreaming(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   requestOptions?: CustomSendMessageOptions,
   requestID?: MessageRequest['id']
 ) {
@@ -808,7 +808,7 @@ async function doTextWithReasoningStepsStreaming(
 }
 
 async function doTextWithReasoningTraceStreaming(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   requestOptions?: CustomSendMessageOptions,
   requestID?: MessageRequest['id']
 ) {
@@ -829,7 +829,7 @@ async function doTextWithReasoningTraceStreaming(
 }
 
 async function doHTML(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   text: string = HTML,
   userProfile?: ResponseUserProfile,
   chainOfThought?: ChainOfThoughtStep[],
@@ -857,7 +857,7 @@ async function doHTML(
 }
 
 async function doHTMLStreaming(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   text: string = HTML,
   cancellable = true,
   wordDelay = WORD_DELAY,
@@ -881,7 +881,7 @@ async function doHTMLStreaming(
 }
 
 function doTextWithFeedback(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   requestID?: MessageRequest['id']
 ) {
   const feedbackText =
@@ -911,7 +911,7 @@ function doTextWithFeedback(
 }
 
 async function doTextWithFeedbackStreaming(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   requestOptions?: CustomSendMessageOptions,
   requestID?: MessageRequest['id']
 ) {
@@ -949,7 +949,7 @@ async function doTextWithFeedbackStreaming(
  * This validates the fix for showStopButtonImmediately.
  */
 async function doTextStreamingEarlyResolve(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   requestOptions?: CustomSendMessageOptions,
   requestID?: MessageRequest['id']
 ) {

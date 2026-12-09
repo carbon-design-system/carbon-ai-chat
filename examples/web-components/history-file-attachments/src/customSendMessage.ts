@@ -22,7 +22,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   CustomSendMessageOptions,
   MessageRequest,
   MessageResponseTypes,
@@ -32,7 +32,7 @@ import {
 async function customSendMessage(
   request: MessageRequest,
   _requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   // The chat sends an empty message on first open as a welcome handshake. Here the
   // restored history is the opening content, so there is nothing to reply to.

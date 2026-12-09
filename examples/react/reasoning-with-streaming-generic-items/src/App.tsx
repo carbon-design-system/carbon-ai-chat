@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { ChatContainer, PublicConfig } from '@carbon/ai-chat';
+import { ChatContainer, ChatUIConfig } from '@carbon/ai-chat';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -16,7 +16,7 @@ import { renderUserDefinedResponse } from './renderUserDefinedResponse';
 import '@carbon/styles/css/styles.css';
 import './reasoning-summary.css';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     customSendMessage,
   },

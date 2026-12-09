@@ -22,12 +22,12 @@
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
 | `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat UI. |
-| `PublicConfig` | `@carbon/ai-chat` type | Types the config. |
+| `ChatUIConfig` | `@carbon/ai-chat` type | Types the config. |
 | `ExternalFileReference` | `@carbon/ai-chat` type | Server-assigned file reference returned by the mock upload. |
 | `StructuredData` | `@carbon/ai-chat` type | Wraps the file reference returned from `onFileUpload`. |
 | `StructuredField` | `@carbon/ai-chat` type | Typed entry inside `StructuredData.fields`. |
 | `MessageRequest` | `@carbon/ai-chat` type | Inspected for `structured_data` to echo files. |
-| `ChatInstance` | `@carbon/ai-chat` type | Used by the mock server response helper. |
+| `ChatUIInstance` | `@carbon/ai-chat` type | Used by the mock server response helper. |
 | `MessageResponseTypes` | `@carbon/ai-chat` enum | `TEXT` used to echo file metadata. |
 | `upload.isOn` | config prop | Enables attachments. |
 | `upload.onFileUpload` | config prop | Mock upload handler returning `StructuredData`. |

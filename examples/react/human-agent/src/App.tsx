@@ -25,9 +25,9 @@
 
 import {
   ChatCustomElement,
-  PublicConfig,
+  ChatUIConfig,
   ServiceDesk,
-  ServiceDeskFactoryParameters,
+  ServiceDeskFactoryOptions,
 } from '@carbon/ai-chat';
 import React, { useMemo } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -40,14 +40,14 @@ function Chat() {
   // Memoize so the same factory reference is reused across renders;
   // a new reference would tear down and re-create the active service desk session.
   const serviceDeskFactory = useMemo(() => {
-    const factory = (parameters: ServiceDeskFactoryParameters) => {
+    const factory = (parameters: ServiceDeskFactoryOptions) => {
       // Replace with a real production implementation.
       return Promise.resolve(new MockServiceDesk(parameters) as ServiceDesk);
     };
     return factory;
   }, []);
 
-  const config: PublicConfig = useMemo(
+  const config: ChatUIConfig = useMemo(
     () => ({
       messaging: {
         customSendMessage,

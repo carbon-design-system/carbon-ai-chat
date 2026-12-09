@@ -15,27 +15,27 @@
  * each keeps exactly one host-rendered summary.
  */
 
-import { PageObjectId } from '@carbon/ai-chat/server';
+import { PageObjectID } from '@carbon/ai-chat/server';
 import { expect, openExample, test, waitForChatReady } from '../helpers';
 
 test.beforeEach(async ({ page }) => {
   await openExample(page);
-  await page.getByTestId(PageObjectId.LAUNCHER).click();
-  await waitForChatReady(page, PageObjectId.INPUT);
+  await page.getByTestId(PageObjectID.LAUNCHER).click();
+  await waitForChatReady(page, PageObjectID.INPUT);
 });
 
 test('mounts with a usable chat surface', async ({ page }) => {
-  await expect(page.getByTestId(PageObjectId.INPUT)).toBeEditable();
+  await expect(page.getByTestId(PageObjectID.INPUT)).toBeEditable();
 });
 
 test('retains one custom summary per completed reasoning step', async ({
   page,
 }) => {
-  await page.getByTestId(PageObjectId.INPUT).fill('reasoning demo');
+  await page.getByTestId(PageObjectID.INPUT).fill('reasoning demo');
   await page.getByRole('button', { name: /send/i }).click();
   await expect(
     page
-      .getByTestId(PageObjectId.MAIN_PANEL)
+      .getByTestId(PageObjectID.MAIN_PANEL)
       .getByText('then appended a user_defined summary card.', { exact: false })
   ).toBeVisible({ timeout: 45000 });
   await expect(page.getByRole('button', { name: /stop/i })).toHaveCount(0);

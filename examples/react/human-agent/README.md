@@ -19,12 +19,12 @@
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
 | `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat UI. |
-| `PublicConfig` | `@carbon/ai-chat` type | Types the config. |
+| `ChatUIConfig` | `@carbon/ai-chat` type | Types the config. |
 | `ServiceDesk` | `@carbon/ai-chat` interface | Contract implemented by `MockServiceDesk`. |
-| `ServiceDeskFactoryParameters` | `@carbon/ai-chat` type | Parameters passed to the factory. |
+| `ServiceDeskFactoryOptions` | `@carbon/ai-chat` type | Parameters passed to the factory. |
 | `ServiceDeskCallback` | `@carbon/ai-chat` type | Used by `MockServiceDesk` to send updates back to the chat. |
-| `ChatInstance` | `@carbon/ai-chat` type | Used by the mock service desk. |
-| `MessageResponseTypes` / `UserType` / `ErrorType` / `AgentAvailability` | `@carbon/ai-chat` enums | Used inside the mock service desk. |
+| `ChatUIInstance` | `@carbon/ai-chat` type | Used by the mock service desk. |
+| `MessageResponseTypes` / `UserType` / `ServiceDeskErrorType` / `AgentAvailability` | `@carbon/ai-chat` enums | Used inside the mock service desk. |
 | `messaging.customSendMessage` | config prop | Mock backend. |
 | `serviceDeskFactory` | config prop | Returns a live-agent service desk instance. |
 

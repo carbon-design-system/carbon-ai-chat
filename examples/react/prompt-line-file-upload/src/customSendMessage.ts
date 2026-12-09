@@ -24,7 +24,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   CustomSendMessageOptions,
   MessageRequest,
   MessageResponseTypes,
@@ -44,7 +44,7 @@ Files whose name contains "fail" are rejected by the mock server — attach one 
 async function customSendMessage(
   request: MessageRequest,
   _requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   // Attachments arrive on the request as `file`-typed entries inside `structured_data.fields`.
   const fileFields = request.input.structured_data?.fields?.filter(

@@ -10,7 +10,7 @@
 import {
   ButtonItemType,
   CardItem,
-  ChatInstance,
+  ChatUIInstance,
   CustomSendMessageOptions,
   MessageRequest,
   MessageResponse,
@@ -29,7 +29,7 @@ async function sleep(milliseconds: number) {
 }
 
 async function doCardStreaming(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   requestOptions?: CustomSendMessageOptions,
   requestID?: MessageRequest['id']
 ) {

@@ -15,7 +15,7 @@
  */
 
 import {
-  type ChatInstance,
+  type ChatUIInstance,
   type CustomSendMessageOptions,
   type MessageRequest,
   MessageResponseTypes,
@@ -67,7 +67,7 @@ ${ROWS.join('\n')}
 async function customSendMessage(
   _request: MessageRequest,
   _requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   instance.messaging.addMessage({
     output: {

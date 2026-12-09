@@ -19,12 +19,12 @@
  * nothing to the send.
  */
 
-import { PageObjectId } from '@carbon/ai-chat/server';
+import { PageObjectID } from '@carbon/ai-chat/server';
 import { expect, openExample, test, waitForChatReady } from '../helpers';
 
 test.beforeEach(async ({ page }) => {
   await openExample(page);
-  await waitForChatReady(page, PageObjectId.INPUT);
+  await waitForChatReady(page, PageObjectID.INPUT);
 });
 
 async function attach(page: import('@playwright/test').Page, name: string) {
@@ -44,12 +44,12 @@ test('uploaded file sends its name, type, and byte count', async ({ page }) => {
   await expect(
     page.getByRole('button', { name: 'Remove report.txt' })
   ).toBeVisible();
-  const input = page.getByTestId(PageObjectId.INPUT);
+  const input = page.getByTestId(PageObjectID.INPUT);
   await input.fill('review report');
   const send = page.getByRole('button', { name: /send/i });
   await expect(send).toBeEnabled();
   await send.click();
-  const panel = page.getByTestId(PageObjectId.MAIN_PANEL);
+  const panel = page.getByTestId(PageObjectID.MAIN_PANEL);
   await expect(
     panel.getByText('File received by the mock server:', { exact: false })
   ).toBeVisible();
@@ -72,7 +72,7 @@ test('rejected upload blocks send and removal restores retained text', async ({
   page,
 }) => {
   await attach(page, 'fail.txt');
-  const input = page.getByTestId(PageObjectId.INPUT);
+  const input = page.getByTestId(PageObjectID.INPUT);
   await input.fill('review report');
   // A failed chip folds the failure into its name, after the file name.
   const chip = page.getByRole('group', { name: /^fail\.txt/ });
@@ -95,7 +95,7 @@ test('rejected upload blocks send and removal restores retained text', async ({
   await expect(send).toBeEnabled();
   await send.click();
   await expect(input).toBeEmpty();
-  const panel = page.getByTestId(PageObjectId.MAIN_PANEL);
+  const panel = page.getByTestId(PageObjectID.MAIN_PANEL);
   // A text-only turn gets the welcome reply again. Wait for it before
   // asserting that no file metadata arrived.
   await expect(panel.getByText(WELCOME, { exact: true })).toHaveCount(2);
@@ -110,7 +110,7 @@ test('canceling a pending upload contributes nothing', async ({ page }) => {
   // pending.
   await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') });
   await openExample(page);
-  await waitForChatReady(page, PageObjectId.INPUT);
+  await waitForChatReady(page, PageObjectID.INPUT);
   await page.clock.pauseAt(new Date('2026-01-01T01:00:00Z'));
   await attach(page, 'report.txt');
   const chip = page.getByRole('group', { name: 'report.txt', exact: true });
@@ -122,10 +122,10 @@ test('canceling a pending upload contributes nothing', async ({ page }) => {
   await remove.click();
   await expect(chip).toHaveCount(0);
   await page.clock.resume();
-  const input = page.getByTestId(PageObjectId.INPUT);
+  const input = page.getByTestId(PageObjectID.INPUT);
   await input.fill('review report');
   await page.getByRole('button', { name: /send/i }).click();
-  const panel = page.getByTestId(PageObjectId.MAIN_PANEL);
+  const panel = page.getByTestId(PageObjectID.MAIN_PANEL);
   await expect(panel.getByText(WELCOME, { exact: true })).toHaveCount(2);
   await expect(
     panel.getByText('File received by the mock server:', { exact: false })

@@ -14,7 +14,7 @@ import '@carbon/web-components/es/components/checkbox/index.js';
 import '@carbon/web-components/es/components/accordion/index.js';
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   CustomPanelOpenOptions,
   IncreaseOrDecrease,
   ViewType,
@@ -118,7 +118,14 @@ export class DemoChatInstanceSwitcher extends LitElement {
   `;
 
   @property({ type: Object })
-  accessor chatInstance: ChatInstance | null = null;
+  accessor chatInstance: ChatUIInstance | null = null;
+
+  /**
+   * Changes on every mount. With reuse on, a remount keeps the same instance,
+   * so this is what tells the switcher to read the chat again.
+   */
+  @property({ type: Number })
+  accessor chatMount = 0;
 
   @state() accessor _isRestarting: boolean = false;
 
@@ -146,7 +153,7 @@ export class DemoChatInstanceSwitcher extends LitElement {
         <div>
           <h3>Basic deprecated panel</h3>
           <p><strong>API:</strong> CustomPanelConfigOptions (Deprecated)</p>
-          <p><strong>⚠️ This API is deprecated. Use DefaultCustomPanelConfigOptions instead.</strong></p>
+          <p><strong>⚠️ This API is deprecated. Use DefaultCustomPanelOpenOptions instead.</strong></p>
           <p>This demonstrates the basic usage of the deprecated CustomPanelConfigOptions interface.</p>
           <ul>
             <li><code>title</code>: <strong>"Basic deprecated panel"</strong></li>
@@ -170,7 +177,7 @@ export class DemoChatInstanceSwitcher extends LitElement {
         <div>
           <h3>Panel without close button</h3>
           <p><strong>API:</strong> CustomPanelConfigOptions (Deprecated)</p>
-          <p><strong>⚠️ This API is deprecated. Use DefaultCustomPanelConfigOptions instead.</strong></p>
+          <p><strong>⚠️ This API is deprecated. Use DefaultCustomPanelOpenOptions instead.</strong></p>
           <p>The close/minimize button in the header is hidden. Users must use the back button or this close button.</p>
           <ul>
             <li><code>title</code>: <strong>"Panel without close button"</strong></li>
@@ -195,7 +202,7 @@ export class DemoChatInstanceSwitcher extends LitElement {
         <div>
           <h3>Panel without back button</h3>
           <p><strong>API:</strong> CustomPanelConfigOptions (Deprecated)</p>
-          <p><strong>⚠️ This API is deprecated. Use DefaultCustomPanelConfigOptions instead.</strong></p>
+          <p><strong>⚠️ This API is deprecated. Use DefaultCustomPanelOpenOptions instead.</strong></p>
           <p>The back button in the header is hidden. Users are stuck interacting with the panel.</p>
           <ul>
             <li><code>title</code>: <strong>"Panel without back button"</strong></li>
@@ -219,7 +226,7 @@ export class DemoChatInstanceSwitcher extends LitElement {
         <div>
           <h3>Panel with hidden header</h3>
           <p><strong>API:</strong> CustomPanelConfigOptions (Deprecated)</p>
-          <p><strong>⚠️ This API is deprecated. Use DefaultCustomPanelConfigOptions instead.</strong></p>
+          <p><strong>⚠️ This API is deprecated. Use DefaultCustomPanelOpenOptions instead.</strong></p>
           <p>The entire panel header is hidden, including title, AI slug, minimize button, and back button.</p>
           <ul>
             <li><code>hidePanelHeader</code>: <strong>true</strong></li>
@@ -237,7 +244,7 @@ export class DemoChatInstanceSwitcher extends LitElement {
   @state() accessor _unreadIndicatorVisible: boolean = false;
 
   protected updated(changed: PropertyValues) {
-    if (changed.has('chatInstance')) {
+    if (changed.has('chatInstance') || changed.has('chatMount')) {
       const nextInstance = this.chatInstance;
       if (!nextInstance) {
         this._inputVisible = true;
@@ -256,7 +263,7 @@ export class DemoChatInstanceSwitcher extends LitElement {
   }
 
   private _withInstance<T>(
-    callback: (instance: ChatInstance) => T
+    callback: (instance: ChatUIInstance) => T
   ): T | undefined {
     const instance = this.chatInstance;
     if (!instance) {
@@ -406,7 +413,7 @@ export class DemoChatInstanceSwitcher extends LitElement {
     return `
       <div>
         <h3>Custom Configured Panel</h3>
-        <p><strong>API:</strong> DefaultCustomPanelConfigOptions (Current)</p>
+        <p><strong>API:</strong> DefaultCustomPanelOpenOptions (Current)</p>
         <p>This panel was opened with the options you configured:</p>
         ${optionsHtml}
         <cds-button kind="danger" data-close-panel>
@@ -568,7 +575,7 @@ export class DemoChatInstanceSwitcher extends LitElement {
         <div class="section-title">Panel controls</div>
         <div class="actions">
           <div class="panel-section-header">
-            DefaultCustomPanelConfigOptions<br />(Current API)
+            DefaultCustomPanelOpenOptions<br />(Current API)
           </div>
 
           <div class="panel-config">

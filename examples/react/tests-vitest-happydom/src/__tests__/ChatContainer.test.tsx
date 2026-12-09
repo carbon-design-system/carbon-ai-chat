@@ -21,7 +21,7 @@ import React from 'react';
 import { render, act, waitFor, cleanup } from '@testing-library/react';
 import {
   ChatContainer,
-  PageObjectId,
+  PageObjectID,
   MessageResponseTypes,
 } from '@carbon/ai-chat';
 import { deepQuerySelector } from '@carbon/ai-chat-components/es/globals/utils/dom-utils.js';
@@ -110,7 +110,7 @@ describe('ChatContainer', () => {
       const mainPanel = await waitFor(
         () =>
           shadowRoot.querySelector(
-            `[data-testid="${PageObjectId.MAIN_PANEL}"]`
+            `[data-testid="${PageObjectID.MAIN_PANEL}"]`
           ),
         { timeout: WAIT_FOR_TIMEOUT }
       );
@@ -118,13 +118,13 @@ describe('ChatContainer', () => {
 
       const inputField = deepQuerySelector(
         shadowRoot,
-        `[data-testid="${PageObjectId.INPUT}"]`
+        `[data-testid="${PageObjectID.INPUT}"]`
       );
       expect(inputField).toBeTruthy();
 
       const sendButton = deepQuerySelector(
         shadowRoot,
-        `[data-testid="${PageObjectId.INPUT_SEND}"]`
+        `[data-testid="${PageObjectID.INPUT_SEND}"]`
       );
       expect(sendButton).toBeTruthy();
 
@@ -209,7 +209,7 @@ describe('ChatContainer', () => {
       () => {
         const el = deepQuerySelector(
           shadowRoot,
-          `[data-testid="${PageObjectId.LAUNCHER}"]`
+          `[data-testid="${PageObjectID.LAUNCHER}"]`
         );
         if (!el) {
           throw new Error('Launcher not rendered yet');

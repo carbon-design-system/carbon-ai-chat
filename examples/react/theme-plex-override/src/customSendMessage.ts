@@ -26,7 +26,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   CustomSendMessageOptions,
   MessageRequest,
   MessageResponseTypes,
@@ -105,7 +105,7 @@ const WORD_DELAY = 40;
 // Replace with a real production implementation — this fakes streaming by
 // emitting one word per timer tick instead of consuming a server stream.
 async function doFakeTextStreaming(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   signal?: AbortSignal
 ) {
   const responseID = uuid();
@@ -224,7 +224,7 @@ async function doFakeTextStreaming(
 async function customSendMessage(
   request: MessageRequest,
   requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   if (request.input.text === '') {
     // Empty input is dispatched on first open as the welcome handshake, so
@@ -269,7 +269,7 @@ async function customSendMessage(
         });
         break;
       case 'stream text':
-        doFakeTextStreaming(instance as ChatInstance, requestOptions.signal);
+        doFakeTextStreaming(instance as ChatUIInstance, requestOptions.signal);
         break;
       default:
         instance.messaging.addMessage({

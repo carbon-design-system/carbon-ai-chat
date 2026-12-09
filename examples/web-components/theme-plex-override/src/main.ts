@@ -12,8 +12,8 @@ import '@carbon/ai-chat/dist/es/web-components/cds-aichat-container/index.js';
 
 import {
   BusEventType,
-  type ChatInstance,
-  type PublicConfig,
+  type ChatUIInstance,
+  type ChatUIConfig,
   type RenderUserDefinedState,
   type UserDefinedItem,
 } from '@carbon/ai-chat';
@@ -22,7 +22,7 @@ import { customElement, state } from 'lit/decorators.js';
 
 import { customSendMessage } from './customSendMessage';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     customSendMessage,
   },
@@ -44,7 +44,7 @@ export class Demo extends LitElement {
   `;
 
   @state()
-  accessor instance!: ChatInstance;
+  accessor instance!: ChatUIInstance;
 
   @state()
   accessor activeResponseId: string | null = null;
@@ -55,7 +55,7 @@ export class Demo extends LitElement {
    */
   private _userDefinedElements = new Map<HTMLElement, TrackedElementData>();
 
-  onBeforeRender = (instance: ChatInstance) => {
+  onBeforeRender = (instance: ChatUIInstance) => {
     // Set the instance in state.
     this.instance = instance;
     const initialState = instance.getState();
@@ -107,7 +107,7 @@ export class Demo extends LitElement {
    */
   renderUserDefinedCallback = (
     state: RenderUserDefinedState,
-    _instance: ChatInstance
+    _instance: ChatUIInstance
   ): HTMLElement | null => {
     const messageItem = state.messageItem as UserDefinedItem | undefined;
 

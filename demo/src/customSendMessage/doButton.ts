@@ -9,7 +9,7 @@
 
 import {
   ButtonItemType,
-  ChatInstance,
+  ChatUIInstance,
   MessageRequest,
   MessageResponseTypes,
   SelectionDisplay,
@@ -23,7 +23,7 @@ import {
 
 import { sendResponse } from './sendResponse';
 
-function doButton(instance: ChatInstance, requestID?: MessageRequest['id']) {
+function doButton(instance: ChatUIInstance, requestID?: MessageRequest['id']) {
   return sendResponse(instance, {
     id: uuid(),
     request_id: requestID,

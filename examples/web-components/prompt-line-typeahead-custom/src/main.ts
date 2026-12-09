@@ -27,7 +27,7 @@
 import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
 import './custom-suggestion-list';
 
-import { type PublicConfig } from '@carbon/ai-chat';
+import { type ChatUIConfig } from '@carbon/ai-chat';
 import { css, html, LitElement } from 'lit';
 import { customElement } from 'lit/decorators.js';
 
@@ -35,7 +35,7 @@ import { customSendMessage } from './customSendMessage';
 import { CANNED_SUGGESTIONS } from './suggestions';
 import type { CustomSuggestionList } from './custom-suggestion-list';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   // Route outbound messages through the local mock instead of a hosted backend so the example runs offline.
   messaging: { customSendMessage },
   layout: {

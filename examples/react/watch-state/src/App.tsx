@@ -22,14 +22,14 @@
  * Start reading at: `App()` then `onBeforeRender`.
  */
 
-import { ChatContainer, ChatInstance, PublicConfig } from '@carbon/ai-chat';
+import { ChatContainer, ChatUIInstance, ChatUIConfig } from '@carbon/ai-chat';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { customSendMessage } from './customSendMessage';
 import '@carbon/styles/css/styles.css';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     customSendMessage,
   },
@@ -52,7 +52,7 @@ function App() {
   const [isHomescreenVisible, setIsHomescreenVisible] = useState(false);
   const stopSelection = useRef<(() => void) | null>(null);
 
-  const onBeforeRender = useCallback((instance: ChatInstance) => {
+  const onBeforeRender = useCallback((instance: ChatUIInstance) => {
     // Stop an earlier instance before the host attaches a replacement.
     stopSelection.current?.();
 

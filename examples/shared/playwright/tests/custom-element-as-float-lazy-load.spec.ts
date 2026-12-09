@@ -19,7 +19,7 @@
  * return to the launcher is recorded as a fixme.
  */
 
-import { PageObjectId } from '@carbon/ai-chat/server';
+import { PageObjectID } from '@carbon/ai-chat/server';
 import { expect, openExample, test, waitForChatReady } from '../helpers';
 
 // The example's own loading shell, rendered with the float-open class.
@@ -29,15 +29,15 @@ test.beforeEach(async ({ page }) => {
   await openExample(page);
   await page.getByRole('button', { name: 'Open chat', exact: true }).click();
   await expect(page.locator(loadingShell)).toBeVisible();
-  await waitForChatReady(page, PageObjectId.INPUT);
+  await waitForChatReady(page, PageObjectID.INPUT);
 });
 
 test('removes the loading shell and mounts a usable prompt', async ({
   page,
 }) => {
   await expect(page.locator(loadingShell)).toHaveCount(0);
-  await expect(page.getByTestId(PageObjectId.CHAT_WIDGET)).toBeVisible();
-  await expect(page.getByTestId(PageObjectId.INPUT)).toBeEditable();
+  await expect(page.getByTestId(PageObjectID.CHAT_WIDGET)).toBeVisible();
+  await expect(page.getByTestId(PageObjectID.INPUT)).toBeEditable();
 });
 
 test('closes and reopens from the launcher by keyboard without the shell', async ({
@@ -45,12 +45,12 @@ test('closes and reopens from the launcher by keyboard without the shell', async
 }) => {
   await page.getByRole('button', { name: /close|minimi/i }).focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByTestId(PageObjectId.INPUT)).toBeHidden();
+  await expect(page.getByTestId(PageObjectID.INPUT)).toBeHidden();
   const launcher = page.getByRole('button', { name: 'Open chat', exact: true });
   // Focus does not return to the launcher on close (see the fixme below).
   await launcher.focus();
   await page.keyboard.press('Enter');
-  await waitForChatReady(page, PageObjectId.INPUT);
+  await waitForChatReady(page, PageObjectID.INPUT);
   // The bundle is already loaded, so the shell must not come back.
   await expect(page.locator(loadingShell)).toHaveCount(0);
 });
@@ -63,7 +63,7 @@ test.fixme('returns focus to the launcher when the chat closes', async ({
 }) => {
   await page.getByRole('button', { name: /close|minimi/i }).focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByTestId(PageObjectId.INPUT)).toBeHidden();
+  await expect(page.getByTestId(PageObjectID.INPUT)).toBeHidden();
   await expect(
     page.getByRole('button', { name: 'Open chat', exact: true })
   ).toBeFocused();

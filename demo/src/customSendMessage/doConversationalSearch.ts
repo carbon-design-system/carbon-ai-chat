@@ -8,7 +8,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   MessageRequest,
   CustomSendMessageOptions,
   ConversationalSearchItem,
@@ -66,7 +66,7 @@ Isotopes of carbon include carbon-12, carbon-13, and carbon-14. Carbon-14 is rad
 };
 
 function doConversationalSearch(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   requestID?: MessageRequest['id']
 ) {
   const response: ConversationalSearchItem = {
@@ -85,7 +85,7 @@ function doConversationalSearch(
 }
 
 async function doConversationalSearchStreaming(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   text: string = TEXT,
   requestOptions?: CustomSendMessageOptions,
   requestID?: MessageRequest['id']

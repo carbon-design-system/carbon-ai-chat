@@ -12,7 +12,7 @@ import '@carbon/web-components/es/components/dropdown/index.js';
 import {
   CornersType,
   LayoutConfig,
-  PublicConfig,
+  ChatUIConfig,
   PerCornerConfig,
 } from '@carbon/ai-chat';
 import { css, html, LitElement } from 'lit';
@@ -41,7 +41,7 @@ export class DemoLayoutConfigSwitcher extends LitElement {
   `;
 
   @property({ type: Object })
-  accessor config!: PublicConfig;
+  accessor config!: ChatUIConfig;
 
   private _updateLayout(
     mutate: (layout: LayoutConfig | undefined) => LayoutConfig | undefined

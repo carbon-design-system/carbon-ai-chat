@@ -9,7 +9,7 @@
 
 /**
  * Shared Lit base class for the web components that expose a flattened
- * {@link PublicConfig} surface (`cds-aichat-container` and
+ * {@link ChatUIConfig} surface (`cds-aichat-container` and
  * `cds-aichat-custom-element`).
  *
  * It contributes every flattened reactive property from the single
@@ -20,8 +20,8 @@
 import { LitElement } from 'lit';
 import type { PropertyDeclaration, PropertyDeclarations } from 'lit';
 
-import { PublicConfig } from '../../types/config/PublicConfig';
-import { consoleWarn } from '../../chat/utils/miscUtils';
+import { ChatUIConfig } from '../../types/config/PublicConfig';
+import { consoleWarn } from '../../sdk/utils/miscUtils';
 import {
   FLATTENED_PUBLIC_CONFIG_FIELDS,
   resolveFlattenedConfig,
@@ -80,12 +80,12 @@ function buildFlattenedProperties(): PropertyDeclarations {
 
 /**
  * Declaration merging gives the instance typed access to `this.history`,
- * `this.debug`, ... without re-listing every {@link PublicConfig} field and
+ * `this.debug`, ... without re-listing every {@link ChatUIConfig} field and
  * without emitting any runtime class field (so nothing shadows the accessors
  * Lit installs from `static properties`).
  */
 
-interface FlattenedConfigElement extends Partial<PublicConfig> {}
+interface FlattenedConfigElement extends Partial<ChatUIConfig> {}
 
 /**
  * Base class contributing all flattened `PublicConfig` reactive properties.
@@ -115,6 +115,7 @@ interface FlattenedConfigElement extends Partial<PublicConfig> {}
  * @attr keyboardshortcuts
  * @attr launcher
  * @attr layout
+ * @attr lifecycle
  * @attr locale
  * @attr messaging
  * @attr namespace
@@ -130,15 +131,15 @@ abstract class FlattenedConfigElement extends LitElement {
   static properties: PropertyDeclarations = buildFlattenedProperties();
 
   /** Base config object. Flattened properties layer on top of this. */
-  config?: PublicConfig;
+  config?: ChatUIConfig;
 
   /**
    * Optional explicit opt-out attribute. If present, it wins over `ai-enabled`.
-   * Not a {@link PublicConfig} field — it resolves into `config.aiEnabled`.
+   * Not a {@link ChatUIConfig} field — it resolves into `config.aiEnabled`.
    */
   aiDisabled?: boolean;
 
-  private resolvedConfigCache?: { inputs: unknown[]; config: PublicConfig };
+  private resolvedConfigCache?: { inputs: unknown[]; config: ChatUIConfig };
 
   /**
    * Skips a JSON attribute whose value doesn't parse, so its property keeps
@@ -160,14 +161,14 @@ abstract class FlattenedConfigElement extends LitElement {
   }
 
   /**
-   * The {@link PublicConfig} reconstructed from `config` plus every defined
+   * The {@link ChatUIConfig} reconstructed from `config` plus every defined
    * flattened property.
    *
    * Cached against the fields it was built from, so a re-render that changed
    * none of them hands back the same object. Downstream code compares configs
    * by identity to tell a real change from render churn.
    */
-  protected get resolvedConfig(): PublicConfig {
+  protected get resolvedConfig(): ChatUIConfig {
     const inputs = configInputs(this);
     const cached = this.resolvedConfigCache;
     if (

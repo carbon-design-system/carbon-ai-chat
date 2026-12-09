@@ -7,12 +7,12 @@
  *  @license
  */
 
-import { ChatInstance, MessageRequest } from '@carbon/ai-chat';
+import { ChatUIInstance, MessageRequest } from '@carbon/ai-chat';
 
 import { UNORDERED_LIST } from './constants';
 import { doText } from './doText';
 
-function doList(instance: ChatInstance, requestID?: MessageRequest['id']) {
+function doList(instance: ChatUIInstance, requestID?: MessageRequest['id']) {
   return doText(
     instance,
     UNORDERED_LIST,

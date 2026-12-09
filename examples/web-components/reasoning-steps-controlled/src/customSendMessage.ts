@@ -25,7 +25,7 @@
 
 import {
   MessageResponseTypes,
-  type ChatInstance,
+  type ChatUIInstance,
   type CustomSendMessageOptions,
   type MessageRequest,
 } from '@carbon/ai-chat';
@@ -39,7 +39,7 @@ Send any message to see a custom "Thinking..." indicator (driven by \`updateIsMe
 async function customSendMessage(
   request: MessageRequest,
   requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   // Empty input is dispatched on first open as the welcome handshake — reply
   // with help text instead of running the reasoning scenario.

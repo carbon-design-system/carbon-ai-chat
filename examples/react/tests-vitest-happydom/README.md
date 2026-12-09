@@ -19,13 +19,13 @@ Tests `ChatContainer` with Vitest and happy-dom, covering chat mounting, launche
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
 | `ChatContainer` | `@carbon/ai-chat` component | Mounts the chat under test. |
-| `PublicConfig` | `@carbon/ai-chat` type | Types the app's chat config. |
+| `ChatUIConfig` | `@carbon/ai-chat` type | Types the app's chat config. |
 | `messaging.customSendMessage` | Config prop | Supplies mock responses without a backend. |
-| `ChatInstance.messaging.addMessage` | Instance method | Adds text responses to the chat. |
+| `ChatUIInstance.messaging.addMessage` | Instance method | Adds text responses to the chat. |
 | `MessageResponseTypes.TEXT` | Response type | Marks a mock response as text. |
 | `renderWriteableElements.headerBottomElement` | Component prop | Inserts React content into the header slot. |
 | `data-testid` | Component prop | Gives the mounted chat a test selector. |
-| `PageObjectId` | `@carbon/ai-chat` enum | Identifies the launcher, main panel, input, and send button. |
+| `PageObjectID` | `@carbon/ai-chat` enum | Identifies the launcher, main panel, input, and send button. |
 | `deepQuerySelector` | `@carbon/ai-chat-components` utility | Finds controls across nested shadow roots. |
 | `loadAllLazyDeps` | `@carbon/ai-chat/server` utility | Loads deferred modules before tests run. |
 | `render`, `act`, `waitFor`, `cleanup` | `@testing-library/react` utilities | Mount components, wait for updates, and clean up each test. |

@@ -1,11 +1,11 @@
 # History / Host-driven
 
-`ChatCustomElement` with a `customLoadHistory` implementation and a manual "insert history" button that swaps in a randomly-sized conversation via `ChatInstance.messaging`.
+`ChatCustomElement` with a `customLoadHistory` implementation and a manual "insert history" button that swaps in a randomly-sized conversation via `ChatUIInstance.messaging`.
 
 ## What this example shows
 
 - Wiring `customLoadHistory` alongside `customSendMessage` under `messaging`.
-- Capturing the `ChatInstance` in `onBeforeRender`.
+- Capturing the `ChatUIInstance` in `onBeforeRender`.
 - Programmatically loading and swapping conversations using `instance.messaging.clearConversation()` and `instance.messaging.insertHistory()`.
 
 ## When to use this pattern
@@ -18,8 +18,8 @@
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
 | `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat UI. |
-| `PublicConfig` | `@carbon/ai-chat` type | Types the config. |
-| `ChatInstance` | `@carbon/ai-chat` type | Captured in `onBeforeRender`, used to manage history. |
+| `ChatUIConfig` | `@carbon/ai-chat` type | Types the config. |
+| `ChatUIInstance` | `@carbon/ai-chat` type | Captured in `onBeforeRender`, used to manage history. |
 | `Button` | `@carbon/react` component | Triggers a history re-injection. |
 | `messaging.customSendMessage` | config prop | Mock backend. |
 | `messaging.customLoadHistory` | config prop | Mock history loader returning N messages. |

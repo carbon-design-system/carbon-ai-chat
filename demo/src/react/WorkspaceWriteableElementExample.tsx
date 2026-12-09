@@ -26,7 +26,7 @@ import Maximize16 from '@carbon/icons-react/es/Maximize.js';
 import Close16 from '@carbon/icons-react/es/Close.js';
 
 import React, { useState } from 'react';
-import { ChatInstance, PanelType } from '@carbon/ai-chat';
+import { ChatUIInstance, PanelType } from '@carbon/ai-chat';
 import {
   AILabel,
   AILabelContent,
@@ -43,7 +43,7 @@ import '@carbon/ai-chat/css/chat-explainability-popover.css';
 
 interface WorkspaceExampleProps {
   location: string;
-  instance: ChatInstance;
+  instance: ChatUIInstance;
   parentStateText: string;
 }
 

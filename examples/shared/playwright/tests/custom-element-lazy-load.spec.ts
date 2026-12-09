@@ -18,19 +18,19 @@
  * and no frame.
  */
 
-import { PageObjectId } from '@carbon/ai-chat/server';
+import { PageObjectID } from '@carbon/ai-chat/server';
 import { expect, openExample, test, waitForChatReady } from '../helpers';
 
 test.beforeEach(async ({ page }) => {
   await openExample(page);
   await expect(page.locator('.chat-custom-element-loading')).toBeVisible();
-  await waitForChatReady(page, PageObjectId.INPUT);
+  await waitForChatReady(page, PageObjectID.INPUT);
 });
 
 test('replaces the loading shell with a usable prompt', async ({ page }) => {
   await expect(page.locator('.chat-custom-element-loading')).toHaveCount(0);
-  await expect(page.getByTestId(PageObjectId.CHAT_WIDGET)).toBeVisible();
-  await expect(page.getByTestId(PageObjectId.INPUT)).toBeEditable();
+  await expect(page.getByTestId(PageObjectID.CHAT_WIDGET)).toBeVisible();
+  await expect(page.getByTestId(PageObjectID.INPUT)).toBeEditable();
 });
 
 test('finishes initialization embedded, without minimize or frame', async ({
@@ -42,7 +42,7 @@ test('finishes initialization embedded, without minimize or frame', async ({
     0
   );
   // `showFrame: false` leaves no 'show-frame' attribute on the shell host.
-  await expect(page.getByTestId(PageObjectId.CHAT_WIDGET)).not.toHaveAttribute(
+  await expect(page.getByTestId(PageObjectID.CHAT_WIDGET)).not.toHaveAttribute(
     'show-frame'
   );
 });

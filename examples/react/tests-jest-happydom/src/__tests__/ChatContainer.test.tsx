@@ -28,7 +28,7 @@ import React from 'react';
 import { waitFor } from '@testing-library/react';
 import {
   ChatContainer,
-  PageObjectId,
+  PageObjectID,
   MessageResponseTypes,
 } from '@carbon/ai-chat';
 import { deepQuerySelector } from '@carbon/ai-chat-components/es/globals/utils/dom-utils.js';
@@ -114,7 +114,7 @@ describe('ChatContainer', () => {
       () =>
         deepQuerySelector(
           shadowRoot,
-          `[data-testid="${PageObjectId.MAIN_PANEL}"]`
+          `[data-testid="${PageObjectID.MAIN_PANEL}"]`
         ),
       { timeout: WAIT_FOR_TIMEOUT }
     );
@@ -122,7 +122,7 @@ describe('ChatContainer', () => {
 
     const inputField = await waitFor(
       () =>
-        deepQuerySelector(shadowRoot, `[data-testid="${PageObjectId.INPUT}"]`),
+        deepQuerySelector(shadowRoot, `[data-testid="${PageObjectID.INPUT}"]`),
       { timeout: WAIT_FOR_TIMEOUT }
     );
     expect(inputField).toBeTruthy();
@@ -131,7 +131,7 @@ describe('ChatContainer', () => {
       () =>
         deepQuerySelector(
           shadowRoot,
-          `[data-testid="${PageObjectId.INPUT_SEND}"]`
+          `[data-testid="${PageObjectID.INPUT_SEND}"]`
         ),
       { timeout: WAIT_FOR_TIMEOUT }
     );
@@ -214,7 +214,7 @@ describe('ChatContainer', () => {
     // `deepQuerySelector` to walk every boundary.
     const launcher = deepQuerySelector(
       shadowRoot,
-      `[data-testid="${PageObjectId.LAUNCHER}"]`
+      `[data-testid="${PageObjectID.LAUNCHER}"]`
     );
     expect(launcher).toBeTruthy();
 

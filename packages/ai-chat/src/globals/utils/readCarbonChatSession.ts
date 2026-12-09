@@ -7,17 +7,21 @@
  *  @license
  */
 
-import { VERSION } from '../../chat/utils/environmentVariables';
+import { VERSION } from '../../sdk/utils/environmentVariables';
 import { PersistedState } from '../../types/state/AppState';
-import { IS_SESSION_STORAGE } from '../../chat/utils/browserUtils';
-import { getSuffix } from '../../chat/services/NamespaceService';
+import { IS_SESSION_STORAGE } from '../../sdk/utils/browserUtils';
+import { getSuffix } from '../../sdk/services/NamespaceService';
 
 /**
  * Reads and validates the Carbon AI Chat session from sessionStorage.
  * Returns null if no session exists, if the data is corrupt, or if the
  * session was written by a different version of the library (version mismatch).
  *
- * Pass the same namespace value as {@link PublicConfig.namespace} (if any).
+ * Pass the same namespace value as {@link ChatUIConfig.namespace} (if any).
+ *
+ * @deprecated Removed in 2.0.0, which no longer saves session state to `sessionStorage`. Set
+ * {@link ChatUIConfig.persistedState}, save the value {@link PersistedStateConfig.onStateChange}
+ * gives you, and read your own copy instead.
  *
  * @category Utilities
  *

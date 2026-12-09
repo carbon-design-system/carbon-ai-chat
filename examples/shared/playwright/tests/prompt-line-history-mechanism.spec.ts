@@ -18,13 +18,13 @@
  * a multiline draft move the caret instead of recalling history.
  */
 
-import { PageObjectId } from '@carbon/ai-chat/server';
+import { PageObjectID } from '@carbon/ai-chat/server';
 import { expect, openExample, test, waitForChatReady } from '../helpers';
 import type { Locator, Page } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
   await openExample(page);
-  await waitForChatReady(page, PageObjectId.INPUT);
+  await waitForChatReady(page, PageObjectID.INPUT);
 });
 
 // Move the caret to the start or end of the whole draft, not the visual
@@ -46,14 +46,14 @@ async function sendText(page: Page, input: Locator, text: string) {
   await page.getByRole('button', { name: /send/i }).click();
   await expect(
     page
-      .getByTestId(PageObjectId.MAIN_PANEL)
+      .getByTestId(PageObjectID.MAIN_PANEL)
       .getByText(`Got it: "${text}"`, { exact: true })
   ).toBeVisible();
   await expect(input).toBeEmpty();
 }
 
 test('ArrowUp with no history leaves the draft alone', async ({ page }) => {
-  const input = page.getByTestId(PageObjectId.INPUT);
+  const input = page.getByTestId(PageObjectID.INPUT);
   await input.fill('unsent draft');
   await caretToStart(input);
   await input.press('ArrowUp');
@@ -61,7 +61,7 @@ test('ArrowUp with no history leaves the draft alone', async ({ page }) => {
 });
 
 test('history boundaries restore the saved draft', async ({ page }) => {
-  const input = page.getByTestId(PageObjectId.INPUT);
+  const input = page.getByTestId(PageObjectID.INPUT);
   await sendText(page, input, 'first entry');
   await sendText(page, input, 'second entry');
   await input.fill('unsent draft');
@@ -93,7 +93,7 @@ async function fillTwoLines(input: Locator) {
 test('multiline arrows edit the draft instead of recalling history', async ({
   page,
 }) => {
-  const input = page.getByTestId(PageObjectId.INPUT);
+  const input = page.getByTestId(PageObjectID.INPUT);
   await sendText(page, input, 'first entry');
   await fillTwoLines(input);
   // The caret sits at the end of the second line.
@@ -112,7 +112,7 @@ test('multiline arrows edit the draft instead of recalling history', async ({
 test.fixme('ArrowUp at the start of a multiline draft keeps the draft', async ({
   page,
 }) => {
-  const input = page.getByTestId(PageObjectId.INPUT);
+  const input = page.getByTestId(PageObjectID.INPUT);
   await sendText(page, input, 'first entry');
   await fillTwoLines(input);
   await caretToStart(input);
