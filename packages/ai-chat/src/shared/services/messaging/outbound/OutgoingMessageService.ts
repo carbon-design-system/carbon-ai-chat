@@ -128,4 +128,7 @@ class OutgoingMessageService {
   }
 }
 
-export { OutgoingMessageService };
+/** The one instance the send, cancel and error paths share; it holds no state. */
+const outgoingMessageService = new OutgoingMessageService();
+
+export { OutgoingMessageService, outgoingMessageService };
