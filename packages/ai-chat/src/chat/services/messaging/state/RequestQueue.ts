@@ -7,11 +7,9 @@
  *  @license
  */
 
-type RequestToken = Readonly<{ identity: symbol }>;
-
-class RequestQueue {
-  private current: RequestToken | null = null;
-  private waiting: RequestToken[] = [];
+class RequestQueue<T extends object> {
+  private current: T | null = null;
+  private waiting: T[] = [];
 
   getCurrent() {
     return this.current;
@@ -25,8 +23,8 @@ class RequestQueue {
     return this.waiting[index];
   }
 
-  enqueue(token: RequestToken) {
-    this.waiting.push(token);
+  enqueue(request: T) {
+    this.waiting.push(request);
   }
 
   takeNext() {
@@ -44,14 +42,6 @@ class RequestQueue {
   removeWaitingAt(index: number) {
     return this.waiting.splice(index, 1)[0];
   }
-
-  removeWaiting(token: RequestToken) {
-    const index = this.waiting.indexOf(token);
-    if (index !== -1) {
-      this.waiting.splice(index, 1);
-    }
-  }
 }
 
 export { RequestQueue };
-export type { RequestToken };
