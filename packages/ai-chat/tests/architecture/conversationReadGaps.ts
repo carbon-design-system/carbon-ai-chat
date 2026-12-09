@@ -34,7 +34,6 @@
  *   through `createPrebuiltInstance`, and the manager builds the panels.
  *   Once those payloads are read-only, these reads can use the SDK's entries.
  * - #1741: slot bookkeeping. #1732: saving the session.
- * - #1833: config updates.
  */
 
 interface ConversationReadGap {
@@ -152,14 +151,6 @@ const conversationReadGaps: ConversationReadGap[] = [
     owner: '#1741',
   },
   {
-    // Adoption replaces the config the way an update does, from the config
-    // the chat holds now.
-    file: 'src/chat/utils/chatBoot.ts',
-    read: 'adoptPrebuiltChat()',
-    count: 1,
-    owner: '#1833',
-  },
-  {
     file: 'src/chat/utils/chatBoot.ts',
     read: 'attachChatView()',
     count: 1,
@@ -172,12 +163,12 @@ const conversationReadGaps: ConversationReadGap[] = [
     owner: '#2969',
   },
   {
-    // Boot passes this builder to createChatSDK and calls it for a mount that
-    // adopts a running chat. Its only read listed here comes from
-    // createCustomPanelManager(), so both entries leave this list together.
+    // Boot passes this builder to createChatSDK. Its only read listed here
+    // comes from createCustomPanelManager(), so both entries leave this list
+    // together.
     file: 'src/chat/utils/chatBoot.ts',
     read: 'createPrebuiltInstance()',
-    count: 2,
+    count: 1,
     owner: '#2969',
   },
   {

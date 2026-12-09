@@ -22,8 +22,8 @@ import type { ChatSDKInstance } from './ChatSDKInstance';
 
 /**
  * The interface represents the API contract with the chat widget and contains all the public methods and properties
- * that can be used with Carbon AI Chat. It extends {@link ChatSDKInstance}, the conversation without the interface, with
- * the members that control views, panels, input, focus, and scrolling.
+ * that can be used with Carbon AI Chat. It has the members of a conversation with no interface, plus the members that
+ * control views, panels, input, focus, and scrolling.
  *
  * @category Instance
  */
@@ -33,13 +33,13 @@ export interface ChatInstance
    * Reads and observes immutable public state snapshots for this chat instance.
    */
   readonly state: {
-    /** {@inheritDoc ChatSDKStateAccess.get} */
+    /** {@inheritDoc ChatStateAccess.get} */
     get(): PublicChatState;
 
-    /** {@inheritDoc ChatSDKStateAccess.subscribe} */
+    /** {@inheritDoc ChatStateAccess.subscribe} */
     subscribe(listener: () => void): () => void;
 
-    /** {@inheritDoc ChatSDKStateAccess.select} */
+    /** {@inheritDoc ChatStateAccess.select} */
     select<Selected>(
       selector: (state: PublicChatState) => Selected,
       listener: (value: Selected) => void,
@@ -341,6 +341,12 @@ interface ChatActions {
    *
    * The messages stay in place, and a chat that has loaded doesn't load again. Reopening it calls no
    * {@link PublicConfigMessaging.customLoadHistory} and sends no welcome.
+   *
+   * @deprecated Removed in 2.0.0. To start over with the same user, call
+   * {@link ChatInstanceMessaging.restartConversation}, which keeps disclaimer acceptance and the launcher and window
+   * state. For a new user, such as on logout, remount the chat with {@link LifecycleConfig.reuseInstance} on and
+   * {@link LifecycleConfig.onUnmount} set to `'destroy'`. That ends a live human agent chat, clears saved session
+   * state, and starts a new chat.
    *
    * @param keepOpenState Keeps the main window open or closed as it is, instead of closing it to the launcher.
    *

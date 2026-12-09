@@ -48,7 +48,7 @@ import {
 import { buildRenderableMessageMetadata } from '../utils/messagesRenderUtils';
 import { messagesByID } from '../utils/drawnMessageItems';
 import type { DrawnMessageItem } from '../hooks/useDrawnMessageItems';
-import type { ChatSDKMessageItem } from '../../types/instance/ChatSDKState';
+import type { MessageItem } from '../../types/instance/ChatSDKState';
 import { consoleError } from '../../sdk/utils/miscUtils';
 import MessageComponent, {
   MessageClass,
@@ -697,7 +697,7 @@ class MessagesComponent extends PureComponent<MessagesProps, MessagesState> {
    */
   renderMessage(
     localMessage: LocalMessageItem,
-    messageItem: Readonly<ChatSDKMessageItem>,
+    messageItem: Readonly<MessageItem>,
     fullMessage: Message,
     messagesIndex: number,
     showBeforeWelcomeNodeElement: boolean,

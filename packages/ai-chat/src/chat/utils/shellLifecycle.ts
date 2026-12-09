@@ -65,7 +65,7 @@ import { humanAgentDisplayStateOf } from '../../sdk/store/selectors';
 
 import { getDerivedState } from './derivedState';
 import type { PublicChatState } from '../../types/instance/PublicChatState';
-import type { ChatSDKPendingUpload } from '../../types/instance/ChatSDKState';
+import type { PendingUpload } from '../../types/instance/ChatSDKState';
 
 import { requestFocus as focusTargets } from './focusManager';
 
@@ -219,7 +219,7 @@ function deskLimitsOf(capabilities: Readonly<ServiceDeskCapabilities>) {
   };
 }
 
-const NO_UPLOADS: readonly ChatSDKPendingUpload[] = Object.freeze([]);
+const NO_UPLOADS: readonly PendingUpload[] = Object.freeze([]);
 
 const NO_DESK_UPLOADS: Readonly<ServiceDeskCapabilities> = Object.freeze({
   allowFileUploads: false,
@@ -233,7 +233,7 @@ const NO_DESK_UPLOADS: Readonly<ServiceDeskCapabilities> = Object.freeze({
  * the chat hides its own upload button while routed, so every entry then is a
  * desk file. A desk file is either ready (`'complete'`) or failed (`'error'`).
  */
-function deskFilesOf(uploads: readonly ChatSDKPendingUpload[]): FileUpload[] {
+function deskFilesOf(uploads: readonly PendingUpload[]): FileUpload[] {
   return uploads.map((upload) =>
     upload.status === 'error'
       ? {
@@ -251,7 +251,7 @@ function deskFilesOf(uploads: readonly ChatSDKPendingUpload[]): FileUpload[] {
 
 /** The assistant's uploads, in the input's shape. */
 function assistantUploadsOf(
-  uploads: readonly ChatSDKPendingUpload[]
+  uploads: readonly PendingUpload[]
 ): FileUpload[] {
   return uploads.map((upload) => ({
     id: upload.id,
@@ -332,7 +332,7 @@ export class ShellLifecycle {
   private warnedCustomHeader = false;
   private inputHandle?: InputFunctions;
   private previousInputProps?: InputProps;
-  private pendingUploads?: readonly ChatSDKPendingUpload[];
+  private pendingUploads?: readonly PendingUpload[];
   private pendingUploadsRouted?: boolean;
   private displayUploads?: FileUpload[];
   private errorInputs?: unknown[];

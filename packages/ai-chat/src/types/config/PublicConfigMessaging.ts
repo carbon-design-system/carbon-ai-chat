@@ -14,10 +14,10 @@ import { MessageRequest } from '../messaging/Messages';
 import { HistoryItem } from '../messaging/History';
 
 /**
- * Config options for controlling messaging. It extends {@link ChatSDKConfigMessaging} with the two
- * settings that control the prebuilt chat's loading indicator and stop button. It leaves out
- * {@link ChatSDKConfigMessaging.deferHistoryLoad}: the prebuilt chat loads history when its main
- * window first opens, or when you call {@link ChatSDKInstanceMessaging.loadHistory}.
+ * Config options for controlling messaging. It has the messaging settings of a conversation with no
+ * interface, plus the two settings that control the prebuilt chat's loading indicator and stop button.
+ * It leaves out `deferHistoryLoad`: the prebuilt chat loads history when its main window first opens,
+ * or when you call {@link ChatInstanceMessaging.loadHistory}.
  *
  * @category Config
  */
