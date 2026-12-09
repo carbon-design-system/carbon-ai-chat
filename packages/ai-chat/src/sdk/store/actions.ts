@@ -35,7 +35,7 @@ import { PersistedState } from '../../types/state/PersistedState.js';
 import type { StructuredData } from '../../types/messaging/Messages.js';
 
 import type { ConversationStatus } from '../../types/instance/PublicChatState.js';
-import type { ChatSDKErrorData } from '../../types/config/ChatSDKErrorData.js';
+import type { ErrorData } from '../../types/config/ChatSDKErrorData.js';
 
 import {
   LocalMessageItem,
@@ -265,7 +265,7 @@ const actions = {
 
   setConversationLifecycle(
     status: ConversationStatus,
-    error: Readonly<ChatSDKErrorData> | null
+    error: Readonly<ErrorData> | null
   ) {
     return { type: SET_CONVERSATION_LIFECYCLE, status, error };
   },
@@ -476,7 +476,7 @@ const actions = {
    * Adds a new pending upload entry to the input state.
    */
   addPendingUpload(
-    upload: import('../../types/state/InputState.js').PendingUpload,
+    upload: import('../../types/state/InputState.js').TrackedUpload,
     isInputToHumanAgent: boolean
   ) {
     return { type: ADD_PENDING_UPLOAD, upload, isInputToHumanAgent };
@@ -487,7 +487,7 @@ const actions = {
    */
   updatePendingUpload(
     uploadId: string,
-    patch: Partial<import('../../types/state/InputState.js').PendingUpload>,
+    patch: Partial<import('../../types/state/InputState.js').TrackedUpload>,
     isInputToHumanAgent: boolean
   ) {
     return {

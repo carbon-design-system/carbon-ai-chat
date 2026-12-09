@@ -41,7 +41,7 @@ import {
   LocalMessageItem,
   MessageErrorState,
 } from '../../types/messaging/LocalMessageItem.js';
-import type { ChatSDKMessageItem } from '../../types/instance/ChatSDKState.js';
+import type { MessageItem } from '../../types/instance/ChatSDKState.js';
 import { FileStatusValue } from '../../sdk/utils/constants.js';
 import { doFocusRef } from '../utils/domUtils.js';
 import {
@@ -163,7 +163,7 @@ interface MessageProps
    * The item's entry in `instance.state.messageItems`. Where the item came from and what the chat
    * found about agents are read from it.
    */
-  messageItem: Readonly<ChatSDKMessageItem>;
+  messageItem: Readonly<MessageItem>;
 
   /**
    * Whether a screen reader should announce this item when it's drawn, from

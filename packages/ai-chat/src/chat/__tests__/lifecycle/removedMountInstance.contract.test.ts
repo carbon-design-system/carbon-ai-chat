@@ -108,7 +108,7 @@ describe.each(HOSTS)('the instance of a removed %s, with reuse on', (host) => {
     expect(backend.texts()).toEqual(['Sent while away']);
 
     const next = await mount(host, namespace, backend);
-    expect(next.instance).not.toBe(removed.instance);
+    expect(next.instance).toBe(removed.instance);
     expect(messageIDs(next.instance)).toEqual([
       'away',
       backend.requests[0].request.id,
@@ -169,28 +169,35 @@ describe.each(HOSTS)('the instance of a removed %s, with reuse on', (host) => {
     });
   });
 
-  it('keeps its own writeable elements, apart from the next mount’s', async () => {
+  it('keeps its writeable elements, and their content, for the next mount', async () => {
     const namespace = freshNamespace();
     const backend = fakeBackend({ autoResolve: true });
     const removed = await mount(host, namespace, backend);
     const before = { ...removed.instance.writeableElements };
-    await remove(removed);
-    const next = await mount(host, namespace, backend);
-
     const names = Object.keys(before) as (keyof typeof before)[];
     expect(names.length).toBeGreaterThan(0);
     for (const name of names) {
-      expect(removed.instance.writeableElements[name]).toBe(before[name]);
-      expect(next.instance.writeableElements[name]).not.toBe(before[name]);
-      expect(before[name].isConnected).toBe(false);
+      const content = document.createElement('span');
+      content.textContent = `Content for ${name}`;
+      before[name].replaceChildren(content);
+    }
+    await remove(removed);
+    const next = await mount(host, namespace, backend);
+
+    for (const name of names) {
+      expect(next.instance.writeableElements[name]).toBe(before[name]);
+      expect(before[name].isConnected).toBe(true);
+      expect(before[name].textContent).toBe(`Content for ${name}`);
     }
   });
 
-  it('hears nothing more, through listeners added before or after removal', async () => {
+  it('keeps hearing, through listeners added before or after removal, until the chat shuts down', async () => {
     const namespace = freshNamespace();
     const backend = fakeBackend({ autoResolve: true });
     const removed = await mount(host, namespace, backend);
     const heard: string[] = [];
+    const count = (entry: string) =>
+      heard.filter((each) => each === entry).length;
     const listen = (when: string) => {
       removed.instance.on({
         type: BusEventType.RECEIVE,
@@ -226,14 +233,40 @@ describe.each(HOSTS)('the instance of a removed %s, with reuse on', (host) => {
     heard.length = 0;
     listen('after');
 
-    const next = await mount(host, namespace, backend);
+    // With no grace window, removing the next mount shuts the chat down.
+    const next = await mount(host, namespace, backend, { releaseGraceMs: 0 });
     const nextHeard = vi.fn();
     next.instance.on({ type: BusEventType.RECEIVE, handler: nextHeard });
     await act(() =>
       removed.instance.messaging.addMessage(textResponse('Later', 'later'))
     );
     expect(nextHeard).toHaveBeenCalledTimes(1);
-    expect(nextHeard.mock.calls[0][1]).toBe(next.instance);
+    expect(nextHeard.mock.calls[0][1]).toBe(removed.instance);
+    expect(heard).toEqual(
+      expect.arrayContaining([
+        'before subscribe',
+        'before select',
+        'after subscribe',
+        'after select',
+      ])
+    );
+    expect(count('before on')).toBe(1);
+    expect(count('before once')).toBe(0);
+    expect(count('after on')).toBe(1);
+    expect(count('after once')).toBe(1);
+
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    await act(async () => {
+      next.unmount();
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    vi.useRealTimers();
+    heard.length = 0;
+    const fresh = await mount(host, namespace, backend);
+    expect(fresh.instance).not.toBe(removed.instance);
+    await act(() =>
+      fresh.instance.messaging.addMessage(textResponse('A new chat', 'new'))
+    );
     expect(heard).toEqual([]);
   });
 

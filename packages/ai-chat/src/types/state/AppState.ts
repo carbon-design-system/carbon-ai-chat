@@ -14,7 +14,7 @@
 export type { AppStateMessages } from './ChatMessagesState.js';
 export type { InputState } from './InputState.js';
 /** @internal */
-export type { PendingUpload } from './InputState.js';
+export type { TrackedUpload } from './InputState.js';
 export type { HumanAgentDisplayState } from './HumanAgentState.js';
 export type { PersistedState } from './PersistedState.js'; // public — @category Instance
 export { ChatWidthBreakpoint } from './ChatWidthBreakpoint.js'; // enum (runtime value)
