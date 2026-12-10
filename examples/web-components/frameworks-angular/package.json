@@ -1,0 +1,42 @@
+{
+  "name": "@carbon/ai-chat-examples-web-components-frameworks-angular",
+  "version": "1.26.0-rc.0",
+  "private": true,
+  "type": "module",
+  "description": "Angular example that runs a prefixed build of the chat beside carbon-components-angular.",
+  "scripts": {
+    "prefixed-build": "create-ai-chat-prefixed-build --prefix acme --out ./vendor/ai-chat-acme",
+    "prestart": "npm run prefixed-build",
+    "start": "vite",
+    "prebuild": "npm run prefixed-build",
+    "build": "vite build"
+  },
+  "author": "IBM Corp",
+  "license": "Apache-2.0",
+  "browserslist": "> 0.5%, last 2 versions, not dead",
+  "dependencies": {
+    "@angular/common": "^22.2.0",
+    "@angular/compiler": "^22.2.0",
+    "@angular/core": "^22.2.0",
+    "@angular/forms": "^22.2.0",
+    "@angular/platform-browser": "^22.2.0",
+    "@angular/router": "^22.2.0",
+    "@carbon/ai-chat": "^1.26.0-rc.0",
+    "@carbon/ai-chat-components": "^1.16.0-rc.0",
+    "@carbon/styles": "^1.97.0",
+    "@carbon/web-components": "^3.0.0-alpha.19",
+    "carbon-components-angular": "^6.0.0",
+    "lit": "^3.1.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "rxjs": "^7.8.0",
+    "tslib": "^2.6.3"
+  },
+  "devDependencies": {
+    "@analogjs/vite-plugin-angular": "^2.9.8",
+    "@angular/build": "^22.2.0",
+    "@angular/compiler-cli": "^22.2.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.0.16"
+  }
+}

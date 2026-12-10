@@ -287,6 +287,26 @@ Lit example that subscribes to `BusEventType.FEEDBACK` and forwards `FeedbackInt
 
 </details>
 
+### [Frameworks / Angular (prefixed build)](./frameworks-angular/README.md)
+
+Runs the float chat in an Angular 22 app beside `carbon-components-angular`, from a copy of the chat whose tags use the `acme` prefix.
+
+**Start command:** `npm run start --workspace=@carbon/ai-chat-examples-web-components-frameworks-angular`
+
+<details>
+<summary>APIs and props demonstrated</summary>
+
+| Symbol | Kind | Role in this example |
+| --- | --- | --- |
+| `create-ai-chat-prefixed-build` | command | Writes the `acme` copy of the chat to `vendor/ai-chat-acme/`. |
+| `<acme-aichat-container>` | custom element | Mounts the float chat under the `acme` prefix. |
+| `messaging.customSendMessage` | property | Mock backend that answers each message. |
+| `instance.messaging.addMessage` | method | Adds the welcome message and each reply. |
+| `CUSTOM_ELEMENTS_SCHEMA` | Angular schema | Lets the template use the chat's custom element. |
+| `<cds-checkbox>` | `carbon-components-angular` component | Shows that Angular keeps its own `cds-*` tags. |
+
+</details>
+
 ### [History / File attachments](./history-file-attachments/README.md)
 
 A restored conversation whose user message carries an uploaded file. The chat renders the attachment as a chip in the message bubble, so a file the user attached is still visible after a reload.
