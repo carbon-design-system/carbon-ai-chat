@@ -12,6 +12,7 @@ import { property } from 'lit/decorators.js';
 import { prefix } from '../../globals/settings.js';
 import { iconLoader } from '@carbon/web-components/es/globals/internal/icon-loader.js';
 import commonStyles from '../../globals/scss/common.scss?lit';
+import { stylesForHost } from '../../globals/utils/host-styles.js';
 import styles from './aichat-transcript.scss?lit';
 import ChevronDown16 from '@carbon/icons/es/chevron--down/16.js';
 import ChevronUp16 from '@carbon/icons/es/chevron--up/16.js';
@@ -28,7 +29,7 @@ class Transcript extends LitElement {
     return `${prefix}-aichat-transcript`;
   }
 
-  static styles = [commonStyles, styles];
+  static styles = [commonStyles, stylesForHost(styles, this.is)];
 
   /**
    * The transcript text (supports markdown)

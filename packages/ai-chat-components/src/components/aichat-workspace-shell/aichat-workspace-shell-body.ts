@@ -10,6 +10,7 @@
 import { LitElement, html } from 'lit';
 import { property } from 'lit/decorators.js';
 import commonStyles from '../../globals/scss/common.scss?lit';
+import { stylesForHost } from '../../globals/utils/host-styles.js';
 import styles from './aichat-workspace-shell.scss?lit';
 import { prefix } from '../../globals/settings.js';
 
@@ -24,7 +25,7 @@ class CDSAIChatWorkspaceShellBody extends LitElement {
     return `${prefix}-aichat-workspace-shell-body`;
   }
 
-  static styles = [commonStyles, styles];
+  static styles = [commonStyles, stylesForHost(styles, this.is)];
 
   /**
    * Sets default slot value to body

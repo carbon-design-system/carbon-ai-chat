@@ -12,6 +12,7 @@ import { property, query } from 'lit/decorators.js';
 import throttle from 'lodash-es/throttle.js';
 import { prefix } from '../../globals/settings.js';
 import commonStyles from '../../globals/scss/common.scss?lit';
+import { stylesForHost } from '../../globals/utils/host-styles.js';
 import styles from './aichat-messages-shell.scss?lit';
 import {
   MessagesScrollController,
@@ -96,7 +97,7 @@ class CDSAIChatMessagesShell extends LitElement {
     return blockClass;
   }
 
-  static styles = [commonStyles, styles];
+  static styles = [commonStyles, stylesForHost(styles, this.is)];
 
   /** Name of the event fired when the list scrolls. */
   static get eventScroll() {

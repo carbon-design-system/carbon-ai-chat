@@ -11,6 +11,7 @@ import { LitElement, html, PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 import { prefix } from '../../globals/settings.js';
 import commonStyles from '../../globals/scss/common.scss?lit';
+import { stylesForHost } from '../../globals/utils/host-styles.js';
 import styles from './aichat-workspace-shell.scss?lit';
 import { HeaderCollapsibleManager } from './header-collapsible-manager.js';
 import {
@@ -34,7 +35,7 @@ class CDSAIChatWorkspaceShell extends LitElement {
     return `${prefix}-aichat-workspace-shell`;
   }
 
-  static styles = [commonStyles, styles];
+  static styles = [commonStyles, stylesForHost(styles, this.is)];
 
   /**
    * Enable automatic header collapsible behavior based on available space.

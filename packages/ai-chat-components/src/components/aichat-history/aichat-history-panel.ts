@@ -11,6 +11,7 @@ import { prefix } from '../../globals/settings.js';
 import { property } from 'lit/decorators.js';
 import CDSSideNav from '@carbon/web-components/es/components/ui-shell/side-nav.js';
 
+import { stylesForHost } from '../../globals/utils/host-styles.js';
 import styles from './chat-history.scss?lit';
 
 /**
@@ -49,7 +50,7 @@ class CDSAIChatHistoryPanel extends CDSSideNav {
     super.connectedCallback();
   }
 
-  static styles = styles;
+  static styles = stylesForHost(styles, this.is);
 }
 
 export { CDSAIChatHistoryPanel };

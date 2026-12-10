@@ -17,6 +17,7 @@ import '@carbon/web-components/es/components/search/index.js';
 import '@carbon/web-components/es/components/icon-button/index.js';
 import AddComment16 from '@carbon/icons/es/add-comment/16.js';
 import { iconLoader } from '@carbon/web-components/es/globals/internal/icon-loader.js';
+import { stylesForHost } from '../../globals/utils/host-styles.js';
 import styles from './chat-history.scss?lit';
 
 /**
@@ -187,7 +188,7 @@ class CDSAIChatHistoryToolbar extends LitElement {
       </cds-icon-button>`;
   }
 
-  static styles = styles;
+  static styles = stylesForHost(styles, this.is);
 }
 
 export { CDSAIChatHistoryToolbar };
