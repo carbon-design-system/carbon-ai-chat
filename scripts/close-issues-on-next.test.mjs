@@ -384,6 +384,63 @@ test('dry run sends only GET requests', async () => {
   assert.deepEqual([...new Set(methods)], ['GET']);
 });
 
+test('follows Link headers to read every page', async () => {
+  const api = 'https://api.github.com';
+  const urls = [];
+  const fetch = async (url) => {
+    urls.push(url);
+    const second = url.includes('page=2');
+    return new Response(
+      JSON.stringify([second ? { number: 2 } : { number: 1 }]),
+      {
+        status: 200,
+        headers: second
+          ? {}
+          : {
+              link: `<${api}/repos/${REPO}/commits/${S}/pulls?per_page=100&page=2>; rel="next"`,
+            },
+      }
+    );
+  };
+  const pulls = await createApi({
+    token: 't',
+    repo: REPO,
+    fetch,
+  }).getCommitPulls(S);
+  assert.deepEqual(
+    pulls.map((item) => item.number),
+    [1, 2]
+  );
+  assert.equal(urls.length, 2);
+});
+
+test('refuses a Link header that names another host, and sends nothing there', async () => {
+  const urls = [];
+  const tokens = [];
+  const fetch = async (url, init) => {
+    urls.push(url);
+    tokens.push(init.headers.Authorization);
+    // A missing guard would follow the link; stop it so the test fails, not hangs.
+    if (urls.length > 3) {
+      return new Response('[]', { status: 200 });
+    }
+    return new Response(JSON.stringify([{ number: 1 }]), {
+      status: 200,
+      headers: { link: '<https://example.com/steal?page=2>; rel="next"' },
+    });
+  };
+  await assert.rejects(
+    createApi({ token: 'secret', repo: REPO, fetch }).getCommitPulls(S),
+    /outside api\.github\.com/
+  );
+  assert.deepEqual(
+    urls.filter((url) => !url.startsWith('https://api.github.com/')),
+    []
+  );
+  assert.equal(urls.length, 1);
+  assert.deepEqual(tokens, ['Bearer secret']);
+});
+
 test('live run comments, then closes as completed, over REST', async () => {
   const requests = [];
   const fetch = async (url, init) => {
