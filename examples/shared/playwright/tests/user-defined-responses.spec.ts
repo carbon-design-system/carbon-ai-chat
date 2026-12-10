@@ -11,32 +11,32 @@
  * Runs against both the React and Web Components examples.
  *
  * The host renders `user_defined` items through `renderUserDefinedResponse` and
- * tracks `activeResponseId` from `STATE_CHANGE`, so each card says whether it
+ * tracks `activeResponseID` from `STATE_CHANGE`, so each card says whether it
  * is the latest message. The test sends two requests and checks both cards stay
  * and only the newer one reports itself as latest.
  */
 
-import { PageObjectId } from '@carbon/ai-chat/server';
+import { PageObjectID } from '@carbon/ai-chat/server';
 import { expect, openExample, test, waitForChatReady } from '../helpers';
 
 test.beforeEach(async ({ page }) => {
   await openExample(page);
-  await waitForChatReady(page, PageObjectId.INPUT);
+  await waitForChatReady(page, PageObjectID.INPUT);
 });
 
 test('mounts with a usable chat surface', async ({ page }) => {
-  await expect(page.getByTestId(PageObjectId.INPUT)).toBeEditable();
+  await expect(page.getByTestId(PageObjectID.INPUT)).toBeEditable();
 });
 
 test('retains both custom cards and marks only the newest active', async ({
   page,
 }) => {
   const cards = page.locator('.external');
-  await page.getByTestId(PageObjectId.INPUT).fill('user_defined');
+  await page.getByTestId(PageObjectID.INPUT).fill('user_defined');
   await page.getByRole('button', { name: /send/i }).click();
   await expect(cards).toHaveCount(1);
   await expect(cards).toContainText('Is this the most recent message? Yes');
-  await page.getByTestId(PageObjectId.INPUT).fill('user_defined');
+  await page.getByTestId(PageObjectID.INPUT).fill('user_defined');
   await page.getByRole('button', { name: /send/i }).click();
   // An array asserts the cards in DOM order: the older card goes inactive.
   await expect(cards).toContainText([

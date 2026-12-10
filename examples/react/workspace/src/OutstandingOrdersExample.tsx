@@ -23,7 +23,7 @@
  */
 
 import React, { useState } from 'react';
-import { ChatInstance, PanelType } from '@carbon/ai-chat';
+import { ChatUIInstance, PanelType } from '@carbon/ai-chat';
 import WorkspaceShell, {
   WorkspaceShellHeader,
   WorkspaceShellBody,
@@ -43,20 +43,20 @@ import './OutstandingOrdersExample.css';
 
 interface OutstandingOrdersExampleProps {
   location: string;
-  instance: ChatInstance;
-  workspaceId?: string;
+  instance: ChatUIInstance;
+  workspaceID?: string;
   additionalData?: any;
 }
 
 export function OutstandingOrdersExample({
   location,
   instance,
-  workspaceId,
+  workspaceID,
   additionalData,
 }: OutstandingOrdersExampleProps) {
   console.log('OutstandingOrdersExample rendered', {
     location,
-    workspaceId,
+    workspaceID,
     additionalData,
   });
 

@@ -18,7 +18,7 @@
 
 import type { ReactElement } from 'react';
 import { act, render, waitFor } from '@testing-library/react';
-import { PageObjectId } from '@carbon/ai-chat';
+import { PageObjectID } from '@carbon/ai-chat';
 import { deepQuerySelector } from '@carbon/ai-chat-components/es/globals/utils/dom-utils.js';
 import type PromptLineElement from '@carbon/ai-chat-components/es/components/aichat-prompt-line/aichat-prompt-line.js';
 import { WAIT_FOR_TIMEOUT } from './constants';
@@ -43,7 +43,7 @@ export async function waitForChatElement(
         const shadowRoot = (el as HTMLElement).shadowRoot;
         if (
           shadowRoot?.querySelector(
-            `[data-testid="${PageObjectId.CHAT_WIDGET}"]`
+            `[data-testid="${PageObjectID.CHAT_WIDGET}"]`
           )
         ) {
           return el;
@@ -77,12 +77,12 @@ export async function openChat(customElement: Element): Promise<ShadowRoot> {
       // the outermost shadow tree.
       const button = deepQuerySelector(
         shadowRoot,
-        `[data-testid="${PageObjectId.LAUNCHER}"]`
+        `[data-testid="${PageObjectID.LAUNCHER}"]`
       ) as HTMLElement | null;
       const isMainPanelVisible = Boolean(
         deepQuerySelector(
           shadowRoot,
-          `[data-testid="${PageObjectId.MAIN_PANEL}"]`
+          `[data-testid="${PageObjectID.MAIN_PANEL}"]`
         )
       );
 
@@ -116,7 +116,7 @@ export async function openChat(customElement: Element): Promise<ShadowRoot> {
     () =>
       deepQuerySelector(
         shadowRoot,
-        `[data-testid="${PageObjectId.CHAT_WIDGET}"]`
+        `[data-testid="${PageObjectID.CHAT_WIDGET}"]`
       ),
     { timeout: WAIT_FOR_TIMEOUT }
   );
@@ -136,7 +136,7 @@ export async function closeChat(customElement: Element) {
       // shadowRoot.querySelector at the host level wouldn't find it.
       const button = deepQuerySelector(
         shadowRoot,
-        `[data-testid="${PageObjectId.CLOSE_CHAT}"]`
+        `[data-testid="${PageObjectID.CLOSE_CHAT}"]`
       ) as HTMLElement | null;
       if (!button) {
         throw new Error('Close chat button not ready');
@@ -168,7 +168,7 @@ export async function sendUserMessage(
       // pattern.
       const field = deepQuerySelector(
         shadowRoot,
-        `[data-testid="${PageObjectId.INPUT}"]`
+        `[data-testid="${PageObjectID.INPUT}"]`
       ) as HTMLElement | null;
       if (!field) {
         throw new Error('Input not ready');
@@ -193,7 +193,7 @@ export async function sendUserMessage(
     () => {
       const button = deepQuerySelector(
         shadowRoot,
-        `[data-testid="${PageObjectId.INPUT_SEND}"]`
+        `[data-testid="${PageObjectID.INPUT_SEND}"]`
       ) as (HTMLElement & { disabled: boolean }) | null;
       if (!button || button.disabled) {
         throw new Error('Send button is not enabled');

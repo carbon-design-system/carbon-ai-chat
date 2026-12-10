@@ -11,7 +11,7 @@
  * Workspace component for the workspace example (current inventory status).
  *
  * Demonstrates: the `workspacePanelElement` writeable element rendering a
- * minimal "hello world" view that surfaces the `workspaceId` and
+ * minimal "hello world" view that surfaces the `workspaceID` and
  * `additional_data` payload forwarded from the originating PREVIEW_CARD.
  *
  * APIs exercised:
@@ -34,20 +34,20 @@ import Toolbar from '@carbon/ai-chat-components/es/react/toolbar.js';
 import Close16 from '@carbon/icons-react/es/Close.js';
 
 import React, { useState } from 'react';
-import { ChatInstance, PanelType } from '@carbon/ai-chat';
+import { ChatUIInstance, PanelType } from '@carbon/ai-chat';
 import { AILabel, Tag } from '@carbon/react';
 
 interface InventoryStatusExampleProps {
   location: string;
-  instance: ChatInstance;
-  workspaceId?: string;
+  instance: ChatUIInstance;
+  workspaceID?: string;
   additionalData?: any;
 }
 
 function InventoryStatusExample({
   location,
   instance,
-  workspaceId,
+  workspaceID,
   additionalData,
 }: InventoryStatusExampleProps) {
   const handleClose = () => {
@@ -150,7 +150,7 @@ function InventoryStatusExample({
           Location: <strong>{location}</strong>
         </p>
         <p>
-          Workspace ID: <strong>{workspaceId || 'Not provided'}</strong>
+          Workspace ID: <strong>{workspaceID || 'Not provided'}</strong>
         </p>
         <br />
         <h4>Additional Data from Preview Card:</h4>

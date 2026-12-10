@@ -24,7 +24,7 @@
  * Start reading at: `runControlledReasoningScenario()`.
  */
 
-import type { ChatInstance } from '@carbon/ai-chat';
+import type { ChatUIInstance } from '@carbon/ai-chat';
 import {
   MessageResponseTypes,
   ReasoningStepOpenState,
@@ -82,7 +82,7 @@ async function sleep(milliseconds: number) {
 }
 
 function createShellMessage(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   responseID: string,
   messageOptions?: MessageResponseOptions
 ) {
@@ -102,7 +102,7 @@ function createShellMessage(
 }
 
 function pushMessageOptions(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   responseID: string,
   messageOptions: MessageResponseOptions
 ) {
@@ -118,7 +118,7 @@ function pushMessageOptions(
 }
 
 async function streamText(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   responseID: string,
   text: string,
   signal?: AbortSignal,
@@ -186,7 +186,7 @@ async function streamText(
 }
 
 export async function runControlledReasoningScenario(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   signal?: AbortSignal
 ) {
   const responseID = uuid();

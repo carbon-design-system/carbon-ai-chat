@@ -8,7 +8,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   HistoryItem,
   MessageInputType,
   MessageRequest,
@@ -54,7 +54,7 @@ function generateHistoryItem(isResponse: boolean, text: string): HistoryItem {
 }
 
 async function customLoadHistory(
-  _instance: ChatInstance,
+  _instance: ChatUIInstance,
   requestText = pinnedHistoryItems[1].name
 ) {
   const requestTexts = [

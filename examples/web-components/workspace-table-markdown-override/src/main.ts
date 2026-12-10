@@ -40,7 +40,7 @@ import '@carbon/ai-chat-components/es/components/table/index.js';
 
 import {
   BusEventType,
-  type ChatInstance,
+  type ChatUIInstance,
   type MarkdownRendererTableArgs,
   PanelType,
   type WCMarkdown,
@@ -54,7 +54,7 @@ import { type WorkspaceTableData } from './workspaceTable';
 
 // Captured in `onBeforeRender` so the table renderer (which closes over
 // this module) can reach `customPanels` and `writeableElements` later.
-let chatInstance: ChatInstance | null = null;
+let chatInstance: ChatUIInstance | null = null;
 
 // Cache rendered card elements by slotName so streaming re-renders update
 // the same DOM nodes in place — the markdown component re-invokes the
@@ -123,7 +123,7 @@ const MARKDOWN_CONFIG: WCMarkdown = {
               };
               const content = ensureWorkspaceContent() as HTMLElement & {
                 data?: WorkspaceTableData;
-                instance?: ChatInstance;
+                instance?: ChatUIInstance;
               };
               content.data = data;
               content.instance = chatInstance;
@@ -137,7 +137,7 @@ const MARKDOWN_CONFIG: WCMarkdown = {
               chatInstance.customPanels?.getPanel(PanelType.WORKSPACE).open({
                 title,
                 preferredLocation: 'end',
-                workspaceId: slotName,
+                workspaceID: slotName,
               });
             },
           },
@@ -168,7 +168,7 @@ const el = document.querySelector('cds-aichat-custom-element') as
       layout?: { showFrame?: boolean };
       openChatByDefault?: boolean;
       markdown?: WCMarkdown;
-      onBeforeRender?: (instance: ChatInstance) => Promise<void> | void;
+      onBeforeRender?: (instance: ChatUIInstance) => Promise<void> | void;
     })
   | null;
 
@@ -181,7 +181,7 @@ if (el) {
   // mounted lazily on the first click (see the toolbar `onClick` above),
   // when `writeableElements.workspacePanelElement` is guaranteed to be a
   // real host node.
-  el.onBeforeRender = (instance: ChatInstance) => {
+  el.onBeforeRender = (instance: ChatUIInstance) => {
     chatInstance = instance;
     instance.on({
       type: BusEventType.WORKSPACE_CLOSE,

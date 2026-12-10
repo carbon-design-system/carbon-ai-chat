@@ -28,7 +28,7 @@
  * Start reading at: `runReasoningStepsScenario()`.
  */
 
-import type { ChatInstance } from '@carbon/ai-chat';
+import type { ChatUIInstance } from '@carbon/ai-chat';
 import {
   MessageResponseTypes,
   MessageState,
@@ -171,7 +171,7 @@ function buildSnapshot(
 }
 
 async function pushMessageOptions(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   responseID: string,
   messageOptions: MessageResponseOptions,
   signal?: AbortSignal
@@ -189,7 +189,7 @@ async function pushMessageOptions(
 }
 
 async function streamText(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   responseID: string,
   text: string,
   signal?: AbortSignal,
@@ -223,7 +223,7 @@ async function streamText(
 }
 
 async function streamReasoningContentFirst(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   responseID: string,
   content: string,
   signal?: AbortSignal
@@ -250,7 +250,7 @@ async function streamReasoningContentFirst(
 }
 
 export async function runReasoningStepsScenario(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   signal?: AbortSignal
 ) {
   if (signal?.aborted) {
@@ -294,7 +294,7 @@ export async function runReasoningStepsScenario(
 }
 
 export async function runReasoningContentScenario(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   signal?: AbortSignal
 ) {
   if (signal?.aborted) {
@@ -331,7 +331,7 @@ export async function runReasoningContentScenario(
 
 export async function runScenario(
   scenario: ScenarioKey,
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   signal?: AbortSignal
 ) {
   switch (scenario) {

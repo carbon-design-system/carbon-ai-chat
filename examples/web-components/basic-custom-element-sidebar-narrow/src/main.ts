@@ -26,7 +26,7 @@
  *   - The `--cds-aichat-sidebar-width` custom property, overridden to 320px
  *   - `BusEventType.VIEW_CHANGE` / `BusEventType.VIEW_PRE_CHANGE`
  *   - `BusEventViewChange` / `BusEventViewPreChange` payloads
- *   - `ChatInstance.changeView` with `ViewType.MAIN_WINDOW` / `ViewType.LAUNCHER`
+ *   - `ChatInstance.changeView` with `ViewType.MAIN_WINDOW` / `{ mainWindow: false }`
  *   - `PublicConfig.layout.corners` (`CornersType.SQUARE`)
  *   - `PublicConfig.openChatByDefault`
  *   - `PublicConfig.messaging.customSendMessage` (see `./customSendMessage.ts`)
@@ -46,8 +46,8 @@ import {
   type BusEvent,
   type BusEventViewChange,
   type BusEventViewPreChange,
-  type ChatInstance,
-  type PublicConfig,
+  type ChatUIInstance,
+  type ChatUIConfig,
 } from '@carbon/ai-chat';
 import { html, LitElement } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
@@ -61,7 +61,7 @@ import { customSendMessage } from './customSendMessage';
 const sleep = (milliseconds: number) =>
   new Promise((resolve) => setTimeout(resolve, milliseconds));
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     // Wire the local mock backend instead of a real assistant so the example
     // runs offline; see `./customSendMessage.ts`.
@@ -86,7 +86,7 @@ export class Demo extends LitElement {
   }
 
   @state()
-  accessor instance!: ChatInstance;
+  accessor instance!: ChatUIInstance;
 
   // `sideBarOpen` is the resting open/closed state; `sideBarClosing` is the
   // transient state while the slide-out animation plays.
@@ -101,7 +101,7 @@ export class Demo extends LitElement {
   @state()
   accessor clickInProgress: boolean = false;
 
-  onBeforeRender = (instance: ChatInstance) => {
+  onBeforeRender = (instance: ChatUIInstance) => {
     // Cache the instance so the header button can drive changeView later.
     this.instance = instance;
 
@@ -150,8 +150,8 @@ export class Demo extends LitElement {
     try {
       const state = this.instance.getState();
       if (state.viewState.mainWindow) {
-        // Open now: LAUNCHER hides the mainWindow and slides the sidebar out.
-        await this.instance.changeView(ViewType.LAUNCHER);
+        // Open now: { mainWindow: false } hides the mainWindow and slides the sidebar out.
+        await this.instance.changeView({ mainWindow: false });
       } else {
         // Closed now: MAIN_WINDOW re-mounts the chat and slides the sidebar in.
         await this.instance.changeView(ViewType.MAIN_WINDOW);

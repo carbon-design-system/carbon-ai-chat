@@ -4,7 +4,7 @@ title: Using with Angular
 
 ## Overview
 
-Angular renders the Carbon AI Chat web components directly. The [web component guide](./WebComponent.md) is your main reference. Its setup, configuration, {@link ChatInstance} API, and customization all apply unchanged. This page covers only the Angular-specific wiring: registering the custom elements, and switching to the `es-custom` build if you use `carbon-angular-components`.
+Angular renders the Carbon AI Chat web components directly. The [web component guide](./WebComponent.md) is your main reference. Its setup, configuration, {@link ChatUIInstance} API, and customization all apply unchanged. This page covers only the Angular-specific wiring: registering the custom elements, and switching to the `es-custom` build if you use `carbon-angular-components`.
 
 > **Note**: This page covers only what's specific to Angular. For theming, layout, slotting your own content, and the rest of the shared configuration, see [UI customization](./Customization.md).
 
@@ -26,7 +26,7 @@ yarn add @carbon/ai-chat
 
 ## Basic example
 
-Register the custom elements with `CUSTOM_ELEMENTS_SCHEMA`, then import the web component and use it in your template. Because Angular attribute binding only passes strings, set complex configuration — objects, arrays, functions — as element properties through a `ViewChild`, and set `onBeforeRender` the same way to capture the {@link ChatInstance}:
+Register the custom elements with `CUSTOM_ELEMENTS_SCHEMA`, then import the web component and use it in your template. Because Angular attribute binding only passes strings, set complex configuration — objects, arrays, functions — as element properties through a `ViewChild`, and set `onBeforeRender` the same way to capture the {@link ChatUIInstance}:
 
 ```typescript
 import {
@@ -35,7 +35,7 @@ import {
   ElementRef,
   ViewChild,
 } from '@angular/core';
-import { ChatInstance } from '@carbon/ai-chat';
+import { ChatUIInstance } from '@carbon/ai-chat';
 import '@carbon/ai-chat/dist/es/web-components/cds-aichat-container/index.js';
 
 @Component({
@@ -49,14 +49,14 @@ export class AppComponent {
   ngAfterViewInit() {
     const element = this.chatContainer.nativeElement;
     element.header = { title: 'My Assistant' };
-    element.onBeforeRender = (instance: ChatInstance) => {
+    element.onBeforeRender = (instance: ChatUIInstance) => {
       // Call instance methods here.
     };
   }
 }
 ```
 
-This example uses the `cds-aichat-container` float layout. For custom sizing, use `cds-aichat-custom-element` ({@link CdsAiChatCustomElementAttributes}). Everything else works just as the [web component guide](./WebComponent.md) describes: configuration options, the {@link ChatInstance} API, and response rendering.
+This example uses the `cds-aichat-container` float layout. For custom sizing, use `cds-aichat-custom-element` ({@link CdsAiChatCustomElementAttributes}). Everything else works just as the [web component guide](./WebComponent.md) describes: configuration options, the {@link ChatUIInstance} API, and response rendering.
 
 ## Using alongside carbon-angular-components
 

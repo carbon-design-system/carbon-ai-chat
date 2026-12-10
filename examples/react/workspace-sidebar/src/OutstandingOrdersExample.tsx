@@ -12,7 +12,7 @@
  *
  * Demonstrates: rendering inside the `workspacePanelElement` WriteableElement
  * slot when the user maximizes the outstanding-orders user-defined card. The
- * component receives `workspaceId` and `additionalData` from the originating
+ * component receives `workspaceID` and `additionalData` from the originating
  * message and calls `instance.customPanels.getPanel(PanelType.WORKSPACE).close()`
  * from the toolbar Close action to dismiss the panel.
  *
@@ -26,7 +26,7 @@
  */
 
 import React, { useState } from 'react';
-import { ChatInstance, PanelType } from '@carbon/ai-chat';
+import { ChatUIInstance, PanelType } from '@carbon/ai-chat';
 import WorkspaceShell, {
   WorkspaceShellHeader,
   WorkspaceShellBody,
@@ -46,8 +46,8 @@ import './OutstandingOrdersExample.css';
 
 interface OutstandingOrdersExampleProps {
   location: string;
-  instance: ChatInstance;
-  workspaceId?: string;
+  instance: ChatUIInstance;
+  workspaceID?: string;
   additionalData?: any;
 }
 
@@ -283,12 +283,12 @@ const orders = [
 export function OutstandingOrdersExample({
   location,
   instance,
-  workspaceId,
+  workspaceID,
   additionalData,
 }: OutstandingOrdersExampleProps) {
   console.log('OutstandingOrdersExample rendered', {
     location,
-    workspaceId,
+    workspaceID,
     additionalData,
   });
 

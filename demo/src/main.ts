@@ -24,7 +24,7 @@ import './framework/demo-writeable-elements-switcher';
 import './framework/demo-stop-button-immediate-switcher';
 import './web-components/demo-app';
 
-import { ChatInstance, PublicConfig } from '@carbon/ai-chat';
+import { ChatUIInstance, ChatUIConfig } from '@carbon/ai-chat';
 import { html, LitElement, PropertyValues, css } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 
@@ -85,7 +85,7 @@ export class Demo extends LitElement {
   accessor settings: Settings = defaultSettings;
 
   @state()
-  accessor config: PublicConfig = defaultConfig;
+  accessor config: ChatUIConfig = defaultConfig;
 
   @state()
   accessor isSetChatConfigMode: boolean = false;
@@ -94,7 +94,7 @@ export class Demo extends LitElement {
   accessor hasReceivedSetChatConfig: boolean = false;
 
   private headerSettings?: Settings;
-  private headerChatInstance: ChatInstance | null = null;
+  private headerChatInstance: ChatUIInstance | null = null;
   private headerSlot: HTMLSlotElement | null = null;
 
   connectedCallback() {
@@ -149,7 +149,7 @@ export class Demo extends LitElement {
 
   private _onDemoChatInstanceChanged = (event: Event) => {
     const customEvent = event as CustomEvent<{
-      chatInstance: ChatInstance | null;
+      chatInstance: ChatUIInstance | null;
     }>;
     this.headerChatInstance = customEvent.detail.chatInstance ?? null;
     this._applyHeaderStateToComponent();

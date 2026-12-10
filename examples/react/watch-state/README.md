@@ -20,10 +20,10 @@ Shows how to read one public state field and keep a React component in sync with
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
 | `ChatContainer` | `@carbon/ai-chat` component | Mounts the chat UI as a float launcher. |
-| `PublicConfig` | `@carbon/ai-chat` type | Config shape (includes `homescreen`). |
-| `ChatInstance` | `@carbon/ai-chat` type | Provided in `onBeforeRender`. |
-| `instance.state.get()` | `ChatInstance` method | Seeds the selected value. |
-| `instance.state.select()` | `ChatInstance` method | Updates React when the selected value changes. |
+| `ChatUIConfig` | `@carbon/ai-chat` type | Config shape (includes `homescreen`). |
+| `ChatUIInstance` | `@carbon/ai-chat` type | Provided in `onBeforeRender`. |
+| `instance.state.get()` | `ChatUIInstance` method | Seeds the selected value. |
+| `instance.state.select()` | `ChatUIInstance` method | Updates React when the selected value changes. |
 | `homescreen.isOn` / `homescreen.greeting` / `homescreen.starters` | config | Starter buttons that trigger state transitions. |
 | `customSendMessage` | `messaging` prop | Echoes a generic response back to the chat. |
 

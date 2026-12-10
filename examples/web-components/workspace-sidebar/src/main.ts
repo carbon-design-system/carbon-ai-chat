@@ -42,8 +42,8 @@ import {
   type BusEventWorkspaceClose,
   type BusEventWorkspaceOpen,
   type BusEventWorkspacePreOpen,
-  type ChatInstance,
-  type PublicConfig,
+  type ChatUIInstance,
+  type ChatUIConfig,
   type RenderUserDefinedState,
   type UserDefinedItem,
 } from '@carbon/ai-chat';
@@ -63,7 +63,7 @@ import './styles.css';
 const sleep = (milliseconds: number) =>
   new Promise((resolve) => setTimeout(resolve, milliseconds));
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     // Wire the local mock backend instead of a real assistant so the example runs offline.
     customSendMessage,
@@ -85,16 +85,16 @@ export class Demo extends LitElement {
   }
 
   @state()
-  accessor instance!: ChatInstance;
+  accessor instance!: ChatUIInstance;
 
   @state()
-  accessor activeResponseId: string | null = null;
+  accessor activeResponseID: string | null = null;
 
   @state()
   accessor workspaceType: string | null = null;
 
   @state()
-  accessor workspaceId: string | undefined = undefined;
+  accessor workspaceID: string | undefined = undefined;
 
   @state()
   accessor workspaceAdditionalData: any = null;
@@ -115,19 +115,19 @@ export class Demo extends LitElement {
   @state()
   accessor clickInProgress: boolean = false;
 
-  onBeforeRender = (instance: ChatInstance) => {
+  onBeforeRender = (instance: ChatUIInstance) => {
     // Cache the ChatInstance so toolbar and card actions can reach customPanels and changeView later.
     this.instance = instance;
     const initialState = instance.getState();
-    this.activeResponseId = initialState.activeResponseId ?? null;
+    this.activeResponseID = initialState.activeResponseID ?? null;
 
-    // Track activeResponseId so workspace components can correlate UI to the in-flight assistant turn.
+    // Track activeResponseID so workspace components can correlate UI to the in-flight assistant turn.
     instance.on({
       type: BusEventType.STATE_CHANGE,
       handler: (event: BusEvent) => {
         const { previousState, newState } = event as BusEventStateChange;
-        if (previousState?.activeResponseId !== newState?.activeResponseId) {
-          this.activeResponseId = newState.activeResponseId ?? null;
+        if (previousState?.activeResponseID !== newState?.activeResponseID) {
+          this.activeResponseID = newState.activeResponseID ?? null;
         }
       },
     });
@@ -138,7 +138,7 @@ export class Demo extends LitElement {
       handler: this.workspacePanelPreOpenHandler,
     });
 
-    // WORKSPACE_OPEN delivers the resolved workspaceId and additionalData payload that drives renderWorkspaceElement().
+    // WORKSPACE_OPEN delivers the resolved workspaceID and additionalData payload that drives renderWorkspaceElement().
     instance.on({
       type: BusEventType.WORKSPACE_OPEN,
       handler: this.workspacePanelOpenHandler,
@@ -188,9 +188,9 @@ export class Demo extends LitElement {
     // Debug log so integrators can see the resolved open payload that downstream components consume.
     console.log(data, 'Workspace panel opened');
 
-    // Pull the workspaceId and additionalData out of the event so renderWorkspaceElement can route on type.
-    const { workspaceId, additionalData } = data;
-    this.workspaceId = workspaceId;
+    // Pull the workspaceID and additionalData out of the event so renderWorkspaceElement can route on type.
+    const { workspaceID, additionalData } = data;
+    this.workspaceID = workspaceID;
     this.workspaceAdditionalData = additionalData;
     // additionalData.type is the discriminator used by the renderWorkspaceElement switch.
     this.workspaceType = (additionalData as { type?: string })?.type || null;
@@ -211,7 +211,7 @@ export class Demo extends LitElement {
 
     // Reset workspace state so renderWorkspaceElement returns empty html on the next render.
     this.workspaceType = null;
-    this.workspaceId = undefined;
+    this.workspaceID = undefined;
     this.workspaceAdditionalData = null;
   };
 
@@ -256,8 +256,8 @@ export class Demo extends LitElement {
       // Debug log so the toggle source-of-truth is visible during integration.
       console.log({ viewState: state.viewState });
       if (state.viewState.mainWindow) {
-        // Currently open, so closing the chat is the inverse action; LAUNCHER hides the mainWindow.
-        await this.instance.changeView(ViewType.LAUNCHER);
+        // Currently open, so closing the chat is the inverse action; { mainWindow: false } hides the mainWindow.
+        await this.instance.changeView({ mainWindow: false });
       } else {
         // Currently closed, so re-open by switching to the MAIN_WINDOW view.
         await this.instance.changeView(ViewType.MAIN_WINDOW);
@@ -280,15 +280,15 @@ export class Demo extends LitElement {
       messageItem?.user_defined?.user_defined_type === 'outstanding_orders_card'
     ) {
       const el = document.createElement('outstanding-orders-card') as any;
-      el.workspaceId = messageItem.user_defined?.workspace_id;
+      el.workspaceID = messageItem.user_defined?.workspace_id;
       el.additionalData = messageItem.user_defined?.additional_data;
       el.onMaximize = () => {
-        const workspaceId = messageItem.user_defined?.workspace_id as string;
+        const workspaceID = messageItem.user_defined?.workspace_id as string;
         const additionalData = messageItem.user_defined?.additional_data as {
           type?: string;
         };
         // Seed local state synchronously so the slot has content the moment WORKSPACE_OPEN fires.
-        this.workspaceId = workspaceId;
+        this.workspaceID = workspaceID;
         this.workspaceAdditionalData = additionalData;
         this.workspaceType = additionalData?.type || null;
 
@@ -296,7 +296,7 @@ export class Demo extends LitElement {
         const panel = this.instance.customPanels?.getPanel(PanelType.WORKSPACE);
         if (panel) {
           panel.open({
-            workspaceId,
+            workspaceID,
             additionalData,
           });
         }
@@ -316,26 +316,26 @@ export class Demo extends LitElement {
       case 'inventory_report':
         return html`<inventory-report-example
           .instance=${this.instance}
-          .workspaceId=${this.workspaceId}
+          .workspaceID=${this.workspaceID}
           .additionalData=${this.workspaceAdditionalData}
           location="workspace"
           valueFromParent="Hello from parent!"></inventory-report-example>`;
       case 'inventory_status':
         return html`<inventory-status-example
           .instance=${this.instance}
-          .workspaceId=${this.workspaceId}
+          .workspaceID=${this.workspaceID}
           .additionalData=${this.workspaceAdditionalData}
           location="workspace"></inventory-status-example>`;
       case 'outstanding_orders':
         return html`<outstanding-orders-example
           .instance=${this.instance}
-          .workspaceId=${this.workspaceId}
+          .workspaceID=${this.workspaceID}
           .additionalData=${this.workspaceAdditionalData}
           location="workspace"></outstanding-orders-example>`;
       case 'sql_editor':
         return html`<sql-editor-example
           .instance=${this.instance}
-          .workspaceId=${this.workspaceId}
+          .workspaceID=${this.workspaceID}
           .additionalData=${this.workspaceAdditionalData}></sql-editor-example>`;
       default:
         return html``;

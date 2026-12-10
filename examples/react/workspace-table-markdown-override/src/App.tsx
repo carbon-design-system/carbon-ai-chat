@@ -35,11 +35,11 @@ import {
   type BusEvent,
   BusEventType,
   ChatCustomElement,
-  type ChatContainerPropsMarkdown,
-  type ChatInstance,
+  type ChatContainerMarkdownProps,
+  type ChatUIInstance,
   type MarkdownRendererTableArgs,
   PanelType,
-  type PublicConfig,
+  type ChatUIConfig,
 } from '@carbon/ai-chat';
 import Card from '@carbon/ai-chat-components/es/react/card';
 import Toolbar from '@carbon/ai-chat-components/es/react/toolbar';
@@ -53,7 +53,7 @@ import { type TableData } from './tableData';
 import { WorkspaceTable } from './WorkspaceTable';
 import '@carbon/styles/css/styles.css';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     customSendMessage,
   },
@@ -66,12 +66,12 @@ const config: PublicConfig = {
 function App() {
   // Captured in `onBeforeRender`; the renderer reads it through closure so
   // it doesn't depend on the React tree's re-render schedule.
-  const instanceRef = useRef<ChatInstance | null>(null);
+  const instanceRef = useRef<ChatUIInstance | null>(null);
   // The data backing the workspace panel; populated on the toolbar action's
   // click, cleared on `WORKSPACE_CLOSE`.
   const [workspaceData, setWorkspaceData] = useState<TableData | null>(null);
 
-  const onBeforeRender = useCallback((instance: ChatInstance) => {
+  const onBeforeRender = useCallback((instance: ChatUIInstance) => {
     instanceRef.current = instance;
     instance.on({
       type: BusEventType.WORKSPACE_CLOSE,
@@ -81,7 +81,7 @@ function App() {
     });
   }, []);
 
-  const markdown = useMemo<ChatContainerPropsMarkdown>(
+  const markdown = useMemo<ChatContainerMarkdownProps>(
     () => ({
       customRenderers: {
         table: ({ headers, rows, slotName }: MarkdownRendererTableArgs) => {
@@ -106,7 +106,7 @@ function App() {
                   .open({
                     title,
                     preferredLocation: 'end',
-                    workspaceId: slotName,
+                    workspaceID: slotName,
                   });
               },
             },

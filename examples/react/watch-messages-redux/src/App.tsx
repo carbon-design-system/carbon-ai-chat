@@ -16,10 +16,10 @@
 
 import {
   ChatContainer,
-  ChatInstance,
+  ChatUIInstance,
   MessageResponseTypes,
   MessageState,
-  PublicConfig,
+  ChatUIConfig,
 } from '@carbon/ai-chat';
 import React, { useCallback, useEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -35,23 +35,23 @@ import {
 } from './store';
 import '@carbon/styles/css/styles.css';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: { customSendMessage },
   header: { showRestartButton: true },
 };
 
 function App() {
-  const chat = useRef<ChatInstance | null>(null);
+  const chat = useRef<ChatUIInstance | null>(null);
   const finishResponse = useCallback(() => {
     const instance = chat.current;
     if (!instance) {
       return;
     }
     const snapshot = instance.state.get();
-    if (snapshot?.status !== 'streaming' || !snapshot.activeResponseId) {
+    if (snapshot?.status !== 'streaming' || !snapshot.activeResponseID) {
       return;
     }
-    const id = snapshot.activeResponseId;
+    const id = snapshot.activeResponseID;
     void instance.messaging.upsertMessage(
       id,
       MessageState.COMPLETE,
@@ -72,7 +72,7 @@ function App() {
   }, []);
   const stopSelections = useRef<(() => void)[]>([]);
 
-  const onBeforeRender = useCallback((instance: ChatInstance) => {
+  const onBeforeRender = useCallback((instance: ChatUIInstance) => {
     chat.current = instance;
     // Replacing a chat also replaces its subscriptions.
     stopSelections.current.forEach((stop) => stop());

@@ -17,7 +17,7 @@
  * Rendered by: the `renderCustomMessageFooter` render prop in `./App.tsx`.
  */
 
-import { ChatInstance, GenericItem, MessageResponse } from '@carbon/ai-chat';
+import { ChatUIInstance, GenericItem, MessageResponse } from '@carbon/ai-chat';
 import { Copy } from '@carbon/icons-react';
 import { IconButton } from '@carbon/react';
 import React from 'react';
@@ -26,7 +26,7 @@ interface CustomFooterExampleProps {
   slotName: string;
   message: MessageResponse;
   messageItem: GenericItem;
-  instance: ChatInstance;
+  instance: ChatUIInstance;
   additionalData?: Record<string, unknown>;
 }
 

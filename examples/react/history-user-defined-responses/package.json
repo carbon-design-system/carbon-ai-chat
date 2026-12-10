@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.26.0",
   "type": "module",
-  "description": "React example demonstrating renderUserDefinedResponse and activeResponseId tracking across multiple user_defined cards rehydrated from customLoadHistory.",
+  "description": "React example demonstrating renderUserDefinedResponse and activeResponseID tracking across multiple user_defined cards rehydrated from customLoadHistory.",
   "scripts": {
     "start": "vite",
     "build": "vite build"

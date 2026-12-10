@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { WorkspaceCustomPanelConfigOptions } from '../../instance/apiTypes';
+import { WorkspaceCustomPanelOpenOptions } from '../../instance/apiTypes';
 import { LocalMessageItem } from '../../messaging/LocalMessageItem';
 import { Message } from '../../messaging/Messages';
 
@@ -33,7 +33,7 @@ interface WorkspacePanelState {
   /**
    * Config options for the workspace panels.
    */
-  options: WorkspaceCustomPanelConfigOptions;
+  options: WorkspaceCustomPanelOpenOptions;
 
   /**
    * The local message item that triggered the workspace panel to open.

@@ -17,25 +17,25 @@
  * list closed until it is turned back on.
  */
 
-import { PageObjectId } from '@carbon/ai-chat/server';
+import { PageObjectID } from '@carbon/ai-chat/server';
 import { expect, openExample, test, waitForChatReady } from '../helpers';
 
 test.beforeEach(async ({ page }) => {
   await openExample(page);
-  await waitForChatReady(page, PageObjectId.INPUT);
+  await waitForChatReady(page, PageObjectID.INPUT);
 });
 
 test('starters send directly and their toggle follows empty input', async ({
   page,
 }) => {
-  const input = page.getByTestId(PageObjectId.INPUT);
+  const input = page.getByTestId(PageObjectID.INPUT);
   await input.click();
   await page
     .getByRole('option', { name: /Generate a chart for key metrics/ })
     .click();
   await expect(
     page
-      .getByTestId(PageObjectId.MAIN_PANEL)
+      .getByTestId(PageObjectID.MAIN_PANEL)
       .getByText('Generate a chart for key metrics', { exact: true })
   ).toBeVisible();
   await expect(input).toBeEmpty();
@@ -63,7 +63,7 @@ test('starters send directly and their toggle follows empty input', async ({
 });
 
 test('arrow keys select a starter and Enter sends it', async ({ page }) => {
-  const input = page.getByTestId(PageObjectId.INPUT);
+  const input = page.getByTestId(PageObjectID.INPUT);
   await input.click();
   await expect(page.getByRole('listbox')).toBeVisible();
   // The first ArrowDown activates the first starter, the second moves on.
@@ -72,7 +72,7 @@ test('arrow keys select a starter and Enter sends it', async ({ page }) => {
   await input.press('Enter');
   await expect(
     page
-      .getByTestId(PageObjectId.MAIN_PANEL)
+      .getByTestId(PageObjectID.MAIN_PANEL)
       .getByText('Convert my question into an SQL query', { exact: true })
   ).toBeVisible();
   await expect(input).toBeEmpty();

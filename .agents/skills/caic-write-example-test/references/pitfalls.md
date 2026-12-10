@@ -12,7 +12,7 @@ await expect(page.getByText(reply)).toBeVisible();
 
 // ✓ the live region sits outside the main panel
 await expect(
-  page.getByTestId(PageObjectId.MAIN_PANEL).getByText(reply)
+  page.getByTestId(PageObjectID.MAIN_PANEL).getByText(reply)
 ).toBeVisible();
 ```
 

@@ -28,16 +28,16 @@ import Maximize16 from '@carbon/icons-react/es/Maximize.js';
 import './OutstandingOrdersCard.css';
 
 interface OutstandingOrdersCardProps {
-  workspaceId: string;
+  workspaceID: string;
   onMaximize: () => void;
 }
 
 export function OutstandingOrdersCard({
-  workspaceId,
+  workspaceID,
   onMaximize,
 }: OutstandingOrdersCardProps) {
   const handleMaximize = () => {
-    console.log('Maximize clicked, opening workspace with ID:', workspaceId);
+    console.log('Maximize clicked, opening workspace with ID:', workspaceID);
     onMaximize();
   };
 

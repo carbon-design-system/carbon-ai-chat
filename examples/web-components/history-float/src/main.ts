@@ -28,14 +28,14 @@
 import '@carbon/ai-chat/dist/es/web-components/cds-aichat-container/index.js';
 import './history-writeable-element-example';
 
-import { type ChatInstance, type PublicConfig } from '@carbon/ai-chat';
+import { type ChatUIInstance, type ChatUIConfig } from '@carbon/ai-chat';
 import { html, LitElement, css } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 
 import { customSendMessage } from './customSendMessage';
 import { customLoadHistory } from './customLoadHistory';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   history: {
     // Enables the built-in history feature so the chat will request prior conversations through `customLoadHistory`.
     isOn: true,
@@ -53,10 +53,10 @@ export class Demo extends LitElement {
   static styles = css``;
 
   @state()
-  accessor instance!: ChatInstance;
+  accessor instance!: ChatUIInstance;
 
   // Captures the `ChatInstance` so the host element can reach into `messaging` and `customPanels` from event handlers below.
-  onBeforeRender = (instance: ChatInstance) => {
+  onBeforeRender = (instance: ChatUIInstance) => {
     this.instance = instance;
   };
 

@@ -13,8 +13,8 @@ import './reasoning-summary.css';
 import {
   BusEventType,
   type BusEventUserDefinedResponse,
-  type ChatInstance,
-  type PublicConfig,
+  type ChatUIInstance,
+  type ChatUIConfig,
   type UserDefinedItem,
 } from '@carbon/ai-chat';
 import { html, LitElement } from 'lit';
@@ -32,7 +32,7 @@ interface SlotData {
   message: UserDefinedItem;
 }
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     customSendMessage,
   },
@@ -47,12 +47,12 @@ export class Demo extends LitElement {
   }
 
   @state()
-  accessor instance!: ChatInstance;
+  accessor instance!: ChatUIInstance;
 
   @state()
   accessor slotsBySlotName: Record<string, SlotData> = {};
 
-  onBeforeRender = (instance: ChatInstance) => {
+  onBeforeRender = (instance: ChatUIInstance) => {
     this.instance = instance;
     instance.on({
       type: BusEventType.USER_DEFINED_RESPONSE,

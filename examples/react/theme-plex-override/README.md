@@ -7,10 +7,10 @@ React integration of `@carbon/ai-chat` demonstrating how to replace Carbon's bui
 - Disabling Carbon's automatic Plex `@font-face` generation via `$css--font-face: false` in the `@carbon/styles` SCSS entry point.
 - Substituting a custom web font (Permanent Marker) for all three Carbon font-family keys (`sans`, `mono`, `serif`) using `$font-families`.
 - Declaring a local `@font-face` rule that serves the replacement font from a bundled `.woff2` asset.
-- Mounting `ChatContainer` with a `PublicConfig` object defined outside the component to avoid re-mount churn.
+- Mounting `ChatContainer` with a `ChatUIConfig` object defined outside the component to avoid re-mount churn.
 - Implementing a mock backend via `customSendMessage` that sends and receives messages.
-- Capturing the `ChatInstance` in `onBeforeRender` and subscribing to `STATE_CHANGE` bus events.
-- Rendering custom response content with `renderUserDefinedResponse`, re-computed off `activeResponseId`.
+- Capturing the `ChatUIInstance` in `onBeforeRender` and subscribing to `STATE_CHANGE` bus events.
+- Rendering custom response content with `renderUserDefinedResponse`, re-computed off `activeResponseID`.
 
 ## When to use this pattern
 
@@ -23,13 +23,13 @@ React integration of `@carbon/ai-chat` demonstrating how to replace Carbon's bui
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
 | `ChatContainer` | `@carbon/ai-chat` component | Mounts the chat UI. |
-| `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `ChatContainer`. |
-| `ChatInstance` | `@carbon/ai-chat` type | Typed reference captured in `onBeforeRender`. |
+| `ChatUIConfig` | `@carbon/ai-chat` type | Types the config object passed to `ChatContainer`. |
+| `ChatUIInstance` | `@carbon/ai-chat` type | Typed reference captured in `onBeforeRender`. |
 | `BusEventType` | `@carbon/ai-chat` enum | Subscribes to `STATE_CHANGE`. |
 | `messaging.customSendMessage` | config prop | Mock backend that echoes user input. |
-| `onBeforeRender` | component prop | Captures the `ChatInstance` and attaches event listeners. |
+| `onBeforeRender` | component prop | Captures the `ChatUIInstance` and attaches event listeners. |
 | `renderUserDefinedResponse` | component prop | Renders custom response content for user-defined response types. |
-| `instance.getState` | instance method | Reads the initial `activeResponseId`. |
+| `instance.getState` | instance method | Reads the initial `activeResponseID`. |
 | `instance.on` | instance method | Attaches bus event handlers. |
 | `$css--font-face` | `@carbon/styles` SCSS var | Set to `false` to suppress Plex `@font-face` generation. |
 | `$font-families` | `@carbon/styles` SCSS var | Overrides the `sans`, `mono`, and `serif` font-family stacks. |

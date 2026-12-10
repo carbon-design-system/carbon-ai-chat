@@ -16,21 +16,21 @@
  * the details form (`show_negative_details`) and submits its text by keyboard.
  */
 
-import { PageObjectId } from '@carbon/ai-chat/server';
+import { PageObjectID } from '@carbon/ai-chat/server';
 import { expect, openExample, test, waitForChatReady } from '../helpers';
 
 test.beforeEach(async ({ page }) => {
   await openExample(page);
-  await waitForChatReady(page, PageObjectId.INPUT);
+  await waitForChatReady(page, PageObjectID.INPUT);
 });
 
 test('mounts with a usable prompt', async ({ page }) => {
-  await expect(page.getByTestId(PageObjectId.CHAT_WIDGET)).toBeVisible();
-  await expect(page.getByTestId(PageObjectId.INPUT)).toBeEditable();
+  await expect(page.getByTestId(PageObjectID.CHAT_WIDGET)).toBeVisible();
+  await expect(page.getByTestId(PageObjectID.INPUT)).toBeEditable();
 });
 
 test('forwards positive feedback to the host', async ({ page }) => {
-  await page.getByTestId(PageObjectId.INPUT).fill('text');
+  await page.getByTestId(PageObjectID.INPUT).fill('text');
   await page.getByRole('button', { name: /send/i }).click();
   const report = page.waitForEvent('dialog').then(async (dialog) => {
     const data = JSON.parse(dialog.message());
@@ -47,7 +47,7 @@ test('forwards positive feedback to the host', async ({ page }) => {
 test('forwards negative feedback details submitted by keyboard', async ({
   page,
 }) => {
-  await page.getByTestId(PageObjectId.INPUT).fill('text');
+  await page.getByTestId(PageObjectID.INPUT).fill('text');
   await page.getByRole('button', { name: /send/i }).click();
   const report = page.waitForEvent('dialog').then(async (dialog) => {
     const data = JSON.parse(dialog.message());

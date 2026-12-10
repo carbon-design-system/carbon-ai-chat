@@ -15,13 +15,13 @@
  * vitest.setup.ts for the DOM shims and snapshot serializer.
  */
 
-import { ChatContainer, PublicConfig } from '@carbon/ai-chat';
+import { ChatContainer, ChatUIConfig } from '@carbon/ai-chat';
 import React from 'react';
 
 import { customSendMessage } from './customSendMessage';
 import '@carbon/styles/css/styles.css';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   // a `customSendMessage` keeps the example self-contained — Vite's dev
   // server can serve the page without a backend, and Vitest can drive the
   // same component tree without mocking network calls.

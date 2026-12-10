@@ -16,20 +16,20 @@
  * conversation twice and checks the panel follows each transition.
  */
 
-import { PageObjectId } from '@carbon/ai-chat/server';
+import { PageObjectID } from '@carbon/ai-chat/server';
 import { expect, openExample, test, waitForChatReady } from '../helpers';
 
 test.beforeEach(async ({ page }) => {
   await openExample(page);
-  await page.getByTestId(PageObjectId.LAUNCHER).click();
+  await page.getByTestId(PageObjectID.LAUNCHER).click();
 });
 
 test('mounts with a usable chat surface', async ({ page }) => {
-  await expect(page.getByTestId(PageObjectId.HOME_SCREEN_PANEL)).toBeVisible();
+  await expect(page.getByTestId(PageObjectID.HOME_SCREEN_PANEL)).toBeVisible();
 });
 
 test('mirrors homescreen transitions in both directions', async ({ page }) => {
-  const home = page.getByTestId(PageObjectId.HOME_SCREEN_PANEL);
+  const home = page.getByTestId(PageObjectID.HOME_SCREEN_PANEL);
   // The status line is host DOM, so the example's own wrapper scopes it.
   const host = page.locator('.watch-state-host');
   const hostStatus = host.getByText('Homescreen', { exact: true });
@@ -39,7 +39,7 @@ test('mirrors homescreen transitions in both directions', async ({ page }) => {
       .getByRole('button', { name: 'What can you help me with?' })
       .focus();
     await page.keyboard.press('Enter');
-    await waitForChatReady(page, PageObjectId.INPUT);
+    await waitForChatReady(page, PageObjectID.INPUT);
     await expect(host.getByText('Chat View', { exact: true })).toBeVisible();
     await expect(hostStatus).toBeHidden();
     await page

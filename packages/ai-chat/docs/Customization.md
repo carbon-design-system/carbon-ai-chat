@@ -18,11 +18,11 @@ children:
 
 Customize the chat UI at three levels, from quickest to deepest:
 
-- **Configure** — set behavior and appearance through {@link PublicConfig | config} props.
+- **Configure** — set behavior and appearance through {@link ChatUIConfig | config} props.
 - **Restyle** — inherit or inject a Carbon theme and override the chat's CSS custom-property tokens for color, sizing, and placement.
 - **Inject your own content** — render your own markup into slots, overlay panels, message responses, and footers.
 
-The inject-your-own-content areas render through your framework using the {@link ChatInstance | chat instance}. Their APIs differ between [React](./React.md) and the [web component](./WebComponent.md). Be sure to refer to the documentation for your framework for implementation differences.
+The inject-your-own-content areas render through your framework using the {@link ChatUIInstance | chat instance}. Their APIs differ between [React](./React.md) and the [web component](./WebComponent.md). Be sure to refer to the documentation for your framework for implementation differences.
 
 Pick the area you want to customize:
 
@@ -40,4 +40,4 @@ Pick the area you want to customize:
 
 ## Config reference
 
-See {@link PublicConfig | config} for other options like the assistant name or feedback persistence.
+See {@link ChatUIConfig | config} for other options like the assistant name or feedback persistence.

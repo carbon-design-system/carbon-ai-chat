@@ -10,8 +10,8 @@
 import {
   BusEventType,
   ChatContainer,
-  ChatInstance,
-  PublicConfig,
+  ChatUIInstance,
+  ChatUIConfig,
 } from '@carbon/ai-chat';
 import React, { useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -35,36 +35,36 @@ import './styles.scss';
  * makes the chat re-render more than it needs to, and makes any effect you key
  * on the config run every render. Keep the reference stable.
  */
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     customSendMessage,
   },
 };
 
 function App() {
-  const [activeResponseId, setActiveResponseId] = useState<string | null>(null);
+  const [activeResponseID, setActiveResponseId] = useState<string | null>(null);
 
-  function onBeforeRender(instance: ChatInstance) {
+  function onBeforeRender(instance: ChatUIInstance) {
     window.chatInstance = instance;
     const initialState = instance.getState();
-    setActiveResponseId(initialState.activeResponseId ?? null);
+    setActiveResponseId(initialState.activeResponseID ?? null);
 
     instance.on({
       type: BusEventType.STATE_CHANGE,
       handler: (event: any) => {
         if (
-          event.previousState?.activeResponseId !==
-          event.newState?.activeResponseId
+          event.previousState?.activeResponseID !==
+          event.newState?.activeResponseID
         ) {
-          setActiveResponseId(event.newState.activeResponseId ?? null);
+          setActiveResponseId(event.newState.activeResponseID ?? null);
         }
       },
     });
   }
 
   const renderUserDefinedResponse = useMemo(
-    () => renderUserDefinedResponseFactory(activeResponseId),
-    [activeResponseId]
+    () => renderUserDefinedResponseFactory(activeResponseID),
+    [activeResponseID]
   );
 
   return (

@@ -23,7 +23,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   HistoryItem,
   MessageInputType,
   MessageRequest,
@@ -69,7 +69,7 @@ function generateHistoryItem(isResponse: boolean, text: string): HistoryItem {
 
 // Replace with a real production implementation. A production loader would fetch the persisted transcript from a backend keyed by conversation id.
 async function customLoadHistory(
-  _instance: ChatInstance,
+  _instance: ChatUIInstance,
   requestText = "Let's use this as the master invoice document."
 ) {
   // Replace with a real production implementation. Hard-coded markdown samples cover the rendering paths the demo wants to exercise (bold, headings, code, lists, blockquotes).

@@ -25,7 +25,7 @@
 
 import { LitElement, html, css } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
-import type { ChatInstance } from '@carbon/ai-chat';
+import type { ChatUIInstance } from '@carbon/ai-chat';
 import { PanelType } from '@carbon/ai-chat';
 import '@carbon/ai-chat-components/es/components/workspace-shell/index.js';
 import '@carbon/ai-chat-components/es/components/code-snippet/index.js';
@@ -48,10 +48,10 @@ export class SqlEditorExample extends LitElement {
   `;
 
   @property({ type: Object })
-  accessor instance: ChatInstance | undefined;
+  accessor instance: ChatUIInstance | undefined;
 
   @property({ type: String })
-  accessor workspaceId: string | undefined;
+  accessor workspaceID: string | undefined;
 
   @property({ type: Object })
   accessor additionalData: any;
@@ -163,7 +163,7 @@ LIMIT 100;`;
     super.connectedCallback();
     // Debug log surfaces the data flowed in from the WORKSPACE_OPEN payload so integrators can verify the routing.
     console.log('SqlEditorExample rendered', {
-      workspaceId: this.workspaceId,
+      workspaceID: this.workspaceID,
       additionalData: this.additionalData,
     });
   }

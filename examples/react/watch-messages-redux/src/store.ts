@@ -9,11 +9,7 @@
 
 /** Redux store for the selected public messages and conversation status. */
 
-import type {
-  ConversationStatus,
-  Message,
-  PublicChatState,
-} from '@carbon/ai-chat';
+import type { ConversationStatus, Message, ChatUIState } from '@carbon/ai-chat';
 import {
   configureStore,
   createSlice,
@@ -39,7 +35,7 @@ const selectedChatSlice = createSlice({
   reducers: {
     selectedStateSeeded(
       state,
-      action: PayloadAction<Pick<PublicChatState, 'messages' | 'status'>>
+      action: PayloadAction<Pick<ChatUIState, 'messages' | 'status'>>
     ) {
       return {
         ...state,

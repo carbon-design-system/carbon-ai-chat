@@ -11,7 +11,7 @@ import '@carbon/web-components/es/components/dropdown/index.js';
 import '@carbon/web-components/es/components/text-input/index.js';
 import '@carbon/web-components/es/components/checkbox/index.js';
 
-import { PublicConfig, MinimizeButtonIconType } from '@carbon/ai-chat';
+import { ChatUIConfig, MinimizeButtonIconType } from '@carbon/ai-chat';
 import Help16 from '@carbon/icons/es/help/16.js';
 import Information16 from '@carbon/icons/es/information/16.js';
 import Document16 from '@carbon/icons/es/document/16.js';
@@ -93,12 +93,12 @@ export class DemoHeaderSwitcher extends LitElement {
   `;
 
   @property({ type: Object })
-  accessor config!: PublicConfig;
+  accessor config!: ChatUIConfig;
 
   @property({ type: Object })
   accessor settings!: Settings;
 
-  private _updateConfig(updates: Partial<PublicConfig>) {
+  private _updateConfig(updates: Partial<ChatUIConfig>) {
     const newConfig = {
       ...this.config,
       ...updates,
@@ -133,9 +133,9 @@ export class DemoHeaderSwitcher extends LitElement {
    * based on settings state. This keeps complex objects out of URL serialization.
    */
   static applySettingsToConfig(
-    config: PublicConfig,
+    config: ChatUIConfig,
     settings: Settings
-  ): PublicConfig {
+  ): ChatUIConfig {
     const header = { ...config.header };
 
     // Apply showHeader setting

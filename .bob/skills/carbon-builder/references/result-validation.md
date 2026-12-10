@@ -16,7 +16,7 @@ After every `code_search` or `docs_search` response:
 8. **Imports** — always use the verbatim import statements from `source.imports[]`; never construct imports manually unless no result was returned
 9. **Freshness** — prefer results with more recent `last_crawled_at` or `last_updated`
 10. **AI Chat topic** — for AI Chat doc queries, validate the returned chunk references
-    the intended symbol or topic (e.g., `PublicChatState`, `migration-1.0.0`)
+    the intended symbol or topic (e.g., `ChatUIState`, `migration-1.0.0`)
 11. **AI Chat code** — validate the intended `example_root` and framework before using snippets
 12. **File completeness** — for AI Chat code, confirm required source files are present;
     look for `is_complete_file: true` indicating server-side reconstruction

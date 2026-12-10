@@ -17,18 +17,18 @@
  * React host, STATE_CHANGE in Web Components. Start with the launcher below.
  */
 
-import { PageObjectId } from '@carbon/ai-chat/server';
+import { PageObjectID } from '@carbon/ai-chat/server';
 import { expect, openExample, test, waitForChatReady } from '../helpers';
 
 test('mirrors chat view state changes to the host UI', async ({ page }) => {
   await openExample(page);
-  const launcher = page.getByTestId(PageObjectId.LAUNCHER);
-  const homescreen = page.getByTestId(PageObjectId.HOME_SCREEN_PANEL);
+  const launcher = page.getByTestId(PageObjectID.LAUNCHER);
+  const homescreen = page.getByTestId(PageObjectID.HOME_SCREEN_PANEL);
   const host = page.locator('.watch-state-host');
 
   await expect(launcher).toBeVisible();
   await expect(homescreen).toBeHidden();
-  await expect(page.getByTestId(PageObjectId.INPUT)).toBeHidden();
+  await expect(page.getByTestId(PageObjectID.INPUT)).toBeHidden();
 
   // The React host mirror reads `Chat View` until the chat opens; the Web
   // Components host first reads `Homescreen` until startup reports the state.
@@ -42,12 +42,12 @@ test('mirrors chat view state changes to the host UI', async ({ page }) => {
   await homescreen
     .getByRole('button', { name: 'What can you help me with?', exact: true })
     .click();
-  await waitForChatReady(page, PageObjectId.INPUT);
+  await waitForChatReady(page, PageObjectID.INPUT);
   await expect(homescreen).toBeHidden();
   await expect(host.getByText('Chat View', { exact: true })).toBeVisible();
   await expect(
     page
-      .getByTestId(PageObjectId.MAIN_PANEL)
+      .getByTestId(PageObjectID.MAIN_PANEL)
       .getByText('That is super great.', { exact: true })
   ).toBeVisible();
 

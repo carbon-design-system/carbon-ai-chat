@@ -7,10 +7,10 @@ Lit web-component integration of `@carbon/ai-chat` demonstrating how to replace 
 - Disabling Carbon's automatic Plex `@font-face` generation via `$css--font-face: false` in the `@carbon/styles` SCSS entry point.
 - Substituting a custom web font (Permanent Marker) for all three Carbon font-family keys (`sans`, `mono`, `serif`) using `$font-families`.
 - Declaring a local `@font-face` rule that serves the replacement font from a bundled `.woff2` asset.
-- Mounting `cds-aichat-container` with a `PublicConfig`-shaped messaging config defined outside the component to avoid re-mount churn.
+- Mounting `cds-aichat-container` with a `ChatUIConfig`-shaped messaging config defined outside the component to avoid re-mount churn.
 - Implementing a mock backend via `customSendMessage` that sends and receives messages.
-- Capturing the `ChatInstance` in `onBeforeRender` and subscribing to `STATE_CHANGE` bus events.
-- Rendering custom response content with `renderUserDefinedResponse`, re-computed off `activeResponseId`.
+- Capturing the `ChatUIInstance` in `onBeforeRender` and subscribing to `STATE_CHANGE` bus events.
+- Rendering custom response content with `renderUserDefinedResponse`, re-computed off `activeResponseID`.
 
 ## When to use this pattern
 
@@ -23,13 +23,13 @@ Lit web-component integration of `@carbon/ai-chat` demonstrating how to replace 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
 | `cds-aichat-container` | `@carbon/ai-chat` element | Mounts the chat UI as a custom element. |
-| `PublicConfig` | `@carbon/ai-chat` type | Types the messaging config passed to the element. |
-| `ChatInstance` | `@carbon/ai-chat` type | Typed reference captured in `onBeforeRender`. |
+| `ChatUIConfig` | `@carbon/ai-chat` type | Types the messaging config passed to the element. |
+| `ChatUIInstance` | `@carbon/ai-chat` type | Typed reference captured in `onBeforeRender`. |
 | `BusEventType` | `@carbon/ai-chat` enum | Subscribes to `STATE_CHANGE`. |
 | `messaging.customSendMessage` | element property | Mock backend that echoes user input. |
-| `onBeforeRender` | element property | Captures the `ChatInstance` and attaches event listeners. |
+| `onBeforeRender` | element property | Captures the `ChatUIInstance` and attaches event listeners. |
 | `renderUserDefinedResponse` | element property | Renders custom response content for user-defined response types. |
-| `instance.getState` | instance method | Reads the initial `activeResponseId`. |
+| `instance.getState` | instance method | Reads the initial `activeResponseID`. |
 | `instance.on` | instance method | Attaches bus event handlers. |
 | `$css--font-face` | `@carbon/styles` SCSS var | Set to `false` to suppress Plex `@font-face` generation. |
 | `$font-families` | `@carbon/styles` SCSS var | Overrides the `sans`, `mono`, and `serif` font-family stacks. |

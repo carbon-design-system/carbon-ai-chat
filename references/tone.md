@@ -35,7 +35,7 @@ Apply these mechanically. You don't have to be a wordsmith to follow them.
 - **Contractions are fine.** "it's," "you'll," "don't." They keep the tone human.
 - **No dashes in prose.** No em dash (—), en dash (–), or double hyphen used as one. Use a period, comma, colon, or parentheses, or rewrite the sentence. Write ranges with "to": "3 to 6 lines." Code, identifiers, commands, paths, URLs, and ICU ranges in UI strings, such as "1–10 of 50", keep theirs. Existing copy changes only on lines you already touch.
 - **No marketing language and no emoji.** Describe; don't sell.
-- **Gloss an internal name on first use.** When your reader may not know a name such as `projectDocuments`, `es-custom`, or `PublicConfig.strings`, say what it is in a few words the first time it appears. Otherwise the reader has to stop and search.
+- **Gloss an internal name on first use.** When your reader may not know a name such as `projectDocuments`, `es-custom`, or `ChatUIConfig.strings`, say what it is in a few words the first time it appears. Otherwise the reader has to stop and search.
 - **Lead with the task.** Open a section with what the reader does, then the mechanism. The same rule at document scale, with the claim ahead of its scaffolding and larger than it, is [claim before scaffolding](../.bob/skills/caic-copy-writer/references/revision-pass.md#claim-before-scaffolding). That section owns it, and it is checked at revise time.
 
 ## Tone: flexes with context

@@ -10,7 +10,7 @@ Customize what the chat renders for each response type. The chat supports many t
 
 Style `text` responses to match your theme. Use Markdown or HTML returned from your assistant. For supported Markdown syntax and HTML handling, see {@link TextItem | the text item type}.
 
-Extend how the chat parses and renders Markdown through the {@link PublicConfigMarkdown `markdown`} config. Use {@link PublicConfigMarkdown.markdownItPlugins `markdownItPlugins`} to register [markdown-it](https://github.com/markdown-it/markdown-it) plugins after the built-ins. These plugins add token types the renderer does not understand out of the box. Examples include math, diagrams, and custom embeds. Use {@link CustomMarkdownRenderers `customRenderers`} to change how specific elements draw. Overrides come in three kinds:
+Extend how the chat parses and renders Markdown through the {@link MarkdownConfig `markdown`} config. Use {@link MarkdownConfig.markdownItPlugins `markdownItPlugins`} to register [markdown-it](https://github.com/markdown-it/markdown-it) plugins after the built-ins. These plugins add token types the renderer does not understand out of the box. Examples include math, diagrams, and custom embeds. Use {@link CustomMarkdownRenderers `customRenderers`} to change how specific elements draw. Overrides come in three kinds:
 
 - **Element replacements** — render `table` and `codeBlock` through your own component instead of the default Carbon one. Return a React node (or an `HTMLElement` for web components), or `null` to fall back to the default.
 - **Attribute transforms** — `link` and `image` keep the framework rendering the element and its children (the link `target="_blank"` safety default is also preserved) while you rewrite attributes. Edit a link's `href`, `target`, or `rel`, add context-aware query params, or resolve an image `src` to an authenticated CDN URL. Return the overrides, or `null` to keep the defaults.
@@ -22,7 +22,7 @@ For working setups, see the `markdown-plugin`, `markdown-override`, and `workspa
 
 Render content from your own HTML, CSS, or JavaScript through a `user_defined` {@link UserDefinedItem | response}. This lets you change responses without editing your assistant. In React, use portals to render content from your main app.
 
-User-defined content renders into a slot on the {@link ChatInstance | chat instance}. See [React](./React.md) and [web components](./WebComponent.md) for how to reach the instance and wire up the handler.
+User-defined content renders into a slot on the {@link ChatUIInstance | chat instance}. See [React](./React.md) and [web components](./WebComponent.md) for how to reach the instance and wire up the handler.
 
 To show custom content, return this from your server (a user-defined card):
 
@@ -58,9 +58,9 @@ For each `user_defined` response, your framework renderer receives the accumulat
 
 ### Streaming and updates
 
-Prefer {@link ChatInstanceMessaging.upsertMessage | upsertMessage} to insert, stream, correct, and regenerate `user_defined` responses. One method covers all four. It drives a streaming UI from any source: SSE, WebSocket, polling, or whole-message snapshots. It also preserves component identity across updates. You accumulate state in your app and apply it with one call per update. This skips the chunk-shape contract below. See [Adding messages](./UpsertMessage.md). The chat supports nested `user_defined` items inside {@link MessageResponseTypes.CARD | card}, {@link MessageResponseTypes.CAROUSEL | carousel}, and {@link MessageResponseTypes.GRID | grid} containers.
+Prefer {@link ChatUIInstanceMessaging.upsertMessage | upsertMessage} to insert, stream, correct, and regenerate `user_defined` responses. One method covers all four. It drives a streaming UI from any source: SSE, WebSocket, polling, or whole-message snapshots. It also preserves component identity across updates. You accumulate state in your app and apply it with one call per update. This skips the chunk-shape contract below. See [Adding messages](./UpsertMessage.md). The chat supports nested `user_defined` items inside {@link MessageResponseTypes.CARD | card}, {@link MessageResponseTypes.CAROUSEL | carousel}, and {@link MessageResponseTypes.GRID | grid} containers.
 
-{@link ChatInstanceMessaging.addMessageChunk | addMessageChunk} is the legacy streaming path. It's fully supported and not deprecated, and there are no plans to remove it. If you stream with it, read [Adding messages (legacy)](./AddMessageChunk.md) first. The model is the same in every framework:
+{@link ChatUIInstanceMessaging.addMessageChunk | addMessageChunk} is the legacy streaming path. It's fully supported and not deprecated, and there are no plans to remove it. If you stream with it, read [Adding messages (legacy)](./AddMessageChunk.md) first. The model is the same in every framework:
 
 - {@link RenderUserDefinedState.partialItems | `partialItems`} is an array of every chunk received, **not** concatenated for you. The streaming API sends string chunks, not partial JSON. So stringify your JSON, then concatenate and parse the chunks in your renderer with `try`/`catch` or an optimistic parser.
 - Include `streaming_metadata.response_id` for the message and {@link ItemStreamingMetadata.id | `id`} for each item so chunks correlate correctly.
@@ -70,4 +70,4 @@ Prefer {@link ChatInstanceMessaging.upsertMessage | upsertMessage} to insert, st
 - [Using with React](./React.md#user-defined-responses) — render user-defined responses in React.
 - [Using as a Web component](./WebComponent.md#user-defined-responses) — render user-defined responses with web components.
 - [Adding messages](./UpsertMessage.md) — insert, stream, and regenerate responses while preserving component identity.
-- [Adding messages (legacy)](./AddMessageChunk.md) — stream message chunks with {@link ChatInstanceMessaging.addMessageChunk}.
+- [Adding messages (legacy)](./AddMessageChunk.md) — stream message chunks with {@link ChatUIInstanceMessaging.addMessageChunk}.

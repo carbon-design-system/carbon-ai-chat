@@ -12,7 +12,7 @@
  *
  * Demonstrates: dispatching on `messageItem.user_defined.user_defined_type`
  * to pick a React component, and threading the conversation's
- * `activeResponseId` through so each card knows if it is the latest message.
+ * `activeResponseID` through so each card knows if it is the latest message.
  *
  * APIs exercised:
  *   - `RenderUserDefinedState`
@@ -21,24 +21,24 @@
  * Start reading at: `renderUserDefinedResponseFactory`.
  */
 
-import { ChatInstance, RenderUserDefinedState } from '@carbon/ai-chat';
+import { ChatUIInstance, RenderUserDefinedState } from '@carbon/ai-chat';
 import React from 'react';
 
 import { CustomResponseExample } from './CustomResponseExample';
 
-// Factory pattern: closes over activeResponseId so every render call sees the
+// Factory pattern: closes over activeResponseID so every render call sees the
 // current "latest message" id without prop-drilling through the chat surface.
-function renderUserDefinedResponseFactory(activeResponseId?: string | null) {
+function renderUserDefinedResponseFactory(activeResponseID?: string | null) {
   return function renderUserDefinedResponse(
     state: RenderUserDefinedState,
-    _instance: ChatInstance
+    _instance: ChatUIInstance
   ) {
     const { messageItem } = state;
 
     if (messageItem) {
-      // Card is "active" only when this message's id matches the conversation's activeResponseId.
+      // Card is "active" only when this message's id matches the conversation's activeResponseID.
       const isActive =
-        Boolean(activeResponseId) && state.fullMessage?.id === activeResponseId;
+        Boolean(activeResponseID) && state.fullMessage?.id === activeResponseID;
 
       switch (messageItem.user_defined?.user_defined_type) {
         case 'my_unique_identifier':
@@ -46,7 +46,7 @@ function renderUserDefinedResponseFactory(activeResponseId?: string | null) {
             <CustomResponseExample
               data={messageItem.user_defined as { type: string; text: string }}
               isLatestMessage={isActive}
-              latestResponseId={activeResponseId ?? undefined}
+              latestResponseId={activeResponseID ?? undefined}
             />
           );
         default:

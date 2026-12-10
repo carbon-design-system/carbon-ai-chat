@@ -18,9 +18,9 @@ import type { Editor, JSONContent } from '@tiptap/core';
  *
  * @category Instance
  */
-export interface ChatInstanceInput {
+export interface ChatUIInstanceInput {
   /**
-   * @deprecated Use {@link ChatInstanceInput.updateContent} instead, which now
+   * @deprecated Use {@link ChatUIInstanceInput.updateContent} instead, which now
    * covers every case this method does — including writes before the input is
    * mounted. The equivalent plain-text updater, using {@link getRawText} and
    * {@link textToDoc}, is:
@@ -87,7 +87,7 @@ export interface ChatInstanceInput {
    * }));
    * ```
    *
-   * For cursor-position insertion, use the {@link ChatInstanceInput.getEditor}
+   * For cursor-position insertion, use the {@link ChatUIInstanceInput.getEditor}
    * escape hatch:
    * `(await instance.input.getEditor()).commands.insertContent(...)`.
    */
@@ -178,7 +178,7 @@ export interface ChatInstanceInput {
    * Supported range: `@tiptap/core` `^3.22.5`.
    *
    * Rejects while no input is rendered. The chat hands you the
-   * {@link ChatInstance} before it renders, so this is not available from
+   * {@link ChatUIInstance} before it renders, so this is not available from
    * `onBeforeRender`, and a host that hides the input has none to resolve.
    *
    * @example Load the editor on demand and focus it

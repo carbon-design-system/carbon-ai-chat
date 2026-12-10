@@ -9,7 +9,7 @@
 
 import React from 'react';
 import { createRoot, Root } from 'react-dom/client';
-import type { PublicConfig, ChatInstance } from '@carbon/ai-chat';
+import type { ChatUIConfig, ChatUIInstance } from '@carbon/ai-chat';
 import { DemoApp } from '../react/DemoApp';
 import type { Settings } from './types';
 import type { SetChatConfigModeState } from './set-chat-config-manager';
@@ -34,10 +34,10 @@ export class ReactAppManager {
    * a valid configuration.
    */
   async renderReactApp(
-    config: PublicConfig,
+    config: ChatUIConfig,
     settings: Settings,
     setChatConfigState: SetChatConfigModeState,
-    onChatInstanceReady: (instance: ChatInstance) => void,
+    onChatInstanceReady: (instance: ChatUIInstance) => void,
     container: HTMLElement
   ): Promise<void> {
     // Create root only once to avoid memory leaks
