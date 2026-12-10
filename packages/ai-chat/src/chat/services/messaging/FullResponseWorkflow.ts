@@ -63,10 +63,10 @@ class FullResponseWorkflow {
     isCallerCurrent: () => boolean = () => true
   ) {
     const { restartCount: initialRestartCount } = this.serviceManager;
-    const { messageCoordinator: messageService } = this.serviceManager;
+    const { messageCoordinator } = this.serviceManager;
     if (
       !isCallerCurrent() ||
-      messageService.isRequestFromPreviousConversation(
+      messageCoordinator.isRequestFromPreviousConversation(
         message.request_id ?? requestMessage?.id
       )
     ) {
@@ -97,7 +97,7 @@ class FullResponseWorkflow {
       if (
         !isCurrent() ||
         initialRestartCount !== this.serviceManager.restartCount ||
-        messageService.isRequestFromPreviousConversation(message.request_id)
+        messageCoordinator.isRequestFromPreviousConversation(message.request_id)
       ) {
         // If a restart occurred during the await above, we need to exit.
         return;
@@ -328,7 +328,7 @@ class FullResponseWorkflow {
     isCurrent: () => boolean,
     initialRestartCount: number
   ): Promise<void> {
-    const { store, messageCoordinator: messageService } = this.serviceManager;
+    const { store, messageCoordinator } = this.serviceManager;
 
     message.request_id ??= options.requestMessage?.id;
     addDefaultsToMessage(message);
@@ -373,9 +373,9 @@ class FullResponseWorkflow {
     // it down unless something is still streaming.
     if (
       store.getState().config.public.messaging?.showStopButtonImmediately &&
-      !messageService.inboundStreaming.streamingMessageID
+      !messageCoordinator.inboundStreaming.streamingMessageID
     ) {
-      messageService.hideStopStreamingButtonIfNoUpsertStreaming();
+      messageCoordinator.hideStopStreamingButtonIfNoUpsertStreaming();
     }
 
     await this.showReceivedItems(

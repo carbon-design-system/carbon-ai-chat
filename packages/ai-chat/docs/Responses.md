@@ -30,7 +30,7 @@ To show custom content, return this from your server (a user-defined card):
 {
   "response_type": "user_defined",
   "user_defined": {
-    "type": "promo-card",
+    "user_defined_type": "promo-card",
     "title": "Upgrade to Pro",
     "description": "Unlock higher limits and priority support.",
     "primaryLabel": "Upgrade"
@@ -44,15 +44,17 @@ Example render for the `promo-card` response:
 
 ```html
 <cds-aichat-card>
-  <div slot="card-body">
+  <div slot="body">
     <h4>Upgrade to Pro</h4>
     <p>Unlock higher limits and priority support.</p>
   </div>
-  <cds-aichat-card-footer slot="card-footer">
-    <cds-aichat-button>Upgrade</cds-aichat-button>
+  <cds-aichat-card-footer
+    actions='[{ "id": "upgrade", "label": "Upgrade", "kind": "primary" }]'>
   </cds-aichat-card-footer>
 </cds-aichat-card>
 ```
+
+The chat registers `cds-aichat-card` and `cds-aichat-card-footer`, so you don't import them. The card has `header`, `media`, `body`, `footer`, and `decorator` slots. The footer slots itself into `footer` and draws a button for each entry in `actions`. In markup, pass `actions` as JSON. From script, set the `actions` property to an array. To handle a click, listen for `cds-aichat-card-footer-action`. Its `event.detail` holds the clicked action.
 
 For each `user_defined` response, your framework renderer receives the accumulated {@link RenderUserDefinedState | render state}. `messageItem` holds the complete {@link UserDefinedItem | item}, and `partialItems` holds streaming chunks. See [React](./React.md#user-defined-responses) and [web components](./WebComponent.md#user-defined-responses) for the wiring.
 
