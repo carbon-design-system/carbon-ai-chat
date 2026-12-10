@@ -14,19 +14,20 @@ import type { ChatClaim } from './registry';
 import type { ChatSDKConfig } from '../types/config/ChatSDKConfig';
 import { createSDKAppConfig } from './sdkAppConfig';
 import type { ChatInstance } from '../types/instance/ChatSDKInstance';
-import type { ChatUIState } from '../types/instance/PublicChatState';
+import type { EventBusSubscription } from '../types/instance/EventHandlers';
+import { asArray } from './utils/lang/arrayUtils';
 
 /**
  * What `createChatSDK` hands back: the conversation, plus the verbs that end
  * its life. Callbacks receive the chat's instance, which has none of these
  * verbs, so code the chat calls into can't tear down the chat that called it.
- * Internal in 1.x (#1834).
+ * Internal in 1.x.
  *
- * Once the handle is released, its members no longer reach the chat: those
- * that return a promise resolve, doing nothing, except one with a result,
- * such as `addFile`, which rejects. Once another handle destroys the chat,
- * they all reject. Either way, the rest do nothing, except `off`, and `state`
- * keeps its last value and notifies nobody.
+ * A released handle still reaches its conversation while the chat runs,
+ * whichever handle holds it now: see {@link ChatSDKHandle.release}. Once
+ * another handle destroys the chat, the members that return a promise
+ * reject, the rest do nothing, except `off`, and `state` keeps its last value
+ * and notifies nobody.
  *
  * @experimental
  */
@@ -38,6 +39,20 @@ interface ChatSDKHandle extends ChatInstance {
    * requests and uploads are cancelled, and a human agent conversation is
    * disconnected without ending it. Saved state stays, and no persistence
    * callback hears of it. Calling it again does nothing.
+   *
+   * While the chat runs, the released handle still reaches it: `messaging`
+   * and `serviceDesk` calls go to the conversation, and `state.get()` returns
+   * its current state. Its listeners stop: the `on` and `once` handlers and
+   * state listeners it added are removed, so a handle that adopts the chat
+   * never runs them. It takes no new ones, and `off` still works without
+   * touching another handle's handlers. `updateConfig` changes nothing, and
+   * `destroy` still ends the conversation.
+   *
+   * Once the chat has shut down, the handle reaches nothing, not even a new
+   * chat on the same namespace: members that return a promise resolve doing
+   * nothing, except `addFile`, which rejects, and `state.get()` keeps the
+   * chat's last state. If another handle destroys the chat, its members
+   * reject, as any other handle's do.
    */
   release(): void;
 
@@ -99,8 +114,8 @@ const SERVICE_DESK_RETURNS: Returns<ChatInstance['serviceDesk']> = {
 };
 
 /**
- * Why a handle no longer reaches its chat: it released it, or another handle
- * destroyed the chat.
+ * Why a handle's calls no longer reach its chat: it released a chat that has
+ * since shut down, or another handle destroyed the chat.
  */
 type Stopped = 'released' | 'destroyedElsewhere' | undefined;
 
@@ -108,7 +123,7 @@ const DESTROYED_MESSAGE =
   'Another handle destroyed this chat, so the call did nothing. Start a new chat.';
 
 const RELEASED_MESSAGE =
-  'This chat handle was released, so the call did nothing and has no result. Use the handle from the latest create on its namespace.';
+  'This chat handle was released and its chat has shut down, so addFile attached nothing. Use the handle from the latest create on its namespace.';
 
 /**
  * What a stopped handle's member returns instead of reaching the chat. A
@@ -164,32 +179,72 @@ function createHandle(
   const { publicStateService } = serviceManager;
   let released = false;
   let destroyedHere = false;
-  /** The value `state` keeps once this handle lets go of its chat. */
-  let lastState: ChatUIState | undefined;
   /** This handle's `state` subscriptions, dropped when it lets go. */
   const unsubscribes = new Set<() => void>();
+  /**
+   * The `on` and `once` handlers this handle added and hasn't removed, so a
+   * release removes them and nobody else's.
+   */
+  let handlers: EventBusSubscription[] = [];
 
-  /** Why this handle no longer reaches its chat, or `undefined` while it does. */
+  /** True once another handle destroyed the chat. */
+  const destroyedElsewhere = () => serviceManager.isDestroyed && !destroyedHere;
+
+  /**
+   * Why this handle's calls no longer reach its chat, or `undefined` while
+   * they do. A released handle reaches its chat until the chat shuts down.
+   * The handle that destroyed the chat still reaches it, as before: the
+   * chat's own members do nothing, or reject, once it has shut down.
+   */
   const stopped = (): Stopped => {
-    if (released) {
-      return 'released';
+    if (destroyedElsewhere()) {
+      return 'destroyedElsewhere';
     }
-    // The handle that destroyed the chat still reaches it, as before: the
-    // chat's own members do nothing, or reject, once it has shut down.
-    return serviceManager.isDestroyed && !destroyedHere
-      ? 'destroyedElsewhere'
-      : undefined;
+    return released && serviceManager.isShutdown ? 'released' : undefined;
   };
 
-  /** Keeps this handle's state as it is now, and stops its notifications. */
+  /** True once this handle takes no new handlers or state listeners. */
+  const listenersStopped = () => released || destroyedElsewhere();
+
+  /** Removes this handle's handlers and state listeners. */
   const letGo = () => {
-    lastState = publicStateService.get();
     unsubscribes.forEach((unsubscribe) => unsubscribe());
     unsubscribes.clear();
+    const added = handlers;
+    handlers = [];
+    added.forEach((subscription) => serviceManager.eventBus.off(subscription));
+  };
+
+  /**
+   * Records what `on` or `once` added. The bus skips a handler that isn't a
+   * function, so this does too: a release must never remove a type's whole
+   * list.
+   */
+  const record = (added: EventBusSubscription | EventBusSubscription[]) => {
+    handlers.push(
+      ...asArray(added).filter(({ handler }) => typeof handler === 'function')
+    );
+  };
+
+  /** Drops what `off` removes from the record of this handle's handlers. */
+  const forget = (removed: EventBusSubscription[]) => {
+    removed.forEach(({ type, handler }) => {
+      if (handler) {
+        // The bus removes one registration of a handler; so does this.
+        const index = handlers.findIndex(
+          (added) => added.type === type && added.handler === handler
+        );
+        if (index !== -1) {
+          handlers.splice(index, 1);
+        }
+      } else {
+        handlers = handlers.filter((added) => added.type !== type);
+      }
+    });
   };
 
   const track = (subscribe: () => () => void) => {
-    if (stopped()) {
+    if (listenersStopped()) {
       return () => {};
     }
     const unsubscribe = subscribe();
@@ -205,19 +260,39 @@ function createHandle(
     messaging: guard(conversation.messaging, MESSAGING_RETURNS, stopped),
     serviceDesk: guard(conversation.serviceDesk, SERVICE_DESK_RETURNS, stopped),
     state: {
-      // A destroyed chat's store keeps its last value, so only a release
-      // needs its own copy.
-      get: () => lastState ?? publicStateService.get(),
+      // A chat's store keeps its last value once it shuts down.
+      get: () => publicStateService.get(),
       subscribe: (listener) =>
         track(() => publicStateService.subscribe(listener)),
       select: (selector, listener, options) =>
         track(() => publicStateService.select(selector, listener, options)),
     },
-    on: (handlers) => (stopped() ? handle : conversation.on(handlers)),
-    // Always reaches the bus, so a host can still remove what this handle
-    // added before it let go.
-    off: (handlers) => conversation.off(handlers),
-    once: (handlers) => (stopped() ? handle : conversation.once(handlers)),
+    on: (added) => {
+      if (listenersStopped()) {
+        return handle;
+      }
+      conversation.on(added);
+      record(added);
+      return handle;
+    },
+    off: (removed) => {
+      // Release already removed this handle's handlers from the bus, and the
+      // bus can't tell them from an adopter's.
+      if (released) {
+        return handle;
+      }
+      forget(asArray(removed));
+      conversation.off(removed);
+      return handle;
+    },
+    once: (added) => {
+      if (listenersStopped()) {
+        return handle;
+      }
+      conversation.once(added);
+      record(added);
+      return handle;
+    },
     release: () => {
       if (released || destroyedHere) {
         return;
@@ -231,19 +306,20 @@ function createHandle(
       }
     },
     destroy: () => {
-      if (!stopped()) {
+      // Released or not, this handle destroyed the chat unless another got
+      // there first.
+      if (!serviceManager.isDestroyed) {
         destroyedHere = true;
       }
       void serviceManager.destroy();
       claim?.end();
     },
     updateConfig: async (next) => {
-      const why = stopped();
-      if (why) {
-        return stoppedResult(why, 'promise');
+      if (destroyedElsewhere()) {
+        return stoppedResult('destroyedElsewhere', 'promise');
       }
-      // A chat that shut down takes no more config.
-      if (serviceManager.isShutdown) {
+      // A released handle, or a chat that shut down, takes no more config.
+      if (released || serviceManager.isShutdown) {
         return undefined;
       }
       // First, so a collision rejects before anything applies.
