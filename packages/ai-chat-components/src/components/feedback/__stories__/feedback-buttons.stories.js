@@ -214,6 +214,7 @@ class FeedbackButtonsDetailsDemo extends LitElement {
     }
 
     this.requestUpdate();
+    this._returnFocus(isPositive);
   }
 
   _handlePanelSubmit(isPositive, details) {
@@ -221,6 +222,15 @@ class FeedbackButtonsDetailsDemo extends LitElement {
     this._isPositiveOpen = false;
     this._isNegativeOpen = false;
     this.requestUpdate();
+    this._returnFocus(isPositive);
+  }
+
+  // The closed panel hides, so send focus back to the thumb that opened it.
+  async _returnFocus(isPositive) {
+    await this.updateComplete;
+    this.renderRoot
+      .querySelector('cds-aichat-feedback-buttons')
+      ?.focusButton(isPositive);
   }
 
   _recordSubmission(isPositive, details) {
