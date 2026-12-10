@@ -47,11 +47,14 @@ type CreateServiceManagerFunction = (
 ) => ServiceManager;
 
 /**
- * Builds the adapter that shows a send in the chat view: the sending
- * announcement, composer focus, and the home screen and response panel closes.
+ * Builds the adapter through which messaging reaches the chat view, such as
+ * the sending announcement, composer focus, and panel closes.
  */
 function createMessagePresentationAdapter(serviceManager: ServiceManager) {
   return new MessagePresentationAdapter({
+    getUserDefinedResponseSlot: (id) =>
+      serviceManager.slotEventService.getOrCreateUserDefinedElement(id)
+        .slotName,
     hasCustomPromptLine: () => hasCustomPromptLine(serviceManager),
     requestComposerFocus: () => requestComposerFocus(serviceManager),
     announceSending: () => {
