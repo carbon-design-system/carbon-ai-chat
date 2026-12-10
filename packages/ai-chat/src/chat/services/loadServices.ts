@@ -53,12 +53,8 @@ function createMessagePresentationAdapter(serviceManager: ServiceManager) {
   return new MessagePresentationAdapter({
     openHomeScreen: () =>
       serviceManager.store.dispatch(actions.setHomeScreenIsOpen(true)),
-    openHistoryResponsePanel: (local) => {
-      serviceManager.store.dispatch(
-        actions.setResponsePanelContent(local, true)
-      );
-      serviceManager.store.dispatch(actions.setResponsePanelIsOpen(true));
-    },
+    openHistoryResponsePanel: (local) =>
+      serviceManager.actions.openResponsePanel(local, true),
     getMessagesScrollBottom: () =>
       serviceManager.mainWindow?.getMessagesScrollBottom(),
     restoreMessagesScroll: (scrollBottom) =>
