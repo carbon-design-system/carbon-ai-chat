@@ -134,7 +134,6 @@ export class DemoChatInstanceSwitcher extends LitElement {
   @state() accessor _backButtonType: 'minimize' | 'close' = 'minimize';
   @state() accessor _backButtonPosition: 'start' | 'end' = 'end';
   @state() accessor _disableAnimation: boolean = false;
-  @state() accessor _aiEnabled: boolean = false;
   @state() accessor _showFrame: boolean = false;
   @state() accessor _fullWidth: boolean = false;
   @state() accessor _showChatHeader: boolean = false;
@@ -328,9 +327,6 @@ export class DemoChatInstanceSwitcher extends LitElement {
       if (this._disableAnimation) {
         options.disableAnimation = true;
       }
-      if (this._aiEnabled) {
-        options.aiEnabled = true;
-      }
       if (this._showFrame) {
         options.showFrame = true;
       }
@@ -377,11 +373,6 @@ export class DemoChatInstanceSwitcher extends LitElement {
     if (options.disableAnimation) {
       optionsList.push(
         `<li><code>disableAnimation</code>: <strong>true</strong></li>`
-      );
-    }
-    if (options.aiEnabled) {
-      optionsList.push(
-        `<li><code>aiEnabled</code>: <strong>true</strong></li>`
       );
     }
     if (options.showFrame) {
@@ -603,14 +594,6 @@ export class DemoChatInstanceSwitcher extends LitElement {
                   this._disableAnimation = e.target.checked;
                 }}
                 label-text="Disable animation">
-              </cds-checkbox>
-
-              <cds-checkbox
-                ?checked=${this._aiEnabled}
-                @cds-checkbox-changed=${(e: any) => {
-                  this._aiEnabled = e.target.checked;
-                }}
-                label-text="Enable AI gradient">
               </cds-checkbox>
 
               <cds-checkbox
