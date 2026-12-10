@@ -393,6 +393,8 @@ export type {
   PublicConfigMarkdown,
 } from './types/config/PublicConfig.js';
 
+export { Chat, type ChatProps } from './react/Chat.js';
+
 export {
   ChatContainer,
   type ChatContainerProps,

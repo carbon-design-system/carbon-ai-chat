@@ -27,6 +27,7 @@ import type NativeChatHeader from '@carbon/ai-chat-components/es/components/aich
 import { deepQuerySelector } from '@carbon/ai-chat-components/es/globals/utils/dom-utils.js';
 
 import '../../web-components/cds-aichat-container/index.js';
+import { Chat } from '../Chat.js';
 import { ChatContainer } from '../ChatContainer.js';
 import { ChatContainerProps } from '../../types/component/ChatContainer.js';
 import { ChatInstance } from '../../types/instance/ChatInstance.js';
@@ -617,5 +618,37 @@ describe('extension hosts outside React', () => {
       expect(buttons[index].parentElement).toBe(hosts[index]);
       expect(hosts[index].isConnected).toBe(true);
     });
+  });
+});
+
+describe('React render props on Chat', () => {
+  beforeEach(setupBeforeEach);
+  afterEach(setupAfterEach);
+
+  it('puts user-defined content in the light DOM of cds-aichat', async () => {
+    let instance: ChatInstance | null = null;
+    const { container } = render(
+      <Chat
+        className="chat"
+        {...config}
+        onBeforeRender={(chat) => {
+          instance = chat;
+        }}
+        renderUserDefinedResponse={() => <p data-probe="placed" />}
+      />
+    );
+    await waitFor(() => expect(instance).not.toBeNull(), { timeout: 5000 });
+    await addUserDefinedResponse(instance, 'placed-response');
+
+    const node = await waitFor(() => {
+      const found = probe('placed');
+      expect(found).not.toBeNull();
+      return found;
+    });
+    const element = container.firstElementChild as HTMLElement;
+    expect(element.localName).toBe('cds-aichat');
+    // Page CSS reaches it: no shadow root sits between the page and the node.
+    expect(node.getRootNode()).toBe(document);
+    expect(element.contains(node)).toBe(true);
   });
 });

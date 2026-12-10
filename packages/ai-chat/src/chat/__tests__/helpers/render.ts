@@ -46,14 +46,20 @@ export async function addUserDefinedResponse(
 }
 
 /**
- * The element that hosts the chat app. `ChatContainer` and
- * `ChatCustomElement` render `cds-aichat-container`, and the app lives in its
- * shadow root.
+ * The element that hosts the chat app: `cds-aichat-container`, and the app
+ * lives in its shadow root. `ChatContainer` renders it in the page; `Chat` and
+ * `cds-aichat` render it in their own shadow root.
  *
  * @param root - Where to search. Defaults to the whole document.
  */
 export function getChatHost(root: ParentNode = document): HTMLElement | null {
-  return root.querySelector<HTMLElement>('cds-aichat-container');
+  return (
+    root.querySelector<HTMLElement>('cds-aichat-container') ??
+    root
+      .querySelector('cds-aichat')
+      ?.shadowRoot?.querySelector<HTMLElement>('cds-aichat-container') ??
+    null
+  );
 }
 
 /**

@@ -71,6 +71,7 @@ const SHARED = [
 
 /** Runtime values only the browser entry exports. */
 const AI_CHAT_ENTRY_ONLY = [
+  'Chat',
   'ChatContainer',
   'ChatCustomElement',
   'readCarbonChatSession',

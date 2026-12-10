@@ -8,9 +8,11 @@
  */
 
 /**
- * Pins the public call signatures of the two React wrappers: their props, the
- * DOM attributes each forwards, both lifecycle callbacks, and all five render
+ * Pins the public call signatures of the React wrappers: their props, the DOM
+ * attributes each forwards, both lifecycle callbacks, and all five render
  * props. Changing how the wrappers mount must not change what a host can pass.
+ * `ChatCustomElement` is `Chat` under its 1.x name, so its 1.x call sites must
+ * keep compiling too.
  *
  * The assertions are compile-time. Vitest does not type-check, so a failing
  * one, or an unused `@ts-expect-error`, fails `npm run build:docs` instead.
@@ -18,12 +20,16 @@
 
 import React, { type HTMLAttributes, type MouseEvent } from 'react';
 
+import { Chat } from '../../Chat.js';
 import { ChatContainer } from '../../ChatContainer.js';
 import {
   ChatCustomElement,
   ChatCustomElementProps,
 } from '../../ChatCustomElement.js';
-import { ChatContainerProps } from '../../../types/component/ChatContainer.js';
+import {
+  ChatContainerProps,
+  ChatProps,
+} from '../../../types/component/ChatContainer.js';
 import { ChatInstance } from '../../../types/instance/ChatInstance.js';
 
 type Equals<A, B> =
@@ -33,7 +39,7 @@ type Equals<A, B> =
 type AssertTrue<T extends true> = T;
 
 type ContainerProps = Parameters<typeof ChatContainer>[0];
-type CustomElementProps = Parameters<typeof ChatCustomElement>[0];
+type ElementProps = Parameters<typeof Chat>[0];
 type Lifecycle = (instance: ChatInstance) => Promise<void> | void;
 
 type _ContainerSignature = AssertTrue<
@@ -43,13 +49,16 @@ type _ContainerSignature = AssertTrue<
       Omit<HTMLAttributes<HTMLElement>, keyof ChatContainerProps>
   >
 >;
-type _CustomElementSignature = AssertTrue<
+type _ChatSignature = AssertTrue<
   Equals<
-    CustomElementProps,
-    ChatCustomElementProps &
-      Omit<HTMLAttributes<HTMLDivElement>, keyof ChatCustomElementProps>
+    ElementProps,
+    ChatProps & Omit<HTMLAttributes<HTMLElement>, keyof ChatProps>
   >
 >;
+type _AliasSignature = AssertTrue<
+  Equals<Parameters<typeof ChatCustomElement>[0], ElementProps>
+>;
+type _AliasProps = AssertTrue<Equals<ChatCustomElementProps, ChatProps>>;
 
 type _BeforeRender = AssertTrue<
   Equals<ChatContainerProps['onBeforeRender'], Lifecycle | undefined>
@@ -58,16 +67,14 @@ type _AfterRender = AssertTrue<
   Equals<ChatContainerProps['onAfterRender'], Lifecycle | undefined>
 >;
 
-type _CustomElementExtendsContainer = AssertTrue<
-  ChatCustomElementProps extends ChatContainerProps ? true : false
+type _ChatExtendsContainer = AssertTrue<
+  ChatProps extends ChatContainerProps ? true : false
 >;
-type _ClassNameRequired = AssertTrue<
-  Equals<ChatCustomElementProps['className'], string>
->;
-type _ClickTargetsDiv = AssertTrue<
+type _ClassNameRequired = AssertTrue<Equals<ChatProps['className'], string>>;
+type _ClickTargetsElement = AssertTrue<
   Equals<
-    Parameters<NonNullable<CustomElementProps['onClick']>>[0],
-    MouseEvent<HTMLDivElement>
+    Parameters<NonNullable<ElementProps['onClick']>>[0],
+    MouseEvent<HTMLElement>
   >
 >;
 
@@ -112,6 +119,17 @@ function hostCallSites() {
       )}
       renderWriteableElements={{ welcomeNodeBeforeElement: <p>Hi</p> }}
     />,
+    <Chat
+      key="chat"
+      className="chat"
+      id="chat"
+      aria-label="Chat"
+      onClick={onHostClick}
+      onBeforeRender={lifecycle}
+      onAfterRender={() => undefined}
+      renderWriteableElements={{ welcomeNodeBeforeElement: <p>Hi</p> }}
+    />,
+    // A 1.x handler typed for the old wrapper div still compiles.
     <ChatCustomElement
       key="custom"
       className="chat"
@@ -122,12 +140,12 @@ function hostCallSites() {
       onAfterRender={() => undefined}
     />,
     // @ts-expect-error className sizes the host and stays required.
-    <ChatCustomElement key="missing-class" />,
+    <Chat key="missing-class" />,
   ];
 }
 
 describe('React wrapper public signatures', () => {
   it('keeps the host call sites compiling', () => {
-    expect(hostCallSites()).toHaveLength(3);
+    expect(hostCallSites()).toHaveLength(4);
   });
 });

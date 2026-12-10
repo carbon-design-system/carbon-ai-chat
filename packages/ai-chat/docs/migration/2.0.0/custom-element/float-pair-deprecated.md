@@ -1,8 +1,18 @@
 ---
 title: The float container is deprecated
-summary: Mount cds-aichat and apply the float layout classes yourself, as the floating layout guide shows.
+summary: Mount Chat or cds-aichat and apply the float layout classes yourself, as the floating layout guide shows.
 issues: [1535]
 items:
+  - key: ChatContainer
+    kind: symbol
+    change: deprecated
+    replacement: [Chat]
+    detection: silent
+  - key: ChatContainerProps
+    kind: symbol
+    change: deprecated
+    replacement: [ChatProps]
+    detection: silent
   - key: cds-aichat-container
     kind: element
     change: deprecated
@@ -17,12 +27,12 @@ items:
 
 ### Who is affected
 
-Hosts that put `cds-aichat-container` on the page to get the built-in floating window. It keeps working through 2.x, with the same layout. Nothing warns at runtime. Your editor strikes through `CdsAiChatContainerAttributes`.
+React hosts that render `ChatContainer`, and web component hosts that put `cds-aichat-container` on the page, to get the built-in floating window. Both keep working through 2.x, with the same layout. Nothing warns at runtime. Your editor strikes through `ChatContainer`, `ChatContainerProps`, and `CdsAiChatContainerAttributes`.
 
 `cds-aichat` still renders `cds-aichat-container` inside its shadow root. Only its use as a page element is deprecated.
 
 ### What to do
 
-Mount `cds-aichat` and size and place it with your own CSS. To keep a floating window, apply the float layout classes and toggle them as the chat opens and closes. [Floating layout](../../../Layout.md#floating-layout) shows how.
+Mount {@link Chat} in React, or `cds-aichat` in a web component host, and size and place it with your own CSS. To keep a floating window, apply the float layout classes and toggle them as the chat opens and closes. [Floating layout](../../../Layout.md#floating-layout) shows how.
 
 There is no codemod, because the layout code differs for each page.

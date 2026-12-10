@@ -13,7 +13,6 @@ import ChatShell from '../../chat/components/shell/ChatShell.js';
 import type ChatInput from '../../chat/components/input/ChatInput.js';
 import type { ChatMountState } from '../../chat/services/chatMountState.js';
 import { ChatContainer } from '../ChatContainer.js';
-import { ChatCustomElement } from '../ChatCustomElement.js';
 import * as resizeLifecycle from '../../chat/utils/resizeObserver.js';
 import * as mobileLifecycle from '../../chat/utils/mobileViewportLayout.js';
 import * as writablePresence from '../../chat/utils/writeableElementPresence.js';
@@ -25,6 +24,7 @@ import type { ChatInstance } from '../../types/instance/ChatInstance.js';
 import type { ChatContainerProps } from '../../types/component/ChatContainer.js';
 import {
   createBaseConfig,
+  getChatHost,
   setupAfterEach,
   setupBeforeEach,
 } from '../../chat/__tests__/helpers/chat.js';
@@ -342,7 +342,7 @@ function trackShellResources() {
 }
 
 async function boot(
-  Wrapper: typeof ChatContainer | typeof ChatCustomElement = ChatContainer,
+  Wrapper: typeof ChatContainer = ChatContainer,
   props: Partial<ChatContainerProps> = {}
 ) {
   let instance: ChatInstance;
@@ -363,7 +363,7 @@ async function boot(
   );
   await untilCalled(after);
   expect(after).toHaveBeenCalledTimes(1);
-  const root = document.querySelector('cds-aichat-container').shadowRoot;
+  const root = getChatHost().shadowRoot;
   const view = root.querySelector<ChatShell>('cds-aichat-chat-shell');
   await view.whenReady();
   const { viewState } = view as unknown as { viewState: ChatMountState };
@@ -648,9 +648,9 @@ it('restores the input registration when an Activity boundary hides and shows th
     timeout: 5000,
   });
   const currentShell = () => {
-    const view = document
-      .querySelector('cds-aichat-container')
-      .shadowRoot.querySelector<ChatShell>('cds-aichat-chat-shell');
+    const view = getChatHost().shadowRoot.querySelector<ChatShell>(
+      'cds-aichat-chat-shell'
+    );
     const { viewState } = view as unknown as { viewState: ChatMountState };
     return { view, viewState, manager: viewState?.serviceManager };
   };
@@ -711,9 +711,9 @@ it('delivers content created while an Activity boundary hides the ChatContainer 
   await waitFor(() => expect(after).toHaveBeenCalledTimes(1), {
     timeout: 5000,
   });
-  const view = document
-    .querySelector('cds-aichat-container')
-    .shadowRoot.querySelector<ChatShell>('cds-aichat-chat-shell');
+  const view = getChatHost().shadowRoot.querySelector<ChatShell>(
+    'cds-aichat-chat-shell'
+  );
   await view.whenReady();
   expect(view.querySelector('cds-aichat-home-screen')).not.toBeNull();
 
@@ -774,7 +774,7 @@ it('shows error panel content configured while an Activity boundary hides a fail
   await waitFor(() => expect(after).toHaveBeenCalledTimes(1), {
     timeout: 5000,
   });
-  const root = document.querySelector('cds-aichat-container').shadowRoot;
+  const root = getChatHost().shadowRoot;
   const view = root.querySelector<ChatShell>('cds-aichat-chat-shell');
   await view.whenReady();
   // React has a live messages list in the shell's target before the hide.
@@ -878,9 +878,9 @@ it('stops window state while an Activity boundary hides the ChatContainer chat a
   await waitFor(() => expect(after).toHaveBeenCalledTimes(1), {
     timeout: 5000,
   });
-  const view = document
-    .querySelector('cds-aichat-container')
-    .shadowRoot.querySelector<ChatShell>('cds-aichat-chat-shell');
+  const view = getChatHost().shadowRoot.querySelector<ChatShell>(
+    'cds-aichat-chat-shell'
+  );
   await view.whenReady();
   const windowConnected = () =>
     (

@@ -65,7 +65,7 @@ Use {@link ChatCustomElement} to render Carbon AI Chat inside a custom element y
 
 This component requires a `className` prop that sets the size and position of the chat when open. By default, the element's dimensions are 0x0, so it takes up no space while keeping any fixed-position launcher visible.
 
-To change the open/close behavior — say, to animate the chat in and out — provide the {@link ChatCustomElementProps.onViewPreChange | onViewPreChange} and {@link ChatCustomElementProps.onViewChange | onViewChange} props. `onViewPreChange` runs before the view changes and the chat awaits it, so you can update your `className` and let an animation finish before the chat shell hides. `onViewChange` runs once the change completes; provide it to replace the default 0x0 sizing.
+To change the open/close behavior — say, to animate the chat in and out — provide the {@link ChatProps.onViewPreChange | onViewPreChange} and {@link ChatProps.onViewChange | onViewChange} props. `onViewPreChange` runs before the view changes and the chat awaits it, so you can update your `className` and let an animation finish before the chat shell hides. `onViewChange` runs once the change completes; provide it to replace the default 0x0 sizing.
 
 ```tsx
 import React from 'react';
