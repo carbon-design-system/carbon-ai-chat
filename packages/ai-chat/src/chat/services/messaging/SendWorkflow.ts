@@ -20,7 +20,7 @@ import {
   getLastAssistantResponseWithContext,
   THREAD_ID_MAIN,
 } from '../../utils/messageUtils';
-import { OutgoingMessageService } from './outbound/OutgoingMessageService';
+import { outgoingMessageService } from './outbound/OutgoingMessageService';
 import { OutboundMessageCoordinator } from './OutboundMessageCoordinator';
 import type { ServiceManager } from '../ServiceManager';
 import type { PendingMessageRequest } from './pendingRequestTypes';
@@ -38,7 +38,7 @@ import { CancellationReason } from '../../../types/config/MessagingConfig';
 const MS_MAX_SILENT_LOADING = 4000;
 
 class SendWorkflow {
-  private outgoing = new OutgoingMessageService();
+  private outgoing = outgoingMessageService;
   private outboundCoordinator: OutboundMessageCoordinator;
 
   constructor(private serviceManager: ServiceManager) {
@@ -372,7 +372,7 @@ class SendWorkflow {
           actions.setMessageErrorState(message.id, errorState)
         );
 
-        // After updating store get the updated message back from store and use it within the messageService. If we
+        // After updating store get the updated message back from store and use it within the send workflow. If we
         // don't get the updated message back within the message service we could try to save an updated version of this
         // message in store in the future but the copy within this service will be out of date.
         const { allMessagesByID } = this.serviceManager.store.getState();
@@ -446,7 +446,7 @@ class SendWorkflow {
   ): Promise<MessageResponse | any> {
     message.history.timestamp = message.history.timestamp || Date.now();
 
-    // The messageService does different things based off the message type so lets make sure one exists.
+    // Sending branches on the message type, so make sure one exists.
     message.input = message.input || {};
     message.input.message_type =
       message.input.message_type || MessageInputType.TEXT;
