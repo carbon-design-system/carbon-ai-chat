@@ -67,10 +67,10 @@ class ReceiveService {
     isCallerCurrent: () => boolean = () => true
   ) {
     const { restartCount: initialRestartCount } = this.serviceManager;
-    const { messageCoordinator: messageService } = this.serviceManager;
+    const { messageCoordinator } = this.serviceManager;
     if (
       !isCallerCurrent() ||
-      messageService.isRequestFromPreviousConversation(
+      messageCoordinator.isRequestFromPreviousConversation(
         message.request_id ?? requestMessage?.id
       )
     ) {
@@ -101,7 +101,7 @@ class ReceiveService {
       if (
         !isCurrent() ||
         initialRestartCount !== this.serviceManager.restartCount ||
-        messageService.isRequestFromPreviousConversation(message.request_id)
+        messageCoordinator.isRequestFromPreviousConversation(message.request_id)
       ) {
         // If a restart occurred during the await above, we need to exit.
         return;

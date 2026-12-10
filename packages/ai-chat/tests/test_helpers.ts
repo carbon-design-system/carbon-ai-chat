@@ -147,12 +147,14 @@ export const renderChatAndGetInstance = async (
     })
   );
 
+  // Poll every 5ms, not the 50ms default: a mount finishes in about 110ms, so a 50ms poll
+  // adds up to 50ms of dead wait to every test that mounts a chat.
   await waitFor(
     () => {
       expect(capturedInstance).not.toBeNull();
       expect(rendered).toBe(true);
     },
-    { timeout: 5000 }
+    { timeout: 5000, interval: 5 }
   );
 
   return capturedInstance;
