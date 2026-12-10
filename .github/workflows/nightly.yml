@@ -27,7 +27,7 @@ jobs:
         with:
           ref: ${{ inputs.ref || github.ref }}
       - name: Use Node.js version from .nvmrc
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
           cache: 'npm'
@@ -59,7 +59,7 @@ jobs:
         with:
           ref: ${{ inputs.ref || github.ref }}
       - name: Use Node.js version from .nvmrc
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
           cache: 'npm'
@@ -98,8 +98,6 @@ jobs:
             run: npm run test --workspace=@carbon/ai-chat-examples-react-18
           - suite: tests-jest-happydom
             run: npm run test --workspace=@carbon/ai-chat-examples-react-tests-jest-happydom
-          - suite: tests-jest-jsdom
-            run: npm run test --workspace=@carbon/ai-chat-examples-react-tests-jest-jsdom
           - suite: tests-vitest-happydom
             run: npm run test --workspace=@carbon/ai-chat-examples-react-tests-vitest-happydom
     steps:
@@ -107,7 +105,7 @@ jobs:
         with:
           ref: ${{ inputs.ref || github.ref }}
       - name: Use Node.js version from .nvmrc
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
           cache: 'npm'

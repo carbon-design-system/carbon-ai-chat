@@ -25,9 +25,9 @@ Each Vite config excludes the chat packages from `optimizeDeps`, so package rebu
 
 ## Smoke tests
 
-Playwright is the smoke-test mechanism for examples. The golden examples are covered by one central suite in [shared/playwright/](shared/playwright/): run it with `npm run test:e2e:goldens`. Golden examples use the central config, dependency, and script. Other Vite examples can use `scaffold:example-e2e` for a local suite. `tests-vitest-happydom` and both `tests-jest-*` examples use `test` for another runner. The existing `frameworks-react-17` and `frameworks-react-18` Playwright suites also use `test`; they keep their own suites under root `npm test`.
+Playwright is the smoke-test mechanism for examples. The golden examples are covered by one central suite in [shared/playwright/](shared/playwright/): run it with `npm run test:e2e:goldens`. Golden examples use the central config, dependency, and script. Other Vite examples can use `scaffold:example-e2e` for a local suite. `tests-vitest-happydom` and `tests-jest-happydom` use `test` for another runner. The existing `frameworks-react-17` and `frameworks-react-18` Playwright suites also use `test`; they keep their own suites under root `npm test`.
 
-Read [playwright.md](references/playwright.md) before adding or changing an example's tests. It carries where specs live, how to add a target or scaffold a local suite, how a port is allocated, the selector rules, and the four examples that are deliberately skipped. It routes to [playwright-agents.md](references/playwright-agents.md) when generating a spec with Playwright's agents, [playwright-local-suite.md](references/playwright-local-suite.md) when scaffolding a suite outside the golden set, and [playwright-coverage.md](references/playwright-coverage.md) when measuring a suite against the coverage target.
+Read [playwright.md](references/playwright.md) before adding or changing an example's tests. It carries where specs live, how to add a target or scaffold a local suite, how a port is allocated, the selector rules, and the one example that is deliberately skipped. It routes to [playwright-agents.md](references/playwright-agents.md) when generating a spec with Playwright's agents, [playwright-local-suite.md](references/playwright-local-suite.md) when scaffolding a suite outside the golden set, and [playwright-coverage.md](references/playwright-coverage.md) when measuring a suite against the coverage target.
 
 ## Definition of done
 
@@ -38,13 +38,13 @@ Read [playwright.md](references/playwright.md) before adding or changing an exam
 - `npm run test --workspace=<example>` passes, if the example has a `test` script.
 - README follows the [Indexer Contract](references/indexer-contract.md).
 
-Every new example adds a shared Playwright suite: a spec in [tests/](shared/playwright/tests/) and its targets in [targets.ts](shared/playwright/targets.ts). The four deliberate skips and the framework examples tracked in [issue #1424](https://github.com/carbon-design-system/carbon-ai-chat/issues/1424) stay outside the suite.
+Every new example adds a shared Playwright suite: a spec in [tests/](shared/playwright/tests/) and its targets in [targets.ts](shared/playwright/targets.ts). The deliberate skip and the framework examples tracked in [issue #1424](https://github.com/carbon-design-system/carbon-ai-chat/issues/1424) stay outside the suite.
 
 ## Authoring rules
 
-**Single-purpose rule**: each example demonstrates exactly one concern. If a change would add a second concern, create a new example instead. Framework-variant examples (`frameworks-next`, `tests-vitest-happydom`, `tests-jest-happydom`, `tests-jest-jsdom`, `frameworks-react-17`, `frameworks-react-18`) count the framework / test-runner integration as their "one thing" — keep their chat configuration as thin as possible.
+**Single-purpose rule**: each example demonstrates exactly one concern. If a change would add a second concern, create a new example instead. Framework-variant examples (`frameworks-next`, `tests-vitest-happydom`, `tests-jest-happydom`, `frameworks-react-17`, `frameworks-react-18`) count the framework / test-runner integration as their "one thing" — keep their chat configuration as thin as possible.
 
-**Base-template rule**: non-float examples derive from the `basic-custom-element-fullscreen` baseline — `ChatCustomElement` (or `<cds-aichat-custom-element>`) + `layout.showFrame: false` + `openChatByDefault: true`. The float-pattern examples (`basic-float`, `custom-element-as-float`, `custom-element-as-float-lazy-load`, `history-float`, `watch-messages`, `watch-messages-redux`, `watch-state`, `watch-state-redux`) are the documented exceptions — they demonstrate the launcher chat shape with host UI alongside it.
+**Base-template rule**: non-float examples derive from the `basic-custom-element-fullscreen` baseline — `ChatCustomElement` (or `<cds-aichat-custom-element>`) + `layout.showFrame: false` + `openChatByDefault: true`. The float-pattern examples (`basic-float`, `custom-element-as-float`, `custom-element-as-float-lazy-load`, `history-float`, `watch-messages`, `watch-messages-redux`, `watch-state`) are the documented exceptions — they demonstrate the launcher chat shape with host UI alongside it.
 
 **README alignment rule**: an example's section in the aggregator README ([react/README.md](react/README.md) or [web-components/README.md](web-components/README.md)) must stay in sync with the example's own README — title, summary, start command, and APIs table. Run `npm run verify:example-readmes` (also in `ci-check`) to check; `npm run repair:example-readmes -- --from=examples` to regenerate the aggregator from the per-example READMEs.
 

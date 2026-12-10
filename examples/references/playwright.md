@@ -79,7 +79,7 @@ Read [mentions and commands](../shared/playwright/tests/mentions-and-commands.sp
 
 Read [watch state](../shared/playwright/tests/watch-state.spec.ts) when testing a host subscription.
 
-The host reads `Chat View` before a float example opens. Await the launcher, open it, then await the homescreen and the host's `Homescreen` label. Scope labels to the host's `.watch-state-host` element in either flavor. Minimize and reopen alone cannot prove updates to `homeScreenState.isHomeScreenOpen`; move between the home screen and conversation.
+The host reads `Homescreen` until startup reports the chat's state. Await the launcher, open it, then await the homescreen and the host's `Homescreen` label. Scope labels to the host's `.watch-state-host` element. Minimize and reopen alone cannot prove updates to `homeScreenState.isHomeScreenOpen`; move between the home screen and conversation.
 
 Prefer the host DOM for displayed state. If the host exposes its instance, poll only the relevant `instance.getState()` field. The demo's `window.chatInstance` is not an example convention; do not add a global just for a test.
 
@@ -101,14 +101,11 @@ An example whose reply depends on a live service, the clock, or random values st
 
 ## Skipped examples
 
-Four, deliberately. Do not add suites for these, and do not re-litigate them.
+One, deliberately. Do not add a suite for it, and do not re-litigate it.
 
 | Example | Why |
 | --- | --- |
-| `react/integrations-watsonx` | Answers come from live watsonx.ai through a token proxy. |
-| `web-components/integrations-watsonx` | Same. |
 | `react/tests-jest-happydom` | No `start`, no `build`, no HTML entry — nothing to serve. Its Jest spec is its coverage. |
-| `react/tests-jest-jsdom` | Same. |
 
 ## Examples that deviate
 
@@ -126,8 +123,8 @@ Open every spec with a purpose comment, per the inline-comments rule in [example
 
 ```bash
 npm run test:e2e:goldens
-CAIC_E2E_TARGETS=react-watch-state npm run test:e2e:goldens
-CAIC_E2E_TARGETS=react-watch-state,web-components-watch-state npm run test:e2e:goldens
+CAIC_E2E_TARGETS=react-watch-messages npm run test:e2e:goldens
+CAIC_E2E_TARGETS=react-watch-messages,web-components-watch-state npm run test:e2e:goldens
 npm run test:e2e
 ```
 
