@@ -33,6 +33,7 @@ import {
   shownText,
 } from '../helpers/contract/index.js';
 import {
+  appSlot,
   deep,
   deepActive,
   isVisible,
@@ -256,11 +257,11 @@ describe('native panel composition', () => {
           parent: region.parentElement.localName,
           panelsSlot: region.assignedSlot?.name,
           bodySlot: body.assignedSlot?.name,
-          borrowedSlot: panelHost.assignedSlot?.name,
-          borrowedParent: panelHost.parentElement === host.container,
-          sharedSlotRoot: panelHost.assignedSlot?.getRootNode() === host.root,
-          consumerRoot:
-            panelHost.getRootNode() === host.container.getRootNode(),
+          borrowedSlot: appSlot(panelHost, host.root)?.name,
+          borrowedParent: panelHost.parentElement === host.slotHost,
+          sharedSlotRoot:
+            appSlot(panelHost, host.root)?.getRootNode() === host.root,
+          consumerRoot: panelHost.getRootNode() === host.slotHost.getRootNode(),
         }).toEqual({
           ownShadow: false,
           parent: 'cds-aichat-shell',
@@ -616,9 +617,10 @@ describe('native panel composition', () => {
         mobile: instance.getState().customPanels.history.isMobile,
         open: instance.getState().customPanels.history.isOpen,
         bodySlot: historyBody.assignedSlot?.name,
-        historySlot: historyHost.assignedSlot?.name,
+        historySlot: appSlot(historyHost, history.getRootNode())?.name,
         historySlotRoot:
-          historyHost.assignedSlot?.getRootNode() === history.getRootNode(),
+          appSlot(historyHost, history.getRootNode())?.getRootNode() ===
+          history.getRootNode(),
         hostConnected: historyHost.isConnected,
       }).toEqual({
         mobile: true,
