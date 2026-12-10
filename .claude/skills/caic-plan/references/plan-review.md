@@ -81,7 +81,11 @@ Each defect should propose a concrete fix.
 
 For each PR / section / phase the plan defines, list the specific changes in scope or approach based on what verification surfaced. Keep these terse — bullets, not paragraphs.
 
-### 4. Open questions for the user
+### 4. Execution readiness
+
+For an implementation plan, read the implementation sections as their executor would, using [the checklist](writing-plans-well.md#ready-for-a-cold-executor). Note what you had to discover that the plan didn't say. Mark a miss **Blocking** when the executor must make a consequential choice, must pick between several files, symbols, or commands that a search wouldn't settle, could satisfy a criterion two ways, or has no Stop and report section. Mark everything else **Optional**. A Blocking miss is a remaining blocker at hand-back. If you reviewed in the context that wrote the plan, say so: that read isn't cold. Skip this section for a shaping plan.
+
+### 5. Open questions for the user
 
 List only unresolved decisions that affect scope, correctness, or execution. Give concrete options where useful. Reuse decisions already supplied, and resolve factual questions from the source.
 
@@ -117,6 +121,7 @@ Return the updated plan links, remaining blockers, and review evidence. The revi
 - **Partial reads producing confident blockers.** If you'd recommend an architectural change based on a 100-line skim of a 900-line file, read the rest first. False blockers waste as much time as missed ones.
 - **Recommending changes to architecture you haven't verified exists.** If the plan says "we'll extend the existing X mechanism," verify X exists before commenting on the extension.
 - **Burying defects in verification detail.** Lead with the changes the author needs to make.
+- **Calling over-prescription Blocking.** Extra detail costs planning time but doesn't stop the executor. Mark it Optional.
 - **Asking many questions at once when the answers depend on each other.** Sequential questions let each answer inform the next.
 - **Editing a feedback-only review.** Findings fulfill that request; rewriting files exceeds its scope.
 - **Leaving agreed revisions outside the plan.** In revision mode, incorporate the corrections rather than leaving a separate review the executor must reconcile.
