@@ -465,7 +465,7 @@ class SendWorkflow {
     );
     this.serviceManager.messageCoordinator.runQueueIfReady();
 
-    // Return the promise that is either successfully resolve or rejected in this.processSuccess or this.processError.
+    // Return the promise that the core success or error workflow resolves or rejects.
     return sendMessagePromise;
   }
 }
