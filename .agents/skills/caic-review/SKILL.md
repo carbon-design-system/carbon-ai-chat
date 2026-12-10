@@ -15,9 +15,9 @@ This rubric governs every code review in this repo: both user-requested reviews 
 - **Committed branch:** use `git diff <base>...<head>` from the intended merge base, unless the user supplied a specific range. Keep unrelated local changes outside that scope.
 - **Pull request:** read [reviewing-a-pr.md](references/reviewing-a-pr.md) for the actual base, head revision, and any authorized posting.
 
-**Return feedback for a review request. Publish on GitHub only when the user authorizes it.** A review request alone does not authorize edits to the user's checkout. Existing edit or publication authorization still applies. A self-review is part of the active implementation task: fix defects within that task's scope.
+**Return feedback for a review request. Publish on GitHub only when the user authorizes it.** A review request alone does not authorize edits to the user's checkout. Existing edit or publication authorization still applies. In a self-review, the author fixes defects within the task's scope. A reviewer briefed for one self-review round returns findings and edits nothing.
 
-**Use fresh eyes for self-review.** Brief a sub-agent on the requirement without defending the implementation. [review-passes.md](references/review-passes.md#hand-a-self-review-to-fresh-eyes) defines that brief.
+**Self-review in rounds, with fresh eyes each round.** The author runs the rounds per [self-review-loop.md](references/self-review-loop.md). Each round briefs a new sub-agent on the requirement without defending the implementation, per [review-passes.md](references/review-passes.md#hand-a-self-review-to-fresh-eyes). That reviewer runs one round.
 
 ## How to review
 
@@ -99,7 +99,7 @@ Target `abc1234`; supersedes the 3 inline suggestions. <apply steps, then the di
 
 **The findings follow the summary**, Blockers first, then Important, each written to the shape above. On a posted review they are line comments, so the summary names only the Blockers and counts the rest.
 
-**Cap Important at ten**, highest cost first. The verdict line counts what you list, then the drop: "10 Important, 6 further not listed." A review nobody finishes fixes nothing, and a silent cut reads as full coverage. When the Blockers alone run past ten, drop the Importants entirely. The verdict is rework, and a tail of should-fixes under that many must-fixes is noise.
+**Cap Important at ten**, highest cost first. The verdict line counts what you list, then the drop: "10 Important, 6 further not listed." A review nobody finishes fixes nothing, and a silent cut reads as full coverage. When the Blockers alone run past ten, drop the Importants entirely. The verdict is rework, and a tail of should-fixes under that many must-fixes is noise. A self-review round lists every Blocker and Important instead, because its author must fix or decline each one.
 
 ## Related guidance
 
@@ -109,6 +109,7 @@ Cross-reference these for the "why" behind what you enforce.
 | --- | --- |
 | A pass needs its checklist: docs, code, or tests | [evaluating-changes.md](references/evaluating-changes.md) |
 | Splitting the review into passes, or merging them | [review-passes.md](references/review-passes.md) |
+| Self-reviewing your own work before calling it done | [self-review-loop.md](references/self-review-loop.md) |
 | Filing a finding, or unsure an observation is one | [writing-findings.md](references/writing-findings.md) |
 | Running the gates, or flagging a repo convention | [repo-checks.md](references/repo-checks.md) |
 | The target is a PR, or the diff is too big to read evenly | [reviewing-a-pr.md](references/reviewing-a-pr.md), [large-diffs.md](references/large-diffs.md) |
