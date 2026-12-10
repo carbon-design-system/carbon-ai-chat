@@ -172,6 +172,19 @@ function DatePickerComponent(props: DatePickerComponentProps) {
         return;
       }
 
+      const relatedTarget = (event as FocusEvent).relatedTarget as Node | null;
+      if (
+        event.type === 'blur' &&
+        relatedTarget &&
+        (datePickerRef.current === relatedTarget ||
+          datePickerRef.current?.contains(relatedTarget) ||
+          datePickerRef.current?.renderRoot?.contains(relatedTarget) ||
+          styledElementsRef.current.container?.contains(relatedTarget) ||
+          styledElementsRef.current.calendar?.contains(relatedTarget))
+      ) {
+        return;
+      }
+
       const text = input.value;
       if (!text.trim() || isValidTypedDate(text, flatpickrFormat)) {
         lastRejectedTextRef.current = undefined;
