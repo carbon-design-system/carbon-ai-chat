@@ -21,6 +21,22 @@ import type { CDSAIChatTable } from './table.js';
 import { isDirectionRTL } from '../../../globals/utils/rtl-utils.js';
 
 /**
+ * Turns the table's locale into a tag `Intl.Collator` accepts. Carbon's table builds a collator from its locale as
+ * soon as the locale is set, and `Intl` throws a `RangeError` for anything that isn't a BCP 47 tag. Underscore forms
+ * such as `en_GB`, common in server-side locale settings, become `en-GB`. Anything still invalid falls back to `en`.
+ */
+function toCollatorLocale(locale: string | undefined): string {
+  if (!locale) {
+    return 'en';
+  }
+  try {
+    return Intl.getCanonicalLocales(locale.replace(/_/g, '-'))[0] ?? 'en';
+  } catch {
+    return 'en';
+  }
+}
+
+/**
  * Table view logic.
  */
 function tableTemplate(tableElement: CDSAIChatTable) {
@@ -100,7 +116,7 @@ function tableTemplate(tableElement: CDSAIChatTable) {
   // Enable sorting if filtering is enabled.
   return html`<cds-table
     size="md"
-    locale=${locale}
+    locale=${toCollatorLocale(locale)}
     is-sortable
     use-zebra-styles
     @cds-table-filtered=${handleFilterEvent}>

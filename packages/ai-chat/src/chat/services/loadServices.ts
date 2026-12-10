@@ -86,8 +86,8 @@ function createMessagePresentationAdapter(serviceManager: ServiceManager) {
       }
     },
     isHomeScreenOpen: () =>
-      serviceManager.store.getState().persistedToBrowserStorage
-        .homeScreenState.isHomeScreenOpen,
+      serviceManager.store.getState().persistedToBrowserStorage.homeScreenState
+        .isHomeScreenOpen,
     closeHomeScreen: () =>
       serviceManager.store.dispatch(actions.setHomeScreenIsOpen(false)),
     isResponsePanelOpen: () =>
