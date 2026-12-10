@@ -71,7 +71,7 @@ export const FOCUS_WAIT = { timeout: 5000 };
 
 /**
  * Mounts the chat open on `host`: `ChatContainer` for `react`, and a sized
- * `cds-aichat-custom-element` for `web-component`, with a backend that answers
+ * `cds-aichat` for `web-component`, with a backend that answers
  * each send at once unless `config.messaging` names one. It sets the document
  * direction first, then waits until the opening panel shows and, on the main
  * panel, until the chat's own open focus has landed in the input, so a test's
@@ -96,7 +96,7 @@ export async function openChat(
   const { instance } =
     host === 'react'
       ? await contractChat(merged)
-      : await contractElement('cds-aichat-custom-element', {
+      : await contractElement('cds-aichat', {
           properties: merged,
           // A page sizes this host with its own CSS, as a sidebar would.
           attributes: { style: 'display: block; width: 360px; height: 600px' },

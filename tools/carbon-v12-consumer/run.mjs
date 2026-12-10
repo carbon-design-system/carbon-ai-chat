@@ -217,6 +217,12 @@ for (const { name, prefix } of variants) {
           ? './generated-custom/ai-chat/'
           : '@carbon/ai-chat/dist/es/'
       )
+      .replaceAll(
+        '@carbon/ai-chat/TREE/',
+        name === 'custom'
+          ? './generated-custom/ai-chat/'
+          : '@carbon/ai-chat/es/'
+      )
       .replaceAll('PREFIX', prefix)
   );
 }
@@ -359,17 +365,21 @@ try {
       cases: isolationCases,
     });
     const hostCases = variants.flatMap((variant) =>
-      ['container', 'custom-element'].map((hostType) => ({
+      ['container', 'aichat', 'custom-element'].map((hostType) => ({
         ...variant,
         hostType,
         label:
           hostType === 'container'
             ? variant.name
-            : `${variant.name}-custom-element`,
+            : `${variant.name}-${hostType}`,
+        tag:
+          hostType === 'aichat'
+            ? `${variant.prefix}-aichat`
+            : `${variant.prefix}-aichat-${hostType}`,
       }))
     );
     const hostsByVariant = new Map(variants.map(({ name }) => [name, []]));
-    for (const { name, prefix, hostType, label } of hostCases) {
+    for (const { name, prefix, hostType, label, tag } of hostCases) {
       const context = await browser.newContext();
       const page = await context.newPage();
       page.setDefaultTimeout(30000);
@@ -397,7 +407,7 @@ try {
         const hosts = await page.evaluate(() => window.consumerState.hosts);
         assert.deepEqual(
           hosts.map((host) => host.tag),
-          [`${prefix}-aichat-${hostType}`],
+          [tag],
           'Each fresh context must collect only its selected host metadata.'
         );
         const canonicalHosts = hosts.map((host) => ({
@@ -498,13 +508,10 @@ try {
           ),
           'The packed chat host must render its shadow root.'
         );
-        if (hostType === 'custom-element') {
+        if (hostType !== 'container') {
           assert.ok(
-            tags.some(
-              (tag) =>
-                tag.tag === `${prefix}-aichat-custom-element` && tag.shadow
-            ),
-            'The packed outer custom-element host must render its shadow root.'
+            tags.some((entry) => entry.tag === tag && entry.shadow),
+            'The packed outer chat element must render its shadow root.'
           );
         }
         assert.ok(

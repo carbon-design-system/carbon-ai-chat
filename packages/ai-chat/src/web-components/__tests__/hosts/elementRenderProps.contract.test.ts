@@ -248,7 +248,7 @@ describe.each(ELEMENT_TAGS)('user_defined slots on %s', (tag) => {
       await deliver(instance, [SILENT]);
       await settle(element);
       expect(unnamedSlots(element)).toEqual([]);
-      if (tag === 'cds-aichat-custom-element') {
+      if (tag === 'cds-aichat') {
         expect(element.shadowRoot.querySelectorAll('slot')).toHaveLength(
           before
         );
@@ -282,7 +282,7 @@ describe.each(ELEMENT_TAGS)('user_defined slots on %s', (tag) => {
       await waitFor(() => expect(slotted).toHaveLength(1));
       await waitFor(() => expect(shownInMainPanel(slotted[0])).toBe(true));
       expect(unnamedSlots(element)).toEqual([]);
-      if (tag === 'cds-aichat-custom-element') {
+      if (tag === 'cds-aichat') {
         expect(
           element.shadowRoot.querySelectorAll(`slot[name="${slotted[0].slot}"]`)
         ).toHaveLength(1);

@@ -26,10 +26,11 @@ import {
 } from '../../../../aiChatEntry.js';
 import { loadAllLazyDeps } from '../../../../serverEntry.js';
 import { settleOpenRequests } from './backend.js';
-// The two element entries in package.json's `exports`. Importing them defines
-// `cds-aichat-container` and `cds-aichat-custom-element`.
+// The element entries in package.json's `exports`. Importing them defines
+// `cds-aichat-container`, `cds-aichat`, and its alias
+// `cds-aichat-custom-element`.
 import '../../../../web-components/cds-aichat-container/index.js';
-import '../../../../web-components/cds-aichat-custom-element/index.js';
+import '../../../../web-components/cds-aichat/index.js';
 
 /** What a contract mount gives a test. */
 export interface ContractMount {
@@ -234,15 +235,18 @@ export async function contractCustomElementChat(
   };
 }
 
-/** The two custom-element hosts. */
+/** The custom-element hosts, including the deprecated alias tag. */
 export type ContractElementTag =
-  'cds-aichat-container' | 'cds-aichat-custom-element';
+  'cds-aichat-container' | 'cds-aichat' | 'cds-aichat-custom-element';
 
 /** Both custom-element hosts, for `describe.each`. */
 export const ELEMENT_TAGS: ContractElementTag[] = [
   'cds-aichat-container',
-  'cds-aichat-custom-element',
+  'cds-aichat',
 ];
+
+/** The deprecated tag `cds-aichat` also registers. */
+export const ALIAS_TAG: ContractElementTag = 'cds-aichat-custom-element';
 
 /** What `contractElement` gives a test. */
 export interface ContractElementMount {

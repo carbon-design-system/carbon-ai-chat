@@ -384,4 +384,7 @@ export type {
 
 // Export type-only interfaces for web component attributes without importing the implementations
 export type { CdsAiChatContainerAttributes } from './web-components/cds-aichat-container/index.js';
-export type { CdsAiChatCustomElementAttributes } from './web-components/cds-aichat-custom-element/index.js';
+export type {
+  CdsAiChatAttributes,
+  CdsAiChatCustomElementAttributes,
+} from './web-components/cds-aichat/types.js';

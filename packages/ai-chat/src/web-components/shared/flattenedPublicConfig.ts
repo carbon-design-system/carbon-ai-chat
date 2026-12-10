@@ -9,7 +9,7 @@
 
 /**
  * Single source of truth for the {@link PublicConfig} fields that the
- * `cds-aichat-container` and `cds-aichat-custom-element` web components expose
+ * `cds-aichat-container` and `cds-aichat` web components expose
  * as flattened top-level attributes/properties.
  *
  * Both components build their Lit reactive properties and reconstruct a

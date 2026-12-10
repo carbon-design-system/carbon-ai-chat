@@ -68,6 +68,8 @@
     "**/web-components/cds-aichat-container/index.js",
     "**/web-components/cds-aichat-container/register.js",
     "**/web-components/cds-aichat-custom-element/index.js",
+    "**/web-components/cds-aichat/index.js",
+    "**/web-components/cds-aichat/register.js",
     "**/chat/components/header/chat-header.js",
     "**/chat/components/homeScreen/home-screen.js",
     "**/chat/components/input/ChatInput.js",

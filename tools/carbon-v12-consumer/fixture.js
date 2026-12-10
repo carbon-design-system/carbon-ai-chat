@@ -10,26 +10,37 @@ import Close16 from '@carbon/icons/es/close/16.js';
 
 window.consumerState = { ready: false, actions: 0, sent: [] };
 
+// The 1.x entries load through the dist alias; cds-aichat is new in 2.0.
+const entries = {
+  container: () =>
+    import('@carbon/ai-chat/dist/TREE/web-components/cds-aichat-container/index.js'),
+  aichat: () =>
+    import('@carbon/ai-chat/TREE/web-components/cds-aichat/index.js'),
+  'custom-element': () =>
+    import('@carbon/ai-chat/dist/TREE/web-components/cds-aichat-custom-element/index.js'),
+};
+
 async function mount() {
-  const customElement =
-    new URLSearchParams(window.location.search).get('host') ===
-    'custom-element';
-  const { default: constructor } = customElement
-    ? await import('@carbon/ai-chat/dist/TREE/web-components/cds-aichat-custom-element/index.js')
-    : await import('@carbon/ai-chat/dist/TREE/web-components/cds-aichat-container/index.js');
-  const host = customElement ? 'custom-element' : 'container';
-  const tag = `PREFIX-aichat-${host}`;
-  if (constructor.is !== tag) {
+  const host = new URLSearchParams(window.location.search).get('host');
+  const customElement = host !== 'container';
+  const { default: constructor } = await entries[host]();
+  const suffix = host === 'aichat' ? 'aichat' : `aichat-${host}`;
+  const tag = `PREFIX-${suffix}`;
+  // The deprecated alias tag registers a subclass of the default export.
+  const registered = customElements.get(tag);
+  if (registered?.is !== tag) {
     throw new Error(`Host static is must match its registered tag: ${tag}`);
   }
   const attributes = constructor.observedAttributes;
   window.consumerState.hosts = [
     {
       // The published manifest path; the generated build keeps the es layout.
-      module: `es/web-components/cds-aichat-${host}/index.js`,
+      module: `es/web-components/cds-${suffix}/index.js`,
       tag,
       attributes,
-      defaultExportRegistered: customElements.get(tag) === constructor,
+      defaultExportRegistered:
+        registered === constructor ||
+        registered.prototype instanceof constructor,
       properties: Array.from(constructor.elementProperties.entries())
         .filter(([, options]) => !options.state)
         .map(([name, options]) => ({

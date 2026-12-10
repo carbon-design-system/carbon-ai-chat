@@ -69,9 +69,7 @@ describe('native panel bodies', () => {
           ).join(''),
         },
       });
-      expect(
-        deep('cds-aichat-custom-element') ? 'web-component' : 'react'
-      ).toBe(framework);
+      expect(deep('cds-aichat') ? 'web-component' : 'react').toBe(framework);
       await waitFor(() =>
         expect(
           isVisible(getByTestId(PageObjectId.DISCLAIMER_PANEL, host.root))
