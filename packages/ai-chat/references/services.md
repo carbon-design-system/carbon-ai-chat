@@ -31,7 +31,7 @@ This supports lazy initialization, handles circular dependencies, and makes test
 
 - **Simple data adapter:** [`HistoryService`](../src/chat/services/HistoryService.ts) loads and transforms history data.
 - **Lifecycle watcher:** [`ThemeWatcherService`](../src/chat/services/ThemeWatcherService.ts) watches browser theme changes and exposes start/stop methods.
-- **Orchestration engine:** [`MessageCoordinator`](../src/chat/services/messaging/MessageCoordinator.ts) owns the send queue and its workflow. [`MessageService`](../src/chat/services/messaging/MessageService.ts) keeps request controllers, stream tracking, and cancellation.
+- **Orchestration engine:** [`MessageCoordinator`](../src/chat/services/messaging/MessageCoordinator.ts) owns the send queue, its send and termination workflows, and the inbound/outbound coordinators.
 
 ## When to create a service
 
