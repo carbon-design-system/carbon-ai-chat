@@ -8,6 +8,7 @@
  */
 
 import { createMessagePresentationAdapter } from '../../../src/chat/services/loadServices';
+import { ChatInstanceService } from '../../../src/chat/services/ChatInstanceService';
 import type { ServiceManager } from '../../../src/chat/services/ServiceManager';
 import actions from '../../../src/chat/store/actions';
 import { makeConfigStore } from '../../test_helpers';
@@ -61,6 +62,25 @@ it('reads the store on each call to close an open home screen and response panel
   store.dispatch(actions.setHomeScreenIsOpen(true));
   adapter.closeHomeScreen();
   expect(homeOpen()).toBe(false);
+});
+
+it('opens the home screen and the history response panel in the store', () => {
+  const manager = managerWithStore();
+  manager.actions = new ChatInstanceService(manager);
+  manager.store.dispatch(actions.setHomeScreenIsOpen(false));
+  manager.store.dispatch(actions.setResponsePanelIsOpen(false));
+  const adapter = createMessagePresentationAdapter(manager);
+  const local = { ui_state: { id: 'local' } } as any;
+  adapter.openHomeScreen();
+  adapter.openHistoryResponsePanel(local);
+  const { responsePanelState } = manager.store.getState();
+  expect(
+    manager.store.getState().persistedToBrowserStorage.homeScreenState
+      .isHomeScreenOpen
+  ).toBe(true);
+  expect(responsePanelState.isOpen).toBe(true);
+  expect(responsePanelState.localMessageItem).toBe(local);
+  expect(responsePanelState.isMessageForInput).toBe(true);
 });
 
 it('announces the sending string to the current announcer and tolerates its removal', () => {
