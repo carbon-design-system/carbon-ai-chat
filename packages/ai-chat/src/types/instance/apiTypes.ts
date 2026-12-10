@@ -257,12 +257,7 @@ export interface DefaultCustomPanelConfigOptions {
   backButtonPosition?: 'start' | 'end';
 
   /**
-   * Shows the AI gradient background on your panel. Can be used with in concert with showFrame.
-   */
-  aiEnabled?: boolean;
-
-  /**
-   * Show a frame with the chat shell background instead of the gradient background for your panel content.
+   * Shows a frame with the chat shell background around the panel content.
    */
   showFrame?: boolean;
 

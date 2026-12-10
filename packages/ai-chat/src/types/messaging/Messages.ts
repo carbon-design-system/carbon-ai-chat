@@ -1811,14 +1811,7 @@ interface MessageItemPanelInfo extends WithBodyAndFooter {
   show_animations?: boolean;
 
   /**
-   * Shows the AI gradient background on your panel. Can be used with in concert with showFrame.
-   *
-   * Defaults to {@link PublicConfig.aiEnabled} value.
-   */
-  ai_enabled?: boolean;
-
-  /**
-   * Show a frame with the chat shell background instead of the gradient background for your panel content.
+   * Shows a frame with the chat shell background around the panel content.
    *
    * Defaults to true.
    */

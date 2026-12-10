@@ -117,7 +117,6 @@ function deriveCustomPanelComposition(
     headerConfigOverride,
     fullWidth: Boolean('fullWidth' in options && options.fullWidth),
     showFrame: Boolean('showFrame' in options && options.showFrame),
-    aiEnabled: Boolean('aiEnabled' in options && options.aiEnabled),
     showChatHeader: Boolean(
       !isLegacy && 'showChatHeader' in options && options.showChatHeader
     ),
@@ -140,18 +139,15 @@ function deriveCustomPanelComposition(
 }
 
 function deriveResponsePanelComposition(
-  state: PanelViewInputs['responsePanelState'],
-  aiEnabled: boolean
+  state: PanelViewInputs['responsePanelState']
 ) {
   const item = state.localMessageItem?.item as ButtonItem | undefined;
   const showFrame = item?.panel.show_frame;
-  const useAiEnabled = item?.panel.ai_enabled;
   const showChatHeader = item?.panel.show_header;
   return {
     title: item?.panel.title,
     fullWidth: Boolean(item?.panel.full_width),
     showFrame: showFrame === undefined ? true : showFrame,
-    aiEnabled: useAiEnabled === undefined ? aiEnabled : useAiEnabled,
     showChatHeader: showChatHeader === undefined ? true : showChatHeader,
     showPanelHeader: showChatHeader !== false,
   };

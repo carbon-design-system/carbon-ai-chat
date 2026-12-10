@@ -518,7 +518,6 @@ interface MessageItem (src/types/instance/ChatSDKState.ts)
   status: "streaming" | "error" | "complete"
 
 interface MessageItemPanelInfo (src/types/messaging/Messages.ts)
-  ai_enabled?: boolean
   body?: Array<GenericItem<Record<string, unknown>>>
   footer?: Array<ButtonItem<Record<string, unknown>>>
   full_width?: boolean

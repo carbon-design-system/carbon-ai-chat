@@ -106,7 +106,6 @@ interface FrameOptions {
   fullWidth?: boolean;
   showFrame?: boolean;
   showChatHeader?: boolean;
-  aiEnabled?: boolean;
   bodyNoPadding?: boolean;
   noScroll?: boolean;
   animationOnOpen?: string;
@@ -127,7 +126,6 @@ class NativePanels extends NativeChatView {
   @property({ attribute: false }) onTargetsReady?: () => void;
 
   private language: PanelLanguage;
-  private aiEnabled = false;
   private disclaimer?: AppState['config']['public']['disclaimer'];
   private historyIsOn = false;
   private buttonSize = 'lg';
@@ -184,12 +182,6 @@ class NativePanels extends NativeChatView {
         this.language = language;
       },
       shallowEqual
-    );
-    this.selectStore(
-      (state) => Boolean(state.config.public.aiEnabled),
-      (value) => {
-        this.aiEnabled = value;
-      }
     );
     this.selectStore(
       (state) => state.config.public.disclaimer,
@@ -277,8 +269,7 @@ class NativePanels extends NativeChatView {
       this.inputs.customPanelState.options
     );
     const response = deriveResponsePanelComposition(
-      this.inputs.responsePanelState,
-      this.aiEnabled
+      this.inputs.responsePanelState
     );
     const content: [PanelName, PanelTargetName[]][] = [
       ['error', ['error-body']],
@@ -423,7 +414,6 @@ class NativePanels extends NativeChatView {
       .fullWidth=${Boolean(options.fullWidth)}
       .showFrame=${Boolean(options.showFrame)}
       .showChatHeader=${Boolean(options.showChatHeader)}
-      .aiEnabled=${Boolean(options.aiEnabled)}
       .bodyNoPadding=${Boolean(options.bodyNoPadding)}
       .noScroll=${Boolean(options.noScroll)}
       .animationOnOpen=${options.animationOnOpen}
@@ -531,8 +521,7 @@ class NativePanels extends NativeChatView {
 
   private renderResponse() {
     const response = deriveResponsePanelComposition(
-      this.inputs.responsePanelState,
-      this.aiEnabled
+      this.inputs.responsePanelState
     );
     const hasContent =
       this.inputs.responsePanelState.localMessageItem &&
@@ -577,7 +566,6 @@ class NativePanels extends NativeChatView {
           : this.language.aria_viewSourcePanel),
       showFrame: true,
       showChatHeader: true,
-      aiEnabled: this.aiEnabled,
       animationOnOpen: 'slide-in-from-bottom',
       animationOnClose: 'slide-out-to-bottom',
       content: html`<div slot="header">
@@ -611,7 +599,6 @@ class NativePanels extends NativeChatView {
             name: 'error',
             open: Boolean(this.inputs.catastrophicErrorPanelState?.isOpen),
             label: this.language.aria_catastrophicErrorPanel,
-            aiEnabled: this.aiEnabled,
             showChatHeader: true,
             content: this.target('error-body'),
           }),
@@ -623,7 +610,6 @@ class NativePanels extends NativeChatView {
             name: 'hydration',
             open: this.inputs.shouldShowHydrationPanel,
             label: this.language.aria_hydrationPanel,
-            aiEnabled: this.aiEnabled,
             showChatHeader: true,
             animationOnOpen: 'fade-in',
             animationOnClose: 'fade-out',
@@ -645,7 +631,6 @@ class NativePanels extends NativeChatView {
                   name: 'disclaimer',
                   open: this.inputs.showDisclaimer,
                   label: this.language.aria_disclaimerPanel,
-                  aiEnabled: this.aiEnabled,
                   showChatHeader: true,
                   fullWidth: true,
                   animationOnOpen: 'fade-in',
@@ -686,7 +671,6 @@ class NativePanels extends NativeChatView {
                   fullWidth: true,
                   bodyNoPadding: true,
                   noScroll: true,
-                  aiEnabled: this.aiEnabled,
                   animationOnOpen: 'slide-in-from-start',
                   animationOnClose: 'slide-out-to-start',
                   content: this.target('history-body'),
