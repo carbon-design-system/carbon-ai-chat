@@ -377,6 +377,8 @@ function DatePickerComponent(props: DatePickerComponentProps) {
               // The field was cleared, so there is no date to confirm.
               valueForAssistantRef.current = undefined;
               setUserDisplayValue(undefined);
+              lastRejectedTextRef.current = undefined;
+              setIsInvalid(false);
             }
           }}>
           <DatePickerInput
