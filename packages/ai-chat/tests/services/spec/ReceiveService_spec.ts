@@ -8,11 +8,11 @@
  */
 
 import { makeConfigStore } from '../../test_helpers';
-import { ChunkProcessingService } from '../../../src/chat/services/ChunkProcessingService';
-import { ConversationLifecycleService } from '../../../src/chat/services/ConversationLifecycleService';
+import { ChunkProcessingService } from '../../../src/chat/services/messaging/inbound/ChunkProcessingService';
+import { MessageCoordinator } from '../../../src/chat/services/messaging/MessageCoordinator';
 import { HydrationService } from '../../../src/chat/services/HydrationService';
-import { MessageUpsertCoordinator } from '../../../src/chat/services/MessageUpsertCoordinator';
-import { ReceiveService } from '../../../src/chat/services/ReceiveService';
+import { MessageUpsertCoordinator } from '../../../src/chat/services/messaging/inbound/MessageUpsertCoordinator';
+import { ReceiveService } from '../../../src/chat/services/messaging/inbound/ReceiveService';
 import { ServiceManager } from '../../../src/chat/services/ServiceManager';
 import { resolvablePromise } from '../../../src/chat/utils/resolvablePromise';
 import { PublicConfig } from '../../../src/types/config/PublicConfig';
@@ -48,7 +48,8 @@ function createHarness(config: PublicConfig = {}) {
       handleConnectToHumanAgent,
     },
     streamAnnouncerService: { clearAll: jest.fn() },
-    messageService: {
+    inputActionsService: { cancelPendingUploads: jest.fn() },
+    messageCoordinator: {
       isRequestFromPreviousConversation: jest.fn().mockReturnValue(false),
       inboundStreaming: { streamingMessageID: null },
       messageLoadingManager: { end: jest.fn() },
@@ -61,9 +62,15 @@ function createHarness(config: PublicConfig = {}) {
     },
   } as unknown as ServiceManager;
   manager.chunkProcessingService = new ChunkProcessingService(manager);
-  manager.conversationLifecycleService = new ConversationLifecycleService(
-    manager
-  );
+  const messageMethods = manager.messageCoordinator;
+  manager.messageCoordinator = new MessageCoordinator(manager);
+  for (const [name, value] of Object.entries(messageMethods)) {
+    Object.defineProperty(manager.messageCoordinator, name, {
+      value,
+      writable: true,
+      configurable: true,
+    });
+  }
   manager.hydrationService = new HydrationService(manager);
   manager.messageUpsertCoordinator = new MessageUpsertCoordinator(manager);
   const service = new ReceiveService(manager);
@@ -148,10 +155,8 @@ describe('ReceiveService', () => {
     const callbackStarted = resolvablePromise<void>();
     const finishCallback = resolvablePromise<void>();
     const coordinator = manager.messageUpsertCoordinator;
-    const pendingWrites = (coordinator as any).pendingWrites as Map<
-      string,
-      unknown
-    >;
+    const pendingWrites = manager.messageCoordinator.incomingWriteLifetime.state
+      .pendingWrites as Map<string, unknown>;
     fire.mockImplementation(async (event) => {
       if (event.type === BusEventType.RECEIVE) {
         callbackStarted.doResolve();
@@ -196,7 +201,7 @@ describe('ReceiveService', () => {
 
   it('keeps overlapping reveals alive until both writes finish', async () => {
     const { service, manager, slotEventService, localItems } = createHarness();
-    const pendingWrites = (manager.messageUpsertCoordinator as any)
+    const pendingWrites = manager.messageCoordinator.incomingWriteLifetime.state
       .pendingWrites as Map<string, unknown>;
     await service.receive(
       response([
@@ -233,7 +238,7 @@ describe('ReceiveService', () => {
 
   it('releases the write after a rejected receive callback and its remaining reveal settle', async () => {
     const { service, manager, fire, localItems } = createHarness();
-    const pendingWrites = (manager.messageUpsertCoordinator as any)
+    const pendingWrites = manager.messageCoordinator.incomingWriteLifetime.state
       .pendingWrites as Map<string, unknown>;
     const failure = new Error('Receive failed');
     fire.mockImplementation(async (event) => {
@@ -442,7 +447,7 @@ describe('ReceiveService', () => {
   it('drops a message when pre:receive assigns a request from a previous conversation', async () => {
     const { service, manager, store, fire, eventTypes } = createHarness();
     jest
-      .spyOn(manager.messageService, 'isRequestFromPreviousConversation')
+      .spyOn(manager.messageCoordinator, 'isRequestFromPreviousConversation')
       .mockImplementation((requestID) => requestID === 'old-request');
     fire.mockImplementation(async (event): Promise<void> => {
       if (event.type === BusEventType.PRE_RECEIVE) {
@@ -492,9 +497,10 @@ describe('ReceiveService', () => {
       expect(received).toBe(true);
       expect(eventTypes()).toContain(BusEventType.RECEIVE);
       expect(localItems()).toEqual([]);
-      expect((manager.messageUpsertCoordinator as any).pendingWrites.size).toBe(
-        1
-      );
+      expect(
+        manager.messageCoordinator.incomingWriteLifetime.state.pendingWrites
+          .size
+      ).toBe(1);
     } finally {
       pendingSlot.doResolve();
       await receiving;
@@ -502,9 +508,9 @@ describe('ReceiveService', () => {
     }
 
     expect(localItems()).toHaveLength(1);
-    expect((manager.messageUpsertCoordinator as any).pendingWrites.size).toBe(
-      0
-    );
+    expect(
+      manager.messageCoordinator.incomingWriteLifetime.state.pendingWrites.size
+    ).toBe(0);
   });
 
   it.each([
@@ -519,8 +525,8 @@ describe('ReceiveService', () => {
     await jest.advanceTimersByTimeAsync(0);
 
     expect(eventTypes()).toContain(BusEventType.RECEIVE);
-    expect((manager.messageUpsertCoordinator as any).pendingWrites.size).toBe(
-      0
-    );
+    expect(
+      manager.messageCoordinator.incomingWriteLifetime.state.pendingWrites.size
+    ).toBe(0);
   });
 });

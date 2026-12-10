@@ -186,9 +186,11 @@ describe('ChatInstance.messaging.addMessageChunk', () => {
     );
 
     expect(
-      serviceManager.messageService.inboundStreaming.streamingMessageID
+      serviceManager.messageCoordinator.inboundStreaming.streamingMessageID
     ).toBeNull();
-    expect(serviceManager.messageService.isAnyMessageStreaming()).toBe(false);
+    expect(serviceManager.messageCoordinator.isAnyMessageStreaming()).toBe(
+      false
+    );
     expect(
       store.getState().assistantInputState.stopStreamingButtonState.isVisible
     ).toBe(false);
@@ -298,7 +300,9 @@ describe('ChatInstance.messaging.addMessageChunk', () => {
     let third: Promise<void>;
 
     try {
-      await expect(instance.send('first')).rejects.toEqual(new Error('{}'));
+      await expect(instance.send('first')).rejects.toEqual(
+        new Error('first send failed')
+      );
       second = instance.send('second').then(secondSettled);
       await secondStarted;
       third = instance.send('third');
@@ -395,7 +399,9 @@ describe('ChatInstance.messaging.addMessageChunk', () => {
       .spyOn(console, 'error')
       .mockImplementation(() => undefined);
     const first = instance.send('first');
-    const firstFailure = expect(first).rejects.toEqual(new Error('{}'));
+    const firstFailure = expect(first).rejects.toEqual(
+      new Error('first transport failed')
+    );
     let second: Promise<void>;
 
     try {
@@ -407,7 +413,7 @@ describe('ChatInstance.messaging.addMessageChunk', () => {
       await firstFailure;
 
       expect(
-        serviceManager.messageService.inboundStreaming.streamingMessageID
+        serviceManager.messageCoordinator.inboundStreaming.streamingMessageID
       ).toBe('second-response');
       const secondItem = Object.values(
         store.getState().allMessageItemsByID
@@ -624,12 +630,12 @@ describe('ChatInstance.messaging.addMessageChunk', () => {
       expect(items[otherItem.ui_state.id]).toBe(otherItem);
       expect(otherItem.ui_state.streamingState.isDone).toBe(false);
       expect(
-        serviceManager.messageService.inboundStreaming.getStreamingMeta(
+        serviceManager.messageCoordinator.inboundStreaming.getStreamingMeta(
           'failed-response'
         )
       ).toBeUndefined();
       expect(
-        serviceManager.messageService.inboundStreaming.streamingMessageID
+        serviceManager.messageCoordinator.inboundStreaming.streamingMessageID
       ).toBeNull();
       expect(onError).toHaveBeenCalledTimes(mode === 'send' ? 1 : 0);
     }
@@ -724,7 +730,9 @@ describe('ChatInstance.messaging.addMessageChunk', () => {
     await expect(instance.send('first')).rejects.toThrow(failure.message);
     expect(onError).toHaveBeenCalledTimes(1);
 
-    await expect(instance.send('second')).rejects.toEqual(new Error('{}'));
+    await expect(instance.send('second')).rejects.toEqual(
+      new Error(failure.message)
+    );
     expect(onError).toHaveBeenCalledTimes(2);
     expect(onError).toHaveBeenCalledWith(
       expect.objectContaining({ errorType: OnErrorType.MESSAGE_COMMUNICATION })
@@ -1716,7 +1724,7 @@ describe('ChatInstance.messaging.addMessageChunk', () => {
 
     await (
       instance as any
-    ).serviceManager.messageService.cancelCurrentMessageRequest();
+    ).serviceManager.messageCoordinator.cancelCurrentMessageRequest();
     await sendPromise.catch(() => {});
 
     const after = store.getState().allMessageItemsByID[localItemID];
@@ -2105,7 +2113,7 @@ describe('ChatInstance.messaging.addMessageChunk', () => {
       // Simulate stop button click by canceling current message
       (
         instance as any
-      ).serviceManager.messageService.cancelCurrentMessageRequest();
+      ).serviceManager.messageCoordinator.cancelCurrentMessageRequest();
 
       // Wait for message to complete/cancel
       await sendPromise.catch(() => {});
@@ -2530,7 +2538,7 @@ describe('ChatInstance.messaging.addMessageChunk', () => {
         );
         await (
           instance as any
-        ).serviceManager.messageService.cancelCurrentMessageRequest();
+        ).serviceManager.messageCoordinator.cancelCurrentMessageRequest();
         await sendPromise.catch(() => {});
         await new Promise((resolve) => setTimeout(resolve, 50));
 

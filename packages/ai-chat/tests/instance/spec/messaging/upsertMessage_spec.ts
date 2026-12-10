@@ -101,7 +101,9 @@ describe('ChatInstance.messaging.upsertMessage', () => {
         sent = instance.send('Start streaming').then(sendSettled, sendSettled);
         await streamingReady;
       });
-      expect(serviceManager.messageService.isAnyMessageStreaming()).toBe(true);
+      expect(serviceManager.messageCoordinator.isAnyMessageStreaming()).toBe(
+        true
+      );
 
       await act(async () => {
         await jest.advanceTimersByTimeAsync(150001);
@@ -109,7 +111,9 @@ describe('ChatInstance.messaging.upsertMessage', () => {
 
       expect(sendSettled).not.toHaveBeenCalled();
       expect(onError).not.toHaveBeenCalled();
-      expect(serviceManager.messageService.isAnyMessageStreaming()).toBe(true);
+      expect(serviceManager.messageCoordinator.isAnyMessageStreaming()).toBe(
+        true
+      );
     } finally {
       await act(async () => {
         finishResponse.doResolve();
@@ -220,7 +224,7 @@ describe('ChatInstance.messaging.upsertMessage', () => {
           skipHydration: true,
         });
       } else {
-        await serviceManager.messageService.cancelCurrentMessageRequest();
+        await serviceManager.messageCoordinator.cancelCurrentMessageRequest();
       }
       expect(signal.aborted).toBe(true);
       expect(signal.reason).toBe(reason);
@@ -288,7 +292,7 @@ describe('ChatInstance.messaging.upsertMessage', () => {
         MessageState.STREAMING,
         () => cancellableResponse('unsolicited')
       );
-      await serviceManager.messageService.cancelCurrentMessageRequest();
+      await serviceManager.messageCoordinator.cancelCurrentMessageRequest();
       expect(
         serviceManager.messageUpsertCoordinator.hasStreamingMessages()
       ).toBe(false);
@@ -337,8 +341,8 @@ describe('ChatInstance.messaging.upsertMessage', () => {
         const sendB = instance.send('B');
         await waitFor(() =>
           expect(
-            (serviceManager.messageService as any).queue.waiting
-          ).toHaveLength(1)
+            serviceManager.messageCoordinator.getWaitingRequestCount()
+          ).toBe(1)
         );
         const signal = customSend.mock.calls[0][1].signal;
         await instance.messaging.upsertMessage(
@@ -347,7 +351,7 @@ describe('ChatInstance.messaging.upsertMessage', () => {
           () => cancellableResponse('unsolicited')
         );
         expect(
-          serviceManager.messageService.inboundStreaming.streamingMessageID
+          serviceManager.messageCoordinator.inboundStreaming.streamingMessageID
         ).toBeNull();
         await instance.messaging.upsertMessage(
           'unsolicited',
@@ -679,7 +683,9 @@ describe('ChatInstance.messaging.upsertMessage', () => {
         .mockImplementation(() => undefined);
 
       try {
-        await expect(instance.send('start')).rejects.toEqual(new Error('{}'));
+        await expect(instance.send('start')).rejects.toEqual(
+          new Error('upsert send failed')
+        );
 
         expect(onError).toHaveBeenCalledTimes(1);
         expect(
@@ -708,12 +714,14 @@ describe('ChatInstance.messaging.upsertMessage', () => {
       async ({ explicitOwner, senderSettled }) => {
         const streamingReady = resolvablePromise<void>();
         const finishResponse = resolvablePromise<void>();
+        let requestID: string;
         const { instance, store, serviceManager } =
           await renderChatAndGetInstanceWithStore({
             ...createBaseConfig(),
             messaging: {
               skipWelcome: true,
               customSendMessage: async (request, _options, chat) => {
+                requestID = request.id;
                 const response = cancellableResponse('stopped-upsert');
                 if (explicitOwner) {
                   response.request_id = request.id;
@@ -740,8 +748,11 @@ describe('ChatInstance.messaging.upsertMessage', () => {
             store.getState().assistantInputState.stopStreamingButtonState
               .isVisible
           ).toBe(true);
-          await serviceManager.messageService.cancelCurrentMessageRequest();
+          await serviceManager.messageCoordinator.cancelCurrentMessageRequest();
           await sent;
+          expect(
+            instance.getState().messages.map((message) => message.id)
+          ).toEqual([requestID, 'stopped-upsert']);
           await instance.messaging.upsertMessage(
             'stopped-upsert',
             MessageState.STREAMING,
@@ -770,10 +781,124 @@ describe('ChatInstance.messaging.upsertMessage', () => {
           expect(item.ui_state.streamingState.isDone).toBe(true);
           expect(instance.state.get().status).toBe('ready');
           expect(
+            instance.getState().messages.map((message) => message.id)
+          ).toEqual([requestID, 'stopped-upsert']);
+          expect(
             store.getState().allMessagesByID['stopped-upsert']
           ).toMatchObject({
             output: { generic: [{ text: 'Late content' }] },
           });
+        } finally {
+          finishResponse.doResolve();
+          await sent;
+        }
+      }
+    );
+
+    it.each([MessageState.COMPLETE, MessageState.ERROR])(
+      'keeps the cancellation notice after an owned response reaches %s while its sender waits',
+      async (terminal) => {
+        const sendReady = resolvablePromise<void>();
+        const finishResponse = resolvablePromise<void>();
+        let requestID: string;
+        const { instance, serviceManager } =
+          await renderChatAndGetInstanceWithStore({
+            ...createBaseConfig(),
+            messaging: {
+              skipWelcome: true,
+              showStopButtonImmediately: true,
+              customSendMessage: async (request) => {
+                requestID = request.id;
+                sendReady.doResolve();
+                await finishResponse;
+              },
+            },
+          });
+        const sent = instance.send('start');
+
+        try {
+          await sendReady;
+          const response = {
+            ...cancellableResponse('finished-upsert'),
+            request_id: requestID,
+          };
+          await instance.messaging.upsertMessage(
+            response.id,
+            MessageState.STREAMING,
+            () => response
+          );
+          await instance.messaging.upsertMessage(
+            response.id,
+            terminal,
+            () => response
+          );
+          await serviceManager.messageCoordinator.cancelCurrentMessageRequest();
+          await sent;
+
+          const messages = instance.getState().messages;
+          expect(messages.map((message) => message.id).slice(0, 2)).toEqual([
+            requestID,
+            response.id,
+          ]);
+          expect(messages).toHaveLength(3);
+          expect(
+            (messages[2] as MessageResponse).output.generic[0]
+          ).toMatchObject({
+            response_type: MessageResponseTypes.SYSTEM,
+            title: 'Request cancelled',
+          });
+        } finally {
+          finishResponse.doResolve();
+          await sent;
+        }
+      }
+    );
+
+    it.each([false, true])(
+      'keeps the cancellation notice before its response starts (unrelated stream: %s)',
+      async (unrelatedStream) => {
+        const sendReady = resolvablePromise<void>();
+        const finishResponse = resolvablePromise<void>();
+        let requestID: string;
+        const { instance, serviceManager } =
+          await renderChatAndGetInstanceWithStore({
+            ...createBaseConfig(),
+            messaging: {
+              skipWelcome: true,
+              showStopButtonImmediately: true,
+              customSendMessage: async (request) => {
+                requestID = request.id;
+                sendReady.doResolve();
+                await finishResponse;
+              },
+            },
+          });
+        if (unrelatedStream) {
+          await instance.messaging.upsertMessage(
+            'unrelated',
+            MessageState.STREAMING,
+            () => cancellableResponse('unrelated')
+          );
+        }
+        const sent = instance.send('start');
+
+        try {
+          await sendReady;
+          await serviceManager.messageCoordinator.cancelCurrentMessageRequest();
+          await sent;
+
+          const responses = instance
+            .getState()
+            .messages.filter(
+              (message) =>
+                message.id !== requestID && message.id !== 'unrelated'
+            ) as MessageResponse[];
+          expect(responses).toHaveLength(1);
+          expect(responses[0].output.generic[0]).toMatchObject({
+            response_type: MessageResponseTypes.SYSTEM,
+            title: 'Request cancelled',
+          });
+          expect(instance.getState().status).toBe('ready');
         } finally {
           finishResponse.doResolve();
           await sent;
@@ -793,7 +918,7 @@ describe('ChatInstance.messaging.upsertMessage', () => {
       const { instance, store, serviceManager } =
         await renderChatAndGetInstanceWithStore(config);
       await instance.send('start');
-      await serviceManager.messageService.cancelCurrentMessageRequest();
+      await serviceManager.messageCoordinator.cancelCurrentMessageRequest();
       expect(
         serviceManager.messageUpsertCoordinator.hasStreamingMessages()
       ).toBe(false);
@@ -1921,7 +2046,7 @@ describe('ChatInstance.messaging.upsertMessage', () => {
 
         await (
           instance as any
-        ).serviceManager.messageService.cancelCurrentMessageRequest();
+        ).serviceManager.messageCoordinator.cancelCurrentMessageRequest();
 
         const [after] = itemsFor(store, 'cancel-1');
         expect(after.ui_state.streamingState?.isDone).toBe(true);
@@ -1946,7 +2071,7 @@ describe('ChatInstance.messaging.upsertMessage', () => {
 
         await (
           instance as any
-        ).serviceManager.messageService.cancelCurrentMessageRequest();
+        ).serviceManager.messageCoordinator.cancelCurrentMessageRequest();
 
         for (const id of ['cancel-a', 'cancel-b']) {
           const [item] = itemsFor(store, id);
@@ -1969,7 +2094,7 @@ describe('ChatInstance.messaging.upsertMessage', () => {
           );
 
         await update('before');
-        await serviceManager.messageService.cancelCurrentMessageRequest();
+        await serviceManager.messageCoordinator.cancelCurrentMessageRequest();
         expect(instance.state.get().status).toBe('ready');
         expect(isVisible(store)).toBe(false);
 
@@ -3516,7 +3641,7 @@ describe('ChatInstance.messaging.upsertMessage', () => {
 
         await (
           instance as any
-        ).serviceManager.messageService.cancelCurrentMessageRequest();
+        ).serviceManager.messageCoordinator.cancelCurrentMessageRequest();
         await write;
 
         expect(visibleTexts(store, id)).toEqual(['First', 'Second']);

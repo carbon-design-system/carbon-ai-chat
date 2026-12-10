@@ -133,14 +133,14 @@ class ChatInstanceService {
     }
   }
 
-  /** @see SendService.send */
+  /** @see MessageCoordinator.send */
   async send(
     message: MessageRequest | string,
     source: MessageSendSource,
     options: SendOptions = {},
     ignoreHydration = false
   ) {
-    return this.serviceManager.sendService.send(
+    return this.serviceManager.messageCoordinator.send(
       message,
       source,
       options,
@@ -219,7 +219,7 @@ class ChatInstanceService {
     localItemsByID?: Record<string, LocalMessageItem>,
     isCurrent?: () => boolean
   ) {
-    return this.serviceManager.slotEventService.handleUserDefinedResponseItems(
+    return this.serviceManager.messageCoordinator.handleUserDefinedResponseItems(
       localMessage,
       originalMessage,
       messageState,
@@ -322,10 +322,7 @@ class ChatInstanceService {
   }
 
   conversationErrorOccurred(error: OnErrorData, generation?: number) {
-    const failure = this.serviceManager.conversationLifecycleService.fail(
-      {},
-      generation
-    );
+    const failure = this.serviceManager.messageCoordinator.fail({}, generation);
     if (failure) {
       this.errorOccurred(error);
     }

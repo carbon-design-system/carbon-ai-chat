@@ -21,6 +21,7 @@
   - [Continuous integration and deployment](#continuous-integration-and-deployment)
   - [Publishing](#publishing)
   - [Automated dependency updates](#automated-dependency-updates)
+  - [Security rotation](#security-rotation)
 
 <!-- prettier-ignore-end -->
 
@@ -60,7 +61,7 @@ Here are some of the top-level tasks in the root of the project that you might w
 | `npm run aiChat:build` | Builds `@carbon/ai-chat-components`, `@carbon/ai-chat`, and the demo in sequence |
 | `npm run aiChat:start` | Builds both packages, then starts watch mode for both + the demo dev server (see [Development workflow](#development-workflow)) |
 | `npm run build` | Uses `lerna` to run the `build` script in every package in the monorepo |
-| `npm run test` | Runs the test suite across all packages via lerna |
+| `npm run test` | Runs the `@carbon/ai-chat` and `@carbon/ai-chat-components` suites and the root tool tests at the same time. It skips the demo and the examples, which `npm run test:all` adds. |
 | `npm run clean` | Resets the state of the project by removing all `node_modules` and running the `clean` script in each package |
 | `npm run ci-check` | Runs a series of checks (format, license, and linting on all files in the repository) |
 | `npm run format`, `npm run format:write`, `npm run format:staged` | Format files using Prettier, check if files have been formatted |
@@ -355,3 +356,7 @@ Publishing of packages (both to NPM and CDN artifacts) are done within GitHub Ac
 ### Automated dependency updates
 
 Both Dependabot and Renovate are configured and used to automatically check for updates in the project dependencies and detect security vulnerabilities. PRs with the dependency updates are automatically opened against `main`. Ensure there are no introduced issues with the dependency update before merging in.
+
+### Security rotation
+
+One maintainer a month owns the CVE records assigned to this repo in the ServiceNow portal. See [security-rotation.md](security-rotation.md) for the rotation and the steps to close out a CVE.

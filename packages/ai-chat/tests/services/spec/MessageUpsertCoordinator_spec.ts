@@ -8,8 +8,8 @@
  */
 
 import { resolvablePromise } from '../../../src/chat/utils/resolvablePromise';
-import { MessageUpsertCoordinator } from '../../../src/chat/services/MessageUpsertCoordinator';
-import { ConversationLifecycleService } from '../../../src/chat/services/ConversationLifecycleService';
+import { MessageUpsertCoordinator } from '../../../src/chat/services/messaging/inbound/MessageUpsertCoordinator';
+import { MessageCoordinator } from '../../../src/chat/services/messaging/MessageCoordinator';
 import { ServiceManager } from '../../../src/chat/services/ServiceManager';
 import { MessageState } from '../../../src/types/config/MessagingConfig';
 import { BusEventType } from '../../../src/types/events/eventBusTypes';
@@ -63,6 +63,7 @@ function makeStubManager(initialMessages: Record<string, unknown> = {}) {
   const manager = {
     restartCount: 0,
     store: {
+      subscribe: jest.fn(() => jest.fn()),
       getState: () => state,
       dispatch,
     },
@@ -73,7 +74,7 @@ function makeStubManager(initialMessages: Record<string, unknown> = {}) {
       retainAgentItemPositions: jest.fn(),
       handleConnectToHumanAgent: jest.fn().mockResolvedValue(undefined),
     },
-    messageService: {
+    messageCoordinator: {
       finalizeStreamingMessage,
       getCurrentMessageController: jest.fn(),
       isRequestFromPreviousConversation: jest.fn().mockReturnValue(false),
@@ -84,9 +85,15 @@ function makeStubManager(initialMessages: Record<string, unknown> = {}) {
       clearAllStreamingCancellation: jest.fn(),
     },
   } as unknown as ServiceManager;
-  manager.conversationLifecycleService = new ConversationLifecycleService(
-    manager
-  );
+  const messageMethods = manager.messageCoordinator;
+  manager.messageCoordinator = new MessageCoordinator(manager);
+  for (const [name, value] of Object.entries(messageMethods)) {
+    Object.defineProperty(manager.messageCoordinator, name, {
+      value,
+      writable: true,
+      configurable: true,
+    });
+  }
   return {
     manager,
     state,
@@ -464,7 +471,9 @@ describe('MessageUpsertCoordinator', () => {
             manager.restartCount++;
           } else {
             jest
-              .mocked(manager.messageService.isRequestFromPreviousConversation)
+              .mocked(
+                manager.messageCoordinator.isRequestFromPreviousConversation
+              )
               .mockReturnValue(true);
           }
         });
@@ -488,7 +497,7 @@ describe('MessageUpsertCoordinator', () => {
       expect(coord.getState('m1')).toBeUndefined();
       expect(finalizeStreamingMessage).not.toHaveBeenCalled();
       expect(
-        manager.messageService.hideStopStreamingButtonIfIdle
+        manager.messageCoordinator.hideStopStreamingButtonIfIdle
       ).not.toHaveBeenCalled();
     }
   );

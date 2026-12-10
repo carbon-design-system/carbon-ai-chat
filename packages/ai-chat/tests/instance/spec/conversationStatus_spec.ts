@@ -35,7 +35,7 @@ describe('conversation status', () => {
   it('starts ready and reports hydration until the shared operation finishes', async () => {
     const { instance, serviceManager } =
       await renderChatAndGetInstanceWithStore(createBaseConfig());
-    const lifecycle = serviceManager.conversationLifecycleService;
+    const lifecycle = serviceManager.messageCoordinator;
 
     expect(instance.getState().status).toBe('ready');
 
@@ -52,7 +52,7 @@ describe('conversation status', () => {
   it('keeps overlapping responses streaming until every response finishes', async () => {
     const { instance, serviceManager } =
       await renderChatAndGetInstanceWithStore(createBaseConfig());
-    const lifecycle = serviceManager.conversationLifecycleService;
+    const lifecycle = serviceManager.messageCoordinator;
 
     act(() => {
       lifecycle.requestStarted('request-a');
@@ -119,9 +119,7 @@ describe('conversation status', () => {
     expect(onError).toHaveBeenCalledTimes(1);
     expect(instance.state.get().status).toBe('error');
     expect(
-      serviceManager.conversationLifecycleService.hasFailureForRequest(
-        welcomeRequestID
-      )
+      serviceManager.messageCoordinator.hasFailureForRequest(welcomeRequestID)
     ).toBe(true);
     expect(onError.mock.calls[0][0]).not.toHaveProperty('messageID');
     expect(instance.state.get()).not.toHaveProperty('error');
@@ -130,7 +128,7 @@ describe('conversation status', () => {
   it('ignores stale completion and errors after restart', async () => {
     const { instance, serviceManager } =
       await renderChatAndGetInstanceWithStore(createBaseConfig());
-    const lifecycle = serviceManager.conversationLifecycleService;
+    const lifecycle = serviceManager.messageCoordinator;
     const staleGeneration = lifecycle.currentGeneration;
 
     act(() => {
@@ -206,7 +204,7 @@ describe('conversation status', () => {
       .spyOn(console, 'error')
       .mockImplementation(() => undefined);
 
-    await expect(instance.send('first')).rejects.toThrow('{}');
+    await expect(instance.send('first')).rejects.toThrow('send failed');
     consoleError.mockRestore();
     await instance.send('second');
 
@@ -243,7 +241,7 @@ describe('conversation status', () => {
       .spyOn(console, 'error')
       .mockImplementation(() => undefined);
 
-    await expect(instance.send('first')).rejects.toThrow('{}');
+    await expect(instance.send('first')).rejects.toThrow('send failed');
     consoleError.mockRestore();
     await instance.send('second');
     release.doResolve();
@@ -274,7 +272,7 @@ describe('conversation status', () => {
     await streaming;
     expect(instance.state.get().status).toBe('streaming');
 
-    await serviceManager.messageService.cancelCurrentMessageRequest();
+    await serviceManager.messageCoordinator.cancelCurrentMessageRequest();
     release.doResolve();
     await pendingSend;
 
@@ -313,7 +311,7 @@ describe('conversation status', () => {
     const pendingSend = instance.send('first');
     await streaming;
 
-    await serviceManager.messageService.cancelCurrentMessageRequest();
+    await serviceManager.messageCoordinator.cancelCurrentMessageRequest();
     release.doResolve();
     await pendingSend;
 
@@ -373,10 +371,12 @@ describe('conversation status', () => {
       await handlerStarted;
       const send = instance.send('first');
       const sendSettled =
-        outcome === 'failure' ? expect(send).rejects.toThrow('{}') : send;
+        outcome === 'failure'
+          ? expect(send).rejects.toThrow('send failed')
+          : send;
       await chunksQueued;
       if (outcome === 'cancel') {
-        await serviceManager.messageService.cancelCurrentMessageRequest();
+        await serviceManager.messageCoordinator.cancelCurrentMessageRequest();
       }
       releaseSend.doResolve();
       await sendSettled;
@@ -421,7 +421,7 @@ describe('conversation status', () => {
     const { instance } = await renderChatAndGetInstanceWithStore(config);
     jest.spyOn(console, 'error').mockImplementation(() => undefined);
 
-    await expect(instance.send('first')).rejects.toThrow('{}');
+    await expect(instance.send('first')).rejects.toThrow('send failed');
     expect(instance.state.get().status).toBe('error');
     await instance.send('next');
 
@@ -459,7 +459,7 @@ describe('conversation status', () => {
       .spyOn(console, 'error')
       .mockImplementation(() => undefined);
     await instance.send('first');
-    await expect(instance.send('second')).rejects.toThrow('{}');
+    await expect(instance.send('second')).rejects.toThrow('send failed');
     consoleError.mockRestore();
     const pendingSend = instance.send('third');
     await started;
@@ -515,9 +515,9 @@ describe('conversation status', () => {
       );
 
       if (scope === 'global Stop') {
-        await serviceManager.messageService.cancelCurrentMessageRequest();
+        await serviceManager.messageCoordinator.cancelCurrentMessageRequest();
       } else {
-        await serviceManager.messageService.cancelMessageRequestByID(
+        await serviceManager.messageCoordinator.cancelMessageRequestByID(
           secondRequestID,
           false
         );
@@ -575,7 +575,7 @@ describe('conversation status', () => {
       await renderChatAndGetInstanceWithStore(config);
     const pendingSend = instance.send('first');
     await streaming;
-    await serviceManager.messageService.cancelCurrentMessageRequest();
+    await serviceManager.messageCoordinator.cancelCurrentMessageRequest();
     release.doResolve();
     await pendingSend;
 
@@ -676,7 +676,7 @@ describe('conversation status', () => {
   it('does not mark a newer request responded when an older stream updates', async () => {
     const { instance, serviceManager } =
       await renderChatAndGetInstanceWithStore(createBaseConfig());
-    const lifecycle = serviceManager.conversationLifecycleService;
+    const lifecycle = serviceManager.messageCoordinator;
     act(() => {
       lifecycle.requestStarted('first');
       lifecycle.responseStreaming('answer', undefined, 'first');
@@ -734,7 +734,7 @@ describe('conversation status', () => {
         (state) => state.status,
         (status) => statuses.push(status)
       );
-      await serviceManager.messageService.cancelCurrentMessageRequest();
+      await serviceManager.messageCoordinator.cancelCurrentMessageRequest();
       release.doResolve();
       await sending;
       await update(instance, 'after');
@@ -792,7 +792,7 @@ describe('conversation status', () => {
     await update('before');
     expect(instance.state.get().status).toBe('streaming');
 
-    await serviceManager.messageService.cancelCurrentMessageRequest();
+    await serviceManager.messageCoordinator.cancelCurrentMessageRequest();
 
     expect(signal.aborted).toBe(true);
     expect(instance.state.get().status).toBe('ready');
@@ -813,12 +813,12 @@ describe('conversation status', () => {
     };
     const { instance } = await renderChatAndGetInstanceWithStore(config);
     jest.spyOn(console, 'error').mockImplementation(() => undefined);
-    await expect(instance.send('question')).rejects.toThrow('{}');
+    await expect(instance.send('question')).rejects.toThrow('failed');
     expect(onError).toHaveBeenCalledTimes(1);
     expect(onError.mock.calls[0][0]).toEqual({
       errorType: OnErrorType.MESSAGE_COMMUNICATION,
       message: 'An error occurred sending a message',
-      otherData: '{}',
+      otherData: 'failed',
     });
     expect(Object.isFrozen(onError.mock.calls[0][0])).toBe(false);
     expect(Object.isFrozen(failure)).toBe(false);
@@ -859,7 +859,7 @@ describe('conversation status', () => {
         messaging: { skipWelcome: true },
       });
     await instance.changeView(ViewType.MAIN_WINDOW);
-    act(() => serviceManager.conversationLifecycleService.fail({}));
+    act(() => serviceManager.messageCoordinator.fail({}));
     const statuses: string[] = [];
     const unsubscribe = instance.state.select(
       (state) => state.status,
@@ -886,7 +886,7 @@ describe('conversation status', () => {
         },
       });
     await serviceManager.actions.hydrateChat();
-    act(() => serviceManager.conversationLifecycleService.fail({}));
+    act(() => serviceManager.messageCoordinator.fail({}));
     const statuses: string[] = [];
     const unsubscribe = instance.state.select(
       (state) => state.status,
@@ -1010,9 +1010,7 @@ describe('conversation status', () => {
       let cleared: Promise<void>;
       const { instance, serviceManager, store } =
         await renderChatAndGetInstanceWithStore(createBaseConfig());
-      act(() =>
-        serviceManager.conversationLifecycleService.requestStarted('pending')
-      );
+      act(() => serviceManager.messageCoordinator.requestStarted('pending'));
       instance.on({
         type: BusEventType.USER_DEFINED_RESPONSE,
         handler: () => holdItem,

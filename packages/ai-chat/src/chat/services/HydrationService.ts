@@ -17,7 +17,7 @@ import {
 } from '../store/reducerUtils';
 import { AppState } from '../../types/state/AppState';
 import { createWelcomeRequest, isResponse } from '../utils/messageUtils';
-import { consoleWarn, debugLog } from '../utils/miscUtils';
+import { consoleError, consoleWarn, debugLog } from '../utils/miscUtils';
 import { resetStopStreamingButton } from '../utils/streamingUtils';
 import {
   BusEventType,
@@ -65,6 +65,13 @@ class HydrationService {
   private hydrating = false;
 
   /**
+   * Indicates if a hydration is running. This turns false once the hydration settles, before `chat:ready` fires.
+   */
+  get isHydrating() {
+    return this.hydrating;
+  }
+
+  /**
    * Indicates if a restart is currently in progress.
    */
   private restarting = false;
@@ -98,7 +105,7 @@ class HydrationService {
       if (!this.hydrationPromise) {
         this.hydrating = true;
         const generation =
-          this.serviceManager.conversationLifecycleService.hydrationStarted();
+          this.serviceManager.messageCoordinator.hydrationStarted();
         this.serviceManager.store.dispatch(actions.addIsHydratingCounter(1));
         this.hydrationPromise = this.doHydrateChat(
           alternateWelcomeRequest,
@@ -116,17 +123,13 @@ class HydrationService {
             );
           })
           .finally(() => {
-            if (
-              this.serviceManager.conversationLifecycleService.isCurrent(
-                generation
-              )
-            ) {
+            if (this.serviceManager.messageCoordinator.isCurrent(generation)) {
               this.serviceManager.store.dispatch(actions.chatWasHydrated());
             }
             this.serviceManager.store.dispatch(
               actions.addIsHydratingCounter(-1)
             );
-            this.serviceManager.conversationLifecycleService.hydrationFinished(
+            this.serviceManager.messageCoordinator.hydrationFinished(
               generation
             );
           });
@@ -156,8 +159,7 @@ class HydrationService {
   private async doHydrateChat(
     alternateWelcomeRequest?: MessageRequest,
     alternateOptions?: SendOptions,
-    generation = this.serviceManager.conversationLifecycleService
-      .currentGeneration
+    generation = this.serviceManager.messageCoordinator.currentGeneration
   ) {
     debugLog(
       'Hydrating Carbon AI Chat',
@@ -167,7 +169,7 @@ class HydrationService {
 
     const { serviceManager } = this;
     const history = await this.loadInitialHistory(generation);
-    if (!serviceManager.conversationLifecycleService.isCurrent(generation)) {
+    if (!serviceManager.messageCoordinator.isCurrent(generation)) {
       return;
     }
 
@@ -182,10 +184,11 @@ class HydrationService {
     // Note, we're not waiting for the human agent service to handle the hydration. It may start an asynchronous
     // process to reconnect the user to an agent but that is considered separate from the main hydration.
     const allowReconnect = config.public.serviceDesk.allowReconnect ?? true;
-    this.serviceManager?.humanAgentService?.handleHydration(
-      allowReconnect,
-      Boolean(history)
-    );
+    this.serviceManager?.humanAgentService
+      ?.handleHydration(allowReconnect, Boolean(history))
+      .catch((error) =>
+        consoleError('Resuming the agent chat after a load failed.', error)
+      );
   }
 
   private async loadInitialHistory(generation: number): Promise<LoadedHistory> {
@@ -195,7 +198,7 @@ class HydrationService {
       this.alreadyHydrated = true;
       history = await serviceManager.historyService.loadHistory();
     }
-    if (!serviceManager.conversationLifecycleService.isCurrent(generation)) {
+    if (!serviceManager.messageCoordinator.isCurrent(generation)) {
       return history;
     }
 
@@ -235,12 +238,12 @@ class HydrationService {
       await serviceManager.actions.send(
         welcomeRequest,
         MessageSendSource.WELCOME_REQUEST,
-        {},
+        { silent: true },
         true
       );
     } catch (error) {
       if (
-        !serviceManager.conversationLifecycleService.hasFailureForRequest(
+        !serviceManager.messageCoordinator.hasFailureForRequest(
           welcomeRequest.id
         )
       ) {
@@ -316,7 +319,7 @@ class HydrationService {
       }
 
       const restartGeneration =
-        serviceManager.conversationLifecycleService.restart(skipHydration);
+        serviceManager.messageCoordinator.restart(skipHydration);
 
       // Increment the restart generation to filter out any chunks from the previous conversation
       this.serviceManager.chunkProcessingService.bumpRestartGeneration();
@@ -334,7 +337,7 @@ class HydrationService {
       serviceManager.messageUpsertCoordinator.clearAll();
 
       // A request that got no reply has already left the queue, so the cancel below never ends its timers.
-      serviceManager.messageService.messageLoadingManager.end();
+      serviceManager.messageCoordinator.messageLoadingManager.end();
 
       if (
         state.config.public.messaging.messageLoadingIndicatorTimeoutSecs !== 0
@@ -357,7 +360,8 @@ class HydrationService {
         await serviceManager.humanAgentService.endChat(true, false, false);
       }
 
-      await this.serviceManager.messageService.cancelAllMessageRequests();
+      await this.serviceManager.messageCoordinator.cancelAllMessageRequests();
+      this.serviceManager.inputActionsService.cancelPendingUploads();
 
       // Hide the stop streaming button since we've canceled all streams. Unconditional
       // on purpose — everything was just canceled, so there is no other stream to keep
@@ -386,13 +390,12 @@ class HydrationService {
           didHydrate = true;
           await serviceManager.actions.hydrateChat();
         }
-      } else {
+      } else if (this.alreadyHydrated) {
+        // A chat that never started hydrating leaves it to its first open.
         store.dispatch(actions.chatWasHydrated());
       }
       if (!didHydrate) {
-        serviceManager.conversationLifecycleService.hydrationFinished(
-          restartGeneration
-        );
+        serviceManager.messageCoordinator.hydrationFinished(restartGeneration);
       }
     } finally {
       this.restarting = false;
@@ -421,16 +424,10 @@ class HydrationService {
       // If we don't want to keep the open state then set the launcher to be open.
       newPersistedToBrowserStorage.viewState = VIEW_STATE_LAUNCHER_OPEN;
     }
-    this.serviceManager.messageService.cancelAllMessageRequests();
+    this.serviceManager.messageCoordinator.cancelAllMessageRequests();
+    this.serviceManager.inputActionsService.cancelPendingUploads();
 
     this.serviceManager.messageUpsertCoordinator.clearAll();
-
-    // When the host owns persistence there is no sessionStorage to clear; the state reset dispatched
-    // below flows to its onStateChange callback like any other change.
-    const { persistedState } = store.getState().config.public;
-    if (!persistedState?.initialState && !persistedState?.onStateChange) {
-      this.serviceManager.userSessionStorageService.clearSession();
-    }
 
     this.serviceManager.store.dispatch(
       actions.setAppStateValue(
@@ -438,6 +435,14 @@ class HydrationService {
         newPersistedToBrowserStorage
       )
     );
+
+    // The store subscription saves the reset synchronously, so the record is cleared after the
+    // dispatch; it's saved again at the next change. When the host owns persistence there is no
+    // sessionStorage to clear, and the reset flows to its onStateChange callback like any other change.
+    const { persistedState } = store.getState().config.public;
+    if (!persistedState?.initialState && !persistedState?.onStateChange) {
+      this.serviceManager.userSessionStorageService.clearSession();
+    }
   }
 
   /**

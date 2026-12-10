@@ -11,6 +11,7 @@ import dayjs from 'dayjs';
 import type React from 'react';
 import LocalizedFormat from 'dayjs/plugin/localizedFormat.js';
 import merge from 'lodash-es/merge.js';
+import cloneDeep from 'lodash-es/cloneDeep.js';
 import isEqual from 'lodash-es/isEqual.js';
 
 import { setVarsForSelector } from '@carbon/ai-chat-components/es/components/shared/dynamic-css-var-sheet.js';
@@ -20,7 +21,6 @@ import actions from '../store/actions';
 import { selectInputIsReadonly } from '../store/selectors';
 
 import { ServiceManager } from '../services/ServiceManager';
-import { createAppConfig } from '../store/doCreateStore';
 import { setIntl } from './intlUtils';
 import { consoleDebug, consoleError, consoleWarn, debugLog } from './miscUtils';
 import createHumanAgentService from '../services/haa/HumanAgentServiceImpl';
@@ -123,8 +123,7 @@ export async function initServiceManagerAndInstance(options: {
   dayjs.extend(LocalizedFormat);
 
   // Create service manager
-  const appConfig = createAppConfig(publicConfig);
-  const serviceManager = createServiceManager(appConfig);
+  const serviceManager = createServiceManager(publicConfig);
 
   // Set container + hosting information
   serviceManager.container = container;
@@ -318,9 +317,7 @@ export async function initServiceManagerAndInstance(options: {
       serviceManager.mainWindow?.doScrollToMessage(messageID, animate);
     },
 
-    updateCatastrophicErrorPanel: (
-      panelState: Partial<CatastrophicErrorPanelState>
-    ) => {
+    updateCatastrophicErrorPanel: (panelState: CatastrophicErrorPanelState) => {
       debugLog('Called instance.updateCatastrophicPanel');
 
       if (
@@ -354,46 +351,15 @@ export async function initServiceManagerAndInstance(options: {
       message?: string
     ): void {
       debugLog('Called instance.updateIsMessageLoadingCounter', direction);
-      const { store } = serviceManager;
-
-      if (direction === 'reset') {
-        store.dispatch(actions.resetIsLoadingCounter());
-      } else if (direction === 'increase') {
-        store.dispatch(actions.addIsLoadingCounter(1, message));
-      } else if (direction === 'decrease') {
-        if (
-          store.getState().assistantMessageState.isMessageLoadingCounter <= 0
-        ) {
-          return;
-        }
-        store.dispatch(actions.addIsLoadingCounter(-1, message));
-      } else if (!direction && message) {
-        store.dispatch(actions.addIsLoadingCounter(0, message));
-      } else if (direction) {
-        consoleError(
-          `[updateIsMessageLoadingCounter] Invalid direction: ${direction}. Valid values are undefined (with loading message), "reset", "increase" and "decrease".`
-        );
-      }
+      serviceManager.messageCoordinator.updateIsMessageLoadingCounter(
+        direction,
+        message
+      );
     },
 
     updateIsChatLoadingCounter(direction: string): void {
       debugLog('Called instance.updateIsChatLoadingCounter', direction);
-      const { store } = serviceManager;
-
-      if (direction === 'reset') {
-        store.dispatch(actions.resetIsHydratingCounter());
-      } else if (direction === 'increase') {
-        store.dispatch(actions.addIsHydratingCounter(1));
-      } else if (direction === 'decrease') {
-        if (store.getState().assistantMessageState.isHydratingCounter <= 0) {
-          return;
-        }
-        store.dispatch(actions.addIsHydratingCounter(-1));
-      } else {
-        consoleError(
-          `[updateIsChatLoadingCounter] Invalid direction: ${direction}. Valid values are "reset", "increase" and "decrease".`
-        );
-      }
+      serviceManager.messageCoordinator.updateIsChatLoadingCounter(direction);
     },
 
     messaging: {
@@ -402,14 +368,18 @@ export async function initServiceManagerAndInstance(options: {
         options: AddMessageOptions = {}
       ) => {
         debugLog('Called instance.messaging.addMessage', message, options);
+        // The chat writes its defaults onto the message, which a frozen one can't take.
+        if (Object.isFrozen(message)) {
+          message = cloneDeep(message);
+        }
         if (
-          serviceManager.messageService.isRequestFromPreviousConversation(
+          serviceManager.messageCoordinator.isRequestFromPreviousConversation(
             message.request_id
           )
         ) {
           return Promise.resolve();
         }
-        serviceManager.messageService.messageLoadingManager.end();
+        serviceManager.messageCoordinator.messageLoadingManager.end();
         return serviceManager.actions.receive(
           message,
           options?.isLatestWelcomeNode ?? false,
@@ -441,7 +411,7 @@ export async function initServiceManagerAndInstance(options: {
           );
         } catch (error) {
           if (restartCount === serviceManager.restartCount) {
-            serviceManager.messageService.messageLoadingManager.end();
+            serviceManager.messageCoordinator.messageLoadingManager.end();
           }
           throw error;
         }
@@ -474,7 +444,7 @@ export async function initServiceManagerAndInstance(options: {
 
     requestFocus: () => {
       debugLog('Called instance.requestFocus');
-      serviceManager.appWindow?.requestFocus();
+      return Boolean(serviceManager.appWindow?.requestFocus());
     },
 
     serviceDesk: {
@@ -508,6 +478,7 @@ export async function initServiceManagerAndInstance(options: {
   }
 
   serviceManager.instance = instance;
+  serviceManager.messageCoordinator.onInstanceReady();
 
   return { serviceManager, instance };
 }
@@ -572,7 +543,11 @@ export function attachUserDefinedResponseHandlers(
     }>
   >
 ) {
+  // A silent item has no slot and never shows, so it has nothing to render.
   function userDefinedResponseHandler(event: BusEventUserDefinedResponse) {
+    if (!event.data.slot) {
+      return;
+    }
     setBySlot((bySlot) => {
       return {
         ...bySlot,
@@ -586,6 +561,9 @@ export function attachUserDefinedResponseHandlers(
   }
 
   function userDefinedChunkHandler(event: BusEventChunkUserDefinedResponse) {
+    if (!event.data.slot) {
+      return;
+    }
     if ('complete_item' in event.data.chunk) {
       const messageItem = event.data.chunk.complete_item;
       setBySlot((bySlot) => {
