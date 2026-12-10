@@ -302,6 +302,17 @@ Code that returns or passes these values still type-checks. Code that reads `rea
 
 Some undocumented implementation fields are now `private`, such as the history toolbar's `_handleNewChatButtonClick`. A subclass that used one fails its type check. Use the element's public properties and events instead.
 
+## The panel's AI gradient is removed
+
+`cds-aichat-panel` drops its `ai-enabled` attribute, its `aiEnabled` property, and the `panel--ai-theme` class they set. A panel always uses the chat shell background. Its `show-frame` attribute still draws a frame around the content.
+
+The `ChatPanel` React wrapper's `aiEnabled` prop goes too, and passing it fails your type check. The `ai-enabled` attribute on `cds-aichat-shell` doesn't change.
+
+```diff
+- <cds-aichat-panel open show-frame ai-enabled>
++ <cds-aichat-panel open show-frame>
+```
+
 ## Deprecations at a glance
 
 These are removed or moved in 2.0. None was deprecated in 1.x.
@@ -326,3 +337,4 @@ These are removed or moved in 2.0. None was deprecated in 1.x.
 | `ReactNode` in `LightDomPortalEventDetail.reactNode`, `RenderInLightDomArgs.content`, and the `renderCustomToken` return | `unknown`. Narrow before use | No |
 | Class component as `SuggestionItem.avatar` | A function component or a Carbon icon | No |
 | Undocumented implementation fields | `private`. Use public properties and events | No |
+| `ai-enabled` attribute and `aiEnabled` property on `cds-aichat-panel` | Removed. Panels use the chat shell background | No |

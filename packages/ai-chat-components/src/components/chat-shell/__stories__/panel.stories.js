@@ -104,12 +104,10 @@ const panelDefinitions = html`
 export default {
   title: 'Preview/Chat shell/Panels',
   args: {
-    aiEnabled: false,
     showFrame: true,
     roundedCorners: true,
   },
   argTypes: {
-    aiEnabled: { control: 'boolean' },
     showFrame: { control: 'boolean' },
     roundedCorners: { control: 'boolean' },
   },
@@ -154,7 +152,6 @@ export const Default = {
     fullWidth: false,
     showChatHeader: true,
     showFrame: true,
-    aiEnabled: false,
     animationOnOpen: 'slide-in-from-bottom',
     animationOnClose: 'slide-out-to-bottom',
     panelAriaLabel: 'Configurable panel',
@@ -170,7 +167,6 @@ export const Default = {
     fullWidth: { control: 'boolean' },
     showChatHeader: { control: 'boolean' },
     showFrame: { control: 'boolean' },
-    aiEnabled: { control: 'boolean' },
     animationOnOpen: {
       control: { type: 'select' },
       options: [
@@ -200,7 +196,6 @@ export const Default = {
       fullWidth,
       showChatHeader,
       showFrame,
-      aiEnabled,
       animationOnOpen,
       animationOnClose,
       panelAriaLabel,
@@ -216,7 +211,6 @@ export const Default = {
             ?full-width=${fullWidth}
             ?show-chat-header=${showChatHeader}
             ?show-frame=${showFrame}
-            ?ai-enabled=${aiEnabled}
             animation-on-open=${animationOnOpen || nothing}
             animation-on-close=${animationOnClose || nothing}
             panel-aria-label=${panelAriaLabel || nothing}>
