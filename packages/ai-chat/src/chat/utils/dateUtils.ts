@@ -63,9 +63,35 @@ function toAssistantDateFormat(date: Date) {
 }
 
 /**
+ * Returns a date format valid for Flatpickr, using the tokens 'm' (month), 'd' (day), and 'Y' (4-digit year)
+ * separated by '/' or '-'.
+ *
+ * @param format A sanitized date format string like "mm/dd/yyyy" or "yyyy-mm-dd".
+ */
+function getFlatpickrDateFormat(format: string) {
+  const dash = format.includes('-') ? '-' : '/';
+  const firstChar = format.toLocaleLowerCase().trim()[0];
+
+  if (firstChar === 'm') {
+    return `m${dash}d${dash}Y`;
+  }
+
+  if (firstChar === 'd') {
+    return `d${dash}m${dash}Y`;
+  }
+
+  if (firstChar === 'y') {
+    return `Y${dash}m${dash}d`;
+  }
+
+  throw Error(`The provided format ${format} is invalid.`);
+}
+
+/**
  * Returns true when the typed text is a real calendar date in the given flatpickr format. Flatpickr rolls
  * overflow like 14/40/2025 into another date, so this checks the text before it is parsed.
  *
+ * Expects formats created by getFlatpickrDateFormat containing only 'm', 'd', and 'Y' tokens separated by '/' or '-'.
  * Flatpickr ignores which separator sits between the parts, and the placeholder uses the locale's own (such as "."),
  * so any of "/", "-", or "." is accepted in the typed text.
  *
@@ -106,5 +132,6 @@ export {
   sanitizeDateFormat,
   toUserDateFormat,
   toAssistantDateFormat,
+  getFlatpickrDateFormat,
   isValidTypedDate,
 };

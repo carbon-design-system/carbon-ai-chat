@@ -127,7 +127,7 @@ The loading and reasoning proposal will likely offer another way to show progres
 | 1.x | Tag `MessageResponseTypes.PAUSE` and `PauseItem` as deprecated, with removal in 2.0.0 and host-driven pacing guidance. |
 | 1.x | Deprecate `MessageResponseTypes.IFRAME`, `IFrameItem`, `IFrameItemDisplayOption`, and the experimental `PageObjectId.IFRAME_PANEL` test identifier. Name 2.0.0 as the removal release. |
 | 2.0.0 | Remove the nine named symbols from the browser and server entry points, including the three generic-item union members. |
-| 2.0.0 | Delete the date response render path, picker components, Carbon wrapper, helpers, guards, and styles. Remove the `datePicker_chooseDate` and `datePicker_confirmDate` locale keys. |
+| 2.0.0 | Delete the date response render path, picker components, Carbon wrapper, helpers, guards, and styles. Remove the `datePicker_chooseDate`, `datePicker_confirmDate`, and `datePicker_invalidDate` locale keys. |
 | 2.0.0 | Delete pause processing, its guards, timing and typing branches, and its history exclusion. |
 | 2.0.0 | Delete inline iframe rendering, the iframe preview card (not the separate `preview_card` response type), and the dedicated iframe panel, including their state, helpers, and styles. |
 | 2.0.0 | Remove the iframe-only language keys listed below from every locale and from `LanguagePack`. |

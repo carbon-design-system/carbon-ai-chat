@@ -15,6 +15,7 @@ import {
   DatePicker,
 } from '../../../components/carbon/DatePicker';
 import { DATE_PICKER_INPUT_KIND } from '@carbon/web-components/es/components/date-picker/defs.js';
+import { prefix as carbonPrefix } from '@carbon/web-components/es/globals/settings.js';
 import dayjs from 'dayjs';
 import { BaseOptions } from 'flatpickr/dist/types/options';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -34,6 +35,7 @@ import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem';
 
 import { ENGLISH_US_DATE_FORMAT } from '../../../utils/constants';
 import {
+  getFlatpickrDateFormat,
   isValidTypedDate,
   sanitizeDateFormat,
   toAssistantDateFormat,
@@ -98,6 +100,7 @@ function DatePickerComponent(props: DatePickerComponentProps) {
   // text into is ignored.
   const rejectedRef = useRef(false);
   const lastRejectedTextRef = useRef<string>(undefined);
+  const isSelectingDayRef = useRef(false);
   // Track elements styled via the dynamic stylesheet so we can drop the
   // rules on unmount and avoid leaking dead selectors.
   const styledElementsRef = useRef<{
@@ -165,23 +168,13 @@ function DatePickerComponent(props: DatePickerComponentProps) {
    */
   const checkTypedText = useCallback(
     (event: Event) => {
+      if (isSelectingDayRef.current) {
+        return;
+      }
       const input = datePickerRef.current?.querySelector(
         'cds-date-picker-input'
       )?.input as HTMLInputElement | undefined;
       if (!input || event.composedPath()[0] !== input) {
-        return;
-      }
-
-      const relatedTarget = (event as FocusEvent).relatedTarget as Node | null;
-      if (
-        event.type === 'blur' &&
-        relatedTarget &&
-        (datePickerRef.current === relatedTarget ||
-          datePickerRef.current?.contains(relatedTarget) ||
-          datePickerRef.current?.renderRoot?.contains(relatedTarget) ||
-          styledElementsRef.current.container?.contains(relatedTarget) ||
-          styledElementsRef.current.calendar?.contains(relatedTarget))
-      ) {
         return;
       }
 
@@ -213,51 +206,69 @@ function DatePickerComponent(props: DatePickerComponentProps) {
     [ariaAnnouncer, flatpickrFormat, userDisplayFormat]
   );
 
-  const handleOpen = useCallback(() => {
-    setIsCalendarOpen(true);
+  const handleOpen = useCallback(
+    (event?: React.SyntheticEvent) => {
+      if (event) {
+        const path = (event.nativeEvent as Event)?.composedPath?.() || [];
+        const isCalendarClick = path.some(
+          (node) =>
+            node instanceof Element &&
+            (node.classList.contains('flatpickr-day') ||
+              node.classList.contains('cds--date-picker__calendar') ||
+              node.classList.contains('flatpickr-calendar') ||
+              node.id === 'floating-menu-container')
+        );
+        if (isCalendarClick) {
+          return;
+        }
+      }
 
-    const datePicker = datePickerRef.current;
-    const root = datePicker?.renderRoot;
-    if (!datePicker || !root) {
-      return;
-    }
+      setIsCalendarOpen(true);
 
-    const container = root.querySelector(
-      '#floating-menu-container'
-    ) as HTMLElement | null;
-    const calendar = container?.querySelector(
-      '.cds--date-picker__calendar'
-    ) as HTMLElement | null;
+      const datePicker = datePickerRef.current;
+      const root = datePicker?.renderRoot;
+      if (!datePicker || !root) {
+        return;
+      }
 
-    if (calendar) {
-      applyDynamicStyles(calendar, 'date-picker-calendar', {
-        position: 'unset',
+      const container = root.querySelector(
+        '#floating-menu-container'
+      ) as HTMLElement | null;
+      const calendar = container?.querySelector(
+        '.cds--date-picker__calendar'
+      ) as HTMLElement | null;
+
+      if (calendar) {
+        applyDynamicStyles(calendar, 'date-picker-calendar', {
+          position: 'unset',
+        });
+        styledElementsRef.current.calendar = calendar;
+      }
+      if (container) {
+        // Carbon sets `position: fixed` through an ID selector, which outranks the attribute selector this rule
+        // gets. Without `!important` the container stays fixed and the calendar opens far below the input.
+        applyDynamicStyles(container, 'date-picker-container', {
+          position: 'unset !important',
+        });
+        styledElementsRef.current.container = container;
+      }
+
+      if (calendar) {
+        const onAnimationEnd = () => {
+          scrollElementIntoView(calendar, 0, 24);
+          calendar.removeEventListener('animationend', onAnimationEnd);
+        };
+        calendar.addEventListener('animationend', onAnimationEnd);
+      }
+
+      applyDynamicStyles(datePicker, 'date-picker-host', {
+        display: 'flex',
+        'flex-direction': 'column',
       });
-      styledElementsRef.current.calendar = calendar;
-    }
-    if (container) {
-      // Carbon sets `position: fixed` through an ID selector, which outranks the attribute selector this rule
-      // gets. Without `!important` the container stays fixed and the calendar opens far below the input.
-      applyDynamicStyles(container, 'date-picker-container', {
-        position: 'unset !important',
-      });
-      styledElementsRef.current.container = container;
-    }
-
-    if (calendar) {
-      const onAnimationEnd = () => {
-        scrollElementIntoView(calendar, 0, 24);
-        calendar.removeEventListener('animationend', onAnimationEnd);
-      };
-      calendar.addEventListener('animationend', onAnimationEnd);
-    }
-
-    applyDynamicStyles(datePicker, 'date-picker-host', {
-      display: 'flex',
-      'flex-direction': 'column',
-    });
-    styledElementsRef.current.datePicker = datePicker;
-  }, [scrollElementIntoView]);
+      styledElementsRef.current.datePicker = datePicker;
+    },
+    [scrollElementIntoView]
+  );
 
   useEffect(() => {
     // styledElementsRef is a manual container populated by handleOpen, not
@@ -283,15 +294,43 @@ function DatePickerComponent(props: DatePickerComponentProps) {
         checkTypedText(event);
       }
     };
+    const onStartSelectDay = (event: Event) => {
+      const isDay = event
+        .composedPath()
+        .some(
+          (node) =>
+            node instanceof Element && node.classList.contains('flatpickr-day')
+        );
+      if (isDay) {
+        isSelectingDayRef.current = true;
+      }
+    };
+    const onEndSelectDay = () => {
+      if (isSelectingDayRef.current) {
+        setTimeout(() => {
+          isSelectingDayRef.current = false;
+        }, 0);
+      }
+    };
     picker.addEventListener('keydown', onKeydown, true);
     picker.addEventListener('blur', checkTypedText, true);
+    picker.addEventListener('pointerdown', onStartSelectDay, true);
+    picker.addEventListener('mousedown', onStartSelectDay, true);
+    window.addEventListener('pointerup', onEndSelectDay);
+    window.addEventListener('mouseup', onEndSelectDay);
     return () => {
       picker.removeEventListener('keydown', onKeydown, true);
       picker.removeEventListener('blur', checkTypedText, true);
+      picker.removeEventListener('pointerdown', onStartSelectDay, true);
+      picker.removeEventListener('mousedown', onStartSelectDay, true);
+      window.removeEventListener('pointerup', onEndSelectDay);
+      window.removeEventListener('mouseup', onEndSelectDay);
     };
   }, [isDateInfoReady, checkTypedText]);
 
   // Carbon renders the error text without tying it to the input, so do that here.
+  // Note: Tested against @carbon/web-components v2.x (which renders the requirement element
+  // inside cds-date-picker-input's shadow DOM).
   useEffect(() => {
     const pickerInput = datePickerRef.current?.querySelector(
       'cds-date-picker-input'
@@ -303,7 +342,7 @@ function DatePickerComponent(props: DatePickerComponentProps) {
     pickerInput.updateComplete.then(() => {
       const input = pickerInput.input as HTMLInputElement | undefined;
       const requirement = pickerInput.shadowRoot?.querySelector(
-        '.cds--form-requirement'
+        `.${carbonPrefix}--form-requirement`
       );
       if (cancelled || !input) {
         return;
@@ -360,6 +399,7 @@ function DatePickerComponent(props: DatePickerComponentProps) {
           onFocus={handleOpen}
           onClick={handleOpen}
           onChange={(e: CustomEvent) => {
+            isSelectingDayRef.current = false;
             if (rejectedRef.current) {
               return;
             }
@@ -421,28 +461,6 @@ function calcFlatpickrLocale(localeValue: string) {
   return (
     localeValue.includes('-') ? localeValue.split('-')[0] : localeValue
   ) as BaseOptions['locale'];
-}
-
-/**
- * Returns a date format that would be valid for the flatpickr library used in the carbon date picker component.
- */
-function getFlatpickrDateFormat(format: string) {
-  const dash = format.includes('-') ? '-' : '/';
-  const firstChar = format.toLocaleLowerCase().trim()[0];
-
-  if (firstChar === 'm') {
-    return `m${dash}d${dash}Y`;
-  }
-
-  if (firstChar === 'd') {
-    return `d${dash}m${dash}Y`;
-  }
-
-  if (firstChar === 'y') {
-    return `Y${dash}m${dash}d`;
-  }
-
-  throw Error(`The provided format ${format} is invalid.`);
 }
 
 const DatePickerComponentExport = React.memo(DatePickerComponent);

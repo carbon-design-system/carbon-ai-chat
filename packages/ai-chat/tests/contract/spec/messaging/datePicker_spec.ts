@@ -22,19 +22,10 @@ import {
   pause,
   responseOf,
   sendSources,
+  walk,
 } from '../../helpers';
 
 const ERROR = 'Enter a valid date (mm/dd/yyyy)';
-
-/** Every element under `root`, through open shadow roots. */
-function* walk(root: ParentNode): Generator<Element> {
-  for (const element of Array.from(root.querySelectorAll('*'))) {
-    yield element;
-    if (element.shadowRoot) {
-      yield* walk(element.shadowRoot);
-    }
-  }
-}
 
 const panel = () => byTestId(PageObjectId.MAIN_PANEL) as HTMLElement;
 
@@ -224,5 +215,56 @@ describe('date response typed input', () => {
 
     expect(box.getAttribute('aria-invalid')).toBeNull();
     await waitFor(() => expect(confirmButton()).toBeUndefined());
+  });
+
+  it('flags invalid typed text after clearing an earlier invalid date', async () => {
+    const { box } = await showDatePicker();
+    await typeAndEnter(box, '14/40/2025');
+    expect(box.getAttribute('aria-invalid')).toBe('true');
+
+    await typeAndEnter(box, '');
+    expect(box.getAttribute('aria-invalid')).toBeNull();
+
+    await act(async () => {
+      box.focus();
+      box.value = 'abc';
+      box.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+      box.blur();
+    });
+    await pause(20);
+
+    expect(box.getAttribute('aria-invalid')).toBe('true');
+    expect(describedError(box)).toBe(ERROR);
+    expect(confirmButton()).toBeUndefined();
+  });
+
+  it('clears the error and confirms when a calendar day is clicked after an invalid date', async () => {
+    const { box } = await showDatePicker();
+    await typeAndEnter(box, '14/40/2025');
+    expect(box.getAttribute('aria-invalid')).toBe('true');
+
+    await act(async () => {
+      box.focus();
+      box.click();
+    });
+    const day = [...walk(panel())].find(
+      (element) =>
+        element.classList.contains('flatpickr-day') &&
+        !element.classList.contains('flatpickr-disabled') &&
+        element.textContent?.trim() === '20'
+    ) as HTMLElement | undefined;
+
+    expect(day).toBeDefined();
+    await act(async () => {
+      day?.dispatchEvent(
+        new MouseEvent('mousedown', { bubbles: true, composed: true })
+      );
+      day?.click();
+    });
+    await pause(20);
+
+    expect(box.getAttribute('aria-invalid')).toBeNull();
+    expect(describedError(box)).toBeUndefined();
+    await waitFor(() => expect(confirmButton()).toBeDefined());
   });
 });
