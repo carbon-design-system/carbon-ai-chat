@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { IFrameItem } from '../../messaging/Messages';
+import { IFrameItem } from '../../messaging/Messages.js';
 
 /**
  * The state of the iframe panel.

@@ -7,10 +7,17 @@
  *  @license
  */
 
+import {
+  lightDomPlacement,
+  type HostPlacement,
+} from '../../utils/placeHosts.js';
+
 interface InlineEntry {
   target?: HTMLElement;
   fallback?: HTMLElement;
   host?: HTMLElement;
+  /** Called each time the host lands in its target, attached or not. */
+  onPlaced?: () => void;
 }
 
 const entries = new WeakMap<HTMLElement, Map<string, InlineEntry>>();
@@ -64,6 +71,7 @@ export function registerInlineTarget(
   if (entry.host) {
     target.appendChild(entry.host);
     fallback.hidden = true;
+    entry.onPlaced?.();
   }
   return () => {
     entry.host?.remove();
@@ -78,17 +86,23 @@ export function registerInlineTarget(
 export function mountInlineHost(
   owner: HTMLElement,
   key: string,
-  host: HTMLElement
+  host: HTMLElement,
+  onPlaced?: () => void
 ) {
   const { slots, entry } = entryFor(owner, key);
   entry.host = host;
-  entry.target?.appendChild(host);
+  entry.onPlaced = onPlaced;
+  if (entry.target) {
+    entry.target.appendChild(host);
+    onPlaced?.();
+  }
   if (entry.fallback) {
     entry.fallback.hidden = true;
   }
   return () => {
     host.remove();
     delete entry.host;
+    delete entry.onPlaced;
     if (entry.fallback) {
       entry.fallback.hidden = false;
     }
@@ -98,11 +112,17 @@ export function mountInlineHost(
   };
 }
 
+/**
+ * Offers `host` to an outer surface through the markdown plugin-host
+ * protocol. With no taker, `placement` puts it, by default in `chatWrapper`'s
+ * own light DOM.
+ */
 export function mountHost(
   chatWrapper: HTMLElement,
   host: HTMLElement,
   slotName: string,
-  isInline: boolean
+  isInline: boolean,
+  placement: HostPlacement = lightDomPlacement(chatWrapper)
 ) {
   const mount = new CustomEvent('cds-aichat-markdown-plugin-host-mount', {
     bubbles: true,
@@ -112,7 +132,7 @@ export function mountHost(
   });
   chatWrapper.dispatchEvent(mount);
   if (!mount.defaultPrevented) {
-    chatWrapper.appendChild(host);
+    placement.place([host]);
   }
 }
 

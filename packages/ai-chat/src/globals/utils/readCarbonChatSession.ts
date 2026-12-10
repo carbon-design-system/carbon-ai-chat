@@ -7,10 +7,10 @@
  *  @license
  */
 
-import { VERSION } from '../../chat/utils/environmentVariables';
-import { PersistedState } from '../../types/state/AppState';
-import { IS_SESSION_STORAGE } from '../../chat/utils/browserUtils';
-import { getSuffix } from '../../chat/services/NamespaceService';
+import { VERSION } from '../../sdk/utils/environmentVariables.js';
+import { PersistedState } from '../../types/state/AppState.js';
+import { IS_SESSION_STORAGE } from '../../sdk/utils/browserUtils.js';
+import { getSuffix } from '../../sdk/services/NamespaceService.js';
 
 /**
  * Reads and validates the Carbon AI Chat session from sessionStorage.
@@ -18,6 +18,10 @@ import { getSuffix } from '../../chat/services/NamespaceService';
  * session was written by a different version of the library (version mismatch).
  *
  * Pass the same namespace value as {@link PublicConfig.namespace} (if any).
+ *
+ * @deprecated Removed in 2.0.0, which no longer saves session state to `sessionStorage`. Set
+ * {@link PublicConfig.persistedState}, save the value {@link PersistedStateConfig.onStateChange}
+ * gives you, and read your own copy instead.
  *
  * @category Utilities
  *

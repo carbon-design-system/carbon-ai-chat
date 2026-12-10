@@ -8,8 +8,8 @@
  */
 
 import React from 'react';
-import { useSelector } from '../../../hooks/useSelector';
-import { AppState } from '../../../../types/state/AppState';
+import { useSelector } from '../../../hooks/useSelector.js';
+import { AppState } from '../../../../types/state/AppState.js';
 
 interface SystemMessageProps {
   /**

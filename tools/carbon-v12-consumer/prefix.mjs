@@ -394,10 +394,7 @@ async function publicReceipt({ packageName, prefix, output }, root) {
   }
   const layers = [];
   for (const [layerName, installedRoot] of roots) {
-    const input = join(
-      installedRoot,
-      layerName === 'ai-chat' ? 'dist/es' : 'es'
-    );
+    const input = join(installedRoot, 'es');
     const destination = join(output, layerName);
     await access(destination);
     const manifest = join(destination, 'custom-elements.json');
@@ -495,9 +492,18 @@ async function transformHistorical({ consumer, historical, chain }) {
       )
     ).href
   );
+  // 1.x published its modules under dist/es, and the runner reads es unless
+  // --src names another tree.
   const receipt = await runner.run({
     packageRoot: chain.roots['ai-chat'],
-    argv: ['--prefix', 'history-v1', '--out', join(historical, 'generated')],
+    argv: [
+      '--prefix',
+      'history-v1',
+      '--out',
+      join(historical, 'generated'),
+      '--src',
+      join(chain.roots['ai-chat'], 'dist/es'),
+    ],
   });
   for (const layer of receipt.layers) {
     assert.equal(
@@ -656,7 +662,7 @@ async function transformCurrent({ consumer, runNpm, chain }) {
       name: 'create-ai-chat-prefixed-build',
       prefix,
       output: join(consumer, `generated-${prefix}`),
-      source: join(chain.roots['ai-chat'], 'dist/es'),
+      source: join(chain.roots['ai-chat'], 'es'),
       runNpm,
     });
     assert.deepEqual(receipt.layers.map((layer) => layer.name).sort(), [

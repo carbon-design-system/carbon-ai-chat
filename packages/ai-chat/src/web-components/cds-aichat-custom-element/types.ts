@@ -7,19 +7,19 @@
  *  @license
  */
 
-import type { PublicConfig } from '../../types/config/PublicConfig';
-import type { ChatInstance } from '../../types/instance/ChatInstance';
+import type { PublicConfig } from '../../types/config/PublicConfig.js';
+import type { ChatInstance } from '../../types/instance/ChatInstance.js';
 import type {
   BusEventViewChange,
   BusEventViewPreChange,
-} from '../../types/events/eventBusTypes';
+} from '../../types/events/eventBusTypes.js';
 import type {
   WCMarkdown,
   WCRenderCustomMessageFooter,
   WCRenderCustomRequestFooter,
   WCRenderUserDefinedResponse,
   WCRenderUserDefinedInputNode,
-} from '../../types/component/ChatContainer';
+} from '../../types/component/ChatContainer.js';
 
 /**
  * Attributes interface for the cds-aichat-custom-element web component.
@@ -98,9 +98,8 @@ interface CdsAiChatCustomElementAttributes extends Omit<
 
   /**
    * Optional callback to render user defined responses. The inner container manages event listening, slot
-   * tracking, streaming state, and element lifecycle. Its output and the instance's writeable elements stay
-   * inside this element's shadow root. Page CSS does not reach them. Content you slot by hand stays in page DOM.
-   * The container element and both React hosts use page DOM for callback output and writeable elements.
+   * tracking, streaming state, and element lifecycle. Its output goes in this element's light DOM, as the
+   * instance's writeable elements and content you slot by hand do, so page CSS reaches it.
    */
   renderUserDefinedResponse?: WCRenderUserDefinedResponse;
 

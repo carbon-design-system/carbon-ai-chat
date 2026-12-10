@@ -9,18 +9,20 @@
 
 import React from 'react';
 
-import { HasServiceManager } from '../../../hocs/withServiceManager';
-import { AppState } from '../../../../types/state/AppState';
-import { HasRequestFocus } from '../../../../types/utilities/HasRequestFocus';
-import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem';
-import { useSelector } from '../../../hooks/useSelector';
-import { shallowEqual } from '../../../store/appStore';
-import { selectHumanAgentDisplayState } from '../../../store/selectors';
-import { RealConnectToHumanAgent } from './RealConnectToHumanAgent';
+import { HasServiceManager } from '../../../hocs/withServiceManager.js';
+import { AppState } from '../../../../types/state/AppState.js';
+import { HasRequestFocus } from '../../../../types/utilities/HasRequestFocus.js';
+import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem.js';
+import { useSelector } from '../../../hooks/useSelector.js';
+import { usePublicChatState } from '../../../hooks/usePublicChatState.js';
+import { useMessageItem } from '../../../hooks/useDrawnMessageItems.js';
+import { shallowEqual } from '../../../../sdk/store/appStore.js';
+import { humanAgentDisplayStateOf } from '../../../../sdk/store/selectors.js';
+import { RealConnectToHumanAgent } from './RealConnectToHumanAgent.js';
 import {
   ConnectToHumanAgentItem,
   MessageResponse,
-} from '../../../../types/messaging/Messages';
+} from '../../../../types/messaging/Messages.js';
 
 interface ConnectToHumanAgentProps extends HasServiceManager, HasRequestFocus {
   /**
@@ -60,18 +62,19 @@ function ConnectToHumanAgent(props: ConnectToHumanAgentProps) {
   // longer re-render when human-agent state changes (typing indicators, unread
   // counts). `shallowEqual` keeps a new slice reference with unchanged fields
   // from re-rendering.
-  const agentDisplayState = useSelector(
-    selectHumanAgentDisplayState,
+  const humanAgent = usePublicChatState(
+    (state) => state.humanAgent,
     shallowEqual
   );
-  const humanAgentState = useSelector(
-    (state: AppState) => state.humanAgentState,
-    shallowEqual
+  const agentDisplayState = humanAgentDisplayStateOf(humanAgent);
+  // Which card is connecting is view state; public state doesn't publish it.
+  const activeLocalMessageID = useSelector(
+    (state: AppState) => state.humanAgentState.activeLocalMessageID
   );
-  const persistedHumanAgentState = useSelector(
-    (state: AppState) => state.persistedToBrowserStorage.humanAgentState,
-    shallowEqual
-  );
+
+  // What the chat found about agents when it got the card.
+  const onlineStatus = useMessageItem(localMessage.ui_state.id)?.humanAgent
+    ?.onlineStatus;
 
   const hasServiceDesk = useSelector((state: AppState) =>
     Boolean(state.config.public.serviceDeskFactory)
@@ -88,8 +91,9 @@ function ConnectToHumanAgent(props: ConnectToHumanAgentProps) {
         originalMessage={originalMessage}
         serviceManager={serviceManager}
         disableUserInputs={childDisableUserInputs}
-        humanAgentState={humanAgentState}
-        persistedHumanAgentState={persistedHumanAgentState}
+        activeLocalMessageID={activeLocalMessageID}
+        onlineStatus={onlineStatus}
+        humanAgent={humanAgent}
         agentDisplayState={agentDisplayState}
         requestFocus={requestFocus}
       />

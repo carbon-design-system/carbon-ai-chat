@@ -9,8 +9,8 @@
 
 import type { ComponentType } from 'react';
 
-import type { ChatAppEntryProps } from '../../chat/ChatAppEntry';
-import { resolvablePromise } from '../../chat/utils/resolvablePromise';
+import type { ChatAppEntryProps } from '../../chat/ChatAppEntry.js';
+import { resolvablePromise } from '../../sdk/utils/resolvablePromise.js';
 
 /**
  * Private seam between `cds-aichat-container` and whatever renders the React
@@ -58,10 +58,6 @@ function whenDefaultRenderer(): Promise<ChatRenderer> {
   return defaultRendererReady;
 }
 
-export {
-  ChatRenderer,
-  ChatRenderMount,
-  getDefaultRenderer,
-  installDefaultRenderer,
-  whenDefaultRenderer,
-};
+export { getDefaultRenderer, installDefaultRenderer, whenDefaultRenderer };
+/** @internal */
+export type { ChatRenderer, ChatRenderMount };
