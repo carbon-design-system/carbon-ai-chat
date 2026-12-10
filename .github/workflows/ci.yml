@@ -95,7 +95,7 @@ jobs:
           - suite: contract manifest
             run: npm run contract:manifest:check
           - suite: ai-chat 1/3
-            run: npm run test --workspace=@carbon/ai-chat -- --shard=1/3 && npm run test:versions
+            run: npm run test --workspace=@carbon/ai-chat -- --shard=1/3 && npm run test:versions && npm run test:close-on-next
           - suite: ai-chat 2/3
             run: npm run test --workspace=@carbon/ai-chat -- --shard=2/3
           - suite: ai-chat 3/3
