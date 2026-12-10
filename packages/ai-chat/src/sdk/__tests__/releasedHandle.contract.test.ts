@@ -132,7 +132,10 @@ describe('SDK released handle', () => {
       },
     };
     current.on(shared);
-    expect(first.off({ type: BusEventType.SEND })).toBe(first);
+    // The types require a handler; untyped JavaScript can pass a type alone.
+    expect(
+      first.off({ type: BusEventType.SEND } as EventBusSubscriptions)
+    ).toBe(first);
     expect(first.off(shared)).toBe(first);
     await current.messaging.send('after off');
     expect(seen).toEqual(['adopter']);
