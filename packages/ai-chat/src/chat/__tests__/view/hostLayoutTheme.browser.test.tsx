@@ -37,7 +37,11 @@ import { untilCalled } from '../helpers/waits';
 const THEME_ACTION = 'Inspect the host theme';
 const FIRST_COLOR = 'rgb(18, 52, 86)';
 const SECOND_COLOR = 'rgb(101, 67, 33)';
-const HOST_TOKENS = ['--cds-background', '--cds-button-primary'];
+const HOST_TOKENS = [
+  '--cds-background',
+  '--cds-button-primary',
+  '--cds-syntax-definition-keyword',
+];
 
 // The card shows the source's host name, so the long URL carries a long,
 // unbroken host name as well as a long path. A browser breaks neither.
@@ -147,6 +151,20 @@ async function themeAction(instance: ChatInstance): Promise<Locator> {
     .poll(() => paintedBackground(action))
     .not.toBe('rgba(0, 0, 0, 0)');
   return action;
+}
+
+/** Every element with `tagName` under `root`, through open shadow roots. */
+function deepQueryAll(root: ParentNode, tagName: string): Element[] {
+  const found: Element[] = [];
+  root.querySelectorAll('*').forEach((element) => {
+    if (element.localName === tagName) {
+      found.push(element);
+    }
+    if (element.shadowRoot) {
+      found.push(...deepQueryAll(element.shadowRoot, tagName));
+    }
+  });
+  return found;
 }
 
 /** Sets the host page's own Carbon tokens on the document root. */
@@ -294,5 +312,42 @@ describe('host layout and theme', () => {
     await expect.poll(() => paintedBackground(action)).toBe(SECOND_COLOR);
     expect(host.before).toHaveBeenCalledTimes(1);
     expect(host.before.mock.calls[0][0]).toBe(host.instance);
+  });
+
+  it("a code block follows the page's syntax tokens", async () => {
+    hostColors('#161616', '#654321');
+    document.documentElement.style.setProperty(
+      '--cds-syntax-definition-keyword',
+      'rgb(1, 2, 3)'
+    );
+    const { instance } = await mount({
+      namespace: 'host-syntax-tokens',
+      openChatByDefault: true,
+      layout: { customProperties: { width: '600px' } },
+    });
+    await act(() =>
+      instance.messaging.addMessage({
+        id: 'host-syntax-code',
+        output: {
+          generic: [
+            {
+              response_type: MessageResponseTypes.TEXT,
+              text: '```javascript\nconst answer = 42;\n```',
+            },
+          ],
+        },
+      })
+    );
+    const keywordColor = () => {
+      const keyword = deepQueryAll(document.body, 'cds-aichat-code-snippet')
+        .flatMap((snippet) =>
+          Array.from(
+            snippet.shadowRoot?.querySelectorAll('.cm-line span') ?? []
+          )
+        )
+        .find((span) => span.textContent === 'const');
+      return keyword ? getComputedStyle(keyword).color : undefined;
+    };
+    await expect.poll(keywordColor, { timeout: 10000 }).toBe('rgb(1, 2, 3)');
   });
 });

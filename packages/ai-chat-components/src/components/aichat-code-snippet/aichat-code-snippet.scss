@@ -5,6 +5,7 @@
  *  LICENSE file in the root directory of this source tree.
  */
 
+@use 'sass:map';
 @use 'sass:string';
 
 @use '@carbon/styles/scss/type';
@@ -18,10 +19,6 @@
 @use '../../globals/scss/vars' as *;
 @use '../../globals/scss/modifiers' as *;
 
-:host-context([data-theme='white']),
-:host-context([storybook-carbon-theme='white']),
-:host-context([data-theme='g10']),
-:host-context([storybook-carbon-theme='g10']),
 :host {
   // Without this the custom element is inline by default. In text-flow
   // contexts (e.g. a contenteditable) the host then picks up the parent's
@@ -30,13 +27,6 @@
   display: block;
 
   @include rounded-modifiers;
-
-  // Automatically output all syntax-* tokens from the Carbon $white theme
-  @each $token, $value in themes.$white {
-    @if string.index($token, 'syntax-') == 1 {
-      --cds-#{$token}: #{$value};
-    }
-  }
 }
 
 // In fill mode, the host needs to fill its container
@@ -55,12 +45,29 @@
   // lives in. (Longer term neither card nor snippet should key off this token
   // for their surface — tracked separately.)
   background: theme.$chat-shell-background;
+  // Syntax colors come from Carbon's public --cds-syntax-* tokens, set on the
+  // page, an ancestor, or the element, so readers check those first. The
+  // private defaults below apply only when none is set. They sit here, not on
+  // the host, so no outside rule can match them. The light or dark palette
+  // follows Carbon's --cds-color-scheme token rather than the page's
+  // color-scheme: a page can ask for dark while every Carbon token is unset,
+  // and the surface above then falls back to white.
+  color-scheme: var(--#{$prefix}-color-scheme, light);
   font-family: inherit;
   max-inline-size: 100%;
   // Insulate from inherited `white-space: pre-wrap` (e.g. contenteditable
   // hosts). Without this, indented newlines in the Lit template render as
   // line boxes between block children, leaving a gap above/below the editor.
   white-space: normal;
+
+  @each $token, $value in themes.$white {
+    @if string.index($token, 'syntax-') == 1 {
+      --_#{$prefix}-aichat-#{$token}: light-dark(
+        #{$value},
+        #{map.get(themes.$g90, $token)}
+      );
+    }
+  }
 
   @include rounded-self;
 
@@ -76,23 +83,18 @@
   block-size: 100%;
 }
 
-:host-context([data-theme='g90']),
-:host-context([storybook-carbon-theme='g90']),
-:host-context([data-theme='g100']),
-:host-context([storybook-carbon-theme='g100']) {
-  @each $token, $value in themes.$g90 {
-    @if string.index($token, 'syntax-') == 1 {
-      --cds-#{$token}: #{$value};
-    }
-  }
-}
-
 .cm-diff-line-inserted {
-  background-color: var(--cds-syntax-inserted);
+  background-color: var(
+    --#{$prefix}-syntax-inserted,
+    var(--_#{$prefix}-aichat-syntax-inserted)
+  );
 }
 
 .cm-diff-line-deleted {
-  background-color: var(--cds-syntax-deleted);
+  background-color: var(
+    --#{$prefix}-syntax-deleted,
+    var(--_#{$prefix}-aichat-syntax-deleted)
+  );
 }
 
 :host([disabled]) {

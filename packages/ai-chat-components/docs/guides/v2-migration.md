@@ -302,6 +302,22 @@ Code that returns or passes these values still type-checks. Code that reads `rea
 
 Some undocumented implementation fields are now `private`, such as the history toolbar's `_handleNewChatButtonClick`. A subclass that used one fails its type check. Use the element's public properties and events instead.
 
+## Code snippet colors and panel direction follow the page
+
+In 1.x, two elements read the page through `:host-context()`, which only Chromium supports. 2.0 drops it, so every browser now behaves the same way.
+
+`cds-aichat-code-snippet` takes its syntax colors from Carbon's `--cds-syntax-*` tokens. Set them on the page, an ancestor, or the element. If none is set, it uses Carbon's light syntax colors. It uses the dark ones when it inherits `--cds-color-scheme: dark`. It no longer reads a `data-theme` attribute. It no longer replaces the syntax tokens you set, either.
+
+In Firefox and Safari, `cds-aichat-code-snippet` now displays as a block, as it did in Chromium. Its header, code area, and footer also round their corners from the `--cds-aichat-border-radius` tokens, as in Chromium. A card sets those tokens, for example.
+
+If you set Carbon tokens by hand on a dark page, add `--cds-color-scheme: dark`, or set the syntax tokens:
+
+```css
+:root {
+  --cds-color-scheme: dark;
+}
+```
+
 ## Deprecations at a glance
 
 These are removed or moved in 2.0. None was deprecated in 1.x.
@@ -326,3 +342,4 @@ These are removed or moved in 2.0. None was deprecated in 1.x.
 | `ReactNode` in `LightDomPortalEventDetail.reactNode`, `RenderInLightDomArgs.content`, and the `renderCustomToken` return | `unknown`. Narrow before use | No |
 | Class component as `SuggestionItem.avatar` | A function component or a Carbon icon | No |
 | Undocumented implementation fields | `private`. Use public properties and events | No |
+| `data-theme` attribute that `cds-aichat-code-snippet` read for syntax colors | `--cds-syntax-*` tokens, or `--cds-color-scheme: dark`. See [the section](#code-snippet-colors-and-panel-direction-follow-the-page) | No |
