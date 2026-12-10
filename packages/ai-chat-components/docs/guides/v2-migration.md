@@ -310,6 +310,8 @@ In 1.x, two elements read the page through `:host-context()`, which only Chromiu
 
 In Firefox and Safari, `cds-aichat-code-snippet` now displays as a block, as it did in Chromium. Its header, code area, and footer also round their corners from the `--cds-aichat-border-radius` tokens, as in Chromium. A card sets those tokens, for example.
 
+`cds-aichat-panel` on a right-to-left page aligns its text to the start, as Firefox and Safari already did. Chromium aligned it to the end.
+
 If you set Carbon tokens by hand on a dark page, add `--cds-color-scheme: dark`, or set the syntax tokens:
 
 ```css

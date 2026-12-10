@@ -643,4 +643,40 @@ describe('cds-aichat-panel', function () {
       expect(bodyWrapper!.classList.contains('has-content')).to.be.true;
     });
   });
+
+  // ========== Direction ==========
+  describe('Direction', () => {
+    async function rtlPanel(panelStyle = '') {
+      const container = await fixture<HTMLDivElement>(html`
+        <div
+          dir="rtl"
+          style="position: relative; inline-size: 400px; block-size: 300px;">
+          <cds-aichat-panel open style=${panelStyle}>
+            <p slot="body"><span>short</span></p>
+          </cds-aichat-panel>
+        </div>
+      `);
+      const panel = container.querySelector(
+        'cds-aichat-panel'
+      ) as CDSAIChatPanel;
+      await panel.updateComplete;
+      return { container, panel };
+    }
+
+    it('aligns slotted text to the start in a right-to-left container', async () => {
+      const { panel } = await rtlPanel();
+      const paragraph = panel.querySelector('p')!;
+      const span = paragraph.querySelector('span')!;
+      const paragraphRight = paragraph.getBoundingClientRect().right;
+      const spanRight = span.getBoundingClientRect().right;
+      expect(Math.abs(paragraphRight - spanRight)).to.be.at.most(1);
+    });
+
+    it('sits at the inline start in a right-to-left container', async () => {
+      const { container, panel } = await rtlPanel('inline-size: 50%;');
+      const containerRight = container.getBoundingClientRect().right;
+      const panelRight = panel.getBoundingClientRect().right;
+      expect(Math.abs(containerRight - panelRight)).to.be.at.most(1);
+    });
+  });
 });
