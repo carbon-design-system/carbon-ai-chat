@@ -45,7 +45,7 @@ afterEach(() => {
 });
 
 describe('SDK teardown ownership', () => {
-  it('keeps a released handle away from its adopted chat', async () => {
+  it("passes a released handle's calls to its adopted chat but none of its listeners", async () => {
     const namespace = 'owner-released-handle';
     const first = await scope.create({ namespace });
     const seen: string[] = [];
@@ -72,7 +72,6 @@ describe('SDK teardown ownership', () => {
       expect(seen).toContain('state');
       expect(selected).toContain(1);
       first.release();
-      const frozen = first.state.get();
       seen.length = 0;
       selected.length = 0;
       expect(first.off(original)).toBe(first);
@@ -88,7 +87,9 @@ describe('SDK teardown ownership', () => {
         MessageState.COMPLETE,
         () => textResponse('current', 'Current')
       );
-      await expect(first.messaging.send('ignored')).resolves.toBeUndefined();
+      await expect(first.messaging.send('ignored')).rejects.toThrow(
+        'read only mode'
+      );
       await expect(
         first.updateConfig({ namespace: 'owner-unclaimed', isReadonly: false })
       ).resolves.toBeUndefined();
@@ -123,9 +124,9 @@ describe('SDK teardown ownership', () => {
         );
         await expect(
           first.messaging.addFile(new File(['owned'], 'owned.txt'))
-        ).rejects.toThrow('This chat handle was released');
+        ).rejects.toThrow("There's no upload.onFileUpload in the config");
         expect(first.messaging.removeFile('absent')).toBeUndefined();
-        expect(first.state.get()).toBe(frozen);
+        expect(first.state.get()).toBe(current.state.get());
         expect(current.state.get().messages.map(({ id }) => id)).toEqual(
           expect.arrayContaining(['current', 'later'])
         );
