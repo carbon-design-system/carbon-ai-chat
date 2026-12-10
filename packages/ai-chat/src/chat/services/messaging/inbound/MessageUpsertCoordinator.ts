@@ -670,7 +670,7 @@ class MessageUpsertCoordinator {
     isCurrent: () => boolean,
     initialRestartCount: number
   ): Promise<void> {
-    const { store, messageCoordinator: messageService } = this.serviceManager;
+    const { store, messageCoordinator } = this.serviceManager;
 
     message.request_id ??= options.requestMessage?.id;
     addDefaultsToMessage(message);
@@ -715,9 +715,9 @@ class MessageUpsertCoordinator {
     // it down unless something is still streaming.
     if (
       store.getState().config.public.messaging?.showStopButtonImmediately &&
-      !messageService.inboundStreaming.streamingMessageID
+      !messageCoordinator.inboundStreaming.streamingMessageID
     ) {
-      messageService.hideStopStreamingButtonIfNoUpsertStreaming();
+      messageCoordinator.hideStopStreamingButtonIfNoUpsertStreaming();
     }
 
     await this.showReceivedItems(
@@ -1044,21 +1044,21 @@ class MessageUpsertCoordinator {
     result: MessageResponse,
     wasStreaming: boolean
   ) {
-    const { messageCoordinator: messageService } = this.serviceManager;
+    const { messageCoordinator } = this.serviceManager;
 
     if (nextState === MessageState.STREAMING) {
       const flags = (result.output?.generic ?? []).map(
         (item) => item?.streaming_metadata?.cancellable
       );
       if (flags.includes(false)) {
-        messageService.updateStreamingCancellation(result.id, false);
+        messageCoordinator.updateStreamingCancellation(result.id, false);
       } else if (flags.includes(true)) {
-        messageService.updateStreamingCancellation(result.id, true);
+        messageCoordinator.updateStreamingCancellation(result.id, true);
       }
       return;
     }
 
-    messageService.clearStreamingCancellation(result.id);
+    messageCoordinator.clearStreamingCancellation(result.id);
 
     // COMPLETE and ERROR are both terminal for this message — but the affordance only
     // goes away once nothing else is streaming. `runOne` already dropped this message
