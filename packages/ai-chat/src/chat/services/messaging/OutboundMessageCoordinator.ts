@@ -169,7 +169,7 @@ class OutboundMessageCoordinator {
       );
     }
 
-    this.serviceManager.messageUpsertCoordinator.endStreamingForRequest(
+    this.serviceManager.messageCoordinator.endIncomingStreamingForRequest(
       pendingRequest.message.id,
       pendingRequest.generation
     );
@@ -284,14 +284,13 @@ class OutboundMessageCoordinator {
 
     this.setMessageErrorState(pendingRequest, MessageErrorState.NONE);
 
-    const { store, messageUpsertCoordinator, messageCoordinator } =
-      this.serviceManager;
+    const { store, messageCoordinator } = this.serviceManager;
     // Stop settles native streams before this runs, but retains their state and owner.
     const hasStreamedResponse = Object.keys(
       store.getState().allMessagesByID
     ).some(
       (id) =>
-        messageUpsertCoordinator.getState(id) === MessageState.STREAMING &&
+        messageCoordinator.getIncomingState(id) === MessageState.STREAMING &&
         messageCoordinator.isResponseOwnedByRequest(id, message.id)
     );
     if (!hasStreamedResponse) {
@@ -336,12 +335,12 @@ class OutboundMessageCoordinator {
       return;
     }
 
-    const { chunkProcessingService } = this.serviceManager;
+    const { messageCoordinator } = this.serviceManager;
     const {
       formattingErrors: chunkErrors,
       reportedErrors,
       finish,
-    } = chunkProcessingService.trackRequestErrors(
+    } = messageCoordinator.trackChunkRequestErrors(
       current.message.id,
       current.sendMessageController.signal
     );

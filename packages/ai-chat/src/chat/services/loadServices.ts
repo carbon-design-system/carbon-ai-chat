@@ -16,19 +16,16 @@ import {
 } from '../utils/customPromptLine';
 import { MessagePresentationAdapter } from './messaging/presentation/MessagePresentationAdapter';
 import { ChatInstanceService } from './ChatInstanceService';
-import { ChunkProcessingService } from './messaging/inbound/ChunkProcessingService';
 import { HydrationService } from './HydrationService';
 import { InputActionsService } from './InputActionsService';
 import { PublicStateService } from './PublicStateService';
 import { MessageCoordinator } from './messaging/MessageCoordinator';
-import { ReceiveService } from './messaging/inbound/ReceiveService';
 import { SlotEventService } from './messaging/presentation/SlotEventService';
 import { StreamAnnouncerService } from './messaging/presentation/StreamAnnouncerService';
 import { ViewService } from './ViewService';
 import { EventBus } from '../events/EventBus';
 import { HistoryService } from './HistoryService';
 import { createCustomPanelManager } from './CustomPanelManager';
-import { MessageUpsertCoordinator } from './messaging/inbound/MessageUpsertCoordinator';
 import { NamespaceService } from './NamespaceService';
 import { ServiceManager } from './ServiceManager';
 import { ThemeWatcherService } from './ThemeWatcherService';
@@ -54,6 +51,10 @@ type CreateServiceManagerFunction = (
  */
 function createMessagePresentationAdapter(serviceManager: ServiceManager) {
   return new MessagePresentationAdapter({
+    openHomeScreen: () =>
+      serviceManager.store.dispatch(actions.setHomeScreenIsOpen(true)),
+    openHistoryResponsePanel: (local) =>
+      serviceManager.actions.openResponsePanel(local, true),
     getMessagesScrollBottom: () =>
       serviceManager.mainWindow?.getMessagesScrollBottom(),
     restoreMessagesScroll: (scrollBottom) =>
@@ -137,12 +138,8 @@ function createServiceManager(publicConfig: PublicConfig) {
       );
     },
   });
-  serviceManager.chunkProcessingService = new ChunkProcessingService(
-    serviceManager
-  );
   serviceManager.slotEventService = new SlotEventService(serviceManager);
   serviceManager.hydrationService = new HydrationService(serviceManager);
-  serviceManager.receiveService = new ReceiveService(serviceManager);
   serviceManager.viewService = new ViewService(serviceManager);
   serviceManager.eventBus = new EventBus();
   serviceManager.store = doCreateStore(publicConfig, serviceManager);
@@ -152,9 +149,6 @@ function createServiceManager(publicConfig: PublicConfig) {
     createMessagePresentationAdapter(serviceManager)
   );
   serviceManager.historyService = new HistoryService(serviceManager);
-  serviceManager.messageUpsertCoordinator = new MessageUpsertCoordinator(
-    serviceManager
-  );
   serviceManager.messageCoordinator.configureMessageTimeout(publicConfig);
   serviceManager.store.subscribe(copyToSessionStorage(serviceManager));
   // Single post-boot owner of `serviceManager.intl`: rebuild it whenever the
