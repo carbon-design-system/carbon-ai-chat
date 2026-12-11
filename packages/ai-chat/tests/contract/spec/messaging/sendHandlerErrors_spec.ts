@@ -153,6 +153,7 @@ describeShared('a throwing send handler', (makeDriver) => {
       await settle(chat, 'hello', { silent: true });
       const messages = chat.messages();
       expect(messages).toHaveLength(2);
+      expect(messages[1]).toMatchObject({ thread_id: 'main' });
       const reply = messages[1] as {
         output?: { generic?: { response_type: string }[] };
       };
