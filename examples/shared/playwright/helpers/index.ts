@@ -55,3 +55,14 @@ export async function openExample(page: Page) {
 export async function waitForChatReady(page: Page, inputTestId: string) {
   await expect(page.getByTestId(inputTestId)).toBeVisible();
 }
+
+/**
+ * Picks a demo from the reasoning examples' welcome dropdown, which is named
+ * by its title. Keep the title in step with the examples' `customSendMessage.ts`.
+ */
+export async function pickReasoningDemo(page: Page, demo: string) {
+  await page
+    .getByRole('combobox', { name: 'Pick a reasoning demo', exact: true })
+    .click();
+  await page.getByRole('option', { name: demo, exact: true }).click();
+}
