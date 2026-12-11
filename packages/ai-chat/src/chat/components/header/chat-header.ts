@@ -12,7 +12,7 @@ import { property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { carbonElement } from '@carbon/ai-chat-components/es/globals/decorators/index.js';
 import '@carbon/ai-chat-components/es/components/chat-shell/src/chat-header.js';
-import '@carbon/web-components/es/components/ai-label/ai-label.js';
+import CDSAILabel from '@carbon/web-components/es/components/ai-label/ai-label.js';
 import '@carbon/web-components/es/components/ai-label/ai-label-action-button.js';
 import { AI_LABEL_SIZE } from '@carbon/web-components/es/components/ai-label/defs.js';
 import { POPOVER_ALIGNMENT } from '@carbon/web-components/es/components/popover/defs.js';
@@ -58,6 +58,8 @@ type HeaderIconTransform = (icon: ToolbarAction['icon']) => CarbonIcon;
 
 @carbonElement('cds-aichat-header-view')
 class HeaderView extends NativeChatView implements HeaderProps {
+  private readonly defaultAiLabelButtonLabel = new CDSAILabel().buttonLabel;
+
   @property({ attribute: false })
   onClose: HeaderProps['onClose'];
 
@@ -203,9 +205,10 @@ class HeaderView extends NativeChatView implements HeaderProps {
         restartButtonLabel: this.languagePack.buttons_restart,
       }).map((action) => ({
         ...action,
-        icon: this.transformIcon
-          ? this.transformIcon(action.icon)
-          : (action.icon as CarbonIcon),
+        icon:
+          action.icon && this.transformIcon
+            ? this.transformIcon(action.icon)
+            : (action.icon as CarbonIcon),
       }));
     }
     return this.actions;
@@ -289,8 +292,7 @@ class HeaderView extends NativeChatView implements HeaderProps {
                     slot="decorator"
                     class="cds-aichat--header__slug"
                     size=${AI_LABEL_SIZE.EXTRA_SMALL}
-                    aria-label=${languagePack.ai_slug_label}
-                    role="button"
+                    .buttonLabel=${languagePack.ai_slug_label || this.defaultAiLabelButtonLabel}
                     .alignment=${isRTL ? POPOVER_ALIGNMENT.BOTTOM_LEFT : POPOVER_ALIGNMENT.BOTTOM_RIGHT}>
                     <div
                       slot="body-text"

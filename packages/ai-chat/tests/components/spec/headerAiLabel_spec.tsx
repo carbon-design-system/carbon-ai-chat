@@ -12,8 +12,9 @@ import type CDSAILabel from '@carbon/web-components/es/components/ai-label/ai-la
 import { enLanguagePack } from '../../../src/types/config/LanguagePack';
 import {
   createBaseConfig,
+  applyConfigChange,
   getChatShadowRoot,
-  renderChatAndGetInstance,
+  renderChatAndGetInstanceWithStore,
   setupAfterEach,
   setupBeforeEach,
 } from '../../test_helpers';
@@ -23,7 +24,7 @@ describe('Header AI label', () => {
   afterEach(setupAfterEach);
 
   async function renderAILabel(strings?: { ai_slug_label: string }) {
-    await renderChatAndGetInstance({
+    const { store } = await renderChatAndGetInstanceWithStore({
       ...createBaseConfig(),
       openChatByDefault: true,
       ...(strings ? { strings } : {}),
@@ -36,11 +37,11 @@ describe('Header AI label', () => {
       return element;
     });
     await aiLabel.updateComplete;
-    return aiLabel;
+    return { aiLabel, store };
   }
 
   it('exposes one button, named from the language pack', async () => {
-    const aiLabel = await renderAILabel();
+    const { aiLabel } = await renderAILabel();
 
     // Carbon renders the label's own button, so the host adds no second one.
     expect(aiLabel.hasAttribute('role')).toBe(false);
@@ -53,12 +54,27 @@ describe('Header AI label', () => {
   });
 
   it("falls back to Carbon's button name when the label is empty", async () => {
-    const aiLabel = await renderAILabel({ ai_slug_label: '' });
+    const { aiLabel } = await renderAILabel({ ai_slug_label: '' });
     const carbonDefault = (document.createElement('cds-ai-label') as CDSAILabel)
       .buttonLabel;
 
     const button = aiLabel.shadowRoot?.querySelector('button');
     expect(carbonDefault).toBeTruthy();
+    expect(button?.getAttribute('aria-label')).toBe(`AI - ${carbonDefault}`);
+  });
+
+  it("restores Carbon's button name when a live label becomes empty", async () => {
+    const { aiLabel, store } = await renderAILabel({
+      ai_slug_label: 'Custom label',
+    });
+    const button = aiLabel.shadowRoot?.querySelector('button');
+    expect(button?.getAttribute('aria-label')).toBe('AI - Custom label');
+    const carbonDefault = (document.createElement('cds-ai-label') as CDSAILabel)
+      .buttonLabel;
+
+    applyConfigChange(store, { strings: { ai_slug_label: '' } });
+    await waitFor(() => expect(aiLabel.buttonLabel).toBe(carbonDefault));
+    await aiLabel.updateComplete;
     expect(button?.getAttribute('aria-label')).toBe(`AI - ${carbonDefault}`);
   });
 });
