@@ -9,8 +9,8 @@
 
 import { html, fixture, expect, waitUntil } from '@open-wc/testing';
 import { resetMouse, sendMouse } from '../../../__tests__/browser/input.js';
-import '@carbon/ai-chat-components/es/components/table/index.js';
-import type CDSAIChatTable from '@carbon/ai-chat-components/es/components/table/src/table.js';
+import '../index.js';
+import type CDSAIChatTable from '../src/table.js';
 import {
   paintedBackground,
   textContrast,

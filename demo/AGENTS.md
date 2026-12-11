@@ -58,4 +58,10 @@ npm test -- --ui
 
 These commands preserve the script's `NODE_OPTIONS` preload.
 
+What the suite runs:
+
+- **The production build.** The `test` script runs `playwright test` alone. Its `webServer` builds the demo with `npm run build`, then serves it with `npm run preview`. It never builds the chat packages.
+- **Chromium and Firefox.** The `chromium-upsert-message` project runs the suite again in Chromium, sending through `upsertMessage`. WebKit runs only `inline-markdown-selection.spec.ts`, after Chromium and Firefox run it in turn, because the three share the system clipboard. The projects are in [playwright.config.ts](playwright.config.ts).
+- **Strict CSP.** The demo ships no CSP, so a spec adds one: call `installTestCsp()` and `installCspGuard()` before `page.goto`, then `expectNoCspViolations()`, all from `tests/utils.ts`. This needs the production build, because Vite's dev client injects inline styles that break `style-src 'self'`.
+
 The suite runs on a port derived from the checkout's path, in 3100–3999, so it never meets the dev server on 3001 or another worktree's suite. `PORT` overrides it. When `CI` is unset, Playwright reuses a server already on that port and skips its own demo build and preview. Global setup then fails the run unless the server serves this checkout's `demo/dist/index.html`. On that failure, stop the server on the port or set `PORT` to a free one. Don't work around the check.

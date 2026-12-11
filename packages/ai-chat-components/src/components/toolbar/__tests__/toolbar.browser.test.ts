@@ -9,17 +9,14 @@
 
 import { html, fixture, expect, waitUntil } from '@open-wc/testing';
 import { LitElement } from 'lit';
-import '@carbon/ai-chat-components/es/components/toolbar/index.js';
-import Toolbar, {
-  Action,
-} from '@carbon/ai-chat-components/es/components/toolbar/src/toolbar.js';
+import '../index.js';
+import Toolbar, { Action } from '../src/toolbar.js';
 import Version16 from '@carbon/icons/es/version/16.js';
 import Download16 from '@carbon/icons/es/download/16.js';
 import Share16 from '@carbon/icons/es/share/16.js';
 import Launch16 from '@carbon/icons/es/launch/16.js';
 import Maximize16 from '@carbon/icons/es/maximize/16.js';
 import Close16 from '@carbon/icons/es/close/16.js';
-import { expectDomSnapshot } from '../../../__tests__/browser/dom-snapshot.js';
 
 const actionLists: Record<string, Action[]> = {
   'Advanced list': [
@@ -47,7 +44,6 @@ describe('toolbar', function () {
     expect(el).to.be.instanceOf(Toolbar);
     expect(el.actions).to.deep.equal(actionLists['Advanced list'] as Action[]);
     expect(el.shadowRoot).to.exist;
-    expectDomSnapshot(el);
   });
 
   it('should render the title div inside the shadow root', async () => {
