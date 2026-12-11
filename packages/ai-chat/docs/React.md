@@ -187,7 +187,7 @@ function renderUserDefinedResponse(
 }
 ```
 
-The renderer can also read your app's state, or drive streaming. Wrap the prop in `useCallback` so it changes only when your state does, and read {@link RenderUserDefinedState.partialItems | partialItems} for streaming — see [the streaming model](./Responses.md#streaming-and-updates) for how `partialItems` and chunk correlation work. For runnable versions, see the [basic](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/react/basic) and [streaming](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/react/reasoning-with-streaming-generic-items) examples.
+The renderer can also read your app's state, or drive streaming. Wrap the prop in `useCallback` so it changes only when your state does, and read {@link RenderUserDefinedState.partialItems | partialItems} for streaming — see [the streaming model](./Responses.md#streaming-and-updates) for how `partialItems` and chunk correlation work. For runnable versions, see the [basic](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/react/basic) and [streaming](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/react/upsert-message-reasoning-with-streaming-generic-items) examples.
 
 ## Slots
 
@@ -229,7 +229,7 @@ For a runnable version, see the [workspace example](https://github.com/carbon-de
 
 Carbon AI Chat ships as an ES module, with no CJS build. See the [Jest documentation](https://jestjs.io/docs/code-transformation) for how to transform ESM to CJS with `babel-jest` or `ts-jest`.
 
-See [jsdom examples](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/react/tests-jest-jsdom) and [happydom examples](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/react/tests-jest-happydom).
+See the [happy-dom example](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/react/tests-jest-happydom).
 
 ## Custom message footer
 

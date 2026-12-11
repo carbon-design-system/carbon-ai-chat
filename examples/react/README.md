@@ -493,27 +493,6 @@ React example that rehydrates a conversation containing multiple `user_defined` 
 
 </details>
 
-### [Integrations / watsonx.ai](./integrations-watsonx/README.md)
-
-Connects `ChatCustomElement` to IBM watsonx.ai for real streaming text generation, using a small Express proxy to handle IAM auth and CORS.
-
-**Start command:** `npm run start --workspace=@carbon/ai-chat-examples-react-integrations-watsonx`
-
-<details>
-<summary>APIs and props demonstrated</summary>
-
-| Symbol | Package / kind | Role in this example |
-| --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat UI. |
-| `PublicConfig` | `@carbon/ai-chat` type | Config shape. |
-| `customSendMessage` | `messaging` prop | Streams from watsonx.ai via SSE proxy. |
-| `MessageRequest`, `MessageResponse`, `MessageResponseTypes` | `@carbon/ai-chat` | Request/response shapes. |
-| `PartialItemChunkWithId` | `@carbon/ai-chat` type | Streaming chunk shape. |
-| `instance.messaging.addMessage` / `addMessageChunk` | `ChatInstance` API | Welcome + streamed chunks. |
-| `fetchEventSource` | `@microsoft/fetch-event-source` | SSE client. |
-
-</details>
-
 ### [Markdown overrides (code block, table, link, image, checklist)](./markdown-override/README.md)
 
 `ChatCustomElement` configured with `markdown.customRenderers` to demonstrate all five override hooks at once: replacing the fenced-code renderer (`codeBlock`), replacing the table renderer (`table`), rewriting link attributes (`link`), resolving and decorating images (`image`), and making task-list checkboxes actionable (`checklist`).
@@ -864,77 +843,6 @@ The Mentions & Commands example with a `renderCustomToken` supplied for mentions
 
 </details>
 
-### [Reasoning steps](./reasoning-steps/README.md)
-
-Mocks two reasoning-streaming patterns — discrete `ReasoningStep` items (the default behavior) and a single long-form `reasoning.content` trace — picked from a dropdown on the welcome message.
-
-**Start command:** `npm run start --workspace=@carbon/ai-chat-examples-react-reasoning-steps`
-
-<details>
-<summary>APIs and props demonstrated</summary>
-
-| Symbol | Package / kind | Role in this example |
-| --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat UI. |
-| `PublicConfig` | `@carbon/ai-chat` type | Config shape. |
-| `customSendMessage` | `messaging` prop | Dispatches to scenario runners. |
-| `MessageResponseTypes.OPTION` | `@carbon/ai-chat` | Welcome-message scenario picker. |
-| `OptionItemPreference.DROPDOWN` | `@carbon/ai-chat` enum | Renders scenario picker as a dropdown. |
-| `ReasoningStep` | `@carbon/ai-chat` type | Individual reasoning step payload. |
-| `MessageResponseOptions` | `@carbon/ai-chat` type | `message_options` carrying `reasoning.{steps,content}`. |
-| `StreamChunk` | `@carbon/ai-chat` type | Chunk shape for streaming. |
-| `instance.messaging.addMessage` / `addMessageChunk` | `ChatInstance` API | Emit welcome + streamed chunks. |
-| `CustomSendMessageOptions.signal` | `@carbon/ai-chat` | Abort signal for cancellation. |
-
-</details>
-
-### [Reasoning steps (controlled)](./reasoning-steps-controlled/README.md)
-
-Mocks a controlled reasoning-step flow: the parent reasoning panel stays collapsed via `reasoning.open_state: CLOSE`, every individual step is pre-expanded, and a custom "Thinking..." indicator driven by `instance.updateIsMessageLoadingCounter` replaces the default reasoning UI.
-
-**Start command:** `npm run start --workspace=@carbon/ai-chat-examples-react-reasoning-steps-controlled`
-
-<details>
-<summary>APIs and props demonstrated</summary>
-
-| Symbol | Package / kind | Role in this example |
-| --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat UI. |
-| `PublicConfig` | `@carbon/ai-chat` type | Config shape. |
-| `customSendMessage` | `messaging` prop | Runs the controlled reasoning scenario. |
-| `ReasoningStep` / `ReasoningStepOpenState` | `@carbon/ai-chat` types | Reasoning payloads + controlled open-state values. |
-| `MessageResponseOptions` | `@carbon/ai-chat` type | `message_options` carrying `reasoning.{steps,open_state}`. |
-| `StreamChunk` | `@carbon/ai-chat` type | Chunk shape for streaming. |
-| `instance.messaging.addMessage` / `addMessageChunk` | `ChatInstance` API | Emit welcome + streamed chunks. |
-| `instance.updateIsMessageLoadingCounter` | `ChatInstance` API | Custom loading label that replaces the default UI. |
-| `CustomSendMessageOptions.signal` | `@carbon/ai-chat` | Abort signal for cancellation. |
-
-</details>
-
-### [Reasoning with Streaming Generic Items](./reasoning-with-streaming-generic-items/README.md)
-
-Each reasoning step's `content` is a `GenericItem[]` — a `TextItem` whose `text` field is streamed token by token, followed by a `user_defined` summary card appended when the step finishes.
-
-**Start command:** `npm run start --workspace=@carbon/ai-chat-examples-react-reasoning-with-streaming-generic-items`
-
-<details>
-<summary>APIs and props demonstrated</summary>
-
-| Symbol | Package / kind | Role in this example |
-| --- | --- | --- |
-| `ChatContainer` | `@carbon/ai-chat` component | Mounts the chat UI. |
-| `PublicConfig` | `@carbon/ai-chat` type | Config shape. |
-| `renderUserDefinedResponse` | `ChatContainer` prop | Renders the `user_defined` summary card inside each reasoning step. |
-| `RenderUserDefinedState` | `@carbon/ai-chat` type | Callback argument shape. |
-| `ReasoningStep` with `content: GenericItem[]` | `@carbon/ai-chat` type | Per-step array of inline response items. |
-| `MessageResponseTypes.TEXT` / `MessageResponseTypes.USER_DEFINED` | `@carbon/ai-chat` enum | Item kinds composed into the step's content array. |
-| `UserDefinedItem` | `@carbon/ai-chat` type | The appended summary card payload. |
-| `MessageResponseOptions` / `StreamChunk` | `@carbon/ai-chat` types | Chunk shape used to re-push updated `reasoning.steps` per token. |
-| `instance.messaging.addMessage` / `addMessageChunk` | `ChatInstance` API | Emit welcome + streamed chunks. |
-| `CustomSendMessageOptions.signal` | `@carbon/ai-chat` | Abort signal for cancellation. |
-
-</details>
-
 ### [Tests / Jest (happy-dom)](./tests-jest-happydom/README.md)
 
 Jest + `@happy-dom/jest-environment` setup that exercises `ChatContainer` end-to-end, including shadow-DOM queries via `PageObjectId` selectors.
@@ -954,27 +862,6 @@ Jest + `@happy-dom/jest-environment` setup that exercises `ChatContainer` end-to
 | `@testing-library/react` | test util | `waitFor` + a `renderChatContainer` helper. |
 | `@testing-library/jest-dom` | test util | DOM matchers. |
 | `@happy-dom/jest-environment` | jest env | Shadow-DOM-capable DOM environment. |
-
-</details>
-
-### [Tests / Jest (jsdom)](./tests-jest-jsdom/README.md)
-
-Baseline Jest + `jest-environment-jsdom` setup that verifies `ChatContainer` mounts its web-component wrapper. Kept intentionally simple because jsdom does not support shadow DOM.
-
-**Start command:** `npm run test --workspace=@carbon/ai-chat-examples-react-tests-jest-jsdom`
-
-<details>
-<summary>APIs and props demonstrated</summary>
-
-| Symbol | Package / kind | Role in this example |
-| --- | --- | --- |
-| `ChatContainer` | `@carbon/ai-chat` component | Mounted under test. |
-| `messaging.customSendMessage` | config prop | Inline no-op mock. |
-| `renderWriteableElements.headerBottomElement` | component prop | React node inserted into the header bottom slot. |
-| `data-testid` | component prop | Passed through to the root element for querying. |
-| `@testing-library/react` | test util | `render`, `act`, `waitFor`. |
-| `@testing-library/jest-dom` | test util | DOM matchers. |
-| `jest-environment-jsdom` | jest env | Default Jest DOM environment (no shadow-DOM support). |
 
 </details>
 
@@ -1002,31 +889,6 @@ Tests `ChatContainer` with Vitest and happy-dom, covering chat mounting, launche
 | `render`, `act`, `waitFor`, `cleanup` | `@testing-library/react` utilities | Mount components, wait for updates, and clean up each test. |
 | `vi.mock`, `expect.addSnapshotSerializer` | Vitest utilities | Stub browser dependencies and normalize snapshots. |
 | `happy-dom` | Test environment | Provides DOM APIs for the Vitest suite. |
-
-</details>
-
-### [Theme Plex override](./theme-plex-override/README.md)
-
-React integration of `@carbon/ai-chat` demonstrating how to replace Carbon's built-in Plex font with a custom web font by configuring `@carbon/styles` at compile time.
-
-**Start command:** `npm run start --workspace=@carbon/ai-chat-examples-react-theme-plex-override`
-
-<details>
-<summary>APIs and props demonstrated</summary>
-
-| Symbol | Package / kind | Role in this example |
-| --- | --- | --- |
-| `ChatContainer` | `@carbon/ai-chat` component | Mounts the chat UI. |
-| `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `ChatContainer`. |
-| `ChatInstance` | `@carbon/ai-chat` type | Typed reference captured in `onBeforeRender`. |
-| `BusEventType` | `@carbon/ai-chat` enum | Subscribes to `STATE_CHANGE`. |
-| `messaging.customSendMessage` | config prop | Mock backend that echoes user input. |
-| `onBeforeRender` | component prop | Captures the `ChatInstance` and attaches event listeners. |
-| `renderUserDefinedResponse` | component prop | Renders custom response content for user-defined response types. |
-| `instance.getState` | instance method | Reads the initial `activeResponseId`. |
-| `instance.on` | instance method | Attaches bus event handlers. |
-| `$css--font-face` | `@carbon/styles` SCSS var | Set to `false` to suppress Plex `@font-face` generation. |
-| `$font-families` | `@carbon/styles` SCSS var | Overrides the `sans`, `mono`, and `serif` font-family stacks. |
 
 </details>
 
@@ -1200,53 +1062,6 @@ Shows how to select public messages and conversation status into Redux Toolkit w
 | `createSlice` | `@reduxjs/toolkit` function | Defines messages and status actions. |
 | `useSelector` (typed) | `react-redux` hook | Reads mirrored values in the host panel. |
 | `instance.messaging.upsertMessage()` | `ChatInstance` method | Publishes partial and complete response snapshots. |
-
-</details>
-
-### [Watch / State](./watch-state/README.md)
-
-Shows how to read one public state field and keep a React component in sync with focused updates.
-
-**Start command:** `npm run start --workspace=@carbon/ai-chat-examples-react-watch-state`
-
-<details>
-<summary>APIs and props demonstrated</summary>
-
-| Symbol | Package / kind | Role in this example |
-| --- | --- | --- |
-| `ChatContainer` | `@carbon/ai-chat` component | Mounts the chat UI as a float launcher. |
-| `PublicConfig` | `@carbon/ai-chat` type | Config shape (includes `homescreen`). |
-| `ChatInstance` | `@carbon/ai-chat` type | Provided in `onBeforeRender`. |
-| `instance.state.get()` | `ChatInstance` method | Seeds the selected value. |
-| `instance.state.select()` | `ChatInstance` method | Updates React when the selected value changes. |
-| `homescreen.isOn` / `homescreen.greeting` / `homescreen.starters` | config | Starter buttons that trigger state transitions. |
-| `customSendMessage` | `messaging` prop | Echoes a generic response back to the chat. |
-
-</details>
-
-### [Watch / State (Redux Toolkit)](./watch-state-redux/README.md)
-
-Selects one public chat state field into Redux Toolkit so any component can read it through `useSelector`.
-
-**Start command:** `npm run start --workspace=@carbon/ai-chat-examples-react-watch-state-redux`
-
-<details>
-<summary>APIs and props demonstrated</summary>
-
-| Symbol | Package / kind | Role in this example |
-| --- | --- | --- |
-| `ChatContainer` | `@carbon/ai-chat` component | Mounts the chat UI as a float launcher. |
-| `messaging.customSendMessage` | config prop | Mock backend. |
-| `homescreen.isOn` | config prop | Gives the selected field a visible state change. |
-| `homescreen.greeting` | config prop | Greeting text on the homescreen. |
-| `homescreen.starters` | config prop | Starter buttons. |
-| `onBeforeRender` | component prop | Captures the `ChatInstance` and wires the state selection. |
-| `instance.state.get()` | `ChatInstance` method | Seeds the Redux value. |
-| `instance.state.select()` | `ChatInstance` method | Dispatches when the selected value changes. |
-| `configureStore` | `@reduxjs/toolkit` function | Creates the Redux store. |
-| `createSlice` | `@reduxjs/toolkit` function | Defines the selected chat-state slice. |
-| `Provider` | `react-redux` component | Provides the store to the React tree. |
-| `useSelector` (typed) | `react-redux` hook | Reads `homeScreenState.isHomeScreenOpen` from the store. |
 
 </details>
 
