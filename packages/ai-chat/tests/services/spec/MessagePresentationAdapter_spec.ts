@@ -75,6 +75,23 @@ it('reads the store on each call to close an open home screen and response panel
   expect(homeOpen()).toBe(false);
 });
 
+it('opens the home screen and the history response panel in the store', () => {
+  const { manager, adapter } = bootView();
+  manager.store.dispatch(actions.setHomeScreenIsOpen(false));
+  manager.store.dispatch(actions.setResponsePanelIsOpen(false));
+  const local = { ui_state: { id: 'local' } } as any;
+  adapter.openHomeScreen();
+  adapter.openHistoryResponsePanel(local);
+  const { responsePanelState } = manager.store.getState();
+  expect(
+    manager.store.getState().persistedToBrowserStorage.homeScreenState
+      .isHomeScreenOpen
+  ).toBe(true);
+  expect(responsePanelState.isOpen).toBe(true);
+  expect(responsePanelState.localMessageItem).toBe(local);
+  expect(responsePanelState.isMessageForInput).toBe(true);
+});
+
 it('announces the sending string to the current announcer and tolerates its removal', () => {
   const { manager, viewState, adapter } = bootView();
   const sending = manager.store.getState().languagePack.input_sendingMessage;
