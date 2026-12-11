@@ -14,7 +14,7 @@ import {
   getRequestSenderName,
   isRequest,
   isStandaloneSystemMessage,
-} from './messageUtils';
+} from '../../shared/utils/messageUtils';
 
 interface RenderableMessageMetadata {
   fullMessage: Message;
