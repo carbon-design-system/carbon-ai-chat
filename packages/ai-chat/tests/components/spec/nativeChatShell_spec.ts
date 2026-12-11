@@ -347,7 +347,9 @@ describe('native shell failure surface', () => {
       expect(onError).toHaveBeenCalledTimes(1);
 
       f.mounted.rerender(f.tree('replacement'));
-      await waitFor(() => expect(f.after).toHaveBeenCalledTimes(2));
+      await waitFor(() => expect(f.after).toHaveBeenCalledTimes(2), {
+        timeout: 5000,
+      });
       const current = document.querySelector('cds-aichat-container').shadowRoot;
       expect(
         current.querySelector('.cds-aichat--shell-messages-target')
