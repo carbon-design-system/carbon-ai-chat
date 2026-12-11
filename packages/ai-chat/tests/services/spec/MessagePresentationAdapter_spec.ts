@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { ChatViewState } from '../../../src/chat/services/chatViewState';
+import { ChatMountState } from '../../../src/chat/services/chatMountState';
 import { createViewBindings } from '../../../src/chat/services/createViewBindings';
 import type { InputFunctions } from '../../../src/chat/utils/inputTypes';
 import type { ServiceManager } from '../../../src/sdk/services/ServiceManager';
@@ -26,7 +26,7 @@ function bootView() {
     store: makeConfigStore({ messaging: {} }),
     view: new ViewConnection(),
   } as unknown as ServiceManager;
-  const viewState = new ChatViewState(manager, { width: 800, height: 600 });
+  const viewState = new ChatMountState(manager, { width: 800, height: 600 });
   const bindings = createViewBindings(viewState);
   manager.view.attach(bindings);
   return { manager, viewState, adapter: bindings.messaging };
