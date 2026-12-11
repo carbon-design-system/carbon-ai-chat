@@ -344,6 +344,12 @@ interface ChatActions {
    * The messages stay in place, and a chat that has loaded doesn't load again. Reopening it calls no
    * {@link PublicConfigMessaging.customLoadHistory}, sends no welcome, and fires no {@link BusEventType.CHAT_READY}.
    *
+   * @deprecated Removed in 2.0.0. To start over with the same user, call
+   * {@link ChatInstanceMessaging.restartConversation}, which keeps disclaimer acceptance and the launcher and window
+   * state. For a new user, such as on logout, remount the chat with {@link LifecycleConfig.reuseInstance} on and
+   * {@link LifecycleConfig.onUnmount} set to `'destroy'`. That ends a live human agent chat, clears saved session
+   * state, and starts a new chat.
+   *
    * @param keepOpenState Keeps the main window open or closed as it is, instead of closing it to the launcher.
    *
    * @example Clear the persisted session

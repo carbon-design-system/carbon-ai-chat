@@ -284,6 +284,9 @@ export interface ServiceDeskCallback<TPersistedStateType = unknown> {
    * ServiceDeskFactoryParameters.persistedState property. This data may also be retrieved by using the
    * {@link persistedState} method.
    *
+   * In 2.0.0 this state survives a reload only when the host saves `humanAgentState` through
+   * {@link PublicConfig.persistedState}.
+   *
    * @param state The state to update.
    * @param mergeWithCurrent Indicates if the new state should be merged into the existing state. If false, then the
    * existing state will be fully replaced with the new state. Merging with existing state expects the state to be
