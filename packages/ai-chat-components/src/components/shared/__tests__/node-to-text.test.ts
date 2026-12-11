@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { expect } from '@open-wc/testing';
+import { expect } from 'vitest';
 import { nodeToText } from '../node-to-text.js';
 
 describe('nodeToText', () => {
@@ -26,7 +26,7 @@ describe('nodeToText', () => {
 
       nodeToText(textNode, strings);
 
-      expect(strings).to.deep.equal(['Hello World']);
+      expect(strings).toEqual(['Hello World']);
     });
 
     it('should extract text from elements with text content', () => {
@@ -36,7 +36,7 @@ describe('nodeToText', () => {
 
       nodeToText(div, strings);
 
-      expect(strings).to.deep.equal(['Test content']);
+      expect(strings).toEqual(['Test content']);
     });
 
     it("should skip elements with aria-hidden='true'", () => {
@@ -47,7 +47,7 @@ describe('nodeToText', () => {
 
       nodeToText(div, strings);
 
-      expect(strings).to.deep.equal([]);
+      expect(strings).toEqual([]);
     });
 
     it('should skip elements with display:none', () => {
@@ -60,7 +60,7 @@ describe('nodeToText', () => {
 
       nodeToText(div, strings);
 
-      expect(strings).to.deep.equal([]);
+      expect(strings).toEqual([]);
     });
 
     it('should extract aria-label from elements', () => {
@@ -72,7 +72,7 @@ describe('nodeToText', () => {
       nodeToText(button, strings);
 
       // Buttons are skipped but aria-label should not be extracted for buttons
-      expect(strings).to.deep.equal([]);
+      expect(strings).toEqual([]);
     });
 
     it('should skip button elements', () => {
@@ -82,7 +82,7 @@ describe('nodeToText', () => {
 
       nodeToText(button, strings);
 
-      expect(strings).to.deep.equal([]);
+      expect(strings).toEqual([]);
     });
 
     it("should skip elements with role='button'", () => {
@@ -93,7 +93,7 @@ describe('nodeToText', () => {
 
       nodeToText(div, strings);
 
-      expect(strings).to.deep.equal([]);
+      expect(strings).toEqual([]);
     });
 
     it('should process slot elements and their assigned nodes', () => {
@@ -114,7 +114,7 @@ describe('nodeToText', () => {
       const strings: string[] = [];
       nodeToText(slot, strings);
 
-      expect(strings).to.deep.equal(['Slotted content']);
+      expect(strings).toEqual(['Slotted content']);
     });
 
     it('should skip slots inside aria-hidden parent containers', () => {
@@ -141,7 +141,7 @@ describe('nodeToText', () => {
       nodeToText(slot, strings);
 
       // The slot should be skipped because its parent has aria-hidden="true"
-      expect(strings).to.deep.equal([]);
+      expect(strings).toEqual([]);
     });
 
     it('should process slots when parent does not have aria-hidden', () => {
@@ -167,7 +167,7 @@ describe('nodeToText', () => {
       nodeToText(slot, strings);
 
       // The slot should be processed normally
-      expect(strings).to.deep.equal(['This should be read']);
+      expect(strings).toEqual(['This should be read']);
     });
 
     it('should handle nested elements correctly', () => {
@@ -179,7 +179,7 @@ describe('nodeToText', () => {
       const strings: string[] = [];
       nodeToText(outer, strings);
 
-      expect(strings).to.deep.equal(['Inner text']);
+      expect(strings).toEqual(['Inner text']);
     });
 
     it('should handle elements with data-cds-aichat-exclude-node-read attribute', () => {
@@ -190,7 +190,7 @@ describe('nodeToText', () => {
       const strings: string[] = [];
       nodeToText(div, strings);
 
-      expect(strings).to.deep.equal([]);
+      expect(strings).toEqual([]);
     });
 
     it('should extract alt text from images', () => {
@@ -200,7 +200,7 @@ describe('nodeToText', () => {
       const strings: string[] = [];
       nodeToText(img, strings);
 
-      expect(strings).to.deep.equal(['Image description']);
+      expect(strings).toEqual(['Image description']);
     });
 
     it('should extract value from input elements', () => {
@@ -211,7 +211,7 @@ describe('nodeToText', () => {
       const strings: string[] = [];
       nodeToText(input, strings);
 
-      expect(strings).to.deep.equal(['Input value']);
+      expect(strings).toEqual(['Input value']);
     });
 
     it('should extract placeholder from empty input elements', () => {
@@ -223,7 +223,7 @@ describe('nodeToText', () => {
       const strings: string[] = [];
       nodeToText(input, strings);
 
-      expect(strings).to.deep.equal(['Enter text']);
+      expect(strings).toEqual(['Enter text']);
     });
 
     it('should handle complex shadow DOM structures like markdown component', () => {
@@ -257,8 +257,8 @@ describe('nodeToText', () => {
       nodeToText(host, strings);
 
       // Should only get the rendered content, not the slotted content
-      expect(strings).to.deep.equal(['Rendered markdown content']);
-      expect(strings).to.not.include('Original markdown text');
+      expect(strings).toEqual(['Rendered markdown content']);
+      expect(strings).not.toContain('Original markdown text');
     });
 
     it('should handle chain-of-thought scenario with aria-hidden steps', () => {
@@ -293,11 +293,11 @@ describe('nodeToText', () => {
       nodeToText(messageContainer, strings);
 
       // Should only get the message content, not the hidden reasoning steps
-      expect(strings).to.deep.equal(['Here is the answer to your question.']);
-      expect(strings).to.not.include('Step 1');
-      expect(strings).to.not.include('Step 2');
-      expect(strings).to.not.include('Analyzing the question');
-      expect(strings).to.not.include('Searching knowledge base');
+      expect(strings).toEqual(['Here is the answer to your question.']);
+      expect(strings).not.toContain('Step 1');
+      expect(strings).not.toContain('Step 2');
+      expect(strings).not.toContain('Analyzing the question');
+      expect(strings).not.toContain('Searching knowledge base');
     });
 
     it('should include chain-of-thought steps when aria-hidden is not set (open state)', () => {
@@ -332,9 +332,9 @@ describe('nodeToText', () => {
       nodeToText(messageContainer, strings);
 
       // Should get both the reasoning steps AND the message content
-      expect(strings).to.include('Step 1: Analyzing the question...');
-      expect(strings).to.include('Step 2: Searching knowledge base...');
-      expect(strings).to.include('Here is the answer to your question.');
+      expect(strings).toContain('Step 1: Analyzing the question...');
+      expect(strings).toContain('Step 2: Searching knowledge base...');
+      expect(strings).toContain('Here is the answer to your question.');
     });
 
     it("should skip nested content within aria-hidden='true' element", () => {
@@ -360,8 +360,8 @@ describe('nodeToText', () => {
       const strings: string[] = [];
       nodeToText(container, strings);
 
-      expect(strings).to.deep.equal(['Visible']);
-      expect(strings).to.not.include('Deeply nested hidden');
+      expect(strings).toEqual(['Visible']);
+      expect(strings).not.toContain('Deeply nested hidden');
     });
   });
 });

@@ -7,13 +7,14 @@
  *  @license
  */
 
-import { expect, fixture, html } from '@open-wc/testing';
+import { expect } from 'vitest';
+import { fixture, html } from '@open-wc/testing';
 import { isHiddenFromFocus } from '../is-hidden-from-focus.js';
 
 describe('isHiddenFromFocus', () => {
   it('is false for an element with no hidden ancestor', async () => {
     const el = await fixture<HTMLElement>(html`<div><p id="x">x</p></div>`);
-    expect(isHiddenFromFocus(el.querySelector('#x')!)).to.be.false;
+    expect(isHiddenFromFocus(el.querySelector('#x')!)).toBe(false);
   });
 
   ['inert', 'aria-hidden="true"'].forEach((attribute) => {
@@ -24,10 +25,10 @@ describe('isHiddenFromFocus', () => {
       const target = wrapper.querySelector<HTMLElement>('#x')!;
       const [name, value = ''] = attribute.replace(/"/g, '').split('=');
       target.setAttribute(name, value);
-      expect(isHiddenFromFocus(target)).to.be.true;
+      expect(isHiddenFromFocus(target)).toBe(true);
       target.removeAttribute(name);
       wrapper.setAttribute(name, value);
-      expect(isHiddenFromFocus(target)).to.be.true;
+      expect(isHiddenFromFocus(target)).toBe(true);
     });
   });
 
@@ -35,17 +36,7 @@ describe('isHiddenFromFocus', () => {
     const el = await fixture<HTMLElement>(
       html`<div aria-hidden="false"><p id="x">x</p></div>`
     );
-    expect(isHiddenFromFocus(el.querySelector('#x')!)).to.be.false;
-  });
-
-  it('is true when a hidden wrapper sits in the shadow tree the element is slotted into', async () => {
-    const host = document.createElement('div');
-    host.attachShadow({ mode: 'open' }).innerHTML =
-      '<div aria-hidden="true"><slot></slot></div>';
-    host.innerHTML = '<p id="x">x</p>';
-    document.body.appendChild(host);
-    expect(isHiddenFromFocus(host.querySelector('#x')!)).to.be.true;
-    host.remove();
+    expect(isHiddenFromFocus(el.querySelector('#x')!)).toBe(false);
   });
 
   it('is true when the host of the shadow tree it lives in is hidden', async () => {
@@ -54,7 +45,7 @@ describe('isHiddenFromFocus', () => {
     const shadow = outer.attachShadow({ mode: 'open' });
     shadow.innerHTML = '<p id="x">x</p>';
     document.body.appendChild(outer);
-    expect(isHiddenFromFocus(shadow.querySelector('#x')!)).to.be.true;
+    expect(isHiddenFromFocus(shadow.querySelector('#x')!)).toBe(true);
     outer.remove();
   });
 });

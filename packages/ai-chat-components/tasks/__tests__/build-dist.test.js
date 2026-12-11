@@ -34,12 +34,12 @@ const buildTimeoutMs = 120_000;
 // Runs `tasks/build-dist.js` in a scratch folder that holds one component
 // entry. The script reads `src/components/` and writes `dist/` relative to its
 // working directory, so the real package is never touched. The fixture needs
-// its own tsconfig.json: TypeScript's defaults fail the build on their own.
+// its own tsconfig.build.json: TypeScript's defaults fail the build on their own.
 async function runBuildDist(entrySource, { distIsFile = false } = {}) {
   const cwd = mkdtempSync(path.join(tmpdir(), 'build-dist-'));
   try {
     writeFileSync(
-      path.join(cwd, 'tsconfig.json'),
+      path.join(cwd, 'tsconfig.build.json'),
       JSON.stringify({
         compilerOptions: {
           target: 'es2021',
