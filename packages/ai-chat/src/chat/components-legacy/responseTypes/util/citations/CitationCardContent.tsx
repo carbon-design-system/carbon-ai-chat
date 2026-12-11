@@ -132,9 +132,9 @@ function CitationCardContent({
   return (
     <>
       <div className="cds-aichat--citation-card-header">
-        <div className="cds-aichat--citation-card-title cds-aichat--widget__text-ellipsis">
+        <h5 className="cds-aichat--citation-card-title cds-aichat--widget__text-ellipsis">
           {citation.title}
-        </div>
+        </h5>
         <div ref={ref} className="cds-aichat--citation-card-text">
           {text}
         </div>
