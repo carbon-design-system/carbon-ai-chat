@@ -11,14 +11,12 @@ import { html, fixture, expect, waitUntil } from '@open-wc/testing';
 import { LitElement } from 'lit';
 import '../index.js';
 import Toolbar, { Action } from '../src/toolbar.js';
-import {
-  Version16,
-  Download16,
-  Share16,
-  Launch16,
-  Maximize16,
-  Close16,
-} from '@carbon/icons';
+import Version16 from '@carbon/icons/es/version/16.js';
+import Download16 from '@carbon/icons/es/download/16.js';
+import Share16 from '@carbon/icons/es/share/16.js';
+import Launch16 from '@carbon/icons/es/launch/16.js';
+import Maximize16 from '@carbon/icons/es/maximize/16.js';
+import Close16 from '@carbon/icons/es/close/16.js';
 
 const actionLists: Record<string, Action[]> = {
   'Advanced list': [
