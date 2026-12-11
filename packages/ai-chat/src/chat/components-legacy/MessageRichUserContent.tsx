@@ -39,7 +39,7 @@ import {
 import type { JSONContent } from '@tiptap/core';
 import type { MessageRequest } from '../../types/messaging/Messages';
 import type { AppState } from '../../types/state/AppState';
-import { useSelector } from '../hooks/useSelector';
+import { useSharedSelector } from '../hooks/useSharedSelector';
 
 const INPUT_NODE_SLOT_ATTR = 'data-aichat-input-node-slot';
 const INPUT_NODE_TYPE_ATTR = 'data-aichat-input-node-type';
@@ -50,6 +50,25 @@ interface MessageRichUserContentProps {
 }
 
 const TEXTUAL_NODE_TYPES = new Set(['doc', 'paragraph', 'text', 'hardBreak']);
+
+// The input's custom renderer for each token type. Every sent chip of a type
+// reads the same one, so each selector is shared by all of them.
+const selectMentionRenderer = (state: AppState) =>
+  state.config.public.input?.mention?.renderCustomToken;
+const selectCommandRenderer = (state: AppState) =>
+  state.config.public.input?.command?.renderCustomToken;
+const selectNoRenderer = (): undefined => undefined;
+
+/** The selector for a node type's custom token renderer. */
+function customTokenSelectorOf(type: string | undefined) {
+  if (type === 'mention') {
+    return selectMentionRenderer;
+  }
+  if (type === 'command') {
+    return selectCommandRenderer;
+  }
+  return selectNoRenderer;
+}
 
 export function MessageRichUserContent({
   content,
@@ -297,11 +316,7 @@ function UnknownNodeSlot({
   const isTokenNode = node.type === 'mention' || node.type === 'command';
   // The input's custom renderer for this token's trigger, so a sent chip
   // renders as it did in the input.
-  const renderCustomToken = useSelector((state: AppState) =>
-    node.type === 'mention' || node.type === 'command'
-      ? state.config.public.input?.[node.type]?.renderCustomToken
-      : undefined
-  );
+  const renderCustomToken = useSharedSelector(customTokenSelectorOf(node.type));
 
   const [customContent, setCustomContent] = useState<{
     container: HTMLElement;
