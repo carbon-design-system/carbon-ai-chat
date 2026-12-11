@@ -10,8 +10,8 @@
 import React from 'react';
 import { fireEvent, render, waitFor } from '@testing-library/react';
 import { ButtonItemPostBackComponent } from '../../../src/chat/components/responseTypes/button/ButtonItemPostBackComponent';
-import { makeConfigStore, TestChatContext } from '../../test_helpers';
 import { MessageCoordinator } from '../../../src/chat/services/messaging/MessageCoordinator';
+import { makeConfigStore, TestChatContext } from '../../test_helpers';
 import {
   ButtonItemType,
   MessageResponseTypes,
