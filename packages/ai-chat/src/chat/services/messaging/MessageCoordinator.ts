@@ -7,14 +7,702 @@
  *  @license
  */
 
+import { SendWorkflow } from './SendWorkflow';
+import { TerminationWorkflow } from './TerminationWorkflow';
+import { MessageLoadingManager } from '../../utils/messageServiceUtils';
+import { consoleError } from '../../utils/miscUtils';
+import type { PublicConfig } from '../../../types/config/PublicConfig';
+import { coordinateSend, type SendOrder } from './coordinateSend';
+import type {
+  MessagePresentationPort,
+  StreamAnnouncementContent,
+} from './presentationPort';
+import type { MessageRequest } from '../../../types/messaging/Messages';
+import type { MessageSendSource } from '../../../types/events/eventBusTypes';
+import type {
+  SendOptions,
+  IncreaseOrDecrease,
+} from '../../../types/instance/ChatInstance';
 import actions from '../../store/actions';
 import type { ServiceManager } from '../ServiceManager';
+import { RequestQueue } from './state/RequestQueue';
+import type { PendingMessageRequest } from './pendingRequestTypes';
+import { IncomingWriteLifetime } from './IncomingWriteLifetime';
 import { ConversationState } from './state/ConversationState';
 
-class MessageCoordinator {
-  private state = new ConversationState();
+import { coordinateUserDefinedResponseItems } from './coordinateMessageEvents';
+import type { LocalMessageItem } from '../../../types/messaging/LocalMessageItem';
+import type { Message } from '../../../types/messaging/Messages';
+import type { MessageState } from '../../../types/config/MessagingConfig';
 
-  constructor(private serviceManager: ServiceManager) {}
+import * as messageEvents from './coordinateMessageEvents';
+import type {
+  GenericItem,
+  MessageResponse,
+  PartialOrCompleteItemChunk,
+} from '../../../types/messaging/Messages';
+import type { DeepPartial } from '../../../types/utilities/DeepPartial';
+import type { AppStateMessages } from '../../../types/state/AppState';
+
+import { coordinateReasoningEvents } from './coordinateReasoningEvents';
+import { HeadlessReasoningObserver } from './HeadlessReasoningObserver';
+
+import { FullResponseWorkflow } from './FullResponseWorkflow';
+import type { UpsertStamp } from './incomingWriteTypes';
+import type { MessageWriteOptions } from '../../store/messageWriteTypes';
+import type { UpsertMessageUpdater } from '../../../types/config/MessagingConfig';
+
+import { UpsertWorkflow } from './UpsertWorkflow';
+
+import { ChunkWorkflow } from './ChunkWorkflow';
+import type { StreamChunk, PauseItem } from '../../../types/messaging/Messages';
+import type { AddMessageOptions } from '../../../types/config/MessagingConfig';
+
+import { HistoryWorkflow } from './HistoryWorkflow';
+import type { HistoryItem } from '../../../types/messaging/History';
+import type { LoadedHistory } from '../../schema/historyToMessages';
+import { resetStopStreamingButton } from '../../utils/streamingUtils';
+
+import type {
+  MessageResponseHistory,
+  MessageRequestHistory,
+} from '../../../types/messaging/Messages';
+
+// The maximum amount of time we allow sending to take place. If we pass this time limit, we throw an error, and
+// move on to the next item in the queue.
+const MS_MAX_ATTEMPT = 150 * 1000;
+
+/** The request timeout for a `messageTimeoutSecs` value, in milliseconds: 0 turns it off, unset uses the default. */
+function messageTimeoutMS(timeoutSecs: number | undefined): number {
+  return timeoutSecs || timeoutSecs === 0 ? timeoutSecs * 1000 : MS_MAX_ATTEMPT;
+}
+
+class MessageCoordinator {
+  mergeMessageHistory(
+    messageID: string,
+    history: MessageResponseHistory | MessageRequestHistory
+  ) {
+    this.serviceManager.store.dispatch(
+      actions.mergeMessageHistory(messageID, history)
+    );
+  }
+
+  setMessageOptionSelected(messageID: string, sentMessage: MessageRequest) {
+    this.serviceManager.store.dispatch(
+      actions.messageSetOptionSelected(messageID, sentMessage)
+    );
+  }
+
+  private historyWorkflow?: HistoryWorkflow;
+
+  private getHistoryWorkflow() {
+    return (this.historyWorkflow ??= new HistoryWorkflow(this.serviceManager));
+  }
+
+  insertHistory(messages: HistoryItem[]) {
+    return this.getHistoryWorkflow().insertHistory(messages);
+  }
+
+  applyLoadedHistory(history: LoadedHistory) {
+    return this.getHistoryWorkflow().applyLoadedHistory(history);
+  }
+
+  openHistoryResponsePanel(local: LocalMessageItem) {
+    this.presentation?.openHistoryResponsePanel?.(local);
+  }
+
+  openHomeScreen() {
+    this.presentation?.openHomeScreen?.();
+  }
+
+  changeHydrationCounter(amount: 1 | -1) {
+    this.serviceManager.store.dispatch(actions.addIsHydratingCounter(amount));
+  }
+
+  markChatHydrated() {
+    this.serviceManager.store.dispatch(actions.chatWasHydrated());
+  }
+
+  setRestartInProgress(value: boolean) {
+    this.serviceManager.store.dispatch(actions.setIsRestarting(value));
+  }
+
+  resetMessageLoadingCounter() {
+    this.serviceManager.store.dispatch(actions.resetIsLoadingCounter());
+  }
+
+  resetStopButton() {
+    resetStopStreamingButton(this.serviceManager.store);
+  }
+
+  resetConversationStore() {
+    this.serviceManager.store.dispatch(actions.restartConversation());
+  }
+
+  private chunkWorkflow?: ChunkWorkflow;
+
+  private getChunkWorkflow() {
+    return (this.chunkWorkflow ??= new ChunkWorkflow(this.serviceManager));
+  }
+
+  receiveChunk(
+    chunk: StreamChunk,
+    messageID?: string,
+    options?: AddMessageOptions
+  ) {
+    return this.getChunkWorkflow().receiveChunk(chunk, messageID, options);
+  }
+
+  waitForPause(pause: PauseItem, initialRestartCount: number) {
+    return this.getChunkWorkflow().waitForPause(pause, initialRestartCount);
+  }
+
+  trackChunkRequestErrors(requestID: string, signal: AbortSignal) {
+    return this.getChunkWorkflow().trackRequestErrors(requestID, signal);
+  }
+
+  bumpChunkRestartGeneration() {
+    return this.getChunkWorkflow().bumpRestartGeneration();
+  }
+
+  private upsertWorkflow?: UpsertWorkflow;
+
+  private getUpsertWorkflow() {
+    return (this.upsertWorkflow ??= new UpsertWorkflow(this.serviceManager));
+  }
+
+  trackIncomingWrite(messageID: string) {
+    return this.incomingWriteLifetime.trackWrite(messageID);
+  }
+
+  markIncomingComplete(messageID: string | undefined) {
+    return this.getUpsertWorkflow().markComplete(messageID);
+  }
+
+  markIncomingStreaming(messageID: string | undefined) {
+    return this.getUpsertWorkflow().markStreaming(messageID);
+  }
+
+  getIncomingState(messageID: string) {
+    return this.getUpsertWorkflow().getState(messageID);
+  }
+
+  hasIncomingStreamingMessages() {
+    return this.getUpsertWorkflow().hasStreamingMessages();
+  }
+
+  endAllIncomingStreaming(reason?: string) {
+    return this.getUpsertWorkflow().endAllStreaming(reason);
+  }
+
+  endIncomingStreamingForRequest(requestID: string, generation?: number) {
+    return this.getUpsertWorkflow().endStreamingForRequest(
+      requestID,
+      generation
+    );
+  }
+
+  endIncomingStreamingMessage(messageID: string, generation?: number) {
+    return this.getUpsertWorkflow().endStreamingMessage(messageID, generation);
+  }
+
+  clearIncomingMessage(messageID: string) {
+    return this.getUpsertWorkflow().clear(messageID);
+  }
+
+  invalidatePendingUpserts() {
+    return this.getUpsertWorkflow().invalidatePendingUpserts();
+  }
+
+  clearAllIncomingWrites() {
+    return this.getUpsertWorkflow().clearAll();
+  }
+
+  upsertMessage(
+    messageID: string,
+    nextState: MessageState,
+    updater: UpsertMessageUpdater,
+    options?: MessageWriteOptions
+  ) {
+    return this.getUpsertWorkflow().upsert(
+      messageID,
+      nextState,
+      updater,
+      options
+    );
+  }
+
+  private fullResponseWorkflow?: FullResponseWorkflow;
+
+  private getFullResponseWorkflow() {
+    return (this.fullResponseWorkflow ??= new FullResponseWorkflow(
+      this.serviceManager
+    ));
+  }
+
+  isIncomingWriteStale(stamp: UpsertStamp, requestID?: string): boolean {
+    return (
+      !stamp.isCurrent() ||
+      stamp.generation !== this.incomingWriteLifetime.state.generation ||
+      stamp.restartCount !== this.serviceManager.restartCount ||
+      this.isRequestFromPreviousConversation(requestID)
+    );
+  }
+
+  receive(
+    message: MessageResponse,
+    isLatestWelcomeNode = false,
+    requestMessage?: MessageRequest,
+    origin: 'addMessage' | 'chunk' = 'addMessage',
+    isCallerCurrent: () => boolean = () => true
+  ) {
+    return this.getFullResponseWorkflow().receive(
+      message,
+      isLatestWelcomeNode,
+      requestMessage,
+      origin,
+      isCallerCurrent
+    );
+  }
+
+  runReceivedWrite(
+    messageID: string,
+    updater: UpsertMessageUpdater,
+    options: MessageWriteOptions,
+    stamp: UpsertStamp
+  ) {
+    return this.getFullResponseWorkflow().runReceivedWrite(
+      messageID,
+      updater,
+      options,
+      stamp
+    );
+  }
+
+  handleConnectToHumanAgent(
+    localMessageItem: LocalMessageItem,
+    fullMessage: MessageResponse,
+    isCurrent: () => boolean = () => true,
+    options: { identity?: string; deduplicateByLocalID?: boolean } = {}
+  ) {
+    return this.getFullResponseWorkflow().handleConnectToHumanAgent(
+      localMessageItem,
+      fullMessage,
+      isCurrent,
+      options
+    );
+  }
+
+  retainAgentItemPositions(messageID: string, identities: Set<string>) {
+    return this.getFullResponseWorkflow().retainAgentItemPositions(
+      messageID,
+      identities
+    );
+  }
+
+  clearProcessedAgentItems() {
+    return this.getFullResponseWorkflow().clearProcessedAgentItems();
+  }
+
+  removeMessages(messageIDs: string[]) {
+    return this.getFullResponseWorkflow().removeMessages(messageIDs);
+  }
+
+  incomingAgentItemIdentity(message: MessageResponse, index: number) {
+    return this.getFullResponseWorkflow().agentItemIdentity(message, index);
+  }
+
+  readonly incomingWriteLifetime = new IncomingWriteLifetime(
+    () => this.serviceManager.restartCount
+  );
+  getMessagesScrollBottom() {
+    return this.presentation?.getMessagesScrollBottom?.();
+  }
+
+  restoreMessagesScroll(scrollBottom: number | undefined) {
+    this.presentation?.restoreMessagesScroll?.(scrollBottom);
+  }
+
+  announceSendFailure() {
+    this.presentation?.announceSendFailure?.();
+  }
+
+  announceStreamStarts(messageID: string, content: StreamAnnouncementContent) {
+    this.presentation?.announceStreamStarts?.(messageID, content);
+  }
+
+  private reasoningObserver?: HeadlessReasoningObserver;
+
+  onInstanceReady() {
+    this.reasoningObserver?.observe();
+  }
+
+  disposeReasoningObserver() {
+    this.reasoningObserver?.dispose();
+  }
+
+  notifyReasoning(
+    session: Set<string>,
+    message: Message,
+    isCurrent?: () => boolean
+  ) {
+    coordinateReasoningEvents(
+      session,
+      message,
+      async (local, full) =>
+        this.handleUserDefinedResponseItems(
+          local,
+          full,
+          undefined,
+          undefined,
+          isCurrent
+        ),
+      isCurrent
+    );
+  }
+
+  handleUserDefinedResponseItemsChunk(
+    messageID: string,
+    chunk: PartialOrCompleteItemChunk,
+    item: DeepPartial<GenericItem>,
+    isCurrent?: () => boolean
+  ) {
+    return messageEvents.handleUserDefinedResponseItemsChunk(
+      this.serviceManager,
+      this.presentation,
+      messageID,
+      chunk,
+      item,
+      isCurrent
+    );
+  }
+
+  handleCustomFooterSlot(
+    local: LocalMessageItem,
+    message: MessageResponse,
+    isCurrent?: () => boolean
+  ) {
+    return messageEvents.handleCustomFooterSlot(
+      this.serviceManager,
+      local,
+      message,
+      isCurrent
+    );
+  }
+
+  handleCustomRequestFooterSlot(
+    local: LocalMessageItem,
+    message: MessageRequest
+  ) {
+    return messageEvents.handleCustomRequestFooterSlot(
+      this.serviceManager,
+      local,
+      message
+    );
+  }
+
+  createElementsForUserDefinedResponses(messages: AppStateMessages) {
+    return messageEvents.createElementsForUserDefinedResponses(
+      this.serviceManager,
+      this.presentation,
+      messages
+    );
+  }
+
+  replayFooterSlots(messages: AppStateMessages) {
+    return messageEvents.replayFooterSlots(this.serviceManager, messages);
+  }
+
+  handleUserDefinedResponseItems(
+    localMessage: LocalMessageItem,
+    originalMessage: Message,
+    messageState?: MessageState,
+    localItemsByID?: Record<string, LocalMessageItem>,
+    isCurrent?: () => boolean
+  ) {
+    return coordinateUserDefinedResponseItems(
+      this.serviceManager,
+      this.presentation,
+      localMessage,
+      originalMessage,
+      messageState,
+      localItemsByID,
+      isCurrent
+    );
+  }
+
+  private state = new ConversationState();
+  private terminationWorkflow: TerminationWorkflow;
+  private sendWorkflow?: SendWorkflow;
+  private loadingManager?: MessageLoadingManager;
+  private requestGenerations = new Map<string, number>();
+  private processedMessageID: string | null = null;
+  public timeoutMS: number;
+  private requestQueue = new RequestQueue<PendingMessageRequest>();
+
+  private sendOrder: SendOrder = { sendStartingHydration: null };
+
+  constructor(
+    private serviceManager: ServiceManager,
+    private presentation?: MessagePresentationPort
+  ) {
+    this.terminationWorkflow = new TerminationWorkflow(serviceManager);
+    if (!presentation) {
+      this.reasoningObserver = new HeadlessReasoningObserver(
+        serviceManager,
+        (session, message, isCurrent) =>
+          this.notifyReasoning(session, message, isCurrent)
+      );
+    }
+  }
+
+  /**
+   * Sends the given message to the assistant. Fires `pre:send` then `send` on
+   * the event bus before delegating to `customSendMessage`. Resolves when
+   * `customSendMessage` completes or when the turn is stopped; rejects when
+   * `customSendMessage` throws, when a `pre:send` or `send` handler throws, when
+   * the send path fails terminally, or when a file upload is still in progress.
+   *
+   * @param message The message to send.
+   * @param source The source of the message.
+   * @param options Options for the sent message.
+   * @param [ignoreHydration=false]
+   */
+  send(
+    message: MessageRequest | string,
+    source: MessageSendSource,
+    options: SendOptions = {},
+    ignoreHydration = false
+  ) {
+    return coordinateSend(
+      this.serviceManager,
+      this.presentation,
+      this.sendOrder,
+      message,
+      source,
+      options,
+      ignoreHydration
+    );
+  }
+
+  requestStopFromInput(markPending: () => void): Promise<void> {
+    return this.terminationWorkflow.requestStopFromInput(markPending);
+  }
+
+  get inboundStreaming() {
+    return this.terminationWorkflow.inboundStreaming;
+  }
+  get currentRequestID() {
+    return this.terminationWorkflow.currentRequestID;
+  }
+  registerMessageController(messageID: string, controller: AbortController) {
+    this.terminationWorkflow.registerMessageController(messageID, controller);
+  }
+  enqueueMessage(
+    message: MessageRequest<any>,
+    source: MessageSendSource,
+    localMessageID?: string,
+    options?: SendOptions
+  ) {
+    return this.getSendWorkflow().enqueueMessage(
+      message,
+      source,
+      localMessageID,
+      options
+    );
+  }
+  cancelAllMessageRequests(reason?: string) {
+    return this.terminationWorkflow.cancelAllMessageRequests(reason);
+  }
+  markCurrentMessageAsStreaming(messageID?: string, itemID?: string) {
+    return this.terminationWorkflow.markCurrentMessageAsStreaming(
+      messageID,
+      itemID
+    );
+  }
+  finalizeStreamingMessage(messageID: string) {
+    return this.terminationWorkflow.finalizeStreamingMessage(messageID);
+  }
+  markStreamingResponseError(messageID: string) {
+    return this.terminationWorkflow.markStreamingResponseError(messageID);
+  }
+  finishFailedStreamingResponse(request: PendingMessageRequest) {
+    return this.terminationWorkflow.finishFailedStreamingResponse(request);
+  }
+  getCurrentMessageController() {
+    return this.terminationWorkflow.getCurrentMessageController();
+  }
+  isAnyMessageStreaming() {
+    return this.terminationWorkflow.isAnyMessageStreaming();
+  }
+  hideStopStreamingButtonIfIdle() {
+    return this.terminationWorkflow.hideStopStreamingButtonIfIdle();
+  }
+  updateStreamingCancellation(messageID: string, cancellable?: boolean) {
+    return this.terminationWorkflow.updateStreamingCancellation(
+      messageID,
+      cancellable
+    );
+  }
+  clearStreamingCancellation(messageID: string) {
+    return this.terminationWorkflow.clearStreamingCancellation(messageID);
+  }
+  clearAllStreamingCancellation() {
+    return this.terminationWorkflow.clearAllStreamingCancellation();
+  }
+  hideStopStreamingButtonIfNoUpsertStreaming() {
+    return this.terminationWorkflow.hideStopStreamingButtonIfNoUpsertStreaming();
+  }
+  cancelCurrentMessageRequest(reason?: string) {
+    return this.terminationWorkflow.cancelCurrentMessageRequest(reason);
+  }
+  cancelMessageRequestByID(
+    messageID: string,
+    logError: boolean,
+    reason?: string
+  ) {
+    return this.terminationWorkflow.cancelMessageRequestByID(
+      messageID,
+      logError,
+      reason
+    );
+  }
+
+  private getSendWorkflow() {
+    return (this.sendWorkflow ??= new SendWorkflow(this.serviceManager));
+  }
+
+  get messageLoadingManager() {
+    return (this.loadingManager ??= new MessageLoadingManager());
+  }
+
+  configureMessageTimeout(publicConfig: PublicConfig) {
+    this.timeoutMS = messageTimeoutMS(
+      publicConfig.messaging?.messageTimeoutSecs
+    );
+  }
+
+  get lastProcessedMessageID() {
+    return this.processedMessageID;
+  }
+
+  recordProcessedMessageID(messageID: string) {
+    this.processedMessageID = messageID;
+  }
+
+  runQueueIfReady() {
+    return this.getSendWorkflow().runQueueIfReady();
+  }
+
+  advanceRequestQueue() {
+    this.clearCurrentRequest();
+    this.runQueueIfReady();
+  }
+
+  rejectFinalErrorOnMessage(request: PendingMessageRequest, text?: string) {
+    this.getSendWorkflow().rejectFinalErrorOnMessage(request, text);
+  }
+
+  resolveCancelledMessage(request: PendingMessageRequest) {
+    this.getSendWorkflow().resolveCancelledMessage(request);
+  }
+
+  public registerRequestGeneration(
+    requestID: string,
+    restartGeneration: number
+  ) {
+    this.requestGenerations.set(requestID, restartGeneration);
+  }
+
+  public isRequestFromPreviousConversation(
+    requestID: string | undefined
+  ): boolean {
+    const restartGeneration = this.requestGenerations.get(requestID);
+    return (
+      restartGeneration !== undefined &&
+      restartGeneration !== this.serviceManager.restartCount
+    );
+  }
+
+  updateIsMessageLoadingCounter(
+    direction: IncreaseOrDecrease,
+    message?: string
+  ): void {
+    const { store } = this.serviceManager;
+
+    if (direction === 'reset') {
+      store.dispatch(actions.resetIsLoadingCounter());
+    } else if (direction === 'increase') {
+      store.dispatch(actions.addIsLoadingCounter(1, message));
+    } else if (direction === 'decrease') {
+      if (store.getState().assistantMessageState.isMessageLoadingCounter <= 0) {
+        return;
+      }
+      store.dispatch(actions.addIsLoadingCounter(-1, message));
+    } else if (!direction && message) {
+      store.dispatch(actions.addIsLoadingCounter(0, message));
+    } else if (direction) {
+      consoleError(
+        `[updateIsMessageLoadingCounter] Invalid direction: ${direction}. Valid values are undefined (with loading message), "reset", "increase" and "decrease".`
+      );
+    }
+  }
+
+  updateIsChatLoadingCounter(direction: string): void {
+    const { store } = this.serviceManager;
+
+    if (direction === 'reset') {
+      store.dispatch(actions.resetIsHydratingCounter());
+    } else if (direction === 'increase') {
+      store.dispatch(actions.addIsHydratingCounter(1));
+    } else if (direction === 'decrease') {
+      if (store.getState().assistantMessageState.isHydratingCounter <= 0) {
+        return;
+      }
+      store.dispatch(actions.addIsHydratingCounter(-1));
+    } else {
+      consoleError(
+        `[updateIsChatLoadingCounter] Invalid direction: ${direction}. Valid values are "reset", "increase" and "decrease".`
+      );
+    }
+  }
+
+  enqueueRequest(request: PendingMessageRequest) {
+    this.requestQueue.enqueue(request);
+  }
+
+  getCurrentRequest() {
+    return this.requestQueue.getCurrent();
+  }
+
+  getWaitingRequestCount() {
+    return this.requestQueue.getWaitingCount();
+  }
+
+  getFirstWaitingRequest() {
+    return this.requestQueue.getWaitingAt(0);
+  }
+
+  takeNextRequest() {
+    return this.requestQueue.takeNext();
+  }
+
+  clearCurrentRequest() {
+    this.requestQueue.clearCurrent();
+  }
+
+  removeWaitingRequest(messageID: string) {
+    // Match the original findIndex scan: ID getters can reenter cancellation.
+    const count = this.requestQueue.getWaitingCount();
+    for (let index = 0; index < count; index++) {
+      const request = this.requestQueue.getWaitingAt(index);
+      if (request.message.id === messageID) {
+        // Remove the entry now at this index, after the ID getter has run.
+        return this.requestQueue.removeWaitingAt(index);
+      }
+    }
+    return undefined;
+  }
 
   get currentGeneration() {
     return this.state.currentGeneration;
@@ -172,4 +860,4 @@ class MessageCoordinator {
   }
 }
 
-export { MessageCoordinator };
+export { MessageCoordinator, messageTimeoutMS };
