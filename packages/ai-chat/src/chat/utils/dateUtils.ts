@@ -62,4 +62,76 @@ function toAssistantDateFormat(date: Date) {
   return `${year}-${month}-${day}`;
 }
 
-export { sanitizeDateFormat, toUserDateFormat, toAssistantDateFormat };
+/**
+ * Returns a date format valid for Flatpickr, using the tokens 'm' (month), 'd' (day), and 'Y' (4-digit year)
+ * separated by '/' or '-'.
+ *
+ * @param format A sanitized date format string like "mm/dd/yyyy" or "yyyy-mm-dd".
+ */
+function getFlatpickrDateFormat(format: string) {
+  const dash = format.includes('-') ? '-' : '/';
+  const firstChar = format.toLocaleLowerCase().trim()[0];
+
+  if (firstChar === 'm') {
+    return `m${dash}d${dash}Y`;
+  }
+
+  if (firstChar === 'd') {
+    return `d${dash}m${dash}Y`;
+  }
+
+  if (firstChar === 'y') {
+    return `Y${dash}m${dash}d`;
+  }
+
+  throw Error(`The provided format ${format} is invalid.`);
+}
+
+/**
+ * Returns true when the typed text is a real calendar date in the given flatpickr format. Flatpickr rolls
+ * overflow like 14/40/2025 into another date, so this checks the text before it is parsed.
+ *
+ * Expects formats created by getFlatpickrDateFormat containing only 'm', 'd', and 'Y' tokens separated by '/' or '-'.
+ * Flatpickr ignores which separator sits between the parts, and the placeholder uses the locale's own (such as "."),
+ * so any of "/", "-", or "." is accepted in the typed text.
+ *
+ * @param text The text the user typed.
+ * @param flatpickrFormat A format from getFlatpickrDateFormat, such as "m/d/Y", "d/m/Y", or "Y-m-d".
+ */
+function isValidTypedDate(text: string, flatpickrFormat: string) {
+  const order = flatpickrFormat.split(/[-/]/);
+  const parts = text.trim().split(/[./-]/);
+  if (parts.length !== order.length || !parts.every((p) => /^\d+$/.test(p))) {
+    return false;
+  }
+
+  const values: Record<string, number> = {};
+  for (let i = 0; i < order.length; i++) {
+    const maxLength = order[i] === 'Y' ? 4 : 2;
+    const minLength = order[i] === 'Y' ? 4 : 1;
+    if (parts[i].length < minLength || parts[i].length > maxLength) {
+      return false;
+    }
+    values[order[i]] = Number(parts[i]);
+  }
+
+  const { m: month, d: day, Y: year } = values;
+  // The Date constructor rolls overflow forward, so a real date is one that reads back the same.
+  const date = new Date(year, month - 1, day);
+  date.setFullYear(year);
+  return (
+    month >= 1 &&
+    month <= 12 &&
+    date.getFullYear() === year &&
+    date.getMonth() === month - 1 &&
+    date.getDate() === day
+  );
+}
+
+export {
+  sanitizeDateFormat,
+  toUserDateFormat,
+  toAssistantDateFormat,
+  getFlatpickrDateFormat,
+  isValidTypedDate,
+};
