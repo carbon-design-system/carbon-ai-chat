@@ -10,6 +10,7 @@ Conventional-commits, enforced by commitlint.
 - **Header** ≤ 72 chars (commitlint-enforced); body lines have no enforced limit.
 - **Subject**: imperative present tense, lowercase, no trailing period.
 - **Attribution**: the person running the session is the sole author. An agent never lists itself as author or co-author — no `Co-Authored-By` trailer, no "generated with" footer.
+- **Sign-off**: commit with `git commit -s`. DCO is a required check, so a commit without a `Signed-off-by` line blocks the merge.
 
 ### Commit bodies
 
@@ -31,6 +32,17 @@ Decompose early so commits group into PRs along the [reviewability boundaries](p
 - **PR title**: same Conventional Commit format as the eventual squash commit — the PR title _is_ the squash commit.
 
 For PR scope and branch hosting, follow [pr-reviewability.md](pr-reviewability.md).
+
+## Merging
+
+`main` merges through a squash merge queue, and the repository disallows auto-merge, so `gh pr merge` fails. Merge only when the user asks, by enqueueing the PR:
+
+```bash
+gh api graphql -f query='mutation($id:ID!){enqueuePullRequest(input:{pullRequestId:$id}){mergeQueueEntry{state position}}}' \
+  -f id="$(gh pr view <N> --json id -q .id)"
+```
+
+The mutation's error names any missing required check.
 
 ## License headers
 
