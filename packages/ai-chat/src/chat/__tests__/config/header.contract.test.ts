@@ -200,6 +200,9 @@ describe('header.hideDefaultAiLabelContent', () => {
   it('removes the default AI label content when true, keeping the AI label', async () => {
     await openWithHeader({ hideDefaultAiLabelContent: true });
     expect(shownText(document.body)).not.toContain(STRINGS.ai_slug_title);
-    expect(allByRole('button', STRINGS.ai_slug_label)).toHaveLength(1);
+    // Carbon's label button prefixes the configured label with its "AI" text.
+    expect(allByRole('button', `AI - ${STRINGS.ai_slug_label}`)).toHaveLength(
+      1
+    );
   });
 });
