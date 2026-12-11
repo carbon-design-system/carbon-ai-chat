@@ -802,7 +802,7 @@ describe('render errors in response panel content', () => {
     await settle();
     await openPanel();
     await waitFor(() =>
-      expect(deepText(responsePanelBody())).toContain('Body two')
+      expect(chatText(responsePanelBody())).toContain('Body two')
     );
 
     // The open panel still lists the nested id this upsert prunes.
@@ -811,9 +811,9 @@ describe('render errors in response panel content', () => {
 
     expect(store.getState().view.catastrophicErrorType).toBeUndefined();
     await waitFor(() =>
-      expect(deepText(responsePanelBody())).not.toContain('Body two')
+      expect(chatText(responsePanelBody())).not.toContain('Body two')
     );
-    expect(deepText(responsePanelBody())).toContain('Body one');
+    expect(chatText(responsePanelBody())).toContain('Body one');
     expect(panelError('body')).toBeFalsy();
     expect(onError).not.toHaveBeenCalled();
   });
@@ -826,7 +826,7 @@ describe('render errors in response panel content', () => {
     await settle();
     await openPanel();
     await waitFor(() =>
-      expect(deepText(responsePanelBody())).toContain('Body two')
+      expect(chatText(responsePanelBody())).toContain('Body two')
     );
 
     await upsertPanelMessage(instance, {
@@ -838,9 +838,9 @@ describe('render errors in response panel content', () => {
     });
     await settle();
 
-    expect(deepText(responsePanelBody())).toContain('Body two');
+    expect(chatText(responsePanelBody())).toContain('Body two');
     await new Promise((resolve) => setTimeout(resolve, 250));
-    expect(deepText(responsePanelBody())).not.toContain('Body three');
+    expect(chatText(responsePanelBody())).not.toContain('Body three');
     expect(panelError('body')).toBeFalsy();
     expect(onError).not.toHaveBeenCalled();
     expect(store.getState().view.catastrophicErrorType).toBeUndefined();
