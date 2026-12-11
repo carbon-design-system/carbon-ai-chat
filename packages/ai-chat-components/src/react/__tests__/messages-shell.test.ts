@@ -71,3 +71,31 @@ test('forwards the handle labels, slots, and the scroll callback', async () => {
     })
   );
 });
+
+test('forwards the exit callback and the focus methods', async () => {
+  const onMessagesShellExit = jest.fn();
+  await act(async () =>
+    root.render(
+      React.createElement(
+        MessagesShell,
+        { onMessagesShellExit },
+        React.createElement('div', { id: 'plain' }, 'Not focusable')
+      )
+    )
+  );
+  const element = container.querySelector(
+    'cds-aichat-messages-shell'
+  ) as CDSAIChatMessagesShell;
+  await element.updateComplete;
+
+  element.dispatchEvent(
+    new CustomEvent('cds-aichat-messages-shell-exit', {
+      bubbles: true,
+      composed: true,
+    })
+  );
+  expect(onMessagesShellExit).toHaveBeenCalledTimes(1);
+
+  expect(element.focusMessage('plain')).toBe(false);
+  expect(element.focusFirstItemOfLastMessage()).toBe(false);
+});
