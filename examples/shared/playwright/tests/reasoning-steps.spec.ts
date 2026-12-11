@@ -17,7 +17,13 @@
  */
 
 import { PageObjectId } from '@carbon/ai-chat/server';
-import { expect, openExample, test, waitForChatReady } from '../helpers';
+import {
+  expect,
+  openExample,
+  pickReasoningDemo,
+  test,
+  waitForChatReady,
+} from '../helpers';
 
 test.beforeEach(async ({ page }) => {
   await openExample(page);
@@ -32,11 +38,7 @@ for (const mode of ['Reasoning steps', 'Reasoning content']) {
   test(`retains the completed ${mode.toLowerCase()} trace`, async ({
     page,
   }) => {
-    // The dropdown's combobox is named by its placeholder, not the option title.
-    await page
-      .getByRole('combobox', { name: 'Select an option', exact: true })
-      .click();
-    await page.getByRole('option', { name: mode, exact: true }).click();
+    await pickReasoningDemo(page, mode);
     const panel = page.getByTestId(PageObjectId.MAIN_PANEL);
     await expect(
       panel.getByText(

@@ -7,37 +7,33 @@
  *  @license
  */
 
-import {
-  createLocalMessageForInlineError,
-  outputItemToLocalItem,
-} from '../../../schema/outputItemToLocalItem';
-import actions from '../../../store/actions';
-import { MessageLoadingManager } from '../../../utils/messageServiceUtils';
-import { MessageErrorState } from '../../../../types/messaging/LocalMessageItem';
+import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
+import { outgoingMessageService } from './outbound/OutgoingMessageService';
+import actions from '../../store/actions';
+import { MessageLoadingManager } from '../../utils/messageServiceUtils';
+import { MessageErrorState } from '../../../types/messaging/LocalMessageItem';
 import {
   MessageInputType,
   MessageRequest,
   MessageResponse,
   MessageResponseTypes,
-  SystemMessageItem,
-} from '../../../../types/messaging/Messages';
+} from '../../../types/messaging/Messages';
 import {
   CustomSendMessageOptions,
   MessageState,
-} from '../../../../types/config/MessagingConfig';
-import { OnErrorType } from '../../../../types/config/ErrorConfig';
-import { PublicConfigMessaging } from '../../../../types/config/PublicConfigMessaging';
-import { ServiceManager } from '../../ServiceManager';
-import { PendingMessageRequest } from '../MessageService';
-import cloneDeep from 'lodash-es/cloneDeep.js';
-import { consoleError, debugLog } from '../../../utils/miscUtils';
+} from '../../../types/config/MessagingConfig';
+import { OnErrorType } from '../../../types/config/ErrorConfig';
+import { PublicConfigMessaging } from '../../../types/config/PublicConfigMessaging';
+import { ServiceManager } from '../ServiceManager';
+import { PendingMessageRequest } from './pendingRequestTypes';
+import { consoleError, debugLog } from '../../utils/miscUtils';
 import {
   BusEventSend,
   BusEventType,
   MessageSendSource,
-} from '../../../../types/events/eventBusTypes';
-import { ChatInstance } from '../../../../types/instance/ChatInstance';
-import { addDefaultsToMessage } from '../../../utils/messageUtils';
+} from '../../../types/events/eventBusTypes';
+import { ChatInstance } from '../../../types/instance/ChatInstance';
+import { streamItemID, THREAD_ID_MAIN } from '../../utils/messageUtils';
 
 type CustomSendMessageFn = (
   message: MessageRequest<any>,
@@ -65,6 +61,8 @@ function getSendErrorText(error: unknown, processingError: boolean): string {
  * Retries are expected to be handled by customSendMessage upstream.
  */
 class OutboundMessageCoordinator {
+  private outgoing = outgoingMessageService;
+
   constructor(
     private serviceManager: ServiceManager,
     private messageLoadingManager: MessageLoadingManager,
@@ -95,8 +93,14 @@ class OutboundMessageCoordinator {
   private addErrorMessage() {
     const { store } = this.serviceManager;
     const errorMessage = store.getState().languagePack.errors_singleMessage;
-    const { originalMessage, localMessage } =
-      createLocalMessageForInlineError(errorMessage);
+    const { originalMessage, localMessage } = this.outgoing.prepareInlineError(
+      errorMessage,
+      uuid(),
+      Date.now(),
+      uuid(),
+      THREAD_ID_MAIN,
+      MessageResponseTypes.INLINE_ERROR
+    );
     store.dispatch(
       actions.addLocalMessageItem(localMessage, originalMessage, true)
     );
@@ -151,7 +155,7 @@ class OutboundMessageCoordinator {
     // A `customSendMessage` that throws mid-stream never sends a closing chunk, so settle
     // the items it had streamed — only if that stream belongs to this request, since a
     // host can still be streaming a response to an earlier one.
-    const { inboundStreaming } = this.serviceManager.messageService;
+    const { inboundStreaming } = this.serviceManager.messageCoordinator;
     const { streamingMessageID } = inboundStreaming;
     const streamingMeta =
       streamingMessageID &&
@@ -165,7 +169,7 @@ class OutboundMessageCoordinator {
       );
     }
 
-    this.serviceManager.messageUpsertCoordinator.endStreamingForRequest(
+    this.serviceManager.messageCoordinator.endIncomingStreamingForRequest(
       pendingRequest.message.id,
       pendingRequest.generation
     );
@@ -251,30 +255,22 @@ class OutboundMessageCoordinator {
   createCancellationSystemMessage() {
     const { languagePack } = this.serviceManager.store.getState();
 
-    const systemMessageItem: SystemMessageItem = {
-      response_type: MessageResponseTypes.SYSTEM,
-      title: languagePack.messages_requestCancelled,
-    };
-
-    const systemMessage: MessageResponse = {
-      output: {
-        generic: [systemMessageItem],
-      },
-    };
-
-    // Add defaults (id, thread_id, history, ui_state_internal) to the message
-    addDefaultsToMessage(systemMessage);
-
-    // Add the system message to the store
+    const systemMessage = this.outgoing.prepareCancellation(
+      languagePack.messages_requestCancelled,
+      uuid(),
+      Date.now(),
+      THREAD_ID_MAIN,
+      MessageResponseTypes.SYSTEM
+    );
+    const systemMessageItem = systemMessage.output.generic[0];
     this.serviceManager.store.dispatch(actions.addMessage(systemMessage));
 
-    // Convert the generic item to a local message item and add it
-    const localMessageItem = outputItemToLocalItem(
+    // Allocate the local ID after dispatch: store listeners can send reentrantly.
+    const localMessageItem = this.outgoing.prepareResponseItem(
       systemMessageItem,
       systemMessage,
-      false // isLatestWelcomeNode
+      streamItemID(systemMessage.id, systemMessageItem) || uuid()
     );
-
     this.serviceManager.store.dispatch(
       actions.addLocalMessageItem(localMessageItem, systemMessage, true)
     );
@@ -288,14 +284,13 @@ class OutboundMessageCoordinator {
 
     this.setMessageErrorState(pendingRequest, MessageErrorState.NONE);
 
-    const { store, messageUpsertCoordinator, messageCoordinator } =
-      this.serviceManager;
+    const { store, messageCoordinator } = this.serviceManager;
     // Stop settles native streams before this runs, but retains their state and owner.
     const hasStreamedResponse = Object.keys(
       store.getState().allMessagesByID
     ).some(
       (id) =>
-        messageUpsertCoordinator.getState(id) === MessageState.STREAMING &&
+        messageCoordinator.getIncomingState(id) === MessageState.STREAMING &&
         messageCoordinator.isResponseOwnedByRequest(id, message.id)
     );
     if (!hasStreamedResponse) {
@@ -340,22 +335,22 @@ class OutboundMessageCoordinator {
       return;
     }
 
-    const { chunkProcessingService } = this.serviceManager;
+    const { messageCoordinator } = this.serviceManager;
     const {
       formattingErrors: chunkErrors,
       reportedErrors,
       finish,
-    } = chunkProcessingService.trackRequestErrors(
+    } = messageCoordinator.trackChunkRequestErrors(
       current.message.id,
       current.sendMessageController.signal
     );
     try {
       // We may update the timezone and locale on this message so we need to clone it and then update the store with
       // the new object.
-      const message = cloneDeep(current.message);
+      const message = this.outgoing.copyRequest(current.message);
       current.message = message;
       this.serviceManager.store.dispatch(actions.updateMessage(message));
-      const customSendMessageRequest = cloneDeep(message);
+      const customSendMessageRequest = this.outgoing.copyRequest(message);
       // AbortController was already created when message was added to queue
       debugLog('Called customSendMessage', message);
       const busEventSend: BusEventSend = {
@@ -379,7 +374,7 @@ class OutboundMessageCoordinator {
           store.dispatch(actions.setStopStreamingButtonVisible(true));
         }
         // Apply disablement from any other in-flight non-cancellable stream.
-        this.serviceManager.messageService.updateStreamingCancellation(
+        this.serviceManager.messageCoordinator.updateStreamingCancellation(
           message.id
         );
       }
