@@ -8,6 +8,7 @@
  */
 
 import '../index';
+import '../../message-item-shell/index';
 import { html } from 'lit';
 import { map } from 'lit/directives/map.js';
 import { action } from 'storybook/actions';
@@ -99,6 +100,55 @@ export const NoContent = {
       <cds-aichat-messages-shell
         top-handle-label=${args.topHandleLabel}
         bottom-handle-label=${args.bottomHandleLabel}>
+      </cds-aichat-messages-shell>
+    </div>
+  `,
+};
+
+/**
+ * Rows take focus through the arrow keys. Tab to a scroll handle and press
+ * Enter, or press the button below, to move focus into the list. Escape fires
+ * `cds-aichat-messages-shell-exit`.
+ */
+export const KeyboardNavigation = {
+  argTypes: {
+    topHandleLabel: Default.argTypes.topHandleLabel,
+    bottomHandleLabel: Default.argTypes.bottomHandleLabel,
+    '@cds-aichat-messages-shell-exit': {
+      action: 'exit',
+      control: 'none',
+      table: { category: 'events' },
+    },
+  },
+  args: { ...handleLabelArgs },
+  render: (args) => html`
+    <button
+      type="button"
+      @click=${(event) =>
+        event.target.nextElementSibling
+          .querySelector('cds-aichat-messages-shell')
+          .focusFirstItemOfLastMessage()}>
+      Focus the last message
+    </button>
+    <div class="${storyClass}-container">
+      <cds-aichat-messages-shell
+        top-handle-label=${args.topHandleLabel}
+        bottom-handle-label=${args.bottomHandleLabel}
+        @cds-aichat-messages-shell-exit=${() => action('exit')()}>
+        ${map(
+          placeholderMessages,
+          (msg, index) => html`
+            <cds-aichat-message-item-shell
+              id="msg-${index}"
+              data-message-id="msg-${index}"
+              row-type=${msg.type === 'user' ? 'request' : 'response'}
+              focus-handle-label=${
+                msg.type === 'user' ? 'You said' : 'Assistant said'
+              }>
+              ${msg.text}
+            </cds-aichat-message-item-shell>
+          `
+        )}
       </cds-aichat-messages-shell>
     </div>
   `,
