@@ -17,7 +17,6 @@ import cloneDeep from 'lodash-es/cloneDeep.js';
 
 import actions from '../store/actions';
 import {
-  selectHasInFlightUpload,
   selectInputState,
   selectIsInputToHumanAgent,
 } from '../store/selectors';
@@ -381,14 +380,6 @@ class InputActionsService {
       );
     } finally {
       this.uploadAbortControllers.delete(uploadId);
-    }
-  }
-
-  assertNoInFlightUpload() {
-    if (selectHasInFlightUpload(this.serviceManager.store.getState())) {
-      throw new Error(
-        'Cannot send while a file upload is in progress. Check instance.getState().input.hasInFlightUploads before sending, or wait for the upload to finish.'
-      );
     }
   }
 }
