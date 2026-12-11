@@ -11,3 +11,6 @@
 # This should always be the last entry in this file.
 /.github/           @carbon-design-system/carbon-ai-chat-developers
 /.github/CODEOWNERS @carbon-design-system/carbon-ai-chat-admins @carbon-design-system/carbon-ai-chat-developers
+
+# A named owner reviews every change to the DCO workflow.
+/.github/workflows/dco.yml @ethanwinters @davidmenendez

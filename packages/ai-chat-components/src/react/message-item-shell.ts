@@ -7,10 +7,13 @@
  *  @license
  */
 
-import { createComponent } from '@lit/react';
+import { createComponent, type EventName } from '@lit/react';
 import React from 'react';
 import prefix from '../globals/settings.js';
-import CDSAIChatMessageItemShell from '../components/message-item-shell/src/message-item-shell.js';
+import CDSAIChatMessageItemShell, {
+  type MessageItemShellAnnounceDetail,
+  type MessageItemShellMoveFocusDetail,
+} from '../components/message-item-shell/src/message-item-shell.js';
 import { withWebComponentBridge } from './utils/withWebComponentBridge.js';
 
 const MessageItemShell = withWebComponentBridge(
@@ -18,7 +21,16 @@ const MessageItemShell = withWebComponentBridge(
     tagName: `${prefix}-message-item-shell`,
     elementClass: CDSAIChatMessageItemShell,
     react: React,
-    events: {},
+    events: {
+      onMessageItemShellMoveFocus:
+        CDSAIChatMessageItemShell.eventMoveFocus as EventName<
+          CustomEvent<MessageItemShellMoveFocusDetail>
+        >,
+      onMessageItemShellAnnounce:
+        CDSAIChatMessageItemShell.eventAnnounce as EventName<
+          CustomEvent<MessageItemShellAnnounceDetail>
+        >,
+    },
   })
 );
 
