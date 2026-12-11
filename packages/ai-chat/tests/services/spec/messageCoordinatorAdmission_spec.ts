@@ -23,6 +23,8 @@ import type { MessageRequest } from '../../../src/types/messaging/Messages';
 import { MessageSendSource } from '../../../src/types/events/eventBusTypes';
 import { resolvablePromise } from '../../../src/shared/utils/resolvablePromise';
 import { withMessagingView } from '../helpers/viewBindings';
+import { viewActions } from '../../../src/view/state';
+import { chatStore } from '../../../src/chat/services/attachChatView';
 
 function harness(
   presentation?:
@@ -120,21 +122,22 @@ it('blocks an upload that starts during hydration before queue admission', async
 });
 
 it('announces the send and closes an open home screen and response panel through the boot adapter', async () => {
-  const { store, hydration, transport, send, sender, viewState } =
+  const { store, hydration, transport, send, sender, manager, viewState } =
     harnessWithBootView();
   const announcer = jest.fn();
   viewState.setShellHandle('ariaAnnouncer', announcer);
-  store.dispatch(actions.setHomeScreenIsOpen(true));
-  store.dispatch(actions.setResponsePanelIsOpen(true));
+  store.dispatch(viewActions.setHomeScreenIsOpen(true));
+  store.dispatch(viewActions.setResponsePanelIsOpen(true));
   const result = sender.send('hello', MessageSendSource.MESSAGE_INPUT);
   const { input_sendingMessage } = store.getState().languagePack;
   expect(input_sendingMessage).toEqual(expect.any(String));
   expect(announcer).toHaveBeenCalledTimes(1);
   expect(announcer).toHaveBeenCalledWith(input_sendingMessage);
-  expect(
-    store.getState().persistedToBrowserStorage.homeScreenState.isHomeScreenOpen
-  ).toBe(false);
-  expect(store.getState().responsePanelState.isOpen).toBe(false);
+  const { view } = chatStore(manager).getState();
+  expect(view.persistedToBrowserStorage.homeScreenState.isHomeScreenOpen).toBe(
+    false
+  );
+  expect(view.responsePanelState.isOpen).toBe(false);
   hydration.doResolve();
   await Promise.resolve();
   expect(send).toHaveBeenCalledTimes(1);
@@ -221,7 +224,7 @@ it('publishes the same conversation states with an adapter or without a view', a
       hasListeners: () => false,
     } as unknown as ServiceManager['eventBus'];
     const coordinator = sender;
-    store.dispatch(actions.setHomeScreenIsOpen(false));
+    store.dispatch(viewActions.setHomeScreenIsOpen(false));
     store.dispatch(actions.setActiveResponseId('existing-response'));
     store.dispatch(
       actions.updateStructuredData({ user_defined: { value: 1 } }, false)

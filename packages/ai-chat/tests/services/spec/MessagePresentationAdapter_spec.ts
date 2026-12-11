@@ -12,7 +12,8 @@ import { createViewBindings } from '../../../src/chat/services/createViewBinding
 import type { InputFunctions } from '../../../src/chat/utils/inputTypes';
 import type { ServiceManager } from '../../../src/shared/services/ServiceManager';
 import { ViewConnection } from '../../../src/shared/services/viewBindings';
-import actions from '../../../src/shared/store/actions';
+import { chatStore } from '../../../src/chat/services/attachChatView';
+import { viewActions } from '../../../src/view/state';
 import { makeConfigStore } from '../../test_helpers';
 
 /**
@@ -55,12 +56,13 @@ it('resolves absent and replaced composer handles for each call', () => {
 
 it('reads the store on each call to close an open home screen and response panel', () => {
   const { manager, adapter } = bootView();
-  const { store } = manager;
+  const store = chatStore(manager);
   const homeOpen = () =>
-    store.getState().persistedToBrowserStorage.homeScreenState.isHomeScreenOpen;
-  const responseOpen = () => store.getState().responsePanelState.isOpen;
-  store.dispatch(actions.setHomeScreenIsOpen(true));
-  store.dispatch(actions.setResponsePanelIsOpen(true));
+    store.getState().view.persistedToBrowserStorage.homeScreenState
+      .isHomeScreenOpen;
+  const responseOpen = () => store.getState().view.responsePanelState.isOpen;
+  store.dispatch(viewActions.setHomeScreenIsOpen(true));
+  store.dispatch(viewActions.setResponsePanelIsOpen(true));
   adapter.closeHomeScreenIfOpen();
   expect(homeOpen()).toBe(false);
   expect(responseOpen()).toBe(true);
@@ -70,21 +72,22 @@ it('reads the store on each call to close an open home screen and response panel
   adapter.closeResponsePanelIfOpen();
   expect(homeOpen()).toBe(false);
   expect(responseOpen()).toBe(false);
-  store.dispatch(actions.setHomeScreenIsOpen(true));
+  store.dispatch(viewActions.setHomeScreenIsOpen(true));
   adapter.closeHomeScreen();
   expect(homeOpen()).toBe(false);
 });
 
 it('opens the home screen and the history response panel in the store', () => {
   const { manager, adapter } = bootView();
-  manager.store.dispatch(actions.setHomeScreenIsOpen(false));
-  manager.store.dispatch(actions.setResponsePanelIsOpen(false));
+  const store = chatStore(manager);
+  store.dispatch(viewActions.setHomeScreenIsOpen(false));
+  store.dispatch(viewActions.setResponsePanelIsOpen(false));
   const local = { ui_state: { id: 'local' } } as any;
   adapter.openHomeScreen();
   adapter.openHistoryResponsePanel(local);
-  const { responsePanelState } = manager.store.getState();
+  const { responsePanelState } = store.getState().view;
   expect(
-    manager.store.getState().persistedToBrowserStorage.homeScreenState
+    store.getState().view.persistedToBrowserStorage.homeScreenState
       .isHomeScreenOpen
   ).toBe(true);
   expect(responsePanelState.isOpen).toBe(true);
