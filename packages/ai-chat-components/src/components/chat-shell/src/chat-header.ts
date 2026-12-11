@@ -64,7 +64,7 @@ class CdsAiChatChatHeader extends LitElement {
    *   tryFocus() utility already validates each candidate:
    *   - Visibility checks on the element itself (display, visibility, hidden, inert, aria-hidden)
    *   - Focusability validation (handles standard elements and custom elements with delegatesFocus)
-   *   - Actual focus verification (checks if document.activeElement changed)
+   *   - Actual focus verification (checks that the deep active element sits inside it)
    *   tryFocus() doesn't check ancestors, so the fallback walk skips hidden, inert, and
    *   aria-hidden subtrees itself (HIDDEN_SUBTREE_SELECTOR).
    */
