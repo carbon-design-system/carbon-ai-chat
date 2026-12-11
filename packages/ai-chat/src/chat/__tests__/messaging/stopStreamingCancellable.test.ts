@@ -9,7 +9,13 @@
 
 import { act, waitFor } from '@testing-library/react';
 
-import { allByRole, byRole, click, contractSetup } from '../helpers/contract';
+import {
+  allByRole,
+  byRole,
+  click,
+  contractSetup,
+  pause,
+} from '../helpers/contract';
 import { STREAM_ROUTES, startCancellableStream } from '../helpers/stopStream';
 
 const STOP = 'Stop response';
@@ -45,7 +51,7 @@ describe.each(STREAM_ROUTES)('cancellable stop through %s', (route) => {
   });
 
   it.each([
-    ['COMPLETE or complete_item', 'complete'],
+    ['COMPLETE, or final_response after a complete_item', 'complete'],
     ['ERROR or final_response', 'error'],
   ] as const)('hides disabled stop at %s', async (_title, terminal) => {
     const stream = await startCancellableStream(route);
@@ -55,6 +61,13 @@ describe.each(STREAM_ROUTES)('cancellable stop through %s', (route) => {
       await stream.write(false);
       await waitFor(() => expect(byRole('button', STOP)).toBeDisabled());
       await stream.write(false, terminal);
+      if (route === 'addMessageChunk' && terminal === 'complete') {
+        // A complete_item ends one item, not the reply, so the disabled
+        // button stays until the reply's final_response.
+        await pause();
+        expect(byRole('button', STOP)).toBeDisabled();
+        await stream.write(false, 'error');
+      }
       await waitFor(() => expect(stopButtons()).toHaveLength(0));
     } finally {
       await act(async () => stream.mount.unmount());
