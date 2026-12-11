@@ -72,6 +72,7 @@ Then, before the command:
 - **Resolve the repo.** Every call below takes an explicit `<owner>/<repo>`. Use the user's selection; otherwise inspect `git remote -v` and ask if the destination is ambiguous. Multiple remotes alone do not invalidate a supplied destination.
 - **Carry it through.** The examples below use one repository for the related issues. If the request spans repositories, resolve each issue's repository and database ID instead of silently changing its destination.
 - **No agent attribution** in the title or body.
+- **Confirm the board fields.** Propose the new issue's Status, Role, Effort, and design label, and ask the user to accept or edit them alongside the draft. The defaults and the commands that set them after filing are in [project-fields.md](references/project-fields.md).
 
 ## Filing a sub-issue via `gh`
 
@@ -135,6 +136,7 @@ Apply labels only when they drive a workflow (triage queue, release notes, a boa
 ## Related guidance
 
 - [epic-authoring.md](references/epic-authoring.md) — when to group sub-issues under an epic, and how to track them
+- [project-fields.md](references/project-fields.md) — read when filing: the board-field defaults and how to set them
 - [caic-plan](../caic-plan/SKILL.md) — planning against an issue once someone picks it up
 - [issue-bodies.md](../caic-copy-writer/references/issue-bodies.md) — how to word the body and the title, and the gate before filing
 - [tone.md](../../../references/tone.md) — voice and quick rules for the issue body

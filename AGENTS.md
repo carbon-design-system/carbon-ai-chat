@@ -13,6 +13,7 @@ A few things hold everywhere, regardless of what you touch:
 - **Lint, format, and test through the npm scripts**, never the underlying binary. `npx prettier`, bare `eslint`, and `stylelint` drop the scripts' ignore globs and reformat generated output → [commands.md](references/commands.md).
 - **UI changes meet WCAG 2.1 AA** → [accessibility.md](references/accessibility.md) (checklist, live-region patterns, announcer utilities). With browser automation available, also check the change visually.
 - **Use sub-agents, when available, for independent reviews and parallel discovery.** A sub-agent sees none of this conversation, so its brief carries the goal, the constraints, and any approval it relies on, such as a build the user allowed. Do small lookups yourself.
+- **When a prompt makes you the manager of a sub-agent run, only launch sub-agents and relay their reports.** Code, git, builds, checks, reviews, and the final report are sub-agent work. Ask them to report in batches, failures right away, and to hand back an exact resume point, so your context lasts the run.
 
 ## Repository layout
 
@@ -37,14 +38,14 @@ Read that package's `AGENTS.md` before your first edit. Each one routes onward t
 | --- | --- |
 | Writing or changing code, including Carbon flavor | [code-patterns.md](references/code-patterns.md) |
 | Understanding why a public-API decision went the way it did | [docs/adr/README.md](docs/adr/README.md) |
-| Commits, branches, PR titles, license headers | [conventions.md](references/conventions.md) |
-| Building, testing, linting, or using prettier | [commands.md](references/commands.md) |
+| Commits, sign-off, branches, PR titles, merging, license headers | [conventions.md](references/conventions.md) |
+| Building, testing, linting, using prettier, or reading a PR's CI | [commands.md](references/commands.md) |
 | Writing or changing a test case in either chat package: its scenario, title, helpers, doubles, cleanup, and waits | [writing-tests.md](references/writing-tests.md) |
 | Adding a root-level Node script (`scripts/` vs `tools/`) | [commands.md](references/commands.md#scripts-vs-tools) |
 | Choosing a gate before shipping, and reporting its result | [definition-of-done.md](references/definition-of-done.md) |
 | Measuring a diff before review (PR size, complexity, coupling, smells, size vs precedent) | [measuring.md](references/measuring.md) |
 | Writing copy of any kind — how the words sound | [tone.md](references/tone.md) |
-| Sizing a change or splitting it into PRs or a stack | [pr-reviewability.md](references/pr-reviewability.md) |
+| Sizing a change, splitting it into PRs or a stack, or updating a stack | [pr-reviewability.md](references/pr-reviewability.md) |
 | Editing an `AGENTS.md`, `references/`, or skill file | [authoring-agents-md.md](references/authoring-agents-md.md) |
 
 Working drafts are git-ignored and never committed: plans in `.github/plan-drafts/{name}/`, PR descriptions in `.github/pr-drafts/`, issue bodies in `.github/issue-drafts/`, ADR drafts in `.github/adr-drafts/`. An ADR draft is the one that graduates — it moves into [docs/adr/](docs/adr/README.md) and is committed.
