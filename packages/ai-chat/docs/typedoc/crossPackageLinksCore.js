@@ -34,7 +34,7 @@
  *
  * No filesystem access and no `app` object, so the rules are unit-testable
  * against a fixture project — see
- * [tests/typedoc/spec/cross_package_links_spec.ts](../../tests/typedoc/spec/cross_package_links_spec.ts).
+ * [tests/typedoc/cross_package_links.test.ts](../../tests/typedoc/cross_package_links.test.ts).
  */
 
 import {
@@ -205,11 +205,10 @@ function preferredTarget(type, candidates) {
  * A re-declaration that is not object-shaped keeps no `@interface` tag, so
  * TypeDoc documents the alias itself and renders its target as a reference:
  * `export type MarkdownItPlugin = _MarkdownItPlugin` yields a reference named
- * `_MarkdownItPlugin` owned by `MarkdownItPlugin`. Four reach this code:
- * `MarkdownItPlugin`, `FileStatusValue`, `ChainOfThoughtStepStatus`, and
- * `CHAT_BUTTON_SIZE`.
- * [alias_members_spec.ts](../../tests/typedoc/spec/alias_members_spec.ts)
- * exempts a fifth alias from `@interface`, `CHAT_BUTTON_KIND`, which resolves
+ * `_MarkdownItPlugin` owned by `MarkdownItPlugin`. Three reach this code:
+ * `MarkdownItPlugin`, `FileStatusValue`, and `CHAT_BUTTON_SIZE`.
+ * [alias_members.test.ts](../../tests/typedoc/alias_members.test.ts)
+ * exempts a fourth alias from `@interface`, `CHAT_BUTTON_KIND`, which resolves
  * into `@carbon/web-components` and so never gets this far.
  *
  * Re-pointing one would link a page to itself, so they are skipped. They are

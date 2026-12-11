@@ -39,8 +39,6 @@ import {
   doHTML,
   doHTMLStreaming,
   doText,
-  doTextChainOfThought,
-  doTextChainOfThoughtStreaming,
   doTextStreaming,
   doTextStreamingEarlyResolve,
   doTextStreamingWithNonWatsonAssistantProfile,
@@ -135,19 +133,10 @@ const BASE_RESPONSE_MAP: Record<string, ResponseHandler> = sortResponseMap({
   'table (stream)': (instance, requestOptions, requestID) =>
     doTableStreaming(instance, requestOptions, requestID),
   text: (instance, _requestOptions, requestID) =>
-    doText(
-      instance,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      requestID
-    ),
+    doText(instance, undefined, undefined, undefined, undefined, requestID),
   'text (stream)': (instance, requestOptions, requestID) =>
     doTextStreaming(
       instance,
-      undefined,
       undefined,
       undefined,
       undefined,
@@ -183,22 +172,6 @@ const BASE_RESPONSE_MAP: Record<string, ResponseHandler> = sortResponseMap({
       requestOptions,
       requestID
     ),
-  'text with chain of thought': (instance, _requestOptions, requestID) =>
-    doTextChainOfThought(instance, undefined, undefined, undefined, requestID),
-  'text (stream) with chain of thought': (
-    instance,
-    requestOptions,
-    requestID
-  ) =>
-    doTextChainOfThoughtStreaming(
-      instance,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      requestOptions,
-      requestID
-    ),
   'text (stream) with reasoning steps': (instance, requestOptions, requestID) =>
     doTextWithReasoningStepsStreaming(instance, requestOptions, requestID),
   'text (stream) with single reasoning trace': (
@@ -226,15 +199,7 @@ const BASE_RESPONSE_MAP: Record<string, ResponseHandler> = sortResponseMap({
           return;
         }
         instance.updateIsMessageLoadingCounter('decrease');
-        doText(
-          instance,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          requestID
-        );
+        doText(instance, undefined, undefined, undefined, undefined, requestID);
         resolve();
       }, DELAYED_RESPONSE_MS);
 
@@ -280,7 +245,6 @@ const BASE_RESPONSE_MAP: Record<string, ResponseHandler> = sortResponseMap({
             undefined,
             undefined,
             undefined,
-            undefined,
             requestOptions,
             requestID
           );
@@ -310,11 +274,10 @@ const BASE_RESPONSE_MAP: Record<string, ResponseHandler> = sortResponseMap({
     }, DELAYED_RESPONSE_MS);
   },
   html: (instance, _requestOptions, requestID) =>
-    doHTML(instance, undefined, undefined, undefined, requestID),
+    doHTML(instance, undefined, undefined, requestID),
   'html (stream)': (instance, requestOptions, requestID) =>
     doHTMLStreaming(
       instance,
-      undefined,
       undefined,
       undefined,
       undefined,

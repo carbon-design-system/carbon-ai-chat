@@ -22,7 +22,7 @@
  *     (`@carbon/ai-chat/css/chat-sidebar-layout.css`)
  *   - `ChatCustomElement` props `onViewChange` / `onViewPreChange`
  *   - `BusEventViewChange` / `BusEventViewPreChange` payloads
- *   - `ChatInstance.changeView` with `ViewType.MAIN_WINDOW` / `ViewType.LAUNCHER`
+ *   - `ChatInstance.changeView` with `ViewType.MAIN_WINDOW` / `{ mainWindow: false }`
  *   - `PublicConfig.layout.corners` (`CornersType.SQUARE`)
  *   - `PublicConfig.openChatByDefault`
  *   - `PublicConfig.messaging.customSendMessage` (see `./customSendMessage.ts`)
@@ -118,8 +118,8 @@ function App() {
     try {
       const state = instance.getState();
       if (state.viewState.mainWindow) {
-        // Open now: LAUNCHER hides the mainWindow and slides the sidebar out.
-        await instance.changeView(ViewType.LAUNCHER);
+        // Open now: { mainWindow: false } hides the mainWindow and slides the sidebar out.
+        await instance.changeView({ mainWindow: false });
       } else {
         // Closed now: MAIN_WINDOW re-mounts the chat and slides the sidebar in.
         await instance.changeView(ViewType.MAIN_WINDOW);

@@ -30,10 +30,6 @@ export const targets = {
     example: 'react/basic-float',
     spec: 'basic-float.spec.ts',
   },
-  'react-chain-of-thought': {
-    example: 'react/chain-of-thought',
-    spec: 'chain-of-thought.spec.ts',
-  },
   'react-custom-element-as-float': {
     example: 'react/custom-element-as-float',
     spec: 'custom-element-as-float.spec.ts',
@@ -193,10 +189,6 @@ export const targets = {
   'web-components-basic-float': {
     example: 'web-components/basic-float',
     spec: 'basic-float.spec.ts',
-  },
-  'web-components-chain-of-thought': {
-    example: 'web-components/chain-of-thought',
-    spec: 'chain-of-thought.spec.ts',
   },
   'web-components-custom-element-as-float': {
     example: 'web-components/custom-element-as-float',

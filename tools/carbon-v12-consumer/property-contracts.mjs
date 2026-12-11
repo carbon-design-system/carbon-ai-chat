@@ -7,8 +7,6 @@
 
 export function propertyContractSource(root) {
   return `
-import ChainOfThought from '${root}/components/aichat-chain-of-thought/aichat-chain-of-thought.js';
-import type ChainOfThoughtStep from '${root}/components/aichat-chain-of-thought/aichat-chain-of-thought-step.js';
 import AutocompleteControllerElement from '${root}/components/aichat-prompt-line/aichat-autocomplete-controller.js';
 import StopStreamingButton from '${root}/components/aichat-prompt-line/aichat-stop-streaming-button.js';
 import ToolbarElement from '${root}/components/aichat-toolbar/aichat-toolbar.js';
@@ -18,7 +16,6 @@ import HistoryPanelItemInputElement from '${root}/components/aichat-history/aich
 import FeedbackElement from '${root}/components/aichat-feedback/aichat-feedback.js';
 import CodeSnippetElement from '${root}/components/aichat-code-snippet/aichat-code-snippet.js';
 
-export const thoughtSteps: NodeListOf<ChainOfThoughtStep> = new ChainOfThought().steps;
 export const listNavigated: boolean = new AutocompleteControllerElement().listNavigated;
 export const publicToolbar = new ToolbarElement();
 publicToolbar.titleText = 'Actions';
@@ -26,8 +23,6 @@ publicToolbar.nameText = 'Assistant';
 export const publicTable = new TableElement();
 publicTable.defaultPageSize = 20;
 
-// @ts-expect-error The public steps getter retains its collection type.
-export const invalidThoughtSteps: number = new ChainOfThought().steps;
 // @ts-expect-error The public controller getter retains its Boolean type.
 export const invalidListNavigated: string = new AutocompleteControllerElement().listNavigated;
 // @ts-expect-error Toolbar labels retain their string property type.
