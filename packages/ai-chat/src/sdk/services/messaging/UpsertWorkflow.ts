@@ -902,21 +902,21 @@ class UpsertWorkflow {
     result: MessageResponse,
     wasStreaming: boolean
   ) {
-    const { messageCoordinator: messageService } = this.serviceManager;
+    const { messageCoordinator } = this.serviceManager;
 
     if (nextState === MessageState.STREAMING) {
       const flags = (result.output?.generic ?? []).map(
         (item) => item?.streaming_metadata?.cancellable
       );
       if (flags.includes(false)) {
-        messageService.updateStreamingCancellation(result.id, false);
+        messageCoordinator.updateStreamingCancellation(result.id, false);
       } else if (flags.includes(true)) {
-        messageService.updateStreamingCancellation(result.id, true);
+        messageCoordinator.updateStreamingCancellation(result.id, true);
       }
       return;
     }
 
-    messageService.clearStreamingCancellation(result.id);
+    messageCoordinator.clearStreamingCancellation(result.id);
 
     // COMPLETE and ERROR are both terminal for this message — but the affordance only
     // goes away once nothing else is streaming. `runOne` already dropped this message

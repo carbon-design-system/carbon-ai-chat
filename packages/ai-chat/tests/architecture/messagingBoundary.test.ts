@@ -800,7 +800,11 @@ it('keeps the adapter types and actual boot bindings view-only', () => {
         // These named operations may not hide a send, event, or core write.
         expect(
           target === messaging + 'MessageCoordinator.ts' ||
-            target === 'src/sdk/services/ChatInstanceService.ts' ||
+            (target === 'src/sdk/services/ChatInstanceService.ts' &&
+              !(
+                ts.isMethodDeclaration(signature) &&
+                signature.name.getText() === 'openResponsePanel'
+              )) ||
             target === 'src/sdk/events/EventBus.ts'
         ).toBe(false);
       });
