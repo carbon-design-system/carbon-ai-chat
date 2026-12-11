@@ -21,6 +21,24 @@ Each box is one observable outcome plus the proof it holds. Write the outcome, t
 - **Terse.** Plans are read in the middle of work; long prose buries the action items. Bullets, short paragraphs, code snippets only when pinning a decision. [tone.md](../../../../references/tone.md) applies here as much as to shipped docs, and so does [revision-pass.md](../../caic-copy-writer/references/revision-pass.md) — a plan is read under time pressure, so it matters more, not less. A plan has no copy type of its own; that pass is the whole of what reaches it.
 - **Don't defer load-bearing decisions.** "We'll figure that out later" is acceptable for trivia but not for choices that block the executor (API shape, naming, deprecation behavior, error policy). Lock them now or list them as explicit open questions.
 
+## Ready for a cold executor
+
+Run this before review, and again before handing an implementation plan to an executor that wasn't in the planning conversation. The plan review runs it too.
+
+1. Every file, symbol, and command the executor needs is named in the plan or one link away. Nothing leans on the conversation.
+2. The starting point is stated: the base branch, what's already done or shipped, what to build or install first, and whether the executor may run that without asking.
+3. No implementation step leaves a consequential choice open. Each one is settled here or by a `D<n>`.
+4. New internal state or resources have an owner, a release point, and defined behavior on a repeat or late call.
+5. Each tempting wrong turn is ruled out where it tempts.
+6. Stop and report is present, with the step's own conditions.
+7. Each criterion passes the ambiguity test: two competent readers couldn't satisfy it differently.
+8. Routine mechanics are left to the executor. Prescribe only what a capable developer new to this repo would get wrong.
+
+One implementation step, before and after:
+
+- Before: "Clean up the subscription when the panel closes."
+- After: "`PanelController` owns the store subscription: subscribe in `open()`, unsubscribe in `close()`. A second `open()` without a `close()` keeps the first subscription. A store update that arrives after `close()` does nothing. Don't move the subscription into the panel component (D2): the panel remounts on every theme change. If `close()` can run before `open()` resolves, stop and report."
+
 ## Anti-patterns
 
 - **Drafting `PLAN.md` without reading the code.** Load-bearing claims about "we already do X this way" will be wrong, and the per-step files inherit the mistake.
@@ -32,6 +50,7 @@ Each box is one observable outcome plus the proof it holds. Write the outcome, t
 - **Duplicating issue outcomes.** When an issue owns the outcomes, cite their IDs and keep proofs in the plan. Without an issue, the plan owns both Done when and its acceptance criteria.
 - **Adopting a suggested fix unexamined.** Verify its premise and compare alternatives when the approach remains unsettled — see [Planning against an issue](../SKILL.md#planning-against-an-issue).
 - **Weakening a proof instead of amending a criterion.** Once a plan is approved its criteria are frozen — correct one through the amendment route in [plan-files.md](plan-files.md#what-goes-in-plan-n-titlemd), never by making its proof weaker. Loosening an assertion, deleting a case, skipping a case, or regenerating a snapshot to match current output all turn the light green while leaving the criterion looking untouched, which is what makes this worse than missing the target outright. None of them is an amendment. Catching one in a diff is [caic-review](../../caic-review/SKILL.md)'s job.
+- **Prescribing routine mechanics.** Line-by-line edits and pseudocode for code the executor can write from the precedent add planning cost, and executors copy their bugs. Settle the decisions; leave the typing.
 - **Skipping the review phase.** An unreviewed plan hands its unverified assumptions straight to the executor.
 
 ## Related guidance
