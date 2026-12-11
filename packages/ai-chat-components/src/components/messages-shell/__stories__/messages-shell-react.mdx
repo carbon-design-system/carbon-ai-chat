@@ -25,7 +25,7 @@ The shell places each slot in a fixed region:
 | `scroll-down` | Inside the scroller. It stays sticky near the bottom edge. |
 | `error` | Below the scroller. |
 
-The shell does not scroll for you. Your host moves the scroller and decides when to show the `scroll-down` control. Autoscroll and row navigation are not part of this component yet.
+The shell scrolls the list for you. Use the `scroll-down` slot only for extra controls.
 
 ## Customization
 
@@ -52,6 +52,51 @@ function Messages() {
 ```
 
 <Canvas of={Stories.NoContent} />
+
+### Keyboard navigation
+
+`MessagesShell` moves focus between rows that have a `focusHandle()` method, such as `MessageItemShell`. Give each row an `id`, and set `focusHandleLabel` to who said it, in the user's language.
+
+| Key or action | Result |
+| --- | --- |
+| ArrowDown, ArrowUp | Focus the next or previous row. Focus stops at each end. |
+| Top or bottom scroll handle (Enter, Space, or click) | Focus the first or last row. Not on mobile. |
+| Enter or Space on a row | Read the row's label again. |
+| Escape on a row | Fire `onMessagesShellExit`. Move focus out of the list there. |
+
+Rows that are `inert`, have `aria-hidden="true"`, or sit inside a subtree that does, are skipped. That includes a hidden wrapper in a parent component's shadow tree. Keys with Ctrl, Alt, Meta, or Shift do nothing, and Home and End stay unbound because VoiceOver uses them.
+
+If a row is replaced or moved while the user is on it, focus returns to the row with the same `id`. This happens only when focus would otherwise be lost. If the user has since clicked, tabbed away, or pressed Escape, focus stays where they put it.
+
+| Method | Returns |
+| --- | --- |
+| `focusMessage(id)` | `true` when the row with that `id` took focus. |
+| `focusFirstItemOfLastMessage()` | `true` when a row took focus. Rows that share a `data-message-id` are one message. A row with no `data-message-id` and no `id` is its own message. |
+
+Escape is not handled for you. The shell never knows where your input is.
+
+```jsx
+import MessageItemShell from '@carbon/ai-chat-components/es/react/message-item-shell.js';
+import MessagesShell from '@carbon/ai-chat-components/es/react/messages-shell.js';
+
+function Messages({ shellRef, inputRef }) {
+  return (
+    <MessagesShell
+      ref={shellRef}
+      topHandleLabel="Start of messages"
+      bottomHandleLabel="End of messages"
+      onMessagesShellExit={() => inputRef.current.focus()}>
+      <MessageItemShell id="m1" focusHandleLabel="Assistant said">
+        Hello
+      </MessageItemShell>
+    </MessagesShell>
+  );
+}
+
+// Elsewhere: shellRef.current.focusFirstItemOfLastMessage()
+```
+
+<Canvas of={Stories.KeyboardNavigation} />
 
 ### Read the scroll position
 
