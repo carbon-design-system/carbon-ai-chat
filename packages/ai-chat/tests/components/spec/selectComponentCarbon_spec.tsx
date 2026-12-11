@@ -10,8 +10,7 @@
 import React from 'react';
 import { fireEvent, render, waitFor } from '@testing-library/react';
 import SelectComponent from '../../../src/chat/components/responseTypes/options/SelectComponent';
-import { StoreProvider } from '../../../src/chat/providers/StoreProvider';
-import { makeConfigStore } from '../../test_helpers';
+import { makeConfigStore, TestChatContext } from '../../test_helpers';
 import { enLanguagePack } from '../../../src/types/config/LanguagePack';
 
 jest.mock('../../../src/chat/components/helpers/TextBlock/TextBlock', () => ({
@@ -30,7 +29,7 @@ describe('SelectComponent with Carbon dropdown', () => {
       { label: 'Second', value: { input: { text: 'same' } } },
     ];
     const { container } = render(
-      <StoreProvider store={makeConfigStore({})}>
+      <TestChatContext store={makeConfigStore({})}>
         <SelectComponent
           title="Choose one"
           description="Choice description"
@@ -43,7 +42,7 @@ describe('SelectComponent with Carbon dropdown', () => {
           disableUserInputs={false}
           serviceManager={{ namespace: { suffix: '' } } as any}
         />
-      </StoreProvider>
+      </TestChatContext>
     );
 
     const dropdown = container.querySelector('cds-dropdown') as HTMLElement & {
@@ -70,7 +69,7 @@ describe('SelectComponent with Carbon dropdown', () => {
     ];
     const onChange = jest.fn();
     const { container } = render(
-      <StoreProvider store={makeConfigStore({})}>
+      <TestChatContext store={makeConfigStore({})}>
         <SelectComponent
           title="Choose one"
           description="Choice description"
@@ -79,7 +78,7 @@ describe('SelectComponent with Carbon dropdown', () => {
           disableUserInputs={false}
           serviceManager={{ namespace: { suffix: '' } } as any}
         />
-      </StoreProvider>
+      </TestChatContext>
     );
 
     const dropdown = container.querySelector('cds-dropdown')!;
@@ -111,7 +110,7 @@ describe('SelectComponent with Carbon dropdown', () => {
 
     async function renderNamedSelect(title: string, disableUserInputs = false) {
       const { container } = render(
-        <StoreProvider store={makeConfigStore({})}>
+        <TestChatContext store={makeConfigStore({})}>
           <SelectComponent
             title={title}
             description="Choice description"
@@ -120,7 +119,7 @@ describe('SelectComponent with Carbon dropdown', () => {
             disableUserInputs={disableUserInputs}
             serviceManager={{ namespace: { suffix: '' } } as any}
           />
-        </StoreProvider>
+        </TestChatContext>
       );
       const dropdown = container.querySelector(
         'cds-dropdown'
