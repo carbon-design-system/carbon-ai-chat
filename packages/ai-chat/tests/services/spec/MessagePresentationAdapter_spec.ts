@@ -10,10 +10,10 @@
 import { ChatViewState } from '../../../src/chat/services/chatViewState';
 import { createViewBindings } from '../../../src/chat/services/createViewBindings';
 import type { InputFunctions } from '../../../src/chat/utils/inputTypes';
-import type { ServiceManager } from '../../../src/shared/services/ServiceManager';
-import { ViewConnection } from '../../../src/shared/services/viewBindings';
+import type { ServiceManager } from '../../../src/sdk/services/ServiceManager';
+import { ViewConnection } from '../../../src/sdk/services/viewBindings';
 import { chatStore } from '../../../src/chat/services/attachChatView';
-import { viewActions } from '../../../src/view/state';
+import { viewActions } from '../../../src/chat/state';
 import { makeConfigStore } from '../../test_helpers';
 
 /**
