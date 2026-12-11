@@ -29,6 +29,7 @@ import { MessageClass } from '../../../src/chat/components-legacy/MessageCompone
 import actions from '../../../src/sdk/store/actions';
 import enLanguagePack from '../../../src/languages/en.json';
 import { viewActions } from '../../../src/chat/state';
+import { chatText, waitForChatText } from '../../utils/itemDrawabilityFixtures';
 
 // Records every announcement instead of speaking it.
 const mockAnnounce = jest.fn();
@@ -101,24 +102,6 @@ const brokenOption = (streamId: string, title = 'Pick one') => ({
 const response = (id: string, items: unknown[]): MessageResponse =>
   ({ id, output: { generic: items } }) as unknown as MessageResponse;
 
-/**
- * Text from the chat. Message text renders inside `cds-aichat-markdown`'s own
- * shadow root, which a plain `textContent` doesn't reach.
- */
-const deepText = (root: ParentNode | null): string => {
-  let text = '';
-  root?.childNodes.forEach((node) => {
-    if (node.nodeType === Node.TEXT_NODE) {
-      text += node.textContent ?? '';
-    } else if (node instanceof Element) {
-      text += deepText(node.shadowRoot) + deepText(node);
-    }
-  });
-  return text;
-};
-
-const chatText = () => deepText(getChatShadowRoot());
-
 /** Lets React commit and the announcer's microtask flush. */
 const settle = () => new Promise((resolve) => setTimeout(resolve, 50));
 
@@ -155,7 +138,7 @@ describe('render errors in a message item', () => {
       response('shape', [brokenOption('opt')])
     );
 
-    await waitFor(() => expect(chatText()).toContain(ERROR_TEXT));
+    await waitForChatText(ERROR_TEXT);
     expect(onError).toHaveBeenCalledTimes(1);
     const [data] = onError.mock.calls[0];
     expect(data.errorType).toBe(OnErrorType.RENDER);
@@ -170,7 +153,7 @@ describe('render errors in a message item', () => {
     await instance.messaging.addMessage(
       response('announce', [brokenOption('opt')])
     );
-    await waitFor(() => expect(chatText()).toContain(ERROR_TEXT));
+    await waitForChatText(ERROR_TEXT);
     await settle();
 
     // Today the error box is not announced: the failing pass commits nothing,
@@ -190,7 +173,7 @@ describe('render errors in a message item', () => {
     await instance.messaging.addMessageChunk({
       final_response: response('chunked', [brokenOption('opt')]),
     } as any);
-    await waitFor(() => expect(chatText()).toContain(ERROR_TEXT));
+    await waitForChatText(ERROR_TEXT);
     await settle();
 
     expect(mockAnnounce.mock.calls).toEqual([
@@ -211,7 +194,7 @@ describe('render errors in a message item', () => {
       ])
     );
 
-    await waitFor(() => expect(chatText()).toContain(ERROR_TEXT));
+    await waitForChatText(ERROR_TEXT);
   });
 });
 
@@ -306,7 +289,7 @@ describe('recovering a message item from a render error', () => {
     await upsert(instance, 'rec-upsert', MessageState.COMPLETE, [
       fixedOption('opt'),
     ]);
-    await waitFor(() => expect(chatText()).toContain('Option Alpha'));
+    await waitForChatText('Option Alpha');
     await settle();
     expect(chatText()).toContain('Option Beta');
     expect(chatText()).not.toContain(ERROR_TEXT);
@@ -333,7 +316,7 @@ describe('recovering a message item from a render error', () => {
     await instance.messaging.addMessageChunk(
       chunkComplete('rec-chunk', fixedOption('opt'))
     );
-    await waitFor(() => expect(chatText()).toContain('Option Alpha'));
+    await waitForChatText('Option Alpha');
     expect(chatText()).toContain('Option Beta');
     expect(chatText()).not.toContain(ERROR_TEXT);
 
@@ -354,14 +337,14 @@ describe('recovering a message item from a render error', () => {
     await instance.messaging.addMessage(
       response('rec-add', [brokenOption('opt')])
     );
-    await waitFor(() => expect(chatText()).toContain(ERROR_TEXT));
+    await waitForChatText(ERROR_TEXT);
     expect(renderErrors(onError)).toHaveLength(1);
     const localID = firstLocalID(store, 'rec-add');
 
     await instance.messaging.addMessage(
       response('rec-add', [fixedOption('opt')])
     );
-    await waitFor(() => expect(chatText()).toContain('Option Alpha'));
+    await waitForChatText('Option Alpha');
     expect(chatText()).not.toContain(ERROR_TEXT);
     expect(renderErrors(onError)).toHaveLength(1);
     expect(firstLocalID(store, 'rec-add')).toBe(localID);
@@ -386,7 +369,7 @@ describe('holding a render error until the stream completes', () => {
     await upsert(instance, 'held-upsert', MessageState.COMPLETE, [
       brokenOption('opt'),
     ]);
-    await waitFor(() => expect(chatText()).toContain(ERROR_TEXT));
+    await waitForChatText(ERROR_TEXT);
     await settle();
     expect(renderErrors(onError)).toHaveLength(1);
     expect(onError).toHaveBeenCalledTimes(1);
@@ -406,7 +389,7 @@ describe('holding a render error until the stream completes', () => {
     await instance.messaging.addMessageChunk(
       chunkComplete('held-chunk', brokenOption('opt'))
     );
-    await waitFor(() => expect(chatText()).toContain(ERROR_TEXT));
+    await waitForChatText(ERROR_TEXT);
     expect(renderErrors(onError)).toHaveLength(1);
   });
 
@@ -416,7 +399,7 @@ describe('holding a render error until the stream completes', () => {
     await instance.messaging.addMessageChunk(
       chunkComplete('held-final', brokenOption('opt'))
     );
-    await waitFor(() => expect(chatText()).toContain(ERROR_TEXT));
+    await waitForChatText(ERROR_TEXT);
     expect(renderErrors(onError)).toHaveLength(1);
 
     // final_response stores the host's item, a newer version, which gets one
@@ -425,7 +408,7 @@ describe('holding a render error until the stream completes', () => {
       chunkFinal('held-final', [brokenOption('opt')])
     );
     await settle();
-    await waitFor(() => expect(chatText()).toContain(ERROR_TEXT));
+    await waitForChatText(ERROR_TEXT);
     expect(renderErrors(onError)).toHaveLength(1);
     expect(onError).toHaveBeenCalledTimes(1);
   });
@@ -443,7 +426,7 @@ describe('holding a render error until the stream completes', () => {
     act(() => {
       serviceManager.messageCoordinator.endAllIncomingStreaming();
     });
-    await waitFor(() => expect(chatText()).toContain(ERROR_TEXT));
+    await waitForChatText(ERROR_TEXT);
     expect(onError).not.toHaveBeenCalled();
   });
 
@@ -459,7 +442,7 @@ describe('holding a render error until the stream completes', () => {
     await upsert(instance, 'held-many', MessageState.COMPLETE, [
       fixedOption('opt'),
     ]);
-    await waitFor(() => expect(chatText()).toContain('Option Alpha'));
+    await waitForChatText('Option Alpha');
     expect(chatText()).toContain('Option Beta');
     expect(onError).not.toHaveBeenCalled();
   });
@@ -474,7 +457,7 @@ describe('a still-broken message item', () => {
     const brokenMessage = () => [brokenOption('opt')];
 
     await upsert(instance, 'no-retry', MessageState.COMPLETE, brokenMessage());
-    await waitFor(() => expect(chatText()).toContain(ERROR_TEXT));
+    await waitForChatText(ERROR_TEXT);
     await settle();
     expect(renderErrors(onError)).toHaveLength(1);
     const localID = firstLocalID(store, 'no-retry');
@@ -516,7 +499,7 @@ describe('a still-broken message item', () => {
     await instance.messaging.addMessage(
       response('resend-broken', [brokenOption('opt')])
     );
-    await waitFor(() => expect(chatText()).toContain(ERROR_TEXT));
+    await waitForChatText(ERROR_TEXT);
     expect(renderErrors(onError)).toHaveLength(1);
     const localID = firstLocalID(store, 'resend-broken');
 
@@ -537,7 +520,7 @@ describe('a still-broken message item', () => {
     await upsert(instance, 'two-broken', MessageState.COMPLETE, [
       brokenOption('opt', 'First'),
     ]);
-    await waitFor(() => expect(chatText()).toContain(ERROR_TEXT));
+    await waitForChatText(ERROR_TEXT);
     await settle();
     expect(renderErrors(onError)).toHaveLength(1);
 
@@ -545,7 +528,7 @@ describe('a still-broken message item', () => {
       brokenOption('opt', 'Second'),
     ]);
     await waitFor(() => expect(renderErrors(onError)).toHaveLength(2));
-    await waitFor(() => expect(chatText()).toContain(ERROR_TEXT));
+    await waitForChatText(ERROR_TEXT);
     expect(onError).toHaveBeenCalledTimes(2);
     expect(store.getState().view.catastrophicErrorType).toBeUndefined();
   });
@@ -609,7 +592,7 @@ describe('renderer exceptions in upserted message items', () => {
     await upsert(instance, 'renderer-recovery', MessageState.STREAMING, [
       fixedImage,
     ]);
-    await waitFor(() => expect(chatText()).toContain('Recovered image'));
+    await waitForChatText('Recovered image');
     await upsert(instance, 'renderer-recovery', MessageState.COMPLETE, [
       fixedImage,
     ]);
@@ -635,7 +618,7 @@ describe('renderer exceptions in upserted message items', () => {
       expect(onError).not.toHaveBeenCalled();
 
       await upsert(instance, 'renderer-terminal', state, [image]);
-      await waitFor(() => expect(chatText()).toContain(ERROR_TEXT));
+      await waitForChatText(ERROR_TEXT);
       expect(onError).toHaveBeenCalledTimes(1);
       expect(onError.mock.calls[0][0]).toEqual(
         expect.objectContaining({
@@ -651,7 +634,7 @@ describe('renderer exceptions in upserted message items', () => {
       await upsert(instance, 'renderer-terminal', MessageState.COMPLETE, [
         fixedImage,
       ]);
-      await waitFor(() => expect(chatText()).toContain('Recovered image'));
+      await waitForChatText('Recovered image');
       expect(chatText()).not.toContain(ERROR_TEXT);
       expect(onError).toHaveBeenCalledTimes(1);
       expect(store.getState().view.catastrophicErrorType).toBeUndefined();
@@ -742,7 +725,7 @@ describe('render errors in response panel content', () => {
 
     expect(store.getState().view.catastrophicErrorType).toBeUndefined();
     await waitFor(() =>
-      expect(deepText(panelError('body'))).toContain(ERROR_TEXT)
+      expect(chatText(panelError('body'))).toContain(ERROR_TEXT)
     );
     expect(panelBackAction()).toBeDefined();
     expect(onError).toHaveBeenCalledTimes(1);
@@ -767,7 +750,7 @@ describe('render errors in response panel content', () => {
     expect(store.getState().view.catastrophicErrorType).toBeUndefined();
     await waitFor(() => expect(panelError('footer')).toBeTruthy());
     await waitFor(() =>
-      expect(deepText(responsePanelBody())).toContain('Panel body text')
+      expect(chatText(responsePanelBody())).toContain('Panel body text')
     );
     expect(panelError('body')).toBeFalsy();
     expect(onError).toHaveBeenCalledTimes(1);
@@ -785,7 +768,7 @@ describe('render errors in response panel content', () => {
     await settle();
     await openPanel();
     await waitFor(() =>
-      expect(deepText(responsePanelBody())).toContain('Body two')
+      expect(chatText(responsePanelBody())).toContain('Body two')
     );
 
     // The open panel draws the live nested items, and this update's second one throws.
@@ -805,10 +788,10 @@ describe('render errors in response panel content', () => {
     await settle();
     await openPanel();
     await waitFor(() =>
-      expect(deepText(responsePanelBody())).toContain('Body one')
+      expect(chatText(responsePanelBody())).toContain('Body one')
     );
     expect(panelError('body')).toBeFalsy();
-    expect(deepText(responsePanelBody())).not.toContain('Body two');
+    expect(chatText(responsePanelBody())).not.toContain('Body two');
   });
 
   it('skips a removed nested item from the opening panel membership', async () => {
@@ -877,7 +860,7 @@ describe('render errors in response panel content', () => {
 
     await instance.send({ input: { text: 'hello' } } as any);
     await waitFor(() => expect(mockCustomSendMessage).toHaveBeenCalled());
-    await waitFor(() => expect(chatText()).toContain('hello'));
+    await waitForChatText('hello');
     expect(store.getState().view.catastrophicErrorType).toBeUndefined();
   });
 
@@ -901,7 +884,7 @@ describe('render errors in response panel content', () => {
     await settle();
     await openPanel();
     await waitFor(() =>
-      expect(deepText(responsePanelBody())).toContain('Fixed body')
+      expect(chatText(responsePanelBody())).toContain('Fixed body')
     );
     expect(panelError('body')).toBeFalsy();
     expect(onError).toHaveBeenCalledTimes(2);

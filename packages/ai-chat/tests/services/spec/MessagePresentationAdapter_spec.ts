@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { ChatViewState } from '../../../src/chat/services/chatViewState';
+import { ChatMountState } from '../../../src/chat/services/chatMountState';
 import { createViewBindings } from '../../../src/chat/services/createViewBindings';
 import type { InputFunctions } from '../../../src/chat/utils/inputTypes';
 import type { ServiceManager } from '../../../src/sdk/services/ServiceManager';
@@ -26,7 +26,7 @@ function bootView() {
     store: makeConfigStore({ messaging: {} }),
     view: new ViewConnection(),
   } as unknown as ServiceManager;
-  const viewState = new ChatViewState(manager, { width: 800, height: 600 });
+  const viewState = new ChatMountState(manager, { width: 800, height: 600 });
   const bindings = createViewBindings(viewState);
   manager.view.attach(bindings);
   return { manager, viewState, adapter: bindings.messaging };
@@ -75,6 +75,24 @@ it('reads the store on each call to close an open home screen and response panel
   store.dispatch(viewActions.setHomeScreenIsOpen(true));
   adapter.closeHomeScreen();
   expect(homeOpen()).toBe(false);
+});
+
+it('opens the home screen and the history response panel in the store', () => {
+  const { manager, adapter } = bootView();
+  const store = chatStore(manager);
+  store.dispatch(viewActions.setHomeScreenIsOpen(false));
+  store.dispatch(viewActions.setResponsePanelIsOpen(false));
+  const local = { ui_state: { id: 'local' } } as any;
+  adapter.openHomeScreen();
+  adapter.openHistoryResponsePanel(local);
+  const { responsePanelState } = store.getState().view;
+  expect(
+    store.getState().view.persistedToBrowserStorage.homeScreenState
+      .isHomeScreenOpen
+  ).toBe(true);
+  expect(responsePanelState.isOpen).toBe(true);
+  expect(responsePanelState.localMessageItem).toBe(local);
+  expect(responsePanelState.isMessageForInput).toBe(true);
 });
 
 it('announces the sending string to the current announcer and tolerates its removal', () => {
