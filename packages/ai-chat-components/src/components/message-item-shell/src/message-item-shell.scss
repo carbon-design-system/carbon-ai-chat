@@ -11,10 +11,12 @@
 @use '../../../globals/scss/utilities' as utilities;
 @use '../../../globals/scss/tokens-layout' as component-layout;
 @use '@carbon/layout';
+@use '@carbon/styles/scss/theme';
 
 $block-class: #{$prefix}-message-item-shell;
 
 :host(#{$block-class}) {
+  position: relative;
   display: flex;
   flex-direction: column;
   margin-inline: auto;
@@ -27,6 +29,18 @@ $block-class: #{$prefix}-message-item-shell;
 // Full width breaks the row out of the inset column.
 :host(#{$block-class}[full-width]) {
   max-inline-size: none;
+}
+
+.#{$block-class}__focus-handle {
+  position: absolute;
+  inset: 0;
+  // The handle only draws the focus ring. Clicks pass through to the row.
+  pointer-events: none;
+
+  &:focus {
+    outline: 2px solid theme.$focus;
+    outline-offset: -2px;
+  }
 }
 
 .#{$block-class}__byline {
