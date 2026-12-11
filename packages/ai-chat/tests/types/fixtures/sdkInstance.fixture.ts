@@ -219,6 +219,7 @@ chat.messaging.upsertMessage(
 // SDK state is the conversation alone.
 export const sdkStateFields: Record<keyof ChatState, true> = {
   messages: true,
+  messageItems: true,
   status: true,
   error: true,
   pendingUploads: true,

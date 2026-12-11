@@ -313,6 +313,7 @@ interface ChatState (src/types/instance/ChatSDKState.ts)
   hasInFlightUploads?: boolean
   humanAgent: Readonly<PersistedHumanAgentState & { isConnecting: boolean; isScreenSharing?: boolean; isReconnecting?: boolean; isTyping?: boolean; availability?: AgentAvailability | null; isUploadingFile?: boolean; }>
   isRestarting?: boolean
+  messageItems?: ReadonlyArray<Readonly<MessageItem>>
   messages: ReadonlyArray<Readonly<Message>>
   pendingUploads?: ReadonlyArray<PendingUpload>
   status: ConversationStatus
@@ -506,6 +507,16 @@ interface MessageInput (src/types/messaging/Messages.ts)
   structured_data?: StructuredData
   text?: string
 
+interface MessageItem (src/types/instance/ChatSDKState.ts)
+  humanAgent?: Readonly<{ onlineStatus?: HumanAgentsOnlineStatus | null; noServiceDesk?: boolean; }>
+  id: string
+  item: Readonly<GenericItem>
+  kind: "request" | "response" | "system"
+  messageID: string
+  origin: "history" | "live"
+  parentID?: string
+  status: "streaming" | "error" | "complete"
+
 interface MessageItemPanelInfo (src/types/messaging/Messages.ts)
   ai_enabled?: boolean
   body?: Array<GenericItem<Record<string, unknown>>>
@@ -591,7 +602,7 @@ interface PendingUpload (src/types/instance/ChatSDKState.ts)
   errorMessage?: string
   file: File
   id: string
-  status: "error" | "uploading" | "complete"
+  status: "error" | "complete" | "uploading"
 
 interface PersistedHumanAgentState (src/types/state/PersistedHumanAgentState.ts)
   isConnected: boolean
