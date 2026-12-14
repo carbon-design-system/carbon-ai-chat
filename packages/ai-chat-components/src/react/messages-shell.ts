@@ -22,6 +22,9 @@ const MessagesShell = createComponent({
     onMessagesShellScroll: CDSAIChatMessagesShell.eventScroll as EventName<
       CustomEvent<MessagesShellScrollDetail>
     >,
+    onMessagesShellExit: CDSAIChatMessagesShell.eventExit as EventName<
+      CustomEvent<null>
+    >,
   },
 });
 
