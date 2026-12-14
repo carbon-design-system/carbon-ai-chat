@@ -1,11 +1,11 @@
 ---
 name: caic-review
-description: Review a local diff, branch, or pull request with severity-tagged findings and verification gaps. Use for code-review requests and self-review before marking work complete. Publish feedback only when the user authorizes it; use caic-plan for plan reviews.
+description: Review a local diff, branch, or pull request and return severity-tagged findings to the caller, editing nothing. Use for code-review requests and self-review before marking work complete. Publish feedback only when the user authorizes it; use caic-plan for plan reviews.
 ---
 
 This rubric governs every code review in this repo: both user-requested reviews and the self-review an agent runs against its own diff before marking a task done (see [AGENTS.md](../../../AGENTS.md)).
 
-**Before drafting any copy**, read [caic-copy-writer](../caic-copy-writer/SKILL.md) and apply its shared skim-reading rule and workflow. This includes local drafts and final artifacts. Reuse it if already loaded.
+**Before drafting any copy**, read the copy rules in [references/copy/](../../../references/copy/README.md) and apply their shared skim-reading rule and workflow. This includes local drafts and final artifacts. Reuse them if already loaded.
 
 ## Scope the review first
 
@@ -15,9 +15,9 @@ This rubric governs every code review in this repo: both user-requested reviews 
 - **Committed branch:** use `git diff <base>...<head>` from the intended merge base, unless the user supplied a specific range. Keep unrelated local changes outside that scope.
 - **Pull request:** read [reviewing-a-pr.md](references/reviewing-a-pr.md) for the actual base, head revision, and any authorized posting.
 
-**Return feedback for a review request. Publish on GitHub only when the user authorizes it.** A review request alone does not authorize edits to the user's checkout. Existing edit or publication authorization still applies. A self-review is part of the active implementation task: fix defects within that task's scope.
+**This skill returns feedback; it never edits.** It reviews once and hands its findings and verdict back to whoever called it: the user, or the agent or skill that wrote the diff. It edits no file in the checkout under review, commits nothing, and starts no further review, whatever edit authorization the task already holds. Publishing on GitHub is the one write it may make, and only when the user authorizes it.
 
-**Use fresh eyes for self-review.** Brief a sub-agent on the requirement without defending the implementation. [review-passes.md](references/review-passes.md#hand-a-self-review-to-fresh-eyes) defines that brief.
+**The caller owns what happens next.** The caller decides which findings to fix or decline, makes the fixes, and decides whether to review again. In a self-review, the caller is the author following [self-review.md](references/self-review.md), which ends by offering a re-review rather than starting one. Each review briefs a new sub-agent on the requirement without defending the implementation, per [review-passes.md](references/review-passes.md#hand-a-self-review-to-fresh-eyes).
 
 ## How to review
 
@@ -35,7 +35,7 @@ This rubric governs every code review in this repo: both user-requested reviews 
 
 ## Run one dimension at a time
 
-One pass over every check spends its attention on the first dimension and skims the rest. Split the review into independent passes, each holding the whole diff and one job, and pick them from the changed paths. Skip the split when a single reading holds the whole diff in view.
+One pass over every check spends its attention on the first dimension and skims the rest. Split the review into independent passes, each holding the whole diff and one job, and pick them from the changed paths. Skip the split when a single reading holds the whole diff in view. A diff that changes shipped copy still gets its [cold copy reviewers](references/review-passes.md#start-the-cold-copy-reviewers), with `cold-only`.
 
 - [review-passes.md](references/review-passes.md): read before the passes start: the pass-by-path table, the brief each one gets, and the refute-then-synthesize steps that merge them.
 - [evaluating-changes.md](references/evaluating-changes.md): read when a pass holds docs and text, code, or test coverage: the checklist for each, including `npm run measure` and the weakened-proof check.
@@ -50,7 +50,7 @@ One shape, one order: orientation, then severity, the defect, what it costs, the
 **<Severity>** in `path/to/file.ts:42`: <what is wrong>, so <what it costs>. <The fix.>
 ```
 
-**The orientation line is what makes a finding readable a day later**, in a notification, with none of the code open, which is how the author reads it. [review-comments.md](../caic-copy-writer/references/review-comments.md) owns its wording and lists the four labels that work.
+**The orientation line is what makes a finding readable a day later**, in a notification, with none of the code open, which is how the author reads it. [review-comments.md](../../../references/copy/review-comments.md) owns its wording and lists the four labels that work.
 
 **Never post the objection without the fix**, and let the consequence name the input or path that reaches the defect. [writing-findings.md](references/writing-findings.md) carries both rules in full. Read it before your first finding. It has a worked finding at each severity, the three habits that weaken one, and what isn't a finding at all.
 
@@ -99,7 +99,7 @@ Target `abc1234`; supersedes the 3 inline suggestions. <apply steps, then the di
 
 **The findings follow the summary**, Blockers first, then Important, each written to the shape above. On a posted review they are line comments, so the summary names only the Blockers and counts the rest.
 
-**Cap Important at ten**, highest cost first. The verdict line counts what you list, then the drop: "10 Important, 6 further not listed." A review nobody finishes fixes nothing, and a silent cut reads as full coverage. When the Blockers alone run past ten, drop the Importants entirely. The verdict is rework, and a tail of should-fixes under that many must-fixes is noise.
+**Cap Important at ten**, highest cost first. The verdict line counts what you list, then the drop: "10 Important, 6 further not listed." A review nobody finishes fixes nothing, and a silent cut reads as full coverage. When the Blockers alone run past ten, drop the Importants entirely. The verdict is rework, and a tail of should-fixes under that many must-fixes is noise. A self-review lists every Blocker and Important instead, because its author must fix or decline each one.
 
 ## Related guidance
 
@@ -109,10 +109,11 @@ Cross-reference these for the "why" behind what you enforce.
 | --- | --- |
 | A pass needs its checklist: docs, code, or tests | [evaluating-changes.md](references/evaluating-changes.md) |
 | Splitting the review into passes, or merging them | [review-passes.md](references/review-passes.md) |
+| Self-reviewing your own work before calling it done | [self-review.md](references/self-review.md) |
 | Filing a finding, or unsure an observation is one | [writing-findings.md](references/writing-findings.md) |
 | Running the gates, or flagging a repo convention | [repo-checks.md](references/repo-checks.md) |
 | The target is a PR, or the diff is too big to read evenly | [reviewing-a-pr.md](references/reviewing-a-pr.md), [large-diffs.md](references/large-diffs.md) |
-| Wording your findings, or judging the diff's copy | [review-comments.md](../caic-copy-writer/references/review-comments.md) (type 14), [tone.md](../../../references/tone.md), [caic-copy-writer](../caic-copy-writer/SKILL.md) |
+| Wording your findings, or judging the diff's copy | [review-comments.md](../../../references/copy/review-comments.md) (type 14), [tone.md](../../../references/tone.md), [references/copy/](../../../references/copy/README.md) |
 | Citing the rule a finding breaks, or reading a `measure` run | [code-patterns.md](../../../references/code-patterns.md), [conventions.md](../../../references/conventions.md), [measuring.md](../../../references/measuring.md) |
 | Orienting in the monorepo, or finding a package's own rules | [AGENTS.md](../../../AGENTS.md), plus each package's own `AGENTS.md` |
 | Drafting the PR description, or reviewing a plan instead | [caic-pr](../caic-pr/SKILL.md), [plan-review.md](../caic-plan/references/plan-review.md) |

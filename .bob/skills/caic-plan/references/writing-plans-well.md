@@ -18,7 +18,7 @@ Each box is one observable outcome plus the proof it holds. Write the outcome, t
 
 - **Cite source evidence** for load-bearing claims about the current codebase. Use paths and line numbers where they help the executor or reviewer verify the claim.
 - **Mark unverified assumptions.** "I believe X (not yet read)" is more useful than asserting X without checking. Flagging your own uncertainty saves the reviewer time and keeps the executor from inheriting a wrong premise.
-- **Terse.** Plans are read in the middle of work; long prose buries the action items. Bullets, short paragraphs, code snippets only when pinning a decision. [tone.md](../../../../references/tone.md) applies here as much as to shipped docs, and so does [revision-pass.md](../../caic-copy-writer/references/revision-pass.md) — a plan is read under time pressure, so it matters more, not less. A plan has no copy type of its own; that pass is the whole of what reaches it.
+- **Terse.** Plans are read in the middle of work; long prose buries the action items. Bullets, short paragraphs, code snippets only when pinning a decision. [tone.md](../../../../references/tone.md) applies here as much as to shipped docs, and so does [revision-pass.md](../../../../references/copy/revision-pass.md) — a plan is read under time pressure, so it matters more, not less. A plan has no copy type of its own; that pass is the whole of what reaches it.
 - **Don't defer load-bearing decisions.** "We'll figure that out later" is acceptable for trivia but not for choices that block the executor (API shape, naming, deprecation behavior, error policy). Lock them now or list them as explicit open questions.
 
 ## Ready for a cold executor
@@ -58,4 +58,4 @@ One implementation step, before and after:
 - [caic-plan](../SKILL.md) — the planning procedure these rules serve
 - [plan-files.md](plan-files.md) — read when you need the section each criterion or rule belongs in
 - [plan-review.md](plan-review.md) — read when closing the session: the fresh-eyes pass over what you wrote
-- [revision-pass.md](../../caic-copy-writer/references/revision-pass.md) — read before hand-off: the tightening pass every plan takes
+- [revision-pass.md](../../../../references/copy/revision-pass.md) — read before hand-off: the tightening pass every plan takes
