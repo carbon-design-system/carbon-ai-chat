@@ -65,17 +65,16 @@ async function buildDist() {
     fs.mkdirSync('dist');
   }
 
-  return rollup(getRollupConfig())
-    .then((bundle) => {
-      bundle.write({
-        format: 'es',
-        dir: 'dist',
-        banner: 'let process = { env: {} };',
-      });
-    })
-    .catch((err) => {
-      console.error(err);
+  const bundle = await rollup(getRollupConfig());
+  try {
+    await bundle.write({
+      format: 'es',
+      dir: 'dist',
+      banner: 'let process = { env: {} };',
     });
+  } finally {
+    await bundle.close();
+  }
 }
 
 /**
@@ -117,7 +116,7 @@ function getRollupConfig() {
         sourceMap: true,
       }),
       typescript({
-        tsconfig: path.resolve(__dirname, '../tsconfig.build.json'),
+        tsconfig: path.resolve('tsconfig.build.json'),
         noEmitOnError: true,
         declaration: false,
         compilerOptions: {
@@ -135,6 +134,9 @@ function getRollupConfig() {
             .css;
         },
       }),
+      // The plugin inserts the value as code, so it must be a quoted string.
+      // Unquoted, the bundle compares against an undefined global named
+      // `production` and throws a ReferenceError when it loads.
       replace({
         'process.env.NODE_ENV': JSON.stringify('production'),
         preventAssignment: true,
@@ -146,6 +148,6 @@ function getRollupConfig() {
 }
 
 buildDist().catch((error) => {
-  console.log(error);
+  console.error(error);
   process.exit(1);
 });
