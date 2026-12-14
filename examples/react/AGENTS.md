@@ -13,7 +13,7 @@ Workspace naming: `@carbon/ai-chat-examples-react-<slug>`.
 
 ## Smoke-test setup
 
-Reference setups: [`./tests-jest-jsdom/`](./tests-jest-jsdom/) and [`./tests-jest-happydom/`](./tests-jest-happydom/) — `jest.config.js`, `babel.config.js`, plus a spec under `src/`. **Default to jsdom**; use happy-dom only when the example's APIs need it (layout measurement, certain form behaviors).
+For Jest, copy [`./tests-jest-happydom/`](./tests-jest-happydom/): `jest.config.js`, `babel.config.js`, plus a spec under `src/`. **Default to happy-dom.** Use jsdom only for a behavior happy-dom is missing, and name that behavior in the spec.
 
 For Vitest with happy-dom, use [`./tests-vitest-happydom/`](./tests-vitest-happydom/) — `vite.config.ts`, `src/vitest.setup.ts`, and `src/__tests__/`.
 
