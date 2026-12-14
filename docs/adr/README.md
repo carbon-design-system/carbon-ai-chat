@@ -65,7 +65,7 @@ Write a new ADR and set its `supersedes` field. On the old one, set `superseded-
 
 ## Writing one
 
-Use the [caic-adr](../../.bob/skills/caic-adr/SKILL.md) skill. It walks through the template, the review before the PR, and opening the discussion. The wording rules are type 11 in [caic-copy-writer](../../.bob/skills/caic-copy-writer/SKILL.md).
+Use the [caic-adr](../../.bob/skills/caic-adr/SKILL.md) skill. It walks through the template, the review before the PR, and opening the discussion. The wording rules are type 11 in the [copy rules](../../references/copy/README.md).
 
 ## The records
 
