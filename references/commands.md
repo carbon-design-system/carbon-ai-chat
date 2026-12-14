@@ -73,6 +73,10 @@ To confirm instead of assume, check the output. Search it for a symbol or string
 
 A build can meet all three and still be stale: they do not cover leftover `node_modules` state or output from an older tree. When a failure still looks environmental, go to the [clean rebuild](#clean-rebuild-for-suspected-stale-state).
 
+### Worktrees outside the checkout
+
+Put any git worktree outside the main checkout. Node and Nx both search parent folders, so a worktree nested inside it, including Claude Code's `.claude/worktrees/`, resolves packages missing from its own `node_modules` from the main checkout's. The repo has no nx.json, nx, or nx.bat file, so Nx takes the highest folder with `node_modules/nx` as its root and builds the main checkout instead, unless every `lerna`/`aiChat:*` command sets `NX_WORKSPACE_ROOT_PATH=<worktree path>`. A test there can run against the wrong dependencies and build output.
+
 ### What invalidates earlier evidence
 
 | Change since the build | Do again |
@@ -120,14 +124,6 @@ For a run that reads built output, give each of these with the result:
 
 "Build freshness unknown" is a valid line in a report. Without a build line, the result of such a run is incomplete. The general rule for showing a gate → [definition-of-done.md](definition-of-done.md).
 
-## Reading a pushed PR's CI
-
-Every PR gets a `ci-check` run with the full suites. Once a branch is pushed, read that run instead of rerunning the full suites locally.
-
-- **Green needs a run for the head commit.** `gh pr checks` lists only checks that started, so a run that never started looks like "nothing failing". Confirm a passing `ci-check` run for the PR's head SHA with `gh run list --branch <branch> --workflow ci-check --json headSha,conclusion`. Report "no run" as its own state.
-- **A red aggregate `test` check is often a cancelled duplicate.** Look for a later successful run at the same head before you treat it as a failure.
-- **No Actions run at all** (only DCO, Mend, or Netlify show): push an empty `chore: rerun ci` commit to restart it. PRs squash-merge, so it leaves no trace.
-
 ## Changing an npm override
 
 npm keeps existing `package-lock.json` entries, so adding, changing, or removing an `overrides` entry often leaves nested copies at their old versions. Removing one with `--package-lock-only` can leave the lockfile unchanged.
@@ -146,3 +142,4 @@ Name files in both plainly, with no underscore prefix. A shared module says so w
 ## Related guidance
 
 - [conventions.md](conventions.md) — commits, branches, license headers, hooks
+- [pr-ci.md](pr-ci.md) — reading a pushed PR's CI instead of rerunning suites locally
