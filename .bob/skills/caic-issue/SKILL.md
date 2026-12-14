@@ -5,7 +5,7 @@ description: Draft or file a GitHub issue with a problem, outcomes, and settled 
 
 How to write a good issue in this repo and how to wire a sub-issue to its parent.
 
-**Before drafting any copy**, read [caic-copy-writer](../caic-copy-writer/SKILL.md) and apply its shared skim-reading rule and workflow. This includes local drafts and final artifacts. Reuse it if already loaded.
+**Before drafting any copy**, read the copy rules in [references/copy/](../../../references/copy/README.md) and apply their shared skim-reading rule and workflow. This includes local drafts and final artifacts. Reuse them if already loaded.
 
 If the work is an umbrella that splits into multiple children, author it as an epic instead — see [epic-authoring.md](references/epic-authoring.md). An epic is shaped with [caic-plan](../caic-plan/SKILL.md) first, and its children are filed here.
 
@@ -15,17 +15,17 @@ An issue states a problem, the outcomes that close it, and anything already sett
 
 So a single issue needs no plan before it is filed. Write down what you know about the problem and stop there. A fix you have in mind can go under Possible approaches as one option, and the planner treats it as a hypothesis to check against the code, not an instruction.
 
-This skill owns the body's structure and the `gh` calls that file it. **How the words go is [issue-bodies.md](../caic-copy-writer/references/issue-bodies.md)** — type 10 — including the title, the reading-level gate on the draft, and the claim-before-scaffolding rule that bites hardest here.
+This skill owns the body's structure and the `gh` calls that file it. **How the words go is [issue-bodies.md](../../../references/copy/issue-bodies.md)** — type 10 — including the title, the reading-level gate on the draft, and the claim-before-scaffolding rule that bites hardest here.
 
 ## Title style
 
-How to word one: [issue-bodies.md](../caic-copy-writer/references/issue-bodies.md). The only mechanical rule is the prefix, and there isn't one for `gh`-filed sub-issues — the [DEVELOPMENT_TASK.yaml](../../../.github/ISSUE_TEMPLATE/DEVELOPMENT_TASK.yaml) form prepends `[Task]: ` for scannability in lists, and a `gh`-filed issue goes without.
+How to word one: [issue-bodies.md](../../../references/copy/issue-bodies.md). The only mechanical rule is the prefix, and there isn't one for `gh`-filed sub-issues — the [DEVELOPMENT_TASK.yaml](../../../.github/ISSUE_TEMPLATE/DEVELOPMENT_TASK.yaml) form prepends `[Task]: ` for scannability in lists, and a `gh`-filed issue goes without.
 
 ## Body structure
 
 Internal development work uses these sections, in this order — the same ones the [DEVELOPMENT_TASK.yaml](../../../.github/ISSUE_TEMPLATE/DEVELOPMENT_TASK.yaml) form prompts, so a `gh`-filed issue and a form-filed one read identically. Read that form's `description:` text for what each section has to contain; it is the per-field instruction for both paths, and `gh` never renders it.
 
-- **Background** — the _why_, opening with the problem in plain language: who is bitten and what goes wrong today, before any file, script, or type name — see [issue-bodies.md](../caic-copy-writer/references/issue-bodies.md). Then the links: the parent epic if this is a sub-issue, and the ADR if this implements a recorded decision — [caic-review](../caic-review/SKILL.md) checks the diff against it.
+- **Background** — the _why_, opening with the problem in plain language: who is bitten and what goes wrong today, before any file, script, or type name — see [issue-bodies.md](../../../references/copy/issue-bodies.md). Then the links: the parent epic if this is a sub-issue, and the ADR if this implements a recorded decision — [caic-review](../caic-review/SKILL.md) checks the diff against it.
 - **Goal** — the outcome this issue exists for, not the mechanism that delivers it.
 - **Done when** — a `- [ ]` list of observable outcomes. See [Done when](#done-when).
 - **Constraints** _(optional)_ — what is already settled and binds any fix: an accepted ADR, a compatibility promise, an accessibility requirement. A preference is not a constraint; it is a possible approach.
@@ -62,6 +62,8 @@ An issue doesn't lock an API shape. Material, unresolved public behavior takes a
 Draft the body into `.github/issue-drafts/<kebab-case-slug>.md` and file it with `--body-file`. That directory is git-ignored, so drafts stay local. Rename to `<issue#>-<slug>.md` once filed, so the draft and the live issue are findable from either side. Use `###` headings: the form emits `### <label>` per field, so a form-filed issue is `###` by construction and a `gh`-filed one has to match.
 
 Keep the draft in sync with the live issue whenever you edit one — correcting only the GitHub copy means the next edit from the draft silently reverts it.
+
+**When the draft is finished, have it read cold**, even for a draft-only request: run the cold review on it, type 10, per [cold-review.md](../../../references/copy/cold-review.md). Wait for its findings and act on them before you hand back or file. An amendment comment gets one too.
 
 ## Before anything is filed
 
@@ -138,7 +140,7 @@ Apply labels only when they drive a workflow (triage queue, release notes, a boa
 - [epic-authoring.md](references/epic-authoring.md) — when to group sub-issues under an epic, and how to track them
 - [project-fields.md](references/project-fields.md) — read when filing: the board-field defaults and how to set them
 - [caic-plan](../caic-plan/SKILL.md) — planning against an issue once someone picks it up
-- [issue-bodies.md](../caic-copy-writer/references/issue-bodies.md) — how to word the body and the title, and the gate before filing
+- [issue-bodies.md](../../../references/copy/issue-bodies.md) — how to word the body and the title, and the gate before filing
 - [tone.md](../../../references/tone.md) — voice and quick rules for the issue body
 - [caic-pr](../caic-pr/SKILL.md) — turning a completed issue into a PR description
 - [Root AGENTS.md](../../../AGENTS.md) — repo overview and pointer index
