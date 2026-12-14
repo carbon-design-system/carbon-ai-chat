@@ -5,7 +5,7 @@ feedback-by: 2026-09-24
 discussion:
 epic: https://github.com/carbon-design-system/carbon-ai-chat/issues/2349
 supersedes:
-superseded-by:
+superseded-by: 0008
 ---
 
 # ADR-0002: Ship a headless SDK so you can compose your own chat

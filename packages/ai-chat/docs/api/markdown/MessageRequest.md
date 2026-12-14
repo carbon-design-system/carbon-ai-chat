@@ -8,7 +8,7 @@
 
 - Kind: Interface
 - Category: Messaging
-- Reference: https://chat.carbondesignsystem.com/version/v1.26.0-rc.0/docs/interfaces/Type_reference.MessageRequest.html
+- Reference: https://chat.carbondesignsystem.com/version/v1.26.0/docs/interfaces/Type_reference.MessageRequest.html
 
 This is the main interface that represents a request from a user sent to an assistant.
 
@@ -32,7 +32,7 @@ interface MessageRequest
 
 Optional context which is added from external resources.
 
-[Reference](https://chat.carbondesignsystem.com/version/v1.26.0-rc.0/docs/interfaces/Type_reference.MessageRequest.html#context)
+[Reference](https://chat.carbondesignsystem.com/version/v1.26.0/docs/interfaces/Type_reference.MessageRequest.html#context)
 
 ### history
 
@@ -41,7 +41,7 @@ Optional context which is added from external resources.
 The history information to store as part of this request. This includes extra information that was provided to
 the user and about the user that was used in making the request.
 
-[Reference](https://chat.carbondesignsystem.com/version/v1.26.0-rc.0/docs/interfaces/Type_reference.MessageRequest.html#history)
+[Reference](https://chat.carbondesignsystem.com/version/v1.26.0/docs/interfaces/Type_reference.MessageRequest.html#history)
 
 ### id
 
@@ -50,7 +50,7 @@ the user and about the user that was used in making the request.
 The unique identifier for this request object. This value may be assigned by the client when a request is
 made but should be assigned by the service if one is not provided.
 
-[Reference](https://chat.carbondesignsystem.com/version/v1.26.0-rc.0/docs/interfaces/Type_reference.MessageRequest.html#id)
+[Reference](https://chat.carbondesignsystem.com/version/v1.26.0/docs/interfaces/Type_reference.MessageRequest.html#id)
 
 ### input
 
@@ -58,7 +58,7 @@ made but should be assigned by the service if one is not provided.
 
 The input data to the back-end to make in this request.
 
-[Reference](https://chat.carbondesignsystem.com/version/v1.26.0-rc.0/docs/interfaces/Type_reference.MessageRequest.html#input)
+[Reference](https://chat.carbondesignsystem.com/version/v1.26.0/docs/interfaces/Type_reference.MessageRequest.html#input)
 
 ### parent_thread_id
 
@@ -69,7 +69,7 @@ here, you can go on setting it. From 2.0.0, the chat carries it like any field o
 
 An ID for the parent of the thread this request belongs to. The chat doesn't set or use it.
 
-[Reference](https://chat.carbondesignsystem.com/version/v1.26.0-rc.0/docs/interfaces/Type_reference.MessageRequest.html#parent_thread_id)
+[Reference](https://chat.carbondesignsystem.com/version/v1.26.0/docs/interfaces/Type_reference.MessageRequest.html#parent_thread_id)
 
 ### thread_id
 
@@ -82,7 +82,7 @@ of your own, typed `unknown`.
 An ID for the thread this request belongs to. If you leave it out, the chat sets it to `"main"`. The chat
 doesn't use the value.
 
-[Reference](https://chat.carbondesignsystem.com/version/v1.26.0-rc.0/docs/interfaces/Type_reference.MessageRequest.html#thread_id)
+[Reference](https://chat.carbondesignsystem.com/version/v1.26.0/docs/interfaces/Type_reference.MessageRequest.html#thread_id)
 
 ## Related
 
