@@ -28,6 +28,7 @@ import { ChatInstance } from '../../types/instance/ChatInstance.js';
 import { MessageClass } from '../components-legacy/MessageComponent.js';
 import enLanguagePack from '../../languages/en.json';
 import { viewActions } from '../state/index.js';
+import { untilDom } from './helpers/waits.js';
 
 // Records every announcement instead of speaking it.
 const mockAnnounce = vi.fn();
@@ -106,7 +107,7 @@ const deepText = (root: ParentNode | null): string => {
   root?.childNodes.forEach((node) => {
     if (node.nodeType === Node.TEXT_NODE) {
       text += node.textContent ?? '';
-    } else if (node instanceof Element) {
+    } else if (node instanceof Element && !node.matches('style, script')) {
       text += deepText(node.shadowRoot) + deepText(node);
     }
   });
@@ -114,6 +115,10 @@ const deepText = (root: ParentNode | null): string => {
 };
 
 const chatText = () => deepText(getChatShadowRoot());
+
+/** Waits for message text, including markdown's later shadow-root render. */
+const waitForChatText = (expected: string) =>
+  untilDom(getChatShadowRoot()!, () => expect(chatText()).toContain(expected));
 
 /** Lets React commit and the announcer's microtask flush. */
 const settle = () => new Promise((resolve) => setTimeout(resolve, 50));
@@ -210,7 +215,7 @@ describe('renderer exceptions in upserted message items', () => {
     await upsert(instance, 'renderer-recovery', MessageState.STREAMING, [
       fixedImage,
     ]);
-    await waitFor(() => expect(chatText()).toContain('Recovered image'));
+    await waitForChatText('Recovered image');
     await upsert(instance, 'renderer-recovery', MessageState.COMPLETE, [
       fixedImage,
     ]);
@@ -236,7 +241,7 @@ describe('renderer exceptions in upserted message items', () => {
       expect(onError).not.toHaveBeenCalled();
 
       await upsert(instance, 'renderer-terminal', state, [image]);
-      await waitFor(() => expect(chatText()).toContain(ERROR_TEXT));
+      await waitForChatText(ERROR_TEXT);
       expect(onError).toHaveBeenCalledTimes(1);
       expect(onError.mock.calls[0][0]).toEqual(
         expect.objectContaining({
@@ -252,7 +257,7 @@ describe('renderer exceptions in upserted message items', () => {
       await upsert(instance, 'renderer-terminal', MessageState.COMPLETE, [
         fixedImage,
       ]);
-      await waitFor(() => expect(chatText()).toContain('Recovered image'));
+      await waitForChatText('Recovered image');
       expect(chatText()).not.toContain(ERROR_TEXT);
       expect(onError).toHaveBeenCalledTimes(1);
       expect(store.getState().view.catastrophicErrorType).toBeUndefined();
@@ -342,7 +347,7 @@ describe('render errors in response panel content', () => {
     await openPanel();
 
     expect(store.getState().view.catastrophicErrorType).toBeUndefined();
-    await waitFor(() =>
+    await untilDom(getChatShadowRoot()!, () =>
       expect(deepText(panelError('body'))).toContain(ERROR_TEXT)
     );
     expect(panelBackAction()).toBeDefined();
@@ -367,7 +372,7 @@ describe('render errors in response panel content', () => {
 
     expect(store.getState().view.catastrophicErrorType).toBeUndefined();
     await waitFor(() => expect(panelError('footer')).toBeTruthy());
-    await waitFor(() =>
+    await untilDom(getChatShadowRoot()!, () =>
       expect(deepText(responsePanelBody())).toContain('Panel body text')
     );
     expect(panelError('body')).toBeFalsy();
@@ -385,7 +390,7 @@ describe('render errors in response panel content', () => {
     });
     await settle();
     await openPanel();
-    await waitFor(() =>
+    await untilDom(getChatShadowRoot()!, () =>
       expect(deepText(responsePanelBody())).toContain('Body two')
     );
 
@@ -405,7 +410,7 @@ describe('render errors in response panel content', () => {
     await upsertPanelMessage(instance, { body: [panelText('Body one')] });
     await settle();
     await openPanel();
-    await waitFor(() =>
+    await untilDom(getChatShadowRoot()!, () =>
       expect(deepText(responsePanelBody())).toContain('Body one')
     );
     expect(panelError('body')).toBeFalsy();
@@ -419,7 +424,7 @@ describe('render errors in response panel content', () => {
     });
     await settle();
     await openPanel();
-    await waitFor(() =>
+    await untilDom(getChatShadowRoot()!, () =>
       expect(deepText(responsePanelBody())).toContain('Body two')
     );
 
@@ -428,7 +433,7 @@ describe('render errors in response panel content', () => {
     await settle();
 
     expect(store.getState().view.catastrophicErrorType).toBeUndefined();
-    await waitFor(() =>
+    await untilDom(getChatShadowRoot()!, () =>
       expect(deepText(responsePanelBody())).not.toContain('Body two')
     );
     expect(deepText(responsePanelBody())).toContain('Body one');
@@ -443,7 +448,7 @@ describe('render errors in response panel content', () => {
     });
     await settle();
     await openPanel();
-    await waitFor(() =>
+    await untilDom(getChatShadowRoot()!, () =>
       expect(deepText(responsePanelBody())).toContain('Body two')
     );
 
@@ -478,7 +483,7 @@ describe('render errors in response panel content', () => {
 
     await instance.send({ input: { text: 'hello' } } as any);
     await waitFor(() => expect(mockCustomSendMessage).toHaveBeenCalled());
-    await waitFor(() => expect(chatText()).toContain('hello'));
+    await waitForChatText('hello');
     expect(store.getState().view.catastrophicErrorType).toBeUndefined();
   });
 
@@ -501,7 +506,7 @@ describe('render errors in response panel content', () => {
     await upsertPanelMessage(instance, { body: [panelText('Fixed body')] });
     await settle();
     await openPanel();
-    await waitFor(() =>
+    await untilDom(getChatShadowRoot()!, () =>
       expect(deepText(responsePanelBody())).toContain('Fixed body')
     );
     expect(panelError('body')).toBeFalsy();
