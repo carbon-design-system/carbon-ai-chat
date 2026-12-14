@@ -135,7 +135,7 @@ if (historyPanel?.isOpen) {
 
 ### Complete example with external control
 
-See [`ChatHistoryExample.tsx`](../chat-history-fullscreen/src/ChatHistoryExample.tsx) for a full implementation. Key patterns:
+See [`ChatHistoryExample.tsx`](src/ChatHistoryExample.tsx) for a full implementation. Key patterns:
 
 ````typescript
 // 1. Configure history in PublicConfig
