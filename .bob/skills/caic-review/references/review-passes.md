@@ -13,8 +13,13 @@ Run this pass whatever the diff touches. It scores the change against what it ha
 
 ## Hand a self-review to fresh eyes
 
-- **Hand the diff to a sub-agent when you have one.** The context that wrote the diff already justified every choice in it, and re-reading it there replays those justifications instead of testing them.
+The author runs a self-review per [self-review.md](self-review.md). This section is the brief for its reviewer, and for any re-review the reader of the hand-back asks for.
+
+- **Hand the diff to a new sub-agent each time when you have one.** The context that wrote the diff already justified every choice in it, and re-reading it there replays those justifications instead of testing them. Never continue an earlier reviewer, and never use a sub-agent that starts with a copy of your conversation.
 - **Pass the requirement, withhold the defense.** The sub-agent gets the diff, this rubric, and what the work had to satisfy: the issue (its Done when, its Constraints, and any amendment or API proposal in its comments) or the user's ask, any ADR it cites, and your plan's acceptance criteria and contract. It does not get your design notes, the options you ruled out, or the plan's Decisions and commentary. The requirement is what the review scores against; your reasoning is the bias you're trying to escape. A concern you already resolved comes back cheap. Answer it in a line, and if the answer was worth having, it belonged in a comment or an ADR.
+- **Pass the facts it can reuse.** Give the gates already run at the current head, each as its command and result, and any build approval the user gave.
+- **Withhold any earlier review.** On a re-review, don't pass its findings, which ones you fixed, or your declines and reasons, and don't say it's a re-review. A reviewer told "check the fixes" reads only the fixes.
+- **Paste this into the brief as written:** "You are reviewing a self-review. Return findings; edit nothing; start no further review. List every Blocker and Important; the caps on how many to list don't apply. Read the diff, the files it touches, the guidance the rubric sends you to, and what this brief names. Don't read `.github/plan-drafts/` or commit messages. List the passes you ran under **Checked**."
 
 ## Pick the passes from the changed paths
 
@@ -32,6 +37,20 @@ One pass over every check spends its attention on the first dimension and skims 
 Markdown that tells an agent what to do is a specification, not copy. The spec-conformance pass asks whether an agent following the changed text does the right thing, and holds it to [authoring-agents-md.md](../../../../references/authoring-agents-md.md): the line budget, one topic per file, a "read when" trigger on every reference link, and the Related guidance footer.
 
 Skip the split when a single reading holds the whole diff in view. Splitting a handful of lines across five passes is ceremony.
+
+When the diff changes copy that ships, also start the [cold copy reviewers](#start-the-cold-copy-reviewers).
+
+## Start the cold copy reviewers
+
+The tone & docs pass holds the diff's copy to its type rules, but it reads with the diff and the requirement open. A cold copy reviewer, [caic-copy-reviewer](../../caic-copy-reviewer/SKILL.md), reads the copy as its reader meets it. You, the orchestrator, start them beside the passes; a pass never does. Prepare the arguments per [cold-review.md](../../../../references/copy/cold-review.md).
+
+- **One reviewer per changed copy type, at most three.** Group a type's changed surfaces into one argument: a copy file with a `File: <path>` line above each surface, or for types 1 and 12, a list of `path:start-end` ranges. Past three types, take the three with the most changed copy and list the rest under **Not verified**.
+- **Skip types 2 and 7.** The code and spec-conformance passes already read internal comments and agent guidance with their readers' surroundings.
+- **Pass `cold-only`**, so the reviewer skips the rules pass that tone & docs already runs. Pass the copy, never the diff.
+- **They run one at a time in Claude Code.** Each holds your turn until its findings return.
+- **Merge their findings at synthesis.** They join the passes' findings at refute and synthesis, merged by the same root-cause test, so a tone & docs finding on the same words is a duplicate. The review returns them as its own, and the author acts on them like any pass's. The caller steps in cold-review.md don't apply here: no restatement check, no re-run, no hand-back line. In a self-review, a re-review is the re-run.
+- **A re-review starts them again**, with arguments rebuilt from the current diff. Nothing from the earlier copy review reaches them.
+- **If you can't start them**, because the host has no nested spawn or you are a self-review reviewer at the depth limit, run the reviewer's steps in place with `cold-only`. List each under **Checked** as "Cold copy review, type N: Same-context review, not cold". You hold the diff and the requirement, so that read is never cold.
 
 ## Brief every pass the same way
 
