@@ -10,7 +10,7 @@ The consequence names the input or path that reaches the defect, such as "on eve
 
 ## Hold your own words to the same standard as the diff's
 
-Write your findings to [review-comments.md](../../caic-copy-writer/references/review-comments.md) and [tone.md](../../../../references/tone.md), the standard you hold the diff's copy to. Three habits show up in reviews and all three go:
+Write your findings to [review-comments.md](../../../../references/copy/review-comments.md) and [tone.md](../../../../references/tone.md), the standard you hold the diff's copy to. Three habits show up in reviews and all three go:
 
 - **Hedging**: "I think", "it looks like", "consider possibly", "might be worth". Uncertainty is fine; say what you checked instead. "Read the happy path only; 60% sure this leaks."
 - **Throat-clearing**: "just", "simply", "one small thing", "it is important to note". Delete the phrase; the sentence gets stronger.
@@ -53,5 +53,5 @@ A pass, or a whole review, that surfaces nothing is finished, not failed. Say so
 - [caic-review](../SKILL.md): the rubric these findings serve, and the finding shape itself
 - [review-passes.md](review-passes.md): read when splitting the review into passes: every pass writes its findings to this file
 - [reviewing-a-pr.md](reviewing-a-pr.md): read when the findings get posted: line anchors replace the `file:line` citation, and fixes ship as suggestions
-- [review-comments.md](../../caic-copy-writer/references/review-comments.md): read when wording a comment: who reads a finding and what it opens with
+- [review-comments.md](../../../../references/copy/review-comments.md): read when wording a comment: who reads a finding and what it opens with
 - [tone.md](../../../../references/tone.md): voice and quick rules for every word this repo ships

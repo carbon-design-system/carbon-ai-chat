@@ -10,7 +10,7 @@ Carbon AI Chat ships as:
 - Lit web-component wrappers (`cds-aichat-container`, `cds-aichat-custom-element`) under [src/web-components/](src/web-components) that own startup and mount the React tree for every host. React components render through `cds-aichat-container`.
 - [The server entry](src/serverEntry.ts) exports only types and utilities safe for server rendering.
 
-All entries build through [the build task](tasks/rollup.aichat.js). Output goes to `dist/es/` with the default `cds` prefix. For custom prefixes, use the [build-time prefix commands](../../docs/prefix-build.md); they copy the installed chat, components, and Carbon trees. The package no longer ships `dist/es-custom/`. TypeDoc writes to `dist/docs/`.
+All entries build through [the build task](tasks/rollup.aichat.js). Output goes to `dist/es/` with the default `cds` prefix. For custom prefixes, use the [build-time prefix commands](../../docs/prefix-build.md); they copy the installed chat, components, and Carbon trees. TypeDoc writes to `dist/docs/`.
 
 **Carbon flavor**: use `@carbon/web-components` through `@lit/react`; see [the Carbon rules](../../references/code-patterns.md#carbon-flavor-by-area) for the area rules and skill override.
 
@@ -37,9 +37,8 @@ Load only what you need:
   - `services/` — chat services wired through `ServiceManager.ts` and `loadServices.ts`. It also holds view-owned classes with explicit cleanup. `ChatInstanceService.ts` holds the instance API. Add its new public methods to [`ChatInstance`](src/types/instance/ChatInstance.ts) too.
   - `events/` — typed pub/sub for the public event API. Event names and payloads are part of the public contract.
   - `schema/` — runtime message/config schema. Keep in sync with types in [src/types/](src/types/).
-  - `languages/` — `intl-messageformat` strings in one locale file. [LanguagePack](src/types/config/LanguagePack.ts) is their public type. Adding a key grows the public API. Renaming one breaks it. Hosts translate through `PublicConfig.strings`; word new strings per [UI copy rules](../../.bob/skills/caic-copy-writer/references/ui-strings.md).
+  - `languages/` — `intl-messageformat` strings in one locale file. [LanguagePack](src/types/config/LanguagePack.ts) is their public type. Adding a key grows the public API. Renaming one breaks it. Hosts translate through `PublicConfig.strings`; word new strings per [UI copy rules](../../references/copy/ui-strings.md).
   - `components/` and `components-legacy/` — follow [component placement](../../references/code-patterns.md#component-placement) when adding or moving UI.
-  - `ai-chat-components/` — React bindings (`@lit/react`) around the sibling package's Lit components.
 - [src/react/](src/react/) — public React wrapper components re-exported from the package root.
 - [src/web-components/](src/web-components/) — Lit hosts. Kept thin: bridge props/events/slots to the React core.
 - [src/types/](src/types/) — public types. Exports from `aiChatEntry.tsx` are public API. Follow semver when you edit them. TypeDoc output ships as the public docs site.

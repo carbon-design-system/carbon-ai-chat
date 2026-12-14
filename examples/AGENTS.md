@@ -50,4 +50,4 @@ Every new example adds a shared Playwright suite: a spec in [tests/](shared/play
 
 **Title naming**: follow the [Indexer Contract](references/indexer-contract.md#title-naming).
 
-**Inline comments rule**: comments are the product here, and how to word them is [example-copy.md](../.bob/skills/caic-copy-writer/references/example-copy.md) — type 5. Read it before writing one. The constraint driving those rules is local: the Carbon MCP indexer reads each example in isolation, so nothing in this directory may point at another one.
+**Inline comments rule**: comments are the product here, and how to word them is [example-copy.md](../references/copy/example-copy.md) — type 5. Read it before writing one. The constraint driving those rules is local: the Carbon MCP indexer reads each example in isolation, so nothing in this directory may point at another one.
