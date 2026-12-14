@@ -11,6 +11,11 @@ import { defineCustomElement } from '../../globals/register.js';
 import CDSAIChatMessageItemShell from './aichat-message-item-shell.js';
 
 export { CDSAIChatMessageItemShell };
-export type { MessageItemShellRowType } from './aichat-message-item-shell.js';
+export type {
+  MessageItemShellAnnounceDetail,
+  MessageItemShellMoveFocusDetail,
+  MessageItemShellMoveFocusDirection,
+  MessageItemShellRowType,
+} from './aichat-message-item-shell.js';
 
 defineCustomElement(CDSAIChatMessageItemShell);
