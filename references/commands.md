@@ -68,6 +68,10 @@ To confirm instead of assume, check the output. Search it for a symbol or string
 
 A build can meet all three and still be stale: they do not cover leftover `node_modules` state or output from an older tree. When a failure still looks environmental, go to the [clean rebuild](#clean-rebuild-for-suspected-stale-state).
 
+### Worktrees outside the checkout
+
+Put any git worktree outside the main checkout. Node and Nx both search parent folders, so a worktree nested inside it, including Claude Code's `.claude/worktrees/`, resolves packages missing from its own `node_modules` from the main checkout's. The repo has no nx.json, nx, or nx.bat file, so Nx takes the highest folder with `node_modules/nx` as its root and builds the main checkout instead, unless every `lerna`/`aiChat:*` command sets `NX_WORKSPACE_ROOT_PATH=<worktree path>`. A test there can run against the wrong dependencies and build output.
+
 ### What invalidates earlier evidence
 
 | Change since the build | Do again |

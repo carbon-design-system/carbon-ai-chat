@@ -13,7 +13,7 @@ Conventional-commits, enforced by commitlint.
 
 ### Commit bodies
 
-A body is copy, so its rules sit with the rest of them: [commit-bodies.md](../.bob/skills/caic-copy-writer/references/commit-bodies.md), type 8. Read it before writing one. commitlint enforces the header format above and never reads the body, so a reviewer is the only thing standing between a bad body and the branch.
+A body is copy, so its rules sit with the rest of them: [commit-bodies.md](copy/commit-bodies.md), type 8. Read it before writing one. commitlint enforces the header format above and never reads the body, so a reviewer is the only thing standing between a bad body and the branch.
 
 ### Commit sequencing
 
