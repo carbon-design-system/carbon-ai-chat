@@ -37,7 +37,7 @@ Load only what you need:
 - Linking between public symbols or to third-party types → [cross-linking.md](references/cross-linking.md)
 - Documenting a prop whose referential identity matters → [prop-stability.md](references/prop-stability.md)
 - Re-declaring a type from `@carbon/ai-chat-components` → [cross-package-types.md](references/cross-package-types.md)
-- Writing public JSDoc → [public-jsdoc.md](../../../../.bob/skills/caic-copy-writer/references/public-jsdoc.md)
+- Writing public JSDoc → [public-jsdoc.md](../../../../references/copy/public-jsdoc.md)
 
 ## `@example` on public methods
 
