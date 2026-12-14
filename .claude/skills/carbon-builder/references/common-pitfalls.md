@@ -6,7 +6,7 @@
 
 ```js
 // ❌ Wrong — bypasses SCSS token resolution; not aligned with design system guidance
-import "@carbon/styles/css/styles.css";
+import '@carbon/styles/css/styles.css';
 ```
 
 ### 2) Missing `@use '@carbon/react'` — components render unstyled
@@ -20,21 +20,21 @@ those tokens.
 
 ```scss
 /* ❌ Wrong — missing component styles; all Carbon components will render unstyled */
-@use "@carbon/react/scss/spacing" as *;
-@use "@carbon/react/scss/theme" as *;
+@use '@carbon/react/scss/spacing' as *;
+@use '@carbon/react/scss/theme' as *;
 ```
 
 ```scss
 /* ✅ Correct — minimum required for components */
-@use "@carbon/react";
+@use '@carbon/react';
 ```
 
 ```scss
 /* ✅ Also correct — component styles + optional token imports for custom SCSS */
-@use "@carbon/react/scss/spacing" as *; // optional
-@use "@carbon/react/scss/theme" as *; // optional
+@use '@carbon/react/scss/spacing' as *; // optional
+@use '@carbon/react/scss/theme' as *; // optional
 
-@use "@carbon/react"; // required
+@use '@carbon/react'; // required
 ```
 
 ### 3) Including unnecessary token imports
@@ -45,38 +45,38 @@ without custom SCSS, you don't need any token imports.
 
 ```scss
 /* ✅ Minimum required — component styles only */
-@use "@carbon/react";
+@use '@carbon/react';
 
 /* ✅ Add token imports only as needed for custom SCSS */
-@use "@carbon/react/scss/spacing" as *; // only if using $spacing-* in custom styles
-@use "@carbon/react/scss/theme" as *; // only if using $text-*, $background, etc.
-@use "@carbon/react/scss/type" as *; // only if using type mixins
-@use "@carbon/react/scss/breakpoint" as *; // only if using breakpoint helpers
+@use '@carbon/react/scss/spacing' as *; // only if using $spacing-* in custom styles
+@use '@carbon/react/scss/theme' as *; // only if using $text-*, $background, etc.
+@use '@carbon/react/scss/type' as *; // only if using type mixins
+@use '@carbon/react/scss/breakpoint' as *; // only if using breakpoint helpers
 ```
 
 ### 4) Missing app-entry SCSS import
 
 ```js
 // ✅ Correct: import SCSS before component imports
-import "./styles.scss";
-import { Button } from "@carbon/react";
+import './styles.scss';
+import { Button } from '@carbon/react';
 ```
 
 ### 5) Using an unverified icon name
 
 ```jsx
 // ❌ Wrong — never assume an icon name without querying MCP first
-import { CreditCard } from "@carbon/icons-react"; // may not exist
-import { WinLossChart } from "@carbon/icons-react"; // wrong — actual name is ChartWinLoss
-import { SatisfiedFace } from "@carbon/icons-react"; // wrong — actual name is FaceSatisfiedFilled
+import { CreditCard } from '@carbon/icons-react'; // may not exist
+import { WinLossChart } from '@carbon/icons-react'; // wrong — actual name is ChartWinLoss
+import { SatisfiedFace } from '@carbon/icons-react'; // wrong — actual name is FaceSatisfiedFilled
 ```
 
 ```jsx
 // ✅ Correct — query first, use exact import_stmt from MCP response
-import { ChartWinLoss } from "@carbon/icons-react"; // queried "chart win loss"
-import { FaceSatisfiedFilled } from "@carbon/icons-react"; // queried "face satisfied"
-import { AirlineManageGates } from "@carbon/icons-react"; // queried "airline manage gates"
-import { CharacterWholeNumber } from "@carbon/icons-react"; // queried "character whole number"
+import { ChartWinLoss } from '@carbon/icons-react'; // queried "chart win loss"
+import { FaceSatisfiedFilled } from '@carbon/icons-react'; // queried "face satisfied"
+import { AirlineManageGates } from '@carbon/icons-react'; // queried "airline manage gates"
+import { CharacterWholeNumber } from '@carbon/icons-react'; // queried "character whole number"
 ```
 
 Always query `code_search` with `filters.asset_type: "icon"` first and use the exact
@@ -105,7 +105,7 @@ export name returned by MCP. If the name cannot be confirmed, tell the user.
 
 ```js
 // ❌ Wrong — deprecated package; do not use for new Labs guidance
-import { UIShell } from "@carbon/labs-react";
+import { UIShell } from '@carbon/labs-react';
 ```
 
 ```js
@@ -124,7 +124,7 @@ before generating code.
 
 ```js
 // ❌ Wrong — guessing a generic Labs package or reusing one package for unrelated features
-import { WhatsNew, Resizer } from "@carbon-labs/react-ui-shell";
+import { WhatsNew, Resizer } from '@carbon-labs/react-ui-shell';
 ```
 
 ```js
@@ -144,10 +144,10 @@ to `@use '@carbon/react'`.
 
 ```scss
 /* ✅ Baseline first */
-@use "@carbon/react";
+@use '@carbon/react';
 
 /* Add package-specific Labs SCSS only when the package requires it */
-@use "@carbon-labs/react-processing/scss/index";
+@use '@carbon-labs/react-processing/scss/index';
 ```
 
 Do not invent SCSS paths — verify the package-specific import first.
@@ -188,7 +188,7 @@ Always verify:
 
 ```css
 /* ❌ Wrong — Google Fonts is not permitted for IBM Plex */
-@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans...");
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans...');
 ```
 
 ```html
@@ -240,21 +240,21 @@ For **CDN/quick-start / Web Components (no bundler)** — use the IBM CDN exclus
 
 ```scss
 // Wrong
-@use "@carbon/styles";
+@use '@carbon/styles';
 ```
 
 ```scss
 // Correct (minimal baseline)
-@use "@carbon/styles/scss/reset";
-@use "@carbon/styles/scss/type";
+@use '@carbon/styles/scss/reset';
+@use '@carbon/styles/scss/type';
 ```
 
 ### 2) Missing app-entry style import
 
 ```js
 // Correct: import styles before component imports
-import "./styles.scss";
-import "@carbon/web-components/es/components/button/index.js";
+import './styles.scss';
+import '@carbon/web-components/es/components/button/index.js';
 ```
 
 ### 3) Missing Carbon theme class on `<body>`
@@ -273,7 +273,7 @@ import "@carbon/web-components/es/components/button/index.js";
 
 ```js
 // Correct
-import "./styles.scss";
+import './styles.scss';
 ```
 
 ### 5) Using SCSS variables as runtime tokens in Web Component styles
@@ -339,7 +339,7 @@ unknown element that collapses the entire layout.
 
 ```js
 // Required import — must be included or columns will not render
-import "@carbon/web-components/es/components/grid/index.js";
+import '@carbon/web-components/es/components/grid/index.js';
 ```
 
 ```html
@@ -363,7 +363,7 @@ underneath will be hidden behind the header unless explicit top offset is applie
 
 ```jsx
 // ❌ Wrong — hardcoded pixel offset; breaks on custom header heights and is not Carbon
-<main className="dashboard-content" style={{ marginTop: "48px" }}>
+<main className="dashboard-content" style={{ marginTop: '48px' }}>
   ...
 </main>
 ```
@@ -377,7 +377,7 @@ underneath will be hidden behind the header unless explicit top offset is applie
 
 ```jsx
 // ✅ Correct — use Carbon's Content component; padding-top: 3rem applied automatically
-import { Content } from "@carbon/react";
+import { Content } from '@carbon/react';
 
 <Content>{/* page content here */}</Content>;
 ```
@@ -396,12 +396,12 @@ pixel value regardless of how the agent frames it.
 // ❌ Wrong — "react" in query text triggers AI Chat code routing
 //    All passes search carbon_ai_chat_code; the modal is never found
 code_search({
-  query: "modal react default",
-  filters: { component_type: "React" },
+  query: 'modal react default',
+  filters: { component_type: 'React' },
 });
 
 // ✅ Correct — component name only in query; framework goes in filters
-code_search({ query: "modal default", filters: { component_type: "React" } });
+code_search({ query: 'modal default', filters: { component_type: 'React' } });
 ```
 
 The words `"react"` and `"web components"` in `code_search` query text trigger AI Chat

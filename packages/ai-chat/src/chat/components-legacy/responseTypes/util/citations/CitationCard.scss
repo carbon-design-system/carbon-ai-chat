@@ -95,6 +95,10 @@
   display: flex;
   justify-content: space-between;
   color: theme.$link-primary;
+  // Hold the label row's height even when the card shows no label. The
+  // carousel sizes every slide to the shortest card it measures, so a card
+  // without a label would cut off the cards that have one.
+  min-block-size: layout.$spacing-05;
   padding-block-start: layout.$spacing-05;
 }
 

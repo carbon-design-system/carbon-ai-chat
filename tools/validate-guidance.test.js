@@ -187,6 +187,26 @@ test('AGENTS file references ignore fenced paths but warn on prose paths', (cont
   assert.match(proseOutput, /Validation complete: 0 errors, 1 warnings/);
 });
 
+test('shared examples guidance resolves bare filenames across examples and skips init-agents output', (context) => {
+  const root = fixture(context);
+  write(root, 'examples/react/basic/vite.config.ts', '');
+  write(
+    root,
+    'examples/references/topic.md',
+    '`vite.config.ts`\n`opencode.json`\n`tests/seed.spec.ts`\n'
+  );
+  const output = run(root, 'validate-agents-docs.js', 0);
+  assert.doesNotMatch(output, /File reference may be outdated/);
+
+  write(root, 'examples/references/topic.md', '`missing.config.ts`\n');
+  run(
+    root,
+    'validate-agents-docs.js',
+    0,
+    /File reference may be outdated: `missing\.config\.ts`/
+  );
+});
+
 test('AGENTS discovery checks unlinked and hidden entry points and their topics', (context) => {
   const root = fixture(context);
   write(root, 'nested/AGENTS.md', '[bad](missing.md)\n');

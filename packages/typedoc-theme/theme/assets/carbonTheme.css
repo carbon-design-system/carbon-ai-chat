@@ -422,11 +422,11 @@ code.tsd-tag[title*='Private' i] {
   color: var(--cds-tag-color-red, #da1e28);
 }
 
-/* Yellow for protected */
+/* Warm gray for protected */
 .tsd-tag[title*='Protected' i],
 code.tsd-tag[title*='Protected' i] {
-  background-color: var(--cds-tag-background-yellow, #fcf4d6);
-  color: var(--cds-tag-color-yellow, #8e3a00);
+  background-color: var(--cds-tag-background-warm-gray, #e5e0df);
+  color: var(--cds-tag-color-warm-gray, #171414);
 }
 
 /* Alternative approach using text content via CSS (for browsers that support :has) */

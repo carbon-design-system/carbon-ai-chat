@@ -55,8 +55,8 @@ Before choosing imports/integration patterns, check for SSR indicators:
 - **React**: Component styles are required in the project-level SCSS file (e.g. `src/styles.scss`): `@use '@carbon/react'` — without this, all components render unstyled. Token imports (`@use '@carbon/react/scss/spacing' as *`, `theme`, `type`, `breakpoint`) are optional — only include if custom SCSS uses those tokens. Never use `@carbon/styles/css/styles.css` for React.
 - **Theme configuration syntax (Hard Rule)**: When configuring the Carbon theme via `@use '@carbon/styles/scss/theme' with ($theme: ...)`, you must pass a **theme map variable**, never a string. Import theme maps from `@carbon/styles/scss/themes` first:
   ```scss
-  @use "@carbon/styles/scss/themes" as *;
-  @use "@carbon/styles/scss/theme" with (
+  @use '@carbon/styles/scss/themes' as *;
+  @use '@carbon/styles/scss/theme' with (
     $theme: $white
   ); // $white, $g10, $g90, $g100
   ```
@@ -75,31 +75,31 @@ Before choosing imports/integration patterns, check for SSR indicators:
 
   ```scss
   // ✅ Correct SCSS order
-  @use "@carbon/styles"; // Carbon foundation — first
-  @use "@carbon/ibm-products/scss/index"; // IBM Products layer — after Carbon
+  @use '@carbon/styles'; // Carbon foundation — first
+  @use '@carbon/ibm-products/scss/index'; // IBM Products layer — after Carbon
   ```
 
   ```scss
   // ❌ WRONG — reversed order breaks tokens and mixins
-  @use "@carbon/ibm-products/scss/index";
-  @use "@carbon/styles";
+  @use '@carbon/ibm-products/scss/index';
+  @use '@carbon/styles';
 
   // ❌ WRONG — @use does not process .css files; causes silent failure or build error
-  @use "@carbon/ibm-products/css/index.min.css";
+  @use '@carbon/ibm-products/css/index.min.css';
   ```
 
   **Option B — Prebuilt CSS (simpler, no theming).** Import both in the JS entry file:
 
   ```javascript
   // ✅ Correct CSS-only setup
-  import "@carbon/styles/css/styles.css";
-  import "@carbon/ibm-products/css/index.min.css";
+  import '@carbon/styles/css/styles.css';
+  import '@carbon/ibm-products/css/index.min.css';
   ```
 
   **`pkg` flags** — some IBM Products components require explicit opt-in before they render:
 
   ```javascript
-  import { pkg } from "@carbon/ibm-products";
+  import { pkg } from '@carbon/ibm-products';
   pkg.component.Datagrid = true; // enable each required component
   ```
 
@@ -191,7 +191,7 @@ Before finalizing a Web Components implementation:
 
 ## 8. Layout and Accessibility Guardrails
 
-- Use separate Grid containers for distinct logical content groups; specify responsive spans (`sm`/`md`/`lg`) for all layout columns. See [references/grid-system.md](references/grid-system.md) for variants, vertical spacing, nested grids, and column span calculation.
+- Use separate Grid containers for distinct logical content groups; specify responsive spans (`sm`/`md`/`lg`) for all layout columns. See [grid-system.md](grid-system.md) for variants, vertical spacing, nested grids, and column span calculation.
 - Keep overlay/floating UI (modals, side panels, tooltips, toasts) out of normal page Grid flow.
 - Breadcrumb current item must use `isCurrentPage` and must not include `href`.
 - Icon-only interactive controls must include descriptive `iconDescription`.
@@ -225,7 +225,7 @@ Apply this section when the user provides images or visual references for UI imp
 - Include these sections in analysis output:
   - Component Inventory
   - Typography Analysis
-  - Grid Analysis — see [references/grid-system.md](references/grid-system.md) for variant selection, column span calculation, and logical content group rules
+  - Grid Analysis — see [grid-system.md](grid-system.md) for variant selection, column span calculation, and logical content group rules
   - Spacing Analysis
 - Use separate Grid containers for logical content groups that should wrap together.
 - Pause after presenting analysis and get user confirmation before implementation.
