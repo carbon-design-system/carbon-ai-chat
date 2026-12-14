@@ -431,23 +431,6 @@ Wires a mock service desk into `<cds-aichat-custom-element>` via `serviceDeskFac
 
 </details>
 
-### [Integrations / watsonx.ai](./integrations-watsonx/README.md)
-
-Connects the chat to IBM watsonx.ai via a local Express proxy that streams tokens back with `@microsoft/fetch-event-source`.
-
-**Start command:** `npm run start --workspace=@carbon/ai-chat-examples-web-components-integrations-watsonx`
-
-<details>
-<summary>APIs and props demonstrated</summary>
-
-| Symbol | Kind | Role in this example |
-| --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Mounts the chat UI. |
-| `messaging.customSendMessage` | property | Streams tokens from the watsonx.ai proxy. |
-| `PublicConfig` | type | Types the chat configuration object. |
-
-</details>
-
 ### [Markdown overrides (code block, table, link, image, checklist)](./markdown-override/README.md)
 
 `<cds-aichat-custom-element>` mounted directly in page light DOM and configured with `markdown.customRenderers` to demonstrate all five override hooks at once: replacing the fenced-code renderer (`codeBlock`), replacing the table renderer (`table`), rewriting link attributes (`link`), resolving and decorating images (`image`), and making task-list checkboxes actionable (`checklist`).
@@ -785,74 +768,6 @@ The Mentions & Commands example with a `renderCustomToken` supplied for mentions
 
 </details>
 
-### [Reasoning steps](./reasoning-steps/README.md)
-
-Mocks two reasoning-streaming patterns — discrete `ReasoningStep` items (the default behavior) and a single long-form `reasoning.content` trace — picked from a dropdown on the welcome message.
-
-**Start command:** `npm run start --workspace=@carbon/ai-chat-examples-web-components-reasoning-steps`
-
-<details>
-<summary>APIs and props demonstrated</summary>
-
-| Symbol | Kind | Role in this example |
-| --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Mounts the chat UI. |
-| `messaging.customSendMessage` | property | Dispatches to the two reasoning scenario runners. |
-| `onBeforeRender` | property | Captures the `ChatInstance`. |
-| `MessageResponseTypes.OPTION` | enum value | Welcome-message scenario picker. |
-| `OptionItemPreference.DROPDOWN` | enum value | Renders scenario picker as a dropdown. |
-| `ReasoningStep` | type | Individual reasoning step payload. |
-| `MessageResponseOptions` | type | `message_options` carrying `reasoning.{steps,content}`. |
-| `ChatInstance` | type | Type of the instance handle. |
-| `PublicConfig` | type | Types the chat configuration object. |
-
-</details>
-
-### [Reasoning steps (controlled)](./reasoning-steps-controlled/README.md)
-
-Mocks a controlled reasoning-step flow: the parent reasoning panel stays collapsed via `reasoning.open_state: CLOSE`, every individual step is pre-expanded, and a custom "Thinking..." indicator driven by `instance.updateIsMessageLoadingCounter` replaces the default reasoning UI.
-
-**Start command:** `npm run start --workspace=@carbon/ai-chat-examples-web-components-reasoning-steps-controlled`
-
-<details>
-<summary>APIs and props demonstrated</summary>
-
-| Symbol | Kind | Role in this example |
-| --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Mounts the chat UI. |
-| `messaging.customSendMessage` | property | Runs the controlled reasoning scenario. |
-| `onBeforeRender` | property | Captures the `ChatInstance`. |
-| `ReasoningStep` / `ReasoningStepOpenState` | types | Reasoning payloads + controlled open-state values. |
-| `MessageResponseOptions` | type | `message_options` carrying `reasoning.{steps,open_state}`. |
-| `instance.updateIsMessageLoadingCounter` | API | Custom loading label that replaces the default UI. |
-| `ChatInstance` | type | Type of the instance handle. |
-| `PublicConfig` | type | Types the chat configuration object. |
-
-</details>
-
-### [Reasoning with Streaming Generic Items (web components)](./reasoning-with-streaming-generic-items/README.md)
-
-Each reasoning step's `content` is a `GenericItem[]` — a `TextItem` whose `text` field is streamed token by token, followed by a `user_defined` summary card appended when the step finishes. The host app slots the summary card into the `cds-aichat-container` via the `USER_DEFINED_RESPONSE` bus event.
-
-**Start command:** `npm run start --workspace=@carbon/ai-chat-examples-web-components-reasoning-with-streaming-generic-items`
-
-<details>
-<summary>APIs and props demonstrated</summary>
-
-| Symbol | Package / kind | Role in this example |
-| --- | --- | --- |
-| `cds-aichat-container` | `@carbon/ai-chat` element | Mounts the chat UI. |
-| `PublicConfig` | `@carbon/ai-chat` type | Config shape. |
-| `BusEventType.USER_DEFINED_RESPONSE` / `BusEventUserDefinedResponse` | `@carbon/ai-chat` | Event the chat fires when a `user_defined` item needs a slot. |
-| `ReasoningStep` with `content: GenericItem[]` | `@carbon/ai-chat` type | Per-step array of inline response items. |
-| `MessageResponseTypes.TEXT` / `MessageResponseTypes.USER_DEFINED` | `@carbon/ai-chat` enum | Item kinds composed into the step's content array. |
-| `UserDefinedItem` | `@carbon/ai-chat` type | The appended summary card payload. |
-| `MessageResponseOptions` / `StreamChunk` | `@carbon/ai-chat` types | Chunk shape used to re-push updated `reasoning.steps` per token. |
-| `instance.messaging.addMessage` / `addMessageChunk` / `instance.on` | `ChatInstance` API | Emit welcome + streamed chunks; subscribe to slot events. |
-| `CustomSendMessageOptions.signal` | `@carbon/ai-chat` | Abort signal for cancellation. |
-
-</details>
-
 ### [Scoped registry](./scoped-registry/README.md)
 
 Render one Processing leaf class under separate global and private tag names.
@@ -871,31 +786,6 @@ Render one Processing leaf class under separate global and private tag names.
 | `ShadowRoot.innerHTML` | browser API | Parses the private tag inside its registry's scope. |
 | `loop` | property | Switches both indicators to their looping variant. |
 | `quick-load` | attribute | Removes the indicators' entry delay. |
-
-</details>
-
-### [Theme Plex override](./theme-plex-override/README.md)
-
-Lit web-component integration of `@carbon/ai-chat` demonstrating how to replace Carbon's built-in Plex font with a custom web font by configuring `@carbon/styles` at compile time.
-
-**Start command:** `npm run start --workspace=@carbon/ai-chat-examples-web-components-theme-plex-override`
-
-<details>
-<summary>APIs and props demonstrated</summary>
-
-| Symbol | Package / kind | Role in this example |
-| --- | --- | --- |
-| `cds-aichat-container` | `@carbon/ai-chat` element | Mounts the chat UI as a custom element. |
-| `PublicConfig` | `@carbon/ai-chat` type | Types the messaging config passed to the element. |
-| `ChatInstance` | `@carbon/ai-chat` type | Typed reference captured in `onBeforeRender`. |
-| `BusEventType` | `@carbon/ai-chat` enum | Subscribes to `STATE_CHANGE`. |
-| `messaging.customSendMessage` | element property | Mock backend that echoes user input. |
-| `onBeforeRender` | element property | Captures the `ChatInstance` and attaches event listeners. |
-| `renderUserDefinedResponse` | element property | Renders custom response content for user-defined response types. |
-| `instance.getState` | instance method | Reads the initial `activeResponseId`. |
-| `instance.on` | instance method | Attaches bus event handlers. |
-| `$css--font-face` | `@carbon/styles` SCSS var | Set to `false` to suppress Plex `@font-face` generation. |
-| `$font-families` | `@carbon/styles` SCSS var | Overrides the `sans`, `mono`, and `serif` font-family stacks. |
 
 </details>
 
