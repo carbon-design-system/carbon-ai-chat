@@ -30,7 +30,7 @@ To show custom content, return this from your server (a user-defined card):
 {
   "response_type": "user_defined",
   "user_defined": {
-    "type": "promo-card",
+    "user_defined_type": "promo-card",
     "title": "Upgrade to Pro",
     "description": "Unlock higher limits and priority support.",
     "primaryLabel": "Upgrade"
