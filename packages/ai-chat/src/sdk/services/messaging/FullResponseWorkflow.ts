@@ -393,7 +393,7 @@ class FullResponseWorkflow {
     isCurrent: () => boolean,
     initialRestartCount: number
   ): Promise<void> {
-    const { store, messageCoordinator: messageService } = this.serviceManager;
+    const { store, messageCoordinator } = this.serviceManager;
 
     message.request_id ??= options.requestMessage?.id;
     addDefaultsToMessage(message);
@@ -438,9 +438,9 @@ class FullResponseWorkflow {
     // it down unless something is still streaming.
     if (
       store.getState().config.public.messaging?.showStopButtonImmediately &&
-      !messageService.inboundStreaming.streamingMessageID
+      !messageCoordinator.inboundStreaming.streamingMessageID
     ) {
-      messageService.hideStopStreamingButtonIfNoUpsertStreaming();
+      messageCoordinator.hideStopStreamingButtonIfNoUpsertStreaming();
     }
 
     await this.showReceivedItems(
