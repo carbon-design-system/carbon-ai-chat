@@ -138,25 +138,9 @@ export const targets = {
     example: 'react/prompt-line-typeahead-custom',
     spec: 'prompt-line-typeahead-custom-react.spec.ts',
   },
-  'react-reasoning-steps': {
-    example: 'react/reasoning-steps',
-    spec: 'reasoning-steps.spec.ts',
-  },
-  'react-reasoning-steps-controlled': {
-    example: 'react/reasoning-steps-controlled',
-    spec: 'reasoning-steps-controlled.spec.ts',
-  },
-  'react-reasoning-with-streaming-generic-items': {
-    example: 'react/reasoning-with-streaming-generic-items',
-    spec: 'reasoning-with-streaming-generic-items.spec.ts',
-  },
   'react-tests-vitest-happydom': {
     example: 'react/tests-vitest-happydom',
     spec: 'tests-vitest-happydom.spec.ts',
-  },
-  'react-theme-plex-override': {
-    example: 'react/theme-plex-override',
-    spec: 'theme-plex-override.spec.ts',
   },
   'react-upsert-message-reasoning-steps': {
     example: 'react/upsert-message-reasoning-steps',
@@ -185,14 +169,6 @@ export const targets = {
   'react-watch-messages-redux': {
     example: 'react/watch-messages-redux',
     spec: 'watch-messages.spec.ts',
-  },
-  'react-watch-state': {
-    example: 'react/watch-state',
-    spec: 'watch-state.spec.ts',
-  },
-  'react-watch-state-redux': {
-    example: 'react/watch-state-redux',
-    spec: 'watch-state-redux.spec.ts',
   },
   'react-workspace': {
     example: 'react/workspace',
@@ -325,22 +301,6 @@ export const targets = {
   'web-components-prompt-line-typeahead-custom': {
     example: 'web-components/prompt-line-typeahead-custom',
     spec: 'prompt-line-typeahead-custom-web-components.spec.ts',
-  },
-  'web-components-reasoning-steps': {
-    example: 'web-components/reasoning-steps',
-    spec: 'reasoning-steps.spec.ts',
-  },
-  'web-components-reasoning-steps-controlled': {
-    example: 'web-components/reasoning-steps-controlled',
-    spec: 'reasoning-steps-controlled.spec.ts',
-  },
-  'web-components-reasoning-with-streaming-generic-items': {
-    example: 'web-components/reasoning-with-streaming-generic-items',
-    spec: 'reasoning-with-streaming-generic-items.spec.ts',
-  },
-  'web-components-theme-plex-override': {
-    example: 'web-components/theme-plex-override',
-    spec: 'theme-plex-override.spec.ts',
   },
   'web-components-scoped-registry': {
     example: 'web-components/scoped-registry',

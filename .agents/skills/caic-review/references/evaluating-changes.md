@@ -6,7 +6,7 @@ Check PR coherence against the [reviewability policy](../../../../references/pr-
 
 ## If the diff contains documentation/text updates
 
-- Hold developer-facing copy to [tone.md](../../../../references/tone.md) for voice and quick rules, to [caic-copy-writer](../../caic-copy-writer/SKILL.md) for the rules of the copy type in the diff, and to [revision-pass.md](../../caic-copy-writer/references/revision-pass.md) for the tightening pass. The commit bodies and the PR description are copy too: types 8 and 9.
+- Hold developer-facing copy to [tone.md](../../../../references/tone.md) for voice and quick rules, to the [copy rules](../../../../references/copy/README.md) for the rules of the copy type in the diff, and to [revision-pass.md](../../../../references/copy/revision-pass.md) for the tightening pass. The commit bodies and the PR description are copy too: types 8 and 9.
 - Identify spelling, grammar, and punctuation errors.
 - Assess clarity, conciseness, and readability; suggest improvements.
 - Ensure technical terminology is correct and standard.
