@@ -6,7 +6,7 @@ Guidance for authoring inside [packages/ai-chat/docs/](.). The documents here sh
 
 ## Authoring net-new docs
 
-For markdown structure (page anatomy, cross-linking, code blocks, tables), see [doc-style.md](references/doc-style.md). For voice and quick rules, see [tone.md](../../../references/tone.md). For what a page owes its reader and the gate it clears, see [docs-pages.md](../../../.bob/skills/caic-copy-writer/references/docs-pages.md) — type 3. Routine edits don't need them.
+For markdown structure (page anatomy, cross-linking, code blocks, tables), see [doc-style.md](references/doc-style.md). For voice and quick rules, see [tone.md](../../../references/tone.md). For what a page owes its reader and the gate it clears, see [docs-pages.md](../../../references/copy/docs-pages.md) — type 3. Routine edits don't need them.
 
 ## Authoring rules
 

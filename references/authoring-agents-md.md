@@ -22,8 +22,8 @@ For the skill/reference split and mirror mechanics, read [.bob/skills/README.md]
 
 Rules for authoring them:
 
-- **Keep one skill per task.** Each owned skill covers one task; the [skills README](../.bob/skills/README.md) lists them. Put substeps in the skill's references. The [copy skill](../.bob/skills/caic-copy-writer/SKILL.md) routes among audiences; other workflows link to it for wording.
-- **Put writing rules in one place.** Voice rules live in [tone.md](tone.md). Rules that vary by copy type live in [caic-copy-writer](../.bob/skills/caic-copy-writer/SKILL.md). Link to the needed type rather than copying its rules.
+- **Keep one skill per task.** Each owned skill covers one task; the [skills README](../.bob/skills/README.md) lists them. Put substeps in the skill's references. Copy rules are a convention, not a skill: [references/copy/](copy/README.md) routes among audiences, workflows link to it for wording, and call the [copy reviewer](../.bob/skills/caic-copy-reviewer/SKILL.md) before they publish.
+- **Put writing rules in one place.** Voice rules live in [tone.md](tone.md). Rules that vary by copy type live in [references/copy/](copy/README.md). Link to the needed type rather than copying its rules.
 - **Name them `caic-` + a short task name.** The repository prefix avoids collisions with unrelated skills and harness commands.
 - **Use `name` and `description` frontmatter.** This is the repository's shared metadata convention, not a claim that other fields are unsupported everywhere. Match the name to the directory. Describe the capability and its triggers briefly; include incidental use during implementation when relevant. Put subtype catalogs and workflow details in the body.
 - **Keep a usable entry point.** The skill body states inputs, outputs, essential steps, and stopping conditions. Put substantial conditional procedures, rubrics, and examples in references with explicit triggers. A short, self-contained skill needs no extra routing layer.
@@ -32,4 +32,4 @@ Rules for authoring them:
 - **Match detail to risk.** Use exact commands and fixed checks for fragile operations. Give writing and design tasks clear outcomes and room for judgment. Mark preferences as preferences; do not turn one past failure into a universal gate.
 - **Check both selection and behavior.** Test a request that should use the skill and a nearby request that should not. Static validators check structure, not whether the agent performs the right task.
 - **Keep the skill catalog out of root AGENTS.** Skill metadata supplies task discovery. The root router carries rules and package routes, not a second list of skills.
-- **End each skill body with `Task input from the user, if any: $ARGUMENTS`.** Some harnesses substitute invocation arguments. If the token remains literal, use the actual user request; do not treat it as missing task input.
+- **End each skill body with `Task input from the user, if any: $ARGUMENTS`.** Some harnesses substitute invocation arguments. If the token remains literal, use the actual user request; do not treat it as missing task input. A skill that runs forked on arguments a caller prepares, such as [caic-copy-reviewer](../.bob/skills/caic-copy-reviewer/SKILL.md), ends with `Arguments: $ARGUMENTS` instead.

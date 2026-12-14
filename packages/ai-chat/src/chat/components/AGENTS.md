@@ -8,7 +8,7 @@ New UI goes here, never in [`../components-legacy/`](../components-legacy/) (clo
 
 1. **No chat-specific state, reusable outside chat?** → publish to `@carbon/ai-chat-components` (leaves this package). See [code-patterns.md](../../../../../references/code-patterns.md).
 2. **Renders a message response type?** → `responseTypes/<type>/`.
-3. **App chrome** — a region the shell mounts once (a header, input, panel, modal, home screen)? → the matching feature folder (`header/`, `input/`, `panels/`, `modals/`, `homeScreen/`).
+3. **App chrome** — a region the shell mounts once (a header, input, panel, home screen)? → the matching feature folder (`header/`, `input/`, `panels/`, `homeScreen/`).
 4. **Reusable render fragment** used by more than one feature or response type, but too chat-specific to publish? → `helpers/`. Reading the store is fine here.
 5. **Pure function, no JSX/markup?** → not here — `chat/utils/` (one level up).
 6. **React-only framework glue** (a portal, a `@lit/react` binding, a Carbon React wrapper)? → `portals/` or `carbon/`. These are transitional; don't add new ones.
@@ -17,9 +17,9 @@ New UI goes here, never in [`../components-legacy/`](../components-legacy/) (clo
 
 | Folder | Holds | Destiny |
 | --- | --- | --- |
-| `responseTypes/` | one subfolder per response type (`button/`, `media/`, `card/`, `message/`, `userDefined/`, `error/`, `options/`, …) | internal Lit helpers (#1863); some primitives publish (#1803) |
+| `responseTypes/` | one subfolder per response type (`button/`, `media/`, `card/`, `message/`, `userDefined/`, `options/`, …) | internal Lit helpers (#1863); some primitives publish (#1803) |
 | `helpers/` | internal render helpers, **one folder per helper**; may read the store | internal Lit helpers (#1863), never published |
-| `header/` `homeScreen/` `input/` `panels/` `modals/` | app chrome — one region each, mounted once by the shell | thin containers over shells + helpers |
+| `header/` `homeScreen/` `input/` `panels/` | app chrome — one region each, mounted once by the shell | thin containers over shells + helpers |
 | `carbon/` | `@lit/react` wrappers of `@carbon/web-components` | **transitional** — shrinks to 0 as React is removed |
 | `portals/` | `ReactDOM` portal bridges (light-DOM / slots) | **transitional** — shrinks to 0 as React is removed |
 
@@ -32,7 +32,7 @@ One test: **does it return something that goes in the DOM?**
 - **Yes** (`.tsx`, JSX / a Lit template) → `helpers/`.
 - **No** (`.ts`, pure logic) → `chat/utils/` (the sibling `utils` one level up — note the plural; there is deliberately no `components/util`).
 
-A `helpers/` component is _internal_, so it may read the store — `MarkdownWithDefaults` pulls language-pack keys and the host markdown config. That coupling is what keeps it here rather than published (rule 1). What separates `helpers/` from a feature folder is shape, not store access: a helper is a fragment several callers render; `header/`, `input/`, `panels/`, `modals/`, and `homeScreen/` each own one region the shell mounts once.
+A `helpers/` component is _internal_, so it may read the store — `MarkdownWithDefaults` pulls language-pack keys and the host markdown config. That coupling is what keeps it here rather than published (rule 1). What separates `helpers/` from a feature folder is shape, not store access: a helper is a fragment several callers render; `header/`, `input/`, `panels/`, and `homeScreen/` each own one region the shell mounts once.
 
 ## Naming & nesting
 
