@@ -84,11 +84,11 @@ Beyond testability, this is directional: the React layer is meant to get thinner
 
 ## Console output
 
-Errors print in every build. Warnings, deprecations, hints, and lifecycle notes print only in a development build, where the host's bundler sets `process.env.NODE_ENV` to anything but `production`. Use the helpers, never bare `console.*`, and use the once helpers on a path that repeats. The helpers and their wording: [error-strings.md](../.bob/skills/caic-copy-writer/references/error-strings.md). Never add a config flag or a trace that turns on more output.
+Errors print in every build. Warnings, deprecations, hints, and lifecycle notes print only in a development build, where the host's bundler sets `process.env.NODE_ENV` to anything but `production`. Use the helpers, never bare `console.*`, and use the once helpers on a path that repeats. The helpers and their wording: [error-strings.md](copy/error-strings.md). Never add a config flag or a trace that turns on more output.
 
 ## Comments
 
-Repo default is **no comments**. Keep only the non-obvious _why_ — a hidden constraint, a subtle invariant, or a bug workaround. Delete comments that restate the code or reference the current task/PR/issue. How to word one that survives: [internal-comments.md](../.bob/skills/caic-copy-writer/references/internal-comments.md) — type 2.
+Repo default is **no comments**. Keep only the non-obvious _why_ — a hidden constraint, a subtle invariant, or a bug workaround. Delete comments that restate the code or reference the current task/PR/issue. How to word one that survives: [internal-comments.md](copy/internal-comments.md) — type 2.
 
 ## Measuring it
 
@@ -97,4 +97,4 @@ Run `npm run measure -- --changed <base>` before reading a diff; interpret it wi
 ## Related guidance
 
 - [Root AGENTS.md](../AGENTS.md) — repo overview and pointer index
-- [error-strings.md](../.bob/skills/caic-copy-writer/references/error-strings.md) — how to word a thrown error or a console message (type 12)
+- [error-strings.md](copy/error-strings.md) — how to word a thrown error or a console message (type 12)

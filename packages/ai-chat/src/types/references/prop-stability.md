@@ -12,5 +12,5 @@ Props the framework already diffs by value (`config`, `strings`, `markdown`) tol
 ## Related guidance
 
 - [src/types/AGENTS.md](../AGENTS.md) — the JSDoc bar this note has to clear
-- [public-jsdoc.md](../../../../../.bob/skills/caic-copy-writer/references/public-jsdoc.md) — how to word the note itself (type 1)
+- [public-jsdoc.md](../../../../../references/copy/public-jsdoc.md) — how to word the note itself (type 1)
 - [tone.md](../../../../../references/tone.md) — voice and quick rules for public copy
