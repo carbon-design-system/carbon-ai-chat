@@ -34,10 +34,10 @@ If the user asks why an existing decision was made, read its record and explain 
 
 1. **Draft into `.github/adr-drafts/<kebab-case-slug>.md`**, which is git-ignored. Copy [docs/adr/template.md](../../../docs/adr/template.md); its comments say what each section settles.
 2. **Claim the number** with `ls docs/adr/`: the next free four-digit number.
-3. **Write the words with [caic-copy-writer](../caic-copy-writer/SKILL.md)'s loop, type 11** — route, draft, measure, revise, gate. The rules are [adr-prose.md](../caic-copy-writer/references/adr-prose.md).
+3. **Write the words with [the copy rules' loop](../../../references/copy/README.md#the-loop), type 11** — route, draft, measure, revise, gate. The rules are [adr-prose.md](../../../references/copy/adr-prose.md).
 4. **Keep the five required `##` sections, in template order.** Consumer impact, Drawbacks, and Alternatives are optional: add one when it carries an argument a reader needs, and delete the heading rather than writing "None." under it. `npm run validate:adrs` fails an unknown section, a missing required one, or the wrong order. Use `###` inside a section.
 
-**Outline the examples before expanding the prose.** Pick the host action, changed behavior, and consequential limit a skimming reader must understand. Give each example or decision table one of those jobs. Apply the [skim-reading rules](../caic-copy-writer/SKILL.md#write-for-readers-who-skip-to-code), then fill only the gaps the examples leave.
+**Outline the examples before expanding the prose.** Pick the host action, changed behavior, and consequential limit a skimming reader must understand. Give each example or decision table one of those jobs. Apply the [skim-reading rules](../../../references/copy/README.md#write-for-readers-who-skip-to-code), then fill only the gaps the examples leave.
 
 What each section has to settle:
 
@@ -86,7 +86,9 @@ Keep the decision and its limits in the main text. Put a long inventory or suppo
 
 ## Review before the PR
 
-**Review the draft with fresh eyes against [adr-review.md](references/adr-review.md).** Spawn a sub-agent when sub-agents are available; reviewing your own proposal produces a thumbs-up. Fold what it finds into the draft before the PR.
+**Review the draft with fresh eyes against [adr-review.md](references/adr-review.md).** Spawn a sub-agent when sub-agents are available; reviewing your own proposal produces a thumbs-up. Tell it a cold review runs too, so it skips its skim-rule check.
+
+**Then have the draft read cold**: run the cold review on it, type 11, per [cold-review.md](../../../references/copy/cold-review.md). Fold what both reviews find into the draft before the PR.
 
 ## Before anything reaches GitHub
 
@@ -133,7 +135,7 @@ Prepare requested updates locally. Posting replies, editing discussions, and ope
 
 - [docs/adr/README.md](../../../docs/adr/README.md) — lifecycle, numbering, superseding, and the index
 - [adr-review.md](references/adr-review.md) — the fresh-eyes review before the PR
-- [adr-prose.md](../caic-copy-writer/references/adr-prose.md) — how every section is worded
+- [adr-prose.md](../../../references/copy/adr-prose.md) — how every section is worded
 - [caic-plan](../caic-plan/SKILL.md) — where a decision starts as `D<n>`
 - [caic-pr](../caic-pr/SKILL.md) — the PR description
 
