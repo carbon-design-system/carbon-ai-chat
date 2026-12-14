@@ -140,4 +140,4 @@ title: <Sentence-case task title>
 
 ## Related guidance
 
-- [docs-pages.md](../../../../.bob/skills/caic-copy-writer/references/docs-pages.md) — the copy rules this structure carries, and the reading-level gate (type 3).
+- [docs-pages.md](../../../../references/copy/docs-pages.md) — the copy rules this structure carries, and the reading-level gate (type 3).
