@@ -40,10 +40,7 @@ function validateExampleName(example) {
     );
   }
   const slug = example.split('/')[1];
-  if (
-    ['integrations-watsonx', 'frameworks-next'].includes(slug) ||
-    slug.startsWith('tests-jest-')
-  ) {
+  if (slug === 'frameworks-next' || slug.startsWith('tests-jest-')) {
     throw new Error(`The shared Vite launcher does not support ${example}.`);
   }
 }
