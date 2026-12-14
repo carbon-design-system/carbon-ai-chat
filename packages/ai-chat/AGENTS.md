@@ -10,7 +10,7 @@ Carbon AI Chat ships as:
 - Lit web-component wrappers (`cds-aichat-container`, `cds-aichat-custom-element`) under [src/web-components/](src/web-components) that own startup for every host. `cds-aichat-container` renders the React app. Inside it, private Lit views under `src/chat/components/` render the shell, home screen, header, launcher, input, and panels.
 - [The server entry](src/serverEntry.ts) exports only types and utilities safe for server rendering.
 
-All entries build through [the build task](tasks/rollup.aichat.js). Output goes to `dist/es/` with the default `cds` prefix. For custom prefixes, use the [build-time prefix commands](../../docs/prefix-build.md); they copy the installed chat, components, and Carbon trees. The package no longer ships `dist/es-custom/`. TypeDoc writes to `dist/docs/`.
+All entries build through [the build task](tasks/rollup.aichat.js). Output goes to `dist/es/` with the default `cds` prefix. For custom prefixes, use the [build-time prefix commands](../../docs/prefix-build.md); they copy the installed chat, components, and Carbon trees. TypeDoc writes to `dist/docs/`.
 
 **Carbon flavor**: use `@carbon/web-components` through `@lit/react`; see [the Carbon rules](../../references/code-patterns.md#carbon-flavor-by-area) for the area rules and skill override.
 
@@ -42,7 +42,7 @@ Load only what you need:
   - `events/` — typed pub/sub for the public event API. Event names and payloads are part of the public contract.
   - `schema/` — runtime message/config schema. Keep in sync with types in [src/types/](src/types/).
   - `utils/` — helpers that conversation code uses. View code may import them too.
-- [src/languages/](src/languages/) — `intl-messageformat` strings in one locale file. [LanguagePack](src/types/config/LanguagePack.ts) is their public type. Adding a key grows the public API. Renaming one breaks it. Hosts translate through `PublicConfig.strings`; word new strings per [UI copy rules](../../.bob/skills/caic-copy-writer/references/ui-strings.md).
+- [src/languages/](src/languages/) — `intl-messageformat` strings in one locale file. [LanguagePack](src/types/config/LanguagePack.ts) is their public type. Adding a key grows the public API. Renaming one breaks it. Hosts translate through `PublicConfig.strings`; word new strings per [UI copy rules](../../references/copy/ui-strings.md).
 - [src/chat/](src/chat/) — the prebuilt interface. Do most feature work here.
   - `state/` — the view partition, under `view` in the chat's one store: panels, layout, loading indicators, announcements, the unread agent count, the values derived from config (header, layout, launcher, and shortcut defaults, CSS overrides, and the theme), the open confirmation (`prompt`, whose answers `prompts.ts` keeps for as long as the chat), each message item's view flags, keyed by public item ID (`messageItemFlags.ts`), and the view half of saved state. Conversation code can't see it. Internal; never exported.
   - `services/` — view-owned classes with explicit cleanup: `ChatMountState`, extension hosts, the announcer, the theme watcher, the messaging presentation adapter, and the human-agent view callbacks.
