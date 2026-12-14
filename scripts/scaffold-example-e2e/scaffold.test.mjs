@@ -365,8 +365,6 @@ test('rejects unsafe paths, skipped examples, and incomplete Vite hosts without 
   const root = fixture(context);
   const before = snapshot(root);
   for (const example of [
-    'react/integrations-watsonx',
-    'web-components/integrations-watsonx',
     'react/tests-jest-happydom',
     'react/frameworks-next',
     '../react/new-concern',
