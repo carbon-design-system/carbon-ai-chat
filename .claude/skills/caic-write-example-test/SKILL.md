@@ -15,7 +15,7 @@ The steps run long and some happen in another session, so the user must always s
 
 - **Where we are:** `Step N of 9: <name>`, and what just finished.
 - **Your actions:** numbered steps for the user, or "None".
-- **Next:** `Step N+1: <name>`, or `Step 6: Run it` after the step 3 handoff, the one thing you will do, then ask whether to go ahead. Ask as an option list.
+- **Next:** `Step N+1: <name>`, or `Step 6: Run it` after the step 3 handoff, and the one thing you will do. Go on to it without asking. Ask, as an option list, only where a step or the [stopping conditions](#stopping-conditions) call for a stop.
 
 ## Before you start
 
@@ -26,7 +26,7 @@ The steps run long and some happen in another session, so the user must always s
 
 ## Steps
 
-1. **Find the one concern.** Read the example's README ("What this example shows") and `src/` in both flavors. If there is no README, infer the concern from `src/` and the closest sibling examples, ask the user to confirm it, then write one from [README_TEMPLATE.md](../../../examples/README_TEMPLATE.md), worded per [example-copy.md](../caic-copy-writer/references/example-copy.md), using a sibling example's README as the model, and run `npm run repair:example-readmes`. If the code does not make the concern clear, ask which use cases the example covers. A second concern means a second example ([single-purpose rule](../../../examples/AGENTS.md#authoring-rules)). When replies depend on random values, the date, or a live service, test the mount and what stays fixed, and name the deferred flow ([Determinism](../../../examples/references/playwright.md#determinism)).
+1. **Find the one concern.** Read the example's README ("What this example shows") and `src/` in both flavors. If there is no README, infer the concern from `src/` and the closest sibling examples, ask the user to confirm it, then write one from [README_TEMPLATE.md](../../../examples/README_TEMPLATE.md), worded per [example-copy.md](../../../references/copy/example-copy.md), using a sibling example's README as the model, and run `npm run repair:example-readmes`. If the code does not make the concern clear, ask which use cases the example covers. A second concern means a second example ([single-purpose rule](../../../examples/AGENTS.md#authoring-rules)). When replies depend on random values, the date, or a live service, test the mount and what stays fixed, and name the deferred flow ([Determinism](../../../examples/references/playwright.md#determinism)).
 2. **Add the target.** Follow [Add a target](../../../examples/references/playwright.md#add-a-target): one `examples/shared/playwright/targets.ts` entry per flavor, keys sorted. Share a spec only when both flavors show the same visible behavior. Use a `-react` or `-web-components` spec suffix only when behavior differs. A React-only example gets one target. Confirm discovery with `npm run test:e2e:goldens -- --list` once the spec exists (step 4). Before that, a target whose spec is missing lists no tests and still exits 0.
 3. **Plan the spec.** Use Playwright's three agents (planner, generator, healer), following [playwright-agents.md](../../../examples/references/playwright-agents.md).
    - **Tool.** Use the answer from the up-front prompt: VS Code (the default), Claude, Codex, or OpenCode. Copilot is the fourth choice `init-agents` accepts; offer it only if they ask.
@@ -46,7 +46,7 @@ Use this when the agents can't be installed or can't produce a usable spec. You 
 
 - Cover the mount, the concern, one negative case, and its keyboard path.
 - Follow [Selectors](../../../examples/references/playwright.md#selectors), [What to test](../../../examples/references/playwright.md#what-to-test), and [Naming](../../../examples/references/playwright.md#naming).
-- Open the file with a purpose comment shaped like the existing specs, worded per [example-copy.md](../caic-copy-writer/references/example-copy.md).
+- Open the file with a purpose comment shaped like the existing specs, worded per [example-copy.md](../../../references/copy/example-copy.md).
 - Read per-flavor text from the `target` fixture instead of forking the spec.
 - Give the mount test an assertion the shared `beforeEach` does not already make.
 - Read [pitfalls.md](references/pitfalls.md) before writing assertions.
