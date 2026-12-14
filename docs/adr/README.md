@@ -82,5 +82,6 @@ Generated from the records. Run `npm run sync:adrs` after you add one or change 
 | [0005](0005-remove-date-pause-and-iframe-response-types.md) | Remove the date, pause, and iframe response types in 2.0.0 | Proposed |
 | [0006](0006-home-screen-content-from-your-app.md) | Your app renders the home screen's content in 2.0.0 | Proposed |
 | [0008](0008-chat-stores-nothing-in-the-browser.md) | Ship a headless SDK, and keep no chat state in the browser | Proposed |
+| [0009](0009-remove-chain-of-thought.md) | Remove chain of thought in 2.0.0 and show agent work with reasoning steps | Proposed |
 
 <!-- adr-index:end -->
