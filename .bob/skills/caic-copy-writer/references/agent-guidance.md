@@ -15,6 +15,8 @@ Use the reading-level score to spot dense prose. Read the workflow too: a low sc
 
 `npm run validate:agents` and `npm run validate:skills`.
 
+**The reader arrives with:** The file, the `AGENTS.md` chain above it, and its links.
+
 ## Related guidance
 
 - [caic-copy-writer](../SKILL.md): the routing table and the draft-measure-revise loop

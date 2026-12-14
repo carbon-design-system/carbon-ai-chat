@@ -63,6 +63,8 @@ Draft the body into `.github/issue-drafts/<kebab-case-slug>.md` and file it with
 
 Keep the draft in sync with the live issue whenever you edit one — correcting only the GitHub copy means the next edit from the draft silently reverts it.
 
+**When the draft is finished, have it read cold**, even for a draft-only request: run the cold review on it, type 10, per [cold-review.md](../caic-copy-writer/references/cold-review.md). Wait for its findings and act on them before you hand back or file. An amendment comment gets one too.
+
 ## Before anything is filed
 
 For a draft request, stop at the file. When filing is requested, finish the body and checks before posting. Use authorization already given for that action and destination; ask only about missing scope or a new external action. The same rule covers amendment comments.

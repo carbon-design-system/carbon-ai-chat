@@ -16,6 +16,8 @@ Load this before drafting an issue or epic body into `.github/issue-drafts/`. St
 
 `npm run reading-level -- .github/issue-drafts/<slug>.md` at grade 10 or below, then read it once for order. The score is blind to a buried ask, and blind to an opening only its author can follow. The draft is the gate, because the body is reviewed before it is filed and an edit to a live issue is a second ask.
 
+**The reader arrives with:** The issue page and its links.
+
 ## Related guidance
 
 - [caic-copy-writer](../SKILL.md): the routing table and the draft-measure-revise loop

@@ -66,7 +66,7 @@ Local drafting does not require a branch switch or creation. A supplied historic
      - notes on how you did the work;
      - notes for a later layer of the work, which go in the plan.
 
-5. **Hand back or submit.** For a draft request, return its path. Report gates, measurement, and source citations in the hand-back, per [definition-of-done.md](../../../references/definition-of-done.md). If publication is already requested, continue below.
+5. **Have the draft read cold, then hand back or submit.** Run the cold review on the draft, type 9, per [cold-review.md](../caic-copy-writer/references/cold-review.md). Wait for its findings and act on them first. For a draft request, return its path. Report gates, measurement, and source citations in the hand-back, per [definition-of-done.md](../../../references/definition-of-done.md). If publication is already requested, continue below.
 
 ## Submitting
 

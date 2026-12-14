@@ -16,6 +16,8 @@ It also outlives the branch. Commit bodies die at the squash ([commit-bodies.md]
 
 `npm run reading-level -- .github/pr-drafts/<branch-name>.md`, at grade 10 or below. Above it, split long sentences and cut clauses.
 
+**The reader arrives with:** The PR page: title, description, diff, linked issues.
+
 ## Related guidance
 
 - [caic-copy-writer](../SKILL.md): the routing table and the draft-measure-revise loop

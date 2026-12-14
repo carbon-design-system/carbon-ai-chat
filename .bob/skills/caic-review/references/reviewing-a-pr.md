@@ -48,6 +48,8 @@ When publication is authorized, build the whole review as one payload and submit
 
 **Prepare the complete review before any permission request.** Write the payload to `.github/pr-drafts/review-<pr>.json` (git-ignored). A request to review supplies no publication permission. If the user also asks to publish, reuse that authorization and the supplied destination and event; ask again only for the event an Important-only review needs. If publication is not authorized and is needed to finish the task, show the payload and ask then. A feedback-only review ends with findings in the conversation.
 
+**Have the review read cold as part of preparing it**, before any permission request or post. Run the cold review on the summary and the findings, type 14, per [cold-review.md](../../caic-copy-writer/references/cold-review.md), with the PR head as the ref. Put each finding under its `path:line`, which is all its reader has besides the words. Act on what comes back before you call the payload final.
+
 ```json
 {
   "commit_id": "<headRefOid from gh pr view>",

@@ -22,6 +22,8 @@ Someone is mid-conversation with an assistant and needs the label to land at a g
 
 The `packages/ai-chat/` rows in [definition-of-done.md](../../../../references/definition-of-done.md), treating the key set as public API. The file is JSON, so `reading-level` does not apply and [revision-pass.md](revision-pass.md) does the whole job by hand, at its strictest.
 
+**The reader arrives with:** The chat screen, nothing else.
+
 ## Related guidance
 
 - [caic-copy-writer](../SKILL.md): the routing table and the draft-measure-revise loop

@@ -19,6 +19,8 @@ Load this before editing `README.md` at the repo root or under `packages/`. Stru
 
 `npm run reading-level -- <file>` at grade 10 or below. The root README and the one under `packages/ai-chat/` overlap heavily, so edit both when a change touches shared text.
 
+**The reader arrives with:** The README rendered on npm or GitHub, and its links.
+
 ## Related guidance
 
 - [caic-copy-writer](../SKILL.md): the routing table and the draft-measure-revise loop

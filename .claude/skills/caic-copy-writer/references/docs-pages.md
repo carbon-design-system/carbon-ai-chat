@@ -18,6 +18,8 @@ Load this before writing or editing a page under `packages/ai-chat/docs/`. For a
 
 `npm run reading-level -- <file>` at grade 10 or below, plus the [page-registration check](../../../../packages/ai-chat/docs/references/doc-style.md#page-anatomy).
 
+**The reader arrives with:** The rendered docs page and its links.
+
 ## Related guidance
 
 - [caic-copy-writer](../SKILL.md): the routing table and the draft-measure-revise loop

@@ -19,6 +19,8 @@ Load this before writing a commit body. Structural owner: [conventions.md](../..
 
 Review. commitlint checks the header's format and never reads the body, so nothing but a reader catches a body that narrates the diff. [caic-review](../../caic-review/SKILL.md) files that as Important.
 
+**The reader arrives with:** The commit: subject, body, and diff.
+
 ## Related guidance
 
 - [caic-copy-writer](../SKILL.md): the routing table and the draft-measure-revise loop

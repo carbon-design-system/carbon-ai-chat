@@ -22,6 +22,8 @@ Apply [the shared skim-reading rule](../SKILL.md#write-for-readers-who-skip-to-c
 2. **Read the Summary alone, then skim headings, tables, and code.** Both paths must give a truthful picture. The score is blind to buried constraints and repeated examples.
 3. **Review against [adr-review.md](../../caic-adr/references/adr-review.md).**
 
+**The reader arrives with:** The ADR and its links, arriving from the RFC discussion.
+
 ## Related guidance
 
 - [caic-copy-writer](../SKILL.md): the routing table and the draft-measure-revise loop

@@ -13,7 +13,7 @@ An ADR is a request for feedback. Its expensive failures are a proposal a reader
 - **If a Feedback wanted question can be answered "yes" without reading further,** it's too vague to draw a useful reply.
 - **Include your restatement in the write-up.** It goes in your hand-back to the developer as evidence the Summary works on its own, not in the PR description.
 
-**Next, check the [shared skim-reading rule](../../caic-copy-writer/SKILL.md#write-for-readers-who-skip-to-code).** Read only headings, tables, and code blocks. Record what a reader would do, which release or status it applies to, and the main limit. Compare that restatement with the full proposal and check each example copied on its own.
+**Next, check the [shared skim-reading rule](../../caic-copy-writer/SKILL.md#write-for-readers-who-skip-to-code).** Read only headings, tables, and code blocks. Record what a reader would do, which release or status it applies to, and the main limit. Compare that restatement with the full proposal and check each example copied on its own. Skip this check when your brief says a cold review runs on the draft; that review reads it the way its reader does. Your Summary restatement above still runs.
 
 ## Phase 2 — Sort the claims
 

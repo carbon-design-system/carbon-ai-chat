@@ -16,6 +16,8 @@ A comment in an example is not [internal-comments.md](internal-comments.md)'s no
 
 `npm run verify:example-readmes`.
 
+**The reader arrives with:** The example's own folder (the MCP indexer reads each example alone).
+
 ## Related guidance
 
 - [caic-copy-writer](../SKILL.md): the routing table and the draft-measure-revise loop

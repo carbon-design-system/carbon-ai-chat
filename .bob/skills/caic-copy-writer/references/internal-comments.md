@@ -19,6 +19,8 @@ Structural owner: the [comments rule](../../../../references/code-patterns.md#co
 
 Review. [caic-review](../../caic-review/SKILL.md) flags a comment that restates the code or points at the current task; what it will not do is ask you to add one.
 
+**The reader arrives with:** The source file around the comment.
+
 ## Related guidance
 
 - [caic-copy-writer](../SKILL.md): the routing table and the draft-measure-revise loop

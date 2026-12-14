@@ -24,6 +24,8 @@ Load this before writing the text of a `throw new Error(...)`, a `consoleError`,
 
 Review, plus the `packages/ai-chat/` rows in [definition-of-done.md](../../../../references/definition-of-done.md). Nothing enforces this text. It is TypeScript, so `reading-level` does not apply and [revision-pass.md](revision-pass.md) does the whole job by hand.
 
+**The reader arrives with:** A console line, and the public docs it names.
+
 ## Related guidance
 
 - [caic-copy-writer](../SKILL.md): the routing table and the draft-measure-revise loop

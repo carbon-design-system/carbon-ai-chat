@@ -86,7 +86,9 @@ Keep the decision and its limits in the main text. Put a long inventory or suppo
 
 ## Review before the PR
 
-**Review the draft with fresh eyes against [adr-review.md](references/adr-review.md).** Spawn a sub-agent when sub-agents are available; reviewing your own proposal produces a thumbs-up. Fold what it finds into the draft before the PR.
+**Review the draft with fresh eyes against [adr-review.md](references/adr-review.md).** Spawn a sub-agent when sub-agents are available; reviewing your own proposal produces a thumbs-up. Tell it a cold review runs too, so it skips its skim-rule check.
+
+**Then have the draft read cold**: run the cold review on it, type 11, per [cold-review.md](../caic-copy-writer/references/cold-review.md). Fold what both reviews find into the draft before the PR.
 
 ## Before anything reaches GitHub
 

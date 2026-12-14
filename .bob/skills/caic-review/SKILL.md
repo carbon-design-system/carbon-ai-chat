@@ -35,7 +35,7 @@ This rubric governs every code review in this repo: both user-requested reviews 
 
 ## Run one dimension at a time
 
-One pass over every check spends its attention on the first dimension and skims the rest. Split the review into independent passes, each holding the whole diff and one job, and pick them from the changed paths. Skip the split when a single reading holds the whole diff in view.
+One pass over every check spends its attention on the first dimension and skims the rest. Split the review into independent passes, each holding the whole diff and one job, and pick them from the changed paths. Skip the split when a single reading holds the whole diff in view. A diff that changes shipped copy still gets its [cold copy reviewers](references/review-passes.md#start-the-cold-copy-reviewers), with `cold-only`.
 
 - [review-passes.md](references/review-passes.md): read before the passes start: the pass-by-path table, the brief each one gets, and the refute-then-synthesize steps that merge them.
 - [evaluating-changes.md](references/evaluating-changes.md): read when a pass holds docs and text, code, or test coverage: the checklist for each, including `npm run measure` and the weakened-proof check.

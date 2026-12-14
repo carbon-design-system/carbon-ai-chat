@@ -62,7 +62,7 @@ After you act on a round, check these in order. The first that holds is the stop
 - **A held Blocker doesn't stop the loop** when the same round fixed something else.
 - **A fix in the stopping round was seen by no reviewer** (S1, S5). The hand-back's **For you** says so.
 
-A round costs one reviewer, plus a sub-agent per pass and one to refute when the reviewer can start them. Three rounds bound the cost; a clean diff stops after one.
+A round costs one reviewer, plus a sub-agent per pass, one to refute, and up to three [cold copy reviewers](../../caic-copy-reviewer/SKILL.md) when the reviewer can start them. Three rounds bound the cost; a clean diff stops after one.
 
 ## With no sub-agent tool
 
@@ -71,7 +71,7 @@ Run the round in place: the passes in sequence, then refute and synthesize. The 
 - **Label each such round "Same-context review"** in the hand-back. You can't withhold earlier rounds from yourself, so later rounds are anchored.
 - **Offer a fresh-session round** in the hand-back: a new session gets the same brief and the diff.
 
-A reviewer sub-agent with no sub-agent tool of its own runs its passes in sequence. It's still fresh to you, so its round needs no label.
+A reviewer sub-agent with no sub-agent tool of its own runs its passes in sequence. It's still fresh to you, so its round needs no label. A cold copy review run in place, by that reviewer or by you, is labeled "Same-context review, not cold" under the round's **Checked** ([review-passes.md](review-passes.md#start-the-cold-copy-reviewers)); a fresh round stays `fresh` in the Reviewer column.
 
 ## Report every round in the hand-back
 

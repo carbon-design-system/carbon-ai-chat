@@ -20,6 +20,8 @@ A clean `@storybook/addon-a11y` panel on both port 6006 and port 7007.
 
 **The scorer inflates this type.** It strips markdown only, so an MDX file scores its JSX as prose. Score the Overview text on its own if you want a number.
 
+**The reader arrives with:** The rendered Storybook docs page, its canvases, and its links.
+
 ## Related guidance
 
 - [caic-copy-writer](../SKILL.md): the routing table and the draft-measure-revise loop

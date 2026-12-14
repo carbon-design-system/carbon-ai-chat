@@ -65,7 +65,9 @@ The line comments already carried the four findings, so the after counts them in
 
 ## Gate
 
-No command reads a review. Re-read each finding cold before you post, with only the filename and your words and the diff closed. Fix any you can't follow. [revision-pass.md](revision-pass.md) applies as it does to every type, minus the one carve-out it names for this one.
+No command reads a review. **Before a review is posted to GitHub**, have it read cold per [cold-review.md](cold-review.md), type 14, and act on what comes back. **A review that isn't posted keeps the in-context re-read**, whether it's a self-review hand-back or findings returned in the conversation: re-read each finding with only the filename and your words, the diff closed, and fix any you can't follow. [revision-pass.md](revision-pass.md) applies as it does to every type, minus the one carve-out it names for this one.
+
+**The reader arrives with:** A notification: the finding, the filename, and the line.
 
 ## Related guidance
 

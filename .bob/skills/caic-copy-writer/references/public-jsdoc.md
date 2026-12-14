@@ -28,6 +28,8 @@ Keep the qualifiers during [revision-pass.md](revision-pass.md); its rules are s
 
 The TypeDoc build, which fails on a broken `{@link}`. Review adds `@category` on every top-level export and at least one titled `@example` on every public instance method.
 
+**The reader arrives with:** The TypeDoc page: signature, doc block, `{@link}` targets. Not the implementation.
+
 ## Related guidance
 
 - [caic-copy-writer](../SKILL.md): the routing table and the draft-measure-revise loop

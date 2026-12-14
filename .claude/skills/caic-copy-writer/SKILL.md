@@ -61,7 +61,7 @@ Run all five steps.
 2. **Draft.** The fewest words that carry the idea.
 3. **Measure, where a number exists.** Run `npm run reading-level -- <file>`. [tone.md](../../../references/tone.md) owns the ceiling and what a score means. Over it, shorten sentences and swap long words for short ones. Never buy the grade by cutting a qualifier that carries the contract.
 4. **Revise.** Run [revision-pass.md](references/revision-pass.md) every time, including when step 3 came back green. It marks staged prose, rewrites around the main point, and checks that no fact was added or dropped.
-5. **Gate.** Use your row and [definition-of-done.md](../../../references/definition-of-done.md) to select checks for what changed. A prose-only internal comment needs a clarity review; it does not require a package build. Preserve any required check for executable behavior or rendered documentation.
+5. **Gate.** Use your row and [definition-of-done.md](../../../references/definition-of-done.md) to select checks for what changed. A prose-only internal comment needs a clarity review; it does not require a package build. Preserve any required check for executable behavior or rendered documentation. **Copy that leaves the machine ends with a cold review**: a PR description, an issue or amendment comment, an ADR, or a review posted to GitHub. A separate agent reads it with only what its reader has; start it per [cold-review.md](references/cold-review.md).
 
 **Types 3, 5, 7, 9, 10, 11, and 13 are where the number is trustworthy**, because they are plain markdown. The scorer reads any file you hand it but strips only markdown, so a type-4 MDX file scores its JSX as prose and comes back inflated. Types 1, 2, 6, 8, 12, and 14 are TypeScript, JSON, or not a file at all, so step 3 does not apply and step 4 does the whole job by hand.
 
@@ -71,5 +71,6 @@ Run all five steps.
 - [tone.md](../../../references/tone.md): the voice, quick rules, and grade ceiling that hold for every type
 - [definition-of-done.md](../../../references/definition-of-done.md): the gates for the area a copy change lands in
 - [caic-review](../caic-review/SKILL.md): holding a diff's copy to these rules, and the structural owner of type 14
+- [caic-copy-reviewer](../caic-copy-reviewer/SKILL.md): the cold read before publishing, run by a separate agent that uses these rules files as its rubric
 
 Task input from the user, if any: $ARGUMENTS
