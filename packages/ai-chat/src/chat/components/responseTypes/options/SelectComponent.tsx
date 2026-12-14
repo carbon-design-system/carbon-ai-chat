@@ -9,7 +9,7 @@
 
 import { Dropdown, DropdownItem } from '../../../components/carbon/Dropdown';
 import cx from 'classnames';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import { HasServiceManager } from '../../../hocs/withServiceManager';
 import { useCounter } from '../../../hooks/useCounter';
@@ -27,6 +27,7 @@ import {
   findSelectedChoiceIndex,
   resolveChoiceText,
 } from '../../../../sdk/utils/messageUtils';
+import { markdownToPlainText } from '../../../utils/markdownToPlainText';
 
 interface OnChangeData<ItemType> {
   selectedItem: ItemType | null;
@@ -81,6 +82,10 @@ function SelectComponent(props: SelectProps) {
         state.languagePack.options_ariaOptionsDisabled,
     }),
     shallowEqual
+  );
+  const plainTitle = useMemo(
+    () => markdownToPlainText(title, removeHTML),
+    [title, removeHTML]
   );
 
   const [isBeingOpened, setIsBeingOpened] = useState(false);
@@ -183,11 +188,15 @@ function SelectComponent(props: SelectProps) {
         <Dropdown
           id={`cds-aichat--select-uuid-${id}`}
           label={languagePack.options_select}
-          title-text={languagePack.options_select}
+          // Carbon names the trigger by this hidden label, so it holds the question
+          // as plain text, the way the rendered title reads.
+          title-text={plainTitle || languagePack.options_select}
           hideLabel
           size={DROPDOWN_SIZE.MEDIUM}
           aria-label={
-            disableUserInputs ? languagePack.options_ariaOptionsDisabled : title
+            disableUserInputs
+              ? languagePack.options_ariaOptionsDisabled
+              : plainTitle
           }
           disabled={disableUserInputs}
           onToggled={handleToggle}
