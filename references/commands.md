@@ -21,9 +21,13 @@ Load this when you need to build, watch, lint, format, test, or run an example/S
 | License header check | `npm run lint:license` |
 | Dead-code check (knip) | `npm run lint:dead` |
 | Prettier check / write | `npm run format` / `npm run format:write` |
-| All package tests | `npm run test` |
+| Package and root tool tests, run concurrently. Skips the demo and examples. | `npm run test` |
+| Just the package tests / just the root tool tests | `npm run test:packages` / `npm run test:root` |
+| Only the `@carbon/ai-chat` specs affected by your diff against `origin/main` (fast local loop; run the full suite before you push) | `npm run test:changed --workspace=@carbon/ai-chat` |
+| Demo Playwright tests (run nightly in [nightly.yml](../.github/workflows/nightly.yml)) | `npm run test:demo` |
 | Package browser tests, first time on a machine | `npx playwright install chromium` |
 | Example app tests only (run nightly in [nightly.yml](../.github/workflows/nightly.yml)) | `npm run test:examples` |
+| Everything: `test`, then the demo, then the examples | `npm run test:all` |
 | Guidance validator regression tests (no build) | `npm run test:guidance` |
 | Measurement tool tests (no build) | `npm run test:measure` |
 | Lint + format + license + test gate (no build) | `npm run ci-check` |
@@ -53,7 +57,7 @@ Workspace deps resolve through built artifacts, not TS sources. A test can run o
 | Demo Playwright | `packages/ai-chat/dist/es/` and `packages/ai-chat-components/es/` | The demo only (`tsc --noEmit && vite build`), never the chat packages. It can skip even that → [demo/AGENTS.md](../demo/AGENTS.md#build-run-test). |
 | Example tests and e2e | The same two package outputs | At most the example |
 
-`npm run ci-check` never builds the chat packages. Its test step can start the demo and example builds.
+`npm run ci-check` never builds the chat packages, and its test step skips the demo and the examples. `npm run test:all` runs them.
 
 ### Evidence that a build is current
 
@@ -115,6 +119,22 @@ For a run that reads built output, give each of these with the result:
 - What you did not verify: a watcher you could not see, a server Playwright reused, a build you were asked not to start.
 
 "Build freshness unknown" is a valid line in a report. Without a build line, the result of such a run is incomplete. The general rule for showing a gate → [definition-of-done.md](definition-of-done.md).
+
+## Reading a pushed PR's CI
+
+Every PR gets a `ci-check` run with the full suites. Once a branch is pushed, read that run instead of rerunning the full suites locally.
+
+- **Green needs a run for the head commit.** `gh pr checks` lists only checks that started, so a run that never started looks like "nothing failing". Confirm a passing `ci-check` run for the PR's head SHA with `gh run list --branch <branch> --workflow ci-check --json headSha,conclusion`. Report "no run" as its own state.
+- **A red aggregate `test` check is often a cancelled duplicate.** Look for a later successful run at the same head before you treat it as a failure.
+- **No Actions run at all** (only DCO, Mend, or Netlify show): push an empty `chore: rerun ci` commit to restart it. PRs squash-merge, so it leaves no trace.
+
+## Changing an npm override
+
+npm keeps existing `package-lock.json` entries, so adding, changing, or removing an `overrides` entry often leaves nested copies at their old versions. Removing one with `--package-lock-only` can leave the lockfile unchanged.
+
+1. Delete the parent package's entry and every `node_modules/<parent>/…` entry under it from `package-lock.json`. Don't delete only the stale nested entry: npm then dedupes to the root copy, which may not satisfy the parent's range.
+2. Run `npm install`. When the chain is pinned to exact versions, run `npm update` on each package in it.
+3. Verify with `npm ls <package>`, and search its output for ` invalid`.
 
 ## scripts/ vs tools/
 
