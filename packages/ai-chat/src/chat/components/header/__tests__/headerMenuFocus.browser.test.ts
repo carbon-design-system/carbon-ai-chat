@@ -55,6 +55,7 @@ for (const framework of HOSTS) {
       framework,
       framework === 'react' ? 'ltr' : 'rtl',
       {
+        strings: { ai_slug_label: 'Show information' },
         header: {
           title: 'Test Chat',
           menuOptions: [
