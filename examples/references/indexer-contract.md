@@ -35,7 +35,7 @@ Match the `# H1` title to the slug family. This groups related examples in the l
 | No shared family | Flat sentence case | `Feedback` |
 | Variant of a slash-family entry | Append variant in parens; keep one slash | `Prompt line / Typeahead (custom list)` |
 
-Capitalize a new family prefix even for a singleton when you expect siblings, such as `Integrations / watsonx.ai`.
+Capitalize a new family prefix even below three siblings when you expect more, such as `Tests / Vitest (happy-dom)`.
 
 ## Templates
 
