@@ -267,7 +267,7 @@ function watchForStall(
 }
 ```
 
-To let users stop a turn that hasn't answered yet, set `showStopButtonImmediately: true`. A host that set `messageTimeoutSecs: 0` already times its own requests, and has nothing to change.
+To let users stop a turn that hasn't answered yet, set `showStopButtonImmediately: true`. It's off by default today. A separate proposal, not yet filed, would turn it on in 2.0.0. A host that set `messageTimeoutSecs: 0` already times its own requests, and has nothing to change.
 
 ### A config that still sets a removed setting loses it without an error
 
@@ -375,7 +375,7 @@ try {
 ## Drawbacks
 
 - **Every host that wants a timeout writes one.** It's about ten lines, and every such host writes them. `AbortSignal.any` needs a 2024 browser or later. An app that supports older browsers races its own promise against a timer instead.
-- **A stuck turn gives the user no way out by default.** With no reply and no `showStopButtonImmediately`, the Stop button never shows. The user's exit is a restart. Whether that setting's default changes is a separate question, outside this record.
+- **Without the Stop button, the user's only way out of a stuck turn is a restart.** With no reply and no `showStopButtonImmediately`, the button never shows. Messages the user sends meanwhile wait behind the stuck turn. A restart drops them, as it does today. This record doesn't change that setting's default. A separate proposal, not yet filed, would turn it on in 2.0.0. Then the button shows for the whole turn unless you set it to `false`.
 - **The tie between a message and a turn is still partly a guess.** A new message with no `request_id` joins whatever turn is in flight. That can be the wrong turn when your app streams unrelated work during a send.
 
 ## Alternatives
@@ -441,6 +441,8 @@ Then `'ready'` would also mean your code has finished. A host that never settles
 - **Should a host be able to start a new background stream while a turn is in flight?** Under this proposal, a new message with no `request_id` that starts during a turn joins it. Updates to old messages are already background streams. One answer is an option on `upsertMessage`, but that brings back a second way to name a turn.
 - **Should the `stopStreaming` event say which streams it ended?** Today it carries nothing, and this record defines it as "the turn and every cancellable background stream". A list of message IDs could be added later in 2.x without breaking anyone.
 - **Should the chat say anything when a turn has waited a long time?** The proposal says nothing, and leaves that to your UI. A quiet notice would bring back a timer under another name.
+- **Should this record allow for a turn that holds several requests, or a request that's sent twice?** It assumes each turn holds one request, sent once. Two later features would change that, and both would be opt-in. The first sends a message into a turn that's in flight. No issue proposes it yet. That turn would hold several requests. The rule that ends a turn waits for your promise to settle. It would then wait for every promise of the turn. The second is regeneration ([#1823](https://github.com/carbon-design-system/carbon-ai-chat/issues/1823), which adds `instance.messaging.regenerate()`). It sends a request again under its original ID. A late write from the first attempt would then carry the `request_id` of the turn in flight. The rule that ties a message to a turn by its `request_id` would need a way to tell the two attempts apart. One answer is to say here that both rules may widen that way. The other is to leave each feature to its own record.
+- **Should a host be able to open a turn without a send?** A backend can keep a reply running across a page reload. When your code attaches to it again, no turn is in flight, so the reply is a background stream. `status` reads `'ready'`, the queue isn't held, and Stop ends it only when an item is `cancellable`. One answer is a call that opens a turn for a reply that's already running. The other is to leave it a background stream.
 
 ## Decision
 
