@@ -30,7 +30,7 @@ Float-layout chat that exposes a custom history panel slot backed by `customLoad
 
 ## Chat history configuration
 
-For information on how to set up chat history view the [chat-history-fullscreen/README.md](../chat-history-fullscreen/README.md) guide.
+For information on how to set up chat history view the [history-fullscreen/README.md](../history-fullscreen/README.md) guide.
 
 ## Run it
 

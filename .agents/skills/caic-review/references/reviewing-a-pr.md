@@ -1,6 +1,6 @@
 # reviewing-a-pr.md: what changes when the target is a pull request
 
-Load this when reviewing a pull request, including your own. For a local diff or branch review, use [caic-review's scope rules](../SKILL.md#scope-the-review-first).
+Load this when reviewing a pull request, including your own. To review your own before you call the task done, follow [self-review.md](self-review.md). For a local diff or branch review, use [caic-review's scope rules](../SKILL.md#scope-the-review-first).
 
 Apply [caic-review](../SKILL.md)'s rubric. Return findings in the conversation unless the user has authorized publication.
 
@@ -24,7 +24,7 @@ For a concrete, safe replacement within the PR diff, **include a real fenced `su
 - **Keep unresolved design questions as questions.** State the missing decision or evidence and its consequence. Do not invent code or a patch to make an uncertain fix look actionable.
 - **Count suggestions in the verdict line.** Count only actual inline suggestion blocks, not prose requests or patch hunks.
 
-**Validate proposed edits locally where practical.** Use an isolated checkout at the reviewed SHA, in a worktree placed per [worktrees.md](../../../../references/worktrees.md); preserve the user's work. Apply the proposed edits together and run relevant checks under [repo-checks.md](repo-checks.md), including build/watch coordination. Report the target revision, edits tested, commands, and results under **Checked**, and the gaps under **Not verified**. Label untested proposals; passing checks for one fix do not validate another.
+**Validate proposed edits locally where practical.** Use an isolated checkout at the reviewed SHA, in a worktree outside the checkout ([why](../../../../references/commands.md#worktrees-outside-the-checkout)); preserve the user's work. Apply the proposed edits together and run relevant checks under [repo-checks.md](repo-checks.md), including build/watch coordination. Report the target revision, edits tested, commands, and results under **Checked**, and the gaps under **Not verified**. Label untested proposals; passing checks for one fix do not validate another.
 
 ## When suggestions cannot carry the whole fix
 
@@ -48,6 +48,8 @@ When publication is authorized, build the whole review as one payload and submit
 
 **Prepare the complete review before any permission request.** Write the payload to `.github/pr-drafts/review-<pr>.json` (git-ignored). A request to review supplies no publication permission. If the user also asks to publish, reuse that authorization and the supplied destination and event; ask again only for the event an Important-only review needs. If publication is not authorized and is needed to finish the task, show the payload and ask then. A feedback-only review ends with findings in the conversation.
 
+**Have the review read cold as part of preparing it**, before any permission request or post. Run the cold review on the summary and the findings, type 14, per [cold-review.md](../../../../references/copy/cold-review.md), with the PR head as the ref. Put each finding under its `path:line`, which is all its reader has besides the words. Act on what comes back before you call the payload final.
+
 ```json
 {
   "commit_id": "<headRefOid from gh pr view>",
@@ -69,7 +71,7 @@ gh api --method POST repos/<owner>/<repo>/pulls/<pr>/reviews --input .github/pr-
 ```
 
 - **`event` follows the findings unless the user named one.** Any Blocker, or a **Rework** verdict, posts as `REQUEST_CHANGES`. With only Important findings, ask the user whether to `APPROVE` with the changes requested or post `REQUEST_CHANGES`, in the same message as any publication request. A review with no findings posts as `APPROVE`. The `### AI Review` heading and the verdict line still open the body, per [Output expectations](../SKILL.md#output-expectations). GitHub rejects `APPROVE` and `REQUEST_CHANGES` on your own PR, so post `COMMENT` there and say why.
-- **`line`** is the line number in the file as of `commit_id`, and it must fall inside the diff. `side: "RIGHT"` is the post-change file; use `"LEFT"` for a removed line. For a range, add `start_line` (and `start_side`). These fields carry the citation, so drop `in file:line` from the severity line, leaving `**Blocker**: <what is wrong>`. Keep the rest of the finding's order: the orientation line still comes first, since a notification shows the body long before the code ([review-comments.md](../../caic-copy-writer/references/review-comments.md)).
+- **`line`** is the line number in the file as of `commit_id`, and it must fall inside the diff. `side: "RIGHT"` is the post-change file; use `"LEFT"` for a removed line. For a range, add `start_line` (and `start_side`). These fields carry the citation, so drop `in file:line` from the severity line, leaving `**Blocker**: <what is wrong>`. Keep the rest of the finding's order: the orientation line still comes first, since a notification shows the body long before the code ([review-comments.md](../../../../references/copy/review-comments.md)).
 - **Before submission, recheck the PR head.** If it moved, refresh the findings, anchors, patch, and affected checks against the new revision.
 - **If GitHub rejects a range**, keep the finding and complete fix in the summary as a patch with the instructions above. Do not drop the edit or substitute prose. After an uncertain submission result, inspect existing reviews before retrying to avoid duplicate feedback.
 
