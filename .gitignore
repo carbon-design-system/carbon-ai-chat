@@ -99,9 +99,8 @@ packages/ai-chat-components/scss
 .agents/*
 !.agents/skills/
 
-# Codex project config is shared; anything else it drops here is machine-local.
-.codex/*
-!.codex/config.toml
+# Codex drops machine-local files here.
+.codex/
 
 .playwright-mcp
 
