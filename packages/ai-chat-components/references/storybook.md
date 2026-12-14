@@ -30,7 +30,7 @@ Each template carries the full section order with every section marked REQUIRED 
 
 **ArgTypes source differs by side**: Lit MDX passes the **tag string** (`<ArgTypes of="cds-aichat-<name>"/>`, reads `custom-elements.json`); React MDX passes the **module ref** (`<ArgTypes of={Stories.Default}/>`, documents the wrapper's camelCase props / `on*` handlers).
 
-Rules: the `## Overview` intro is 1–2 task-led sentences ([storybook-mdx.md](../../../.bob/skills/caic-copy-writer/references/storybook-mdx.md), type 4); the reader sees the render next. Any real prose (extra usage, perf notes) goes **after** the hero Canvas under its own `##`. Multi-element families add a `<Canvas>` per meaningful variant and an `<ArgTypes>` per sub-element. Keep the Lit and React Overviews on the same headings and the same story names — they document one component from two sides.
+Rules: the `## Overview` intro is 1–2 task-led sentences ([storybook-mdx.md](../../../references/copy/storybook-mdx.md), type 4); the reader sees the render next. Any real prose (extra usage, perf notes) goes **after** the hero Canvas under its own `##`. Multi-element families add a `<Canvas>` per meaningful variant and an `<ArgTypes>` per sub-element. Keep the Lit and React Overviews on the same headings and the same story names — they document one component from two sides.
 
 ## Story template (CSF3)
 
@@ -135,7 +135,7 @@ Follow [component-authoring.md](component-authoring.md#manifest-and-react-wrappe
 - Every string is a defaulted text control; structured/long payloads are `control: false` fixtures.
 - Controls have descriptions; add `table.defaultValue` only where Storybook can't infer it from `args`. Events use `action` + `table: { category: "events" }`.
 - `npm run custom-elements` run; `<ArgTypes>` render fully in both Storybooks.
-- Copy follows [tone.md](../../../references/tone.md); renders clean on 6006 and 7007 with no `@storybook/addon-a11y` violations.
+- Copy follows [storybook-mdx.md](../../../references/copy/storybook-mdx.md), with voice from [tone.md](../../../references/tone.md); renders clean on 6006 and 7007 with no `@storybook/addon-a11y` violations.
 
 ## Related guidance
 
