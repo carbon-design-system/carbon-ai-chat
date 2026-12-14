@@ -171,9 +171,14 @@ export default defineConfig({
           'process.env.PACKAGE_VERSION': JSON.stringify(PACKAGE_VERSION),
           'process.env.NODE_ENV': JSON.stringify('test'),
         },
-        // The JSX dev runtime is found only after the first test file loads,
-        // and optimizing it then reloads the page mid-run. Optimize it up front.
-        optimizeDeps: { include: ['react/jsx-dev-runtime'] },
+        // Late discovery reloads browser test iframes during initialization.
+        optimizeDeps: {
+          include: [
+            'react/jsx-dev-runtime',
+            '@carbon/web-components/es/components/ai-label/ai-label.js',
+            '@carbon/web-components/es/components/ai-label/ai-label-action-button.js',
+          ],
+        },
         test: {
           name: 'browser',
           maxWorkers: 0,

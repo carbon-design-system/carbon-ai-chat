@@ -7,15 +7,28 @@
  *  @license
  */
 
-import { createComponent } from '@lit/react';
+import { createComponent, type EventName } from '@lit/react';
 import React from 'react';
-import { CDSAIChatMessageItemShell } from '../components/aichat-message-item-shell/index.js';
+import {
+  CDSAIChatMessageItemShell,
+  type MessageItemShellAnnounceDetail,
+  type MessageItemShellMoveFocusDetail,
+} from '../components/aichat-message-item-shell/index.js';
 
 const MessageItemShell = createComponent({
   tagName: CDSAIChatMessageItemShell.is,
   elementClass: CDSAIChatMessageItemShell,
   react: React,
-  events: {},
+  events: {
+    onMessageItemShellMoveFocus:
+      CDSAIChatMessageItemShell.eventMoveFocus as EventName<
+        CustomEvent<MessageItemShellMoveFocusDetail>
+      >,
+    onMessageItemShellAnnounce:
+      CDSAIChatMessageItemShell.eventAnnounce as EventName<
+        CustomEvent<MessageItemShellAnnounceDetail>
+      >,
+  },
 });
 
 export default MessageItemShell;
