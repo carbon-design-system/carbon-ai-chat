@@ -143,6 +143,20 @@ export default defineConfig({
       },
       {
         extends: true,
+        // Prebundle the deep icon imports before browser cases start. Late
+        // discovery reloads test iframes while they are initializing.
+        optimizeDeps: {
+          include: [
+            '@carbon/icons/es/chevron--left/16.js',
+            '@carbon/icons/es/chevron--right/16.js',
+            '@carbon/icons/es/chevron--down/16.js',
+            '@carbon/icons/es/chevron--up/16.js',
+            '@carbon/icons/es/link/16.js',
+            '@carbon/icons/es/maximize/16.js',
+            '@carbon/icons/es/share/16.js',
+            '@carbon/icons/es/version/16.js',
+          ],
+        },
         // web-test-runner's page set `process.env.NODE_ENV` to
         // "development".
         define: {
