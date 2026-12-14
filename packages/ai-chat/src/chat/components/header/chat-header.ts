@@ -20,6 +20,8 @@ import {
   suppressMenuItemSpaceScroll,
 } from '@carbon/ai-chat-components/es/globals/utils/menu-item-activation.js';
 import '@carbon/web-components/es/components/ai-label/index.js';
+import CDSAILabel from '@carbon/web-components/es/components/ai-label/ai-label.js';
+import '@carbon/web-components/es/components/ai-label/ai-label-action-button.js';
 import '@carbon/web-components/es/components/icon-button/index.js';
 import '@carbon/web-components/es/components/menu/index.js';
 import '@carbon/web-components/es/components/overflow-menu/index.js';
@@ -175,6 +177,7 @@ function renderNavigation(
 
 class HeaderView extends NativeChatView implements HeaderProps {
   static is = `${prefix}-aichat-header-view`;
+  private readonly defaultAiLabelButtonLabel = new CDSAILabel().buttonLabel;
 
   @property({ attribute: false })
   onClose: HeaderProps['onClose'];
@@ -403,8 +406,7 @@ class HeaderView extends NativeChatView implements HeaderProps {
                     slot="decorator"
                     class="cds-aichat--header__slug"
                     size=${AI_LABEL_SIZE.EXTRA_SMALL}
-                    aria-label=${languagePack.ai_slug_label}
-                    role="button"
+                    .buttonLabel=${languagePack.ai_slug_label || this.defaultAiLabelButtonLabel}
                     .alignment=${isRTL ? POPOVER_ALIGNMENT.BOTTOM_LEFT : POPOVER_ALIGNMENT.BOTTOM_RIGHT}>
                     <div
                       slot="body-text"
