@@ -5,7 +5,7 @@ description: Draft a PR description from the selected changes, or submit it when
 
 Workflow for drafting a pull-request description. Do **not** trigger on a plain commit/push request.
 
-**Before drafting any copy**, read [caic-copy-writer](../caic-copy-writer/SKILL.md) and apply its shared skim-reading rule and workflow. This includes local drafts and final artifacts. Reuse it if already loaded.
+**Before drafting any copy**, read the copy rules in [references/copy/](../../../references/copy/README.md) and apply their shared skim-reading rule and workflow. This includes local drafts and final artifacts. Reuse them if already loaded.
 
 ## Output
 
@@ -15,7 +15,7 @@ A `.github/pr-drafts/<scope-slug>.md` file, populated from [.github/PULL_REQUEST
 
 ## Style
 
-This skill owns the template's sections and what belongs in each. **How the words go is [pr-descriptions.md](../caic-copy-writer/references/pr-descriptions.md)** — type 9 — and it governs every section you draft below, down to the reading-level check you run before handing back.
+This skill owns the template's sections and what belongs in each. **How the words go is [pr-descriptions.md](../../../references/copy/pr-descriptions.md)** — type 9 — and it governs every section you draft below, down to the reading-level check you run before handing back.
 
 ## Resolve the scope
 
@@ -58,7 +58,7 @@ Local drafting does not require a branch switch or creation. A supplied historic
      4. **Otherwise**, such as for a refactor or a type-only change, point to the unit tests that cover it, by file and case, or give manual steps.
      - List each manual check you didn't do and a reviewer should, such as a screen-reader pass, one per line.
    - **Measurement** — always measure the PR's actual scope, and report it only by exception.
-     - Run `npm run measure -- --changed <PR base> --source head`; a stacked layer uses its parent branch as the base. If the checkout isn't at the PR head, run it in a [git worktree](../../../references/worktrees.md) at the head. Never measure a working tree that doesn't match the selection. `--source head` can't reproduce a historical range or a commit subset; when no measurement matches the selection, say so in the hand-back, so a skipped run doesn't read as a clean one.
+     - Run `npm run measure -- --changed <PR base> --source head`; a stacked layer uses its parent branch as the base. If the checkout isn't at the PR head, run it in a [git worktree](../../../references/commands.md#worktrees-outside-the-checkout) at the head. Never measure a working tree that doesn't match the selection. `--source head` can't reproduce a historical range or a commit subset; when no measurement matches the selection, say so in the hand-back, so a skipped run doesn't read as a clean one.
      - Mention size only past the [Over 400 row](../../../references/pr-reviewability.md#use-size-to-find-useful-boundaries). Then write one sentence with the counted lines and why the change stays together; don't paste the `== size` block. Quote only the rows the tool labels with a severity. Otherwise say nothing about measurement in the PR.
    - **Leave out**, in every PR, including an ADR PR:
      - commit hashes and base/head lines; hashes go stale on rebase, and GitHub shows the base;
@@ -66,7 +66,7 @@ Local drafting does not require a branch switch or creation. A supplied historic
      - notes on how you did the work;
      - notes for a later layer of the work, which go in the plan.
 
-5. **Hand back or submit.** For a draft request, return its path. Report gates, measurement, and source citations in the hand-back, per [definition-of-done.md](../../../references/definition-of-done.md). If publication is already requested, continue below.
+5. **Have the draft read cold, then hand back or submit.** Run the cold review on the draft, type 9, per [cold-review.md](../../../references/copy/cold-review.md). Wait for its findings and act on them first. For a draft request, return its path. Report gates, measurement, and source citations in the hand-back, per [definition-of-done.md](../../../references/definition-of-done.md). If publication is already requested, continue below.
 
 ## Submitting
 
@@ -80,7 +80,7 @@ Load [submitting.md](references/submitting.md) only when the user requests openi
 
 ## Related guidance
 
-- [pr-descriptions.md](../caic-copy-writer/references/pr-descriptions.md) — how to word the description, and the gate it takes
+- [pr-descriptions.md](../../../references/copy/pr-descriptions.md) — how to word the description, and the gate it takes
 - [tone.md](../../../references/tone.md) — voice and quick rules for developer-facing copy
 - [conventions.md](../../../references/conventions.md) — commits, branches, PR titles
 - [Root AGENTS.md](../../../AGENTS.md) — repo overview and pointer index
