@@ -8,6 +8,7 @@
  */
 
 import { html, fixture, expect } from '@open-wc/testing';
+import type { LitElement } from 'lit';
 import '@carbon/ai-chat-components/es/components/code-snippet/index.js';
 import CDSAIChatCodeSnippet from '@carbon/ai-chat-components/es/components/code-snippet/src/code-snippet.js';
 
@@ -75,7 +76,7 @@ describe('code-snippet', function () {
     expect(() => copyBtn!.click()).to.not.throw();
   });
 
-  it('should disable the copy button while the snippet is disabled', async () => {
+  it('should disable the copy button and hide its tooltip while the snippet is disabled', async () => {
     const el = await fixture<CDSAIChatCodeSnippet>(
       html`<cds-aichat-code-snippet
         code="const x = 1;"
@@ -83,16 +84,23 @@ describe('code-snippet', function () {
     );
     const toolbar = el.shadowRoot!.querySelector('cds-aichat-toolbar');
     await toolbar!.updateComplete;
-    const copyBtn = toolbar!.shadowRoot!.querySelector('cds-copy-button');
-    expect(copyBtn!.hasAttribute('disabled')).to.be.true;
+    expect(toolbar!.shadowRoot!.querySelector('cds-copy-button')).to.be.null;
+    const disabledCopyBtn = toolbar!.shadowRoot!.querySelector(
+      'cds-icon-button[disabled]'
+    ) as LitElement | null;
+    expect(disabledCopyBtn).to.exist;
+    await disabledCopyBtn!.updateComplete;
+    expect(
+      disabledCopyBtn!
+        .shadowRoot!.querySelector('cds-tooltip-content')!
+        .hasAttribute('hidden')
+    ).to.be.true;
 
     el.disabled = false;
     await el.updateComplete;
     await toolbar!.updateComplete;
-    expect(
-      toolbar!
-        .shadowRoot!.querySelector('cds-copy-button')!
-        .hasAttribute('disabled')
-    ).to.be.false;
+    const copyBtn = toolbar!.shadowRoot!.querySelector('cds-copy-button');
+    expect(copyBtn).to.exist;
+    expect(copyBtn!.hasAttribute('disabled')).to.be.false;
   });
 });
