@@ -199,6 +199,11 @@ class EventBus {
     });
   }
 
+  /** Reports whether any handler listens for the event type. */
+  hasListeners(type: BusEventType) {
+    return Boolean(this.handlersByType.get(type)?.length);
+  }
+
   /**
    * This function will wait for all executing async events to finish. If any new events are fired while this
    * function is waiting, it will wait for those as well.
