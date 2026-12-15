@@ -25,7 +25,9 @@ function transformer(file, api, options = {}) {
   const j = api.jscodeshift.withParser(options.parser || parserFor(file.path));
   const renames = selectRenames(options);
   const repo = Boolean(options.repo);
-  const root = j(file.source);
+  // recast expands leading tabs before it parses. A tab width of 1 keeps each
+  // tab one column, so the parser's offsets still match the original text.
+  const root = j(file.source, { tabWidth: 1 });
   const filePath = file.path || '';
   const isOurSource = (source) =>
     typeof source === 'string' &&
@@ -357,7 +359,12 @@ const KEYED = new Set([
 function isReference(idPath) {
   const parent = idPath.parent.node;
   const key = idPath.name;
-  if ((NON_REFERENCE_KEYS[parent.type] || []).includes(key)) {
+  // `lookup[ErrorType]` reads the binding; only `lookup.ErrorType` names a property.
+  const isComputedProperty = key === 'property' && parent.computed;
+  if (
+    !isComputedProperty &&
+    (NON_REFERENCE_KEYS[parent.type] || []).includes(key)
+  ) {
     return false;
   }
   if (KEYED.has(parent.type) && key === 'key' && !parent.computed) {

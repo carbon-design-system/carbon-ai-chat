@@ -104,6 +104,14 @@ describe('type-renames, host scope', () => {
     expectFixture('formatting', '.tsx');
   });
 
+  it('keeps tab indentation, with each edit in place', () => {
+    expectFixture('formatting-tabs', '.tsx');
+  });
+
+  it('renames a computed member and leaves a plain member alone', () => {
+    expectFixture('computed-member', '.ts');
+  });
+
   it('keeps CRLF line endings', () => {
     const crlf = (text) => text.replace(/\n/g, '\r\n');
     const { output } = run(
