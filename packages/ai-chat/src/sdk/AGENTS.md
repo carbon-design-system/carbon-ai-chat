@@ -11,7 +11,7 @@ Everything a chat needs to run without a view: the store, services, messaging, e
 
 These aren't SDK features. They live here because they must outlive a mount, or because conversation code writes them:
 
-- The localized messages the chat adds to the transcript, read from [src/languages/](../languages/). #1889 owns taking those out.
+- The localized notes the chat adds to the transcript, read from [src/languages/](../languages/). The chat adds them only when `ServiceManager.writesNotes` is set, which only the prebuilt chat's boot does; without it, the chat reports the outcome as data or to `onError`. Gate any new note the same way. #1889 owns the prebuilt chat's notes.
 - `UserSessionStorageService`. ADR-0002 gives storage to the entry point, not the conversation.
 - The view ports: `services/viewBindings.ts` and `services/messaging/presentationPort.ts`.
 - `services/slotTracking.ts`, plus `ServiceManager`'s slot and announcer services.

@@ -2440,6 +2440,14 @@ interface MessageRequestHistory {
   error_state?: MessageErrorState;
 
   /**
+   * `true` when the request was canceled before any reply to it came back: by the stop button,
+   * {@link ChatInstanceMessaging.stop}, or a restart while it waited. A stop after a reply came back
+   * leaves it unset; mark a stopped reply with `stream_stopped` instead. A silent request never has it.
+   * Save it with the request, so a reloaded transcript can show what happened.
+   */
+  cancelled?: boolean;
+
+  /**
    * @internal
    * If this message represents a file upload, this is the status of that file. If the upload failed due to an
    * error, the upload will be complete and the error_state value above will be set. The "success" status is a

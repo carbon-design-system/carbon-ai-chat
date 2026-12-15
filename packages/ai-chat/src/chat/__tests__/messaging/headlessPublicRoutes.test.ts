@@ -379,3 +379,60 @@ it.each<'native-slot' | 'native-receive' | 'legacy-receive'>([
   }
   expect(await run(false)).toEqual(await run(true));
 });
+
+it('writes the cancel, silent-send and no-output notes with no view', async () => {
+  const strings = {
+    messages_requestCancelled: 'Viewless request cancelled',
+    errors_singleMessage: 'Viewless single error',
+  };
+  const held = resolvablePromise<void>();
+  const entered = resolvablePromise<void>();
+  const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+  const { instance, serviceManager } = await viewlessChat({
+    ...createBaseConfig(),
+    strings,
+    messaging: {
+      skipWelcome: true,
+      messageTimeoutSecs: 0,
+      customSendMessage: async (request) => {
+        if (request.history?.silent) {
+          throw new Error('Viewless silent failure');
+        }
+        entered.doResolve();
+        await held;
+      },
+    },
+  });
+  try {
+    expect(serviceManager.view?.current).toBeFalsy();
+    const cancelled = instance.messaging.send('Cancel me');
+    await entered;
+    await instance.messaging.stop();
+    await cancelled;
+    await expect(
+      instance.messaging.send('Silent', { silent: true })
+    ).rejects.toThrow();
+    await instance.messaging.addMessage({
+      id: 'no-output',
+    } as MessageResponse);
+
+    const notes = instance.state
+      .get()
+      .messages.filter((message) => 'output' in message)
+      .map((message) => (message as MessageResponse).output.generic[0])
+      .map((item) =>
+        'title' in item
+          ? { [item.response_type]: item.title }
+          : { [item.response_type]: (item as TextItem).text }
+      );
+    expect(notes).toEqual([
+      { system: strings.messages_requestCancelled },
+      { inline_error: strings.errors_singleMessage },
+      { inline_error: strings.errors_singleMessage },
+    ]);
+  } finally {
+    held.doResolve();
+    logged.mockRestore();
+    void serviceManager.shutdown();
+  }
+});

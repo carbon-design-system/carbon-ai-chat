@@ -19,6 +19,7 @@ import { act, waitFor } from '@testing-library/react';
 import {
   BusEventType,
   CancellationReason,
+  MessageRequest,
   MessageResponse,
   MessageResponseTypes,
   MessageState,
@@ -672,6 +673,46 @@ describe('the stop button', () => {
         STOP_STRINGS.messages_requestCancelled
       )
     );
+  });
+
+  // @covers config.messaging.showStopButtonImmediately state.messages
+  it('marks the request cancelled when a stop comes before any reply', async () => {
+    const chat = await openChat({
+      strings: STOP_STRINGS,
+      messaging: { showStopButtonImmediately: true },
+    });
+    const started = await startSend(chat.sender, 'hello');
+    await waitFor(() => expect(stopButtonCount()).toBe(1));
+    await click(stopButton());
+    await expect(started.done).resolves.toBeUndefined();
+    const [request] = chat.instance.getState().messages as MessageRequest[];
+    expect(request.id).toBe(started.sent.request.id);
+    expect(request.history.cancelled).toBe(true);
+  });
+
+  // @covers config.messaging.showStopButtonImmediately instance.restartConversation
+  it('adds no cancel note after a restart that a listener starts on the cancelled flag', async () => {
+    const chat = await openChat({
+      strings: STOP_STRINGS,
+      messaging: { showStopButtonImmediately: true },
+    });
+    const started = await startSend(chat.sender, 'hello');
+    await waitFor(() => expect(stopButtonCount()).toBe(1));
+    let restarting: Promise<void> | undefined;
+    chat.instance.on({
+      type: BusEventType.STATE_CHANGE,
+      handler: () => {
+        const [request] = chat.instance.getState().messages as MessageRequest[];
+        if (!restarting && request?.history?.cancelled) {
+          restarting = chat.instance.messaging.restartConversation();
+        }
+      },
+    });
+    await click(stopButton());
+    await expect(started.done).resolves.toBeUndefined();
+    await act(() => restarting);
+    expect(restarting).toBeDefined();
+    expect(chat.instance.getState().messages).toEqual([]);
   });
 
   // @covers config.input.showStopStreamingButton

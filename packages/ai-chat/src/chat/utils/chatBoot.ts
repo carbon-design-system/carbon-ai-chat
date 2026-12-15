@@ -151,6 +151,7 @@ export async function bootPrebuiltChat(options: {
   const handle = await createChatSDK(undefined, {
     appConfig: { public: publicConfig },
     sessionStorage: true,
+    writesNotes: true,
     loadHistory: false,
     onServicesCreated: (serviceManager) => {
       chat = serviceManager;

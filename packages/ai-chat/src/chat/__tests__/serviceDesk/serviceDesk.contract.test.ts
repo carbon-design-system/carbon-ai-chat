@@ -760,6 +760,24 @@ describeShared('desk errors', (makeDriver) => {
     ]);
   });
 
+  // @covers config.onError state.status
+  it('keeps the error state clear when an agent connect fails', async () => {
+    const desk = fakeDesk();
+    const onError = vi.fn();
+    const chat = await deskDriver(makeDriver, desk, { onError });
+    await connect(chat, desk);
+    await act(() =>
+      desk.callback().setErrorStatus({ type: ErrorType.CONNECTING })
+    );
+    expect(lastItems(chat)).toEqual([
+      expect.objectContaining({
+        response_type: MessageResponseTypes.INLINE_ERROR,
+      }),
+    ]);
+    expect(chat.status()).not.toBe('error');
+    expect(onError).not.toHaveBeenCalled();
+  });
+
   it('shows the connecting-error string when the desk gives no message', async () => {
     const desk = fakeDesk();
     const chat = await deskDriver(makeDriver, desk, {

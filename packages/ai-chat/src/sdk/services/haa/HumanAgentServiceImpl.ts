@@ -1135,8 +1135,31 @@ class HumanAgentServiceImpl implements HumanAgentService {
       this.serviceManager
     );
 
+    this.reportConnectFailure({ reason: 'joinTimeout' });
+
     // End the chat.
     this.endChat(false);
+  }
+
+  /**
+   * In a chat with no interface, which shows no connecting error, sets the error state for a start that failed or
+   * that no agent joined in time. It comes before the end-chat event, so a cancel, which sets none, reads differently.
+   */
+  reportConnectFailure(otherData: {
+    reason: 'connectFailed' | 'joinTimeout';
+    errorInfo?: ServiceDeskErrorInfo;
+  }) {
+    if (this.serviceManager.writesNotes) {
+      return;
+    }
+    this.serviceManager.actions.conversationErrorOccurred({
+      errorType: OnErrorType.INTEGRATION_ERROR,
+      message:
+        otherData.reason === 'joinTimeout'
+          ? 'No human agent joined in time.'
+          : 'The chat could not connect to a human agent.',
+      otherData,
+    });
   }
 
   private startSendTimer(callback: () => void, delay: number) {
@@ -1790,6 +1813,10 @@ class ServiceDeskCallbackImpl<
         this.serviceManager.store.dispatch(setIsConnecting(false, null));
         this.service.chatStarted = false;
         this.service.cancelHumanAgentJoinedTimer();
+        this.service.reportConnectFailure({
+          reason: 'connectFailed',
+          errorInfo,
+        });
         await this.service.fireEndChat(false, isConnecting);
         break;
       }

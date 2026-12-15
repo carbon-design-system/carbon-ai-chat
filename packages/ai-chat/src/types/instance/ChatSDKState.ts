@@ -105,10 +105,11 @@ export interface MessageItem {
    *
    * - `request`: what the user sent.
    * - `response`: an item of an assistant's or a human agent's response.
-   * - `system`: a note, such as "Request cancelled" or a human agent joining or leaving. A response
-   *   counts as a note when each of its items is a `system` or `inline_error` item, or a human agent
-   *   status message. That includes a response you add yourself, so one made only of those items is a
-   *   `system` entry too.
+   * - `system`: a note, such as "Request cancelled" or a human agent joining or leaving. Only the
+   *   prebuilt chat adds these notes. A chat with no interface reports the same outcomes as data, such
+   *   as a request's `cancelled` flag or {@link ChatState.error}. A response counts as a note when each
+   *   of its items is a `system` or `inline_error` item, or a human agent status message. That includes
+   *   a response you add yourself, so one made only of those items is a `system` entry too.
    */
   readonly kind: 'request' | 'response' | 'system';
 
@@ -246,7 +247,10 @@ export interface ChatState {
   /**
    * The failure behind a `status` of `error`, or `null` when there is none. It's set and cleared
    * together with `status`. A send that fails or times out, a failed history load, a streamed
-   * response the chat can't process, or {@link ChatInstanceMessaging.failTurn} sets it. The next
+   * response the chat can't process, or {@link ChatInstanceMessaging.failTurn} sets it. In a chat
+   * with no interface, a conversation with a human agent that fails to connect, or that no agent
+   * joins in time, sets it too; see {@link OnErrorType.INTEGRATION_ERROR}. A later successful
+   * connection doesn't clear that error. The next
    * send, a restart, a history load, or {@link ChatInstanceMessaging.clearError} clears it, and
    * so does a human agent's send that the service desk confirms late.
    *

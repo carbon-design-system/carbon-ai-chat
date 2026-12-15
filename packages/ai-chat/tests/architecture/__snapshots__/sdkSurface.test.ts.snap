@@ -540,6 +540,7 @@ interface MessageRequest (src/types/messaging/Messages.ts)
   ui_state_internal?: MessageUIStateInternal
 
 interface MessageRequestHistory (src/types/messaging/Messages.ts)
+  cancelled?: boolean
   error_state?: MessageErrorState
   file_upload_status?: import("@carbon/ai-chat-components/es/components/aichat-prompt-line/file-upload-types.js").FileStatusValue
   is_choice_request?: boolean
