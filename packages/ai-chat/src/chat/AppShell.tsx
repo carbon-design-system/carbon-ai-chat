@@ -1041,61 +1041,13 @@ function AppShell({
     error: inputError,
     uploadErrors: inputUploadErrors,
   };
-  const inputProps = useMemo(
-    () => ({
-      restoreDraft: inputSnapshot.restoreDraft,
-      disableInput: inputSnapshot.disableInput,
-      disableSend: inputSnapshot.disableSend,
-      isInputVisible: inputSnapshot.isInputVisible,
-      onSendInput: inputSnapshot.onSendInput,
-      onStopStreaming: inputSnapshot.onStopStreaming,
-      onUserTyping: inputSnapshot.onUserTyping,
-      showUploadButton: inputSnapshot.showUploadButton,
-      disableUploadButton: inputSnapshot.disableUploadButton,
-      allowedFileUploadTypes: inputSnapshot.allowedFileUploadTypes,
-      allowMultipleFileUploads: inputSnapshot.allowMultipleFileUploads,
-      maxFileSizeBytes: inputSnapshot.maxFileSizeBytes,
-      maxFiles: inputSnapshot.maxFiles,
-      pendingUploads: inputSnapshot.pendingUploads,
-      onFilesSelectedForUpload: inputSnapshot.onFilesSelectedForUpload,
-      onRemoveFile: inputSnapshot.onRemoveFile,
-      placeholder: inputSnapshot.placeholder,
-      isStopStreamingButtonVisible: inputSnapshot.isStopStreamingButtonVisible,
-      isStopStreamingButtonDisabled:
-        inputSnapshot.isStopStreamingButtonDisabled,
-      maxInputChars: inputSnapshot.maxInputChars,
-      trackInputState: inputSnapshot.trackInputState,
-      rounded: inputSnapshot.rounded,
-      error: inputSnapshot.error,
-      uploadErrors: inputSnapshot.uploadErrors,
-    }),
-    [
-      inputSnapshot.restoreDraft,
-      inputSnapshot.disableInput,
-      inputSnapshot.disableSend,
-      inputSnapshot.isInputVisible,
-      inputSnapshot.onSendInput,
-      inputSnapshot.onStopStreaming,
-      inputSnapshot.onUserTyping,
-      inputSnapshot.showUploadButton,
-      inputSnapshot.disableUploadButton,
-      inputSnapshot.allowedFileUploadTypes,
-      inputSnapshot.allowMultipleFileUploads,
-      inputSnapshot.maxFileSizeBytes,
-      inputSnapshot.maxFiles,
-      inputSnapshot.pendingUploads,
-      inputSnapshot.onFilesSelectedForUpload,
-      inputSnapshot.onRemoveFile,
-      inputSnapshot.placeholder,
-      inputSnapshot.isStopStreamingButtonVisible,
-      inputSnapshot.isStopStreamingButtonDisabled,
-      inputSnapshot.maxInputChars,
-      inputSnapshot.trackInputState,
-      inputSnapshot.rounded,
-      inputSnapshot.error,
-      inputSnapshot.uploadErrors,
-    ]
-  );
+  // Keep the previous object while every field is unchanged, so the input
+  // element only sees a new `inputProps` when one of its props changes.
+  const inputPropsRef = useRef(inputSnapshot);
+  if (!shallowEqual(inputPropsRef.current, inputSnapshot)) {
+    inputPropsRef.current = inputSnapshot;
+  }
+  const inputProps = inputPropsRef.current;
 
   const bindings = useMemo<ShellLayoutBindings>(
     () => ({
