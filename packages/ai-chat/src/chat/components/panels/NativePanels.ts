@@ -76,6 +76,7 @@ type PanelLanguage = Pick<
   | 'aria_catastrophicErrorPanel'
   | 'aria_customPanel'
   | 'aria_disclaimerPanel'
+  | 'aria_historyRegion'
   | 'aria_hydrationPanel'
   | 'aria_iframePanel'
   | 'aria_responsePanel'
@@ -149,6 +150,7 @@ class NativePanels extends NativeChatView {
           state.languagePack.aria_catastrophicErrorPanel,
         aria_customPanel: state.languagePack.aria_customPanel,
         aria_disclaimerPanel: state.languagePack.aria_disclaimerPanel,
+        aria_historyRegion: state.languagePack.aria_historyRegion,
         aria_hydrationPanel: state.languagePack.aria_hydrationPanel,
         aria_iframePanel: state.languagePack.aria_iframePanel,
         aria_responsePanel: state.languagePack.aria_responsePanel,
@@ -664,6 +666,7 @@ class NativePanels extends NativeChatView {
               render: () =>
                 this.renderFrame({
                   name: 'history',
+                  label: this.language.aria_historyRegion,
                   open: this.inputs.historyPanelState.isOpen,
                   fullWidth: true,
                   bodyNoPadding: true,
