@@ -41,6 +41,8 @@ import {
   getByTestId,
   inputField,
   instanceSender,
+  isDisabled,
+  isHidden,
   mainPanelText,
   pause,
   pickFiles,
@@ -633,5 +635,55 @@ describe('upload updates', () => {
     await waitFor(() => expect(second).toHaveBeenCalledTimes(1));
     expect(second.mock.calls[0][0]).toBe(file);
     expect(first).not.toHaveBeenCalled();
+  });
+});
+
+// @covers config.promptLine.isOn config.isReadonly
+describe('prompt-line visibility and read-only updates', () => {
+  contractSetup();
+
+  /** Whether the built-in input field is on the page and not hidden. */
+  const inputShown = () => {
+    const field = byTestId(PageObjectID.INPUT);
+    return field !== null && !isHidden(field);
+  };
+
+  it('hides the input when isOn turns off, and shows it again, keeping the draft in state, when it turns on', async () => {
+    const chat = await contractChat(openProps());
+    await typeDraft(chat.instance, 'my draft');
+    expect(inputShown()).toBe(true);
+    await chat.rerender(openProps({ promptLine: { isOn: false } }));
+    await waitFor(() => expect(inputShown()).toBe(false));
+    await chat.rerender(openProps({ promptLine: { isOn: true } }));
+    await waitFor(() => expect(inputShown()).toBe(true));
+    expect(chat.instance.state.get().input.rawValue).toBe('my draft');
+  });
+
+  it('freezes the input and messaging.send when isReadonly turns on, and frees them when it turns off', async () => {
+    const backend = fakeBackend({ autoResolve: true });
+    const props = (extra: Props = {}) =>
+      openProps({
+        ...extra,
+        messaging: { customSendMessage: backend.customSendMessage },
+      });
+    const sendButton = () => getByTestId(PageObjectID.INPUT_SEND);
+    const chat = await contractChat(props());
+    await typeDraft(chat.instance, 'my draft');
+    await waitFor(() => expect(isDisabled(sendButton())).toBe(false));
+
+    await chat.rerender(props({ isReadonly: true }));
+    await waitFor(() => expect(inputField().disabled).toBe(true));
+    expect(isDisabled(sendButton())).toBe(true);
+    await expect(chat.instance.messaging.send('while frozen')).rejects.toThrow(
+      'read only'
+    );
+
+    await chat.rerender(props({ isReadonly: false }));
+    await waitFor(() => expect(inputField().disabled).toBe(false));
+    expect(isDisabled(sendButton())).toBe(false);
+    await act(async () => {
+      await chat.instance.messaging.send('after thawing');
+    });
+    expect(backend.texts()).toEqual(['after thawing']);
   });
 });
