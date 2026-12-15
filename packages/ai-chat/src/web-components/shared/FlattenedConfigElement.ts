@@ -109,7 +109,6 @@ interface FlattenedConfigElement extends Partial<PublicConfig> {}
  * @attr hide-avatar
  * @attr history
  * @attr homescreen
- * @attr inject-carbon-theme
  * @attr input
  * @attr is-readonly
  * @attr keyboardshortcuts

@@ -231,19 +231,6 @@ describe('the prebuilt chat stylesheet', () => {
     expect(css).not.toMatch(/\.cds--btn\b/);
   });
 
-  it('keeps the Carbon theme classes, with the button tokens', () => {
-    const themes = new Map<string, string>();
-    postcss.parse(css).walkRules((rule) => {
-      const match = /^:host \.cds--(white|g10|g90|g100)$/.exec(rule.selector);
-      if (match) {
-        themes.set(match[1], (themes.get(match[1]) ?? '') + rule.toString());
-      }
-    });
-    for (const theme of ['white', 'g10', 'g90', 'g100']) {
-      expect(themes.get(theme)).toContain('--cds-button-primary:');
-    }
-  });
-
   it(`stays within ${SIZE_BUDGET} bytes`, () => {
     expect(Buffer.byteLength(css)).toBeLessThanOrEqual(SIZE_BUDGET);
   });

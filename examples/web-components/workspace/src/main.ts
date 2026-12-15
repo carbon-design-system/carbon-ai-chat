@@ -58,10 +58,6 @@ const config: PublicConfig = {
   layout: {
     // Drop the chat frame chrome so the workspace panel can occupy the full viewport alongside the messages.
     showFrame: false,
-    customProperties: {
-      // Cap message width while still letting the workspace breathe at wide viewports.
-      'messages-max-width': `max(60vw, 672px)`,
-    },
   },
   // Open immediately so the workspace demo is visible without an extra click.
   openChatByDefault: true,
@@ -73,6 +69,8 @@ export class Demo extends LitElement {
     .chat-custom-element {
       height: 100vh;
       width: 100vw;
+      /* Widen the message column on large viewports, keeping the default as a minimum. */
+      --cds-aichat-messages-max-width: max(60vw, 672px);
     }
   `;
 

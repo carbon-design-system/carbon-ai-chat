@@ -67,13 +67,7 @@ import styles from './aichat-prompt-line-shell.scss?lit';
  * }
  * ```
  *
- * Or via `layout.customProperties`:
- *
- * ```ts
- * layout: { customProperties: { "prompt-border": "1px solid var(--cds-border-subtle-01)" } }
- * ```
- *
- * The focus outline and error outline are not affected by either hook.
+ * The focus outline and error outline are not affected by it.
  *
  * @element cds-aichat-prompt-line-shell
  * @slot editor - Prompt editor content.

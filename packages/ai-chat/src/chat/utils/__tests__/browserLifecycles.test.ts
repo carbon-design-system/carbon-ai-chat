@@ -61,23 +61,14 @@ describe('browser lifecycle cores', () => {
     const applicationStylesheet = Object.assign(new CSSStyleSheet(), {
       replaceSync: vi.fn(),
     });
-    const cssVariableOverrideStylesheet = Object.assign(new CSSStyleSheet(), {
-      replaceSync: vi.fn(),
-    });
     root.adoptedStyleSheets = [unrelated];
     const options: StyleInjectionOptions = {
       container,
       appStyles: 'div {}',
-      cssVariableOverrideString: '',
       applicationStylesheet,
-      cssVariableOverrideStylesheet,
     };
     injectStyles(options);
     injectStyles(options);
-    expect(root.adoptedStyleSheets).toEqual([
-      unrelated,
-      applicationStylesheet,
-      cssVariableOverrideStylesheet,
-    ]);
+    expect(root.adoptedStyleSheets).toEqual([unrelated, applicationStylesheet]);
   });
 });

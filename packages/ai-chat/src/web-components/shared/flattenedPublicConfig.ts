@@ -86,10 +86,6 @@ export const FLATTENED_PUBLIC_CONFIG_FIELDS = [
     options: { type: Boolean, attribute: 'expose-service-manager-for-testing' },
   },
   {
-    name: 'injectCarbonTheme',
-    options: { type: String, attribute: 'inject-carbon-theme' },
-  },
-  {
     name: 'aiEnabled',
     options: { attribute: 'ai-enabled', converter: aiEnabledConverter },
     resolveManually: true,

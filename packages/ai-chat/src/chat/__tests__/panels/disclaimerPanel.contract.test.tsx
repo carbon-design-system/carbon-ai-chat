@@ -8,11 +8,7 @@
  */
 
 import { act, waitFor } from '@testing-library/react';
-import {
-  CarbonTheme,
-  PageObjectId,
-  type ChatContainerProps,
-} from '../../../aiChatEntry';
+import { PageObjectId, type ChatContainerProps } from '../../../aiChatEntry';
 import {
   allByRole,
   byRole,
@@ -32,18 +28,17 @@ const NOTE_NAME = 'Owned terms note';
 /**
  * Short enough that the panel body never scrolls, so the chat counts it as
  * read without a scroll. The same object goes to every render, so a rerender
- * changes only the strings and the theme.
+ * changes only the strings.
  */
 const DISCLAIMER = {
   isOn: true,
   disclaimerHTML: `<p>Owned short terms</p><input type="text" aria-label="${NOTE_NAME}">`,
 };
 
-/** The host props for one render, with its Accept wording and theme. */
+/** The host props for one render, with its Accept wording. */
 function disclaimerProps(
   accept: string,
-  label: string,
-  injectCarbonTheme?: CarbonTheme
+  label: string
 ): Partial<ChatContainerProps> {
   return {
     openChatByDefault: true,
@@ -54,7 +49,6 @@ function disclaimerProps(
       disclaimer_accept: accept,
       disclaimer_acceptance_label: label,
     },
-    ...(injectCarbonTheme ? { injectCarbonTheme } : {}),
   };
 }
 
@@ -76,7 +70,7 @@ const HOSTS: [string, MountHost][] = [
 describe.each(HOSTS)('public disclaimer panel through %s', (_name, mount) => {
   contractSetup();
 
-  it('keeps Accept enabled and the typed terms through a strings and theme update, then closes on Accept', async () => {
+  it('keeps Accept enabled and the typed terms through a strings update, then closes on Accept', async () => {
     const chat = await mount(
       disclaimerProps('Owned accept', 'Owned acceptance')
     );
@@ -92,11 +86,7 @@ describe.each(HOSTS)('public disclaimer panel through %s', (_name, mount) => {
       });
 
       await chat.rerender(
-        disclaimerProps(
-          'Renamed accept',
-          'Renamed acceptance',
-          CarbonTheme.G100
-        )
+        disclaimerProps('Renamed accept', 'Renamed acceptance')
       );
       await waitFor(() =>
         expect(byRole('button', 'Renamed acceptance')).not.toBeNull()

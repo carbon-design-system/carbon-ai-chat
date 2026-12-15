@@ -78,8 +78,9 @@ for (const framework of ['react', 'web-component'] as const) {
       await prepareDemoPage(page, {
         setChatConfig: true,
         settings: { framework },
+        pageTheme: appearance.theme,
       });
-      await page.evaluate(async ({ theme, direction }) => {
+      await page.evaluate(async ({ direction }) => {
         const increment = () => {
           const data = document.documentElement.dataset;
           data.menuActions = String(Number(data.menuActions || 0) + 1);
@@ -96,7 +97,6 @@ for (const framework of ['react', 'web-component'] as const) {
           },
           homescreen: { isOn: false },
           history: { isOn: true },
-          injectCarbonTheme: theme,
           launcher: { isOn: false },
           openChatByDefault: true,
         });

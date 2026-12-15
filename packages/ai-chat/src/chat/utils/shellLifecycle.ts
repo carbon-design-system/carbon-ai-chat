@@ -108,7 +108,7 @@ import {
   isBrowser,
 } from '../../sdk/utils/browserUtils';
 
-import { convertCSSVariablesToString, getThemeClassNames } from './styleUtils';
+import { getThemeClassNames } from './styleUtils';
 
 import {
   WriteableElementName,
@@ -138,8 +138,6 @@ import { joinPersistedState } from '../state';
 import { writeableElementsOf } from './writeableElements';
 
 const applicationStylesheet =
-  typeof CSSStyleSheet !== 'undefined' ? new CSSStyleSheet() : null;
-const cssVariableOverrideStylesheet =
   typeof CSSStyleSheet !== 'undefined' ? new CSSStyleSheet() : null;
 const SCROLLBAR_WIDTH_ATTR = 'data-cds-aichat-widget-id';
 let scrollbarWidthCounter = 0;
@@ -208,7 +206,6 @@ export function selectShellState(state: AppState) {
     theme: state.view.derivedConfig.themeWithDefaults,
     layout: state.view.derivedConfig.layout,
     launcher: state.view.derivedConfig.launcher,
-    cssVariableOverrides: state.view.derivedConfig.cssVariableOverrides,
     header: state.view.derivedConfig.header,
     messageFocusToggleShortcut:
       state.view.derivedConfig.keyboardShortcuts.messageFocusToggle,
@@ -1095,22 +1092,14 @@ export class ShellLifecycle {
       this.mobileEnabled = enabled;
       this.releaseMobile = connectMobileViewportLayout(enabled, container, 4);
     }
-    const styleInputs = [
-      container,
-      this.options.hostElement,
-      state.view.derivedConfig.cssVariableOverrides,
-    ];
+    const styleInputs = [container, this.options.hostElement];
     if (!this.styleInputs || !shallowEqual(this.styleInputs, styleInputs)) {
       this.styleInputs = styleInputs;
       injectStyles({
         container,
         hostElement: this.options.hostElement,
-        cssVariableOverrideString: convertCSSVariablesToString(
-          state.view.derivedConfig.cssVariableOverrides
-        ),
         appStyles: styles,
         applicationStylesheet,
-        cssVariableOverrideStylesheet,
       });
     }
     const active = state.view.persistedToBrowserStorage.viewState.mainWindow;

@@ -68,7 +68,6 @@ export {
   type WriteableElements,
 } from './types/instance/WriteableElements';
 export type { AutoScrollOptions } from './types/utilities/HasDoAutoScroll';
-export { LayoutCustomProperties } from './types/config/LayoutCustomProperties';
 
 export { CornersType } from './types/config/CornersType';
 export type {
@@ -153,7 +152,6 @@ export type { FailTurnOptions } from './types/config/ChatSDKInstanceMessaging';
 
 export type { PublicConfig } from './types/config/PublicConfig';
 export type { ErrorData } from './types/config/ChatSDKErrorData';
-export { CarbonTheme } from './types/config/CarbonTheme';
 export type { DisclaimerPublicConfig } from './types/config/DisclaimerConfig';
 export {
   type CustomMenuOption,
