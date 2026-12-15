@@ -299,7 +299,8 @@ if (happyDOM) {
 // name and a descendant writes back, as the chat's layer tokens do, reads as a
 // cycle and overflows the stack. A browser resolves each element's value from
 // its parent's computed value. Treat a name already being resolved as unset,
-// so its fallback applies.
+// so its fallback applies. A host's token then reads as that fallback here,
+// so only the browser tests can prove a token passes through.
 if (happyDOM) {
   const { default: CSSVariableFormatter } =
     await import('happy-dom/lib/css/declaration/property-manager/utilities/CSSVariableFormatter.js');

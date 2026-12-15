@@ -71,7 +71,7 @@ let carbonStyles: HTMLStyleElement | undefined;
  */
 async function mount(
   initial: Partial<ChatContainerProps>,
-  ready: string | null = PageObjectId.MAIN_PANEL
+  ready: string = PageObjectId.MAIN_PANEL
 ): Promise<Host> {
   let instance: ChatInstance;
   const before = vi.fn((chat: ChatInstance) => {
@@ -90,9 +90,7 @@ async function mount(
   wrapper = document.body.appendChild(document.createElement('div'));
   const view = render(tree(), { container: wrapper });
   await untilCalled(after);
-  if (ready) {
-    await expect.element(page.getByTestId(ready)).toBeVisible();
-  }
+  await expect.element(page.getByTestId(ready)).toBeVisible();
   return {
     instance,
     before,
@@ -251,6 +249,7 @@ function inputBorder(): string {
 }
 
 const DISCLAIMER: Partial<ChatContainerProps> = {
+  openChatByDefault: true,
   disclaimer: { isOn: true, disclaimerHTML: '<p>Read these terms.</p>' },
 };
 
@@ -406,7 +405,7 @@ describe('host layout and theme', () => {
 
 describe('light and dark', () => {
   it('disclaimer art follows the color scheme', async () => {
-    const host = await mount(DISCLAIMER, null);
+    const host = await mount(DISCLAIMER, PageObjectId.DISCLAIMER_PANEL);
     const label = () => allByRole('img', enLanguagePack.disclaimer_icon_label);
     await expect.poll(disclaimerArt).toBe('light');
     expect(label()).toHaveLength(1);
@@ -454,9 +453,22 @@ describe('light and dark', () => {
     await expect.poll(errorArt).toBe('light');
   });
 
+  it('the dark scrollbar follows the color scheme', async () => {
+    const host = await mount({ openChatByDefault: true });
+    const scrollbar = () =>
+      getComputedStyle(deep('cds-aichat-shell')).scrollbarColor;
+    await expect.poll(scrollbar).toBe('auto');
+
+    host.wrapper.style.setProperty('--cds-color-scheme', 'dark');
+    await expect.poll(scrollbar).not.toBe('auto');
+
+    host.wrapper.style.removeProperty('--cds-color-scheme');
+    await expect.poll(scrollbar).toBe('auto');
+  });
+
   it('a floating chat inherits from where its element sits', async () => {
     await loadCarbonStyles();
-    const host = await mount(DISCLAIMER, null);
+    const host = await mount(DISCLAIMER, PageObjectId.DISCLAIMER_PANEL);
     host.wrapper.className = 'cds--g90';
     await expect.poll(disclaimerArt).toBe('dark');
     const shell = deep('cds-aichat-shell');
