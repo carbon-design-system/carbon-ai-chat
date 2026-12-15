@@ -360,11 +360,13 @@ if (signal.reason === CancellationReason.TIMEOUT) showRetry();
 // `firstReplyLimit`, above, aborts with a TimeoutError.
 const limit = firstReplyLimit(signal, 150_000);
 try {
-  await fetch('/api/chat', {
+  const response = await fetch('/api/chat', {
     method: 'POST',
     body: JSON.stringify(request),
     signal: limit.signal,
   });
+  limit.replyStarted(); // the reply has started, so the limit stops here
+  // Read and stream response.body.
 } catch (error) {
   if (error instanceof DOMException && error.name === 'TimeoutError')
     showRetry();
