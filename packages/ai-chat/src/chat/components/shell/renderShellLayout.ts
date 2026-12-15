@@ -264,7 +264,7 @@ export function renderShellLayout(
           ${failed ? nothing : renderNormalRegions(layout, refs, messages)}
         </cds-aichat-shell>
       </cds-layer>
-      ${!failed && layout.showLauncher ? html`<cds-aichat-launcher-view></cds-aichat-launcher-view>` : nothing}
+      ${layout.showLauncher ? html`<cds-aichat-launcher-view></cds-aichat-launcher-view>` : nothing}
     </div>
   `;
 }
