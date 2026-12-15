@@ -40,6 +40,10 @@ export default {
       control: 'text',
       description: 'Accessibility label for negative button',
     },
+    groupLabel: {
+      control: 'text',
+      description: 'Accessible name for the group that holds both buttons',
+    },
     // Panel-related properties - hidden by default, shown only in WithDetailsPanel story
     hasPositiveDetails: {
       control: 'boolean',
@@ -84,6 +88,7 @@ const renderButtons = (args, options) => {
         isNegativeOpen={args.isNegativeOpen}
         positiveLabel={args.positiveLabel}
         negativeLabel={args.negativeLabel}
+        groupLabel={args.groupLabel}
         onClick={(event) => {
           const { isPositive } = event.detail;
           clickHandler?.(isPositive);
@@ -285,6 +290,7 @@ export const Default = {
     isNegativeDisabled: false,
     positiveLabel: 'I like this response',
     negativeLabel: 'I dislike this response',
+    groupLabel: 'Response feedback',
   },
   render: (args) =>
     renderButtons(args, {

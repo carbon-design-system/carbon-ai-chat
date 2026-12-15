@@ -25,6 +25,7 @@ import { isDirectionRTL } from '../../../globals/utils/rtl-utils.js';
 
 const DEFAULT_POSITIVE_LABEL = 'Good response';
 const DEFAULT_NEGATIVE_LABEL = 'Bad response';
+const DEFAULT_GROUP_LABEL = 'Response feedback';
 
 /**
  * Feedback buttons component
@@ -99,6 +100,14 @@ class CDSAIChatFeedbackButtons extends LitElement {
    */
   @property({ type: String, attribute: 'negative-label', reflect: true })
   negativeLabel?: string;
+
+  /**
+   * The accessible name of the group that holds both buttons. Screen readers
+   * read it when focus lands on the group, such as after feedback is submitted.
+   * Defaults to "Response feedback".
+   */
+  @property({ type: String, attribute: 'group-label', reflect: true })
+  groupLabel?: string;
 
   /**
    * The unique ID of the panel that is used for showing details.
@@ -216,7 +225,11 @@ class CDSAIChatFeedbackButtons extends LitElement {
     const tooltipAlign = this.isRTL ? 'top-end' : 'top-start';
 
     // tabindex="-1" lets focusButton() land on the group when a thumb is disabled.
-    return html`<div class="${prefix}--feedback-buttons" tabindex="-1">
+    return html`<div
+      class="${prefix}--feedback-buttons"
+      role="group"
+      aria-label=${this.groupLabel || DEFAULT_GROUP_LABEL}
+      tabindex="-1">
       <cds-icon-button
         class="${prefix}--feedback-buttons-positive"
         size="sm"

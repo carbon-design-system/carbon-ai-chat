@@ -184,4 +184,20 @@ describe('feedback buttons', function () {
       el.shadowRoot!.querySelector('.cds-aichat--feedback-buttons')
     );
   });
+
+  it('names the group that takes focus, with a default and a group-label', async () => {
+    const el = await fixture<FeedbackButtons>(
+      html`<cds-aichat-feedback-buttons></cds-aichat-feedback-buttons>`
+    );
+    const group = el.shadowRoot!.querySelector(
+      '.cds-aichat--feedback-buttons'
+    )!;
+    expect(group.getAttribute('role')).to.equal('group');
+    expect(group.getAttribute('aria-label')).to.equal('Response feedback');
+
+    el.groupLabel = 'Rate this answer';
+    await el.updateComplete;
+    expect(group.getAttribute('aria-label')).to.equal('Rate this answer');
+    expect(el.getAttribute('group-label')).to.equal('Rate this answer');
+  });
 });
