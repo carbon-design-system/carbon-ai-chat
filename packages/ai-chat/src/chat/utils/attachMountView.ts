@@ -68,7 +68,8 @@ interface MountView {
   /**
    * Takes the view off the chat. Window listeners, extension hosts, the
    * announcer, and the view state stop first; then `unmountApp` runs; then
-   * the view's ports and the theme watcher detach. Repeat-safe.
+   * the view's ports and the theme watcher detach. The theme watcher stops
+   * even if a step before it throws. Repeat-safe.
    */
   detach(unmountApp?: () => void): void;
 }
@@ -112,7 +113,10 @@ function attachMountView({
   try {
     viewState.connect();
     undo.unshift(() => viewState.disconnect());
-    themeWatcher = new ThemeWatcherService(chatStore(serviceManager));
+    themeWatcher = new ThemeWatcherService(
+      chatStore(serviceManager),
+      renderTarget
+    );
     themeWatcher.connect();
     undo.unshift(() => themeWatcher.disconnect());
     // Before the host's callbacks and the initial view change, which both may
@@ -155,14 +159,18 @@ function attachMountView({
         return;
       }
       detached = true;
-      removeWindowListeners();
-      hosts.disconnect();
-      viewState.announcer.disconnect();
-      announcerRegion?.remove();
-      viewState.disconnect();
-      unmountApp?.();
-      detachBindings();
-      themeWatcher.disconnect();
+      try {
+        removeWindowListeners();
+        hosts.disconnect();
+        viewState.announcer.disconnect();
+        announcerRegion?.remove();
+        viewState.disconnect();
+        unmountApp?.();
+        detachBindings();
+      } finally {
+        // Stopped here so a step above that throws can't leave it watching.
+        themeWatcher.disconnect();
+      }
     },
   };
 }
