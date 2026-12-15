@@ -21,6 +21,7 @@ import { ChatContainer } from '../../../src/react/ChatContainer';
 import { ChatCustomElement } from '../../../src/react/ChatCustomElement';
 import * as chatBoot from '../../../src/chat/utils/chatBoot';
 import { ServiceManager } from '../../../src/shared/services/ServiceManager';
+import { ThemeWatcherService } from '../../../src/chat/services/ThemeWatcherService';
 import { resolvablePromise } from '../../../src/shared/utils/resolvablePromise';
 import type { ChatRenderer } from '../../../src/web-components/shared/react-renderer';
 import type { PublicConfig } from '../../../src/types/config/PublicConfig';
@@ -121,12 +122,33 @@ describe('shutdown through the mount path', () => {
         },
       });
       const { element } = await mountElement();
+      const stopWatching = jest.spyOn(
+        ThemeWatcherService.prototype,
+        'disconnect'
+      );
 
       expect(() =>
         (element as unknown as { releaseMount: () => void }).releaseMount()
       ).toThrow(error);
       expect(shutdown).toHaveBeenCalledTimes(1);
       expect(shutDownManagers()[0].isShutdown).toBe(true);
+      expect(stopWatching).toHaveBeenCalledTimes(1);
+    });
+
+    it('watches the theme on the chat container, not the document', async () => {
+      const { element } = await mountElement();
+      const { themeWatcher, serviceManager } = (
+        element as unknown as {
+          current: {
+            themeWatcher: { parentElement: HTMLElement };
+            serviceManager: ServiceManager;
+          };
+        }
+      ).current;
+
+      expect(serviceManager.container).toBeTruthy();
+      expect(themeWatcher.parentElement).toBe(serviceManager.container);
+      expect(themeWatcher.parentElement).not.toBe(document.documentElement);
     });
 
     it('aborts a pending send when renderer cleanup throws on removal', async () => {
