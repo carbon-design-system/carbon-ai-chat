@@ -323,9 +323,9 @@ class OutboundMessageCoordinator {
           actions.mergeMessageHistory(message.id, { cancelled: true })
         );
         // Keep the request's copy current, as setting its error state does.
-        pendingRequest.message =
-          (store.getState().allMessagesByID[message.id] as MessageRequest) ??
-          pendingRequest.message;
+        pendingRequest.message = store.getState().allMessagesByID[
+          message.id
+        ] as MessageRequest;
       }
       // A listener on the flag's publish can restart the chat; a note then would outlive the wipe.
       if (messageCoordinator.isCurrent(generation)) {
