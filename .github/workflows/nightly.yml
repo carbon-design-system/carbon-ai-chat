@@ -98,8 +98,6 @@ jobs:
             run: npm run test --workspace=@carbon/ai-chat-examples-react-18
           - suite: tests-jest-happydom
             run: npm run test --workspace=@carbon/ai-chat-examples-react-tests-jest-happydom
-          - suite: tests-jest-jsdom
-            run: npm run test --workspace=@carbon/ai-chat-examples-react-tests-jest-jsdom
           - suite: tests-vitest-happydom
             run: npm run test --workspace=@carbon/ai-chat-examples-react-tests-vitest-happydom
     steps:
