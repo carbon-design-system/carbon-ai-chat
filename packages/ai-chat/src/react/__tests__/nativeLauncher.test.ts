@@ -360,6 +360,16 @@ describe('native launcher', () => {
     ).toBe('Dismiss launcher notification');
   });
 
+  it('marks the close icon with its own class so clicks pass through it', async () => {
+    const { view } = await createLauncher();
+    const icon = view.querySelector(
+      '.cds-aichat--launcher-extended__close-button svg'
+    );
+    expect(
+      icon?.classList.contains('cds-aichat--launcher-extended__close-icon')
+    ).toBe(true);
+  });
+
   it.each([
     ['ChatContainer', ChatContainer],
     ['ChatCustomElement', ChatCustomElement],
