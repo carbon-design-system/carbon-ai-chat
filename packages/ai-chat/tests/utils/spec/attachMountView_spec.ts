@@ -9,6 +9,7 @@
 
 import { ChatViewState } from '../../../src/chat/services/chatViewState';
 import { ExtensionHosts } from '../../../src/chat/services/extensionHosts';
+import { ThemeWatcherService } from '../../../src/chat/services/ThemeWatcherService';
 import { attachMountView } from '../../../src/chat/utils/attachMountView';
 import {
   bootPrebuiltChat,
@@ -119,5 +120,32 @@ it('undoes what it started when a step throws', async () => {
   expect(() => attach(chat)).toThrow(failure);
   expect(disconnect).toHaveBeenCalledTimes(1);
   expect(chat.serviceManager.view.current).toBeUndefined();
+  await chat.serviceManager.shutdown();
+});
+
+it('watches the theme on the render target, not the document', async () => {
+  const chat = await bootChat();
+  const connect = jest.spyOn(ThemeWatcherService.prototype, 'connect');
+  const { view, renderTarget } = attach(chat);
+  const [watcher] = connect.mock.contexts as unknown as Array<{
+    parentElement: HTMLElement;
+  }>;
+  expect(watcher.parentElement).toBe(renderTarget);
+  expect(watcher.parentElement).not.toBe(document.documentElement);
+  view.detach();
+  await chat.serviceManager.shutdown();
+});
+
+it('stops the theme watcher even when unmounting the app throws', async () => {
+  const chat = await bootChat();
+  const stopWatching = jest.spyOn(ThemeWatcherService.prototype, 'disconnect');
+  const { view } = attach(chat);
+  const failure = new Error('Renderer cleanup failed');
+  expect(() =>
+    view.detach(() => {
+      throw failure;
+    })
+  ).toThrow(failure);
+  expect(stopWatching).toHaveBeenCalledTimes(1);
   await chat.serviceManager.shutdown();
 });
