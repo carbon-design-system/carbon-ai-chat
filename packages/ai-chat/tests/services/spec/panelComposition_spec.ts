@@ -466,6 +466,16 @@ describe('prompt derivation and actions', () => {
     );
     expect(order).not.toContain('unexpected');
   });
+
+  it('still announces a prompt that opens before its footer renders', () => {
+    const focus = jest.spyOn(domUtils, 'focusOnFirstFocusableElement');
+    const announce = jest.fn();
+    expect(() =>
+      handleConfirmationOpen(new CustomEvent('open'), null, 'Prompt', announce)
+    ).not.toThrow();
+    expect(focus).not.toHaveBeenCalled();
+    expect(announce).toHaveBeenCalledWith('Prompt');
+  });
 });
 
 describe('body-before-header panel focus', () => {
