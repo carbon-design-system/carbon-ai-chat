@@ -56,4 +56,32 @@ describe('hydration body lifetime', () => {
     vi.runOnlyPendingTimers();
     expect(announce).not.toHaveBeenCalled();
   });
+
+  it('hides content and tells listeners on a reconnect after the delay, then shows and announces again', () => {
+    const announce = vi.fn();
+    const listener = vi.fn();
+    const owner = new HydrationBodyLifecycle(
+      { isHydrated: false, announcement: 'Loading' },
+      announce
+    );
+    owner.subscribe(listener);
+    owner.connect();
+    vi.advanceTimersByTime(401);
+    expect(owner.getSnapshot()).toBe(true);
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(announce).toHaveBeenCalledTimes(1);
+
+    owner.disconnect();
+    owner.connect();
+    expect(owner.getSnapshot()).toBe(false);
+    expect(listener).toHaveBeenCalledTimes(2);
+    vi.advanceTimersByTime(399);
+    expect(owner.getSnapshot()).toBe(false);
+    vi.advanceTimersByTime(1);
+    expect(owner.getSnapshot()).toBe(true);
+    expect(listener).toHaveBeenCalledTimes(3);
+    vi.advanceTimersByTime(1);
+    expect(announce.mock.calls).toEqual([['Loading'], ['Loading']]);
+    owner.disconnect();
+  });
 });
