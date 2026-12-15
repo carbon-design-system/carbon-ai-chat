@@ -51,7 +51,7 @@ If you set Carbon tokens by hand instead of with a theme, add `--cds-color-schem
 }
 ```
 
-If you set `--cds-layer-01` and the other `-01` tokens by hand on top of Carbon's CSS, also set `--cds-layer`, `--cds-field`, and the `--cds-border-*` tokens. Carbon's CSS gives those its light values on `:root`, and the chat uses them as they reach it. Carbon's `theme()` mixin and its zone classes set them for you. For what changed from 1.x, see the [theming changes](./Migration-2.0.0-theming.md).
+If you set `--cds-layer-01` and the other `-01` tokens by hand on an element below `:root`, on top of Carbon's CSS, also set `--cds-layer`, `--cds-field`, and the `--cds-border-*` tokens there. Carbon's CSS works those out on `:root`, from the root's values, and the chat uses them as they reach it. Carbon's `theme()` mixin and its zone classes set them for you. For what changed from 1.x, see the [theming changes](./Migration-2.0.0-theming.md).
 
 ## Override specific colors
 
