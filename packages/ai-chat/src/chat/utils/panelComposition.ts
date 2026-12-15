@@ -332,7 +332,9 @@ function handleConfirmationOpen(
   announce: (text: string) => void
 ): void {
   if (!event.detail?.isReactivation) {
-    focusOnFirstFocusableElement(footer);
+    if (footer) {
+      focusOnFirstFocusableElement(footer);
+    }
     announce(announceMessage);
   }
 }
