@@ -16,7 +16,6 @@ import isEqual from 'lodash-es/isEqual.js';
 import { createChatSDK } from '../../sdk/createChatSDK';
 import { chatOf, claimOf, type ChatSDKHandle } from '../../sdk/handle';
 import { ChatNamespaceError, type ChatClaim } from '../../sdk/registry';
-import actions from '../../sdk/store/actions';
 
 import { ServiceManager } from '../../sdk/services/ServiceManager';
 import { createDerivedConfig } from './appConfig';
@@ -292,15 +291,6 @@ function createPrebuiltInstance(
     doAutoScroll: (options: AutoScrollOptions = {}) => {
       debugLog('Called instance.doAutoScroll', options);
       serviceManager.view.current?.instance.doAutoScroll(options);
-    },
-
-    updateInputIsDisabled: (isDisabled: boolean) => {
-      consoleWarn(
-        'instance.updateInputIsDisabled is deprecated. Use the promptLine.isDisabled property to configure this behavior.'
-      );
-      serviceManager.store.dispatch(
-        actions.updateInputState({ isReadonly: isDisabled }, false)
-      );
     },
 
     updateAssistantUnreadIndicatorVisibility: (isVisible: boolean) => {

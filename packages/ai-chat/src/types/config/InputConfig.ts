@@ -118,8 +118,10 @@ export interface PromptLineConfig {
   isOn?: boolean;
 
   /**
-   * If true, the main input surface starts in a disabled (read-only) state.
-   * Equivalent to {@link ChatUIConfig.isReadonly}, but scoped just to the assistant input.
+   * If true, the prompt line is disabled: the user can't type or send from it.
+   * The rest of the chat stays live, and `instance.messaging.send(...)` still
+   * sends. To freeze the whole chat, use {@link ChatUIConfig.isReadonly}.
+   * Change it at any time. Applies to the assistant input only.
    */
   isDisabled?: boolean;
 

@@ -248,3 +248,5 @@ chat.state.select(
 // 2.0 removes the input overrides; hosts set promptLine config instead.
 // @ts-expect-error Set promptLine.isOn instead.
 chat.updateInputFieldVisibility(false);
+// @ts-expect-error Set promptLine.isDisabled or isReadonly instead.
+chat.updateInputIsDisabled(true);

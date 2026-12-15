@@ -259,28 +259,23 @@ describe('public runtime config consumers', () => {
     }
   });
 
-  it('keeps the public input override through a rerender and clears it on request', async () => {
-    const mount = await contractChat(props({ isReadonly: false }));
+  it('keeps isReadonly through an unrelated rerender and clears it when it turns off', async () => {
+    const mount = await contractChat(props({ isReadonly: true }));
     try {
-      await act(async () => {
-        mount.instance.updateInputIsDisabled(true);
-      });
       await waitFor(() => expect(inputField().disabled).toBe(true));
       await mount.rerender(
         props({
-          isReadonly: false,
-          header: { title: 'Updated override host' },
+          isReadonly: true,
+          header: { title: 'Updated read-only host' },
         })
       );
       await waitFor(() =>
         expect(shownText(getByTestId(PageObjectID.HEADER_TITLE))).toBe(
-          'Updated override host'
+          'Updated read-only host'
         )
       );
       expect(inputField().disabled).toBe(true);
-      await act(async () => {
-        mount.instance.updateInputIsDisabled(false);
-      });
+      await mount.rerender(props({ isReadonly: false }));
       await waitFor(() => expect(inputField().disabled).toBe(false));
       await typeText('Editable after clearing');
       expect(mount.instance.state.get().input.rawValue).toBe(

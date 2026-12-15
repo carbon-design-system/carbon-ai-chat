@@ -7,7 +7,7 @@
  *  @license
  */
 
-import type { Mock as VitestMock, MockInstance } from 'vitest';
+import type { Mock as VitestMock } from 'vitest';
 import { act, waitFor } from '@testing-library/react';
 import Add16 from '@carbon/icons/es/add/16.js';
 
@@ -131,14 +131,6 @@ describe('sending from the input', () => {
 describe('promptLine.isDisabled', () => {
   contractSetup();
 
-  let consoleWarn: MockInstance;
-  beforeEach(() => {
-    consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-  });
-  afterEach(() => {
-    consoleWarn?.mockRestore();
-  });
-
   it('disables the field and the send button, and sends nothing', async () => {
     const { instance, backend } = await openChat({
       promptLine: { isDisabled: true },
@@ -165,74 +157,6 @@ describe('promptLine.isDisabled', () => {
       await instance.send('from code');
     });
     expect(backend.texts()).toEqual(['from code']);
-  });
-
-  // @covers instance.updateInputIsDisabled
-  it('is not lifted by updateInputIsDisabled(false)', async () => {
-    const { instance } = await openChat({ promptLine: { isDisabled: true } });
-    await act(async () => {
-      instance.updateInputIsDisabled(false);
-    });
-    expect(inputField().disabled).toBe(true);
-  });
-});
-
-// @covers instance.updateInputIsDisabled
-describe('updateInputIsDisabled', () => {
-  contractSetup();
-
-  let consoleWarn: MockInstance;
-  beforeEach(() => {
-    consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-  });
-  afterEach(() => {
-    consoleWarn?.mockRestore();
-  });
-
-  it('disables the field and the send button, then enables them again', async () => {
-    const { instance, backend } = await openChat();
-    await typeText('draft');
-    await act(async () => {
-      instance.updateInputIsDisabled(true);
-    });
-    expect(inputField().disabled).toBe(true);
-    expect(sendIsDisabled()).toBe(true);
-    await clickSend();
-    // A short wait proves no send follows.
-    await pause();
-    expect(backend.requests).toHaveLength(0);
-
-    await act(async () => {
-      instance.updateInputIsDisabled(false);
-    });
-    expect(inputField().disabled).toBe(false);
-    expect(sendIsDisabled()).toBe(false);
-  });
-
-  // @covers config.isReadonly
-  it('overrides isReadonly', async () => {
-    const { instance } = await openChat({ isReadonly: true });
-    expect(inputField().disabled).toBe(true);
-    await act(async () => {
-      instance.updateInputIsDisabled(false);
-    });
-    expect(inputField().disabled).toBe(false);
-  });
-
-  it('warns that it is deprecated on each call', async () => {
-    const { instance } = await openChat();
-    consoleWarn.mockClear();
-    const deprecations = () =>
-      consoleWarn.mock.calls.filter((args) =>
-        args.some((arg: unknown) =>
-          String(arg).includes('updateInputIsDisabled')
-        )
-      );
-    await act(async () => {
-      instance.updateInputIsDisabled(true);
-      instance.updateInputIsDisabled(false);
-    });
-    expect(deprecations()).toHaveLength(2);
   });
 });
 

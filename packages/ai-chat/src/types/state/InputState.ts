@@ -115,10 +115,10 @@ interface InputSlice extends FileUploadCapabilities {
   focused: boolean;
 
   /**
-   * Runtime override for the whole-chat read-only state. `null` means "no
-   * override": the effective value comes from `ChatUIConfig.isReadonly` for the
-   * assistant input (read via `selectInputIsReadonly`). The human-agent flow
-   * sets this on its own input slice to lock input while disconnected.
+   * Read-only state of the human-agent input. Only the human-agent flow sets
+   * it, on its own slice, to lock input while disconnected. It stays `null` on
+   * the assistant slice, whose read-only state comes from
+   * `ChatUIConfig.isReadonly` (read via `selectInputIsReadonly`).
    */
   isReadonly: boolean | null;
 

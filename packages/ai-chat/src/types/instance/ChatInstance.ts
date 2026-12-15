@@ -175,12 +175,6 @@ interface ChatActions {
   writeableElements: Partial<WriteableElements>;
 
   /**
-   * @deprecated Configure via {@link PromptLineConfig.isDisabled}
-   * or {@link ChatUIConfig.isReadonly}.
-   */
-  updateInputIsDisabled: (isDisabled: boolean) => void;
-
-  /**
    * @deprecated Removed in 2.0.0, with the built-in launcher. Show the unread state on your own launcher instead, such as
    * with `show-unread-indicator` on the `cds-aichat-launcher` component.
    */
