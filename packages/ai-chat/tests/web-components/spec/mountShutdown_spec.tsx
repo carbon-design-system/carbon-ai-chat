@@ -21,6 +21,7 @@ import { ChatContainer } from '../../../src/react/ChatContainer';
 import { ChatCustomElement } from '../../../src/react/ChatCustomElement';
 import * as chatBoot from '../../../src/chat/utils/chatBoot';
 import { ServiceManager } from '../../../src/sdk/services/ServiceManager';
+import { ThemeWatcherService } from '../../../src/chat/services/ThemeWatcherService';
 import { resolvablePromise } from '../../../src/sdk/utils/resolvablePromise';
 import type { ChatRenderer } from '../../../src/web-components/shared/react-renderer';
 import type { PublicConfig } from '../../../src/types/config/PublicConfig';
@@ -122,12 +123,17 @@ describe('shutdown through the mount path', () => {
         },
       });
       const { element } = await mountElement();
+      const stopWatching = jest.spyOn(
+        ThemeWatcherService.prototype,
+        'disconnect'
+      );
 
       expect(() =>
         (element as unknown as { releaseMount: () => void }).releaseMount()
       ).toThrow(error);
       expect(shutdown).toHaveBeenCalledTimes(1);
       expect(shutDownManagers()[0].isShutdown).toBe(true);
+      expect(stopWatching).toHaveBeenCalledTimes(1);
     });
 
     it('aborts a pending send when renderer cleanup throws on removal', async () => {
