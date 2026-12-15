@@ -13,6 +13,7 @@ import {
 } from '../../../src/sdk/services/messaging/coordinateMessageEvents';
 import type { ServiceManager } from '../../../src/sdk/services/ServiceManager';
 import { createCustomPanelInstance } from '../../../src/chat/services/CustomPanelInstance';
+import { watchPayloadEdits } from '../../../src/sdk/utils/messageEventOwnership';
 import { viewActions } from '../../../src/chat/state';
 import { PanelType } from '../../../src/types/instance/apiTypes';
 import actions from '../../../src/sdk/store/actions';
@@ -132,6 +133,42 @@ describe('payload edit warnings', () => {
         footerSeen: true,
       })
     );
+  });
+
+  it('reads the payload only when a handler listens for its type', () => {
+    const reads = jest.fn();
+    const payload = new Proxy(
+      { message: { title: 'Plan' } },
+      {
+        get(target, key, receiver) {
+          reads(key);
+          return Reflect.get(target, key, receiver);
+        },
+        ownKeys(target) {
+          reads('ownKeys');
+          return Reflect.ownKeys(target);
+        },
+      }
+    );
+    const manager = (listening: boolean) =>
+      ({
+        eventBus: { hasListeners: () => listening },
+      }) as unknown as ServiceManager;
+
+    watchPayloadEdits(
+      manager(false),
+      BusEventType.WORKSPACE_PRE_OPEN,
+      payload
+    )();
+    expect(reads).not.toHaveBeenCalled();
+
+    watchPayloadEdits(
+      manager(true),
+      BusEventType.WORKSPACE_PRE_OPEN,
+      payload
+    )();
+    expect(reads).toHaveBeenCalled();
+    expect(editWarnings(warn)).toEqual([]);
   });
 
   it('warns again in a second chat', async () => {
