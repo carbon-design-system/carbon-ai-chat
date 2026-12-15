@@ -422,8 +422,9 @@ class ChatContainer extends FlattenedConfigElement {
         this.viewStateProvider.setValue(undefined);
         state.mount?.unmount();
         state.detachView?.();
-        state.themeWatcher?.disconnect();
       } finally {
+        // Stopped here so a step above that throws can't leave it watching.
+        state.themeWatcher?.disconnect();
         void state.serviceManager?.shutdown();
       }
     }
@@ -592,7 +593,10 @@ class ChatContainer extends FlattenedConfigElement {
       state.App = ChatAppEntry;
       state.viewState = new ChatViewState(serviceManager, getWindowSize());
       state.viewState.connect();
-      state.themeWatcher = new ThemeWatcherService(serviceManager.store);
+      state.themeWatcher = new ThemeWatcherService(
+        serviceManager.store,
+        serviceManager.container
+      );
       state.themeWatcher.connect();
       // Attach before the host's callbacks and the initial view change, which
       // both may change the view before the shell renders.
