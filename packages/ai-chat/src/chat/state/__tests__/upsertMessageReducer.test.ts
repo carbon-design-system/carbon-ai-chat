@@ -422,6 +422,40 @@ describe('[UPSERT_MESSAGE] full path', () => {
     expectProjectionsToMatch();
   });
 
+  it('drops the nested items of a streamed item the full message leaves out, and keeps the rest', () => {
+    const card = (text: string, id: string) =>
+      ({
+        response_type: MessageResponseTypes.CARD,
+        body: [{ response_type: MessageResponseTypes.TEXT, text }],
+        streaming_metadata: { id },
+      }) as MessageResponse['output']['generic'][number];
+    upsert({
+      id: 'm1',
+      output: {
+        generic: [card('dropped inside', 'a'), card('kept inside', 'b')],
+      },
+    });
+    const textsOfM1 = () =>
+      Object.values((store.getState() as AppState).allMessageItemsByID)
+        .filter((local) => local.fullMessageID === 'm1')
+        .map((local) => (local.item as { text?: string }).text)
+        .filter(Boolean);
+    expect(textsOfM1().sort()).toEqual(['dropped inside', 'kept inside']);
+
+    // The full message from final_response, which keeps only the streamed items it still has.
+    store.dispatch(
+      actions.upsertMessage(
+        { id: 'm1', output: { generic: [card('kept inside', 'b')] } },
+        true,
+        undefined,
+        { received: { nestedLocalItems: [] } }
+      )
+    );
+
+    expect(textsOfM1()).toEqual(['kept inside']);
+    expectProjectionsToMatch();
+  });
+
   it('removes nested items with their message', () => {
     upsert({
       id: 'm3',

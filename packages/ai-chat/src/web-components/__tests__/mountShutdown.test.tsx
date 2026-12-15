@@ -18,6 +18,7 @@ import { waitFor } from '@testing-library/react';
 import '../cds-aichat-container';
 import type ChatElement from '../cds-aichat-container/cds-aichat-container';
 import { ServiceManager } from '../../sdk/services/ServiceManager';
+import { ThemeWatcherService } from '../../chat/services/ThemeWatcherService';
 import type { ChatRenderer } from '../shared/react-renderer';
 import type { ChatUIConfig } from '../../types/config/PublicConfig';
 import type { ChatUIInstance } from '../../types/instance/ChatInstance';
@@ -92,6 +93,27 @@ describe('shutdown through the mount path', () => {
   });
 
   describe('removing any host shuts its chat down (O8)', () => {
+    it('stops the theme watcher when renderer cleanup throws on release', async () => {
+      const error = new Error('Renderer cleanup failed');
+      const mount = renderer.mount(document.createElement('div'));
+      vi.spyOn(renderer, 'mount').mockReturnValueOnce({
+        ...mount,
+        unmount: () => {
+          throw error;
+        },
+      });
+      const { element } = await mountElement();
+      const stopWatching = vi.spyOn(
+        ThemeWatcherService.prototype,
+        'disconnect'
+      );
+
+      expect(() =>
+        (element as unknown as { releaseMount: () => void }).releaseMount()
+      ).toThrow(error);
+      expect(stopWatching).toHaveBeenCalledTimes(1);
+    });
+
     it('aborts a pending send when renderer cleanup throws on removal', async () => {
       const error = new Error('Renderer cleanup failed during removal');
       const mount = renderer.mount(document.createElement('div'));
