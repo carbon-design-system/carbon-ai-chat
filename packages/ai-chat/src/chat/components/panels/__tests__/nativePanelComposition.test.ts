@@ -398,4 +398,65 @@ describe('native panel composition', () => {
     expect(f.hosts.panelTargetFor('custom-body')).toBe(target);
     expect(f.errorOccurred).not.toHaveBeenCalled();
   });
+
+  it('names the mobile history frame from the language pack', async () => {
+    const f = await fixture();
+    await f.commit();
+    expect(f.panel('history').panelAriaLabel).toBe('Conversation history');
+  });
+
+  it('puts the custom back button in the navigation slot when its position is start', async () => {
+    const seed = (await fixture()).view.inputs;
+    const f = await fixture({
+      customPanelState: {
+        ...seed.customPanelState,
+        isOpen: true,
+        options: {
+          ...seed.customPanelState.options,
+          backButtonPosition: 'start',
+        },
+      },
+    });
+    await f.commit();
+    const frame = f.panel('custom');
+    const toolbar = frame.querySelector('cds-aichat-toolbar') as HTMLElement & {
+      actions: unknown[];
+    };
+    expect(toolbar.actions).toEqual([]);
+    const back = frame.querySelector(
+      '[slot="navigation"] cds-icon-button'
+    ) as HTMLElement;
+    expect(back).not.toBeNull();
+    expect(back.textContent).toContain('Return to conversation');
+    back.click();
+    expect(f.callbacks.closeCustomPanel).toHaveBeenCalledTimes(1);
+  });
+
+  it('builds the end chat prompt from its labels and wires its buttons', async () => {
+    const f = await fixture();
+    await f.commit();
+    f.view.inputs = {
+      ...f.view.inputs,
+      prompt: { id: 'end-chat', kind: 'endChat' },
+    };
+    await flush(f.view);
+    const frame = f.panel('endChat');
+    expect(frame.open).toBe(true);
+    expect(frame.panelAriaLabel).toBe('Cancel request?');
+    const buttons = frame.querySelectorAll('[slot="footer"] cds-button');
+    expect(Array.from(buttons, (button) => button.textContent)).toEqual([
+      'Go back',
+      'Cancel request',
+    ]);
+    (buttons[0] as HTMLElement).click();
+    expect(f.callbacks.answerPrompt).toHaveBeenLastCalledWith(
+      'end-chat',
+      'cancel'
+    );
+    (buttons[1] as HTMLElement).click();
+    expect(f.callbacks.answerPrompt).toHaveBeenLastCalledWith(
+      'end-chat',
+      'confirm'
+    );
+  });
 });
