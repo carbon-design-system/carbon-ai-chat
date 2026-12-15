@@ -382,7 +382,7 @@ describe('state.messageItems', () => {
   });
 
   describe('kind', () => {
-    it("marks the chat's own notes as system: a cancelled request, and an agent joining", async () => {
+    it("marks the chat's own notes as system, and writes no note for a cancelled request", async () => {
       const desk = mockDesk();
       const aborted = resolvablePromise<void>();
       const chat = await sdkChat({
@@ -417,7 +417,6 @@ describe('state.messageItems', () => {
         ]);
       expect(kinds).toEqual([
         ['request', MessageResponseTypes.TEXT, 'Hello'],
-        ['system', MessageResponseTypes.SYSTEM, 'Request cancelled'],
         [
           'system',
           MessageResponseTypes.SYSTEM,
