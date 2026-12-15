@@ -79,7 +79,6 @@ import {
   UserType,
 } from '../../types/messaging/Messages';
 import { LanguagePack } from '../../types/config/LanguagePack';
-import { CarbonTheme } from '../../types/config/CarbonTheme';
 import { MarkdownWithDefaults } from '../components/helpers/MarkdownWithDefaults/MarkdownWithDefaults';
 import {
   hasReasoningContent,
@@ -239,11 +238,6 @@ interface MessageProps
    * Indicates if the avatar line should be shown for this message.
    */
   showAvatarLine: boolean;
-
-  /**
-   * Indicates which CarbonTheme is being used.
-   */
-  carbonTheme: CarbonTheme;
 
   /**
    * Indicates if the AI theme should be used.
@@ -613,13 +607,8 @@ class MessageComponent extends PureComponent<MessageProps, MessageState> {
    */
   private renderByline(localMessageItem: LocalMessageItem, message: Message) {
     let avatar;
-    const {
-      languagePack,
-      assistantName,
-      assistantAvatarUrl,
-      useAITheme,
-      carbonTheme,
-    } = this.props;
+    const { languagePack, assistantName, assistantAvatarUrl, useAITheme } =
+      this.props;
 
     const timestamp = timestampToTimeString(message.history.timestamp);
 
@@ -707,7 +696,7 @@ class MessageComponent extends PureComponent<MessageProps, MessageState> {
             <div
               slot="avatar"
               className="cds-aichat--message__avatar cds-aichat--message__avatar--assistant">
-              <Avatar theme={carbonTheme} />
+              <Avatar />
             </div>
           );
         } else {

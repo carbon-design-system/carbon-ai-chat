@@ -9,13 +9,14 @@
 
 /**
  * Real message geometry and painted theme transitions in a React host. The
- * width of a preview card and the color a theme paints come from the
- * browser's layout and cascade, which only a real browser computes.
+ * width of a preview card, the color a theme paints, and the art a color
+ * scheme shows come from the browser's layout and cascade, which only a real
+ * browser computes.
  */
 
 import React from 'react';
 import { act, render } from '@testing-library/react';
-import { page, type Locator } from 'vitest/browser';
+import { commands, page, type Locator } from 'vitest/browser';
 
 import { ChatContainer } from '../../../react/ChatContainer';
 import type { ChatContainerProps } from '../../../types/component/ChatContainer';
@@ -27,12 +28,14 @@ import {
 } from '../../../types/messaging/Messages';
 import { PageObjectId } from '../../../testing/PageObjectId';
 import { deep } from '../helpers/browserPanels';
+import { allByRole } from '../helpers/contract';
 import {
   createBaseConfig,
   setupAfterEach,
   setupBeforeEach,
 } from '../helpers/chat';
 import { untilCalled } from '../helpers/waits';
+import enLanguagePack from '../../../languages/en.json';
 
 const THEME_ACTION = 'Inspect the host theme';
 const FIRST_COLOR = 'rgb(18, 52, 86)';
@@ -42,6 +45,7 @@ const HOST_TOKENS = [
   '--cds-button-primary',
   '--cds-syntax-definition-keyword',
 ];
+const CARBON_STYLES = '../../node_modules/@carbon/styles/css/styles.css';
 
 // The card shows the source's host name, so the long URL carries a long,
 // unbroken host name as well as a long path. A browser breaks neither.
@@ -54,10 +58,21 @@ interface Host {
   before: ReturnType<typeof vi.fn>;
   /** Merges `next` into the props, as the demo's `setChatConfig` does. */
   update: (next: Partial<ChatContainerProps>) => Promise<void>;
+  /** The page's element around the chat, where a host sets its tokens. */
+  wrapper: HTMLDivElement;
 }
 
-/** Mounts a float `ChatContainer`, open, with no backend reply. */
-async function mount(initial: Partial<ChatContainerProps>): Promise<Host> {
+let wrapper: HTMLDivElement | undefined;
+let carbonStyles: HTMLStyleElement | undefined;
+
+/**
+ * Mounts a float `ChatContainer` inside a wrapper element, open, with no
+ * backend reply, and waits for the panel `ready` names.
+ */
+async function mount(
+  initial: Partial<ChatContainerProps>,
+  ready: string | null = PageObjectId.MAIN_PANEL
+): Promise<Host> {
   let instance: ChatInstance;
   const before = vi.fn((chat: ChatInstance) => {
     instance = chat;
@@ -72,12 +87,16 @@ async function mount(initial: Partial<ChatContainerProps>): Promise<Host> {
   const tree = () => (
     <ChatContainer {...props} onBeforeRender={before} onAfterRender={after} />
   );
-  const view = render(tree());
+  wrapper = document.body.appendChild(document.createElement('div'));
+  const view = render(tree(), { container: wrapper });
   await untilCalled(after);
-  await expect.element(page.getByTestId(PageObjectId.MAIN_PANEL)).toBeVisible();
+  if (ready) {
+    await expect.element(page.getByTestId(ready)).toBeVisible();
+  }
   return {
     instance,
     before,
+    wrapper,
     update: async (next) => {
       props = { ...props, ...next };
       await act(async () => {
@@ -167,6 +186,74 @@ function deepQueryAll(root: ParentNode, tagName: string): Element[] {
   return found;
 }
 
+/** Loads Carbon's page CSS, which themes `:root` and each zone class. */
+async function loadCarbonStyles() {
+  carbonStyles = document.head.appendChild(document.createElement('style'));
+  carbonStyles.textContent = await commands.readFile(CARBON_STYLES);
+}
+
+/** A custom property's computed value on `element`. */
+function token(element: Element, name: string): string {
+  return getComputedStyle(element).getPropertyValue(name).trim();
+}
+
+/**
+ * Which of the art's variants shows under `parent`: `light`, `dark`, or how
+ * many show when that isn't exactly one. `isDark` tells the variants apart by
+ * their drawing, not by class.
+ */
+function shownArt(
+  parent: Element | null,
+  isDark: (art: SVGSVGElement) => boolean
+): string {
+  const shown = Array.from(
+    parent?.querySelectorAll<SVGSVGElement>(':scope > svg') ?? []
+  ).filter((art) => getComputedStyle(art).display !== 'none');
+  if (shown.length !== 1) {
+    return `${shown.length} shown`;
+  }
+  return isDark(shown[0]) ? 'dark' : 'light';
+}
+
+// Only the dark disclaimer and error art draw a shadow at a quarter opacity.
+const darkPanelArt = (art: SVGSVGElement) =>
+  Boolean(art.querySelector('[opacity="0.25"]'));
+
+function disclaimerArt() {
+  return shownArt(deep('.cds-aichat--disclaimer__icon'), darkPanelArt);
+}
+
+function errorArt() {
+  return shownArt(
+    deep('.cds-aichat--catastrophic-error__error-text-container'),
+    darkPanelArt
+  );
+}
+
+/** The fill of the shown assistant avatar's dots. */
+function avatarDots(): string {
+  const avatar = deep('.cds-aichat--message__avatar--assistant');
+  const shown = Array.from(
+    avatar?.querySelectorAll<SVGSVGElement>(':scope > svg') ?? []
+  ).filter((art) => getComputedStyle(art).display !== 'none');
+  return shown.length === 1
+    ? shown[0].querySelector('circle').getAttribute('fill')
+    : `${shown.length} shown`;
+}
+
+/**
+ * The expanded chat input's top border, which reads `--cds-border-subtle`
+ * with no fallback of its own.
+ */
+function inputBorder(): string {
+  return getComputedStyle(deep('.cds-aichat--input-container--expanded'))
+    .borderBlockStart;
+}
+
+const DISCLAIMER: Partial<ChatContainerProps> = {
+  disclaimer: { isOn: true, disclaimerHTML: '<p>Read these terms.</p>' },
+};
+
 /** Sets the host page's own Carbon tokens on the document root. */
 function hostColors(background: string, button: string) {
   document.documentElement.style.setProperty('--cds-background', background);
@@ -182,6 +269,10 @@ beforeEach(async () => {
 
 afterEach(async () => {
   setupAfterEach();
+  wrapper?.remove();
+  wrapper = undefined;
+  carbonStyles?.remove();
+  carbonStyles = undefined;
   [...HOST_TOKENS, '--cds-aichat-width'].forEach((token) =>
     document.documentElement.style.removeProperty(token)
   );
@@ -237,15 +328,8 @@ describe('host layout and theme', () => {
     const action = await themeAction(host.instance);
     await expect.poll(() => paintedBackground(action)).toBe(FIRST_COLOR);
 
-    // A dark host background, so the chat resolves a dark theme.
     hostColors('#161616', '#654321');
     await expect.poll(() => paintedBackground(action)).toBe(SECOND_COLOR);
-    const container = () => deep('.cds-aichat--container--render');
-    await expect
-      .poll(() => container()?.classList.contains('cds-aichat--dark'))
-      .toBe(true);
-    const darkTheme = container().dataset.theme;
-    expect(['g90', 'g100']).toContain(darkTheme);
 
     await host.update({ header: { title: 'Inherited theme remains live' } });
     await expect
@@ -255,16 +339,13 @@ describe('host layout and theme', () => {
           .getByTestId(PageObjectId.HEADER_TITLE)
       )
       .toMatchTextContent(/^\s*Inherited theme remains live\s*$/);
-    // The update rebuilt the derived config. The host's background didn't change, so the theme watcher
-    // won't resolve it again: the dark theme has to survive the rebuild.
-    expect(container().dataset.theme).toBe(darkTheme);
-    expect(container().classList.contains('cds-aichat--dark')).toBe(true);
     expect(paintedBackground(action)).toBe(SECOND_COLOR);
     expect(host.before).toHaveBeenCalledTimes(1);
     expect(host.before.mock.calls[0][0]).toBe(host.instance);
   });
 
   it("a code block follows the page's syntax tokens", async () => {
+    document.documentElement.style.setProperty('--cds-aichat-width', '600px');
     hostColors('#161616', '#654321');
     document.documentElement.style.setProperty(
       '--cds-syntax-definition-keyword',
@@ -273,7 +354,6 @@ describe('host layout and theme', () => {
     const { instance } = await mount({
       namespace: 'host-syntax-tokens',
       openChatByDefault: true,
-      layout: { customProperties: { width: '600px' } },
     });
     await act(() =>
       instance.messaging.addMessage({
@@ -299,5 +379,118 @@ describe('host layout and theme', () => {
       return keyword ? getComputedStyle(keyword).color : undefined;
     };
     await expect.poll(keywordColor, { timeout: 10000 }).toBe('rgb(1, 2, 3)');
+  });
+});
+
+describe('light and dark', () => {
+  it('disclaimer art follows the color scheme', async () => {
+    const host = await mount(DISCLAIMER, null);
+    const label = () => allByRole('img', enLanguagePack.disclaimer_icon_label);
+    await expect.poll(disclaimerArt).toBe('light');
+    expect(label()).toHaveLength(1);
+
+    host.wrapper.style.setProperty('--cds-color-scheme', 'dark');
+    await expect.poll(disclaimerArt).toBe('dark');
+    expect(label()).toHaveLength(1);
+
+    host.wrapper.style.removeProperty('--cds-color-scheme');
+    await expect.poll(disclaimerArt).toBe('light');
+  });
+
+  it('assistant avatar follows the color scheme', async () => {
+    const host = await mount({ aiEnabled: true, openChatByDefault: true });
+    await act(() =>
+      host.instance.messaging.addMessage({
+        id: 'host-avatar',
+        output: {
+          generic: [
+            { response_type: MessageResponseTypes.TEXT, text: 'Avatar' },
+          ],
+        },
+      })
+    );
+    await expect.poll(avatarDots).toBe('#001d6c');
+
+    host.wrapper.style.setProperty('--cds-color-scheme', 'dark');
+    await expect.poll(avatarDots).toBe('#f4f4f4');
+  });
+
+  it('error art follows the color scheme', async () => {
+    const host = await mount({ openChatByDefault: true });
+    await act(async () => {
+      host.instance.updateCatastrophicErrorPanel({
+        isOpen: true,
+        title: 'Theme error',
+      });
+    });
+    await expect.poll(errorArt).toBe('light');
+
+    host.wrapper.style.setProperty('--cds-color-scheme', 'dark');
+    await expect.poll(errorArt).toBe('dark');
+
+    host.wrapper.style.removeProperty('--cds-color-scheme');
+    await expect.poll(errorArt).toBe('light');
+  });
+
+  it('a floating chat inherits from where its element sits', async () => {
+    await loadCarbonStyles();
+    const host = await mount(DISCLAIMER, null);
+    host.wrapper.className = 'cds--g90';
+    await expect.poll(disclaimerArt).toBe('dark');
+    const shell = deep('cds-aichat-shell');
+    expect(getComputedStyle(shell).position).not.toBe('static');
+    expect(token(shell, '--cds-layer')).toBe(
+      token(host.wrapper, '--cds-layer-01')
+    );
+  });
+});
+
+describe('layers', () => {
+  it('the chat sets no layer of its own', async () => {
+    await loadCarbonStyles();
+    const host = await mount({ openChatByDefault: true });
+    expect(deepQueryAll(document.body, 'cds-layer')).toEqual([]);
+
+    const shell = deep('cds-aichat-shell');
+    for (const zone of ['cds--white', 'cds--g90']) {
+      host.wrapper.className = zone;
+      expect({
+        layer: token(shell, '--cds-layer'),
+        field: token(shell, '--cds-field'),
+      }).toEqual({
+        layer: token(host.wrapper, '--cds-layer-01'),
+        field: token(host.wrapper, '--cds-field-01'),
+      });
+    }
+  });
+
+  it('first-layer defaults with no Carbon CSS', async () => {
+    await mount({ openChatByDefault: true, input: { expanded: true } });
+    const shell = deep('cds-aichat-shell');
+    expect({
+      layer: token(shell, '--cds-layer'),
+      field: token(shell, '--cds-field'),
+      borderStrong: token(shell, '--cds-border-strong'),
+      input: inputBorder(),
+    }).toEqual({
+      layer: '#f4f4f4',
+      field: '#f4f4f4',
+      borderStrong: '#8d8d8d',
+      input: '1px solid rgb(224, 224, 224)',
+    });
+  });
+
+  it('host-set layer tokens pass through unchanged', async () => {
+    const host = await mount({
+      openChatByDefault: true,
+      input: { expanded: true },
+    });
+    host.wrapper.style.setProperty('--cds-field', '#00ff00');
+    host.wrapper.style.setProperty('--cds-border-subtle', '#ff00ff');
+    const shell = deep('cds-aichat-shell');
+    expect({
+      field: token(shell, '--cds-field'),
+      input: inputBorder(),
+    }).toEqual({ field: '#00ff00', input: '1px solid rgb(255, 0, 255)' });
   });
 });

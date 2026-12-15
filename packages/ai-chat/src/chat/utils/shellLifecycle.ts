@@ -16,8 +16,6 @@ import type { AppState, TrackedUpload } from '../../types/state/AppState';
 
 import { ChatWidthBreakpoint } from '../../types/state/AppState';
 
-import { CarbonTheme } from '../../types/config/CarbonTheme';
-
 import {
   MessageSendSource,
   BusEventType,
@@ -107,8 +105,6 @@ import {
   IS_PHONE_IN_PORTRAIT_MODE,
   isBrowser,
 } from '../../sdk/utils/browserUtils';
-
-import { getThemeClassNames } from './styleUtils';
 
 import {
   WriteableElementName,
@@ -868,20 +864,16 @@ export class ShellLifecycle {
     const inputConfig = this.inputConfig;
     const shellLayout: ShellLayoutInputs = {
       container: {
-        className: cx(
-          'cds-aichat--container--render',
-          getThemeClassNames(theme),
-          {
-            'cds-aichat--container-disable-mobile-enhancements':
-              hostElement &&
-              publicConfig.disableCustomElementMobileEnhancements,
-            'cds-aichat--is-phone':
-              IS_PHONE && !publicConfig.disableCustomElementMobileEnhancements,
-            'cds-aichat--is-phone-portrait-mode':
-              IS_PHONE_IN_PORTRAIT_MODE &&
-              !publicConfig.disableCustomElementMobileEnhancements,
-          }
-        ),
+        className: cx('cds-aichat--container--render', {
+          'cds-aichat--ai-theme': theme.aiEnabled,
+          'cds-aichat--container-disable-mobile-enhancements':
+            hostElement && publicConfig.disableCustomElementMobileEnhancements,
+          'cds-aichat--is-phone':
+            IS_PHONE && !publicConfig.disableCustomElementMobileEnhancements,
+          'cds-aichat--is-phone-portrait-mode':
+            IS_PHONE_IN_PORTRAIT_MODE &&
+            !publicConfig.disableCustomElementMobileEnhancements,
+        }),
         theme: theme.derivedCarbonTheme,
         dir,
         namespace: namespaceName,
@@ -891,11 +883,6 @@ export class ShellLifecycle {
         className: cx('cds-aichat--widget__layer', {
           'cds-aichat--widget__layer--hidden': !open,
         }),
-        level:
-          theme.derivedCarbonTheme === CarbonTheme.G10 ||
-          theme.derivedCarbonTheme === CarbonTheme.G100
-            ? 1
-            : 0,
       },
       shell: {
         className: cx('cds-aichat--widget', {

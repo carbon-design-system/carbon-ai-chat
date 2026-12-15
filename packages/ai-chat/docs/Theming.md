@@ -29,7 +29,29 @@ Add Carbon's theme tokens at the root of your page. With Sass and `@carbon/style
 }
 ```
 
-Use `themes.$white`, `themes.$g10`, `themes.$g90`, or `themes.$g100`. Without the button and tag tokens, a dark theme leaves the chat's secondary and tertiary buttons and its tags light. Set the theme on `:root`, not on an element around the chat. The chat checks the page root to decide whether the theme is light or dark, so a theme set on a smaller element can leave parts of the chat in the wrong mode.
+Use `themes.$white`, `themes.$g10`, `themes.$g90`, or `themes.$g100`. Without the button and tag tokens, a dark theme leaves the chat's secondary and tertiary buttons and its tags light.
+
+## Where to set the theme
+
+Set the theme on the page, on an element that contains the chat, or on the chat's element. The chat reads it where its element sits. A floating chat draws in a corner of the window, but it still takes the theme from where its element sits in the page.
+
+The chat picks its light or dark art from `--cds-color-scheme`. Carbon's themes and zone classes set it. When it isn't `dark`, the chat shows its light art.
+
+The chat sets no layer of its own. It uses the layer tokens, such as `--cds-layer` and `--cds-field`, from where it sits. For any your page doesn't set, it uses Carbon's first-layer values.
+
+## Hand-set tokens
+
+If you set Carbon tokens by hand instead of with a theme, add `--cds-color-scheme: dark` on a dark page:
+
+```css
+.my-host {
+  --cds-background: #161616;
+  --cds-text-primary: #f4f4f4;
+  --cds-color-scheme: dark;
+}
+```
+
+If you set `--cds-layer-01` and the other `-01` tokens by hand on top of Carbon's CSS, also set `--cds-layer`, `--cds-field`, and the `--cds-border-*` tokens. Carbon's CSS gives those its light values on `:root`, and the chat uses them as they reach it. Carbon's `theme()` mixin and its zone classes set them for you. For what changed from 1.x, see the [theming changes](./Migration-2.0.0-theming.md).
 
 ## Override specific colors
 

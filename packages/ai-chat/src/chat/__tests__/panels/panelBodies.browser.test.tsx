@@ -35,7 +35,7 @@ describe('native panel bodies', () => {
   contractSetup();
   afterEach(() => {
     document.documentElement.dir = '';
-    document.documentElement.style.removeProperty('--cds-background');
+    document.documentElement.style.removeProperty('--cds-color-scheme');
     vi.restoreAllMocks();
   });
 
@@ -59,8 +59,8 @@ describe('native panel bodies', () => {
         }
       );
       document.documentElement.dir = framework === 'react' ? 'ltr' : 'rtl';
-      // Carbon's Gray 100 background, so the chat renders its dark disclaimer icon.
-      document.documentElement.style.setProperty('--cds-background', '#161616');
+      // A dark color scheme, so the chat shows its dark disclaimer icon.
+      document.documentElement.style.setProperty('--cds-color-scheme', 'dark');
       const host = await mountPanelHost(framework, 'sidebar', {
         disclaimer: {
           isOn: true,

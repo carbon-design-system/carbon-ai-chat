@@ -294,6 +294,53 @@ if (happyDOM) {
   };
 }
 
+// happy-dom 21 resolves custom properties from one flat map of an element's
+// and its ancestors' declarations. So a token an ancestor copies to another
+// name and a descendant writes back, as the chat's layer tokens do, reads as a
+// cycle and overflows the stack. A browser resolves each element's value from
+// its parent's computed value. Treat a name already being resolved as unset,
+// so its fallback applies.
+if (happyDOM) {
+  const { default: CSSVariableFormatter } =
+    await import('happy-dom/lib/css/declaration/property-manager/utilities/CSSVariableFormatter.js');
+  const resolve = (
+    value: string,
+    variables: Record<string, string>,
+    resolving: Set<string>
+  ): string => {
+    const pattern = /var\(\s*(--[a-zA-Z0-9-_]+),?|(\()|(\))/g;
+    let variable: { name: string; depth: number; index: number; end: number };
+    let depth = 0;
+    let match: RegExpExecArray | null;
+    while ((match = pattern.exec(value)) !== null) {
+      if (match[1] && !variable) {
+        const end = match.index + match[0].length;
+        variable = { name: match[1], depth, index: match.index, end };
+      }
+      depth += match[1] || match[2] ? 1 : match[3] ? -1 : 0;
+      if (variable && variable.depth === depth) {
+        const own = resolving.has(variable.name)
+          ? undefined
+          : variables[variable.name];
+        const resolved = own
+          ? resolve(own, variables, new Set(resolving).add(variable.name))
+          : resolve(
+              value.substring(variable.end, match.index).trim(),
+              variables,
+              resolving
+            );
+        const rest = value.substring(match.index + match[0].length);
+        return `${value.substring(0, variable.index)}${resolved}${resolve(rest, variables, resolving)}`;
+      }
+    }
+    return value;
+  };
+  CSSVariableFormatter.resolveVariables = (
+    value: string,
+    variables: Record<string, string>
+  ) => resolve(value, variables, new Set());
+}
+
 // In a page, an exception thrown by a timer or microtask callback is reported
 // as a window `error` event, and the page keeps running. Jest's jsdom timers
 // did that; Vitest keeps Node's timers, where it would be an uncaught error.

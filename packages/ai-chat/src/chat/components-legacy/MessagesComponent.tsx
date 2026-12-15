@@ -67,7 +67,6 @@ import {
 } from '../../types/messaging/Messages';
 import type { PublicChatState } from '../../types/instance/PublicChatState';
 import { LanguagePack } from '../../types/config/LanguagePack';
-import { CarbonTheme } from '../../types/config/CarbonTheme';
 import { ChatShortcutConfig } from '../../types/config/ShortcutConfig';
 import { carbonIconToReact } from '../utils/carbonIcon';
 
@@ -230,11 +229,6 @@ interface MessagesOwnProps extends HasIntl, HasServiceManager {
    * The current locale.
    */
   locale: string;
-
-  /**
-   * Indicates which CarbonTheme is in use.
-   */
-  carbonTheme: CarbonTheme;
 }
 
 /**
@@ -723,7 +717,6 @@ class MessagesComponent extends PureComponent<MessagesProps, MessagesState> {
       isMessageLoadingCounter,
       hideAvatar,
       intl,
-      carbonTheme,
       messageLanguagePack,
       aiEnabled,
       itemFlags,
@@ -782,7 +775,6 @@ class MessagesComponent extends PureComponent<MessagesProps, MessagesState> {
         languagePack={messageLanguagePack}
         intl={intl}
         useAITheme={aiEnabled}
-        carbonTheme={carbonTheme}
         needsAnnouncement={flags?.needsAnnouncement}
         cannotDraw={Boolean(flags?.cannotDraw)}
       />

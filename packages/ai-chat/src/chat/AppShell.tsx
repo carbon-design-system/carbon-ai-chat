@@ -136,10 +136,6 @@ function RetainedShellContent({
   const drawnItems = useDrawnMessageItems(messageItems);
   const publicConfig = useSelector((state: AppState) => state.config.public);
   const loadedLocale = useSelector(selectLoadedLocale);
-  const carbonTheme = useSelector(
-    (state: AppState) =>
-      state.view.derivedConfig.themeWithDefaults.derivedCarbonTheme
-  );
   const panelContent = useAppShellPanels({
     serviceManager,
     hosts,
@@ -160,7 +156,6 @@ function RetainedShellContent({
             intl={intl}
             onEndHumanAgentChat={content.showConfirmEndChat}
             locale={loadedLocale}
-            carbonTheme={carbonTheme}
           />
         </ShellMessages>
       )}

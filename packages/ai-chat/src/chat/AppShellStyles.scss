@@ -9,6 +9,7 @@
    IMPORTS & SETUP
    ============================================================================ */
 
+@use 'sass:list';
 @use 'sass:meta';
 @use '@carbon/layout';
 @use '@carbon/styles/scss/theme';
@@ -30,6 +31,30 @@ Chat custom css properties
 
 @use '@carbon/colors';
 
+// The contextual layer tokens Carbon's components and the chat's own rules
+// read with no fallback, each with Carbon's first-layer token and value. Each
+// passes through as the page sets it, with the first-layer value where the
+// page sets none. The render container copies it to a private name and the
+// element below writes it back, because a custom property that reads itself
+// is a cycle and computes to nothing.
+$-layer-tokens: (
+  'layer': 'layer-01' '#f4f4f4',
+  'layer-active': 'layer-active-01' '#c6c6c6',
+  'layer-background': 'layer-background-01' '#ffffff',
+  'layer-hover': 'layer-hover-01' '#e8e8e8',
+  'layer-selected': 'layer-selected-01' '#e0e0e0',
+  'layer-selected-hover': 'layer-selected-hover-01' '#d1d1d1',
+  'layer-accent': 'layer-accent-01' '#e0e0e0',
+  'layer-accent-hover': 'layer-accent-hover-01' '#d1d1d1',
+  'layer-accent-active': 'layer-accent-active-01' '#a8a8a8',
+  'field': 'field-01' '#f4f4f4',
+  'field-hover': 'field-hover-01' '#e8e8e8',
+  'border-subtle': 'border-subtle-00' '#e0e0e0',
+  'border-subtle-selected': 'border-subtle-selected-01' '#c6c6c6',
+  'border-strong': 'border-strong-01' '#8d8d8d',
+  'border-tile': 'border-tile-01' '#c6c6c6',
+);
+
 .cds-aichat--container--render {
   box-sizing: border-box;
   block-size: 100%;
@@ -50,6 +75,15 @@ Chat custom css properties
    * Contextual overrides are the deliberate exception: the phone block below
    * still declares tokens so that mode wins over a host value.
    */
+
+  @each $token, $first-layer in $-layer-tokens {
+    $source: list.nth($first-layer, 1);
+    $value: list.nth($first-layer, 2);
+    --_cds-aichat-#{$token}: var(
+      --cds-#{$token},
+      var(--cds-#{$source}, #{$value})
+    );
+  }
 }
 
 .cds-aichat--container--render.cds-aichat--is-phone {
@@ -76,8 +110,27 @@ Chat custom css properties
    Styles for Carbon components used within the chat
    ============================================================================ */
 
-.cds-aichat--dark {
-  scrollbar-color: theme.$layer-03 theme.$layer-01;
+// Light or dark follows `--cds-color-scheme` where the chat renders: `dark` is
+// dark and anything else is light. Each illustration renders both versions.
+// A browser without style queries shows the light art and its own scrollbar.
+.cds-aichat--color-scheme-dark {
+  display: none;
+}
+
+@container style(--cds-color-scheme: dark) {
+  .cds-aichat--color-scheme-light {
+    display: none;
+  }
+
+  .cds-aichat--color-scheme-dark {
+    display: unset;
+  }
+
+  // On the element below the render container, because an element can't
+  // query its own style. The shell's scroll areas inherit the color.
+  .cds-aichat--widget__layer {
+    scrollbar-color: theme.$layer-03 theme.$layer-01;
+  }
 }
 
 /* ============================================================================
@@ -254,6 +307,10 @@ Chat custom css properties
 .cds-aichat--widget__layer {
   block-size: 100%;
   inline-size: 100%;
+
+  @each $token, $first-layer in $-layer-tokens {
+    --cds-#{$token}: var(--_cds-aichat-#{$token});
+  }
 }
 
 .cds-aichat--widget__layer--hidden {

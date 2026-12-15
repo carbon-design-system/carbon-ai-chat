@@ -20,7 +20,6 @@ import { iconLoader } from '@carbon/web-components/es/globals/internal/icon-load
 import Restart16 from '@carbon/icons/es/restart/16.js';
 import { NativeChatView } from '../../shared/NativeChatView';
 import { shallowEqual } from '../../../../sdk/store/appStore';
-import { getCarbonTheme, selectCarbonTheme } from '../../../utils/carbonTheme';
 import type { IntlShape } from '../../../../sdk/utils/i18n';
 import type { AppState } from '../../../../types/state/AppState';
 import { renderErrorIllustration } from './panelIllustrations';
@@ -55,7 +54,6 @@ class ErrorBody extends NativeChatView {
   >;
   private intl: IntlShape;
   private assistantName: string;
-  private isDark = false;
   private readonly gradientID = uuid();
   private readonly contentTarget = Object.assign(
     document.createElement('div'),
@@ -82,12 +80,6 @@ class ErrorBody extends NativeChatView {
       (state) => state.config.public.assistantName,
       (assistantName) => {
         this.assistantName = assistantName;
-      }
-    );
-    this.selectStore(
-      (state) => getCarbonTheme(selectCarbonTheme(state)).isDarkTheme,
-      (isDark) => {
-        this.isDark = isDark;
       }
     );
     this.selectView(
@@ -146,7 +138,7 @@ class ErrorBody extends NativeChatView {
     return html`
       <div class="cds-aichat--catastrophic-error cds-aichat--panel-content">
         <div class="cds-aichat--catastrophic-error__error-text-container">
-          ${renderErrorIllustration(this.isDark ? 'dark' : 'light', this.gradientID)}
+          ${renderErrorIllustration(this.gradientID)}
           <div
             class="cds-aichat--catastrophic-error__error-heading"
             .textContent=${this.panelTitle ?? this.languagePack.errors_somethingWrong}></div>

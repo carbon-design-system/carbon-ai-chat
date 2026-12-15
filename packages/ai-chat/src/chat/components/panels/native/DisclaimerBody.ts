@@ -9,10 +9,10 @@
 
 import { html } from 'lit';
 import { property } from 'lit/decorators.js';
+import { ifDefined } from 'lit/directives/if-defined.js';
 import { defineCustomElement } from '@carbon/ai-chat-components/es/globals/register.js';
 import { prefix } from '@carbon/ai-chat-components/es/globals/settings.js';
 import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
-import { CarbonTheme } from '../../../../types/config/CarbonTheme';
 import { shallowEqual } from '../../../../sdk/store/appStore';
 import { DisclaimerReadState } from '../../../utils/panelBodyLifecycle';
 import { NativeChatView } from '../../shared/NativeChatView';
@@ -34,7 +34,6 @@ class DisclaimerBody extends NativeChatView {
     disclaimer_icon_label: string;
     disclaimer_title: string;
   };
-  private isDarkTheme = false;
   private isOpen = false;
 
   protected onViewConnected() {
@@ -47,16 +46,6 @@ class DisclaimerBody extends NativeChatView {
         this.languagePack = languagePack;
       },
       shallowEqual
-    );
-    this.selectStore(
-      (state) => {
-        const theme =
-          state.view.derivedConfig.themeWithDefaults.derivedCarbonTheme;
-        return theme === CarbonTheme.G90 || theme === CarbonTheme.G100;
-      },
-      (isDarkTheme) => {
-        this.isDarkTheme = isDarkTheme;
-      }
     );
     this.selectStore(
       (state) => state.view.persistedToBrowserStorage.viewState.mainWindow,
@@ -96,10 +85,15 @@ class DisclaimerBody extends NativeChatView {
   }
 
   protected renderView() {
+    const label = this.languagePack.disclaimer_icon_label;
     return html`
       <div class="cds-aichat--panel-content cds-aichat--disclaimer__content">
-        <div class="cds-aichat--disclaimer__icon">
-          ${renderChatBubble(this.isDarkTheme ? 'dark' : 'light', this.languagePack.disclaimer_icon_label, this.gradientID)}
+        <div
+          class="cds-aichat--disclaimer__icon"
+          role=${ifDefined(label ? 'img' : undefined)}
+          aria-label=${ifDefined(label || undefined)}
+          aria-hidden=${ifDefined(label ? undefined : 'true')}>
+          ${renderChatBubble(this.gradientID)}
         </div>
         <h1
           class="cds-aichat--disclaimer__title"

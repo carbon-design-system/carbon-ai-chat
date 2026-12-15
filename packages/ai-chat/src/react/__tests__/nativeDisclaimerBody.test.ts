@@ -129,9 +129,12 @@ describe('native disclaimer body', () => {
     expect(view.querySelector('[data-terms]')?.textContent).toBe(
       'Read these terms.'
     );
-    const svg = view.querySelector('.cds-aichat--disclaimer__icon > svg');
-    expect(svg).not.toBeNull();
-    expect(svg.getAttribute('aria-label')).toBe('Disclaimer icon');
+    const icon = view.querySelector('.cds-aichat--disclaimer__icon');
+    expect(
+      icon.querySelectorAll(':scope > svg[aria-hidden="true"]')
+    ).toHaveLength(2);
+    expect(icon.getAttribute('role')).toBe('img');
+    expect(icon.getAttribute('aria-label')).toBe('Disclaimer icon');
   });
 
   it('updates theme and locale without replacing HTML descendants or reacting to unrelated typing', async () => {
@@ -165,9 +168,11 @@ describe('native disclaimer body', () => {
     );
     await flush(view);
     expect(view.querySelector('h1')?.textContent).toBe('Conditions');
-    expect(view.querySelector('svg')?.getAttribute('aria-label')).toBe(
-      'Conditions icon'
-    );
+    expect(
+      view
+        .querySelector('.cds-aichat--disclaimer__icon')
+        ?.getAttribute('aria-label')
+    ).toBe('Conditions icon');
     expect(view.querySelector('linearGradient').id).toBe(gradientID);
     expect(view.querySelector('[data-stateful]')).toBe(input);
     expect(input.value).toBe('Kept');
