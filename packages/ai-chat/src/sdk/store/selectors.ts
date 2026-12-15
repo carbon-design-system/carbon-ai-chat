@@ -156,22 +156,15 @@ function selectInputIsDisabled(state: ConversationState): boolean {
 }
 
 /**
- * Effective visibility of the active input field. For the assistant input the
- * config baseline is `PublicConfig.promptLine.isOn`; a non-null override (the
- * deprecated `instance.updateInputFieldVisibility`, or the human-agent flow on
- * its own slice) wins. Defaults to visible when nothing specifies otherwise.
+ * Effective visibility of the active input field. The assistant input reads
+ * `ChatUIConfig.promptLine.isOn` and defaults to visible; the human-agent
+ * input is always visible.
  */
 function selectInputFieldVisible(state: ConversationState): boolean {
   if (selectIsInputToHumanAgent(state)) {
-    const override = getHumanAgentInputState(state).fieldVisible;
-    return override != null ? override : true;
+    return true;
   }
-  const override = getAssistantInputState(state).fieldVisible;
-  if (override != null) {
-    return override;
-  }
-  const configured = state.config.public.promptLine?.isOn;
-  return configured != null ? configured : true;
+  return state.config.public.promptLine?.isOn ?? true;
 }
 
 /**

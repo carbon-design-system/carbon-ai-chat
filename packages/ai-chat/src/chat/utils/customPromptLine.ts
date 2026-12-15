@@ -10,7 +10,6 @@
 import type { ServiceManager } from '../../sdk/services/ServiceManager';
 import type { AppState } from '../../types/state/AppState';
 import { WriteableElementName } from '../../types/instance/WriteableElements';
-import { selectInputState } from '../../sdk/store/selectors';
 import {
   getWriteableElementContent,
   hasMeaningfulContent,
@@ -26,11 +25,7 @@ export function hasCustomPromptLine(manager: ServiceManager): boolean {
 }
 
 export function selectCustomPromptLineVisible(state: AppState): boolean {
-  return (
-    selectInputState(state).fieldVisible ??
-    state.config.public.promptLine?.isOn ??
-    true
-  );
+  return state.config.public.promptLine?.isOn ?? true;
 }
 
 export function composerHasFocus(manager: ServiceManager): boolean {

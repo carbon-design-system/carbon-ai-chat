@@ -294,15 +294,6 @@ function createPrebuiltInstance(
       serviceManager.view.current?.instance.doAutoScroll(options);
     },
 
-    updateInputFieldVisibility: (isVisible: boolean) => {
-      consoleWarn(
-        'instance.updateInputFieldVisibility is deprecated. Use the promptLine.isOn property to configure this behavior.'
-      );
-      serviceManager.store.dispatch(
-        actions.updateInputState({ fieldVisible: isVisible }, false)
-      );
-    },
-
     updateInputIsDisabled: (isDisabled: boolean) => {
       consoleWarn(
         'instance.updateInputIsDisabled is deprecated. Use the promptLine.isDisabled property to configure this behavior.'

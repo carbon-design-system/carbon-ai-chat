@@ -520,7 +520,7 @@ const BUILT_IN_INPUT = [
 
 // @covers writeable-element.customPromptLine writeable-element.beforeInputElement
 // @covers writeable-element.afterInputElement writeable-element.promptLineSendButtonStart
-// @covers config.promptLine.isOn instance.updateInputFieldVisibility
+// @covers config.promptLine.isOn
 describe('customPromptLine', () => {
   contractSetup();
 
@@ -581,8 +581,8 @@ describe('customPromptLine', () => {
     ]);
   });
 
-  it('hides with promptLine.isOn false, and shows again on updateInputFieldVisibility(true)', async () => {
-    const { instance, tracked } = await mountWith(AROUND_INPUT, {
+  it('hides with promptLine.isOn false, and shows again when it turns true', async () => {
+    const { rerender, tracked } = await mountWith(AROUND_INPUT, {
       promptLine: { isOn: false },
     });
     expect(inputArea(tracked)).toEqual([
@@ -590,8 +590,11 @@ describe('customPromptLine', () => {
       N.AFTER_INPUT_ELEMENT,
     ]);
 
-    await act(async () => {
-      instance.updateInputFieldVisibility(true);
+    // A rerender replaces every prop, so it passes mountWith's props again.
+    await rerender({
+      openChatByDefault: true,
+      messaging: { customSendMessage: fakeBackend().customSendMessage },
+      promptLine: { isOn: true },
     });
     await waitFor(() =>
       expect(inputArea(tracked)).toEqual([

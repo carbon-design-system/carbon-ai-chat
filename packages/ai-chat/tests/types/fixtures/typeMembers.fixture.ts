@@ -61,7 +61,6 @@ export const chatUIInstanceKeeps1x: HasKeys<
   | 'state'
   | 'updateAssistantUnreadIndicatorVisibility'
   | 'updateCatastrophicErrorPanel'
-  | 'updateInputFieldVisibility'
   | 'updateInputIsDisabled'
   | 'updateIsChatLoadingCounter'
   | 'updateIsMessageLoadingCounter'

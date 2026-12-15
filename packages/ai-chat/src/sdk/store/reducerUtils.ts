@@ -76,7 +76,6 @@ const DEFAULT_INPUT_STATE: InputSlice = {
   rawValue: '',
   content: { type: 'doc', content: [{ type: 'paragraph' }] },
   focused: false,
-  fieldVisible: null,
   isReadonly: null,
   files: [],
   allowFileUploads: false,

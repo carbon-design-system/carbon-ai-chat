@@ -244,3 +244,7 @@ chat.state.select(
   (state) => state.input.rawValue,
   (rawValue: string) => rawValue
 );
+
+// 2.0 removes the input overrides; hosts set promptLine config instead.
+// @ts-expect-error Set promptLine.isOn instead.
+chat.updateInputFieldVisibility(false);

@@ -58,7 +58,7 @@ Failed writes do not call your updater or queue a value. Without custom content,
 
 Hide the input with {@link PromptLineConfig.isOn | isOn}. Make it read-only with {@link PromptLineConfig.isDisabled | isDisabled}. That is the narrow form of {@link ChatUIConfig.isReadonly | isReadonly}, which freezes the whole chat. {@link PromptLineConfig.isSendDisabled | isSendDisabled} gates only the send button and the Enter key. The editor stays editable. A {@link ChatUIInstanceMessaging.send | messaging.send} call from your code is never gated. To show the stop streaming button for work that outlives a request, set {@link PromptLineConfig.showStopStreamingButton | showStopStreamingButton}; see [Server communication](./CustomServer.md#show-the-button-for-work-outside-a-request). To show a message in the prompt line, set {@link PromptLineConfig.error | error}. It takes a title, an optional description, and an optional collapsible flag.
 
-> **Note**: {@link ChatUIInstance.updateInputFieldVisibility | updateInputFieldVisibility} and {@link ChatUIInstance.updateInputIsDisabled | updateInputIsDisabled} are deprecated. Use {@link PromptLineConfig.isOn | isOn} and {@link PromptLineConfig.isDisabled | isDisabled} instead.
+> **Note**: {@link ChatUIInstance.updateInputIsDisabled | updateInputIsDisabled} is deprecated. Use {@link PromptLineConfig.isDisabled | isDisabled} instead.
 
 ## Placeholder and character limit
 

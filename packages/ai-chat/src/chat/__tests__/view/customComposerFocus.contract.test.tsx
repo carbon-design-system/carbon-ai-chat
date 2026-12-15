@@ -49,12 +49,13 @@ async function finishStartup(instance: ChatUIInstance): Promise<void> {
 describe('public custom composer focus', () => {
   contractSetup();
 
-  it('focuses supplied input content only while the public visibility override permits it', async () => {
-    const mount = await contractChat({
+  it('focuses supplied input content only while promptLine.isOn permits it', async () => {
+    const props = (isOn: boolean) => ({
       openChatByDefault: true,
-      promptLine: { isOn: false },
+      promptLine: { isOn },
       messaging: { skipWelcome: true },
     });
+    const mount = await contractChat(props(false));
     const outside = document.createElement('button');
     document.body.append(outside);
     const input = suppliedInput();
@@ -68,13 +69,13 @@ describe('public custom composer focus', () => {
       outside.focus();
       expect(mount.instance.requestFocus()).toBe(false);
       expect(activeElement()).toBe(outside);
-      await act(async () => mount.instance.updateInputFieldVisibility(true));
+      await mount.rerender(props(true));
       expect(mount.instance.requestFocus()).toBe(true);
       expect(activeElement()).toBe(input);
       expect(mount.instance.requestFocus()).toBe(true);
       expect(activeElement()).toBe(input);
       outside.focus();
-      await act(async () => mount.instance.updateInputFieldVisibility(false));
+      await mount.rerender(props(false));
       expect(mount.instance.requestFocus()).toBe(false);
       expect(activeElement()).toBe(outside);
     } finally {
