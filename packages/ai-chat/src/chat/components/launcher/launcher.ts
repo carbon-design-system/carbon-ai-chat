@@ -325,6 +325,7 @@ class LauncherView extends NativeChatView {
           .tooltipPosition=${tooltipPosition}
           tooltip-text=${this.languagePack.launcher_ariaIsExpanded}>
           ${iconLoader(Close16, {
+            class: 'cds-aichat--launcher-extended__close-icon',
             'aria-label': this.languagePack.launcher_ariaIsExpanded,
             slot: 'icon',
             focusable: 'false',
