@@ -354,6 +354,16 @@ describe('native launcher', () => {
     ).toBe('Dismiss launcher notification');
   });
 
+  it('marks the close icon with its own class so clicks pass through it', async () => {
+    const { view } = await createLauncher();
+    const icon = view.querySelector(
+      '.cds-aichat--launcher-extended__close-button svg'
+    );
+    expect(
+      icon?.classList.contains('cds-aichat--launcher-extended__close-icon')
+    ).toBe(true);
+  });
+
   it('releases timers and subscriptions, then reconnects once with current values', async () => {
     jest.useFakeTimers();
     const { host, view, store, subscriptions } = await createLauncher({
