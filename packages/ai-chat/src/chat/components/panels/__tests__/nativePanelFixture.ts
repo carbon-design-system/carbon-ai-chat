@@ -128,7 +128,7 @@ export async function fixture(
     onAcceptDisclaimer: vi.fn(),
     answerPrompt: vi.fn(),
     finishCustomPanelTransition: vi.fn(),
-    closeCustomPanel: vi.fn(),
+    closeCustomPanel: vi.fn(async () => true),
     closeResponsePanel: vi.fn(),
     clearResponsePanelContent: vi.fn(),
     closeIFramePanel: vi.fn(),
