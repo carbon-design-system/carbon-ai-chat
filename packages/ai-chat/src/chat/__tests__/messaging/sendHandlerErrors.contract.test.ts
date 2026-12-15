@@ -14,7 +14,6 @@ import {
   BusEventSend,
   BusEventType,
   MessageErrorState,
-  MessageResponseTypes,
   OnErrorData,
   OnErrorType,
   SendOptions,
@@ -88,7 +87,6 @@ const HANDLERS: [string, HandlerType][] = [
 // @covers instance.send event.pre:send event.send state.status state.messages
 // @covers config.messaging.customSendMessage config.onError
 // @covers export.aiChatEntry.OnErrorType export.aiChatEntry.MessageErrorState
-// @covers response-type.inline_error
 describeShared('a throwing send handler', (makeDriver) => {
   it.each(HANDLERS)(
     'rejects send() with the very error a %s handler throws, and calls no customSendMessage',
@@ -149,20 +147,15 @@ describeShared('a throwing send handler', (makeDriver) => {
   );
 
   it.each(HANDLERS)(
-    'adds an inline error response after a silent send whose %s handler throws',
+    'adds no response after a silent send whose %s handler throws',
     async (_name, type) => {
       const chat = await makeDriver();
       throwFor(chat, type, 'hello', new Error('handler failed'));
       await settle(chat, 'hello', { silent: true });
-      const messages = chat.messages();
-      expect(messages).toHaveLength(2);
-      expect(messages[1]).toMatchObject({ thread_id: 'main' });
-      const reply = messages[1] as {
-        output?: { generic?: { response_type: string }[] };
-      };
-      expect(reply.output.generic.map((item) => item.response_type)).toEqual([
-        MessageResponseTypes.INLINE_ERROR,
-      ]);
+      // Only the silent request itself may be stored.
+      expect(
+        chat.messages().filter((message) => !('input' in message))
+      ).toEqual([]);
     }
   );
   it.each(HANDLERS)(

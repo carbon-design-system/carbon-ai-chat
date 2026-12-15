@@ -30,6 +30,7 @@ import {
   ids,
   outputTexts,
   recordEvents,
+  shownText,
   textResponse,
 } from '../helpers/contract';
 
@@ -284,6 +285,81 @@ async function mountWithHistory(
 
 const stateIDs = (instance: ChatInstance) =>
   instance.getState().messages.map(({ id }) => id);
+
+/** Every element, through open shadow roots, whose own `role` host holds `text`. */
+function elementsWithText(root: ParentNode, text: string): Element[] {
+  const found: Element[] = [];
+  const visit = (node: ParentNode) => {
+    for (const element of Array.from(node.querySelectorAll('[role]'))) {
+      if (shownText(element).trim() === text) {
+        found.push(element);
+      }
+    }
+    for (const element of Array.from(node.querySelectorAll('*'))) {
+      if (element.shadowRoot) {
+        visit(element.shadowRoot);
+      }
+    }
+  };
+  visit(root);
+  return found;
+}
+
+// @covers config.messaging.customLoadHistory config.strings state.messages
+describe('history and what the chat drew for it', () => {
+  contractSetup();
+
+  async function mountWith(items: HistoryItem[]) {
+    const { instance } = await contractChat({
+      openChatByDefault: true,
+      strings: { messages_requestCancelled: 'History request cancelled' },
+      messaging: {
+        customSendMessage: fakeBackend({ autoResolve: true }).customSendMessage,
+        customLoadHistory: async () => items,
+      },
+    });
+    return instance;
+  }
+
+  it('draws Request cancelled for a request saved as cancelled', async () => {
+    const cancelled = historyRequest('q1', 'stopped question', T0);
+    (cancelled.message as { history?: object }).history = { cancelled: true };
+    const instance = await mountWith([
+      cancelled,
+      historyRequest('q2', 'later question', T1),
+    ]);
+    await waitFor(() => expect(stateIDs(instance)).toEqual(['q1', 'q2']));
+    await waitFor(() =>
+      expect(shownText(document.body)).toContain('History request cancelled')
+    );
+    // The line sits after the cancelled request's bubble and before the next one.
+    const shown = shownText(document.body);
+    const line = shown.indexOf('History request cancelled');
+    expect(shown.indexOf('You said')).toBeLessThan(line);
+    expect(shown.lastIndexOf('You said')).toBeGreaterThan(line);
+    // The line is no live region of its own; a live stop announces it once instead.
+    const holders = elementsWithText(document, 'History request cancelled');
+    expect(holders.map((element) => element.getAttribute('role'))).toEqual([
+      'none',
+    ]);
+  });
+
+  it('drops a response whose output is null and keeps the rest', async () => {
+    const instance = await mountWith([
+      { message: { id: 'bad', output: null } as unknown as Message, time: T0 },
+      historyResponse('a1', 'kept answer', T1),
+    ]);
+    await waitFor(() => expect(stateIDs(instance)).toEqual(['a1']));
+  });
+
+  it('keeps a response whose output is empty', async () => {
+    const instance = await mountWith([
+      { message: { id: 'empty', output: {} } as unknown as Message, time: T0 },
+      historyResponse('a1', 'kept answer', T1),
+    ]);
+    await waitFor(() => expect(stateIDs(instance)).toEqual(['empty', 'a1']));
+  });
+});
 
 // @covers config.messaging.customLoadHistory event.history:begin
 // @covers event.history:end state.messages state.status state.activeResponseId

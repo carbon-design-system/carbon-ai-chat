@@ -7,21 +7,24 @@
  *  @license
  */
 
-import { act, waitFor } from '@testing-library/react';
+import { act } from '@testing-library/react';
 
 import {
   BusEventPreReceive,
   BusEventReceive,
   BusEventType,
   MessageResponse,
-  MessageResponseTypes,
+  OnErrorType,
 } from '../../../aiChatEntry';
 import {
   ContractDriver,
+  contractChat,
+  contractSetup,
   deferred,
   describeShared,
   finishSend,
   ids,
+  mainPanelText,
   outputTexts,
   recordEvents,
   startSend,
@@ -46,6 +49,18 @@ async function addAndCatch(
   });
   return caught;
 }
+
+/** Text a malformed message carries outside its output, so a test can show it never draws. */
+const MALFORMED_MARKER = 'Malformed message marker';
+
+/** Messages whose `output` the chat can't read, each with a label for the test title. */
+const MALFORMED_OUTPUTS: [string, MessageResponse][] = [
+  ['missing', { id: 'bad' }],
+  ['undefined', { id: 'bad', output: undefined }],
+  ['null', { id: 'bad', output: null }],
+  ['a string', { id: 'bad', output: MALFORMED_MARKER }],
+  ['a number', { id: 'bad', output: 3 }],
+].map(([label, message]) => [label as string, message as MessageResponse]);
 
 // @covers instance.messaging.addMessage state.messages event.pre:receive event.receive
 describeShared('addMessage', (makeDriver) => {
@@ -253,41 +268,57 @@ describeShared('addMessage', (makeDriver) => {
     ]);
   });
 
-  // @covers config.strings
-  it('stores a generated inline_error response in place of one with no output', async () => {
-    const errorText = 'Custom single-message error';
-    const chat = await makeDriver({
-      strings: { errors_singleMessage: errorText },
-    });
+  it.each(MALFORMED_OUTPUTS)(
+    'stores nothing for a message whose output is %s',
+    async (_label, message) => {
+      const chat = await makeDriver({ onError: () => undefined });
+      await add(chat, { ...message });
+      expect(chat.messages()).toEqual([]);
+      expect(mainPanelText()).not.toContain(MALFORMED_MARKER);
+    }
+  );
+
+  it('fires pre:receive and receive once for a message with no output', async () => {
+    const chat = await makeDriver({ onError: () => undefined });
     const events = recordEvents(chat, [
       BusEventType.PRE_RECEIVE,
       BusEventType.RECEIVE,
     ]);
     await add(chat, { id: 'no-output' } as MessageResponse);
-    await waitFor(() =>
-      expect(events.of(BusEventType.RECEIVE)).toHaveLength(2)
-    );
-    const messages = chat.messages() as MessageResponse[];
-    expect(messages).toHaveLength(1);
-    const generatedID = messages[0].id;
-    expect(generatedID).not.toBe('no-output');
-    // The text is the host's `errors_singleMessage` string.
-    expect(messages[0].output.generic).toEqual([
-      { response_type: MessageResponseTypes.INLINE_ERROR, text: errorText },
-    ]);
-    // Both go through pre:receive and receive; the original's receive fires
-    // without it ever being stored.
+    expect(events.types()).toEqual(['pre:receive', 'receive']);
     expect(
       events
         .of<BusEventPreReceive>(BusEventType.PRE_RECEIVE)
         .map((event) => event.data.id)
-    ).toEqual(['no-output', generatedID]);
+    ).toEqual(['no-output']);
     expect(
       events
         .of<BusEventReceive>(BusEventType.RECEIVE)
         .map((event) => event.data.id)
-    ).toEqual(['no-output', generatedID]);
+    ).toEqual(['no-output']);
   });
+
+  it('logs one console error for a message with no output', async () => {
+    const chat = await makeDriver({ onError: () => undefined });
+    const error = vi.mocked(console.error);
+    error.mockClear();
+    await add(chat, { id: 'no-output' } as MessageResponse);
+    expect(error).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([{}, { generic: [] }])(
+    'accepts an empty output %j and draws nothing',
+    async (output) => {
+      const onError = vi.fn();
+      const chat = await makeDriver({ onError });
+      const error = vi.mocked(console.error);
+      error.mockClear();
+      await add(chat, { id: 'empty', output } as MessageResponse);
+      expect(ids(chat)).toEqual(['empty']);
+      expect(onError).not.toHaveBeenCalled();
+      expect(error).not.toHaveBeenCalled();
+    }
+  );
 
   it('stores a frozen response with no id under a generated one, and fires both events', async () => {
     const chat = await makeDriver();
@@ -386,4 +417,30 @@ describeShared('addMessage and status', (makeDriver) => {
     expect(new Set(statuses)).toEqual(new Set(['ready']));
     expect(chat.status()).toBe('ready');
   });
+});
+
+// @covers instance.messaging.addMessage config.onError export.aiChatEntry.OnErrorType state.error
+describe('addMessage with no usable output', () => {
+  contractSetup();
+
+  it.each(MALFORMED_OUTPUTS)(
+    'reports a message with no output to onError when output is %s',
+    async (_label, message) => {
+      const onError = vi.fn();
+      const { instance } = await contractChat({ onError });
+      await act(() => instance.messaging.addMessage({ ...message }));
+      expect(onError).toHaveBeenCalledTimes(1);
+      expect(onError).toHaveBeenCalledWith({
+        errorType: OnErrorType.RENDER,
+        message: expect.any(String),
+        otherData: {
+          messageID: 'bad',
+          missing: ['output'],
+          message: expect.objectContaining({ id: 'bad' }),
+        },
+      });
+      expect(instance.getState().error).toBeNull();
+      expect(instance.getState().status).toBe('ready');
+    }
+  );
 });

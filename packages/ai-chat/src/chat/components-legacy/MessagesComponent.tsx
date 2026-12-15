@@ -249,6 +249,7 @@ type MessagesLanguagePackStrings = Pick<
   | 'messages_scrollHandleEnd'
   | 'messages_processingLabel'
   | 'messages_scrollMoreButton'
+  | 'messages_requestCancelled'
 >;
 
 /**
@@ -933,7 +934,7 @@ class MessagesComponent extends PureComponent<MessagesProps, MessagesState> {
    * @param messageIDForInput The ID of the last message response that can receive input.
    */
   renderMessages(messageIDForInput: string) {
-    const { drawnItems } = this.props;
+    const { drawnItems, languagePack } = this.props;
     const renderMessageArray: ReactNode[] = [];
     const lastMessageID = drawnItems[drawnItems.length - 1]?.message.id;
     const metadataList = buildRenderableMessageMetadata(
@@ -972,6 +973,20 @@ class MessagesComponent extends PureComponent<MessagesProps, MessagesState> {
           metadata.previousIsUnnamedRequest
         )
       );
+      if (
+        metadata.isLastMessageItem &&
+        isRequest(metadata.fullMessage) &&
+        metadata.fullMessage.history?.cancelled
+      ) {
+        // The resolve path announces a live stop, so the line adds no status region of its own.
+        renderMessageArray.push(
+          <Fragment key={`${metadata.fullMessage.id}:cancelled`}>
+            <SystemMessage role="none">
+              {languagePack.messages_requestCancelled}
+            </SystemMessage>
+          </Fragment>
+        );
+      }
     });
 
     return renderMessageArray;
@@ -1102,6 +1117,7 @@ const selectMessagesStrings = (
   messages_scrollHandleEnd: state.languagePack.messages_scrollHandleEnd,
   messages_processingLabel: state.languagePack.messages_processingLabel,
   messages_scrollMoreButton: state.languagePack.messages_scrollMoreButton,
+  messages_requestCancelled: state.languagePack.messages_requestCancelled,
 });
 
 const selectPublicMessagesState = (state: PublicChatState) => ({

@@ -11,6 +11,7 @@ import { act, waitFor } from '@testing-library/react';
 
 import {
   CancellationReason,
+  MessageRequest,
   MessageResponse,
   MessageState,
 } from '../../../aiChatEntry';
@@ -24,6 +25,7 @@ import {
   finishSend,
   instanceSender,
   outputTexts,
+  pause,
   shownText,
   startSend,
   textResponse,
@@ -135,7 +137,7 @@ describe('native stream stop notices', () => {
   );
 
   it.each([MessageState.COMPLETE, MessageState.ERROR])(
-    'keeps the cancellation notice after an owned response reaches %s while the sender waits',
+    'adds no notice when a stop follows an owned reply that reached %s',
     async (state) => {
       const { instance, sender } = await openChat();
       const started = await startSend(sender, 'hello');
@@ -155,15 +157,17 @@ describe('native stream stop notices', () => {
       await click(byRole('button', strings.input_stopResponse));
       await act(() => started.done);
       const messages = instance.getState().messages;
-      expect(messages.map((message) => message.id).slice(0, 2)).toEqual([
+      expect(messages.map((message) => message.id)).toEqual([
         started.sent.request.id,
         response.id,
       ]);
-      expect(messages).toHaveLength(3);
-      expect((messages[2] as MessageResponse).output.generic[0]).toMatchObject({
-        response_type: 'system',
-        title: strings.messages_requestCancelled,
-      });
+      expect(
+        (messages[0] as MessageRequest).history?.cancelled
+      ).toBeUndefined();
+      await pause();
+      expect(shownText(document.body)).not.toContain(
+        strings.messages_requestCancelled
+      );
     }
   );
 
@@ -183,17 +187,20 @@ describe('native stream stop notices', () => {
       const started = await startSend(sender, 'hello');
       await click(byRole('button', strings.input_stopResponse));
       await act(() => started.done);
-      const responses = instance
-        .getState()
-        .messages.filter(
+      const { messages } = instance.getState();
+      expect(
+        messages.filter(
           (message) =>
             message.id !== started.sent.request.id && message.id !== 'unrelated'
-        ) as MessageResponse[];
-      expect(responses).toHaveLength(1);
-      expect(responses[0].output.generic[0]).toMatchObject({
-        response_type: 'system',
-        title: strings.messages_requestCancelled,
-      });
+        )
+      ).toEqual([]);
+      expect(
+        (
+          messages.find(
+            (message) => message.id === started.sent.request.id
+          ) as MessageRequest
+        ).history?.cancelled
+      ).toBe(true);
       expect(instance.getState().status).toBe('ready');
       await waitFor(() =>
         expect(shownText(document.body)).toContain(

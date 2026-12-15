@@ -23,6 +23,8 @@ children:
 
 2.0.0 is the first major release since 1.0.0. It removes the APIs that 1.x deprecated, renames others, deprecates a few, and changes some behavior. This guide covers `@carbon/ai-chat`.
 
+Some types list a fixed set of values, such as error types and item statuses. Where a type's docs say so, a 2.x minor release may add values to it, so handle values you don't know.
+
 Use it as a lookup map. Find a 1.x name from your code in the [lookup map](#lookup-map), then follow its topic link. Each topic page lists its changes, with what to do and code from before and after.
 
 Start with the [changes nothing warns about](#changes-nothing-warns-about). Your build and the browser console flag the rest.

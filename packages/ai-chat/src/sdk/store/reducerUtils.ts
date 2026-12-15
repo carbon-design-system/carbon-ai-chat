@@ -531,7 +531,7 @@ function keepStreamedItemsOnly(
   message: MessageResponse
 ): ConversationState {
   const messageID = message.id;
-  const itemIDsInNewMessage = message.output.generic
+  const itemIDsInNewMessage = (message.output.generic ?? [])
     .map((item) => streamItemID(messageID, item))
     .filter(Boolean);
 

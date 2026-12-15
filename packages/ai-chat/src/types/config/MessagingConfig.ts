@@ -69,7 +69,7 @@ export type UpsertMessageUpdater = (
 ) => Promise<MessageResponse> | MessageResponse;
 
 /**
- * Reasons why a message request was cancelled via the abort signal.
+ * Reasons why a message request was cancelled via the abort signal. A 2.x minor release may add members, so handle values you don't know.
  *
  * @category Messaging
  */

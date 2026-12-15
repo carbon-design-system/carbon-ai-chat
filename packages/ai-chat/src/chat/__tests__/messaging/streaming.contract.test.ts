@@ -147,6 +147,41 @@ describeShared('status during a stream', (makeDriver) => {
   });
 });
 
+/** A `final_response` chunk for `responseID` with no `output`. */
+const finalWithoutOutput = (responseID: string) =>
+  ({ final_response: { id: responseID } }) as unknown as Parameters<
+    typeof addChunk
+  >[1];
+
+// @covers instance.messaging.addMessageChunk state.messages state.messageItems config.onError
+describe('a final_response with no output', () => {
+  contractSetup();
+
+  it('adds no response for a final_response with no output', async () => {
+    const { instance } = await contractChat({ onError: () => undefined });
+    await addChunk(instance, partialText('r1', 'a', 'Partial'));
+    await addChunk(instance, finalWithoutOutput('r1'));
+    const { messages } = instance.getState();
+    expect(messages.map((message) => message.id)).toEqual(['r1']);
+    expect(outputTexts(messages[0] as MessageResponse)).toEqual(['Partial']);
+  });
+
+  it('settles the streamed items when final_response has no output', async () => {
+    const { instance } = await contractChat({ onError: () => undefined });
+    await addChunk(instance, partialText('r1', 'a', 'Partial'));
+    expect(instance.getState().messageItems.map((item) => item.status)).toEqual(
+      ['streaming']
+    );
+    await addChunk(instance, finalWithoutOutput('r1'));
+    await waitFor(() =>
+      expect(
+        instance.getState().messageItems.map((item) => item.status)
+      ).toEqual(['complete'])
+    );
+    expect(instance.getState().status).toBe('ready');
+  });
+});
+
 // @covers event.pre:receive event.receive instance.messaging.addMessageChunk
 describeShared('receive events for a stream', (makeDriver) => {
   it('fires pre:receive then receive once, at final_response only', async () => {

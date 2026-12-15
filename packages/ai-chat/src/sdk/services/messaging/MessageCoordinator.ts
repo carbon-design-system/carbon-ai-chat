@@ -16,6 +16,7 @@ import { coordinateSend, type SendOrder } from './coordinateSend';
 import type {
   LoadingDirection,
   MessagePresentationPort,
+  PortAnnouncement,
   StreamAnnouncementContent,
 } from './presentationPort';
 import type { MessageRequest } from '../../../types/messaging/Messages';
@@ -344,6 +345,10 @@ class MessageCoordinator {
 
   announceSendFailure() {
     this.presentation?.announceSendFailure?.();
+  }
+
+  announce(message: PortAnnouncement) {
+    this.presentation?.announce?.(message);
   }
 
   announceStreamStarts(messageID: string, content: StreamAnnouncementContent) {
@@ -752,8 +757,8 @@ class MessageCoordinator {
     this.getSendWorkflow().rejectFinalErrorOnMessage(request, text, markFailed);
   }
 
-  resolveCancelledMessage(request: PendingMessageRequest) {
-    this.getSendWorkflow().resolveCancelledMessage(request);
+  resolveCancelledMessage(request: PendingMessageRequest, reason?: string) {
+    this.getSendWorkflow().resolveCancelledMessage(request, reason);
   }
 
   public registerRequestGeneration(

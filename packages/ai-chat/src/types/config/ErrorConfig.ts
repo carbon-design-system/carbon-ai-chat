@@ -11,6 +11,7 @@ import type { ErrorData } from './ChatSDKErrorData';
 
 /**
  * The different categories of errors that the system can record. These values are published for end user consumption.
+ * A 2.x minor release may add members, so handle values you don't know.
  *
  * @category Config
  * @category SDK
@@ -27,7 +28,9 @@ export enum OnErrorType {
    * item from {@link ChatInstanceMessaging.upsertMessage} that is missing fields the chat needs to draw it after a
    * {@link MessageState.COMPLETE} or {@link MessageState.ERROR} write. User cancellation does not report unfinished items.
    * For that report, `otherData` holds `messageID`, `responseType`, `missing` (the path of
-   * each field to fix, such as `rows[0].cells`), and `item` (the item as sent).
+   * each field to fix, such as `rows[0].cells`), and `item` (the item as sent). It also reports a message whose
+   * `output` isn't an object, which the chat doesn't add; then `otherData` holds `messageID`, `missing: ['output']`,
+   * and `message` (the message as sent).
    */
   RENDER = 'RENDER',
 

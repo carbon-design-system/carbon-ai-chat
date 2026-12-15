@@ -12,7 +12,7 @@ import { DeepPartial } from '../utilities/DeepPartial';
 import { GenericItem } from './Messages';
 
 /**
- * The different type of error states a given message can be in.
+ * The different type of error states a given message can be in. A 2.x minor release may add members, so handle values you don't know.
  *
  * @category Messaging
  * @category SDK

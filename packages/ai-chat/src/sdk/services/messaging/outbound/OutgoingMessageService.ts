@@ -9,12 +9,9 @@
 
 import cloneDeep from 'lodash-es/cloneDeep.js';
 import { inputItemData } from '../../../schema/inputItemData';
-import { outputItemData } from '../../../schema/outputItemData';
 import type {
-  GenericItem,
   MessageInputType,
   MessageRequest,
-  MessageResponse,
   MessageResponseTypes,
   StructuredData,
 } from '../../../../types/messaging/Messages';
@@ -63,72 +60,12 @@ class OutgoingMessageService {
     return { localMessage };
   }
 
-  prepareCancellation(
-    title: string,
-    id: string,
-    timestamp: number,
-    threadID: string,
-    responseType: MessageResponseTypes.SYSTEM
-  ): MessageResponse {
-    return this.prepareResponse(
-      { response_type: responseType, title },
-      id,
-      timestamp,
-      threadID
-    );
-  }
-
-  prepareInlineError(
-    text: string,
-    id: string,
-    timestamp: number,
-    localID: string,
-    threadID: string,
-    responseType: MessageResponseTypes.INLINE_ERROR
-  ) {
-    const originalMessage = this.prepareResponse(
-      { response_type: responseType, text },
-      id,
-      timestamp,
-      threadID
-    );
-    const localMessage = outputItemData(
-      originalMessage.output.generic[0],
-      originalMessage,
-      localID
-    );
-    return { originalMessage, localMessage };
-  }
-
-  prepareResponseItem(
-    item: GenericItem,
-    message: MessageResponse,
-    localID: string
-  ) {
-    return outputItemData(item, message, localID);
-  }
-
-  private prepareResponse(
-    item: GenericItem,
-    id: string,
-    timestamp: number,
-    threadID: string
-  ): MessageResponse {
-    return {
-      output: { generic: [item] },
-      id,
-      thread_id: threadID,
-      history: { timestamp },
-      ui_state_internal: { from_history: false },
-    };
-  }
-
   copyRequest(message: MessageRequest): MessageRequest {
     return cloneDeep(message);
   }
 }
 
-/** The one instance the send, cancel and error paths share; it holds no state. */
+/** The one instance the send paths share; it holds no state. */
 const outgoingMessageService = new OutgoingMessageService();
 
 export { OutgoingMessageService, outgoingMessageService };

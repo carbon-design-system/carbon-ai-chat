@@ -84,8 +84,8 @@ class SendWorkflow {
     );
   }
 
-  resolveCancelledMessage(request: PendingMessageRequest) {
-    this.outboundCoordinator.resolveCancelledMessage(request);
+  resolveCancelledMessage(request: PendingMessageRequest, reason?: string) {
+    this.outboundCoordinator.resolveCancelledMessage(request, reason);
   }
 
   /**

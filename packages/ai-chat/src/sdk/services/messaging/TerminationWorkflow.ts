@@ -832,9 +832,10 @@ class TerminationWorkflow {
           this.moveToNextQueueItem();
         }
       } else {
-        // Only create "Request canceled" system message if we haven't started streaming yet
+        // Nothing streamed yet: the request may be marked cancelled.
         this.serviceManager.messageCoordinator.resolveCancelledMessage(
-          pendingRequest
+          pendingRequest,
+          reason
         );
       }
     }

@@ -31,6 +31,7 @@ import {
   isDateResponseType,
   findSelectedChoiceIndex,
   isButtonResponseType,
+  hasUsableOutput,
   isEventRequest,
   isOptionItem,
   isPause,
@@ -246,9 +247,10 @@ async function notesToMessages(
     const pushAndPrepareMessage = (historyItem: HistoryItem) => {
       const { message } = historyItem;
 
+      // A response without an output object is dropped, as a live one is.
       if (
         !isEventRequest(message) &&
-        (isRequest(message) || isResponse(message))
+        (isRequest(message) || hasUsableOutput(message))
       ) {
         addMessage(message, loadingState, historyItem);
       }

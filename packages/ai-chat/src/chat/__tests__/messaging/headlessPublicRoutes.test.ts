@@ -62,8 +62,7 @@ async function bootMode(
   withAdapter: boolean,
   customSendMessage: NonNullable<
     PublicConfig['messaging']
-  >['customSendMessage'] = async () => undefined,
-  normalizeCancellationIDs = false
+  >['customSendMessage'] = async () => undefined
 ) {
   const config = {
     ...createBaseConfig(),
@@ -77,34 +76,13 @@ async function bootMode(
   const manager = (boot.serviceManager.messageCoordinator as any)
     .serviceManager as ServiceManager;
   const trace: string[] = [];
-  const cancellationIDs = new Map<string, string>();
-  const traceResponseID = (message: MessageResponse) => {
-    const items = message.output.generic;
-    if (
-      normalizeCancellationIDs &&
-      items.length === 1 &&
-      items[0].response_type === MessageResponseTypes.SYSTEM &&
-      'title' in items[0] &&
-      items[0].title ===
-        boot.store.getState().languagePack.messages_requestCancelled
-    ) {
-      if (!cancellationIDs.has(message.id)) {
-        cancellationIDs.set(
-          message.id,
-          `cancellation-${cancellationIDs.size + 1}`
-        );
-      }
-      return cancellationIDs.get(message.id);
-    }
-    return message.id;
-  };
   const record = (label: string) => {
     const state = boot.instance.state.get();
     const messages = state.messages.map((message) =>
       'input' in message
         ? { request: 'text' in message.input ? message.input.text : 'event' }
         : {
-            response: traceResponseID(message),
+            response: message.id,
             items: message.output.generic.map((item) =>
               'text' in item
                 ? item.text
@@ -131,7 +109,6 @@ async function bootMode(
     trace,
     record,
     visible,
-    cancellationIDs,
     dispose: () => {
       if (withAdapter) {
         manager.messageCoordinator.disposeReasoningObserver();

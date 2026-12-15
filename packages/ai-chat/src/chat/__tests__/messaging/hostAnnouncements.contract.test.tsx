@@ -284,10 +284,14 @@ describe('public host message announcements', () => {
     }
   });
 
-  it('announces the inline error a failed silent send adds once, and never shows the silent request', async () => {
+  it('announces the failure once for a failed silent send, with no bubble', async () => {
     const notice = 'Owned silent failure notice';
+    const failed = 'Owned silent failed announcement';
     const { mount, log } = await openRecorded({
-      strings: { errors_singleMessage: notice },
+      strings: {
+        errors_singleMessage: notice,
+        errors_ariaMessageFailed: failed,
+      },
       messaging: {
         customSendMessage: async () => {
           throw new Error('Owned silent send rejected');
@@ -301,13 +305,14 @@ describe('public host message announcements', () => {
           instance.send('Hidden silent question', { silent: true })
         ).rejects.toThrow();
       });
-      await waitFor(() => expect(mainPanelText()).toContain(notice));
-      await waitFor(() => expect(log.count(notice)).toBe(1));
+      await waitFor(() => expect(log.count(failed)).toBe(1));
       await deliverBarrier(instance, log, 'Announced barrier after failure');
       // A repeat the barrier's own render set off would be queued after the
       // barrier, so wait it out.
       await pause(DELIVERY_WINDOW);
-      expect(log.count(notice)).toBe(1);
+      expect(log.count(failed)).toBe(1);
+      expect(log.count(notice)).toBe(0);
+      expect(mainPanelText()).not.toContain(notice);
       expect(mainPanelText()).not.toContain('Hidden silent question');
       expect(log.count('Hidden silent question')).toBe(0);
     } finally {
@@ -590,6 +595,96 @@ describe('public host announcement policy', () => {
       await pause(DELIVERY_WINDOW);
       expect(log.count(closed)).toBe(1);
       expect(log.count(opened)).toBe(1);
+    } finally {
+      log.stop();
+      await act(async () => mount.unmount());
+    }
+  });
+});
+
+// @covers config.strings instance.messaging.stop instance.messaging.restartConversation
+// @covers config.messaging.customLoadHistory
+describe('public host request-cancelled announcements', () => {
+  contractSetup();
+
+  const cancelled = 'Owned request cancelled notice';
+
+  it('announces the request-cancelled notice once after a stop', async () => {
+    const backend = fakeBackend();
+    const { mount, log } = await openRecorded({
+      strings: { messages_requestCancelled: cancelled },
+      messaging: { customSendMessage: backend.customSendMessage },
+    });
+    const { instance } = mount;
+    try {
+      let sent: Promise<void>;
+      await act(async () => {
+        sent = instance.send('Stopped question');
+      });
+      await backend.next();
+      await act(async () => {
+        await instance.messaging.stop();
+        await sent;
+      });
+      await waitFor(() => expect(mainPanelText()).toContain(cancelled));
+      await waitFor(() => expect(log.count(cancelled)).toBe(1));
+      await deliverBarrier(instance, log, 'Announced barrier after stop');
+      await pause(DELIVERY_WINDOW);
+      expect(log.count(cancelled)).toBe(1);
+      expect(log.count(cancelled, 'assertive')).toBe(0);
+    } finally {
+      log.stop();
+      await act(async () => mount.unmount());
+    }
+  });
+
+  it('announces nothing when a restart cancels a request', async () => {
+    const backend = fakeBackend();
+    const { mount, log } = await openRecorded({
+      strings: { messages_requestCancelled: cancelled },
+      messaging: { customSendMessage: backend.customSendMessage },
+    });
+    const { instance } = mount;
+    try {
+      let sent: Promise<void>;
+      await act(async () => {
+        sent = instance.send('Restarted question');
+      });
+      await backend.next();
+      await act(async () => {
+        await instance.messaging.restartConversation();
+        await sent;
+      });
+      await deliverBarrier(instance, log, 'Announced barrier after restart');
+      await pause(DELIVERY_WINDOW);
+      expect(log.count(cancelled)).toBe(0);
+    } finally {
+      log.stop();
+      await act(async () => mount.unmount());
+    }
+  });
+
+  it('announces nothing for a request loaded from history as cancelled', async () => {
+    const history: HistoryItem[] = [
+      {
+        message: {
+          id: 'loaded-cancelled',
+          input: { text: 'Loaded stopped question' },
+          history: { cancelled: true },
+        },
+        time: '2024-01-01T12:00:00.000Z',
+      },
+    ];
+    const { mount, log } = await openRecorded({
+      strings: { messages_requestCancelled: cancelled },
+    });
+    const { instance } = mount;
+    try {
+      await act(() => instance.messaging.insertHistory(history));
+      await waitFor(() => expect(mainPanelText()).toContain(cancelled));
+      await deliverBarrier(instance, log, 'Announced barrier after history');
+      await pause(DELIVERY_WINDOW);
+      expect(log.count(cancelled)).toBe(0);
     } finally {
       log.stop();
       await act(async () => mount.unmount());

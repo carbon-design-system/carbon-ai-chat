@@ -13,8 +13,7 @@ import {
   BusEventType,
   CancellationReason,
   ChatInstance,
-  MessageResponse,
-  MessageResponseTypes,
+  MessageRequest,
   PersistableState,
   PublicConfig,
   ViewType,
@@ -31,6 +30,7 @@ import {
   pause,
   recordEvents,
   showUnread,
+  shownText,
   startSend,
   textResponse,
 } from '../helpers/contract';
@@ -121,6 +121,7 @@ describe('destroySession', () => {
   it('cancels an in-flight send with CONVERSATION_RESTARTED, and the send settles', async () => {
     const backend = fakeBackend();
     const { instance } = await contractChat({
+      strings: { messages_requestCancelled: 'Destroy request cancelled' },
       messaging: {
         skipWelcome: true,
         customSendMessage: backend.customSendMessage,
@@ -134,11 +135,12 @@ describe('destroySession', () => {
     expect(signal.reason).toBe(CancellationReason.CONVERSATION_RESTARTED);
     await expect(started.done).resolves.toBeUndefined();
     const { messages, status } = instance.getState();
-    expect(messages).toHaveLength(2);
-    expect(messages[0].id).toBe(started.sent.request.id);
-    const [item] = (messages[1] as MessageResponse).output.generic;
-    expect(item.response_type).toBe(MessageResponseTypes.SYSTEM);
+    expect(messages.map(({ id }) => id)).toEqual([started.sent.request.id]);
+    expect((messages[0] as MessageRequest).history?.cancelled).toBe(true);
     expect(status).toBe('ready');
+    await waitFor(() =>
+      expect(shownText(document.body)).toContain('Destroy request cancelled')
+    );
   });
 
   it('leaves no session in sessionStorage until the next change saves one', async () => {

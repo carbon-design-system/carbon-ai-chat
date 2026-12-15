@@ -170,7 +170,6 @@ describeShared('message timeout', (makeDriver) => {
 
 // @covers config.messaging.customSendMessage state.status state.messages
 // @covers export.aiChatEntry.MessageErrorState instance.send
-// @covers response-type.inline_error
 describeShared('send failure', (makeDriver) => {
   async function failedSend(
     chat: ContractDriver,
@@ -206,19 +205,25 @@ describeShared('send failure', (makeDriver) => {
     );
   });
 
-  it('adds an inline error response after a silent send fails', async () => {
-    const chat = await makeDriver();
-    const { started } = await failedSend(chat, 'backend down', {
+  it('adds no response when a silent send fails', async () => {
+    const errors: OnErrorData[] = [];
+    const chat = await makeDriver({ onError: (data) => errors.push(data) });
+    const { started, settled } = await failedSend(chat, 'backend down', {
       silent: true,
     });
-    const messages = chat.messages();
-    expect(messages).toHaveLength(2);
-    expect(messages[0].id).toBe(started.sent.request.id);
-    const reply = messages[1] as {
-      output?: { generic?: { response_type: string }[] };
-    };
-    expect(reply.output.generic.map((item) => item.response_type)).toEqual([
-      MessageResponseTypes.INLINE_ERROR,
+    expect(settled.resolved).toBe(false);
+    expect((settled as { error: Error }).error.message).toBe('backend down');
+    expect(errors).toEqual([
+      {
+        errorType: OnErrorType.MESSAGE_COMMUNICATION,
+        message: SEND_ERROR_MESSAGE,
+        otherData: 'backend down',
+        messageID: started.sent.request.id,
+      },
+    ]);
+    expect(chat.status()).toBe('error');
+    expect(chat.messages().map((message) => message.id)).toEqual([
+      started.sent.request.id,
     ]);
   });
 

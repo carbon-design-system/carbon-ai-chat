@@ -19,6 +19,7 @@ import { act, waitFor } from '@testing-library/react';
 import {
   BusEventType,
   CancellationReason,
+  MessageRequest,
   MessageResponse,
   MessageResponseTypes,
   MessageState,
@@ -634,7 +635,7 @@ describe('the stop button', () => {
   });
 
   // @covers config.messaging.showStopButtonImmediately
-  it('cancels a send with no response yet, and adds a request-cancelled system message with no receive events', async () => {
+  it('cancels a send with no response yet, marks the request cancelled, and stores no note', async () => {
     const chat = await openChat({
       strings: STOP_STRINGS,
       messaging: { showStopButtonImmediately: true },
@@ -650,28 +651,67 @@ describe('the stop button', () => {
     expect(events.typesExcept(BusEventType.STATE_CHANGE)).toEqual([
       'stopStreaming',
     ]);
-    const [request, notice] = chat.instance.getState().messages;
-    expect(request.id).toBe(started.sent.request.id);
-    expect(notice).toEqual({
-      id: expect.any(String),
-      thread_id: 'main',
-      history: { timestamp: expect.any(Number) },
-      output: {
-        generic: [
-          {
-            response_type: 'system',
-            title: STOP_STRINGS.messages_requestCancelled,
-          },
-        ],
-      },
-    });
-    expect(chat.instance.getState().messages).toHaveLength(2);
+    const { messages } = chat.instance.getState();
+    expect(messages.map((message) => message.id)).toEqual([
+      started.sent.request.id,
+    ]);
+    expect((messages[0] as MessageRequest).history?.cancelled).toBe(true);
     expect(chat.instance.getState().status).toBe('ready');
     await waitFor(() =>
       expect(shownText(document.body)).toContain(
         STOP_STRINGS.messages_requestCancelled
       )
     );
+  });
+
+  it('leaves a cancelled silent request unmarked', async () => {
+    const chat = await openChat({
+      strings: STOP_STRINGS,
+      messaging: { showStopButtonImmediately: true },
+    });
+    const started = await startSend(chat.sender, 'hello', { silent: true });
+    await act(async () => {
+      await chat.instance.messaging.stop();
+      await started.done;
+    });
+    const { messages } = chat.instance.getState();
+    expect(messages.map((message) => message.id)).toEqual([
+      started.sent.request.id,
+    ]);
+    expect((messages[0] as MessageRequest).history?.cancelled).toBeUndefined();
+    await pause();
+    expect(shownText(document.body)).not.toContain(
+      STOP_STRINGS.messages_requestCancelled
+    );
+  });
+
+  // @covers instance.messaging.restartConversation
+  it('adds no notes while a restart cancels pending requests', async () => {
+    const chat = await openChat({ strings: STOP_STRINGS });
+    const first = await startSend(chat.sender, 'first');
+    let second: Promise<void>;
+    await act(async () => {
+      second = chat.instance.send('second');
+    });
+    const snapshots: (readonly unknown[])[] = [];
+    const unsubscribe = chat.instance.state.subscribe(() => {
+      snapshots.push(chat.instance.getState().messages);
+    });
+    try {
+      await act(() => chat.instance.messaging.restartConversation());
+      await act(async () => {
+        await first.done;
+        await second;
+      });
+    } finally {
+      unsubscribe();
+    }
+    expect(snapshots.length).toBeGreaterThan(0);
+    for (const messages of snapshots) {
+      expect(
+        messages.filter((message) => !('input' in (message as object)))
+      ).toEqual([]);
+    }
   });
 
   // @covers config.input.showStopStreamingButton
