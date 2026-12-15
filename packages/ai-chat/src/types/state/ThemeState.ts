@@ -7,28 +7,16 @@
  *  @license
  */
 
-import type { CarbonTheme } from '../config/CarbonTheme';
 import type { CornersType } from '../config/CornersType';
 
 /**
- * The theme state.
+ * The chat's AI styling and corners.
  */
 interface ThemeState {
   /**
    * Enables Carbon AI theme styling. Defaults to true.
    */
   aiEnabled: boolean;
-
-  /**
-   * Which Carbon theme tokens are currently in effect.
-   * Null indicates the chat inherits tokens from the host page.
-   */
-  derivedCarbonTheme: CarbonTheme | null;
-
-  /**
-   * The originally selected Carbon theme tokens. Null indicates inheritance from the host page.
-   */
-  originalCarbonTheme: CarbonTheme | null;
 
   /**
    * The resolved corners configuration for the chat.

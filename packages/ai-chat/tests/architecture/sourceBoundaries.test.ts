@@ -150,7 +150,6 @@ const chatServices = [
   'CustomPanelInstance.ts',
   'CustomPanelManager.ts',
   'MessagePresentationAdapter.ts',
-  'ThemeWatcherService.ts',
   'ViewService.ts',
   'ariaAnnouncer.ts',
   'assistantInputCommands.ts',

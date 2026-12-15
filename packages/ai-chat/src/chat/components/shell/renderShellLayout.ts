@@ -33,7 +33,6 @@ import type { InputFunctions } from '../../utils/inputTypes';
 export interface ShellLayoutInputs {
   container: {
     className: string;
-    theme: string;
     dir: string;
     namespace: string;
     label: string;
@@ -215,7 +214,6 @@ export function renderShellLayout(
   return html`
     <div
       class=${classMap(classes(container.className))}
-      data-theme=${container.theme}
       dir=${container.dir}
       data-namespace=${container.namespace}
       role="region"

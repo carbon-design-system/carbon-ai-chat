@@ -59,13 +59,7 @@ export async function applyConfigChangesDynamically(
   const store = chatStore(serviceManager);
 
   const currentState = store.getState();
-  const currentTheme = currentState.view.derivedConfig.themeWithDefaults;
   const derivedConfig = createDerivedConfig(newConfig);
-
-  // The chat always inherits the host page's theme, which ThemeWatcherService
-  // resolves after mount. Recomputing the config resets that value, so carry it forward.
-  derivedConfig.themeWithDefaults.derivedCarbonTheme =
-    currentTheme.derivedCarbonTheme;
 
   // BACKBONE: the shared update path replaces the config, keeping the
   // references of unchanged sub-objects, and pushes the conversation's

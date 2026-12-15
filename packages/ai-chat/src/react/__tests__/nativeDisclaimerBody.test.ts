@@ -16,7 +16,6 @@ import type { ServiceManager } from '../../sdk/services/ServiceManager';
 import { chatMountStateContext } from '../../web-components/shared/chat-mount-state-context';
 import { createIntl } from '../../sdk/utils/i18n';
 import actions from '../../sdk/store/actions';
-import { CarbonTheme } from '../../types/config/CarbonTheme';
 import {
   applyConfigChange,
   makeConfigStore,
@@ -137,7 +136,7 @@ describe('native disclaimer body', () => {
     expect(icon.getAttribute('aria-label')).toBe('Disclaimer icon');
   });
 
-  it('updates theme and locale without replacing HTML descendants or reacting to unrelated typing', async () => {
+  it('updates locale without replacing HTML descendants or reacting to unrelated typing', async () => {
     const { view, state, store } = await createBody();
     const input = view.querySelector<HTMLInputElement>('[data-stateful]');
     input.value = 'Kept';
@@ -159,13 +158,6 @@ describe('native disclaimer body', () => {
         disclaimer_icon_label: 'Conditions icon',
       },
     });
-    // Rebuilding the config resets the theme, so the theme watcher's dark result goes second.
-    store.dispatch(
-      viewActions.updateThemeState({
-        ...store.getState().view.derivedConfig.themeWithDefaults,
-        derivedCarbonTheme: CarbonTheme.G100,
-      })
-    );
     await flush(view);
     expect(view.querySelector('h1')?.textContent).toBe('Conditions');
     expect(

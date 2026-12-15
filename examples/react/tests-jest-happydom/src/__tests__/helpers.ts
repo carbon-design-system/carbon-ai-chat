@@ -71,7 +71,7 @@ export async function openChat(customElement: Element): Promise<ShadowRoot> {
   const { launcher, alreadyOpen } = await waitFor(
     () => {
       // The launcher button (and main panel) live behind nested shadow
-      // boundaries — Carbon `cds-button`, `cds-layer`, and the chat's own
+      // boundaries — Carbon `cds-button` and the chat's own
       // sub-components each open their own shadow root. `deepQuerySelector`
       // walks every one; a plain `shadowRoot.querySelector` would only see
       // the outermost shadow tree.

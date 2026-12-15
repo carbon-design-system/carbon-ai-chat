@@ -344,6 +344,28 @@ describe('host layout and theme', () => {
     expect(host.before.mock.calls[0][0]).toBe(host.instance);
   });
 
+  it('nothing polls or observes the page for a theme', async () => {
+    const setInterval = vi.spyOn(window, 'setInterval');
+    const observe = vi.spyOn(MutationObserver.prototype, 'observe');
+    const { instance } = await mount({ openChatByDefault: true });
+    await act(() =>
+      instance.messaging.addMessage({
+        id: 'host-no-watcher',
+        output: {
+          generic: [
+            { response_type: MessageResponseTypes.TEXT, text: 'Watched?' },
+          ],
+        },
+      })
+    );
+    expect(setInterval.mock.calls.map(([, delay]) => delay)).not.toContain(
+      1000
+    );
+    const observed = observe.mock.calls.map(([target]) => target);
+    expect(observed).not.toContain(document.documentElement);
+    expect(observed).not.toContain(document.head);
+  });
+
   it("a code block follows the page's syntax tokens", async () => {
     document.documentElement.style.setProperty('--cds-aichat-width', '600px');
     hostColors('#161616', '#654321');

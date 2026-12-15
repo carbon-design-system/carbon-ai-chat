@@ -32,7 +32,6 @@ This supports lazy initialization, handles circular dependencies, and makes test
 ## Archetypes
 
 - **Simple data adapter:** [`HistoryService`](../src/sdk/services/HistoryService.ts) loads and transforms history data.
-- **Mount-owned watcher:** [`ThemeWatcherService`](../src/chat/services/ThemeWatcherService.ts) watches the page's theme. It reads the DOM, so it lives in `chat/services/`: the container connects it at mount and disconnects it on release.
 - **Orchestration engine:** [`MessageCoordinator`](../src/sdk/services/messaging/MessageCoordinator.ts) owns assistant flows through private workflows and pure state models.
 
 ## When to create a service

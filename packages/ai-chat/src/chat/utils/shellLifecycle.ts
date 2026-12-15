@@ -874,7 +874,6 @@ export class ShellLifecycle {
             IS_PHONE_IN_PORTRAIT_MODE &&
             !publicConfig.disableCustomElementMobileEnhancements,
         }),
-        theme: theme.derivedCarbonTheme,
         dir,
         namespace: namespaceName,
         label: regionLabel,

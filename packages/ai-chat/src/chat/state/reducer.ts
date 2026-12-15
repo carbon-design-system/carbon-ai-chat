@@ -18,7 +18,6 @@ import type {
   ViewPartitionState,
 } from '../../types/state/ViewPartitionState';
 import type { DerivedConfig } from '../../types/state/AppConfig';
-import type { ThemeState } from '../../types/state/ThemeState';
 import type { AnnounceMessage } from '../../types/state/AnnounceMessage';
 import type { CatastrophicErrorPanelState } from '../../types/state/panels/CatastrophicErrorPanelState';
 import type { PersistedState } from '../../types/state/PersistedState';
@@ -67,7 +66,6 @@ import {
   UPDATE_CATASTROPHIC_ERROR_PANEL,
   SET_VIEW_VALUE,
   SET_DERIVED_CONFIG,
-  UPDATE_THEME_STATE,
 } from './actions';
 import {
   DEFAULT_CITATION_PANEL_STATE,
@@ -173,14 +171,6 @@ const viewReducers: Record<string, ViewReducer> = {
       ? state
       : { ...state, derivedConfig: next };
   },
-
-  [UPDATE_THEME_STATE]: (
-    state: ViewPartitionState,
-    { themeState }: { themeState: ThemeState }
-  ) => ({
-    ...state,
-    derivedConfig: { ...state.derivedConfig, themeWithDefaults: themeState },
-  }),
 
   [RESET_IS_LOADING_COUNTER]: (state: ViewPartitionState) => ({
     ...state,
