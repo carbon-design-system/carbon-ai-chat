@@ -10,6 +10,7 @@
 import cloneDeep from 'lodash-es/cloneDeep.js';
 import cloneDeepWith from 'lodash-es/cloneDeepWith.js';
 import isEqual from 'lodash-es/isEqual.js';
+import type { BusEventType } from '../../types/events/eventBusTypes';
 import type { Message } from '../../types/messaging/Messages';
 import type { LocalMessageItem } from '../../types/messaging/LocalMessageItem';
 import type { ServiceManager } from '../services/ServiceManager';
@@ -36,7 +37,12 @@ export function watchPayloadEdits(
   type: string,
   payload: unknown
 ): () => void {
-  if (warnedEditTypes.get(serviceManager)?.has(type)) {
+  // When the bus reports no handler for the type, nothing can edit the payload, so skip the
+  // deep copy.
+  if (
+    warnedEditTypes.get(serviceManager)?.has(type) ||
+    serviceManager.eventBus?.hasListeners?.(type as BusEventType) === false
+  ) {
     return () => {};
   }
   const before = cloneDeep(payload);
