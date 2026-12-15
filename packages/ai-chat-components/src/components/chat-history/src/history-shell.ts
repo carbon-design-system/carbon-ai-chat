@@ -55,7 +55,8 @@ class CDSAIChatHistoryShell extends LitElement {
   /**
    * After the app removes the deleted row, move focus to the next row and optionally fire `history-item-selected`
    * when the deleted row was selected (detail from `cds-aichat-history-delete-panel` with `item-id` set).
-   * With no row left, focus moves to the toolbar.
+   * With no row left, focus moves to the toolbar. Focus moves only when it was lost, so focus the
+   * app placed elsewhere stays.
    */
   private _handleHistoryDeleteConfirm = (event: Event) => {
     const detail = (event as CustomEvent).detail ?? {};
@@ -86,7 +87,9 @@ class CDSAIChatHistoryShell extends LitElement {
         );
       }
 
-      nextHost.focus();
+      if (this._isFocusLost(deletePanel)) {
+        nextHost.focus();
+      }
     });
   };
 

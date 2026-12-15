@@ -504,6 +504,21 @@ describe('history focus after delete', () => {
     expect(isRowFocused(item('c'))).to.be.true;
   });
 
+  it('leaves focus where the app put it after the delete is confirmed', async () => {
+    const { shell, button, item } = await setup(['a', 'b', 'c'], 'b');
+    const outside = document.createElement('button');
+    document.body.append(outside);
+    shell.addEventListener('history-delete-confirm', () => outside.focus());
+    try {
+      button('danger').click();
+      await afterRepaint();
+      expect(document.activeElement).to.equal(outside);
+      expect(isRowFocused(item('c'))).to.be.false;
+    } finally {
+      outside.remove();
+    }
+  });
+
   it('moves focus to the toolbar after the last row is deleted', async () => {
     const { shell, button } = await setup(['a'], 'a');
     button('danger').click();
