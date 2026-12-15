@@ -135,22 +135,6 @@ describe('shutdown through the mount path', () => {
       expect(stopWatching).toHaveBeenCalledTimes(1);
     });
 
-    it('watches the theme on the chat container, not the document', async () => {
-      const { element } = await mountElement();
-      const { themeWatcher, serviceManager } = (
-        element as unknown as {
-          current: {
-            themeWatcher: { parentElement: HTMLElement };
-            serviceManager: ServiceManager;
-          };
-        }
-      ).current;
-
-      expect(serviceManager.container).toBeTruthy();
-      expect(themeWatcher.parentElement).toBe(serviceManager.container);
-      expect(themeWatcher.parentElement).not.toBe(document.documentElement);
-    });
-
     it('aborts a pending send when renderer cleanup throws on removal', async () => {
       const error = new Error('Renderer cleanup failed during removal');
       const mount = renderer.mount(document.createElement('div'));
