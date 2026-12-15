@@ -412,7 +412,7 @@ describe('native shell failure surface', () => {
 describe('native shell launcher placement', () => {
   const launcherOf = (view: ChatShell) =>
     view.querySelector('cds-aichat-launcher-view');
-  const showLauncher = async (instance: ChatInstance) => {
+  const showLauncher = async (instance: ChatUIInstance) => {
     await act(() => instance.changeView(ViewType.LAUNCHER));
   };
 
