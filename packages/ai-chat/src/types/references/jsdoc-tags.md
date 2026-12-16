@@ -14,7 +14,7 @@ An untagged symbol falls into the `*` catchall. That bucket is not a valid desti
 
 **Anything reachable from the headless SDK surface is tagged `SDK`**, so that one page is the whole surface and a reader never leaves it to find out what a value holds. A type that belongs to the conversation alone carries `SDK` by itself. A type shared with the prebuilt chat — `Message`, `StructuredData`, `ResponseUserProfile` — carries `SDK` alongside the category it already has.
 
-**A type the SDK surface names is also named `ChatSDK…`**, and where that name already ships, today's name extends the SDK's rather than being renamed: `interface ChatUIInstanceMessaging extends ChatInstanceMessaging {}`. The extension runs outward only — the prebuilt chat's types extend the SDK's, never the reverse. ADR-0002 decides both rules.
+**The `SDK` category doesn't decide a type's name.** Shared types take `Chat` or no qualifier, prebuilt types take `ChatUI`, and types only the SDK uses take `ChatSDK` and are `@experimental`. A qualified type extends its shared pair: `interface ChatUIInstanceMessaging extends ChatInstanceMessaging`. Read [naming.md](naming.md) before naming one.
 
 ## `@experimental`
 
