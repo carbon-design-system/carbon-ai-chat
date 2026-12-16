@@ -194,7 +194,6 @@ export class Demo extends LitElement {
           .messaging=${config.messaging}
           .layout=${config.layout}
           .openChatByDefault=${config.openChatByDefault}
-          .launcher=${config.launcher}
           class="chat-custom-element"></cds-aichat>
       </div>
     `;

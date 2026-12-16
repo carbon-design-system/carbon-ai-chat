@@ -214,7 +214,6 @@ export class Demo extends LitElement {
                       <cds-aichat
                         class=${this._getFloatClass()}
                         .messaging=${config.messaging}
-                        .launcher=${config.launcher}
                         .onAfterRender=${this._onAfterRender}
                         .onViewChange=${this._onViewChange}
                         @animationend=${this._onAnimationEnd}></cds-aichat>

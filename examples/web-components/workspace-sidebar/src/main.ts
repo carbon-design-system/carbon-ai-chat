@@ -389,7 +389,6 @@ export class Demo extends LitElement {
           .messaging=${config.messaging}
           .layout=${config.layout}
           .openChatByDefault=${config.openChatByDefault}
-          .launcher=${config.launcher}
           .renderUserDefinedResponse=${this.renderUserDefinedCallback}
           class="chat-custom-element">
           <div slot="workspacePanelElement">

@@ -92,7 +92,6 @@ export class Demo extends LitElement {
                 .messaging=${config.messaging}
                 .layout=${config.layout}
                 .openChatByDefault=${config.openChatByDefault}
-                .launcher=${config.launcher}
                 .header=${config.header}
                 .onAfterRender=${this._onAfterRender}></cds-aichat>
             `
