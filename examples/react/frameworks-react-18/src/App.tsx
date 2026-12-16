@@ -24,6 +24,7 @@
 
 import {
   ChatContainer,
+  type ChatContainerProps,
   ChatCustomElement,
   PublicConfig,
 } from '@carbon/ai-chat';
@@ -91,24 +92,26 @@ function HostPropsProbe() {
   const [phase, setPhase] = React.useState('initial');
   const [lastClick, setLastClick] = React.useState('none');
   const updated = phase === 'updated';
-  const hostProps: React.HTMLAttributes<HTMLElement> =
-    phase === 'omitted'
-      ? {}
-      : {
-          id: `host-${phase}`,
-          className: `host-${phase}`,
-          title: phase,
-          hidden: updated,
-          draggable: !updated,
-          spellCheck: !updated,
-          contentEditable: updated,
-          tabIndex: updated ? 3 : 2,
-          'aria-label': phase,
-          'aria-hidden': updated,
-          style: updated ? { padding: '4px' } : { color: 'rgb(1, 2, 3)' },
-          onClick: (event) =>
-            setLastClick(`${phase}:${event.currentTarget.localName}`),
-        };
+  const hostProps: Omit<
+    React.HTMLAttributes<HTMLElement>,
+    keyof ChatContainerProps
+  > = phase === 'omitted'
+    ? {}
+    : {
+        id: `host-${phase}`,
+        className: `host-${phase}`,
+        title: phase,
+        hidden: updated,
+        draggable: !updated,
+        spellCheck: !updated,
+        contentEditable: updated,
+        tabIndex: updated ? 3 : 2,
+        'aria-label': phase,
+        'aria-hidden': updated,
+        style: updated ? { padding: '4px' } : { color: 'rgb(1, 2, 3)' },
+        onClick: (event) =>
+          setLastClick(`${phase}:${event.currentTarget.localName}`),
+      };
 
   return (
     <>
