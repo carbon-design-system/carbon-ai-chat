@@ -11,11 +11,11 @@ import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.j
 import './reasoning-summary.css';
 
 import {
+  type BusEvent,
   BusEventType,
   type BusEventUserDefinedResponse,
   type ChatInstance,
   type PublicConfig,
-  type UserDefinedItem,
 } from '@carbon/ai-chat';
 import { html, LitElement } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
@@ -28,8 +28,22 @@ interface ReasoningSummaryPayload {
   citations?: string[];
 }
 
-interface SlotData {
-  message: UserDefinedItem;
+function isUserDefinedResponse(
+  event: BusEvent
+): event is BusEventUserDefinedResponse {
+  return event.type === BusEventType.USER_DEFINED_RESPONSE;
+}
+
+// Checks the payload's shape at runtime, so the render code can trust its fields.
+function isReasoningSummary(value: unknown): value is ReasoningSummaryPayload {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'user_defined_type' in value &&
+    value.user_defined_type === 'reasoning_summary' &&
+    'summary' in value &&
+    typeof value.summary === 'string'
+  );
 }
 
 const config: PublicConfig = {
@@ -56,29 +70,33 @@ export class Demo extends LitElement {
   accessor instance!: ChatInstance;
 
   @state()
-  accessor slotsBySlotName: Record<string, SlotData> = {};
+  accessor summariesBySlotName: Record<string, ReasoningSummaryPayload> = {};
 
   onBeforeRender = (instance: ChatInstance) => {
     this.instance = instance;
     instance.on({
       type: BusEventType.USER_DEFINED_RESPONSE,
-      handler: this.handleUserDefinedResponse,
+      handler: (event: BusEvent) => {
+        if (isUserDefinedResponse(event)) {
+          this.handleUserDefinedResponse(event);
+        }
+      },
     });
   };
 
   handleUserDefinedResponse = (event: BusEventUserDefinedResponse) => {
-    const next = { ...this.slotsBySlotName };
-    next[event.data.slot] = { message: event.data.message as UserDefinedItem };
-    this.slotsBySlotName = next;
+    const { slot, message } = event.data;
+    if (!slot || !isReasoningSummary(message.user_defined)) {
+      return;
+    }
+    this.summariesBySlotName = {
+      ...this.summariesBySlotName,
+      [slot]: message.user_defined,
+    };
   };
 
   renderUserDefinedSlots() {
-    return Object.entries(this.slotsBySlotName).map(([slot, data]) => {
-      const payload = data.message.user_defined as
-        ReasoningSummaryPayload | undefined;
-      if (payload?.user_defined_type !== 'reasoning_summary') {
-        return null;
-      }
+    return Object.entries(this.summariesBySlotName).map(([slot, payload]) => {
       return html`
         <div slot=${slot}>
           <div class="reasoning-summary">
