@@ -242,17 +242,17 @@ it.each(pairs)('%s extends %s', (name, shared) => {
   ).toEqual([]);
 });
 
+/** Whether an interface declaration of `symbol` names `Omit` in a heritage clause. */
+function extendsThroughOmit(symbol: ts.Symbol) {
+  const heritage = (symbol.declarations ?? [])
+    .filter(ts.isInterfaceDeclaration)
+    .flatMap((declaration) => declaration.heritageClauses ?? [])
+    .flatMap((clause) => [...clause.types]);
+  return heritage.some(({ expression }) => expression.getText() === 'Omit');
+}
+
 it('extends no qualified type through Omit', () => {
-  const omitting = qualified.filter((name) =>
-    (allTypes.get(name)!.declarations ?? []).some(
-      (declaration) =>
-        ts.isInterfaceDeclaration(declaration) &&
-        (declaration.heritageClauses ?? []).some((clause) =>
-          clause.types.some(
-            (heritage) => heritage.expression.getText() === 'Omit'
-          )
-        )
-    )
-  );
-  expect(omitting).toEqual([]);
+  expect(
+    qualified.filter((name) => extendsThroughOmit(allTypes.get(name)!))
+  ).toEqual([]);
 });
