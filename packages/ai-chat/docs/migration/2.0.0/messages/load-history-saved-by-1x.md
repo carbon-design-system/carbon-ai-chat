@@ -22,7 +22,7 @@ Hosts that saved 1.x transcripts and load them into 2.0, through {@link PublicCo
 When it loads history, and on each message you add, the chat makes two changes before any handler sees the data:
 
 - A `system` item with `variant: 'agent'` or `variant: 'date'` gets `variant: 'divider'`. 1.x drew all three the same way, so the line looks the same.
-- A history message with no `id`, or an empty one, gets a stable ID. The same saved item gets the same ID each time it loads, so inserting the same items twice shows each message once. A live message with no `id` still gets a random one.
+- A history message with no `id`, or an empty one, gets a stable ID. The same saved item gets the same ID each time it loads, so inserting the same items twice shows each message once. A live message with no `id` still gets a random one, and a warning in development.
 
 It never adds `request_id`, and it keeps fields of your own. The chat's own conversion is planned for removal in 3.0. {@link migrateHistoryFrom1x} runs the same conversion, so you can rewrite stored history before then.
 
@@ -50,13 +50,14 @@ In a development build, each chat prints each of these warnings once:
 
 - The chat converted messages in a 1.x shape. It names {@link migrateHistoryFrom1x}.
 - A lossy shape was in the data: a top-level or nested `date` item, a `pause` item, `chain_of_thought`, or a panel's `ai_enabled`.
+- A message you added live had no `id`, so the chat gave it a random one.
 
 A production build prints nothing, so don't rely on the warnings to find old data.
 
 ### What to do
 
 - Keep returning your saved items as they are. They load in 2.0 with no change from you.
-- Set an `id` on every history item. 2.0 fills a missing one and warns, and 3.0 requires it.
+- Set an `id` on every message, in history and in each message you add live. 2.0 fills a missing one and warns, and 3.0 requires it.
 - Before 3.0, rewrite stored history with {@link migrateHistoryFrom1x}, on your server or in the browser.
 - Decide what to do with each shape in the table above.
 
