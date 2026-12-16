@@ -96,7 +96,7 @@ function installPlaywright(root) {
   write(
     root,
     'node_modules/@carbon/ai-chat/server.mjs',
-    'export const PageObjectId = { INPUT: "input", LAUNCHER: "launcher", HOME_SCREEN_PANEL: "homescreen" };\n'
+    'export const PageObjectId = { INPUT: "input", HOME_SCREEN_PANEL: "homescreen" };\n'
   );
 }
 
@@ -416,9 +416,10 @@ test('refuses symlink destinations and invalid option values', async (context) =
 test('startup checks observe the selected surface without opening a panel', async (context) => {
   const root = fixture(context);
   for (const [startup, id] of [
-    ['input', 'INPUT'],
-    ['launcher', 'LAUNCHER'],
-    ['homescreen', 'HOME_SCREEN_PANEL'],
+    ['input', ['INPUT']],
+    // The example's own launcher, found by role rather than a chat test ID.
+    ['launcher', []],
+    ['homescreen', ['HOME_SCREEN_PANEL']],
   ]) {
     const result = await scaffoldExampleE2e(
       { ...createOptions, startup, 'dry-run': true },
@@ -442,7 +443,7 @@ test('startup checks observe the selected surface without opening a panel', asyn
       ts.forEachChild(node, visit);
     }
     visit(spec);
-    assert.deepEqual(selectedIds, [id]);
+    assert.deepEqual(selectedIds, id);
     assert.equal(
       calls.some((name) => name.endsWith('.click')),
       false
