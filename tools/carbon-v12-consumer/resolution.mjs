@@ -47,12 +47,8 @@ import * as ChatServerEntry from '@carbon/ai-chat/es/serverEntry.js';
 import ContainerHost from '@carbon/ai-chat/es/web-components/cds-aichat-container/index.js';
 import CustomElementHost from '@carbon/ai-chat/es/web-components/cds-aichat-custom-element/index.js';
 import ChatHost from '@carbon/ai-chat/es/web-components/cds-aichat/index.js';
-import OriginalContainerHost from '@carbon/ai-chat/dist/es/web-components/cds-aichat-container/index.js';
-import OriginalCustomElementHost from '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
 import type { PublicConfig as DeepConfig } from '@carbon/ai-chat/es/types/config/PublicConfig.js';
-import type { PublicConfig as OriginalDeepConfig } from '@carbon/ai-chat/dist/es/types/config/PublicConfig.js';
 import { selectShouldSanitizeHTML } from '@carbon/ai-chat/es/chat/utils/shouldSanitizeHTML.js';
-import { selectShouldSanitizeHTML as originalSelectShouldSanitizeHTML } from '@carbon/ai-chat/dist/es/chat/utils/shouldSanitizeHTML.js';
 
 const canonical: typeof CardElement = CanonicalCard;
 const reactBarrelCard: typeof Card = ReactBarrelCard;
@@ -115,8 +111,6 @@ const entryApi: typeof ChatRoot = ChatEntry;
 const serverApi: typeof ChatServer = ChatServerEntry;
 const containerConstructor: CustomElementConstructor = ContainerHost;
 const outerConstructor: CustomElementConstructor = CustomElementHost;
-const oldContainer: typeof ContainerHost = OriginalContainerHost;
-const oldOuter: typeof CustomElementHost = OriginalCustomElementHost;
 const container = new ContainerHost();
 const outer = new CustomElementHost();
 const containerTag: string = ContainerHost.is;
@@ -139,19 +133,13 @@ const aggregateAsReact: ComponentType<any> = AggregateCard;
 outer.aiEnabled = 'yes';
 // Deep imports carry types that reach through the module's relative imports.
 const deepHeader: DeepConfig['header'] = { title: 'Deep' };
-const originalDeepHeader: OriginalDeepConfig['header'] = deepHeader;
 // @ts-expect-error A deep type-only module keeps its imported field types.
 const invalidDeepHeader: DeepConfig['header'] = { title: 1 };
-// @ts-expect-error The dist alias resolves the same declaration.
-const invalidOriginalDeepHeader: OriginalDeepConfig['header'] = { title: 1 };
 const sanitizes: boolean = selectShouldSanitizeHTML({ config: { public: {} } } as Parameters<typeof selectShouldSanitizeHTML>[0]);
-const sameSelector: typeof selectShouldSanitizeHTML = originalSelectShouldSanitizeHTML;
 // @ts-expect-error A deep runtime module keeps its imported parameter types.
 selectShouldSanitizeHTML(1);
-// @ts-expect-error The dist alias resolves the same declaration.
-originalSelectShouldSanitizeHTML(1);
 
-export { reactBarrelCard, reactBarrelAutocomplete, reactBarrelHistoryShell, toolbarProps, componentPackageName, canonical, barrel, pureContainer, pureOuter, pureChat, aliasOuter, chatTag, card, aggregateCard, audio, transcript, wrappers, constructor, registered, defaultPrefix, namedPrefixType, defaultPrefixType, componentSchema, chatSchema, rootApi, esApi, entryApi, serverApi, containerConstructor, outerConstructor, oldContainer, oldOuter, container, outer, containerTag, outerTag, deepHeader, originalDeepHeader, sanitizes, sameSelector };
+export { reactBarrelCard, reactBarrelAutocomplete, reactBarrelHistoryShell, toolbarProps, componentPackageName, canonical, barrel, pureContainer, pureOuter, pureChat, aliasOuter, chatTag, card, aggregateCard, audio, transcript, wrappers, constructor, registered, defaultPrefix, namedPrefixType, defaultPrefixType, componentSchema, chatSchema, rootApi, esApi, entryApi, serverApi, containerConstructor, outerConstructor, container, outer, containerTag, outerTag, deepHeader, sanitizes };
 `;
 
 async function assertPackageAliases(consumer) {
@@ -229,7 +217,6 @@ async function assertPackageAliases(consumer) {
     '@carbon/ai-chat/server': 'es/serverEntry.js',
     '@carbon/ai-chat/es/serverEntry.js': 'es/serverEntry.js',
     [`@carbon/ai-chat/es/${chunk}`]: `es/${chunk}`,
-    [`@carbon/ai-chat/dist/es/${chunk}`]: `es/${chunk}`,
     '@carbon/ai-chat/scss/_chat-theme.scss': 'scss/_chat-theme.scss',
     '@carbon/ai-chat/css/chat-float-layout.css': 'css/chat-float-layout.css',
   };
@@ -239,11 +226,8 @@ async function assertPackageAliases(consumer) {
     'cds-aichat-custom-element',
   ]) {
     for (const module of ['index.js', `${host}.js`]) {
-      // The dist alias covers the 1.x paths; cds-aichat is new in 2.0.
-      for (const tree of host === 'cds-aichat' ? ['es'] : ['es', 'dist/es']) {
-        expected[`@carbon/ai-chat/${tree}/web-components/${host}/${module}`] =
-          `es/web-components/${host}/${module}`;
-      }
+      expected[`@carbon/ai-chat/es/web-components/${host}/${module}`] =
+        `es/web-components/${host}/${module}`;
     }
   }
   const specifiers = Object.keys(expected);

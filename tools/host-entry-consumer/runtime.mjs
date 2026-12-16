@@ -14,11 +14,10 @@ import { build, preview } from 'vite';
 /**
  * The host entries, by folder and tag suffix. The `cds-aichat` entry and the
  * deprecated `cds-aichat-custom-element` entry each register both of those
- * tags; the alias tag's class is a subclass of the default export. The 1.x
- * entries load through the `dist` alias, as 1.x hosts import them.
+ * tags; the alias tag's class is a subclass of the default export.
  */
 const HOSTS = [
-  { folder: 'cds-aichat-container', suffix: 'aichat-container', dist: true },
+  { folder: 'cds-aichat-container', suffix: 'aichat-container' },
   {
     folder: 'cds-aichat',
     suffix: 'aichat',
@@ -28,16 +27,15 @@ const HOSTS = [
     folder: 'cds-aichat-custom-element',
     suffix: 'aichat-custom-element',
     alsoRegisters: ['aichat'],
-    dist: true,
   },
 ];
 
 async function prepareHost(consumer, tree, host) {
   const name = `${tree}-${host.folder}`;
   const prefix = tree === 'es' ? 'cds' : 'cds-custom';
-  // The manifest names the packed file; a 1.x import keeps the dist alias.
+  // The manifest names the packed file.
   const modulePath = `${tree}/web-components/${host.folder}/index.js`;
-  const specifier = `@carbon/ai-chat/${host.dist ? 'dist/' : ''}${modulePath}`;
+  const specifier = `@carbon/ai-chat/${modulePath}`;
   const script = `
 import Host from '${specifier}';
 const tag = '${prefix}-${host.suffix}';

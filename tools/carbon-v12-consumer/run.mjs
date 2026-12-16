@@ -212,12 +212,6 @@ for (const { name, prefix } of variants) {
           : '@carbon/ai-chat-components/es/'
       )
       .replaceAll(
-        '@carbon/ai-chat/dist/TREE/',
-        name === 'custom'
-          ? './generated-custom/ai-chat/'
-          : '@carbon/ai-chat/dist/es/'
-      )
-      .replaceAll(
         '@carbon/ai-chat/TREE/',
         name === 'custom'
           ? './generated-custom/ai-chat/'
