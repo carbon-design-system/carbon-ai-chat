@@ -27,7 +27,7 @@
  * - .cds-aichat-fullscreen — fixed, full-viewport window
  *
  * The class wins over the float classes (.cds-aichat-float--open) and the
- * sidebar class (.cds-aichat-sidebar) whichever stylesheet loads last. It
+ * sidebar class (.cds-aichat-sidebar), in any load order. It
  * ignores the size, position, max and min tokens of both layouts, and reads
  * only --cds-aichat-z-index. It sets no display or visibility, so
  * .cds-aichat-float--close and .cds-aichat-sidebar--closed still hide the

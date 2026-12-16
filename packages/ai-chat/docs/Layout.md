@@ -344,7 +344,7 @@ If you also include `chat-phone-layout.fullscreen-positioning`, the rules appear
 
 `cds-aichat-fullscreen` fixes the element 2px from each edge of the viewport. It sizes it with `100dvw` and `100dvh`, or `100vw` and `100vh` in a browser without `dvh`. Put it on the `cds-aichat` element, or pass it through the `className` prop of {@link Chat}.
 
-It works alone. Beside the other layout classes, full screen wins, whichever stylesheet loads last:
+It works alone. Beside the other layout classes, full screen wins, in any load order:
 
 | Beside | What still applies |
 | --- | --- |
