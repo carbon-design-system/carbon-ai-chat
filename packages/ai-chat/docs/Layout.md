@@ -452,7 +452,7 @@ Or let the system apply rounding for you with `data-rounded`. Render this into a
 
 ## Related
 
-- [Launcher](./Launcher.md) — configure or replace the launcher and style its tokens.
+- [Launcher](./Launcher.md) — render your own launcher, place it, and style it.
 - [Header](./Header.md) — title, buttons, menus, and the AI label in the header bar.
 - [Home screen](./Homescreen.md) — the optional landing view with greeting and starter prompts.
 - [Theming](./Theming.md) — set colors, typography, and the Carbon theme that these layout tokens build on.

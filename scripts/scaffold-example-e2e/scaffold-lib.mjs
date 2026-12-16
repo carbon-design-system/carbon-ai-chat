@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 const repoRoot = fileURLToPath(new URL('../../', import.meta.url));
 // How each startup surface is found. The chat's own controls go by test ID;
 // the launcher is the example's own `cds-aichat-launcher`, found by role and
-// name, since examples don't show the chat's built-in launcher.
+// name, since the chat renders no launcher of its own.
 const startupLocators = {
   input: 'page.getByTestId(PageObjectId.INPUT)',
   launcher: "page.getByRole('button', { name: 'Open chat', exact: true })",

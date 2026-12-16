@@ -28,7 +28,7 @@ Pick the area you want to customize:
 
 - [Theming](./Theming.md) — set the Carbon theme and override colors with CSS.
 - [Layout](./Layout.md) — layout modes, sizing and placement CSS custom properties, the floating layout, and corner rounding.
-- [Launcher](./Launcher.md) — configure or replace the launcher and style its tokens.
+- [Launcher](./Launcher.md) — render your own launcher, place it, and style it.
 - [Header](./Header.md) — title, buttons, menus, and the AI label in the header bar.
 - [Prompt line](./PromptLine.md) — visibility, suggestions, custom actions, file uploads, and editor extensions in the message input.
 - [Home screen](./Homescreen.md) — the optional landing view with greeting and starter prompts.
