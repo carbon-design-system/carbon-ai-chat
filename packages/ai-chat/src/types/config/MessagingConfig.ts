@@ -179,10 +179,6 @@ export interface ChatInstanceMessaging extends ChatSDKInstanceMessaging {
    *
    * Resolves with nothing added when a `history:pre:load` handler cancels. Rejects with the value a handler throws,
    * or with a `TypeError` when a handler changes a message's `id`.
-   *
-   * The chat writes its defaults onto each item's message, including a generated `id` when it has none. If a message
-   * is already frozen, the chat copies it first. The chat stores copies, so a later change to your objects doesn't
-   * reach the conversation.
    */
   insertHistory: (messages: HistoryItem[]) => Promise<void>;
 
