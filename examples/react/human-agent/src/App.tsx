@@ -20,7 +20,7 @@
  *   - `PublicConfig.serviceDeskFactory`
  *   - `ServiceDesk` (see `./mockServiceDesk.ts`)
  *
- * Start reading at: `Chat()` and the memoized `serviceDeskFactory`.
+ * Start reading at: `App()` and the memoized `serviceDeskFactory`.
  */
 
 import {
@@ -36,7 +36,7 @@ import { customSendMessage } from './customSendMessage';
 import { MockServiceDesk } from './mockServiceDesk';
 import '@carbon/styles/css/styles.css';
 
-function Chat() {
+function App() {
   // Memoize so the same factory reference is reused across renders;
   // a new reference would tear down and re-create the active service desk session.
   const serviceDeskFactory = useMemo(() => {
@@ -70,4 +70,4 @@ function Chat() {
 
 const root = createRoot(document.querySelector('#root') as Element);
 
-root.render(<Chat />);
+root.render(<App />);
