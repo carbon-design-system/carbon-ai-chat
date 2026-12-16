@@ -189,7 +189,6 @@ async function assertPackageAliases(consumer) {
     '.',
     './css/*',
     './custom-elements.json',
-    './dist/es/*',
     './es',
     './es/*',
     './package.json',
@@ -200,7 +199,13 @@ async function assertPackageAliases(consumer) {
   for (const folder of ['es', 'scss', 'css']) {
     assert.equal(chat.exports[`./${folder}/*`], `./${folder}/*`);
   }
-  assert.equal(chat.exports['./dist/es/*'], './es/*');
+  // 2.0.0 drops the 1.x dist/es alias.
+  assert.throws(
+    () => require.resolve('@carbon/ai-chat/dist/es/aiChatEntry.js'),
+    {
+      code: 'ERR_PACKAGE_PATH_NOT_EXPORTED',
+    }
+  );
   const chunk = (await readdir(join(chatRoot, 'es'), { recursive: true }))
     .map((name) => name.replaceAll('\\', '/'))
     .find((name) => name.startsWith('chat/') && name.endsWith('.js'));

@@ -28,7 +28,6 @@
     },
     "./scss/*": "./scss/*",
     "./css/*": "./css/*",
-    "./dist/es/*": "./es/*",
     "./custom-elements.json": "./custom-elements.json",
     "./package.json": "./package.json"
   },
@@ -39,12 +38,6 @@
       ],
       "server": [
         "es/serverEntry.d.ts"
-      ],
-      "web-components/cds-aichat-container": [
-        "es/web-components/cds-aichat-container/index.d.ts"
-      ],
-      "web-components/cds-aichat-custom-element": [
-        "es/web-components/cds-aichat-custom-element/index.d.ts"
       ]
     }
   },
