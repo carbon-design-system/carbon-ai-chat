@@ -122,4 +122,4 @@ export enum PageObjectID {
  *
  * @experimental
  */
-export type TestId = PageObjectID;
+export type TestID = PageObjectID;
