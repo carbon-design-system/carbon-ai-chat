@@ -20,6 +20,10 @@ import {
 
 interface ConversationalSearchCitationsProps {
   citations: ConversationalSearchItemCitation[];
+  /** The local ID of the item the citations belong to. */
+  sourceItemID?: string;
+  /** The item's own `citations`, in their original order. */
+  sourceCitations?: ConversationalSearchItemCitation[];
   searchResults?: SearchResult[];
   selectedCitationIndex: number;
   onSelectCitation: (index: number) => void;
@@ -29,6 +33,8 @@ interface ConversationalSearchCitationsProps {
 
 export default function ConversationalSearchCitations({
   citations,
+  sourceItemID,
+  sourceCitations,
   searchResults,
   selectedCitationIndex,
   onSelectCitation,
@@ -59,6 +65,8 @@ export default function ConversationalSearchCitations({
             isSelected={index === selectedCitationIndex}
             onSelectCitation={() => onSelectCitation(index)}
             relatedSearchResult={searchResults?.[citation.search_result_idx]}
+            sourceItemID={sourceItemID}
+            citationIndex={sourceCitations?.indexOf(citation)}
           />
         ))}
       </div>

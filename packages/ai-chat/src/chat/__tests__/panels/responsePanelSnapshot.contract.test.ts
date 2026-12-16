@@ -43,8 +43,9 @@ const footer = (label: string, id: string): ButtonItem => ({
 });
 
 // @covers instance.messaging.upsertMessage response-type.button
-// C09 / INTENDED08c: keep opening membership, skip removed items, resolve surviving local IDs live.
-describe('response panel opening membership', () => {
+// The panel shows its button's current panel content: children added, changed, moved, or removed
+// after it opened, and a new title.
+describe('response panel live content', () => {
   contractSetup();
 
   async function mountPanel(body: GenericItem[], buttons: ButtonItem[] = []) {
@@ -59,7 +60,8 @@ describe('response panel opening membership', () => {
       nextBody: GenericItem[],
       nextFooter = buttons,
       label = LABEL,
-      otherItems: GenericItem[] = []
+      otherItems: GenericItem[] = [],
+      title = TITLE
     ) {
       await act(() =>
         instance.messaging.upsertMessage(
@@ -72,7 +74,7 @@ describe('response panel opening membership', () => {
                 button_type: ButtonItemType.SHOW_PANEL,
                 label,
                 streaming_metadata: { id: 'root' },
-                panel: { title: TITLE, body: nextBody, footer: nextFooter },
+                panel: { title, body: nextBody, footer: nextFooter },
               },
               ...otherItems,
             ])
@@ -82,10 +84,10 @@ describe('response panel opening membership', () => {
     await update(body);
     await click(byRole('button', LABEL));
     await waitFor(() => expect(byRole('dialog', TITLE)).not.toBeNull());
-    return { update, onError };
+    return { instance, update, onError };
   }
 
-  it('keeps the opening body membership while surviving named children update', async () => {
+  it('shows body children updated and added after it opened', async () => {
     const { update, onError } = await mountPanel([
       text('One', 'one'),
       text('Two', 'two'),
@@ -99,10 +101,21 @@ describe('response panel opening membership', () => {
       text('Three added', 'three'),
     ]);
     await waitFor(() =>
-      expect(shownText(byRole('dialog', TITLE))).toContain('Two updated')
+      expect(shownText(byRole('dialog', TITLE))).toContain('Three added')
     );
-    await pause(250);
-    expect(shownText(byRole('dialog', TITLE))).not.toContain('Three added');
+    expect(shownText(byRole('dialog', TITLE))).toContain('Two updated');
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  it('shows a new panel title', async () => {
+    const { update, onError } = await mountPanel([text('Body', 'body')]);
+    await update([text('Body', 'body')], [], LABEL, [], 'Renamed panel');
+    await waitFor(() =>
+      expect(shownText(byRole('dialog', 'Renamed panel'))).toContain(
+        'Renamed panel'
+      )
+    );
+    expect(shownText(byRole('dialog', 'Renamed panel'))).toContain('Body');
     expect(onError).not.toHaveBeenCalled();
   });
 
@@ -123,20 +136,17 @@ describe('response panel opening membership', () => {
     expect(onError).not.toHaveBeenCalled();
   });
 
-  it('keeps an initially empty opening body empty after a later child arrives', async () => {
+  it('shows a child that arrives in a body that opened empty', async () => {
     const { update, onError } = await mountPanel([]);
-    await update([text('Later child', 'later')], [], 'Open updated panel');
+    await update([text('Later child', 'later')]);
     await waitFor(() =>
-      expect(byRole('button', 'Open updated panel')).not.toBeNull()
+      expect(shownText(byRole('dialog', TITLE))).toContain('Later child')
     );
-    await pause();
-    await pause(250);
-    expect(shownText(byRole('dialog', TITLE))).not.toContain('Later child');
     expect(onError).not.toHaveBeenCalled();
   });
 
   it.each(['body', 'footer'])(
-    'resolves an opening %s child after its named local item moves to another parent',
+    'drops a %s child that moves out of the panel to another parent',
     async (slot) => {
       const body = slot === 'body' ? [text('Before move', 'moving')] : [];
       const buttons =
@@ -153,13 +163,15 @@ describe('response panel opening membership', () => {
         },
       ]);
       await waitFor(() =>
-        expect(shownText(byRole('dialog', TITLE))).toContain('After move')
+        expect(shownText(byRole('dialog', TITLE))).not.toContain('Before move')
       );
+      await pause(250);
+      expect(shownText(byRole('dialog', TITLE))).not.toContain('After move');
       expect(onError).not.toHaveBeenCalled();
     }
   );
 
-  it('keeps opening footer membership while surviving footer labels update', async () => {
+  it('shows footer buttons updated and added after it opened', async () => {
     const { update, onError } = await mountPanel(
       [text('Body', 'body')],
       [footer('First', 'first'), footer('Second', 'second')]
@@ -176,10 +188,33 @@ describe('response panel opening membership', () => {
       ]
     );
     await waitFor(() =>
-      expect(shownText(byRole('dialog', TITLE))).toContain('Second updated')
+      expect(shownText(byRole('dialog', TITLE))).toContain('Third added')
     );
-    await pause(250);
-    expect(shownText(byRole('dialog', TITLE))).not.toContain('Third added');
+    expect(shownText(byRole('dialog', TITLE))).toContain('Second updated');
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  // A cover hides the panel without changing its content, so it shows the update when the cover
+  // closes.
+  // @covers instance.customPanels.getPanel().open instance.customPanels.getPanel().close
+  it('shows an update made while another panel covered it', async () => {
+    const { instance, update, onError } = await mountPanel([
+      text('Before cover', 'covered'),
+    ]);
+    await waitFor(() =>
+      expect(shownText(byRole('dialog', TITLE))).toContain('Before cover')
+    );
+    const cover = instance.customPanels.getPanel();
+    await act(() =>
+      cover.open({ title: 'Cover panel', disableAnimation: true })
+    );
+    await waitFor(() => expect(byRole('dialog', 'Cover panel')).not.toBeNull());
+    await update([text('During cover', 'covered'), text('Added', 'added')]);
+    await act(() => cover.close());
+    await waitFor(() =>
+      expect(shownText(byRole('dialog', TITLE))).toContain('Added')
+    );
+    expect(shownText(byRole('dialog', TITLE))).toContain('During cover');
     expect(onError).not.toHaveBeenCalled();
   });
 });

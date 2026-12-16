@@ -438,7 +438,7 @@ describe('render errors in response panel content', () => {
     expect(onError).not.toHaveBeenCalled();
   });
 
-  it('keeps the opening nested membership when an update adds an item', async () => {
+  it('draws a nested item an update adds to the open panel', async () => {
     const { instance, store, onError } = await renderOpenChat();
     await upsertPanelMessage(instance, {
       body: [panelText('Body one'), panelText('Body two')],
@@ -458,9 +458,10 @@ describe('render errors in response panel content', () => {
     });
     await settle();
 
+    await untilDom(getChatShadowRoot()!, () =>
+      expect(deepText(responsePanelBody())).toContain('Body three')
+    );
     expect(deepText(responsePanelBody())).toContain('Body two');
-    await new Promise((resolve) => setTimeout(resolve, 250));
-    expect(deepText(responsePanelBody())).not.toContain('Body three');
     expect(panelError('body')).toBeFalsy();
     expect(onError).not.toHaveBeenCalled();
     expect(store.getState().view.catastrophicErrorType).toBeUndefined();

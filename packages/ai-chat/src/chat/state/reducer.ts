@@ -79,6 +79,7 @@ import {
 } from './defaults';
 import type { MountViewState } from './initialState';
 import { reactToItemWrites } from './messageItemFlags';
+import { followMessagePanelSources } from './messagePanelSources';
 import { createDefaultViewPersistedState } from './persisted';
 
 /** Agent messages that never count as unread. */
@@ -364,13 +365,17 @@ const viewReducers: Record<string, ViewReducer> = {
 
   [OPEN_IFRAME_CONTENT]: (
     state: ViewPartitionState,
-    { messageItem }: { messageItem: IFrameItem }
+    {
+      messageItem,
+      sourceItemID,
+    }: { messageItem: IFrameItem; sourceItemID?: string }
   ) => {
     return {
       ...state,
       iFramePanelState: {
         ...state.iFramePanelState,
         messageItem,
+        sourceItemID,
         isOpen: true,
       },
       announceMessage: {
@@ -398,6 +403,8 @@ const viewReducers: Record<string, ViewReducer> = {
       isOpen: boolean;
       citationItem: ConversationalSearchItemCitation;
       relatedSearchResult: SearchResult;
+      sourceItemID?: string;
+      citationIndex?: number;
     }
   ) => {
     return {
@@ -406,6 +413,8 @@ const viewReducers: Record<string, ViewReducer> = {
         ...state.viewSourcePanelState,
         citationItem: action.citationItem,
         relatedSearchResult: action.relatedSearchResult,
+        sourceItemID: action.sourceItemID,
+        citationIndex: action.citationIndex,
         isOpen: action.isOpen,
       },
     };
@@ -745,10 +754,10 @@ const viewReducer: PartitionReducer<ViewPartitionState, ConversationState> = (
   before
 ) => {
   const own = viewReducers[action.type];
-  const next = reactToConversation(
-    own ? own(state, action) : state,
-    action,
-    after
+  const next = followMessagePanelSources(
+    reactToConversation(own ? own(state, action) : state, action, after),
+    after,
+    before
   );
   const messageItemFlags = reactToItemWrites(
     next.messageItemFlags,

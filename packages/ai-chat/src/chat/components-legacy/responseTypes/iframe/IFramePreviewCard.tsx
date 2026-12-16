@@ -33,6 +33,11 @@ interface IFramePreviewCardComponentProps {
    * The iframe response type item.
    */
   messageItem: IFrameItem;
+
+  /**
+   * The local ID of the item, so the panel follows the item's later writes.
+   */
+  sourceItemID?: string;
 }
 
 /**
@@ -40,6 +45,7 @@ interface IFramePreviewCardComponentProps {
  */
 function IFramePreviewCardComponent({
   messageItem,
+  sourceItemID,
 }: IFramePreviewCardComponentProps) {
   const { source, image_url, title, description } = messageItem;
   const urlHostName = getURLHostName(source);
@@ -61,7 +67,7 @@ function IFramePreviewCardComponent({
     // If tanya has authored an iframe response type and has provided no page source, we don't want the preview card to
     // open the iframe panel.
     if (source) {
-      store.dispatch(viewActions.setIFrameContent(messageItem));
+      store.dispatch(viewActions.setIFrameContent(messageItem, sourceItemID));
     }
   }
 

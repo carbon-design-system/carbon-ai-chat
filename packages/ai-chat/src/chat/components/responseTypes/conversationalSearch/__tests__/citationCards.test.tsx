@@ -271,7 +271,10 @@ it('overflowing card becomes expandable', async () => {
 
   fireEvent.click(expandable);
   expect(mockDispatch).toHaveBeenCalledWith(
-    actions.setViewSourcePanelIsOpen(true, citations[2], undefined)
+    actions.setViewSourcePanelIsOpen(true, citations[2], undefined, {
+      itemID: 'answer',
+      citationIndex: 2,
+    })
   );
   expect(highlighted()).toBe(PLAIN_SELECTED);
 });

@@ -1022,10 +1022,10 @@ describe('native panel composition', () => {
       } as never);
     });
     mounted.rerender(tree('dark'));
-    // Opening a response panel captures its message item. Updating the source
-    // message keeps that snapshot, including its original title.
+    // The panel follows its source message, so it takes the new title and
+    // keeps the user-defined content it already drew.
     await waitFor(() =>
-      expect(isVisible(byRole('dialog', 'Context panel'))).toBe(true)
+      expect(isVisible(byRole('dialog', 'Updated context panel'))).toBe(true)
     );
     await waitFor(() => expect(counter.textContent).toBe('dark:1'));
     expect(document.querySelector('[data-testid="host_compat_udr"]')).toBe(
