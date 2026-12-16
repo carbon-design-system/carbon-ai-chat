@@ -37,7 +37,7 @@ Set the theme on the page, on an element that contains the chat, or on the chat'
 
 The chat picks its light or dark art from `--cds-color-scheme`. Carbon's themes and zone classes set it. When it isn't `dark`, the chat shows its light art.
 
-The chat sets no layer of its own. It uses the layer tokens, such as `--cds-layer` and `--cds-field`, from where it sits. For any your page doesn't set, it uses Carbon's first-layer values.
+The chat sets no layer level of its own. It sets the layer tokens, such as `--cds-layer` and `--cds-field`, from the first-layer tokens where it sits, such as `--cds-layer-01` and `--cds-field-01`. For any your page doesn't set, it uses Carbon's first-layer values. So to color the chat's layers, use a Carbon theme or set the `-01` tokens, as in 1.x.
 
 ## Hand-set tokens
 
@@ -51,7 +51,7 @@ If you set Carbon tokens by hand instead of with a theme, add `--cds-color-schem
 }
 ```
 
-If you set `--cds-layer-01` and the other `-01` tokens by hand on an element below `:root`, on top of Carbon's CSS, also set `--cds-layer`, `--cds-field`, and the `--cds-border-*` tokens there. Carbon's CSS works those out on `:root`, from the root's values, and the chat uses them as they reach it. Carbon's `theme()` mixin and its zone classes set them for you. For what changed from 1.x, see the [theming changes](./Migration-2.0.0-theming.md).
+To color the chat's layers by hand, set the first-layer tokens, such as `--cds-layer-01`, `--cds-field-01`, and `--cds-border-subtle-00`. The chat sets `--cds-layer`, `--cds-field`, and the other layer tokens from them, so a value you set on those yourself doesn't reach the chat. For what changed from 1.x, see the [theming changes](./Migration-2.0.0-theming.md).
 
 ## Override specific colors
 

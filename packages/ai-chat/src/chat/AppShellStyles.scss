@@ -32,11 +32,9 @@ Chat custom css properties
 @use '@carbon/colors';
 
 // The contextual layer tokens Carbon's components and the chat's own rules
-// read with no fallback, each with Carbon's first-layer token and value. Each
-// passes through as the page sets it, with the first-layer value where the
-// page sets none. The render container copies it to a private name and the
-// element below writes it back, because a custom property that reads itself
-// is a cycle and computes to nothing.
+// read with no fallback, each with Carbon's first-layer token and value. The
+// chat sets each one from the page's first-layer token, or from Carbon's
+// first-layer value where the page sets none, as cds-layer did at level 0.
 $-layer-tokens: (
   'layer': 'layer-01' '#f4f4f4',
   'layer-active': 'layer-active-01' '#c6c6c6',
@@ -75,15 +73,6 @@ $-layer-tokens: (
    * Contextual overrides are the deliberate exception: the phone block below
    * still declares tokens so that mode wins over a host value.
    */
-
-  @each $token, $first-layer in $-layer-tokens {
-    $source: list.nth($first-layer, 1);
-    $value: list.nth($first-layer, 2);
-    --_cds-aichat-#{$token}: var(
-      --cds-#{$token},
-      var(--cds-#{$source}, #{$value})
-    );
-  }
 }
 
 .cds-aichat--container--render.cds-aichat--is-phone {
@@ -309,7 +298,9 @@ $-layer-tokens: (
   inline-size: 100%;
 
   @each $token, $first-layer in $-layer-tokens {
-    --cds-#{$token}: var(--_cds-aichat-#{$token});
+    $source: list.nth($first-layer, 1);
+    $value: list.nth($first-layer, 2);
+    --cds-#{$token}: var(--cds-#{$source}, #{$value});
   }
 }
 

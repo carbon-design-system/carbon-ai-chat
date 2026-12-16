@@ -514,7 +514,21 @@ describe('layers', () => {
     });
   });
 
-  it('host-set layer tokens pass through unchanged', async () => {
+  it("a host's first-layer tokens reach the chat", async () => {
+    const host = await mount({
+      openChatByDefault: true,
+      input: { expanded: true },
+    });
+    host.wrapper.style.setProperty('--cds-field-01', '#00ff00');
+    host.wrapper.style.setProperty('--cds-border-subtle-00', '#ff00ff');
+    const shell = deep('cds-aichat-shell');
+    expect({
+      field: token(shell, '--cds-field'),
+      input: inputBorder(),
+    }).toEqual({ field: '#00ff00', input: '1px solid rgb(255, 0, 255)' });
+  });
+
+  it("the chat's layer values win over a host's contextual tokens", async () => {
     const host = await mount({
       openChatByDefault: true,
       input: { expanded: true },
@@ -525,6 +539,6 @@ describe('layers', () => {
     expect({
       field: token(shell, '--cds-field'),
       input: inputBorder(),
-    }).toEqual({ field: '#00ff00', input: '1px solid rgb(255, 0, 255)' });
+    }).toEqual({ field: '#f4f4f4', input: '1px solid rgb(224, 224, 224)' });
   });
 });
