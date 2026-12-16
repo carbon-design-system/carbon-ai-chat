@@ -308,8 +308,10 @@ async function gatePreSend(
  * `customSendMessage` completes or the turn is stopped; rejects when `customSendMessage` fails or the send path
  * fails terminally. Retries are handled upstream by `customSendMessage`.
  *
- * The bubble shows the text as it was submitted; the stored request and the one that goes out carry the handlers'
- * edits.
+ * The accepted request, with the handlers' edits, is the one truth: the bubble, the stored request, the
+ * `customRequestFooterSlot` event, `send` and `customSendMessage` all get it. The bubble draws it with the usual
+ * precedence: `input.display_content` when present (unless it is a choice request), then `history.label`, then
+ * `input.text`.
  */
 async function doSend(
   serviceManager: ServiceManager,
@@ -323,7 +325,7 @@ async function doSend(
 
   const { localMessage } = outgoing.prepareLocalItem(
     accepted,
-    outgoing.originalText(submitted),
+    outgoing.originalText(accepted),
     uuid(),
     MessageResponseTypes.TEXT
   );
@@ -357,12 +359,12 @@ async function doSend(
   );
 
   // Fire after dispatch so the slot exists when a host reacts. The event wrapper remains writable,
-  // while its message is the frozen request as it was submitted, which is what the bubble shows.
+  // while its message is the frozen accepted request, the one the bubble shows.
   //
   // Deliberately not awaited: the send does not depend on the footer's content, and awaiting would let a host
   // handler that throws, never settles, or sends a message of its own take the send down with it.
   serviceManager.messageCoordinator
-    .handleCustomRequestFooterSlot(localMessage, submitted)
+    .handleCustomRequestFooterSlot(localMessage, accepted)
     .catch((error) => {
       consoleError('A customRequestFooterSlot handler failed.', error);
     });

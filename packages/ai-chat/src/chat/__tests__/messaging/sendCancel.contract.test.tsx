@@ -375,7 +375,7 @@ describe('structured data while pre:send handlers run', () => {
 describe('a send whose pre:send handler edits the text', () => {
   contractSetup();
 
-  it('sends and stores the edit, while the bubble shows what was typed', async () => {
+  it('sends, stores, and shows the edit', async () => {
     const backend = fakeBackend({ autoResolve: true });
     const mount = await contractChat({
       openChatByDefault: true,
@@ -398,7 +398,9 @@ describe('a send whose pre:send handler edits the text', () => {
     expect(instance.state.get().messages[0]).toMatchObject({
       input: { text: 'Edited for the assistant' },
     });
-    await waitFor(() => expect(mainPanelText()).toContain('Typed by the user'));
-    expect(mainPanelText()).not.toContain('Edited for the assistant');
+    await waitFor(() =>
+      expect(mainPanelText()).toContain('Edited for the assistant')
+    );
+    expect(mainPanelText()).not.toContain('Typed by the user');
   });
 });

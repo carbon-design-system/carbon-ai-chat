@@ -480,9 +480,13 @@ export interface BusEventReceive extends BusEvent {
  * run their handlers in the order they were sent.
  *
  * Handlers can change `data`, the request that goes out, except its `id`. Changing the `id` fails the send with a
- * `TypeError`. The conversation shows the text as it was submitted, so a changed `input.text` goes to
- * `customSendMessage` and is stored, but doesn't change the bubble. A handler that throws or rejects stops the send:
- * the chat logs the error once, and the send rejects with it.
+ * `TypeError`. The edited request is the one the chat uses from then on: the user's bubble, the stored message,
+ * {@link BusEventType.CUSTOM_REQUEST_FOOTER_SLOT}, {@link BusEventType.SEND} and `customSendMessage` all get it. The
+ * bubble shows only once the handlers accept, and draws the request as usual: `input.display_content` when it has
+ * any, then `history.label`, then `input.text`. A message typed in the input carries `display_content`, so a handler
+ * that changes only `input.text` changes what goes out but not the bubble. Edit `display_content` to change what a
+ * typed message shows. A handler that throws or rejects stops the send: the chat logs the error once, and the send
+ * rejects with it.
  *
  * @category Events
  * @category SDK
@@ -846,8 +850,8 @@ export interface BusEventCustomRequestFooterSlot extends BusEvent {
      */
     slotName: string;
     /**
-     * The message as the user submitted it, which is what the bubble on screen shows. This event fires after
-     * {@link BusEventType.PRE_SEND} accepts the send, but without its edits, so this can differ from what was sent.
+     * The message the bubble shows: the request after {@link BusEventType.PRE_SEND} handlers edited it, the same
+     * request the chat stores and sends. This event fires once those handlers accept the send.
      */
     message: MessageRequest;
   };
