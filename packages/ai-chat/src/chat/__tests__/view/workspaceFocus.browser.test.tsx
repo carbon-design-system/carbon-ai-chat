@@ -8,13 +8,20 @@
  */
 
 import { act } from '@testing-library/react';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 
-import { ChatInstance, PageObjectId, PanelType } from '../../../aiChatEntry';
 import {
+  ChatInstance,
+  MessageResponseTypes,
+  PageObjectId,
+  PanelType,
+} from '../../../aiChatEntry';
+import {
+  byRole,
   byTestId,
   contractElement,
   focusHostButton,
+  responseOf,
 } from '../helpers/contract';
 import {
   FOCUS_WAIT,
@@ -28,7 +35,8 @@ import {
 /**
  * Where focus goes while the workspace shows. Both `HOSTS` are too narrow to
  * show it beside the messages, so it covers them as a panel, and the input
- * beneath it can't take focus. The last case is wide enough to show it inline.
+ * beneath it can't take focus. The cases after them are wide enough to show it
+ * inline.
  */
 
 focusSetup();
@@ -81,24 +89,82 @@ describe.each(HOSTS)('workspace focus on %s', (host) => {
   });
 });
 
-it('returns focus to the input when an inline workspace closes with focus inside it', async () => {
+const VIEW_DETAILS = 'Open the plan';
+
+/** Mounts the chat wide enough to show the workspace beside the messages. */
+async function openWideChat() {
   await page.viewport(1600, 900);
   const { instance } = await contractElement('cds-aichat-custom-element', {
     properties: {
       launcher: { isOn: false },
       openChatByDefault: true,
       messaging: { skipWelcome: true },
+      strings: { previewCard_viewDetails: VIEW_DETAILS },
     },
     attributes: { style: 'display: block; width: 1500px; height: 800px' },
   });
+  await expect
+    .poll(() => hasFocus(byTestId(PageObjectId.INPUT)), FOCUS_WAIT)
+    .toBe(true);
+  return instance;
+}
+
+/** Waits a few frames, past the frame the workspace would move focus in. */
+async function settle() {
+  await new Promise((resolve) => setTimeout(resolve, 300));
+}
+
+describe('inline workspace focus', () => {
   const input = () => byTestId(PageObjectId.INPUT);
-  await expect.poll(() => hasFocus(input()), FOCUS_WAIT).toBe(true);
-  const button = await openWorkspace(instance);
-  // Beside the messages, opening it leaves focus in the input.
-  expect(hasFocus(input())).toBe(true);
-  button.focus();
-  await act(async () => {
-    await instance.customPanels.getPanel(PanelType.WORKSPACE).close();
+
+  it('moves focus into the workspace when a preview card opens it', async () => {
+    const instance = await openWideChat();
+    const action = document.createElement('button');
+    action.textContent = 'Workspace action';
+    instance.writeableElements.workspacePanelElement.replaceChildren(action);
+    await act(async () => {
+      await instance.messaging.addMessage(
+        responseOf('card-response', [
+          {
+            response_type: MessageResponseTypes.PREVIEW_CARD,
+            title: 'A plan',
+            workspace_id: 'plan',
+          },
+        ])
+      );
+    });
+    const card = byRole('button', VIEW_DETAILS);
+    card.focus();
+    await userEvent.keyboard('{Enter}');
+    await expect.poll(() => hasFocus(action), FOCUS_WAIT).toBe(true);
+    expect(
+      byTestId(PageObjectId.CHAT_WIDGET).hasAttribute('workspace-in-container')
+    ).toBe(true);
+
+    // Closing it gives focus back to the card's button.
+    await act(async () => {
+      await instance.customPanels.getPanel(PanelType.WORKSPACE).close();
+    });
+    await expect.poll(() => hasFocus(card), FOCUS_WAIT).toBe(true);
   });
-  await expect.poll(() => hasFocus(input()), FOCUS_WAIT).toBe(true);
+
+  it('leaves focus in the input when host code opens the workspace', async () => {
+    const instance = await openWideChat();
+    const button = await openWorkspace(instance);
+    await settle();
+    expect(hasFocus(input())).toBe(true);
+    expect(hasFocus(button)).toBe(false);
+  });
+
+  it('returns focus to the input when an inline workspace closes with focus inside it', async () => {
+    const instance = await openWideChat();
+    const button = await openWorkspace(instance);
+    // Beside the messages, opening it leaves focus in the input.
+    expect(hasFocus(input())).toBe(true);
+    button.focus();
+    await act(async () => {
+      await instance.customPanels.getPanel(PanelType.WORKSPACE).close();
+    });
+    await expect.poll(() => hasFocus(input()), FOCUS_WAIT).toBe(true);
+  });
 });

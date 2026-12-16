@@ -49,6 +49,12 @@ interface WorkspacePanelState {
    * Additional metadata associated with the workspace.
    */
   additionalData?: unknown;
+
+  /**
+   * True when a user's action in the chat, such as a preview card's button, opened the workspace. Opened beside the
+   * messages, it then takes focus; opened from host code, it takes none.
+   */
+  openedFromChat?: boolean;
 }
 
 export type { WorkspacePanelState };

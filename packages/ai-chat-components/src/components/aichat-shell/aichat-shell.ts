@@ -132,6 +132,16 @@ class CDSAIChatShell extends LitElement {
   showWorkspace = false;
 
   /**
+   * Moves focus into the workspace when it opens beside the messages: a frame
+   * after its content shows, to its first control, or with none, to its
+   * region. Set with `showWorkspace` for an open the user started. Shown as a
+   * panel, the workspace takes focus as other panels do.
+   * @internal
+   */
+  @property({ attribute: false })
+  focusWorkspaceOnOpen = false;
+
+  /**
    * Determines the location of the workspace panel ("start" or "end")
    */
   @property({ type: String, attribute: 'workspace-location', reflect: true })
@@ -849,6 +859,7 @@ class CDSAIChatShell extends LitElement {
       this,
       {
         showWorkspace: this.showWorkspace,
+        focusOnOpen: this.focusWorkspaceOnOpen,
         showHistory: this.showHistory,
         workspaceLocation: this.workspaceLocation,
         roundedCorners: this.cornerManager.hasAnyRoundedCorner(),
@@ -911,6 +922,7 @@ class CDSAIChatShell extends LitElement {
     // Update workspace manager when relevant properties change
     if (
       changedProperties.has('showWorkspace') ||
+      changedProperties.has('focusWorkspaceOnOpen') ||
       changedProperties.has('showHistory') ||
       changedProperties.has('workspaceLocation') ||
       changedProperties.has('cornerAll') ||
@@ -921,6 +933,7 @@ class CDSAIChatShell extends LitElement {
     ) {
       this.workspaceManager?.updateConfig({
         showWorkspace: this.showWorkspace,
+        focusOnOpen: this.focusWorkspaceOnOpen,
         showHistory: this.showHistory,
         workspaceLocation: this.workspaceLocation,
         roundedCorners: this.cornerManager?.hasAnyRoundedCorner() ?? false,

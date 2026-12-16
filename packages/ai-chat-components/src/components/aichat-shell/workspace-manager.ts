@@ -21,6 +21,9 @@ import {
 import {
   composedContains,
   getDeepActiveElement,
+  isElementInvisible,
+  tryFocus,
+  walkComposedTree,
 } from '../../globals/utils/focus-utils.js';
 import { prefix } from '../../globals/settings.js';
 
@@ -32,6 +35,8 @@ const EXPANSION_THRESHOLD_PX = 1;
 
 interface WorkspaceConfig {
   showWorkspace: boolean;
+  /** Move focus into the workspace when it opens inline. */
+  focusOnOpen?: boolean;
   showHistory: boolean;
   workspaceLocation: 'start' | 'end';
   roundedCorners: boolean;
@@ -90,6 +95,7 @@ export class WorkspaceManager {
   /** What had focus when the workspace opened, to return to when it closes. */
   private returnTarget: Element | null = null;
   private restoreFrame?: number;
+  private focusInFrame?: number;
 
   constructor(
     private readonly shellRoot: HTMLElement,
@@ -130,6 +136,7 @@ export class WorkspaceManager {
     this.clearContractionTimers();
     this.cssPropertyObserver?.disconnect();
     this.cancelFocusRestore();
+    this.cancelFocusIn();
     this.returnTarget = null;
   }
 
@@ -388,6 +395,9 @@ export class WorkspaceManager {
   private handleShowWorkspaceEnabled(): void {
     this.cancelFocusRestore();
     this.returnTarget = getDeepActiveElement();
+    if (this.config.focusOnOpen) {
+      this.scheduleFocusIn();
+    }
     // Cancel any ongoing closing animation
     this.clearContractionTimers();
     this.setState({ isCheckingContracting: false, isContracting: false });
@@ -440,6 +450,7 @@ export class WorkspaceManager {
   }
 
   private handleShowWorkspaceDisabled(): void {
+    this.cancelFocusIn();
     // The workspace's panel restores its own focus. Inline, hiding the content
     // makes it inert, which drops focus held inside it to the page body.
     const restoreFocus =
@@ -861,11 +872,18 @@ export class WorkspaceManager {
     this.lastAnnouncedVisibility = { visible, inPanel };
   }
 
-  /** Whether `node` is in the content slotted into the workspace. */
-  private workspaceContains(node: Node | null): boolean {
+  /** The content slotted into the workspace. */
+  private workspaceContent(): Element[] {
     return Array.from(
       this.hostElement.querySelectorAll(':scope > [slot="workspace"]')
-    ).some((content) => composedContains(content, node));
+    );
+  }
+
+  /** Whether `node` is in the content slotted into the workspace. */
+  private workspaceContains(node: Node | null): boolean {
+    return this.workspaceContent().some((content) =>
+      composedContains(content, node)
+    );
   }
 
   /**
@@ -909,6 +927,76 @@ export class WorkspaceManager {
         })
       );
     });
+  }
+
+  /**
+   * Waits for an opening workspace to settle, then a frame more for its
+   * content to render, and moves focus into it if it shows inline. Shown as a
+   * panel, the panel takes focus instead.
+   */
+  private scheduleFocusIn(settledLastFrame = false): void {
+    this.cancelFocusIn();
+    if (typeof window === 'undefined') {
+      return;
+    }
+    this.focusInFrame = window.requestAnimationFrame(() => {
+      this.focusInFrame = undefined;
+      const { containerVisible, contentVisible, inPanel } = this.state;
+      const settled =
+        containerVisible &&
+        contentVisible &&
+        !this.state.isCheckingExpansion &&
+        !this.state.isExpanding;
+      if (!this.config.showWorkspace || (settled && inPanel)) {
+        return;
+      }
+      if (settled && settledLastFrame) {
+        this.focusIn();
+      } else {
+        this.scheduleFocusIn(settled);
+      }
+    });
+  }
+
+  /**
+   * Focuses the workspace's first control, else its region. Focus the
+   * application moved into the workspace stays, and so does focus the user
+   * moved anywhere since the open.
+   */
+  private focusIn(): void {
+    const focused = getDeepActiveElement();
+    if (
+      this.workspaceContains(focused) ||
+      (focused && focused !== document.body && focused !== this.returnTarget)
+    ) {
+      return;
+    }
+    for (const content of this.workspaceContent()) {
+      for (const node of walkComposedTree(
+        content,
+        Node.ELEMENT_NODE,
+        undefined,
+        (node) => node instanceof Element && isElementInvisible(node)
+      )) {
+        if (node instanceof HTMLElement && tryFocus(node)) {
+          return;
+        }
+      }
+    }
+    const region = this.shellRoot.querySelector<HTMLElement>(
+      '[data-panel-slot="workspace"]'
+    );
+    if (region) {
+      region.tabIndex = -1;
+      region.focus();
+    }
+  }
+
+  private cancelFocusIn(): void {
+    if (this.focusInFrame !== undefined && typeof window !== 'undefined') {
+      window.cancelAnimationFrame(this.focusInFrame);
+    }
+    this.focusInFrame = undefined;
   }
 
   private cancelFocusRestore(): void {

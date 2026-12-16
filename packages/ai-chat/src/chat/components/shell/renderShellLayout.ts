@@ -65,7 +65,13 @@ export interface ShellLayoutInputs {
       | 'workspaceClosedAnnouncement'
       | 'historyShownAnnouncement'
       | 'historyHiddenAnnouncement'
-    >;
+    > & {
+      /**
+       * The shell's internal property, left out of its published types: move
+       * focus into the workspace when it opens beside the messages.
+       */
+      focusWorkspaceOnOpen: boolean;
+    };
     onPanelFocusFallback: () => void;
   };
   panels: Pick<
@@ -238,6 +244,7 @@ export function renderShellLayout(
           .cornerEndEnd=${props.cornerEndEnd}
           .contentMaxWidth=${props.contentMaxWidth}
           .showWorkspace=${props.showWorkspace}
+          .focusWorkspaceOnOpen=${props.focusWorkspaceOnOpen}
           .workspaceLocation=${props.workspaceLocation}
           .showHistory=${props.showHistory}
           .workspaceAriaLabel=${props.workspaceAriaLabel}

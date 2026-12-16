@@ -21,6 +21,9 @@ After the load, the chat moves focus as it does by default:
 | A `changeView` call or the launcher opens the chat | The input, or the open panel on top |
 | A panel opens, including the error panel | Into the panel |
 | A panel closes | Back to the control that opened it |
+| A preview card opens the workspace | Into the workspace, beside the messages or over them |
+| Your code opens the workspace | Covering the chat, into the workspace if focus was in the chat. Beside the messages, nowhere |
+| The workspace closes with focus inside it | Back to what had focus when it opened |
 | The home screen's return button | The input |
 | `requestFocus()` | The input, or the open panel on top |
 

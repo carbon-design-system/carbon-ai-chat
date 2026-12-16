@@ -13,9 +13,9 @@ import CDSAIChatShell from '../src/shell.js';
 import { getDeepActiveElement } from '../../../globals/utils/focus-utils.js';
 
 /**
- * Where focus goes when a workspace shown beside the messages closes. Shown
- * as a panel, the workspace is one of the shell's panels, and the panel tests
- * cover it.
+ * Where focus goes when a workspace shown beside the messages opens and
+ * closes. Shown as a panel, the workspace is one of the shell's panels, and
+ * the panel tests cover it.
  */
 
 const nextFrame = () =>
@@ -37,12 +37,13 @@ describe('cds-aichat-shell inline workspace focus', () => {
     action = shell.querySelector('[slot="workspace"] button')!;
   });
 
-  async function openWorkspace() {
+  async function openWorkspace(focusOnOpen = false) {
     opener.focus();
+    shell.focusWorkspaceOnOpen = focusOnOpen;
     shell.showWorkspace = true;
     await shell.updateComplete;
     await waitUntil(
-      () => action.getClientRects().length > 0,
+      () => !action.isConnected || action.getClientRects().length > 0,
       'the workspace shows inline'
     );
     expect(shell.hasAttribute('workspace-in-container')).to.be.true;
@@ -54,6 +55,59 @@ describe('cds-aichat-shell inline workspace focus', () => {
     await nextFrame();
     await nextFrame();
   }
+
+  it('moves focus to the first control when focusWorkspaceOnOpen is set', async () => {
+    await openWorkspace(true);
+    await waitUntil(
+      () => getDeepActiveElement() === action,
+      'focus moves into the workspace'
+    );
+  });
+
+  it('focuses the workspace region when it has no control', async () => {
+    action.remove();
+    await openWorkspace(true);
+    await waitUntil(
+      () => getDeepActiveElement()?.getAttribute('role') === 'region',
+      'focus moves to the workspace region'
+    );
+    expect(getDeepActiveElement()?.getAttribute('aria-label')).to.equal(
+      shell.workspaceAriaLabel
+    );
+  });
+
+  it('leaves focus where it is when focusWorkspaceOnOpen is not set', async () => {
+    await openWorkspace();
+    await nextFrame();
+    await nextFrame();
+    await nextFrame();
+    expect(getDeepActiveElement()).to.equal(opener);
+  });
+
+  it('keeps focus the user moved elsewhere while it opened', async () => {
+    const outside = document.createElement('button');
+    document.body.appendChild(outside);
+    try {
+      opener.focus();
+      shell.focusWorkspaceOnOpen = true;
+      shell.showWorkspace = true;
+      await shell.updateComplete;
+      outside.focus();
+      await nextFrame();
+      await nextFrame();
+      await nextFrame();
+      expect(getDeepActiveElement()).to.equal(outside);
+    } finally {
+      outside.remove();
+    }
+  });
+
+  it('returns focus to the opener after focusWorkspaceOnOpen moved it in', async () => {
+    await openWorkspace(true);
+    await waitUntil(() => getDeepActiveElement() === action);
+    await closeWorkspace();
+    expect(getDeepActiveElement()).to.equal(opener);
+  });
 
   it('returns focus to what had it when the workspace opened', async () => {
     await openWorkspace();

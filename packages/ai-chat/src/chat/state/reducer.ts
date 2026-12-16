@@ -438,7 +438,7 @@ const viewReducers: Record<string, ViewReducer> = {
 
   [SET_WORKSPACE_PANEL_OPEN]: (
     state: ViewPartitionState,
-    action: { isOpen: boolean }
+    action: { isOpen: boolean; openedFromChat?: boolean }
   ) => {
     // When closing the panel, reset the workspace panel state to default
     if (!action.isOpen) {
@@ -456,6 +456,7 @@ const viewReducers: Record<string, ViewReducer> = {
       workspacePanelState: {
         ...state.workspacePanelState,
         isOpen: action.isOpen,
+        openedFromChat: Boolean(action.openedFromChat),
       },
     };
   },
