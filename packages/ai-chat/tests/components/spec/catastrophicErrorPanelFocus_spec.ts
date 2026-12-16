@@ -241,15 +241,39 @@ function isInside(container: Element, node: Node | null): boolean {
   return false;
 }
 
+/** Whether the element sits in the chat's hidden layer, following shadow roots to their hosts. */
+function isInHiddenWindow(element: Element): boolean {
+  let current: Node | null = element;
+  while (current) {
+    if (
+      current instanceof Element &&
+      current.classList.contains('cds-aichat--widget__layer--hidden')
+    ) {
+      return true;
+    }
+    current =
+      current.parentNode instanceof ShadowRoot
+        ? current.parentNode.host
+        : current.parentNode;
+  }
+  return false;
+}
+
 describe('catastrophic error panel focus and announcement', () => {
   beforeEach(() => {
     setupBeforeEach();
     window.sessionStorage.clear();
-    // jsdom has no layout; tabbable requires a rendered rectangle to find Retry.
+    // jsdom has no layout; tabbable requires a rendered rectangle to find Retry. A closed window is hidden with
+    // display: none, which renders no rectangle, so nothing in it can take focus until it shows.
     const rectangle = document.body.getBoundingClientRect();
     jest
       .spyOn(HTMLElement.prototype, 'getClientRects')
-      .mockReturnValue(Object.assign([rectangle], { item: () => rectangle }));
+      .mockImplementation(function getClientRects(this: HTMLElement) {
+        const rectangles = isInHiddenWindow(this) ? [] : [rectangle];
+        return Object.assign(rectangles, {
+          item: (index: number) => rectangles[index] ?? null,
+        }) as unknown as DOMRectList;
+      });
   });
   afterEach(() => {
     mockIsMobile = false;
@@ -299,6 +323,27 @@ describe('catastrophic error panel focus and announcement', () => {
         const { instance, root } = await bootChatOnPageLoad({
           openChatByDefault: false,
           shouldTakeFocusIfOpensAutomatically,
+        });
+        act(() => openErrorPanel(instance));
+        await settle();
+        focusPageButton();
+
+        await act(async () => {
+          await instance.changeView(ViewType.MAIN_WINDOW);
+        });
+
+        await waitFor(() =>
+          expect(isInside(getRetry(root), getDeepActiveElement())).toBe(true)
+        );
+      });
+
+      it('moves focus to an error panel opened while the chat was closed when the user reopens the chat', async () => {
+        const { instance, root } = await bootChatOnPageLoad({
+          openChatByDefault: true,
+          shouldTakeFocusIfOpensAutomatically,
+        });
+        await act(async () => {
+          await instance.changeView(ViewType.LAUNCHER);
         });
         act(() => openErrorPanel(instance));
         await settle();

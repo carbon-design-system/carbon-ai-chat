@@ -437,6 +437,17 @@ function AppShell({
     requestFocusRef.current = requestFocus;
   }, [requestFocus]);
 
+  // The window's opening focus request runs before the window shows, so the error panel's controls can't take focus
+  // yet. Ask again once the window shows.
+  const wasOpenRef = useRef(open);
+  useEffect(() => {
+    const opened = open && !wasOpenRef.current;
+    wasOpenRef.current = open;
+    if (opened && catastrophicErrorPanelIsOpen) {
+      requestAutomaticFocus();
+    }
+  }, [open, catastrophicErrorPanelIsOpen, requestAutomaticFocus]);
+
   // Announce home screen visibility changes
   useEffect(() => {
     // Skip announcement on initial mount
