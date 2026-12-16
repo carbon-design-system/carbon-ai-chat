@@ -8,7 +8,6 @@ Use `window.setChatConfig` to restart the demo with a supplied config instead of
 await window.setChatConfig({
   header: { title: 'Carbon Assistant', name: 'Carbon' },
   injectCarbonTheme: 'g100',
-  launcher: { isOn: false },
   openChatByDefault: true,
 });
 ```
@@ -95,4 +94,5 @@ test('updates header', async ({ page }) => {
 - `destroyChatSession(page)` clears any existing widget between tests to prevent state leaks
 - `waitForSetChatConfigApplied(page)` waits for React state updates after `setChatConfig` calls (avoids arbitrary timeouts)
 - `openChatWindow(page)` keeps calling `changeView` until the main window opens (handles async view state changes)
+- `openChatViaLauncher(page)` clicks the demo launcher unless the main window is already open. The float and fullscreen layouts render their own `cds-aichat-launcher` with test id `DemoPageObjectId.DEMO_LAUNCHER` (`demo_launcher`) once the chat has rendered, and hide it while the chat is open. The built-in launcher is off in every layout, so a test has only the demo launcher to click. No launcher on the page means the chat hasn't started.
 - `waitForChatReady(page, { panelTestId })` waits for hydration spinner to disappear and specified panel to appear; pass `PageObjectId.DISCLAIMER_PANEL` when a disclaimer overlays the chat or `null` when the chat should stay closed

@@ -207,8 +207,8 @@ test.describe('every demo response draws', () => {
         '.cds-aichat--message--response, cds-aichat-system-message:not(.cds-aichat--message--response *)'
       );
       await expect(responses).toHaveCount(expected.items);
-      // Slotted custom responses live in the container's light DOM, outside the message wrappers.
-      const chat = page.locator('cds-aichat-container').first();
+      // Slotted custom responses live in the chat element's light DOM, outside the message wrappers.
+      const chat = page.locator('cds-aichat').first();
       for (const text of expected.text) {
         await expect(chat).toContainText(text);
       }

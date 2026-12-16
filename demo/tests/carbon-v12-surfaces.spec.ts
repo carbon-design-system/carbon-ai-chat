@@ -69,7 +69,6 @@ async function prepareSurfacePage(
         },
         homescreen: { isOn: false },
         injectCarbonTheme: theme,
-        launcher: { isOn: false },
         openChatByDefault: true,
       });
     },

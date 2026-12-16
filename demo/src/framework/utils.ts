@@ -216,10 +216,6 @@ function getSettings() {
           hasContentMaxWidth: undefined,
           corners: CornersType.SQUARE,
         },
-        launcher: {
-          ...defaultConfig.launcher,
-          isOn: true,
-        },
         openChatByDefault: undefined,
       };
       delete defaultConfig.header?.isOn;
@@ -244,10 +240,6 @@ function getSettings() {
           hasContentMaxWidth: undefined,
           corners: CornersType.SQUARE,
         },
-        launcher: {
-          ...defaultConfig.launcher,
-          isOn: false,
-        },
         openChatByDefault: undefined,
       };
       delete defaultConfig.header?.isOn;
@@ -266,10 +258,6 @@ function getSettings() {
           ...defaultConfig.layout,
           showFrame: false,
           hasContentMaxWidth: undefined,
-        },
-        launcher: {
-          ...defaultConfig.launcher,
-          isOn: true,
         },
         openChatByDefault: true,
       };

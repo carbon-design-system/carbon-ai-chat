@@ -168,15 +168,30 @@ async function openSurface(page: Page, surface: string) {
   return { errors, instanceKey };
 }
 
-test('a custom element renders when its entry is the only one loaded', async ({
-  page,
-}) => {
-  const { errors } = await openSurface(page, 'wc-custom');
-  await expect(
-    page.locator('cds-aichat-custom-element').getByTestId(PageObjectId.INPUT)
-  ).toBeVisible({ timeout: 15000 });
-  expect(errors).toEqual([]);
-});
+/**
+ * Every surface the harness mounts, with the element the page sees. The
+ * `ChatContainer`, `ChatCustomElement`, and old-tag surfaces cover the
+ * deprecated names; `ChatCustomElement` is an alias of `Chat`, so it renders
+ * `cds-aichat`.
+ */
+const SURFACES: [string, string][] = [
+  ['react-chat', 'cds-aichat'],
+  ['wc-chat', 'cds-aichat'],
+  ['react-container', 'cds-aichat-container'],
+  ['react-custom', 'cds-aichat'],
+  ['wc-container', 'cds-aichat-container'],
+  ['wc-custom', 'cds-aichat-custom-element'],
+];
+
+for (const [surface, tag] of SURFACES) {
+  test(`the ${surface} surface boots on its own entry`, async ({ page }) => {
+    const { errors } = await openSurface(page, surface);
+    await expect(
+      page.locator(tag).first().getByTestId(PageObjectId.INPUT)
+    ).toBeVisible({ timeout: 15000 });
+    expect(errors).toEqual([]);
+  });
+}
 
 test('a float React chat adds no height to a full-height page', async ({
   page,
@@ -211,17 +226,14 @@ const ALL_KINDS: SlotKind[] = [
   'inline-plugin',
 ];
 
-/**
- * The surfaces and slot kinds where page CSS reaches slotted content today.
- * `cds-aichat-custom-element` keeps the other kinds inside its own shadow
- * root, so those rows are not listed. The fixture still mounts them, so they
- * can join once they pass.
- */
+/** The surfaces and slot kinds where page CSS reaches slotted content. */
 const PAGE_CSS_ROWS: [string, SlotKind[]][] = [
+  ['react-chat', ALL_KINDS],
+  ['wc-chat', ALL_KINDS],
   ['react-container', ALL_KINDS],
   ['react-custom', ALL_KINDS],
   ['wc-container', ALL_KINDS],
-  ['wc-custom', ['input-node', 'inline-plugin']],
+  ['wc-custom', ALL_KINDS],
 ];
 
 /** Makes the chat render the given slot kind. */
@@ -331,17 +343,10 @@ function readPromptBorder(page: Page) {
 
 // The `prompt-container` part crosses two shadow boundaries on its way to the
 // page: the prompt-line shell's exportparts into the chat's render root, and
-// the custom element's exportparts out of its own shadow root. The React
-// `ChatCustomElement` is a plain div around a `cds-aichat-container`, so the
-// container is the host the page styles there.
-const PROMPT_PART_ROWS: [string, string][] = [
-  ['wc-container', 'cds-aichat-container'],
-  ['wc-custom', 'cds-aichat-custom-element'],
-  ['react-container', 'cds-aichat-container'],
-  ['react-custom', 'cds-aichat-container'],
-];
-
-for (const [surface, tag] of PROMPT_PART_ROWS) {
+// the outer element's exportparts out of its own shadow root. React `Chat` and
+// its `ChatCustomElement` alias render `cds-aichat`, so that is the host the
+// page styles there.
+for (const [surface, tag] of SURFACES) {
   test(`page CSS styles the prompt container through ::part on ${surface}`, async ({
     page,
   }) => {

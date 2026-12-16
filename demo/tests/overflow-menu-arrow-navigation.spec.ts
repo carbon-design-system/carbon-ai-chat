@@ -97,7 +97,6 @@ for (const framework of ['react', 'web-component'] as const) {
           homescreen: { isOn: false },
           history: { isOn: true },
           injectCarbonTheme: theme,
-          launcher: { isOn: false },
           openChatByDefault: true,
         });
       }, appearance);

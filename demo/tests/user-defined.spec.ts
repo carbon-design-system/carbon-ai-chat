@@ -44,10 +44,7 @@ test.describe('user_defined responses - callback path (web component)', () => {
     });
 
     // Open the chat
-    await expect(page.getByTestId(PageObjectId.LAUNCHER)).toBeVisible({
-      timeout: 15000,
-    });
-    await page.getByTestId(PageObjectId.LAUNCHER).click();
+    await openChatViaLauncher(page);
     await expect(page.getByTestId(PageObjectId.MAIN_PANEL)).toBeVisible();
 
     // Send a message that triggers a user_defined response
@@ -74,10 +71,7 @@ test.describe('user_defined responses - callback path (web component)', () => {
       timeout: 10000,
     });
 
-    await expect(page.getByTestId(PageObjectId.LAUNCHER)).toBeVisible({
-      timeout: 15000,
-    });
-    await page.getByTestId(PageObjectId.LAUNCHER).click();
+    await openChatViaLauncher(page);
     await expect(page.getByTestId(PageObjectId.MAIN_PANEL)).toBeVisible();
 
     // Send a streaming user_defined message
@@ -96,7 +90,7 @@ test.describe('user_defined responses - callback path (web component)', () => {
     test.slow();
 
     await page.goto(
-      `/?settings=%7B"framework"%3A"web-component"%2C"layout"%3A"fullscreen"%2C"writeableElements"%3A"false"%7D&config=%7B"aiEnabled"%3Atrue%2C"messaging"%3A%7B%7D%2C"header"%3A%7B"isOn"%3Afalse%7D%2C"layout"%3A%7B"showFrame"%3Afalse%7D%2C"launcher"%3A%7B"isOn"%3Atrue%7D%2C"openChatByDefault"%3Atrue%7D`
+      `/?settings=%7B"framework"%3A"web-component"%2C"layout"%3A"fullscreen"%2C"writeableElements"%3A"false"%7D&config=%7B"aiEnabled"%3Atrue%2C"messaging"%3A%7B%7D%2C"header"%3A%7B"isOn"%3Afalse%7D%2C"layout"%3A%7B"showFrame"%3Afalse%7D%2C"openChatByDefault"%3Atrue%7D`
     );
 
     await page.waitForLoadState('domcontentloaded');
@@ -131,10 +125,7 @@ test.describe('user_defined responses - legacy event path (React)', () => {
       timeout: 10000,
     });
 
-    await expect(page.getByTestId(PageObjectId.LAUNCHER)).toBeVisible({
-      timeout: 15000,
-    });
-    await page.getByTestId(PageObjectId.LAUNCHER).click();
+    await openChatViaLauncher(page);
     await expect(page.getByTestId(PageObjectId.MAIN_PANEL)).toBeVisible();
 
     await sendChatMessage(page, 'user_defined');
@@ -159,10 +150,7 @@ test.describe('user_defined responses - legacy event path (React)', () => {
       timeout: 10000,
     });
 
-    await expect(page.getByTestId(PageObjectId.LAUNCHER)).toBeVisible({
-      timeout: 15000,
-    });
-    await page.getByTestId(PageObjectId.LAUNCHER).click();
+    await openChatViaLauncher(page);
     await expect(page.getByTestId(PageObjectId.MAIN_PANEL)).toBeVisible();
 
     await sendChatMessage(page, 'user_defined (stream)');

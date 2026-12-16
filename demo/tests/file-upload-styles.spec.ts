@@ -39,7 +39,9 @@ async function prepare(page: Page, framework: string) {
   );
   await openChatWindow(page);
   await waitForChatReady(page);
-  await expect(page.locator('cds-aichat-custom-element')).toHaveCount(
+  // Both frameworks render `cds-aichat`; only the web-component one sits in
+  // `demo-app`.
+  await expect(page.locator('demo-app cds-aichat')).toHaveCount(
     framework === 'react' ? 0 : 1
   );
   await page.waitForFunction(() =>

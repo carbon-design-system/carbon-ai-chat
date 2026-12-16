@@ -119,7 +119,9 @@ test('setChatConfig configuration mode functionality', async ({ page }) => {
   ).not.toBeVisible();
 
   // Verify chat is not started (no launcher should be visible)
-  await expect(page.getByTestId(PageObjectId.LAUNCHER)).not.toBeVisible();
+  await expect(
+    page.getByTestId(DemoPageObjectId.DEMO_LAUNCHER)
+  ).not.toBeVisible();
   await expect(page.getByTestId(PageObjectId.MAIN_PANEL)).not.toBeVisible();
 
   // Phase 3: Recovery & Different Property
@@ -178,7 +180,9 @@ test('setChatConfig mode without config prevents chat startup', async ({
   ).not.toBeVisible();
 
   // Chat should NOT be started - no launcher visible
-  await expect(page.getByTestId(PageObjectId.LAUNCHER)).not.toBeVisible();
+  await expect(
+    page.getByTestId(DemoPageObjectId.DEMO_LAUNCHER)
+  ).not.toBeVisible();
   await expect(page.getByTestId(PageObjectId.MAIN_PANEL)).not.toBeVisible();
 
   // Calling setChatConfig should start the chat
