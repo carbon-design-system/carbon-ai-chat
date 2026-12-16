@@ -135,21 +135,6 @@ describe('customPanels.getPanel', () => {
   });
 });
 
-// @covers instance.customPanels.getPanel().hostElement
-describe('custom panel hostElement', () => {
-  contractSetup();
-
-  it.each([PanelType.DEFAULT, PanelType.WORKSPACE, PanelType.HISTORY])(
-    'is undefined for the %s panel, closed or open',
-    async (type) => {
-      const { instance } = await mountOpen();
-      expect(instance.customPanels.getPanel(type).hostElement).toBeUndefined();
-      await openPanel(instance, undefined, type);
-      expect(instance.customPanels.getPanel(type).hostElement).toBeUndefined();
-    }
-  );
-});
-
 // @covers instance.customPanels.getPanel().open instance.customPanels.getPanel().close
 // @covers state.customPanels state.customPanels.default state.customPanels.default.isOpen
 describe('default custom panel state', () => {
@@ -463,15 +448,10 @@ describe('default custom panel pre events gate the change', () => {
     }
   );
 
-  it('keeps the panel open, and skips the host back callback, when pre:close cancels a back button click', async () => {
+  it('keeps the panel open when pre:close cancels a back button click', async () => {
     const { instance } = await mountOpen();
     const events = recordEvents(instance, PANEL_EVENTS);
-    let backCalls = 0;
-    await openPanel(instance, {
-      onClickBack: () => {
-        backCalls += 1;
-      },
-    });
+    await openPanel(instance);
     await waitForEvent(events, BusEventType.CUSTOM_PANEL_OPEN);
     const canceled = deferred();
     instance.once({
@@ -490,12 +470,10 @@ describe('default custom panel pre events gate the change', () => {
       BusEventType.CUSTOM_PANEL_PRE_CLOSE,
     ]);
     expect(instance.state.get().customPanels.default.isOpen).toBe(true);
-    expect(backCalls).toBe(0);
 
-    // Without the cancel, the button closes the panel, then calls back.
+    // Without the cancel, the button closes the panel.
     await click(byRole('button', STRINGS.general_returnToAssistant));
     await waitForEvent(events, BusEventType.CUSTOM_PANEL_CLOSE);
-    await waitFor(() => expect(backCalls).toBe(1));
     expect(instance.state.get().customPanels.default.isOpen).toBe(false);
   });
 });
@@ -571,12 +549,7 @@ describe('default custom panel changes that overlap', () => {
   it('runs one close for a second back button click while the first waits on pre:close', async () => {
     const { instance } = await mountOpen();
     const events = recordEvents(instance, PANEL_EVENTS);
-    let backCalls = 0;
-    await openPanel(instance, {
-      onClickBack: () => {
-        backCalls += 1;
-      },
-    });
+    await openPanel(instance);
     await waitForEvent(events, BusEventType.CUSTOM_PANEL_OPEN);
     const release = deferred();
     instance.once({
@@ -590,11 +563,9 @@ describe('default custom panel changes that overlap', () => {
       release.resolve();
     });
     await waitForEvent(events, BusEventType.CUSTOM_PANEL_CLOSE);
-    await waitFor(() => expect(backCalls).toBe(1));
     // A short wait to show the second click did nothing.
     await pause(300);
     expect(events.types()).toEqual([...OPEN_EVENTS, ...CLOSE_EVENTS]);
-    expect(backCalls).toBe(1);
   });
 });
 

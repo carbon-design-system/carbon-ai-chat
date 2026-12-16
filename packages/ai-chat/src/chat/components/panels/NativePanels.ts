@@ -18,8 +18,6 @@ import '@carbon/web-components/es/components/button/index.js';
 import type CDSButton from '@carbon/web-components/es/components/button/button.js';
 import { BUTTON_KIND } from '@carbon/web-components/es/components/button/defs.js';
 import { NativeChatView } from '../shared/NativeChatView';
-import '../header/chat-header';
-import type HeaderView from '../header/chat-header';
 import './native/DisclaimerBody';
 import type DisclaimerBody from './native/DisclaimerBody';
 import './native/ConfirmationBody';
@@ -138,8 +136,6 @@ class NativePanels extends NativeChatView {
   @property({ attribute: false }) inputs?: PanelViewInputs;
   @property({ attribute: false }) callbacks?: PanelCompositionCallbacks;
   @property({ attribute: false }) hosts?: ExtensionHosts;
-  @property({ attribute: false })
-  transformHeaderIcon?: HeaderView['transformIcon'];
   @property({ attribute: false }) onTargetsReady?: () => void;
 
   private language: PanelLanguage;
@@ -581,10 +577,7 @@ class NativePanels extends NativeChatView {
     const custom = deriveCustomPanelComposition(
       this.inputs.customPanelState.options
     );
-    const customActions = createCustomPanelActions(
-      this.inputs.customPanelState.options,
-      this.callbacks
-    );
+    const customActions = createCustomPanelActions(this.callbacks);
     return this.renderFrame({
       name: 'custom',
       ...custom,
@@ -593,17 +586,6 @@ class NativePanels extends NativeChatView {
       content: html`${
         custom.showPanelHeader
           ? html`<div slot="header">
-              ${
-                custom.isLegacy
-                  ? html`<cds-aichat-header-view
-                      .onClose=${customActions.onClose}
-                      .onRestart=${customActions.onRestart}
-                      .onToggleHomeScreen=${this.callbacks.onToggleHomeScreen}
-                      .isHomeScreenActive=${this.inputs.isHomeScreenActive}
-                      .headerConfigOverride=${custom.headerConfigOverride}
-                      .transformIcon=${this.transformHeaderIcon}></cds-aichat-header-view>`
-                  : nothing
-              }
               <div
                 class=${classMap({ 'cds-aichat--panel-header': true, 'cds-aichat--panel-header--full-width': custom.fullWidth })}>
                 <div class="cds-aichat--panel-header-content">

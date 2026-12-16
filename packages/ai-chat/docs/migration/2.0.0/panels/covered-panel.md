@@ -26,7 +26,7 @@ Nothing warns you. Your code still compiles and runs.
 
 In 1.x, a cover acted like a close for the panel under it. In 2.0, a cover only hides it.
 
-- **The custom panel** keeps its title, header, frame, and callbacks, such as `onClickBack`. It fires no `customPanel` events when it's covered or shows again. In 1.x, a cover fired `customPanel:pre:close` and `customPanel:close`, put back the default options, and fired the open events when the cover closed.
+- **The custom panel** keeps its title, header, and frame. It fires no `customPanel` events when it's covered or shows again. In 1.x, a cover fired `customPanel:pre:close` and `customPanel:close`, put back the default options, and fired the open events when the cover closed.
 - **The history panel** stays open under a cover, so `customPanels.history.isOpen` stays `true` and the panel shows again when the cover closes. In 1.x, a cover closed it for good.
 - **`customPanels.default.isOpen`** doesn't change for a cover, as in 1.x.
 
@@ -75,7 +75,7 @@ async function switchConversation(
     await instance.messaging.clearConversation();
     await instance.messaging.insertHistory(history);
     // The loading panel leaves the history panel open. Close it on a phone.
-    if (instance.getState().customPanels.history.isMobile) {
+    if (instance.state.get().customPanels.history.isMobile) {
       await instance.customPanels.getPanel(PanelType.HISTORY).close();
     }
   } finally {

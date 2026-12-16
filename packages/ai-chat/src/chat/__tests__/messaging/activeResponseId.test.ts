@@ -57,10 +57,10 @@ describe('activeResponseId public state', () => {
     ]);
 
     await waitFor(() =>
-      expect(instance.getState().activeResponseId).toBe('hist-2')
+      expect(instance.state.get().activeResponseId).toBe('hist-2')
     );
 
     store.dispatch(actions.restartConversation());
-    expect(instance.getState().activeResponseId).toBeNull();
+    expect(instance.state.get().activeResponseId).toBeNull();
   });
 });

@@ -331,9 +331,7 @@ export class ShellLifecycle {
     };
     this.panelCallbacks = {
       ...createPanelCallbacks(this.requestFocus),
-      onClose: this.inputCallbacks.onClose,
       onRestart: this.inputCallbacks.onRestart,
-      onToggleHomeScreen: this.inputCallbacks.onToggleHomeScreen,
       onAcceptDisclaimer: this.inputCallbacks.onAcceptDisclaimer,
       answerPrompt: (id, choice) =>
         answerPrompt(chatStore(manager), id, choice),
@@ -818,7 +816,6 @@ export class ShellLifecycle {
       inputs,
       callbacks: this.panelCallbacks,
       hosts,
-      transformHeaderIcon: this.transformIcon,
       onTargetsReady: this.onPanelsReady,
     };
     const content = {

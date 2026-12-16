@@ -84,7 +84,7 @@ describe.each(ELEMENT_TAGS)('onBeforeRender and onAfterRender on %s', (tag) => {
     ]);
     const [handed] = before.mock.calls[0] as unknown as [ChatInstance];
     expect(after.mock.calls[0]).toEqual([handed]);
-    expect(handed.getState().viewState).toEqual(CLOSED);
+    expect(handed.state.get().viewState).toEqual(CLOSED);
   });
 
   // @covers element.cds-aichat-container.onBeforeRender element.cds-aichat-custom-element.onBeforeRender
@@ -252,13 +252,13 @@ describe.each(ELEMENT_TAGS)('onViewPreChange and onViewChange on %s', (tag) => {
       opened = instance.changeView(ViewType.MAIN_WINDOW);
     });
     await pause(100);
-    expect(instance.getState().viewState).toEqual(CLOSED);
+    expect(instance.state.get().viewState).toEqual(CLOSED);
     expect(change).not.toHaveBeenCalled();
     await act(async () => {
       gate.resolve();
       await opened;
     });
-    expect(instance.getState().viewState).toEqual(OPEN);
+    expect(instance.state.get().viewState).toEqual(OPEN);
     expect(change).toHaveBeenCalledTimes(1);
   });
 
@@ -275,7 +275,7 @@ describe.each(ELEMENT_TAGS)('onViewPreChange and onViewChange on %s', (tag) => {
       element.onViewChange = change;
     });
     await changeView(instance, ViewType.MAIN_WINDOW);
-    expect(instance.getState().viewState).toEqual(OPEN);
+    expect(instance.state.get().viewState).toEqual(OPEN);
     expect(pre).not.toHaveBeenCalled();
     expect(change).not.toHaveBeenCalled();
   });
@@ -294,7 +294,7 @@ describe.each(ELEMENT_TAGS)('onViewPreChange and onViewChange on %s', (tag) => {
       });
       error.mockClear();
       await changeView(instance, ViewType.MAIN_WINDOW);
-      expect(instance.getState().viewState).toEqual(OPEN);
+      expect(instance.state.get().viewState).toEqual(OPEN);
       expect(error).not.toHaveBeenCalled();
     } finally {
       error.mockRestore();
@@ -317,7 +317,7 @@ describe.each(ELEMENT_TAGS)('config on %s', (tag) => {
     });
     await changeView(instance, ViewType.MAIN_WINDOW);
     expect(headerTitle()).toBe('From config');
-    expect(instance.getState().messages).toEqual([]);
+    expect(instance.state.get().messages).toEqual([]);
   });
 
   it('applies a new config set after connect', async () => {

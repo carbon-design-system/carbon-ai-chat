@@ -79,7 +79,7 @@ async function mount(initial: Partial<ChatContainerProps>): Promise<Host> {
       await act(async () => {
         view.rerender(tree());
       });
-      await expect.poll(() => instance.getState().status).toBe('ready');
+      await expect.poll(() => instance.state.get().status).toBe('ready');
       await expect
         .element(page.getByTestId(PageObjectId.MAIN_PANEL))
         .toBeVisible();

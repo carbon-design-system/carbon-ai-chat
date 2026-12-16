@@ -90,7 +90,7 @@ export async function pickFiles(
  */
 export async function acceptDisclaimer(instance: ChatInstance): Promise<void> {
   const accepted = () =>
-    instance.getState().disclaimersAccepted[window.location.hostname] === true;
+    instance.state.get().disclaimersAccepted[window.location.hostname] === true;
   await waitFor(() => {
     if (!accepted()) {
       byTestId(PageObjectId.DISCLAIMER_ACCEPT_BUTTON)?.click();

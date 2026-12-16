@@ -25,7 +25,6 @@ import {
 import { ViewState } from '../instance/apiTypes';
 import { FileUpload } from '../config/ServiceDeskConfig';
 import { HumanAgentsOnlineStatus } from '../config/ServiceDeskConfig';
-import { PublicChatState } from '../instance/PublicChatState';
 import { MessageState } from '../config/MessagingConfig';
 
 /**
@@ -33,14 +32,6 @@ import { MessageState } from '../config/MessagingConfig';
  * @category SDK
  */
 export enum BusEventType {
-  /**
-   * When a panel has been closed.
-   *
-   * @deprecated The chat never fires this event. Listen for {@link BusEventType.CUSTOM_PANEL_CLOSE} or
-   * {@link BusEventType.WORKSPACE_CLOSE} instead. Removed in 2.0.0.
-   */
-  CLOSE_PANEL_BUTTON_TOGGLED = 'closePanelButton:toggled',
-
   /**
    * Fired before the chat stores a completed assistant message. Handlers can change the message, or cancel it.
    */
@@ -270,14 +261,6 @@ export enum BusEventType {
   STOP_STREAMING = 'stopStreaming',
 
   /**
-   * This event is fired whenever the public state returned by ChatInstance.getState() changes.
-   * This includes changes to viewState, showUnreadIndicator, and other persisted state.
-   *
-   * @deprecated Use {@link ChatInstance.state} and call `state.select()` or `state.subscribe()` — removed in 2.0.0.
-   */
-  STATE_CHANGE = 'state:change',
-
-  /**
    * Fired if the disclaimer is accepted.
    */
   DISCLAIMER_ACCEPTED = 'disclaimerAccepted',
@@ -347,25 +330,9 @@ export enum MessageSendSource {
   OPTION_DROP_DOWN = 'optionDropDown',
 
   /**
-   * The message was sent as an event history update.
-   *
-   * @deprecated The chat never sends with this source. Removed in 2.0.0.
-   */
-  HISTORY_UPDATE = 'historyUpdate',
-
-  /**
-   * Your code called `instance.messaging.send`, or the deprecated `instance.send`.
+   * Your code called `instance.messaging.send`.
    */
   INSTANCE_SEND = 'instanceSend',
-
-  /**
-   * The user chose a value from the date picker.
-   *
-   * @deprecated Removed in 2.0.0, with the date response type. To ask for a date, send a
-   * {@link MessageResponseTypes.USER_DEFINED | user_defined} response with your own date input, or an
-   * {@link MessageResponseTypes.OPTION | option} response with date choices.
-   */
-  DATE_PICKER = 'datePicker',
 
   /**
    * The user clicked a post back button from a button response.
@@ -381,20 +348,6 @@ export enum MessageSendSource {
    * A default request for the welcome message was made.
    */
   WELCOME_REQUEST = 'welcomeRequest',
-
-  /**
-   * This is used for message events.
-   *
-   * @deprecated The chat never sends with this source. Removed in 2.0.0.
-   */
-  EVENT = 'event',
-
-  /**
-   * Some other source.
-   *
-   * @deprecated The chat never sends with this source. Removed in 2.0.0.
-   */
-  OTHER = 'other',
 }
 
 /**
@@ -407,16 +360,6 @@ export interface BusEvent {
    * The type of this event.
    */
   type: BusEventType;
-}
-
-/**
- * @deprecated The chat never fires {@link BusEventType.CLOSE_PANEL_BUTTON_TOGGLED}. Listen for
- * {@link BusEventType.CUSTOM_PANEL_CLOSE} or {@link BusEventType.WORKSPACE_CLOSE} instead. Removed in 2.0.0.
- *
- * @category Events
- */
-export interface BusEventClosePanelButtonClicked extends BusEvent {
-  type: BusEventType.CLOSE_PANEL_BUTTON_TOGGLED;
 }
 
 /**
@@ -957,7 +900,7 @@ export interface BusEventHistoryPreLoad extends BusEvent {
 
 /**
  * Fires after the chat adds messages restored from history to the conversation, so
- * {@link ChatInstance.getState} already lists them. It doesn't fire when a
+ * `get()` on {@link ChatInstance.state} already lists them. It doesn't fire when a
  * {@link BusEventType.HISTORY_PRE_LOAD} handler cancels the load.
  *
  * This is a read-only notice. The chat doesn't wait for its handlers. To change a restored message, edit it in
@@ -1559,30 +1502,6 @@ export interface BusEventFeedback extends BusEvent {
    * visible), as a {@link BusEventType.PRE_FEEDBACK} handler left it.
    */
   categories?: string[];
-}
-
-/**
- * This event is fired whenever the public state returned by ChatInstance.getState() changes.
- * This includes changes to viewState, showUnreadIndicator, and other persisted state.
- *
- * @category Events
- * @deprecated Use {@link ChatInstance.state} and call `state.select()` or `state.subscribe()` — removed in 2.0.0.
- */
-export interface BusEventStateChange extends BusEvent {
-  /**
-   * The type of the event.
-   */
-  type: BusEventType.STATE_CHANGE;
-
-  /**
-   * The previous state before the change.
-   */
-  previousState: PublicChatState;
-
-  /**
-   * The new state after the change.
-   */
-  newState: PublicChatState;
 }
 
 /**

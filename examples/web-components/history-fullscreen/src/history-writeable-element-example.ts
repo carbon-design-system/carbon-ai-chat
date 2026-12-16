@@ -18,7 +18,7 @@
  * APIs exercised:
  *   - `cds-aichat-history-shell` and friends from `@carbon/ai-chat-components`
  *   - `instance.customPanels.getPanel(PanelType.HISTORY)?.close()`
- *   - `instance.getState().customPanels.history.isMobile`
+ *   - `instance.state.get().customPanels.history.isMobile`
  *   - `focusElementAfterRepaint` for post-mutation focus restoration
  *
  * Start reading at: `HistoryWriteableElementExample.render`, then the
@@ -129,13 +129,13 @@ export class HistoryWriteableElementExample extends LitElement {
   }));
 
   firstUpdated() {
-    // Listening on window resize lets the panel react even before the chat dispatches a STATE_CHANGE, smoothing the transition during fast resizes.
+    // Listening on window resize lets the panel react even before the chat updates its state, smoothing the transition during fast resizes.
     window.addEventListener('resize', this._handleResize);
   }
 
   _handleResize = () => {
     // Pull the mobile flag from the chat's authoritative state instead of measuring window width directly so the breakpoint matches the chat's own breakpoint logic.
-    const newIsMobile = this.instance.getState().customPanels.history.isMobile;
+    const newIsMobile = this.instance.state.get().customPanels.history.isMobile;
     this.isMobile = newIsMobile;
     this.requestUpdate();
   };

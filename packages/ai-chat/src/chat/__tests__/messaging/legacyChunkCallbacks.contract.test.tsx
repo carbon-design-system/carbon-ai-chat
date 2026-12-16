@@ -166,7 +166,9 @@ describe('public legacy chunk callbacks', () => {
     try {
       for (const text of ['First send', 'Second send']) {
         await act(async () => {
-          await expect(mount.instance.send(text)).resolves.toBeUndefined();
+          await expect(
+            mount.instance.messaging.send(text)
+          ).resolves.toBeUndefined();
         });
       }
       expect(calls).toBe(2);
@@ -210,7 +212,9 @@ describe('public legacy chunk callbacks', () => {
     mount.instance.on(listener);
     handlerErrors.watch();
     try {
-      await act(() => mount.instance.send('Handle the callback failure'));
+      await act(() =>
+        mount.instance.messaging.send('Handle the callback failure')
+      );
       expect(caught).toEqual([]);
       expect(errors).toEqual([]);
       expect(

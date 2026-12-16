@@ -139,7 +139,7 @@ describe('header.showRestartButton', () => {
         BusEventType.RESTART_CONVERSATION,
       ])
     );
-    expect(instance.getState().messages).toEqual([]);
+    expect(instance.state.get().messages).toEqual([]);
   });
 });
 

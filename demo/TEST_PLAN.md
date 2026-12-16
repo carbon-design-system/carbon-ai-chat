@@ -70,7 +70,7 @@ Menu links use the activation helper. They lack native anchor behavior, such as 
 - [ ] **Custom load history:** Test with examples/history project
 - [ ] **Scroll to message:** `instance.scrollToMessage('msg-id')`
 - [ ] **Session management:** `instance.destroySession()`
-- [ ] **State access:** `instance.getState()`
+- [ ] **State access:** `instance.state.get()`
 - [ ] **Custom panels:** `instance.customPanels`
 
 #### Built-in panel bodies
@@ -104,7 +104,6 @@ Repeat in React and web-component modes, including RTL and a dark theme. Automat
 - [ ] **code (stream)**
 - [ ] **conversational search**
 - [ ] **conversational search (stream)**
-- [ ] **date**
 - [ ] **grid**
 - [ ] **human agent**
 - [ ] **iframe**
@@ -326,7 +325,7 @@ Send messages to agents and test responses:
 
 #### Human Agent State Management
 
-Verify using `window.chatInstance.getState().humanAgent`:
+Verify using `window.chatInstance.state.get().humanAgent`:
 
 - [ ] **Connection states:** isConnecting, isConnected status
 - [ ] **Agent information:** Current agent profile details

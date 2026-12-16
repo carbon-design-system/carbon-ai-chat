@@ -54,7 +54,7 @@ A TypeScript host that names `BusEventType.HISTORY_BEGIN`, `BusEventHistoryBegin
 - A handler that throws fails the load. `insertHistory` rejects with the value you threw. On the first load, the chat reports a hydration error to `onError`.
 - Changing a message's `id` fails the load with a `TypeError`.
 
-**`history:load` replaces `history:end`.** It fires after the messages are in the conversation, so `getState()` lists them. In 1.x, `history:end` fired before they were added. Its messages are frozen, and the chat doesn't wait for its handlers. It doesn't fire after a cancel.
+**`history:load` replaces `history:end`.** It fires after the messages are in the conversation, so `state.get()` lists them. In 1.x, `history:end` fired before they were added. Its messages are frozen, and the chat doesn't wait for its handlers. It doesn't fire after a cancel.
 
 **`updateMessageIDs` is gone.** The chat never read it.
 

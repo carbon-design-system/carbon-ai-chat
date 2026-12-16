@@ -9,11 +9,7 @@
 
 import { act } from '@testing-library/react';
 
-import {
-  BusEventStateChange,
-  BusEventType,
-  MessageState,
-} from '../../../aiChatEntry';
+import { MessageState } from '../../../aiChatEntry';
 import {
   describeShared,
   finishSend,
@@ -75,14 +71,11 @@ describeShared('upsertMessage and status', (makeDriver) => {
 
   it('keeps ready for a COMPLETE or ERROR upsert of a new ID', async () => {
     const chat = await makeDriver();
-    // Every status a state:change reports on the way, so a passing streaming
+    // Every status a state update reports on the way, so a passing streaming
     // phase shows too.
     const seen: string[] = [];
-    chat.on({
-      type: BusEventType.STATE_CHANGE,
-      handler: (event: BusEventStateChange) => {
-        seen.push(event.newState.status);
-      },
+    chat.subscribe(() => {
+      seen.push(chat.status());
     });
     await upsertText(chat, 'a', MessageState.COMPLETE, 'a');
     expect(chat.status()).toBe('ready');

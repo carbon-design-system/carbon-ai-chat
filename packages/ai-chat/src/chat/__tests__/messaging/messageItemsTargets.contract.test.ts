@@ -99,7 +99,7 @@ function silentResponse(): MessageResponse {
   };
 }
 
-// @covers state.messageItems instance.getState instance.messaging.upsertMessage instance.messaging.insertHistory
+// @covers state.messageItems instance.messaging.upsertMessage instance.messaging.insertHistory
 describe('messageItems target contracts introduced with the drawn item model', () => {
   contractSetup();
 
@@ -121,7 +121,7 @@ describe('messageItems target contracts introduced with the drawn item model', (
           );
         }
       });
-      const entries = instance.getState().messageItems;
+      const entries = instance.state.get().messageItems;
       expect(entries.map(({ id }) => id)).toEqual([
         'raw-nested:i:0',
         'raw-nested:i:0:i:1',
@@ -156,11 +156,11 @@ describe('messageItems target contracts introduced with the drawn item model', (
           );
         }
       });
-      expect(instance.getState().messageItems.map(({ id }) => id)).toEqual([
+      expect(instance.state.get().messageItems.map(({ id }) => id)).toEqual([
         'quiet:i:1',
         'quiet:i:1:i:1',
       ]);
-      expect(instance.getState().messages[0]).toMatchObject({
+      expect(instance.state.get().messages[0]).toMatchObject({
         id: 'quiet',
         output,
       });
@@ -190,7 +190,7 @@ describe('messageItems target contracts introduced with the drawn item model', (
           () => message
         )
       );
-      const failed = instance.getState();
+      const failed = instance.state.get();
       expect(failed.messageItems[0].status).toBe('error');
       await act(async () => {
         if (route === 'message') {
@@ -212,8 +212,8 @@ describe('messageItems target contracts introduced with the drawn item model', (
           );
         }
       });
-      expect(instance.getState().messageItems).toHaveLength(1);
-      expect(instance.getState().messageItems[0]).toMatchObject({
+      expect(instance.state.get().messageItems).toHaveLength(1);
+      expect(instance.state.get().messageItems[0]).toMatchObject({
         id: 'mixed-error:s:part',
         status: 'complete',
         item: { text: 'Recovered' },
@@ -224,7 +224,7 @@ describe('messageItems target contracts introduced with the drawn item model', (
 
   it('projects ERROR status, clears it on later nonerror upserts, and retains older snapshots', async () => {
     const { instance } = await contractChat();
-    const before = instance.getState();
+    const before = instance.state.get();
     const message: MessageResponse = {
       id: 'error-item',
       output: {
@@ -243,7 +243,7 @@ describe('messageItems target contracts introduced with the drawn item model', (
         () => message
       )
     );
-    const failed = instance.getState();
+    const failed = instance.state.get();
     expect(failed.messageItems.map(({ id, status }) => [id, status])).toEqual([
       ['error-item:i:0', 'error'],
       ['error-item:i:0:i:0', 'error'],
@@ -259,7 +259,7 @@ describe('messageItems target contracts introduced with the drawn item model', (
         (previous) => previous
       )
     );
-    expect(instance.getState().messageItems).toBe(failed.messageItems);
+    expect(instance.state.get().messageItems).toBe(failed.messageItems);
     await act(() =>
       instance.messaging.upsertMessage(
         message.id,
@@ -268,7 +268,7 @@ describe('messageItems target contracts introduced with the drawn item model', (
       )
     );
     expect(
-      instance.getState().messageItems.map(({ status }) => status)
+      instance.state.get().messageItems.map(({ status }) => status)
     ).toEqual(['complete', 'complete']);
     expect(failed.messageItems.map(({ status }) => status)).toEqual([
       'error',
@@ -289,7 +289,7 @@ describe('messageItems target contracts introduced with the drawn item model', (
       )
     );
     expect(
-      instance.getState().messageItems.map(({ status }) => status)
+      instance.state.get().messageItems.map(({ status }) => status)
     ).toEqual(['streaming', 'streaming']);
   });
 });

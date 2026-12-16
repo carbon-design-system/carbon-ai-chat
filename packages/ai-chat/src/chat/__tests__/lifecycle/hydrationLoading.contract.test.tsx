@@ -149,7 +149,7 @@ describe('public hydration loading notice for a chat open at mount', () => {
       await advance(LOADING_DELAY + DELIVERY_WINDOW);
       expect(chat.log.count(LOADING, 'polite')).toBe(1);
       expect(chat.log.count(LOADING, 'assertive')).toBe(0);
-      expect(instance.getState().status).toBe('loading');
+      expect(instance.state.get().status).toBe('loading');
       expect(
         isShownWithin(
           byRole('dialog', PANEL_NAME),
@@ -162,7 +162,7 @@ describe('public hydration loading notice for a chat open at mount', () => {
       await act(async () => {
         chat.welcome.resolve();
       });
-      await waitFor(() => expect(instance.getState().status).toBe('ready'));
+      await waitFor(() => expect(instance.state.get().status).toBe('ready'));
       await waitFor(() =>
         expect(allByRole('dialog', PANEL_NAME)).toHaveLength(0)
       );
@@ -181,7 +181,7 @@ describe('public hydration loading notice for a chat open at mount', () => {
       await act(async () => {
         chat.welcome.resolve();
       });
-      await waitFor(() => expect(instance.getState().status).toBe('ready'));
+      await waitFor(() => expect(instance.state.get().status).toBe('ready'));
       // Precondition: the load finished inside the delay on the test's clock.
       expect(chat.elapsed()).toBeLessThan(LOADING_DELAY);
 

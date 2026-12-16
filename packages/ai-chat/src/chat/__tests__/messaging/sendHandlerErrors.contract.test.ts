@@ -81,7 +81,7 @@ function quietErrors() {
   return vi.spyOn(console, 'error').mockImplementation(() => {});
 }
 
-// @covers instance.send event.pre:send state.status state.messages
+// @covers instance.messaging.send event.pre:send state.status state.messages
 // @covers config.messaging.customSendMessage config.onError
 describeShared('a throwing pre:send handler', (makeDriver) => {
   it('rejects send() with the very error it throws, shows nothing, reports no onError, and calls no customSendMessage', async () => {

@@ -146,7 +146,7 @@ describe('ChatCustomElement hiding its element', () => {
       expect(chat.wrapper.classList.contains(HIDDEN)).toBe(true)
     );
     await chat.rerender({ ...CLOSED, className: 'class-two' });
-    expect(chat.instance.getState().viewState.mainWindow).toBe(false);
+    expect(chat.instance.state.get().viewState.mainWindow).toBe(false);
     expect(Array.from(chat.wrapper.classList).sort()).toEqual(
       [HIDDEN, 'class-two'].sort()
     );

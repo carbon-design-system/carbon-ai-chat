@@ -153,10 +153,10 @@ describe('onBeforeRender and onAfterRender across host surfaces', () => {
         });
         const onAfterRender = vi.fn(async (instance: ChatInstance) => {
           order.push(shellRendered() ? 'after:shell' : 'after:no-shell');
-          expect(instance.getState().viewState.mainWindow).toBe(false);
+          expect(instance.state.get().viewState.mainWindow).toBe(false);
           const editor = await instance.input.getEditor();
           editor.commands.insertContent('editor ready');
-          expect(instance.getState().viewState.mainWindow).toBe(false);
+          expect(instance.state.get().viewState.mainWindow).toBe(false);
           order.push('after:editor');
         });
 
@@ -270,7 +270,7 @@ describe('onBeforeRender and onAfterRender across host surfaces', () => {
           }
 
           const instance: ChatInstance = onBeforeRender.mock.calls[0][0];
-          await act(() => instance.send('still interactive'));
+          await act(() => instance.messaging.send('still interactive'));
           expect(
             mockCustomSendMessage.mock.calls.map(
               ([request]) => request.input.text

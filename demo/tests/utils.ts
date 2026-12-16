@@ -318,7 +318,7 @@ export const openChatWindow = async (page: Page) => {
 
     for (let attempt = 0; attempt < 5; attempt += 1) {
       await window.chatInstance.changeView(mainWindowView);
-      const state = window.chatInstance.getState?.();
+      const state = window.chatInstance.state.get();
       if (state?.viewState?.mainWindow) {
         break;
       }
@@ -326,7 +326,7 @@ export const openChatWindow = async (page: Page) => {
     }
   }, ViewType.MAIN_WINDOW);
   await page.waitForFunction(() => {
-    const state = window.chatInstance?.getState?.();
+    const state = window.chatInstance?.state.get();
     return state?.viewState?.mainWindow === true;
   });
 };
@@ -383,7 +383,7 @@ export const waitForSetChatConfigApplied = async (
 ) => {
   await page.waitForFunction(
     () => {
-      return window.chatInstance && window.chatInstance.getState?.();
+      return window.chatInstance && window.chatInstance.state.get();
     },
     { timeout }
   );
@@ -391,10 +391,12 @@ export const waitForSetChatConfigApplied = async (
 
 /**
  * Sends a message through the chat instance and waits for the response to render.
- * Uses the public `window.chatInstance.send` API and event listeners for reliable response detection.
+ * Uses the public `window.chatInstance.messaging.send` API and event listeners for reliable response detection.
  */
 export const sendChatMessage = async (page: Page, text: string) => {
-  await page.waitForFunction(() => Boolean(window.chatInstance?.send));
+  await page.waitForFunction(() =>
+    Boolean(window.chatInstance?.messaging?.send)
+  );
 
   // Send message and wait for response using event listener
   await page.evaluate(async (message) => {

@@ -107,7 +107,7 @@ describe('history reasoning callback ownership', () => {
       }
       await waitFor(() => expect(initialReadonly.length).toBeGreaterThan(0));
       expect(initialReadonly.every(Boolean)).toBe(true);
-      const before = instance.getState();
+      const before = instance.state.get();
       const inserted = response(['replacement first', 'append']);
       await act(() =>
         instance.messaging.insertHistory([{ message: inserted, time: TIME }])
@@ -118,11 +118,11 @@ describe('history reasoning callback ownership', () => {
       );
       expect(
         reasoningValues(
-          instance.getState().messages.find(({ id }) => id === ID)
+          instance.state.get().messages.find(({ id }) => id === ID)
         )
       ).toEqual(['replacement first', 'append']);
       expect(
-        instance.getState().messages.find(({ id }) => id === ID).context
+        instance.state.get().messages.find(({ id }) => id === ID).context
       ).toBeUndefined();
       expect(
         reasoningValues(before.messages.find(({ id }) => id === ID))
@@ -177,7 +177,7 @@ describe('history reasoning callback ownership', () => {
     );
     await waitFor(() => expect(reasoning).toBeGreaterThan(0));
     expect(
-      reasoningValues(instance.getState().messages.find(({ id }) => id === ID))
+      reasoningValues(instance.state.get().messages.find(({ id }) => id === ID))
     ).toEqual(['fresh']);
     expect(ordinary).toBeGreaterThan(0);
     expect(load).toBe(1);
@@ -202,7 +202,7 @@ describe('history reasoning callback ownership', () => {
         { message: { id: 'anchor', input: { text: 'Anchor' } }, time: TIME },
       ])
     );
-    const before = instance.getState();
+    const before = instance.state.get();
     const replacement = response(
       [],
       [{ response_type: MessageResponseTypes.TEXT, text: 'Latest' }]
@@ -210,7 +210,7 @@ describe('history reasoning callback ownership', () => {
     await act(() =>
       instance.messaging.insertHistory([{ message: replacement, time: TIME }])
     );
-    const after = instance.getState();
+    const after = instance.state.get();
     expect(after.messages.map(({ id }) => id)).toEqual([ID, 'anchor']);
     expect(after.messages[0]).not.toHaveProperty('context');
     expect(after.messages[0]).toMatchObject({
@@ -265,17 +265,17 @@ describe('history reasoning callback ownership', () => {
       ])
     );
     await waitFor(() => expect(seen).toContainEqual({ source: 'First' }));
-    const before = instance.getState();
+    const before = instance.state.get();
     await act(() =>
       instance.messaging.insertHistory([
         { message: new HostResponse('Latest'), time: TIME },
       ])
     );
-    expect(instance.getState().messages[0].context).toEqual({
+    expect(instance.state.get().messages[0].context).toEqual({
       source: 'Latest',
     });
     await waitFor(() => expect(seen).toContainEqual({ source: 'Latest' }));
-    expect(instance.getState().messages[0]).toMatchObject({
+    expect(instance.state.get().messages[0]).toMatchObject({
       output: { generic: [{ text: 'Latest' }] },
     });
     expect(before.messages[0].context).toEqual({ source: 'First' });

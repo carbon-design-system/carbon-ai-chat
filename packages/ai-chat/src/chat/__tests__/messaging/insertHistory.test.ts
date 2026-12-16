@@ -163,7 +163,7 @@ describe('ChatInstance.messaging.insertHistory', () => {
         );
       }
       await act(async () => {
-        await instance.send({
+        await instance.messaging.send({
           id: `new-${viewerID}`,
           input: { text: 'New viewer request' },
         });

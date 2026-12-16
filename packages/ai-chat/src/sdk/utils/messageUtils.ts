@@ -31,7 +31,6 @@ import {
   CarouselItem,
   CompleteItemChunk,
   ConnectToHumanAgentItem,
-  DateItem,
   EventInput,
   FinalResponseChunk,
   GenericItem,
@@ -134,14 +133,6 @@ function findSelectedChoiceIndex(
  */
 function isResponse(message: unknown): message is MessageResponse {
   return message && (message as MessageResponse).output !== undefined;
-}
-
-function isDateResponseType(
-  localMessage: LocalMessageItem
-): localMessage is LocalMessageItem<DateItem> {
-  return (
-    (localMessage?.item.response_type as string) === MessageResponseTypes.DATE
-  );
 }
 
 /**
@@ -480,21 +471,6 @@ function createMessageRequestForFileUpload(upload: FileUpload): MessageRequest {
   });
 }
 
-function createMessageRequestForDate(
-  inputString: string,
-  userString: string,
-  relatedResponseID: string
-) {
-  const messageRequest = createMessageRequestForText(inputString);
-
-  messageRequest.history = {
-    label: userString,
-    related_message_id: relatedResponseID,
-  };
-
-  return messageRequest;
-}
-
 /**
  * Generates a {@link MessageResponse} for the given text message sent to the user.
  */
@@ -611,7 +587,6 @@ function renderAsUserDefinedMessage(
     case MessageResponseTypes.IFRAME:
     case MessageResponseTypes.VIDEO:
     case MessageResponseTypes.AUDIO:
-    case MessageResponseTypes.DATE:
     case MessageResponseTypes.CONVERSATIONAL_SEARCH:
     case MessageResponseTypes.INLINE_ERROR:
     case MessageResponseTypes.CARD:
@@ -877,13 +852,11 @@ export {
   isHiddenOutputItem,
   isRequest,
   isEventRequest,
-  isDateResponseType,
   isOptionItem,
   createWelcomeRequest,
   createMessageRequestForChoice,
   createMessageRequestForText,
   createMessageResponseForText,
-  createMessageRequestForDate,
   isConnectToHumanAgent,
   renderAsUserDefinedMessage,
   hasServiceDesk,

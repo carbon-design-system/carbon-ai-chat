@@ -175,13 +175,13 @@ it('matches public send/chunk/final traces while separating queue release from l
       },
     });
     try {
-      const first = chat.instance.send('first').then(() => {
+      const first = chat.instance.messaging.send('first').then(() => {
         firstSettled = true;
         chat.record('first-settled');
       });
       const requestID = await firstEntered;
       chat.record('first-transport');
-      const second = chat.instance
+      const second = chat.instance.messaging
         .send('second')
         .then(() => chat.record('second-settled'));
       await chat.instance.messaging.addMessageChunk({

@@ -9,7 +9,7 @@
 
 import cloneDeep from 'lodash-es/cloneDeep.js';
 import {
-  CustomPanelConfigOptions,
+  DefaultCustomPanelConfigOptions,
   WorkspaceCustomPanelConfigOptions,
   CustomPanelInstance,
   CustomPanelOpenOptions,
@@ -206,7 +206,6 @@ function createCustomPanelInstance(
   serviceManager: ServiceManager,
   defaultPanelOptions: CustomPanelOpenOptions = DEFAULT_CUSTOM_PANEL_CONFIG_OPTIONS
 ): CustomPanelInstance {
-  let hostElement;
   // The IDs of the card that opened the workspace, until it closes or the conversation restarts.
   let workspaceSource: WorkspaceSource;
 
@@ -315,7 +314,7 @@ function createCustomPanelInstance(
    */
   async function openWorkspace(options: CustomPanelOpenOptions | undefined) {
     const resolvedOptions = (options ??
-      defaultPanelOptions) as CustomPanelConfigOptions;
+      defaultPanelOptions) as DefaultCustomPanelConfigOptions;
     const taken = takeCardSource();
     const { workspaceId, additionalData } = (options ??
       {}) as WorkspaceCustomPanelConfigOptions;
@@ -386,7 +385,7 @@ function createCustomPanelInstance(
   /** Opens the default panel. Opening it while it's open only changes its options, with no events. */
   async function openDefaultPanel(options: CustomPanelOpenOptions | undefined) {
     const resolvedOptions = (options ??
-      defaultPanelOptions) as CustomPanelConfigOptions;
+      defaultPanelOptions) as DefaultCustomPanelConfigOptions;
     const { store } = serviceManager;
     if (!isDefaultPanelOpen()) {
       // A close still waiting for its transition reports before this open's pre event.
@@ -467,10 +466,6 @@ function createCustomPanelInstance(
       await closeDefaultPanel();
     },
   };
-
-  if (hostElement) {
-    customPanelInstance.hostElement = hostElement;
-  }
 
   return Object.freeze(customPanelInstance);
 }

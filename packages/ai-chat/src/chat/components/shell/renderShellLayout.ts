@@ -69,7 +69,7 @@ export interface ShellLayoutInputs {
   };
   panels: Pick<
     NativePanels,
-    'inputs' | 'callbacks' | 'hosts' | 'transformHeaderIcon' | 'onTargetsReady'
+    'inputs' | 'callbacks' | 'hosts' | 'onTargetsReady'
   >;
   header?: Pick<
     HeaderView,
@@ -258,7 +258,6 @@ export function renderShellLayout(
             .inputs=${panels.inputs}
             .callbacks=${panels.callbacks}
             .hosts=${panels.hosts}
-            .transformHeaderIcon=${panels.transformHeaderIcon}
             .onTargetsReady=${panels.onTargetsReady}
             ${ref(refs.panels)}></cds-aichat-native-panels>
           ${failed ? nothing : renderNormalRegions(layout, refs, messages)}

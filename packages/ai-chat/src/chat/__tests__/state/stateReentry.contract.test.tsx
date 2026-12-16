@@ -12,7 +12,6 @@ import {
   BusEventType,
   type BusEventPreReceive,
   type BusEventReceive,
-  type BusEventStateChange,
 } from '../../../aiChatEntry';
 import {
   contractChat,
@@ -53,53 +52,44 @@ function gate() {
 describe('public host state reentry', () => {
   contractSetup();
 
-  it('keeps a published snapshot pinned while a legacy state handler reads its nested public update', async () => {
+  it('keeps a published snapshot pinned while a state listener reads its nested public update', async () => {
     const mount = await contractChat({ messaging: { skipWelcome: true } });
-    const live: number[] = [];
     const pinned: number[] = [];
-    const deliveries: Array<{
-      selected: number;
-      snapshot: number;
-      live: number;
-    }> = [];
+    const deliveries: Array<{ selected: number; snapshot: number }> = [];
     let nested = false;
-    const handler = {
-      type: BusEventType.STATE_CHANGE as const,
-      handler: (event: BusEventStateChange): void => {
-        if (!nested && event.newState.isMessageLoadingCounter === 1) {
+    const stopNesting = mount.instance.state.select(
+      (state) => state.isMessageLoadingCounter,
+      (selected) => {
+        if (!nested && selected === 1) {
           nested = true;
           mount.instance.updateIsMessageLoadingCounter('increase');
-          live.push(mount.instance.getState().isMessageLoadingCounter);
           pinned.push(mount.instance.state.get().isMessageLoadingCounter);
         }
-      },
-    };
+      }
+    );
     const unsubscribe = mount.instance.state.select(
       (state) => state.isMessageLoadingCounter,
       (selected) => {
         deliveries.push({
           selected,
           snapshot: mount.instance.state.get().isMessageLoadingCounter,
-          live: mount.instance.getState().isMessageLoadingCounter,
         });
       }
     );
-    mount.instance.on(handler);
     try {
       expect(mount.instance.state.get().isMessageLoadingCounter).toBe(0);
       await act(async () => {
         mount.instance.updateIsMessageLoadingCounter('increase');
       });
-      expect(live).toEqual([2]);
       expect(pinned).toEqual([1]);
       expect(deliveries).toEqual([
-        { selected: 1, snapshot: 1, live: 2 },
-        { selected: 2, snapshot: 2, live: 2 },
+        { selected: 1, snapshot: 1 },
+        { selected: 2, snapshot: 2 },
       ]);
       expect(mount.instance.state.get().isMessageLoadingCounter).toBe(2);
     } finally {
       unsubscribe();
-      mount.instance.off(handler);
+      stopNesting();
       await act(async () => mount.unmount());
     }
   });
@@ -198,54 +188,6 @@ describe('public host state reentry', () => {
         Promise.allSettled([sending, replacement]),
         'Owned reentry cleanup'
       );
-      await act(async () => mount.unmount());
-    }
-  });
-
-  it('keeps calling later state:change handlers and state subscribers after a state:change handler throws', async () => {
-    const mount = await contractChat({ messaging: { skipWelcome: true } });
-    const failure = new Error('Host state:change handler failed');
-    const later: number[] = [];
-    const subscribed: number[] = [];
-    const logged = vi
-      .spyOn(console, 'error')
-      .mockImplementation(() => undefined);
-    logged.mockClear();
-    const throwing = {
-      type: BusEventType.STATE_CHANGE as const,
-      handler: (): void => {
-        throw failure;
-      },
-    };
-    const following = {
-      type: BusEventType.STATE_CHANGE as const,
-      handler: (event: BusEventStateChange): void => {
-        later.push(event.newState.isMessageLoadingCounter);
-      },
-    };
-    mount.instance.on([throwing, following]);
-    const unsubscribe = mount.instance.state.subscribe(() => {
-      subscribed.push(mount.instance.state.get().isMessageLoadingCounter);
-    });
-    try {
-      expect(mount.instance.state.get().isMessageLoadingCounter).toBe(0);
-      expect(later).toEqual([]);
-      await act(async () => {
-        expect(() =>
-          mount.instance.updateIsMessageLoadingCounter('increase')
-        ).not.toThrow();
-      });
-      expect(later).toEqual([1]);
-      expect(subscribed).toEqual([1]);
-      expect(mount.instance.state.get().isMessageLoadingCounter).toBe(1);
-      expect(logged).toHaveBeenCalledWith(
-        '[Chat] An event handler for state:change threw, so the chat ignored the error and continued.',
-        failure
-      );
-    } finally {
-      unsubscribe();
-      mount.instance.off([throwing, following]);
-      logged.mockRestore();
       await act(async () => mount.unmount());
     }
   });

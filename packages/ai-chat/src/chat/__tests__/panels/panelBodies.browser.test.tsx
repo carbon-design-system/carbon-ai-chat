@@ -230,7 +230,7 @@ describe('native panel bodies', () => {
       await waitFor(() =>
         expect(isVisible(body.firstElementChild)).toBe(false)
       );
-      expect(instance.getState().humanAgent.isScreenSharing).toBe(true);
+      expect(instance.state.get().humanAgent.isScreenSharing).toBe(true);
       await act(() => callback.screenShareEnded());
       await act(() => instance.serviceDesk.endConversation());
       await host.unmount();

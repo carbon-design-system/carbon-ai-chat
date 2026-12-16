@@ -233,7 +233,7 @@ test.describe('every demo response draws', () => {
       await expect
         .poll(() =>
           page.evaluate(
-            () => window.chatInstance!.getState().isMessageLoadingCounter
+            () => window.chatInstance!.state.get().isMessageLoadingCounter
           )
         )
         .toBe(0);

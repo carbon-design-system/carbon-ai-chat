@@ -169,7 +169,7 @@ describeShared('message timeout', (makeDriver) => {
 });
 
 // @covers config.messaging.customSendMessage state.status state.messages
-// @covers export.aiChatEntry.MessageErrorState instance.send
+// @covers export.aiChatEntry.MessageErrorState instance.messaging.send
 // @covers response-type.inline_error
 describeShared('send failure', (makeDriver) => {
   async function failedSend(
@@ -412,13 +412,13 @@ describe('a failed welcome request', () => {
         messageID: sent.request.id,
       },
     ]);
-    expect(instance.getState().status).toBe('error');
-    const [welcome] = instance.getState().messages;
+    expect(instance.state.get().status).toBe('error');
+    const [welcome] = instance.state.get().messages;
     expect(welcome.id).toBe(sent.request.id);
     expect(welcome.history?.error_state).toBe(MessageErrorState.FAILED);
     // The welcome request is silent, but its failure adds no inline error
     // response.
-    expect(instance.getState().messages).toHaveLength(1);
+    expect(instance.state.get().messages).toHaveLength(1);
   });
 
   it('fails the load with the error a pre:send handler throws on the welcome, shows nothing, and still fires chat:ready', async () => {
@@ -452,9 +452,9 @@ describe('a failed welcome request', () => {
           otherData: failure,
         },
       ]);
-      expect(instance.getState().status).toBe('error');
+      expect(instance.state.get().status).toBe('error');
       expect(backend.requests).toHaveLength(0);
-      expect(instance.getState().messages).toEqual([]);
+      expect(instance.state.get().messages).toEqual([]);
     } finally {
       log.mockRestore();
     }

@@ -22,7 +22,6 @@ export { PageObjectId, type TestId } from './testing/PageObjectId';
 export { type ViewState, ViewType } from './types/instance/apiTypes';
 
 export {
-  type CustomPanelConfigOptions,
   type DefaultCustomPanelConfigOptions,
   type WorkspaceCustomPanelConfigOptions,
   type CustomPanelInstance,
@@ -87,7 +86,6 @@ export {
   type BusEventHumanAgentSend,
   type BusEventChatReady,
   type BusEventChunkUserDefinedResponse,
-  type BusEventClosePanelButtonClicked,
   type BusEventCustomFooterSlot,
   type BusEventCustomRequestFooterSlot,
   type BusEventCustomPanelClose,
@@ -112,7 +110,6 @@ export {
   type BusEventReceive,
   type BusEventReset,
   type BusEventSend,
-  type BusEventStateChange,
   BusEventType,
   type BusEventUserDefinedResponse,
   type BusEventViewChange,
@@ -261,7 +258,6 @@ export {
   type ConnectToHumanAgentItemTransferInfo,
   type ConversationalSearchItem,
   type ConversationalSearchItemCitation,
-  type DateItem,
   type EventInput,
   type EventInputData,
   type FinalResponseChunk,

@@ -109,7 +109,7 @@ describe.each(HOSTS)('public disclaimer panel through %s', (_name, mount) => {
       expect(byRole('textbox', NOTE_NAME)).toBe(note);
       expect(note.value).toBe('Kept note');
       expect(
-        chat.instance.getState().disclaimersAccepted[window.location.hostname]
+        chat.instance.state.get().disclaimersAccepted[window.location.hostname]
       ).not.toBe(true);
 
       await click(byRole('button', 'Renamed acceptance'));
@@ -117,7 +117,7 @@ describe.each(HOSTS)('public disclaimer panel through %s', (_name, mount) => {
         expect(allByRole('dialog', PANEL_NAME)).toHaveLength(0)
       );
       expect(
-        chat.instance.getState().disclaimersAccepted[window.location.hostname]
+        chat.instance.state.get().disclaimersAccepted[window.location.hostname]
       ).toBe(true);
     } finally {
       await act(async () => chat.unmount());

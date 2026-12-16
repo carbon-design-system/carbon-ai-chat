@@ -158,7 +158,7 @@ async function openRecording(props: Recorded['props']): Promise<Recorded> {
   expect(log.count(SHOWN)).toBe(0);
   expect(log.count(HIDDEN)).toBe(0);
   await changeView(instance, ViewType.MAIN_WINDOW);
-  await waitFor(() => expect(instance.getState().status).toBe('ready'));
+  await waitFor(() => expect(instance.state.get().status).toBe('ready'));
   return { mount, instance, log, props };
 }
 
@@ -232,7 +232,7 @@ async function deliverClosed(
 
 async function restart({ instance }: Recorded): Promise<void> {
   await act(() => instance.messaging.restartConversation());
-  await waitFor(() => expect(instance.getState().status).toBe('ready'));
+  await waitFor(() => expect(instance.state.get().status).toBe('ready'));
 }
 
 async function end({ mount, log }: Recorded): Promise<void> {

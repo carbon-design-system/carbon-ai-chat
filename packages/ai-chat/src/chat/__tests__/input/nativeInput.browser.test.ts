@@ -105,7 +105,7 @@ describe.each(INPUT_HOSTS)('%s native input', (host) => {
       await userEvent.keyboard('{Tab}');
       expect(deepActiveElement()).not.toBe(input());
       await userEvent.keyboard('Blocked');
-      expect(instance.getState().input.rawValue).toBe('');
+      expect(instance.state.get().input.rawValue).toBe('');
 
       await mount.update({ input: { isDisabled: false } });
       await waitFor(() => expect(prompt.disabled).toBe(false));
@@ -136,7 +136,7 @@ describe.each(INPUT_HOSTS)('%s native input', (host) => {
       expect(deepActiveElement()).toBe(input());
       await userEvent.keyboard('Enabled again');
       await waitFor(() =>
-        expect(instance.getState().input.rawValue).toBe('Enabled again')
+        expect(instance.state.get().input.rawValue).toBe('Enabled again')
       );
       expect(sends).toEqual([]);
       mount.unmount();
@@ -190,7 +190,7 @@ describe.each(INPUT_HOSTS)('%s native input', (host) => {
       )
       .toBeVisible();
     await waitFor(() =>
-      expect(mount.instance.getState().input.rawValue).toBe('')
+      expect(mount.instance.state.get().input.rawValue).toBe('')
     );
     expect(sends).toHaveLength(1);
     mount.unmount();
@@ -307,7 +307,7 @@ describe.each(INPUT_HOSTS)('%s native input', (host) => {
     expect({
       creations: nodeViewCreations,
       configuredExtension: editor.options.extensions.includes(customExtension),
-      publicContent: instance.getState().input.content,
+      publicContent: instance.state.get().input.content,
     }).toEqual({
       creations: 1,
       configuredExtension: true,

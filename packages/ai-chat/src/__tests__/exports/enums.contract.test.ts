@@ -150,10 +150,7 @@ pinMembers('CornersType', {
 });
 
 // @covers export.aiChatEntry.BusEventType
-// CLOSE_PANEL_BUTTON_TOGGLED is never fired (MAIN-NOTES M24); only the
-// export is pinned.
 pinMembers('BusEventType', {
-  CLOSE_PANEL_BUTTON_TOGGLED: 'closePanelButton:toggled',
   PRE_RECEIVE: 'pre:receive',
   RECEIVE: 'receive',
   PRE_SEND: 'pre:send',
@@ -191,7 +188,6 @@ pinMembers('BusEventType', {
   PRE_FEEDBACK: 'pre:feedback',
   FEEDBACK: 'feedback',
   STOP_STREAMING: 'stopStreaming',
-  STATE_CHANGE: 'state:change',
   DISCLAIMER_ACCEPTED: 'disclaimerAccepted',
   HEADER_MENU_CLICK: 'header:menuClick',
 });
@@ -216,14 +212,10 @@ pinMembers('MessageSendSource', {
   HOME_SCREEN_INPUT: 'homeScreenInput',
   OPTION_BUTTON: 'optionButton',
   OPTION_DROP_DOWN: 'optionDropDown',
-  HISTORY_UPDATE: 'historyUpdate',
   INSTANCE_SEND: 'instanceSend',
-  DATE_PICKER: 'datePicker',
   POST_BACK_BUTTON: 'postBackButton',
   HOME_SCREEN_STARTER: 'homeScreenStarter',
   WELCOME_REQUEST: 'welcomeRequest',
-  EVENT: 'event',
-  OTHER: 'other',
 });
 
 // @covers export.aiChatEntry.ViewChangeReason
@@ -347,7 +339,6 @@ pinMembers('MessageResponseTypes', {
   IFRAME: 'iframe',
   VIDEO: 'video',
   AUDIO: 'audio',
-  DATE: 'date',
   INLINE_ERROR: 'inline_error',
   CARD: 'card',
   CAROUSEL: 'carousel',

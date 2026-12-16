@@ -13,7 +13,7 @@ import type { ConversationState } from '../../../types/state/ConversationState';
 function assertNoInFlightUpload(state: ConversationState) {
   if (selectHasInFlightUpload(state)) {
     throw new Error(
-      'Cannot send while a file upload is in progress. Check instance.getState().input.hasInFlightUploads before sending, or wait for the upload to finish.'
+      'Cannot send while a file upload is in progress. Check instance.state.get().hasInFlightUploads before sending, or wait for the upload to finish.'
     );
   }
 }

@@ -33,8 +33,6 @@ import type { ChatInstance } from './ChatInstance';
  * that cleanup still calls its handlers, so they can set its payload. But the chat ignores `cancel` and waits at most
  * 5 seconds for all of them.
  *
- * {@link BusEventType.STATE_CHANGE} is a notice too: the chat logs a handler's error and still runs the other handlers.
- *
  * @category Instance
  */
 export interface EventHandlers {

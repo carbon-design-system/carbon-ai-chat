@@ -16,7 +16,7 @@
  */
 
 import React from 'react';
-import { render } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
 
 import { CustomRequestFooterPortalsContainer } from '../CustomRequestFooterPortalsContainer';
 import { EventBus } from '../../../../sdk/events/EventBus';
@@ -36,7 +36,11 @@ afterEach(() => {
 });
 
 /** A connected host service that has recorded one footer per slot. */
-function hostsWith(chatWrapper: HTMLElement, slotName: string, text: string) {
+async function hostsWith(
+  chatWrapper: HTMLElement,
+  slotName: string,
+  text: string
+) {
   const hosts = new ExtensionHosts(
     slotSourceOf(chatInstance),
     chatWrapper,
@@ -45,26 +49,28 @@ function hostsWith(chatWrapper: HTMLElement, slotName: string, text: string) {
   );
   hosts.connect();
   connectedHosts.push(hosts);
-  eventBus.fireSync(
-    {
-      type: BusEventType.CUSTOM_REQUEST_FOOTER_SLOT,
-      data: {
-        slotName,
-        message: {
-          id: `msg-${text}`,
-          input: { message_type: MessageInputType.TEXT, text },
+  await act(() =>
+    eventBus.fire(
+      {
+        type: BusEventType.CUSTOM_REQUEST_FOOTER_SLOT,
+        data: {
+          slotName,
+          message: {
+            id: `msg-${text}`,
+            input: { message_type: MessageInputType.TEXT, text },
+          },
         },
-      },
-    } as never,
-    chatInstance
+      } as never,
+      chatInstance
+    )
   );
   return hosts;
 }
 
-it('gives incoming-only hosts no outbound footer', () => {
+it('gives incoming-only hosts no outbound footer', async () => {
   const chatWrapper = document.createElement('div');
   document.body.appendChild(chatWrapper);
-  const hosts = hostsWith(chatWrapper, 'request-footer-1', 'hello');
+  const hosts = await hostsWith(chatWrapper, 'request-footer-1', 'hello');
 
   render(
     <CustomRequestFooterPortalsContainer

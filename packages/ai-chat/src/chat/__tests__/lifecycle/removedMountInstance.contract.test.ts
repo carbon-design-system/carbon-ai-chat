@@ -13,6 +13,7 @@ import {
   BusEventType,
   type ChatInstance,
   type PublicConfig,
+  textToDoc,
   ViewType,
 } from '../../../aiChatEntry';
 import {
@@ -79,7 +80,7 @@ const messageIDs = (instance: ChatInstance) =>
 // @covers config.lifecycle.reuseInstance instance.state.get
 // @covers instance.messaging.addMessage instance.messaging.send
 // @covers instance.messaging.restartConversation instance.changeView
-// @covers instance.input.updateRawValue instance.on instance.state.subscribe
+// @covers instance.input.updateContent instance.on instance.state.subscribe
 describe.each(HOSTS)('the instance of a removed %s, with reuse on', (host) => {
   contractSetup();
 
@@ -152,7 +153,9 @@ describe.each(HOSTS)('the instance of a removed %s, with reuse on', (host) => {
     );
 
     await act(async () => {
-      removed.instance.input.updateRawValue(() => 'Typed from before');
+      await removed.instance.input.updateContent(() =>
+        textToDoc('Typed from before')
+      );
     });
     expect(next.instance.state.get().input.rawValue).toBe('Typed from before');
     await waitFor(() => expect(inputField().value).toBe('Typed from before'));

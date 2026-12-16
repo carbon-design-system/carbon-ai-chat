@@ -107,7 +107,7 @@ describe('home screen back-to-assistant flag', () => {
     const { instance } = await mountWithHomeScreen();
     await changeView(instance, ViewType.MAIN_WINDOW);
     expect(byTestId(PageObjectId.HOME_SCREEN_PANEL)).not.toBeNull();
-    expect(instance.getState().homeScreenState).toEqual({
+    expect(instance.state.get().homeScreenState).toEqual({
       isHomeScreenOpen: true,
       showBackToAssistant: false,
     });
@@ -118,7 +118,7 @@ describe('home screen back-to-assistant flag', () => {
     await changeView(instance, ViewType.MAIN_WINDOW);
     const started = await startSend(instanceSender(instance, backend), 'hi');
     await finishSend(started);
-    expect(instance.getState().homeScreenState).toEqual({
+    expect(instance.state.get().homeScreenState).toEqual({
       isHomeScreenOpen: false,
       showBackToAssistant: false,
     });
@@ -131,7 +131,7 @@ describe('home screen back-to-assistant flag', () => {
     await finishSend(await startSend(instanceSender(instance, backend), 'hi'));
     await click(byRole('button', STRINGS.homeScreen_returnToHome));
     await waitFor(() =>
-      expect(instance.getState().homeScreenState).toEqual({
+      expect(instance.state.get().homeScreenState).toEqual({
         isHomeScreenOpen: true,
         showBackToAssistant: true,
       })
@@ -140,7 +140,7 @@ describe('home screen back-to-assistant flag', () => {
 
     await click(byRole('button', STRINGS.homeScreen_returnToAssistant));
     await waitFor(() =>
-      expect(instance.getState().homeScreenState.isHomeScreenOpen).toBe(false)
+      expect(instance.state.get().homeScreenState.isHomeScreenOpen).toBe(false)
     );
     expect(byTestId(PageObjectId.HOME_SCREEN_PANEL)).toBeNull();
   });

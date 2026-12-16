@@ -23,15 +23,11 @@ items:
     change: behavior
     detection: silent
     aliases: ['customPanel:close']
-  - key: CustomPanelConfigOptions.onClickBack
-    kind: symbol
-    change: behavior
-    detection: silent
 ---
 
 ### Who is affected
 
-Hosts that listen for the default custom panel's events, or pass `onClickBack`. In particular, hosts whose handlers:
+Hosts that listen for the default custom panel's events. In particular, hosts whose handlers:
 
 - Read `customPanels.default.isOpen` in a pre event and expect the new value.
 - Throw in a pre event and expect the panel to change anyway.
@@ -46,7 +42,7 @@ Nothing warns you. Your code still compiles and runs.
 
 **The pre events can stop the change.** Set `cancel` to `true`, now or after an `await`. The panel stays as it was, with its options, the matching post event doesn't fire, and the call resolves with no error. A handler that throws or rejects stops the change the same way, and the call rejects with the value you threw.
 
-**The back button goes through the same check.** In 1.x it closed the panel without `customPanel:pre:close` getting a say. In 2.0 a canceled or failed `customPanel:pre:close` keeps the panel open, and `onClickBack` isn't called. When the panel closes, `onClickBack` runs after the close, as before.
+**The back button goes through the same check.** In 1.x it closed the panel without `customPanel:pre:close` getting a say. In 2.0 a canceled or failed `customPanel:pre:close` keeps the panel open.
 
 **The post events fire once per real open or close.** `customPanel:open` and `customPanel:close` still fire when the panel finishes drawing. With nothing to draw, they fire as soon as the panel changes: while the chat window is closed, with `disableAnimation`, or while another panel covers the custom panel. The chat doesn't wait for their handlers. A panel that covers the custom panel, such as the error panel, fires none of the four events. See [Panels and workspace](../../../Migration-2.0.0-panels.md).
 

@@ -161,7 +161,7 @@ describe('cds-aichat-container element', () => {
     });
     await waitFor(() => expect(instance).not.toBeNull(), { timeout: 10000 });
     await act(() =>
-      instance.send({
+      instance.messaging.send({
         input: {
           text: 'custom',
           display_content: {

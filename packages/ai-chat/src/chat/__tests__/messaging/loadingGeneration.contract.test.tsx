@@ -59,7 +59,7 @@ describe('public no-reply loading generations', () => {
       },
     });
     let third = Promise.resolve();
-    const count = () => mount.instance.getState().isMessageLoadingCounter;
+    const count = () => mount.instance.state.get().isMessageLoadingCounter;
     vi.useFakeTimers();
     try {
       await act(() => mount.instance.messaging.send('First generation'));

@@ -26,6 +26,7 @@ import {
   HistoryItem,
   PageObjectId,
   StructuredData,
+  textToDoc,
   ViewType,
 } from '../../../aiChatEntry';
 import {
@@ -76,7 +77,7 @@ async function addReply(instance: ChatInstance, text: string, id: string) {
 /** Sets the input's text the way a host would, inside `act`. */
 async function typeDraft(instance: ChatInstance, text: string) {
   await act(async () => {
-    instance.input.updateRawValue(() => text);
+    await instance.input.updateContent(() => textToDoc(text));
   });
 }
 
@@ -121,25 +122,25 @@ describe('a rerender with an equal config', () => {
     await addReply(chat.instance, 'Kept', 'kept');
     const events = recordEvents(chat.instance);
     const stateChanges = countStateChanges(chat.instance);
-    const before = chat.instance.getState();
+    const before = chat.instance.state.get();
     await chat.rerender(sameProps(send));
     await chat.rerender(sameProps(send));
     await pause();
     expect(events.types()).toEqual([]);
     expect(stateChanges()).toBe(0);
-    expect(chat.instance.getState()).toEqual(before);
+    expect(chat.instance.state.get()).toEqual(before);
   });
 
   it('fires no events and changes no state for a new customSendMessage function', async () => {
     const chat = await contractChat(sameProps(() => undefined));
     const events = recordEvents(chat.instance);
     const stateChanges = countStateChanges(chat.instance);
-    const before = chat.instance.getState();
+    const before = chat.instance.state.get();
     await chat.rerender(sameProps(() => undefined));
     await pause();
     expect(events.types()).toEqual([]);
     expect(stateChanges()).toBe(0);
-    expect(chat.instance.getState()).toEqual(before);
+    expect(chat.instance.state.get()).toEqual(before);
   });
 });
 
@@ -152,7 +153,7 @@ describe('a config change leaves the conversation alone', () => {
     await addReply(chat.instance, 'Kept reply', 'kept');
     await typeDraft(chat.instance, 'my draft');
     const events = recordEvents(chat.instance);
-    const before = chat.instance.getState();
+    const before = chat.instance.state.get();
     await chat.rerender(
       openProps({
         header: { title: 'After' },
@@ -163,7 +164,7 @@ describe('a config change leaves the conversation alone', () => {
     await waitFor(() =>
       expect(shownText(getByTestId(PageObjectId.HEADER_TITLE))).toBe('After')
     );
-    const after = chat.instance.getState();
+    const after = chat.instance.state.get();
     expect(after.messages).toEqual(before.messages);
     expect(after.viewState).toEqual({ launcher: false, mainWindow: true });
     expect(after.input.rawValue).toBe('my draft');
@@ -349,12 +350,12 @@ describe('input updates', () => {
     await typeDraft(chat.instance, 'my draft');
     expect(inputField().disabled).toBe(false);
     await waitFor(() =>
-      expect(chat.instance.getState().input.focused).toBe(true)
+      expect(chat.instance.state.get().input.focused).toBe(true)
     );
     await chat.rerender(openProps({ input: { isDisabled: true } }));
     await waitFor(() => expect(inputField().disabled).toBe(true));
     // Disabling takes focus from the input; its text stays.
-    expect(chat.instance.getState().input).toMatchObject({
+    expect(chat.instance.state.get().input).toMatchObject({
       rawValue: 'my draft',
       focused: false,
     });
@@ -374,7 +375,7 @@ describe('input updates', () => {
       expect(sendButton().hasAttribute('disabled')).toBe(true)
     );
     expect(inputField().disabled).toBe(false);
-    expect(chat.instance.getState().input.rawValue).toBe('ready to send');
+    expect(chat.instance.state.get().input.rawValue).toBe('ready to send');
     await chat.rerender(openProps({ input: { isSendDisabled: false } }));
     await waitFor(() =>
       expect(sendButton().hasAttribute('disabled')).toBe(false)
@@ -410,7 +411,7 @@ describe('customSendMessage changed mid-conversation', () => {
     expect(first.texts()).toEqual(['to the first']);
     expect(second.texts()).toEqual(['to the second']);
     expect(
-      chat.instance.getState().messages.map((message) => message.id)
+      chat.instance.state.get().messages.map((message) => message.id)
     ).toEqual([inFlight.sent.request.id, next.sent.request.id]);
   });
 
@@ -426,7 +427,7 @@ describe('customSendMessage changed mid-conversation', () => {
     );
     let queued: Promise<void>;
     await act(async () => {
-      queued = chat.instance.send('queued');
+      queued = chat.instance.messaging.send('queued');
     });
     await chat.rerender(
       openProps({ messaging: { customSendMessage: second.customSendMessage } })
@@ -582,7 +583,7 @@ describe('openChatByDefault after mount', () => {
     });
     await pause();
     // On `main` the field is read only when the chat starts.
-    expect(chat.instance.getState().viewState).toEqual({
+    expect(chat.instance.state.get().viewState).toEqual({
       launcher: true,
       mainWindow: false,
     });

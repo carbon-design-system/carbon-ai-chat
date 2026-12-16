@@ -32,7 +32,7 @@ async function twoChats() {
   const north = await contractChat({ ...config, namespace: 'north' });
   const south = await contractChat({ ...config, namespace: 'south' });
   const idsOf = (instance: ChatInstance) =>
-    instance.getState().messages.map(({ id }) => id);
+    instance.state.get().messages.map(({ id }) => id);
   return {
     north: north.instance,
     south: south.instance,
@@ -55,8 +55,8 @@ describe('two chats on one page with different namespaces', () => {
     await act(() => chats.south.messaging.addMessage(textResponse('S', 's1')));
     expect(chats.northIDs()).toEqual(['n1']);
     expect(chats.southIDs()).toEqual(['s1']);
-    expect(chats.north.getState().viewState).toEqual(OPEN);
-    expect(chats.south.getState().viewState).toEqual(CLOSED);
+    expect(chats.north.state.get().viewState).toEqual(OPEN);
+    expect(chats.south.state.get().viewState).toEqual(CLOSED);
   });
 
   it('fires one chat’s events only to its own handlers', async () => {
@@ -94,8 +94,8 @@ describe('two chats on one page with different namespaces', () => {
     await changeView(chats.north, ViewType.MAIN_WINDOW);
     await changeView(chats.south, ViewType.MAIN_WINDOW);
     await act(() => chats.north.destroySession());
-    expect(chats.north.getState().viewState).toEqual(CLOSED);
-    expect(chats.south.getState().viewState).toEqual(OPEN);
+    expect(chats.north.state.get().viewState).toEqual(CLOSED);
+    expect(chats.south.state.get().viewState).toEqual(OPEN);
     expect(readCarbonChatSession('south').viewState).toEqual(OPEN);
   });
 
@@ -105,6 +105,6 @@ describe('two chats on one page with different namespaces', () => {
     await act(() => chats.south.messaging.addMessage(textResponse('S', 's1')));
     await changeView(chats.south, ViewType.MAIN_WINDOW);
     expect(chats.southIDs()).toEqual(['s1']);
-    expect(chats.south.getState().viewState).toEqual(OPEN);
+    expect(chats.south.state.get().viewState).toEqual(OPEN);
   });
 });

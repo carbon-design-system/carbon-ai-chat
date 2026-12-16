@@ -107,6 +107,6 @@ describe('the mounted input trims sends before clearing its surface', () => {
       resetHistory.mock.invocationCallOrder[0]
     );
     expect(prompt.getValue()).toBe('');
-    expect(instance.getState().input.rawValue).toBe('');
+    expect(instance.state.get().input.rawValue).toBe('');
   });
 });

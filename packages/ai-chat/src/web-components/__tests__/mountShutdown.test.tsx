@@ -134,7 +134,7 @@ describe('shutdown through the mount path', () => {
         },
       });
       await instance.changeView(ViewType.MAIN_WINDOW);
-      void instance.send('pending during removal').catch(() => {});
+      void instance.messaging.send('pending during removal').catch(() => {});
       await waitFor(() => expect(requestSignal).toBeDefined());
       expect(requestSignal.aborted).toBe(false);
 
@@ -307,7 +307,9 @@ describe('shutdown through the mount path', () => {
           ],
         },
       });
-      void first.instance.send('pending during destroy').catch(() => {});
+      void first.instance.messaging
+        .send('pending during destroy')
+        .catch(() => {});
       await waitFor(() => expect(requestSignal).toBeDefined());
       expect(requestSignal.aborted).toBe(false);
       const errors: unknown[] = [];
@@ -359,7 +361,7 @@ describe('shutdown through the mount path', () => {
       };
       const first = await mountElement(config);
       await first.instance.changeView(ViewType.MAIN_WINDOW);
-      void first.instance.send('hello').catch(() => {});
+      void first.instance.messaging.send('hello').catch(() => {});
       await waitFor(() => expect(held).toHaveLength(1));
       const saved = { ...sessionStorage };
 
@@ -373,7 +375,7 @@ describe('shutdown through the mount path', () => {
       expect(second.instance).not.toBe(first.instance);
       // The open window was saved, so the new chat opens and loads history.
       await waitFor(() => expect(customLoadHistory).toHaveBeenCalledTimes(2));
-      expect(second.instance.getState().viewState.mainWindow).toBe(true);
+      expect(second.instance.state.get().viewState.mainWindow).toBe(true);
       second.element.remove();
     });
   });

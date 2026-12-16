@@ -135,7 +135,7 @@ const inlinePluginConfig: PublicConfig = {
 
 async function sendInlinePlugin(instance: ChatInstance, host: HTMLElement) {
   await act(() =>
-    instance.send({
+    instance.messaging.send({
       id: 'inline-plugin-move',
       input: {
         text: 'Ada `plugin`',

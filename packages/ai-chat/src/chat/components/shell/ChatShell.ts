@@ -190,16 +190,9 @@ class ChatShell extends NativeChatView {
       (snapshot) => snapshot.intl,
       () => {}
     );
-    this.own(
-      subscribeToSelectedValue(
-        {
-          getSnapshot: viewState.serviceManager.instance.state.get,
-          subscribe: viewState.serviceManager.instance.state.subscribe,
-        },
-        (state) => state.isHydratingCounter,
-        () => this.requestUpdate(),
-        { onError: this.captureErrorReporter() }
-      )
+    this.selectStore(
+      (state) => state.view.isHydratingCounter,
+      () => {}
     );
     // A render failure releases this owner's handles at once; the error view
     // keeps its styles and window state. A real detach or an owner change

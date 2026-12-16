@@ -143,7 +143,7 @@ function recordPanelEvents(
       handler: (event: { type: string }) => {
         events.push({
           type: event.type,
-          open: instance.getState().customPanels.default.isOpen,
+          open: instance.state.get().customPanels.default.isOpen,
           content: content(),
           connected: host.isConnected,
         });
@@ -232,7 +232,6 @@ describe('native panel composition', () => {
             reactivations += 1;
           }
         });
-        let backCalls = 0;
         await act(() =>
           instance.customPanels.getPanel().open({
             title: '**Native panel**',
@@ -333,23 +332,15 @@ describe('native panel composition', () => {
 
         await act(() =>
           instance.customPanels.getPanel().open({
-            title: 'Legacy **panel**',
+            title: 'Back **panel**',
             disableAnimation: true,
-            hideCloseButton: true,
             hideBackButton: false,
-            onClickBack: () => {
-              backCalls += 1;
-            },
           })
         );
         await waitFor(() => expect(isVisible(button)).toBe(true));
         await waitFor(() => expect(deepActive()).toBe(button));
-        expect(custom.querySelectorAll('cds-aichat-header-view')).toHaveLength(
-          1
-        );
         await userEvent.click(backButton(custom));
         await waitFor(() => expect(isVisible(button)).toBe(false));
-        expect(backCalls).toBe(1);
         expect(customPanelOptions(instance)).toEqual(defaults);
 
         await act(() =>
@@ -374,7 +365,7 @@ describe('native panel composition', () => {
         await waitFor(() => expect(isVisible(prompt)).toBe(true));
         await waitFor(() => expect(isVisible(button)).toBe(false));
         // A cover changes no open state.
-        expect(instance.getState().customPanels.default.isOpen).toBe(true);
+        expect(instance.state.get().customPanels.default.isOpen).toBe(true);
         const decline = allByRole(
           'button',
           'Decline',
@@ -400,7 +391,6 @@ describe('native panel composition', () => {
         expect(events).toHaveLength(10);
         await userEvent.click(backButton(custom));
         await waitFor(() => expect(isVisible(button)).toBe(false));
-        expect(backCalls).toBe(1);
         await waitFor(() => expect(events).toHaveLength(12));
         expect(customPanelOptions(instance)).toEqual(defaults);
         await act(() => instance.serviceDesk.endConversation());
@@ -603,7 +593,7 @@ describe('native panel composition', () => {
         history: { isOn: true, showMobileMenu: true, startClosed: true },
       });
       await waitFor(() =>
-        expect(instance.getState().customPanels.history.isMobile).toBe(true)
+        expect(instance.state.get().customPanels.history.isMobile).toBe(true)
       );
       const historyHost = instance.writeableElements.historyPanelElement;
       const historyHeading = document.createElement('h2');
@@ -624,8 +614,8 @@ describe('native panel composition', () => {
         ':scope > [slot="body"]'
       );
       expect({
-        mobile: instance.getState().customPanels.history.isMobile,
-        open: instance.getState().customPanels.history.isOpen,
+        mobile: instance.state.get().customPanels.history.isMobile,
+        open: instance.state.get().customPanels.history.isOpen,
         bodySlot: historyBody.assignedSlot?.name,
         historySlot: historyHost.assignedSlot?.name,
         historySlotRoot:
@@ -642,7 +632,7 @@ describe('native panel composition', () => {
       await userEvent.click(closeHistory);
       await waitFor(() => expect(isVisible(history)).toBe(false));
       await waitFor(() =>
-        expect(instance.getState().customPanels.history.isOpen).toBe(false)
+        expect(instance.state.get().customPanels.history.isOpen).toBe(false)
       );
       await host.unmount();
     });
@@ -807,7 +797,7 @@ describe('native panel composition', () => {
 
         await setCover(host, cover, true);
         await waitFor(() => expect(isVisible(content)).toBe(false));
-        expect(instance.getState().customPanels.default.isOpen).toBe(true);
+        expect(instance.state.get().customPanels.default.isOpen).toBe(true);
         expect(customPanelOptions(instance)).toEqual(options);
 
         await setCover(host, cover, false);
@@ -840,7 +830,7 @@ describe('native panel composition', () => {
 
       await act(() => instance.customPanels.getPanel().close());
       expect(types).toEqual(PANEL_EVENTS);
-      expect(instance.getState().customPanels.default.isOpen).toBe(false);
+      expect(instance.state.get().customPanels.default.isOpen).toBe(false);
       expect(customPanelOptions(instance)).toEqual(defaults);
 
       await setCover(host, 'error', false);
@@ -861,7 +851,7 @@ describe('native panel composition', () => {
 
         const content = await openCustom(host, 'Opened beneath');
         expect(types).toEqual(PANEL_EVENTS.slice(0, 2));
-        expect(instance.getState().customPanels.default.isOpen).toBe(true);
+        expect(instance.state.get().customPanels.default.isOpen).toBe(true);
 
         await setCover(host, 'error', false);
         await waitFor(() => expect(isVisible(content)).toBe(true));
@@ -886,7 +876,7 @@ describe('native panel composition', () => {
         });
         const { instance } = host;
         await waitFor(() =>
-          expect(instance.getState().customPanels.history.isMobile).toBe(true)
+          expect(instance.state.get().customPanels.history.isMobile).toBe(true)
         );
         const heading = document.createElement('h2');
         heading.textContent = 'Chats';
@@ -903,7 +893,7 @@ describe('native panel composition', () => {
           await setCover(host, cover, true);
         }
         await waitFor(() => expect(isVisible(heading)).toBe(false));
-        expect(instance.getState().customPanels.history.isOpen).toBe(true);
+        expect(instance.state.get().customPanels.history.isOpen).toBe(true);
 
         if (cover === 'custom') {
           await act(() => instance.customPanels.getPanel().close());
@@ -911,7 +901,7 @@ describe('native panel composition', () => {
           await setCover(host, cover, false);
         }
         await waitFor(() => expect(isVisible(heading)).toBe(true));
-        expect(instance.getState().customPanels.history.isOpen).toBe(true);
+        expect(instance.state.get().customPanels.history.isOpen).toBe(true);
         await host.unmount();
       });
     }

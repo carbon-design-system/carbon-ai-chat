@@ -125,8 +125,6 @@ const KEYS = [
   'conversationalSearch_streamingIncomplete',
   'conversationalSearch_toggleCitations',
   'conversationalSearch_viewSourceDocument',
-  'datePicker_chooseDate',
-  'datePicker_confirmDate',
   'default_agent_availableMessage',
   'default_agent_unavailableMessage',
   'disclaimer_accept',

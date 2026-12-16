@@ -167,7 +167,7 @@ describe('custom request footer across host surfaces', () => {
     );
 
     for (const surface of [container, customElement, react]) {
-      await surface.instance.send('hello from the user');
+      await surface.instance.messaging.send('hello from the user');
       await surface.settle();
 
       await waitFor(
@@ -187,7 +187,7 @@ describe('custom request footer across host surfaces', () => {
       footerElementFor(cache, state)
     );
 
-    await surface.instance.send('first');
+    await surface.instance.messaging.send('first');
     await surface.settle();
 
     await waitFor(() => {
@@ -215,7 +215,7 @@ describe('custom request footer across host surfaces', () => {
 
     // A second send re-renders the container and calls the callback again for
     // the slot above, which hands back the element it already returned.
-    await surface.instance.send('second');
+    await surface.instance.messaging.send('second');
     await surface.settle();
 
     await waitFor(() => {
@@ -230,7 +230,7 @@ describe('custom request footer across host surfaces', () => {
   it('renders footers for a callback set after the chat booted', async () => {
     const surface = await bootWebComponent('cds-aichat-container');
 
-    await surface.instance.send('sent before the callback existed');
+    await surface.instance.messaging.send('sent before the callback existed');
     await surface.settle();
 
     expect(surface.footers()).toHaveLength(0);
@@ -241,7 +241,7 @@ describe('custom request footer across host surfaces', () => {
     ).renderCustomRequestFooter = (state: RenderCustomRequestFooterState) =>
       footerElementFor(cache, state);
 
-    await surface.instance.send('sent after');
+    await surface.instance.messaging.send('sent after');
     await surface.settle();
 
     await waitFor(() => {

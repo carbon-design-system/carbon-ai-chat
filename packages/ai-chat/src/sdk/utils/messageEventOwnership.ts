@@ -41,7 +41,7 @@ export function watchPayloadEdits(
   // deep copy.
   if (
     warnedEditTypes.get(serviceManager)?.has(type) ||
-    serviceManager.eventBus?.hasListeners?.(type as BusEventType) === false
+    serviceManager.eventBus?.hasListeners(type as BusEventType) === false
   ) {
     return () => {};
   }

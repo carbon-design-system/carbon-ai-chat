@@ -723,7 +723,7 @@ it('delivers content created while an Activity boundary hides the ChatContainer 
   // Sending closes the home screen, so the shell makes a new message target
   // and new panel inputs while React content is detached.
   await act(async () => {
-    await instance.send('Sent while hidden');
+    await instance.messaging.send('Sent while hidden');
     await view.updateComplete;
   });
   act(() => {

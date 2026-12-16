@@ -176,7 +176,7 @@ function sendTaskCard(instance: ChatInstance, id: string) {
 
 function sendRequest(instance: ChatInstance, request: Partial<MessageRequest>) {
   return act(() =>
-    instance.send({
+    instance.messaging.send({
       input: { message_type: MessageInputType.TEXT, text: 'hello' },
       ...request,
     } as MessageRequest)

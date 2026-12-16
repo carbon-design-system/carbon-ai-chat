@@ -82,10 +82,6 @@ class ChatInstanceService {
     return this.serviceManager.publicStateService.getPublicChatState();
   }
 
-  updateRawInputValue(updater: (previous: string) => string) {
-    return this.serviceManager.inputActionsService.updateRawInputValue(updater);
-  }
-
   async updateInputContent(
     updater: (previous: JSONContent) => JSONContent
   ): Promise<void> {
@@ -340,7 +336,7 @@ class ChatInstanceService {
   /**
    * Ends the conversation with a human agent. This does not request confirmation from the user first. If the user
    * is not connected or connecting to a human agent, this function has no effect. You can determine if the user is
-   * connected or connecting by calling {@link ChatInstance.getState}. Note that this function
+   * connected or connecting by reading `state.get().humanAgent` on {@link ChatInstance.state}. Note that this function
    * returns a Promise that only resolves when the conversation has ended. This includes after the
    * {@link BusEventType.HUMAN_AGENT_PRE_END_CHAT} handlers have settled and {@link BusEventType.HUMAN_AGENT_END_CHAT}
    * has fired.

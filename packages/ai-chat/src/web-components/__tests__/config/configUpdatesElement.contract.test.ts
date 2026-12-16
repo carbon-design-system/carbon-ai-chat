@@ -55,11 +55,11 @@ describe.each(ELEMENT_TAGS)('config updates on %s', (tag) => {
       await instance.messaging.addMessage(textResponse('Kept', 'kept'));
     });
     const events = recordEvents(instance);
-    const before = instance.getState();
+    const before = instance.state.get();
     await setProperties(element, { header: { title: 'After' } });
     await waitFor(() => expect(headerTitle()).toBe('After'));
-    expect(instance.getState().messages).toEqual(before.messages);
-    expect(instance.getState().viewState).toEqual({
+    expect(instance.state.get().messages).toEqual(before.messages);
+    expect(instance.state.get().viewState).toEqual({
       launcher: false,
       mainWindow: true,
     });
@@ -80,12 +80,12 @@ describe.each(ELEMENT_TAGS)('config updates on %s', (tag) => {
     instance.state.subscribe(() => {
       stateChanges += 1;
     });
-    const before = instance.getState();
+    const before = instance.state.get();
     await setProperties(element, properties());
     await pause();
     expect(events.types()).toEqual([]);
     expect(stateChanges).toBe(0);
-    expect(instance.getState()).toEqual(before);
+    expect(instance.state.get()).toEqual(before);
   });
 
   // @covers config.header.title

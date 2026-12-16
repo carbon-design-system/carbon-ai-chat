@@ -60,14 +60,14 @@ describe('namespace', () => {
     north.unmount();
 
     const south = await mount('south');
-    expect(south.instance.getState().viewState).toEqual({
+    expect(south.instance.state.get().viewState).toEqual({
       launcher: true,
       mainWindow: false,
     });
     south.unmount();
 
     const northAgain = await mount('north');
-    expect(northAgain.instance.getState().viewState).toEqual({
+    expect(northAgain.instance.state.get().viewState).toEqual({
       launcher: false,
       mainWindow: true,
     });
@@ -180,9 +180,9 @@ describe('launcher.mobile on a desktop', () => {
       launcher: { mobile: { isOn: true, timeToExpand: 10 } },
     });
     await pause(100);
-    expect(instance.getState().launcherIsExpanded).toBe(false);
+    expect(instance.state.get().launcherIsExpanded).toBe(false);
     expect(
-      instance.getState().launcherShouldStartCallToActionCounterIfEnabled
+      instance.state.get().launcherShouldStartCallToActionCounterIfEnabled
     ).toBe(true);
   });
 });

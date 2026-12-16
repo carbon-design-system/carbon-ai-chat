@@ -33,14 +33,14 @@ describe('a mounted chat', () => {
       .serviceManager as ServiceManager;
     expect(manager.view.current).toBeDefined();
     await instance.changeView(ViewType.MAIN_WINDOW);
-    expect(instance.getState().viewState.mainWindow).toBe(true);
+    expect(instance.state.get().viewState.mainWindow).toBe(true);
     cleanup();
     await Promise.resolve();
     expect(manager.view.current).toBeUndefined();
     await expect(
       instance.changeView(ViewType.LAUNCHER)
     ).resolves.toBeUndefined();
-    expect(instance.getState().viewState.mainWindow).toBe(true);
+    expect(instance.state.get().viewState.mainWindow).toBe(true);
     // The other view members do nothing, and don't throw, with no view.
     expect(instance.requestFocus()).toBe(false);
     expect(() => instance.doAutoScroll()).not.toThrow();

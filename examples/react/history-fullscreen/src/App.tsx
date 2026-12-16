@@ -12,27 +12,20 @@
  *
  * Demonstrates: the same history-panel pattern as `history-float`,
  * but on the fullscreen `ChatCustomElement` baseline. Adds a
- * `STATE_CHANGE` subscription on `customPanels.history.isMobile` so the
+ * `instance.state.select` on `customPanels.history.isMobile` so the
  * custom history panel can adapt its layout responsively.
  *
  * APIs exercised:
  *   - `ChatCustomElement`
  *   - `PublicConfig.history.isOn`
  *   - `PublicConfig.messaging.customLoadHistory`
- *   - `BusEventType.STATE_CHANGE` for `customPanels.history.isMobile`
+ *   - `instance.state.select` for `customPanels.history.isMobile`
  *
- * Start reading at: `App()` and the `STATE_CHANGE` handler in
+ * Start reading at: `App()` and the `state.select` listener in
  * `onBeforeRender`.
  */
 
-import {
-  BusEvent,
-  BusEventStateChange,
-  BusEventType,
-  ChatCustomElement,
-  ChatInstance,
-  PublicConfig,
-} from '@carbon/ai-chat';
+import { ChatCustomElement, ChatInstance, PublicConfig } from '@carbon/ai-chat';
 import React, { useCallback, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -71,22 +64,14 @@ function App() {
   function onBeforeRender(instance: ChatInstance) {
     setInstance(instance);
 
-    const initialIsMobile = instance.getState().customPanels.history.isMobile;
+    const initialIsMobile = instance.state.get().customPanels.history.isMobile;
     setIsMobile(initialIsMobile);
 
-    // subscribe to BusEventType.STATE_CHANGE so the writeable history panel can re-render when `customPanels.history.isMobile` flips between desktop and mobile breakpoints.
-    instance.on({
-      type: BusEventType.STATE_CHANGE,
-      handler: (event: BusEvent) => {
-        const { previousState, newState } = event as BusEventStateChange;
-        if (
-          previousState?.customPanels.history.isMobile !==
-          newState?.customPanels.history.isMobile
-        ) {
-          setIsMobile(newState?.customPanels.history.isMobile);
-        }
-      },
-    });
+    // select `customPanels.history.isMobile` so the writeable history panel can re-render when it flips between desktop and mobile breakpoints.
+    instance.state.select(
+      (state) => state.customPanels.history.isMobile,
+      setIsMobile
+    );
   }
 
   const loadChat = useCallback(

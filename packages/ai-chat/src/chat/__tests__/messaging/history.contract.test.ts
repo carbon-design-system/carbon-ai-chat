@@ -451,7 +451,7 @@ async function mountWithHistory(
 }
 
 const stateIDs = (instance: ChatInstance) =>
-  instance.getState().messages.map(({ id }) => id);
+  instance.state.get().messages.map(({ id }) => id);
 
 // @covers config.messaging.customLoadHistory event.history:pre:load
 // @covers event.history:load state.messages state.status state.activeResponseId
@@ -494,7 +494,7 @@ describe('customLoadHistory at startup', () => {
     const [load] = events.of<BusEventHistoryLoad>(BusEventType.HISTORY_LOAD);
     expect(eventIDs(preLoad)).toEqual(['q1', 'a1']);
     expect(eventIDs(load)).toEqual(['q1', 'a1']);
-    const state = instance.getState();
+    const state = instance.state.get();
     expect(state.messages[1]).toMatchObject({ request_id: 'q1' });
     expect(state.activeResponseId).toBe('a1');
     expect(state.status).toBe('ready');
@@ -525,8 +525,8 @@ describe('customLoadHistory at startup', () => {
       errorType: OnErrorType.HYDRATION,
       otherData: failure,
     });
-    await waitFor(() => expect(instance.getState().status).toBe('error'));
-    expect(instance.getState().messages).toEqual([]);
+    await waitFor(() => expect(instance.state.get().status).toBe('error'));
+    expect(instance.state.get().messages).toEqual([]);
     expect(events.types()).toEqual([]);
     expect(backend.requests).toHaveLength(0);
   });
@@ -550,7 +550,7 @@ describe('customLoadHistory at startup', () => {
       },
     });
     await waitFor(() => expect(stateIDs(instance)).toEqual(['a1']));
-    expect(texts(instance.getState().messages[0])).toEqual(['edited']);
+    expect(texts(instance.state.get().messages[0])).toEqual(['edited']);
     expect(backend.requests).toHaveLength(0);
   });
 
@@ -609,8 +609,8 @@ describe('customLoadHistory at startup', () => {
         errorType: OnErrorType.HYDRATION,
         otherData: failure,
       });
-      await waitFor(() => expect(instance.getState().status).toBe('error'));
-      expect(instance.getState().messages).toEqual([]);
+      await waitFor(() => expect(instance.state.get().status).toBe('error'));
+      expect(instance.state.get().messages).toEqual([]);
       expect(backend.requests).toHaveLength(0);
       expect(
         consoleErrors.mock.calls.filter((call) => call.includes(failure))
@@ -646,9 +646,9 @@ describe('state.wasLoadedFromBrowser', () => {
       messaging: { skipWelcome: true },
     };
     const first = await contractChat(config);
-    expect(first.instance.getState().wasLoadedFromBrowser).toBe(false);
+    expect(first.instance.state.get().wasLoadedFromBrowser).toBe(false);
     first.unmount();
     const second = await contractChat(config);
-    expect(second.instance.getState().wasLoadedFromBrowser).toBe(true);
+    expect(second.instance.state.get().wasLoadedFromBrowser).toBe(true);
   });
 });

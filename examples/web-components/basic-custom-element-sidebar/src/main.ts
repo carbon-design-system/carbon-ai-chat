@@ -144,7 +144,7 @@ export class Demo extends LitElement {
 
     this.clickInProgress = true;
     try {
-      const state = this.instance.getState();
+      const state = this.instance.state.get();
       if (state.viewState.mainWindow) {
         // Open now: { mainWindow: false } hides the mainWindow and slides the sidebar out.
         await this.instance.changeView({ mainWindow: false });

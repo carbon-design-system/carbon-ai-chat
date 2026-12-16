@@ -115,11 +115,11 @@ describe('sending from the input', () => {
     expect(backend.requests).toHaveLength(0);
   });
 
-  it('leaves the draft alone on instance.send', async () => {
+  it('leaves the draft alone on messaging.send', async () => {
     const { instance, backend } = await openChat();
     await typeText('still here');
     await act(async () => {
-      await instance.send('from code');
+      await instance.messaging.send('from code');
     });
     expect(backend.texts()).toEqual(['from code']);
     expect(instance.state.get().input.rawValue).toBe('still here');
@@ -157,12 +157,12 @@ describe('input.isDisabled', () => {
     expect(backend.requests).toHaveLength(0);
   });
 
-  it('still lets instance.send through', async () => {
+  it('still lets messaging.send through', async () => {
     const { instance, backend } = await openChat({
       input: { isDisabled: true },
     });
     await act(async () => {
-      await instance.send('from code');
+      await instance.messaging.send('from code');
     });
     expect(backend.texts()).toEqual(['from code']);
   });
@@ -252,12 +252,12 @@ describe('input.isSendDisabled', () => {
     expect(instance.state.get().input.rawValue).toBe('held');
   });
 
-  it('still lets instance.send through', async () => {
+  it('still lets messaging.send through', async () => {
     const { instance, backend } = await openChat({
       input: { isSendDisabled: true },
     });
     await act(async () => {
-      await instance.send('from code');
+      await instance.messaging.send('from code');
     });
     expect(backend.texts()).toEqual(['from code']);
   });
@@ -295,13 +295,13 @@ describe('input.maxInputCharacters', () => {
     expect(instance.state.get().input.rawValue).toBe('123456');
   });
 
-  it('does not limit instance.send', async () => {
+  it('does not limit messaging.send', async () => {
     const { instance, backend } = await openChat({
       strings: STRINGS,
       input: { maxInputCharacters: 5 },
     });
     await act(async () => {
-      await instance.send('123456789');
+      await instance.messaging.send('123456789');
     });
     expect(backend.texts()).toEqual(['123456789']);
   });

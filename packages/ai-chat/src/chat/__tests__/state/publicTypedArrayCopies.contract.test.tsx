@@ -79,7 +79,7 @@ describe('typed-array public message copies', () => {
       },
       { timeout: 10000 }
     );
-    const state = instance.getState();
+    const state = instance.state.get();
     const message = state.messages.find(
       (value) => value.id === 'typed-array-complete'
     ) as MessageResponse;
@@ -144,8 +144,8 @@ describe('typed-array public message copies', () => {
         })
       );
     });
-    const message = instance
-      .getState()
+    const message = instance.state
+      .get()
       .messages.find(
         (value) => value.id === 'freezable-views'
       ) as MessageResponse;

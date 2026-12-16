@@ -43,7 +43,7 @@ function handlerDelay(): Promise<void> {
 const listedTexts = (chat: ContractDriver) =>
   chat.messages().map((message) => (message as MessageRequest).input?.text);
 
-// @covers instance.send config.messaging.customSendMessage state.messages
+// @covers instance.messaging.send config.messaging.customSendMessage state.messages
 describeShared(
   'sends made before the first hydration finishes',
   (makeDriver) => {
@@ -69,7 +69,7 @@ describeShared(
   }
 );
 
-// @covers instance.send event.chat:ready config.messaging.customSendMessage
+// @covers instance.messaging.send event.chat:ready config.messaging.customSendMessage
 describeShared(
   'a chat:ready handler during a hydration a send started',
   (makeDriver) => {
@@ -148,7 +148,7 @@ describe('a first send that pre:send cancels before the chat has loaded', () => 
     expect(customLoadHistory).not.toHaveBeenCalled();
     expect(ready.types()).toEqual([]);
     expect(backend.requests).toHaveLength(0);
-    expect(instance.getState().messages).toEqual([]);
+    expect(instance.state.get().messages).toEqual([]);
 
     await changeView(instance, ViewType.MAIN_WINDOW);
     const welcome = await backend.next();

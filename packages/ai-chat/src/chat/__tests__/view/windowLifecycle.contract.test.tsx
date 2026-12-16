@@ -70,14 +70,14 @@ describe('public host window lifecycle', () => {
     await focusHostAfterChatSettles();
     await changeView(instance, ViewType.MAIN_WINDOW);
     await waitFor(() => expect(focusIsInInput()).toBe(true));
-    expect(instance.getState().viewState.mainWindow).toBe(true);
+    expect(instance.state.get().viewState.mainWindow).toBe(true);
 
     await changeView(instance, ViewType.LAUNCHER);
     await pause(CLOSE_SETTLED);
     await focusHostAfterChatSettles();
     await changeView(instance, ViewType.MAIN_WINDOW);
     await waitFor(() => expect(focusIsInInput()).toBe(true));
-    expect(instance.getState().viewState.mainWindow).toBe(true);
+    expect(instance.state.get().viewState.mainWindow).toBe(true);
   });
 
   it('keeps host focus when a host Suspense boundary hides and then reveals the open chat, and moves focus on a reopen after it', async () => {
@@ -132,7 +132,7 @@ describe('public host window lifecycle', () => {
       expect(deepActiveElement()).toBe(button);
       // The same mount came back: no second boot.
       expect(after).toBe(1);
-      expect(instance.getState().viewState.mainWindow).toBe(true);
+      expect(instance.state.get().viewState.mainWindow).toBe(true);
 
       // Positive control: the revealed chat still moves focus on a reopen.
       await changeView(instance, ViewType.LAUNCHER);

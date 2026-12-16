@@ -133,7 +133,7 @@ describe('restart and clear on a mounted chat', () => {
     await waitFor(() => expect(ready.count()).toBe(1));
     expect(loads).toBe(1);
     expect(sources()).toEqual([WELCOME]);
-    expect(instance.getState().status).toBe('ready');
+    expect(instance.state.get().status).toBe('ready');
 
     await act(() => instance.messaging.clearConversation());
     await pause();
@@ -154,7 +154,7 @@ describe('restart and clear on a mounted chat', () => {
       }
     );
     await act(() => instance.messaging.clearConversation());
-    await act(() => instance.send('hello'));
+    await act(() => instance.messaging.send('hello'));
     await waitFor(() => expect(ready.count()).toBe(1));
     expect(loads).toBe(1);
     expect(backend.texts()).toContain('hello');

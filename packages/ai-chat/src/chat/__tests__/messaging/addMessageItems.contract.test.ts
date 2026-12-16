@@ -203,11 +203,11 @@ describe('addMessage and the home screen', () => {
     const { instance } = await contractChat({ homescreen: { isOn: true } });
     await act(() => instance.changeView(ViewType.MAIN_WINDOW));
     await waitFor(() =>
-      expect(instance.getState().homeScreenState.isHomeScreenOpen).toBe(true)
+      expect(instance.state.get().homeScreenState.isHomeScreenOpen).toBe(true)
     );
     await act(() => instance.messaging.addMessage(textResponse('Hi', 'r1')));
     await waitFor(() =>
-      expect(instance.getState().homeScreenState.isHomeScreenOpen).toBe(false)
+      expect(instance.state.get().homeScreenState.isHomeScreenOpen).toBe(false)
     );
   });
 });

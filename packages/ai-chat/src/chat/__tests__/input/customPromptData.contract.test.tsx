@@ -179,7 +179,7 @@ describe('public custom prompt data ownership', () => {
         );
       });
       await bounded(uploading.promise, 'Real addFile upload entry');
-      expect(mount.instance.state.get().input.hasInFlightUploads).toBe(true);
+      expect(mount.instance.state.get().hasInFlightUploads).toBe(true);
       history.resolve([]);
       await expect(
         bounded(sending, 'Upload rechecked after history')

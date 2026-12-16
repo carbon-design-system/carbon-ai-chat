@@ -46,7 +46,7 @@ describe('existing host ownership contracts', () => {
       input: { text: 'footer' },
       message_options: { custom_request_footer_slot: { is_on: true } },
     } as MessageRequest;
-    await act(async () => instance.send(request));
+    await act(async () => instance.messaging.send(request));
     expect(wrapperFrozen).toBe(false);
     expect(messageFrozen).toBe(true);
   });

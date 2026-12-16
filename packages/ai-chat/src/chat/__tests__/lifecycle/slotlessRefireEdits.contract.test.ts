@@ -100,7 +100,7 @@ describe('user-defined responses received between reusable mounts', () => {
         slots.every((slot) => typeof slot === 'string' && slot.length > 0)
       ).toBe(true);
       expect(
-        second.instance.getState().messages.find(({ id }) => id === messageID)
+        second.instance.state.get().messages.find(({ id }) => id === messageID)
           ?.context
       ).toEqual({});
     } finally {
@@ -181,7 +181,7 @@ describe('user-defined responses received between reusable mounts', () => {
       ).toBe(true);
       expect(reasoningContexts).toEqual([{}]);
       expect(
-        second.instance.getState().messages.find(({ id }) => id === messageID)
+        second.instance.state.get().messages.find(({ id }) => id === messageID)
           ?.context
       ).toEqual({});
     } finally {
@@ -238,7 +238,7 @@ describe('user-defined responses received between reusable mounts', () => {
       });
       await waitFor(() => expect(frozen).toEqual([true, true]));
       expect(
-        second.instance.getState().messages.find(({ id }) => id === messageID)
+        second.instance.state.get().messages.find(({ id }) => id === messageID)
           ?.context
       ).toEqual({});
     } finally {

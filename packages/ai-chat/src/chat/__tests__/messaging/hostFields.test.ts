@@ -75,7 +75,7 @@ describe('host fields on message envelopes', () => {
       ...hostFields('request'),
     };
     await act(async () => {
-      await instance.send(request);
+      await instance.messaging.send(request);
     });
 
     expectHostFields(preSend.mock.calls[0][0].data, 'request');
