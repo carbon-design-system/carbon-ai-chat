@@ -111,13 +111,13 @@ class OutboundMessageCoordinator {
   }
 
   /**
-   * A failed silent send or event message has no user message to mark, so it adds an inline error message instead.
-   * The welcome request is silent too, but its failure stays quiet.
+   * A failed silent send has no user message to mark, so it adds an inline error message instead. The welcome request
+   * and event messages show nothing either, but their failures stay quiet: the host hears through the error event.
    */
   private addErrorMessageIfSilent(pendingRequest: PendingMessageRequest) {
     if (
-      (pendingRequest.requestOptions.silent ||
-        isEventRequest(pendingRequest.message)) &&
+      pendingRequest.requestOptions.silent &&
+      !isEventRequest(pendingRequest.message) &&
       pendingRequest.source !== MessageSendSource.WELCOME_REQUEST
     ) {
       this.addErrorMessage();

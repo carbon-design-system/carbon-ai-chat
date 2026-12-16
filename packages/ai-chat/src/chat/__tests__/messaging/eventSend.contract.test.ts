@@ -20,8 +20,9 @@ import {
   MessageInput,
   MessageInputType,
   MessageRequest,
-  MessageResponseTypes,
   MessageSendSource,
+  OnErrorData,
+  OnErrorType,
 } from '../../../aiChatEntry';
 import {
   advance,
@@ -169,7 +170,7 @@ describeShared('event message sends', (makeDriver) => {
     ).toHaveLength(0);
   });
 
-  it('adds an inline error response when customSendMessage rejects an event message', async () => {
+  it('adds no inline error response when customSendMessage rejects an event message', async () => {
     const chat = await makeDriver();
     const started = await startSend(chat, eventMessage({ id: 'failed-event' }));
     let rejection: unknown;
@@ -179,15 +180,7 @@ describeShared('event message sends', (makeDriver) => {
     });
     expect((rejection as Error).message).toBe('backend down');
     expect(chat.status()).toBe('error');
-    const messages = chat.messages();
-    expect(messages.map(({ id }) => id)[0]).toBe('failed-event');
-    expect(messages).toHaveLength(2);
-    const reply = messages[1] as {
-      output?: { generic?: { response_type: string }[] };
-    };
-    expect(reply.output.generic.map((item) => item.response_type)).toEqual([
-      MessageResponseTypes.INLINE_ERROR,
-    ]);
+    expect(chat.messages().map(({ id }) => id)).toEqual(['failed-event']);
   });
 
   it('keeps the thread_id an event message brings after a response with context', async () => {
@@ -260,7 +253,8 @@ describe('event message sends in the prebuilt chat', () => {
   contractSetup();
 
   async function mount(
-    renderCustomRequestFooter?: () => React.ReactNode
+    renderCustomRequestFooter?: () => React.ReactNode,
+    onError?: (data: OnErrorData) => void
   ): Promise<{
     instance: ChatInstance;
     backend: ReturnType<typeof fakeBackend>;
@@ -268,6 +262,7 @@ describe('event message sends in the prebuilt chat', () => {
     const backend = fakeBackend();
     const { instance } = await contractChat({
       openChatByDefault: true,
+      onError,
       messaging: {
         skipWelcome: true,
         messageLoadingIndicatorTimeoutSecs: 1,
@@ -296,6 +291,35 @@ describe('event message sends in the prebuilt chat', () => {
     });
     expect(mainPanelText()).toBe(shown);
     expect(events.types()).toHaveLength(1);
+  });
+
+  it('shows nothing when an event message fails, and reports the error through onError', async () => {
+    const errors: OnErrorData[] = [];
+    const { instance, backend } = await mount(undefined, (data) => {
+      errors.push(data);
+    });
+    const sender = instanceSender(instance, backend);
+    await finishSend(await startSend(sender, 'Visible request'));
+    await waitFor(() => expect(mainPanelText()).toContain('Visible request'));
+    const shown = mainPanelText();
+    const started = await startSend(
+      sender,
+      eventMessage({ id: 'failed-event' })
+    );
+    await act(async () => {
+      started.sent.reject(new Error('backend down'));
+      await started.done.catch((): void => undefined);
+    });
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    });
+    expect(mainPanelText()).toBe(shown);
+    expect(errors).toEqual([
+      expect.objectContaining({
+        errorType: OnErrorType.MESSAGE_COMMUNICATION,
+        messageID: 'failed-event',
+      }),
+    ]);
   });
 
   it('starts no loading indicator for an event send', async () => {
