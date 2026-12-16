@@ -7,7 +7,7 @@
 
 export type { ChatUIInstance } from './types/instance/ChatInstance';
 export type { ChatInstance } from './types/instance/ChatSDKInstance.js';
-export { PageObjectID, type TestId } from './testing/PageObjectId';
+export { PageObjectID, type TestID } from './testing/PageObjectId';
 export { type ChatUIErrorData, ErrorType } from './types/config/ErrorConfig';
 export { ServiceDeskErrorType } from './types/config/ServiceDeskConfig';
 export type { HeaderConfig } from './types/config/HeaderConfig';

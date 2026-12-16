@@ -95,6 +95,7 @@
       "kind": "type"
     },
     { "from": "PageObjectId", "to": "PageObjectID", "kind": "both" },
+    { "from": "TestId", "to": "TestID", "kind": "type" },
     {
       "from": "PartialItemChunkWithId",
       "to": "PartialItemChunkWithID",
@@ -260,6 +261,7 @@
     "WorkspaceCustomPanelOpenOptions",
     "ChatContainerMarkdownProps",
     "PageObjectID",
+    "TestID",
     "PartialItemChunkWithID",
     "EventBus",
     "EventBusSubscription",
