@@ -29,7 +29,7 @@ In 1.x, an event message skipped both events and went straight to `customSendMes
 
 Some things stay as they were. An event message shows nothing in the conversation and starts no loading indicator. It keeps the `thread_id` you set.
 
-One thing changes on failure. In 1.x, a failed event message left an empty "You said" item in the conversation. In 2.0 it shows nothing: the send rejects, and the chat reports the error as it does for any failed send.
+One thing changes on failure. In 1.x, a failed event message left an empty "You said" item in the conversation. In 2.0 it shows nothing, and screen readers hear nothing: the send rejects, and the chat reports the error as it does for any failed send.
 
 ### What to do
 

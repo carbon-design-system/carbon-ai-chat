@@ -9,6 +9,9 @@
 
 import { act, waitFor } from '@testing-library/react';
 import {
+  type EventInput,
+  type MessageInput,
+  MessageInputType,
   MessageResponseTypes,
   MessageState,
   ViewType,
@@ -310,6 +313,43 @@ describe('public host message announcements', () => {
       expect(log.count(notice)).toBe(1);
       expect(mainPanelText()).not.toContain('Hidden silent question');
       expect(log.count('Hidden silent question')).toBe(0);
+    } finally {
+      log.stop();
+      await act(async () => mount.unmount());
+    }
+  });
+
+  it('announces nothing when an event message fails, and still announces a failed visible send', async () => {
+    const failedNotice = 'Owned event failure notice';
+    const { mount, log } = await openRecorded({
+      strings: { errors_ariaMessageFailed: failedNotice },
+      messaging: {
+        customSendMessage: async () => {
+          throw new Error('Owned event send rejected');
+        },
+      },
+    });
+    const { instance } = mount;
+    try {
+      await act(async () => {
+        await expect(
+          instance.messaging.send({
+            input: {
+              message_type: MessageInputType.EVENT,
+              event: { name: 'page_view' },
+            } as EventInput & MessageInput,
+          })
+        ).rejects.toThrow();
+      });
+      // A failed visible send is the positive barrier: its notice is the first.
+      await act(async () => {
+        await expect(
+          instance.messaging.send('Visible failing send')
+        ).rejects.toThrow();
+      });
+      await waitFor(() => expect(log.count(failedNotice)).toBe(1));
+      await pause(DELIVERY_WINDOW);
+      expect(log.count(failedNotice)).toBe(1);
     } finally {
       log.stop();
       await act(async () => mount.unmount());

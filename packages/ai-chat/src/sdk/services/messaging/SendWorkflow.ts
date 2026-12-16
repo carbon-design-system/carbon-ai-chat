@@ -27,6 +27,7 @@ import { BusEventType } from '../../../types/events/eventBusTypes';
 import type { LanguagePack } from '../../../types/config/LanguagePack';
 import { MessageErrorState } from '../../../types/messaging/LocalMessageItem';
 import { CancellationReason } from '../../../types/config/MessagingConfig';
+import { isEventRequest } from '../../utils/messageUtils';
 
 const MS_MAX_SILENT_LOADING = 4000;
 
@@ -278,7 +279,8 @@ class SendWorkflow {
   }
 
   /**
-   * Changes the error state for the message with the given id and makes an a11y announcement if appropriate.
+   * Changes the error state for the message with the given id and makes an a11y announcement if appropriate. A failed
+   * event message is marked but not announced.
    */
   private setMessageErrorState(
     pendingRequest: PendingMessageRequest,
@@ -307,8 +309,8 @@ class SendWorkflow {
           }
         }
 
-        // Announce the change if necessary.
-        if (announceMessageID) {
+        // Announce the change if necessary. An event message never shows, so its failure stays silent.
+        if (announceMessageID && !isEventRequest(message)) {
           this.serviceManager.messageCoordinator.announceSendFailure();
         }
 
