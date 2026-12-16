@@ -22,7 +22,7 @@
  * on an empty editor.
  *
  * APIs exercised:
- *   - `<cds-aichat-custom-element>`
+ *   - `<cds-aichat>`
  *   - `PublicConfig.layout.showFrame`
  *   - `PublicConfig.openChatByDefault`
  *   - `PublicConfig.input.expanded`
@@ -37,7 +37,7 @@
  */
 
 import '@carbon/styles/css/styles.css';
-import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
+import '@carbon/ai-chat/es/web-components/cds-aichat/index.js';
 import '@carbon/ai-chat-components/es/components/aichat-autocomplete/index.js';
 
 import { type CustomListProps, type PublicConfig } from '@carbon/ai-chat';
@@ -111,7 +111,7 @@ export class Demo extends LitElement {
   /**
    * Handles `cds-aichat-prompt-change` events bubbled up from the prompt line.
    * The event is `bubbles: true, composed: true` so it reaches this `@`-binding
-   * on `<cds-aichat-custom-element>` even though the prompt line lives inside a
+   * on `<cds-aichat>` even though the prompt line lives inside a
    * shadow root.
    */
   private _onPromptChange = (e: CustomEvent<{ rawValue: string }>): void => {
@@ -167,13 +167,13 @@ export class Demo extends LitElement {
   render() {
     const cfg = this.config;
     return html`
-      <cds-aichat-custom-element
+      <cds-aichat
         class="chat-custom-element"
         .messaging=${cfg.messaging}
         .layout=${cfg.layout}
         .openChatByDefault=${cfg.openChatByDefault}
         .input=${cfg.input}
-        @cds-aichat-prompt-change=${this._onPromptChange}></cds-aichat-custom-element>
+        @cds-aichat-prompt-change=${this._onPromptChange}></cds-aichat>
     `;
   }
 }

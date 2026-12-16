@@ -19,7 +19,7 @@
  * `renderUserDefinedInputNode`.
  *
  * APIs exercised:
- *   - `ChatCustomElement` + `renderUserDefinedInputNode` prop
+ *   - `Chat` + `renderUserDefinedInputNode` prop
  *   - `PublicConfig.input.tiptap.extensions` (the custom `tileChip` node)
  *   - `ChatInstance.input.updateContent` (clear + inject the tile)
  *   - `ChatInstance.input.updateStructuredData` (replace the pending metadata)
@@ -34,7 +34,7 @@ import './App.css';
 // bridged into the page's light DOM, so the injected Carbon `Tile` is styled
 // by these document styles rather than anything inside the chat's shadow root.
 import '@carbon/styles/css/styles.css';
-import { ChatCustomElement, ChatInstance, PublicConfig } from '@carbon/ai-chat';
+import { Chat, ChatInstance, PublicConfig } from '@carbon/ai-chat';
 import { ClickableTile } from '@carbon/react';
 import React, { useCallback, useMemo, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -134,7 +134,7 @@ function App() {
         </div>
       </main>
       <aside className="sidebar">
-        <ChatCustomElement
+        <Chat
           className="chat-custom-element"
           {...config}
           onBeforeRender={onBeforeRender}

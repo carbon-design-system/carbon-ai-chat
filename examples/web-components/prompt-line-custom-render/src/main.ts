@@ -19,7 +19,7 @@
  * `renderUserDefinedInputNode`.
  *
  * APIs exercised:
- *   - `<cds-aichat-custom-element>` + `.renderUserDefinedInputNode` property
+ *   - `<cds-aichat>` + `.renderUserDefinedInputNode` property
  *   - `PublicConfig.input.tiptap.extensions` (the custom `tileChip` node)
  *   - `ChatInstance.input.updateContent` (clear + inject the tile)
  *   - `ChatInstance.input.updateStructuredData` (replace the pending metadata)
@@ -29,7 +29,7 @@
  * Start reading at: the `config` constant, then `handleTileClick` and `render`.
  */
 
-import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
+import '@carbon/ai-chat/es/web-components/cds-aichat/index.js';
 // Registers <cds-clickable-tile> for the page grid.
 import '@carbon/web-components/es/components/tile/index.js';
 // Document-level Carbon styles. Load-bearing: the page-grid Carbon tiles live
@@ -200,14 +200,14 @@ export class Demo extends LitElement {
           </div>
         </main>
         <aside class="sidebar">
-          <cds-aichat-custom-element
+          <cds-aichat
             class="chat-custom-element"
             .onBeforeRender=${this.onBeforeRender}
             .messaging=${config.messaging}
             .input=${config.input}
             .layout=${config.layout}
             .openChatByDefault=${config.openChatByDefault}
-            .renderUserDefinedInputNode=${renderTileChip}></cds-aichat-custom-element>
+            .renderUserDefinedInputNode=${renderTileChip}></cds-aichat>
         </aside>
       </div>
     `;

@@ -11,13 +11,13 @@
  * Example: Carbon AI Chat — Custom element as float
  *
  * Demonstrates: replicating the built-in float / launcher view using
- * `ChatCustomElement` styled with the shipped float-layout CSS plus a
+ * `Chat` styled with the shipped float-layout CSS plus a
  * standalone `Launcher` component controlled via `VIEW_CHANGE`. Useful
  * when you need full control over launcher animations, accessibility, or
  * positioning that the built-in `ChatContainer` does not expose.
  *
  * APIs exercised:
- *   - `ChatCustomElement` styled with float-layout + launcher-layout CSS
+ *   - `Chat` styled with float-layout + launcher-layout CSS
  *   - `Launcher` (standalone launcher component)
  *   - `BusEventType.VIEW_CHANGE` for the open/closed phase machine
  *   - `PublicConfig.launcher.isOn` (disabled to use the standalone Launcher)
@@ -30,7 +30,7 @@ import '@carbon/ai-chat/css/chat-launcher-layout.css';
 
 import {
   BusEventViewChange,
-  ChatCustomElement,
+  Chat,
   ChatInstance,
   PublicConfig,
   ViewType,
@@ -85,7 +85,7 @@ function App() {
     setChatReady(true);
   }
 
-  // Passed to ChatCustomElement to suppress its default behavior of collapsing
+  // Passed to Chat to suppress its default behavior of collapsing
   // the container to 0×0 via cds-aichat--hidden (which conflicts with our float
   // CSS animations). We drive all visual state through phase instead.
   function onViewChange(event: BusEventViewChange) {
@@ -134,11 +134,11 @@ function App() {
 
   return (
     <>
-      {/* ChatCustomElement renders immediately and begins initializing.
+      {/* Chat renders immediately and begins initializing.
           The float container is hidden (cds-aichat-float--close) until the
           user first opens it. onViewChange drives phase transitions and
-          suppresses ChatCustomElement's default cds-aichat--hidden behavior. */}
-      <ChatCustomElement
+          suppresses Chat's default cds-aichat--hidden behavior. */}
+      <Chat
         className={getFloatClass()}
         onAnimationEnd={handleFloatAnimationEnd}
         onAfterRender={onAfterRender}

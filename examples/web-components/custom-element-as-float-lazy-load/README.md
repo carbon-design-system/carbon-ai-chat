@@ -1,10 +1,10 @@
 # Custom element / As float (lazy load)
 
-Floating-widget replica of `<cds-aichat-custom-element>` whose bundle is dynamically imported on first launcher click, with `<cds-aichat-shell>` acting as a crossfade fallback.
+Floating-widget replica of `<cds-aichat>` whose bundle is dynamically imported on first launcher click, with `<cds-aichat-shell>` acting as a crossfade fallback.
 
 ## What this example shows
 
-- Lazy-loading the `cds-aichat-custom-element` bundle via `await import(...)` the first time the user opens the chat.
+- Lazy-loading the `cds-aichat` bundle via `await import(...)` the first time the user opens the chat.
 - Pre-registering `<cds-aichat-button>` and `<cds-aichat-shell>` from `@carbon/ai-chat-components` so the launcher and loading shell are available before the heavy bundle arrives.
 - Checking `readCarbonChatSession()` on page load to auto-mount the chat if it was open in the previous session.
 - Driving open/close state with a `FloatPhase` machine plus `animationend` for entrance/exit animations.
@@ -22,7 +22,7 @@ Floating-widget replica of `<cds-aichat-custom-element>` whose bundle is dynamic
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Lazy-loaded chat host, animated via float-layout classes. |
+| `<cds-aichat>` | custom element | Lazy-loaded chat host, animated via float-layout classes. |
 | `<cds-aichat-button>` | custom element | Custom launcher button. |
 | `<cds-aichat-shell>` | custom element | Placeholder skeleton shown during bundle load. |
 | `readCarbonChatSession()` | function | Reads prior session state to decide whether to auto-open. |

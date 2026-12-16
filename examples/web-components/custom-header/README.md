@@ -16,7 +16,7 @@ Replaces the built-in chat header with a custom DOM element using `WriteableElem
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | `@carbon/ai-chat` custom element | Mounts the chat into a host element you style. |
+| `<cds-aichat>` | `@carbon/ai-chat` custom element | Mounts the chat into a host element you style. |
 | `WriteableElementName.CUSTOM_HEADER` | `@carbon/ai-chat` enum value | Key for the header replacement slot. |
 | `onBeforeRender` | component prop | Called before first paint; write custom header DOM here to avoid a flash. |
 | `instance.writeableElements` | `ChatInstance` property | Map of writeable host nodes; `CUSTOM_HEADER` node receives your DOM element. |

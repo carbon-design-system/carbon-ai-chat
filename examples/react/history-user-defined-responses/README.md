@@ -20,7 +20,7 @@ React example that rehydrates a conversation containing multiple `user_defined` 
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat as a fullscreen surface. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat as a fullscreen surface. |
 | `PublicConfig.layout.showFrame` | config prop | Disables the default frame so the host element fills its container. |
 | `PublicConfig.openChatByDefault` | config prop | Opens the chat on first paint so the rehydrated cards are immediately visible. |
 | `messaging.customSendMessage` | config prop | Mock backend that emits a new `user_defined` response on the `user_defined` keyword. |

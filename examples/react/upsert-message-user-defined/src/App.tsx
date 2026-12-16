@@ -16,7 +16,7 @@
  * with a "View message" action that calls `instance.scrollToMessage`.
  *
  * APIs exercised:
- *   - `ChatCustomElement` with `layout.showFrame: false` + `openChatByDefault: true`
+ *   - `Chat` with `layout.showFrame: false` + `openChatByDefault: true`
  *   - `PublicConfig.messaging.customSendMessage`
  *   - `ChatContainerProps.renderUserDefinedResponse`
  *   - `ChatContainerProps.onBeforeRender` (captures the `ChatInstance`)
@@ -26,7 +26,7 @@
  * Start reading at: the `config` constant, then `App()`, then `customSendMessage.ts`.
  */
 
-import { ChatCustomElement, ChatInstance, PublicConfig } from '@carbon/ai-chat';
+import { Chat, ChatInstance, PublicConfig } from '@carbon/ai-chat';
 import { ActionableNotification } from '@carbon/react';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -97,7 +97,7 @@ function App() {
 
   return (
     <>
-      <ChatCustomElement
+      <Chat
         className="chat-custom-element"
         {...config}
         onBeforeRender={onBeforeRender}

@@ -1,10 +1,10 @@
 # History / Fullscreen
 
-Fullscreen chat driven by `<cds-aichat-custom-element>` that exposes a custom history panel slot backed by `customLoadHistory`.
+Fullscreen chat driven by `<cds-aichat>` that exposes a custom history panel slot backed by `customLoadHistory`.
 
 ## What this example shows
 
-- Mounting `<cds-aichat-custom-element>` at 100vw/100vh as a fullscreen shell with `layout.showFrame: false` and `openChatByDefault: true`.
+- Mounting `<cds-aichat>` at 100vw/100vh as a fullscreen shell with `layout.showFrame: false` and `openChatByDefault: true`.
 - Enabling the built-in history feature with `history.isOn: true`.
 - Supplying `customLoadHistory` alongside `customSendMessage` in `messaging`.
 - Rendering a custom history panel into the `historyPanelElement` slot via `<history-writeable-element-example>`.
@@ -14,13 +14,13 @@ Fullscreen chat driven by `<cds-aichat-custom-element>` that exposes a custom hi
 ## When to use this pattern
 
 - You want a fullscreen chat surface (not a floating widget) with app-owned history navigation.
-- You need to control the outer frame/layout yourself via the `<cds-aichat-custom-element>` host.
+- You need to control the outer frame/layout yourself via the `<cds-aichat>` host.
 
 ## APIs and props demonstrated
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Hosts the chat UI at the size of its host container. |
+| `<cds-aichat>` | custom element | Hosts the chat UI at the size of its host container. |
 | `config.history.isOn` | property | Enables the built-in history panel. |
 | `config.layout.showFrame` | property | Removes the default frame for fullscreen presentation. |
 | `config.openChatByDefault` | property | Opens the main window on mount. |

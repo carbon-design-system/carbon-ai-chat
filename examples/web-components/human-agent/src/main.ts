@@ -15,14 +15,14 @@
  * reference stable so the active session is not torn down unnecessarily.
  *
  * APIs exercised:
- *   - `<cds-aichat-custom-element>`
+ *   - `<cds-aichat>`
  *   - `PublicConfig.serviceDeskFactory`
  *   - `ServiceDesk` (see `./mockServiceDesk.ts`)
  *
  * Start reading at: `createServiceDeskFactory()` and `willUpdate()`.
  */
 
-import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
+import '@carbon/ai-chat/es/web-components/cds-aichat/index.js';
 
 import {
   type PublicConfig,
@@ -87,12 +87,12 @@ export class Demo extends LitElement {
     // layout.showFrame is disabled so the chat fills the full-viewport host element instead of rendering the default rounded frame.
     // openChatByDefault is enabled so the demo is immediately usable on load.
     return html`
-      <cds-aichat-custom-element
+      <cds-aichat
         class="chat-custom-element"
         .messaging=${messagingConfig}
         .serviceDeskFactory=${this.serviceDeskFactory}
         .layout=${{ showFrame: false }}
-        .openChatByDefault=${true}></cds-aichat-custom-element>
+        .openChatByDefault=${true}></cds-aichat>
     `;
   }
 }

@@ -1,6 +1,6 @@
 # Workspace table markdown override
 
-`<cds-aichat-custom-element>` mounted directly in page light DOM and configured with `markdown.customRenderers.table` so every markdown table renders inside a `cds-aichat-card` with a `cds-aichat-toolbar` header. The toolbar carries a Carbon Maximize icon button that opens the workspace panel and renders the same data inside a full-size `<cds-aichat-table>` — the same component the chat uses by default for inline markdown tables, so the workspace view matches the inline preview.
+`<cds-aichat>` mounted directly in page light DOM and configured with `markdown.customRenderers.table` so every markdown table renders inside a `cds-aichat-card` with a `cds-aichat-toolbar` header. The toolbar carries a Carbon Maximize icon button that opens the workspace panel and renders the same data inside a full-size `<cds-aichat-table>` — the same component the chat uses by default for inline markdown tables, so the workspace view matches the inline preview.
 
 ## What this example shows
 
@@ -20,7 +20,7 @@
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Hosts the chat UI at the size of its CSS box. |
+| `<cds-aichat>` | custom element | Hosts the chat UI at the size of its CSS box. |
 | `.markdown` | property (`attribute: false`) | Carries the `customRenderers` object to the chat's renderer. |
 | `WCMarkdown` | `@carbon/ai-chat` type | Shape of the value bound to `.markdown`. |
 | `WCCustomMarkdownRenderers` | `@carbon/ai-chat` type | Shape of `markdown.customRenderers`. |

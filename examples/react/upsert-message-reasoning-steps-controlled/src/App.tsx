@@ -17,7 +17,7 @@
  * through `upsertMessage` instead of the chunk-based streaming API.
  *
  * APIs exercised:
- *   - `ChatCustomElement`
+ *   - `Chat`
  *   - `instance.messaging.upsertMessage` (reasoning updates)
  *   - `instance.updateIsMessageLoadingCounter` (custom loading affordance)
  *   - `ReasoningStepOpenState` (controlled open/closed state)
@@ -25,7 +25,7 @@
  * Start reading at: `App()`, then `./scenarios.ts` for the runner.
  */
 
-import { ChatCustomElement, PublicConfig } from '@carbon/ai-chat';
+import { Chat, PublicConfig } from '@carbon/ai-chat';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -45,7 +45,7 @@ const config: PublicConfig = {
 };
 
 function App() {
-  return <ChatCustomElement className="chat-custom-element" {...config} />;
+  return <Chat className="chat-custom-element" {...config} />;
 }
 
 const root = createRoot(document.querySelector('#root') as Element);

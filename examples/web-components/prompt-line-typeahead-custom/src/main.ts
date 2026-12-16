@@ -15,7 +15,7 @@
  * Lit element supplied through `renderCustomList`.
  *
  * APIs exercised:
- *   - `<cds-aichat-custom-element>`
+ *   - `<cds-aichat>`
  *   - `PublicConfig.layout.showFrame`
  *   - `PublicConfig.openChatByDefault`
  *   - `PublicConfig.input.autocomplete`
@@ -24,7 +24,7 @@
  * Start reading at: `./custom-suggestion-list.ts` and the `Demo` below.
  */
 
-import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
+import '@carbon/ai-chat/es/web-components/cds-aichat/index.js';
 import './custom-suggestion-list';
 
 import { type PublicConfig } from '@carbon/ai-chat';
@@ -84,12 +84,12 @@ export class Demo extends LitElement {
 
   render() {
     return html`
-      <cds-aichat-custom-element
+      <cds-aichat
         class="chat-custom-element"
         .messaging=${config.messaging}
         .input=${config.input}
         .layout=${config.layout}
-        .openChatByDefault=${config.openChatByDefault}></cds-aichat-custom-element>
+        .openChatByDefault=${config.openChatByDefault}></cds-aichat>
     `;
   }
 }

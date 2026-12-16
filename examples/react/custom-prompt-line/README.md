@@ -18,7 +18,7 @@ Replace the built-in prompt line with input components from `@carbon/ai-chat-com
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | Chat host | Mounts the full-screen chat. |
+| `Chat` | Chat host | Mounts the full-screen chat. |
 | `WriteableElementName.CUSTOM_PROMPT_LINE` | Slot | Replaces the built-in composer while it has content. |
 | `PromptLineShell` / `PromptLine` / `InputSendControl` | `@carbon/ai-chat-components` components | Render the editor and send control. |
 | `renderWriteableElements` | Host API | Supplies the custom composer. |

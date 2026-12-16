@@ -11,7 +11,7 @@
  * Example: Carbon AI Chat — Markdown plugin (KaTeX), web components flavor.
  *
  * Demonstrates extending the chat's markdown renderer with a markdown-it
- * plugin by setting the `<cds-aichat-custom-element>.markdown` property.
+ * plugin by setting the `<cds-aichat>.markdown` property.
  * The plugin (`@vscode/markdown-it-katex`) introduces inline (`$E = mc^2$`)
  * and block (`$$ ... $$`) math tokens; the chat container appends the
  * plugin's rendered HTML into its own light-DOM slot host so the KaTeX
@@ -28,7 +28,7 @@
  * assignments below.
  */
 
-import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
+import '@carbon/ai-chat/es/web-components/cds-aichat/index.js';
 
 import { type WCMarkdown } from '@carbon/ai-chat';
 import markdownItKatexModule from '@vscode/markdown-it-katex';
@@ -49,7 +49,7 @@ const MARKDOWN_CONFIG: WCMarkdown = {
   markdownItPlugins: [markdownItKatex],
 };
 
-const el = document.querySelector('cds-aichat-custom-element') as
+const el = document.querySelector('cds-aichat') as
   | (HTMLElement & {
       messaging?: { customSendMessage: typeof customSendMessage };
       layout?: { showFrame?: boolean };

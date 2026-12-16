@@ -1,11 +1,11 @@
 # Basic / Custom element sidebar
 
-Docked-sidebar `ChatCustomElement` integration that hosts the chat as a 360px side panel using the shipped `cds-aichat-sidebar` layout classes, with a host header bar and an open/close toggle.
+Docked-sidebar `Chat` integration that hosts the chat as a 360px side panel using the shipped `cds-aichat-sidebar` layout classes, with a host header bar and an open/close toggle.
 
 ## What this example shows
 
 - Importing `@carbon/ai-chat/css/chat-sidebar-layout.css` to reuse the library's sidebar classes (`cds-aichat-sidebar`, `--closing`, `--closed`).
-- Mounting `ChatCustomElement` inside a host element positioned as a fixed 360px sidebar by those classes.
+- Mounting `Chat` inside a host element positioned as a fixed 360px sidebar by those classes.
 - Toggling the chat open and closed from a host header button via `ChatInstance.changeView`.
 - Driving the slide-in and slide-out animation with the `onViewChange` and `onViewPreChange` lifecycle hooks so the chat only unmounts after the CSS transition completes.
 - Using `layout.corners: CornersType.SQUARE` so the chat sits flush inside the sidebar chrome.
@@ -21,7 +21,7 @@ Docked-sidebar `ChatCustomElement` integration that hosts the chat as a 360px si
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` / React component | Mounts the chat into a host element you style as a sidebar. |
+| `Chat` | `@carbon/ai-chat` / React component | Mounts the chat into a host element you style as a sidebar. |
 | `onViewChange` | `@carbon/ai-chat` / component prop | Reports the resting open/closed view state to update the host class. |
 | `onViewPreChange` | `@carbon/ai-chat` / component prop | Delays the view change so the slide-out animation can finish first. |
 | `BusEventViewChange` | `@carbon/ai-chat` / event payload | Carries `newViewState.mainWindow` for the resting-state handler. |

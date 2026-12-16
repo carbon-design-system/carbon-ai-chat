@@ -18,7 +18,7 @@
  * state or event bus subscription is needed.
  *
  * APIs exercised:
- *   - `<cds-aichat-custom-element>` + `.onBeforeRender` property
+ *   - `<cds-aichat>` + `.onBeforeRender` property
  *   - `PublicConfig.input.tiptap.extensions` (the history keyboard extension)
  *   - `PublicConfig.layout.showFrame` / `openChatByDefault`
  *   - `instance.input.updateContent` + `textToDoc` / `getRawText`
@@ -26,7 +26,7 @@
  * Start reading at: the module-scope constants, then the `Demo` class.
  */
 
-import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
+import '@carbon/ai-chat/es/web-components/cds-aichat/index.js';
 import '@carbon/styles/css/styles.css';
 import { type ChatInstance, type PublicConfig } from '@carbon/ai-chat';
 import { css, html, LitElement } from 'lit';
@@ -74,13 +74,13 @@ export class Demo extends LitElement {
 
   render() {
     return html`
-      <cds-aichat-custom-element
+      <cds-aichat
         class="chat-custom-element"
         .messaging=${config.messaging}
         .input=${config.input}
         .layout=${config.layout}
         .openChatByDefault=${config.openChatByDefault}
-        .onBeforeRender=${this.onBeforeRender}></cds-aichat-custom-element>
+        .onBeforeRender=${this.onBeforeRender}></cds-aichat>
     `;
   }
 }

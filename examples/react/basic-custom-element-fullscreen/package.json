@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.26.0",
   "type": "module",
-  "description": "Fullscreen ChatCustomElement React example — the canonical baseline for non-float examples.",
+  "description": "Fullscreen Chat React example — the canonical baseline for non-float examples.",
   "scripts": {
     "start": "vite",
     "build": "vite build"

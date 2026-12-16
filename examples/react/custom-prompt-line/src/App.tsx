@@ -15,7 +15,7 @@
  */
 import {
   BusEventType,
-  ChatCustomElement,
+  Chat,
   type ChatInstance,
   type PublicConfig,
   WriteableElementName,
@@ -141,7 +141,7 @@ function App() {
         />
         Use custom prompt line
       </label>
-      <ChatCustomElement
+      <Chat
         className="chat-custom-element"
         {...config}
         onBeforeRender={onBeforeRender}

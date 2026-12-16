@@ -17,7 +17,7 @@ Mocks a chain-of-thought tool trace: the assistant ships a complete `chain_of_th
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat UI. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat UI. |
 | `PublicConfig` | `@carbon/ai-chat` type | Config shape. |
 | `customSendMessage` | `messaging` prop | Runs the chain-of-thought scenario. |
 | `ChainOfThoughtStep` / `ChainOfThoughtStepStatus` | `@carbon/ai-chat` types | Tool-trace payloads + status badge values. |

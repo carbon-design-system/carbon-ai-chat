@@ -16,7 +16,7 @@
  * file renders a copy button (`./CustomFooterExample.tsx`) into it.
  *
  * APIs exercised:
- *   - `ChatCustomElement` from `@carbon/ai-chat`
+ *   - `Chat` from `@carbon/ai-chat`
  *   - `RenderCustomMessageFooter` (the `renderCustomMessageFooter` render prop)
  *   - `PublicConfig.layout.showFrame`, `PublicConfig.openChatByDefault`
  *   - `PublicConfig.messaging.customSendMessage`
@@ -24,11 +24,7 @@
  * Start reading at: the `config` constant, then `renderCustomMessageFooter`, then `App()`.
  */
 
-import {
-  ChatCustomElement,
-  PublicConfig,
-  RenderCustomMessageFooter,
-} from '@carbon/ai-chat';
+import { Chat, PublicConfig, RenderCustomMessageFooter } from '@carbon/ai-chat';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -68,7 +64,7 @@ const renderCustomMessageFooter: RenderCustomMessageFooter = (
 
 function App() {
   return (
-    <ChatCustomElement
+    <Chat
       className="chat-custom-element"
       renderCustomMessageFooter={renderCustomMessageFooter}
       {...config}

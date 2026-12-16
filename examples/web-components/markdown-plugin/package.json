@@ -3,7 +3,7 @@
   "version": "1.26.0",
   "private": true,
   "type": "module",
-  "description": "Extends the chat's markdown rendering with a markdown-it plugin (KaTeX) via the cds-aichat-custom-element .markdown property.",
+  "description": "Extends the chat's markdown rendering with a markdown-it plugin (KaTeX) via the cds-aichat .markdown property.",
   "scripts": {
     "start": "vite",
     "build": "vite build"

@@ -17,7 +17,7 @@
  * action.
  *
  * APIs exercised:
- *   - `ChatCustomElement`
+ *   - `Chat`
  *   - `BusEventType.WORKSPACE_PRE_OPEN` / `WORKSPACE_OPEN` / `WORKSPACE_CLOSE`
  *   - `instance.customPanels.getPanel(PanelType.WORKSPACE)`
  *   - `renderUserDefinedResponse` for the maximize affordance
@@ -32,7 +32,7 @@ import {
   BusEventWorkspacePreOpen,
   BusEventWorkspaceOpen,
   BusEventWorkspaceClose,
-  ChatCustomElement,
+  Chat,
   ChatInstance,
   PublicConfig,
   RenderUserDefinedState,
@@ -241,7 +241,7 @@ function App() {
   }, [instance, workspaceData, stateText]);
 
   return (
-    <ChatCustomElement
+    <Chat
       className="chat-custom-element"
       {...config}
       // Set the instance into state for usage.

@@ -14,7 +14,7 @@
  * as the user types and renders in a dropdown above the input.
  *
  * APIs exercised:
- *   - `<cds-aichat-custom-element>`
+ *   - `<cds-aichat>`
  *   - `PublicConfig.layout.showFrame`
  *   - `PublicConfig.openChatByDefault`
  *   - `PublicConfig.input.autocomplete`
@@ -23,7 +23,7 @@
  * Start reading at: the `config` constant and the `Demo` element below.
  */
 
-import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
+import '@carbon/ai-chat/es/web-components/cds-aichat/index.js';
 
 import { type PublicConfig } from '@carbon/ai-chat';
 import { css, html, LitElement } from 'lit';
@@ -70,12 +70,12 @@ export class Demo extends LitElement {
 
   render() {
     return html`
-      <cds-aichat-custom-element
+      <cds-aichat
         class="chat-custom-element"
         .messaging=${config.messaging}
         .input=${config.input}
         .layout=${config.layout}
-        .openChatByDefault=${config.openChatByDefault}></cds-aichat-custom-element>
+        .openChatByDefault=${config.openChatByDefault}></cds-aichat>
     `;
   }
 }

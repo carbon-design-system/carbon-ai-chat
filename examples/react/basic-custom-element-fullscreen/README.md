@@ -1,10 +1,10 @@
 # Basic / Custom element fullscreen
 
-Fullscreen `ChatCustomElement` integration that hosts the chat inside your own element with the frame disabled. This is the canonical baseline for non-float examples — other fullscreen examples derive from this shape.
+Fullscreen `Chat` integration that hosts the chat inside your own element with the frame disabled. This is the canonical baseline for non-float examples — other fullscreen examples derive from this shape.
 
 ## What this example shows
 
-- Mounting `ChatCustomElement` instead of `ChatContainer` to control the host element's layout.
+- Mounting `Chat` instead of `ChatContainer` to control the host element's layout.
 - Disabling the chat frame via `layout.showFrame: false` so the host CSS drives the size.
 - Opening the chat automatically with `openChatByDefault`.
 - Wiring a mock backend through `customSendMessage`.
@@ -19,8 +19,8 @@ Fullscreen `ChatCustomElement` integration that hosts the chat inside your own e
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat into a host element you style. |
-| `PublicConfig` | `@carbon/ai-chat` type | Types the config passed to `ChatCustomElement`. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat into a host element you style. |
+| `PublicConfig` | `@carbon/ai-chat` type | Types the config passed to `Chat`. |
 | `messaging.customSendMessage` | config prop | Mock backend. |
 | `layout.showFrame` | config prop | Disables the built-in frame. |
 | `openChatByDefault` | config prop | Opens the chat on mount. |

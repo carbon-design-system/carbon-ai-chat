@@ -17,7 +17,7 @@
  * most-recent card as active across a multi-card view.
  *
  * APIs exercised:
- *   - `ChatCustomElement` from `@carbon/ai-chat`
+ *   - `Chat` from `@carbon/ai-chat`
  *   - `messaging.customLoadHistory` (see `./customLoadHistory.ts`)
  *   - `instance.messaging.clearConversation` / `insertHistory`
  *   - `renderUserDefinedResponse` (see `./renderUserDefinedResponse.tsx`)
@@ -31,7 +31,7 @@ import {
   BusEvent,
   BusEventStateChange,
   BusEventType,
-  ChatCustomElement,
+  Chat,
   ChatInstance,
   PublicConfig,
 } from '@carbon/ai-chat';
@@ -91,7 +91,7 @@ function App() {
   );
 
   return (
-    <ChatCustomElement
+    <Chat
       className="chat-custom-element"
       {...config}
       onBeforeRender={onBeforeRender}

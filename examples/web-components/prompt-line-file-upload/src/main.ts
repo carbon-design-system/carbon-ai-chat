@@ -15,14 +15,14 @@
  * `ExternalFileReference` payloads on the next user message.
  *
  * APIs exercised:
- *   - `<cds-aichat-custom-element>`
+ *   - `<cds-aichat>`
  *   - `PublicConfig.upload.isOn`
  *   - `PublicConfig.upload.onFileUpload` (see `./mockOnFileUpload.ts`)
  *
  * Start reading at: the `config` constant and `./mockOnFileUpload.ts`.
  */
 
-import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
+import '@carbon/ai-chat/es/web-components/cds-aichat/index.js';
 
 import { type PublicConfig } from '@carbon/ai-chat';
 import { css, html, LitElement } from 'lit';
@@ -47,7 +47,7 @@ const config: PublicConfig = {
   },
   layout: {
     // Drop the chat's window chrome since this example renders the chat
-    // as the entire viewport via `cds-aichat-custom-element`.
+    // as the entire viewport via `cds-aichat`.
     showFrame: false,
   },
   // Open the chat immediately on load so the upload affordance is visible
@@ -66,12 +66,12 @@ export class Demo extends LitElement {
 
   render() {
     return html`
-      <cds-aichat-custom-element
+      <cds-aichat
         class="chat-custom-element"
         .messaging=${config.messaging}
         .upload=${config.upload}
         .layout=${config.layout}
-        .openChatByDefault=${config.openChatByDefault}></cds-aichat-custom-element>
+        .openChatByDefault=${config.openChatByDefault}></cds-aichat>
     `;
   }
 }

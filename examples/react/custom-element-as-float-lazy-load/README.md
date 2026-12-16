@@ -1,10 +1,10 @@
 # Custom element / As float (lazy load)
 
-Code-split `ChatCustomElement` rendered as a floating widget with a custom launcher, a `ChatShell` overlay covering both bundle-download and initialization phases, and session-based auto-mount.
+Code-split `Chat` rendered as a floating widget with a custom launcher, a `ChatShell` overlay covering both bundle-download and initialization phases, and session-based auto-mount.
 
 ## What this example shows
 
-- Code-splitting `ChatCustomElement` with `React.lazy` + dynamic `import("@carbon/ai-chat")`, deferred 3 s for demo purposes.
+- Code-splitting `Chat` with `React.lazy` + dynamic `import("@carbon/ai-chat")`, deferred 3 s for demo purposes.
 - Driving a float-phase state machine (`idle`, `opening`, `open`, `closing`, `closed`) via `onViewChange` and `onAnimationEnd`.
 - Reading the prior session with `readCarbonChatSession()` to auto-mount when the user had the chat open before.
 - Covering both loading phases with a `ChatShell` fixed overlay (Suspense fallback is `null`).
@@ -21,7 +21,7 @@ Code-split `ChatCustomElement` rendered as a floating widget with a custom launc
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component (lazy) | Dynamically imported; hosts the float chat. |
+| `Chat` | `@carbon/ai-chat` component (lazy) | Dynamically imported; hosts the float chat. |
 | `readCarbonChatSession` | `@carbon/ai-chat` function | Reads prior `viewState.mainWindow` to decide auto-mount. |
 | `PublicConfig` | `@carbon/ai-chat` type | Types the config. |
 | `ChatInstance` | `@carbon/ai-chat` type | Captured via `onAfterRender`. |
@@ -32,7 +32,7 @@ Code-split `ChatCustomElement` rendered as a floating widget with a custom launc
 | `AiLaunch` | `@carbon/icons-react` | Launcher icon. |
 | `@carbon/ai-chat/css/chat-float-layout.css` | stylesheet | Provides `cds-aichat-float--*` classes. |
 | `@carbon/ai-chat/css/chat-launcher-layout.css` | stylesheet | Provides `cds-aichat-launcher` classes. |
-| `React.lazy` / `Suspense` | React | Code-splits `ChatCustomElement`. |
+| `React.lazy` / `Suspense` | React | Code-splits `Chat`. |
 | `messaging.customSendMessage` | config prop | Mock backend. |
 | `launcher.isOn` | config prop | Disabled so the custom button drives opening. |
 | `className` | component prop | Applies float phase classes. |

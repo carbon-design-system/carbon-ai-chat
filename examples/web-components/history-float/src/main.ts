@@ -25,7 +25,7 @@
  * Start reading at: `_loadChat` and `renderWriteableElementSlots()`.
  */
 
-import '@carbon/ai-chat/dist/es/web-components/cds-aichat-container/index.js';
+import '@carbon/ai-chat/es/web-components/cds-aichat-container/index.js';
 import './history-writeable-element-example';
 
 import { type ChatInstance, type PublicConfig } from '@carbon/ai-chat';

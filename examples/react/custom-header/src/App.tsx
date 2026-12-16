@@ -16,7 +16,7 @@
  * is replaced on first paint — no flash.
  *
  * APIs exercised:
- *   - `ChatCustomElement` from `@carbon/ai-chat`
+ *   - `Chat` from `@carbon/ai-chat`
  *   - `WriteableElementName.CUSTOM_HEADER`
  *   - `renderWriteableElements` prop
  *   - `PublicConfig.header.isOn` (set to `false` to hide the area entirely)
@@ -26,11 +26,7 @@
  * Start reading at: the `renderWriteableElements` map, then `App()`.
  */
 
-import {
-  ChatCustomElement,
-  PublicConfig,
-  WriteableElementName,
-} from '@carbon/ai-chat';
+import { Chat, PublicConfig, WriteableElementName } from '@carbon/ai-chat';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -64,7 +60,7 @@ function App() {
   };
 
   return (
-    <ChatCustomElement
+    <Chat
       className="chat-custom-element"
       {...config}
       renderWriteableElements={renderWriteableElements}

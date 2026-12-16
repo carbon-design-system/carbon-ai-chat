@@ -19,7 +19,7 @@ Mocks a controlled reasoning-step flow delivered through `upsertMessage`: the pa
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Mounts the chat UI. |
+| `<cds-aichat>` | custom element | Mounts the chat UI. |
 | `messaging.customSendMessage` | property | Runs the controlled reasoning scenario. |
 | `onBeforeRender` | property | Captures the `ChatInstance`. |
 | `ReasoningStep` / `ReasoningStepOpenState` | types | Reasoning payloads + controlled open-state values. |

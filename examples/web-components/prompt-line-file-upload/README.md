@@ -1,6 +1,6 @@
 # Prompt line / File upload
 
-Enables file attachments on `<cds-aichat-custom-element>` with a mock `onFileUpload` handler that simulates a server round-trip and echoes the file metadata back in the assistant response.
+Enables file attachments on `<cds-aichat>` with a mock `onFileUpload` handler that simulates a server round-trip and echoes the file metadata back in the assistant response.
 
 ## What this example shows
 
@@ -22,7 +22,7 @@ Enables file attachments on `<cds-aichat-custom-element>` with a mock `onFileUpl
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Mounts the chat UI. |
+| `<cds-aichat>` | custom element | Mounts the chat UI. |
 | `messaging.customSendMessage` | property | Mock backend that echoes uploaded-file metadata. |
 | `upload.isOn` | property | Enables the attachment button. |
 | `upload.onFileUpload` | property | Mock upload handler returning `StructuredData` with an `ExternalFileReference`. |

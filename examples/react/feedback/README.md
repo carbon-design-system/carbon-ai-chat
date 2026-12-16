@@ -4,7 +4,7 @@ React example that subscribes to `BusEventType.FEEDBACK` and forwards `FeedbackI
 
 ## What this example shows
 
-- Mounting `ChatCustomElement`.
+- Mounting `Chat`.
 - Subscribing to `BusEventType.FEEDBACK` from inside `onBeforeRender`.
 - Detecting `FeedbackInteractionType.SUBMITTED` and surfacing the payload to the host (a `window.alert` stand-in for a telemetry call).
 - Configuring `message_item_options.feedback` on a server response so the chat renders the thumbs-up/thumbs-down widget.
@@ -18,7 +18,7 @@ React example that subscribes to `BusEventType.FEEDBACK` and forwards `FeedbackI
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat as a fullscreen surface. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat as a fullscreen surface. |
 | `PublicConfig.layout.showFrame` | config prop | Disables the default frame so the host element fills its container. |
 | `PublicConfig.openChatByDefault` | config prop | Opens the chat on first paint. |
 | `messaging.customSendMessage` | config prop | Mock backend that emits a response with `message_item_options`. |

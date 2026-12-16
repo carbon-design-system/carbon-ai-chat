@@ -1,6 +1,6 @@
 # Prompt line / Mentions & commands
 
-`<cds-aichat-custom-element>` configured with `input.mention` for `@`-picking team members anywhere in the message and `input.command` for `/`-commands constrained to the start of the line.
+`<cds-aichat>` configured with `input.mention` for `@`-picking team members anywhere in the message and `input.command` for `/`-commands constrained to the start of the line.
 
 ## What this example shows
 
@@ -21,7 +21,7 @@
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Mounts the chat UI at the fullscreen baseline. |
+| `<cds-aichat>` | custom element | Mounts the chat UI at the fullscreen baseline. |
 | `PublicConfig` | type | Types the config bound to the element's properties. |
 | `ChatInstance` | type | Captured in `onBeforeRender` so `onSelect` can update structured data. |
 | `SuggestionItem` | type | Shape of each entry returned from `items`. |

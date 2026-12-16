@@ -5,7 +5,7 @@ Deltas for web-component examples. See [../AGENTS.md](../AGENTS.md) for shared w
 ## Canonical scaffolds
 
 - **`<cds-aichat-container>` (built-in float layout)** — copy [`./basic-float/`](./basic-float/).
-- **`<cds-aichat-custom-element>` (host the chat in your own DOM node)** — copy [`./basic-custom-element-fullscreen/`](./basic-custom-element-fullscreen/). This is the canonical baseline for non-float examples.
+- **`<cds-aichat>` (host the chat in your own DOM node)** — copy [`./basic-custom-element-fullscreen/`](./basic-custom-element-fullscreen/). This is the canonical baseline for non-float examples.
 
 Workspace naming: `@carbon/ai-chat-examples-web-components-<slug>`.
 

@@ -17,7 +17,7 @@
  * contract modifiers compose on top of the shipped base class.
  *
  * APIs exercised:
- *   - `<cds-aichat-custom-element>` styled with the shipped sidebar-layout CSS
+ *   - `<cds-aichat>` styled with the shipped sidebar-layout CSS
  *     (`@carbon/ai-chat/css/chat-sidebar-layout.css`)
  *   - `BusEventType.WORKSPACE_*` (open / pre-open / close)
  *   - `BusEventType.VIEW_CHANGE`
@@ -27,7 +27,7 @@
  * Start reading at: `onBeforeRender` and the view-change handlers.
  */
 
-import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
+import '@carbon/ai-chat/es/web-components/cds-aichat/index.js';
 import '@carbon/ai-chat/css/chat-sidebar-layout.css';
 
 import {
@@ -384,7 +384,7 @@ export class Demo extends LitElement {
       <div
         class=${this.getSidebarClassName()}
         @transitionend=${this.handleTransitionEnd}>
-        <cds-aichat-custom-element
+        <cds-aichat
           .onBeforeRender=${this.onBeforeRender}
           .messaging=${config.messaging}
           .layout=${config.layout}
@@ -394,7 +394,7 @@ export class Demo extends LitElement {
           <div slot="workspacePanelElement">
             ${this.renderWorkspaceElement()}
           </div>
-        </cds-aichat-custom-element>
+        </cds-aichat>
       </div>
     `;
   }

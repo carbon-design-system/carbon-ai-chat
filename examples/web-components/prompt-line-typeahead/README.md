@@ -1,6 +1,6 @@
 # Prompt line / Typeahead
 
-`<cds-aichat-custom-element>` configured with `input.autocomplete` so a curated list filters as the user types and renders the matches in a dropdown above the input.
+`<cds-aichat>` configured with `input.autocomplete` so a curated list filters as the user types and renders the matches in a dropdown above the input.
 
 ## What this example shows
 
@@ -18,7 +18,7 @@
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Mounts the chat UI at the fullscreen baseline. |
+| `<cds-aichat>` | custom element | Mounts the chat UI at the fullscreen baseline. |
 | `PublicConfig` | type | Types the config bound to the element's properties. |
 | `SuggestionItem` | type | Shape of each entry returned from `items`. |
 | `.input` (`input.autocomplete`) | property | Registers the typeahead behavior on the input. |

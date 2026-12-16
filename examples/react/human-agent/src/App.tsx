@@ -16,7 +16,7 @@
  * render.
  *
  * APIs exercised:
- *   - `ChatCustomElement`
+ *   - `Chat`
  *   - `PublicConfig.serviceDeskFactory`
  *   - `ServiceDesk` (see `./mockServiceDesk.ts`)
  *
@@ -24,7 +24,7 @@
  */
 
 import {
-  ChatCustomElement,
+  Chat,
   PublicConfig,
   ServiceDesk,
   ServiceDeskFactoryParameters,
@@ -63,7 +63,7 @@ function Chat() {
     [serviceDeskFactory]
   );
 
-  return <ChatCustomElement className="chat-custom-element" {...config} />;
+  return <Chat className="chat-custom-element" {...config} />;
 }
 
 const root = createRoot(document.querySelector('#root') as Element);

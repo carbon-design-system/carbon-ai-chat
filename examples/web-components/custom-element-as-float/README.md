@@ -1,6 +1,6 @@
 # Custom element / As float
 
-Replicates the built-in float view by combining `<cds-aichat-custom-element>` with the shipped float/launcher CSS classes and a `<cds-aichat-button>` custom launcher.
+Replicates the built-in float view by combining `<cds-aichat>` with the shipped float/launcher CSS classes and a `<cds-aichat-button>` custom launcher.
 
 ## What this example shows
 
@@ -13,14 +13,14 @@ Replicates the built-in float view by combining `<cds-aichat-custom-element>` wi
 
 ## When to use this pattern
 
-- You want the built-in floating widget look but need to host it via `<cds-aichat-custom-element>` (for example, to control mount order, lazy loading, or surrounding layout).
+- You want the built-in floating widget look but need to host it via `<cds-aichat>` (for example, to control mount order, lazy loading, or surrounding layout).
 - You want to ship a fully custom launcher while reusing Carbon float-layout animations.
 
 ## APIs and props demonstrated
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Hosts the chat; animated through float-layout CSS classes. |
+| `<cds-aichat>` | custom element | Hosts the chat; animated through float-layout CSS classes. |
 | `<cds-aichat-button>` | custom element | Custom launcher button. |
 | `@carbon/ai-chat/css/chat-float-layout.css` | stylesheet | Supplies `cds-aichat-float--{open,opening,close,closing}` classes. |
 | `@carbon/ai-chat/css/chat-launcher-layout.css` | stylesheet | Supplies `cds-aichat-launcher` / `--hidden` classes. |

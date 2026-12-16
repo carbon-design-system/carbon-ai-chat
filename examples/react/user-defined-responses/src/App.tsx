@@ -16,7 +16,7 @@
  * latest message in the conversation.
  *
  * APIs exercised:
- *   - `ChatCustomElement` from `@carbon/ai-chat`
+ *   - `Chat` from `@carbon/ai-chat`
  *   - `renderUserDefinedResponse` (see `./renderUserDefinedResponse.tsx`)
  *   - `BusEventType.STATE_CHANGE` for `activeResponseId`
  *   - `MessageResponseTypes.USER_DEFINED` (see `./customSendMessage.ts`)
@@ -28,7 +28,7 @@ import {
   BusEvent,
   BusEventStateChange,
   BusEventType,
-  ChatCustomElement,
+  Chat,
   ChatInstance,
   PublicConfig,
 } from '@carbon/ai-chat';
@@ -78,7 +78,7 @@ function App() {
   );
 
   return (
-    <ChatCustomElement
+    <Chat
       className="chat-custom-element"
       {...config}
       onBeforeRender={onBeforeRender}

@@ -16,13 +16,13 @@
  * `upsertMessage` instead of the chunk-based streaming API.
  *
  * APIs exercised:
- *   - `<cds-aichat-custom-element>`
+ *   - `<cds-aichat>`
  *   - `instance.messaging.upsertMessage` (reasoning updates)
  *
  * Start reading at: `./scenarios.ts` for the two runners.
  */
 
-import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
+import '@carbon/ai-chat/es/web-components/cds-aichat/index.js';
 
 import { type ChatInstance, type PublicConfig } from '@carbon/ai-chat';
 import { css, html, LitElement } from 'lit';
@@ -62,12 +62,12 @@ export class Demo extends LitElement {
 
   render() {
     return html`
-      <cds-aichat-custom-element
+      <cds-aichat
         class="chat-custom-element"
         .onBeforeRender=${this.onBeforeRender}
         .messaging=${config.messaging}
         .layout=${config.layout}
-        .openChatByDefault=${config.openChatByDefault}></cds-aichat-custom-element>
+        .openChatByDefault=${config.openChatByDefault}></cds-aichat>
     `;
   }
 }

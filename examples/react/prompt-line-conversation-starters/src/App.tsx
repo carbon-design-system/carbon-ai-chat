@@ -22,7 +22,7 @@
  * on an empty editor.
  *
  * APIs exercised:
- *   - `ChatCustomElement`
+ *   - `Chat`
  *   - `PublicConfig.layout.showFrame`
  *   - `PublicConfig.openChatByDefault`
  *   - `PublicConfig.input.expanded`
@@ -35,7 +35,7 @@
  */
 
 import {
-  ChatCustomElement,
+  Chat,
   CustomListProps,
   PublicConfig,
   StartersConfig,
@@ -150,7 +150,7 @@ function App() {
 
   return (
     <div ref={containerRef}>
-      <ChatCustomElement className="chat-custom-element" {...config} />
+      <Chat className="chat-custom-element" {...config} />
     </div>
   );
 }

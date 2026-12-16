@@ -5,7 +5,7 @@ Workspace feature wrapped in a right-hand sliding sidebar — built on the shipp
 ## What this example shows
 
 - Importing `@carbon/ai-chat/css/chat-sidebar-layout.css` for the base sidebar classes (`cds-aichat-sidebar`, `--closing`, `--closed`), then layering local `--expanded` / `--expanding` / `--contracting` modifiers on top.
-- Hosting `cds-aichat-custom-element` inside a fixed right-side sidebar that slides in/out based on `VIEW_CHANGE` / `VIEW_PRE_CHANGE` events.
+- Hosting `cds-aichat` inside a fixed right-side sidebar that slides in/out based on `VIEW_CHANGE` / `VIEW_PRE_CHANGE` events.
 - Expanding the sidebar width when the workspace opens and contracting on close, coordinated with `WORKSPACE_PRE_OPEN` / `WORKSPACE_PRE_CLOSE` / `WORKSPACE_OPEN` / `WORKSPACE_CLOSE`.
 - Toggling chat visibility from an external header button via `instance.changeView(ViewType.MAIN_WINDOW)` and `instance.changeView({ mainWindow: false })`.
 - Rendering `<outstanding-orders-card>` slots with a maximize-to-workspace action via the `renderUserDefinedResponse` callback.
@@ -20,7 +20,7 @@ Workspace feature wrapped in a right-hand sliding sidebar — built on the shipp
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Chat host inside the sidebar. |
+| `<cds-aichat>` | custom element | Chat host inside the sidebar. |
 | `slot="workspacePanelElement"` | slot | Receives the rendered workspace view. |
 | `messaging.customSendMessage` | property | Mock backend. |
 | `layout.corners` | property | Sets `CornersType.SQUARE`. |

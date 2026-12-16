@@ -122,7 +122,7 @@ test('waits for the app before callbacks and preserves live host DOM props', asy
 });
 
 /**
- * `ChatCustomElement` mounts and exchanges a message on React 17, with no
+ * `Chat` mounts and exchanges a message on React 17, with no
  * page errors. The version check guards the example's own install: a hoisted
  * React from another workspace would make the rest of this file prove
  * nothing.
@@ -154,13 +154,11 @@ async function sendAndExpectEcho(page: Page, text: string) {
   ).toBeVisible({ timeout: 10000 });
 }
 
-test('ChatCustomElement renders and sends a message on React 17', async ({
-  page,
-}) => {
+test('Chat renders and sends a message on React 17', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
 
   await page.goto('/?wrapper=custom');
-  await sendAndExpectEcho(page, 'hello from ChatCustomElement');
+  await sendAndExpectEcho(page, 'hello from Chat');
   expect(errors).toEqual([]);
 });

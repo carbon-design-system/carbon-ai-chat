@@ -135,7 +135,7 @@ async function sendAndExpectEcho(page: Page, text: string) {
 
 for (const [label, path] of [
   ['ChatContainer', '/'],
-  ['ChatCustomElement', '/?wrapper=custom'],
+  ['Chat', '/?wrapper=custom'],
 ] as const) {
   test(`${label} renders and sends a message on React 18`, async ({ page }) => {
     const errors: string[] = [];

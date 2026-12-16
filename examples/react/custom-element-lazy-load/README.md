@@ -1,13 +1,13 @@
 # Custom element / Lazy load
 
-Code-split `ChatCustomElement` with a `ChatShell` overlay that covers both bundle download and chat initialization, producing a seamless full-screen loading experience.
+Code-split `Chat` with a `ChatShell` overlay that covers both bundle download and chat initialization, producing a seamless full-screen loading experience.
 
 ## What this example shows
 
-- Code-splitting `ChatCustomElement` with `React.lazy` + dynamic `import("@carbon/ai-chat")`, deferred 3 s for demo purposes.
+- Code-splitting `Chat` with `React.lazy` + dynamic `import("@carbon/ai-chat")`, deferred 3 s for demo purposes.
 - Using a fixed `ChatShell` overlay (from `@carbon/ai-chat-components`) during both loading phases:
   1. while the bundle downloads (`Suspense` fallback is `null` because the overlay handles it),
-  2. while `ChatCustomElement` initializes (until `onAfterRender` fires).
+  2. while `Chat` initializes (until `onAfterRender` fires).
 - Suppressing the built-in launcher and minimize button for a pure full-screen layout.
 - Wiring a mock backend through `customSendMessage`.
 
@@ -20,10 +20,10 @@ Code-split `ChatCustomElement` with a `ChatShell` overlay that covers both bundl
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component (lazy) | Dynamically imported; hosts the chat. |
+| `Chat` | `@carbon/ai-chat` component (lazy) | Dynamically imported; hosts the chat. |
 | `PublicConfig` | `@carbon/ai-chat` type | Types the config. |
 | `ChatShell` | `@carbon/ai-chat-components` React wrapper | Loading overlay covering both load phases. |
-| `React.lazy` / `Suspense` | React | Code-splits `ChatCustomElement`. |
+| `React.lazy` / `Suspense` | React | Code-splits `Chat`. |
 | `messaging.customSendMessage` | config prop | Mock backend. |
 | `layout.showFrame` | config prop | Disables the frame so the host fills the viewport. |
 | `openChatByDefault` | config prop | Opens the chat on mount. |

@@ -21,7 +21,7 @@
  * Start reading at: the `config` constant and the `Demo` element below.
  */
 
-import '@carbon/ai-chat/dist/es/web-components/cds-aichat-container/index.js';
+import '@carbon/ai-chat/es/web-components/cds-aichat-container/index.js';
 
 import { type PublicConfig } from '@carbon/ai-chat';
 import { html, LitElement } from 'lit';

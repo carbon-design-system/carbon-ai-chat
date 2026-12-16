@@ -15,18 +15,14 @@
  * React 18 compatibility, not a chat feature.
  *
  * APIs exercised:
- *   - `ChatContainer` and `ChatCustomElement` (kept minimal so the framework
+ *   - `ChatContainer` and `Chat` (kept minimal so the framework
  *     glue is the focus)
  *   - `createRoot` from `react-dom/client`
  *
  * Start reading at: the `createRoot` call at the bottom of this file.
  */
 
-import {
-  ChatContainer,
-  ChatCustomElement,
-  PublicConfig,
-} from '@carbon/ai-chat';
+import { ChatContainer, Chat, PublicConfig } from '@carbon/ai-chat';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -133,7 +129,7 @@ function App() {
   }
   if (showCustomElement) {
     return (
-      <ChatCustomElement
+      <Chat
         {...config}
         className="chat-custom-element"
         layout={{ showFrame: false }}

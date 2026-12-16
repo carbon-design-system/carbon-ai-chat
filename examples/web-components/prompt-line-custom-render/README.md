@@ -21,7 +21,7 @@ The chat sits in a docked sidebar while the page body holds a grid of clickable 
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Mounts the chat UI inside the docked sidebar container. |
+| `<cds-aichat>` | custom element | Mounts the chat UI inside the docked sidebar container. |
 | `<cds-clickable-tile>` / `<cds-tile>` | custom element | Carbon tiles — the page grid, and the tile injected into the input / bubble. |
 | `PublicConfig` | type | Types the config bound to the element's properties. |
 | `ChatInstance` | type | Captured in `.onBeforeRender` so the tile handler can drive the input. |

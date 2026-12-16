@@ -25,7 +25,7 @@
  * Start reading at: `onBeforeRender` and the `STATE_CHANGE` handler.
  */
 
-import '@carbon/ai-chat/dist/es/web-components/cds-aichat-container/index.js';
+import '@carbon/ai-chat/es/web-components/cds-aichat-container/index.js';
 
 import {
   BusEventType,

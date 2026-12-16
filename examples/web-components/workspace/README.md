@@ -4,7 +4,7 @@ Demonstrates the workspace panel feature: chat messages can open rich side-by-si
 
 ## What this example shows
 
-- Mounting `cds-aichat-custom-element` full-screen with `showFrame: false` and a chat-messages max-width.
+- Mounting `cds-aichat` full-screen with `showFrame: false` and a chat-messages max-width.
 - Subscribing to `WORKSPACE_PRE_OPEN`, `WORKSPACE_OPEN`, and `WORKSPACE_CLOSE` bus events to track the active workspace.
 - Rendering one of four Lit workspace views into the `workspacePanelElement` slot based on `additionalData.type`.
 - Using `renderUserDefinedResponse` to inject an `<outstanding-orders-card>` whose "maximize" action opens the workspace via `instance.customPanels.getPanel(PanelType.WORKSPACE).open(...)`.
@@ -18,7 +18,7 @@ Demonstrates the workspace panel feature: chat messages can open rich side-by-si
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Full-screen chat host. |
+| `<cds-aichat>` | custom element | Full-screen chat host. |
 | `slot="workspacePanelElement"` | slot | Receives the rendered workspace view. |
 | `messaging.customSendMessage` | property | Mock backend. |
 | `layout.showFrame` | property | Disables the frame chrome. |

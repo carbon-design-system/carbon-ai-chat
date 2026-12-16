@@ -5,7 +5,7 @@ Deltas for React examples. See [../AGENTS.md](../AGENTS.md) for shared workflow 
 ## Canonical scaffolds
 
 - **`ChatContainer` (built-in float layout)** — copy [`./basic-float/`](./basic-float/).
-- **`ChatCustomElement` (host the chat in your own DOM node)** — copy [`./basic-custom-element-fullscreen/`](./basic-custom-element-fullscreen/). This is the canonical baseline for non-float examples.
+- **`Chat` (host the chat in your own DOM node)** — copy [`./basic-custom-element-fullscreen/`](./basic-custom-element-fullscreen/). This is the canonical baseline for non-float examples.
 
 Workspace naming: `@carbon/ai-chat-examples-react-<slug>`.
 

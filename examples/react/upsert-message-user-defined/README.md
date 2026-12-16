@@ -20,7 +20,7 @@ Updates one `user_defined` steps card with `ChatInstance.messaging.upsertMessage
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat in your page. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat in your page. |
 | `PublicConfig` | `@carbon/ai-chat` type | Types the chat config. |
 | `messaging.customSendMessage` | config prop | Starts the task when the user sends the trigger text. |
 | `messaging.upsertMessage` | `ChatInstance` method | Adds the card and updates its steps. |

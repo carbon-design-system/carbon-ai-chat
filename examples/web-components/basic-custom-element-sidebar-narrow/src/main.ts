@@ -11,7 +11,7 @@
  * Example: Carbon AI Chat — Custom element (Sidebar narrow)
  *
  * Demonstrates: rendering Carbon AI Chat as a narrow docked side panel. The
- * panel mounts `<cds-aichat-custom-element>` with the library's shipped
+ * panel mounts `<cds-aichat>` with the library's shipped
  * `cds-aichat-sidebar` layout classes and overrides the
  * `--cds-aichat-sidebar-width` custom property to 320px — below the 360px
  * default — so the chat falls back to its compact responsive layout. This
@@ -21,7 +21,7 @@
  * the chat only unmounts once the CSS transition has finished.
  *
  * APIs exercised:
- *   - `<cds-aichat-custom-element>` styled with the shipped sidebar-layout CSS
+ *   - `<cds-aichat>` styled with the shipped sidebar-layout CSS
  *     (`@carbon/ai-chat/css/chat-sidebar-layout.css`)
  *   - The `--cds-aichat-sidebar-width` custom property, overridden to 320px
  *   - `BusEventType.VIEW_CHANGE` / `BusEventType.VIEW_PRE_CHANGE`
@@ -35,7 +35,7 @@
  * and the view-change handlers.
  */
 
-import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
+import '@carbon/ai-chat/es/web-components/cds-aichat/index.js';
 import '@carbon/ai-chat/css/chat-sidebar-layout.css';
 import './styles.css';
 
@@ -195,12 +195,12 @@ export class Demo extends LitElement {
         }
       </header>
       <div class=${this.getSidebarClassName()}>
-        <cds-aichat-custom-element
+        <cds-aichat
           .onBeforeRender=${this.onBeforeRender}
           .messaging=${config.messaging}
           .layout=${config.layout}
           .openChatByDefault=${config.openChatByDefault}
-          class="chat-custom-element"></cds-aichat-custom-element>
+          class="chat-custom-element"></cds-aichat>
       </div>
     `;
   }

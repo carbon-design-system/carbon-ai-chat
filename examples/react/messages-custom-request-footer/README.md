@@ -8,7 +8,7 @@ Render your own content beneath a user message — here a copy button — with t
 - Reading `message.input.text` to copy what the user submitted, so they can reuse or edit an earlier request.
 - A mock backend that sends nothing special. Outbound footers need no field on the wire, so `customSendMessage` here only replies with text.
 - Leaving `renderCustomMessageFooter` unset, so assistant replies get no footer and the two callbacks stay independent.
-- Hosting the chat full screen with `ChatCustomElement`, `layout.showFrame: false`, and `openChatByDefault`.
+- Hosting the chat full screen with `Chat`, `layout.showFrame: false`, and `openChatByDefault`.
 
 ## When to use this pattern
 
@@ -20,7 +20,7 @@ Render your own content beneath a user message — here a copy button — with t
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat into a host element you style. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat into a host element you style. |
 | `renderCustomRequestFooter` | `@carbon/ai-chat` component prop | Renders the footer under each user message. |
 | `RenderCustomRequestFooter` | `@carbon/ai-chat` type | Types the footer render prop. |
 | `MessageRequest` | `@carbon/ai-chat` type | Carries `input.text`, the message as the user submitted it. |

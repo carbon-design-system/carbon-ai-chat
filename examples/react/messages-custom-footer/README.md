@@ -7,7 +7,7 @@ Render your own content beneath an assistant message — here a copy button — 
 - Attaching a `custom_footer_slot` to an assistant message from `customSendMessage`, with `additional_data` that drives the footer.
 - Rendering a footer with `renderCustomMessageFooter`, which returns a React component for the slot.
 - Reading `additional_data` in the footer to decide whether to show the action (here, an `allow_copy` flag that enables the copy button).
-- Hosting the chat full screen with `ChatCustomElement`, `layout.showFrame: false`, and `openChatByDefault`.
+- Hosting the chat full screen with `Chat`, `layout.showFrame: false`, and `openChatByDefault`.
 
 ## When to use this pattern
 
@@ -19,7 +19,7 @@ Render your own content beneath an assistant message — here a copy button — 
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat into a host element you style. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat into a host element you style. |
 | `renderCustomMessageFooter` | `@carbon/ai-chat` component prop | Renders the footer for each `custom_footer_slot`. |
 | `RenderCustomMessageFooter` | `@carbon/ai-chat` type | Types the footer render prop. |
 | `messaging.customSendMessage` | `@carbon/ai-chat` config prop | Mock backend that attaches the footer slot. |

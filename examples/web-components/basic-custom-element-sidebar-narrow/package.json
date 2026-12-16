@@ -3,7 +3,7 @@
   "version": "1.26.0",
   "private": true,
   "type": "module",
-  "description": "Narrow docked-sidebar cds-aichat-custom-element Lit example — a 320px side panel that exercises the chat's sub-360px compact responsive layout.",
+  "description": "Narrow docked-sidebar cds-aichat Lit example — a 320px side panel that exercises the chat's sub-360px compact responsive layout.",
   "scripts": {
     "start": "vite",
     "build": "vite build"

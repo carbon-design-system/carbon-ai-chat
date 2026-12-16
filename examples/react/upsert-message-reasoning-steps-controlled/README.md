@@ -19,7 +19,7 @@ Mocks a controlled reasoning-step flow delivered through `upsertMessage`: the pa
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat UI. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat UI. |
 | `PublicConfig` | `@carbon/ai-chat` type | Config shape. |
 | `customSendMessage` | `messaging` prop | Runs the controlled reasoning scenario. |
 | `ReasoningStep` / `ReasoningStepOpenState` | `@carbon/ai-chat` types | Reasoning payloads + controlled open-state values. |

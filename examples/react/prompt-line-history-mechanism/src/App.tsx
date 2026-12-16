@@ -18,7 +18,7 @@
  * or event bus subscription is needed.
  *
  * APIs exercised:
- *   - `ChatCustomElement` + `onBeforeRender`
+ *   - `Chat` + `onBeforeRender`
  *   - `PublicConfig.input.tiptap.extensions` (the history keyboard extension)
  *   - `PublicConfig.layout.showFrame` / `openChatByDefault`
  *   - `instance.input.updateContent` + `textToDoc` / `getRawText`
@@ -27,7 +27,7 @@
  */
 
 import '@carbon/styles/css/styles.css';
-import { ChatCustomElement, ChatInstance, PublicConfig } from '@carbon/ai-chat';
+import { Chat, ChatInstance, PublicConfig } from '@carbon/ai-chat';
 import React, { useCallback, useMemo } from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -71,7 +71,7 @@ function App() {
   );
 
   return (
-    <ChatCustomElement
+    <Chat
       className="chat-custom-element"
       {...config}
       onBeforeRender={onBeforeRender}

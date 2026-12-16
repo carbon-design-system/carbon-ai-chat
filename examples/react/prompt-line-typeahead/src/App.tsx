@@ -14,7 +14,7 @@
  * as the user types and renders in a dropdown above the input.
  *
  * APIs exercised:
- *   - `ChatCustomElement`
+ *   - `Chat`
  *   - `PublicConfig.layout.showFrame`
  *   - `PublicConfig.openChatByDefault`
  *   - `PublicConfig.input.autocomplete`
@@ -23,7 +23,7 @@
  * Start reading at: `App()` and the `useMemo`'d `config`.
  */
 
-import { ChatCustomElement, PublicConfig } from '@carbon/ai-chat';
+import { Chat, PublicConfig } from '@carbon/ai-chat';
 import React, { useMemo } from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -57,7 +57,7 @@ function App() {
     []
   );
 
-  return <ChatCustomElement className="chat-custom-element" {...config} />;
+  return <Chat className="chat-custom-element" {...config} />;
 }
 
 const root = createRoot(document.querySelector('#root') as Element);

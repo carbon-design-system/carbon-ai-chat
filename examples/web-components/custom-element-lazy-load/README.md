@@ -1,10 +1,10 @@
 # Custom element / Lazy load
 
-Dynamically imports the `cds-aichat-custom-element` bundle and uses `<cds-aichat-shell>` as a crossfade fallback until the chat is ready.
+Dynamically imports the `cds-aichat` bundle and uses `<cds-aichat-shell>` as a crossfade fallback until the chat is ready.
 
 ## What this example shows
 
-- Lazy-loading the `cds-aichat-custom-element` bundle via `await import(...)` on `connectedCallback`.
+- Lazy-loading the `cds-aichat` bundle via `await import(...)` on `connectedCallback`.
 - Rendering `<cds-aichat-shell>` as a visual placeholder while the bundle loads and until `onAfterRender` fires.
 - Mounting the chat fullscreen with `layout.showFrame: false`, `openChatByDefault: true`, `launcher.isOn: false`, and `header.hideMinimizeButton: true`.
 - Disabling Shadow DOM on the outer Lit element so global CSS classes on the host apply.
@@ -18,7 +18,7 @@ Dynamically imports the `cds-aichat-custom-element` bundle and uses `<cds-aichat
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Lazy-loaded chat host. |
+| `<cds-aichat>` | custom element | Lazy-loaded chat host. |
 | `<cds-aichat-shell>` | custom element | Skeleton placeholder shown while the bundle loads. |
 | `messaging.customSendMessage` | property | Mock backend. |
 | `layout.showFrame` | property | Disables the built-in frame. |

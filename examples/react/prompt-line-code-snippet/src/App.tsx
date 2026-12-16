@@ -19,7 +19,7 @@
  * `renderUserDefinedInputNode`.
  *
  * APIs exercised:
- *   - `ChatCustomElement` + `renderUserDefinedInputNode` prop
+ *   - `Chat` + `renderUserDefinedInputNode` prop
  *   - `PublicConfig.input.tiptap.extensions` (the custom `codeSnippetBlock` node)
  *   - `PublicConfig.layout.showFrame` / `openChatByDefault`
  *
@@ -27,7 +27,7 @@
  */
 
 import '@carbon/styles/css/styles.css';
-import { ChatCustomElement, PublicConfig } from '@carbon/ai-chat';
+import { Chat, PublicConfig } from '@carbon/ai-chat';
 import React, { useMemo } from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -56,7 +56,7 @@ function App() {
   );
 
   return (
-    <ChatCustomElement
+    <Chat
       className="chat-custom-element"
       {...config}
       renderUserDefinedInputNode={renderCodeSnippet}

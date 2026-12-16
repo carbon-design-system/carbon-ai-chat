@@ -20,7 +20,7 @@ Updates one `user_defined` steps card with `ChatInstance.messaging.upsertMessage
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Mounts the chat in your page. |
+| `<cds-aichat>` | custom element | Mounts the chat in your page. |
 | `.messaging` / `.layout` / `.openChatByDefault` | properties | Sets the chat config. |
 | `.onBeforeRender` | property (callback) | Keeps the chat instance for the toast action. |
 | `.renderUserDefinedResponse` | property (callback) | Updates the same card element on each upsert. |

@@ -28,7 +28,7 @@
  */
 
 import {
-  ChatCustomElement,
+  Chat,
   type ChatContainerPropsMarkdown,
   type MarkdownRendererCodeBlockArgs,
   type MarkdownRendererImageArgs,
@@ -170,11 +170,7 @@ function App() {
   );
 
   return (
-    <ChatCustomElement
-      className="chat-custom-element"
-      {...config}
-      markdown={markdown}
-    />
+    <Chat className="chat-custom-element" {...config} markdown={markdown} />
   );
 }
 

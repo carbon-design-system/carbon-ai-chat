@@ -33,7 +33,7 @@
  * assignments below.
  */
 
-import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
+import '@carbon/ai-chat/es/web-components/cds-aichat/index.js';
 import '@carbon/ai-chat-components/es/components/card/index.js';
 import '@carbon/ai-chat-components/es/components/toolbar/index.js';
 import '@carbon/ai-chat-components/es/components/table/index.js';
@@ -162,7 +162,7 @@ const MARKDOWN_CONFIG: WCMarkdown = {
   },
 };
 
-const el = document.querySelector('cds-aichat-custom-element') as
+const el = document.querySelector('cds-aichat') as
   | (HTMLElement & {
       messaging?: { customSendMessage: typeof customSendMessage };
       layout?: { showFrame?: boolean };

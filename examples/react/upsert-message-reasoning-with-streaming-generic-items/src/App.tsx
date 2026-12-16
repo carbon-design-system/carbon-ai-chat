@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { ChatCustomElement, PublicConfig } from '@carbon/ai-chat';
+import { Chat, PublicConfig } from '@carbon/ai-chat';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -30,7 +30,7 @@ const config: PublicConfig = {
 
 function App() {
   return (
-    <ChatCustomElement
+    <Chat
       className="chat-custom-element"
       {...config}
       renderUserDefinedResponse={renderUserDefinedResponse}

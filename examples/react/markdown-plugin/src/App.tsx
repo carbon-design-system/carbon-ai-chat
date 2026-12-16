@@ -21,7 +21,7 @@
  */
 
 import {
-  ChatCustomElement,
+  Chat,
   type MarkdownItPlugin,
   type PublicConfig,
 } from '@carbon/ai-chat';
@@ -56,7 +56,7 @@ function App() {
   const plugins = useMemo<MarkdownItPlugin[]>(() => [markdownItKatex], []);
 
   return (
-    <ChatCustomElement
+    <Chat
       className="chat-custom-element"
       {...config}
       markdown={{ markdownItPlugins: plugins }}

@@ -34,7 +34,7 @@
 import {
   type BusEvent,
   BusEventType,
-  ChatCustomElement,
+  Chat,
   type ChatContainerPropsMarkdown,
   type ChatInstance,
   type MarkdownRendererTableArgs,
@@ -142,7 +142,7 @@ function App() {
   }, [workspaceData]);
 
   return (
-    <ChatCustomElement
+    <Chat
       className="chat-custom-element"
       {...config}
       onBeforeRender={onBeforeRender}

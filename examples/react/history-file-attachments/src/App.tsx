@@ -23,7 +23,7 @@
  * see the `prompt-line-file-upload` example for the upload flow itself.
  *
  * APIs exercised:
- *   - `ChatCustomElement` from `@carbon/ai-chat`
+ *   - `Chat` from `@carbon/ai-chat`
  *   - `PublicConfig.messaging.customLoadHistory` (see `./customLoadHistory.ts`)
  *   - `PublicConfig.messaging.customSendMessage` (see `./customSendMessage.ts`)
  *   - `PublicConfig.layout.showFrame`
@@ -33,7 +33,7 @@
  * then the `config` constant below.
  */
 
-import { ChatCustomElement, PublicConfig } from '@carbon/ai-chat';
+import { Chat, PublicConfig } from '@carbon/ai-chat';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -58,7 +58,7 @@ const config: PublicConfig = {
 };
 
 function App() {
-  return <ChatCustomElement className="chat-custom-element" {...config} />;
+  return <Chat className="chat-custom-element" {...config} />;
 }
 
 const root = createRoot(document.querySelector('#root') as Element);

@@ -12,7 +12,7 @@
  * Start at render for the slot, then send for the host-owned draft.
  * onAfterRender subscribes to public state; the host owns errors and uploads.
  */
-import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
+import '@carbon/ai-chat/es/web-components/cds-aichat/index.js';
 import '@carbon/ai-chat-components/es/components/aichat-prompt-line/index.js';
 import type {
   InputChangeEventDetail,
@@ -106,7 +106,7 @@ export class Demo extends LitElement {
             this.custom = (event.target as HTMLInputElement).checked;
           }} />Use custom prompt line</label
       >
-      <cds-aichat-custom-element
+      <cds-aichat
         class="chat-custom-element"
         .messaging=${{ customSendMessage }}
         .layout=${{ showFrame: false }}
@@ -149,7 +149,7 @@ export class Demo extends LitElement {
               </section>`
             : nothing
         }
-      </cds-aichat-custom-element>
+      </cds-aichat>
     `;
   }
 }

@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.26.0",
   "type": "module",
-  "description": "Narrow docked-sidebar ChatCustomElement React example — a 320px side panel that exercises the chat's sub-360px compact responsive layout.",
+  "description": "Narrow docked-sidebar Chat React example — a 320px side panel that exercises the chat's sub-360px compact responsive layout.",
   "scripts": {
     "start": "vite",
     "build": "vite build"

@@ -1,11 +1,11 @@
 # Basic / Custom element sidebar
 
-Docked-sidebar chat driven by `<cds-aichat-custom-element>` that hosts the chat as a 360px side panel using the shipped `cds-aichat-sidebar` layout classes, with a host header bar and an open/close toggle.
+Docked-sidebar chat driven by `<cds-aichat>` that hosts the chat as a 360px side panel using the shipped `cds-aichat-sidebar` layout classes, with a host header bar and an open/close toggle.
 
 ## What this example shows
 
 - Importing `@carbon/ai-chat/css/chat-sidebar-layout.css` to reuse the library's sidebar classes (`cds-aichat-sidebar`, `--closing`, `--closed`).
-- Mounting `<cds-aichat-custom-element>` inside a host element positioned as a fixed 360px sidebar by those classes.
+- Mounting `<cds-aichat>` inside a host element positioned as a fixed 360px sidebar by those classes.
 - Toggling the chat open and closed from a host header button via `ChatInstance.changeView`.
 - Driving the slide-in and slide-out animation with the `VIEW_CHANGE` and `VIEW_PRE_CHANGE` bus events so the chat only unmounts after the CSS transition completes.
 - Using `layout.corners: CornersType.SQUARE` so the chat sits flush inside the sidebar chrome.
@@ -21,7 +21,7 @@ Docked-sidebar chat driven by `<cds-aichat-custom-element>` that hosts the chat 
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Hosts the chat UI inside a host element styled as a sidebar. |
+| `<cds-aichat>` | custom element | Hosts the chat UI inside a host element styled as a sidebar. |
 | `onBeforeRender` | property | Captures the `ChatInstance` and subscribes to the view-change bus events. |
 | `BusEventType.VIEW_CHANGE` | bus event | Reports the resting open/closed view state to update the host class. |
 | `BusEventType.VIEW_PRE_CHANGE` | bus event | Delays the view change so the slide-out animation can finish first. |

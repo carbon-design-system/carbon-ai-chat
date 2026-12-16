@@ -18,7 +18,7 @@
  * in both surfaces.
  *
  * APIs exercised:
- *   - `<cds-aichat-custom-element>`
+ *   - `<cds-aichat>`
  *   - `PublicConfig.layout.showFrame`
  *   - `PublicConfig.openChatByDefault`
  *   - `PublicConfig.input.mention` + `PublicConfig.input.command`
@@ -31,7 +31,7 @@
  * `renderUserDefinedInputNode` below.
  */
 
-import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
+import '@carbon/ai-chat/es/web-components/cds-aichat/index.js';
 import '@carbon/web-components/es/components/tooltip/index.js';
 import '@carbon/web-components/es/components/tag/index.js';
 import {
@@ -230,14 +230,14 @@ export class Demo extends LitElement {
   render() {
     const cfg = this.config;
     return html`
-      <cds-aichat-custom-element
+      <cds-aichat
         class="chat-custom-element"
         .onBeforeRender=${this.onBeforeRender}
         .messaging=${cfg.messaging}
         .input=${cfg.input}
         .layout=${cfg.layout}
         .openChatByDefault=${cfg.openChatByDefault}
-        .renderUserDefinedInputNode=${renderUserDefinedInputNode}></cds-aichat-custom-element>
+        .renderUserDefinedInputNode=${renderUserDefinedInputNode}></cds-aichat>
     `;
   }
 }

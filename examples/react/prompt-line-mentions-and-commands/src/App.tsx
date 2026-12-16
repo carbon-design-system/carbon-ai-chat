@@ -18,7 +18,7 @@
  * field.
  *
  * APIs exercised:
- *   - `ChatCustomElement`
+ *   - `Chat`
  *   - `PublicConfig.layout.showFrame`
  *   - `PublicConfig.openChatByDefault`
  *   - `PublicConfig.input.mention` + `PublicConfig.input.command`
@@ -29,7 +29,7 @@
  */
 
 import {
-  ChatCustomElement,
+  Chat,
   ChatInstance,
   PublicConfig,
   SuggestionItem,
@@ -154,7 +154,7 @@ function App() {
   );
 
   return (
-    <ChatCustomElement
+    <Chat
       className="chat-custom-element"
       {...config}
       onBeforeRender={onBeforeRender}

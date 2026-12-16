@@ -11,12 +11,12 @@
  * Example: Carbon AI Chat — History (fullscreen)
  *
  * Demonstrates: the same history-panel pattern as `history-float`,
- * but on the fullscreen `ChatCustomElement` baseline. Adds a
+ * but on the fullscreen `Chat` baseline. Adds a
  * `STATE_CHANGE` subscription on `customPanels.history.isMobile` so the
  * custom history panel can adapt its layout responsively.
  *
  * APIs exercised:
- *   - `ChatCustomElement`
+ *   - `Chat`
  *   - `PublicConfig.history.isOn`
  *   - `PublicConfig.messaging.customLoadHistory`
  *   - `BusEventType.STATE_CHANGE` for `customPanels.history.isMobile`
@@ -29,7 +29,7 @@ import {
   BusEvent,
   BusEventStateChange,
   BusEventType,
-  ChatCustomElement,
+  Chat,
   ChatInstance,
   PublicConfig,
 } from '@carbon/ai-chat';
@@ -121,7 +121,7 @@ function App() {
   }, [historyWriteableElementExample]);
 
   return (
-    <ChatCustomElement
+    <Chat
       className="chat-custom-element"
       {...config}
       onBeforeRender={onBeforeRender}

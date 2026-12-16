@@ -11,12 +11,12 @@
  * Example: Carbon AI Chat — History (fullscreen) (Web components)
  *
  * Demonstrates: the same history-panel pattern as `history-float`,
- * but on the fullscreen `<cds-aichat-custom-element>` baseline. Adds a
+ * but on the fullscreen `<cds-aichat>` baseline. Adds a
  * `STATE_CHANGE` subscription on `customPanels.history.isMobile` so the
  * custom history panel can adapt its layout responsively.
  *
  * APIs exercised:
- *   - `<cds-aichat-custom-element>`
+ *   - `<cds-aichat>`
  *   - `PublicConfig.history.isOn`
  *   - `PublicConfig.messaging.customLoadHistory`
  *   - `BusEventType.STATE_CHANGE` for `customPanels.history.isMobile`
@@ -25,7 +25,7 @@
  * `onBeforeRender`, and `renderWriteableElementSlots()`.
  */
 
-import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
+import '@carbon/ai-chat/es/web-components/cds-aichat/index.js';
 import './history-writeable-element-example';
 
 import {
@@ -135,12 +135,12 @@ export class Demo extends LitElement {
 
   render() {
     return html`
-      <cds-aichat-custom-element
+      <cds-aichat
         class="fullScreen"
         .config=${config}
         .onBeforeRender=${this.onBeforeRender}
         @history-panel-load-chat=${this._loadChat}
-        >${this.renderWriteableElementSlots()}</cds-aichat-custom-element
+        >${this.renderWriteableElementSlots()}</cds-aichat
       >
     `;
   }
