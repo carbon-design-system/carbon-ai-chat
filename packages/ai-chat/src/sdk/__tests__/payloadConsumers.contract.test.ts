@@ -129,14 +129,22 @@ describe('SDK supported payload consumers', () => {
     });
   });
 
-  it('copies frozen binary input for event transport and lets a text pre-send normalize its own copy', async () => {
+  it('copies frozen binary input for event transport and lets pre-send normalize its own text copy', async () => {
     const transported: MessageRequest[] = [];
     await withSDK(
       async (sdk) => {
         const normalized: number[][] = [];
+        const sawEvent: boolean[] = [];
         const handler: ChatSDKHandlers = {
           type: BusEventType.PRE_SEND,
           handler: (event: BusEventPreSend) => {
+            const isEvent =
+              event.data.input.message_type === MessageInputType.EVENT;
+            sawEvent.push(isEvent);
+            // Event messages go through pre:send too; this host normalizes only text.
+            if (isEvent) {
+              return;
+            }
             const data = event.data.input.structured_data;
             const bytes = data.user_defined.bytes;
             if (!(bytes instanceof Uint8Array)) {
@@ -183,7 +191,7 @@ describe('SDK supported payload consumers', () => {
               structured_data: textData,
             },
           });
-          // The later text send positively controls the event's skipped pre-send.
+          expect(sawEvent).toEqual([true, false]);
           expect(normalized).toEqual([[3, 4]]);
           expect(transported).toHaveLength(2);
           expect(transported[1].input.structured_data).toEqual({

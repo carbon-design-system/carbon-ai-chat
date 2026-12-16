@@ -37,6 +37,10 @@ export interface ChatSDKInstanceMessaging {
    * {@link PublicConfigMessaging.customSendMessage}. Only what the user types in the chat's input
    * reaches the service desk.
    *
+   * An event message, with `input.message_type` set to {@link MessageInputType.EVENT}, fires the same
+   * events and settles the same way. In the prebuilt chat it never shows and starts no loading
+   * indicator. If it fails, the chat adds an error message in its place.
+   *
    * If a send starts loading the prebuilt chat, it waits for the load, and sends made during the
    * load queue behind it. The chat doesn't wait for `chat:ready` handlers.
    *

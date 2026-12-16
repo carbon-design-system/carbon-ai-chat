@@ -200,12 +200,11 @@ class SendWorkflow {
     const { message } = current;
     current.timeFirstRequest = Date.now();
 
-    if (message.input.message_type === MessageInputType.EVENT) {
-      this.sendToAssistant(current, null);
-      return;
-    }
-
-    const startLoading = this.prepareCurrentRequest(current);
+    // An event message shows no loading indicator and has no message timeout.
+    const startLoading =
+      message.input.message_type === MessageInputType.EVENT
+        ? null
+        : this.prepareCurrentRequest(current);
 
     if (current.isProcessed) {
       // This message was canceled.

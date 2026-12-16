@@ -269,8 +269,6 @@ function clearClaimedInputData(
  * Fires `pre:send` on a writable copy of the request. Returns the copy, with the handlers' edits, once they accept.
  * Returns nothing when a handler canceled the send, or a restart or shutdown dropped it while they ran. Rejects with
  * the handler's own error when one fails, and with a `TypeError` when one changed the request's ID.
- *
- * An event message goes out without the gate, as it always has.
  */
 async function gatePreSend(
   serviceManager: ServiceManager,
@@ -279,9 +277,6 @@ async function gatePreSend(
   source: MessageSendSource
 ): Promise<MessageRequest | undefined> {
   const candidate = outgoing.copyRequest(submitted);
-  if (candidate.input.message_type === MessageInputType.EVENT) {
-    return candidate;
-  }
   const { restartCount } = serviceManager;
   const isCurrent = () =>
     restartCount === serviceManager.restartCount && !serviceManager.isShutdown;
@@ -332,10 +327,9 @@ async function doSend(
     MessageResponseTypes.TEXT
   );
 
-  // If history.silent is set to true, we don't add the message to the redux store as we do not want to show it.
-  // Likewise, in schema/historyToMessages, if the message is coming from the history store, we do not add it to redux
-  // either.
-  if (!accepted.history.silent) {
+  // A silent request or an event message is stored but not shown. Likewise, in schema/historyToMessages, if the
+  // message is coming from the history store, we do not add it to redux either.
+  if (!accepted.history.silent && !isEventRequest(accepted)) {
     store.dispatch(actions.addLocalMessageItem(localMessage, accepted, true));
   } else {
     store.dispatch(actions.addMessage(accepted));

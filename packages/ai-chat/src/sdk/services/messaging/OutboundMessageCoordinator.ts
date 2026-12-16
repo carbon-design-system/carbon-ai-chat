@@ -33,7 +33,11 @@ import {
   MessageSendSource,
 } from '../../../types/events/eventBusTypes';
 import { ChatInstance } from '../../../types/instance/ChatInstance';
-import { streamItemID, THREAD_ID_MAIN } from '../../utils/messageUtils';
+import {
+  isEventRequest,
+  streamItemID,
+  THREAD_ID_MAIN,
+} from '../../utils/messageUtils';
 
 type CustomSendMessageFn = (
   message: MessageRequest<any>,
@@ -107,12 +111,13 @@ class OutboundMessageCoordinator {
   }
 
   /**
-   * A failed silent send has no user message to mark, so it adds an inline error message instead. The welcome
-   * request is silent too, but its failure stays quiet.
+   * A failed silent send or event message has no user message to mark, so it adds an inline error message instead.
+   * The welcome request is silent too, but its failure stays quiet.
    */
   private addErrorMessageIfSilent(pendingRequest: PendingMessageRequest) {
     if (
-      pendingRequest.requestOptions.silent &&
+      (pendingRequest.requestOptions.silent ||
+        isEventRequest(pendingRequest.message)) &&
       pendingRequest.source !== MessageSendSource.WELCOME_REQUEST
     ) {
       this.addErrorMessage();
