@@ -15,10 +15,12 @@ import {
   MessageResponseTypes,
   PageObjectId,
   PanelType,
+  ViewType,
 } from '../../../aiChatEntry';
 import {
   byRole,
   byTestId,
+  changeView,
   contractElement,
   focusHostButton,
   responseOf,
@@ -26,6 +28,7 @@ import {
 import {
   FOCUS_WAIT,
   HOSTS,
+  focusPath,
   focusSetup,
   hasFocus,
   isVisible,
@@ -154,6 +157,33 @@ describe('inline workspace focus', () => {
     await settle();
     expect(hasFocus(input())).toBe(true);
     expect(hasFocus(button)).toBe(false);
+  });
+
+  it('focuses the input, and only the input, when the chat reopens', async () => {
+    const instance = await openWideChat();
+    const button = await openWorkspace(instance);
+    await changeView(instance, ViewType.LAUNCHER);
+    // Give the hidden chat time to measure its new size.
+    await settle();
+    // Every element that has focus, frame by frame, as the chat opens again.
+    const focused = new Set<Element>();
+    let recording = true;
+    const record = () => {
+      focusPath().forEach((element) => focused.add(element));
+      if (recording) {
+        requestAnimationFrame(record);
+      }
+    };
+    record();
+    await changeView(instance, ViewType.MAIN_WINDOW);
+    await expect.poll(() => hasFocus(input()), FOCUS_WAIT).toBe(true);
+    await settle();
+    recording = false;
+    expect(hasFocus(input())).toBe(true);
+    expect(focused.has(button)).toBe(false);
+    expect(
+      [...focused].some((element) => element.localName === 'cds-aichat-panel')
+    ).toBe(false);
   });
 
   it('returns focus to the input when an inline workspace closes with focus inside it', async () => {

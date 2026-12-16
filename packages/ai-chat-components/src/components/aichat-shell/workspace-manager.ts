@@ -345,7 +345,10 @@ export class WorkspaceManager {
   }
 
   private updateWorkspaceInPanelState(inlineSize: number): void {
-    if (!Number.isFinite(inlineSize)) {
+    // A hidden host, such as a closed chat, measures no width. Keep the
+    // layout it had, so that showing it again doesn't open the workspace as a
+    // panel and then move it back inline, taking focus with it.
+    if (!Number.isFinite(inlineSize) || inlineSize === 0) {
       return;
     }
 

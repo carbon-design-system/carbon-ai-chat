@@ -117,6 +117,34 @@ describe('WorkspaceManager', () => {
     document.body.removeChild(host);
   });
 
+  it('keeps the workspace inline while the host is hidden', () => {
+    const { manager, host, setWidth } = createManager({
+      hostWidth: 720,
+      layoutWidths: {
+        workspaceMinWidth: 200,
+        messagesMinWidth: 300,
+        historyWidth: 0,
+      },
+      showWorkspace: true,
+    });
+
+    manager.connect();
+    expect(host.hasAttribute('workspace-in-container')).to.be.true;
+
+    // A closed chat hides the shell, which then measures no width.
+    setWidth(0);
+    manager.refresh();
+    expect(host.hasAttribute('workspace-in-container')).to.be.true;
+    expect(manager.getState().inPanel).to.be.false;
+
+    setWidth(400);
+    manager.refresh();
+    expect(host.hasAttribute('workspace-in-panel')).to.be.true;
+
+    manager.disconnect();
+    document.body.removeChild(host);
+  });
+
   it('renders workspace in a panel when the host cannot grow', () => {
     const requiredWidth = window.innerWidth + 200;
     const { manager, host } = createManager({
