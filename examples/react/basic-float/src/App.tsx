@@ -19,7 +19,8 @@
  *   - `Chat` from `@carbon/ai-chat`, styled with `chat-float-layout.css`
  *   - `Launcher` from `@carbon/ai-chat-components`, styled with
  *     `chat-launcher-layout.css`
- *   - `onViewChange` and `instance.changeView` for opening and closing
+ *   - `onViewPreChange` and `onViewChange` for the close and open animations,
+ *     and `instance.changeView` for opening
  *   - `PublicConfig.launcher.isOn` (off, so only your launcher shows)
  *   - `PublicConfig.messaging.customSendMessage` (see `./customSendMessage.ts`)
  *
@@ -31,13 +32,14 @@ import '@carbon/ai-chat/css/chat-launcher-layout.css';
 
 import {
   BusEventViewChange,
+  BusEventViewPreChange,
   Chat,
   ChatInstance,
   PublicConfig,
   ViewType,
 } from '@carbon/ai-chat';
 import Launcher from '@carbon/ai-chat-components/es/react/launcher.js';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { customSendMessage } from './customSendMessage';
@@ -73,81 +75,78 @@ const FLOAT_CLASSES: Record<FloatPhase, string> = {
   closing: 'cds-aichat-float--open cds-aichat-float--closing',
 };
 
+/** With reduced motion the float CSS plays no animation and no animationend arrives. */
+function reducedMotion() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 function App() {
   const [phase, setPhase] = useState<FloatPhase>('closed');
-  const instanceRef = useRef<ChatInstance | null>(null);
   // The launcher renders only after the chat's first render, so a click
   // always finds an instance to open.
-  const [chatReady, setChatReady] = useState(false);
-  // The chat reports a closed view while it starts. Until it has opened
-  // once, a closed view needs no closing animation.
-  const hasOpenedRef = useRef(false);
+  const [instance, setInstance] = useState<ChatInstance | null>(null);
+  const closingDone = useRef<(() => void) | null>(null);
 
-  // With prefers-reduced-motion the float CSS plays no animation, so no
-  // animationend arrives. Finish the phase straight away instead.
-  useEffect(() => {
-    if (
-      (phase === 'opening' || phase === 'closing') &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      setPhase(phase === 'opening' ? 'open' : 'closed');
+  // The chat waits for the promise this returns before it closes, so its
+  // contents stay in the window while the window animates out.
+  function onViewPreChange(event: BusEventViewPreChange) {
+    const closing =
+      event.oldViewState.mainWindow && !event.newViewState.mainWindow;
+    if (!closing || reducedMotion()) {
+      return undefined;
     }
-  }, [phase]);
-
-  function onAfterRender(instance: ChatInstance) {
-    instanceRef.current = instance;
-    setChatReady(true);
+    setPhase('closing');
+    return new Promise<void>((resolve) => {
+      closingDone.current = resolve;
+    });
   }
 
   // Passing onViewChange tells `Chat` that your app shows and hides it, so
   // it doesn't collapse itself while closed. The float classes do it instead.
   function onViewChange(event: BusEventViewChange) {
-    if (event.newViewState.mainWindow) {
-      hasOpenedRef.current = true;
-      setPhase('opening');
-    } else if (hasOpenedRef.current) {
-      setPhase('closing');
+    if (!event.newViewState.mainWindow) {
+      setPhase('closed');
+    } else {
+      setPhase(reducedMotion() ? 'open' : 'opening');
     }
   }
 
   function onAnimationEnd(event: React.AnimationEvent) {
-    // Animations inside the chat bubble up too; only the window's own count.
+    // Animations inside the chat bubble up too. Count only the window's own.
     if (event.target !== event.currentTarget) {
       return;
     }
     if (phase === 'opening') {
       setPhase('open');
     } else if (phase === 'closing') {
-      setPhase('closed');
+      closingDone.current?.();
+      closingDone.current = null;
     }
   }
-
-  function openChat() {
-    void instanceRef.current?.changeView(ViewType.MAIN_WINDOW);
-  }
-
-  // `--hidden` uses visibility: hidden, which also takes the launcher out of
-  // the tab order and the accessibility tree while the window is up.
-  const launcherClass =
-    phase === 'closed'
-      ? 'cds-aichat-launcher'
-      : 'cds-aichat-launcher cds-aichat-launcher--hidden';
 
   return (
     <>
       <Chat
         className={FLOAT_CLASSES[phase]}
-        onAfterRender={onAfterRender}
+        onAfterRender={setInstance}
+        onViewPreChange={onViewPreChange}
         onViewChange={onViewChange}
         onAnimationEnd={onAnimationEnd}
         {...config}
       />
-      {chatReady && (
+      {instance && (
         <Launcher
-          className={launcherClass}
+          // `--hidden` uses visibility: hidden, which also takes the launcher
+          // out of the tab order and the accessibility tree while the window
+          // is up.
+          className={
+            phase === 'closed'
+              ? 'cds-aichat-launcher'
+              : 'cds-aichat-launcher cds-aichat-launcher--hidden'
+          }
           aiEnabled
           closedLabel="Open chat"
-          onToggle={openChat}
+          onToggle={() => instance.changeView(ViewType.MAIN_WINDOW)}
         />
       )}
     </>

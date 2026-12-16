@@ -5,7 +5,7 @@ Minimal Lit example of the float / launcher layout: `<cds-aichat>` in a floating
 ## What this example shows
 
 - Mounting the chat UI via `<cds-aichat>` with a `PublicConfig`.
-- Placing the chat with the `cds-aichat-float--*` classes from `chat-float-layout.css`, switched from `onViewChange` and `animationend`.
+- Placing the chat with the `cds-aichat-float--*` classes from `chat-float-layout.css`, switched from `onViewPreChange`, `onViewChange`, and `animationend`.
 - Rendering your own `<cds-aichat-launcher>` once the chat has rendered, opening the chat with `instance.changeView`, and hiding the launcher while the window is open.
 - Rendering the host element in light DOM so the page stylesheets reach the chat and the launcher.
 - A mock `customSendMessage` that streams a response one word at a time using `addMessageChunk`.
@@ -23,7 +23,8 @@ Minimal Lit example of the float / launcher layout: `<cds-aichat>` in a floating
 | `<cds-aichat>` | custom element | Mounts the chat UI in the floating window. |
 | `<cds-aichat-launcher>` | custom element | Opens the chat from the corner of the page. |
 | `chat-float-layout.css` / `chat-launcher-layout.css` | stylesheets | Place the floating window and the launcher. |
-| `onViewChange` | property | Switches the float classes as the chat opens and closes. |
+| `onViewPreChange` | property | Starts the closing animation and holds the close until it ends, so the window keeps its contents. |
+| `onViewChange` | property | Switches the float classes once the chat has opened or closed. |
 | `instance.changeView` | method | Opens the chat from the launcher. |
 | `launcher.isOn` | property | Turns off the chat's own launcher. |
 | `messaging.customSendMessage` | property | Mock backend that streams a response. |

@@ -20,7 +20,8 @@
  *   - `<cds-aichat>` (custom element), styled with `chat-float-layout.css`
  *   - `<cds-aichat-launcher>` (custom element), styled with
  *     `chat-launcher-layout.css`
- *   - `onViewChange` and `instance.changeView` for opening and closing
+ *   - `onViewPreChange` and `onViewChange` for the close and open animations,
+ *     and `instance.changeView` for opening
  *   - `PublicConfig.launcher.isOn` (off, so only your launcher shows)
  *   - `PublicConfig.messaging.customSendMessage` (see `./customSendMessage.ts`)
  *
@@ -34,6 +35,7 @@ import '@carbon/ai-chat-components/es/components/launcher/index.js';
 
 import {
   type BusEventViewChange,
+  type BusEventViewPreChange,
   type ChatInstance,
   type PublicConfig,
   ViewType,
@@ -66,95 +68,93 @@ const FLOAT_CLASSES: Record<FloatPhase, string> = {
   closing: 'cds-aichat-float--open cds-aichat-float--closing',
 };
 
+/** With reduced motion the float CSS plays no animation and no animationend arrives. */
+function reducedMotion() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 @customElement('my-app')
 export class Demo extends LitElement {
+  @state() accessor phase: FloatPhase = 'closed';
+  // The launcher renders only after the chat's first render, so a click
+  // always finds an instance to open.
+  @state() accessor instance: ChatInstance | null = null;
+  private closingDone: (() => void) | null = null;
+
   // Render into light DOM so the page's float and launcher stylesheets
   // reach <cds-aichat> and <cds-aichat-launcher>.
   createRenderRoot() {
     return this;
   }
 
-  @state()
-  accessor _phase: FloatPhase = 'closed';
+  onAfterRender = (instance: ChatInstance) => {
+    this.instance = instance;
+  };
 
-  // The launcher renders only after the chat's first render, so a click
-  // always finds an instance to open.
-  @state()
-  accessor _chatReady = false;
-
-  private _instance: ChatInstance | null = null;
-
-  // The chat reports a closed view while it starts. Until it has opened
-  // once, a closed view needs no closing animation.
-  private _hasOpened = false;
-
-  updated(changed: Map<string | symbol, unknown>) {
-    // With prefers-reduced-motion the float CSS plays no animation, so no
-    // animationend arrives. Finish the phase straight away instead.
-    if (
-      changed.has('_phase') &&
-      (this._phase === 'opening' || this._phase === 'closing') &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      this._phase = this._phase === 'opening' ? 'open' : 'closed';
+  // The chat waits for the promise this returns before it closes, so its
+  // contents stay in the window while the window animates out.
+  onViewPreChange = (event: BusEventViewPreChange) => {
+    const closing =
+      event.oldViewState.mainWindow && !event.newViewState.mainWindow;
+    if (!closing || reducedMotion()) {
+      return undefined;
     }
-  }
-
-  _onAfterRender = (instance: ChatInstance) => {
-    this._instance = instance;
-    this._chatReady = true;
+    this.phase = 'closing';
+    return new Promise<void>((resolve) => {
+      this.closingDone = resolve;
+    });
   };
 
   // Passing onViewChange tells <cds-aichat> that your element shows and
   // hides it, so it doesn't collapse itself while closed. The float classes
   // do it instead.
-  _onViewChange = (event: BusEventViewChange) => {
-    if (event.newViewState.mainWindow) {
-      this._hasOpened = true;
-      this._phase = 'opening';
-    } else if (this._hasOpened) {
-      this._phase = 'closing';
+  onViewChange = (event: BusEventViewChange) => {
+    if (!event.newViewState.mainWindow) {
+      this.phase = 'closed';
+    } else {
+      this.phase = reducedMotion() ? 'open' : 'opening';
     }
   };
 
-  _onAnimationEnd = (event: AnimationEvent) => {
-    // Animations inside the chat bubble up too; only the window's own count.
+  onAnimationEnd = (event: AnimationEvent) => {
+    // Animations inside the chat bubble up too. Count only the window's own.
     if (event.target !== event.currentTarget) {
       return;
     }
-    if (this._phase === 'opening') {
-      this._phase = 'open';
-    } else if (this._phase === 'closing') {
-      this._phase = 'closed';
+    if (this.phase === 'opening') {
+      this.phase = 'open';
+    } else if (this.phase === 'closing') {
+      this.closingDone?.();
+      this.closingDone = null;
     }
-  };
-
-  _openChat = () => {
-    void this._instance?.changeView(ViewType.MAIN_WINDOW);
   };
 
   render() {
     // `--hidden` uses visibility: hidden, which also takes the launcher out
     // of the tab order and the accessibility tree while the window is up.
     const launcherClass =
-      this._phase === 'closed'
+      this.phase === 'closed'
         ? 'cds-aichat-launcher'
         : 'cds-aichat-launcher cds-aichat-launcher--hidden';
     return html`
       <cds-aichat
-        class=${FLOAT_CLASSES[this._phase]}
+        class=${FLOAT_CLASSES[this.phase]}
         .messaging=${config.messaging}
         .launcher=${config.launcher}
-        .onAfterRender=${this._onAfterRender}
-        .onViewChange=${this._onViewChange}
-        @animationend=${this._onAnimationEnd}></cds-aichat>
+        .onAfterRender=${this.onAfterRender}
+        .onViewPreChange=${this.onViewPreChange}
+        .onViewChange=${this.onViewChange}
+        @animationend=${this.onAnimationEnd}></cds-aichat>
       ${
-        this._chatReady
+        this.instance
           ? html`<cds-aichat-launcher
               class=${launcherClass}
               ai-enabled
               closed-label="Open chat"
-              @cds-aichat-launcher-toggle=${this._openChat}></cds-aichat-launcher>`
+              @cds-aichat-launcher-toggle=${() =>
+                this.instance?.changeView(
+                  ViewType.MAIN_WINDOW
+                )}></cds-aichat-launcher>`
           : nothing
       }
     `;

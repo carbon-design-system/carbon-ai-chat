@@ -77,6 +77,14 @@ const hideCustomRequestFooter = (): HTMLElement | null => null;
  */
 const BUILT_IN_LAUNCHER_OFF = { isOn: false };
 
+/**
+ * Whether the user asked for reduced motion. The float CSS then plays no
+ * animation, so no animationend arrives to end a phase.
+ */
+function prefersReducedMotion() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 /** Where the float layout is in its open and close animation. */
 type FloatPhase = 'idle' | 'opening' | 'open' | 'closing' | 'closed';
 
@@ -187,16 +195,13 @@ export class DemoApp extends LitElement {
   @state()
   accessor floatPhase: FloatPhase = 'idle';
 
-  /**
-   * The chat reports a closed view while it boots. Until it has opened once,
-   * a closed view needs no closing animation.
-   */
-  private floatHasOpened = false;
+  /** Resolves the float layout's pending close once its animation ends. */
+  private floatClosingDone: (() => void) | null = null;
 
   private remountChat = () => {
     this.chatReady = false;
     this.floatPhase = 'idle';
-    this.floatHasOpened = false;
+    this.floatClosingDone = null;
     this.mountKey += 1;
   };
 
@@ -277,15 +282,6 @@ export class DemoApp extends LitElement {
   }
 
   protected updated(changedProperties: PropertyValues): void {
-    // Under reduced motion the float CSS runs no animation, so no
-    // animationend arrives to finish the phase. Finish it here.
-    if (
-      changedProperties.has('floatPhase') &&
-      (this.floatPhase === 'opening' || this.floatPhase === 'closing') &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      this.floatPhase = this.floatPhase === 'opening' ? 'open' : 'closed';
-    }
     if (changedProperties.has('valueFromParent')) {
       for (const el of this._userDefinedElements) {
         if (!el.isConnected) {
@@ -337,15 +333,31 @@ export class DemoApp extends LitElement {
   };
 
   /**
+   * Starts the float layout's closing animation. The chat waits for the
+   * returned promise before it closes, so its contents stay in the window
+   * while the window animates out.
+   */
+  onFloatViewPreChange = (event: BusEventViewPreChange) => {
+    const closing =
+      event.oldViewState.mainWindow && !event.newViewState.mainWindow;
+    if (!closing || prefersReducedMotion()) {
+      return undefined;
+    }
+    this.floatPhase = 'closing';
+    return new Promise<void>((resolve) => {
+      this.floatClosingDone = resolve;
+    });
+  };
+
+  /**
    * Drives the float classes. Passing a view-change handler also stops the
    * chat from hiding itself, so the float classes alone decide visibility.
    */
   onFloatViewChange = (event: BusEventViewChange, _instance: ChatInstance) => {
-    if (event.newViewState.mainWindow) {
-      this.floatHasOpened = true;
-      this.floatPhase = 'opening';
-    } else if (this.floatHasOpened) {
-      this.floatPhase = 'closing';
+    if (!event.newViewState.mainWindow) {
+      this.floatPhase = 'closed';
+    } else {
+      this.floatPhase = prefersReducedMotion() ? 'open' : 'opening';
     }
   };
 
@@ -359,7 +371,8 @@ export class DemoApp extends LitElement {
     if (this.floatPhase === 'opening') {
       this.floatPhase = 'open';
     } else if (this.floatPhase === 'closing') {
-      this.floatPhase = 'closed';
+      this.floatClosingDone?.();
+      this.floatClosingDone = null;
     }
   };
 
@@ -776,6 +789,7 @@ export class DemoApp extends LitElement {
               .launcher=${BUILT_IN_LAUNCHER_OFF}
               .onBeforeRender=${this.onBeforeRender}
               .onAfterRender=${this.onAfterRender}
+              .onViewPreChange=${this.onFloatViewPreChange}
               .onViewChange=${this.onFloatViewChange}
               .serviceDeskFactory=${serviceDeskFactory}
               .renderUserDefinedResponse=${this.renderUserDefinedCallback}
