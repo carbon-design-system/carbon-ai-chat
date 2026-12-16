@@ -400,7 +400,7 @@ const conversationReadGaps: ConversationReadGap[] = [
   {
     file: 'src/chat/utils/shellLifecycle.ts',
     read: 'requestComposerFocus()',
-    count: 6,
+    count: 5,
     owner: '#2824',
   },
   {

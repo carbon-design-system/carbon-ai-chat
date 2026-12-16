@@ -39,14 +39,14 @@ const hosts = [
 const fields = `
   { name: 'aiEnabled', options: { attribute: 'ai-enabled', converter: aiEnabledConverter } },
   { name: 'assistantAvatarUrl', options: { type: String } },
-  { name: 'keyboardShortcuts', options: { type: Object } },
+  { name: 'homescreen', options: { type: Object } },
   { name: 'onError', options: { attribute: false } }
 `;
 const config = `export interface ChatUIConfig {
   /** Enables the AI theme. */
   aiEnabled?: boolean;
   assistantAvatarUrl?: string;
-  keyboardShortcuts?: Shortcuts;
+  homescreen?: HomeScreenConfig;
   onError?: (error: ErrorData) => void;
 }`;
 const configBase = `export interface ConfigBase<I = unknown> {
@@ -323,8 +323,8 @@ test('derives property types and the exact special and synthetic attributes', ()
     assert.equal(members.get('aiEnabled').type.text, 'boolean');
     assert.equal(members.get('aiEnabled').description, 'Enables the AI theme.');
     assert.equal(members.get('assistantAvatarUrl').type.text, 'string');
-    assert.deepEqual(members.get('keyboardShortcuts').type, {
-      text: 'ChatUIConfig["keyboardShortcuts"]',
+    assert.deepEqual(members.get('homescreen').type, {
+      text: 'ChatUIConfig["homescreen"]',
       references: [{ name: 'ChatUIConfig', module: typeModule }],
     });
     assert.equal(members.get('onError').type.text, 'ChatUIConfig["onError"]');
@@ -340,7 +340,7 @@ test('derives property types and the exact special and synthetic attributes', ()
         { name: 'own-member', fieldName: 'ownMember' },
         { name: 'ai-enabled', fieldName: 'aiEnabled' },
         { name: 'assistantavatarurl', fieldName: 'assistantAvatarUrl' },
-        { name: 'keyboardshortcuts', fieldName: 'keyboardShortcuts' },
+        { name: 'homescreen', fieldName: 'homescreen' },
         { name: 'ai-disabled', fieldName: 'aiDisabled' },
       ]
     );
@@ -504,8 +504,8 @@ test('host interface overrides retain specialized types and table-owned attribut
     associatedHosts.map(({ attributesInterface }) => [
       attributesInterface.source,
       `export interface ${attributesInterface.name} extends ChatUIConfig {
-      /** Host-specific shortcut support. */
-      keyboardShortcuts?: HostShortcuts;
+      /** Host-specific home screen support. */
+      homescreen?: HostHomeScreenConfig;
       onError?: HostErrorHandler;
       assistantAvatarUrl?: number;
     }`,
@@ -518,13 +518,13 @@ test('host interface overrides retain specialized types and table-owned attribut
       declaration.members.map((member) => [member.name, member])
     );
     const name = associatedHosts[index].attributesInterface.name;
-    assert.deepEqual(members.get('keyboardShortcuts').type, {
-      text: `${name}["keyboardShortcuts"]`,
+    assert.deepEqual(members.get('homescreen').type, {
+      text: `${name}["homescreen"]`,
       references: [{ name, module: typeModule }],
     });
     assert.equal(
-      members.get('keyboardShortcuts').description,
-      'Host-specific shortcut support.'
+      members.get('homescreen').description,
+      'Host-specific home screen support.'
     );
     assert.equal(members.get('onError').type.text, `${name}["onError"]`);
     assert.equal(members.get('assistantAvatarUrl').type.text, 'number');
@@ -541,8 +541,8 @@ test('host interface overrides retain specialized types and table-owned attribut
     assert.ok(
       declaration.attributes.some(
         (attribute) =>
-          attribute.name === 'keyboardshortcuts' &&
-          attribute.fieldName === 'keyboardShortcuts'
+          attribute.name === 'homescreen' &&
+          attribute.fieldName === 'homescreen'
       )
     );
     assert.equal(

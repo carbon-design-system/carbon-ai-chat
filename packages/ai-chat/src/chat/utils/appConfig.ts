@@ -9,7 +9,7 @@
 
 /**
  * Builds the values the prebuilt chat derives from its `PublicConfig`: header,
- * layout, launcher, and shortcut defaults, CSS overrides, and the theme. They
+ * layout, and launcher defaults, CSS overrides, and the theme. They
  * live in the view partition, under `view.derivedConfig`; the conversation
  * never sees them.
  */
@@ -34,7 +34,6 @@ import {
   TIME_TO_ENTRANCE_ANIMATION_START,
 } from '../../types/config/LauncherConfig';
 import { LayoutConfig } from '../../types/config/LayoutConfig';
-import { ChatShortcutConfig } from '../../types/config/ShortcutConfig';
 import { validateCustomProperties } from './styleUtils';
 import { DEFAULT_THEME_STATE } from '../state/defaults';
 
@@ -61,24 +60,6 @@ const DEFAULT_LAUNCHER: LauncherConfig = {
   },
 };
 deepFreeze(DEFAULT_LAUNCHER);
-
-/**
- * Defaults for the message focus toggle shortcut, merged field by field with whatever the
- * host passes on {@link KeyboardShortcuts.messageFocusToggle}, so a host that sets only
- * `key` still gets the default `modifiers` and `isOn`.
- *
- * F6 is a standard accessibility shortcut used in Windows and many applications for cycling
- * between major regions and panels. It doesn't produce special characters and is widely
- * recognized for navigation purposes.
- *
- * The shortcut is off by default; a host opts in with `isOn: true`.
- */
-const DEFAULT_MESSAGE_FOCUS_TOGGLE_SHORTCUT: ChatShortcutConfig = {
-  key: 'F6',
-  modifiers: {},
-  isOn: false,
-};
-deepFreeze(DEFAULT_MESSAGE_FOCUS_TOGGLE_SHORTCUT);
 
 const DEFAULT_LAYOUT_STATE: LayoutConfig = {
   showFrame: true,
@@ -136,16 +117,11 @@ function createDerivedConfig(publicConfig: ChatUIConfig): DerivedConfig {
       header: DEFAULT_HEADER,
       layout: DEFAULT_LAYOUT_STATE,
       launcher: DEFAULT_LAUNCHER,
-      // `mergeDefaultsDeep` skips undefined sources, so an explicit `isOn: false` survives.
-      keyboardShortcuts: {
-        messageFocusToggle: DEFAULT_MESSAGE_FOCUS_TOGGLE_SHORTCUT,
-      },
     },
     {
       header: publicConfig.header,
       layout: publicConfig.layout,
       launcher: publicConfig.launcher,
-      keyboardShortcuts: publicConfig.keyboardShortcuts,
     }
   );
 
@@ -155,10 +131,6 @@ function createDerivedConfig(publicConfig: ChatUIConfig): DerivedConfig {
     header: derived.header,
     layout: derived.layout,
     launcher: derived.launcher,
-    // The defaults above always supply `messageFocusToggle` and its `isOn`; the merge
-    // helper's return type can't express that.
-    keyboardShortcuts:
-      derived.keyboardShortcuts as DerivedConfig['keyboardShortcuts'],
   };
 }
 

@@ -112,7 +112,6 @@ interface FlattenedConfigElement extends Partial<ChatUIConfig> {}
  * @attr inject-carbon-theme
  * @attr input
  * @attr is-readonly
- * @attr keyboardshortcuts
  * @attr launcher
  * @attr layout
  * @attr lifecycle

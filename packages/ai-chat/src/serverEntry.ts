@@ -190,11 +190,6 @@ export type { UploadConfig } from './types/config/ChatSDKUploadConfig';
 export type { ChatUILifecycleConfig } from './types/config/LifecycleConfig';
 export type { LifecycleConfig } from './types/config/ChatSDKLifecycleConfig';
 
-export type {
-  ChatShortcutConfig,
-  KeyboardShortcuts,
-} from './types/config/ShortcutConfig';
-
 // Carbon Tiptap extension factories and JSONContent helpers. Local
 // re-declarations live in `./types/utilities/inputUtils`; see
 // [src/types/AGENTS.md](./types/AGENTS.md) for the cross-package re-export

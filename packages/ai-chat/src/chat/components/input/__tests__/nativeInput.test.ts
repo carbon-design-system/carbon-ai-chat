@@ -804,35 +804,6 @@ it('sends a staged file without text and preserves the caller disableSend guard'
   expect(onSendInput).toHaveBeenCalledTimes(1);
 });
 
-it('announces the focus shortcut once after an initially disabled shortcut is enabled', async () => {
-  const { view, prompt, store } = await fixture({}, (store) => {
-    applyConfigChange(store, {
-      keyboardShortcuts: {
-        messageFocusToggle: { key: 'F6', modifiers: {}, isOn: false },
-      },
-    });
-  });
-  const dispatch = vi.spyOn(store, 'dispatch');
-  prompt.dispatchEvent(new CustomEvent('cds-aichat-prompt-focus'));
-  expect(dispatch).not.toHaveBeenCalled();
-  applyConfigChange(store, {
-    keyboardShortcuts: {
-      messageFocusToggle: { key: 'F6', modifiers: {}, isOn: true },
-    },
-  });
-  await flush(view);
-  dispatch.mockClear();
-  prompt.dispatchEvent(new CustomEvent('cds-aichat-prompt-focus'));
-  prompt.dispatchEvent(new CustomEvent('cds-aichat-prompt-focus'));
-  expect(dispatch).toHaveBeenCalledTimes(1);
-  expect(dispatch).toHaveBeenCalledWith(
-    viewActions.announceMessage({
-      messageID: 'input_keyboardShortcutAnnouncement',
-      messageValues: { key: 'F6' },
-    })
-  );
-});
-
 it('keeps local typing when tracking turns on and clears tracked focus when tracking turns off', async () => {
   const { view, prompt, store, onSendInput, control } = await fixture(
     {},

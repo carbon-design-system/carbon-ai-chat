@@ -11,25 +11,19 @@ import { act, waitFor } from '@testing-library/react';
 
 import {
   BusEventType,
-  ChatUIInstance,
-  KeyboardShortcuts,
-  PageObjectID,
   ViewType,
   WriteableElementName,
 } from '../../../aiChatEntry';
 import {
   byRole,
-  byTestId,
   changeView,
   contractChat,
   contractSetup,
   deepActiveElement,
   focusHostButton,
   focusIsInInput,
-  isShownWithin,
   pause,
   recordEvents,
-  textResponse,
 } from '../helpers/contract';
 
 // @covers config.shouldTakeFocusIfOpensAutomatically config.openChatByDefault
@@ -164,107 +158,5 @@ describe('shouldTakeFocusIfOpensAutomatically', () => {
     await pause(100);
     expect(deepActiveElement()).toBe(button);
     expect(focusIsInInput()).toBe(false);
-  });
-});
-
-// Names the tests set through `strings` and `assistantName`, so the message
-// a shortcut moves focus to is found by a name they own.
-const STRINGS = { messages_assistantSaid: 'Reply from {assistantName}' };
-const REPLY_NAME = 'Reply from Contract bot Hi';
-
-/**
- * Mounts an open chat with one reply and these shortcuts, with focus in the
- * input.
- */
-async function openWithReply(
-  keyboardShortcuts?: KeyboardShortcuts
-): Promise<ChatUIInstance> {
-  const { instance } = await contractChat({
-    messaging: { skipWelcome: true },
-    assistantName: 'Contract bot',
-    strings: STRINGS,
-    keyboardShortcuts,
-  });
-  await changeView(instance, ViewType.MAIN_WINDOW);
-  await act(() => instance.messaging.addMessage(textResponse('Hi', 'r1')));
-  await act(async () => {
-    instance.requestFocus();
-  });
-  await waitFor(() => expect(focusIsInInput()).toBe(true));
-  return instance;
-}
-
-/** Presses a key on the focused element, the way a user would. */
-async function press(init: KeyboardEventInit): Promise<void> {
-  await act(async () => {
-    deepActiveElement().dispatchEvent(
-      new KeyboardEvent('keydown', { bubbles: true, composed: true, ...init })
-    );
-  });
-}
-
-const F6 = { key: 'F6', code: 'F6' };
-
-// @covers config.keyboardShortcuts config.keyboardShortcuts.messageFocusToggle
-describe('keyboardShortcuts.messageFocusToggle', () => {
-  contractSetup();
-
-  it('does nothing by default', async () => {
-    await openWithReply();
-    await press(F6);
-    await pause(100);
-    expect(focusIsInInput()).toBe(true);
-  });
-
-  it('moves focus from the input to the last message with isOn, and back', async () => {
-    await openWithReply({ messageFocusToggle: { isOn: true } });
-    await press(F6);
-    await waitFor(() =>
-      expect(deepActiveElement()).toBe(byRole('button', REPLY_NAME))
-    );
-    expect(
-      isShownWithin(deepActiveElement(), byTestId(PageObjectID.MAIN_PANEL))
-    ).toBe(true);
-    await press(F6);
-    await waitFor(() => expect(focusIsInInput()).toBe(true));
-  });
-
-  it('does nothing with key or modifiers set but isOn unset', async () => {
-    await openWithReply({
-      messageFocusToggle: { key: 'm', modifiers: { ctrl: true } },
-    });
-    await press({ key: 'm', code: 'KeyM', ctrlKey: true });
-    await pause(100);
-    expect(focusIsInInput()).toBe(true);
-  });
-
-  it('uses the configured key and modifiers in place of F6', async () => {
-    await openWithReply({
-      messageFocusToggle: { isOn: true, key: 'm', modifiers: { ctrl: true } },
-    });
-    await press(F6);
-    await pause(100);
-    expect(focusIsInInput()).toBe(true);
-    await press({ key: 'm', code: 'KeyM', ctrlKey: true });
-    await waitFor(() =>
-      expect(deepActiveElement()).toBe(byRole('button', REPLY_NAME))
-    );
-  });
-
-  it('does not match when an unset modifier is held', async () => {
-    await openWithReply({
-      messageFocusToggle: { isOn: true, key: 'm', modifiers: { ctrl: true } },
-    });
-    await press({ key: 'm', code: 'KeyM', ctrlKey: true, shiftKey: true });
-    await pause(100);
-    expect(focusIsInInput()).toBe(true);
-  });
-
-  it('matches the key case-insensitively', async () => {
-    await openWithReply({ messageFocusToggle: { isOn: true, key: 'f6' } });
-    await press(F6);
-    await waitFor(() =>
-      expect(deepActiveElement()).toBe(byRole('button', REPLY_NAME))
-    );
   });
 });

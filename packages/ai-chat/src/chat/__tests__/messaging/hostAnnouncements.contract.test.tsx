@@ -25,9 +25,6 @@ import {
   contractChat,
   contractSetup,
   fakeBackend,
-  focusHostButton,
-  focusIsInInput,
-  inputField,
   mainPanelText,
   partialText,
   pause,
@@ -434,39 +431,40 @@ describe('public host announcement policy', () => {
 
   it('keeps a polite and an assertive announcement made in the same tick in their own regions', async () => {
     const rejected = 'Same tick cannot take';
-    const shortcut = 'Same tick shortcut notice';
+    const sending = 'Same tick sending notice';
     const { mount, log } = await openRecorded({
-      // The input announces the shortcut on its first focus, so the chat
-      // must not take that focus itself at startup.
-      shouldTakeFocusIfOpensAutomatically: false,
-      keyboardShortcuts: { messageFocusToggle: { isOn: true } },
       strings: {
         input_uploadButtonLabel: 'Same tick attach',
         fileSharing_unsupportedType: `${rejected} {filename}`,
-        input_keyboardShortcutAnnouncement: `${shortcut} {key}`,
+        input_sendingMessage: sending,
       },
       upload: {
         isOn: true,
         accept: '.pdf',
         onFileUpload: async () => ({ fields: [] }),
       },
+      messaging: {
+        customSendMessage: fakeBackend({ autoResolve: true }).customSendMessage,
+      },
     });
     const { instance } = mount;
+    let sent: Promise<void> | undefined;
     try {
-      expect(focusIsInInput()).toBe(false);
-      expect(log.count(shortcut)).toBe(0);
-      // The rejection queues an assertive value and the first focus a polite
-      // one, in one synchronous turn.
+      expect(log.count(sending)).toBe(0);
+      // The rejection queues an assertive value and the send a polite one, in
+      // one synchronous turn.
       await pickFilesThen(
         'Same tick attach',
         [new File(['x'], 'tick.txt', { type: 'text/plain' })],
-        () => inputField().focus()
+        () => {
+          sent = instance.messaging.send('Same tick request');
+        }
       );
-      expect(focusIsInInput()).toBe(true);
+      await act(() => sent);
       await waitFor(() =>
         expect(log.count(`${rejected} tick.txt`, 'assertive')).toBe(1)
       );
-      await waitFor(() => expect(log.count(shortcut, 'polite')).toBe(1));
+      await waitFor(() => expect(log.count(sending, 'polite')).toBe(1));
       // A barrier in each channel for any repeat or crossing.
       await pickFiles('Same tick attach', [
         new File(['x'], 'later.txt', { type: 'text/plain' }),
@@ -477,41 +475,8 @@ describe('public host announcement policy', () => {
       await deliverBarrier(instance, log, 'Announced barrier after one tick');
       expect(log.count(`${rejected} tick.txt`)).toBe(1);
       expect(log.count(rejected, 'polite')).toBe(0);
-      expect(log.count(shortcut)).toBe(1);
-      expect(log.count(shortcut, 'assertive')).toBe(0);
-    } finally {
-      log.stop();
-      await act(async () => mount.unmount());
-    }
-  });
-
-  it('announces the keyboard shortcut on the first focus of the input only, not when focus comes back', async () => {
-    const shortcut = 'First focus shortcut notice';
-    const { mount, log } = await openRecorded({
-      // The input announces the shortcut on its first focus, so the chat
-      // must not take that focus itself at startup.
-      shouldTakeFocusIfOpensAutomatically: false,
-      keyboardShortcuts: { messageFocusToggle: { isOn: true } },
-      strings: { input_keyboardShortcutAnnouncement: `${shortcut} {key}` },
-    });
-    const { instance } = mount;
-    try {
-      expect(focusIsInInput()).toBe(false);
-      await act(async () => {
-        inputField().focus();
-      });
-      await waitFor(() => expect(log.count(shortcut, 'polite')).toBe(1));
-      await act(async () => {
-        focusHostButton();
-      });
-      expect(focusIsInInput()).toBe(false);
-      await act(async () => {
-        inputField().focus();
-      });
-      expect(focusIsInInput()).toBe(true);
-      // A later reply is the positive barrier for a second announcement.
-      await deliverBarrier(instance, log, 'Announced barrier after refocus');
-      expect(log.count(shortcut)).toBe(1);
+      expect(log.count(sending)).toBe(1);
+      expect(log.count(sending, 'assertive')).toBe(0);
     } finally {
       log.stop();
       await act(async () => mount.unmount());

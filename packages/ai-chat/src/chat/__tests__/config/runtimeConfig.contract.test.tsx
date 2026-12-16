@@ -18,7 +18,6 @@ import {
   type SuggestionItem,
   UserType,
   ViewType,
-  type KeyboardShortcuts,
   type ChatUIConfig,
   type ServiceDesk,
   type ServiceDeskCallback,
@@ -32,10 +31,8 @@ import {
   click,
   contractChat,
   contractSetup,
-  deepActiveElement,
   fakeBackend,
   flatChildren,
-  focusIsInInput,
   getByTestId,
   inputField,
   isDisabled,
@@ -55,20 +52,6 @@ function props(extra: Partial<ChatUIConfig> = {}): Partial<ChatUIConfig> {
     messaging: { skipWelcome: true },
     ...extra,
   };
-}
-
-async function key(name: string): Promise<boolean> {
-  const event = new KeyboardEvent('keydown', {
-    key: name,
-    code: name,
-    bubbles: true,
-    composed: true,
-    cancelable: true,
-  });
-  await act(async () => {
-    deepActiveElement().dispatchEvent(event);
-  });
-  return event.defaultPrevented;
 }
 
 /**
@@ -164,59 +147,6 @@ describe('public runtime config consumers', () => {
       await waitFor(() =>
         expect(isDisabled(byRole('menuitem', 'Review draft'))).toBe(true)
       );
-    } finally {
-      await act(async () => mount.unmount());
-    }
-  });
-
-  it('applies runtime shortcut defaults, switches bindings and retracts an omitted shortcut', async () => {
-    const config = (keyboardShortcuts?: KeyboardShortcuts) =>
-      props({
-        assistantName: 'Runtime bot',
-        strings: { messages_assistantSaid: 'Reply from {assistantName}' },
-        keyboardShortcuts,
-      });
-    const mount = await contractChat(config());
-    try {
-      await act(() =>
-        mount.instance.messaging.addMessage(
-          textResponse('Hi', 'shortcut-reply')
-        )
-      );
-      await act(async () => {
-        mount.instance.requestFocus();
-      });
-      await waitFor(() => expect(focusIsInInput()).toBe(true));
-      await mount.rerender(config({ messageFocusToggle: { isOn: true } }));
-      expect(await key('F6')).toBe(true);
-      await waitFor(() =>
-        expect(deepActiveElement()).toBe(
-          byRole('button', 'Reply from Runtime bot Hi')
-        )
-      );
-      await key('F6');
-      await waitFor(() => expect(focusIsInInput()).toBe(true));
-      await mount.rerender(
-        config({
-          messageFocusToggle: { isOn: true, key: 'F7' },
-        })
-      );
-      expect(await key('F6')).toBe(false);
-      expect(focusIsInInput()).toBe(true);
-      expect(await key('F7')).toBe(true);
-      await waitFor(() =>
-        expect(deepActiveElement()).toBe(
-          byRole('button', 'Reply from Runtime bot Hi')
-        )
-      );
-      await act(async () => {
-        mount.instance.requestFocus();
-      });
-      await waitFor(() => expect(focusIsInInput()).toBe(true));
-      await mount.rerender(config());
-      expect(await key('F7')).toBe(false);
-      expect(await key('F6')).toBe(false);
-      expect(focusIsInInput()).toBe(true);
     } finally {
       await act(async () => mount.unmount());
     }

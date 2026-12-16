@@ -42,12 +42,10 @@ import {
   fakeBackend,
   fakeDesk,
   focusHostButton,
-  focusIsInInput,
   getByTestId,
   headerTitle,
   imagesNamed,
   inputField,
-  isShownWithin,
   mainPanelText,
   pause,
   recordEvents,
@@ -130,41 +128,6 @@ async function expectConnectStartsAgentChat(
   await act(() => instance.send('hello'));
   await addConnect(instance);
   await waitFor(() => expect(desk.desk.startChat).toHaveBeenCalledTimes(1));
-}
-
-/**
- * Mounts an open chat with a reply, focuses the input, and checks that F6
- * moves focus to the messages.
- */
-async function expectF6MovesFocusToMessages(
-  tag: ContractElementTag,
-  attributes: Record<string, string>,
-  properties: Properties = {}
-) {
-  const { instance } = await mountOpen(tag, attributes, {
-    strings: { messages_assistantSaid: 'Reply from {assistantName}' },
-    ...properties,
-  });
-  await addReply(instance);
-  await act(async () => {
-    instance.requestFocus();
-  });
-  await waitFor(() => expect(focusIsInInput()).toBe(true));
-  await act(async () => {
-    deepActiveElement().dispatchEvent(
-      new KeyboardEvent('keydown', {
-        bubbles: true,
-        composed: true,
-        key: 'F6',
-        code: 'F6',
-      })
-    );
-  });
-  await waitFor(() =>
-    expect(
-      isShownWithin(deepActiveElement(), getByTestId(PageObjectID.MAIN_PANEL))
-    ).toBe(true)
-  );
 }
 
 /** Runs `run` with `console.warn` stubbed, and returns each warning as text. */
@@ -494,13 +457,6 @@ describe.each(ELEMENT_TAGS)('JSON attributes on %s', (tag) => {
       'service-desk': '{"skipConnectHumanAgentCard":true}',
     });
   });
-
-  // @covers attribute.keyboardshortcuts
-  it('keyboardshortcuts turns on the message focus toggle', async () => {
-    await expectF6MovesFocusToMessages(tag, {
-      keyboardshortcuts: '{"messageFocusToggle":{"isOn":true}}',
-    });
-  });
 });
 
 /** Every attribute that takes JSON. */
@@ -515,7 +471,6 @@ const JSON_ATTRIBUTES = [
   'launcher',
   'input',
   'strings',
-  'keyboardshortcuts',
 ];
 
 const INVALID_JSON = '{not json';
@@ -532,7 +487,7 @@ const RETAINED_JSON_PROPERTIES: Record<string, object> = {
 describe.each(ELEMENT_TAGS)('invalid JSON attributes on %s', (tag) => {
   contractSetup();
 
-  // @covers attribute.disclaimer attribute.service-desk attribute.header attribute.history attribute.layout attribute.messaging attribute.homescreen attribute.launcher attribute.input attribute.strings attribute.keyboardshortcuts
+  // @covers attribute.disclaimer attribute.service-desk attribute.header attribute.history attribute.layout attribute.messaging attribute.homescreen attribute.launcher attribute.input attribute.strings
   it.each(JSON_ATTRIBUTES)(
     'ignores invalid %s JSON, warning with the attribute name',
     async (attribute) => {
@@ -693,15 +648,6 @@ describe.each(ELEMENT_TAGS)('invalid JSON attributes on %s', (tag) => {
     expect(
       warnings.filter((text) => text.includes('$button-primary')).length
     ).toBeGreaterThan(0);
-  });
-
-  // @covers attribute.keyboardshortcuts element.cds-aichat-container.config element.cds-aichat-custom-element.config
-  it('falls back to config.keyboardShortcuts for invalid keyboardshortcuts JSON', async () => {
-    await expectF6MovesFocusToMessages(
-      tag,
-      { keyboardshortcuts: INVALID_JSON },
-      { config: { keyboardShortcuts: { messageFocusToggle: { isOn: true } } } }
-    );
   });
 
   // @covers attribute.service-desk element.cds-aichat-container.config element.cds-aichat-custom-element.config

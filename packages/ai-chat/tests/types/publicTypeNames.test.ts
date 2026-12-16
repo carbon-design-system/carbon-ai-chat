@@ -75,7 +75,6 @@ const EXCEPTIONS: Record<string, string> = {
   IncreaseOrDecrease: KEPT,
   InlineFile: WIRE,
   ItemStreamingMetadata: WIRE,
-  KeyboardShortcuts: KEPT,
   LanguagePack: THE_THING,
   LayoutCustomProperties: REMOVED,
   MediaFileAccessibility: WIRE,

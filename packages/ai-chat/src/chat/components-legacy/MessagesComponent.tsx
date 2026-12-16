@@ -37,7 +37,6 @@ import { LocalMessageItem } from '../../types/messaging/LocalMessageItem';
 import { IS_MOBILE } from '../../sdk/utils/browserUtils';
 import { WriteableElementName } from '../../sdk/utils/constants';
 import { applyDynamicStyles, clearDynamicStyles } from '../utils/cspStyleUtils';
-import { formatShortcutForDisplay } from '../utils/keyboardUtils';
 import {
   isRequest,
   isResponse,
@@ -68,7 +67,6 @@ import {
 import type { ChatUIState } from '../../types/instance/PublicChatState';
 import { LanguagePack } from '../../types/config/LanguagePack';
 import { CarbonTheme } from '../../types/config/CarbonTheme';
-import { ChatShortcutConfig } from '../../types/config/ShortcutConfig';
 import { carbonIconToReact } from '../utils/carbonIcon';
 
 const DownToBottom = carbonIconToReact(DownToBottom16);
@@ -275,7 +273,6 @@ interface MessagesInjectedState {
   aiEnabled: boolean;
   /** The view's flags for each item, with the item IDs they're keyed by. */
   itemFlags: MessageItemFlagLookup;
-  keyboardShortcutConfig: Required<ChatShortcutConfig>;
   isMessageLoadingCounter: number;
   isMessageLoadingText?: string;
 }
@@ -530,35 +527,6 @@ class MessagesComponent extends PureComponent<MessagesProps, MessagesState> {
   public requestHumanAgentBannerFocus() {
     if (this.agentBannerRef.current) {
       return this.agentBannerRef.current.requestFocus();
-    }
-    return false;
-  }
-
-  /**
-   * Moves focus to the first item of the last message.
-   * Used by keyboard shortcut to toggle between input and message list.
-   */
-  public requestFocusOnFirstItemOfLastMessage() {
-    const { localMessageItems } = this;
-    if (localMessageItems.length === 0) {
-      return false;
-    }
-
-    // Get the last message's full ID
-    const lastItem = localMessageItems[localMessageItems.length - 1];
-    const lastMessageID = lastItem.fullMessageID;
-
-    // Find the first item of that message
-    const firstItemOfLastMessage = localMessageItems.find(
-      (item) => item.fullMessageID === lastMessageID
-    );
-
-    if (firstItemOfLastMessage) {
-      const ref = this.messageRefs.get(firstItemOfLastMessage.ui_state.id);
-      if (ref) {
-        ref.requestHandleFocus();
-        return true;
-      }
     }
     return false;
   }
@@ -872,7 +840,7 @@ class MessagesComponent extends PureComponent<MessagesProps, MessagesState> {
    * @param atTop Indicates if we're rendering the scroll handle at the top or bottom of the scroll panel.
    */
   private renderScrollHandle(atTop: boolean) {
-    const { intl, languagePack, keyboardShortcutConfig } = this.props;
+    const { intl, languagePack } = this.props;
 
     let labelKey: keyof LanguagePack;
     let ariaLabel: string;
@@ -884,27 +852,11 @@ class MessagesComponent extends PureComponent<MessagesProps, MessagesState> {
           : languagePack.messages_scrollHandleEnd) ||
         languagePack.messages_scrollHandle;
     } else {
-      if (keyboardShortcutConfig.isOn) {
-        // Use messages with shortcut information
-        labelKey = atTop
-          ? 'messages_scrollHandleDetailed'
-          : 'messages_scrollHandleEndDetailed';
+      labelKey = atTop
+        ? 'messages_scrollHandleDetailedNoShortcut'
+        : 'messages_scrollHandleEndDetailedNoShortcut';
 
-        const shortcutText = formatShortcutForDisplay(keyboardShortcutConfig);
-
-        // Format the message with the shortcut parameter
-        ariaLabel = intl.formatMessage(
-          { id: labelKey },
-          { shortcut: shortcutText }
-        );
-      } else {
-        // Use messages without shortcut information
-        labelKey = atTop
-          ? 'messages_scrollHandleDetailedNoShortcut'
-          : 'messages_scrollHandleEndDetailedNoShortcut';
-
-        ariaLabel = intl.formatMessage({ id: labelKey });
-      }
+      ariaLabel = intl.formatMessage({ id: labelKey });
     }
 
     const onClick = IS_MOBILE
@@ -1084,10 +1036,6 @@ const selectMessagesState = (
   disclaimerIsOn: state.config.public.disclaimer?.isOn,
   persistFeedback: state.config.public.persistFeedback,
   hideAvatar: state.config.public.hideAvatar,
-  // Reference-stable across config updates, which reconcile the derived values in the view
-  // partition, so this survives shallowEqual.
-  keyboardShortcutConfig:
-    state.view.derivedConfig.keyboardShortcuts.messageFocusToggle,
   aiEnabled: state.view.derivedConfig.themeWithDefaults.aiEnabled,
 });
 

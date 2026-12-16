@@ -84,7 +84,6 @@ export const chatUIConfigKeeps1x: HasKeys<
   | 'injectCarbonTheme'
   | 'input'
   | 'isReadonly'
-  | 'keyboardShortcuts'
   | 'launcher'
   | 'layout'
   | 'lifecycle'

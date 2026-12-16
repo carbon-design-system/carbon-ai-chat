@@ -40,7 +40,6 @@ import './native/PromptLineSlot';
 import type { InputFunctions, InputProps } from '../../utils/inputTypes';
 import type { AutocompleteContent } from '../../services/autocompleteContent';
 import type { ChatMountState } from '../../services/chatMountState';
-import { chatStore } from '../../services/attachChatView';
 import type { ToolbarAction } from '../../../types/config/HeaderConfig';
 import type { IntlShape } from '../../../sdk/utils/i18n';
 import type { LanguagePack } from '../../../types/config/LanguagePack';
@@ -68,9 +67,7 @@ import {
 import { hasInFlightUpload, hasSendableInput } from './sendableInput';
 import { restoreInputDraft } from '../../utils/restoreInputDraft';
 import { validateFileSelection } from '../../../sdk/utils/fileUploadValidation';
-import { formatShortcutForDisplay } from '../../utils/keyboardUtils';
 import { consoleError } from '../../../sdk/utils/miscUtils';
-import { viewActions } from '../../state';
 
 const EMPTY_UPLOADS: FileUpload[] = [];
 const descriptorIcon = (icon: ToolbarAction['icon']) => icon as CarbonIcon;
@@ -121,7 +118,6 @@ class ChatInput extends NativeChatView {
   private displayContent: JSONContent | null = null;
   private mirroredSlice = false;
   private trackedSlice?: boolean;
-  private hasAnnouncedShortcut = false;
   private stopPending = false;
   private listNavigated = false;
   private restored?: { prompt: PromptLineElement; agent: boolean };
@@ -292,7 +288,6 @@ class ChatInput extends NativeChatView {
     this.valueInitialized = false;
     this.displayContent = null;
     this.richLatched = false;
-    this.hasAnnouncedShortcut = false;
     this.stopPending = false;
     this.listNavigated = false;
     this.resetError();
@@ -591,19 +586,6 @@ class ChatInput extends NativeChatView {
           selectIsInputToHumanAgent(store.getState())
         )
       );
-    }
-    if (focused && !this.hasAnnouncedShortcut) {
-      const shortcut = chatStore(this.serviceManager).getState().view
-        .derivedConfig.keyboardShortcuts.messageFocusToggle;
-      if (shortcut.isOn) {
-        store.dispatch(
-          viewActions.announceMessage({
-            messageID: 'input_keyboardShortcutAnnouncement',
-            messageValues: { key: formatShortcutForDisplay(shortcut) },
-          })
-        );
-        this.hasAnnouncedShortcut = true;
-      }
     }
   }
 

@@ -36,7 +36,6 @@ import './demo-upsert-message-switcher';
 import './demo-chat-instance-switcher';
 import './demo-direction-switcher';
 import './demo-chat-version-switcher';
-import './demo-keyboard-shortcut-switcher';
 import '@carbon/web-components/es/components/button/index.js';
 import './demo-chat-avatar-switcher';
 import './demo-markdown-custom-renderers-switcher';
@@ -728,18 +727,6 @@ export class DemoBody extends LitElement {
                           ? html`<demo-upsert-message-switcher></demo-upsert-message-switcher>`
                           : nothing
                       }
-                    </div>
-                    <div
-                      class="config-section"
-                      role="group"
-                      aria-labelledby="keyboard-shortcuts-heading">
-                      <div
-                        class="config-section__title"
-                        id="keyboard-shortcuts-heading">
-                        Keyboard Shortcuts
-                      </div>
-                      <demo-keyboard-shortcut-switcher
-                        .config=${this.config}></demo-keyboard-shortcut-switcher>
                     </div>
                     <div
                       class="config-section"

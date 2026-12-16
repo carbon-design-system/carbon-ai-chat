@@ -19,7 +19,6 @@ import { LauncherConfig } from './LauncherConfig';
 import { PersistedStateConfig } from './PersistedStateConfig';
 import { DeepPartial } from '../utilities/DeepPartial';
 import type { MarkdownItPlugin as _MarkdownItPlugin } from '@carbon/ai-chat-components/es/components/aichat-markdown/index.js';
-import type { KeyboardShortcuts } from './ShortcutConfig';
 import { CarbonTheme } from './CarbonTheme';
 import { DisclaimerConfig } from './DisclaimerConfig';
 import { HeaderConfig } from './HeaderConfig';
@@ -256,16 +255,6 @@ export interface ChatUIConfig extends ChatConfig<ChatUIInstance> {
    * Optional partial language pack overrides. Values merge with defaults.
    */
   strings?: DeepPartial<LanguagePack>;
-
-  /**
-   * Configuration for keyboard shortcuts in the chat.
-   * Allows customization of keyboard shortcuts for various actions.
-   *
-   * Shortcuts are off by default. Turn one on with {@link ChatShortcutConfig.isOn}.
-   *
-   * @experimental
-   */
-  keyboardShortcuts?: KeyboardShortcuts;
 
   /**
    * Markdown rendering customization. The framework-neutral subset; React and

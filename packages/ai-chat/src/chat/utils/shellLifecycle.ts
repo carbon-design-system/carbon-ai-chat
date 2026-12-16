@@ -92,8 +92,6 @@ import {
   selectCustomPromptLineVisible,
 } from './customPromptLine';
 
-import { matchesShortcut } from './keyboardUtils';
-
 import { getDeepActiveElement, SCROLLBAR_WIDTH } from './domUtils';
 
 import {
@@ -210,8 +208,6 @@ export function selectShellState(state: AppState) {
     launcher: state.view.derivedConfig.launcher,
     cssVariableOverrides: state.view.derivedConfig.cssVariableOverrides,
     header: state.view.derivedConfig.header,
-    messageFocusToggleShortcut:
-      state.view.derivedConfig.keyboardShortcuts.messageFocusToggle,
     publicConfig: state.config.public,
     languagePack: state.languagePack,
     isHydrated: state.isHydrated,
@@ -1159,25 +1155,7 @@ export class ShellLifecycle {
 
   private readonly handleKeyDown = (event: KeyboardEvent) => {
     const manager = this.viewState.serviceManager;
-    const shortcut =
-      chatStore(manager).getState().view.derivedConfig.keyboardShortcuts
-        .messageFocusToggle;
-    if (shortcut.isOn && matchesShortcut(event, shortcut)) {
-      let focused = false;
-      if (composerHasFocus(manager)) {
-        const messages = this.getMessages();
-        if (messages) {
-          messages.requestFocusOnFirstItemOfLastMessage();
-          focused = true;
-        }
-      } else {
-        focused = requestComposerFocus(manager);
-      }
-      if (focused) {
-        event.preventDefault();
-        event.stopPropagation();
-      }
-    } else if (event.key === 'Escape') {
+    if (event.key === 'Escape') {
       const active = getDeepActiveElement();
       const container = this.targets?.container;
       if (composerHasFocus(manager)) {
