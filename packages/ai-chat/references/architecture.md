@@ -4,33 +4,35 @@ Load this when working across the React/Lit boundary (custom-element host, shado
 
 ## The boundary
 
-Every surface mounts through one Lit element, `cds-aichat-container`. Only the renderer that puts the React app into it differs.
+Pages mount `cds-aichat`, which React's `Chat` also renders. It renders `cds-aichat-container` in its shadow root, and the container renders the React app.
 
 ```
-ChatCustomElement (React)          cds-aichat-custom-element (Lit)
-  <div> you size                     sizes itself
-        ↓                                  ↓
-ChatContainer (React) ──────────→ cds-aichat-container (Lit)
-                                     light DOM: extension content
-                                         ↓ shadow root
-                                   .cds-aichat--react-app  ← ChatAppEntry renders here
-                                     beside the app's own <slot> elements
+Chat (React) ─── renders ───→ cds-aichat (Lit)   ← host sizes it; float classes go here
+                                light DOM: host content (slots, callback output)
+                                    ↓ shadow root
+                              cds-aichat-container (Lit)
+                                light DOM: one forwarding <slot> per slot name
+                                    ↓ shadow root
+                              .cds-aichat--react-app  ← ChatAppEntry renders here
+                                beside the app's own <slot> elements
 ```
+
+`ChatContainer` and a page-level `cds-aichat-container` are the deprecated float pair: the container is outermost, its shell takes the float classes, and host content stays in its own light DOM. `cds-aichat-custom-element` aliases `cds-aichat`.
 
 ## How it works
 
 1. **Tag names**: write tags as lowercase literals. For a `tagName` comparison, derive the uppercase form with `.toUpperCase()`. The build-time prefix commands replace lowercase `cds` text.
-2. **Container**: [cds-aichat-container.ts](../src/web-components/cds-aichat-container/cds-aichat-container.ts) holds the pure class. The private [register.ts](../src/web-components/cds-aichat-container/register.ts) registers it for the React entry without loading the standalone renderer, which imports `react-dom/client` — a module React 17 does not ship. The container adds writeable elements and bus handlers, then calls the host's `onBeforeRender`. The public [index.ts](../src/web-components/cds-aichat-container/index.ts) registers the host and installs the standalone renderer.
-3. **Startup**: the container owns it. It starts services, connects extension collectors, runs `onBeforeRender`, opens the render gate, and applies the initial view. Only then does it schedule `onAfterRender`. It owns config updates and the resize and visibility listeners too. It owns the live regions in the same shadow root. React separately acknowledges the initial view commit before after-render can run. **Put new startup work here, not in React.**
-4. **Renderer seam**: [react-renderer.ts](../src/web-components/shared/react-renderer.ts) defines `mount(target)` → `render(App, inputs)` / `unmount()`. The container loads `App` (`ChatAppEntry`) with the services, so a failed chunk load is logged by startup on every surface instead of reaching the host's React tree. The container uses the renderer it was given, else the installed default. With neither, it waits for the default. A mount keeps its renderer.
-5. **Two renderers**: the public [index.ts](../src/web-components/cds-aichat-container/index.ts) installs one `createRoot` renderer for plain web-component hosts. **Import `react-dom/client` in [react-dom-renderer.ts](../src/web-components/shared/react-dom-renderer.ts) only**, and import that module from web-component entries only — React 17 does not ship it, and the React entry imports the element class directly without triggering the renderer. React [ChatContainer](../src/react/ChatContainer.tsx) portals `ChatAppEntry` from the host's own root, keyed by mount. It sets the host element's properties itself rather than through `@lit/react`, whose server build sets none. Host context, events, and error boundaries then reach the chat.
-6. **Extension content**: portal hosts and writeable elements land in `cds-aichat-container`'s light DOM. The app's `<slot>` elements project them from its shadow root. **Append extension nodes to the container.** On the container and both React hosts, page CSS reaches these nodes. `cds-aichat-custom-element` nests the container inside its own shadow root, so callback output and writeable elements stay within that root. Its forwarding slots serve content the host slots by hand in page DOM. A slot whose host is gone shows its fallback again. The plain host service [extensionHosts.ts](../src/chat/services/extensionHosts.ts) owns these hosts for responses, both footer kinds, input nodes, and editor light-DOM content, along with their records and listeners. It connects [lightDomHosts.ts](../src/chat/services/lightDomHosts.ts), which owns the editor's light-DOM hosts and their observer. It keeps one host per slot and attaches it only while the chat is connected, the kind has a callback, and the view reported content.
+2. **Elements**: [cds-aichat.ts](../src/web-components/cds-aichat/cds-aichat.ts) passes the container its config, callbacks, renderer, `element` (itself), and `hostPlacement`, and owns the view-change props and the `cds-aichat--hidden` default. [cds-aichat-container.ts](../src/web-components/cds-aichat-container/cds-aichat-container.ts) adds writeable elements and bus handlers, then calls `onBeforeRender`. Private `register.ts` files register each class for the React entry without the standalone renderer, which imports `react-dom/client` (absent in React 17); each public `index.ts` registers and installs it.
+3. **Startup**: the container owns it. It starts services, connects extension collectors, runs `onBeforeRender`, opens the render gate, and applies the initial view. Only then does it schedule `onAfterRender`. It also owns config updates, the resize and visibility listeners, and the live regions in its shadow root. React separately acknowledges the initial view commit before after-render can run. **Put new startup work here, not in React.**
+4. **Renderer seam**: [react-renderer.ts](../src/web-components/shared/react-renderer.ts) defines `mount(target)` → `render(App, inputs)` / `unmount()`. The container loads `App` (`ChatAppEntry`) with the services, so startup logs a failed chunk load on every surface. The container uses the renderer it was given, else the installed default. With neither, it waits for the default. A mount keeps its renderer.
+5. **Two renderers**: the public [index.ts](../src/web-components/cds-aichat/index.ts) installs one `createRoot` renderer for plain web-component hosts. **Import `react-dom/client` in [react-dom-renderer.ts](../src/web-components/shared/react-dom-renderer.ts) only**, and that module from web-component entries only. React [Chat](../src/react/Chat.tsx) and `ChatContainer` share [useChatHostElement](../src/react/useChatHostElement.tsx), which portals `ChatAppEntry` from the host's own root, keyed by mount. It sets the element's properties itself, not through `@lit/react`, whose server build sets none, so host context, events, and error boundaries reach the chat.
+6. **Extension content**: portal hosts and writeable elements land in the outermost element's light DOM, where page CSS reaches them. The container places them through `hostPlacement`; `cds-aichat` adds a forwarding `<slot>` in the container per slot name, so the app's slots project them. **Append extension nodes through the placement, not to the inner container.** A slot whose host is gone shows its fallback again. The plain host service [extensionHosts.ts](../src/chat/services/extensionHosts.ts) owns these hosts for responses, both footer kinds, input nodes, and editor light-DOM content, along with their records and listeners. It connects [lightDomHosts.ts](../src/chat/services/lightDomHosts.ts), which owns the editor's light-DOM hosts and their observer. It keeps one host per slot and attaches it only while the chat is connected, the kind has a callback, and the view reported content.
 7. **Slot callbacks**: the host service and its portal adapters serve both surfaces. The container creates and connects `ExtensionHosts` before before-render. `ChatAppEntry` receives that owner. The React wrapper supplies its request-footer flag before startup; web-component callbacks are checked live. The container adapts each web-component callback into a React render prop; its `HTMLElement` result goes into the slot host as is (`SlotHostPortal`). The adapters only render content and report it from layout effects. **Fix slot behavior in the host service, not in the adapters or Lit.**
 
 ## Mount cleanup
 
 - **Invalidate the mount first.** A retired mount's `onBeforeRender` and `onAfterRender` calls are dropped: every `await` in startup rechecks that its mount is still the current one.
-- **Release outer-host state on detach and on a new mount's before-render.** Both outer elements remove their bus handlers from the old instance and clear slot state. The container also removes nodes it created. Caller-owned children stay.
+- **Release outer-host state on detach and on a new mount's before-render.** `cds-aichat` and the container remove their bus handlers from the old instance and clear slot state. The container also removes nodes it created. Caller-owned children stay.
 - **Then shut down.** Release calls `ServiceManager.shutdown()`; a same-task move keeps the chat.
 
 ## When to work in each layer
@@ -51,7 +53,7 @@ The native input owner keeps values, the editor handle, lazy extensions, drafts,
 | `ChatShell` / `ShellLifecycle` | Native state, DOM callbacks, focus, sizing, subscriptions, resource cleanup |
 | `NativePanels` and native panel bodies | Native frames, slots, hydration, loading, disclaimer, iframe, error, confirmation |
 | `AppShell` / `AppShellPanels` and `ChatAppEntry` | React content, messages, response bodies and footers, citations, markdown, inline errors, portals, commit signal |
-| `ChatContainer` and public React wrappers | Public props, host context, events, consumer React root |
+| `Chat`, deprecated `ChatContainer`, `useChatHostElement` | Public props, host context, events, consumer React root |
 
 This package still requires React. React 17, 18, and 19 remain supported. A future React-optional milestone must replace the message renderer and configured Markdown, citation, error, and consumer content paths. It also needs a host contract for content that does not use React. This milestone keeps SDK exports, host names, and service shutdown unchanged.
 
@@ -82,7 +84,7 @@ The revision is React's `parts` object; a request counts only for it, while its 
 | Guard | Owner | Protects |
 | --- | --- | --- |
 | `current` / `isCurrent()` | `cds-aichat-container` | `boot()` awaits and host callbacks |
-| Microtask release on disconnect | Container, `cds-aichat-custom-element`, `ChatShell` | The chat through a same-task move |
+| Microtask release on disconnect | Container, `cds-aichat`, `ChatShell` | The chat through a same-task move |
 | `generation` | `NativeChatView` | Deferred work and error reports |
 | `lifetime` | `ChatShell` | `whenReady()` waits |
 | `targetGeneration` | `ChatShell` | Message commits for old layout targets |
@@ -100,7 +102,7 @@ The revision is React's `parts` object; a request counts only for it, while its 
 | Symptom | Likely cause | Fix |
 | --- | --- | --- |
 | Web component never renders | No renderer: the page loaded the React entry but not the web-component entry | Import `@carbon/ai-chat/es/web-components/cds-aichat/index.js`; waiting hosts wake when it loads |
-| Slot content not projecting | Host appended to the wrong element, or the app renders no slot by that name | Append to the container element (`cds-aichat-container`) and check the host's `assignedSlot` |
+| Slot content not projecting | Host appended to the wrong element, or the app renders no slot by that name | Append to `cds-aichat` (a page-level container: the container) and check the host's `assignedSlot` |
 | Fallback text hidden | A host node is still assigned to the slot | Remove the host node; the slot falls back to its own children |
 
 ## Related guidance
