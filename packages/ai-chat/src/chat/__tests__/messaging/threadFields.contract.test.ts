@@ -287,12 +287,12 @@ describe('thread values at startup', () => {
       },
     });
     await waitFor(() =>
-      expect(instance.getState().messages.map(({ id }) => id)).toEqual([
+      expect(instance.state.get().messages.map(({ id }) => id)).toEqual([
         'q1',
         'a1',
       ])
     );
-    const [request, response] = instance.getState().messages;
+    const [request, response] = instance.state.get().messages;
     expect(request).toMatchObject(HOST_THREAD);
     expect(threadKeyPaths(response)).toEqual([]);
   });

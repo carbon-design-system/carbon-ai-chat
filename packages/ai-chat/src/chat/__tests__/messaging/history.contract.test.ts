@@ -395,7 +395,7 @@ describe('customLoadHistory at startup', () => {
     expect(JSON.stringify(items)).toBe(before);
     expect(noneFrozen(items)).toBe(true);
     expect(Object.isFrozen(callback)).toBe(false);
-    expect(instance.getState().messages[0].history.error_state).toBe(
+    expect(instance.state.get().messages[0].history.error_state).toBe(
       MessageErrorState.FAILED
     );
   });

@@ -33,7 +33,7 @@ const output: MessageResponse['output'] = {
 
 /** Undeclared fields, snake_case and camelCase, pass to every entry point. */
 export async function passOwnFields(instance: ChatInstance) {
-  await instance.send({
+  await instance.messaging.send({
     input: { text: 'Hello' },
     acme_trace: 1,
     hostThread: 'thread-7',
