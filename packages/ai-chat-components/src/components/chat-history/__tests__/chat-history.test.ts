@@ -278,3 +278,33 @@ describe('history panel item rename invalid state', () => {
     );
   });
 });
+
+describe('history search item disabled state', () => {
+  it('fires history-search-item-selected only while enabled', async () => {
+    const item = (await fixture(html`
+      <cds-aichat-history-search-item id="result-1" name="Result">
+      </cds-aichat-history-search-item>
+    `)) as HTMLElement & {
+      disabled: boolean;
+      updateComplete: Promise<boolean>;
+    };
+
+    let selectedCount = 0;
+    item.addEventListener('history-search-item-selected', () => {
+      selectedCount += 1;
+    });
+
+    item.click();
+    expect(selectedCount).to.equal(1);
+
+    item.disabled = true;
+    await item.updateComplete;
+    expect(item.hasAttribute('disabled')).to.be.true;
+
+    item.click();
+    item.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })
+    );
+    expect(selectedCount).to.equal(1);
+  });
+});

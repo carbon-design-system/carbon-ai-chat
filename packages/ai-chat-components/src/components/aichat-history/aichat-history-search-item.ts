@@ -49,9 +49,20 @@ class CDSAIChatHistorySearchItem extends HostListenerMixin(
   @property({ type: String })
   id;
 
+  /**
+   * Shows the item as a placeholder row, such as "No available chats". It
+   * drops the hover and pointer styles, and clicks and key presses no longer
+   * fire `history-search-item-selected`.
+   */
+  @property({ type: Boolean, reflect: true })
+  disabled = false;
+
   @HostListener('click')
   // @ts-ignore: The decorator refers to this method but TS thinks this method is not referred to
   private _handleClick() {
+    if (this.disabled) {
+      return;
+    }
     // Dispatch a custom event with item details
     const itemActionEvent = new CustomEvent<HistoryItemSelectedEventDetail>(
       'history-search-item-selected',
