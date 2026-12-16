@@ -37,6 +37,7 @@ import {
   focusOnFirstFocusableElement,
   getDeepActiveElement,
   isFocusWithin,
+  isInertInFlatTree,
 } from '../../utils/domUtils';
 import type { FocusTarget } from '../../utils/focusManager';
 import {
@@ -172,6 +173,11 @@ class NativePanels extends NativeChatView {
   private releaseOwner?: () => void;
   private requests = new Map<PanelName, PanelContentRequest>();
   private lastDisclaimerButton?: CDSButton;
+  /**
+   * Where focus was when the chat asked for it while Accept was disabled,
+   * until the user presses a key or a pointer, or Accept takes it.
+   */
+  private deferredDisclaimerFocus?: { from: Element | null };
 
   protected onViewConnected() {
     this.ownerGeneration += 1;
@@ -253,6 +259,7 @@ class NativePanels extends NativeChatView {
     );
     this.own(() => {
       this.ownerActive = false;
+      this.dropDeferredDisclaimerFocus();
       this.releaseOwner?.();
       this.releaseOwner = undefined;
       this.placementGeneration += 1;
@@ -330,6 +337,9 @@ class NativePanels extends NativeChatView {
           // Focus can't land on the button while it's disabled.
           focus: () => doFocus(button),
           hasFocus: () => Boolean(button) && isFocusWithin(button),
+          // Accept stays disabled until the text is read, which the first
+          // open checks after its own focus request.
+          focusWhenAble: () => this.deferDisclaimerFocus(),
         };
       }
       case 'error':
@@ -514,8 +524,76 @@ class NativePanels extends NativeChatView {
     if (this.ownerActive && read !== this.hasReadDisclaimer) {
       this.hasReadDisclaimer = read;
       this.requestUpdate();
+      if (read) {
+        void this.focusDeferredDisclaimer();
+      }
     }
   };
+
+  private deferDisclaimerFocus() {
+    if (!this.deferredDisclaimerFocus) {
+      document.addEventListener(
+        'keydown',
+        this.dropDeferredDisclaimerFocus,
+        true
+      );
+      document.addEventListener(
+        'pointerdown',
+        this.dropDeferredDisclaimerFocus,
+        true
+      );
+    }
+    this.deferredDisclaimerFocus = { from: getDeepActiveElement() };
+  }
+
+  private readonly dropDeferredDisclaimerFocus = () => {
+    this.deferredDisclaimerFocus = undefined;
+    document.removeEventListener(
+      'keydown',
+      this.dropDeferredDisclaimerFocus,
+      true
+    );
+    document.removeEventListener(
+      'pointerdown',
+      this.dropDeferredDisclaimerFocus,
+      true
+    );
+  };
+
+  /**
+   * Once Accept can be pressed, focuses it for a chat focus request that came
+   * while it was disabled, unless the user has pressed a key or a pointer
+   * since. Focus must still be where that request left it, in the panel
+   * where the shell parked it, or out of reach on the page.
+   */
+  private async focusDeferredDisclaimer() {
+    await this.updateComplete;
+    const button = this.disclaimerButton();
+    await button?.updateComplete;
+    const deferred = this.deferredDisclaimerFocus;
+    this.dropDeferredDisclaimerFocus();
+    if (
+      !deferred ||
+      !button ||
+      button.disabled ||
+      this.activePanel() !== 'disclaimer'
+    ) {
+      return;
+    }
+    const frame = this.querySelector<HTMLElement>(
+      ':scope > [data-panel-name="disclaimer"]'
+    );
+    const focused = getDeepActiveElement();
+    if (
+      focused === deferred.from ||
+      !focused ||
+      focused === document.body ||
+      isInertInFlatTree(focused) ||
+      (frame && composedContains(frame, focused))
+    ) {
+      doFocus(button);
+    }
+  }
 
   private renderFrame(options: FrameOptions) {
     const { name, prompt, promptActions } = options;

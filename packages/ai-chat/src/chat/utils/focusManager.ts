@@ -18,6 +18,12 @@ export interface FocusTarget {
   focus(): boolean;
   /** Whether focus is on the target or inside it now. */
   hasFocus(): boolean;
+  /**
+   * For a target that can't take focus yet, such as a disabled button: takes
+   * focus once it can, unless focus has moved by then. Only the chat's own
+   * requests use it; a host's `requestFocus()` reports false and moves none.
+   */
+  focusWhenAble?(): void;
 }
 
 /**
@@ -34,6 +40,22 @@ export function requestFocus(target: FocusTarget | null): boolean {
     consoleError('An error occurred in MainWindow.requestFocus', error);
     return false;
   }
+}
+
+/**
+ * Focuses the target, as {@link requestFocus} does, for the chat's own
+ * request. A target that can't take focus yet takes it once it can.
+ */
+export function requestChatFocus(target: FocusTarget | null): boolean {
+  const landed = requestFocus(target);
+  if (!landed) {
+    try {
+      target?.focusWhenAble?.();
+    } catch (error) {
+      consoleError('An error occurred in MainWindow.requestFocus', error);
+    }
+  }
+  return landed;
 }
 
 /**

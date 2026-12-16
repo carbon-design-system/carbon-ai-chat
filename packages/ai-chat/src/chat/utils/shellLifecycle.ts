@@ -76,7 +76,7 @@ import type { PublicChatState } from '../../types/instance/PublicChatState';
 
 import {
   type FocusTarget,
-  requestFocus as focusTargets,
+  requestChatFocus,
   requestFocusResult,
 } from './focusManager';
 
@@ -587,7 +587,7 @@ export class ShellLifecycle {
       hasFocus: () => composedContains(workspace, getDeepActiveElement()),
     };
   }
-  readonly requestFocus = () => focusTargets(this.focusTarget());
+  readonly requestFocus = () => requestChatFocus(this.focusTarget());
   private panelShown?: {
     intl: IntlShape;
     format: (panelName: string) => string;
