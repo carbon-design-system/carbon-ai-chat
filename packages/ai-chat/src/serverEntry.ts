@@ -27,6 +27,7 @@ export {
   type CustomPanelConfigOptions,
   type DefaultCustomPanelConfigOptions,
   type WorkspaceCustomPanelConfigOptions,
+  type WorkspaceCustomPanelOpenOptions,
   type CustomPanelInstance,
   PanelType,
   type CustomPanels,

@@ -12,6 +12,7 @@ import isEqual from 'lodash-es/isEqual.js';
 import {
   CustomPanelConfigOptions,
   WorkspaceCustomPanelConfigOptions,
+  WorkspaceCustomPanelOpenOptions,
   CustomPanelInstance,
   CustomPanelOpenOptions,
   PanelType,
@@ -330,8 +331,14 @@ function createCustomPanelInstance(
         return;
       }
 
-      const resolvedOptions = (options ??
-        defaultPanelOptions) as CustomPanelConfigOptions;
+      // `focus` steers this open only, so it stays out of the stored options.
+      const { focus, ...workspaceOptionsShown } = (options ??
+        {}) as WorkspaceCustomPanelOpenOptions;
+      const resolvedOptions = (
+        panelType === PanelType.WORKSPACE && options
+          ? workspaceOptionsShown
+          : (options ?? defaultPanelOptions)
+      ) as CustomPanelConfigOptions;
       const store = chatStore(serviceManager);
       const source =
         panelType === PanelType.WORKSPACE ? takeCardSource() : undefined;
@@ -371,11 +378,9 @@ function createCustomPanelInstance(
       }
 
       store.dispatch(setConfig(resolvedOptions));
-      // Only the chat's own controls name a source, so an open with one is a user's action in the chat. It moves
-      // focus into a workspace beside the messages; an open from host code moves none.
       if (panelType === PanelType.WORKSPACE) {
         store.dispatch(
-          viewActions.setWorkspaceCustomPanelOpen(true, Boolean(source))
+          viewActions.setWorkspaceCustomPanelOpen(true, Boolean(focus))
         );
       } else {
         store.dispatch(setOpen(true));

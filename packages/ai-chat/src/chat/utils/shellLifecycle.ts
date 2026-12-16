@@ -1018,7 +1018,7 @@ export class ShellLifecycle {
           cornerEndEnd: theme.corners.endEnd,
           contentMaxWidth: layout.hasContentMaxWidth,
           showWorkspace: workspacePanelState.isOpen,
-          focusWorkspaceOnOpen: Boolean(workspacePanelState.openedFromChat),
+          focusWorkspaceOnOpen: Boolean(workspacePanelState.focusOnOpen),
           workspaceLocation: workspacePanelState.options.preferredLocation,
           showHistory:
             (publicConfig.history?.isOn ?? false) && historyPanelState.isOpen,

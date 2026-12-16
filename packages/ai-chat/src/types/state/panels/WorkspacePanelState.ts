@@ -51,10 +51,10 @@ interface WorkspacePanelState {
   additionalData?: unknown;
 
   /**
-   * True when a user's action in the chat, such as a preview card's button, opened the workspace. Opened beside the
-   * messages, it then takes focus; opened from host code, it takes none.
+   * True when the open asked to move focus into the workspace, as a preview card's button and `open({ focus: true })`
+   * do. Opened beside the messages, it then takes focus.
    */
-  openedFromChat?: boolean;
+  focusOnOpen?: boolean;
 }
 
 export type { WorkspacePanelState };

@@ -16,6 +16,7 @@ import {
   PageObjectId,
   PanelType,
   ViewType,
+  type WorkspaceCustomPanelOpenOptions,
 } from '../../../aiChatEntry';
 import {
   byRole,
@@ -45,14 +46,17 @@ import {
 focusSetup();
 
 /** Puts one button in the workspace's slotted content, and opens it. */
-async function openWorkspace(instance: ChatInstance) {
+async function openWorkspace(
+  instance: ChatInstance,
+  options: WorkspaceCustomPanelOpenOptions = {}
+) {
   const button = document.createElement('button');
   button.textContent = 'Workspace action';
   instance.writeableElements.workspacePanelElement.replaceChildren(button);
   await act(async () => {
     await instance.customPanels
       .getPanel(PanelType.WORKSPACE)
-      .open({ title: 'Focus proof' });
+      .open({ title: 'Focus proof', ...options });
   });
   await expect.poll(() => isVisible(button), FOCUS_WAIT).toBe(true);
   return button;
@@ -149,6 +153,17 @@ describe('inline workspace focus', () => {
       await instance.customPanels.getPanel(PanelType.WORKSPACE).close();
     });
     await expect.poll(() => hasFocus(card), FOCUS_WAIT).toBe(true);
+  });
+
+  it('moves focus into the workspace when host code opens it with focus: true', async () => {
+    const instance = await openWideChat();
+    const button = await openWorkspace(instance, { focus: true });
+    await expect.poll(() => hasFocus(button), FOCUS_WAIT).toBe(true);
+    expect(
+      byTestId(PageObjectId.CHAT_WIDGET).hasAttribute('workspace-in-container')
+    ).toBe(true);
+    // The option steers that open only; it isn't part of the workspace's state.
+    expect(instance.state.get().workspace.options).not.toHaveProperty('focus');
   });
 
   it('leaves focus in the input when host code opens the workspace', async () => {

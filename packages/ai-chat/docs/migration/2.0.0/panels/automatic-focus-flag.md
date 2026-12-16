@@ -22,7 +22,7 @@ After the load, the chat moves focus as it does by default:
 | A panel opens, including the error panel | Into the panel |
 | A panel closes | Back to the control that opened it |
 | A preview card opens the workspace | Into the workspace, beside the messages or over them |
-| Your code opens the workspace | Covering the chat, into the workspace if focus was in the chat. Beside the messages, nowhere |
+| Your code opens the workspace | Covering the chat, into the workspace if focus was in the chat. Beside the messages, nowhere, unless you pass `focus: true` to `open()` |
 | The workspace closes with focus inside it | Back to what had focus when it opened |
 | The home screen's return button | The input |
 | `requestFocus()` | The input, or the open panel on top |
@@ -36,4 +36,6 @@ Panels now take focus on a phone. The input still doesn't.
 
 ### What to do
 
-Nothing, if you set the flag to keep the chat from taking focus on page load. If you used it to keep focus on your page at all times, focus your own control after the change instead, for example in a `view:change` handler.
+When a user's action in your own content opens the workspace, such as a button in a `user_defined` response, pass `focus: true` to the workspace panel's `open()`, as in {@link WorkspaceCustomPanelOpenOptions.focus}. Beside the messages, focus then moves into the workspace, as it does from a preview card.
+
+Nothing else, if you set the flag to keep the chat from taking focus on page load. If you used it to keep focus on your page at all times, focus your own control after the change instead, for example in a `view:change` handler.

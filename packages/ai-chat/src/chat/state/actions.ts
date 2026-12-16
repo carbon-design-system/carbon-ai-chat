@@ -222,9 +222,9 @@ const viewActions = {
       options,
     };
   },
-  /** Opens or closes the workspace. `openedFromChat` marks an open a user started in the chat. */
-  setWorkspaceCustomPanelOpen(isOpen: boolean, openedFromChat = false) {
-    return { type: SET_WORKSPACE_PANEL_OPEN, isOpen, openedFromChat };
+  /** Opens or closes the workspace. `focusOnOpen` moves focus into a workspace that opens beside the messages. */
+  setWorkspaceCustomPanelOpen(isOpen: boolean, focusOnOpen = false) {
+    return { type: SET_WORKSPACE_PANEL_OPEN, isOpen, focusOnOpen };
   },
   setWorkspacePanelData(data: {
     workspaceID?: string;
