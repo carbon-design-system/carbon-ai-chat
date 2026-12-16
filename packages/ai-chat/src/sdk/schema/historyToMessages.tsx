@@ -11,6 +11,7 @@
  * This file takes history store data and transforms it to the schema we use in the Redux messages array.
  */
 
+import cloneDeep from 'lodash-es/cloneDeep.js';
 import { ServiceManager } from '../services/ServiceManager';
 import { DEFAULT_CHAT_MESSAGES_STATE } from '../store/reducerUtils';
 import {
@@ -25,7 +26,7 @@ import ObjectMap from '../../types/utilities/ObjectMap';
 import { HistoryItem, HistoryNote } from '../../types/messaging/History';
 import { FileStatusValue } from '../utils/constants';
 import { findLast } from '../utils/lang/arrayUtils';
-import { deepFreeze } from '../utils/lang/objectUtils';
+import { deepFreezeCopy } from '../utils/lang/objectUtils';
 import {
   addDefaultsToMessage,
   findSelectedChoiceIndex,
@@ -36,7 +37,6 @@ import {
   isRequest,
   isResponse,
   isResponseWithNestedItems,
-  THREAD_ID_MAIN,
   resolveChoiceText,
 } from '../utils/messageUtils';
 import inputItemToLocalItemSchema from './inputItemToLocalItem';
@@ -114,12 +114,6 @@ interface LoadingState {
   localMessagesByOriginalMessageID: ObjectMap<LocalMessageItem[]>;
 
   /**
-   * A map of all the original messages grouped by their threads. Note that a given message may appear in multiple
-   * threads.
-   */
-  threadMessagesByThreadID: ObjectMap<Message[]>;
-
-  /**
    * This is a map of all the messages by their request IDs. This will contain each {@link MessageResponse} with
    * the key being the ID of the corresponding {@link MessageRequest} that the given response is a response to.
    */
@@ -130,11 +124,6 @@ interface LoadingState {
    * find the message that it is related to. This assumes that a given message can only have one related message.
    */
   relatedMessageByID: ObjectMap<Message>;
-
-  /**
-   * The ID of the last sub-thread in the history.
-   */
-  lastThreadID: string;
 
   /**
    * The final result of the loading process.
@@ -170,11 +159,9 @@ async function notesToLoadedHistory(
     allMessages: [],
     allMessagesByID,
     allLocalMessagesByID,
-    threadMessagesByThreadID: {},
     responsesByRequestID: {},
     relatedMessageByID: {},
     localMessagesByOriginalMessageID: {},
-    lastThreadID: null,
     loadedHistory: {
       messageHistory: {
         allMessageItemsByID: allLocalMessagesByID,
@@ -197,10 +184,10 @@ async function notesToLoadedHistory(
     return null;
   }
 
-  // Generate the LocalMessage objects for the messages and divide into threads.
+  // Generate the LocalMessage objects for the messages.
   createLocalMessages(loadingState);
 
-  // Create the ChatMessagesState that correspond to each of the threads.
+  // Create the ChatMessagesState for the messages, in their history order.
   createChatStates(loadingState);
 
   // Locate the most recent welcome node and mark it as such.
@@ -209,12 +196,6 @@ async function notesToLoadedHistory(
   // Find all the options and suggestions and figure out which, if any, options the user chose.
   markSelectedOptions(loadingState);
 
-  // Note: We need to consider if we should clone the LocalMessage objects that get put into multiple threads
-  // (namely the first and last message in a thread that's also added to the main thread). If anything attempts to
-  // modify the ui_state value in those messages, it will affect both. Right now the only time that happens is the
-  // property for doing a11y announcements but since that property isn't active for historical messages, we don't
-  // really have to do this now. This is a bit of a landmine I'm leaving here for now so sorry :-). To do the clone
-  // the only thing that needs to be different is the ID.
   return loadingState.loadedHistory;
 }
 
@@ -238,6 +219,9 @@ async function notesToMessages(
     return;
   }
 
+  // The object the host passed in for each copy the chat loads.
+  const callerMessages = new Map<Message, Message>();
+
   // Find all the messages from history.
   notes.forEach((note) => {
     const sessionHistory = (note as HistoryNote).body;
@@ -249,7 +233,10 @@ async function notesToMessages(
         !isEventRequest(message) &&
         (isRequest(message) || isResponse(message))
       ) {
-        addMessage(message, loadingState, historyItem);
+        // The chat writes onto and freezes its own copy. The host's object stays as it was passed.
+        const copy = cloneDeep(message);
+        callerMessages.set(copy, message);
+        addMessage(copy, loadingState, historyItem);
       }
     };
 
@@ -300,8 +287,10 @@ async function notesToMessages(
   };
   await serviceManager.eventBus.fire(beginEvent, serviceManager.instance);
 
-  // The message is not allowed to be modified so freeze it.
-  allMessages.forEach(deepFreeze);
+  // The message is not allowed to be modified so freeze it, except for values it still shares with the host's object.
+  allMessages.forEach((message) =>
+    deepFreezeCopy(message, callerMessages.get(message))
+  );
 
   // Fire the event that says we're done loading from history.
   await serviceManager.eventBus.fire(
@@ -318,7 +307,7 @@ function addMessage(
   loadingState: LoadingState,
   historyItem: HistoryItem
 ) {
-  // Ensure every message has a stable id, thread_id, history, and ui_state_internal so
+  // Ensure every message has a stable id, history, and ui_state_internal so
   // downstream maps (allMessagesByID, localMessagesByOriginalMessageID) never collide at
   // the `undefined` key when the caller omits an id (e.g. SYSTEM date separators).
   addDefaultsToMessage(message as Parameters<typeof addDefaultsToMessage>[0]);
@@ -328,10 +317,6 @@ function addMessage(
   // Make sure the message has the timestamp that was generated by the service and not the potentially
   // client generated timestamp it originally had.
   message.history.timestamp = new Date(historyItem.time).getTime();
-
-  if (message.thread_id !== THREAD_ID_MAIN) {
-    loadingState.lastThreadID = message.thread_id;
-  }
 
   loadingState.allMessagesByID[message.id] = message;
   loadingState.allMessages.push(message);
@@ -393,8 +378,6 @@ function createLocalMessages(loadingState: LoadingState) {
         });
       }
     }
-
-    addMessageToThread(message, loadingState);
   });
 }
 
@@ -409,33 +392,13 @@ function getResponseItems(message: unknown): GenericItem[] {
 }
 
 /**
- * Adds the given message to the given thread. If the message is the first message in its thread, it will also be
- * added to the main thread.
- */
-function addMessageToThread(message: Message, loadingState: LoadingState) {
-  // Messages from the server may have a thread ID if a multi-turn has started. Make sure anything that's not an
-  // agent thread is put into the main thread.
-  const { threadMessagesByThreadID } = loadingState;
-  let thread = threadMessagesByThreadID[THREAD_ID_MAIN];
-  if (!thread) {
-    thread = [];
-    threadMessagesByThreadID[THREAD_ID_MAIN] = thread;
-  }
-
-  thread.push(message);
-}
-
-/**
- * Creates all of the {@link ChatMessagesState} objects that all the appropriate threads.
+ * Creates the {@link ChatMessagesState} for every loaded message, in history order.
  */
 function createChatStates(loadingState: LoadingState) {
-  const {
-    loadedHistory,
-    threadMessagesByThreadID,
-    localMessagesByOriginalMessageID,
-  } = loadingState;
+  const { loadedHistory, allMessages, localMessagesByOriginalMessageID } =
+    loadingState;
   loadedHistory.messageHistory.assistantMessageState = toChatMessageState(
-    threadMessagesByThreadID[THREAD_ID_MAIN],
+    allMessages,
     localMessagesByOriginalMessageID
   );
 }
@@ -472,14 +435,13 @@ function toChatMessageState(
 function markIsLatestWelcomeNode(loadingState: LoadingState) {
   const {
     responsesByRequestID,
-    threadMessagesByThreadID,
+    allMessages,
     localMessagesByOriginalMessageID,
   } = loadingState;
-  const mainThreadMessages = threadMessagesByThreadID[THREAD_ID_MAIN];
 
   // Look for the most recent welcome message.
   const welcomeRequest = findLast(
-    mainThreadMessages,
+    allMessages,
     (message) => isRequest(message) && message.history.is_welcome_request
   );
 

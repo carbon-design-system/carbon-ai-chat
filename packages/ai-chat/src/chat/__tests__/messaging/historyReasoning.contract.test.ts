@@ -17,6 +17,7 @@ import {
   MessageResponse,
   MessageResponseTypes,
   MessageState,
+  isMessageResponse,
 } from '../../../aiChatEntry';
 import { contractChat, contractSetup } from '../helpers/contract';
 
@@ -44,7 +45,7 @@ const response = (
 });
 
 function reasoningValues(message: Readonly<Message>) {
-  if (!message || !('message_options' in message)) {
+  if (!isMessageResponse(message)) {
     return [];
   }
   const content = message.message_options?.reasoning?.content;
@@ -215,16 +216,18 @@ describe('history reasoning callback ownership', () => {
       output: { generic: [{ text: 'Latest' }] },
     });
     expect(
-      'output' in after.messages[0] && after.messages[0].output.generic
+      isMessageResponse(after.messages[0]) && after.messages[0].output.generic
     ).toHaveLength(1);
     expect(before.messages[0]).toMatchObject({ context: { obsolete: true } });
     expect(
-      'output' in before.messages[0] && before.messages[0].output.generic
+      isMessageResponse(before.messages[0]) && before.messages[0].output.generic
     ).toHaveLength(3);
   });
 
   it('preserves prototype context and readonly class callbacks when replacing history', async () => {
     class HostResponse implements MessageResponse {
+      [key: string]: unknown;
+
       id = ID;
       output: MessageResponse['output'];
       message_options = response(['class item']).message_options;

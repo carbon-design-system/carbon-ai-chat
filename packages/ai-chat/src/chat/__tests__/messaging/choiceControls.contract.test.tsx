@@ -287,4 +287,54 @@ describe('public choice controls', () => {
       await act(async () => mount.unmount());
     }
   });
+
+  it('sends option and post-back requests with no thread fields', async () => {
+    const mount = await mountChoices();
+    try {
+      await act(() =>
+        mount.instance.messaging.addMessage(
+          responseOf('option-thread', [
+            {
+              response_type: MessageResponseTypes.OPTION,
+              options: [
+                { label: 'Pick me', value: { input: { text: 'picked' } } },
+              ],
+            },
+          ])
+        )
+      );
+      await waitFor(() =>
+        expect(allByRole('button', 'Pick me')).toHaveLength(1)
+      );
+      await click(byRole('button', 'Pick me'));
+      const option = await mount.sent(1);
+      await act(() =>
+        mount.instance.messaging.addMessage(
+          responseOf('button-thread', [
+            {
+              response_type: MessageResponseTypes.BUTTON,
+              button_type: ButtonItemType.POST_BACK,
+              label: 'Press me',
+              value: { input: { text: 'pressed' } },
+            },
+          ])
+        )
+      );
+      await waitFor(() =>
+        expect(allByRole('button', 'Press me')).toHaveLength(1)
+      );
+      await click(byRole('button', 'Press me'));
+      const button = await mount.sent(2);
+      for (const request of [option, button]) {
+        expect(request.history.is_choice_request).toBe(true);
+        expect(request).not.toHaveProperty('thread_id');
+        expect(request).not.toHaveProperty('parent_thread_id');
+      }
+      for (const message of mount.instance.state.get().messages) {
+        expect(message).not.toHaveProperty('thread_id');
+      }
+    } finally {
+      await act(async () => mount.unmount());
+    }
+  });
 });

@@ -67,6 +67,9 @@ export interface PublicConfigMessaging extends ChatSDKConfigMessaging<ChatInstan
    * this function is defined, it will be used instead of any other mechanism for fetching history.
    *
    * If this function is mutated after it was initially called, the chat does not re-call it.
+   *
+   * The chat copies each message you return, as {@link ChatInstanceMessaging.insertHistory} does. Your items stay as
+   * they were and aren't frozen. To know a message's ID, set `id` yourself.
    */
   customLoadHistory?: (instance: ChatInstance) => Promise<HistoryItem[]>;
 

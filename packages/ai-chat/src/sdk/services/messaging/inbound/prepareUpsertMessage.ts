@@ -11,7 +11,14 @@ import cloneDeep from 'lodash-es/cloneDeep.js';
 import { MessageState } from '../../../../types/config/MessagingConfig';
 import type { MessageResponse } from '../../../../types/messaging/Messages';
 
-function prepareUpsertMessage(result: MessageResponse): MessageResponse {
+/**
+ * Checks an updater's result and returns the message the chat writes onto. That is a copy, unless the
+ * updater returned the `previous` copy the chat handed it, so the caller's own object stays as it was.
+ */
+function prepareUpsertMessage(
+  result: MessageResponse,
+  previous: MessageResponse | undefined
+): MessageResponse {
   if (result === null || result === undefined) {
     throw new TypeError(
       'upsertMessage: updater must return a MessageResponse, received null/undefined.'
@@ -23,10 +30,7 @@ function prepareUpsertMessage(result: MessageResponse): MessageResponse {
     );
   }
 
-  if (Object.isFrozen(result)) {
-    result = cloneDeep(result);
-  }
-  return result;
+  return result === previous ? result : cloneDeep(result);
 }
 
 function transitionOf(

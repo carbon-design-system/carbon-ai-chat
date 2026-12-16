@@ -15,6 +15,7 @@ import {
   type GenericItem,
   type MessageResponse,
 } from '../../types/messaging/Messages';
+import { isMessageResponse } from '../../types/messaging/messageGuards';
 import { textResponse, withSDK } from './helpers/publicContract';
 
 async function bounded<T>(work: Promise<T>, label: string): Promise<T> {
@@ -83,7 +84,7 @@ describe('SDK native write boundaries', () => {
       const completed = sdk.state
         .get()
         .messages.find((item) => item.id === initial.id);
-      if (!completed || !('output' in completed)) {
+      if (!isMessageResponse(completed)) {
         throw new Error('Expected the completed public response');
       }
       expect(completed.output.generic).toEqual(initial.output.generic);

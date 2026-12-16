@@ -18,6 +18,7 @@ import {
 } from '../../types/events/eventBusTypes';
 import { MessageErrorState } from '../../types/messaging/LocalMessageItem';
 import type { MessageRequest } from '../../types/messaging/Messages';
+import { isMessageRequest } from '../../types/messaging/messageGuards';
 import { textResponse, withSDK } from './helpers/publicContract';
 
 function gate() {
@@ -94,7 +95,7 @@ describe('SDK public turn failure recovery', () => {
               .get()
               .messages.find(
                 (message) =>
-                  'input' in message &&
+                  isMessageRequest(message) &&
                   'text' in message.input &&
                   message.input.text === 'Fail this running request'
               )

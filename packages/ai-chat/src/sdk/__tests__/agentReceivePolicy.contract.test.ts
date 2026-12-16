@@ -26,6 +26,7 @@ import {
   type TextItem,
   type UserDefinedItem,
 } from '../../types/messaging/Messages';
+import { isMessageResponse } from '../../types/messaging/messageGuards';
 import { storedResponse, texts, withSDK } from './helpers/publicContract';
 
 function gate() {
@@ -140,7 +141,7 @@ describe('SDK agent receive policy', () => {
             sdk.state
               .get()
               .messages.flatMap((message) =>
-                'output' in message ? message.output.generic : []
+                isMessageResponse(message) ? message.output.generic : []
               )
               .some(
                 (item) =>
@@ -159,14 +160,14 @@ describe('SDK agent receive policy', () => {
             sdk.state
               .get()
               .messages.flatMap((message) =>
-                'output' in message ? texts(message) : []
+                isMessageResponse(message) ? texts(message) : []
               )
           ).toContain('Current agent reply');
           expect(
             sdk.state
               .get()
               .messages.flatMap((message) =>
-                'output' in message ? texts(message) : []
+                isMessageResponse(message) ? texts(message) : []
               )
           ).not.toContain('Cancel this agent reply');
           expect(sdk.state.get().humanAgent.isConnected).toBe(true);

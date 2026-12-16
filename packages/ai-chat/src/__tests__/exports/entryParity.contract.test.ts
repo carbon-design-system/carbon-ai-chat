@@ -63,6 +63,8 @@ const SHARED = [
   'enLanguagePack',
   'findNodesByType',
   'getRawText',
+  'isMessageRequest',
+  'isMessageResponse',
   'mapNodes',
   'removeNodesByType',
   'setHostOriginMeta',

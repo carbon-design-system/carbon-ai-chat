@@ -121,6 +121,43 @@ describeShared('upsertMessage stores the updater result', (makeDriver) => {
     expect(textsOf(chat, 'm1')).toEqual(['edited']);
   });
 
+  it('stores a frozen message the updater returns, under the call ID', async () => {
+    const chat = await makeDriver();
+    const frozen = textResponse('frozen');
+    Object.freeze(frozen.output.generic[0]);
+    Object.freeze(frozen.output.generic);
+    Object.freeze(frozen.output);
+    Object.freeze(frozen);
+    await act(() =>
+      chat.messaging.upsertMessage('m1', MessageState.COMPLETE, () => frozen)
+    );
+    expect(chat.messages().map((message) => message.id)).toEqual(['m1']);
+    expect(textsOf(chat, 'm1')).toEqual(['frozen']);
+  });
+
+  it('leaves an object the updater keeps and returns as it was, and unfrozen', async () => {
+    const chat = await makeDriver();
+    const kept = textResponse('kept');
+    const before = structuredClone(kept);
+    const events = recordEvents(chat, RECEIVE_EVENTS);
+    await act(() =>
+      chat.messaging.upsertMessage('m1', MessageState.STREAMING, () => kept)
+    );
+    await act(() =>
+      chat.messaging.upsertMessage('m1', MessageState.COMPLETE, () => kept)
+    );
+    expect(kept).toEqual(before);
+    expect(kept).not.toHaveProperty('id');
+    expect(Object.isFrozen(kept)).toBe(false);
+    expect(
+      events.events.every((event) => (event as BusEventReceive).data !== kept)
+    ).toBe(true);
+    const [stored] = chat.messages();
+    expect(stored.id).toBe('m1');
+    expect(typeof stored.history.timestamp).toBe('number');
+    expect(textsOf(chat, 'm1')).toEqual(['kept']);
+  });
+
   it('hands the updater a copy: edits to it are lost if it throws', async () => {
     const chat = await makeDriver();
     await upsertText(chat, 'm1', MessageState.STREAMING, 'first');
@@ -438,7 +475,6 @@ describeShared('upsertMessage keeps receive edits', (makeDriver) => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
     const receive = vi.fn((event: BusEventReceive) => {
       retained = chat.messages()[0] as MessageResponse;
-      expect(event.data).toBe(response);
       (event.data.output.generic[0] as { text: string }).text = 'edited';
       throw failure;
     });
@@ -455,6 +491,7 @@ describeShared('upsertMessage keeps receive edits', (makeDriver) => {
       });
       expect(receive).toHaveBeenCalledTimes(1);
       expect(outputTexts(retained)).toEqual(['before']);
+      expect(outputTexts(response)).toEqual(['before']);
       expect(textsOf(chat, response.id)).toEqual(['edited']);
     } finally {
       log.mockRestore();

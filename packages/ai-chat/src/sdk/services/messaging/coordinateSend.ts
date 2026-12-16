@@ -14,7 +14,7 @@ import {
   selectInputState,
   selectIsInputToHumanAgent,
 } from '../../store/selectors';
-import { addDefaultsToMessage, THREAD_ID_MAIN } from '../../utils/messageUtils';
+import { addDefaultsToMessage } from '../../utils/messageUtils';
 import { consoleError } from '../../utils/miscUtils';
 import { deepFreeze } from '../../utils/lang/objectUtils';
 import { assertNoInFlightUpload } from './assertNoInFlightUpload';
@@ -60,7 +60,6 @@ async function coordinateSend(
           message,
           uuid(),
           Date.now(),
-          THREAD_ID_MAIN,
           MessageInputType.TEXT
         )
       : message;

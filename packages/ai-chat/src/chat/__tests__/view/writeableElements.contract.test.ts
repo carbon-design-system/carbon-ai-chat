@@ -340,19 +340,23 @@ const T0 = '2026-01-01T00:00:00.000Z';
 const T1 = '2026-01-01T00:00:01.000Z';
 
 /** A welcome request and its reply, as history hands them back. */
-function welcomeHistory(text: string): HistoryItem[] {
+function welcomeHistory(
+  text: string,
+  suffix = '',
+  times: [string, string] = [T0, T1]
+): HistoryItem[] {
   const request: MessageRequest = {
-    id: 'welcome-request',
+    id: `welcome-request${suffix}`,
     input: { message_type: MessageInputType.TEXT, text: '' },
     history: { is_welcome_request: true, silent: true },
   };
   return [
-    { message: request, time: T0 },
+    { message: request, time: times[0] },
     {
-      message: textResponse(text, 'welcome-reply', {
-        request_id: 'welcome-request',
+      message: textResponse(text, `welcome-reply${suffix}`, {
+        request_id: `welcome-request${suffix}`,
       }),
-      time: T1,
+      time: times[1],
     },
   ];
 }
@@ -383,6 +387,33 @@ describe('welcomeNodeBeforeElement', () => {
         getByTestId(PageObjectId.MAIN_PANEL)
       )
     ).toBe(true);
+  });
+
+  it('shows only above the latest welcome reply when history holds two', async () => {
+    const { tracked } = await mountWith([N.WELCOME_NODE_BEFORE_ELEMENT], {
+      messaging: {
+        customSendMessage: fakeBackend().customSendMessage,
+        customLoadHistory: async () => [
+          ...welcomeHistory('First welcome', '-1'),
+          {
+            message: { id: 'question', input: { text: 'Between' } },
+            time: '2026-01-01T00:00:02.000Z',
+          },
+          ...welcomeHistory('Second welcome', '-2', [
+            '2026-01-01T00:00:03.000Z',
+            '2026-01-01T00:00:04.000Z',
+          ]),
+        ],
+      },
+    });
+    await waitFor(() => expect(textNode('Second welcome')).not.toBeNull());
+    tracked.set(textNode('First welcome'), 'first welcome');
+    tracked.set(textNode('Second welcome'), 'second welcome');
+    expect(layout(tracked, [])).toEqual([
+      'first welcome',
+      N.WELCOME_NODE_BEFORE_ELEMENT,
+      'second welcome',
+    ]);
   });
 
   it('does not show above a reply the host adds to the live welcome request', async () => {

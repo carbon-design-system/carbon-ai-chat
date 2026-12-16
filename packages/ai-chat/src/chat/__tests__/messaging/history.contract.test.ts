@@ -14,9 +14,12 @@ import {
   BusEventHistoryEnd,
   BusEventType,
   ChatInstance,
+  FileStatusValue,
   HistoryItem,
   Message,
+  MessageErrorState,
   MessageResponse,
+  MessageResponseTypes,
   OnErrorData,
   OnErrorType,
   ViewType,
@@ -62,6 +65,36 @@ const texts = (message: Message) => outputTexts(message as MessageResponse);
 
 const eventIDs = (event: BusEventHistoryBegin | BusEventHistoryEnd) =>
   event.messages.map(({ id }) => id);
+
+/**
+ * History items with an upload the user left mid-way, which the chat restores as failed, and a
+ * response whose payload holds a function.
+ */
+function itemsWithUpload(callback: () => string): HistoryItem[] {
+  const response = historyResponse('a1', 'hi', T1, 'q1');
+  (response.message as MessageResponse).output.generic[0].user_defined = {
+    callback,
+  };
+  return [
+    {
+      message: {
+        id: 'q1',
+        input: { text: 'report.pdf' },
+        history: { file_upload_status: FileStatusValue.UPLOADING },
+      },
+      time: T0,
+    },
+    response,
+  ];
+}
+
+/** True when nothing in the value, functions included, is frozen. */
+function noneFrozen(value: unknown): boolean {
+  if (!value || (typeof value !== 'object' && typeof value !== 'function')) {
+    return true;
+  }
+  return !Object.isFrozen(value) && Object.values(value).every(noneFrozen);
+}
 
 /** Freezes the value and everything it holds, the way an immutable store does. */
 function deepFrozen<T>(value: T): T {
@@ -136,10 +169,30 @@ describeShared('insertHistory', (makeDriver) => {
     expect(texts(messages[1])).toEqual(['hi']);
   });
 
+  it("leaves the host's items as they were and unfrozen, even an upload it restores as failed", async () => {
+    const chat = await makeDriver();
+    const callback = () => 'host callback';
+    const items = itemsWithUpload(callback);
+    // JSON leaves the function out; noneFrozen covers it.
+    const before = JSON.stringify(items);
+    await act(() => chat.messaging.insertHistory(items));
+    expect(JSON.stringify(items)).toBe(before);
+    expect(noneFrozen(items)).toBe(true);
+    expect(Object.isFrozen(callback)).toBe(false);
+    const [request] = chat.messages();
+    expect(request.history.error_state).toBe(MessageErrorState.FAILED);
+    expect(ids(chat)).toEqual(['q1', 'a1']);
+  });
+
   it('accepts items it was given in an earlier call', async () => {
     const chat = await makeDriver();
     const items = [historyResponse('a1', 'hi', T0)];
     await act(() => chat.messaging.insertHistory(items));
+    expect(noneFrozen(items)).toBe(true);
+    (items[0].message as MessageResponse).output.generic[0] = {
+      response_type: MessageResponseTypes.TEXT,
+      text: 'hi again',
+    };
     const events = recordEvents(chat, HISTORY_EVENTS);
     await act(async () => {
       await expect(
@@ -150,6 +203,7 @@ describeShared('insertHistory', (makeDriver) => {
     const [end] = events.of<BusEventHistoryEnd>(BusEventType.HISTORY_END);
     expect(eventIDs(end)).toEqual(['a1']);
     expect(ids(chat)).toEqual(['a1']);
+    expect(texts(chat.messages()[0])).toEqual(['hi again']);
   });
 
   it('lists an ID inserted again once, at its first position, with the later content', async () => {
@@ -329,6 +383,21 @@ describe('customLoadHistory at startup', () => {
     expect(state.activeResponseId).toBe('a1');
     expect(state.status).toBe('ready');
     expect(backend.requests).toHaveLength(0);
+  });
+
+  it('leaves the items it returns as they were and unfrozen, even an upload it restores as failed', async () => {
+    const callback = () => 'host callback';
+    const items = itemsWithUpload(callback);
+    // JSON leaves the function out; noneFrozen covers it.
+    const before = JSON.stringify(items);
+    const { instance } = await mountWithHistory(async () => items);
+    await waitFor(() => expect(stateIDs(instance)).toEqual(['q1', 'a1']));
+    expect(JSON.stringify(items)).toBe(before);
+    expect(noneFrozen(items)).toBe(true);
+    expect(Object.isFrozen(callback)).toBe(false);
+    expect(instance.getState().messages[0].history.error_state).toBe(
+      MessageErrorState.FAILED
+    );
   });
 
   it('sends the welcome and fires no history events when it returns no items', async () => {

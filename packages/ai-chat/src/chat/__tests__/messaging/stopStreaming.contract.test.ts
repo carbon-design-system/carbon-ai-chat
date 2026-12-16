@@ -652,7 +652,6 @@ describe('the stop button', () => {
     expect(request.id).toBe(started.sent.request.id);
     expect(notice).toEqual({
       id: expect.any(String),
-      thread_id: 'main',
       history: { timestamp: expect.any(Number) },
       output: {
         generic: [

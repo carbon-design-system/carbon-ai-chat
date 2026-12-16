@@ -14,6 +14,7 @@
 
 import { OnErrorType } from '../../../types/config/ErrorConfig';
 import type { ChatInstance } from '../../../types/instance/ChatInstance';
+import { isMessageRequest } from '../../../types/messaging/messageGuards';
 import {
   createBaseConfig,
   bootChat,
@@ -25,7 +26,7 @@ import {
 function requestIDs(instance: ChatInstance) {
   return instance.state
     .get()
-    .messages.filter((message) => 'input' in message)
+    .messages.filter(isMessageRequest)
     .map((message) => message.id);
 }
 

@@ -12,7 +12,7 @@ import {
   HumanAgentMessageType,
   PageObjectId,
   ViewType,
-  type MessageResponse,
+  isMessageResponse,
 } from '../../../aiChatEntry';
 import {
   accessibleName,
@@ -78,8 +78,8 @@ describe('public agent unread count', () => {
           .get()
           .messages.some(
             (message) =>
-              'output' in message &&
-              (message as MessageResponse).output.generic.some(
+              isMessageResponse(message) &&
+              message.output.generic.some(
                 (item) =>
                   item.agent_message_type ===
                   HumanAgentMessageType.CHAT_WAS_ENDED

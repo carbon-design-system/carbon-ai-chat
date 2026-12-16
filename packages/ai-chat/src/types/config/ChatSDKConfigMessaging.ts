@@ -66,6 +66,9 @@ export interface ChatSDKConfigMessaging<
   /**
    * Loads the conversation's history. When set, the chat uses it instead of any other way of
    * fetching history. Changing it after the chat has called it has no effect.
+   *
+   * The chat copies each message you return before it adds its defaults. Your items stay as they
+   * were and aren't frozen. To know a message's ID, set `id` yourself.
    */
   customLoadHistory?: (instance: I) => Promise<HistoryItem[]>;
 }

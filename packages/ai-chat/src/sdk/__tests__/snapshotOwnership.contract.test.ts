@@ -166,7 +166,10 @@ describe('SDK unread message snapshots', () => {
       expect(stored.output.generic[1]).toMatchObject({
         text: 'full-message edit',
       });
-      expect(response.output).toEqual(stored.output);
+      expect(response.output.generic[0].user_defined).toEqual({
+        value: 'before',
+      });
+      expect(response.output.generic[1]).toMatchObject({ text: 'before' });
     });
   });
 });

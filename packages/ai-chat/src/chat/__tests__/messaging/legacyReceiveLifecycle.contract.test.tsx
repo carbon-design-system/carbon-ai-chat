@@ -47,12 +47,9 @@ async function bounded<T>(work: Promise<T>, label: string): Promise<T> {
 describe('public legacy receive lifecycle', () => {
   contractSetup();
 
-  it('accepts the same caller object after addMessage freezes it and delivers receive again', async () => {
+  it('accepts the same caller object twice and delivers receive again', async () => {
     const mount = await contractChat({ messaging: { skipWelcome: true } });
-    const message = textResponse(
-      'Same frozen response',
-      'same-frozen-response'
-    );
+    const message = textResponse('Same response', 'same-response');
     let receives = 0;
     const listener = {
       type: BusEventType.RECEIVE,
@@ -63,7 +60,6 @@ describe('public legacy receive lifecycle', () => {
     mount.instance.on(listener);
     try {
       await act(() => mount.instance.messaging.addMessage(message));
-      expect(Object.isFrozen(message)).toBe(true);
       await act(() => mount.instance.messaging.addMessage(message));
       expect(receives).toBe(2);
       expect(
@@ -74,7 +70,7 @@ describe('public legacy receive lifecycle', () => {
       expect(
         mount.instance.state.get().messages.find(({ id }) => id === message.id)
       ).toMatchObject({
-        output: { generic: [{ text: 'Same frozen response' }] },
+        output: { generic: [{ text: 'Same response' }] },
       });
     } finally {
       mount.instance.off(listener);

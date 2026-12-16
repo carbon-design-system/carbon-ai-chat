@@ -17,6 +17,7 @@ import {
   type ServiceDesk,
   type ServiceDeskCallback,
   type StructuredData,
+  isMessageRequest,
 } from '../../../aiChatEntry';
 import {
   DANA,
@@ -259,7 +260,7 @@ describe('public upload and agent submission ownership', () => {
           .get()
           .messages.some(
             (message) =>
-              'input' in message &&
+              isMessageRequest(message) &&
               'text' in message.input &&
               message.input.text === 'Cancel this actual agent message'
           )

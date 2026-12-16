@@ -7,7 +7,6 @@
  *  @license
  */
 
-import cloneDeep from 'lodash-es/cloneDeep.js';
 import merge from 'lodash-es/merge.js';
 import actions from '../../store/actions';
 import {
@@ -35,15 +34,8 @@ class HistoryWorkflow {
     const state = this.serviceManager.store.getState();
     const ownership = captureMessageOwnership(this.serviceManager.store);
 
-    // The chat writes its defaults onto each message, which a frozen one can't take.
-    const items = messages?.map((item) =>
-      item && Object.isFrozen(item.message)
-        ? { ...item, message: cloneDeep(item.message) }
-        : item
-    );
-
     const notes: { notes: HistoryNote[] } = {
-      notes: [{ body: items }],
+      notes: [{ body: messages }],
     };
     const history = await this.serviceManager.historyService.loadHistory(notes);
 
