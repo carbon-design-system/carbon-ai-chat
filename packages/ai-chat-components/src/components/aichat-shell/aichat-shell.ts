@@ -41,7 +41,7 @@ function panelName(panel: CDSAIChatPanel): string {
 }
 
 /**
- * @fires {CustomEvent<null>} cds-aichat-shell-panel-focus-fallback - A closed panel has no focusable trigger or active panel. Focus an appropriate fallback.
+ * @fires {CustomEvent<null>} cds-aichat-shell-panel-focus-fallback - A closed panel, or the inline workspace closing, has no focusable trigger or active panel. Focus an appropriate fallback.
  * @slot header - Chat header content.
  * @slot header-after - Content directly below the chat header.
  * @slot messages - Conversation content.

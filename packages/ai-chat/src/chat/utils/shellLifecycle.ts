@@ -102,7 +102,12 @@ import {
 
 import { matchesShortcut } from './keyboardUtils';
 
-import { getDeepActiveElement, SCROLLBAR_WIDTH } from './domUtils';
+import {
+  focusOnFirstFocusableElement,
+  getDeepActiveElement,
+  isInertInFlatTree,
+  SCROLLBAR_WIDTH,
+} from './domUtils';
 
 import {
   consoleError,
@@ -142,6 +147,7 @@ import {
 } from '../state';
 
 import { chatStore } from '../services/attachChatView';
+import { composedContains } from '@carbon/ai-chat-components/es/globals/utils/focus-utils.js';
 
 import { joinPersistedState } from '../state';
 import { writeableElementsOf } from './writeableElements';
@@ -532,9 +538,9 @@ export class ShellLifecycle {
     });
   };
   /**
-   * Where focus belongs: the open panel on top, else the input. On a phone
-   * the input is never the target, since focusing it opens the on-screen
-   * keyboard.
+   * Where focus belongs: the open panel on top, then the workspace when it
+   * covers the input as a panel, else the input. On a phone the input is
+   * never the target, since focusing it opens the on-screen keyboard.
    */
   private focusTarget(): FocusTarget | null {
     const manager = this.viewState.serviceManager;
@@ -543,12 +549,42 @@ export class ShellLifecycle {
     if (active) {
       return panels.panelFocusTarget(active);
     }
+    const workspace = this.coveringWorkspaceTarget();
+    if (workspace) {
+      return workspace;
+    }
     if (IS_MOBILE) {
       return null;
     }
     return {
       focus: () => requestComposerFocus(manager),
       hasFocus: () => composerHasFocus(manager),
+    };
+  }
+  /**
+   * The open workspace's first control, when the workspace shows as a panel
+   * over the messages and input. Beside them, the input stays the target.
+   */
+  private coveringWorkspaceTarget(): FocusTarget | null {
+    const targets = this.targets;
+    const workspace = targets?.widget?.querySelector<HTMLElement>(
+      ':scope > [slot="workspace"]'
+    );
+    const covered = targets?.input ?? targets?.messages;
+    if (
+      !workspace ||
+      !covered ||
+      !chatStore(this.viewState.serviceManager).getState().view
+        .workspacePanelState.isOpen ||
+      !isInertInFlatTree(covered) ||
+      isInertInFlatTree(workspace)
+    ) {
+      return null;
+    }
+    return {
+      focus: () => focusOnFirstFocusableElement(workspace),
+      // Host content is slotted in, so follow the flat tree.
+      hasFocus: () => composedContains(workspace, getDeepActiveElement()),
     };
   }
   readonly requestFocus = () => focusTargets(this.focusTarget());

@@ -425,6 +425,24 @@ function isDirectionRTL(): boolean {
   return document.dir === 'rtl' || document.documentElement.dir === 'rtl';
 }
 
+/**
+ * Whether `node` or an ancestor in the flat tree is inert, such as content a
+ * panel covers. Slotted content takes inertness from where it shows, which
+ * the light DOM parents don't tell.
+ */
+function isInertInFlatTree(node: Node | null | undefined): boolean {
+  for (let current = node; current;) {
+    if (current instanceof HTMLElement && current.inert) {
+      return true;
+    }
+    current =
+      (current as Element | Text).assignedSlot ??
+      current.parentElement ??
+      (current.getRootNode() as ShadowRoot).host;
+  }
+  return false;
+}
+
 export {
   SCROLLBAR_WIDTH,
   doScrollElementIntoView,
@@ -434,6 +452,7 @@ export {
   focusOnFirstFocusableElement,
   getDeepActiveElement,
   isFocusWithin,
+  isInertInFlatTree,
   nodeToText,
   isDirectionRTL,
 };

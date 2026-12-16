@@ -18,6 +18,11 @@ import {
   areWorkspaceAttributesCorrect,
   shouldSkipWorkspaceUpdate,
 } from './workspace-manager-utils.js';
+import {
+  composedContains,
+  getDeepActiveElement,
+} from '../../globals/utils/focus-utils.js';
+import { prefix } from '../../globals/settings.js';
 
 const WORKSPACE_MIN_WIDTH_FALLBACK = 640;
 const MESSAGES_MIN_WIDTH_FALLBACK = 320;
@@ -50,6 +55,8 @@ interface WorkspaceState {
  * Manages workspace layout, responsive behavior, and transitions for cds-aichat-shell.
  * Handles switching between inline and panel modes based on available width,
  * and orchestrates smooth transitions when workspace visibility changes.
+ *
+ * @eventOwner {import('./aichat-shell.js').default}
  */
 export class WorkspaceManager {
   private state: WorkspaceState = {
@@ -80,6 +87,9 @@ export class WorkspaceManager {
     visible: boolean;
     inPanel: boolean;
   } | null = null;
+  /** What had focus when the workspace opened, to return to when it closes. */
+  private returnTarget: Element | null = null;
+  private restoreFrame?: number;
 
   constructor(
     private readonly shellRoot: HTMLElement,
@@ -119,6 +129,8 @@ export class WorkspaceManager {
     this.clearExpansionTimers();
     this.clearContractionTimers();
     this.cssPropertyObserver?.disconnect();
+    this.cancelFocusRestore();
+    this.returnTarget = null;
   }
 
   /**
@@ -374,6 +386,8 @@ export class WorkspaceManager {
   }
 
   private handleShowWorkspaceEnabled(): void {
+    this.cancelFocusRestore();
+    this.returnTarget = getDeepActiveElement();
     // Cancel any ongoing closing animation
     this.clearContractionTimers();
     this.setState({ isCheckingContracting: false, isContracting: false });
@@ -426,12 +440,20 @@ export class WorkspaceManager {
   }
 
   private handleShowWorkspaceDisabled(): void {
+    // The workspace's panel restores its own focus. Inline, hiding the content
+    // makes it inert, which drops focus held inside it to the page body.
+    const restoreFocus =
+      !this.state.inPanel && this.workspaceContains(getDeepActiveElement());
+
     // Step 1: Clear any ongoing expansion tracking first
     this.clearExpansionTimers();
     this.setState({ isCheckingExpansion: false, isExpanding: false });
 
     // Step 2: Immediately hide the workspace content (opacity goes to 0 instantly)
     this.setWorkspaceContentVisible(false);
+    if (restoreFocus) {
+      this.scheduleFocusRestore();
+    }
 
     // Step 3: Check if we need to track contraction
     const currentWidth = this.hostElement.getBoundingClientRect().width;
@@ -837,6 +859,63 @@ export class WorkspaceManager {
     }
 
     this.lastAnnouncedVisibility = { visible, inPanel };
+  }
+
+  /** Whether `node` is in the content slotted into the workspace. */
+  private workspaceContains(node: Node | null): boolean {
+    return Array.from(
+      this.hostElement.querySelectorAll(':scope > [slot="workspace"]')
+    ).some((content) => composedContains(content, node));
+  }
+
+  /**
+   * A frame after the inline workspace hides with focus inside it, returns
+   * focus to what had it when the workspace opened, as a closed panel does.
+   * Focus the user moved elsewhere stays. With nothing to return to, asks the
+   * host for a fallback.
+   */
+  private scheduleFocusRestore(): void {
+    this.cancelFocusRestore();
+    if (typeof window === 'undefined') {
+      return;
+    }
+    this.restoreFrame = window.requestAnimationFrame(() => {
+      this.restoreFrame = undefined;
+      const focused = getDeepActiveElement();
+      if (
+        focused &&
+        focused !== document.body &&
+        !this.workspaceContains(focused)
+      ) {
+        return;
+      }
+      const target = this.returnTarget;
+      // A body opener means nothing had focus when the workspace opened.
+      if (
+        target instanceof HTMLElement &&
+        target !== document.body &&
+        target.isConnected &&
+        !this.workspaceContains(target)
+      ) {
+        target.focus();
+        if (composedContains(target, getDeepActiveElement())) {
+          return;
+        }
+      }
+      this.shellRoot.dispatchEvent(
+        new CustomEvent<null>(`${prefix}-aichat-shell-panel-focus-fallback`, {
+          bubbles: true,
+          composed: true,
+        })
+      );
+    });
+  }
+
+  private cancelFocusRestore(): void {
+    if (this.restoreFrame !== undefined && typeof window !== 'undefined') {
+      window.cancelAnimationFrame(this.restoreFrame);
+    }
+    this.restoreFrame = undefined;
   }
 
   private setState(updates: Partial<WorkspaceState>): void {
