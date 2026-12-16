@@ -7,6 +7,7 @@
  *  @license
  */
 
+import { act, waitFor } from '@testing-library/react';
 import {
   createBaseConfig,
   getChatShadowRoot,
@@ -414,8 +415,14 @@ interface WriteOutcome {
   catastrophic: boolean;
 }
 
-/** Lets React commit and the announcer's microtask flush. */
-const settle = () => new Promise((resolve) => setTimeout(resolve, 60));
+/**
+ * Lets React commit and the announcer's microtask flush. `act` drains React's work and a
+ * zero-delay tick drains the microtasks queued behind it, so no wall-clock wait is needed.
+ */
+const settle = () =>
+  act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
 
 /** Renders an open chat that reports to the returned `onError` mock. */
 async function renderOpenChat(onError = jest.fn()) {
@@ -439,11 +446,36 @@ function chatText(root: ParentNode | null = getChatShadowRoot()): string {
   root?.childNodes.forEach((node) => {
     if (node.nodeType === Node.TEXT_NODE) {
       text += node.textContent ?? '';
-    } else if (node instanceof Element) {
+    } else if (node instanceof Element && !node.matches('style, script')) {
       text += chatText(node.shadowRoot) + chatText(node);
     }
   });
   return text;
+}
+
+/** Waits for throttled markdown renders before checking text across shadow roots. */
+async function waitForChatText(expected: string) {
+  await waitFor(async () => {
+    const updates: Promise<unknown>[] = [];
+    const collect = (root: ParentNode | null) => {
+      root?.childNodes.forEach((node) => {
+        if (!(node instanceof Element) || node.matches('style, script')) {
+          return;
+        }
+        if (node.localName === 'cds-aichat-markdown') {
+          updates.push(
+            (node as Element & { updateComplete: Promise<boolean> })
+              .updateComplete
+          );
+        }
+        collect(node.shadowRoot);
+        collect(node);
+      });
+    };
+    collect(getChatShadowRoot());
+    await Promise.all(updates);
+    expect(chatText()).toContain(expected);
+  });
 }
 
 /** How many message items show the chat's "failed to draw" error. */
@@ -496,6 +528,7 @@ export {
   MALFORMED,
   WriteOutcome,
   chatText,
+  waitForChatText,
   failedItemCount,
   fixtureMessage,
   itemsOf,

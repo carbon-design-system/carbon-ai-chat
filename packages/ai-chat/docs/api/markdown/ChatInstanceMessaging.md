@@ -8,7 +8,7 @@
 
 - Kind: Interface
 - Category: Messaging
-- Reference: https://chat.carbondesignsystem.com/version/v1.26.0-rc.0/docs/interfaces/Type_reference.ChatInstanceMessaging.html
+- Reference: https://chat.carbondesignsystem.com/version/v1.26.0/docs/interfaces/Type_reference.ChatInstanceMessaging.html
 
 Messaging actions for a chat instance.
 
@@ -32,7 +32,7 @@ remove it. For new work, especially more complex UI that updates a message after
 ChatInstanceMessaging.upsertMessage. Nothing stops you from mixing the two flows, but it isn't
 recommended or fully tested.
 
-[Reference](https://chat.carbondesignsystem.com/version/v1.26.0-rc.0/docs/interfaces/Type_reference.ChatInstanceMessaging.html#addmessage)
+[Reference](https://chat.carbondesignsystem.com/version/v1.26.0/docs/interfaces/Type_reference.ChatInstanceMessaging.html#addmessage)
 
 ### addMessageChunk
 
@@ -52,7 +52,7 @@ A chunk stream whose `customSendMessage` throws, or that is canceled before a
 the stream; simply stopping calls to `addMessageChunk` without canceling leaves
 `streamingState.isDone` as `false` indefinitely.
 
-[Reference](https://chat.carbondesignsystem.com/version/v1.26.0-rc.0/docs/interfaces/Type_reference.ChatInstanceMessaging.html#addmessagechunk)
+[Reference](https://chat.carbondesignsystem.com/version/v1.26.0/docs/interfaces/Type_reference.ChatInstanceMessaging.html#addmessagechunk)
 
 ### clearConversation
 
@@ -62,7 +62,7 @@ Clears the current conversation. This will trigger a restart of the conversation
 conversation (hydration). It will also clear any loading indicators UNLESS you have set
 PublicConfigMessaging.messageLoadingIndicatorTimeoutSecs to 0.
 
-[Reference](https://chat.carbondesignsystem.com/version/v1.26.0-rc.0/docs/interfaces/Type_reference.ChatInstanceMessaging.html#clearconversation)
+[Reference](https://chat.carbondesignsystem.com/version/v1.26.0/docs/interfaces/Type_reference.ChatInstanceMessaging.html#clearconversation)
 
 ### insertHistory
 
@@ -71,7 +71,7 @@ PublicConfigMessaging.messageLoadingIndicatorTimeoutSecs to 0.
 Inserts the given messages into the chat window as part of the chat history. This will fire the history:begin
 and history:end events.
 
-[Reference](https://chat.carbondesignsystem.com/version/v1.26.0-rc.0/docs/interfaces/Type_reference.ChatInstanceMessaging.html#inserthistory)
+[Reference](https://chat.carbondesignsystem.com/version/v1.26.0/docs/interfaces/Type_reference.ChatInstanceMessaging.html#inserthistory)
 
 ### removeMessages
 
@@ -79,7 +79,7 @@ and history:end events.
 
 Removes the messages with the given IDs from the chat view.
 
-[Reference](https://chat.carbondesignsystem.com/version/v1.26.0-rc.0/docs/interfaces/Type_reference.ChatInstanceMessaging.html#removemessages)
+[Reference](https://chat.carbondesignsystem.com/version/v1.26.0/docs/interfaces/Type_reference.ChatInstanceMessaging.html#removemessages)
 
 ### restartConversation
 
@@ -90,7 +90,7 @@ This will clear all the current assistant messages from the main assistant view 
 messages. It will also clear any loading indicators UNLESS you have set
 PublicConfigMessaging.messageLoadingIndicatorTimeoutSecs to 0.
 
-[Reference](https://chat.carbondesignsystem.com/version/v1.26.0-rc.0/docs/interfaces/Type_reference.ChatInstanceMessaging.html#restartconversation)
+[Reference](https://chat.carbondesignsystem.com/version/v1.26.0/docs/interfaces/Type_reference.ChatInstanceMessaging.html#restartconversation)
 
 ### upsertMessage
 
@@ -157,4 +157,4 @@ await instance.messaging.upsertMessage(messageID, MessageState.COMPLETE, () => t
 // receive fires once, on the final call.
 ```
 
-[Reference](https://chat.carbondesignsystem.com/version/v1.26.0-rc.0/docs/interfaces/Type_reference.ChatInstanceMessaging.html#upsertmessage)
+[Reference](https://chat.carbondesignsystem.com/version/v1.26.0/docs/interfaces/Type_reference.ChatInstanceMessaging.html#upsertmessage)

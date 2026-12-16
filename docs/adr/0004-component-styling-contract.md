@@ -101,7 +101,7 @@ A pseudo-element after a part, such as `::before`, `::placeholder`, or `::marker
 ```css
 /* Proposed v2, standalone component: page CSS reaches Carbon's inner button through our alias. */
 cds-aichat-input-send-control::part(submit-button) {
-  border-radius: 1rem;
+  padding-inline: 1rem;
 }
 ```
 
@@ -120,7 +120,7 @@ An overlay moved to `document.body` leaves the host's tree, so `::part()` cannot
 ```css
 /* Component-side pattern: inherit the public value, then use a fallback. */
 .surface {
-  border-radius: var(--cds-aichat-border-radius, 0.5rem);
+  max-inline-size: var(--cds-aichat-messages-max-width, 672px);
 }
 
 /* Light-DOM surface: a named layer lets any unlayered page rule win. */
@@ -143,7 +143,7 @@ An overlay moved to `document.body` leaves the host's tree, so `::part()` cannot
 | --- | --- |
 | Light-DOM defaults go in one named, documented `@layer` and use `:where()` | The package's rules and yours share a tree there. An unlayered rule beats every layered one, so a utility class in one of your layers cannot override it without `!important`. `:where()` lets a rule you add to that layer win. |
 | Never write inline styles or document-scoped rules onto the component's own host | The host sits in your tree. An inline style there beats your selectors, and an unlayered rule beats your layers. Runtime values go on internal nodes, under private names. |
-| Never write or reset a public token or a Carbon token on or below the host, except on a parted node to set a default for that node's children | A reset on `:host` masks the value you set on an ancestor. A write on an internal node masks it on the host too. On a parted node, your rule on that part still wins. Carbon 12 sets button corners for a container's buttons the same way, but on hosts, where your rule can't reach. |
+| Never write or reset a public token or a Carbon token on or below the host, except on a parted node to set a default for that node's children | A reset on `:host` masks the value you set on an ancestor. A write on an internal node masks it on the host too. On a parted node, your rule on that part still wins. |
 | Theme and direction defaults react to inherited tokens or `:dir()`, never `:host-context()` | The CSS Working Group removed `:host-context()` from the specification, and only Chromium supports it. [MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/:host-context) |
 | No behavior depends solely on a transition or animation event, or on a size, overflow, or display value you can change on a part | Your CSS can remove the transition or change the value. |
 
@@ -157,15 +157,15 @@ Normal outside part rules beat normal shadow styles, even normal inline styles. 
 
 Public tokens retain their stated effects. Distinguish them from computed internal values, as the next section does. Defaults and published examples must meet [WCAG 2.1 AA](../../references/accessibility.md), including relevant state, responsive, reduced-motion, and forced-colors behavior. Consumer CSS can still make the result inaccessible.
 
-#### Reference: values you choose are public; values a component measures are private
+#### Reference: values you choose are public; values a component measures or uses internally are private
 
 ```css
 /* Proposed v2, your page: a value you choose is a public input. */
 cds-aichat-shell {
-  --cds-aichat-border-radius: 1rem;
+  --cds-aichat-messages-max-width: 48rem;
 }
 
-/* Proposed v2, library code: a measured value is private. Don't set or read it. */
+/* Proposed v2, library code: a measured or internal value is private. Don't set or read it. */
 .panel {
   inset-block-start: var(--_cds-aichat-header-height);
 }
@@ -173,36 +173,20 @@ cds-aichat-shell {
 
 | Kind of value | Name | Promise |
 | --- | --- | --- |
-| A value you choose, such as a radius, a width, or a color | `--cds-aichat-…` | Public input. Documented, and its stated effect holds for the whole major. |
-| A value a component measures, such as the shell's header height | `--_cds-aichat-…` | Private. Its name and math can change in any release. |
+| A value you choose, such as a width, a position, or a border | `--cds-aichat-…` | Public input. Documented, and its stated effect holds for the whole major. |
+| A value a component measures or uses internally, such as the shell's header height, a default it picks, or a value it hands to a child | `--_cds-aichat-…` | Private. Its name and math can change in any release. |
 
 - **Overriding a measured value.** If you need to, the component exposes a public setting and documents when it wins over the measurement.
-- **A value JavaScript sets can still be public.** `--cds-aichat-autocomplete-max-height` is documented, so it stays public. Your value wins. The measured height applies only when you set none.
-- **Corners follow Carbon 12, and are tokens only.** A base corner token plus four per-corner tokens with short logical suffixes, like Carbon's `--cds-button-radius` and `--cds-button-radius-ss`, `-se`, `-es`, and `-ee`. A per-corner token wins over the base. #1874 picks the exact names once Carbon's beta settles.
+- **A measured value can back a public one.** `--cds-aichat-autocomplete-max-height` is documented, so it stays public, and your value wins. When you set none, the autocomplete falls back to a measured height. The code that measures it, such as the prebuilt chat, sets a property on `cds-aichat-autocomplete`. The component keeps that value under its own private name, so the private name stays inside one package.
 - **The check is mechanical.** `validate:styling` rejects a public or Carbon token written on or below a host, except on a parted node, and a `--_cds-aichat-` name in the docs.
 
-#### Reference: a container sets corner defaults on its parts
+#### Corners are out of scope
 
-```css
-/* Proposed v2, your slotted content: match the shell's corners. */
-/* Token names are examples; #1874 picks them. */
-.my-card {
-  border-start-start-radius: var(--cds-aichat-border-radius-ss);
-  border-start-end-radius: var(--cds-aichat-border-radius-se);
-}
+This record doesn't decide corners. [#1874](https://github.com/carbon-design-system/carbon-ai-chat/issues/1874), which gives the shell its own corner syntax apart from the corner tokens components read, decides how components and the shell round their corners, and how your content matches them. Earlier versions of this record proposed a corner model; #1874 owns it now.
 
-/* Proposed v2, standalone shell or a chat you compose: square the corners in the input region. */
-/* Matches nothing inside the prebuilt chat, where the shell's parts are out of reach. */
-cds-aichat-shell::part(slot-input) {
-  --cds-aichat-border-radius: 0;
-}
-```
+One corner rule stays here: `data-rounded` and `data-stacked` go away in 2.0.0. Carbon has no attribute-based rounding.
 
-A region part is one of the shell's `slot-*` parts, such as `slot-input`, one for each region it lays out. The shell renders them today, and they become documented hooks in 2.0.0, because its corner defaults move onto them. The shell sets the corner tokens on each region part, as the default for the content inside. That's the parted-node default the rules allow, and it's how Carbon 12's containers set corners for their buttons. Your content reads the tokens to match the shell's rounding. A rule you set on the region part wins.
-
-In the prebuilt chat, the region parts are out of reach. The region defaults read the base token, so a base token you set on the chat's element still changes its rounding as a whole. A per-corner token you set there doesn't reach region content, because the region default sits closer to it. Per-region corners need a chat you compose.
-
-`data-rounded` and `data-stacked` go away. Carbon has no attribute-based rounding, so components round with tokens only.
+The shell's `slot-*` parts, one for each region it lays out, are parts like any other under this record. Whether they carry the shell's corner defaults is for #1874 to decide.
 
 #### Reference: document hooks and test their stated effects
 
@@ -238,7 +222,7 @@ Browser tests cover nested parts, states, layout modes, inherited and per-instan
 /* Proposed 2.0, prebuilt chat: it reads Carbon and chat tokens from your page. */
 /* They inherit through its shadow root into every component. */
 cds-aichat {
-  --cds-aichat-border-radius: 1rem;
+  --cds-aichat-messages-max-width: 48rem;
   --cds-layer-01: #f4f4f4;
 }
 ```
@@ -263,14 +247,14 @@ cds-aichat {
 
 | You want to | Prebuilt chat | A chat you compose |
 | --- | --- | --- |
-| Set a Carbon or chat token | On the chat's element or any ancestor. It reaches every component, except where a component sets a default on a parted node, such as the shell's corners. | On any element of yours |
+| Set a Carbon or chat token | On the chat's element or any ancestor. It reaches every component, except where a component sets a default on a parted node. | On any element of yours |
 | Style a part, or select a component's `:state()` | Out of reach for components the chat renders, except `prompt-container` | Works, as on a standalone component |
 | Style a component in content you supply, such as a writeable element | Works where that content sits in your page's DOM. #1535 decides where each kind sits in 2.0. | Works |
 | Scope a style to one region, message, or response type | A token applies to the whole chat. Larger message text means a larger `--cds-body-01-font-size`, which changes every surface that reads it. | Your own markup sets the scope |
 
 The prebuilt chat is the first consumer of these components, so the token rules bind it too. It never resets a token you set, except as a default on a parted node. A browser check in `@carbon/ai-chat` sets tokens on the chat's element and confirms they reach the components inside. The chat keeps forwarding `prompt-container`, the one part it forwards today.
 
-In 2.0 the chat forces no theme and has no override map. [#1792](https://github.com/carbon-design-system/carbon-ai-chat/issues/1792) removes both `injectCarbonTheme` and `layout.customProperties`. You set Carbon and chat tokens with CSS.
+In 2.0 the chat forces no theme and has no override map. [#1792](https://github.com/carbon-design-system/carbon-ai-chat/issues/1792) removes both `injectCarbonTheme` and `layout.customProperties`, along with the public `CarbonTheme` and `LayoutCustomProperties` enums that typed them. You set Carbon and chat tokens with CSS.
 
 [ADR-0002](0002-headless-sdk.md) decided the headless SDK, `@carbon/ai-chat/sdk`. Its general release is planned for 2.0.0 and can land in a 2.x minor. This record plans no follow-up for the prebuilt chat's boundary. If tokens and a composed chat prove not enough, the two deferred options in Alternatives get revisited. Accepting this record doesn't reject them.
 
@@ -299,30 +283,26 @@ The prebuilt chat renders these components, so it picks up each hook's defaults 
 
 | Lands in | `@carbon/ai-chat-components` | `@carbon/ai-chat` |
 | --- | --- | --- |
-| 1.x | `data-rounded` and `data-stacked` deprecated, pointing to the corner tokens | `injectCarbonTheme` and `layout.customProperties` deprecated, each with its replacement |
-| 2.0.0 | The checks and manifest work; components stop resetting tokens you set; light-DOM defaults move into the named layer; `:host-context()` replaced; private values and corner tokens renamed; `data-rounded` and `data-stacked` removed; the shell's region parts documented, with its corner defaults on them | Theme config and override config removed; the check that tokens reach the components |
+| 1.x | None | `injectCarbonTheme` and `layout.customProperties` deprecated, each with its replacement |
+| 2.0.0 | The checks and manifest work; components stop resetting tokens you set; light-DOM defaults move into the named layer; `:host-context()` removed, and a lint rule keeps it out; private values renamed; `data-rounded` and `data-stacked` removed | Theme config and override config removed, with their enums; the check that tokens reach the components |
 | 2.x minors | Component parts and `:state()` hooks, a batch at a time; the overlay styling path; transition-only fixes | No new hooks planned |
 
 ## Consumer impact
 
 ```css
-/* 1.x: your slotted content reads the chat's corners. */
-.my-card {
-  border-start-start-radius: var(--cds-aichat-border-radius-start-start);
+/* 1.x: your slotted content reads a value the shell measures. */
+.my-panel-content {
+  padding-block-start: var(--cds-aichat-header-height);
 }
 
-/* 2.0: the token is renamed. The old name above resolves to nothing, */
-/* so the corner goes square, with no error. The new name is an example; #1874 picks it. */
-.my-card {
-  border-start-start-radius: var(--cds-aichat-border-radius-ss);
-}
+/* 2.0: the shell measures it under a private name. The name above resolves to nothing, */
+/* so the padding drops to zero, with no error. */
 ```
 
 **Renamed and removed styling fails silently.** Nothing errors; the value goes back to its default.
 
-- **Corner tokens.** 2.0.0 renames the documented per-corner family, `--cds-aichat-border-radius-start-start` and its three siblings. CSS that reads or sets the old names stops matching the chat.
-- **`data-rounded` and `data-stacked`.** 2.0.0 removes them. Slotted content that relied on them loses its rounding, and `data-stacked` content also loses its column layout. Read the corner tokens instead; 1.x deprecates both attributes and points there.
-- **Measured values.** 2.0.0 makes every measured value private. If you set one, such as `--cds-aichat-header-height`, it stops having any effect.
+- **Measured and internal values.** 2.0.0 makes every measured or internal value private. If your CSS reads or sets one, such as `--cds-aichat-header-height`, it stops having any effect.
+- **`data-rounded` and `data-stacked`.** 2.0.0 removes them. Slotted content that relied on them loses its rounding, and `data-stacked` content also loses its column layout. #1874 decides how your content matches the chat's corners in 2.0.0.
 
 The migration guide lists each rename and removal.
 
@@ -358,10 +338,10 @@ Parts stay out of reach in the prebuilt chat. A team that wants one spacing chan
 | Tokens only | Rejected as the whole contract: cannot address arbitrary CSS on each layout box. Keep tokens for shared values. |
 | Parts only on each element's own markup | Insufficient: nested controls stay hidden. Adopt parts with forwarding inside each component. |
 | Forward every component hook through the prebuilt chat's element, under prefixed names | Deferred: an earlier version of this record proposed it. Its gain is that a prebuilt-chat host gets every part with one CSS rule, and no rebuild. But nothing structural can follow `::part()`, so a forwarded part rule applies chat-wide. Each scope you want, such as one response type, needs a name the chat publishes first, and only token values can be scoped to it. That list grows with every request. The forwarding lists also span two packages, so a mixed install can miss a new part with no error. |
-| Forward only the shell's region parts through the prebuilt chat | Deferred: the shell already renders these parts, and the list is short and fixed. It would let a token scope to one region, such as larger text in the message list, and give per-region corners. It doesn't reach a single message or response type, and it commits names before hosts have tried a composed chat. It is the first step to take if tokens prove too coarse. |
+| Forward only the shell's region parts, its `slot-*` parts, through the prebuilt chat | Deferred: the shell already renders these parts, and the list is short and fixed. It would let a token scope to one region, such as larger text in the message list. It doesn't reach a single message or response type, and it commits names before hosts have tried a composed chat. It is the first step to take if tokens prove too coarse. |
 | Render the prebuilt chat in light DOM, or add a second chat element that does | Deferred: your selectors would reach every component, and scope them, as they do in a composed chat. But the chat's own stylesheet and markup join your page. Without a shadow root, `slot` children aren't projected at all, so content you place that way would have to move to the chat's element-based APIs. A second element avoids breaking the first, but adds a second render structure to build and test. That is too large a change to commit to 2.0.0. Revisit it if tokens and a composed chat don't cover what hosts need. |
 | Let you add a stylesheet inside the prebuilt chat's shadow root | Deferred: real descendant selectors would let you scope a part rule to a region or message. But the chat's own markup becomes selectable, so your CSS couples to private structure. It still stops at nested roots, such as markdown inside another component, and it isn't CSS-only. |
-| Keep `data-rounded` and `data-stacked` as a convenience over the tokens | Rejected: Carbon 12 has no attribute-based rounding, so the chat would keep a second rounding model Carbon doesn't share |
+| Keep `data-rounded` and `data-stacked` | Rejected: Carbon 12 has no attribute-based rounding, so the chat would keep a rounding model Carbon doesn't share |
 | Slot-first replacement | Rejected as the styling default: makes consumers rebuild behavior to change appearance. Add slots for concrete replacement needs. |
 | Light DOM for every component, or a per-instance opt-out | Rejected for this retrofit: loses existing native slot composition and isolation, or requires two render structures. Preserve current light-DOM paths. |
 | Render markdown in light DOM instead of adding role parts | Rejected for this retrofit: page resets leak into every standalone message, and inside today's prebuilt chat page selectors still can't reach it. The light-DOM layer rule then covers all rendered content, and the slots that project plugin output need a replacement. Its gain is ordinary selectors with no part list. |
@@ -384,10 +364,6 @@ Markdown reads Carbon's body type tokens, so setting `--cds-body-01-font-size` o
 ### Does `::part()` followed by `:state()` work in every supported browser?
 
 The specification allows a non-structural pseudo-class after a part, and `:state()` is one. This proposal relies on it for the state of a component nested inside another. A browser fixture has to confirm it in every supported browser. If it fails anywhere, the fallback is mirroring each state as a token on the nested component's parts.
-
-### Should Carbon stop resetting its own tokens on hosts?
-
-Carbon 12's button set resets the button corner tokens on its host. A corner token you set on a region part then never reaches buttons inside a button set. Do we ask Carbon to set those defaults where a page rule can still win, or document the gap?
 
 ### Which styling task is still blocked?
 

@@ -19,7 +19,7 @@ import { useSelector } from '../hooks/useSelector';
 import { shallowEqual } from '../store/appStore';
 import { AppState } from '../../types/state/AppState';
 import { useUUID } from '../hooks/useUUID';
-import actions from '../store/actions';
+import { mergeMessageHistoryFromView } from '../utils/messageMetadataCommands';
 import { ServiceManager } from '../services/ServiceManager';
 import { LocalMessageItem } from '../../types/messaging/LocalMessageItem';
 import {
@@ -149,8 +149,10 @@ function MessageResponseFooter(props: MessageResponseFooterProps) {
           [feedbackID]: data,
         },
       };
-      serviceManager.store.dispatch(
-        actions.mergeMessageHistory(localMessageItem.fullMessageID, history)
+      mergeMessageHistoryFromView(
+        serviceManager,
+        localMessageItem.fullMessageID,
+        history
       );
     }
   }
