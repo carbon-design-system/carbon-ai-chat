@@ -35,7 +35,7 @@ export type HostLayout = 'float' | 'sidebar' | 'phone';
 const SIDEBAR_CLASS = 'panel-port-sidebar';
 
 /** The classes a page adds to an open chat in the phone layout. */
-export const PHONE_CLASSES = 'cds-aichat-float--open cds-aichat-fullscreen';
+const PHONE_CLASSES = 'cds-aichat-float--open cds-aichat-fullscreen';
 
 /** The public layout stylesheets, compiled as the build compiles them. */
 export const LAYOUT_STYLESHEETS = {
