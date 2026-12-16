@@ -88,24 +88,26 @@ function HostPropsProbe() {
   const [lastClick, setLastClick] = React.useState('none');
   const updated = phase === 'updated';
   // `onError` is left out: on `Chat` it is the chat's own error callback.
-  const hostProps: Omit<React.HTMLAttributes<HTMLElement>, 'onError'> =
-    phase === 'omitted'
-      ? {}
-      : {
-          id: `host-${phase}`,
-          className: `host-${phase}`,
-          title: phase,
-          hidden: updated,
-          draggable: !updated,
-          spellCheck: !updated,
-          contentEditable: updated,
-          tabIndex: updated ? 3 : 2,
-          'aria-label': phase,
-          'aria-hidden': updated,
-          style: updated ? { padding: '4px' } : { color: 'rgb(1, 2, 3)' },
-          onClick: (event) =>
-            setLastClick(`${phase}:${event.currentTarget.localName}`),
-        };
+  const hostProps: Omit<
+    React.HTMLAttributes<HTMLElement>,
+    'onError'
+  > = phase === 'omitted'
+    ? {}
+    : {
+        id: `host-${phase}`,
+        className: `host-${phase}`,
+        title: phase,
+        hidden: updated,
+        draggable: !updated,
+        spellCheck: !updated,
+        contentEditable: updated,
+        tabIndex: updated ? 3 : 2,
+        'aria-label': phase,
+        'aria-hidden': updated,
+        style: updated ? { padding: '4px' } : { color: 'rgb(1, 2, 3)' },
+        onClick: (event) =>
+          setLastClick(`${phase}:${event.currentTarget.localName}`),
+      };
 
   return (
     <>
