@@ -184,11 +184,9 @@ export class PanelManager {
       panels.filter((panel) => panel.open).map((panel) => panel.element)
     );
     this.activePanel = active?.element;
-    for (const panel of panels) {
-      if (!panel.open) {
-        this.openEnded.delete(panel.element);
-      }
-    }
+    panels
+      .filter((panel) => !panel.open)
+      .forEach((panel) => this.openEnded.delete(panel.element));
     if (active && !this.returnTargets.has(active.element)) {
       this.returnTargets.set(active.element, focused);
     }
@@ -211,25 +209,8 @@ export class PanelManager {
       this.setInert(panel.element, shouldInert);
     });
 
-    // Covering content makes it inert, which drops focus inside it to the
-    // page. Give focus a home on the panel on top first: its dialog, since
-    // the panel's content may not be ready and the application picks where
-    // focus goes inside it. The close restores the covered control.
-    if (
-      active &&
-      focused &&
-      !composedContains(active.element, focused) &&
-      isInert(focused) &&
-      this.focusDialog(active.element)
-    ) {
-      // Record the move here: Chrome may not report a focusin for it.
-      this.focusedPanel = active.element;
-      if (this.openEnded.has(active.element)) {
-        // The dialog only showed after `openend`.
-        this.scheduleMoveInward(active.element);
-      } else {
-        this.dialogHomes.add(active.element);
-      }
+    if (active) {
+      this.parkFocusOnCover(active.element, focused);
     }
 
     if (shouldRestore && previous) {
@@ -260,6 +241,31 @@ export class PanelManager {
       'shell--panels-animating',
       isAnyPanelAnimating
     );
+  }
+
+  /**
+   * Covering content makes it inert, which drops focus inside it to the
+   * page. Give focus a home on the panel on top first: its dialog, since the
+   * panel's content may not be ready and the application picks where focus
+   * goes inside it. The close restores the covered control.
+   */
+  private parkFocusOnCover(active: HTMLElement, focused: Element | null) {
+    if (
+      !focused ||
+      composedContains(active, focused) ||
+      !isInert(focused) ||
+      !this.focusDialog(active)
+    ) {
+      return;
+    }
+    // Record the move here: Chrome may not report a focusin for it.
+    this.focusedPanel = active;
+    if (this.openEnded.has(active)) {
+      // The dialog only showed after `openend`.
+      this.scheduleMoveInward(active);
+    } else {
+      this.dialogHomes.add(active);
+    }
   }
 
   private onOpenStart = (event: Event) => {
