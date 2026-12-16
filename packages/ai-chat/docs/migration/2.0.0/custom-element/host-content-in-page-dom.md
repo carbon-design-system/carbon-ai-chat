@@ -7,10 +7,6 @@ items:
     kind: symbol
     change: behavior
     detection: silent
-  - key: CdsAiChatCustomElementAttributes.renderCustomMessageFooter
-    kind: symbol
-    change: behavior
-    detection: silent
   - key: CdsAiChatCustomElementAttributes.renderCustomRequestFooter
     kind: symbol
     change: behavior
