@@ -373,11 +373,13 @@ function createCustomPanelInstance(
       store.dispatch(setConfig(resolvedOptions));
       // Only the chat's own controls name a source, so an open with one is a user's action in the chat. It moves
       // focus into a workspace beside the messages; an open from host code moves none.
-      store.dispatch(
-        panelType === PanelType.WORKSPACE
-          ? viewActions.setWorkspaceCustomPanelOpen(true, Boolean(source))
-          : setOpen(true)
-      );
+      if (panelType === PanelType.WORKSPACE) {
+        store.dispatch(
+          viewActions.setWorkspaceCustomPanelOpen(true, Boolean(source))
+        );
+      } else {
+        store.dispatch(setOpen(true));
+      }
 
       // Fire open event for workspace panel
       if (panelType === PanelType.WORKSPACE) {
