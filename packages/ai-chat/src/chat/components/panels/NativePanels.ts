@@ -31,6 +31,7 @@ import { ChatWidthBreakpoint } from '../../../types/state/AppState';
 import { PageObjectId } from '../../../testing/PageObjectId';
 import { shallowEqual } from '../../../sdk/store/appStore';
 import { composedContains } from '@carbon/ai-chat-components/es/globals/utils/focus-utils.js';
+import { tabbable } from 'tabbable';
 import {
   doFocus,
   focusOnFirstFocusableElement,
@@ -108,6 +109,13 @@ type PanelLanguage = Pick<
   | 'agent_sharingDeclineButton'
   | 'agent_sharingAcceptButton'
 >;
+
+/** Whether `element` holds a control focus can move to. */
+function hasTabbable(element: HTMLElement | null): boolean {
+  return (
+    Boolean(element) && tabbable(element, { getShadowRoot: true }).length > 0
+  );
+}
 
 /** Focuses a panel's dialog, for a panel with no control to focus. */
 function focusDialog(frame: HTMLElement): boolean {
@@ -304,8 +312,15 @@ class NativePanels extends NativeChatView {
     if (!frame) {
       return null;
     }
-    // Host content is slotted in, so follow the flat tree.
-    const hasFocus = () => composedContains(frame, getDeepActiveElement());
+    const dialog = () =>
+      frame.shadowRoot?.querySelector<HTMLElement>('[role="dialog"]');
+    // Host content is slotted in, so follow the flat tree. The dialog itself
+    // is where the shell parks focus as the panel covers it, not a place the
+    // chat picked.
+    const hasFocus = () => {
+      const focused = getDeepActiveElement();
+      return composedContains(frame, focused) && focused !== dialog();
+    };
     const slot = (part: string) =>
       frame.querySelector<HTMLElement>(`:scope > [slot="${part}"]`);
     switch (name) {
@@ -336,7 +351,12 @@ class NativePanels extends NativeChatView {
           focus: () =>
             focusPanelBodyBeforeHeader(slot('body'), slot('header')) ||
             focusDialog(frame),
-          hasFocus,
+          // A panel with no control takes focus on its dialog.
+          hasFocus: () =>
+            hasFocus() ||
+            (getDeepActiveElement() === dialog() &&
+              !hasTabbable(slot('body')) &&
+              !hasTabbable(slot('header'))),
         };
     }
   }

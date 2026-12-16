@@ -59,7 +59,10 @@ export class PanelManager {
   private focusPath: EventTarget[] = [];
   private restoreFrame?: number;
   private openFocusFrame?: number;
-  private focusInShellAtOpen = new WeakMap<HTMLElement, boolean>();
+  /** Panels whose dialog the shell focused as they covered the focus. */
+  private dialogHomes = new WeakSet<HTMLElement>();
+  /** Panels that fired `openend` for their current opening. */
+  private openEnded = new WeakSet<HTMLElement>();
   private openPanels = new Set<HTMLElement>();
   private contentObserver = new MutationObserver(() => {
     this.observeAssignedPanels();
@@ -181,6 +184,11 @@ export class PanelManager {
       panels.filter((panel) => panel.open).map((panel) => panel.element)
     );
     this.activePanel = active?.element;
+    for (const panel of panels) {
+      if (!panel.open) {
+        this.openEnded.delete(panel.element);
+      }
+    }
     if (active && !this.returnTargets.has(active.element)) {
       this.returnTargets.set(active.element, focused);
     }
@@ -202,6 +210,27 @@ export class PanelManager {
         hasActive && panel.element !== active?.element && panel.open;
       this.setInert(panel.element, shouldInert);
     });
+
+    // Covering content makes it inert, which drops focus inside it to the
+    // page. Give focus a home on the panel on top first: its dialog, since
+    // the panel's content may not be ready and the application picks where
+    // focus goes inside it. The close restores the covered control.
+    if (
+      active &&
+      focused &&
+      !composedContains(active.element, focused) &&
+      isInert(focused) &&
+      this.focusDialog(active.element)
+    ) {
+      // Record the move here: Chrome may not report a focusin for it.
+      this.focusedPanel = active.element;
+      if (this.openEnded.has(active.element)) {
+        // The dialog only showed after `openend`.
+        this.scheduleMoveInward(active.element);
+      } else {
+        this.dialogHomes.add(active.element);
+      }
+    }
 
     if (shouldRestore && previous) {
       const target = this.returnTargets.get(previous);
@@ -240,46 +269,46 @@ export class PanelManager {
       if (!this.returnTargets.has(panel)) {
         this.returnTargets.set(panel, focused);
       }
-      this.focusInShellAtOpen.set(
-        panel,
-        composedContains(this.shellRoot, focused)
-      );
     }
     this.updateState();
   };
 
   /**
-   * A first open whose application set no focus would leave focus on the page
-   * body, since the content beneath turns inert. One frame after `openend`,
-   * if focus was in the shell when the panel started opening and is now lost,
-   * focus the panel. An application that focuses in its handler or within the
-   * frame wins. A panel that shows again keeps the covered control's restore.
+   * One frame after `openend`, moves focus the shell left on the panel's
+   * dialog to its first available control, unless the application set focus
+   * in its handler or within that frame. A panel that shows again keeps the
+   * covered control's restore.
    */
   private onOpenEnd = (event: Event) => {
     const panel = event.composedPath()[0] as HTMLElement;
     if (
       panel?.localName !== `${prefix}-aichat-panel` ||
       (event as CustomEvent<{ isReactivation?: boolean }>).detail
-        ?.isReactivation ||
-      !this.focusInShellAtOpen.get(panel)
+        ?.isReactivation
     ) {
       return;
     }
+    this.openEnded.add(panel);
+    if (this.dialogHomes.has(panel)) {
+      this.dialogHomes.delete(panel);
+      this.scheduleMoveInward(panel);
+    }
+  };
+
+  private scheduleMoveInward(panel: HTMLElement) {
     if (this.openFocusFrame !== undefined) {
       cancelAnimationFrame(this.openFocusFrame);
     }
     this.openFocusFrame = requestAnimationFrame(() => {
       this.openFocusFrame = undefined;
-      const focused = getDeepActiveElement();
       if (
         this.activePanel === panel &&
-        !panel.inert &&
-        (!focused || focused === document.body || isInert(focused))
+        getDeepActiveElement() === this.dialogOf(panel)
       ) {
         this.focusFallback();
       }
     });
-  };
+  }
 
   private onFocusIn = (event: FocusEvent) => {
     this.focusPath = event.composedPath();
@@ -358,14 +387,27 @@ export class PanelManager {
         return;
       }
     }
-    const dialog =
-      this.activePanel.shadowRoot?.querySelector<HTMLElement>(
-        '[role="dialog"]'
-      );
-    if (dialog) {
-      dialog.tabIndex = -1;
-      dialog.focus();
+    this.focusDialog(this.activePanel);
+  }
+
+  private dialogOf(panel: HTMLElement): HTMLElement | null {
+    return (
+      panel.shadowRoot?.querySelector<HTMLElement>('[role="dialog"]') ?? null
+    );
+  }
+
+  /**
+   * Focuses a panel's dialog, making it focusable from script. Returns
+   * whether focus landed on it.
+   */
+  private focusDialog(panel: HTMLElement): boolean {
+    const dialog = this.dialogOf(panel);
+    if (!dialog) {
+      return false;
     }
+    dialog.tabIndex = -1;
+    dialog.focus();
+    return getDeepActiveElement() === dialog;
   }
 
   private getAssignedPanelElements(): HTMLElement[] {

@@ -216,6 +216,24 @@ describe('Shell focus on a first open', () => {
         expect(getDeepActiveElement()).to.equal(lowerFirst);
       });
 
+      it('moves focus into the panel as it covers the focused control, never to the page', async () => {
+        trigger.focus();
+        let toPage = 0;
+        const onFocusOut = (event: FocusEvent) => {
+          if (!event.relatedTarget) {
+            toPage += 1;
+          }
+        };
+        document.addEventListener('focusout', onFocusOut, true);
+        try {
+          await open(lower);
+        } finally {
+          document.removeEventListener('focusout', onFocusOut, true);
+        }
+        expect(toPage).to.equal(0);
+        expect(getDeepActiveElement()).to.equal(lowerFirst);
+      });
+
       it('keeps the control the application focuses in its openend handler', async () => {
         lower.addEventListener('openend', () => lowerSecond.focus());
         trigger.focus();
