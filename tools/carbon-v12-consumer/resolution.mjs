@@ -13,6 +13,7 @@ import { join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as sass from 'sass';
 import ts from 'typescript';
+import { assertNotExported } from '../packed-resolution-lib.mjs';
 import { componentEntries } from './entry-paths.mjs';
 import { eventContractSource } from './event-contracts.mjs';
 import { propertyContractSource } from './property-contracts.mjs';
@@ -313,24 +314,7 @@ async function assertLegacyPrefixRemoval(consumer) {
       code: 'ERR_PACKAGE_PATH_NOT_EXPORTED',
     });
   }
-  const failures = JSON.parse(
-    execFileSync(
-      process.execPath,
-      [
-        '--input-type=module',
-        '--eval',
-        `process.stdout.write(JSON.stringify(${JSON.stringify(specifiers)}.map((specifier) => { try { return { specifier, resolved: import.meta.resolve(specifier) }; } catch (error) { return { specifier, code: error.code }; } })));`,
-      ],
-      { cwd: consumer, encoding: 'utf8' }
-    )
-  );
-  assert.deepEqual(
-    failures,
-    specifiers.map((specifier) => ({
-      specifier,
-      code: 'ERR_PACKAGE_PATH_NOT_EXPORTED',
-    }))
-  );
+  const failures = assertNotExported(consumer, specifiers);
   await writeFile(
     join(consumer, 'removed-prefix-resolution.json'),
     JSON.stringify(

@@ -12,6 +12,7 @@ import { isAbsolute, join, relative, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import * as sass from 'sass';
 import ts from 'typescript';
+import { assertNotExported } from '../packed-resolution-lib.mjs';
 
 const trees = ['es'];
 const source = `
@@ -411,24 +412,7 @@ async function assertDistEsRemoved(consumer, chat) {
     '@carbon/ai-chat/dist/es/aiChatEntry.js',
     '@carbon/ai-chat/dist/es/web-components/cds-aichat/index.js',
   ];
-  const failures = JSON.parse(
-    execFileSync(
-      process.execPath,
-      [
-        '--input-type=module',
-        '--eval',
-        `process.stdout.write(JSON.stringify(${JSON.stringify(specifiers)}.map((specifier) => { try { return { specifier, resolved: import.meta.resolve(specifier) }; } catch (error) { return { specifier, code: error.code }; } })));`,
-      ],
-      { cwd: consumer, encoding: 'utf8' }
-    )
-  );
-  assert.deepEqual(
-    failures,
-    specifiers.map((specifier) => ({
-      specifier,
-      code: 'ERR_PACKAGE_PATH_NOT_EXPORTED',
-    }))
-  );
+  assertNotExported(consumer, specifiers);
   const containingFile = join(consumer, 'dist-es.ts');
   for (const [name, moduleResolution] of [
     ['node16', ts.ModuleResolutionKind.Node16],
