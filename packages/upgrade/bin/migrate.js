@@ -9,6 +9,7 @@
 
 'use strict';
 
+const { spawnSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const { parseArgs } = require('util');
@@ -175,8 +176,45 @@ function migrateFile(file, migration, options) {
 }
 
 function collectFiles(target, repo) {
+  const files = gitFiles(target) ?? walk(target);
+  return files.filter((file) => isMigratable(file, repo));
+}
+
+// Inside a git work tree, ask git for the tracked and untracked files so
+// git-ignored output, such as demo/.generated/, is left alone. Returns null
+// outside a work tree, or when git isn't installed.
+function gitFiles(target) {
+  const isFile = fs.statSync(target).isFile();
+  const dir = isFile ? path.dirname(target) : target;
+  const result = spawnSync(
+    'git',
+    [
+      'ls-files',
+      '-z',
+      '--cached',
+      '--others',
+      '--exclude-standard',
+      '--',
+      isFile ? path.basename(target) : '.',
+    ],
+    { cwd: dir, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 }
+  );
+  if (result.error || result.status !== 0) {
+    return null;
+  }
+  return [...new Set(result.stdout.split('\0').filter(Boolean))]
+    .filter(
+      (file) =>
+        !file.split('/').some((segment) => SKIPPED_DIRECTORIES.has(segment))
+    )
+    .sort()
+    .map((file) => path.join(dir, file))
+    .filter((file) => fs.statSync(file, { throwIfNoEntry: false })?.isFile());
+}
+
+function walk(target) {
   if (fs.statSync(target).isFile()) {
-    return isMigratable(target, repo) ? [target] : [];
+    return [target];
   }
   return fs
     .readdirSync(target, { withFileTypes: true })
@@ -184,7 +222,7 @@ function collectFiles(target, repo) {
       (entry) => !(entry.isDirectory() && SKIPPED_DIRECTORIES.has(entry.name))
     )
     .sort((a, b) => a.name.localeCompare(b.name))
-    .flatMap((entry) => collectFiles(path.join(target, entry.name), repo));
+    .flatMap((entry) => walk(path.join(target, entry.name)));
 }
 
 function isMigratable(file, repo) {

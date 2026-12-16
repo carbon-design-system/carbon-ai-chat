@@ -36,7 +36,7 @@ Only names bound to an import from `@carbon/ai-chat`, `@carbon/ai-chat/server`, 
 - namespace imports (`AIChat.ChatInstance`) and `import('@carbon/ai-chat').ChatInstance` type queries;
 - re-exports (`export { ChatInstance } from '@carbon/ai-chat'`) and enum members (`PageObjectId.MAIN_PANEL`).
 
-It reads `.js`, `.jsx`, `.ts`, `.tsx`, `.mjs`, `.cjs`, `.mts`, and `.cts` files, and the JavaScript and TypeScript code blocks in `.md` and `.mdx` files. It skips `node_modules`, `dist`, `build`, and other output folders.
+It reads `.js`, `.jsx`, `.ts`, `.tsx`, `.mjs`, `.cjs`, `.mts`, and `.cts` files, and the JavaScript and TypeScript code blocks in `.md` and `.mdx` files. It skips `node_modules`, `dist`, `build`, and other output folders, and inside a git repository it skips git-ignored files.
 
 ### What it leaves alone
 

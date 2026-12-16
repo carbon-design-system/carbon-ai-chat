@@ -123,6 +123,32 @@ describe('ai-chat-upgrade migrate', () => {
     );
   });
 
+  it('skips git-ignored files inside a git work tree', () => {
+    const git = (...args) =>
+      spawnSync('git', args, { cwd: dir, encoding: 'utf8' });
+    assert.equal(git('init', '--quiet').status, 0);
+    const generated = path.join(dir, '.generated', 'types.tsx');
+    const untracked = path.join(dir, 'src', 'new.tsx');
+    fs.mkdirSync(path.dirname(generated), { recursive: true });
+    fs.writeFileSync(generated, INPUT);
+    fs.writeFileSync(untracked, INPUT);
+    fs.writeFileSync(path.join(dir, '.gitignore'), '.generated/\n');
+    assert.equal(git('add', '.gitignore', 'src/app.tsx').status, 0);
+
+    const result = migrate('.', '--write');
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(fs.readFileSync(app, 'utf8'), OUTPUT);
+    assert.equal(fs.readFileSync(untracked, 'utf8'), OUTPUT);
+    assert.equal(fs.readFileSync(generated, 'utf8'), INPUT);
+    assert.equal(fs.readFileSync(dependency, 'utf8'), INPUT);
+
+    fs.writeFileSync(app, INPUT);
+    const named = migrate('src/app.tsx', '.generated/types.tsx', '--write');
+    assert.equal(named.status, 0, named.stderr);
+    assert.equal(fs.readFileSync(app, 'utf8'), OUTPUT);
+    assert.equal(fs.readFileSync(generated, 'utf8'), INPUT);
+  });
+
   it('fails on a path that does not exist, and writes nothing', () => {
     const result = migrate('src', 'srcc', '--write');
     assert.equal(result.status, 2);
