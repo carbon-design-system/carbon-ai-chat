@@ -17,6 +17,7 @@ import {
 import {
   addDefaultsToMessage,
   getLastAssistantResponseWithContext,
+  isEventRequest,
   THREAD_ID_MAIN,
 } from '../../utils/messageUtils';
 import { consoleError } from '../../utils/miscUtils';
@@ -191,8 +192,11 @@ function prepareRequest(
 
   addDefaultsToMessage(submitted);
   // A reply with context belongs to the main thread, so the next request does too. Set before pre:send, so a
-  // handler's own thread_id stands.
-  if (getLastAssistantResponseWithContext(state)) {
+  // handler's own thread_id stands. An event message keeps the thread it names.
+  if (
+    !isEventRequest(submitted) &&
+    getLastAssistantResponseWithContext(state)
+  ) {
     submitted.thread_id = THREAD_ID_MAIN;
   }
 
