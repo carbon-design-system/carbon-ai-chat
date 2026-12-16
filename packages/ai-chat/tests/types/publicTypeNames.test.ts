@@ -36,7 +36,8 @@ const COMPONENTS =
   're-declared from @carbon/ai-chat-components, which names its own types';
 const HELPER = 'generic type helper, not a domain type';
 const FUNCTION = 'a function type, named for what it does';
-const KEPT = '1.x name kept; renaming it was ruled out';
+const KEPT = '1.x name kept in 2.0.0';
+const REMOVED = 'removed in 2.0.0 by #3145; listed until that lands here';
 
 /** Exports that neither end in a role nor belong to a family, each with its reason. */
 const EXCEPTIONS: Record<string, string> = {
@@ -47,7 +48,7 @@ const EXCEPTIONS: Record<string, string> = {
   BaseSuggestionConfig: KEPT,
   CHAT_BUTTON_KIND: COMPONENTS,
   CHAT_BUTTON_SIZE: COMPONENTS,
-  CarbonTheme: KEPT,
+  CarbonTheme: REMOVED,
   ChainOfThoughtStep: WIRE,
   ChangeFunction: FUNCTION,
   ChatStateAccess: THE_THING,
@@ -76,7 +77,7 @@ const EXCEPTIONS: Record<string, string> = {
   ItemStreamingMetadata: WIRE,
   KeyboardShortcuts: KEPT,
   LanguagePack: THE_THING,
-  LayoutCustomProperties: KEPT,
+  LayoutCustomProperties: REMOVED,
   MediaFileAccessibility: WIRE,
   MediaItemDimensions: WIRE,
   MediaSubtitleTrack: WIRE,
