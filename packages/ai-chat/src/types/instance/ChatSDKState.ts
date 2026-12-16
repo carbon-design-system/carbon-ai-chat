@@ -168,42 +168,35 @@ export type HumanAgentState = Readonly<
      * button, you call {@link ChatInstanceServiceDesk.stopScreenShare}, or the conversation
      * with the agent ends. It's never saved, so a reload starts it as `false`. A chat that was
      * removed keeps its last state, so it can still read `true`.
-     *
-     * Optional in 1.x so that objects typed as this state still compile; the chat always sets it.
      */
-    isScreenSharing?: boolean;
+    isScreenSharing: boolean;
 
     /**
      * `true` while the chat reconnects to an agent conversation saved from an earlier session, when
      * the service desk supports reconnecting. It ends once the desk reconnects, or the reconnect
      * fails.
-     *
-     * Optional in 1.x so that objects typed as this state still compile; the chat always sets it.
      */
-    isReconnecting?: boolean;
+    isReconnecting: boolean;
 
     /**
      * `true` while the service desk reports that the agent is typing.
-     *
-     * Optional in 1.x so that objects typed as this state still compile; the chat always sets it.
      */
-    isTyping?: boolean;
+    isTyping: boolean;
 
     /**
      * While the chat connects to an agent, what the service desk last reported about the wait, such
      * as a position in the queue. It's `null` before the desk reports any, and whenever the chat
      * isn't connecting.
      *
-     * Optional in 1.x so that objects typed as this state still compile; the chat always sets it.
+     * The chat always sets it in the state it returns. It's optional so that an object you build
+     * can leave it out.
      */
     availability?: AgentAvailability | null;
 
     /**
      * `true` while files sent to the agent are still uploading to the service desk.
-     *
-     * Optional in 1.x so that objects typed as this state still compile; the chat always sets it.
      */
-    isUploadingFile?: boolean;
+    isUploadingFile: boolean;
   }
 >;
 
@@ -236,10 +229,8 @@ export interface ChatState {
    * items marked `user_defined.silent` aren't listed, whether they arrive live or through history.
    * It changes in the same update as `messages`. The array and its entries
    * are frozen, and the array keeps its object until an entry changes. See {@link MessageItem}.
-   *
-   * Optional in 1.x so that objects typed as this state still compile; the chat always sets it.
    */
-  readonly messageItems?: readonly Readonly<MessageItem>[];
+  readonly messageItems: readonly Readonly<MessageItem>[];
 
   /** The current conversation phase. See {@link ConversationStatus} for each value and its precedence. */
   readonly status: ConversationStatus;
@@ -256,10 +247,8 @@ export interface ChatState {
    * chat doesn't report to `onError`, such as a human agent's send timing out or a turn you fail
    * with `failTurn`, still sets it.
    * The object is frozen, but `otherData` keeps its reference, so it can be a live `Error`.
-   *
-   * Optional in 1.x so that objects typed as this state still compile; the chat always sets it.
    */
-  readonly error?: Readonly<ErrorData> | null;
+  readonly error: Readonly<ErrorData> | null;
 
   /**
    * Files attached to the next message, in the order they were added. Each entry shows its upload
@@ -268,28 +257,22 @@ export interface ChatState {
    * list empties. During a human agent conversation it lists the files for the service desk, which
    * transfers them when the message is sent; until then they show as `'complete'`. A restart keeps
    * them, as it keeps the prebuilt input's attachments.
-   *
-   * Optional in 1.x so that objects typed as this state still compile; the chat always sets it.
    */
-  readonly pendingUploads?: readonly PendingUpload[];
+  readonly pendingUploads: readonly PendingUpload[];
 
   /**
    * `true` while any file in `pendingUploads` is still uploading.
    * {@link ChatInstanceMessaging.send} rejects while it's `true`.
-   *
-   * Optional in 1.x so that objects typed as this state still compile; the chat always sets it.
    */
-  readonly hasInFlightUploads?: boolean;
+  readonly hasInFlightUploads: boolean;
 
   /**
    * `true` while {@link ChatInstanceMessaging.restartConversation} or
    * {@link ChatInstanceMessaging.clearConversation} clears the conversation, from when it begins
    * until it's done. It stays `false` when a {@link BusEventType.PRE_RESTART_CONVERSATION} handler
    * cancels a restart.
-   *
-   * Optional in 1.x so that objects typed as this state still compile; the chat always sets it.
    */
-  readonly isRestarting?: boolean;
+  readonly isRestarting: boolean;
 
   /**
    * Current human agent state.

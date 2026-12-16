@@ -43,8 +43,8 @@ interface HumanAgentDisplayInput {
   isConnected: boolean;
   isSuspended: boolean;
   isConnecting: boolean;
-  isReconnecting?: boolean;
-  isTyping?: boolean;
+  isReconnecting: boolean;
+  isTyping: boolean;
 }
 
 /**
@@ -65,8 +65,7 @@ function selectHumanAgentDisplayState(
 }
 
 /**
- * Compute the display state for the agent from its connection fields. A missing optional field
- * reads as `false`; the chat always sets them.
+ * Compute the display state for the agent from its connection fields.
  */
 function humanAgentDisplayStateOf(
   agent: HumanAgentDisplayInput
@@ -80,9 +79,12 @@ function humanAgentDisplayStateOf(
     };
   }
 
-  const { isConnecting, isConnected } = agent;
-  const isReconnecting = Boolean(agent.isReconnecting);
-  const isHumanAgentTyping = Boolean(agent.isTyping);
+  const {
+    isConnecting,
+    isConnected,
+    isReconnecting,
+    isTyping: isHumanAgentTyping,
+  } = agent;
 
   let inputPlaceholderKey: keyof LanguagePack;
   if (isConnecting) {

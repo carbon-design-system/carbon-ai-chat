@@ -302,13 +302,13 @@ interface ChatSDKServiceDeskConfig (src/types/config/ChatSDKServiceDeskConfig.ts
 
 interface ChatState (src/types/instance/ChatSDKState.ts)
   activeResponseID: string
-  error?: Readonly<ErrorData>
-  hasInFlightUploads?: boolean
-  humanAgent: Readonly<PersistedHumanAgentState & { isConnecting: boolean; isScreenSharing?: boolean; isReconnecting?: boolean; isTyping?: boolean; availability?: AgentAvailability | null; isUploadingFile?: boolean; }>
-  isRestarting?: boolean
-  messageItems?: ReadonlyArray<Readonly<MessageItem>>
+  error: Readonly<ErrorData>
+  hasInFlightUploads: boolean
+  humanAgent: Readonly<PersistedHumanAgentState & { isConnecting: boolean; isScreenSharing: boolean; isReconnecting: boolean; isTyping: boolean; availability?: AgentAvailability | null; isUploadingFile: boolean; }>
+  isRestarting: boolean
+  messageItems: ReadonlyArray<Readonly<MessageItem>>
   messages: ReadonlyArray<Readonly<Message>>
-  pendingUploads?: ReadonlyArray<PendingUpload>
+  pendingUploads: ReadonlyArray<PendingUpload>
   status: ConversationStatus
 
 interface ChatStateAccess (src/types/instance/ChatSDKState.ts)
