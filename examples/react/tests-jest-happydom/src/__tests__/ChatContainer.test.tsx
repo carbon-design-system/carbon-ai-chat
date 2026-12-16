@@ -227,7 +227,7 @@ describe('ChatContainer', () => {
       // A real prompt change and send-button click must reach customSendMessage.
       const CUSTOM_TYPE = 'my-custom-response';
 
-      const requests: string[] = [];
+      const requests: Array<string | undefined> = [];
 
       const { container } = await renderChatContainer(
         <ChatContainer
