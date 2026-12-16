@@ -352,7 +352,8 @@ interface MessageInput extends BaseMessageInput {
    *
    * Snapshot semantics: this reflects what the user typed at send time. If a
    * `pre:send` handler rewrites `input.text`, `display_content` does NOT
-   * auto-update.
+   * auto-update, and the bubble keeps showing it. Edit `display_content` in the
+   * handler to change what a typed message shows.
    */
   display_content?: JSONContent;
 }

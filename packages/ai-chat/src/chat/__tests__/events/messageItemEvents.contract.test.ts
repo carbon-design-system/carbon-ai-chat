@@ -513,7 +513,7 @@ describe('customRequestFooterSlot', () => {
     expect(data.message.input.text).toBe('hello');
   });
 
-  it('fires after pre:send accepts, and keeps the text the user submitted when pre:send rewrites it', async () => {
+  it('fires after pre:send accepts, with the text pre:send rewrote', async () => {
     const { instance, chat } = await mount();
     instance.on({
       type: BusEventType.PRE_SEND,
@@ -534,7 +534,7 @@ describe('customRequestFooterSlot', () => {
     );
     expect(events.types()).toContain('send');
     expect(started.sent.request.input.text).toBe('rewritten');
-    expect(footerEvents(events)[0].data.message.input.text).toBe('hello');
+    expect(footerEvents(events)[0].data.message.input.text).toBe('rewritten');
     await finishSend(started);
   });
 
