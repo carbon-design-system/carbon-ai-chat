@@ -11,6 +11,8 @@ import { act } from '@testing-library/react';
 import { page, userEvent } from 'vitest/browser';
 
 import {
+  BusEventType,
+  type BusEventWorkspacePreOpen,
   ChatInstance,
   MessageResponseTypes,
   PageObjectId,
@@ -19,6 +21,7 @@ import {
   type WorkspaceCustomPanelOpenOptions,
 } from '../../../aiChatEntry';
 import {
+  allByRole,
   byRole,
   byTestId,
   changeView,
@@ -121,6 +124,47 @@ async function settle() {
   await new Promise((resolve) => setTimeout(resolve, 300));
 }
 
+/**
+ * Adds two preview cards, and shows one button in the workspace for whichever
+ * card opens it, named for that card's workspace.
+ */
+async function addTwoCards(instance: ChatInstance) {
+  instance.on({
+    type: BusEventType.WORKSPACE_PRE_OPEN,
+    handler: (event: BusEventWorkspacePreOpen) => {
+      const action = document.createElement('button');
+      action.textContent = `Action for ${event.data.workspaceId}`;
+      instance.writeableElements.workspacePanelElement.replaceChildren(action);
+    },
+  });
+  await act(async () => {
+    await instance.messaging.addMessage(
+      responseOf('cards-response', [
+        {
+          response_type: MessageResponseTypes.PREVIEW_CARD,
+          title: 'Plan A',
+          workspace_id: 'a',
+        },
+        {
+          response_type: MessageResponseTypes.PREVIEW_CARD,
+          title: 'Plan B',
+          workspace_id: 'b',
+        },
+      ])
+    );
+  });
+  await expect.poll(() => allByRole('button', VIEW_DETAILS).length).toBe(2);
+  const [cardA, cardB] = allByRole('button', VIEW_DETAILS);
+  return { cardA, cardB };
+}
+
+/** The workspace's button, once it shows the given workspace. */
+function workspaceAction(instance: ChatInstance, workspaceId: string) {
+  const action =
+    instance.writeableElements.workspacePanelElement.querySelector('button');
+  return action?.textContent === `Action for ${workspaceId}` ? action : null;
+}
+
 describe('inline workspace focus', () => {
   const input = () => byTestId(PageObjectId.INPUT);
 
@@ -211,5 +255,44 @@ describe('inline workspace focus', () => {
       await instance.customPanels.getPanel(PanelType.WORKSPACE).close();
     });
     await expect.poll(() => hasFocus(input()), FOCUS_WAIT).toBe(true);
+  });
+
+  it('moves focus into the workspace when a second preview card replaces the open one', async () => {
+    const instance = await openWideChat();
+    const { cardA, cardB } = await addTwoCards(instance);
+    cardA.focus();
+    await userEvent.keyboard('{Enter}');
+    await expect
+      .poll(() => hasFocus(workspaceAction(instance, 'a')), FOCUS_WAIT)
+      .toBe(true);
+
+    cardB.focus();
+    await userEvent.keyboard('{Enter}');
+    await expect
+      .poll(() => hasFocus(workspaceAction(instance, 'b')), FOCUS_WAIT)
+      .toBe(true);
+    expect(instance.state.get().workspace.workspaceID).toBe('b');
+
+    // Closing it gives focus back to card B's button, which opened it.
+    await act(async () => {
+      await instance.customPanels.getPanel(PanelType.WORKSPACE).close();
+    });
+    await expect.poll(() => hasFocus(cardB), FOCUS_WAIT).toBe(true);
+  });
+
+  it('moves focus into an open workspace that host code reopens with focus: true', async () => {
+    const instance = await openWideChat();
+    const panel = instance.customPanels.getPanel(PanelType.WORKSPACE);
+    await openWorkspace(instance);
+    await settle();
+    expect(hasFocus(input())).toBe(true);
+
+    const next = document.createElement('button');
+    next.textContent = 'Next workspace action';
+    instance.writeableElements.workspacePanelElement.replaceChildren(next);
+    await act(async () => {
+      await panel.open({ title: 'Next', focus: true });
+    });
+    await expect.poll(() => hasFocus(next), FOCUS_WAIT).toBe(true);
   });
 });
