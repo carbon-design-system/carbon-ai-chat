@@ -458,6 +458,8 @@ describeShared('addMessage and 1.x shapes', (makeDriver) => {
     await add(chat, noID);
     await add(chat, { output: { generic: [textItem('two')] } });
     expect(warningsWith('3.0 requires')).toHaveLength(1);
-    expect(chat.messages()[chat.messages().length - 1].id).toEqual(expect.any(String));
+    expect(chat.messages()[chat.messages().length - 1].id).toEqual(
+      expect.any(String)
+    );
   });
 });
