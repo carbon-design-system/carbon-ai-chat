@@ -18,6 +18,7 @@ import {
   MessageState,
 } from '../../../aiChatEntry';
 import {
+  allByRole,
   byRole,
   click,
   contractChat,
@@ -133,6 +134,15 @@ describe('response panel live content', () => {
     );
     expect(shownText(byRole('dialog', TITLE))).toContain('One');
     await pause();
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  // @covers instance.messaging.removeMessages
+  it('closes when its message is removed', async () => {
+    const { instance, onError } = await mountPanel([text('Body', 'body')]);
+    await act(() => instance.messaging.removeMessages(['snapshot-panel']));
+    await waitFor(() => expect(allByRole('dialog', TITLE)).toHaveLength(0));
+    expect(instance.state.get().messages).toHaveLength(0);
     expect(onError).not.toHaveBeenCalled();
   });
 

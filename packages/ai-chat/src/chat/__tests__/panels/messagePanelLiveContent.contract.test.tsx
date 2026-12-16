@@ -14,10 +14,13 @@ import {
   MessageState,
 } from '../../../aiChatEntry';
 import {
+  allByRole,
   byRole,
   click,
   contractChat,
   contractSetup,
+  deepActiveElement,
+  focusIsInInput,
   responseOf,
   shownText,
 } from '../helpers/contract';
@@ -78,6 +81,33 @@ describe('iframe panel live content', () => {
         )
       );
       expect(byRole('dialog', 'Second page')).not.toBeNull();
+      expect(onError).not.toHaveBeenCalled();
+    } finally {
+      await act(async () => mount.unmount());
+    }
+  });
+
+  // @covers instance.messaging.removeMessages
+  it('closes when its message is removed, and moves focus to the input', async () => {
+    const { mount, write, onError } = await mountChat();
+    try {
+      await write(frame('First page', 'https://example.com/first'));
+      await click(
+        await waitFor(() =>
+          byRole('button', 'First pageexample.comhttps://example.com/first')
+        )
+      );
+      // Opening the panel moves focus into it.
+      await waitFor(() =>
+        expect(deepActiveElement()).toBe(byRole('application', 'First page'))
+      );
+
+      await act(() => mount.instance.messaging.removeMessages([MESSAGE_ID]));
+      await waitFor(() =>
+        expect(allByRole('dialog', 'First page')).toHaveLength(0)
+      );
+      // The opener went with the message, so the shell's fallback focuses the input.
+      await waitFor(() => expect(focusIsInInput()).toBe(true));
       expect(onError).not.toHaveBeenCalled();
     } finally {
       await act(async () => mount.unmount());
