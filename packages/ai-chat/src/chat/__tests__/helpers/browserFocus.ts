@@ -73,9 +73,10 @@ export const FOCUS_WAIT = { timeout: 5000 };
  * Mounts the chat open on `host`: `ChatContainer` for `react`, and a sized
  * `cds-aichat-custom-element` for `web-component`, with a backend that answers
  * each send at once unless `config.messaging` names one. It sets the document
- * direction first, then waits until the opening panel shows and, on the main
- * panel, until the chat's own open focus has landed in the input, so a test's
- * own focus can't race it.
+ * direction first, then waits until the opening panel shows and until the
+ * chat's own open focus has landed in the input, so a test's own focus can't
+ * race it. The home screen shows the input too, and the open focus waits for
+ * the shell to be ready, which can come after the panel shows.
  */
 export async function openChat(
   host: Host,
@@ -115,11 +116,9 @@ export async function openChat(
       FOCUS_WAIT
     )
     .toBe(true);
-  if (!homescreen) {
-    await expect
-      .poll(() => hasFocus(byTestId(PageObjectId.INPUT)), FOCUS_WAIT)
-      .toBe(true);
-  }
+  await expect
+    .poll(() => hasFocus(byTestId(PageObjectId.INPUT)), FOCUS_WAIT)
+    .toBe(true);
   return instance;
 }
 
