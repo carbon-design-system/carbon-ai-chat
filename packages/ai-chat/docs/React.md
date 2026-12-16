@@ -233,11 +233,11 @@ See the [happy-dom example](https://github.com/carbon-design-system/carbon-ai-ch
 
 ## Custom message footer
 
-Insert a `custom_footer_slot` in assistant messages to render your own content beneath them — copy and share actions, ratings, or links. See [Custom message footer](./CustomMessageFooter.md) for the concept. In React, pass a {@link ChatContainerProps.renderCustomMessageFooter | renderCustomMessageFooter} render prop that returns the footer component:
+Insert a `custom_footer_slot` in assistant messages to render your own content beneath them — copy and share actions, ratings, or links. See [Custom message footer](./CustomMessageFooter.md) for the concept. In React, pass a {@link ChatContainerProps.renderCustomResponseFooter | renderCustomResponseFooter} render prop that returns the footer component:
 
 ```tsx
 <ChatContainer
-  renderCustomMessageFooter={(
+  renderCustomResponseFooter={(
     slotName,
     message,
     messageItem,
@@ -268,7 +268,7 @@ Render your own content beneath a **user** message — a copy button, an edit ac
 />
 ```
 
-Your backend sends nothing extra for this. Passing the render prop is the whole opt-in, so a host using only `renderCustomMessageFooter` gets no footers on user messages. Like the other render props it runs on every render, so keep per-render work out of it. For the full component, see the [custom request footer example](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/react/messages-custom-request-footer).
+Your backend sends nothing extra for this. Passing the render prop is the whole opt-in, so a host using only `renderCustomResponseFooter` gets no footers on user messages. Like the other render props it runs on every render, so keep per-render work out of it. For the full component, see the [custom request footer example](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/react/messages-custom-request-footer).
 
 ## Related
 

@@ -352,7 +352,7 @@ describe('React render props through the shared container', () => {
 
     update({
       renderUserDefinedResponse,
-      renderCustomMessageFooter: (slotName) => (
+      renderCustomResponseFooter: (slotName) => (
         <span data-probe="message-footer">{slotName}</span>
       ),
     });
@@ -367,7 +367,7 @@ describe('React render props through the shared container', () => {
 
     update({
       renderUserDefinedResponse,
-      renderCustomMessageFooter: (slotName) => (
+      renderCustomResponseFooter: (slotName) => (
         <span data-probe="message-footer">Updated {slotName}</span>
       ),
     });
@@ -471,7 +471,7 @@ describe('extension hosts outside React', () => {
     }
     const { instance } = await boot({
       renderUserDefinedResponse: () => <Measured id="response" />,
-      renderCustomMessageFooter: () => <Measured id="footer" />,
+      renderCustomResponseFooter: () => <Measured id="footer" />,
       renderCustomRequestFooter: () => <Measured id="request" />,
       renderUserDefinedInputNode: () => <Measured id="node" />,
     });
@@ -587,7 +587,7 @@ describe('extension hosts outside React', () => {
 
   it('keeps hosts and React state across new render-prop identities and unrelated updates', async () => {
     const renderers = () => ({
-      renderCustomMessageFooter: () => <Counter id="footer-count" />,
+      renderCustomResponseFooter: () => <Counter id="footer-count" />,
       renderCustomRequestFooter: (_slot: string, message: MessageRequest) =>
         message.id === 'counted' ? <Counter id="request-count" /> : null,
       renderUserDefinedInputNode: () => <Counter id="node-count" />,

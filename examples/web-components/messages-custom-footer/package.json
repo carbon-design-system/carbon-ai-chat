@@ -3,7 +3,7 @@
   "version": "1.26.0",
   "private": true,
   "type": "module",
-  "description": "Render your own content beneath an assistant message with renderCustomMessageFooter.",
+  "description": "Render your own content beneath an assistant message with renderCustomResponseFooter.",
   "scripts": {
     "start": "vite",
     "build": "vite build"

@@ -105,10 +105,10 @@ interface CdsAiChatCustomElementAttributes extends Omit<
   renderUserDefinedResponse?: WCRenderUserDefinedResponse;
 
   /**
-   * Optional callback to render custom message footers. When provided, the inner cds-aichat-container
+   * Optional callback to render custom response footers. When provided, the inner cds-aichat-container
    * manages all event listening, slot tracking, and element lifecycle.
    */
-  renderCustomMessageFooter?: WCRenderCustomResponseFooter;
+  renderCustomResponseFooter?: WCRenderCustomResponseFooter;
 
   /**
    * Called when a footer below a user message should be rendered. Leave it off and user messages have no footer.

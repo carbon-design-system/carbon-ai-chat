@@ -485,7 +485,7 @@ export class DemoApp extends LitElement {
       (slotName) =>
         html`<div slot=${slotName}>
           <writeable-element-example
-            location="renderCustomMessageFooter"
+            location="renderCustomResponseFooter"
             .valueFromParent=${this.valueFromParent}></writeable-element-example>
         </div>`
     );

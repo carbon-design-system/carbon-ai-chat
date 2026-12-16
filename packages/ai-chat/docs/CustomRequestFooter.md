@@ -12,7 +12,7 @@ Pass a render function and the chat does the rest. It creates a slot under each 
 
 Nothing goes on the wire. Unlike the [assistant-side footer](./CustomMessageFooter.md), which your backend turns on per message with `custom_footer_slot`, this one needs no message field. Your `customSendMessage` stays as it is.
 
-Passing the render function is the only opt-in. If you use `renderCustomMessageFooter` today and change nothing, user messages get no footer.
+Passing the render function is the only opt-in. If you use `renderCustomResponseFooter` today and change nothing, user messages get no footer.
 
 Your renderer receives:
 

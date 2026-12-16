@@ -30,7 +30,7 @@ import {
 } from '../store/valueStore';
 import type { ServiceManager } from './ServiceManager';
 
-// The public `RenderUserDefinedState` and `RenderCustomMessageFooterState` live
+// The public `RenderUserDefinedState` and `RenderCustomResponseFooterState` live
 // in a types module that imports React, which SDK code can't reach. These
 // match them field for field; a type test fails if either side changes.
 
@@ -42,7 +42,7 @@ interface UserDefinedSlotState {
   state?: MessageState;
 }
 
-/** One custom footer slot. Matches `RenderCustomMessageFooterState`. */
+/** One custom footer slot. Matches `RenderCustomResponseFooterState`. */
 interface CustomFooterSlotState {
   slotName: string;
   message: MessageResponse;

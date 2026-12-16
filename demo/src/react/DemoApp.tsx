@@ -178,11 +178,11 @@ function DemoApp({ config, settings, onChatInstanceReady }: AppProps) {
   const showSlotsRef = useRef(showSlots);
   showSlotsRef.current = showSlots;
 
-  const renderCustomMessageFooter: RenderCustomResponseFooter = useCallback(
+  const renderCustomResponseFooter: RenderCustomResponseFooter = useCallback(
     () =>
       showSlots ? (
         <WriteableElementExample
-          location="renderCustomMessageFooter"
+          location="renderCustomResponseFooter"
           parentStateText={stateText}
         />
       ) : null,
@@ -509,7 +509,7 @@ function DemoApp({ config, settings, onChatInstanceReady }: AppProps) {
       markdown={markdownConfig}
       onBeforeRender={onBeforeRender}
       renderUserDefinedResponse={renderUserDefinedResponse}
-      renderCustomMessageFooter={renderCustomMessageFooter}
+      renderCustomResponseFooter={renderCustomResponseFooter}
       renderCustomRequestFooter={renderCustomRequestFooter}
       renderWriteableElements={renderWriteableElements}
       serviceDeskFactory={serviceDeskFactory}
@@ -526,7 +526,7 @@ function DemoApp({ config, settings, onChatInstanceReady }: AppProps) {
         onViewChange={onViewChange}
         onBeforeRender={onBeforeRender}
         renderUserDefinedResponse={renderUserDefinedResponse}
-        renderCustomMessageFooter={renderCustomMessageFooter}
+        renderCustomResponseFooter={renderCustomResponseFooter}
         renderCustomRequestFooter={renderCustomRequestFooter}
         renderWriteableElements={renderWriteableElements}
         serviceDeskFactory={serviceDeskFactory}

@@ -262,7 +262,7 @@ describe('React wrappers keep custom content in the host React tree', () => {
         onBeforeRender={(chat) => {
           instance = chat;
         }}
-        renderCustomMessageFooter={(slotName) => (
+        renderCustomResponseFooter={(slotName) => (
           <span data-probe="message-footer">{slotName}</span>
         )}
       />

@@ -79,7 +79,7 @@ async function mountChat(): Promise<{
       }}
       onAfterRender={after}
       renderCustomRequestFooter={() => <FooterBox />}
-      renderCustomMessageFooter={() => <FooterBox />}
+      renderCustomResponseFooter={() => <FooterBox />}
     />
   );
   await untilCalled(after);

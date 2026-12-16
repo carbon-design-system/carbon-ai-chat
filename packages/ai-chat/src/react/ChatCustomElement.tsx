@@ -145,7 +145,7 @@ function ChatCustomElement(
     onViewPreChange,
     renderUserDefinedResponse,
     renderUserDefinedInputNode,
-    renderCustomMessageFooter,
+    renderCustomResponseFooter,
     renderCustomRequestFooter,
     renderWriteableElements,
     className,
@@ -207,7 +207,7 @@ function ChatCustomElement(
           onViewChange={onViewChange || defaultViewChangeHandler}
           renderUserDefinedResponse={renderUserDefinedResponse}
           renderUserDefinedInputNode={renderUserDefinedInputNode}
-          renderCustomMessageFooter={renderCustomMessageFooter}
+          renderCustomResponseFooter={renderCustomResponseFooter}
           renderCustomRequestFooter={renderCustomRequestFooter}
           renderWriteableElements={renderWriteableElements}
           element={containerRef.current}

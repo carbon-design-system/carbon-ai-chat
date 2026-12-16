@@ -167,7 +167,7 @@ function ChatContainer(
     onViewPreChange,
     renderUserDefinedResponse,
     renderUserDefinedInputNode,
-    renderCustomMessageFooter,
+    renderCustomResponseFooter,
     renderCustomRequestFooter,
     renderWriteableElements,
     element,
@@ -237,7 +237,7 @@ function ChatContainer(
             {...hosted.inputs}
             renderUserDefinedResponse={renderUserDefinedResponse}
             renderUserDefinedInputNode={renderUserDefinedInputNode}
-            renderCustomMessageFooter={renderCustomMessageFooter}
+            renderCustomResponseFooter={renderCustomResponseFooter}
             renderCustomRequestFooter={renderCustomRequestFooter}
             renderWriteableElements={renderWriteableElements}
           />,

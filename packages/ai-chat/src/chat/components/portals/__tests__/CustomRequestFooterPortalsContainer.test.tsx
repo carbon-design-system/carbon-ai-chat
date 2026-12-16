@@ -9,7 +9,7 @@
 
 /**
  * The footer below a user message is opt-in through `renderCustomRequestFooter`.
- * A host that passes only `renderCustomMessageFooter` must not start getting
+ * A host that passes only `renderCustomResponseFooter` must not start getting
  * footers on its user messages, even while outbound slot events arrive. The chat
  * mounts this container only with the callback set, so public tests can't reach
  * its own guard; this keeps the guard from regressing if that mount changes.

@@ -50,12 +50,12 @@ interface ChatAppEntryProps {
   onInitialViewCommitted: () => void;
   renderUserDefinedResponse?: RenderUserDefinedResponse;
   renderUserDefinedInputNode?: RenderUserDefinedInputNode;
-  renderCustomMessageFooter?: RenderCustomResponseFooter;
+  renderCustomResponseFooter?: RenderCustomResponseFooter;
   renderCustomRequestFooter?: RenderCustomRequestFooter;
   /** Removes empty user-defined-response hosts for web-component callbacks. */
   removeEmptyUserDefinedResponseHost?: boolean;
   /** Removes empty custom-message-footer hosts for web-component callbacks. */
-  removeEmptyCustomMessageFooterHost?: boolean;
+  removeEmptyCustomResponseFooterHost?: boolean;
   renderWriteableElements?: RenderWriteableElementResponse;
 }
 
@@ -68,7 +68,7 @@ interface ChatAppEntryProps {
  * would break `React.memo(AppShell)` and re-render the whole chat. Instead,
  * `AppShell` gets only `serviceManager`, store-derived values, and stable derived
  * signals computed here (e.g. `writeableElementsPresentKeys`). The raw host
- * render-props (`renderUserDefinedResponse`, `renderCustomMessageFooter`, and the
+ * render-props (`renderUserDefinedResponse`, `renderCustomResponseFooter`, and the
  * `renderWriteableElements` node map) flow only to their isolated, individually
  * memoized portal siblings of `AppShell` — those re-render independently.
  */
@@ -82,10 +82,10 @@ function ChatAppEntry({
   onInitialViewCommitted,
   renderUserDefinedResponse,
   renderUserDefinedInputNode,
-  renderCustomMessageFooter,
+  renderCustomResponseFooter,
   renderCustomRequestFooter,
   removeEmptyUserDefinedResponseHost,
-  removeEmptyCustomMessageFooterHost,
+  removeEmptyCustomResponseFooterHost,
   renderWriteableElements,
 }: ChatAppEntryProps) {
   const onInitialViewCommittedRef = useRef(onInitialViewCommitted);
@@ -138,11 +138,11 @@ function ChatAppEntry({
         />
       )}
 
-      {renderCustomMessageFooter && (
+      {renderCustomResponseFooter && (
         <CustomFooterPortalsContainer
           chatInstance={instance}
-          renderCustomMessageFooter={renderCustomMessageFooter}
-          removeEmptyHost={removeEmptyCustomMessageFooterHost}
+          renderCustomResponseFooter={renderCustomResponseFooter}
+          removeEmptyHost={removeEmptyCustomResponseFooterHost}
           hosts={hosts}
         />
       )}

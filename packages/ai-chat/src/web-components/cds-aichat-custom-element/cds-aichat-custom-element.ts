@@ -169,11 +169,11 @@ class ChatCustomElement extends FlattenedConfigElement {
   renderUserDefinedResponse?: WCRenderUserDefinedResponse;
 
   /**
-   * Optional callback to render custom message footers. When provided, the inner cds-aichat-container
+   * Optional callback to render custom response footers. When provided, the inner cds-aichat-container
    * manages all event listening, slot tracking, and element lifecycle.
    */
   @property({ attribute: false })
-  renderCustomMessageFooter?: WCRenderCustomResponseFooter;
+  renderCustomResponseFooter?: WCRenderCustomResponseFooter;
 
   /**
    * Optional callback to render a footer below each user message. When provided, the inner cds-aichat-container
@@ -385,9 +385,9 @@ class ChatCustomElement extends FlattenedConfigElement {
       });
     }
 
-    if (!this.renderCustomMessageFooter) {
+    if (!this.renderCustomResponseFooter) {
       // Legacy path: custom-element tracks slot names for manual slotting.
-      // When renderCustomMessageFooter is set, the inner cds-aichat-container handles everything.
+      // When renderCustomResponseFooter is set, the inner cds-aichat-container handles everything.
       this.subscribe({
         type: BusEventType.CUSTOM_FOOTER_SLOT,
         handler: this.customFooterHandler,
@@ -415,7 +415,7 @@ class ChatCustomElement extends FlattenedConfigElement {
         .onBeforeRender=${this.onBeforeRenderOverride}
         .element=${this}
         .renderUserDefinedResponse=${this.renderUserDefinedResponse}
-        .renderCustomMessageFooter=${this.renderCustomMessageFooter}
+        .renderCustomResponseFooter=${this.renderCustomResponseFooter}
         .renderCustomRequestFooter=${this.renderCustomRequestFooter}
         .renderUserDefinedInputNode=${this.renderUserDefinedInputNode}
         exportparts="prompt-container">
@@ -430,7 +430,7 @@ class ChatCustomElement extends FlattenedConfigElement {
               )
         }
         ${
-          this.renderCustomMessageFooter
+          this.renderCustomResponseFooter
             ? null
             : this._customFooterSlotNames.map(
                 (slot) =>

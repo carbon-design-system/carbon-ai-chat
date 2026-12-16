@@ -81,7 +81,7 @@ interface RenderUserDefinedState {
 
 /**
  * The type of the render function that is used to render a custom footer. This function should return a
- * component that renders the custom message footer.
+ * component that renders the custom response footer.
  *
  * @param slotName The unique identifier for this footer slot.
  * @param message The assistant response object that contains the messageItem.
@@ -157,7 +157,7 @@ type WCRenderUserDefinedResponse = (
 ) => HTMLElement | null;
 
 /**
- * The accumulated state for one custom message footer slot, passed to the
+ * The accumulated state for one custom response footer slot, passed to the
  * web component {@link WCRenderCustomResponseFooter} callback.
  *
  * @category Web component
@@ -177,7 +177,7 @@ interface RenderCustomResponseFooterState {
 }
 
 /**
- * The render function used to render a custom message footer in web
+ * The render function used to render a custom response footer in web
  * components. When provided, the library manages all event listening, slot
  * tracking, and element lifecycle. The callback receives the accumulated state
  * and should return an HTMLElement to display, or null to render nothing.
@@ -711,9 +711,9 @@ interface ChatContainerProps extends Omit<PublicConfig, 'markdown'> {
   onViewChange?: (event: BusEventViewChange, instance: ChatInstance) => void;
 
   /**
-   * This is the function that this component will call when a custom footer should be rendered.
+   * This is the function that this component will call when a footer below an assistant response should be rendered.
    */
-  renderCustomMessageFooter?: RenderCustomResponseFooter;
+  renderCustomResponseFooter?: RenderCustomResponseFooter;
 
   /**
    * This is the function that this component will call when a footer below a user message should be rendered.

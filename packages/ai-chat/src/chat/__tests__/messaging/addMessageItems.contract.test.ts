@@ -212,16 +212,16 @@ describe('addMessage and the home screen', () => {
   });
 });
 
-// @covers react.ChatContainer.renderCustomMessageFooter event.customFooterSlot
-describe('addMessage and renderCustomMessageFooter', () => {
+// @covers react.ChatContainer.renderCustomResponseFooter event.customFooterSlot
+describe('addMessage and renderCustomResponseFooter', () => {
   contractSetup();
 
-  it('calls renderCustomMessageFooter with the slot, message, item, instance, and data, and slots its content', async () => {
+  it('calls renderCustomResponseFooter with the slot, message, item, instance, and data, and slots its content', async () => {
     const renderFooter = vi.fn((slotName: string): React.ReactNode =>
       React.createElement('span', null, `footer ${slotName}`)
     );
     const { instance, host } = await contractChat({
-      renderCustomMessageFooter: renderFooter,
+      renderCustomResponseFooter: renderFooter,
     });
     const item: GenericItem = {
       ...textItem('With a footer'),

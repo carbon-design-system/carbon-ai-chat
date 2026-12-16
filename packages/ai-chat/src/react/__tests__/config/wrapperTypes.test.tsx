@@ -99,7 +99,7 @@ function hostCallSites() {
           {node.type}:{message.input.text}
         </button>
       )}
-      renderCustomMessageFooter={(slot, message, item, instance, data) => (
+      renderCustomResponseFooter={(slot, message, item, instance, data) => (
         <button type="button" id={slot} onClick={instance.requestFocus}>
           {message.output.generic.length}:{item.response_type}:
           {String(data?.label)}

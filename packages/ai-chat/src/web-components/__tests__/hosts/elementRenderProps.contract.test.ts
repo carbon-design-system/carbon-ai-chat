@@ -209,15 +209,15 @@ function footerItem(slotName: string): GenericItem {
   } as GenericItem;
 }
 
-// @covers element.cds-aichat-container.renderCustomMessageFooter element.cds-aichat-custom-element.renderCustomMessageFooter
-describe.each(ELEMENT_TAGS)('renderCustomMessageFooter on %s', (tag) => {
+// @covers element.cds-aichat-container.renderCustomResponseFooter element.cds-aichat-custom-element.renderCustomResponseFooter
+describe.each(ELEMENT_TAGS)('renderCustomResponseFooter on %s', (tag) => {
   contractSetup();
 
   it('is called with the slot, message, item, and data, plus the instance, and what it returns shows', async () => {
     const out = span('Rendered footer');
     const render = vi.fn((_state: RenderCustomResponseFooterState) => out);
     const { instance } = await openElement(tag, {
-      renderCustomMessageFooter: render,
+      renderCustomResponseFooter: render,
     });
     const item = footerItem('footer-a');
     await addResponse(instance, 'r1', [item]);

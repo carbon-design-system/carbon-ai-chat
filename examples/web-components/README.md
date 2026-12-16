@@ -484,7 +484,7 @@ Wires a mock service desk into `<cds-aichat-custom-element>` via `serviceDeskFac
 
 ### [Custom message footer](./messages-custom-footer/README.md)
 
-Render your own content beneath an assistant message — here a copy button — with the `renderCustomMessageFooter` callback.
+Render your own content beneath an assistant message — here a copy button — with the `renderCustomResponseFooter` callback.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-web-components-messages-custom-footer`
 
@@ -494,7 +494,7 @@ Render your own content beneath an assistant message — here a copy button — 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
 | `<cds-aichat-custom-element>` | custom element | Mounts the chat into a host element you style. |
-| `renderCustomMessageFooter` | property | Returns the footer element for each footer slot. |
+| `renderCustomResponseFooter` | property | Returns the footer element for each footer slot. |
 | `RenderCustomResponseFooterState` | type | Shape passed to the footer callback. |
 | `messaging.customSendMessage` | config prop | Mock backend that attaches the footer slot. |
 | `message_item_options.custom_footer_slot` | message field | Enables the footer and carries `additional_data`. |

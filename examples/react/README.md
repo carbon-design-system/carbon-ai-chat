@@ -570,7 +570,7 @@ React example that rehydrates a conversation containing multiple `user_defined` 
 
 ### [Custom message footer](./messages-custom-footer/README.md)
 
-Render your own content beneath an assistant message — here a copy button — with the `renderCustomMessageFooter` render prop.
+Render your own content beneath an assistant message — here a copy button — with the `renderCustomResponseFooter` render prop.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-react-messages-custom-footer`
 
@@ -580,7 +580,7 @@ Render your own content beneath an assistant message — here a copy button — 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
 | `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat into a host element you style. |
-| `renderCustomMessageFooter` | `@carbon/ai-chat` component prop | Renders the footer for each `custom_footer_slot`. |
+| `renderCustomResponseFooter` | `@carbon/ai-chat` component prop | Renders the footer for each `custom_footer_slot`. |
 | `RenderCustomResponseFooter` | `@carbon/ai-chat` type | Types the footer render prop. |
 | `messaging.customSendMessage` | `@carbon/ai-chat` config prop | Mock backend that attaches the footer slot. |
 | `message_item_options.custom_footer_slot` | `@carbon/ai-chat` message field | Enables the footer and carries `additional_data`. |

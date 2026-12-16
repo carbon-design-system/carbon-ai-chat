@@ -96,7 +96,7 @@ async function bootReact(): Promise<Host> {
       renderCustomRequestFooter={(_slotName, message) => (
         <div className="footer-content">{message.input.text}</div>
       )}
-      renderCustomMessageFooter={(slotName) => (
+      renderCustomResponseFooter={(slotName) => (
         <div className="footer-content">{slotName}</div>
       )}
     />
@@ -129,7 +129,7 @@ async function bootElement(): Promise<Host> {
     }
     return requestFooters.get(state.slotName);
   };
-  element.renderCustomMessageFooter = (
+  element.renderCustomResponseFooter = (
     state: RenderCustomResponseFooterState
   ) => {
     if (!messageFooters.has(state.slotName)) {

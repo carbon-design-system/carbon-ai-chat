@@ -21,7 +21,7 @@ import { RenderCustomResponseFooter } from '../../../types/component/ChatContain
 interface CustomFooterPortalsContainerProps {
   chatInstance: ChatInstance;
   /** Requests the React content for each message footer. */
-  renderCustomMessageFooter?: RenderCustomResponseFooter;
+  renderCustomResponseFooter?: RenderCustomResponseFooter;
   /** Detaches the slot host when a web-component callback returns no content. */
   removeEmptyHost?: boolean;
   /** Owns the records and the light-DOM host for each slot. */
@@ -38,13 +38,13 @@ const selectRecords = (snapshot: ExtensionHostsSnapshot) =>
  */
 function CustomFooterPortalsContainer({
   chatInstance,
-  renderCustomMessageFooter,
+  renderCustomResponseFooter,
   removeEmptyHost,
   hosts,
 }: CustomFooterPortalsContainerProps) {
   const records = useExtensionHosts(hosts, selectRecords);
 
-  if (!renderCustomMessageFooter) {
+  if (!renderCustomResponseFooter) {
     return null;
   }
 
@@ -59,7 +59,7 @@ function CustomFooterPortalsContainer({
             hosts={hosts}
             kind="customFooter"
             slot={slotName}
-            content={renderCustomMessageFooter(
+            content={renderCustomResponseFooter(
               slotName,
               message,
               messageItem,

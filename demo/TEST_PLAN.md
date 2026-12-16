@@ -163,7 +163,7 @@ Run each in both frameworks (React and web component).
 
 Both footers follow the **Slot visibility** dropdown, so set it to "Show slots" first.
 
-- [ ] **Both directions:** send any message; a green box naming `renderCustomRequestFooter` appears beneath your message, and one naming `renderCustomMessageFooter` appears beneath the reply.
+- [ ] **Both directions:** send any message; a green box naming `renderCustomRequestFooter` appears beneath your message, and one naming `renderCustomResponseFooter` appears beneath the reply.
 - [ ] **Streamed reply:** send "text (stream)"; the reply's green box appears once the stream finishes.
 - [ ] **Restored conversation:** open a conversation from the history panel; both your messages and the replies carry green boxes.
 - [ ] **Attachment-only message:** send a message with a file and no text; no footer appears beneath it.

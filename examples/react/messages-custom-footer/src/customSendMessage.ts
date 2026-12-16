@@ -11,7 +11,7 @@
  * Mock backend for the messages-custom-footer example.
  *
  * Demonstrates: attaching a `custom_footer_slot` to assistant messages so the
- * chat fires the custom-footer event and calls `renderCustomMessageFooter`.
+ * chat fires the custom-footer event and calls `renderCustomResponseFooter`.
  * Every reply here carries the slot, so the copy footer always shows.
  *
  * APIs exercised:
@@ -42,7 +42,7 @@ let footerInstanceCount = 0;
 
 // Build an assistant text item with a custom footer attached. The
 // `custom_footer_slot` is what makes the chat render the footer; its
-// `additional_data` is handed verbatim to `renderCustomMessageFooter`, which
+// `additional_data` is handed verbatim to `renderCustomResponseFooter`, which
 // reads it to decide which buttons to show.
 function textWithFooter(text: string) {
   footerInstanceCount += 1;
