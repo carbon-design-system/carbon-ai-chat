@@ -8,11 +8,11 @@ The launcher is the corner button that welcomes users and opens the chat. Config
 
 The launcher is optional. Turn it off with `launcher.isOn: false` and open the chat directly with {@link PublicConfig.openChatByDefault | openChatByDefault} — the common setup for embedded layouts with no launcher.
 
-> **Deprecated:** The built-in launcher and its {@link PublicConfig.launcher | launcher config}, including `showUnreadIndicator`, `mobile`, `desktop`, and `avatarUrlOverride`, are deprecated, and 2.0.0 removes them. On 1.x they work as before. Set `launcher.isOn` to `false` and use your own launcher instead: render the `cds-aichat-launcher` component or your own button. Open the chat with `instance.changeView(ViewType.MAIN_WINDOW)` and close it with `instance.changeView({ mainWindow: false })`. The component's `show-unread-indicator` and `launcher-avatar-url` attributes cover the unread dot and the icon.
+> **Deprecated:** 2.0.0 removes the built-in launcher and its {@link PublicConfig.launcher | launcher config}. That includes `showUnreadIndicator`, `mobile`, `desktop`, and `avatarUrlOverride`. On 1.x they work as before. Set `launcher.isOn` to `false` and use your own launcher instead: render the `cds-aichat-launcher` component or your own button. Open the chat with `instance.changeView(ViewType.MAIN_WINDOW)` and close it with `instance.changeView({ mainWindow: false })`. The component's `show-unread-indicator` and `launcher-avatar-url` attributes cover the unread dot and the icon.
 
 ## Configure the launcher
 
-Pass a {@link LauncherConfig | launcher config} on the {@link PublicConfig.launcher | launcher} property. From there you can toggle the launcher's visibility with {@link LauncherConfig.isOn | isOn}, force the unread dot to appear with {@link LauncherConfig.showUnreadIndicator | showUnreadIndicator}, and override the launcher icon separately for each device through {@link LauncherConfig.desktop | desktop} and {@link LauncherConfig.mobile | mobile}.
+Pass a {@link LauncherConfig | launcher config} on the {@link PublicConfig.launcher | launcher} property. Show or hide the launcher with {@link LauncherConfig.isOn | isOn}. Force the unread dot on with {@link LauncherConfig.showUnreadIndicator | showUnreadIndicator}. Set a different icon for each device with {@link LauncherConfig.desktop | desktop} and {@link LauncherConfig.mobile | mobile}.
 
 ```ts
 import type { PublicConfig } from '@carbon/ai-chat';
@@ -27,13 +27,13 @@ const config: PublicConfig = {
 
 ## Provide your own launcher
 
-To render your own launcher in place of the built-in one, import the launcher stylesheet, apply the float classes yourself, and drive the open and close transitions from the chat's view-change methods:
+To render your own launcher in place of the built-in one, import the launcher stylesheet and render the `cds-aichat-launcher` component, or your own button:
 
 ```css
 @import '@carbon/ai-chat/css/chat-launcher-layout.css';
 ```
 
-React to the chat opening and closing with the {@link ChatProps.onViewChange | onViewChange} and {@link ChatProps.onViewPreChange | onViewPreChange} methods, and prefer them over the matching {@link BusEventType.VIEW_CHANGE | VIEW_CHANGE} and {@link BusEventType.VIEW_PRE_CHANGE | VIEW_PRE_CHANGE} bus events. For the full pattern, see [Floating layout](./Layout.md#floating-layout) and the custom-element-as-float examples: [React](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/react/custom-element-as-float) and [web component](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/web-components/custom-element-as-float).
+React to the chat opening and closing with the {@link ChatProps.onViewChange | onViewChange} and {@link ChatProps.onViewPreChange | onViewPreChange} methods, and prefer them over the matching {@link BusEventType.VIEW_CHANGE | VIEW_CHANGE} and {@link BusEventType.VIEW_PRE_CHANGE | VIEW_PRE_CHANGE} bus events. [Floating layout](./Layout.md#floating-layout) shows the full pattern, and the float examples run it: [React](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/react/basic-float) and [web component](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/web-components/basic-float).
 
 ## Launcher layout tokens
 

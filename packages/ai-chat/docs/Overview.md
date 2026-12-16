@@ -12,7 +12,7 @@ Try our [demo](../../demo/index.html), which shows the full-featured chat interf
 
 ### Picking your component
 
-This package provides both React and web component versions of Carbon AI Chat. Each framework exports two versions. One uses a float layout — the classic launcher with the chat in the lower-right corner for customer service use cases. The other renders the chat into a container element you choose (sidebar, fullscreen, and so on), growing responsively to fill it.
+Carbon AI Chat ships a React component, {@link Chat}, and a web component, `cds-aichat`. Each renders the chat into an element you size and place: a sidebar, full screen, or a [floating window](./Layout.md#floating-layout) in the corner of the page. The chat grows to fill it.
 
 See the [React](./React.md) and [web component](./WebComponent.md) docs. Angular is supported through the web component version — see the [Angular](./Angular.md) docs for the framework-specific wiring.
 
@@ -22,7 +22,7 @@ Each component accepts {@link PublicConfig} options as props that control how th
 
 ## Instance methods
 
-You get the {@link ChatInstance} from the {@link ChatContainerProps.onBeforeRender} callback, which the chat calls with the instance before it renders. Each instance provides imperative runtime methods your website can call any time after the instance is available. These methods aren't attributes or props — they affect internal or shared chat state.
+You get the {@link ChatInstance} from the {@link ChatProps.onBeforeRender} callback, which the chat calls with the instance before it renders. Each instance provides imperative runtime methods your website can call any time after the instance is available. These methods aren't attributes or props — they affect internal or shared chat state.
 
 Use the instance to add, update, and remove messages ({@link ChatInstanceMessaging}); open, close, or switch the chat view ({@link ChatInstance.changeView}); read or seed the input field ({@link ChatInstanceInput}); subscribe to events ({@link EventHandlers.on}); hand off to a human agent ({@link ChatInstanceServiceDeskActions}); and render your own content into the chat's slots ({@link WriteableElements}). See {@link ChatInstance} for the full API.
 

@@ -11,11 +11,10 @@ An integration takes two steps:
 1. Write code that talks to the service desk to handle actions like starting a conversation or sending messages to a human agent. Make sure the code meets the API that Carbon AI Chat specifies.
 2. Give Carbon AI Chat access to that code through a factory function so it can run it.
 
-Pass your service desk integration to the container components as top‑level props. If you haven't set up a container yet, see [React](./React.md) or [Web component](./WebComponent.md) first.
+Pass your service desk integration to the chat as top‑level props. If you haven't set up the chat yet, see [React](./React.md) or [Web component](./WebComponent.md) first.
 
-- React: `<ChatContainer serviceDeskFactory={...} serviceDesk={{ ... }} />`
-- Web component (float): `<cds-aichat-container .serviceDeskFactory=${'{}'} .serviceDesk=${'{}'} />`
-- Web component (custom element): `<cds-aichat-custom-element .serviceDeskFactory=${'{}'} .serviceDesk=${'{}'} />`
+- React: `<Chat className="my-chat" serviceDeskFactory={...} serviceDesk={{ ... }} />`
+- Web component: `<cds-aichat .serviceDeskFactory=${'{}'} .serviceDesk=${'{}'} />`
 
 ## Service desk requirements
 
@@ -52,7 +51,8 @@ class MyServiceDesk {
 }
 
 // React usage
-<ChatContainer
+<Chat
+  className="my-chat"
   serviceDeskFactory={(parameters) => new MyServiceDesk(parameters)}
   serviceDesk={{ allowReconnect: true }}
   // ...other flattened config props
@@ -71,7 +71,7 @@ const myFactory = useCallback(
   []
 );
 
-<ChatContainer serviceDeskFactory={myFactory} />;
+<Chat className="my-chat" serviceDeskFactory={myFactory} />;
 ```
 
 Web Components / Lit (stable class field):
@@ -83,8 +83,7 @@ export class MyApp extends LitElement {
     params: ServiceDeskFactoryParameters
   ) => new MyServiceDesk(params);
   render() {
-    return html`<cds-aichat-container
-      .serviceDeskFactory=${this.serviceDeskFactory} />`;
+    return html`<cds-aichat .serviceDeskFactory=${this.serviceDeskFactory} />`;
   }
 }
 ```
@@ -284,7 +283,8 @@ class MyServiceDesk {
 You can also turn off reconnection attempts entirely through config:
 
 ```tsx
-<ChatContainer
+<Chat
+  className="my-chat"
   serviceDeskFactory={myFactory}
   serviceDesk={{ allowReconnect: false }}
 />
