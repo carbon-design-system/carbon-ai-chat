@@ -48,29 +48,7 @@ Chat custom css properties
    * here — lets a host page (or `layout.customProperties`) override any token by
    * setting the matching --cds-aichat-* property. A value declared on this
    * wrapper would shadow the inherited host value and silently win.
-   *
-   * Contextual overrides are the deliberate exception: the phone block below
-   * still declares tokens so that mode wins over a host value.
    */
-}
-
-.cds-aichat--container--render.cds-aichat--is-phone {
-  /* Fallbacks for older browsers */
-  --cds-aichat-width: calc(100vw - 4px);
-  --cds-aichat-height: calc(100vh - 4px);
-  --cds-aichat-left-position: 2;
-  --cds-aichat-top-position: 2;
-  --cds-aichat-max-width: auto;
-  --cds-aichat-max-height: auto;
-  --cds-aichat-min-height: auto;
-  --cds-aichat-right-position: auto;
-}
-
-@supports (height: 100dvh) {
-  .cds-aichat--container--render.cds-aichat--is-phone {
-    --cds-aichat-width: calc(100dvw - 4px);
-    --cds-aichat-height: calc(100dvh - 4px);
-  }
 }
 
 /* ============================================================================

@@ -9,14 +9,17 @@
 
 /**
  * Mounts the chat through each host for the panel browser tests. A React or
- * element host floats, or fills a sized sidebar element as a page's sidebar
- * does. Every mount opens the main window with no welcome request.
+ * element host floats, fills a sized sidebar element as a page's sidebar
+ * does, or takes the public phone layout. Every mount opens the main window
+ * with no welcome request.
  */
 
 import { act } from '@testing-library/react';
 
 import { deepQuerySelector } from '@carbon/ai-chat-components/es/globals/utils/dom-utils.js';
 
+import floatLayoutCss from '../../../globals/scss/_chat-float-layout.scss';
+import phoneLayoutCss from '../../../globals/scss/_chat-phone-layout.scss';
 import type { ChatInstance } from '../../../types/instance/ChatInstance.js';
 import type { PublicConfig } from '../../../types/config/PublicConfig.js';
 import {
@@ -26,10 +29,44 @@ import {
 } from './contract/index.js';
 
 export type HostFramework = 'react' | 'web-component';
-export type HostLayout = 'float' | 'sidebar';
+export type HostLayout = 'float' | 'sidebar' | 'phone';
 
 /** The class that sizes a sidebar host: 360px wide and the page's height. */
 const SIDEBAR_CLASS = 'panel-port-sidebar';
+
+/** The classes a page adds to an open chat in the phone layout. */
+export const PHONE_CLASSES = 'cds-aichat-float--open cds-aichat-fullscreen';
+
+/** The public layout stylesheets, compiled as the build compiles them. */
+export const LAYOUT_STYLESHEETS = {
+  float: floatLayoutCss as string,
+  phone: phoneLayoutCss as string,
+};
+
+/**
+ * Puts each stylesheet in a `<style>` at the end of the page's head, in the
+ * given order, replacing an earlier one with the same id. So the last one
+ * given wins a tie in specificity.
+ */
+export function setPageStylesheets(sheets: [id: string, css: string][]) {
+  sheets.forEach(([id, css]) => {
+    document.getElementById(id)?.remove();
+    const style = document.createElement('style');
+    style.id = id;
+    style.textContent = css;
+    document.head.appendChild(style);
+  });
+}
+
+/** Adds the float and phone stylesheets once, float first, as a page would. */
+function ensurePhoneStylesheets() {
+  if (!document.getElementById('phone-layout')) {
+    setPageStylesheets([
+      ['float-layout', LAYOUT_STYLESHEETS.float],
+      ['phone-layout', LAYOUT_STYLESHEETS.phone],
+    ]);
+  }
+}
 
 function ensureSidebarStyle() {
   if (document.getElementById(SIDEBAR_CLASS)) {
@@ -54,35 +91,48 @@ export interface PanelHost {
   root: ShadowRoot;
   /** Changes the host's config, as a page does through props or properties. */
   update: (config: Partial<PublicConfig>) => Promise<void>;
+  /**
+   * Replaces the classes on a `sidebar` or `phone` host's element, as a page
+   * does. Later `update()` calls keep them.
+   */
+  setClassName: (className: string) => Promise<void>;
   /** Removes the host. */
   unmount: () => Promise<void>;
 }
 
 /**
- * Mounts one host. `react` uses `ChatContainer` (float) or
- * `Chat` (sidebar); `web-component` uses `cds-aichat-container`
- * (float) or `cds-aichat` (sidebar).
+ * Mounts one host. `react` uses `ChatContainer` (float) or `Chat` (sidebar
+ * and phone); `web-component` uses `cds-aichat-container` (float) or
+ * `cds-aichat` (sidebar and phone). `className` replaces the classes a
+ * `sidebar` or `phone` host's element gets by default.
  */
 export async function mountPanelHost(
   framework: HostFramework,
   layout: HostLayout,
-  config: Partial<PublicConfig> = {}
+  config: Partial<PublicConfig> = {},
+  { className }: { className?: string } = {}
 ): Promise<PanelHost> {
   const props = {
     openChatByDefault: true,
     ...config,
     messaging: { skipWelcome: true, ...config.messaging },
   };
-  if (layout === 'sidebar') {
+  if (layout === 'sidebar' && className === undefined) {
     ensureSidebarStyle();
   }
+  if (layout === 'phone') {
+    ensurePhoneStylesheets();
+  }
+  let hostClass =
+    className ?? (layout === 'phone' ? PHONE_CLASSES : SIDEBAR_CLASS);
   let instance: ChatInstance;
   let remove: () => void;
   let update: PanelHost['update'];
+  let setClassName: PanelHost['setClassName'];
   if (framework === 'react') {
     let current: Partial<PublicConfig> = props;
     const withClass = () =>
-      layout === 'float' ? current : { ...current, className: SIDEBAR_CLASS };
+      layout === 'float' ? current : { ...current, className: hostClass };
     const mount =
       layout === 'float'
         ? await contractChat(current)
@@ -93,12 +143,16 @@ export async function mountPanelHost(
       current = { ...current, ...next };
       await mount.rerender(withClass());
     };
+    setClassName = async (next) => {
+      hostClass = next;
+      await mount.rerender(withClass());
+    };
   } else {
     const mount = await contractElement(
       layout === 'float' ? 'cds-aichat-container' : 'cds-aichat',
       {
         properties: props,
-        attributes: layout === 'sidebar' ? { class: SIDEBAR_CLASS } : {},
+        attributes: layout === 'float' ? {} : { class: hostClass },
       }
     );
     instance = mount.instance;
@@ -106,6 +160,11 @@ export async function mountPanelHost(
     update = async (next) => {
       await act(async () => {
         Object.assign(mount.element, next);
+      });
+    };
+    setClassName = async (next) => {
+      await act(async () => {
+        mount.element.className = next;
       });
     };
   }
@@ -121,6 +180,7 @@ export async function mountPanelHost(
       outer instanceof ShadowRoot ? (outer.host as HTMLElement) : container,
     root: container.shadowRoot,
     update,
+    setClassName,
     unmount: async () => {
       await act(async () => remove());
     },

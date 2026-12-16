@@ -14,7 +14,6 @@ import type ChatInput from '../../chat/components/input/ChatInput.js';
 import type { ChatMountState } from '../../chat/services/chatMountState.js';
 import { ChatContainer } from '../ChatContainer.js';
 import * as resizeLifecycle from '../../chat/utils/resizeObserver.js';
-import * as mobileLifecycle from '../../chat/utils/mobileViewportLayout.js';
 import * as writablePresence from '../../chat/utils/writeableElementPresence.js';
 import * as selectedSubscriptions from '../../chat/utils/selectedSubscription.js';
 import * as styleInjection from '../../chat/utils/styleInjection.js';
@@ -162,10 +161,6 @@ function trackShellResources() {
       observePresence(node, (present) => within(owner, () => onChange(present)))
     );
   });
-  const connectMobile = mobileLifecycle.connectMobileViewportLayout;
-  vi.spyOn(mobileLifecycle, 'connectMobileViewportLayout').mockImplementation(
-    (...args) => tracked('binding:mobile', connectMobile(...args))
-  );
 
   const capture = (options?: boolean | EventListenerOptions) =>
     typeof options === 'boolean' ? options : Boolean(options?.capture);
@@ -398,7 +393,6 @@ const SHELL_RESOURCES = [
 // What a failed shell's error view still holds: its own store subscription
 // plus the window, style, resize and listener work that keeps it styled.
 const FAILED_VIEW_RESOURCES = [
-  'binding:mobile',
   'listener:focusin',
   'listener:keydown',
   'listener:slotchange',

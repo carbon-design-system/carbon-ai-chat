@@ -72,8 +72,6 @@ import type { PublicChatState } from '../../types/instance/PublicChatState.js';
 
 import { requestFocus as focusTargets } from './focusManager.js';
 
-import { connectMobileViewportLayout } from './mobileViewportLayout.js';
-
 import { injectStyles } from './styleInjection.js';
 
 import { observeResize } from './resizeObserver.js';
@@ -102,11 +100,7 @@ import {
   isEnableDebugLog,
 } from '../../sdk/utils/miscUtils.js';
 
-import {
-  IS_PHONE,
-  IS_PHONE_IN_PORTRAIT_MODE,
-  isBrowser,
-} from '../../sdk/utils/browserUtils.js';
+import { isBrowser } from '../../sdk/utils/browserUtils.js';
 
 import {
   convertCSSVariablesToString,
@@ -254,9 +248,7 @@ export class ShellLifecycle {
   private targets?: ShellLayoutTargets;
   private releases: (() => void)[] = [];
   private releaseResize?: () => void;
-  private releaseMobile?: () => void;
   private releaseKeyboard?: () => void;
-  private mobileEnabled?: boolean;
   private transformIcon?: ShellLayoutInputs['header']['transformIcon'];
   private styleInputs?: unknown[];
   /** Whether the home screen showed at the last loaded render. */
@@ -853,9 +845,7 @@ export class ShellLifecycle {
       trackInputState: true,
       rounded:
         chatWidthBreakpoint === ChatWidthBreakpoint.WIDE &&
-        layout.hasContentMaxWidth &&
-        (!IS_PHONE_IN_PORTRAIT_MODE ||
-          !!publicConfig.disableCustomElementMobileEnhancements),
+        layout.hasContentMaxWidth,
       error: inputError,
       uploadErrors: inputUploadErrors,
     };
@@ -871,17 +861,7 @@ export class ShellLifecycle {
       container: {
         className: cx(
           'cds-aichat--container--render',
-          getThemeClassNames(theme),
-          {
-            'cds-aichat--container-disable-mobile-enhancements':
-              hostElement &&
-              publicConfig.disableCustomElementMobileEnhancements,
-            'cds-aichat--is-phone':
-              IS_PHONE && !publicConfig.disableCustomElementMobileEnhancements,
-            'cds-aichat--is-phone-portrait-mode':
-              IS_PHONE_IN_PORTRAIT_MODE &&
-              !publicConfig.disableCustomElementMobileEnhancements,
-          }
+          getThemeClassNames(theme)
         ),
         theme: theme.derivedCarbonTheme,
         dir,
@@ -905,10 +885,6 @@ export class ShellLifecycle {
             !useCustomHostElement && !closing && open,
           'cds-aichat-float--closing': !useCustomHostElement && closing,
           'cds-aichat-float--close': !useCustomHostElement && !open,
-          'cds-aichat-float--mobile':
-            !useCustomHostElement &&
-            IS_PHONE &&
-            !publicConfig.disableCustomElementMobileEnhancements,
           'cds-aichat--widget--max-width':
             chatWidthBreakpoint === ChatWidthBreakpoint.WIDE &&
             layout.hasContentMaxWidth,
@@ -1085,13 +1061,6 @@ export class ShellLifecycle {
     if (!container || !this.options) {
       return;
     }
-    const config = state.config.public;
-    const enabled = IS_PHONE && !config.disableCustomElementMobileEnhancements;
-    if (changed || this.mobileEnabled !== enabled) {
-      this.releaseMobile?.();
-      this.mobileEnabled = enabled;
-      this.releaseMobile = connectMobileViewportLayout(enabled, container, 4);
-    }
     const styleInputs = [
       container,
       this.options.hostElement,
@@ -1142,7 +1111,7 @@ export class ShellLifecycle {
     }
     if (
       this.customHeaderPresent &&
-      config.history?.isOn &&
+      state.config.public.history?.isOn &&
       state.view.historyPanelState.isMobile &&
       !this.warnedCustomHeader &&
       isEnableDebugLog()
@@ -1195,7 +1164,7 @@ export class ShellLifecycle {
 
   /**
    * After a native render failure: gives up this owner's handles, input
-   * handle and pending focus work. Window state, styles, resize and mobile
+   * handle and pending focus work. Window state, styles and resize
    * bindings keep serving the error view until a real detach.
    */
   releaseForFailure() {
@@ -1252,8 +1221,6 @@ export class ShellLifecycle {
       .forEach((release) => release());
     this.releaseResize?.();
     this.releaseResize = undefined;
-    this.releaseMobile?.();
-    this.releaseMobile = undefined;
     this.releaseKeyboard?.();
     this.releaseKeyboard = undefined;
     this.renderedPromptLine = undefined;

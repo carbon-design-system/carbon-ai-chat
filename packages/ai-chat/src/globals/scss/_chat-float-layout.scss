@@ -24,7 +24,6 @@
  * - .cds-aichat-float--opening — entrance animation
  * - .cds-aichat-float--closing — exit animation
  * - .cds-aichat-float--close   — fully hidden state
- * - .cds-aichat-float--mobile  — mobile overrides
  */
 
 @use '@carbon/styles/scss/motion';
@@ -90,7 +89,7 @@ $left-position: get-var('left-position', auto);
   }
 
   @media screen and (prefers-reduced-motion: no-preference) {
-    .#{$prefix}-aichat-float--opening:not(.#{$prefix}-aichat-float--mobile) {
+    .#{$prefix}-aichat-float--opening {
       animation: cds-aichat-float-in motion.$duration-moderate-02
         motion.motion(entrance, expressive) both;
     }
@@ -122,37 +121,6 @@ $left-position: get-var('left-position', auto);
     overflow: hidden;
     border: none;
     box-shadow: none;
-  }
-
-  /* ============================================================================
-     FLOAT - MOBILE RESPONSIVE
-     Mobile-specific positioning and animations
-     ============================================================================ */
-
-  .#{$prefix}-aichat-float--mobile {
-    position: fixed;
-    z-index: chat-theme.$z-index;
-    block-size: $height;
-    inline-size: $width;
-    inset-block-end: $bottom-position;
-    inset-block-start: $top-position;
-    inset-inline-end: $right-position;
-    inset-inline-start: $left-position;
-    max-block-size: $max-height;
-    max-inline-size: 100%;
-    min-block-size: $min-height;
-  }
-
-  .#{$prefix}-aichat-float--mobile.#{$prefix}-aichat-float--opening {
-    inset-block-end: 1px;
-    inset-inline-start: 1px;
-  }
-
-  @media screen and (prefers-reduced-motion: no-preference) {
-    .#{$prefix}-aichat-float--mobile.#{$prefix}-aichat-float--opening {
-      animation: cds-aichat-float-in motion.$duration-moderate-02
-        motion.motion(entrance, expressive) both;
-    }
   }
 
   /* ============================================================================
