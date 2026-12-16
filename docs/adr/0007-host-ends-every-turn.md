@@ -1,7 +1,7 @@
 ---
 status: proposed
 date: 2026-11-19
-feedback-by: 2027-01-08
+feedback-by: 2027-01-15
 discussion:
 epic: https://github.com/carbon-design-system/carbon-ai-chat/issues/2967
 supersedes:
@@ -14,13 +14,14 @@ superseded-by:
 
 **Problem.** The chat guesses how long your backend takes. If no reply arrives within 4 seconds, it shows its own loading indicator. If no reply starts within 150 seconds, it fails the message. Both guesses are wrong for some apps. Long tool calls hit the timeout, and apps with their own loading UI get a second spinner. The timeout also misses the case that hurts most: a reply that starts and then stalls. Separately, a turn ends at a different moment depending on which messaging API you use, so the send queue and the Stop button behave differently for the same conversation.
 
-**Proposal.** In 2.0.0 the chat runs no timer on a turn. It removes `messageLoadingIndicatorTimeoutSecs`, `messageTimeoutSecs`, and `CancellationReason.TIMEOUT`. You time your own request, and you show loading when you want it. A turn ends by one rule on both messaging APIs: your `customSendMessage` promise has settled, and no message from that turn is still streaming. A message that streams outside any turn, such as a long agent task, is a background stream: it never holds the queue or makes the chat look busy. In 1.x nothing changes at runtime, and the three are deprecated.
+**Proposal.** In 2.0.0 the chat runs no timer on a turn. It removes `messageLoadingIndicatorTimeoutSecs`, `messageTimeoutSecs`, and `CancellationReason.TIMEOUT`. You time your own request, and you show loading when you want it. A turn ends by one rule on both messaging APIs: your `customSendMessage` promise has settled, and no message from that turn is still streaming. A message that streams outside any turn, such as a long agent task, is a background stream: it never holds the queue or makes the chat look busy. The chat also fills in a missing `request_id` on replies it ties to a turn, and `null` means a reply answers no request. Stop keeps its 1.x behavior for chunk streams. In 1.x nothing changes at runtime, and the three are deprecated.
 
 **Feedback wanted.**
 
 - Do you rely on the 150-second timeout, even without setting it? After this change, a backend that never answers leaves the turn waiting until your code or the user ends it.
 - Do you stream a message with `upsertMessage` that outlives the request that started it? In 2.0.0 it holds the send queue until it completes, unless it started with no turn in flight.
 - Do you show your own busy state or Stop button from `instance.state.status`? A background stream no longer makes it read `'streaming'`.
+- Do you read or save `request_id` on replies? In 2.0.0 the chat fills in a missing `request_id` with the ID of the turn the reply joined, so a wrong guess is saved with your history. `null` means a reply answers no request.
 
 ## Motivation
 
@@ -90,7 +91,7 @@ Like the 1.x setting, this limit covers only the wait for the first reply. Once 
 
 Three rules carry the proposal:
 
-1. **A turn ends when your promise has settled and none of its messages is streaming.** The rule is the same for `upsertMessage` and `addMessageChunk`. The next queued message goes out when the turn ends. `messaging.send()` still resolves when your promise settles, as it does today.
+1. **A turn ends when your promise has settled and none of its messages is streaming.** The rule is the same for `upsertMessage` and `addMessageChunk`. The next queued message goes out when the turn ends. `messaging.send()` resolves when your promise resolves, or at once on Stop, a restart, or removal. It rejects as the turn table says.
 2. **A message belongs to the turn its `request_id` names.** Without one, a new message joins the turn that's in flight when you first call `upsertMessage` or `addMessageChunk` for it. A message that starts with no turn in flight, or keeps updating after its turn ended, is a background stream. A background stream belongs to no turn, holds no queue, and leaves `status` alone.
 3. **The chat never ends a turn because time passed.** Your promise, your writes, the user's Stop, `failTurn`, a restart, or removing the chat ends it. Nothing else does.
 
@@ -112,6 +113,11 @@ A rejection or `failTurn` marks the sent message failed only when no reply had s
 
 An `ERROR` write ends a turn the way a `COMPLETE` write does: `status` returns to `'ready'`, not `'error'`. Only a rejection or `failTurn` fails a turn.
 
+The chat doesn't mark a stopped reply as stopped. Your code writes the mark, as in 1.x: set `stream_stopped: true` on the reply's last item. A `receive` handler, and the history you save, can then tell a stopped reply from a finished one. The write lands after Stop on both paths:
+
+- **`upsertMessage`:** write the mark in the write that ends the reply. It lands because it's your own write.
+- **`addMessageChunk`:** send the closing `complete_item` with the mark, then the `final_response`. After Stop, the chat drops a `partial_item`, but it still takes a `complete_item` that carries `stream_stopped: true`, and the `final_response`. This is 1.x behavior, unchanged.
+
 This record decides each outcome as data on the message. How the chat draws and announces each mark is decided separately, in [#2039](https://github.com/carbon-design-system/carbon-ai-chat/issues/2039). That includes the "not completed" line, the failed-message line, the "Response stopped" note, and whether Stop adds a "Request cancelled" message to the conversation.
 
 On the chunk path, a message is streaming from its first `partial_item` until its `final_response`. A `complete_item` finishes one item, not the message. On the `upsertMessage` path, it's streaming while its last write was `MessageState.STREAMING`.
@@ -120,24 +126,41 @@ The rows above settle these cases:
 
 - **A host that leaves a message streaming.** The turn stays open, `status` stays `'streaming'`, and later messages wait in the queue. A `COMPLETE` or `ERROR` write, `failTurn`, Stop, or a restart ends the turn.
 - **A backend that never answers.** The turn stays `'submitted'`, and later messages wait. The user can end it with Stop when the button shows. See the Stop button rules below.
-- **A host that never settles after Stop or `failTurn`.** Nothing waits for it. The turn ended at once and the queue moved on. A late resolve or reject is ignored, and late chunks are dropped. A late `upsertMessage` still writes, because it's your own write, but the chat ends its streaming at once.
+- **A host that never settles after Stop or `failTurn`.** Nothing waits for it. The turn ended at once and the queue moved on. A late resolve or reject is ignored. A late `partial_item` is dropped. After Stop, a `complete_item` that carries `stream_stopped: true`, and the `final_response`, still land, as in 1.x. A late `upsertMessage` still writes, because it's your own write, but the chat ends its streaming at once.
 - **A write after a turn ended normally.** It still writes, as a background stream. It doesn't open the turn again or hold the queue.
 - **A `customSendMessage` that returns no promise.** #2006 makes it a type error, but the chat still accepts one from JavaScript. A return that isn't a promise counts as settled at once.
+- **A turn with several replies or several backend runs.** A turn may hold any number of replies. They can come from one backend run or from several inside one `customSendMessage` call. One case is a loop that runs a tool in the browser and then calls your backend again. The turn ends when your promise has settled and none of its replies is streaming.
+- **A reply that ends waiting for the user,** such as a tool call that needs the user's approval. If your promise settles before the user answers, the turn ends like any other, and the next queued message goes out. You may keep the promise pending to hold the turn and the queue until the answer comes. A built-in way to hold the queue may come later as an opt-in setting.
 
 ### Reference: which turn a message belongs to
 
 | The message | It belongs to |
 | --- | --- |
 | Carries the `request_id` of the turn in flight | That turn |
-| Carries the `request_id` of a turn that has ended | No turn. It's a background stream, unless that turn was stopped or failed. Then its chunks are dropped and its upserts end at once. |
+| Carries the `request_id` of a turn that has ended | No turn. It's a background stream, unless that turn was stopped or failed. Then its `partial_item` chunks are dropped and its upserts end at once. After Stop, a `complete_item` that carries `stream_stopped: true`, and the `final_response`, still land. |
 | Carries the `request_id` of a request from a conversation that was restarted or cleared | Nothing. The chat ignores it, as today. |
 | Is new, has no `request_id` or one the chat doesn't know, and a turn is in flight | The turn in flight |
 | Is new, has no `request_id` or one the chat doesn't know, and no turn is in flight | No turn. It's a background stream. |
+| Is new, written with `upsertMessage`, and carries `request_id: null` | No turn, even while a turn is in flight. It's a background stream. |
 | Already exists, and you write it again without a `request_id` | Whatever its first write decided. An old message whose turn ended normally is a background stream when you update it. If its turn was stopped or failed, the write lands but doesn't stream. |
 
 The chat decides a new message's turn when you call `upsertMessage` or `addMessageChunk` for it, not when the write finishes. Because the queue waits for each turn to end, at most one turn is in flight at a time.
 
 An unknown `request_id` is a small change. Today the chat tracks such a message on its own, apart from any turn. Here it joins the turn in flight, like a message with no `request_id`.
+
+**The chat writes the link down.** When a new message with no `request_id` joins a turn, the chat stores the turn's request ID as its `request_id`. The `pre:receive` and `receive` payloads, `state.messages`, and the history you save then all carry the link. The chat never overwrites a `request_id` you set, and it writes none on a background stream. A `request_id` the chat doesn't know also joins the turn, and is stored as you wrote it.
+
+On the chunk path, a reply's turn is decided by its first `partial_item`, whose `request_id` is a string or missing. A `null` on its `final_response` only records the link: the reply keeps the turn it joined, and the `null` replaces any ID the chat filled in.
+
+`request_id` has three meanings in 2.0.0:
+
+- **A request ID.** The message answers that request.
+- **`null`.** The message answers no request, such as a message your backend pushes or a note from a human agent.
+- **Missing.** The link is unknown. Most replies saved by 1.x look like this.
+
+The chat never guesses a link for loaded history. A saved message with no `request_id` stays that way when it loads. The field stays optional on every write. In development builds, the same builds that warn about 1.x config keys ([#3299](https://github.com/carbon-design-system/carbon-ai-chat/issues/3299)), the chat warns once per chat the first time an `upsertMessage` write joins a turn with no `request_id`, or with one the chat doesn't know, because that tie is a guess. The chunk path gets no new warning, so chunk hosts see no change in 2.0.0.
+
+Later features rely on the difference between `null` and missing. Regenerate ([#1823](https://github.com/carbon-design-system/carbon-ai-chat/issues/1823)) reruns the request a reply answers. Response variants ([#1920](https://github.com/carbon-design-system/carbon-ai-chat/issues/1920)) let the user page between regenerated answers. Both can treat a `null` reply as having nothing to redo. Neither can act on a reply whose link is missing.
 
 ### Reference: background streams and Stop
 
@@ -145,14 +168,16 @@ A background stream holds no queue, and `status` ignores it. While only backgrou
 
 |  | Turn | Background stream |
 | --- | --- | --- |
-| The Stop button shows | While a message of the turn streams with an item marked `cancellable`, or while the turn is in flight with `showStopButtonImmediately` | While it streams with an item marked `cancellable` |
-| Stop ends it | Always | Only when an item is marked `cancellable` |
-| What it ends as | As the Stop row in the turn table | Not streaming, content kept, and not marked failed. A later `STREAMING` write lands, but doesn't stream again. |
-| How your code hears about Stop | `signal` aborts with `STOP_STREAMING`, and the `stopStreaming` event fires | The `stopStreaming` event fires. A background stream has no signal. |
+| The Stop button shows | While a message of the turn streams with an item marked `cancellable`, or while the turn is in flight with `showStopButtonImmediately` | `upsertMessage`: while it streams with an item marked `cancellable`. `addMessageChunk`: as in 1.x. |
+| Stop ends it | Always | `upsertMessage`: only when an item is marked `cancellable`. `addMessageChunk`: always, as in 1.x. |
+| What it ends as | As the Stop row in the turn table | Not streaming, content kept, and not marked failed. `upsertMessage`: a later `STREAMING` write lands, but doesn't stream again. `addMessageChunk`: later chunks are handled as in 1.x. |
+| How your code hears about Stop | `signal` aborts with `STOP_STREAMING`, and the `stopStreaming` event fires | The `stopStreaming` event fires. On the chunk path, the signal of the last request also aborts, as in 1.x. An upsert background stream has no signal. |
 
 The button hides when nothing in that table is left to stop. One item finishing doesn't hide it.
 
-`messaging.stop()` does what the button does, even when only background streams are running. The `stopStreaming` event doesn't list what it ended. It always means the turn in flight, if any, and every cancellable background stream.
+`messaging.stop()` does what the button does, even when only background streams are running. The `stopStreaming` event doesn't list what it ended. It always means the turn in flight, if any, every background chunk stream, and every cancellable upsert background stream.
+
+Stop on the chunk path keeps its 1.x behavior in 2.0.0. Only `status` changes for a background chunk stream: it reads `'ready'`, as for any background stream.
 
 ### Reference: types
 
@@ -196,9 +221,21 @@ enum CancellationReason {
   TURN_FAILED = 'Turn failed',
   // `TIMEOUT` is removed.
 }
+
+interface MessageResponse {
+  /**
+   * The ID of the request this reply answers. `null` means it answers no request. Missing
+   * means the link is unknown. When a new reply with no `request_id` joins a turn, the chat
+   * fills in the turn's request ID.
+   */
+  request_id?: string | null; // 1.x: request_id?: string
+}
+
+// The `request_id` on a `partial_item` or `complete_item` chunk stays `string`. A chunk always
+// belongs to a reply, and the reply's `final_response` can carry the `null`. See "The chat writes the link down".
 ```
 
-This changes two lines in [ADR-0002](0002-headless-sdk.md), the headless SDK record. There, `customSendMessage` returns `Promise<void> | void`, and `messageTimeoutSecs` works "as today". Both go. `messaging.send()` keeps the settlement ADR-0002 gives it, minus its timeout case. It rejects when your promise rejects, or when `failTurn` runs before your promise settles. The rest of ADR-0002 stands.
+This changes two lines in [ADR-0002](0002-headless-sdk.md), the headless SDK record. There, `customSendMessage` returns `Promise<void> | void`, and `messageTimeoutSecs` works "as today". Both go. `messaging.send()` keeps the settlement ADR-0002 gives it, minus its timeout case. It rejects when your promise rejects, or when `failTurn` runs before your promise settles. It resolves with no value. These settlement rules are set for 2.0.0 and stay the same in 2.x. The rest of ADR-0002 stands.
 
 |  | 1.x | 2.0.0 |
 | --- | --- | --- |
@@ -208,11 +245,13 @@ This changes two lines in [ADR-0002](0002-headless-sdk.md), the headless SDK rec
 | A `customSendMessage` type that returns nothing | Allowed | A type error |
 | When the next message goes out | Chunks: after `final_response` if a partial came before your promise settled. Upserts: when your promise settles. | When the turn ends, on both |
 | `status` during a background stream | `'streaming'` | Whatever the turns say |
-| What Stop ends | The turn, and every streaming upsert | The turn, and cancellable background streams |
+| What Stop ends | The turn, every streaming upsert, and every chunk stream | The turn, every background chunk stream, and cancellable upsert background streams |
 | A rejection mid-stream | The sent message is marked failed. The reply ends unmarked. | Each reply still streaming is marked incomplete, as `failTurn` marks it. The sent message isn't marked. |
 | A rejection after every reply completed | The sent message is marked failed | No message is marked. `status` is `'error'`. |
 | `failTurn` with a stream that has no turn | Counts it as part of the last turn | Leaves it alone |
 | A new message with an unknown `request_id` | Tracked on its own | Joins the turn in flight |
+| A reply you write with no `request_id` | Stored with none, so saved history loses the link | Stored with the request ID of the turn it joined |
+| `request_id: null` | Not allowed by the type | The message answers no request. A new message written with `upsertMessage` starts as a background stream. |
 
 `stop()` still returns `status` to `'ready'` at once, as in 1.x. The Stop button's chunk-path bug, where it hides at the first `complete_item`, is fixed in 1.x by [#3039](https://github.com/carbon-design-system/carbon-ai-chat/issues/3039).
 
@@ -286,9 +325,9 @@ instance.state.select((s) => s.status, sync);
 // To show background work, read the message's own state instead of `status`.
 ```
 
-### Stop no longer ends a background stream unless it's cancellable
+### Stop no longer ends an upsert background stream unless it's cancellable
 
-In 1.x, Stop ended every streaming upsert. In 2.0.0, a background stream with no `cancellable` item keeps running when the user presses Stop. Mark it `cancellable` if the user may stop it, and listen for `stopStreaming`, because a background stream has no abort signal. That applies to background chunk streams too. In 1.x they borrowed the previous request's signal.
+In 1.x, Stop ended every streaming upsert. In 2.0.0, a background stream with no `cancellable` item keeps running when the user presses Stop. Mark it `cancellable` if the user may stop it, and listen for `stopStreaming`, because an upsert background stream has no abort signal. Background chunk streams don't change: Stop still ends them and aborts the last request's signal, as in 1.x.
 
 ### An `upsertMessage` stream that outlives its request now holds the queue
 
@@ -322,7 +361,7 @@ async customSendMessage(request, { signal }) {
 }
 ```
 
-If the promise settles before any reply arrives, the turn ends then. The reply that follows is a background stream: it doesn't hold the queue or set `status`, Stop ends it only if it's cancellable, and `failTurn` can't reach it.
+If the promise settles before any reply arrives, the turn ends then. The reply that follows is a background stream: it doesn't hold the queue or set `status`, and `failTurn` can't reach it. On the `upsertMessage` path, Stop ends it only if it's cancellable. On the chunk path, Stop ends it as in 1.x.
 
 ### A reply cut off by a rejection is now marked incomplete
 
@@ -335,6 +374,20 @@ The prebuilt chat draws each mark the way #2039 decides. If you save history, sa
 ### `failTurn` no longer reaches a stream with no turn
 
 In 1.x, a stream with no `request_id` and no turn counts as part of the last turn. In 2.0.0 it's a background stream, and `failTurn` leaves it alone. End it with an `ERROR` write, or give it the `request_id` of the turn it belongs to.
+
+### `request_id` can now be `null`, and the chat may have written it
+
+```ts
+// 1.x: request_id is a string you set, or missing.
+const asked = requests.get(reply.request_id ?? '');
+
+// 2.0.0: it may also be null, which means the reply answers no request.
+// A value may be one the chat filled in from the turn the reply joined.
+if (reply.request_id === null) showAsPushMessage(reply);
+else if (reply.request_id) linkToRequest(reply.request_id);
+```
+
+Code that calls a string method on `request_id`, or a backend schema that expects a string or nothing, must allow `null`. Saved history now carries a link on most replies, including ones you wrote without it. If you know a reply's request, or know it answers none, set it yourself so the chat doesn't guess.
 
 ### The loading indicator needs your code
 
@@ -378,7 +431,8 @@ try {
 
 - **Every host that wants a timeout writes one.** It's about ten lines, and every such host writes them. `AbortSignal.any` needs a 2024 browser or later. An app that supports older browsers races its own promise against a timer instead.
 - **Without the Stop button, the user's only way out of a stuck turn is a restart.** With no reply and no `showStopButtonImmediately`, the button never shows. Messages the user sends meanwhile wait behind the stuck turn. A restart drops them, as it does today. This record doesn't change that setting's default. A separate proposal, not yet filed, would turn it on in 2.0.0. Then the button shows for the whole turn unless you set it to `false`.
-- **The tie between a message and a turn is still partly a guess.** A new message with no `request_id` joins whatever turn is in flight. That can be the wrong turn when your app streams unrelated work during a send.
+- **The tie between a message and a turn is still partly a guess.** A new message with no `request_id` joins whatever turn is in flight. That can be the wrong turn when your app streams unrelated work during a send. Because the chat now writes the link into `request_id`, a wrong guess is also saved with your history. Set `request_id`, or `null`, whenever you know it.
+- **Stop still differs by path for background streams.** On the chunk path, Stop ends every background stream, as in 1.x. On the `upsertMessage` path, it ends only cancellable ones. Keeping the chunk path as it is avoids a Stop change for chunk hosts in 2.0.0, at the cost of the one-rule goal.
 
 ## Alternatives
 
@@ -400,7 +454,7 @@ The library could export a small function that returns the Proposal's `noReply` 
 
 ### Warn in the console when a config sets a removed field
 
-It would catch JavaScript hosts, which get no type error. It lost because it adds a check that lives through 2.x for two fields. The 1.x deprecation and the migration guide carry the change instead.
+It would catch JavaScript hosts, which get no type error. It lost here because a check for two fields alone would live through 2.x. [#3299](https://github.com/carbon-design-system/carbon-ai-chat/issues/3299) now plans a development-build warning for every removed 1.x config key, which would cover these two.
 
 ### Deprecate the loading timer but never remove it
 
@@ -432,7 +486,19 @@ No host would notice a change. But `status` would say the chat is busy when it w
 
 ### Let Stop end every stream, as today
 
-One button would mean "stop everything". But a user stopping a reply would also kill unrelated background work. `cancellable` is already how a host says the user may stop something.
+One button would mean "stop everything". But a user stopping a reply would also kill unrelated background work. `cancellable` is already how a host says the user may stop something. The chunk path keeps this 1.x behavior in 2.0.0; see Drawbacks.
+
+### Return how the turn ended from `send()`
+
+`send()` could resolve with an outcome, such as done, stopped, or failed. It lost because only the code that called `send()` would learn it, and the prebuilt chat and other listeners need it too. The Vercel AI SDK, TanStack AI, and LangChain also resolve with no value and report the outcome through a callback. An event that names the request and the outcome can be added later without a break.
+
+### Require `request_id` on every write
+
+Every reply would carry an explicit link, and the chat would never guess. It lost because every 1.x host would have to edit every write. A codemod can fill in the value only where the write sits inside `customSendMessage`. Making it required later is a break, so it could only come in a major release. Starting optional keeps that choice open.
+
+### Let the chat mark a stopped reply
+
+The chat knows a Stop happened, so it could write `stream_stopped: true` itself, and every host would skip the same few lines. It lost for now: hosts already write the mark in 1.x, and the chat would have to pick which item of a reply carries it.
 
 ### Make `stop()` wait for your promise
 
@@ -440,12 +506,14 @@ Then `'ready'` would also mean your code has finished. A host that never settles
 
 ## Open questions
 
-- **Should a host be able to start a new background stream while a turn is in flight?** Under this proposal, a new message with no `request_id` that starts during a turn joins it. Updates to old messages are already background streams. One answer is an option on `upsertMessage`, but that brings back a second way to name a turn.
-- **Should the `stopStreaming` event say which streams it ended?** Today it carries nothing, and this record defines it as "the turn and every cancellable background stream". A list of message IDs could be added later in 2.x without breaking anyone.
+- **Should a host be able to start a new background stream while a turn is in flight?** Under this proposal, a new message with no `request_id` that starts during a turn joins it. Updates to old messages are already background streams. A new message with `request_id: null` now starts as a background stream, which answers this without a second way to name a turn. That works on the `upsertMessage` path. Chunks keep a `string` `request_id`, so the chunk path doesn't change. Is that enough, or is an explicit option still needed?
+- **Should the `stopStreaming` event say which streams it ended?** Today it carries nothing, and this record defines it as "the turn in flight, if any, every background chunk stream, and every cancellable upsert background stream". A list of message IDs could be added later in 2.x without breaking anyone.
 - **Should the chat say anything when a turn has waited a long time?** The proposal says nothing, and leaves that to your UI. A quiet notice would bring back a timer under another name.
 - **Should this record allow for a turn that holds several requests, or a request that's sent twice?** It assumes each turn holds one request, sent once. Two later features would change that, and both would be opt-in. The first sends a message into a turn that's in flight. No issue proposes it yet. That turn would hold several requests. The rule that ends a turn waits for your promise to settle. It would then wait for every promise of the turn. The second is regeneration ([#1823](https://github.com/carbon-design-system/carbon-ai-chat/issues/1823), which adds `instance.messaging.regenerate()`). It sends a request again under its original ID. A late write from the first attempt would then carry the `request_id` of the turn in flight. The rule that ties a message to a turn by its `request_id` would need a way to tell the two attempts apart. One answer is to say here that both rules may widen that way. The other is to leave each feature to its own record.
-- **Should a host be able to open a turn without a send?** A backend can keep a reply running across a page reload. When your code attaches to it again, no turn is in flight, so the reply is a background stream. `status` reads `'ready'`, the queue isn't held, and Stop ends it only when an item is `cancellable`. One answer is a call that opens a turn for a reply that's already running. The other is to leave it a background stream.
+- **Should a host be able to open a turn without a send?** A backend can keep a reply running across a page reload. When your code attaches to it again, no turn is in flight, so the reply is a background stream. `status` reads `'ready'`, the queue isn't held, and on the `upsertMessage` path Stop ends it only when an item is `cancellable`. One answer is a call that opens a turn for a reply that's already running. The other is to leave it a background stream. The lean is to add nothing in 2.0.0, and to add the call later as an optional part of the messaging config, which breaks no one.
+- **What happens to a late reply from a turn that a new send interrupted?** A later feature may let a new send stop the turn in flight and start its own. A late reply from the stopped turn that carries its `request_id` is handled by the rules above. One with no `request_id` would join the new turn, which is the wrong one. Should such a feature require `request_id` on replies, drop new messages for a short time after the interrupt, or accept the risk?
+- **What is a send of type `event`, and what do its replies name after a reload?** A host answers an approval, or another action that isn't a typed message, with an `event` send. The chat tracks it as a request, so it holds the queue like any other. But it's left out of loaded history. After a reload, its replies name a request that's gone. Should event sends stay out of history, or should their replies then read as answering no request?
 
 ## Decision
 
-Not decided. Feedback by 2027-01-08 in the RFC discussion linked above.
+Not decided. Feedback by 2027-01-15 in the RFC discussion linked above.
