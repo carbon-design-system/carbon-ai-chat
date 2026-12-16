@@ -41,7 +41,7 @@ Edit [playwright.config.ts](../shared/playwright/playwright.config.ts) for every
 
 ### Ports are allocated at run time. Never add a port table.
 
-The shared [launcher](../shared/playwright/start-vite.mjs) builds the example, serves it on Node port `0`, and reports `CAIC_E2E_URL_<TARGET>=<url>`. The [fixture](../shared/playwright/helpers/index.ts) uses the project's `target` to select that URL. Binding assigns the port without a find/use race.
+The shared [launcher](../shared/playwright/start-vite.mjs) builds the example, serves it on Node port `0`, and reports `CAIC_E2E_URL_<TARGET>=<url>`. The [fixture](../shared/playwright/helpers/index.ts) uses the project's `target` to select that URL. At the end of each test it also fails on console errors and on any chat built-in launcher (`cds-aichat-launcher-view`) left on the page; examples open the chat from their own controls. Binding assigns the port without a find/use race.
 
 The suite serves production output: a cold dev server re-optimizes dependencies as chat lazy chunks load, reloading the first test.
 
@@ -79,7 +79,7 @@ Read [mentions and commands](../shared/playwright/tests/mentions-and-commands.sp
 
 Read [watch state](../shared/playwright/tests/watch-state.spec.ts) when testing a host subscription.
 
-The host reads `Homescreen` until startup reports the chat's state. Await the launcher, open it, then await the homescreen and the host's `Homescreen` label. Scope labels to the host's `.watch-state-host` element. Minimize and reopen alone cannot prove updates to `homeScreenState.isHomeScreenOpen`; move between the home screen and conversation.
+The chat opens on its homescreen. Await the homescreen, then the host's `Homescreen` label. Scope labels to the host's `.watch-state-host` element. Minimize and reopen alone cannot prove updates to `homeScreenState.isHomeScreenOpen`; move between the home screen and conversation.
 
 Prefer the host DOM for displayed state. If the host exposes its instance, poll only the relevant `instance.getState()` field. The demo's `window.chatInstance` is not an example convention; do not add a global just for a test.
 
