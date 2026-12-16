@@ -18,6 +18,11 @@ items:
     change: renamed
     detection: runtime
     replacement: [PageObjectID]
+  - key: TestId
+    kind: symbol
+    change: renamed
+    detection: compile
+    replacement: [TestID]
   - key: PartialItemChunkWithId
     kind: symbol
     change: renamed
