@@ -69,6 +69,8 @@ export interface ChatSDKConfigMessaging<
    *
    * The chat copies each message you return before it adds its defaults. Your items stay as they
    * were and aren't frozen. To know a message's ID, set `id` yourself.
+   *
+   * Until 3.0 the chat also converts history saved by a 1.x chat; {@link migrateHistoryFrom1x} runs the same conversion on stored history.
    */
   customLoadHistory?: (instance: I) => Promise<HistoryItem[]>;
 }

@@ -171,9 +171,11 @@ export interface ChatInstanceMessaging extends ChatSDKInstanceMessaging {
    * Inserts the given messages into the chat window as part of the chat history. This will fire the history:begin
    * and history:end events. These messages fire no "pre:receive" or "receive" events.
    *
-   * The chat copies each item's message. It adds its defaults to the copy, and an `id` when the message has none,
-   * then freezes the copy. Your items stay as they were and aren't frozen, so you can pass the same items again. To
-   * know a message's ID, set `id` yourself.
+   * The chat copies each item's message. It adds its defaults to the copy, and a stable `id` when the message has
+   * none, then freezes the copy. Your items stay as they were and aren't frozen, so you can pass the same items again.
+   * To know a message's ID, set `id` yourself.
+   *
+   * Until 3.0 the chat also converts history saved by a 1.x chat; {@link migrateHistoryFrom1x} runs the same conversion on stored history.
    */
   insertHistory: (messages: HistoryItem[]) => Promise<void>;
 

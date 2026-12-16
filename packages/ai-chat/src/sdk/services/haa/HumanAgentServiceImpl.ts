@@ -102,6 +102,11 @@ import {
   BusEventType,
 } from '../../../types/events/eventBusTypes';
 import { JSONContent } from '@tiptap/core';
+import { migrateMessageFrom1x } from '../../schema/migrateHistoryFrom1x';
+import {
+  warn1xHistory,
+  warnMissingMessageID,
+} from '../../utils/history1xWarnings';
 
 /**
  * The amount of time to wait when a message is sent to the service desk before displaying a warning if the service
@@ -1556,10 +1561,18 @@ class ServiceDeskCallbackImpl<
       return;
     }
 
-    const messageResponse =
-      typeof message === 'string'
-        ? createMessageResponseForText(message)
-        : message;
+    let messageResponse: MessageResponse;
+    if (typeof message === 'string') {
+      messageResponse = createMessageResponseForText(message);
+    } else {
+      messageResponse = migrateMessageFrom1x(message);
+      warn1xHistory(this.serviceManager, messageResponse !== message, [
+        message,
+      ]);
+      if (!message.id) {
+        warnMissingMessageID(this.serviceManager);
+      }
+    }
     addDefaultsToMessage(messageResponse);
     if (messageResponse.output?.generic?.length) {
       messageResponse.output.generic.forEach((messageItem) => {

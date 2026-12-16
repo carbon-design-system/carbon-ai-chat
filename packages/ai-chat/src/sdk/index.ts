@@ -53,3 +53,5 @@ export type { ChatSDKPersistedStateConfig } from '../types/config/ChatSDKPersist
 export type { ChatSDKServiceDeskConfig } from '../types/config/ChatSDKServiceDeskConfig';
 export type { ChatSDKUploadConfig } from '../types/config/ChatSDKUploadConfig';
 export type { ChatSDKLifecycleConfig } from '../types/config/ChatSDKLifecycleConfig';
+export type { HistoryItem } from '../types/messaging/History';
+export { migrateHistoryFrom1x } from './schema/migrateHistoryFrom1x';

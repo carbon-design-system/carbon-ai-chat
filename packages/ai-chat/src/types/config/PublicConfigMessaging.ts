@@ -70,6 +70,8 @@ export interface PublicConfigMessaging extends ChatSDKConfigMessaging<ChatInstan
    *
    * The chat copies each message you return, as {@link ChatInstanceMessaging.insertHistory} does. Your items stay as
    * they were and aren't frozen. To know a message's ID, set `id` yourself.
+   *
+   * Until 3.0 the chat also converts history saved by a 1.x chat; {@link migrateHistoryFrom1x} runs the same conversion on stored history.
    */
   customLoadHistory?: (instance: ChatInstance) => Promise<HistoryItem[]>;
 

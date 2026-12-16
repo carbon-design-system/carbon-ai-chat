@@ -450,6 +450,38 @@ describeShared('messages from the desk', (makeDriver) => {
     ]);
   });
 
+  it('stores a 1.x agent note as a divider, and warns about a message with no id', async () => {
+    const desk = fakeDesk();
+    const chat = await deskDriver(makeDriver, desk);
+    await join(chat, desk);
+    vi.mocked(console.warn).mockClear();
+    const note = () => ({
+      output: {
+        generic: [
+          {
+            response_type: MessageResponseTypes.SYSTEM,
+            title: 'Dana joined',
+            variant: 'agent',
+          } as unknown as GenericItem,
+        ],
+      },
+    });
+    await act(() => desk.callback().sendMessageToUser(note()));
+    await act(() => desk.callback().sendMessageToUser(note()));
+    expect(lastItems(chat)).toEqual([
+      expect.objectContaining({ variant: 'divider' }),
+    ]);
+    const warnings = vi
+      .mocked(console.warn)
+      .mock.calls.map(([text]) => String(text));
+    expect(
+      warnings.filter((text) => text.includes('migrateHistoryFrom1x'))
+    ).toHaveLength(1);
+    expect(
+      warnings.filter((text) => text.includes('3.0 requires'))
+    ).toHaveLength(1);
+  });
+
   it('stores the edits a pre:receive handler makes', async () => {
     const desk = fakeDesk();
     const chat = await deskDriver(makeDriver, desk);

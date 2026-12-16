@@ -107,6 +107,34 @@ describeShared('addMessageChunk builds a streamed response', (makeDriver) => {
   });
 });
 
+// @covers instance.messaging.addMessageChunk state.messages
+describeShared('addMessageChunk and 1.x shapes', (makeDriver) => {
+  it('stores a complete_item 1.x agent note as a divider', async () => {
+    const chat = await makeDriver();
+    vi.mocked(console.warn).mockClear();
+    await addChunk(chat, {
+      streaming_metadata: { response_id: 'r1' },
+      complete_item: {
+        response_type: MessageResponseTypes.SYSTEM,
+        title: 'Agent joined',
+        variant: 'agent',
+        streaming_metadata: { id: 'a' },
+      },
+    } as unknown as CompleteItemChunk);
+    const response = chat.messages()[0] as MessageResponse;
+    expect(response.output.generic).toEqual([
+      expect.objectContaining({ variant: 'divider' }),
+    ]);
+    expect(
+      vi
+        .mocked(console.warn)
+        .mock.calls.filter(([text]) =>
+          String(text).includes('migrateHistoryFrom1x')
+        )
+    ).toHaveLength(1);
+  });
+});
+
 // @covers state.status instance.messaging.addMessageChunk
 describeShared('status during a stream', (makeDriver) => {
   it('goes submitted, then streaming at the first chunk, and ready only once the send settles', async () => {

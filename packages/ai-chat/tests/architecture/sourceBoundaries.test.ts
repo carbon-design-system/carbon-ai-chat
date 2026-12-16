@@ -66,6 +66,8 @@ const contractHelpers = [
   'src/chat/__tests__/helpers/contract/',
   'src/sdk/__tests__/helpers/publicContract.ts',
   'src/sdk/__tests__/helpers/lifecycleControl.ts',
+  // Data a host saved, which a host would load the same way.
+  'src/sdk/__tests__/fixtures/',
 ];
 const publicEntries = [
   'src/aiChatEntry.tsx',

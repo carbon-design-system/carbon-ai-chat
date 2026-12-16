@@ -15,8 +15,10 @@ import {
   LoadedHistory,
   notesToLoadedHistory,
 } from '../schema/historyToMessages';
+import { migrateHistoryItemsFrom1x } from '../schema/migrateHistoryFrom1x';
 import { HistoryItem, HistoryNote } from '../../types/messaging/History';
 
+import { warn1xHistory } from '../utils/history1xWarnings';
 import { consoleError } from '../utils/miscUtils';
 import { ServiceManager } from './ServiceManager';
 
@@ -60,8 +62,26 @@ class HistoryService {
       }
 
       if (resultData) {
-        // If there is result data then grab the notes array, transform it into a LoadedHistory, and return it.
-        const historyNotes = resultData?.notes;
+        // Converts 1.x shapes first, so history handlers see 2.0 data. A body that isn't
+        // an array stays as it is and fails in the loader.
+        let converted = false;
+        const historyNotes = resultData.notes?.map((note) => {
+          if (!Array.isArray(note?.body)) {
+            return note;
+          }
+          const migrated = migrateHistoryItemsFrom1x(note.body);
+          converted ||= migrated.converted;
+          return { ...note, body: migrated.items };
+        });
+        warn1xHistory(
+          this.serviceManager,
+          converted,
+          historyNotes?.flatMap((note) =>
+            Array.isArray(note?.body)
+              ? note.body.map((item) => item?.message)
+              : []
+          )
+        );
         return notesToLoadedHistory(historyNotes, this.serviceManager);
       }
     } catch (error) {

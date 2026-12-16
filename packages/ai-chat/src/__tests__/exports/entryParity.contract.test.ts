@@ -66,6 +66,7 @@ const SHARED = [
   'isMessageRequest',
   'isMessageResponse',
   'mapNodes',
+  'migrateHistoryFrom1x',
   'removeNodesByType',
   'setHostOriginMeta',
   'textToDoc',

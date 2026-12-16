@@ -60,6 +60,10 @@ This method:
 - Can run multiple times
 - Doesn't clear existing messages (call {@link ChatInstanceMessaging.clearConversation | clearConversation} first if needed)
 
+## History saved by 1.x
+
+History you saved from a 1.x chat loads as it is. Until 3.0, the chat converts the 1.x shapes it can, and {@link migrateHistoryFrom1x} runs the same conversion on your stored history. Give every message an `id`: 3.0 requires one. "Load history saved by a 1.x chat" on the [messages migration page](./Migration-2.0.0-messages.md) lists what changes and what passes through.
+
 ## Restoring file attachments
 
 Files the user attached live on {@link MessageInput.structured_data | input.structured_data} of the {@link MessageRequest} inside a {@link HistoryItem}, so they need no persistence of their own — restore the message and the chat re-renders its attachment chips:

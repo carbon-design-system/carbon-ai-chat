@@ -330,6 +330,8 @@ export {
 
 export type { HistoryItem } from './types/messaging/History';
 
+export { migrateHistoryFrom1x } from './sdk/schema/migrateHistoryFrom1x';
+
 export { MessageErrorState } from './types/messaging/LocalMessageItem';
 
 export type {

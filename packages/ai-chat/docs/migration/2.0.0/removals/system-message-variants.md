@@ -7,10 +7,6 @@ items:
     kind: symbol
     change: reshaped
     detection: compile
-  - key: SystemMessageItem.variant
-    kind: symbol
-    change: behavior
-    detection: silent
 ---
 
 ### Who is affected
@@ -21,7 +17,7 @@ You send a `system` item whose `variant` is `'date'` or `'agent'`.
 
 Send `'divider'` instead. In 1.x, `'date'` and `'agent'` already drew the same divider, so the line looks the same.
 
-If you don't change the value, 2.0 draws the line in the default style, with no divider and no warning. TypeScript code that types the value as `SystemMessageVariant` stops compiling on the old values.
+TypeScript code that types the value as `SystemMessageVariant` stops compiling on the old values. If you don't change the value, the chat converts it to `'divider'` when it loads or receives the message, and a development build warns. That conversion is planned for removal in 3.0. For saved transcripts, see "Load history saved by a 1.x chat" on the [messages page](../../../Migration-2.0.0-messages.md).
 
 ### Before (1.x)
 

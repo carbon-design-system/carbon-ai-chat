@@ -418,3 +418,46 @@ describeShared('addMessage and status', (makeDriver) => {
     expect(chat.status()).toBe('ready');
   });
 });
+
+/** The console warnings that contain the text. */
+const warningsWith = (text: string) =>
+  vi
+    .mocked(console.warn)
+    .mock.calls.filter(([warning]) => String(warning).includes(text));
+
+// @covers instance.messaging.addMessage state.messages
+describeShared('addMessage and 1.x shapes', (makeDriver) => {
+  it('stores a 1.x agent note as a divider, and warns once', async () => {
+    const chat = await makeDriver();
+    vi.mocked(console.warn).mockClear();
+    const note = (id: string): MessageResponse => ({
+      id,
+      output: {
+        generic: [
+          {
+            response_type: MessageResponseTypes.SYSTEM,
+            title: 'Agent joined',
+            variant: 'agent',
+          } as unknown as MessageResponse['output']['generic'][number],
+        ],
+      },
+    });
+    await add(chat, note('n1'));
+    await add(chat, note('n2'));
+    const [stored] = chat.messages() as MessageResponse[];
+    expect(stored.output.generic[0]).toMatchObject({ variant: 'divider' });
+    expect(warningsWith('migrateHistoryFrom1x')).toHaveLength(1);
+  });
+
+  it('warns once per chat about a message with no id, and never about its own', async () => {
+    const chat = await makeDriver();
+    vi.mocked(console.warn).mockClear();
+    await finishSend(await startSend(chat, 'hello'));
+    expect(warningsWith('3.0 requires')).toHaveLength(0);
+    const noID = { output: { generic: [textItem('one')] } };
+    await add(chat, noID);
+    await add(chat, { output: { generic: [textItem('two')] } });
+    expect(warningsWith('3.0 requires')).toHaveLength(1);
+    expect(chat.messages()[chat.messages().length - 1].id).toEqual(expect.any(String));
+  });
+});

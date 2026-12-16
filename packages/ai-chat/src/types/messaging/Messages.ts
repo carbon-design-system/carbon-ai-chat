@@ -44,6 +44,9 @@ interface MessageRequest<TInputType extends BaseMessageInput = MessageInput> {
   /**
    * The unique identifier for this request object. This value may be assigned by the client when a request is
    * made but should be assigned by the service if one is not provided.
+   *
+   * Set it on each request you pass to the chat, such as in history. The chat fills in a missing one, but 3.0 will
+   * require it.
    */
   id?: string;
 
@@ -365,6 +368,9 @@ interface MessageInput extends BaseMessageInput {
 interface MessageResponse<TGenericType = GenericItem[]> {
   /**
    * A unique identifier for this response object.
+   *
+   * Set it on each response you add or load. The chat fills in a missing one, and a development build warns, but
+   * 3.0 will require it.
    */
   id?: string;
 

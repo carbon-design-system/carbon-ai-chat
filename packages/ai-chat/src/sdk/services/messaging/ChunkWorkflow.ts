@@ -50,6 +50,8 @@ import {
 import { DeepPartial } from '../../../types/utilities/DeepPartial';
 import { OnErrorType } from '../../../types/config/ErrorConfig';
 import type { ServiceManager } from '../ServiceManager';
+import { warn1xHistory } from '../../utils/history1xWarnings';
+import { migrateItemFrom1x } from '../../schema/migrateHistoryFrom1x';
 
 interface RequestChunkErrors {
   restartGeneration: number;
@@ -481,8 +483,12 @@ class ChunkWorkflow {
     if (!messageID) {
       return undefined;
     }
+    const migratedItem = migrateItemFrom1x(item);
+    if (migratedItem !== item) {
+      warn1xHistory(this.serviceManager, true);
+    }
     const { ownedItem, ownedChunk } =
-      this.incomingMessageService.prepareChunkValues(chunk, item);
+      this.incomingMessageService.prepareChunkValues(chunk, migratedItem);
     await this.serviceManager.messageCoordinator.upsertMessage(
       messageID,
       MessageState.STREAMING,

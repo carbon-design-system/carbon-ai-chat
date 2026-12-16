@@ -72,6 +72,34 @@ describeShared('upsertMessage stores the updater result', (makeDriver) => {
     expect(textsOf(chat, 'm1')).toEqual(['second']);
   });
 
+  it('stores a 1.x agent note the updater returns as a divider', async () => {
+    const chat = await makeDriver();
+    vi.mocked(console.warn).mockClear();
+    await act(() =>
+      chat.messaging.upsertMessage('m1', MessageState.COMPLETE, () => ({
+        id: 'm1',
+        output: {
+          generic: [
+            {
+              response_type: MessageResponseTypes.SYSTEM,
+              title: 'Agent joined',
+              variant: 'agent',
+            } as unknown as MessageResponse['output']['generic'][number],
+          ],
+        },
+      }))
+    );
+    const [stored] = chat.messages() as MessageResponse[];
+    expect(stored.output.generic[0]).toMatchObject({ variant: 'divider' });
+    expect(
+      vi
+        .mocked(console.warn)
+        .mock.calls.filter(([text]) =>
+          String(text).includes('migrateHistoryFrom1x')
+        )
+    ).toHaveLength(1);
+  });
+
   it('assigns the call ID to a returned message that has none', async () => {
     const chat = await makeDriver();
     let receivedID: string;
