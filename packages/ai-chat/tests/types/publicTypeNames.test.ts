@@ -246,7 +246,10 @@ it.each(pairs)('%s extends %s', (name, shared) => {
 function extendsThroughOmit(symbol: ts.Symbol) {
   const heritage = (symbol.declarations ?? [])
     .filter(ts.isInterfaceDeclaration)
-    .flatMap((declaration) => declaration.heritageClauses ?? [])
+    .flatMap(
+      (declaration): readonly ts.HeritageClause[] =>
+        declaration.heritageClauses ?? []
+    )
     .flatMap((clause) => [...clause.types]);
   return heritage.some(({ expression }) => expression.getText() === 'Omit');
 }
