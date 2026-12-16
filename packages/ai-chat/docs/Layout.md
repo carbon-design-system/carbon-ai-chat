@@ -4,11 +4,11 @@ title: Layout
 
 ## Overview
 
-Control where the chat renders, size it through CSS custom properties, float it in the corner of the page, and round its corners.
+Control where the chat renders, size it through CSS custom properties, float it in the corner of the page, fill a phone's screen, and round its corners.
 
 ## Layout modes
 
-Render the chat with {@link Chat} in React, or with the `cds-aichat` element in a web component host. You size and place the element in your page, and the chat grows to fill it. Use it as a sidebar, a full-screen view, or a panel nested in your UI.
+Render the chat with {@link Chat} in React, or with the `cds-aichat` element in a web component host. You size and place the element in your page, and the chat grows to fill it. Use it as a sidebar, a [full-screen view](#phone-layout), or a panel nested in your UI.
 
 The floating window is the same element with the [float layout classes](#floating-layout) on it. Your page adds a launcher button in the corner, and the window opens when a user clicks it. You switch the classes as the chat opens and closes, so you own the timing and the launcher.
 
@@ -75,7 +75,7 @@ Put these classes on the `cds-aichat` element. With React, pass them through the
 | `cds-aichat-float--opening` | Plays the entrance animation. Add it with `--open`. |
 | `cds-aichat-float--closing` | Plays the exit animation. Add it with `--open`. |
 | `cds-aichat-float--close` | Hides the window. Use it while the chat is closed. |
-| `cds-aichat-float--mobile` | Adjusts the placement and the entrance on a phone. Add it beside the other classes. |
+| `cds-aichat-fullscreen` | Fills the screen. It comes from the phone stylesheet; see [Phone layout](#phone-layout). Add it beside the other classes. |
 
 Both animations end in an `animationend` event on the element. With `prefers-reduced-motion: reduce`, neither plays and no event fires.
 
@@ -294,7 +294,7 @@ The launcher's `--hidden` class sets `visibility: hidden`. That also takes the l
 
 ### Size and position tokens
 
-The float stylesheet reads these tokens. Set them on the element or on an ancestor:
+The float stylesheet reads these tokens. Set them on the element or on an ancestor. Under `cds-aichat-fullscreen`, only `--cds-aichat-z-index` applies:
 
 | Token | Default | Description |
 | --- | --- | --- |
@@ -309,19 +309,152 @@ The float stylesheet reads these tokens. Set them on the element or on an ancest
 | `--cds-aichat-top-position` | `auto` | Distance from the top of the viewport |
 | `--cds-aichat-left-position` | `auto` | Distance from the left of the viewport |
 
-The window is 380px wide by default. To keep a narrow screen from scrolling sideways, shrink it to fit:
-
-```css
-:root {
-  --cds-aichat-width: min(380px, calc(100vw - 4rem));
-}
-```
+The window is 380px wide by default, with 32px beside it. On a screen under 500px wide or tall, use the [phone layout](#phone-layout) instead, so the page never scrolls sideways.
 
 > **Note:** RTL uses logical `inset-inline` placement while still reading the same `--cds-aichat-right-position` and `--cds-aichat-left-position` tokens. To mirror placement, override those tokens under `[dir="rtl"]`.
 
 ### Add a launcher
 
 Your page renders the button that opens the window. The snippets above use the `cds-aichat-launcher` component and its stylesheet. [Launcher](./Launcher.md) covers its position tokens and how to use your own button instead.
+
+## Phone layout
+
+A phone's screen is too small for the floating window. Add the `cds-aichat-fullscreen` class, and the chat fills the screen. Your page decides when: the chat doesn't detect phones.
+
+The [float example](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/react/basic-float) and the [web component float example](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/web-components/basic-float) both switch to it on a small screen.
+
+### Import the phone stylesheet
+
+Import the CSS file once in your page, beside the float stylesheet if you use it:
+
+```css
+@import '@carbon/ai-chat/css/chat-float-layout.css';
+@import '@carbon/ai-chat/css/chat-phone-layout.css';
+```
+
+With Sass, `@use` alone emits the class:
+
+```scss
+@use '@carbon/ai-chat/scss/chat-phone-layout';
+```
+
+If you also include `chat-phone-layout.fullscreen-positioning`, the rules appear twice, which does no harm.
+
+### What the class does
+
+`cds-aichat-fullscreen` fixes the element 2px from each edge of the viewport. It sizes it with `100dvw` and `100dvh`, or `100vw` and `100vh` in a browser without `dvh`. Put it on the `cds-aichat` element, or pass it through the `className` prop of {@link Chat}.
+
+It works alone. Beside the other layout classes, full screen wins, whichever stylesheet loads last:
+
+| Beside | What still applies |
+| --- | --- |
+| The float classes | The animations play, and `cds-aichat-float--close` hides the window. The float tokens don't apply, except `--cds-aichat-z-index`. |
+| `cds-aichat-sidebar`, from `chat-sidebar-layout.css` | `cds-aichat-sidebar--closed` hides the window. The panel doesn't slide, and the `--cds-aichat-sidebar-*` tokens don't apply. |
+
+So a sidebar page can add the class on a phone without removing the sidebar classes. The panel doesn't move, so no `transitionend` event fires: don't wait for one while the class is on.
+
+### Apply it from a media query
+
+Switch the class from a media query, and keep it current as the screen turns or the window resizes. This query fills the screen when it's under 500px wide or tall. The height part also fills a short desktop window, and a desktop zoomed to 400%. That's on purpose: the floating window wouldn't fit there either.
+
+In React:
+
+```tsx
+import '@carbon/ai-chat/css/chat-float-layout.css';
+import '@carbon/ai-chat/css/chat-phone-layout.css';
+
+import { Chat, CornersType } from '@carbon/ai-chat';
+import React, { useEffect, useMemo, useState } from 'react';
+
+const FULLSCREEN_QUERY = '(max-width: 499px), (max-height: 499px)';
+
+function useFullscreen() {
+  const [fullscreen, setFullscreen] = useState(
+    () => window.matchMedia(FULLSCREEN_QUERY).matches
+  );
+  useEffect(() => {
+    const query = window.matchMedia(FULLSCREEN_QUERY);
+    const onChange = () => setFullscreen(query.matches);
+    query.addEventListener('change', onChange);
+    return () => query.removeEventListener('change', onChange);
+  }, []);
+  return fullscreen;
+}
+
+function App() {
+  const fullscreen = useFullscreen();
+  // Keep the reference stable, so the chat updates only when the corners change.
+  const layout = useMemo(
+    () => ({ corners: fullscreen ? CornersType.SQUARE : CornersType.ROUND }),
+    [fullscreen]
+  );
+  // Your float classes for the current phase, as in Switch the classes.
+  const floatClasses = 'cds-aichat-float--open';
+  return (
+    <Chat
+      className={
+        fullscreen ? `${floatClasses} cds-aichat-fullscreen` : floatClasses
+      }
+      layout={layout}
+    />
+  );
+}
+```
+
+### Square the corners
+
+The class leaves the corners as they are. The chat sets them from config, so CSS can't square them. Set {@link LayoutConfig.corners | layout.corners} to `CornersType.SQUARE` while the class is on, as the snippet above does. A change to `layout` takes effect at once.
+
+### Keep the page out of reach
+
+The window covers your page, but the page's controls stay in the tab order and the accessibility tree. A keyboard or screen reader user can still reach them. While the class is on, set `inert` on the page content beside the chat element, never on an element that contains the chat:
+
+```ts
+// `#app-content` holds your page, but not the chat element.
+document.getElementById('app-content')?.toggleAttribute('inert', fullscreen);
+```
+
+Remove it when the class goes. Hide your launcher too, as [Floating layout](#floating-layout) shows.
+
+### Keep the window above the keyboard
+
+On some phones, the on-screen keyboard covers the bottom of the layout viewport, and the prompt with it. The visual viewport shrinks to what's still on screen. Size the element from [`visualViewport`](https://developer.mozilla.org/docs/Web/API/VisualViewport) while the class is on:
+
+```ts
+const chat = document.querySelector<HTMLElement>('cds-aichat');
+
+function fitToVisualViewport() {
+  const viewport = window.visualViewport;
+  if (!chat || !viewport) {
+    return;
+  }
+  if (chat.classList.contains('cds-aichat-fullscreen')) {
+    chat.style.blockSize = `${viewport.height - 4}px`;
+    chat.style.insetBlockStart = `${viewport.offsetTop + 2}px`;
+  } else {
+    chat.style.removeProperty('block-size');
+    chat.style.removeProperty('inset-block-start');
+  }
+}
+
+window.visualViewport?.addEventListener('resize', fitToVisualViewport);
+window.visualViewport?.addEventListener('scroll', fitToVisualViewport);
+```
+
+Call `fitToVisualViewport()` again each time you add or remove the class.
+
+### Override the class
+
+A more specific rule wins over the class. `cds-aichat.cds-aichat-fullscreen` beats it on its own. Beside `cds-aichat-float--open` or `cds-aichat-sidebar`, add that class too:
+
+```css
+cds-aichat.cds-aichat-sidebar.cds-aichat-fullscreen {
+  inset-block-start: 48px;
+  block-size: calc(100dvh - 50px);
+}
+```
+
+An inline style, such as `element.style.blockSize`, always wins. The phone stylesheet sits outside any cascade layer. If all your rules sit in `@layer` blocks, they lose to it, so mark the override `!important`.
 
 ## Rounded corners
 
