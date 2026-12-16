@@ -45,7 +45,7 @@ The shared [launcher](../shared/playwright/start-vite.mjs) builds the example, s
 
 The suite serves production output: a cold dev server re-optimizes dependencies as chat lazy chunks load, reloading the first test.
 
-Import `test` and `expect` from the shared fixture so `page.goto('/')` uses the target's URL. Call `openExample(page)` first; it also asks the page to reduce motion. For an auto-open example, use `waitForChatReady(page, PageObjectId.INPUT)` before chat assertions. For a float example, await `PageObjectId.LAUNCHER`, click it, then await the displayed panel. The fixture checks console and page errors after each test.
+Import `test` and `expect` from the shared fixture so `page.goto('/')` uses the target's URL. Call `openExample(page)` first; it also asks the page to reduce motion. For an auto-open example, use `waitForChatReady(page, PageObjectId.INPUT)` before chat assertions. For a float example, click the example's own launcher by role and name (`getByRole('button', { name: 'Open chat' })`), then await the displayed panel; never the chat's built-in launcher. The fixture checks console and page errors, and that no built-in launcher is left, after each test.
 
 Fixtures take an object-destructured first argument, as in `async ({ target }, playWrightUse)`. Playwright rejects any other form. Name the second argument `playWrightUse`, not `use`, so the React hooks lint rule does not mistake it for a hook.
 
