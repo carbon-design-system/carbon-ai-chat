@@ -213,8 +213,7 @@ const config = [
           format: null,
           // 1.x names kept under a banned word.
           filter: {
-            regex:
-              '^(BaseGenericItem|BaseMessageInput|BaseSuggestionConfig|TestId)$',
+            regex: '^(BaseGenericItem|BaseMessageInput|BaseSuggestionConfig)$',
             match: false,
           },
           // No `Public`, no `I` prefix (`IFrame` is a word), `ID` not `Id`, no `Base`

@@ -55,7 +55,7 @@ These keep their own pattern instead of ending in a role:
 - No `Public`.
 - No `I` prefix. `IFrame…` is a word, not a prefix.
 - No `Base` prefix or suffix, and no `Impl`, in new names. `BaseGenericItem`, `BaseMessageInput`, and `BaseSuggestionConfig` are kept from 1.x.
-- `ID`, not `Id`, in type names and field names: `PageObjectID`, `messageID`. Snake-case wire fields such as `response_id` keep their spelling. `TestId` is kept from 1.x.
+- `ID`, not `Id`, in type names and field names: `PageObjectID`, `messageID`. Snake-case wire fields such as `response_id` keep their spelling.
 
 ## Where the checks live
 

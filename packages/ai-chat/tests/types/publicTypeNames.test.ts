@@ -107,7 +107,7 @@ const EXCEPTIONS: Record<string, string> = {
   SingleOption: WIRE,
   StructuredField: WIRE,
   SystemMessageVariant: WIRE,
-  TestId: KEPT,
+  TestID: THE_THING,
   TokenChipAttrs: COMPONENTS,
   TokenTree: COMPONENTS,
   ToolbarAction: COMPONENTS,
@@ -123,7 +123,6 @@ const KEPT_BANNED = [
   'BaseGenericItem',
   'BaseMessageInput',
   'BaseSuggestionConfig',
-  'TestId',
 ];
 
 const program = entryProgram([ENTRIES.client, ENTRIES.server, ENTRIES.sdk]);
