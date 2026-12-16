@@ -29,7 +29,7 @@ import {
   MarkdownRendererTableArgs,
   PublicConfig,
   RenderUserDefinedState,
-  RenderCustomMessageFooter,
+  RenderCustomResponseFooter,
   RenderCustomRequestFooter,
   ServiceDesk,
   ServiceDeskFactoryParameters,
@@ -178,7 +178,7 @@ function DemoApp({ config, settings, onChatInstanceReady }: AppProps) {
   const showSlotsRef = useRef(showSlots);
   showSlotsRef.current = showSlots;
 
-  const renderCustomMessageFooter: RenderCustomMessageFooter = useCallback(
+  const renderCustomMessageFooter: RenderCustomResponseFooter = useCallback(
     () =>
       showSlots ? (
         <WriteableElementExample

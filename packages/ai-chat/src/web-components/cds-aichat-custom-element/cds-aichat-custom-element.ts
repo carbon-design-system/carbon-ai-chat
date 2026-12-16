@@ -26,7 +26,7 @@ import {
   BusEventViewPreChange,
 } from '../../types/events/eventBusTypes';
 import type {
-  WCRenderCustomMessageFooter,
+  WCRenderCustomResponseFooter,
   WCRenderCustomRequestFooter,
   WCRenderUserDefinedResponse,
   WCRenderUserDefinedInputNode,
@@ -173,7 +173,7 @@ class ChatCustomElement extends FlattenedConfigElement {
    * manages all event listening, slot tracking, and element lifecycle.
    */
   @property({ attribute: false })
-  renderCustomMessageFooter?: WCRenderCustomMessageFooter;
+  renderCustomMessageFooter?: WCRenderCustomResponseFooter;
 
   /**
    * Optional callback to render a footer below each user message. When provided, the inner cds-aichat-container

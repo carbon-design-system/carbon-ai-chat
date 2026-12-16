@@ -15,7 +15,7 @@ import type {
 } from '../../types/events/eventBusTypes';
 import type {
   WCMarkdown,
-  WCRenderCustomMessageFooter,
+  WCRenderCustomResponseFooter,
   WCRenderCustomRequestFooter,
   WCRenderUserDefinedResponse,
   WCRenderUserDefinedInputNode,
@@ -108,7 +108,7 @@ interface CdsAiChatCustomElementAttributes extends Omit<
    * Optional callback to render custom message footers. When provided, the inner cds-aichat-container
    * manages all event listening, slot tracking, and element lifecycle.
    */
-  renderCustomMessageFooter?: WCRenderCustomMessageFooter;
+  renderCustomMessageFooter?: WCRenderCustomResponseFooter;
 
   /**
    * Called when a footer below a user message should be rendered. Leave it off and user messages have no footer.

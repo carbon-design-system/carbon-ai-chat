@@ -12,7 +12,7 @@ A message renders a custom footer when your backend includes `custom_footer_slot
 
 Give each message's `custom_footer_slot` a unique `slot_name`. The slot name identifies a single footer instance, so reusing the same value across messages collapses them onto one slot and only the first message's footer renders. Derive it from the message ID or a counter — for example, `copy_footer_${id}`.
 
-Your renderer receives the accumulated {@link RenderCustomMessageFooterState | footer state} for the slot:
+Your renderer receives the accumulated {@link RenderCustomResponseFooterState | footer state} for the slot:
 
 - The {@link GenericItem | message item} the footer attaches to, for reading message content.
 - The full {@link MessageResponse | message response} the item belongs to.

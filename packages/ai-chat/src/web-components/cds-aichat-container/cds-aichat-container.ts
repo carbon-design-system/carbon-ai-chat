@@ -64,11 +64,11 @@ import {
 } from '../../types/events/eventBusTypes';
 
 import type {
-  RenderCustomMessageFooter,
+  RenderCustomResponseFooter,
   RenderCustomRequestFooter,
   RenderUserDefinedResponse,
   WCMarkdown,
-  WCRenderCustomMessageFooter,
+  WCRenderCustomResponseFooter,
   WCRenderCustomRequestFooter,
   WCRenderUserDefinedResponse,
   WCRenderUserDefinedInputNode,
@@ -267,7 +267,7 @@ class ChatContainer extends FlattenedConfigElement {
    * When this property is not set, the existing event + manual slot approach continues to work.
    */
   @property({ attribute: false })
-  renderCustomMessageFooter?: WCRenderCustomMessageFooter;
+  renderCustomMessageFooter?: WCRenderCustomResponseFooter;
 
   /**
    * Optional callback to render a footer below each user message. When provided, the library manages all event
@@ -816,7 +816,7 @@ const toReactUserDefinedResponse = cachedAdapter(
 );
 
 const toReactCustomMessageFooter = cachedAdapter(
-  (render: WCRenderCustomMessageFooter): RenderCustomMessageFooter =>
+  (render: WCRenderCustomResponseFooter): RenderCustomResponseFooter =>
     (slotName, message, messageItem, instance, additionalData) =>
       renderWCSlotContent('renderCustomMessageFooter', () =>
         render({ slotName, message, messageItem, additionalData }, instance)
@@ -934,7 +934,7 @@ interface CdsAiChatContainerAttributes extends Omit<PublicConfig, 'markdown'> {
    * Optional callback to render custom message footers. When provided, the library manages all event listening,
    * slot tracking, and element lifecycle. When omitted, the legacy event + manual slot approach continues to work.
    */
-  renderCustomMessageFooter?: WCRenderCustomMessageFooter;
+  renderCustomMessageFooter?: WCRenderCustomResponseFooter;
 
   /**
    * Called when a footer below a user message should be rendered. Leave it off and user messages have no footer.

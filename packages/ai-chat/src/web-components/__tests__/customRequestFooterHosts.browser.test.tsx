@@ -24,7 +24,7 @@ import { ChatCustomElement } from '../../react/ChatCustomElement';
 import type { ChatInstance } from '../../types/instance/ChatInstance';
 import type { PublicConfig } from '../../types/config/PublicConfig';
 import type {
-  RenderCustomMessageFooterState,
+  RenderCustomResponseFooterState,
   RenderCustomRequestFooterState,
 } from '../../types/component/ChatContainer';
 import {
@@ -130,7 +130,7 @@ async function bootElement(): Promise<Host> {
     return requestFooters.get(state.slotName);
   };
   element.renderCustomMessageFooter = (
-    state: RenderCustomMessageFooterState
+    state: RenderCustomResponseFooterState
   ) => {
     if (!messageFooters.has(state.slotName)) {
       messageFooters.set(state.slotName, footerContent(state.slotName));

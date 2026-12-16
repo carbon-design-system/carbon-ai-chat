@@ -265,7 +265,7 @@ export class MyApp extends LitElement {
 
 See [Custom message footer](./CustomMessageFooter.md) for the footer concept: the `custom_footer_slot`, the {@link BusEventType.CUSTOM_FOOTER_SLOT | CUSTOM_FOOTER_SLOT} event, and `additionalData`.
 
-Render a footer with the {@link CdsAiChatContainerAttributes.renderCustomMessageFooter | renderCustomMessageFooter} callback, also available on `cds-aichat-custom-element`. It receives the {@link RenderCustomMessageFooterState} and returns an `HTMLElement`:
+Render a footer with the {@link CdsAiChatContainerAttributes.renderCustomMessageFooter | renderCustomMessageFooter} callback, also available on `cds-aichat-custom-element`. It receives the {@link RenderCustomResponseFooterState} and returns an `HTMLElement`:
 
 ```typescript
 renderCustomMessageFooter = (state, instance) => {

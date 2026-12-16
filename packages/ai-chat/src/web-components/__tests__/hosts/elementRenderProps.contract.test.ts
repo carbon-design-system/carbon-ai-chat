@@ -25,7 +25,7 @@ import {
   MessageResponseTypes,
   MessageState,
   PageObjectId,
-  RenderCustomMessageFooterState,
+  RenderCustomResponseFooterState,
   RenderCustomRequestFooterState,
   RenderUserDefinedInputNodeState,
   RenderUserDefinedState,
@@ -215,7 +215,7 @@ describe.each(ELEMENT_TAGS)('renderCustomMessageFooter on %s', (tag) => {
 
   it('is called with the slot, message, item, and data, plus the instance, and what it returns shows', async () => {
     const out = span('Rendered footer');
-    const render = vi.fn((_state: RenderCustomMessageFooterState) => out);
+    const render = vi.fn((_state: RenderCustomResponseFooterState) => out);
     const { instance } = await openElement(tag, {
       renderCustomMessageFooter: render,
     });
@@ -223,7 +223,7 @@ describe.each(ELEMENT_TAGS)('renderCustomMessageFooter on %s', (tag) => {
     await addResponse(instance, 'r1', [item]);
     await waitFor(() => expect(shownInMainPanel(out)).toBe(true));
     const [state, handed] = render.mock.calls[0] as unknown as [
-      RenderCustomMessageFooterState,
+      RenderCustomResponseFooterState,
       ChatInstance,
     ];
     expect(state.slotName).toBe('footer-a');

@@ -23,7 +23,7 @@ import { AutocompleteContentAdapter } from './components/input/AutocompleteConte
 import {
   RenderUserDefinedResponse,
   RenderUserDefinedInputNode,
-  RenderCustomMessageFooter,
+  RenderCustomResponseFooter,
   RenderCustomRequestFooter,
   RenderWriteableElementResponse,
 } from '../types/component/ChatContainer';
@@ -50,7 +50,7 @@ interface ChatAppEntryProps {
   onInitialViewCommitted: () => void;
   renderUserDefinedResponse?: RenderUserDefinedResponse;
   renderUserDefinedInputNode?: RenderUserDefinedInputNode;
-  renderCustomMessageFooter?: RenderCustomMessageFooter;
+  renderCustomMessageFooter?: RenderCustomResponseFooter;
   renderCustomRequestFooter?: RenderCustomRequestFooter;
   /** Removes empty user-defined-response hosts for web-component callbacks. */
   removeEmptyUserDefinedResponseHost?: boolean;

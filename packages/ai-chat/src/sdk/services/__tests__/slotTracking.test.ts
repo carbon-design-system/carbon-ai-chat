@@ -13,7 +13,7 @@ import type {
   UserDefinedSlotState,
 } from '../slotTracking';
 import type {
-  RenderCustomMessageFooterState,
+  RenderCustomResponseFooterState,
   RenderCustomRequestFooterState,
   RenderUserDefinedState,
 } from '../../../types/component/ChatContainer';
@@ -30,7 +30,7 @@ const userDefinedMatches: Exactly<
 > = true;
 const footerMatches: Exactly<
   CustomFooterSlotState,
-  RenderCustomMessageFooterState
+  RenderCustomResponseFooterState
 > = true;
 const requestFooterMatches: Exactly<
   CustomRequestFooterSlotState,

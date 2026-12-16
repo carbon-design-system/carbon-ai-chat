@@ -27,7 +27,7 @@ import {
 import type { PanelName } from '../utils/panelComposition';
 import { AutocompleteContent } from './autocompleteContent';
 import type {
-  RenderCustomMessageFooterState,
+  RenderCustomResponseFooterState,
   RenderCustomRequestFooterState,
   RenderUserDefinedState,
 } from '../../types/component/ChatContainer';
@@ -37,7 +37,7 @@ interface ExtensionHostsSnapshot {
     Record<string, RenderUserDefinedState>
   >;
   readonly customFooter: Readonly<
-    Record<string, RenderCustomMessageFooterState>
+    Record<string, RenderCustomResponseFooterState>
   >;
   readonly customRequestFooter: Readonly<
     Record<string, RenderCustomRequestFooterState>

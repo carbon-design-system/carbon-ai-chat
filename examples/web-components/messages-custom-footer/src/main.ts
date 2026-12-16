@@ -30,7 +30,7 @@ import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.j
 import {
   type ChatInstance,
   type PublicConfig,
-  type RenderCustomMessageFooterState,
+  type RenderCustomResponseFooterState,
 } from '@carbon/ai-chat';
 import { css, html, LitElement } from 'lit';
 import { customElement } from 'lit/decorators.js';
@@ -65,7 +65,7 @@ export class Demo extends LitElement {
   // element and hand it the message item plus the backend's `additional_data`;
   // the library tracks the slot and manages the element's lifecycle.
   renderCustomMessageFooter = (
-    state: RenderCustomMessageFooterState,
+    state: RenderCustomResponseFooterState,
     _instance: ChatInstance
   ): HTMLElement | null => {
     const footer = document.createElement(

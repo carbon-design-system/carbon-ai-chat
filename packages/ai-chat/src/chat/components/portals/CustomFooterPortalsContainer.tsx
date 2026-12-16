@@ -16,12 +16,12 @@ import type {
   ExtensionHostsSnapshot,
 } from '../../services/extensionHosts';
 import { ChatInstance } from '../../../types/instance/ChatInstance';
-import { RenderCustomMessageFooter } from '../../../types/component/ChatContainer';
+import { RenderCustomResponseFooter } from '../../../types/component/ChatContainer';
 
 interface CustomFooterPortalsContainerProps {
   chatInstance: ChatInstance;
   /** Requests the React content for each message footer. */
-  renderCustomMessageFooter?: RenderCustomMessageFooter;
+  renderCustomMessageFooter?: RenderCustomResponseFooter;
   /** Detaches the slot host when a web-component callback returns no content. */
   removeEmptyHost?: boolean;
   /** Owns the records and the light-DOM host for each slot. */

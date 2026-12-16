@@ -91,7 +91,7 @@ interface RenderUserDefinedState {
  *
  * @category React
  */
-type RenderCustomMessageFooter = (
+type RenderCustomResponseFooter = (
   slotName: string,
   message: MessageResponse,
   messageItem: GenericItem,
@@ -104,7 +104,7 @@ type RenderCustomMessageFooter = (
  * return a component that renders the footer, or null to render nothing.
  *
  * Passing this function is how you opt in. Leave it off and user messages have no footer, which is why it is separate
- * from {@link RenderCustomMessageFooter} rather than part of it.
+ * from {@link RenderCustomResponseFooter} rather than part of it.
  *
  * @param slotName The unique identifier for this footer slot. Treat it as opaque: it is a key for your render
  * function, not a reference you can parse. It is also regenerated when the chat restores a message from history, so
@@ -158,11 +158,11 @@ type WCRenderUserDefinedResponse = (
 
 /**
  * The accumulated state for one custom message footer slot, passed to the
- * web component {@link WCRenderCustomMessageFooter} callback.
+ * web component {@link WCRenderCustomResponseFooter} callback.
  *
  * @category Web component
  */
-interface RenderCustomMessageFooterState {
+interface RenderCustomResponseFooterState {
   /** The unique identifier for this footer slot. */
   slotName: string;
 
@@ -182,7 +182,7 @@ interface RenderCustomMessageFooterState {
  * tracking, and element lifecycle. The callback receives the accumulated state
  * and should return an HTMLElement to display, or null to render nothing.
  *
- * This is the web component analogue of {@link RenderCustomMessageFooter} and
+ * This is the web component analogue of {@link RenderCustomResponseFooter} and
  * mirrors the contract of {@link WCRenderUserDefinedResponse}.
  *
  * @param state The accumulated state for this custom footer slot.
@@ -190,8 +190,8 @@ interface RenderCustomMessageFooterState {
  *
  * @category Web component
  */
-type WCRenderCustomMessageFooter = (
-  state: RenderCustomMessageFooterState,
+type WCRenderCustomResponseFooter = (
+  state: RenderCustomResponseFooterState,
   instance: ChatInstance
 ) => HTMLElement | null;
 
@@ -713,7 +713,7 @@ interface ChatContainerProps extends Omit<PublicConfig, 'markdown'> {
   /**
    * This is the function that this component will call when a custom footer should be rendered.
    */
-  renderCustomMessageFooter?: RenderCustomMessageFooter;
+  renderCustomMessageFooter?: RenderCustomResponseFooter;
 
   /**
    * This is the function that this component will call when a footer below a user message should be rendered.
@@ -759,8 +759,8 @@ export {
   ChatContainerProps,
   ChatContainerPropsMarkdown,
   CustomMarkdownRenderers,
-  RenderCustomMessageFooter,
-  RenderCustomMessageFooterState,
+  RenderCustomResponseFooter,
+  RenderCustomResponseFooterState,
   RenderCustomRequestFooter,
   RenderCustomRequestFooterState,
   RenderUserDefinedResponse,
@@ -768,7 +768,7 @@ export {
   RenderUserDefinedState,
   WCCustomMarkdownRenderers,
   WCMarkdown,
-  WCRenderCustomMessageFooter,
+  WCRenderCustomResponseFooter,
   WCRenderCustomRequestFooter,
   WCRenderUserDefinedResponse,
   RenderUserDefinedInputNode,

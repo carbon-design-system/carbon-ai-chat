@@ -27,7 +27,7 @@
 import {
   ChatCustomElement,
   PublicConfig,
-  RenderCustomMessageFooter,
+  RenderCustomResponseFooter,
 } from '@carbon/ai-chat';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
@@ -50,7 +50,7 @@ const config: PublicConfig = {
 
 // Called for every message that carries a `custom_footer_slot`. Keep it a thin
 // pass-through to a component so React owns the footer's render and lifecycle.
-const renderCustomMessageFooter: RenderCustomMessageFooter = (
+const renderCustomMessageFooter: RenderCustomResponseFooter = (
   slotName,
   message,
   messageItem,
