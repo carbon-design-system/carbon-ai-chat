@@ -17,7 +17,7 @@
  */
 
 // Export types and utilities without importing web components
-export { PageObjectID, type TestId } from './testing/PageObjectId';
+export { PageObjectID, type TestID } from './testing/PageObjectId';
 
 export { type ViewState, ViewType } from './types/instance/apiTypes';
 
