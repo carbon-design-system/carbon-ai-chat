@@ -210,7 +210,6 @@ export function selectShellState(state: AppState) {
   return {
     theme: state.view.derivedConfig.themeWithDefaults,
     layout: state.view.derivedConfig.layout,
-    launcher: state.view.derivedConfig.launcher,
     cssVariableOverrides: state.view.derivedConfig.cssVariableOverrides,
     header: state.view.derivedConfig.header,
     messageFocusToggleShortcut:
@@ -219,7 +218,6 @@ export function selectShellState(state: AppState) {
     languagePack: state.languagePack,
     isHydrated: state.isHydrated,
     mainWindow: state.view.persistedToBrowserStorage.viewState.mainWindow,
-    launcherVisible: state.view.persistedToBrowserStorage.viewState.launcher,
     disclaimersAccepted:
       state.view.persistedToBrowserStorage.disclaimersAccepted,
     homeScreenOpen:
@@ -605,7 +603,6 @@ export class ShellLifecycle {
     const {
       themeWithDefaults: theme,
       layout,
-      launcher,
       header,
     } = state.view.derivedConfig;
     const publicConfig = state.config.public;
@@ -635,8 +632,6 @@ export class ShellLifecycle {
       shouldShowHydrationPanel,
       isHydratingComplete,
     } = this.derived(state);
-    const showLauncher =
-      launcher.isOn && state.view.persistedToBrowserStorage.viewState.launcher;
     const inputIsVisible = selectCustomPromptLineVisible(state);
     const { customPromptLinePresent } = this.options;
     const customHeaderPresent =
@@ -992,7 +987,6 @@ export class ShellLifecycle {
         hasContentMaxWidth: header.hasContentMaxWidth ?? false,
         headerIsOn: header.isOn ?? true,
       },
-      showLauncher,
     };
     return shellLayout;
   }

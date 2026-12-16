@@ -85,7 +85,6 @@ export async function openChat(
 ): Promise<ChatInstance> {
   document.documentElement.dir = direction;
   const merged = {
-    launcher: { isOn: false },
     openChatByDefault: true,
     ...config,
     messaging: {

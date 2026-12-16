@@ -80,9 +80,6 @@ export const DEFAULT_PUBLIC_CONFIG: Partial<PublicConfig> = {
   shouldTakeFocusIfOpensAutomatically: true,
   serviceDesk: {},
   messaging: {},
-  launcher: {
-    isOn: true,
-  },
 };
 
 /**

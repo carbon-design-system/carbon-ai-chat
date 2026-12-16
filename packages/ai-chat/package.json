@@ -69,7 +69,6 @@
     "**/chat/components/input/NativeAutocomplete.js",
     "**/chat/components/input/native/InputActions.js",
     "**/chat/components/input/native/PromptLineSlot.js",
-    "**/chat/components/launcher/launcher.js",
     "**/chat/components/panels/NativePanels.js",
     "**/chat/components/panels/native/ConfirmationBody.js",
     "**/chat/components/panels/native/DisclaimerBody.js",

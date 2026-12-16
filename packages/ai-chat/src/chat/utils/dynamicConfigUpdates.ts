@@ -43,8 +43,7 @@ import type { AppState } from '../../types/state/AppState.js';
  *         conversation's, so they live in `applyConversationConfig` too.
  *      b. State transitions / invalidations — logic that decides "what should
  *         happen" on a change rather than copying a value (opening/closing the
- *         homescreen, forcing re-acceptance of a changed disclaimer, seeding
- *         the persisted launcher unread indicator).
+ *         homescreen, forcing re-acceptance of a changed disclaimer).
  *
  * Rule of thumb: if a new config field can be read reactively from the store,
  * it needs NO block here — the replace already propagates it. Only add a block
@@ -107,30 +106,6 @@ export async function applyConfigChangesDynamically(
   // hostname to force them to accept the new disclaimer again.
   if (!isEqual(prevConfig?.disclaimer, newConfig.disclaimer)) {
     clearDisclaimerAcceptance(store);
-  }
-
-  // CONFIG-SEEDED PERSISTED RUNTIME STATE: `showUnreadIndicator` is not pure
-  // config — it's persisted runtime state. The reducer clears it when the user
-  // opens the window, and the deprecated
-  // `instance.updateAssistantUnreadIndicatorVisibility` sets it. Config can
-  // only seed/override it, and the "dismissed" state is not derivable from
-  // config, so it can NOT be replaced by a config-derived selector the way the
-  // input flags were. Push the new config value only on an actual change.
-  if (
-    prevConfig?.launcher?.showUnreadIndicator !==
-      newConfig.launcher?.showUnreadIndicator &&
-    typeof newConfig.launcher?.showUnreadIndicator === 'boolean'
-  ) {
-    const currentValue =
-      store.getState().view.persistedToBrowserStorage.showUnreadIndicator;
-    if (currentValue !== newConfig.launcher.showUnreadIndicator) {
-      store.dispatch(
-        viewActions.setLauncherProperty(
-          'showUnreadIndicator',
-          newConfig.launcher.showUnreadIndicator
-        )
-      );
-    }
   }
 }
 

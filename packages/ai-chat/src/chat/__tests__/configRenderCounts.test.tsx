@@ -45,7 +45,6 @@ const makeStore = makeConfigStore;
 const BASE_CONFIG: PublicConfig = {
   header: { name: 'Assistant' },
   layout: { showFrame: true },
-  launcher: { isOn: true },
   input: { isDisabled: false },
   shouldSanitizeHTML: true,
 } as PublicConfig;

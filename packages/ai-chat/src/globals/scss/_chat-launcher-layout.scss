@@ -6,12 +6,14 @@
  */
 
 /**
- * Launcher positioning styles for Carbon AI Chat floating widget mode.
- * Following @carbon/styles component patterns where styles are wrapped in mixins.
+ * Positions a launcher that the host page renders, such as cds-aichat-launcher,
+ * in the corner where the float layout opens the chat. Following @carbon/styles
+ * component patterns where styles are wrapped in mixins.
  *
- * These styles provide fixed positioning and entrance animation for a launcher
- * button, matching the positioning of the float layout. Extended (pill/CTA)
- * styles are intentionally excluded — include Launcher.scss for those.
+ * The chat renders no launcher of its own. These styles give the host's launcher
+ * fixed positioning and an entrance animation. Set
+ * --cds-aichat-launcher-position-bottom and --cds-aichat-launcher-position-right
+ * in CSS on the page to move it.
  *
  * Usage (Sass — mixin, for composing into your own stylesheet):
  * @use "@carbon/ai-chat/scss/chat-launcher-layout";

@@ -54,7 +54,6 @@ import {
   START_NEW_MOUNT,
   SET_PROMPT,
   SET_IS_BROWSER_PAGE_VISIBLE,
-  SET_LAUNCHER_MINIMIZED,
   SET_LAUNCHER_PROPERTY,
   SET_RESPONSE_PANEL_CONTENT,
   SET_RESPONSE_PANEL_IS_OPEN,
@@ -348,16 +347,6 @@ const viewReducers: Record<string, ViewReducer> = {
       persistedToBrowserStorage: {
         ...state.persistedToBrowserStorage,
         [action.propertyName]: action.propertyValue,
-      },
-    };
-  },
-
-  [SET_LAUNCHER_MINIMIZED]: (state: ViewPartitionState) => {
-    return {
-      ...state,
-      persistedToBrowserStorage: {
-        ...state.persistedToBrowserStorage,
-        launcherIsExpanded: false,
       },
     };
   },

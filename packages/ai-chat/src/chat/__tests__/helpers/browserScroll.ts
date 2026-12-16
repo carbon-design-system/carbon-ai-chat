@@ -596,7 +596,6 @@ export async function mountScrollChat(
     ...createBaseConfig(),
     openChatByDefault: true,
     shouldTakeFocusIfOpensAutomatically: false,
-    launcher: { isOn: layout === 'float' },
     layout: layout === 'fullscreen' ? { showFrame: false } : undefined,
     ...config,
     messaging: {

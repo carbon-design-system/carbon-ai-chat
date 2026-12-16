@@ -135,7 +135,6 @@ it('keeps retired React view adapters out of AppShell', () => {
     'src/chat/components/homeScreen/HomeScreen',
     'src/chat/components/input/Input',
     'src/chat/components/input/NativeInputAdapter',
-    'src/chat/components/launcher/LauncherContainer',
     'src/chat/AppShellWriteableElements',
   ].map((name) => path.join(packageRoot, name));
   const violations = runtimeImports(file).filter((specifier) =>

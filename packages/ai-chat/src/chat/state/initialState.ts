@@ -67,10 +67,6 @@ function createInitialViewState(
   const persistedToBrowserStorage = saved
     ? restoreViewPersistedState(saved)
     : createDefaultViewPersistedState();
-  if (typeof config.launcher?.showUnreadIndicator === 'boolean') {
-    persistedToBrowserStorage.showUnreadIndicator =
-      config.launcher.showUnreadIndicator;
-  }
 
   return {
     catastrophicErrorType: undefined,

@@ -39,8 +39,8 @@ Chat custom css properties
   inline-size: 100%;
 
   /*
-   * The chat's themeable --cds-aichat-* tokens (sizing, positioning, launcher,
-   * and unread-indicator colors) are intentionally NOT declared on this wrapper.
+   * The chat's themeable --cds-aichat-* tokens (sizing and positioning) are
+   * intentionally NOT declared on this wrapper.
    * Each consumer reads them with a built-in default through the
    * `get-var(name, default)` helper, e.g. `var(--cds-aichat-width, 380px)`.
    *
