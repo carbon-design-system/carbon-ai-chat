@@ -30,3 +30,11 @@ if (!ENABLE_CONSOLE_LOGGING) {
     console[method] = vi.fn();
   });
 }
+
+// Every test file runs in a new iframe, but all of them share one origin and
+// one tab, so `sessionStorage` and `localStorage` outlive the file that wrote
+// them. A chat saves its view there and the next file's chat restores it: a
+// file that ends with its chat closed opens the next file's chat closed.
+// Start each file with both empty.
+window.sessionStorage.clear();
+window.localStorage.clear();
