@@ -28,7 +28,7 @@ import WorkspaceShell, {
   WorkspaceShellBody,
   WorkspaceShellFooter,
 } from '@carbon/ai-chat-components/es/react/workspace-shell.js';
-import CodeSnippet from '@carbon/ai-chat-components/es/react/code-snippet';
+import CodeSnippet from '@carbon/ai-chat-components/es/react/code-snippet.js';
 import Toolbar from '@carbon/ai-chat-components/es/react/toolbar.js';
 
 // Using @carbon/icons-react for all icons

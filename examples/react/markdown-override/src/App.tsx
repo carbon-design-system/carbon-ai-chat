@@ -36,8 +36,8 @@ import {
   type MarkdownRendererTableArgs,
   type PublicConfig,
 } from '@carbon/ai-chat';
-import Card from '@carbon/ai-chat-components/es/react/card';
-import CodeSnippet from '@carbon/ai-chat-components/es/react/code-snippet';
+import Card from '@carbon/ai-chat-components/es/react/card.js';
+import CodeSnippet from '@carbon/ai-chat-components/es/react/code-snippet.js';
 import {
   Table,
   TableBody,

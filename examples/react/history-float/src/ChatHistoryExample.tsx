@@ -38,8 +38,8 @@ import {
   HistoryPanelItems,
   HistorySearchItem,
   HistoryDeletePanel,
-} from '@carbon/ai-chat-components/es/react/history';
-import { focusElementAfterRepaint } from '@carbon/ai-chat-components/es/globals/utils/focus-utils';
+} from '@carbon/ai-chat-components/es/react/history/index.js';
+import { focusElementAfterRepaint } from '@carbon/ai-chat-components/es/globals/utils/focus-utils.js';
 import {
   historyItemActions,
   pinnedHistoryItemActions,

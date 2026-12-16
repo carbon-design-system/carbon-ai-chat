@@ -18,7 +18,7 @@
  *
  * APIs exercised:
  *   - `RenderUserDefinedInputNode` (type) from `@carbon/ai-chat`
- *   - `CodeSnippet` from `@carbon/ai-chat-components/es/react/code-snippet`
+ *   - `CodeSnippet` from `@carbon/ai-chat-components/es/react/code-snippet.js`
  *
  * Start reading at: the `renderCodeSnippet` callback below.
  */

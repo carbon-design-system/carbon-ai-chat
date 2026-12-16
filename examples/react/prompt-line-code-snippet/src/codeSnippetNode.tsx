@@ -30,8 +30,8 @@
  *   - `Node.create` / `mergeAttributes` / `InputRule` / `Extension`
  *     from `@tiptap/core`
  *   - `renderInLightDom` from `@carbon/ai-chat` (light-DOM portal bridge)
- *   - `Card` from `@carbon/ai-chat-components/es/react/card`
- *   - `CodeSnippet` from `@carbon/ai-chat-components/es/react/code-snippet`
+ *   - `Card` from `@carbon/ai-chat-components/es/react/card.js`
+ *   - `CodeSnippet` from `@carbon/ai-chat-components/es/react/code-snippet.js`
  *   - `PublicConfig.input.tiptap.extensions` (the export is consumed there)
  *
  * Start reading at: the `Node.create` call below.
