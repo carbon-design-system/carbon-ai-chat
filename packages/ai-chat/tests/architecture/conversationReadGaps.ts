@@ -24,8 +24,6 @@
  *   events and panels. Writable slot and human-agent receive paths use
  *   working values, then commit permitted edits to conversation state. Frozen payloads stay read-only. The list can pass public entries
  *   after the read-only event and rendering contracts settle.
- * - #2825: the response panel's message, which the app shell's panel hook
- *   looks up in the chat's own messages and hands to the panel.
  * - #2969: for a reused chat, the slot events fired again for responses that
  *   came while the chat had no view. They hand a host copies of the chat's
  *   own message and items, then write the host's edits back onto them. Once
@@ -38,6 +36,8 @@
  *   - the shell's home screen and loading decisions, including the message
  *     count a config update checks before it shows the home screen;
  *   - the shell's check that the response panel's message still exists;
+ *   - the response panel's message, which the app shell's panel hook looks
+ *     up in the chat's own messages and hands to the panel;
  *   - the input slice, its routing to the agent, and its flags, including
  *     when the Stop button shows. Hosts tell whether a turn can be stopped
  *     from `status` (#2693 O8, amended November 10);
@@ -64,7 +64,7 @@ const conversationReadGaps: ConversationReadGap[] = [
     file: 'src/chat/AppShell.tsx',
     read: 'useAppShellPanels()',
     count: 1,
-    owner: '#2825',
+    owner: '#2824',
   },
   {
     file: 'src/chat/AppShell.tsx',
@@ -106,7 +106,7 @@ const conversationReadGaps: ConversationReadGap[] = [
     file: 'src/chat/AppShellPanels.tsx',
     read: 'allMessagesByID',
     count: 1,
-    owner: '#2825',
+    owner: '#2824',
   },
   {
     file: 'src/chat/components-legacy/MessagesComponent.tsx',
