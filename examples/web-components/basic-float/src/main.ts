@@ -22,7 +22,6 @@
  *     `chat-launcher-layout.css`
  *   - `onViewPreChange` and `onViewChange` for the close and open animations,
  *     and `instance.changeView` for opening
- *   - `PublicConfig.launcher.isOn` (off, so only your launcher shows)
  *   - `PublicConfig.messaging.customSendMessage` (see `./customSendMessage.ts`)
  *
  * Start reading at: the `config` constant and the `Demo` element below.
@@ -51,8 +50,6 @@ const config: PublicConfig = {
     // with no network dependency. Replace with a real production implementation.
     customSendMessage,
   },
-  // Your element renders the launcher below, so turn off the chat's own.
-  launcher: { isOn: false },
 };
 
 /** Where the window is in its open and close animation. */

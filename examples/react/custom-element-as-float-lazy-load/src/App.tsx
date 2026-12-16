@@ -66,8 +66,6 @@ const config: PublicConfig = {
     // Routes outbound user messages to the in-memory mock backend instead of a real service.
     customSendMessage,
   },
-  // Suppress the built-in launcher — our standalone Launcher acts as the launcher.
-  launcher: { isOn: false },
 };
 
 function App() {

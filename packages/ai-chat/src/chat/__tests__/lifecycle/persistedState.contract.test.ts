@@ -40,8 +40,6 @@ const PERSISTABLE_KEYS = [
   'hasSentNonWelcomeMessage',
   'homeScreenState',
   'humanAgentState',
-  'launcherIsExpanded',
-  'launcherShouldStartCallToActionCounterIfEnabled',
   'showUnreadIndicator',
   'viewState',
 ];
@@ -83,8 +81,7 @@ async function saveOpenSession() {
 // @covers state.hasSentNonWelcomeMessage state.disclaimersAccepted
 // @covers state.homeScreenState state.homeScreenState.isHomeScreenOpen
 // @covers state.homeScreenState.showBackToAssistant state.showUnreadIndicator
-// @covers state.wasLoadedFromBrowser state.launcherIsExpanded
-// @covers state.launcherShouldStartCallToActionCounterIfEnabled state.viewState
+// @covers state.wasLoadedFromBrowser state.viewState
 describe('persistedState.initialState', () => {
   contractSetup();
 
@@ -116,20 +113,28 @@ describe('persistedState.initialState', () => {
     expect(state.wasLoadedFromBrowser).toBe(true);
   });
 
-  it('never restores an expanded launcher or a pending call to action', async () => {
+  it('boots a 1.x session that still has the launcher call-to-action fields, and drops them', async () => {
+    const recorder = stateRecorder();
     const { instance } = await mountWith({
+      messaging: { skipWelcome: true },
       persistedState: {
         initialState: {
           viewState: CLOSED,
           launcherIsExpanded: true,
           launcherShouldStartCallToActionCounterIfEnabled: true,
-        } as PersistableState,
+        } as unknown as PersistableState,
+        onStateChange: recorder.onStateChange,
       },
     });
-    expect(instance.getState().launcherIsExpanded).toBe(false);
-    expect(
-      instance.getState().launcherShouldStartCallToActionCounterIfEnabled
-    ).toBe(false);
+    const state = instance.getState();
+    expect(state.viewState).toEqual(CLOSED);
+    expect(state).not.toHaveProperty('launcherIsExpanded');
+    expect(state).not.toHaveProperty(
+      'launcherShouldStartCallToActionCounterIfEnabled'
+    );
+    await changeView(instance, ViewType.MAIN_WINDOW);
+    await waitFor(() => expect(recorder.last()?.viewState).toEqual(OPEN));
+    expect(Object.keys(recorder.last()).sort()).toEqual(PERSISTABLE_KEYS);
   });
 
   it('opens the main window at load when its view has it open, and sends the welcome', async () => {

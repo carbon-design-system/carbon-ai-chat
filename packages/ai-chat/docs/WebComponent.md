@@ -85,8 +85,7 @@ export class MyApp extends LitElement {
       class="fullscreen"
       .debug=${true}
       .aiEnabled=${true}
-      .header=${{ title: 'My Assistant' }}
-      .launcher=${{ isOn: true }} />`;
+      .header=${{ title: 'My Assistant' }} />`;
   }
 }
 ```

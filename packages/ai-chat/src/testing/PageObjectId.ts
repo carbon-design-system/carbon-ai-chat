@@ -47,13 +47,6 @@ export enum PageObjectId {
   CLOSE_CHAT = 'close_chat',
 
   /**
-   * The launcher button to open the chat. This id is maintained across desktop and mobile launchers.
-   *
-   * @deprecated Removed in 2.0.0, with the built-in launcher.
-   */
-  LAUNCHER = 'launcher_open_chat',
-
-  /**
    * Input field.
    */
   INPUT = 'input_field',

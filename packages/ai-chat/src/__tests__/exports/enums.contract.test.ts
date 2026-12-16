@@ -52,7 +52,6 @@ pinMembers('PageObjectId', {
   HEADER_NAME: 'header_name',
   CHAT_WIDGET: 'chat_widget',
   CLOSE_CHAT: 'close_chat',
-  LAUNCHER: 'launcher_open_chat',
   INPUT: 'input_field',
   INPUT_SEND: 'input_send',
   MAIN_PANEL: 'main_panel',

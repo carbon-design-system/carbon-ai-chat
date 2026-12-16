@@ -49,21 +49,6 @@ interface PersistedState {
   showUnreadIndicator: boolean;
 
   /**
-   * Indicates if the launcher should be in the expanded state. A restored session always starts with this false.
-   *
-   * @deprecated Removed in 2.0.0, with the built-in launcher.
-   */
-  launcherIsExpanded: boolean;
-
-  /**
-   * Determines if the launcher should start a timer to show its expanded state. A restored session always starts with
-   * this false.
-   *
-   * @deprecated Removed in 2.0.0, with the built-in launcher.
-   */
-  launcherShouldStartCallToActionCounterIfEnabled: boolean;
-
-  /**
    * If the user has received a message beyond the welcome node. We use this to mark if the chat has been interacted
    * with. This flag is duplicated so the information is available before hydration and before the user is known.
    * Note that this property reflects only the last user and should only be used when an approximate value is

@@ -74,8 +74,6 @@ const config: PublicConfig = {
   },
   // Skip the launcher because the sidebar is the entire experience this example demonstrates.
   openChatByDefault: true,
-  // The header button reopens the chat, so turn off the chat's own launcher.
-  launcher: { isOn: false },
 };
 
 @customElement('my-app')

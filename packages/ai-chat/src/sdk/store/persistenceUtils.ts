@@ -24,8 +24,7 @@ import { DEFAULT_PERSISTED_TO_BROWSER } from './reducerUtils.js';
  * Converts a consumer-provided {@link PersistableState} into the internal {@link PersistedState} used
  * to seed the store at boot. Fills the framework-internal bookkeeping the consumer does not manage:
  * stamps the current `version`, marks the session as restored (`wasLoadedFromBrowser`) so
- * `openChatByDefault` does not re-fire, and — mirroring the sessionStorage load path — never restores
- * an expanded launcher.
+ * `openChatByDefault` does not re-fire.
  */
 function fromPersistableState(input: PersistableState): PersistedState {
   return {
@@ -33,7 +32,6 @@ function fromPersistableState(input: PersistableState): PersistedState {
     ...input,
     version: VERSION,
     wasLoadedFromBrowser: true,
-    launcherIsExpanded: false,
   };
 }
 
@@ -48,9 +46,6 @@ function toPersistableState(persisted: PersistedState): PersistableState {
   return {
     viewState: persisted.viewState,
     showUnreadIndicator: persisted.showUnreadIndicator,
-    launcherIsExpanded: persisted.launcherIsExpanded,
-    launcherShouldStartCallToActionCounterIfEnabled:
-      persisted.launcherShouldStartCallToActionCounterIfEnabled,
     hasSentNonWelcomeMessage: persisted.hasSentNonWelcomeMessage,
     disclaimersAccepted: persisted.disclaimersAccepted,
     homeScreenState: persisted.homeScreenState,

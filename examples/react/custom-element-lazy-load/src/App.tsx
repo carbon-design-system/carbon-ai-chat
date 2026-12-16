@@ -19,7 +19,7 @@
  * APIs exercised:
  *   - `React.lazy` + `Suspense` to defer the chat bundle
  *   - `ChatShell` (overlay shown during bundle + init)
- *   - `PublicConfig.launcher.isOn` + `header.hideMinimizeButton`
+ *   - `header.hideMinimizeButton`
  *     (load-skeleton-crossfade-specific variances)
  *
  * Start reading at: `LazyChat` below and `App()`.
@@ -52,8 +52,6 @@ const config: PublicConfig = {
   },
   // Auto-opens the chat on load since the embedded layout has no launcher to toggle it.
   openChatByDefault: true,
-  // Disables the floating launcher because this example embeds the chat inline rather than as a pop-out widget.
-  launcher: { isOn: false },
   // Embedded layout has no parent panel to minimize into, so the minimize affordance is hidden.
   header: { hideMinimizeButton: true },
 };

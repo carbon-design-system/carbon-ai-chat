@@ -56,8 +56,6 @@ const config: PublicConfig = {
     // real production implementation.
     customSendMessage,
   },
-  // Suppress the built-in launcher — our standalone cds-aichat-launcher acts as the launcher.
-  launcher: { isOn: false },
 };
 
 @customElement('my-app')

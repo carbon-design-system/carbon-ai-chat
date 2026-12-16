@@ -25,8 +25,6 @@ function createDefaultViewPersistedState(): ViewPersistedState {
     version: VERSION,
     viewState: { ...VIEW_STATE_ALL_CLOSED },
     showUnreadIndicator: false,
-    launcherIsExpanded: false,
-    launcherShouldStartCallToActionCounterIfEnabled: true,
   };
 }
 
@@ -57,9 +55,6 @@ function joinPersistedState(
     version: view.version,
     viewState: view.viewState,
     showUnreadIndicator: view.showUnreadIndicator,
-    launcherIsExpanded: view.launcherIsExpanded,
-    launcherShouldStartCallToActionCounterIfEnabled:
-      view.launcherShouldStartCallToActionCounterIfEnabled,
   };
 }
 

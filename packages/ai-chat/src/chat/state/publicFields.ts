@@ -48,21 +48,6 @@ const viewPublicFields: readonly PublicStateFieldDefinition<AppState>[] = [
     project: ([value]) => value,
   },
   {
-    name: 'launcherIsExpanded',
-    sources: (state) => [
-      state.view.persistedToBrowserStorage.launcherIsExpanded,
-    ],
-    project: ([value]) => value,
-  },
-  {
-    name: 'launcherShouldStartCallToActionCounterIfEnabled',
-    sources: (state) => [
-      state.view.persistedToBrowserStorage
-        .launcherShouldStartCallToActionCounterIfEnabled,
-    ],
-    project: ([value]) => value,
-  },
-  {
     name: 'disclaimersAccepted',
     sources: (state) => [
       state.view.persistedToBrowserStorage.disclaimersAccepted,

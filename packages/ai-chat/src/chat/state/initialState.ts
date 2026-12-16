@@ -40,9 +40,6 @@ function restoreViewPersistedState(
     ...defaults,
     ...saved,
     viewState: { ...VIEW_STATE_ALL_CLOSED },
-    // We only bother to show this on initial page load, so if we are getting something from session storage,
-    // we set it to false.
-    launcherShouldStartCallToActionCounterIfEnabled: false,
     disclaimersAccepted: {
       ...defaults.disclaimersAccepted,
       ...saved.disclaimersAccepted,

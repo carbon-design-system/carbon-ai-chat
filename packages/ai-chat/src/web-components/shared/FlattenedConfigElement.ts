@@ -113,7 +113,6 @@ interface FlattenedConfigElement extends Partial<PublicConfig> {}
  * @attr input
  * @attr is-readonly
  * @attr keyboardshortcuts
- * @attr launcher
  * @attr layout
  * @attr lifecycle
  * @attr locale

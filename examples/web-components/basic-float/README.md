@@ -26,7 +26,6 @@ Minimal Lit example of the float / launcher layout: `<cds-aichat>` in a floating
 | `onViewPreChange` | property | Starts the closing animation and holds the close until it ends, so the window keeps its contents. |
 | `onViewChange` | property | Switches the float classes once the chat has opened or closed. |
 | `instance.changeView` | method | Opens the chat from the launcher. |
-| `launcher.isOn` | property | Turns off the chat's own launcher. |
 | `messaging.customSendMessage` | property | Mock backend that streams a response. |
 | `instance.messaging.addMessage` | method | Emits non-streaming responses (the welcome message). |
 | `instance.messaging.addMessageChunk` | method | Streams partial / complete / final chunks back to the UI. |
