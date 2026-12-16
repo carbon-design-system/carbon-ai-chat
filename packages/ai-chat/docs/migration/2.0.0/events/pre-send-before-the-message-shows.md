@@ -21,6 +21,7 @@ Hosts with a `pre:send` or `send` handler, and hosts that draw request footers. 
 
 - Read the conversation in `pre:send` and expect the new message, or the reply to the last one, to be there.
 - Change the message's `id` in `pre:send`.
+- Edit the message in `pre:send` and expect the user's bubble or the request footer to keep the message as the user sent it.
 - Throw in `pre:send` or `send` to fail a send, or count on the chat to wait for a `send` handler.
 - Expect `customRequestFooterSlot` to fire before `pre:send`.
 
@@ -43,15 +44,19 @@ Most hosts get no warning: the code still compiles and runs. A handler that chan
 
 **The message ID is fixed.** A `pre:send` handler can still change the request, such as `input.text`, but not its `id`. Changing the `id` fails the send with a `TypeError`.
 
+**The bubble shows your edits.** In 1.x the bubble showed the message before `pre:send` ran, so your edits went to `customSendMessage` but never showed. In 2.0 the edited message is the one the chat uses: the bubble, the stored message, `customRequestFooterSlot`, `send`, and `customSendMessage` all get it. The bubble shows only once your handlers finish. It draws the message as before: `input.display_content` if the message has any, otherwise `history.label`, such as a button's, otherwise `input.text`. A message typed in the input carries `display_content`, so changing only `input.text` changes what goes out but not what shows. Edit `display_content` to change what a typed message shows.
+
 **Your message stays writable.** In 1.x, `messaging.send` froze the object you passed, but 2.0 leaves it as it was and sends its own copy.
 
 **`send` is a notice.** It still fires when the message leaves the queue, just before `customSendMessage`. The chat doesn't wait for a Promise a `send` handler returns. A handler that throws is logged, and the message still goes out.
 
-**`customRequestFooterSlot` fires after `pre:send`.** It still carries the message as the user submitted it, without your `pre:send` edits.
+**`customRequestFooterSlot` fires after `pre:send`.** It carries the message with your `pre:send` edits, the same one the bubble shows.
 
 ### What to do
 
 - To stop a send on purpose, set `cancel` in `pre:send`. Throw only for a real error.
+- To change what a typed message shows, edit `input.display_content` in `pre:send`. Editing only `input.text` changes what goes out.
+- To change what goes out without changing the bubble, make the change in your `customSendMessage` instead of `pre:send`. A message sent with `messaging.send` and no `display_content` shows your edited `input.text`.
 - Don't change the message `id` in `pre:send`. Set the `id` on the request you pass to `messaging.send` instead.
 - A `pre:send` handler now runs before earlier sends finish. If it reads the conversation, it sees the state at the time of the send.
 - Move work the send must wait for out of `send` and into `pre:send`, or into your `customSendMessage`.
