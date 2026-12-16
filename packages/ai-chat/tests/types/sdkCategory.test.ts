@@ -13,7 +13,17 @@
  * it needs no docs build.
  */
 
-import { SDK_ROOTS, categories, sdkSurface } from './helpers/sdkSurface';
+import ts from 'typescript';
+import { surfaceReport } from '../architecture/helpers/sdkSurface';
+import {
+  ENTRIES,
+  SDK_ROOTS,
+  categories,
+  entryProgram,
+  exportsOf,
+  packageRoot,
+  sdkSurface,
+} from './helpers/sdkSurface';
 
 const surface = sdkSurface();
 const names = new Set(surface.map(({ name }) => name));
@@ -45,4 +55,40 @@ it('tags every reachable exported type with @category SDK', () => {
     .filter(({ node }) => !categories(node).includes('SDK'))
     .map(({ name, file }) => `${name} (${file})`);
   expect([...new Set(missing)].sort()).toEqual([]);
+});
+
+describe('ChatSDK names', () => {
+  const program = entryProgram([ENTRIES.client, ENTRIES.server, ENTRIES.sdk]);
+
+  /** The `ChatSDK…` names a report of what `entry` reaches lists. */
+  const reached = (entry: string) =>
+    [
+      ...surfaceReport(program, entry, packageRoot).matchAll(
+        /^\w+ (ChatSDK\w*)/gm
+      ),
+    ]
+      .map(([, name]) => name)
+      .sort();
+
+  it('marks every ChatSDK declaration @experimental', () => {
+    const declarations = [...exportsOf(program, ENTRIES.sdk)]
+      .filter(([name]) => name.startsWith('ChatSDK'))
+      .flatMap(([, symbol]) => symbol.declarations ?? []);
+    expect(declarations.length).toBeGreaterThan(0);
+    const unmarked = declarations
+      .filter(
+        (node) =>
+          !ts
+            .getJSDocTags(node)
+            .some(({ tagName }) => tagName.text === 'experimental')
+      )
+      .map((node) => (node as ts.NamedDeclaration).name!.getText());
+    expect(unmarked).toEqual([]);
+  });
+
+  it('reaches every ChatSDK name only from the SDK entry', () => {
+    expect(reached(ENTRIES.sdk)).toContain('ChatSDKConfig');
+    expect(reached(ENTRIES.client)).toEqual([]);
+    expect(reached(ENTRIES.server)).toEqual([]);
+  });
 });

@@ -10,9 +10,41 @@
 import path from 'node:path';
 import ts from 'typescript';
 
-const packageRoot = path.resolve(import.meta.dirname, '../../..');
+export const packageRoot = path.resolve(import.meta.dirname, '../../..');
 const typesRoot = path.join(packageRoot, 'src/types') + path.sep;
-const entry = path.join(packageRoot, 'src/serverEntry.ts');
+
+/** The package's two entries, and the SDK entry that no package entry exports yet. */
+export const ENTRIES = {
+  client: path.join(packageRoot, 'src/aiChatEntry.tsx'),
+  server: path.join(packageRoot, 'src/serverEntry.ts'),
+  sdk: path.join(packageRoot, 'src/sdk/index.ts'),
+};
+const entry = ENTRIES.server;
+
+/** A program over `files` with the options these tests read source under. */
+export function entryProgram(files: string[]) {
+  return ts.createProgram(files, {
+    target: ts.ScriptTarget.ES2021,
+    module: ts.ModuleKind.ESNext,
+    moduleResolution: ts.ModuleResolutionKind.Bundler,
+    jsx: ts.JsxEmit.React,
+    experimentalDecorators: true,
+    skipLibCheck: true,
+    noEmit: true,
+  });
+}
+
+/** The symbols `file` exports, keyed by exported name, with aliases resolved. */
+export function exportsOf(program: ts.Program, file: string) {
+  const checker = program.getTypeChecker();
+  const exports = new Map<string, ts.Symbol>();
+  for (const symbol of checker.getExportsOfModule(
+    checker.getSymbolAtLocation(program.getSourceFile(file)!)!
+  )) {
+    exports.set(symbol.name, resolve(checker, symbol));
+  }
+  return exports;
+}
 
 /**
  * The names an SDK host starts from. Most stay out of the package entries in 1.x, so the walk finds
@@ -87,21 +119,11 @@ function omittedDefaults(
  * `EventInputData`. Returns the roots and the reachable declarations that the root entry exports.
  */
 export function sdkSurface() {
-  const program = ts.createProgram([entry], {
-    target: ts.ScriptTarget.ES2021,
-    module: ts.ModuleKind.ESNext,
-    moduleResolution: ts.ModuleResolutionKind.Bundler,
-    jsx: ts.JsxEmit.React,
-    experimentalDecorators: true,
-    skipLibCheck: true,
-    noEmit: true,
-  });
+  const program = entryProgram([entry]);
   const checker = program.getTypeChecker();
   const exported = new Map<ts.Symbol, string>();
-  for (const symbol of checker.getExportsOfModule(
-    checker.getSymbolAtLocation(program.getSourceFile(entry)!)!
-  )) {
-    exported.set(resolve(checker, symbol), symbol.name);
+  for (const [name, symbol] of exportsOf(program, entry)) {
+    exported.set(symbol, name);
   }
   const roots = new Map<ts.Symbol, string>();
   for (const file of program.getSourceFiles()) {
