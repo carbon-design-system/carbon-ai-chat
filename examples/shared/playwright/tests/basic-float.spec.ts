@@ -198,7 +198,42 @@ test('opens and closes with the animation when motion is allowed', async ({
   await waitForChatReady(page, PageObjectId.INPUT);
   // animationend finishes the opening phase.
   await expect(floatWindow(page)).not.toHaveClass(/--opening/);
-  await closeByKeyboard(page);
+  // The window keeps its contents while it animates out: the closing
+  // animation starts before the chat hides the prompt.
+  const atClosingStart = page.evaluate(
+    (inputTestId) =>
+      new Promise<{ closing: boolean; inputVisible: boolean }>((resolve) => {
+        const chat = document.querySelector('cds-aichat')!;
+        // The prompt sits in nested shadow roots.
+        const find = (root: ParentNode): Element | null => {
+          const hit = root.querySelector(`[data-testid="${inputTestId}"]`);
+          if (hit) {
+            return hit;
+          }
+          for (const element of Array.from(root.querySelectorAll('*'))) {
+            const deep = element.shadowRoot && find(element.shadowRoot);
+            if (deep) {
+              return deep;
+            }
+          }
+          return null;
+        };
+        chat.addEventListener('animationstart', (event) => {
+          if (event.target !== chat) {
+            return;
+          }
+          const input = find(document) as HTMLElement | null;
+          resolve({
+            closing: chat.classList.contains('cds-aichat-float--closing'),
+            inputVisible: Boolean(input?.checkVisibility()),
+          });
+        });
+      }),
+    PageObjectId.INPUT
+  );
+  await page.getByRole('button', { name: /close|minimi/i }).click();
+  expect(await atClosingStart).toEqual({ closing: true, inputVisible: true });
   await expect(floatWindow(page)).toHaveClass(/cds-aichat-float--close/);
+  await expect(page.getByTestId(PageObjectId.INPUT)).toBeHidden();
   await expect(launcher(page)).toBeVisible();
 });

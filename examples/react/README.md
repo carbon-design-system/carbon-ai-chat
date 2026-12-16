@@ -113,7 +113,8 @@ Minimal React example of the float / launcher layout: `Chat` in a floating windo
 | `Chat` | `@carbon/ai-chat` component | Mounts the chat UI in the floating window. |
 | `Launcher` | `@carbon/ai-chat-components` component | Opens the chat from the corner of the page. |
 | `chat-float-layout.css` / `chat-launcher-layout.css` | `@carbon/ai-chat` stylesheets | Place the floating window and the launcher. |
-| `onViewChange` | component prop | Switches the float classes as the chat opens and closes. |
+| `onViewPreChange` | component prop | Starts the closing animation and holds the close until it ends, so the window keeps its contents. |
+| `onViewChange` | component prop | Switches the float classes once the chat has opened or closed. |
 | `instance.changeView` | instance method | Opens the chat from the launcher. |
 | `launcher.isOn` | config prop | Turns off the chat's own launcher. |
 | `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `Chat`. |

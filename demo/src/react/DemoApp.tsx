@@ -73,6 +73,14 @@ const serviceDeskFactory = (parameters: ServiceDeskFactoryParameters) =>
  */
 const BUILT_IN_LAUNCHER_OFF = { isOn: false };
 
+/**
+ * Whether the user asked for reduced motion. The float CSS then plays no
+ * animation, so no animationend arrives to end a phase.
+ */
+function prefersReducedMotion() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 /** Where the float layout is in its open and close animation. */
 type FloatPhase = 'idle' | 'opening' | 'open' | 'closing' | 'closed';
 
@@ -128,20 +136,8 @@ function DemoApp({ config, settings, onChatInstanceReady }: AppProps) {
   // Whether the main window is open, for the fullscreen layout's launcher.
   const [chatOpen, setChatOpen] = useState(false);
   const [floatPhase, setFloatPhase] = useState<FloatPhase>('idle');
-  // The chat reports a closed view while it boots. Until it has opened once,
-  // a closed view needs no closing animation.
-  const floatHasOpenedRef = useRef(false);
-
-  // Under reduced motion the float CSS runs no animation, so no animationend
-  // arrives to finish the phase. Finish it here.
-  useEffect(() => {
-    if (
-      (floatPhase === 'opening' || floatPhase === 'closing') &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      setFloatPhase(floatPhase === 'opening' ? 'open' : 'closed');
-    }
-  }, [floatPhase]);
+  // Resolves the float layout's pending close once its animation ends.
+  const floatClosingDoneRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     // This demo continuously updates parent state to exercise live host-state
@@ -164,7 +160,7 @@ function DemoApp({ config, settings, onChatInstanceReady }: AppProps) {
     const remount = () => {
       setChatReady(false);
       setFloatPhase('idle');
-      floatHasOpenedRef.current = false;
+      floatClosingDoneRef.current = null;
       setMountKey((key) => key + 1);
     };
     window.addEventListener(REMOUNT_CHAT_EVENT, remount);
@@ -516,11 +512,10 @@ function DemoApp({ config, settings, onChatInstanceReady }: AppProps) {
     };
   } else if (isFloatLayout) {
     onViewChange = (event) => {
-      if (event.newViewState.mainWindow) {
-        floatHasOpenedRef.current = true;
-        setFloatPhase('opening');
-      } else if (floatHasOpenedRef.current) {
-        setFloatPhase('closing');
+      if (!event.newViewState.mainWindow) {
+        setFloatPhase('closed');
+      } else {
+        setFloatPhase(prefersReducedMotion() ? 'open' : 'opening');
       }
     };
   }
@@ -535,21 +530,43 @@ function DemoApp({ config, settings, onChatInstanceReady }: AppProps) {
     if (floatPhase === 'opening') {
       setFloatPhase('open');
     } else if (floatPhase === 'closing') {
-      setFloatPhase('closed');
+      floatClosingDoneRef.current?.();
+      floatClosingDoneRef.current = null;
     }
   };
 
   /**
-   * Handles pre-view-change lifecycle for sidebar transitions.
+   * Handles pre-view-change lifecycle for sidebar transitions, and starts the
+   * float layout's closing animation. The chat waits for the returned promise
+   * before it closes, so the float window keeps its contents while it
+   * animates out.
    */
-  const onViewPreChange = isSidebarLayout
-    ? async (event: BusEventViewPreChange, _instance: ChatInstance) => {
-        if (!event.newViewState.mainWindow) {
-          setSideBarClosing(true);
-          await sleep(250);
-        }
+  let onViewPreChange:
+    | ((
+        event: BusEventViewPreChange,
+        _instance: ChatInstance
+      ) => Promise<void> | void)
+    | undefined;
+  if (isSidebarLayout) {
+    onViewPreChange = async (event) => {
+      if (!event.newViewState.mainWindow) {
+        setSideBarClosing(true);
+        await sleep(250);
       }
-    : undefined;
+    };
+  } else if (isFloatLayout) {
+    onViewPreChange = (event) => {
+      const closing =
+        event.oldViewState.mainWindow && !event.newViewState.mainWindow;
+      if (!closing || prefersReducedMotion()) {
+        return undefined;
+      }
+      setFloatPhase('closing');
+      return new Promise<void>((resolve) => {
+        floatClosingDoneRef.current = resolve;
+      });
+    };
+  }
 
   // Handle transitionend to remove animation classes
   const handleTransitionEnd = useCallback((event: React.TransitionEvent) => {
