@@ -68,10 +68,6 @@ class ChatElement extends FlattenedConfigElement {
         overflow: hidden !important;
         display: block !important;
       }
-      /* Last, so the hidden attribute wins over the closed class above. */
-      :host([hidden]) {
-        display: none !important;
-      }
     `);
   }
 
