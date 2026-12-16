@@ -1,0 +1,341 @@
+[
+  {
+    "message": {
+      "input": {
+        "text": "",
+        "message_type": "text"
+      },
+      "history": {
+        "silent": true,
+        "is_welcome_request": true,
+        "timestamp": 1797456782474
+      },
+      "thread_id": "main",
+      "ui_state_internal": {
+        "from_history": false
+      }
+    },
+    "time": "2025-06-01T10:00:01.000Z"
+  },
+  {
+    "message": {
+      "output": {
+        "generic": [
+          {
+            "response_type": "text",
+            "text": "Welcome. How can I help?"
+          },
+          {
+            "response_type": "option",
+            "title": "Pick a topic",
+            "options": [
+              {
+                "label": "Billing",
+                "value": {
+                  "input": {
+                    "text": "Billing"
+                  }
+                }
+              },
+              {
+                "label": "Support",
+                "value": {
+                  "input": {
+                    "text": "Support"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "time": "2025-06-01T10:00:02.000Z"
+  },
+  {
+    "message": {
+      "thread_id": "main",
+      "input": {
+        "text": "Billing",
+        "message_type": "text"
+      },
+      "history": {
+        "is_choice_request": true,
+        "label": "Billing",
+        "related_message_id": "backend-1",
+        "timestamp": 1797456782774
+      },
+      "ui_state_internal": {
+        "from_history": false
+      }
+    },
+    "time": "2025-06-01T10:00:03.000Z"
+  },
+  {
+    "message": {
+      "thread_id": "main",
+      "output": {
+        "generic": [
+          {
+            "response_type": "text",
+            "text": "Billing is open 9 to 5."
+          }
+        ]
+      },
+      "message_options": {
+        "chain_of_thought": [
+          {
+            "title": "Look up hours",
+            "tool_name": "hours",
+            "request": {
+              "args": {
+                "team": "billing"
+              }
+            },
+            "response": {
+              "content": "9 to 5"
+            },
+            "status": "success"
+          }
+        ]
+      }
+    },
+    "time": "2025-06-01T10:00:04.000Z"
+  },
+  {
+    "message": {
+      "input": {
+        "text": "Connect me",
+        "message_type": "text"
+      },
+      "thread_id": "main",
+      "history": {
+        "timestamp": 1797456782912
+      },
+      "ui_state_internal": {
+        "from_history": false
+      }
+    },
+    "time": "2025-06-01T10:00:05.000Z"
+  },
+  {
+    "message": {
+      "my_ref": "abc",
+      "output": {
+        "generic": [
+          {
+            "response_type": "system",
+            "title": "An agent joined the chat",
+            "variant": "agent"
+          }
+        ]
+      }
+    },
+    "time": "2025-06-01T10:00:06.000Z"
+  },
+  {
+    "message": {
+      "output": {
+        "generic": [
+          {
+            "response_type": "system",
+            "title": "Chat transferred",
+            "variant": "default"
+          }
+        ]
+      }
+    },
+    "time": "2025-06-01T10:00:06.000Z"
+  },
+  {
+    "message": {
+      "input": {
+        "text": "Book a time",
+        "message_type": "text"
+      },
+      "thread_id": "main",
+      "history": {
+        "timestamp": 1797456783030
+      },
+      "ui_state_internal": {
+        "from_history": false
+      }
+    },
+    "time": "2025-06-01T10:00:07.000Z"
+  },
+  {
+    "message": {
+      "output": {
+        "generic": [
+          {
+            "response_type": "text",
+            "text": "Pick a date."
+          },
+          {
+            "response_type": "date"
+          }
+        ]
+      }
+    },
+    "time": "2025-06-01T10:00:08.000Z"
+  },
+  {
+    "message": {
+      "output": {
+        "generic": [
+          {
+            "response_type": "card",
+            "body": [
+              {
+                "response_type": "text",
+                "text": "Or pick one here."
+              },
+              {
+                "response_type": "date"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "time": "2025-06-01T10:00:09.000Z"
+  },
+  {
+    "message": {
+      "input": {
+        "text": "Think",
+        "message_type": "text"
+      },
+      "thread_id": "main",
+      "history": {
+        "timestamp": 1797456783207
+      },
+      "ui_state_internal": {
+        "from_history": false
+      }
+    },
+    "time": "2025-06-01T10:00:10.000Z"
+  },
+  {
+    "message": {
+      "output": {
+        "generic": [
+          {
+            "response_type": "pause",
+            "time": 10,
+            "typing": true
+          },
+          {
+            "response_type": "text",
+            "text": "Done thinking."
+          }
+        ]
+      }
+    },
+    "time": "2025-06-01T10:00:11.000Z"
+  },
+  {
+    "message": {
+      "input": {
+        "text": "Thread",
+        "message_type": "text"
+      },
+      "thread_id": "main",
+      "history": {
+        "timestamp": 1797456783319
+      },
+      "ui_state_internal": {
+        "from_history": false
+      }
+    },
+    "time": "2025-06-01T10:00:12.000Z"
+  },
+  {
+    "message": {
+      "thread_id": "main",
+      "parent_thread_id": "root",
+      "output": {
+        "generic": [
+          {
+            "response_type": "text",
+            "text": "In a thread."
+          }
+        ]
+      }
+    },
+    "time": "2025-06-01T10:00:13.000Z"
+  },
+  {
+    "message": {
+      "input": {
+        "text": "Panel",
+        "message_type": "text"
+      },
+      "thread_id": "main",
+      "history": {
+        "timestamp": 1797456783430
+      },
+      "ui_state_internal": {
+        "from_history": false
+      }
+    },
+    "time": "2025-06-01T10:00:14.000Z"
+  },
+  {
+    "message": {
+      "output": {
+        "generic": [
+          {
+            "response_type": "button",
+            "button_type": "show_panel",
+            "label": "Open details",
+            "panel": {
+              "title": "Details",
+              "ai_enabled": true,
+              "body": [
+                {
+                  "response_type": "text",
+                  "text": "Panel body."
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "time": "2025-06-01T10:00:15.000Z"
+  },
+  {
+    "message": {
+      "input": {
+        "text": "Stop me",
+        "message_type": "text"
+      },
+      "thread_id": "main",
+      "history": {
+        "timestamp": 1797456783554
+      },
+      "ui_state_internal": {
+        "from_history": false
+      }
+    },
+    "time": "2025-06-01T10:00:16.000Z"
+  },
+  {
+    "message": {
+      "input": {
+        "text": "Silent fail",
+        "message_type": "text"
+      },
+      "thread_id": "main",
+      "history": {
+        "timestamp": 1797456783657,
+        "silent": true
+      },
+      "ui_state_internal": {
+        "from_history": false
+      }
+    },
+    "time": "2025-06-01T10:00:17.000Z"
+  }
+]
