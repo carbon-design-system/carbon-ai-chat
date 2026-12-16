@@ -53,6 +53,7 @@ export interface ShellLayoutInputs {
       | 'cornerEndEnd'
       | 'contentMaxWidth'
       | 'showWorkspace'
+      | 'focusWorkspaceOnOpen'
       | 'workspaceLocation'
       | 'showHistory'
       | 'workspaceAriaLabel'
@@ -65,13 +66,7 @@ export interface ShellLayoutInputs {
       | 'workspaceClosedAnnouncement'
       | 'historyShownAnnouncement'
       | 'historyHiddenAnnouncement'
-    > & {
-      /**
-       * The shell's internal property, left out of its published types: move
-       * focus into the workspace when it opens beside the messages.
-       */
-      focusWorkspaceOnOpen: boolean;
-    };
+    >;
     onPanelFocusFallback: () => void;
   };
   panels: Pick<

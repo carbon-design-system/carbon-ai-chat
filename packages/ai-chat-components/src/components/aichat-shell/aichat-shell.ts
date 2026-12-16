@@ -132,13 +132,15 @@ class CDSAIChatShell extends LitElement {
   showWorkspace = false;
 
   /**
-   * Moves focus into the workspace when it opens beside the messages: a frame
-   * after its content shows, to its first control, or with none, to its
-   * region. Set with `showWorkspace` for an open the user started. Shown as a
-   * panel, the workspace takes focus as other panels do.
-   * @internal
+   * Moves focus into the workspace when `showWorkspace` turns it on beside
+   * the messages: a frame after its content shows, to its first control, or
+   * with none, to the workspace region. Focus your app already moved into the
+   * workspace, or that the user moved elsewhere, stays. Set it with
+   * `showWorkspace` when a user's action opens the workspace, and leave it
+   * false for an open from code. Shown as a panel, the workspace takes focus
+   * as other panels do, whatever this is set to.
    */
-  @property({ attribute: false })
+  @property({ type: Boolean, attribute: 'focus-workspace-on-open' })
   focusWorkspaceOnOpen = false;
 
   /**

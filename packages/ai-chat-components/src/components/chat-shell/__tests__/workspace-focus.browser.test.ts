@@ -64,6 +64,18 @@ describe('cds-aichat-shell inline workspace focus', () => {
     );
   });
 
+  it('takes the setting from the focus-workspace-on-open attribute', async () => {
+    shell.setAttribute('focus-workspace-on-open', '');
+    await shell.updateComplete;
+    expect(shell.focusWorkspaceOnOpen).to.be.true;
+    opener.focus();
+    shell.showWorkspace = true;
+    await waitUntil(
+      () => getDeepActiveElement() === action,
+      'focus moves into the workspace'
+    );
+  });
+
   it('focuses the workspace region when it has no control', async () => {
     action.remove();
     await openWorkspace(true);
