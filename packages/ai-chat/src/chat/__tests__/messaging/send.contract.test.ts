@@ -13,14 +13,20 @@ import {
   BusEventPreSend,
   BusEventSend,
   BusEventType,
+  ChatInstance,
   MessageRequest,
   MessageSendSource,
+  PageObjectId,
 } from '../../../aiChatEntry';
 import {
+  allByRole,
   deferred,
   describeShared,
+  contractSetup,
   finishSend,
+  getByTestId,
   ids,
+  openChat,
   recordEvents,
   startSend,
   textResponse,
@@ -82,7 +88,7 @@ describeShared('send', (makeDriver) => {
     expect(backendCalls()).toBe(1);
   });
 
-  it('gives send and customSendMessage the edits a pre:send handler made', async () => {
+  it('shows, stores, and sends the text a pre:send handler edited', async () => {
     const chat = await makeDriver();
     chat.on({
       type: BusEventType.PRE_SEND,
@@ -96,6 +102,28 @@ describeShared('send', (makeDriver) => {
     expect(events.of<BusEventSend>(BusEventType.SEND)[0].data.input.text).toBe(
       'edited'
     );
+    expect(chat.messages()[0]).toMatchObject({ input: { text: 'edited' } });
+    await waitFor(() => expect(allByRole('heading', 'edited')).toHaveLength(1));
+    expect(allByRole('heading', 'hello')).toHaveLength(0);
+  });
+
+  it("keeps a request's history.label in the bubble when a pre:send handler edits its text", async () => {
+    const chat = await makeDriver();
+    chat.on({
+      type: BusEventType.PRE_SEND,
+      handler: (event: BusEventPreSend) => {
+        event.data.input.text = 'edited value';
+      },
+    });
+    const { sent } = await startSend(chat, {
+      input: { text: 'value' },
+      history: { label: 'Visible label' },
+    });
+    expect(sent.request.input.text).toBe('edited value');
+    await waitFor(() =>
+      expect(allByRole('heading', 'Visible label')).toHaveLength(1)
+    );
+    expect(allByRole('heading', 'edited value')).toHaveLength(0);
   });
 
   it('marks a programmatic send with the INSTANCE_SEND source', async () => {
@@ -290,5 +318,73 @@ describeShared('send', (makeDriver) => {
     const messages = chat.messages();
     expect(messages.map((message) => message.id)).toEqual([sent.request.id]);
     expect(messages[0].history?.silent).toBe(true);
+  });
+});
+
+/** A rich document holding one paragraph of text. */
+function paragraphDoc(text: string) {
+  return {
+    type: 'doc',
+    content: [{ type: 'paragraph', content: [{ type: 'text', text }] }],
+  };
+}
+
+/** Puts a one-paragraph rich document in the input, so the send carries `display_content`. */
+async function typeRich(instance: ChatInstance, text: string): Promise<void> {
+  await act(async () => {
+    await instance.input.getEditor();
+    await instance.input.updateContent(() => paragraphDoc(text));
+  });
+}
+
+async function clickSend(): Promise<void> {
+  await act(async () => {
+    getByTestId(PageObjectId.INPUT_SEND).click();
+  });
+}
+
+// @covers event.pre:send instance.input
+describe('send from the input, with a pre:send edit', () => {
+  contractSetup();
+
+  it('keeps showing what the user typed when a handler edits only the text', async () => {
+    const { instance, backend } = await openChat();
+    instance.on({
+      type: BusEventType.PRE_SEND,
+      handler: (event: BusEventPreSend) => {
+        event.data.input.text = 'edited';
+      },
+    });
+    await typeRich(instance, 'hello');
+    await clickSend();
+    await waitFor(() => expect(backend.requests).toHaveLength(1));
+    const [{ request }] = backend.requests;
+    expect(request.input.text).toBe('edited');
+    expect(request.input.display_content).toEqual(paragraphDoc('hello'));
+    await waitFor(() => expect(allByRole('heading', 'hello')).toHaveLength(1));
+    expect(allByRole('heading', 'edited')).toHaveLength(0);
+  });
+
+  it('shows the display_content a handler edited', async () => {
+    const { instance, backend } = await openChat();
+    instance.on({
+      type: BusEventType.PRE_SEND,
+      handler: (event: BusEventPreSend) => {
+        event.data.input.display_content = paragraphDoc('rich edit');
+      },
+    });
+    await typeRich(instance, 'hello');
+    await clickSend();
+    await waitFor(() => expect(backend.requests).toHaveLength(1));
+    expect(backend.requests[0].request.input.display_content).toEqual(
+      paragraphDoc('rich edit')
+    );
+    expect(instance.getState().messages[0]).toMatchObject({
+      input: { display_content: paragraphDoc('rich edit') },
+    });
+    await waitFor(() =>
+      expect(allByRole('heading', 'rich edit')).toHaveLength(1)
+    );
+    expect(allByRole('heading', 'hello')).toHaveLength(0);
   });
 });
