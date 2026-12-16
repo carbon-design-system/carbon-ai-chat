@@ -39,6 +39,10 @@ import {
   HistorySearchItem,
   HistoryDeletePanel,
 } from '@carbon/ai-chat-components/es/react/history/index.js';
+import type {
+  CDSAIChatHistoryPanelItem,
+  CDSAIChatHistoryShell,
+} from '@carbon/ai-chat-components/es/components/aichat-history/index.js';
 import { focusElementAfterRepaint } from '@carbon/ai-chat-components/es/globals/utils/focus-utils.js';
 import {
   historyItemActions,
@@ -91,7 +95,7 @@ function ChatHistoryExample({
   parentStateText: _parentStateText,
   loadChat,
 }: ChatHistoryExampleProps) {
-  const historyShellRef = useRef<HTMLElement | null>(null);
+  const historyShellRef = useRef<CDSAIChatHistoryShell | null>(null);
   const [searchResults, setSearchResults] = useState<resultItem[]>([]);
   const [searchValue, setSearchValue] = useState('');
   const [selectedId, setSelectedId] = useState<string | undefined>(
@@ -99,7 +103,7 @@ function ChatHistoryExample({
   );
   const [showDeletePanel, setShowDeletePanel] = useState(false);
   const [itemToDelete, setItemToDelete] = useState(null);
-  const itemRefs = useRef<Record<string, any>>({});
+  const itemRefs = useRef<Record<string, CDSAIChatHistoryPanelItem | null>>({});
   const [pinnedItems, setPinnedItems] = useState<resultItem[]>(
     pinnedHistoryItems.map((item) => ({ ...item, rename: false }))
   );
@@ -436,7 +440,7 @@ function ChatHistoryExample({
                   {pinnedItems.map((item) => (
                     <HistoryPanelItem
                       key={item.id}
-                      ref={(el: HTMLElement) => {
+                      ref={(el) => {
                         itemRefs.current[item.id] = el;
                       }}
                       id={item.id}
@@ -460,7 +464,7 @@ function ChatHistoryExample({
                     {item.chats.map((chat) => (
                       <HistoryPanelItem
                         key={chat.id}
-                        ref={(el: HTMLElement) => {
+                        ref={(el) => {
                           itemRefs.current[chat.id] = el;
                         }}
                         id={chat.id}
