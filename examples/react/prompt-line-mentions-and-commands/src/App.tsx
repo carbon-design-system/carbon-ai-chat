@@ -57,6 +57,8 @@ function App() {
       },
       // Auto-open the conversation so readers land on the input the example exists to showcase, not a launcher.
       openChatByDefault: true,
+      // There's no launcher to reopen the chat, so hide the minimize button.
+      header: { hideMinimizeButton: true },
       input: {
         // `@` for people anywhere in the message.
         mention: {

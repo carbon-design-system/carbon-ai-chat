@@ -28,8 +28,8 @@ Updates one `user_defined` steps card with `ChatInstance.messaging.upsertMessage
 | `CustomSendMessageOptions.signal` | `@carbon/ai-chat` type property | Ends pending waits and skips later writes after Stop. |
 | `MessageResponseTypes.BUTTON` / `ButtonItemType.POST_BACK` | `@carbon/ai-chat` enums | Sends the trigger text to start a run. |
 | `MessageResponseTypes.USER_DEFINED` | `@carbon/ai-chat` enum | Holds the card data for each update. |
-| `renderUserDefinedResponse` | `ChatContainer` prop | Shows the payload in a steps card. |
-| `onBeforeRender` | `ChatContainer` prop | Keeps the chat instance for the toast action. |
+| `renderUserDefinedResponse` | `Chat` prop | Shows the payload in a steps card. |
+| `onBeforeRender` | `Chat` prop | Keeps the chat instance for the toast action. |
 | `instance.scrollToMessage` | `ChatInstance` method | Scrolls to the finished reply from the toast. |
 | `layout.showFrame` | config prop | Hides the built-in frame. |
 | `openChatByDefault` | config prop | Opens the chat on mount. |

@@ -129,6 +129,8 @@ export class Demo extends LitElement {
       },
       // Auto-open on mount so readers land directly in the chat view.
       openChatByDefault: true,
+      // There's no launcher to reopen the chat, so hide the minimize button.
+      header: { hideMinimizeButton: true },
       input: {
         // Expanded layout: the editor occupies its own full-width row, with
         // the action buttons and send control on a second row beneath it.
@@ -172,6 +174,7 @@ export class Demo extends LitElement {
         .messaging=${cfg.messaging}
         .layout=${cfg.layout}
         .openChatByDefault=${cfg.openChatByDefault}
+        .header=${cfg.header}
         .input=${cfg.input}
         @cds-aichat-prompt-change=${this._onPromptChange}></cds-aichat>
     `;

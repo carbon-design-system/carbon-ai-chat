@@ -44,6 +44,8 @@ const config: PublicConfig = {
     showFrame: false,
   },
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
   input: {
     // Register the host-defined `codeSnippetBlock` node.
     tiptap: { extensions: [codeSnippetNode] },
@@ -67,6 +69,7 @@ export class Demo extends LitElement {
         .input=${config.input}
         .layout=${config.layout}
         .openChatByDefault=${config.openChatByDefault}
+        .header=${config.header}
         .renderUserDefinedInputNode=${renderCodeSnippet}></cds-aichat>
     `;
   }

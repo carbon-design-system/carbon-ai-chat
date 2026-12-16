@@ -42,6 +42,8 @@ const config: PublicConfig = {
     showFrame: false,
   },
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
 };
 
 // Called for every message that carries a `custom_footer_slot`. Keep it a thin

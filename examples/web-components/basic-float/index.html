@@ -24,6 +24,12 @@
           '.SFNSText-Regular',
           sans-serif;
       }
+      /* The floating window is 380px wide and sits 2rem from the inline end.
+         On a narrow screen, shrink it to fit, so the page never scrolls
+         sideways (WCAG 1.4.10 reflow). */
+      :root {
+        --cds-aichat-width: min(380px, calc(100vw - 4rem));
+      }
     </style>
   </head>
   <body>

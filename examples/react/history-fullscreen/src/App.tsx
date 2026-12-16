@@ -62,6 +62,8 @@ const config: PublicConfig = {
   },
   // the example is a dedicated chat surface, so the chat is visible immediately without a launcher click.
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
 };
 
 function App() {

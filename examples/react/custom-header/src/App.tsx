@@ -46,6 +46,8 @@ const config: PublicConfig = {
   },
   // Auto-open so the chat is visible from first paint without a launcher click.
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
 };
 
 function App() {

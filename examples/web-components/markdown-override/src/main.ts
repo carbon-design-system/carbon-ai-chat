@@ -186,6 +186,7 @@ const el = document.querySelector('cds-aichat') as
       messaging?: { customSendMessage: typeof customSendMessage };
       layout?: { showFrame?: boolean };
       openChatByDefault?: boolean;
+      header?: { hideMinimizeButton?: boolean };
       markdown?: WCMarkdown;
     })
   | null;
@@ -194,5 +195,7 @@ if (el) {
   el.messaging = { customSendMessage };
   el.layout = { showFrame: false };
   el.openChatByDefault = true;
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  el.header = { hideMinimizeButton: true };
   el.markdown = MARKDOWN_CONFIG;
 }

@@ -53,6 +53,8 @@ const config: PublicConfig = {
   // Open the chat immediately on load so the upload affordance is visible
   // without an extra click.
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
 };
 
 @customElement('my-app')
@@ -71,7 +73,8 @@ export class Demo extends LitElement {
         .messaging=${config.messaging}
         .upload=${config.upload}
         .layout=${config.layout}
-        .openChatByDefault=${config.openChatByDefault}></cds-aichat>
+        .openChatByDefault=${config.openChatByDefault}
+        .header=${config.header}></cds-aichat>
     `;
   }
 }

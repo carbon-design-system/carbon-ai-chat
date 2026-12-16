@@ -49,6 +49,8 @@ const config: PublicConfig = {
   },
   // Auto-open on load so the example is interactive without an extra click.
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
 };
 
 function App() {

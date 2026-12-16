@@ -1,11 +1,11 @@
 # Frameworks / React 18
 
-Runs `ChatContainer` and `Chat` on React 18, mounted from the app's own `createRoot`.
+Runs `Chat` as a fullscreen chat on React 18, mounted from the app's own `createRoot`.
 
 ## What this example shows
 
 - Mounting with `createRoot` from `react-dom/client`.
-- Both React components: the floating `ChatContainer` at `/`, and `Chat` in a sized element at `/?wrapper=custom`.
+- `Chat` filling the page, open from the start, with the minimize button hidden.
 - A minimal mock `customSendMessage` that echoes user input.
 
 ## When to use this pattern
@@ -17,8 +17,7 @@ Runs `ChatContainer` and `Chat` on React 18, mounted from the app's own `createR
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatContainer` | `@carbon/ai-chat` component | Mounts the floating chat UI. |
-| `Chat` | `@carbon/ai-chat` component | Mounts the chat in a sized element. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat as a fullscreen surface. |
 | `PublicConfig` | `@carbon/ai-chat` type | Config shape. |
 | `customSendMessage` | `messaging` prop | Minimal echo mock backend. |
 | `createRoot` | `react-dom/client` | React 18 mount. |

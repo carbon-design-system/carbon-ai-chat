@@ -50,6 +50,8 @@ const config: PublicConfig = {
     showFrame: false,
   },
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
 };
 
 @customElement('my-app')
@@ -82,6 +84,7 @@ export class Demo extends LitElement {
         .messaging=${config.messaging}
         .layout=${config.layout}
         .openChatByDefault=${config.openChatByDefault}
+        .header=${config.header}
         .renderCustomMessageFooter=${this.renderCustomMessageFooter}
         class="chat-custom-element"></cds-aichat>
     `;

@@ -92,7 +92,8 @@ export class Demo extends LitElement {
         .messaging=${messagingConfig}
         .serviceDeskFactory=${this.serviceDeskFactory}
         .layout=${{ showFrame: false }}
-        .openChatByDefault=${true}></cds-aichat>
+        .openChatByDefault=${true}
+        .header=${{ hideMinimizeButton: true }}></cds-aichat>
     `;
   }
 }

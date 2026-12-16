@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.26.0",
   "type": "module",
-  "description": "Example using Chat with float layout classes and the standalone Launcher component to replicate the built-in float view from ChatContainer.",
+  "description": "Example using Chat with float layout classes and the standalone Launcher component to build a floating chat with your own launcher.",
   "scripts": {
     "start": "vite",
     "build": "vite build"

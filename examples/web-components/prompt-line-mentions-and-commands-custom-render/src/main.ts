@@ -129,6 +129,8 @@ export class Demo extends LitElement {
       },
       // Auto-open the conversation so readers land on the input the example exists to showcase, not a launcher.
       openChatByDefault: true,
+      // There's no launcher to reopen the chat, so hide the minimize button.
+      header: { hideMinimizeButton: true },
       input: {
         // `@`-mention slot — drives the inline chip UI customized below via renderCustomToken.
         mention: {
@@ -237,6 +239,7 @@ export class Demo extends LitElement {
         .input=${cfg.input}
         .layout=${cfg.layout}
         .openChatByDefault=${cfg.openChatByDefault}
+        .header=${cfg.header}
         .renderUserDefinedInputNode=${renderUserDefinedInputNode}></cds-aichat>
     `;
   }

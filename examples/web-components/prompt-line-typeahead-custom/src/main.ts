@@ -44,6 +44,8 @@ const config: PublicConfig = {
   },
   // Auto-open the conversation so readers land on the input the example exists to showcase, not a launcher.
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
   input: {
     // Autocomplete drives a typeahead dropdown anchored to the input as the user types.
     autocomplete: {
@@ -89,7 +91,8 @@ export class Demo extends LitElement {
         .messaging=${config.messaging}
         .input=${config.input}
         .layout=${config.layout}
-        .openChatByDefault=${config.openChatByDefault}></cds-aichat>
+        .openChatByDefault=${config.openChatByDefault}
+        .header=${config.header}></cds-aichat>
     `;
   }
 }

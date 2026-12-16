@@ -63,6 +63,8 @@ function App() {
       },
       // Auto-open so the sidebar shows the conversation from first paint.
       openChatByDefault: true,
+      // There's no launcher to reopen the chat, so hide the minimize button.
+      header: { hideMinimizeButton: true },
       input: {
         // Register the host-defined `tileChip` node. The reference is stable
         // (module singleton) so the editor is not recreated on every render.

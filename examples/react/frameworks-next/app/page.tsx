@@ -10,7 +10,7 @@
 /**
  * App Router entry page for the Next.js example.
  *
- * Demonstrates: how to host `ChatContainer` inside a Next.js App Router route
+ * Demonstrates: how to host `Chat` inside a Next.js App Router route
  * by deferring the chat module to the client via `next/dynamic` with
  * `ssr: false`. This is the "one thing" of the example — the framework glue.
  *
@@ -27,7 +27,7 @@
 import dynamic from 'next/dynamic';
 import React from 'react';
 
-// ChatContainer touches `window` and registers custom elements at module load, which crashes during Next.js server rendering. `ssr: false` defers the module to the browser bundle.
+// Chat touches `window` and registers custom elements at module load, which crashes during Next.js server rendering. `ssr: false` defers the module to the browser bundle.
 const ChatExample = dynamic(() => import('@/src/ChatExample'), {
   ssr: false,
   loading: () => <p>Loading chat experience…</p>,

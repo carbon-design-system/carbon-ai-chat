@@ -8,48 +8,55 @@
  */
 
 /**
- * Title: ChatContainer smoke + shadow-DOM tests under happy-dom.
+ * Title: Chat smoke + shadow-DOM tests under happy-dom.
  *
  * Demonstrates: that Jest with the happy-dom test environment can mount
- * ChatContainer, traverse its Lit-backed shadow DOM via PageObjectId
- * selectors, drive the launcher, and observe slot + user_defined render
- * paths -- all without a real browser.
+ * Chat, traverse its Lit-backed shadow DOM via PageObjectId selectors,
+ * and observe slot + user_defined render paths -- all without a real
+ * browser. Each test renders the chat fullscreen and open by default, so
+ * no test needs to open it first.
  *
- * APIs exercised: ChatContainer, PageObjectId, MessageResponseTypes,
+ * APIs exercised: Chat, PageObjectId, MessageResponseTypes,
  * messaging.customSendMessage, instance.messaging.addMessage,
  * renderUserDefinedResponse, renderWriteableElements, waitFor.
  *
- * Start reading at: the first describe block; each `it` is independent
- * and exercises one runner-level concern (smoke, launcher click, slot
- * projection, shadow-DOM PageObjectId lookup, custom response render).
+ * Start reading at: `chatProps` and the first describe block; each `it` is
+ * independent and exercises one runner-level concern (smoke, open chat
+ * controls, slot projection, shadow-DOM PageObjectId lookup, custom
+ * response render).
  */
 
 import React from 'react';
 import { waitFor } from '@testing-library/react';
-import {
-  ChatContainer,
-  PageObjectId,
-  MessageResponseTypes,
-} from '@carbon/ai-chat';
+import { Chat, PageObjectId, MessageResponseTypes } from '@carbon/ai-chat';
 import { deepQuerySelector } from '@carbon/ai-chat-components/es/globals/utils/dom-utils.js';
 import { TEST_TIMEOUT, WAIT_FOR_TIMEOUT } from './constants';
 import {
-  closeChat,
-  openChat,
-  renderChatContainer,
-  waitForChatElement,
+  renderChat,
   sendUserMessage,
+  waitForChatElement,
+  waitForOpenChat,
 } from './helpers';
+
+// A fullscreen chat, open from the start, with no minimize button: the
+// tests reach its controls without a launcher to click.
+const chatProps = {
+  className: 'chat-under-test',
+  layout: { showFrame: false },
+  openChatByDefault: true,
+  header: { hideMinimizeButton: true },
+};
 
 // happy-dom (unlike many minimal DOM stubs) implements shadow DOM and
 // runs Lit upgrades, so PageObjectId-based queries inside shadowRoot
 // behave the same as in a real browser.
-describe('ChatContainer', () => {
+describe('Chat', () => {
   it('should render the chat component', async () => {
-    // Render ChatContainer with an inline customSendMessage so we can inject a deterministic
+    // Render Chat with an inline customSendMessage so we can inject a deterministic
     // AI response without hitting a backend or wiring up WebSocket plumbing.
-    const { container } = await renderChatContainer(
-      <ChatContainer
+    const { container } = await renderChat(
+      <Chat
+        {...chatProps}
         messaging={{
           customSendMessage(_request, _requestOptions, instance) {
             instance.messaging.addMessage({
@@ -64,7 +71,7 @@ describe('ChatContainer', () => {
             });
           },
         }}
-        data-testid="chat-container"
+        data-testid="chat"
         renderWriteableElements={{
           headerBottomElement: (
             <div data-testid="custom-header">Custom Header Content</div>
@@ -73,16 +80,16 @@ describe('ChatContainer', () => {
       />
     );
 
-    // renderChatContainer waits for the widget to be ready, so the element is guaranteed here.
+    // renderChat waits for the widget to be ready, so the element is guaranteed here.
     const customElement = await waitForChatElement(container);
     expect(customElement).toBeInTheDocument();
   });
 
-  it('should open chat when launcher is clicked', async () => {
-    // Exercise the full launcher interaction so we know happy-dom can open the floating widget
-    // and expose the same shadow-rooted surface users see in production.
-    const { container } = await renderChatContainer(
-      <ChatContainer
+  it('should show the open chat controls', async () => {
+    // Check happy-dom exposes the same shadow-rooted surface users see in production.
+    const { container } = await renderChat(
+      <Chat
+        {...chatProps}
         messaging={{
           customSendMessage(_request, _requestOptions, instance) {
             instance.messaging.addMessage({
@@ -101,8 +108,8 @@ describe('ChatContainer', () => {
     );
 
     const customElement = await waitForChatElement(container);
-    // `openChat` clicks the Carbon launcher (if present) and returns the widget's shadow root.
-    const shadowRoot = await openChat(customElement);
+    // `waitForOpenChat` waits for the main panel and returns the shadow root that holds it.
+    const shadowRoot = await waitForOpenChat(customElement);
 
     // Everything inside the widget uses PageObjectId-based data-testids,
     // but several of the targets (MAIN_PANEL, INPUT, INPUT_SEND) live behind
@@ -138,15 +145,14 @@ describe('ChatContainer', () => {
     expect(sendButton).toBeTruthy();
 
     expect(container.firstChild).toMatchSnapshot();
-
-    await closeChat(customElement);
   });
 
   it('should render slotted content', async () => {
     // Render custom header content via `renderWriteableElements` so we can assert that
     // slot wiring behaves the same under happy-dom as it does in browsers.
-    const { container } = await renderChatContainer(
-      <ChatContainer
+    const { container } = await renderChat(
+      <Chat
+        {...chatProps}
         messaging={{
           customSendMessage(_request, _requestOptions, _instance) {
             console.log('customSendMessage');
@@ -177,10 +183,11 @@ describe('ChatContainer', () => {
   });
 
   it('should render PageObjectId elements in shadow DOM', async () => {
-    // Minimal render that only needs the launcher so we can document how PageObjectId
-    // selectors map to real DOM elements inside the custom element's shadow tree.
-    const { container } = await renderChatContainer(
-      <ChatContainer
+    // Minimal render that documents how PageObjectId selectors map to real DOM
+    // elements inside the chat's shadow trees.
+    const { container } = await renderChat(
+      <Chat
+        {...chatProps}
         messaging={{
           customSendMessage(_request, _requestOptions, instance) {
             instance.messaging.addMessage({
@@ -200,23 +207,20 @@ describe('ChatContainer', () => {
 
     const customElement = await waitForChatElement(container);
 
-    // Lit hosts expose `updateComplete` as a Promise that resolves once
-    // the element has finished its current render. Awaiting it here avoids
-    // racing against the launcher's first paint inside happy-dom.
-    if (typeof (customElement as any).updateComplete !== 'undefined') {
-      await (customElement as any).updateComplete;
-    }
-
-    const shadowRoot = (customElement as HTMLElement).shadowRoot!;
-
-    // The LAUNCHER lives inside Carbon's `cds-button` shadow tree, which is
-    // itself nested inside `cds-aichat-shell`'s shadow root. Use
-    // `deepQuerySelector` to walk every boundary.
-    const launcher = deepQuerySelector(
-      shadowRoot,
-      `[data-testid="${PageObjectId.LAUNCHER}"]`
-    );
-    expect(launcher).toBeTruthy();
+    // `Chat` renders `<cds-aichat>`, whose shadow root holds
+    // `<cds-aichat-container>`; the chat lives in that element's own shadow
+    // root. The main panel sits deeper still, behind `cds-layer` and the
+    // chat's sub-components, so `deepQuerySelector` walks every boundary.
+    const shadowRoot = await waitForOpenChat(customElement);
+    expect(
+      shadowRoot.querySelector(`[data-testid="${PageObjectId.CHAT_WIDGET}"]`)
+    ).toBeTruthy();
+    expect(
+      deepQuerySelector(
+        shadowRoot,
+        `[data-testid="${PageObjectId.MAIN_PANEL}"]`
+      )
+    ).toBeTruthy();
 
     expect(container.firstChild).toMatchSnapshot();
   });
@@ -229,8 +233,9 @@ describe('ChatContainer', () => {
 
       const requests: string[] = [];
 
-      const { container } = await renderChatContainer(
-        <ChatContainer
+      const { container } = await renderChat(
+        <Chat
+          {...chatProps}
           messaging={{
             customSendMessage(request, _requestOptions, instance) {
               requests.push(request.input.text);
@@ -266,7 +271,7 @@ describe('ChatContainer', () => {
 
       const customElement = await waitForChatElement(container);
 
-      const shadowRoot = await openChat(customElement);
+      const shadowRoot = await waitForOpenChat(customElement);
       await waitFor(() => expect(requests).toEqual(['']), {
         timeout: WAIT_FOR_TIMEOUT,
       });
@@ -278,8 +283,8 @@ describe('ChatContainer', () => {
         timeout: WAIT_FOR_TIMEOUT,
       });
 
-      // The rendered output is portaled into the light DOM of the host element,
-      // not the shadow root — query from customElement, not shadowRoot.
+      // The rendered output is portaled into the light DOM of <cds-aichat>,
+      // not a shadow root — query from customElement, not shadowRoot.
       await waitFor(
         () => {
           const customResponse = customElement.querySelector(

@@ -18,6 +18,7 @@
  *   - `Chat` from `@carbon/ai-chat`
  *   - `PublicConfig.layout.showFrame`
  *   - `PublicConfig.openChatByDefault`
+ *   - `PublicConfig.header.hideMinimizeButton`
  *   - `PublicConfig.messaging.customSendMessage` (see `./customSendMessage.ts`)
  *
  * Start reading at: the `config` constant below, then `App()`.
@@ -44,6 +45,8 @@ const config: PublicConfig = {
   // Auto-open the conversation on mount so readers land in the chat view
   // rather than having to click a launcher first.
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
 };
 
 function App() {

@@ -3,7 +3,7 @@
   "version": "1.26.0",
   "private": true,
   "type": "module",
-  "description": "Float-layout Lit example using cds-aichat-container with a mock streaming backend.",
+  "description": "Float-layout Lit example: cds-aichat with the shipped float CSS and a host-owned cds-aichat-launcher, with a mock streaming backend.",
   "scripts": {
     "start": "vite",
     "build": "vite build"

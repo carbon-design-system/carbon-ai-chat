@@ -74,6 +74,8 @@ const config: PublicConfig = {
   },
   // Auto-opens chat on load so the workspace flow can be exercised without a launcher click.
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
 };
 
 function App() {

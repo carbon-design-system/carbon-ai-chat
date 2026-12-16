@@ -26,6 +26,8 @@ const config: PublicConfig = {
   },
   // Skip the launcher so the demo lands directly on the chat surface.
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
 };
 
 function App() {

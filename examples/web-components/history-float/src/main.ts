@@ -12,12 +12,13 @@
  *
  * Demonstrates: enabling the built-in history feature (`history.isOn`),
  * supplying `customLoadHistory`, and rendering a custom conversation
- * picker inside the `historyPanelElement` writeable-element slot. This
- * example is intentionally on the float / launcher layout (see also
- * `history-fullscreen`).
+ * picker inside the `historyPanelElement` writeable-element slot. The
+ * chat sits in a small floating window, open from the start, so the
+ * history panel shows in the narrow view.
  *
  * APIs exercised:
- *   - `<cds-aichat-container>`
+ *   - `<cds-aichat>`, styled with `chat-float-layout.css`
+ *   - `PublicConfig.openChatByDefault` and `header.hideMinimizeButton`
  *   - `PublicConfig.history.isOn`
  *   - `PublicConfig.messaging.customLoadHistory`
  *   - `historyPanelElement` slot
@@ -25,11 +26,12 @@
  * Start reading at: `_loadChat` and `renderWriteableElementSlots()`.
  */
 
-import '@carbon/ai-chat/es/web-components/cds-aichat-container/index.js';
+import '@carbon/ai-chat/css/chat-float-layout.css';
+import '@carbon/ai-chat/es/web-components/cds-aichat/index.js';
 import './history-writeable-element-example';
 
 import { type ChatInstance, type PublicConfig } from '@carbon/ai-chat';
-import { html, LitElement, css } from 'lit';
+import { html, LitElement } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 
 import { customSendMessage } from './customSendMessage';
@@ -46,11 +48,21 @@ const config: PublicConfig = {
     // Supplies past conversation turns when the user picks a chat from the writeable history panel. Replace with a real production implementation.
     customLoadHistory,
   },
+  // The window stays open: there's no launcher to bring it back, so open it
+  // on load and drop the minimize button.
+  openChatByDefault: true,
+  header: {
+    hideMinimizeButton: true,
+  },
 };
 
 @customElement('my-app')
 export class Demo extends LitElement {
-  static styles = css``;
+  // Render into light DOM so the page's float stylesheet reaches
+  // <cds-aichat>.
+  createRenderRoot() {
+    return this;
+  }
 
   @state()
   accessor instance!: ChatInstance;
@@ -99,10 +111,12 @@ export class Demo extends LitElement {
 
   render() {
     return html`
-      <cds-aichat-container
+      <!-- cds-aichat-float--open places and sizes the small floating window. -->
+      <cds-aichat
+        class="cds-aichat-float--open"
         .config=${config}
         .onBeforeRender=${this.onBeforeRender}
-        >${this.renderWriteableElementSlots()}</cds-aichat-container
+        >${this.renderWriteableElementSlots()}</cds-aichat
       >
     `;
   }

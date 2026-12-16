@@ -18,8 +18,8 @@
  * APIs exercised:
  *   - `Chat` with `layout.showFrame: false` + `openChatByDefault: true`
  *   - `PublicConfig.messaging.customSendMessage`
- *   - `ChatContainerProps.renderUserDefinedResponse`
- *   - `ChatContainerProps.onBeforeRender` (captures the `ChatInstance`)
+ *   - `ChatProps.renderUserDefinedResponse`
+ *   - `ChatProps.onBeforeRender` (captures the `ChatInstance`)
  *   - `ChatInstance.scrollToMessage`
  *   - `@carbon/react` `ActionableNotification`
  *
@@ -49,6 +49,8 @@ const config: PublicConfig = {
   },
   // Skip the launcher; readers land in the conversation on first paint.
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
 };
 
 interface Toast {

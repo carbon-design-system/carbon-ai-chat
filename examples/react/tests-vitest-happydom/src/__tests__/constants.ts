@@ -12,7 +12,7 @@
  *
  * Verifies (indirectly): the markdown/table/code-snippet path and the
  * conversational-search response shape, plus the timeout budgets used by
- * the helpers and `ChatContainer.test.tsx`. Adjust `WAIT_FOR_TIMEOUT` /
+ * the helpers and `Chat.test.tsx`. Adjust `WAIT_FOR_TIMEOUT` /
  * `TEST_TIMEOUT` here when tuning suite-wide patience.
  */
 

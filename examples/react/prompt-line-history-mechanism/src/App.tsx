@@ -60,6 +60,8 @@ function App() {
       },
       // Auto-open so the conversation shows from first paint.
       openChatByDefault: true,
+      // There's no launcher to reopen the chat, so hide the minimize button.
+      header: { hideMinimizeButton: true },
       input: {
         // Register the history keyboard extension. A non-empty `extensions`
         // array causes `resolvePromptLineMode` to switch the input to Tiptap

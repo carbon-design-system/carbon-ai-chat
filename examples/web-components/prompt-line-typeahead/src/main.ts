@@ -44,6 +44,8 @@ const config: PublicConfig = {
   // Auto-open the conversation so readers land directly in the input area the
   // example exists to showcase, not a launcher.
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
   input: {
     // Register an autocomplete provider whose dropdown filters the curated
     // CANNED_SUGGESTIONS list as the user types. There is no trigger
@@ -75,7 +77,8 @@ export class Demo extends LitElement {
         .messaging=${config.messaging}
         .input=${config.input}
         .layout=${config.layout}
-        .openChatByDefault=${config.openChatByDefault}></cds-aichat>
+        .openChatByDefault=${config.openChatByDefault}
+        .header=${config.header}></cds-aichat>
     `;
   }
 }

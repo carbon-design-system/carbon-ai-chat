@@ -3,7 +3,7 @@
   "version": "1.26.0",
   "private": true,
   "type": "module",
-  "description": "Example using cds-aichat with float layout classes and the standalone cds-aichat-launcher component to replicate the built-in float view from cds-aichat-container.",
+  "description": "Example using cds-aichat with float layout classes and the standalone cds-aichat-launcher component to build a floating chat with your own launcher.",
   "scripts": {
     "start": "vite",
     "build": "vite build"

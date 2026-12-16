@@ -167,6 +167,7 @@ const el = document.querySelector('cds-aichat') as
       messaging?: { customSendMessage: typeof customSendMessage };
       layout?: { showFrame?: boolean };
       openChatByDefault?: boolean;
+      header?: { hideMinimizeButton?: boolean };
       markdown?: WCMarkdown;
       onBeforeRender?: (instance: ChatInstance) => Promise<void> | void;
     })
@@ -176,6 +177,8 @@ if (el) {
   el.messaging = { customSendMessage };
   el.layout = { showFrame: false };
   el.openChatByDefault = true;
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  el.header = { hideMinimizeButton: true };
   el.markdown = MARKDOWN_CONFIG;
   // Capture the instance for the table renderer; the workspace content is
   // mounted lazily on the first click (see the toolbar `onClick` above),

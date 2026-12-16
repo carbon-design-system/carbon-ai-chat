@@ -51,6 +51,8 @@ const config: PublicConfig = {
     showFrame: false,
   },
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
   input: {
     // Register the history keyboard extension. A non-empty `extensions`
     // array causes `resolvePromptLineMode` to switch the input to Tiptap
@@ -80,6 +82,7 @@ export class Demo extends LitElement {
         .input=${config.input}
         .layout=${config.layout}
         .openChatByDefault=${config.openChatByDefault}
+        .header=${config.header}
         .onBeforeRender=${this.onBeforeRender}></cds-aichat>
     `;
   }

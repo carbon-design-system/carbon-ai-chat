@@ -65,6 +65,8 @@ const config: PublicConfig = {
   },
   // Open immediately so the workspace demo is visible without an extra click.
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
 };
 
 @customElement('my-app')
@@ -223,6 +225,7 @@ export class Demo extends LitElement {
         .messaging=${config.messaging}
         .layout=${config.layout}
         .openChatByDefault=${config.openChatByDefault}
+        .header=${config.header}
         .renderUserDefinedResponse=${this.renderUserDefinedCallback}
         class="chat-custom-element">
         <div slot="workspacePanelElement">${this.renderWorkspaceElement()}</div>

@@ -58,6 +58,8 @@ const config: PublicConfig = {
   },
   // Opens the chat immediately so the rehydrated cards land in front of the visitor without a launcher click.
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
 };
 
 interface TrackedElementData {
@@ -167,6 +169,7 @@ export class Demo extends LitElement {
         .messaging=${config.messaging}
         .layout=${config.layout}
         .openChatByDefault=${config.openChatByDefault}
+        .header=${config.header}
         .onBeforeRender=${this.onBeforeRender}
         .renderUserDefinedResponse=${this.renderUserDefinedCallback}
         class="chat-custom-element"></cds-aichat>

@@ -47,6 +47,8 @@ function App() {
       // auto-open the conversation so readers land on the input area the
       // example exists to showcase, not a launcher.
       openChatByDefault: true,
+      // There's no launcher to reopen the chat, so hide the minimize button.
+      header: { hideMinimizeButton: true },
       input: {
         // autocomplete is the typeahead variant that filters items
         // against the live query as the user types — there is no

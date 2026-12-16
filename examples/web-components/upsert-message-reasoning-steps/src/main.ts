@@ -42,6 +42,8 @@ const config: PublicConfig = {
   },
   // Open the chat immediately so the reasoning scenarios are visible on load.
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
 };
 
 @customElement('my-app')
@@ -67,7 +69,8 @@ export class Demo extends LitElement {
         .onBeforeRender=${this.onBeforeRender}
         .messaging=${config.messaging}
         .layout=${config.layout}
-        .openChatByDefault=${config.openChatByDefault}></cds-aichat>
+        .openChatByDefault=${config.openChatByDefault}
+        .header=${config.header}></cds-aichat>
     `;
   }
 }

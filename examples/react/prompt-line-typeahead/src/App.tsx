@@ -42,6 +42,8 @@ function App() {
       },
       // auto-open the conversation on mount so readers land directly in the input area the example showcases.
       openChatByDefault: true,
+      // There's no launcher to reopen the chat, so hide the minimize button.
+      header: { hideMinimizeButton: true },
       input: {
         // register an autocomplete provider — this is the surface the example exists to demonstrate.
         // The dropdown opens above the input and filters as the user types; there is no trigger character.

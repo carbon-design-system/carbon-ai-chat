@@ -34,7 +34,8 @@ test('waits for the app before callbacks and preserves live host DOM props', asy
   }
   const host = page.getByTestId('props-host');
   const click = page.getByTestId('host-click');
-  await expect(page.getByTestId(PageObjectId.LAUNCHER)).toBeVisible({
+  // The chat opens by default, so its input shows once it has rendered.
+  await expect(page.getByTestId(PageObjectId.INPUT)).toBeVisible({
     timeout: 10000,
   });
   await expect(callbacks).toHaveText('before,after');
@@ -82,7 +83,7 @@ test('waits for the app before callbacks and preserves live host DOM props', asy
     (node as HTMLElement).hidden = true;
   });
   await host.dispatchEvent('click');
-  await expect(click).toHaveText('initial:cds-aichat-container');
+  await expect(click).toHaveText('initial:cds-aichat');
   await expect(host).toHaveJSProperty('hidden', false);
 
   await page.getByRole('button', { name: 'Update host props' }).click();
@@ -101,11 +102,11 @@ test('waits for the app before callbacks and preserves live host DOM props', asy
   });
   await expect(host).toHaveJSProperty('hidden', true);
   await expect(host).toHaveCSS('display', 'none');
-  await expect(page.getByTestId(PageObjectId.LAUNCHER)).toBeHidden();
+  await expect(page.getByTestId(PageObjectId.INPUT)).toBeHidden();
   await expect(host).toHaveCSS('padding', '4px');
   expect(await host.evaluate((node) => node.style.color)).toBe('');
   await host.dispatchEvent('click');
-  await expect(click).toHaveText('updated:cds-aichat-container');
+  await expect(click).toHaveText('updated:cds-aichat');
 
   await page.getByRole('button', { name: 'Remove host props' }).click();
   expect(await attributes()).toEqual(
@@ -113,10 +114,10 @@ test('waits for the app before callbacks and preserves live host DOM props', asy
   );
   await expect(host).toHaveJSProperty('hidden', false);
   await expect(host).toHaveJSProperty('contentEditable', 'inherit');
-  await expect(page.getByTestId(PageObjectId.LAUNCHER)).toBeVisible();
+  await expect(page.getByTestId(PageObjectId.INPUT)).toBeVisible();
   expect(await host.evaluate((node) => node.style.padding)).toBe('');
   await host.dispatchEvent('click');
-  await expect(click).toHaveText('updated:cds-aichat-container');
+  await expect(click).toHaveText('updated:cds-aichat');
   expect(await originalHost.evaluate((node) => node.isConnected)).toBe(true);
   await expect(callbacks).toHaveText('before,after');
 });
@@ -158,7 +159,7 @@ test('Chat renders and sends a message on React 17', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
 
-  await page.goto('/?wrapper=custom');
+  await page.goto('/');
   await sendAndExpectEcho(page, 'hello from Chat');
   expect(errors).toEqual([]);
 });

@@ -1,24 +1,27 @@
 # History / Float
 
-Float-layout chat that exposes a custom history panel slot backed by `customLoadHistory`, letting users switch between saved conversations.
+Chat in a small floating window that stays open, with a custom history panel slot backed by `customLoadHistory`, letting users switch between saved conversations.
 
 ## What this example shows
 
-- Enabling the built-in history feature with `history.isOn: true` on `<cds-aichat-container>`.
+- Enabling the built-in history feature with `history.isOn: true` on `<cds-aichat>`.
+- Keeping the chat in a small floating window with the `cds-aichat-float--open` class, open on load with the minimize button hidden.
 - Supplying a `customLoadHistory` function alongside `customSendMessage` in `messaging`.
 - Rendering a custom history panel into the `historyPanelElement` slot via `<history-writeable-element-example>`.
 - Loading a named conversation by calling `instance.messaging.clearConversation()` followed by `instance.messaging.insertHistory()` when the slot dispatches `history-panel-load-chat`.
 
 ## When to use this pattern
 
-- You need a floating chat (the default container layout) with a curated list of prior conversations.
+- You need a small floating chat with a curated list of prior conversations.
 - You want to show how slots can host app-owned UI beside the chat.
 
 ## APIs and props demonstrated
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-container>` | custom element | Mounts the chat UI in float layout. |
+| `<cds-aichat>` | custom element | Mounts the chat UI in a small floating window. |
+| `chat-float-layout.css` | stylesheet | Places and sizes the floating window. |
+| `openChatByDefault` / `header.hideMinimizeButton` | properties | Keep the window open, with no way to close it. |
 | `config.history.isOn` | property | Enables the built-in history panel. |
 | `messaging.customSendMessage` | property | Mock backend for outbound messages. |
 | `messaging.customLoadHistory` | property | Returns stored `HistoryItem[]` for a named conversation. |

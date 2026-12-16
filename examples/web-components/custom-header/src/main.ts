@@ -50,6 +50,8 @@ const config: PublicConfig = {
   },
   // skip the launcher/closed state — open from first paint.
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
 };
 
 @customElement('my-app')
@@ -92,6 +94,7 @@ export class Demo extends LitElement {
         .messaging=${config.messaging}
         .layout=${config.layout}
         .openChatByDefault=${config.openChatByDefault}
+        .header=${config.header}
         .onBeforeRender=${this.onBeforeRender}
         class="chat-custom-element"></cds-aichat>
     `;

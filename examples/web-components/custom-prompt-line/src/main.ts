@@ -111,6 +111,7 @@ export class Demo extends LitElement {
         .messaging=${{ customSendMessage }}
         .layout=${{ showFrame: false }}
         .openChatByDefault=${true}
+        .header=${{ hideMinimizeButton: true }}
         .onAfterRender=${this.setup}>
         ${
           this.custom

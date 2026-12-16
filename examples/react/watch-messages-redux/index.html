@@ -21,6 +21,13 @@
         box-sizing: border-box;
         max-width: 40rem;
         padding: 1rem;
+        /* Leave room for the docked chat, which is 360px wide by default. */
+        margin-inline-end: var(--cds-aichat-sidebar-width, 360px);
+      }
+      /* Make the chat fill the docked sidebar panel. */
+      .cds-aichat-sidebar .watch-messages-chat {
+        block-size: 100%;
+        inline-size: 100%;
       }
       .watch-messages-host button {
         min-height: 3rem;

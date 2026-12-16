@@ -4,6 +4,7 @@ Shows how to select public messages and conversation status into Redux Toolkit w
 
 ## What this example shows
 
+- Docking the chat beside the host panel with the shipped sidebar classes, open on load with the minimize button hidden.
 - Opening the chat with a welcome and a Start response button; ordinary input repeats the welcome.
 - Completing the active response with Finish response, including after restarting an unfinished turn.
 - Seeding a narrow Redux slice from `instance.state.get()` in `onBeforeRender`.
@@ -22,7 +23,8 @@ Shows how to select public messages and conversation status into Redux Toolkit w
 
 | Symbol | Package / kind | Role in example |
 | --- | --- | --- |
-| `ChatContainer` | `@carbon/ai-chat` component | Mounts the chat UI as a float launcher. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat UI in the docked sidebar. |
+| `chat-sidebar-layout.css` | `@carbon/ai-chat` stylesheet | Docks the chat to the side of the page. |
 | `instance.state.get()` | `ChatInstance` method | Seeds messages and status. |
 | `instance.state.select()` | `ChatInstance` method | Dispatches messages and status separately. |
 | `PublicChatState.messages` | `@carbon/ai-chat` state field | Supplies the public transcript. |

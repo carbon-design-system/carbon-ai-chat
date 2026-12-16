@@ -43,6 +43,8 @@ const config: PublicConfig = {
   },
   // Open the chat immediately on load so the example surface is interactive without a launcher click.
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
 };
 
 function App() {

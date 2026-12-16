@@ -43,6 +43,7 @@ Fullscreen chat driven by `<cds-aichat>`, letting the host element control size 
 | `layout.showFrame` | property | Disables the built-in frame. |
 | `layout.customProperties` | property | Overrides internal CSS variables (e.g., `messages-max-width`). |
 | `openChatByDefault` | property | Opens the main window on mount. |
+| `header.hideMinimizeButton` | property | Removes the minimize button. |
 
 </details>
 
@@ -97,7 +98,7 @@ Docked-sidebar chat driven by `<cds-aichat>` narrowed to a 320px side panel — 
 
 ### [Basic / Float](./basic-float/README.md)
 
-Minimal Lit example of the float / launcher layout: mounts `<cds-aichat-container>` with a mock streaming `customSendMessage` backend. This is the canonical reference for the float chat shape.
+Minimal Lit example of the float / launcher layout: `<cds-aichat>` in a floating window placed by the shipped float CSS, opened from your own `<cds-aichat-launcher>`, with a mock streaming `customSendMessage` backend. This is the canonical reference for the float chat shape.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-web-components-basic-float`
 
@@ -106,7 +107,12 @@ Minimal Lit example of the float / launcher layout: mounts `<cds-aichat-containe
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-container>` | custom element | Mounts the chat UI. |
+| `<cds-aichat>` | custom element | Mounts the chat UI in the floating window. |
+| `<cds-aichat-launcher>` | custom element | Opens the chat from the corner of the page. |
+| `chat-float-layout.css` / `chat-launcher-layout.css` | stylesheets | Place the floating window and the launcher. |
+| `onViewChange` | property | Switches the float classes as the chat opens and closes. |
+| `instance.changeView` | method | Opens the chat from the launcher. |
+| `launcher.isOn` | property | Turns off the chat's own launcher. |
 | `messaging.customSendMessage` | property | Mock backend that streams a response. |
 | `instance.messaging.addMessage` | method | Emits non-streaming responses (the welcome message). |
 | `instance.messaging.addMessageChunk` | method | Streams partial / complete / final chunks back to the UI. |
@@ -317,7 +323,7 @@ A restored conversation whose user message carries an uploaded file. The chat re
 
 ### [History / Float](./history-float/README.md)
 
-Float-layout chat that exposes a custom history panel slot backed by `customLoadHistory`, letting users switch between saved conversations.
+Chat in a small floating window that stays open, with a custom history panel slot backed by `customLoadHistory`, letting users switch between saved conversations.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-web-components-history-float`
 
@@ -326,7 +332,9 @@ Float-layout chat that exposes a custom history panel slot backed by `customLoad
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-container>` | custom element | Mounts the chat UI in float layout. |
+| `<cds-aichat>` | custom element | Mounts the chat UI in a small floating window. |
+| `chat-float-layout.css` | stylesheet | Places and sizes the floating window. |
+| `openChatByDefault` / `header.hideMinimizeButton` | properties | Keep the window open, with no way to close it. |
 | `config.history.isOn` | property | Enables the built-in history panel. |
 | `messaging.customSendMessage` | property | Mock backend for outbound messages. |
 | `messaging.customLoadHistory` | property | Returns stored `HistoryItem[]` for a named conversation. |
@@ -842,7 +850,7 @@ Mocks a controlled reasoning-step flow delivered through `upsertMessage`: the pa
 
 ### [Upsert message / Reasoning with streaming generic items (web components)](./upsert-message-reasoning-with-streaming-generic-items/README.md)
 
-Each reasoning step's `content` is a `GenericItem[]` — a `TextItem` whose `text` field is streamed token by token, followed by a `user_defined` summary card appended when the step finishes — all delivered through `upsertMessage`. The host app slots the summary card into the `cds-aichat-container` via the `USER_DEFINED_RESPONSE` bus event.
+Each reasoning step's `content` is a `GenericItem[]` — a `TextItem` whose `text` field is streamed token by token, followed by a `user_defined` summary card appended when the step finishes — all delivered through `upsertMessage`. The host app slots the summary card into `cds-aichat` via the `USER_DEFINED_RESPONSE` bus event.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-web-components-upsert-message-reasoning-with-streaming-generic-items`
 
@@ -851,7 +859,7 @@ Each reasoning step's `content` is a `GenericItem[]` — a `TextItem` whose `tex
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `cds-aichat-container` | `@carbon/ai-chat` element | Mounts the chat UI. |
+| `cds-aichat` | `@carbon/ai-chat` element | Mounts the chat UI. |
 | `PublicConfig` | `@carbon/ai-chat` type | Config shape. |
 | `BusEventType.USER_DEFINED_RESPONSE` / `BusEventUserDefinedResponse` | `@carbon/ai-chat` | Event the chat fires when a `user_defined` item needs a slot. |
 | `ReasoningStep` with `content: GenericItem[]` | `@carbon/ai-chat` type | Per-step array of inline response items. |
@@ -927,7 +935,8 @@ Subscribes to the chat's `STATE_CHANGE` bus event to mirror homescreen visibilit
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-container>` | custom element | Mounts the chat UI as a float launcher. |
+| `<cds-aichat>` | custom element | Mounts the chat UI in the docked sidebar. |
+| `chat-sidebar-layout.css` | stylesheet | Docks the chat to the side of the page. |
 | `messaging.customSendMessage` | property | Mock backend. |
 | `homescreen.isOn` | property | Enables the homescreen. |
 | `homescreen.greeting` | property | Greeting text on the homescreen. |

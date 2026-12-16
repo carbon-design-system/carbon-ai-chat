@@ -71,6 +71,8 @@ const config: PublicConfig = {
   // Auto-open the conversation on mount so the sidebar is visible from first
   // paint; the header button can still toggle it closed afterwards.
   openChatByDefault: true,
+  // The header button reopens the chat, so turn off the chat's own launcher.
+  launcher: { isOn: false },
 };
 
 @customElement('my-app')
@@ -194,6 +196,7 @@ export class Demo extends LitElement {
           .messaging=${config.messaging}
           .layout=${config.layout}
           .openChatByDefault=${config.openChatByDefault}
+          .launcher=${config.launcher}
           class="chat-custom-element"></cds-aichat>
       </div>
     `;

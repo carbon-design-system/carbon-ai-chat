@@ -10,14 +10,14 @@
 /**
  * Example: Carbon AI Chat — Next.js App Router
  *
- * Demonstrates: embedding `ChatContainer` inside a Next.js 16 App Router
+ * Demonstrates: embedding `Chat` inside a Next.js 16 App Router
  * page using `next/dynamic` with `ssr: false` to defer the chat module to
  * the client. The "one thing" demonstrated by this example is the Next.js
  * integration, not a chat feature.
  *
  * APIs exercised:
- *   - `ChatContainer` (the chat surface — kept minimal so the framework
- *     glue is the focus)
+ *   - `Chat` (the chat surface, fullscreen and kept minimal so the
+ *     framework glue is the focus)
  *   - `"use client"` directive
  *   - `next/dynamic` with `ssr: false` (see `app/page.tsx`)
  *
@@ -25,10 +25,10 @@
  * for the client component.
  */
 
-// ChatContainer interacts with browser APIs (window, custom elements), so force this module to run on the client.
+// Chat interacts with browser APIs (window, custom elements), so force this module to run on the client.
 'use client';
 
-import { ChatContainer, PublicConfig } from '@carbon/ai-chat';
+import { Chat, PublicConfig } from '@carbon/ai-chat';
 import React from 'react';
 
 import { customSendMessage } from './customSendMessage';
@@ -39,10 +39,16 @@ const config: PublicConfig = {
     // route every outbound message through the local mock so the example runs without a real backend; replace with your own `customSendMessage` in production.
     customSendMessage,
   },
+  // A fullscreen chat, open from the start. With no launcher to reopen it,
+  // the minimize button goes.
+  layout: { showFrame: false },
+  openChatByDefault: true,
+  header: { hideMinimizeButton: true },
 };
 
 export function ChatExample() {
-  return <ChatContainer {...config} />;
+  // `globals.css` sizes `.chat-fullscreen` to fill the page.
+  return <Chat className="chat-fullscreen" {...config} />;
 }
 
 export default ChatExample;

@@ -41,7 +41,7 @@ import {
   StartersConfig,
 } from '@carbon/ai-chat';
 import CDSAIChatAutocomplete from '@carbon/ai-chat-components/es/react/autocomplete.js';
-import { Chat, ChatOff } from '@carbon/icons-react';
+import { Chat as ChatIcon, ChatOff } from '@carbon/icons-react';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -118,6 +118,8 @@ function App() {
       },
       // Auto-open on mount so readers land directly in the chat view.
       openChatByDefault: true,
+      // There's no launcher to reopen the chat, so hide the minimize button.
+      header: { hideMinimizeButton: true },
       input: {
         // Expanded layout: the editor occupies its own full-width row, with
         // the action buttons and send control on a second row beneath it.
@@ -138,7 +140,7 @@ function App() {
             text: startersEnabled
               ? 'Hide conversation starters'
               : 'Show conversation starters',
-            icon: startersEnabled ? ChatOff : Chat,
+            icon: startersEnabled ? ChatOff : ChatIcon,
             onClick: () => setStartersEnabled((prev) => !prev),
             disabled: inputHasText,
           },

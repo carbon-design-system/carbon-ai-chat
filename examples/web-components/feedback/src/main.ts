@@ -49,6 +49,8 @@ const config: PublicConfig = {
   },
   // Skip the launcher so the feedback affordance is reachable in a single click.
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
 };
 
 function feedbackHandler(event: BusEvent) {
@@ -84,6 +86,7 @@ export class Demo extends LitElement {
         .messaging=${config.messaging}
         .layout=${config.layout}
         .openChatByDefault=${config.openChatByDefault}
+        .header=${config.header}
         .onBeforeRender=${this.onBeforeRender}
         class="chat-custom-element"></cds-aichat>
     `;

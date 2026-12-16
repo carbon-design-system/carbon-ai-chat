@@ -38,6 +38,8 @@ const config: PublicConfig = {
   messaging: { customSendMessage },
   layout: { showFrame: false },
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
 };
 
 function Composer({ instance }: { instance: ChatInstance | null }) {

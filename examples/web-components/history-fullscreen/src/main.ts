@@ -57,6 +57,8 @@ const config: PublicConfig = {
   },
   // The fullscreen shell has no launcher, so the chat must mount opened.
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
 };
 
 @customElement('my-app')

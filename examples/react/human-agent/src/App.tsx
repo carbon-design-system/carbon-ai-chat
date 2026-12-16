@@ -59,6 +59,8 @@ function Chat() {
       },
       // Auto-open on load so the human-agent flow is immediately visible.
       openChatByDefault: true,
+      // There's no launcher to reopen the chat, so hide the minimize button.
+      header: { hideMinimizeButton: true },
     }),
     [serviceDeskFactory]
   );

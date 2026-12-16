@@ -56,6 +56,8 @@ const config: PublicConfig = {
   },
   // Auto-open so the sidebar shows the conversation from first paint.
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
   input: {
     // Register the host-defined `tileChip` node.
     tiptap: { extensions: [tileChipNode] },
@@ -207,6 +209,7 @@ export class Demo extends LitElement {
             .input=${config.input}
             .layout=${config.layout}
             .openChatByDefault=${config.openChatByDefault}
+            .header=${config.header}
             .renderUserDefinedInputNode=${renderTileChip}></cds-aichat>
         </aside>
       </div>

@@ -55,6 +55,8 @@ const config: PublicConfig = {
   // Open on mount so the restored conversation is visible without clicking a
   // launcher first.
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
 };
 
 function App() {

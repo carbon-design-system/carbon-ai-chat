@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.26.0",
   "type": "module",
-  "description": "Float-layout React example using ChatContainer with a mock streaming backend.",
+  "description": "Float-layout React example: Chat with the shipped float CSS and a host-owned launcher, with a mock streaming backend.",
   "scripts": {
     "start": "vite",
     "build": "vite build"
@@ -13,6 +13,7 @@
   "browserslist": "> 0.5%, last 2 versions, not dead",
   "dependencies": {
     "@carbon/ai-chat": "^1.26.0",
+    "@carbon/ai-chat-components": "^1.16.0",
     "@carbon/react": "^2.0.0-alpha.18",
     "@carbon/web-components": "^3.0.0-alpha.19",
     "lit": "^3.1.0",

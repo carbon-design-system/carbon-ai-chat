@@ -4,9 +4,10 @@ Fullscreen `Chat` integration that hosts the chat inside your own element with t
 
 ## What this example shows
 
-- Mounting `Chat` instead of `ChatContainer` to control the host element's layout.
+- Mounting `Chat` in a host element whose layout you control.
 - Disabling the chat frame via `layout.showFrame: false` so the host CSS drives the size.
 - Opening the chat automatically with `openChatByDefault`.
+- Hiding the minimize button with `header.hideMinimizeButton`, since nothing could reopen a closed fullscreen chat.
 - Wiring a mock backend through `customSendMessage`.
 
 ## When to use this pattern
@@ -24,6 +25,7 @@ Fullscreen `Chat` integration that hosts the chat inside your own element with t
 | `messaging.customSendMessage` | config prop | Mock backend. |
 | `layout.showFrame` | config prop | Disables the built-in frame. |
 | `openChatByDefault` | config prop | Opens the chat on mount. |
+| `header.hideMinimizeButton` | config prop | Removes the minimize button. |
 | `className` | component prop | Host class applied to the custom element. |
 
 ## Run it

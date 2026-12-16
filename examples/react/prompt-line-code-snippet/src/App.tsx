@@ -45,6 +45,8 @@ function App() {
       },
       // Auto-open so the conversation shows from first paint.
       openChatByDefault: true,
+      // There's no launcher to reopen the chat, so hide the minimize button.
+      header: { hideMinimizeButton: true },
       input: {
         // Register the host-defined `codeSnippetBlock` node. The reference is
         // stable (module singleton) so the editor is not recreated on every

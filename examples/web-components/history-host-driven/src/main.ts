@@ -49,6 +49,8 @@ const config: PublicConfig = {
   // Open immediately so the rehydrated conversation is visible without an
   // extra click when the page loads.
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
 };
 
 @customElement('my-app')
@@ -106,7 +108,8 @@ export class Demo extends LitElement {
         .onBeforeRender=${this.onBeforeRender}
         .messaging=${config.messaging}
         .layout=${config.layout}
-        .openChatByDefault=${config.openChatByDefault}></cds-aichat>
+        .openChatByDefault=${config.openChatByDefault}
+        .header=${config.header}></cds-aichat>
     `;
   }
 }

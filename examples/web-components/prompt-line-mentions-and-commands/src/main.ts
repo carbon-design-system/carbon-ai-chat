@@ -65,6 +65,8 @@ export class Demo extends LitElement {
       },
       // Auto-open the conversation so readers land on the input the example exists to showcase, not a launcher.
       openChatByDefault: true,
+      // There's no launcher to reopen the chat, so hide the minimize button.
+      header: { hideMinimizeButton: true },
       input: {
         // `@`-mention slot — fires anywhere in the message body. Async source
         // so a real implementation can swap to a network call without changing
@@ -173,7 +175,8 @@ export class Demo extends LitElement {
         .messaging=${cfg.messaging}
         .input=${cfg.input}
         .layout=${cfg.layout}
-        .openChatByDefault=${cfg.openChatByDefault}></cds-aichat>
+        .openChatByDefault=${cfg.openChatByDefault}
+        .header=${cfg.header}></cds-aichat>
     `;
   }
 }
