@@ -29,10 +29,6 @@ items:
     kind: symbol
     change: removed
     detection: compile
-  - key: ChatInstanceMessaging.insertHistory
-    kind: symbol
-    change: behavior
-    detection: silent
 ---
 
 ### Who is affected
@@ -42,7 +38,6 @@ Hosts that load history, through `customLoadHistory` or `insertHistory`, and tha
 - Listen for `history:begin` or `history:end`.
 - Edit restored messages in `history:begin`, or read `updateMessageIDs`.
 - Read the conversation in `history:end` and expect the restored messages to be missing.
-- Change a message object after passing it to `insertHistory`, or count on the chat freezing it.
 
 A TypeScript host that names `BusEventType.HISTORY_BEGIN`, `BusEventHistoryBegin`, or their `end` partners gets a build error. A host that listens for the string `history:begin` or `history:end` gets no error; its handler stops running.
 
@@ -58,7 +53,7 @@ A TypeScript host that names `BusEventType.HISTORY_BEGIN`, `BusEventHistoryBegin
 
 **`updateMessageIDs` is gone.** The chat never read it.
 
-**`insertHistory` keeps copies.** The chat still writes its defaults onto each message you pass, such as a missing `id`. But it stores copies, and no longer freezes your objects.
+[Message objects](../../../Migration-2.0.0-messages.md) covers how the chat stores the messages you pass in.
 
 ### What to do
 
