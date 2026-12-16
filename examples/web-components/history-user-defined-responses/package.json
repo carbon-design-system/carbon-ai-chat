@@ -6,7 +6,8 @@
   "description": "Web components example demonstrating renderUserDefinedResponse and activeResponseId tracking across multiple user_defined cards rehydrated from customLoadHistory.",
   "scripts": {
     "start": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "typecheck": "tsc --noEmit"
   },
   "author": "IBM Corp",
   "license": "Apache-2.0",

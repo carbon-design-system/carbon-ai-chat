@@ -6,7 +6,8 @@
   "description": "An example using @carbon/ai-chat web component chat history feature with fullscreen layout",
   "scripts": {
     "start": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "typecheck": "tsc --noEmit"
   },
   "author": "IBM Corp",
   "license": "Apache-2.0",

@@ -6,7 +6,8 @@
   "description": "Overrides the markdown table renderer with a card-wrapped preview and an 'Open in workspace' icon button that displays the full table in a workspace panel.",
   "scripts": {
     "start": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "typecheck": "tsc --noEmit"
   },
   "author": "IBM Corp",
   "license": "Apache-2.0",

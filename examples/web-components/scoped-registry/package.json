@@ -6,7 +6,8 @@
   "description": "Render the same leaf component through global and scoped custom element registries.",
   "scripts": {
     "start": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "typecheck": "tsc --noEmit"
   },
   "author": "IBM Corp",
   "license": "Apache-2.0",

@@ -6,7 +6,8 @@
   "description": "Example using React.lazy to code-split ChatCustomElement as a floating widget, with the standalone Launcher component and float layout classes from @carbon/ai-chat.",
   "scripts": {
     "start": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "typecheck": "tsc --noEmit"
   },
   "author": "IBM Corp",
   "license": "Apache-2.0",

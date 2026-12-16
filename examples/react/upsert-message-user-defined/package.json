@@ -6,7 +6,8 @@
   "description": "Demonstrates ChatInstance.messaging.upsertMessage by progressively updating a cancellable user_defined steps card, then marking it COMPLETE.",
   "scripts": {
     "start": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "typecheck": "tsc --noEmit"
   },
   "author": "IBM Corp",
   "license": "Apache-2.0",

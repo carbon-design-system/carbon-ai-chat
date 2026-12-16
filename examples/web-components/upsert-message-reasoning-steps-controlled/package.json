@@ -6,7 +6,8 @@
   "description": "Controlled reasoning-step open state with a custom loading counter, delivered via upsertMessage using @carbon/ai-chat as a web component.",
   "scripts": {
     "start": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "typecheck": "tsc --noEmit"
   },
   "author": "IBM Corp",
   "license": "Apache-2.0",

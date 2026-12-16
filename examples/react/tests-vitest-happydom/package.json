@@ -8,6 +8,7 @@
     "start": "cross-env PORT=3016 vite",
     "dev": "cross-env PORT=3016 vite",
     "build": "vite build",
+    "typecheck": "tsc --noEmit",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest"

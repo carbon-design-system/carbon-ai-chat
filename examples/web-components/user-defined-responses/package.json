@@ -6,7 +6,8 @@
   "description": "Web components example demonstrating renderUserDefinedResponse with activeResponseId tracking via STATE_CHANGE.",
   "scripts": {
     "start": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "typecheck": "tsc --noEmit"
   },
   "author": "IBM Corp",
   "license": "Apache-2.0",

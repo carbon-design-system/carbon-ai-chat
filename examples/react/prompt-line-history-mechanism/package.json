@@ -6,7 +6,8 @@
   "description": "An example demonstrating ArrowUp/ArrowDown shell-style history navigation in the chat prompt line using a Tiptap keyboard extension.",
   "scripts": {
     "start": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "typecheck": "tsc --noEmit"
   },
   "author": "IBM Corp",
   "license": "Apache-2.0",

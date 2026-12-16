@@ -16,6 +16,7 @@ Load this when you need to build, watch, lint, format, test, or run an example/S
 | Build only the ai-chat stack (components + ai-chat + demo) | `npm run aiChat:build` |
 | Build the ai-chat stack + generate TypeDoc | `npm run aiChat:build:docs` |
 | Build example applications | `npm run examples:build` |
+| Type-check every example (`tsc --noEmit` in each; runs in CI) | `npm run examples:typecheck` |
 | Lint (eslint on `packages/`, `scripts/`, `tools/`) | `npm run lint` |
 | Stylelint | `npm run lint:styles` |
 | License header check | `npm run lint:license` |

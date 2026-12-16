@@ -6,7 +6,8 @@
   "description": "An example showing how to select public messages and conversation status into Redux Toolkit.",
   "scripts": {
     "start": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "typecheck": "tsc --noEmit"
   },
   "author": "IBM Corp",
   "license": "Apache-2.0",
