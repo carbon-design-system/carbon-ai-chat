@@ -32,6 +32,7 @@ function renderResponseWithFeedback() {
   const serviceManager = {
     fire,
     store: { dispatch: jest.fn() },
+    messageCoordinator: { mergeMessageHistory: jest.fn() },
   } as any;
   const originalMessage = {
     id: 'response-id',
