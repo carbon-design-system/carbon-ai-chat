@@ -890,13 +890,17 @@ class MessageService {
       return;
     }
 
-    if (this.queue.current) {
+    const stoppedRequest = this.queue.current;
+    if (stoppedRequest) {
       await this.cancelMessageRequestByID(
-        this.queue.current.message.id,
+        stoppedRequest.message.id,
         false,
         reason
       );
-      this.clearCurrentQueueItem();
+      // Canceling usually starts the next waiting request, which then holds the slot.
+      if (this.queue.current === stoppedRequest) {
+        this.clearCurrentQueueItem();
+      }
     }
   }
 
