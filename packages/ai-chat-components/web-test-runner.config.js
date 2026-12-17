@@ -35,8 +35,10 @@ export default {
   // fail with "Browser tests did not finish within 120000ms". Raise the ceiling —
   // healthy files still finish in seconds.
   testsFinishTimeout: 300000,
-  // Release checks share a runner; parallel page loads can starve Firefox.
-  concurrency: process.env.CI ? 1 : 3,
+  // CI runs Chromium only on a 4-vCPU runner. Two pages at a time halves the wall-clock of
+  // one (99s -> 52s measured); four gains little more. Local runs include Firefox, which
+  // parallel page loads can starve, so they keep their own value.
+  concurrency: process.env.CI ? 2 : 3,
   concurrentBrowsers: process.env.CI ? 1 : 2,
   // Cold Firefox/WebKit starts can exceed the 30s default under load.
   browserStartTimeout: 60000,

@@ -52,3 +52,44 @@ test('forwards rowType, fullWidth, and hideAvatar to the element', async () => {
   expect(element.hasAttribute('full-width')).toBe(true);
   expect(element.hasAttribute('hide-avatar')).toBe(true);
 });
+
+test('forwards focusHandleLabel and the move-focus and announce callbacks', async () => {
+  const onMessageItemShellMoveFocus = jest.fn();
+  const onMessageItemShellAnnounce = jest.fn();
+  await act(async () =>
+    root.render(
+      React.createElement(
+        MessageItemShell,
+        {
+          focusHandleLabel: 'Assistant said',
+          onMessageItemShellMoveFocus,
+          onMessageItemShellAnnounce,
+        },
+        'Hello'
+      )
+    )
+  );
+  const element = container.querySelector(
+    'cds-aichat-message-item-shell'
+  ) as CDSAIChatMessageItemShell;
+  await element.updateComplete;
+  expect(element.focusHandleLabel).toBe('Assistant said');
+
+  const handle =
+    element.shadowRoot!.querySelector<HTMLElement>('[role="button"]')!;
+  const press = (key: string) =>
+    handle.dispatchEvent(
+      new KeyboardEvent('keydown', { key, bubbles: true, composed: true })
+    );
+  press('ArrowDown');
+  press(' ');
+
+  expect(onMessageItemShellMoveFocus).toHaveBeenCalledTimes(1);
+  expect(onMessageItemShellMoveFocus.mock.calls[0][0].detail).toEqual({
+    direction: 'next',
+  });
+  expect(onMessageItemShellAnnounce).toHaveBeenCalledTimes(1);
+  expect(onMessageItemShellAnnounce.mock.calls[0][0].detail).toEqual({
+    message: 'Assistant said',
+  });
+});

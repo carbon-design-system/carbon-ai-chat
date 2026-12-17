@@ -10,4 +10,9 @@
 import './src/message-item-shell.js';
 
 export { default as CDSAIChatMessageItemShell } from './src/message-item-shell.js';
-export type { MessageItemShellRowType } from './src/message-item-shell.js';
+export type {
+  MessageItemShellAnnounceDetail,
+  MessageItemShellMoveFocusDetail,
+  MessageItemShellMoveFocusDirection,
+  MessageItemShellRowType,
+} from './src/message-item-shell.js';

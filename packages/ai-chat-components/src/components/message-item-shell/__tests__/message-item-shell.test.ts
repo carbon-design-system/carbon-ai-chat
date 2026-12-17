@@ -7,11 +7,15 @@
  *  @license
  */
 
-import { fixture, html, expect } from '@open-wc/testing';
+import { fixture, html, expect, oneEvent, aTimeout } from '@open-wc/testing';
 import prefix from '../../../globals/settings.js';
 import '../index.js';
 import '../../message-byline/index.js';
 import type CDSAIChatMessageItemShell from '../src/message-item-shell.js';
+import type {
+  MessageItemShellAnnounceDetail,
+  MessageItemShellMoveFocusDetail,
+} from '../src/message-item-shell.js';
 
 const blockClass = `${prefix}-message-item-shell`;
 const rowTypes = ['request', 'response'] as const;
@@ -81,7 +85,12 @@ describe('cds-aichat-message-item-shell', () => {
       });
 
       it('reflects hide-avatar without hiding the byline wrapper', async () => {
-        const el = await renderShell(rowType);
+        const el = await fixture<CDSAIChatMessageItemShell>(html`
+          <cds-aichat-message-item-shell row-type=${rowType}>
+            <cds-aichat-message-byline slot="byline" label="Assistant">
+            </cds-aichat-message-byline>
+          </cds-aichat-message-item-shell>
+        `);
         const wrapper = el.shadowRoot!.querySelector<HTMLElement>(
           `.${blockClass}__byline`
         )!;
@@ -206,6 +215,197 @@ describe('cds-aichat-message-item-shell', () => {
     });
   });
 
+  describe('empty slots', () => {
+    /** Lets `slotchange` fire and the resulting render settle. */
+    const settle = async (el: CDSAIChatMessageItemShell) => {
+      await new Promise((resolve) => setTimeout(resolve));
+      await el.updateComplete;
+    };
+
+    const height = (el: Element) => el.getBoundingClientRect().height;
+
+    /** Renders a shell whose footer and attachment slots forward a host slot. */
+    async function renderForwarded(rowType: (typeof rowTypes)[number]) {
+      const container = await fixture<HTMLElement>(
+        html`<div style="inline-size: 400px"></div>`
+      );
+      const host = document.createElement('div');
+      host.attachShadow({ mode: 'open' }).innerHTML = `
+        <cds-aichat-message-item-shell row-type="${rowType}">
+          <div style="block-size: 20px"></div>
+          <slot slot="attachment" name="attachment"></slot>
+          <slot slot="footer" name="footer"></slot>
+        </cds-aichat-message-item-shell>
+      `;
+      container.append(host);
+      const shell = host.shadowRoot!.querySelector(
+        'cds-aichat-message-item-shell'
+      ) as CDSAIChatMessageItemShell;
+      await settle(shell);
+      return { host, shell };
+    }
+
+    rowTypes.forEach((rowType) => {
+      describe(`row-type="${rowType}"`, () => {
+        it('adds no height for unfilled attachment and footer slots', async () => {
+          const contentOnly = await fixture<CDSAIChatMessageItemShell>(html`
+            <cds-aichat-message-item-shell row-type=${rowType}>
+              <div style="block-size: 20px"></div>
+            </cds-aichat-message-item-shell>
+          `);
+          await settle(contentOnly);
+
+          expect(height(contentOnly)).to.equal(20);
+        });
+
+        it('adds no height for forwarded slots with nothing assigned', async () => {
+          const { shell } = await renderForwarded(rowType);
+
+          expect(height(shell)).to.equal(20);
+        });
+
+        it('adds height once the forwarded slots are filled', async () => {
+          const { host, shell } = await renderForwarded(rowType);
+          host.insertAdjacentHTML(
+            'beforeend',
+            `<div slot="attachment" style="block-size: 10px"></div>
+             <div slot="footer" style="block-size: 10px"></div>`
+          );
+          await settle(shell);
+
+          expect(height(shell)).to.be.greaterThan(40);
+        });
+
+        it('adds height for an element in each slot', async () => {
+          const el = await fixture<CDSAIChatMessageItemShell>(html`
+            <cds-aichat-message-item-shell row-type=${rowType}>
+              <div style="block-size: 20px"></div>
+              <div slot="attachment" style="block-size: 10px"></div>
+              <div slot="footer" style="block-size: 10px"></div>
+            </cds-aichat-message-item-shell>
+          `);
+          await settle(el);
+
+          expect(height(el)).to.be.greaterThan(40);
+        });
+      });
+    });
+
+    describe('byline wrapper', () => {
+      const wrapperOf = (el: CDSAIChatMessageItemShell) =>
+        el.shadowRoot!.querySelector<HTMLElement>(`.${blockClass}__byline`)!;
+
+      (
+        [
+          ['request', false],
+          ['response', false],
+          ['response', true],
+        ] as const
+      ).forEach(([rowType, hideAvatar]) => {
+        const name = `${rowType}${hideAvatar ? ' hide-avatar' : ''}`;
+
+        it(`is display: none with no byline in a ${name} row`, async () => {
+          const el = await fixture<CDSAIChatMessageItemShell>(html`
+            <cds-aichat-message-item-shell
+              row-type=${rowType}
+              ?hide-avatar=${hideAvatar}>
+            </cds-aichat-message-item-shell>
+          `);
+          await settle(el);
+
+          expect(getComputedStyle(wrapperOf(el)).display).to.equal('none');
+        });
+
+        it(`is visible with a byline in a ${name} row`, async () => {
+          const el = await fixture<CDSAIChatMessageItemShell>(html`
+            <cds-aichat-message-item-shell
+              row-type=${rowType}
+              ?hide-avatar=${hideAvatar}>
+              <cds-aichat-message-byline slot="byline" label="Assistant">
+              </cds-aichat-message-byline>
+            </cds-aichat-message-item-shell>
+          `);
+          await settle(el);
+
+          expect(getComputedStyle(wrapperOf(el)).display).to.not.equal('none');
+        });
+      });
+
+      it('still hides an avatar when the byline is slotted after first render', async () => {
+        const el = await fixture<CDSAIChatMessageItemShell>(html`
+          <cds-aichat-message-item-shell row-type="response" hide-avatar>
+          </cds-aichat-message-item-shell>
+        `);
+        await settle(el);
+        el.insertAdjacentHTML(
+          'beforeend',
+          `<cds-aichat-message-byline slot="byline" label="Assistant">
+             <span slot="avatar" id="late-avatar"></span>
+           </cds-aichat-message-byline>`
+        );
+        await settle(el);
+
+        expect(el.querySelector<HTMLElement>('#late-avatar')!.hidden).to.be
+          .true;
+      });
+    });
+  });
+
+  describe('custom properties', () => {
+    const bodyOf = (el: CDSAIChatMessageItemShell) =>
+      el.shadowRoot!.querySelector<HTMLElement>(`.${blockClass}__body`)!;
+    const inset = (el: CDSAIChatMessageItemShell) =>
+      getComputedStyle(bodyOf(el)).paddingInlineStart;
+
+    rowTypes.forEach((rowType) => {
+      it(`sets the start inset of a ${rowType} body`, async () => {
+        const unset = await renderShell(rowType);
+        expect(inset(unset)).to.equal('48px');
+
+        const set = await fixture<CDSAIChatMessageItemShell>(html`
+          <cds-aichat-message-item-shell
+            row-type=${rowType}
+            style="--cds-aichat-message-item-shell-inset-start: 16px">
+          </cds-aichat-message-item-shell>
+        `);
+        expect(inset(set)).to.equal('16px');
+      });
+    });
+
+    it('keeps the start inset of a full-width response', async () => {
+      const el = await fixture<CDSAIChatMessageItemShell>(html`
+        <cds-aichat-message-item-shell row-type="response">
+        </cds-aichat-message-item-shell>
+      `);
+      expect(inset(el)).to.equal('48px');
+
+      el.fullWidth = true;
+      await el.updateComplete;
+      expect(inset(el)).to.equal('48px');
+    });
+
+    it('applies the inset property to a full-width response', async () => {
+      const el = await fixture<CDSAIChatMessageItemShell>(html`
+        <cds-aichat-message-item-shell
+          row-type="response"
+          full-width
+          style="--cds-aichat-message-item-shell-inset-start: 16px">
+        </cds-aichat-message-item-shell>
+      `);
+
+      expect(inset(el)).to.equal('16px');
+    });
+
+    it('keeps the start inset of a full-width request', async () => {
+      const el = await fixture<CDSAIChatMessageItemShell>(html`
+        <cds-aichat-message-item-shell row-type="request" full-width>
+        </cds-aichat-message-item-shell>
+      `);
+
+      expect(inset(el)).to.equal('48px');
+    });
+  });
+
   (
     [
       ['fullWidth', 'full-width'],
@@ -223,6 +423,199 @@ describe('cds-aichat-message-item-shell', () => {
       el[property] = false;
       await el.updateComplete;
       expect(el.hasAttribute(attribute)).to.be.false;
+    });
+  });
+
+  describe('focus handle', () => {
+    const handleSelector = `.${blockClass}__focus-handle`;
+    const moveEvent = `${blockClass}-move-focus`;
+    const announceEvent = `${blockClass}-announce`;
+
+    /** Renders a row with a label and content, and returns it with its handle. */
+    async function renderRow() {
+      const el = await fixture<CDSAIChatMessageItemShell>(html`
+        <cds-aichat-message-item-shell
+          row-type="response"
+          focus-handle-label="Assistant said">
+          <p>Hello <strong>world</strong></p>
+          <p aria-hidden="true">Hidden text</p>
+          <input id="field" />
+        </cds-aichat-message-item-shell>
+      `);
+      const handle = el.shadowRoot!.querySelector<HTMLElement>(handleSelector)!;
+      return { el, handle };
+    }
+
+    /** Presses a key on the handle and reports what the row fired. */
+    function press(
+      handle: HTMLElement,
+      key: string,
+      modifiers: KeyboardEventInit = {}
+    ) {
+      const moves: string[] = [];
+      const announced: string[] = [];
+      const row = handle.getRootNode() as ShadowRoot;
+      const host = row.host;
+      host.addEventListener(moveEvent, (e) =>
+        moves.push(
+          (e as CustomEvent<MessageItemShellMoveFocusDetail>).detail.direction
+        )
+      );
+      host.addEventListener(announceEvent, (e) =>
+        announced.push(
+          (e as CustomEvent<MessageItemShellAnnounceDetail>).detail.message
+        )
+      );
+      const event = new KeyboardEvent('keydown', {
+        key,
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+        ...modifiers,
+      });
+      handle.dispatchEvent(event);
+      return { moves, announced, prevented: event.defaultPrevented };
+    }
+
+    it('has an accessible name before it is ever focused', async () => {
+      const { handle } = await renderRow();
+      expect(handle.getAttribute('aria-label')).to.equal('Assistant said');
+    });
+
+    it('draws a focus ring only while the handle has focus', async () => {
+      const { el, handle } = await renderRow();
+      expect(getComputedStyle(handle).outlineStyle).to.equal('none');
+
+      el.focusHandle();
+      const ring = getComputedStyle(handle);
+      expect(ring.outlineStyle).to.equal('solid');
+      expect(ring.outlineWidth).to.equal('2px');
+
+      handle.blur();
+      expect(getComputedStyle(handle).outlineStyle).to.equal('none');
+    });
+
+    it('is not a tab stop and has the button role', async () => {
+      const { handle } = await renderRow();
+      expect(handle.getAttribute('tabindex')).to.equal('-1');
+      expect(handle.getAttribute('role')).to.equal('button');
+    });
+
+    [
+      ['ArrowUp', 'previous'],
+      ['ArrowDown', 'next'],
+      ['Escape', 'exit'],
+    ].forEach(([key, direction]) => {
+      it(`fires move-focus "${direction}" on ${key} and prevents the default`, async () => {
+        const { handle } = await renderRow();
+        const result = press(handle, key);
+        expect(result.moves).to.deep.equal([direction]);
+        expect(result.prevented).to.be.true;
+      });
+    });
+
+    ['altKey', 'ctrlKey', 'metaKey', 'shiftKey'].forEach((modifier) => {
+      it(`ignores arrows with ${modifier}`, async () => {
+        const { handle } = await renderRow();
+        ['ArrowUp', 'ArrowDown', 'Escape', 'Enter'].forEach((key) => {
+          const result = press(handle, key, { [modifier]: true });
+          expect(result.moves).to.deep.equal([]);
+          expect(result.announced).to.deep.equal([]);
+          expect(result.prevented).to.be.false;
+        });
+      });
+    });
+
+    it('leaves Home and End alone', async () => {
+      const { handle } = await renderRow();
+      ['Home', 'End'].forEach((key) => {
+        const result = press(handle, key);
+        expect(result.moves).to.deep.equal([]);
+        expect(result.prevented).to.be.false;
+      });
+    });
+
+    it('ignores arrow keys typed in content inside the row', async () => {
+      const { el } = await renderRow();
+      const moves: string[] = [];
+      el.addEventListener(moveEvent, (e) =>
+        moves.push(
+          (e as CustomEvent<MessageItemShellMoveFocusDetail>).detail.direction
+        )
+      );
+      const field = el.querySelector<HTMLInputElement>('#field')!;
+      const event = new KeyboardEvent('keydown', {
+        key: 'ArrowDown',
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+      });
+      field.dispatchEvent(event);
+      expect(moves).to.deep.equal([]);
+      expect(event.defaultPrevented).to.be.false;
+    });
+
+    ['Enter', ' '].forEach((key) => {
+      it(`announces the label on ${key === ' ' ? 'Space' : key} and prevents scrolling`, async () => {
+        const { el, handle } = await renderRow();
+        el.focusHandle();
+        const result = press(handle, key);
+        expect(result.announced).to.deep.equal(['Assistant said Hello world']);
+        expect(result.prevented).to.be.true;
+      });
+    });
+
+    it('announces the label on click', async () => {
+      const { el, handle } = await renderRow();
+      el.focusHandle();
+      setTimeout(() => handle.click());
+      const event = await oneEvent(el, announceEvent);
+      expect(event.detail.message).to.equal('Assistant said Hello world');
+    });
+
+    it('focusHandle labels the handle with the lead-in then the content, and focuses it', async () => {
+      const { el, handle } = await renderRow();
+      const focused = el.focusHandle();
+      expect(focused).to.be.true;
+      expect(el.shadowRoot!.activeElement).to.equal(handle);
+      expect(handle.getAttribute('aria-label')).to.equal(
+        'Assistant said Hello world'
+      );
+    });
+
+    it('focusHandle leaves out content that is aria-hidden', async () => {
+      const { el, handle } = await renderRow();
+      el.focusHandle();
+      expect(handle.getAttribute('aria-label')).to.not.include('Hidden text');
+    });
+
+    it('focusHandle reports failure when the row is hidden', async () => {
+      const { el } = await renderRow();
+      el.style.display = 'none';
+      expect(el.focusHandle()).to.be.false;
+    });
+
+    it('focusHandle reports failure before the row has rendered', () => {
+      const el = document.createElement('cds-aichat-message-item-shell');
+      expect((el as CDSAIChatMessageItemShell).focusHandle()).to.be.false;
+    });
+
+    it('hides the byline and body from assistive tech only while the handle has focus', async () => {
+      const { el, handle } = await renderRow();
+      const hidden = () =>
+        ['byline', 'body'].map((name) =>
+          el
+            .shadowRoot!.querySelector(`.${blockClass}__${name}`)!
+            .getAttribute('aria-hidden')
+        );
+      expect(hidden()).to.deep.equal([null, null]);
+
+      el.focusHandle();
+      expect(hidden()).to.deep.equal(['true', 'true']);
+
+      handle.blur();
+      await aTimeout(0);
+      expect(hidden()).to.deep.equal([null, null]);
     });
   });
 });

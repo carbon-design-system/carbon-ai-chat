@@ -10,12 +10,14 @@
 /* eslint-disable */
 import React from 'react';
 import MessagesShell from '../../../react/messages-shell';
+import MessageItemShell from '../../../react/message-item-shell';
 import { action } from 'storybook/actions';
 import './story-styles.scss';
 import { placeholderMessages, storyClass } from './story-data';
 import {
   Default as DefaultWC,
   NoContent as NoContentWC,
+  KeyboardNavigation as KeyboardNavigationWC,
 } from './messages-shell.stories';
 
 export default {
@@ -85,4 +87,57 @@ export const NoContent = {
       />
     </div>
   ),
+};
+
+/**
+ * Rows take focus through the arrow keys. Tab to a scroll handle and press
+ * Enter, or press the button below, to move focus into the list. Escape fires
+ * `onMessagesShellExit`.
+ */
+export const KeyboardNavigation = {
+  argTypes: {
+    ...(() => {
+      const { '@cds-aichat-messages-shell-exit': _, ...rest } =
+        KeyboardNavigationWC.argTypes;
+      return rest;
+    })(),
+    onMessagesShellExit: {
+      action: 'exit',
+      control: 'none',
+      table: { category: 'events' },
+    },
+  },
+  args: { ...KeyboardNavigationWC.args },
+  render: ({ topHandleLabel, bottomHandleLabel }) => {
+    const ref = React.useRef(null);
+    return (
+      <>
+        <button
+          type="button"
+          onClick={() => ref.current?.focusFirstItemOfLastMessage()}>
+          Focus the last message
+        </button>
+        <div className={`${storyClass}-container`}>
+          <MessagesShell
+            ref={ref}
+            topHandleLabel={topHandleLabel}
+            bottomHandleLabel={bottomHandleLabel}
+            onMessagesShellExit={() => action('exit')()}>
+            {placeholderMessages.map((msg, index) => (
+              <MessageItemShell
+                key={msg.text}
+                id={`msg-${index}`}
+                data-message-id={`msg-${index}`}
+                rowType={msg.type === 'user' ? 'request' : 'response'}
+                focusHandleLabel={
+                  msg.type === 'user' ? 'You said' : 'Assistant said'
+                }>
+                {msg.text}
+              </MessageItemShell>
+            ))}
+          </MessagesShell>
+        </div>
+      </>
+    );
+  },
 };
