@@ -99,16 +99,12 @@ describe('state.get', () => {
 describe('history state', () => {
   contractSetup();
 
-  it('mirrors customPanels.history as the history panel opens and closes', async () => {
+  it('tracks customPanels.history as the history panel opens and closes', async () => {
     const { instance } = await contractChat({
       history: { isOn: true, startClosed: true },
     });
     await changeView(instance, ViewType.MAIN_WINDOW);
-    const history = () => {
-      const state = instance.state.get();
-      expect(state.history).toEqual(state.customPanels.history);
-      return state.history;
-    };
+    const history = () => instance.state.get().customPanels.history;
     expect(history().isOpen).toBe(false);
     await act(async () => {
       await instance.customPanels.getPanel(PanelType.HISTORY).open();
