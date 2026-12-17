@@ -75,6 +75,8 @@ function createMessagePresentationAdapter(serviceManager: ServiceManager) {
         .slotName,
     hasCustomPromptLine: () => hasCustomPromptLine(serviceManager),
     requestComposerFocus: () => requestComposerFocus(serviceManager),
+    requestAutomaticFocus: () =>
+      serviceManager.appWindow?.requestAutomaticFocus(),
     announceSending: () => {
       if (serviceManager.ariaAnnouncer) {
         const languagePack = serviceManager.store.getState().languagePack;

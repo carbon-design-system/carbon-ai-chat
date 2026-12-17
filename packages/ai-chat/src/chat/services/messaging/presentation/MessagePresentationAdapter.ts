@@ -28,6 +28,7 @@ interface MessagePresentationCapabilities {
   hasCustomPromptLine(): boolean;
   announceSending(): void;
   requestComposerFocus(): boolean;
+  requestAutomaticFocus?(): void;
   isHomeScreenOpen(): boolean;
   closeHomeScreen(): void;
   isResponsePanelOpen(): boolean;
@@ -74,6 +75,10 @@ class MessagePresentationAdapter implements MessagePresentationPort {
 
   requestComposerFocus() {
     this.capabilities.requestComposerFocus();
+  }
+
+  requestAutomaticFocus() {
+    this.capabilities.requestAutomaticFocus?.();
   }
 
   closeHomeScreenIfOpen() {

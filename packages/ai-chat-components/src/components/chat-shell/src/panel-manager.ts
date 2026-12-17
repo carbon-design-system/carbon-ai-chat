@@ -15,6 +15,7 @@ import {
 } from '../../../globals/utils/focus-utils.js';
 import prefix from '../../../globals/settings.js';
 
+// Walks the rendered tree, so content a host slots into a panel counts as inside it.
 function composedContains(
   container: HTMLElement,
   element: Element | null
@@ -23,7 +24,10 @@ function composedContains(
     if (node === container) {
       return true;
     }
-    node = node.parentElement ?? (node.getRootNode() as ShadowRoot).host;
+    node =
+      node.assignedSlot ??
+      node.parentElement ??
+      (node.getRootNode() as ShadowRoot).host;
   }
   return false;
 }
