@@ -12,6 +12,7 @@
  * `@ts-expect-error` must fail to, so each case proves a public name and that its old spelling is gone.
  */
 
+import type { GenericItemMessageFeedbackOptions } from '../../../src/serverEntry';
 // The SDK handle stays out of the package entries in 1.x, so it comes from its module.
 import type { ChatSDKHandle } from '../../../src/sdk/handle';
 
@@ -21,3 +22,14 @@ declare const handle: ChatSDKHandle;
 export const replaced: Promise<void> = handle.replaceConfig({});
 // @ts-expect-error The old name, which read as a merge, is gone.
 handle.updateConfig({});
+
+// The feedback checkbox label is snake_case, like the other feedback options.
+export const withCheckbox: GenericItemMessageFeedbackOptions = {
+  is_on: true,
+  disclaimer_checkbox: 'I agree',
+};
+export const withOldCheckbox: GenericItemMessageFeedbackOptions = {
+  is_on: true,
+  // @ts-expect-error The camelCase spelling is gone.
+  disclaimerCheckbox: 'I agree',
+};

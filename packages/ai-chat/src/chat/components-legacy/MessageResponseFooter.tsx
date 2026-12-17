@@ -120,6 +120,7 @@ function MessageResponseFooter(props: MessageResponseFooterProps) {
     categories,
     placeholder,
     disclaimer,
+    disclaimer_checkbox,
   } = feedbackOptions;
 
   const shouldRenderFeedback = !(
@@ -263,6 +264,7 @@ function MessageResponseFooter(props: MessageResponseFooterProps) {
         categoriesLabel={languagePack.feedback_categoriesLabel}
         placeholder={placeholder || languagePack.feedback_defaultPlaceholder}
         disclaimer={disclaimer}
+        disclaimerCheckbox={disclaimer_checkbox}
         primaryLabel={languagePack.feedback_submitLabel}
       />
     );

@@ -897,6 +897,7 @@ function doTextWithFeedback(
       negative: ['Not informative', 'Too technical', "Don't like the topic"],
       positive: ['Very helpful', 'Interesting', 'Good explanation'],
     },
+    disclaimer_checkbox: 'I agree to share this feedback with the Carbon team.',
   };
 
   return doText(

@@ -412,7 +412,7 @@ interface GenericItemMessageFeedbackCategories (src/types/messaging/Messages.ts)
 interface GenericItemMessageFeedbackOptions (src/types/messaging/Messages.ts)
   categories?: Array<string> | GenericItemMessageFeedbackCategories
   disclaimer?: string
-  disclaimerCheckbox?: string
+  disclaimer_checkbox?: string
   id?: string
   is_on?: boolean
   max_length?: number

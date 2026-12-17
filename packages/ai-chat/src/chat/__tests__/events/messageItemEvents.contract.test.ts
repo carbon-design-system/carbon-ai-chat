@@ -39,6 +39,7 @@ import {
   flatParent,
   finishSend,
   instanceSender,
+  isDisabled,
   recordEvents,
   responseOf,
   roleOf,
@@ -378,7 +379,56 @@ describe('feedback events', () => {
     expect(feedbackEvents(events)).toHaveLength(1);
     expect(storedResponse(instance, 'r1').history?.feedback).toBeUndefined();
   });
+
+  it('asks the user to check the disclaimer before feedback submits', async () => {
+    const { instance } = await openChat();
+    await addFeedbackResponse(
+      instance,
+      feedbackItem({
+        disclaimer_checkbox: 'I agree',
+        categories: { positive: ['Fast'], negative: ['Slow'] },
+      })
+    );
+    const events = recordEvents(instance, [BusEventType.FEEDBACK]);
+    await click(byRole('button', STRINGS.feedback_positiveLabel));
+    const checkbox = () => inFormWith('checkbox', 'I agree', 'Fast');
+    const submit = () =>
+      inFormWith('button', STRINGS.feedback_submitLabel, 'Fast');
+    expect(isDisabled(checkbox())).toBe(false);
+    expect(isDisabled(submit())).toBe(true);
+    await click(checkbox());
+    await waitFor(() => expect(isDisabled(submit())).toBe(false));
+    await click(submit());
+    expect(
+      feedbackEvents(events).filter(
+        (event) => event.interactionType === FeedbackInteractionType.SUBMITTED
+      )
+    ).toHaveLength(1);
+    // Submitted feedback is read-only, so the checkbox can't change.
+    await waitFor(() => expect(isDisabled(checkbox())).toBe(true));
+  });
+
+  it('shows no disclaimer checkbox when feedback sets none', async () => {
+    const { instance } = await openChat();
+    await addFeedbackResponse(
+      instance,
+      feedbackItem({ categories: { positive: ['Fast'], negative: ['Slow'] } })
+    );
+    await click(byRole('button', STRINGS.feedback_positiveLabel));
+    expect(checkboxesIn(document)).toHaveLength(0);
+    expect(
+      isDisabled(inFormWith('button', STRINGS.feedback_submitLabel, 'Fast'))
+    ).toBe(false);
+  });
 });
+
+/** Every element with the checkbox role under `root`, through shadow roots. */
+function checkboxesIn(root: ParentNode): Element[] {
+  return Array.from(root.querySelectorAll('*')).flatMap((element) => [
+    ...(roleOf(element) === 'checkbox' ? [element] : []),
+    ...(element.shadowRoot ? checkboxesIn(element.shadowRoot) : []),
+  ]);
+}
 
 /** A button that fires `messageItemCustom` when clicked. */
 function customEventButton(label: string): GenericItem {

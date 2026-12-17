@@ -898,10 +898,17 @@ export interface GenericItemMessageFeedbackOptions {
   disclaimer?: string;
 
   /**
-   * The label text to display with the legal disclaimer checkbox. If this value is not provided, no disclaimer checkbox
-   * or label text will be displayed.
+   * The label of a checkbox in the feedback details popup, such as an agreement to a legal disclaimer. The popup keeps
+   * its submit button disabled until the user checks it. If this value is not provided, no checkbox is shown.
+   *
+   * The checkbox gates only the details popup. A thumb whose details are turned off, through
+   * {@link GenericItemMessageFeedbackOptions.show_positive_details} or
+   * {@link GenericItemMessageFeedbackOptions.show_negative_details}, submits feedback at once and shows no checkbox.
+   *
+   * After feedback is submitted, the popup is read-only and shows the checkbox disabled. The saved feedback doesn't
+   * record the checkbox, so after the conversation reloads it shows unchecked.
    */
-  disclaimerCheckbox?: string;
+  disclaimer_checkbox?: string;
 }
 
 /**
