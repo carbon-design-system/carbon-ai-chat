@@ -18,7 +18,7 @@ import {
   publicMessagesSources,
 } from './publicMessages';
 
-type PublicStateField = keyof PublicChatState | 'history';
+type PublicStateField = keyof PublicChatState;
 
 interface PublicStateFieldDefinition {
   name: PublicStateField;
@@ -219,14 +219,6 @@ const fieldDefinitions: readonly PublicStateFieldDefinition[] = [
         workspaceID,
         additionalData,
       }),
-  },
-  {
-    name: 'history',
-    sources: (state) => [
-      Boolean(state.historyPanelState.isOpen),
-      Boolean(state.historyPanelState.isMobile),
-    ],
-    project: ([isOpen, isMobile]) => freezeClone({ isOpen, isMobile }),
   },
 ];
 
