@@ -7,6 +7,7 @@
  *  @license
  */
 
+import { act } from '@testing-library/react';
 import {
   createBaseConfig,
   renderChatAndGetInstanceWithStore,
@@ -386,24 +387,33 @@ describe('upsertMessage with an item the chat cannot draw', () => {
 
   it('reports an item revealed after a pause once, when it shows', async () => {
     const { instance, onError } = await renderOpenChat();
+    // On real timers, a slow runner can end the pause before the first check runs.
+    jest.useFakeTimers();
+    const advance = (ms: number) =>
+      act(() => jest.advanceTimersByTimeAsync(ms));
 
-    const written = instance.messaging.upsertMessage(
-      'pz',
-      MessageState.COMPLETE,
-      () =>
-        message('pz', [
-          text('First'),
-          { response_type: MessageResponseTypes.PAUSE, time: 50 },
-          rowlessGrid,
-        ])
-    );
-    await settle();
-    expect(onError).not.toHaveBeenCalled();
+    try {
+      const written = instance.messaging.upsertMessage(
+        'pz',
+        MessageState.COMPLETE,
+        () =>
+          message('pz', [
+            text('First'),
+            { response_type: MessageResponseTypes.PAUSE, time: 50 },
+            rowlessGrid,
+          ])
+      );
+      await advance(49);
+      expect(onError).not.toHaveBeenCalled();
 
-    await written;
-    await settle();
-    expect(failedItemCount()).toBe(1);
-    expect(onError).toHaveBeenCalledTimes(1);
+      await advance(1);
+      await written;
+      await advance(0);
+      expect(failedItemCount()).toBe(1);
+      expect(onError).toHaveBeenCalledTimes(1);
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('reports nothing for a silent message', async () => {
