@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-XKyaHtl9.js";import{t}from"./chat.react-dom-renderer-D_2d_ANl.js";import{t as n}from"./chat.cds-aichat-container-BIgUGbzE.js";import{i as r,t as i}from"./client-B8RNn_xJ.js";var a=e({default:()=>n});r(),i(),t();export{a as t};
