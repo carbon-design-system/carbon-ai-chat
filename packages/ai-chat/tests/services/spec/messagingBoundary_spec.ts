@@ -169,10 +169,10 @@ it('keeps core runtime imports and capabilities independent of the view', () => 
         /\/(components-legacy|hooks|components|presentation)\//.test(
           relative(file)
         ) &&
-        !/\/ai-chat-components\/src\/components\/(chat-button|chain-of-thought)\/defs\.ts$/.test(
+        !/\/ai-chat-components\/src\/components\/aichat-(button|chain-of-thought)\/defs\.ts$/.test(
           file
         ) &&
-        !/\/ai-chat-components\/src\/components\/prompt-line\/src\/types\.ts$/.test(
+        !/\/ai-chat-components\/src\/components\/aichat-prompt-line\/types\.ts$/.test(
           file
         )
     )

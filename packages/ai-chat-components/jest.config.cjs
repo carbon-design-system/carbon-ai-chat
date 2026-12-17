@@ -30,6 +30,8 @@ module.exports = {
     '/src/globals/utils/__tests__/dynamic-css-var-sheet\\.test\\.',
     '/src/globals/utils/__tests__/root-styles\\.test\\.',
     '/src/globals/utils/__tests__/focus-utils\\.test\\.',
+    '/src/globals/utils/__tests__/is-hidden-from-focus\\.test\\.',
+    '/src/globals/utils/__tests__/node-to-text\\.test\\.',
     '/src/globals/__tests__/custom-tag-styles\\.test\\.',
   ],
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json'],
