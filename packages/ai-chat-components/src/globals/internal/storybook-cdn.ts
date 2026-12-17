@@ -12,7 +12,7 @@ import packageJson from '../../../package.json';
 /**
  * Renders the component(s) script tag content and returns back the string
  *
- * @param {string[]} components CDN entry names: folders under `src/components` that have an `index.ts`
+ * @param {string[]} components CDN entry names: the keys of `componentEntries` in `tasks/build-dist.js`, without `.min`
  * @param {string} tag tag folder
  */
 function _renderScript(components: string[], tag: string) {
@@ -27,7 +27,7 @@ function _renderScript(components: string[], tag: string) {
 /**
  * This is the markdown block for JS via CDN
  *
- * @param {string[]} components CDN entry names: folders under `src/components` that have an `index.ts`
+ * @param {string[]} components CDN entry names: the keys of `componentEntries` in `tasks/build-dist.js`, without `.min`
  */
 export const cdnJs = (components: string[]) => {
   return `
