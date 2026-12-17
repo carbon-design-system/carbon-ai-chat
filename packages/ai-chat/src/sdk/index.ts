@@ -32,10 +32,12 @@ export const createChatSDK: (
 ) => Promise<ChatSDKHandle> = (config) => bootChatSDK(config, { reuse: true });
 export type { ChatSDKHandle } from './handle';
 export type {
+  ChatSDKEventSubscription,
   ChatSDKEventType,
   ChatSDKHandlers,
   ChatSDKInstance,
 } from '../types/instance/ChatSDKInstance';
+export type { ChatSDKEventMap } from '../types/events/eventBusTypes';
 export type {
   ChatState,
   ChatStateAccess,

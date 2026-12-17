@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { BusEvent, BusEventType } from '../events/eventBusTypes';
+import { BusEvent, BusEventMap, BusEventType } from '../events/eventBusTypes';
 import type { ChatInstance } from './ChatInstance';
 
 /**
@@ -41,54 +41,67 @@ export interface EventHandlers {
   /**
    * Adds the given event handler as a listener for events of the given type.
    *
-   * @param handlers The handler or handlers along with the event type to start listening for events.
+   * A handler passed for one event type receives that event's payload, as listed in {@link BusEventMap}, so
+   * it reads the fields without a cast. A handler in an array receives {@link BusEvent}, whatever its type.
+   * To get each payload type, call `on` once per event; the calls chain.
+   *
+   * @param handlers One handler with the event type it listens for, or an array of them.
    * @returns The instance for method chaining.
    *
    * @example Listen for received messages, chaining a second subscription
    * ```ts
-   * import {
-   *   BusEventType,
-   *   type BusEventReceive,
-   *   type BusEventViewChange,
-   * } from "@carbon/ai-chat";
+   * import { BusEventType } from "@carbon/ai-chat";
    *
    * instance
    *   .on({
    *     type: BusEventType.RECEIVE,
-   *     handler: (event) => console.log((event as BusEventReceive).data),
+   *     // event is a BusEventReceive.
+   *     handler: (event) => console.log(event.data),
    *   })
    *   .on({
    *     type: BusEventType.VIEW_CHANGE,
-   *     handler: (event) => console.log((event as BusEventViewChange).newViewState),
+   *     // event is a BusEventViewChange.
+   *     handler: (event) => console.log(event.newViewState),
    *   });
    * ```
    */
-  on: (handlers: TypeAndHandler | TypeAndHandler[]) => EventHandlers;
+  on<K extends BusEventType>(
+    handlers: EventSubscription<K> | TypeAndHandler[]
+  ): EventHandlers;
 
   /**
    * Removes an event listener that was previously added via {@link on} or {@link once}.
    *
-   * @param handlers The handler or handlers along with the event type to stop listening for events.
+   * @param handlers One handler with the event type it was added for, or an array of them.
    * @returns The instance for method chaining.
    *
    * @example Remove a previously registered handler
    * ```ts
-   * import { BusEventType, type BusEvent, type BusEventReceive } from "@carbon/ai-chat";
+   * import {
+   *   BusEventType,
+   *   type BusEventReceive,
+   *   type EventBusHandler,
+   * } from "@carbon/ai-chat";
    *
    * // off requires the same handler reference passed to on.
-   * const onReceive = (event: BusEvent) =>
-   *   console.log((event as BusEventReceive).data);
+   * const onReceive: EventBusHandler<BusEventReceive> = (event) =>
+   *   console.log(event.data);
    * instance.on({ type: BusEventType.RECEIVE, handler: onReceive });
    * instance.off({ type: BusEventType.RECEIVE, handler: onReceive });
    * ```
    */
-  off: (handlers: TypeAndHandler | TypeAndHandler[]) => EventHandlers;
+  off<K extends BusEventType>(
+    handlers: EventSubscription<K> | TypeAndHandler[]
+  ): EventHandlers;
 
   /**
    * Adds the given event handler as a listener for events of the given type. After the first event is handled, this
    * handler will automatically be removed.
    *
-   * @param handlers The handler or handlers along with the event type to start listening for an event.
+   * A handler passed for one event type receives that event's payload, as listed in {@link BusEventMap}. A handler
+   * in an array receives {@link BusEvent}.
+   *
+   * @param handlers One handler with the event type it listens for, or an array of them.
    * @returns The instance for method chaining.
    *
    * @example Run a handler only on the first chat-ready event
@@ -101,7 +114,9 @@ export interface EventHandlers {
    * });
    * ```
    */
-  once: (handlers: TypeAndHandler | TypeAndHandler[]) => EventHandlers;
+  once<K extends BusEventType>(
+    handlers: EventSubscription<K> | TypeAndHandler[]
+  ): EventHandlers;
 }
 
 /**
@@ -146,4 +161,25 @@ export interface TypeAndHandler<
    * The handler for events of this type.
    */
   handler: EventBusHandler<BusEvent, I>;
+}
+
+/**
+ * A handler and the one event type it listens for, as passed to {@link ChatInstance.on}. The handler receives
+ * that event's payload, as listed in {@link BusEventMap}, so it reads the fields without a cast. To pass several
+ * subscriptions in one array, use {@link TypeAndHandler}.
+ *
+ * @typeParam K The event type this handler listens for.
+ * @typeParam I The instance this handler receives. Defaults to {@link ChatInstance}.
+ * @category Instance
+ */
+export interface EventSubscription<K extends BusEventType, I = ChatInstance> {
+  /**
+   * The type of event this handler is for.
+   */
+  type: K;
+
+  /**
+   * The handler for events of this type. It receives the payload of this event type.
+   */
+  handler: EventBusHandler<BusEventMap[K], I>;
 }

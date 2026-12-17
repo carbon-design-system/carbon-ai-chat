@@ -1407,3 +1407,195 @@ export enum MainWindowCloseReason {
    */
   MAIN_WINDOW_CLOSED_AND_RESTARTED = 'main_window_closed_and_restarted',
 }
+
+/**
+ * The payload each conversation event delivers, keyed by its {@link BusEventType}. A handler
+ * registered on a conversation with no interface receives the payload listed here for its event, so
+ * it reads the fields without a cast. {@link BusEventType.STOP_STREAMING} has no fields beyond
+ * `type`, so it maps to {@link BusEvent}.
+ *
+ * @category Events
+ * @category SDK
+ */
+export interface ChatSDKEventMap {
+  /**
+   * The payload of {@link BusEventType.PRE_SEND}.
+   */
+  [BusEventType.PRE_SEND]: BusEventPreSend;
+  /**
+   * The payload of {@link BusEventType.SEND}.
+   */
+  [BusEventType.SEND]: BusEventSend;
+  /**
+   * The payload of {@link BusEventType.PRE_RECEIVE}.
+   */
+  [BusEventType.PRE_RECEIVE]: BusEventPreReceive;
+  /**
+   * The payload of {@link BusEventType.RECEIVE}.
+   */
+  [BusEventType.RECEIVE]: BusEventReceive;
+  /**
+   * The payload of {@link BusEventType.USER_DEFINED_RESPONSE}.
+   */
+  [BusEventType.USER_DEFINED_RESPONSE]: BusEventUserDefinedResponse;
+  /**
+   * The payload of {@link BusEventType.STOP_STREAMING}.
+   */
+  [BusEventType.STOP_STREAMING]: BusEvent;
+  /**
+   * The payload of {@link BusEventType.HISTORY_BEGIN}.
+   */
+  [BusEventType.HISTORY_BEGIN]: BusEventHistoryBegin;
+  /**
+   * The payload of {@link BusEventType.HISTORY_END}.
+   */
+  [BusEventType.HISTORY_END]: BusEventHistoryEnd;
+  /**
+   * The payload of {@link BusEventType.PRE_RESTART_CONVERSATION}.
+   */
+  [BusEventType.PRE_RESTART_CONVERSATION]: BusEventPreReset;
+  /**
+   * The payload of {@link BusEventType.RESTART_CONVERSATION}.
+   */
+  [BusEventType.RESTART_CONVERSATION]: BusEventReset;
+  /**
+   * The payload of {@link BusEventType.HUMAN_AGENT_PRE_RECEIVE}.
+   */
+  [BusEventType.HUMAN_AGENT_PRE_RECEIVE]: BusEventHumanAgentPreReceive;
+  /**
+   * The payload of {@link BusEventType.HUMAN_AGENT_RECEIVE}.
+   */
+  [BusEventType.HUMAN_AGENT_RECEIVE]: BusEventHumanAgentReceive;
+  /**
+   * The payload of {@link BusEventType.HUMAN_AGENT_PRE_SEND}.
+   */
+  [BusEventType.HUMAN_AGENT_PRE_SEND]: BusEventHumanAgentPreSend;
+  /**
+   * The payload of {@link BusEventType.HUMAN_AGENT_SEND}.
+   */
+  [BusEventType.HUMAN_AGENT_SEND]: BusEventHumanAgentSend;
+  /**
+   * The payload of {@link BusEventType.HUMAN_AGENT_PRE_START_CHAT}.
+   */
+  [BusEventType.HUMAN_AGENT_PRE_START_CHAT]: BusEventHumanAgentPreStartChat;
+  /**
+   * The payload of {@link BusEventType.HUMAN_AGENT_PRE_END_CHAT}.
+   */
+  [BusEventType.HUMAN_AGENT_PRE_END_CHAT]: BusEventHumanAgentPreEndChat;
+  /**
+   * The payload of {@link BusEventType.HUMAN_AGENT_END_CHAT}.
+   */
+  [BusEventType.HUMAN_AGENT_END_CHAT]: BusEventHumanAgentEndChat;
+  /**
+   * The payload of {@link BusEventType.HUMAN_AGENT_ARE_ANY_AGENTS_ONLINE}.
+   */
+  [BusEventType.HUMAN_AGENT_ARE_ANY_AGENTS_ONLINE]: BusEventHumanAgentAreAnyAgentsOnline;
+}
+
+/**
+ * The payload each event delivers, keyed by its {@link BusEventType}. A handler passed to
+ * {@link ChatInstance.on} or {@link ChatInstance.once} for one event type receives the payload listed
+ * here, so it reads the fields without a cast. {@link BusEventType.STOP_STREAMING} and
+ * {@link BusEventType.DISCLAIMER_ACCEPTED} have no fields beyond `type`, so they map to
+ * {@link BusEvent}.
+ *
+ * @example Name the payload of an event
+ * ```ts
+ * import { BusEventType, type BusEventMap } from "@carbon/ai-chat";
+ *
+ * // The same type as BusEventViewChange.
+ * type ViewChange = BusEventMap[BusEventType.VIEW_CHANGE];
+ * ```
+ *
+ * @category Events
+ */
+export interface BusEventMap extends ChatSDKEventMap {
+  /**
+   * The payload of {@link BusEventType.CLOSE_PANEL_BUTTON_TOGGLED}.
+   */
+  [BusEventType.CLOSE_PANEL_BUTTON_TOGGLED]: BusEventClosePanelButtonClicked;
+  /**
+   * The payload of {@link BusEventType.VIEW_PRE_CHANGE}.
+   */
+  [BusEventType.VIEW_PRE_CHANGE]: BusEventViewPreChange;
+  /**
+   * The payload of {@link BusEventType.VIEW_CHANGE}.
+   */
+  [BusEventType.VIEW_CHANGE]: BusEventViewChange;
+  /**
+   * The payload of {@link BusEventType.MESSAGE_ITEM_CUSTOM}.
+   */
+  [BusEventType.MESSAGE_ITEM_CUSTOM]: BusEventMessageItemCustom;
+  /**
+   * The payload of {@link BusEventType.CUSTOM_FOOTER_SLOT}.
+   */
+  [BusEventType.CUSTOM_FOOTER_SLOT]: BusEventCustomFooterSlot;
+  /**
+   * The payload of {@link BusEventType.CUSTOM_REQUEST_FOOTER_SLOT}.
+   */
+  [BusEventType.CUSTOM_REQUEST_FOOTER_SLOT]: BusEventCustomRequestFooterSlot;
+  /**
+   * The payload of {@link BusEventType.HISTORY_PANEL_NEW_CHAT}.
+   */
+  [BusEventType.HISTORY_PANEL_NEW_CHAT]: BusEventHistoryPanelNewChat;
+  /**
+   * The payload of {@link BusEventType.HISTORY_PANEL_PRE_OPEN}.
+   */
+  [BusEventType.HISTORY_PANEL_PRE_OPEN]: BusEventHistoryPanelPreOpen;
+  /**
+   * The payload of {@link BusEventType.CHAT_READY}.
+   */
+  [BusEventType.CHAT_READY]: BusEventChatReady;
+  /**
+   * The payload of {@link BusEventType.CUSTOM_PANEL_PRE_OPEN}.
+   */
+  [BusEventType.CUSTOM_PANEL_PRE_OPEN]: BusEventCustomPanelPreOpen;
+  /**
+   * The payload of {@link BusEventType.CUSTOM_PANEL_OPEN}.
+   */
+  [BusEventType.CUSTOM_PANEL_OPEN]: BusEventCustomPanelOpen;
+  /**
+   * The payload of {@link BusEventType.CUSTOM_PANEL_PRE_CLOSE}.
+   */
+  [BusEventType.CUSTOM_PANEL_PRE_CLOSE]: BusEventCustomPanelPreClose;
+  /**
+   * The payload of {@link BusEventType.CUSTOM_PANEL_CLOSE}.
+   */
+  [BusEventType.CUSTOM_PANEL_CLOSE]: BusEventCustomPanelClose;
+  /**
+   * The payload of {@link BusEventType.WORKSPACE_PRE_OPEN}.
+   */
+  [BusEventType.WORKSPACE_PRE_OPEN]: BusEventWorkspacePreOpen;
+  /**
+   * The payload of {@link BusEventType.WORKSPACE_OPEN}.
+   */
+  [BusEventType.WORKSPACE_OPEN]: BusEventWorkspaceOpen;
+  /**
+   * The payload of {@link BusEventType.WORKSPACE_PRE_CLOSE}.
+   */
+  [BusEventType.WORKSPACE_PRE_CLOSE]: BusEventWorkspacePreClose;
+  /**
+   * The payload of {@link BusEventType.WORKSPACE_CLOSE}.
+   */
+  [BusEventType.WORKSPACE_CLOSE]: BusEventWorkspaceClose;
+  /**
+   * The payload of {@link BusEventType.CHUNK_USER_DEFINED_RESPONSE}.
+   */
+  [BusEventType.CHUNK_USER_DEFINED_RESPONSE]: BusEventChunkUserDefinedResponse;
+  /**
+   * The payload of {@link BusEventType.FEEDBACK}.
+   */
+  [BusEventType.FEEDBACK]: BusEventFeedback;
+  /**
+   * The payload of {@link BusEventType.STATE_CHANGE}.
+   */
+  [BusEventType.STATE_CHANGE]: BusEventStateChange;
+  /**
+   * The payload of {@link BusEventType.DISCLAIMER_ACCEPTED}.
+   */
+  [BusEventType.DISCLAIMER_ACCEPTED]: BusEvent;
+  /**
+   * The payload of {@link BusEventType.HEADER_MENU_CLICK}.
+   */
+  [BusEventType.HEADER_MENU_CLICK]: BusEventHeaderMenuClick;
+}

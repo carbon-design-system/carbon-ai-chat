@@ -13,7 +13,12 @@ import type { CatastrophicErrorPanelState } from '../state/panels/CatastrophicEr
 import { MessageRequest } from '../messaging/Messages';
 import type { ServiceManager } from '../../sdk/services/ServiceManager';
 import { AutoScrollOptions } from '../utilities/HasDoAutoScroll';
-import type { EventHandlers, TypeAndHandler } from './EventHandlers';
+import type { BusEventType } from '../events/eventBusTypes';
+import type {
+  EventHandlers,
+  EventSubscription,
+  TypeAndHandler,
+} from './EventHandlers';
 import type { PublicChatState } from './PublicChatState';
 import type { ChatInstanceInput } from './ChatInstanceInput';
 import type { ChatInstanceServiceDeskActions } from './ChatInstanceServiceDeskActions';
@@ -56,13 +61,19 @@ export interface ChatInstance
   messaging: ChatInstanceMessaging;
 
   /** {@inheritDoc EventHandlers.on} */
-  on: (handlers: TypeAndHandler | TypeAndHandler[]) => this;
+  on<K extends BusEventType>(
+    handlers: EventSubscription<K> | TypeAndHandler[]
+  ): this;
 
   /** {@inheritDoc EventHandlers.off} */
-  off: (handlers: TypeAndHandler | TypeAndHandler[]) => this;
+  off<K extends BusEventType>(
+    handlers: EventSubscription<K> | TypeAndHandler[]
+  ): this;
 
   /** {@inheritDoc EventHandlers.once} */
-  once: (handlers: TypeAndHandler | TypeAndHandler[]) => this;
+  once<K extends BusEventType>(
+    handlers: EventSubscription<K> | TypeAndHandler[]
+  ): this;
 
   /**
    * Returns state information of the Carbon AI Chat that could be useful.

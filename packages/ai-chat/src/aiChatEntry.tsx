@@ -48,6 +48,7 @@ export type { ChatInstanceServiceDeskActions } from './types/instance/ChatInstan
 export type {
   EventBusHandler,
   EventHandlers,
+  EventSubscription,
   TypeAndHandler,
 } from './types/instance/EventHandlers';
 export type { FileUploadCapabilities } from './types/instance/FileUploadCapabilities';
@@ -100,6 +101,7 @@ export {
   type BusEventWorkspacePreOpen,
   type BusEventFeedback,
   type BusEventHeaderMenuClick,
+  type BusEventMap,
   type BusEventHistoryBegin,
   type BusEventHistoryEnd,
   type BusEventHistoryPanelNewChat,

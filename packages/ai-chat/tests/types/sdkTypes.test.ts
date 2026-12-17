@@ -100,3 +100,10 @@ it('rejects a handler typed for the prebuilt chat as an SDK handler', () => {
     checker.isTypeAssignableTo(instance('SDKReceiveHandlerProbe'), handlers)
   ).toBe(true);
 });
+
+it('keeps a typed subscription out of an array of wide handlers', () => {
+  const event = (name: string) => probe('typedEventHandlers.fixture.ts', name);
+  expect(
+    checker.isTypeAssignableTo(event('TypedListProbe'), event('WideListProbe'))
+  ).toBe(false);
+});

@@ -187,10 +187,89 @@ interface BaseMessageInput (src/types/messaging/Messages.ts)
 interface BusEvent (src/types/events/eventBusTypes.ts)
   type: BusEventType
 
+interface BusEventHistoryBegin (src/types/events/eventBusTypes.ts)
+  messages: Array<Message>
+  type: BusEventType.HISTORY_BEGIN
+  updateMessageIDs?: Array<string>
+
+interface BusEventHistoryEnd (src/types/events/eventBusTypes.ts)
+  messages: Array<Message>
+  type: BusEventType.HISTORY_END
+
+interface BusEventHumanAgentAreAnyAgentsOnline (src/types/events/eventBusTypes.ts)
+  areAnyAgentsOnline: HumanAgentsOnlineStatus
+  type: BusEventType.HUMAN_AGENT_ARE_ANY_AGENTS_ONLINE
+
+interface BusEventHumanAgentEndChat (src/types/events/eventBusTypes.ts)
+  endedByHumanAgent: boolean
+  requestCancelled: boolean
+  type: BusEventType.HUMAN_AGENT_END_CHAT
+
+interface BusEventHumanAgentPreEndChat (src/types/events/eventBusTypes.ts)
+  cancel?: boolean
+  cancelEndChat: boolean
+  endedByHumanAgent: boolean
+  preEndChatPayload: TPayloadType
+  type: BusEventType.HUMAN_AGENT_PRE_END_CHAT
+
+interface BusEventHumanAgentPreReceive (src/types/events/eventBusTypes.ts)
+  cancel?: boolean
+  data: MessageResponse<Array<GenericItem<Record<string, unknown>>>>
+  responseUserProfile?: ResponseUserProfile
+  type: BusEventType.HUMAN_AGENT_PRE_RECEIVE
+
+interface BusEventHumanAgentPreSend (src/types/events/eventBusTypes.ts)
+  cancel?: boolean
+  data: MessageRequest<import("../messaging/Messages").MessageInput>
+  files: Array<import("@carbon/ai-chat-components/es/components/aichat-prompt-line/file-upload-types.js").FileUpload>
+  type: BusEventType.HUMAN_AGENT_PRE_SEND
+
+interface BusEventHumanAgentPreStartChat (src/types/events/eventBusTypes.ts)
+  cancel?: boolean
+  cancelStartChat?: boolean
+  message: MessageResponse<Array<GenericItem<Record<string, unknown>>>>
+  preStartChatPayload?: TPayloadType
+  type: BusEventType.HUMAN_AGENT_PRE_START_CHAT
+
+interface BusEventHumanAgentReceive (src/types/events/eventBusTypes.ts)
+  data: MessageResponse<Array<GenericItem<Record<string, unknown>>>>
+  responseUserProfile?: ResponseUserProfile
+  type: BusEventType.HUMAN_AGENT_RECEIVE
+
+interface BusEventHumanAgentSend (src/types/events/eventBusTypes.ts)
+  data: MessageRequest<import("../messaging/Messages").MessageInput>
+  files: Array<import("@carbon/ai-chat-components/es/components/aichat-prompt-line/file-upload-types.js").FileUpload>
+  type: BusEventType.HUMAN_AGENT_SEND
+
+interface BusEventPreReceive (src/types/events/eventBusTypes.ts)
+  cancel?: boolean
+  data: MessageResponse<Array<GenericItem<Record<string, unknown>>>>
+  type: BusEventType.PRE_RECEIVE
+
+interface BusEventPreReset (src/types/events/eventBusTypes.ts)
+  cancel?: boolean
+  type: BusEventType.PRE_RESTART_CONVERSATION
+
+interface BusEventPreSend (src/types/events/eventBusTypes.ts)
+  data: MessageRequest<import("../messaging/Messages").MessageInput>
+  source: MessageSendSource
+  type: BusEventType.PRE_SEND
+
+interface BusEventReceive (src/types/events/eventBusTypes.ts)
+  data: MessageResponse<Array<GenericItem<Record<string, unknown>>>>
+  type: BusEventType.RECEIVE
+
+interface BusEventReset (src/types/events/eventBusTypes.ts)
+  type: BusEventType.RESTART_CONVERSATION
+
 interface BusEventSend (src/types/events/eventBusTypes.ts)
   data: MessageRequest<import("../messaging/Messages").MessageInput>
   source: MessageSendSource
   type: BusEventType.SEND
+
+interface BusEventUserDefinedResponse (src/types/events/eventBusTypes.ts)
+  data: { message: GenericItem; fullMessage: Message; slot?: string; state?: MessageState; }
+  type: BusEventType.USER_DEFINED_RESPONSE
 
 interface ButtonItem (src/types/messaging/Messages.ts)
   agent_message_type?: HumanAgentMessageType
@@ -256,12 +335,36 @@ interface ChatSDKConfigMessaging (src/types/config/ChatSDKConfigMessaging.ts)
   messageTimeoutSecs?: number
   skipWelcome?: boolean
 
+interface ChatSDKEventMap (src/types/events/eventBusTypes.ts)
+  history:begin: BusEventHistoryBegin
+  history:end: BusEventHistoryEnd
+  human_agent:areAnyAgentsOnline: BusEventHumanAgentAreAnyAgentsOnline
+  human_agent:endChat: BusEventHumanAgentEndChat
+  human_agent:pre:endChat: BusEventHumanAgentPreEndChat<unknown>
+  human_agent:pre:receive: BusEventHumanAgentPreReceive
+  human_agent:pre:send: BusEventHumanAgentPreSend
+  human_agent:pre:startChat: BusEventHumanAgentPreStartChat<unknown>
+  human_agent:receive: BusEventHumanAgentReceive
+  human_agent:send: BusEventHumanAgentSend
+  pre:receive: BusEventPreReceive
+  pre:restartConversation: BusEventPreReset
+  pre:send: BusEventPreSend
+  receive: BusEventReceive
+  restartConversation: BusEventReset
+  send: BusEventSend
+  stopStreaming: BusEvent
+  userDefinedResponse: BusEventUserDefinedResponse
+
+interface ChatSDKEventSubscription (src/types/instance/ChatSDKInstance.ts)
+  handler: EventBusHandler<ChatSDKEventMap[K], ChatSDKInstance>
+  type: K
+
 interface ChatSDKHandle (src/sdk/handle.ts)
   destroy: () => void
   messaging: import(".").ChatSDKInstanceMessaging
-  off: (handlers: import(".").ChatSDKHandlers) => ChatSDKHandle
-  on: (handlers: import(".").ChatSDKHandlers) => ChatSDKHandle
-  once: (handlers: import(".").ChatSDKHandlers) => ChatSDKHandle
+  off: <K extends import(".").ChatSDKEventType>(handlers: Array<import("../types/instance/EventHandlers").TypeAndHandler<ChatSDKInstance, import(".").ChatSDKEventType>> | import(".").ChatSDKEventSubscription<K>) => ChatSDKHandle
+  on: <K extends import(".").ChatSDKEventType>(handlers: Array<import("../types/instance/EventHandlers").TypeAndHandler<ChatSDKInstance, import(".").ChatSDKEventType>> | import(".").ChatSDKEventSubscription<K>) => ChatSDKHandle
+  once: <K extends import(".").ChatSDKEventType>(handlers: Array<import("../types/instance/EventHandlers").TypeAndHandler<ChatSDKInstance, import(".").ChatSDKEventType>> | import(".").ChatSDKEventSubscription<K>) => ChatSDKHandle
   release: () => void
   serviceDesk: import("../types/instance/ChatInstanceServiceDeskActions").ChatInstanceServiceDeskActions
   state: import(".").ChatStateAccess<import(".").ChatState>
@@ -269,9 +372,9 @@ interface ChatSDKHandle (src/sdk/handle.ts)
 
 interface ChatSDKInstance (src/types/instance/ChatSDKInstance.ts)
   messaging: ChatSDKInstanceMessaging
-  off: (handlers: ChatSDKHandlers) => ChatSDKInstance
-  on: (handlers: ChatSDKHandlers) => ChatSDKInstance
-  once: (handlers: ChatSDKHandlers) => ChatSDKInstance
+  off: <K extends ChatSDKEventType>(handlers: Array<TypeAndHandler<ChatSDKInstance, ChatSDKEventType>> | ChatSDKEventSubscription<K>) => ChatSDKInstance
+  on: <K extends ChatSDKEventType>(handlers: Array<TypeAndHandler<ChatSDKInstance, ChatSDKEventType>> | ChatSDKEventSubscription<K>) => ChatSDKInstance
+  once: <K extends ChatSDKEventType>(handlers: Array<TypeAndHandler<ChatSDKInstance, ChatSDKEventType>> | ChatSDKEventSubscription<K>) => ChatSDKInstance
   serviceDesk: ChatInstanceServiceDeskActions
   state: ChatStateAccess<import("./ChatSDKState").ChatState>
 
