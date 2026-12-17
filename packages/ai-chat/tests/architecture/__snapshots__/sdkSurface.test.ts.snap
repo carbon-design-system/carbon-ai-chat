@@ -289,9 +289,9 @@ interface ChatSDKHandle (src/sdk/handle.ts)
   on: (handlers: import(".").EventBusSubscriptions) => ChatSDKHandle
   once: (handlers: import(".").EventBusSubscriptions) => ChatSDKHandle
   release: () => void
+  replaceConfig: (next: ChatSDKConfig) => Promise<void>
   serviceDesk: import("../types/instance/ChatInstanceServiceDeskActions").ChatInstanceServiceDesk
   state: import(".").ChatStateAccess<import(".").ChatState>
-  updateConfig: (next: ChatSDKConfig) => Promise<void>
 
 interface ChatSDKServiceDeskConfig (src/types/config/ChatSDKServiceDeskConfig.ts)
   agentJoinTimeoutSeconds?: number

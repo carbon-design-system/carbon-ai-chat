@@ -330,7 +330,8 @@ export interface ChatStateAccess<S extends ChatState = ChatState> {
   get(): S;
 
   /**
-   * Calls a listener after public state changes. The returned function stops this subscription.
+   * Calls a listener after public state changes. One call may cover several changes, so read the current
+   * state with {@link ChatStateAccess.get} inside it. The returned function stops this subscription.
    *
    * @example Subscribe to state changes
    * ```ts
@@ -344,12 +345,13 @@ export interface ChatStateAccess<S extends ChatState = ChatState> {
   subscribe(listener: () => void): () => void;
 
   /**
-   * Calls a listener when the selected value changes. The comparison uses `Object.is` by default.
-   * The listener is not called with the current value; read it with `state.get()`.
+   * Calls a listener after the selected value changes. The comparison uses `Object.is` by default.
+   * The listener isn't called when you subscribe; read the current value with `state.get()`.
    *
    * @typeParam Selected The selected value.
    * @param selector Selects a value from the current public state.
-   * @param listener Receives each changed selected value.
+   * @param listener Receives the selected value after it changes. A value that changes and changes back before the
+   *   listener runs isn't reported.
    * @param options Options for comparing selected values.
    * @param options.isEqual Returns `true` when two selected values are equal.
    * @returns A function that stops this selection.

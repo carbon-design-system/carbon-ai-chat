@@ -75,7 +75,7 @@ interface ChatSDKBootOptions {
   destroyOnAbort?: () => boolean;
   /**
    * With `reuse`, applies this create's config to a chat it adopts. Defaults
-   * to replacing the conversation's config, as `updateConfig` does. The
+   * to replacing the conversation's config, as `replaceConfig` does. The
    * prebuilt chat applies its view's half too.
    */
   adopt?: (serviceManager: ServiceManager) => Promise<void>;
@@ -129,7 +129,7 @@ async function createChatSDK(
     // with no view lacks, so neither adopts the other.
     kind: options.createInstance ? 'prebuilt' : 'sdk',
     boot: () => reporting(bootChat(config, { ...options, appConfig })),
-    // A replacement, as `updateConfig` applies one.
+    // A replacement, as `replaceConfig` applies one.
     adopt: (serviceManager) =>
       reporting(
         options.adopt

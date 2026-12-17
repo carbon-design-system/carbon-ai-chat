@@ -165,7 +165,7 @@ describe('SDK public lifecycle', () => {
     }
   });
 
-  it('reads the copied lifecycle config at release after updateConfig resolves', async () => {
+  it('reads the copied lifecycle config at release after replaceConfig resolves', async () => {
     const gate = transportGate();
     const first = await create({
       namespace: 'lifecycle-updated',
@@ -179,7 +179,7 @@ describe('SDK public lifecycle', () => {
         customSendMessage: gate.customSendMessage,
       },
     };
-    await first.updateConfig(nextConfig);
+    await first.replaceConfig(nextConfig);
     nextConfig.lifecycle.releaseGraceMs = 1;
     const sending = first.messaging.send('updated request');
     void sending.catch((): void => undefined);
@@ -308,7 +308,7 @@ describe('SDK public lifecycle', () => {
         },
       },
     };
-    await expect(handle.updateConfig(updated)).resolves.toBeUndefined();
+    await expect(handle.replaceConfig(updated)).resolves.toBeUndefined();
     updated.messaging.customSendMessage = async () => {
       calls.push('caller mutation');
     };
@@ -355,7 +355,7 @@ describe('SDK public lifecycle', () => {
         'Another handle destroyed this chat'
       );
       await expect(
-        current.updateConfig({ namespace: 'peer-unused' })
+        current.replaceConfig({ namespace: 'peer-unused' })
       ).rejects.toThrow('Another handle destroyed this chat');
       expect(current.messaging.clearError()).toBeUndefined();
       expect(current.messaging.removeFile('absent')).toBeUndefined();
@@ -371,7 +371,7 @@ describe('SDK public lifecycle', () => {
       expect(changes).toEqual([]);
       next.destroy();
       await expect(
-        next.updateConfig({ namespace: 'unused' })
+        next.replaceConfig({ namespace: 'unused' })
       ).resolves.toBeUndefined();
     } finally {
       unsubscribe();

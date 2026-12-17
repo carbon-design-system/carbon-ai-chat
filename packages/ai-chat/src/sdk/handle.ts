@@ -45,7 +45,7 @@ interface ChatSDKHandle extends ChatInstance {
    * its current state. Its listeners stop: the `on` and `once` handlers and
    * state listeners it added are removed, so a handle that adopts the chat
    * never runs them. It takes no new ones, and `off` still works without
-   * touching another handle's handlers. `updateConfig` changes nothing, and
+   * touching another handle's handlers. `replaceConfig` changes nothing, and
    * `destroy` still ends the conversation.
    *
    * Once the chat has shut down, the handle reaches nothing, not even a new
@@ -68,15 +68,15 @@ interface ChatSDKHandle extends ChatInstance {
   destroy(): void;
 
   /**
-   * Replaces the config rather than merging into it, so a field left out
-   * returns to its default. Copies what it's given, as `createChatSDK` does.
+   * Replaces the whole config. A field you leave out returns to its default.
+   * Copies what it's given, as `createChatSDK` does.
    * Resolves once the change has been applied. Resolves doing nothing
    * once this handle is released or its chat has shut down.
    *
    * Rejects, changing nothing, if the new namespace already has a chat, or if
    * another handle destroyed the chat.
    */
-  updateConfig(next: ChatSDKConfig): Promise<void>;
+  replaceConfig(next: ChatSDKConfig): Promise<void>;
 }
 
 /**
@@ -314,7 +314,7 @@ function createHandle(
       void serviceManager.destroy();
       claim?.end();
     },
-    updateConfig: async (next) => {
+    replaceConfig: async (next) => {
       if (destroyedElsewhere()) {
         return stoppedResult('destroyedElsewhere', 'promise');
       }

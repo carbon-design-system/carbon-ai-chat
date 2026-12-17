@@ -96,7 +96,7 @@ describe('SDK runtime service-desk config', () => {
           void starting.catch((): void => undefined);
           await bounded(entered.promise, 'Pre-start entry');
           expect(sdk.state.get().humanAgent.isConnecting).toBe(false);
-          await sdk.updateConfig({ serviceDeskFactory: second.factory });
+          await sdk.replaceConfig({ serviceDeskFactory: second.factory });
           expect(second.factories).toBe(0);
           const factoriesAtEnd: number[] = [];
           sdk.on({

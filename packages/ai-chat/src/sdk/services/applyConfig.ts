@@ -22,7 +22,7 @@ import type { ServiceManager } from './ServiceManager';
 
 /**
  * Applies a replaced config to a running chat, without rebooting it. It is the
- * one update path: `ChatSDKHandle.updateConfig` calls it, and so does the
+ * one update path: `ChatSDKHandle.replaceConfig` calls it, and so does the
  * prebuilt chat when its host's config changes, before the view's own steps.
  *
  * The steps before the service desk's run before this returns its promise, so

@@ -195,7 +195,7 @@ describe('the handle (#1732 O9–O11)', () => {
         'release',
         'serviceDesk',
         'state',
-        'updateConfig',
+        'replaceConfig',
       ].sort()
     );
     expect(Object.keys(chat.messaging).sort()).toEqual(
@@ -217,7 +217,7 @@ describe('the handle (#1732 O9–O11)', () => {
     expect(callbackInstance).not.toBe(chat);
     expect('release' in callbackInstance).toBe(false);
     expect('destroy' in callbackInstance).toBe(false);
-    expect('updateConfig' in callbackInstance).toBe(false);
+    expect('replaceConfig' in callbackInstance).toBe(false);
     const handler = {
       type: BusEventType.SEND as const,
       handler: (): void => undefined,

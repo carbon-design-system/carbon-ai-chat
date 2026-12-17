@@ -192,7 +192,7 @@ describe('SDK released handle', () => {
     await expect(first.serviceDesk.endConversation()).rejects.toThrow(
       'Another handle destroyed this chat'
     );
-    await expect(first.updateConfig({ namespace })).rejects.toThrow(
+    await expect(first.replaceConfig({ namespace })).rejects.toThrow(
       'Another handle destroyed this chat'
     );
   });
@@ -205,7 +205,7 @@ describe('SDK released handle', () => {
       handle.messaging.send('after own destroy')
     ).resolves.toBeUndefined();
     await expect(
-      handle.updateConfig({ namespace: 'released-own-destroy' })
+      handle.replaceConfig({ namespace: 'released-own-destroy' })
     ).resolves.toBeUndefined();
   });
 });

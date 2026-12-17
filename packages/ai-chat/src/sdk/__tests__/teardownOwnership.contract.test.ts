@@ -91,7 +91,7 @@ describe('SDK teardown ownership', () => {
         'read only mode'
       );
       await expect(
-        first.updateConfig({ namespace: 'owner-unclaimed', isReadonly: false })
+        first.replaceConfig({ namespace: 'owner-unclaimed', isReadonly: false })
       ).resolves.toBeUndefined();
       await expect(current.messaging.send('still readonly')).rejects.toThrow(
         'read only mode'
@@ -106,7 +106,7 @@ describe('SDK teardown ownership', () => {
       });
       try {
         let currentSends = 0;
-        await current.updateConfig({
+        await current.replaceConfig({
           namespace,
           messaging: {
             skipWelcome: true,
@@ -467,7 +467,7 @@ describe('SDK teardown ownership', () => {
       expect(b.state.get().humanAgent.isConnected).toBe(true);
       a.destroy();
       await bounded(deskA.entered, 'Prior A end entry');
-      await b.updateConfig({
+      await b.replaceConfig({
         namespace: 'owner-joined-destination',
         messaging: { skipWelcome: true },
         serviceDeskFactory: deskB.factory,

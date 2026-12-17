@@ -86,7 +86,7 @@ describe('SDK namespace lifecycle', () => {
       'read only mode'
     );
     await expect(
-      current.updateConfig({ namespace: 'owner-taken', isReadonly: false })
+      current.replaceConfig({ namespace: 'owner-taken', isReadonly: false })
     ).rejects.toThrow(
       'A chat with the namespace "owner-taken" is already running'
     );
@@ -94,12 +94,12 @@ describe('SDK namespace lifecycle', () => {
       'read only mode'
     );
     await expect(
-      current.updateConfig({ messaging: { skipWelcome: true } })
+      current.replaceConfig({ messaging: { skipWelcome: true } })
     ).rejects.toThrow('A chat with no namespace is already running');
     await expect(scope.create({ namespace: 'owner-mine' })).rejects.toThrow(
       'already running'
     );
-    await current.updateConfig({
+    await current.replaceConfig({
       namespace: 'owner-moved',
       messaging: { skipWelcome: true, customSendMessage: () => undefined },
     });
