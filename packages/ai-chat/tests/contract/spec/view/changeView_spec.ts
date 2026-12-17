@@ -432,6 +432,109 @@ describe('the view at load', () => {
     expect(instance.getState().viewState).toEqual(ALL_CLOSED);
   });
 
+  it('renders, stays all closed, and logs the error once when a view:pre:change handler throws at load', async () => {
+    const error = new Error('handler failed at load');
+    const consoleError = jest
+      .spyOn(console, 'error')
+      .mockImplementation(() => undefined);
+    const onAfterRender = jest.fn();
+    let events: EventRecorder;
+    // contractChat resolves only once the chat renders.
+    const { instance } = await contractChat({
+      messaging: { skipWelcome: true },
+      onBeforeRender: (handed) => {
+        // Recorded first: the throw skips the handlers added after it.
+        events = recordEvents(handed, VIEW_EVENTS);
+        handed.once({
+          type: BusEventType.VIEW_PRE_CHANGE,
+          handler: () => {
+            throw error;
+          },
+        });
+      },
+      onAfterRender,
+    });
+    const errorLogs = consoleError.mock.calls.filter((args) =>
+      args.includes(error)
+    );
+    consoleError.mockRestore();
+    expect(errorLogs).toEqual([
+      [expect.stringContaining(BusEventType.VIEW_PRE_CHANGE), error],
+    ]);
+    expect(onAfterRender).toHaveBeenCalledWith(instance);
+    expect(events.types()).toEqual([BusEventType.VIEW_PRE_CHANGE]);
+    expect(instance.getState().viewState).toEqual(ALL_CLOSED);
+  });
+
+  it('renders, stays all closed, and logs the error once when a view:pre:change handler throws while openChatByDefault opens the main window', async () => {
+    const error = new Error('handler failed at load');
+    const consoleError = jest
+      .spyOn(console, 'error')
+      .mockImplementation(() => undefined);
+    const onAfterRender = jest.fn();
+    let events: EventRecorder;
+    const { instance } = await contractChat({
+      openChatByDefault: true,
+      messaging: { skipWelcome: true },
+      onBeforeRender: (handed) => {
+        events = recordEvents(handed, VIEW_EVENTS);
+        handed.once({
+          type: BusEventType.VIEW_PRE_CHANGE,
+          handler: () => {
+            throw error;
+          },
+        });
+      },
+      onAfterRender,
+    });
+    const errorLogs = consoleError.mock.calls.filter((args) =>
+      args.includes(error)
+    );
+    consoleError.mockRestore();
+    expect(errorLogs).toEqual([
+      [expect.stringContaining(BusEventType.VIEW_PRE_CHANGE), error],
+    ]);
+    expect(onAfterRender).toHaveBeenCalledWith(instance);
+    expect(events.types()).toEqual([BusEventType.VIEW_PRE_CHANGE]);
+    expect(instance.getState().viewState).toEqual(ALL_CLOSED);
+  });
+
+  it('renders with the launcher and logs the error once when a view:change handler throws at load', async () => {
+    const error = new Error('handler failed at load');
+    const consoleError = jest
+      .spyOn(console, 'error')
+      .mockImplementation(() => undefined);
+    const onAfterRender = jest.fn();
+    let events: EventRecorder;
+    const { instance } = await contractChat({
+      messaging: { skipWelcome: true },
+      onBeforeRender: (handed) => {
+        events = recordEvents(handed, VIEW_EVENTS);
+        handed.once({
+          type: BusEventType.VIEW_CHANGE,
+          handler: () => {
+            throw error;
+          },
+        });
+      },
+      onAfterRender,
+    });
+    const errorLogs = consoleError.mock.calls.filter((args) =>
+      args.includes(error)
+    );
+    consoleError.mockRestore();
+    expect(errorLogs).toEqual([
+      [expect.stringContaining(BusEventType.VIEW_CHANGE), error],
+    ]);
+    expect(onAfterRender).toHaveBeenCalledWith(instance);
+    expect(events.types()).toEqual([
+      BusEventType.VIEW_PRE_CHANGE,
+      BusEventType.VIEW_CHANGE,
+    ]);
+    // view:change fires after the store takes the new view, so the launcher stays.
+    expect(instance.getState().viewState).toEqual(LAUNCHER_ONLY);
+  });
+
   it('starts the chat when a view:pre:change handler opens the main window at load', async () => {
     const backend = fakeBackend({ autoResolve: true });
     const { instance } = await contractChat({
