@@ -191,7 +191,7 @@ This package's command has its own name, so it doesn't clash with Carbon's `crea
 - **The prefix** uses lowercase letters, digits, and hyphens, and starts with a letter. The command rejects `cds` and any prefix that starts with `cds-`, so `cds-custom` can't be recreated. Pick a new one, such as `acme`.
 - **What takes the prefix:** tag names (`<acme-aichat-card>`, `<acme-button>`), event names (`acme-aichat-…`), and Carbon's `cds--` classes. Design tokens keep `--cds-*`, so your Carbon theme still applies.
 - **The copied files import Lit, React, and other packages.** Install them as direct dependencies of the project that holds the output. If the output can't reach one, the command stops and names the package and version to install.
-- **Rerun the command** after each upgrade of this package, from a package script or by hand before you commit the output. The "Keep the generated folder current" table in the `@carbon/ai-chat` Angular guide compares the two ways.
+- **Rerun the command** after each upgrade of this package, from a package script or by hand before you commit the output. The ["Keep the generated folder current"](https://chat.carbondesignsystem.com/tag/alpha/docs/documents/Angular.html#keep-the-generated-folder-current) table in the `@carbon/ai-chat` Angular guide compares the two ways.
 
 ### A custom tag name, for one leaf element
 
