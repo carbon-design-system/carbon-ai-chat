@@ -31,7 +31,9 @@ import {
   ids,
   recordEvents,
   responseOf,
+  shownText,
   slotted,
+  walk,
 } from '../../helpers';
 
 /** A user_defined item, nested inside the container types below. */
@@ -175,36 +177,6 @@ describeShared('response types through addMessage', (makeDriver) => {
     }
   );
 });
-
-/** Every element under `root`, through open shadow roots. */
-function* walk(root: ParentNode): Generator<Element> {
-  for (const element of Array.from(root.querySelectorAll('*'))) {
-    yield element;
-    if (element.shadowRoot) {
-      yield* walk(element.shadowRoot);
-    }
-  }
-}
-
-/** The text a node shows, following shadow roots and slots. */
-function shownText(node: Node): string {
-  if (node.nodeType === Node.TEXT_NODE) {
-    return node.textContent ?? '';
-  }
-  if (!(node instanceof Element) || node.tagName === 'STYLE') {
-    return '';
-  }
-  if (node instanceof HTMLSlotElement) {
-    const assigned = node.assignedNodes({ flatten: true });
-    return (assigned.length ? assigned : Array.from(node.childNodes))
-      .map(shownText)
-      .join('');
-  }
-  const children = node.shadowRoot
-    ? node.shadowRoot.childNodes
-    : node.childNodes;
-  return Array.from(children).map(shownText).join('');
-}
 
 /** An element's accessible name, for the few ways the chat names one. */
 function nameOf(element: Element): string {

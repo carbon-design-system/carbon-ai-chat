@@ -32,7 +32,7 @@ function* descendants(root: ParentNode): Generator<Element> {
  * `root` itself when it is an element, its shadow tree, and everything under
  * it, through open shadow roots.
  */
-function* walk(root: ParentNode): Generator<Element> {
+export function* walk(root: ParentNode): Generator<Element> {
   if (root instanceof Element) {
     yield root;
     if (root.shadowRoot) {
