@@ -48,9 +48,9 @@ class CDSAIChatButton extends CDSButton {
   @property({ type: Boolean, attribute: 'is-quick-action' })
   isQuickAction = false;
 
-  // Blocks programmatic el.click() when isSelected — `inert` only blocks user
-  // input, not programmatic calls. Registered manually (not via @HostListener)
-  // to avoid mutating the shared CDSButton._hostListeners table.
+  // Blocks every click on a selected button, including programmatic el.click()
+  // and activation from a screen reader. Registered manually (not via
+  // @HostListener) to avoid mutating the shared CDSButton._hostListeners table.
   private readonly _handleSelectedClick = (e: Event): void => {
     if (this.isSelected) {
       e.stopImmediatePropagation();
@@ -99,6 +99,30 @@ class CDSAIChatButton extends CDSButton {
     }
   }
 
+  updated(changedProps: PropertyValues<this>): void {
+    super.updated(changedProps);
+    const button = this.shadowRoot?.querySelector('button');
+    if (!button) {
+      return;
+    }
+    // Carbon's template only sets aria-pressed on ghost icon-only buttons, so
+    // the chosen quick action's state is set here, after each render.
+    const isChosen = this.isQuickAction && this.isSelected;
+    if (isChosen) {
+      button.setAttribute('aria-pressed', 'true');
+      button.setAttribute('aria-disabled', 'true');
+    } else if (this._exposesChosenState) {
+      button.removeAttribute('aria-pressed');
+      button.removeAttribute('aria-disabled');
+    }
+    this._exposesChosenState = isChosen;
+  }
+
+  /**
+   * @internal
+   */
+  private _exposesChosenState = false;
+
   private _normalizeButtonState(changedProps: PropertyValues<this>): void {
     if (this.isQuickAction) {
       this.size = CHAT_BUTTON_SIZE.SMALL;
@@ -106,12 +130,11 @@ class CDSAIChatButton extends CDSButton {
         this.kind = CHAT_BUTTON_KIND.GHOST;
       }
 
-      // When isSelected, set the HTML `inert` attribute on the host element to
-      // block pointer and keyboard interaction. This leaves `this.disabled`
-      // untouched so it always reflects exactly what the consumer set.
-      // tabIndex is also set explicitly — `inert` alone doesn't update it.
+      // A selected button stays in the accessibility tree so screen readers
+      // can still find the choice. It leaves `this.disabled` untouched so it
+      // always reflects exactly what the consumer set; the click listener,
+      // tabIndex, and aria-disabled make it unavailable instead.
       const isBlocked = this.isSelected || this.disabled;
-      this.inert = this.isSelected;
       this.tabIndex = isBlocked ? -1 : 0;
       this.toggleAttribute('data-is-selected', this.isSelected);
 
