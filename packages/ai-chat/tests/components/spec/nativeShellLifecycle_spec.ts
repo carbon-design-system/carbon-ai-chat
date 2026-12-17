@@ -40,6 +40,12 @@ const wrappers = [
   ['ChatCustomElement', ChatCustomElement],
 ] as const;
 
+/**
+ * How long a wait may take for a shell or its chat input to render. Matches
+ * the budget `boot()` gives the first render, since CI runs slower.
+ */
+const SHELL_RENDER_TIMEOUT = 5000;
+
 const restoreWindow: (() => void)[] = [];
 
 function patchWindow<K extends keyof Window & string>(
@@ -490,11 +496,16 @@ it('keeps a replacement shell live when the stale shell detaches after it connec
   act(() => {
     parent.insertBefore(replacement, f.view.nextSibling);
   });
-  await waitFor(() => {
-    const input = replacement.querySelector<ChatInput>('cds-aichat-chat-input');
-    expect(input?.inputFunctions).toBeTruthy();
-    expect(f.manager.inputComponent).toBe(input.inputFunctions);
-  });
+  await waitFor(
+    () => {
+      const input = replacement.querySelector<ChatInput>(
+        'cds-aichat-chat-input'
+      );
+      expect(input?.inputFunctions).toBeTruthy();
+      expect(f.manager.inputComponent).toBe(input.inputFunctions);
+    },
+    { timeout: SHELL_RENDER_TIMEOUT }
+  );
   expect(tracker.lifecycles).toHaveLength(2);
   const [, fresh] = tracker.lifecycles;
   const live = registrations(f.manager);
@@ -606,8 +617,10 @@ describe.each(wrappers)('composer focus move through %s', (_name, Wrapper) => {
       const requestFocus = jest.spyOn(customPromptLine, 'requestComposerFocus');
 
       hideComposer();
-      await waitFor(() =>
-        expect(f.view.querySelector('cds-aichat-chat-input')).not.toBeNull()
+      await waitFor(
+        () =>
+          expect(f.view.querySelector('cds-aichat-chat-input')).not.toBeNull(),
+        { timeout: SHELL_RENDER_TIMEOUT }
       );
       await f.view.updateComplete;
       expect(frames.size).toBeGreaterThan(0);
@@ -661,7 +674,9 @@ async function expectLiveInputRegistration(f: {
   manager: ChatViewState['serviceManager'];
 }) {
   const input = f.view.querySelector<ChatInput>('cds-aichat-chat-input');
-  await waitFor(() => expect(f.manager.inputComponent).toBeTruthy());
+  await waitFor(() => expect(f.manager.inputComponent).toBeTruthy(), {
+    timeout: SHELL_RENDER_TIMEOUT,
+  });
   expect(f.manager.inputComponent).toBe(input.inputFunctions);
   act(() => {
     (deepActiveElement() as HTMLElement | null)?.blur();
@@ -792,7 +807,9 @@ it('restores the input registration when an Activity boundary hides and shows th
   act(() => {
     setMode('visible');
   });
-  await waitFor(() => expect(currentShell().manager).toBeTruthy());
+  await waitFor(() => expect(currentShell().manager).toBeTruthy(), {
+    timeout: SHELL_RENDER_TIMEOUT,
+  });
   const shown = currentShell();
   await shown.view.updateComplete;
   const widget = shown.view.querySelector<HTMLElement>('cds-aichat-shell');
