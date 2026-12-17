@@ -93,21 +93,22 @@ describe('state.get', () => {
   });
 });
 
-// @covers instance.state.get state.customPanels.history
+// @covers instance.state.get instance.getState state.customPanels.history
 // @covers state.customPanels.history.isOpen config.history.isOn
 // @covers config.history.startClosed
 describe('history state', () => {
   contractSetup();
 
-  it('mirrors customPanels.history as the history panel opens and closes', async () => {
+  it('reports the history panel only under customPanels.history as it opens and closes', async () => {
     const { instance } = await contractChat({
       history: { isOn: true, startClosed: true },
     });
     await changeView(instance, ViewType.MAIN_WINDOW);
     const history = () => {
       const state = instance.state.get();
-      expect(state.history).toEqual(state.customPanels.history);
-      return state.history;
+      expect(Object.keys(state)).not.toContain('history');
+      expect(Object.keys(instance.getState())).not.toContain('history');
+      return state.customPanels.history;
     };
     expect(history().isOpen).toBe(false);
     await act(async () => {
