@@ -29,9 +29,15 @@ Always run `npm run lint` + `npm run lint:license` before opening a PR if you to
 
 If you deleted a file, dropped an `export`, or removed the last caller of one, also run `npm run lint:dead` — knip fails on source files nothing imports and on exports nothing reads. Nothing runs it for you: it is deliberately outside `ci-check` and CI, so an orphan you leave behind lands quietly unless you run it here.
 
+**Run the gate against the current base tip.** CI tests the PR merged with its current base, so a gate run on an old base can pass locally and fail there. Fetch the base, then merge it or confirm it is an ancestor of `HEAD` (`git merge-base --is-ancestor origin/<base> HEAD`). Then run the gate. A local gate against a stale base doesn't count.
+
+**When `packages/ai-chat/` code or contract tests changed, make `npm run contract:manifest:check` your last command before hand-back.** Run it after the final commit's changes. Any later edit, even a test rename, can leave the manifest stale. To fix a stale manifest, follow the [manifest workflow](../packages/ai-chat/references/tests.md#guard-contract-edits-with-the-manifest).
+
 Report a gate in your hand-back to the developer by showing it: the command you ran and what its output said. PR content follows [caic-pr](../.bob/skills/caic-pr/SKILL.md), which leaves out checks CI runs. "Tests pass" is a claim about the gate, not the gate — and a gate that goes green because an assertion was loosened, a case was deleted, a case was skipped, or a snapshot was regenerated to match current output is not the gate passing either. If you had to change a proof to get green, say which one and why; that is a finding, not a step. The result of a test that reads built output also names the build it ran against, or says that build freshness is unknown → [report the build with the test](commands.md#report-the-build-with-the-test).
 
 Before declaring a task done, self-review the diff against this repo's review rubric — the `caic-review` skill carries it. Prefer a sub-agent for independence and to keep the main conversation lean. Act on **Blocker** findings before handing back; surface **Important** findings to the user.
+
+**After you push, read the PR's first CI run before you call the task done** → [reading a pushed PR's CI](commands.md#reading-a-pushed-prs-ci). A red run means not done, even when the failure came in through the base. Fix it, or report it in your hand-back.
 
 ## Related guidance
 
