@@ -128,7 +128,15 @@ const SIGNALS: Record<string, (sdk: ChatSDKHandle, seen: Watched) => void> = {
   Transfer: (sdk) => {
     expect(sdk.state.get().humanAgent).toMatchObject({
       isConnected: true,
+      isTransferring: true,
       responseUserProfile: NOTE_TRANSFER_AGENT,
+    });
+  },
+  'Transfer, no agent named': (sdk) => {
+    expect(sdk.state.get().humanAgent).toMatchObject({
+      isConnected: true,
+      isTransferring: true,
+      responseUserProfile: NOTE_AGENT,
     });
   },
   'Agent left': (sdk) => {

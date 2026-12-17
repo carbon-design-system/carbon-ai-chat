@@ -37,7 +37,7 @@ import type { ChatSDKHandle } from './handle';
  * | --- | --- |
  * | An agent joined | `isConnected` turns `true`, and `responseUserProfile` is the agent. |
  * | Reload warning | Nothing. You know whether your service desk can reconnect and whether you save the agent state. |
- * | Transfer | With a profile, `responseUserProfile` becomes the new agent, as when an agent joins. With none, nothing changes. |
+ * | Transfer | `isTransferring` turns `true`. With a profile, `responseUserProfile` becomes the next agent in the same update. `isTransferring` turns `false` when the next agent joins or the chat ends. |
  * | The agent left | `responseUserProfile` turns `null`, and `isConnected` stays `true`. |
  * | The chat ended | `human_agent:endChat` fires with `endedByHumanAgent`, and `isConnected` turns `false`. An end the user asks for comes from your own `serviceDesk.endConversation()` call. |
  * | Ended after a failed reconnect | `isConnected` turns from `true` to `false` after the chat loads. `isReconnecting` turns `true` first only when the desk can reconnect. No `human_agent:endChat` fires. |

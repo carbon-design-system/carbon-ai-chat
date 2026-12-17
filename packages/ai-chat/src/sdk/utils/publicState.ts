@@ -219,6 +219,10 @@ const fieldDefinitions: readonly PublicStateFieldDefinition[] = [
     ]) =>
       freezeClone({
         ...(persisted as object),
+        // A connection saved without the key reads as no transfer.
+        isTransferring: Boolean(
+          (persisted as { isTransferring?: boolean }).isTransferring
+        ),
         isConnecting,
         isScreenSharing,
         isReconnecting,

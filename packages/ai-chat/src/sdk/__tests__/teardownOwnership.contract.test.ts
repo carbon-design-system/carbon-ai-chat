@@ -242,6 +242,7 @@ describe('SDK teardown ownership', () => {
         expect(saved[0]).toEqual({
           isConnected: false,
           isSuspended: false,
+          isTransferring: false,
           responseUserProfile: null,
           responseUserProfiles: {},
         });

@@ -611,6 +611,7 @@ interface PendingUpload (src/types/instance/ChatSDKState.ts)
 interface PersistedHumanAgentState (src/types/state/PersistedHumanAgentState.ts)
   isConnected: boolean
   isSuspended: boolean
+  isTransferring?: boolean
   responseUserProfile?: ResponseUserProfile
   responseUserProfiles: Record<string, ResponseUserProfile>
   serviceDeskState?: unknown

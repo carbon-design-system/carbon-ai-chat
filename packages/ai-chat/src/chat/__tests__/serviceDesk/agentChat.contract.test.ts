@@ -108,6 +108,7 @@ describe('state.humanAgent', () => {
       isConnected: false,
       isConnecting: false,
       isSuspended: false,
+      isTransferring: false,
       responseUserProfiles: {},
       responseUserProfile: null,
       ...NO_AGENT_ACTIVITY,
@@ -141,6 +142,7 @@ describe('state.humanAgent', () => {
     expect(humanAgent(instance)).toEqual(
       expect.objectContaining({
         isConnected: true,
+        isTransferring: true,
         responseUserProfile: EVE,
         responseUserProfiles: { [DANA.id]: DANA, [EVE.id]: EVE },
       })
@@ -149,8 +151,31 @@ describe('state.humanAgent', () => {
     expect(humanAgent(instance)).toEqual(
       expect.objectContaining({
         isConnected: true,
+        isTransferring: true,
         responseUserProfile: null,
         responseUserProfiles: { [DANA.id]: DANA, [EVE.id]: EVE },
+      })
+    );
+  });
+
+  it('saves a transfer with no agent named through persistedState', async () => {
+    const desk = fakeDesk();
+    const saved: boolean[] = [];
+    const { instance } = await deskChat(desk, {
+      persistedState: {
+        onStateChange: (state) => {
+          saved.push(state.humanAgentState.isTransferring);
+        },
+      },
+    });
+    await joined(instance, desk);
+    await act(() => desk.callback().beginTransferToAnotherAgent());
+    expect(saved[saved.length - 1]).toBe(true);
+    expect(humanAgent(instance)).toEqual(
+      expect.objectContaining({
+        isConnected: true,
+        isTransferring: true,
+        responseUserProfile: DANA,
       })
     );
   });
@@ -164,6 +189,7 @@ describe('state.humanAgent', () => {
       isConnected: false,
       isConnecting: false,
       isSuspended: false,
+      isTransferring: false,
       responseUserProfiles: { [DANA.id]: DANA },
       responseUserProfile: null,
       ...NO_AGENT_ACTIVITY,

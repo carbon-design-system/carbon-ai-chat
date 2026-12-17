@@ -21,6 +21,7 @@ import {
 import actions from '../../store/actions';
 import {
   agentUpdateIsTyping,
+  beginHumanAgentTransfer,
   endChat,
   setAgentAvailability,
   setHumanAgentJoined,
@@ -1653,6 +1654,9 @@ class ServiceDeskCallbackImpl<
    * optional if the service desk doesn't have the information available. This message simply tells the chat widget
    * that the transfer has started. The service desk should inform the widget when the transfer is complete by
    * sending a {@link agentJoined} message later.
+   *
+   * Sets `isTransferring` until the next agent joins or the agent conversation
+   * ends. A named agent becomes `responseUserProfile` in the same update.
    */
   async beginTransferToAnotherAgent(profile?: ResponseUserProfile) {
     if (this.isDisconnected) {
@@ -1663,12 +1667,10 @@ class ServiceDeskCallbackImpl<
       return;
     }
 
-    if (profile) {
-      // Update the store with the current agent's profile information.
-      this.serviceManager.store.dispatch(
-        setHumanAgentJoined(cloneDeep(profile))
-      );
-    }
+    // One dispatch, so no update shows the named agent joined without the transfer.
+    this.serviceManager.store.dispatch(
+      beginHumanAgentTransfer(profile ? cloneDeep(profile) : undefined)
+    );
 
     await this.service.addHumanAgentLocalMessage(
       TRANSFER_TO_HUMAN_AGENT,

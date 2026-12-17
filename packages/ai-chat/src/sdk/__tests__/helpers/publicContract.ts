@@ -216,6 +216,14 @@ export const AGENT_NOTE_SCENARIOS: AgentNoteScenario[] = [
     prebuilt: [HUMAN_AGENT_JOINED, TRANSFER_TO_HUMAN_AGENT],
   },
   {
+    note: 'Transfer, no agent named',
+    drive: async (chat, callback) => {
+      await joinAgent(chat, callback);
+      await callback().beginTransferToAnotherAgent();
+    },
+    prebuilt: [HUMAN_AGENT_JOINED, TRANSFER_TO_HUMAN_AGENT],
+  },
+  {
     note: 'Agent left',
     drive: async (chat, callback) => {
       await joinAgent(chat, callback);

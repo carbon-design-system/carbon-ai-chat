@@ -104,6 +104,7 @@ const DEFAULT_PERSISTED_TO_BROWSER: PersistedState = {
   humanAgentState: {
     isConnected: false,
     isSuspended: false,
+    isTransferring: false,
     responseUserProfiles: {},
     responseUserProfile: null,
   },

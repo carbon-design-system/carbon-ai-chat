@@ -21,6 +21,7 @@ const HA_SET_HUMAN_AGENT_AVAILABILITY = 'HA_SET_HUMAN_AGENT_AVAILABILITY';
 const HA_SET_IS_CONNECTING = 'HA_SET_IS_CONNECTING';
 const HA_SET_IS_RECONNECTING = 'HA_SET_IS_RECONNECTING';
 const HA_SET_HUMAN_AGENT_JOINED = 'HA_SET_HUMAN_AGENT_JOINED';
+const HA_BEGIN_TRANSFER = 'HA_BEGIN_TRANSFER';
 const HA_SET_HUMAN_AGENT_LEFT_CHAT = 'HA_SET_HUMAN_AGENT_LEFT_CHAT';
 const HA_END_CHAT = 'HA_END_CHAT';
 const HA_UPDATE_CAPABILITIES = 'HA_UPDATE_CAPABILITIES';
@@ -84,6 +85,14 @@ function setHumanAgentJoined(responseUserProfile: ResponseUserProfile) {
 }
 
 /**
+ * Starts a transfer to another agent. With a profile, that agent also joins, in
+ * the same dispatch, so no update shows the agent joined without the transfer.
+ */
+function beginHumanAgentTransfer(responseUserProfile?: ResponseUserProfile) {
+  return { type: HA_BEGIN_TRANSFER, responseUserProfile };
+}
+
+/**
  * Updates Carbon AI Chat with the capabilities supported by the service desk.
  */
 function updateCapabilities(capabilities: Partial<ServiceDeskCapabilities>) {
@@ -135,6 +144,7 @@ function agentUpdateIsTyping(isTyping: boolean) {
 export {
   HA_SET_HUMAN_AGENT_AVAILABILITY,
   HA_SET_HUMAN_AGENT_JOINED,
+  HA_BEGIN_TRANSFER,
   HA_SET_HUMAN_AGENT_LEFT_CHAT,
   HA_END_CHAT,
   HA_SET_IS_CONNECTING,
@@ -150,6 +160,7 @@ export {
   setIsReconnecting,
   setAgentAvailability,
   setHumanAgentJoined,
+  beginHumanAgentTransfer,
   setHumanAgentLeftChat,
   endChat,
   updateCapabilities,

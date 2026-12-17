@@ -212,6 +212,11 @@ export interface ServiceDeskCallback<TPersistedStateType = unknown> {
    * optional if the service desk doesn't have the information available. This message simply tells the chat widget
    * that the transfer has started. The service desk should inform the widget when the transfer is complete by
    * sending a {@link agentJoined} message later.
+   *
+   * The chat sets {@link PersistedHumanAgentState.isTransferring} to `true` until the next agent joins or the
+   * conversation with the agent ends. With a profile, that agent becomes
+   * {@link PersistedHumanAgentState.responseUserProfile} in the same update. To call off a transfer, call
+   * {@link agentJoined} with the current agent.
    */
   beginTransferToAnotherAgent(profile?: ResponseUserProfile): Promise<void>;
 
