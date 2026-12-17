@@ -30,7 +30,6 @@ import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.j
 import {
   BusEventType,
   PanelType,
-  type BusEvent,
   type BusEventWorkspaceClose,
   type BusEventWorkspaceOpen,
   type BusEventWorkspacePreOpen,
@@ -111,14 +110,12 @@ export class Demo extends LitElement {
     });
   };
 
-  workspacePanelPreOpenHandler = (event: BusEvent) => {
-    const preOpen = event as BusEventWorkspacePreOpen;
+  workspacePanelPreOpenHandler = (preOpen: BusEventWorkspacePreOpen) => {
     // Debug wiring so the order of WORKSPACE_PRE_OPEN/OPEN/CLOSE is observable in the console.
     console.log(preOpen, 'Workspace panel pre-open');
   };
 
-  workspacePanelOpenHandler = (event: BusEvent) => {
-    const open = event as BusEventWorkspaceOpen;
+  workspacePanelOpenHandler = (open: BusEventWorkspaceOpen) => {
     // Debug wiring so the order of WORKSPACE_PRE_OPEN/OPEN/CLOSE is observable in the console.
     console.log(open, 'Workspace panel opened');
 
@@ -130,8 +127,7 @@ export class Demo extends LitElement {
     this.workspaceType = (additionalData as { type?: string })?.type || null;
   };
 
-  workspacePanelCloseHandler = (event: BusEvent) => {
-    const close = event as BusEventWorkspaceClose;
+  workspacePanelCloseHandler = (close: BusEventWorkspaceClose) => {
     // Debug wiring so the order of WORKSPACE_PRE_OPEN/OPEN/CLOSE is observable in the console.
     console.log(close, 'Workspace panel closed');
 

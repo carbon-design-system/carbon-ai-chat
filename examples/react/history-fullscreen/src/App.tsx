@@ -26,8 +26,6 @@
  */
 
 import {
-  BusEvent,
-  BusEventStateChange,
   BusEventType,
   ChatCustomElement,
   ChatInstance,
@@ -77,8 +75,8 @@ function App() {
     // subscribe to BusEventType.STATE_CHANGE so the writeable history panel can re-render when `customPanels.history.isMobile` flips between desktop and mobile breakpoints.
     instance.on({
       type: BusEventType.STATE_CHANGE,
-      handler: (event: BusEvent) => {
-        const { previousState, newState } = event as BusEventStateChange;
+      handler: (event) => {
+        const { previousState, newState } = event;
         if (
           previousState?.customPanels.history.isMobile !==
           newState?.customPanels.history.isMobile

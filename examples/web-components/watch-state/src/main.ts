@@ -29,8 +29,6 @@ import '@carbon/ai-chat/dist/es/web-components/cds-aichat-container/index.js';
 
 import {
   BusEventType,
-  type BusEvent,
-  type BusEventStateChange,
   type ChatInstance,
   type PublicConfig,
 } from '@carbon/ai-chat';
@@ -90,8 +88,8 @@ export class Demo extends LitElement {
     // mutation emitted by ChatInstance.
     instance.on({
       type: BusEventType.STATE_CHANGE,
-      handler: (event: BusEvent) => {
-        const { previousState, newState } = event as BusEventStateChange;
+      handler: (event) => {
+        const { previousState, newState } = event;
         const isHomescreen = newState.homeScreenState.isHomeScreenOpen;
         // STATE_CHANGE fires for every state slice; gate the mirror update
         // on a real `isHomeScreenOpen` transition to avoid redundant Lit

@@ -32,8 +32,6 @@ import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.j
 
 import {
   BusEventType,
-  type BusEvent,
-  type BusEventStateChange,
   type ChatInstance,
   type PublicConfig,
   type RenderUserDefinedState,
@@ -94,8 +92,8 @@ export class Demo extends LitElement {
     // BusEventType.STATE_CHANGE: mirror `activeResponseId` into a reactive @state so Lit's `updated()` lifecycle fires and tracked elements can refresh (including for the change emitted by insertHistory below).
     instance.on({
       type: BusEventType.STATE_CHANGE,
-      handler: (event: BusEvent) => {
-        const { previousState, newState } = event as BusEventStateChange;
+      handler: (event) => {
+        const { previousState, newState } = event;
         // Guard against unrelated state changes so we only re-render when the active response actually flipped.
         if (previousState?.activeResponseId !== newState?.activeResponseId) {
           this.activeResponseId = newState.activeResponseId ?? null;

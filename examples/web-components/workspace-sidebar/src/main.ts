@@ -35,8 +35,6 @@ import {
   CornersType,
   PanelType,
   ViewType,
-  type BusEvent,
-  type BusEventStateChange,
   type BusEventViewChange,
   type BusEventViewPreChange,
   type BusEventWorkspaceClose,
@@ -124,8 +122,8 @@ export class Demo extends LitElement {
     // Track activeResponseId so workspace components can correlate UI to the in-flight assistant turn.
     instance.on({
       type: BusEventType.STATE_CHANGE,
-      handler: (event: BusEvent) => {
-        const { previousState, newState } = event as BusEventStateChange;
+      handler: (event) => {
+        const { previousState, newState } = event;
         if (previousState?.activeResponseId !== newState?.activeResponseId) {
           this.activeResponseId = newState.activeResponseId ?? null;
         }
@@ -169,8 +167,8 @@ export class Demo extends LitElement {
     });
   };
 
-  workspacePanelPreOpenHandler = (event: BusEvent) => {
-    const { data } = event as BusEventWorkspacePreOpen;
+  workspacePanelPreOpenHandler = (event: BusEventWorkspacePreOpen) => {
+    const { data } = event;
     // Debug log of the pre-open payload so developers can see the data shape during integration.
     console.log(
       data,
@@ -183,8 +181,8 @@ export class Demo extends LitElement {
     this.workspaceExpanded = true;
   };
 
-  workspacePanelOpenHandler = (event: BusEvent) => {
-    const { data } = event as BusEventWorkspaceOpen;
+  workspacePanelOpenHandler = (event: BusEventWorkspaceOpen) => {
+    const { data } = event;
     // Debug log so integrators can see the resolved open payload that downstream components consume.
     console.log(data, 'Workspace panel opened');
 
@@ -204,8 +202,8 @@ export class Demo extends LitElement {
     this.workspaceExpanded = false;
   };
 
-  workspacePanelCloseHandler = (event: BusEvent) => {
-    const { data } = event as BusEventWorkspaceClose;
+  workspacePanelCloseHandler = (event: BusEventWorkspaceClose) => {
+    const { data } = event;
     // Debug log so the close payload is visible during integration.
     console.log(data, 'Workspace panel closed');
 
@@ -215,8 +213,8 @@ export class Demo extends LitElement {
     this.workspaceAdditionalData = null;
   };
 
-  onViewChange = (event: BusEvent) => {
-    const { newViewState } = event as BusEventViewChange;
+  onViewChange = (event: BusEventViewChange) => {
+    const { newViewState } = event;
     if (newViewState.mainWindow) {
       // mainWindow becoming visible means the sidebar should be considered fully opened.
       this.sideBarOpen = true;
@@ -227,8 +225,8 @@ export class Demo extends LitElement {
     }
   };
 
-  onViewPreChange = async (event: BusEvent) => {
-    const { newViewState } = event as BusEventViewPreChange;
+  onViewPreChange = async (event: BusEventViewPreChange) => {
+    const { newViewState } = event;
     if (!newViewState.mainWindow) {
       // Set the closing modifier so the slide-out CSS transition begins while the chat is still mounted.
       this.sideBarClosing = true;

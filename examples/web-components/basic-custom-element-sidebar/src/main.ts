@@ -39,7 +39,6 @@ import {
   BusEventType,
   CornersType,
   ViewType,
-  type BusEvent,
   type BusEventViewChange,
   type BusEventViewPreChange,
   type ChatInstance,
@@ -115,8 +114,8 @@ export class Demo extends LitElement {
     });
   };
 
-  onViewChange = (event: BusEvent) => {
-    const { newViewState } = event as BusEventViewChange;
+  onViewChange = (event: BusEventViewChange) => {
+    const { newViewState } = event;
     if (newViewState.mainWindow) {
       // mainWindow is visible: the sidebar has reached its open resting state.
       this.sideBarOpen = true;
@@ -127,8 +126,8 @@ export class Demo extends LitElement {
     }
   };
 
-  onViewPreChange = async (event: BusEvent) => {
-    const { newViewState } = event as BusEventViewPreChange;
+  onViewPreChange = async (event: BusEventViewPreChange) => {
+    const { newViewState } = event;
     if (!newViewState.mainWindow) {
       // Apply the closing modifier so the slide-out transition starts while the
       // chat is still mounted, then hold the view change until it finishes.

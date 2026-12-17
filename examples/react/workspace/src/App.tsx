@@ -27,7 +27,6 @@
  */
 
 import {
-  BusEvent,
   BusEventType,
   BusEventWorkspacePreOpen,
   BusEventWorkspaceOpen,
@@ -116,16 +115,16 @@ function App() {
     return () => clearInterval(interval);
   }, []);
 
-  function customWorkspacePreOpenHandler(event: BusEvent) {
-    const { data } = event as BusEventWorkspacePreOpen;
+  function customWorkspacePreOpenHandler(event: BusEventWorkspacePreOpen) {
+    const { data } = event;
     console.log(
       data,
       'This event can be used to load additional resources into the workspace while displaying a manual loading state.'
     );
   }
 
-  function customWorkspaceOpenHandler(event: BusEvent) {
-    const { data } = event as BusEventWorkspaceOpen;
+  function customWorkspaceOpenHandler(event: BusEventWorkspaceOpen) {
+    const { data } = event;
     console.log(data, 'Workspace panel opened');
 
     // Extract workspace data from the event
@@ -134,8 +133,8 @@ function App() {
     setWorkspaceData({ type, workspaceId, additionalData });
   }
 
-  function customWorkspaceCloseHandler(event: BusEvent) {
-    const { data } = event as BusEventWorkspaceClose;
+  function customWorkspaceCloseHandler(event: BusEventWorkspaceClose) {
+    const { data } = event;
     console.log(data, 'Workspace panel closed');
 
     // Clear workspace data when panel closes
