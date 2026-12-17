@@ -91,10 +91,12 @@ import Feedback from '@carbon/ai-chat-components/es/react/feedback.js';
 
 function DetailedFeedback() {
   const [isNegativeOpen, setNegativeOpen] = React.useState(false);
+  const buttonsRef = React.useRef(null);
 
   return (
     <>
       <FeedbackButtons
+        ref={buttonsRef}
         hasNegativeDetails
         positiveLabel="I like this response"
         negativeLabel="I dislike this response"
@@ -112,7 +114,11 @@ function DetailedFeedback() {
         isOpen={isNegativeOpen}
         title="What went wrong?"
         categories={['Inaccurate', 'Unhelpful', 'Inappropriate']}
-        onClose={() => setNegativeOpen(false)}
+        onClose={() => {
+          setNegativeOpen(false);
+          // The closed panel hides, so return focus to the thumb that opened it.
+          buttonsRef.current?.focusButton(false);
+        }}
       />
     </>
   );
@@ -158,6 +164,7 @@ function ToggleableFeedback() {
 - Buttons include customizable labels for screen readers
 - Uses `aria-pressed` to indicate selected state
 - Uses `aria-expanded` to indicate whether a details panel is open, when the button has one
+- `focusButton(isPositive)` returns focus to a thumb after its details panel closes from the panel's Close or Submit button. Call it on the element through a ref. If that thumb is disabled, focus moves to the group that holds both buttons.
 - Keyboard navigable with standard tab/enter interactions
 
 ## Feedback
