@@ -24,7 +24,7 @@
     "@carbon/ai-chat": "^1.26.0-rc.0",
     "@carbon/ai-chat-components": "^1.16.0-rc.0",
     "@carbon/styles": "^1.97.0",
-    "@carbon/web-components": "^3.0.0-alpha.19",
+    "@carbon/web-components": "^3.0.0-beta.14",
     "carbon-components-angular": "^6.0.0",
     "lit": "^3.1.0",
     "react": "^19.0.0",
