@@ -50,6 +50,7 @@ const STRINGS = {
   feedback_positiveLabel: 'Contract thumbs up',
   feedback_negativeLabel: 'Contract thumbs down',
   feedback_submitLabel: 'Contract submit',
+  feedback_textAreaLabel: 'Contract comment',
 };
 const PLACEHOLDER = 'Contract feedback text';
 
@@ -274,9 +275,12 @@ describe('feedback events', () => {
     await click(byRole('button', STRINGS.feedback_positiveLabel));
     await click(byRole('button', 'Clear'));
     await act(async () => {
-      fireEvent.input(inFormWith('textbox', PLACEHOLDER, 'Clear'), {
-        target: { value: 'Great answer' },
-      });
+      fireEvent.input(
+        inFormWith('textbox', STRINGS.feedback_textAreaLabel, 'Clear'),
+        {
+          target: { value: 'Great answer' },
+        }
+      );
     });
     await click(inFormWith('button', STRINGS.feedback_submitLabel, 'Clear'));
     expect(feedbackEvents(events).map(summary)).toEqual([
@@ -353,9 +357,12 @@ describe('feedback events', () => {
     await click(byRole('button', STRINGS.feedback_positiveLabel));
     await click(byRole('button', 'Fast'));
     await act(async () => {
-      fireEvent.input(inFormWith('textbox', PLACEHOLDER, 'Fast'), {
-        target: { value: 'Nice' },
-      });
+      fireEvent.input(
+        inFormWith('textbox', STRINGS.feedback_textAreaLabel, 'Fast'),
+        {
+          target: { value: 'Nice' },
+        }
+      );
     });
     await click(inFormWith('button', STRINGS.feedback_submitLabel, 'Fast'));
     await waitFor(() =>
@@ -408,6 +415,19 @@ describe('feedback buttons', () => {
     expect(ariaOf(STRINGS.feedback_negativeLabel, 'aria-expanded')).toEqual([
       'true',
     ]);
+  });
+
+  it('name the details form’s comment box from strings, not from its placeholder', async () => {
+    const { instance } = await openChat();
+    await addFeedbackResponse(
+      instance,
+      feedbackItem({ categories: { positive: ['Fast'], negative: ['Wrong'] } })
+    );
+    await click(byRole('button', STRINGS.feedback_negativeLabel));
+    expect(
+      inFormWith('textbox', STRINGS.feedback_textAreaLabel, 'Wrong')
+    ).toBeTruthy();
+    expect(allByRole('textbox', PLACEHOLDER)).toEqual([]);
   });
 });
 
