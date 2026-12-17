@@ -78,13 +78,13 @@ These folders and files don't follow it:
 
 The package depends on the Carbon 12 prereleases. These are `dependencies`, not peer dependencies:
 
-| Package                  | 1.x        | 2.0               |
-| ------------------------ | ---------- | ----------------- |
-| `@carbon/web-components` | `^2.58.1`  | `^3.0.0-beta.0`   |
-| `@carbon/styles`         | `^1.106.0` | `^2.0.0-beta.0`   |
-| `@carbon/icons`          | `^11.53.0` | `^12.0.0-alpha.8` |
-| `@carbon/icon-helpers`   | `^10.47.0` | `^11.0.0-alpha.6` |
-| `@carbon/utilities`      | `^0.30.0`  | `^1.0.0-beta.0`   |
+| Package                  | 1.x        | 2.0              |
+| ------------------------ | ---------- | ---------------- |
+| `@carbon/web-components` | `^2.58.1`  | `^3.0.0-beta.14` |
+| `@carbon/styles`         | `^1.106.0` | `^2.0.0-beta.11` |
+| `@carbon/icons`          | `^11.53.0` | `^12.0.0-beta.0` |
+| `@carbon/icon-helpers`   | `^10.47.0` | `^11.0.0-beta.0` |
+| `@carbon/utilities`      | `^0.30.0`  | `^1.0.0-beta.0`  |
 
 Both copies of Carbon register the same `cds-*` tags, and only the first definition of a tag wins. So if your app uses Carbon web components itself, move it to Carbon 12 too. If you can't, keep this package's Carbon apart with a [prefixed build](#a-prefixed-build-for-the-whole-package).
 
