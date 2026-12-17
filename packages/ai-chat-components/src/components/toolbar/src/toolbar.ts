@@ -14,6 +14,7 @@ import '@carbon/web-components/es/components/button/index.js';
 import '@carbon/web-components/es/components/copy-button/index.js';
 import '@carbon/web-components/es/components/overflow-menu/index.js';
 import { OVERFLOW_MENU_SIZE } from '@carbon/web-components/es/components/overflow-menu/defs.js';
+import Copy16 from '@carbon/icons/es/copy/16.js';
 import OverflowMenuVertical16 from '@carbon/icons/es/overflow-menu--vertical/16.js';
 import { iconLoader } from '@carbon/web-components/es/globals/internal/icon-loader.js';
 import prefix from '../../../globals/settings.js';
@@ -329,7 +330,9 @@ class CDSAIChatToolbar extends LitElement {
     const tooltipAlign = this.isRTL ? 'bottom-start' : 'bottom-end';
     const { isSelected, feedback } = action;
 
-    if (feedback !== undefined) {
+    // cds-copy-button keeps showing its tooltip while disabled. A disabled copy
+    // action renders as an icon button instead, which hides its tooltip.
+    if (feedback !== undefined && !action.disabled) {
       return html`
         <cds-copy-button
           align=${tooltipAlign}
@@ -352,6 +355,8 @@ class CDSAIChatToolbar extends LitElement {
       `;
     }
 
+    const icon = action.icon ?? (feedback !== undefined ? Copy16 : undefined);
+
     return html`
       <cds-icon-button
         align=${tooltipAlign}
@@ -369,8 +374,8 @@ class CDSAIChatToolbar extends LitElement {
         size=${action.size || BUTTON_SIZE.MEDIUM}
         target=${action.href ? action.target || '_self' : nothing}>
         ${
-          action.icon
-            ? iconLoader(action.icon, {
+          icon
+            ? iconLoader(icon, {
                 slot: 'icon',
               })
             : nothing
