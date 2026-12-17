@@ -7,11 +7,15 @@
  *  @license
  */
 
-import { fixture, html, expect } from '@open-wc/testing';
+import { fixture, html, expect, oneEvent, aTimeout } from '@open-wc/testing';
 import prefix from '../../../globals/settings.js';
 import '../index.js';
 import '../../message-byline/index.js';
 import type CDSAIChatMessageItemShell from '../src/message-item-shell.js';
+import type {
+  MessageItemShellAnnounceDetail,
+  MessageItemShellMoveFocusDetail,
+} from '../src/message-item-shell.js';
 
 const blockClass = `${prefix}-message-item-shell`;
 const rowTypes = ['request', 'response'] as const;
@@ -419,6 +423,199 @@ describe('cds-aichat-message-item-shell', () => {
       el[property] = false;
       await el.updateComplete;
       expect(el.hasAttribute(attribute)).to.be.false;
+    });
+  });
+
+  describe('focus handle', () => {
+    const handleSelector = `.${blockClass}__focus-handle`;
+    const moveEvent = `${blockClass}-move-focus`;
+    const announceEvent = `${blockClass}-announce`;
+
+    /** Renders a row with a label and content, and returns it with its handle. */
+    async function renderRow() {
+      const el = await fixture<CDSAIChatMessageItemShell>(html`
+        <cds-aichat-message-item-shell
+          row-type="response"
+          focus-handle-label="Assistant said">
+          <p>Hello <strong>world</strong></p>
+          <p aria-hidden="true">Hidden text</p>
+          <input id="field" />
+        </cds-aichat-message-item-shell>
+      `);
+      const handle = el.shadowRoot!.querySelector<HTMLElement>(handleSelector)!;
+      return { el, handle };
+    }
+
+    /** Presses a key on the handle and reports what the row fired. */
+    function press(
+      handle: HTMLElement,
+      key: string,
+      modifiers: KeyboardEventInit = {}
+    ) {
+      const moves: string[] = [];
+      const announced: string[] = [];
+      const row = handle.getRootNode() as ShadowRoot;
+      const host = row.host;
+      host.addEventListener(moveEvent, (e) =>
+        moves.push(
+          (e as CustomEvent<MessageItemShellMoveFocusDetail>).detail.direction
+        )
+      );
+      host.addEventListener(announceEvent, (e) =>
+        announced.push(
+          (e as CustomEvent<MessageItemShellAnnounceDetail>).detail.message
+        )
+      );
+      const event = new KeyboardEvent('keydown', {
+        key,
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+        ...modifiers,
+      });
+      handle.dispatchEvent(event);
+      return { moves, announced, prevented: event.defaultPrevented };
+    }
+
+    it('has an accessible name before it is ever focused', async () => {
+      const { handle } = await renderRow();
+      expect(handle.getAttribute('aria-label')).to.equal('Assistant said');
+    });
+
+    it('draws a focus ring only while the handle has focus', async () => {
+      const { el, handle } = await renderRow();
+      expect(getComputedStyle(handle).outlineStyle).to.equal('none');
+
+      el.focusHandle();
+      const ring = getComputedStyle(handle);
+      expect(ring.outlineStyle).to.equal('solid');
+      expect(ring.outlineWidth).to.equal('2px');
+
+      handle.blur();
+      expect(getComputedStyle(handle).outlineStyle).to.equal('none');
+    });
+
+    it('is not a tab stop and has the button role', async () => {
+      const { handle } = await renderRow();
+      expect(handle.getAttribute('tabindex')).to.equal('-1');
+      expect(handle.getAttribute('role')).to.equal('button');
+    });
+
+    [
+      ['ArrowUp', 'previous'],
+      ['ArrowDown', 'next'],
+      ['Escape', 'exit'],
+    ].forEach(([key, direction]) => {
+      it(`fires move-focus "${direction}" on ${key} and prevents the default`, async () => {
+        const { handle } = await renderRow();
+        const result = press(handle, key);
+        expect(result.moves).to.deep.equal([direction]);
+        expect(result.prevented).to.be.true;
+      });
+    });
+
+    ['altKey', 'ctrlKey', 'metaKey', 'shiftKey'].forEach((modifier) => {
+      it(`ignores arrows with ${modifier}`, async () => {
+        const { handle } = await renderRow();
+        ['ArrowUp', 'ArrowDown', 'Escape', 'Enter'].forEach((key) => {
+          const result = press(handle, key, { [modifier]: true });
+          expect(result.moves).to.deep.equal([]);
+          expect(result.announced).to.deep.equal([]);
+          expect(result.prevented).to.be.false;
+        });
+      });
+    });
+
+    it('leaves Home and End alone', async () => {
+      const { handle } = await renderRow();
+      ['Home', 'End'].forEach((key) => {
+        const result = press(handle, key);
+        expect(result.moves).to.deep.equal([]);
+        expect(result.prevented).to.be.false;
+      });
+    });
+
+    it('ignores arrow keys typed in content inside the row', async () => {
+      const { el } = await renderRow();
+      const moves: string[] = [];
+      el.addEventListener(moveEvent, (e) =>
+        moves.push(
+          (e as CustomEvent<MessageItemShellMoveFocusDetail>).detail.direction
+        )
+      );
+      const field = el.querySelector<HTMLInputElement>('#field')!;
+      const event = new KeyboardEvent('keydown', {
+        key: 'ArrowDown',
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+      });
+      field.dispatchEvent(event);
+      expect(moves).to.deep.equal([]);
+      expect(event.defaultPrevented).to.be.false;
+    });
+
+    ['Enter', ' '].forEach((key) => {
+      it(`announces the label on ${key === ' ' ? 'Space' : key} and prevents scrolling`, async () => {
+        const { el, handle } = await renderRow();
+        el.focusHandle();
+        const result = press(handle, key);
+        expect(result.announced).to.deep.equal(['Assistant said Hello world']);
+        expect(result.prevented).to.be.true;
+      });
+    });
+
+    it('announces the label on click', async () => {
+      const { el, handle } = await renderRow();
+      el.focusHandle();
+      setTimeout(() => handle.click());
+      const event = await oneEvent(el, announceEvent);
+      expect(event.detail.message).to.equal('Assistant said Hello world');
+    });
+
+    it('focusHandle labels the handle with the lead-in then the content, and focuses it', async () => {
+      const { el, handle } = await renderRow();
+      const focused = el.focusHandle();
+      expect(focused).to.be.true;
+      expect(el.shadowRoot!.activeElement).to.equal(handle);
+      expect(handle.getAttribute('aria-label')).to.equal(
+        'Assistant said Hello world'
+      );
+    });
+
+    it('focusHandle leaves out content that is aria-hidden', async () => {
+      const { el, handle } = await renderRow();
+      el.focusHandle();
+      expect(handle.getAttribute('aria-label')).to.not.include('Hidden text');
+    });
+
+    it('focusHandle reports failure when the row is hidden', async () => {
+      const { el } = await renderRow();
+      el.style.display = 'none';
+      expect(el.focusHandle()).to.be.false;
+    });
+
+    it('focusHandle reports failure before the row has rendered', () => {
+      const el = document.createElement('cds-aichat-message-item-shell');
+      expect((el as CDSAIChatMessageItemShell).focusHandle()).to.be.false;
+    });
+
+    it('hides the byline and body from assistive tech only while the handle has focus', async () => {
+      const { el, handle } = await renderRow();
+      const hidden = () =>
+        ['byline', 'body'].map((name) =>
+          el
+            .shadowRoot!.querySelector(`.${blockClass}__${name}`)!
+            .getAttribute('aria-hidden')
+        );
+      expect(hidden()).to.deep.equal([null, null]);
+
+      el.focusHandle();
+      expect(hidden()).to.deep.equal(['true', 'true']);
+
+      handle.blur();
+      await aTimeout(0);
+      expect(hidden()).to.deep.equal([null, null]);
     });
   });
 });
