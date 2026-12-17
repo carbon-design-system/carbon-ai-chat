@@ -20,7 +20,6 @@ superseded-by:
 
 - Do you rely on the 150-second timeout, even without setting it? After this change, a backend that never answers leaves the turn waiting until your code or the user ends it.
 - Do you stream a message with `upsertMessage` that outlives the request that started it? In 2.0.0 it holds the send queue until it completes, unless it started with no turn in flight.
-- Do you show your own busy state or Stop button from `instance.state.status`? A background stream no longer makes it read `'streaming'`.
 - Do you read or save `request_id` on replies? In 2.0.0 the chat fills in a missing `request_id` with the ID of the turn the reply joined, so a wrong guess is saved with your history. `null` means a reply answers no request.
 
 ## Motivation
