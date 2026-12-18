@@ -11,7 +11,7 @@ import { makeConfigStore } from '../../test_helpers';
 import actions from '../../../src/sdk/store/actions';
 import { PublicStateService } from '../../../src/sdk/services/PublicStateService';
 import { MessageCoordinator } from '../../../src/sdk/services/messaging/MessageCoordinator';
-import { ChatViewState } from '../../../src/chat/services/chatViewState';
+import { ChatMountState } from '../../../src/chat/services/chatMountState';
 import { createViewBindings } from '../../../src/chat/services/createViewBindings';
 import type { InputFunctions } from '../../../src/chat/utils/inputTypes';
 import type { ViewBindings } from '../../../src/sdk/services/viewBindings';
@@ -60,10 +60,10 @@ function harness(
  * production messaging bindings run against the harness's real store.
  */
 function harnessWithBootView() {
-  let viewState: ChatViewState;
+  let viewState: ChatMountState;
   let bindings: ViewBindings;
   const result = harness((manager) => {
-    viewState = new ChatViewState(manager, { width: 800, height: 600 });
+    viewState = new ChatMountState(manager, { width: 800, height: 600 });
     bindings = createViewBindings(viewState);
     return bindings.messaging;
   });
@@ -215,7 +215,7 @@ it('publishes the same conversation states with an adapter or without a view', a
       viewState,
     } = withAdapter
       ? harnessWithBootView()
-      : { ...harness(), viewState: undefined as ChatViewState | undefined };
+      : { ...harness(), viewState: undefined as ChatMountState | undefined };
     viewState?.setShellHandle('ariaAnnouncer', announce);
     viewState?.setShellHandle('inputComponent', {
       requestFocus: focus,
