@@ -20,6 +20,7 @@ import {
   BUTTON_SIZE,
 } from '@carbon/web-components/es/components/button/button.js';
 import commonStyles from '../../globals/scss/common.scss?lit';
+import { stylesForHost } from '../../globals/utils/host-styles.js';
 import styles from './aichat-card-footer.scss?lit';
 import { CarbonIcon } from '@carbon/web-components/es/globals/internal/icon-loader-utils.js';
 import { prefix } from '../../globals/settings.js';
@@ -47,7 +48,7 @@ class CardFooter extends LitElement {
     return `${prefix}-aichat-card-footer`;
   }
 
-  static styles = [commonStyles, styles];
+  static styles = [commonStyles, stylesForHost(styles, this.is)];
 
   /**
    * Sets default slot value to footer
