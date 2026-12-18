@@ -98,11 +98,7 @@ export const KeyboardNavigation = {
         KeyboardNavigationWC.argTypes;
       return rest;
     })(),
-    onMessagesShellExit: {
-      action: 'exit',
-      control: 'none',
-      table: { category: 'events' },
-    },
+    ...manifestEventArgTypes(MessagesShell),
   },
   args: { ...KeyboardNavigationWC.args },
   render: ({ topHandleLabel, bottomHandleLabel }) => {
