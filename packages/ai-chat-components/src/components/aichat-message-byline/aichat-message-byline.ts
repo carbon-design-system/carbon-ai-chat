@@ -11,6 +11,7 @@ import { LitElement, html, nothing } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { prefix } from '../../globals/settings.js';
 import commonStyles from '../../globals/scss/common.scss?lit';
+import { stylesForHost } from '../../globals/utils/host-styles.js';
 import styles from './aichat-message-byline.scss?lit';
 
 const blockClass = `${prefix}-aichat-message-byline`;
@@ -31,7 +32,7 @@ class CDSAIChatMessageByline extends LitElement {
     return blockClass;
   }
 
-  static styles = [commonStyles, styles];
+  static styles = [commonStyles, stylesForHost(styles, this.is)];
 
   /**
    * The sender name to display.
