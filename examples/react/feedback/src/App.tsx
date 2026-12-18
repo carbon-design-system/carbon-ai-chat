@@ -25,7 +25,6 @@
  */
 
 import {
-  BusEvent,
   BusEventFeedback,
   BusEventType,
   ChatCustomElement,
@@ -51,8 +50,7 @@ const config: PublicConfig = {
   openChatByDefault: true,
 };
 
-function feedbackHandler(event: BusEvent) {
-  const feedback = event as BusEventFeedback;
+function feedbackHandler(feedback: BusEventFeedback) {
   if (feedback.interactionType === FeedbackInteractionType.SUBMITTED) {
     const { ...reportData } = feedback;
     setTimeout(() => {

@@ -30,8 +30,6 @@ import './history-writeable-element-example';
 
 import {
   BusEventType,
-  type BusEvent,
-  type BusEventStateChange,
   type ChatInstance,
   type PublicConfig,
 } from '@carbon/ai-chat';
@@ -87,8 +85,8 @@ export class Demo extends LitElement {
     // Mirror the chat's internal mobile breakpoint into local state so the writeable element can swap to a mobile-friendly layout (close button, full-bleed panel) without re-measuring the viewport itself.
     instance.on({
       type: BusEventType.STATE_CHANGE,
-      handler: (event: BusEvent) => {
-        const { previousState, newState } = event as BusEventStateChange;
+      handler: (event) => {
+        const { previousState, newState } = event;
         // Only react when the mobile flag actually flipped; STATE_CHANGE fires for every state field, so the guard prevents redundant re-renders.
         if (
           previousState?.customPanels.history.isMobile !==

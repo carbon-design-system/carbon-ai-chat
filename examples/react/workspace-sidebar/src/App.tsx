@@ -30,7 +30,6 @@
 import '@carbon/ai-chat/css/chat-sidebar-layout.css';
 import './App.css';
 import {
-  BusEvent,
   BusEventType,
   BusEventWorkspacePreOpen,
   BusEventWorkspaceOpen,
@@ -138,8 +137,8 @@ function App() {
     return () => clearInterval(interval);
   }, []);
 
-  function customWorkspacePreOpenHandler(event: BusEvent) {
-    const { data } = event as BusEventWorkspacePreOpen;
+  function customWorkspacePreOpenHandler(event: BusEventWorkspacePreOpen) {
+    const { data } = event;
     console.log(
       data,
       'This event can be used to load additional resources into the workspace while displaying a manual loading state.'
@@ -150,8 +149,8 @@ function App() {
     setWorkspaceExpanded(true);
   }
 
-  function customWorkspaceOpenHandler(event: BusEvent) {
-    const { data } = event as BusEventWorkspaceOpen;
+  function customWorkspaceOpenHandler(event: BusEventWorkspaceOpen) {
+    const { data } = event;
     console.log(data, 'Workspace panel opened');
 
     // Extract workspace data from the event
@@ -167,8 +166,8 @@ function App() {
     setWorkspaceExpanded(false);
   }
 
-  function customWorkspaceCloseHandler(event: BusEvent) {
-    const { data } = event as BusEventWorkspaceClose;
+  function customWorkspaceCloseHandler(event: BusEventWorkspaceClose) {
+    const { data } = event;
     console.log(data, 'Workspace panel closed');
 
     // Clear workspace data when panel closes
@@ -214,7 +213,7 @@ function App() {
       const state = instance.getState();
       console.log({ viewState: state.viewState });
       if (state.viewState.mainWindow) {
-        await instance.changeView(ViewType.LAUNCHER);
+        await instance.changeView({ mainWindow: false });
       } else {
         await instance.changeView(ViewType.MAIN_WINDOW);
       }
