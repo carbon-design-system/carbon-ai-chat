@@ -42,8 +42,6 @@ const config: PublicConfig = {
   },
   // The chat is the entire page in this demo, so it opens immediately rather than waiting for a launcher click.
   openChatByDefault: true,
-  // The launcher button is suppressed because the chat is always rendered inline as a custom element.
-  launcher: { isOn: false },
   // Minimizing has no meaning when the chat owns the viewport, so the button is hidden.
   header: { hideMinimizeButton: true },
 };
@@ -94,7 +92,6 @@ export class Demo extends LitElement {
                 .messaging=${config.messaging}
                 .layout=${config.layout}
                 .openChatByDefault=${config.openChatByDefault}
-                .launcher=${config.launcher}
                 .header=${config.header}
                 .onAfterRender=${this._onAfterRender}></cds-aichat>
             `

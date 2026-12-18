@@ -144,8 +144,8 @@ class ChatElement extends FlattenedConfigElement {
 
   /**
    * Called when the chat view change is complete. If no callback is provided here, the default behavior will be to set
-   * the chat shell to 0x0 size and set all inner contents aside from the launcher, if you are using it, to display: none.
-   * The inner contents of the chat shell (aside from the launcher if you are using it) are always set to display: none
+   * the chat shell to 0x0 size and set all inner contents to display: none.
+   * The inner contents of the chat shell are always set to display: none
    * regardless of what is configured with this callback to prevent invisible tab stops and screen reader issues.
    *
    * Use this callback to update your className value when the chat has finished being opened or closed.

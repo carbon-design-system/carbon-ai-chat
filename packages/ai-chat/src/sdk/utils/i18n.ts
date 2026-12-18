@@ -94,7 +94,7 @@ export interface IntlShape {
  * ```typescript
  * import enMessages from '../../languages/en.json';
  * const formatter = createIntl({ locale: 'en', messages: enMessages });
- * const greeting = formatter.formatMessage({ id: 'launcher_desktopGreeting' });
+ * const greeting = formatter.formatMessage({ id: 'window_ariaChatRegion' });
  * ```
  */
 export function createIntl({

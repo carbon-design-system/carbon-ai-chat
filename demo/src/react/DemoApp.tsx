@@ -67,13 +67,6 @@ const serviceDeskFactory = (parameters: ServiceDeskFactoryParameters) =>
   Promise.resolve(new MockServiceDesk(parameters) as ServiceDesk);
 
 /**
- * Turns off the built-in launcher in every layout. The float and fullscreen
- * layouts render their own `Launcher`; the sidebar opens from the demo header.
- * One object, so the chat sees the same config on every render.
- */
-const BUILT_IN_LAUNCHER_OFF = { isOn: false };
-
-/**
  * Whether the user asked for reduced motion. The float CSS then plays no
  * animation, so no animationend arrives to end a phase.
  */
@@ -644,7 +637,6 @@ function DemoApp({ config, settings, onChatInstanceReady }: AppProps) {
         <Chat
           key={mountKey}
           {...config}
-          launcher={BUILT_IN_LAUNCHER_OFF}
           header={headerConfig}
           markdown={markdownConfig}
           className={className}

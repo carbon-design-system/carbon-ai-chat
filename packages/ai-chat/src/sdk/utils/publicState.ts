@@ -150,8 +150,6 @@ const PUBLIC_FIELD_ORDER: readonly PublicStateField[] = [
   'version',
   'viewState',
   'showUnreadIndicator',
-  'launcherIsExpanded',
-  'launcherShouldStartCallToActionCounterIfEnabled',
   'hasSentNonWelcomeMessage',
   'disclaimersAccepted',
   'homeScreenState',

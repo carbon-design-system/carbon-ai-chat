@@ -71,13 +71,6 @@ const serviceDeskFactory = (parameters: ServiceDeskFactoryParameters) =>
 const hideCustomRequestFooter = (): HTMLElement | null => null;
 
 /**
- * Turns off the built-in launcher in every layout. The float and fullscreen
- * layouts render their own `cds-aichat-launcher`; the sidebar opens from the
- * demo header. One object, so the chat sees the same config on every render.
- */
-const BUILT_IN_LAUNCHER_OFF = { isOn: false };
-
-/**
  * Whether the user asked for reduced motion. The float CSS then plays no
  * animation, so no animationend arrives to end a phase.
  */
@@ -786,7 +779,6 @@ export class DemoApp extends LitElement {
               .assistantAvatarUrl=${this.config.assistantAvatarUrl}
               locale=${this.config.locale}
               .homescreen=${this.config.homescreen}
-              .launcher=${BUILT_IN_LAUNCHER_OFF}
               .onBeforeRender=${this.onBeforeRender}
               .onAfterRender=${this.onAfterRender}
               .onViewPreChange=${this.onFloatViewPreChange}
@@ -829,7 +821,6 @@ export class DemoApp extends LitElement {
               .assistantAvatarUrl=${this.config.assistantAvatarUrl}
               locale=${this.config.locale}
               .homescreen=${this.config.homescreen}
-              .launcher=${BUILT_IN_LAUNCHER_OFF}
               .onBeforeRender=${this.onBeforeRender}
               .onAfterRender=${this.onAfterRender}
               .onViewPreChange=${this.onViewPreChange}
@@ -869,7 +860,6 @@ export class DemoApp extends LitElement {
               .assistantAvatarUrl=${this.config.assistantAvatarUrl}
               locale=${this.config.locale}
               .homescreen=${this.config.homescreen}
-              .launcher=${BUILT_IN_LAUNCHER_OFF}
               .onBeforeRender=${this.onBeforeRender}
               .onAfterRender=${this.onAfterRender}
               .serviceDeskFactory=${serviceDeskFactory}

@@ -12,7 +12,6 @@ import { HeaderConfig } from '../config/HeaderConfig.js';
 import { LayoutConfig } from '../config/LayoutConfig.js';
 import { ThemeState } from './ThemeState.js';
 import ObjectMap from '../utilities/ObjectMap.js';
-import { LauncherConfig } from '../config/LauncherConfig.js';
 import { ChatShortcutConfig } from '../config/ShortcutConfig.js';
 
 /**
@@ -51,11 +50,6 @@ interface DerivedConfig {
    * Passed layout merged with defaults.
    */
   layout: LayoutConfig;
-
-  /**
-   * Passed launcher config merged with defaults.
-   */
-  launcher: LauncherConfig;
 
   /**
    * Passed keyboard shortcuts merged with defaults, field by field. The single source of

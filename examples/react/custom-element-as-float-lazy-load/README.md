@@ -34,7 +34,6 @@ Code-split `Chat` rendered as a floating widget with a custom launcher, a `ChatS
 | `@carbon/ai-chat/css/chat-launcher-layout.css` | stylesheet | Provides `cds-aichat-launcher` classes. |
 | `React.lazy` / `Suspense` | React | Code-splits `Chat`. |
 | `messaging.customSendMessage` | config prop | Mock backend. |
-| `launcher.isOn` | config prop | Disabled so the custom button drives opening. |
 | `className` | component prop | Applies float phase classes. |
 | `onAfterRender` | component prop | Captures the instance; calls `changeView(MAIN_WINDOW)`. |
 | `onAnimationEnd` | component prop | Advances the phase. |

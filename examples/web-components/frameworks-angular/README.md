@@ -4,7 +4,7 @@ Runs the float chat in an Angular 22 app beside `carbon-components-angular`, fro
 
 ## What this example shows
 
-- An Angular component that renders `<acme-aichat-container>` from a prefixed copy of the chat.
+- An Angular component that renders `<acme-aichat>` from a prefixed copy of the chat, and opens it from its own `<acme-aichat-launcher>`.
 - A `carbon-components-angular` checkbox on the same page that stays an Angular component, because no `cds-checkbox` web component is defined.
 - An npm script that regenerates the prefixed copy in `vendor/` before each start and build, with `vendor/` in `.gitignore`.
 - Types and values, such as `MessageResponseTypes`, imported from the generated `aiChatEntry.js` instead of `@carbon/ai-chat`.
@@ -19,7 +19,9 @@ Runs the float chat in an Angular 22 app beside `carbon-components-angular`, fro
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
 | `create-ai-chat-prefixed-build` | command | Writes the `acme` copy of the chat to `vendor/ai-chat-acme/`. |
-| `<acme-aichat-container>` | custom element | Mounts the float chat under the `acme` prefix. |
+| `<acme-aichat>` | custom element | Mounts the float chat under the `acme` prefix, placed by `chat-float-layout.css`. |
+| `<acme-aichat-launcher>` | custom element | The component's own launcher, placed by `chat-launcher-layout.css`. |
+| `instance.changeView` | method | Opens the chat from the launcher. |
 | `messaging.customSendMessage` | property | Mock backend that answers each message. |
 | `instance.messaging.addMessage` | method | Adds the welcome message and each reply. |
 | `CUSTOM_ELEMENTS_SCHEMA` | Angular schema | Lets the template use the chat's custom element. |

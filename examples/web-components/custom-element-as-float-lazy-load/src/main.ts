@@ -56,8 +56,6 @@ const config: PublicConfig = {
     // real production implementation.
     customSendMessage,
   },
-  // Suppress the built-in launcher — our standalone cds-aichat-launcher acts as the launcher.
-  launcher: { isOn: false },
 };
 
 @customElement('my-app')
@@ -216,7 +214,6 @@ export class Demo extends LitElement {
                       <cds-aichat
                         class=${this._getFloatClass()}
                         .messaging=${config.messaging}
-                        .launcher=${config.launcher}
                         .onAfterRender=${this._onAfterRender}
                         .onViewChange=${this._onViewChange}
                         @animationend=${this._onAnimationEnd}></cds-aichat>

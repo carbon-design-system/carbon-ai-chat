@@ -33,7 +33,6 @@ import {
   ELEMENT_TAGS,
   addConnect,
   allByRole,
-  byTestId,
   changeView,
   click,
   contractElement,
@@ -430,13 +429,6 @@ describe.each(ELEMENT_TAGS)('JSON attributes on %s', (tag) => {
     );
   });
 
-  // @covers attribute.launcher
-  it('launcher with isOn false draws no launcher', async () => {
-    const { instance } = await mount(tag, { launcher: '{"isOn":false}' });
-    expect(instance.getState().viewState.launcher).toBe(true);
-    expect(byTestId(PageObjectId.LAUNCHER)).toBeNull();
-  });
-
   // @covers attribute.input
   it('input with isDisabled disables the field', async () => {
     await mountOpen(tag, { input: '{"isDisabled":true}' });
@@ -512,7 +504,6 @@ const JSON_ATTRIBUTES = [
   'layout',
   'messaging',
   'homescreen',
-  'launcher',
   'input',
   'strings',
   'keyboardshortcuts',
@@ -532,7 +523,7 @@ const RETAINED_JSON_PROPERTIES: Record<string, object> = {
 describe.each(ELEMENT_TAGS)('invalid JSON attributes on %s', (tag) => {
   contractSetup();
 
-  // @covers attribute.disclaimer attribute.service-desk attribute.header attribute.history attribute.layout attribute.messaging attribute.homescreen attribute.launcher attribute.input attribute.strings attribute.keyboardshortcuts
+  // @covers attribute.disclaimer attribute.service-desk attribute.header attribute.history attribute.layout attribute.messaging attribute.homescreen attribute.input attribute.strings attribute.keyboardshortcuts
   it.each(JSON_ATTRIBUTES)(
     'ignores invalid %s JSON, warning with the attribute name',
     async (attribute) => {
@@ -607,17 +598,6 @@ describe.each(ELEMENT_TAGS)('invalid JSON attributes on %s', (tag) => {
       { config: { strings: { window_ariaChatRegion: 'From config' } } }
     );
     expect(allByRole('region', 'From config')).toHaveLength(1);
-  });
-
-  // @covers attribute.launcher element.cds-aichat-container.config element.cds-aichat-custom-element.config
-  it('falls back to config.launcher for invalid launcher JSON', async () => {
-    const { instance } = await mount(
-      tag,
-      { launcher: INVALID_JSON },
-      { config: { launcher: { isOn: false } } }
-    );
-    expect(instance.getState().viewState.launcher).toBe(true);
-    expect(byTestId(PageObjectId.LAUNCHER)).toBeNull();
   });
 
   // @covers attribute.disclaimer element.cds-aichat-container.config element.cds-aichat-custom-element.config

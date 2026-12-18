@@ -338,11 +338,6 @@ export type { HistoryItem } from './types/messaging/History.js';
 
 export { MessageErrorState } from './types/messaging/LocalMessageItem.js';
 
-export type {
-  LauncherCallToActionConfig,
-  LauncherConfig,
-} from './types/config/LauncherConfig.js';
-
 export type { CdsAiChatContainerAttributes } from './web-components/cds-aichat-container/cds-aichat-container.js';
 
 export type {

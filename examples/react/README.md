@@ -116,7 +116,6 @@ Minimal React example of the float / launcher layout: `Chat` in a floating windo
 | `onViewPreChange` | component prop | Starts the closing animation and holds the close until it ends, so the window keeps its contents. |
 | `onViewChange` | component prop | Switches the float classes once the chat has opened or closed. |
 | `instance.changeView` | instance method | Opens the chat from the launcher. |
-| `launcher.isOn` | config prop | Turns off the chat's own launcher. |
 | `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `Chat`. |
 | `messaging.customSendMessage` | config prop | Mock backend that streams a response. |
 | `instance.messaging.addMessage` | instance method | Emits non-streaming responses (the welcome message). |
@@ -167,7 +166,6 @@ Mocks a chain-of-thought tool trace: the assistant ships a complete `chain_of_th
 | `@carbon/ai-chat/css/chat-float-layout.css` | stylesheet | Provides `cds-aichat-float--*` classes. |
 | `@carbon/ai-chat/css/chat-launcher-layout.css` | stylesheet | Provides `cds-aichat-launcher` / `--hidden` classes. |
 | `messaging.customSendMessage` | config prop | Mock backend. |
-| `launcher.isOn` | config prop | Disabled so the custom launcher drives opening. |
 | `className` | component prop | Applies float phase classes to the host. |
 | `onAfterRender` | component prop | Captures the chat instance; gates launcher rendering. |
 | `onAnimationEnd` | component prop | Advances the phase when open/close animations finish. |
@@ -200,7 +198,6 @@ Code-split `Chat` rendered as a floating widget with a custom launcher, a `ChatS
 | `@carbon/ai-chat/css/chat-launcher-layout.css` | stylesheet | Provides `cds-aichat-launcher` classes. |
 | `React.lazy` / `Suspense` | React | Code-splits `Chat`. |
 | `messaging.customSendMessage` | config prop | Mock backend. |
-| `launcher.isOn` | config prop | Disabled so the custom button drives opening. |
 | `className` | component prop | Applies float phase classes. |
 | `onAfterRender` | component prop | Captures the instance; calls `changeView(MAIN_WINDOW)`. |
 | `onAnimationEnd` | component prop | Advances the phase. |
@@ -227,7 +224,6 @@ Code-split `Chat` with a `ChatShell` overlay that covers both bundle download an
 | `messaging.customSendMessage` | config prop | Mock backend. |
 | `layout.showFrame` | config prop | Disables the frame so the host fills the viewport. |
 | `openChatByDefault` | config prop | Opens the chat on mount. |
-| `launcher.isOn` | config prop | Disables the built-in launcher. |
 | `header.hideMinimizeButton` | config prop | Hides the minimize affordance for full-screen use. |
 | `className` | component prop | Host class applied to the custom element. |
 | `onAfterRender` | component prop | Flips `chatReady` to unmount the overlay. |

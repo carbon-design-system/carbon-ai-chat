@@ -70,8 +70,6 @@ describe('state.get', () => {
       'version',
       'viewState',
       'showUnreadIndicator',
-      'launcherIsExpanded',
-      'launcherShouldStartCallToActionCounterIfEnabled',
       'hasSentNonWelcomeMessage',
       'disclaimersAccepted',
       'homeScreenState',

@@ -51,10 +51,6 @@ export interface PersistedStateConfig extends ChatSDKPersistedStateConfig<Persis
    * constructing the chat and pass the resolved value here. When omitted, the chat starts a fresh session
    * but still reports changes to {@link PersistedStateConfig.onStateChange}.
    *
-   * A restored session never restores an expanded launcher or a pending call to action:
-   * `launcherIsExpanded` and `launcherShouldStartCallToActionCounterIfEnabled` always start false, as
-   * they do for a session restored from `sessionStorage`.
-   *
    * In 1.x, passing any `initialState` counts as a restored session, so
    * {@link PublicConfig.openChatByDefault} doesn't open the window.
    */

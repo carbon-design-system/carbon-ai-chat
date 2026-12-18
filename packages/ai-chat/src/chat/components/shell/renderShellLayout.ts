@@ -22,7 +22,6 @@ import type HeaderView from '../header/chat-header.js';
 import '../header/chat-header.js';
 import type { HomeScreenProps } from '../homeScreen/home-screen.js';
 import '../homeScreen/home-screen.js';
-import '../launcher/launcher.js';
 import { PageObjectId } from '../../../testing/PageObjectId.js';
 import { WriteableElementName } from '../../../types/instance/WriteableElements.js';
 import {
@@ -93,7 +92,6 @@ export interface ShellLayoutInputs {
     | 'inputActions'
   >;
   writeables: ShellWriteableElementsOptions;
-  showLauncher: boolean;
 }
 
 export interface ShellLayoutTargets {
@@ -264,7 +262,6 @@ export function renderShellLayout(
           ${failed ? nothing : renderNormalRegions(layout, refs, messages)}
         </cds-aichat-shell>
       </cds-layer>
-      ${layout.showLauncher ? html`<cds-aichat-launcher-view></cds-aichat-launcher-view>` : nothing}
     </div>
   `;
 }

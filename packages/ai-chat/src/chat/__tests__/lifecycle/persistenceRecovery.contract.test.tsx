@@ -81,8 +81,9 @@ describe('public saved-state callback recovery', () => {
           launcher: true,
         })
       );
-      const launcher = await waitFor(() => getByTestId(PageObjectId.LAUNCHER));
-      await click(launcher);
+      await act(async () => {
+        await mount.instance.changeView(ViewType.MAIN_WINDOW);
+      });
       await waitFor(() =>
         expect(mount.instance.state.get().viewState).toEqual({
           mainWindow: true,

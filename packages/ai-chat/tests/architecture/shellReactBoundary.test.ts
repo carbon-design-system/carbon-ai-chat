@@ -20,7 +20,6 @@ const nativeViews = [
   'src/chat/components/shared/NativeChatView.ts',
   'src/chat/components/homeScreen/home-screen.ts',
   'src/chat/components/header/chat-header.ts',
-  'src/chat/components/launcher/launcher.ts',
   'src/chat/components/input/ChatInput.ts',
   'src/chat/components/input/NativeAutocomplete.ts',
   'src/chat/components/input/native/InputActions.ts',

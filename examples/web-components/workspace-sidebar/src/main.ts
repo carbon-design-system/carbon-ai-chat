@@ -74,8 +74,6 @@ const config: PublicConfig = {
   },
   // Skip the launcher because the sidebar is the entire experience this example demonstrates.
   openChatByDefault: true,
-  // The header button reopens the chat, so turn off the chat's own launcher.
-  launcher: { isOn: false },
 };
 
 @customElement('my-app')
@@ -391,7 +389,6 @@ export class Demo extends LitElement {
           .messaging=${config.messaging}
           .layout=${config.layout}
           .openChatByDefault=${config.openChatByDefault}
-          .launcher=${config.launcher}
           .renderUserDefinedResponse=${this.renderUserDefinedCallback}
           class="chat-custom-element">
           <div slot="workspacePanelElement">

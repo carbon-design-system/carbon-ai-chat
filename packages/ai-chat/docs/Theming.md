@@ -35,7 +35,7 @@ Use `themes.$white`, `themes.$g10`, `themes.$g90`, or `themes.$g100`. Set the th
 
 The chat exposes two layers of CSS custom properties:
 
-- `--cds-aichat-*` tokens style the chat's own shell and launcher.
+- `--cds-aichat-*` tokens style the chat's own shell.
 - The underlying Carbon `--cds-*` tokens style the Carbon components rendered inside the chat — buttons, links, inputs, and surfaces.
 
 Set them on an element that contains the chat. They inherit through the chat's shadow boundary, so the chat picks them up:
@@ -85,6 +85,6 @@ See [React](./React.md) and [web components](./WebComponent.md) for how config r
 
 ## Related
 
-- [Layout](./Layout.md) — the `--cds-aichat-*` sizing and placement tokens. [Launcher](./Launcher.md) covers the launcher and unread-indicator tokens.
+- [Layout](./Layout.md) — the `--cds-aichat-*` sizing and placement tokens. [Launcher](./Launcher.md) covers the launcher's position tokens.
 - [@carbon/themes](https://github.com/carbon-design-system/carbon/tree/main/packages/themes) — theme tokens and palette.
 - {@link PublicConfig} — full config reference.

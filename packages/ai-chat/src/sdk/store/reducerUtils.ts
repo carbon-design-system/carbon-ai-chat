@@ -112,8 +112,6 @@ const DEFAULT_PERSISTED_TO_BROWSER: PersistedState = {
   version: VERSION,
   viewState: VIEW_STATE_ALL_CLOSED,
   showUnreadIndicator: false,
-  launcherIsExpanded: false,
-  launcherShouldStartCallToActionCounterIfEnabled: true,
 };
 deepFreeze(DEFAULT_PERSISTED_TO_BROWSER);
 
