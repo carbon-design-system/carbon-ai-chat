@@ -172,7 +172,11 @@ class LauncherView extends NativeChatView {
         '.cds-aichat--launcher-extended__text-holder'
       ),
     });
-    if (this.isMainWindowOpen && this.launcherIsExpanded) {
+    if (
+      this.isLauncherVisible &&
+      this.isMainWindowOpen &&
+      this.launcherIsExpanded
+    ) {
       owner.close();
     }
     const focusInputs = [
@@ -298,6 +302,7 @@ class LauncherView extends NativeChatView {
           .tooltipPosition=${tooltipPosition}
           tooltip-text=${this.languagePack.launcher_ariaIsExpanded}>
           ${iconLoader(Close16, {
+            class: 'cds-aichat--launcher-extended__close-icon',
             'aria-label': this.languagePack.launcher_ariaIsExpanded,
             slot: 'icon',
             focusable: 'false',
