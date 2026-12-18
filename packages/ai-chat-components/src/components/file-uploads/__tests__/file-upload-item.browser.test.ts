@@ -80,7 +80,7 @@ describe('file-upload-item', () => {
         const el = await mount({
           id: 'image',
           file: new File(['x'], 'photo.png', { type: 'image/png' }),
-          status: FileStatusValue.EDIT,
+          status: 'complete',
         });
         await settle(el);
         const root = innerRoot(el);
