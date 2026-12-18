@@ -4,8 +4,8 @@ Deltas for React examples. See [../AGENTS.md](../AGENTS.md) for shared workflow 
 
 ## Canonical scaffolds
 
-- **`ChatContainer` (built-in float layout)** — copy [`./basic-float/`](./basic-float/).
-- **`ChatCustomElement` (host the chat in your own DOM node)** — copy [`./basic-custom-element-fullscreen/`](./basic-custom-element-fullscreen/). This is the canonical baseline for non-float examples.
+- **`Chat` with the float classes and a host launcher (float layout)** — copy [`./basic-float/`](./basic-float/).
+- **`Chat` (host the chat in your own DOM node)** — copy [`./basic-custom-element-fullscreen/`](./basic-custom-element-fullscreen/). This is the canonical baseline for non-float examples.
 
 Workspace naming: `@carbon/ai-chat-examples-react-<slug>`.
 
@@ -21,4 +21,4 @@ A sufficient spec mounts root, asserts no error, and exercises the main claimed 
 
 ## APIs-and-props table headers
 
-`Symbol | Package / kind | Role in this example`. Example row: `\`ChatContainer\` | \`@carbon/ai-chat\` component | Mounts the chat UI.`
+`Symbol | Package / kind | Role in this example`. Example row: `\`Chat\` | \`@carbon/ai-chat\` component | Mounts the chat UI.`

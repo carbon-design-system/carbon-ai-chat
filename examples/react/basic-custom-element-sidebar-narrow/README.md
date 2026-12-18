@@ -1,12 +1,12 @@
 # Basic / Custom element sidebar (narrow)
 
-Docked-sidebar `ChatCustomElement` integration narrowed to a 320px side panel — below the 360px default — so the chat renders in its compact responsive layout.
+Docked-sidebar `Chat` integration narrowed to a 320px side panel — below the 360px default — so the chat renders in its compact responsive layout.
 
 ## What this example shows
 
 - Overriding the `--cds-aichat-sidebar-width` custom property to `320px` so the panel sits below the `360px` default and the chat switches to its compact responsive layout.
 - Importing `@carbon/ai-chat/css/chat-sidebar-layout.css` to reuse the library's sidebar classes (`cds-aichat-sidebar`, `--closing`, `--closed`).
-- Mounting `ChatCustomElement` inside a host element positioned as a fixed sidebar by those classes.
+- Mounting `Chat` inside a host element positioned as a fixed sidebar by those classes.
 - Toggling the chat open and closed from a host header button via `ChatInstance.changeView`.
 - Driving the slide-in and slide-out animation with the `onViewChange` and `onViewPreChange` lifecycle hooks so the chat only unmounts after the CSS transition completes.
 
@@ -20,7 +20,7 @@ Docked-sidebar `ChatCustomElement` integration narrowed to a 320px side panel �
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` / React component | Mounts the chat into a host element you style as a sidebar. |
+| `Chat` | `@carbon/ai-chat` / React component | Mounts the chat into a host element you style as a sidebar. |
 | `--cds-aichat-sidebar-width` | CSS custom property | Overridden to `320px` to narrow the panel below the `360px` default. |
 | `onViewChange` | `@carbon/ai-chat` / component prop | Reports the resting open/closed view state to update the host class. |
 | `onViewPreChange` | `@carbon/ai-chat` / component prop | Delays the view change so the slide-out animation can finish first. |

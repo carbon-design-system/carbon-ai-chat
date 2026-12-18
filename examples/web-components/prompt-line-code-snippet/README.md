@@ -23,7 +23,7 @@ A custom Tiptap input rule converts triple backticks (` ``` `) in the chat input
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Mounts the chat UI as a fullscreen surface. |
+| `<cds-aichat>` | custom element | Mounts the chat UI as a fullscreen surface. |
 | `<cds-aichat-code-snippet>` | `@carbon/ai-chat-components` element | Editable CodeMirror-backed snippet inside the input; read-only in the bubble. |
 | `<cds-aichat-card>` | `@carbon/ai-chat-components` element | Frames the editable snippet; the exit hint sits in its `footer` slot. |
 | `PublicConfig` | type | Types the config bound to the element's properties. |

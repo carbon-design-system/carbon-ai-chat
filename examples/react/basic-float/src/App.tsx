@@ -10,18 +10,36 @@
 /**
  * Example: Carbon AI Chat — Float
  *
- * Demonstrates: mounting `ChatContainer` with a mock streaming backend.
- * This is the canonical reference for the float / launcher chat shape.
+ * Demonstrates: a floating chat window that opens from a launcher button in
+ * the corner of the page. `Chat` renders the chat, the shipped float-layout
+ * CSS places it, and your app owns the launcher and the open and closed
+ * state. This is the canonical reference for the float / launcher chat shape.
  *
  * APIs exercised:
- *   - `ChatContainer` from `@carbon/ai-chat`
+ *   - `Chat` from `@carbon/ai-chat`, styled with `chat-float-layout.css`
+ *   - `Launcher` from `@carbon/ai-chat-components`, styled with
+ *     `chat-launcher-layout.css`
+ *   - `onViewPreChange` and `onViewChange` for the close and open animations,
+ *     and `instance.changeView` for opening
+ *   - `PublicConfig.launcher.isOn` (off, so only your launcher shows)
  *   - `PublicConfig.messaging.customSendMessage` (see `./customSendMessage.ts`)
  *
  * Start reading at: the `config` constant below, then `App()`.
  */
 
-import { ChatContainer, PublicConfig } from '@carbon/ai-chat';
-import React from 'react';
+import '@carbon/ai-chat/css/chat-float-layout.css';
+import '@carbon/ai-chat/css/chat-launcher-layout.css';
+
+import {
+  BusEventViewChange,
+  BusEventViewPreChange,
+  Chat,
+  ChatInstance,
+  PublicConfig,
+  ViewType,
+} from '@carbon/ai-chat';
+import Launcher from '@carbon/ai-chat-components/es/react/launcher.js';
+import React, { useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { customSendMessage } from './customSendMessage';
@@ -40,10 +58,99 @@ const config: PublicConfig = {
   messaging: {
     customSendMessage,
   },
+  // Your app renders the launcher below, so turn off the chat's own.
+  launcher: { isOn: false },
 };
 
+/** Where the window is in its open and close animation. */
+type FloatPhase = 'closed' | 'opening' | 'open' | 'closing';
+
+/** The float-layout classes for each phase. */
+const FLOAT_CLASSES: Record<FloatPhase, string> = {
+  closed: 'cds-aichat-float--close',
+  // `--open` places and sizes the window; `--opening` plays the animation.
+  opening: 'cds-aichat-float--open cds-aichat-float--opening',
+  open: 'cds-aichat-float--open',
+  // Keep `--open` so the window stays in place while it animates out.
+  closing: 'cds-aichat-float--open cds-aichat-float--closing',
+};
+
+/** With reduced motion the float CSS plays no animation and no animationend arrives. */
+function reducedMotion() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 function App() {
-  return <ChatContainer {...config} />;
+  const [phase, setPhase] = useState<FloatPhase>('closed');
+  // The launcher renders only after the chat's first render, so a click
+  // always finds an instance to open.
+  const [instance, setInstance] = useState<ChatInstance | null>(null);
+  const closingDone = useRef<(() => void) | null>(null);
+
+  // The chat waits for the promise this returns before it closes, so its
+  // contents stay in the window while the window animates out.
+  function onViewPreChange(event: BusEventViewPreChange) {
+    const closing =
+      event.oldViewState.mainWindow && !event.newViewState.mainWindow;
+    if (!closing || reducedMotion()) {
+      return undefined;
+    }
+    setPhase('closing');
+    return new Promise<void>((resolve) => {
+      closingDone.current = resolve;
+    });
+  }
+
+  // Passing onViewChange tells `Chat` that your app shows and hides it, so
+  // it doesn't collapse itself while closed. The float classes do it instead.
+  function onViewChange(event: BusEventViewChange) {
+    if (!event.newViewState.mainWindow) {
+      setPhase('closed');
+    } else {
+      setPhase(reducedMotion() ? 'open' : 'opening');
+    }
+  }
+
+  function onAnimationEnd(event: React.AnimationEvent) {
+    // Animations inside the chat bubble up too. Count only the window's own.
+    if (event.target !== event.currentTarget) {
+      return;
+    }
+    if (phase === 'opening') {
+      setPhase('open');
+    } else if (phase === 'closing') {
+      closingDone.current?.();
+      closingDone.current = null;
+    }
+  }
+
+  return (
+    <>
+      <Chat
+        className={FLOAT_CLASSES[phase]}
+        onAfterRender={setInstance}
+        onViewPreChange={onViewPreChange}
+        onViewChange={onViewChange}
+        onAnimationEnd={onAnimationEnd}
+        {...config}
+      />
+      {instance && (
+        <Launcher
+          // `--hidden` uses visibility: hidden, which also takes the launcher
+          // out of the tab order and the accessibility tree while the window
+          // is up.
+          className={
+            phase === 'closed'
+              ? 'cds-aichat-launcher'
+              : 'cds-aichat-launcher cds-aichat-launcher--hidden'
+          }
+          aiEnabled
+          closedLabel="Open chat"
+          onToggle={() => instance.changeView(ViewType.MAIN_WINDOW)}
+        />
+      )}
+    </>
+  );
 }
 
 const root = createRoot(document.querySelector('#root') as Element);

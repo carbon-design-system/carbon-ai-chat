@@ -10,7 +10,7 @@
 /**
  * Example: Carbon AI Chat — Custom element as float (lazy load)
  *
- * Demonstrates: code-splitting `ChatCustomElement` so it is fetched on
+ * Demonstrates: code-splitting `Chat` so it is fetched on
  * first launcher click, with `<cds-aichat-shell>` (via `ChatShell`)
  * acting as a crossfade fallback covering both the network bundle
  * download and chat initialization. Uses `readCarbonChatSession` to
@@ -49,13 +49,13 @@ import '@carbon/styles/css/styles.css';
 const previousSession = readCarbonChatSession();
 const chatWasPreviouslyOpen = previousSession?.viewState.mainWindow === true;
 
-// ChatCustomElement is code-split and only downloaded when the launcher is
+// Chat is code-split and only downloaded when the launcher is
 // first clicked. Until then, the page renders nothing but the launcher button.
 // Adding a fake 3000 ms timeout here to make the lazy loading behavior more obvious
 // when running on localhost. That timeout should be removed in a real implementation.
-const LazyChatCustomElement = React.lazy(() =>
+const LazyChat = React.lazy(() =>
   new Promise((resolve) => setTimeout(resolve, 3000)).then(() =>
-    import('@carbon/ai-chat').then((m) => ({ default: m.ChatCustomElement }))
+    import('@carbon/ai-chat').then((m) => ({ default: m.Chat }))
   )
 );
 
@@ -82,7 +82,7 @@ function App() {
 
   // ChatShell covers both loading phases inside the float container:
   //   1. While the bundle is downloading (Suspense is pending)
-  //   2. While ChatCustomElement is initializing (before onAfterRender)
+  //   2. While Chat is initializing (before onAfterRender)
   // Once onAfterRender fires, chatReady flips and ChatShell goes away.
   const [chatReady, setChatReady] = useState(false);
 
@@ -99,7 +99,7 @@ function App() {
 
   function handleLauncherClick() {
     if (phase === 'idle') {
-      // First click: trigger the lazy load by mounting LazyChatCustomElement.
+      // First click: trigger the lazy load by mounting LazyChat.
       setPhase('opening');
     } else if (phase === 'closed' && instanceRef.current) {
       // Subsequent clicks: chat is already loaded; changeView triggers
@@ -119,7 +119,7 @@ function App() {
     });
   }
 
-  // BusEventType.VIEW_CHANGE handler: passed to LazyChatCustomElement to
+  // BusEventType.VIEW_CHANGE handler: passed to LazyChat to
   // suppress its default behavior of collapsing the container to 0×0 via
   // cds-aichat--hidden (which conflicts with our float CSS animations). We
   // drive all visual state through phase instead. hasEverOpenedRef guards
@@ -188,7 +188,7 @@ function App() {
           {/* Suspense fallback is null because ChatShell (below) covers the
               float area during both phases — bundle loading AND initialization. */}
           <Suspense fallback={null}>
-            <LazyChatCustomElement
+            <LazyChat
               className={getFloatClass()}
               onAnimationEnd={handleFloatAnimationEnd}
               onAfterRender={onAfterRender}
@@ -197,7 +197,7 @@ function App() {
             />
           </Suspense>
 
-          {/* ChatShell sits at the same fixed position as LazyChatCustomElement,
+          {/* ChatShell sits at the same fixed position as LazyChat,
               covering it during both loading phases. Once onAfterRender fires,
               chatReady flips and ChatShell unmounts. */}
           {!chatReady && (

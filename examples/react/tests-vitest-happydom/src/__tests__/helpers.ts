@@ -10,10 +10,10 @@
 /**
  * Vitest helpers for reaching into the Carbon AI Chat shadow DOM.
  *
- * Verifies: shared scaffolding used by `ChatContainer.test.tsx` to wait for
- * the custom element to mount, drive the launcher, and dispatch input
- * events from outside the widget's shadow root. Each helper resolves
- * `PageObjectId` selectors via happy-dom.
+ * Verifies: shared scaffolding used by `Chat.test.tsx` to wait for the
+ * chat to mount, reach its controls, and dispatch input events from
+ * outside the chat's shadow roots. Each helper resolves `PageObjectId`
+ * selectors via happy-dom.
  */
 
 import { act, waitFor } from '@testing-library/react';
@@ -21,20 +21,30 @@ import { PageObjectId } from '@carbon/ai-chat';
 import { deepQuerySelector } from '@carbon/ai-chat-components/es/globals/utils/dom-utils.js';
 import { WAIT_FOR_TIMEOUT } from './constants';
 
+/**
+ * The shadow root that holds the chat's controls. `Chat` renders
+ * `<cds-aichat>`, whose shadow root holds `<cds-aichat-container>`, whose
+ * own shadow root holds the chat.
+ */
+export function getChatShadowRoot(chatElement: Element): ShadowRoot | null {
+  const inner = chatElement.shadowRoot?.querySelector('cds-aichat-container');
+  return inner?.shadowRoot ?? null;
+}
+
+/** Waits until `<cds-aichat>` has rendered the chat, and returns it. */
 export async function waitForChatElement(
   container: HTMLElement
 ): Promise<Element> {
   return waitFor(
     () => {
-      for (const el of Array.from(container.querySelectorAll('*'))) {
-        const shadowRoot = (el as HTMLElement).shadowRoot;
-        if (
-          shadowRoot?.querySelector(
-            `[data-testid="${PageObjectId.CHAT_WIDGET}"]`
-          )
-        ) {
-          return el;
-        }
+      const chatElement = container.querySelector('cds-aichat');
+      if (
+        chatElement &&
+        getChatShadowRoot(chatElement)?.querySelector(
+          `[data-testid="${PageObjectId.CHAT_WIDGET}"]`
+        )
+      ) {
+        return chatElement;
       }
       throw new Error('Chat element not rendered yet');
     },
@@ -44,78 +54,33 @@ export async function waitForChatElement(
   );
 }
 
-export async function openChat(customElement: Element): Promise<ShadowRoot> {
-  if (typeof (customElement as any).updateComplete !== 'undefined') {
-    await (customElement as any).updateComplete;
+/**
+ * Waits for the open chat's main panel and returns the shadow root that
+ * holds it. The tests render the chat open by default, so there's nothing
+ * to click.
+ */
+export async function waitForOpenChat(
+  chatElement: Element
+): Promise<ShadowRoot> {
+  if (typeof (chatElement as any).updateComplete !== 'undefined') {
+    await (chatElement as any).updateComplete;
   }
-  const shadowRoot = (customElement as HTMLElement).shadowRoot;
-  if (!shadowRoot) {
-    throw new Error('Custom element shadow root not ready');
-  }
-  const { launcher, alreadyOpen } = await waitFor(
+  return waitFor(
     () => {
-      const button = shadowRoot.querySelector(
-        `[data-testid="${PageObjectId.LAUNCHER}"]`
-      ) as HTMLElement | null;
-      const isMainPanelVisible = Boolean(
-        shadowRoot.querySelector(`[data-testid="${PageObjectId.MAIN_PANEL}"]`)
-      );
-
-      if (button) {
-        return { launcher: button, alreadyOpen: false } as const;
+      const shadowRoot = getChatShadowRoot(chatElement);
+      if (
+        shadowRoot &&
+        deepQuerySelector(
+          shadowRoot,
+          `[data-testid="${PageObjectId.MAIN_PANEL}"]`
+        )
+      ) {
+        return shadowRoot;
       }
-
-      if (isMainPanelVisible) {
-        return { launcher: null, alreadyOpen: true } as const;
-      }
-
-      throw new Error('Launcher not ready');
+      throw new Error('Main panel not rendered yet');
     },
     { timeout: WAIT_FOR_TIMEOUT }
   );
-
-  if (!alreadyOpen && launcher) {
-    await act(async () => {
-      launcher.click();
-      if (typeof (customElement as any).updateComplete !== 'undefined') {
-        await (customElement as any).updateComplete;
-      }
-    });
-  }
-  await waitFor(
-    () =>
-      shadowRoot.querySelector(`[data-testid="${PageObjectId.CHAT_WIDGET}"]`),
-    { timeout: WAIT_FOR_TIMEOUT }
-  );
-  return shadowRoot;
-}
-
-export async function closeChat(customElement: Element) {
-  const shadowRoot = (customElement as HTMLElement).shadowRoot;
-  if (!shadowRoot) {
-    throw new Error('Custom element shadow root not ready');
-  }
-
-  const closeButton = await waitFor(
-    () => {
-      const button = deepQuerySelector(
-        shadowRoot,
-        `[data-testid="${PageObjectId.CLOSE_CHAT}"]`
-      ) as HTMLElement | null;
-      if (!button) {
-        throw new Error('Close chat button not ready');
-      }
-      return button;
-    },
-    { timeout: WAIT_FOR_TIMEOUT }
-  );
-
-  await act(async () => {
-    closeButton.click();
-    if (typeof (customElement as any).updateComplete !== 'undefined') {
-      await (customElement as any).updateComplete;
-    }
-  });
 }
 
 export async function sendUserMessage(

@@ -15,18 +15,13 @@
  * by this example is React 17 compatibility, not a chat feature.
  *
  * APIs exercised:
- *   - `ChatContainer` and `ChatCustomElement` (kept minimal so the framework
- *     glue is the focus)
+ *   - `Chat` (kept minimal so the framework glue is the focus)
  *   - `ReactDOM.render` from `react-dom`
  *
  * Start reading at: the `ReactDOM.render` call at the bottom of this file.
  */
 
-import {
-  ChatContainer,
-  ChatCustomElement,
-  PublicConfig,
-} from '@carbon/ai-chat';
+import { Chat, PublicConfig } from '@carbon/ai-chat';
 import React from 'react';
 import ReactDOM from 'react-dom';
 
@@ -38,11 +33,12 @@ const config: PublicConfig = {
   messaging: {
     customSendMessage,
   },
+  // A fullscreen chat, open from the start. With no launcher to reopen it,
+  // the minimize button goes.
+  layout: { showFrame: false },
+  openChatByDefault: true,
+  header: { hideMinimizeButton: true },
 };
-
-// `?wrapper=custom` swaps the floating widget for a chat in a sized element, so one page covers both React components on React 17.
-const showCustomElement =
-  new URLSearchParams(window.location.search).get('wrapper') === 'custom';
 
 const ChatButton = React.lazy(
   () => import('@carbon/ai-chat-components/es/react/chat-button.js')
@@ -92,24 +88,27 @@ function HostPropsProbe() {
   const [lastClick, setLastClick] = React.useState('none');
   const [callbacks, setCallbacks] = React.useState<string[]>([]);
   const updated = phase === 'updated';
-  const hostProps: React.HTMLAttributes<HTMLElement> =
-    phase === 'omitted'
-      ? {}
-      : {
-          id: `host-${phase}`,
-          className: `host-${phase}`,
-          title: phase,
-          hidden: updated,
-          draggable: !updated,
-          spellCheck: !updated,
-          contentEditable: updated,
-          tabIndex: updated ? 3 : 2,
-          'aria-label': phase,
-          'aria-hidden': updated,
-          style: updated ? { padding: '4px' } : { color: 'rgb(1, 2, 3)' },
-          onClick: (event) =>
-            setLastClick(`${phase}:${event.currentTarget.localName}`),
-        };
+  // `onError` is left out: on `Chat` it is the chat's own error callback.
+  const hostProps: Omit<
+    React.HTMLAttributes<HTMLElement>,
+    'onError'
+  > = phase === 'omitted'
+    ? {}
+    : {
+        id: `host-${phase}`,
+        className: `host-${phase}`,
+        title: phase,
+        hidden: updated,
+        draggable: !updated,
+        spellCheck: !updated,
+        contentEditable: updated,
+        tabIndex: updated ? 3 : 2,
+        'aria-label': phase,
+        'aria-hidden': updated,
+        style: updated ? { padding: '4px' } : { color: 'rgb(1, 2, 3)' },
+        onClick: (event) =>
+          setLastClick(`${phase}:${event.currentTarget.localName}`),
+      };
 
   return (
     <>
@@ -123,9 +122,11 @@ function HostPropsProbe() {
       <output data-testid="host-callbacks">
         {callbacks.join(',') || 'none'}
       </output>
-      <ChatContainer
+      <Chat
         {...config}
         {...hostProps}
+        // `Chat` requires a class name; an empty one renders no attribute.
+        className={hostProps.className ?? ''}
         data-testid="props-host"
         onBeforeRender={() => setCallbacks((calls) => [...calls, 'before'])}
         onAfterRender={() => setCallbacks((calls) => [...calls, 'after'])}
@@ -141,17 +142,7 @@ function App() {
   if (new URLSearchParams(window.location.search).has('host-props')) {
     return <HostPropsProbe />;
   }
-  if (showCustomElement) {
-    return (
-      <ChatCustomElement
-        {...config}
-        className="chat-custom-element"
-        layout={{ showFrame: false }}
-        openChatByDefault
-      />
-    );
-  }
-  return <ChatContainer {...config} />;
+  return <Chat {...config} className="chat-custom-element" />;
 }
 
 // React 17 ships `ReactDOM.render` as the supported mount API; the lint rule flags it as deprecated against React 18+ types, but this example exists specifically to prove React 17 compatibility, so we suppress the rule here rather than migrate to `createRoot`.

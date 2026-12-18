@@ -5,7 +5,8 @@ Subscribes to the chat's `STATE_CHANGE` bus event to mirror homescreen visibilit
 ## What this example shows
 
 - Capturing the `ChatInstance` via `onBeforeRender`, reading `instance.getState()`, and subscribing to `BusEventType.STATE_CHANGE`.
-- Reflecting `homeScreenState.isHomeScreenOpen` into a Lit `@state` accessor displayed alongside the floating chat launcher.
+- Reflecting `homeScreenState.isHomeScreenOpen` into a Lit `@state` accessor displayed beside the chat.
+- Docking the chat to the side of the page with the shipped sidebar classes, open on load with the minimize button hidden.
 - Configuring a homescreen with greeting and starter buttons.
 
 ## When to use this pattern
@@ -17,7 +18,8 @@ Subscribes to the chat's `STATE_CHANGE` bus event to mirror homescreen visibilit
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-container>` | custom element | Mounts the chat UI as a float launcher. |
+| `<cds-aichat>` | custom element | Mounts the chat UI in the docked sidebar. |
+| `chat-sidebar-layout.css` | stylesheet | Docks the chat to the side of the page. |
 | `messaging.customSendMessage` | property | Mock backend. |
 | `homescreen.isOn` | property | Enables the homescreen. |
 | `homescreen.greeting` | property | Greeting text on the homescreen. |

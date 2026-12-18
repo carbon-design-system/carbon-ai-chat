@@ -1,6 +1,6 @@
 # History / Host-driven
 
-`ChatCustomElement` with a `customLoadHistory` implementation and a manual "insert history" button that swaps in a randomly-sized conversation via `ChatInstance.messaging`.
+`Chat` with a `customLoadHistory` implementation and a manual "insert history" button that swaps in a randomly-sized conversation via `ChatInstance.messaging`.
 
 ## What this example shows
 
@@ -17,7 +17,7 @@
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat UI. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat UI. |
 | `PublicConfig` | `@carbon/ai-chat` type | Types the config. |
 | `ChatInstance` | `@carbon/ai-chat` type | Captured in `onBeforeRender`, used to manage history. |
 | `Button` | `@carbon/react` component | Triggers a history re-injection. |

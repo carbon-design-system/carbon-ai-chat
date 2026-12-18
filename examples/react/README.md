@@ -29,7 +29,7 @@ npm run start --workspace=<workspace-name>
 
 ### [Basic / Custom element fullscreen](./basic-custom-element-fullscreen/README.md)
 
-Fullscreen `ChatCustomElement` integration that hosts the chat inside your own element with the frame disabled. This is the canonical baseline for non-float examples — other fullscreen examples derive from this shape.
+Fullscreen `Chat` integration that hosts the chat inside your own element with the frame disabled. This is the canonical baseline for non-float examples — other fullscreen examples derive from this shape.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-react-basic-custom-element-fullscreen`
 
@@ -38,18 +38,19 @@ Fullscreen `ChatCustomElement` integration that hosts the chat inside your own e
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat into a host element you style. |
-| `PublicConfig` | `@carbon/ai-chat` type | Types the config passed to `ChatCustomElement`. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat into a host element you style. |
+| `PublicConfig` | `@carbon/ai-chat` type | Types the config passed to `Chat`. |
 | `messaging.customSendMessage` | config prop | Mock backend. |
 | `layout.showFrame` | config prop | Disables the built-in frame. |
 | `openChatByDefault` | config prop | Opens the chat on mount. |
+| `header.hideMinimizeButton` | config prop | Removes the minimize button. |
 | `className` | component prop | Host class applied to the custom element. |
 
 </details>
 
 ### [Basic / Custom element sidebar](./basic-custom-element-sidebar/README.md)
 
-Docked-sidebar `ChatCustomElement` integration that hosts the chat as a 360px side panel using the shipped `cds-aichat-sidebar` layout classes, with a host header bar and an open/close toggle.
+Docked-sidebar `Chat` integration that hosts the chat as a 360px side panel using the shipped `cds-aichat-sidebar` layout classes, with a host header bar and an open/close toggle.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-react-basic-custom-element-sidebar`
 
@@ -58,7 +59,7 @@ Docked-sidebar `ChatCustomElement` integration that hosts the chat as a 360px si
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` / React component | Mounts the chat into a host element you style as a sidebar. |
+| `Chat` | `@carbon/ai-chat` / React component | Mounts the chat into a host element you style as a sidebar. |
 | `onViewChange` | `@carbon/ai-chat` / component prop | Reports the resting open/closed view state to update the host class. |
 | `onViewPreChange` | `@carbon/ai-chat` / component prop | Delays the view change so the slide-out animation can finish first. |
 | `BusEventViewChange` | `@carbon/ai-chat` / event payload | Carries `newViewState.mainWindow` for the resting-state handler. |
@@ -74,7 +75,7 @@ Docked-sidebar `ChatCustomElement` integration that hosts the chat as a 360px si
 
 ### [Basic / Custom element sidebar (narrow)](./basic-custom-element-sidebar-narrow/README.md)
 
-Docked-sidebar `ChatCustomElement` integration narrowed to a 320px side panel — below the 360px default — so the chat renders in its compact responsive layout.
+Docked-sidebar `Chat` integration narrowed to a 320px side panel — below the 360px default — so the chat renders in its compact responsive layout.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-react-basic-custom-element-sidebar-narrow`
 
@@ -83,7 +84,7 @@ Docked-sidebar `ChatCustomElement` integration narrowed to a 320px side panel �
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` / React component | Mounts the chat into a host element you style as a sidebar. |
+| `Chat` | `@carbon/ai-chat` / React component | Mounts the chat into a host element you style as a sidebar. |
 | `--cds-aichat-sidebar-width` | CSS custom property | Overridden to `320px` to narrow the panel below the `360px` default. |
 | `onViewChange` | `@carbon/ai-chat` / component prop | Reports the resting open/closed view state to update the host class. |
 | `onViewPreChange` | `@carbon/ai-chat` / component prop | Delays the view change so the slide-out animation can finish first. |
@@ -100,7 +101,7 @@ Docked-sidebar `ChatCustomElement` integration narrowed to a 320px side panel �
 
 ### [Basic / Float](./basic-float/README.md)
 
-Minimal React example of the float / launcher layout: mounts `ChatContainer` with a mock streaming backend. This is the canonical reference for the float chat shape.
+Minimal React example of the float / launcher layout: `Chat` in a floating window placed by the shipped float CSS, opened from your own `Launcher`, with a mock streaming backend. This is the canonical reference for the float chat shape.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-react-basic-float`
 
@@ -109,8 +110,14 @@ Minimal React example of the float / launcher layout: mounts `ChatContainer` wit
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatContainer` | `@carbon/ai-chat` component | Mounts the chat UI. |
-| `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `ChatContainer`. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat UI in the floating window. |
+| `Launcher` | `@carbon/ai-chat-components` component | Opens the chat from the corner of the page. |
+| `chat-float-layout.css` / `chat-launcher-layout.css` | `@carbon/ai-chat` stylesheets | Place the floating window and the launcher. |
+| `onViewPreChange` | component prop | Starts the closing animation and holds the close until it ends, so the window keeps its contents. |
+| `onViewChange` | component prop | Switches the float classes once the chat has opened or closed. |
+| `instance.changeView` | instance method | Opens the chat from the launcher. |
+| `launcher.isOn` | config prop | Turns off the chat's own launcher. |
+| `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `Chat`. |
 | `messaging.customSendMessage` | config prop | Mock backend that streams a response. |
 | `instance.messaging.addMessage` | instance method | Emits non-streaming responses (the welcome message). |
 | `instance.messaging.addMessageChunk` | instance method | Streams partial / complete / final chunks back to the UI. |
@@ -128,7 +135,7 @@ Mocks a chain-of-thought tool trace: the assistant ships a complete `chain_of_th
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat UI. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat UI. |
 | `PublicConfig` | `@carbon/ai-chat` type | Config shape. |
 | `customSendMessage` | `messaging` prop | Runs the chain-of-thought scenario. |
 | `ChainOfThoughtStep` / `ChainOfThoughtStepStatus` | `@carbon/ai-chat` types | Tool-trace payloads + status badge values. |
@@ -141,7 +148,7 @@ Mocks a chain-of-thought tool trace: the assistant ships a complete `chain_of_th
 
 ### [Custom element / As float](./custom-element-as-float/README.md)
 
-`ChatCustomElement` styled with the float layout CSS and driven by a custom `ChatButton` launcher, replicating `ChatContainer`'s built-in float experience with full control over animations and launcher behavior.
+`Chat` styled with the float layout CSS and driven by a custom `ChatButton` launcher, replicating `ChatContainer`'s built-in float experience with full control over animations and launcher behavior.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-react-custom-element-as-float`
 
@@ -150,7 +157,7 @@ Mocks a chain-of-thought tool trace: the assistant ships a complete `chain_of_th
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Hosts the chat with float layout classes. |
+| `Chat` | `@carbon/ai-chat` component | Hosts the chat with float layout classes. |
 | `PublicConfig` | `@carbon/ai-chat` type | Types the config. |
 | `ChatInstance` | `@carbon/ai-chat` type | Captured via `onAfterRender` and used to change views. |
 | `BusEventViewChange` | `@carbon/ai-chat` type | Event payload for `onViewChange`. |
@@ -171,7 +178,7 @@ Mocks a chain-of-thought tool trace: the assistant ships a complete `chain_of_th
 
 ### [Custom element / As float (lazy load)](./custom-element-as-float-lazy-load/README.md)
 
-Code-split `ChatCustomElement` rendered as a floating widget with a custom launcher, a `ChatShell` overlay covering both bundle-download and initialization phases, and session-based auto-mount.
+Code-split `Chat` rendered as a floating widget with a custom launcher, a `ChatShell` overlay covering both bundle-download and initialization phases, and session-based auto-mount.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-react-custom-element-as-float-lazy-load`
 
@@ -180,7 +187,7 @@ Code-split `ChatCustomElement` rendered as a floating widget with a custom launc
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component (lazy) | Dynamically imported; hosts the float chat. |
+| `Chat` | `@carbon/ai-chat` component (lazy) | Dynamically imported; hosts the float chat. |
 | `readCarbonChatSession` | `@carbon/ai-chat` function | Reads prior `viewState.mainWindow` to decide auto-mount. |
 | `PublicConfig` | `@carbon/ai-chat` type | Types the config. |
 | `ChatInstance` | `@carbon/ai-chat` type | Captured via `onAfterRender`. |
@@ -191,7 +198,7 @@ Code-split `ChatCustomElement` rendered as a floating widget with a custom launc
 | `AiLaunch` | `@carbon/icons-react` | Launcher icon. |
 | `@carbon/ai-chat/css/chat-float-layout.css` | stylesheet | Provides `cds-aichat-float--*` classes. |
 | `@carbon/ai-chat/css/chat-launcher-layout.css` | stylesheet | Provides `cds-aichat-launcher` classes. |
-| `React.lazy` / `Suspense` | React | Code-splits `ChatCustomElement`. |
+| `React.lazy` / `Suspense` | React | Code-splits `Chat`. |
 | `messaging.customSendMessage` | config prop | Mock backend. |
 | `launcher.isOn` | config prop | Disabled so the custom button drives opening. |
 | `className` | component prop | Applies float phase classes. |
@@ -204,7 +211,7 @@ Code-split `ChatCustomElement` rendered as a floating widget with a custom launc
 
 ### [Custom element / Lazy load](./custom-element-lazy-load/README.md)
 
-Code-split `ChatCustomElement` with a `ChatShell` overlay that covers both bundle download and chat initialization, producing a seamless full-screen loading experience.
+Code-split `Chat` with a `ChatShell` overlay that covers both bundle download and chat initialization, producing a seamless full-screen loading experience.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-react-custom-element-lazy-load`
 
@@ -213,10 +220,10 @@ Code-split `ChatCustomElement` with a `ChatShell` overlay that covers both bundl
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component (lazy) | Dynamically imported; hosts the chat. |
+| `Chat` | `@carbon/ai-chat` component (lazy) | Dynamically imported; hosts the chat. |
 | `PublicConfig` | `@carbon/ai-chat` type | Types the config. |
 | `ChatShell` | `@carbon/ai-chat-components` React wrapper | Loading overlay covering both load phases. |
-| `React.lazy` / `Suspense` | React | Code-splits `ChatCustomElement`. |
+| `React.lazy` / `Suspense` | React | Code-splits `Chat`. |
 | `messaging.customSendMessage` | config prop | Mock backend. |
 | `layout.showFrame` | config prop | Disables the frame so the host fills the viewport. |
 | `openChatByDefault` | config prop | Opens the chat on mount. |
@@ -239,7 +246,7 @@ Replaces the built-in chat header with a custom React element using `WriteableEl
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat into a host element you style. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat into a host element you style. |
 | `WriteableElementName.CUSTOM_HEADER` | `@carbon/ai-chat` enum value | Key for the header replacement slot. |
 | `renderWriteableElements` | component prop | Map of slot names to React elements; `CUSTOM_HEADER` entry replaces the built-in header. |
 | `messaging.customSendMessage` | config prop | Mock backend. |
@@ -259,7 +266,7 @@ Replace the built-in prompt line with input components from `@carbon/ai-chat-com
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | Chat host | Mounts the full-screen chat. |
+| `Chat` | Chat host | Mounts the full-screen chat. |
 | `WriteableElementName.CUSTOM_PROMPT_LINE` | Slot | Replaces the built-in composer while it has content. |
 | `PromptLineShell` / `PromptLine` / `InputSendControl` | `@carbon/ai-chat-components` components | Render the editor and send control. |
 | `renderWriteableElements` | Host API | Supplies the custom composer. |
@@ -291,7 +298,7 @@ React example that subscribes to `BusEventType.FEEDBACK` and forwards `FeedbackI
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat as a fullscreen surface. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat as a fullscreen surface. |
 | `PublicConfig.layout.showFrame` | config prop | Disables the default frame so the host element fills its container. |
 | `PublicConfig.openChatByDefault` | config prop | Opens the chat on first paint. |
 | `messaging.customSendMessage` | config prop | Mock backend that emits a response with `message_item_options`. |
@@ -304,7 +311,7 @@ React example that subscribes to `BusEventType.FEEDBACK` and forwards `FeedbackI
 
 ### [Frameworks / Next.js (App Router)](./frameworks-next/README.md)
 
-Embeds `ChatContainer` inside a Next.js 16 App Router page, loading the chat as a client-only dynamic import so server rendering is skipped for browser-only dependencies.
+Embeds `Chat` inside a Next.js 16 App Router page, loading the chat as a client-only dynamic import so server rendering is skipped for browser-only dependencies.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-react-frameworks-next`
 
@@ -313,7 +320,7 @@ Embeds `ChatContainer` inside a Next.js 16 App Router page, loading the chat as 
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatContainer` | `@carbon/ai-chat` component | Mounts the chat UI. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat UI as a fullscreen surface. |
 | `PublicConfig` | `@carbon/ai-chat` type | Shape of the config. |
 | `customSendMessage` | `messaging` prop | Minimal mock backend. |
 | `next/dynamic` | `next` | Client-only import of the chat module. |
@@ -322,7 +329,7 @@ Embeds `ChatContainer` inside a Next.js 16 App Router page, loading the chat as 
 
 ### [Frameworks / React 17](./frameworks-react-17/README.md)
 
-Runs `ChatContainer` and `ChatCustomElement` on React 17 using the legacy `ReactDOM.render` root, proving the library still works on the pre-concurrent API.
+Runs `Chat` as a fullscreen chat on React 17 using the legacy `ReactDOM.render` root, proving the library still works on the pre-concurrent API.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-react-17`
 
@@ -331,8 +338,7 @@ Runs `ChatContainer` and `ChatCustomElement` on React 17 using the legacy `React
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatContainer` | `@carbon/ai-chat` component | Mounts the floating chat UI. |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat in a sized element. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat as a fullscreen surface. |
 | `PublicConfig` | `@carbon/ai-chat` type | Config shape. |
 | `customSendMessage` | `messaging` prop | Minimal echo mock backend. |
 | `ReactDOM.render` | `react-dom` | Legacy React 17 mount. |
@@ -341,7 +347,7 @@ Runs `ChatContainer` and `ChatCustomElement` on React 17 using the legacy `React
 
 ### [Frameworks / React 18](./frameworks-react-18/README.md)
 
-Runs `ChatContainer` and `ChatCustomElement` on React 18, mounted from the app's own `createRoot`.
+Runs `Chat` as a fullscreen chat on React 18, mounted from the app's own `createRoot`.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-react-18`
 
@@ -350,8 +356,7 @@ Runs `ChatContainer` and `ChatCustomElement` on React 18, mounted from the app's
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatContainer` | `@carbon/ai-chat` component | Mounts the floating chat UI. |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat in a sized element. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat as a fullscreen surface. |
 | `PublicConfig` | `@carbon/ai-chat` type | Config shape. |
 | `customSendMessage` | `messaging` prop | Minimal echo mock backend. |
 | `createRoot` | `react-dom/client` | React 18 mount. |
@@ -369,8 +374,8 @@ A restored conversation whose user message carries an uploaded file. The chat re
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat into a host element you style. |
-| `PublicConfig` | `@carbon/ai-chat` type | Types the config passed to `ChatCustomElement`. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat into a host element you style. |
+| `PublicConfig` | `@carbon/ai-chat` type | Types the config passed to `Chat`. |
 | `messaging.customLoadHistory` | config prop | Returns the restored conversation on boot. |
 | `messaging.customSendMessage` | config prop | Minimal mock backend so the input stays usable. |
 | `layout.showFrame` | config prop | Disables the built-in frame. |
@@ -388,7 +393,7 @@ A restored conversation whose user message carries an uploaded file. The chat re
 
 ### [History / Float](./history-float/README.md)
 
-`ChatContainer` with the history feature enabled, using the `historyPanelElement` slot to render a custom conversation picker in the default float layout.
+`Chat` with the history feature enabled, using the `historyPanelElement` slot to render a custom conversation picker in a small floating window that stays open.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-react-history-float`
 
@@ -397,8 +402,10 @@ A restored conversation whose user message carries an uploaded file. The chat re
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatContainer` | `@carbon/ai-chat` component | Mounts the chat UI in the default float layout. |
-| `PublicConfig` | `@carbon/ai-chat` type | Types the config passed to `ChatContainer`. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat UI in a small floating window. |
+| `chat-float-layout.css` | `@carbon/ai-chat` stylesheet | Places and sizes the floating window. |
+| `openChatByDefault` / `header.hideMinimizeButton` | config props | Keep the window open, with no way to close it. |
+| `PublicConfig` | `@carbon/ai-chat` type | Types the config passed to `Chat`. |
 | `ChatInstance` | `@carbon/ai-chat` type | Captured in `onBeforeRender` and used to swap conversations. |
 | `history.isOn` | config prop | Enables the built-in history panel. |
 | `messaging.customSendMessage` | config prop | Mock backend. |
@@ -412,7 +419,7 @@ A restored conversation whose user message carries an uploaded file. The chat re
 
 ### [History / Fullscreen](./history-fullscreen/README.md)
 
-`ChatCustomElement` configured as a full-screen host with the history feature enabled and a custom `historyPanelElement` for browsing conversations.
+`Chat` configured as a full-screen host with the history feature enabled and a custom `historyPanelElement` for browsing conversations.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-react-history-fullscreen`
 
@@ -421,8 +428,8 @@ A restored conversation whose user message carries an uploaded file. The chat re
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat into a host element you style. |
-| `PublicConfig` | `@carbon/ai-chat` type | Types the config passed to `ChatCustomElement`. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat into a host element you style. |
+| `PublicConfig` | `@carbon/ai-chat` type | Types the config passed to `Chat`. |
 | `ChatInstance` | `@carbon/ai-chat` type | Captured in `onBeforeRender`. |
 | `BusEventType` | `@carbon/ai-chat` enum | Subscribes to `STATE_CHANGE`. |
 | `history.isOn` | config prop | Turns on the history panel. |
@@ -442,7 +449,7 @@ A restored conversation whose user message carries an uploaded file. The chat re
 
 ### [History / Host-driven](./history-host-driven/README.md)
 
-`ChatCustomElement` with a `customLoadHistory` implementation and a manual "insert history" button that swaps in a randomly-sized conversation via `ChatInstance.messaging`.
+`Chat` with a `customLoadHistory` implementation and a manual "insert history" button that swaps in a randomly-sized conversation via `ChatInstance.messaging`.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-react-history-host-driven`
 
@@ -451,7 +458,7 @@ A restored conversation whose user message carries an uploaded file. The chat re
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat UI. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat UI. |
 | `PublicConfig` | `@carbon/ai-chat` type | Types the config. |
 | `ChatInstance` | `@carbon/ai-chat` type | Captured in `onBeforeRender`, used to manage history. |
 | `Button` | `@carbon/react` component | Triggers a history re-injection. |
@@ -474,7 +481,7 @@ React example that rehydrates a conversation containing multiple `user_defined` 
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat as a fullscreen surface. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat as a fullscreen surface. |
 | `PublicConfig.layout.showFrame` | config prop | Disables the default frame so the host element fills its container. |
 | `PublicConfig.openChatByDefault` | config prop | Opens the chat on first paint so the rehydrated cards are immediately visible. |
 | `messaging.customSendMessage` | config prop | Mock backend that emits a new `user_defined` response on the `user_defined` keyword. |
@@ -494,7 +501,7 @@ React example that rehydrates a conversation containing multiple `user_defined` 
 
 ### [Human agent](./human-agent/README.md)
 
-`ChatCustomElement` wired to a mock service desk via `serviceDeskFactory`, demonstrating how to hand off to a live agent while keeping the factory stable across re-renders.
+`Chat` wired to a mock service desk via `serviceDeskFactory`, demonstrating how to hand off to a live agent while keeping the factory stable across re-renders.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-react-human-agent`
 
@@ -503,7 +510,7 @@ React example that rehydrates a conversation containing multiple `user_defined` 
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat UI. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat UI. |
 | `PublicConfig` | `@carbon/ai-chat` type | Types the config. |
 | `ServiceDesk` | `@carbon/ai-chat` interface | Contract implemented by `MockServiceDesk`. |
 | `ServiceDeskFactoryParameters` | `@carbon/ai-chat` type | Parameters passed to the factory. |
@@ -517,7 +524,7 @@ React example that rehydrates a conversation containing multiple `user_defined` 
 
 ### [Markdown overrides (code block, table, link, image, checklist)](./markdown-override/README.md)
 
-`ChatCustomElement` configured with `markdown.customRenderers` to demonstrate all five override hooks at once: replacing the fenced-code renderer (`codeBlock`), replacing the table renderer (`table`), rewriting link attributes (`link`), resolving and decorating images (`image`), and making task-list checkboxes actionable (`checklist`).
+`Chat` configured with `markdown.customRenderers` to demonstrate all five override hooks at once: replacing the fenced-code renderer (`codeBlock`), replacing the table renderer (`table`), rewriting link attributes (`link`), resolving and decorating images (`image`), and making task-list checkboxes actionable (`checklist`).
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-react-markdown-override`
 
@@ -526,8 +533,8 @@ React example that rehydrates a conversation containing multiple `user_defined` 
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat into a fullscreen host element. |
-| `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `ChatCustomElement`. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat into a fullscreen host element. |
+| `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `Chat`. |
 | `ChatContainerPropsMarkdown` | `@carbon/ai-chat` type | Shape of the `markdown` prop, including `customRenderers`. |
 | `markdown.customRenderers.codeBlock` | config field | Replaces the default fenced-code renderer with a JSX wrapper. |
 | `markdown.customRenderers.table` | config field | Replaces the default table renderer with a Carbon `DataTable`. |
@@ -549,7 +556,7 @@ React example that rehydrates a conversation containing multiple `user_defined` 
 
 ### [Markdown plugin (KaTeX)](./markdown-plugin/README.md)
 
-`ChatCustomElement` configured with `markdown.markdownItPlugins` so `@vscode/markdown-it-katex` extends the renderer with LaTeX math tokens.
+`Chat` configured with `markdown.markdownItPlugins` so `@vscode/markdown-it-katex` extends the renderer with LaTeX math tokens.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-react-markdown-plugin`
 
@@ -558,8 +565,8 @@ React example that rehydrates a conversation containing multiple `user_defined` 
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat into a fullscreen host element. |
-| `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `ChatCustomElement`. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat into a fullscreen host element. |
+| `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `Chat`. |
 | `MarkdownItPlugin` | `@carbon/ai-chat` type | Element shape of the `markdownItPlugins` array. |
 | `markdown.markdownItPlugins` | config prop | Registers `@vscode/markdown-it-katex` with the chat's renderer. |
 | `messaging.customSendMessage` | config prop | Mock backend that emits markdown with KaTeX math. |
@@ -579,7 +586,7 @@ Render your own content beneath an assistant message — here a copy button — 
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat into a host element you style. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat into a host element you style. |
 | `renderCustomMessageFooter` | `@carbon/ai-chat` component prop | Renders the footer for each `custom_footer_slot`. |
 | `RenderCustomMessageFooter` | `@carbon/ai-chat` type | Types the footer render prop. |
 | `messaging.customSendMessage` | `@carbon/ai-chat` config prop | Mock backend that attaches the footer slot. |
@@ -599,7 +606,7 @@ Render your own content beneath a user message — here a copy button — with t
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat into a host element you style. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat into a host element you style. |
 | `renderCustomRequestFooter` | `@carbon/ai-chat` component prop | Renders the footer under each user message. |
 | `RenderCustomRequestFooter` | `@carbon/ai-chat` type | Types the footer render prop. |
 | `MessageRequest` | `@carbon/ai-chat` type | Carries `input.text`, the message as the user submitted it. |
@@ -620,8 +627,8 @@ A custom Tiptap input rule converts triple backticks (` ``` `) in the chat input
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat UI as a fullscreen surface. |
-| `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `ChatCustomElement`. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat UI as a fullscreen surface. |
+| `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `Chat`. |
 | `RenderUserDefinedInputNode` | `@carbon/ai-chat` type | Types the `renderUserDefinedInputNode` callback. |
 | `Extension` | `@tiptap/core` type | Types the custom Tiptap node registered on the input. |
 | `renderInLightDom` | `@carbon/ai-chat` helper | Bridges the snippet web component into the page's light DOM. |
@@ -641,7 +648,7 @@ A custom Tiptap input rule converts triple backticks (` ``` `) in the chat input
 
 ### [Prompt line / Conversation starters](./prompt-line-conversation-starters/README.md)
 
-`ChatCustomElement` configured with `input.expanded` layout and `input.starters` so conversation-starter prompts appear immediately when the editor is focused and empty — no typing required. A `renderCustomList` wraps `CDSAIChatAutocomplete` to add a "Prompt suggestions" header above the list.
+`Chat` configured with `input.expanded` layout and `input.starters` so conversation-starter prompts appear immediately when the editor is focused and empty — no typing required. A `renderCustomList` wraps `CDSAIChatAutocomplete` to add a "Prompt suggestions" header above the list.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-react-prompt-line-conversation-starters`
 
@@ -650,8 +657,8 @@ A custom Tiptap input rule converts triple backticks (` ``` `) in the chat input
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat UI at the fullscreen baseline. |
-| `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `ChatCustomElement`. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat UI at the fullscreen baseline. |
+| `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `Chat`. |
 | `StartersConfig` | `@carbon/ai-chat` type | Shape of the `input.starters` object (items + renderCustomList + isOn). |
 | `CustomListProps` | `@carbon/ai-chat` type | Props received by the `renderCustomList` callback. |
 | `input.expanded` | config prop | Switches the prompt line to the expanded (two-row) layout. |
@@ -679,8 +686,8 @@ The chat sits in a docked sidebar while the page body holds a grid of clickable 
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat UI inside the docked sidebar container. |
-| `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `ChatCustomElement`. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat UI inside the docked sidebar container. |
+| `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `Chat`. |
 | `ChatInstance` | `@carbon/ai-chat` type | Captured in `onBeforeRender` so the tile handler can drive the input. |
 | `RenderUserDefinedInputNode` | `@carbon/ai-chat` type | Types the `renderUserDefinedInputNode` callback. |
 | `Extension` | `@carbon/ai-chat` type | Types the custom Tiptap node registered on the input. |
@@ -700,7 +707,7 @@ The chat sits in a docked sidebar while the page body holds a grid of clickable 
 
 ### [Prompt line / File upload](./prompt-line-file-upload/README.md)
 
-`ChatCustomElement` with file attachments enabled, using a mock `onFileUpload` handler that simulates a server upload and echoes back file metadata.
+`Chat` with file attachments enabled, using a mock `onFileUpload` handler that simulates a server upload and echoes back file metadata.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-react-prompt-line-file-upload`
 
@@ -709,7 +716,7 @@ The chat sits in a docked sidebar while the page body holds a grid of clickable 
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat UI. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat UI. |
 | `PublicConfig` | `@carbon/ai-chat` type | Types the config. |
 | `ExternalFileReference` | `@carbon/ai-chat` type | Server-assigned file reference returned by the mock upload. |
 | `StructuredData` | `@carbon/ai-chat` type | Wraps the file reference returned from `onFileUpload`. |
@@ -738,8 +745,8 @@ A keyboard-only Tiptap extension intercepts `ArrowUp` / `ArrowDown` in the chat 
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat UI as a fullscreen surface. |
-| `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `ChatCustomElement`. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat UI as a fullscreen surface. |
+| `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `Chat`. |
 | `ChatInstance` | `@carbon/ai-chat` type | Provides `instance.input.updateContent` to write text into the editor. |
 | `Extension.create` | `@tiptap/core` API | Authors the keyboard-only history extension registered on the chat input. |
 | `addKeyboardShortcuts` | `@tiptap/core` API | Hook where `ArrowUp` / `ArrowDown` handlers are declared. |
@@ -756,7 +763,7 @@ A keyboard-only Tiptap extension intercepts `ArrowUp` / `ArrowDown` in the chat 
 
 ### [Prompt line / Mentions & commands](./prompt-line-mentions-and-commands/README.md)
 
-`ChatCustomElement` configured with `input.mention` for `@`-picking team members anywhere in the message and `input.command` for `/`-commands constrained to the start of the line.
+`Chat` configured with `input.mention` for `@`-picking team members anywhere in the message and `input.command` for `/`-commands constrained to the start of the line.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-react-prompt-line-mentions-and-commands`
 
@@ -765,8 +772,8 @@ A keyboard-only Tiptap extension intercepts `ArrowUp` / `ArrowDown` in the chat 
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat UI at the fullscreen baseline. |
-| `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `ChatCustomElement`. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat UI at the fullscreen baseline. |
+| `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `Chat`. |
 | `ChatInstance` | `@carbon/ai-chat` type | Captured in `onBeforeRender` so `onSelect` can update structured data. |
 | `SuggestionItem` | `@carbon/ai-chat` type | Shape of each entry returned from `items`. |
 | `input.mention` | config prop | Registers the `@`-mention trigger config on the input. |
@@ -795,8 +802,8 @@ The Mentions & Commands example with a `renderCustomToken` supplied for mentions
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat UI at the fullscreen baseline. |
-| `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `ChatCustomElement`. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat UI at the fullscreen baseline. |
+| `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `Chat`. |
 | `ChatInstance` | `@carbon/ai-chat` type | Captured in `onBeforeRender` so `onSelect` can update structured data. |
 | `SuggestionItem` | `@carbon/ai-chat` type | Shape of each entry; passed to `renderCustomToken`. |
 | `input.mention` | config prop | Registers the `@`-mention trigger config on the input. |
@@ -821,7 +828,7 @@ The Mentions & Commands example with a `renderCustomToken` supplied for mentions
 
 ### [Prompt line / Typeahead](./prompt-line-typeahead/README.md)
 
-`ChatCustomElement` configured with `input.autocomplete` so a curated list filters as the user types and renders the matches in a dropdown above the input.
+`Chat` configured with `input.autocomplete` so a curated list filters as the user types and renders the matches in a dropdown above the input.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-react-prompt-line-typeahead`
 
@@ -830,8 +837,8 @@ The Mentions & Commands example with a `renderCustomToken` supplied for mentions
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat UI at the fullscreen baseline. |
-| `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `ChatCustomElement`. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat UI at the fullscreen baseline. |
+| `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `Chat`. |
 | `SuggestionItem` | `@carbon/ai-chat` type | Shape of each entry returned from `items`. |
 | `input.autocomplete` | config prop | Registers the typeahead behavior on the input. |
 | `autocomplete.items` | config prop | Async filter that returns matching `SuggestionItem`s. |
@@ -843,7 +850,7 @@ The Mentions & Commands example with a `renderCustomToken` supplied for mentions
 
 ### [Prompt line / Typeahead (custom list)](./prompt-line-typeahead-custom/README.md)
 
-`ChatCustomElement` with `input.autocomplete` whose dropdown is replaced by a fully custom React component supplied through `renderCustomList`.
+`Chat` with `input.autocomplete` whose dropdown is replaced by a fully custom React component supplied through `renderCustomList`.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-react-prompt-line-typeahead-custom`
 
@@ -852,8 +859,8 @@ The Mentions & Commands example with a `renderCustomToken` supplied for mentions
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat UI at the fullscreen baseline. |
-| `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `ChatCustomElement`. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat UI at the fullscreen baseline. |
+| `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `Chat`. |
 | `SuggestionItem` | `@carbon/ai-chat` type | Shape of each entry returned from `items` and surfaced to `onSelect`. |
 | `CustomListProps` | `@carbon/ai-chat` type | Props (`items`, `query`, `onSelect`, `onDismiss`) given to the custom renderer. |
 | `input.autocomplete` | config prop | Registers the typeahead behavior on the input. |
@@ -867,7 +874,7 @@ The Mentions & Commands example with a `renderCustomToken` supplied for mentions
 
 ### [Tests / Jest (happy-dom)](./tests-jest-happydom/README.md)
 
-Jest + `@happy-dom/jest-environment` setup that exercises `ChatContainer` end-to-end, including shadow-DOM queries via `PageObjectId` selectors.
+Jest + `@happy-dom/jest-environment` setup that exercises `Chat` end-to-end, including shadow-DOM queries via `PageObjectId` selectors.
 
 **Start command:** `npm run test --workspace=@carbon/ai-chat-examples-react-tests-jest-happydom`
 
@@ -876,12 +883,12 @@ Jest + `@happy-dom/jest-environment` setup that exercises `ChatContainer` end-to
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatContainer` | `@carbon/ai-chat` component | Mounted under test. |
+| `Chat` | `@carbon/ai-chat` component | Mounted under test. |
 | `PageObjectId` | `@carbon/ai-chat` | Stable selector IDs used to query shadow-DOM elements. |
 | `MessageResponseTypes` | `@carbon/ai-chat` enum | `TEXT` used when injecting deterministic replies. |
 | `messaging.customSendMessage` | config prop | Inline mock that injects `instance.messaging.addMessage` responses. |
 | `instance.messaging.addMessage` | instance method | Used inside the inline mock to stage assistant output. |
-| `@testing-library/react` | test util | `waitFor` + a `renderChatContainer` helper. |
+| `@testing-library/react` | test util | `waitFor` + a `renderChat` helper. |
 | `@testing-library/jest-dom` | test util | DOM matchers. |
 | `@happy-dom/jest-environment` | jest env | Shadow-DOM-capable DOM environment. |
 
@@ -889,7 +896,7 @@ Jest + `@happy-dom/jest-environment` setup that exercises `ChatContainer` end-to
 
 ### [Tests / Vitest (happy-dom)](./tests-vitest-happydom/README.md)
 
-Tests `ChatContainer` with Vitest and happy-dom, covering chat mounting, launcher clicks, shadow DOM queries, and slotted React content.
+Tests `Chat` with Vitest and happy-dom, covering chat mounting, shadow DOM queries, and slotted React content.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-react-tests-vitest-happydom`
 
@@ -898,14 +905,14 @@ Tests `ChatContainer` with Vitest and happy-dom, covering chat mounting, launche
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatContainer` | `@carbon/ai-chat` component | Mounts the chat under test. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat under test. |
 | `PublicConfig` | `@carbon/ai-chat` type | Types the app's chat config. |
 | `messaging.customSendMessage` | Config prop | Supplies mock responses without a backend. |
 | `ChatInstance.messaging.addMessage` | Instance method | Adds text responses to the chat. |
 | `MessageResponseTypes.TEXT` | Response type | Marks a mock response as text. |
 | `renderWriteableElements.headerBottomElement` | Component prop | Inserts React content into the header slot. |
 | `data-testid` | Component prop | Gives the mounted chat a test selector. |
-| `PageObjectId` | `@carbon/ai-chat` enum | Identifies the launcher, main panel, input, and send button. |
+| `PageObjectId` | `@carbon/ai-chat` enum | Identifies the chat widget, main panel, input, and send button. |
 | `deepQuerySelector` | `@carbon/ai-chat-components` utility | Finds controls across nested shadow roots. |
 | `loadAllLazyDeps` | `@carbon/ai-chat/server` utility | Loads deferred modules before tests run. |
 | `render`, `act`, `waitFor`, `cleanup` | `@testing-library/react` utilities | Mount components, wait for updates, and clean up each test. |
@@ -925,7 +932,7 @@ Mocks two reasoning-streaming patterns — discrete `ReasoningStep` items (the d
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat UI. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat UI. |
 | `PublicConfig` | `@carbon/ai-chat` type | Config shape. |
 | `customSendMessage` | `messaging` prop | Dispatches to scenario runners. |
 | `MessageResponseTypes.OPTION` | `@carbon/ai-chat` | Welcome-message scenario picker. |
@@ -950,7 +957,7 @@ Mocks a controlled reasoning-step flow delivered through `upsertMessage`: the pa
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat UI. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat UI. |
 | `PublicConfig` | `@carbon/ai-chat` type | Config shape. |
 | `customSendMessage` | `messaging` prop | Runs the controlled reasoning scenario. |
 | `ReasoningStep` / `ReasoningStepOpenState` | `@carbon/ai-chat` types | Reasoning payloads + controlled open-state values. |
@@ -974,9 +981,9 @@ Each reasoning step's `content` is a `GenericItem[]` — a `TextItem` whose `tex
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatContainer` | `@carbon/ai-chat` component | Mounts the chat UI. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat UI. |
 | `PublicConfig` | `@carbon/ai-chat` type | Config shape. |
-| `renderUserDefinedResponse` | `ChatContainer` prop | Renders the `user_defined` summary card inside each reasoning step. |
+| `renderUserDefinedResponse` | `Chat` prop | Renders the `user_defined` summary card inside each reasoning step. |
 | `RenderUserDefinedState` | `@carbon/ai-chat` type | Callback argument shape. |
 | `ReasoningStep` with `content: GenericItem[]` | `@carbon/ai-chat` type | Per-step array of inline response items. |
 | `MessageResponseTypes.TEXT` / `MessageResponseTypes.USER_DEFINED` | `@carbon/ai-chat` enum | Item kinds composed into the step's content array. |
@@ -999,7 +1006,7 @@ Updates one `user_defined` steps card with `ChatInstance.messaging.upsertMessage
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat in your page. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat in your page. |
 | `PublicConfig` | `@carbon/ai-chat` type | Types the chat config. |
 | `messaging.customSendMessage` | config prop | Starts the task when the user sends the trigger text. |
 | `messaging.upsertMessage` | `ChatInstance` method | Adds the card and updates its steps. |
@@ -1007,8 +1014,8 @@ Updates one `user_defined` steps card with `ChatInstance.messaging.upsertMessage
 | `CustomSendMessageOptions.signal` | `@carbon/ai-chat` type property | Ends pending waits and skips later writes after Stop. |
 | `MessageResponseTypes.BUTTON` / `ButtonItemType.POST_BACK` | `@carbon/ai-chat` enums | Sends the trigger text to start a run. |
 | `MessageResponseTypes.USER_DEFINED` | `@carbon/ai-chat` enum | Holds the card data for each update. |
-| `renderUserDefinedResponse` | `ChatContainer` prop | Shows the payload in a steps card. |
-| `onBeforeRender` | `ChatContainer` prop | Keeps the chat instance for the toast action. |
+| `renderUserDefinedResponse` | `Chat` prop | Shows the payload in a steps card. |
+| `onBeforeRender` | `Chat` prop | Keeps the chat instance for the toast action. |
 | `instance.scrollToMessage` | `ChatInstance` method | Scrolls to the finished reply from the toast. |
 | `layout.showFrame` | config prop | Hides the built-in frame. |
 | `openChatByDefault` | config prop | Opens the chat on mount. |
@@ -1028,7 +1035,7 @@ React example that renders `user_defined` responses through the `renderUserDefin
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat as a fullscreen surface. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat as a fullscreen surface. |
 | `PublicConfig.layout.showFrame` | config prop | Disables the default frame so the host element fills its container. |
 | `PublicConfig.openChatByDefault` | config prop | Opens the chat on first paint. |
 | `messaging.customSendMessage` | config prop | Mock backend that emits a `user_defined` response. |
@@ -1052,7 +1059,8 @@ Shows how to select public messages and conversation status into React while a b
 
 | Symbol | Package / kind | Role in example |
 | --- | --- | --- |
-| `ChatContainer` | `@carbon/ai-chat` component | Mounts the chat UI as a float launcher. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat UI in the docked sidebar. |
+| `chat-sidebar-layout.css` | `@carbon/ai-chat` stylesheet | Docks the chat to the side of the page. |
 | `instance.state.get()` | `ChatInstance` method | Seeds messages and status. |
 | `instance.state.select()` | `ChatInstance` method | Updates messages and status separately. |
 | `PublicChatState.messages` | `@carbon/ai-chat` state field | Supplies the public transcript. |
@@ -1074,7 +1082,8 @@ Shows how to select public messages and conversation status into Redux Toolkit w
 
 | Symbol | Package / kind | Role in example |
 | --- | --- | --- |
-| `ChatContainer` | `@carbon/ai-chat` component | Mounts the chat UI as a float launcher. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat UI in the docked sidebar. |
+| `chat-sidebar-layout.css` | `@carbon/ai-chat` stylesheet | Docks the chat to the side of the page. |
 | `instance.state.get()` | `ChatInstance` method | Seeds messages and status. |
 | `instance.state.select()` | `ChatInstance` method | Dispatches messages and status separately. |
 | `PublicChatState.messages` | `@carbon/ai-chat` state field | Supplies the public transcript. |
@@ -1089,7 +1098,7 @@ Shows how to select public messages and conversation status into Redux Toolkit w
 
 ### [Workspace](./workspace/README.md)
 
-Renders custom content inside the built-in workspace panel of `ChatCustomElement`, driven by chat messages that include `PREVIEW_CARD` responses or user-defined cards with a "maximize" action.
+Renders custom content inside the built-in workspace panel of `Chat`, driven by chat messages that include `PREVIEW_CARD` responses or user-defined cards with a "maximize" action.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-react-workspace`
 
@@ -1098,7 +1107,7 @@ Renders custom content inside the built-in workspace panel of `ChatCustomElement
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat with custom host DOM. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat with custom host DOM. |
 | `PublicConfig` | `@carbon/ai-chat` type | Config shape. |
 | `ChatInstance` | `@carbon/ai-chat` type | Provided in `onBeforeRender`. |
 | `BusEventType.WORKSPACE_PRE_OPEN` / `WORKSPACE_OPEN` / `WORKSPACE_CLOSE` | `@carbon/ai-chat` enum | Workspace lifecycle events. |
@@ -1126,7 +1135,7 @@ Same workspace payloads as `workspace`, but the chat is mounted inside a collaps
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat in a host div. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat in a host div. |
 | `PublicConfig` | `@carbon/ai-chat` type | Config shape. |
 | `ChatInstance` | `@carbon/ai-chat` type | Provided in `onBeforeRender`. |
 | `CornersType.SQUARE` | `@carbon/ai-chat` enum | Square corners in `layout`. |
@@ -1147,7 +1156,7 @@ Same workspace payloads as `workspace`, but the chat is mounted inside a collaps
 
 ### [Workspace table markdown override](./workspace-table-markdown-override/README.md)
 
-`ChatCustomElement` configured with `markdown.customRenderers.table` so every markdown table renders inside a `cds-aichat-card` with a `cds-aichat-toolbar` header. The toolbar carries a Carbon Maximize icon button that opens the workspace panel and renders the same data inside a full-size `Table` (the React wrapper for `cds-aichat-table`) whose pagination page size adapts to the workspace's height.
+`Chat` configured with `markdown.customRenderers.table` so every markdown table renders inside a `cds-aichat-card` with a `cds-aichat-toolbar` header. The toolbar carries a Carbon Maximize icon button that opens the workspace panel and renders the same data inside a full-size `Table` (the React wrapper for `cds-aichat-table`) whose pagination page size adapts to the workspace's height.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-react-workspace-table-markdown-override`
 
@@ -1156,8 +1165,8 @@ Same workspace payloads as `workspace`, but the chat is mounted inside a collaps
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat into a fullscreen host element. |
-| `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `ChatCustomElement`. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat into a fullscreen host element. |
+| `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `Chat`. |
 | `ChatContainerPropsMarkdown` | `@carbon/ai-chat` type | Shape of the `markdown` prop. |
 | `MarkdownRendererTableArgs` | `@carbon/ai-chat` type | Argument shape for the table renderer (`headers`, `rows`, `slotName`, …). |
 | `markdown.customRenderers.table` | config prop | Replaces the default markdown table renderer with a card+toolbar JSX wrapper. |
@@ -1165,7 +1174,7 @@ Same workspace payloads as `workspace`, but the chat is mounted inside a collaps
 | `CustomPanels.getPanel` | `@carbon/ai-chat` API | Returns a `CustomPanelInstance` for the requested panel type. |
 | `PanelType.WORKSPACE` | `@carbon/ai-chat` enum | Selects the workspace panel. |
 | `CustomPanelInstance.open` / `.close` | `@carbon/ai-chat` API | Opens / closes the workspace; `open` takes `WorkspaceCustomPanelConfigOptions`. |
-| `renderWriteableElements` | `ChatCustomElement` prop | Slot for rendering custom content into the workspace panel. |
+| `renderWriteableElements` | `Chat` prop | Slot for rendering custom content into the workspace panel. |
 | `BusEventType.WORKSPACE_CLOSE` | `@carbon/ai-chat` event | Fires when the panel closes — used to clear workspace state. |
 | `Card` (`cds-aichat-card`) | `@carbon/ai-chat-components` React | Wraps the inline table; `isFlush` removes the default padding. |
 | `Toolbar` (`cds-aichat-toolbar`) | `@carbon/ai-chat-components` React | Renders the card header with title + right-aligned actions. |

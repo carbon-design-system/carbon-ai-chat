@@ -18,7 +18,7 @@
  * card as active across a multi-card view.
  *
  * APIs exercised:
- *   - `<cds-aichat-custom-element>`
+ *   - `<cds-aichat>`
  *   - `messaging.customLoadHistory` (see `./customLoadHistory.ts`)
  *   - `instance.messaging.clearConversation` / `insertHistory`
  *   - `renderUserDefinedResponse` (returns an `HTMLElement`)
@@ -28,7 +28,7 @@
  * Start reading at: `onBeforeRender` and the `updated()` hook.
  */
 
-import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
+import '@carbon/ai-chat/es/web-components/cds-aichat/index.js';
 
 import {
   BusEventType,
@@ -58,6 +58,8 @@ const config: PublicConfig = {
   },
   // Opens the chat immediately so the rehydrated cards land in front of the visitor without a launcher click.
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
 };
 
 interface TrackedElementData {
@@ -163,13 +165,14 @@ export class Demo extends LitElement {
 
   render() {
     return html`
-      <cds-aichat-custom-element
+      <cds-aichat
         .messaging=${config.messaging}
         .layout=${config.layout}
         .openChatByDefault=${config.openChatByDefault}
+        .header=${config.header}
         .onBeforeRender=${this.onBeforeRender}
         .renderUserDefinedResponse=${this.renderUserDefinedCallback}
-        class="chat-custom-element"></cds-aichat-custom-element>
+        class="chat-custom-element"></cds-aichat>
     `;
   }
 }

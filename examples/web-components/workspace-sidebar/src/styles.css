@@ -61,7 +61,7 @@ my-app {
   opacity: 0.5;
 }
 
-/* Make the ChatCustomElement fill the docked sidebar panel. */
+/* Make the Chat fill the docked sidebar panel. */
 .cds-aichat-sidebar .chat-custom-element {
   block-size: 100%;
   inline-size: 100%;

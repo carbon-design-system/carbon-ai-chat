@@ -1,12 +1,12 @@
 # Frameworks / Next.js (App Router)
 
-Embeds `ChatContainer` inside a Next.js 16 App Router page, loading the chat as a client-only dynamic import so server rendering is skipped for browser-only dependencies.
+Embeds `Chat` inside a Next.js 16 App Router page, loading the chat as a client-only dynamic import so server rendering is skipped for browser-only dependencies.
 
 ## What this example shows
 
 - App Router `app/layout.tsx` + `app/page.tsx` structure.
-- `next/dynamic` with `ssr: false` to defer `ChatContainer` to the client, with a `loading` placeholder.
-- `"use client"` in the chat module because `ChatContainer` touches `window` and custom elements.
+- `next/dynamic` with `ssr: false` to defer `Chat` to the client, with a `loading` placeholder.
+- `"use client"` in the chat module because `Chat` touches `window` and custom elements.
 - A minimal mocked backend (`customSendMessage`) that echoes the user's input.
 
 ## When to use this pattern
@@ -18,7 +18,7 @@ Embeds `ChatContainer` inside a Next.js 16 App Router page, loading the chat as 
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatContainer` | `@carbon/ai-chat` component | Mounts the chat UI. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat UI as a fullscreen surface. |
 | `PublicConfig` | `@carbon/ai-chat` type | Shape of the config. |
 | `customSendMessage` | `messaging` prop | Minimal mock backend. |
 | `next/dynamic` | `next` | Client-only import of the chat module. |

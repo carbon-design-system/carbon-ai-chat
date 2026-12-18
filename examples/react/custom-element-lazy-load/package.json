@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.26.0",
   "type": "module",
-  "description": "Example using ChatCustomElement with React.lazy for lazy loading, with ChatShell as seamless fallback.",
+  "description": "Example using Chat with React.lazy for lazy loading, with ChatShell as seamless fallback.",
   "scripts": {
     "start": "vite",
     "build": "vite build"

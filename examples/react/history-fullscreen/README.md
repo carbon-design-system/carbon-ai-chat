@@ -1,10 +1,10 @@
 # History / Fullscreen
 
-`ChatCustomElement` configured as a full-screen host with the history feature enabled and a custom `historyPanelElement` for browsing conversations.
+`Chat` configured as a full-screen host with the history feature enabled and a custom `historyPanelElement` for browsing conversations.
 
 ## What this example shows
 
-- Hosting the chat in a full-screen `ChatCustomElement` with `layout.showFrame: false` and a max-width custom property.
+- Hosting the chat in a full-screen `Chat` with `layout.showFrame: false` and a max-width custom property.
 - Enabling the built-in history panel via `history.isOn: true`.
 - Reacting to `STATE_CHANGE` events to track `customPanels.history.isMobile` for responsive history UI.
 - Rendering a custom history list into the `historyPanelElement` slot.
@@ -20,8 +20,8 @@
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat into a host element you style. |
-| `PublicConfig` | `@carbon/ai-chat` type | Types the config passed to `ChatCustomElement`. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat into a host element you style. |
+| `PublicConfig` | `@carbon/ai-chat` type | Types the config passed to `Chat`. |
 | `ChatInstance` | `@carbon/ai-chat` type | Captured in `onBeforeRender`. |
 | `BusEventType` | `@carbon/ai-chat` enum | Subscribes to `STATE_CHANGE`. |
 | `history.isOn` | config prop | Turns on the history panel. |

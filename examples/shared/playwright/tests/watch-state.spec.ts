@@ -11,10 +11,10 @@
  * Runs against the Web Components example to test the host's visible state
  * updates.
  *
- * Opens the floating chat and checks the host's state mirror through homescreen,
- * conversation, and return-home transitions. Checks the initial visible mirror
- * and updates from the host's STATE_CHANGE subscription. Start with the
- * launcher below.
+ * The chat docks beside the host panel, open from the start on its
+ * homescreen. Checks the host's state mirror through homescreen,
+ * conversation, and return-home transitions, from the initial snapshot and
+ * from the host's STATE_CHANGE subscription.
  */
 
 import { PageObjectId } from '@carbon/ai-chat/server';
@@ -22,17 +22,10 @@ import { expect, openExample, test, waitForChatReady } from '../helpers';
 
 test('mirrors chat view state changes to the host UI', async ({ page }) => {
   await openExample(page);
-  const launcher = page.getByTestId(PageObjectId.LAUNCHER);
   const homescreen = page.getByTestId(PageObjectId.HOME_SCREEN_PANEL);
   const host = page.locator('.watch-state-host');
 
-  await expect(launcher).toBeVisible();
-  await expect(homescreen).toBeHidden();
-  await expect(page.getByTestId(PageObjectId.INPUT)).toBeHidden();
-
-  // The host mirror first reads `Homescreen` until startup reports the state.
-  // Assert after opening, when the host has settled.
-  await launcher.click();
+  // The chat opens on its homescreen; the mirror reads it from getState().
   await expect(homescreen).toBeVisible();
   await expect(host.getByText('Homescreen', { exact: true })).toBeVisible();
 

@@ -18,7 +18,7 @@
  * field.
  *
  * APIs exercised:
- *   - `<cds-aichat-custom-element>`
+ *   - `<cds-aichat>`
  *   - `PublicConfig.layout.showFrame`
  *   - `PublicConfig.openChatByDefault`
  *   - `PublicConfig.input.mention` + `PublicConfig.input.command`
@@ -27,7 +27,7 @@
  * Start reading at: the `Demo` element below.
  */
 
-import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
+import '@carbon/ai-chat/es/web-components/cds-aichat/index.js';
 
 import {
   type ChatInstance,
@@ -65,6 +65,8 @@ export class Demo extends LitElement {
       },
       // Auto-open the conversation so readers land on the input the example exists to showcase, not a launcher.
       openChatByDefault: true,
+      // There's no launcher to reopen the chat, so hide the minimize button.
+      header: { hideMinimizeButton: true },
       input: {
         // `@`-mention slot — fires anywhere in the message body. Async source
         // so a real implementation can swap to a network call without changing
@@ -167,13 +169,14 @@ export class Demo extends LitElement {
   render() {
     const cfg = this.config;
     return html`
-      <cds-aichat-custom-element
+      <cds-aichat
         class="chat-custom-element"
         .onBeforeRender=${this.onBeforeRender}
         .messaging=${cfg.messaging}
         .input=${cfg.input}
         .layout=${cfg.layout}
-        .openChatByDefault=${cfg.openChatByDefault}></cds-aichat-custom-element>
+        .openChatByDefault=${cfg.openChatByDefault}
+        .header=${cfg.header}></cds-aichat>
     `;
   }
 }

@@ -15,8 +15,8 @@
  * paint — plus the baseline every example carries: it mounts with no console
  * errors and completes one message round-trip.
  *
- * Also covers default hide-on-close: no `onViewChange` is supplied, so closing
- * falls back to the built-in behavior of collapsing the host element.
+ * The example hides the minimize button: with no launcher, nothing could
+ * reopen a closed chat.
  */
 
 import { PageObjectId } from '@carbon/ai-chat/server';
@@ -61,25 +61,11 @@ test.describe('basic fullscreen', () => {
     ).toBeVisible();
   });
 
-  test('closing collapses the host, the default with no onViewChange', async ({
-    page,
-  }) => {
-    await expect(page.getByTestId(PageObjectId.CHAT_WIDGET)).toBeVisible();
-
-    // The example's own host element, sized by its chat-custom-element class.
-    // Both flavors use this class; it is not a chat internal.
-    const host = page.locator('.chat-custom-element');
-    expect((await host.boundingBox())?.width).toBeGreaterThan(0);
-
-    await page.getByRole('button', { name: /close|minimi/i }).click();
-
-    // With no `onViewChange`, the chat collapses the host to 0x0. Supplying any
-    // callback hands sizing to the host and leaves it at full size, so asserting
-    // only that the chat is hidden would pass either way — the inner contents are
-    // hidden regardless, to avoid invisible tab stops.
-    await expect.poll(async () => (await host.boundingBox())?.width).toBe(0);
-
-    await expect(page.getByTestId(PageObjectId.LAUNCHER)).toBeVisible();
+  test('offers no way to close the chat', async ({ page }) => {
+    await waitForChatReady(page, PageObjectId.INPUT);
+    await expect(
+      page.getByRole('button', { name: /close|minimi/i })
+    ).toHaveCount(0);
   });
 
   // The mock back end below is shared, nearly verbatim, by the other layout

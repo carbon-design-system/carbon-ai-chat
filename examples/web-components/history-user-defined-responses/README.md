@@ -20,7 +20,7 @@ Lit example that rehydrates a conversation containing multiple `user_defined` ca
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Mounts the chat as a fullscreen surface. |
+| `<cds-aichat>` | custom element | Mounts the chat as a fullscreen surface. |
 | `PublicConfig.layout.showFrame` | config prop | Disables the default frame so the host element fills its container. |
 | `PublicConfig.openChatByDefault` | config prop | Opens the chat on first paint so the rehydrated cards are immediately visible. |
 | `messaging.customSendMessage` | property | Mock backend that emits a new `user_defined` response on the `user_defined` keyword. |

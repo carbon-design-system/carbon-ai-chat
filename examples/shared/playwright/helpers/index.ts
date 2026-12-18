@@ -42,6 +42,9 @@ export const test = base.extend<{ target: string }>({
     await playWrightUse(page);
     await coverage?.stopCoverage(page, target);
     expect(errors).toEqual([]);
+    // Every test ends on a page with no built-in launcher, whether it left
+    // the chat open or closed.
+    await expectNoBuiltInLauncher(page);
   },
 });
 
@@ -50,6 +53,18 @@ export { expect };
 export async function openExample(page: Page) {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
+}
+
+/**
+ * Asserts the chat's built-in launcher isn't on the page. Examples open the
+ * chat from their own controls, or keep it open, so the built-in launcher
+ * can go without breaking them. The shared `page` fixture runs this at the
+ * end of every test; call it after closing the chat too.
+ */
+export async function expectNoBuiltInLauncher(page: Page) {
+  // CSS locators pierce open shadow roots, so this finds the launcher
+  // inside the chat's shadow DOM.
+  await expect(page.locator('cds-aichat-launcher-view')).toHaveCount(0);
 }
 
 export async function waitForChatReady(page: Page, inputTestId: string) {

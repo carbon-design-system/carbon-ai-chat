@@ -11,20 +11,21 @@
  * Example: Carbon AI Chat — Custom element (Fullscreen) (Web components)
  *
  * Demonstrates: rendering Carbon AI Chat as a fullscreen surface by mounting
- * `<cds-aichat-custom-element>` with the chat frame disabled and the
+ * `<cds-aichat>` with the chat frame disabled and the
  * conversation open from first paint. This is the canonical baseline for
  * non-float Lit examples.
  *
  * APIs exercised:
- *   - `<cds-aichat-custom-element>` (custom element)
+ *   - `<cds-aichat>` (custom element)
  *   - `PublicConfig.layout.showFrame`
  *   - `PublicConfig.openChatByDefault`
+ *   - `PublicConfig.header.hideMinimizeButton`
  *   - `PublicConfig.messaging.customSendMessage` (see `./customSendMessage.ts`)
  *
  * Start reading at: the `config` constant and `render()` below.
  */
 
-import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
+import '@carbon/ai-chat/es/web-components/cds-aichat/index.js';
 
 import { type PublicConfig } from '@carbon/ai-chat';
 import { css, html, LitElement } from 'lit';
@@ -51,6 +52,8 @@ const config: PublicConfig = {
   // skip the launcher/closed state — at fullscreen there is no "closed" UI to
   // reveal, so the conversation must be visible from first paint.
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
 };
 
 @customElement('my-app')
@@ -64,11 +67,12 @@ export class Demo extends LitElement {
 
   render() {
     return html`
-      <cds-aichat-custom-element
+      <cds-aichat
         .messaging=${config.messaging}
         .layout=${config.layout}
         .openChatByDefault=${config.openChatByDefault}
-        class="chat-custom-element"></cds-aichat-custom-element>
+        .header=${config.header}
+        class="chat-custom-element"></cds-aichat>
     `;
   }
 }

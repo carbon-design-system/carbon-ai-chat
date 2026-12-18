@@ -17,10 +17,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repoRoot = fileURLToPath(new URL('../../', import.meta.url));
-const startupIds = {
-  input: 'INPUT',
-  launcher: 'LAUNCHER',
-  homescreen: 'HOME_SCREEN_PANEL',
+// How each startup surface is found. The chat's own controls go by test ID;
+// the launcher is the example's own `cds-aichat-launcher`, found by role and
+// name, since examples don't show the chat's built-in launcher.
+const startupLocators = {
+  input: 'page.getByTestId(PageObjectId.INPUT)',
+  launcher: "page.getByRole('button', { name: 'Open chat', exact: true })",
+  homescreen: 'page.getByTestId(PageObjectId.HOME_SCREEN_PANEL)',
 };
 const ignorePatterns = [
   '/test-results/',
@@ -59,7 +62,7 @@ function validateOptions(options) {
   ) {
     throw new Error('Supply a kebab-case --concern for the new spec.');
   }
-  if (!Object.hasOwn(startupIds, options.startup)) {
+  if (!Object.hasOwn(startupLocators, options.startup)) {
     throw new Error('Supply --startup input, launcher, or homescreen.');
   }
   if (typeof options.purpose !== 'string' || !options.purpose.trim()) {
@@ -169,15 +172,18 @@ function renderSpec({ concern, startup, purpose }) {
 ${comment}
  */
 
-import { PageObjectId } from '@carbon/ai-chat/server';
-import { expect, openExample, test } from '../../../shared/playwright/helpers';
+${
+  startupLocators[startup].includes('PageObjectId')
+    ? "import { PageObjectId } from '@carbon/ai-chat/server';\n"
+    : ''
+}import { expect, openExample, test } from '../../../shared/playwright/helpers';
 
 test.beforeEach(async ({ page }) => {
   await openExample(page);
 });
 
 test('mounts with the ${startup} visible', async ({ page }) => {
-  await expect(page.getByTestId(PageObjectId.${startupIds[startup]})).toBeVisible();
+  await expect(${startupLocators[startup]}).toBeVisible();
 });
 
 test.fixme('${concern} behavior', async () => {

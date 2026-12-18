@@ -1,6 +1,6 @@
 # Workspace
 
-Renders custom content inside the built-in workspace panel of `ChatCustomElement`, driven by chat messages that include `PREVIEW_CARD` responses or user-defined cards with a "maximize" action.
+Renders custom content inside the built-in workspace panel of `Chat`, driven by chat messages that include `PREVIEW_CARD` responses or user-defined cards with a "maximize" action.
 
 ## What this example shows
 
@@ -9,7 +9,7 @@ Renders custom content inside the built-in workspace panel of `ChatCustomElement
 - Emitting `MessageResponseTypes.PREVIEW_CARD` responses with `workspace_id` + `additional_data` to trigger the workspace.
 - Emitting `USER_DEFINED` cards (`outstanding_orders_card`) with a custom `OutstandingOrdersCard` preview + maximize handler.
 - Rendering different workspace bodies (inventory report, inventory status, outstanding orders, SQL editor) via `renderWriteableElements` keyed on `additionalData.type`.
-- `ChatCustomElement` with `layout.showFrame: false` and `openChatByDefault: true`.
+- `Chat` with `layout.showFrame: false` and `openChatByDefault: true`.
 
 ## When to use this pattern
 
@@ -20,7 +20,7 @@ Renders custom content inside the built-in workspace panel of `ChatCustomElement
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat with custom host DOM. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat with custom host DOM. |
 | `PublicConfig` | `@carbon/ai-chat` type | Config shape. |
 | `ChatInstance` | `@carbon/ai-chat` type | Provided in `onBeforeRender`. |
 | `BusEventType.WORKSPACE_PRE_OPEN` / `WORKSPACE_OPEN` / `WORKSPACE_CLOSE` | `@carbon/ai-chat` enum | Workspace lifecycle events. |

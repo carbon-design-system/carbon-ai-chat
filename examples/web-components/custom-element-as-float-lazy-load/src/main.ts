@@ -10,7 +10,7 @@
 /**
  * Example: Carbon AI Chat — Custom element as float (lazy load) (Web components)
  *
- * Demonstrates: code-splitting the `<cds-aichat-custom-element>` bundle
+ * Demonstrates: code-splitting the `<cds-aichat>` bundle
  * via dynamic import on first launcher click, with `<cds-aichat-shell>`
  * acting as a crossfade fallback covering both bundle download and chat
  * initialization. Uses `readCarbonChatSession` to auto-mount when an
@@ -63,7 +63,7 @@ const config: PublicConfig = {
 @customElement('my-app')
 export class Demo extends LitElement {
   // Disable shadow DOM so float layout CSS from the imported stylesheets applies
-  // to the cds-aichat-custom-element, cds-aichat-shell, and cds-aichat-button host elements.
+  // to the cds-aichat, cds-aichat-shell, and cds-aichat-button host elements.
   createRenderRoot() {
     return this;
   }
@@ -71,7 +71,7 @@ export class Demo extends LitElement {
   @state()
   accessor _phase: FloatPhase = chatWasPreviouslyOpen ? 'opening' : 'idle';
 
-  // True once the cds-aichat-custom-element bundle has been dynamically imported.
+  // True once the cds-aichat bundle has been dynamically imported.
   @state()
   accessor _chatLoaded = false;
 
@@ -119,7 +119,7 @@ export class Demo extends LitElement {
     // Dynamic import is the entire point of this example: the bundle stays
     // out of the initial page load and is only fetched on first launcher
     // click (or auto-mount via readCarbonChatSession).
-    await import('@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js');
+    await import('@carbon/ai-chat/es/web-components/cds-aichat/index.js');
     this._chatLoaded = true;
   }
 
@@ -146,7 +146,7 @@ export class Demo extends LitElement {
     });
   };
 
-  // Passed to cds-aichat-custom-element to suppress its default behavior of
+  // Passed to cds-aichat to suppress its default behavior of
   // collapsing the container to 0×0 via cds-aichat--hidden (which conflicts
   // with our float CSS animations). We drive all visual state through _phase.
   _onViewChange = (event: BusEventViewChange) => {
@@ -213,18 +213,18 @@ export class Demo extends LitElement {
               ${
                 this._chatLoaded
                   ? html`
-                      <cds-aichat-custom-element
+                      <cds-aichat
                         class=${this._getFloatClass()}
                         .messaging=${config.messaging}
                         .launcher=${config.launcher}
                         .onAfterRender=${this._onAfterRender}
                         .onViewChange=${this._onViewChange}
-                        @animationend=${this._onAnimationEnd}></cds-aichat-custom-element>
+                        @animationend=${this._onAnimationEnd}></cds-aichat>
                     `
                   : nothing
               }
 
-              <!-- cds-aichat-shell sits at the same fixed position as cds-aichat-custom-element,
+              <!-- cds-aichat-shell sits at the same fixed position as cds-aichat,
                  covering it during both loading phases. Once onAfterRender fires and changeView
                  resolves, _chatReady flips and the shell fades out then unmounts. -->
               ${

@@ -11,7 +11,7 @@
  * Example: Carbon AI Chat — Custom element (lazy load) (Web components)
  *
  * Demonstrates: dynamically importing the
- * `<cds-aichat-custom-element>` bundle so it is fetched only when the
+ * `<cds-aichat>` bundle so it is fetched only when the
  * chat is actually about to render, with `<cds-aichat-shell>` providing
  * a crossfade fallback covering both bundle download and chat
  * initialization.
@@ -51,12 +51,12 @@ const config: PublicConfig = {
 @customElement('my-app')
 export class Demo extends LitElement {
   // Disable shadow DOM so global CSS classes from index.html apply to the
-  // cds-aichat-custom-element and cds-aichat-shell host elements.
+  // cds-aichat and cds-aichat-shell host elements.
   createRenderRoot() {
     return this;
   }
 
-  // True once the cds-aichat-custom-element bundle has been imported.
+  // True once the cds-aichat bundle has been imported.
   @state()
   accessor _chatLoaded = false;
 
@@ -74,7 +74,7 @@ export class Demo extends LitElement {
     // The 3000 ms delay makes the lazy-loading behavior obvious on localhost and should be removed in a real implementation.
     await new Promise((resolve) => setTimeout(resolve, 3000));
     // The dynamic import keeps the chat bundle out of the initial page download and only fetches it when the chat is about to render.
-    await import('@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js');
+    await import('@carbon/ai-chat/es/web-components/cds-aichat/index.js');
     this._chatLoaded = true;
   }
 
@@ -89,14 +89,14 @@ export class Demo extends LitElement {
       ${
         this._chatLoaded
           ? html`
-              <cds-aichat-custom-element
+              <cds-aichat
                 class="chat-custom-element"
                 .messaging=${config.messaging}
                 .layout=${config.layout}
                 .openChatByDefault=${config.openChatByDefault}
                 .launcher=${config.launcher}
                 .header=${config.header}
-                .onAfterRender=${this._onAfterRender}></cds-aichat-custom-element>
+                .onAfterRender=${this._onAfterRender}></cds-aichat>
             `
           : nothing
       }

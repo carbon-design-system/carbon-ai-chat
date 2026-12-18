@@ -15,7 +15,9 @@ Automated upload checks: `packages/ai-chat/src/chat/__tests__/inputActionsUpload
 #### Demo UI Available Features (Test Normally)
 
 - Theme switching, layout config, direction switching (LTR/RTL)
-- Header, launcher, homescreen configuration
+- Header and homescreen configuration
+- Demo launcher: the built-in launcher is off in every layout. The float and fullscreen layouts render the demo's own `cds-aichat-launcher` (test id `demo_launcher`), and the sidebar opens from the demo header. The launcher appears only once the chat has rendered. Tab reaches it with a visible focus ring, Enter opens the chat, and it stays hidden, and out of the accessibility tree, while the chat is open. In the float layout, closing plays the close animation and the launcher returns; with reduced motion on, both skip the animation. `tests/smoke.spec.ts` covers open, hide, and return in both frameworks.
+- Host compatibility page (`host-compatibility.html?surface=`): `react-chat` and `wc-chat` mount `Chat` and `cds-aichat`. `react-container`, `react-custom`, `wc-container`, and `wc-custom` mount the deprecated names, so the aliases stay covered. `tests/react-host-compatibility.spec.ts` boots all six.
 - Launcher: keyboard open/dismiss, unread labels, live avatar config, reduced motion, and missing animation events, on the React host (float, LTR) and the web-component host (float, RTL) (`packages/ai-chat/src/chat/__tests__/view/nativeLauncher.browser.test.tsx`).
 - Header menus: arrow keys, Escape focus return, and AI-label keyboard access, on the React host (float, LTR) and the web-component host (sidebar, RTL) (`packages/ai-chat/src/chat/components/header/__tests__/headerMenuFocus.browser.test.ts`).
 - Native panel frames: direct slot chains, custom event order, option reset, focus/reactivation, retained DOM/React state, and response, citation, and mobile-history openings on both hosts (`packages/ai-chat/src/chat/__tests__/panels/panelComposition.browser.test.tsx`).

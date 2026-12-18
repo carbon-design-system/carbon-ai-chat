@@ -1,6 +1,6 @@
 # Markdown overrides (code block, table, link, image, checklist)
 
-`<cds-aichat-custom-element>` mounted directly in page light DOM and configured with `markdown.customRenderers` to demonstrate all five override hooks at once: replacing the fenced-code renderer (`codeBlock`), replacing the table renderer (`table`), rewriting link attributes (`link`), resolving and decorating images (`image`), and making task-list checkboxes actionable (`checklist`).
+`<cds-aichat>` mounted directly in page light DOM and configured with `markdown.customRenderers` to demonstrate all five override hooks at once: replacing the fenced-code renderer (`codeBlock`), replacing the table renderer (`table`), rewriting link attributes (`link`), resolving and decorating images (`image`), and making task-list checkboxes actionable (`checklist`).
 
 ## What this example shows
 
@@ -9,7 +9,7 @@
 - **`link`** (attribute transform) — append a `utm_source` query param to every anchor and keep navigation in the same tab (`target="_self"`). The callback returns attribute overrides; the framework still renders the `<a>` and its rich children.
 - **`image`** (attribute transform) — resolve a custom `app-image:` reference to a real `src` and make the image clickable (inline `onclick` shows an alert). The pattern for swapping in an authenticated CDN URL and decorating the element.
 - **`checklist`** (behavior hook) — make task-list checkboxes actionable. Toggles are logged to the console and persisted in a `Map`, fed back through `getChecked` so they survive re-renders/streaming.
-- Setting `markdown` as a JS property on `<cds-aichat-custom-element>` directly in `index.html` (no wrapping custom element).
+- Setting `markdown` as a JS property on `<cds-aichat>` directly in `index.html` (no wrapping custom element).
 
 ## When to use this pattern
 
@@ -23,7 +23,7 @@
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Hosts the chat UI at the size of its CSS box. |
+| `<cds-aichat>` | custom element | Hosts the chat UI at the size of its CSS box. |
 | `.markdown` | property (`attribute: false`) | Carries the `customRenderers` object to the chat's renderer. |
 | `WCMarkdown` | `@carbon/ai-chat` type | Shape of the value bound to `.markdown`. |
 | `WCCustomMarkdownRenderers` | `@carbon/ai-chat` type | Shape of `markdown.customRenderers`. |

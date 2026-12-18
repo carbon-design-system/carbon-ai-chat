@@ -1,11 +1,11 @@
 # Tests / Vitest (happy-dom)
 
-Tests `ChatContainer` with Vitest and happy-dom, covering chat mounting, launcher clicks, shadow DOM queries, and slotted React content.
+Tests `Chat` with Vitest and happy-dom, covering chat mounting, shadow DOM queries, and slotted React content.
 
 ## What this example shows
 
 - Running React component tests with Vitest and happy-dom.
-- Waiting for the chat to render, opening it with the launcher, and finding controls inside its shadow DOM.
+- Waiting for the chat to render open, and finding controls inside its nested shadow DOM.
 - Checking custom header content passed through `renderWriteableElements`.
 - Loading lazy dependencies, mocking browser APIs, and removing changing Lit markers from snapshots in `vitest.setup.ts`.
 
@@ -18,14 +18,14 @@ Tests `ChatContainer` with Vitest and happy-dom, covering chat mounting, launche
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatContainer` | `@carbon/ai-chat` component | Mounts the chat under test. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat under test. |
 | `PublicConfig` | `@carbon/ai-chat` type | Types the app's chat config. |
 | `messaging.customSendMessage` | Config prop | Supplies mock responses without a backend. |
 | `ChatInstance.messaging.addMessage` | Instance method | Adds text responses to the chat. |
 | `MessageResponseTypes.TEXT` | Response type | Marks a mock response as text. |
 | `renderWriteableElements.headerBottomElement` | Component prop | Inserts React content into the header slot. |
 | `data-testid` | Component prop | Gives the mounted chat a test selector. |
-| `PageObjectId` | `@carbon/ai-chat` enum | Identifies the launcher, main panel, input, and send button. |
+| `PageObjectId` | `@carbon/ai-chat` enum | Identifies the chat widget, main panel, input, and send button. |
 | `deepQuerySelector` | `@carbon/ai-chat-components` utility | Finds controls across nested shadow roots. |
 | `loadAllLazyDeps` | `@carbon/ai-chat/server` utility | Loads deferred modules before tests run. |
 | `render`, `act`, `waitFor`, `cleanup` | `@testing-library/react` utilities | Mount components, wait for updates, and clean up each test. |

@@ -12,12 +12,13 @@
  *
  * Demonstrates: enabling the built-in history feature via `history.isOn`,
  * supplying `customLoadHistory`, and rendering a custom conversation picker
- * inside the `historyPanelElement` writeable-element slot. This example is
- * intentionally on the float / launcher layout (see also
- * `history-fullscreen`).
+ * inside the `historyPanelElement` writeable-element slot. The chat sits in a
+ * small floating window, open from the start, so the history panel shows in
+ * the narrow view.
  *
  * APIs exercised:
- *   - `ChatContainer`
+ *   - `Chat`, styled with `chat-float-layout.css`
+ *   - `PublicConfig.openChatByDefault` and `header.hideMinimizeButton`
  *   - `PublicConfig.history.isOn`
  *   - `PublicConfig.messaging.customLoadHistory`
  *   - `renderWriteableElements.historyPanelElement`
@@ -25,7 +26,9 @@
  * Start reading at: `App()` and the `loadChat` callback.
  */
 
-import { ChatContainer, ChatInstance, PublicConfig } from '@carbon/ai-chat';
+import '@carbon/ai-chat/css/chat-float-layout.css';
+
+import { Chat, ChatInstance, PublicConfig } from '@carbon/ai-chat';
 import React, { useCallback, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -44,6 +47,12 @@ const config: PublicConfig = {
   // prior conversations through `customLoadHistory`.
   history: {
     isOn: true,
+  },
+  // The window stays open: there's no launcher to bring it back, so open it
+  // on load and drop the minimize button.
+  openChatByDefault: true,
+  header: {
+    hideMinimizeButton: true,
   },
 };
 
@@ -83,13 +92,15 @@ function App() {
   const renderWriteableElements = useMemo(() => {
     return {
       // Project the custom conversation picker into the built-in history panel
-      // slot so the launcher's history button opens this UI.
+      // slot so the header's history button opens this UI.
       historyPanelElement: historyWriteableElementExample,
     };
   }, [historyWriteableElementExample]);
 
   return (
-    <ChatContainer
+    // `cds-aichat-float--open` places and sizes the small floating window.
+    <Chat
+      className="cds-aichat-float--open"
       {...config}
       onBeforeRender={onBeforeRender}
       renderWriteableElements={renderWriteableElements}

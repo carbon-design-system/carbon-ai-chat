@@ -16,7 +16,7 @@
  * latest message in the conversation.
  *
  * APIs exercised:
- *   - `ChatCustomElement` from `@carbon/ai-chat`
+ *   - `Chat` from `@carbon/ai-chat`
  *   - `renderUserDefinedResponse` (see `./renderUserDefinedResponse.tsx`)
  *   - `BusEventType.STATE_CHANGE` for `activeResponseId`
  *   - `MessageResponseTypes.USER_DEFINED` (see `./customSendMessage.ts`)
@@ -28,7 +28,7 @@ import {
   BusEvent,
   BusEventStateChange,
   BusEventType,
-  ChatCustomElement,
+  Chat,
   ChatInstance,
   PublicConfig,
 } from '@carbon/ai-chat';
@@ -49,6 +49,8 @@ const config: PublicConfig = {
   },
   // Auto-open on load so the example is interactive without an extra click.
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
 };
 
 function App() {
@@ -78,7 +80,7 @@ function App() {
   );
 
   return (
-    <ChatCustomElement
+    <Chat
       className="chat-custom-element"
       {...config}
       onBeforeRender={onBeforeRender}

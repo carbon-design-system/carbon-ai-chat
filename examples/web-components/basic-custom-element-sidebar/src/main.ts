@@ -11,14 +11,14 @@
  * Example: Carbon AI Chat — Custom element (Sidebar) (Web components)
  *
  * Demonstrates: rendering Carbon AI Chat as a docked side panel by mounting
- * `<cds-aichat-custom-element>` inside a host `<div>` styled with the library's
+ * `<cds-aichat>` inside a host `<div>` styled with the library's
  * shipped `cds-aichat-sidebar` layout classes. A host header bar carries a
  * toggle button that opens and closes the panel; the `VIEW_CHANGE` /
  * `VIEW_PRE_CHANGE` bus events drive the slide-in and slide-out animation so
  * the chat only unmounts once the CSS transition has finished.
  *
  * APIs exercised:
- *   - `<cds-aichat-custom-element>` styled with the shipped sidebar-layout CSS
+ *   - `<cds-aichat>` styled with the shipped sidebar-layout CSS
  *     (`@carbon/ai-chat/css/chat-sidebar-layout.css`)
  *   - `BusEventType.VIEW_CHANGE` / `BusEventType.VIEW_PRE_CHANGE`
  *   - `BusEventViewChange` / `BusEventViewPreChange` payloads
@@ -31,7 +31,7 @@
  * view-change handlers.
  */
 
-import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
+import '@carbon/ai-chat/es/web-components/cds-aichat/index.js';
 import '@carbon/ai-chat/css/chat-sidebar-layout.css';
 import './styles.css';
 
@@ -71,6 +71,8 @@ const config: PublicConfig = {
   // Auto-open the conversation on mount so the sidebar is visible from first
   // paint; the header button can still toggle it closed afterwards.
   openChatByDefault: true,
+  // The header button reopens the chat, so turn off the chat's own launcher.
+  launcher: { isOn: false },
 };
 
 @customElement('my-app')
@@ -189,12 +191,13 @@ export class Demo extends LitElement {
         }
       </header>
       <div class=${this.getSidebarClassName()}>
-        <cds-aichat-custom-element
+        <cds-aichat
           .onBeforeRender=${this.onBeforeRender}
           .messaging=${config.messaging}
           .layout=${config.layout}
           .openChatByDefault=${config.openChatByDefault}
-          class="chat-custom-element"></cds-aichat-custom-element>
+          .launcher=${config.launcher}
+          class="chat-custom-element"></cds-aichat>
       </div>
     `;
   }

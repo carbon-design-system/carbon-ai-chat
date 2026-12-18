@@ -28,7 +28,7 @@
  * Start reading at the `el.markdown = ...` assignment below.
  */
 
-import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
+import '@carbon/ai-chat/es/web-components/cds-aichat/index.js';
 import '@carbon/ai-chat-components/es/components/card/index.js';
 import '@carbon/ai-chat-components/es/components/code-snippet/index.js';
 import '@carbon/web-components/es/components/data-table/index.js';
@@ -181,11 +181,12 @@ const MARKDOWN_CONFIG: WCMarkdown = {
   },
 };
 
-const el = document.querySelector('cds-aichat-custom-element') as
+const el = document.querySelector('cds-aichat') as
   | (HTMLElement & {
       messaging?: { customSendMessage: typeof customSendMessage };
       layout?: { showFrame?: boolean };
       openChatByDefault?: boolean;
+      header?: { hideMinimizeButton?: boolean };
       markdown?: WCMarkdown;
     })
   | null;
@@ -194,5 +195,7 @@ if (el) {
   el.messaging = { customSendMessage };
   el.layout = { showFrame: false };
   el.openChatByDefault = true;
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  el.header = { hideMinimizeButton: true };
   el.markdown = MARKDOWN_CONFIG;
 }

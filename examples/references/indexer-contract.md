@@ -11,7 +11,7 @@ Use this format for each README. The repo indexer reads it; `ci-check` checks it
   ```markdown
   | Symbol | Package / kind | Role in example |
   | --- | --- | --- |
-  | `ChatContainer` | `@carbon/ai-chat` / React component | Mounts the chat UI. |
+  | `Chat` | `@carbon/ai-chat` / React component | Mounts the chat UI. |
   ```
 
 ## Format rules

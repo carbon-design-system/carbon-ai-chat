@@ -16,7 +16,7 @@ Replaces the built-in chat header with a custom React element using `WriteableEl
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat into a host element you style. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat into a host element you style. |
 | `WriteableElementName.CUSTOM_HEADER` | `@carbon/ai-chat` enum value | Key for the header replacement slot. |
 | `renderWriteableElements` | component prop | Map of slot names to React elements; `CUSTOM_HEADER` entry replaces the built-in header. |
 | `messaging.customSendMessage` | config prop | Mock backend. |

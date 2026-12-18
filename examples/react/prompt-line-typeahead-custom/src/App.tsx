@@ -15,7 +15,7 @@
  * React component supplied through `renderCustomList`.
  *
  * APIs exercised:
- *   - `ChatCustomElement`
+ *   - `Chat`
  *   - `PublicConfig.layout.showFrame`
  *   - `PublicConfig.openChatByDefault`
  *   - `PublicConfig.input.autocomplete`
@@ -24,7 +24,7 @@
  * Start reading at: `App()` and the `renderCustomList` prop.
  */
 
-import { ChatCustomElement, PublicConfig } from '@carbon/ai-chat';
+import { Chat, PublicConfig } from '@carbon/ai-chat';
 import React, { useMemo } from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -47,6 +47,8 @@ function App() {
       // auto-open the conversation so readers land on the input area the
       // example exists to showcase, not a launcher.
       openChatByDefault: true,
+      // There's no launcher to reopen the chat, so hide the minimize button.
+      header: { hideMinimizeButton: true },
       input: {
         // autocomplete is the typeahead variant that filters items
         // against the live query as the user types — there is no
@@ -79,7 +81,7 @@ function App() {
     []
   );
 
-  return <ChatCustomElement className="chat-custom-element" {...config} />;
+  return <Chat className="chat-custom-element" {...config} />;
 }
 
 const root = createRoot(document.querySelector('#root') as Element);

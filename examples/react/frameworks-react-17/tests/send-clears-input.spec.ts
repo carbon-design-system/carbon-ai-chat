@@ -23,10 +23,6 @@ import { test, expect } from '@playwright/test';
 test('send button clears the input field on React 17', async ({ page }) => {
   await page.goto('/');
 
-  const launcher = page.getByTestId(PageObjectId.LAUNCHER);
-  await expect(launcher).toBeVisible({ timeout: 10000 });
-  await launcher.click();
-
   const input = page.getByTestId(PageObjectId.INPUT);
   await expect(input).toBeVisible({ timeout: 10000 });
 
@@ -40,10 +36,6 @@ test('send button clears the input field on React 17', async ({ page }) => {
 
 test('enter key clears the input field on React 17', async ({ page }) => {
   await page.goto('/');
-
-  const launcher = page.getByTestId(PageObjectId.LAUNCHER);
-  await expect(launcher).toBeVisible({ timeout: 10000 });
-  await launcher.click();
 
   const input = page.getByTestId(PageObjectId.INPUT);
   await expect(input).toBeVisible({ timeout: 10000 });

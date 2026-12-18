@@ -17,7 +17,7 @@
  * expand / contract modifiers compose on top of the shipped base class.
  *
  * APIs exercised:
- *   - `ChatCustomElement` styled with the shipped sidebar-layout CSS
+ *   - `Chat` styled with the shipped sidebar-layout CSS
  *     (`@carbon/ai-chat/css/chat-sidebar-layout.css`)
  *   - `BusEventType.WORKSPACE_*` (open / pre-open / close)
  *   - `BusEventType.VIEW_CHANGE` / `VIEW_PRE_CHANGE`
@@ -37,7 +37,7 @@ import {
   BusEventWorkspaceClose,
   BusEventViewChange,
   BusEventViewPreChange,
-  ChatCustomElement,
+  Chat,
   ChatInstance,
   PublicConfig,
   ViewType,
@@ -81,6 +81,8 @@ const config: PublicConfig = {
   },
   // Open the chat eagerly so the embedded sidebar layout is visible on first load.
   openChatByDefault: true,
+  // The header button reopens the chat, so turn off the chat's own launcher.
+  launcher: { isOn: false },
 };
 
 function App() {
@@ -354,7 +356,7 @@ function App() {
         )}
       </header>
       <div className={className} onTransitionEnd={handleTransitionEnd}>
-        <ChatCustomElement
+        <Chat
           className="chat-custom-element"
           {...config}
           // Set the instance into state for usage.

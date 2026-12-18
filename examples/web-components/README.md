@@ -29,7 +29,7 @@ npm run start --workspace=<workspace-name>
 
 ### [Basic / Custom element fullscreen](./basic-custom-element-fullscreen/README.md)
 
-Fullscreen chat driven by `<cds-aichat-custom-element>`, letting the host element control size and frame instead of the built-in floating container. This is the canonical baseline for non-float Lit examples.
+Fullscreen chat driven by `<cds-aichat>`, letting the host element control size and frame instead of the built-in floating container. This is the canonical baseline for non-float Lit examples.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-web-components-basic-custom-element-fullscreen`
 
@@ -38,17 +38,18 @@ Fullscreen chat driven by `<cds-aichat-custom-element>`, letting the host elemen
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Hosts the chat UI at the size of its CSS box. |
+| `<cds-aichat>` | custom element | Hosts the chat UI at the size of its CSS box. |
 | `messaging.customSendMessage` | property | Mock backend that echoes user input. |
 | `layout.showFrame` | property | Disables the built-in frame. |
 | `layout.customProperties` | property | Overrides internal CSS variables (e.g., `messages-max-width`). |
 | `openChatByDefault` | property | Opens the main window on mount. |
+| `header.hideMinimizeButton` | property | Removes the minimize button. |
 
 </details>
 
 ### [Basic / Custom element sidebar](./basic-custom-element-sidebar/README.md)
 
-Docked-sidebar chat driven by `<cds-aichat-custom-element>` that hosts the chat as a 360px side panel using the shipped `cds-aichat-sidebar` layout classes, with a host header bar and an open/close toggle.
+Docked-sidebar chat driven by `<cds-aichat>` that hosts the chat as a 360px side panel using the shipped `cds-aichat-sidebar` layout classes, with a host header bar and an open/close toggle.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-web-components-basic-custom-element-sidebar`
 
@@ -57,7 +58,7 @@ Docked-sidebar chat driven by `<cds-aichat-custom-element>` that hosts the chat 
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Hosts the chat UI inside a host element styled as a sidebar. |
+| `<cds-aichat>` | custom element | Hosts the chat UI inside a host element styled as a sidebar. |
 | `onBeforeRender` | property | Captures the `ChatInstance` and subscribes to the view-change bus events. |
 | `BusEventType.VIEW_CHANGE` | bus event | Reports the resting open/closed view state to update the host class. |
 | `BusEventType.VIEW_PRE_CHANGE` | bus event | Delays the view change so the slide-out animation can finish first. |
@@ -72,7 +73,7 @@ Docked-sidebar chat driven by `<cds-aichat-custom-element>` that hosts the chat 
 
 ### [Basic / Custom element sidebar (narrow)](./basic-custom-element-sidebar-narrow/README.md)
 
-Docked-sidebar chat driven by `<cds-aichat-custom-element>` narrowed to a 320px side panel — below the 360px default — so the chat renders in its compact responsive layout.
+Docked-sidebar chat driven by `<cds-aichat>` narrowed to a 320px side panel — below the 360px default — so the chat renders in its compact responsive layout.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-web-components-basic-custom-element-sidebar-narrow`
 
@@ -81,7 +82,7 @@ Docked-sidebar chat driven by `<cds-aichat-custom-element>` narrowed to a 320px 
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Hosts the chat UI inside a host element styled as a sidebar. |
+| `<cds-aichat>` | custom element | Hosts the chat UI inside a host element styled as a sidebar. |
 | `--cds-aichat-sidebar-width` | CSS custom property | Overridden to `320px` to narrow the panel below the `360px` default. |
 | `onBeforeRender` | property | Captures the `ChatInstance` and subscribes to the view-change bus events. |
 | `BusEventType.VIEW_CHANGE` | bus event | Reports the resting open/closed view state to update the host class. |
@@ -97,7 +98,7 @@ Docked-sidebar chat driven by `<cds-aichat-custom-element>` narrowed to a 320px 
 
 ### [Basic / Float](./basic-float/README.md)
 
-Minimal Lit example of the float / launcher layout: mounts `<cds-aichat-container>` with a mock streaming `customSendMessage` backend. This is the canonical reference for the float chat shape.
+Minimal Lit example of the float / launcher layout: `<cds-aichat>` in a floating window placed by the shipped float CSS, opened from your own `<cds-aichat-launcher>`, with a mock streaming `customSendMessage` backend. This is the canonical reference for the float chat shape.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-web-components-basic-float`
 
@@ -106,7 +107,13 @@ Minimal Lit example of the float / launcher layout: mounts `<cds-aichat-containe
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-container>` | custom element | Mounts the chat UI. |
+| `<cds-aichat>` | custom element | Mounts the chat UI in the floating window. |
+| `<cds-aichat-launcher>` | custom element | Opens the chat from the corner of the page. |
+| `chat-float-layout.css` / `chat-launcher-layout.css` | stylesheets | Place the floating window and the launcher. |
+| `onViewPreChange` | property | Starts the closing animation and holds the close until it ends, so the window keeps its contents. |
+| `onViewChange` | property | Switches the float classes once the chat has opened or closed. |
+| `instance.changeView` | method | Opens the chat from the launcher. |
+| `launcher.isOn` | property | Turns off the chat's own launcher. |
 | `messaging.customSendMessage` | property | Mock backend that streams a response. |
 | `instance.messaging.addMessage` | method | Emits non-streaming responses (the welcome message). |
 | `instance.messaging.addMessageChunk` | method | Streams partial / complete / final chunks back to the UI. |
@@ -124,7 +131,7 @@ Mocks a chain-of-thought tool trace: the assistant ships a complete `chain_of_th
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Mounts the chat UI. |
+| `<cds-aichat>` | custom element | Mounts the chat UI. |
 | `messaging.customSendMessage` | property | Runs the chain-of-thought scenario. |
 | `onBeforeRender` | property | Captures the `ChatInstance`. |
 | `ChainOfThoughtStep` / `ChainOfThoughtStepStatus` | types | Tool-trace payloads + status badge values. |
@@ -136,7 +143,7 @@ Mocks a chain-of-thought tool trace: the assistant ships a complete `chain_of_th
 
 ### [Custom element / As float](./custom-element-as-float/README.md)
 
-Replicates the built-in float view by combining `<cds-aichat-custom-element>` with the shipped float/launcher CSS classes and a `<cds-aichat-button>` custom launcher.
+Replicates the built-in float view by combining `<cds-aichat>` with the shipped float/launcher CSS classes and a `<cds-aichat-button>` custom launcher.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-web-components-custom-element-as-float`
 
@@ -145,7 +152,7 @@ Replicates the built-in float view by combining `<cds-aichat-custom-element>` wi
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Hosts the chat; animated through float-layout CSS classes. |
+| `<cds-aichat>` | custom element | Hosts the chat; animated through float-layout CSS classes. |
 | `<cds-aichat-button>` | custom element | Custom launcher button. |
 | `@carbon/ai-chat/css/chat-float-layout.css` | stylesheet | Supplies `cds-aichat-float--{open,opening,close,closing}` classes. |
 | `@carbon/ai-chat/css/chat-launcher-layout.css` | stylesheet | Supplies `cds-aichat-launcher` / `--hidden` classes. |
@@ -161,7 +168,7 @@ Replicates the built-in float view by combining `<cds-aichat-custom-element>` wi
 
 ### [Custom element / As float (lazy load)](./custom-element-as-float-lazy-load/README.md)
 
-Floating-widget replica of `<cds-aichat-custom-element>` whose bundle is dynamically imported on first launcher click, with `<cds-aichat-shell>` acting as a crossfade fallback.
+Floating-widget replica of `<cds-aichat>` whose bundle is dynamically imported on first launcher click, with `<cds-aichat-shell>` acting as a crossfade fallback.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-web-components-custom-element-as-float-lazy-load`
 
@@ -170,7 +177,7 @@ Floating-widget replica of `<cds-aichat-custom-element>` whose bundle is dynamic
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Lazy-loaded chat host, animated via float-layout classes. |
+| `<cds-aichat>` | custom element | Lazy-loaded chat host, animated via float-layout classes. |
 | `<cds-aichat-button>` | custom element | Custom launcher button. |
 | `<cds-aichat-shell>` | custom element | Placeholder skeleton shown during bundle load. |
 | `readCarbonChatSession()` | function | Reads prior session state to decide whether to auto-open. |
@@ -189,7 +196,7 @@ Floating-widget replica of `<cds-aichat-custom-element>` whose bundle is dynamic
 
 ### [Custom element / Lazy load](./custom-element-lazy-load/README.md)
 
-Dynamically imports the `cds-aichat-custom-element` bundle and uses `<cds-aichat-shell>` as a crossfade fallback until the chat is ready.
+Dynamically imports the `cds-aichat` bundle and uses `<cds-aichat-shell>` as a crossfade fallback until the chat is ready.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-web-components-custom-element-lazy-load`
 
@@ -198,7 +205,7 @@ Dynamically imports the `cds-aichat-custom-element` bundle and uses `<cds-aichat
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Lazy-loaded chat host. |
+| `<cds-aichat>` | custom element | Lazy-loaded chat host. |
 | `<cds-aichat-shell>` | custom element | Skeleton placeholder shown while the bundle loads. |
 | `messaging.customSendMessage` | property | Mock backend. |
 | `layout.showFrame` | property | Disables the built-in frame. |
@@ -221,7 +228,7 @@ Replaces the built-in chat header with a custom DOM element using `WriteableElem
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | `@carbon/ai-chat` custom element | Mounts the chat into a host element you style. |
+| `<cds-aichat>` | `@carbon/ai-chat` custom element | Mounts the chat into a host element you style. |
 | `WriteableElementName.CUSTOM_HEADER` | `@carbon/ai-chat` enum value | Key for the header replacement slot. |
 | `onBeforeRender` | component prop | Called before first paint; write custom header DOM here to avoid a flash. |
 | `instance.writeableElements` | `ChatInstance` property | Map of writeable host nodes; `CUSTOM_HEADER` node receives your DOM element. |
@@ -242,7 +249,7 @@ Replace the built-in prompt line with input components from `@carbon/ai-chat-com
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | Chat host | Mounts the full-screen chat. |
+| `<cds-aichat>` | Chat host | Mounts the full-screen chat. |
 | `slot="customPromptLine"` | Slot | Replaces the built-in composer while it has content. |
 | `<cds-aichat-prompt-line-shell>` | Custom element | Lays out the editor and send control. |
 | `<cds-aichat-prompt-line>` | Custom element | Edits the host draft and emits send intent. |
@@ -275,7 +282,7 @@ Lit example that subscribes to `BusEventType.FEEDBACK` and forwards `FeedbackInt
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Mounts the chat as a fullscreen surface. |
+| `<cds-aichat>` | custom element | Mounts the chat as a fullscreen surface. |
 | `PublicConfig.layout.showFrame` | config prop | Disables the default frame so the host element fills its container. |
 | `PublicConfig.openChatByDefault` | config prop | Opens the chat on first paint. |
 | `messaging.customSendMessage` | config prop | Mock backend that emits a response with `message_item_options`. |
@@ -318,7 +325,7 @@ A restored conversation whose user message carries an uploaded file. The chat re
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | `@carbon/ai-chat` custom element | Mounts the chat into a host element you style. |
+| `<cds-aichat>` | `@carbon/ai-chat` custom element | Mounts the chat into a host element you style. |
 | `PublicConfig` | `@carbon/ai-chat` type | Types the config bound onto the custom element. |
 | `messaging.customLoadHistory` | config prop | Returns the restored conversation on boot. |
 | `messaging.customSendMessage` | config prop | Minimal mock backend so the input stays usable. |
@@ -337,7 +344,7 @@ A restored conversation whose user message carries an uploaded file. The chat re
 
 ### [History / Float](./history-float/README.md)
 
-Float-layout chat that exposes a custom history panel slot backed by `customLoadHistory`, letting users switch between saved conversations.
+Chat in a small floating window that stays open, with a custom history panel slot backed by `customLoadHistory`, letting users switch between saved conversations.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-web-components-history-float`
 
@@ -346,7 +353,9 @@ Float-layout chat that exposes a custom history panel slot backed by `customLoad
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-container>` | custom element | Mounts the chat UI in float layout. |
+| `<cds-aichat>` | custom element | Mounts the chat UI in a small floating window. |
+| `chat-float-layout.css` | stylesheet | Places and sizes the floating window. |
+| `openChatByDefault` / `header.hideMinimizeButton` | properties | Keep the window open, with no way to close it. |
 | `config.history.isOn` | property | Enables the built-in history panel. |
 | `messaging.customSendMessage` | property | Mock backend for outbound messages. |
 | `messaging.customLoadHistory` | property | Returns stored `HistoryItem[]` for a named conversation. |
@@ -360,7 +369,7 @@ Float-layout chat that exposes a custom history panel slot backed by `customLoad
 
 ### [History / Fullscreen](./history-fullscreen/README.md)
 
-Fullscreen chat driven by `<cds-aichat-custom-element>` that exposes a custom history panel slot backed by `customLoadHistory`.
+Fullscreen chat driven by `<cds-aichat>` that exposes a custom history panel slot backed by `customLoadHistory`.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-web-components-history-fullscreen`
 
@@ -369,7 +378,7 @@ Fullscreen chat driven by `<cds-aichat-custom-element>` that exposes a custom hi
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Hosts the chat UI at the size of its host container. |
+| `<cds-aichat>` | custom element | Hosts the chat UI at the size of its host container. |
 | `config.history.isOn` | property | Enables the built-in history panel. |
 | `config.layout.showFrame` | property | Removes the default frame for fullscreen presentation. |
 | `config.openChatByDefault` | property | Opens the main window on mount. |
@@ -395,7 +404,7 @@ Demonstrates one-shot conversation rehydration: a button clears the active conve
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Mounts the chat UI. |
+| `<cds-aichat>` | custom element | Mounts the chat UI. |
 | `messaging.customSendMessage` | property | Mock backend for outbound messages. |
 | `messaging.customLoadHistory` | property | Returns a synthetic `HistoryItem[]` of random length. |
 | `onBeforeRender` | property | Captures the `ChatInstance`. |
@@ -415,7 +424,7 @@ Lit example that rehydrates a conversation containing multiple `user_defined` ca
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Mounts the chat as a fullscreen surface. |
+| `<cds-aichat>` | custom element | Mounts the chat as a fullscreen surface. |
 | `PublicConfig.layout.showFrame` | config prop | Disables the default frame so the host element fills its container. |
 | `PublicConfig.openChatByDefault` | config prop | Opens the chat on first paint so the rehydrated cards are immediately visible. |
 | `messaging.customSendMessage` | property | Mock backend that emits a new `user_defined` response on the `user_defined` keyword. |
@@ -435,7 +444,7 @@ Lit example that rehydrates a conversation containing multiple `user_defined` ca
 
 ### [Human agent](./human-agent/README.md)
 
-Wires a mock service desk into `<cds-aichat-custom-element>` via `serviceDeskFactory`, showing how to hand off from bot to human and how to swap the factory reference when user data changes.
+Wires a mock service desk into `<cds-aichat>` via `serviceDeskFactory`, showing how to hand off from bot to human and how to swap the factory reference when user data changes.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-web-components-human-agent`
 
@@ -444,7 +453,7 @@ Wires a mock service desk into `<cds-aichat-custom-element>` via `serviceDeskFac
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Mounts the chat UI. |
+| `<cds-aichat>` | custom element | Mounts the chat UI. |
 | `messaging.customSendMessage` | property | Mock backend that routes between bot replies and desk handoff. |
 | `serviceDeskFactory` | property | Async factory returning a `MockServiceDesk`; rebuilt when user data changes. |
 | `ServiceDeskFactoryParameters` | type | Parameters passed to each factory call. |
@@ -453,7 +462,7 @@ Wires a mock service desk into `<cds-aichat-custom-element>` via `serviceDeskFac
 
 ### [Markdown overrides (code block, table, link, image, checklist)](./markdown-override/README.md)
 
-`<cds-aichat-custom-element>` mounted directly in page light DOM and configured with `markdown.customRenderers` to demonstrate all five override hooks at once: replacing the fenced-code renderer (`codeBlock`), replacing the table renderer (`table`), rewriting link attributes (`link`), resolving and decorating images (`image`), and making task-list checkboxes actionable (`checklist`).
+`<cds-aichat>` mounted directly in page light DOM and configured with `markdown.customRenderers` to demonstrate all five override hooks at once: replacing the fenced-code renderer (`codeBlock`), replacing the table renderer (`table`), rewriting link attributes (`link`), resolving and decorating images (`image`), and making task-list checkboxes actionable (`checklist`).
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-web-components-markdown-override`
 
@@ -462,7 +471,7 @@ Wires a mock service desk into `<cds-aichat-custom-element>` via `serviceDeskFac
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Hosts the chat UI at the size of its CSS box. |
+| `<cds-aichat>` | custom element | Hosts the chat UI at the size of its CSS box. |
 | `.markdown` | property (`attribute: false`) | Carries the `customRenderers` object to the chat's renderer. |
 | `WCMarkdown` | `@carbon/ai-chat` type | Shape of the value bound to `.markdown`. |
 | `WCCustomMarkdownRenderers` | `@carbon/ai-chat` type | Shape of `markdown.customRenderers`. |
@@ -484,7 +493,7 @@ Wires a mock service desk into `<cds-aichat-custom-element>` via `serviceDeskFac
 
 ### [Markdown plugin (KaTeX)](./markdown-plugin/README.md)
 
-`<cds-aichat-custom-element>` mounted directly in page light DOM and configured with `.markdown = { markdownItPlugins: [markdownItKatex] }` so `@vscode/markdown-it-katex` extends the renderer with LaTeX math tokens.
+`<cds-aichat>` mounted directly in page light DOM and configured with `.markdown = { markdownItPlugins: [markdownItKatex] }` so `@vscode/markdown-it-katex` extends the renderer with LaTeX math tokens.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-web-components-markdown-plugin`
 
@@ -493,7 +502,7 @@ Wires a mock service desk into `<cds-aichat-custom-element>` via `serviceDeskFac
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Hosts the chat UI at the size of its CSS box. |
+| `<cds-aichat>` | custom element | Hosts the chat UI at the size of its CSS box. |
 | `.markdown` | property (`attribute: false`) | Carries the `markdownItPlugins` array to the chat's renderer. |
 | `markdown.markdownItPlugins` | config field | Registers `@vscode/markdown-it-katex` with the chat's renderer. |
 | `WCMarkdown` | `@carbon/ai-chat` type | Shape of the value bound to `.markdown`. |
@@ -513,7 +522,7 @@ Render your own content beneath an assistant message — here a copy button — 
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Mounts the chat into a host element you style. |
+| `<cds-aichat>` | custom element | Mounts the chat into a host element you style. |
 | `renderCustomMessageFooter` | property | Returns the footer element for each footer slot. |
 | `RenderCustomMessageFooterState` | type | Shape passed to the footer callback. |
 | `messaging.customSendMessage` | config prop | Mock backend that attaches the footer slot. |
@@ -534,7 +543,7 @@ Render your own content beneath a user message — here a copy button — with t
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Mounts the chat into a host element you style. |
+| `<cds-aichat>` | custom element | Mounts the chat into a host element you style. |
 | `renderCustomRequestFooter` | property | Renders the footer under each user message. |
 | `RenderCustomRequestFooterState` | type | The per-slot state handed to the callback. |
 | `MessageRequest` | type | Carries `input.text`, the message as the user submitted it. |
@@ -555,7 +564,7 @@ A custom Tiptap input rule converts triple backticks (` ``` `) in the chat input
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Mounts the chat UI as a fullscreen surface. |
+| `<cds-aichat>` | custom element | Mounts the chat UI as a fullscreen surface. |
 | `<cds-aichat-code-snippet>` | `@carbon/ai-chat-components` element | Editable CodeMirror-backed snippet inside the input; read-only in the bubble. |
 | `<cds-aichat-card>` | `@carbon/ai-chat-components` element | Frames the editable snippet; the exit hint sits in its `footer` slot. |
 | `PublicConfig` | type | Types the config bound to the element's properties. |
@@ -575,7 +584,7 @@ A custom Tiptap input rule converts triple backticks (` ``` `) in the chat input
 
 ### [Prompt line / Conversation starters](./prompt-line-conversation-starters/README.md)
 
-`<cds-aichat-custom-element>` configured with `input.expanded` layout and `input.starters` so conversation-starter prompts appear immediately when the editor is focused and empty — no typing required. A `renderCustomList` callback creates a `<cds-aichat-autocomplete>` element with a "Prompt suggestions" header above the list.
+`<cds-aichat>` configured with `input.expanded` layout and `input.starters` so conversation-starter prompts appear immediately when the editor is focused and empty — no typing required. A `renderCustomList` callback creates a `<cds-aichat-autocomplete>` element with a "Prompt suggestions" header above the list.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-web-components-prompt-line-conversation-starters`
 
@@ -584,7 +593,7 @@ A custom Tiptap input rule converts triple backticks (` ``` `) in the chat input
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Mounts the chat UI at the fullscreen baseline. |
+| `<cds-aichat>` | custom element | Mounts the chat UI at the fullscreen baseline. |
 | `messaging.customSendMessage` | property | Mock backend that echoes the user's message. |
 | `layout.showFrame` | property | Hides the default frame so the chat fills the host. |
 | `openChatByDefault` | property | Mounts straight into the conversation, no launcher. |
@@ -611,7 +620,7 @@ The chat sits in a docked sidebar while the page body holds a grid of clickable 
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Mounts the chat UI inside the docked sidebar container. |
+| `<cds-aichat>` | custom element | Mounts the chat UI inside the docked sidebar container. |
 | `<cds-clickable-tile>` / `<cds-tile>` | custom element | Carbon tiles — the page grid, and the tile injected into the input / bubble. |
 | `PublicConfig` | type | Types the config bound to the element's properties. |
 | `ChatInstance` | type | Captured in `.onBeforeRender` so the tile handler can drive the input. |
@@ -632,7 +641,7 @@ The chat sits in a docked sidebar while the page body holds a grid of clickable 
 
 ### [Prompt line / File upload](./prompt-line-file-upload/README.md)
 
-Enables file attachments on `<cds-aichat-custom-element>` with a mock `onFileUpload` handler that simulates a server round-trip and echoes the file metadata back in the assistant response.
+Enables file attachments on `<cds-aichat>` with a mock `onFileUpload` handler that simulates a server round-trip and echoes the file metadata back in the assistant response.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-web-components-prompt-line-file-upload`
 
@@ -641,7 +650,7 @@ Enables file attachments on `<cds-aichat-custom-element>` with a mock `onFileUpl
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Mounts the chat UI. |
+| `<cds-aichat>` | custom element | Mounts the chat UI. |
 | `messaging.customSendMessage` | property | Mock backend that echoes uploaded-file metadata. |
 | `upload.isOn` | property | Enables the attachment button. |
 | `upload.onFileUpload` | property | Mock upload handler returning `StructuredData` with an `ExternalFileReference`. |
@@ -660,7 +669,7 @@ A keyboard-only Tiptap extension intercepts `ArrowUp` / `ArrowDown` in the chat 
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Mounts the chat UI as a fullscreen surface. |
+| `<cds-aichat>` | custom element | Mounts the chat UI as a fullscreen surface. |
 | `PublicConfig` | type | Types the config object bound to the element's properties. |
 | `ChatInstance` | type | Provides `instance.input.updateContent` to write text into the editor. |
 | `Extension.create` | `@tiptap/core` API | Authors the keyboard-only history extension registered on the chat input. |
@@ -678,7 +687,7 @@ A keyboard-only Tiptap extension intercepts `ArrowUp` / `ArrowDown` in the chat 
 
 ### [Prompt line / Mentions & commands](./prompt-line-mentions-and-commands/README.md)
 
-`<cds-aichat-custom-element>` configured with `input.mention` for `@`-picking team members anywhere in the message and `input.command` for `/`-commands constrained to the start of the line.
+`<cds-aichat>` configured with `input.mention` for `@`-picking team members anywhere in the message and `input.command` for `/`-commands constrained to the start of the line.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-web-components-prompt-line-mentions-and-commands`
 
@@ -687,7 +696,7 @@ A keyboard-only Tiptap extension intercepts `ArrowUp` / `ArrowDown` in the chat 
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Mounts the chat UI at the fullscreen baseline. |
+| `<cds-aichat>` | custom element | Mounts the chat UI at the fullscreen baseline. |
 | `PublicConfig` | type | Types the config bound to the element's properties. |
 | `ChatInstance` | type | Captured in `onBeforeRender` so `onSelect` can update structured data. |
 | `SuggestionItem` | type | Shape of each entry returned from `items`. |
@@ -717,7 +726,7 @@ The Mentions & Commands example with a `renderCustomToken` supplied for mentions
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Mounts the chat UI at the fullscreen baseline. |
+| `<cds-aichat>` | custom element | Mounts the chat UI at the fullscreen baseline. |
 | `<cds-tag>` | custom element | Visual chip used inside the custom token renderer. |
 | `<cds-tooltip>` | custom element | Hover affordance wrapping the custom mention chip. |
 | `PublicConfig` | type | Types the config bound to the element's properties. |
@@ -743,7 +752,7 @@ The Mentions & Commands example with a `renderCustomToken` supplied for mentions
 
 ### [Prompt line / Typeahead](./prompt-line-typeahead/README.md)
 
-`<cds-aichat-custom-element>` configured with `input.autocomplete` so a curated list filters as the user types and renders the matches in a dropdown above the input.
+`<cds-aichat>` configured with `input.autocomplete` so a curated list filters as the user types and renders the matches in a dropdown above the input.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-web-components-prompt-line-typeahead`
 
@@ -752,7 +761,7 @@ The Mentions & Commands example with a `renderCustomToken` supplied for mentions
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Mounts the chat UI at the fullscreen baseline. |
+| `<cds-aichat>` | custom element | Mounts the chat UI at the fullscreen baseline. |
 | `PublicConfig` | type | Types the config bound to the element's properties. |
 | `SuggestionItem` | type | Shape of each entry returned from `items`. |
 | `.input` (`input.autocomplete`) | property | Registers the typeahead behavior on the input. |
@@ -765,7 +774,7 @@ The Mentions & Commands example with a `renderCustomToken` supplied for mentions
 
 ### [Prompt line / Typeahead (custom list)](./prompt-line-typeahead-custom/README.md)
 
-`<cds-aichat-custom-element>` with `input.autocomplete` whose dropdown is replaced by a fully custom Lit element supplied through `renderCustomList`.
+`<cds-aichat>` with `input.autocomplete` whose dropdown is replaced by a fully custom Lit element supplied through `renderCustomList`.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-web-components-prompt-line-typeahead-custom`
 
@@ -774,7 +783,7 @@ The Mentions & Commands example with a `renderCustomToken` supplied for mentions
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Mounts the chat UI at the fullscreen baseline. |
+| `<cds-aichat>` | custom element | Mounts the chat UI at the fullscreen baseline. |
 | `<custom-suggestion-list>` | custom element | Lit element returned from `renderCustomList`. |
 | `PublicConfig` | type | Types the config bound to the element's properties. |
 | `SuggestionItem` | type | Shape of each entry returned from `items` and surfaced to `onSelect`. |
@@ -820,7 +829,7 @@ Mocks two reasoning-streaming patterns — discrete `ReasoningStep` items (the d
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Mounts the chat UI. |
+| `<cds-aichat>` | custom element | Mounts the chat UI. |
 | `messaging.customSendMessage` | property | Dispatches to the two reasoning scenario runners. |
 | `onBeforeRender` | property | Captures the `ChatInstance`. |
 | `MessageResponseTypes.OPTION` | enum value | Welcome-message scenario picker. |
@@ -846,7 +855,7 @@ Mocks a controlled reasoning-step flow delivered through `upsertMessage`: the pa
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Mounts the chat UI. |
+| `<cds-aichat>` | custom element | Mounts the chat UI. |
 | `messaging.customSendMessage` | property | Runs the controlled reasoning scenario. |
 | `onBeforeRender` | property | Captures the `ChatInstance`. |
 | `ReasoningStep` / `ReasoningStepOpenState` | types | Reasoning payloads + controlled open-state values. |
@@ -862,7 +871,7 @@ Mocks a controlled reasoning-step flow delivered through `upsertMessage`: the pa
 
 ### [Upsert message / Reasoning with streaming generic items (web components)](./upsert-message-reasoning-with-streaming-generic-items/README.md)
 
-Each reasoning step's `content` is a `GenericItem[]` — a `TextItem` whose `text` field is streamed token by token, followed by a `user_defined` summary card appended when the step finishes — all delivered through `upsertMessage`. The host app slots the summary card into the `cds-aichat-container` via the `USER_DEFINED_RESPONSE` bus event.
+Each reasoning step's `content` is a `GenericItem[]` — a `TextItem` whose `text` field is streamed token by token, followed by a `user_defined` summary card appended when the step finishes — all delivered through `upsertMessage`. The host app slots the summary card into `cds-aichat` via the `USER_DEFINED_RESPONSE` bus event.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-web-components-upsert-message-reasoning-with-streaming-generic-items`
 
@@ -871,7 +880,7 @@ Each reasoning step's `content` is a `GenericItem[]` — a `TextItem` whose `tex
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `cds-aichat-container` | `@carbon/ai-chat` element | Mounts the chat UI. |
+| `cds-aichat` | `@carbon/ai-chat` element | Mounts the chat UI. |
 | `PublicConfig` | `@carbon/ai-chat` type | Config shape. |
 | `BusEventType.USER_DEFINED_RESPONSE` / `BusEventUserDefinedResponse` | `@carbon/ai-chat` | Event the chat fires when a `user_defined` item needs a slot. |
 | `ReasoningStep` with `content: GenericItem[]` | `@carbon/ai-chat` type | Per-step array of inline response items. |
@@ -895,7 +904,7 @@ Updates one `user_defined` steps card with `ChatInstance.messaging.upsertMessage
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Mounts the chat in your page. |
+| `<cds-aichat>` | custom element | Mounts the chat in your page. |
 | `.messaging` / `.layout` / `.openChatByDefault` | properties | Sets the chat config. |
 | `.onBeforeRender` | property (callback) | Keeps the chat instance for the toast action. |
 | `.renderUserDefinedResponse` | property (callback) | Updates the same card element on each upsert. |
@@ -923,7 +932,7 @@ Lit example that renders `user_defined` responses through the `renderUserDefined
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Mounts the chat as a fullscreen surface. |
+| `<cds-aichat>` | custom element | Mounts the chat as a fullscreen surface. |
 | `PublicConfig.layout.showFrame` | config prop | Disables the default frame so the host element fills its container. |
 | `PublicConfig.openChatByDefault` | config prop | Opens the chat on first paint. |
 | `messaging.customSendMessage` | property | Mock backend that emits a `user_defined` response. |
@@ -947,7 +956,8 @@ Subscribes to the chat's `STATE_CHANGE` bus event to mirror homescreen visibilit
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-container>` | custom element | Mounts the chat UI as a float launcher. |
+| `<cds-aichat>` | custom element | Mounts the chat UI in the docked sidebar. |
+| `chat-sidebar-layout.css` | stylesheet | Docks the chat to the side of the page. |
 | `messaging.customSendMessage` | property | Mock backend. |
 | `homescreen.isOn` | property | Enables the homescreen. |
 | `homescreen.greeting` | property | Greeting text on the homescreen. |
@@ -972,7 +982,7 @@ Demonstrates the workspace panel feature: chat messages can open rich side-by-si
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Full-screen chat host. |
+| `<cds-aichat>` | custom element | Full-screen chat host. |
 | `slot="workspacePanelElement"` | slot | Receives the rendered workspace view. |
 | `messaging.customSendMessage` | property | Mock backend. |
 | `layout.showFrame` | property | Disables the frame chrome. |
@@ -1005,7 +1015,7 @@ Workspace feature wrapped in a right-hand sliding sidebar — built on the shipp
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Chat host inside the sidebar. |
+| `<cds-aichat>` | custom element | Chat host inside the sidebar. |
 | `slot="workspacePanelElement"` | slot | Receives the rendered workspace view. |
 | `messaging.customSendMessage` | property | Mock backend. |
 | `layout.corners` | property | Sets `CornersType.SQUARE`. |
@@ -1038,7 +1048,7 @@ Workspace feature wrapped in a right-hand sliding sidebar — built on the shipp
 
 ### [Workspace table markdown override](./workspace-table-markdown-override/README.md)
 
-`<cds-aichat-custom-element>` mounted directly in page light DOM and configured with `markdown.customRenderers.table` so every markdown table renders inside a `cds-aichat-card` with a `cds-aichat-toolbar` header. The toolbar carries a Carbon Maximize icon button that opens the workspace panel and renders the same data inside a full-size `<cds-aichat-table>` — the same component the chat uses by default for inline markdown tables, so the workspace view matches the inline preview.
+`<cds-aichat>` mounted directly in page light DOM and configured with `markdown.customRenderers.table` so every markdown table renders inside a `cds-aichat-card` with a `cds-aichat-toolbar` header. The toolbar carries a Carbon Maximize icon button that opens the workspace panel and renders the same data inside a full-size `<cds-aichat-table>` — the same component the chat uses by default for inline markdown tables, so the workspace view matches the inline preview.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-web-components-workspace-table-markdown-override`
 
@@ -1047,7 +1057,7 @@ Workspace feature wrapped in a right-hand sliding sidebar — built on the shipp
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Hosts the chat UI at the size of its CSS box. |
+| `<cds-aichat>` | custom element | Hosts the chat UI at the size of its CSS box. |
 | `.markdown` | property (`attribute: false`) | Carries the `customRenderers` object to the chat's renderer. |
 | `WCMarkdown` | `@carbon/ai-chat` type | Shape of the value bound to `.markdown`. |
 | `WCCustomMarkdownRenderers` | `@carbon/ai-chat` type | Shape of `markdown.customRenderers`. |

@@ -18,7 +18,7 @@
  * default chip rendering in both surfaces.
  *
  * APIs exercised:
- *   - `ChatCustomElement`
+ *   - `Chat`
  *   - `PublicConfig.layout.showFrame`
  *   - `PublicConfig.openChatByDefault`
  *   - `PublicConfig.input.mention` + `PublicConfig.input.command`
@@ -31,7 +31,7 @@
  */
 
 import {
-  ChatCustomElement,
+  Chat,
   ChatInstance,
   PublicConfig,
   RenderUserDefinedInputNodeState,
@@ -83,6 +83,8 @@ function App() {
       // auto-open the conversation so readers land on the input area
       // the example exists to showcase, not a launcher.
       openChatByDefault: true,
+      // There's no launcher to reopen the chat, so hide the minimize button.
+      header: { hideMinimizeButton: true },
       input: {
         // declare the @-mention trigger that this example exists to
         // demonstrate alongside the default-rendered /-command trigger.
@@ -208,7 +210,7 @@ function App() {
   );
 
   return (
-    <ChatCustomElement
+    <Chat
       className="chat-custom-element"
       {...config}
       onBeforeRender={onBeforeRender}

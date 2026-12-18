@@ -14,7 +14,8 @@
  * `historyPanelElement`; picking a conversation calls `clearConversation()`
  * and `insertHistory()` with that conversation's name as the user request.
  *
- * Checks that the chat mounts, then opens the history panel from the header
+ * The chat sits in a small floating window, open from the start with no
+ * minimize button. Checks that it mounts open, then opens the history panel from the header
  * menu, picks a pinned conversation, and awaits its name in place of the
  * restored request. The mock picks each reply at random, so no assertion
  * reads replies.
@@ -29,13 +30,21 @@ const PICKED_REQUEST =
 
 test.beforeEach(async ({ page }) => {
   await openExample(page);
-  await page.getByTestId(PageObjectId.LAUNCHER).click();
   await waitForChatReady(page, PageObjectId.INPUT);
 });
 
-test('mounts with a usable prompt', async ({ page }) => {
+test('mounts open in the floating window with a usable prompt', async ({
+  page,
+}) => {
   await expect(page.getByTestId(PageObjectId.CHAT_WIDGET)).toBeVisible();
   await expect(page.getByTestId(PageObjectId.INPUT)).toBeEditable();
+  await expect(page.locator('cds-aichat')).toHaveClass(
+    'cds-aichat-float--open'
+  );
+  // Nothing could reopen the window, so it offers no way to close it.
+  await expect(page.getByRole('button', { name: /close|minimi/i })).toHaveCount(
+    0
+  );
 });
 
 test('replaces the conversation with a pinned one from the history panel', async ({

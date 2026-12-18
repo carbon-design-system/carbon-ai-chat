@@ -21,8 +21,8 @@ The chat sits in a docked sidebar while the page body holds a grid of clickable 
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat UI inside the docked sidebar container. |
-| `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `ChatCustomElement`. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat UI inside the docked sidebar container. |
+| `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `Chat`. |
 | `ChatInstance` | `@carbon/ai-chat` type | Captured in `onBeforeRender` so the tile handler can drive the input. |
 | `RenderUserDefinedInputNode` | `@carbon/ai-chat` type | Types the `renderUserDefinedInputNode` callback. |
 | `Extension` | `@carbon/ai-chat` type | Types the custom Tiptap node registered on the input. |

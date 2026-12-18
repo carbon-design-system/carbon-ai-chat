@@ -15,7 +15,7 @@
  * `ExternalFileReference` payloads on the next user message.
  *
  * APIs exercised:
- *   - `ChatCustomElement`
+ *   - `Chat`
  *   - `PublicConfig.upload.isOn`
  *   - `PublicConfig.upload.onFileUpload` (see `./mockOnFileUpload.ts`)
  *   - `PublicConfig.messaging.customSendMessage` (see `./customSendMessage.ts`)
@@ -23,7 +23,7 @@
  * Start reading at: the `config` constant below, then `./mockOnFileUpload.ts`.
  */
 
-import { ChatCustomElement, PublicConfig } from '@carbon/ai-chat';
+import { Chat, PublicConfig } from '@carbon/ai-chat';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -48,10 +48,12 @@ const config: PublicConfig = {
   },
   // Auto-opens the chat on load so the example is interactive without a launcher click.
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
 };
 
 function App() {
-  return <ChatCustomElement className="chat-custom-element" {...config} />;
+  return <Chat className="chat-custom-element" {...config} />;
 }
 
 const root = createRoot(document.querySelector('#root') as Element);

@@ -16,7 +16,7 @@
  * widget renders.
  *
  * APIs exercised:
- *   - `<cds-aichat-custom-element>`
+ *   - `<cds-aichat>`
  *   - `BusEventType.FEEDBACK` + `FeedbackInteractionType.SUBMITTED`
  *   - `instance.on(...)` (subscription lifecycle)
  *   - `message_item_options.feedback` (see `./customSendMessage.ts`)
@@ -24,7 +24,7 @@
  * Start reading at: `feedbackHandler` and the `Demo` element below.
  */
 
-import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
+import '@carbon/ai-chat/es/web-components/cds-aichat/index.js';
 
 import {
   BusEventType,
@@ -49,6 +49,8 @@ const config: PublicConfig = {
   },
   // Skip the launcher so the feedback affordance is reachable in a single click.
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
 };
 
 function feedbackHandler(event: BusEvent) {
@@ -80,12 +82,13 @@ export class Demo extends LitElement {
 
   render() {
     return html`
-      <cds-aichat-custom-element
+      <cds-aichat
         .messaging=${config.messaging}
         .layout=${config.layout}
         .openChatByDefault=${config.openChatByDefault}
+        .header=${config.header}
         .onBeforeRender=${this.onBeforeRender}
-        class="chat-custom-element"></cds-aichat-custom-element>
+        class="chat-custom-element"></cds-aichat>
     `;
   }
 }

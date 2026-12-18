@@ -15,7 +15,7 @@
  */
 import {
   BusEventType,
-  ChatCustomElement,
+  Chat,
   type ChatInstance,
   type PublicConfig,
   WriteableElementName,
@@ -38,6 +38,8 @@ const config: PublicConfig = {
   messaging: { customSendMessage },
   layout: { showFrame: false },
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
 };
 
 function Composer({ instance }: { instance: ChatInstance | null }) {
@@ -141,7 +143,7 @@ function App() {
         />
         Use custom prompt line
       </label>
-      <ChatCustomElement
+      <Chat
         className="chat-custom-element"
         {...config}
         onBeforeRender={onBeforeRender}

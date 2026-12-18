@@ -11,85 +11,229 @@
  * Runs against both the React and Web Components examples. Each project
  * checks the same behavior through its own host application.
  *
- * Covers this example's one concern — the built-in float layout, where
- * `ChatContainer` renders a launcher that opens the chat window — plus the
- * baseline: it mounts with no console errors and settles one streamed reply
- * from the mock backend. The keyboard test closes and reopens the window;
- * focus return to the launcher is recorded as a fixme.
+ * Covers this example's one concern — a floating chat window that opens
+ * from the host's own launcher and closes back to it — plus the baseline:
+ * it mounts with no console errors and settles one streamed reply from the
+ * mock backend. Also covers the launcher's accessibility: keyboard
+ * reachable with a name, out of the accessibility tree while the window is
+ * open, a visible focus ring, reflow at 320px, and reduced motion. Focus
+ * return to the launcher is recorded as a fixme.
  */
 
 import { PageObjectId } from '@carbon/ai-chat/server';
-import { expect, openExample, test, waitForChatReady } from '../helpers';
+import type { Page } from '@playwright/test';
+import {
+  expect,
+  expectNoBuiltInLauncher,
+  openExample,
+  test,
+  waitForChatReady,
+} from '../helpers';
 
-test.beforeEach(async ({ page }) => {
-  await openExample(page);
-  await page.getByTestId(PageObjectId.LAUNCHER).click();
-  await waitForChatReady(page, PageObjectId.INPUT);
-});
+/** The example's own launcher, by its accessible name. */
+function launcher(page: Page) {
+  return page.getByRole('button', { name: 'Open chat', exact: true });
+}
 
-test('opens from the launcher with a usable prompt', async ({ page }) => {
-  await expect(page.getByTestId(PageObjectId.CHAT_WIDGET)).toBeVisible();
-  await expect(page.getByTestId(PageObjectId.INPUT)).toBeEditable();
-});
+/** The floating window: the host-styled chat element. */
+function floatWindow(page: Page) {
+  return page.locator(
+    'cds-aichat.cds-aichat-float--open, cds-aichat.cds-aichat-float--close'
+  );
+}
 
-test('closes and reopens from the launcher by keyboard', async ({ page }) => {
+async function closeByKeyboard(page: Page) {
   await page.getByRole('button', { name: /close|minimi/i }).focus();
   await page.keyboard.press('Enter');
   await expect(page.getByTestId(PageObjectId.INPUT)).toBeHidden();
-  const launcher = page.getByTestId(PageObjectId.LAUNCHER);
-  // Focus does not return to the launcher on close (see the fixme below).
-  await launcher.focus();
-  await page.keyboard.press('Enter');
-  await waitForChatReady(page, PageObjectId.INPUT);
-});
+}
 
-// Observed: focus falls to <body> on close, although the built-in launcher
-// is meant to take it back (`LauncherContainer` requests focus).
-// Tracked in #2519.
-test.fixme('returns focus to the launcher when the chat closes', async ({
-  page,
-}) => {
-  await page.getByRole('button', { name: /close|minimi/i }).focus();
-  await page.keyboard.press('Enter');
-  await expect(page.getByTestId(PageObjectId.INPUT)).toBeHidden();
-  await expect(page.getByTestId(PageObjectId.LAUNCHER)).toBeFocused();
-});
+test.describe('opened from the launcher', () => {
+  test.beforeEach(async ({ page }) => {
+    await openExample(page);
+    await launcher(page).click();
+    await waitForChatReady(page, PageObjectId.INPUT);
+  });
 
-test('settles one streamed mock reply and clears the prompt', async ({
-  page,
-}) => {
-  const input = page.getByTestId(PageObjectId.INPUT);
-  await input.fill('stream request');
-  await expect(input).toHaveValue('stream request');
-  await page.getByRole('button', { name: /send/i }).click();
-  await expect(
-    page
-      .getByTestId(PageObjectId.MAIN_PANEL)
-      .getByText('Vel congue semper, rhoncus tempus nisl nam.', {
+  test('opens from the launcher with a usable prompt', async ({ page }) => {
+    await expect(page.getByTestId(PageObjectId.CHAT_WIDGET)).toBeVisible();
+    await expect(page.getByTestId(PageObjectId.INPUT)).toBeEditable();
+    // While the window is open the launcher leaves the accessibility tree.
+    await expect(launcher(page)).toBeHidden();
+    await expectNoBuiltInLauncher(page);
+  });
+
+  test('closes and reopens from the launcher by keyboard', async ({ page }) => {
+    await closeByKeyboard(page);
+    // The closed window takes no space and has no tab stops.
+    await expect(floatWindow(page)).toHaveClass(/cds-aichat-float--close/);
+    await expect(floatWindow(page)).toHaveCSS('display', 'none');
+    await expectNoBuiltInLauncher(page);
+    // Focus does not return to the launcher on close (see the fixme below).
+    await launcher(page).focus();
+    await page.keyboard.press('Enter');
+    await waitForChatReady(page, PageObjectId.INPUT);
+  });
+
+  // Observed: focus falls to <body> on close; the host launcher doesn't take
+  // it back. Tracked in #2519.
+  test.fixme('returns focus to the launcher when the chat closes', async ({
+    page,
+  }) => {
+    await closeByKeyboard(page);
+    await expect(launcher(page)).toBeFocused();
+  });
+
+  test('settles one streamed mock reply and clears the prompt', async ({
+    page,
+  }) => {
+    const input = page.getByTestId(PageObjectId.INPUT);
+    await input.fill('stream request');
+    await expect(input).toHaveValue('stream request');
+    await page.getByRole('button', { name: /send/i }).click();
+    await expect(
+      page
+        .getByTestId(PageObjectId.MAIN_PANEL)
+        .getByText('Vel congue semper, rhoncus tempus nisl nam.', {
+          exact: false,
+        })
+    ).toBeVisible();
+    await expect(page.getByRole('button', { name: /stop/i })).toHaveCount(0);
+    await expect(input).toHaveValue('');
+  });
+
+  test('stops a streamed reply and marks it stopped', async ({ page }) => {
+    await page.getByTestId(PageObjectId.INPUT).fill('stream request');
+    await page.getByRole('button', { name: /send/i }).click();
+    const panel = page.getByTestId(PageObjectId.MAIN_PANEL);
+    await expect(
+      panel.getByText('Lorem ipsum odor amet', { exact: false })
+    ).toBeVisible();
+    await page
+      .getByRole('button', { name: 'Stop response', exact: true })
+      .click();
+    // The back end answers the abort with a `stream_stopped` final item.
+    await expect(
+      panel.getByText('Response stopped', { exact: true })
+    ).toBeVisible();
+    await expect(
+      panel.getByText('Vel congue semper, rhoncus tempus nisl nam.', {
         exact: false,
       })
-  ).toBeVisible();
-  await expect(page.getByRole('button', { name: /stop/i })).toHaveCount(0);
-  await expect(input).toHaveValue('');
+    ).toHaveCount(0);
+  });
 });
 
-test('stops a streamed reply and marks it stopped', async ({ page }) => {
-  await page.getByTestId(PageObjectId.INPUT).fill('stream request');
-  await page.getByRole('button', { name: /send/i }).click();
-  const panel = page.getByTestId(PageObjectId.MAIN_PANEL);
-  await expect(
-    panel.getByText('Lorem ipsum odor amet', { exact: false })
-  ).toBeVisible();
-  await page
-    .getByRole('button', { name: 'Stop response', exact: true })
-    .click();
-  // The back end answers the abort with a `stream_stopped` final item.
-  await expect(
-    panel.getByText('Response stopped', { exact: true })
-  ).toBeVisible();
-  await expect(
-    panel.getByText('Vel congue semper, rhoncus tempus nisl nam.', {
-      exact: false,
-    })
-  ).toHaveCount(0);
+test('shows the launcher only after the chat renders, with no built-in launcher', async ({
+  page,
+}) => {
+  await openExample(page);
+  await expect(launcher(page)).toBeVisible();
+  await expectNoBuiltInLauncher(page);
+  await expect(page.getByTestId(PageObjectId.INPUT)).toBeHidden();
+});
+
+test('opens by keyboard and moves focus into the chat', async ({ page }) => {
+  await openExample(page);
+  await expect(launcher(page)).toBeVisible();
+  // Tab reaches the launcher: the closed chat before it has no tab stops.
+  await page.keyboard.press('Tab');
+  await expect(launcher(page)).toBeFocused();
+  await page.keyboard.press('Enter');
+  await waitForChatReady(page, PageObjectId.INPUT);
+  // Focus inside a shadow root reports its host, the chat element, as the
+  // document's active element.
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const chat = document.querySelector('cds-aichat');
+        const active = document.activeElement;
+        return Boolean(
+          chat && active && (chat === active || chat.contains(active))
+        );
+      })
+    )
+    .toBe(true);
+});
+
+test('shows a visible focus indicator on the launcher', async ({ page }) => {
+  await openExample(page);
+  await expect(launcher(page)).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(launcher(page)).toBeFocused();
+  // The ring is drawn by the launcher's inner button, in its shadow root.
+  const ring = await launcher(page).evaluate((button) => {
+    const style = getComputedStyle(button);
+    return {
+      outline:
+        style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0,
+      shadow: style.boxShadow !== 'none',
+    };
+  });
+  expect(ring.outline || ring.shadow).toBe(true);
+});
+
+test('fits a 320px-wide viewport with no horizontal scroll', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await openExample(page);
+  await launcher(page).click();
+  await waitForChatReady(page, PageObjectId.INPUT);
+  const box = await page.getByTestId(PageObjectId.CHAT_WIDGET).boundingBox();
+  expect(box && box.x >= 0 && box.x + box.width <= 320).toBe(true);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth)
+  ).toBeLessThanOrEqual(320);
+});
+
+// The other cases run with reduced motion (see `openExample`), where the
+// example skips the animation. This one plays it.
+test('opens and closes with the animation when motion is allowed', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  await launcher(page).click();
+  await waitForChatReady(page, PageObjectId.INPUT);
+  // animationend finishes the opening phase.
+  await expect(floatWindow(page)).not.toHaveClass(/--opening/);
+  // The window keeps its contents while it animates out: the closing
+  // animation starts before the chat hides the prompt.
+  const atClosingStart = page.evaluate(
+    (inputTestId) =>
+      new Promise<{ closing: boolean; inputVisible: boolean }>((resolve) => {
+        const chat = document.querySelector('cds-aichat')!;
+        // The prompt sits in nested shadow roots.
+        const find = (root: ParentNode): Element | null => {
+          const hit = root.querySelector(`[data-testid="${inputTestId}"]`);
+          if (hit) {
+            return hit;
+          }
+          for (const element of Array.from(root.querySelectorAll('*'))) {
+            const deep = element.shadowRoot && find(element.shadowRoot);
+            if (deep) {
+              return deep;
+            }
+          }
+          return null;
+        };
+        chat.addEventListener('animationstart', (event) => {
+          if (event.target !== chat) {
+            return;
+          }
+          const input = find(document) as HTMLElement | null;
+          resolve({
+            closing: chat.classList.contains('cds-aichat-float--closing'),
+            inputVisible: Boolean(input?.checkVisibility()),
+          });
+        });
+      }),
+    PageObjectId.INPUT
+  );
+  await page.getByRole('button', { name: /close|minimi/i }).click();
+  expect(await atClosingStart).toEqual({ closing: true, inputVisible: true });
+  await expect(floatWindow(page)).toHaveClass(/cds-aichat-float--close/);
+  await expect(page.getByTestId(PageObjectId.INPUT)).toBeHidden();
+  await expect(launcher(page)).toBeVisible();
 });

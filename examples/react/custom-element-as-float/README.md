@@ -1,6 +1,6 @@
 # Custom element / As float
 
-`ChatCustomElement` styled with the float layout CSS and driven by a custom `ChatButton` launcher, replicating `ChatContainer`'s built-in float experience with full control over animations and launcher behavior.
+`Chat` styled with the float layout CSS and driven by a custom `ChatButton` launcher, replicating `ChatContainer`'s built-in float experience with full control over animations and launcher behavior.
 
 ## What this example shows
 
@@ -19,7 +19,7 @@
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Hosts the chat with float layout classes. |
+| `Chat` | `@carbon/ai-chat` component | Hosts the chat with float layout classes. |
 | `PublicConfig` | `@carbon/ai-chat` type | Types the config. |
 | `ChatInstance` | `@carbon/ai-chat` type | Captured via `onAfterRender` and used to change views. |
 | `BusEventViewChange` | `@carbon/ai-chat` type | Event payload for `onViewChange`. |

@@ -19,7 +19,7 @@ Mocks two reasoning-streaming patterns — discrete `ReasoningStep` items (the d
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Mounts the chat UI. |
+| `<cds-aichat>` | custom element | Mounts the chat UI. |
 | `messaging.customSendMessage` | property | Dispatches to the two reasoning scenario runners. |
 | `onBeforeRender` | property | Captures the `ChatInstance`. |
 | `MessageResponseTypes.OPTION` | enum value | Welcome-message scenario picker. |

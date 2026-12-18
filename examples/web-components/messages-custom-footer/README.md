@@ -7,7 +7,7 @@ Render your own content beneath an assistant message — here a copy button — 
 - Attaching a `custom_footer_slot` to an assistant message from `customSendMessage`, with `additional_data` that drives the footer.
 - Rendering a footer with the `renderCustomMessageFooter` callback, which returns an `HTMLElement` for the slot.
 - A `<custom-footer-example>` Lit element that reads `additional_data` to decide whether to show the action (here, an `allow_copy` flag that enables the copy button).
-- Hosting the chat full screen with `<cds-aichat-custom-element>`, `layout.showFrame: false`, and `openChatByDefault`.
+- Hosting the chat full screen with `<cds-aichat>`, `layout.showFrame: false`, and `openChatByDefault`.
 
 ## When to use this pattern
 
@@ -19,7 +19,7 @@ Render your own content beneath an assistant message — here a copy button — 
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Mounts the chat into a host element you style. |
+| `<cds-aichat>` | custom element | Mounts the chat into a host element you style. |
 | `renderCustomMessageFooter` | property | Returns the footer element for each footer slot. |
 | `RenderCustomMessageFooterState` | type | Shape passed to the footer callback. |
 | `messaging.customSendMessage` | config prop | Mock backend that attaches the footer slot. |

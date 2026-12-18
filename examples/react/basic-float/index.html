@@ -11,6 +11,14 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@carbon/ai-chat - react - basic</title>
+    <style>
+      /* The floating window is 380px wide and sits 2rem from the inline end.
+         On a narrow screen, shrink it to fit, so the page never scrolls
+         sideways (WCAG 1.4.10 reflow). */
+      :root {
+        --cds-aichat-width: min(380px, calc(100vw - 4rem));
+      }
+    </style>
   </head>
   <body>
     <h3>Basic React example</h3>

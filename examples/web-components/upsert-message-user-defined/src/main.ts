@@ -16,9 +16,9 @@
  * with a "View message" action that calls `instance.scrollToMessage`.
  *
  * APIs exercised:
- *   - `<cds-aichat-custom-element>` with `layout.showFrame: false` + `openChatByDefault: true`
+ *   - `<cds-aichat>` with `layout.showFrame: false` + `openChatByDefault: true`
  *   - `PublicConfig.messaging.customSendMessage`
- *   - `.renderUserDefinedResponse` callback on `<cds-aichat-custom-element>`
+ *   - `.renderUserDefinedResponse` callback on `<cds-aichat>`
  *   - `ChatInstance.scrollToMessage`
  *   - `<cds-aichat-card>` / `<cds-aichat-card-steps>` / `<cds-aichat-card-footer>` / `<cds-aichat-toolbar>`
  *   - `<cds-actionable-notification>` / `<cds-actionable-notification-button>`
@@ -27,7 +27,7 @@
  */
 
 // Side-effect imports — register the custom elements used in this example.
-import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
+import '@carbon/ai-chat/es/web-components/cds-aichat/index.js';
 import '@carbon/ai-chat-components/es/components/card/index.js';
 import '@carbon/ai-chat-components/es/components/toolbar/index.js';
 import '@carbon/web-components/es/components/notification/index.js';
@@ -77,6 +77,8 @@ const config: PublicConfig = {
   },
   // Skip the launcher; readers land in the conversation on first paint.
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
 };
 
 @customElement('my-app')
@@ -121,7 +123,7 @@ export class Demo extends LitElement {
     this.instance = instance;
   };
 
-  // Invoked by `<cds-aichat-custom-element>` on every user_defined update —
+  // Invoked by `<cds-aichat>` on every user_defined update —
   // including each `upsertMessage` tick. We key the host element by
   // `fullMessage.id` (the assistant message id) and re-render the Lit
   // template into it on every call. Returning the *same* HTMLElement ref
@@ -218,13 +220,14 @@ export class Demo extends LitElement {
 
   render() {
     return html`
-      <cds-aichat-custom-element
+      <cds-aichat
         class="chat-custom-element"
         .messaging=${config.messaging}
         .layout=${config.layout}
         .openChatByDefault=${config.openChatByDefault}
+        .header=${config.header}
         .onBeforeRender=${this.onBeforeRender}
-        .renderUserDefinedResponse=${this.renderUserDefinedResponse}></cds-aichat-custom-element>
+        .renderUserDefinedResponse=${this.renderUserDefinedResponse}></cds-aichat>
       ${this.renderToasts()}
     `;
   }

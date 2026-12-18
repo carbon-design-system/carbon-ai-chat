@@ -19,7 +19,7 @@
  * user sends, and passing this callback is the whole opt-in.
  *
  * APIs exercised:
- *   - `<cds-aichat-custom-element>` (custom element)
+ *   - `<cds-aichat>` (custom element)
  *   - `renderCustomRequestFooter` callback + `RenderCustomRequestFooterState`
  *   - `PublicConfig.layout.showFrame`, `PublicConfig.openChatByDefault`
  *   - `PublicConfig.messaging.customSendMessage`
@@ -27,7 +27,7 @@
  * Start reading at: the `config` constant and `render()` below.
  */
 
-import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
+import '@carbon/ai-chat/es/web-components/cds-aichat/index.js';
 
 import {
   type ChatInstance,
@@ -52,6 +52,8 @@ const config: PublicConfig = {
     showFrame: false,
   },
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
 };
 
 @customElement('my-app')
@@ -88,12 +90,13 @@ export class Demo extends LitElement {
 
   render() {
     return html`
-      <cds-aichat-custom-element
+      <cds-aichat
         .messaging=${config.messaging}
         .layout=${config.layout}
         .openChatByDefault=${config.openChatByDefault}
+        .header=${config.header}
         .renderCustomRequestFooter=${this.renderCustomRequestFooter}
-        class="chat-custom-element"></cds-aichat-custom-element>
+        class="chat-custom-element"></cds-aichat>
     `;
   }
 }

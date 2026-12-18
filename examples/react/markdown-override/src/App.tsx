@@ -28,7 +28,7 @@
  */
 
 import {
-  ChatCustomElement,
+  Chat,
   type ChatContainerPropsMarkdown,
   type MarkdownRendererCodeBlockArgs,
   type MarkdownRendererImageArgs,
@@ -60,6 +60,8 @@ const config: PublicConfig = {
     showFrame: false,
   },
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
 };
 
 // The image the `image` override resolves the markdown's `app-image:lions`
@@ -170,11 +172,7 @@ function App() {
   );
 
   return (
-    <ChatCustomElement
-      className="chat-custom-element"
-      {...config}
-      markdown={markdown}
-    />
+    <Chat className="chat-custom-element" {...config} markdown={markdown} />
   );
 }
 

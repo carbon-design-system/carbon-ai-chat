@@ -12,7 +12,7 @@
  *
  * The example's concern is its Vitest suite, which keeps its own `test`
  * script. This spec only checks that the same app serves as a browser page:
- * it mounts behind its launcher with no console errors, and a sent message
+ * it mounts fullscreen and open with no console errors, and a sent message
  * gets the mock backend's echo.
  */
 
@@ -21,7 +21,6 @@ import { expect, openExample, test, waitForChatReady } from '../helpers';
 
 test.beforeEach(async ({ page }) => {
   await openExample(page);
-  await page.getByTestId(PageObjectId.LAUNCHER).click();
   await waitForChatReady(page, PageObjectId.INPUT);
 });
 

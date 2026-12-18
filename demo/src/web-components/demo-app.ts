@@ -8,8 +8,8 @@
  */
 
 import '@carbon/web-components/es/components/ai-skeleton/index.js';
-import '@carbon/ai-chat/dist/es/web-components/cds-aichat-container/index.js';
-import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
+import '@carbon/ai-chat/es/web-components/cds-aichat/index.js';
+import '@carbon/ai-chat-components/es/components/launcher/index.js';
 import './user-defined-response-example';
 import './writeable-element-example';
 import type WriteableElementExample from './writeable-element-example';
@@ -43,6 +43,9 @@ import {
 // the compiled stylesheet is imported as a string (Vite `?raw`) and adopted
 // into `static styles` below via `unsafeCSS`.
 import sidebarLayoutCss from '@carbon/ai-chat/css/chat-sidebar-layout.css?raw';
+// The float layout and launcher sheets, adopted the same way.
+import floatLayoutCss from '@carbon/ai-chat/css/chat-float-layout.css?raw';
+import launcherLayoutCss from '@carbon/ai-chat/css/chat-launcher-layout.css?raw';
 import { css, html, LitElement, PropertyValues, unsafeCSS } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { keyed } from 'lit/directives/keyed.js';
@@ -68,6 +71,24 @@ const serviceDeskFactory = (parameters: ServiceDeskFactoryParameters) =>
 const hideCustomRequestFooter = (): HTMLElement | null => null;
 
 /**
+ * Turns off the built-in launcher in every layout. The float and fullscreen
+ * layouts render their own `cds-aichat-launcher`; the sidebar opens from the
+ * demo header. One object, so the chat sees the same config on every render.
+ */
+const BUILT_IN_LAUNCHER_OFF = { isOn: false };
+
+/**
+ * Whether the user asked for reduced motion. The float CSS then plays no
+ * animation, so no animationend arrives to end a phase.
+ */
+function prefersReducedMotion() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+/** Where the float layout is in its open and close animation. */
+type FloatPhase = 'idle' | 'opening' | 'open' | 'closing' | 'closed';
+
+/**
  * `DemoApp` is a custom Lit element representing usage of AI chat with a web component.
  */
 @customElement('demo-app')
@@ -75,6 +96,9 @@ export class DemoApp extends LitElement {
   static styles = [
     // Base / closing / closed sidebar positioning shipped by @carbon/ai-chat.
     unsafeCSS(sidebarLayoutCss),
+    // Float window and host launcher positioning for the float layout.
+    unsafeCSS(floatLayoutCss),
+    unsafeCSS(launcherLayoutCss),
     css`
       :host {
         /* Tuck the docked sidebar below the demo's 48px header. */
@@ -156,7 +180,28 @@ export class DemoApp extends LitElement {
   @state()
   accessor mountKey: number = 0;
 
+  /**
+   * True once the chat has rendered. The demo launcher waits for it, so a
+   * click always reaches a ready instance, and tests can read "no launcher"
+   * as "the chat hasn't started".
+   */
+  @state()
+  accessor chatReady: boolean = false;
+
+  /** Whether the main window is open, for the fullscreen layout's launcher. */
+  @state()
+  accessor chatOpen: boolean = false;
+
+  @state()
+  accessor floatPhase: FloatPhase = 'idle';
+
+  /** Resolves the float layout's pending close once its animation ends. */
+  private floatClosingDone: (() => void) | null = null;
+
   private remountChat = () => {
+    this.chatReady = false;
+    this.floatPhase = 'idle';
+    this.floatClosingDone = null;
     this.mountKey += 1;
   };
 
@@ -288,10 +333,72 @@ export class DemoApp extends LitElement {
   };
 
   /**
-   * Closes/hides the chat.
+   * Starts the float layout's closing animation. The chat waits for the
+   * returned promise before it closes, so its contents stay in the window
+   * while the window animates out.
    */
-  openSideBar = () => {
-    this.instance?.changeView(ViewType.MAIN_WINDOW);
+  onFloatViewPreChange = (event: BusEventViewPreChange) => {
+    const closing =
+      event.oldViewState.mainWindow && !event.newViewState.mainWindow;
+    if (!closing || prefersReducedMotion()) {
+      return undefined;
+    }
+    this.floatPhase = 'closing';
+    return new Promise<void>((resolve) => {
+      this.floatClosingDone = resolve;
+    });
+  };
+
+  /**
+   * Drives the float classes. Passing a view-change handler also stops the
+   * chat from hiding itself, so the float classes alone decide visibility.
+   */
+  onFloatViewChange = (event: BusEventViewChange, _instance: ChatInstance) => {
+    if (!event.newViewState.mainWindow) {
+      this.floatPhase = 'closed';
+    } else {
+      this.floatPhase = prefersReducedMotion() ? 'open' : 'opening';
+    }
+  };
+
+  /**
+   * Ends the float layout's opening or closing phase when its animation does.
+   */
+  onFloatAnimationEnd = (event: AnimationEvent) => {
+    if (event.target !== event.currentTarget) {
+      return;
+    }
+    if (this.floatPhase === 'opening') {
+      this.floatPhase = 'open';
+    } else if (this.floatPhase === 'closing') {
+      this.floatClosingDone?.();
+      this.floatClosingDone = null;
+    }
+  };
+
+  getFloatClassName() {
+    switch (this.floatPhase) {
+      case 'opening':
+        return 'cds-aichat-float--open cds-aichat-float--opening';
+      case 'open':
+        return 'cds-aichat-float--open';
+      case 'closing':
+        return 'cds-aichat-float--open cds-aichat-float--closing';
+      default:
+        return 'cds-aichat-float--close';
+    }
+  }
+
+  onAfterRender = (instance: ChatInstance) => {
+    this.chatOpen = instance.getState().viewState.mainWindow;
+    this.chatReady = true;
+  };
+
+  /**
+   * Opens the main window from the demo launcher.
+   */
+  openChat = () => {
+    void this.instance?.changeView(ViewType.MAIN_WINDOW);
   };
 
   /**
@@ -342,10 +449,17 @@ export class DemoApp extends LitElement {
         handler: this.customButtonHandler,
       },
       // User defined responses are handled by the renderUserDefinedResponse callback
-      // on the container/custom-element, so no manual event handlers needed here.
+      // on the chat element, so no manual event handlers needed here.
       {
         type: BusEventType.CUSTOM_FOOTER_SLOT,
         handler: this.customFooterHandler,
+      },
+      // Tracks the view for the fullscreen layout's launcher.
+      {
+        type: BusEventType.VIEW_CHANGE,
+        handler: (event: BusEvent) => {
+          this.chatOpen = (event as BusEventViewChange).newViewState.mainWindow;
+        },
       },
       // With the slots shown, replies get a footer slot before the chat reads them: live ones on pre:receive, restored
       // ones on history:begin, which never passes through pre:receive.
@@ -610,14 +724,42 @@ export class DemoApp extends LitElement {
 
   // Depending on which layout is setting in settings, render the right version of AI chat.
   render() {
-    return keyed(this.mountKey, this.renderChat());
+    return html`${keyed(this.mountKey, this.renderChat())}${this.renderLauncher()}`;
+  }
+
+  /**
+   * The float and fullscreen layouts' launcher. It renders once the chat has,
+   * and hides while the main window is open or animating. Hidden uses
+   * `visibility: hidden`, which also takes it out of the accessibility tree.
+   */
+  private renderLauncher() {
+    const { layout } = this.settings;
+    if (!this.chatReady || (layout !== 'float' && layout !== 'fullscreen')) {
+      return html``;
+    }
+    const hidden =
+      layout === 'float'
+        ? this.floatPhase !== 'idle' && this.floatPhase !== 'closed'
+        : this.chatOpen;
+    return html`<cds-aichat-launcher
+      class=${
+        hidden
+          ? 'cds-aichat-launcher cds-aichat-launcher--hidden'
+          : 'cds-aichat-launcher'
+      }
+      data-testid="demo_launcher"
+      ?ai-enabled=${this.config.aiEnabled !== false}
+      closed-label="Open chat"
+      @cds-aichat-launcher-toggle=${this.openChat}></cds-aichat-launcher>`;
   }
 
   private renderChat() {
     return html`
       ${
         this.settings.layout === 'float'
-          ? html`<cds-aichat-container
+          ? html`<cds-aichat
+              class=${this.getFloatClassName()}
+              @animationend=${this.onFloatAnimationEnd}
               .config=${this.config}
               .onError=${this.config.onError}
               .openChatByDefault=${this.config.openChatByDefault ?? undefined}
@@ -644,18 +786,21 @@ export class DemoApp extends LitElement {
               .assistantAvatarUrl=${this.config.assistantAvatarUrl}
               locale=${this.config.locale}
               .homescreen=${this.config.homescreen}
-              .launcher=${this.config.launcher}
+              .launcher=${BUILT_IN_LAUNCHER_OFF}
               .onBeforeRender=${this.onBeforeRender}
+              .onAfterRender=${this.onAfterRender}
+              .onViewPreChange=${this.onFloatViewPreChange}
+              .onViewChange=${this.onFloatViewChange}
               .serviceDeskFactory=${serviceDeskFactory}
               .renderUserDefinedResponse=${this.renderUserDefinedCallback}
               .renderCustomRequestFooter=${this.requestFooterRenderer}
-              >${this.renderWriteableElementSlots()}${this.renderCustomFooterSlots()}</cds-aichat-container
+              >${this.renderWriteableElementSlots()}${this.renderCustomFooterSlots()}</cds-aichat
             >`
           : html``
       }
       ${
         this.settings.layout === 'sidebar'
-          ? html`<cds-aichat-custom-element
+          ? html`<cds-aichat
               class=${this.getSideBarClassName()}
               @transitionend=${this.handleTransitionEnd}
               .config=${this.config}
@@ -684,20 +829,21 @@ export class DemoApp extends LitElement {
               .assistantAvatarUrl=${this.config.assistantAvatarUrl}
               locale=${this.config.locale}
               .homescreen=${this.config.homescreen}
-              .launcher=${this.config.launcher}
+              .launcher=${BUILT_IN_LAUNCHER_OFF}
               .onBeforeRender=${this.onBeforeRender}
+              .onAfterRender=${this.onAfterRender}
               .onViewPreChange=${this.onViewPreChange}
               .onViewChange=${this.onViewChange}
               .serviceDeskFactory=${serviceDeskFactory}
               .renderUserDefinedResponse=${this.renderUserDefinedCallback}
               .renderCustomRequestFooter=${this.requestFooterRenderer}
-              >${this.renderWriteableElementSlots()}${this.renderCustomFooterSlots()}</cds-aichat-custom-element
+              >${this.renderWriteableElementSlots()}${this.renderCustomFooterSlots()}</cds-aichat
             >`
           : html``
       }
       ${
         this.settings.layout === 'fullscreen'
-          ? html`<cds-aichat-custom-element
+          ? html`<cds-aichat
               class="fullScreen"
               .config=${this.config}
               .onError=${this.config.onError}
@@ -723,13 +869,14 @@ export class DemoApp extends LitElement {
               .assistantAvatarUrl=${this.config.assistantAvatarUrl}
               locale=${this.config.locale}
               .homescreen=${this.config.homescreen}
-              .launcher=${this.config.launcher}
+              .launcher=${BUILT_IN_LAUNCHER_OFF}
               .onBeforeRender=${this.onBeforeRender}
+              .onAfterRender=${this.onAfterRender}
               .serviceDeskFactory=${serviceDeskFactory}
               .renderUserDefinedResponse=${this.renderUserDefinedCallback}
               .renderCustomRequestFooter=${this.requestFooterRenderer}
               .hideAvatar=${this.config.hideAvatar ?? undefined}
-              >${this.renderWriteableElementSlots()}${this.renderCustomFooterSlots()}</cds-aichat-custom-element
+              >${this.renderWriteableElementSlots()}${this.renderCustomFooterSlots()}</cds-aichat
             >`
           : html``
       }

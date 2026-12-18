@@ -9,11 +9,11 @@
 
 /**
  * Shadow-DOM-aware test helpers for the happy-dom Jest harness. Consumers
- * use renderChatContainer / waitForChatElement / openChat / closeChat /
- * sendUserMessage to drive the chat host element through its launcher and
- * input, with each helper bridging React's act(), Lit's updateComplete,
- * and PageObjectId-based queries inside the host's shadowRoot. Centralised
- * so individual tests stay focused on the runner-level assertion.
+ * use renderChat / waitForChatElement / waitForOpenChat / sendUserMessage
+ * to reach the chat's controls and drive its input, with each helper
+ * bridging React's act(), Lit's updateComplete, and PageObjectId-based
+ * queries inside the chat's shadow roots. Centralised so individual tests
+ * stay focused on the runner-level assertion.
  */
 
 import type { ReactElement } from 'react';
@@ -23,7 +23,7 @@ import { deepQuerySelector } from '@carbon/ai-chat-components/es/globals/utils/d
 import type PromptLineElement from '@carbon/ai-chat-components/es/components/aichat-prompt-line/aichat-prompt-line.js';
 import { WAIT_FOR_TIMEOUT } from './constants';
 
-export async function renderChatContainer(
+export async function renderChat(
   ui: ReactElement
 ): Promise<ReturnType<typeof render>> {
   const result = render(ui);
@@ -31,23 +31,30 @@ export async function renderChatContainer(
   return result;
 }
 
+/**
+ * The shadow root that holds the chat's controls. `Chat` renders
+ * `<cds-aichat>`, whose shadow root holds `<cds-aichat-container>`, whose
+ * own shadow root holds the chat.
+ */
+export function getChatShadowRoot(chatElement: Element): ShadowRoot | null {
+  const inner = chatElement.shadowRoot?.querySelector('cds-aichat-container');
+  return inner?.shadowRoot ?? null;
+}
+
+/** Waits until `<cds-aichat>` has rendered the chat, and returns it. */
 export async function waitForChatElement(
   container: HTMLElement
 ): Promise<Element> {
   return waitFor(
     () => {
-      // the chat host is a custom element whose shadowRoot we don't know
-      // by tag name, so we have to walk every descendant looking for the one
-      // whose shadow tree contains the CHAT_WIDGET marker.
-      for (const el of Array.from(container.querySelectorAll('*'))) {
-        const shadowRoot = (el as HTMLElement).shadowRoot;
-        if (
-          shadowRoot?.querySelector(
-            `[data-testid="${PageObjectId.CHAT_WIDGET}"]`
-          )
-        ) {
-          return el;
-        }
+      const chatElement = container.querySelector('cds-aichat');
+      if (
+        chatElement &&
+        getChatShadowRoot(chatElement)?.querySelector(
+          `[data-testid="${PageObjectId.CHAT_WIDGET}"]`
+        )
+      ) {
+        return chatElement;
       }
       throw new Error('Chat element not rendered yet');
     },
@@ -57,101 +64,40 @@ export async function waitForChatElement(
   );
 }
 
-export async function openChat(customElement: Element): Promise<ShadowRoot> {
+/**
+ * Waits for the open chat's main panel and returns the shadow root that
+ * holds it. The tests render the chat open by default, so there's nothing
+ * to click.
+ */
+export async function waitForOpenChat(
+  chatElement: Element
+): Promise<ShadowRoot> {
   // Lit's `updateComplete` resolves once the element finishes its current
-  // render cycle; without awaiting it the shadowRoot can be present but its
-  // children (launcher, main panel) may not yet be in place.
-  if (typeof (customElement as any).updateComplete !== 'undefined') {
-    await (customElement as any).updateComplete;
+  // render cycle; without awaiting it the shadow root can be present but
+  // its children may not yet be in place.
+  if (typeof (chatElement as any).updateComplete !== 'undefined') {
+    await (chatElement as any).updateComplete;
   }
-  const shadowRoot = (customElement as HTMLElement).shadowRoot;
-  if (!shadowRoot) {
-    throw new Error('Custom element shadow root not ready');
-  }
-  const { launcher, alreadyOpen } = await waitFor(
+  return waitFor(
     () => {
-      // The launcher button (and main panel) live behind nested shadow
-      // boundaries — Carbon `cds-button`, `cds-layer`, and the chat's own
-      // sub-components each open their own shadow root. `deepQuerySelector`
-      // walks every one; a plain `shadowRoot.querySelector` would only see
-      // the outermost shadow tree.
-      const button = deepQuerySelector(
-        shadowRoot,
-        `[data-testid="${PageObjectId.LAUNCHER}"]`
-      ) as HTMLElement | null;
-      const isMainPanelVisible = Boolean(
+      const shadowRoot = getChatShadowRoot(chatElement);
+      // The main panel lives behind further shadow boundaries — Carbon
+      // `cds-layer` and the chat's own sub-components each open their own
+      // shadow root. `deepQuerySelector` walks every one; a plain
+      // `shadowRoot.querySelector` would only see the outermost tree.
+      if (
+        shadowRoot &&
         deepQuerySelector(
           shadowRoot,
           `[data-testid="${PageObjectId.MAIN_PANEL}"]`
         )
-      );
-
-      if (button) {
-        return { launcher: button, alreadyOpen: false } as const;
+      ) {
+        return shadowRoot;
       }
-
-      // configurations that disable the launcher start in the open
-      // state, so MAIN_PANEL being present means there's no click to make.
-      if (isMainPanelVisible) {
-        return { launcher: null, alreadyOpen: true } as const;
-      }
-
-      throw new Error('Launcher not ready');
+      throw new Error('Main panel not rendered yet');
     },
     { timeout: WAIT_FOR_TIMEOUT }
   );
-
-  if (!alreadyOpen && launcher) {
-    // wrap the click in act() so React state updates triggered by the
-    // launcher (and the follow-up Lit re-render) are flushed before tests
-    // assert on the resulting DOM.
-    await act(async () => {
-      launcher.click();
-      if (typeof (customElement as any).updateComplete !== 'undefined') {
-        await (customElement as any).updateComplete;
-      }
-    });
-  }
-  await waitFor(
-    () =>
-      deepQuerySelector(
-        shadowRoot,
-        `[data-testid="${PageObjectId.CHAT_WIDGET}"]`
-      ),
-    { timeout: WAIT_FOR_TIMEOUT }
-  );
-  return shadowRoot;
-}
-
-export async function closeChat(customElement: Element) {
-  const shadowRoot = (customElement as HTMLElement).shadowRoot;
-  if (!shadowRoot) {
-    throw new Error('Custom element shadow root not ready');
-  }
-
-  const closeButton = await waitFor(
-    () => {
-      // deepQuerySelector pierces nested shadow roots; the close button
-      // lives inside the header sub-component's own shadow tree, so a plain
-      // shadowRoot.querySelector at the host level wouldn't find it.
-      const button = deepQuerySelector(
-        shadowRoot,
-        `[data-testid="${PageObjectId.CLOSE_CHAT}"]`
-      ) as HTMLElement | null;
-      if (!button) {
-        throw new Error('Close chat button not ready');
-      }
-      return button;
-    },
-    { timeout: WAIT_FOR_TIMEOUT }
-  );
-
-  await act(async () => {
-    closeButton.click();
-    if (typeof (customElement as any).updateComplete !== 'undefined') {
-      await (customElement as any).updateComplete;
-    }
-  });
 }
 
 export async function sendUserMessage(
@@ -164,8 +110,8 @@ export async function sendUserMessage(
     () => {
       // INPUT (the editor div) and INPUT_SEND (a `cds-button` inside the
       // send-control's shadow root) both live behind shadow-root boundaries
-      // — `deepQuerySelector` walks every one. See `openChat` for the same
-      // pattern.
+      // — `deepQuerySelector` walks every one. See `waitForOpenChat` for the
+      // same pattern.
       const field = deepQuerySelector(
         shadowRoot,
         `[data-testid="${PageObjectId.INPUT}"]`

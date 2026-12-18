@@ -12,6 +12,7 @@
  * the same visible contract through its own host: one selects public state
  * into React state, the other mirrors it into a Redux store.
  *
+ * The chat docks beside the host panel, open from the start.
  * Follows the welcome button through submitted, streaming, and ready, then
  * checks restart recovery, keyboard focus, and the streaming host panel.
  */
@@ -22,7 +23,6 @@ import { expect, openExample, test, waitForChatReady } from '../helpers';
 
 test.beforeEach(async ({ page }) => {
   await openExample(page);
-  await page.getByTestId(PageObjectId.LAUNCHER).click();
   await waitForChatReady(page, PageObjectId.INPUT);
   await expect(
     page.getByRole('button', { name: 'Start response' })

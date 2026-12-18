@@ -1,6 +1,6 @@
 # Prompt line / File upload
 
-`ChatCustomElement` with file attachments enabled, using a mock `onFileUpload` handler that simulates a server upload and echoes back file metadata.
+`Chat` with file attachments enabled, using a mock `onFileUpload` handler that simulates a server upload and echoes back file metadata.
 
 ## What this example shows
 
@@ -21,7 +21,7 @@
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat UI. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat UI. |
 | `PublicConfig` | `@carbon/ai-chat` type | Types the config. |
 | `ExternalFileReference` | `@carbon/ai-chat` type | Server-assigned file reference returned by the mock upload. |
 | `StructuredData` | `@carbon/ai-chat` type | Wraps the file reference returned from `onFileUpload`. |

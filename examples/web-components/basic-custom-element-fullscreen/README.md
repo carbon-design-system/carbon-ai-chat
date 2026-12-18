@@ -1,12 +1,13 @@
 # Basic / Custom element fullscreen
 
-Fullscreen chat driven by `<cds-aichat-custom-element>`, letting the host element control size and frame instead of the built-in floating container. This is the canonical baseline for non-float Lit examples.
+Fullscreen chat driven by `<cds-aichat>`, letting the host element control size and frame instead of the built-in floating container. This is the canonical baseline for non-float Lit examples.
 
 ## What this example shows
 
-- Mounting `<cds-aichat-custom-element>` sized to 100vw/100vh for a fullscreen layout.
+- Mounting `<cds-aichat>` sized to 100vw/100vh for a fullscreen layout.
 - Disabling the default frame with `layout.showFrame: false` and overriding a CSS custom property via `layout.customProperties`.
 - Opening the chat automatically with `openChatByDefault: true`.
+- Hiding the minimize button with `header.hideMinimizeButton`, since nothing could reopen a closed fullscreen chat.
 - Wiring a mock `customSendMessage`.
 
 ## When to use this pattern
@@ -18,11 +19,12 @@ Fullscreen chat driven by `<cds-aichat-custom-element>`, letting the host elemen
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Hosts the chat UI at the size of its CSS box. |
+| `<cds-aichat>` | custom element | Hosts the chat UI at the size of its CSS box. |
 | `messaging.customSendMessage` | property | Mock backend that echoes user input. |
 | `layout.showFrame` | property | Disables the built-in frame. |
 | `layout.customProperties` | property | Overrides internal CSS variables (e.g., `messages-max-width`). |
 | `openChatByDefault` | property | Opens the main window on mount. |
+| `header.hideMinimizeButton` | property | Removes the minimize button. |
 
 ## Run it
 

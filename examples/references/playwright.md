@@ -45,7 +45,7 @@ The shared [launcher](../shared/playwright/start-vite.mjs) builds the example, s
 
 The suite serves production output: a cold dev server re-optimizes dependencies as chat lazy chunks load, reloading the first test.
 
-Import `test` and `expect` from the shared fixture so `page.goto('/')` uses the target's URL. Call `openExample(page)` first; it also asks the page to reduce motion. For an auto-open example, use `waitForChatReady(page, PageObjectId.INPUT)` before chat assertions. For a float example, await `PageObjectId.LAUNCHER`, click it, then await the displayed panel. The fixture checks console and page errors after each test.
+Import `test` and `expect` from the shared fixture so `page.goto('/')` uses the target's URL. Call `openExample(page)` first; it also asks the page to reduce motion. For an auto-open example, use `waitForChatReady(page, PageObjectId.INPUT)` before chat assertions. For a float example, click the example's own launcher by role and name (`Open chat`), then await the panel. After each test the fixture checks console and page errors and that no built-in launcher (`cds-aichat-launcher-view`) is on the page.
 
 Fixtures take an object-destructured first argument, as in `async ({ target }, playWrightUse)`. Playwright rejects any other form. Name the second argument `playWrightUse`, not `use`, so the React hooks lint rule does not mistake it for a hook.
 
@@ -79,7 +79,7 @@ Read [mentions and commands](../shared/playwright/tests/mentions-and-commands.sp
 
 Read [watch state](../shared/playwright/tests/watch-state.spec.ts) when testing a host subscription.
 
-The host reads `Homescreen` until startup reports the chat's state. Await the launcher, open it, then await the homescreen and the host's `Homescreen` label. Scope labels to the host's `.watch-state-host` element. Minimize and reopen alone cannot prove updates to `homeScreenState.isHomeScreenOpen`; move between the home screen and conversation.
+The chat opens on its homescreen. Await the homescreen, then the host's `Homescreen` label. Scope labels to the host's `.watch-state-host` element. Minimize and reopen alone cannot prove updates to `homeScreenState.isHomeScreenOpen`; move between the home screen and conversation.
 
 Prefer the host DOM for displayed state. If the host exposes its instance, poll only the relevant `instance.getState()` field. The demo's `window.chatInstance` is not an example convention; do not add a global just for a test.
 

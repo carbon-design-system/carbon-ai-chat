@@ -4,8 +4,8 @@ This directory contains framework-specific example catalogs for `@carbon/ai-chat
 
 ## Choose the example catalog that matches your app
 
-- **React apps**: See [examples/react/README.md](./react/README.md) for React examples built around [`ChatContainer`](../packages/ai-chat/src/react/ChatContainer.tsx) and [`ChatCustomElement`](../packages/ai-chat/src/react/ChatCustomElement.tsx).
-- **Web components apps**: See [examples/web-components/README.md](./web-components/README.md) for examples built around [`cds-aichat-custom-element`](../packages/ai-chat/src/web-components/cds-aichat-custom-element/index.ts).
+- **React apps**: See [examples/react/README.md](./react/README.md) for React examples built around [`Chat`](../packages/ai-chat/src/react/Chat.tsx).
+- **Web components apps**: See [examples/web-components/README.md](./web-components/README.md) for examples built around [`cds-aichat`](../packages/ai-chat/src/web-components/cds-aichat/index.ts).
 
 ## Which catalog should Angular, Vue, and other framework users use?
 

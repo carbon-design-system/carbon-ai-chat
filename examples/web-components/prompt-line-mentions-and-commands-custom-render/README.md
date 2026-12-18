@@ -20,7 +20,7 @@ The Mentions & Commands example with a `renderCustomToken` supplied for mentions
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Mounts the chat UI at the fullscreen baseline. |
+| `<cds-aichat>` | custom element | Mounts the chat UI at the fullscreen baseline. |
 | `<cds-tag>` | custom element | Visual chip used inside the custom token renderer. |
 | `<cds-tooltip>` | custom element | Hover affordance wrapping the custom mention chip. |
 | `PublicConfig` | type | Types the config bound to the element's properties. |

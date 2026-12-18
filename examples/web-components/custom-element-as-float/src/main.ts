@@ -11,13 +11,13 @@
  * Example: Carbon AI Chat — Custom element as float (Web components)
  *
  * Demonstrates: replicating the built-in float / launcher view using
- * `<cds-aichat-custom-element>` styled with the shipped float-layout CSS
+ * `<cds-aichat>` styled with the shipped float-layout CSS
  * plus a `<cds-aichat-launcher>` standalone launcher controlled via
  * `VIEW_CHANGE`. Useful when you need full control over launcher
  * behavior, accessibility, or positioning.
  *
  * APIs exercised:
- *   - `<cds-aichat-custom-element>` styled with float-layout + launcher CSS
+ *   - `<cds-aichat>` styled with float-layout + launcher CSS
  *   - `<cds-aichat-launcher>` (standalone launcher component)
  *   - `BusEventType.VIEW_CHANGE` for the open/closed phase machine
  *   - `PublicConfig.launcher.isOn` (disabled to use the standalone launcher)
@@ -27,7 +27,7 @@
 
 import '@carbon/ai-chat/css/chat-float-layout.css';
 import '@carbon/ai-chat/css/chat-launcher-layout.css';
-import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
+import '@carbon/ai-chat/es/web-components/cds-aichat/index.js';
 import '@carbon/ai-chat-components/es/components/launcher/index.js';
 
 import {
@@ -56,7 +56,7 @@ const config: PublicConfig = {
 @customElement('my-app')
 export class Demo extends LitElement {
   // Disable shadow DOM so float layout CSS from the imported stylesheets applies
-  // to the cds-aichat-custom-element and cds-aichat-button host elements.
+  // to the cds-aichat and cds-aichat-button host elements.
   createRenderRoot() {
     return this;
   }
@@ -96,7 +96,7 @@ export class Demo extends LitElement {
     this._chatReady = true;
   };
 
-  // Passed to cds-aichat-custom-element to suppress its default behavior of
+  // Passed to cds-aichat to suppress its default behavior of
   // collapsing the container to 0×0 via cds-aichat--hidden (which conflicts
   // with our float CSS animations). We drive all visual state through _phase.
   _onViewChange = (event: BusEventViewChange) => {
@@ -154,17 +154,17 @@ export class Demo extends LitElement {
 
   render() {
     return html`
-      <!-- cds-aichat-custom-element renders immediately and begins initializing.
+      <!-- cds-aichat renders immediately and begins initializing.
            The float container is hidden (cds-aichat-float--close) until the
            user first opens it. _onViewChange drives phase transitions and
            suppresses the default cds-aichat--hidden behavior. -->
-      <cds-aichat-custom-element
+      <cds-aichat
         class=${this._getFloatClass()}
         .messaging=${config.messaging}
         .launcher=${config.launcher}
         .onAfterRender=${this._onAfterRender}
         .onViewChange=${this._onViewChange}
-        @animationend=${this._onAnimationEnd}></cds-aichat-custom-element>
+        @animationend=${this._onAnimationEnd}></cds-aichat>
 
       <!-- Launcher is not rendered until onAfterRender fires, guaranteeing
            _instance is set before _handleLauncherClick can be called. -->

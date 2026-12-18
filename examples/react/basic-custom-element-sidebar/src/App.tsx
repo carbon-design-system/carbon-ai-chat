@@ -11,16 +11,16 @@
  * Example: Carbon AI Chat — Custom element (Sidebar)
  *
  * Demonstrates: rendering Carbon AI Chat as a docked side panel by mounting
- * `ChatCustomElement` inside a host `<div>` styled with the library's shipped
+ * `Chat` inside a host `<div>` styled with the library's shipped
  * `cds-aichat-sidebar` layout classes. A host header bar carries a toggle
  * button that opens and closes the panel; the `VIEW_CHANGE` / `VIEW_PRE_CHANGE`
  * lifecycle hooks drive the slide-in and slide-out animation so the chat only
  * unmounts once the CSS transition ends.
  *
  * APIs exercised:
- *   - `ChatCustomElement` styled with the shipped sidebar-layout CSS
+ *   - `Chat` styled with the shipped sidebar-layout CSS
  *     (`@carbon/ai-chat/css/chat-sidebar-layout.css`)
- *   - `ChatCustomElement` props `onViewChange` / `onViewPreChange`
+ *   - `Chat` props `onViewChange` / `onViewPreChange`
  *   - `BusEventViewChange` / `BusEventViewPreChange` payloads
  *   - `ChatInstance.changeView` with `ViewType.MAIN_WINDOW` / `{ mainWindow: false }`
  *   - `PublicConfig.layout.corners` (`CornersType.SQUARE`)
@@ -36,7 +36,7 @@ import './App.css';
 import {
   BusEventViewChange,
   BusEventViewPreChange,
-  ChatCustomElement,
+  Chat,
   ChatInstance,
   CornersType,
   PublicConfig,
@@ -68,6 +68,8 @@ const config: PublicConfig = {
   // Auto-open the conversation on mount so the sidebar is visible from first
   // paint; the header button can still toggle it closed afterwards.
   openChatByDefault: true,
+  // The header button reopens the chat, so turn off the chat's own launcher.
+  launcher: { isOn: false },
 };
 
 function App() {
@@ -155,7 +157,7 @@ function App() {
         )}
       </header>
       <div className={className}>
-        <ChatCustomElement
+        <Chat
           className="chat-custom-element"
           {...config}
           onBeforeRender={onBeforeRender}

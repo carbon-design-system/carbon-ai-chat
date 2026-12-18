@@ -12,12 +12,14 @@
  *
  * Demonstrates: subscribing to `BusEventType.STATE_CHANGE` to mirror chat
  * state into the host UI. Tracks `homeScreenState.isHomeScreenOpen` and
- * reflects it in a status panel that sits next to the floating chat
- * launcher — the panel is the primary host surface so state transitions
- * are observable as the user opens the chat.
+ * reflects it in a status panel beside the chat, which docks to the side
+ * of the page with the shipped sidebar-layout CSS — the panel is the
+ * primary host surface so state transitions are observable as the user
+ * moves through the chat.
  *
  * APIs exercised:
- *   - `<cds-aichat-container>`
+ *   - `<cds-aichat>`, styled with `chat-sidebar-layout.css`
+ *   - `PublicConfig.openChatByDefault` and `header.hideMinimizeButton`
  *   - `BusEventType.STATE_CHANGE`
  *   - `instance.getState()` for the initial snapshot
  *   - `PublicConfig.homescreen` (drives view transitions used in the demo)
@@ -25,7 +27,8 @@
  * Start reading at: `onBeforeRender` and the `STATE_CHANGE` handler.
  */
 
-import '@carbon/ai-chat/dist/es/web-components/cds-aichat-container/index.js';
+import '@carbon/ai-chat/css/chat-sidebar-layout.css';
+import '@carbon/ai-chat/es/web-components/cds-aichat/index.js';
 
 import {
   BusEventType,
@@ -34,7 +37,7 @@ import {
   type ChatInstance,
   type PublicConfig,
 } from '@carbon/ai-chat';
-import { css, html, LitElement } from 'lit';
+import { html, LitElement } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 
 import { customSendMessage } from './customSendMessage';
@@ -42,6 +45,12 @@ import { customSendMessage } from './customSendMessage';
 const config: PublicConfig = {
   messaging: {
     customSendMessage,
+  },
+  // The sidebar has no control to reopen the chat, so it opens on load and
+  // the minimize button goes.
+  openChatByDefault: true,
+  header: {
+    hideMinimizeButton: true,
   },
   homescreen: {
     // Enable the homescreen so the demo has two distinct view states for
@@ -64,11 +73,11 @@ const config: PublicConfig = {
 
 @customElement('my-app')
 export class Demo extends LitElement {
-  static styles = css`
-    .watch-state-host {
-      padding: 16px;
-    }
-  `;
+  // Render into light DOM so the page's sidebar stylesheet reaches the
+  // chat's wrapper. The page styles live in index.html.
+  createRenderRoot() {
+    return this;
+  }
 
   @state()
   accessor instance!: ChatInstance;
@@ -110,10 +119,16 @@ export class Demo extends LitElement {
         <p>${this.isHomescreenVisible ? 'Homescreen' : 'Chat View'}</p>
         <p>Watching state via STATE_CHANGE event</p>
       </div>
-      <cds-aichat-container
-        .onBeforeRender=${this.onBeforeRender}
-        .messaging=${config.messaging}
-        .homescreen=${config.homescreen}></cds-aichat-container>
+      <!-- cds-aichat-sidebar docks this wrapper to the inline-end edge. -->
+      <div class="cds-aichat-sidebar">
+        <cds-aichat
+          class="watch-state-chat"
+          .onBeforeRender=${this.onBeforeRender}
+          .messaging=${config.messaging}
+          .openChatByDefault=${config.openChatByDefault}
+          .header=${config.header}
+          .homescreen=${config.homescreen}></cds-aichat>
+      </div>
     `;
   }
 }

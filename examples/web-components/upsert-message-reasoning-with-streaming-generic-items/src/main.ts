@@ -7,7 +7,7 @@
  *  @license
  */
 
-import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
+import '@carbon/ai-chat/es/web-components/cds-aichat/index.js';
 import './reasoning-summary.css';
 
 import {
@@ -42,6 +42,8 @@ const config: PublicConfig = {
   },
   // Open the chat immediately so the reasoning scenarios are visible on load.
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
 };
 
 @customElement('my-app')
@@ -101,13 +103,14 @@ export class Demo extends LitElement {
 
   render() {
     return html`
-      <cds-aichat-custom-element
+      <cds-aichat
         class="chat-custom-element"
         .onBeforeRender=${this.onBeforeRender}
         .messaging=${config.messaging}
         .layout=${config.layout}
         .openChatByDefault=${config.openChatByDefault}
-        >${this.renderUserDefinedSlots()}</cds-aichat-custom-element
+        .header=${config.header}
+        >${this.renderUserDefinedSlots()}</cds-aichat
       >
     `;
   }

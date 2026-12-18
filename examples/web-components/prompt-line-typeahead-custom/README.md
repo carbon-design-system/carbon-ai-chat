@@ -1,6 +1,6 @@
 # Prompt line / Typeahead (custom list)
 
-`<cds-aichat-custom-element>` with `input.autocomplete` whose dropdown is replaced by a fully custom Lit element supplied through `renderCustomList`.
+`<cds-aichat>` with `input.autocomplete` whose dropdown is replaced by a fully custom Lit element supplied through `renderCustomList`.
 
 ## What this example shows
 
@@ -19,7 +19,7 @@
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Mounts the chat UI at the fullscreen baseline. |
+| `<cds-aichat>` | custom element | Mounts the chat UI at the fullscreen baseline. |
 | `<custom-suggestion-list>` | custom element | Lit element returned from `renderCustomList`. |
 | `PublicConfig` | type | Types the config bound to the element's properties. |
 | `SuggestionItem` | type | Shape of each entry returned from `items` and surfaced to `onSelect`. |

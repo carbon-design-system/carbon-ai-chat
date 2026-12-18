@@ -1,12 +1,12 @@
 # Basic / Custom element sidebar (narrow)
 
-Docked-sidebar chat driven by `<cds-aichat-custom-element>` narrowed to a 320px side panel — below the 360px default — so the chat renders in its compact responsive layout.
+Docked-sidebar chat driven by `<cds-aichat>` narrowed to a 320px side panel — below the 360px default — so the chat renders in its compact responsive layout.
 
 ## What this example shows
 
 - Overriding the `--cds-aichat-sidebar-width` custom property to `320px` so the panel sits below the `360px` default and the chat switches to its compact responsive layout.
 - Importing `@carbon/ai-chat/css/chat-sidebar-layout.css` to reuse the library's sidebar classes (`cds-aichat-sidebar`, `--closing`, `--closed`).
-- Mounting `<cds-aichat-custom-element>` inside a host element positioned as a fixed sidebar by those classes.
+- Mounting `<cds-aichat>` inside a host element positioned as a fixed sidebar by those classes.
 - Toggling the chat open and closed from a host header button via `ChatInstance.changeView`.
 - Driving the slide-in and slide-out animation with the `VIEW_CHANGE` and `VIEW_PRE_CHANGE` bus events so the chat only unmounts after the CSS transition completes.
 
@@ -20,7 +20,7 @@ Docked-sidebar chat driven by `<cds-aichat-custom-element>` narrowed to a 320px 
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Hosts the chat UI inside a host element styled as a sidebar. |
+| `<cds-aichat>` | custom element | Hosts the chat UI inside a host element styled as a sidebar. |
 | `--cds-aichat-sidebar-width` | CSS custom property | Overridden to `320px` to narrow the panel below the `360px` default. |
 | `onBeforeRender` | property | Captures the `ChatInstance` and subscribes to the view-change bus events. |
 | `BusEventType.VIEW_CHANGE` | bus event | Reports the resting open/closed view state to update the host class. |
