@@ -12,11 +12,12 @@ import { property, query } from 'lit/decorators.js';
 import throttle from 'lodash-es/throttle.js';
 import { prefix } from '../../globals/settings.js';
 import commonStyles from '../../globals/scss/common.scss?lit';
-import styles from './aichat-messages-shell.scss?lit';
+import { stylesForHost } from '../../globals/utils/host-styles.js';
 import { AriaAnnouncerManager } from '../../globals/utils/aria-announcer-manager.js';
 import { IS_MOBILE } from '../../globals/utils/browser-utils.js';
 import { getDeepActiveElement } from '../../globals/utils/focus-utils.js';
 import { isHiddenFromFocus } from '../../globals/utils/is-hidden-from-focus.js';
+import styles from './aichat-messages-shell.scss?lit';
 import {
   MessagesScrollController,
   type PortableMessage,
@@ -137,7 +138,7 @@ class CDSAIChatMessagesShell extends LitElement {
     return blockClass;
   }
 
-  static styles = [commonStyles, styles];
+  static styles = [commonStyles, stylesForHost(styles, this.is)];
 
   /** Name of the event fired when the list scrolls. */
   static get eventScroll() {
