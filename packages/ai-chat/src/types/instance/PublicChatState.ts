@@ -7,38 +7,24 @@
  *  @license
  */
 
-import { WorkspaceCustomPanelConfigOptions } from './apiTypes';
-import type { PersistedState } from '../state/AppState';
-import type { PersistedHumanAgentState } from '../state/PersistedHumanAgentState';
-import type { Message, StructuredData } from '../messaging/Messages';
+import { WorkspaceCustomPanelOpenOptions } from './apiTypes';
+import type { PersistedState } from '../state/PersistedState';
+import type { StructuredData } from '../messaging/Messages';
 import type { JSONContent } from '@tiptap/core';
+import type {
+  ChatState,
+  ConversationStatus,
+  HumanAgentState,
+} from './ChatSDKState';
+
+export type { ConversationStatus, HumanAgentState };
 
 /**
- * The current phase of conversation work, exposed as `status` on {@link PublicChatState}.
- *
- * - `loading`: the chat itself is loading history and the welcome. Calls to
- *   {@link ChatInstance.updateIsChatLoadingCounter} don't set it.
- * - `submitted`: a send is waiting for its first associated response.
- * - `streaming`: a response is active, or its sender is still pending after a response arrives.
- *   This includes the gap after the response completes and before the sender settles.
- * - `ready`: no send or response remains active.
- * - `error`: the conversation is in a failure state.
- *
- * Failure takes precedence over loading, and loading takes precedence over turn activity.
- * You can retain error details received through {@link PublicConfig.onError}. An error
- * status does not guarantee an error callback.
+ * Public input state available through {@link ChatUIInstance.state}. Its values are immutable snapshots.
  *
  * @category Instance
  */
-export type ConversationStatus =
-  'ready' | 'loading' | 'submitted' | 'streaming' | 'error';
-
-/**
- * Public input state available through {@link ChatInstance.state}. Its values are immutable snapshots.
- *
- * @category Instance
- */
-export interface PublicInputState {
+export interface InputState {
   /**
    * Raw text currently queued in the input before being sent to customSendMessage.
    * In 1.x, the plain field joins paragraphs with one newline; the rich editor joins them with two.
@@ -78,8 +64,11 @@ export interface PublicInputState {
   structuredData?: StructuredData;
 
   /**
-   * `true` while one or more file uploads initiated via {@link UploadConfig.onFileUpload} are still
+   * `true` while one or more file uploads initiated via {@link ChatUIUploadConfig.onFileUpload} are still
    * in progress.  The send button is disabled while this is `true`.
+   *
+   * @deprecated Read {@link ChatState.hasInFlightUploads} on the root of the state instead. It
+   * holds the same value. Version 2.0.0 removes this field.
    */
   hasInFlightUploads: boolean;
 }
@@ -89,7 +78,7 @@ export interface PublicInputState {
  *
  * @category Instance
  */
-export interface PublicDefaultCustomPanelState {
+export interface DefaultCustomPanelState {
   /** Indicates if the default custom panel overlay is currently open. */
   isOpen: boolean;
 }
@@ -98,7 +87,7 @@ export interface PublicDefaultCustomPanelState {
  *
  * @category Instance
  */
-export interface PublicWorkspaceCustomPanelState {
+export interface WorkspaceCustomPanelState {
   /** Indicates if the workspace custom panel overlay is currently open. */
   isOpen: boolean;
 
@@ -106,7 +95,7 @@ export interface PublicWorkspaceCustomPanelState {
    * The options the open workspace was opened with. Holds only the default `preferredLocation` while the workspace
    * is closed.
    */
-  options: WorkspaceCustomPanelConfigOptions;
+  options: WorkspaceCustomPanelOpenOptions;
 
   /**
    * The ID of the workspace attached to this panel. Used to match with a given Preview Card.
@@ -124,8 +113,14 @@ export interface PublicWorkspaceCustomPanelState {
  *
  * @category Instance
  */
-export interface PublicHistoryPanelState {
-  /** Indicates if the history panel is currently open. */
+export interface HistoryPanelState {
+  /**
+   * Indicates if the history panel is currently open.
+   *
+   * If the history panel shows inside the chat ({@link HistoryPanelState.isMobile} is `true`), another
+   * panel that opens over it, such as the custom panel, closes it. This turns `false` and stays `false` after
+   * that panel closes. In 2.0.0, the history panel stays open under another panel.
+   */
   isOpen: boolean;
 
   /** Indicates if the history panel should open in chat panel. */
@@ -137,102 +132,69 @@ export interface PublicHistoryPanelState {
  *
  * @category Instance
  */
-export interface PublicCustomPanelsState {
+export interface CustomPanelsState {
   /** State for the default overlay-style custom panel. */
-  default: PublicDefaultCustomPanelState;
+  default: DefaultCustomPanelState;
 
   /**
    * State for the workspace custom panel.
    */
-  workspace: PublicWorkspaceCustomPanelState;
+  workspace: WorkspaceCustomPanelState;
 
   /**
    * State for the history panel.
    */
-  history: PublicHistoryPanelState;
+  history: HistoryPanelState;
 }
 
 /**
- * Immutable public state returned by `state.get()` on {@link ChatInstance.state}.
+ * Immutable public state returned by `state.get()` on {@link ChatUIInstance.state}. It extends
+ * {@link ChatState} with the state the prebuilt chat keeps for its views, input, and panels.
  *
  * @interface
  * @category Instance
  */
-export type PublicChatState = Readonly<
-  Omit<PersistedState, 'humanAgentState'> & {
-    /**
-     * Conversation messages, oldest first, or `[]` when empty. Partial
-     * streaming content is included as it arrives. The array and its message
-     * values are immutable snapshots, and internal UI state is omitted.
-     */
-    messages: readonly Readonly<Message>[];
+export type ChatUIState = Readonly<
+  ChatState &
+    Omit<PersistedState, 'humanAgentState'> & {
+      /**
+       * Counter that indicates if a message is loading and a loading indicator should be displayed.
+       * If "0" then we do not show loading indicator.
+       */
+      isMessageLoadingCounter: number;
 
-    /** The current conversation phase. See {@link ConversationStatus} for each value and its precedence. */
-    status: ConversationStatus;
+      /**
+       * Optional string to display next to the loading indicator.
+       */
+      isMessageLoadingText?: string;
 
-    /**
-     * Current human agent state.
-     */
-    humanAgent: PublicChatHumanAgentState;
+      /**
+       * Counter that indicates if the chat is hydrating and a full screen loading state should be displayed.
+       *
+       * @deprecated Read `status` as a {@link ConversationStatus} and check for `loading` to know when the chat itself is
+       * hydrating. `status` doesn't follow {@link ChatUIInstance.updateIsChatLoadingCounter}, so if you drive that counter,
+       * track its value yourself. Removed in 2.0.0.
+       */
+      isHydratingCounter: number;
 
-    /**
-     * Counter that indicates if a message is loading and a loading indicator should be displayed.
-     * If "0" then we do not show loading indicator.
-     */
-    isMessageLoadingCounter: number;
+      /**
+       * State representing the main input surface.
+       */
+      input: InputState;
 
-    /**
-     * Optional string to display next to the loading indicator.
-     */
-    isMessageLoadingText?: string;
+      /**
+       * State for any surfaced custom panels.
+       */
+      customPanels: CustomPanelsState;
 
-    /**
-     * Counter that indicates if the chat is hydrating and a full screen loading state should be displayed.
-     *
-     * @deprecated Read `status` as a {@link ConversationStatus} and check for `loading` to know when the chat itself is
-     * hydrating. `status` doesn't follow {@link ChatInstance.updateIsChatLoadingCounter}, so if you drive that counter,
-     * track its value yourself. Removed in 2.0.0.
-     */
-    isHydratingCounter: number;
+      /**
+       * State for the workspace panel.
+       */
+      workspace: WorkspaceCustomPanelState;
 
-    /**
-     * The message id of the currently active response. The "active response" is the latest response that has been
-     * received or is expected. For instance, if you send another message the current activeResponseId will be set to
-     * null until you get a new response back. This is meant to be used to disable any user inputs in a user_defined
-     * response that you don't want active if its not a message you should be receiving inputs from.
-     */
-    activeResponseId: string | null;
-
-    /**
-     * State representing the main input surface.
-     */
-    input: PublicInputState;
-
-    /**
-     * State for any surfaced custom panels.
-     */
-    customPanels: PublicCustomPanelsState;
-
-    /**
-     * State for the workspace panel.
-     */
-    workspace: PublicWorkspaceCustomPanelState;
-
-    /**
-     * State for the history panel. The same value as `customPanels.history`.
-     */
-    history?: PublicHistoryPanelState;
-  }
->;
-
-/**
- * Current connection state of the human agent experience.
- *
- * @category Instance
- */
-export type PublicChatHumanAgentState = Readonly<
-  PersistedHumanAgentState & {
-    /** Indicates if Carbon AI Chat is attempting to connect to an agent. */
-    isConnecting: boolean;
-  }
+      /**
+       * State for the history panel. The same value as `customPanels.history`.
+       */
+      history?: HistoryPanelState;
+    }
 >;

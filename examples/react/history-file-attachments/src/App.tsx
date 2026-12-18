@@ -33,7 +33,7 @@
  * then the `config` constant below.
  */
 
-import { ChatCustomElement, PublicConfig } from '@carbon/ai-chat';
+import { ChatCustomElement, ChatUIConfig } from '@carbon/ai-chat';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -41,7 +41,7 @@ import { customLoadHistory } from './customLoadHistory';
 import { customSendMessage } from './customSendMessage';
 import '@carbon/styles/css/styles.css';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     // Called once on boot. Whatever this returns becomes the transcript, so the
     // attachment chip is rendered straight from the restored message.

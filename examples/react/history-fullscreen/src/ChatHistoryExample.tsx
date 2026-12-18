@@ -48,10 +48,10 @@ import {
 } from './chat-history-data';
 import { PinFilled, Search } from '@carbon/icons-react';
 import './ChatHistoryExample.css';
-import { ChatInstance, PanelType } from '@carbon/ai-chat';
+import { ChatUIInstance, PanelType } from '@carbon/ai-chat';
 
 interface ChatHistoryExampleProps {
-  instance: ChatInstance;
+  instance: ChatUIInstance;
   parentStateText?: string;
   isMobile: boolean;
   loadChat: (event: CustomEvent) => Promise<void>;

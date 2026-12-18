@@ -25,7 +25,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   CustomSendMessageOptions,
   MessageRequest,
   MessageResponseTypes,
@@ -101,7 +101,7 @@ print(generate_lorem_ipsum(2))  # Generates 2 paragraphs of Lorem Ipsum text
 const WORD_DELAY = 40;
 
 async function doFakeTextStreaming(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   signal?: AbortSignal
 ) {
   const responseID = uuid();
@@ -215,7 +215,7 @@ async function doFakeTextStreaming(
 async function customSendMessage(
   request: MessageRequest,
   requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   if (request.input.text === '') {
     instance.messaging.addMessage({
@@ -243,7 +243,7 @@ async function customSendMessage(
         });
         break;
       case 'stream text':
-        doFakeTextStreaming(instance as ChatInstance, requestOptions.signal);
+        doFakeTextStreaming(instance as ChatUIInstance, requestOptions.signal);
         break;
       default:
         instance.messaging.addMessage({
