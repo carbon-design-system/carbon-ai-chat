@@ -28,6 +28,7 @@ import React, {
 } from 'react';
 import { act, fireEvent, render, waitFor } from '@testing-library/react';
 
+import { Chat } from '../Chat.js';
 import { ChatContainer } from '../ChatContainer.js';
 import { ChatInstance } from '../../types/instance/ChatInstance.js';
 import { RenderUserDefinedResponse } from '../../types/component/ChatContainer.js';
@@ -83,6 +84,23 @@ const wrappers: Array<[string, Wrapper]> = [
         {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
         <div onClick={onParentClick} data-label={label}>
           <ChatContainer
+            {...config}
+            onBeforeRender={onBeforeRender}
+            renderUserDefinedResponse={renderProbe}
+          />
+        </div>
+      </ThemeContext.Provider>
+    ),
+  ],
+  [
+    'Chat',
+    ({ theme, onParentClick, onBeforeRender, label }) => (
+      <ThemeContext.Provider value={theme}>
+        {/* Observes React event bubbling only; nothing here is interactive. */}
+        {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
+        <div onClick={onParentClick} data-label={label}>
+          <Chat
+            className="chat"
             {...config}
             onBeforeRender={onBeforeRender}
             renderUserDefinedResponse={renderProbe}

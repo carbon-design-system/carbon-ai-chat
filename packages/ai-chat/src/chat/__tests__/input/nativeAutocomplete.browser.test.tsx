@@ -131,10 +131,13 @@ async function mountReactChat(): Promise<Chat> {
     reactView = render(<ReactHost onReady={(chat) => ready(chat)} />);
   });
   const instance = await rendered;
-  const container = reactView.container.querySelector<HTMLElement>(
+  // `Chat` renders the container in the shadow root of its `cds-aichat`,
+  // whose light DOM holds the host's content.
+  const placement = reactView.container.firstElementChild as HTMLElement;
+  const container = placement.shadowRoot.querySelector<HTMLElement>(
     'cds-aichat-container'
   );
-  return { instance, container, placement: container };
+  return { instance, container, placement };
 }
 
 async function mountWebComponentChat(): Promise<Chat> {

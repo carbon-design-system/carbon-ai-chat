@@ -8,11 +8,12 @@
  */
 
 /**
- * The before/after render contract, driven through one React wrapper and one
+ * The before/after render contract, driven through the React wrappers and one
  * web component. The gate itself lives in `cds-aichat-container`, which every
- * surface mounts through; `ChatCustomElement` and `cds-aichat-custom-element`
- * only pass these callbacks down, which `wrapperMountParity.test` and
- * `chatCustomElement.test` already cover.
+ * surface mounts through; `Chat` runs it through `cds-aichat`, as React 17,
+ * 18, and 19 hosts will. `cds-aichat` itself only passes these callbacks
+ * down, which `wrapperMountParity.test` and `chatCustomElement.test` already
+ * cover.
  *
  * `onBeforeRender` may return a promise, and every host holds the shell and
  * `onAfterRender` until it settles. A throw or rejection leaves the shell gated
@@ -31,6 +32,7 @@ import { act, render, waitFor } from '@testing-library/react';
 import { deepQuerySelector } from '@carbon/ai-chat-components/es/globals/utils/dom-utils.js';
 
 import '../../web-components/cds-aichat-container/index.js';
+import { Chat } from '../Chat.js';
 import { ChatContainer } from '../ChatContainer.js';
 import { resolvablePromise } from '../../sdk/utils/resolvablePromise.js';
 import { PublicConfig } from '../../types/config/PublicConfig.js';
@@ -80,6 +82,17 @@ const surfaces: Surface[] = [
       return async () => {
         view.rerender(
           <ChatContainer {...config} {...callbacks} data-probe="updated" />
+        );
+      };
+    },
+  },
+  {
+    name: 'React Chat',
+    mount: ({ config, ...callbacks }) => {
+      const view = render(<Chat className="" {...config} {...callbacks} />);
+      return async () => {
+        view.rerender(
+          <Chat className="" {...config} {...callbacks} data-probe="updated" />
         );
       };
     },

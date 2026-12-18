@@ -7,214 +7,24 @@
  *  @license
  */
 
-import React, {
-  type HTMLAttributes,
-  useCallback,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from 'react';
-
-import { ChatInstance } from '../types/instance/ChatInstance.js';
-import {
-  BusEventViewChange,
-  BusEventViewPreChange,
-} from '../types/events/eventBusTypes.js';
-import { ChatContainer, ChatContainerProps } from './ChatContainer.js';
-import { FLATTENED_PUBLIC_CONFIG_FIELDS } from '../web-components/shared/flattenedPublicConfig.js';
-import { isBrowser } from '../sdk/utils/browserUtils.js';
+import { Chat } from './Chat.js';
+import type { ChatProps } from '../types/component/ChatContainer.js';
 
 /**
- * Properties for the ChatContainer React component. This interface extends
- * {@link ChatContainerProps} and {@link PublicConfig} with additional component-specific props, flattening all
- * config properties as top-level props for better TypeScript IntelliSense.
+ * The 1.x name of {@link Chat}. It renders the same `cds-aichat` element, with
+ * no wrapper `div`.
  *
+ * @deprecated Use {@link Chat}. 2.x keeps this name working.
  * @category React
  */
-interface ChatCustomElementProps extends ChatContainerProps {
-  /**
-   * A CSS class name that will be added to the custom element. This class must define the size of the
-   * your custom element (width and height or using logical inline-size/block-size).
-   *
-   * You can make use of onViewPreChange and/or onViewChange to mutate this className value so have open/close animations.
-   *
-   * By default, the chat will just set the chat shell to a 0x0 size and mark everything but the launcher (is you are using it)
-   * as display: none; if the chat is set to closed.
-   */
-  className: string;
-
-  /**
-   * An optional id that will be added to the custom element.
-   */
-  id?: string;
-
-  /**
-   * Called before a view change (chat opening/closing). The chat will hide the chat shell inside your custom element
-   * to prevent invisible keyboard stops when the view change is *complete*.
-   *
-   * Use this callback to update your className value *before* the view change happens if you want to add any open/close
-   * animations to your custom element before the chat shell inner contents are hidden. It is async and so you can
-   * tie it to native the AnimationEvent and only return when your animations have completed.
-   *
-   * A common pattern is to use this for when the chat is closing and to use onViewChange for when the chat opens.
-   *
-   * Note that this function can only be provided before Carbon AI Chat is loaded as it is registered before the
-   * chat renders. After Carbon AI Chat is loaded, the callback will not be updated.
-   */
-  onViewPreChange?: (
-    event: BusEventViewPreChange,
-    instance: ChatInstance
-  ) => Promise<void> | void;
-
-  /**
-   * Called when the chat view change is complete. If no callback is provided here, the default behavior will be to set
-   * the chat shell to 0x0 size and set all inner contents aside from the launcher, if you are using it, to display: none.
-   * The inner contents of the chat shell (aside from the launcher if you are using it) are always set to display: none
-   * regardless of what is configured with this callback to prevent invisible tab stops and screen reader issues.
-   *
-   * Use this callback to update your className value when the chat has finished being opened or closed.
-   *
-   * You can provide a different callback here if you want custom animation behavior when the chat is opened or closed.
-   * The animation behavior defined here will run in concert with the chat inside your custom container being hidden.
-   *
-   * If you want to run animations before the inner contents of the chat shell is shrunk and the inner contents are hidden,
-   * make use of onViewPreChange.
-   *
-   * A common pattern is to use this for when the chat is opening and to use onViewPreChange for when the chat closes.
-   *
-   * Note that this function can only be provided before Carbon AI Chat is loaded as it is registered before the
-   * chat renders. After Carbon AI Chat is loaded, the callback will not be updated.
-   */
-  onViewChange?: (event: BusEventViewChange, instance: ChatInstance) => void;
-}
-
-const customElementStylesheet =
-  isBrowser() && typeof CSSStyleSheet !== 'undefined'
-    ? new CSSStyleSheet()
-    : null;
-
-const hideStyles = `
-  .cds-aichat--hidden {
-    inline-size: 0 !important;
-    block-size: 0 !important;
-    min-inline-size: 0 !important;
-    min-block-size: 0 !important;
-    max-inline-size: 0 !important;
-    max-block-size: 0 !important;
-    overflow: hidden !important;
-  }
-`;
-
-// Inject styles using adopted stylesheets when available, fallback to style element
-if (
-  isBrowser() &&
-  !document.getElementById('cds-aichat-custom-element-styles')
-) {
-  if (customElementStylesheet && 'replaceSync' in customElementStylesheet) {
-    customElementStylesheet.replaceSync(hideStyles);
-    document.adoptedStyleSheets = [
-      ...document.adoptedStyleSheets,
-      customElementStylesheet,
-    ];
-  } else {
-    // Fallback for when adoptedStyleSheets are not supported
-    const style = document.createElement('style');
-    style.id = 'cds-aichat-custom-element-styles';
-    style.textContent = hideStyles;
-    document.head.appendChild(style);
-  }
-}
+const ChatCustomElement = Chat;
 
 /**
- * This is the React component for people injecting a Carbon AI Chat with a custom element.
+ * The 1.x name of {@link ChatProps}.
  *
- * It provides said element any class or id defined on itself for styling. It then calls ChatContainer with the custom
- * element passed in as a property to be used instead of generating an element with the default properties for a
- * floating chat.
- *
+ * @deprecated Use {@link ChatProps}. 2.x keeps this name working.
  * @category React
  */
-function ChatCustomElement(
-  props: ChatCustomElementProps &
-    Omit<HTMLAttributes<HTMLDivElement>, keyof ChatCustomElementProps>
-) {
-  const {
-    onBeforeRender,
-    onAfterRender,
-    onViewChange,
-    onViewPreChange,
-    renderUserDefinedResponse,
-    renderUserDefinedInputNode,
-    renderCustomMessageFooter,
-    renderCustomRequestFooter,
-    renderWriteableElements,
-    className,
-    id,
-    // Everything else is either a flattened PublicConfig field (forwarded to
-    // ChatContainer) or an arbitrary DOM attribute (forwarded to the wrapper
-    // element). They are split below using the shared field table, so no config
-    // field is ever hand-listed here.
-    ...rest
-  } = props;
+type ChatCustomElementProps = ChatProps;
 
-  // Pull the flattened config fields out of `rest` using the single shared
-  // table, leaving only the pass-through DOM attributes for the wrapper element.
-  // ChatContainer reconstructs the PublicConfig from these flattened props
-  // itself, so both surfaces share one field list and cannot drift.
-  const configProps: Record<string, unknown> = {};
-  const wrapperDomProps: Record<string, unknown> = { ...rest };
-  for (const field of FLATTENED_PUBLIC_CONFIG_FIELDS) {
-    if (field.name in rest) {
-      configProps[field.name] = (rest as Record<string, unknown>)[field.name];
-      delete wrapperDomProps[field.name];
-    }
-  }
-
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [elementReady, setElementReady] = useState(false);
-  const [hidden, setHidden] = useState(false);
-
-  useLayoutEffect(() => {
-    setElementReady(true);
-  }, []);
-
-  /**
-   * The default "view:change" handler. It shows or hides the chat with a class that sizes the element to 0x0. The
-   * class lives in state, not on `classList`, so a rerender with a new `className` keeps it.
-   */
-  const defaultViewChangeHandler = useCallback((event: BusEventViewChange) => {
-    setHidden(!event.newViewState.mainWindow);
-  }, []);
-
-  const wrapperClassName = hidden
-    ? [className, 'cds-aichat--hidden'].filter(Boolean).join(' ')
-    : className;
-
-  return (
-    <div
-      className={wrapperClassName}
-      id={id}
-      ref={containerRef}
-      {...(wrapperDomProps as HTMLAttributes<HTMLDivElement>)}>
-      {elementReady && containerRef.current && (
-        <ChatContainer
-          // Flattened PublicConfig fields, split from the shared field table.
-          {...(configProps as ChatContainerProps)}
-          // ChatContainer-specific props (not part of PublicConfig).
-          onBeforeRender={onBeforeRender}
-          onAfterRender={onAfterRender}
-          onViewPreChange={onViewPreChange}
-          onViewChange={onViewChange || defaultViewChangeHandler}
-          renderUserDefinedResponse={renderUserDefinedResponse}
-          renderUserDefinedInputNode={renderUserDefinedInputNode}
-          renderCustomMessageFooter={renderCustomMessageFooter}
-          renderCustomRequestFooter={renderCustomRequestFooter}
-          renderWriteableElements={renderWriteableElements}
-          element={containerRef.current}
-        />
-      )}
-    </div>
-  );
-}
-
-export { ChatCustomElement, ChatCustomElementProps };
+export { ChatCustomElement, type ChatCustomElementProps };

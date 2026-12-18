@@ -9,7 +9,10 @@
 
 import React from 'react';
 import { flushSync } from 'react-dom';
+import { hydrateRoot } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
 import { act, render, waitFor } from '@testing-library/react';
+import { Chat } from '../Chat.js';
 import { ChatContainer } from '../ChatContainer.js';
 import type { ChatInstance } from '../../types/instance/ChatInstance.js';
 import type HydrationBody from '../../chat/components/panels/native/HydrationBody.js';
@@ -36,7 +39,10 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-it.each([['ChatContainer', ChatContainer]] as const)(
+it.each([
+  ['ChatContainer', ChatContainer],
+  ['Chat', Chat],
+] as const)(
   'keeps the loading spinner and notice when %s moves within one task',
   async (_name, Wrapper) => {
     let instance: ChatInstance;
@@ -99,3 +105,35 @@ it.each([['ChatContainer', ChatContainer]] as const)(
     expect(after).toHaveBeenCalledTimes(1);
   }
 );
+
+it('hydrates the server markup of Chat without a mismatch', async () => {
+  const errors = vi.spyOn(console, 'error');
+  const after = vi.fn();
+  const chat = (
+    <Chat
+      {...createBaseConfig()}
+      className="my-chat"
+      id="support"
+      openChatByDefault
+      onAfterRender={after}
+    />
+  );
+  const container = document.createElement('div');
+  container.innerHTML = renderToString(chat);
+  document.body.appendChild(container);
+  const serverElement = container.firstElementChild;
+  expect(serverElement.outerHTML).toBe(
+    '<cds-aichat class="my-chat" id="support"></cds-aichat>'
+  );
+
+  const root = await act(async () => hydrateRoot(container, chat));
+  await waitFor(() => expect(after).toHaveBeenCalledTimes(1), {
+    timeout: 5000,
+  });
+  // React kept the server's element, and the chat started inside it.
+  expect(container.firstElementChild).toBe(serverElement);
+  expect(getChatShadowRoot()).not.toBeNull();
+  expect(errors).not.toHaveBeenCalled();
+  act(() => root.unmount());
+  container.remove();
+});

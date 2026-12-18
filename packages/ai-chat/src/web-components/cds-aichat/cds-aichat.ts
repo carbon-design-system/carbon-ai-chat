@@ -28,6 +28,7 @@ import type {
   WCRenderUserDefinedResponse,
   WCRenderUserDefinedInputNode,
 } from '../../types/component/ChatContainer.js';
+import type { ChatRenderer } from '../shared/react-renderer.js';
 
 /**
  * cds-aichat renders a cds-aichat-container in its shadow root and hands it this element to fill, so
@@ -196,6 +197,26 @@ class ChatElement extends FlattenedConfigElement {
    */
   @property({ attribute: false })
   renderUserDefinedInputNode?: WCRenderUserDefinedInputNode;
+
+  /**
+   * Renders the app inside the inner container. The React `Chat` supplies one;
+   * plain web-component hosts use the default the public entry installs.
+   *
+   * @internal
+   */
+  @property({ attribute: false })
+  renderer?: ChatRenderer;
+
+  /**
+   * True when the React `Chat` renders the custom prompt line. Passed to the
+   * inner container, which explains why it needs to know.
+   *
+   * @internal
+   */
+  hostRendersCustomPromptLine = false;
+
+  /** @internal */
+  hostRendersCustomRequestFooter = false;
 
   // markdown is declared on the FlattenedConfigElement base; the attributes
   // interface narrows its type.
@@ -421,6 +442,9 @@ class ChatElement extends FlattenedConfigElement {
         .renderCustomMessageFooter=${this.renderCustomMessageFooter}
         .renderCustomRequestFooter=${this.renderCustomRequestFooter}
         .renderUserDefinedInputNode=${this.renderUserDefinedInputNode}
+        .renderer=${this.renderer}
+        .hostRendersCustomPromptLine=${this.hostRendersCustomPromptLine}
+        .hostRendersCustomRequestFooter=${this.hostRendersCustomRequestFooter}
         exportparts="prompt-container"></cds-aichat-container>
     `;
   }

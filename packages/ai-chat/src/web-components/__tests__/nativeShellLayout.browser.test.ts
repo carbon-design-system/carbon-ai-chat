@@ -16,7 +16,7 @@ import '../cds-aichat-container/index.js';
 import '../cds-aichat-custom-element/index.js';
 import { ChatContainer } from '../../react/ChatContainer.js';
 
-import { ChatCustomElement } from '../../react/ChatCustomElement.js';
+import { Chat } from '../../react/Chat.js';
 
 import { MessagesComponentClass } from '../../chat/components-legacy/MessagesComponent.js';
 
@@ -38,7 +38,7 @@ import { viewActions } from '../../chat/state/index.js';
 
 const wrappers = [
   ['ChatContainer', ChatContainer],
-  ['ChatCustomElement', ChatCustomElement],
+  ['Chat', Chat],
 ] as const;
 
 const baseConfig = (): PublicConfig => ({
@@ -51,6 +51,8 @@ const baseConfig = (): PublicConfig => ({
 interface LayoutFixture {
   instance: ChatInstance;
   container: HTMLElement;
+  /** The element whose light DOM holds the chat's host content. */
+  host: HTMLElement;
   root: ShadowRoot;
   shell: HTMLElement;
 }
@@ -64,7 +66,12 @@ function readLayout(instance: ChatInstance): LayoutFixture {
   const shell = root?.querySelector<HTMLElement>('cds-aichat-shell');
   expect(shell).not.toBeNull();
   expect(shell.isConnected).toBe(true);
-  return { instance, container, root, shell };
+  // `Chat` renders the container in the shadow root of `cds-aichat`, which
+  // holds the host content and forwards it in.
+  const outer = container.getRootNode();
+  const host =
+    outer instanceof ShadowRoot ? (outer.host as HTMLElement) : container;
+  return { instance, container, host, root, shell };
 }
 
 async function boot(
@@ -123,8 +130,12 @@ function expectWritable(
   const borrowed = f.instance.writeableElements[key];
   const slot = f.root.querySelector<HTMLSlotElement>(`slot[name="${key}"]`);
   expect(slot).not.toBeNull();
-  expect(borrowed.parentElement).toBe(f.container);
-  expect(borrowed.assignedSlot).toBe(slot);
+  expect(borrowed.parentElement).toBe(f.host);
+  let assigned = borrowed.assignedSlot;
+  while (assigned && assigned.getRootNode() !== f.root) {
+    assigned = assigned.assignedSlot;
+  }
+  expect(assigned).toBe(slot);
   expect(slot.getRootNode()).toBe(f.root);
   const wrapper = slot.closest<HTMLElement>('[slot]');
   expect(wrapper.slot).toBe(region);

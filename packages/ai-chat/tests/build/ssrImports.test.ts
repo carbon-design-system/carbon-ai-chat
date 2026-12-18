@@ -75,18 +75,22 @@ describe('server-side imports of the built package', () => {
       const before = names.filter((name) => name in globalThis);
       const { default: React } = await import('react');
       const { renderToString } = await import('react-dom/server');
-      const { ChatContainer, ChatCustomElement } = await import('@carbon/ai-chat');
+      const { Chat, ChatContainer, ChatCustomElement } = await import('@carbon/ai-chat');
       const container = renderToString(React.createElement(ChatContainer, {}));
       const customElement = renderToString(React.createElement(ChatCustomElement, {}));
+      const chat = renderToString(
+        React.createElement(Chat, { className: 'my-chat', id: 'support' })
+      );
       const after = names.filter((name) => name in globalThis);
-      console.log(JSON.stringify({ before, after, container, customElement }));
+      console.log(JSON.stringify({ before, after, container, customElement, chat }));
     `
     );
     expect(result).toEqual({
       before: [],
       after: ['customElements'],
       container: '',
-      customElement: '<div></div>',
+      customElement: '<cds-aichat></cds-aichat>',
+      chat: '<cds-aichat class="my-chat" id="support"></cds-aichat>',
     });
   }, 70000);
 

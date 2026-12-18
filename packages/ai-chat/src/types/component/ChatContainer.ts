@@ -628,17 +628,37 @@ interface WCMarkdown extends PublicConfigMarkdown {
 }
 
 /**
- * Properties for the ChatContainer React component. This interface extends
- * {@link PublicConfig} with additional component-specific props, flattening all
- * config properties as top-level props for better TypeScript IntelliSense.
+ * Properties for the {@link Chat} React component. This interface extends
+ * {@link PublicConfig} with component-specific props, flattening all config
+ * properties as top-level props for TypeScript IntelliSense.
  *
- * Any additional DOM attributes passed to the component (for example
- * `className`, `id`, `style`, or `aria-*`) are forwarded to the underlying
- * host element.
+ * `className` and `id` land on the `cds-aichat` element `Chat` renders. Any
+ * other DOM attributes passed to the component (for example `style` or
+ * `aria-*`) go on that element too.
  *
  * @category React
  */
-interface ChatContainerProps extends Omit<PublicConfig, 'markdown'> {
+interface ChatProps extends Omit<PublicConfig, 'markdown'> {
+  /**
+   * A CSS class name for the `cds-aichat` element. Its rules must size the
+   * element, with `width` and `height` or the logical `inline-size` and
+   * `block-size`.
+   *
+   * Change it from `onViewPreChange` or `onViewChange` to animate the chat
+   * opening and closing.
+   *
+   * Without an `onViewChange` prop, the element also gets the
+   * `cds-aichat--hidden` class while the chat is closed, which sizes it to
+   * 0x0. The chat hides everything inside it except the built-in launcher,
+   * if you use it, which stays visible in its fixed position.
+   */
+  className: string;
+
+  /**
+   * An optional id for the `cds-aichat` element.
+   */
+  id?: string;
+
   /**
    * Markdown rendering customization. Extends the framework-neutral
    * {@link PublicConfigMarkdown} with React-layer custom renderers.
@@ -652,7 +672,7 @@ interface ChatContainerProps extends Omit<PublicConfig, 'markdown'> {
    * still reach your render props.
    *
    * If it returns a promise, the chat waits for that promise before it renders. If it throws or rejects, the chat
-   * logs the error, stays unrendered, and skips {@link ChatContainerProps.onAfterRender | onAfterRender}. Changing
+   * logs the error, stays unrendered, and skips {@link ChatProps.onAfterRender | onAfterRender}. Changing
    * props does not retry it; mount the chat again to retry.
    *
    * Don't return a promise that waits for `onAfterRender`. That callback runs only after this promise settles, so
@@ -663,7 +683,8 @@ interface ChatContainerProps extends Omit<PublicConfig, 'markdown'> {
    * function App() {
    *   const [instance, setInstance] = useState<ChatInstance | null>(null);
    *   return (
-   *     <ChatContainer
+   *     <Chat
+   *       className="my-chat"
    *       onBeforeRender={(chat) => setInstance(chat)}
    *       messaging={messaging}
    *     />
@@ -676,22 +697,20 @@ interface ChatContainerProps extends Omit<PublicConfig, 'markdown'> {
   /**
    * Called once per mount, after the chat first renders and applies its initial view.
    *
-   * Like {@link ChatContainerProps.onBeforeRender}, it receives the {@link ChatInstance}. Use it when you need the
+   * Like {@link ChatProps.onBeforeRender}, it receives the {@link ChatInstance}. Use it when you need the
    * instance only after the first render. It does not wait for history to load, and the chat does not wait for a
    * promise it returns.
    */
   onAfterRender?: (instance: ChatInstance) => Promise<void> | void;
 
   /**
-   * Called before a view change (the chat opening or closing). Async — return a
-   * Promise to defer the view change until it resolves.
+   * Called before a view change (the chat opening or closing). The chat waits for a promise it returns before the
+   * change goes ahead, so you can update your `className` and let a closing animation finish first.
    *
-   * This is an opt-in observation hook. Unlike {@link ChatCustomElementProps},
-   * the container has no wrapping element to size, so no default visibility
-   * behavior runs when this prop is omitted.
+   * A common pattern is to use this when the chat closes and `onViewChange` when it opens.
    *
-   * The chat reads this prop once, at mount, so a later change to it is
-   * ignored. It also runs at mount, for the chat's move to its first view.
+   * The chat reads this prop once, at mount, so a later change to it is ignored. It also runs at mount, for the
+   * chat's move to its first view.
    */
   onViewPreChange?: (
     event: BusEventViewPreChange,
@@ -699,14 +718,14 @@ interface ChatContainerProps extends Omit<PublicConfig, 'markdown'> {
   ) => Promise<void> | void;
 
   /**
-   * Called when a view change (the chat opening or closing) is complete.
+   * Called when a view change (the chat opening or closing) is complete. Use it to update your `className`.
    *
-   * This is an opt-in observation hook. Unlike {@link ChatCustomElementProps},
-   * the container has no wrapping element to size, so no default visibility
-   * behavior runs when this prop is omitted.
+   * Without this prop, the element gets the `cds-aichat--hidden` class while the chat is closed, which sizes it to
+   * 0x0. Pass it to size and hide the element yourself. Either way, the chat hides its own contents while closed,
+   * except the built-in launcher if you use it, so they leave no invisible keyboard stops.
    *
-   * The chat reads this prop once, at mount, so a later change to it is
-   * ignored. It also runs at mount, for the chat's move to its first view.
+   * The chat reads this prop once, at mount, so a later change to it is ignored. It also runs at mount, for the
+   * chat's move to its first view.
    */
   onViewChange?: (event: BusEventViewChange, instance: ChatInstance) => void;
 
@@ -745,6 +764,54 @@ interface ChatContainerProps extends Omit<PublicConfig, 'markdown'> {
    * Renders a writeable element in page DOM. Every host uses this placement.
    */
   renderWriteableElements?: RenderWriteableElementResponse;
+}
+
+/**
+ * Properties for the ChatContainer React component. This interface extends
+ * {@link PublicConfig} with additional component-specific props, flattening all
+ * config properties as top-level props for better TypeScript IntelliSense.
+ *
+ * Any additional DOM attributes passed to the component (for example
+ * `className`, `id`, `style`, or `aria-*`) are forwarded to the underlying
+ * host element.
+ *
+ * @deprecated Use {@link ChatProps} with {@link Chat}, and apply the float
+ * layout classes yourself, as
+ * [Floating layout](../../../docs/Layout.md#floating-layout) shows. 2.x keeps
+ * `ChatContainer` working.
+ * @category React
+ */
+interface ChatContainerProps extends Omit<
+  ChatProps,
+  'className' | 'id' | 'onViewPreChange' | 'onViewChange'
+> {
+  /**
+   * Called before a view change (the chat opening or closing). Async — return a
+   * Promise to defer the view change until it resolves.
+   *
+   * This is an opt-in observation hook. Unlike {@link ChatProps},
+   * the container has no wrapping element to size, so no default visibility
+   * behavior runs when this prop is omitted.
+   *
+   * The chat reads this prop once, at mount, so a later change to it is
+   * ignored. It also runs at mount, for the chat's move to its first view.
+   */
+  onViewPreChange?: (
+    event: BusEventViewPreChange,
+    instance: ChatInstance
+  ) => Promise<void> | void;
+
+  /**
+   * Called when a view change (the chat opening or closing) is complete.
+   *
+   * This is an opt-in observation hook. Unlike {@link ChatProps},
+   * the container has no wrapping element to size, so no default visibility
+   * behavior runs when this prop is omitted.
+   *
+   * The chat reads this prop once, at mount, so a later change to it is
+   * ignored. It also runs at mount, for the chat's move to its first view.
+   */
+  onViewChange?: (event: BusEventViewChange, instance: ChatInstance) => void;
 
   /**
    * @internal
@@ -754,6 +821,7 @@ interface ChatContainerProps extends Omit<PublicConfig, 'markdown'> {
 }
 
 export {
+  ChatProps,
   ChatContainerProps,
   ChatContainerPropsMarkdown,
   CustomMarkdownRenderers,

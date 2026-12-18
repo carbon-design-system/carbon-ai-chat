@@ -8,15 +8,22 @@
  */
 
 /**
- * `ChatCustomElement`'s own props: the element it renders the chat into
- * takes the host's `className` and `id`, and, with no `onViewChange`, hides
- * while the chat is closed. The props it shares with `ChatContainer` run
+ * `Chat`'s own props: it renders `cds-aichat` with no wrapper, the element
+ * takes the host's `className` and `id`, and, with no `onViewChange`, it
+ * hides while the chat is closed. `ChatCustomElement` is a deprecated alias
+ * and renders the same DOM. The props `Chat` shares with `ChatContainer` run
  * through both React hosts in `reactContainer.contract.test.tsx`.
  */
 
-import { act, waitFor } from '@testing-library/react';
+import React from 'react';
+import { act, render, waitFor } from '@testing-library/react';
 
-import { PageObjectId, ViewType } from '../../../aiChatEntry.js';
+import {
+  Chat,
+  ChatCustomElement,
+  PageObjectId,
+  ViewType,
+} from '../../../aiChatEntry.js';
 import {
   changeView,
   contractCustomElementChat,
@@ -36,16 +43,18 @@ const OPEN = {
   messaging: { skipWelcome: true },
 };
 
-// @covers react.ChatCustomElement.className react.ChatCustomElement.id
-describe('ChatCustomElement className and id', () => {
+// @covers react.Chat.className react.Chat.id
+describe('Chat className and id', () => {
   contractSetup();
 
-  it('renders the chat inside an element with the host’s class and id', async () => {
+  it('renders cds-aichat with the host’s class and id', async () => {
     const { wrapper } = await contractCustomElementChat({
       ...OPEN,
       className: 'host-chat-class',
       id: 'host-chat',
     });
+    // No wrapper: the first node React renders is the element itself.
+    expect(wrapper.localName).toBe('cds-aichat');
     expect(wrapper.id).toBe('host-chat');
     expect(wrapper.classList.contains('host-chat-class')).toBe(true);
     expect(isShownWithin(getByTestId(PageObjectId.MAIN_PANEL), wrapper)).toBe(
@@ -103,14 +112,14 @@ describe('ChatCustomElement className and id', () => {
   });
 });
 
-/** The class `ChatCustomElement`'s JSDoc names for its closed element. */
+/** The class `Chat`'s JSDoc names for its closed element. */
 const HIDDEN = 'cds-aichat--hidden';
 
 /** A chat that starts closed and sends no welcome request. */
 const CLOSED = { messaging: { skipWelcome: true } };
 
-// @covers react.ChatCustomElement.className
-describe('ChatCustomElement hiding its element', () => {
+// @covers react.Chat.className
+describe('Chat hiding its element', () => {
   contractSetup();
 
   it('marks its element cds-aichat--hidden while the chat is closed, and not while it is open', async () => {
@@ -154,5 +163,49 @@ describe('ChatCustomElement hiding its element', () => {
     await waitFor(() =>
       expect(Array.from(chat.wrapper.classList)).toEqual(['class-two'])
     );
+  });
+});
+
+/** An element's tag, attributes, and the tags of its shadow root's children. */
+function shape(element: Element) {
+  return {
+    tag: element.localName,
+    attributes: Array.from(element.attributes, ({ name, value }) => [
+      name,
+      value,
+    ]),
+    shadow: Array.from(
+      element.shadowRoot?.children ?? [],
+      (child) => child.localName
+    ),
+  };
+}
+
+// @covers react.ChatCustomElement
+describe('ChatCustomElement', () => {
+  contractSetup();
+
+  it('renders the same DOM as Chat', async () => {
+    const shapes = [];
+    for (const Host of [Chat, ChatCustomElement]) {
+      const ready = vi.fn();
+      let view: ReturnType<typeof render>;
+      await act(async () => {
+        view = render(
+          <Host
+            {...OPEN}
+            className="same-chat"
+            id="same-chat"
+            onAfterRender={ready}
+          />
+        );
+      });
+      await waitFor(() => expect(ready).toHaveBeenCalled());
+      shapes.push(shape(view.container.firstElementChild));
+      view.unmount();
+    }
+    expect(ChatCustomElement).toBe(Chat);
+    expect(shapes[1]).toEqual(shapes[0]);
+    expect(shapes[0].tag).toBe('cds-aichat');
   });
 });

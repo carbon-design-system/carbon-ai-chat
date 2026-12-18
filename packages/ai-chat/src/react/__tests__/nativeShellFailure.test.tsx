@@ -21,6 +21,7 @@ import type { ChatContainerProps } from '../../types/component/ChatContainer.js'
 import type { ChatInstance } from '../../types/instance/ChatInstance.js';
 import {
   createBaseConfig,
+  getChatHost,
   setupAfterEach,
   setupBeforeEach,
 } from '../../chat/__tests__/helpers/chat.js';
@@ -50,7 +51,7 @@ async function boot(
   await waitFor(() => expect(after).toHaveBeenCalledTimes(1), {
     timeout: 5000,
   });
-  const root = document.querySelector('cds-aichat-container').shadowRoot;
+  const root = getChatHost().shadowRoot;
   const view = root.querySelector<ChatShell>('cds-aichat-chat-shell');
   return { instance, root, view, onError };
 }
