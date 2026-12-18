@@ -25,7 +25,7 @@
 import {
   ChatContainer,
   ChatCustomElement,
-  PublicConfig,
+  ChatUIConfig,
 } from '@carbon/ai-chat';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
@@ -33,7 +33,7 @@ import { createRoot } from 'react-dom/client';
 import { customSendMessage } from './customSendMessage';
 import '@carbon/styles/css/styles.css';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   // route outbound messages through a local mock so the example runs without a backend; the React 18 mount path is the focus, not the messaging surface.
   messaging: {
     customSendMessage,

@@ -23,7 +23,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   CustomSendMessageOptions,
   MessageRequest,
   MessageResponseTypes,
@@ -38,7 +38,7 @@ Type \`user_defined\` to receive a custom response that is rendered by your own 
 async function customSendMessage(
   request: MessageRequest,
   _requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   // The chat fires an empty-text request on first open so the example can seed a welcome message before any user input.
   if (request.input.text === '') {

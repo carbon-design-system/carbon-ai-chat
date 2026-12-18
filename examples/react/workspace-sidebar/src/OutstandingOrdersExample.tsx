@@ -26,7 +26,7 @@
  */
 
 import React, { useState } from 'react';
-import { ChatInstance, PanelType } from '@carbon/ai-chat';
+import { ChatUIInstance, PanelType } from '@carbon/ai-chat';
 import WorkspaceShell, {
   WorkspaceShellHeader,
   WorkspaceShellBody,
@@ -46,7 +46,7 @@ import './OutstandingOrdersExample.css';
 
 interface OutstandingOrdersExampleProps {
   location: string;
-  instance: ChatInstance;
+  instance: ChatUIInstance;
   workspaceId?: string;
   additionalData?: any;
 }

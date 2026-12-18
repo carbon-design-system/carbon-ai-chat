@@ -26,7 +26,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   CustomSendMessageOptions,
   MessageRequest,
   MessageResponseTypes,
@@ -104,7 +104,7 @@ const WORD_DELAY = 40;
 // Replace with a real production implementation that streams from your model
 // or service.
 async function doFakeTextStreaming(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   signal?: AbortSignal
 ) {
   const responseID = uuid();
@@ -220,7 +220,7 @@ async function doFakeTextStreaming(
 async function customSendMessage(
   request: MessageRequest,
   requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   if (request.input.text === '') {
     instance.messaging.addMessage({
@@ -248,7 +248,7 @@ async function customSendMessage(
         });
         break;
       case 'stream text':
-        doFakeTextStreaming(instance as ChatInstance, requestOptions.signal);
+        doFakeTextStreaming(instance as ChatUIInstance, requestOptions.signal);
         break;
       default:
         instance.messaging.addMessage({

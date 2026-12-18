@@ -23,7 +23,11 @@
  * Start reading at: `App()` then `injectHistory()`.
  */
 
-import { ChatCustomElement, ChatInstance, PublicConfig } from '@carbon/ai-chat';
+import {
+  ChatCustomElement,
+  ChatUIInstance,
+  ChatUIConfig,
+} from '@carbon/ai-chat';
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -32,7 +36,7 @@ import { customSendMessage } from './customSendMessage';
 import { Button } from '@carbon/react';
 import '@carbon/styles/css/styles.css';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     customSendMessage,
     customLoadHistory,
@@ -46,8 +50,8 @@ const config: PublicConfig = {
 };
 
 function App() {
-  const [chatInstance, setChatInstance] = useState<ChatInstance>();
-  function onBeforeRender(instance: ChatInstance) {
+  const [chatInstance, setChatInstance] = useState<ChatUIInstance>();
+  function onBeforeRender(instance: ChatUIInstance) {
     setChatInstance(instance);
   }
 

@@ -10,7 +10,7 @@
 import '@carbon/web-components/es/components/dropdown/index.js';
 import '@carbon/web-components/es/components/checkbox/index.js';
 
-import { InputConfig, PublicConfig, ToolbarAction } from '@carbon/ai-chat';
+import { PromptLineConfig, ChatUIConfig, ToolbarAction } from '@carbon/ai-chat';
 import Document16 from '@carbon/icons/es/document/16.js';
 import Language16 from '@carbon/icons/es/language/16.js';
 import Idea16 from '@carbon/icons/es/idea/16.js';
@@ -108,13 +108,15 @@ export class DemoInputConfigSwitcher extends LitElement {
   `;
 
   @property({ type: Object })
-  accessor config!: PublicConfig;
+  accessor config!: ChatUIConfig;
 
   private _updateInput(
-    mutate: (input: InputConfig | undefined) => InputConfig | undefined
+    mutate: (
+      input: PromptLineConfig | undefined
+    ) => PromptLineConfig | undefined
   ) {
-    const currentInput = this.config.input
-      ? { ...this.config.input }
+    const currentInput = this.config.promptLine
+      ? { ...this.config.promptLine }
       : undefined;
     const nextInput = mutate(currentInput);
 
@@ -122,7 +124,7 @@ export class DemoInputConfigSwitcher extends LitElement {
       new CustomEvent('config-changed', {
         detail: {
           ...this.config,
-          input: nextInput,
+          promptLine: nextInput,
         },
         bubbles: true,
         composed: true,
@@ -131,15 +133,15 @@ export class DemoInputConfigSwitcher extends LitElement {
   }
 
   private _normalizeInput(
-    input: InputConfig | undefined
-  ): InputConfig | undefined {
+    input: PromptLineConfig | undefined
+  ): PromptLineConfig | undefined {
     if (!input) {
       return undefined;
     }
 
-    const cleaned: InputConfig = { ...input };
+    const cleaned: PromptLineConfig = { ...input };
 
-    (Object.keys(cleaned) as (keyof InputConfig)[]).forEach((key) => {
+    (Object.keys(cleaned) as (keyof PromptLineConfig)[]).forEach((key) => {
       if (cleaned[key] === undefined) {
         delete cleaned[key];
       }
@@ -189,7 +191,7 @@ export class DemoInputConfigSwitcher extends LitElement {
   }
 
   private _mentionDropdownValue(): string {
-    return this.config?.input?.mention ? DROPDOWN_TRUE : DROPDOWN_FALSE;
+    return this.config?.promptLine?.mention ? DROPDOWN_TRUE : DROPDOWN_FALSE;
   }
 
   private _handleMentionDropdown(event: Event) {
@@ -197,7 +199,7 @@ export class DemoInputConfigSwitcher extends LitElement {
     const value = customEvent.detail.item.value as string;
 
     this._updateInput((input) => {
-      const next: InputConfig = { ...(input ?? {}) };
+      const next: PromptLineConfig = { ...(input ?? {}) };
 
       if (value === DROPDOWN_TRUE) {
         next.mention = {
@@ -215,7 +217,7 @@ export class DemoInputConfigSwitcher extends LitElement {
   }
 
   private _commandDropdownValue(): string {
-    return this.config?.input?.command ? DROPDOWN_TRUE : DROPDOWN_FALSE;
+    return this.config?.promptLine?.command ? DROPDOWN_TRUE : DROPDOWN_FALSE;
   }
 
   private _handleCommandDropdown(event: Event) {
@@ -223,7 +225,7 @@ export class DemoInputConfigSwitcher extends LitElement {
     const value = customEvent.detail.item.value as string;
 
     this._updateInput((input) => {
-      const next: InputConfig = { ...(input ?? {}) };
+      const next: PromptLineConfig = { ...(input ?? {}) };
 
       if (value === DROPDOWN_TRUE) {
         next.command = {
@@ -243,7 +245,7 @@ export class DemoInputConfigSwitcher extends LitElement {
 
   private _handleBooleanDropdown(
     event: Event,
-    key: 'isVisible' | 'isDisabled' | 'expanded'
+    key: 'isOn' | 'isDisabled' | 'expanded'
   ) {
     const customEvent = event as CustomEvent;
     const value = customEvent.detail.item.value as string;
@@ -298,11 +300,13 @@ export class DemoInputConfigSwitcher extends LitElement {
   }
 
   private _autocompleteDropdownValue(): string {
-    return this.config?.input?.autocomplete ? DROPDOWN_TRUE : DROPDOWN_FALSE;
+    return this.config?.promptLine?.autocomplete
+      ? DROPDOWN_TRUE
+      : DROPDOWN_FALSE;
   }
 
   private _menuOptionsDropdownValue(): string {
-    const actions = this.config?.input?.actions;
+    const actions = this.config?.promptLine?.actions;
     if (actions === undefined) {
       return DROPDOWN_DEFAULT;
     }
@@ -314,7 +318,7 @@ export class DemoInputConfigSwitcher extends LitElement {
     const value = customEvent.detail.item.value as string;
 
     this._updateInput((input) => {
-      const next: InputConfig = { ...(input ?? {}) };
+      const next: PromptLineConfig = { ...(input ?? {}) };
 
       if (value === DROPDOWN_TRUE) {
         next.actions = DEMO_MENU_OPTIONS;
@@ -333,7 +337,7 @@ export class DemoInputConfigSwitcher extends LitElement {
     const value = customEvent.detail.item.value as string;
 
     this._updateInput((input) => {
-      const next: InputConfig = { ...(input ?? {}) };
+      const next: PromptLineConfig = { ...(input ?? {}) };
 
       if (value === DROPDOWN_TRUE) {
         next.autocomplete = { items: autocompleteItems };
@@ -350,7 +354,7 @@ export class DemoInputConfigSwitcher extends LitElement {
     const checked = customEvent.detail.checked as boolean;
 
     this._updateInput((input) => {
-      const next: InputConfig = { ...(input ?? {}) };
+      const next: PromptLineConfig = { ...(input ?? {}) };
 
       if (checked) {
         next.error = {
@@ -371,7 +375,7 @@ export class DemoInputConfigSwitcher extends LitElement {
   }
 
   render() {
-    const input = this.config?.input;
+    const input = this.config?.promptLine;
 
     return html`
       <div class="input-section">
@@ -393,10 +397,10 @@ export class DemoInputConfigSwitcher extends LitElement {
 
       <div class="input-section">
         <cds-dropdown
-          value="${this._booleanDropdownValue(input?.isVisible)}"
+          value="${this._booleanDropdownValue(input?.isOn)}"
           title-text="Input field visibility"
           @cds-dropdown-selected=${(event: Event) =>
-            this._handleBooleanDropdown(event, 'isVisible')}>
+            this._handleBooleanDropdown(event, 'isOn')}>
           <cds-dropdown-item value="${DROPDOWN_DEFAULT}">
             Default
           </cds-dropdown-item>
@@ -521,7 +525,7 @@ export class DemoInputConfigSwitcher extends LitElement {
 
       <div class="input-section">
         <cds-checkbox
-          ?checked="${this.config?.input?.error !== undefined}"
+          ?checked="${this.config?.promptLine?.error !== undefined}"
           label-text="Show prompt line error"
           @cds-checkbox-changed=${this._handleErrorCheckbox}></cds-checkbox>
       </div>

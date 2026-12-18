@@ -20,6 +20,8 @@ import { createFlattenedConfigPlugin } from '../cem-flattened-config.js';
 
 const tablePath = 'fixture/table.ts';
 const publicConfigPath = 'fixture/config.ts';
+const configBasePath = 'fixture/configBase.ts';
+const fixtureBases = [{ name: 'ConfigBase', source: configBasePath }];
 const basePath = 'fixture/base.ts';
 const typeModule = 'dist/types/aiChatEntry.d.ts';
 const hosts = [
@@ -40,15 +42,20 @@ const fields = `
   { name: 'keyboardShortcuts', options: { type: Object } },
   { name: 'onError', options: { attribute: false } }
 `;
-const config = `export interface PublicConfig {
+const config = `export interface ChatUIConfig {
   /** Enables the AI theme. */
   aiEnabled?: boolean;
   assistantAvatarUrl?: string;
   keyboardShortcuts?: Shortcuts;
   onError?: (error: ErrorData) => void;
 }`;
+const configBase = `export interface ConfigBase<I = unknown> {
+  /** Inherited from the base. */
+  baseOnly?: string;
+  dropped?: (instance: I) => void;
+}`;
 const base = `
-  import type { PublicConfig } from './config';
+  import type { ChatUIConfig } from './config';
   function buildFlattenedProperties() {
     const properties = {
       config: { attribute: false, type: Object },
@@ -58,11 +65,11 @@ const base = `
   }
   export class FlattenedConfigElement {
     /** Base settings. */
-    config?: PublicConfig;
+    config?: ChatUIConfig;
     aiDisabled?: boolean;
     public inheritedMember?: string;
     private cache?: object;
-    protected resolvedConfig?: PublicConfig;
+    protected resolvedConfig?: ChatUIConfig;
   }
 `;
 
@@ -98,10 +105,16 @@ function hostSource(name, tagName) {
   `;
 }
 
-function manifest(overrides = {}, plugins = [], selectedHosts = hosts) {
+function manifest(
+  overrides = {},
+  plugins = [],
+  selectedHosts = hosts,
+  configBases = fixtureBases
+) {
   const sources = {
     [tablePath]: `export const FLATTENED_PUBLIC_CONFIG_FIELDS = [${fields}] as const satisfies readonly Entry[];`,
     [publicConfigPath]: config,
+    [configBasePath]: configBase,
     [basePath]: base,
     [hosts[0].source]: hostSource('First', 'fixture-first'),
     [hosts[1].source]: hostSource('Second', 'fixture-second'),
@@ -119,6 +132,7 @@ function manifest(overrides = {}, plugins = [], selectedHosts = hosts) {
       createFlattenedConfigPlugin({
         tablePath,
         publicConfigPath,
+        configBases,
         basePath,
         hosts: selectedHosts,
         typeModule,
@@ -310,11 +324,11 @@ test('derives property types and the exact special and synthetic attributes', ()
     assert.equal(members.get('aiEnabled').description, 'Enables the AI theme.');
     assert.equal(members.get('assistantAvatarUrl').type.text, 'string');
     assert.deepEqual(members.get('keyboardShortcuts').type, {
-      text: 'PublicConfig["keyboardShortcuts"]',
-      references: [{ name: 'PublicConfig', module: typeModule }],
+      text: 'ChatUIConfig["keyboardShortcuts"]',
+      references: [{ name: 'ChatUIConfig', module: typeModule }],
     });
-    assert.equal(members.get('onError').type.text, 'PublicConfig["onError"]');
-    assert.equal(members.get('config').type.text, 'PublicConfig');
+    assert.equal(members.get('onError').type.text, 'ChatUIConfig["onError"]');
+    assert.equal(members.get('config').type.text, 'ChatUIConfig');
     assert.equal(members.get('aiDisabled').type.text, 'boolean');
     assert.deepEqual(
       declaration.attributes
@@ -489,7 +503,7 @@ test('host interface overrides retain specialized types and table-owned attribut
   const overrides = Object.fromEntries(
     associatedHosts.map(({ attributesInterface }) => [
       attributesInterface.source,
-      `export interface ${attributesInterface.name} extends PublicConfig {
+      `export interface ${attributesInterface.name} extends ChatUIConfig {
       /** Host-specific shortcut support. */
       keyboardShortcuts?: HostShortcuts;
       onError?: HostErrorHandler;
@@ -581,7 +595,7 @@ for (const [label, expression] of [
   });
 }
 
-test('fails when a PublicConfig field is missing from the table', () => {
+test('fails when a ChatUIConfig field is missing from the table', () => {
   assert.throws(
     () =>
       manifest({
@@ -594,7 +608,7 @@ test('fails when a PublicConfig field is missing from the table', () => {
   );
 });
 
-test('fails when the table names a field absent from PublicConfig', () => {
+test('fails when the table names a field absent from ChatUIConfig', () => {
   assert.throws(
     () =>
       manifest({
@@ -617,9 +631,65 @@ test('fails when synthetic property declarations and options disagree', () => {
   );
 });
 
+test('reads fields ChatUIConfig inherits from a config base, minus omitted keys', () => {
+  const result = manifest({
+    [tablePath]: `export const FLATTENED_PUBLIC_CONFIG_FIELDS = [${fields},
+      { name: 'baseOnly', options: { type: String } }
+    ] as const satisfies readonly Entry[];`,
+    [publicConfigPath]: config.replace(
+      'export interface ChatUIConfig {',
+      "export interface ChatUIConfig extends Omit<ConfigBase<Instance>, 'dropped'> {"
+    ),
+  });
+  const declaration = result.modules[0].declarations[0];
+  const inherited = declaration.members.find(
+    (member) => member.name === 'baseOnly'
+  );
+  assert.equal(inherited.type.text, 'string');
+  assert.equal(inherited.description, 'Inherited from the base.');
+  assert.ok(
+    declaration.attributes.some((attribute) => attribute.name === 'baseonly')
+  );
+  assert.equal(
+    declaration.members.some((member) => member.name === 'dropped'),
+    false
+  );
+});
+
+test('fails when ChatUIConfig extends a type that is not a config base', () => {
+  assert.throws(
+    () =>
+      manifest({
+        [publicConfigPath]: config.replace(
+          'export interface ChatUIConfig {',
+          'export interface ChatUIConfig extends Other {'
+        ),
+      }),
+    /inheritance needs explicit analyzer support/
+  );
+});
+
+test('fails when ChatUIConfig omits a key its config base lacks', () => {
+  assert.throws(
+    () =>
+      manifest({
+        [publicConfigPath]: config.replace(
+          'export interface ChatUIConfig {',
+          "export interface ChatUIConfig extends Omit<ConfigBase, 'absent'> {"
+        ),
+      }),
+    /omits "absent"/
+  );
+});
+
 test('reads all current source fields without loading a DOM-dependent host', () => {
   const publicConfigSource = readFileSync(
     new URL('../../src/types/config/PublicConfig.ts', import.meta.url),
+    'utf8'
+  );
+  const sdkConfigPath = 'fixture/ChatSDKConfig.ts';
+  const sdkConfigSource = readFileSync(
+    new URL('../../src/types/config/ChatSDKConfig.ts', import.meta.url),
     'utf8'
   );
   const baseSource = readFileSync(
@@ -629,17 +699,23 @@ test('reads all current source fields without loading a DOM-dependent host', () 
     ),
     'utf8'
   );
-  const result = manifest({
-    [tablePath]: readFileSync(
-      new URL(
-        '../../src/web-components/shared/flattenedPublicConfig.ts',
-        import.meta.url
+  const result = manifest(
+    {
+      [tablePath]: readFileSync(
+        new URL(
+          '../../src/web-components/shared/flattenedPublicConfig.ts',
+          import.meta.url
+        ),
+        'utf8'
       ),
-      'utf8'
-    ),
-    [publicConfigPath]: publicConfigSource,
-    [basePath]: baseSource,
-  });
+      [publicConfigPath]: publicConfigSource,
+      [sdkConfigPath]: sdkConfigSource,
+      [basePath]: baseSource,
+    },
+    [],
+    hosts,
+    [{ name: 'ChatConfig', source: sdkConfigPath }]
+  );
   const declaration = result.modules[0].declarations[0];
   const names = new Set(declaration.members.map((member) => member.name));
   const configInterface = ts
@@ -651,12 +727,29 @@ test('reads all current source fields without loading a DOM-dependent host', () 
     )
     .statements.find(
       (node) =>
-        ts.isInterfaceDeclaration(node) && node.name.text === 'PublicConfig'
+        ts.isInterfaceDeclaration(node) && node.name.text === 'ChatUIConfig'
+    );
+  const sharedConfigInterface = ts
+    .createSourceFile(
+      sdkConfigPath,
+      sdkConfigSource,
+      ts.ScriptTarget.Latest,
+      true
+    )
+    .statements.find(
+      (node) =>
+        ts.isInterfaceDeclaration(node) && node.name.text === 'ChatConfig'
     );
   assert.ok(configInterface.members.length > 0);
-  for (const field of configInterface.members) {
+  assert.ok(sharedConfigInterface.members.length > 0);
+  for (const field of [
+    ...configInterface.members,
+    ...sharedConfigInterface.members,
+  ]) {
     assert.ok(names.has(field.name.text), field.name.text);
   }
+  // Only the SDK config has it; persistedState saves the connection instead.
+  assert.equal(names.has('humanAgentState'), false);
   for (const name of [
     'onError',
     'serviceDeskFactory',

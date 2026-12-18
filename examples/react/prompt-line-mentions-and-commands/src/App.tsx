@@ -10,8 +10,8 @@
 /**
  * Example: Carbon AI Chat — Mentions and commands
  *
- * Demonstrates: configuring `input.mention` for picking team members
- * anywhere in the message and `input.command` for slash commands
+ * Demonstrates: configuring `promptLine.mention` for picking team members
+ * anywhere in the message and `promptLine.command` for slash commands
  * constrained to the start of the line, then keeping the structured-data
  * sidecar in sync with the editor via the `onSelect` / `onRemove` pair and
  * `updateStructuredData` — so deleting a chip before sending also drops its
@@ -21,7 +21,7 @@
  *   - `ChatCustomElement`
  *   - `PublicConfig.layout.showFrame`
  *   - `PublicConfig.openChatByDefault`
- *   - `PublicConfig.input.mention` + `PublicConfig.input.command`
+ *   - `PublicConfig.promptLine.mention` + `PublicConfig.promptLine.command`
  *   - `mention.onSelect` / `mention.onRemove` (and the command equivalents)
  *   - `instance.input.updateStructuredData`
  *
@@ -30,8 +30,8 @@
 
 import {
   ChatCustomElement,
-  ChatInstance,
-  PublicConfig,
+  ChatUIInstance,
+  ChatUIConfig,
   SuggestionItem,
 } from '@carbon/ai-chat';
 import React, { useCallback, useMemo, useRef } from 'react';
@@ -42,13 +42,13 @@ import { mentionItems, commandItems } from './suggestions';
 import '@carbon/styles/css/styles.css';
 
 function App() {
-  const instanceRef = useRef<ChatInstance | null>(null);
+  const instanceRef = useRef<ChatUIInstance | null>(null);
 
-  const onBeforeRender = useCallback((instance: ChatInstance) => {
+  const onBeforeRender = useCallback((instance: ChatUIInstance) => {
     instanceRef.current = instance;
   }, []);
 
-  const config: PublicConfig = useMemo(
+  const config: ChatUIConfig = useMemo(
     () => ({
       messaging: { customSendMessage },
       layout: {
@@ -57,7 +57,7 @@ function App() {
       },
       // Auto-open the conversation so readers land on the input the example exists to showcase, not a launcher.
       openChatByDefault: true,
-      input: {
+      promptLine: {
         // `@` for people anywhere in the message.
         mention: {
           trigger: '@',

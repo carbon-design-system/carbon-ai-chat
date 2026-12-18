@@ -11,7 +11,7 @@
  * Static suggestion datasets for the mentions-and-commands example.
  *
  * Demonstrates: shape of `SuggestionItem[]` consumed by
- * `PublicConfig.input.suggestions[].items` — both the async
+ * `PublicConfig.promptLine.suggestions[].items` — both the async
  * filtered source (`mentionItems`) and the static array source
  * (`commandItems`).
  *

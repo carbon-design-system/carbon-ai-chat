@@ -19,7 +19,7 @@
  * falls back to the built-in behavior of collapsing the host element.
  */
 
-import { PageObjectId } from '@carbon/ai-chat/server';
+import { PageObjectID } from '@carbon/ai-chat/server';
 import type { Page } from '@playwright/test';
 import { expect, openExample, test, waitForChatReady } from '../helpers';
 
@@ -32,19 +32,19 @@ test.describe('basic fullscreen', () => {
     page,
   }) => {
     // `openChatByDefault` means the conversation is up without a launcher click.
-    await waitForChatReady(page, PageObjectId.INPUT);
+    await waitForChatReady(page, PageObjectID.INPUT);
 
     // `showFrame: false` leaves no 'show-frame' attribute on the shell host, so
     // the chat fills its container rather than sitting in a framed window.
     await expect(
-      page.getByTestId(PageObjectId.CHAT_WIDGET)
+      page.getByTestId(PageObjectID.CHAT_WIDGET)
     ).not.toHaveAttribute('show-frame');
   });
 
   test('completes one message round-trip', async ({ page }) => {
     // The input is a contenteditable with no dependable accessible name, so use
     // the library's maintained test-id contract rather than a role.
-    const input = page.getByTestId(PageObjectId.INPUT);
+    const input = page.getByTestId(PageObjectID.INPUT);
     await expect(input).toBeVisible();
     await input.fill('text');
 
@@ -54,7 +54,7 @@ test.describe('basic fullscreen', () => {
 
     await expect(
       page
-        .getByTestId(PageObjectId.MAIN_PANEL)
+        .getByTestId(PageObjectID.MAIN_PANEL)
         .getByText('Lorem ipsum odor amet, consectetuer adipiscing elit.', {
           exact: false,
         })
@@ -64,7 +64,7 @@ test.describe('basic fullscreen', () => {
   test('closing collapses the host, the default with no onViewChange', async ({
     page,
   }) => {
-    await expect(page.getByTestId(PageObjectId.CHAT_WIDGET)).toBeVisible();
+    await expect(page.getByTestId(PageObjectID.CHAT_WIDGET)).toBeVisible();
 
     // The example's own host element, sized by its chat-custom-element class.
     // Both flavors use this class; it is not a chat internal.
@@ -79,20 +79,20 @@ test.describe('basic fullscreen', () => {
     // hidden regardless, to avoid invisible tab stops.
     await expect.poll(async () => (await host.boundingBox())?.width).toBe(0);
 
-    await expect(page.getByTestId(PageObjectId.LAUNCHER)).toBeVisible();
+    await expect(page.getByTestId(PageObjectID.LAUNCHER)).toBeVisible();
   });
 
   // The mock back end below is shared, nearly verbatim, by the other layout
   // examples. Its replies are proven here once rather than in each copy.
   async function send(page: Page, text: string) {
-    await waitForChatReady(page, PageObjectId.INPUT);
-    await page.getByTestId(PageObjectId.INPUT).fill(text);
+    await waitForChatReady(page, PageObjectID.INPUT);
+    await page.getByTestId(PageObjectID.INPUT).fill(text);
     await page.getByRole('button', { name: /send/i }).click();
   }
 
   test('streams a reply to its end', async ({ page }) => {
     await send(page, 'stream text');
-    const panel = page.getByTestId(PageObjectId.MAIN_PANEL);
+    const panel = page.getByTestId(PageObjectID.MAIN_PANEL);
     // The stream emits one word per tick, so its last line takes a while.
     await expect(
       panel.getByText('print(generate_lorem_ipsum(2))', { exact: false })
@@ -104,7 +104,7 @@ test.describe('basic fullscreen', () => {
 
   test('stops a streaming reply', async ({ page }) => {
     await send(page, 'stream text');
-    const panel = page.getByTestId(PageObjectId.MAIN_PANEL);
+    const panel = page.getByTestId(PageObjectID.MAIN_PANEL);
     // Stop once the stream passes 30% of its words, so a reply that kept a
     // fixed share instead of the words shown would lose this line.
     const shownLine = panel.getByText('generate_lorem_ipsum(paragraphs=1)', {
@@ -130,14 +130,14 @@ test.describe('basic fullscreen', () => {
 
   test('accepts a new message right after a stop', async ({ page }) => {
     await send(page, 'stream text');
-    const panel = page.getByTestId(PageObjectId.MAIN_PANEL);
+    const panel = page.getByTestId(PageObjectID.MAIN_PANEL);
     await expect(
       panel.getByText('Lorem ipsum odor amet', { exact: false })
     ).toBeVisible();
     await page
       .getByRole('button', { name: 'Stop response', exact: true })
       .click();
-    await page.getByTestId(PageObjectId.INPUT).fill('text');
+    await page.getByTestId(PageObjectID.INPUT).fill('text');
     await expect(page.getByRole('button', { name: /send/i })).toBeEnabled({
       timeout: 2000,
     });
@@ -150,7 +150,7 @@ test.describe('basic fullscreen', () => {
     // The welcome and the fallback reply both list the demo commands.
     await expect(
       page
-        .getByTestId(PageObjectId.MAIN_PANEL)
+        .getByTestId(PageObjectID.MAIN_PANEL)
         .getByText('You can try the following responses:', { exact: false })
     ).toHaveCount(2);
   });

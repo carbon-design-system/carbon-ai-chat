@@ -18,7 +18,7 @@
  *   - `<cds-aichat-custom-element>`
  *   - `PublicConfig.layout.showFrame`
  *   - `PublicConfig.openChatByDefault`
- *   - `PublicConfig.input.autocomplete`
+ *   - `PublicConfig.promptLine.autocomplete`
  *   - `autocomplete.renderCustomList` for the dropdown body
  *
  * Start reading at: `./custom-suggestion-list.ts` and the `Demo` below.
@@ -27,7 +27,7 @@
 import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
 import './custom-suggestion-list';
 
-import { type PublicConfig } from '@carbon/ai-chat';
+import { type ChatUIConfig } from '@carbon/ai-chat';
 import { css, html, LitElement } from 'lit';
 import { customElement } from 'lit/decorators.js';
 
@@ -35,7 +35,7 @@ import { customSendMessage } from './customSendMessage';
 import { CANNED_SUGGESTIONS } from './suggestions';
 import type { CustomSuggestionList } from './custom-suggestion-list';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   // Route outbound messages through the local mock instead of a hosted backend so the example runs offline.
   messaging: { customSendMessage },
   layout: {
@@ -44,7 +44,7 @@ const config: PublicConfig = {
   },
   // Auto-open the conversation so readers land on the input the example exists to showcase, not a launcher.
   openChatByDefault: true,
-  input: {
+  promptLine: {
     // Autocomplete drives a typeahead dropdown anchored to the input as the user types.
     autocomplete: {
       // Async resolver keeps the contract identical to a real network-backed suggestion source.
@@ -87,7 +87,7 @@ export class Demo extends LitElement {
       <cds-aichat-custom-element
         class="chat-custom-element"
         .messaging=${config.messaging}
-        .input=${config.input}
+        .promptLine=${config.promptLine}
         .layout=${config.layout}
         .openChatByDefault=${config.openChatByDefault}></cds-aichat-custom-element>
     `;

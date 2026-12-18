@@ -5,7 +5,7 @@
  *  LICENSE file in the root directory of this source tree.
  */
 
-import { PageObjectId, ViewType } from '@carbon/ai-chat/server';
+import { PageObjectID, ViewType } from '@carbon/ai-chat/server';
 import { test, expect } from './fixtures';
 import {
   setupAccessibilityChecker,
@@ -69,28 +69,28 @@ test('smoke React', async ({ page }) => {
   await page.goto('/?settings=%7B%22layout%22%3A%22float%22%7D');
 
   // Wait for the launcher to be visible
-  await expect(page.getByTestId(PageObjectId.LAUNCHER)).toBeVisible({
+  await expect(page.getByTestId(PageObjectID.LAUNCHER)).toBeVisible({
     timeout: 15000,
   });
 
   // Open the React chat widget, enter a message, confirm receipt of answer, close the chat.
-  await page.getByTestId(PageObjectId.LAUNCHER).click();
+  await page.getByTestId(PageObjectID.LAUNCHER).click();
 
   // Wait for the main panel to appear
-  const mainPanel = page.getByTestId(PageObjectId.MAIN_PANEL);
+  const mainPanel = page.getByTestId(PageObjectID.MAIN_PANEL);
   await expect(mainPanel).toBeVisible();
 
   // Wait for the close button to appear (chat may need time to initialize)
-  const close = page.getByTestId(PageObjectId.CLOSE_CHAT);
+  const close = page.getByTestId(PageObjectID.CLOSE_CHAT);
   await expect(close).toBeVisible({ timeout: 10000 });
-  await page.getByTestId(PageObjectId.INPUT).click();
+  await page.getByTestId(PageObjectID.INPUT).click();
   await page.keyboard.type('text');
-  await page.getByTestId(PageObjectId.INPUT_SEND).click();
+  await page.getByTestId(PageObjectID.INPUT_SEND).click();
   await expect(mainPanel.getByTestId('message-by-index-3')).toContainText(
     'Carbon'
   );
 
-  const chatWidget = page.getByTestId(PageObjectId.CHAT_WIDGET);
+  const chatWidget = page.getByTestId(PageObjectID.CHAT_WIDGET);
   await checkAccessibility(chatWidget, 'React Chat - Main Panel');
   await close.click();
 });
@@ -110,23 +110,23 @@ test('smoke web component', async ({ page }) => {
   });
 
   // Wait for the web component to be ready and launcher to be visible
-  await expect(page.getByTestId(PageObjectId.LAUNCHER)).toBeVisible({
+  await expect(page.getByTestId(PageObjectID.LAUNCHER)).toBeVisible({
     timeout: 15000,
   });
 
   // Open the Web component chat widget, enter a message, confirm receipt of answer, close the chat.
-  await page.getByTestId(PageObjectId.LAUNCHER).click();
-  const mainPanel = page.getByTestId(PageObjectId.MAIN_PANEL);
-  const close = page.getByTestId(PageObjectId.CLOSE_CHAT);
+  await page.getByTestId(PageObjectID.LAUNCHER).click();
+  const mainPanel = page.getByTestId(PageObjectID.MAIN_PANEL);
+  const close = page.getByTestId(PageObjectID.CLOSE_CHAT);
   await expect(close).toBeVisible();
-  await page.getByTestId(PageObjectId.INPUT).click();
+  await page.getByTestId(PageObjectID.INPUT).click();
   await page.keyboard.type('text');
-  await page.getByTestId(PageObjectId.INPUT_SEND).click();
+  await page.getByTestId(PageObjectID.INPUT_SEND).click();
   await expect(mainPanel.getByTestId('message-by-index-3')).toContainText(
     'Carbon'
   );
 
-  const chatWidget = page.getByTestId(PageObjectId.CHAT_WIDGET);
+  const chatWidget = page.getByTestId(PageObjectID.CHAT_WIDGET);
   await checkAccessibility(chatWidget, 'Web Component Chat - Main Panel');
 
   await close.click();
@@ -144,13 +144,13 @@ test('smoke react custom element', async ({ page }) => {
   // Click launcher to open chat if it's not already open
   await openChatViaLauncher(page);
 
-  const mainPanel = page.getByTestId(PageObjectId.MAIN_PANEL);
+  const mainPanel = page.getByTestId(PageObjectID.MAIN_PANEL);
   await expect(mainPanel).toBeVisible({ timeout: 10000 });
 
-  const input = page.getByTestId(PageObjectId.INPUT);
+  const input = page.getByTestId(PageObjectID.INPUT);
   await input.click();
   await page.keyboard.type('text');
-  await page.getByTestId(PageObjectId.INPUT_SEND).click();
+  await page.getByTestId(PageObjectID.INPUT_SEND).click();
   await expect(mainPanel.getByTestId('message-by-index-3')).toContainText(
     'Carbon'
   );
@@ -175,13 +175,13 @@ test('smoke web component custom element', async ({ page }) => {
   // Click launcher to open chat if it's not already open
   await openChatViaLauncher(page);
 
-  const mainPanel = page.getByTestId(PageObjectId.MAIN_PANEL);
+  const mainPanel = page.getByTestId(PageObjectID.MAIN_PANEL);
   await expect(mainPanel).toBeVisible({ timeout: 10000 });
 
-  const input = page.getByTestId(PageObjectId.INPUT);
+  const input = page.getByTestId(PageObjectID.INPUT);
   await input.click();
   await page.keyboard.type('text');
-  await page.getByTestId(PageObjectId.INPUT_SEND).click();
+  await page.getByTestId(PageObjectID.INPUT_SEND).click();
   await expect(mainPanel.getByTestId('message-by-index-3')).toContainText(
     'Carbon'
   );

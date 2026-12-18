@@ -19,7 +19,7 @@
  *
  * APIs exercised:
  *   - `ChatCustomElement` + `onBeforeRender`
- *   - `PublicConfig.input.tiptap.extensions` (the history keyboard extension)
+ *   - `PublicConfig.promptLine.tiptap.extensions` (the history keyboard extension)
  *   - `PublicConfig.layout.showFrame` / `openChatByDefault`
  *   - `instance.input.updateContent` + `textToDoc` / `getRawText`
  *
@@ -27,7 +27,11 @@
  */
 
 import '@carbon/styles/css/styles.css';
-import { ChatCustomElement, ChatInstance, PublicConfig } from '@carbon/ai-chat';
+import {
+  ChatCustomElement,
+  ChatUIInstance,
+  ChatUIConfig,
+} from '@carbon/ai-chat';
 import React, { useCallback, useMemo } from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -46,11 +50,11 @@ function App() {
   // Capture the `ChatInstance` as soon as the chat is ready so the keyboard
   // extension can call `instance.input.updateContent`. `useCallback` keeps the
   // callback reference stable so it isn't re-registered on every render.
-  const onBeforeRender = useCallback((instance: ChatInstance) => {
+  const onBeforeRender = useCallback((instance: ChatUIInstance) => {
     historyState.instance = instance;
   }, []);
 
-  const config: PublicConfig = useMemo(
+  const config: ChatUIConfig = useMemo(
     () => ({
       messaging: { customSendMessage: sendMessage },
       layout: {
@@ -60,7 +64,7 @@ function App() {
       },
       // Auto-open so the conversation shows from first paint.
       openChatByDefault: true,
-      input: {
+      promptLine: {
         // Register the history keyboard extension. A non-empty `extensions`
         // array causes `resolvePromptLineMode` to switch the input to Tiptap
         // rich mode automatically — no extra config needed.

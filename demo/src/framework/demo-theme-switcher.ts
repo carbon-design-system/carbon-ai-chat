@@ -9,14 +9,14 @@
 
 import '@carbon/web-components/es/components/dropdown/index.js';
 
-import { CarbonTheme, PublicConfig } from '@carbon/ai-chat';
+import { CarbonTheme, ChatUIConfig } from '@carbon/ai-chat';
 import { html, LitElement } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 
 @customElement('demo-theme-switcher')
 export class DemoThemeSwitcher extends LitElement {
   @property({ type: Object })
-  accessor config!: PublicConfig;
+  accessor config!: ChatUIConfig;
 
   dropdownSelected = (event: Event) => {
     const customEvent = event as CustomEvent;

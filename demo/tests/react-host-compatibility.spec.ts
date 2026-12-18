@@ -5,7 +5,7 @@
  *  LICENSE file in the root directory of this source tree.
  */
 
-import { PageObjectId } from '@carbon/ai-chat/server';
+import { PageObjectID } from '@carbon/ai-chat/server';
 import { test, expect, type Page } from '@playwright/test';
 
 /**
@@ -79,6 +79,10 @@ async function expectLiveReactChat(page: Page) {
     await page.evaluate(() => customElements.get('cds-aichat-react'))
   ).toBeUndefined();
 
+  // The restored welcome text renders after onAfterRender. Wait for it so its
+  // layout can't move the new content while the case clicks it.
+  await expect(page.getByText('Welcome', { exact: true })).toBeVisible();
+
   const instanceBefore = await page.evaluateHandle(
     () => window.hostCompatibility.reactInstance
   );
@@ -142,7 +146,7 @@ test('a plain web component connected before its entry loads wakes when it does'
     }
   );
   await expect(
-    page.locator('#plain-host').getByTestId(PageObjectId.INPUT)
+    page.locator('#plain-host').getByTestId(PageObjectID.INPUT)
   ).toBeVisible({ timeout: 15000 });
   expect(await countRenderTargets(page)).toBe(1);
   expect(errors).toEqual([]);
@@ -169,7 +173,7 @@ test('a custom element renders when its entry is the only one loaded', async ({
 }) => {
   const { errors } = await openSurface(page, 'wc-custom');
   await expect(
-    page.locator('cds-aichat-custom-element').getByTestId(PageObjectId.INPUT)
+    page.locator('cds-aichat-custom-element').getByTestId(PageObjectID.INPUT)
   ).toBeVisible({ timeout: 15000 });
   expect(errors).toEqual([]);
 });
@@ -245,7 +249,7 @@ async function triggerSlot(page: Page, instanceKey: string, kind: SlotKind) {
   } else if (kind === 'request-footer' || kind === 'input-node') {
     await page.evaluate(
       (key) =>
-        window.hostCompatibility[key as 'reactInstance'].send({
+        window.hostCompatibility[key as 'reactInstance'].messaging.send({
           id: 'rich',
           input: {
             message_type: 'text',
@@ -267,7 +271,7 @@ async function triggerSlot(page: Page, instanceKey: string, kind: SlotKind) {
     // A chip makes the paragraph structured, so the plugin renders inline.
     await page.evaluate(
       (key) =>
-        window.hostCompatibility[key as 'reactInstance'].send({
+        window.hostCompatibility[key as 'reactInstance'].messaging.send({
           id: 'inline',
           input: {
             message_type: 'text',
@@ -342,7 +346,7 @@ for (const [surface, tag] of PROMPT_PART_ROWS) {
     page,
   }) => {
     const { errors } = await openSurface(page, surface);
-    await expect(page.getByTestId(PageObjectId.INPUT)).toBeVisible({
+    await expect(page.getByTestId(PageObjectID.INPUT)).toBeVisible({
       timeout: 15000,
     });
     expect((await readPromptBorder(page)).width).toBe('0px');
@@ -370,7 +374,7 @@ test('layout.customProperties prompt-border styles the prompt container with the
   await page.goto(
     `/host-compatibility.html?surface=wc-custom&layout=${layout}`
   );
-  await expect(page.getByTestId(PageObjectId.INPUT)).toBeVisible({
+  await expect(page.getByTestId(PageObjectID.INPUT)).toBeVisible({
     timeout: 20000,
   });
 
@@ -383,14 +387,16 @@ test('layout.customProperties prompt-border styles the prompt container with the
 test('page CSS styles the prompt container when the rich editor is mounted', async ({
   page,
 }) => {
-  const input = encodeURIComponent(
+  const promptLine = encodeURIComponent(
     JSON.stringify({
       mention: { trigger: '@', items: [{ id: 'ada', label: 'Ada' }] },
     })
   );
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto(`/host-compatibility.html?surface=wc-custom&input=${input}`);
+  await page.goto(
+    `/host-compatibility.html?surface=wc-custom&promptLine=${promptLine}`
+  );
   await expect(page.locator('cds-aichat-prompt-line[rich]')).toHaveCount(1, {
     timeout: 20000,
   });
