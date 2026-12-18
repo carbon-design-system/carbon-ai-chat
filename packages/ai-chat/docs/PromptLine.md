@@ -27,11 +27,11 @@ See [Slots](./WriteableElements.md#custom-prompt-line-custom_prompt_line) for vi
 
 ### Send from your composer
 
-Send through {@link ChatInstance.send | send} with your text and any `input.structured_data`. Keep your own draft. While custom content exists, sends do not consume the built-in draft, pending structured data, or completed attachments. Removing your content restores those values. Selection and undo history are not retained.
+Send through {@link ChatInstanceMessaging.send | messaging.send} with your text and any `input.structured_data`. Keep your own draft. While custom content exists, sends do not consume the built-in draft, pending structured data, or completed attachments. Removing your content restores those values. Selection and undo history are not retained.
 
 Your application owns the input label, keyboard behavior, limits and their announcements, errors, busy state, and send button. The chat still announces incoming messages. Use a labeled, focusable control so chat focus actions can reach your composer. If it has no focusable control, those actions leave focus where it is.
 
-Watch {@link BusEventType.STATE_CHANGE} and read {@link ChatInstance.getState} for loading and hydration counters, human-agent state, and `input.hasInFlightUploads`. Combine those fields with your own busy state to gate sending. Public state does not expose every built-in read-only, disabled, or stop-streaming state. Your controls must enforce your application's rules; they cannot mirror all built-in lockouts through public state alone.
+Select the fields you need with {@link ChatInstance.state}: loading counters, `status`, human-agent state, and `hasInFlightUploads`. Combine those fields with your own busy state to gate sending. Public state does not expose every built-in read-only, disabled, or stop-streaming state. Your controls must enforce your application's rules; they cannot mirror all built-in lockouts through public state alone.
 
 The public send method targets assistant messaging. The examples send text to an assistant and do not supply service-desk routing or a stop-streaming control.
 
@@ -39,7 +39,7 @@ The public send method targets assistant messaging. The examples send text to an
 
 If you add uploads, your application handles file selection, validation, progress, cancel and remove actions, errors, and upload state. Send the resulting file data with your message. You can reuse your backend upload handler, but there is no bridge to the built-in upload queue.
 
-Your uploads do not affect `input.hasInFlightUploads`. That flag tracks widget uploads, including transfers that began before a swap. Those transfers still block sends until they finish. Completed built-in attachments remain with the saved built-in draft.
+Your uploads do not affect `hasInFlightUploads`. That flag tracks widget uploads, including transfers that began before a swap. Those transfers still block sends until they finish. Completed built-in attachments remain with the saved built-in draft.
 
 ### Built-in input methods
 
@@ -49,14 +49,13 @@ While custom content exists, even when hidden, the input API cannot edit your co
 | --------------------------------------------- | --------------------- |
 | {@link ChatInstanceInput.getEditor            | getEditor}            | Rejects with `Input is not currently rendered`; does not load Tiptap.            |
 | {@link ChatInstanceInput.updateContent        | updateContent}        | Rejects with `Input content is host-owned while CUSTOM_PROMPT_LINE has content.` |
-| {@link ChatInstanceInput.updateRawValue       | updateRawValue}       | Throws the same host-owned-content error.                                        |
 | {@link ChatInstanceInput.updateStructuredData | updateStructuredData} | Throws the same host-owned-content error.                                        |
 
-Failed writes do not call your updater or queue a value. Without custom content, the existing input API rules apply. `getState().input` describes the built-in input, not your text, focus, attachments, or errors.
+Failed writes do not call your updater or queue a value. Without custom content, the existing input API rules apply. `state.get().input` describes the built-in input, not your text, focus, attachments, or errors.
 
 ## Visibility, disabled states, and errors
 
-Hide the input with {@link InputConfig.isVisible | isVisible}. Make it read-only with {@link InputConfig.isDisabled | isDisabled}. That is the narrow form of {@link PublicConfig.isReadonly | isReadonly}, which freezes the whole chat. {@link InputConfig.isSendDisabled | isSendDisabled} gates only the send button and the Enter key. The editor stays editable. A {@link ChatInstance.send | send} call from your code is never gated. To show the stop streaming button for work that outlives a request, set {@link InputConfig.showStopStreamingButton | showStopStreamingButton}; see [Server communication](./CustomServer.md#show-the-button-for-work-outside-a-request). To show a message in the prompt line, set {@link InputConfig.error | error}. It takes a title, an optional description, and an optional collapsible flag.
+Hide the input with {@link InputConfig.isVisible | isVisible}. Make it read-only with {@link InputConfig.isDisabled | isDisabled}. That is the narrow form of {@link PublicConfig.isReadonly | isReadonly}, which freezes the whole chat. {@link InputConfig.isSendDisabled | isSendDisabled} gates only the send button and the Enter key. The editor stays editable. A {@link ChatInstanceMessaging.send | messaging.send} call from your code is never gated. To show the stop streaming button for work that outlives a request, set {@link InputConfig.showStopStreamingButton | showStopStreamingButton}; see [Server communication](./CustomServer.md#show-the-button-for-work-outside-a-request). To show a message in the prompt line, set {@link InputConfig.error | error}. It takes a title, an optional description, and an optional collapsible flag.
 
 > **Note**: {@link ChatInstance.updateInputFieldVisibility | updateInputFieldVisibility} and {@link ChatInstance.updateInputIsDisabled | updateInputIsDisabled} are deprecated. Use {@link InputConfig.isVisible | isVisible} and {@link InputConfig.isDisabled | isDisabled} instead.
 
@@ -113,7 +112,7 @@ See the file-upload examples: [React](https://github.com/carbon-design-system/ca
 
 ## Driving the input from your code
 
-The `instance.input` namespace ({@link ChatInstanceInput}) drives the editor from your code. Reach the instance as shown in [React](./React.md) or [Web component](./WebComponent.md). {@link ChatInstanceInput.updateContent | updateContent} replaces the content. You pass an updater over the Tiptap `JSONContent` doc. It upgrades the lightweight textarea to the rich editor when a write needs it. It stages plain-text writes while the input is hidden. Pair it with {@link getRawText} and {@link textToDoc} for plain-text edits. The older {@link ChatInstanceInput.updateRawValue | updateRawValue} is deprecated. {@link ChatInstanceInput.updateStructuredData | updateStructuredData} stages a payload. The payload merges into the next message the user sends from the UI (see [Structured data](./StructuredData.md)). {@link ChatInstanceInput.getEditor | getEditor} is the escape hatch. It loads the rich editor on demand. It resolves the live `Editor`. From React, re-await it inside handlers. Do not cache it in state. Keep your input configs reference-stable.
+The `instance.input` namespace ({@link ChatInstanceInput}) drives the editor from your code. Reach the instance as shown in [React](./React.md) or [Web component](./WebComponent.md). {@link ChatInstanceInput.updateContent | updateContent} replaces the content. You pass an updater over the Tiptap `JSONContent` doc. It upgrades the lightweight textarea to the rich editor when a write needs it. It stages plain-text writes while the input is hidden. Pair it with {@link getRawText} and {@link textToDoc} for plain-text edits. {@link ChatInstanceInput.updateStructuredData | updateStructuredData} stages a payload. The payload merges into the next message the user sends from the UI (see [Structured data](./StructuredData.md)). {@link ChatInstanceInput.getEditor | getEditor} is the escape hatch. It loads the rich editor on demand. It resolves the live `Editor`. From React, re-await it inside handlers. Do not cache it in state. Keep your input configs reference-stable.
 
 ```ts
 await instance.input.updateContent(() => textToDoc('Summarize my open orders'));

@@ -9,23 +9,35 @@
 
 import ArrowRight16 from '@carbon/icons/es/arrow--right/16.js';
 import { carbonIconToReact } from '../../../utils/carbonIcon';
+
 import React from 'react';
 import { useIntl } from '../../../hooks/useIntl';
+
 import { useSelector } from '../../../hooks/useSelector';
 
 import { useServiceManager } from '../../../hooks/useServiceManager';
-import actions from '../../../store/actions';
+
 import { AppState } from '../../../../types/state/AppState';
-import { getURLHostName } from '../../../utils/browserUtils';
+
+import { getURLHostName } from '../../../../sdk/utils/browserUtils';
+
 import VisuallyHidden from '../../../components/helpers/VisuallyHidden/VisuallyHidden';
 import { IFrameItem } from '../../../../types/messaging/Messages';
+
 import { Image } from '../image/Image';
+
+import { viewActions } from '../../../state';
 
 interface IFramePreviewCardComponentProps {
   /**
    * The iframe response type item.
    */
   messageItem: IFrameItem;
+
+  /**
+   * The local ID of the item, so the panel follows the item's later writes.
+   */
+  sourceItemID?: string;
 }
 
 /**
@@ -33,6 +45,7 @@ interface IFramePreviewCardComponentProps {
  */
 function IFramePreviewCardComponent({
   messageItem,
+  sourceItemID,
 }: IFramePreviewCardComponentProps) {
   const { source, image_url, title, description } = messageItem;
   const urlHostName = getURLHostName(source);
@@ -54,7 +67,7 @@ function IFramePreviewCardComponent({
     // If tanya has authored an iframe response type and has provided no page source, we don't want the preview card to
     // open the iframe panel.
     if (source) {
-      store.dispatch(actions.setIFrameContent(messageItem));
+      store.dispatch(viewActions.setIFrameContent(messageItem, sourceItemID));
     }
   }
 

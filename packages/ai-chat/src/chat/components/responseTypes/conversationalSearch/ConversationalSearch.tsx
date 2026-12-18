@@ -25,8 +25,8 @@ import {
 } from '@carbon/ai-chat-components/es/components/aichat-conversational-search/citation-utils.js';
 import { ScrollElementIntoViewFunction } from '../../../components-legacy/MessagesComponent';
 import { useSelector } from '../../../hooks/useSelector';
-import { shallowEqual } from '../../../store/appStore';
-import { deriveStreamingItemText } from '../../../utils/streamingUtils';
+import { shallowEqual } from '../../../../sdk/store/appStore';
+import { deriveStreamingItemText } from '../../../../sdk/utils/streamingUtils';
 import { AppState } from '../../../../types/state/AppState';
 import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem';
 import { ConversationalSearchItem } from '../../../../types/messaging/Messages';
@@ -157,6 +157,8 @@ function ConversationalSearch({
               }>
               <Citations
                 citations={sortedCitations}
+                sourceItemID={localMessageItem.ui_state.id}
+                sourceCitations={messageItem.citations}
                 searchResults={messageItem.search_results}
                 selectedCitationIndex={selectedCitationIndex}
                 onSelectCitation={onSelectCitation}

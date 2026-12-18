@@ -85,28 +85,16 @@ export const elementEntries = {
 };
 
 export const wrapperEntries = {
-  AISlug: () =>
-    import('../../../packages/ai-chat/src/chat/components/carbon/AISlug'),
   Button: () =>
     import('../../../packages/ai-chat/src/chat/components/carbon/Button'),
   ClickableTile: () =>
     import('../../../packages/ai-chat/src/chat/components/carbon/ClickableTile'),
-  DatePicker: () =>
-    import('../../../packages/ai-chat/src/chat/components/carbon/DatePicker'),
   Dropdown: () =>
     import('../../../packages/ai-chat/src/chat/components/carbon/Dropdown'),
-  IconButton: () =>
-    import('../../../packages/ai-chat/src/chat/components/carbon/IconButton'),
-  Layer: () =>
-    import('../../../packages/ai-chat/src/chat/components/carbon/Layer'),
   Link: () =>
     import('../../../packages/ai-chat/src/chat/components/carbon/Link'),
   Loading: () =>
     import('../../../packages/ai-chat/src/chat/components/carbon/Loading'),
-  Menu: () =>
-    import('../../../packages/ai-chat/src/chat/components/carbon/Menu'),
-  MenuItem: () =>
-    import('../../../packages/ai-chat/src/chat/components/carbon/MenuItem'),
   AILabelActionButton: () =>
     import('@carbon/ai-chat-components/es/react/ai-label-action-button.js'),
 };

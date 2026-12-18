@@ -38,7 +38,12 @@ function IFrameMessage({ localMessage, displayOverride }: IFrameMessageProps) {
     return <InlineIFrame key={item.source} messageItem={item} />;
   }
 
-  return <IFramePreviewCard messageItem={item} />;
+  return (
+    <IFramePreviewCard
+      messageItem={item}
+      sourceItemID={localMessage.ui_state.id}
+    />
+  );
 }
 
 export { IFrameMessage };

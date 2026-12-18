@@ -28,11 +28,17 @@ function CitationCard({
   isSelected,
   onSelectCitation,
   relatedSearchResult,
+  sourceItemID,
+  citationIndex,
 }: {
   citation: ConversationalSearchItemCitation;
   isSelected?: boolean;
   onSelectCitation?: () => void;
   relatedSearchResult?: SearchResult;
+  /** The local ID of the item the citation belongs to. */
+  sourceItemID?: string;
+  /** The citation's index in that item's `citations`. */
+  citationIndex?: number;
 }) {
   const { url } = citation;
 
@@ -79,6 +85,8 @@ function CitationCard({
       className={className}
       onSelectCitation={onSelectCitation}
       relatedSearchResult={relatedSearchResult}
+      sourceItemID={sourceItemID}
+      citationIndex={citationIndex}
     />
   );
 }
