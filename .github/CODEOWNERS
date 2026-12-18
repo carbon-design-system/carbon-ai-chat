@@ -5,6 +5,14 @@
 # be requested for review when someone opens a pull request.
 * @carbon-design-system/carbon-ai-chat-developers
 
+# Contract tests pin host behavior; one of these owners approves each change.
+# The shared contract helpers count too: one edit there changes what many
+# contract tests prove.
+**/*.contract.test.*                                             @ethanwinters @davidmenendez
+/packages/ai-chat/src/chat/__tests__/helpers/contract/           @ethanwinters @davidmenendez
+/packages/ai-chat/src/sdk/__tests__/helpers/publicContract.ts    @ethanwinters @davidmenendez
+/packages/ai-chat/src/sdk/__tests__/helpers/lifecycleControl.ts  @ethanwinters @davidmenendez
+
 
 # Admins and leads should be notified of changes to CI/CD workflows
 # codeowners, and any other config present in .github.

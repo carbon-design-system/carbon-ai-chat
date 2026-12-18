@@ -19,6 +19,7 @@
 
 import { BaseProvider, ProviderConfig } from './base-provider.js';
 import { ScriptLoader } from '../../../globals/utils/script-loader.js';
+import { consoleWarn } from '../../../globals/internal/console.js';
 
 const SDK_URL = 'https://player.vimeo.com/api/player.js';
 
@@ -189,7 +190,7 @@ export class VimeoProvider extends BaseProvider {
   play(): void {
     if (this.player && this.isReady) {
       this.player.play().catch((error: any) => {
-        console.warn('Vimeo play was prevented:', error);
+        consoleWarn('Vimeo play was prevented:', error);
       });
     }
   }
@@ -200,7 +201,7 @@ export class VimeoProvider extends BaseProvider {
   pause(): void {
     if (this.player && this.isReady) {
       this.player.pause().catch((error: any) => {
-        console.warn('Vimeo pause failed:', error);
+        consoleWarn('Vimeo pause failed:', error);
       });
     }
   }
@@ -211,7 +212,7 @@ export class VimeoProvider extends BaseProvider {
   destroy(): void {
     if (this.player) {
       this.player.destroy().catch((error: any) => {
-        console.warn('Vimeo destroy failed:', error);
+        consoleWarn('Vimeo destroy failed:', error);
       });
       this.player = null;
     }

@@ -80,7 +80,6 @@ export const FLATTENED_PUBLIC_CONFIG_FIELDS = [
       attribute: 'disable-custom-element-mobile-enhancements',
     },
   },
-  { name: 'debug', options: { type: Boolean } },
   {
     name: 'exposeServiceManagerForTesting',
     options: { type: Boolean, attribute: 'expose-service-manager-for-testing' },
@@ -140,6 +139,7 @@ export const FLATTENED_PUBLIC_CONFIG_FIELDS = [
   { name: 'strings', options: { type: Object } },
   { name: 'keyboardShortcuts', options: { type: Object } },
   { name: 'markdown', options: { attribute: false } },
+  { name: 'lifecycle', options: { type: Object } },
 ] as const satisfies readonly FlattenedConfigFieldEntry[];
 
 /**
