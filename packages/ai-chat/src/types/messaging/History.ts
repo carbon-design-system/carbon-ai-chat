@@ -17,11 +17,16 @@ import { MessageRequest, MessageResponse } from './Messages';
 /**
  * A single interaction in the Session History.
  *
+ * Until 3.0 the chat also converts history saved by a 1.x chat; {@link migrateHistoryFrom1x} runs the same
+ * conversion on stored history.
+ *
  * @category Messaging
+ * @category SDK
  */
 export interface HistoryItem {
   /**
-   * The message represented by this history item.
+   * The message represented by this history item. Give it an `id`: the chat fills in a missing one, and a
+   * development build warns, but 3.0 will require it.
    */
   message: MessageRequest | MessageResponse;
 

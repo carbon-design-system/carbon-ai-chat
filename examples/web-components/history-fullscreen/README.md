@@ -9,7 +9,7 @@ Fullscreen chat driven by `<cds-aichat-custom-element>` that exposes a custom hi
 - Supplying `customLoadHistory` alongside `customSendMessage` in `messaging`.
 - Rendering a custom history panel into the `historyPanelElement` slot via `<history-writeable-element-example>`.
 - Reacting to `history-panel-load-chat` events on the host element to `clearConversation()` and `insertHistory()`.
-- Tracking `customPanels.history.isMobile` through the `STATE_CHANGE` bus event to adapt the slot UI.
+- Tracking `customPanels.history.isMobile` with `instance.state.select` to adapt the slot UI.
 
 ## When to use this pattern
 
@@ -26,8 +26,9 @@ Fullscreen chat driven by `<cds-aichat-custom-element>` that exposes a custom hi
 | `config.openChatByDefault` | property | Opens the main window on mount. |
 | `messaging.customSendMessage` | property | Mock backend for outbound messages. |
 | `messaging.customLoadHistory` | property | Returns stored `HistoryItem[]` for a named conversation. |
-| `onBeforeRender` | property | Captures the `ChatInstance` and subscribes to bus events. |
-| `BusEventType.STATE_CHANGE` | event | Tracks `customPanels.history.isMobile`. |
+| `onBeforeRender` | property | Captures the `ChatInstance` and selects state. |
+| `instance.state.get` | method | Reads the initial `customPanels.history.isMobile`. |
+| `instance.state.select` | method | Tracks `customPanels.history.isMobile`. |
 | `instance.messaging.clearConversation` | method | Resets the current conversation before inserting history. |
 | `instance.messaging.insertHistory` | method | Rehydrates the chat with loaded history. |
 | `historyPanelElement` | slot | Slot hosting the custom history panel. |
@@ -120,10 +121,10 @@ instance.customPanels.getPanel(PanelType.HISTORY)?.close();
 // To open the history panel
 instance.customPanels.getPanel(PanelType.HISTORY)?.open();
 
-// To toggle the history panel. Read the open state from instance.getState();
+// To toggle the history panel. Read the open state from instance.state.get();
 // the panel instance does not expose an isOpen property.
 const historyPanel = instance.customPanels.getPanel(PanelType.HISTORY);
-if (instance.getState().customPanels.history.isOpen) {
+if (instance.state.get().customPanels.history.isOpen) {
   historyPanel?.close();
 } else {
   historyPanel?.open();

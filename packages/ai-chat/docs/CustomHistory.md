@@ -60,6 +60,10 @@ This method:
 - Can run multiple times
 - Doesn't clear existing messages (call {@link ChatInstanceMessaging.clearConversation | clearConversation} first if needed)
 
+## History saved by 1.x
+
+History you saved from a 1.x chat loads as it is. Until 3.0, the chat converts the 1.x shapes it can, and {@link migrateHistoryFrom1x} runs the same conversion on your stored history. Give every message an `id`: 3.0 requires one. "Load history saved by a 1.x chat" on the [messages migration page](./Migration-2.0.0-messages.md) lists what changes and what passes through.
+
 ## Restoring file attachments
 
 Files the user attached live on {@link MessageInput.structured_data | input.structured_data} of the {@link MessageRequest} inside a {@link HistoryItem}, so they need no persistence of their own — restore the message and the chat re-renders its attachment chips:
@@ -204,25 +208,23 @@ instance.customPanels.getPanel(PanelType.HISTORY)?.close();
 
 Don't toggle {@link HistoryConfig.isOn | isOn} at runtime to show or hide the panel. Use `open()` and `close()` instead.
 
-To read the panel's current state, use {@link ChatInstance.getState | getState}. This helps when you build a toggle or adapt to mobile. `customPanels.history` is a {@link PublicHistoryPanelState | history panel state} with `isOpen` and `isMobile`. The panel instance itself doesn't expose an `isOpen` property.
+To read the panel's current state, call `get()` on {@link ChatInstance.state}. This helps when you build a toggle or adapt to mobile. `customPanels.history` is a {@link PublicHistoryPanelState | history panel state} with `isOpen` and `isMobile`. The panel instance itself doesn't expose an `isOpen` property.
 
 ```ts
-const { isOpen, isMobile } = instance.getState().customPanels.history;
+const { isOpen, isMobile } = instance.state.get().customPanels.history;
 ```
 
-To react to changes, subscribe to {@link BusEventType.STATE_CHANGE | STATE_CHANGE} and compare the previous and new state:
+To react to changes, select the value with `select()`. Your listener runs only when the value changes:
 
 ```ts
-instance.on({
-  type: BusEventType.STATE_CHANGE,
-  handler: (event) => {
-    const wasMobile = event.previousState.customPanels.history.isMobile;
-    const isMobile = event.newState.customPanels.history.isMobile;
-    if (wasMobile !== isMobile) {
-      // Adapt your panel UI to the new breakpoint.
-    }
-  },
-});
+const stop = instance.state.select(
+  (state) => state.customPanels.history.isMobile,
+  (isMobile) => {
+    // Adapt your panel UI to the new breakpoint.
+  }
+);
+// Later, when you no longer need updates:
+stop();
 ```
 
 ## Related
