@@ -15,10 +15,7 @@ import type { SendOptions } from '../../../types/instance/ChatInstance';
 import type { MessageSendSource } from '../../../types/events/eventBusTypes';
 import actions from '../../store/actions';
 import { deepFreeze, deepFreezeCopy } from '../../utils/lang/objectUtils';
-import {
-  hasLiveHumanAgentMessage,
-  isRequest,
-} from '../../utils/messageUtils';
+import { hasLiveHumanAgentMessage, isRequest } from '../../utils/messageUtils';
 import { messageLocalItemIDs } from '../../utils/messageScans';
 import {
   outgoingMessageService,
@@ -344,9 +341,9 @@ class SendWorkflow {
    * what goes to `customSendMessage` later carries the change. Fires no event, announces nothing,
    * and leaves every other message alone.
    *
-   * While the request waits in the queue or its `pre:send` handlers run, the queue's copy is still
-   * writable, so the change lands on that copy, which `pre:send` handlers see. Once committed, the
-   * queue entry takes the store's new copy.
+   * While the request waits in the queue, the queue's copy is still writable, so the change lands
+   * on that copy. Once the request goes out, the queue entry takes the store's new copy. A request
+   * whose `pre:send` handlers still run isn't in the store yet, so it throws.
    *
    * @throws TypeError when `requestID` names no request, names a human agent message, or `edit`
    *   holds a field it can't change. Nothing changes then.

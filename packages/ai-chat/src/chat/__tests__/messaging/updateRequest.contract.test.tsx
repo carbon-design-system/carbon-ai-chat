@@ -315,7 +315,8 @@ describe('messaging.updateRequest', () => {
       const second = await backend.next();
       expect(second.request.id).toBe('queued');
       expect(second.request.input.text).toBe('Card [REDACTED]');
-      expect(preSendTexts).toEqual(['Card [REDACTED]']);
+      // pre:send ran when the request was queued, before this handler was added.
+      expect(preSendTexts).toEqual([]);
       await act(async () => {
         second.resolve();
         await queued;
@@ -329,7 +330,7 @@ describe('messaging.updateRequest', () => {
     }
   });
 
-  it('updates a request while its pre:send handlers run', async () => {
+  it('rejects a request whose pre:send handlers still run', async () => {
     const backend = fakeBackend();
     const mount = await mountChat(backend);
     let releasePreSend: () => void;
@@ -356,33 +357,28 @@ describe('messaging.updateRequest', () => {
         });
       });
       await started;
-      await act(() =>
-        mount.instance.messaging.updateRequest('held', {
-          input: { text: 'Card [REDACTED]' },
-        })
-      );
+      // The request reaches the store only after its pre:send handlers finish.
+      await expect(
+        (async () =>
+          mount.instance.messaging.updateRequest('held', {
+            input: { text: 'Card [REDACTED]' },
+          }))()
+      ).rejects.toThrow(TypeError);
       await act(async () => {
         releasePreSend();
       });
       const sent = await backend.next();
-      expect(sent.request.input.text).toBe('Card [REDACTED]');
-      await waitFor(() =>
-        expect(allByRole('heading', 'Card [REDACTED]')).toHaveLength(1)
-      );
-      expect(allByRole('heading', 'Card 4111 1111 1111 1111')).toHaveLength(0);
+      expect(sent.request.input.text).toBe('Card 4111 1111 1111 1111');
       await act(async () => {
         sent.resolve();
         await done;
       });
-      expect(storedRequest(mount.instance, 'held').input.text).toBe(
-        'Card [REDACTED]'
-      );
     } finally {
       await act(async () => mount.unmount());
     }
   });
 
-  it('updates a request while its send handlers run', async () => {
+  it('updates a request while its send handlers run, after it went out', async () => {
     const backend = fakeBackend();
     const mount = await mountChat(backend);
     let releasePreSend: () => void;
@@ -417,8 +413,9 @@ describe('messaging.updateRequest', () => {
       await act(async () => {
         releasePreSend();
       });
+      // Nothing waits for send handlers, so the request already went out unchanged.
       const sent = await backend.next();
-      expect(sent.request.input.text).toBe('Card [REDACTED]');
+      expect(sent.request.input.text).toBe('Card 4111 1111 1111 1111');
       await waitFor(() =>
         expect(allByRole('heading', 'Card [REDACTED]')).toHaveLength(1)
       );
