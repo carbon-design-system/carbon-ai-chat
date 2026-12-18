@@ -22,6 +22,25 @@ const compat = new FlatCompat({
   recommendedConfig: js.configs.recommended,
 });
 
+// A relative import names the file it loads, so the `.d.ts` files TypeScript
+// emits resolve for hosts on `moduleResolution: node16`. `\u002F` is `/`, which
+// a selector's regex can't hold.
+const relativeWithoutFile =
+  '/^\\.{1,2}(\\u002F(?![^?]*\\.(js|mjs|cjs|json|css|scss|svg|png)(\\?.*)?$).*)?$/';
+const explicitRelativeImports = [
+  `ImportDeclaration > Literal.source[value=${relativeWithoutFile}]`,
+  `ExportNamedDeclaration > Literal.source[value=${relativeWithoutFile}]`,
+  `ExportAllDeclaration > Literal.source[value=${relativeWithoutFile}]`,
+  `ImportExpression > Literal.source[value=${relativeWithoutFile}]`,
+  `TSImportType > TSLiteralType > Literal[value=${relativeWithoutFile}]`,
+  `TSImportType > Literal[value=${relativeWithoutFile}]`,
+  `CallExpression[callee.object.name='vi'][callee.property.name=/^(mock|doMock|unmock|doUnmock|importActual|importMock)$/] > Literal.arguments:first-child[value=${relativeWithoutFile}]`,
+].map((selector) => ({
+  selector,
+  message:
+    "Name the file: './x.js' for x.ts or x.tsx, './dir/index.js' for a folder. `npm run repair:import-extensions` rewrites these.",
+}));
+
 /** @type {import('eslint').Linter.Config[]} */
 const config = [
   // Patterns carried over from .eslintignore
@@ -176,6 +195,8 @@ const config = [
 
   // React wrappers read their tag from the element class, so a wrapper can't
   // drift from the tag the class registers, prefixed builds included.
+  // Flat config replaces a rule's options rather than merging them, so the
+  // import selectors join this block instead of getting their own.
   {
     files: ['packages/*/src/**/*.ts', 'packages/*/src/**/*.tsx'],
     ignores: ['**/__tests__/**', '**/__stories__/**'],
@@ -188,8 +209,20 @@ const config = [
           message:
             'Set tagName from the wrapped class, as `tagName: ElementClass.is`, not a string.',
         },
+        ...explicitRelativeImports,
       ],
     },
+  },
+
+  // The @carbon/ai-chat files the block above skips. Its tests call
+  // createComponent with a string tag, so only the import selectors apply.
+  {
+    files: [
+      'packages/ai-chat/src/**/__tests__/**/*.{ts,tsx}',
+      'packages/ai-chat/tests/**/*.{ts,tsx}',
+      'packages/ai-chat/*.{ts,mts}',
+    ],
+    rules: { 'no-restricted-syntax': ['error', ...explicitRelativeImports] },
   },
 
   // Test-file overrides

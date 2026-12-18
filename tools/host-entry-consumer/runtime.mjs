@@ -14,9 +14,10 @@ import { build, preview } from 'vite';
 async function prepareHost(consumer, tree, host) {
   const name = `${tree}-${host}`;
   const prefix = tree === 'es' ? 'cds' : 'cds-custom';
-  const modulePath = `dist/${tree}/web-components/cds-aichat-${host}/index.js`;
+  // The manifest names the packed file; the import keeps the dist alias.
+  const modulePath = `${tree}/web-components/cds-aichat-${host}/index.js`;
   const script = `
-import Host from '@carbon/ai-chat/${modulePath}';
+import Host from '@carbon/ai-chat/dist/${modulePath}';
 const tag = '${prefix}-aichat-${host}';
 if (customElements.get(tag) !== Host) throw new Error('The default host export must register its tag.');
 const attributes = Host.observedAttributes;

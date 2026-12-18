@@ -9,7 +9,7 @@
 
 import React from 'react';
 import Markdown from '@carbon/ai-chat-components/es/react/markdown.js';
-import { useMarkdownSettings } from './useMarkdownSettings';
+import { useMarkdownSettings } from './useMarkdownSettings.js';
 
 interface MarkdownWithDefaultsProps {
   /**

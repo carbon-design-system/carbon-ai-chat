@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { MessageRequest, MessageResponse } from './Messages';
+import { MessageRequest, MessageResponse } from './Messages.js';
 
 /**
  * The types here describe the history structure.
@@ -18,6 +18,7 @@ import { MessageRequest, MessageResponse } from './Messages';
  * A single interaction in the Session History.
  *
  * @category Messaging
+ * @category SDK
  */
 export interface HistoryItem {
   /**

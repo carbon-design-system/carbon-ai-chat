@@ -12,30 +12,30 @@ import { property, state } from 'lit/decorators.js';
 
 import { prefix } from '@carbon/ai-chat-components/es/globals/settings.js';
 import { createMarkdownPluginHostController } from '@carbon/ai-chat-components/es/components/aichat-markdown/utils/plugin-host-container.js';
-import { FlattenedConfigElement } from '../shared/FlattenedConfigElement';
-import { isChatContentOffer } from '../shared/pluginHostOffers';
-import { ChatInstance } from '../../types/instance/ChatInstance';
-import type { TypeAndHandler } from '../../types/instance/EventHandlers';
+import { FlattenedConfigElement } from '../shared/FlattenedConfigElement.js';
+import { placeHosts, type HostPlacement } from '../../chat/utils/placeHosts.js';
+import { isChatContentOffer } from '../shared/pluginHostOffers.js';
+import { ChatInstance } from '../../types/instance/ChatInstance.js';
+import type { TypeAndHandler } from '../../types/instance/EventHandlers.js';
 import {
-  BusEventChunkUserDefinedResponse,
-  BusEventCustomFooterSlot,
   BusEventType,
-  BusEventUserDefinedResponse,
   BusEventViewChange,
   BusEventViewPreChange,
-} from '../../types/events/eventBusTypes';
+} from '../../types/events/eventBusTypes.js';
 import type {
   WCRenderCustomMessageFooter,
   WCRenderCustomRequestFooter,
   WCRenderUserDefinedResponse,
   WCRenderUserDefinedInputNode,
-} from '../../types/component/ChatContainer';
+} from '../../types/component/ChatContainer.js';
 
 /**
- * cds-aichat-custom-element will is a pass through to cds-aichat-container. It takes any user_defined and writeable element
- * slotted content and forwards it to cds-aichat-container. It also will setup the custom element with a default viewChange
- * pattern (e.g. hiding and showing the custom element when the chat should be open/closed) if a onViewChange property is not
- * defined. Finally, it registers the custom element with cds-aichat-container so a default "floating" element will not be created.
+ * cds-aichat-custom-element renders a cds-aichat-container in its shadow root and hands it this element to fill, so
+ * no default "floating" element is created. Everything the chat shows for the host sits in this element's light DOM,
+ * where page CSS reaches it: content you slot by hand, what the render callbacks return, the instance's writeable
+ * elements, markdown renderer output, and custom input content. Slots show it in the chat.
+ *
+ * Without an onViewChange property, it hides and shows itself as the chat closes and opens.
  *
  * The custom element should be sized using external CSS. When hidden, the 'cds-aichat--hidden' class is added to set dimensions to 0x0.
  */
@@ -160,9 +160,8 @@ class ChatCustomElement extends FlattenedConfigElement {
 
   /**
    * Optional callback to render user defined responses. When provided, the inner cds-aichat-container
-   * manages all event listening, slot tracking, and element lifecycle. The returned element and the instance's
-   * writeable elements stay inside this element's shadow root. Page CSS does not reach them. Content you slot
-   * by hand stays in this element's light DOM. The container element and both React hosts use page DOM.
+   * manages all event listening, slot tracking, and element lifecycle. The returned element goes in this
+   * element's light DOM, as the instance's writeable elements do, so page CSS reaches it.
    */
   @property({ attribute: false })
   renderUserDefinedResponse?: WCRenderUserDefinedResponse;
@@ -199,22 +198,39 @@ class ChatCustomElement extends FlattenedConfigElement {
   // markdown is declared on the FlattenedConfigElement base; the attributes
   // interface narrows its type.
 
-  @state()
-  private _userDefinedSlotNames: string[] = [];
-
-  @state()
-  private _writeableElementSlots: string[] = [];
-
-  @state()
-  private _customFooterSlotNames: string[] = [];
+  /** Active slot names for markdown-plugin output hosted at this element. */
+  private pluginSlotNames: string[] = [];
 
   /**
-   * Active slot names for markdown-plugin output hosted at this element.
-   * Populated when this element accepts the host-mount event; drained when
-   * the matching unmount event fires.
+   * The `<slot name=X slot=X>` that forwards each slot name in use into the
+   * inner container.
    */
-  @state()
-  private _pluginSlotNames: string[] = [];
+  private forwarders = new Map<string, HTMLSlotElement>();
+
+  /** Watches for children added or removed, by the chat or by hand. */
+  private childObserver?: MutationObserver;
+
+  /** Watches for a child's slot name changing. */
+  private slotObserver?: MutationObserver;
+
+  /**
+   * Where the inner container puts what the chat renders for the host: this
+   * element's light DOM. Each host's forwarder exists by the time `place`
+   * returns, since the content can render in the same task.
+   */
+  private hostPlacement: HostPlacement = {
+    element: this,
+    place: (hosts) => {
+      placeHosts(this, hosts);
+      this.syncForwarders();
+    },
+    release: (host) => {
+      if (host.parentNode === this) {
+        host.remove();
+        this.syncForwarders();
+      }
+    },
+  };
 
   @state()
   private _instance!: ChatInstance;
@@ -230,22 +246,6 @@ class ChatCustomElement extends FlattenedConfigElement {
     }
   };
 
-  private userDefinedHandler = (
-    event: BusEventUserDefinedResponse | BusEventChunkUserDefinedResponse
-  ) => {
-    const { slot } = event.data;
-    if (!this._userDefinedSlotNames.includes(slot)) {
-      this._userDefinedSlotNames = [...this._userDefinedSlotNames, slot];
-    }
-  };
-
-  private customFooterHandler = (event: BusEventCustomFooterSlot) => {
-    const { slotName } = event.data;
-    if (!this._customFooterSlotNames.includes(slotName)) {
-      this._customFooterSlotNames = [...this._customFooterSlotNames, slotName];
-    }
-  };
-
   /**
    * The container half of the plugin-host protocol. Hosts land in this
    * element's own light DOM — page DOM, since a `cds-aichat-custom-element` is
@@ -256,17 +256,19 @@ class ChatCustomElement extends FlattenedConfigElement {
    *
    * The chat's own content lives in the inner container's shadow root.
    * Host-app content, such as markdown in a user-defined response, lives in
-   * this element's light DOM or, with `renderUserDefinedResponse`, in the inner
-   * container's light DOM. Both are inside this element's shadow tree, so the
-   * controller's default `event.target` check can't separate them; this asks
-   * about the inner container. Declined offers stay with the markdown element,
-   * for the reason `cds-aichat-container` gives, which also explains why the
-   * check is passed twice.
+   * this element's light DOM, and its offers' composed path also runs
+   * through the inner container by way of the slots that show it. So the
+   * controller's default `event.target` check can't separate the two; this
+   * asks about the inner container. Declined offers stay with the markdown
+   * element, for the reason `cds-aichat-container` gives, which also explains
+   * why the check is passed twice.
    */
   private pluginHostController = createMarkdownPluginHostController(this, {
     onSlotNamesChange: (slotNames) => {
-      this._pluginSlotNames = slotNames;
+      this.pluginSlotNames = slotNames;
+      this.syncForwarders();
     },
+    placeHost: (host) => this.hostPlacement.place([host]),
     ownsOffer: (event) =>
       isChatContentOffer(event, this, this.innerContainer()),
     shouldDefer: (event) =>
@@ -281,6 +283,68 @@ class ChatCustomElement extends FlattenedConfigElement {
   connectedCallback() {
     super.connectedCallback();
     this.pluginHostController.connect();
+    this.observeChildren();
+  }
+
+  firstUpdated() {
+    this.syncForwarders();
+  }
+
+  /**
+   * Keeps forwarders in step with content the host adds or removes by hand.
+   * The observers report in a microtask, after the change; content the chat
+   * places gets its forwarder at once, through {@link hostPlacement}.
+   */
+  private observeChildren() {
+    this.childObserver ??= new MutationObserver(() => this.syncForwarders());
+    this.slotObserver ??= new MutationObserver((records) => {
+      if (records.some((record) => record.target.parentNode === this)) {
+        this.syncForwarders();
+      }
+    });
+    this.childObserver.observe(this, { childList: true });
+    this.slotObserver.observe(this, {
+      subtree: true,
+      attributeFilter: ['slot'],
+    });
+    // Catch what changed while unobserved, such as children set before connecting.
+    this.syncForwarders();
+  }
+
+  /**
+   * Keeps one `<slot name=X slot=X>` inside the inner container per slot name
+   * in use: each child's slot name, and each hosted plugin name. Code, not the
+   * template, owns these: a new host's content can mount in the task the host
+   * arrives, so its forwarder has to exist by then, and a render per name
+   * would cost the whole list each time. A slot name with no child gets no
+   * forwarder, so nothing is assigned to its slot in the chat.
+   */
+  private syncForwarders() {
+    const inner = this.innerContainer();
+    if (!inner) {
+      return;
+    }
+    const wanted = new Set(this.pluginSlotNames);
+    for (const child of this.children) {
+      if (child.slot) {
+        wanted.add(child.slot);
+      }
+    }
+    for (const [name, forwarder] of this.forwarders) {
+      if (!wanted.has(name)) {
+        forwarder.remove();
+        this.forwarders.delete(name);
+      }
+    }
+    for (const name of wanted) {
+      if (!this.forwarders.has(name)) {
+        const forwarder = document.createElement('slot');
+        forwarder.name = name;
+        forwarder.slot = name;
+        inner.appendChild(forwarder);
+        this.forwarders.set(name, forwarder);
+      }
+    }
   }
 
   disconnectedCallback() {
@@ -288,6 +352,8 @@ class ChatCustomElement extends FlattenedConfigElement {
     queueMicrotask(() => {
       if (!this.isConnected) {
         this.pluginHostController.disconnect();
+        this.childObserver?.disconnect();
+        this.slotObserver?.disconnect();
         this.releaseMount();
       }
     });
@@ -296,15 +362,12 @@ class ChatCustomElement extends FlattenedConfigElement {
 
   /**
    * Clears what this element holds for the current mount: its instance
-   * subscriptions and the slot names collected from them. Services keep
-   * running.
+   * subscriptions. The inner container shuts the chat down and takes back the
+   * content it placed here.
    */
   private releaseMount() {
     this._instance?.off(this._mountHandlers);
     this._mountHandlers = [];
-    this._userDefinedSlotNames = [];
-    this._writeableElementSlots = [];
-    this._customFooterSlotNames = [];
     this._instance = undefined;
   }
 
@@ -339,36 +402,8 @@ class ChatCustomElement extends FlattenedConfigElement {
           : this.defaultViewChangeHandler,
     });
 
-    if (!this.renderUserDefinedResponse) {
-      this.subscribe({
-        type: BusEventType.USER_DEFINED_RESPONSE,
-        handler: this.userDefinedHandler,
-      });
-      this.subscribe({
-        type: BusEventType.CHUNK_USER_DEFINED_RESPONSE,
-        handler: this.userDefinedHandler,
-      });
-    }
-
-    if (!this.renderCustomMessageFooter) {
-      // Legacy path: custom-element tracks slot names for manual slotting.
-      // When renderCustomMessageFooter is set, the inner cds-aichat-container handles everything.
-      this.subscribe({
-        type: BusEventType.CUSTOM_FOOTER_SLOT,
-        handler: this.customFooterHandler,
-      });
-    }
-
-    // No CUSTOM_REQUEST_FOOTER_SLOT subscription. Outbound has no legacy static-slot path to fall back on —
-    // the chat mints the slot name, so markup cannot name it — which leaves the inner cds-aichat-container as
-    // the only owner of that slot.
-    this.addWriteableElementSlots();
     await this.onBeforeRender?.(instance);
   };
-
-  private addWriteableElementSlots() {
-    this._writeableElementSlots = Object.keys(this._instance.writeableElements);
-  }
 
   // Annotated so the published declaration imports lit, a dependency, not lit-html.
   render(): TemplateResult {
@@ -379,38 +414,17 @@ class ChatCustomElement extends FlattenedConfigElement {
         .onAfterRender=${this.onAfterRender}
         .onBeforeRender=${this.onBeforeRenderOverride}
         .element=${this}
+        .hostPlacement=${this.hostPlacement}
         .renderUserDefinedResponse=${this.renderUserDefinedResponse}
         .renderCustomMessageFooter=${this.renderCustomMessageFooter}
         .renderCustomRequestFooter=${this.renderCustomRequestFooter}
         .renderUserDefinedInputNode=${this.renderUserDefinedInputNode}
-        exportparts="prompt-container">
-        ${this._writeableElementSlots.map(
-          (slot) => html`<slot name=${slot} slot=${slot}></slot>`
-        )}
-        ${
-          this.renderUserDefinedResponse
-            ? null
-            : this._userDefinedSlotNames.map(
-                (slot) => html`<slot name=${slot} slot=${slot}></slot>`
-              )
-        }
-        ${
-          this.renderCustomMessageFooter
-            ? null
-            : this._customFooterSlotNames.map(
-                (slot) =>
-                  html`<div slot=${slot}><slot name=${slot}></slot></div>`
-              )
-        }
-        ${this._pluginSlotNames.map(
-          (slot) => html`<slot name=${slot} slot=${slot}></slot>`
-        )}
-      </cds-aichat-container>
+        exportparts="prompt-container"></cds-aichat-container>
     `;
   }
 }
 
-export type { CdsAiChatCustomElementAttributes } from './types';
+export type { CdsAiChatCustomElementAttributes } from './types.js';
 
 export { ChatCustomElement };
 export default ChatCustomElement;
