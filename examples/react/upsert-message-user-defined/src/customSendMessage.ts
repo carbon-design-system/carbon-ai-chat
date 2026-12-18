@@ -33,7 +33,7 @@
 
 import {
   ButtonItemType,
-  ChatInstance,
+  ChatUIInstance,
   CustomSendMessageOptions,
   MessageRequest,
   MessageResponse,
@@ -181,7 +181,7 @@ function sleep(milliseconds: number, signal?: AbortSignal) {
 }
 
 async function completeStepsScenario(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   messageID: string,
   requestID: string,
   signal?: AbortSignal
@@ -209,7 +209,7 @@ async function completeStepsScenario(
 }
 
 async function runStepsScenario(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   requestID: string,
   signal?: AbortSignal
 ) {
@@ -233,7 +233,7 @@ async function runStepsScenario(
 async function customSendMessage(
   request: MessageRequest,
   requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   if (request.input.text === START_TRIGGER) {
     await runStepsScenario(instance, request.id, requestOptions.signal);

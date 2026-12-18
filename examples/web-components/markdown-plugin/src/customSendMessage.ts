@@ -22,7 +22,7 @@
  */
 
 import {
-  type ChatInstance,
+  type ChatUIInstance,
   type CustomSendMessageOptions,
   type MessageRequest,
   MessageResponseTypes,
@@ -43,7 +43,7 @@ $$\\sum_{n=1}^{\\infty} \\frac{1}{n^2} = \\frac{\\pi^2}{6}$$`;
 async function customSendMessage(
   _request: MessageRequest,
   _requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   instance.messaging.addMessage({
     output: {

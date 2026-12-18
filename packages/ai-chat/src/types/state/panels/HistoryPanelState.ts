@@ -10,7 +10,7 @@
 /**
  * The state of the history panel.
  */
-interface HistoryPanelState {
+interface HistoryPanelSlice {
   /**
    * Determines if the history panel should be open.
    */
@@ -20,4 +20,4 @@ interface HistoryPanelState {
   isMobile: boolean;
 }
 
-export type { HistoryPanelState };
+export type { HistoryPanelSlice };

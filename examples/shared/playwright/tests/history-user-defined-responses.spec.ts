@@ -11,7 +11,7 @@
  *
  * Runs against both the React and Web Components examples. Each host restores
  * three `user_defined` cards through `insertHistory`, and every card reads
- * `activeResponseId` from chat state to say whether it is the most recent
+ * `activeResponseID` from chat state to say whether it is the most recent
  * message.
  *
  * Checks that the chat mounts, that only the last restored card reads "Yes",
@@ -19,7 +19,7 @@
  * while the previously active card switches to "Nope".
  */
 
-import { PageObjectId } from '@carbon/ai-chat/server';
+import { PageObjectID } from '@carbon/ai-chat/server';
 import { expect, openExample, test, waitForChatReady } from '../helpers';
 
 const ACTIVE = 'Is this the most recent message? Yes';
@@ -27,12 +27,12 @@ const INACTIVE = 'Is this the most recent message? Nope';
 
 test.beforeEach(async ({ page }) => {
   await openExample(page);
-  await waitForChatReady(page, PageObjectId.INPUT);
+  await waitForChatReady(page, PageObjectID.INPUT);
 });
 
 test('mounts with a usable prompt', async ({ page }) => {
-  await expect(page.getByTestId(PageObjectId.CHAT_WIDGET)).toBeVisible();
-  await expect(page.getByTestId(PageObjectId.INPUT)).toBeEditable();
+  await expect(page.getByTestId(PageObjectID.CHAT_WIDGET)).toBeVisible();
+  await expect(page.getByTestId(PageObjectID.INPUT)).toBeEditable();
 });
 
 test('moves the active highlight from restored cards to a live card', async ({
@@ -55,7 +55,7 @@ test('moves the active highlight from restored cards to a live card', async ({
   await expect(card('Dashboard summary card.')).toContainText(INACTIVE);
   await expect(card('Reports overview card.')).toContainText(INACTIVE);
   await expect(card('Settings panel card.')).toContainText(ACTIVE);
-  await page.getByTestId(PageObjectId.INPUT).fill('user_defined');
+  await page.getByTestId(PageObjectID.INPUT).fill('user_defined');
   await page.getByRole('button', { name: /send/i }).click();
   await expect(card(liveCardText)).toContainText(ACTIVE);
   await expect(card('Settings panel card.')).toContainText(INACTIVE);

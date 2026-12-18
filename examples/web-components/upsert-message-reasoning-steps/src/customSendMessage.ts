@@ -29,7 +29,7 @@ import {
   MessageResponseTypes,
   MessageState,
   OptionItemPreference,
-  type ChatInstance,
+  type ChatUIInstance,
   type CustomSendMessageOptions,
   type MessageRequest,
 } from '@carbon/ai-chat';
@@ -52,7 +52,7 @@ function isScenarioKey(value: string): value is ScenarioKey {
   return Object.prototype.hasOwnProperty.call(scenarios, value);
 }
 
-function sendWelcome(instance: ChatInstance) {
+function sendWelcome(instance: ChatUIInstance) {
   // Replace with a real production implementation. This seeds the conversation
   // with a static welcome plus a dropdown listing every demo scenario. A fresh
   // `messageID` per call keeps repeated welcomes from colliding; COMPLETE makes
@@ -89,7 +89,7 @@ function sendWelcome(instance: ChatInstance) {
 async function customSendMessage(
   request: MessageRequest,
   requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   const trimmedText = request.input.text?.trim() ?? '';
 

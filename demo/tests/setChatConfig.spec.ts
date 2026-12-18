@@ -5,7 +5,7 @@
  *  LICENSE file in the root directory of this source tree.
  */
 
-import { PageObjectId } from '@carbon/ai-chat/server';
+import { PageObjectID } from '@carbon/ai-chat/server';
 import { test, expect } from './fixtures';
 import { DemoPageObjectId } from './utils';
 import {
@@ -74,7 +74,7 @@ test('setChatConfig configuration mode functionality', async ({ page }) => {
 
   await waitForSetChatConfigApplied(page);
   await openChatWindow(page);
-  await waitForChatReady(page, { panelTestId: PageObjectId.MAIN_PANEL });
+  await waitForChatReady(page, { panelTestId: PageObjectID.MAIN_PANEL });
 
   // 4. Assertions for setChatConfig mode activation - sidebar should still be visible but with different content
   await expect(
@@ -89,8 +89,8 @@ test('setChatConfig configuration mode functionality', async ({ page }) => {
   // Check if title was updated (scoped to chat_header)
   await expect(
     page
-      .getByTestId(PageObjectId.CHAT_HEADER)
-      .getByTestId(PageObjectId.HEADER_TITLE)
+      .getByTestId(PageObjectID.CHAT_HEADER)
+      .getByTestId(PageObjectID.HEADER_TITLE)
   ).toContainText('Test Title 1');
 
   // Phase 2: Page Refresh & Error State
@@ -119,8 +119,8 @@ test('setChatConfig configuration mode functionality', async ({ page }) => {
   ).not.toBeVisible();
 
   // Verify chat is not started (no launcher should be visible)
-  await expect(page.getByTestId(PageObjectId.LAUNCHER)).not.toBeVisible();
-  await expect(page.getByTestId(PageObjectId.MAIN_PANEL)).not.toBeVisible();
+  await expect(page.getByTestId(PageObjectID.LAUNCHER)).not.toBeVisible();
+  await expect(page.getByTestId(PageObjectID.MAIN_PANEL)).not.toBeVisible();
 
   // Phase 3: Recovery & Different Property
 
@@ -134,15 +134,15 @@ test('setChatConfig configuration mode functionality', async ({ page }) => {
   });
 
   await openChatWindow(page);
-  await waitForChatReady(page, { panelTestId: PageObjectId.MAIN_PANEL });
+  await waitForChatReady(page, { panelTestId: PageObjectID.MAIN_PANEL });
 
   // 8. Assertions for recovery - sidebar should be visible again with Leave button
 
   // Verify the header name is also applied in the main panel (scoped to chat_header)
   await expect(
     page
-      .getByTestId(PageObjectId.CHAT_HEADER)
-      .getByTestId(PageObjectId.HEADER_NAME)
+      .getByTestId(PageObjectID.CHAT_HEADER)
+      .getByTestId(PageObjectID.HEADER_NAME)
   ).toContainText('Test Assistant');
 
   await expect(
@@ -178,8 +178,8 @@ test('setChatConfig mode without config prevents chat startup', async ({
   ).not.toBeVisible();
 
   // Chat should NOT be started - no launcher visible
-  await expect(page.getByTestId(PageObjectId.LAUNCHER)).not.toBeVisible();
-  await expect(page.getByTestId(PageObjectId.MAIN_PANEL)).not.toBeVisible();
+  await expect(page.getByTestId(PageObjectID.LAUNCHER)).not.toBeVisible();
+  await expect(page.getByTestId(PageObjectID.MAIN_PANEL)).not.toBeVisible();
 
   // Calling setChatConfig should start the chat
   await page.evaluate(async () => {
@@ -196,7 +196,7 @@ test('setChatConfig mode without config prevents chat startup', async ({
   await waitForChatReady(page);
 
   // Now chat should be started.
-  await expect(page.getByTestId(PageObjectId.MAIN_PANEL)).toBeVisible({
+  await expect(page.getByTestId(PageObjectID.MAIN_PANEL)).toBeVisible({
     timeout: 15000,
   });
   await expect(page.getByTestId(DemoPageObjectId.CONFIG_SIDEBAR)).toBeVisible();

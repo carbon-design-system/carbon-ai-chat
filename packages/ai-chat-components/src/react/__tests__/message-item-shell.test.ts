@@ -1,5 +1,4 @@
 /**
- * @jest-environment-options {"customExportConditions": ["browser"]}
  * @license
  *
  * Copyright IBM Corp. 2026
@@ -7,8 +6,6 @@
  * This source code is licensed under the Apache-2.0 license found in the
  * LICENSE file in the root directory of this source tree.
  */
-
-/* eslint jsdoc/check-tag-names: ["error", { "definedTags": ["jest-environment-options"] }] */
 
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
@@ -54,8 +51,8 @@ test('forwards rowType, fullWidth, and hideAvatar to the element', async () => {
 });
 
 test('forwards focusHandleLabel and the move-focus and announce callbacks', async () => {
-  const onMessageItemShellMoveFocus = jest.fn();
-  const onMessageItemShellAnnounce = jest.fn();
+  const onMessageItemShellMoveFocus = vi.fn();
+  const onMessageItemShellAnnounce = vi.fn();
   await act(async () =>
     root.render(
       React.createElement(
