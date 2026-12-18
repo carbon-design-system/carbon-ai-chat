@@ -13,6 +13,7 @@ import { iconLoader } from '@carbon/web-components/es/globals/internal/icon-load
 import UserAvatar32 from '@carbon/icons/es/user--avatar/32.js';
 import { prefix } from '../../globals/settings.js';
 import commonStyles from '../../globals/scss/common.scss?lit';
+import { stylesForHost } from '../../globals/utils/host-styles.js';
 import styles from './aichat-user-avatar.scss?lit';
 
 const blockClass = `${prefix}-aichat-user-avatar`;
@@ -38,7 +39,7 @@ class CDSAIChatUserAvatar extends LitElement {
     return blockClass;
   }
 
-  static styles = [commonStyles, styles];
+  static styles = [commonStyles, stylesForHost(styles, this.is)];
 
   /**
    * The user's name. Its first character is the fallback initial when the
