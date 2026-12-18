@@ -272,7 +272,7 @@ Replace the built-in prompt line with input components from `@carbon/ai-chat-com
 | `messaging.customSendMessage` | Config | Runs the local mock transport. |
 | `layout.showFrame` / `openChatByDefault` | Config | Opens the chat without its floating frame. |
 
-The input components handle text editing and keyboard behavior. The host owns labels, send handling, errors, limits, busy state, and uploads. This text-only example does not add uploads. Host uploads do not use the built-in queue or its public in-flight flag.
+The input components handle text editing and keyboard behavior. The host owns labels, send handling, errors, limits, busy state, and uploads. This text-only example does not add uploads. A host prompt line can attach files with `instance.messaging.addFile` and `removeFile`. These use the chat's own upload steps, so `pendingUploads` and `hasInFlightUploads` track the files, and sends are refused while one uploads.
 
 Public state does not expose all built-in lockouts or a stop-streaming control. This example blocks sends during a human-agent session; it does not add service-desk routing. Send `fail` to try an error, then edit your draft and retry.
 
@@ -570,7 +570,7 @@ React example that rehydrates a conversation containing multiple `user_defined` 
 
 ### [Custom message footer](./messages-custom-footer/README.md)
 
-Render your own content beneath an assistant message — here a copy button — with the `renderCustomMessageFooter` render prop.
+Render your own content beneath an assistant message — here a copy button — with the `renderCustomResponseFooter` render prop.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-react-messages-custom-footer`
 
@@ -580,8 +580,8 @@ Render your own content beneath an assistant message — here a copy button — 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
 | `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat into a host element you style. |
-| `renderCustomMessageFooter` | `@carbon/ai-chat` component prop | Renders the footer for each `custom_footer_slot`. |
-| `RenderCustomMessageFooter` | `@carbon/ai-chat` type | Types the footer render prop. |
+| `renderCustomResponseFooter` | `@carbon/ai-chat` component prop | Renders the footer for each `custom_footer_slot`. |
+| `RenderCustomResponseFooter` | `@carbon/ai-chat` type | Types the footer render prop. |
 | `messaging.customSendMessage` | `@carbon/ai-chat` config prop | Mock backend that attaches the footer slot. |
 | `message_item_options.custom_footer_slot` | `@carbon/ai-chat` message field | Enables the footer and carries `additional_data`. |
 | `layout.showFrame` / `openChatByDefault` | `@carbon/ai-chat` config props | Full-screen baseline. |

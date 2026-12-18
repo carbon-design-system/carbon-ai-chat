@@ -24,7 +24,7 @@ import type { ChatRenderer } from '../web-components/shared/react-renderer';
 import { ChatContainerProps } from '../types/component/ChatContainer';
 import { WriteableElementName } from '../types/instance/WriteableElements';
 import { FLATTENED_PUBLIC_CONFIG_FIELDS } from '../web-components/shared/flattenedPublicConfig';
-import { isBrowser } from '../chat/utils/browserUtils';
+import { isBrowser } from '../sdk/utils/browserUtils';
 
 // This component renders nothing on a server, but its hooks still run there,
 // and React 17 and 18 warn that a layout effect does nothing during server
@@ -167,7 +167,7 @@ function ChatContainer(
     onViewPreChange,
     renderUserDefinedResponse,
     renderUserDefinedInputNode,
-    renderCustomMessageFooter,
+    renderCustomResponseFooter,
     renderCustomRequestFooter,
     renderWriteableElements,
     element,
@@ -187,6 +187,7 @@ function ChatContainer(
     onAfterRender,
     onViewChange,
     onViewPreChange,
+    hostRendersCustomRequestFooter: Boolean(renderCustomRequestFooter),
     hostRendersCustomPromptLine:
       renderWriteableElements?.[WriteableElementName.CUSTOM_PROMPT_LINE] !=
       null,
@@ -236,7 +237,7 @@ function ChatContainer(
             {...hosted.inputs}
             renderUserDefinedResponse={renderUserDefinedResponse}
             renderUserDefinedInputNode={renderUserDefinedInputNode}
-            renderCustomMessageFooter={renderCustomMessageFooter}
+            renderCustomResponseFooter={renderCustomResponseFooter}
             renderCustomRequestFooter={renderCustomRequestFooter}
             renderWriteableElements={renderWriteableElements}
           />,
@@ -247,4 +248,4 @@ function ChatContainer(
   );
 }
 
-export { ChatContainer, ChatContainerProps };
+export { ChatContainer, type ChatContainerProps };

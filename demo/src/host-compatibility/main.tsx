@@ -46,8 +46,12 @@ import React, {
   type ReactNode,
 } from 'react';
 import { createRoot } from 'react-dom/client';
+import {
+  installNativeAutocompleteHarness,
+  type NativeAutocompleteHarness,
+} from './native-autocomplete';
 
-interface Harness {
+interface Harness extends NativeAutocompleteHarness {
   reactInstance?: ChatInstance;
   wcInstance?: ChatInstance;
   setTheme?: (theme: string) => void;
@@ -109,6 +113,7 @@ const config: PublicConfig = {
 };
 
 const ThemeContext = createContext('none');
+installNativeAutocompleteHarness(harness, ThemeContext);
 
 function Counter() {
   const theme = useContext(ThemeContext);
@@ -162,7 +167,7 @@ async function mountReact(surface?: string) {
   const slotProps = surface
     ? {
         renderUserDefinedResponse: () => pageStyled('user-defined-response'),
-        renderCustomMessageFooter: () => pageStyled('message-footer'),
+        renderCustomResponseFooter: () => pageStyled('message-footer'),
         renderCustomRequestFooter: () => pageStyled('request-footer'),
         renderUserDefinedInputNode: ({ node }: { node: { type?: string } }) =>
           node.type === 'taskCard' ? pageStyled('input-node') : null,
@@ -235,13 +240,15 @@ async function mountWebComponent(surface: string) {
   }
   const element = document.createElement(tagName) as HTMLElement &
     Record<string, unknown>;
+  element.id = 'host-compat-wc';
   if (surface === 'wc-custom') {
     element.className = 'sized';
   }
   element.config = config;
   element.renderUserDefinedResponse = () =>
     pageStyledElement('user-defined-response');
-  element.renderCustomMessageFooter = () => pageStyledElement('message-footer');
+  element.renderCustomResponseFooter = () =>
+    pageStyledElement('message-footer');
   element.renderCustomRequestFooter = () => pageStyledElement('request-footer');
   element.renderUserDefinedInputNode = ({
     node,
@@ -260,6 +267,11 @@ async function mountWebComponent(surface: string) {
 
 async function run() {
   const params = new URLSearchParams(window.location.search);
+  if (params.get('autocomplete') === 'both') {
+    await mountReact('react-custom');
+    await mountWebComponent('wc-custom');
+    return;
+  }
   const surface = params.get('surface');
   if (surface?.startsWith('wc-')) {
     await mountWebComponent(surface);

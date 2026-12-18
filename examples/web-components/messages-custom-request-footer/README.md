@@ -7,7 +7,7 @@ Render your own content beneath a user message — here a copy button — with t
 - Rendering a footer under every user message with `renderCustomRequestFooter`, which returns an element for the slot.
 - Reading `message.input.text` to copy what the user submitted, so they can reuse or edit an earlier request.
 - A mock backend that sends nothing special. Outbound footers need no field on the wire, so `customSendMessage` here only replies with text.
-- Leaving `renderCustomMessageFooter` unset, so assistant replies get no footer and the two callbacks stay independent.
+- Leaving `renderCustomResponseFooter` unset, so assistant replies get no footer and the two callbacks stay independent.
 - Hosting the chat full screen with `<cds-aichat-custom-element>`, `layout.showFrame: false`, and `openChatByDefault`.
 
 ## When to use this pattern

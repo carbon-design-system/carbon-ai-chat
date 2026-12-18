@@ -114,6 +114,8 @@ See {@link ChatContainerProps} for the accepted props.
 
 To call instance methods later, capture the {@link ChatInstance} from {@link ChatContainerProps.onBeforeRender | onBeforeRender} or {@link ChatContainerProps.onAfterRender | onAfterRender}. See those props for an example.
 
+The chat input is ready to use once `onAfterRender` runs. A first effect in content you render, such as a user-defined response or a writeable element, can run before the input editor is in place. A call such as `requestFocus` can then do nothing. Wait for `onAfterRender` before you call it.
+
 ## User-defined responses
 
 This component can also manage `user_defined` responses (see {@link UserDefinedItem}). To learn what they are and how they're styled, see [Customizing responses](./Responses.md). You must pass a {@link ChatContainerProps.renderUserDefinedResponse | renderUserDefinedResponse} function as a render prop, which returns a React component that renders content for the message tied to that response.
@@ -231,11 +233,11 @@ See the [happy-dom example](https://github.com/carbon-design-system/carbon-ai-ch
 
 ## Custom message footer
 
-Insert a `custom_footer_slot` in assistant messages to render your own content beneath them — copy and share actions, ratings, or links. See [Custom message footer](./CustomMessageFooter.md) for the concept. In React, pass a {@link ChatContainerProps.renderCustomMessageFooter | renderCustomMessageFooter} render prop that returns the footer component:
+Insert a `custom_footer_slot` in assistant messages to render your own content beneath them — copy and share actions, ratings, or links. See [Custom message footer](./CustomMessageFooter.md) for the concept. In React, pass a {@link ChatContainerProps.renderCustomResponseFooter | renderCustomResponseFooter} render prop that returns the footer component:
 
 ```tsx
 <ChatContainer
-  renderCustomMessageFooter={(
+  renderCustomResponseFooter={(
     slotName,
     message,
     messageItem,
@@ -266,8 +268,9 @@ Render your own content beneath a **user** message — a copy button, an edit ac
 />
 ```
 
-Your backend sends nothing extra for this. Passing the render prop is the whole opt-in, so a host using only `renderCustomMessageFooter` gets no footers on user messages. Like the other render props it runs on every render, so keep per-render work out of it. For the full component, see the [custom request footer example](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/react/messages-custom-request-footer).
+Your backend sends nothing extra for this. Passing the render prop is the whole opt-in, so a host using only `renderCustomResponseFooter` gets no footers on user messages. Like the other render props it runs on every render, so keep per-render work out of it. For the full component, see the [custom request footer example](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/react/messages-custom-request-footer).
 
 ## Related
 
+- [Keeping a chat through a remount](./Lifecycle.md) — keep the conversation when the chat leaves the page and comes back, or start fresh on logout.
 - [UI customization](./Customization.md) — theme the chat, control its layout, and inject your own content into slots, panels, responses, and footers.

@@ -22,7 +22,7 @@ import {
 } from '../types/events/eventBusTypes';
 import { ChatContainer, ChatContainerProps } from './ChatContainer';
 import { FLATTENED_PUBLIC_CONFIG_FIELDS } from '../web-components/shared/flattenedPublicConfig';
-import { isBrowser } from '../chat/utils/browserUtils';
+import { isBrowser } from '../sdk/utils/browserUtils';
 
 /**
  * Properties for the ChatContainer React component. This interface extends
@@ -145,7 +145,7 @@ function ChatCustomElement(
     onViewPreChange,
     renderUserDefinedResponse,
     renderUserDefinedInputNode,
-    renderCustomMessageFooter,
+    renderCustomResponseFooter,
     renderCustomRequestFooter,
     renderWriteableElements,
     className,
@@ -207,7 +207,7 @@ function ChatCustomElement(
           onViewChange={onViewChange || defaultViewChangeHandler}
           renderUserDefinedResponse={renderUserDefinedResponse}
           renderUserDefinedInputNode={renderUserDefinedInputNode}
-          renderCustomMessageFooter={renderCustomMessageFooter}
+          renderCustomResponseFooter={renderCustomResponseFooter}
           renderCustomRequestFooter={renderCustomRequestFooter}
           renderWriteableElements={renderWriteableElements}
           element={containerRef.current}
