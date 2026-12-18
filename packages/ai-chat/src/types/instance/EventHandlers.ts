@@ -76,13 +76,13 @@ export interface EventHandlers {
    * @param handlers The handler or handlers along with the event type to start listening for an event.
    * @returns The instance for method chaining.
    *
-   * @example Run a handler only on the first chat-ready event
+   * @example Run a handler only on the first response
    * ```ts
    * import { BusEventType } from "@carbon/ai-chat";
    *
    * instance.once({
-   *   type: BusEventType.CHAT_READY,
-   *   handler: () => console.log("chat is ready"),
+   *   type: BusEventType.RECEIVE,
+   *   handler: () => console.log("first response received"),
    * });
    * ```
    */
@@ -99,26 +99,36 @@ export interface EventHandlers {
  * {@link ChatInstanceMessaging.addMessage} inside a {@link BusEventType.RECEIVE} handler. After 10 seconds the chat
  * rejects that inner call and skips its handlers.
  *
+ * @typeParam T The event this handler receives.
+ * @typeParam I The instance this handler receives. Defaults to {@link ChatInstance}; handlers registered
+ * on a conversation with no interface receive that conversation, without the interface members.
  * @category Instance
+ * @category SDK
  */
-export type EventBusHandler<T extends BusEvent = BusEvent> = (
+export type EventBusHandler<T extends BusEvent = BusEvent, I = ChatInstance> = (
   event: T,
-  instance: ChatInstance
+  instance: I
 ) => unknown;
 
 /**
  * The type of the object that is passed to the event bus functions (e.g. "on") when registering a handler.
  *
+ * @typeParam I The instance the handler receives. Defaults to {@link ChatInstance}.
+ * @typeParam E The event types the handler can register for. Defaults to every {@link BusEventType}.
  * @category Instance
+ * @category SDK
  */
-export interface TypeAndHandler {
+export interface TypeAndHandler<
+  I = ChatInstance,
+  E extends BusEventType = BusEventType,
+> {
   /**
    * The type of event this handler is for.
    */
-  type: BusEventType;
+  type: E;
 
   /**
    * The handler for events of this type.
    */
-  handler: EventBusHandler;
+  handler: EventBusHandler<BusEvent, I>;
 }

@@ -15,6 +15,7 @@ import {
   MessageResponse,
 } from '../messaging/Messages';
 import type { ChatInstance } from '../instance/ChatInstance';
+import type { ChatSDKServiceDeskConfig } from './ChatSDKServiceDeskConfig';
 import type { FileUploadCapabilities } from '../instance/FileUploadCapabilities';
 
 // Canonical declarations live in @carbon/ai-chat-components; local
@@ -24,7 +25,7 @@ import type { FileUploadCapabilities } from '../instance/FileUploadCapabilities'
 import {
   FileStatusValue as _FileStatusValue,
   type FileUpload as _FileUpload,
-} from '@carbon/ai-chat-components/es/components/aichat-prompt-line/types.js';
+} from '@carbon/ai-chat-components/es/components/aichat-prompt-line/file-upload-types.js';
 
 /**
  * Lifecycle status for a {@link FileUpload}. Values:
@@ -32,6 +33,7 @@ import {
  * `COMPLETE` (processing finished), `SUCCESS` (upload finished cleanly).
  *
  * @category Service desk
+ * @category SDK
  */
 export const FileStatusValue = _FileStatusValue;
 export type FileStatusValue = _FileStatusValue;
@@ -41,6 +43,7 @@ export type FileStatusValue = _FileStatusValue;
  * {@link FileStatusValue} and any error metadata.
  *
  * @category Service desk
+ * @category SDK
  * @interface
  */
 export type FileUpload = _FileUpload;
@@ -48,9 +51,15 @@ export type FileUpload = _FileUpload;
 /**
  * The section of the public config that contains configuration options for service desk integrations.
  *
+ * It has every service desk setting of a conversation with no interface except
+ * `onScreenShareRequest`: the prebuilt chat always asks the user with its own consent modal.
+ *
  * @category Service desk
  */
-export interface ServiceDeskPublicConfig {
+export interface ServiceDeskPublicConfig extends Omit<
+  ChatSDKServiceDeskConfig,
+  'onScreenShareRequest'
+> {
   /**
    * The timeout value in seconds to use when determining agent availability. When a connect_to_agent response is
    * received, the system will ask the service desk if any agents are available. If no response is received within
@@ -87,6 +96,7 @@ export interface ServiceDeskPublicConfig {
  * Represents the different states for the availability of a human agent from a service desk.
  *
  * @category Service desk
+ * @category SDK
  */
 export enum HumanAgentsOnlineStatus {
   /**
@@ -109,9 +119,12 @@ export enum HumanAgentsOnlineStatus {
 /**
  * The parameters that are passed to a service desk factory.
  *
+ * @typeParam I The instance the factory receives. Defaults to {@link ChatInstance}; a factory on a
+ * conversation with no interface receives that conversation, without the interface members.
  * @category Service desk
+ * @category SDK
  */
-export interface ServiceDeskFactoryParameters {
+export interface ServiceDeskFactoryParameters<I = ChatInstance> {
   /**
    * The callback used by the service desk to communicate with the widget.
    */
@@ -120,7 +133,7 @@ export interface ServiceDeskFactoryParameters {
   /**
    * The instance of Carbon AI Chat.
    */
-  instance: ChatInstance;
+  instance: I;
 
   /**
    * Any state that was stored for the service desk. This value may be undefined if no state has been stored.
@@ -133,7 +146,11 @@ export interface ServiceDeskFactoryParameters {
  * chat to do something. When a service desk integration instance is created, Carbon AI Chat will provide an
  * implementation of this interface to the integration for it to use.
  *
+ * The status notes these methods describe, such as the agent-joined message, are the prebuilt chat's. A chat with
+ * no interface updates its state and fires its events, but adds no note.
+ *
  * @category Service desk
+ * @category SDK
  */
 export interface ServiceDeskCallback<TPersistedStateType = unknown> {
   /**
@@ -199,9 +216,9 @@ export interface ServiceDeskCallback<TPersistedStateType = unknown> {
   beginTransferToAnotherAgent(profile?: ResponseUserProfile): Promise<void>;
 
   /**
-   * Informs the chat widget that the agent has left the conversation. This does not end the conversation itself,
-   * rather the only action that occurs is the visitor receives the agent left status message. If the user sends
-   * another message, it is up to the service desk to decide what to do with it.
+   * Informs the chat widget that the agent has left the conversation. This does not end the conversation itself.
+   * The chat clears the agent's profile, and the prebuilt chat shows the user an agent-left status message. If the
+   * user sends another message, it is up to the service desk to decide what to do with it.
    */
   agentLeftChat(): Promise<void>;
 
@@ -226,12 +243,12 @@ export interface ServiceDeskCallback<TPersistedStateType = unknown> {
    *
    * The second occurs after the user has sent the file and the service desk has begun to upload the file. In this
    * case, the file no longer appears in the input area but appears as a sent message in the message list. If an
-   * error occurs during this time, an icon will appear next to the message to indicate an error occurred and an
-   * error message will be added to the message list.
+   * error occurs during this time, an icon will appear next to the message to indicate an error occurred, and the
+   * prebuilt chat adds the error message to the message list.
    *
    * @param fileID The ID of the file upload to update.
    * @param isError Indicates that the upload has an error or failed to upload.
-   * @param errorMessage An error message to display along with a file in error.
+   * @param errorMessage An error message to display along with a file in error. Only the prebuilt chat shows it.
    */
   setFileUploadStatus(
     fileID: string,
@@ -270,6 +287,9 @@ export interface ServiceDeskCallback<TPersistedStateType = unknown> {
    * ServiceDeskFactoryParameters.persistedState property. This data may also be retrieved by using the
    * {@link persistedState} method.
    *
+   * In 2.0.0 this state survives a reload only when the host saves `humanAgentState` through
+   * {@link PublicConfig.persistedState}.
+   *
    * @param state The state to update.
    * @param mergeWithCurrent Indicates if the new state should be merged into the existing state. If false, then the
    * existing state will be fully replaced with the new state. Merging with existing state expects the state to be
@@ -285,6 +305,7 @@ export interface ServiceDeskCallback<TPersistedStateType = unknown> {
  * The set of capabilities and parameters that are supported by the service desk.
  *
  * @category Service desk
+ * @category SDK
  */
 export type ServiceDeskCapabilities = FileUploadCapabilities;
 
@@ -292,6 +313,7 @@ export type ServiceDeskCapabilities = FileUploadCapabilities;
  * The possible state changes for a screen sharing request.
  *
  * @category Service desk
+ * @category SDK
  */
 export enum ScreenShareState {
   /**
@@ -323,6 +345,7 @@ export enum ScreenShareState {
  * first goes to estimatedWaitTime, then positionInQueue, and then message.
  *
  * @category Service desk
+ * @category SDK
  */
 export interface AgentAvailability {
   /**
@@ -345,6 +368,7 @@ export interface AgentAvailability {
  * The possible events that may have some form of error status.
  *
  * @category Service desk
+ * @category SDK
  */
 export enum ErrorType {
   /**
@@ -387,6 +411,7 @@ interface BaseErrorInfo {
  * treat the chat as having ended (or never started).
  *
  * @category Service desk
+ * @category SDK
  */
 export interface ConnectingErrorInfo extends BaseErrorInfo {
   /**
@@ -395,8 +420,8 @@ export interface ConnectingErrorInfo extends BaseErrorInfo {
   type: ErrorType.CONNECTING;
 
   /**
-   * An optional message that is displayed to the user in the assistant view. If this value is not provided, a default
-   * message will be shown instead.
+   * An optional message that the prebuilt chat displays to the user in the assistant view. If this value is not
+   * provided, the prebuilt chat shows a default message instead. A chat with no interface adds neither.
    *
    * Note that support for this field was added in Carbon AI Chat 6.7.0. It will be ignored in earlier versions.
    */
@@ -409,6 +434,7 @@ export interface ConnectingErrorInfo extends BaseErrorInfo {
  * agent to join, it will be treated as a {@link ErrorType.CONNECTING} error instead.
  *
  * @category Service desk
+ * @category SDK
  */
 export interface DisconnectedErrorInfo extends BaseErrorInfo {
   /**
@@ -427,6 +453,7 @@ export interface DisconnectedErrorInfo extends BaseErrorInfo {
  * This error is used to report when there was an error sending a message to the agent.
  *
  * @category Service desk
+ * @category SDK
  */
 export interface UserMessageErrorInfo extends BaseErrorInfo {
   /**
@@ -446,6 +473,7 @@ export interface UserMessageErrorInfo extends BaseErrorInfo {
  * where the type property is the discriminating value that determines which child interface is to be used.
  *
  * @category Service desk
+ * @category SDK
  */
 export type ServiceDeskErrorInfo =
   ConnectingErrorInfo | DisconnectedErrorInfo | UserMessageErrorInfo;
@@ -454,6 +482,7 @@ export type ServiceDeskErrorInfo =
  * Additional options that may be passed to the service desk when a chat is started.
  *
  * @category Service desk
+ * @category SDK
  */
 export interface StartChatOptions<TPayloadType = unknown> {
   /**
@@ -466,6 +495,7 @@ export interface StartChatOptions<TPayloadType = unknown> {
  * Additional info that may be provided when a chat is ended.
  *
  * @category Service desk
+ * @category SDK
  */
 export interface EndChatInfo<TPayloadType = unknown> {
   /**
@@ -485,6 +515,7 @@ export interface EndChatInfo<TPayloadType = unknown> {
  * This is a set of additional data that may be included when the user sends a message to an agent.
  *
  * @category Service desk
+ * @category SDK
  */
 export interface AdditionalDataToAgent {
   /**
@@ -499,6 +530,7 @@ export interface AdditionalDataToAgent {
  * widget and the implementation of the human agent interface with one of the various supported service desks.
  *
  * @category Service desk
+ * @category SDK
  */
 export interface ServiceDesk {
   /**
