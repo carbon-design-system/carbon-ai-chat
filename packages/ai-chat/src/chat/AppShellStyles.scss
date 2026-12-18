@@ -9,8 +9,8 @@
    IMPORTS & SETUP
    ============================================================================ */
 
+@use 'sass:list';
 @use 'sass:meta';
-@use '@carbon/styles/scss/themes';
 @use '@carbon/layout';
 @use '@carbon/styles/scss/theme';
 
@@ -31,9 +31,27 @@ Chat custom css properties
 
 @use '@carbon/colors';
 
-// Import shared tokens from @carbon/ai-chat-components
-// These are the public configurable tokens that are shared across both packages
-@use '@carbon/ai-chat-components/scss/custom-properties' as shared-tokens;
+// The contextual layer tokens Carbon's components and the chat's own rules
+// read with no fallback, each with Carbon's first-layer token and value. The
+// chat sets each one from the page's first-layer token, or from Carbon's
+// first-layer value where the page sets none, as cds-layer did at level 0.
+$-layer-tokens: (
+  'layer': 'layer-01' '#f4f4f4',
+  'layer-active': 'layer-active-01' '#c6c6c6',
+  'layer-background': 'layer-background-01' '#ffffff',
+  'layer-hover': 'layer-hover-01' '#e8e8e8',
+  'layer-selected': 'layer-selected-01' '#e0e0e0',
+  'layer-selected-hover': 'layer-selected-hover-01' '#d1d1d1',
+  'layer-accent': 'layer-accent-01' '#e0e0e0',
+  'layer-accent-hover': 'layer-accent-hover-01' '#d1d1d1',
+  'layer-accent-active': 'layer-accent-active-01' '#a8a8a8',
+  'field': 'field-01' '#f4f4f4',
+  'field-hover': 'field-hover-01' '#e8e8e8',
+  'border-subtle': 'border-subtle-00' '#e0e0e0',
+  'border-subtle-selected': 'border-subtle-selected-01' '#c6c6c6',
+  'border-strong': 'border-strong-01' '#8d8d8d',
+  'border-tile': 'border-tile-01' '#c6c6c6',
+);
 
 .cds-aichat--container--render {
   box-sizing: border-box;
@@ -48,18 +66,13 @@ Chat custom css properties
    * `get-var(name, default)` helper, e.g. `var(--cds-aichat-width, 380px)`.
    *
    * Keeping the defaults in the consumer fallback — instead of declaring them
-   * here — lets a host page (or `layout.customProperties`) override any token by
-   * setting the matching --cds-aichat-* property. A value declared on this
+   * here — lets a host page override any token by setting the matching
+   * --cds-aichat-* property. A value declared on this
    * wrapper would shadow the inherited host value and silently win.
    *
-   * Contextual overrides are the deliberate exception: the phone and
-   * rounded-corner blocks below still declare tokens so those modes win over a
-   * host value.
+   * Contextual overrides are the deliberate exception: the phone block below
+   * still declares tokens so that mode wins over a host value.
    */
-}
-
-.cds-aichat--container--render .cds-aichat--widget--rounded {
-  --cds-aichat-border-radius: #{layout.$spacing-03};
 }
 
 .cds-aichat--container--render.cds-aichat--is-phone {
@@ -82,35 +95,31 @@ Chat custom css properties
 }
 
 /* ============================================================================
-   CARBON THEME INTEGRATION
-   Carbon Design System theme classes
-   ============================================================================ */
-
-.cds--white {
-  @include theme.theme(themes.$white);
-}
-
-.cds--g10 {
-  @include theme.theme(themes.$g10);
-}
-
-.cds--g90 {
-  @include theme.theme(themes.$g90);
-}
-
-.cds--g100 {
-  @include theme.theme(themes.$g100);
-}
-
-/* ============================================================================
    GLOBAL COMPONENT OVERRIDES
    Styles for Carbon components used within the chat
    ============================================================================ */
 
-.cds-aichat--dark,
-.cds--g90,
-.cds--g100 {
-  scrollbar-color: theme.$layer-03 theme.$layer-01;
+// Light or dark follows `--cds-color-scheme` where the chat renders: `dark` is
+// dark and anything else is light. Each illustration renders both versions.
+// A browser without style queries shows the light art and its own scrollbar.
+.cds-aichat--color-scheme-dark {
+  display: none;
+}
+
+@container style(--cds-color-scheme: dark) {
+  .cds-aichat--color-scheme-light {
+    display: none;
+  }
+
+  .cds-aichat--color-scheme-dark {
+    display: unset;
+  }
+
+  // On the element below the render container, because an element can't
+  // query its own style. The shell's scroll areas inherit the color.
+  .cds-aichat--widget__layer {
+    scrollbar-color: theme.$layer-03 theme.$layer-01;
+  }
 }
 
 /* ============================================================================
@@ -153,7 +162,7 @@ Chat custom css properties
 
 // Prompt-line writeable slots sit inside the input composer and double as
 // floating-menu containers for Carbon tooltips/popovers slotted into them, so they
-// need their own positioning context. Occupancy gating in PromptLineWriteableSlot
+// need their own positioning context. Occupancy gating in PromptLineSlot
 // keeps an empty slot out of the flex flow (so it adds no gap before the prompt line
 // or send button) while leaving this a real, sized box whenever it has content.
 [data-prompt-line-slot] {
@@ -269,27 +278,6 @@ Chat custom css properties
 @include chat-float-layout.float-positioning;
 
 /* ============================================================================
-   CHAT CONTAINER
-   Main inner chat container and theme variants
-   ============================================================================ */
-
-.cds-aichat {
-  display: flex;
-  box-sizing: border-box;
-  flex: 1;
-  flex-direction: column;
-  align-content: stretch;
-  align-items: stretch;
-  border-radius: 0;
-  margin: 0;
-  background-color: theme.$chat-shell-background;
-  block-size: 100%;
-  color: theme.$text-primary;
-  inline-size: 100%;
-  text-align: start;
-}
-
-/* ============================================================================
    RTL & INTERNATIONALIZATION
    Right-to-left language support and icon handling
    ============================================================================ */
@@ -300,12 +288,6 @@ Chat custom css properties
   transform: scaleX(-1);
 }
 
-.cds-aichat--container--render[dir='rtl']
-  .cds-aichat--direction-has-reversible-svg.cds-aichat--reverse-icon
-  svg {
-  transform: scaleX(1);
-}
-
 /* ============================================================================
    MISCELLANEOUS
    Other utility styles and configurations
@@ -314,6 +296,12 @@ Chat custom css properties
 .cds-aichat--widget__layer {
   block-size: 100%;
   inline-size: 100%;
+
+  @each $token, $first-layer in $-layer-tokens {
+    $source: list.nth($first-layer, 1);
+    $value: list.nth($first-layer, 2);
+    --cds-#{$token}: var(--cds-#{$source}, #{$value});
+  }
 }
 
 .cds-aichat--widget__layer--hidden {
@@ -322,19 +310,4 @@ Chat custom css properties
 
 .cds-aichat--widget--max-width {
   --cds-aichat-border-radius: 0;
-}
-
-.cds-aichat--panel-header-content {
-  margin: auto;
-  max-inline-size: chat-theme.$messages-max-width;
-}
-
-.cds-aichat--panel-header {
-  border-block-end: 1px solid theme.$border-subtle-01;
-}
-
-.cds-aichat--panel-header--full-width {
-  .cds-aichat--panel-header-content {
-    max-inline-size: 100%;
-  }
 }

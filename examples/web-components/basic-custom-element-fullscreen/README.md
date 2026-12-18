@@ -5,14 +5,14 @@ Fullscreen chat driven by `<cds-aichat-custom-element>`, letting the host elemen
 ## What this example shows
 
 - Mounting `<cds-aichat-custom-element>` sized to 100vw/100vh for a fullscreen layout.
-- Disabling the default frame with `layout.showFrame: false` and overriding a CSS custom property via `layout.customProperties`.
+- Disabling the default frame with `layout.showFrame: false` and overriding a chat CSS custom property on the element.
 - Opening the chat automatically with `openChatByDefault: true`.
 - Wiring a mock `customSendMessage`.
 
 ## When to use this pattern
 
 - You need the chat to occupy a host-controlled region rather than a floating widget.
-- You want to tune internal CSS custom properties (for example, `messages-max-width`) via `layout.customProperties`.
+- You want to tune the chat's CSS custom properties (for example, `--cds-aichat-messages-max-width`) with CSS.
 
 ## APIs and props demonstrated
 
@@ -21,7 +21,7 @@ Fullscreen chat driven by `<cds-aichat-custom-element>`, letting the host elemen
 | `<cds-aichat-custom-element>` | custom element | Hosts the chat UI at the size of its CSS box. |
 | `messaging.customSendMessage` | property | Mock backend that echoes user input. |
 | `layout.showFrame` | property | Disables the built-in frame. |
-| `layout.customProperties` | property | Overrides internal CSS variables (e.g., `messages-max-width`). |
+| `--cds-aichat-messages-max-width` | CSS custom property | Widens the message column. |
 | `openChatByDefault` | property | Opens the main window on mount. |
 
 ## Run it
