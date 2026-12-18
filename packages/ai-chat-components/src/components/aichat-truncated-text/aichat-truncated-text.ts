@@ -13,6 +13,7 @@ import { classMap } from 'lit/directives/class-map.js';
 import { prefix } from '../../globals/settings.js';
 import '@carbon/web-components/es/components/tooltip/index.js';
 
+import { stylesForHost } from '../../globals/utils/host-styles.js';
 import styles from './aichat-truncated-text.scss?lit';
 import {
   adoptOnRoot,
@@ -108,7 +109,7 @@ class CDSAIChatTruncatedText extends LitElement {
     });
   }
 
-  static styles = styles;
+  static styles = stylesForHost(styles, this.is);
 
   connectedCallback() {
     super.connectedCallback();
