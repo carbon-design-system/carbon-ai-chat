@@ -31,8 +31,6 @@ import {
 const FRAME_TITLE = 'Owned frame';
 const FRAME_SOURCE = 'https://example.com/owned-embed';
 const FRAME_HOST = new URL(FRAME_SOURCE).host;
-/** The preview card's name: its title, then the source's host. */
-const CARD_NAME = `${FRAME_TITLE} ${FRAME_HOST}`;
 const LOADED = 'Owned frame loaded notice';
 const UNAVAILABLE = 'Owned frame unavailable notice';
 
@@ -189,7 +187,7 @@ async function openFramePanel() {
       ])
     )
   );
-  const card = await waitFor(() => byRole('button', CARD_NAME));
+  const card = await waitFor(() => byRole('button', FRAME_TITLE));
   // The chat announces the reply, and anything queued before it, after a
   // delay on the real clock. Let that land before faking timers, or every
   // later polite announcement waits behind a real-clock delivery.

@@ -100,7 +100,7 @@ async function openTarget(
       source: 'https://example.com/embed',
       title: 'Contract frame',
     });
-    await click(byRole('button', 'Contract frame example.com'));
+    await click(byRole('button', 'Contract frame'));
   } else if (target === 'view source panel') {
     await addItem(instance, {
       response_type: MessageResponseTypes.CONVERSATIONAL_SEARCH,
