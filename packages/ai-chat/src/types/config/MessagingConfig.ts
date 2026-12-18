@@ -170,7 +170,7 @@ export interface ChatUIInstanceMessaging extends ChatInstanceMessaging {
    * it to `null` so the bubble shows `text`. This call can't change a label, so a button click's bubble
    * keeps showing its label.
    *
-   * Nothing else changes. It doesn't call {@link PublicConfigMessaging.customSendMessage}, fires no
+   * Nothing else changes. It doesn't call {@link ChatUIMessagingConfig.customSendMessage}, fires no
    * `pre:send`, `send`, or other message event, and announces nothing to screen readers. Code that
    * watches {@link ChatInstance.state} sees the changed message, as it does any change to the
    * conversation. The responses that follow the message stay as they are, so their buttons and other
@@ -181,7 +181,7 @@ export interface ChatUIInstanceMessaging extends ChatInstanceMessaging {
    * handler that runs after the change sees it.
    *
    * It changes the chat's own copy only. If you store the conversation for
-   * {@link PublicConfigMessaging.customLoadHistory}, update your copy too.
+   * {@link ChatUIMessagingConfig.customLoadHistory}, update your copy too.
    *
    * @experimental
    *
