@@ -137,7 +137,11 @@ async function themeAction(instance: ChatInstance): Promise<Locator> {
     },
   };
   await act(() => instance.messaging.addMessage(response));
-  const action = page.getByRole('button', { name: THEME_ACTION });
+  // The button's name repeats the label: its text plus its icon's label.
+  const action = page.getByRole('button', {
+    name: THEME_ACTION,
+    exact: false,
+  });
   await expect.element(action).toBeVisible();
   await expect
     .poll(() => paintedBackground(action))
@@ -286,7 +290,7 @@ describe('host layout and theme', () => {
           .getByTestId(PageObjectId.CHAT_HEADER)
           .getByTestId(PageObjectId.HEADER_TITLE)
       )
-      .toHaveTextContent(/^\s*Inherited theme remains live\s*$/);
+      .toMatchTextContent(/^\s*Inherited theme remains live\s*$/);
     await expect.poll(() => paintedBackground(action)).toBe(SECOND_COLOR);
     expect(host.before).toHaveBeenCalledTimes(1);
     expect(host.before.mock.calls[0][0]).toBe(host.instance);
