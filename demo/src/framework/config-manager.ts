@@ -155,16 +155,14 @@ export class ConfigManager {
   }
 
   /**
-   * Restart chat session when significant config changes occur.
+   * Restart the conversation when significant config changes occur.
    *
-   * Some configuration changes like homescreen or disclaimer modifications require
-   * a complete chat session restart to take effect properly. This method handles
-   * the destruction and restart process.
+   * Some configuration changes like homescreen or disclaimer modifications need
+   * a new conversation to take effect properly.
    */
   private async restartChatSession(chatInstance: ChatInstance): Promise<void> {
     // Brief delay to ensure config changes are applied
     await new Promise((resolve) => setTimeout(resolve, 100));
-    await chatInstance.destroySession(true);
     await chatInstance.messaging?.restartConversation?.();
   }
 }
