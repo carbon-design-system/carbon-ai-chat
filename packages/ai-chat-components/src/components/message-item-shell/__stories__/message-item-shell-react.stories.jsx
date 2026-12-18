@@ -14,11 +14,13 @@ import MessageItemShell from '../../../react/message-item-shell';
 import UserAvatar from '../../../react/user-avatar';
 import './story-styles.scss';
 import { storyClass } from './story-data';
+import { manifestEventArgTypes } from '../../../../.storybook-react/manifest-event-arg-types.js';
 import {
   Default as DefaultWC,
   Response as ResponseWC,
   FullWidth as FullWidthWC,
   HiddenAvatar as HiddenAvatarWC,
+  FocusHandle as FocusHandleWC,
 } from './message-item-shell.stories';
 
 export default {
@@ -32,7 +34,8 @@ const renderRow = (args) => (
     className={`${storyClass}-${args.rowType}`}
     rowType={args.rowType}
     fullWidth={args.fullWidth}
-    hideAvatar={args.hideAvatar}>
+    hideAvatar={args.hideAvatar}
+    focusHandleLabel={args.focusHandleLabel}>
     <MessageByline
       slot="byline"
       label={args.rowType === 'request' ? 'You' : 'Assistant'}
@@ -79,4 +82,40 @@ export const HiddenAvatar = {
   argTypes: HiddenAvatarWC.argTypes,
   args: HiddenAvatarWC.args,
   render: Default.render,
+};
+
+/**
+ * Moves focus to the row's handle. Press ArrowUp, ArrowDown, Escape, Enter, or
+ * Space there. The events the row fires appear below it.
+ */
+export const FocusHandle = {
+  argTypes: FocusHandleWC.argTypes,
+  args: FocusHandleWC.args,
+  render: (args) => {
+    const ref = React.useRef(null);
+    const [last, setLast] = React.useState('');
+    const show = (event) =>
+      setLast(`${event.type} ${JSON.stringify(event.detail)}`);
+    return (
+      <>
+        <button type="button" onClick={() => ref.current?.focusHandle()}>
+          Focus the row
+        </button>
+        <div className={`${storyClass}-container`}>
+          {React.cloneElement(renderRow(args), {
+            ref,
+            onMessageItemShellMoveFocus: show,
+            onMessageItemShellAnnounce: show,
+          })}
+          <output>{last}</output>
+        </div>
+      </>
+    );
+  },
+};
+
+export const MessageItemShellEvents = {
+  tags: ['!dev'],
+  parameters: { chromatic: { disable: true } },
+  argTypes: { ...manifestEventArgTypes(MessageItemShell) },
 };
