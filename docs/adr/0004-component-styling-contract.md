@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-10-06
 feedback-by: 2026-12-14
 discussion: https://github.com/carbon-design-system/carbon-ai-chat/discussions/2481
@@ -371,7 +371,9 @@ Which concrete styling task still needs a private selector or a stronger upgrade
 
 ## Decision
 
-Not decided. Feedback is due December 14, 2026, in the [RFC discussion](https://github.com/carbon-design-system/carbon-ai-chat/discussions/2481). A maintainer decides on or after that date.
+Accepted on December 15, 2026, as proposed. `@carbon/ai-chat-components@2` keeps shadow DOM and exposes every meaningful surface through public CSS hooks: parts, tokens, slots, and states. The prebuilt chat passes only tokens and its `prompt-container` part through its own shadow root. Part-level styling beyond that means composing a chat from the components and the headless SDK.
+
+The feedback period ended on December 14 with no change requested. The four open questions stay open. A report in the [RFC discussion](https://github.com/carbon-design-system/carbon-ai-chat/discussions/2481) that answers one can reopen this decision, starting with the options in Alternatives.
 
 <details>
 <summary>Appendix: evidence and references</summary>
