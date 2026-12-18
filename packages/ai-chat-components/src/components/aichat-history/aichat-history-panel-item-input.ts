@@ -21,6 +21,7 @@ import Close16 from '@carbon/icons/es/close/16.js';
 import WarningFilled16 from '@carbon/icons/es/warning--filled/16.js';
 import { iconLoader } from '@carbon/web-components/es/globals/internal/icon-loader.js';
 
+import { stylesForHost } from '../../globals/utils/host-styles.js';
 import styles from './chat-history.scss?lit';
 
 type TooltipAlignment =
@@ -325,7 +326,7 @@ class CDSAIChatHistoryPanelItemInput extends HostListenerMixin(
           }
         </div>`;
   }
-  static styles = styles;
+  static styles = stylesForHost(styles, this.is);
 }
 
 export { CDSAIChatHistoryPanelItemInput };
