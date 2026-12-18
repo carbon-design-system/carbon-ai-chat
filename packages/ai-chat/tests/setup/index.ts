@@ -85,6 +85,12 @@ function installDomMocks() {
       .mockReturnValue(null);
   }
 
+  // happy-dom has no `scrollIntoView`; Carbon's toggletip calls it when it
+  // opens. Nothing here lays out, so a no-op stands in.
+  if (typeof Element.prototype.scrollIntoView !== 'function') {
+    Element.prototype.scrollIntoView = function scrollIntoView() {};
+  }
+
   // happy-dom 21 has no `assignedSlot`, which browsers give every element
   // and text node. Return the open shadow root's slot that lists the
   // node among its assigned nodes, as the DOM standard defines it.
