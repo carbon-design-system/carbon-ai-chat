@@ -19,7 +19,7 @@
  *
  * APIs exercised:
  *   - `<cds-aichat-custom-element>` + `.onBeforeRender` property
- *   - `PublicConfig.input.tiptap.extensions` (the history keyboard extension)
+ *   - `PublicConfig.promptLine.tiptap.extensions` (the history keyboard extension)
  *   - `PublicConfig.layout.showFrame` / `openChatByDefault`
  *   - `instance.input.updateContent` + `textToDoc` / `getRawText`
  *
@@ -28,7 +28,7 @@
 
 import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
 import '@carbon/styles/css/styles.css';
-import { type ChatInstance, type PublicConfig } from '@carbon/ai-chat';
+import { type ChatUIInstance, type ChatUIConfig } from '@carbon/ai-chat';
 import { css, html, LitElement } from 'lit';
 import { customElement } from 'lit/decorators.js';
 
@@ -45,13 +45,13 @@ const sendMessage = createCustomSendMessage(historyState);
 
 // Module-scope so the reference is stable across renders — a fresh `input`
 // object (or `tiptap.extensions` array) would make the editor recreate.
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: { customSendMessage: sendMessage },
   layout: {
     showFrame: false,
   },
   openChatByDefault: true,
-  input: {
+  promptLine: {
     // Register the history keyboard extension. A non-empty `extensions`
     // array causes `resolvePromptLineMode` to switch the input to Tiptap
     // rich mode automatically — no extra config needed.
@@ -68,7 +68,7 @@ export class Demo extends LitElement {
     }
   `;
 
-  private onBeforeRender = (instance: ChatInstance) => {
+  private onBeforeRender = (instance: ChatUIInstance) => {
     historyState.instance = instance;
   };
 
@@ -77,7 +77,7 @@ export class Demo extends LitElement {
       <cds-aichat-custom-element
         class="chat-custom-element"
         .messaging=${config.messaging}
-        .input=${config.input}
+        .promptLine=${config.promptLine}
         .layout=${config.layout}
         .openChatByDefault=${config.openChatByDefault}
         .onBeforeRender=${this.onBeforeRender}></cds-aichat-custom-element>

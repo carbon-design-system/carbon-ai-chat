@@ -31,8 +31,8 @@ import '@carbon/ai-chat/css/chat-launcher-layout.css';
 import {
   BusEventViewChange,
   ChatCustomElement,
-  ChatInstance,
-  PublicConfig,
+  ChatUIInstance,
+  ChatUIConfig,
   ViewType,
 } from '@carbon/ai-chat';
 import Launcher from '@carbon/ai-chat-components/es/react/launcher.js';
@@ -44,7 +44,7 @@ import '@carbon/styles/css/styles.css';
 
 type FloatPhase = 'idle' | 'opening' | 'open' | 'closing' | 'closed';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     customSendMessage,
   },
@@ -57,7 +57,7 @@ function App() {
   // The launcher is not shown until onAfterRender fires, so instanceRef.current
   // is always set when handleLauncherClick is called.
   const [chatReady, setChatReady] = useState(false);
-  const instanceRef = useRef<ChatInstance | null>(null);
+  const instanceRef = useRef<ChatUIInstance | null>(null);
   // Tracks whether the chat has ever been opened so we don't trigger the
   // closing animation on the initial VIEW_CHANGE(mainWindow: false) that fires
   // during chat boot.
@@ -80,7 +80,7 @@ function App() {
     }
   }
 
-  function onAfterRender(instance: ChatInstance) {
+  function onAfterRender(instance: ChatUIInstance) {
     instanceRef.current = instance;
     setChatReady(true);
   }

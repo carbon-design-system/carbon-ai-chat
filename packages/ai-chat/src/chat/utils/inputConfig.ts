@@ -10,7 +10,7 @@
 import type { AppState } from '../../types/state/AppState';
 
 export function selectInputConfig(state: AppState) {
-  const input = state.config.public.input;
+  const input = state.config.public.promptLine;
   return {
     mention: input?.mention,
     command: input?.command,

@@ -18,9 +18,9 @@ import type { Editor, JSONContent } from '@tiptap/core';
  *
  * @category Instance
  */
-export interface ChatInstanceInput {
+export interface ChatUIInstanceInput {
   /**
-   * @deprecated Use {@link ChatInstanceInput.updateContent} instead, which now
+   * @deprecated Use {@link ChatUIInstanceInput.updateContent} instead, which now
    * covers every case this method does — including writes before the input is
    * mounted. The equivalent plain-text updater, using {@link getRawText} and
    * {@link textToDoc}, is:
@@ -87,7 +87,7 @@ export interface ChatInstanceInput {
    * }));
    * ```
    *
-   * For cursor-position insertion, use the {@link ChatInstanceInput.getEditor}
+   * For cursor-position insertion, use the {@link ChatUIInstanceInput.getEditor}
    * escape hatch:
    * `(await instance.input.getEditor()).commands.insertContent(...)`.
    */
@@ -141,9 +141,9 @@ export interface ChatInstanceInput {
   /**
    * Loads the rich Tiptap editor on demand and resolves with the live
    * `Editor`. Chats that don't configure an advanced input feature
-   * ({@link InputConfig.mention} / {@link InputConfig.command} /
-   * {@link InputConfig.autocomplete} / {@link InputConfig.starters} /
-   * {@link InputConfig.tiptap}) render a lightweight textarea and ship no
+   * ({@link PromptLineConfig.mention} / {@link PromptLineConfig.command} /
+   * {@link PromptLineConfig.autocomplete} / {@link PromptLineConfig.starters} /
+   * {@link PromptLineConfig.tiptap}) render a lightweight textarea and ship no
    * Tiptap; the first call to this method dynamically imports the editor and
    * upgrades that textarea in place — already-typed text, the caret, and focus
    * carry over. The upgrade is one-way for the life of the session: once the
@@ -151,7 +151,7 @@ export interface ChatInstanceInput {
    *
    * Rejects with `"Input is not currently rendered"` when there is no input
    * surface to upgrade (for example the input is hidden via
-   * {@link InputConfig.isVisible} and also when the
+   * {@link PromptLineConfig.isOn} and also when the
    * surface is in its deferred-teardown window — that is, the chat container
    * has been removed from the DOM but the teardown macrotask has not yet run or
    * {@link WriteableElementName.CUSTOM_PROMPT_LINE} has content). A custom prompt
@@ -178,7 +178,7 @@ export interface ChatInstanceInput {
    * Supported range: `@tiptap/core` `^3.22.5`.
    *
    * Rejects while no input is rendered. The chat hands you the
-   * {@link ChatInstance} before it renders, so this is not available from
+   * {@link ChatUIInstance} before it renders, so this is not available from
    * `onBeforeRender`, and a host that hides the input has none to resolve.
    *
    * @example Load the editor on demand and focus it

@@ -12,7 +12,7 @@ import { customElement, property, state } from 'lit/decorators.js';
 import { iconLoader } from '@carbon/web-components/es/globals/internal/icon-loader.js';
 import AiLaunch20 from '@carbon/icons/es/ai-launch/20.js';
 import Switcher20 from '@carbon/icons/es/switcher/20.js';
-import { ViewType, type ChatInstance } from '@carbon/ai-chat';
+import { ViewType, type ChatUIInstance } from '@carbon/ai-chat';
 import { isDirectionRTL } from '@carbon/ai-chat-components/es/globals/utils/rtl-utils.js';
 
 import type { Settings } from './types';
@@ -48,7 +48,7 @@ export class DemoHeader extends LitElement {
   accessor settings: Settings | undefined = undefined;
 
   @property({ attribute: false })
-  accessor chatInstance: ChatInstance | null = null;
+  accessor chatInstance: ChatUIInstance | null = null;
 
   private _clickInProgress = false;
 

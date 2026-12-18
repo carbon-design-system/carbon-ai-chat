@@ -1,6 +1,6 @@
 # Prompt line / Typeahead (custom list)
 
-`ChatCustomElement` with `input.autocomplete` whose dropdown is replaced by a fully custom React component supplied through `renderCustomList`.
+`ChatCustomElement` with `promptLine.autocomplete` whose dropdown is replaced by a fully custom React component supplied through `renderCustomList`.
 
 ## What this example shows
 
@@ -20,10 +20,10 @@
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
 | `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat UI at the fullscreen baseline. |
-| `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `ChatCustomElement`. |
+| `ChatUIConfig` | `@carbon/ai-chat` type | Types the config object passed to `ChatCustomElement`. |
 | `SuggestionItem` | `@carbon/ai-chat` type | Shape of each entry returned from `items` and surfaced to `onSelect`. |
 | `CustomListProps` | `@carbon/ai-chat` type | Props (`items`, `query`, `onSelect`, `onDismiss`) given to the custom renderer. |
-| `input.autocomplete` | config prop | Registers the typeahead behavior on the input. |
+| `promptLine.autocomplete` | config prop | Registers the typeahead behavior on the input. |
 | `autocomplete.renderCustomList` | config prop | Returns a React node that replaces the default dropdown. |
 | `autocomplete.items` | config prop | Async filter providing entries to the custom list. |
 | `layout.showFrame` | config prop | Hides the default frame so the chat fills the host. |

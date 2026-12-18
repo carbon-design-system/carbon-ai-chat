@@ -20,14 +20,14 @@
  *
  * APIs exercised:
  *   - `ChatCustomElement` + `renderUserDefinedInputNode` prop
- *   - `PublicConfig.input.tiptap.extensions` (the custom `codeSnippetBlock` node)
+ *   - `PublicConfig.promptLine.tiptap.extensions` (the custom `codeSnippetBlock` node)
  *   - `PublicConfig.layout.showFrame` / `openChatByDefault`
  *
  * Start reading at: the `config` constant, then `App()`.
  */
 
 import '@carbon/styles/css/styles.css';
-import { ChatCustomElement, PublicConfig } from '@carbon/ai-chat';
+import { ChatCustomElement, ChatUIConfig } from '@carbon/ai-chat';
 import React, { useMemo } from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -36,7 +36,7 @@ import { customSendMessage } from './customSendMessage';
 import { renderCodeSnippet } from './renderCodeSnippet';
 
 function App() {
-  const config: PublicConfig = useMemo(
+  const config: ChatUIConfig = useMemo(
     () => ({
       messaging: { customSendMessage },
       layout: {
@@ -45,7 +45,7 @@ function App() {
       },
       // Auto-open so the conversation shows from first paint.
       openChatByDefault: true,
-      input: {
+      promptLine: {
         // Register the host-defined `codeSnippetBlock` node. The reference is
         // stable (module singleton) so the editor is not recreated on every
         // render.

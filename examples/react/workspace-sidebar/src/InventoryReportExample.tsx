@@ -44,7 +44,7 @@ import Maximize16 from '@carbon/icons-react/es/Maximize.js';
 import Close16 from '@carbon/icons-react/es/Close.js';
 
 import React, { useState } from 'react';
-import { ChatInstance, PanelType } from '@carbon/ai-chat';
+import { ChatUIInstance, PanelType } from '@carbon/ai-chat';
 import {
   AILabel,
   Button,
@@ -65,7 +65,7 @@ import {
 
 interface InventoryReportExampleProps {
   location: string;
-  instance: ChatInstance;
+  instance: ChatUIInstance;
   parentStateText: string;
   workspaceId?: string;
   additionalData?: any;

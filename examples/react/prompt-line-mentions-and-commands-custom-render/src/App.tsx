@@ -21,7 +21,7 @@
  *   - `ChatCustomElement`
  *   - `PublicConfig.layout.showFrame`
  *   - `PublicConfig.openChatByDefault`
- *   - `PublicConfig.input.mention` + `PublicConfig.input.command`
+ *   - `PublicConfig.promptLine.mention` + `PublicConfig.promptLine.command`
  *   - `mention.renderCustomToken` for chip rendering in the composer
  *   - `renderUserDefinedInputNode` for chip rendering in sent bubbles
  *   - `mention.onSelect` / `mention.onRemove` keep the structured-data sidecar
@@ -32,8 +32,8 @@
 
 import {
   ChatCustomElement,
-  ChatInstance,
-  PublicConfig,
+  ChatUIInstance,
+  ChatUIConfig,
   RenderUserDefinedInputNodeState,
   SuggestionItem,
 } from '@carbon/ai-chat';
@@ -61,16 +61,16 @@ function mentionChip(id: string, label: string): React.ReactNode {
 }
 
 function App() {
-  const instanceRef = useRef<ChatInstance | null>(null);
+  const instanceRef = useRef<ChatUIInstance | null>(null);
 
   // capture the ChatInstance early so suggestion onSelect handlers
   // (created inside a memoized config) can reach the live instance via
   // ref instead of capturing a stale closure.
-  const onBeforeRender = useCallback((instance: ChatInstance) => {
+  const onBeforeRender = useCallback((instance: ChatUIInstance) => {
     instanceRef.current = instance;
   }, []);
 
-  const config: PublicConfig = useMemo(
+  const config: ChatUIConfig = useMemo(
     () => ({
       // route outbound user messages through the local handler
       // instead of opening a network connection to a real backend.
@@ -83,7 +83,7 @@ function App() {
       // auto-open the conversation so readers land on the input area
       // the example exists to showcase, not a launcher.
       openChatByDefault: true,
-      input: {
+      promptLine: {
         // declare the @-mention trigger that this example exists to
         // demonstrate alongside the default-rendered /-command trigger.
         mention: {
@@ -193,7 +193,7 @@ function App() {
   const renderUserDefinedInputNode = useCallback(
     (
       { node }: RenderUserDefinedInputNodeState,
-      _instance: ChatInstance
+      _instance: ChatUIInstance
     ): React.ReactNode => {
       if (node.type === 'mention') {
         const id = (node.attrs?.id ?? '') as string;

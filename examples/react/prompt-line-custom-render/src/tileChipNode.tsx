@@ -16,7 +16,7 @@
  * Authoring a custom input node is just authoring a plain Tiptap node.
  *
  * Demonstrates: authoring a host-defined Tiptap node and registering it on the
- * chat input via `PublicConfig.input.tiptap.extensions`. The node is an inline
+ * chat input via `PublicConfig.promptLine.tiptap.extensions`. The node is an inline
  * atom whose node view renders a Carbon `Tile`. Because its type name
  * (`tileChip`) is not one of the chat's built-in node types, it is also
  * carried in the sent message's `display_content` and routed to the
@@ -31,7 +31,7 @@
  * APIs exercised:
  *   - `Node.create` / `mergeAttributes` / `Extension` (type) from `@tiptap/core`
  *   - `renderInLightDom` from `@carbon/ai-chat` (light-DOM portal bridge)
- *   - `PublicConfig.input.tiptap.extensions` (the export is consumed there)
+ *   - `PublicConfig.promptLine.tiptap.extensions` (the export is consumed there)
  *
  * Start reading at: the `Node.create` call below.
  */
@@ -50,7 +50,7 @@ const TILE_CHIP_NODE = 'tileChip';
  * `Node.create` (from `@tiptap/core`) defines a custom Tiptap node — this is a
  * plain Tiptap extension, exactly what you'd write in any Tiptap project. The
  * chat does not invent its own node API; it just accepts your extensions via
- * `InputConfig.tiptap.extensions`.
+ * `PromptLineConfig.tiptap.extensions`.
  *
  * Node-config flags: `group/inline` make it an inline node (it sits in a line
  * of text); `atom` makes it a single indivisible unit (no editable content
@@ -128,7 +128,7 @@ const tileChipNodeImpl = Node.create({
   },
 });
 
-// `Node.create` returns a Tiptap `Node`, but `InputConfig.tiptap.extensions`
+// `Node.create` returns a Tiptap `Node`, but `PromptLineConfig.tiptap.extensions`
 // is typed `Extension[]`. Tiptap accepts nodes, marks, and extensions
 // interchangeably in that array at runtime — the cast just bridges the
 // nominal type difference between `Node` and `Extension`.

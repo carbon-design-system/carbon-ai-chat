@@ -24,7 +24,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   CustomSendMessageOptions,
   MessageRequest,
   MessageResponseTypes,
@@ -43,7 +43,7 @@ Use the thumbs up / thumbs down buttons below to submit feedback for this messag
 async function customSendMessage(
   request: MessageRequest,
   _requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   // Empty input fires on chat open; respond with the welcome copy.
   if (request.input.text === '') {

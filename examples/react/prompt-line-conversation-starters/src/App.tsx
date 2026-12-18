@@ -11,7 +11,7 @@
  * Example: Carbon AI Chat — Prompt Line Conversation Starters
  *
  * Demonstrates: surfacing conversation-starter prompts in the prompt line using
- * `input.starters` with a `renderCustomList` that adds a "Prompt suggestions"
+ * `promptLine.starters` with a `renderCustomList` that adds a "Prompt suggestions"
  * header.
  *
  * The starters appear immediately when the editor is focused and empty (no
@@ -25,10 +25,10 @@
  *   - `ChatCustomElement`
  *   - `PublicConfig.layout.showFrame`
  *   - `PublicConfig.openChatByDefault`
- *   - `PublicConfig.input.expanded`
- *   - `PublicConfig.input.starters` as `StartersConfig` (items + renderCustomList)
+ *   - `PublicConfig.promptLine.expanded`
+ *   - `PublicConfig.promptLine.starters` as `StartersConfig` (items + renderCustomList)
  *   - `starters.renderCustomList` (adds the "Prompt suggestions" header)
- *   - `PublicConfig.input.actions` (one toggle action that enables/disables starters)
+ *   - `PublicConfig.promptLine.actions` (one toggle action that enables/disables starters)
  *   - `CDSAIChatAutocomplete` from `@carbon/ai-chat-components`
  *
  * Start reading at: `App()` and the `useMemo`'d `config`.
@@ -37,7 +37,7 @@
 import {
   ChatCustomElement,
   CustomListProps,
-  PublicConfig,
+  ChatUIConfig,
   StartersConfig,
 } from '@carbon/ai-chat';
 import CDSAIChatAutocomplete from '@carbon/ai-chat-components/es/react/autocomplete.js';
@@ -107,7 +107,7 @@ function App() {
     []
   );
 
-  const config: PublicConfig = useMemo(
+  const config: ChatUIConfig = useMemo(
     () => ({
       // Route outbound turns through a local mock — swap for a real backend.
       messaging: { customSendMessage },
@@ -118,7 +118,7 @@ function App() {
       },
       // Auto-open on mount so readers land directly in the chat view.
       openChatByDefault: true,
-      input: {
+      promptLine: {
         // Expanded layout: the editor occupies its own full-width row, with
         // the action buttons and send control on a second row beneath it.
         expanded: true,

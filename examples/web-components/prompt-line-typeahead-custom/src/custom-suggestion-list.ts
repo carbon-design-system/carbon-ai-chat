@@ -11,7 +11,7 @@
  * Custom Lit element that replaces Carbon AI Chat's built-in typeahead
  * dropdown.
  *
- * Demonstrates: how `PublicConfig.input.suggestions[].renderCustomList`
+ * Demonstrates: how `PublicConfig.promptLine.suggestions[].renderCustomList`
  * lets an integrator own the dropdown DOM, styling, and keyboard model
  * while still delegating selection and dismissal back to the chat.
  *

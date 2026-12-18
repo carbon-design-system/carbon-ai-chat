@@ -20,7 +20,7 @@ Write **full** consumer-facing JSDoc at the local re-declaration:
 import type { AutocompleteConfig as _AutocompleteConfig } from '@carbon/ai-chat-components/es/components/prompt-line/index.js';
 
 /**
- * Live autocomplete config consumed by {@link InputConfig.autocomplete}.
+ * Live autocomplete config consumed by {@link PromptLineConfig.autocomplete}.
  * Selection inserts plain text rather than a schema node; no chip is
  * rendered.
  *
@@ -56,7 +56,7 @@ For runtime values, use `export const`:
 import { buildCarbonExtensions as _buildCarbonExtensions } from '@carbon/ai-chat-components/es/components/prompt-line/index.js';
 
 /**
- * Translate the Carbon-curated configs surfaced on {@link InputConfig} into
+ * Translate the Carbon-curated configs surfaced on {@link PromptLineConfig} into
  * a Tiptap `Extension` list. ...
  *
  * @category Utilities
@@ -88,7 +88,7 @@ The match is by name, so the plugin checks two more things. Your name must be on
 Co-locate by topic — each re-declaration sits next to the public type that uses it:
 
 - Carbon input extension factories + JSONContent / light-DOM helpers → [utilities/inputUtils.ts](../utilities/inputUtils.ts).
-- Carbon suggestion-config types (`SuggestionItem`, `TriggerSuggestionConfig`, ...) → [config/InputConfig.ts](../config/InputConfig.ts), alongside `InputConfig`.
+- Carbon suggestion-config types (`SuggestionItem`, `TriggerSuggestionConfig`, ...) → [config/InputConfig.ts](../config/InputConfig.ts), alongside `PromptLineConfig`.
 - Service-desk-related symbols → [config/ServiceDeskConfig.ts](../config/ServiceDeskConfig.ts) (e.g. `FileUpload`, `FileStatusValue`).
 - Header / toolbar symbols → [config/HeaderConfig.ts](../config/HeaderConfig.ts) (e.g. `ToolbarAction`).
 
@@ -106,7 +106,7 @@ import type { TriggerSuggestionConfig } from '../../types/config/InputConfig'; /
 
 - **`validation.notExported` does not cover cross-package symbols.** It returns early on any reference whose package differs from the project's own, so it catches only symbols declared in this package. [Signature links come from a plugin](#signature-links-come-from-a-plugin) gates the rest. (Third-party types like `@tiptap/core`'s stay external and are fine to import directly; see [external type links](cross-linking.md#external-third-party-types) for how to reference them in JSDoc.)
 - **`@category` values come from `categoryOrder`** in [../../typedoc.json](../../../typedoc.json). A category outside that list lands in the `*` catchall.
-- **A missing `@interface` is build-green but caught by a test.** [tests/typedoc/spec/alias_members_spec.ts](../../../tests/typedoc/spec/alias_members_spec.ts) parses this directory and fails on any `export type X = _X` alias missing the tag, with an allowlist for the targets that are genuinely not object-shaped. Add your exemption there, with a reason, or add the tag.
+- **A missing `@interface` is build-green but caught by a test.** [tests/typedoc/alias_members.test.ts](../../../tests/typedoc/alias_members.test.ts) parses this directory and fails on any `export type X = _X` alias missing the tag, with an allowlist for the targets that are genuinely not object-shaped. Add your exemption there, with a reason, or add the tag.
 
 ## Related guidance
 

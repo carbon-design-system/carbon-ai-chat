@@ -30,8 +30,8 @@ import {
   BusEventStateChange,
   BusEventType,
   ChatCustomElement,
-  ChatInstance,
-  PublicConfig,
+  ChatUIInstance,
+  ChatUIConfig,
 } from '@carbon/ai-chat';
 import React, { useCallback, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -42,7 +42,7 @@ import { customSendMessage } from './customSendMessage';
 import { ChatHistoryExample } from './ChatHistoryExample';
 import '@carbon/styles/css/styles.css';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   history: {
     // opt into the persisted-conversation feature so `customLoadHistory` is invoked and the history panel is rendered.
     isOn: true,
@@ -65,10 +65,10 @@ const config: PublicConfig = {
 };
 
 function App() {
-  const [instance, setInstance] = useState<ChatInstance | null>(null);
+  const [instance, setInstance] = useState<ChatUIInstance | null>(null);
   const [isMobile, setIsMobile] = useState(false);
 
-  function onBeforeRender(instance: ChatInstance) {
+  function onBeforeRender(instance: ChatUIInstance) {
     setInstance(instance);
 
     const initialIsMobile = instance.getState().customPanels.history.isMobile;
@@ -106,7 +106,7 @@ function App() {
   const historyWriteableElementExample = useMemo(
     () => (
       <ChatHistoryExample
-        instance={instance as ChatInstance}
+        instance={instance as ChatUIInstance}
         isMobile={isMobile}
         loadChat={loadChat}
       />

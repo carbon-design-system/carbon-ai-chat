@@ -13,7 +13,7 @@
 // that choice so that no `do*.ts` file has to.
 
 import type {
-  ChatInstance,
+  ChatUIInstance,
   CompleteItemChunk,
   DeepPartial,
   GenericItem,
@@ -57,7 +57,7 @@ function usesUpsertMessage(location: DemoLocation = window.location) {
   );
 }
 
-function sendResponse(instance: ChatInstance, message: IdentifiedResponse) {
+function sendResponse(instance: ChatUIInstance, message: IdentifiedResponse) {
   if (usesUpsertMessage()) {
     return instance.messaging.upsertMessage(
       message.id,
@@ -150,7 +150,7 @@ function upsertItem(
 }
 
 function createUpsertStream(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   responseID: string
 ): ResponseStream {
   let snapshot: IdentifiedResponse = {
@@ -216,7 +216,7 @@ function createUpsertStream(
 }
 
 function createResponseStream(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   responseID: string
 ): ResponseStream {
   if (usesUpsertMessage()) {

@@ -28,8 +28,8 @@
 import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
 
 import {
-  type ChatInstance,
-  type PublicConfig,
+  type ChatUIInstance,
+  type ChatUIConfig,
   type RenderCustomMessageFooterState,
 } from '@carbon/ai-chat';
 import { css, html, LitElement } from 'lit';
@@ -41,7 +41,7 @@ import './custom-footer-example';
 import type CustomFooterExample from './custom-footer-example';
 import { customSendMessage } from './customSendMessage';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     customSendMessage,
   },
@@ -66,7 +66,7 @@ export class Demo extends LitElement {
   // the library tracks the slot and manages the element's lifecycle.
   renderCustomMessageFooter = (
     state: RenderCustomMessageFooterState,
-    _instance: ChatInstance
+    _instance: ChatUIInstance
   ): HTMLElement | null => {
     const footer = document.createElement(
       'custom-footer-example'

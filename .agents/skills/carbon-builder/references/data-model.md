@@ -148,9 +148,9 @@ results come from a different index with a richer schema.
 
 | Field                 | Description                                                                        |
 | --------------------- | ---------------------------------------------------------------------------------- |
-| `titleline`           | Combined page+section title: `"Migration 0.5.x -> 1.0.0 — ChatInstance.getState"`  |
+| `titleline`           | Combined page+section title: `"Migration 0.5.x -> 1.0.0 — ChatUIInstance.getState"`  |
 | `section_slug_phrase` | URL-safe slug with punctuation preserved                                           |
-| `api_symbols_text[]`  | PascalCase API symbols referenced in this chunk, e.g. `["PublicChatState"]`        |
+| `api_symbols_text[]`  | PascalCase API symbols referenced in this chunk, e.g. `["ChatUIState"]`        |
 | `url_filename`        | Source filename, e.g. `"Migration-1.0.0.md"`                                       |
 | `chunk_summary`       | **Brief summary of the chunk — more reliable than `chunk_text` for triage**        |
 | `md`                  | Markdown source of the chunk content — more faithful to original than `chunk_text` |

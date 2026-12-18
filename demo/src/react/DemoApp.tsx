@@ -24,15 +24,16 @@ import {
   BusEventWorkspaceOpen,
   ChatContainer,
   ChatCustomElement,
-  ChatInstance,
+  ChatUIInstance,
   FeedbackInteractionType,
   MarkdownRendererTableArgs,
-  PublicConfig,
+  ChatUIConfig,
   RenderUserDefinedState,
   RenderCustomMessageFooter,
   RenderCustomRequestFooter,
   ServiceDesk,
-  ServiceDeskFactoryParameters,
+  ServiceDeskFactoryOptions,
+  EventBusSubscription,
 } from '@carbon/ai-chat';
 import { AISkeletonPlaceholder } from '@carbon/react';
 import React, {
@@ -44,6 +45,7 @@ import React, {
 } from 'react';
 
 import { addCustomFooterSlots } from '../framework/custom-footer-slots';
+import { REMOUNT_CHAT_EVENT } from '../framework/demo-lifecycle-switcher';
 import { Settings } from '../framework/types';
 import { UserDefinedResponseExample } from './UserDefinedResponseExample';
 import { WriteableElementExample } from './WriteableElementExample';
@@ -58,7 +60,7 @@ import { MockServiceDesk } from '../mockServiceDesk/mockServiceDesk';
 const sleep = (milliseconds: number) =>
   new Promise((resolve) => setTimeout(resolve, milliseconds));
 
-const serviceDeskFactory = (parameters: ServiceDeskFactoryParameters) =>
+const serviceDeskFactory = (parameters: ServiceDeskFactoryOptions) =>
   Promise.resolve(new MockServiceDesk(parameters) as ServiceDesk);
 
 /**
@@ -77,9 +79,9 @@ function renderCustomTable({ headers, rows }: MarkdownRendererTableArgs) {
 }
 
 interface AppProps {
-  config: PublicConfig;
+  config: ChatUIConfig;
   settings: Settings;
-  onChatInstanceReady?: (instance: ChatInstance) => void;
+  onChatInstanceReady?: (instance: ChatUIInstance) => void;
 }
 
 function DemoApp({ config, settings, onChatInstanceReady }: AppProps) {
@@ -89,7 +91,7 @@ function DemoApp({ config, settings, onChatInstanceReady }: AppProps) {
   const [workspaceAnimating, setWorkspaceAnimating] = useState<
     'expanding' | 'contracting' | null
   >(null);
-  const [instance, setInstance] = useState<ChatInstance | null>(null);
+  const [instance, setInstance] = useState<ChatUIInstance | null>(null);
   const [stateText, setStateText] = useState<string>('Initial text');
   const isSidebarLayout = settings.layout === 'sidebar';
 
@@ -107,12 +109,20 @@ function DemoApp({ config, settings, onChatInstanceReady }: AppProps) {
     const id = setInterval(() => setStateText(Date.now().toString()), 2000);
     return () => clearInterval(id);
   }, []);
+
+  // Changing it renders a new chat element; see the lifecycle switcher.
+  const [mountKey, setMountKey] = useState(0);
+  useEffect(() => {
+    const remount = () => setMountKey((key) => key + 1);
+    window.addEventListener(REMOUNT_CHAT_EVENT, remount);
+    return () => window.removeEventListener(REMOUNT_CHAT_EVENT, remount);
+  }, []);
   /**
    * Handler for user_defined response types. You can just have a switch statement here and return the right component
    * depending on which component should be rendered.
    */
   const renderUserDefinedResponse = useCallback(
-    (state: RenderUserDefinedState, _instance: ChatInstance) => {
+    (state: RenderUserDefinedState, _instance: ChatUIInstance) => {
       const { messageItem, partialItems } = state;
       // The event here will contain details for each user defined response that needs to be rendered.
       if (messageItem) {
@@ -200,7 +210,7 @@ function DemoApp({ config, settings, onChatInstanceReady }: AppProps) {
   const historyPanelElement = useMemo(
     () => (
       <HistoryWriteableElementExample
-        instance={instance as ChatInstance}
+        instance={instance as ChatUIInstance}
         isMobile={historyIsMobile}
       />
     ),
@@ -286,7 +296,7 @@ function DemoApp({ config, settings, onChatInstanceReady }: AppProps) {
       workspacePanelElement: (
         <WorkspaceWriteableElementExample
           location="workspacePanelElement"
-          instance={instance as ChatInstance}
+          instance={instance as ChatUIInstance}
           parentStateText={stateText}
         />
       ),
@@ -336,89 +346,97 @@ function DemoApp({ config, settings, onChatInstanceReady }: AppProps) {
     };
   }, [allWriteableElements, showSlots, config.homescreen]);
 
-  const onBeforeRender = (instance: ChatInstance) => {
+  // The handlers the last mount added. A chat with reuse on keeps them
+  // through a remount, so onBeforeRender removes them before it adds them again.
+  const addedHandlers = useRef<EventBusSubscription[]>([]);
+
+  const onBeforeRender = (instance: ChatUIInstance) => {
     setInstance(instance);
     // Notify parent component that instance is ready
     onChatInstanceReady?.(instance);
 
-    // Here we are registering an event listener for if someone clicks on a button that throws
-    // a client side event.
-    instance.on({
-      type: BusEventType.MESSAGE_ITEM_CUSTOM,
-      handler: customButtonHandler,
-    });
-
-    // here we add a handler to the workspace pre open and open events
-    instance.on({
-      type: BusEventType.WORKSPACE_PRE_OPEN,
-      handler: (event: BusEvent) => {
-        const { data } = event as BusEventWorkspacePreOpen;
-        console.log(
-          data,
-          'This event can be used to load additional resources into the workspace while displaying a manual loading state. in your writeableElement'
-        );
-        // Expand sidebar when workspace is opening (only in sidebar layout)
-        if (isSidebarLayout) {
-          console.log('Expanding sidebar - workspace opening');
-          setWorkspaceAnimating('expanding');
-          setWorkspaceExpanded(true);
-        }
+    instance.off(addedHandlers.current);
+    addedHandlers.current = [
+      // Here we are registering an event listener for if someone clicks on a button that throws
+      // a client side event.
+      {
+        type: BusEventType.MESSAGE_ITEM_CUSTOM,
+        handler: customButtonHandler,
       },
-    });
 
-    instance.on({
-      type: BusEventType.WORKSPACE_OPEN,
-      handler: customWorkspaceOpenHandler,
-    });
-
-    // Listen for workspace pre-close to contract the sidebar
-    instance.on({
-      type: BusEventType.WORKSPACE_PRE_CLOSE,
-      handler: () => {
-        // Contract sidebar when workspace is closing (only in sidebar layout)
-        if (isSidebarLayout) {
-          console.log('Contracting sidebar - workspace closing');
-          setWorkspaceAnimating('contracting');
-          setWorkspaceExpanded(false);
-        }
-      },
-    });
-
-    instance.on({
-      type: BusEventType.HISTORY_PANEL_NEW_CHAT,
-      handler: () => window.alert('Creating new chat from header menu'),
-    });
-
-    // Handle feedback event.
-    instance.on({ type: BusEventType.FEEDBACK, handler: feedbackHandler });
-
-    // With the slots shown, replies get a footer slot before the chat reads them: live ones on pre:receive, restored
-    // ones on history:begin, which never passes through pre:receive.
-    instance.on({
-      type: BusEventType.PRE_RECEIVE,
-      handler: (event: BusEvent) => {
-        if (showSlotsRef.current) {
-          addCustomFooterSlots((event as BusEventPreReceive).data);
-        }
-      },
-    });
-    instance.on({
-      type: BusEventType.HISTORY_BEGIN,
-      handler: (event: BusEvent) => {
-        if (showSlotsRef.current) {
-          (event as BusEventHistoryBegin).messages.forEach(
-            addCustomFooterSlots
+      // here we add a handler to the workspace pre open and open events
+      {
+        type: BusEventType.WORKSPACE_PRE_OPEN,
+        handler: (event: BusEvent) => {
+          const { data } = event as BusEventWorkspacePreOpen;
+          console.log(
+            data,
+            'This event can be used to load additional resources into the workspace while displaying a manual loading state. in your writeableElement'
           );
-        }
+          // Expand sidebar when workspace is opening (only in sidebar layout)
+          if (isSidebarLayout) {
+            console.log('Expanding sidebar - workspace opening');
+            setWorkspaceAnimating('expanding');
+            setWorkspaceExpanded(true);
+          }
+        },
       },
-    });
+
+      {
+        type: BusEventType.WORKSPACE_OPEN,
+        handler: customWorkspaceOpenHandler,
+      },
+
+      // Listen for workspace pre-close to contract the sidebar
+      {
+        type: BusEventType.WORKSPACE_PRE_CLOSE,
+        handler: () => {
+          // Contract sidebar when workspace is closing (only in sidebar layout)
+          if (isSidebarLayout) {
+            console.log('Contracting sidebar - workspace closing');
+            setWorkspaceAnimating('contracting');
+            setWorkspaceExpanded(false);
+          }
+        },
+      },
+
+      {
+        type: BusEventType.HISTORY_PANEL_NEW_CHAT,
+        handler: () => window.alert('Creating new chat from header menu'),
+      },
+
+      // Handle feedback event.
+      { type: BusEventType.FEEDBACK, handler: feedbackHandler },
+
+      // With the slots shown, replies get a footer slot before the chat reads them: live ones on pre:receive, restored
+      // ones on history:begin, which never passes through pre:receive.
+      {
+        type: BusEventType.PRE_RECEIVE,
+        handler: (event: BusEvent) => {
+          if (showSlotsRef.current) {
+            addCustomFooterSlots((event as BusEventPreReceive).data);
+          }
+        },
+      },
+      {
+        type: BusEventType.HISTORY_BEGIN,
+        handler: (event: BusEvent) => {
+          if (showSlotsRef.current) {
+            (event as BusEventHistoryBegin).messages.forEach(
+              addCustomFooterSlots
+            );
+          }
+        },
+      },
+    ];
+    instance.on(addedHandlers.current);
   };
 
   /**
    * Listens for view changes on the AI chat.
    */
   const onViewChange = isSidebarLayout
-    ? (event: BusEventViewChange, _instance: ChatInstance) => {
+    ? (event: BusEventViewChange, _instance: ChatUIInstance) => {
         if (event.newViewState.mainWindow) {
           setSideBarOpen(true);
         } else {
@@ -432,7 +450,7 @@ function DemoApp({ config, settings, onChatInstanceReady }: AppProps) {
    * Handles pre-view-change lifecycle for sidebar transitions.
    */
   const onViewPreChange = isSidebarLayout
-    ? async (event: BusEventViewPreChange, _instance: ChatInstance) => {
+    ? async (event: BusEventViewPreChange, _instance: ChatUIInstance) => {
         if (!event.newViewState.mainWindow) {
           setSideBarClosing(true);
           await sleep(250);
@@ -485,6 +503,7 @@ function DemoApp({ config, settings, onChatInstanceReady }: AppProps) {
 
   return settings.layout === 'float' ? (
     <ChatContainer
+      key={mountKey}
       {...config}
       header={headerConfig}
       markdown={markdownConfig}
@@ -498,6 +517,7 @@ function DemoApp({ config, settings, onChatInstanceReady }: AppProps) {
   ) : (
     <div onTransitionEnd={handleTransitionEnd}>
       <ChatCustomElement
+        key={mountKey}
         {...config}
         header={headerConfig}
         markdown={markdownConfig}

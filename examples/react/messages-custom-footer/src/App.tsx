@@ -26,7 +26,7 @@
 
 import {
   ChatCustomElement,
-  PublicConfig,
+  ChatUIConfig,
   RenderCustomMessageFooter,
 } from '@carbon/ai-chat';
 import React from 'react';
@@ -37,7 +37,7 @@ import { customSendMessage } from './customSendMessage';
 import '@carbon/styles/css/styles.css';
 import './App.css';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     customSendMessage,
   },
