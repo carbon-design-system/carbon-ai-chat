@@ -14,6 +14,7 @@ import MessageItemShell from '../../../react/message-item-shell';
 import UserAvatar from '../../../react/user-avatar';
 import './story-styles.scss';
 import { storyClass } from './story-data';
+import { manifestEventArgTypes } from '../../../../.storybook-react/manifest-event-arg-types.js';
 import {
   Default as DefaultWC,
   Response as ResponseWC,
@@ -111,4 +112,10 @@ export const FocusHandle = {
       </>
     );
   },
+};
+
+export const MessageItemShellEvents = {
+  tags: ['!dev'],
+  parameters: { chromatic: { disable: true } },
+  argTypes: { ...manifestEventArgTypes(MessageItemShell) },
 };
