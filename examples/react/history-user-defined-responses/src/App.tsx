@@ -12,8 +12,8 @@
  *
  * Demonstrates: rehydrating a conversation that contains multiple
  * `user_defined` cards via `customLoadHistory` + `insertHistory`, and
- * showing that `activeResponseId` (read via `instance.getState()` and
- * tracked via `BusEventType.STATE_CHANGE`) correctly identifies only the
+ * showing that `activeResponseId` (read via `instance.state.get()` and
+ * tracked via `instance.state.select`) correctly identifies only the
  * most-recent card as active across a multi-card view.
  *
  * APIs exercised:
@@ -21,20 +21,13 @@
  *   - `messaging.customLoadHistory` (see `./customLoadHistory.ts`)
  *   - `instance.messaging.clearConversation` / `insertHistory`
  *   - `renderUserDefinedResponse` (see `./renderUserDefinedResponse.tsx`)
- *   - `BusEventType.STATE_CHANGE` for `activeResponseId`
+ *   - `instance.state.get` / `instance.state.select` for `activeResponseId`
  *   - `MessageResponseTypes.USER_DEFINED` (see `./customSendMessage.ts`)
  *
  * Start reading at: `App()` then `onBeforeRender`.
  */
 
-import {
-  BusEvent,
-  BusEventStateChange,
-  BusEventType,
-  ChatCustomElement,
-  ChatInstance,
-  PublicConfig,
-} from '@carbon/ai-chat';
+import { ChatCustomElement, ChatInstance, PublicConfig } from '@carbon/ai-chat';
 import React, { useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -61,21 +54,15 @@ function App() {
   const [activeResponseId, setActiveResponseId] = useState<string | null>(null);
 
   function onBeforeRender(instance: ChatInstance) {
-    // Order is load-bearing: seed → subscribe → insertHistory. If insertHistory ran first, the resulting STATE_CHANGE for activeResponseId would fire before the listener exists and the seeded null would stick.
-    const initialState = instance.getState();
+    // Order is load-bearing: seed → select → insertHistory. If insertHistory ran first, the activeResponseId change would land before the listener exists and the seeded null would stick.
+    const initialState = instance.state.get();
     setActiveResponseId(initialState.activeResponseId ?? null);
 
-    // BusEventType.STATE_CHANGE — mirror activeResponseId into React state so each user-defined card can re-render when the latest response in the conversation changes (including the change emitted by insertHistory below).
-    instance.on({
-      type: BusEventType.STATE_CHANGE,
-      handler: (event: BusEvent) => {
-        const { previousState, newState } = event as BusEventStateChange;
-        // Skip work unless activeResponseId itself changed; STATE_CHANGE fires for any state slice.
-        if (previousState?.activeResponseId !== newState?.activeResponseId) {
-          setActiveResponseId(newState.activeResponseId ?? null);
-        }
-      },
-    });
+    // instance.state.select mirrors activeResponseId into React state so each user-defined card can re-render when the latest response in the conversation changes (including the change from insertHistory below). The listener runs only when activeResponseId changes.
+    instance.state.select(
+      (state) => state.activeResponseId,
+      (activeResponseId) => setActiveResponseId(activeResponseId ?? null)
+    );
 
     // Auto-rehydrate so the example surface has multiple user_defined cards from the start. clearConversation runs first because insertHistory appends; on a fresh chat it is idempotent and defends against re-entry if onBeforeRender ever fires twice.
     void (async () => {

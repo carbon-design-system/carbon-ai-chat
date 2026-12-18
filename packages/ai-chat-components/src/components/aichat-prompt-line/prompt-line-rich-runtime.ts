@@ -55,7 +55,8 @@ import { PlainTextPaste } from './tiptap/plain-text-paste.js';
 import { TypingIndicator } from './tiptap/typing-indicator.js';
 import { ValueSync } from './tiptap/value-sync.js';
 import type { StartersConfig } from './tiptap/types.js';
-import { textToDoc } from './tiptap/json-utils.js';
+import { projectRawValue, textToDoc } from './tiptap/json-utils.js';
+import { insertLiteralText } from './tiptap/plain-text-paste.js';
 import { setHostOriginMeta } from './tiptap/origin-meta.js';
 
 /**
@@ -108,8 +109,12 @@ class RichController
     this._attachMouseFocusListeners(host);
 
     // Prefer a structured `content` seed (mentions / custom nodes); otherwise
-    // rebuild a doc from the plain-text value (lossless from the textarea).
-    const seed = init.content ?? textToDoc(init.value);
+    // rebuild a doc from the plain-text value (lossless from the textarea). A
+    // string is literal text, never HTML.
+    const seed =
+      init.content && typeof init.content !== 'string'
+        ? init.content
+        : textToDoc(init.value);
     this._editor = this._createEditor(host, seed);
     this._wireEditorEvents(this._editor);
     applyEditorStyles(this._editor.view.dom as HTMLElement, IS_PHONE);
@@ -135,7 +140,7 @@ class RichController
   }
 
   getValue(): string {
-    return this._editor?.getText() ?? '';
+    return this._editor ? projectRawValue(this._editor) : '';
   }
 
   setContent(next: JSONContent | string | SetContentUpdater): void {
@@ -157,6 +162,18 @@ class RichController
   ): void {
     const editor = this._editor;
     if (!editor) {
+      return;
+    }
+    if (typeof content === 'string') {
+      const at = opts.at;
+      editor.commands.command(({ tr }) => {
+        insertLiteralText(
+          tr,
+          content,
+          typeof at === 'number' ? { from: at, to: at } : undefined
+        );
+        return true;
+      });
       return;
     }
     if (typeof opts.at === 'number') {
@@ -484,7 +501,9 @@ class RichController
         setHostOriginMeta(tr);
         return true;
       })
-      .setContent(content, { emitUpdate: true })
+      .setContent(typeof content === 'string' ? textToDoc(content) : content, {
+        emitUpdate: true,
+      })
       .run();
   }
 

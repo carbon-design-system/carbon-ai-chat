@@ -29,6 +29,7 @@ import { resolveShowTriggerInChip } from './tiptap/carbon-mention.js';
 import { stripPresentationFields } from './tiptap/strip-presentation-fields.js';
 import { resolveConfigItems } from './tiptap/resolve-config-items.js';
 import { projectRawValue } from './tiptap/json-utils.js';
+import { insertLiteralText } from './tiptap/plain-text-paste.js';
 import { resetTriggerChangeState } from './tiptap/trigger-utils.js';
 import type PromptLineElement from './aichat-prompt-line.js';
 import type {
@@ -308,7 +309,10 @@ export class AutocompleteController {
 
     if (trigger.type === 'starter') {
       const text = item.value ?? item.label;
-      editor.commands.insertContent(text);
+      editor.commands.command(({ tr }) => {
+        insertLiteralText(tr, text);
+        return true;
+      });
       this.dismiss();
       if (!this._isSendDisabled && !this._starters?.disableDirectSend) {
         this._onStarterSelected?.(projectRawValue(editor));
@@ -355,7 +359,10 @@ export class AutocompleteController {
       editor
         .chain()
         .focus()
-        .insertContentAt(range, [{ type: 'text', text }])
+        .command(({ tr }) => {
+          insertLiteralText(tr, text, range);
+          return true;
+        })
         .run();
       this._autocomplete?.onSelect?.(item);
     }

@@ -90,12 +90,13 @@ function walkAll(node: JSONContent, visit: (node: JSONContent) => void): void {
 }
 
 /**
- * Project a JSONContent doc to the legacy plain-text string:
+ * Project a JSONContent doc to plain text. Both prompt-line editors and
+ * {@link textToDoc} follow the same rule:
  *
  * - Text nodes contribute their `text`.
  * - `mention` / `command` nodes (and any other `attrs.value`-bearing atom)
  *   contribute `attrs.value || attrs.label`.
- * - `paragraph` boundaries become `"\n"` (excluding the trailing one).
+ * - A boundary between two paragraphs contributes `"\n\n"`.
  * - `hardBreak` nodes contribute `"\n"`.
  *
  * Unknown node types are walked through to their children; if they have no
@@ -122,7 +123,7 @@ function collect(
       return;
     case 'paragraph':
       if (paragraphIndex.count > 0) {
-        out.push('\n');
+        out.push('\n\n');
       }
       paragraphIndex.count += 1;
       if (node.content) {
@@ -158,7 +159,7 @@ function collect(
 }
 
 /**
- * Project the editor's current document into the legacy `rawValue` string.
+ * Project the editor's current document into its `rawValue` string.
  * Thin wrapper over `getRawText(editor.getJSON())`.
  */
 export function projectRawValue(editor: Editor): string {
@@ -166,29 +167,46 @@ export function projectRawValue(editor: Editor): string {
 }
 
 /**
- * Build one paragraph per line, including empty lines. This round-trips
- * through getRawText; the rich editor's getText uses two newlines between
- * paragraphs instead.
+ * Build a doc from plain text, the inverse of {@link getRawText}: each
+ * `"\n\n"` starts a paragraph, and each remaining `"\n"` becomes a
+ * `hardBreak`. So `getRawText(textToDoc(s)) === s` for every string.
  */
 export function textToDoc(text: string): JSONContent {
   return {
     type: 'doc',
-    content: text
-      .split('\n')
-      .map((line) =>
-        line
-          ? { type: 'paragraph', content: [{ type: 'text', text: line }] }
-          : { type: 'paragraph' }
-      ),
+    content: text.split('\n\n').map((paragraph) => {
+      const content: JSONContent[] = [];
+      paragraph.split('\n').forEach((line, index) => {
+        if (index > 0) {
+          content.push({ type: 'hardBreak' });
+        }
+        if (line) {
+          content.push({ type: 'text', text: line });
+        }
+      });
+      return content.length
+        ? { type: 'paragraph', content }
+        : { type: 'paragraph' };
+    }),
   };
 }
 
 /**
  * Map a plain-text offset into a ProseMirror position inside the doc
  * {@link textToDoc} builds from the same text. Lives here because it encodes
- * that function's shape: one for the first paragraph's start, plus one extra
- * position for each newline that opens another paragraph.
+ * that function's shape: a character or a line break costs one position, and
+ * a `"\n\n"` paragraph boundary costs two, so a position is the offset plus
+ * one for the first paragraph's start. An offset between the two newlines of
+ * a boundary maps to the start of the next paragraph.
  */
 export function textOffsetToDocPos(text: string, offset: number): number {
-  return offset + 1 + (text.slice(0, offset).split('\n').length - 1);
+  let start = 0;
+  for (const paragraph of text.split('\n\n')) {
+    const end = start + paragraph.length;
+    if (offset <= end) {
+      return Math.max(offset, start) + 1;
+    }
+    start = end + 2;
+  }
+  return text.length + 1;
 }
