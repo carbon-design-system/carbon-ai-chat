@@ -117,13 +117,7 @@ async function openTarget(
       ],
     });
     await click(byRole('button', 'Contract sources'));
-    // Carbon's clickable card doesn't pass its aria-label to its button yet,
-    // so the card's text names it.
-    await click(
-      await waitFor(() =>
-        byRole('button', 'Contract sourceContract excerptView source')
-      )
-    );
+    await click(await waitFor(() => byRole('button', 'Contract source')));
   } else {
     await addItem(instance, {
       response_type: MessageResponseTypes.BUTTON,

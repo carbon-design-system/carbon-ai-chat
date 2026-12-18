@@ -194,7 +194,7 @@ function Image(props: ImageProps) {
     );
   }
 
-  // Carbon's card renders the link or button itself, so the card's text names it.
+  // Carbon's card renders the link or button itself, and names it from the card's aria-label.
   return (
     <Card
       className={cx('cds-aichat--image', {

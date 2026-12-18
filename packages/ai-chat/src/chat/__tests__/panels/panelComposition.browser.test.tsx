@@ -541,14 +541,8 @@ describe('native panel composition', () => {
       await waitFor(() => slideCounter('2 / 3'));
       await userEvent.click(nextSource());
       await waitFor(() => slideCounter('3 / 3'));
-      // Carbon's clickable card doesn't pass its aria-label to its button yet,
-      // so the card's text names it.
       const sourceCard = await waitFor(() => {
-        const found = allByRole(
-          'button',
-          `${CITATION_TITLE}${CITATION_TEXT}View source`,
-          sources
-        );
+        const found = allByRole('button', CITATION_TITLE, sources);
         expect(found).toHaveLength(1);
         expect(isVisible(found[0])).toBe(true);
         return found[0];

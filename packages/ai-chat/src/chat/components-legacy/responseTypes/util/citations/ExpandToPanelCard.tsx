@@ -59,7 +59,7 @@ function ExpandToPanelCard({
     return null;
   }
 
-  // Carbon's clickable card renders the button. It's named by the card's text.
+  // Carbon's clickable card renders the button. It's named by the card's aria-label.
   return (
     <Card
       className={className}

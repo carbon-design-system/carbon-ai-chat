@@ -56,13 +56,7 @@ describe('public citation source panel', () => {
       );
       expect(allByRole('dialog', 'Owned source')).toHaveLength(0);
       await click(await waitFor(() => byRole('button', 'Show owned sources')));
-      // Carbon's clickable card doesn't pass its aria-label to its button yet,
-      // so the card's text names it.
-      await click(
-        await waitFor(() =>
-          byRole('button', 'Owned sourceCited fact.View source')
-        )
-      );
+      await click(await waitFor(() => byRole('button', 'Owned source')));
       await waitFor(() => {
         const current = byRole('dialog', 'Owned source');
         expect(shownText(current)).toContain(

@@ -107,10 +107,7 @@ describe('clickable cards on Carbon card', () => {
     const control = await tabToCard(container);
     expect(roleOf(control)).toBe('button');
     expectVisibleFocus(control, card);
-    // Carbon doesn't pass the card's aria-label to its button yet, so the
-    // card's text names it.
-    expect(accessibleName(control)).toContain('Expandable source');
-    expect(accessibleName(control)).toContain('Expandable excerpt');
+    expect(accessibleName(control)).toBe('Expandable source');
 
     container.querySelector<HTMLButtonElement>('button').focus();
     card.focus();
