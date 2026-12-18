@@ -83,6 +83,7 @@ const RETIRED_INSTANCE_TABLE: RetiredTable<ChatInstance> = {
     stop: 'reject',
     failTurn: 'reject',
     clearError: 'log',
+    updateRequest: 'reject',
     addFile: 'reject',
     removeFile: 'log',
     upsertMessage: 'reject',
