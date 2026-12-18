@@ -76,14 +76,15 @@ These folders and files don't follow it:
 
 ## Carbon 12 is required
 
-The package depends on the Carbon 12 alphas. These are `dependencies`, not peer dependencies:
+The package depends on the Carbon 12 prereleases. These are `dependencies`, not peer dependencies:
 
-| Package                  | 1.x        | 2.0               |
-| ------------------------ | ---------- | ----------------- |
-| `@carbon/web-components` | `^2.58.1`  | `^3.0.0-alpha.19` |
-| `@carbon/styles`         | `^1.106.0` | `^2.0.0-alpha.17` |
-| `@carbon/icons`          | `^11.53.0` | `^12.0.0-alpha.7` |
-| `@carbon/utilities`      | `^0.30.0`  | `^1.0.0-alpha.6`  |
+| Package                  | 1.x        | 2.0              |
+| ------------------------ | ---------- | ---------------- |
+| `@carbon/web-components` | `^2.58.1`  | `^3.0.0-beta.14` |
+| `@carbon/styles`         | `^1.106.0` | `^2.0.0-beta.11` |
+| `@carbon/icons`          | `^11.53.0` | `^12.0.0-beta.0` |
+| `@carbon/icon-helpers`   | `^10.47.0` | `^11.0.0-beta.0` |
+| `@carbon/utilities`      | `^0.30.0`  | `^1.0.0-beta.0`  |
 
 Both copies of Carbon register the same `cds-*` tags, and only the first definition of a tag wins. So if your app uses Carbon web components itself, move it to Carbon 12 too. If you can't, keep this package's Carbon apart with a [prefixed build](#a-prefixed-build-for-the-whole-package).
 
@@ -191,7 +192,7 @@ This package's command has its own name, so it doesn't clash with Carbon's `crea
 - **The prefix** uses lowercase letters, digits, and hyphens, and starts with a letter. The command rejects `cds` and any prefix that starts with `cds-`, so `cds-custom` can't be recreated. Pick a new one, such as `acme`.
 - **What takes the prefix:** tag names (`<acme-aichat-card>`, `<acme-button>`), event names (`acme-aichat-…`), and Carbon's `cds--` classes. Design tokens keep `--cds-*`, so your Carbon theme still applies.
 - **The copied files import Lit, React, and other packages.** Install them as direct dependencies of the project that holds the output. If the output can't reach one, the command stops and names the package and version to install.
-- **Rerun the command** after each upgrade of this package, from a package script or by hand before you commit the output. The "Keep the generated folder current" table in the `@carbon/ai-chat` Angular guide compares the two ways.
+- **Rerun the command** after each upgrade of this package, from a package script or by hand before you commit the output. The ["Keep the generated folder current"](https://chat.carbondesignsystem.com/tag/alpha/docs/documents/Angular.html#keep-the-generated-folder-current) table in the `@carbon/ai-chat` Angular guide compares the two ways.
 
 ### A custom tag name, for one leaf element
 
