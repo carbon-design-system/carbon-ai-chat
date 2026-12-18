@@ -11,6 +11,8 @@ import { LitElement, PropertyValues, html, nothing } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { prefix } from '../../globals/settings.js';
 import commonStyles from '../../globals/scss/common.scss?lit';
+import { stylesForHost } from '../../globals/utils/host-styles.js';
+import { nodeToText } from '../../globals/utils/node-to-text.js';
 import styles from './aichat-message-item-shell.scss?lit';
 import { nodeToText } from '../../globals/utils/node-to-text.js';
 
@@ -82,7 +84,17 @@ class CDSAIChatMessageItemShell extends LitElement {
     return blockClass;
   }
 
-  static styles = [commonStyles, styles];
+  static styles = [commonStyles, stylesForHost(styles, this.is)];
+
+  /** Name of the event fired when the focus handle asks the list to move focus. */
+  static get eventMoveFocus() {
+    return `${blockClass}-move-focus`;
+  }
+
+  /** Name of the event fired when the focus handle asks the host to announce its label. */
+  static get eventAnnounce() {
+    return `${blockClass}-announce`;
+  }
 
   /** Name of the event fired when the focus handle asks the list to move focus. */
   static get eventMoveFocus() {
@@ -300,13 +312,14 @@ class CDSAIChatMessageItemShell extends LitElement {
 
   private _handleBlur = (): void => this._setContentHidden(false);
 
+  // Both events bubble and are composed so a list can hear them through shadow roots.
   private _announceHandle = (): void => {
     const message = this._getHandle()?.getAttribute('aria-label');
     if (message) {
       this.dispatchEvent(
         new CustomEvent<MessageItemShellAnnounceDetail>(
           CDSAIChatMessageItemShell.eventAnnounce,
-          { bubbles: true, composed: true, detail: { message } }
+          { detail: { message }, bubbles: true, composed: true }
         )
       );
     }
@@ -316,7 +329,7 @@ class CDSAIChatMessageItemShell extends LitElement {
     this.dispatchEvent(
       new CustomEvent<MessageItemShellMoveFocusDetail>(
         CDSAIChatMessageItemShell.eventMoveFocus,
-        { bubbles: true, composed: true, detail: { direction } }
+        { detail: { direction }, bubbles: true, composed: true }
       )
     );
   }

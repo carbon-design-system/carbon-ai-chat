@@ -115,7 +115,7 @@ On the handle, the row never moves focus to another row. It fires events for the
 Keys with Ctrl, Alt, Meta, or Shift do nothing, and Home and End stay unbound because VoiceOver uses them. Arrow keys typed in content inside the row never reach the handle.
 
 ```jsx
-import MessageItemShell from '@carbon/ai-chat-components/es/react/message-item-shell.js';
+import { MessageItemShell } from '@carbon/ai-chat-components/react';
 
 function Row({ rowRef }) {
   return (
