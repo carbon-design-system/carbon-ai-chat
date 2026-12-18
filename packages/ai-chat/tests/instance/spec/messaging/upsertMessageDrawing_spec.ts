@@ -7,7 +7,6 @@
  *  @license
  */
 
-import { waitFor } from '@testing-library/react';
 import {
   createBaseConfig,
   renderChatAndGetInstanceWithStore,
@@ -26,6 +25,7 @@ import {
   MALFORMED,
   MESSAGE_ID,
   chatText,
+  waitForChatText,
   failedItemCount,
   fixtureMessage,
   itemsOf,
@@ -187,7 +187,7 @@ describe('upsertMessage with an item the chat cannot draw', () => {
     await stream(gridOf({ items: [text('Cell A'), nested] }, {}));
     await settle();
     expect(itemsOf(store, 'lg')[0]).toBe(drawn);
-    await waitFor(() => expect(chatText()).toContain('Cell A'));
+    await waitForChatText('Cell A');
     expect(handler).toHaveBeenCalledTimes(1);
 
     await stream(
@@ -195,7 +195,7 @@ describe('upsertMessage with an item the chat cannot draw', () => {
     );
     await settle();
     expect(itemsOf(store, 'lg')[0]).not.toBe(drawn);
-    await waitFor(() => expect(chatText()).toContain('Cell B'));
+    await waitForChatText('Cell B');
     expect(chatText()).not.toContain(ERROR_TEXT);
     expect(onError).not.toHaveBeenCalled();
   });
@@ -229,7 +229,7 @@ describe('upsertMessage with an item the chat cannot draw', () => {
         ]);
       }
     );
-    await waitFor(() => expect(chatText()).toContain('Cell B'));
+    await waitForChatText('Cell B');
   });
 
   it('hides a streamed item that never drew, and keeps its place', async () => {
@@ -275,8 +275,8 @@ describe('upsertMessage with an item the chat cannot draw', () => {
         ).resolves.toBeUndefined();
         await settle();
 
-        await waitFor(() => expect(chatText()).toContain('Before'));
-        await waitFor(() => expect(chatText()).toContain('After'));
+        await waitForChatText('Before');
+        await waitForChatText('After');
         expect(failedItemCount()).toBe(1);
         expect(onError).toHaveBeenCalledTimes(1);
         const [report] = onError.mock.calls[0];
@@ -303,8 +303,8 @@ describe('upsertMessage with an item the chat cannot draw', () => {
 
     await write(MessageState.STREAMING);
     await settle();
-    await waitFor(() => expect(chatText()).toContain('Before'));
-    await waitFor(() => expect(chatText()).toContain('After'));
+    await waitForChatText('Before');
+    await waitForChatText('After');
     expect(failedItemCount()).toBe(0);
     expect(onError).not.toHaveBeenCalled();
 
@@ -341,7 +341,7 @@ describe('upsertMessage with an item the chat cannot draw', () => {
 
     await (
       instance as any
-    ).serviceManager.messageService.cancelCurrentMessageRequest();
+    ).serviceManager.messageCoordinator.cancelCurrentMessageRequest();
     await settle();
 
     expect(failedItemCount()).toBe(1);
@@ -359,10 +359,10 @@ describe('upsertMessage with an item the chat cannot draw', () => {
     await stream(gridOf({ items: [text('Kept')] }, {}));
     await (
       instance as any
-    ).serviceManager.messageService.cancelCurrentMessageRequest();
+    ).serviceManager.messageCoordinator.cancelCurrentMessageRequest();
     await settle();
 
-    await waitFor(() => expect(chatText()).toContain('Kept'));
+    await waitForChatText('Kept');
     expect(failedItemCount()).toBe(0);
     expect(onError).not.toHaveBeenCalled();
   });
@@ -381,7 +381,7 @@ describe('upsertMessage with an item the chat cannot draw', () => {
     await write(gridOf({ items: [text('Fixed')] }));
     await settle();
     expect(failedItemCount()).toBe(0);
-    await waitFor(() => expect(chatText()).toContain('Fixed'));
+    await waitForChatText('Fixed');
   });
 
   it('reports an item revealed after a pause once, when it shows', async () => {
