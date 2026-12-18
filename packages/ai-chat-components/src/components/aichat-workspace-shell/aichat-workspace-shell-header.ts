@@ -11,6 +11,7 @@ import { LitElement, html } from 'lit';
 import { property, query } from 'lit/decorators.js';
 import { prefix } from '../../globals/settings.js';
 import commonStyles from '../../globals/scss/common.scss?lit';
+import { stylesForHost } from '../../globals/utils/host-styles.js';
 import styles from './aichat-workspace-shell-header.scss?lit';
 import { iconLoader } from '@carbon/web-components/es/globals/internal/icon-loader.js';
 import ChevronDown16 from '@carbon/icons/es/chevron--down/16.js';
@@ -30,7 +31,7 @@ class CDSAIChatWorkspaceShellHeader extends LitElement {
     return `${prefix}-aichat-workspace-shell-header`;
   }
 
-  static styles = [commonStyles, styles];
+  static styles = [commonStyles, stylesForHost(styles, this.is)];
 
   /**
    * Sets default slot value to toolbar
