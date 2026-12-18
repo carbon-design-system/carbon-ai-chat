@@ -23,7 +23,7 @@
 
 import {
   MessageResponseTypes,
-  type ChatInstance,
+  type ChatUIInstance,
   type CustomSendMessageOptions,
   type MessageRequest,
 } from '@carbon/ai-chat';
@@ -37,7 +37,7 @@ Send any message to see the assistant reply with a \`chain_of_thought\` array on
 async function customSendMessage(
   request: MessageRequest,
   requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   // Empty input is dispatched on first open as the welcome handshake — reply
   // with help text instead of running the chain-of-thought scenario.

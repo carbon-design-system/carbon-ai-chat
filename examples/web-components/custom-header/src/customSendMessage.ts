@@ -19,7 +19,7 @@
  */
 
 import {
-  type ChatInstance,
+  type ChatUIInstance,
   type CustomSendMessageOptions,
   type MessageRequest,
   MessageResponseTypes,
@@ -33,7 +33,7 @@ const WELCOME_TEXT = `Welcome to the custom header Web components example. Send 
 async function customSendMessage(
   request: MessageRequest,
   _requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   if (request.input.text === '') {
     // Empty input is dispatched on first open as the welcome handshake

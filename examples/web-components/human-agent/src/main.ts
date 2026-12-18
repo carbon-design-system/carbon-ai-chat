@@ -25,8 +25,8 @@
 import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
 
 import {
-  type PublicConfig,
-  type ServiceDeskFactoryParameters,
+  type ChatUIConfig,
+  type ServiceDeskFactoryOptions,
 } from '@carbon/ai-chat';
 import { css, html, LitElement, type PropertyValues } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
@@ -40,7 +40,7 @@ interface UserData {
 }
 
 // Routes outgoing user messages through the local mock instead of a real back-end.
-const messagingConfig: PublicConfig['messaging'] = {
+const messagingConfig: ChatUIConfig['messaging'] = {
   customSendMessage,
 };
 
@@ -62,7 +62,7 @@ export class Demo extends LitElement {
   private createServiceDeskFactory() {
     // Capture the current userData by value so the closure does not observe later mutations and surprise the running session.
     const currentUserData = this.userData;
-    return (parameters: ServiceDeskFactoryParameters) =>
+    return (parameters: ServiceDeskFactoryOptions) =>
       Promise.resolve(new MockServiceDesk(parameters, currentUserData));
   }
 

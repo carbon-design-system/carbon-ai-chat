@@ -37,7 +37,7 @@
 import {
   ChatCustomElement,
   CustomListProps,
-  PublicConfig,
+  ChatUIConfig,
   StartersConfig,
 } from '@carbon/ai-chat';
 import CDSAIChatAutocomplete from '@carbon/ai-chat-components/es/react/autocomplete.js';
@@ -107,7 +107,7 @@ function App() {
     []
   );
 
-  const config: PublicConfig = useMemo(
+  const config: ChatUIConfig = useMemo(
     () => ({
       // Route outbound turns through a local mock — swap for a real backend.
       messaging: { customSendMessage },

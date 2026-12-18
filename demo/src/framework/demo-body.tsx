@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { PublicConfig, ChatInstance } from '@carbon/ai-chat';
+import { ChatUIConfig, ChatUIInstance } from '@carbon/ai-chat';
 import { css, html, LitElement, nothing, PropertyValues } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 
@@ -40,6 +40,7 @@ import './demo-keyboard-shortcut-switcher';
 import '@carbon/web-components/es/components/button/index.js';
 import './demo-chat-avatar-switcher';
 import './demo-markdown-custom-renderers-switcher';
+import './demo-lifecycle-switcher';
 
 const { defaultConfig, defaultSettings } = getSettings();
 
@@ -88,6 +89,7 @@ export class DemoBody extends LitElement {
     demo-homescreen-switcher,
     demo-writeable-elements-switcher,
     demo-markdown-custom-renderers-switcher,
+    demo-lifecycle-switcher,
     demo-direction-switcher,
     demo-upsert-message-switcher,
     demo-chat-version-switcher {
@@ -164,7 +166,7 @@ export class DemoBody extends LitElement {
   accessor settings: Settings = defaultSettings;
 
   @state()
-  accessor config: PublicConfig = defaultConfig;
+  accessor config: ChatUIConfig = defaultConfig;
 
   @state()
   accessor isSetChatConfigMode: boolean = false;
@@ -177,7 +179,12 @@ export class DemoBody extends LitElement {
   private accordionStateManager: AccordionStateManager;
   private configManager: ConfigManager;
   private reactAppManager: ReactAppManager;
-  private chatInstance: ChatInstance | null = null;
+  private chatInstance: ChatUIInstance | null = null;
+  /**
+   * Counts mounts. A chat with reuse on hands every mount the same instance,
+   * so this tells the instance switcher a mount happened.
+   */
+  private chatMount = 0;
 
   constructor() {
     super();
@@ -225,8 +232,9 @@ export class DemoBody extends LitElement {
   /**
    * Set the chat instance and expose it globally for tests and debugging
    */
-  private _setChatInstance(instance: ChatInstance | null) {
+  private _setChatInstance(instance: ChatUIInstance | null) {
     this.chatInstance = instance;
+    this.chatMount += 1;
 
     if (instance) {
       window.chatInstance = instance;
@@ -242,12 +250,12 @@ export class DemoBody extends LitElement {
    * Set chat configuration via setChatConfig
    * Delegates to SetChatConfigManager for proper handling
    */
-  private _setChatConfig = async (newConfig: Partial<PublicConfig>) => {
+  private _setChatConfig = async (newConfig: Partial<ChatUIConfig>) => {
     await this.setChatConfigManager.setChatConfig(
       newConfig,
       this.config,
-      async (mergedConfig: PublicConfig) => {
-        const event = new CustomEvent<PublicConfig>('config-changed', {
+      async (mergedConfig: ChatUIConfig) => {
+        const event = new CustomEvent<ChatUIConfig>('config-changed', {
           detail: mergedConfig,
         });
         await this._processConfigChange(event, {
@@ -363,14 +371,14 @@ export class DemoBody extends LitElement {
   /**
    * Render the React demo app with a specific configuration
    */
-  private async _renderReactAppWithConfig(config: PublicConfig): Promise<void> {
+  private async _renderReactAppWithConfig(config: ChatUIConfig): Promise<void> {
     const setChatConfigState = this.setChatConfigManager.getState();
     const container = this.querySelector('#root') as HTMLElement;
     await this.reactAppManager.renderReactApp(
       config,
       this.settings,
       setChatConfigState,
-      (instance: ChatInstance) => {
+      (instance: ChatUIInstance) => {
         this._setChatInstance(instance);
       },
       container
@@ -379,7 +387,7 @@ export class DemoBody extends LitElement {
 
   private _onConfigChanged = async (event: Event) => {
     event.stopPropagation();
-    await this._processConfigChange(event as CustomEvent<PublicConfig>, {
+    await this._processConfigChange(event as CustomEvent<ChatUIConfig>, {
       triggerSetChatConfigMode: true,
     });
   };
@@ -389,7 +397,7 @@ export class DemoBody extends LitElement {
    * Handles all side effects including React re-renders and session restarts
    */
   private async _processConfigChange(
-    event: CustomEvent<PublicConfig>,
+    event: CustomEvent<ChatUIConfig>,
     { triggerSetChatConfigMode }: { triggerSetChatConfigMode: boolean }
   ): Promise<void> {
     const newConfig = event.detail;
@@ -406,7 +414,7 @@ export class DemoBody extends LitElement {
         triggerSetChatConfigMode,
         onReactRender:
           this.settings.framework === 'react'
-            ? (config: PublicConfig) => this._renderReactAppWithConfig(config)
+            ? (config: ChatUIConfig) => this._renderReactAppWithConfig(config)
             : undefined,
       }
     );
@@ -473,7 +481,7 @@ export class DemoBody extends LitElement {
     }
 
     // Create config copy for serialization (without customSendMessage function)
-    const configForSerialization: PublicConfig = {
+    const configForSerialization: ChatUIConfig = {
       ...this.config,
       messaging: this.config.messaging
         ? {
@@ -608,6 +616,16 @@ export class DemoBody extends LitElement {
                       <demo-markdown-custom-renderers-switcher
                         .settings=${this.settings}></demo-markdown-custom-renderers-switcher>
                     </div>
+                    <div
+                      class="config-section"
+                      role="group"
+                      aria-labelledby="lifecycle-heading">
+                      <div class="config-section__title" id="lifecycle-heading">
+                        Lifecycle
+                      </div>
+                      <demo-lifecycle-switcher
+                        .config=${this.config}></demo-lifecycle-switcher>
+                    </div>
                   </cds-accordion-item>
                   <cds-accordion-item title="Chat Configuration">
                     <div
@@ -738,7 +756,10 @@ export class DemoBody extends LitElement {
                     this.chatInstance
                       ? html`<cds-accordion-item title="Chat instance methods">
                           <demo-chat-instance-switcher
-                            .chatInstance=${this.chatInstance}></demo-chat-instance-switcher>
+                            .chatInstance=${this.chatInstance}
+                            .chatMount=${
+                              this.chatMount
+                            }></demo-chat-instance-switcher>
                         </cds-accordion-item>`
                       : null
                   }
@@ -758,7 +779,7 @@ export class DemoBody extends LitElement {
             ? html`<demo-app
                 .config=${this.config}
                 .settings=${this.settings}
-                .onChatInstanceReady=${(instance: ChatInstance) => {
+                .onChatInstanceReady=${(instance: ChatUIInstance) => {
                   this._setChatInstance(instance);
                 }} />`
             : html``

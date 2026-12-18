@@ -26,7 +26,7 @@ Fullscreen chat driven by `<cds-aichat-custom-element>` that exposes a custom hi
 | `config.openChatByDefault` | property | Opens the main window on mount. |
 | `messaging.customSendMessage` | property | Mock backend for outbound messages. |
 | `messaging.customLoadHistory` | property | Returns stored `HistoryItem[]` for a named conversation. |
-| `onBeforeRender` | property | Captures the `ChatInstance` and subscribes to bus events. |
+| `onBeforeRender` | property | Captures the `ChatUIInstance` and subscribes to bus events. |
 | `BusEventType.STATE_CHANGE` | event | Tracks `customPanels.history.isMobile`. |
 | `instance.messaging.clearConversation` | method | Resets the current conversation before inserting history. |
 | `instance.messaging.insertHistory` | method | Rehydrates the chat with loaded history. |

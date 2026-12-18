@@ -23,7 +23,7 @@
  * Start reading at: `runChainOfThoughtScenario()`.
  */
 
-import type { ChatInstance } from '@carbon/ai-chat';
+import type { ChatUIInstance } from '@carbon/ai-chat';
 import {
   MessageResponseTypes,
   ChainOfThoughtStepStatus,
@@ -76,7 +76,7 @@ async function sleep(milliseconds: number) {
 }
 
 function createShellMessage(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   responseID: string,
   messageOptions?: MessageResponseOptions
 ) {
@@ -97,7 +97,7 @@ function createShellMessage(
 }
 
 async function streamText(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   responseID: string,
   text: string,
   signal?: AbortSignal,
@@ -165,7 +165,7 @@ async function streamText(
 }
 
 export async function runChainOfThoughtScenario(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   signal?: AbortSignal
 ) {
   const responseID = uuid();

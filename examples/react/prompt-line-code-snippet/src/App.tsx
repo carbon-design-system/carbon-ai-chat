@@ -27,7 +27,7 @@
  */
 
 import '@carbon/styles/css/styles.css';
-import { ChatCustomElement, PublicConfig } from '@carbon/ai-chat';
+import { ChatCustomElement, ChatUIConfig } from '@carbon/ai-chat';
 import React, { useMemo } from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -36,7 +36,7 @@ import { customSendMessage } from './customSendMessage';
 import { renderCodeSnippet } from './renderCodeSnippet';
 
 function App() {
-  const config: PublicConfig = useMemo(
+  const config: ChatUIConfig = useMemo(
     () => ({
       messaging: { customSendMessage },
       layout: {

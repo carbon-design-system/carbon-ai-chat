@@ -7,8 +7,8 @@
  *  @license
  */
 
-import type { PublicConfig } from '../../types/config/PublicConfig';
-import type { ChatInstance } from '../../types/instance/ChatInstance';
+import type { ChatUIConfig } from '../../types/config/PublicConfig';
+import type { ChatUIInstance } from '../../types/instance/ChatInstance';
 import type {
   BusEventViewChange,
   BusEventViewPreChange,
@@ -23,7 +23,7 @@ import type {
 
 /**
  * Attributes interface for the cds-aichat-custom-element web component.
- * Extends {@link PublicConfig} with component-specific props, flattening all
+ * Extends {@link ChatUIConfig} with component-specific props, flattening all
  * config properties as top-level properties for TypeScript IntelliSense.
  *
  * Object attributes, such as `header`, take JSON. If the JSON doesn't parse,
@@ -40,17 +40,17 @@ import type {
  * @category Web component
  */
 interface CdsAiChatCustomElementAttributes extends Omit<
-  PublicConfig,
+  ChatUIConfig,
   'markdown'
 > {
   /**
    * Markdown rendering customization. Extends the framework-neutral
-   * `PublicConfig.markdown` with web-component `customRenderers`.
+   * `ChatUIConfig.markdown` with web-component `customRenderers`.
    */
   markdown?: WCMarkdown;
 
   /**
-   * Called once per mount, after the {@link ChatInstance} is ready and before the chat renders.
+   * Called once per mount, after the {@link ChatUIInstance} is ready and before the chat renders.
    *
    * Use it to capture the instance so you can call instance methods later. Events the chat fires while this runs
    * still reach your render callbacks.
@@ -62,15 +62,15 @@ interface CdsAiChatCustomElementAttributes extends Omit<
    * Don't return a promise that waits for `onAfterRender`. That callback runs only after this promise settles, so
    * the chat would never render.
    */
-  onBeforeRender?: (instance: ChatInstance) => Promise<void> | void;
+  onBeforeRender?: (instance: ChatUIInstance) => Promise<void> | void;
 
   /**
    * Called once per mount, after the chat first renders and applies its initial view.
    *
-   * Like `onBeforeRender`, it receives the {@link ChatInstance}. Use it when you need the instance only after the
+   * Like `onBeforeRender`, it receives the {@link ChatUIInstance}. Use it when you need the instance only after the
    * first render. It does not wait for history to load, and the chat does not wait for a promise it returns.
    */
-  onAfterRender?: (instance: ChatInstance) => Promise<void> | void;
+  onAfterRender?: (instance: ChatUIInstance) => Promise<void> | void;
 
   /**
    * Called before a view change (the chat opening or closing) and awaited before the change proceeds. Use it to update
@@ -94,7 +94,7 @@ interface CdsAiChatCustomElementAttributes extends Omit<
    * Note that this function can only be provided before Carbon AI Chat is loaded. After Carbon AI Chat is loaded, the event
    * handler will not be updated. It also runs at mount, for the chat's move to its first view.
    */
-  onViewChange?: (event: BusEventViewChange, instance: ChatInstance) => void;
+  onViewChange?: (event: BusEventViewChange, instance: ChatUIInstance) => void;
 
   /**
    * Optional callback to render user defined responses. The inner container manages event listening, slot

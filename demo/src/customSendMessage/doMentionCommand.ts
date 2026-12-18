@@ -8,7 +8,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   MessageRequest,
   MessageResponseTypes,
   SuggestionItem,
@@ -129,7 +129,7 @@ function commandOnRemove(item: SuggestionItem): void {
  */
 async function doMentionCommandResponse(
   request: MessageRequest,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ): Promise<void> {
   const fields = request.input.structured_data?.fields ?? [];
   const mentions = fields.filter((f) => f.type === 'mention');
