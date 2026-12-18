@@ -28,11 +28,11 @@ import InlineError from '@carbon/ai-chat-components/es/react/inline-error.js';
 import VisuallyHidden from '../components/helpers/VisuallyHidden/VisuallyHidden';
 import { HasAriaAnnouncer, withAriaAnnouncer } from '../hocs/withAriaAnnouncer';
 import { HasServiceManager } from '../hocs/withServiceManager';
-import actions from '../../shared/store/actions';
+import actions from '../../sdk/store/actions';
 import { HasClassName } from '../../types/utilities/HasClassName';
 import HasIntl from '../../types/utilities/HasIntl';
 import { useSelector } from '../hooks/useSelector';
-import { shallowEqual } from '../../shared/store/appStore';
+import { shallowEqual } from '../../sdk/store/appStore';
 import { useIntl } from '../hooks/useIntl';
 import { useCarbonTheme } from '../hooks/useCarbonTheme';
 import { AppState } from '../../types/state/AppState';
@@ -40,7 +40,7 @@ import {
   LocalMessageItem,
   MessageErrorState,
 } from '../../types/messaging/LocalMessageItem';
-import { FileStatusValue } from '../../shared/utils/constants';
+import { FileStatusValue } from '../../sdk/utils/constants';
 import { doFocusRef } from '../utils/domUtils';
 import {
   getRequestFooterSlotName,
@@ -54,14 +54,14 @@ import {
   isResponse,
   hasRequestBubbleContent,
   renderAsUserDefinedMessage,
-} from '../../shared/utils/messageUtils';
+} from '../../sdk/utils/messageUtils';
 import { getBubbleLayout } from '../utils/messageBubbleLayout';
-import { getMessageFileAttachments } from '../../shared/utils/fileAttachments';
+import { getMessageFileAttachments } from '../utils/fileAttachments';
 import MessageCustomRequestFooterSlot from './MessageCustomRequestFooterSlot';
 import MessageResponseFooter from './MessageResponseFooter';
 import { MessageFileAttachments } from '../components/helpers/MessageFileAttachments/MessageFileAttachments';
-import { messageHasDisplayableContent } from '../../shared/utils/streamingUtils';
-import { createDidCatchErrorData } from '../../shared/utils/miscUtils';
+import { messageHasDisplayableContent } from '../../sdk/utils/streamingUtils';
+import { createDidCatchErrorData } from '../../sdk/utils/miscUtils';
 import { OnErrorData } from '../../types/config/ErrorConfig';
 import { timestampToTimeString } from '../utils/timeUtils';
 import { type ScrollElementIntoViewFunction } from './MessagesComponent';
@@ -86,7 +86,7 @@ import {
   hasReasoningContent,
   resolveReasoningContainerOpen,
   synthesizeReasoningLocalMessageItem,
-} from '../../shared/utils/reasoningContent';
+} from '../../sdk/utils/reasoningContent';
 
 const ChatBot = carbonIconToReact(ChatBot32);
 const CheckmarkFilled = carbonIconToReact(CheckmarkFilled16);
