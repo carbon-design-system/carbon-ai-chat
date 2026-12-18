@@ -15,6 +15,8 @@
 export interface ViewState {
   /**
    * Whether the launcher is visible or not.
+   *
+   * @deprecated Removed in 2.0.0, with the built-in launcher.
    */
   launcher: boolean;
 
@@ -32,6 +34,9 @@ export interface ViewState {
 export enum ViewType {
   /**
    * The launcher view is used to open the main window.
+   *
+   * @deprecated Removed in 2.0.0, with the built-in launcher. To close the main window, call
+   * {@link ChatInstance.changeView} with `{ mainWindow: false }`.
    */
   LAUNCHER = 'launcher',
 
@@ -71,6 +76,10 @@ export enum PanelType {
    * config.history.isMobile is true. With `config.history.isOn` off,
    * opening it does nothing.
    *
+   * `open()` fires {@link BusEventType.HISTORY_PANEL_PRE_OPEN} first, and
+   * opens the panel only once its handlers accept. A canceled open resolves
+   * with the panel still closed. A handler that throws keeps it closed too,
+   * and `open()` rejects with the value it threw.
    */
   HISTORY = 'history',
 }
@@ -282,6 +291,7 @@ export interface DefaultCustomPanelConfigOptions {
  * Options supported by the workspace custom panel implementation.
  *
  * @category Instance
+ * @category SDK
  */
 export interface WorkspaceCustomPanelConfigOptions {
   /**
