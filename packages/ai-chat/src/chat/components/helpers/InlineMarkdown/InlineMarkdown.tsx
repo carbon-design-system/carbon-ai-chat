@@ -20,7 +20,7 @@ import { validateInlineTree } from '@carbon/ai-chat-components/es/components/aic
 import { renderInlineMarkdownInRun } from '@carbon/ai-chat-components/es/components/aichat-markdown/inline-markdown.js';
 
 import { useMarkdownSettings } from '../MarkdownWithDefaults/useMarkdownSettings';
-import { consoleError } from '../../../utils/miscUtils';
+import { consoleError } from '../../../../sdk/utils/miscUtils';
 
 const FALLBACK_CLASS = 'cds-aichat--inline-markdown-fallback';
 
