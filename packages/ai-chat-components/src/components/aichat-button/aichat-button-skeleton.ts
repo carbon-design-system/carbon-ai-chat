@@ -12,6 +12,7 @@ import CDSButtonSkeleton from '@carbon/web-components/es/components/button/butto
 import type CDSButton from '@carbon/web-components/es/components/button/button.js';
 import { prefix } from '../../globals/settings.js';
 import commonStyles from '../../globals/scss/common.scss?lit';
+import { stylesForHost } from '../../globals/utils/host-styles.js';
 import styles from './aichat-button.scss?lit';
 import type { ChatButtonSize } from './aichat-button.js';
 
@@ -25,7 +26,7 @@ class CDSAIChatButtonSkeleton extends CDSButtonSkeleton {
     return `${prefix}-aichat-button-skeleton`;
   }
 
-  static styles = [commonStyles, styles];
+  static styles = [commonStyles, stylesForHost(styles, this.is)];
 
   /**
    * Button size.
