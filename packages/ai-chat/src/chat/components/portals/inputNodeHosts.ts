@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { placeHosts } from '../../utils/removeHostsOnUnmount';
+import { placeHosts } from '../../utils/placeHosts';
 
 interface InlineEntry {
   target?: HTMLElement;
