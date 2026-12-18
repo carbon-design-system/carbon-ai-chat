@@ -136,8 +136,8 @@ class WorkspaceWriteableElementExample extends LitElement {
       <cds-aichat-toolbar
         slot="toolbar"
         overflow
-        .actions=${this.toolbarActions}
-        titleText="Optimizing excess inventory">
+        .actions=${this.toolbarActions}>
+        <div slot="title">Optimizing excess inventory</div>
         <cds-ai-label slot="decorator" alignment="bottom" size="2xs">
           <explainability-popover-content
             slot="body-text"></explainability-popover-content>

@@ -897,6 +897,8 @@ function doTextWithFeedback(
       negative: ['Not informative', 'Too technical', "Don't like the topic"],
       positive: ['Very helpful', 'Interesting', 'Good explanation'],
     },
+    disclaimer:
+      'Your feedback helps improve this demo. **A person may read it.**',
   };
 
   return doText(

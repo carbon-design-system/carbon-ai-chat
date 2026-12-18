@@ -48,15 +48,6 @@ class CDSAIChatChainOfThoughtToggle extends LitElement {
   closedLabelText = 'Show chain of thought';
 
   /**
-   * An ID the toggle passes back in the `chain-of-thought-toggle` event's
-   * `panelId`, and nowhere else.
-   *
-   * @deprecated This property has no effect on the button. Removed in 2.0.0.
-   */
-  @property({ type: String, attribute: 'panel-id', reflect: true })
-  panelId?: string;
-
-  /**
    * Whether the control should be disabled.
    */
   @property({ type: Boolean, reflect: true })
@@ -72,7 +63,7 @@ class CDSAIChatChainOfThoughtToggle extends LitElement {
       new CustomEvent<ChainOfThoughtToggleEventDetail>(
         'chain-of-thought-toggle',
         {
-          detail: { open: nextOpen, panelId: this.panelId },
+          detail: { open: nextOpen },
           bubbles: true,
           composed: true,
         }

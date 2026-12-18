@@ -187,7 +187,11 @@ createElement(CodeSnippet, { language: 'typescript', actions: [{ text: 'Add', ic
   void value; void wrong;
 }});
 createElement(Toolbar, { actions: [{ text: 'Add', icon: Add, onClick() {} }] });
-createElement(ChatHeader, { isRTL: true, actions: [{ text: 'Add', icon: Add, onClick() {} }], navigationBackIcon: Add, navigationOverflowIcon: Add });
+createElement(ChatHeader, { isRTL: true, actions: [{ text: 'Add', icon: Add, onClick() {} }] });
+// @ts-expect-error The header takes its title from the title slot.
+createElement(ChatHeader, { headerTitle: 'x' });
+// @ts-expect-error The header takes its navigation from the navigation slot.
+createElement(ChatHeader, { navigationBackIcon: Add });
 createElement(Markdown, { markdown: '**typed**', customRenderers: { table: () => createElement('p', null, 'React table') } });
 createElement(PromptLine, { disabled: true, placeholder: 'Ask', onChange: event => {
   const text: string = event.detail.rawValue;

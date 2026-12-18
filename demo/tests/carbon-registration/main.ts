@@ -8,6 +8,11 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import Add16 from '@carbon/icons/es/add/16.js';
+import {
+  activateOverflowMenuItem,
+  stopMenuClickPropagation,
+  suppressMenuItemSpaceScroll,
+} from '@carbon/ai-chat-components/es/globals/utils/menu-item-activation.js';
 import { elementEntries, wrapperEntries } from './entries';
 
 const root = document.getElementById('root')!;
@@ -44,10 +49,10 @@ function configureElement(name: string, element: HTMLElement) {
   } else if (name === 'history-panel-item-input') {
     values.value = 'Conversation';
   } else if (name === 'chat-header') {
-    values.headerTitle = 'Header';
-    values.navigationType = 'overflow';
-    values.navigationOverflowLabel = 'Options';
-    values.navigationOverflowItems = menuItems();
+    const title = document.createElement('span');
+    title.slot = 'title';
+    title.textContent = 'Header';
+    element.append(headerNavigation(), title);
   } else if (name === 'history-panel-item') {
     values.name = 'Conversation';
     values.showActions = true;
@@ -97,6 +102,61 @@ function configureElement(name: string, element: HTMLElement) {
   Object.assign(element, values);
 }
 
+type IconDescriptor = {
+  elem: string;
+  attrs?: Record<string, unknown>;
+  content?: IconDescriptor[];
+};
+
+/** Renders a `@carbon/icons` descriptor as an SVG element for a slot. */
+function svgIcon(descriptor: IconDescriptor, slot: string): SVGElement {
+  const create = ({ elem, attrs = {}, content = [] }: IconDescriptor) => {
+    const element = document.createElementNS(
+      'http://www.w3.org/2000/svg',
+      elem
+    );
+    for (const [name, value] of Object.entries(attrs)) {
+      element.setAttribute(name, String(value));
+    }
+    element.append(...content.map(create));
+    return element;
+  };
+  const svg = create(descriptor);
+  svg.setAttribute('slot', slot);
+  return svg as SVGElement;
+}
+
+// The overflow menu a host slots into the chat header's navigation slot.
+function headerNavigation() {
+  const navigation = document.createElement('div');
+  navigation.slot = 'navigation';
+  const overflow = document.createElement(`${carbonPrefix}-overflow-menu`);
+  overflow.setAttribute('autoalign', '');
+  overflow.setAttribute('menu-alignment', 'bottom-start');
+  const tooltip = document.createElement('span');
+  tooltip.slot = 'tooltip-content';
+  tooltip.textContent = 'Options';
+  const menu = document.createElement(`${carbonPrefix}-menu`);
+  menu.addEventListener('click', stopMenuClickPropagation);
+  for (const item of menuItems()) {
+    if (item.divider) {
+      menu.append(document.createElement(`${carbonPrefix}-menu-item-divider`));
+    }
+    const menuItem = document.createElement(`${carbonPrefix}-menu-item`);
+    menuItem.setAttribute('label', item.text);
+    menuItem.toggleAttribute('disabled', !!item.disabled);
+    if (item.danger) {
+      menuItem.setAttribute('kind', 'danger');
+    }
+    menuItem.addEventListener('keydown', suppressMenuItemSpaceScroll);
+    menuItem.addEventListener('click', () => activateOverflowMenuItem(item));
+    menu.append(menuItem);
+  }
+  overflow.append(svgIcon(Add16 as IconDescriptor, 'icon'), tooltip, menu);
+  navigation.append(overflow);
+  return navigation;
+}
+
 function menuItems() {
   return [
     { text: 'First', onClick: activate },
@@ -111,22 +171,12 @@ async function mountWrapper(name: keyof typeof wrapperEntries) {
   const component =
     'default' in module
       ? module.default
-      : 'AISlug' in module
-        ? module.AISlug
-        : 'DatePicker' in module
-          ? module.DatePicker
-          : module.Dropdown;
+      : 'DatePicker' in module
+        ? module.DatePicker
+        : module.Dropdown;
   const props: Record<string, unknown> = { onClick: activate };
   let children: React.ReactNode = 'Action';
-  if (name === 'AISlug') {
-    children = React.createElement('div', { slot: 'body-text' }, 'AI details');
-  } else if (name === 'IconButton') {
-    children = React.createElement(
-      'span',
-      { slot: 'tooltip-content' },
-      'Action'
-    );
-  } else if (name === 'DatePicker' && 'DatePickerInput' in module) {
+  if (name === 'DatePicker' && 'DatePickerInput' in module) {
     children = React.createElement(module.DatePickerInput, {
       labelText: 'Date',
     });
@@ -140,25 +190,11 @@ async function mountWrapper(name: keyof typeof wrapperEntries) {
     );
   } else if (name === 'Link' || name === 'ClickableTile') {
     props.href = '#action';
-  } else if (name === 'Menu') {
-    props.open = true;
-    props.position = [40, 40];
-    children = React.createElement('cds-menu-item', { label: 'Action' });
-  } else if (name === 'MenuItem') {
-    props.label = 'Action';
-    children = null;
   } else if (name === 'Loading') {
     props.active = true;
     props.small = true;
     props.description = 'Loading';
     children = null;
-  } else if (name === 'Layer') {
-    delete props.onClick;
-    children = React.createElement(
-      'button',
-      { onClick: activate, type: 'button' },
-      'Action'
-    );
   }
   createRoot(root).render(
     React.createElement(

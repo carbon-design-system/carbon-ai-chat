@@ -147,8 +147,8 @@ export const Default = {
       <cds-aichat-toolbar
         slot="toolbar"
         ?overflow=${args.toolbarOverflow}
-        .actions=${args.toolbarAction}
-        titleText=${args.toolbarTitle}>
+        .actions=${args.toolbarAction}>
+        <div slot="title">${args.toolbarTitle}</div>
         <cds-ai-label autoalign="" slot="toolbar-ai-label" size="2xs">
           <div slot="body-text">
             <p class="secondary">
