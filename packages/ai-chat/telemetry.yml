@@ -17,7 +17,6 @@ collect:
         - assistant-name
         - assistantavatarurl
         - debug
-        - disable-custom-element-mobile-enhancements
         - disclaimer
         - expose-service-manager-for-testing
         - header

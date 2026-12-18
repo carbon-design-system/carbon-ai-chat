@@ -17,7 +17,8 @@
  * mock backend. Also covers the launcher's accessibility: keyboard
  * reachable with a name, out of the accessibility tree while the window is
  * open, a visible focus ring, reflow at 320px, and reduced motion. Focus
- * return to the launcher is recorded as a fixme.
+ * return to the launcher is recorded as a fixme. On a viewport under 500px
+ * in either direction, the window fills the screen with square corners.
  */
 
 import { PageObjectId } from '@carbon/ai-chat/server';
@@ -40,6 +41,20 @@ function floatWindow(page: Page) {
   return page.locator(
     'cds-aichat.cds-aichat-float--open, cds-aichat.cds-aichat-float--close'
   );
+}
+
+/** The start-start corner radius of the chat's frame, in pixels. */
+function frameRadius(page: Page) {
+  return page.evaluate(() => {
+    const shell = document
+      .querySelector('cds-aichat')
+      ?.shadowRoot?.querySelector('cds-aichat-container')
+      ?.shadowRoot?.querySelector('cds-aichat-shell');
+    const frame = shell?.shadowRoot?.querySelector('.shell');
+    return frame
+      ? parseFloat(getComputedStyle(frame).borderStartStartRadius)
+      : NaN;
+  });
 }
 
 async function closeByKeyboard(page: Page) {
@@ -236,4 +251,59 @@ test('opens and closes with the animation when motion is allowed', async ({
   await expect(floatWindow(page)).toHaveClass(/cds-aichat-float--close/);
   await expect(page.getByTestId(PageObjectId.INPUT)).toBeHidden();
   await expect(launcher(page)).toBeVisible();
+});
+
+for (const size of [
+  { width: 390, height: 844 },
+  { width: 844, height: 390 },
+]) {
+  test(`fills a ${size.width}x${size.height} viewport, 2px from each edge, with square corners`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(size);
+    await openExample(page);
+    await launcher(page).click();
+    await waitForChatReady(page, PageObjectId.INPUT);
+    await expect(floatWindow(page)).toHaveClass(/cds-aichat-fullscreen/);
+    const box = await floatWindow(page).boundingBox();
+    expect(box).not.toBeNull();
+    for (const gap of [
+      box!.x,
+      box!.y,
+      size.width - (box!.x + box!.width),
+      size.height - (box!.y + box!.height),
+    ]) {
+      expect(Math.abs(gap - 2)).toBeLessThanOrEqual(1);
+    }
+    await expect.poll(() => frameRadius(page)).toBe(0);
+  });
+}
+
+test('keeps the floating window with round corners on a wide viewport', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openExample(page);
+  await launcher(page).click();
+  await waitForChatReady(page, PageObjectId.INPUT);
+  await expect(floatWindow(page)).not.toHaveClass(/cds-aichat-fullscreen/);
+  await expect.poll(() => frameRadius(page)).toBeGreaterThan(0);
+});
+
+test('keeps Tab off the covered page while the window fills the screen', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openExample(page);
+  await launcher(page).click();
+  await waitForChatReady(page, PageObjectId.INPUT);
+  // Focus inside the chat reports the chat element; past its last control,
+  // focus leaves the page rather than landing on something it covers.
+  for (let index = 0; index < 12; index += 1) {
+    await page.keyboard.press('Tab');
+    const active = await page.evaluate(
+      () => document.activeElement?.tagName.toLowerCase() ?? 'none'
+    );
+    expect(['cds-aichat', 'body']).toContain(active);
+  }
 });
