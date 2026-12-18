@@ -12,7 +12,7 @@
  *
  * Composes `<cds-aichat-prompt-line-shell>` + `<cds-aichat-prompt-line>` +
  * `<cds-aichat-input-send-control>` directly — no higher-level
- * `<cds-aichat-custom-element>` wrapper.
+ * `<cds-aichat>` wrapper.
  *
  * Stateful stories (Conversation Starters, File Uploads) use small Lit
  * elements pre-registered at module load time so they work in Storybook's

@@ -145,7 +145,12 @@ async function runRollup() {
         'web-components/cds-aichat-container/index': path.join(paths.src, '/web-components/cds-aichat-container/index.ts'),
         'web-components/cds-aichat-container/cds-aichat-container': path.join(paths.src, '/web-components/cds-aichat-container/cds-aichat-container.ts'),
 
-        // Web components - becomes es/web-components/cds-aichat-custom-element/index.js
+        // Web components - becomes es/web-components/cds-aichat/index.js
+        'web-components/cds-aichat/index': path.join(paths.src, '/web-components/cds-aichat/index.ts'),
+        'web-components/cds-aichat/register': path.join(paths.src, '/web-components/cds-aichat/register.ts'),
+        'web-components/cds-aichat/cds-aichat': path.join(paths.src, '/web-components/cds-aichat/cds-aichat.ts'),
+
+        // Deprecated 1.x paths that re-export the cds-aichat modules
         'web-components/cds-aichat-custom-element/index': path.join(paths.src, '/web-components/cds-aichat-custom-element/index.ts'),
         'web-components/cds-aichat-custom-element/cds-aichat-custom-element': path.join(paths.src, '/web-components/cds-aichat-custom-element/cds-aichat-custom-element.ts'),
       },

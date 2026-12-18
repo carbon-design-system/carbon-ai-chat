@@ -9,7 +9,7 @@
 
 /**
  * Mounts for the input browser tests. `react` is the `ChatCustomElement`
- * wrapper and `web-component` the `cds-aichat-custom-element` element. Each
+ * wrapper and `web-component` the `cds-aichat` element. Each
  * is sized as the demo's full-screen layout sizes it, beside a 320px side
  * panel and below a 48px header, in a 1360x900 page.
  */
@@ -105,10 +105,10 @@ export async function mountInputHost(
       unmount: react.unmount,
     };
   } else {
-    const element: ContractElementMount = await contractElement(
-      'cds-aichat-custom-element',
-      { properties: current, attributes: { class: HOST_CLASS } }
-    );
+    const element: ContractElementMount = await contractElement('cds-aichat', {
+      properties: current,
+      attributes: { class: HOST_CLASS },
+    });
     const container = element.element.shadowRoot.querySelector<HTMLElement>(
       'cds-aichat-container'
     );

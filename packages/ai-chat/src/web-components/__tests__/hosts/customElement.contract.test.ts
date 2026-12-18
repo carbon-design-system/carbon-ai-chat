@@ -8,7 +8,7 @@
  */
 
 /**
- * What `cds-aichat-custom-element` does to itself. The host sizes it with its
+ * What `cds-aichat` does to itself. The host sizes it with its
  * own CSS; with no `onViewChange`, the element adds the `cds-aichat--hidden`
  * class while the main window is closed (its class JSDoc names the class),
  * which collapses it to 0x0. jsdom applies none of the element's styles, so
@@ -47,14 +47,14 @@ function mount(
   properties: Record<string, unknown> = {},
   attributes: Record<string, string> = {}
 ) {
-  return contractElement('cds-aichat-custom-element', {
+  return contractElement('cds-aichat', {
     properties: { messaging: { skipWelcome: true }, ...properties },
     attributes,
   });
 }
 
-// @covers element.cds-aichat-custom-element.onViewChange
-describe('cds-aichat-custom-element visibility', () => {
+// @covers element.cds-aichat.onViewChange
+describe('cds-aichat visibility', () => {
   contractSetup();
 
   it('is hidden while the main window is closed, and not while it is open', async () => {
@@ -89,7 +89,7 @@ describe('cds-aichat-custom-element visibility', () => {
     expect(element.classList.contains(HIDDEN)).toBe(false);
   });
 
-  // @covers element.cds-aichat-custom-element.onViewPreChange
+  // @covers element.cds-aichat.onViewPreChange
   it('still hides itself when only onViewPreChange is set', async () => {
     const { instance, element } = await mount({ onViewPreChange: vi.fn() });
     await changeView(instance, ViewType.MAIN_WINDOW);
@@ -111,8 +111,8 @@ describe('cds-aichat-custom-element visibility', () => {
 
 // Callback output and writeable elements sit in the element's own light DOM,
 // page DOM, as content a host slots by hand does.
-// @covers element.cds-aichat-custom-element.renderUserDefinedResponse instance.writeableElements
-describe('cds-aichat-custom-element host content', () => {
+// @covers element.cds-aichat.renderUserDefinedResponse instance.writeableElements
+describe('cds-aichat host content', () => {
   contractSetup();
 
   it('keeps renderUserDefinedResponse output in its own light DOM', async () => {
@@ -170,13 +170,13 @@ describe('cds-aichat-custom-element host content', () => {
     // No whitespace before the closing tag, so the banner's part runs to the
     // end of the element's children, and clearing it clears everything after.
     const view = (banner: boolean) =>
-      html`<cds-aichat-custom-element
+      html`<cds-aichat
         .openChatByDefault=${true}
         .messaging=${messaging}
         .renderUserDefinedResponse=${renderUserDefinedResponse}
         .renderUserDefinedInputNode=${renderUserDefinedInputNode}
         .onAfterRender=${onAfterRender}
-        >${banner ? html`<p>Banner</p>` : nothing}</cds-aichat-custom-element
+        >${banner ? html`<p>Banner</p>` : nothing}</cds-aichat
       >`;
     await act(async () => {
       render(view(true), root);

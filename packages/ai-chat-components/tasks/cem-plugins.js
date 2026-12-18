@@ -456,9 +456,22 @@ export function carbonElementTagPlugin({ prefix }) {
           call.expression.text === 'defineCustomElement' ||
           imported?.name === 'defineCustomElement'
         ) {
+          // `defineCustomElement(Class, { name })` registers another tag.
+          const options = call.arguments[1];
+          const nameOption =
+            options && ts.isObjectLiteralExpression(options)
+              ? options.properties.find(
+                  (property) =>
+                    ts.isPropertyAssignment(property) &&
+                    property.name.getText() === 'name'
+                )
+              : undefined;
           registrations.push({
             module: moduleDoc.path,
             className: call.arguments[0].text,
+            tagName:
+              nameOption &&
+              stringValue(ts, nameOption.initializer, info.constants, prefix),
             info,
           });
         }
@@ -588,7 +601,7 @@ export function carbonElementTagPlugin({ prefix }) {
         const module = modules.find(
           (entry) => entry.path === registration.module
         );
-        addDefinition(module, element.tagName, {
+        addDefinition(module, registration.tagName ?? element.tagName, {
           name: element.name,
           module: element.module,
         });

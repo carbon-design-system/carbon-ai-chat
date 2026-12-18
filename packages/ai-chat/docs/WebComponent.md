@@ -64,7 +64,7 @@ Size the custom element with external CSS (see the example below). By default, t
 
 > **Note:** The custom element must stay visible to use the built-in Carbon AI Chat launcher, since that launcher lives inside your custom element.
 
-For different open/close behavior — say, animating the chat in and out — provide the {@link CdsAiChatCustomElementAttributes.onViewPreChange | onViewPreChange} and {@link CdsAiChatCustomElementAttributes.onViewChange | onViewChange} properties. {@link CdsAiChatCustomElementAttributes.onViewPreChange | onViewPreChange} runs before the view changes, and the chat awaits it, so you can update your CSS classes and finish an animation before the chat shell hides. {@link CdsAiChatCustomElementAttributes.onViewChange | onViewChange} runs once the change completes; provide it to replace the default 0x0 sizing.
+For different open/close behavior — say, animating the chat in and out — provide the {@link CdsAiChatAttributes.onViewPreChange | onViewPreChange} and {@link CdsAiChatAttributes.onViewChange | onViewChange} properties. {@link CdsAiChatAttributes.onViewPreChange | onViewPreChange} runs before the view changes, and the chat awaits it, so you can update your CSS classes and finish an animation before the chat shell hides. {@link CdsAiChatAttributes.onViewChange | onViewChange} runs once the change completes; provide it to replace the default 0x0 sizing.
 
 See {@link CdsAiChatCustomElementAttributes} for the properties and attributes it accepts.
 

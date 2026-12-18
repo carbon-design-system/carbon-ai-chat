@@ -17,13 +17,13 @@ export function collect(root) {
     : descendants;
 }
 
-export function mountHost({ prefix, label }) {
+export function mountHost({ prefix, label, suffix }) {
   window.prefixStates = {};
   const state = { prefix, ready: false, sent: [] };
   window.prefixStates[label] = state;
   const section = document.createElement('section');
   section.id = label;
-  const chat = document.createElement(`${prefix}-aichat-custom-element`);
+  const chat = document.createElement(`${prefix}-${suffix}`);
   chat.id = `${label}-chat`;
   chat.style.cssText = 'inline-size:600px;block-size:700px;display:block;';
   chat.openChatByDefault = true;
@@ -41,8 +41,15 @@ export function mountHost({ prefix, label }) {
   };
   section.append(chat);
   document.body.append(section);
+  const chatClass = customElements.get(`${prefix}-aichat`);
+  const aliasClass = customElements.get(`${prefix}-aichat-custom-element`);
   window.describeHost = () => ({
     ready: state.ready,
+    // A 2.x entry registers cds-aichat and its 1.x alias tag.
+    aliasRegistered:
+      !!chatClass &&
+      !!aliasClass &&
+      (aliasClass === chatClass || aliasClass.prototype instanceof chatClass),
     callbacks: state.sent,
     state: state.instance?.getState(),
     tags: [chat, ...collect(chat)]
