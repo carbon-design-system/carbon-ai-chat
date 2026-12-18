@@ -161,9 +161,9 @@ interface ChatActions {
    * await instance.changeView(ViewType.MAIN_WINDOW);
    * ```
    *
-   * @example Set both views explicitly with a ViewState
+   * @example Close the main window with a partial ViewState
    * ```ts
-   * await instance.changeView({ launcher: false, mainWindow: true });
+   * await instance.changeView({ mainWindow: false });
    * ```
    */
   changeView: (newView: ViewType | Partial<ViewState>) => Promise<void>;
@@ -185,7 +185,8 @@ interface ChatActions {
   updateInputIsDisabled: (isDisabled: boolean) => void;
 
   /**
-   * @deprecated Configure via {@link LauncherConfig.showUnreadIndicator}.
+   * @deprecated Removed in 2.0.0, with the built-in launcher. Show the unread state on your own launcher instead, such as
+   * with `show-unread-indicator` on the `cds-aichat-launcher` component.
    */
   updateAssistantUnreadIndicatorVisibility: (isVisible: boolean) => void;
 
