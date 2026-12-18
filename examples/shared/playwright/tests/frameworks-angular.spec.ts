@@ -15,7 +15,8 @@
  * beside `carbon-components-angular`. Every element the chat renders uses the
  * prefix, no default `cds-*` element is defined, and the Angular
  * `<cds-checkbox>` stays an Angular component that works by keyboard. Also the
- * baseline: it mounts with no console errors, opens from the launcher, and
+ * baseline: it mounts with no console errors, opens from the host's own
+ * launcher, and
  * answers one message from the mock backend.
  */
 
@@ -24,7 +25,7 @@ import { expect, openExample, test, waitForChatReady } from '../helpers';
 
 test.beforeEach(async ({ page }) => {
   await openExample(page);
-  await page.getByTestId(PageObjectId.LAUNCHER).click();
+  await page.getByRole('button', { name: 'Open chat', exact: true }).click();
   await waitForChatReady(page, PageObjectId.INPUT);
 });
 
@@ -36,7 +37,7 @@ test('renders every chat element under the acme prefix', async ({ page }) => {
         ...(element.shadowRoot ? collect(element.shadowRoot) : []),
       ]);
     }
-    const chat = document.querySelector('acme-aichat-container');
+    const chat = document.querySelector('acme-aichat');
     if (!chat?.shadowRoot) {
       return [];
     }
@@ -55,16 +56,20 @@ test('renders every chat element under the acme prefix', async ({ page }) => {
 
 test('defines no default cds-* element', async ({ page }) => {
   const defined = await page.evaluate(() =>
-    ['acme-aichat-container', 'acme-checkbox', 'acme-button'].map(
+    ['acme-aichat', 'acme-aichat-launcher', 'acme-button'].map(
       (tag) => !!customElements.get(tag)
     )
   );
   // The chat defines the prefixed names, which shows the check can see them.
   expect(defined).toEqual([true, true, true]);
   const clashes = await page.evaluate(() =>
-    ['cds-aichat-container', 'cds-checkbox', 'cds-button'].filter(
-      (tag) => !!customElements.get(tag)
-    )
+    [
+      'cds-aichat',
+      'cds-aichat-container',
+      'cds-aichat-launcher',
+      'cds-checkbox',
+      'cds-button',
+    ].filter((tag) => !!customElements.get(tag))
   );
   expect(clashes).toEqual([]);
 });

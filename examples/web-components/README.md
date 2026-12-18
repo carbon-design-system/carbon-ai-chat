@@ -304,7 +304,9 @@ Runs the float chat in an Angular 22 app beside `carbon-components-angular`, fro
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
 | `create-ai-chat-prefixed-build` | command | Writes the `acme` copy of the chat to `vendor/ai-chat-acme/`. |
-| `<acme-aichat-container>` | custom element | Mounts the float chat under the `acme` prefix. |
+| `<acme-aichat>` | custom element | Mounts the float chat under the `acme` prefix, placed by `chat-float-layout.css`. |
+| `<acme-aichat-launcher>` | custom element | The component's own launcher, placed by `chat-launcher-layout.css`. |
+| `instance.changeView` | method | Opens the chat from the launcher. |
 | `messaging.customSendMessage` | property | Mock backend that answers each message. |
 | `instance.messaging.addMessage` | method | Adds the welcome message and each reply. |
 | `CUSTOM_ELEMENTS_SCHEMA` | Angular schema | Lets the template use the chat's custom element. |
