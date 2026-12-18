@@ -2,7 +2,7 @@
 export const snapshots = {};
 
 snapshots["card should render with cds-aichat-card minimum attributes"] = 
-`<cds-aichat-card color-scheme="">
+`<cds-aichat-card>
   <div slot="body">
     <h4>
       AI Chat Card

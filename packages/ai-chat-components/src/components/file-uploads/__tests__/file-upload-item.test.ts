@@ -8,6 +8,8 @@
  */
 
 import { aTimeout, expect, fixture, html, oneEvent } from '@open-wc/testing';
+import { LitElement } from 'lit';
+import { defineCustomElement } from '@carbon/ai-chat-components/es/globals/register.js';
 import '@carbon/ai-chat-components/es/components/file-uploads/index.js';
 import type FileUploadItemElement from '@carbon/ai-chat-components/es/components/file-uploads/src/file-upload-item.js';
 import {
@@ -73,6 +75,62 @@ describe('file-upload-item', () => {
       getComputedStyle(root.querySelector('.cds--file__state-container')!).gap
     ).to.equal('4px');
   });
+
+  for (const fallback of [false, true]) {
+    it(`keeps injected overrides on a Carbon alias with ${fallback ? 'legacy' : 'constructed'} styles`, async () => {
+      const replaceSync = CSSStyleSheet.prototype.replaceSync;
+      if (fallback) {
+        CSSStyleSheet.prototype.replaceSync = function (text: string) {
+          if (text.includes('margin-inline-start: 2px')) {
+            throw new Error('Constructed stylesheet writes are unavailable');
+          }
+          replaceSync.call(this, text);
+        };
+      }
+      try {
+        const el = await mount({
+          id: 'image',
+          file: new File(['x'], 'photo.png', { type: 'image/png' }),
+          status: FileStatusValue.EDIT,
+        });
+        await settle(el);
+        const root = innerRoot(el);
+        const name = `custom-file-uploader-${fallback ? 'legacy' : 'constructed'}`;
+        defineCustomElement(customElements.get('cds-file-uploader-item')!, {
+          name,
+        });
+        const alias = await fixture<LitElement>(document.createElement(name));
+        alias.setAttribute('size', 'md');
+        await alias.updateComplete;
+        const aliasRoot = alias.shadowRoot!;
+        // Simulate Carbon's unqualified host selectors alongside the overrides.
+        const upstream = document.createElement('style');
+        upstream.textContent =
+          ':host { gap: 0 32px; } :host .cds--file-filename { margin-inline-start: 20px; }';
+        aliasRoot.append(upstream);
+        if (fallback) {
+          aliasRoot.append(root.querySelector('style')!.cloneNode(true));
+        } else {
+          aliasRoot.adoptedStyleSheets = [
+            ...aliasRoot.adoptedStyleSheets,
+            root.adoptedStyleSheets.slice(-1)[0],
+          ];
+        }
+        expect(getComputedStyle(alias).columnGap).to.equal('16px');
+        expect(
+          getComputedStyle(aliasRoot.querySelector('.cds--file-filename')!)
+            .marginInlineStart
+        ).to.equal('2px');
+        expect(
+          getComputedStyle(
+            aliasRoot.querySelector('.cds--file__state-container')!
+          ).gap
+        ).to.equal('4px');
+      } finally {
+        CSSStyleSheet.prototype.replaceSync = replaceSync;
+      }
+    });
+  }
 
   it('reuses its sheet and preserves other sheets across updates and moves', async () => {
     const el = await mount(makeUpload('a', FileStatusValue.EDIT));
@@ -210,7 +268,9 @@ describe('file-upload-item', () => {
   it('reuses one legacy style when constructed sheet writes are unavailable', async () => {
     const replaceSync = CSSStyleSheet.prototype.replaceSync;
     CSSStyleSheet.prototype.replaceSync = function (text: string) {
-      if (text.includes(':host(cds-file-uploader-item[size][size=md])')) {
+      if (
+        text.includes(':host(:is(*, cds-file-uploader-item)[size][size=md])')
+      ) {
         throw new Error('Constructed stylesheet writes are unavailable');
       }
       replaceSync.call(this, text);

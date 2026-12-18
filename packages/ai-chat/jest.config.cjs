@@ -70,8 +70,12 @@ module.exports = {
   modulePathIgnorePatterns: ['<rootDir>/dist/'],
   extensionsToTreatAsEsm: ['.ts', '.tsx'],
   // Recycle a worker once it exceeds this between tests, before accumulated
-  // jsdom/Lit/timer state can crash it (SIGSEGV). Cap concurrent workers so
-  // peak combined memory stays bounded on both CI runners and local machines.
-  workerIdleMemoryLimit: '512MB',
-  maxWorkers: '50%',
+  // jsdom/Lit/timer state can crash it (SIGSEGV). Workers here peak near 1.4GB, so a
+  // 512MB limit recycled them after nearly every spec file, and each new worker
+  // re-imports the whole app graph. On a 34-file sample that cost 48s against 35s
+  // without the limit. 2GB keeps the crash guard without the churn.
+  workerIdleMemoryLimit: '2GB',
+  // Local machines keep half their cores free. CI runners are dedicated to the job,
+  // so they use every core.
+  maxWorkers: process.env.CI ? '100%' : '50%',
 };
