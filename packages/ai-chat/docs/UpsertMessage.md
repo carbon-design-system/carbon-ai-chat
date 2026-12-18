@@ -214,7 +214,7 @@ When the abort signal fires, stop your stream. If the user clicked "stop streami
 - [Adding messages (legacy)](./AddMessageChunk.md) — the older chunk-based streaming flow.
 - [Server communication](./CustomServer.md) — wiring up {@link PublicConfigMessaging.customSendMessage | customSendMessage} and cancellation.
 - React example: [examples/react/upsert-message-user-defined](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/react/upsert-message-user-defined) — a stateful steps-card widget updated in place over time.
-- Web component example: [examples/web-components/upsert-message-user-defined](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/web-components/upsert-message-user-defined) — the same flow with `cds-aichat-custom-element`.
+- Web component example: [examples/web-components/upsert-message-user-defined](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/web-components/upsert-message-user-defined) — the same flow with `cds-aichat`.
 - Reasoning examples delivered through `upsertMessage` (the chunk-based reasoning demos ported to one full-snapshot upsert per update):
   - Reasoning steps — [React](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/react/upsert-message-reasoning-steps) / [Web component](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/web-components/upsert-message-reasoning-steps)
   - Reasoning steps (controlled) — [React](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/react/upsert-message-reasoning-steps-controlled) / [Web component](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/web-components/upsert-message-reasoning-steps-controlled)

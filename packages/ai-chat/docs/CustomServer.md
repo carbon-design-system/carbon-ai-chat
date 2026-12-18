@@ -367,7 +367,7 @@ await instance.messaging.upsertMessage(
 Some work outlives `customSendMessage`, such as a backend agent run that keeps going after the call resolves, or one that is still running when the page reloads. To show the button for that work, set {@link InputConfig.showStopStreamingButton | input.showStopStreamingButton}. A click fires {@link BusEventType.STOP_STREAMING}; stop your work there and set the flag back to `false`.
 
 ```tsx
-import { BusEventType, ChatContainer } from '@carbon/ai-chat';
+import { BusEventType, Chat } from '@carbon/ai-chat';
 import { useMemo } from 'react';
 
 const input = useMemo(
@@ -375,7 +375,8 @@ const input = useMemo(
   [isAgentRunning]
 );
 
-<ChatContainer
+<Chat
+  className="my-chat"
   messaging={{ customSendMessage }}
   input={input}
   onBeforeRender={(instance) => {

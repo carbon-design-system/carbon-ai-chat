@@ -14,11 +14,12 @@ Give the chat a namespace and turn reuse on:
 
 ```tsx
 import React from 'react';
-import { ChatContainer } from '@carbon/ai-chat';
+import { Chat } from '@carbon/ai-chat';
 
 function SupportChat() {
   return (
-    <ChatContainer
+    <Chat
+      className="support-chat"
       namespace="support"
       lifecycle={{ reuseInstance: true }}
       // ... other config properties as individual props
@@ -30,9 +31,7 @@ function SupportChat() {
 A web component takes the same setting through its `lifecycle` property, or as a JSON attribute:
 
 ```html
-<cds-aichat-container
-  namespace="support"
-  lifecycle='{"reuseInstance":true}'></cds-aichat-container>
+<cds-aichat namespace="support" lifecycle='{"reuseInstance":true}'></cds-aichat>
 ```
 
 When the chat is removed, it keeps running for a short grace window. A chat mounted on the same namespace inside that window picks up the running conversation: the transcript, a live human agent conversation, and an open confirmation, such as the prompt to end an agent chat.
@@ -43,7 +42,7 @@ Every mount of a running chat gets the same {@link ChatInstance}, so an instance
 
 Event handlers and state listeners you add through the instance belong to the chat, not to the mount. They keep running through a remount, including while the chat waits off the page. They stop when you remove them, when the grace window runs out, or when the chat is destroyed.
 
-{@link ChatContainerProps.onBeforeRender | onBeforeRender} runs for every mount, so a listener it adds is added again on each remount unless you remove it first. Add each listener once, and remove it in your cleanup:
+{@link ChatProps.onBeforeRender | onBeforeRender} runs for every mount, so a listener it adds is added again on each remount unless you remove it first. Add each listener once, and remove it in your cleanup:
 
 - In React, add it in an effect that depends on the instance, and remove it with `off` in the effect's cleanup. The instance stays the same through a remount, so the effect runs once per chat.
 - Elsewhere, pass the same handler each time and remove it before you add it: `instance.off(handler)`, then `instance.on(handler)`. For a state listener, keep the function `state.subscribe` returns, and call it before you subscribe again.
@@ -70,11 +69,12 @@ Set `onUnmount` to `'destroy'` when removing the chat means the conversation is 
 
 ```tsx
 import React from 'react';
-import { ChatContainer } from '@carbon/ai-chat';
+import { Chat } from '@carbon/ai-chat';
 
 function SupportChat({ user }: { user?: { id: string } }) {
   return user ? (
-    <ChatContainer
+    <Chat
+      className="support-chat"
       key={user.id}
       namespace="support"
       lifecycle={{ reuseInstance: true, onUnmount: 'destroy' }}
@@ -101,5 +101,5 @@ With `reuseInstance` off, the default, every mount starts a new chat. Removing t
 ## Related
 
 - [Session state persistence](./StatePersistence.md) — own where the chat stores its session state, which a destroyed chat clears.
-- [React](./React.md) — render the chat with `ChatContainer` or `ChatCustomElement`.
-- [Web component](./WebComponent.md) — render the chat with `cds-aichat-container` or `cds-aichat-custom-element`.
+- [React](./React.md) — render the chat with `Chat`.
+- [Web component](./WebComponent.md) — render the chat with `cds-aichat`.

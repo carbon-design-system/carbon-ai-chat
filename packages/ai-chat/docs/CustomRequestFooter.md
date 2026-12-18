@@ -32,8 +32,8 @@ Three kinds of message render no footer, and fire no event:
 
 Each framework exposes a managed renderer that tracks each slot and handles the element lifecycle for you:
 
-- **React** — pass the {@link ChatContainerProps.renderCustomRequestFooter | renderCustomRequestFooter} render prop. See [React](./React.md#custom-request-footer).
-- **Web component** — set the {@link CdsAiChatContainerAttributes.renderCustomRequestFooter | renderCustomRequestFooter} callback property. See [Web component](./WebComponent.md#custom-request-footer).
+- **React** — pass the {@link ChatProps.renderCustomRequestFooter | renderCustomRequestFooter} render prop. See [React](./React.md#custom-request-footer).
+- **Web component** — set the {@link CdsAiChatAttributes.renderCustomRequestFooter | renderCustomRequestFooter} callback property. See [Web component](./WebComponent.md#custom-request-footer).
 
 ## Related
 

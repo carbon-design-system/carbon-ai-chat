@@ -23,8 +23,8 @@ Your renderer receives the accumulated {@link RenderCustomMessageFooterState | f
 
 Each framework exposes a managed renderer that tracks each slot and handles the element lifecycle for you:
 
-- **React** — pass the {@link ChatContainerProps.renderCustomMessageFooter | renderCustomMessageFooter} render prop. See [React](./React.md#custom-message-footer).
-- **Web component** — set the {@link CdsAiChatContainerAttributes.renderCustomMessageFooter | renderCustomMessageFooter} callback property. See [Web component](./WebComponent.md#custom-message-footer).
+- **React** — pass the {@link ChatProps.renderCustomMessageFooter | renderCustomMessageFooter} render prop. See [React](./React.md#custom-message-footer).
+- **Web component** — set the {@link CdsAiChatAttributes.renderCustomMessageFooter | renderCustomMessageFooter} callback property. See [Web component](./WebComponent.md#custom-message-footer).
 
 ## Related
 

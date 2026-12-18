@@ -12,6 +12,7 @@ import { isAbsolute, join, relative, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import * as sass from 'sass';
 import ts from 'typescript';
+import { assertNotExported } from '../packed-resolution-lib.mjs';
 
 const trees = ['es'];
 const source = `
@@ -403,6 +404,60 @@ async function assertPublishedDeclarations(consumer) {
   }
 }
 
+// 2.0.0 drops the dist/es alias: the module, its types, and the 1.x node10
+// host keys all stop resolving.
+async function assertDistEsRemoved(consumer, chat) {
+  assert.equal(Object.hasOwn(chat.exports, './dist/es/*'), false);
+  const specifiers = [
+    '@carbon/ai-chat/dist/es/aiChatEntry.js',
+    '@carbon/ai-chat/dist/es/web-components/cds-aichat/index.js',
+  ];
+  assertNotExported(consumer, specifiers);
+  const containingFile = join(consumer, 'dist-es.ts');
+  for (const [name, moduleResolution] of [
+    ['node16', ts.ModuleResolutionKind.Node16],
+    ['bundler', ts.ModuleResolutionKind.Bundler],
+  ]) {
+    const options = {
+      module: name === 'node16' ? ts.ModuleKind.Node16 : ts.ModuleKind.ESNext,
+      moduleResolution,
+    };
+    for (const specifier of specifiers) {
+      const { resolvedModule } = ts.resolveModuleName(
+        specifier,
+        containingFile,
+        options,
+        ts.sys,
+        undefined,
+        undefined,
+        ts.ModuleKind.ESNext
+      );
+      assert.equal(
+        resolvedModule,
+        undefined,
+        `${name} must not resolve types for ${specifier}.`
+      );
+    }
+  }
+  for (const host of ['cds-aichat-container', 'cds-aichat-custom-element']) {
+    const specifier = `@carbon/ai-chat/web-components/${host}`;
+    const { resolvedModule } = ts.resolveModuleName(
+      specifier,
+      join(consumer, 'legacy.ts'),
+      { moduleResolution: ts.ModuleResolutionKind.Node10 },
+      ts.sys
+    );
+    assert.equal(
+      resolvedModule,
+      undefined,
+      `node10 must not resolve types for ${specifier}.`
+    );
+  }
+  console.log(
+    'dist/es: runtime, node16, and bundler resolution fail; node10 host keys are gone.'
+  );
+}
+
 export async function assertPackedResolution(consumer) {
   const chat = JSON.parse(
     await readFile(
@@ -411,18 +466,15 @@ export async function assertPackedResolution(consumer) {
     )
   );
   // node10 ignores the export map, so typesVersions keeps the subpaths that a
-  // root es folder can't answer on its own.
+  // root es folder can't answer on its own. The 1.x host keys are gone.
+  assert.deepEqual(Object.keys(chat.typesVersions['*']).sort(), [
+    'es',
+    'server',
+  ]);
   const legacyTypes = {
     '@carbon/ai-chat/es': 'es/aiChatEntry.d.ts',
     '@carbon/ai-chat/server': 'es/serverEntry.d.ts',
   };
-  for (const host of ['cds-aichat-container', 'cds-aichat-custom-element']) {
-    const types = `es/web-components/${host}/index.d.ts`;
-    assert.deepEqual(chat.typesVersions['*'][`web-components/${host}`], [
-      types,
-    ]);
-    legacyTypes[`@carbon/ai-chat/web-components/${host}`] = types;
-  }
   for (const [specifier, types] of Object.entries(legacyTypes)) {
     const legacy = ts.resolveModuleName(
       specifier,
@@ -436,6 +488,7 @@ export async function assertPackedResolution(consumer) {
       await realpath(join(consumer, 'node_modules/@carbon/ai-chat', types))
     );
   }
+  await assertDistEsRemoved(consumer, chat);
   for (const host of [
     'cds-aichat-container',
     'cds-aichat',
