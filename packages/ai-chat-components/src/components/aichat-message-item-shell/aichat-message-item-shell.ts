@@ -14,7 +14,6 @@ import commonStyles from '../../globals/scss/common.scss?lit';
 import { stylesForHost } from '../../globals/utils/host-styles.js';
 import { nodeToText } from '../../globals/utils/node-to-text.js';
 import styles from './aichat-message-item-shell.scss?lit';
-import { nodeToText } from '../../globals/utils/node-to-text.js';
 
 const blockClass = `${prefix}-aichat-message-item-shell`;
 
@@ -85,16 +84,6 @@ class CDSAIChatMessageItemShell extends LitElement {
   }
 
   static styles = [commonStyles, stylesForHost(styles, this.is)];
-
-  /** Name of the event fired when the focus handle asks the list to move focus. */
-  static get eventMoveFocus() {
-    return `${blockClass}-move-focus`;
-  }
-
-  /** Name of the event fired when the focus handle asks the host to announce its label. */
-  static get eventAnnounce() {
-    return `${blockClass}-announce`;
-  }
 
   /** Name of the event fired when the focus handle asks the list to move focus. */
   static get eventMoveFocus() {

@@ -18,10 +18,6 @@ import { IS_MOBILE } from '../../globals/utils/browser-utils.js';
 import { getDeepActiveElement } from '../../globals/utils/focus-utils.js';
 import { isHiddenFromFocus } from '../../globals/utils/is-hidden-from-focus.js';
 import styles from './aichat-messages-shell.scss?lit';
-import { AriaAnnouncerManager } from '../../globals/utils/aria-announcer-manager.js';
-import { IS_MOBILE } from '../../globals/utils/browser-utils.js';
-import { getDeepActiveElement } from '../../globals/utils/focus-utils.js';
-import { isHiddenFromFocus } from '../../globals/utils/is-hidden-from-focus.js';
 import {
   MessagesScrollController,
   type PortableMessage,
