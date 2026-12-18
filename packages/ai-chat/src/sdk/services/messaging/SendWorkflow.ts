@@ -17,10 +17,8 @@ import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
 import actions from '../../store/actions';
 import { deepFreeze } from '../../utils/lang/objectUtils';
 import {
-  getLastAssistantResponseWithContext,
   hasLiveHumanAgentMessage,
   isRequest,
-  THREAD_ID_MAIN,
 } from '../../utils/messageUtils';
 import { messageLocalItemIDs } from '../../utils/messageScans';
 import {
