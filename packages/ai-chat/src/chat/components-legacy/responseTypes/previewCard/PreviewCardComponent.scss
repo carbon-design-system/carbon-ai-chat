@@ -5,32 +5,19 @@
  *  LICENSE file in the root directory of this source tree.
  */
 
-@use '@carbon/layout';
-@use '@carbon/styles/scss/theme';
-@use '@carbon/styles/scss/type';
 @use '@carbon/styles/scss/utilities/convert' as *;
-@use '@carbon/styles/scss/components/button/tokens' as *;
-@use '@carbon/ai-chat-components/scss/modifiers' as *;
-@use '@carbon/ai-chat-components/scss/vars' as *;
 
 .cds-aichat-preview-card {
   &__sm {
     max-inline-size: rem(291px);
   }
 
-  [slot='body'] {
-    padding: layout.$spacing-05;
-
-    .cds-aichat-preview-card--title {
-      @include type.type-style('body-compact-02');
-
-      margin-block-end: layout.$spacing-01;
-    }
-
-    .cds-aichat-preview-card--subtitle {
-      @include type.type-style('helper-text-01');
-
-      color: theme.$text-secondary;
-    }
+  // The heading takes the type Carbon's card title sets. Carbon's title row
+  // also holds inline icon slots, so a block heading would push them onto a
+  // line of their own.
+  .cds-aichat-preview-card--title {
+    display: inline;
+    margin: 0;
+    font: inherit;
   }
 }

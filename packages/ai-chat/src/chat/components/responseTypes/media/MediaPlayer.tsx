@@ -13,12 +13,17 @@ import { Transcript } from '@carbon/ai-chat-components/es/react/transcript.js';
 import React from 'react';
 
 import { useSelector } from '../../../hooks/useSelector';
-import { shallowEqual } from '../../../store/appStore';
+import { shallowEqual } from '../../../../sdk/store/appStore';
 import { VideoComponentConfig } from './VideoComponent';
 import { MessageResponseTypes } from '../../../../types/messaging/Messages';
 import { AppState } from '../../../../types/state/AppState';
-import Card from '@carbon/ai-chat-components/es/react/card.js';
-import { TextBlock } from '../../helpers/TextBlock/TextBlock';
+import {
+  Card,
+  CardBody,
+  CardHeader,
+  CardMedia,
+  CardTitle,
+} from '../../carbon/Card';
 
 /**
  * The parent interface for the different media player types (audio, video) which holds the common properties between
@@ -175,15 +180,32 @@ function MediaPlayerComponent({
   // Audio player uses a fixed height and doesn't need aspectRatioPercentage
   const aspectRatioPercentage = isAudio ? undefined : baseHeight || 56.25;
 
+  const shownTitle = hideIconAndTitle ? undefined : title;
+  const header = shownTitle && (
+    <CardHeader>
+      <CardTitle
+        description={description}
+        title-truncate="2"
+        description-truncate="3">
+        {shownTitle}
+      </CardTitle>
+    </CardHeader>
+  );
+  // Without a shown title, the description goes in the body, so the card
+  // draws no empty title row.
+  const bodyDescription = !shownTitle && description && (
+    <div>{description}</div>
+  );
+
   return (
     <div className="cds-aichat--media-player__root">
       {isAudio && (
-        <Card isFlush>
-          <div slot="media">
+        <Card>
+          <CardMedia>
             <AudioPlayer
               data-rounded="top"
               source={source}
-              title={!hideIconAndTitle ? title : undefined}
+              title={shownTitle}
               aria-label={ariaLabel || description || title}
               playing={playing}
               errorMessage={errorMessage}
@@ -195,37 +217,33 @@ function MediaPlayerComponent({
               onPlay={onPlay}
               onPause={onPause}
             />
-          </div>
-          <div slot="body">
-            {(title || description) && (
-              <TextBlock
-                isInTile
-                title={title}
-                description={description}
-                hideTitle={hideIconAndTitle}
-              />
-            )}
-            {transcript && (
-              <Transcript
-                text={transcript.text}
-                label={transcript.label || media_transcript_label}
-                language={transcript.language}
-                show-label={media_transcript_show}
-                hide-label={media_transcript_hide}
-                expanded={transcriptExpanded}
-                onTranscriptToggle={handleTranscriptToggle}
-              />
-            )}
-          </div>
+          </CardMedia>
+          {header}
+          {(bodyDescription || transcript) && (
+            <CardBody>
+              {bodyDescription}
+              {transcript && (
+                <Transcript
+                  text={transcript.text}
+                  label={transcript.label || media_transcript_label}
+                  language={transcript.language}
+                  show-label={media_transcript_show}
+                  hide-label={media_transcript_hide}
+                  expanded={transcriptExpanded}
+                  onTranscriptToggle={handleTranscriptToggle}
+                />
+              )}
+            </CardBody>
+          )}
         </Card>
       )}
       {!isAudio && (
-        <Card isFlush>
-          <div slot="media">
+        <Card>
+          <CardMedia>
             <VideoPlayer
               data-rounded="top"
               source={source}
-              title={!hideIconAndTitle ? title : undefined}
+              title={shownTitle}
               aria-label={ariaLabel || description || title}
               playing={playing}
               aspectRatioPercentage={aspectRatioPercentage}
@@ -239,17 +257,9 @@ function MediaPlayerComponent({
               onPlay={onPlay}
               onPause={onPause}
             />
-          </div>
-          <div slot="body">
-            {(title || description) && (
-              <TextBlock
-                isInTile
-                title={title}
-                description={description}
-                hideTitle={hideIconAndTitle}
-              />
-            )}
-          </div>
+          </CardMedia>
+          {header}
+          {bodyDescription && <CardBody>{bodyDescription}</CardBody>}
         </Card>
       )}
     </div>

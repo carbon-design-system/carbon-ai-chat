@@ -12,20 +12,25 @@ import Headset16 from '@carbon/icons/es/headset/16.js';
 import HelpDesk16 from '@carbon/icons/es/help-desk/16.js';
 import Logout16 from '@carbon/icons/es/logout/16.js';
 import { carbonIconToReact } from '../../../utils/carbonIcon';
-import Card from '@carbon/ai-chat-components/es/react/card.js';
 import Button from '../../../components/carbon/Button';
-import React, { ReactNode, useContext, useEffect, useState } from 'react';
+import {
+  Card,
+  CardBody,
+  CardHeader,
+  CardTitle,
+} from '../../../components/carbon/Card';
+import { CardFooterButtons } from '../../../components/responseTypes/card/CardFooterButtons';
+import React, { ReactNode, useEffect, useRef, useState } from 'react';
 
 import { HasServiceManager } from '../../../hocs/withServiceManager';
-import { HumanAgentsOnlineStatus } from '../../../services/haa/HumanAgentService';
+import { HumanAgentsOnlineStatus } from '../../../../sdk/services/haa/HumanAgentService';
 import {
   AppState,
   HumanAgentDisplayState,
-  HumanAgentState,
 } from '../../../../types/state/AppState';
 import { useSelector } from '../../../hooks/useSelector';
-import { shallowEqual } from '../../../store/appStore';
-import { PersistedHumanAgentState } from '../../../../types/state/PersistedHumanAgentState';
+import { shallowEqual } from '../../../../sdk/store/appStore';
+import type { PublicChatHumanAgentState } from '../../../../types/instance/ChatSDKState';
 import { HasRequestFocus } from '../../../../types/utilities/HasRequestFocus';
 import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem';
 import { AvailabilityMessage } from '../../humanAgent/AvailabilityMessage';
@@ -33,7 +38,9 @@ import {
   ConnectToHumanAgentItem,
   MessageResponse,
 } from '../../../../types/messaging/Messages';
-import { HumanAgentConfirmationContext } from '../../../contexts/HumanAgentConfirmationContext';
+import { useChatMountStateInstance } from '../../../hooks/useChatMountState';
+import { chatStore } from '../../../services/attachChatView';
+import { openPrompt } from '../../../state';
 
 const Checkmark = carbonIconToReact(Checkmark16);
 const Headset = carbonIconToReact(Headset16);
@@ -57,14 +64,20 @@ interface RealConnectToHumanAgentProps
   originalMessage: MessageResponse;
 
   /**
-   * The current application agent state.
+   * The ID of the connect card whose start is connecting, if any.
    */
-  humanAgentState: HumanAgentState;
+  activeLocalMessageID?: string;
 
   /**
-   * The current persisted agent state.
+   * Whether agents were online when the chat got this card, from the card's entry in
+   * `instance.state.messageItems`. `null` means the chat checked and got no answer.
    */
-  persistedHumanAgentState: PersistedHumanAgentState;
+  onlineStatus?: HumanAgentsOnlineStatus | null;
+
+  /**
+   * The agent state, as public state publishes it.
+   */
+  humanAgent: PublicChatHumanAgentState;
 
   /**
    * The current application agent state.
@@ -122,34 +135,78 @@ function RealConnectToHumanAgent(props: RealConnectToHumanAgentProps) {
     originalMessage,
     disableUserInputs,
     serviceManager,
-    humanAgentState,
+    activeLocalMessageID,
+    onlineStatus,
     requestFocus,
     agentDisplayState,
-    persistedHumanAgentState,
+    humanAgent,
   } = props;
-  const { activeLocalMessageID, availability, isConnecting } = humanAgentState;
-  const { isSuspended } = persistedHumanAgentState;
+  const { availability, isConnecting, isSuspended } = humanAgent;
 
   const [showConfirmSuspended, setShowConfirmSuspended] = useState(false);
-  const setConfirmation = useContext(HumanAgentConfirmationContext);
+  const mountState = useChatMountStateInstance();
+  // The prompt can outlive this card when a reuse remount keeps the chat, so
+  // its answers reach the card's state and focus only while it's mounted.
+  const cardMounted = useRef(false);
+  useEffect(() => {
+    cardMounted.current = true;
+    return () => {
+      cardMounted.current = false;
+    };
+  }, []);
+  const focusCard = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    focusCard.current = requestFocus;
+    return () => {
+      focusCard.current = null;
+    };
+  }, [requestFocus]);
 
   useEffect(() => {
     if (!showConfirmSuspended || !isSuspended) {
       return undefined;
     }
-    const confirmation = {
-      title: languagePack.agent_confirmSuspendedEndChatTitle,
-      message: languagePack.agent_confirmSuspendedEndChatMessage,
-      onConfirm: () => {
-        setShowConfirmSuspended(false);
-        startChat(serviceManager, localMessage, originalMessage);
-        setTimeout(requestFocus);
+    const release = openPrompt(
+      chatStore(serviceManager),
+      {
+        kind: 'humanAgent',
+        title: languagePack.agent_confirmSuspendedEndChatTitle,
+        message: languagePack.agent_confirmSuspendedEndChatMessage,
       },
-      onCancel: () => setShowConfirmSuspended(false),
+      {
+        onConfirm: () => {
+          if (cardMounted.current) {
+            setShowConfirmSuspended(false);
+          }
+          startChat(serviceManager, localMessage, originalMessage);
+          // Focus the card's button once it renders. With the card gone after
+          // a remount, focus the chat instead, so focus isn't lost.
+          setTimeout(() => {
+            if (focusCard.current) {
+              focusCard.current();
+            } else {
+              serviceManager.view?.current?.instance.requestFocus();
+            }
+          });
+        },
+        onCancel: () => {
+          if (cardMounted.current) {
+            setShowConfirmSuspended(false);
+          }
+        },
+      }
+    );
+    return () => {
+      // When the mount detaches, the prompt stays open for the next mount of
+      // a reused chat; any other cleanup closes it. A React host unmounts the
+      // card before the container detaches its mount, in a microtask queued
+      // when the element left the page, so check after that microtask runs.
+      queueMicrotask(() => {
+        if (!mountState.detached) {
+          release();
+        }
+      });
     };
-    setConfirmation(confirmation);
-    return () =>
-      setConfirmation((current) => (current === confirmation ? null : current));
   }, [
     showConfirmSuspended,
     isSuspended,
@@ -157,8 +214,7 @@ function RealConnectToHumanAgent(props: RealConnectToHumanAgentProps) {
     serviceManager,
     localMessage,
     originalMessage,
-    requestFocus,
-    setConfirmation,
+    mountState,
   ]);
 
   if (!isSuspended && showConfirmSuspended) {
@@ -179,8 +235,7 @@ function RealConnectToHumanAgent(props: RealConnectToHumanAgentProps) {
   }
 
   const noHumanAgentsWereOnline =
-    originalMessage.ui_state_internal?.agent_availability ===
-    HumanAgentsOnlineStatus.OFFLINE;
+    onlineStatus === HumanAgentsOnlineStatus.OFFLINE;
   if (noHumanAgentsWereOnline) {
     // Display the "agents are not available" message that was configured in the skill or show a default value if
     // there is none.
@@ -235,32 +290,27 @@ function RealConnectToHumanAgent(props: RealConnectToHumanAgentProps) {
   }
 
   return (
-    <Card isFlush className="cds-aichat--connect-to-human-agent">
-      <div
-        slot="body"
-        className="cds-aichat--body-message-components__message-wrapper">
-        <div className="cds-aichat--connect-to-human-agent__title">
-          <span>{languagePack.agent_chatTitle}</span>
-        </div>
-        <div className="cds-aichat--connect-to-human-agent__text">
-          {messageToUser}
-        </div>
+    <Card className="cds-aichat--connect-to-human-agent">
+      <CardHeader>
+        <CardTitle>{languagePack.agent_chatTitle}</CardTitle>
+      </CardHeader>
+      <CardBody>
+        <div>{messageToUser}</div>
         {!showDisabled && isSuspended && (
           <div className="cds-aichat--connect-to-human-agent__suspended-warning">
             {languagePack.agent_suspendedWarning}
           </div>
         )}
-      </div>
-      <div slot="footer" className="cds-aichat--footer-button-components">
-        <Button
-          className="cds-aichat--connect-to-human-agent__request-button cds-aichat--button-item"
-          size="md"
-          disabled={showDisabled}
-          onClick={doStartChat}>
-          <ButtonIcon slot="icon" />
+      </CardBody>
+      <CardFooterButtons>
+        <Button size="md" disabled={showDisabled} onClick={doStartChat}>
+          <ButtonIcon
+            slot="icon"
+            className="cds-aichat--direction-has-reversible-svg"
+          />
           {buttonText}
         </Button>
-      </div>
+      </CardFooterButtons>
     </Card>
   );
 }

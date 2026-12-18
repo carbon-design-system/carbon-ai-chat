@@ -493,8 +493,8 @@ export function renderTokenTree(
       codeSnippetAriaLabelEditable,
     } = options;
 
-    const defaultTemplate = html`<cds-aichat-card is-flush>
-      <div slot="body">
+    const defaultTemplate = html`<cds-card>
+      <cds-card-body is-flush>
         <cds-aichat-code-snippet
           data-rounded
           .language=${language}
@@ -509,8 +509,8 @@ export function renderTokenTree(
           .ariaLabelReadOnly=${codeSnippetAriaLabelReadOnly}
           .ariaLabelEditable=${codeSnippetAriaLabelEditable}
           .code=${token.content}></cds-aichat-code-snippet>
-      </div>
-    </cds-aichat-card>`;
+      </cds-card-body>
+    </cds-card>`;
 
     if (options.customRenderers?.codeBlock) {
       const slotName = slotNameFor('codeBlock', token as Token, options);

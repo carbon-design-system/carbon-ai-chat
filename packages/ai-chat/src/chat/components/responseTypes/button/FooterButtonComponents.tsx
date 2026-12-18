@@ -9,12 +9,18 @@
 
 import cx from 'classnames';
 import React from 'react';
-import { useSelector } from '../../../hooks/useSelector';
+import { useNestedMessageItems } from '../../../hooks/useDrawnMessageItems';
+import { CardFooterButtons } from '../card/CardFooterButtons';
 
-import { AppState } from '../../../../types/state/AppState';
-import { MessageTypeComponentProps } from '../../../../types/messaging/MessageTypeComponentProps';
+import { MessageTypeComponentProps } from '../../../components-legacy/MessageTypeComponentProps';
 
 interface FooterButtonComponentsProps extends MessageTypeComponentProps {
+  /**
+   * Renders the buttons in a card's footer, in a row that wraps. Without it, the buttons sit in the response panel's
+   * footer.
+   */
+  inCard?: boolean;
+
   renderMessageComponent: (
     props: MessageTypeComponentProps & {
       isNestedMessageItem: boolean;
@@ -22,17 +28,22 @@ interface FooterButtonComponentsProps extends MessageTypeComponentProps {
   ) => React.ReactNode;
 }
 
+const NO_FOOTER_ITEMS: readonly string[] = [];
+
 /**
  * This component handles rendering button response types in the footer of a container, under "body" content. See
  * {@link #BodyMessageComponents}.
  */
 function FooterButtonComponents(props: FooterButtonComponentsProps) {
-  const allMessageItemsByID = useSelector(
-    (state: AppState) => state.allMessageItemsByID
+  const { inCard, ...messageProps } = props;
+  const nestedItems = useNestedMessageItems(
+    props.message.ui_state.id,
+    'footer',
+    props.message.ui_state.footerLocalMessageItemIDs ?? NO_FOOTER_ITEMS
   );
-  const buttonComponents =
-    props.message.ui_state.footerLocalMessageItemIDs?.map((nestedMessageID) => {
-      const nestedLocalMessage = allMessageItemsByID[nestedMessageID];
+  const buttonComponents = nestedItems.map(
+    ({ localMessageItem: nestedLocalMessage }) => {
+      const nestedMessageID = nestedLocalMessage.ui_state.id;
       // Build a local view object that does not mutate the store state, the `is: 'standard-button'` override is a rendering concern only
       const messageWithStandardButton = {
         ...nestedLocalMessage,
@@ -41,24 +52,32 @@ function FooterButtonComponents(props: FooterButtonComponentsProps) {
       return (
         <React.Fragment key={nestedMessageID}>
           {props.renderMessageComponent({
-            ...props,
+            ...messageProps,
             message: messageWithStandardButton,
             isNestedMessageItem: true,
           })}
         </React.Fragment>
       );
-    });
-  const totalButtons = buttonComponents?.length ?? 0;
-  const isColumnList = totalButtons > 2;
+    }
+  );
+  const totalButtons = buttonComponents.length;
+  if (!totalButtons) {
+    return null;
+  }
 
-  return totalButtons ? (
+  if (inCard) {
+    return <CardFooterButtons>{buttonComponents}</CardFooterButtons>;
+  }
+
+  const isColumnList = totalButtons > 2;
+  return (
     <div
       className={cx('cds-aichat--footer-button-components', {
         'cds-aichat--footer-button-components--column': isColumnList,
       })}>
       {buttonComponents}
     </div>
-  ) : null;
+  );
 }
 
 export { FooterButtonComponents };

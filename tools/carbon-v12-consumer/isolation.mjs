@@ -31,7 +31,13 @@ const requiredChildren = {
   ],
   'aichat-carousel': ['cds-icon-button'],
   'aichat-chain-of-thought': ['cds-inline-loading'],
-  'aichat-conversational-search': ['cds-aichat-card'],
+  'aichat-conversational-search': [
+    'cds-card',
+    'cds-card-header',
+    'cds-card-title',
+    'cds-card-body',
+    'cds-card-footer',
+  ],
   'aichat-history': [
     'cds-search',
     'cds-icon-button',
@@ -61,7 +67,12 @@ const requiredChildren = {
     'cds-file-uploader-item',
   ],
   'aichat-launcher': ['cds-aichat-button'],
-  'aichat-markdown': ['cds-aichat-code-snippet', 'cds-aichat-table'],
+  'aichat-markdown': [
+    'cds-aichat-code-snippet',
+    'cds-aichat-table',
+    'cds-card',
+    'cds-card-body',
+  ],
   'aichat-prompt-line': [
     'cds-aichat-autocomplete',
     'cds-aichat-stop-streaming-button',
