@@ -11,7 +11,10 @@ import { makeConfigStore } from '../../test_helpers';
 import actions from '../../../src/shared/store/actions';
 import { PublicStateService } from '../../../src/shared/services/PublicStateService';
 import { MessageCoordinator } from '../../../src/shared/services/messaging/MessageCoordinator';
-import { createMessagePresentationAdapter } from '../../../src/shared/services/loadServices';
+import { ChatViewState } from '../../../src/chat/services/chatViewState';
+import { createViewBindings } from '../../../src/chat/services/createViewBindings';
+import type { InputFunctions } from '../../../src/chat/utils/inputTypes';
+import type { ViewBindings } from '../../../src/shared/services/viewBindings';
 import type { PublicChatState } from '../../../src/types/instance/PublicChatState';
 import type { ServiceManager } from '../../../src/shared/services/ServiceManager';
 import type { MessagePresentationPort } from '../../../src/shared/services/messaging/presentationPort';
@@ -19,6 +22,7 @@ import { PendingUploadStatus } from '../../../src/types/state/AppState';
 import type { MessageRequest } from '../../../src/types/messaging/Messages';
 import { MessageSendSource } from '../../../src/types/events/eventBusTypes';
 import { resolvablePromise } from '../../../src/shared/utils/resolvablePromise';
+import { withMessagingView } from '../helpers/viewBindings';
 
 function harness(
   presentation?:
@@ -36,8 +40,10 @@ function harness(
     messageCoordinator: { enqueueMessage: send },
   } as unknown as ServiceManager;
   const sender = new MessageCoordinator(
-    manager,
-    typeof presentation === 'function' ? presentation(manager) : presentation
+    withMessagingView(
+      manager,
+      typeof presentation === 'function' ? presentation(manager) : presentation
+    )
   );
   manager.messageCoordinator = sender;
   jest.spyOn(sender, 'enqueueMessage').mockImplementation(send);
@@ -45,6 +51,24 @@ function harness(
     .spyOn(sender, 'handleCustomRequestFooterSlot')
     .mockImplementation(() => footer);
   return { store, hydration, transport, footer, send, sender, manager };
+}
+
+/**
+ * A harness whose view is the one the container builds for a mount, so the
+ * production messaging bindings run against the harness's real store.
+ */
+function harnessWithBootView() {
+  let viewState: ChatViewState;
+  let bindings: ViewBindings;
+  const result = harness((manager) => {
+    viewState = new ChatViewState(manager, { width: 800, height: 600 });
+    bindings = createViewBindings(viewState);
+    return bindings.messaging;
+  });
+  // The harness attaches an idle instance port; attach the full bindings so
+  // the shell's composer handle reaches the messaging port.
+  result.manager.view.attach(bindings);
+  return { ...result, viewState };
 }
 
 it('admits without a view, keeps the hydration wait, and does not wait for the footer', async () => {
@@ -96,11 +120,10 @@ it('blocks an upload that starts during hydration before queue admission', async
 });
 
 it('announces the send and closes an open home screen and response panel through the boot adapter', async () => {
-  const { store, hydration, transport, send, sender, manager } = harness(
-    createMessagePresentationAdapter
-  );
+  const { store, hydration, transport, send, sender, viewState } =
+    harnessWithBootView();
   const announcer = jest.fn();
-  manager.ariaAnnouncer = announcer;
+  viewState.setShellHandle('ariaAnnouncer', announcer);
   store.dispatch(actions.setHomeScreenIsOpen(true));
   store.dispatch(actions.setResponsePanelIsOpen(true));
   const result = sender.send('hello', MessageSendSource.MESSAGE_INPUT);
@@ -178,12 +201,22 @@ it('publishes the same conversation states with an adapter or without a view', a
   async function run(withAdapter: boolean) {
     const announce = jest.fn();
     const focus = jest.fn(() => false);
-    const { store, hydration, transport, footer, send, manager, sender } =
-      harness(withAdapter ? createMessagePresentationAdapter : undefined);
-    manager.ariaAnnouncer = announce;
-    manager.inputComponent = {
+    const {
+      store,
+      hydration,
+      transport,
+      footer,
+      send,
+      manager,
+      sender,
+      viewState,
+    } = withAdapter
+      ? harnessWithBootView()
+      : { ...harness(), viewState: undefined as ChatViewState | undefined };
+    viewState?.setShellHandle('ariaAnnouncer', announce);
+    viewState?.setShellHandle('inputComponent', {
       requestFocus: focus,
-    } as unknown as ServiceManager['inputComponent'];
+    } as unknown as InputFunctions);
     manager.eventBus = {
       hasListeners: () => false,
     } as unknown as ServiceManager['eventBus'];
