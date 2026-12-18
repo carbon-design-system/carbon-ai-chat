@@ -16,10 +16,7 @@ import type { MessageSendSource } from '../../../types/events/eventBusTypes';
 import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
 import actions from '../../store/actions';
 import { deepFreeze } from '../../utils/lang/objectUtils';
-import {
-  hasLiveHumanAgentMessage,
-  isRequest,
-} from '../../utils/messageUtils';
+import { hasLiveHumanAgentMessage, isRequest } from '../../utils/messageUtils';
 import { messageLocalItemIDs } from '../../utils/messageScans';
 import {
   outgoingMessageService,
