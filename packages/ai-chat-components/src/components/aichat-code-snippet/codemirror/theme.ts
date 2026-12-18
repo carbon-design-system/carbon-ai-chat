@@ -177,8 +177,10 @@ export function createCarbonTheme() {
  * Creates syntax highlighting styles using Carbon Design System CSS custom properties.
  * This provides color theming for code syntax that adapts to Carbon's light/dark themes.
  *
- * All syntax colors are defined using CSS custom properties (--cds-syntax-*) that can be
- * customized via your Carbon theme. Fallback values mirror VSCode Light defaults.
+ * Each syntax color reads Carbon's `--cds-syntax-*` token first, so a Carbon theme or a
+ * value you set on an ancestor wins. Inside `cds-aichat-code-snippet`, an unset token falls
+ * back to the snippet's own light or dark default. Elsewhere it falls back to
+ * `--cds-text-primary`, then `#161616`.
  *
  * @example
  * ```typescript
@@ -213,7 +215,7 @@ const toVarName = (name: string) =>
     .toLowerCase();
 
 const colorVar = (token: string) =>
-  `var(--cds-syntax-${token}, var(--cds-text-primary, #161616))`;
+  `var(--cds-syntax-${token}, var(--_cds-aichat-syntax-${token}, var(--cds-text-primary, #161616)))`;
 
 const resolveTag = (tagName: string) => TAG_REGISTRY[tagName] as any;
 
