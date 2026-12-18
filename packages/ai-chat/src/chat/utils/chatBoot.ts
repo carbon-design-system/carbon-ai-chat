@@ -462,6 +462,11 @@ function createPrebuiltInstance(
         }
       },
 
+      updateRequest: async (requestID, edit) => {
+        debugLog('Called instance.messaging.updateRequest', requestID, edit);
+        serviceManager.messageCoordinator.updateRequest(requestID, edit);
+      },
+
       ...conversation.messaging,
     },
 
