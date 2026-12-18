@@ -49,8 +49,8 @@ function doc(text: string): MessageRequest['input']['display_content'] {
 }
 
 function storedRequest(instance: ChatInstance, id: string) {
-  return instance
-    .getState()
+  return instance.state
+    .get()
     .messages.find((message) => message.id === id) as MessageRequest;
 }
 
@@ -74,7 +74,7 @@ async function sendAndWait(
 ) {
   let done: Promise<void>;
   await act(async () => {
-    done = instance.send(message);
+    done = instance.messaging.send(message);
   });
   const sent = await backend.next();
   return { sent, done };
@@ -121,8 +121,7 @@ describe('messaging.updateRequest', () => {
         .get()
         .messageItems.find((entry) => entry.messageID === 'card-request');
       expect(requestItem.item).toMatchObject({ text: 'My card is [REDACTED]' });
-      // The public state changed, so the deprecated state:change still reports it.
-      expect(events.typesExcept(BusEventType.STATE_CHANGE)).toEqual([]);
+      expect(events.types()).toEqual([]);
       expect(backend.requests).toHaveLength(1);
 
       await act(async () => {
@@ -144,7 +143,7 @@ describe('messaging.updateRequest', () => {
     const mount = await mountChat(backend);
     try {
       await act(() =>
-        mount.instance.send({
+        mount.instance.messaging.send({
           id: 'typed',
           input: {
             text: 'Card 4111 1111 1111 1111',
@@ -201,7 +200,7 @@ describe('messaging.updateRequest', () => {
     const mount = await mountChat(backend);
     try {
       await act(() =>
-        mount.instance.send({
+        mount.instance.messaging.send({
           id: 'clicked',
           input: { text: 'card-4111' },
           history: { label: 'Use card 4111' },
@@ -229,7 +228,10 @@ describe('messaging.updateRequest', () => {
     const mount = await mountChat(backend);
     try {
       await act(() =>
-        mount.instance.send({ id: 'kept', input: { text: 'Keep me' } })
+        mount.instance.messaging.send({
+          id: 'kept',
+          input: { text: 'Keep me' },
+        })
       );
       await act(() =>
         mount.instance.messaging.addMessage({
@@ -242,7 +244,7 @@ describe('messaging.updateRequest', () => {
       await waitFor(() =>
         expect(allByRole('heading', 'Keep me')).toHaveLength(1)
       );
-      const before = JSON.stringify(mount.instance.getState().messages);
+      const before = JSON.stringify(mount.instance.state.get().messages);
       const events = recordEvents(mount.instance);
 
       const attempts: [string, unknown][] = [
@@ -265,7 +267,7 @@ describe('messaging.updateRequest', () => {
 
       events.stop();
       expect(events.types()).toEqual([]);
-      expect(JSON.stringify(mount.instance.getState().messages)).toBe(before);
+      expect(JSON.stringify(mount.instance.state.get().messages)).toBe(before);
       expect(allByRole('heading', 'Keep me')).toHaveLength(1);
     } finally {
       await act(async () => mount.unmount());
@@ -282,7 +284,7 @@ describe('messaging.updateRequest', () => {
       });
       let queued: Promise<void>;
       await act(async () => {
-        queued = mount.instance.send({
+        queued = mount.instance.messaging.send({
           id: 'queued',
           input: { text: 'Card 4111 1111 1111 1111' },
         });
@@ -350,7 +352,7 @@ describe('messaging.updateRequest', () => {
     try {
       let done: Promise<void>;
       await act(async () => {
-        done = mount.instance.send({
+        done = mount.instance.messaging.send({
           id: 'held',
           input: { text: 'Card 4111 1111 1111 1111' },
         });
@@ -403,7 +405,7 @@ describe('messaging.updateRequest', () => {
     try {
       let done: Promise<void>;
       await act(async () => {
-        done = mount.instance.send({
+        done = mount.instance.messaging.send({
           id: 'held-send',
           input: { text: 'Card 4111 1111 1111 1111' },
         });
