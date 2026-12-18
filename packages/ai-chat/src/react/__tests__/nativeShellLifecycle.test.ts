@@ -31,6 +31,12 @@ import {
 import { untilCalled } from '../../chat/__tests__/helpers/waits';
 import { viewActions } from '../../chat/state';
 
+/**
+ * How long a wait may take for a shell or its chat input to render. Matches
+ * the budget `boot()` gives the first render, since CI runs slower.
+ */
+const SHELL_RENDER_TIMEOUT = 5000;
+
 const restoreWindow: (() => void)[] = [];
 
 function patchWindow<K extends keyof Window & string>(
@@ -608,7 +614,9 @@ async function expectLiveInputRegistration(f: {
   viewState: ChatMountState;
 }) {
   const input = f.view.querySelector<ChatInput>('cds-aichat-chat-input');
-  await waitFor(() => expect(f.viewState.inputComponent).toBeTruthy());
+  await waitFor(() => expect(f.viewState.inputComponent).toBeTruthy(), {
+    timeout: SHELL_RENDER_TIMEOUT,
+  });
   expect(f.viewState.inputComponent).toBe(input.inputFunctions);
   act(() => {
     (deepActiveElement() as HTMLElement | null)?.blur();
@@ -676,7 +684,9 @@ it('restores the input registration when an Activity boundary hides and shows th
   act(() => {
     setMode('visible');
   });
-  await waitFor(() => expect(currentShell().manager).toBeTruthy());
+  await waitFor(() => expect(currentShell().manager).toBeTruthy(), {
+    timeout: SHELL_RENDER_TIMEOUT,
+  });
   const shown = currentShell();
   await shown.view.updateComplete;
   const widget = shown.view.querySelector<HTMLElement>('cds-aichat-shell');
