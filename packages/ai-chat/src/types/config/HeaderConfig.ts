@@ -202,6 +202,12 @@ export interface HeaderConfig {
    * Built-in buttons (restart, close) will be appended after these custom actions if
    * configured to be shown. You can, of course, disabled those OOTB icons and replace
    * them with your own.
+   *
+   * An `onClick` may be `async`. If it throws, or the promise it returns rejects, the chat
+   * calls {@link PublicConfig.onError} once with {@link OnErrorType.INTEGRATION_ERROR} and
+   * `otherData: { error, action }`, where `error` is what was thrown or rejected and `action`
+   * is a copy of the entry the user activated, so match it by its `id`. Only that action stops; the header and its other
+   * actions keep working.
    */
   actions?: ToolbarAction[];
 }
