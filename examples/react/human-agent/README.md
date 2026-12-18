@@ -8,11 +8,14 @@
 - Using `useMemo` to keep the factory reference stable (because changing it tears down active agent sessions).
 - Passing runtime user data into the factory so the `MockServiceDesk` can identify the user.
 - Integrating service desk hand-off with a standard `customSendMessage` mock backend.
+- Reconnecting a live agent chat after a page reload: the page saves the state `persistedState.onStateChange` reports, including `humanAgentState`, and passes it back as `persistedState.initialState`.
+- Giving the service desk its own state back after that reload: the desk saves a conversation ID through `updatePersistedState`, and `reconnect` reads it from the factory's `persistedState`.
 
 ## When to use this pattern
 
 - You need a template for wiring Carbon AI Chat to a live-agent / service desk backend.
 - You have runtime-dependent factory parameters (e.g., user ID) and need a safe memoization pattern.
+- Your users reload the page during an agent chat and should land back in it.
 
 ## APIs and props demonstrated
 
@@ -27,6 +30,9 @@
 | `MessageResponseTypes` / `UserType` / `ErrorType` / `AgentAvailability` | `@carbon/ai-chat` enums | Used inside the mock service desk. |
 | `messaging.customSendMessage` | config prop | Mock backend. |
 | `serviceDeskFactory` | config prop | Returns a live-agent service desk instance. |
+| `persistedState` | config prop | Boots from the saved state and reports each change, so an agent chat survives a reload. |
+| `PersistableState` | `@carbon/ai-chat` type | The state the page saves and passes back. |
+| `VERSION` | `@carbon/ai-chat` constant | Saved with the state, so a value another release saved is dropped. |
 
 ## Run it
 
