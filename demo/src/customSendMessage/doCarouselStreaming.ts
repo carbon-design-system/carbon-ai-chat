@@ -10,7 +10,7 @@
 import {
   ButtonItemType,
   CarouselItem,
-  ChatInstance,
+  ChatUIInstance,
   CustomSendMessageOptions,
   MessageRequest,
   MessageResponseTypes,
@@ -103,7 +103,7 @@ const CAROUSEL_CARDS: CarouselItem['items'] = [
 ];
 
 async function doCarouselStreaming(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   requestOptions?: CustomSendMessageOptions,
   requestID?: MessageRequest['id']
 ) {

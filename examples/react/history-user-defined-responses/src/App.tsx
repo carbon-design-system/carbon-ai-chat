@@ -32,8 +32,8 @@ import {
   BusEventStateChange,
   BusEventType,
   ChatCustomElement,
-  ChatInstance,
-  PublicConfig,
+  ChatUIInstance,
+  ChatUIConfig,
 } from '@carbon/ai-chat';
 import React, { useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -43,7 +43,7 @@ import { customSendMessage } from './customSendMessage';
 import { renderUserDefinedResponseFactory } from './renderUserDefinedResponse';
 import '@carbon/styles/css/styles.css';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     customSendMessage,
     // Registered so it can be called from onBeforeRender; the example drives the rehydration manually rather than enabling history.isOn (which would also pull in the history-panel UI).
@@ -60,7 +60,7 @@ const config: PublicConfig = {
 function App() {
   const [activeResponseId, setActiveResponseId] = useState<string | null>(null);
 
-  function onBeforeRender(instance: ChatInstance) {
+  function onBeforeRender(instance: ChatUIInstance) {
     // Order is load-bearing: seed → subscribe → insertHistory. If insertHistory ran first, the resulting STATE_CHANGE for activeResponseId would fire before the listener exists and the seeded null would stick.
     const initialState = instance.getState();
     setActiveResponseId(initialState.activeResponseId ?? null);

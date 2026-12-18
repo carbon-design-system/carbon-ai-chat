@@ -23,7 +23,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   CustomSendMessageOptions,
   MessageRequest,
   MessageResponseTypes,
@@ -37,7 +37,7 @@ Type \`user_defined\` to send a new card and watch the active highlight move to 
 async function customSendMessage(
   request: MessageRequest,
   _requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   // Empty text fires once on first open; the rehydrated history is the welcome here, so no extra message is added.
   if (request.input.text === '') {

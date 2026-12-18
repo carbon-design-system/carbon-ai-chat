@@ -32,8 +32,8 @@ import '@carbon/ai-chat-components/es/components/launcher/index.js';
 
 import {
   type BusEventViewChange,
-  type ChatInstance,
-  type PublicConfig,
+  type ChatUIInstance,
+  type ChatUIConfig,
   ViewType,
 } from '@carbon/ai-chat';
 import { LitElement, html, nothing } from 'lit';
@@ -43,7 +43,7 @@ import { customSendMessage } from './customSendMessage';
 
 type FloatPhase = 'idle' | 'opening' | 'open' | 'closing' | 'closed';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     // Route every outbound message through a local mock so the example runs
     // with no back-end. Replace with a real production implementation.
@@ -69,7 +69,7 @@ export class Demo extends LitElement {
   @state()
   accessor _chatReady = false;
 
-  private _instance: ChatInstance | null = null;
+  private _instance: ChatUIInstance | null = null;
 
   // Guards against the initial VIEW_CHANGE(mainWindow: false) that fires during
   // chat boot — we only trigger the closing animation after the chat has opened.
@@ -88,7 +88,7 @@ export class Demo extends LitElement {
     }
   }
 
-  _onAfterRender = (instance: ChatInstance) => {
+  _onAfterRender = (instance: ChatUIInstance) => {
     // Cache the ChatInstance so the custom launcher can call changeView, and
     // flip _chatReady to render the launcher only after the chat has finished
     // its first render — this guarantees changeView is callable on click.

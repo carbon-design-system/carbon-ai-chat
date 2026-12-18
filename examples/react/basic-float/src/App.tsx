@@ -20,7 +20,7 @@
  * Start reading at: the `config` constant below, then `App()`.
  */
 
-import { ChatContainer, PublicConfig } from '@carbon/ai-chat';
+import { ChatContainer, ChatUIConfig } from '@carbon/ai-chat';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -36,7 +36,7 @@ import '@carbon/styles/css/styles.css';
  * makes the chat re-render more than it needs to, and makes any effect you key
  * on the config run every render. Keep the reference stable.
  */
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     customSendMessage,
   },

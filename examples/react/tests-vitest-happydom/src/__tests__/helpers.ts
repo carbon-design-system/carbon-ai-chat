@@ -17,7 +17,7 @@
  */
 
 import { act, waitFor } from '@testing-library/react';
-import { PageObjectId } from '@carbon/ai-chat';
+import { PageObjectID } from '@carbon/ai-chat';
 import { deepQuerySelector } from '@carbon/ai-chat-components/es/globals/utils/dom-utils.js';
 import { WAIT_FOR_TIMEOUT } from './constants';
 
@@ -30,7 +30,7 @@ export async function waitForChatElement(
         const shadowRoot = (el as HTMLElement).shadowRoot;
         if (
           shadowRoot?.querySelector(
-            `[data-testid="${PageObjectId.CHAT_WIDGET}"]`
+            `[data-testid="${PageObjectID.CHAT_WIDGET}"]`
           )
         ) {
           return el;
@@ -55,10 +55,10 @@ export async function openChat(customElement: Element): Promise<ShadowRoot> {
   const { launcher, alreadyOpen } = await waitFor(
     () => {
       const button = shadowRoot.querySelector(
-        `[data-testid="${PageObjectId.LAUNCHER}"]`
+        `[data-testid="${PageObjectID.LAUNCHER}"]`
       ) as HTMLElement | null;
       const isMainPanelVisible = Boolean(
-        shadowRoot.querySelector(`[data-testid="${PageObjectId.MAIN_PANEL}"]`)
+        shadowRoot.querySelector(`[data-testid="${PageObjectID.MAIN_PANEL}"]`)
       );
 
       if (button) {
@@ -84,7 +84,7 @@ export async function openChat(customElement: Element): Promise<ShadowRoot> {
   }
   await waitFor(
     () =>
-      shadowRoot.querySelector(`[data-testid="${PageObjectId.CHAT_WIDGET}"]`),
+      shadowRoot.querySelector(`[data-testid="${PageObjectID.CHAT_WIDGET}"]`),
     { timeout: WAIT_FOR_TIMEOUT }
   );
   return shadowRoot;
@@ -100,7 +100,7 @@ export async function closeChat(customElement: Element) {
     () => {
       const button = deepQuerySelector(
         shadowRoot,
-        `[data-testid="${PageObjectId.CLOSE_CHAT}"]`
+        `[data-testid="${PageObjectID.CLOSE_CHAT}"]`
       ) as HTMLElement | null;
       if (!button) {
         throw new Error('Close chat button not ready');
@@ -125,7 +125,7 @@ export async function sendUserMessage(
   const input = await waitFor(
     () => {
       const field = shadowRoot.querySelector(
-        `[data-testid="${PageObjectId.INPUT}"]`
+        `[data-testid="${PageObjectID.INPUT}"]`
       ) as HTMLElement | null;
       if (!field) {
         throw new Error('Input not ready');
@@ -152,7 +152,7 @@ export async function sendUserMessage(
   const sendButton = await waitFor(
     () => {
       const button = shadowRoot.querySelector(
-        `[data-testid="${PageObjectId.INPUT_SEND}"]`
+        `[data-testid="${PageObjectID.INPUT_SEND}"]`
       ) as HTMLElement | null;
       if (!button || (button as HTMLButtonElement).disabled) {
         throw new Error('Send button not ready');

@@ -21,7 +21,7 @@ Code-split `ChatCustomElement` with a `ChatShell` overlay that covers both bundl
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
 | `ChatCustomElement` | `@carbon/ai-chat` component (lazy) | Dynamically imported; hosts the chat. |
-| `PublicConfig` | `@carbon/ai-chat` type | Types the config. |
+| `ChatUIConfig` | `@carbon/ai-chat` type | Types the config. |
 | `ChatShell` | `@carbon/ai-chat-components` React wrapper | Loading overlay covering both load phases. |
 | `React.lazy` / `Suspense` | React | Code-splits `ChatCustomElement`. |
 | `messaging.customSendMessage` | config prop | Mock backend. |

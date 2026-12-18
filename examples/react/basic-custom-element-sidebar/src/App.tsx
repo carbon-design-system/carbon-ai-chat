@@ -22,7 +22,7 @@
  *     (`@carbon/ai-chat/css/chat-sidebar-layout.css`)
  *   - `ChatCustomElement` props `onViewChange` / `onViewPreChange`
  *   - `BusEventViewChange` / `BusEventViewPreChange` payloads
- *   - `ChatInstance.changeView` with `ViewType.MAIN_WINDOW` / `ViewType.LAUNCHER`
+ *   - `ChatInstance.changeView` with `ViewType.MAIN_WINDOW` / `{ mainWindow: false }`
  *   - `PublicConfig.layout.corners` (`CornersType.SQUARE`)
  *   - `PublicConfig.openChatByDefault`
  *   - `PublicConfig.messaging.customSendMessage` (see `./customSendMessage.ts`)
@@ -37,9 +37,9 @@ import {
   BusEventViewChange,
   BusEventViewPreChange,
   ChatCustomElement,
-  ChatInstance,
+  ChatUIInstance,
   CornersType,
-  PublicConfig,
+  ChatUIConfig,
   ViewType,
 } from '@carbon/ai-chat';
 import React, { useState } from 'react';
@@ -54,7 +54,7 @@ import { customSendMessage } from './customSendMessage';
 const sleep = (milliseconds: number) =>
   new Promise((resolve) => setTimeout(resolve, milliseconds));
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     // Wire a client-side mock so the example runs with no backend; swap this
     // for a real handler that calls your service in production.
@@ -71,7 +71,7 @@ const config: PublicConfig = {
 };
 
 function App() {
-  const [instance, setInstance] = useState<ChatInstance | null>(null);
+  const [instance, setInstance] = useState<ChatUIInstance | null>(null);
   // `sideBarOpen` is the resting open/closed state; `sideBarClosing` is the
   // transient state while the slide-out animation plays.
   const [sideBarOpen, setSideBarOpen] = useState(true);
@@ -82,11 +82,14 @@ function App() {
 
   // Capture the instance so the header button can drive `changeView`. The
   // button only renders once this is set.
-  const onBeforeRender = (chatInstance: ChatInstance) => {
+  const onBeforeRender = (chatInstance: ChatUIInstance) => {
     setInstance(chatInstance);
   };
 
-  const onViewChange = (event: BusEventViewChange, _instance: ChatInstance) => {
+  const onViewChange = (
+    event: BusEventViewChange,
+    _instance: ChatUIInstance
+  ) => {
     if (event.newViewState.mainWindow) {
       // mainWindow is visible: the sidebar has reached its open resting state.
       setSideBarOpen(true);
@@ -99,7 +102,7 @@ function App() {
 
   const onViewPreChange = async (
     event: BusEventViewPreChange,
-    _instance: ChatInstance
+    _instance: ChatUIInstance
   ) => {
     if (!event.newViewState.mainWindow) {
       // Apply the closing modifier so the slide-out transition starts while the
@@ -118,8 +121,8 @@ function App() {
     try {
       const state = instance.getState();
       if (state.viewState.mainWindow) {
-        // Open now: LAUNCHER hides the mainWindow and slides the sidebar out.
-        await instance.changeView(ViewType.LAUNCHER);
+        // Open now: { mainWindow: false } hides the mainWindow and slides the sidebar out.
+        await instance.changeView({ mainWindow: false });
       } else {
         // Closed now: MAIN_WINDOW re-mounts the chat and slides the sidebar in.
         await instance.changeView(ViewType.MAIN_WINDOW);
