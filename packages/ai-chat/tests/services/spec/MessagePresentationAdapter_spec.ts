@@ -7,10 +7,10 @@
  *  @license
  */
 
-import { createMessagePresentationAdapter } from '../../../src/chat/services/loadServices';
-import { ChatInstanceService } from '../../../src/chat/services/ChatInstanceService';
-import type { ServiceManager } from '../../../src/chat/services/ServiceManager';
-import actions from '../../../src/chat/store/actions';
+import { createMessagePresentationAdapter } from '../../../src/shared/services/loadServices';
+import { ChatInstanceService } from '../../../src/shared/services/ChatInstanceService';
+import type { ServiceManager } from '../../../src/shared/services/ServiceManager';
+import actions from '../../../src/shared/store/actions';
 import { makeConfigStore } from '../../test_helpers';
 
 /** A manager with a real store and no view handles yet. */
