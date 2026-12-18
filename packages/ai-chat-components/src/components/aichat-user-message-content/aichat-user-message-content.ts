@@ -21,6 +21,7 @@ import type { MarkdownCustomRenderers } from '../aichat-markdown/markdown-render
 import type { MarkdownItPlugin } from '../aichat-markdown/markdown-token-tree.js';
 import { renderTokenChip } from '../aichat-prompt-line/tiptap/render-token-chip.js';
 import { splitRunBreaks } from './split-run-breaks.js';
+import { stylesForHost } from '../../globals/utils/host-styles.js';
 import styles from './aichat-user-message-content.scss?lit';
 
 const blockClass = `${prefix}-aichat-user-message-content`;
@@ -60,7 +61,11 @@ class CDSAIChatUserMessageContent extends LitElement {
     return blockClass;
   }
 
-  static styles = [commonStyles, inlineMarkdownStyles, styles];
+  static styles = [
+    commonStyles,
+    inlineMarkdownStyles,
+    stylesForHost(styles, this.is),
+  ];
 
   /**
    * The sent user message to render, as a document of text and other nodes.
