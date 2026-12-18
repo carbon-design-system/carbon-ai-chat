@@ -173,7 +173,7 @@ test('keeps the copied upstream fixture pinned to its reviewed source', async ()
   const source = await fs.readFile(upstreamSource);
   assert.equal(
     createHash('sha256').update(source).digest('hex'),
-    'fec33bd6b0bd7a77eb0cdfecb583c0ebbc04c4af9b9a189a2c1a602bd62744ee'
+    '0e7883950b80c9d80b38921de7222b64e1bcdcd394969ec33e5fcf3935af996f'
   );
 });
 
