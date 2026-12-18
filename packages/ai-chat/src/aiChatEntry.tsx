@@ -37,6 +37,7 @@ export {
   IncreaseOrDecrease,
   SendOptions,
 } from './types/instance/ChatInstance';
+export { ChatState, ChatStateAccess } from './types/instance/ChatSDKState';
 export { ChatInstanceInput } from './types/instance/ChatInstanceInput';
 export { ChatInstanceServiceDeskActions } from './types/instance/ChatInstanceServiceDeskActions';
 export {
@@ -146,6 +147,7 @@ export {
 } from './types/config/MessagingConfig';
 
 export { PublicConfig } from './types/config/PublicConfig';
+export { ErrorData } from './types/config/ChatSDKErrorData';
 export { CarbonTheme } from './types/config/CarbonTheme';
 export { DisclaimerPublicConfig } from './types/config/DisclaimerConfig';
 export {
