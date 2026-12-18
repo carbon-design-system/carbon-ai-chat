@@ -15,6 +15,8 @@
 export interface ViewState {
   /**
    * Whether the launcher is visible or not.
+   *
+   * @deprecated Removed in 2.0.0, with the built-in launcher.
    */
   launcher: boolean;
 
@@ -32,6 +34,9 @@ export interface ViewState {
 export enum ViewType {
   /**
    * The launcher view is used to open the main window.
+   *
+   * @deprecated Removed in 2.0.0, with the built-in launcher. To close the main window, call
+   * {@link ChatInstance.changeView} with `{ mainWindow: false }`.
    */
   LAUNCHER = 'launcher',
 
@@ -282,6 +287,7 @@ export interface DefaultCustomPanelConfigOptions {
  * Options supported by the workspace custom panel implementation.
  *
  * @category Instance
+ * @category SDK
  */
 export interface WorkspaceCustomPanelConfigOptions {
   /**
@@ -306,6 +312,27 @@ export interface WorkspaceCustomPanelConfigOptions {
 }
 
 /**
+ * Options for opening the workspace with {@link CustomPanelInstance.open}: its {@link WorkspaceCustomPanelConfigOptions},
+ * plus how the open moves focus.
+ *
+ * @category Instance
+ */
+export interface WorkspaceCustomPanelOpenOptions extends WorkspaceCustomPanelConfigOptions {
+  /**
+   * Moves focus into the workspace when it opens beside the messages: to its first control once its content shows, or
+   * with none, to the workspace region. Pass true when a user's action opens the workspace, such as a click on a
+   * button in a `user_defined` response, so keyboard and screen reader users land in it, as they do from a preview
+   * card. Focus your app moves into the workspace, or that the user moves elsewhere while it opens, stays.
+   *
+   * Applies only beside the messages. When the workspace covers the chat as a panel, it takes focus as other panels
+   * do, whatever this is set to. Other panel types ignore it.
+   *
+   * @default false
+   */
+  focus?: boolean;
+}
+
+/**
  * Options accepted by {@link CustomPanelInstance.open}. Legacy consumers may continue to pass
  * {@link CustomPanelConfigOptions} until the next major release.
  *
@@ -314,4 +341,4 @@ export interface WorkspaceCustomPanelConfigOptions {
 export type CustomPanelOpenOptions =
   | CustomPanelConfigOptions
   | DefaultCustomPanelConfigOptions
-  | WorkspaceCustomPanelConfigOptions;
+  | WorkspaceCustomPanelOpenOptions;

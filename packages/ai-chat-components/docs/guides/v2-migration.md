@@ -303,6 +303,23 @@ Code that returns or passes these values still type-checks. Code that reads `rea
 
 Some undocumented implementation fields are now `private`, such as the history toolbar's `_handleNewChatButtonClick`. A subclass that used one fails its type check. Use the element's public properties and events instead.
 
+## Panels and the shell move focus and announce differently
+
+These change behavior, not API. Apps that build on `cds-aichat-shell` and `cds-aichat-panel` directly may see them:
+
+- **`openend` fires only when a panel shows.** A panel that opens beneath another one used to fire `openend` while hidden, without an animation or under reduced motion, and then report `detail.isReactivation` as `true` when it first showed. It now fires `openend` once, when it first shows, with `detail.isReactivation` set to `false`. Give it initial focus then, as for any other opening.
+- **The shell moves focus into a panel that covers it.** When an opening panel makes the content that has focus inert, the shell first focuses the panel's dialog, so focus never drops to the page. If your app sets no focus in its `openend` handler or within the frame after it, the shell then focuses the panel's first control.
+- **`focusWorkspaceOnOpen` moves focus into an inline workspace.** It's new. Set it, or the `focus-workspace-on-open` attribute, along with `showWorkspace` when a user's action opens the workspace beside the messages, and the shell moves focus to the workspace's first control, or its region, once its content shows. It's false by default, so an open from code moves no focus. Shown as a panel, the workspace takes a panel's focus either way.
+- **Closing an inline workspace returns focus.** When the workspace beside the messages closes with focus inside it, the shell returns focus to what had it when the workspace opened. If that can't take focus, the shell fires `cds-aichat-shell-panel-focus-fallback`, as it does for a closed panel.
+- **Covers and uncovers read as what they are.** The shell no longer announces "Panel closed" for a panel another one covers. It announces a real close as the close starts, not as it ends. A panel that shows again after its cover closes is announced by name, through the new `formatPanelShownAnnouncement` property, not as "Panel opened".
+- **`panelAriaLabelledbyElements` names a panel from outside its shadow root.** It's new. Pass the panel's title element when an ID in `panelAriaLabelledby` can't reach it.
+
+To keep "Panel opened" for an uncovered panel, return that text from `formatPanelShownAnnouncement`:
+
+```js
+shell.formatPanelShownAnnouncement = () => 'Panel opened';
+```
+
 ## Deprecations at a glance
 
 These are removed or moved in 2.0. None was deprecated in 1.x.
@@ -327,3 +344,5 @@ These are removed or moved in 2.0. None was deprecated in 1.x.
 | `ReactNode` in `LightDomPortalEventDetail.reactNode`, `RenderInLightDomArgs.content`, and the `renderCustomToken` return | `unknown`. Narrow before use | No |
 | Class component as `SuggestionItem.avatar` | A function component or a Carbon icon | No |
 | Undocumented implementation fields | `private`. Use public properties and events | No |
+| `openend` while a panel is hidden beneath another; `isReactivation` true on its first showing | `openend` once, when it first shows, with `isReactivation` false | No |
+| "Panel closed" for a covered panel; "Panel opened" for an uncovered one | No announcement on a cover; the panel's name through `formatPanelShownAnnouncement` on an uncover | No |

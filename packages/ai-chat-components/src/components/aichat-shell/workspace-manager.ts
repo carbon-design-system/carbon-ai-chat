@@ -18,6 +18,14 @@ import {
   areWorkspaceAttributesCorrect,
   shouldSkipWorkspaceUpdate,
 } from './workspace-manager-utils.js';
+import {
+  composedContains,
+  getDeepActiveElement,
+  isElementInvisible,
+  tryFocus,
+  walkComposedTree,
+} from '../../globals/utils/focus-utils.js';
+import { prefix } from '../../globals/settings.js';
 
 const WORKSPACE_MIN_WIDTH_FALLBACK = 640;
 const MESSAGES_MIN_WIDTH_FALLBACK = 320;
@@ -27,6 +35,8 @@ const EXPANSION_THRESHOLD_PX = 1;
 
 interface WorkspaceConfig {
   showWorkspace: boolean;
+  /** Move focus into the workspace when it opens inline. */
+  focusOnOpen?: boolean;
   showHistory: boolean;
   workspaceLocation: 'start' | 'end';
   roundedCorners: boolean;
@@ -50,6 +60,8 @@ interface WorkspaceState {
  * Manages workspace layout, responsive behavior, and transitions for cds-aichat-shell.
  * Handles switching between inline and panel modes based on available width,
  * and orchestrates smooth transitions when workspace visibility changes.
+ *
+ * @eventOwner {import('./aichat-shell.js').default}
  */
 export class WorkspaceManager {
   private state: WorkspaceState = {
@@ -80,6 +92,10 @@ export class WorkspaceManager {
     visible: boolean;
     inPanel: boolean;
   } | null = null;
+  /** What had focus when the workspace opened, to return to when it closes. */
+  private returnTarget: Element | null = null;
+  private restoreFrame?: number;
+  private focusInFrame?: number;
 
   constructor(
     private readonly shellRoot: HTMLElement,
@@ -119,6 +135,9 @@ export class WorkspaceManager {
     this.clearExpansionTimers();
     this.clearContractionTimers();
     this.cssPropertyObserver?.disconnect();
+    this.cancelFocusRestore();
+    this.cancelFocusIn();
+    this.returnTarget = null;
   }
 
   /**
@@ -326,7 +345,10 @@ export class WorkspaceManager {
   }
 
   private updateWorkspaceInPanelState(inlineSize: number): void {
-    if (!Number.isFinite(inlineSize)) {
+    // A hidden host, such as a closed chat, measures no width. Keep the
+    // layout it had, so that showing it again doesn't open the workspace as a
+    // panel and then move it back inline, taking focus with it.
+    if (!Number.isFinite(inlineSize) || inlineSize === 0) {
       return;
     }
 
@@ -374,6 +396,11 @@ export class WorkspaceManager {
   }
 
   private handleShowWorkspaceEnabled(): void {
+    this.cancelFocusRestore();
+    this.returnTarget = getDeepActiveElement();
+    if (this.config.focusOnOpen) {
+      this.scheduleFocusIn();
+    }
     // Cancel any ongoing closing animation
     this.clearContractionTimers();
     this.setState({ isCheckingContracting: false, isContracting: false });
@@ -426,12 +453,21 @@ export class WorkspaceManager {
   }
 
   private handleShowWorkspaceDisabled(): void {
+    this.cancelFocusIn();
+    // The workspace's panel restores its own focus. Inline, hiding the content
+    // makes it inert, which drops focus held inside it to the page body.
+    const restoreFocus =
+      !this.state.inPanel && this.workspaceContains(getDeepActiveElement());
+
     // Step 1: Clear any ongoing expansion tracking first
     this.clearExpansionTimers();
     this.setState({ isCheckingExpansion: false, isExpanding: false });
 
     // Step 2: Immediately hide the workspace content (opacity goes to 0 instantly)
     this.setWorkspaceContentVisible(false);
+    if (restoreFocus) {
+      this.scheduleFocusRestore();
+    }
 
     // Step 3: Check if we need to track contraction
     const currentWidth = this.hostElement.getBoundingClientRect().width;
@@ -837,6 +873,140 @@ export class WorkspaceManager {
     }
 
     this.lastAnnouncedVisibility = { visible, inPanel };
+  }
+
+  /** The content slotted into the workspace. */
+  private workspaceContent(): Element[] {
+    return Array.from(
+      this.hostElement.querySelectorAll(':scope > [slot="workspace"]')
+    );
+  }
+
+  /** Whether `node` is in the content slotted into the workspace. */
+  private workspaceContains(node: Node | null): boolean {
+    return this.workspaceContent().some((content) =>
+      composedContains(content, node)
+    );
+  }
+
+  /**
+   * A frame after the inline workspace hides with focus inside it, returns
+   * focus to what had it when the workspace opened, as a closed panel does.
+   * Focus the user moved elsewhere stays. With nothing to return to, asks the
+   * host for a fallback.
+   */
+  private scheduleFocusRestore(): void {
+    this.cancelFocusRestore();
+    if (typeof window === 'undefined') {
+      return;
+    }
+    this.restoreFrame = window.requestAnimationFrame(() => {
+      this.restoreFrame = undefined;
+      const focused = getDeepActiveElement();
+      if (
+        focused &&
+        focused !== document.body &&
+        !this.workspaceContains(focused)
+      ) {
+        return;
+      }
+      const target = this.returnTarget;
+      // A body opener means nothing had focus when the workspace opened.
+      if (
+        target instanceof HTMLElement &&
+        target !== document.body &&
+        target.isConnected &&
+        !this.workspaceContains(target)
+      ) {
+        target.focus();
+        if (composedContains(target, getDeepActiveElement())) {
+          return;
+        }
+      }
+      this.shellRoot.dispatchEvent(
+        new CustomEvent<null>(`${prefix}-aichat-shell-panel-focus-fallback`, {
+          bubbles: true,
+          composed: true,
+        })
+      );
+    });
+  }
+
+  /**
+   * Waits for an opening workspace to settle, then a frame more for its
+   * content to render, and moves focus into it if it shows inline. Shown as a
+   * panel, the panel takes focus instead.
+   */
+  private scheduleFocusIn(settledLastFrame = false): void {
+    this.cancelFocusIn();
+    if (typeof window === 'undefined') {
+      return;
+    }
+    this.focusInFrame = window.requestAnimationFrame(() => {
+      this.focusInFrame = undefined;
+      const { containerVisible, contentVisible, inPanel } = this.state;
+      const settled =
+        containerVisible &&
+        contentVisible &&
+        !this.state.isCheckingExpansion &&
+        !this.state.isExpanding;
+      if (!this.config.showWorkspace || (settled && inPanel)) {
+        return;
+      }
+      if (settled && settledLastFrame) {
+        this.focusIn();
+      } else {
+        this.scheduleFocusIn(settled);
+      }
+    });
+  }
+
+  /**
+   * Focuses the workspace's first control, else its region. Focus the
+   * application moved into the workspace stays, and so does focus the user
+   * moved anywhere since the open.
+   */
+  private focusIn(): void {
+    const focused = getDeepActiveElement();
+    if (
+      this.workspaceContains(focused) ||
+      (focused && focused !== document.body && focused !== this.returnTarget)
+    ) {
+      return;
+    }
+    for (const content of this.workspaceContent()) {
+      for (const node of walkComposedTree(
+        content,
+        Node.ELEMENT_NODE,
+        undefined,
+        (node) => node instanceof Element && isElementInvisible(node)
+      )) {
+        if (node instanceof HTMLElement && tryFocus(node)) {
+          return;
+        }
+      }
+    }
+    const region = this.shellRoot.querySelector<HTMLElement>(
+      '[data-panel-slot="workspace"]'
+    );
+    if (region) {
+      region.tabIndex = -1;
+      region.focus();
+    }
+  }
+
+  private cancelFocusIn(): void {
+    if (this.focusInFrame !== undefined && typeof window !== 'undefined') {
+      window.cancelAnimationFrame(this.focusInFrame);
+    }
+    this.focusInFrame = undefined;
+  }
+
+  private cancelFocusRestore(): void {
+    if (this.restoreFrame !== undefined && typeof window !== 'undefined') {
+      window.cancelAnimationFrame(this.restoreFrame);
+    }
+    this.restoreFrame = undefined;
   }
 
   private setState(updates: Partial<WorkspaceState>): void {
