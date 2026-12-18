@@ -163,7 +163,7 @@ import {
 } from '../vendor/ai-chat-acme/ai-chat/aiChatEntry.js';
 ```
 
-Set other properties, or capture the {@link ChatInstance} with `onBeforeRender`, through the same `ViewChild`, as in the [basic example](#basic-example).
+Set other properties, or capture the {@link ChatUIInstance} with `onBeforeRender`, through the same `ViewChild`, as in the [basic example](#basic-example).
 
 ### What the prefix changes
 

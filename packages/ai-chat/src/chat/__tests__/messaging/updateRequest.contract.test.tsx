@@ -16,7 +16,7 @@ import {
   MessageResponseTypes,
   type BusEventPreSend,
   type ButtonItem,
-  type ChatInstance,
+  type ChatUIInstance,
   type MessageRequest,
 } from '../../../aiChatEntry';
 import {
@@ -48,7 +48,7 @@ function doc(text: string): MessageRequest['input']['display_content'] {
   };
 }
 
-function storedRequest(instance: ChatInstance, id: string) {
+function storedRequest(instance: ChatUIInstance, id: string) {
   return instance
     .getState()
     .messages.find((message) => message.id === id) as MessageRequest;
@@ -68,7 +68,7 @@ async function mountChat(backend: FakeBackend) {
 
 /** Sends a message and waits for `customSendMessage` to get it. */
 async function sendAndWait(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   backend: FakeBackend,
   message: MessageRequest
 ) {
@@ -258,7 +258,7 @@ describe('messaging.updateRequest', () => {
         await expect(
           mount.instance.messaging.updateRequest(
             id,
-            edit as Parameters<ChatInstance['messaging']['updateRequest']>[1]
+            edit as Parameters<ChatUIInstance['messaging']['updateRequest']>[1]
           )
         ).rejects.toBeInstanceOf(TypeError);
       }
