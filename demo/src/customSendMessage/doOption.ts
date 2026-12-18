@@ -8,7 +8,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   MessageRequest,
   MessageResponseTypes,
   OptionItemPreference,
@@ -19,7 +19,7 @@ import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
 import { RESPONSE_MAP } from './responseMap';
 import { sendResponse } from './sendResponse';
 
-function doOption(instance: ChatInstance, requestID?: MessageRequest['id']) {
+function doOption(instance: ChatUIInstance, requestID?: MessageRequest['id']) {
   const options = Object.keys(RESPONSE_MAP).map((key) => ({
     label: key,
     value: { input: { text: key } },

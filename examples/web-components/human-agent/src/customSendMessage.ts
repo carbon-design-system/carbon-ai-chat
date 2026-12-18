@@ -23,7 +23,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   CustomSendMessageOptions,
   MessageRequest,
   MessageResponseTypes,
@@ -45,7 +45,7 @@ Quam scelerisque platea ridiculus sem placerat pharetra sed. Porttitor per massa
 async function customSendMessage(
   request: MessageRequest,
   requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   // Empty input is sent on session start to fetch a welcome message.
   if (request.input.text === '') {

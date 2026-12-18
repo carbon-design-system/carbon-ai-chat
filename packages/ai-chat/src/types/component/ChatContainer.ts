@@ -28,7 +28,7 @@ import type {
   TokenTree as _TokenTree,
 } from '@carbon/ai-chat-components/es/components/aichat-markdown/index.js';
 import type { TableCellData as _TableCellData } from '@carbon/ai-chat-components/es/components/aichat-markdown/utils/table-helpers.js';
-import { type ChatInstance } from '../instance/ChatInstance';
+import { type ChatUIInstance } from '../instance/ChatInstance';
 import { WriteableElements } from '../instance/WriteableElements';
 import {
   GenericItem,
@@ -36,7 +36,7 @@ import {
   MessageRequest,
   MessageResponse,
 } from '../messaging/Messages';
-import { PublicConfig, PublicConfigMarkdown } from '../config/PublicConfig';
+import { ChatUIConfig, MarkdownConfig } from '../config/PublicConfig';
 import { DeepPartial } from '../utilities/DeepPartial';
 import {
   BusEventViewChange,
@@ -95,7 +95,7 @@ type RenderCustomMessageFooter = (
   slotName: string,
   message: MessageResponse,
   messageItem: GenericItem,
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   additionalData?: Record<string, unknown>
 ) => ReactNode | null;
 
@@ -119,7 +119,7 @@ type RenderCustomMessageFooter = (
 type RenderCustomRequestFooter = (
   slotName: string,
   message: MessageRequest,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) => ReactNode | null;
 
 /**
@@ -134,7 +134,7 @@ type RenderCustomRequestFooter = (
  */
 type RenderUserDefinedResponse = (
   state: RenderUserDefinedState,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) => ReactNode;
 
 /**
@@ -153,7 +153,7 @@ type RenderUserDefinedResponse = (
  */
 type WCRenderUserDefinedResponse = (
   state: RenderUserDefinedState,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) => HTMLElement | null;
 
 /**
@@ -192,7 +192,7 @@ interface RenderCustomMessageFooterState {
  */
 type WCRenderCustomMessageFooter = (
   state: RenderCustomMessageFooterState,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) => HTMLElement | null;
 
 /**
@@ -237,7 +237,7 @@ interface RenderCustomRequestFooterState {
  */
 type WCRenderCustomRequestFooter = (
   state: RenderCustomRequestFooterState,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) => HTMLElement | null;
 
 /**
@@ -266,7 +266,7 @@ interface RenderUserDefinedInputNodeState {
  */
 type RenderUserDefinedInputNode = (
   state: RenderUserDefinedInputNodeState,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) => ReactNode;
 
 /**
@@ -275,11 +275,16 @@ type RenderUserDefinedInputNode = (
  * {@link RenderUserDefinedInputNode} but returns an `HTMLElement` (or `null`).
  * The library moves / removes the element as messages mount and unmount.
  *
+ * The chat calls it once per node and keeps the returned element while that
+ * node stays the same. A message update that leaves the node unchanged, such
+ * as a status change, does not call it again, so the element keeps its state
+ * but does not see that update. A change to the node calls it again.
+ *
  * @category Web component
  */
 type WCRenderUserDefinedInputNode = (
   state: RenderUserDefinedInputNodeState,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) => HTMLElement | null;
 
 /**
@@ -593,12 +598,12 @@ interface WCCustomMarkdownRenderers {
 }
 
 /**
- * React-layer `markdown` config — extends {@link PublicConfigMarkdown} with
+ * React-layer `markdown` config — extends {@link MarkdownConfig} with
  * React renderers.
  *
  * @category React
  */
-interface ChatContainerPropsMarkdown extends PublicConfigMarkdown {
+interface ChatContainerMarkdownProps extends MarkdownConfig {
   /**
    * Per-element renderer overrides — see {@link CustomMarkdownRenderers}.
    * Pass a stable reference (`useMemo`) — an inline object literal will be a
@@ -608,12 +613,12 @@ interface ChatContainerPropsMarkdown extends PublicConfigMarkdown {
 }
 
 /**
- * Web-component-layer `markdown` config — extends {@link PublicConfigMarkdown}
+ * Web-component-layer `markdown` config — extends {@link MarkdownConfig}
  * with renderers returning `HTMLElement` (or `null`).
  *
  * @category Web component
  */
-interface WCMarkdown extends PublicConfigMarkdown {
+interface WCMarkdown extends MarkdownConfig {
   /**
    * Per-element renderer overrides — see {@link WCCustomMarkdownRenderers}.
    * Return the same element reference across renders to avoid unnecessary DOM
@@ -624,7 +629,7 @@ interface WCMarkdown extends PublicConfigMarkdown {
 
 /**
  * Properties for the ChatContainer React component. This interface extends
- * {@link PublicConfig} with additional component-specific props, flattening all
+ * {@link ChatUIConfig} with additional component-specific props, flattening all
  * config properties as top-level props for better TypeScript IntelliSense.
  *
  * Any additional DOM attributes passed to the component (for example
@@ -633,15 +638,15 @@ interface WCMarkdown extends PublicConfigMarkdown {
  *
  * @category React
  */
-interface ChatContainerProps extends Omit<PublicConfig, 'markdown'> {
+interface ChatContainerProps extends Omit<ChatUIConfig, 'markdown'> {
   /**
    * Markdown rendering customization. Extends the framework-neutral
-   * {@link PublicConfigMarkdown} with React-layer custom renderers.
+   * {@link MarkdownConfig} with React-layer custom renderers.
    */
-  markdown?: ChatContainerPropsMarkdown;
+  markdown?: ChatContainerMarkdownProps;
 
   /**
-   * Called once per mount, after the {@link ChatInstance} is ready and before the chat renders.
+   * Called once per mount, after the {@link ChatUIInstance} is ready and before the chat renders.
    *
    * Use it to capture the instance so you can call instance methods later. Events the chat fires while this runs
    * still reach your render props.
@@ -666,16 +671,16 @@ interface ChatContainerProps extends Omit<PublicConfig, 'markdown'> {
    * }
    * ```
    */
-  onBeforeRender?: (instance: ChatInstance) => Promise<void> | void;
+  onBeforeRender?: (instance: ChatUIInstance) => Promise<void> | void;
 
   /**
    * Called once per mount, after the chat first renders and applies its initial view.
    *
-   * Like {@link ChatContainerProps.onBeforeRender}, it receives the {@link ChatInstance}. Use it when you need the
+   * Like {@link ChatContainerProps.onBeforeRender}, it receives the {@link ChatUIInstance}. Use it when you need the
    * instance only after the first render. It does not wait for history to load, and the chat does not wait for a
    * promise it returns.
    */
-  onAfterRender?: (instance: ChatInstance) => Promise<void> | void;
+  onAfterRender?: (instance: ChatUIInstance) => Promise<void> | void;
 
   /**
    * Called before a view change (the chat opening or closing). Async — return a
@@ -690,7 +695,7 @@ interface ChatContainerProps extends Omit<PublicConfig, 'markdown'> {
    */
   onViewPreChange?: (
     event: BusEventViewPreChange,
-    instance: ChatInstance
+    instance: ChatUIInstance
   ) => Promise<void> | void;
 
   /**
@@ -703,7 +708,7 @@ interface ChatContainerProps extends Omit<PublicConfig, 'markdown'> {
    * The chat reads this prop once, at mount, so a later change to it is
    * ignored. It also runs at mount, for the chat's move to its first view.
    */
-  onViewChange?: (event: BusEventViewChange, instance: ChatInstance) => void;
+  onViewChange?: (event: BusEventViewChange, instance: ChatUIInstance) => void;
 
   /**
    * This is the function that this component will call when a custom footer should be rendered.
@@ -752,7 +757,7 @@ interface ChatContainerProps extends Omit<PublicConfig, 'markdown'> {
 
 export {
   ChatContainerProps,
-  ChatContainerPropsMarkdown,
+  ChatContainerMarkdownProps,
   CustomMarkdownRenderers,
   RenderCustomMessageFooter,
   RenderCustomMessageFooterState,

@@ -4,7 +4,7 @@ Minimal React example of the float / launcher layout: mounts `ChatContainer` wit
 
 ## What this example shows
 
-- Mounting `ChatContainer` with a `PublicConfig` object defined outside the component to avoid re-mount churn.
+- Mounting `ChatContainer` with a `ChatUIConfig` object defined outside the component to avoid re-mount churn.
 - Implementing a mock backend via `customSendMessage` that streams a response one word at a time using `addMessageChunk`.
 
 ## When to use this pattern
@@ -17,7 +17,7 @@ Minimal React example of the float / launcher layout: mounts `ChatContainer` wit
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
 | `ChatContainer` | `@carbon/ai-chat` component | Mounts the chat UI. |
-| `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `ChatContainer`. |
+| `ChatUIConfig` | `@carbon/ai-chat` type | Types the config object passed to `ChatContainer`. |
 | `messaging.customSendMessage` | config prop | Mock backend that streams a response. |
 | `instance.messaging.addMessage` | instance method | Emits non-streaming responses (the welcome message). |
 | `instance.messaging.addMessageChunk` | instance method | Streams partial / complete / final chunks back to the UI. |

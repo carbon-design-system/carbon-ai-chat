@@ -40,7 +40,7 @@ import '@carbon/styles/css/styles.css';
 import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
 import '@carbon/ai-chat-components/es/components/aichat-autocomplete/index.js';
 
-import { type CustomListProps, type PublicConfig } from '@carbon/ai-chat';
+import { type CustomListProps, type ChatUIConfig } from '@carbon/ai-chat';
 import { css, html, LitElement } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 
@@ -118,7 +118,7 @@ export class Demo extends LitElement {
     this.inputHasText = e.detail.rawValue.length > 0;
   };
 
-  get config(): PublicConfig {
+  get config(): ChatUIConfig {
     return {
       // Route outbound turns through a local mock — swap for a real backend.
       messaging: { customSendMessage },

@@ -24,7 +24,7 @@
  * Start reading at: `App()` and the `renderCustomList` prop.
  */
 
-import { ChatCustomElement, PublicConfig } from '@carbon/ai-chat';
+import { ChatCustomElement, ChatUIConfig } from '@carbon/ai-chat';
 import React, { useMemo } from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -34,7 +34,7 @@ import { CustomSuggestionList } from './CustomSuggestionList';
 import '@carbon/styles/css/styles.css';
 
 function App() {
-  const config: PublicConfig = useMemo(
+  const config: ChatUIConfig = useMemo(
     () => ({
       // route every user turn through a local stub so the example runs
       // without a live backend.

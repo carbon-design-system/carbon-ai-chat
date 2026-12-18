@@ -25,7 +25,7 @@
  * Start reading at: `App()` and the `loadChat` callback.
  */
 
-import { ChatContainer, ChatInstance, PublicConfig } from '@carbon/ai-chat';
+import { ChatContainer, ChatUIInstance, ChatUIConfig } from '@carbon/ai-chat';
 import React, { useCallback, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -35,7 +35,7 @@ import { customSendMessage } from './customSendMessage';
 import { ChatHistoryExample } from './ChatHistoryExample';
 import '@carbon/styles/css/styles.css';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     customSendMessage,
     customLoadHistory,
@@ -48,9 +48,9 @@ const config: PublicConfig = {
 };
 
 function App() {
-  const [instance, setInstance] = useState<ChatInstance | null>(null);
+  const [instance, setInstance] = useState<ChatUIInstance | null>(null);
 
-  function onBeforeRender(instance: ChatInstance) {
+  function onBeforeRender(instance: ChatUIInstance) {
     setInstance(instance);
   }
 
@@ -73,7 +73,7 @@ function App() {
   const historyWriteableElementExample = useMemo(
     () => (
       <ChatHistoryExample
-        instance={instance as ChatInstance}
+        instance={instance as ChatUIInstance}
         loadChat={loadChat}
       />
     ),

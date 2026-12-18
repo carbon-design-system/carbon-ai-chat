@@ -21,8 +21,8 @@ Lit example that rehydrates a conversation containing multiple `user_defined` ca
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
 | `<cds-aichat-custom-element>` | custom element | Mounts the chat as a fullscreen surface. |
-| `PublicConfig.layout.showFrame` | config prop | Disables the default frame so the host element fills its container. |
-| `PublicConfig.openChatByDefault` | config prop | Opens the chat on first paint so the rehydrated cards are immediately visible. |
+| `ChatUIConfig.layout.showFrame` | config prop | Disables the default frame so the host element fills its container. |
+| `ChatUIConfig.openChatByDefault` | config prop | Opens the chat on first paint so the rehydrated cards are immediately visible. |
 | `messaging.customSendMessage` | property | Mock backend that emits a new `user_defined` response on the `user_defined` keyword. |
 | `messaging.customLoadHistory` | property | Mock history loader that returns three pre-built `user_defined` cards. |
 | `instance.messaging.clearConversation` | instance method | Clears the conversation before `insertHistory` so the transcript fully replaces. |

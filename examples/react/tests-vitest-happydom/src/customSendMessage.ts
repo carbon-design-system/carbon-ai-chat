@@ -16,7 +16,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   CustomSendMessageOptions,
   MessageRequest,
   MessageResponseTypes,
@@ -29,7 +29,7 @@ Send any message to receive an echo response from the mock backend.`;
 async function customSendMessage(
   request: MessageRequest,
   _requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   // the chat runtime fires `customSendMessage` with an empty `input.text`
   // when the widget first opens — that's the hook for the welcome message,

@@ -23,7 +23,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   HistoryItem,
   MessageInputType,
   MessageRequest,
@@ -70,7 +70,7 @@ function generateHistoryItem(isResponse: boolean, text: string): HistoryItem {
 
 // Resolves the history payload for the selected chat. Replace with a real production implementation that fetches by conversation id from the back-end.
 async function customLoadHistory(
-  _instance: ChatInstance,
+  _instance: ChatUIInstance,
   requestText = "Let's use this as the master invoice document."
 ) {
   // Canned assistant replies that vary content/markdown shape so the picker shows visible differences across fake conversations.
