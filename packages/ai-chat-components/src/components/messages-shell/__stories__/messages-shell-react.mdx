@@ -76,8 +76,10 @@ If a row is replaced or moved while the user is on it, focus returns to the row 
 Escape is not handled for you. The shell never knows where your input is.
 
 ```jsx
-import MessageItemShell from '@carbon/ai-chat-components/es/react/message-item-shell.js';
-import MessagesShell from '@carbon/ai-chat-components/es/react/messages-shell.js';
+import {
+  MessageItemShell,
+  MessagesShell,
+} from '@carbon/ai-chat-components/react';
 
 function Messages({ shellRef, inputRef }) {
   return (

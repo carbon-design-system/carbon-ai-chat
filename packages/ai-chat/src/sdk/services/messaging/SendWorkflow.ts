@@ -14,7 +14,16 @@ import {
 import type { SendOptions } from '../../../types/instance/ChatInstance';
 import type { MessageSendSource } from '../../../types/events/eventBusTypes';
 import actions from '../../store/actions';
-import { deepFreezeCopy } from '../../utils/lang/objectUtils';
+import { deepFreeze, deepFreezeCopy } from '../../utils/lang/objectUtils';
+import {
+  hasLiveHumanAgentMessage,
+  isRequest,
+} from '../../utils/messageUtils';
+import { messageLocalItemIDs } from '../../utils/messageScans';
+import {
+  outgoingMessageService,
+  type RequestEdit,
+} from './outbound/OutgoingMessageService';
 import { OutboundMessageCoordinator } from './OutboundMessageCoordinator';
 import type { ServiceManager } from '../ServiceManager';
 import type { PendingMessageRequest } from './pendingRequestTypes';
@@ -31,6 +40,7 @@ import { CancellationReason } from '../../../types/config/MessagingConfig';
 const MS_MAX_SILENT_LOADING = 4000;
 
 class SendWorkflow {
+  private outgoing = outgoingMessageService;
   private outboundCoordinator: OutboundMessageCoordinator;
 
   constructor(private serviceManager: ServiceManager) {
@@ -326,6 +336,73 @@ class SendWorkflow {
         ] as MessageRequest<any>;
       }
     }
+  }
+
+  /**
+   * `messaging.updateRequest` (#3328): changes a sent request's text or display content in place:
+   * in the store, in its bubble's local item, and in its queue entry while it's still pending, so
+   * what goes to `customSendMessage` later carries the change. Fires no event, announces nothing,
+   * and leaves every other message alone.
+   *
+   * While the request waits in the queue or its `pre:send` handlers run, the queue's copy is still
+   * writable, so the change lands on that copy, which `pre:send` handlers see. Once committed, the
+   * queue entry takes the store's new copy.
+   *
+   * @throws TypeError when `requestID` names no request, names a human agent message, or `edit`
+   *   holds a field it can't change. Nothing changes then.
+   */
+  updateRequest(requestID: string, edit: RequestEdit) {
+    const { store, messageCoordinator } = this.serviceManager;
+    const stored = store.getState().allMessagesByID[requestID];
+    if (!stored || !isRequest(stored) || hasLiveHumanAgentMessage(stored)) {
+      throw new TypeError(
+        `updateRequest: "${requestID}" isn't the ID of a message the user sent to the assistant in this conversation. Nothing changed.`
+      );
+    }
+    const editError = this.outgoing.requestEditError(edit);
+    if (editError) {
+      throw new TypeError(`updateRequest: ${editError} Nothing changed.`);
+    }
+
+    const refreshText = this.outgoing.editsOriginalText(edit);
+    const message = this.outgoing.copyRequest(stored);
+    this.outgoing.applyRequestEdit(message, edit);
+    deepFreeze(message);
+
+    const pending = [
+      messageCoordinator.getCurrentRequest(),
+      ...Array.from(
+        { length: messageCoordinator.getWaitingRequestCount() },
+        (_, index) => messageCoordinator.getWaitingRequestAt(index)
+      ),
+    ].find((request) => request?.message.id === requestID);
+    if (pending) {
+      if (Object.isFrozen(pending.message)) {
+        pending.message = message;
+      } else {
+        this.outgoing.applyRequestEdit(pending.message, edit);
+        if (refreshText && pending.originalUserText !== undefined) {
+          pending.originalUserText = this.outgoing.originalText(
+            pending.message
+          );
+        }
+      }
+    }
+
+    store.dispatch(actions.updateMessage(message));
+    const { allMessageItemsByID } = store.getState();
+    messageLocalItemIDs(store.getState(), requestID, 'update request').forEach(
+      (localID) => {
+        const local = allMessageItemsByID[localID];
+        if (local?.fullMessageID === requestID) {
+          store.dispatch(
+            actions.updateLocalMessageItem(
+              this.outgoing.prepareEditedLocalItem(local, message, refreshText)
+            )
+          );
+        }
+      }
+    );
   }
 
   /**

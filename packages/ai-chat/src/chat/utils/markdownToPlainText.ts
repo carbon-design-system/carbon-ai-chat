@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { markdownToMarkdownItTokens } from '@carbon/ai-chat-components/es/components/markdown/src/markdown-token-tree.js';
+import { markdownToMarkdownItTokens } from '@carbon/ai-chat-components/es/components/aichat-markdown/markdown-token-tree.js';
 
 type Tokens = ReturnType<typeof markdownToMarkdownItTokens>;
 
