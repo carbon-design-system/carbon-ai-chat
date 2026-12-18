@@ -430,6 +430,13 @@ function rebuildLocalItemsForUpsert(
 ): {
   newLocalItemsByID: ObjectMap<LocalMessageItem>;
   newLocalIDsForMessage: string[];
+  /** The message's top-level local IDs before the upsert, in list order. */
+  prevTopLevelLocalIDs: string[];
+  /**
+   * Every local ID the upsert could have written or removed: the message's items now, nested
+   * ones included, and the orphans it pruned.
+   */
+  changedLocalIDs: string[];
 } {
   const messageID = message.id;
   const newLocalItemsByID: ObjectMap<LocalMessageItem> = {
@@ -512,6 +519,7 @@ function rebuildLocalItemsForUpsert(
       stillReferenced
     );
   }
+  const removedLocalIDs: string[] = [];
   for (const [localID, candidate] of Object.entries(
     state.allMessageItemsByID
   )) {
@@ -521,10 +529,16 @@ function rebuildLocalItemsForUpsert(
       !stillReferenced.has(localID)
     ) {
       delete newLocalItemsByID[localID];
+      removedLocalIDs.push(localID);
     }
   }
 
-  return { newLocalItemsByID, newLocalIDsForMessage };
+  return {
+    newLocalItemsByID,
+    newLocalIDsForMessage,
+    prevTopLevelLocalIDs,
+    changedLocalIDs: [...stillReferenced, ...removedLocalIDs],
+  };
 }
 
 /**
@@ -629,6 +643,33 @@ function keepMessageRefIfUnchanged(
   return prevMessage && everyLocalItemReused && isEqual(prevMessage, message)
     ? prevMessage
     : message;
+}
+
+/**
+ * Whether an upsert leaves the local ID list as it was: the message keeps the same top-level local
+ * IDs, in the same order, and they sit together in the list. The list then needs no rebuild.
+ */
+function keepsLocalIDList(
+  localMessageIDs: readonly string[],
+  prevTopLevelLocalIDs: readonly string[],
+  newLocalIDsForMessage: readonly string[]
+): boolean {
+  if (
+    !newLocalIDsForMessage.length ||
+    prevTopLevelLocalIDs.length !== newLocalIDsForMessage.length ||
+    prevTopLevelLocalIDs.some(
+      (id, index) => id !== newLocalIDsForMessage[index]
+    )
+  ) {
+    return false;
+  }
+  const start = localMessageIDs.indexOf(newLocalIDsForMessage[0]);
+  return (
+    start !== -1 &&
+    newLocalIDsForMessage.every(
+      (id, index) => localMessageIDs[start + index] === id
+    )
+  );
 }
 
 /**
@@ -841,7 +882,8 @@ function applyUpsertErrorState(
   messageID: string,
   isError: boolean
 ): ConversationState {
-  let items = state.allMessageItemsByID;
+  const items = state.allMessageItemsByID;
+  const changed: ObjectMap<LocalMessageItem> = {};
   for (const id of state.assistantMessageState.localMessageIDs) {
     const local = items[id];
     if (
@@ -850,17 +892,15 @@ function applyUpsertErrorState(
     ) {
       continue;
     }
-    if (items === state.allMessageItemsByID) {
-      items = { ...items };
-    }
-    items[id] = {
+    changed[id] = {
       ...local,
       ui_state: { ...local.ui_state, upsertError: isError },
     };
   }
-  return items === state.allMessageItemsByID
-    ? state
-    : { ...state, allMessageItemsByID: items };
+  // Recorded, so the public state compares only this message.
+  return Object.keys(changed).length
+    ? { ...state, allMessageItemsByID: withChangedKeys(items, changed) }
+    : state;
 }
 
 export {
@@ -876,6 +916,7 @@ export {
   applyFullMessageWithIdentity,
   applyLocalMessageUIState,
   computeLocalIDInsertionPoint,
+  keepsLocalIDList,
   rebuildLocalItemsForUpsert,
   keepStreamedItemsOnly,
   keepPriorUIStateInternal,

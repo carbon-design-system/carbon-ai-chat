@@ -91,12 +91,14 @@ import {
   applyFullMessageWithIdentity,
   applyLocalMessageUIState,
   computeLocalIDInsertionPoint,
+  keepsLocalIDList,
   rebuildLocalItemsForUpsert,
   keepStreamedItemsOnly,
   keepPriorUIStateInternal,
   keepMessageRefIfUnchanged,
   DEFAULT_PERSISTED_TO_BROWSER,
 } from './reducerUtils';
+import { recordChangedKeys, withChangedKeys } from '../utils/messageChanges';
 
 import {
   Message,
@@ -1158,26 +1160,19 @@ const ownershipReducers: {
       state.allMessagesByID[messageID]
     );
 
-    const { newLocalItemsByID, newLocalIDsForMessage } =
-      rebuildLocalItemsForUpsert(
-        state,
-        messageResponse,
-        isStreaming,
-        true,
-        holdFromIndex,
-        options?.pauseReveal
-      );
-
-    const { otherLocalIDs, insertPoint } = computeLocalIDInsertionPoint(
-      state.assistantMessageState.localMessageIDs,
-      state.allMessageItemsByID,
-      messageID
+    const {
+      newLocalItemsByID,
+      newLocalIDsForMessage,
+      prevTopLevelLocalIDs,
+      changedLocalIDs,
+    } = rebuildLocalItemsForUpsert(
+      state,
+      messageResponse,
+      isStreaming,
+      true,
+      holdFromIndex,
+      options?.pauseReveal
     );
-    const newLocalMessageIDs = [
-      ...otherLocalIDs.slice(0, insertPoint),
-      ...newLocalIDsForMessage,
-      ...otherLocalIDs.slice(insertPoint),
-    ];
 
     const prevMessage = state.allMessagesByID[messageID];
     const nextMessageRef = keepMessageRefIfUnchanged(
@@ -1186,26 +1181,70 @@ const ownershipReducers: {
       newLocalIDsForMessage,
       newLocalItemsByID
     );
+    const { localMessageIDs } = state.assistantMessageState;
 
-    let nextMessageIDs = state.assistantMessageState.messageIDs;
-    if (!prevMessage) {
-      nextMessageIDs = [...nextMessageIDs, messageID];
+    let newState: ConversationState;
+    if (
+      prevMessage &&
+      keepsLocalIDList(
+        localMessageIDs,
+        prevTopLevelLocalIDs,
+        newLocalIDsForMessage
+      )
+    ) {
+      // The message keeps its place and its top-level items, so the lists stay as they are, and
+      // the maps record what changed. The public state then compares only this message.
+      recordChangedKeys(
+        state.allMessageItemsByID,
+        newLocalItemsByID,
+        changedLocalIDs
+      );
+      newState = {
+        ...state,
+        allMessagesByID:
+          nextMessageRef === prevMessage
+            ? state.allMessagesByID
+            : withChangedKeys(state.allMessagesByID, {
+                [messageID]: nextMessageRef,
+              }),
+        allMessageItemsByID: newLocalItemsByID,
+        assistantMessageState: {
+          ...state.assistantMessageState,
+          activeResponseId: messageID,
+        },
+      };
+    } else {
+      const { otherLocalIDs, insertPoint } = computeLocalIDInsertionPoint(
+        localMessageIDs,
+        state.allMessageItemsByID,
+        messageID
+      );
+      const newLocalMessageIDs = [
+        ...otherLocalIDs.slice(0, insertPoint),
+        ...newLocalIDsForMessage,
+        ...otherLocalIDs.slice(insertPoint),
+      ];
+
+      let nextMessageIDs = state.assistantMessageState.messageIDs;
+      if (!prevMessage) {
+        nextMessageIDs = [...nextMessageIDs, messageID];
+      }
+
+      newState = {
+        ...state,
+        allMessagesByID: {
+          ...state.allMessagesByID,
+          [messageID]: nextMessageRef,
+        },
+        allMessageItemsByID: newLocalItemsByID,
+        assistantMessageState: {
+          ...state.assistantMessageState,
+          messageIDs: nextMessageIDs,
+          localMessageIDs: newLocalMessageIDs,
+          activeResponseId: messageID,
+        },
+      };
     }
-
-    const newState: ConversationState = {
-      ...state,
-      allMessagesByID: {
-        ...state.allMessagesByID,
-        [messageID]: nextMessageRef,
-      },
-      allMessageItemsByID: newLocalItemsByID,
-      assistantMessageState: {
-        ...state.assistantMessageState,
-        messageIDs: nextMessageIDs,
-        localMessageIDs: newLocalMessageIDs,
-        activeResponseId: messageID,
-      },
-    };
 
     return {
       state: applyUpsertErrorState(
