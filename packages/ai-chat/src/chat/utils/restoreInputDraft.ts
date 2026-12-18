@@ -8,25 +8,23 @@
  */
 
 import type { PromptLineElement } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/index.js';
-import type { ServiceManager } from '../services/ServiceManager';
-import {
-  selectInputState,
-  selectIsInputToHumanAgent,
-} from '../store/selectors';
+import type { ServiceManager } from '../../sdk/services/ServiceManager';
+import isEqual from 'lodash-es/isEqual.js';
 import { hasCustomPromptLine } from './customPromptLine';
-import { isPlainTextDoc, literalTextToDoc } from './inputContent';
+import { isInputToHumanAgent } from './inputRouting';
+import { isPlainTextDoc, literalTextToDoc } from '../../sdk/utils/inputContent';
 
 export async function restoreInputDraft(
   serviceManager: ServiceManager,
   promptLine: PromptLineElement,
-  isInputToHumanAgent: boolean,
+  toHumanAgent: boolean,
   isCurrent: () => boolean,
   latchRich: () => void
 ): Promise<boolean> {
-  const { store } = serviceManager;
+  const publicState = () => serviceManager.instance.state.get();
   const canRestore = () =>
     isCurrent() &&
-    selectIsInputToHumanAgent(store.getState()) === isInputToHumanAgent &&
+    isInputToHumanAgent(publicState()) === toHumanAgent &&
     !hasCustomPromptLine(serviceManager);
 
   await promptLine.updateComplete;
@@ -34,23 +32,24 @@ export async function restoreInputDraft(
     return false;
   }
 
-  const draft = selectInputState(store.getState());
+  const draft = publicState().input;
   if (!isPlainTextDoc(draft.content)) {
     latchRich();
     await promptLine.ensureEditor();
     if (!canRestore()) {
       return false;
     }
-    const currentDraft = selectInputState(store.getState());
+    // Public `input` is rebuilt when focus changes, so compare by value.
+    const currentDraft = publicState().input;
     if (
       currentDraft.rawValue !== draft.rawValue ||
-      currentDraft.content !== draft.content
+      !isEqual(currentDraft.content, draft.content)
     ) {
       return false;
     }
     promptLine.setContent(draft.content);
   } else {
-    promptLine.setContent(literalTextToDoc(draft.rawValue ?? ''));
+    promptLine.setContent(literalTextToDoc(draft.rawValue));
   }
   return true;
 }
