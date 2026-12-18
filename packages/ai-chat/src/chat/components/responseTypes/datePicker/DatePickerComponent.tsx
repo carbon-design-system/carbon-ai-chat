@@ -8,44 +8,42 @@
  */
 
 import Checkmark32 from '@carbon/icons/es/checkmark/32.js';
-import { carbonIconToReact } from '../../../utils/carbonIcon';
-import Button from '../../../components/carbon/Button';
+import { carbonIconToReact } from '../../../utils/carbonIcon.js';
+import Button from '../../../components/carbon/Button.js';
 import {
   DatePickerInput,
   DatePicker,
-} from '../../../components/carbon/DatePicker';
+} from '../../../components/carbon/DatePicker.js';
 import { DATE_PICKER_INPUT_KIND } from '@carbon/web-components/es/components/date-picker/defs.js';
 import dayjs from 'dayjs';
 import { BaseOptions } from 'flatpickr/dist/types/options';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { useIntl } from '../../../hooks/useIntl';
-import { useSelector } from '../../../hooks/useSelector';
+import { useIntl } from '../../../hooks/useIntl.js';
+import { useSelector } from '../../../hooks/useSelector.js';
 import {
   applyDynamicStyles,
   clearDynamicStyles,
-} from '../../../utils/cspStyleUtils';
+} from '../../../utils/cspStyleUtils.js';
 
-import { ScrollElementIntoViewFunction } from '../../../components-legacy/MessagesComponent';
-import { useOnMount } from '../../../hooks/useOnMount';
-import { useServiceManager } from '../../../hooks/useServiceManager';
-import { AppState } from '../../../../types/state/AppState';
-import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem';
+import { ScrollElementIntoViewFunction } from '../../../components-legacy/MessagesComponent.js';
+import { useOnMount } from '../../../hooks/useOnMount.js';
+import { useServiceManager } from '../../../hooks/useServiceManager.js';
+import { useMessageItem } from '../../../hooks/useDrawnMessageItems.js';
+import { AppState } from '../../../../types/state/AppState.js';
+import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem.js';
 
-import { ENGLISH_US_DATE_FORMAT } from '../../../utils/constants';
+import { ENGLISH_US_DATE_FORMAT } from '../../../../sdk/utils/constants.js';
 import {
   sanitizeDateFormat,
   toAssistantDateFormat,
   toUserDateFormat,
-} from '../../../utils/dateUtils';
+} from '../../../utils/dateUtils.js';
 import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
-import { loadDayjsLocale } from '../../../utils/languageUtils';
-import { createMessageRequestForDate } from '../../../utils/messageUtils';
-import { consoleError } from '../../../utils/miscUtils';
-import {
-  DateItem,
-  MessageResponse,
-} from '../../../../types/messaging/Messages';
-import { MessageSendSource } from '../../../../types/events/eventBusTypes';
+import { loadDayjsLocale } from '../../../../sdk/utils/languageUtils.js';
+import { createMessageRequestForDate } from '../../../../sdk/utils/messageUtils.js';
+import { consoleError } from '../../../../sdk/utils/miscUtils.js';
+import { DateItem } from '../../../../types/messaging/Messages.js';
+import { MessageSendSource } from '../../../../types/events/eventBusTypes.js';
 
 const Checkmark = carbonIconToReact(Checkmark32);
 
@@ -77,9 +75,7 @@ function DatePickerComponent(props: DatePickerComponentProps) {
   const webChatLocale = useSelector(
     (state: AppState) => state.config.public.locale || 'en'
   );
-  const originalMessage = useSelector(
-    (state: AppState) => state.allMessagesByID[localMessage.fullMessageID]
-  ) as MessageResponse;
+  const messageItem = useMessageItem(localMessage.ui_state.id);
   const uuidRef = useRef(uuid());
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   const [userDisplayValue, setUserDisplayValue] = useState<string>();
@@ -207,7 +203,7 @@ function DatePickerComponent(props: DatePickerComponentProps) {
   useOnMount(() => {
     const localeFromMessage = webChatLocale;
     const { originalUserText } = localMessage.ui_state;
-    const fromHistory = originalMessage.ui_state_internal?.from_history;
+    const fromHistory = messageItem?.origin === 'history';
 
     // If this message is from history and a user has made a previous selection, set the value in the input.
     if (fromHistory && originalUserText) {

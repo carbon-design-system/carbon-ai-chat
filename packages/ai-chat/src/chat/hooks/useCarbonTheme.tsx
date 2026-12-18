@@ -7,8 +7,8 @@
  *  @license
  */
 
-import { useSelector } from './useSelector';
-import { getCarbonTheme, selectCarbonTheme } from '../utils/carbonTheme';
+import { useSelector } from './useSelector.js';
+import { getCarbonTheme, selectCarbonTheme } from '../utils/carbonTheme.js';
 
 export function useCarbonTheme() {
   return getCarbonTheme(useSelector(selectCarbonTheme));

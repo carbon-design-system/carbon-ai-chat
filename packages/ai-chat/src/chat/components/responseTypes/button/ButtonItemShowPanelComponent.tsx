@@ -8,17 +8,22 @@
  */
 
 import ArrowRight16 from '@carbon/icons/es/arrow--right/16.js';
-import { carbonIconToReact } from '../../../utils/carbonIcon';
-import { getButtonIconProps } from '../../../utils/buttonIconProps';
+import { carbonIconToReact } from '../../../utils/carbonIcon.js';
+import { getButtonIconProps } from '../../../utils/buttonIconProps.js';
 import React, { useCallback } from 'react';
-import { useSelector } from '../../../hooks/useSelector';
+import { useSelector } from '../../../hooks/useSelector.js';
 
-import { useServiceManager } from '../../../hooks/useServiceManager';
-import actions from '../../../store/actions';
-import { selectInputIsReadonly } from '../../../store/selectors';
-import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem';
-import { ButtonItem } from '../../../../types/messaging/Messages';
-import { BaseButtonItemComponent } from './BaseButtonItemComponent';
+import { useServiceManager } from '../../../hooks/useServiceManager.js';
+
+import { selectInputIsReadonly } from '../../../../sdk/store/selectors.js';
+
+import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem.js';
+
+import { ButtonItem } from '../../../../types/messaging/Messages.js';
+
+import { BaseButtonItemComponent } from './BaseButtonItemComponent.js';
+
+import { viewActions } from '../../../state/index.js';
 
 interface ButtonItemShowPanelComponentProps {
   localMessageItem: LocalMessageItem<ButtonItem>;
@@ -49,9 +54,9 @@ function ButtonItemShowPanelComponent({
    * Once the button is clicked, render the panel content and update the message history to remember the panel being.
    */
   const onClickHandler = useCallback(async () => {
-    serviceManager.store.dispatch(actions.setResponsePanelIsOpen(true));
+    serviceManager.store.dispatch(viewActions.setResponsePanelIsOpen(true));
     serviceManager.store.dispatch(
-      actions.setResponsePanelContent(localMessageItem, isMessageForInput)
+      viewActions.setResponsePanelContent(localMessageItem, isMessageForInput)
     );
   }, [localMessageItem, isMessageForInput, serviceManager]);
 

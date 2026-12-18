@@ -10,9 +10,9 @@
 import React, { ReactNode } from 'react';
 import ReactDOM from 'react-dom';
 
-import { ChatInstance } from '../../../types/instance/ChatInstance';
-import { WriteableElements } from '../../../types/instance/WriteableElements';
-import { RenderWriteableElementResponse } from '../../../types/component/ChatContainer';
+import { ChatInstance } from '../../../types/instance/ChatInstance.js';
+import { WriteableElements } from '../../../types/instance/WriteableElements.js';
+import { RenderWriteableElementResponse } from '../../../types/component/ChatContainer.js';
 
 interface WriteableElementsPortalsContainer {
   /**

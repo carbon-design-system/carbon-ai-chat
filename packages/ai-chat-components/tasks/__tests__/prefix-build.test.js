@@ -317,7 +317,7 @@ test('preserves the actual host module export and constructor for hyphenated pre
     'utf8'
   );
   const alias = source.match(
-    /export\s*\{\s*default\s+as\s+__cds_aichat_container_register\s*\}\s*from\s*(['"])\.\.\/cds-aichat-container\1;/
+    /export\s*\{\s*default\s+as\s+__cds_aichat_container_register\s*\}\s*from\s*(['"])\.\.\/cds-aichat-container(?:\/index\.js)?\1;/
   )?.[0];
   assert.equal(typeof alias, 'string');
   const child = 'data:text/javascript,export default class Container {}';

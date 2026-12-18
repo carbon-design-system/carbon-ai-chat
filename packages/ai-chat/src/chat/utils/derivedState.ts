@@ -7,8 +7,8 @@
  *  @license
  */
 
-import type { PublicConfig } from '../../types/config/PublicConfig';
-import type { PersistedState } from '../../types/state/AppState';
+import type { PublicConfig } from '../../types/config/PublicConfig.js';
+import type { PersistedState } from '../../types/state/AppState.js';
 
 export interface DerivedStateOptions {
   publicConfig: PublicConfig;
