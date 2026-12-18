@@ -10,7 +10,6 @@
 @use '@carbon/layout';
 @use '@carbon/styles/scss/motion';
 @use '@carbon/styles/scss/theme';
-@use '@carbon/styles/scss/utilities/ai-gradient' as *;
 @use '../../globals/scss/vars' as *;
 @use '../../globals/scss/modifiers' as *;
 
@@ -21,6 +20,7 @@ $messages-max-width: var(--#{$prefix}-aichat-messages-max-width, 672px);
   display: block;
   box-sizing: border-box;
   margin: 0;
+  background-color: theme.$chat-shell-background;
   block-size: 100%;
   border-end-end-radius: var(--#{$prefix}-aichat-border-radius-end-end, 0);
   border-end-start-radius: var(--#{$prefix}-aichat-border-radius-end-start, 0);
@@ -37,16 +37,6 @@ $messages-max-width: var(--#{$prefix}-aichat-messages-max-width, 672px);
   inset-inline-start: 0;
   min-block-size: 100%;
   text-align: start;
-}
-
-:host(.panel--ai-theme) {
-  @include ai-gradient();
-
-  background-color: theme.$chat-shell-background;
-}
-
-:host(:not(.panel--ai-theme)) {
-  background-color: theme.$chat-shell-background;
 }
 
 // When panel is wider than messages-max-width, add bottom border radius

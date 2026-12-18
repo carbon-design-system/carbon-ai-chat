@@ -120,6 +120,13 @@ export class DemoChatInstanceSwitcher extends LitElement {
   @property({ type: Object })
   accessor chatInstance: ChatInstance | null = null;
 
+  /**
+   * Changes on every mount. With reuse on, a remount keeps the same instance,
+   * so this is what tells the switcher to read the chat again.
+   */
+  @property({ type: Number })
+  accessor chatMount = 0;
+
   @state() accessor _isRestarting: boolean = false;
 
   // Panel configuration state
@@ -127,7 +134,6 @@ export class DemoChatInstanceSwitcher extends LitElement {
   @state() accessor _backButtonType: 'minimize' | 'close' = 'minimize';
   @state() accessor _backButtonPosition: 'start' | 'end' = 'end';
   @state() accessor _disableAnimation: boolean = false;
-  @state() accessor _aiEnabled: boolean = false;
   @state() accessor _showFrame: boolean = false;
   @state() accessor _fullWidth: boolean = false;
   @state() accessor _showChatHeader: boolean = false;
@@ -237,7 +243,7 @@ export class DemoChatInstanceSwitcher extends LitElement {
   @state() accessor _unreadIndicatorVisible: boolean = false;
 
   protected updated(changed: PropertyValues) {
-    if (changed.has('chatInstance')) {
+    if (changed.has('chatInstance') || changed.has('chatMount')) {
       const nextInstance = this.chatInstance;
       if (!nextInstance) {
         this._inputVisible = true;
@@ -321,9 +327,6 @@ export class DemoChatInstanceSwitcher extends LitElement {
       if (this._disableAnimation) {
         options.disableAnimation = true;
       }
-      if (this._aiEnabled) {
-        options.aiEnabled = true;
-      }
       if (this._showFrame) {
         options.showFrame = true;
       }
@@ -370,11 +373,6 @@ export class DemoChatInstanceSwitcher extends LitElement {
     if (options.disableAnimation) {
       optionsList.push(
         `<li><code>disableAnimation</code>: <strong>true</strong></li>`
-      );
-    }
-    if (options.aiEnabled) {
-      optionsList.push(
-        `<li><code>aiEnabled</code>: <strong>true</strong></li>`
       );
     }
     if (options.showFrame) {
@@ -596,14 +594,6 @@ export class DemoChatInstanceSwitcher extends LitElement {
                   this._disableAnimation = e.target.checked;
                 }}
                 label-text="Disable animation">
-              </cds-checkbox>
-
-              <cds-checkbox
-                ?checked=${this._aiEnabled}
-                @cds-checkbox-changed=${(e: any) => {
-                  this._aiEnabled = e.target.checked;
-                }}
-                label-text="Enable AI gradient">
               </cds-checkbox>
 
               <cds-checkbox
