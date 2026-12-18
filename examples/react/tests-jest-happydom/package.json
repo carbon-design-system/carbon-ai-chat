@@ -5,7 +5,8 @@
   "description": "Jest testing example for @carbon/ai-chat React components using happy-dom.",
   "scripts": {
     "test": "jest",
-    "test:watch": "jest --watch"
+    "test:watch": "jest --watch",
+    "typecheck": "tsc --noEmit"
   },
   "author": "IBM Corp",
   "license": "Apache-2.0",

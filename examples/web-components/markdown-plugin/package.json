@@ -6,7 +6,8 @@
   "description": "Extends the chat's markdown rendering with a markdown-it plugin (KaTeX) via the cds-aichat-custom-element .markdown property.",
   "scripts": {
     "start": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "typecheck": "tsc --noEmit"
   },
   "author": "IBM Corp",
   "license": "Apache-2.0",

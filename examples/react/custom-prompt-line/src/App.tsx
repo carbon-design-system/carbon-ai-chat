@@ -98,7 +98,7 @@ function Composer({ instance }: { instance: ChatInstance | null }) {
         <PromptLine
           ref={input}
           slot="editor"
-          ariaLabel="Your message"
+          aria-label="Your message"
           placeholder="Write your message"
           content={text}
           disabled={busy}

@@ -6,7 +6,8 @@
   "description": "Demonstrates replacing the built-in chat header with a custom React element via WriteableElementName.CUSTOM_HEADER.",
   "scripts": {
     "start": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "typecheck": "tsc --noEmit"
   },
   "author": "IBM Corp",
   "license": "Apache-2.0",

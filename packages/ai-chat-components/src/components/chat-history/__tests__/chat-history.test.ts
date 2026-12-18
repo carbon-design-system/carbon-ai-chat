@@ -278,3 +278,69 @@ describe('history panel item rename invalid state', () => {
     );
   });
 });
+
+describe('history search item disabled state', () => {
+  it('fires history-search-item-selected only while enabled', async () => {
+    const item = (await fixture(html`
+      <cds-aichat-history-search-item id="result-1" name="Result">
+      </cds-aichat-history-search-item>
+    `)) as HTMLElement & {
+      disabled: boolean;
+      updateComplete: Promise<boolean>;
+    };
+
+    let selectedCount = 0;
+    item.addEventListener('history-search-item-selected', () => {
+      selectedCount += 1;
+    });
+
+    item.click();
+    expect(selectedCount).to.equal(1);
+
+    item.disabled = true;
+    await item.updateComplete;
+    expect(item.hasAttribute('disabled')).to.be.true;
+
+    item.click();
+    item.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })
+    );
+    expect(selectedCount).to.equal(1);
+  });
+});
+
+describe('history search item disabled focus', () => {
+  // These checks call focus() rather than pressing Tab: WebKit skips buttons
+  // on Tab by default, so a Tab press leaves the page and stalls the run.
+  it('is not focusable and exposes the disabled state while disabled', async () => {
+    const item = (await fixture(html`
+      <cds-aichat-history-search-item
+        id="placeholder"
+        name="No available chats"
+        disabled></cds-aichat-history-search-item>
+    `)) as HTMLElement & {
+      disabled: boolean;
+      updateComplete: Promise<boolean>;
+    };
+    const inner = item.shadowRoot!.querySelector('button') as HTMLButtonElement;
+
+    // Disabled: the inner button carries the native disabled state, which
+    // assistive tech reads and which removes it from the tab order. The host
+    // has no tabindex of its own, so nothing in the row takes focus.
+    expect(inner.disabled).to.be.true;
+    expect(inner.matches(':disabled')).to.be.true;
+    expect(item.hasAttribute('tabindex')).to.be.false;
+    item.focus();
+    inner.focus();
+    expect(document.activeElement).to.not.equal(item);
+    expect(item.shadowRoot!.activeElement).to.be.null;
+
+    // Enabled again: the row takes focus.
+    item.disabled = false;
+    await item.updateComplete;
+    expect(inner.disabled).to.be.false;
+    item.focus();
+    expect(document.activeElement).to.equal(item);
+    expect(item.shadowRoot!.activeElement).to.equal(inner);
+  });
+});

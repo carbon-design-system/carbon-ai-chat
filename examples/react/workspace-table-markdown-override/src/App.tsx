@@ -41,8 +41,8 @@ import {
   PanelType,
   type PublicConfig,
 } from '@carbon/ai-chat';
-import Card from '@carbon/ai-chat-components/es/react/card';
-import Toolbar from '@carbon/ai-chat-components/es/react/toolbar';
+import Card from '@carbon/ai-chat-components/es/react/card.js';
+import Toolbar from '@carbon/ai-chat-components/es/react/toolbar.js';
 import { Maximize } from '@carbon/icons-react';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';

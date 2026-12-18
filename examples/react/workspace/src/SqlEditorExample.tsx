@@ -32,6 +32,12 @@ import WorkspaceShell, {
 } from '@carbon/ai-chat-components/es/react/workspace-shell.js';
 import Toolbar from '@carbon/ai-chat-components/es/react/toolbar.js';
 import CodeSnippet from '@carbon/ai-chat-components/es/react/code-snippet.js';
+import type { CodeSnippetChangeEventDetail } from '@carbon/ai-chat-components/es/components/aichat-code-snippet/index.js';
+import type { Action } from '@carbon/ai-chat-components/es/components/aichat-workspace-shell/index.js';
+import {
+  BUTTON_KIND,
+  BUTTON_SIZE,
+} from '@carbon/web-components/es/components/button/defs.js';
 import Close16 from '@carbon/icons-react/es/Close.js';
 
 interface SqlEditorExampleProps {
@@ -128,12 +134,14 @@ export function SqlEditorExample({
     panel?.close();
   };
 
-  const handleContentChange = (event: any) => {
+  const handleContentChange = (
+    event: CustomEvent<CodeSnippetChangeEventDetail>
+  ) => {
     setSqlContent(event.detail.content);
     setHasChanges(true);
   };
 
-  const handleWorkspaceFooterClick = (event: any) => {
+  const handleWorkspaceFooterClick = (event: CustomEvent<Action>) => {
     const { id } = event.detail;
     switch (id) {
       case 'save':
@@ -154,7 +162,7 @@ export function SqlEditorExample({
       text: 'Close',
       fixed: true,
       icon: Close16,
-      size: 'md' as const,
+      size: BUTTON_SIZE.MEDIUM,
       onClick: handleClose,
     },
   ];
@@ -163,12 +171,12 @@ export function SqlEditorExample({
     {
       id: 'cancel',
       label: 'Cancel',
-      kind: 'secondary' as const,
+      kind: BUTTON_KIND.SECONDARY,
     },
     {
       id: 'save',
       label: 'Save Query',
-      kind: 'primary' as const,
+      kind: BUTTON_KIND.PRIMARY,
     },
   ];
 
@@ -188,7 +196,7 @@ export function SqlEditorExample({
       </Toolbar>
       <WorkspaceShellHeader
         titleText="Order Analytics Query"
-        subtitleText="Edit and execute SQL queries">
+        subTitleText="Edit and execute SQL queries">
         <div slot="header-description">
           This workspace demonstrates the code-snippet component in full-height
           mode. The editor fills the available space and provides a scrollbar
@@ -204,7 +212,7 @@ export function SqlEditorExample({
             highlight
             maxCollapsedNumberOfRows={0}
             maxExpandedNumberOfRows={0}
-            onContentChange={handleContentChange}
+            onChange={handleContentChange}
             className="sql-editor-snippet">
             {sqlContent}
           </CodeSnippet>
@@ -223,7 +231,7 @@ export function SqlEditorExample({
       `}</style>
       <WorkspaceShellFooter
         actions={footerActions}
-        onCdsAichatWorkspaceShellFooterClicked={handleWorkspaceFooterClick}
+        onFooterClicked={handleWorkspaceFooterClick}
       />
     </WorkspaceShell>
   );

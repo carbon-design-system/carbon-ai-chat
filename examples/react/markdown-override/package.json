@@ -6,7 +6,8 @@
   "description": "Overrides the default markdown code-block renderer with a cds-aichat-code-snippet whose detectLanguage flag is set to false, suppressing the auto-detected language label in the snippet header for bare fences.",
   "scripts": {
     "start": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "typecheck": "tsc --noEmit"
   },
   "author": "IBM Corp",
   "license": "Apache-2.0",

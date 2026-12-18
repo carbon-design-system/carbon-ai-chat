@@ -5,11 +5,19 @@
     "jsx": "react",
     "strict": true,
     "esModuleInterop": true,
+    "skipLibCheck": true,
     "declaration": false,
     "sourceMap": true,
     "experimentalDecorators": true,
     "useDefineForClassFields": true,
-    "moduleResolution": "bundler"
+    "moduleResolution": "bundler",
+    "types": ["vite/client"],
+    "paths": {
+      "react": ["./node_modules/@types/react"],
+      "react/*": ["./node_modules/@types/react/*"],
+      "react-dom": ["./node_modules/@types/react-dom"],
+      "react-dom/*": ["./node_modules/@types/react-dom/*"]
+    }
   },
   "include": ["src/**/*"]
 }

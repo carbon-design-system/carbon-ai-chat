@@ -6,7 +6,8 @@
   "description": "Docked-sidebar ChatCustomElement React example — hosts the chat as a 360px side panel with a host header toggle.",
   "scripts": {
     "start": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "typecheck": "tsc --noEmit"
   },
   "author": "IBM Corp",
   "license": "Apache-2.0",

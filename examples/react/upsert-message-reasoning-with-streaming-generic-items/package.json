@@ -6,7 +6,8 @@
   "description": "Streams a TextItem into each reasoning step's content array and appends a user_defined item when the step completes, delivered via upsertMessage.",
   "scripts": {
     "start": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "typecheck": "tsc --noEmit"
   },
   "author": "IBM Corp",
   "license": "Apache-2.0",

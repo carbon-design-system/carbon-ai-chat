@@ -6,7 +6,8 @@
   "description": "An example demonstrating a Tiptap input rule that converts triple backticks into an editable @carbon/ai-chat-components code-snippet block, using @carbon/ai-chat as a web component.",
   "scripts": {
     "start": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "typecheck": "tsc --noEmit"
   },
   "author": "IBM Corp",
   "license": "Apache-2.0",

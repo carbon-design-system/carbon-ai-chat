@@ -85,7 +85,7 @@ export type ScenarioCompleteDetail = { messageID: string };
 
 function welcomeResponse(
   messageID: string,
-  requestID: string
+  requestID: MessageRequest['id']
 ): MessageResponse {
   return {
     id: messageID,
@@ -120,7 +120,7 @@ function welcomeResponse(
 function buildResponse(
   messageID: string,
   completedCount: number,
-  requestID: string
+  requestID: MessageRequest['id']
 ): MessageResponse {
   const done = completedCount >= STEPS.length;
   const payload: StepsCardPayload = {
@@ -186,7 +186,7 @@ function sleep(milliseconds: number, signal?: AbortSignal) {
 async function completeStepsScenario(
   instance: ChatInstance,
   messageID: string,
-  requestID: string,
+  requestID: MessageRequest['id'],
   signal?: AbortSignal
 ) {
   for (let i = 0; i < STEP_TIMINGS_MS.length; i += 1) {
@@ -213,7 +213,7 @@ async function completeStepsScenario(
 
 async function runStepsScenario(
   instance: ChatInstance,
-  requestID: string,
+  requestID: MessageRequest['id'],
   signal?: AbortSignal
 ) {
   if (signal?.aborted) {

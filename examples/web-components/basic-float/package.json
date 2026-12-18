@@ -6,7 +6,8 @@
   "description": "Float-layout Lit example using cds-aichat-container with a mock streaming backend.",
   "scripts": {
     "start": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "typecheck": "tsc --noEmit"
   },
   "author": "IBM Corp",
   "license": "Apache-2.0",

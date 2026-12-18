@@ -19,7 +19,7 @@ const container = document.querySelector('#root') as HTMLElement;
 void startReactInterop({
   container,
   expectedMajor: 17,
-  render: (node: React.ReactNode) =>
+  render: (node: React.ReactElement) =>
     flushSync(() => {
       // eslint-disable-next-line react/no-deprecated -- React 17 compatibility requires the legacy renderer
       ReactDOM.render(node, container);

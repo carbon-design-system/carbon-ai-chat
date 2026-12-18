@@ -4,6 +4,7 @@
     "module": "esnext",
     "strict": true,
     "esModuleInterop": true,
+    "skipLibCheck": true,
     "declaration": false,
     "sourceMap": true,
     "experimentalDecorators": true,
@@ -13,7 +14,8 @@
       {
         "name": "ts-lit-plugin"
       }
-    ]
+    ],
+    "types": ["vite/client"]
   },
   "include": ["src/**/*"]
 }

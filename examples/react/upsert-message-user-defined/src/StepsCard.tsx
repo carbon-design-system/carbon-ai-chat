@@ -24,6 +24,7 @@ import {
   CardSteps,
 } from '@carbon/ai-chat-components/es/react/card.js';
 import Toolbar from '@carbon/ai-chat-components/es/react/toolbar.js';
+import { BUTTON_SIZE } from '@carbon/web-components/es/components/button/defs.js';
 import { ICON_INDICATOR_KIND } from '@carbon/web-components/es/components/icon-indicator/defs.js';
 import React from 'react';
 
@@ -75,7 +76,9 @@ function StepsCard({ data }: StepsCardProps) {
           <CardSteps steps={steps} />
         </div>
 
-        {data.showFooter && <CardFooter size="md" actions={[]} />}
+        {data.showFooter && (
+          <CardFooter size={BUTTON_SIZE.MEDIUM} actions={[]} />
+        )}
       </Card>
     </div>
   );
