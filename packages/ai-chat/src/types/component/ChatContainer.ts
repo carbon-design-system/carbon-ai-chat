@@ -77,6 +77,16 @@ interface RenderUserDefinedState {
    * without inspecting the message items directly.
    */
   state?: MessageState;
+
+  /**
+   * Whether this response is the one the turn in flight is filling
+   * ({@link ChatState.activeResponseId}). It turns `false` when the turn ends, another
+   * response of the same turn takes over, or the next send starts, even while this response
+   * still streams. The callback then runs again with the new value, with no new event for this
+   * response. Use it for controls that only make sense while the reply is
+   * still coming in. The chat always sets it.
+   */
+  isActiveResponse?: boolean;
 }
 
 /**
@@ -274,6 +284,11 @@ type RenderUserDefinedInputNode = (
  * TipTap nodes in user message bubbles. Mirrors
  * {@link RenderUserDefinedInputNode} but returns an `HTMLElement` (or `null`).
  * The library moves / removes the element as messages mount and unmount.
+ *
+ * The chat calls it once per node and keeps the returned element while that
+ * node stays the same. A message update that leaves the node unchanged, such
+ * as a status change, does not call it again, so the element keeps its state
+ * but does not see that update. A change to the node calls it again.
  *
  * @category Web component
  */

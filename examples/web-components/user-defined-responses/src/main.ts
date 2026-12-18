@@ -12,14 +12,14 @@
  *
  * Demonstrates: rendering `user_defined` response items via
  * `renderUserDefinedResponse` (returning an HTMLElement), with
- * `STATE_CHANGE` tracking of `activeResponseId`. Tracked elements are
- * stored in a Map so the parent component can mutate their content as
- * the active response changes.
+ * `instance.state.select` tracking the newest response in `state.messages`.
+ * Tracked elements are stored in a Map so the parent component can mutate
+ * their content as the newest response changes.
  *
  * APIs exercised:
  *   - `<cds-aichat-custom-element>`
  *   - `renderUserDefinedResponse` (returns an `HTMLElement`)
- *   - `BusEventType.STATE_CHANGE` for `activeResponseId`
+ *   - `instance.state.get` / `instance.state.select` for the newest response in `messages`
  *   - `MessageResponseTypes.USER_DEFINED` (see `./customSendMessage.ts`)
  *
  * Start reading at: `renderUserDefinedCallback` and the `updated()` hook.
@@ -27,14 +27,12 @@
 
 import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
 
-import {
-  BusEventType,
-  type BusEvent,
-  type BusEventStateChange,
-  type ChatInstance,
-  type PublicConfig,
-  type RenderUserDefinedState,
-  type UserDefinedItem,
+import type {
+  ChatInstance,
+  Message,
+  PublicConfig,
+  RenderUserDefinedState,
+  UserDefinedItem,
 } from '@carbon/ai-chat';
 import { html, LitElement, css, PropertyValues } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
@@ -53,6 +51,16 @@ const config: PublicConfig = {
   // Opens the chat immediately so visitors land directly on the user-defined render demo without an extra click.
   openChatByDefault: true,
 };
+
+// The newest response in the conversation, whether or not its turn has ended. Requests have `input` and responses have `output`, so this skips the user's messages.
+function newestResponseID(messages: readonly Message[]): string | null {
+  for (let index = messages.length - 1; index >= 0; index -= 1) {
+    if ('output' in messages[index]) {
+      return messages[index].id ?? null;
+    }
+  }
+  return null;
+}
 
 interface TrackedElementData {
   text: string;
@@ -75,32 +83,28 @@ export class Demo extends LitElement {
   `;
 
   @state()
-  accessor activeResponseId: string | null = null;
+  accessor latestResponseID: string | null = null;
 
-  // Each rendered user_defined element is kept alongside its source data so `updated()` can re-render its content imperatively when `activeResponseId` changes; the chat owns these nodes' lifetimes, not Lit.
+  // Each rendered user_defined element is kept alongside its source data so `updated()` can re-render its content imperatively when `latestResponseID` changes; the chat owns these nodes' lifetimes, not Lit.
   private _userDefinedElements = new Map<HTMLElement, TrackedElementData>();
 
   onBeforeRender = (instance: ChatInstance) => {
-    // Seed from the current state so the very first render reflects an already-active response when the chat reopens with history.
-    const initialState = instance.getState();
-    this.activeResponseId = initialState.activeResponseId ?? null;
+    // Seed from the current state so the very first render reflects an existing response when the chat reopens with history.
+    const initialState = instance.state.get();
+    this.latestResponseID = newestResponseID(initialState.messages);
 
-    // BusEventType.STATE_CHANGE: mirror `activeResponseId` into a reactive @state so Lit's `updated()` lifecycle fires and tracked elements can refresh.
-    instance.on({
-      type: BusEventType.STATE_CHANGE,
-      handler: (event: BusEvent) => {
-        const { previousState, newState } = event as BusEventStateChange;
-        // Guard against unrelated state changes so we only re-render when the active response actually flipped.
-        if (previousState?.activeResponseId !== newState?.activeResponseId) {
-          this.activeResponseId = newState.activeResponseId ?? null;
-        }
-      },
-    });
+    // instance.state.select mirrors the newest response ID into a reactive @state so Lit's `updated()` lifecycle fires and tracked elements can refresh. The listener runs only when that ID changes, not on every new message.
+    instance.state.select(
+      (state) => newestResponseID(state.messages),
+      (responseID) => {
+        this.latestResponseID = responseID;
+      }
+    );
   };
 
   protected updated(changedProperties: PropertyValues): void {
     // Lit cannot re-render the chat-owned children declaratively, so when the tracked id changes we walk the Map and mutate each detached element directly.
-    if (changedProperties.has('activeResponseId')) {
+    if (changedProperties.has('latestResponseID')) {
       for (const [el, data] of this._userDefinedElements) {
         // Drop entries whose host node has been removed from the DOM by the chat to keep the Map from leaking across long sessions.
         if (!el.isConnected) {
@@ -114,11 +118,11 @@ export class Demo extends LitElement {
 
   private updateElementContent(el: HTMLElement, data: TrackedElementData) {
     const isLatest =
-      Boolean(this.activeResponseId) &&
-      data.fullMessageId === this.activeResponseId;
+      Boolean(this.latestResponseID) &&
+      data.fullMessageId === this.latestResponseID;
     el.innerHTML = `
       ${data.text}
-      <div>Latest response id: ${this.activeResponseId ?? 'none yet'}</div>
+      <div>Latest response id: ${this.latestResponseID ?? 'none yet'}</div>
       <div>Is this the most recent message? ${isLatest ? 'Yes' : 'Nope'}</div>
     `;
   }
@@ -139,7 +143,7 @@ export class Demo extends LitElement {
         text: messageItem.user_defined.text as string,
         fullMessageId: state.fullMessage?.id,
       };
-      // Register before the first paint so the element is already tracked if `activeResponseId` flips on the very next tick.
+      // Register before the first paint so the element is already tracked if `latestResponseID` flips on the very next tick.
       this._userDefinedElements.set(el, data);
       this.updateElementContent(el, data);
       return el;

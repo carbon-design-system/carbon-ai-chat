@@ -31,7 +31,7 @@ import {
 
 const WELCOME_TEXT = `Welcome to the user-defined responses example.
 
-Type \`user_defined\` to receive a custom response that is rendered by your own DOM via the \`renderUserDefinedResponse\` callback. The example also tracks the most recent response via the \`activeResponseId\` state, demonstrated by the "Is this the most recent message?" line in the rendered card.
+Type \`user_defined\` to receive a custom response that is rendered by your own DOM via the \`renderUserDefinedResponse\` callback. The example also tracks the most recent response by reading the newest response from \`state.messages\`, demonstrated by the "Is this the most recent message?" line in the rendered card.
 `;
 
 // Replace with a real production implementation.
