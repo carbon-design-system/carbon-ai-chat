@@ -47,7 +47,6 @@ function doCodeStreaming(
     undefined,
     undefined,
     undefined,
-    undefined,
     requestOptions,
     requestID
   );

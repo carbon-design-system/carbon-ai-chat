@@ -9,7 +9,7 @@
 
 import Attachment16 from '@carbon/icons/es/attachment/16.js';
 import { carbonIconToReact } from '../utils/carbonIcon';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback } from 'react';
 import { useIntl } from '../hooks/useIntl';
 
 import SystemMessageElement from '@carbon/ai-chat-components/es/react/system-message.js';
@@ -27,18 +27,17 @@ import InlineError from '@carbon/ai-chat-components/es/react/inline-error.js';
 import { GridItemComponent } from './responseTypes/grid/GridItemComponent';
 import { IFrameMessage } from './responseTypes/iframe/IFrameMessage';
 import { Image } from './responseTypes/image/Image';
-import { OptionComponent } from '../components/responseTypes/options/OptionComponent';
+import { OptionItemComponent } from '../components/responseTypes/options/OptionComponent';
 import { MarkdownWithErrorHandling } from '../components/helpers/MarkdownWithErrorHandling/MarkdownWithErrorHandling';
 import { VideoComponent } from '../components/responseTypes/media/VideoComponent';
-import { useSelector } from '../hooks/useSelector';
-import { shallowEqual } from '../store/appStore';
+import { useSharedSelector } from '../hooks/useSharedSelector';
+import { shallowEqual } from '../../sdk/store/appStore';
 import { AppState } from '../../types/state/AppState';
-import { useUUID } from '../hooks/useUUID';
 import {
   LocalMessageItem,
   MessageErrorState,
 } from '../../types/messaging/LocalMessageItem';
-import { MessageTypeComponentProps } from '../../types/messaging/MessageTypeComponentProps';
+import { MessageTypeComponentProps } from './MessageTypeComponentProps';
 import {
   getMediaDimensions,
   getRequestBubbleText,
@@ -46,19 +45,13 @@ import {
   isRequest,
   isResponse,
   renderAsUserDefinedMessage,
-} from '../utils/messageUtils';
-import { parseUnknownDataToMarkdown } from '../utils/parseUnknownDataToMarkdown';
-import ChainOfThought from '@carbon/ai-chat-components/es/react/chain-of-thought.js';
-import ChainOfThoughtStep from '@carbon/ai-chat-components/es/react/chain-of-thought-step.js';
-import ChainOfThoughtToggle from '@carbon/ai-chat-components/es/react/chain-of-thought-toggle.js';
-import ToolCallData from '@carbon/ai-chat-components/es/react/tool-call-data.js';
+} from '../../sdk/utils/messageUtils';
 import {
   AudioItem,
   ButtonItem,
   CardItem,
   CarouselItem,
   ConnectToHumanAgentItem,
-  ChainOfThoughtStepStatus,
   ConversationalSearchItem,
   DateItem,
   GridItem,
@@ -81,7 +74,6 @@ import {
 } from '../../types/messaging/Messages';
 import { MarkdownWithDefaults } from '../components/helpers/MarkdownWithDefaults/MarkdownWithDefaults';
 import { MessageRichUserContent } from './MessageRichUserContent';
-import type { CDSAIChatChainOfThought } from '@carbon/ai-chat-components/es/components/aichat-chain-of-thought/aichat-chain-of-thought.js';
 import Carousel from '@carbon/ai-chat-components/es/react/carousel.js';
 
 /**
@@ -92,17 +84,6 @@ import Carousel from '@carbon/ai-chat-components/es/react/carousel.js';
 const selectMessageTypeStrings = (state: AppState) => ({
   carousel_nextNavButton: state.languagePack.carousel_nextNavButton,
   carousel_prevNavButton: state.languagePack.carousel_prevNavButton,
-  chainOfThought_explainabilityLabel:
-    state.languagePack.chainOfThought_explainabilityLabel,
-  chainOfThought_inputLabel: state.languagePack.chainOfThought_inputLabel,
-  chainOfThought_outputLabel: state.languagePack.chainOfThought_outputLabel,
-  chainOfThought_statusFailedLabel:
-    state.languagePack.chainOfThought_statusFailedLabel,
-  chainOfThought_statusProcessingLabel:
-    state.languagePack.chainOfThought_statusProcessingLabel,
-  chainOfThought_statusSucceededLabel:
-    state.languagePack.chainOfThought_statusSucceededLabel,
-  chainOfThought_toolLabel: state.languagePack.chainOfThought_toolLabel,
   errors_iconLabel: state.languagePack.errors_iconLabel,
   errors_imageSource: state.languagePack.errors_imageSource,
   fileSharing_fileIcon: state.languagePack.fileSharing_fileIcon,
@@ -112,19 +93,11 @@ const selectMessageTypeStrings = (state: AppState) => ({
  * This component renders a specific message component based on a message's type.
  */
 function MessageTypeComponent(props: MessageTypeComponentProps) {
-  const { message } = props;
-
   const { formatMessage } = useIntl();
-  const languagePack = useSelector(selectMessageTypeStrings, shallowEqual);
-  const chainOfThoughtRef = useRef<CDSAIChatChainOfThought>(null);
-  const chainOfThoughtPanelId = useUUID();
-
-  const [isChainOfThoughtOpen, setIsChainOfThoughtOpen] = useState(false);
-
-  useEffect(() => {
-    setIsChainOfThoughtOpen(false);
-  }, [message.ui_state.id]);
-
+  const languagePack = useSharedSelector(
+    selectMessageTypeStrings,
+    shallowEqual
+  );
   // Stable callback so children wrapped in React.memo (BodyMessageComponents,
   // CardItemComponent, GridItemComponent) can actually skip re-renders.
   const renderMessageComponent = useCallback(
@@ -153,8 +126,6 @@ function MessageTypeComponent(props: MessageTypeComponentProps) {
         <>
           {response}
           {isResponseStopped && <SystemMessage responseStopped />}
-          {props.showChainOfThought &&
-            renderChainOfThought(localMessageItem, message)}
         </>
       );
     }
@@ -370,7 +341,7 @@ function MessageTypeComponent(props: MessageTypeComponentProps) {
     const withHumanAgent = Boolean(message.item.agent_message_type);
 
     return (
-      <OptionComponent
+      <OptionItemComponent
         localMessage={message}
         originalMessage={originalMessage}
         disableUserInputs={disableUserInputs || !isMessageForInput}
@@ -595,130 +566,6 @@ function MessageTypeComponent(props: MessageTypeComponentProps) {
       <SystemMessageElement inline>
         {localMessageItem.item.title}
       </SystemMessageElement>
-    );
-  }
-
-  function scrollChainOfThought(open: boolean, element: HTMLElement) {
-    if (open) {
-      setTimeout(() => {
-        props.scrollElementIntoView(element, 64, 64);
-      });
-    }
-  }
-
-  function formatStepLabelText({
-    stepNumber,
-    stepTitle,
-  }: {
-    stepNumber: number;
-    stepTitle: string;
-  }) {
-    return formatMessage(
-      { id: 'chainOfThought_stepTitle' },
-      { stepNumber, stepTitle }
-    );
-  }
-
-  // Memoize markdown string functions for chain of thought
-  /**
-   * Renders chain of thought component for the given {@link MessageResponse}.
-   */
-  function renderChainOfThought(
-    _localMessageItem: LocalMessageItem,
-    message: MessageResponse
-  ) {
-    const chainOfThought = message.message_options?.chain_of_thought;
-    if (!chainOfThought || props.isNestedMessageItem) {
-      return false;
-    }
-
-    const handleToggle = (event: CustomEvent<{ open: boolean }>) => {
-      const nextOpen = Boolean(event.detail?.open);
-      setIsChainOfThoughtOpen(nextOpen);
-
-      if (chainOfThoughtRef.current) {
-        scrollChainOfThought(nextOpen, chainOfThoughtRef.current);
-      }
-    };
-
-    const handleStepToggle = (event: CustomEvent<{ open: boolean }>) => {
-      scrollChainOfThought(
-        Boolean(event.detail?.open),
-        (event.target as HTMLElement) ?? chainOfThoughtRef.current
-      );
-    };
-
-    return (
-      <div className="cds-aichat--received--chain-of-thought">
-        <ChainOfThoughtToggle
-          panelId={chainOfThoughtPanelId}
-          open={isChainOfThoughtOpen}
-          closedLabelText={languagePack.chainOfThought_explainabilityLabel}
-          openLabelText={languagePack.chainOfThought_explainabilityLabel}
-          onToggle={handleToggle}
-        />
-        <ChainOfThought
-          id={chainOfThoughtPanelId}
-          ref={chainOfThoughtRef}
-          panelId={chainOfThoughtPanelId}
-          open={isChainOfThoughtOpen}
-          onToggle={handleToggle}
-          onStepToggle={handleStepToggle}>
-          {chainOfThought.map((step, index) => {
-            const stepNumber = index + 1;
-            const labelText = formatStepLabelText({
-              stepNumber,
-              stepTitle: step.title || step.tool_name || '',
-            });
-            const requestMarkdown = parseUnknownDataToMarkdown(
-              step.request?.args
-            );
-            const responseMarkdown = parseUnknownDataToMarkdown(
-              step.response?.content
-            );
-
-            return (
-              <ChainOfThoughtStep
-                key={step.title || step.tool_name || index}
-                title={step.title || step.tool_name || ''}
-                status={step.status || ChainOfThoughtStepStatus.SUCCESS}
-                stepNumber={stepNumber}
-                labelText={labelText}
-                statusSucceededLabelText={
-                  languagePack.chainOfThought_statusSucceededLabel
-                }
-                statusFailedLabelText={
-                  languagePack.chainOfThought_statusFailedLabel
-                }
-                statusProcessingLabelText={
-                  languagePack.chainOfThought_statusProcessingLabel
-                }>
-                <ToolCallData
-                  toolName={step.tool_name}
-                  inputLabelText={languagePack.chainOfThought_inputLabel}
-                  outputLabelText={languagePack.chainOfThought_outputLabel}
-                  toolLabelText={languagePack.chainOfThought_toolLabel}>
-                  {step.description ? (
-                    <div slot="description">
-                      <MarkdownWithDefaults text={step.description} />
-                    </div>
-                  ) : null}
-                  {requestMarkdown ? (
-                    <div slot="input">
-                      <MarkdownWithDefaults text={requestMarkdown} />
-                    </div>
-                  ) : null}
-                  {responseMarkdown ? (
-                    <div slot="output">
-                      <MarkdownWithDefaults text={responseMarkdown} />
-                    </div>
-                  ) : null}
-                </ToolCallData>
-              </ChainOfThoughtStep>
-            );
-          })}
-        </ChainOfThought>
-      </div>
     );
   }
 

@@ -19,18 +19,6 @@ export { AutocompleteController } from './autocomplete-controller.js';
 export { default as Autocomplete } from './autocomplete.js';
 export { Card, CardFooter, CardSteps } from './card.js';
 export { Carousel } from './carousel.js';
-export { default as ChainOfThoughtStep } from './chain-of-thought-step.js';
-export { default as ChainOfThoughtToggle } from './chain-of-thought-toggle.js';
-export type { ChainOfThoughtToggleEventDetail } from './chain-of-thought-toggle.js';
-export {
-  default as ChainOfThought,
-  ChainOfThoughtStepStatus,
-} from './chain-of-thought.js';
-export type {
-  ChainOfThoughtOnToggle,
-  ChainOfThoughtProps,
-  ChainOfThoughtStepToggleEventDetail,
-} from './chain-of-thought.js';
 export { default as ChatButtonSkeleton } from './chat-button-skeleton.js';
 export {
   default as ChatButton,
@@ -79,7 +67,6 @@ export { default as StopStreamingButton } from './stop-streaming-button.js';
 export { default as SystemMessage } from './system-message.js';
 export { default as Table } from './table.js';
 export type { TableCellContent, TableRowContent } from './table.js';
-export { default as ToolCallData } from './tool-call-data.js';
 export { default as Toolbar } from './toolbar.js';
 export type { ToolbarAction, ToolbarProps } from './toolbar.js';
 export { Transcript } from './transcript.js';

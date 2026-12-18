@@ -220,18 +220,6 @@ export const RESPONSE_EXPECTATIONS: Record<string, CorpusExpectation> = {
     items: 1,
     text: ['The button should only disappear after this final chunk arrives.'],
   },
-  'text with chain of thought': {
-    items: 1,
-    text: [
-      "Carbon's versatile bonding properties have been analyzed through multiple chemical databases to present this comprehensive overview.",
-    ],
-  },
-  'text (stream) with chain of thought': {
-    items: 1,
-    text: [
-      'various computational chemistry tools are querying molecular structures and periodic trends.',
-    ],
-  },
   'unordered list': {
     items: 1,
     text: ['Carbon allotropes', 'Graphene layers', 'Activated carbon'],

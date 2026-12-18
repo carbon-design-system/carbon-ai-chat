@@ -117,28 +117,6 @@ Minimal React example of the float / launcher layout: mounts `ChatContainer` wit
 
 </details>
 
-### [Chain of thought](./chain-of-thought/README.md)
-
-Mocks a chain-of-thought tool trace: the assistant ships a complete `chain_of_thought` array on the final response, and the chat renders a drawer where each step's `request`, `response`, and `status` are inspectable.
-
-**Start command:** `npm run start --workspace=@carbon/ai-chat-examples-react-chain-of-thought`
-
-<details>
-<summary>APIs and props demonstrated</summary>
-
-| Symbol | Package / kind | Role in this example |
-| --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat UI. |
-| `PublicConfig` | `@carbon/ai-chat` type | Config shape. |
-| `customSendMessage` | `messaging` prop | Runs the chain-of-thought scenario. |
-| `ChainOfThoughtStep` / `ChainOfThoughtStepStatus` | `@carbon/ai-chat` types | Tool-trace payloads + status badge values. |
-| `MessageResponseOptions` | `@carbon/ai-chat` type | `message_options` carrying `chain_of_thought`. |
-| `StreamChunk` | `@carbon/ai-chat` type | Chunk shape for streaming. |
-| `instance.messaging.addMessage` / `addMessageChunk` | `ChatInstance` API | Emit welcome + final response. |
-| `CustomSendMessageOptions.signal` | `@carbon/ai-chat` | Abort signal for cancellation. |
-
-</details>
-
 ### [Custom element / As float](./custom-element-as-float/README.md)
 
 `ChatCustomElement` styled with the float layout CSS and driven by a custom `ChatButton` launcher, replicating `ChatContainer`'s built-in float experience with full control over animations and launcher behavior.
@@ -272,7 +250,7 @@ Replace the built-in prompt line with input components from `@carbon/ai-chat-com
 | `messaging.customSendMessage` | Config | Runs the local mock transport. |
 | `layout.showFrame` / `openChatByDefault` | Config | Opens the chat without its floating frame. |
 
-The input components handle text editing and keyboard behavior. The host owns labels, send handling, errors, limits, busy state, and uploads. This text-only example does not add uploads. Host uploads do not use the built-in queue or its public in-flight flag.
+The input components handle text editing and keyboard behavior. The host owns labels, send handling, errors, limits, busy state, and uploads. This text-only example does not add uploads. A host prompt line can attach files with `instance.messaging.addFile` and `removeFile`. These use the chat's own upload steps, so `pendingUploads` and `hasInFlightUploads` track the files, and sends are refused while one uploads.
 
 Public state does not expose all built-in lockouts or a stop-streaming control. This example blocks sends during a human-agent session; it does not add service-desk routing. Send `fail` to try an error, then edit your draft and retry.
 

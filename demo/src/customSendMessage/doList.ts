@@ -19,7 +19,6 @@ function doList(instance: ChatInstance, requestID?: MessageRequest['id']) {
     undefined,
     undefined,
     undefined,
-    undefined,
     requestID
   );
 }
