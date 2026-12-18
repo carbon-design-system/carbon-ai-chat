@@ -15,6 +15,7 @@ import { prefix } from '../../globals/settings.js';
 import FocusMixin from '@carbon/web-components/es/globals/mixins/focus.js';
 import HostListener from '@carbon/web-components/es/globals/decorators/host-listener.js';
 import HostListenerMixin from '@carbon/web-components/es/globals/mixins/host-listener.js';
+import { stylesForHost } from '../../globals/utils/host-styles.js';
 import styles from './chat-history.scss?lit';
 
 /**
@@ -95,7 +96,7 @@ class CDSAIChatHistorySearchItem extends HostListenerMixin(
     `;
   }
 
-  static styles = styles;
+  static styles = stylesForHost(styles, this.is);
 }
 
 export { CDSAIChatHistorySearchItem };
