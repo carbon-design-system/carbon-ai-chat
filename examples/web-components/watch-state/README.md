@@ -1,17 +1,17 @@
 # Watch state
 
-Subscribes to the chat's `STATE_CHANGE` bus event to mirror homescreen visibility into the host UI.
+Selects one public state field with `instance.state.select` to mirror homescreen visibility into the host UI.
 
 ## What this example shows
 
-- Capturing the `ChatInstance` via `onBeforeRender`, reading `instance.getState()`, and subscribing to `BusEventType.STATE_CHANGE`.
+- Capturing the `ChatInstance` via `onBeforeRender`, reading `instance.state.get()`, and selecting `homeScreenState.isHomeScreenOpen` with `instance.state.select()`.
 - Reflecting `homeScreenState.isHomeScreenOpen` into a Lit `@state` accessor displayed alongside the floating chat launcher.
 - Configuring a homescreen with greeting and starter buttons.
 
 ## When to use this pattern
 
 - Hosts that need to react to chat view/state changes (e.g. toggle external panels when the homescreen closes).
-- You want a minimal reference for the `STATE_CHANGE` bus event.
+- You want a minimal reference for `instance.state.select`.
 
 ## APIs and props demonstrated
 
@@ -22,10 +22,9 @@ Subscribes to the chat's `STATE_CHANGE` bus event to mirror homescreen visibilit
 | `homescreen.isOn` | property | Enables the homescreen. |
 | `homescreen.greeting` | property | Greeting text on the homescreen. |
 | `homescreen.starters` | property | Starter buttons. |
-| `onBeforeRender` | property | Captures the `ChatInstance` and subscribes to events. |
-| `instance.getState` | method | Reads initial homescreen state. |
-| `instance.on` | method | Subscribes to `STATE_CHANGE`. |
-| `BusEventType.STATE_CHANGE` | enum | Event type observed for state diffs. |
+| `onBeforeRender` | property | Captures the `ChatInstance` and selects state. |
+| `instance.state.get` | method | Reads initial homescreen state. |
+| `instance.state.select` | method | Updates the host when homescreen state changes. |
 | `ChatInstance` | type | Type of the instance handle. |
 | `PublicConfig` | type | Types the chat configuration object. |
 
