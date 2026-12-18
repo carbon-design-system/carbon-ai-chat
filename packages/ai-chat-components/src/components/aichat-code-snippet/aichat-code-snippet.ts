@@ -966,6 +966,7 @@ class CDSAIChatCodeSnippet extends FocusMixin(LitElement) {
       icon: Copy16,
       feedback: this.feedback,
       feedbackTimeout: this.feedbackTimeout,
+      disabled: this.disabled,
       onClick: () => this._handleCopyClick(),
     };
 
