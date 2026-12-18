@@ -11,20 +11,25 @@ import Send16 from '@carbon/icons/es/send/16.js';
 import { carbonIconToReact } from '../../../utils/carbonIcon';
 import { getButtonIconProps } from '../../../utils/buttonIconProps';
 import React, { useCallback } from 'react';
-import { useSelector } from '../../../hooks/useSelector';
+import {
+  selectIsReadonly,
+  usePublicChatState,
+} from '../../../hooks/usePublicChatState';
 
 import { useServiceManager } from '../../../hooks/useServiceManager';
-import { selectInputIsReadonly } from '../../../store/selectors';
 import { HasRequestFocus } from '../../../../types/utilities/HasRequestFocus';
 import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem';
 import {
   createMessageRequestForButtonItemOption,
   resolveChoiceText,
-} from '../../../utils/messageUtils';
-import { consoleError } from '../../../utils/miscUtils';
-import { setMessageOptionSelectedFromView } from '../../../utils/messageMetadataCommands';
+} from '../../../../sdk/utils/messageUtils';
+import { consoleError } from '../../../../sdk/utils/miscUtils';
+import { setMessageOptionSelectedFromView } from '../../../../sdk/utils/messageMetadataCommands';
 import { MessageSendSource } from '../../../../types/events/eventBusTypes';
-import { ButtonItem } from '../../../../types/messaging/Messages';
+import {
+  ButtonItem,
+  MessageRequest,
+} from '../../../../types/messaging/Messages';
 import { BaseButtonItemComponent } from './BaseButtonItemComponent';
 
 interface ButtonItemPostBackComponentProps extends HasRequestFocus {
@@ -34,6 +39,11 @@ interface ButtonItemPostBackComponentProps extends HasRequestFocus {
    * Indicates if this message is part the most recent message response that allows for input.
    */
   isMessageForInput: boolean;
+
+  /**
+   * The request the button sent when the user clicked it, from the item's view flags.
+   */
+  optionSelected?: MessageRequest;
 }
 
 /**
@@ -44,15 +54,16 @@ function ButtonItemPostBackComponent({
   localMessageItem,
   requestFocus,
   isMessageForInput,
+  optionSelected,
 }: ButtonItemPostBackComponentProps) {
   const serviceManager = useServiceManager();
   const Send = carbonIconToReact(Send16);
   const messageItem = localMessageItem.item;
   const { ui_state, fullMessageID } = localMessageItem;
   const { image_url, alt_text, kind, size, is } = messageItem;
-  const isInputReadonly = useSelector(selectInputIsReadonly);
+  const isInputReadonly = usePublicChatState(selectIsReadonly);
   const { controlText } = resolveChoiceText(messageItem);
-  const isSelected = Boolean(ui_state.optionSelected);
+  const isSelected = Boolean(optionSelected);
   const isDisabled = !isMessageForInput || isSelected || isInputReadonly;
 
   const onClickHandler = useCallback(() => {

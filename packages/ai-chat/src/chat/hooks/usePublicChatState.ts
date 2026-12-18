@@ -24,3 +24,8 @@ export function usePublicChatState<Selected>(
     equalityFn
   );
 }
+
+/** Whether sending is blocked, which disables the message's buttons and cards. */
+export function selectIsReadonly(state: PublicChatState): boolean {
+  return state.isReadonly;
+}

@@ -11,14 +11,20 @@ import ArrowRight16 from '@carbon/icons/es/arrow--right/16.js';
 import { carbonIconToReact } from '../../../utils/carbonIcon';
 import { getButtonIconProps } from '../../../utils/buttonIconProps';
 import React, { useCallback } from 'react';
-import { useSelector } from '../../../hooks/useSelector';
+import {
+  selectIsReadonly,
+  usePublicChatState,
+} from '../../../hooks/usePublicChatState';
 
 import { useServiceManager } from '../../../hooks/useServiceManager';
-import actions from '../../../store/actions';
-import { selectInputIsReadonly } from '../../../store/selectors';
+
 import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem';
+
 import { ButtonItem } from '../../../../types/messaging/Messages';
+
 import { BaseButtonItemComponent } from './BaseButtonItemComponent';
+
+import { viewActions } from '../../../state';
 
 interface ButtonItemShowPanelComponentProps {
   localMessageItem: LocalMessageItem<ButtonItem>;
@@ -41,7 +47,7 @@ function ButtonItemShowPanelComponent({
   const serviceManager = useServiceManager();
   const messageItem = localMessageItem.item;
   const { image_url, alt_text, label, kind, size, is } = messageItem;
-  const isInputReadonly = useSelector(selectInputIsReadonly);
+  const isInputReadonly = usePublicChatState(selectIsReadonly);
   const ArrowRight = carbonIconToReact(ArrowRight16);
   const isDisabled = isInputReadonly;
 
@@ -49,9 +55,9 @@ function ButtonItemShowPanelComponent({
    * Once the button is clicked, render the panel content and update the message history to remember the panel being.
    */
   const onClickHandler = useCallback(async () => {
-    serviceManager.store.dispatch(actions.setResponsePanelIsOpen(true));
+    serviceManager.store.dispatch(viewActions.setResponsePanelIsOpen(true));
     serviceManager.store.dispatch(
-      actions.setResponsePanelContent(localMessageItem, isMessageForInput)
+      viewActions.setResponsePanelContent(localMessageItem, isMessageForInput)
     );
   }, [localMessageItem, isMessageForInput, serviceManager]);
 
