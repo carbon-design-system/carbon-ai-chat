@@ -99,6 +99,7 @@ import {
   DEFAULT_PERSISTED_TO_BROWSER,
 } from './reducerUtils';
 import { recordChangedKeys, withChangedKeys } from '../utils/messageChanges';
+import { collectNestedLocalIDs } from '../utils/messageScans';
 
 import {
   Message,
@@ -1037,6 +1038,14 @@ const ownershipReducers: {
         const messageItem = newAllMessageItems[messageItemID];
         const removeItem = idsSet.has(messageItem?.fullMessageID);
         if (removeItem) {
+          // The items nested in it go too, so none is left that no listed item reaches.
+          const nested = new Set<string>();
+          collectNestedLocalIDs(
+            state.allMessageItemsByID[messageItemID],
+            state.allMessageItemsByID,
+            nested
+          );
+          nested.forEach((localID) => delete newAllMessageItems[localID]);
           delete newAllMessageItems[messageItemID];
           removedLocals.push(messageItemID);
         }
