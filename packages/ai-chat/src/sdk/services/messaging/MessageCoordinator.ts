@@ -28,6 +28,7 @@ import type {
 import actions from '../../store/actions';
 import type { ServiceManager } from '../ServiceManager';
 import { RequestQueue } from './state/RequestQueue';
+import type { RequestEdit } from './outbound/OutgoingMessageService';
 import type { PendingMessageRequest } from './pendingRequestTypes';
 import { IncomingWriteLifetime } from './IncomingWriteLifetime';
 import { ConversationState } from './state/ConversationState';
@@ -827,6 +828,15 @@ class MessageCoordinator {
       ids.add(this.requestQueue.getWaitingAt(index).message.id);
     }
     return ids;
+  }
+
+  getWaitingRequestAt(index: number) {
+    return this.requestQueue.getWaitingAt(index);
+  }
+
+  /** @see SendWorkflow.updateRequest */
+  updateRequest(requestID: string, edit: RequestEdit) {
+    this.getSendWorkflow().updateRequest(requestID, edit);
   }
 
   getFirstWaitingRequest() {
