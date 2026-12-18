@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { shallowEqual } from '../store/appStore';
+import { shallowEqual } from '../../sdk/store/appStore';
 import { selectInputConfig } from '../utils/inputConfig';
 import { useSelector } from './useSelector';
 
