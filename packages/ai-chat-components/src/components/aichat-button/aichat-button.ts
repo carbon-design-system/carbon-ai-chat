@@ -19,6 +19,7 @@ import {
 import CDSButton from '@carbon/web-components/es/components/button/button.js';
 import { prefix } from '../../globals/settings.js';
 import commonStyles from '../../globals/scss/common.scss?lit';
+import { stylesForHost } from '../../globals/utils/host-styles.js';
 import styles from './aichat-button.scss?lit';
 
 export {
@@ -42,7 +43,7 @@ class CDSAIChatButton extends CDSButton {
     return `${prefix}-aichat-button`;
   }
 
-  static styles = [commonStyles, styles];
+  static styles = [commonStyles, stylesForHost(styles, this.is)];
 
   /**
    * Specify whether the `ChatButton` should be rendered as a quick action button
