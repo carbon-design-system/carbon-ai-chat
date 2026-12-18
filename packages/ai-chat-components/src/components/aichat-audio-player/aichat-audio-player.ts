@@ -12,6 +12,7 @@ import { property, state, query } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { prefix } from '../../globals/settings.js';
 import commonStyles from '../../globals/scss/common.scss?lit';
+import { stylesForHost } from '../../globals/utils/host-styles.js';
 import styles from './aichat-audio-player.scss?lit';
 
 import { detectAudioSource, AudioSource } from './utils/url-detector.js';
@@ -34,7 +35,7 @@ class AudioPlayer extends LitElement {
     return `${prefix}-aichat-audio-player`;
   }
 
-  static styles = [commonStyles, styles];
+  static styles = [commonStyles, stylesForHost(styles, this.is)];
 
   /**
    * Audio source URL (required)
