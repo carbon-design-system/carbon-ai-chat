@@ -66,11 +66,7 @@ async function buildDist() {
 
   const bundle = await rollup(getRollupConfig());
   try {
-    await bundle.write({
-      format: 'es',
-      dir: 'dist',
-      banner: 'let process = { env: {} };',
-    });
+    await bundle.write({ format: 'es', dir: 'dist' });
   } finally {
     await bundle.close();
   }
