@@ -61,7 +61,7 @@ class MyServiceDesk {
 
 ## Keep the service desk factory stable
 
-Changing `serviceDeskFactory` at runtime ends any connecting or active human‑agent chat and reinitializes the integration, so prefer a stable factory identity.
+A new `serviceDeskFactory` never ends a connecting or active human‑agent chat. The running integration stays until that chat ends, then the new factory takes over. To switch now, call `instance.serviceDesk.endConversation()` before you change it. If a `pre:endChat` handler cancels that end, the new factory keeps waiting. The factory is compared by reference, and a new one rebuilds an idle integration, so prefer a stable factory identity.
 
 React (stable via useCallback):
 
@@ -237,11 +237,11 @@ The user can stop screen sharing at any point, and when they do, Carbon AI Chat 
 
 ## Reconnecting sessions
 
-Some service desks let users reconnect to an agent after the page reloads, and Carbon AI Chat supports this. It tracks whether a user connects to an agent between page loads, so if Carbon AI Chat loads and finds the user was connected to an agent before, it gives the integration a chance to reconnect. Carbon AI Chat calls {@link ServiceDesk.reconnect | reconnect} if it exists on the integration, and the service desk then reconnects however it needs to. Once the reconnect finishes or fails, {@link ServiceDesk.reconnect | reconnect} resolves with a boolean that tells Carbon AI Chat whether reconnection succeeded.
+Some service desks let users reconnect to an agent after the page reloads, and Carbon AI Chat supports this when the host saves the chat's session state through {@link PublicConfig.persistedState | persistedState}. That state records whether the user was connected to an agent, so if Carbon AI Chat boots from it and finds the user was connected, it gives the integration a chance to reconnect. Carbon AI Chat calls {@link ServiceDesk.reconnect | reconnect} if it exists on the integration, and the service desk then reconnects however it needs to. Once the reconnect finishes or fails, {@link ServiceDesk.reconnect | reconnect} resolves with a boolean that tells Carbon AI Chat whether reconnection succeeded.
 
 > **Note:** The user can't interact with Carbon AI Chat until {@link ServiceDesk.reconnect | reconnect} resolves, or the user chooses to disconnect from the service desk.
 
-If the integration needs to record state between page loads, it can use {@link ServiceDeskCallback.updatePersistedState | updatePersistedState}, which stores the data in the browser's session history, next to the session data Carbon AI Chat stores. Session storage has a size limit, so don't put large amounts of data here.
+If the integration needs to record state between page loads, it can use {@link ServiceDeskCallback.updatePersistedState | updatePersistedState}. Carbon AI Chat keeps that data in `humanAgentState.serviceDeskState` of its session state, and hands it back to your factory as {@link ServiceDeskFactoryParameters.persistedState | persistedState} after a reload. It survives the reload only when the host saves the session state; see [Session state persistence](./StatePersistence.md). Keep it small: the host stores it with the rest of the session state.
 
 ### Handling service desks that don't support reconnection
 

@@ -171,7 +171,7 @@ Mocks a chain-of-thought tool trace: the assistant ships a complete `chain_of_th
 
 ### [Custom element / As float (lazy load)](./custom-element-as-float-lazy-load/README.md)
 
-Code-split `ChatCustomElement` rendered as a floating widget with a custom launcher, a `ChatShell` overlay covering both bundle-download and initialization phases, and session-based auto-mount.
+Code-split `ChatCustomElement` rendered as a floating widget with a custom launcher, a `ChatShell` overlay covering both bundle-download and initialization phases, and auto-mount after a reload when the chat was open.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-react-custom-element-as-float-lazy-load`
 
@@ -181,7 +181,6 @@ Code-split `ChatCustomElement` rendered as a floating widget with a custom launc
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
 | `ChatCustomElement` | `@carbon/ai-chat` component (lazy) | Dynamically imported; hosts the float chat. |
-| `readCarbonChatSession` | `@carbon/ai-chat` function | Reads prior `viewState.mainWindow` to decide auto-mount. |
 | `PublicConfig` | `@carbon/ai-chat` type | Types the config. |
 | `ChatInstance` | `@carbon/ai-chat` type | Captured via `onAfterRender`. |
 | `BusEventViewChange` | `@carbon/ai-chat` type | Event payload for `onViewChange`. |
@@ -197,7 +196,7 @@ Code-split `ChatCustomElement` rendered as a floating widget with a custom launc
 | `className` | component prop | Applies float phase classes. |
 | `onAfterRender` | component prop | Captures the instance; calls `changeView(MAIN_WINDOW)`. |
 | `onAnimationEnd` | component prop | Advances the phase. |
-| `onViewChange` | component prop | Triggers opening/closing animations. |
+| `onViewChange` | component prop | Triggers opening/closing animations, and records whether the chat is open. |
 | `showFrame` / `aiEnabled` / `cornerAll` | `ChatShell` props | Configure the loading-state shell. |
 
 </details>
@@ -272,7 +271,7 @@ Replace the built-in prompt line with input components from `@carbon/ai-chat-com
 | `messaging.customSendMessage` | Config | Runs the local mock transport. |
 | `layout.showFrame` / `openChatByDefault` | Config | Opens the chat without its floating frame. |
 
-The input components handle text editing and keyboard behavior. The host owns labels, send handling, errors, limits, busy state, and uploads. This text-only example does not add uploads. Host uploads do not use the built-in queue or its public in-flight flag.
+The input components handle text editing and keyboard behavior. The host owns labels, send handling, errors, limits, busy state, and uploads. This text-only example does not add uploads. A host prompt line can attach files with `instance.messaging.addFile` and `removeFile`. These use the chat's own upload steps, so `pendingUploads` and `hasInFlightUploads` track the files, and sends are refused while one uploads.
 
 Public state does not expose all built-in lockouts or a stop-streaming control. This example blocks sends during a human-agent session; it does not add service-desk routing. Send `fail` to try an error, then edit your draft and retry.
 

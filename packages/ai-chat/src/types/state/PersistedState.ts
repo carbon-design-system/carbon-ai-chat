@@ -13,20 +13,14 @@ import { HomeScreenState } from '../config/HomeScreenConfig';
 import { PersistedHumanAgentState } from './PersistedHumanAgentState';
 
 /**
- * Items stored in sessionStorage.
+ * The session state the chat keeps. A host saves it through {@link PublicConfig.persistedState} to keep it
+ * across a reload.
  *
  * @category Instance
  */
 interface PersistedState {
   /**
-   * Indicates if this state was loaded from browser session storage or if was created as part of a new session.
-   */
-  wasLoadedFromBrowser: boolean;
-
-  /**
-   * The version of the Carbon AI Chat that this data is persisted for. If there are any breaking changes to the
-   * application state and a user reloads and gets a new version of the widget, bad things might happen so we'll
-   * just invalidate the persisted storage if we ever attempt to load an old version on Carbon AI Chat startup.
+   * The release of `@carbon/ai-chat` running this chat, without a prerelease suffix.
    */
   version: string;
 
@@ -40,17 +34,23 @@ interface PersistedState {
    * {@link ChatInstance.updateAssistantUnreadIndicatorVisibility} and will display an empty circle on
    * the launcher. This setting is overridden if there are any unread human agent messages in which case a circle
    * with a number is displayed.
+   *
+   * @deprecated Removed in 2.0.0, with the built-in launcher.
    */
   showUnreadIndicator: boolean;
 
   /**
    * Indicates if the launcher should be in the expanded state. A restored session always starts with this false.
+   *
+   * @deprecated Removed in 2.0.0, with the built-in launcher.
    */
   launcherIsExpanded: boolean;
 
   /**
    * Determines if the launcher should start a timer to show its expanded state. A restored session always starts with
    * this false.
+   *
+   * @deprecated Removed in 2.0.0, with the built-in launcher.
    */
   launcherShouldStartCallToActionCounterIfEnabled: boolean;
 
