@@ -16,18 +16,51 @@ import {
   CustomPanelOpenOptions,
   PanelType,
 } from '../../types/instance/apiTypes';
+
 import { BusEventType } from '../../types/events/eventBusTypes';
-import actions from '../store/actions';
-import { DEFAULT_CUSTOM_PANEL_CONFIG_OPTIONS } from '../store/reducerUtils';
-import { ServiceManager } from './ServiceManager';
+
+import { ServiceManager } from '../../sdk/services/ServiceManager';
+
 import {
   captureMessageEvent,
   eventLocalItems,
-} from '../utils/messageEventOwnership';
-import { deepFreeze } from '../utils/lang/objectUtils';
-import { consoleError } from '../utils/miscUtils';
+  watchPayloadEdits,
+} from '../../sdk/utils/messageEventOwnership';
+
+import { deepFreezeCopy } from '../../sdk/utils/lang/objectUtils';
+import { consoleError } from '../../sdk/utils/miscUtils';
+
 import { Message } from '../../types/messaging/Messages';
+
 import { LocalMessageItem } from '../../types/messaging/LocalMessageItem';
+
+import { DEFAULT_CUSTOM_PANEL_CONFIG_OPTIONS, viewActions } from '../state';
+
+import { chatStore } from './attachChatView';
+
+/**
+ * The preview card each chat is about to open its workspace from, until that open takes it.
+ * Keyed by the chat's store, which every holder of the chat's service manager shares.
+ */
+const cardSources = new WeakMap<
+  object,
+  { messageID: string; localItemID: string }
+>();
+
+/**
+ * Names the preview card that the next workspace open comes from. The card calls this just
+ * before it opens the workspace, so only that open, and none from code, carries its IDs.
+ */
+function setWorkspaceCardSource(
+  serviceManager: ServiceManager,
+  fullMessage: Message,
+  localMessageItem: LocalMessageItem
+) {
+  cardSources.set(serviceManager.store, {
+    messageID: fullMessage.id,
+    localItemID: localMessageItem.ui_state.id,
+  });
+}
 
 /**
  * Closes the open workspace so another can open. A close handler that throws is logged, and the workspace closes
@@ -44,7 +77,9 @@ async function closeWorkspaceForNext(
       'A workspace close handler failed while another workspace was opening. The open workspace closes anyway.',
       error
     );
-    serviceManager.store.dispatch(actions.setWorkspaceCustomPanelOpen(false));
+    serviceManager.store.dispatch(
+      viewActions.setWorkspaceCustomPanelOpen(false)
+    );
   }
 }
 
@@ -65,11 +100,43 @@ function createCustomPanelInstance(
     localItem: LocalMessageItem;
     working: { message: Message; localItems: Record<string, LocalMessageItem> };
   };
+  // The IDs of the card that opened the workspace, until it closes or the conversation restarts.
+  let workspaceSource: {
+    messageID: string;
+    itemID?: string;
+    restartCount: number;
+  };
+
+  /** Takes the card that named itself for this open, if any, with its public item ID. */
+  function takeCardSource() {
+    const card = cardSources.get(serviceManager.store);
+    cardSources.delete(serviceManager.store);
+    if (!card) {
+      return undefined;
+    }
+    const itemID = serviceManager.publicStateService.messageItemIDOf(
+      card.localItemID
+    );
+    return {
+      messageID: card.messageID,
+      ...(itemID && { itemID }),
+      restartCount: serviceManager.restartCount,
+    };
+  }
+
+  /** The workspace's card IDs for an event, unless a restart has removed that card. */
+  function sourceIDs() {
+    if (workspaceSource?.restartCount !== serviceManager.restartCount) {
+      return undefined;
+    }
+    const { messageID, itemID } = workspaceSource;
+    return itemID ? { messageID, itemID } : { messageID };
+  }
 
   function captureWorkspaceEvent() {
-    const { store } = serviceManager;
+    const store = chatStore(serviceManager);
     const { workspaceID, localMessageItem, fullMessage, additionalData } =
-      store.getState().workspacePanelState;
+      store.getState().view.workspacePanelState;
     if (!workspaceValues || workspaceValues.stored !== additionalData) {
       workspaceValues = {
         stored: additionalData,
@@ -86,11 +153,15 @@ function createCustomPanelInstance(
         message: fullMessage,
         localItems: { [localMessageItem.ui_state.id]: localMessageItem },
       });
+      // Values the stored message still shares with the host's object stay unfrozen.
       if (Object.isFrozen(fullMessage)) {
-        deepFreeze(working.message);
+        deepFreezeCopy(working.message, fullMessage);
       }
       if (Object.isFrozen(localMessageItem.item)) {
-        deepFreeze(working.localItems[localMessageItem.ui_state.id].item);
+        deepFreezeCopy(
+          working.localItems[localMessageItem.ui_state.id].item,
+          localMessageItem.item
+        );
       }
       workspaceMessages = {
         message: fullMessage,
@@ -106,6 +177,7 @@ function createCustomPanelInstance(
         workspaceMessages?.working.localItems[localMessageItem.ui_state.id]
           ?.item,
       fullMessage: fullMessage && workspaceMessages?.working.message,
+      ...sourceIDs(),
     };
   }
 
@@ -117,8 +189,9 @@ function createCustomPanelInstance(
       | BusEventType.WORKSPACE_CLOSE,
     data: ReturnType<typeof captureWorkspaceEvent>
   ) {
-    const { store, restartCount } = serviceManager;
-    const before = store.getState().workspacePanelState;
+    const store = chatStore(serviceManager);
+    const { restartCount } = serviceManager;
+    const before = store.getState().view.workspacePanelState;
     const working = data.additionalData;
     const messages = workspaceMessages;
     let messageEvent: ReturnType<typeof captureMessageEvent>;
@@ -156,13 +229,15 @@ function createCustomPanelInstance(
     const ownsData =
       workspaceValues?.working === working &&
       workspaceValues?.stored === before.additionalData;
+    const checkEdits = watchPayloadEdits(serviceManager, type, data);
     try {
       await serviceManager.eventBus.fire(
         { type, data },
         serviceManager.instance
       );
     } finally {
-      let current = store.getState().workspacePanelState;
+      checkEdits();
+      let current = store.getState().view.workspacePanelState;
       if (
         messageEvent &&
         store.getState().allMessagesByID[messages.message.id] ===
@@ -191,7 +266,7 @@ function createCustomPanelInstance(
           messages.localItem = committedLocalItem;
         }
       }
-      current = store.getState().workspacePanelState;
+      current = store.getState().view.workspacePanelState;
       if (
         ownsData &&
         restartCount === serviceManager.restartCount &&
@@ -205,7 +280,7 @@ function createCustomPanelInstance(
             (current.fullMessage !== messages.message ||
               current.localMessageItem !== messages.localItem)))
       ) {
-        const action = actions.setWorkspacePanelData({
+        const action = viewActions.setWorkspacePanelData({
           workspaceID: current.workspaceID,
           localMessageItem:
             current.localMessageItem && messages === workspaceMessages
@@ -225,43 +300,51 @@ function createCustomPanelInstance(
 
   const panelActions = {
     [PanelType.WORKSPACE]: {
-      setConfig: actions.setWorkspaceCustomPanelConfigOptions,
-      setOpen: actions.setWorkspaceCustomPanelOpen,
+      setConfig: viewActions.setWorkspaceCustomPanelConfigOptions,
+      setOpen: viewActions.setWorkspaceCustomPanelOpen,
     },
     [PanelType.DEFAULT]: {
-      setConfig: actions.setCustomPanelConfigOptions,
-      setOpen: actions.setCustomPanelOpen,
+      setConfig: viewActions.setCustomPanelConfigOptions,
+      setOpen: viewActions.setCustomPanelOpen,
     },
     [PanelType.HISTORY]: {
-      setConfig: actions.setCustomPanelConfigOptions,
-      setOpen: actions.setHistoryPanelOpen,
+      setOpen: viewActions.setHistoryPanelOpen,
     },
   } as const;
 
-  const { setConfig, setOpen } =
+  const { setOpen } =
     panelActions[panelType] ?? panelActions[PanelType.DEFAULT];
+  // The history panel's `open` returns before it would set options.
+  const { setConfig } =
+    panelType === PanelType.WORKSPACE
+      ? panelActions[PanelType.WORKSPACE]
+      : panelActions[PanelType.DEFAULT];
 
   const customPanelInstance: CustomPanelInstance = {
     async open(
       options?: CustomPanelOpenOptions | WorkspaceCustomPanelConfigOptions
     ) {
-      const resolvedOptions = (options ??
-        defaultPanelOptions) as CustomPanelConfigOptions;
-      const { store } = serviceManager;
-
-      // The history panel only draws with history on, so opening it otherwise would report a panel nobody sees.
-      if (
-        panelType === PanelType.HISTORY &&
-        !store.getState().config.public.history?.isOn
-      ) {
+      // The history panel has no options to show, so it ignores them. It only draws with history on, so opening it
+      // otherwise would report a panel nobody sees.
+      if (panelType === PanelType.HISTORY) {
+        const historyStore = chatStore(serviceManager);
+        if (historyStore.getState().config.public.history?.isOn) {
+          historyStore.dispatch(viewActions.setHistoryPanelOpen(true));
+        }
         return;
       }
+
+      const resolvedOptions = (options ??
+        defaultPanelOptions) as CustomPanelConfigOptions;
+      const store = chatStore(serviceManager);
+      const source =
+        panelType === PanelType.WORKSPACE ? takeCardSource() : undefined;
 
       // Finish closing the open workspace first: its close resets the workspace state, which would otherwise wipe
       // the ID and data stored below.
       if (
         panelType === PanelType.WORKSPACE &&
-        store.getState().workspacePanelState.isOpen
+        store.getState().view.workspacePanelState.isOpen
       ) {
         await closeWorkspaceForNext(customPanelInstance.close, serviceManager);
       }
@@ -270,7 +353,7 @@ function createCustomPanelInstance(
       if (panelType === PanelType.WORKSPACE && options) {
         const workspaceOptions = options as WorkspaceCustomPanelConfigOptions;
         if (workspaceOptions.workspaceId || workspaceOptions.additionalData) {
-          const action = actions.setWorkspacePanelData({
+          const action = viewActions.setWorkspacePanelData({
             workspaceID: workspaceOptions.workspaceId,
             additionalData: workspaceOptions.additionalData,
           });
@@ -284,6 +367,7 @@ function createCustomPanelInstance(
 
       // Fire pre-open event for workspace panel
       if (panelType === PanelType.WORKSPACE) {
+        workspaceSource = source;
         await fireWorkspaceEvent(
           BusEventType.WORKSPACE_PRE_OPEN,
           captureWorkspaceEvent()
@@ -311,7 +395,10 @@ function createCustomPanelInstance(
       }
       // Capture state before closing; only an open workspace fires close events.
       let workspaceEventData;
-      if (store.getState().workspacePanelState.isOpen) {
+      const closingSource = workspaceSource;
+      if (
+        chatStore(serviceManager).getState().view.workspacePanelState.isOpen
+      ) {
         workspaceEventData = captureWorkspaceEvent();
         await fireWorkspaceEvent(
           BusEventType.WORKSPACE_PRE_CLOSE,
@@ -320,6 +407,10 @@ function createCustomPanelInstance(
       }
 
       store.dispatch(setOpen(false));
+      // An open that started while this close waited has its own source.
+      if (workspaceSource === closingSource) {
+        workspaceSource = undefined;
+      }
 
       if (workspaceEventData) {
         await fireWorkspaceEvent(
@@ -340,5 +431,6 @@ function createCustomPanelInstance(
 export {
   closeWorkspaceForNext,
   createCustomPanelInstance,
-  CustomPanelInstance,
+  type CustomPanelInstance,
+  setWorkspaceCardSource,
 };
