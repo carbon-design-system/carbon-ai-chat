@@ -20,17 +20,14 @@ import { repeat } from 'lit/directives/repeat.js';
 
 import { AriaAnnouncerManager } from '../../globals/utils/aria-announcer-manager.js';
 import { prefix } from '../../globals/settings.js';
-import type {
-  FileUpload,
-  FileRemoveEventDetail,
-} from '../aichat-prompt-line/types.js';
+import type { FileRemoveEventDetail } from '../aichat-prompt-line/types.js';
+import type { PendingUpload } from './types.js';
 
 import styles from './aichat-file-uploads.scss?lit';
 
 /** Minimal per-file state captured between renders to diff status transitions. */
 interface UploadSnapshot {
-  status: FileUpload['status'];
-  isError: boolean;
+  status: PendingUpload['status'];
   errorMessage?: string;
 }
 
@@ -56,9 +53,12 @@ class FileUploadsElement extends LitElement {
     ${unsafeCSS(styles)}
   `;
 
-  /** Array of file uploads to display. */
+  /**
+   * The files to display. Takes `@carbon/ai-chat`'s `state.get().pendingUploads`
+   * as is.
+   */
   @property({ type: Array, attribute: false })
-  uploads: FileUpload[] = [];
+  uploads: readonly PendingUpload[] = [];
 
   /**
    * Returns the sorted order of uploads for display. When errors are present,
@@ -66,11 +66,11 @@ class FileUploadsElement extends LitElement {
    * uploads (alphabetical by name). When no errors are present, all uploads
    * are sorted alphabetically by name.
    */
-  private get _sortedUploads(): FileUpload[] {
-    const errored = this.uploads.filter((u) => u.isError);
-    const healthy = this.uploads.filter((u) => !u.isError);
+  private get _sortedUploads(): PendingUpload[] {
+    const errored = this.uploads.filter((u) => u.status === 'error');
+    const healthy = this.uploads.filter((u) => u.status !== 'error');
 
-    const byName = (a: FileUpload, b: FileUpload) =>
+    const byName = (a: PendingUpload, b: PendingUpload) =>
       (a.file?.name ?? '').localeCompare(b.file?.name ?? '', undefined, {
         sensitivity: 'base',
       });
@@ -186,7 +186,7 @@ class FileUploadsElement extends LitElement {
     // unseeded so the first diff still reports them: the element remounts when the
     // input is hidden and re-shown, and a blocking failure must not be swallowed.
     this._snapshots = this._snapshotOf(
-      this.uploads.filter((upload) => !upload.isError)
+      this.uploads.filter((upload) => upload.status !== 'error')
     );
   }
 
@@ -239,24 +239,21 @@ class FileUploadsElement extends LitElement {
     }
   }
 
-  private _snapshotOf(uploads: FileUpload[]): Map<string, UploadSnapshot> {
+  private _snapshotOf(
+    uploads: readonly PendingUpload[]
+  ): Map<string, UploadSnapshot> {
     return new Map(
       uploads.map((upload) => [
         upload.id,
-        {
-          status: upload.status,
-          isError: Boolean(upload.isError),
-          errorMessage: upload.errorMessage,
-        },
+        { status: upload.status, errorMessage: upload.errorMessage },
       ])
     );
   }
 
   /**
    * Announce per-file status transitions by diffing the current uploads against
-   * the previous frame. The input list never carries a positive "complete"
-   * status (a finished assistant upload settles back to "edit"), so success is
-   * inferred from the `uploading → not-uploading` transition. Removals are
+   * the previous frame. Success is the `uploading → complete` transition; a file
+   * that arrives already complete was only added. Removals are
    * announced from {@link _handleFileRemove} instead — diffing would also fire
    * when uploads clear on send.
    *
@@ -279,7 +276,7 @@ class FileUploadsElement extends LitElement {
 
     for (const upload of this.uploads) {
       const before = previous.get(upload.id);
-      const isError = Boolean(upload.isError);
+      const isError = upload.status === 'error';
 
       if (!before) {
         // New item this frame.
@@ -290,29 +287,26 @@ class FileUploadsElement extends LitElement {
         }
       } else if (
         before.status === 'uploading' &&
-        upload.status !== 'uploading' &&
-        !isError
+        upload.status === 'complete'
       ) {
         this._announcer.announce(this.uploadSuccessLabel);
       } else if (
         before.status !== 'uploading' &&
         upload.status === 'uploading'
       ) {
-        // A staged file that begins uploading. Files staged in the input area
-        // start in the "edit" state and flip to "uploading" once their upload
-        // begins, so this transition fires for staged-then-uploaded files (the
-        // "added" announcement already fired when they were staged).
+        // A staged file that begins uploading. The "added" announcement already
+        // fired when it was staged.
         uploadingCount += 1;
       }
     }
 
     // Keyed by id as well as reason so a failure with no reason still announces.
-    const failed = this.uploads.filter((upload) => upload.isError);
+    const failed = this.uploads.filter((upload) => upload.status === 'error');
     const signature = failed
       .map((upload) => `${upload.id}:${upload.errorMessage ?? ''}`)
       .join('\n');
     const previousSignature = [...previous.entries()]
-      .filter(([, snapshot]) => snapshot.isError)
+      .filter(([, snapshot]) => snapshot.status === 'error')
       .map(([id, snapshot]) => `${id}:${snapshot.errorMessage ?? ''}`)
       .join('\n');
 
@@ -380,7 +374,7 @@ class FileUploadsElement extends LitElement {
                         })}"
                         uploading-file-label="${this.uploadingFileLabel}"
                         error-description="${
-                          upload.isError
+                          upload.status === 'error'
                             ? this.getFileUploadFailureText({
                                 messages: upload.errorMessage
                                   ? [upload.errorMessage]

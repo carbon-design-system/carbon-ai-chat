@@ -179,6 +179,8 @@ items: (query) => {
 
 ### Using with file uploads
 
+Each upload has an `id`, a `file`, a `status` of `'uploading'`, `'complete'`, or `'error'`, and an optional `errorMessage`. With `@carbon/ai-chat`, pass the chat's `state.get().pendingUploads` as is. This example stages files with no upload step, so they start `'complete'`.
+
 ```jsx
 import { useState, useCallback, useRef } from 'react';
 import {
@@ -187,7 +189,6 @@ import {
   InputSendControl,
   FileUploads,
 } from '@carbon/ai-chat-components/react';
-import { FileStatusValue } from '@carbon/ai-chat-components/es/components/prompt-line/index.js';
 
 function ChatInput() {
   const fileInputRef = useRef(null);
@@ -204,7 +205,7 @@ function ChatInput() {
     const newUploads = files.map((file) => ({
       id: `file-${Date.now()}-${Math.random().toString(36).slice(2)}`,
       file,
-      status: FileStatusValue.EDIT,
+      status: 'complete',
     }));
     setUploads((prev) => [...prev, ...newUploads]);
   }, []);
@@ -214,7 +215,7 @@ function ChatInput() {
   }, []);
 
   const hasValidInputOrUploads =
-    hasValidInput || uploads.some((u) => !u.isError);
+    hasValidInput || uploads.some((u) => u.status !== 'error');
 
   return (
     <PromptLineShell rounded expanded>

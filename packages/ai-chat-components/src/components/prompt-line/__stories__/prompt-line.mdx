@@ -145,6 +145,8 @@ items: (query) => {
 
 ### Using with file uploads
 
+Each upload has an `id`, a `file`, a `status` of `'uploading'`, `'complete'`, or `'error'`, and an optional `errorMessage`. With `@carbon/ai-chat`, pass the chat's `state.get().pendingUploads` as is. This example stages files with no upload step, so they start `'complete'`.
+
 ```html
 <cds-aichat-prompt-line-shell rounded expanded>
   <cds-aichat-file-uploads slot="file-uploads"></cds-aichat-file-uploads>
@@ -163,8 +165,6 @@ items: (query) => {
 </cds-aichat-prompt-line-shell>
 
 <script>
-  import { FileStatusValue } from '@carbon/ai-chat-components/es/components/prompt-line/index.js';
-
   const fileInput = document.getElementById('file-input');
   const fileUploads = document.querySelector('cds-aichat-file-uploads');
   const promptLine = document.querySelector('cds-aichat-prompt-line');
@@ -182,7 +182,7 @@ items: (query) => {
     const newUploads = files.map((file) => ({
       id: `file-${Date.now()}-${Math.random().toString(36).slice(2)}`,
       file,
-      status: FileStatusValue.EDIT,
+      status: 'complete',
     }));
     uploads = [...uploads, ...newUploads];
     fileUploads.uploads = uploads;
@@ -202,7 +202,7 @@ items: (query) => {
 
   function updateSendControl() {
     sendControl.hasValidInput =
-      hasValidInput || uploads.some((u) => !u.isError);
+      hasValidInput || uploads.some((u) => u.status !== 'error');
   }
 
   sendControl.addEventListener('cds-aichat-input-send', () => {

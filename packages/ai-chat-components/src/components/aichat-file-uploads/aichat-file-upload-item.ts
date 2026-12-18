@@ -32,11 +32,8 @@ import PlayFilledAlt16 from '@carbon/icons/es/play--filled--alt/16.js';
 import ErrorFilled16 from '@carbon/icons/es/error--filled/16.js';
 import { pickFileTypeIcon } from './file-type-icon.js';
 
-import type {
-  FileUpload,
-  FileRemoveEventDetail,
-} from '../aichat-prompt-line/types.js';
-import type { FileAttachment } from './types.js';
+import type { FileRemoveEventDetail } from '../aichat-prompt-line/types.js';
+import type { FileAttachment, PendingUpload } from './types.js';
 
 import styles from './aichat-file-upload-item.scss?lit';
 
@@ -94,12 +91,12 @@ class FileUploadItemElement extends LitElement {
   `;
 
   /**
-   * The file to render. A {@link FileUpload} when the live `File` is to hand, as in
+   * The file to render. A {@link PendingUpload} when the live `File` is to hand, as in
    * the input area; a {@link FileAttachment} when only metadata survives, as on a
    * message restored from conversation history.
    */
   @property({ type: Object, attribute: false })
-  upload: FileUpload | FileAttachment | null = null;
+  upload: PendingUpload | FileAttachment | null = null;
 
   /**
    * Renders the chip without status or a remove button, for a file on a message
@@ -162,8 +159,8 @@ class FileUploadItemElement extends LitElement {
 
     const attachment = value as FileAttachment;
     const file =
-      (value as FileUpload).file instanceof File
-        ? (value as FileUpload).file
+      (value as PendingUpload).file instanceof File
+        ? (value as PendingUpload).file
         : undefined;
 
     if (file) {
@@ -186,8 +183,10 @@ class FileUploadItemElement extends LitElement {
    * `status`, which only an upload has — an attachment may carry a `File` too, so
    * the `File` no longer tells the two apart.
    */
-  private _isUpload(value: FileUpload | FileAttachment): value is FileUpload {
-    return typeof (value as FileUpload).status === 'string';
+  private _isUpload(
+    value: PendingUpload | FileAttachment
+  ): value is PendingUpload {
+    return typeof (value as PendingUpload).status === 'string';
   }
 
   /** Upload status, which only a staged file has. */
@@ -201,7 +200,7 @@ class FileUploadItemElement extends LitElement {
       return { isError: false, message: '' };
     }
     return {
-      isError: Boolean(this.upload.isError),
+      isError: this.upload.status === 'error',
       message: this.upload.errorMessage || '',
     };
   }
@@ -600,12 +599,13 @@ class FileUploadItemElement extends LitElement {
       return nothing;
     }
 
-    // An empty state falls through Carbon's status switch, rendering no
-    // affordance. `_syncInjectedStyles` collapses the container it still reserves.
-    // An uploading file keeps its remove button, so the user can stop the upload;
-    // `_syncUploadingIndicator` adds the spinner.
-    const status = this.readOnly ? '' : this._uploadStatus;
-    const state = status === 'uploading' ? 'edit' : status;
+    // Every staged file renders Carbon's editing state, so each keeps its remove
+    // button: an uploading file so the user can stop the upload (with the spinner
+    // `_syncUploadingIndicator` adds), a failed one so the user can clear it. A
+    // read-only chip passes an empty state, which falls through Carbon's status
+    // switch and renders no affordance; `_syncInjectedStyles` collapses the
+    // container it still reserves.
+    const state = this.readOnly || !this._uploadStatus ? '' : 'edit';
     const error = this._uploadError;
 
     return html`

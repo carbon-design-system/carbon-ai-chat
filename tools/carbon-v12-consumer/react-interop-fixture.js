@@ -13,7 +13,6 @@ import Markdown from '@carbon/ai-chat-components/es/react/markdown.js';
 import FileUploads from '@carbon/ai-chat-components/es/react/file-uploads.js';
 import PromptLine from '@carbon/ai-chat-components/es/react/prompt-line.js';
 import ConversationalSearch from '@carbon/ai-chat-components/es/react/conversational-search-shell.js';
-import { FileStatusValue } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/index.js';
 
 class BrowserInteropElement extends LitElement {
   static properties = {
@@ -349,14 +348,14 @@ async function probeFileUploads({ mount, host, unmount }) {
     {
       id: 'first',
       file: new File(['one'], 'first.txt'),
-      status: FileStatusValue.EDIT,
+      status: 'complete',
     },
   ];
   const secondUploads = [
     {
       id: 'second',
       file: new File(['two'], 'second.txt'),
-      status: FileStatusValue.EDIT,
+      status: 'complete',
     },
   ];
   const uploadRef = React.createRef();
