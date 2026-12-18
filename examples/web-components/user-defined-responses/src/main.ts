@@ -31,8 +31,8 @@ import {
   BusEventType,
   type BusEvent,
   type BusEventStateChange,
-  type ChatInstance,
-  type PublicConfig,
+  type ChatUIInstance,
+  type ChatUIConfig,
   type RenderUserDefinedState,
   type UserDefinedItem,
 } from '@carbon/ai-chat';
@@ -41,7 +41,7 @@ import { customElement, state } from 'lit/decorators.js';
 
 import { customSendMessage } from './customSendMessage';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   // Routes outgoing messages through the local mock instead of a real backend so the example runs offline.
   messaging: {
     customSendMessage,
@@ -80,7 +80,7 @@ export class Demo extends LitElement {
   // Each rendered user_defined element is kept alongside its source data so `updated()` can re-render its content imperatively when `activeResponseId` changes; the chat owns these nodes' lifetimes, not Lit.
   private _userDefinedElements = new Map<HTMLElement, TrackedElementData>();
 
-  onBeforeRender = (instance: ChatInstance) => {
+  onBeforeRender = (instance: ChatUIInstance) => {
     // Seed from the current state so the very first render reflects an already-active response when the chat reopens with history.
     const initialState = instance.getState();
     this.activeResponseId = initialState.activeResponseId ?? null;
@@ -125,7 +125,7 @@ export class Demo extends LitElement {
 
   renderUserDefinedCallback = (
     state: RenderUserDefinedState,
-    _instance: ChatInstance
+    _instance: ChatUIInstance
   ): HTMLElement | null => {
     const messageItem = state.messageItem as UserDefinedItem | undefined;
 

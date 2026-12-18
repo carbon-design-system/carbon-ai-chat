@@ -31,15 +31,15 @@ import {
   ResponseUserProfile,
   ServiceDesk,
   ServiceDeskCallback,
-  ServiceDeskFactoryParameters,
-  ChatInstance,
+  ServiceDeskFactoryOptions,
+  ChatUIInstance,
   MessageResponse,
   StartChatOptions,
   EndChatInfo,
   MessageRequest,
   AdditionalDataToAgent,
   FileUpload,
-  ErrorType,
+  ServiceDeskErrorType,
   AgentAvailability,
   MessageResponseTypes,
   VideoItem,
@@ -149,7 +149,7 @@ enum ConnectInfoType {
   MESSAGE = 4,
 
   /**
-   * Starting a chat will result in a connecting error {@link ErrorType.CONNECTING}.
+   * Starting a chat will result in a connecting error {@link ServiceDeskErrorType.CONNECTING}.
    */
   CONNECTING_ERROR = 5,
 
@@ -257,19 +257,19 @@ class MockServiceDesk implements ServiceDesk {
   /**
    * The original parameters passed to the constructor.
    */
-  factoryParameters: ServiceDeskFactoryParameters;
+  factoryParameters: ServiceDeskFactoryOptions;
 
   /**
    * The instance of the Carbon AI Chat.
    */
-  chatInstance: ChatInstance;
+  chatInstance: ChatUIInstance;
 
   /**
    * Optional user data passed when constructing the service desk.
    */
   userData?: UserData;
 
-  constructor(parameters: ServiceDeskFactoryParameters, userData?: UserData) {
+  constructor(parameters: ServiceDeskFactoryOptions, userData?: UserData) {
     // Debug wiring so the demo surfaces service desk creation in the console.
     console.log('Creating MockServiceDesk');
     this.preStartChatPayload = {
@@ -577,7 +577,7 @@ function START_CHAT_CONNECT_ERROR(mockState: MockState): MockStep[] {
       callback: (instance: MockServiceDesk) => {
         mockState.currentAgent = MOCK_AGENT_PROFILE_SHEPARD;
         instance.callback.setErrorStatus({
-          type: ErrorType.CONNECTING,
+          type: ServiceDeskErrorType.CONNECTING,
           logInfo: 'Error!',
           messageToUser: 'All our agents are offline',
         });
@@ -727,7 +727,7 @@ function SERVER_CONNECTED(isConnected: boolean): MockStep[] {
       delay: 0,
       callback: (instance: MockServiceDesk) => {
         instance.callback.setErrorStatus({
-          type: ErrorType.DISCONNECTED,
+          type: ServiceDeskErrorType.DISCONNECTED,
           isDisconnected: !isConnected,
         });
       },

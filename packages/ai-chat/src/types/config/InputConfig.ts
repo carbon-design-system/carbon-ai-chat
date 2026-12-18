@@ -113,14 +113,14 @@ export interface InputConfig {
    * Controls whether the main input surface is visible when the chat loads.
    * Defaults to true. Also controls a custom prompt line in assistant and human-agent
    * views. An override stored for the active input takes precedence. The deprecated
-   * {@link ChatInstance.updateInputFieldVisibility} method overrides the assistant input.
+   * {@link ChatUIInstance.updateInputFieldVisibility} method overrides the assistant input.
    * Hiding the custom prompt line preserves its content.
    */
   isVisible?: boolean;
 
   /**
    * If true, the main input surface starts in a disabled (read-only) state.
-   * Equivalent to {@link PublicConfig.isReadonly}, but scoped just to the assistant input.
+   * Equivalent to {@link ChatUIConfig.isReadonly}, but scoped just to the assistant input.
    */
   isDisabled?: boolean;
 
@@ -129,7 +129,7 @@ export interface InputConfig {
    * gated. Orthogonal to {@link InputConfig.isDisabled}: the editor stays
    * editable, only the send path is suppressed.
    *
-   * Programmatic `instance.send(...)` is NOT gated by this flag.
+   * Programmatic `instance.messaging.send(...)` is NOT gated by this flag.
    */
   isSendDisabled?: boolean;
 
@@ -141,7 +141,7 @@ export interface InputConfig {
    * a page reload. Defaults to false.
    *
    * This flag only adds a reason to show the button. The chat still shows it
-   * on its own for {@link PublicConfigMessaging.showStopButtonImmediately} or
+   * on its own for {@link ChatUIMessagingConfig.showStopButtonImmediately} or
    * a cancellable stream, so `false` does not hide it. Restarting or clearing
    * the conversation does not change the flag; set it back to false when your
    * work ends.

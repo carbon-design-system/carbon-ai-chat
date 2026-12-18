@@ -19,7 +19,7 @@ Embeds `ChatContainer` inside a Next.js 16 App Router page, loading the chat as 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
 | `ChatContainer` | `@carbon/ai-chat` component | Mounts the chat UI. |
-| `PublicConfig` | `@carbon/ai-chat` type | Shape of the config. |
+| `ChatUIConfig` | `@carbon/ai-chat` type | Shape of the config. |
 | `customSendMessage` | `messaging` prop | Minimal mock backend. |
 | `next/dynamic` | `next` | Client-only import of the chat module. |
 

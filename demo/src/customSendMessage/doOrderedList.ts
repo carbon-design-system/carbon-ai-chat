@@ -7,13 +7,13 @@
  *  @license
  */
 
-import { ChatInstance, MessageRequest } from '@carbon/ai-chat';
+import { ChatUIInstance, MessageRequest } from '@carbon/ai-chat';
 
 import { ORDERED_LIST } from './constants';
 import { doText } from './doText';
 
 function doOrderedList(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   requestID?: MessageRequest['id']
 ) {
   return doText(

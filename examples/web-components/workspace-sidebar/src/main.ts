@@ -42,8 +42,8 @@ import {
   type BusEventWorkspaceClose,
   type BusEventWorkspaceOpen,
   type BusEventWorkspacePreOpen,
-  type ChatInstance,
-  type PublicConfig,
+  type ChatUIInstance,
+  type ChatUIConfig,
   type RenderUserDefinedState,
   type UserDefinedItem,
 } from '@carbon/ai-chat';
@@ -63,7 +63,7 @@ import './styles.css';
 const sleep = (milliseconds: number) =>
   new Promise((resolve) => setTimeout(resolve, milliseconds));
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     // Wire the local mock backend instead of a real assistant so the example runs offline.
     customSendMessage,
@@ -85,7 +85,7 @@ export class Demo extends LitElement {
   }
 
   @state()
-  accessor instance!: ChatInstance;
+  accessor instance!: ChatUIInstance;
 
   @state()
   accessor activeResponseId: string | null = null;
@@ -115,7 +115,7 @@ export class Demo extends LitElement {
   @state()
   accessor clickInProgress: boolean = false;
 
-  onBeforeRender = (instance: ChatInstance) => {
+  onBeforeRender = (instance: ChatUIInstance) => {
     // Cache the ChatInstance so toolbar and card actions can reach customPanels and changeView later.
     this.instance = instance;
     const initialState = instance.getState();
@@ -256,8 +256,8 @@ export class Demo extends LitElement {
       // Debug log so the toggle source-of-truth is visible during integration.
       console.log({ viewState: state.viewState });
       if (state.viewState.mainWindow) {
-        // Currently open, so closing the chat is the inverse action; LAUNCHER hides the mainWindow.
-        await this.instance.changeView(ViewType.LAUNCHER);
+        // Currently open, so closing the chat is the inverse action; { mainWindow: false } hides the mainWindow.
+        await this.instance.changeView({ mainWindow: false });
       } else {
         // Currently closed, so re-open by switching to the MAIN_WINDOW view.
         await this.instance.changeView(ViewType.MAIN_WINDOW);
