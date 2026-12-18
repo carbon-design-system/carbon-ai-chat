@@ -24,7 +24,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   CustomSendMessageOptions,
   MessageRequest,
   MessageResponseTypes,
@@ -102,7 +102,7 @@ print(generate_lorem_ipsum(2))  # Generates 2 paragraphs of Lorem Ipsum text
 const WORD_DELAY = 40;
 
 async function doFakeTextStreaming(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   signal?: AbortSignal
 ) {
   const responseID = uuid();
@@ -219,7 +219,7 @@ async function doFakeTextStreaming(
 async function customSendMessage(
   request: MessageRequest,
   requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   // An empty input is the chat's synthetic "session start" message; respond with a welcome describing the demo's supported commands.
   if (request.input.text === '') {
@@ -249,7 +249,7 @@ async function customSendMessage(
         break;
       case 'stream text':
         // Intentionally not awaited; the chat expects customSendMessage to return promptly while addMessageChunk drives the UI asynchronously.
-        doFakeTextStreaming(instance as ChatInstance, requestOptions.signal);
+        doFakeTextStreaming(instance as ChatUIInstance, requestOptions.signal);
         break;
       default:
         // Unknown commands fall back to the welcome blurb so the user always gets a discoverable response.

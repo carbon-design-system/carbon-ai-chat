@@ -12,7 +12,7 @@
  *
  * Demonstrates: rendering inside the `workspacePanelElement` WriteableElement
  * slot with an editable `CodeSnippet` filling the available height. Receives
- * `workspaceId` and `additionalData` props from the originating message and
+ * `workspaceID` and `additionalData` props from the originating message and
  * calls `instance.customPanels.getPanel(PanelType.WORKSPACE).close()` from
  * Close / Cancel actions to dismiss the panel.
  *
@@ -28,7 +28,7 @@
 
 import './WorkspaceWriteableElementExample.css';
 import React, { useState } from 'react';
-import { ChatInstance, PanelType } from '@carbon/ai-chat';
+import { ChatUIInstance, PanelType } from '@carbon/ai-chat';
 import WorkspaceShell, {
   WorkspaceShellHeader,
   WorkspaceShellBody,
@@ -39,8 +39,8 @@ import CodeSnippet from '@carbon/ai-chat-components/es/react/code-snippet.js';
 import Close16 from '@carbon/icons-react/es/Close.js';
 
 interface SqlEditorExampleProps {
-  instance?: ChatInstance;
-  workspaceId?: string;
+  instance?: ChatUIInstance;
+  workspaceID?: string;
   additionalData?: any;
 }
 
@@ -121,7 +121,7 @@ LIMIT 100;`;
 
 export function SqlEditorExample({
   instance,
-  workspaceId,
+  workspaceID,
   additionalData,
 }: SqlEditorExampleProps) {
   const [sqlContent, setSqlContent] = useState(SQL_CONTENT);
@@ -179,10 +179,10 @@ export function SqlEditorExample({
 
   React.useEffect(() => {
     console.log('SqlEditorExample rendered', {
-      workspaceId,
+      workspaceID,
       additionalData,
     });
-  }, [workspaceId, additionalData]);
+  }, [workspaceID, additionalData]);
 
   return (
     <WorkspaceShell>

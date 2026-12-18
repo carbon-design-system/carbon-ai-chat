@@ -22,7 +22,7 @@ Float-layout chat that exposes a custom history panel slot backed by `customLoad
 | `config.history.isOn` | property | Enables the built-in history panel. |
 | `messaging.customSendMessage` | property | Mock backend for outbound messages. |
 | `messaging.customLoadHistory` | property | Returns stored `HistoryItem[]` for a named conversation. |
-| `onBeforeRender` | property | Captures the `ChatInstance`. |
+| `onBeforeRender` | property | Captures the `ChatUIInstance`. |
 | `instance.messaging.clearConversation` | method | Resets the current conversation before inserting history. |
 | `instance.messaging.insertHistory` | method | Rehydrates the chat with loaded history. |
 | `historyPanelElement` | slot | Slot hosting the custom history panel. |

@@ -15,7 +15,7 @@
  * `user_defined_type === "outstanding_orders_card"`. The toolbar's Maximize
  * action invokes the host-supplied `onMaximize` callback, which the host
  * uses to call `instance.customPanels.getPanel(PanelType.WORKSPACE).open()`
- * with this card's `workspaceId` and `additionalData`.
+ * with this card's `workspaceID` and `additionalData`.
  *
  * APIs exercised:
  *   - `cds-aichat-card` / `cds-aichat-toolbar`
@@ -82,7 +82,7 @@ export class OutstandingOrdersCard extends LitElement {
   `;
 
   @property({ type: String })
-  accessor workspaceId = '';
+  accessor workspaceID = '';
 
   @property({ type: Object })
   accessor additionalData: any;
@@ -101,10 +101,10 @@ export class OutstandingOrdersCard extends LitElement {
   ];
 
   private handleMaximize() {
-    // Debug wiring so the workspaceId can be traced from the card click into panel.open().
+    // Debug wiring so the workspaceID can be traced from the card click into panel.open().
     console.log(
       'Maximize clicked, opening workspace with ID:',
-      this.workspaceId
+      this.workspaceID
     );
     // Delegate to the host's onMaximize so this card stays decoupled from the customPanels API.
     if (this.onMaximize) {

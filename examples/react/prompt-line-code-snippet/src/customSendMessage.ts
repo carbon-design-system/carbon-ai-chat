@@ -24,7 +24,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   CustomSendMessageOptions,
   MessageRequest,
   MessageResponseTypes,
@@ -39,7 +39,7 @@ Type \`\`\` in the input — the paragraph is swapped for an editable code-snipp
 async function customSendMessage(
   request: MessageRequest,
   _requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   const text = request.input.text?.trim();
 

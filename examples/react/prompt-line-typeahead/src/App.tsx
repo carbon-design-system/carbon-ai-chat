@@ -23,7 +23,7 @@
  * Start reading at: `App()` and the `useMemo`'d `config`.
  */
 
-import { ChatCustomElement, PublicConfig } from '@carbon/ai-chat';
+import { ChatCustomElement, ChatUIConfig } from '@carbon/ai-chat';
 import React, { useMemo } from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -32,7 +32,7 @@ import { CANNED_SUGGESTIONS } from './suggestions';
 import '@carbon/styles/css/styles.css';
 
 function App() {
-  const config: PublicConfig = useMemo(
+  const config: ChatUIConfig = useMemo(
     () => ({
       // route outbound turns through a local mock instead of a backend so the demo runs standalone.
       messaging: { customSendMessage },

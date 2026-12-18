@@ -26,7 +26,7 @@ import Maximize16 from '@carbon/icons-react/es/Maximize.js';
 import Close16 from '@carbon/icons-react/es/Close.js';
 
 import React, { useState } from 'react';
-import { ChatInstance, PanelType } from '@carbon/ai-chat';
+import { ChatUIInstance, PanelType } from '@carbon/ai-chat';
 import {
   AILabel,
   AILabelContent,
@@ -43,7 +43,7 @@ import '@carbon/ai-chat/css/chat-explainability-popover.css';
 
 interface WorkspaceExampleProps {
   location: string;
-  instance: ChatInstance;
+  instance: ChatUIInstance;
   parentStateText: string;
 }
 
@@ -52,7 +52,7 @@ function WorkspaceWriteableElementExample({
   instance,
   parentStateText,
 }: WorkspaceExampleProps) {
-  const workspaceId = instance?.getState()?.workspace?.workspaceID || 'unknown';
+  const workspaceID = instance?.getState()?.workspace?.workspaceID || 'unknown';
 
   const handleClose = () => {
     panel?.close();
@@ -169,7 +169,7 @@ function WorkspaceWriteableElementExample({
         hideCloseButton
       />
       <WorkspaceShellHeader
-        titleText={`Optimizing excess inventory plan (ID: ${workspaceId.substring(0, 8)}...)`}
+        titleText={`Optimizing excess inventory plan (ID: ${workspaceID.substring(0, 8)}...)`}
         subTitleText={`Created on: ${new Date().toLocaleDateString()}`}>
         <div slot="header-description">
           Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do

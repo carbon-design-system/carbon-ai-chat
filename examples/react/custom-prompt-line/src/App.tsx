@@ -16,8 +16,8 @@
 import {
   BusEventType,
   ChatCustomElement,
-  type ChatInstance,
-  type PublicConfig,
+  type ChatUIInstance,
+  type ChatUIConfig,
   WriteableElementName,
 } from '@carbon/ai-chat';
 import PromptLine from '@carbon/ai-chat-components/es/react/prompt-line.js';
@@ -34,13 +34,13 @@ import { customSendMessage } from './customSendMessage';
 import { isSendBlocked } from './isSendBlocked';
 import './composer.css';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: { customSendMessage },
   layout: { showFrame: false },
   openChatByDefault: true,
 };
 
-function Composer({ instance }: { instance: ChatInstance | null }) {
+function Composer({ instance }: { instance: ChatUIInstance | null }) {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [blocked, setBlocked] = useState(true);
@@ -77,7 +77,7 @@ function Composer({ instance }: { instance: ChatInstance | null }) {
     setBusy(true);
     setError('');
     try {
-      await instance.send({
+      await instance.messaging.send({
         input: {
           text,
           structured_data: { fields: [{ id: 'composer', value: 'custom' }] },
@@ -125,10 +125,10 @@ function Composer({ instance }: { instance: ChatInstance | null }) {
 }
 
 function App() {
-  const [instance, setInstance] = useState<ChatInstance | null>(null);
+  const [instance, setInstance] = useState<ChatUIInstance | null>(null);
   const [custom, setCustom] = useState(true);
   const onBeforeRender = useCallback(
-    (chat: ChatInstance) => setInstance(chat),
+    (chat: ChatUIInstance) => setInstance(chat),
     []
   );
   return (

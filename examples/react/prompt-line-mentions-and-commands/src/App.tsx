@@ -30,8 +30,8 @@
 
 import {
   ChatCustomElement,
-  ChatInstance,
-  PublicConfig,
+  ChatUIInstance,
+  ChatUIConfig,
   SuggestionItem,
 } from '@carbon/ai-chat';
 import React, { useCallback, useMemo, useRef } from 'react';
@@ -42,13 +42,13 @@ import { mentionItems, commandItems } from './suggestions';
 import '@carbon/styles/css/styles.css';
 
 function App() {
-  const instanceRef = useRef<ChatInstance | null>(null);
+  const instanceRef = useRef<ChatUIInstance | null>(null);
 
-  const onBeforeRender = useCallback((instance: ChatInstance) => {
+  const onBeforeRender = useCallback((instance: ChatUIInstance) => {
     instanceRef.current = instance;
   }, []);
 
-  const config: PublicConfig = useMemo(
+  const config: ChatUIConfig = useMemo(
     () => ({
       messaging: { customSendMessage },
       layout: {

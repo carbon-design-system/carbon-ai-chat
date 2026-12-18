@@ -10,7 +10,7 @@
 import {
   CornersType,
   MinimizeButtonIconType,
-  PublicConfig,
+  ChatUIConfig,
 } from '@carbon/ai-chat';
 
 import { customSendMessage } from '../customSendMessage/customSendMessage';
@@ -86,7 +86,7 @@ function getSettings() {
       : {};
   const pageTheme = urlParams.get('pageTheme') || 'cds--white';
 
-  let defaultConfig: PublicConfig = {
+  let defaultConfig: ChatUIConfig = {
     ...config,
     // The AI theme is off in the demo, even when a shared link turns it on.
     aiEnabled: false,

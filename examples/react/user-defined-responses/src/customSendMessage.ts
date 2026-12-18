@@ -24,7 +24,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   CustomSendMessageOptions,
   MessageRequest,
   MessageResponseTypes,
@@ -32,14 +32,14 @@ import {
 
 const WELCOME_TEXT = `Welcome to the user-defined responses example.
 
-Type \`user_defined\` to receive a custom response that is rendered by your own React component via the \`renderUserDefinedResponse\` prop. The example also tracks the most recent response via the \`activeResponseId\` state, demonstrated by the "Is this the most recent message?" line in the rendered card.
+Type \`user_defined\` to receive a custom response that is rendered by your own React component via the \`renderUserDefinedResponse\` prop. The example also tracks the most recent response via the \`activeResponseID\` state, demonstrated by the "Is this the most recent message?" line in the rendered card.
 `;
 
 // Replace with a real production implementation.
 async function customSendMessage(
   request: MessageRequest,
   _requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   // Empty input fires once on chat open as a hello-from-the-bot trigger.
   if (request.input.text === '') {
