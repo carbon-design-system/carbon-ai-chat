@@ -9,7 +9,7 @@
 
 import { useRef } from 'react';
 
-import { nextCounter } from '../utils/counter';
+import { nextCounter } from '../utils/counter.js';
 
 /**
  * A hook that returns a counter that increases by one for each component it is used in.

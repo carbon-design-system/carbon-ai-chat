@@ -8,18 +8,25 @@
  */
 
 import ArrowRight16 from '@carbon/icons/es/arrow--right/16.js';
-import { carbonIconToReact } from '../../../utils/carbonIcon';
-import React from 'react';
-import { useIntl } from '../../../hooks/useIntl';
-import { useSelector } from '../../../hooks/useSelector';
+import { carbonIconToReact } from '../../../utils/carbonIcon.js';
 
-import { useServiceManager } from '../../../hooks/useServiceManager';
-import actions from '../../../store/actions';
-import { AppState } from '../../../../types/state/AppState';
-import { getURLHostName } from '../../../utils/browserUtils';
-import VisuallyHidden from '../../../components/helpers/VisuallyHidden/VisuallyHidden';
-import { IFrameItem } from '../../../../types/messaging/Messages';
-import { Image } from '../image/Image';
+import React from 'react';
+import { useIntl } from '../../../hooks/useIntl.js';
+
+import { useSelector } from '../../../hooks/useSelector.js';
+
+import { useServiceManager } from '../../../hooks/useServiceManager.js';
+
+import { AppState } from '../../../../types/state/AppState.js';
+
+import { getURLHostName } from '../../../../sdk/utils/browserUtils.js';
+
+import VisuallyHidden from '../../../components/helpers/VisuallyHidden/VisuallyHidden.js';
+import { IFrameItem } from '../../../../types/messaging/Messages.js';
+
+import { Image } from '../image/Image.js';
+
+import { viewActions } from '../../../state/index.js';
 
 interface IFramePreviewCardComponentProps {
   /**
@@ -54,7 +61,7 @@ function IFramePreviewCardComponent({
     // If tanya has authored an iframe response type and has provided no page source, we don't want the preview card to
     // open the iframe panel.
     if (source) {
-      store.dispatch(actions.setIFrameContent(messageItem));
+      store.dispatch(viewActions.setIFrameContent(messageItem));
     }
   }
 
