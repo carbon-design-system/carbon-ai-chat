@@ -14,6 +14,7 @@ import AiLaunch24 from '@carbon/icons/es/ai-launch/24.js';
 import ChatLaunch24 from '@carbon/icons/es/chat--launch/24.js';
 import { prefix } from '../../globals/settings.js';
 import commonStyles from '../../globals/scss/common.scss?lit';
+import { stylesForHost } from '../../globals/utils/host-styles.js';
 import styles from './aichat-launcher.scss?lit';
 import {
   BUTTON_KIND,
@@ -32,7 +33,7 @@ class CDSAIChatLauncher extends LitElement {
     return `${prefix}-aichat-launcher`;
   }
 
-  static styles = [commonStyles, styles];
+  static styles = [commonStyles, stylesForHost(styles, this.is)];
 
   /**
    * Shows the unread indicator dot when `true` and `unreadMessageCount` is 0.
