@@ -275,30 +275,37 @@ describe('findBrokenLinks', () => {
 });
 
 describe('writeLlms', () => {
-  function run(parts: any[]) {
+  // A stand-in for the rendered project: `urls` is the router, `paths` maps a
+  // document to its source file, and `extra` documents only show up through
+  // getReflectionsByKind, as ones attached to declarations do.
+  function write(o: any) {
     const out = mkdtempSync(join(tmpdir(), 'llms-'));
-    const doc: any = { name: 'Guide', content: parts, children: [] };
+    const urls = new Map<any, string>(o.urls);
+    const paths = new Map<any, string>(o.paths ?? []);
     const project: any = {
       kind: 0x1,
-      children: [],
-      documents: [doc],
+      children: o.children ?? [],
+      documents: o.documents,
       files: {
-        resolve: () => 'media-file',
+        resolve: o.resolve ?? (() => 'media-file'),
         getName: () => 'missing.png',
-        getReflectionPath: (): string | undefined => undefined,
+        getReflectionPath: (doc: any) => paths.get(doc),
       },
-      getReflectionsByKind: () => [doc],
+      getReflectionsByKind: () => [...o.documents, ...(o.extra ?? [])],
     };
     const errors: string[] = [];
     const app: any = {
       renderer: {
         router: {
-          hasUrl: (r: any) => r === doc,
-          getFullUrl: () => 'documents/Guide.html',
+          hasUrl: (r: any) => urls.has(r),
+          getFullUrl: (r: any) => urls.get(r),
           getAnchor: (): string | undefined => undefined,
         },
       },
-      options: { getValue: (): string[] => [] },
+      options: {
+        getValue: (name: string): string[] =>
+          name === 'projectDocuments' ? (o.order ?? []) : [],
+      },
       logger: {
         error: (m: string) => errors.push(m),
         info: () => {},
@@ -306,13 +313,33 @@ describe('writeLlms', () => {
       },
     };
     writeLlms(app, { project, outputDirectory: out } as any, '1.0.0');
-    const written = readFileSync(join(out, 'documents/Guide.html.md'), 'utf8');
+    const files: Record<string, string> = {};
+    for (const path of o.read) {
+      files[path] = readFileSync(join(out, path), 'utf8');
+    }
     rmSync(out, { recursive: true, force: true });
-    return { errors, written };
+    return { errors, files };
+  }
+
+  const doc = (name: string, content: any[] = []): any => ({
+    id: name.length,
+    name,
+    content,
+    children: [],
+  });
+
+  function runGuide(parts: any[]) {
+    const guide = doc('Guide', parts);
+    const { errors, files } = write({
+      documents: [guide],
+      urls: [[guide, 'documents/Guide.html']],
+      read: ['documents/Guide.html.md'],
+    });
+    return { errors, written: files['documents/Guide.html.md'] };
   }
 
   it('writes the guide copy and logs an error for a link that resolves to nothing', () => {
-    const { errors, written } = run([
+    const { errors, written } = runGuide([
       text('![chart]('),
       { kind: 'relative-link', text: './chart.png', target: 1 },
       text(')'),
@@ -324,6 +351,109 @@ describe('writeLlms', () => {
   });
 
   it('logs nothing when every link resolves', () => {
-    expect(run([text('Plain text.')]).errors).toEqual([]);
+    expect(runGuide([text('Plain text.')]).errors).toEqual([]);
+  });
+
+  describe('with guides and API pages', () => {
+    const other = doc('Other');
+    const member: any = { id: 90, name: 'size', kind: 0x400, flags: {} };
+    const owner: any = {
+      id: 91,
+      name: 'Widget',
+      kind: 0x100,
+      flags: {},
+      children: [member],
+      isReference: () => false,
+      isDeprecated: () => false,
+    };
+    member.parent = owner;
+    const module: any = {
+      kind: 0x2,
+      name: 'Type reference',
+      children: [owner],
+    };
+    owner.parent = module;
+    const first = doc('First', [
+      link('size'),
+      text(' '),
+      { kind: 'inline-tag', tag: '@link', text: 'here', target: '#' },
+      text(' '),
+      {
+        kind: 'relative-link',
+        text: './Other.md',
+        target: 7,
+        targetAnchor: 'x',
+      },
+      text(' '),
+      { kind: 'inline-tag', tag: '@linkcode', text: 'Widget', target: owner },
+    ]);
+    first.content[0].target = member;
+    const second = doc('Second');
+    const attached = doc('Attached');
+    const { errors, files } = write({
+      // Reverse of projectDocuments order, as the alphabetical sort leaves it.
+      documents: [second, first, other],
+      extra: [attached],
+      children: [module],
+      order: ['/docs/First.md', '/docs/Second.md'],
+      paths: [
+        [first, '/docs/First.md'],
+        [second, '/docs/Second.md'],
+      ],
+      urls: [
+        [first, 'documents/First.html'],
+        [second, 'documents/Second.html'],
+        [other, 'documents/Other.html'],
+        [attached, 'documents/Attached.html'],
+        [owner, 'interfaces/Type_reference.Widget.html'],
+      ],
+      resolve: () => other,
+      read: [
+        'llms.txt',
+        'documents/First.html.md',
+        'documents/Attached.html.md',
+      ],
+    });
+    const page = files['documents/First.html.md'];
+
+    it('lists guides in projectDocuments order, unlisted ones after', () => {
+      expect(files['llms.txt']).toContain(
+        [
+          '- [First](documents/First.html.md)',
+          '- [Second](documents/Second.html.md)',
+          '- [Other](documents/Other.html.md)',
+          '- [Attached](documents/Attached.html.md)',
+        ].join('\n')
+      );
+    });
+
+    it('writes and lists documents found only through getReflectionsByKind', () => {
+      expect(files['documents/Attached.html.md']).toMatch(/^# Attached\n/);
+    });
+
+    it('links a member without its own page to its owner page', () => {
+      expect(page).toContain(
+        '[size](../interfaces/Type_reference.Widget.html.md)'
+      );
+    });
+
+    it("renders a '#' link target as plain text", () => {
+      expect(page).toContain(' here ');
+      expect(page).not.toContain('](#)');
+    });
+
+    it('keeps the anchor of a relative link that resolves to a reflection', () => {
+      expect(page).toContain(' ./Other.html.md#x ');
+    });
+
+    it('renders @linkcode text as code', () => {
+      expect(page).toContain(
+        '[`Widget`](../interfaces/Type_reference.Widget.html.md)'
+      );
+    });
+
+    it('finds every link', () => {
+      expect(errors).toEqual([]);
+    });
   });
 });
