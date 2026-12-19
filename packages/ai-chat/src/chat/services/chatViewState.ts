@@ -17,14 +17,10 @@ import type { MainWindowFunctions } from '../../types/utilities/MainWindowFuncti
 import type { AriaAnnouncerFunctionType } from './ariaAnnouncer';
 import type { InputFunctions } from '../utils/inputTypes';
 import { chatStore } from './attachChatView';
+import type { EndChatConfirmation } from '../utils/panelComposition';
 
 /** A response card's own confirmation, shown in the end-chat panel. */
-interface HumanAgentConfirmation {
-  title?: string;
-  message?: string;
-  onConfirm: () => void;
-  onCancel: () => void;
-}
+type HumanAgentConfirmation = EndChatConfirmation;
 
 /** What a connected shell publishes for the view ports. */
 interface ShellHandles {
