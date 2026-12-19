@@ -97,6 +97,9 @@ class HomeScreenView extends NativeChatView implements HomeScreenProps {
     const { greeting, starters, customContentOnly } = this.homescreen || {};
     const homeScreenWithStarters =
       starters?.isOn && Boolean(starters.buttons?.length);
+    // Sampled at render on purpose, with no observer: content a host adds or
+    // removes later sets the layout class on the next render, whatever
+    // triggers it. The slot and its nodes stay in place either way.
     const hasCustomContent =
       this.serviceManager.writeableElements[
         WriteableElementName.HOME_SCREEN_AFTER_STARTERS_ELEMENT
