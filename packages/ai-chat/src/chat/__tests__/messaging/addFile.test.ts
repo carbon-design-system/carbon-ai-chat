@@ -14,6 +14,7 @@
 
 import { waitFor } from '@testing-library/react';
 
+import actions from '../../../sdk/store/actions';
 import { resolvablePromise } from '../../../sdk/utils/resolvablePromise';
 import type { PublicConfig } from '../../../types/config/PublicConfig';
 import type { UploadConfig } from '../../../types/config/UploadConfig';
@@ -247,6 +248,32 @@ describe('messaging.addFile and removeFile', () => {
     host.calls[1].done.doResolve(dataFor('b'));
     await waitFor(() => expect(uploads(instance)[1].status).toBe('complete'));
     expect(uploads(instance)[0]).toBe(first);
+  });
+
+  it('reports the active input only, so an assistant upload leaves public state while an agent is connected', async () => {
+    const host = uploader();
+    const instance = await chatWith({ onFileUpload: host.onFileUpload });
+    await instance.messaging.addFile(file('a.txt'));
+    expect(instance.state.get().hasInFlightUploads).toBe(true);
+    const { store } = instance.serviceManager;
+    const setConnected = (isConnected: boolean) =>
+      store.dispatch(
+        actions.changeState({
+          persistedToBrowserStorage: { humanAgentState: { isConnected } },
+        } as Parameters<typeof actions.changeState>[0])
+      );
+
+    setConnected(true);
+    // The next message goes to the agent, and the assistant upload isn't part of it.
+    expect(uploads(instance)).toEqual([]);
+    expect(instance.state.get().hasInFlightUploads).toBe(false);
+
+    setConnected(false);
+    expect(uploads(instance).map((upload) => upload.status)).toEqual([
+      'uploading',
+    ]);
+    expect(instance.state.get().hasInFlightUploads).toBe(true);
+    host.calls[0].done.doResolve(dataFor('a'));
   });
 
   it('marks a file failed when onFileUpload throws at once', async () => {
