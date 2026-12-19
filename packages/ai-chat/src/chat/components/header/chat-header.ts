@@ -57,10 +57,37 @@ type HeaderLanguage = Pick<
 
 type HeaderIconTransform = (icon: ToolbarAction['icon']) => CarbonIcon;
 
+/**
+ * True when there are no previous inputs, or when any input differs by
+ * position from the previous list. Keep each list next to the derive call it
+ * guards, and add a field to both together.
+ */
+function inputsChanged(
+  previous: readonly unknown[] | undefined,
+  next: readonly unknown[]
+) {
+  return (
+    !previous ||
+    previous.length !== next.length ||
+    next.some((value, index) => !Object.is(value, previous[index]))
+  );
+}
+
+let defaultAiLabelButtonLabel: string | undefined;
+
+/**
+ * Carbon's own AI label name, the fallback when `ai_slug_label` is empty.
+ * Carbon exports no constant for it, so one label is built to read it, the
+ * first time a header renders rather than at import, which may run where
+ * custom elements can't be constructed.
+ */
+function getDefaultAiLabelButtonLabel() {
+  defaultAiLabelButtonLabel ??= new CDSAILabel().buttonLabel;
+  return defaultAiLabelButtonLabel;
+}
+
 @carbonElement('cds-aichat-header-view')
 class HeaderView extends NativeChatView implements HeaderProps {
-  private readonly defaultAiLabelButtonLabel = new CDSAILabel().buttonLabel;
-
   @property({ attribute: false })
   onClose: HeaderProps['onClose'];
 
@@ -192,10 +219,7 @@ class HeaderView extends NativeChatView implements HeaderProps {
       this.languagePack.buttons_restart,
       this.transformIcon,
     ];
-    if (
-      !this.actionInputs ||
-      inputs.some((value, index) => !Object.is(value, this.actionInputs[index]))
-    ) {
+    if (inputsChanged(this.actionInputs, inputs)) {
       this.actionInputs = inputs;
       this.actions = deriveHeaderActions({
         headerConfig,
@@ -226,12 +250,7 @@ class HeaderView extends NativeChatView implements HeaderProps {
       this.languagePack.homeScreen_returnToHome,
       this.languagePack.homeScreen_overflowMenuHomeScreen,
     ];
-    if (
-      !this.navigationInputs ||
-      inputs.some(
-        (value, index) => !Object.is(value, this.navigationInputs[index])
-      )
-    ) {
+    if (inputsChanged(this.navigationInputs, inputs)) {
       this.navigationInputs = inputs;
       this.navigation = deriveHeaderNavigation({
         headerConfig,
@@ -294,7 +313,7 @@ class HeaderView extends NativeChatView implements HeaderProps {
                     slot="decorator"
                     class="cds-aichat--header__slug"
                     size=${AI_LABEL_SIZE.EXTRA_SMALL}
-                    .buttonLabel=${languagePack.ai_slug_label || this.defaultAiLabelButtonLabel}
+                    .buttonLabel=${languagePack.ai_slug_label || getDefaultAiLabelButtonLabel()}
                     .alignment=${isRTL ? POPOVER_ALIGNMENT.BOTTOM_LEFT : POPOVER_ALIGNMENT.BOTTOM_RIGHT}>
                     <div
                       slot="body-text"
