@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "command": "node \"$(git rev-parse --show-toplevel)/tools/agent-guard.mjs\" bob",
+            "timeout": 10,
+            "type": "command"
+          }
+        ],
+        "matcher": "^(write_file|write_to_file|apply_diff|insert_content|search_and_replace|execute_command)$"
+      }
+    ]
+  }
+}
