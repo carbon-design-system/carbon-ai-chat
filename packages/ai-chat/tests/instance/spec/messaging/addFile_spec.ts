@@ -9,7 +9,7 @@
 
 /**
  * `instance.messaging.addFile()` and `removeFile()`, with `state.pendingUploads` and root
- * `state.hasInFlightUploads` (#2351), and `messaging.send()`'s upload rules (#1826 O4, O5).
+ * `state.hasInFlightUploads`, and `messaging.send()`'s upload rules.
  */
 
 import { waitFor } from '@testing-library/react';
@@ -82,7 +82,7 @@ async function chatWith(
 
 const uploads = (instance: ChatInstance) => instance.state.get().pendingUploads;
 
-describe('messaging.addFile and removeFile (#2351)', () => {
+describe('messaging.addFile and removeFile', () => {
   beforeEach(() => {
     setupBeforeEach();
     // jsdom has no object URLs; the input draws an image preview with one.
@@ -93,7 +93,7 @@ describe('messaging.addFile and removeFile (#2351)', () => {
   });
   afterEach(setupAfterEach);
 
-  it('resolves with the ID once the upload starts, before it finishes, and needs no isOn (O2, O4)', async () => {
+  it('resolves with the ID once the upload starts, before it finishes, and needs no isOn', async () => {
     const host = uploader();
     const instance = await chatWith({ onFileUpload: host.onFileUpload });
 
@@ -123,7 +123,7 @@ describe('messaging.addFile and removeFile (#2351)', () => {
       'is larger than upload.maxFileSizeBytes (2 bytes)',
     ],
   ])(
-    'rejects %s before calling onFileUpload (O1, O3)',
+    'rejects %s before calling onFileUpload',
     async (_, limits, candidate, reason) => {
       const host = uploader();
       const instance = await chatWith({
@@ -139,7 +139,7 @@ describe('messaging.addFile and removeFile (#2351)', () => {
     }
   );
 
-  it('rejects a file past maxFiles (O1, O3)', async () => {
+  it('rejects a file past maxFiles', async () => {
     const host = uploader();
     const instance = await chatWith({
       maxFiles: 1,
@@ -153,7 +153,7 @@ describe('messaging.addFile and removeFile (#2351)', () => {
     expect(host.onFileUpload).toHaveBeenCalledTimes(1);
   });
 
-  it('rejects when there is no onFileUpload (O4)', async () => {
+  it('rejects when there is no onFileUpload', async () => {
     const instance = await chatWith({ isOn: true });
 
     await expect(instance.messaging.addFile(file('a.txt'))).rejects.toThrow(
@@ -161,7 +161,7 @@ describe('messaging.addFile and removeFile (#2351)', () => {
     );
   });
 
-  it('lists files in added order with their status, data, and error (O7, O8, O9)', async () => {
+  it('lists files in added order with their status, data, and error', async () => {
     const host = uploader();
     const instance = await chatWith({ onFileUpload: host.onFileUpload });
     const a = await instance.messaging.addFile(file('a.txt'));
@@ -194,7 +194,7 @@ describe('messaging.addFile and removeFile (#2351)', () => {
     expect(Object.isFrozen(uploads(instance)[0].file)).toBe(false);
   });
 
-  it('aborts a running upload, drops a finished one, and ignores an unknown ID (O10)', async () => {
+  it('aborts a running upload, drops a finished one, and ignores an unknown ID', async () => {
     const host = uploader();
     const instance = await chatWith({ onFileUpload: host.onFileUpload });
     const running = await instance.messaging.addFile(file('a.txt'));
@@ -214,7 +214,7 @@ describe('messaging.addFile and removeFile (#2351)', () => {
     expect(instance.state.get()).toBe(before);
   });
 
-  it('rejects a send while an upload runs, then carries the finished files and empties the list (O11, O12; #1826 O4, O5)', async () => {
+  it('rejects a send while an upload runs, then carries the finished files and empties the list', async () => {
     const host = uploader();
     const sent: MessageRequest[] = [];
     const instance = await chatWith({ onFileUpload: host.onFileUpload }, sent);
@@ -366,7 +366,7 @@ describe('messaging.addFile and removeFile (#2351)', () => {
     expect(input.inputProps.uploadErrors ?? []).toEqual([]);
   });
 
-  describe('during a human agent conversation (O6)', () => {
+  describe('during a human agent conversation', () => {
     async function agentChat(capabilities: Record<string, unknown>) {
       const host = uploader();
       const instance = await chatWith({ onFileUpload: host.onFileUpload });

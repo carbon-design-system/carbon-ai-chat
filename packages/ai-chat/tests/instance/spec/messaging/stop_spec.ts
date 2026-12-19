@@ -8,8 +8,8 @@
  */
 
 /**
- * `instance.messaging.stop()` (#1816). It fires `stopStreaming`, then aborts the active turn, and
- * settles it at once, as the built-in Stop button always has (O9–O12 amended November 10).
+ * `instance.messaging.stop()`. It fires `stopStreaming`, then aborts the active turn, and
+ * settles it at once, as the built-in Stop button always has.
  */
 
 import { waitFor } from '@testing-library/react';
@@ -143,7 +143,7 @@ function textOf(instance: ChatInstance, responseID: string) {
   return message?.output.generic.map((item) => 'text' in item && item.text);
 }
 
-describe('messaging.stop (#1816)', () => {
+describe('messaging.stop', () => {
   beforeEach(() => {
     setupBeforeEach();
     sessionStorage.clear();
@@ -152,7 +152,7 @@ describe('messaging.stop (#1816)', () => {
   afterEach(setupAfterEach);
 
   it.each<Stream>(['chunk', 'upsert'])(
-    'fires stopStreaming, then aborts a %s stream, and resolves without waiting for the host (O1–O3, O6)',
+    'fires stopStreaming, then aborts a %s stream, and resolves without waiting for the host',
     async (stream) => {
       const host = streamingHost(stream);
       const instance = await chatWith(host);
@@ -179,7 +179,7 @@ describe('messaging.stop (#1816)', () => {
   );
 
   it.each<Stream>(['chunk', 'upsert'])(
-    'settles a stopped %s stream at once: ready, content kept, the turn not revived (O9–O12 amended)',
+    'settles a stopped %s stream at once: ready, content kept, the turn not revived',
     async (stream) => {
       const host = streamingHost(stream);
       const instance = await chatWith(host);
@@ -211,7 +211,7 @@ describe('messaging.stop (#1816)', () => {
     }
   );
 
-  it('resolves at once with no active turn, firing nothing and changing nothing (O4, O5)', async () => {
+  it('resolves at once with no active turn, firing nothing and changing nothing', async () => {
     const host = streamingHost('chunk');
     const instance = await chatWith(host);
     const before = instance.state.get();
@@ -222,7 +222,7 @@ describe('messaging.stop (#1816)', () => {
     expect(instance.state.get()).toBe(before);
   });
 
-  it('never rejects, and still stops the turn, when a stopStreaming handler throws (O5)', async () => {
+  it('never rejects, and still stops the turn, when a stopStreaming handler throws', async () => {
     const host = streamingHost('chunk');
     const instance = await chatWith(host);
     instance.on({
@@ -292,7 +292,7 @@ describe('messaging.stop (#1816)', () => {
     ['a stream', false],
     ['no stream', true],
   ])(
-    'sends a queued turn while the stopped host never returns, with %s (O7)',
+    'sends a queued turn while the stopped host never returns, with %s',
     async (_case, silent) => {
       const host = streamingHost('chunk', { silent });
       const instance = await chatWith(host);
@@ -364,7 +364,7 @@ describe('messaging.stop (#1816)', () => {
     pendingDesk.doResolve();
   });
 
-  it('cancels once for overlapping calls (O8)', async () => {
+  it('cancels once for overlapping calls', async () => {
     const host = streamingHost('chunk');
     const instance = await chatWith(host);
     void instance.messaging.send('Hello');
@@ -398,7 +398,7 @@ describe('messaging.stop (#1816)', () => {
   });
 
   it.each<Stream>(['chunk', 'upsert'])(
-    'leaves the same state and events as the built-in button for a %s stream (O13)',
+    'leaves the same state and events as the built-in button for a %s stream',
     async (stream) => {
       const run = async (stop: (instance: ChatInstance) => Promise<void>) => {
         sessionStorage.clear();

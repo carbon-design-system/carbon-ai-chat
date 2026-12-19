@@ -68,7 +68,7 @@ class TerminationWorkflow {
   }
 
   /**
-   * `messaging.failTurn()` (#2354): fails the active turn, else the last one, with the display and
+   * `messaging.failTurn()`: fails the active turn, else the last one, with the display and
    * announcement of a failure the chat finds, but without `onError`. A running turn ends the way a
    * timed-out one does, not the way Stop ends it: no `STOP_STREAMING`, no "Request canceled" note.
    */

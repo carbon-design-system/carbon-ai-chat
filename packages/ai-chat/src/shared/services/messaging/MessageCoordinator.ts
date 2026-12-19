@@ -604,7 +604,7 @@ class MessageCoordinator {
   }
 
   /**
-   * `messaging.clearError()` (#2354): clears the current failure, whoever set it. Message marks
+   * `messaging.clearError()`: clears the current failure, whoever set it. Message marks
    * stay. A later `clearFailure` with the cleared token does nothing.
    */
   clearError() {
