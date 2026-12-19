@@ -559,6 +559,36 @@ function discoverAgentsFiles(files) {
 }
 
 // Main validation
+// Line anchors go stale with every edit above them; link to a heading.
+function validateLineAnchors(file, content) {
+  for (const link of extractLinks(content)) {
+    if (/#L\d+/.test(link.url)) {
+      error(
+        file,
+        `Line anchor in [${link.text}](${link.url}): link to a heading instead`
+      );
+    }
+  }
+}
+
+// Root AGENTS.md reaches tools without skills (auto mode, Project threads),
+// so it states rules itself and doesn't send readers to a skill by name.
+function validateRootNamesNoSkill(file, content) {
+  if (file !== ROOT_AGENTS_FILE) {
+    return;
+  }
+  const prose = withoutFencedCode(content)
+    .replace(/`[^`\n]*`/g, '')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1');
+  const match = /\bcaic-[a-z-]+/.exec(prose);
+  if (match) {
+    error(
+      file,
+      `Names the skill "${match[0]}" in prose: state the rule, or link to its reference`
+    );
+  }
+}
+
 function validateFile(file) {
   info(`Validating ${file}...`);
 
@@ -572,6 +602,8 @@ function validateFile(file) {
   validateInternalLinks(file, content);
   validateFileReferences(file, content);
   validatePathNotation(file, content);
+  validateLineAnchors(file, content);
+  validateRootNamesNoSkill(file, content);
 }
 
 // Run validation

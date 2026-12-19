@@ -270,6 +270,8 @@ jobs:
         run: npm run validate:adrs
       - name: Test the diff rules
         run: npm run test:diff-rules
+      - name: Test the commitlint rules
+        run: npm run test:commitlint-plugin
       - name: Check diff rules
         if: github.event_name == 'pull_request'
         env:

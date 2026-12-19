@@ -14,7 +14,7 @@ Conventional-commits, enforced by commitlint.
 
 ### Commit bodies
 
-A body is copy, so its rules sit with the rest of them: [commit-bodies.md](copy/commit-bodies.md), type 8. Read it before writing one. commitlint enforces the header format above and never reads the body, so a reviewer is the only thing standing between a bad body and the branch.
+A body is copy, so its rules sit with the rest of them: [commit-bodies.md](copy/commit-bodies.md), type 8. Read it before writing one. commitlint enforces the header format above, and in the body it checks only attribution and bare commit hashes, so a reviewer is still the main check on a body.
 
 ### Commit sequencing
 
