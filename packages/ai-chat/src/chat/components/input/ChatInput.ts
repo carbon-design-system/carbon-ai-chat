@@ -76,6 +76,8 @@ import { formatShortcutForDisplay } from '../../utils/keyboardUtils';
 import { consoleError } from '../../utils/miscUtils';
 
 const EMPTY_UPLOADS: FileUpload[] = [];
+/** The input's character limit when the config sets no `maxInputCharacters`. */
+const DEFAULT_MAX_INPUT_CHARS = 10000;
 const descriptorIcon = (icon: ToolbarAction['icon']) => icon as CarbonIcon;
 
 @carbonElement('cds-aichat-chat-input')
@@ -189,13 +191,14 @@ class ChatInput extends NativeChatView {
     this.active = true;
     if (!this.lifetimeOwner) {
       this.lifetimeOwner = viewState;
-      const lifetime = ++this.lifetime;
+      this.lifetime += 1;
+      const current = this.createLifetimeGuard();
       this.rawValue = '';
       this.valueInitialized = false;
       this.inputFunctions = createInputImperativeHandle(
-        () => (this.active && lifetime === this.lifetime ? this.prompt : null),
+        () => (current() ? this.prompt : null),
         () => {
-          if (this.active && lifetime === this.lifetime) {
+          if (current()) {
             this.latchRich();
           }
         }
@@ -485,12 +488,9 @@ class ChatInput extends NativeChatView {
       return;
     }
     const generation = ++this.draftGeneration;
-    const lifetime = this.lifetime;
-    const current = () =>
-      this.active &&
-      lifetime === this.lifetime &&
-      generation === this.draftGeneration &&
-      this.prompt === prompt;
+    const current = this.createLifetimeGuard(
+      () => generation === this.draftGeneration && this.prompt === prompt
+    );
     const promise = restoreInputDraft(
       this.serviceManager,
       prompt,
@@ -511,8 +511,25 @@ class ChatInput extends NativeChatView {
     this.restoring = { prompt, agent, promise };
   }
 
+  /**
+   * Returns a check for async work to call before it touches the input. It
+   * holds while this input stays active in the lifetime it was made in, and
+   * while `stillValid` holds, when given.
+   */
+  private createLifetimeGuard(stillValid?: () => boolean): () => boolean {
+    const lifetime = this.lifetime;
+    return () =>
+      this.active &&
+      lifetime === this.lifetime &&
+      (!stillValid || stillValid());
+  }
+
+  private get maxInputChars() {
+    return this.inputProps.maxInputChars ?? DEFAULT_MAX_INPUT_CHARS;
+  }
+
   private get overMaxLength() {
-    return this.rawValue.length > (this.inputProps.maxInputChars ?? 10000);
+    return this.rawValue.length > this.maxInputChars;
   }
   private get hasUploadErrors() {
     return (this.inputProps.uploadErrors?.length ?? 0) > 0;
@@ -534,8 +551,7 @@ class ChatInput extends NativeChatView {
     }
     const props = this.inputProps;
     const store = this.serviceManager.store;
-    const lifetime = this.lifetime;
-    const current = () => this.active && lifetime === this.lifetime;
+    const current = this.createLifetimeGuard();
     sendInputValue({
       getRawValue: () => this.rawValue,
       getDisplayContent: () => this.displayContent,
@@ -679,8 +695,7 @@ class ChatInput extends NativeChatView {
     if (!this.active) {
       return;
     }
-    const lifetime = this.lifetime;
-    const current = () => this.active && lifetime === this.lifetime;
+    const current = this.createLifetimeGuard();
     try {
       await this.inputProps.onStopStreaming(() => {
         if (current()) {
@@ -707,7 +722,7 @@ class ChatInput extends NativeChatView {
       });
       const description = this.intl.formatMessage(
         { id: 'input_maxCharCountExceeded' },
-        { max: props.maxInputChars ?? 10000, current: this.rawValue.length }
+        { max: this.maxInputChars, current: this.rawValue.length }
       );
       return {
         title,
@@ -926,10 +941,9 @@ class ChatInput extends NativeChatView {
     const pack = this.languagePack;
     const lifetime = this.lifetime;
     const surfaceGeneration = this.surfaceGeneration;
-    const current = () =>
-      this.active &&
-      lifetime === this.lifetime &&
-      surfaceGeneration === this.surfaceGeneration;
+    const current = this.createLifetimeGuard(
+      () => surfaceGeneration === this.surfaceGeneration
+    );
     const openFiles = () => {
       if (current()) {
         this.openFiles();
