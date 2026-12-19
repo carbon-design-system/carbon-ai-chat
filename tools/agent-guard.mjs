@@ -14,14 +14,7 @@
 //   node tools/agent-guard.mjs bob|codex < payload.json
 
 import { readFileSync } from 'node:fs';
-import {
-  basename,
-  dirname,
-  isAbsolute,
-  posix,
-  relative,
-  resolve,
-} from 'node:path';
+import { basename, dirname, isAbsolute, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -149,6 +142,32 @@ export function checkCommand(command, list) {
   return null;
 }
 
+// A glob matcher that, unlike path.matchesGlob, also matches path segments
+// starting with a dot (node_modules/.bin, dist/.cache). Supports **, * and ?.
+export function globToRegExp(glob) {
+  let source = '';
+  for (let i = 0; i < glob.length; i++) {
+    const char = glob[i];
+    if (glob.startsWith('**/', i)) {
+      source += '(?:.*/)?';
+      i += 2;
+    } else if (glob.startsWith('/**', i) && i + 3 === glob.length) {
+      source += '(?:/.*)?';
+      i += 2;
+    } else if (glob.startsWith('**', i)) {
+      source += '.*';
+      i += 1;
+    } else if (char === '*') {
+      source += '[^/]*';
+    } else if (char === '?') {
+      source += '[^/]';
+    } else {
+      source += char.replace(/[.+^${}()|[\]\\]/g, '\\$&');
+    }
+  }
+  return new RegExp(`^${source}$`);
+}
+
 export function checkPath(file, { cwd, root }, list) {
   if (typeof file !== 'string' || !file) {
     return null;
@@ -159,7 +178,7 @@ export function checkPath(file, { cwd, root }, list) {
     return null;
   }
   for (const entry of list.paths) {
-    if (posix.matchesGlob(rel, entry.glob)) {
+    if (globToRegExp(entry.glob).test(rel)) {
       return `${rel}: ${entry.reason}`;
     }
   }
@@ -221,7 +240,10 @@ export function evaluate(
   return null;
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(process.argv[1]).href
+) {
   try {
     const payload = JSON.parse(readFileSync(0, 'utf8'));
     const reason = evaluate(payload, process.argv[2]);
