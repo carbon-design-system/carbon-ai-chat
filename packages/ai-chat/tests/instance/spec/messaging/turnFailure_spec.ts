@@ -519,13 +519,30 @@ describe('messaging.failTurn (#2354)', () => {
       const { instance, request } = await streamingTurn(stream);
       await instance.messaging.failTurn();
 
-      await writePartial(
-        instance,
-        stream,
-        request,
-        'response-1',
-        'Partial and more'
-      ).catch((): void => undefined);
+      if (stream === 'chunk') {
+        // The chunk names its request, so the chat knows it's the failed turn's own response.
+        await instance.messaging
+          .addMessageChunk({
+            streaming_metadata: {
+              response_id: 'response-1',
+              request_id: request.id,
+            },
+            partial_item: {
+              response_type: MessageResponseTypes.TEXT,
+              text: ' and more',
+              streaming_metadata: { id: 'item-1' },
+            },
+          })
+          .catch((): void => undefined);
+      } else {
+        await writePartial(
+          instance,
+          stream,
+          request,
+          'response-1',
+          'Partial and more'
+        ).catch((): void => undefined);
+      }
 
       // As after a stop: a late chunk is dropped, and a late upsert is the host's own write.
       expect(textOf(instance, 'response-1')).toEqual(

@@ -871,16 +871,19 @@ class MessageCoordinator {
     }
   }
 
-  /** `byUser` marks a stop the user asked for, not a failed send or a restart. */
+  /**
+   * `dropLatePartials` marks a stop the user asked for, or a turn the host failed, so later
+   * partial chunks for it are dropped. A failed send or a restart leaves it off.
+   */
   requestStopped(
     messageID: string,
     generation = this.currentGeneration,
-    byUser = false
+    dropLatePartials = false
   ) {
     const responseIDs = this.state.requestStopped(
       messageID,
       generation,
-      byUser
+      dropLatePartials
     );
     if (responseIDs === undefined) {
       return [];
@@ -893,8 +896,8 @@ class MessageCoordinator {
     return this.state.isRequestStopped(requestID);
   }
 
-  isRequestStoppedByUser(requestID?: string) {
-    return this.state.isRequestStoppedByUser(requestID);
+  dropsLatePartials(requestID?: string) {
+    return this.state.dropsLatePartials(requestID);
   }
 
   isResponseStopped(messageID: string) {

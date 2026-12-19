@@ -108,9 +108,9 @@ class TerminationWorkflow {
     const current = messageCoordinator.getCurrentRequest();
     const ownsLoading = !current || current === target.pending;
     messageCoordinator.fail(error, generation, target.key);
-    // Stopping the request also drops chunks that arrive for it later.
+    // Stopping the request also drops chunks that arrive for it later, its own partials included.
     const streamingIDs = [
-      ...messageCoordinator.requestStopped(target.key, generation),
+      ...messageCoordinator.requestStopped(target.key, generation, true),
       ...target.ownerless.filter((responseID) =>
         messageCoordinator.responseStopped(responseID, generation)
       ),
