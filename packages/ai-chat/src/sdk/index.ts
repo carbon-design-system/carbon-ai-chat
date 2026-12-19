@@ -9,9 +9,8 @@
 
 /**
  * The headless SDK's entry. It's internal in 1.x: no package entry point
- * exports it, and `@carbon/ai-chat/sdk` publishes it in a 2.x minor release (#1834). Until
- * `createChatSDK` lands (#1732), it re-exports the SDK types, so the
- * boundary and surface checks have a root.
+ * exports it. It re-exports the SDK types so the boundary and surface
+ * checks have a root.
  */
 
 export type {
