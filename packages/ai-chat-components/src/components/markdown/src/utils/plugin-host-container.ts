@@ -203,9 +203,14 @@ export interface MarkdownPluginHostController {
 const MOUNT = 'cds-aichat-markdown-plugin-host-mount';
 const UPDATE = 'cds-aichat-markdown-plugin-host-update';
 const UNMOUNT = 'cds-aichat-markdown-plugin-host-unmount';
-const OWNERSHIP = 'cds-aichat-markdown-plugin-host-ownership';
+interface ConnectedController {
+  /** Drops a slot name's claim. */
+  release: (slotName: string) => void;
+  /** True when this surface would host an offer `sender` dispatched now. */
+  owns: (sender: Node) => boolean;
+}
 
-const connectedControllers = new WeakMap<HTMLElement, (name: string) => void>();
+const connectedControllers = new WeakMap<HTMLElement, ConnectedController>();
 
 export function getMarkdownPluginHostTargets(sender: Node): HTMLElement[] {
   const targets: HTMLElement[] = [];
@@ -224,17 +229,59 @@ export function getMarkdownPluginHostTargets(sender: Node): HTMLElement[] {
  * sits now, in the order the offer reaches them. Each surface answers with its
  * own `ownsOffer`, so moving `sender` between a surface's shadow tree and its
  * light DOM changes the list even though the surface is still an ancestor.
+ *
+ * Walks the shadow-including ancestry, as `getMarkdownPluginHostTargets` does,
+ * rather than dispatching a probe event: a composed event would reach the page
+ * and add to the plugin-host protocol.
  */
 export function getMarkdownPluginHostOwners(sender: Element): HTMLElement[] {
-  const owners: HTMLElement[] = [];
-  sender.dispatchEvent(
-    new CustomEvent<HTMLElement[]>(OWNERSHIP, {
-      bubbles: true,
-      composed: true,
-      detail: owners,
-    })
+  return getMarkdownPluginHostTargets(sender).filter((target) =>
+    connectedControllers.get(target)?.owns(sender)
   );
-  return owners;
+}
+
+/** True when `root` is `node` or one of its shadow-including ancestors. */
+function isShadowIncludingAncestor(root: Node, node: Node): boolean {
+  let current: Node | null = node;
+  while (current) {
+    if (current === root) {
+      return true;
+    }
+    current = current instanceof ShadowRoot ? current.host : current.parentNode;
+  }
+  return false;
+}
+
+/**
+ * The `event.target` a listener on `listener` would see for an event `sender`
+ * dispatched: `sender`, lifted out of each shadow tree `listener` is not in.
+ */
+function retarget(sender: Node, listener: Node): Node {
+  let current = sender;
+  for (;;) {
+    const root = current.getRootNode();
+    if (
+      !(root instanceof ShadowRoot) ||
+      isShadowIncludingAncestor(root, listener)
+    ) {
+      return current;
+    }
+    current = root.host;
+  }
+}
+
+/**
+ * A mount offer as `listener` would receive it from `sender`, for asking an
+ * `ownsOffer` check without dispatching anything. It answers the two things
+ * those checks read: `target`, retargeted, and `composedPath()[0]`.
+ */
+function offerSeenBy(listener: Node, sender: Node): Event {
+  const event = new CustomEvent(MOUNT);
+  Object.defineProperties(event, {
+    target: { value: retarget(sender, listener) },
+    composedPath: { value: () => [sender] },
+  });
+  return event;
 }
 
 // A detached or reparented sender can no longer bubble through its old owners.
@@ -243,7 +290,7 @@ export function releaseMarkdownPluginHostClaims(
   slotName: string
 ) {
   for (const target of targets) {
-    connectedControllers.get(target)?.(slotName);
+    connectedControllers.get(target)?.release(slotName);
   }
 }
 
@@ -425,10 +472,9 @@ export function createMarkdownPluginHostController(
     hosts.delete(slotName);
   };
 
-  const handleOwnership = (event: Event) => {
-    if (ownsOffer(event)) {
-      (event as CustomEvent<HTMLElement[]>).detail?.push(target);
-    }
+  const connected: ConnectedController = {
+    release: releaseClaim,
+    owns: (sender) => ownsOffer(offerSeenBy(target, sender)),
   };
 
   const handleUnmount = (event: Event) => {
@@ -442,21 +488,19 @@ export function createMarkdownPluginHostController(
   return {
     hosts,
     connect() {
-      connectedControllers.set(target, releaseClaim);
+      connectedControllers.set(target, connected);
       target.addEventListener(MOUNT, handleMount);
       target.addEventListener(UPDATE, handleUpdate);
       target.addEventListener(UNMOUNT, handleUnmount);
-      target.addEventListener(OWNERSHIP, handleOwnership);
     },
     disconnect() {
-      if (connectedControllers.get(target) === releaseClaim) {
+      if (connectedControllers.get(target) === connected) {
         connectedControllers.delete(target);
       }
       pendingPrune = undefined;
       target.removeEventListener(MOUNT, handleMount);
       target.removeEventListener(UPDATE, handleUpdate);
       target.removeEventListener(UNMOUNT, handleUnmount);
-      target.removeEventListener(OWNERSHIP, handleOwnership);
       for (const host of hosts.values()) {
         if (host.parentNode === target) {
           host.remove();
