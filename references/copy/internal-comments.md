@@ -7,7 +7,7 @@ Structural owner: the [comments rule](../code-patterns.md#comments). Read that s
 - **A comment earns its place by carrying a non-obvious _why_**: a hidden constraint, a subtle invariant, a bug workaround.
 - **Note form is correct here.** Fragments, no ceremony. Type 1's complete-sentence bar does not reach this tree.
 - **Where type 1 demands coverage, this demands restraint.** Delete a comment that restates the code, and delete one that points at the current task, PR, or issue.
-- **Describe the code, not its history.** "Now uses a map instead of the old loop" or "previously this threw" goes stale on merge. Say what the code does and why; the history belongs in the commit or PR.
+- **Describe the code, not its history, a date, or a release.** "Now uses a map instead of the old loop" or "previously this threw" goes stale on merge; "as of December 2026" or "remove in the next release" goes stale when that day or release passes, and nothing flags it. Say what the code does and why; the history belongs in the commit or PR. A third-party dependency's version stays when it explains a constraint: "`use-sync-external-store` added an `exports` map in 1.5.0."
 - **A Lit component's public prop JSDoc is not this type.** It feeds the generated custom-elements manifest and the ArgTypes table a reader sees, so hold it to [storybook-mdx.md](storybook-mdx.md)'s bar.
 
 ## Before and after
