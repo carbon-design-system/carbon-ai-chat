@@ -79,7 +79,6 @@ export interface ChatHeaderProps {
      *
      * @experimental
      * @deprecated In tests, select the menu item by its visible text instead.
-     * Removed in a 2.x minor release.
      */
     testId?: string;
   }>;
