@@ -157,6 +157,22 @@ test('.bobignore lists only the release-owned paths', () => {
 const cases = [
   [
     'bob',
+    {
+      tool_name: 'write_to_file',
+      tool_input: { path: 'packages/ai-chat/node_modules/.bin/tsc' },
+    },
+    true,
+  ],
+  [
+    'bob',
+    {
+      tool_name: 'write_to_file',
+      tool_input: { path: 'packages/ai-chat/dist/.cache/x' },
+    },
+    true,
+  ],
+  [
+    'bob',
     { tool_name: 'execute_command', tool_input: { command: 'npm run lint' } },
     false,
   ],
@@ -246,7 +262,7 @@ const cases = [
       tool_name: 'write_file',
       tool_input: { path: '.claude/settings.local.json' },
     },
-    true,
+    false,
   ],
   [
     'bob',
