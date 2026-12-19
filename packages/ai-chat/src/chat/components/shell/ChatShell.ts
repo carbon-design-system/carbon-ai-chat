@@ -159,6 +159,8 @@ class ChatShell extends NativeChatView {
       },
       shallowEqual
     );
+    // Nothing to do on change: selectView re-renders the shell after
+    // onChange, and willUpdate rebuilds the layout from these values.
     this.selectView(
       (snapshot) => ({
         intl: snapshot.intl,
