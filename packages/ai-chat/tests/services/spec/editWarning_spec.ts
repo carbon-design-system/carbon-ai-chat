@@ -152,7 +152,7 @@ describe('payload edit warnings', () => {
     );
     const manager = (listening: boolean) =>
       ({
-        eventBus: { hasListeners: () => listening },
+        eventBus: { hasHostListeners: () => listening },
       }) as unknown as ServiceManager;
 
     watchPayloadEdits(

@@ -59,6 +59,33 @@ describe('warnings for edited workspace and stream payloads', () => {
     setupAfterEach();
   });
 
+  it('skips watching a chunk when only the chat itself listens for it', async () => {
+    const { instance } =
+      await renderChatAndGetInstanceWithStore(createBaseConfig());
+    const { eventBus } = instance.serviceManager!;
+    const hasHostListeners = jest.spyOn(eventBus, 'hasHostListeners');
+    // The chat's own slot tracking listens for slot events from boot.
+    expect(
+      eventBus.hasListeners(BusEventType.CHUNK_USER_DEFINED_RESPONSE)
+    ).toBe(true);
+
+    await addChunk(instance);
+
+    expect(hasHostListeners).toHaveBeenCalledWith(
+      BusEventType.CHUNK_USER_DEFINED_RESPONSE
+    );
+    expect(
+      hasHostListeners.mock.results.every((result) => result.value === false)
+    ).toBe(true);
+    instance.on({
+      type: BusEventType.CHUNK_USER_DEFINED_RESPONSE,
+      handler: () => {},
+    });
+    expect(
+      eventBus.hasHostListeners(BusEventType.CHUNK_USER_DEFINED_RESPONSE)
+    ).toBe(true);
+  });
+
   it('warns once for edited stream chunks', async () => {
     const { instance } =
       await renderChatAndGetInstanceWithStore(createBaseConfig());

@@ -564,7 +564,7 @@ const slotlessMessages = new WeakMap<
 function collectSlotlessResponses(serviceManager: ServiceManager) {
   const missed = new Map<string, MessageState | undefined>();
   slotlessMessages.set(serviceManager, missed);
-  serviceManager.eventBus.on({
+  serviceManager.eventBus.onInternal({
     type: BusEventType.USER_DEFINED_RESPONSE,
     handler: ({ data }: BusEventUserDefinedResponse) => {
       if (!data.slot && !data.message.user_defined?.silent) {
