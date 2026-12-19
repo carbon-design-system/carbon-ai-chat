@@ -22,9 +22,10 @@ import {
   ErrorBody,
   type CatastrophicErrorPanelProps,
 } from './native/ErrorBody';
-import type {
-  PanelBodyContentDetail,
-  PanelBodyContentReadyEvent,
+import {
+  isSamePanelContent,
+  type PanelBodyContentDetail,
+  type PanelBodyContentReadyEvent,
 } from './native/panelBodyContent';
 import { useChatViewStateInstance } from '../../hooks/useChatViewState';
 
@@ -63,9 +64,7 @@ function CatastrophicErrorPanel({
     (event: PanelBodyContentReadyEvent) => {
       const next = event.detail;
       setContent((current) =>
-        current !== undefined &&
-        current?.target === next?.target &&
-        current?.text === next?.text
+        current !== undefined && isSamePanelContent(current, next)
           ? current
           : next
       );
