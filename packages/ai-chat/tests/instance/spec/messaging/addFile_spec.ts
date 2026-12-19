@@ -320,6 +320,33 @@ describe('messaging.addFile and removeFile (#2351)', () => {
     );
   });
 
+  it('reports the active input only, so an assistant upload leaves public state while an agent is connected', async () => {
+    const host = uploader();
+    const instance = await chatWith({ onFileUpload: host.onFileUpload });
+    await instance.messaging.addFile(file('a.txt'));
+    expect(instance.state.get().hasInFlightUploads).toBe(true);
+    const manager = (instance.serviceManager.inputActionsService as any)
+      .serviceManager;
+    const setConnected = (isConnected: boolean) =>
+      manager.store.dispatch(
+        actions.changeState({
+          persistedToBrowserStorage: { humanAgentState: { isConnected } },
+        })
+      );
+
+    setConnected(true);
+    // The next message goes to the agent, and the assistant upload isn't part of it.
+    expect(uploads(instance)).toEqual([]);
+    expect(instance.state.get().hasInFlightUploads).toBe(false);
+
+    setConnected(false);
+    expect(uploads(instance).map((upload) => upload.status)).toEqual([
+      'uploading',
+    ]);
+    expect(instance.state.get().hasInFlightUploads).toBe(true);
+    host.calls[0].done.doResolve(dataFor('a'));
+  });
+
   it('keeps a host-only upload failure out of the input when the attach button is off', async () => {
     const instance = await chatWith({
       onFileUpload: async () => {
