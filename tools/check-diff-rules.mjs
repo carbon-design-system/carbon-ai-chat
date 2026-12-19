@@ -11,7 +11,7 @@
 //   node tools/check-diff-rules.mjs [--base <ref>] [--branch <name>]
 //
 // --base   compare HEAD with the merge base of <ref>: no new files under
-//          components-legacy (test files excepted)
+//          components-legacy (test files, and files already on main, excepted)
 // --branch the PR's head branch name: no leading agent-name prefix
 // Always:  no tracked files under the git-ignored draft folders
 
@@ -28,13 +28,34 @@ export const DRAFT_DIRS = [
 export const AGENT_PREFIX = /^(claude|codex|copilot|cursor|bob|gpt|gemini)\//i;
 const TEST_FILE = /(^|\/)__tests__\/|\.(test|spec)\.[cm]?[jt]sx?$/;
 
+// main still takes legacy fixes, so a merge from main into next can add a
+// legacy file this PR didn't write.
+export const LANDED_REF = 'refs/remotes/origin/main';
+
+function onRef(cwd, ref, file) {
+  try {
+    execFileSync('git', ['cat-file', '-e', `${ref}:${file}`], {
+      cwd,
+      stdio: 'ignore',
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function git(cwd, args) {
   return execFileSync('git', args, { cwd, encoding: 'utf8' })
     .split('\n')
     .filter(Boolean);
 }
 
-export function check({ cwd = process.cwd(), base, branch } = {}) {
+export function check({
+  cwd = process.cwd(),
+  base,
+  branch,
+  landedRef = LANDED_REF,
+} = {}) {
   const problems = [];
   if (base) {
     const added = git(cwd, [
@@ -46,7 +67,10 @@ export function check({ cwd = process.cwd(), base, branch } = {}) {
       '--',
       LEGACY_DIR,
     ]);
-    for (const file of added.filter((path) => !TEST_FILE.test(path))) {
+    const own = added.filter(
+      (path) => !TEST_FILE.test(path) && !onRef(cwd, landedRef, path)
+    );
+    for (const file of own) {
       problems.push(
         `${file}: components-legacy is closed to new files; new UI goes in components/ (references/code-patterns.md).`
       );
