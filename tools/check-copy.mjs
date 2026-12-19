@@ -91,7 +91,8 @@ export function parseDiff(diff) {
   let line = 0;
   for (const raw of diff.split('\n')) {
     if (raw.startsWith('+++ ')) {
-      file = raw === '+++ /dev/null' ? null : raw.slice(6);
+      // git appends a tab to a path with spaces.
+      file = raw === '+++ /dev/null' ? null : raw.slice(6).replace(/\t$/, '');
       if (file && !files.has(file)) {
         files.set(file, []);
       }
@@ -160,7 +161,8 @@ export function lineWarnings(kind, text) {
   }
   if (kind === 'comments') {
     const comment = /^\s*(?:\/\/+|\/\*+|\*(?!\/))(.*)$/.exec(text);
-    if (!comment) {
+    // ESLint's own `-- reason` syntax isn't prose.
+    if (!comment || /eslint-(?:disable|enable)/.test(comment[1])) {
       return [];
     }
     prose = stripCode(comment[1]);
@@ -204,7 +206,11 @@ export function run({ cwd = process.cwd(), base }) {
       maxBuffer: 64 * 1024 * 1024,
     });
   const diff = git([
+    '-c',
+    'core.quotePath=false',
     'diff',
+    '--src-prefix=a/',
+    '--dst-prefix=b/',
     '-U0',
     '--no-color',
     '--no-renames',
@@ -217,7 +223,13 @@ export function run({ cwd = process.cwd(), base }) {
     if (!kind || !added.length) {
       continue;
     }
-    const content = git(['show', `HEAD:${file}`]);
+    let content;
+    try {
+      content = git(['show', `HEAD:${file}`]);
+    } catch {
+      // A path this parser misread: skip it rather than fail a warnings-only step.
+      continue;
+    }
     const code = kind === 'markdown' ? codeLines(content) : new Set();
     for (const { line, text } of added) {
       if (code.has(line)) {

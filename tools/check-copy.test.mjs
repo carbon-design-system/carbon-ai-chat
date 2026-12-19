@@ -78,6 +78,10 @@ test('comment and string rules', () => {
   assert.deepEqual(rules('comments', '  // we call it'), []);
   assert.deepEqual(rules('comments', 'const a = b - c; // fine'), []);
   assert.deepEqual(rules('comments', 'const dash = "—";'), []);
+  assert.deepEqual(
+    rules('comments', '  // eslint-disable-next-line no-alert -- demo only'),
+    []
+  );
   assert.deepEqual(rules('strings', '  "pager": "Items 1–10 of {total}",'), []);
   assert.deepEqual(rules('strings', '  "a": "Loading — please wait",'), [
     'dash',
@@ -168,4 +172,14 @@ test('a hard README gets a reading-grade warning', () => {
     'examples/react/y/README.md': 'Run the app. It opens a chat.\n',
   });
   assert.deepEqual(run({ cwd: easy, base: 'base' }), []);
+});
+
+test('a path with spaces parses and gets checked', () => {
+  const files = parseDiff('+++ b/docs/a b.md\t\n@@ -0,0 +1 @@\n+x\n');
+  assert.deepEqual([...files.keys()], ['docs/a b.md']);
+  const cwd = repo({ 'docs/my guide.md': 'Go — now.\n' });
+  assert.deepEqual(
+    run({ cwd, base: 'base' }).map((w) => [w.file, w.rule]),
+    [['docs/my guide.md', 'dash']]
+  );
 });
