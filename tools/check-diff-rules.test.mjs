@@ -91,3 +91,14 @@ test('an agent-name branch prefix fails', () => {
     assert.deepEqual(check({ cwd, branch }), [], branch);
   }
 });
+
+test('a legacy file that main already has passes', () => {
+  const { cwd, git, write, commit } = repo();
+  git('checkout', '-q', '-b', 'main', 'base');
+  write(`${LEGACY_DIR}FromMain.tsx`);
+  commit();
+  git('checkout', '-q', 'head');
+  git('merge', '-q', '--no-edit', 'main');
+  assert.deepEqual(check({ cwd, base: 'base', landedRef: 'main' }), []);
+  assert.equal(check({ cwd, base: 'base', landedRef: 'missing' }).length, 1);
+});
