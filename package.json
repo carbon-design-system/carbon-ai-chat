@@ -39,7 +39,7 @@
     "lint:dead": "knip -W packages/ai-chat -W packages/ai-chat-components",
     "lint:license": "tools/check-license.js -a",
     "lint:commits": "commitlint",
-    "lint:pr-title": "commitlint",
+    "lint:message": "commitlint",
     "lint:license:staged": "tools/check-license.js -w",
     "lint:styles": "stylelint '**/*.scss' --report-needless-disables --report-invalid-scope-disables",
     "telemetry:config": "lerna run telemetry:config",

@@ -39,7 +39,7 @@
       "Edit(/.claude/skills/**)",
       "Edit(/.agents/skills/**)",
       "Edit(/.bob/skills/carbon-builder/**)",
-      "Edit(/.claude/settings*.json)",
+      "Edit(/.claude/settings.json)",
       "Edit(/.claude/hooks/**)",
       "Edit(/.codex/**)",
       "Edit(/.bob/settings.json)",
