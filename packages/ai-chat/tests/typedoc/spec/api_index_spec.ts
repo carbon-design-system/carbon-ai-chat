@@ -355,4 +355,30 @@ describe('serializeMarkdown', () => {
     );
     expect(page.endsWith('\n')).toBe(true);
   });
+
+  it('links related symbols to sibling pages and pins references to the base URL by default', () => {
+    const page = files['markdown/Widget.md'];
+    expect(page).toContain('## Related\n\n- [Color](./Color.md)\n');
+    expect(page).toContain(
+      '- Reference: https://example.com/docs/interfaces/Type_reference.Widget.html\n'
+    );
+  });
+
+  it('takes the page path, related links, and references from the options', () => {
+    const custom = serializeMarkdown(records, META, {
+      outputPath: (r: any) => `pages/${r.key}.md`,
+      linkFor: (_from: any, key: string) => (key === 'Color' ? null : key),
+      referenceFor: (r: any) => `ref:${r.key}`,
+    });
+    expect(Object.keys(custom).sort()).toEqual([
+      'pages/Beta.md',
+      'pages/Color.md',
+      'pages/Widget.md',
+      'pages/make.md',
+    ]);
+    const page = custom['pages/Widget.md'];
+    expect(page).toContain('## Related\n\n- Color\n');
+    expect(page).toContain('- Reference: ref:Widget\n');
+    expect(page).toContain('[Reference](ref:Widget.id)');
+  });
 });

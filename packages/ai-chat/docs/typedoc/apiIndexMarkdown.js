@@ -11,26 +11,42 @@
  * `markdown/<Symbol>.md` → content, ready for an ingestion pipeline to embed as
  * self-contained chunks. Output is deterministic: sections with no content are
  * omitted, every file ends in a single trailing newline.
+ *
+ * The defaults produce the committed `docs/api/markdown/` layout. The options
+ * let llmsPlugin.js write the same pages beside the HTML in the docs output.
+ */
+
+/**
+ * @typedef {object} MarkdownOptions
+ * @property {(record: import("./apiIndexCore.js").ApiRecord) => string} [outputPath]
+ *   Relative path of a top-level record's page.
+ * @property {(from: import("./apiIndexCore.js").ApiRecord, targetKey: string) => string | null} [linkFor]
+ *   Href for a `## Related` entry; `null` renders the key as plain text.
+ * @property {(record: import("./apiIndexCore.js").ApiRecord) => string} [referenceFor]
+ *   Href for a record's `Reference` line.
  */
 
 /**
  * @param {import("./apiIndexCore.js").ApiRecord[]} records Sorted by key.
  * @param {{ version: string, baseUrl: string, generator: string }} meta
+ * @param {MarkdownOptions} [options]
  * @returns {Record<string, string>} Relative path → file content.
  */
-export function serializeMarkdown(records, meta) {
+export function serializeMarkdown(records, meta, options = {}) {
   const byKey = new Map(records.map((r) => [r.key, r]));
+  const opts = {
+    outputPath: (r) => `markdown/${r.name}.md`,
+    linkFor: (_from, key) => `./${key.split('.')[0]}.md`,
+    referenceFor: (r) => meta.baseUrl + r.url,
+    ...options,
+  };
   const files = {};
   for (const r of records) {
     if (r.parent === null) {
-      files[`markdown/${r.name}.md`] = renderSymbol(r, byKey, meta);
+      files[opts.outputPath(r)] = renderSymbol(r, byKey, opts);
     }
   }
   return files;
-}
-
-function fullUrl(meta, url) {
-  return meta.baseUrl + url;
 }
 
 function badges(r) {
@@ -60,7 +76,7 @@ function renderExamples(examples, lines) {
   }
 }
 
-function renderSymbol(r, byKey, meta) {
+function renderSymbol(r, byKey, opts) {
   const lines = [`# ${r.name}`, ''];
 
   const topBadges = badges(r);
@@ -71,7 +87,7 @@ function renderSymbol(r, byKey, meta) {
   lines.push(
     `- Kind: ${r.kind}`,
     `- Category: ${r.category}`,
-    `- Reference: ${fullUrl(meta, r.url)}`,
+    `- Reference: ${opts.referenceFor(r)}`,
     ''
   );
 
@@ -110,15 +126,15 @@ function renderSymbol(r, byKey, meta) {
         lines.push(m.summary, '');
       }
       renderExamples(m.examples, lines);
-      lines.push(`[Reference](${fullUrl(meta, m.url)})`, '');
+      lines.push(`[Reference](${opts.referenceFor(m)})`, '');
     }
   }
 
   if (r.related.length) {
     lines.push('## Related', '');
     for (const key of r.related) {
-      const top = key.split('.')[0];
-      lines.push(`- [${key}](./${top}.md)`);
+      const href = opts.linkFor(r, key);
+      lines.push(href ? `- [${key}](${href})` : `- ${key}`);
     }
     lines.push('');
   }
