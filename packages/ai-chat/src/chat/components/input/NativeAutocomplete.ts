@@ -376,6 +376,9 @@ class NativeAutocomplete extends NativeChatView {
     };
   }
 
+  // Error routing lives in the element, not the controller, because the error
+  // reporter and the active check come from this element's connection to the
+  // chat. The controller has no view state to report through.
   private wrapConfig<
     Config extends AutocompleteConfig | TriggerSuggestionConfig,
   >(lifetime: AutocompleteLifetime, config: Config): Config {
