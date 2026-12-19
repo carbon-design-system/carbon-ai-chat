@@ -9,11 +9,12 @@
 
 /**
  * `instance.messaging.addFile()` and `removeFile()`, with `state.pendingUploads` and root
- * `state.hasInFlightUploads` (#2351), and `messaging.send()`'s upload rules (#1826 O4, O5).
+ * `state.hasInFlightUploads`, and `messaging.send()`'s upload rules.
  */
 
 import { waitFor } from '@testing-library/react';
 
+import actions from '../../../sdk/store/actions';
 import { resolvablePromise } from '../../../sdk/utils/resolvablePromise';
 import type { PublicConfig } from '../../../types/config/PublicConfig';
 import type { UploadConfig } from '../../../types/config/UploadConfig';
@@ -79,7 +80,7 @@ async function chatWith(
 
 const uploads = (instance: ChatInstance) => instance.state.get().pendingUploads;
 
-describe('messaging.addFile and removeFile (#2351)', () => {
+describe('messaging.addFile and removeFile', () => {
   beforeEach(() => {
     setupBeforeEach();
     sessionStorage.clear();
@@ -90,7 +91,7 @@ describe('messaging.addFile and removeFile (#2351)', () => {
     setupAfterEach();
   });
 
-  it('resolves with the ID once the upload starts, before it finishes, and needs no isOn (O2, O4)', async () => {
+  it('resolves with the ID once the upload starts, before it finishes, and needs no isOn', async () => {
     const host = uploader();
     const instance = await chatWith({ onFileUpload: host.onFileUpload });
 
@@ -120,7 +121,7 @@ describe('messaging.addFile and removeFile (#2351)', () => {
       'is larger than upload.maxFileSizeBytes (2 bytes)',
     ],
   ])(
-    'rejects %s before calling onFileUpload (O1, O3)',
+    'rejects %s before calling onFileUpload',
     async (_, limits, candidate, reason) => {
       const host = uploader();
       const instance = await chatWith({
@@ -136,7 +137,7 @@ describe('messaging.addFile and removeFile (#2351)', () => {
     }
   );
 
-  it('rejects a file past maxFiles (O1, O3)', async () => {
+  it('rejects a file past maxFiles', async () => {
     const host = uploader();
     const instance = await chatWith({
       maxFiles: 1,
@@ -150,7 +151,7 @@ describe('messaging.addFile and removeFile (#2351)', () => {
     expect(host.onFileUpload).toHaveBeenCalledTimes(1);
   });
 
-  it('rejects when there is no onFileUpload (O4)', async () => {
+  it('rejects when there is no onFileUpload', async () => {
     const instance = await chatWith({ isOn: true });
 
     await expect(instance.messaging.addFile(file('a.txt'))).rejects.toThrow(
@@ -158,7 +159,7 @@ describe('messaging.addFile and removeFile (#2351)', () => {
     );
   });
 
-  it('lists files in added order with their status, data, and error (O7, O8, O9)', async () => {
+  it('lists files in added order with their status, data, and error', async () => {
     const host = uploader();
     const instance = await chatWith({ onFileUpload: host.onFileUpload });
     const a = await instance.messaging.addFile(file('a.txt'));
@@ -191,7 +192,7 @@ describe('messaging.addFile and removeFile (#2351)', () => {
     expect(Object.isFrozen(uploads(instance)[0].file)).toBe(false);
   });
 
-  it('aborts a running upload, drops a finished one, and ignores an unknown ID (O10)', async () => {
+  it('aborts a running upload, drops a finished one, and ignores an unknown ID', async () => {
     const host = uploader();
     const instance = await chatWith({ onFileUpload: host.onFileUpload });
     const running = await instance.messaging.addFile(file('a.txt'));
@@ -211,7 +212,7 @@ describe('messaging.addFile and removeFile (#2351)', () => {
     expect(instance.state.get()).toBe(before);
   });
 
-  it('rejects a send while an upload runs, then carries the finished files and empties the list (O11, O12; #1826 O4, O5)', async () => {
+  it('rejects a send while an upload runs, then carries the finished files and empties the list', async () => {
     const host = uploader();
     const sent: MessageRequest[] = [];
     const instance = await chatWith({ onFileUpload: host.onFileUpload }, sent);
@@ -247,6 +248,32 @@ describe('messaging.addFile and removeFile (#2351)', () => {
     host.calls[1].done.doResolve(dataFor('b'));
     await waitFor(() => expect(uploads(instance)[1].status).toBe('complete'));
     expect(uploads(instance)[0]).toBe(first);
+  });
+
+  it('reports the active input only, so an assistant upload leaves public state while an agent is connected', async () => {
+    const host = uploader();
+    const instance = await chatWith({ onFileUpload: host.onFileUpload });
+    await instance.messaging.addFile(file('a.txt'));
+    expect(instance.state.get().hasInFlightUploads).toBe(true);
+    const { store } = instance.serviceManager;
+    const setConnected = (isConnected: boolean) =>
+      store.dispatch(
+        actions.changeState({
+          persistedToBrowserStorage: { humanAgentState: { isConnected } },
+        } as Parameters<typeof actions.changeState>[0])
+      );
+
+    setConnected(true);
+    // The next message goes to the agent, and the assistant upload isn't part of it.
+    expect(uploads(instance)).toEqual([]);
+    expect(instance.state.get().hasInFlightUploads).toBe(false);
+
+    setConnected(false);
+    expect(uploads(instance).map((upload) => upload.status)).toEqual([
+      'uploading',
+    ]);
+    expect(instance.state.get().hasInFlightUploads).toBe(true);
+    host.calls[0].done.doResolve(dataFor('a'));
   });
 
   it('marks a file failed when onFileUpload throws at once', async () => {
