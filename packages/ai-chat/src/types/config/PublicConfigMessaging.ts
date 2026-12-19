@@ -47,7 +47,7 @@ export interface PublicConfigMessaging extends ChatSDKConfigMessaging<ChatInstan
    * If the request takes longer than PublicConfigMessaging.messageTimeoutSecs than the AbortSignal will be sent.
    *
    * Without it, every send fails, the welcome request included. The message shows as failed,
-   * {@link PublicConfig.onError} reports a message communication error, and {@link ChatInstance.send} rejects with
+   * {@link PublicConfig.onError} reports a message communication error, and {@link ChatInstanceMessaging.send} rejects with
    * an error that names this field.
    */
   customSendMessage?: (
