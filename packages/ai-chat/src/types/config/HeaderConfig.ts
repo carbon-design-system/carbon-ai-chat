@@ -70,7 +70,6 @@ export interface CustomMenuOption {
    *
    * @experimental
    * @deprecated In tests, select the menu option by its visible text instead.
-   * Removed in a 2.x minor release.
    */
   testId?: string;
 }
