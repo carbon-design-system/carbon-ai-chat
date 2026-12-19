@@ -121,7 +121,7 @@ interface WebComponentBridgeOptions {
  * This wrapper uses a generic type that preserves component compatibility across React 17-19.
  * The return type is intentionally loose to avoid breaking existing code that relies on flexible prop types.
  *
- * Without `options`, every `onX` prop is skipped. With `options`, an `onX` prop is assigned when the element declares
+ * Without `options.events`, every `onX` prop is skipped. With it, an `onX` prop is assigned when the element declares
  * it as a property and it is not a key of `options.events`; `@lit/react` binds those keys as listeners.
  */
 export function withWebComponentBridge<C extends React.ComponentType<any>>(
@@ -132,6 +132,8 @@ export function withWebComponentBridge<C extends React.ComponentType<any>>(
   if (!shouldEnableBridge) {
     return Component;
   }
+
+  const events = options?.events;
 
   // eslint-disable-next-line react/display-name
   const Bridged = React.forwardRef((props: any, forwardedRef: any) => {
@@ -159,15 +161,10 @@ export function withWebComponentBridge<C extends React.ComponentType<any>>(
 
         if (isEventProp) {
           // @lit/react binds keys of its events map as listeners, so never
-          // assign those. Without options, skip every onX prop as before. With
-          // options, assign an onX callback the element declares as its own
-          // property; skip native handlers and anything it doesn't declare.
-          if (
-            !options ||
-            key in (options.events ?? {}) ||
-            !(key in element) ||
-            key in HTMLElement.prototype
-          ) {
+          // assign those. Without an events map, skip every onX prop as
+          // before. With one, assign an onX callback the element declares;
+          // skip anything it doesn't declare.
+          if (!events || key in events || !(key in element)) {
             return;
           }
         }

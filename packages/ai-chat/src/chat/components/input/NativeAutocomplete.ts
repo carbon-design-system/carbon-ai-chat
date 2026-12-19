@@ -31,7 +31,10 @@ import type {
   AutocompleteContentRecord,
 } from '../../services/autocompleteContent';
 import type { ChatViewState } from '../../services/chatViewState';
-import { ChatWidthBreakpoint } from '../../../types/state/AppState';
+import {
+  getAutocompleteMaxHeight,
+  isAutocompleteAttached,
+} from './autocompleteLayout';
 
 interface AutocompleteLifetime {
   controller: AutocompleteController;
@@ -117,13 +120,13 @@ class NativeAutocomplete extends NativeChatView {
     this.selectStore(
       (state) => state.chatWidthBreakpoint,
       (breakpoint) => {
-        this.attached = breakpoint !== ChatWidthBreakpoint.WIDE;
+        this.attached = isAutocompleteAttached(breakpoint);
       }
     );
     this.selectStore(
       (state) => state.chatHeight,
       (height) => {
-        this.maxHeight = `${Math.floor(height * 0.4)}px`;
+        this.maxHeight = getAutocompleteMaxHeight(height);
       }
     );
     this.own(() => {
@@ -373,6 +376,9 @@ class NativeAutocomplete extends NativeChatView {
     };
   }
 
+  // Error routing lives in the element, not the controller, because the error
+  // reporter and the active check come from this element's connection to the
+  // chat. The controller has no view state to report through.
   private wrapConfig<
     Config extends AutocompleteConfig | TriggerSuggestionConfig,
   >(lifetime: AutocompleteLifetime, config: Config): Config {

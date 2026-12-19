@@ -46,6 +46,10 @@ import Attachment16 from '@carbon/icons/es/attachment/16.js';
 import { carbonIconToReact } from '../../utils/carbonIcon';
 import { InputActionsMenu } from './InputActionsMenu';
 import { InputActionsInline } from './InputActionsInline';
+import {
+  getAutocompleteMaxHeight,
+  isAutocompleteAttached,
+} from './autocompleteLayout';
 import type { ToolbarAction } from '../../../types/config/HeaderConfig';
 import { WriteableElementName } from '../../../types/instance/WriteableElements';
 import PromptLineWriteableSlot from './PromptLineWriteableSlot';
@@ -553,8 +557,8 @@ function Input(props: InputProps, ref: Ref<InputFunctions>) {
       starters: normalizedStarters,
       promptLineRef,
       isSendDisabled: isSendDisabledFromConfig,
-      attached: chatWidthBreakpoint !== ChatWidthBreakpoint.WIDE,
-      maxHeight: `${Math.floor(chatHeight * 0.4)}px`,
+      attached: isAutocompleteAttached(chatWidthBreakpoint),
+      maxHeight: getAutocompleteMaxHeight(chatHeight),
       onStarterSelected: (text) => {
         // Reflect the inserted text into local state so send-gating reads it,
         // then run the same send path used elsewhere.

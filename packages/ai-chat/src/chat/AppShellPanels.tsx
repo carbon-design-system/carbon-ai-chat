@@ -148,6 +148,10 @@ export const AppShellPanels = React.memo(function AppShellPanels({
   const active = useRef(true);
   const latestDisclaimerRef = useRef(disclaimerRef);
   latestDisclaimerRef.current = disclaimerRef;
+  // Read through a ref so a new requestFocus (one per panel open or close)
+  // doesn't rebuild `parts` and make every open panel request content again.
+  const latestRequestFocus = useRef(requestFocus);
+  latestRequestFocus.current = requestFocus;
   const publishedButton = useRef<CDSButton | null>(null);
   const [nativeReady, setNativeReady] = useState(false);
   const releaseInitialCommit = useRef<() => void>(undefined);
@@ -180,12 +184,13 @@ export const AppShellPanels = React.memo(function AppShellPanels({
     iFramePanelState.messageItem?.title ?? iFramePanelState.messageItem?.source;
   const citationTitle = viewSourcePanelState.citationItem?.title;
   const parts = useMemo<PanelContentParts>(() => {
+    const requestInputFocus = () => latestRequestFocus.current();
     const responseProps =
       item && originalMessage
         ? {
             message: item,
             originalMessage,
-            requestInputFocus: requestFocus,
+            requestInputFocus,
             disableUserInputs: isInputReadonly,
             isMessageForInput: responsePanelState.isMessageForInput,
             scrollElementIntoView: noScroll,
@@ -267,7 +272,6 @@ export const AppShellPanels = React.memo(function AppShellPanels({
     responseTitle,
     item,
     originalMessage,
-    requestFocus,
     isInputReadonly,
     responsePanelState.isMessageForInput,
     serviceManager,
