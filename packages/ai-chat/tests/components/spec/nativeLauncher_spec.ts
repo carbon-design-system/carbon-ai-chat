@@ -31,6 +31,7 @@ import {
 } from '../../../src/types/events/eventBusTypes';
 import {
   applyConfigChange,
+  clearBrowserStorage,
   createBaseConfig,
   makeConfigStore,
   setupAfterEach,
@@ -134,8 +135,7 @@ describe('native launcher', () => {
   // Each wrapper case must boot from a fresh session, not the previous one's.
   beforeEach(() => {
     setupBeforeEach();
-    window.sessionStorage.clear();
-    window.localStorage.clear();
+    clearBrowserStorage();
   });
   afterEach(() => {
     setupAfterEach();

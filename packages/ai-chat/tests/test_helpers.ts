@@ -320,6 +320,15 @@ export const setupBeforeEach = () => {
 };
 
 /**
+ * Clears session and local storage, so a chat booted next starts from a fresh
+ * saved session and view state rather than the previous test's.
+ */
+export const clearBrowserStorage = () => {
+  window.sessionStorage.clear();
+  window.localStorage.clear();
+};
+
+/**
  * Standard afterEach cleanup for tests.
  * Unmounts rendered React trees (running effect/component cleanup) before
  * clearing the DOM, so jsdom/Lit/timer state does not accumulate across the
