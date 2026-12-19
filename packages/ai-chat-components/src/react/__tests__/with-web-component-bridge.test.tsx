@@ -74,7 +74,13 @@ test('skips every onX prop without options', async () => {
   expect(element.onClose).toBeUndefined();
 });
 
-test('assigns declared callback properties when options are given', async () => {
+test('skips every onX prop when options carry no events map', async () => {
+  const onClose = vi.fn();
+  const element = await mount(withWebComponentBridge(Host, {}), { onClose });
+  expect(element.onClose).toBeUndefined();
+});
+
+test('assigns declared callback properties when an events map is given', async () => {
   const onClose = vi.fn();
   const onMissing = vi.fn();
   const element = await mount(withWebComponentBridge(Host, { events: {} }), {
