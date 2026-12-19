@@ -8,7 +8,7 @@
  */
 
 import {
-  isCustomPanelConfigOptions,
+  isLegacyCustomPanelOptions,
   deriveCustomPanelComposition,
   deriveResponsePanelComposition,
   deriveEndChatPrompt,
@@ -88,17 +88,17 @@ describe('custom panel composition', () => {
   ])(
     'recognizes legacy options through their exact marker types: %o',
     (options) => {
-      expect(isCustomPanelConfigOptions(options)).toBe(true);
+      expect(isLegacyCustomPanelOptions(options)).toBe(true);
     }
   );
 
   it('does not mistake shared display options or null markers for legacy controls', () => {
     expect(
-      isCustomPanelConfigOptions({ title: 'Title', hideBackButton: true })
+      isLegacyCustomPanelOptions({ title: 'Title', hideBackButton: true })
     ).toBe(false);
-    expect(isCustomPanelConfigOptions({ hidePanelHeader: true })).toBe(false);
+    expect(isLegacyCustomPanelOptions({ hidePanelHeader: true })).toBe(false);
     expect(
-      isCustomPanelConfigOptions({ hideCloseButton: null, onClickClose: null })
+      isLegacyCustomPanelOptions({ hideCloseButton: null, onClickClose: null })
     ).toBe(false);
   });
 

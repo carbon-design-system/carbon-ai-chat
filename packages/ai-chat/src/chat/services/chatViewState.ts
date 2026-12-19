@@ -12,14 +12,10 @@ import { subscribeToIntl } from '../../shared/utils/intlUtils';
 import type { ServiceManager } from '../../shared/services/ServiceManager';
 import type { IntlShape } from '../../shared/utils/i18n';
 import type { Dimension } from '../../types/utilities/Dimension';
+import type { EndChatConfirmation } from '../utils/panelComposition';
 
 /** A response card's own confirmation, shown in the end-chat panel. */
-interface HumanAgentConfirmation {
-  title?: string;
-  message?: string;
-  onConfirm: () => void;
-  onCancel: () => void;
-}
+type HumanAgentConfirmation = EndChatConfirmation;
 
 interface ChatViewStateSnapshot {
   readonly serviceManager: ServiceManager;

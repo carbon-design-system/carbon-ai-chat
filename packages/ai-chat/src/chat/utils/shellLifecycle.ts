@@ -29,6 +29,7 @@ import type {
   PanelCompositionCallbacks,
 } from './panelComposition';
 import type { InputFunctions, InputProps } from './inputTypes';
+import type { IntlShape } from '../../shared/utils/i18n';
 import type { MainWindowFunctions } from '../../types/utilities/MainWindowFunctions';
 import {
   InputCallbacks,
@@ -108,6 +109,26 @@ const announcerOwners = new WeakMap<
 const WIDTH_BREAKPOINT_STANDARD = 'cds-aichat--standard-width';
 const WIDTH_BREAKPOINT_NARROW = 'cds-aichat--narrow-width';
 const WIDTH_BREAKPOINT_WIDE = 'cds-aichat--wide-width';
+
+type UploadError = NonNullable<InputProps['uploadErrors']>[number];
+
+/** Builds the input's error entry for an upload that failed. */
+function toUploadError(
+  upload: { id: string; file?: { name: string }; errorMessage?: string },
+  intl: IntlShape,
+  recoveryText: string | undefined
+): UploadError {
+  const filename = upload.file?.name ?? '';
+  return {
+    id: upload.id,
+    filename,
+    title: intl.formatMessage(
+      { id: 'fileSharing_uploadErrorTitleWithName' },
+      { filename }
+    ),
+    description: [upload.errorMessage, recoveryText].filter(Boolean).join(' '),
+  };
+}
 
 export interface ShellOptions {
   hostElement?: Element;
@@ -613,42 +634,15 @@ export class ShellLifecycle {
     if (!this.errorInputs || !shallowEqual(errorInputs, this.errorInputs)) {
       this.errorInputs = errorInputs;
       const errors: NonNullable<InputProps['uploadErrors']> = [];
+      const recoveryText = languagePack.fileSharing_uploadErrorRecovery;
       for (const upload of inputFields.files) {
         if (upload.isError) {
-          const filename = upload.file?.name ?? '';
-          errors.push({
-            id: upload.id,
-            filename,
-            title: intl.formatMessage(
-              { id: 'fileSharing_uploadErrorTitleWithName' },
-              { filename }
-            ),
-            description: [
-              upload.errorMessage,
-              languagePack.fileSharing_uploadErrorRecovery,
-            ]
-              .filter(Boolean)
-              .join(' '),
-          });
+          errors.push(toUploadError(upload, intl, recoveryText));
         }
       }
       for (const upload of inputFields.pendingUploads) {
         if (upload.status === 'error') {
-          const filename = upload.file?.name ?? '';
-          errors.push({
-            id: upload.id,
-            filename,
-            title: intl.formatMessage(
-              { id: 'fileSharing_uploadErrorTitleWithName' },
-              { filename }
-            ),
-            description: [
-              upload.errorMessage,
-              languagePack.fileSharing_uploadErrorRecovery,
-            ]
-              .filter(Boolean)
-              .join(' '),
-          });
+          errors.push(toUploadError(upload, intl, recoveryText));
         }
       }
       errors.sort((a, b) =>

@@ -105,7 +105,11 @@ class LauncherView extends NativeChatView {
           state.persistedToBrowserStorage.showUnreadIndicator,
       }),
       (state) => {
-        Object.assign(this, state);
+        this.isLauncherVisible = state.isLauncherVisible;
+        this.isMainWindowOpen = state.isMainWindowOpen;
+        this.launcherIsExpanded = state.launcherIsExpanded;
+        this.shouldStartCounter = state.shouldStartCounter;
+        this.showUnreadIndicator = state.showUnreadIndicator;
       },
       shallowEqual
     );
@@ -172,6 +176,11 @@ class LauncherView extends NativeChatView {
         '.cds-aichat--launcher-extended__text-holder'
       ),
     });
+    // The visibility check keeps a greeting that main keeps. Main collapses it
+    // from a React effect, and its launcher unmounts as soon as the main
+    // window opens, so opening the chat any way but a launcher click leaves
+    // the greeting expanded for the next time the launcher shows. This
+    // element hears that store change before React removes it.
     if (
       this.isLauncherVisible &&
       this.isMainWindowOpen &&
