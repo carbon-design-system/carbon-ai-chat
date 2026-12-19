@@ -567,7 +567,6 @@ export interface ServiceDesk {
    *
    * @param isTyping If true, indicates that the user is typing. False indicates the user has stopped typing.
    * @returns Returns a Promise that resolves when the service desk has successfully handled the call.
-   * @since 5.1.1
    */
   userTyping?: (isTyping: boolean) => Promise<void>;
 
