@@ -14,9 +14,6 @@
  * chat's whole session, and the `humanAgentState` setting of a conversation with no interface uses it
  * for the human agent connection alone.
  *
- * A `createChatSDK` function that starts a conversation with no interface arrives with the
- * `@carbon/ai-chat/sdk` entry point in a 2.x minor release.
- *
  * @typeParam S The state that is saved and restored.
  * @category SDK
  */
