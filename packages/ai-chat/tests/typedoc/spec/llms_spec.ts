@@ -33,15 +33,21 @@ jest.mock('typedoc', () => {
   };
 });
 
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { serializeMarkdown } from '../../../docs/typedoc/apiIndexMarkdown';
-import { writeLlms } from '../../../docs/typedoc/llmsOutput';
 import {
+  alternateMismatches,
+  plannedMarkdownPages,
+  writeLlms,
+} from '../../../docs/typedoc/llmsOutput';
+import {
+  alternateHref,
   findBrokenLinks,
   llmsMarkdownOptions,
+  markdownPages,
   serializeGuide,
   serializeLlmsFiles,
   serializeLlmsTxt,
@@ -249,6 +255,67 @@ describe('serializeGuide', () => {
   });
 });
 
+describe('markdownPages', () => {
+  it('names every file serializeLlmsFiles writes besides llms.txt', () => {
+    const files = serializeLlmsFiles(RECORDS, GUIDES, META);
+    const written = Object.keys(files).filter((p) => p !== 'llms.txt');
+    expect([...markdownPages(RECORDS, GUIDES)].sort()).toEqual(written.sort());
+  });
+
+  it('leaves out members, which have no page of their own', () => {
+    expect(
+      [...markdownPages(RECORDS, GUIDES)].some((p) => p.includes('#'))
+    ).toBe(false);
+  });
+});
+
+describe('alternateHref', () => {
+  it('points at the copy beside the page, relative to it', () => {
+    expect(alternateHref('interfaces/Type_reference.Widget.html')).toBe(
+      './Type_reference.Widget.html.md'
+    );
+    expect(alternateHref('documents/Guide.Legacy_(old).html')).toBe(
+      './Guide.Legacy_%28old%29.html.md'
+    );
+  });
+});
+
+describe('alternateMismatches', () => {
+  const files = {
+    'llms.txt': '',
+    'documents/Guide.Legacy_(old).html.md': '',
+    'enums/Type_reference.Color.html.md': '',
+  };
+
+  it('passes when each link has a file and each file a link', () => {
+    expect(
+      alternateMismatches(
+        files,
+        new Map([
+          [
+            'documents/Guide.Legacy_(old).html',
+            './Guide.Legacy_%28old%29.html.md',
+          ],
+          ['enums/Type_reference.Color.html', './Type_reference.Color.html.md'],
+        ])
+      )
+    ).toEqual([]);
+  });
+
+  it('reports a link to a missing file and a file no page links', () => {
+    expect(
+      alternateMismatches(
+        files,
+        new Map([['modules.html', './modules.html.md']])
+      )
+    ).toEqual([
+      'modules.html has an alternate link to missing ./modules.html.md',
+      'no page has an alternate link to documents/Guide.Legacy_(old).html.md',
+      'no page has an alternate link to enums/Type_reference.Color.html.md',
+    ]);
+  });
+});
+
 describe('findBrokenLinks', () => {
   const files = serializeLlmsFiles(RECORDS, GUIDES as any, META);
 
@@ -312,13 +379,22 @@ describe('writeLlms', () => {
         warn: () => {},
       },
     };
-    writeLlms(app, { project, outputDirectory: out } as any, '1.0.0');
+    const planned = plannedMarkdownPages(app, project);
+    writeLlms(
+      app,
+      { project, outputDirectory: out } as any,
+      '1.0.0',
+      o.alternates
+    );
     const files: Record<string, string> = {};
     for (const path of o.read) {
       files[path] = readFileSync(join(out, path), 'utf8');
     }
+    const written = readdirSync(out, { recursive: true })
+      .map(String)
+      .filter((path) => path.endsWith('.md'));
     rmSync(out, { recursive: true, force: true });
-    return { errors, files };
+    return { errors, files, planned, written };
   }
 
   const doc = (name: string, content: any[] = []): any => ({
@@ -352,6 +428,19 @@ describe('writeLlms', () => {
 
   it('logs nothing when every link resolves', () => {
     expect(runGuide([text('Plain text.')]).errors).toEqual([]);
+  });
+
+  it('logs an error for a copy no page links', () => {
+    const guide = doc('Guide');
+    const { errors } = write({
+      documents: [guide],
+      urls: [[guide, 'documents/Guide.html']],
+      read: [],
+      alternates: new Map(),
+    });
+    expect(errors).toEqual([
+      'llmsPlugin: no page has an alternate link to documents/Guide.html.md',
+    ]);
   });
 
   describe('with guides and API pages', () => {
@@ -390,7 +479,7 @@ describe('writeLlms', () => {
     first.content[0].target = member;
     const second = doc('Second');
     const attached = doc('Attached');
-    const { errors, files } = write({
+    const { errors, files, planned, written } = write({
       // Reverse of projectDocuments order, as the alphabetical sort leaves it.
       documents: [second, first, other],
       extra: [attached],
@@ -454,6 +543,11 @@ describe('writeLlms', () => {
 
     it('finds every link', () => {
       expect(errors).toEqual([]);
+    });
+
+    it('plans the same pages it writes', () => {
+      expect(written.length).toBeGreaterThan(1);
+      expect([...planned].sort()).toEqual(written.sort());
     });
   });
 });

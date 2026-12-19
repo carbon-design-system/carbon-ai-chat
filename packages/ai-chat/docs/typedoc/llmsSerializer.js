@@ -223,6 +223,31 @@ function flatten(guides) {
 }
 
 /**
+ * Every `.md` path the build writes besides `llms.txt`: one per guide and one
+ * per top-level API page. The plugin's alternate links read the same set.
+ *
+ * @param {import("./apiIndexCore.js").ApiRecord[]} records
+ * @param {Guide[]} guides
+ * @returns {Set<string>}
+ */
+export function markdownPages(records, guides) {
+  return new Set([
+    ...flatten(guides).map((g) => mdPath(g.url)),
+    ...records.filter((r) => r.parent === null).map((r) => mdPath(r.url)),
+  ]);
+}
+
+/**
+ * The `href` an HTML page uses to link its `.md` copy. Relative to the page,
+ * so it works in every synced tree.
+ *
+ * @param {string} pageUrl Output-relative page URL ("documents/Overview.html").
+ */
+export function alternateHref(pageUrl) {
+  return `./${encode(posix.basename(mdPath(pageUrl)))}`;
+}
+
+/**
  * Every file the plugin writes, keyed by output-relative path.
  *
  * @param {import("./apiIndexCore.js").ApiRecord[]} records
@@ -232,10 +257,7 @@ function flatten(guides) {
  */
 export function serializeLlmsFiles(records, guides, meta) {
   const allGuides = flatten(guides);
-  const mdPages = new Set([
-    ...allGuides.map((g) => mdPath(g.url)),
-    ...records.filter((r) => r.parent === null).map((r) => mdPath(r.url)),
-  ]);
+  const mdPages = markdownPages(records, guides);
   const files = {
     'llms.txt': serializeLlmsTxt(records, guides, meta),
     ...serializeMarkdown(records, meta, llmsMarkdownOptions(records, mdPages)),
