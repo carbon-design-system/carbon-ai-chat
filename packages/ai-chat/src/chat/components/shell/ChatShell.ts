@@ -23,6 +23,34 @@ import {
   type ShellLayoutTargets,
 } from './renderShellLayout';
 
+/** What a binding last published: its setter and the element it was given. */
+interface PublishedElement<Element> {
+  setter?: (element: Element | null) => void;
+  element?: Element;
+}
+
+/**
+ * Tells `setter` about `element` when either changed since `published`. The
+ * previous setter first hears null for the previous element. Returns the new
+ * record, or `published` when nothing changed.
+ */
+function publishOnChange<Element>(
+  published: PublishedElement<Element>,
+  setter: ((element: Element | null) => void) | undefined,
+  element: Element | undefined
+): PublishedElement<Element> {
+  if (published.setter === setter && published.element === element) {
+    return published;
+  }
+  if (published.element) {
+    published.setter?.(null);
+  }
+  if (element) {
+    setter?.(element);
+  }
+  return { setter, element };
+}
+
 @carbonElement('cds-aichat-chat-shell')
 class ChatShell extends NativeChatView {
   @property({ attribute: false }) layout?: ShellLayoutInputs;
@@ -41,10 +69,8 @@ class ChatShell extends NativeChatView {
   private messageTarget?: HTMLDivElement;
   private targets?: ShellLayoutTargets;
   private committedMessages?: { target: HTMLElement; generation: number };
-  private publishedInput?: ChatInput;
-  private publishedPanels?: NativePanels;
-  private inputBinding?: ShellLayoutBindings['setInputElement'];
-  private panelBinding?: ShellLayoutBindings['setPanelElement'];
+  private publishedInput: PublishedElement<ChatInput> = {};
+  private publishedPanels: PublishedElement<NativePanels> = {};
   private targetCallback?: ChatShell['onTargetsReady'];
   private waiters = new Set<() => void>();
   private readonly refs: ShellLayoutRefs = {
@@ -259,34 +285,16 @@ class ChatShell extends NativeChatView {
   }
 
   private publishBindings(): void {
-    const inputBinding = this.bindings?.setInputElement;
-    if (
-      this.inputBinding !== inputBinding ||
-      this.publishedInput !== this.input
-    ) {
-      if (this.publishedInput) {
-        this.inputBinding?.(null);
-      }
-      this.inputBinding = inputBinding;
-      this.publishedInput = this.input;
-      if (this.input) {
-        inputBinding?.(this.input);
-      }
-    }
-    const panelBinding = this.bindings?.setPanelElement;
-    if (
-      this.panelBinding !== panelBinding ||
-      this.publishedPanels !== this.panels
-    ) {
-      if (this.publishedPanels) {
-        this.panelBinding?.(null);
-      }
-      this.panelBinding = panelBinding;
-      this.publishedPanels = this.panels;
-      if (this.panels) {
-        panelBinding?.(this.panels);
-      }
-    }
+    this.publishedInput = publishOnChange(
+      this.publishedInput,
+      this.bindings?.setInputElement,
+      this.input
+    );
+    this.publishedPanels = publishOnChange(
+      this.publishedPanels,
+      this.bindings?.setPanelElement,
+      this.panels
+    );
   }
 
   private publishTargets(): void {
