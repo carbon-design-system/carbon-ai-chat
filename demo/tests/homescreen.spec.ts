@@ -124,16 +124,23 @@ test('homescreen greeting updates', async ({ page }) => {
   await checkAccessibility(chatWidget, 'Homescreen - Updated Greeting');
 });
 
-for (const framework of ['react', 'web-component']) {
+// Each framework runs in one layout and direction, so a failure names all
+// three: the combination is in the test title.
+const HOSTS = [
+  { framework: 'react', layout: 'float', direction: 'ltr' },
+  { framework: 'web-component', layout: 'sidebar', direction: 'rtl' },
+] as const;
+
+for (const { framework, layout, direction } of HOSTS) {
   for (const keyboard of [false, true]) {
-    test(`${framework} home starters and back navigation with ${keyboard ? 'keyboard' : 'mouse'}`, async ({
+    test(`${framework} (${layout}, ${direction}) home starters and back navigation with ${keyboard ? 'keyboard' : 'mouse'}`, async ({
       page,
     }) => {
       await prepareDemoPage(page, {
         settings: {
           framework,
-          layout: framework === 'react' ? 'float' : 'sidebar',
-          direction: framework === 'react' ? 'ltr' : 'rtl',
+          layout,
+          direction,
           writeableElements: 'false',
         },
       });
@@ -162,13 +169,16 @@ for (const framework of ['react', 'web-component']) {
       await waitForChatReady(page, {
         panelTestId: PageObjectId.HOME_SCREEN_PANEL,
       });
-      await expect(page.locator('html')).toHaveAttribute(
-        'dir',
-        framework === 'react' ? 'ltr' : 'rtl'
-      );
+      await expect(page.locator('html')).toHaveAttribute('dir', direction);
       await expect(page.locator('cds-aichat-custom-element')).toHaveCount(
         framework === 'react' ? 0 : 1
       );
+      if (!keyboard) {
+        await checkAccessibility(
+          page.getByTestId(PageObjectId.CHAT_WIDGET),
+          `Homescreen - starters (${framework}, ${layout}, ${direction})`
+        );
+      }
 
       const sends: { text: string; source: MessageSendSource }[] = [];
       await page.exposeFunction('recordHomeSend', (value) => sends.push(value));
@@ -230,7 +240,10 @@ for (const framework of ['react', 'web-component']) {
       await expect(
         page.getByTestId(PageObjectId.HOME_SCREEN_PANEL)
       ).toBeHidden();
-      // Removing the focused return button currently leaves focus on the page.
+      // Removing the focused return button leaves focus on the page body.
+      // `main` does the same: its return button unmounts and nothing moves
+      // focus. Where focus goes when a panel closes is defined in
+      // https://github.com/carbon-design-system/carbon-ai-chat/issues/2966.
       await expect(page.locator('body')).toBeFocused();
       await page.evaluate(() => window.chatInstance.requestFocus());
       await expect(page.getByTestId(PageObjectId.INPUT)).toBeFocused();
