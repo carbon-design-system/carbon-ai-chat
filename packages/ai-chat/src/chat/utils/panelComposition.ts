@@ -403,6 +403,7 @@ function handleConfirmationKey(
 
 export type {
   PanelName,
+  EndChatConfirmation,
   PanelViewInputs,
   PanelCompositionCallbacks,
   PanelOpenAnimation,
