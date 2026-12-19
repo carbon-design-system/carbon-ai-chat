@@ -576,6 +576,19 @@ describe('messaging.failTurn (#2354)', () => {
     }
   );
 
+  it('drops the failure mark once the host removes the response, so a retry under its ID streams clean', async () => {
+    const { instance, request } = await streamingTurn('upsert');
+    await instance.messaging.failTurn();
+    await instance.messaging.removeMessages(['response-1']);
+
+    await writePartial(instance, 'upsert', request, 'response-1', 'Retry');
+
+    expect(textOf(instance, 'response-1')).toEqual(['Retry']);
+    expect(
+      messageOf(instance, 'response-1').history?.error_state
+    ).toBeUndefined();
+  });
+
   it('rejects an unknown ID, an earlier turn, and an empty conversation, without onError', async () => {
     const sender = host('none', { resolve: true });
     const { instance, onError } = await chatWith(sender);

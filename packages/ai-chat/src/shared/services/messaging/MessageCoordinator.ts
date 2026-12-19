@@ -943,6 +943,8 @@ class MessageCoordinator {
 
   responseRemoved(messageID: string) {
     this.state.responseRemoved(messageID);
+    // A retry under the same ID starts without the old turn's failure mark.
+    this.failedWhileStreaming.delete(messageID);
     this.publish();
   }
 
@@ -986,7 +988,7 @@ class MessageCoordinator {
 
   /**
    * Records a response `failTurn` marked `FAILED_WHILE_STREAMING`, so a late upsert from the host
-   * keeps the mark. Restart forgets them with the conversation.
+   * keeps the mark. Removing the response or a restart forgets it.
    */
   markResponseFailedWhileStreaming(messageID: string) {
     this.failedWhileStreaming.add(messageID);
