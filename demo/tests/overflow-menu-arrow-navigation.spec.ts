@@ -14,10 +14,16 @@ import {
   openChatWindow,
   waitForChatReady,
   waitForSetChatConfigApplied,
+  setupAccessibilityChecker,
+  checkAccessibility,
 } from './utils';
 
 // Import types for window.setChatConfig without emitting runtime code
 import type {} from '../types/window';
+
+test.beforeAll(() => {
+  setupAccessibilityChecker();
+});
 
 // Setup common to all tests
 test.beforeEach(async ({ page }) => {
@@ -141,6 +147,10 @@ for (const framework of ['react', 'web-component']) {
     // Open the chat interface and wait for it to be ready
     await openChatWindow(page);
     await waitForChatReady(page, { panelTestId: PageObjectId.MAIN_PANEL });
+    await checkAccessibility(
+      page.getByTestId(PageObjectId.CHAT_WIDGET),
+      `Header - menu and AI label (${framework})`
+    );
 
     // Open the overflow menu
     await openOverflowMenu(page);
@@ -174,7 +184,7 @@ for (const framework of ['react', 'web-component']) {
       framework === 'react' ? 0 : 1
     );
     const aiLabel = page.getByRole('button', {
-      name: 'AI - Show information',
+      name: 'AI - AI explained',
       exact: true,
     });
     await aiLabel.focus();
@@ -207,21 +217,28 @@ for (const framework of ['react', 'web-component']) {
     await expect(panelButton).toBeFocused();
     await panelButton.click();
     await expect(panelButton).toBeHidden();
-    // The parent header also leaves page focus after this programmatic panel flow.
+    // Closing the panel leaves focus on the page body. `main` does the same:
+    // its panel close handler moves no focus. Where focus goes when a panel
+    // closes is defined in
+    // https://github.com/carbon-design-system/carbon-ai-chat/issues/2966.
     await expect(page.locator('body')).toBeFocused();
-    await opener.evaluate((button) => {
-      let node: Element | null = button;
-      while (node) {
-        if (node.localName === 'cds-aichat-header-view') {
-          (node as HTMLElement & { requestFocus(): boolean }).requestFocus();
-          return;
-        }
-        const root = node.getRootNode();
-        node =
-          node.parentElement ?? (root instanceof ShadowRoot ? root.host : null);
-      }
-      throw new Error('Native header focus handle is missing');
-    });
-    await expect(opener).toBeFocused();
+    // The chat moves focus into a header through this method, by way of the
+    // header's React handle.
+    // A panel can render its own header view, so pick the one holding the
+    // opener.
+    await page
+      .locator('cds-aichat-header-view', { has: opener })
+      .evaluate((el: HTMLElement & { requestFocus(): boolean }) =>
+        el.requestFocus()
+      );
+    // The header focuses its navigation first, here the overflow menu.
+    await expect
+      .poll(() =>
+        page
+          .locator('cds-overflow-menu')
+          .first()
+          .evaluate((node) => node.matches(':focus-within'))
+      )
+      .toBe(true);
   });
 }
