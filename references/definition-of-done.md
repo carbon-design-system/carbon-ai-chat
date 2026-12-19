@@ -27,7 +27,7 @@ For each new runtime branch, name the contract test that fails when it breaks. I
 
 Always run `npm run lint` + `npm run lint:license` before opening a PR if you touched more than one file.
 
-If you deleted a file, dropped an `export`, or removed the last caller of one, also run `npm run lint:dead` — knip fails on source files nothing imports and on exports nothing reads. CI runs it in the `lint` job, so running it here catches an orphan before your push does.
+If you deleted a file, dropped an `export`, or removed the last caller of one, also run `npm run lint:dead`. knip fails on source files nothing imports and on exports nothing reads. CI runs it in the `lint` job, so running it here catches an orphan before your push does.
 
 Report a gate in your hand-back to the developer by showing it: the command you ran and what its output said. PR content follows [caic-pr](../.bob/skills/caic-pr/SKILL.md), which leaves out checks CI runs. "Tests pass" is a claim about the gate, not the gate — and a gate that goes green because an assertion was loosened, a case was deleted, a case was skipped, or a snapshot was regenerated to match current output is not the gate passing either. If you had to change a proof to get green, say which one and why; that is a finding, not a step. The result of a test that reads built output also names the build it ran against, or says that build freshness is unknown → [report the build with the test](commands.md#report-the-build-with-the-test).
 
