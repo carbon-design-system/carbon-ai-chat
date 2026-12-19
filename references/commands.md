@@ -16,10 +16,11 @@ Load this when you need to build, watch, lint, format, test, or run an example/S
 | Build only the ai-chat stack (components + ai-chat + demo) | `npm run aiChat:build` |
 | Build the ai-chat stack + generate TypeDoc | `npm run aiChat:build:docs` |
 | Build example applications | `npm run examples:build` |
-| Lint (eslint on `packages/`, `scripts/`, `tools/`) | `npm run lint` |
+| Lint (eslint on `packages/`, `scripts/`, `tools/`, `demo/`, `examples/`) | `npm run lint` |
 | Stylelint | `npm run lint:styles` |
 | License header check | `npm run lint:license` |
-| Dead-code check (knip) | `npm run lint:dead` |
+| Dead-code check (knip; CI runs it in the `lint` job) | `npm run lint:dead` |
+| Commit messages since a base (commitlint; CI checks every commit in a PR, and the PR title) | `npm run lint:commits -- --from origin/next` |
 | Prettier check / write | `npm run format` / `npm run format:write` |
 | Package tests and the root tool tests, run concurrently (`@carbon/ai-chat`, `@carbon/ai-chat-components`, `test:versions`, `test:host-entry-consumer`, and the rest). It skips the demo and the examples. | `npm run test` |
 | Just the package tests / just the root tool tests | `npm run test:packages` / `npm run test:root` |

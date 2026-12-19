@@ -38,6 +38,14 @@ const config = [
       // also covers demo/ and examples/* which may emit to dist/
       'demo/*/dist/**',
       'examples/*/dist/**',
+      // demo/ and examples/ build, test and vendored output
+      '**/dist/**',
+      '**/.next/**',
+      '**/vendor/**',
+      'demo/.generated/**',
+      '**/test-results/**',
+      '**/playwright-report/**',
+      '**/coverage/**',
       '**/node_modules/**',
       '**/*.snap.js',
       'packages/ai-chat/tasks/rollup.aichat.js',

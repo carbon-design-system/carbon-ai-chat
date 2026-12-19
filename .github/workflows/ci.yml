@@ -231,6 +231,8 @@ jobs:
         run: npm ci --prefer-offline
       - name: Lint
         run: npm run lint && npm run lint:styles
+      - name: Dead-code check
+        run: npm run lint:dead
 
   license:
     runs-on: ubuntu-latest
@@ -250,6 +252,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # 👇 Full history, so commitlint can read every commit in the PR
+          fetch-depth: 0
       - name: Use Node.js version from .nvmrc
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -261,6 +266,21 @@ jobs:
         run: npm run validate:agents
       - name: Validate agent skills
         run: npm run validate:skills
+      - name: Validate ADRs
+        run: npm run validate:adrs
+      - name: Lint commit messages
+        # 👇 Bots write their own commit messages
+        if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]' && github.actor != 'renovate[bot]'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: npm run lint:commits -- --from "$BASE_SHA" --to "$HEAD_SHA" --verbose
+      - name: Lint PR title
+        # 👇 A squash merge uses the PR title as the commit header
+        if: github.event_name == 'pull_request'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: printf '%s\n' "$PR_TITLE" | npm run lint:pr-title
       - name: Check agent configs match the deny list
         run: npm run validate:agent-config
       - name: Test the deny list generator and guard
