@@ -45,10 +45,10 @@ export interface ChatSDKConfigMessaging<
    * previous call settles. If the promise rejects, the turn fails.
    *
    * The abort signal in `options` fires when the send times out, is stopped, or the conversation
-   * restarts.
+   * restarts, and when you fail the running turn with {@link ChatInstanceMessaging.failTurn}.
    *
    * Without it, every send fails, the welcome request included. The message shows as failed,
-   * {@link PublicConfig.onError} reports a message communication error, and {@link ChatInstance.send}
+   * {@link PublicConfig.onError} reports a message communication error, and {@link ChatInstanceMessaging.send}
    * rejects with an error that names this field.
    */
   customSendMessage?: (
