@@ -9,8 +9,7 @@
 
 /**
  * The headless SDK's entry. It's internal in 1.x: no package entry point
- * exports it, and `@carbon/ai-chat/sdk` publishes it in a 2.x minor release
- * (#1834).
+ * exports it.
  */
 
 import type { ChatSDKConfig } from '../types/config/ChatSDKConfig';
