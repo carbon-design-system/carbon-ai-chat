@@ -7,8 +7,6 @@
  *  @license
  */
 
-import { ContextProvider } from '@lit/context';
-import { LitElement, nothing } from 'lit';
 import {
   Node as TiptapNode,
   type Extension,
@@ -27,36 +25,25 @@ import type {
   InputFunctions,
   InputProps,
 } from '../../../src/chat/utils/inputTypes';
-import { ChatMountState } from '../../../src/chat/services/chatMountState';
-import { AutocompleteContent } from '../../../src/chat/services/autocompleteContent';
 import type { ServiceManager } from '../../../src/sdk/services/ServiceManager';
-import { chatMountStateContext } from '../../../src/web-components/shared/chat-mount-state-context';
-import { createIntl } from '../../../src/sdk/utils/i18n';
 import actions from '../../../src/sdk/store/actions';
 import { selectInputState } from '../../../src/sdk/store/selectors';
 import * as draftUtils from '../../../src/chat/utils/restoreInputDraft';
 import * as miscUtils from '../../../src/sdk/utils/miscUtils';
 import {
   applyConfigChange,
+  createInputServiceManager,
+  disconnectNativeInputHosts,
+  flushNativeInput as flush,
   makeConfigStore,
+  mountNativeInputHost,
   setupAfterEach,
   setupBeforeEach,
+  type TestMountStateProvider,
 } from '../../test_helpers';
 import { viewActions } from '../../../src/chat/state';
 import { InputActionsService } from '../../../src/sdk/services/InputActionsService';
 import { ViewConnection } from '../../../src/sdk/services/viewBindings';
-
-class InputProvider extends LitElement {
-  readonly provider = new ContextProvider(this, {
-    context: chatMountStateContext,
-  });
-  render() {
-    return nothing;
-  }
-}
-customElements.define('test-native-input-provider', InputProvider);
-const states = new Set<ChatMountState>();
-const owners = new Set<AutocompleteContent>();
 
 function deferred<Value>() {
   let resolve: (value: Value) => void;
@@ -68,17 +55,6 @@ function deferred<Value>() {
   return { promise, resolve, reject };
 }
 
-async function flush(view: ChatInput) {
-  for (let index = 0; index < 5; index += 1) {
-    await Promise.resolve();
-    await view.updateComplete;
-    await view.querySelector<PromptLineElement>('cds-aichat-prompt-line')
-      ?.updateComplete;
-    await view.querySelector<FileUploads>('cds-aichat-file-uploads')
-      ?.updateComplete;
-  }
-}
-
 async function fixture(
   overrides: Partial<InputProps> = {},
   prepare?: (store: ReturnType<typeof makeConfigStore>) => void,
@@ -87,25 +63,9 @@ async function fixture(
   const store = makeConfigStore({});
   prepare?.(store);
   let currentHandle: InputFunctions | null = null;
-  const errorOccurred = jest.fn();
-  const manager = {
-    store,
-    intl: createIntl({ locale: 'en', messages: store.getState().languagePack }),
-    actions: { errorOccurred },
-  } as unknown as ServiceManager;
-  const state = new ChatMountState(manager, { width: 800, height: 600 });
-  state.connect();
-  states.add(state);
+  const { manager, errorOccurred } = createInputServiceManager(store);
+  const { state, provider, owner } = await mountNativeInputHost(manager);
   const announce = jest.spyOn(state.announcer, 'announce');
-  const provider = document.createElement(
-    'test-native-input-provider'
-  ) as InputProvider;
-  provider.provider.setValue(state);
-  document.body.append(provider);
-  await provider.updateComplete;
-  const owner = new AutocompleteContent(provider);
-  owner.connect();
-  owners.add(owner);
   const view = document.createElement('cds-aichat-chat-input');
   // The shell publishes whatever handle this event carries.
   view.addEventListener(
@@ -179,10 +139,7 @@ function update(view: ChatInput, props: Partial<InputProps>) {
 beforeEach(setupBeforeEach);
 afterEach(() => {
   document.body.replaceChildren();
-  owners.forEach((owner) => owner.disconnect());
-  owners.clear();
-  states.forEach((state) => state.disconnect());
-  states.clear();
+  disconnectNativeInputHosts();
   setupAfterEach();
   jest.restoreAllMocks();
   jest.useRealTimers();
@@ -1145,8 +1102,8 @@ it('notifies handle creation when context first arrives after attachment', async
   view.remove();
   await Promise.resolve();
   const provider = document.createElement(
-    'test-native-input-provider'
-  ) as InputProvider;
+    'test-mount-state-provider'
+  ) as TestMountStateProvider;
   document.body.append(provider);
   await provider.updateComplete;
   const late = document.createElement('cds-aichat-chat-input');

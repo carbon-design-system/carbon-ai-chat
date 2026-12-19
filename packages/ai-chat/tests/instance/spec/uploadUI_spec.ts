@@ -303,8 +303,8 @@ describe('upload UI wiring – handleFileSelectedForUpload', () => {
     consoleSpy.mockRestore();
   });
 
-  // #2351 O5: isOn only draws the attach button, so onFileUpload alone is valid config.
-  it('logs no error at startup when onFileUpload is provided but isOn is omitted (#2351 O5)', async () => {
+  // isOn only draws the attach button, so onFileUpload alone is valid config.
+  it('logs no error at startup when onFileUpload is provided but isOn is omitted', async () => {
     const consoleSpy = jest
       .spyOn(console, 'error')
       .mockImplementation(() => {});
