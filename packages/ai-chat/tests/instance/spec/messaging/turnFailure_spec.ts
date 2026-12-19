@@ -362,6 +362,70 @@ describe('messaging.failTurn (#2354)', () => {
     expect(instance.state.get().status).toBe('error');
   });
 
+  it('fails an older turn from a late chunk that lands during a newer turn, leaving the newer one alone', async () => {
+    // The first turn streams by chunk and finishes; the second holds, so it stays the current
+    // request when a late chunk for the first turn's response arrives.
+    const sender = host('none', { resolve: true });
+    const holdSecond = resolvablePromise<void>();
+    sender.customSendMessage = async (request, { signal }, instance) => {
+      sender.turns.push({ request, signal });
+      signal.addEventListener('abort', () =>
+        sender.log.push(`abort ${request.id} ${signal.reason}`)
+      );
+      if (sender.turns.length === 1) {
+        await instance.messaging.addMessageChunk({
+          streaming_metadata: { response_id: 'response-1' },
+          partial_item: {
+            response_type: MessageResponseTypes.TEXT,
+            text: 'One',
+            streaming_metadata: { id: 'item-1' },
+          },
+        });
+        await instance.messaging.addMessageChunk({
+          final_response: {
+            id: 'response-1',
+            request_id: request.id,
+            output: {
+              generic: [
+                {
+                  response_type: MessageResponseTypes.TEXT,
+                  text: 'One',
+                  streaming_metadata: { id: 'item-1' },
+                },
+              ],
+            },
+          },
+        });
+        return;
+      }
+      await holdSecond;
+    };
+    const { instance } = await chatWith(sender);
+    await instance.messaging.send('First');
+    const second = instance.messaging.send('Second');
+    await waitFor(() => expect(sender.turns).toHaveLength(2));
+    const [first, next] = sender.turns;
+    await instance.messaging.addMessageChunk({
+      streaming_metadata: {
+        response_id: 'response-1',
+        request_id: first.request.id,
+      },
+      partial_item: {
+        response_type: MessageResponseTypes.TEXT,
+        text: ' late',
+        streaming_metadata: { id: 'item-2' },
+      },
+    });
+
+    await instance.messaging.failTurn({ messageID: 'response-1' });
+
+    expect(instance.state.get().error.messageID).toBe(first.request.id);
+    // The late chunk ran while the second turn was current, but the abort is not the second turn's.
+    expect(next.signal.aborted).toBe(false);
+    holdSecond.doResolve();
+    await second;
+  });
+
   it('settles a stream with no request_id as part of the last turn', async () => {
     const sender = host('none', { resolve: true });
     const { instance } = await chatWith(sender);

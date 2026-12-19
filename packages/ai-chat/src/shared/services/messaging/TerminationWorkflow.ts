@@ -240,9 +240,18 @@ class TerminationWorkflow {
   /** Aborts every controller the turn's send and streams listen to. They're usually one. */
   private abortTurn({ key, pending, ownerless }: FailTarget) {
     const { messageCoordinator } = this.serviceManager;
+    // A chunk maps its response to whichever request is current when it lands, so an older
+    // turn's late chunk can point at a newer turn's controller. That one isn't this turn's.
+    const otherTurnController = pending
+      ? undefined
+      : messageCoordinator.getCurrentRequest()?.sendMessageController;
     const controllers = new Set<AbortController>();
     const add = (controller: AbortController | undefined) => {
-      if (controller && !controller.signal.aborted) {
+      if (
+        controller &&
+        !controller.signal.aborted &&
+        controller !== otherTurnController
+      ) {
         controllers.add(controller);
       }
     };
