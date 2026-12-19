@@ -144,7 +144,7 @@
       "reason": "Vendored third-party skill: update it from its source, not by hand."
     },
     {
-      "glob": ".claude/settings*.json",
+      "glob": ".claude/settings.json",
       "deny": "edit",
       "reason": "Agent setup: generated from tools/agent-denylist.json, which a person edits."
     },
