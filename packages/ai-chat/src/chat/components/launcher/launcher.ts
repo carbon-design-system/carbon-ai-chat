@@ -105,7 +105,11 @@ class LauncherView extends NativeChatView {
           state.persistedToBrowserStorage.showUnreadIndicator,
       }),
       (state) => {
-        Object.assign(this, state);
+        this.isLauncherVisible = state.isLauncherVisible;
+        this.isMainWindowOpen = state.isMainWindowOpen;
+        this.launcherIsExpanded = state.launcherIsExpanded;
+        this.shouldStartCounter = state.shouldStartCounter;
+        this.showUnreadIndicator = state.showUnreadIndicator;
       },
       shallowEqual
     );
