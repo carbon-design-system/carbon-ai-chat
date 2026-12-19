@@ -13,8 +13,14 @@ import {
   expectNoCspViolations,
   openChatWindow,
   prepareDemoPage,
+  setupAccessibilityChecker,
+  checkAccessibility,
 } from './utils';
 import type {} from '../types/window';
+
+test.beforeAll(() => {
+  setupAccessibilityChecker();
+});
 
 async function prepareHost(page: Page, framework: string) {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -270,6 +276,14 @@ for (const framework of ['react', 'web-component']) {
       body.getByText('Panel error proof', { exact: true })
     ).toBeVisible();
     await expect(body.locator('strong')).toHaveText('bold body');
+    const illustration = body.locator('svg[aria-hidden="true"]');
+    // The light illustration draws its floor shadow with a gradient; the dark
+    // one uses a flat fill at a quarter opacity.
+    await expect(illustration.locator('polygon')).not.toHaveAttribute(
+      'opacity',
+      /.*/
+    );
+    await checkAccessibility(body, `Error panel body (${framework})`);
     const target = await body
       .locator('.cds-aichat--catastrophic-error__error-body')
       .elementHandle();
@@ -295,6 +309,10 @@ for (const framework of ['react', 'web-component']) {
     await expect(
       body.getByText('Cannot reach Panel Assistant.', { exact: true })
     ).toBeVisible();
+    await expect(illustration.locator('polygon')).toHaveAttribute(
+      'opacity',
+      '0.25'
+    );
     await expect(
       body.getByRole('button', { name: 'Try again', exact: true })
     ).toHaveCount(0);

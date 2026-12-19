@@ -31,6 +31,7 @@ import {
 } from '../../../src/types/events/eventBusTypes';
 import {
   applyConfigChange,
+  clearBrowserStorage,
   createBaseConfig,
   makeConfigStore,
   setupAfterEach,
@@ -134,8 +135,7 @@ describe('native launcher', () => {
   // Each wrapper case must boot from a fresh session, not the previous one's.
   beforeEach(() => {
     setupBeforeEach();
-    window.sessionStorage.clear();
-    window.localStorage.clear();
+    clearBrowserStorage();
   });
   afterEach(() => {
     setupAfterEach();
@@ -199,6 +199,17 @@ describe('native launcher', () => {
         .launcherShouldStartCallToActionCounterIfEnabled
     ).toBe(false);
     expect(hasState(view, 'closed')).toBe(true);
+  });
+
+  // Main's launcher unmounts when the main window opens without a launcher
+  // click, so it never collapses the greeting. Its next show keeps it.
+  it('keeps the greeting expanded when the main window opens another way', async () => {
+    const { view, store } = await createLauncher({ expanded: true });
+    store.dispatch(actions.setViewState({ mainWindow: true, launcher: false }));
+    await flush(view);
+    expect(store.getState().persistedToBrowserStorage.launcherIsExpanded).toBe(
+      true
+    );
   });
 
   it('keeps the original auto-extension deadline across unrelated typing and settles missing animation events', async () => {
