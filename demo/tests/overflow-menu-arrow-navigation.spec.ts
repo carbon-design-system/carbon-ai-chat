@@ -14,10 +14,16 @@ import {
   openChatWindow,
   waitForChatReady,
   waitForSetChatConfigApplied,
+  setupAccessibilityChecker,
+  checkAccessibility,
 } from './utils';
 
 // Import types for window.setChatConfig without emitting runtime code
 import type {} from '../types/window';
+
+test.beforeAll(() => {
+  setupAccessibilityChecker();
+});
 
 // Setup common to all tests
 test.beforeEach(async ({ page }) => {
@@ -141,6 +147,10 @@ for (const framework of ['react', 'web-component']) {
     // Open the chat interface and wait for it to be ready
     await openChatWindow(page);
     await waitForChatReady(page, { panelTestId: PageObjectId.MAIN_PANEL });
+    await checkAccessibility(
+      page.getByTestId(PageObjectId.CHAT_WIDGET),
+      `Header - menu and AI label (${framework})`
+    );
 
     // Open the overflow menu
     await openOverflowMenu(page);
@@ -174,7 +184,7 @@ for (const framework of ['react', 'web-component']) {
       framework === 'react' ? 0 : 1
     );
     const aiLabel = page.getByRole('button', {
-      name: 'AI - Show information',
+      name: 'AI - AI explained',
       exact: true,
     });
     await aiLabel.focus();
@@ -211,20 +221,13 @@ for (const framework of ['react', 'web-component']) {
     await expect(opener).toBeFocused();
     // Start from outside the header, so the header's own focus result shows.
     await page.getByRole('textbox').focus();
-    const headerFocused = await opener.evaluate((button) => {
-      let node: Element | null = button;
-      while (node) {
-        if (node.localName === 'cds-aichat-header-view') {
-          return (
-            node as HTMLElement & { requestFocus(): boolean }
-          ).requestFocus();
-        }
-        const root = node.getRootNode();
-        node =
-          node.parentElement ?? (root instanceof ShadowRoot ? root.host : null);
-      }
-      throw new Error('Native header focus handle is missing');
-    });
+    // A panel can render its own header view, so pick the one holding the
+    // opener.
+    const headerFocused = await page
+      .locator('cds-aichat-header-view', { has: opener })
+      .evaluate((el: HTMLElement & { requestFocus(): boolean }) =>
+        el.requestFocus()
+      );
     // Navigation comes first, so the header focuses the Options trigger
     // inside the overflow menu's shadow root and counts that as success.
     expect(headerFocused).toBe(true);
