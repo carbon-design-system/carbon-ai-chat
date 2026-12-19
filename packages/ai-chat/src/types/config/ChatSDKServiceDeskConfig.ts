@@ -14,9 +14,6 @@ import type { ScreenShareState } from './ServiceDeskConfig';
  * extends it with `skipConnectHumanAgentCard`, which only the prebuilt chat's connect card uses,
  * and leaves out `onScreenShareRequest`, because the prebuilt chat asks with its own modal.
  *
- * A `createChatSDK` function that starts a conversation with no interface arrives with the
- * `@carbon/ai-chat/sdk` entry point in a 2.x minor release.
- *
  * @category SDK
  */
 export interface ChatSDKServiceDeskConfig {
