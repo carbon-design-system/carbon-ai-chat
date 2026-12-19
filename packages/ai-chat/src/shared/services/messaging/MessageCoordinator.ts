@@ -735,6 +735,11 @@ class MessageCoordinator {
     this.getSendWorkflow().resolveCancelledMessage(request);
   }
 
+  /** A failed silent send has no message to mark, so it adds an inline error message, unless it's the welcome request. */
+  addSilentSendError(request: PendingMessageRequest) {
+    this.getSendWorkflow().addSilentSendError(request);
+  }
+
   public registerRequestGeneration(
     requestID: string,
     restartGeneration: number

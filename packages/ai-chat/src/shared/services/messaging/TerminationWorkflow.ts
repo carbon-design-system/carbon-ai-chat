@@ -115,7 +115,7 @@ class TerminationWorkflow {
         messageCoordinator.responseStopped(responseID, generation)
       ),
     ];
-    this.showTurnFailure(target.key, streamingIDs, generation);
+    this.showTurnFailure(target, streamingIDs, generation);
     if (ownsLoading) {
       messageCoordinator.messageLoadingManager.end();
     }
@@ -275,10 +275,12 @@ class TerminationWorkflow {
 
   /**
    * Ends the turn's streams and marks what failed: each response still streaming shows the inline
-   * error; a turn with no response marks its request failed, as a failed send does.
+   * error; a turn with no response marks its request failed, as a failed send does. A silent
+   * request has no message to mark, so it gets an inline error message instead, as a failed silent
+   * send does.
    */
   private showTurnFailure(
-    key: string,
+    { key, pending }: FailTarget,
     streamingIDs: string[],
     generation: number
   ) {
@@ -303,6 +305,9 @@ class TerminationWorkflow {
       store.dispatch(
         actions.setMessageErrorState(key, MessageErrorState.FAILED)
       );
+      if (pending) {
+        messageCoordinator.addSilentSendError(pending);
+      }
     }
   }
 

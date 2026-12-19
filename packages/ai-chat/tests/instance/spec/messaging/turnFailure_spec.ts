@@ -493,6 +493,26 @@ describe('messaging.failTurn (#2354)', () => {
     expect(instance.state.get().status).toBe('ready');
   });
 
+  it('shows an inline error for a silent send that fails with no response', async () => {
+    const sender = host('none', { resolve: false });
+    const { instance } = await chatWith(sender);
+    const sending = instance.messaging.send('Hello', { silent: true });
+    await waitFor(() => expect(sender.turns).toHaveLength(1));
+
+    await instance.messaging.failTurn();
+
+    await expect(sending).rejects.toThrow('The turn was marked failed.');
+    // A silent send has no message to mark, so the failure needs its own inline error.
+    const inlineErrors = instance.state
+      .get()
+      .messages.filter((message) =>
+        (message as MessageResponse).output?.generic?.some(
+          (item) => item.response_type === MessageResponseTypes.INLINE_ERROR
+        )
+      );
+    expect(inlineErrors).toHaveLength(1);
+  });
+
   it('rejects a running send whose response streams, marking the response and not the request', async () => {
     const sender = host('chunk', { resolve: false });
     const { instance } = await chatWith(sender);
