@@ -278,7 +278,8 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           status=0
-          for sha in $(git rev-list --no-merges "$BASE_SHA..$HEAD_SHA" --not --remotes='origin/main' --remotes='origin/release/*'); do
+          landed=$(git for-each-ref --format='%(refname)' refs/remotes/origin/main 'refs/remotes/origin/release/*')
+          for sha in $(git rev-list --no-merges "$BASE_SHA..$HEAD_SHA" --not $landed); do
             message=$(git log -1 --format=%B "$sha")
             case "$message" in *"(cherry picked from commit"*) continue ;; esac
             if ! printf '%s\n' "$message" | npm run -s lint:message; then
