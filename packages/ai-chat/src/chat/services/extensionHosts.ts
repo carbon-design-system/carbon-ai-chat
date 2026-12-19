@@ -56,19 +56,32 @@ interface ExtensionHostsSnapshot {
 type SlotKind = Exclude<keyof ExtensionHostsSnapshot, 'inputNode' | 'lightDom'>;
 type HostKind = SlotKind | 'inputNode';
 
-type PanelTargetName =
-  | 'error-body'
-  | 'hydration-body'
-  | 'custom-title'
-  | 'custom-body'
-  | 'response-title'
-  | 'response-body'
-  | 'response-footer'
-  | 'iframe-title'
-  | 'iframe-body'
-  | 'citation-title'
-  | 'citation-body'
-  | 'history-body';
+/** The `cds-aichat-panel` slot a panel target is assigned to. */
+type PanelTargetSlot = 'title' | 'body' | 'footer';
+
+/**
+ * Every panel target, with the slot it fills. The names are this map's keys,
+ * so a new target needs only an entry here, and its name must be a panel
+ * name plus a slot.
+ */
+const PANEL_TARGET_SLOT = {
+  'error-body': 'body',
+  'hydration-body': 'body',
+  'custom-title': 'title',
+  'custom-body': 'body',
+  'response-title': 'title',
+  'response-body': 'body',
+  'response-footer': 'footer',
+  'iframe-title': 'title',
+  'iframe-body': 'body',
+  'citation-title': 'title',
+  'citation-body': 'body',
+  'history-body': 'body',
+} as const satisfies Partial<
+  Record<`${PanelName}-${PanelTargetSlot}`, PanelTargetSlot>
+>;
+
+type PanelTargetName = keyof typeof PANEL_TARGET_SLOT;
 
 interface PanelContentRequest {
   readonly panel: PanelName;
@@ -243,9 +256,9 @@ class ExtensionHosts {
     let target = this.panelTargets.get(name);
     if (!target) {
       target = document.createElement('div');
-      const part = name.slice(name.lastIndexOf('-') + 1);
-      target.slot = part;
-      if (part === 'body') {
+      const slot: PanelTargetSlot = PANEL_TARGET_SLOT[name];
+      target.slot = slot;
+      if (slot === 'body') {
         target.className = 'cds-aichat--widget--expand-to-fit';
       }
       this.panelTargets.set(name, target);
@@ -263,6 +276,12 @@ class ExtensionHosts {
     };
   };
 
+  /**
+   * Returns the content request for `panel` at `revision`, creating it when
+   * the revision or target names changed. Creating one notifies panel content
+   * subscribers at once, so call this from an effect, `willUpdate` or an event
+   * handler, never during a React render.
+   */
   preparePanelContent(
     panel: PanelName,
     revision: object,
@@ -315,6 +334,10 @@ class ExtensionHosts {
     return true;
   }
 
+  /**
+   * Asks about one request, by identity: the caller holds the request it
+   * placed, and an older request for the same revision must not count.
+   */
   isPanelContentPlaced(request: PanelContentRequest): boolean {
     const entry = this.panelContent.get(request.panel);
     return Boolean(
@@ -324,6 +347,10 @@ class ExtensionHosts {
     );
   }
 
+  /**
+   * Asks about a panel's current request at `revision`. Panels that call this
+   * hold only the revision they rendered, not the request.
+   */
   isPanelContentCommitted(panel: PanelName, revision: object): boolean {
     const entry = this.panelContent.get(panel);
     return Boolean(
