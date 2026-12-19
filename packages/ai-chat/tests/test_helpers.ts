@@ -9,6 +9,8 @@
 
 import React, { ReactNode, useMemo } from 'react';
 import { cleanup, render, waitFor, act } from '@testing-library/react';
+import { ContextProvider } from '@lit/context';
+import { LitElement, nothing } from 'lit';
 // Production defers this module for SSR. Load it here so cold Jest transforms
 // finish before tests start timing mount readiness.
 import '../src/chat/ChatAppEntry';
@@ -28,7 +30,10 @@ import { slotSource, type SlotSource } from '../src/sdk/services/slotTracking';
 import { ChatMountState } from '../src/chat/services/chatMountState';
 import type { AriaAnnouncerFunctionType } from '../src/chat/services/ariaAnnouncer';
 import { ChatContext } from '../src/chat/contexts/ChatContext';
-import type { IntlShape } from '../src/sdk/utils/i18n';
+import { createIntl, type IntlShape } from '../src/sdk/utils/i18n';
+import { AutocompleteContent } from '../src/chat/services/autocompleteContent';
+import type ChatInput from '../src/chat/components/input/ChatInput';
+import { chatMountStateContext } from '../src/web-components/shared/chat-mount-state-context';
 import { getWindowSize } from '../src/chat/utils/windowSize';
 import { reduceWithMessageOwnership } from '../src/sdk/store/reducers';
 import actions from '../src/sdk/store/actions';
@@ -387,6 +392,94 @@ export function applyConfigChange(
 }
 
 // ============================================================================
+// Native input helpers
+// ============================================================================
+
+/** Provides a chat mount state, through Lit context, to views in its shadow root. */
+export class TestMountStateProvider extends LitElement {
+  readonly provider = new ContextProvider(this, {
+    context: chatMountStateContext,
+  });
+  render() {
+    return nothing;
+  }
+}
+if (!customElements.get('test-mount-state-provider')) {
+  customElements.define('test-mount-state-provider', TestMountStateProvider);
+}
+
+const nativeInputStates = new Set<ChatMountState>();
+const nativeInputOwners = new Set<AutocompleteContent>();
+
+/**
+ * Builds the service manager stub a native input reads: the store, a
+ * formatter and `errorOccurred`. `extra` adds or replaces members.
+ */
+export function createInputServiceManager(
+  store: AppStore<AppState>,
+  extra: Record<string, unknown> = {}
+) {
+  const errorOccurred = jest.fn();
+  const manager = {
+    store,
+    intl: createIntl({ locale: 'en', messages: store.getState().languagePack }),
+    actions: { errorOccurred },
+    ...extra,
+  } as unknown as ServiceManager;
+  return { manager, errorOccurred };
+}
+
+/**
+ * Builds what a native input mounts into: a connected mount state over
+ * `manager`, a provider in the document, and an autocomplete content owner.
+ * Pass `provideState: false` to set the provider's value later. Undo it with
+ * {@link disconnectNativeInputHosts}.
+ */
+export async function mountNativeInputHost(
+  manager: ServiceManager,
+  { provideState = true }: { provideState?: boolean } = {}
+) {
+  const state = new ChatMountState(manager, { width: 800, height: 600 });
+  state.connect();
+  nativeInputStates.add(state);
+  const provider = document.createElement(
+    'test-mount-state-provider'
+  ) as TestMountStateProvider;
+  if (provideState) {
+    provider.provider.setValue(state);
+  }
+  document.body.append(provider);
+  await provider.updateComplete;
+  const owner = new AutocompleteContent(provider);
+  owner.connect();
+  nativeInputOwners.add(owner);
+  return { state, provider, owner };
+}
+
+/** Disconnects every owner and view state that mountNativeInputHost built. */
+export function disconnectNativeInputHosts() {
+  nativeInputOwners.forEach((owner) => owner.disconnect());
+  nativeInputOwners.clear();
+  nativeInputStates.forEach((state) => state.disconnect());
+  nativeInputStates.clear();
+}
+
+/** Lets a native input and the Lit children it renders finish updating. */
+export async function flushNativeInput(view: ChatInput) {
+  for (let index = 0; index < 5; index += 1) {
+    await Promise.resolve();
+    await view.updateComplete;
+    for (const tag of [
+      'cds-aichat-prompt-line',
+      'cds-aichat-file-uploads',
+      'cds-aichat-input-actions',
+    ]) {
+      await view.querySelector<LitElement>(tag)?.updateComplete;
+    }
+  }
+}
+
+// ============================================================================
 // Setup helpers
 // ============================================================================
 
@@ -413,6 +506,15 @@ export function unmountKeepingServices(instance: ChatInstance) {
  */
 export const setupBeforeEach = () => {
   jest.clearAllMocks();
+};
+
+/**
+ * Clears session and local storage, so a chat booted next starts from a fresh
+ * saved session and view state rather than the previous test's.
+ */
+export const clearBrowserStorage = () => {
+  window.sessionStorage.clear();
+  window.localStorage.clear();
 };
 
 /**

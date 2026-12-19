@@ -92,7 +92,7 @@ export const DEFAULT_PUBLIC_CONFIG: Partial<PublicConfig> = {
 export function mergePublicConfig(config: Partial<PublicConfig>): PublicConfig {
   // Merging into a new object copies plain objects and arrays and keeps
   // functions and class instances by reference, so the host editing its
-  // object later changes nothing (#1833).
+  // object later changes nothing.
   return merge({}, DEFAULT_PUBLIC_CONFIG, config) as PublicConfig;
 }
 
@@ -263,7 +263,7 @@ function warnAboutUploadConfig(serviceManager: ServiceManager) {
     );
   }
   // onFileUpload with isOn off is valid: messaging.addFile attaches files from the host's own
-  // control, and isOn only draws the attach button (#2351 O5).
+  // control, and isOn only draws the attach button.
 }
 
 /**

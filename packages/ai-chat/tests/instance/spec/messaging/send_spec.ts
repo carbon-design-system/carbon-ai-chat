@@ -8,7 +8,7 @@
  */
 
 /**
- * `instance.messaging.send` and the deprecated root `instance.send` are one verb (#1826 O1–O3).
+ * `instance.messaging.send` and the deprecated root `instance.send` are one verb.
  * The parity case runs one queued scenario through each entry and compares what a host can see:
  * events, `customSendMessage` calls, public state, and when each promise settles.
  */
@@ -188,7 +188,7 @@ async function runQueuedScenario(entry: Entry, hydrated: boolean) {
   };
 }
 
-describe('messaging.send (#1826)', () => {
+describe('messaging.send', () => {
   beforeEach(() => {
     setupBeforeEach();
     sessionStorage.clear();
@@ -202,7 +202,7 @@ describe('messaging.send (#1826)', () => {
     ['after', true],
     ['before', false],
   ])(
-    'has the same events, queue, state, and settlement as the root send %s hydration (O1, O2)',
+    'has the same events, queue, state, and settlement as the root send %s hydration',
     async (_when, hydrated) => {
       const root = await runQueuedScenario('root', hydrated);
       setupAfterEach();
@@ -258,7 +258,7 @@ describe('messaging.send (#1826)', () => {
   );
 
   it.each<Entry>(['root', 'messaging'])(
-    'the %s entry rejects in read-only mode instead of throwing (O3)',
+    'the %s entry rejects in read-only mode instead of throwing',
     async (entry) => {
       const customSendMessage = jest.fn();
       const instance = await renderChatAndGetInstance({

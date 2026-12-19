@@ -7,6 +7,15 @@
  *  @license
  */
 
+/**
+ * The panel rules the native panel views compose from.
+ *
+ * Until the Lit panel cutover lands, the React panels in `AppShellPanels.tsx`
+ * still run their own copies of the custom panel, end chat and focus rules
+ * here, and only these copies are tested. A fix to one belongs in both until
+ * the cutover moves React onto this file.
+ */
+
 import type { AppState } from '../../types/state/AppState';
 import type { ChatPrompt } from '../../types/state/ViewPartitionState';
 import type { PromptChoice } from '../state';
@@ -31,6 +40,23 @@ type PanelName =
   | 'iframe'
   | 'citation'
   | 'history';
+
+/** Panel open animations, as `cds-aichat-panel` names them. */
+type PanelOpenAnimation =
+  | 'none'
+  | 'fade-in'
+  | 'slide-in-from-bottom'
+  | 'slide-in-from-start'
+  | 'slide-in-from-end';
+
+/** Panel close animations, as `cds-aichat-panel` names them. */
+type PanelCloseAnimation =
+  | 'none'
+  | 'fade-out'
+  | 'slide-out-to-bottom'
+  | 'slide-out-to-top'
+  | 'slide-out-to-start'
+  | 'slide-out-to-end';
 
 interface PanelViewInputs {
   /** The confirmation the end-chat panel shows, if any. */
@@ -79,7 +105,7 @@ interface PanelCompositionCallbacks {
   announce(text: string): void;
 }
 
-function isCustomPanelConfigOptions(
+function isLegacyCustomPanelOptions(
   options: CustomPanelConfigOptions | DefaultCustomPanelConfigOptions
 ): options is CustomPanelConfigOptions {
   const legacy = options as Partial<CustomPanelConfigOptions>;
@@ -92,14 +118,33 @@ function isCustomPanelConfigOptions(
   );
 }
 
+interface CustomPanelComposition {
+  isLegacy: boolean;
+  title: string | undefined;
+  showPanelHeader: boolean;
+  showBackButton: boolean;
+  headerConfigOverride: Partial<HeaderConfig> | undefined;
+  fullWidth: boolean;
+  showFrame: boolean;
+  aiEnabled: boolean;
+  showChatHeader: boolean;
+  openFromSide: boolean;
+  animationOnOpen: PanelOpenAnimation;
+  animationOnClose: PanelCloseAnimation;
+  backButtonType: DefaultCustomPanelConfigOptions['backButtonType'];
+  backButtonPosition: DefaultCustomPanelConfigOptions['backButtonPosition'];
+}
+
 function deriveCustomPanelComposition(
   options: CustomPanelConfigOptions | DefaultCustomPanelConfigOptions
-) {
-  const isLegacy = isCustomPanelConfigOptions(options);
+): CustomPanelComposition {
+  const isLegacy = isLegacyCustomPanelOptions(options);
   const legacy = isLegacy ? options : undefined;
-  const openFromSide = Boolean(
-    'openFromSide' in options && options.openFromSide
-  );
+  // Either shape: each field below exists on only one of them.
+  const fields = options as Partial<
+    CustomPanelConfigOptions & DefaultCustomPanelConfigOptions
+  >;
+  const openFromSide = Boolean(fields.openFromSide);
   const headerConfigOverride: Partial<HeaderConfig> | undefined = isLegacy
     ? {
         hideMinimizeButton:
@@ -109,40 +154,46 @@ function deriveCustomPanelComposition(
         title: legacy.hideBackButton && legacy.title ? legacy.title : undefined,
       }
     : undefined;
+  let animationOnOpen: PanelOpenAnimation = 'slide-in-from-bottom';
+  let animationOnClose: PanelCloseAnimation = 'slide-out-to-bottom';
+  if (options.disableAnimation) {
+    animationOnOpen = 'none';
+    animationOnClose = 'none';
+  } else if (openFromSide) {
+    animationOnOpen = 'slide-in-from-start';
+    animationOnClose = 'slide-out-to-start';
+  }
   return {
     isLegacy,
     title: options.title,
-    showPanelHeader: !('hidePanelHeader' in options && options.hidePanelHeader),
-    showBackButton: !('hideBackButton' in options && options.hideBackButton),
+    showPanelHeader: !fields.hidePanelHeader,
+    showBackButton: !fields.hideBackButton,
     headerConfigOverride,
-    fullWidth: Boolean('fullWidth' in options && options.fullWidth),
-    showFrame: Boolean('showFrame' in options && options.showFrame),
-    aiEnabled: Boolean('aiEnabled' in options && options.aiEnabled),
-    showChatHeader: Boolean(
-      !isLegacy && 'showChatHeader' in options && options.showChatHeader
-    ),
+    fullWidth: Boolean(fields.fullWidth),
+    showFrame: Boolean(fields.showFrame),
+    aiEnabled: Boolean(fields.aiEnabled),
+    showChatHeader: Boolean(!isLegacy && fields.showChatHeader),
     openFromSide,
-    animationOnOpen: options.disableAnimation
-      ? 'none'
-      : openFromSide
-        ? 'slide-in-from-start'
-        : 'slide-in-from-bottom',
-    animationOnClose: options.disableAnimation
-      ? 'none'
-      : openFromSide
-        ? 'slide-out-to-start'
-        : 'slide-out-to-bottom',
-    backButtonType:
-      'backButtonType' in options ? options.backButtonType : undefined,
-    backButtonPosition:
-      'backButtonPosition' in options ? options.backButtonPosition : undefined,
+    animationOnOpen,
+    animationOnClose,
+    backButtonType: fields.backButtonType,
+    backButtonPosition: fields.backButtonPosition,
   };
+}
+
+interface ResponsePanelComposition {
+  title: string | undefined;
+  fullWidth: boolean;
+  showFrame: boolean;
+  aiEnabled: boolean;
+  showChatHeader: boolean;
+  showPanelHeader: boolean;
 }
 
 function deriveResponsePanelComposition(
   state: PanelViewInputs['responsePanelState'],
   aiEnabled: boolean
-) {
+): ResponsePanelComposition {
   const item = state.localMessageItem?.item as ButtonItem | undefined;
   const showFrame = item?.panel.show_frame;
   const useAiEnabled = item?.panel.ai_enabled;
@@ -169,12 +220,21 @@ type EndChatPromptLabels = Pick<
   | 'agent_confirmCancelRequestYes'
 >;
 
+/** The text a confirmation panel shows and announces. */
+interface ConfirmationPrompt {
+  title: string;
+  message: string;
+  cancelButtonLabel: string;
+  confirmButtonLabel: string;
+  announceMessage: string;
+}
+
 function deriveEndChatPrompt(
   confirmation: Pick<ChatPrompt, 'title' | 'message'> | null,
   isConnected: boolean,
   isSuspended: boolean,
   labels: EndChatPromptLabels
-) {
+): ConfirmationPrompt {
   const title =
     confirmation?.title ||
     (isConnected
@@ -206,7 +266,7 @@ function deriveScreenSharePrompt(
     | 'agent_sharingDeclineButton'
     | 'agent_sharingAcceptButton'
   >
-) {
+): ConfirmationPrompt {
   return {
     title: labels.agent_sharingRequestTitle,
     message: labels.agent_sharingRequestMessage,
@@ -260,7 +320,7 @@ function createCustomPanelActions(
   options: CustomPanelConfigOptions | DefaultCustomPanelConfigOptions,
   callbacks: PanelCompositionCallbacks
 ) {
-  const legacy = isCustomPanelConfigOptions(options) ? options : undefined;
+  const legacy = isLegacyCustomPanelOptions(options) ? options : undefined;
   return {
     onClose: () => {
       if (!legacy?.disableDefaultCloseAction) {
@@ -344,9 +404,18 @@ function handleConfirmationKey(
   }
 }
 
-export type { PanelName, PanelViewInputs, PanelCompositionCallbacks };
+export type {
+  PanelName,
+  PanelViewInputs,
+  PanelCompositionCallbacks,
+  PanelOpenAnimation,
+  PanelCloseAnimation,
+  CustomPanelComposition,
+  ResponsePanelComposition,
+  ConfirmationPrompt,
+};
 export {
-  isCustomPanelConfigOptions,
+  isLegacyCustomPanelOptions,
   deriveCustomPanelComposition,
   deriveResponsePanelComposition,
   deriveEndChatPrompt,
