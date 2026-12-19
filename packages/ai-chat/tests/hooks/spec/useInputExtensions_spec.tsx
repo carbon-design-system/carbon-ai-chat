@@ -15,27 +15,24 @@ import React, {
   useState,
 } from 'react';
 import { act, cleanup, render } from '@testing-library/react';
-import { ContextProvider } from '@lit/context';
-import { LitElement, nothing } from 'lit';
 import type { PromptLineElement } from '@carbon/ai-chat-components/es/components/prompt-line/index.js';
 import { NativeInputConfigHarness } from '../../components/NativeInputConfigHarness';
 import type ChatInput from '../../../src/chat/components/input/ChatInput';
 import { loadBuildCarbonExtensions } from '../../../src/chat/components/input/buildExtensionsLoader';
 import { useInputConfig } from '../../../src/chat/hooks/useInputConfig';
 import { ChatContext } from '../../../src/chat/contexts/ChatContext';
-import { ChatViewState } from '../../../src/chat/services/chatViewState';
-import { AutocompleteContent } from '../../../src/chat/services/autocompleteContent';
-import type { ServiceManager } from '../../../src/sdk/services/ServiceManager';
 import type { InputProps } from '../../../src/chat/utils/inputTypes';
-import { createIntl } from '../../../src/sdk/utils/i18n';
-import { chatViewStateContext } from '../../../src/web-components/shared/chat-view-state-context';
 import type {
   InputConfig,
   StartersConfig,
   TriggerSuggestionConfig,
 } from '../../../src/types/config/InputConfig';
 import {
+  createInputServiceManager,
+  disconnectNativeInputHosts,
+  flushNativeInput as flush,
   makeConfigStore,
+  mountNativeInputHost,
   setupAfterEach,
   setupBeforeEach,
 } from '../../test_helpers';
@@ -47,21 +44,6 @@ jest.mock('../../../src/chat/hooks/useInputConfig', () => ({
 // Keep item references stable so a changed items array cannot mask a missing dependency.
 const STARTER_ITEMS = [{ id: 's1', label: 'Summarize this' }];
 const InputConfigContext = createContext<InputConfig>({});
-const states = new Set<ChatViewState>();
-const owners = new Set<AutocompleteContent>();
-
-class InputExtensionsProvider extends LitElement {
-  readonly provider = new ContextProvider(this, {
-    context: chatViewStateContext,
-  });
-  render() {
-    return nothing;
-  }
-}
-customElements.define(
-  'test-native-input-extensions-provider',
-  InputExtensionsProvider
-);
 
 function useTestInputConfig(): ReturnType<typeof useInputConfig> {
   const input = useContext(InputConfigContext);
@@ -77,36 +59,11 @@ function useTestInputConfig(): ReturnType<typeof useInputConfig> {
   };
 }
 
-async function flush(view: ChatInput) {
-  for (let index = 0; index < 5; index += 1) {
-    await Promise.resolve();
-    await view.updateComplete;
-    await view.querySelector<PromptLineElement>('cds-aichat-prompt-line')
-      ?.updateComplete;
-  }
-}
-
 async function fixture(input: InputConfig) {
   await loadBuildCarbonExtensions();
   const store = makeConfigStore({ input });
-  const errorOccurred = jest.fn();
-  const manager = {
-    store,
-    intl: createIntl({ locale: 'en', messages: store.getState().languagePack }),
-    actions: { errorOccurred },
-  } as unknown as ServiceManager;
-  const state = new ChatViewState(manager, { width: 800, height: 600 });
-  state.connect();
-  states.add(state);
-  const provider = document.createElement(
-    'test-native-input-extensions-provider'
-  ) as InputExtensionsProvider;
-  provider.provider.setValue(state);
-  document.body.append(provider);
-  await provider.updateComplete;
-  const owner = new AutocompleteContent(provider);
-  owner.connect();
-  owners.add(owner);
+  const { manager, errorOccurred } = createInputServiceManager(store);
+  const { state, provider, owner } = await mountNativeInputHost(manager);
   const root = document.createElement('div');
   provider.shadowRoot.append(root);
   const props: InputProps = {
@@ -166,10 +123,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
-  owners.forEach((owner) => owner.disconnect());
-  owners.clear();
-  states.forEach((state) => state.disconnect());
-  states.clear();
+  disconnectNativeInputHosts();
   document.body.replaceChildren();
   setupAfterEach();
   jest.restoreAllMocks();

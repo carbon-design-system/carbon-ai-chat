@@ -9,55 +9,25 @@
 
 import React from 'react';
 import { act, cleanup, render } from '@testing-library/react';
-import { ContextProvider } from '@lit/context';
-import { LitElement, nothing } from 'lit';
 import Edit from '@carbon/icons-react/es/Edit';
 import type { CarbonIconDescriptor } from '@carbon/web-components/es/globals/internal/icon-loader-utils.js';
-import type { PromptLineElement } from '@carbon/ai-chat-components/es/components/prompt-line/index.js';
 import type InputSendControl from '@carbon/ai-chat-components/es/components/prompt-line/src/send-control.js';
 import { NativeInputConfigHarness } from '../NativeInputConfigHarness';
 import type ChatInput from '../../../src/chat/components/input/ChatInput';
 import type InputActions from '../../../src/chat/components/input/native/InputActions';
 import { ChatContext } from '../../../src/chat/contexts/ChatContext';
-import { ChatViewState } from '../../../src/chat/services/chatViewState';
-import { AutocompleteContent } from '../../../src/chat/services/autocompleteContent';
-import type { ServiceManager } from '../../../src/sdk/services/ServiceManager';
 import type { InputProps } from '../../../src/chat/utils/inputTypes';
 import type { InputConfig } from '../../../src/types/config/InputConfig';
-import { chatViewStateContext } from '../../../src/web-components/shared/chat-view-state-context';
-import { createIntl } from '../../../src/sdk/utils/i18n';
 import actions from '../../../src/sdk/store/actions';
 import {
+  createInputServiceManager,
+  disconnectNativeInputHosts,
+  flushNativeInput as flush,
   makeConfigStore,
+  mountNativeInputHost,
   setupAfterEach,
   setupBeforeEach,
 } from '../../test_helpers';
-
-class InputAdapterProvider extends LitElement {
-  readonly provider = new ContextProvider(this, {
-    context: chatViewStateContext,
-  });
-  render() {
-    return nothing;
-  }
-}
-customElements.define(
-  'test-native-input-adapter-provider',
-  InputAdapterProvider
-);
-const states = new Set<ChatViewState>();
-const owners = new Set<AutocompleteContent>();
-
-async function flush(view: ChatInput) {
-  for (let index = 0; index < 5; index += 1) {
-    await Promise.resolve();
-    await view.updateComplete;
-    await view.querySelector<PromptLineElement>('cds-aichat-prompt-line')
-      ?.updateComplete;
-    await view.querySelector<InputActions>('cds-aichat-input-actions')
-      ?.updateComplete;
-  }
-}
 
 async function fixture(
   input: InputConfig = {},
@@ -66,24 +36,8 @@ async function fixture(
 ) {
   const store = makeConfigStore({ input });
   prepare?.(store);
-  const errorOccurred = jest.fn();
-  const manager = {
-    store,
-    intl: createIntl({ locale: 'en', messages: store.getState().languagePack }),
-    actions: { errorOccurred },
-  } as unknown as ServiceManager;
-  const state = new ChatViewState(manager, { width: 800, height: 600 });
-  state.connect();
-  states.add(state);
-  const provider = document.createElement(
-    'test-native-input-adapter-provider'
-  ) as InputAdapterProvider;
-  provider.provider.setValue(state);
-  document.body.append(provider);
-  await provider.updateComplete;
-  const owner = new AutocompleteContent(provider);
-  owner.connect();
-  owners.add(owner);
+  const { manager, errorOccurred } = createInputServiceManager(store);
+  const { state, provider, owner } = await mountNativeInputHost(manager);
   const root = document.createElement('div');
   provider.shadowRoot.append(root);
   const props: InputProps = {
@@ -141,10 +95,7 @@ async function fixture(
 beforeEach(setupBeforeEach);
 afterEach(() => {
   cleanup();
-  owners.forEach((owner) => owner.disconnect());
-  owners.clear();
-  states.forEach((state) => state.disconnect());
-  states.clear();
+  disconnectNativeInputHosts();
   document.body.replaceChildren();
   setupAfterEach();
   jest.restoreAllMocks();

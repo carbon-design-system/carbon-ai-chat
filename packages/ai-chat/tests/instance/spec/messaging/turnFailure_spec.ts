@@ -8,7 +8,7 @@
  */
 
 /**
- * `instance.messaging.failTurn()` and `clearError()` (#2354, PROPOSAL-2354). A host marks a turn
+ * `instance.messaging.failTurn()` and `clearError()`. A host marks a turn
  * failed after `customSendMessage` resolved, the chat shows and announces it as it does a failure
  * it finds, and the host can clear the error without restarting.
  */
@@ -187,7 +187,7 @@ function failureAnnouncements() {
 /** Lets React commit and the announcer's microtask flush. */
 const settle = () => new Promise((resolve) => setTimeout(resolve, 50));
 
-/** Sends one message whose response streams on after the send resolves: #2354's main case. */
+/** Sends one message whose response streams on after the send resolves: the main case failTurn serves. */
 async function streamingTurn(stream: Stream) {
   const sender = host(stream, { resolve: true });
   const chat = await chatWith(sender);
@@ -198,7 +198,7 @@ async function streamingTurn(stream: Stream) {
   return { sender, ...chat, request: sender.turns[0].request };
 }
 
-describe('messaging.failTurn (#2354)', () => {
+describe('messaging.failTurn', () => {
   beforeEach(() => {
     setupBeforeEach();
     sessionStorage.clear();
@@ -208,7 +208,7 @@ describe('messaging.failTurn (#2354)', () => {
   afterEach(setupAfterEach);
 
   it.each<Stream>(['chunk', 'upsert'])(
-    'fails a %s turn whose send already resolved: error state, the inline error, one announcement (O1, O3, O4)',
+    'fails a %s turn whose send already resolved: error state, the inline error, one announcement',
     async (stream) => {
       const { instance, sender, onError, request } =
         await streamingTurn(stream);
@@ -245,7 +245,7 @@ describe('messaging.failTurn (#2354)', () => {
     }
   );
 
-  it('marks the request failed when its turn has no response, as a failed send does (O3, O4)', async () => {
+  it('marks the request failed when its turn has no response, as a failed send does', async () => {
     const sender = host('none', { resolve: true });
     const { instance, onError } = await chatWith(sender);
     await instance.messaging.send('Hello');
@@ -278,7 +278,7 @@ describe('messaging.failTurn (#2354)', () => {
     ['upsert', 'a response ID', () => 'response-1'],
     ['upsert', 'nothing', () => undefined],
   ])(
-    'names a %s turn by its request ID when given %s (O2)',
+    'names a %s turn by its request ID when given %s',
     async (stream, _, idOf) => {
       const { instance, request } = await streamingTurn(stream);
 
@@ -362,6 +362,70 @@ describe('messaging.failTurn (#2354)', () => {
     expect(instance.state.get().status).toBe('error');
   });
 
+  it('fails an older turn from a late chunk that lands during a newer turn, leaving the newer one alone', async () => {
+    // The first turn streams by chunk and finishes; the second holds, so it stays the current
+    // request when a late chunk for the first turn's response arrives.
+    const sender = host('none', { resolve: true });
+    const holdSecond = resolvablePromise<void>();
+    sender.customSendMessage = async (request, { signal }, instance) => {
+      sender.turns.push({ request, signal });
+      signal.addEventListener('abort', () =>
+        sender.log.push(`abort ${request.id} ${signal.reason}`)
+      );
+      if (sender.turns.length === 1) {
+        await instance.messaging.addMessageChunk({
+          streaming_metadata: { response_id: 'response-1' },
+          partial_item: {
+            response_type: MessageResponseTypes.TEXT,
+            text: 'One',
+            streaming_metadata: { id: 'item-1' },
+          },
+        });
+        await instance.messaging.addMessageChunk({
+          final_response: {
+            id: 'response-1',
+            request_id: request.id,
+            output: {
+              generic: [
+                {
+                  response_type: MessageResponseTypes.TEXT,
+                  text: 'One',
+                  streaming_metadata: { id: 'item-1' },
+                },
+              ],
+            },
+          },
+        });
+        return;
+      }
+      await holdSecond;
+    };
+    const { instance } = await chatWith(sender);
+    await instance.messaging.send('First');
+    const second = instance.messaging.send('Second');
+    await waitFor(() => expect(sender.turns).toHaveLength(2));
+    const [first, next] = sender.turns;
+    await instance.messaging.addMessageChunk({
+      streaming_metadata: {
+        response_id: 'response-1',
+        request_id: first.request.id,
+      },
+      partial_item: {
+        response_type: MessageResponseTypes.TEXT,
+        text: ' late',
+        streaming_metadata: { id: 'item-2' },
+      },
+    });
+
+    await instance.messaging.failTurn({ messageID: 'response-1' });
+
+    expect(instance.state.get().error.messageID).toBe(first.request.id);
+    // The late chunk ran while the second turn was current, but the abort is not the second turn's.
+    expect(next.signal.aborted).toBe(false);
+    holdSecond.doResolve();
+    await second;
+  });
+
   it('settles a stream with no request_id as part of the last turn', async () => {
     const sender = host('none', { resolve: true });
     const { instance } = await chatWith(sender);
@@ -417,7 +481,7 @@ describe('messaging.failTurn (#2354)', () => {
     ).toBe(MessageErrorState.FAILED);
     expect(hasSystemMessage(instance)).toBe(false);
 
-    // The queued turn still goes out, and its start clears the error (O7).
+    // The queued turn still goes out, and its start clears the error.
     await waitFor(() => expect(sender.turns).toHaveLength(2));
     expect(instance.state.get().error).toBeNull();
     // A late resolve from the failed turn changes nothing.
@@ -427,6 +491,26 @@ describe('messaging.failTurn (#2354)', () => {
     sender.holds[1].doResolve();
     await second;
     expect(instance.state.get().status).toBe('ready');
+  });
+
+  it('shows an inline error for a silent send that fails with no response', async () => {
+    const sender = host('none', { resolve: false });
+    const { instance } = await chatWith(sender);
+    const sending = instance.messaging.send('Hello', { silent: true });
+    await waitFor(() => expect(sender.turns).toHaveLength(1));
+
+    await instance.messaging.failTurn();
+
+    await expect(sending).rejects.toThrow('The turn was marked failed.');
+    // A silent send has no message to mark, so the failure needs its own inline error.
+    const inlineErrors = instance.state
+      .get()
+      .messages.filter((message) =>
+        (message as MessageResponse).output?.generic?.some(
+          (item) => item.response_type === MessageResponseTypes.INLINE_ERROR
+        )
+      );
+    expect(inlineErrors).toHaveLength(1);
   });
 
   it('rejects a running send whose response streams, marking the response and not the request', async () => {
@@ -455,25 +539,55 @@ describe('messaging.failTurn (#2354)', () => {
       const { instance, request } = await streamingTurn(stream);
       await instance.messaging.failTurn();
 
-      await writePartial(
-        instance,
-        stream,
-        request,
-        'response-1',
-        'Partial and more'
-      ).catch((): void => undefined);
+      if (stream === 'chunk') {
+        // The chunk names its request, so the chat knows it's the failed turn's own response.
+        await instance.messaging
+          .addMessageChunk({
+            streaming_metadata: {
+              response_id: 'response-1',
+              request_id: request.id,
+            },
+            partial_item: {
+              response_type: MessageResponseTypes.TEXT,
+              text: ' and more',
+              streaming_metadata: { id: 'item-1' },
+            },
+          })
+          .catch((): void => undefined);
+      } else {
+        await writePartial(
+          instance,
+          stream,
+          request,
+          'response-1',
+          'Partial and more'
+        ).catch((): void => undefined);
+      }
 
       // As after a stop: a late chunk is dropped, and a late upsert is the host's own write.
       expect(textOf(instance, 'response-1')).toEqual(
         stream === 'chunk' ? ['Partial'] : ['Partial and more']
       );
       expect(instance.state.get().status).toBe('error');
-      // The failure mark stays either way (O3, O6).
+      // The failure mark stays either way.
       expect(messageOf(instance, 'response-1').history.error_state).toBe(
         MessageErrorState.FAILED_WHILE_STREAMING
       );
     }
   );
+
+  it('drops the failure mark once the host removes the response, so a retry under its ID streams clean', async () => {
+    const { instance, request } = await streamingTurn('upsert');
+    await instance.messaging.failTurn();
+    await instance.messaging.removeMessages(['response-1']);
+
+    await writePartial(instance, 'upsert', request, 'response-1', 'Retry');
+
+    expect(textOf(instance, 'response-1')).toEqual(['Retry']);
+    expect(
+      messageOf(instance, 'response-1').history?.error_state
+    ).toBeUndefined();
+  });
 
   it('rejects an unknown ID, an earlier turn, and an empty conversation, without onError', async () => {
     const sender = host('none', { resolve: true });
@@ -528,7 +642,7 @@ describe('messaging.failTurn (#2354)', () => {
   });
 });
 
-describe('messaging.clearError (#2354)', () => {
+describe('messaging.clearError', () => {
   beforeEach(() => {
     setupBeforeEach();
     sessionStorage.clear();
@@ -536,7 +650,7 @@ describe('messaging.clearError (#2354)', () => {
   });
   afterEach(setupAfterEach);
 
-  it('returns status and error, and keeps the failed turn and its marks (O5, O6)', async () => {
+  it('returns status and error, and keeps the failed turn and its marks', async () => {
     const { instance, request } = await streamingTurn('chunk');
     await instance.messaging.failTurn();
 
@@ -572,7 +686,7 @@ describe('messaging.clearError (#2354)', () => {
     expect(instance.state.get().error).toBeNull();
   });
 
-  it('is cleared by the next send (O7) and by a restart (O8)', async () => {
+  it('is cleared by the next send and by a restart', async () => {
     const sender = host('none', { resolve: true });
     const { instance } = await chatWith(sender);
     await instance.messaging.send('First');
@@ -590,7 +704,7 @@ describe('messaging.clearError (#2354)', () => {
     expect(instance.state.get().status).not.toBe('error');
   });
 
-  it('leaves the catastrophic error panel open (O9)', async () => {
+  it('leaves the catastrophic error panel open', async () => {
     const { instance } = await streamingTurn('upsert');
     await instance.messaging.failTurn();
     instance.serviceManager.actions.errorOccurred({

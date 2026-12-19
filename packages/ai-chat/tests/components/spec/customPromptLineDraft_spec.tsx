@@ -7,8 +7,7 @@
  *  @license
  */
 
-import { ContextProvider } from '@lit/context';
-import { LitElement, ReactiveElement, nothing } from 'lit';
+import { ReactiveElement } from 'lit';
 import { waitFor } from '@testing-library/react';
 import { Mark, type Extension, type JSONContent } from '@tiptap/core';
 import {
@@ -18,35 +17,21 @@ import {
 import PromptLine from '@carbon/ai-chat-components/es/components/prompt-line/src/prompt-line.js';
 import '../../../src/chat/components/input/ChatInput';
 import type ChatInput from '../../../src/chat/components/input/ChatInput';
-import { ChatViewState } from '../../../src/chat/services/chatViewState';
-import { AutocompleteContent } from '../../../src/chat/services/autocompleteContent';
-import type { ServiceManager } from '../../../src/sdk/services/ServiceManager';
-import type { InputFunctions } from '../../../src/chat/utils/inputTypes';
 import type { AppConfig } from '../../../src/types/state/AppConfig';
-import { chatViewStateContext } from '../../../src/web-components/shared/chat-view-state-context';
-import { createIntl } from '../../../src/sdk/utils/i18n';
 import * as miscUtils from '../../../src/sdk/utils/miscUtils';
 import actions from '../../../src/sdk/store/actions';
 import { selectInputState } from '../../../src/sdk/store/selectors';
+import type { InputFunctions } from '../../../src/chat/utils/inputTypes';
 import { WriteableElementName } from '../../../src/types/instance/WriteableElements';
 import {
+  createInputServiceManager,
+  disconnectNativeInputHosts,
   makeConfigStore,
+  mountNativeInputHost,
   setupBeforeEach,
   setupAfterEach,
 } from '../../test_helpers';
 
-class DraftProvider extends LitElement {
-  readonly provider = new ContextProvider(this, {
-    context: chatViewStateContext,
-  });
-  render() {
-    return nothing;
-  }
-}
-customElements.define('test-custom-prompt-draft-provider', DraftProvider);
-
-const states = new Set<ChatViewState>();
-const owners = new Set<AutocompleteContent>();
 const draftStores = new WeakMap<
   ChatInput,
   ReturnType<typeof makeConfigStore>
@@ -92,6 +77,8 @@ function deferred<Value>() {
   return { promise, resolve: (value: Value) => resolve(value) };
 }
 
+// Not the shared flushNativeInput: this spec patches updateComplete, so it
+// reads the prompt line's readiness through the original getter.
 async function flush(view: ChatInput) {
   for (let index = 0; index < 5; index += 1) {
     await Promise.resolve();
@@ -112,28 +99,14 @@ async function setup(
   store.dispatch(
     actions.updateInputState({ rawValue: getRawText(content), content }, false)
   );
-  let inputFunctions: InputFunctions | null = null;
   const wrapper = document.createElement('div');
-  const serviceManager = {
-    store,
-    intl: createIntl({ locale: 'en', messages: store.getState().languagePack }),
-    actions: { errorOccurred: jest.fn() },
+  const { manager: serviceManager } = createInputServiceManager(store, {
     instance: {
       writeableElements: { [WriteableElementName.CUSTOM_PROMPT_LINE]: wrapper },
     },
-  } as unknown as ServiceManager;
-  const state = new ChatViewState(serviceManager, { width: 800, height: 600 });
-  state.connect();
-  states.add(state);
-  const provider = document.createElement(
-    'test-custom-prompt-draft-provider'
-  ) as DraftProvider;
-  provider.provider.setValue(state);
-  document.body.append(provider);
-  await provider.updateComplete;
-  const owner = new AutocompleteContent(provider);
-  owner.connect();
-  owners.add(owner);
+  });
+  const { provider, owner } = await mountNativeInputHost(serviceManager);
+  let inputFunctions: InputFunctions | null = null;
   const view = document.createElement('cds-aichat-chat-input');
   // The shell publishes whatever handle this event carries.
   view.addEventListener(
@@ -259,10 +232,7 @@ describe('custom prompt line draft restoration', () => {
   afterEach(async () => {
     document.body.replaceChildren();
     await Promise.resolve();
-    owners.forEach((owner) => owner.disconnect());
-    owners.clear();
-    states.forEach((state) => state.disconnect());
-    states.clear();
+    disconnectNativeInputHosts();
     expect(restoreErrors).not.toHaveBeenCalled();
     jest.restoreAllMocks();
     setupAfterEach();
