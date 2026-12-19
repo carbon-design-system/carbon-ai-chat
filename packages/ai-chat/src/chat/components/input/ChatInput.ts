@@ -76,6 +76,8 @@ import { formatShortcutForDisplay } from '../../utils/keyboardUtils';
 import { consoleError } from '../../utils/miscUtils';
 
 const EMPTY_UPLOADS: FileUpload[] = [];
+/** The input's character limit when the config sets no `maxInputCharacters`. */
+const DEFAULT_MAX_INPUT_CHARS = 10000;
 const descriptorIcon = (icon: ToolbarAction['icon']) => icon as CarbonIcon;
 
 @carbonElement('cds-aichat-chat-input')
@@ -522,8 +524,12 @@ class ChatInput extends NativeChatView {
       (!stillValid || stillValid());
   }
 
+  private get maxInputChars() {
+    return this.inputProps.maxInputChars ?? DEFAULT_MAX_INPUT_CHARS;
+  }
+
   private get overMaxLength() {
-    return this.rawValue.length > (this.inputProps.maxInputChars ?? 10000);
+    return this.rawValue.length > this.maxInputChars;
   }
   private get hasUploadErrors() {
     return (this.inputProps.uploadErrors?.length ?? 0) > 0;
@@ -716,7 +722,7 @@ class ChatInput extends NativeChatView {
       });
       const description = this.intl.formatMessage(
         { id: 'input_maxCharCountExceeded' },
-        { max: props.maxInputChars ?? 10000, current: this.rawValue.length }
+        { max: this.maxInputChars, current: this.rawValue.length }
       );
       return {
         title,
