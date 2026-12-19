@@ -53,10 +53,10 @@ const conversationUploads: InputState['pendingUploads'] extends unknown[]
   ? true
   : false = true;
 
-// O5/O6: the store shared code sees has no view partition.
-type SharedStore = ServiceManager['store'];
-type SharedState = ReturnType<SharedStore['getState']>;
-const sharedSeesNoView: 'view' extends keyof SharedState ? false : true = true;
+// The store SDK code sees has no view partition.
+type SdkStore = ServiceManager['store'];
+type SdkState = ReturnType<SdkStore['getState']>;
+const sdkSeesNoView: 'view' extends keyof SdkState ? false : true = true;
 
 function agentMessage(id: string, type?: HumanAgentMessageType) {
   const message: MessageResponse = {
@@ -94,7 +94,7 @@ describe('the view partition', () => {
       noOverlap,
       noViewUploads,
       conversationUploads,
-      sharedSeesNoView,
+      sdkSeesNoView,
     ]).toEqual([true, true, true, true]);
   });
 

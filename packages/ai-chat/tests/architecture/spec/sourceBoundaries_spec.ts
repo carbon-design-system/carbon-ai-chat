@@ -212,7 +212,7 @@ it('keeps conversation folders out of chat/', () => {
 });
 
 describe('planted imports', () => {
-  const shared = 'src/sdk/services/NamespaceService.ts';
+  const sdkFile = 'src/sdk/services/NamespaceService.ts';
 
   it.each([
     ["import 'lit';", 'lit'],
@@ -222,23 +222,23 @@ describe('planted imports', () => {
       "import type { LitElement } from '@lit/reactive-element';",
       '@lit/reactive-element',
     ],
-  ])('fails shared code that imports a framework: %s', (line, target) => {
-    expect(plant(shared, line).frameworks).toContain(
-      `src/sdk/: ${shared} -> ${target}`
+  ])('fails SDK code that imports a framework: %s', (line, target) => {
+    expect(plant(sdkFile, line).frameworks).toContain(
+      `src/sdk/: ${sdkFile} -> ${target}`
     );
   });
 
-  it('fails shared code that loads an element-registering module, even as a type', () => {
+  it('fails SDK code that loads an element-registering module, even as a type', () => {
     const result = plant(
-      shared,
+      sdkFile,
       "import type { CDSAIChatMarkdown } from '@carbon/ai-chat-components/es/components/markdown/index.js';"
     );
     expect(result.frameworks).toContain(
-      `src/sdk/: ${shared} -> ../ai-chat-components/src/components/markdown/index.ts`
+      `src/sdk/: ${sdkFile} -> ../ai-chat-components/src/components/markdown/index.ts`
     );
   });
 
-  // These types once leaked view code into shared code (#1831, D5).
+  // These types once leaked view code into SDK code.
   it.each([
     [
       "import type { PublicConfig } from '../../types/config/PublicConfig';",
@@ -266,29 +266,29 @@ describe('planted imports', () => {
       'react',
     ],
   ])(
-    'fails shared code that reaches view code through a config type: %s',
+    'fails SDK code that reaches view code through a config type: %s',
     (line, from, to) => {
-      expect(plant(shared, line).frameworks).toContain(
+      expect(plant(sdkFile, line).frameworks).toContain(
         `src/sdk/: ${from} -> ${to}`
       );
     }
   );
 
-  it('fails shared code that imports view state, even as a type', () => {
+  it('fails SDK code that imports view state, even as a type', () => {
     const result = plant(
-      shared,
+      sdkFile,
       "import type { viewActions } from '../../chat/state';"
     );
-    expect(result.folders).toContain(`${shared} -> src/chat/state/index.ts`);
+    expect(result.folders).toContain(`${sdkFile} -> src/chat/state/index.ts`);
   });
 
-  it('fails shared code that imports chat/, even as a type', () => {
+  it('fails SDK code that imports chat/, even as a type', () => {
     const result = plant(
-      shared,
+      sdkFile,
       "import type { ChatShell } from '../../chat/components/shell/ChatShell';"
     );
     expect(result.folders).toContain(
-      `${shared} -> src/chat/components/shell/ChatShell.ts`
+      `${sdkFile} -> src/chat/components/shell/ChatShell.ts`
     );
   });
 
@@ -303,7 +303,7 @@ describe('planted imports', () => {
     );
   });
 
-  it('fails a public type that loads shared code at runtime', () => {
+  it('fails a public type that loads SDK code at runtime', () => {
     const types = 'src/types/config/CornersType.ts';
     const result = plant(types, "import '../../sdk/utils/constants';");
     expect(result.folders).toContain(`${types} -> src/sdk/utils/constants.ts`);
@@ -340,29 +340,29 @@ describe('planted imports', () => {
     ["const react = require('react');", 'react'],
     ['/// <reference types="react" />', 'react'],
   ])(
-    'fails shared code that reaches a framework another way: %s',
+    'fails SDK code that reaches a framework another way: %s',
     (line, target) => {
-      expect(plant(shared, line).frameworks).toContain(
-        `src/sdk/: ${shared} -> ${target}`
+      expect(plant(sdkFile, line).frameworks).toContain(
+        `src/sdk/: ${sdkFile} -> ${target}`
       );
     }
   );
 
   // FileUpload moved out of this module so conversation code stops reaching
   // the input's editor types (#1732 O19). The old path must still fail.
-  it("fails shared code that imports the input's full types module", () => {
+  it("fails SDK code that imports the input's full types module", () => {
     const result = plant(
-      shared,
+      sdkFile,
       "import type { FileUpload } from '@carbon/ai-chat-components/es/components/prompt-line/src/types.js';"
     );
     expect(result.frameworks).toContain(
-      `src/sdk/: ${shared} -> ../ai-chat-components/src/components/prompt-line/src/types.ts`
+      `src/sdk/: ${sdkFile} -> ../ai-chat-components/src/components/prompt-line/src/types.ts`
     );
   });
 
-  it('allows shared code to import the file upload types module', () => {
+  it('allows SDK code to import the file upload types module', () => {
     const result = plant(
-      shared,
+      sdkFile,
       "import type { FileUpload } from '@carbon/ai-chat-components/es/components/prompt-line/src/file-upload-types.js';"
     );
     // The planted import adds no edge beyond the listed exceptions.
@@ -371,31 +371,31 @@ describe('planted imports', () => {
 
   it('fails the custom-prefix build of an element-registering module', () => {
     const result = plant(
-      shared,
+      sdkFile,
       "import '@carbon/ai-chat-components/es-custom/components/markdown/index.js';"
     );
     expect(result.frameworks).toContain(
-      `src/sdk/: ${shared} -> ../ai-chat-components/src/components/markdown/index.ts`
+      `src/sdk/: ${sdkFile} -> ../ai-chat-components/src/components/markdown/index.ts`
     );
   });
 
   it('fails a framework-free file that registers an element itself, even through an alias', () => {
     const result = plant(
-      shared,
+      sdkFile,
       "const registry = customElements;\nregistry.define('x-planted', class extends HTMLElement {});"
     );
     expect(result.frameworks).toContain(
-      `src/sdk/: ${shared} -> customElements`
+      `src/sdk/: ${sdkFile} -> customElements`
     );
   });
 
   it('fails an import that leaves the package outside the components source', () => {
     const result = plant(
-      shared,
+      sdkFile,
       "import '../../../../ai-chat-components/package.json';"
     );
     expect(result.folders).toContain(
-      `${shared} -> ../ai-chat-components/package.json`
+      `${sdkFile} -> ../ai-chat-components/package.json`
     );
   });
 
@@ -408,7 +408,7 @@ describe('planted imports', () => {
     expect(result.folders).toContain(`${types} -> src/sdk/utils/constants.ts`);
   });
 
-  it('fails a framework that shared code reaches through a type', () => {
+  it('fails a framework that SDK code reaches through a type', () => {
     const types = 'src/types/config/CornersType.ts';
     expect(
       plant(types, "import type { TemplateResult } from 'lit';").frameworks
