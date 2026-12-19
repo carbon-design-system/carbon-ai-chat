@@ -23,7 +23,7 @@ Load this when you need to build, watch, lint, format, test, or run an example/S
 | Prettier check / write | `npm run format` / `npm run format:write` |
 | Package tests and the root tool tests, run concurrently (`@carbon/ai-chat`, `@carbon/ai-chat-components`, `test:versions`, `test:host-entry-consumer`, and the rest). It skips the demo and the examples. | `npm run test` |
 | Just the package tests / just the root tool tests | `npm run test:packages` / `npm run test:root` |
-| Only the `@carbon/ai-chat` specs affected by your diff against `origin/next` (fast local loop; run the full suite before you push) | `npm run test:changed --workspace=@carbon/ai-chat` |
+| Only the `@carbon/ai-chat` specs affected by your diff against `origin/next` (fast local loop before you push; CI runs the full suite on push) | `npm run test:changed --workspace=@carbon/ai-chat` |
 | Demo Playwright tests (run nightly in [nightly.yml](../.github/workflows/nightly.yml)) | `npm run test:demo` |
 | Example app tests only (run nightly in [nightly.yml](../.github/workflows/nightly.yml)) | `npm run test:examples` |
 | Everything: `test`, then the demo, then the examples | `npm run test:all` |
@@ -71,10 +71,6 @@ To confirm instead of assume, check the output. Search it for a symbol or string
 **With any of the three missing, freshness is unknown.** Unknown is not "probably fine." Build after coordinating, or report the test result as unverified.
 
 A build can meet all three and still be stale: they do not cover leftover `node_modules` state or output from an older tree. When a failure still looks environmental, go to the [clean rebuild](#clean-rebuild-for-suspected-stale-state).
-
-### Worktrees outside the checkout
-
-Put any git worktree outside the main checkout. Node and Nx both search parent folders, so a worktree nested inside it, including Claude Code's `.claude/worktrees/`, resolves packages missing from its own `node_modules` from the main checkout's. The repo has no nx.json, nx, or nx.bat file, so Nx takes the highest folder with `node_modules/nx` as its root and builds the main checkout instead, unless every `lerna`/`aiChat:*` command sets `NX_WORKSPACE_ROOT_PATH=<worktree path>`. A test there can run against the wrong dependencies and build output.
 
 ### What invalidates earlier evidence
 
