@@ -88,15 +88,21 @@ packages/ai-chat-components/scss
 # Skill trees stay tracked: .bob/skills/ is canonical and .claude/skills/ and
 # .agents/skills/ are generated mirrors (npm run sync:skills), but all three
 # must be committed because each assistant only reads its own directory.
+# The settings files and Codex's rules and hooks are generated from
+# tools/agent-denylist.json (npm run sync:agent-config) and committed too.
 .bob/*
 !.bob/skills/
+!.bob/settings.json
 .claude/*
 !.claude/skills/
+!.claude/settings.json
 .agents/*
 !.agents/skills/
 
 # Codex drops machine-local files here.
-.codex/
+.codex/*
+!.codex/rules/
+!.codex/hooks.json
 
 .playwright-mcp
 

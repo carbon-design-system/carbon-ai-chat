@@ -33,6 +33,7 @@ package-lock.json
 .claude
 .bob
 .agents
+.codex
 references
 
 packages/ai-chat/tasks/rollup.aichat.js
