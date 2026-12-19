@@ -218,22 +218,10 @@ class ChatShell extends NativeChatView {
         this.contentRevision,
         this.transformIcon
       );
-      if (
-        !this.failed &&
-        this.isConnected &&
-        this.viewState &&
-        this.contentConnected
-      ) {
-        this.lifecycle.connect();
-        this.lifecycle.update();
-      } else if (
-        this.failed &&
-        this.isConnected &&
-        this.viewState &&
-        this.contentConnected
-      ) {
-        // The error view still follows window state and keeps its styles.
-        this.lifecycle.connect(false);
+      if (this.isConnected && this.viewState && this.contentConnected) {
+        // After a failure, the error view still follows window state and
+        // keeps its styles, but the shell publishes no handles.
+        this.lifecycle.connect(!this.failed);
         this.lifecycle.update();
       }
       this.layout = this.lifecycle.createLayout();
