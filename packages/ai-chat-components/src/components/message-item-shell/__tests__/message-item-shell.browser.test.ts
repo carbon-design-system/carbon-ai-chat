@@ -168,6 +168,24 @@ describe('cds-aichat-message-item-shell', () => {
     });
   });
 
+  // Content a host places in a row in the task the row connects, such as an
+  // input-node element, must already be slotted when it connects.
+  it('renders its slots in the task it connects', () => {
+    const el = document.createElement(
+      'cds-aichat-message-item-shell'
+    ) as CDSAIChatMessageItemShell;
+    const content = document.createElement('span');
+    document.body.appendChild(el);
+    try {
+      el.appendChild(content);
+
+      expect(content.assignedSlot).to.not.be.null;
+      expect(content.assignedSlot!.name).to.equal('');
+    } finally {
+      el.remove();
+    }
+  });
+
   it('reflects row-type', async () => {
     const el = await renderShell('response');
     expect(el.getAttribute('row-type')).to.equal('response');
