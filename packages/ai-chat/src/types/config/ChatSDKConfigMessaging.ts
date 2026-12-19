@@ -16,9 +16,6 @@ import type { HistoryItem } from '../messaging/History';
  * Messaging settings for a conversation with no interface. {@link PublicConfigMessaging} extends it
  * with the settings for the prebuilt chat's loading indicator and stop button.
  *
- * A `createChatSDK` function that starts a conversation with no interface arrives with the
- * `@carbon/ai-chat/sdk` entry point in a 2.x minor release.
- *
  * @typeParam I The instance each callback receives. Defaults to the instance of a conversation with
  * no interface; the prebuilt chat passes {@link ChatInstance}.
  * @category SDK
