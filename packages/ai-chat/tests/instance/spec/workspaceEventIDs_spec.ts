@@ -10,6 +10,7 @@
 import { act, waitFor } from '@testing-library/react';
 import { allByRole, click } from '../../contract/helpers/dom';
 import { setWorkspaceCardSource } from '../../../src/chat/services/CustomPanelInstance';
+import { resolvablePromise } from '../../../src/sdk/utils/resolvablePromise';
 import { viewActions } from '../../../src/chat/state';
 import { BusEventType } from '../../../src/types/events/eventBusTypes';
 import { PanelType, ViewType } from '../../../src/types/instance/apiTypes';
@@ -259,6 +260,45 @@ describe('workspace event message and item IDs', () => {
     expect(ids(BusEventType.WORKSPACE_CLOSE)).toEqual([plan]);
     expect(ids(BusEventType.WORKSPACE_PRE_OPEN)).toEqual([other]);
     expect(ids(BusEventType.WORKSPACE_OPEN)).toEqual([other]);
+  });
+
+  it("keeps the second card's IDs when its open starts while the first close waits on a handler", async () => {
+    const chat = await chatWithCards();
+    await openFromCard(chat, 'plan');
+    const hold = resolvablePromise<void>();
+    let held = false;
+    chat.instance.on({
+      type: BusEventType.WORKSPACE_PRE_CLOSE,
+      handler: async () => {
+        if (!held) {
+          held = true;
+          await hold;
+        }
+      },
+    });
+    chat.log.length = 0;
+    const panel = chat.instance.customPanels.getPanel(PanelType.WORKSPACE);
+
+    const closing = panel.close();
+    const opening = openFromCard(chat, 'other');
+    hold.doResolve();
+    await closing;
+    await opening;
+    await act(async () => {
+      await panel.close();
+    });
+
+    const ids = (type: string) =>
+      chat.log
+        .filter((event) => event.type === type)
+        .map(({ messageID, itemID }) => ({ messageID, itemID }));
+    const other = { messageID: 'other', itemID: 'other:i:0' };
+    const plan = { messageID: 'plan', itemID: 'plan:i:1' };
+    expect(ids(BusEventType.WORKSPACE_PRE_OPEN)).toEqual([other]);
+    expect(ids(BusEventType.WORKSPACE_OPEN)).toEqual([other]);
+    // The second workspace's own close still carries its card's IDs.
+    expect(ids(BusEventType.WORKSPACE_CLOSE).slice(-1)).toEqual([other]);
+    expect(ids(BusEventType.WORKSPACE_CLOSE)[0]).toEqual(plan);
   });
 
   it("closes the open workspace with its card's IDs when another card's button opens its own", async () => {
