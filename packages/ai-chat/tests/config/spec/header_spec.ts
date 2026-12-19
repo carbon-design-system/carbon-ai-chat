@@ -250,6 +250,11 @@ describe('header controls through the ChatContainer wrapper', () => {
     window.localStorage.clear();
   });
 
+  /** The mounted chat's store, through the instance's test-only handle. */
+  function getStore(instance: ChatInstance) {
+    return instance.serviceManager!.store;
+  }
+
   async function mountChat(props: Partial<ChatContainerProps>) {
     let instance: ChatInstance;
     const after = jest.fn();
@@ -268,7 +273,7 @@ describe('header controls through the ChatContainer wrapper', () => {
     await waitFor(() => expect(after).toHaveBeenCalledTimes(1), {
       timeout: 5000,
     });
-    const store = (instance as any).serviceManager.store;
+    const store = getStore(instance);
     const base = () =>
       document.querySelector('cds-aichat-container')?.shadowRoot?.querySelector<
         HTMLElement & {
@@ -289,7 +294,10 @@ describe('header controls through the ChatContainer wrapper', () => {
     });
     await waitFor(() => expect(base().headerTitle).toBe('Assistant header'));
     expect(base().navigationType).toBe('none');
-    expect(base().actions.length).toBeGreaterThanOrEqual(2);
+    expect(base().actions.map((action) => action.text)).toEqual([
+      'Restart conversation',
+      'Close the chat window',
+    ]);
   });
 
   it.each([
@@ -339,6 +347,46 @@ describe('header controls through the ChatContainer wrapper', () => {
       );
     });
     await waitFor(() => expect(base().navigationType).toBe('none'));
+  });
+
+  it('keeps the menu and actions, without the home item, during a live agent chat', async () => {
+    const { store, base } = await mountChat({
+      homescreen: { isOn: true, greeting: 'Welcome' },
+      header: {
+        title: 'Agent header',
+        showRestartButton: true,
+        menuOptions: [{ text: 'Help', handler: () => {} }],
+      },
+    });
+    act(() => {
+      store.dispatch(actions.toggleHomeScreen());
+    });
+    const { languagePack } = store.getState();
+    await waitFor(() =>
+      expect(base().navigationOverflowItems?.map((item) => item.text)).toEqual([
+        languagePack.homeScreen_overflowMenuHomeScreen,
+        'Help',
+      ])
+    );
+    act(() => {
+      const persisted = store.getState().persistedToBrowserStorage;
+      store.dispatch(
+        actions.updatePersistedState({
+          humanAgentState: { ...persisted.humanAgentState, isConnected: true },
+        })
+      );
+    });
+    await waitFor(() =>
+      expect(base().navigationOverflowItems?.map((item) => item.text)).toEqual([
+        'Help',
+      ])
+    );
+    expect(base().navigationType).toBe('overflow');
+    expect(base().headerTitle).toBe('Agent header');
+    expect(base().actions.map((action) => action.text)).toEqual([
+      'Restart conversation',
+      'Close the chat window',
+    ]);
   });
 
   it('keeps the mobile history menu and fires its new-chat event', async () => {

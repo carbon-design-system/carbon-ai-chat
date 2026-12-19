@@ -28,6 +28,7 @@ import { createIntl } from '../../../src/shared/utils/i18n';
 import actions from '../../../src/shared/store/actions';
 import { ChatWidthBreakpoint } from '../../../src/types/state/AppState';
 import { EventBus } from '../../../src/shared/events/EventBus';
+import { PageObjectId } from '../../../src/testing/PageObjectId';
 import { BusEventType } from '../../../src/types/events/eventBusTypes';
 import { ScreenShareState } from '../../../src/types/config/ServiceDeskConfig';
 import {
@@ -712,6 +713,28 @@ describe('native panel composition', () => {
     expect(f.panel('custom').panelAriaLabel).toBe('Updated custom');
     expect(f.hosts.panelTargetFor('custom-body')).toBe(target);
     expect(f.errorOccurred).not.toHaveBeenCalled();
+  });
+
+  it('gives each built-in frame its test id and every frame a name', async () => {
+    const f = await fixture();
+    f.view.inputs = openInputs(f.view.inputs);
+    await flush(f.view);
+    await f.commit();
+    const testIds: Partial<Record<PanelName, PageObjectId>> = {
+      error: PageObjectId.CATASTROPHIC_PANEL,
+      hydration: PageObjectId.HYDRATING_PANEL,
+      custom: PageObjectId.CUSTOM_PANEL,
+      disclaimer: PageObjectId.DISCLAIMER_PANEL,
+    };
+    const frames = Array.from(
+      f.view.querySelectorAll<NativePanel>('cds-aichat-panel')
+    );
+    expect(frames.length).toBeGreaterThan(Object.keys(testIds).length);
+    for (const frame of frames) {
+      const name = frame.dataset.panelName as PanelName;
+      expect(frame.getAttribute('data-testid')).toBe(testIds[name] ?? null);
+      expect(frame.panelAriaLabel).toBeTruthy();
+    }
   });
 
   it('names the mobile history frame from the language pack', async () => {
