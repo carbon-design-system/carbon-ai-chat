@@ -9,18 +9,20 @@
 
 /**
  * End-to-end coverage for issue #2152, driving the whole path the bug took: a
- * React config prop change → `mergePublicConfig` → `createAppConfig` →
+ * React config prop change → `mergePublicConfig` → the config update →
  * reference reconciliation → the input hooks → the prompt-line element. The
  * store-level specs pin each seam; this asserts the user-visible outcome, that
  * typing survives a config update with its undo history intact.
  */
 
 import React from 'react';
+import Add16 from '@carbon/icons/es/add--large/16.js';
 import { render, waitFor } from '@testing-library/react';
 import type { Editor } from '@tiptap/core';
 import '@tiptap/extensions';
 
 import { ChatContainer } from '../../../src/react/ChatContainer';
+import { chatStore } from '../../../src/chat/services/attachChatView';
 import {
   createBaseConfig,
   setupAfterEach,
@@ -45,7 +47,7 @@ function buildConfig(inputHasText: boolean): PublicConfig {
       actions: [
         {
           text: inputHasText ? 'Hide starters' : 'Show starters',
-          icon: {},
+          icon: Add16,
           onClick: (): void => undefined,
           // The example ties this to whether the user has typed, so the first
           // keystroke rebuilds the host config.
@@ -58,7 +60,7 @@ function buildConfig(inputHasText: boolean): PublicConfig {
 
 /** The input config as it landed in the store, past all the reconciliation. */
 function storedInput(instance: ChatInstance) {
-  return instance.serviceManager.store.getState().config.public.input;
+  return chatStore(instance.serviceManager).getState().config.public.input;
 }
 
 /** The starter trigger's live storage on the mounted editor. */

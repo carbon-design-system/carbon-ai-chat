@@ -7,82 +7,83 @@
  *  @license
  */
 
-import { createAppStore } from '../../../src/chat/store/appStore';
-import {
-  buildLanguagePack,
-  createAppConfig,
-} from '../../../src/chat/store/doCreateStore';
-import actions from '../../../src/chat/store/actions';
-import { reducers } from '../../../src/chat/store/reducers';
+import { createAppStore } from '../../../src/sdk/store/appStore';
+
+import { buildLanguagePack } from '../../../src/sdk/store/doCreateStore';
+
+import actions from '../../../src/sdk/store/actions';
 import { AppState } from '../../../src/types/state/AppState';
+
 import {
-  DEFAULT_CITATION_PANEL_STATE,
-  DEFAULT_CUSTOM_PANEL_STATE,
-  DEFAULT_WORKSPACE_PANEL_STATE,
-  DEFAULT_HISTORY_PANEL_STATE,
-  DEFAULT_IFRAME_PANEL_STATE,
   DEFAULT_INPUT_STATE,
-  DEFAULT_MESSAGE_PANEL_STATE,
   DEFAULT_CHAT_MESSAGES_STATE,
   DEFAULT_PERSISTED_TO_BROWSER,
   DEFAULT_HUMAN_AGENT_STATE,
-  VIEW_STATE_ALL_CLOSED,
-} from '../../../src/chat/store/reducerUtils';
+} from '../../../src/sdk/store/reducerUtils';
+
 import {
   ButtonItemType,
   CardItem,
+  GenericItem,
   MessageResponse,
   MessageResponseTypes,
   PauseItem,
   TextItem,
 } from '../../../src/types/messaging/Messages';
-import { LocalMessageItem } from '../../../src/types/messaging/LocalMessageItem';
-import { HumanAgentsOnlineStatus } from '../../../src/types/config/ServiceDeskConfig';
-import { deriveStreamingItemText } from '../../../src/chat/utils/streamingUtils';
 
-function rootReducer(
-  state: AppState,
-  action: { type: string; [key: string]: unknown } | undefined
-): AppState {
-  return action && reducers[action.type]
-    ? reducers[action.type](state, action)
-    : state;
-}
+import { LocalMessageItem } from '../../../src/types/messaging/LocalMessageItem';
+
+import { HumanAgentsOnlineStatus } from '../../../src/types/config/ServiceDeskConfig';
+
+import { deriveStreamingItemText } from '../../../src/sdk/utils/streamingUtils';
+import { outputItemToLocalItem } from '../../../src/sdk/schema/outputItemToLocalItem';
+
+import { DEFAULT_HISTORY_PANEL_STATE } from '../../../src/chat/state';
+import {
+  appRootReducer,
+  cannotDrawOf,
+  itemFlagsFor,
+  needsAnnouncementOf,
+} from '../../test_helpers';
+import viewActions from '../../../src/chat/state/actions';
+
+import { createInitialViewState } from '../../../src/chat/state/initialState';
+
+import { VIEW_STATE_ALL_CLOSED, viewHalfOf } from '../../../src/chat/state';
 
 function createInitialAppState(): AppState {
-  const config = createAppConfig({});
+  const config: AppState['config'] = { public: {} };
+
   return {
     config,
     languagePack: buildLanguagePack(config.public.strings),
     loadedLocale: 'en',
     allMessageItemsByID: {},
     allMessagesByID: {},
-    targetViewState: VIEW_STATE_ALL_CLOSED,
-    viewChanging: false,
     assistantMessageState: DEFAULT_CHAT_MESSAGES_STATE,
-    conversationStatus: 'ready',
     isHydrated: false,
-    suspendScrollDetection: false,
-    showNonHeaderBackgroundCover: false,
     isRestarting: false,
-    isBrowserPageVisible: true,
-    chatWidthBreakpoint: null,
-    chatWidth: null,
-    chatHeight: null,
+    conversationStatus: 'ready',
+    conversationError: null,
     assistantInputState: DEFAULT_INPUT_STATE,
     humanAgentState: DEFAULT_HUMAN_AGENT_STATE,
     persistedToBrowserStorage: {
-      ...DEFAULT_PERSISTED_TO_BROWSER,
-      homeScreenState: { isHomeScreenOpen: false, showBackToAssistant: false },
+      hasSentNonWelcomeMessage:
+        DEFAULT_PERSISTED_TO_BROWSER.hasSentNonWelcomeMessage,
+      humanAgentState: DEFAULT_PERSISTED_TO_BROWSER.humanAgentState,
     },
-    viewSourcePanelState: DEFAULT_CITATION_PANEL_STATE,
-    iFramePanelState: DEFAULT_IFRAME_PANEL_STATE,
-    customPanelState: DEFAULT_CUSTOM_PANEL_STATE,
-    workspacePanelState: DEFAULT_WORKSPACE_PANEL_STATE,
-    historyPanelState: DEFAULT_HISTORY_PANEL_STATE,
-    responsePanelState: DEFAULT_MESSAGE_PANEL_STATE,
-    announceMessage: undefined,
-    initialViewChangeComplete: false,
+    view: {
+      ...createInitialViewState(config.public, null),
+      targetViewState: VIEW_STATE_ALL_CLOSED,
+      historyPanelState: DEFAULT_HISTORY_PANEL_STATE,
+      persistedToBrowserStorage: {
+        ...viewHalfOf(DEFAULT_PERSISTED_TO_BROWSER),
+        homeScreenState: {
+          isHomeScreenOpen: false,
+          showBackToAssistant: false,
+        },
+      },
+    },
   };
 }
 
@@ -115,7 +116,7 @@ describe('[UPSERT_MESSAGE] reducer', () => {
   let store: ReturnType<typeof createAppStore>;
 
   beforeEach(() => {
-    store = createAppStore(rootReducer, createInitialAppState());
+    store = createAppStore(appRootReducer, createInitialAppState());
   });
 
   it('inserts a brand-new message and its local items', () => {
@@ -759,10 +760,11 @@ describe('[UPSERT_MESSAGE] reducer', () => {
 
   describe('announcement', () => {
     const flags = (id: string) => {
-      const [item] = localItemsForMessage(store.getState() as AppState, id);
+      const state = store.getState() as AppState;
+      const [item] = localItemsForMessage(state, id);
       return {
-        needsAnnouncement: item.ui_state.needsAnnouncement,
-        wasAnnounced: item.ui_state.wasAnnounced,
+        needsAnnouncement: needsAnnouncementOf(state, item.ui_state.id),
+        wasAnnounced: itemFlagsFor(state, item.ui_state.id)?.wasAnnounced,
         localID: item.ui_state.id,
       };
     };
@@ -779,7 +781,7 @@ describe('[UPSERT_MESSAGE] reducer', () => {
 
     it('does not ask again for an item already announced, even when it changes', () => {
       store.dispatch(actions.upsertMessage(makeTextResponse('a2', ['Hello'])));
-      store.dispatch(actions.setMessageWasAnnounced(flags('a2').localID));
+      store.dispatch(viewActions.setMessageItemAnnounced(flags('a2').localID));
       expect(flags('a2')).toMatchObject({
         needsAnnouncement: false,
         wasAnnounced: true,
@@ -1062,7 +1064,7 @@ describe('[UPSERT_MESSAGE] reducer', () => {
               isDone: true,
             });
             expect(local.ui_state.isIntermediateStreaming).toBe(true);
-            expect(local.ui_state.needsAnnouncement).toBe(false);
+            expect(needsAnnouncementOf(state(), 'stopped-a')).toBe(false);
             expect(state().allMessageItemsByID['stopped-sibling']).toBe(
               sibling
             );
@@ -1104,7 +1106,7 @@ describe('[UPSERT_MESSAGE] reducer', () => {
       const local = state().allMessageItemsByID['c1-a'];
       expect(local.item).toBe(delta);
       expect(local.fullMessageID).toBe('c1');
-      expect(local.ui_state.needsAnnouncement).toBe(false);
+      expect(needsAnnouncementOf(state(), 'c1-a')).toBe(false);
       expect(local.ui_state.isIntermediateStreaming).toBe(true);
       expect(local.ui_state.streamingState).toEqual({
         chunks: [delta],
@@ -1251,13 +1253,17 @@ describe('[UPSERT_MESSAGE] reducer', () => {
     });
 
     it('keeps an open home screen open', () => {
-      store = createAppStore(rootReducer, {
-        ...createInitialAppState(),
-        persistedToBrowserStorage: {
-          ...DEFAULT_PERSISTED_TO_BROWSER,
-          homeScreenState: {
-            isHomeScreenOpen: true,
-            showBackToAssistant: false,
+      const initial = createInitialAppState();
+      store = createAppStore(appRootReducer, {
+        ...initial,
+        view: {
+          ...initial.view,
+          persistedToBrowserStorage: {
+            ...initial.view.persistedToBrowserStorage,
+            homeScreenState: {
+              isHomeScreenOpen: true,
+              showBackToAssistant: false,
+            },
           },
         },
       });
@@ -1265,7 +1271,7 @@ describe('[UPSERT_MESSAGE] reducer', () => {
       writeChunk(placeholder('c8'), text('a', 'Hi'));
 
       expect(
-        state().persistedToBrowserStorage.homeScreenState.isHomeScreenOpen
+        state().view.persistedToBrowserStorage.homeScreenState.isHomeScreenOpen
       ).toBe(true);
     });
 
@@ -1469,7 +1475,7 @@ describe('[UPSERT_MESSAGE] an item the chat cannot draw', () => {
   let store: ReturnType<typeof createAppStore>;
 
   beforeEach(() => {
-    store = createAppStore(rootReducer, createInitialAppState());
+    store = createAppStore(appRootReducer, createInitialAppState());
   });
 
   const text = (value: string) => ({
@@ -1501,7 +1507,9 @@ describe('[UPSERT_MESSAGE] an item the chat cannot draw', () => {
     );
 
     const [card] = shown();
-    expect(card.ui_state.cannotDraw).toEqual({ missing: ['body[0]'] });
+    expect(
+      cannotDrawOf(store.getState() as AppState, card.ui_state.id)
+    ).toEqual({ missing: ['body[0]'] });
     expect(card.ui_state.bodyLocalMessageItemIDs).toBeUndefined();
     expect(
       Object.keys((store.getState() as AppState).allMessageItemsByID)
@@ -1511,7 +1519,9 @@ describe('[UPSERT_MESSAGE] an item the chat cannot draw', () => {
   it('leaves an item that can draw unmarked', () => {
     write([grid([{ items: [text('A')] }])], true);
 
-    expect(shown()[0].ui_state.cannotDraw).toBeUndefined();
+    expect(
+      cannotDrawOf(store.getState() as AppState, shown()[0].ui_state.id)
+    ).toBeUndefined();
   });
 
   it('keeps the last drawn version while the stream is open, until a new one can draw', () => {
@@ -1527,8 +1537,31 @@ describe('[UPSERT_MESSAGE] an item the chat cannot draw', () => {
 
     write([grid([{ items: [text('A')] }, { items: [text('B')] }])], true);
     expect(shown()[0]).not.toBe(drawn);
-    expect(shown()[0].ui_state.cannotDraw).toBeUndefined();
+    expect(
+      cannotDrawOf(store.getState() as AppState, shown()[0].ui_state.id)
+    ).toBeUndefined();
     expect(shown()[0].ui_state.gridLocalMessageItemIDs[0]).toHaveLength(2);
+  });
+
+  it('keeps a version addMessage wrote while the stream is open, even one the chat can’t draw', () => {
+    const brokenOption = {
+      response_type: MessageResponseTypes.OPTION,
+      title: 'Pick one',
+    } as GenericItem;
+    const message = {
+      id: 'd1',
+      output: { generic: [brokenOption] },
+      history: {},
+    } as MessageResponse;
+    const added = outputItemToLocalItem(brokenOption, message);
+    store.dispatch(actions.addLocalMessageItem(added, message, true));
+
+    write([{ ...brokenOption, title: 'Pick two' }], true);
+
+    expect(shown()[0]).toBe(added);
+    expect(
+      cannotDrawOf(store.getState() as AppState, added.ui_state.id)
+    ).toBeUndefined();
   });
 
   it('hides an item that never drew, in its place in the message', () => {
@@ -1538,7 +1571,9 @@ describe('[UPSERT_MESSAGE] an item the chat cannot draw', () => {
     );
 
     const [carousel, after] = shown();
-    expect(carousel.ui_state.cannotDraw).toEqual({ missing: ['items'] });
+    expect(
+      cannotDrawOf(store.getState() as AppState, carousel.ui_state.id)
+    ).toEqual({ missing: ['items'] });
     expect((after.item as any).text).toBe('After');
   });
 
@@ -1549,7 +1584,9 @@ describe('[UPSERT_MESSAGE] an item the chat cannot draw', () => {
 
     const [item] = shown();
     expect(item.item.response_type).toBe(MessageResponseTypes.GRID);
-    expect(item.ui_state.cannotDraw).toEqual({ missing: ['rows'] });
+    expect(
+      cannotDrawOf(store.getState() as AppState, item.ui_state.id)
+    ).toEqual({ missing: ['rows'] });
   });
 
   it('does not keep the last drawn version once the stream completes', () => {
@@ -1559,7 +1596,9 @@ describe('[UPSERT_MESSAGE] an item the chat cannot draw', () => {
     write([grid([{ items: [text('A')] }, {}])], false);
 
     expect(shown()[0]).not.toBe(drawn);
-    expect(shown()[0].ui_state.cannotDraw).toEqual({
+    expect(
+      cannotDrawOf(store.getState() as AppState, shown()[0].ui_state.id)
+    ).toEqual({
       missing: ['rows[0].cells[1].items'],
     });
   });
@@ -1588,20 +1627,20 @@ describe('upsert streaming snapshots', () => {
           ],
         },
       } as MessageResponse;
-      const initial = rootReducer(
+      const initial = appRootReducer(
         createInitialAppState(),
         actions.upsertMessage(message, true)
       );
       const [id, siblingID] = initial.assistantMessageState.localMessageIDs;
       expect(initial.allMessageItemsByID[id].ui_state).toMatchObject({
-        needsAnnouncement: false,
         streamingState: { chunks: [], isDone: false },
       });
+      expect(needsAnnouncementOf(initial, id)).toBe(false);
       expect(
         initial.allMessageItemsByID[id].ui_state.isIntermediateStreaming
       ).toBeUndefined();
       expect(initial.allMessageItemsByID[id].item).toBe(item);
-      const repeated = rootReducer(
+      const repeated = appRootReducer(
         initial,
         actions.upsertMessage(message, true)
       );
@@ -1611,15 +1650,15 @@ describe('upsert streaming snapshots', () => {
       expect(repeated.allMessageItemsByID[siblingID]).toBe(
         initial.allMessageItemsByID[siblingID]
       );
-      const settled = rootReducer(
+      const settled = appRootReducer(
         repeated,
         actions.upsertMessage(message, false)
       );
       expect(settled.allMessageItemsByID[id].ui_state).toMatchObject({
         id,
-        needsAnnouncement: true,
         streamingState: { chunks: [], isDone: true },
       });
+      expect(needsAnnouncementOf(settled, id)).toBe(true);
       expect(
         settled.allMessageItemsByID[id].ui_state.isIntermediateStreaming
       ).toBeUndefined();
@@ -1632,7 +1671,7 @@ describe('upsert streaming snapshots', () => {
       expect(
         initial.allMessageItemsByID[id].ui_state.streamingState.isDone
       ).toBe(false);
-      const final = rootReducer(settled, actions.upsertMessage(message));
+      const final = appRootReducer(settled, actions.upsertMessage(message));
       expect(final.allMessageItemsByID[id]).toBe(
         settled.allMessageItemsByID[id]
       );

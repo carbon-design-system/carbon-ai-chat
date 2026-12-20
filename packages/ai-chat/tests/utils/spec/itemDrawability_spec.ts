@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { findDrawIssues } from '../../../src/chat/schema/outputItemToLocalItem';
+import { findDrawIssues } from '../../../src/sdk/schema/outputItemToLocalItem';
 import { GenericItem } from '../../../src/types/messaging/Messages';
 import {
   DrawFixture,

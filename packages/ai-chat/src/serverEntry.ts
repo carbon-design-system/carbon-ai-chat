@@ -39,6 +39,12 @@ export {
   IncreaseOrDecrease,
   SendOptions,
 } from './types/instance/ChatInstance';
+export {
+  ChatState,
+  ChatStateAccess,
+  MessageItem,
+  PendingUpload,
+} from './types/instance/ChatSDKState';
 export { ChatInstanceInput } from './types/instance/ChatInstanceInput';
 export { ChatInstanceServiceDeskActions } from './types/instance/ChatInstanceServiceDeskActions';
 export {
@@ -143,8 +149,10 @@ export {
   MessageState,
   UpsertMessageUpdater,
 } from './types/config/MessagingConfig';
+export { FailTurnOptions } from './types/config/ChatSDKInstanceMessaging';
 
 export { PublicConfig } from './types/config/PublicConfig';
+export { ErrorData } from './types/config/ChatSDKErrorData';
 export { CarbonTheme } from './types/config/CarbonTheme';
 export { DisclaimerPublicConfig } from './types/config/DisclaimerConfig';
 export {
@@ -168,6 +176,7 @@ export { LayoutConfig } from './types/config/LayoutConfig';
 export { OnErrorData, OnErrorType } from './types/config/ErrorConfig';
 export { PublicConfigMessaging } from './types/config/PublicConfigMessaging';
 export { UploadConfig } from './types/config/UploadConfig';
+export { LifecycleConfig } from './types/config/LifecycleConfig';
 
 export {
   ChatShortcutConfig,
