@@ -187,7 +187,7 @@ function attachSlotTracking(serviceManager: ServiceManager): SlotStores {
       },
     },
   ];
-  serviceManager.eventBus.on(handlers);
+  serviceManager.eventBus.onInternal(handlers);
 
   const stores: SlotStores = Object.freeze({
     userDefinedResponse: readOnly(userDefinedResponse),

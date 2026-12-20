@@ -268,9 +268,9 @@ describe('header controls through the ChatContainer wrapper', () => {
     window.localStorage.clear();
   });
 
-  /** The mounted chat's store, through the instance's test-only handle. */
+  /** The mounted chat's store, with its view slice, through the instance's test-only handle. */
   function getStore(instance: ChatInstance) {
-    return instance.serviceManager!.store;
+    return chatStore(instance.serviceManager!);
   }
 
   async function mountChat(props: Partial<ChatContainerProps>) {
@@ -435,5 +435,35 @@ describe('header controls through the ChatContainer wrapper', () => {
         .onClick();
     });
     expect(newChat).toHaveBeenCalledTimes(1);
+  });
+
+  it('fires historyPanel:pre:open once, before the panel opens, from the mobile history menu', async () => {
+    const { instance, store, base } = await mountChat({
+      homescreen: { isOn: false },
+      history: { isOn: true },
+    });
+    const openWhenFired: boolean[] = [];
+    instance.on({
+      type: BusEventType.HISTORY_PANEL_PRE_OPEN,
+      handler: async () => {
+        openWhenFired.push(store.getState().view.historyPanelState.isOpen);
+      },
+    });
+    act(() => {
+      store.dispatch(viewActions.setHistoryPanelOptions(true, false));
+    });
+    const customPanel = store.getState().view.customPanelState;
+    const { languagePack } = store.getState();
+    await waitFor(() => expect(base().navigationType).toBe('overflow'));
+    act(() => {
+      base()
+        .navigationOverflowItems.find(
+          (item) => item.text === languagePack.history_view_chats
+        )
+        .onClick();
+    });
+    expect(openWhenFired).toEqual([false]);
+    expect(store.getState().view.historyPanelState.isOpen).toBe(true);
+    expect(store.getState().view.customPanelState).toBe(customPanel);
   });
 });

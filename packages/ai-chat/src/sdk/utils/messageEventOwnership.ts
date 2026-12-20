@@ -10,6 +10,7 @@
 import cloneDeep from 'lodash-es/cloneDeep.js';
 import cloneDeepWith from 'lodash-es/cloneDeepWith.js';
 import isEqual from 'lodash-es/isEqual.js';
+import type { BusEventType } from '../../types/events/eventBusTypes';
 import type { Message } from '../../types/messaging/Messages';
 import type { LocalMessageItem } from '../../types/messaging/LocalMessageItem';
 import type { ServiceManager } from '../services/ServiceManager';
@@ -18,6 +19,51 @@ import {
   retainMessageCloneOwnership,
   retainLocalCloneOwnership,
 } from '../store/messageOwnership';
+import { consoleWarn } from './miscUtils';
+
+/** The event types each chat has already warned about, keyed by the chat's service manager. */
+const warnedEditTypes = new WeakMap<object, Set<string>>();
+
+/**
+ * Watches a workspace or slot event's payload while its handlers run. Call the returned
+ * function once they finish. If a handler edited the payload, it warns once per event type
+ * per chat, in every build, since 2.0.0 drops these edits. The edit still applies. Receive
+ * and human-agent events document their edits, so their paths don't watch. A payload the
+ * host passed in, such as a chunk or its own `additionalData`, also warns if the host edits
+ * it while the handlers run.
+ */
+export function watchPayloadEdits(
+  serviceManager: ServiceManager,
+  type: string,
+  payload: unknown
+): () => void {
+  // With no host handler for the type, nothing can edit the payload, so skip the deep copy.
+  // The chat's own slot tracking listens to these types too, but only reads.
+  if (
+    warnedEditTypes.get(serviceManager)?.has(type) ||
+    serviceManager.eventBus?.hasHostListeners?.(type as BusEventType) === false
+  ) {
+    return () => {};
+  }
+  const before = cloneDeep(payload);
+  return () => {
+    if (isEqual(before, payload)) {
+      return;
+    }
+    let warned = warnedEditTypes.get(serviceManager);
+    if (!warned) {
+      warned = new Set();
+      warnedEditTypes.set(serviceManager, warned);
+    }
+    if (warned.has(type)) {
+      return;
+    }
+    warned.add(type);
+    consoleWarn(
+      `A "${type}" handler edited its event data. From 2.0.0 the chat ignores these edits, so call messaging.upsertMessage to change the message, or keep other data in your own state.`
+    );
+  };
+}
 
 /** Keep writable event values separate from snapshots, then accept edits without retaining host aliases. */
 export function captureMessageEvent(
