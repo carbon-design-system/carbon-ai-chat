@@ -179,10 +179,10 @@ for (const host of HOSTS) {
       await expect(launcher).toBeFocused();
       await page.keyboard.press('Enter');
       await expect(page.getByTestId(PageObjectId.MAIN_PANEL)).toBeVisible();
-      // After a reopen, focus is on the page body too, as on `main`. Where
-      // the chat moves focus when it opens is defined in
-      // https://github.com/carbon-design-system/carbon-ai-chat/issues/2966.
-      await expect(page.locator('body')).toBeFocused();
+      // Reopening now moves automatic focus to the editor once the shell is
+      // ready. Main asks for that focus on every open, but its request runs
+      // before the window renders, so focus stayed on the page body there.
+      await expect(editor).toBeFocused();
       await page.evaluate(() => window.chatInstance.requestFocus());
       await expect(editor).toBeFocused();
     });
