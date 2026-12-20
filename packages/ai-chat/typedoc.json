@@ -4,6 +4,7 @@
     "./docs/typedoc/demoteValidationWarningsPlugin.js",
     "./docs/typedoc/apiIndexPlugin.js",
     "./docs/typedoc/llmsPlugin.js",
+    "./docs/typedoc/releaseSitePlugin.js",
     "./docs/typedoc/crossPackageLinksPlugin.js",
     "@carbon/typedoc-theme"
   ],
