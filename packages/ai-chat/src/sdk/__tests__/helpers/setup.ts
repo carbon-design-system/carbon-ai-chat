@@ -14,3 +14,12 @@
 export const setupBeforeEach = () => {
   vi.clearAllMocks();
 };
+
+/**
+ * Clears session and local storage, so a chat booted next starts from a fresh
+ * saved session and view state rather than the previous test's.
+ */
+export const clearBrowserStorage = () => {
+  window.sessionStorage.clear();
+  window.localStorage.clear();
+};

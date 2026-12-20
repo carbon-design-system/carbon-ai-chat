@@ -33,6 +33,7 @@ import {
   setupBeforeEach,
 } from './helpers/chat';
 import { chatStore } from '../services/attachChatView';
+import '../components/register';
 
 class HomeProvider extends LitElement {
   readonly provider = new ContextProvider(this, {
@@ -129,6 +130,17 @@ function body(view: HomeScreenView) {
   return view.querySelector('.cds-aichat--home-screen__body');
 }
 
+/** Expects the body's layout class to say whether custom content is shown. */
+function expectCustomContent(view: HomeScreenView, hasContent: boolean) {
+  const classes = body(view).classList;
+  expect(
+    classes.contains('cds-aichat--home-screen__body--custom-content')
+  ).toBe(hasContent);
+  expect(
+    classes.contains('cds-aichat--home-screen__body--no-custom-content')
+  ).toBe(!hasContent);
+}
+
 describe('native home screen', () => {
   beforeEach(setupBeforeEach);
   afterEach(() => {
@@ -146,11 +158,7 @@ describe('native home screen', () => {
     );
     expect(slot.getRootNode()).toBe(host.shadowRoot);
     expect(writable.assignedSlot).toBe(slot);
-    expect(
-      body(view).classList.contains(
-        'cds-aichat--home-screen__body--no-custom-content'
-      )
-    ).toBe(true);
+    expectCustomContent(view, false);
     const counter = document.createElement('button');
     counter.textContent = '0';
     counter.onclick = () => {
@@ -159,18 +167,10 @@ describe('native home screen', () => {
     writable.appendChild(counter);
     await Promise.resolve();
     await view.updateComplete;
-    expect(
-      body(view).classList.contains(
-        'cds-aichat--home-screen__body--no-custom-content'
-      )
-    ).toBe(true);
+    expectCustomContent(view, false);
     showBack(store);
     await view.updateComplete;
-    expect(
-      body(view).classList.contains(
-        'cds-aichat--home-screen__body--custom-content'
-      )
-    ).toBe(true);
+    expectCustomContent(view, true);
     counter.click();
     expect(counter.textContent).toBe('1');
     expect(view.querySelector('slot')).toBe(slot);
@@ -179,30 +179,18 @@ describe('native home screen', () => {
     counter.remove();
     await Promise.resolve();
     await view.updateComplete;
-    expect(
-      body(view).classList.contains(
-        'cds-aichat--home-screen__body--custom-content'
-      )
-    ).toBe(true);
+    expectCustomContent(view, true);
     applyConfigChange(store, {
       homescreen: { ...homescreen, greeting: 'Again' },
     });
     await view.updateComplete;
-    expect(
-      body(view).classList.contains(
-        'cds-aichat--home-screen__body--no-custom-content'
-      )
-    ).toBe(true);
+    expectCustomContent(view, false);
     writable.appendChild(counter);
     applyConfigChange(store, {
       homescreen: { ...homescreen, greeting: 'Last' },
     });
     await view.updateComplete;
-    expect(
-      body(view).classList.contains(
-        'cds-aichat--home-screen__body--custom-content'
-      )
-    ).toBe(true);
+    expectCustomContent(view, true);
     expect(counter.textContent).toBe('1');
     expect(view.querySelector('slot')).toBe(slot);
   });
@@ -224,11 +212,7 @@ describe('native home screen', () => {
     await view.updateComplete;
     expect(subscriptions.size).toBe(connectedSubscriptions);
     expect(view.querySelector('h2')?.textContent).toBe('While detached');
-    expect(
-      body(view).classList.contains(
-        'cds-aichat--home-screen__body--custom-content'
-      )
-    ).toBe(true);
+    expectCustomContent(view, true);
     renderView.mockClear();
     applyConfigChange(store, {
       homescreen: { ...homescreen, greeting: 'Connected again' },
@@ -238,7 +222,11 @@ describe('native home screen', () => {
     expect(view.querySelector('h2')?.textContent).toBe('Connected again');
   });
 
-  it('delivers native errors through the mounted chat callback and its configured error panel once', async () => {
+  /**
+   * Mounts a React chat with the home screen open, and an `onError` that opens
+   * the catastrophic error panel for a render error, as a host would.
+   */
+  async function mountHome() {
     let instance: ChatUIInstance;
     const after = vi.fn();
     const onError = vi.fn((error: ChatUIErrorData) => {
@@ -267,21 +255,47 @@ describe('native home screen', () => {
       timeout: 5000,
     });
     const host = document.querySelector('cds-aichat-container');
-    const target = host.shadowRoot.querySelector('.cds-aichat--react-app');
-    const shell = host.shadowRoot.querySelector('.cds-aichat--widget');
     const native = host.shadowRoot.querySelector('cds-aichat-home-screen');
-    expect(native.querySelector('h2')?.textContent).toBe('Welcome');
     const errorOccurred = vi.spyOn(
       instance.serviceManager.actions,
       'errorOccurred'
     );
+    return {
+      after,
+      onError,
+      mount,
+      mounted,
+      host,
+      native,
+      errorOccurred,
+      instance: () => instance,
+    };
+  }
+
+  /** Makes the mounted native view throw on its next render. */
+  async function failNativeRender(native: Element) {
     const failure = new Error('mounted native home update failed');
     vi.spyOn(native as any, 'renderView').mockImplementation(() => {
       throw failure;
     });
     act(() => {
-      native.requestUpdate();
+      (native as HomeScreenView).requestUpdate();
     });
+    return failure;
+  }
+
+  function errorPanel(host: Element) {
+    return host.shadowRoot
+      .querySelector('.cds-aichat--catastrophic-error')
+      .closest('cds-aichat-panel') as HTMLElement & { open: boolean };
+  }
+
+  it('reports a mounted native render error to the chat onError callback once', async () => {
+    const { native, onError, errorOccurred } = await mountHome();
+    expect(native.querySelector('h2')?.textContent).toBe('Welcome');
+
+    const failure = await failNativeRender(native);
+
     await waitFor(() => expect(onError).toHaveBeenCalledTimes(1));
     expect(errorOccurred).toHaveBeenCalledTimes(1);
     expect(onError).toHaveBeenCalledWith(
@@ -291,6 +305,15 @@ describe('native home screen', () => {
         otherData: expect.objectContaining({ error: failure }),
       })
     );
+  });
+
+  it('opens the configured error panel once without replacing the app or shell', async () => {
+    const { host, native, instance } = await mountHome();
+    const target = host.shadowRoot.querySelector('.cds-aichat--react-app');
+    const shell = host.shadowRoot.querySelector('.cds-aichat--widget');
+
+    await failNativeRender(native);
+
     await waitFor(() =>
       expect(
         host.shadowRoot.querySelector(
@@ -298,12 +321,9 @@ describe('native home screen', () => {
         )?.textContent
       ).toBe('Home screen unavailable')
     );
-    const panel = host.shadowRoot
-      .querySelector('.cds-aichat--catastrophic-error')
-      .closest('cds-aichat-panel') as HTMLElement & { open: boolean };
-    expect(panel.open).toBe(true);
+    expect(errorPanel(host).open).toBe(true);
     expect(
-      chatStore(instance.serviceManager).getState().view.catastrophicErrorType
+      chatStore(instance().serviceManager).getState().view.catastrophicErrorType
     ).toBe(true);
     expect(
       host.shadowRoot.querySelectorAll('.cds-aichat--catastrophic-error')
@@ -312,35 +332,49 @@ describe('native home screen', () => {
       target
     );
     expect(host.shadowRoot.querySelector('.cds-aichat--widget')).toBe(shell);
+  });
+
+  it('does not report the failure again after a later config update', async () => {
+    const { host, native, mount, mounted, onError, errorOccurred } =
+      await mountHome();
+    await failNativeRender(native);
+    await waitFor(() => expect(onError).toHaveBeenCalledTimes(1));
 
     mounted.rerender(mount('first', 'A later config update'));
     act(() => {
       native.requestUpdate();
     });
     await native.updateComplete;
+
     expect(onError).toHaveBeenCalledTimes(1);
     expect(errorOccurred).toHaveBeenCalledTimes(1);
-    expect(panel.open).toBe(true);
+    expect(errorPanel(host).open).toBe(true);
+  });
 
-    const retired = instance;
+  it('does not report a failed view into the chat that replaces it', async () => {
+    const { native, mount, mounted, after, onError, errorOccurred, instance } =
+      await mountHome();
+    await failNativeRender(native);
+    await waitFor(() => expect(onError).toHaveBeenCalledTimes(1));
+
+    const retired = instance();
     mounted.rerender(mount('replacement'));
     await waitFor(() => expect(after).toHaveBeenCalledTimes(2), {
       timeout: 5000,
     });
-    expect(instance).not.toBe(retired);
+    expect(instance()).not.toBe(retired);
     const currentHost = document.querySelector('cds-aichat-container');
-    const currentPanel = currentHost.shadowRoot
-      .querySelector('.cds-aichat--catastrophic-error')
-      .closest('cds-aichat-panel') as HTMLElement & { open: boolean };
+    const currentPanel = errorPanel(currentHost);
     act(() => {
       native.requestUpdate();
     });
     await native.updateComplete;
+
     expect(native.isConnected).toBe(false);
     expect(onError).toHaveBeenCalledTimes(1);
     expect(errorOccurred).toHaveBeenCalledTimes(1);
     expect(
-      chatStore(instance.serviceManager).getState().view.catastrophicErrorType
+      chatStore(instance().serviceManager).getState().view.catastrophicErrorType
     ).toBeUndefined();
     expect(currentPanel.open).toBe(false);
     expect(

@@ -205,8 +205,7 @@ export type HumanAgentState = Readonly<
  * current turn is going, and the human agent connection. {@link ChatUIState} extends it with the
  * state the prebuilt chat keeps for its views, input, and panels.
  *
- * In the prebuilt chat, read it through {@link ChatUIInstance.state}. A `createChatSDK` function that starts a
- * conversation with no interface arrives with the `@carbon/ai-chat/sdk` entry point in a 2.x minor release.
+ * In the prebuilt chat, read it through {@link ChatUIInstance.state}.
  *
  * @category Instance
  * @category SDK
@@ -255,13 +254,17 @@ export interface ChatState {
    * status. {@link ChatInstanceMessaging.addFile} adds one, and
    * {@link ChatInstanceMessaging.removeFile} takes one out. The next send carries them, then the
    * list empties. During a human agent conversation it lists the files for the service desk, which
-   * transfers them when the message is sent; until then they show as `'complete'`. A restart keeps
+   * transfers them when the message is sent; until then they show as `'complete'`. An assistant
+   * upload still running when an agent connects isn't listed during that conversation. It finishes
+   * in the assistant input, and shows again once the agent conversation ends. A restart keeps
    * them, as it keeps the prebuilt input's attachments.
    */
   readonly pendingUploads: readonly PendingUpload[];
 
   /**
-   * `true` while any file in `pendingUploads` is still uploading.
+   * `true` while any file in `pendingUploads` is still uploading. Like `pendingUploads`, it
+   * reads the input the next message goes from, so an assistant upload doesn't count while an
+   * agent is connected.
    * {@link ChatInstanceMessaging.send} rejects while it's `true`.
    */
   readonly hasInFlightUploads: boolean;
@@ -292,9 +295,6 @@ export interface ChatState {
  * Reads and observes immutable state snapshots of a chat, in the prebuilt chat and in a
  * conversation with no interface. `S` is the state there is to read: {@link ChatInstance} reads
  * {@link ChatState}, and {@link ChatUIInstance} reads the wider {@link ChatUIState}.
- *
- * A `createChatSDK` function that starts a conversation with no interface arrives with the
- * `@carbon/ai-chat/sdk` entry point in a 2.x minor release.
  *
  * @typeParam S The state snapshot this reads.
  * @category Instance

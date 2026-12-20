@@ -10,12 +10,12 @@
 import { html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
-import { defineCustomElement } from '@carbon/ai-chat-components/es/globals/register.js';
 import { prefix } from '@carbon/ai-chat-components/es/globals/settings.js';
 import {
   CHAT_BUTTON_KIND,
   CHAT_BUTTON_SIZE,
 } from '@carbon/ai-chat-components/es/components/aichat-button/aichat-button.js';
+import '@carbon/ai-chat-components/es/components/aichat-button/index.js';
 import { iconLoader } from '@carbon/web-components/es/globals/internal/icon-loader.js';
 import ArrowRight16 from '@carbon/icons/es/arrow--right/16.js';
 
@@ -101,6 +101,9 @@ class HomeScreenView extends NativeChatView implements HomeScreenProps {
     const { greeting, starters, customContentOnly } = this.homescreen || {};
     const homeScreenWithStarters =
       starters?.isOn && Boolean(starters.buttons?.length);
+    // Sampled at render on purpose, with no observer: content a host adds or
+    // removes later sets the layout class on the next render, whatever
+    // triggers it. The slot and its nodes stay in place either way.
     const hasCustomContent = writeableElementsOf(this.serviceManager)[
       WriteableElementName.HOME_SCREEN_AFTER_STARTERS_ELEMENT
     ]?.hasChildNodes();
@@ -205,8 +208,6 @@ class HomeScreenView extends NativeChatView implements HomeScreenProps {
     `;
   }
 }
-
-defineCustomElement(HomeScreenView);
 
 declare global {
   interface HTMLElementTagNameMap {
