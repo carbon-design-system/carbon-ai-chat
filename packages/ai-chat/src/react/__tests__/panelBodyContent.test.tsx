@@ -20,6 +20,7 @@ import {
   setupAfterEach,
   setupBeforeEach,
 } from '../../chat/__tests__/helpers/chat';
+import '../../chat/components/register';
 
 const markdownEffects: Array<{
   target: HTMLElement;
@@ -82,6 +83,25 @@ const markdownConfig = {
 };
 
 const wrappers = [['ChatContainer', ChatContainer]] as const;
+
+/**
+ * Holds every native error body update until the returned gate resolves.
+ * Lit's `scheduleUpdate` is protected, so this is the one place that reaches
+ * it; if a Lit upgrade renames it, only this helper changes.
+ */
+function deferErrorBodyUpdate() {
+  const gate = resolvablePromise();
+  const prototype = ErrorBody.prototype as unknown as {
+    scheduleUpdate(): void | Promise<void>;
+  };
+  const schedule = prototype.scheduleUpdate;
+  const scheduled = vi
+    .spyOn(prototype, 'scheduleUpdate')
+    .mockImplementation(function (this: ErrorBody) {
+      return gate.then(() => schedule.call(this));
+    });
+  return { gate, scheduled };
+}
 
 describe('retained panel body content', () => {
   beforeEach(() => {
@@ -252,16 +272,7 @@ describe('retained panel body content', () => {
   it.each(wrappers)(
     'waits for initial native targets and retained React effects before %s after-render',
     async (_name, Wrapper) => {
-      const gate = resolvablePromise();
-      const prototype = ErrorBody.prototype as unknown as {
-        scheduleUpdate(): void | Promise<void>;
-      };
-      const schedule = prototype.scheduleUpdate;
-      const scheduled = vi
-        .spyOn(prototype, 'scheduleUpdate')
-        .mockImplementation(function (this: ErrorBody) {
-          return gate.then(() => schedule.call(this));
-        });
+      const { gate, scheduled } = deferErrorBodyUpdate();
       const observed: Array<{ markdown: boolean; passive: number }> = [];
       const after = vi.fn(() => {
         observed.push({
@@ -292,6 +303,9 @@ describe('retained panel body content', () => {
       await waitFor(() => expect(scheduled).toHaveBeenCalled(), {
         timeout: 5000,
       });
+      // Everything that could run onAfterRender early is a microtask or a
+      // zero-delay task queued from one: the commit-ready check, and the
+      // React and Lit updates it waits on. Two task turns drain both levels.
       await act(async () => {
         await new Promise((resolve) => setTimeout(resolve, 0));
         await new Promise((resolve) => setTimeout(resolve, 0));
@@ -364,16 +378,7 @@ describe('retained panel body content', () => {
   it.each(wrappers)(
     'drops a deferred native commit after %s unmounts',
     async (_name, Wrapper) => {
-      const gate = resolvablePromise();
-      const prototype = ErrorBody.prototype as unknown as {
-        scheduleUpdate(): void | Promise<void>;
-      };
-      const schedule = prototype.scheduleUpdate;
-      const scheduled = vi
-        .spyOn(prototype, 'scheduleUpdate')
-        .mockImplementation(function (this: ErrorBody) {
-          return gate.then(() => schedule.call(this));
-        });
+      const { gate, scheduled } = deferErrorBodyUpdate();
       const after = vi.fn();
       const mounted = render(
         <Wrapper {...createBaseConfig()} className="" onAfterRender={after} />
