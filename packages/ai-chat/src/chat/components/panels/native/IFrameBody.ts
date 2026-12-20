@@ -10,12 +10,14 @@
 import { html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
 import { keyed } from 'lit/directives/keyed.js';
-import { defineCustomElement } from '@carbon/ai-chat-components/es/globals/register.js';
 import { prefix } from '@carbon/ai-chat-components/es/globals/settings.js';
 import '@carbon/web-components/es/components/loading/index.js';
 import { NativeChatView } from '../../shared/NativeChatView.js';
 import { IFrameBodyLifecycle } from '../../../utils/panelBodyLifecycle.js';
-import type { PanelBodyContentDetail } from './panelBodyContent.js';
+import {
+  isSamePanelContent,
+  type PanelBodyContentDetail,
+} from './panelBodyContent.js';
 import { shallowEqual } from '../../../../sdk/store/appStore.js';
 import type { ChatMountState } from '../../../services/chatMountState.js';
 
@@ -121,10 +123,7 @@ class IFrameBody extends NativeChatView {
   }
 
   private reportContent(content: PanelBodyContentDetail | undefined) {
-    if (
-      this.reportedContent?.target === content?.target &&
-      this.reportedContent?.text === content?.text
-    ) {
+    if (isSamePanelContent(this.reportedContent, content)) {
       return;
     }
     this.reportedContent = content;
@@ -202,8 +201,6 @@ class IFrameBody extends NativeChatView {
     `;
   }
 }
-
-defineCustomElement(IFrameBody);
 
 declare global {
   interface HTMLElementTagNameMap {

@@ -165,4 +165,4 @@ function sharedSelection<State, Selected>(
   return selection;
 }
 
-export { sharedSelection, type SelectorStore, type SharedSelection };
+export { sharedSelection };

@@ -40,6 +40,7 @@ import type {
 } from './panelComposition.js';
 
 import type { InputFunctions, InputProps } from './inputTypes.js';
+import type { IntlShape } from '../../sdk/utils/i18n.js';
 
 import type { MainWindowFunctions } from '../../types/utilities/MainWindowFunctions.js';
 
@@ -151,6 +152,26 @@ const WIDTH_BREAKPOINT_STANDARD = 'cds-aichat--standard-width';
 const WIDTH_BREAKPOINT_NARROW = 'cds-aichat--narrow-width';
 const WIDTH_BREAKPOINT_WIDE = 'cds-aichat--wide-width';
 
+type UploadError = NonNullable<InputProps['uploadErrors']>[number];
+
+/** Builds the input's error entry for an upload that failed. */
+function toUploadError(
+  upload: { id: string; file?: { name: string }; errorMessage?: string },
+  intl: IntlShape,
+  recoveryText: string | undefined
+): UploadError {
+  const filename = upload.file?.name ?? '';
+  return {
+    id: upload.id,
+    filename,
+    title: intl.formatMessage(
+      { id: 'fileSharing_uploadErrorTitleWithName' },
+      { filename }
+    ),
+    description: [upload.errorMessage, recoveryText].filter(Boolean).join(' '),
+  };
+}
+
 export interface ShellOptions {
   hostElement?: Element;
   hosts: ExtensionHosts;
@@ -173,26 +194,6 @@ export interface ShellContentState {
   requestFocus: () => void;
   requestInputFocus: () => void;
   showConfirmEndChat: () => void;
-}
-
-/** The input's error rows for failed uploads, one per file. */
-function uploadErrorsFor(
-  failed: Array<{ id: string; file?: File; errorMessage?: string }>,
-  intl: { formatMessage: (...args: any[]) => string },
-  recovery: string
-): NonNullable<InputProps['uploadErrors']> {
-  return failed.map((upload) => {
-    const filename = upload.file?.name ?? '';
-    return {
-      id: upload.id,
-      filename,
-      title: intl.formatMessage(
-        { id: 'fileSharing_uploadErrorTitleWithName' },
-        { filename }
-      ),
-      description: [upload.errorMessage, recovery].filter(Boolean).join(' '),
-    };
-  });
 }
 
 /** The shell's reads of public state, which re-render it when they change. */
@@ -709,17 +710,13 @@ export class ShellLifecycle {
       this.errorInputs = errorInputs;
       // With the attach button off, only the host's own control adds files (messaging.addFile),
       // so the input has nothing to remove and the host shows the failure itself.
-      const errors = uploadErrorsFor(
-        [
-          ...inputFields.files.filter((upload) => upload.isError),
-          ...(isAssistantUploadEnabled
-            ? inputFields.pendingUploads
-            : []
-          ).filter((upload) => upload.status === 'error'),
-        ],
-        intl,
-        languagePack.fileSharing_uploadErrorRecovery
-      );
+      const recoveryText = languagePack.fileSharing_uploadErrorRecovery;
+      const errors = [
+        ...inputFields.files.filter((upload) => upload.isError),
+        ...(isAssistantUploadEnabled ? inputFields.pendingUploads : []).filter(
+          (upload) => upload.status === 'error'
+        ),
+      ].map((upload) => toUploadError(upload, intl, recoveryText));
       errors.sort((a, b) =>
         a.filename.localeCompare(b.filename, undefined, { sensitivity: 'base' })
       );

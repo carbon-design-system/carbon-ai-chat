@@ -13,6 +13,7 @@ import { ChatContainer } from '../ChatContainer.js';
 import { ChatCustomElement } from '../ChatCustomElement.js';
 import type { ChatInstance } from '../../types/instance/ChatInstance.js';
 import {
+  clearBrowserStorage,
   createBaseConfig,
   setupAfterEach,
   setupBeforeEach,
@@ -22,13 +23,11 @@ import { chatStore } from '../../chat/services/attachChatView.js';
 // Each wrapper case must boot from a fresh session, not the previous one's.
 beforeEach(() => {
   setupBeforeEach();
-  window.sessionStorage.clear();
-  window.localStorage.clear();
+  clearBrowserStorage();
 });
 afterEach(() => {
   setupAfterEach();
-  window.sessionStorage.clear();
-  window.localStorage.clear();
+  clearBrowserStorage();
 });
 
 it.each([

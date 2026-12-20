@@ -43,6 +43,7 @@ import { untilCalled, untilDom } from './helpers/waits.js';
 import { viewActions } from '../state/index.js';
 
 import { chatStore } from '../services/attachChatView.js';
+import '../components/register.js';
 
 class PendingConsumer extends LitElement {
   get updateComplete(): Promise<boolean> {

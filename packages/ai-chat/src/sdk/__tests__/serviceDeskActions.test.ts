@@ -103,5 +103,21 @@ describe('serviceDesk.startConversation', () => {
       );
       expect(chat.state.get().humanAgent.isConnecting).toBe(false);
     });
+
+    it('for a second call made while the first is still starting', async () => {
+      const { chat, desk } = await track(sdkChat());
+
+      const [first, second] = await Promise.allSettled([
+        chat.serviceDesk.startConversation(),
+        chat.serviceDesk.startConversation(),
+      ]);
+
+      expect(first.status).toBe('fulfilled');
+      expect(second).toMatchObject({ status: 'rejected' });
+      expect((second as PromiseRejectedResult).reason.message).toContain(
+        'already connecting, connected, or suspended'
+      );
+      expect(desk.startChat).toHaveBeenCalledTimes(1);
+    });
   });
 });

@@ -19,7 +19,7 @@ class ConversationState {
   private activeResponses = new Set<string>();
   private responseOwners = new Map<string, string | undefined>();
   private stoppedRequests = new Set<string>();
-  private userStoppedRequests = new Set<string>();
+  private partialDroppingRequests = new Set<string>();
   private failure: { messageID?: string; generation: number } | null = null;
   private respondedRequests = new Set<string>();
   private stoppedResponses = new Set<string>();
@@ -41,7 +41,7 @@ class ConversationState {
     this.activeResponses.clear();
     this.responseOwners.clear();
     this.stoppedRequests.clear();
-    this.userStoppedRequests.clear();
+    this.partialDroppingRequests.clear();
     this.respondedRequests.clear();
     this.stoppedResponses.clear();
     this.failure = null;
@@ -87,11 +87,14 @@ class ConversationState {
     return false;
   }
 
-  /** `byUser` marks a stop the user asked for, not a failed send or a restart. */
+  /**
+   * `dropLatePartials` marks a stop the user asked for, or a turn the host failed, so later
+   * partial chunks for it are dropped. A failed send or a restart leaves it off.
+   */
   requestStopped(
     messageID: string,
     generation = this.generation,
-    byUser = false
+    dropLatePartials = false
   ) {
     if (!this.isCurrent(generation)) {
       return undefined;
@@ -99,9 +102,9 @@ class ConversationState {
     const requestID = this.resolveRequestID(messageID);
     this.stoppedRequests.add(messageID);
     this.stoppedRequests.add(requestID);
-    if (byUser) {
-      this.userStoppedRequests.add(messageID);
-      this.userStoppedRequests.add(requestID);
+    if (dropLatePartials) {
+      this.partialDroppingRequests.add(messageID);
+      this.partialDroppingRequests.add(requestID);
     }
     this.activeRequests.delete(requestID);
     this.respondedRequests.delete(requestID);
@@ -169,8 +172,8 @@ class ConversationState {
     return this.stoppedRequests.has(this.resolveRequestID(requestID));
   }
 
-  isRequestStoppedByUser(requestID?: string) {
-    return this.userStoppedRequests.has(this.resolveRequestID(requestID));
+  dropsLatePartials(requestID?: string) {
+    return this.partialDroppingRequests.has(this.resolveRequestID(requestID));
   }
 
   isResponseStopped(messageID: string) {

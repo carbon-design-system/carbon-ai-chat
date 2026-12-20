@@ -13,6 +13,7 @@ import ChatInput from '../../ChatInput.js';
 import { useNativeInputConfig } from '../../../../hooks/useNativeInputConfig.js';
 import type { AutocompleteContent } from '../../../../services/autocompleteContent.js';
 import type { InputProps } from '../../../../utils/inputTypes.js';
+import '../../../register.js';
 
 const NativeInput = createComponent({
   tagName: 'cds-aichat-chat-input',
