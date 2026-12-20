@@ -213,8 +213,9 @@ for (const framework of ['react', 'web-component'] as const) {
 
 for (const framework of ['react', 'web-component'] as const) {
   test(`${framework} header AI label and focus return`, async ({ page }) => {
+    // URL settings only apply outside setChatConfig mode, so load with them
+    // and wait for the first view before setting the config.
     await prepareDemoPage(page, {
-      setChatConfig: true,
       settings: {
         framework,
         layout: framework === 'react' ? 'float' : 'sidebar',
@@ -222,6 +223,11 @@ for (const framework of ['react', 'web-component'] as const) {
         writeableElements: 'false',
       },
     });
+    await page.waitForFunction(
+      () =>
+        window.chatInstance?.serviceManager?.store.getState().view
+          .initialViewChangeComplete
+    );
     await page.evaluate(async () => {
       await window.setChatConfig!({
         header: {
