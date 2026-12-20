@@ -68,7 +68,7 @@ class TerminationWorkflow {
   }
 
   /**
-   * `messaging.failTurn()` (#2354): fails the active turn, else the last one, with the display and
+   * `messaging.failTurn()`: fails the active turn, else the last one, with the display and
    * announcement of a failure the chat finds, but without `onError`. A running turn ends the way a
    * timed-out one does, not the way Stop ends it: no `STOP_STREAMING`, no "Request canceled" note.
    */
@@ -108,14 +108,14 @@ class TerminationWorkflow {
     const current = messageCoordinator.getCurrentRequest();
     const ownsLoading = !current || current === target.pending;
     messageCoordinator.fail(error, generation, target.key);
-    // Stopping the request also drops chunks that arrive for it later.
+    // Stopping the request also drops chunks that arrive for it later, its own partials included.
     const streamingIDs = [
-      ...messageCoordinator.requestStopped(target.key, generation),
+      ...messageCoordinator.requestStopped(target.key, generation, true),
       ...target.ownerless.filter((responseID) =>
         messageCoordinator.responseStopped(responseID, generation)
       ),
     ];
-    this.showTurnFailure(target.key, streamingIDs, generation);
+    this.showTurnFailure(target, streamingIDs, generation);
     if (ownsLoading) {
       messageCoordinator.messageLoadingManager.end();
     }
@@ -240,9 +240,18 @@ class TerminationWorkflow {
   /** Aborts every controller the turn's send and streams listen to. They're usually one. */
   private abortTurn({ key, pending, ownerless }: FailTarget) {
     const { messageCoordinator } = this.serviceManager;
+    // A chunk maps its response to whichever request is current when it lands, so an older
+    // turn's late chunk can point at a newer turn's controller. That one isn't this turn's.
+    const otherTurnController = pending
+      ? undefined
+      : messageCoordinator.getCurrentRequest()?.sendMessageController;
     const controllers = new Set<AbortController>();
     const add = (controller: AbortController | undefined) => {
-      if (controller && !controller.signal.aborted) {
+      if (
+        controller &&
+        !controller.signal.aborted &&
+        controller !== otherTurnController
+      ) {
         controllers.add(controller);
       }
     };
@@ -266,10 +275,12 @@ class TerminationWorkflow {
 
   /**
    * Ends the turn's streams and marks what failed: each response still streaming shows the inline
-   * error; a turn with no response marks its request failed, as a failed send does.
+   * error; a turn with no response marks its request failed, as a failed send does. A silent
+   * request has no message to mark, so it gets an inline error message instead, as a failed silent
+   * send does.
    */
   private showTurnFailure(
-    key: string,
+    { key, pending }: FailTarget,
     streamingIDs: string[],
     generation: number
   ) {
@@ -294,6 +305,9 @@ class TerminationWorkflow {
       store.dispatch(
         actions.setMessageErrorState(key, MessageErrorState.FAILED)
       );
+      if (pending) {
+        messageCoordinator.addSilentSendError(pending);
+      }
     }
   }
 
