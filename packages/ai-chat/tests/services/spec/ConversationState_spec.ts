@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { runInNewContext } from 'node:vm';
 import ts from 'typescript';
-import { ConversationState } from '../../../src/chat/services/messaging/state/ConversationState';
+import { ConversationState } from '../../../src/sdk/services/messaging/state/ConversationState';
 
 describe('ConversationState', () => {
   let service: ConversationState;
@@ -46,15 +46,15 @@ describe('ConversationState', () => {
     service.requestStopped('user-request', generation, true);
     service.requestStopped('other-request', generation);
 
-    expect(service.isRequestStoppedByUser('user-request')).toBe(true);
-    expect(service.isRequestStoppedByUser('other-request')).toBe(false);
+    expect(service.dropsLatePartials('user-request')).toBe(true);
+    expect(service.dropsLatePartials('other-request')).toBe(false);
     expect(service.isRequestStopped('other-request')).toBe(true);
     expect(service.isResponseStopped('user-response')).toBe(true);
     expect(service.isResponseStopped('other-response')).toBe(true);
 
     service.restart(true);
 
-    expect(service.isRequestStoppedByUser('user-request')).toBe(false);
+    expect(service.dropsLatePartials('user-request')).toBe(false);
     expect(service.isResponseStopped('user-response')).toBe(false);
   });
 
@@ -250,7 +250,7 @@ describe('ConversationState', () => {
 describe('conversation state boundary', () => {
   const file = path.resolve(
     __dirname,
-    '../../../src/chat/services/messaging/state/ConversationState.ts'
+    '../../../src/sdk/services/messaging/state/ConversationState.ts'
   );
   const text = fs.readFileSync(file, 'utf8');
 

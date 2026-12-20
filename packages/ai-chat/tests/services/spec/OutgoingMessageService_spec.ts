@@ -10,7 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
-import { OutgoingMessageService } from '../../../src/chat/services/messaging/outbound/OutgoingMessageService';
+import { OutgoingMessageService } from '../../../src/sdk/services/messaging/outbound/OutgoingMessageService';
 import {
   MessageInputType,
   MessageRequest,
@@ -88,7 +88,6 @@ describe('OutgoingMessageService', () => {
     expect(local.ui_state).toEqual({
       id: 'local-id',
       originalUserText: 'visible text',
-      needsAnnouncement: false,
     });
     expect(local.item).toMatchObject({ text: 'transport text' });
     expect(local.item).not.toBe(accepted.input);
@@ -177,7 +176,7 @@ describe('OutgoingMessageService', () => {
       cancelled,
       'local'
     );
-    expect(local.ui_state).toEqual({ id: 'local', needsAnnouncement: true });
+    expect(local.ui_state).toEqual({ id: 'local' });
     expect(local.item).toBe(cancelled.output.generic[0]);
     const error = outgoing.prepareInlineError(
       'Failed',
@@ -281,7 +280,7 @@ it('keeps the outgoing runtime graph pure and its type inputs free of capabiliti
   visit(
     path.join(
       sourceRoot,
-      'chat/services/messaging/outbound/OutgoingMessageService.ts'
+      'sdk/services/messaging/outbound/OutgoingMessageService.ts'
     )
   );
   expect(visited.size).toBe(3);

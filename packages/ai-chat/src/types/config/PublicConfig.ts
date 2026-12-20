@@ -13,6 +13,8 @@ import type {
   ServiceDeskFactoryParameters,
   ServiceDeskPublicConfig,
 } from './ServiceDeskConfig';
+import type { ChatInstance } from '../instance/ChatInstance';
+import type { ChatSDKConfig } from './ChatSDKConfig';
 import { LauncherConfig } from './LauncherConfig';
 import { PersistedStateConfig } from './PersistedStateConfig';
 import { DeepPartial } from '../utilities/DeepPartial';
@@ -25,6 +27,7 @@ import { HistoryConfig } from './HistoryConfig';
 import { InputConfig } from './InputConfig';
 import { LanguagePack } from './LanguagePack';
 import { LayoutConfig } from './LayoutConfig';
+import type { LifecycleConfig } from './LifecycleConfig';
 import { OnErrorData } from './ErrorConfig';
 import { PublicConfigMessaging } from './PublicConfigMessaging';
 import { UploadConfig } from './UploadConfig';
@@ -35,11 +38,17 @@ import { UploadConfig } from './UploadConfig';
  */
 
 /**
- * Configuration interface for Carbon AI Chat.
+ * Configuration interface for Carbon AI Chat. It has the settings of a conversation with no interface
+ * plus every setting for the interface, and its callbacks receive {@link ChatInstance}, so a callback
+ * here may use interface members. It has no `humanAgentState` setting, because
+ * {@link PublicConfig.persistedState} saves the human agent connection with the rest of the session.
  *
  * @category Config
  */
-export interface PublicConfig {
+export interface PublicConfig extends Omit<
+  ChatSDKConfig<ChatInstance>,
+  'humanAgentState'
+> {
   /**
    * This is a one-off listener for catastrophic errors. This is used instead of a normal event bus handler because this function can be
    * defined and called before the event bus has been created.
@@ -102,13 +111,13 @@ export interface PublicConfig {
    * sends), not when it mounts. Until then, a restored agent chat shows in `getState().humanAgent` with no desk
    * behind it.
    *
-   * If it is changed in the middle of a conversation (you should obviously avoid this) the conversation with the
-   * human agent will be disconnected.
+   * A new factory never cuts off a live human agent conversation: the running service desk stays until that
+   * conversation ends, and the new factory takes over after it. To switch desks at once, call
+   * `serviceDesk.endConversation()` before changing it.
    *
    * This factory is compared by reference. Provide a stable reference (for example
    * a module-level function or a memoized `useCallback`); a new function identity
-   * on every render is treated as a change and, while an agent chat is active, tears
-   * down and rebuilds the service desk connection.
+   * on every render is treated as a change, and rebuilds an idle service desk connection.
    */
   serviceDeskFactory?: (
     parameters: ServiceDeskFactoryParameters
@@ -252,6 +261,12 @@ export interface PublicConfig {
    * web-component layers extend this with their own `customRenderers` member.
    */
   markdown?: PublicConfigMarkdown;
+
+  /**
+   * How long the conversation outlives the chat's element. Set
+   * {@link LifecycleConfig.reuseInstance} to keep it through a remount.
+   */
+  lifecycle?: LifecycleConfig;
 }
 
 /**

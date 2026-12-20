@@ -12,16 +12,24 @@ import {
   requestComposerFocus,
 } from '../../../src/chat/utils/customPromptLine';
 import { getDeepActiveElement } from '../../../src/chat/utils/domUtils';
-import type { ServiceManager } from '../../../src/chat/services/ServiceManager';
+import type { ServiceManager } from '../../../src/sdk/services/ServiceManager';
 import { WriteableElementName } from '../../../src/types/instance/WriteableElements';
-import actions from '../../../src/chat/store/actions';
+import actions from '../../../src/sdk/store/actions';
 import { makeConfigStore } from '../../test_helpers';
+import {
+  InputViewPort,
+  ViewConnection,
+} from '../../../src/sdk/services/viewBindings';
+import type { MessagePresentationPort } from '../../../src/sdk/services/messaging/presentationPort';
+import { idleInstancePort } from '../../services/helpers/viewBindings';
+import { viewActions } from '../../../src/chat/state';
 
 function setup(visible = true) {
   const store = makeConfigStore({ input: { isVisible: visible } });
   store.dispatch(
-    actions.changeState({
-      persistedToBrowserStorage: { viewState: { mainWindow: true } },
+    viewActions.setLauncherProperty('viewState', {
+      ...store.getState().view.persistedToBrowserStorage.viewState,
+      mainWindow: true,
     })
   );
   const host = document.createElement('div');
@@ -35,15 +43,31 @@ function setup(visible = true) {
       return true;
     }),
   };
+  let input: typeof inputComponent | null = inputComponent;
+  const view = new ViewConnection();
+  view.attach({
+    messaging: {} as MessagePresentationPort,
+    humanAgent: { requestFocus: () => undefined },
+    instance: {
+      ...idleInstancePort(),
+      input: () => input as unknown as InputViewPort,
+    },
+  });
   const manager = {
     store,
-    inputComponent,
-    writeableElements: {
-      [WriteableElementName.CUSTOM_PROMPT_LINE]: host,
+    view,
+    // The chat's instance holds its writeable elements.
+    instance: {
+      writeableElements: {
+        [WriteableElementName.CUSTOM_PROMPT_LINE]: host,
+      },
     },
   } as unknown as ServiceManager;
   outside.focus();
-  return { manager, store, host, builtIn, outside, inputComponent };
+  const setInput = (next: typeof inputComponent | null) => {
+    input = next;
+  };
+  return { manager, store, host, builtIn, outside, inputComponent, setInput };
 }
 
 beforeEach(() => {
@@ -60,13 +84,13 @@ afterEach(() => {
 });
 
 it('delegates to the built-in composer when custom content is absent', () => {
-  const { manager, builtIn, inputComponent } = setup();
+  const { manager, builtIn, inputComponent, setInput } = setup();
   expect(composerHasFocus(manager)).toBe(false);
   expect(requestComposerFocus(manager)).toBe(true);
   expect(document.activeElement).toBe(builtIn);
   expect(composerHasFocus(manager)).toBe(true);
   expect(inputComponent.requestFocus).toHaveBeenCalledTimes(1);
-  manager.inputComponent = null;
+  setInput(null);
   expect(composerHasFocus(manager)).toBe(false);
   expect(requestComposerFocus(manager)).toBe(false);
 });
@@ -119,8 +143,9 @@ it('leaves focus in place when the main window is hidden', () => {
   const { manager, store, host, outside } = setup();
   host.append(document.createElement('input'));
   store.dispatch(
-    actions.changeState({
-      persistedToBrowserStorage: { viewState: { mainWindow: false } },
+    viewActions.setLauncherProperty('viewState', {
+      ...store.getState().view.persistedToBrowserStorage.viewState,
+      mainWindow: false,
     })
   );
   expect(requestComposerFocus(manager)).toBe(false);
