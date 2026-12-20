@@ -16,6 +16,7 @@ import { chatMountStateContext } from '../../../../web-components/shared/chat-mo
 import { ChatMountState } from '../../../services/chatMountState';
 import type { ServiceManager } from '../../../../sdk/services/ServiceManager';
 import { NamespaceService } from '../../../../sdk/services/NamespaceService';
+import { EventBus } from '../../../../sdk/events/EventBus';
 import { createIntl } from '../../../../sdk/utils/i18n';
 import type { HeaderConfig } from '../../../../types/config/HeaderConfig';
 import { WriteableElementName } from '../../../../types/instance/WriteableElements';
@@ -71,6 +72,9 @@ async function createHeader(
   const fire = vi.fn((event) => {
     order.push(`event:${event.clickType}`);
   });
+  // Public state publishes through the real bus, so only its notices are stubbed.
+  const eventBus = new EventBus();
+  eventBus.notify = fire;
   // The header reads agent and restart state from public state, as a host does.
   const manager = withPublicState({
     store,
@@ -78,7 +82,7 @@ async function createHeader(
     namespace: new NamespaceService('header-test'),
     // The chat's instance holds its writeable elements.
     instance: { writeableElements },
-    eventBus: { notify: fire },
+    eventBus,
     actions: { errorOccurred: vi.fn() },
   } as unknown as ServiceManager);
   // Count the header's subscriptions to the store and to public state. Public
