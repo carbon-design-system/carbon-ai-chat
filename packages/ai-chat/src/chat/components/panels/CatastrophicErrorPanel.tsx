@@ -21,11 +21,13 @@ import {
   ErrorBody,
   type CatastrophicErrorPanelProps,
 } from './native/ErrorBody';
-import type {
-  PanelBodyContentDetail,
-  PanelBodyContentReadyEvent,
+import {
+  isSamePanelContent,
+  type PanelBodyContentDetail,
+  type PanelBodyContentReadyEvent,
 } from './native/panelBodyContent';
 import { useChatMountStateInstance } from '../../hooks/useChatMountState';
+import { consoleError } from '../../../sdk/utils/miscUtils';
 
 const nativeErrorBodyEvents = { onPanelContentReady: 'panel-content-ready' };
 
@@ -36,24 +38,44 @@ const NativeErrorBody = createComponent({
   events: nativeErrorBodyEvents,
 });
 
+/**
+ * How long startup waits for the native body's first report before it lets
+ * `onAfterRender` run anyway. The body reports within a few microtasks of
+ * connecting; this only bounds a body that never upgrades or never renders.
+ */
+const INITIAL_REPORT_LIMIT_MS = 5000;
+
 function CatastrophicErrorPanel({
   title,
   ...props
 }: CatastrophicErrorPanelProps) {
   const viewState = useChatMountStateInstance();
   const releaseInitialCommit = useRef<() => void>(undefined);
+  // `undefined` until the native body first reports. `null` is a report of
+  // no content. The startup hold below waits for any report, so check
+  // `content !== undefined`, never `!content`.
   const [content, setContent] = useState<PanelBodyContentDetail | null>();
   const bodyRef = useRef<ErrorBody>(null);
   useLayoutEffect(() => {
     const release = viewState.holdInitialReactCommit();
-    releaseInitialCommit.current = release;
-    return release;
+    const limit = setTimeout(() => {
+      consoleError(
+        `The error panel body did not report its content within ${INITIAL_REPORT_LIMIT_MS}ms. Startup continues without it.`
+      );
+      release();
+    }, INITIAL_REPORT_LIMIT_MS);
+    const releaseOnce = () => {
+      clearTimeout(limit);
+      release();
+    };
+    releaseInitialCommit.current = releaseOnce;
+    return releaseOnce;
   }, [viewState]);
   useEffect(() => {
     if (content !== undefined) {
       releaseInitialCommit.current?.();
     }
-  }, [content, viewState]);
+  }, [content]);
   useEffect(() => {
     if (content) {
       void bodyRef.current?.refreshDescription();
@@ -63,9 +85,7 @@ function CatastrophicErrorPanel({
     (event: PanelBodyContentReadyEvent) => {
       const next = event.detail;
       setContent((current) =>
-        current !== undefined &&
-        current?.target === next?.target &&
-        current?.text === next?.text
+        current !== undefined && isSamePanelContent(current, next)
           ? current
           : next
       );

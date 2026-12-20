@@ -8,8 +8,7 @@
  */
 
 import type { MockInstance } from 'vitest';
-import { ContextProvider } from '@lit/context';
-import { LitElement, ReactiveElement, nothing } from 'lit';
+import { ReactiveElement } from 'lit';
 import { waitFor } from '@testing-library/react';
 import { Mark, type Extension, type JSONContent } from '@tiptap/core';
 import {
@@ -19,13 +18,8 @@ import {
 import PromptLine from '@carbon/ai-chat-components/es/components/aichat-prompt-line/aichat-prompt-line.js';
 import '../ChatInput';
 import type ChatInput from '../ChatInput';
-import { ChatMountState } from '../../../services/chatMountState';
-import { AutocompleteContent } from '../../../services/autocompleteContent';
-import type { ServiceManager } from '../../../../sdk/services/ServiceManager';
 import type { InputFunctions } from '../../../utils/inputTypes';
 import type { AppConfig } from '../../../../types/state/AppConfig';
-import { chatMountStateContext } from '../../../../web-components/shared/chat-mount-state-context';
-import { createIntl } from '../../../../sdk/utils/i18n';
 import * as miscUtils from '../../../../sdk/utils/miscUtils';
 import actions from '../../../../sdk/store/actions';
 import { selectInputState } from '../../../../sdk/store/selectors';
@@ -36,19 +30,13 @@ import {
   setupAfterEach,
 } from '../../../__tests__/helpers/chat';
 import '@carbon/ai-chat-components/es/components/aichat-prompt-line/index.js';
+import {
+  createInputServiceManager,
+  disconnectNativeInputHosts,
+  mountNativeInputHost,
+} from './helpers/nativeInputHost';
+import '../../register';
 
-class DraftProvider extends LitElement {
-  readonly provider = new ContextProvider(this, {
-    context: chatMountStateContext,
-  });
-  render() {
-    return nothing;
-  }
-}
-customElements.define('test-custom-prompt-draft-provider', DraftProvider);
-
-const states = new Set<ChatMountState>();
-const owners = new Set<AutocompleteContent>();
 const draftStores = new WeakMap<
   ChatInput,
   ReturnType<typeof makeConfigStore>
@@ -94,6 +82,8 @@ function deferred<Value>() {
   return { promise, resolve: (value: Value) => resolve(value) };
 }
 
+// Not the shared flushNativeInput: this spec patches updateComplete, so it
+// reads the prompt line's readiness through the original getter.
 async function flush(view: ChatInput) {
   for (let index = 0; index < 5; index += 1) {
     await Promise.resolve();
@@ -114,28 +104,14 @@ async function setup(
   store.dispatch(
     actions.updateInputState({ rawValue: getRawText(content), content }, false)
   );
-  let inputFunctions: InputFunctions | null = null;
   const wrapper = document.createElement('div');
-  const serviceManager = {
-    store,
-    intl: createIntl({ locale: 'en', messages: store.getState().languagePack }),
-    actions: { errorOccurred: vi.fn() },
+  const { manager: serviceManager } = createInputServiceManager(store, {
     instance: {
       writeableElements: { [WriteableElementName.CUSTOM_PROMPT_LINE]: wrapper },
     },
-  } as unknown as ServiceManager;
-  const state = new ChatMountState(serviceManager, { width: 800, height: 600 });
-  state.connect();
-  states.add(state);
-  const provider = document.createElement(
-    'test-custom-prompt-draft-provider'
-  ) as DraftProvider;
-  provider.provider.setValue(state);
-  document.body.append(provider);
-  await provider.updateComplete;
-  const owner = new AutocompleteContent(provider);
-  owner.connect();
-  owners.add(owner);
+  });
+  const { provider, owner } = await mountNativeInputHost(serviceManager);
+  let inputFunctions: InputFunctions | null = null;
   const view = document.createElement('cds-aichat-chat-input');
   // The shell publishes whatever handle this event carries.
   view.addEventListener(
@@ -261,10 +237,7 @@ describe('custom prompt line draft restoration', () => {
   afterEach(async () => {
     document.body.replaceChildren();
     await Promise.resolve();
-    owners.forEach((owner) => owner.disconnect());
-    owners.clear();
-    states.forEach((state) => state.disconnect());
-    states.clear();
+    disconnectNativeInputHosts();
     expect(restoreErrors).not.toHaveBeenCalled();
     vi.restoreAllMocks();
     setupAfterEach();
