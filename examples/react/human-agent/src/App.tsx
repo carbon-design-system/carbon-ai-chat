@@ -12,8 +12,8 @@
  *
  * Demonstrates: handing the conversation off to a live agent through
  * `serviceDeskFactory`, including the `useMemo` pattern that keeps the
- * factory reference stable so the active session is not torn down on every
- * render.
+ * factory reference stable, because a new factory rebuilds an idle service
+ * desk integration.
  *
  * APIs exercised:
  *   - `ChatCustomElement`
@@ -37,8 +37,8 @@ import { MockServiceDesk } from './mockServiceDesk';
 import '@carbon/styles/css/styles.css';
 
 function Chat() {
-  // Memoize so the same factory reference is reused across renders;
-  // a new reference would tear down and re-create the active service desk session.
+  // Memoize so the same factory reference is reused across renders; a new
+  // reference rebuilds an idle service desk integration.
   const serviceDeskFactory = useMemo(() => {
     const factory = (parameters: ServiceDeskFactoryOptions) => {
       // Replace with a real production implementation.

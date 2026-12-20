@@ -13,9 +13,6 @@ import type { ScreenShareState, ServiceDeskConfig } from './ServiceDeskConfig';
  * The service desk settings of a conversation with no interface: {@link ServiceDeskConfig} plus a
  * hook that asks the user to share their screen, which the prebuilt chat does with its own modal.
  *
- * A `createChatSDK` function that starts a conversation with no interface arrives with the
- * `@carbon/ai-chat/sdk` entry point in a 2.x minor release.
- *
  * @category SDK
  * @experimental
  */

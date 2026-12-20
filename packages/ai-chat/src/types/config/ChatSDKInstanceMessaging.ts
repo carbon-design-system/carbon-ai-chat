@@ -20,9 +20,6 @@ import type { MessageState, UpsertMessageUpdater } from './MessagingConfig';
  * The older {@link ChatUIInstanceMessaging.addMessage} and {@link ChatUIInstanceMessaging.addMessageChunk}
  * stay on {@link ChatUIInstanceMessaging}.
  *
- * A `createChatSDK` function that starts a conversation with no interface arrives with the
- * `@carbon/ai-chat/sdk` entry point in a 2.x minor release.
- *
  * @category Messaging
  * @category SDK
  */
