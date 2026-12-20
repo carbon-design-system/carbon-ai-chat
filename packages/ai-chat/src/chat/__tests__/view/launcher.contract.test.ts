@@ -314,6 +314,18 @@ describe('unread indicator', () => {
     expect(instance.state.get().showUnreadIndicator).toBe(false);
   });
 
+  it('warns that updateAssistantUnreadIndicatorVisibility is deprecated, naming show-unread-indicator', async () => {
+    const { instance } = await mount();
+    await showUnread(instance);
+    const warnings = consoleWarn.mock.calls.map(([text]) => String(text));
+    const deprecation = warnings.filter((text) =>
+      text.includes('updateAssistantUnreadIndicatorVisibility is deprecated')
+    );
+    expect(deprecation).toHaveLength(1);
+    expect(deprecation[0]).toContain('show-unread-indicator');
+    expect(deprecation[0]).not.toContain('launcher.showUnreadIndicator');
+  });
+
   it('clears when the main window opens', async () => {
     const { instance } = await mount(true);
     await changeView(instance, ViewType.MAIN_WINDOW);

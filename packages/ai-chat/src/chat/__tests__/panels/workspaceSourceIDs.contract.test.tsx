@@ -140,6 +140,77 @@ describe('public workspace source ownership', () => {
     expect(instance.state.get().workspace.isOpen).toBe(false);
   });
 
+  it("keeps the second card's source when its open starts while the first close waits on a handler", async () => {
+    const { instance } = await mountForCards();
+    await act(async () => {
+      await instance.messaging.addMessage(
+        responseOf('first-card-response', [previewCard('first-workspace')])
+      );
+      await instance.messaging.addMessage(
+        responseOf('second-card-response', [previewCard('second-workspace')])
+      );
+    });
+    const firstID = publicCardID(instance, 'first-card-response');
+    const secondID = publicCardID(instance, 'second-card-response');
+    const buttons = allByRole('button', STRINGS.previewCard_viewDetails);
+    await click(buttons[0]);
+    await waitFor(() =>
+      expect(instance.state.get().workspace.isOpen).toBe(true)
+    );
+    let release: () => void;
+    const hold = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let held = false;
+    instance.on({
+      type: BusEventType.WORKSPACE_PRE_CLOSE,
+      handler: async () => {
+        if (!held) {
+          held = true;
+          await hold;
+        }
+      },
+    });
+    const events = recordEvents(instance, WORKSPACE_EVENTS);
+    const panel = instance.customPanels.getPanel(PanelType.WORKSPACE);
+
+    let closing: Promise<void>;
+    act(() => {
+      closing = panel.close();
+    });
+    await click(buttons[1]);
+    await act(async () => {
+      release();
+      await closing;
+    });
+    await waitFor(() =>
+      expect(events.types()).toContain(BusEventType.WORKSPACE_OPEN)
+    );
+    await act(() => panel.close());
+
+    const tuples = (events.events as SourceEvent[]).map(sourceTuple);
+    const second = ['second-workspace', 'second-card-response', secondID];
+    expect(tuples[0]).toEqual([
+      BusEventType.WORKSPACE_PRE_CLOSE,
+      'first-workspace',
+      'first-card-response',
+      firstID,
+    ]);
+    for (const type of [
+      BusEventType.WORKSPACE_PRE_OPEN,
+      BusEventType.WORKSPACE_OPEN,
+    ]) {
+      expect(tuples.filter(([eventType]) => eventType === type)).toEqual([
+        [type, ...second],
+      ]);
+    }
+    // The second workspace's own close still carries its card's IDs.
+    expect(tuples[tuples.length - 1]).toEqual([
+      BusEventType.WORKSPACE_CLOSE,
+      ...second,
+    ]);
+  });
+
   it('omits source IDs for code opens both before cards and after a card closes', async () => {
     const { instance } = await mountForCards();
     const panel = instance.customPanels.getPanel(PanelType.WORKSPACE);

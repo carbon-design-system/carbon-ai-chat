@@ -88,6 +88,10 @@ class SendWorkflow {
     this.outboundCoordinator.resolveCancelledMessage(request);
   }
 
+  addSilentSendError(request: PendingMessageRequest) {
+    this.outboundCoordinator.addSilentSendError(request);
+  }
+
   /**
    * Process a response from the assistant send path, return the messageResponse.
    *
