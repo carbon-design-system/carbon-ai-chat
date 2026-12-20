@@ -9,10 +9,22 @@
 
 /**
  * The headless SDK's entry. It's internal in 1.x: no package entry point
- * exports it. It re-exports the SDK types so the boundary and surface
- * checks have a root.
+ * exports it.
  */
 
+import type { ChatSDKConfig } from '../types/config/ChatSDKConfig';
+import { createChatSDK as bootChatSDK } from './createChatSDK';
+import type { ChatSDKHandle } from './handle';
+
+/**
+ * Starts a conversation with no interface. Takes no DOM element, touches no
+ * DOM, and reads or writes no browser storage. Resolves once services are
+ * built and history has loaded; rejects if either fails.
+ */
+export const createChatSDK: (
+  config?: ChatSDKConfig
+) => Promise<ChatSDKHandle> = (config) => bootChatSDK(config);
+export type { ChatSDKHandle } from './handle';
 export type {
   ChatSDKEventType,
   ChatSDKHandlers,

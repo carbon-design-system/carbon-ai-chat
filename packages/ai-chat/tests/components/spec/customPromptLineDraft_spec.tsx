@@ -101,7 +101,6 @@ async function setup(
   );
   const wrapper = document.createElement('div');
   const { manager: serviceManager } = createInputServiceManager(store, {
-    writeableElements: { [WriteableElementName.CUSTOM_PROMPT_LINE]: wrapper },
     instance: {
       writeableElements: { [WriteableElementName.CUSTOM_PROMPT_LINE]: wrapper },
     },

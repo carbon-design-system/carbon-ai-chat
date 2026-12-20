@@ -26,6 +26,7 @@ import { MessageSendSource } from '../../../types/events/eventBusTypes';
 import { PageObjectId } from '../../../testing/PageObjectId';
 import { shallowEqual } from '../../../shared/store/appStore';
 import { NativeChatView } from '../shared/NativeChatView';
+import { writeableElementsOf } from '../../utils/writeableElements';
 
 interface HomeScreenProps {
   isHydrated: boolean;
@@ -100,10 +101,9 @@ class HomeScreenView extends NativeChatView implements HomeScreenProps {
     // Sampled at render on purpose, with no observer: content a host adds or
     // removes later sets the layout class on the next render, whatever
     // triggers it. The slot and its nodes stay in place either way.
-    const hasCustomContent =
-      this.serviceManager.writeableElements[
-        WriteableElementName.HOME_SCREEN_AFTER_STARTERS_ELEMENT
-      ].hasChildNodes();
+    const hasCustomContent = writeableElementsOf(this.serviceManager)[
+      WriteableElementName.HOME_SCREEN_AFTER_STARTERS_ELEMENT
+    ]?.hasChildNodes();
 
     return html`
       <div

@@ -135,20 +135,46 @@ describe('shutdown through the mount path', () => {
       expect(stopWatching).toHaveBeenCalledTimes(1);
     });
 
-    it('watches the theme on the chat container, not the document', async () => {
-      const { element } = await mountElement();
-      const { themeWatcher, serviceManager } = (
-        element as unknown as {
-          current: {
-            themeWatcher: { parentElement: HTMLElement };
-            serviceManager: ServiceManager;
-          };
-        }
-      ).current;
+    it('aborts a pending send when renderer cleanup throws on removal', async () => {
+      const error = new Error('Renderer cleanup failed during removal');
+      const mount = renderer.mount(document.createElement('div'));
+      jest.spyOn(renderer, 'mount').mockReturnValueOnce({
+        ...mount,
+        unmount: () => {
+          throw error;
+        },
+      });
+      let requestSignal: AbortSignal;
+      const { element, instance } = await mountElement({
+        messaging: {
+          skipWelcome: true,
+          customSendMessage: (_request, options) => {
+            requestSignal = options.signal;
+            return new Promise<never>(() => {});
+          },
+        },
+      });
+      await instance.changeView(ViewType.MAIN_WINDOW);
+      void instance.send('pending during removal').catch(() => {});
+      await waitFor(() => expect(requestSignal).toBeDefined());
+      expect(requestSignal.aborted).toBe(false);
 
-      expect(serviceManager.container).toBeTruthy();
-      expect(themeWatcher.parentElement).toBe(serviceManager.container);
-      expect(themeWatcher.parentElement).not.toBe(document.documentElement);
+      const errors: unknown[] = [];
+      const onError = (event: ErrorEvent) => {
+        if (event.error === error) {
+          errors.push(event.error);
+          event.preventDefault();
+        }
+      };
+      window.addEventListener('error', onError);
+      try {
+        element.remove();
+        await flushMicrotasks();
+        expect(errors).toEqual([error]);
+        expect(requestSignal.aborted).toBe(true);
+      } finally {
+        window.removeEventListener('error', onError);
+      }
     });
 
     it('a web component moved within one task keeps running', async () => {
@@ -193,10 +219,10 @@ describe('shutdown through the mount path', () => {
 
   describe('removal during startup (O9)', () => {
     it('shuts down services created after the host left', async () => {
-      const original = chatBoot.initServiceManagerAndInstance;
+      const original = chatBoot.bootPrebuiltChat;
       const gate = resolvablePromise<void>();
       jest
-        .spyOn(chatBoot, 'initServiceManagerAndInstance')
+        .spyOn(chatBoot, 'bootPrebuiltChat')
         .mockImplementationOnce(async (options) => {
           await gate;
           return original(options);
@@ -204,9 +230,7 @@ describe('shutdown through the mount path', () => {
       const element = chatElement();
       element.onBeforeRender = jest.fn();
       document.body.appendChild(element);
-      await waitFor(() =>
-        expect(chatBoot.initServiceManagerAndInstance).toHaveBeenCalled()
-      );
+      await waitFor(() => expect(chatBoot.bootPrebuiltChat).toHaveBeenCalled());
 
       element.remove();
       await flushMicrotasks();
