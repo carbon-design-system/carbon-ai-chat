@@ -11,7 +11,7 @@ Structural owner: [types/AGENTS.md](../../packages/ai-chat/src/types/AGENTS.md).
 - **Every public property and enum member gets its own JSDoc.** A `?` is not an explanation.
 - **`{@link Target}` over backticks** whenever the target is public. The reader gets a clickable jump and the MCP index gets a resolvable symbol. Third-party symbols stay in backticks; `{@link}` cannot resolve them and the build fails ([Cross-linking](../../packages/ai-chat/src/types/references/cross-linking.md#external-third-party-types)).
 - **Keep the qualifiers.** "May return null", "only after the chat mounts": here the hedge *is* the contract, so nothing in these rules licenses cutting it.
-- **Describe the current contract, not its history.** "Now accepts a function" or "previously required" reads as a changelog. History belongs in release notes or a migration guide.
+- **Describe the current contract, not its history, a date, or a release.** "Now accepts a function", "as of December 2026", "added in 1.26", "until 2.0 GA", and `@since` read as a changelog. The comment outlives the release it names and goes stale without anyone noticing. History belongs in release notes, the changelog, or a migration guide. Two exceptions: `@deprecated` names its target major ([`@deprecated`](../../packages/ai-chat/src/types/references/jsdoc-tags.md#deprecated)), and a third-party dependency's version stays when it explains a constraint, as in "`use-sync-external-store` added an `exports` map in 1.5.0."
 
 **Match the tone of existing types**, such as [Messages.ts](../../packages/ai-chat/src/types/messaging/Messages.ts) and [ChatInstance.ts](../../packages/ai-chat/src/types/instance/ChatInstance.ts). Follow [tone.md](../tone.md) for voice and word economy.
 

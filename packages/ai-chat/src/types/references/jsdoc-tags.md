@@ -34,6 +34,8 @@ Symbols scheduled for removal. Always name the replacement and the target major,
 /** @deprecated Use {@link NewThing} — removed in 2.0.0. */
 ```
 
+The target major is the only one of our releases a public JSDoc block names. Leave out dates, `@since`, and "added in" notes ([public-jsdoc.md](../../../../../references/copy/public-jsdoc.md)).
+
 ## Related guidance
 
 - [src/types/AGENTS.md](../AGENTS.md) — the JSDoc bar these tags sit inside
