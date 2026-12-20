@@ -35,6 +35,8 @@ export async function mountConversationalSearch(root: HTMLElement) {
   const state = {
     languagePack: messages,
     config: { public: { locale: 'en', shouldSanitizeHTML: true } },
+    // The markdown settings read the host markdown config from view state.
+    view: { markdownConfig: undefined },
   };
   const store = {
     getState: () => state,
