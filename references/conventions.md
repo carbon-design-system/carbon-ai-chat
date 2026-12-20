@@ -29,7 +29,7 @@ Decompose early so commits group into PRs along the [reviewability boundaries](p
 ## Branches & PR titles
 
 - **Branches**: use descriptive kebab-case names, such as `2457-user-message-sender-profiles`. Never include LLM or coding-agent names anywhere in a branch name, including prefixes such as `codex/`, `claude/`, or `copilot/`.
-- **PR title**: same Conventional Commit format as the eventual squash commit — the PR title _is_ the squash commit.
+- **PR title**: same Conventional Commit format as the eventual squash commit — the PR title _is_ the squash commit. CI checks it with commitlint, and checks it again when you edit the title.
 
 For PR scope and branch hosting, follow [pr-reviewability.md](pr-reviewability.md).
 
@@ -51,7 +51,7 @@ Every source file needs the Apache-2.0 header. Enforced by `npm run lint:license
 ## Commit hooks
 
 - `.husky/pre-commit` runs `lint-staged` only — prettier (+ eslint) on `*.{js,jsx,cjs,mjs,ts,tsx}`, prettier (+ stylelint) on `*.scss`, prettier on `*.md`.
-- `.husky/commit-msg` runs commitlint.
+- `.husky/commit-msg` runs commitlint, and CI runs it again on every commit in a PR.
 
 ## Related guidance
 

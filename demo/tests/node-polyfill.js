@@ -5,7 +5,7 @@
  *  LICENSE file in the root directory of this source tree.
  */
 
-/* eslint-env es2020 */
+/* global globalThis */
 
 /**
  * Polyfill for DOM Node type to work around Carbon Web Components source map issue.
