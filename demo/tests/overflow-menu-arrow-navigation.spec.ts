@@ -15,9 +15,15 @@ import {
   openChatWindow,
   waitForChatReady,
   waitForSetChatConfigApplied,
+  setupAccessibilityChecker,
+  checkAccessibility,
 } from './utils';
 import { focusedTag, inspectUpgrades } from './carbon-registration/inspect';
 import type {} from '../types/window';
+
+test.beforeAll(() => {
+  setupAccessibilityChecker();
+});
 
 test.afterEach(async ({ page }) => {
   await expectNoCspViolations(page);
@@ -203,4 +209,94 @@ for (const framework of ['react', 'web-component'] as const) {
       expect(menuWarnings).toEqual([]);
     });
   }
+}
+
+for (const framework of ['react', 'web-component'] as const) {
+  test(`${framework} header AI label and focus return`, async ({ page }) => {
+    await prepareDemoPage(page, {
+      setChatConfig: true,
+      settings: {
+        framework,
+        layout: framework === 'react' ? 'float' : 'sidebar',
+        direction: framework === 'react' ? 'ltr' : 'rtl',
+        writeableElements: 'false',
+      },
+    });
+    await page.evaluate(async () => {
+      await window.setChatConfig!({
+        header: {
+          title: 'Test Chat',
+          menuOptions: [{ text: 'Help', handler: () => {} }],
+        },
+        launcher: { isOn: false },
+        openChatByDefault: true,
+      });
+    });
+    await waitForSetChatConfigApplied(page);
+    await openChatWindow(page);
+    await waitForChatReady(page, { panelTestId: PageObjectId.MAIN_PANEL });
+    await checkAccessibility(
+      page.getByTestId(PageObjectId.CHAT_WIDGET),
+      `Header - menu and AI label (${framework})`
+    );
+    await expect(page.locator('html')).toHaveAttribute(
+      'dir',
+      framework === 'react' ? 'ltr' : 'rtl'
+    );
+    await expect(page.locator('cds-aichat-custom-element')).toHaveCount(
+      framework === 'react' ? 0 : 1
+    );
+
+    const aiLabel = page.getByRole('button', {
+      name: 'AI - AI explained',
+      exact: true,
+    });
+    await aiLabel.focus();
+    await page.keyboard.press('Enter');
+    await expect(
+      page.getByRole('heading', { name: 'Name of feature', exact: true })
+    ).toBeVisible();
+    await aiLabel.press('Enter');
+    await expect(
+      page.getByRole('heading', { name: 'Name of feature', exact: true })
+    ).toBeHidden();
+
+    const opener = page.getByRole('button', {
+      name: 'Close the chat window',
+      exact: true,
+    });
+    await opener.focus();
+    await expect(opener).toBeFocused();
+    await page.evaluate(() => {
+      const panel = window.chatInstance!.customPanels.getPanel();
+      const button = document.createElement('button');
+      button.textContent = 'Panel focus proof';
+      button.addEventListener('click', () => panel.close());
+      window.chatInstance!.writeableElements.customPanelElement.appendChild(
+        button
+      );
+      panel.open({ title: 'Header focus proof', disableAnimation: true });
+    });
+    const panelButton = page.getByRole('button', { name: 'Panel focus proof' });
+    await expect(panelButton).toBeFocused();
+    await panelButton.click();
+    await expect(panelButton).toBeHidden();
+    // Closing the panel from its slotted content returns focus to its opener.
+    await expect(opener).toBeFocused();
+    // Start from outside the header, so the header's own focus result shows.
+    await page.getByRole('textbox').focus();
+    // A panel can render its own header view, so pick the one holding the
+    // opener.
+    const headerFocused = await page
+      .locator('cds-aichat-header-view', { has: opener })
+      .evaluate((el: HTMLElement & { requestFocus(): boolean }) =>
+        el.requestFocus()
+      );
+    // Navigation comes first, so the header focuses the Options trigger
+    // inside the overflow menu's shadow root and counts that as success.
+    expect(headerFocused).toBe(true);
+    await expect(
+      page.getByRole('button', { name: 'Options', exact: true })
+    ).toBeFocused();
+  });
 }

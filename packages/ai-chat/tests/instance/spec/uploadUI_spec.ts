@@ -293,7 +293,7 @@ describe('upload UI wiring – handleFileSelectedForUpload', () => {
       upload: { isOn: true }, // no onFileUpload
     };
 
-    // The validation runs in initServiceManagerAndInstance() which completes before onBeforeRender.
+    // The validation runs in bootPrebuiltChat() which completes before onBeforeRender.
     await renderChatAndGetInstanceWithStore(config);
 
     expect(consoleSpy).toHaveBeenCalledWith(
@@ -303,7 +303,8 @@ describe('upload UI wiring – handleFileSelectedForUpload', () => {
     consoleSpy.mockRestore();
   });
 
-  it('logs an error at startup when onFileUpload is provided but isOn is omitted', async () => {
+  // isOn only draws the attach button, so onFileUpload alone is valid config.
+  it('logs no error at startup when onFileUpload is provided but isOn is omitted', async () => {
     const consoleSpy = jest
       .spyOn(console, 'error')
       .mockImplementation(() => {});
@@ -315,8 +316,8 @@ describe('upload UI wiring – handleFileSelectedForUpload', () => {
 
     await renderChatAndGetInstanceWithStore(config);
 
-    expect(consoleSpy).toHaveBeenCalledWith(
-      expect.stringContaining('isOn is not true')
+    expect(consoleSpy).not.toHaveBeenCalledWith(
+      expect.stringContaining('[upload]')
     );
 
     consoleSpy.mockRestore();

@@ -8,8 +8,7 @@
  */
 
 import { act, cleanup } from '@testing-library/react';
-import { MessageCoordinator } from '../../../../src/chat/services/messaging/MessageCoordinator';
-import type { ServiceManager } from '../../../../src/chat/services/ServiceManager';
+import type { ServiceManager } from '../../../../src/sdk/services/ServiceManager';
 import { requestStopFromInput } from '../../../../src/chat/services/assistantInputCommands';
 import { MessageState } from '../../../../src/types/config/MessagingConfig';
 import type { PublicConfig } from '../../../../src/types/config/PublicConfig';
@@ -22,7 +21,11 @@ import {
   MessageResponseTypes,
   TextItem,
 } from '../../../../src/types/messaging/Messages';
-import { resolvablePromise } from '../../../../src/chat/utils/resolvablePromise';
+import { resolvablePromise } from '../../../../src/sdk/utils/resolvablePromise';
+import {
+  bootPrebuiltChat,
+  mergePublicConfig,
+} from '../../../../src/chat/utils/chatBoot';
 import {
   createBaseConfig,
   renderChatAndGetInstanceWithStore,
@@ -51,6 +54,13 @@ const response = (
   output: { generic: values.map(text) },
 });
 
+async function viewlessChat(config: PublicConfig) {
+  const { instance, serviceManager } = await bootPrebuiltChat({
+    publicConfig: mergePublicConfig(config),
+  });
+  return { instance, serviceManager, store: serviceManager.store };
+}
+
 async function bootMode(
   withAdapter: boolean,
   customSendMessage: NonNullable<
@@ -62,15 +72,13 @@ async function bootMode(
     ...createBaseConfig(),
     messaging: { skipWelcome: true, messageTimeoutSecs: 0, customSendMessage },
   };
-  const boot = await renderChatAndGetInstanceWithStore(config);
+  // With no adapter, the chat boots through `createChatSDK` and never gets a
+  // view; otherwise it's a mounted chat.
+  const boot = withAdapter
+    ? await renderChatAndGetInstanceWithStore(config)
+    : await viewlessChat(config);
   const manager = (boot.serviceManager.messageCoordinator as any)
     .serviceManager as ServiceManager;
-  if (!withAdapter) {
-    cleanup();
-    manager.messageCoordinator = new MessageCoordinator(manager);
-    manager.messageCoordinator.configureMessageTimeout(config);
-    manager.messageCoordinator.onInstanceReady();
-  }
   const trace: string[] = [];
   const cancellationIDs = new Map<string, string>();
   const traceResponseID = (message: MessageResponse) => {
@@ -128,8 +136,12 @@ async function bootMode(
     visible,
     cancellationIDs,
     dispose: () => {
-      manager.messageCoordinator.disposeReasoningObserver();
-      cleanup();
+      if (withAdapter) {
+        manager.messageCoordinator.disposeReasoningObserver();
+        cleanup();
+      } else {
+        void manager.shutdown();
+      }
     },
   };
 }

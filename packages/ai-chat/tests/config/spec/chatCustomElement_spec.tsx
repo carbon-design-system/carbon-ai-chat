@@ -19,12 +19,17 @@ import React from 'react';
 import { act, fireEvent, render, waitFor } from '@testing-library/react';
 
 import { ChatCustomElement } from '../../../src/react/ChatCustomElement';
-import { resolvablePromise } from '../../../src/chat/utils/resolvablePromise';
+
+import { resolvablePromise } from '../../../src/sdk/utils/resolvablePromise';
+
 import { BusEventViewPreChange } from '../../../src/types/events/eventBusTypes';
+
 import { ChatInstance } from '../../../src/types/instance/ChatInstance';
+
 import { ViewType } from '../../../src/types/instance/apiTypes';
-import { createBaseTestProps } from '../../test_helpers';
-import { AppState } from '../../../src/types/state/AppState';
+
+import { createBaseTestProps, getChatShadowRoot } from '../../test_helpers';
+
 import { enLanguagePack } from '../../../src/types/config/LanguagePack';
 
 describe('ChatCustomElement prop forwarding', () => {
@@ -57,7 +62,7 @@ describe('ChatCustomElement prop forwarding', () => {
       timeout: 5000,
     });
 
-    const state: AppState = capturedInstance.serviceManager.store.getState();
+    const state = capturedInstance.serviceManager.store.getState();
     // Flattened config fields reached the chat.
     expect(state.config.public.namespace).toBe('custom-ns');
     expect(state.languagePack.input_placeholder).toBe(
@@ -102,7 +107,12 @@ describe('ChatCustomElement prop forwarding', () => {
 
     expect(onClick).toHaveBeenCalledTimes(1);
     expect(onClick.mock.results[0].value).toBe(host);
-    expect(capturedInstance.serviceManager.customHostElement).toBe(host);
+    // The chat renders into the host element instead of floating.
+    expect(
+      getChatShadowRoot()
+        ?.querySelector('.cds-aichat--react-app')
+        ?.classList.contains('cds-aichat--boot-container--filled')
+    ).toBe(true);
   });
 
   it.each([

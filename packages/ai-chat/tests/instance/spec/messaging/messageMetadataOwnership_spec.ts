@@ -8,13 +8,13 @@
  */
 
 import { act } from '@testing-library/react';
-import type { ServiceManager } from '../../../../src/chat/services/ServiceManager';
-import { addMessages } from '../../../../src/chat/services/haa/humanAgentUtils';
+import type { ServiceManager } from '../../../../src/sdk/services/ServiceManager';
+import { addMessages } from '../../../../src/sdk/services/haa/humanAgentUtils';
 import {
   mergeMessageHistoryFromView,
   setMessageOptionSelectedFromView,
-} from '../../../../src/chat/utils/messageMetadataCommands';
-import { resolvablePromise } from '../../../../src/chat/utils/resolvablePromise';
+} from '../../../../src/sdk/utils/messageMetadataCommands';
+import { resolvablePromise } from '../../../../src/sdk/utils/resolvablePromise';
 import { BusEventType } from '../../../../src/types/events/eventBusTypes';
 import { MessageState } from '../../../../src/types/config/MessagingConfig';
 import {
@@ -25,6 +25,7 @@ import {
 import type { LocalMessageItem } from '../../../../src/types/messaging/LocalMessageItem';
 import {
   createBaseConfig,
+  itemFlagsFor,
   renderChatAndGetInstanceWithStore,
   setupAfterEach,
   setupBeforeEach,
@@ -87,8 +88,7 @@ it('restores captured HAA ownership through public history insertion after core 
     expect(merge).not.toHaveBeenCalled();
     expect(select).not.toHaveBeenCalled();
     expect(
-      store.getState().allMessageItemsByID[local.ui_state.id].ui_state
-        .optionSelected
+      itemFlagsFor(store.getState(), local.ui_state.id)?.optionSelected
     ).toBe(selected);
 
     await act(async () => {
@@ -144,8 +144,7 @@ it('restores captured HAA ownership through public history insertion after core 
     expect(merge).toHaveBeenCalledTimes(1);
     expect(select).not.toHaveBeenCalled();
     expect(
-      store.getState().allMessageItemsByID[local.ui_state.id].ui_state
-        .optionSelected
+      itemFlagsFor(store.getState(), local.ui_state.id)?.optionSelected
     ).toBe(selected);
   } finally {
     await act(async () => {

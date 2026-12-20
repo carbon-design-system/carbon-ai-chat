@@ -26,8 +26,8 @@
  */
 
 import React from 'react';
-import { resolvablePromise } from '../../../src/chat/utils/resolvablePromise';
-import { PublicStateSnapshotCache } from '../../../src/chat/utils/publicState';
+import { resolvablePromise } from '../../../src/sdk/utils/resolvablePromise';
+import { PublicStateSnapshotCache } from '../../../src/sdk/utils/publicState';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import {
   createBaseConfig,
@@ -35,15 +35,15 @@ import {
   renderChatAndGetInstanceWithStore,
   setupAfterEach,
   setupBeforeEach,
+  TestChatContext,
 } from '../../test_helpers';
-import createHumanAgentService from '../../../src/chat/services/haa/HumanAgentServiceImpl';
+import createHumanAgentService from '../../../src/sdk/services/haa/HumanAgentServiceImpl';
 import { useInputCallbacks } from '../../../src/chat/hooks/useInputCallbacks';
-import { StoreProvider } from '../../../src/chat/providers/StoreProvider';
 import {
   BusEventType,
   MessageSendSource,
 } from '../../../src/types/events/eventBusTypes';
-import actions from '../../../src/chat/store/actions';
+import actions from '../../../src/sdk/store/actions';
 import {
   MessageResponseTypes,
   type MessageRequest,
@@ -481,7 +481,7 @@ describe('human-agent send path — display_content and structured_data', () => 
         await setupHumanAgentChat();
 
       const wrapper = ({ children }: { children: React.ReactNode }) => (
-        <StoreProvider store={store}>{children}</StoreProvider>
+        <TestChatContext store={store}>{children}</TestChatContext>
       );
 
       const { result } = renderHook(
