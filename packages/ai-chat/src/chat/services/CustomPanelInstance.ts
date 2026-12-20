@@ -208,6 +208,9 @@ function createCustomPanelInstance(
 ): CustomPanelInstance {
   // The IDs of the card that opened the workspace, until it closes or the conversation restarts.
   let workspaceSource: WorkspaceSource;
+  // The workspace close still running, if any. Closes run one at a time: a close or open that starts meanwhile waits
+  // for it, so each workspace gets one `workspace:pre:close` and one `workspace:close`.
+  let pendingWorkspaceClose: Promise<boolean> | undefined;
 
   /**
    * Takes the card that named itself for this open, if any: its IDs, with the public item ID, and the values it
@@ -284,23 +287,27 @@ function createCustomPanelInstance(
 
   /**
    * Closes the open workspace. Resolves `false` when a `workspace:pre:close` handler cancels, leaving it open with its
-   * ID and data, and `true` once it's closed or when nothing was open.
+   * ID and data, and `true` once it's closed or when nothing was open. A call while a close runs joins that close.
    */
-  async function closeWorkspace() {
+  function closeWorkspace() {
+    pendingWorkspaceClose ??= runWorkspaceClose().finally(() => {
+      pendingWorkspaceClose = undefined;
+    });
+    return pendingWorkspaceClose;
+  }
+
+  async function runWorkspaceClose() {
     const store = chatStore(serviceManager);
     if (!store.getState().view.workspacePanelState.isOpen) {
       return true;
     }
-    const closingSource = workspaceSource;
-    const data = workspaceEventData(storedWorkspaceValues(), closingSource);
+    const data = workspaceEventData(storedWorkspaceValues(), workspaceSource);
     if (!(await gateWorkspace(BusEventType.WORKSPACE_PRE_CLOSE, data))) {
       return false;
     }
     store.dispatch(viewActions.setWorkspaceCustomPanelOpen(false));
-    // An open that started while this close waited has its own source.
-    if (workspaceSource === closingSource) {
-      workspaceSource = undefined;
-    }
+    // An open that starts while this close runs waits for it, so no newer source is set by now.
+    workspaceSource = undefined;
     serviceManager.eventBus.notify(
       { type: BusEventType.WORKSPACE_CLOSE, data },
       serviceManager.instance
@@ -316,6 +323,9 @@ function createCustomPanelInstance(
     const resolvedOptions = (options ??
       defaultPanelOptions) as DefaultCustomPanelConfigOptions;
     const taken = takeCardSource();
+    // A close still running finishes first, so its events come before this open's, and it doesn't close twice.
+    // Its caller sees its outcome; this open goes on either way.
+    await pendingWorkspaceClose?.catch(() => undefined);
     const { workspaceId, additionalData } = (options ??
       {}) as WorkspaceCustomPanelConfigOptions;
     // An ID or data in the options takes the place of the card's message, and code opens store an ID or data only
