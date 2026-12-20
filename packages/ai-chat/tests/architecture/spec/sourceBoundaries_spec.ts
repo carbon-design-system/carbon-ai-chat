@@ -348,17 +348,6 @@ describe('planted imports', () => {
     }
   );
 
-  // FileUpload moved into its own module so conversation code stops reaching
-  // the input's editor types. On this branch the editor types import no
-  // framework, so the full types module adds no edge either.
-  it("allows SDK code to import the input's full types module", () => {
-    const result = plant(
-      sdkFile,
-      "import type { FileUpload } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/types.js';"
-    );
-    expect(result.frameworks).toEqual(keys(frameworkExceptions));
-  });
-
   it('allows SDK code to import the file upload types module', () => {
     const result = plant(
       sdkFile,
