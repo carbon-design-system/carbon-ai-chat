@@ -52,7 +52,7 @@ export interface ChatUIMessagingConfig extends MessagingConfig<ChatUIInstance> {
    * If the request takes longer than ChatUIMessagingConfig.messageTimeoutSecs than the AbortSignal will be sent.
    *
    * Without it, every send fails, the welcome request included. The message shows as failed,
-   * {@link ChatUIConfig.onError} reports a message communication error, and {@link ChatUIInstance.send} rejects with
+   * {@link ChatUIConfig.onError} reports a message communication error, and {@link ChatUIInstanceMessaging.send} rejects with
    * an error that names this field.
    *
    * Returning nothing instead of a promise is deprecated. 2.0.0 requires a promise.
