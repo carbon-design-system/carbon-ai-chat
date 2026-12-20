@@ -24,10 +24,10 @@ import type {
   InputFunctions,
   InputProps,
 } from '../../../src/chat/utils/inputTypes';
-import actions from '../../../src/chat/store/actions';
-import { selectInputState } from '../../../src/chat/store/selectors';
+import actions from '../../../src/shared/store/actions';
+import { selectInputState } from '../../../src/shared/store/selectors';
 import * as draftUtils from '../../../src/chat/utils/restoreInputDraft';
-import * as miscUtils from '../../../src/chat/utils/miscUtils';
+import * as miscUtils from '../../../src/shared/utils/miscUtils';
 import {
   applyConfigChange,
   createInputServiceManager,

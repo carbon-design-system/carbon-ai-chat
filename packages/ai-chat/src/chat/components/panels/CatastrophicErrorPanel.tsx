@@ -28,7 +28,7 @@ import {
   type PanelBodyContentReadyEvent,
 } from './native/panelBodyContent';
 import { useChatViewStateInstance } from '../../hooks/useChatViewState';
-import { consoleError } from '../../utils/miscUtils';
+import { consoleError } from '../../../shared/utils/miscUtils';
 
 const nativeErrorBodyEvents = { onPanelContentReady: 'panel-content-ready' };
 

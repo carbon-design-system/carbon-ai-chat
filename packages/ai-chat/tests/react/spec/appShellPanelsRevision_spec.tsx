@@ -10,7 +10,7 @@
 import { act, waitFor } from '@testing-library/react';
 import { ExtensionHosts } from '../../../src/chat/services/extensionHosts';
 import type { PanelName } from '../../../src/chat/utils/panelComposition';
-import actions from '../../../src/chat/store/actions';
+import actions from '../../../src/shared/store/actions';
 import {
   createBaseConfig,
   renderChatAndGetInstanceWithStore,
