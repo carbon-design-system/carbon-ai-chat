@@ -8,17 +8,22 @@
 /**
  * The work behind llmsPlugin.js, kept apart so tests can drive it: reads the
  * guides from the rendered project, writes `llms.txt` and the Markdown copies
- * into the output, then logs an error for each link that resolves to nothing,
- * which makes TypeDoc exit non-zero.
+ * into the output, then logs an error for each link that resolves to nothing
+ * and each page whose alternate link disagrees with the files written, which
+ * makes TypeDoc exit non-zero.
  */
 
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, posix, resolve } from 'node:path';
 
 import { ReflectionKind } from 'typedoc';
 
 import { extractRecords } from './apiIndexCore.js';
-import { findBrokenLinks, serializeLlmsFiles } from './llmsSerializer.js';
+import {
+  findBrokenLinks,
+  markdownPages,
+  serializeLlmsFiles,
+} from './llmsSerializer.js';
 
 const LINK_TAGS = new Set(['@link', '@linkcode', '@linkplain']);
 
@@ -74,23 +79,14 @@ function collectGuides(docs, router, project) {
 }
 
 /**
- * Handles `Renderer.EVENT_END`. Must run synchronously: the router is only
- * live until render ends.
+ * The guides and API records the `.md` copies are written from. Needs the
+ * live router, so call it between render begin and end.
  *
  * @param {import("typedoc").Application} app
- * @param {import("typedoc").RendererEvent} event
- * @param {string} version Package version for the llms.txt header.
+ * @param {import("typedoc").ProjectReflection} project
  */
-export function writeLlms(app, event, version) {
+function collect(app, project) {
   const router = app.renderer.router;
-  if (!router) {
-    app.logger.warn(
-      'llmsPlugin: renderer.router unavailable at EVENT_END; skipping llms.txt.'
-    );
-    return;
-  }
-
-  const { project, outputDirectory } = event;
   // List top-level guides in `projectDocuments` order, Overview first,
   // rather than the navigation's alphabetical order.
   const order = app.options.getValue('projectDocuments').map((p) => resolve(p));
@@ -115,8 +111,43 @@ export function writeLlms(app, event, version) {
       guides.push({ ...toGuide(doc, router, project), children: [] });
     }
   }
+  return { records: extractRecords(project, router), guides };
+}
 
-  const records = extractRecords(project, router);
+/**
+ * The `.md` paths the build will write, for the pages' alternate links.
+ * Handles `Renderer.EVENT_BEGIN`, when the router is live but no page is
+ * rendered yet.
+ *
+ * @param {import("typedoc").Application} app
+ * @param {import("typedoc").ProjectReflection} project
+ * @returns {Set<string>}
+ */
+export function plannedMarkdownPages(app, project) {
+  const { records, guides } = collect(app, project);
+  return markdownPages(records, guides);
+}
+
+/**
+ * Handles `Renderer.EVENT_END`. Must run synchronously: the router is only
+ * live until render ends.
+ *
+ * @param {import("typedoc").Application} app
+ * @param {import("typedoc").RendererEvent} event
+ * @param {string} version Package version for the llms.txt header.
+ * @param {Map<string, string>} [alternates] Each HTML page's alternate link
+ *   `href`, keyed by page URL. When given, checked against the files written.
+ */
+export function writeLlms(app, event, version, alternates) {
+  if (!app.renderer.router) {
+    app.logger.warn(
+      'llmsPlugin: renderer.router unavailable at EVENT_END; skipping llms.txt.'
+    );
+    return;
+  }
+
+  const { project, outputDirectory } = event;
+  const { records, guides } = collect(app, project);
   const files = serializeLlmsFiles(records, guides, {
     version,
     categoryOrder: app.options.getValue('categoryOrder'),
@@ -132,7 +163,38 @@ export function writeLlms(app, event, version) {
   )) {
     app.logger.error(`llmsPlugin: ${file} links to missing ${href}`);
   }
+  if (alternates) {
+    for (const message of alternateMismatches(files, alternates)) {
+      app.logger.error(`llmsPlugin: ${message}`);
+    }
+  }
   app.logger.info(
     `llmsPlugin: wrote llms.txt and ${Object.keys(files).length - 1} Markdown pages.`
   );
+}
+
+/**
+ * Where the pages' alternate links and the written `.md` files disagree:
+ * a link to a file that wasn't written, or a file no page links.
+ *
+ * @param {Record<string, string>} files
+ * @param {Map<string, string>} alternates
+ * @returns {string[]}
+ */
+export function alternateMismatches(files, alternates) {
+  const messages = [];
+  const linked = new Set();
+  for (const [page, href] of alternates) {
+    const target = posix.join(posix.dirname(page), decodeURIComponent(href));
+    linked.add(target);
+    if (!Object.hasOwn(files, target)) {
+      messages.push(`${page} has an alternate link to missing ${href}`);
+    }
+  }
+  for (const path of Object.keys(files)) {
+    if (path !== 'llms.txt' && !linked.has(path)) {
+      messages.push(`no page has an alternate link to ${path}`);
+    }
+  }
+  return messages;
 }

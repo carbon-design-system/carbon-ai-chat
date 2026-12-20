@@ -16,6 +16,11 @@
  * is only live until render ends, and every HTML page exists by then, so the
  * link check can see them.
  *
+ * Each page with a copy also links it through
+ * `<link rel="alternate" type="text/markdown">`. Pages render before
+ * `EVENT_END`, so the set of copies is worked out at `EVENT_BEGIN` from the
+ * same data, and `EVENT_END` checks every link against the files written.
+ *
  * @type {import("typedoc").PluginHost}
  */
 
@@ -23,9 +28,10 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { Renderer } from 'typedoc';
+import { JSX, Renderer } from 'typedoc';
 
-import { writeLlms } from './llmsOutput.js';
+import { plannedMarkdownPages, writeLlms } from './llmsOutput.js';
+import { alternateHref } from './llmsSerializer.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -35,7 +41,29 @@ function packageVersion() {
 }
 
 export function load(app) {
+  let planned = new Set();
+  const alternates = new Map();
+
+  app.renderer.on(Renderer.EVENT_BEGIN, (event) => {
+    planned = plannedMarkdownPages(app, event.project);
+    alternates.clear();
+  });
+
+  app.renderer.hooks.on('head.begin', (context) => {
+    const { url } = context.page;
+    if (!planned.has(`${url}.md`)) {
+      return JSX.createElement(JSX.Fragment, null);
+    }
+    const href = alternateHref(url);
+    alternates.set(url, href);
+    return JSX.createElement('link', {
+      rel: 'alternate',
+      type: 'text/markdown',
+      href,
+    });
+  });
+
   app.renderer.on(Renderer.EVENT_END, (event) =>
-    writeLlms(app, event, packageVersion())
+    writeLlms(app, event, packageVersion(), alternates)
   );
 }
