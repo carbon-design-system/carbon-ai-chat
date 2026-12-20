@@ -7,8 +7,6 @@
  *  @license
  */
 
-import { ContextProvider } from '@lit/context';
-import { LitElement, nothing } from 'lit';
 import {
   Node as TiptapNode,
   type Extension,
@@ -24,11 +22,7 @@ import '../ChatInput.js';
 import type ChatInput from '../ChatInput.js';
 import type NativeAutocomplete from '../NativeAutocomplete.js';
 import type { InputFunctions, InputProps } from '../../../utils/inputTypes.js';
-import { ChatMountState } from '../../../services/chatMountState.js';
-import { AutocompleteContent } from '../../../services/autocompleteContent.js';
 import type { ServiceManager } from '../../../../sdk/services/ServiceManager.js';
-import { chatMountStateContext } from '../../../../web-components/shared/chat-mount-state-context.js';
-import { createIntl } from '../../../../sdk/utils/i18n.js';
 import actions from '../../../../sdk/store/actions.js';
 import { selectInputState } from '../../../../sdk/store/selectors.js';
 import * as draftUtils from '../../../utils/restoreInputDraft.js';
@@ -39,21 +33,16 @@ import {
   setupAfterEach,
   setupBeforeEach,
 } from '../../../__tests__/helpers/chat.js';
+import {
+  createInputServiceManager,
+  disconnectNativeInputHosts,
+  flushNativeInput as flush,
+  mountNativeInputHost,
+} from './helpers/nativeInputHost.js';
 import { viewActions } from '../../../state/index.js';
 import { InputActionsService } from '../../../../sdk/services/InputActionsService.js';
 import { ViewConnection } from '../../../../sdk/services/viewBindings.js';
-
-class InputProvider extends LitElement {
-  readonly provider = new ContextProvider(this, {
-    context: chatMountStateContext,
-  });
-  render() {
-    return nothing;
-  }
-}
-customElements.define('test-native-input-provider', InputProvider);
-const states = new Set<ChatMountState>();
-const owners = new Set<AutocompleteContent>();
+import '../../register.js';
 
 function deferred<Value>() {
   let resolve: (value: Value) => void;
@@ -65,17 +54,6 @@ function deferred<Value>() {
   return { promise, resolve, reject };
 }
 
-async function flush(view: ChatInput) {
-  for (let index = 0; index < 5; index += 1) {
-    await Promise.resolve();
-    await view.updateComplete;
-    await view.querySelector<PromptLineElement>('cds-aichat-prompt-line')
-      ?.updateComplete;
-    await view.querySelector<FileUploads>('cds-aichat-file-uploads')
-      ?.updateComplete;
-  }
-}
-
 async function fixture(
   overrides: Partial<InputProps> = {},
   prepare?: (store: ReturnType<typeof makeConfigStore>) => void,
@@ -84,25 +62,9 @@ async function fixture(
   const store = makeConfigStore({});
   prepare?.(store);
   let currentHandle: InputFunctions | null = null;
-  const errorOccurred = vi.fn();
-  const manager = {
-    store,
-    intl: createIntl({ locale: 'en', messages: store.getState().languagePack }),
-    actions: { errorOccurred },
-  } as unknown as ServiceManager;
-  const state = new ChatMountState(manager, { width: 800, height: 600 });
-  state.connect();
-  states.add(state);
+  const { manager, errorOccurred } = createInputServiceManager(store);
+  const { state, provider, owner } = await mountNativeInputHost(manager);
   const announce = vi.spyOn(state.announcer, 'announce');
-  const provider = document.createElement(
-    'test-native-input-provider'
-  ) as InputProvider;
-  provider.provider.setValue(state);
-  document.body.append(provider);
-  await provider.updateComplete;
-  const owner = new AutocompleteContent(provider);
-  owner.connect();
-  owners.add(owner);
   const view = document.createElement('cds-aichat-chat-input');
   // The shell publishes whatever handle this event carries.
   view.addEventListener(
@@ -176,10 +138,7 @@ function update(view: ChatInput, props: Partial<InputProps>) {
 beforeEach(setupBeforeEach);
 afterEach(() => {
   document.body.replaceChildren();
-  owners.forEach((owner) => owner.disconnect());
-  owners.clear();
-  states.forEach((state) => state.disconnect());
-  states.clear();
+  disconnectNativeInputHosts();
   setupAfterEach();
   vi.restoreAllMocks();
   vi.useRealTimers();

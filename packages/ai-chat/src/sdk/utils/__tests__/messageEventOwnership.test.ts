@@ -28,7 +28,7 @@ describe('payload edit warnings', () => {
     vi.restoreAllMocks();
   });
 
-  it('reads the payload only when a handler listens for its type', () => {
+  it('reads the payload only when a host handler listens for its type', () => {
     const reads = vi.fn();
     const payload = new Proxy(
       { message: { title: 'Plan' } },
@@ -45,7 +45,7 @@ describe('payload edit warnings', () => {
     );
     const manager = (listening: boolean) =>
       ({
-        eventBus: { hasListeners: () => listening },
+        eventBus: { hasHostListeners: () => listening },
       }) as unknown as ServiceManager;
 
     watchPayloadEdits(

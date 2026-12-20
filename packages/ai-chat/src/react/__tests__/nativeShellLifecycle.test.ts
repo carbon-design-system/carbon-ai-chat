@@ -30,6 +30,7 @@ import {
 } from '../../chat/__tests__/helpers/chat.js';
 import { untilCalled } from '../../chat/__tests__/helpers/waits.js';
 import { viewActions } from '../../chat/state/index.js';
+import '../../chat/components/register.js';
 
 /**
  * How long a wait may take for a shell or its chat input to render. Matches

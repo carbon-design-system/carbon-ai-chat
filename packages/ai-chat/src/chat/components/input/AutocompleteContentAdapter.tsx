@@ -14,7 +14,6 @@ import type {
   AutocompleteContent,
   AutocompleteContentRecord,
 } from '../../services/autocompleteContent.js';
-import './NativeAutocomplete.js';
 
 interface ContentBoundaryProps {
   contentOwner: AutocompleteContent;

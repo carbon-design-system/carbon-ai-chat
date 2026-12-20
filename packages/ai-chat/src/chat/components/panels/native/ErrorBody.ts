@@ -9,13 +9,13 @@
 
 import { html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
-import { defineCustomElement } from '@carbon/ai-chat-components/es/globals/register.js';
 import { prefix } from '@carbon/ai-chat-components/es/globals/settings.js';
 import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
 import {
   CHAT_BUTTON_KIND,
   CHAT_BUTTON_SIZE,
 } from '@carbon/ai-chat-components/es/components/aichat-button/aichat-button.js';
+import '@carbon/ai-chat-components/es/components/aichat-button/index.js';
 import { iconLoader } from '@carbon/web-components/es/globals/internal/icon-loader.js';
 import Restart16 from '@carbon/icons/es/restart/16.js';
 import { NativeChatView } from '../../shared/NativeChatView.js';
@@ -27,7 +27,10 @@ import {
 import type { IntlShape } from '../../../../sdk/utils/i18n.js';
 import type { AppState } from '../../../../types/state/AppState.js';
 import { renderErrorIllustration } from './panelIllustrations.js';
-import type { PanelBodyContentDetail } from './panelBodyContent.js';
+import {
+  isSamePanelContent,
+  type PanelBodyContentDetail,
+} from './panelBodyContent.js';
 import '@carbon/ai-chat-components/es/components/aichat-button/index.js';
 
 interface CatastrophicErrorPanelProps {
@@ -116,7 +119,7 @@ class ErrorBody extends NativeChatView {
       return;
     }
     this.reportContent(
-      this.viewState && this.contentTarget.isConnected
+      this.contentTarget.isConnected
         ? {
             target: this.contentTarget,
             text:
@@ -133,8 +136,7 @@ class ErrorBody extends NativeChatView {
   private reportContent(detail: PanelBodyContentDetail | undefined) {
     if (
       this.hasReportedContent &&
-      this.reportedContent?.target === detail?.target &&
-      this.reportedContent?.text === detail?.text
+      isSamePanelContent(this.reportedContent, detail)
     ) {
       return;
     }
@@ -171,8 +173,6 @@ class ErrorBody extends NativeChatView {
     `;
   }
 }
-
-defineCustomElement(ErrorBody);
 
 declare global {
   interface HTMLElementTagNameMap {

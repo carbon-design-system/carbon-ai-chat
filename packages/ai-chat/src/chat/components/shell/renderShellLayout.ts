@@ -15,14 +15,9 @@ import type CDSAIChatShell from '@carbon/ai-chat-components/es/components/aichat
 import '@carbon/ai-chat-components/es/components/aichat-shell/index.js';
 import '@carbon/web-components/es/components/layer/index.js';
 import type NativePanels from '../panels/NativePanels.js';
-import '../panels/NativePanels.js';
 import type ChatInput from '../input/ChatInput.js';
-import '../input/ChatInput.js';
 import type HeaderView from '../header/chat-header.js';
-import '../header/chat-header.js';
 import type { HomeScreenProps } from '../homeScreen/home-screen.js';
-import '../homeScreen/home-screen.js';
-import '../launcher/launcher.js';
 import { PageObjectId } from '../../../testing/PageObjectId.js';
 import { WriteableElementName } from '../../../types/instance/WriteableElements.js';
 import {
