@@ -7,12 +7,13 @@
  *  @license
  */
 
-import { cleanup, waitFor } from '@testing-library/react';
-import { MessageCoordinator } from '../../../../src/chat/services/messaging/MessageCoordinator';
-import { MessagePresentationAdapter } from '../../../../src/chat/services/messaging/presentation/MessagePresentationAdapter';
-import { SlotEventService } from '../../../../src/chat/services/messaging/presentation/SlotEventService';
-import type { ServiceManager } from '../../../../src/chat/services/ServiceManager';
-import { resolvablePromise } from '../../../../src/chat/utils/resolvablePromise';
+import { waitFor } from '@testing-library/react';
+import { MessageCoordinator } from '../../../../src/sdk/services/messaging/MessageCoordinator';
+import { MessagePresentationAdapter } from '../../../../src/chat/services/MessagePresentationAdapter';
+import { SlotEventService } from '../../../../src/sdk/services/messaging/presentation/SlotEventService';
+import type { ServiceManager } from '../../../../src/sdk/services/ServiceManager';
+import { resolvablePromise } from '../../../../src/sdk/utils/resolvablePromise';
+import { withMessagingView } from '../../../services/helpers/viewBindings';
 import { MessageState } from '../../../../src/types/config/MessagingConfig';
 import {
   BusEventType,
@@ -26,6 +27,7 @@ import {
   createBaseConfig,
   renderChatAndGetInstanceWithStore,
   setupAfterEach,
+  unmountKeepingServices,
   setupBeforeEach,
 } from '../../../test_helpers';
 
@@ -117,7 +119,7 @@ it('delivers and awaits response events when a real adapter has no slot capabili
   const { instance, serviceManager } =
     await renderChatAndGetInstanceWithStore(createBaseConfig());
   const manager = liveManager(serviceManager);
-  cleanup();
+  unmountKeepingServices(instance);
   const adapter = new MessagePresentationAdapter({
     hasCustomPromptLine: () => false,
     announceSending: jest.fn(),
@@ -127,7 +129,10 @@ it('delivers and awaits response events when a real adapter has no slot capabili
     isResponsePanelOpen: () => false,
     closeResponsePanel: jest.fn(),
   });
-  manager.messageCoordinator = new MessageCoordinator(manager, adapter);
+  // The boot coordinator goes headless once the view detaches; retire it.
+  manager.messageCoordinator.disposeReasoningObserver();
+  withMessagingView(manager, adapter);
+  manager.messageCoordinator = new MessageCoordinator(manager);
   const allocate = jest.spyOn(
     manager.slotEventService,
     'getOrCreateUserDefinedElement'

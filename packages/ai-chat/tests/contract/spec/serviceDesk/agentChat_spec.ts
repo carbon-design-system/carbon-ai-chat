@@ -23,6 +23,7 @@ import {
   PageObjectId,
   PublicConfig,
   ServiceDeskFactoryParameters,
+  ViewType,
 } from '../../../../src/aiChatEntry';
 import {
   ContractMount,
@@ -33,6 +34,7 @@ import {
   HUMAN_AGENT_EVENTS,
   addConnect,
   byRole,
+  changeView,
   click,
   contractChat,
   contractSetup,
@@ -82,6 +84,17 @@ async function joined(
 describe('state.humanAgent', () => {
   contractSetup();
 
+  // `main`'s state.humanAgent has only the first five fields. The approved
+  // additions report screen sharing, reconnecting, typing, availability and
+  // uploads too; with no agent chat they're all off.
+  const NO_AGENT_ACTIVITY = {
+    isScreenSharing: false,
+    isReconnecting: false,
+    isTyping: false,
+    availability: null as null,
+    isUploadingFile: false,
+  };
+
   it('starts with no agent chat', async () => {
     const { instance } = await deskChat(fakeDesk());
     expect(humanAgent(instance)).toEqual({
@@ -90,6 +103,7 @@ describe('state.humanAgent', () => {
       isSuspended: false,
       responseUserProfiles: {},
       responseUserProfile: null,
+      ...NO_AGENT_ACTIVITY,
     });
   });
 
@@ -145,6 +159,7 @@ describe('state.humanAgent', () => {
       isSuspended: false,
       responseUserProfiles: { [DANA.id]: DANA },
       responseUserProfile: null,
+      ...NO_AGENT_ACTIVITY,
     });
   });
 
@@ -365,8 +380,13 @@ describe('reloading during an agent chat', () => {
 describe('a new serviceDeskFactory during an agent chat', () => {
   contractSetup();
 
-  it('ends the chat with the old desk and builds the new one', async () => {
-    const first = fakeDesk();
+  // The rule (documented on `serviceDeskFactory` and in
+  // CustomServiceDesks.md) is that a new factory never cuts a live agent
+  // chat: the running desk stays, and the new factory takes over once that
+  // chat ends.
+
+  /** A joined agent chat on `first`, then a rerender with `second`'s factory. */
+  async function swapDuringChat(first: FakeDesk, second: FakeDesk) {
     const backend = fakeBackend({ autoResolve: true });
     const props = (desk: FakeDesk) => ({
       serviceDeskFactory: desk.factory,
@@ -380,8 +400,37 @@ describe('a new serviceDeskFactory during an agent chat', () => {
       BusEventType.HUMAN_AGENT_PRE_END_CHAT,
       BusEventType.HUMAN_AGENT_END_CHAT,
     ]);
-    const second = fakeDesk();
     await rerender(props(second));
+    // A short wait to show no end and no new desk follow.
+    await pause();
+    return { instance, events };
+  }
+
+  it('keeps the live chat on the old desk', async () => {
+    const first = fakeDesk();
+    const second = fakeDesk();
+    const { instance, events } = await swapDuringChat(first, second);
+    expect(second.factory).not.toHaveBeenCalled();
+    expect(first.desk.endChat).not.toHaveBeenCalled();
+    expect(events.types()).toEqual([]);
+    expect(humanAgent(instance).isConnected).toBe(true);
+    await changeView(instance, ViewType.MAIN_WINDOW);
+    await typeAndSend('still here');
+    await waitFor(() =>
+      expect(first.desk.sendMessageToAgent).toHaveBeenCalledTimes(1)
+    );
+    expect(first.desk.sendMessageToAgent.mock.calls[0][0].input.text).toBe(
+      'still here'
+    );
+    expect(second.desk.sendMessageToAgent).not.toHaveBeenCalled();
+  });
+
+  // @covers instance.serviceDesk.endConversation
+  it('builds the new desk once the live chat ends', async () => {
+    const first = fakeDesk();
+    const second = fakeDesk();
+    const { instance, events } = await swapDuringChat(first, second);
+    await act(() => instance.serviceDesk.endConversation());
     await waitFor(() => expect(second.factory).toHaveBeenCalledTimes(1));
     expect(first.desk.endChat).toHaveBeenCalledTimes(1);
     expect(events.types()).toEqual([

@@ -7,15 +7,15 @@
  *  @license
  */
 
-import { ChatInstanceService } from '../../../src/chat/services/ChatInstanceService';
-import { EventBus } from '../../../src/chat/events/EventBus';
-import { HydrationService } from '../../../src/chat/services/HydrationService';
-import { InputActionsService } from '../../../src/chat/services/InputActionsService';
-import { PublicStateService } from '../../../src/chat/services/PublicStateService';
-import { MessageCoordinator } from '../../../src/chat/services/messaging/MessageCoordinator';
-import { SlotEventService } from '../../../src/chat/services/messaging/presentation/SlotEventService';
-import { ViewService } from '../../../src/chat/services/ViewService';
-import { ServiceManager } from '../../../src/chat/services/ServiceManager';
+import { ChatInstanceService } from '../../../src/sdk/services/ChatInstanceService';
+import { EventBus } from '../../../src/sdk/events/EventBus';
+import { HydrationService } from '../../../src/sdk/services/HydrationService';
+import { InputActionsService } from '../../../src/sdk/services/InputActionsService';
+import { PublicStateService } from '../../../src/sdk/services/PublicStateService';
+import { MessageCoordinator } from '../../../src/sdk/services/messaging/MessageCoordinator';
+import { SlotEventService } from '../../../src/sdk/services/messaging/presentation/SlotEventService';
+import { ViewConnection } from '../../../src/sdk/services/viewBindings';
+import { ServiceManager } from '../../../src/sdk/services/ServiceManager';
 import {
   BusEvent,
   BusEventCustomRequestFooterSlot,
@@ -43,7 +43,7 @@ const createServiceManagerStub = () => {
   const firedEvents: BusEvent[] = [];
 
   const state = {
-    config: { public: {}, derived: {} },
+    config: { public: {} },
     languagePack: {},
     assistantInputState: {
       pendingUploads: [] as unknown[],
@@ -81,7 +81,7 @@ const createServiceManagerStub = () => {
     fire: jest.fn(async (event: BusEvent) => {
       firedEvents.push(event);
     }),
-    getInputFunctionsRef: (): null => null,
+    view: new ViewConnection(),
   } as unknown as ServiceManager;
   (serviceManager as any).inputActionsService = new InputActionsService(
     serviceManager
@@ -104,7 +104,6 @@ const createServiceManagerStub = () => {
       configurable: true,
     });
   }
-  (serviceManager as any).viewService = new ViewService(serviceManager);
 
   return { serviceManager, firedEvents };
 };

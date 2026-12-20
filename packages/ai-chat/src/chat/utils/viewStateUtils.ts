@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { VIEW_STATE_ALL_CLOSED } from '../store/reducerUtils';
+import { VIEW_STATE_ALL_CLOSED } from '../../sdk/store/reducerUtils';
 import { AppState, ViewState, ViewType } from '../../types/state/AppState';
 
 /**
@@ -18,7 +18,7 @@ function constructViewState(
   newView: ViewType | Partial<ViewState>,
   appState: AppState
 ): ViewState {
-  const { viewState } = appState.persistedToBrowserStorage;
+  const { viewState } = appState.view.persistedToBrowserStorage;
 
   // Start with the existing view state.
   let newViewState: ViewState;
