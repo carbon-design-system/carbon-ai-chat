@@ -30,6 +30,7 @@ import {
   setupBeforeEach,
 } from './helpers/chat';
 import { chatStore } from '../services/attachChatView';
+import '../components/register';
 
 class HomeProvider extends LitElement {
   readonly provider = new ContextProvider(this, {

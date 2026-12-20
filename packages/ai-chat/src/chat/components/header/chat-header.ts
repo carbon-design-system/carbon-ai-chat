@@ -10,12 +10,9 @@
 import { html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
-import { defineCustomElement } from '@carbon/ai-chat-components/es/globals/register.js';
 import { prefix } from '@carbon/ai-chat-components/es/globals/settings.js';
 import '@carbon/ai-chat-components/es/components/aichat-shell/index.js';
-import '@carbon/web-components/es/components/ai-label/index.js';
-import CDSAILabel from '@carbon/web-components/es/components/ai-label/ai-label.js';
-import '@carbon/web-components/es/components/ai-label/ai-label-action-button.js';
+import { CDSAILabel } from '@carbon/web-components/es/components/ai-label/index.js';
 import { AI_LABEL_SIZE } from '@carbon/web-components/es/components/ai-label/defs.js';
 import { POPOVER_ALIGNMENT } from '@carbon/web-components/es/components/popover/defs.js';
 import Home16 from '@carbon/icons/es/home/16.js';
@@ -365,7 +362,6 @@ class HeaderView extends NativeChatView implements HeaderProps {
   }
 }
 
-defineCustomElement(HeaderView);
 
 declare global {
   interface HTMLElementTagNameMap {

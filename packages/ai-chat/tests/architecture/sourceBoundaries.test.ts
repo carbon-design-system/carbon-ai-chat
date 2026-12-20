@@ -428,10 +428,10 @@ describe('planted imports', () => {
   it('fails the custom-prefix build of an element-registering module', () => {
     const result = plant(
       sdkFile,
-      "import '@carbon/ai-chat-components/es-custom/components/markdown/index.js';"
+      "import '@carbon/ai-chat-components/es-custom/components/aichat-markdown/index.js';"
     );
     expect(result.frameworks).toContain(
-      `src/sdk/: ${sdkFile} -> ../ai-chat-components/src/components/markdown/index.ts`
+      `src/sdk/: ${sdkFile} -> ../ai-chat-components/src/components/aichat-markdown/index.ts`
     );
   });
 

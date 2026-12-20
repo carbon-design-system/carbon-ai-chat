@@ -11,7 +11,6 @@ import { html, nothing } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
-import { defineCustomElement } from '@carbon/ai-chat-components/es/globals/register.js';
 import { prefix } from '@carbon/ai-chat-components/es/globals/settings.js';
 import '@carbon/web-components/es/components/button/index.js';
 import '@carbon/web-components/es/components/icon-button/index.js';
@@ -282,7 +281,6 @@ class InputActions extends NativeChatView {
   }
 }
 
-defineCustomElement(InputActions);
 
 declare global {
   interface HTMLElementTagNameMap {

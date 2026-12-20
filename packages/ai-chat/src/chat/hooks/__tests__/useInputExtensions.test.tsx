@@ -38,6 +38,7 @@ import {
   flushNativeInput as flush,
   mountNativeInputHost,
 } from '../../components/input/__tests__/helpers/nativeInputHost';
+import '../../components/register';
 
 vi.mock('../useInputConfig', () => ({
   useInputConfig: vi.fn(),

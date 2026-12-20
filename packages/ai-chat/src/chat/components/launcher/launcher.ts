@@ -13,7 +13,6 @@ import { classMap } from 'lit/directives/class-map.js';
 
 import { ifDefined } from 'lit/directives/if-defined.js';
 
-import { defineCustomElement } from '@carbon/ai-chat-components/es/globals/register.js';
 import { prefix } from '@carbon/ai-chat-components/es/globals/settings.js';
 
 import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
@@ -24,6 +23,7 @@ import CDSButton, {
   BUTTON_TOOLTIP_POSITION,
   BUTTON_TYPE,
 } from '@carbon/web-components/es/components/button/button.js';
+import '@carbon/web-components/es/components/button/index.js';
 import { iconLoader } from '@carbon/web-components/es/globals/internal/icon-loader.js';
 
 import AiLaunch24 from '@carbon/icons/es/ai-launch/24.js';
@@ -390,7 +390,6 @@ class LauncherView extends NativeChatView {
   }
 }
 
-defineCustomElement(LauncherView);
 
 declare global {
   interface HTMLElementTagNameMap {

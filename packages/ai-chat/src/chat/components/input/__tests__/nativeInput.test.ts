@@ -42,6 +42,7 @@ import {
 import { viewActions } from '../../../state';
 import { InputActionsService } from '../../../../sdk/services/InputActionsService';
 import { ViewConnection } from '../../../../sdk/services/viewBindings';
+import '../../register';
 
 function deferred<Value>() {
   let resolve: (value: Value) => void;

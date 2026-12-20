@@ -28,6 +28,7 @@ import {
 } from '../../../__tests__/helpers/chat';
 import { viewActions } from '../../../state';
 import actions from '../../../../sdk/store/actions';
+import '../../register';
 
 class HeaderProvider extends LitElement {
   readonly provider = new ContextProvider(this, {

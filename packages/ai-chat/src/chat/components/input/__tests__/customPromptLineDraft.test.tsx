@@ -35,6 +35,7 @@ import {
   disconnectNativeInputHosts,
   mountNativeInputHost,
 } from './helpers/nativeInputHost';
+import '../../register';
 
 const draftStores = new WeakMap<
   ChatInput,

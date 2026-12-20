@@ -9,13 +9,13 @@
 
 import { html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
-import { defineCustomElement } from '@carbon/ai-chat-components/es/globals/register.js';
 import { prefix } from '@carbon/ai-chat-components/es/globals/settings.js';
 import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
 import {
   CHAT_BUTTON_KIND,
   CHAT_BUTTON_SIZE,
 } from '@carbon/ai-chat-components/es/components/aichat-button/aichat-button.js';
+import '@carbon/ai-chat-components/es/components/aichat-button/index.js';
 import { iconLoader } from '@carbon/web-components/es/globals/internal/icon-loader.js';
 import Restart16 from '@carbon/icons/es/restart/16.js';
 import { NativeChatView } from '../../shared/NativeChatView';
@@ -171,7 +171,6 @@ class ErrorBody extends NativeChatView {
   }
 }
 
-defineCustomElement(ErrorBody);
 
 declare global {
   interface HTMLElementTagNameMap {

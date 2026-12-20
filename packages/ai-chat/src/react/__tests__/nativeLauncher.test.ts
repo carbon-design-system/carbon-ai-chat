@@ -38,6 +38,7 @@ import {
   setupBeforeEach,
 } from '../../chat/__tests__/helpers/chat';
 import { viewActions } from '../../chat/state';
+import '../../chat/components/register';
 
 // A spec can set whether the chat thinks it runs on a phone; afterEach resets it.
 const device = vi.hoisted(() => ({ isPhone: false }));
