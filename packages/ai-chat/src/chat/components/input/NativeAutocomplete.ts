@@ -9,7 +9,6 @@
 
 import { nothing } from 'lit';
 import { property } from 'lit/decorators.js';
-import { defineCustomElement } from '@carbon/ai-chat-components/es/globals/register.js';
 import { prefix } from '@carbon/ai-chat-components/es/globals/settings.js';
 import '@carbon/ai-chat-components/es/components/aichat-autocomplete/index.js';
 import type Autocomplete from '@carbon/ai-chat-components/es/components/aichat-autocomplete/aichat-autocomplete.js';
@@ -33,7 +32,10 @@ import type {
   AutocompleteContentRecord,
 } from '../../services/autocompleteContent';
 import type { ChatMountState } from '../../services/chatMountState';
-import { ChatWidthBreakpoint } from '../../../types/state/AppState';
+import {
+  getAutocompleteMaxHeight,
+  isAutocompleteAttached,
+} from './autocompleteLayout';
 
 interface AutocompleteLifetime {
   controller: AutocompleteController;
@@ -126,13 +128,13 @@ class NativeAutocomplete extends NativeChatView {
     this.selectStore(
       (state) => state.view.chatWidthBreakpoint,
       (breakpoint) => {
-        this.attached = breakpoint !== ChatWidthBreakpoint.WIDE;
+        this.attached = isAutocompleteAttached(breakpoint);
       }
     );
     this.selectStore(
       (state) => state.view.chatHeight,
       (height) => {
-        this.maxHeight = `${Math.floor(height * 0.4)}px`;
+        this.maxHeight = getAutocompleteMaxHeight(height);
       }
     );
     this.own(() => {
@@ -384,6 +386,9 @@ class NativeAutocomplete extends NativeChatView {
     };
   }
 
+  // Error routing lives in the element, not the controller, because the error
+  // reporter and the active check come from this element's connection to the
+  // chat. The controller has no view state to report through.
   private wrapConfig<
     Config extends AutocompleteConfig | TriggerSuggestionConfig,
   >(lifetime: AutocompleteLifetime, config: Config): Config {
@@ -639,8 +644,6 @@ class NativeAutocomplete extends NativeChatView {
     }
   }
 }
-
-defineCustomElement(NativeAutocomplete);
 
 declare global {
   interface HTMLElementTagNameMap {
