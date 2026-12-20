@@ -26,6 +26,7 @@ import { StructuredData } from '../../types/messaging/Messages';
 import { consoleError, consoleWarn } from '../utils/miscUtils';
 import { isPlainTextDoc, literalTextToDoc } from '../utils/inputContent';
 import type { ServiceManager } from './ServiceManager';
+import { CancellationReason } from '../../types/config/MessagingConfig';
 
 /**
  * Module-scoped flag so the deprecation warning for `updateRawValue` is
@@ -306,9 +307,17 @@ class InputActionsService {
     );
   }
 
+  /** Aborts every upload still running, for a chat that shut down. */
+  abortAllUploads() {
+    this.uploadAbortControllers.forEach((controller) =>
+      controller.abort(CancellationReason.CHAT_REMOVED)
+    );
+    this.uploadAbortControllers.clear();
+  }
+
   /**
-   * Aborts every upload still in progress, for a chat that is unmounting. The
-   * pending uploads stay in the store, which the unmounted chat no longer reads.
+   * Aborts every upload still in progress. The pending uploads stay in the
+   * store; {@link cancelPendingUploads} removes them.
    */
   abortPendingUploads() {
     const controllers = [...this.uploadAbortControllers.values()];
@@ -345,7 +354,11 @@ class InputActionsService {
     const { store } = this.serviceManager;
     const uploadConfig = store.getState().config.public.upload;
 
-    if (!uploadConfig?.isOn || !uploadConfig.onFileUpload) {
+    if (
+      !uploadConfig?.isOn ||
+      !uploadConfig.onFileUpload ||
+      this.serviceManager.isShutdown
+    ) {
       return;
     }
 
