@@ -268,7 +268,7 @@ class EventBus {
    * count. Such a handler must not edit the event's payload.
    */
   onInternal(handlers: TypeAndHandler | TypeAndHandler[]) {
-    asArray(handlers).forEach(({ handler }) => {
+    castArray(handlers).forEach(({ handler }) => {
       if (typeof handler === 'function') {
         this.internalHandlers.add(handler);
       }
