@@ -15,9 +15,6 @@ import type { StructuredData } from '../messaging/Messages.js';
  * Setting `onFileUpload` turns uploads on. {@link UploadConfig} extends it with the prebuilt
  * chat's attach button.
  *
- * A `createChatSDK` function that starts a conversation with no interface arrives with the
- * `@carbon/ai-chat/sdk` entry point in a 2.x minor release.
- *
  * @category SDK
  */
 export interface ChatSDKUploadConfig {

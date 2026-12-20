@@ -394,7 +394,6 @@ function createCustomPanelInstance(
       }
       // Capture state before closing; only an open workspace fires close events.
       let workspaceEventData;
-      const closingSource = workspaceSource;
       if (
         chatStore(serviceManager).getState().view.workspacePanelState.isOpen
       ) {
@@ -406,10 +405,9 @@ function createCustomPanelInstance(
       }
 
       store.dispatch(setOpen(false));
-      // An open that started while this close waited has its own source.
-      if (workspaceSource === closingSource) {
-        workspaceSource = undefined;
-      }
+      // An open that starts while this close waits closes the workspace again first, and that close
+      // queues behind this one's pre:close, so no newer source is set by now.
+      workspaceSource = undefined;
 
       if (workspaceEventData) {
         await fireWorkspaceEvent(
