@@ -42,6 +42,7 @@ export {
 export {
   ChatState,
   ChatStateAccess,
+  MessageItem,
   PendingUpload,
 } from './types/instance/ChatSDKState';
 export { ChatInstanceInput } from './types/instance/ChatInstanceInput';
