@@ -1,0 +1,1 @@
+var e;(function(e){e.CLOSE=`close`,e.MINIMIZE=`minimize`,e.SIDE_PANEL_LEFT=`side-panel-left`,e.SIDE_PANEL_RIGHT=`side-panel-right`,e.SIDE_PANEL_DOWN=`side-panel-down`})(e||={});export{e as t};

@@ -1,1 +1,0 @@
-var e;(function(e){e.LAUNCHER=`launcher`,e.MAIN_WINDOW=`mainWindow`})(e||={});var t;(function(e){e.DEFAULT=`default`,e.WORKSPACE=`workspace`,e.HISTORY=`history`})(t||={});export{e as n,t};

@@ -1,1 +1,0 @@
-import{c as e,i as t,t as n}from"./client-ruJ7BoyU.js";import{a as r}from"./chat.cds-aichat-container-B99R0kVo.js";var i=e(t(),1),a=n();function o(){r({mount(e){let t=(0,a.createRoot)(e);return{render(e,n){t.render(i.createElement(e,n))},unmount(){t.unmount()}}}})}export{o as t};

@@ -1,1 +1,0 @@
-var e=`cds-aichat`;export{e as t};

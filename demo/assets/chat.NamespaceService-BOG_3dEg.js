@@ -1,0 +1,1 @@
+var e=class{constructor(e){this.originalName=e,this.attributeSafe=e,this.suffix=t(e)}};function t(e){return n(e)?.length?`--${e}`:``}function n(e){return e?e.trim():``}export{t as n,e as t};
