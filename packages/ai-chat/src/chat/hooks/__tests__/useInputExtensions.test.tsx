@@ -15,20 +15,13 @@ import React, {
   useState,
 } from 'react';
 import { act, cleanup, render } from '@testing-library/react';
-import { ContextProvider } from '@lit/context';
-import { LitElement, nothing } from 'lit';
 import type { PromptLineElement } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/index.js';
 import { NativeInputConfigHarness } from '../../components/input/__tests__/helpers/NativeInputConfigHarness';
 import type ChatInput from '../../components/input/ChatInput';
 import { loadBuildCarbonExtensions } from '../../components/input/buildExtensionsLoader';
 import { useInputConfig } from '../useInputConfig';
 import { ChatContext } from '../../contexts/ChatContext';
-import { ChatMountState } from '../../services/chatMountState';
-import { AutocompleteContent } from '../../services/autocompleteContent';
-import type { ServiceManager } from '../../../sdk/services/ServiceManager';
 import type { InputProps } from '../../utils/inputTypes';
-import { createIntl } from '../../../sdk/utils/i18n';
-import { chatMountStateContext } from '../../../web-components/shared/chat-mount-state-context';
 import type {
   InputConfig,
   StartersConfig,
@@ -38,9 +31,14 @@ import {
   makeConfigStore,
   setupAfterEach,
   setupBeforeEach,
-  withPublicState,
 } from '../../__tests__/helpers/chat';
-import { InputActionsService } from '../../../sdk/services/InputActionsService';
+import {
+  createInputServiceManager,
+  disconnectNativeInputHosts,
+  flushNativeInput as flush,
+  mountNativeInputHost,
+} from '../../components/input/__tests__/helpers/nativeInputHost';
+import '../../components/register';
 
 vi.mock('../useInputConfig', () => ({
   useInputConfig: vi.fn(),
@@ -49,21 +47,6 @@ vi.mock('../useInputConfig', () => ({
 // Keep item references stable so a changed items array cannot mask a missing dependency.
 const STARTER_ITEMS = [{ id: 's1', label: 'Summarize this' }];
 const InputConfigContext = createContext<InputConfig>({});
-const states = new Set<ChatMountState>();
-const owners = new Set<AutocompleteContent>();
-
-class InputExtensionsProvider extends LitElement {
-  readonly provider = new ContextProvider(this, {
-    context: chatMountStateContext,
-  });
-  render() {
-    return nothing;
-  }
-}
-customElements.define(
-  'test-native-input-extensions-provider',
-  InputExtensionsProvider
-);
 
 function useTestInputConfig(): ReturnType<typeof useInputConfig> {
   const input = useContext(InputConfigContext);
@@ -79,37 +62,11 @@ function useTestInputConfig(): ReturnType<typeof useInputConfig> {
   };
 }
 
-async function flush(view: ChatInput) {
-  for (let index = 0; index < 5; index += 1) {
-    await Promise.resolve();
-    await view.updateComplete;
-    await view.querySelector<PromptLineElement>('cds-aichat-prompt-line')
-      ?.updateComplete;
-  }
-}
-
 async function fixture(input: InputConfig) {
   await loadBuildCarbonExtensions();
   const store = makeConfigStore({ input });
-  const errorOccurred = vi.fn();
-  const manager = withPublicState({
-    store,
-    intl: createIntl({ locale: 'en', messages: store.getState().languagePack }),
-    actions: { errorOccurred },
-  }) as unknown as ServiceManager;
-  manager.inputActionsService = new InputActionsService(manager);
-  const state = new ChatMountState(manager, { width: 800, height: 600 });
-  state.connect();
-  states.add(state);
-  const provider = document.createElement(
-    'test-native-input-extensions-provider'
-  ) as InputExtensionsProvider;
-  provider.provider.setValue(state);
-  document.body.append(provider);
-  await provider.updateComplete;
-  const owner = new AutocompleteContent(provider);
-  owner.connect();
-  owners.add(owner);
+  const { manager, errorOccurred } = createInputServiceManager(store);
+  const { state, provider, owner } = await mountNativeInputHost(manager);
   const root = document.createElement('div');
   provider.shadowRoot.append(root);
   const props: InputProps = {
@@ -169,10 +126,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
-  owners.forEach((owner) => owner.disconnect());
-  owners.clear();
-  states.forEach((state) => state.disconnect());
-  states.clear();
+  disconnectNativeInputHosts();
   document.body.replaceChildren();
   setupAfterEach();
   vi.restoreAllMocks();
