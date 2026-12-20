@@ -11,8 +11,9 @@
  * Configuration for the built-in launcher.
  *
  * @deprecated Removed in 2.0.0, with the built-in launcher. Use your own launcher instead: set
- * `isOn` to `false`, render the `cds-aichat-launcher` component or your own button, and open the
- * chat with {@link ChatUIInstance.changeView}.
+ * `isOn` to `false` (the one deprecated field you still set on 1.x), render the
+ * `cds-aichat-launcher` component or your own button, and open the chat with
+ * {@link ChatUIInstance.changeView}.
  *
  * @category Config
  */

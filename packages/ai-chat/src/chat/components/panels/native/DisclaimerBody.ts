@@ -9,7 +9,6 @@
 
 import { html } from 'lit';
 import { property } from 'lit/decorators.js';
-import { defineCustomElement } from '@carbon/ai-chat-components/es/globals/register.js';
 import { prefix } from '@carbon/ai-chat-components/es/globals/settings.js';
 import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
 import { CarbonTheme } from '../../../../types/config/CarbonTheme';
@@ -111,8 +110,6 @@ class DisclaimerBody extends NativeChatView {
     `;
   }
 }
-
-defineCustomElement(DisclaimerBody);
 
 declare global {
   interface HTMLElementTagNameMap {

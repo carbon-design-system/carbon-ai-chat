@@ -82,6 +82,10 @@ export function useAppShellPanels({
   } = content.inputs;
   const { onRestart } = content.callbacks;
   const requestFocus = content.requestFocus;
+  // Read through a ref so a new requestFocus (one per panel open or close)
+  // doesn't rebuild `parts` and make every open panel request content again.
+  const latestRequestFocus = useRef(requestFocus);
+  latestRequestFocus.current = requestFocus;
   const allMessagesByID = useSelector(
     (state: AppState) => state.allMessagesByID
   );
@@ -114,12 +118,13 @@ export function useAppShellPanels({
     iFramePanelState.messageItem?.title ?? iFramePanelState.messageItem?.source;
   const citationTitle = viewSourcePanelState.citationItem?.title;
   const parts = useMemo<PanelContentParts>(() => {
+    const requestInputFocus = () => latestRequestFocus.current();
     const responseProps =
       item && originalMessage
         ? {
             message: item,
             originalMessage,
-            requestInputFocus: requestFocus,
+            requestInputFocus,
             disableUserInputs: isInputReadonly,
             isMessageForInput: responsePanelState.isMessageForInput,
             scrollElementIntoView: noScroll,
@@ -199,7 +204,6 @@ export function useAppShellPanels({
     responseTitle,
     item,
     originalMessage,
-    requestFocus,
     isInputReadonly,
     responsePanelState.isMessageForInput,
     serviceManager,

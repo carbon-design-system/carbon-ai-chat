@@ -24,6 +24,7 @@ import {
   setupBeforeEach,
 } from '../../chat/__tests__/helpers/chat';
 import { chatStore } from '../../chat/services/attachChatView';
+import '../../chat/components/register';
 
 const wrappers = [
   ['ChatContainer', ChatContainer],
