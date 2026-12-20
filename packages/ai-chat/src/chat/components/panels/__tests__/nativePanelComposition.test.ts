@@ -14,8 +14,35 @@ import {
   makeConfigStore,
 } from '../../../__tests__/helpers/chat';
 import { viewActions } from '../../../state';
+import type NativePanel from '@carbon/ai-chat-components/es/components/aichat-shell/aichat-panel.js';
+import { PageObjectId } from '../../../../testing/PageObjectId';
+import type {
+  PanelName,
+  PanelViewInputs,
+} from '../../../utils/panelComposition';
 
 setupNativePanelFixture();
+
+/** Opens every panel the composition draws. */
+function openInputs(inputs: PanelViewInputs): PanelViewInputs {
+  return {
+    ...inputs,
+    contentRevision: {},
+    prompt: { id: 'end-chat', kind: 'endChat' },
+    showScreenShareRequest: true,
+    shouldShowHydrationPanel: true,
+    showDisclaimer: true,
+    catastrophicErrorPanelState: {
+      ...inputs.catastrophicErrorPanelState,
+      isOpen: true,
+    },
+    customPanelState: { ...inputs.customPanelState, isOpen: true },
+    responsePanelState: { ...inputs.responsePanelState, isOpen: true },
+    iFramePanelState: { ...inputs.iFramePanelState, isOpen: true },
+    viewSourcePanelState: { ...inputs.viewSourcePanelState, isOpen: true },
+    historyPanelState: { ...inputs.historyPanelState, isOpen: true },
+  };
+}
 
 describe('native panel composition', () => {
   it('keeps committed targets and tokens through a same-task physical move', async () => {
@@ -438,6 +465,29 @@ describe('native panel composition', () => {
     expect(f.panel('custom').panelAriaLabel).toBe('Updated custom');
     expect(f.hosts.panelTargetFor('custom-body')).toBe(target);
     expect(f.errorOccurred).not.toHaveBeenCalled();
+  });
+
+  it('gives each built-in frame its test id and every frame a name', async () => {
+    const f = await fixture();
+    f.view.inputs = openInputs(f.view.inputs);
+    await flush(f.view);
+    await f.commit();
+    const testIds: Partial<Record<PanelName, PageObjectId>> = {
+      error: PageObjectId.CATASTROPHIC_PANEL,
+      hydration: PageObjectId.HYDRATING_PANEL,
+      custom: PageObjectId.CUSTOM_PANEL,
+      disclaimer: PageObjectId.DISCLAIMER_PANEL,
+      iframe: PageObjectId.IFRAME_PANEL,
+    };
+    const frames = Array.from(
+      f.view.querySelectorAll<NativePanel>('cds-aichat-panel')
+    );
+    expect(frames.length).toBeGreaterThan(Object.keys(testIds).length);
+    for (const frame of frames) {
+      const name = frame.dataset.panelName as PanelName;
+      expect(frame.getAttribute('data-testid')).toBe(testIds[name] ?? null);
+      expect(frame.panelAriaLabel).toBeTruthy();
+    }
   });
 
   it('names the mobile history frame from the language pack', async () => {
