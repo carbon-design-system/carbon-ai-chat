@@ -16,6 +16,7 @@ import { chatMountStateContext } from '../../../../web-components/shared/chat-mo
 import { ChatMountState } from '../../../services/chatMountState';
 import type { ServiceManager } from '../../../../sdk/services/ServiceManager';
 import { NamespaceService } from '../../../../sdk/services/NamespaceService';
+import { EventBus } from '../../../../sdk/events/EventBus';
 import { createIntl } from '../../../../sdk/utils/i18n';
 import type { HeaderConfig } from '../../../../types/config/HeaderConfig';
 import { WriteableElementName } from '../../../../types/instance/WriteableElements';
@@ -26,6 +27,9 @@ import {
   setupAfterEach,
   setupBeforeEach,
 } from '../../../__tests__/helpers/chat';
+import { viewActions } from '../../../state';
+import actions from '../../../../sdk/store/actions';
+import '../../register';
 
 class HeaderProvider extends LitElement {
   readonly provider = new ContextProvider(this, {
@@ -68,6 +72,9 @@ async function createHeader(
   const fire = vi.fn((event) => {
     order.push(`event:${event.clickType}`);
   });
+  // Public state publishes through the real bus, so only its notices are stubbed.
+  const eventBus = new EventBus();
+  eventBus.notify = fire;
   // The header reads agent and restart state from public state, as a host does.
   const manager = withPublicState({
     store,
@@ -75,7 +82,7 @@ async function createHeader(
     namespace: new NamespaceService('header-test'),
     // The chat's instance holds its writeable elements.
     instance: { writeableElements },
-    eventBus: { notify: fire },
+    eventBus,
     actions: { errorOccurred: vi.fn() },
   } as unknown as ServiceManager);
   // Count the header's subscriptions to the store and to public state. Public
@@ -148,6 +155,39 @@ describe('native header', () => {
     testStates.forEach((state) => state.disconnect());
     testStates.clear();
     vi.restoreAllMocks();
+  });
+
+  it('keeps the menu and actions, without the home item, during a live agent chat', async () => {
+    const { store, base, view } = await createHeader({
+      title: 'Agent header',
+      menuOptions: [{ text: 'Help', handler: () => {} }],
+    });
+    store.dispatch(viewActions.toggleHomeScreen());
+    const { languagePack } = store.getState();
+    await waitFor(() =>
+      expect(base().navigationOverflowItems?.map((item) => item.text)).toEqual([
+        languagePack.homeScreen_overflowMenuHomeScreen,
+        'Help',
+      ])
+    );
+    const persisted = store.getState().persistedToBrowserStorage;
+    store.dispatch(
+      actions.updatePersistedState({
+        humanAgentState: { ...persisted.humanAgentState, isConnected: true },
+      })
+    );
+    await view.updateComplete;
+    await waitFor(() =>
+      expect(base().navigationOverflowItems?.map((item) => item.text)).toEqual([
+        'Help',
+      ])
+    );
+    expect(base().navigationType).toBe('overflow');
+    expect(base().headerTitle).toBe('Agent header');
+    expect(base().actions.map((action) => action.text)).toEqual([
+      'Restart conversation',
+      'Close the chat window',
+    ]);
   });
 
   it('keeps AI label and fixed-action slots direct and preserves custom nodes when content changes', async () => {

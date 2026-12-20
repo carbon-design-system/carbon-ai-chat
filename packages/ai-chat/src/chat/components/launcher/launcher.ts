@@ -13,7 +13,6 @@ import { classMap } from 'lit/directives/class-map.js';
 
 import { ifDefined } from 'lit/directives/if-defined.js';
 
-import { defineCustomElement } from '@carbon/ai-chat-components/es/globals/register.js';
 import { prefix } from '@carbon/ai-chat-components/es/globals/settings.js';
 
 import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
@@ -24,6 +23,7 @@ import CDSButton, {
   BUTTON_TOOLTIP_POSITION,
   BUTTON_TYPE,
 } from '@carbon/web-components/es/components/button/button.js';
+import '@carbon/web-components/es/components/button/index.js';
 import { iconLoader } from '@carbon/web-components/es/globals/internal/icon-loader.js';
 
 import AiLaunch24 from '@carbon/icons/es/ai-launch/24.js';
@@ -128,7 +128,11 @@ class LauncherView extends NativeChatView {
           state.view.persistedToBrowserStorage.showUnreadIndicator,
       }),
       (state) => {
-        Object.assign(this, state);
+        this.isLauncherVisible = state.isLauncherVisible;
+        this.isMainWindowOpen = state.isMainWindowOpen;
+        this.launcherIsExpanded = state.launcherIsExpanded;
+        this.shouldStartCounter = state.shouldStartCounter;
+        this.showUnreadIndicator = state.showUnreadIndicator;
       },
       shallowEqual
     );
@@ -195,6 +199,11 @@ class LauncherView extends NativeChatView {
         '.cds-aichat--launcher-extended__text-holder'
       ),
     });
+    // The visibility check keeps a greeting that main keeps. Main collapses it
+    // from a React effect, and its launcher unmounts as soon as the main
+    // window opens, so opening the chat any way but a launcher click leaves
+    // the greeting expanded for the next time the launcher shows. This
+    // element hears that store change before React removes it.
     if (
       this.isLauncherVisible &&
       this.isMainWindowOpen &&
@@ -383,8 +392,6 @@ class LauncherView extends NativeChatView {
     `;
   }
 }
-
-defineCustomElement(LauncherView);
 
 declare global {
   interface HTMLElementTagNameMap {
