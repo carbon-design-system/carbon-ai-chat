@@ -15,11 +15,11 @@ import {
   setupBeforeEach,
 } from '../../test_helpers';
 import { WriteableElementName } from '../../../src/types/instance/WriteableElements';
-import { resolvablePromise } from '../../../src/chat/utils/resolvablePromise';
-import actions from '../../../src/chat/store/actions';
+import { resolvablePromise } from '../../../src/sdk/utils/resolvablePromise';
+import actions from '../../../src/sdk/store/actions';
 import {
   PendingUploadStatus,
-  type PendingUpload,
+  type TrackedUpload,
 } from '../../../src/types/state/AppState';
 
 // ---------------------------------------------------------------------------
@@ -27,8 +27,8 @@ import {
 // ---------------------------------------------------------------------------
 
 function makePendingUpload(
-  overrides: Partial<PendingUpload> = {}
-): PendingUpload {
+  overrides: Partial<TrackedUpload> = {}
+): TrackedUpload {
   return {
     id: 'upload-1',
     file: new File(['content'], 'test.pdf', { type: 'application/pdf' }),
