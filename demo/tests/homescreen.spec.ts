@@ -240,12 +240,7 @@ for (const { framework, layout, direction } of HOSTS) {
       await expect(
         page.getByTestId(PageObjectId.HOME_SCREEN_PANEL)
       ).toBeHidden();
-      // Removing the focused return button leaves focus on the page body.
-      // `main` does the same: its return button unmounts and nothing moves
-      // focus. Where focus goes when a panel closes is defined in
-      // https://github.com/carbon-design-system/carbon-ai-chat/issues/2966.
-      await expect(page.locator('body')).toBeFocused();
-      await page.evaluate(() => window.chatInstance.requestFocus());
+      // The return button leaves with the home screen; focus moves to the input.
       await expect(page.getByTestId(PageObjectId.INPUT)).toBeFocused();
       expect(sends).toHaveLength(1);
     });

@@ -217,28 +217,22 @@ for (const framework of ['react', 'web-component']) {
     await expect(panelButton).toBeFocused();
     await panelButton.click();
     await expect(panelButton).toBeHidden();
-    // Closing the panel leaves focus on the page body. `main` does the same:
-    // its panel close handler moves no focus. Where focus goes when a panel
-    // closes is defined in
-    // https://github.com/carbon-design-system/carbon-ai-chat/issues/2966.
-    await expect(page.locator('body')).toBeFocused();
-    // The chat moves focus into a header through this method, by way of the
-    // header's React handle.
+    // Closing the panel from its slotted content returns focus to its opener.
+    await expect(opener).toBeFocused();
+    // Start from outside the header, so the header's own focus result shows.
+    await page.getByRole('textbox').focus();
     // A panel can render its own header view, so pick the one holding the
     // opener.
-    await page
+    const headerFocused = await page
       .locator('cds-aichat-header-view', { has: opener })
       .evaluate((el: HTMLElement & { requestFocus(): boolean }) =>
         el.requestFocus()
       );
-    // The header focuses its navigation first, here the overflow menu.
-    await expect
-      .poll(() =>
-        page
-          .locator('cds-overflow-menu')
-          .first()
-          .evaluate((node) => node.matches(':focus-within'))
-      )
-      .toBe(true);
+    // Navigation comes first, so the header focuses the Options trigger
+    // inside the overflow menu's shadow root and counts that as success.
+    expect(headerFocused).toBe(true);
+    await expect(
+      page.getByRole('button', { name: 'Options', exact: true })
+    ).toBeFocused();
   });
 }
