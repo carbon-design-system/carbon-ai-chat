@@ -79,7 +79,7 @@ describe('load', () => {
     }
   });
 
-  function setup() {
+  function setup({ begin = true } = {}) {
     const values: Record<string, unknown> = { entryPoints: [ENTRY] };
     const options = {
       getValue: (name: string) => values[name],
@@ -111,7 +111,9 @@ describe('load', () => {
     // 'begin' is the mocked Converter.EVENT_BEGIN.
     expect(converterEvents).toEqual(['begin']);
     expect(hookNames).toEqual(['head.begin']);
-    onBegin();
+    if (begin) {
+      onBegin();
+    }
     const head = (url: string) => headBegin({ options, page: { url } });
     return { values, head };
   }
@@ -137,13 +139,25 @@ describe('load', () => {
     });
   });
 
-  it('sets neither on a prerelease', () => {
+  it('sets a noindex meta instead of either on a prerelease', () => {
     process.env.DOCS_RELEASE_VERSION = '2.0.0-rc.1';
     const { values, head } = setup();
+    const noindex = {
+      tag: 'meta',
+      props: { name: 'robots', content: 'noindex' },
+    };
     expect(values.hostedBaseUrl).toBeUndefined();
-    expect(head('enums/Type_reference.Color.html')).toEqual({
-      tag: 'fragment',
-      props: null,
+    expect(head('enums/Type_reference.Color.html')).toEqual(noindex);
+    expect(head('index.html')).toEqual(noindex);
+  });
+
+  it('sets a noindex meta when Converter begin never fires', () => {
+    process.env.DOCS_RELEASE_VERSION = '2.0.0';
+    expect(
+      setup({ begin: false }).head('enums/Type_reference.Color.html')
+    ).toEqual({
+      tag: 'meta',
+      props: { name: 'robots', content: 'noindex' },
     });
   });
 

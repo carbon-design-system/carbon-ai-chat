@@ -10,7 +10,9 @@
  * syncs one build to both `tag/latest/docs/` and `version/v<version>/docs/`,
  * so a full-release build sets `hostedBaseUrl`, which makes TypeDoc write
  * `sitemap.xml`, and gives every page a canonical link to its `tag/latest`
- * URL. RC and alpha builds get neither.
+ * URL. RC and alpha builds get neither; instead every page carries a
+ * noindex robots meta, so their `tag/next` and `tag/alpha` copies stay out
+ * of search results.
  *
  * A build counts as a prerelease when either package version has a
  * prerelease part: lerna versions the packages independently, so an RC can
@@ -68,16 +70,28 @@ function packageVersions(app) {
 }
 
 export function load(app) {
+  // Starts on the noindex side, so a build that skips Converter begin can't
+  // publish an indexable prerelease.
+  let fullRelease = false;
+
   // Set on Converter begin, not in load: bootstrap resets the options after
   // plugins load, and TypeDoc's sitemap reads the value at render begin.
   app.converter.on(Converter.EVENT_BEGIN, () => {
     const [chat, components] = packageVersions(app);
-    if (isFullRelease(chat, components, process.env.DOCS_RELEASE_VERSION)) {
+    fullRelease = isFullRelease(
+      chat,
+      components,
+      process.env.DOCS_RELEASE_VERSION
+    );
+    if (fullRelease) {
       app.options.setValue('hostedBaseUrl', HOSTED_BASE_URL);
     }
   });
 
   app.renderer.hooks.on('head.begin', (context) => {
+    if (!fullRelease) {
+      return JSX.createElement('meta', { name: 'robots', content: 'noindex' });
+    }
     const baseUrl = context.options.getValue('hostedBaseUrl');
     // TypeDoc already gives index.html a canonical to the base URL itself.
     if (!baseUrl || context.page.url === 'index.html') {
