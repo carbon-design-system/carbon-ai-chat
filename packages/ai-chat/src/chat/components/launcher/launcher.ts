@@ -176,7 +176,16 @@ class LauncherView extends NativeChatView {
         '.cds-aichat--launcher-extended__text-holder'
       ),
     });
-    if (this.isMainWindowOpen && this.launcherIsExpanded) {
+    // The visibility check keeps a greeting that main keeps. Main collapses it
+    // from a React effect, and its launcher unmounts as soon as the main
+    // window opens, so opening the chat any way but a launcher click leaves
+    // the greeting expanded for the next time the launcher shows. This
+    // element hears that store change before React removes it.
+    if (
+      this.isLauncherVisible &&
+      this.isMainWindowOpen &&
+      this.launcherIsExpanded
+    ) {
       owner.close();
     }
     const focusInputs = [
@@ -302,6 +311,7 @@ class LauncherView extends NativeChatView {
           .tooltipPosition=${tooltipPosition}
           tooltip-text=${this.languagePack.launcher_ariaIsExpanded}>
           ${iconLoader(Close16, {
+            class: 'cds-aichat--launcher-extended__close-icon',
             'aria-label': this.languagePack.launcher_ariaIsExpanded,
             slot: 'icon',
             focusable: 'false',
