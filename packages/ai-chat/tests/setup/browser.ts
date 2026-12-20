@@ -12,6 +12,11 @@
 // happy-dom, so none of those shims run here.
 
 import '@testing-library/jest-dom/vitest';
+import { configure } from '@testing-library/dom';
+
+// The 1 s waitFor default gives up early on slow CI runners. Keep this below
+// Vitest's 10 s testTimeout so a stuck wait fails with its own message.
+configure({ asyncUtilTimeout: 5000 });
 
 import { drainChatsAroundEachTest } from './chatDrain';
 
