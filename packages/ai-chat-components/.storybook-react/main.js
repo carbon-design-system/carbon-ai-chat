@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { mergeConfig } from 'vite';
 import remarkGfm from 'remark-gfm';
 import { litStyleLoader, litTemplateLoader } from '@mordech/vite-lit-loader';
+import { withNoindex } from '../tasks/storybook-head.js';
 
 const require = createRequire(import.meta.url);
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -58,6 +59,9 @@ export default {
   docs: {
     defaultName: 'Overview',
   },
+  // Adds a noindex meta to RC and alpha builds; see tasks/storybook-head.js.
+  managerHead: (head) => withNoindex(head),
+  previewHead: (head) => withNoindex(head),
   async viteFinal(config) {
     return mergeConfig(config, {
       plugins: [litStyleLoader(), litTemplateLoader()],
