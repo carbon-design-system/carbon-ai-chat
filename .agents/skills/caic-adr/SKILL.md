@@ -111,7 +111,7 @@ Prepare requested updates locally. Posting replies, editing discussions, and ope
 - **A change to the Proposal pushes `feedback-by` out**, because earlier readers agreed to something else. Rewording and added drawbacks don't.
 - **Edit the discussion's Summary when the ADR's Summary changes**, so readers aren't arguing with a stale copy.
 - **Reply to every substantive comment**, with a link to the amending PR if there is one. When a point doesn't win, say why, and add it to Alternatives if a later reader would raise it too.
-- **When the title no longer describes the proposal, stop amending.** Set `status: rejected`, say in Decision what replaced it, and write a new ADR.
+- **When the title no longer describes the proposal, stop amending.** Ask a maintainer to set `status: rejected`, and draft the Decision text saying what replaced it and the new ADR.
 
 ## Decide
 
