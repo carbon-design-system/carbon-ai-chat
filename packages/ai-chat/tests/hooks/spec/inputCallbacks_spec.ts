@@ -17,9 +17,9 @@ import {
 import { createAssistantUploadCallbacks } from '../../../src/chat/utils/assistantUploadCallbacks';
 import { createPanelCallbacks } from '../../../src/chat/utils/panelCallbacks';
 import { selectInputConfig } from '../../../src/chat/utils/inputConfig';
-import { shallowEqual } from '../../../src/chat/store/appStore';
+import { shallowEqual } from '../../../src/sdk/store/appStore';
 import type { AppState } from '../../../src/types/state/AppState';
-import type { ServiceManager } from '../../../src/chat/services/ServiceManager';
+import type { ServiceManager } from '../../../src/sdk/services/ServiceManager';
 import {
   MessageSendSource,
   BusEventType,
@@ -36,7 +36,11 @@ function setup() {
     },
     persistedToBrowserStorage: {
       humanAgentState: { isConnected: false },
-      homeScreenState: { isHomeScreenOpen: true },
+    },
+    view: {
+      persistedToBrowserStorage: {
+        homeScreenState: { isHomeScreenOpen: true },
+      },
     },
   };
   const order: string[] = [];
@@ -116,7 +120,7 @@ it('cancels deferred scroll on disconnect and delegates navigation and disclaime
   controller.onToggleHomeScreen();
   jest.runAllTimers();
   expect(scroll).toHaveBeenCalledTimes(1);
-  state.persistedToBrowserStorage.homeScreenState.isHomeScreenOpen = false;
+  state.view.persistedToBrowserStorage.homeScreenState.isHomeScreenOpen = false;
   controller.onToggleHomeScreen();
   jest.runAllTimers();
   expect(scroll).toHaveBeenCalledTimes(1);

@@ -8,32 +8,32 @@
  */
 
 import { applyConfigChangesDynamically } from '../../../src/chat/utils/dynamicConfigUpdates';
-import { selectInputIsReadonly } from '../../../src/chat/store/selectors';
-import { createAppStore } from '../../../src/chat/store/appStore';
-import {
-  createAppConfig,
-  createInitialState,
-} from '../../../src/chat/store/doCreateStore';
-import { reducers } from '../../../src/chat/store/reducers';
-import { ServiceManager } from '../../../src/chat/services/ServiceManager';
+
+import { selectInputIsReadonly } from '../../../src/sdk/store/selectors';
+
+import { createAppStore } from '../../../src/sdk/store/appStore';
+
+import { createInitialState } from '../../../src/sdk/store/doCreateStore';
+
+import { ServiceManager } from '../../../src/sdk/services/ServiceManager';
+
 import { AppState } from '../../../src/types/state/AppState';
+
 import { PublicConfig } from '../../../src/types/config/PublicConfig';
+
 import { enLanguagePack } from '../../../src/types/config/LanguagePack';
+
 import { CarbonTheme } from '../../../src/types/config/CarbonTheme';
+
+import { appRootReducer } from '../../test_helpers';
+
+import { createInitialViewState } from '../../../src/chat/state/initialState';
+
+import { chatStore } from '../../../src/chat/services/attachChatView';
 
 // Mock ServiceManager for testing
 const createMockServiceManager = (initialState: AppState): ServiceManager => {
-  const store = createAppStore(
-    (
-      state: AppState,
-      action: { type: string; [key: string]: unknown } | undefined
-    ): AppState => {
-      return action && reducers[action.type]
-        ? reducers[action.type](state, action)
-        : state;
-    },
-    initialState
-  );
+  const store = createAppStore(appRootReducer, initialState);
 
   return {
     store,
@@ -44,7 +44,13 @@ const createMockServiceManager = (initialState: AppState): ServiceManager => {
 };
 
 function createInitialAppState(config: PublicConfig = {}): AppState {
-  return createInitialState(createAppConfig(config));
+  const appConfig = { public: config };
+  return {
+    ...createInitialState(appConfig),
+    // The same object; restated so the state is typed with the whole config.
+    config: appConfig,
+    view: createInitialViewState(config, null),
+  };
 }
 
 describe('Dynamic Config Updates', () => {
@@ -78,10 +84,14 @@ describe('Dynamic Config Updates', () => {
         serviceManager
       );
 
-      const updatedState = serviceManager.store.getState();
+      const updatedState = chatStore(serviceManager).getState();
       expect(updatedState.config.public.debug).toBe(true);
-      expect(updatedState.config.derived.header?.title).toBe('Updated Title');
-      expect(updatedState.config.derived.header?.showRestartButton).toBe(false);
+      expect(updatedState.view.derivedConfig.header?.title).toBe(
+        'Updated Title'
+      );
+      expect(updatedState.view.derivedConfig.header?.showRestartButton).toBe(
+        false
+      );
     });
 
     it('should re-merge keyboard shortcut defaults on a runtime config change', async () => {
@@ -94,8 +104,8 @@ describe('Dynamic Config Updates', () => {
       // A partial config inherits the other fields one by one rather than replacing the
       // whole default object.
       expect(
-        serviceManager.store.getState().config.derived.keyboardShortcuts
-          .messageFocusToggle
+        chatStore(serviceManager).getState().view.derivedConfig
+          .keyboardShortcuts.messageFocusToggle
       ).toEqual({ key: 'F7', modifiers: {}, isOn: false });
     });
 
@@ -108,8 +118,8 @@ describe('Dynamic Config Updates', () => {
 
       // What the demo's keyboard-shortcut switcher dispatches: the toggle alone.
       expect(
-        serviceManager.store.getState().config.derived.keyboardShortcuts
-          .messageFocusToggle
+        chatStore(serviceManager).getState().view.derivedConfig
+          .keyboardShortcuts.messageFocusToggle
       ).toEqual({ key: 'F6', modifiers: {}, isOn: true });
     });
 
@@ -126,20 +136,20 @@ describe('Dynamic Config Updates', () => {
         serviceManager
       );
       expect(
-        serviceManager.store.getState().config.derived.keyboardShortcuts
-          .messageFocusToggle
+        chatStore(serviceManager).getState().view.derivedConfig
+          .keyboardShortcuts.messageFocusToggle
       ).toEqual({ key: 'F7', modifiers: {}, isOn: true });
 
       // Retract with an explicit `isOn: false` — the toggle alone, which is what
       // the demo's switcher dispatches.
       await applyConfigChangesDynamically(
-        serviceManager.store.getState().config.public,
+        chatStore(serviceManager).getState().config.public,
         { keyboardShortcuts: { messageFocusToggle: { isOn: false } } },
         serviceManager
       );
       expect(
-        serviceManager.store.getState().config.derived.keyboardShortcuts
-          .messageFocusToggle
+        chatStore(serviceManager).getState().view.derivedConfig
+          .keyboardShortcuts.messageFocusToggle
       ).toEqual({ key: 'F6', modifiers: {}, isOn: false });
     });
 
@@ -155,16 +165,16 @@ describe('Dynamic Config Updates', () => {
       );
 
       // `applyConfigChangesDynamically` passes the new config straight to
-      // `createAppConfig`, so an omitted `keyboardShortcuts` is not "unchanged"
+      // `createDerivedConfig`, so an omitted `keyboardShortcuts` is not "unchanged"
       // — it drops back to the factory default rather than carrying F7 forward.
       await applyConfigChangesDynamically(
-        serviceManager.store.getState().config.public,
+        chatStore(serviceManager).getState().config.public,
         {},
         serviceManager
       );
       expect(
-        serviceManager.store.getState().config.derived.keyboardShortcuts
-          .messageFocusToggle
+        chatStore(serviceManager).getState().view.derivedConfig
+          .keyboardShortcuts.messageFocusToggle
       ).toEqual({ key: 'F6', modifiers: {}, isOn: false });
     });
 
@@ -202,8 +212,8 @@ describe('Dynamic Config Updates', () => {
         serviceManagerWithFullHeader
       );
 
-      const updatedState = serviceManagerWithFullHeader.store.getState();
-      const header = updatedState.config.derived.header;
+      const updatedState = chatStore(serviceManagerWithFullHeader).getState();
+      const header = updatedState.view.derivedConfig.header;
 
       // Property that was updated should be present
       expect(header?.title).toBe('Updated Title');
@@ -229,8 +239,8 @@ describe('Dynamic Config Updates', () => {
         serviceManager
       );
 
-      const updatedState = serviceManager.store.getState();
-      const header = updatedState.config.derived.header;
+      const updatedState = chatStore(serviceManager).getState();
+      const header = updatedState.view.derivedConfig.header;
 
       expect(header?.name).toBe('New Assistant');
       expect(header?.title).toBeUndefined();
@@ -254,7 +264,7 @@ describe('Dynamic Config Updates', () => {
         serviceManager
       );
 
-      const updatedState = serviceManager.store.getState();
+      const updatedState = chatStore(serviceManager).getState();
 
       expect(updatedState.config.public.strings).toEqual(stringOverrides);
       const languagePack = updatedState.languagePack;
@@ -290,7 +300,7 @@ describe('Dynamic Config Updates', () => {
         serviceManager
       );
 
-      const updatedState = serviceManager.store.getState();
+      const updatedState = chatStore(serviceManager).getState();
 
       // Config should be updated
       expect(updatedState.config.public.homescreen?.isOn).toBe(true);
@@ -300,8 +310,8 @@ describe('Dynamic Config Updates', () => {
 
       // Homescreen state should be opened since messageIDs length is 0
       expect(
-        (updatedState as AppState).persistedToBrowserStorage.homeScreenState
-          .isHomeScreenOpen
+        (updatedState as AppState).view.persistedToBrowserStorage
+          .homeScreenState.isHomeScreenOpen
       ).toBe(true);
     });
 
@@ -313,10 +323,11 @@ describe('Dynamic Config Updates', () => {
       const stateWithHomescreenOpen = createInitialAppState(
         initialConfigWithHomescreen
       );
-      stateWithHomescreenOpen.persistedToBrowserStorage = {
-        ...stateWithHomescreenOpen.persistedToBrowserStorage,
+      stateWithHomescreenOpen.view.persistedToBrowserStorage = {
+        ...stateWithHomescreenOpen.view.persistedToBrowserStorage,
         homeScreenState: {
-          ...stateWithHomescreenOpen.persistedToBrowserStorage.homeScreenState,
+          ...stateWithHomescreenOpen.view.persistedToBrowserStorage
+            .homeScreenState,
           isHomeScreenOpen: true,
         },
       };
@@ -342,8 +353,8 @@ describe('Dynamic Config Updates', () => {
 
       // Homescreen state should be closed
       expect(
-        (updatedState as AppState).persistedToBrowserStorage.homeScreenState
-          .isHomeScreenOpen
+        (updatedState as AppState).view.persistedToBrowserStorage
+          .homeScreenState.isHomeScreenOpen
       ).toBe(false);
     });
 
@@ -358,7 +369,7 @@ describe('Dynamic Config Updates', () => {
         serviceManager
       );
 
-      const updatedState = serviceManager.store.getState();
+      const updatedState = chatStore(serviceManager).getState();
 
       // Config should be updated
       expect(updatedState.config.public.isReadonly).toBe(true);
@@ -378,7 +389,7 @@ describe('Dynamic Config Updates', () => {
       );
 
       const originalDerivedTheme =
-        initialStateWithInherit.config.derived.themeWithDefaults
+        initialStateWithInherit.view.derivedConfig.themeWithDefaults
           .derivedCarbonTheme;
 
       const newConfig: PublicConfig = {
@@ -391,14 +402,14 @@ describe('Dynamic Config Updates', () => {
         serviceManagerWithInherit
       );
 
-      const updatedState = serviceManagerWithInherit.store.getState();
+      const updatedState = chatStore(serviceManagerWithInherit).getState();
 
       // Config should be updated
       expect(updatedState.config.public.debug).toBe(true);
 
       // Derived theme should be preserved since originalCarbonTheme is null
       expect(
-        updatedState.config.derived.themeWithDefaults.derivedCarbonTheme
+        updatedState.view.derivedConfig.themeWithDefaults.derivedCarbonTheme
       ).toBe(originalDerivedTheme);
     });
 
@@ -411,11 +422,12 @@ describe('Dynamic Config Updates', () => {
         createMockServiceManager(initialStateExplicit);
 
       expect(
-        initialStateExplicit.config.derived.themeWithDefaults
+        initialStateExplicit.view.derivedConfig.themeWithDefaults
           .originalCarbonTheme
       ).toBe(CarbonTheme.G90);
       expect(
-        initialStateExplicit.config.derived.themeWithDefaults.derivedCarbonTheme
+        initialStateExplicit.view.derivedConfig.themeWithDefaults
+          .derivedCarbonTheme
       ).toBe(CarbonTheme.G90);
 
       // Transition to inherit mode by setting injectCarbonTheme back to null.
@@ -426,18 +438,18 @@ describe('Dynamic Config Updates', () => {
         serviceManagerExplicit
       );
 
-      const updatedState = serviceManagerExplicit.store.getState();
+      const updatedState = chatStore(serviceManagerExplicit).getState();
 
       // The carry-forward must NOT fire on explicit → inherit, so the previous
       // explicit G90 must not linger as the derived theme. It is the
-      // freshly-built null from createAppConfig; ThemeWatcherService — kicked
+      // freshly-built null from createDerivedConfig; ThemeWatcherService — kicked
       // off by the originalCarbonTheme flip via loadServices.ts — then resolves
       // the actual host theme.
       expect(
-        updatedState.config.derived.themeWithDefaults.originalCarbonTheme
+        updatedState.view.derivedConfig.themeWithDefaults.originalCarbonTheme
       ).toBeNull();
       expect(
-        updatedState.config.derived.themeWithDefaults.derivedCarbonTheme
+        updatedState.view.derivedConfig.themeWithDefaults.derivedCarbonTheme
       ).toBeNull();
     });
 
@@ -460,7 +472,7 @@ describe('Dynamic Config Updates', () => {
         serviceManager
       );
 
-      const updatedState = serviceManager.store.getState();
+      const updatedState = chatStore(serviceManager).getState();
 
       // Config should be updated
       expect(updatedState.config.public.messaging?.messageTimeoutSecs).toBe(60);
@@ -488,12 +500,12 @@ describe('Dynamic Config Updates', () => {
         serviceManager
       );
 
-      const updatedState = serviceManager.store.getState();
+      const updatedState = chatStore(serviceManager).getState();
 
       // All changes should be applied
       expect(updatedState.config.public.debug).toBe(true);
       expect(updatedState.config.public.isReadonly).toBe(true);
-      expect(updatedState.config.derived.header?.title).toBe(
+      expect(updatedState.view.derivedConfig.header?.title).toBe(
         'Multi-Change Title'
       );
       expect(updatedState.config.public.homescreen?.isOn).toBe(true);
@@ -504,20 +516,43 @@ describe('Dynamic Config Updates', () => {
       // Effective readonly derives from config; homescreen state is applied.
       expect(selectInputIsReadonly(updatedState as AppState)).toBe(true);
       expect(
-        (updatedState as AppState).persistedToBrowserStorage.homeScreenState
-          .isHomeScreenOpen
+        (updatedState as AppState).view.persistedToBrowserStorage
+          .homeScreenState.isHomeScreenOpen
       ).toBe(true);
     });
 
     describe('disclaimer invalidation', () => {
+      it('saves nothing when the acceptance is already cleared', async () => {
+        const hostname = window.location.hostname;
+        const state = createInitialAppState({
+          disclaimer: { isOn: true, disclaimerHTML: '<p>Original</p>' },
+        });
+        state.view.persistedToBrowserStorage = {
+          ...state.view.persistedToBrowserStorage,
+          disclaimersAccepted: { [hostname]: false },
+        };
+        const sm = createMockServiceManager(state);
+        const before = chatStore(sm).getState().view.persistedToBrowserStorage;
+
+        await applyConfigChangesDynamically(
+          state.config.public,
+          { disclaimer: { isOn: true, disclaimerHTML: '<p>Updated</p>' } },
+          sm
+        );
+
+        expect(chatStore(sm).getState().view.persistedToBrowserStorage).toBe(
+          before
+        );
+      });
+
       it('clears the recorded acceptance for the current hostname when the disclaimer content changes', async () => {
         const hostname = window.location.hostname;
 
         const stateWithAcceptance = createInitialAppState({
           disclaimer: { isOn: true, disclaimerHTML: '<p>Original</p>' },
         });
-        stateWithAcceptance.persistedToBrowserStorage = {
-          ...stateWithAcceptance.persistedToBrowserStorage,
+        stateWithAcceptance.view.persistedToBrowserStorage = {
+          ...stateWithAcceptance.view.persistedToBrowserStorage,
           disclaimersAccepted: {
             [hostname]: true,
             'other-host.example': true,
@@ -535,7 +570,8 @@ describe('Dynamic Config Updates', () => {
         );
 
         const accepted =
-          sm.store.getState().persistedToBrowserStorage.disclaimersAccepted;
+          chatStore(sm).getState().view.persistedToBrowserStorage
+            .disclaimersAccepted;
         // This hostname must re-accept the new disclaimer. Acceptance is a truthy
         // read, and the value is set false (not deleted) so it survives the
         // reducer's deep merge of persistedToBrowserStorage.
@@ -559,8 +595,8 @@ describe('Dynamic Config Updates', () => {
           );
         }).not.toThrow();
 
-        const updatedState = serviceManager.store.getState();
-        expect(updatedState.config.derived.header).toBeNull();
+        const updatedState = chatStore(serviceManager).getState();
+        expect(updatedState.view.derivedConfig.header).toBeNull();
       });
     });
   });

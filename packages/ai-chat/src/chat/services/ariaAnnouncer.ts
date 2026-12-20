@@ -12,7 +12,7 @@ import {
   type AriaAnnouncerHandle,
 } from '@carbon/ai-chat-components/es/globals/utils/aria-announcer-manager.js';
 import type { AnnounceMessage } from '../../types/state/AnnounceMessage';
-import type { IntlShape } from '../utils/i18n';
+import type { IntlShape } from '../../sdk/utils/i18n';
 import { nodeToText } from '../utils/domUtils';
 
 type AriaAnnouncerFunctionType = (
@@ -20,7 +20,7 @@ type AriaAnnouncerFunctionType = (
 ) => void;
 
 interface AnnouncementStore {
-  getState(): { announceMessage?: AnnounceMessage };
+  getState(): { view: { announceMessage?: AnnounceMessage } };
   subscribe(listener: () => void): () => void;
 }
 
@@ -69,7 +69,7 @@ class AriaAnnouncer {
       assertiveCount: 2,
     });
     this.unsubscribe = this.store.subscribe(() => {
-      const message = this.store.getState().announceMessage;
+      const message = this.store.getState().view.announceMessage;
       if (message !== this.previousAnnounceMessage) {
         this.announce(message);
         this.previousAnnounceMessage = message;

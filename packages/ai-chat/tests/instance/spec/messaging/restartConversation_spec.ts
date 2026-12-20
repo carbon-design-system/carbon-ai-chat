@@ -27,7 +27,7 @@ import {
 } from '../../../../src/types/config/MessagingConfig';
 import { ChatInstance } from '../../../../src/types/instance/ChatInstance';
 import { BusEventType } from '../../../../src/types/events/eventBusTypes';
-import { resolvablePromise } from '../../../../src/chat/utils/resolvablePromise';
+import { resolvablePromise } from '../../../../src/sdk/utils/resolvablePromise';
 
 describe('ChatInstance.messaging.restartConversation', () => {
   beforeEach(setupBeforeEach);
@@ -113,13 +113,13 @@ describe('ChatInstance.messaging.restartConversation', () => {
       await renderChatAndGetInstanceWithStore(createBaseConfig());
 
     expect(
-      store.getState().persistedToBrowserStorage.viewState.mainWindow
+      store.getState().view.persistedToBrowserStorage.viewState.mainWindow
     ).toBe(false);
 
     await instance.messaging.restartConversation();
 
     expect(instance.state.get().status).toBe('ready');
-    expect(instance.state.get()).not.toHaveProperty('error');
+    expect(instance.state.get().error).toBeNull();
   });
 
   describe('Deprecated instance.restartConversation', () => {

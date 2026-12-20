@@ -8,6 +8,7 @@
  */
 
 import { act, waitFor } from '@testing-library/react';
+
 import {
   createBaseConfig,
   getChatShadowRoot,
@@ -15,14 +16,18 @@ import {
   renderChatAndGetInstanceWithStore,
   setupBeforeEach,
   setupAfterEach,
+  needsAnnouncementOf,
 } from '../../../test_helpers';
-import actions, { UPSERT_MESSAGE } from '../../../../src/chat/store/actions';
-import type { MessageWriteOptions } from '../../../../src/chat/store/messageWriteTypes';
+
+import { UPSERT_MESSAGE } from '../../../../src/sdk/store/actions';
+import type { MessageWriteOptions } from '../../../../src/sdk/store/messageWriteTypes';
+
 import {
   BusEventChunkUserDefinedResponse,
   BusEventPreReceive,
   BusEventType,
 } from '../../../../src/types/events/eventBusTypes';
+
 import {
   MessageResponseTypes,
   TextItem,
@@ -32,19 +37,26 @@ import {
   CompleteItemChunk,
   MessageRequest,
 } from '../../../../src/types/messaging/Messages';
+
 import {
   CancellationReason,
   MessageState,
   CustomSendMessageOptions,
 } from '../../../../src/types/config/MessagingConfig';
+
 import { ChatInstance } from '../../../../src/types/instance/ChatInstance';
+
 import { OnErrorType } from '../../../../src/types/config/ErrorConfig';
-import { resolvablePromise } from '../../../../src/chat/utils/resolvablePromise';
+
+import { resolvablePromise } from '../../../../src/sdk/utils/resolvablePromise';
+
 import {
   MALFORMED,
   fixtureMessage,
   observeWrite,
 } from '../../../utils/itemDrawabilityFixtures';
+
+import { viewActions } from '../../../../src/chat/state';
 
 describe('ChatInstance.messaging.addMessageChunk', () => {
   beforeEach(setupBeforeEach);
@@ -1223,7 +1235,7 @@ describe('ChatInstance.messaging.addMessageChunk', () => {
 
     expect(onError).not.toHaveBeenCalled();
     expect(instance.state.get().status).toBe('ready');
-    expect(instance.state.get()).not.toHaveProperty('error');
+    expect(instance.state.get().error).toBeNull();
   });
 
   it('should own chunk data passed by the caller', async () => {
@@ -2458,9 +2470,7 @@ describe('ChatInstance.messaging.addMessageChunk', () => {
       };
       const unsubscribe = store.subscribe(() => {
         localIDs.forEach((id) => {
-          const value =
-            store.getState().allMessageItemsByID[id]?.ui_state
-              .needsAnnouncement;
+          const value = needsAnnouncementOf(store.getState(), id);
           const seen = history[id];
           if (value !== undefined && seen[seen.length - 1] !== value) {
             seen.push(value);
@@ -3077,9 +3087,9 @@ describe('ChatInstance.messaging.addMessageChunk', () => {
       const { instance, store } =
         await renderChatAndGetInstanceWithStore(createBaseConfig());
       const announced: Array<{ key: string; sender: string }> = [];
-      let last = store.getState().announceMessage;
+      let last = store.getState().view.announceMessage;
       const unsubscribe = store.subscribe(() => {
-        const current = store.getState().announceMessage;
+        const current = store.getState().view.announceMessage;
         if (current && current !== last) {
           announced.push({
             key: current.messageID,
@@ -3128,12 +3138,12 @@ describe('ChatInstance.messaging.addMessageChunk', () => {
         config as any
       );
       const isHomeScreenOpen = () =>
-        store.getState().persistedToBrowserStorage.homeScreenState
+        store.getState().view.persistedToBrowserStorage.homeScreenState
           .isHomeScreenOpen;
       const responseId = 'pin-home-screen';
 
       act(() => {
-        store.dispatch(actions.setHomeScreenIsOpen(true));
+        store.dispatch(viewActions.setHomeScreenIsOpen(true));
       });
       expect(isHomeScreenOpen()).toBe(true);
 

@@ -146,6 +146,9 @@ export interface MarkdownPluginHostControllerOptions {
    * outer one is hosting. The innermost hop — into the markdown element's own
    * shadow slot — is never one of these; the element mints that one, for
    * either kind, in the pass that read the claim.
+   *
+   * Runs before a new host is appended, so a forwarder added synchronously
+   * here slots the host before its content connects.
    */
   onSlotNamesChange?: (slotNames: string[]) => void;
 
@@ -154,6 +157,15 @@ export interface MarkdownPluginHostControllerOptions {
    * chat element will. Omitted by surfaces that are always outermost.
    */
   shouldDefer?: (event: Event) => boolean;
+
+  /**
+   * Puts a host into `target`. Defaults to `target.appendChild(host)`. A
+   * surface whose light DOM a page template can render into passes one that
+   * keeps hosts ahead of the page's own children. It must leave the host a
+   * child of `target`: a relocated element is placed again only while its
+   * parent is some other element.
+   */
+  placeHost?: (host: HTMLElement) => void;
 
   /**
    * Return `false` for an offer from content the chat doesn't own, such as
@@ -193,6 +205,97 @@ export interface MarkdownPluginHostController {
 const MOUNT = 'cds-aichat-markdown-plugin-host-mount';
 const UPDATE = 'cds-aichat-markdown-plugin-host-update';
 const UNMOUNT = 'cds-aichat-markdown-plugin-host-unmount';
+interface ConnectedController {
+  /** Drops a slot name's claim. */
+  release: (slotName: string) => void;
+  /** True when this surface would host an offer `sender` dispatched now. */
+  owns: (sender: Node) => boolean;
+}
+
+const connectedControllers = new WeakMap<HTMLElement, ConnectedController>();
+
+export function getMarkdownPluginHostTargets(sender: Node): HTMLElement[] {
+  const targets: HTMLElement[] = [];
+  let node: Node | null = sender;
+  while (node) {
+    if (node instanceof HTMLElement && connectedControllers.has(node)) {
+      targets.push(node);
+    }
+    node = node instanceof ShadowRoot ? node.host : node.parentNode;
+  }
+  return targets;
+}
+
+/**
+ * Lists the connected surfaces that would host an offer from `sender` where it
+ * sits now, in the order the offer reaches them. Each surface answers with its
+ * own `ownsOffer`, so moving `sender` between a surface's shadow tree and its
+ * light DOM changes the list even though the surface is still an ancestor.
+ *
+ * Walks the shadow-including ancestry, as `getMarkdownPluginHostTargets` does,
+ * rather than dispatching a probe event: a composed event would reach the page
+ * and add to the plugin-host protocol.
+ */
+export function getMarkdownPluginHostOwners(sender: Element): HTMLElement[] {
+  return getMarkdownPluginHostTargets(sender).filter((target) =>
+    connectedControllers.get(target)?.owns(sender)
+  );
+}
+
+/** True when `root` is `node` or one of its shadow-including ancestors. */
+function isShadowIncludingAncestor(root: Node, node: Node): boolean {
+  let current: Node | null = node;
+  while (current) {
+    if (current === root) {
+      return true;
+    }
+    current = current instanceof ShadowRoot ? current.host : current.parentNode;
+  }
+  return false;
+}
+
+/**
+ * The `event.target` a listener on `listener` would see for an event `sender`
+ * dispatched: `sender`, lifted out of each shadow tree `listener` is not in.
+ */
+function retarget(sender: Node, listener: Node): Node {
+  let current = sender;
+  for (;;) {
+    const root = current.getRootNode();
+    if (
+      !(root instanceof ShadowRoot) ||
+      isShadowIncludingAncestor(root, listener)
+    ) {
+      return current;
+    }
+    current = root.host;
+  }
+}
+
+/**
+ * A mount offer as `listener` would receive it from `sender`, for asking an
+ * `ownsOffer` check without dispatching anything. It answers the two things
+ * those checks read: `target`, retargeted, and `composedPath()[0]`.
+ */
+function offerSeenBy(listener: Node, sender: Node): Event {
+  // A plain Event: this one is never dispatched, and the checks read no detail.
+  const event = new Event(MOUNT);
+  Object.defineProperties(event, {
+    target: { value: retarget(sender, listener) },
+    composedPath: { value: () => [sender] },
+  });
+  return event;
+}
+
+// A detached or reparented sender can no longer bubble through its old owners.
+export function releaseMarkdownPluginHostClaims(
+  targets: readonly HTMLElement[],
+  slotName: string
+) {
+  for (const target of targets) {
+    connectedControllers.get(target)?.release(slotName);
+  }
+}
 
 /**
  * Answers the plugin-host offer on `target`'s behalf, hosting accepted offers
@@ -219,6 +322,7 @@ export function createMarkdownPluginHostController(
   const {
     onSlotNamesChange,
     shouldDefer,
+    placeHost = (host: HTMLElement) => target.appendChild(host),
     ownsOffer = (event: Event) => event.target === target,
   } = options;
   // Keyed by slot name alone: the markdown element namespaces every name it
@@ -229,6 +333,65 @@ export function createMarkdownPluginHostController(
   // consumer's node and `disconnect()` from destroying one.
   const hosts = new Map<string, HTMLElement>();
   let slotNames: string[] = [];
+  // The node each name's offer came from. A markdown element announces its
+  // unmounts from its own disconnect, once it is already detached, so those
+  // events never reach `target`. A name whose sender has left the page is
+  // dropped on the next offer instead. Held weakly, so a removed message is
+  // not kept alive until then.
+  const senders = new Map<string, WeakRef<Node>>();
+  let pendingPrune: object | undefined;
+
+  /** Drops names whose sender left the page. Returns true if any went. */
+  const dropDetachedSenders = (): boolean => {
+    const detached = new Set<string>();
+    for (const [name, sender] of senders) {
+      if (!sender.deref()?.isConnected) {
+        detached.add(name);
+      }
+    }
+    for (const name of detached) {
+      senders.delete(name);
+      const host = hosts.get(name);
+      if (host?.parentNode === target) {
+        host.remove();
+      }
+      hosts.delete(name);
+    }
+    if (detached.size > 0) {
+      slotNames = slotNames.filter((name) => !detached.has(name));
+    }
+    return detached.size > 0;
+  };
+
+  const schedulePrune = () => {
+    if (pendingPrune) {
+      return;
+    }
+    const pending = {};
+    pendingPrune = pending;
+    // A same-task DOM move must settle before its slot is retired.
+    queueMicrotask(() => {
+      if (pendingPrune !== pending) {
+        return;
+      }
+      pendingPrune = undefined;
+      if (dropDetachedSenders()) {
+        onSlotNamesChange?.(slotNames);
+      }
+    });
+  };
+
+  const trackOffer = (event: Event, slotName: string) => {
+    const [sender] = event.composedPath();
+    if (sender instanceof Node) {
+      senders.set(slotName, new WeakRef(sender));
+    }
+    if (!slotNames.includes(slotName)) {
+      slotNames = [...slotNames, slotName];
+      onSlotNamesChange?.(slotNames);
+    }
+    schedulePrune();
+  };
 
   // Built once, not per `connect()`: a Lit `connectedCallback` can fire again
   // without an intervening disconnect, and fresh closures would register a
@@ -248,10 +411,7 @@ export function createMarkdownPluginHostController(
 
     // Track before deferring: a container nested inside an outer chat element
     // hosts nothing but still has to forward the slot inward.
-    if (!slotNames.includes(detail.slotName)) {
-      slotNames = [...slotNames, detail.slotName];
-      onSlotNamesChange?.(slotNames);
-    }
+    trackOffer(event, detail.slotName);
     if (shouldDefer?.(event)) {
       return;
     }
@@ -267,7 +427,7 @@ export function createMarkdownPluginHostController(
       // Re-appending a node already parented here detaches and reattaches the
       // consumer's whole subtree, running its disconnect/connect teardown.
       if (detail.element.parentElement !== target) {
-        target.appendChild(detail.element);
+        placeHost(detail.element);
       }
       return;
     }
@@ -279,7 +439,7 @@ export function createMarkdownPluginHostController(
       // placeholder carries the stack gap. A margin here collapses with that
       // gap, and a style attribute would outrank page CSS.
       hosts.set(detail.slotName, host);
-      target.appendChild(host);
+      placeHost(host);
     }
     // `?? ''` here and in `handleUpdate`: `html` is typed `string`, but the
     // emitter can be a third-party element this compiler never saw, and
@@ -302,36 +462,52 @@ export function createMarkdownPluginHostController(
     }
   };
 
+  const releaseClaim = (slotName: string) => {
+    senders.delete(slotName);
+    if (slotNames.includes(slotName)) {
+      slotNames = slotNames.filter((name) => name !== slotName);
+      onSlotNamesChange?.(slotNames);
+    }
+    const host = hosts.get(slotName);
+    if (host?.parentNode === target) {
+      host.remove();
+    }
+    hosts.delete(slotName);
+  };
+
+  const connected: ConnectedController = {
+    release: releaseClaim,
+    owns: (sender) => ownsOffer(offerSeenBy(target, sender)),
+  };
+
   const handleUnmount = (event: Event) => {
     const detail = (event as CustomEvent<{ slotName: string } | undefined>)
       .detail;
-    if (!detail?.slotName) {
-      return;
-    }
-    if (slotNames.includes(detail.slotName)) {
-      slotNames = slotNames.filter((name) => name !== detail.slotName);
-      onSlotNamesChange?.(slotNames);
-    }
-    const host = hosts.get(detail.slotName);
-    if (host) {
-      host.remove();
-      hosts.delete(detail.slotName);
+    if (detail?.slotName) {
+      releaseClaim(detail.slotName);
     }
   };
 
   return {
     hosts,
     connect() {
+      connectedControllers.set(target, connected);
       target.addEventListener(MOUNT, handleMount);
       target.addEventListener(UPDATE, handleUpdate);
       target.addEventListener(UNMOUNT, handleUnmount);
     },
     disconnect() {
+      if (connectedControllers.get(target) === connected) {
+        connectedControllers.delete(target);
+      }
+      pendingPrune = undefined;
       target.removeEventListener(MOUNT, handleMount);
       target.removeEventListener(UPDATE, handleUpdate);
       target.removeEventListener(UNMOUNT, handleUnmount);
       for (const host of hosts.values()) {
-        host.remove();
+        if (host.parentNode === target) {
+          host.remove();
+        }
       }
       hosts.clear();
       // Slot names deliberately survive. `handleUpdate` drops an update whose

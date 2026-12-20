@@ -7,10 +7,10 @@
  *  @license
  */
 
-import { IncomingMessageService } from '../../../src/chat/services/messaging/inbound/IncomingMessageService';
-import { ChunkWorkflow } from '../../../src/chat/services/messaging/ChunkWorkflow';
-import type { MessageWriteOptions } from '../../../src/chat/store/messageWriteTypes';
-import type { ServiceManager } from '../../../src/chat/services/ServiceManager';
+import { IncomingMessageService } from '../../../src/sdk/services/messaging/inbound/IncomingMessageService';
+import { ChunkWorkflow } from '../../../src/sdk/services/messaging/ChunkWorkflow';
+import type { MessageWriteOptions } from '../../../src/sdk/store/messageWriteTypes';
+import type { ServiceManager } from '../../../src/sdk/services/ServiceManager';
 import {
   MessageResponseTypes,
   type MessageResponse,
@@ -19,7 +19,7 @@ import {
   type TextItem,
 } from '../../../src/types/messaging/Messages';
 import type { DeepPartial } from '../../../src/types/utilities/DeepPartial';
-import { resolvablePromise } from '../../../src/chat/utils/resolvablePromise';
+import { resolvablePromise } from '../../../src/sdk/utils/resolvablePromise';
 
 const incoming = new IncomingMessageService();
 function chunk(): PartialItemChunk {
