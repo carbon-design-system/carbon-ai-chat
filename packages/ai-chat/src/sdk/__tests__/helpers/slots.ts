@@ -16,10 +16,12 @@ import { slotSource, type SlotSource } from '../../services/slotTracking';
  * public state has no active response and never changes.
  */
 export function slotSourceOf(events: unknown): SlotSource {
-  const eventBus =
+  const on =
     events && typeof (events as { on?: unknown }).on === 'function'
-      ? events
-      : { on: (): void => undefined };
+      ? (events as { on: (handlers: unknown) => void }).on.bind(events)
+      : (): void => undefined;
+  // The tracking registers with `onInternal`, which an instance lacks.
+  const eventBus = { on, onInternal: on };
   const publicStateService = {
     get: () => ({ activeResponseId: null as string | null }),
     select: () => (): void => undefined,

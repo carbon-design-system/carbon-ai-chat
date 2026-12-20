@@ -215,7 +215,7 @@ function attachSlotTracking(serviceManager: ServiceManager): SlotStores {
       },
     },
   ];
-  serviceManager.eventBus.on(handlers);
+  serviceManager.eventBus.onInternal(handlers);
 
   // When the active response changes, only the slots whose flag flips get new
   // records, so the others stay the same objects.

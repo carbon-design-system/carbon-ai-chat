@@ -171,14 +171,13 @@ class ChunkWorkflow {
       messageID
     );
     const lifecycle = this.serviceManager.messageCoordinator;
-    // After the user stops a request, its own response still takes its closing complete_item and
-    // final_response, but no more partial content. After a failed send, its own response still
-    // takes every chunk.
+    // After the user stops a request or the host fails its turn, its own response still takes its
+    // closing complete_item and final_response, but no more partial content. After a failed send,
+    // its own response still takes every chunk.
     if (
       requestID &&
       lifecycle.isRequestStopped(requestID) &&
-      ((isStreamPartialItem(chunk) &&
-        lifecycle.isRequestStoppedByUser(requestID)) ||
+      ((isStreamPartialItem(chunk) && lifecycle.dropsLatePartials(requestID)) ||
         !lifecycle.isResponseOwnedByRequest(extractedMessageID, requestID))
     ) {
       return;
