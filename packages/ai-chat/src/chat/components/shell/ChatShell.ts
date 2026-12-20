@@ -18,6 +18,7 @@ import type ChatInput from '../input/ChatInput';
 import type { MessagesComponentClass } from '../../components-legacy/MessagesComponent';
 import {
   ShellLifecycle,
+  selectShellChatState,
   selectShellState,
   type ShellOptions,
   type ShellInputConfig,
@@ -160,6 +161,13 @@ class ChatShell extends NativeChatView {
       },
       shallowEqual
     );
+    this.selectChat(
+      selectShellChatState,
+      () => {
+        lifecycle.update();
+      },
+      shallowEqual
+    );
     // Nothing to do on change: selectView re-renders the shell after
     // onChange, and willUpdate rebuilds the layout from these values.
     this.selectView(
@@ -264,6 +272,7 @@ class ChatShell extends NativeChatView {
         (state) => ({
           panel: state.view.catastrophicErrorPanelState,
           shell: selectShellState(state),
+          chat: selectShellChatState(owner.serviceManager.instance.state.get()),
         }),
         () => {
           if (this.isConnected && this.owner === owner) {
@@ -272,7 +281,9 @@ class ChatShell extends NativeChatView {
         },
         {
           isEqual: (left, right) =>
-            left.panel === right.panel && shallowEqual(left.shell, right.shell),
+            left.panel === right.panel &&
+            shallowEqual(left.shell, right.shell) &&
+            shallowEqual(left.chat, right.chat),
           onError: this.captureErrorReporter(),
         }
       );

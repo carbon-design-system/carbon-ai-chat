@@ -605,6 +605,7 @@ describe('MessageService', () => {
         errorType: OnErrorType.MESSAGE_COMMUNICATION,
         message: CancellationReason.TIMEOUT,
         otherData: undefined,
+        messageID: 'm-timeout',
       });
     } finally {
       startSpy.mockRestore();
@@ -1431,7 +1432,7 @@ it('uses retained stream metadata when controller aliases and queue membership a
   expect(serviceManager.messageCoordinator.isRequestStopped('request')).toBe(
     true
   );
-  expect(
-    serviceManager.messageCoordinator.isRequestStoppedByUser('request')
-  ).toBe(true);
+  expect(serviceManager.messageCoordinator.dropsLatePartials('request')).toBe(
+    true
+  );
 });

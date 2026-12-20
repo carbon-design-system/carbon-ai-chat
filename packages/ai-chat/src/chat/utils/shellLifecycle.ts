@@ -12,7 +12,7 @@ import type { JSONContent } from '@tiptap/core';
 
 import type { ChatViewState } from '../services/chatViewState';
 
-import type { AppState, PendingUpload } from '../../types/state/AppState';
+import type { AppState, TrackedUpload } from '../../types/state/AppState';
 
 import { ChatWidthBreakpoint } from '../../types/state/AppState';
 
@@ -60,7 +60,7 @@ import { fireUserEvent } from '../../shared/services/fireUserEvent';
 import { shallowEqual } from '../../shared/store/appStore';
 
 import {
-  selectHumanAgentDisplayState,
+  humanAgentDisplayStateOf,
   selectInputIsReadonly,
   selectInputIsDisabled,
   selectInputFieldVisible,
@@ -69,6 +69,7 @@ import {
 } from '../../shared/store/selectors';
 
 import { getDerivedState } from './derivedState';
+import type { PublicChatState } from '../../types/instance/PublicChatState';
 
 import { requestFocus as focusTargets } from './focusManager';
 
@@ -194,8 +195,18 @@ export interface ShellContentState {
   showConfirmEndChat: () => void;
 }
 
+/** The shell's reads of public state, which re-render it when they change. */
+export function selectShellChatState(state: PublicChatState) {
+  const agent = humanAgentDisplayStateOf(state.humanAgent);
+  return {
+    agentConnected: agent.isConnectingOrConnected,
+    agentDisablesInput: agent.disableInput,
+    inputPlaceholderKey: agent.inputPlaceholderKey,
+    agentUploadInProgress: Boolean(state.humanAgent.isUploadingFile),
+  };
+}
+
 export function selectShellState(state: AppState) {
-  const agent = selectHumanAgentDisplayState(state);
   return {
     theme: state.config.derived.themeWithDefaults,
     layout: state.config.derived.layout,
@@ -229,10 +240,6 @@ export function selectShellState(state: AppState) {
     iFramePanelState: state.view.iFramePanelState,
     viewSourcePanelState: state.view.viewSourcePanelState,
     showScreenShareRequest: state.humanAgentState.showScreenShareRequest,
-    fileUploadInProgress: state.humanAgentState.fileUploadInProgress,
-    agentConnected: agent.isConnectingOrConnected,
-    agentDisablesInput: agent.disableInput,
-    inputPlaceholderKey: agent.inputPlaceholderKey,
     isInputReadonly: selectInputIsReadonly(state),
     isInputDisabled: selectInputIsDisabled(state),
     isInputFieldVisible: selectInputFieldVisible(state),
@@ -502,7 +509,7 @@ export class ShellLifecycle {
   readonly requestInputFocus = () => {
     const manager = this.viewState.serviceManager;
     focusInput(
-      selectHumanAgentDisplayState(manager.store.getState()),
+      humanAgentDisplayStateOf(manager.instance.state.get().humanAgent),
       () => this.getMessages()?.requestHumanAgentBannerFocus(),
       () => requestComposerFocus(manager)
     );
@@ -521,10 +528,12 @@ export class ShellLifecycle {
       displayContent
     );
   private readonly filesForAgent = (uploads: FileUpload[]) => {
-    const state = chatStore(this.viewState.serviceManager).getState();
+    const manager = this.viewState.serviceManager;
+    const state = chatStore(manager).getState();
     this.humanAgentCallbacks.onFilesSelectedForUpload(
       uploads,
-      selectHumanAgentDisplayState(state).isConnectingOrConnected,
+      humanAgentDisplayStateOf(manager.instance.state.get().humanAgent)
+        .isConnectingOrConnected,
       selectInputUploadAndStreamingFields(state).allowMultipleFileUploads,
       this.requestInputFocus
     );
@@ -592,7 +601,8 @@ export class ShellLifecycle {
     const useCustomHostElement = Boolean(hostElement);
     const { open, closing } = this.window.getSnapshot();
     const inputFields = selectInputUploadAndStreamingFields(state);
-    const agentDisplayState = selectHumanAgentDisplayState(state);
+    const { humanAgent } = this.viewState.serviceManager.instance.state.get();
+    const agentDisplayState = humanAgentDisplayStateOf(humanAgent);
     const isInputReadonly = selectInputIsReadonly(state);
     const isInputFieldVisible = selectInputFieldVisible(state);
     const isStopStreamingButtonVisible =
@@ -646,7 +656,7 @@ export class ShellLifecycle {
     if (this.pendingUploads !== inputFields.pendingUploads) {
       this.pendingUploads = inputFields.pendingUploads;
       this.displayUploads = inputFields.pendingUploads.map(
-        (u: PendingUpload) => ({
+        (u: TrackedUpload) => ({
           id: u.id,
           file: u.file,
           status:
@@ -666,7 +676,7 @@ export class ShellLifecycle {
     const humanAgentUploadButtonDisabled =
       isUploadButtonDisabled(
         inputFields.files?.length ?? 0,
-        state.humanAgentState.fileUploadInProgress,
+        Boolean(humanAgent.isUploadingFile),
         inputFields.allowMultipleFileUploads
       ) ||
       (inputFields.maxFiles !== undefined &&
@@ -674,23 +684,21 @@ export class ShellLifecycle {
     const errorInputs = [
       inputFields.files,
       inputFields.pendingUploads,
+      isAssistantUploadEnabled,
       intl,
       languagePack.fileSharing_uploadErrorRecovery,
     ];
     if (!this.errorInputs || !shallowEqual(errorInputs, this.errorInputs)) {
       this.errorInputs = errorInputs;
-      const errors: NonNullable<InputProps['uploadErrors']> = [];
+      // With the attach button off, only the host's own control adds files (messaging.addFile),
+      // so the input has nothing to remove and the host shows the failure itself.
       const recoveryText = languagePack.fileSharing_uploadErrorRecovery;
-      for (const upload of inputFields.files) {
-        if (upload.isError) {
-          errors.push(toUploadError(upload, intl, recoveryText));
-        }
-      }
-      for (const upload of inputFields.pendingUploads) {
-        if (upload.status === 'error') {
-          errors.push(toUploadError(upload, intl, recoveryText));
-        }
-      }
+      const errors = [
+        ...inputFields.files.filter((upload) => upload.isError),
+        ...(isAssistantUploadEnabled ? inputFields.pendingUploads : []).filter(
+          (upload) => upload.status === 'error'
+        ),
+      ].map((upload) => toUploadError(upload, intl, recoveryText));
       errors.sort((a, b) =>
         a.filename.localeCompare(b.filename, undefined, { sensitivity: 'base' })
       );

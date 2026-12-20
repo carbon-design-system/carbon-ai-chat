@@ -46,15 +46,15 @@ describe('ConversationState', () => {
     service.requestStopped('user-request', generation, true);
     service.requestStopped('other-request', generation);
 
-    expect(service.isRequestStoppedByUser('user-request')).toBe(true);
-    expect(service.isRequestStoppedByUser('other-request')).toBe(false);
+    expect(service.dropsLatePartials('user-request')).toBe(true);
+    expect(service.dropsLatePartials('other-request')).toBe(false);
     expect(service.isRequestStopped('other-request')).toBe(true);
     expect(service.isResponseStopped('user-response')).toBe(true);
     expect(service.isResponseStopped('other-response')).toBe(true);
 
     service.restart(true);
 
-    expect(service.isRequestStoppedByUser('user-request')).toBe(false);
+    expect(service.dropsLatePartials('user-request')).toBe(false);
     expect(service.isResponseStopped('user-response')).toBe(false);
   });
 
