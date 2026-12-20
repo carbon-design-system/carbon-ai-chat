@@ -146,6 +146,4 @@ export {
   observeMessageScans,
   reportScan,
   topLevelLocalIDsOf,
-  type ItemSlices,
-  type MessageScanObserver,
 };
