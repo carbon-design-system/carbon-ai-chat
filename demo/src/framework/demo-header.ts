@@ -62,6 +62,8 @@ export class DemoHeader extends LitElement {
     if (this.chatInstance) {
       const state = this.chatInstance?.state.get();
       if (state.viewState.mainWindow) {
+        // The demo still shows the built-in launcher, so it uses the
+        // deprecated LAUNCHER view to bring it back.
         await this.chatInstance.changeView(ViewType.LAUNCHER);
       } else {
         await this.chatInstance.changeView(ViewType.MAIN_WINDOW);

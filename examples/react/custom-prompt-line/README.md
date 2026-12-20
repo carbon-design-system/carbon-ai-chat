@@ -23,7 +23,7 @@ Replace the built-in prompt line with input components from `@carbon/ai-chat-com
 | `PromptLineShell` / `PromptLine` / `InputSendControl` | `@carbon/ai-chat-components` components | Render the editor and send control. |
 | `renderWriteableElements` | Host API | Supplies the custom composer. |
 | `onBeforeRender` | Callback | Gets the instance before the first paint. |
-| `instance.send` | Instance method | Sends the host draft. |
+| `instance.messaging.send` | Instance method | Sends the host draft. |
 | `instance.messaging.addMessage` | Instance method | Adds the mock reply. |
 | `instance.state.get` | Instance method | Reads public loading and upload state. |
 | `instance.state.select` | Instance method | Updates send availability when it changes. |

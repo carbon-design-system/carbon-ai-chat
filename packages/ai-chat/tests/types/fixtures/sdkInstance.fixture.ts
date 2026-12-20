@@ -201,10 +201,10 @@ export const chatSendAsSdk: ChatSDKInstanceMessaging['send'] =
 // @ts-expect-error A message is required.
 sdk.messaging.send();
 
-// Stop takes nothing and never needs a result (#1816 O3).
+// Stop takes nothing and never needs a result.
 export const stopped: Promise<void> = sdk.messaging.stop();
 
-// Failing a turn needs no options; clearing returns nothing (#2354).
+// Failing a turn needs no options; clearing returns nothing.
 export const failed: Promise<void> = sdk.messaging.failTurn();
 export const failedWith: Promise<void> = chat.messaging.failTurn({
   messageID: 'request-1',
@@ -212,7 +212,7 @@ export const failedWith: Promise<void> = chat.messaging.failTurn({
 });
 export const cleared: void = sdk.messaging.clearError();
 
-// Files: addFile resolves with the ID removeFile takes (#2351).
+// Files: addFile resolves with the ID removeFile takes.
 export const attached: Promise<{ id: string }> = sdk.messaging.addFile(
   new File(['x'], 'x.txt')
 );
