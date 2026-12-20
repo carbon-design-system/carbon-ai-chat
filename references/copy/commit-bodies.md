@@ -17,7 +17,7 @@ Load this before writing a commit body. Structural owner: [conventions.md](../co
 
 ## Gate
 
-Review. commitlint checks the header's format and never reads the body, so nothing but a reader catches a body that narrates the diff. [caic-review](../../.bob/skills/caic-review/SKILL.md) files that as Important.
+Review. commitlint checks the header's format and, in the body, only attribution and bare commit hashes, so nothing but a reader catches a body that narrates the diff. [caic-review](../../.bob/skills/caic-review/SKILL.md) files that as Important.
 
 **The reader arrives with:** The commit: subject, body, and diff.
 

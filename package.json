@@ -30,7 +30,7 @@
     "aiChat:start:storybook:react": "npm run storybook:react --workspace=@carbon/ai-chat-components",
     "build": "lerna run build --stream",
     "examples:build": "lerna run build --stream --scope '@carbon/ai-chat-examples-*' --ignore @carbon/ai-chat-examples-demo",
-    "ci-check": "npm run format:staged && npm run lint:license && npm run lint && npm run lint:styles && npm run lint:dead && npm run validate:adrs && npm run validate:agents && npm run validate:skills && npm run validate:agent-config && npm run test:agent-config && npm run test:diff-rules && npm run test:guidance && npm run verify:example-readmes && npm run test",
+    "ci-check": "npm run format:staged && npm run lint:license && npm run lint && npm run lint:styles && npm run lint:dead && npm run validate:adrs && npm run validate:agents && npm run validate:skills && npm run validate:agent-config && npm run test:agent-config && npm run test:diff-rules && npm run test:commitlint-plugin && npm run test:guidance && npm run verify:example-readmes && npm run test",
     "clean": "lerna run clean && lerna clean --yes && rimraf node_modules",
     "format": "prettier --cache --check '**/*.{js,jsx,cjs,mjs,ts,tsx,css,scss,md,mdx,json,yaml,yml,html}'",
     "format:write": "prettier --cache --write '**/*.{js,jsx,cjs,mjs,ts,tsx,css,scss,md,mdx,json,yaml,yml,html}'",
@@ -64,6 +64,7 @@
     "test:agent-config": "node --test tools/agent-config.test.mjs",
     "check:diff-rules": "node tools/check-diff-rules.mjs",
     "test:diff-rules": "node --test tools/check-diff-rules.test.mjs",
+    "test:commitlint-plugin": "node --test tools/commitlint-plugin.test.mjs",
     "sync:adrs": "node tools/validate-adrs.js --fix",
     "sync:skills": "node tools/validate-skills.js --fix",
     "verify:example-readmes": "node scripts/verify-example-readmes.mjs",
@@ -127,45 +128,6 @@
     "text-readability": "^1.1.0",
     "typescript": "6.0.3",
     "vite": "^8.3.0"
-  },
-  "commitlint": {
-    "extends": [
-      "@commitlint/config-conventional"
-    ],
-    "rules": {
-      "header-max-length": [
-        2,
-        "always",
-        72
-      ],
-      "body-max-line-length": [
-        0,
-        "always",
-        90
-      ],
-      "scope-case": [
-        0,
-        "always",
-        "lower-case"
-      ],
-      "type-enum": [
-        2,
-        "always",
-        [
-          "build",
-          "ci",
-          "chore",
-          "docs",
-          "feat",
-          "fix",
-          "perf",
-          "refactor",
-          "revert",
-          "test",
-          "style"
-        ]
-      ]
-    }
   },
   "lint-staged": {
     "**/*.{js,jsx,cjs,mjs,ts,tsx}": [

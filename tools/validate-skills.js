@@ -45,6 +45,9 @@ const MIRROR_DIRS = ['.claude/skills', '.agents/skills'];
 // shape-checked like any other, but its internal links belong to its upstream
 // author, so they are not ours to lint.
 const OWNED_SKILL_PREFIX = 'caic-';
+// Third-party skills kept as their authors ship them. Every other skill is ours
+// and takes the prefix, so a reader can tell the two apart.
+const VENDORED_SKILLS = ['carbon-builder'];
 
 // The same per-file budget AGENTS.md files carry. A skill body loads on
 // invocation rather than into an always-on chain, so it is not competing for
@@ -224,7 +227,24 @@ function validateSkillShape(name) {
     return;
   }
 
-  const frontmatter = readFrontmatter(fs.readFileSync(fullPath, 'utf-8'));
+  const body = fs.readFileSync(fullPath, 'utf-8');
+  if (!name.startsWith(OWNED_SKILL_PREFIX) && !VENDORED_SKILLS.includes(name)) {
+    error(
+      file,
+      `Skill "${name}" needs the "${OWNED_SKILL_PREFIX}" prefix, or an entry in VENDORED_SKILLS if it is third-party.`
+    );
+  }
+  if (name.startsWith(OWNED_SKILL_PREFIX)) {
+    const lastLine = body.trimEnd().split('\n').pop();
+    if (!lastLine.includes('$ARGUMENTS')) {
+      error(
+        file,
+        'The last line must carry `$ARGUMENTS`, so the task text passed with the skill reaches it.'
+      );
+    }
+  }
+
+  const frontmatter = readFrontmatter(body);
   if (!frontmatter) {
     error(file, 'Missing or unterminated `---` frontmatter block.');
     return;

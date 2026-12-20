@@ -19,7 +19,7 @@ function write(root, file, content) {
 }
 
 function skill(body, name = 'caic-fixture') {
-  return `---\nname: ${name}\ndescription: Validate guidance fixtures.\n---\n${body}\n`;
+  return `---\nname: ${name}\ndescription: Validate guidance fixtures.\n---\n${body}\nTask input: $ARGUMENTS\n`;
 }
 
 function mirrors(root) {
@@ -489,12 +489,12 @@ test('AGENTS ancestor chain budget remains 28 KiB', (context) => {
 
 test('owned skill files retain the 12 KiB budget', (context) => {
   const root = fixture(context);
-  const prefix = skill('');
+  const room = 12 * 1024 - Buffer.byteLength(skill(''));
   const file = '.bob/skills/caic-fixture/SKILL.md';
-  write(root, file, prefix + 'x'.repeat(12 * 1024 - Buffer.byteLength(prefix)));
+  write(root, file, skill('x'.repeat(room)));
   mirrors(root);
   run(root, 'validate-skills.js', 0);
-  fs.appendFileSync(path.join(root, file), 'x');
+  write(root, file, skill('x'.repeat(room + 1)));
   mirrors(root);
   run(root, 'validate-skills.js', 1, /12.0 KiB per-file budget/);
 });
@@ -544,4 +544,49 @@ test('vendored skills retain shape and mirror checks but not owned content rules
   write(root, '.bob/skills/carbon-builder/SKILL.md', 'missing frontmatter');
   mirrors(root);
   run(root, 'validate-skills.js', 1, /frontmatter block/);
+});
+
+test('validate-agents-docs.js: line anchors fail, line suffixes pass', (context) => {
+  const root = fixture(context);
+  write(root, 'nested/other.md', '# Present\n');
+  guidance(
+    root,
+    'nested/AGENTS.md',
+    '[code](https://github.com/o/r/blob/main/a.ts#L12)\n'
+  );
+  run(root, 'validate-agents-docs.js', 1, /Line anchor in \[code\]/);
+  guidance(root, 'nested/AGENTS.md', '[valid](other.md:12#present)\n');
+  run(root, 'validate-agents-docs.js', 0);
+});
+
+test('validate-agents-docs.js: root AGENTS.md names no skill in prose', (context) => {
+  const root = fixture(context);
+  write(root, 'AGENTS.md', '# Fixture\n\nRun caic-fixture first.\n');
+  run(root, 'validate-agents-docs.js', 1, /Names the skill "caic-fixture"/);
+  write(
+    root,
+    'AGENTS.md',
+    '# Fixture\n\n[guide](.bob/skills/caic-fixture/SKILL.md) and `caic-fixture`.\n'
+  );
+  run(root, 'validate-agents-docs.js', 0);
+  write(root, 'nested/AGENTS.md', 'Run caic-fixture first.\n');
+  run(root, 'validate-agents-docs.js', 0);
+});
+
+test('validate-skills.js: owned skills take the prefix and end with $ARGUMENTS', (context) => {
+  const root = fixture(context);
+  write(root, '.bob/skills/helper/SKILL.md', skill('# Helper', 'helper'));
+  mirrors(root);
+  run(root, 'validate-skills.js', 1, /Skill "helper" needs the "caic-" prefix/);
+  fs.rmSync(path.join(root, '.bob/skills/helper'), { recursive: true });
+  write(
+    root,
+    '.bob/skills/caic-fixture/SKILL.md',
+    '---\nname: caic-fixture\ndescription: Validate guidance fixtures.\n---\n# Fixture\n'
+  );
+  for (const mirror of ['.agents/skills', '.claude/skills']) {
+    fs.rmSync(path.join(root, mirror), { recursive: true, force: true });
+  }
+  mirrors(root);
+  run(root, 'validate-skills.js', 1, /last line must carry `\$ARGUMENTS`/);
 });
