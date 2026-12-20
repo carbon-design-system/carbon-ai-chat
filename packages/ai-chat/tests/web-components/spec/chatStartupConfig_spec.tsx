@@ -16,20 +16,28 @@
  */
 
 import React from 'react';
-import { act, render, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import { deepQuerySelector } from '@carbon/ai-chat-components/es/globals/utils/dom-utils.js';
+import dayjs from 'dayjs';
+import frLocaleData from 'dayjs/locale/fr.js';
 
 import '../../../src/web-components/cds-aichat-container';
 import { ChatContainer } from '../../../src/react/ChatContainer';
-import { resolvablePromise } from '../../../src/chat/utils/resolvablePromise';
+import { resolvablePromise } from '../../../src/sdk/utils/resolvablePromise';
+import { localeLoaders } from '../../../src/sdk/utils/languageUtils';
+import actions from '../../../src/sdk/store/actions';
+import { useIntl } from '../../../src/chat/hooks/useIntl';
 import { ChatInstance } from '../../../src/types/instance/ChatInstance';
 import { PublicConfig } from '../../../src/types/config/PublicConfig';
 import { MessageResponseTypes } from '../../../src/types/messaging/Messages';
 import {
+  addUserDefinedResponse,
   createBaseConfig,
   setupAfterEach,
   setupBeforeEach,
 } from '../../test_helpers';
+import { chatStore } from '../../../src/chat/services/attachChatView';
+import * as applyConfigModule from '../../../src/sdk/services/applyConfig';
 
 type ContainerElement = HTMLElement & {
   config: PublicConfig;
@@ -40,7 +48,7 @@ type ContainerElement = HTMLElement & {
 };
 
 function storeOf(instance: ChatInstance) {
-  return instance.serviceManager.store;
+  return chatStore(instance.serviceManager);
 }
 
 interface Surface {
@@ -169,6 +177,35 @@ describe('config updates after startup', () => {
     expect(storeOf(instance).getState().config).toBe(afterFirst);
   });
 
+  it('sends prop changes through the shared update path (#1833 O4)', async () => {
+    const apply = jest.spyOn(applyConfigModule, 'applyConversationConfig');
+    try {
+      const onBeforeRender = jest.fn(
+        (_instance: ChatInstance): void => undefined
+      );
+      const onAfterRender = jest.fn();
+      const set = surface.boot(onBeforeRender, onAfterRender);
+      await waitFor(() => expect(onAfterRender).toHaveBeenCalled(), {
+        timeout: 5000,
+      });
+      const instance: ChatInstance = onBeforeRender.mock.calls[0][0];
+      apply.mockClear();
+
+      await set({ assistantName: 'Through the path' });
+      await waitFor(() => expect(apply).toHaveBeenCalledTimes(1));
+      const [manager, next] = apply.mock.calls[0];
+      expect(manager.store.getState().config.public.assistantName).toBe(
+        'Through the path'
+      );
+      expect(next.public.assistantName).toBe('Through the path');
+      expect(storeOf(instance).getState().config).toBe(
+        manager.store.getState().config
+      );
+    } finally {
+      apply.mockRestore();
+    }
+  });
+
   it('replaces and then removes markdown options', async () => {
     const onBeforeRender = jest.fn(
       (_instance: ChatInstance): void => undefined
@@ -184,19 +221,84 @@ describe('config updates after startup', () => {
     const first = { markdownItPlugins: [plugin] };
     await set({ markdown: first });
     await waitFor(() =>
-      expect(storeOf(instance).getState().markdownConfig).toBe(first)
+      expect(storeOf(instance).getState().view.markdownConfig).toStrictEqual(
+        first
+      )
     );
+    // A copy of the host's object, sharing its plugin functions (#1833).
+    const storedFirst = storeOf(instance).getState().view.markdownConfig;
+    expect(storedFirst).not.toBe(first);
+    expect(storedFirst.markdownItPlugins[0]).toBe(plugin);
 
     const second = { markdownItPlugins: [plugin, plugin] };
     await set({ markdown: second });
     await waitFor(() =>
-      expect(storeOf(instance).getState().markdownConfig).toBe(second)
+      expect(storeOf(instance).getState().view.markdownConfig).toStrictEqual(
+        second
+      )
     );
+    // A copy of the host's object, sharing its plugin functions (#1833).
+    const storedSecond = storeOf(instance).getState().view.markdownConfig;
+    expect(storedSecond).not.toBe(second);
+    expect(storedSecond.markdownItPlugins[0]).toBe(plugin);
 
     await set({ markdown: undefined });
     await waitFor(() =>
-      expect(storeOf(instance).getState().markdownConfig).toBeUndefined()
+      expect(storeOf(instance).getState().view.markdownConfig).toBeUndefined()
     );
+  });
+
+  it('shows a new locale once its data loads, with no other update', async () => {
+    const localeGate = resolvablePromise<ILocale>();
+    const loadFrench = jest
+      .spyOn(localeLoaders, 'fr')
+      .mockReturnValueOnce(localeGate);
+    function LocaleProbe() {
+      return <span data-testid="locale">{useIntl().locale}</span>;
+    }
+    const renderUserDefinedResponse = () => <LocaleProbe />;
+    let instance: ChatInstance;
+    const onAfterRender = jest.fn();
+    const chat = (locale: string) => (
+      <ChatContainer
+        {...base}
+        locale={locale}
+        onBeforeRender={(next) => {
+          instance = next;
+        }}
+        onAfterRender={onAfterRender}
+        renderUserDefinedResponse={renderUserDefinedResponse}
+      />
+    );
+
+    try {
+      const view = render(chat('en'));
+      await waitFor(() => expect(onAfterRender).toHaveBeenCalled(), {
+        timeout: 5000,
+      });
+      await addUserDefinedResponse(instance, 'locale-probe');
+      const probe = await screen.findByTestId('locale');
+      expect(probe).toHaveTextContent('en');
+
+      view.rerender(chat('fr'));
+      await waitFor(() => expect(loadFrench).toHaveBeenCalled());
+      expect(probe).toHaveTextContent('en');
+
+      // Only the load finishing may change the view: the store records the
+      // loaded locale and nothing else is sent.
+      const dispatch = jest.spyOn(storeOf(instance), 'dispatch');
+      await act(async () => {
+        localeGate.doResolve(frLocaleData);
+        await localeGate;
+      });
+
+      await waitFor(() => expect(probe).toHaveTextContent('fr'));
+      expect(dispatch.mock.calls).toEqual([
+        [actions.setAppStateValue('loadedLocale', 'fr')],
+      ]);
+    } finally {
+      dayjs.locale('en');
+    }
   });
 });
 

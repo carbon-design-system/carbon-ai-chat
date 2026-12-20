@@ -10,15 +10,15 @@
 import React from 'react';
 import { fireEvent, render, waitFor } from '@testing-library/react';
 import { ButtonItemPostBackComponent } from '../../../src/chat/components/responseTypes/button/ButtonItemPostBackComponent';
-import { ServiceManagerContext } from '../../../src/chat/contexts/ServiceManagerContext';
-import { StoreProvider } from '../../../src/chat/providers/StoreProvider';
-import { MessageCoordinator } from '../../../src/chat/services/messaging/MessageCoordinator';
-import { makeConfigStore } from '../../test_helpers';
+import { MessageCoordinator } from '../../../src/sdk/services/messaging/MessageCoordinator';
+import { makeConfigStore, TestChatContext } from '../../test_helpers';
 import {
   ButtonItemType,
+  type MessageRequest,
   MessageResponseTypes,
   SelectionDisplay,
 } from '../../../src/types/messaging/Messages';
+import { withMessagingView } from '../../services/helpers/viewBindings';
 
 type ButtonHost = HTMLElement & { updateComplete: Promise<unknown> };
 
@@ -39,18 +39,21 @@ function renderPostBack(overrides: Record<string, unknown> = {}) {
   const dispatch = jest.fn();
   const sendWithCatch = jest.fn();
   const requestFocus = jest.fn();
+  // useSelector reads the real store; dispatches go to the mock.
   const serviceManager = {
-    store: { dispatch },
+    store: { ...configStore, dispatch },
     actions: { sendWithCatch },
   } as any;
-  serviceManager.messageCoordinator = new MessageCoordinator(serviceManager, {
-    hasCustomPromptLine: () => false,
-    announceSending: () => undefined,
-    requestComposerFocus: () => undefined,
-    closeHomeScreenIfOpen: () => undefined,
-    closeResponsePanelIfOpen: () => undefined,
-    closeHomeScreen: () => undefined,
-  });
+  serviceManager.messageCoordinator = new MessageCoordinator(
+    withMessagingView(serviceManager, {
+      hasCustomPromptLine: () => false,
+      announceSending: () => undefined,
+      requestComposerFocus: () => undefined,
+      closeHomeScreenIfOpen: () => undefined,
+      closeResponsePanelIfOpen: () => undefined,
+      closeHomeScreen: () => undefined,
+    })
+  );
   const localMessageItem = {
     item: {
       response_type: MessageResponseTypes.BUTTON,
@@ -62,22 +65,24 @@ function renderPostBack(overrides: Record<string, unknown> = {}) {
     fullMessageID: 'response-id',
     ui_state: { id: 'local-id' },
   } as any;
+  // The item's view flags, which the message renderer passes in.
+  const flags: { optionSelected?: MessageRequest } = {};
 
   const renderComponent = () => (
-    <StoreProvider store={configStore}>
-      <ServiceManagerContext.Provider value={serviceManager}>
-        <ButtonItemPostBackComponent
-          localMessageItem={localMessageItem}
-          isMessageForInput={true}
-          requestFocus={requestFocus}
-        />
-      </ServiceManagerContext.Provider>
-    </StoreProvider>
+    <TestChatContext serviceManager={serviceManager}>
+      <ButtonItemPostBackComponent
+        localMessageItem={localMessageItem}
+        isMessageForInput={true}
+        requestFocus={requestFocus}
+        optionSelected={flags.optionSelected}
+      />
+    </TestChatContext>
   );
   const view = render(renderComponent());
   return {
     ...view,
     dispatch,
+    flags,
     localMessageItem,
     renderComponent,
     requestFocus,
@@ -89,14 +94,15 @@ describe('post-back selected state', () => {
   it.each([undefined, 'standard-button'])(
     'exposes pressed state for %s buttons and disables the selected control',
     async (is) => {
-      const { container, localMessageItem, renderComponent, rerender } =
-        renderPostBack({ is });
+      const { container, flags, renderComponent, rerender } = renderPostBack({
+        is,
+      });
       let { host, button } = await getFocusableButton(container, is);
       expect(host).toHaveAttribute('aria-pressed', 'false');
       expect(button).toHaveAttribute('aria-pressed', 'false');
       expect(button).not.toBeDisabled();
 
-      localMessageItem.ui_state.optionSelected = {
+      flags.optionSelected = {
         input: { text: 'sent text' },
         history: { label: 'Visible label' },
       };
@@ -113,8 +119,9 @@ describe('post-back selected state', () => {
   it.each([undefined, 'standard-button'])(
     'reports a failed pressed-state update for %s buttons',
     async (is) => {
-      const { container, localMessageItem, renderComponent, rerender } =
-        renderPostBack({ is });
+      const { container, flags, renderComponent, rerender } = renderPostBack({
+        is,
+      });
       const { host } = await getFocusableButton(container, is);
       const error = new Error('Button update failed');
       const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
@@ -124,7 +131,7 @@ describe('post-back selected state', () => {
       });
 
       try {
-        localMessageItem.ui_state.optionSelected = {
+        flags.optionSelected = {
           input: { text: 'sent text' },
           history: { label: 'Visible label' },
         };
@@ -148,15 +155,13 @@ describe('post-back selected state', () => {
   it('keeps disabled and selected states separate', async () => {
     const { container, localMessageItem, rerender } = renderPostBack();
     rerender(
-      <StoreProvider store={makeConfigStore({})}>
-        <ServiceManagerContext.Provider value={{} as any}>
-          <ButtonItemPostBackComponent
-            localMessageItem={localMessageItem}
-            isMessageForInput={false}
-            requestFocus={jest.fn()}
-          />
-        </ServiceManagerContext.Provider>
-      </StoreProvider>
+      <TestChatContext store={makeConfigStore({})}>
+        <ButtonItemPostBackComponent
+          localMessageItem={localMessageItem}
+          isMessageForInput={false}
+          requestFocus={jest.fn()}
+        />
+      </TestChatContext>
     );
 
     const { host, button } = await getFocusableButton(container);

@@ -21,11 +21,12 @@
 import { waitFor } from '@testing-library/react';
 
 import { makeConfigStore, applyConfigChange } from '../../test_helpers';
-import { refreshLocalizationOnChange } from '../../../src/chat/store/subscriptions';
-import actions from '../../../src/chat/store/actions';
-import { buildLanguagePack } from '../../../src/chat/store/doCreateStore';
-import { ServiceManager } from '../../../src/chat/services/ServiceManager';
+import { refreshLocalizationOnChange } from '../../../src/sdk/store/subscriptions';
+import actions from '../../../src/sdk/store/actions';
+import { buildLanguagePack } from '../../../src/sdk/store/doCreateStore';
+import { ServiceManager } from '../../../src/sdk/services/ServiceManager';
 import { PublicConfig } from '../../../src/types/config/PublicConfig';
+import { viewActions } from '../../../src/chat/state';
 
 const BASE_CONFIG: PublicConfig = { locale: 'en' };
 
@@ -53,7 +54,9 @@ describe('refreshLocalizationOnChange', () => {
     const serviceManager = { store } as unknown as ServiceManager;
     store.subscribe(refreshLocalizationOnChange(serviceManager));
 
-    store.dispatch(actions.changeState({ showNonHeaderBackgroundCover: true }));
+    store.dispatch(
+      viewActions.setViewValue('showNonHeaderBackgroundCover', true)
+    );
 
     expect(serviceManager.intl).toBeUndefined();
   });

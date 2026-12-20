@@ -7,16 +7,18 @@
  *  @license
  */
 
-import createHumanAgentService from '../../../src/chat/services/haa/HumanAgentServiceImpl';
-import { ServiceManager } from '../../../src/chat/services/ServiceManager';
-import { humanAgentReducers } from '../../../src/chat/store/humanAgentReducers';
+import createHumanAgentService from '../../../src/sdk/services/haa/HumanAgentServiceImpl';
+import { ServiceManager } from '../../../src/sdk/services/ServiceManager';
+import { humanAgentReducers } from '../../../src/sdk/store/humanAgentReducers';
 import {
   ScreenShareState,
   ServiceDeskCallback,
   ServiceDeskFactoryParameters,
 } from '../../../src/types/config/ServiceDeskConfig';
 import { HumanAgentMessageType } from '../../../src/types/messaging/Messages';
-import { AppState } from '../../../src/types/state/AppState';
+import { ConversationState } from '../../../src/types/state/AppState';
+import type { MessagePresentationPort } from '../../../src/sdk/services/messaging/presentationPort';
+import { withMessagingView } from '../helpers/viewBindings';
 
 async function createFixture(isConnected = true) {
   let callback: ServiceDeskCallback<unknown>;
@@ -38,15 +40,19 @@ async function createFixture(isConnected = true) {
     },
     humanAgentState: { isScreenSharing: false, showScreenShareRequest: false },
     persistedToBrowserStorage: { humanAgentState: { isConnected } },
-  } as unknown as AppState;
-  const manager = {
-    store: {
-      getState: () => state,
-      dispatch: jest.fn((action) => {
-        state = humanAgentReducers[action.type](state, action);
-      }),
-    },
-  } as unknown as ServiceManager;
+  } as unknown as ConversationState;
+  // The consent modal belongs to a mounted chat, which always has a view.
+  const manager = withMessagingView(
+    {
+      store: {
+        getState: () => state,
+        dispatch: jest.fn((action) => {
+          state = humanAgentReducers[action.type](state, action);
+        }),
+      },
+    } as unknown as ServiceManager,
+    {} as MessagePresentationPort
+  );
   const service = createHumanAgentService(manager);
   const addMessage = jest
     .spyOn(

@@ -7,10 +7,10 @@
  *  @license
  */
 
-import { resolvablePromise } from '../../../src/chat/utils/resolvablePromise';
-import { UpsertWorkflow } from '../../../src/chat/services/messaging/UpsertWorkflow';
-import { MessageCoordinator } from '../../../src/chat/services/messaging/MessageCoordinator';
-import { ServiceManager } from '../../../src/chat/services/ServiceManager';
+import { resolvablePromise } from '../../../src/sdk/utils/resolvablePromise';
+import { UpsertWorkflow } from '../../../src/sdk/services/messaging/UpsertWorkflow';
+import { MessageCoordinator } from '../../../src/sdk/services/messaging/MessageCoordinator';
+import { ServiceManager } from '../../../src/sdk/services/ServiceManager';
 import { MessageState } from '../../../src/types/config/MessagingConfig';
 import { BusEventType } from '../../../src/types/events/eventBusTypes';
 import {
@@ -765,7 +765,11 @@ describe('UpsertWorkflow', () => {
         if (action.type === 'UPSERT_MESSAGE' && action.message?.id) {
           state.allMessagesByID[action.message.id] = action.message;
           state.allMessageItemsByID = {
-            local1: { ui_state: { id: 'local1' }, fullMessageID: 'm1' },
+            local1: {
+              ui_state: { id: 'local1' },
+              fullMessageID: 'm1',
+              item: action.message.output.generic[0],
+            },
           };
         }
       });

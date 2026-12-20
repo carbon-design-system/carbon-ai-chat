@@ -13,7 +13,7 @@ import { useSelector } from '../../../hooks/useSelector';
 
 import { useShouldSanitizeHTML } from '../../../hooks/useShouldSanitizeHTML';
 import { AppState } from '../../../../types/state/AppState';
-import { shallowEqual } from '../../../store/appStore';
+import { shallowEqual } from '../../../../sdk/store/appStore';
 
 export function useMarkdownSettings(overrideSanitize?: boolean) {
   let doSanitize = useShouldSanitizeHTML();
@@ -44,7 +44,9 @@ export function useMarkdownSettings(overrideSanitize?: boolean) {
   );
   // Host markdown config, read from its own store slice (set in ChatAppEntry)
   // rather than a global context provider.
-  const markdownConfig = useSelector((state: AppState) => state.markdownConfig);
+  const markdownConfig = useSelector(
+    (state: AppState) => state.view.markdownConfig
+  );
 
   const getPaginationSupplementalText = useMemo(
     () =>
