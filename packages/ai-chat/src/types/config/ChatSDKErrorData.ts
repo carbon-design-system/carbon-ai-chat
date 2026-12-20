@@ -14,9 +14,6 @@ import type { ErrorType } from './ErrorConfig';
  * {@link ChatConfig.onError} receives it. {@link ChatUIErrorData} extends it with the prebuilt
  * chat's catastrophic-error flag.
  *
- * A `createChatSDK` function that starts a conversation with no interface arrives with the
- * `@carbon/ai-chat/sdk` entry point in a 2.x minor release.
- *
  * @category Config
  * @category SDK
  */

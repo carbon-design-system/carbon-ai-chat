@@ -99,9 +99,6 @@ export interface ChatConfig<I extends ChatInstance = ChatInstance> {
  * The configuration of a conversation with no interface: {@link ChatConfig} plus the settings only
  * that conversation reads.
  *
- * A `createChatSDK` function that starts a conversation with no interface arrives with the
- * `@carbon/ai-chat/sdk` entry point in a 2.x minor release.
- *
  * @typeParam I The instance every callback receives.
  * @category SDK
  * @experimental

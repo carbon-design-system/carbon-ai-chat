@@ -57,6 +57,9 @@ class ChatEventBus {
    */
   private handlersByType: Map<string, EventBusHandler[]> = new Map();
 
+  /** Handlers the chat registered for itself through {@link onInternal}. */
+  private internalHandlers: WeakSet<EventBusHandler> = new WeakSet();
+
   /**
    * The function given to {@link once} for each wrapper it registers, so {@link off} can find the wrapper from that
    * function.
@@ -234,6 +237,15 @@ class ChatEventBus {
     return Boolean(this.handlersByType.get(type)?.length);
   }
 
+  /** Like {@link hasListeners}, but leaves out the chat's own handlers from {@link onInternal}. */
+  hasHostListeners(type: BusEventType) {
+    return Boolean(
+      this.handlersByType
+        .get(type)
+        ?.some((handler) => !this.internalHandlers.has(handler))
+    );
+  }
+
   /**
    * This function will wait for all executing async events to finish. If any new events are fired while this
    * function is waiting, it will wait for those as well.
@@ -278,6 +290,19 @@ class ChatEventBus {
       }
     });
     return this;
+  }
+
+  /**
+   * {@link on} for a handler the chat registers for itself, which {@link hasHostListeners} doesn't
+   * count. Such a handler must not edit the event's payload.
+   */
+  onInternal(handlers: EventBusSubscription | EventBusSubscription[]) {
+    asArray(handlers).forEach(({ handler }) => {
+      if (typeof handler === 'function') {
+        this.internalHandlers.add(handler);
+      }
+    });
+    return this.on(handlers);
   }
 
   /**
