@@ -279,13 +279,13 @@ describe('planted imports', () => {
       "import type { LitElement } from '@lit/reactive-element';",
       '@lit/reactive-element',
     ],
-  ])('fails sdk code that imports a framework: %s', (line, target) => {
+  ])('fails SDK code that imports a framework: %s', (line, target) => {
     expect(plant(sdkFile, line).frameworks).toContain(
       `src/sdk/: ${sdkFile} -> ${target}`
     );
   });
 
-  it('fails sdk code that loads an element-registering module, even as a type', () => {
+  it('fails SDK code that loads an element-registering module, even as a type', () => {
     const result = plant(
       sdkFile,
       "import type { CDSAIChatMarkdown } from '@carbon/ai-chat-components/es/components/aichat-markdown/index.js';"
@@ -295,7 +295,7 @@ describe('planted imports', () => {
     );
   });
 
-  // These types once leaked view code into sdk code (#1831, D5).
+  // These types once leaked view code into SDK code.
   it.each([
     [
       "import type { PublicConfig } from '../../types/config/PublicConfig';",
@@ -323,7 +323,7 @@ describe('planted imports', () => {
       'react',
     ],
   ])(
-    'fails sdk code that reaches view code through a config type: %s',
+    'fails SDK code that reaches view code through a config type: %s',
     (line, from, to) => {
       expect(plant(sdkFile, line).frameworks).toContain(
         `src/sdk/: ${from} -> ${to}`
@@ -331,7 +331,7 @@ describe('planted imports', () => {
     }
   );
 
-  it('fails sdk code that imports view state, even as a type', () => {
+  it('fails SDK code that imports view state, even as a type', () => {
     const result = plant(
       sdkFile,
       "import type { viewActions } from '../../chat/state';"
@@ -339,7 +339,7 @@ describe('planted imports', () => {
     expect(result.folders).toContain(`${sdkFile} -> src/chat/state/index.ts`);
   });
 
-  it('fails sdk code that imports chat/, even as a type', () => {
+  it('fails SDK code that imports chat/, even as a type', () => {
     const result = plant(
       sdkFile,
       "import type { ChatShell } from '../../chat/components/shell/ChatShell';"
@@ -360,7 +360,7 @@ describe('planted imports', () => {
     );
   });
 
-  it('fails a public type that loads sdk code at runtime', () => {
+  it('fails a public type that loads SDK code at runtime', () => {
     const types = 'src/types/config/CornersType.ts';
     const result = plant(types, "import '../../sdk/utils/constants';");
     expect(result.folders).toContain(`${types} -> src/sdk/utils/constants.ts`);
@@ -397,7 +397,7 @@ describe('planted imports', () => {
     ["const react = require('react');", 'react'],
     ['/// <reference types="react" />', 'react'],
   ])(
-    'fails sdk code that reaches a framework another way: %s',
+    'fails SDK code that reaches a framework another way: %s',
     (line, target) => {
       expect(plant(sdkFile, line).frameworks).toContain(
         `src/sdk/: ${sdkFile} -> ${target}`
@@ -407,7 +407,7 @@ describe('planted imports', () => {
 
   // A components module can reach React without registering an element. This
   // helper imports React directly, and view code already uses it.
-  it('fails sdk code that imports a components module that reaches React', () => {
+  it('fails SDK code that imports a components module that reaches React', () => {
     const result = plant(
       sdkFile,
       "import { transformReactIconToCarbonIcon } from '@carbon/ai-chat-components/es/react/utils/iconTransform.js';"
@@ -417,7 +417,7 @@ describe('planted imports', () => {
     );
   });
 
-  it('allows sdk code to import the file upload types module', () => {
+  it('allows SDK code to import the file upload types module', () => {
     const result = plant(
       sdkFile,
       "import type { FileUpload } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/file-upload-types.js';"
@@ -429,10 +429,10 @@ describe('planted imports', () => {
   it('fails the custom-prefix build of an element-registering module', () => {
     const result = plant(
       sdkFile,
-      "import '@carbon/ai-chat-components/es-custom/components/markdown/index.js';"
+      "import '@carbon/ai-chat-components/es-custom/components/aichat-markdown/index.js';"
     );
     expect(result.frameworks).toContain(
-      `src/sdk/: ${sdkFile} -> ../ai-chat-components/src/components/markdown/index.ts`
+      `src/sdk/: ${sdkFile} -> ../ai-chat-components/src/components/aichat-markdown/index.ts`
     );
   });
 
@@ -547,7 +547,7 @@ describe('planted imports', () => {
     );
   });
 
-  it('fails a framework that sdk code reaches through a type', () => {
+  it('fails a framework that SDK code reaches through a type', () => {
     const types = 'src/types/config/CornersType.ts';
     expect(
       plant(types, "import type { TemplateResult } from 'lit';").frameworks
