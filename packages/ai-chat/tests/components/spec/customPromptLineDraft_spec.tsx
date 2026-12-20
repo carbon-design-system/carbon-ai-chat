@@ -17,6 +17,7 @@ import {
 import PromptLine from '@carbon/ai-chat-components/es/components/prompt-line/src/prompt-line.js';
 import '../../../src/chat/components/input/ChatInput';
 import type ChatInput from '../../../src/chat/components/input/ChatInput';
+import type { AppConfig } from '../../../src/types/state/AppConfig';
 import * as miscUtils from '../../../src/shared/utils/miscUtils';
 import actions from '../../../src/shared/store/actions';
 import { selectInputState } from '../../../src/shared/store/selectors';
@@ -206,23 +207,20 @@ describe('custom prompt line draft restoration', () => {
           const config = store.getState().config;
           const extensions = config.public.input?.tiptap?.extensions ?? [];
           if (!extensions.includes(bold)) {
-            store.dispatch(
-              actions.changeState({
-                config: {
-                  ...config,
-                  public: {
-                    ...config.public,
-                    input: {
-                      ...config.public.input,
-                      tiptap: {
-                        ...config.public.input?.tiptap,
-                        extensions: [...extensions, bold],
-                      },
-                    },
+            const next: AppConfig = {
+              ...config,
+              public: {
+                ...config.public,
+                input: {
+                  ...config.public.input,
+                  tiptap: {
+                    ...config.public.input?.tiptap,
+                    extensions: [...extensions, bold],
                   },
                 },
-              })
-            );
+              },
+            };
+            store.dispatch(actions.changeState({ config: next }));
           }
           await flush(view);
           await this.updateComplete;

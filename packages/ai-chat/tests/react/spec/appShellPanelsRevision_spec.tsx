@@ -10,7 +10,7 @@
 import { act, waitFor } from '@testing-library/react';
 import { ExtensionHosts } from '../../../src/chat/services/extensionHosts';
 import type { PanelName } from '../../../src/chat/utils/panelComposition';
-import actions from '../../../src/shared/store/actions';
+import { viewActions } from '../../../src/view/state';
 import {
   createBaseConfig,
   renderChatAndGetInstanceWithStore,
@@ -43,10 +43,10 @@ describe('AppShellPanels content revision', () => {
     // Open the citation panel with the citation it already holds, so the only
     // new input to the shell is the requestFocus that follows the open.
     const { citationItem, relatedSearchResult } =
-      store.getState().viewSourcePanelState;
+      store.getState().view.viewSourcePanelState;
     act(() => {
       store.dispatch(
-        actions.setViewSourcePanelIsOpen(
+        viewActions.setViewSourcePanelIsOpen(
           true,
           citationItem,
           relatedSearchResult

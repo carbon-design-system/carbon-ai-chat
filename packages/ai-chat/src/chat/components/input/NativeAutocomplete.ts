@@ -125,13 +125,13 @@ class NativeAutocomplete extends NativeChatView {
       this.lifetime.report = this.captureErrorReporter();
     }
     this.selectStore(
-      (state) => state.chatWidthBreakpoint,
+      (state) => state.view.chatWidthBreakpoint,
       (breakpoint) => {
         this.attached = isAutocompleteAttached(breakpoint);
       }
     );
     this.selectStore(
-      (state) => state.chatHeight,
+      (state) => state.view.chatHeight,
       (height) => {
         this.maxHeight = getAutocompleteMaxHeight(height);
       }

@@ -149,7 +149,7 @@ for (const { framework, layout, direction } of HOSTS) {
       }
       await page.waitForFunction(
         () =>
-          window.chatInstance?.serviceManager?.store.getState()
+          window.chatInstance?.serviceManager?.store.getState().view
             .initialViewChangeComplete
       );
       await page.evaluate(async () => {
