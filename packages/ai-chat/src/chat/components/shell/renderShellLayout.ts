@@ -14,14 +14,9 @@ import { repeat } from 'lit/directives/repeat.js';
 import type CDSAIChatShell from '@carbon/ai-chat-components/es/components/aichat-shell/aichat-shell.js';
 import '@carbon/ai-chat-components/es/components/aichat-shell/index.js';
 import type NativePanels from '../panels/NativePanels';
-import '../panels/NativePanels';
 import type ChatInput from '../input/ChatInput';
-import '../input/ChatInput';
 import type HeaderView from '../header/chat-header';
-import '../header/chat-header';
 import type { HomeScreenProps } from '../homeScreen/home-screen';
-import '../homeScreen/home-screen';
-import '../launcher/launcher';
 import { PageObjectId } from '../../../testing/PageObjectId';
 import { WriteableElementName } from '../../../types/instance/WriteableElements';
 import {

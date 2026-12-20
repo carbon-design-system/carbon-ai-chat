@@ -23,6 +23,7 @@ import {
   setupBeforeEach,
 } from '../../chat/__tests__/helpers/chat';
 import { viewActions } from '../../chat/state';
+import '../../chat/components/register';
 
 class DisclaimerProvider extends LitElement {
   readonly provider = new ContextProvider(this, {
