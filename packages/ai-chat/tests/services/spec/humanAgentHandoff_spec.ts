@@ -8,18 +8,20 @@
  */
 
 import { makeConfigStore } from '../../test_helpers';
-import { outputItemToLocalItem } from '../../../src/chat/schema/outputItemToLocalItem';
-import { ChatInstanceService } from '../../../src/chat/services/ChatInstanceService';
-import { ServiceManager } from '../../../src/chat/services/ServiceManager';
-import { HumanAgentsOnlineStatus } from '../../../src/chat/services/haa/HumanAgentService';
-import createHumanAgentService from '../../../src/chat/services/haa/HumanAgentServiceImpl';
-import actions from '../../../src/chat/store/actions';
-import { resolvablePromise } from '../../../src/chat/utils/resolvablePromise';
+import { outputItemToLocalItem } from '../../../src/sdk/schema/outputItemToLocalItem';
+import { ChatInstanceService } from '../../../src/sdk/services/ChatInstanceService';
+import { ServiceManager } from '../../../src/sdk/services/ServiceManager';
+import { HumanAgentsOnlineStatus } from '../../../src/sdk/services/haa/HumanAgentService';
+import createHumanAgentService from '../../../src/sdk/services/haa/HumanAgentServiceImpl';
+import actions from '../../../src/sdk/store/actions';
+import { resolvablePromise } from '../../../src/sdk/utils/resolvablePromise';
 import { OnErrorType } from '../../../src/types/config/ErrorConfig';
 import {
   MessageResponse,
   MessageResponseTypes,
 } from '../../../src/types/messaging/Messages';
+import { withViewCounters } from '../helpers/viewBindings';
+import { viewActions } from '../../../src/chat/state';
 
 function createFixture(
   skipConnectHumanAgentCard = true,
@@ -29,7 +31,10 @@ function createFixture(
     serviceDeskFactory: serviceDeskConfigured ? jest.fn() : undefined,
     serviceDesk: { skipConnectHumanAgentCard },
   });
-  const manager = { store, restartCount: 0 } as unknown as ServiceManager;
+  const manager = withViewCounters({
+    store,
+    restartCount: 0,
+  } as unknown as ServiceManager);
   const service = createHumanAgentService(manager);
   manager.humanAgentService = service;
   const checkAvailability = jest
@@ -92,9 +97,7 @@ describe('human agent handoff', () => {
     const pending = handleConnect();
 
     expect(checkAvailability).toHaveBeenCalledWith(message);
-    expect(store.getState().assistantMessageState.isMessageLoadingCounter).toBe(
-      1
-    );
+    expect(store.getState().view.isMessageLoadingCounter).toBe(1);
 
     const replacement = createHumanAgentService(manager);
     const startReplacementChat = jest
@@ -111,9 +114,7 @@ describe('human agent handoff', () => {
       store.getState().allMessagesByID[message.id].ui_state_internal
         .agent_availability
     ).toBe(HumanAgentsOnlineStatus.ONLINE);
-    expect(store.getState().assistantMessageState.isMessageLoadingCounter).toBe(
-      0
-    );
+    expect(store.getState().view.isMessageLoadingCounter).toBe(0);
   });
 
   it('records offline availability without starting a chat', async () => {
@@ -128,9 +129,7 @@ describe('human agent handoff', () => {
       store.getState().allMessagesByID[message.id].ui_state_internal
         .agent_availability
     ).toBe(HumanAgentsOnlineStatus.OFFLINE);
-    expect(store.getState().assistantMessageState.isMessageLoadingCounter).toBe(
-      0
-    );
+    expect(store.getState().view.isMessageLoadingCounter).toBe(0);
   });
 
   it('reports a missing service desk and releases the loading indicator', async () => {
@@ -163,9 +162,7 @@ describe('human agent handoff', () => {
         agent_availability: HumanAgentsOnlineStatus.UNKNOWN,
       })
     );
-    expect(store.getState().assistantMessageState.isMessageLoadingCounter).toBe(
-      0
-    );
+    expect(store.getState().view.isMessageLoadingCounter).toBe(0);
     expect(startChat).not.toHaveBeenCalled();
   });
 
@@ -186,9 +183,7 @@ describe('human agent handoff', () => {
     checkAvailability.mockReturnValueOnce(availability);
     let current = true;
     const pending = handleConnect(() => current);
-    expect(store.getState().assistantMessageState.isMessageLoadingCounter).toBe(
-      1
-    );
+    expect(store.getState().view.isMessageLoadingCounter).toBe(1);
 
     current = false;
     store.dispatch(actions.removeMessages([message.id]));
@@ -207,9 +202,7 @@ describe('human agent handoff', () => {
       HumanAgentsOnlineStatus.OFFLINE
     );
     expect(startChat).not.toHaveBeenCalled();
-    expect(store.getState().assistantMessageState.isMessageLoadingCounter).toBe(
-      0
-    );
+    expect(store.getState().view.isMessageLoadingCounter).toBe(0);
   });
 
   it('drops an availability result when the conversation restarts', async () => {
@@ -220,15 +213,13 @@ describe('human agent handoff', () => {
     const pending = handleConnect();
 
     manager.restartCount++;
-    store.dispatch(actions.resetIsLoadingCounter());
+    store.dispatch(viewActions.resetIsLoadingCounter());
     store.dispatch(actions.restartConversation());
     availability.doResolve(HumanAgentsOnlineStatus.ONLINE);
     await pending;
 
     expect(startChat).not.toHaveBeenCalled();
     expect(store.getState().allMessagesByID).toEqual({});
-    expect(store.getState().assistantMessageState.isMessageLoadingCounter).toBe(
-      0
-    );
+    expect(store.getState().view.isMessageLoadingCounter).toBe(0);
   });
 });

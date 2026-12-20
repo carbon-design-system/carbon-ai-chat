@@ -8,7 +8,8 @@
  */
 
 import { act, waitFor } from '@testing-library/react';
-import { resolvablePromise } from '../../../../src/chat/utils/resolvablePromise';
+
+import { resolvablePromise } from '../../../../src/sdk/utils/resolvablePromise';
 
 import {
   createBaseConfig,
@@ -16,29 +17,37 @@ import {
   renderChatAndGetInstanceWithStore,
   setupBeforeEach,
   setupAfterEach,
+  needsAnnouncementOf,
 } from '../../../test_helpers';
+
 import {
   MessageResponse,
   MessageResponseTypes,
   TextItem,
 } from '../../../../src/types/messaging/Messages';
+
 import {
   CancellationReason,
   MessageState,
 } from '../../../../src/types/config/MessagingConfig';
+
 import {
   BusEventType,
   BusEventReceive,
   BusEventUserDefinedResponse,
   BusEventCustomFooterSlot,
 } from '../../../../src/types/events/eventBusTypes';
-import actions from '../../../../src/chat/store/actions';
+
 import { OnErrorType } from '../../../../src/types/config/ErrorConfig';
+
 import {
   HumanAgentsOnlineStatus,
   ServiceDesk,
 } from '../../../../src/types/config/ServiceDeskConfig';
+
 import { ViewType } from '../../../../src/types/instance/apiTypes';
+
+import { viewActions } from '../../../../src/chat/state';
 
 function textResponse(id: string, text: string): MessageResponse {
   return {
@@ -2121,11 +2130,11 @@ describe('ChatInstance.messaging.upsertMessage', () => {
         const config = { ...createBaseConfig(), homescreen: { isOn: true } };
         const rendered = await renderChatAndGetInstanceWithStore(config as any);
         act(() => {
-          rendered.store.dispatch(actions.setHomeScreenIsOpen(true));
+          rendered.store.dispatch(viewActions.setHomeScreenIsOpen(true));
         });
         const isHomeScreenOpen = () =>
-          rendered.store.getState().persistedToBrowserStorage.homeScreenState
-            .isHomeScreenOpen;
+          rendered.store.getState().view.persistedToBrowserStorage
+            .homeScreenState.isHomeScreenOpen;
         expect(isHomeScreenOpen()).toBe(true);
         return { ...rendered, isHomeScreenOpen };
       };
@@ -2682,9 +2691,9 @@ describe('ChatInstance.messaging.upsertMessage', () => {
       /** Records the language key of every announcement the chat makes. */
       const recordAnnouncements = (store: any) => {
         const keys: string[] = [];
-        let last = store.getState().announceMessage;
+        let last = store.getState().view.announceMessage;
         store.subscribe(() => {
-          const current = store.getState().announceMessage;
+          const current = store.getState().view.announceMessage;
           if (current && current !== last) {
             keys.push(current.messageID);
           }
@@ -2853,7 +2862,7 @@ describe('ChatInstance.messaging.upsertMessage', () => {
             .filter((item: any) => item?.fullMessageID === messageID)
             .forEach((item: any) => {
               const seen = (history[item.ui_state.id] ??= []);
-              const value = item.ui_state.needsAnnouncement;
+              const value = needsAnnouncementOf(state, item.ui_state.id);
               if (value !== undefined && seen[seen.length - 1] !== value) {
                 seen.push(value);
               }
@@ -3028,7 +3037,7 @@ describe('ChatInstance.messaging.upsertMessage', () => {
         await instance.changeView(ViewType.MAIN_WINDOW);
         await waitFor(() => expect(store.getState().isHydrated).toBe(true));
         const loadingCounter = () =>
-          store.getState().assistantMessageState.isMessageLoadingCounter;
+          store.getState().view.isMessageLoadingCounter;
         const baseline = loadingCounter();
         const id = 'upsert-connect';
 
@@ -3386,7 +3395,7 @@ describe('ChatInstance.messaging.upsertMessage', () => {
           onError,
         });
         const loadingCounter = () =>
-          store.getState().assistantMessageState.isMessageLoadingCounter;
+          store.getState().view.isMessageLoadingCounter;
         const baseline = loadingCounter();
         const id = 'upsert-connect-no-desk';
 
@@ -3431,7 +3440,7 @@ describe('ChatInstance.messaging.upsertMessage', () => {
         const { instance, store } =
           await renderChatAndGetInstanceWithStore(createBaseConfig());
         const loadingCounter = () =>
-          store.getState().assistantMessageState.isMessageLoadingCounter;
+          store.getState().view.isMessageLoadingCounter;
         const baseline = loadingCounter();
         const userDefined = jest.fn();
         const receive = jest.fn();
@@ -3491,7 +3500,7 @@ describe('ChatInstance.messaging.upsertMessage', () => {
         const { instance, store } =
           await renderChatAndGetInstanceWithStore(createBaseConfig());
         const loadingCounter = () =>
-          store.getState().assistantMessageState.isMessageLoadingCounter;
+          store.getState().view.isMessageLoadingCounter;
         const baseline = loadingCounter();
         const id = 'upsert-pause-quiet';
 
@@ -3553,7 +3562,7 @@ describe('ChatInstance.messaging.upsertMessage', () => {
         const { instance, store } =
           await renderChatAndGetInstanceWithStore(createBaseConfig());
         const loadingCounter = () =>
-          store.getState().assistantMessageState.isMessageLoadingCounter;
+          store.getState().view.isMessageLoadingCounter;
         const baseline = loadingCounter();
         const receive = jest.fn();
         instance.on({ type: BusEventType.RECEIVE, handler: receive });
@@ -3586,7 +3595,7 @@ describe('ChatInstance.messaging.upsertMessage', () => {
         const { instance, store } =
           await renderChatAndGetInstanceWithStore(createBaseConfig());
         const loadingCounter = () =>
-          store.getState().assistantMessageState.isMessageLoadingCounter;
+          store.getState().view.isMessageLoadingCounter;
         const baseline = loadingCounter();
         instance.on({
           type: BusEventType.USER_DEFINED_RESPONSE,
@@ -3657,7 +3666,7 @@ describe('ChatInstance.messaging.upsertMessage', () => {
         const { instance, store } =
           await renderChatAndGetInstanceWithStore(createBaseConfig());
         const loadingCounter = () =>
-          store.getState().assistantMessageState.isMessageLoadingCounter;
+          store.getState().view.isMessageLoadingCounter;
         const baseline = loadingCounter();
         const id = 'add-then-upsert-pause';
         const message = (second: string) =>
