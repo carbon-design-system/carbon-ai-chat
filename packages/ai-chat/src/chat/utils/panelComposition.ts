@@ -410,8 +410,6 @@ export type {
   PanelCompositionCallbacks,
   PanelOpenAnimation,
   PanelCloseAnimation,
-  CustomPanelComposition,
-  ResponsePanelComposition,
   ConfirmationPrompt,
 };
 export {
