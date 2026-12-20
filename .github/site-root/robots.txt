@@ -1,5 +1,5 @@
 User-Agent: *
-Content-Signal: ai-train=yes, search=yes, ai-input=yes
+Content-Signal: ai-train=no, search=yes, ai-input=yes
 Allow: /
 
 User-Agent: GPTBot
@@ -14,5 +14,5 @@ User-Agent: PerplexityBot
 User-Agent: Perplexity-User
 User-Agent: CCBot
 User-Agent: meta-externalagent
-Content-Signal: ai-train=yes, search=yes, ai-input=yes
+Content-Signal: ai-train=no, search=yes, ai-input=yes
 Allow: /
