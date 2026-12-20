@@ -27,13 +27,13 @@ import { AppState } from '../src/types/state/AppState';
 import { MessageResponseTypes } from '../src/types/messaging/Messages';
 import { ServiceManager } from '../src/sdk/services/ServiceManager';
 import { slotSource, type SlotSource } from '../src/sdk/services/slotTracking';
-import { ChatViewState } from '../src/chat/services/chatViewState';
+import { ChatMountState } from '../src/chat/services/chatMountState';
 import type { AriaAnnouncerFunctionType } from '../src/chat/services/ariaAnnouncer';
 import { ChatContext } from '../src/chat/contexts/ChatContext';
 import { createIntl, type IntlShape } from '../src/sdk/utils/i18n';
 import { AutocompleteContent } from '../src/chat/services/autocompleteContent';
 import type ChatInput from '../src/chat/components/input/ChatInput';
-import { chatViewStateContext } from '../src/web-components/shared/chat-view-state-context';
+import { chatMountStateContext } from '../src/web-components/shared/chat-mount-state-context';
 import { getWindowSize } from '../src/chat/utils/windowSize';
 import { reduceWithMessageOwnership } from '../src/sdk/store/reducers';
 import actions from '../src/sdk/store/actions';
@@ -42,7 +42,8 @@ import {
   buildLanguagePack,
   createInitialState,
 } from '../src/sdk/store/doCreateStore';
-import { createAppConfig } from '../src/chat/utils/appConfig';
+import { createDerivedConfig } from '../src/chat/utils/appConfig';
+import { viewActions } from '../src/chat/state';
 import { reconcileAppConfigReferences } from '../src/sdk/utils/reconcileConfig';
 import { chatStore } from '../src/chat/services/attachChatView';
 import { attachStorePartition } from '../src/sdk/store/attachStorePartition';
@@ -231,7 +232,7 @@ export function createTestViewState({
   intl,
   serviceManager = {},
   announce,
-}: TestChatContextOptions = {}): ChatViewState {
+}: TestChatContextOptions = {}): ChatMountState {
   const manager = serviceManager as ServiceManager;
   if (
     (store && manager.store && manager.store !== store) ||
@@ -243,7 +244,7 @@ export function createTestViewState({
   }
   manager.store ??= store;
   manager.intl ??= intl;
-  const viewState = new ChatViewState(manager, getWindowSize());
+  const viewState = new ChatMountState(manager, getWindowSize());
   if (announce) {
     viewState.announcer.announce = announce;
   }
@@ -300,7 +301,7 @@ export function appRootReducer(
 export function makeConfigStore(config: PublicConfig): AppStore<AppState> {
   const store = createStoreFromReduction<ConversationState>(
     reduceWithMessageOwnership,
-    createInitialState(createAppConfig(config))
+    createInitialState({ public: config })
   );
   enableMessageOwnership(store);
   return withView(store, config);
@@ -352,17 +353,19 @@ export function withView(
 
 /**
  * Applies a runtime config change the way `applyConfigChangesDynamically` does:
- * rebuild the AppConfig, reconcile references against the stored config, then
- * dispatch the wholesale `changeState({ config })`. Reference reconciliation is
- * what lets narrowed selectors skip re-rendering on unrelated changes.
+ * reconcile references against the stored config, dispatch the wholesale
+ * `changeState({ config })`, then the view's derived values. Reference
+ * reconciliation is what lets narrowed selectors skip re-rendering on
+ * unrelated changes.
  */
 export function applyConfigChange(
   store: AppStore<ConversationState>,
   nextConfig: PublicConfig
 ): void {
   const prevConfig = chatStore({ store }).getState().config;
-  const next = createAppConfig(nextConfig);
-  const reconciled = reconcileAppConfigReferences(prevConfig, next);
+  const reconciled = reconcileAppConfigReferences(prevConfig, {
+    public: nextConfig,
+  });
   act(() => {
     store.dispatch(actions.changeState({ config: reconciled }));
     // Mirror applyConfigChangesDynamically: the language pack lives in its own
@@ -377,6 +380,9 @@ export function applyConfigChange(
         );
       }
     }
+    store.dispatch(
+      viewActions.setDerivedConfig(createDerivedConfig(nextConfig))
+    );
   });
 }
 
@@ -384,20 +390,20 @@ export function applyConfigChange(
 // Native input helpers
 // ============================================================================
 
-/** Provides a chat view state, through Lit context, to views in its shadow root. */
-export class TestViewStateProvider extends LitElement {
+/** Provides a chat mount state, through Lit context, to views in its shadow root. */
+export class TestMountStateProvider extends LitElement {
   readonly provider = new ContextProvider(this, {
-    context: chatViewStateContext,
+    context: chatMountStateContext,
   });
   render() {
     return nothing;
   }
 }
-if (!customElements.get('test-view-state-provider')) {
-  customElements.define('test-view-state-provider', TestViewStateProvider);
+if (!customElements.get('test-mount-state-provider')) {
+  customElements.define('test-mount-state-provider', TestMountStateProvider);
 }
 
-const nativeInputStates = new Set<ChatViewState>();
+const nativeInputStates = new Set<ChatMountState>();
 const nativeInputOwners = new Set<AutocompleteContent>();
 
 /**
@@ -419,7 +425,7 @@ export function createInputServiceManager(
 }
 
 /**
- * Builds what a native input mounts into: a connected view state over
+ * Builds what a native input mounts into: a connected mount state over
  * `manager`, a provider in the document, and an autocomplete content owner.
  * Pass `provideState: false` to set the provider's value later. Undo it with
  * {@link disconnectNativeInputHosts}.
@@ -428,12 +434,12 @@ export async function mountNativeInputHost(
   manager: ServiceManager,
   { provideState = true }: { provideState?: boolean } = {}
 ) {
-  const state = new ChatViewState(manager, { width: 800, height: 600 });
+  const state = new ChatMountState(manager, { width: 800, height: 600 });
   state.connect();
   nativeInputStates.add(state);
   const provider = document.createElement(
-    'test-view-state-provider'
-  ) as TestViewStateProvider;
+    'test-mount-state-provider'
+  ) as TestMountStateProvider;
   if (provideState) {
     provider.provider.setValue(state);
   }

@@ -17,6 +17,8 @@
  */
 
 import type { AppState } from '../../types/state/AppState';
+import type { ChatPrompt } from '../../types/state/ViewPartitionState';
+import type { PromptChoice } from '../state';
 import type { HeaderConfig } from '../../types/config/HeaderConfig';
 import type {
   CustomPanelConfigOptions,
@@ -56,16 +58,9 @@ type PanelCloseAnimation =
   | 'slide-out-to-start'
   | 'slide-out-to-end';
 
-interface EndChatConfirmation {
-  title?: string;
-  message?: string;
-  onConfirm: () => void;
-  onCancel: () => void;
-}
-
 interface PanelViewInputs {
-  endChatConfirmation: EndChatConfirmation | null;
-  showEndChatConfirmation: boolean;
+  /** The confirmation the end-chat panel shows, if any. */
+  prompt: ChatPrompt | null;
   showScreenShareRequest: boolean;
   isHydratingComplete: boolean;
   shouldShowHydrationPanel: boolean;
@@ -97,8 +92,7 @@ interface PanelCompositionCallbacks {
   onRestart(): void;
   onToggleHomeScreen(): void;
   onAcceptDisclaimer(): void;
-  confirmHumanAgentEndChat(): void;
-  hideConfirmEndChat(): void;
+  answerPrompt(id: string, choice: PromptChoice): void;
   fireCustomPanelEvent(type: CustomPanelEventType): void;
   resetCustomPanelOptions(): void;
   closeCustomPanel(): void;
@@ -236,7 +230,7 @@ interface ConfirmationPrompt {
 }
 
 function deriveEndChatPrompt(
-  confirmation: Pick<EndChatConfirmation, 'title' | 'message'> | null,
+  confirmation: Pick<ChatPrompt, 'title' | 'message'> | null,
   isConnected: boolean,
   isSuspended: boolean,
   labels: EndChatPromptLabels
@@ -347,13 +341,22 @@ function createCustomPanelActions(
   };
 }
 
+/** Answers the shown prompt; with none shown, the buttons do nothing. */
 function createEndChatActions(
-  confirmation: EndChatConfirmation | null,
+  prompt: ChatPrompt | null,
   callbacks: PanelCompositionCallbacks
 ) {
   return {
-    onConfirm: confirmation?.onConfirm ?? callbacks.confirmHumanAgentEndChat,
-    onCancel: confirmation?.onCancel ?? callbacks.hideConfirmEndChat,
+    onConfirm: () => {
+      if (prompt) {
+        callbacks.answerPrompt(prompt.id, 'confirm');
+      }
+    },
+    onCancel: () => {
+      if (prompt) {
+        callbacks.answerPrompt(prompt.id, 'cancel');
+      }
+    },
   };
 }
 
@@ -403,7 +406,6 @@ function handleConfirmationKey(
 
 export type {
   PanelName,
-  EndChatConfirmation,
   PanelViewInputs,
   PanelCompositionCallbacks,
   PanelOpenAnimation,

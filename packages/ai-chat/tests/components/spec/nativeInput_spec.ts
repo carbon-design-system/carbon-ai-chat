@@ -37,7 +37,7 @@ import {
   mountNativeInputHost,
   setupAfterEach,
   setupBeforeEach,
-  type TestViewStateProvider,
+  type TestMountStateProvider,
 } from '../../test_helpers';
 import { viewActions } from '../../../src/chat/state';
 
@@ -996,8 +996,8 @@ it('notifies handle creation when context first arrives after attachment', async
   view.remove();
   await Promise.resolve();
   const provider = document.createElement(
-    'test-view-state-provider'
-  ) as TestViewStateProvider;
+    'test-mount-state-provider'
+  ) as TestMountStateProvider;
   document.body.append(provider);
   await provider.updateComplete;
   const late = document.createElement('cds-aichat-chat-input');

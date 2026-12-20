@@ -176,6 +176,7 @@ export { LayoutConfig } from './types/config/LayoutConfig';
 export { OnErrorData, OnErrorType } from './types/config/ErrorConfig';
 export { PublicConfigMessaging } from './types/config/PublicConfigMessaging';
 export { UploadConfig } from './types/config/UploadConfig';
+export { LifecycleConfig } from './types/config/LifecycleConfig';
 
 export {
   ChatShortcutConfig,

@@ -27,7 +27,7 @@ import {
   type PanelBodyContentDetail,
   type PanelBodyContentReadyEvent,
 } from './native/panelBodyContent';
-import { useChatViewStateInstance } from '../../hooks/useChatViewState';
+import { useChatMountStateInstance } from '../../hooks/useChatMountState';
 import { consoleError } from '../../../sdk/utils/miscUtils';
 
 const nativeErrorBodyEvents = { onPanelContentReady: 'panel-content-ready' };
@@ -55,7 +55,7 @@ function CatastrophicErrorPanel({
   title,
   ...props
 }: CatastrophicErrorPanelProps) {
-  const viewState = useChatViewStateInstance();
+  const viewState = useChatMountStateInstance();
   const releaseInitialCommit = useRef<() => void>(undefined);
   // `undefined` until the native body first reports. `null` is a report of
   // no content. The startup hold below waits for any report, so check
