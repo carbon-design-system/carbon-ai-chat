@@ -718,7 +718,6 @@ class NativePanels extends NativeChatView {
   }
 }
 
-
 declare global {
   interface HTMLElementTagNameMap {
     'cds-aichat-native-panels': NativePanels;

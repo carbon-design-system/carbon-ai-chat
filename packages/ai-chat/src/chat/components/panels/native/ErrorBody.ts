@@ -171,7 +171,6 @@ class ErrorBody extends NativeChatView {
   }
 }
 
-
 declare global {
   interface HTMLElementTagNameMap {
     'cds-aichat-error-body': ErrorBody;

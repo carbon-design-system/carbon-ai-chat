@@ -209,7 +209,6 @@ class HomeScreenView extends NativeChatView implements HomeScreenProps {
   }
 }
 
-
 declare global {
   interface HTMLElementTagNameMap {
     'cds-aichat-home-screen': HomeScreenView;

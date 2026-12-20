@@ -98,7 +98,6 @@ class HydrationBody extends NativeChatView {
   }
 }
 
-
 declare global {
   interface HTMLElementTagNameMap {
     'cds-aichat-hydration-body': HydrationBody;

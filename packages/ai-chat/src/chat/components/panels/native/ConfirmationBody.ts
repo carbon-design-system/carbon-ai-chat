@@ -35,7 +35,6 @@ class ConfirmationBody extends NativeChatView {
   }
 }
 
-
 declare global {
   interface HTMLElementTagNameMap {
     'cds-aichat-confirmation-body': ConfirmationBody;

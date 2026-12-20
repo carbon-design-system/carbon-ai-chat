@@ -645,7 +645,6 @@ class NativeAutocomplete extends NativeChatView {
   }
 }
 
-
 declare global {
   interface HTMLElementTagNameMap {
     'cds-aichat-native-autocomplete': NativeAutocomplete;

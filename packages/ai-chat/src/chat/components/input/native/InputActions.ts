@@ -281,7 +281,6 @@ class InputActions extends NativeChatView {
   }
 }
 
-
 declare global {
   interface HTMLElementTagNameMap {
     'cds-aichat-input-actions': InputActions;

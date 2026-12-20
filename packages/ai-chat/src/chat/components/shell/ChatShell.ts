@@ -523,7 +523,6 @@ class ChatShell extends NativeChatView {
   }
 }
 
-
 declare global {
   interface HTMLElementTagNameMap {
     'cds-aichat-chat-shell': ChatShell;

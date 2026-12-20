@@ -111,7 +111,6 @@ class DisclaimerBody extends NativeChatView {
   }
 }
 
-
 declare global {
   interface HTMLElementTagNameMap {
     'cds-aichat-disclaimer-body': DisclaimerBody;

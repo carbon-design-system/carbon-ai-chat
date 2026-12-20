@@ -362,7 +362,6 @@ class HeaderView extends NativeChatView implements HeaderProps {
   }
 }
 
-
 declare global {
   interface HTMLElementTagNameMap {
     'cds-aichat-header-view': HeaderView;

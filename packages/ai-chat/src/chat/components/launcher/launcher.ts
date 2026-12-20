@@ -390,7 +390,6 @@ class LauncherView extends NativeChatView {
   }
 }
 
-
 declare global {
   interface HTMLElementTagNameMap {
     'cds-aichat-launcher-view': LauncherView;

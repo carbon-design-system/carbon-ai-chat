@@ -977,7 +977,6 @@ class ChatInput extends NativeChatView {
   }
 }
 
-
 declare global {
   interface HTMLElementTagNameMap {
     'cds-aichat-chat-input': ChatInput;

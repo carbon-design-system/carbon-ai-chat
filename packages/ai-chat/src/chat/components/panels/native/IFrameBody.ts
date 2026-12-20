@@ -202,7 +202,6 @@ class IFrameBody extends NativeChatView {
   }
 }
 
-
 declare global {
   interface HTMLElementTagNameMap {
     'cds-aichat-iframe-body': IFrameBody;
