@@ -200,6 +200,72 @@ const config = [
     },
   },
 
+  // One no-restricted-imports entry per package: a later block's options
+  // replace an earlier block's, they don't merge.
+  // No .jsx: no block here parses JSX in .jsx files, and only stories and one
+  // test use it.
+  {
+    files: ['packages/ai-chat/src/**/*.{ts,tsx,js}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@carbon/react',
+              message:
+                '@carbon/react is not a runtime dependency of @carbon/ai-chat (references/code-patterns.md).',
+            },
+            ...['redux', 'react-redux', '@reduxjs/toolkit', 'redux-thunk'].map(
+              (name) => ({
+                name,
+                message:
+                  'The store is not redux; neither is a dependency (packages/ai-chat/src/chat/store/AGENTS.md).',
+              })
+            ),
+          ],
+          patterns: [
+            {
+              group: ['@carbon/react/*'],
+              message:
+                '@carbon/react is not a runtime dependency of @carbon/ai-chat (references/code-patterns.md).',
+            },
+            {
+              group: ['redux-devtools*', '@reduxjs/toolkit/*'],
+              message:
+                'The store is not redux; neither is a dependency (packages/ai-chat/src/chat/store/AGENTS.md).',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['packages/ai-chat-components/src/**/*.{ts,tsx,js}'],
+    ignores: ['**/__stories__/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@carbon/react',
+              message:
+                '@carbon/react serves only the -react stories (references/code-patterns.md).',
+            },
+          ],
+          patterns: [
+            {
+              group: ['@carbon/react/*'],
+              message:
+                '@carbon/react serves only the -react stories (references/code-patterns.md).',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
   // Test-file overrides
   {
     files: [

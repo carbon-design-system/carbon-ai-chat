@@ -268,6 +268,14 @@ jobs:
         run: npm run validate:skills
       - name: Validate ADRs
         run: npm run validate:adrs
+      - name: Test the diff rules
+        run: npm run test:diff-rules
+      - name: Check diff rules
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_REF: ${{ github.head_ref }}
+        run: npm run check:diff-rules -- --base "$BASE_SHA" --branch "$HEAD_REF"
       - name: Lint commit messages
         # 👇 Bots write their own commit messages. Commits already on main or a
         # release branch, and release cherry-picks, arrive through merge-ups and
