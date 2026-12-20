@@ -31,7 +31,10 @@ export {
   applyConfigChange,
 } from './store';
 export { withPublicState } from '../../../sdk/__tests__/helpers/store';
-export { setupBeforeEach } from '../../../sdk/__tests__/helpers/setup';
+export {
+  clearBrowserStorage,
+  setupBeforeEach,
+} from '../../../sdk/__tests__/helpers/setup';
 export { slotSourceOf } from '../../../sdk/__tests__/helpers/slots';
 export {
   itemFlagsFor,
