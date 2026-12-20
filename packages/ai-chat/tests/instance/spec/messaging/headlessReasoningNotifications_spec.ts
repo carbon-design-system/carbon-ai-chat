@@ -7,9 +7,9 @@
  *  @license
  */
 
-import { cleanup, waitFor } from '@testing-library/react';
-import { MessageCoordinator } from '../../../../src/chat/services/messaging/MessageCoordinator';
-import type { ServiceManager } from '../../../../src/chat/services/ServiceManager';
+import { waitFor } from '@testing-library/react';
+import { MessageCoordinator } from '../../../../src/sdk/services/messaging/MessageCoordinator';
+import type { ServiceManager } from '../../../../src/sdk/services/ServiceManager';
 import { MessageState } from '../../../../src/types/config/MessagingConfig';
 import {
   MessageResponse,
@@ -17,11 +17,17 @@ import {
 } from '../../../../src/types/messaging/Messages';
 import { BusEventType } from '../../../../src/types/events/eventBusTypes';
 import {
+  bootPrebuiltChat,
+  mergePublicConfig,
+} from '../../../../src/chat/utils/chatBoot';
+import {
   createBaseConfig,
   renderChatAndGetInstanceWithStore,
   setupAfterEach,
   setupBeforeEach,
+  unmountKeepingServices,
 } from '../../../test_helpers';
+import { idleInstancePort } from '../../../services/helpers/viewBindings';
 
 const response = (id: string, value: string): MessageResponse => ({
   id,
@@ -49,17 +55,28 @@ const response = (id: string, value: string): MessageResponse => ({
 beforeEach(setupBeforeEach);
 afterEach(setupAfterEach);
 
+/**
+ * A chat booted through `createChatSDK` with no view ever attached, so its
+ * coordinator delivers reasoning headlessly from the start.
+ */
 async function headless() {
-  const boot = await renderChatAndGetInstanceWithStore(createBaseConfig());
-  // The debug helper exposes a shallow manager copy; use the actual boot manager.
-  const manager = (boot.serviceManager.messageCoordinator as any)
-    .serviceManager as ServiceManager;
-  cleanup();
-  expect(manager.instance).toBe(boot.instance);
-  const core = new MessageCoordinator(manager);
-  manager.messageCoordinator = core;
-  return { ...boot, manager, core };
+  const { instance, serviceManager: manager } = await bootPrebuiltChat({
+    publicConfig: mergePublicConfig(createBaseConfig()),
+  });
+  chats.add(manager);
+  return {
+    instance,
+    manager,
+    store: manager.store,
+    core: manager.messageCoordinator,
+  };
 }
+
+const chats = new Set<ServiceManager>();
+afterEach(async () => {
+  await Promise.all([...chats].map((chat) => chat.shutdown()));
+  chats.clear();
+});
 
 it('automatically delivers native reasoning from a public upsert without awaiting its handler', async () => {
   const { instance, core } = await headless();
@@ -214,19 +231,97 @@ it.each(['mounted', 'headless'])(
   }
 );
 
-it('does not install headless delivery when an adapter remains installed without a renderer', async () => {
+// D7 of the #2349 plan: headless delivery runs whenever no view is attached,
+// so a chat whose view detached keeps delivering reasoning items.
+it('delivers headlessly once the view detaches', async () => {
   const { instance } =
     await renderChatAndGetInstanceWithStore(createBaseConfig());
-  cleanup();
+  unmountKeepingServices(instance);
   const values: unknown[] = [];
   instance.on({
     type: BusEventType.USER_DEFINED_RESPONSE,
     handler: (event: any) => {
-      values.push(event.data.message);
+      values.push(event.data.message.user_defined.value);
     },
   });
   await instance.messaging.addMessage(response('hidden-view', 'reasoning'));
-  expect(values).toEqual([]);
+  await waitFor(() => expect(values).toEqual(['reasoning']));
+});
+
+describe('switching between mounted and headless delivery', () => {
+  const collect = (instance: any) => {
+    const values: string[] = [];
+    instance.on({
+      type: BusEventType.USER_DEFINED_RESPONSE,
+      handler: (event: any) => {
+        values.push(event.data.message.user_defined.value);
+      },
+    });
+    return values;
+  };
+  const settle = async () => {
+    for (let i = 0; i < 5; i++) {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    }
+  };
+
+  it('fires a mounted item once across a detach, and later items headlessly', async () => {
+    const { instance } =
+      await renderChatAndGetInstanceWithStore(createBaseConfig());
+    const values = collect(instance);
+    await instance.messaging.addMessage(response('mounted', 'first'));
+    await waitFor(() => expect(values).toEqual(['first']));
+    unmountKeepingServices(instance);
+    await settle();
+    expect(values).toEqual(['first']);
+    await instance.messaging.addMessage(response('after', 'second'));
+    await waitFor(() => expect(values).toEqual(['first', 'second']));
+    await settle();
+    expect(values).toEqual(['first', 'second']);
+  });
+
+  it('fires a headless item once across an attach, and later items through the view', async () => {
+    const { instance, manager, core, store } = await headless();
+    const values = collect(instance);
+    try {
+      const first = response('switch', 'first');
+      await instance.messaging.addMessage(first);
+      await waitFor(() => expect(values).toEqual(['first']));
+      const detach = manager.view.attach({
+        messaging: {} as any,
+        humanAgent: { requestFocus: () => undefined },
+        instance: idleInstancePort(),
+      });
+      const localID = () =>
+        store.getState().allMessagesByID.switch &&
+        store
+          .getState()
+          .assistantMessageState.localMessageIDs.find(
+            (id: string) =>
+              store.getState().allMessageItemsByID[id].fullMessageID ===
+              'switch'
+          );
+      // What a mounted MessageComponent does when it renders the item.
+      core.notifyMountedReasoning(
+        localID(),
+        store.getState().allMessagesByID.switch,
+        new Set()
+      );
+      await settle();
+      expect(values).toEqual(['first']);
+      // While attached, a new item waits for the view, not the observer.
+      await instance.messaging.addMessage(response('attached', 'second'));
+      await settle();
+      expect(values).toEqual(['first']);
+      // The view never drew it; detaching hands it to headless delivery.
+      detach();
+      await waitFor(() => expect(values).toEqual(['first', 'second']));
+      await settle();
+      expect(values).toEqual(['first', 'second']);
+    } finally {
+      core.disposeReasoningObserver();
+    }
+  });
 });
 
 it('keeps per-local-item sessions and detects new reasoning positions from a chunk', async () => {

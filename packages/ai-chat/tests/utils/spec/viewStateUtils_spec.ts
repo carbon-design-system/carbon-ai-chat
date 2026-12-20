@@ -8,15 +8,17 @@
  */
 
 import { constructViewState } from '../../../src/chat/utils/viewStateUtils';
-import { VIEW_STATE_ALL_CLOSED } from '../../../src/chat/store/reducerUtils';
+import { VIEW_STATE_ALL_CLOSED } from '../../../src/sdk/store/reducerUtils';
 import { ViewType } from '../../../src/types/state/AppState';
 
 describe('viewStateUtils', () => {
   const baseState = {
-    persistedToBrowserStorage: {
-      viewState: {
-        launcher: false,
-        mainWindow: true,
+    view: {
+      persistedToBrowserStorage: {
+        viewState: {
+          launcher: false,
+          mainWindow: true,
+        },
       },
     },
   } as any;
