@@ -22,6 +22,11 @@ interface CommittedPanelContent {
   parts: PanelContentParts;
 }
 
+/**
+ * Portals the shell's panel content (`parts`) into the targets `NativePanels`
+ * places, and holds the last committed content until the next revision lands.
+ * Use it for content that `ExtensionHosts` requests by target name.
+ */
 function PanelContentAdapter({
   hosts,
   request,

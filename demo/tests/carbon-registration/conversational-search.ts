@@ -35,7 +35,8 @@ export async function mountConversationalSearch(root: HTMLElement) {
   const state = {
     languagePack: messages,
     config: { public: { locale: 'en', shouldSanitizeHTML: true } },
-    view: {},
+    // The markdown settings read the host markdown config from view state.
+    view: { markdownConfig: undefined },
   };
   const store = {
     getState: () => state,
@@ -59,15 +60,14 @@ export async function mountConversationalSearch(root: HTMLElement) {
     >;
   const ChatContext = contextModule.ChatContext as React.Context<unknown>;
   const ChatMountState = mountStateModule.ChatMountState as new (
-    serviceManager: unknown,
+    serviceManager: object,
     windowSize: { width: number; height: number }
   ) => unknown;
   const createIntl = formatterModule.createIntl as (config: {
     locale: string;
     messages: Record<string, string>;
   }) => unknown;
-  // The chat's view reads its store, formatter, and window size from one
-  // mount state, so a stub service manager carries the first two.
+  // The chat's one view context: the store, formatter, and window size.
   const mountState = new ChatMountState(
     { store, intl: createIntl({ locale: 'en', messages }) },
     { width: innerWidth, height: innerHeight }

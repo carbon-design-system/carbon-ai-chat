@@ -42,7 +42,7 @@ interface HumanAgentService {
 
   /**
    * The factory this service's desk came from, set when it initializes. A new
-   * factory replaces the service only once no agent chat is live (#2353).
+   * factory replaces the service only once no agent chat is live.
    */
   readonly serviceDeskFactory?: unknown;
 

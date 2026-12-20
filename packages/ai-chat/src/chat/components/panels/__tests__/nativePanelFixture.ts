@@ -15,7 +15,7 @@ import { LitElement, nothing } from 'lit';
 import '@carbon/ai-chat-components/es/components/aichat-shell/index.js';
 import type NativePanel from '@carbon/ai-chat-components/es/components/aichat-shell/aichat-panel.js';
 import type NativeShell from '@carbon/ai-chat-components/es/components/aichat-shell/aichat-shell.js';
-import '../NativePanels.js';
+import '../../register.js';
 import type NativePanels from '../NativePanels.js';
 import { ExtensionHosts } from '../../../services/extensionHosts.js';
 
