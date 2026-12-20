@@ -9,7 +9,6 @@
 
 import { nothing, type LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
-import { defineCustomElement } from '@carbon/ai-chat-components/es/globals/register.js';
 import { prefix } from '@carbon/ai-chat-components/es/globals/settings.js';
 import type CDSAIChatShell from '@carbon/ai-chat-components/es/components/aichat-shell/aichat-shell.js';
 import { NativeChatView } from '../shared/NativeChatView';
@@ -187,6 +186,8 @@ class ChatShell extends NativeChatView {
       },
       shallowEqual
     );
+    // Nothing to do on change: selectView re-renders the shell after
+    // onChange, and willUpdate rebuilds the layout from these values.
     this.selectView(
       (snapshot) => snapshot.intl,
       () => {}
@@ -241,22 +242,10 @@ class ChatShell extends NativeChatView {
         this.contentRevision,
         this.transformIcon
       );
-      if (
-        !this.failed &&
-        this.isConnected &&
-        this.viewState &&
-        this.contentConnected
-      ) {
-        this.lifecycle.connect();
-        this.lifecycle.update();
-      } else if (
-        this.failed &&
-        this.isConnected &&
-        this.viewState &&
-        this.contentConnected
-      ) {
-        // The error view still follows window state and keeps its styles.
-        this.lifecycle.connect(false);
+      if (this.isConnected && this.viewState && this.contentConnected) {
+        // After a failure, the error view still follows window state and
+        // keeps its styles, but the shell publishes no handles.
+        this.lifecycle.connect(!this.failed);
         this.lifecycle.update();
       }
       this.layout = this.lifecycle.createLayout();
@@ -540,8 +529,6 @@ class ChatShell extends NativeChatView {
     waiters.forEach((resolve) => resolve());
   }
 }
-
-defineCustomElement(ChatShell);
 
 declare global {
   interface HTMLElementTagNameMap {

@@ -387,8 +387,7 @@ describe('reloading during an agent chat', () => {
 describe('a new serviceDeskFactory during an agent chat', () => {
   contractSetup();
 
-  // `main` ends a live agent chat as soon as the factory changes. The
-  // approved rule (documented on `serviceDeskFactory` and in
+  // The rule (documented on `serviceDeskFactory` and in
   // CustomServiceDesks.md) is that a new factory never cuts a live agent
   // chat: the running desk stays, and the new factory takes over once that
   // chat ends.
