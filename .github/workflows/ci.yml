@@ -272,6 +272,13 @@ jobs:
         run: npm run test:diff-rules
       - name: Test the commitlint rules
         run: npm run test:commitlint-plugin
+      - name: Test the copy check
+        run: npm run test:copy
+      - name: Check copy in added lines (warnings only)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: npm run check:copy -- --base "$BASE_SHA"
       - name: Check diff rules
         if: github.event_name == 'pull_request'
         env:

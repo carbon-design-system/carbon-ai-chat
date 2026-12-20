@@ -20,7 +20,7 @@ Skills exist because always-on guidance and task guidance need different deliver
 
 ## Three copies, one source of truth
 
-Each assistant looks for skills in its own directory: IBM Bob reads `.bob/skills/`, Claude Code reads `.claude/skills/`, Codex reads `.agents/skills/`, and Copilot reads the last two. None of them reads a shared location, so the tree is stored three times — and **`.bob/skills/` is canonical**, since most contributors here work in Bob. The other two are generated from it:
+Each assistant looks for skills in its own directory: IBM Bob reads `.bob/skills/`, Claude Code reads `.claude/skills/`, Codex reads `.agents/skills/`, and Copilot reads the last two. None of them reads a shared location, so the tree is stored three times. **`.bob/skills/` is canonical**, since most contributors here work in Bob. The other two are generated from it:
 
 ```bash
 npm run sync:skills      # regenerate the mirrors from here
