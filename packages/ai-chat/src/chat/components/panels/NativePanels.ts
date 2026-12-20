@@ -11,19 +11,14 @@ import { html, nothing, type LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { classMap } from 'lit/directives/class-map.js';
-import { defineCustomElement } from '@carbon/ai-chat-components/es/globals/register.js';
 import { prefix } from '@carbon/ai-chat-components/es/globals/settings.js';
 import '@carbon/ai-chat-components/es/components/aichat-shell/index.js';
 import '@carbon/web-components/es/components/button/index.js';
 import type CDSButton from '@carbon/web-components/es/components/button/button.js';
 import { BUTTON_KIND } from '@carbon/web-components/es/components/button/defs.js';
 import { NativeChatView } from '../shared/NativeChatView';
-import '../header/chat-header';
 import type HeaderView from '../header/chat-header';
-import './native/DisclaimerBody';
 import type DisclaimerBody from './native/DisclaimerBody';
-import './native/ConfirmationBody';
-import './native/HydrationBody';
 import { renderPanelHeader } from './native/panelHeader';
 import type { AppState } from '../../../types/state/AppState';
 import { ChatWidthBreakpoint } from '../../../types/state/AppState';
@@ -38,6 +33,9 @@ import {
   type PanelName,
   type PanelViewInputs,
   type PanelCompositionCallbacks,
+  type PanelOpenAnimation,
+  type PanelCloseAnimation,
+  type ConfirmationPrompt,
   deriveCustomPanelComposition,
   deriveResponsePanelComposition,
   deriveEndChatPrompt,
@@ -65,7 +63,11 @@ const PANEL_PRIORITY: Record<PanelName, number> = {
   history: 3,
 };
 
-/** The test ids the built-in panels carry, so tests and hosts can find them by `PageObjectId`. */
+/**
+ * The test ids the built-in panels carry, so tests and hosts can find them by
+ * `PageObjectId`. Main gives the first four frames theirs; the iframe frame's
+ * id is new.
+ */
 const PANEL_TEST_ID: Partial<Record<PanelName, PageObjectId>> = {
   error: PageObjectId.CATASTROPHIC_PANEL,
   hydration: PageObjectId.HYDRATING_PANEL,
@@ -74,47 +76,53 @@ const PANEL_TEST_ID: Partial<Record<PanelName, PageObjectId>> = {
   iframe: PageObjectId.IFRAME_PANEL,
 };
 
+/** The language pack strings the panels read; the type and selector both derive from it. */
+const PANEL_LANGUAGE_KEYS = [
+  'aria_catastrophicErrorPanel',
+  'aria_customPanel',
+  'aria_disclaimerPanel',
+  'aria_historyRegion',
+  'aria_hydrationPanel',
+  'aria_iframePanel',
+  'aria_responsePanel',
+  'aria_viewSourcePanel',
+  'general_returnToAssistant',
+  'disclaimer_acceptance_label',
+  'disclaimer_accept',
+  'agent_endChat',
+  'agent_confirmCancelRequestTitle',
+  'agent_confirmEndChat',
+  'agent_confirmCancelRequestMessage',
+  'agent_confirmEndChatNo',
+  'agent_confirmEndSuspendedYes',
+  'agent_confirmEndChatYes',
+  'agent_confirmCancelRequestYes',
+  'agent_sharingRequestTitle',
+  'agent_sharingRequestMessage',
+  'agent_sharingDeclineButton',
+  'agent_sharingAcceptButton',
+] as const satisfies readonly (keyof AppState['languagePack'])[];
+
 type PanelLanguage = Pick<
   AppState['languagePack'],
-  | 'aria_catastrophicErrorPanel'
-  | 'aria_customPanel'
-  | 'aria_disclaimerPanel'
-  | 'aria_historyRegion'
-  | 'aria_hydrationPanel'
-  | 'aria_iframePanel'
-  | 'aria_responsePanel'
-  | 'aria_viewSourcePanel'
-  | 'general_returnToAssistant'
-  | 'disclaimer_acceptance_label'
-  | 'disclaimer_accept'
-  | 'agent_endChat'
-  | 'agent_confirmCancelRequestTitle'
-  | 'agent_confirmEndChat'
-  | 'agent_confirmCancelRequestMessage'
-  | 'agent_confirmEndChatNo'
-  | 'agent_confirmEndSuspendedYes'
-  | 'agent_confirmEndChatYes'
-  | 'agent_confirmCancelRequestYes'
-  | 'agent_sharingRequestTitle'
-  | 'agent_sharingRequestMessage'
-  | 'agent_sharingDeclineButton'
-  | 'agent_sharingAcceptButton'
+  (typeof PANEL_LANGUAGE_KEYS)[number]
 >;
 
 interface FrameOptions {
   name: PanelName;
   open: boolean;
-  label?: string;
+  /** The panel's accessible name. Required: there is no untranslated fallback. */
+  label: string;
   fullWidth?: boolean;
   showFrame?: boolean;
   showChatHeader?: boolean;
   aiEnabled?: boolean;
   bodyNoPadding?: boolean;
   noScroll?: boolean;
-  animationOnOpen?: string;
-  animationOnClose?: string;
+  animationOnOpen?: PanelOpenAnimation;
+  animationOnClose?: PanelCloseAnimation;
   content: unknown;
-  prompt?: ReturnType<typeof deriveEndChatPrompt>;
+  prompt?: ConfirmationPrompt;
   promptActions?: { onCancel(): void; onConfirm(): void };
   onKeyDown?: (event: KeyboardEvent) => void;
 }
@@ -151,39 +159,10 @@ class NativePanels extends NativeChatView {
     this.childUpdateError = undefined;
     this.ownerActive = true;
     this.selectStore(
-      (state): PanelLanguage => ({
-        aria_catastrophicErrorPanel:
-          state.languagePack.aria_catastrophicErrorPanel,
-        aria_customPanel: state.languagePack.aria_customPanel,
-        aria_disclaimerPanel: state.languagePack.aria_disclaimerPanel,
-        aria_historyRegion: state.languagePack.aria_historyRegion,
-        aria_hydrationPanel: state.languagePack.aria_hydrationPanel,
-        aria_iframePanel: state.languagePack.aria_iframePanel,
-        aria_responsePanel: state.languagePack.aria_responsePanel,
-        aria_viewSourcePanel: state.languagePack.aria_viewSourcePanel,
-        general_returnToAssistant: state.languagePack.general_returnToAssistant,
-        disclaimer_acceptance_label:
-          state.languagePack.disclaimer_acceptance_label,
-        disclaimer_accept: state.languagePack.disclaimer_accept,
-        agent_endChat: state.languagePack.agent_endChat,
-        agent_confirmCancelRequestTitle:
-          state.languagePack.agent_confirmCancelRequestTitle,
-        agent_confirmEndChat: state.languagePack.agent_confirmEndChat,
-        agent_confirmCancelRequestMessage:
-          state.languagePack.agent_confirmCancelRequestMessage,
-        agent_confirmEndChatNo: state.languagePack.agent_confirmEndChatNo,
-        agent_confirmEndSuspendedYes:
-          state.languagePack.agent_confirmEndSuspendedYes,
-        agent_confirmEndChatYes: state.languagePack.agent_confirmEndChatYes,
-        agent_confirmCancelRequestYes:
-          state.languagePack.agent_confirmCancelRequestYes,
-        agent_sharingRequestTitle: state.languagePack.agent_sharingRequestTitle,
-        agent_sharingRequestMessage:
-          state.languagePack.agent_sharingRequestMessage,
-        agent_sharingDeclineButton:
-          state.languagePack.agent_sharingDeclineButton,
-        agent_sharingAcceptButton: state.languagePack.agent_sharingAcceptButton,
-      }),
+      (state) =>
+        Object.fromEntries(
+          PANEL_LANGUAGE_KEYS.map((key) => [key, state.languagePack[key]])
+        ) as PanelLanguage,
       (language) => {
         this.language = language;
       },
@@ -251,7 +230,7 @@ class NativePanels extends NativeChatView {
     if (!this.ownerActive || !this.isConnected) {
       return false;
     }
-    const frame = this.querySelector(`[data-panel-name="${name}"]`);
+    const frame = this.frameFor(name);
     const body = frame?.querySelector<HTMLElement>(':scope > [slot="body"]');
     const header = frame?.querySelector<HTMLElement>(
       ':scope > [slot="header"]'
@@ -406,10 +385,15 @@ class NativePanels extends NativeChatView {
     return this.owner?.panelTargetFor(name) ?? nothing;
   }
 
+  /** The rendered `cds-aichat-panel` for `name`, if there is one yet. */
+  private frameFor(name: PanelName) {
+    return this.querySelector<HTMLElement & { open: boolean }>(
+      `cds-aichat-panel[data-panel-name="${name}"]`
+    );
+  }
+
   private frameOpen(name: PanelName, desired: boolean): boolean {
-    const frame = this.querySelector(
-      `[data-panel-name="${name}"]`
-    ) as HTMLElement & { open: boolean };
+    const frame = this.frameFor(name);
     // A higher frame closing can reactivate another. Commit the whole retained
     // update before either transition, so handlers can stay synchronous.
     const committed = [...this.requests.keys()].every((panel) =>
@@ -425,6 +409,34 @@ class NativePanels extends NativeChatView {
     }
   };
 
+  /** Focuses a confirmation's footer and announces its message when it first opens. */
+  private onPromptOpenEnd(
+    event: CustomEvent,
+    name: PanelName,
+    prompt: ConfirmationPrompt
+  ) {
+    handleConfirmationOpen(
+      event,
+      this.frameFor(name)?.querySelector<HTMLElement>(
+        ':scope > [slot="footer"]'
+      ),
+      prompt.announceMessage,
+      this.callbacks.announce
+    );
+  }
+
+  /** Escape cancels a confirmation. */
+  private onPromptKeydown(event: KeyboardEvent, onCancel: () => void) {
+    handleConfirmationKey(event, onCancel);
+  }
+
+  /** Lets the disclaimer body track how far its text has scrolled. */
+  private readonly onDisclaimerScroll = (event: CustomEvent) => {
+    this.querySelector<DisclaimerBody>(
+      'cds-aichat-disclaimer-body'
+    )?.observeScroll(event.detail);
+  };
+
   private renderFrame(options: FrameOptions) {
     const { name, prompt, promptActions } = options;
     const events =
@@ -438,7 +450,7 @@ class NativePanels extends NativeChatView {
     return html`<cds-aichat-panel
       data-panel-name=${name}
       data-testid=${PANEL_TEST_ID[name] ?? nothing}
-      .panelAriaLabel=${options.label ?? 'Panel'}
+      .panelAriaLabel=${options.label}
       .open=${open}
       .priority=${PANEL_PRIORITY[name]}
       .fullWidth=${Boolean(options.fullWidth)}
@@ -450,11 +462,11 @@ class NativePanels extends NativeChatView {
       .animationOnOpen=${options.animationOnOpen}
       .animationOnClose=${options.animationOnClose}
       @openstart=${events?.onOpenStart}
-      @openend=${prompt ? (event: CustomEvent) => handleConfirmationOpen(event, this.querySelector<HTMLElement>(`[data-panel-name="${name}"] > [slot="footer"]`), prompt.announceMessage, this.callbacks.announce) : events?.onOpenEnd}
+      @openend=${prompt ? (event: CustomEvent) => this.onPromptOpenEnd(event, name, prompt) : events?.onOpenEnd}
       @closestart=${events?.onCloseStart}
       @closeend=${events?.onCloseEnd}
-      @keydown=${prompt ? (event: KeyboardEvent) => handleConfirmationKey(event, promptActions.onCancel) : options.onKeyDown}
-      @body-scroll=${name === 'disclaimer' ? (event: CustomEvent) => this.querySelector<DisclaimerBody>('cds-aichat-disclaimer-body')?.observeScroll(event.detail) : undefined}>
+      @keydown=${prompt ? (event: KeyboardEvent) => this.onPromptKeydown(event, promptActions.onCancel) : options.onKeyDown}
+      @body-scroll=${name === 'disclaimer' ? this.onDisclaimerScroll : undefined}>
       ${options.content}
     </cds-aichat-panel>`;
   }
@@ -728,8 +740,6 @@ class NativePanels extends NativeChatView {
     );
   }
 }
-
-defineCustomElement(NativePanels);
 
 declare global {
   interface HTMLElementTagNameMap {

@@ -15,6 +15,10 @@ import type {
   CustomListProps,
 } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/tiptap/types.js';
 
+// These shapes copy only the members this harness reads from the chat's
+// internal autocomplete types (`AutocompleteContent`, `NativeAutocomplete`).
+// @carbon/ai-chat doesn't export those, and the demo imports only its public
+// entry points, so a change there shows up as a failing browser test here.
 interface ContentRequest {
   target: HTMLElement;
   anchor: HTMLElement;
