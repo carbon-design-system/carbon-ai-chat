@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
+  "permissions": {
+    "deny": [
+      "Bash(npx prettier *)",
+      "Bash(prettier *)",
+      "Bash(npx eslint *)",
+      "Bash(eslint *)",
+      "Bash(npx stylelint *)",
+      "Bash(stylelint *)",
+      "Bash(npx jest *)",
+      "Bash(jest *)",
+      "Bash(npx playwright test *)",
+      "Bash(playwright test *)",
+      "Bash(gh pr merge *)",
+      "Bash(gh stack modify *)",
+      "Bash(git clean *)",
+      "Bash(git reset --hard *)",
+      "Bash(git checkout -- *)",
+      "Bash(git stash drop *)",
+      "Bash(git restore *)",
+      "Bash(gh api *pulls/*/merge*)",
+      "Edit(/**/dist/**)",
+      "Edit(/packages/*/es/**)",
+      "Edit(/**/es-custom/**)",
+      "Edit(/**/storybook-static/**)",
+      "Edit(/**/storybook-react-static/**)",
+      "Edit(/**/node_modules/**)",
+      "Edit(/packages/*/custom-elements.json)",
+      "Edit(/**/telemetry.yml)",
+      "Edit(/packages/ai-chat/docs/api/markdown/**)",
+      "Read(/packages/ai-chat/docs/api/markdown/**)",
+      "Edit(/packages/ai-chat/docs/api/symbol-index.json)",
+      "Read(/packages/ai-chat/docs/api/symbol-index.json)",
+      "Edit(/.claude/skills/**)",
+      "Edit(/.agents/skills/**)",
+      "Edit(/.bob/skills/carbon-builder/**)",
+      "Edit(/.claude/settings.json)",
+      "Edit(/.claude/hooks/**)",
+      "Edit(/.codex/**)",
+      "Edit(/.bob/settings.json)",
+      "Edit(/.bobignore)",
+      "Edit(/tools/agent-denylist.json)",
+      "Edit(/tools/agent-guard.mjs)",
+      "Edit(/tools/sync-agent-config.mjs)"
+    ]
+  }
+}
