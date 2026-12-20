@@ -19,7 +19,7 @@ import {
   isSamePanelContent,
   type PanelBodyContentDetail,
 } from './panelBodyContent';
-import { shallowEqual } from '../../../../shared/store/appStore';
+import { shallowEqual } from '../../../../sdk/store/appStore';
 import type { ChatViewState } from '../../../services/chatViewState';
 
 interface IFramePanelMessage {

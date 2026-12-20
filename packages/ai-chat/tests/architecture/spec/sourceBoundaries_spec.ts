@@ -20,26 +20,35 @@ import {
 
 const root = path.resolve(__dirname, '../../..');
 
-/** Which folders each folder may import. #2706 adds a rule for `src/view/`. */
+/** The SDK's engine folders, as opposed to its entry files. */
+const engineFolders = [
+  'src/sdk/events/',
+  'src/sdk/schema/',
+  'src/sdk/services/',
+  'src/sdk/store/',
+  'src/sdk/utils/',
+];
+
+/** Which folders each folder may import. */
 const rules: FolderRule[] = [
   {
-    folder: 'src/shared/',
-    mayImport: ['src/shared/', 'src/types/'],
-    frameworkFree: true,
-  },
-  {
     folder: 'src/sdk/',
-    mayImport: ['src/sdk/', 'src/shared/', 'src/types/'],
+    mayImport: ['src/sdk/', 'src/types/'],
     frameworkFree: true,
   },
   {
-    // Public types may name a shared type or read shared JSON data. Shared
-    // code may import only shared and types, so this leads into view code
-    // only through one of shared's listed exceptions.
+    // Public types may name an engine type, read the engine's JSON data, or
+    // read the language packs, but not the SDK's entry files. SDK code may
+    // import only sdk and types, so this leads into view code only through
+    // one of the SDK's listed exceptions.
     folder: 'src/types/',
     mayImport: [
       'src/types/',
-      { folder: 'src/shared/', only: ['type', 'data'] },
+      { folder: 'src/languages/', only: ['data' as const] },
+      ...engineFolders.map((folder) => ({
+        folder,
+        only: ['type' as const, 'data' as const],
+      })),
     ],
   },
 ];
@@ -56,17 +65,14 @@ const folderExceptions: BoundaryException[] = [];
 // FileUpload) closed with #1732. The SDK's own types reach the remaining edge
 // through the message types' ButtonItem.
 const frameworkExceptions: BoundaryException[] = [
-  'src/shared/',
-  'src/sdk/',
-].flatMap((folder) => [
   {
-    folder,
+    folder: 'src/sdk/',
     from: 'src/types/messaging/Messages.ts',
     to: 'react',
     owner: '#2901',
     reason: 'ButtonItem.icon accepts a React component, a 1.x public type',
   },
-]);
+];
 
 /** View objects and view handles that conversation services must not hold. */
 const viewHandleTypes = new Set([
@@ -94,7 +100,7 @@ const viewHandleExceptions: Array<{
   reason: string;
 }> = [];
 
-/** View-owned classes that stay in `chat/services/`; conversation services go in `shared/`. */
+/** View-owned classes that stay in `chat/services/`; conversation services go in `sdk/`. */
 const chatServices = [
   'CustomPanelInstance.ts',
   'CustomPanelManager.ts',
@@ -102,11 +108,13 @@ const chatServices = [
   'ThemeWatcherService.ts',
   'ViewService.ts',
   'ariaAnnouncer.ts',
+  'assistantInputCommands.ts',
   'attachChatView.ts',
   'autocompleteContent.ts',
   'chatViewState.ts',
   'createViewBindings.ts',
   'extensionHosts.ts',
+  'fireUserEvent.ts',
   'humanAgentCallbacks.ts',
   'inputCallbacks.ts',
   'inputExtensions.ts',
@@ -160,28 +168,23 @@ it('keeps each folder to the folders it may import', () => {
   expect(current.folders).toEqual(keys(folderExceptions));
 });
 
-it('keeps frameworks and element registration out of what shared and sdk code reach', () => {
+it('keeps frameworks and element registration out of what sdk code reaches', () => {
   expect(current.frameworks).toEqual(keys(frameworkExceptions));
 });
 
 it('keeps view handles out of conversation services and the SDK', () => {
-  const services = files.filter(
-    (file) =>
-      file.startsWith('src/shared/services/') || file.startsWith('src/sdk/')
-  );
+  const services = files.filter((file) => file.startsWith('src/sdk/'));
   expect([...typeReferences(read, services, viewHandleTypes)].sort()).toEqual(
     viewHandleExceptions.map(({ reference }) => reference).sort()
   );
 });
 
-// The whole store's type includes the view partition, so only chat/ and view/
-// may name it. Conversation code sees ConversationState (#1831 O5, O6). The
-// whole config reaches view code too, so conversation code reads
+// The whole store's type includes the view partition, so only the prebuilt
+// chat may name it. Conversation code sees ConversationState (#1831 O5, O6).
+// The whole config reaches view code too, so conversation code reads
 // ConversationConfig, which the shell's PublicConfig fills (D5).
-it('keeps the view partition and the whole config out of conversation and SDK code', () => {
-  const conversation = files.filter(
-    (file) => file.startsWith('src/shared/') || file.startsWith('src/sdk/')
-  );
+it('keeps the view partition and the whole config out of SDK code', () => {
+  const conversation = files.filter((file) => file.startsWith('src/sdk/'));
   expect([
     ...typeReferences(
       read,
@@ -209,7 +212,7 @@ it('keeps conversation folders out of chat/', () => {
 });
 
 describe('planted imports', () => {
-  const shared = 'src/shared/services/NamespaceService.ts';
+  const sdkFile = 'src/sdk/services/NamespaceService.ts';
 
   it.each([
     ["import 'lit';", 'lit'],
@@ -219,23 +222,23 @@ describe('planted imports', () => {
       "import type { LitElement } from '@lit/reactive-element';",
       '@lit/reactive-element',
     ],
-  ])('fails shared code that imports a framework: %s', (line, target) => {
-    expect(plant(shared, line).frameworks).toContain(
-      `src/shared/: ${shared} -> ${target}`
+  ])('fails SDK code that imports a framework: %s', (line, target) => {
+    expect(plant(sdkFile, line).frameworks).toContain(
+      `src/sdk/: ${sdkFile} -> ${target}`
     );
   });
 
-  it('fails shared code that loads an element-registering module, even as a type', () => {
+  it('fails SDK code that loads an element-registering module, even as a type', () => {
     const result = plant(
-      shared,
+      sdkFile,
       "import type { CDSAIChatMarkdown } from '@carbon/ai-chat-components/es/components/markdown/index.js';"
     );
     expect(result.frameworks).toContain(
-      `src/shared/: ${shared} -> ../ai-chat-components/src/components/markdown/index.ts`
+      `src/sdk/: ${sdkFile} -> ../ai-chat-components/src/components/markdown/index.ts`
     );
   });
 
-  // These types once leaked view code into shared code (#1831, D5).
+  // These types once leaked view code into SDK code.
   it.each([
     [
       "import type { PublicConfig } from '../../types/config/PublicConfig';",
@@ -263,29 +266,29 @@ describe('planted imports', () => {
       'react',
     ],
   ])(
-    'fails shared code that reaches view code through a config type: %s',
+    'fails SDK code that reaches view code through a config type: %s',
     (line, from, to) => {
-      expect(plant(shared, line).frameworks).toContain(
-        `src/shared/: ${from} -> ${to}`
+      expect(plant(sdkFile, line).frameworks).toContain(
+        `src/sdk/: ${from} -> ${to}`
       );
     }
   );
 
-  it('fails shared code that imports view state, even as a type', () => {
+  it('fails SDK code that imports view state, even as a type', () => {
     const result = plant(
-      shared,
-      "import type { viewActions } from '../../view/state';"
+      sdkFile,
+      "import type { viewActions } from '../../chat/state';"
     );
-    expect(result.folders).toContain(`${shared} -> src/view/state/index.ts`);
+    expect(result.folders).toContain(`${sdkFile} -> src/chat/state/index.ts`);
   });
 
-  it('fails shared code that imports chat/, even as a type', () => {
+  it('fails SDK code that imports chat/, even as a type', () => {
     const result = plant(
-      shared,
+      sdkFile,
       "import type { ChatShell } from '../../chat/components/shell/ChatShell';"
     );
     expect(result.folders).toContain(
-      `${shared} -> src/chat/components/shell/ChatShell.ts`
+      `${sdkFile} -> src/chat/components/shell/ChatShell.ts`
     );
   });
 
@@ -300,12 +303,19 @@ describe('planted imports', () => {
     );
   });
 
-  it('fails a public type that loads shared code at runtime', () => {
+  it('fails a public type that loads SDK code at runtime', () => {
     const types = 'src/types/config/CornersType.ts';
-    const result = plant(types, "import '../../shared/utils/constants';");
-    expect(result.folders).toContain(
-      `${types} -> src/shared/utils/constants.ts`
+    const result = plant(types, "import '../../sdk/utils/constants';");
+    expect(result.folders).toContain(`${types} -> src/sdk/utils/constants.ts`);
+  });
+
+  it("fails a public type that imports the SDK's entry files, even as a type", () => {
+    const types = 'src/types/config/CornersType.ts';
+    const result = plant(
+      types,
+      "import type { chatOf } from '../../sdk/handle';"
     );
+    expect(result.folders).toContain(`${types} -> src/sdk/handle.ts`);
   });
 
   it('fails the SDK entry that reaches a framework or view code', () => {
@@ -330,29 +340,29 @@ describe('planted imports', () => {
     ["const react = require('react');", 'react'],
     ['/// <reference types="react" />', 'react'],
   ])(
-    'fails shared code that reaches a framework another way: %s',
+    'fails SDK code that reaches a framework another way: %s',
     (line, target) => {
-      expect(plant(shared, line).frameworks).toContain(
-        `src/shared/: ${shared} -> ${target}`
+      expect(plant(sdkFile, line).frameworks).toContain(
+        `src/sdk/: ${sdkFile} -> ${target}`
       );
     }
   );
 
   // FileUpload moved out of this module so conversation code stops reaching
   // the input's editor types (#1732 O19). The old path must still fail.
-  it("fails shared code that imports the input's full types module", () => {
+  it("fails SDK code that imports the input's full types module", () => {
     const result = plant(
-      shared,
+      sdkFile,
       "import type { FileUpload } from '@carbon/ai-chat-components/es/components/prompt-line/src/types.js';"
     );
     expect(result.frameworks).toContain(
-      `src/shared/: ${shared} -> ../ai-chat-components/src/components/prompt-line/src/types.ts`
+      `src/sdk/: ${sdkFile} -> ../ai-chat-components/src/components/prompt-line/src/types.ts`
     );
   });
 
-  it('allows shared code to import the file upload types module', () => {
+  it('allows SDK code to import the file upload types module', () => {
     const result = plant(
-      shared,
+      sdkFile,
       "import type { FileUpload } from '@carbon/ai-chat-components/es/components/prompt-line/src/file-upload-types.js';"
     );
     // The planted import adds no edge beyond the listed exceptions.
@@ -361,31 +371,31 @@ describe('planted imports', () => {
 
   it('fails the custom-prefix build of an element-registering module', () => {
     const result = plant(
-      shared,
+      sdkFile,
       "import '@carbon/ai-chat-components/es-custom/components/markdown/index.js';"
     );
     expect(result.frameworks).toContain(
-      `src/shared/: ${shared} -> ../ai-chat-components/src/components/markdown/index.ts`
+      `src/sdk/: ${sdkFile} -> ../ai-chat-components/src/components/markdown/index.ts`
     );
   });
 
   it('fails a framework-free file that registers an element itself, even through an alias', () => {
     const result = plant(
-      shared,
+      sdkFile,
       "const registry = customElements;\nregistry.define('x-planted', class extends HTMLElement {});"
     );
     expect(result.frameworks).toContain(
-      `src/shared/: ${shared} -> customElements`
+      `src/sdk/: ${sdkFile} -> customElements`
     );
   });
 
   it('fails an import that leaves the package outside the components source', () => {
     const result = plant(
-      shared,
+      sdkFile,
       "import '../../../../ai-chat-components/package.json';"
     );
     expect(result.folders).toContain(
-      `${shared} -> ../ai-chat-components/package.json`
+      `${sdkFile} -> ../ai-chat-components/package.json`
     );
   });
 
@@ -393,17 +403,15 @@ describe('planted imports', () => {
     const types = 'src/types/config/CornersType.ts';
     const result = plant(
       types,
-      "export const load = () => import(('../../shared/utils/constants'));"
+      "export const load = () => import(('../../sdk/utils/constants'));"
     );
-    expect(result.folders).toContain(
-      `${types} -> src/shared/utils/constants.ts`
-    );
+    expect(result.folders).toContain(`${types} -> src/sdk/utils/constants.ts`);
   });
 
-  it('fails a framework that shared code reaches through a type', () => {
+  it('fails a framework that SDK code reaches through a type', () => {
     const types = 'src/types/config/CornersType.ts';
     expect(
       plant(types, "import type { TemplateResult } from 'lit';").frameworks
-    ).toContain(`src/shared/: ${types} -> lit`);
+    ).toContain(`src/sdk/: ${types} -> lit`);
   });
 });

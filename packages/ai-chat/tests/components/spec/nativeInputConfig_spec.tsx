@@ -18,7 +18,7 @@ import type InputActions from '../../../src/chat/components/input/native/InputAc
 import { ChatContext } from '../../../src/chat/contexts/ChatContext';
 import type { InputProps } from '../../../src/chat/utils/inputTypes';
 import type { InputConfig } from '../../../src/types/config/InputConfig';
-import actions from '../../../src/shared/store/actions';
+import actions from '../../../src/sdk/store/actions';
 import {
   createInputServiceManager,
   disconnectNativeInputHosts,

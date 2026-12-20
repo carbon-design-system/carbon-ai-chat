@@ -18,9 +18,9 @@ import PromptLine from '@carbon/ai-chat-components/es/components/prompt-line/src
 import '../../../src/chat/components/input/ChatInput';
 import type ChatInput from '../../../src/chat/components/input/ChatInput';
 import type { AppConfig } from '../../../src/types/state/AppConfig';
-import * as miscUtils from '../../../src/shared/utils/miscUtils';
-import actions from '../../../src/shared/store/actions';
-import { selectInputState } from '../../../src/shared/store/selectors';
+import * as miscUtils from '../../../src/sdk/utils/miscUtils';
+import actions from '../../../src/sdk/store/actions';
+import { selectInputState } from '../../../src/sdk/store/selectors';
 import type { InputFunctions } from '../../../src/chat/utils/inputTypes';
 import { WriteableElementName } from '../../../src/types/instance/WriteableElements';
 import {

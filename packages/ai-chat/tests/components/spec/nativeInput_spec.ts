@@ -24,10 +24,10 @@ import type {
   InputFunctions,
   InputProps,
 } from '../../../src/chat/utils/inputTypes';
-import actions from '../../../src/shared/store/actions';
-import { selectInputState } from '../../../src/shared/store/selectors';
+import actions from '../../../src/sdk/store/actions';
+import { selectInputState } from '../../../src/sdk/store/selectors';
 import * as draftUtils from '../../../src/chat/utils/restoreInputDraft';
-import * as miscUtils from '../../../src/shared/utils/miscUtils';
+import * as miscUtils from '../../../src/sdk/utils/miscUtils';
 import {
   applyConfigChange,
   createInputServiceManager,
@@ -39,7 +39,7 @@ import {
   setupBeforeEach,
   type TestViewStateProvider,
 } from '../../test_helpers';
-import { viewActions } from '../../../src/view/state';
+import { viewActions } from '../../../src/chat/state';
 
 function deferred<Value>() {
   let resolve: (value: Value) => void;

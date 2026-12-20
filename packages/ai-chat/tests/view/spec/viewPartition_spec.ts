@@ -7,10 +7,10 @@
  *  @license
  */
 
-import actions from '../../../src/shared/store/actions';
-import { setIsConnecting } from '../../../src/shared/store/humanAgentActions';
-import type { ServiceManager } from '../../../src/shared/services/ServiceManager';
-import type { AppStore } from '../../../src/shared/store/appStore';
+import actions from '../../../src/sdk/store/actions';
+import { setIsConnecting } from '../../../src/sdk/store/humanAgentActions';
+import type { ServiceManager } from '../../../src/sdk/services/ServiceManager';
+import type { AppStore } from '../../../src/sdk/store/appStore';
 import type {
   AppState,
   ConversationPersistedState,
@@ -26,9 +26,9 @@ import {
   MessageResponse,
   MessageResponseTypes,
 } from '../../../src/types/messaging/Messages';
-import { outputItemToLocalItem } from '../../../src/shared/schema/outputItemToLocalItem';
-import { viewActions } from '../../../src/view/state';
-import { UserSessionStorageService } from '../../../src/shared/services/UserSessionStorageService';
+import { outputItemToLocalItem } from '../../../src/sdk/schema/outputItemToLocalItem';
+import { viewActions } from '../../../src/chat/state';
+import { UserSessionStorageService } from '../../../src/sdk/services/UserSessionStorageService';
 import {
   createBaseConfig,
   makeConfigStore,
@@ -53,10 +53,10 @@ const conversationUploads: InputState['pendingUploads'] extends unknown[]
   ? true
   : false = true;
 
-// O5/O6: the store shared code sees has no view partition.
-type SharedStore = ServiceManager['store'];
-type SharedState = ReturnType<SharedStore['getState']>;
-const sharedSeesNoView: 'view' extends keyof SharedState ? false : true = true;
+// The store SDK code sees has no view partition.
+type SdkStore = ServiceManager['store'];
+type SdkState = ReturnType<SdkStore['getState']>;
+const sdkSeesNoView: 'view' extends keyof SdkState ? false : true = true;
 
 function agentMessage(id: string, type?: HumanAgentMessageType) {
   const message: MessageResponse = {
@@ -94,7 +94,7 @@ describe('the view partition', () => {
       noOverlap,
       noViewUploads,
       conversationUploads,
-      sharedSeesNoView,
+      sdkSeesNoView,
     ]).toEqual([true, true, true, true]);
   });
 
