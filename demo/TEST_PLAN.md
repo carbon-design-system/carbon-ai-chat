@@ -16,10 +16,19 @@ Automated upload checks: `input-actions-upload.spec.ts` covers file selection, p
 
 - Theme switching, layout config, direction switching (LTR/RTL)
 - Header, launcher, homescreen configuration
+- Launcher: keyboard open/dismiss, unread labels, live avatar config, reduced motion, and missing animation events, on the React host (float, LTR) and the web-component host (float, RTL) (`tests/native-launcher.spec.ts`).
+- Header menus: arrow keys, Escape focus return, and AI-label keyboard access, on the React host (float, LTR) and the web-component host (sidebar, RTL) (`tests/overflow-menu-arrow-navigation.spec.ts`).
+- Native panel frames: direct slot chains, custom event order, option reset, focus/reactivation, retained DOM/React state, and response, citation, and mobile-history openings on both hosts (`tests/native-panel-composition.spec.ts`).
+- Native autocomplete fixture: delayed list readiness, keyboard selection, retained React context and state, root replacement, borrowed elements, two chats, direct slots, editor focus, and narrow/wide height caps (`tests/native-autocomplete.spec.ts`). The production input uses the same native autocomplete owner.
+- Home starters and return actions: mouse and keyboard paths, input focus, narrow RTL layout, and both host paths (`tests/homescreen.spec.ts`).
 - Chat instance controls (focus, scroll, input visibility, restart)
+- Native shell lifecycle: phone viewport resize, same-parent moves with retained message/input and live regions, mobile programmatic-focus suppression, user focus, and close/reopen on both hosts (`tests/native-shell-lifecycle.spec.ts`).
+- Remount behavior: under **Chat Configuration → Lifecycle**, pick **Reuse the chat**, send a message, connect to an agent, then select **Remount the chat**. The new chat element keeps the transcript and the agent chat. With **New chat (default)**, a remount starts over; check that by hand. The reuse case runs on both hosts in `tests/remount-reuse.spec.ts`.
 - Slots, layout frame/content width settings
 - Writeable elements, layout frame/content width settings
 - Input "Expanded layout" toggle: editor fills its own full-width row; message actions + send control drop to a second row (actions to the start, send to the end); with the "Additional actions menu" enabled the `input.actions` render inline as icon buttons instead of in the "+" popover, and collapse into a "more" (⋯) overflow menu when the row is too narrow to fit them all (narrow the window / use a small layout to verify; confirm the hidden actions are reachable and fire from the menu). Verify non-expanded is unchanged and that toggling live reflows correctly (incl. RTL).
+- Native input actions: compact keyboard menus, disabled controls, links, fixed actions and responsive overflow; late prompt slots, consumer identity, focus, and 32px occupied layout on both hosts (`tests/native-input-actions.spec.ts`).
+- Built-in native input: check direct slots, Enter and Shift+Enter, public editor upgrades with selection, retained custom nodes, disabled textarea/rich focus, cleared and restored default placeholders, resumed editing, and concurrent length/upload live regions through both hosts (`tests/native-input.spec.ts`).
 - Writeable element `promptLineActionsEnd`: its slotted content (the green swatch in the demo) appears only when the input "Expanded layout" toggle is on; it is absent in the default compact layout.
 - Input "@mentions" / "/commands" toggles: enable one (or both) and reload — confirm the toggle stays "Enable" (query-string round-trip re-injects the callbacks). With "@mentions" on, type `@` anywhere in the message and pick a suggestion — confirm a chip renders. With "/commands" on, type `/` at the start of a line and pick a suggestion — confirm a chip renders; typing `/` mid-message should NOT open the picker. Delete a chip before sending and confirm it doesn't show up in the echoed response. Send a message with a mention/command chip and confirm the mock backend echoes the mention/command names in a text message before the normal canned response for the typed text, and the browser console shows no errors.
 
@@ -63,6 +72,16 @@ Menu links use the activation helper. They lack native anchor behavior, such as 
 - [ ] **Session management:** `instance.destroySession()`
 - [ ] **State access:** `instance.getState()`
 - [ ] **Custom panels:** `instance.customPanels`
+
+#### Built-in panel bodies
+
+Repeat in React and web-component modes, including RTL and a dark theme. Automated cases live in `tests/native-panel-bodies.spec.ts`.
+
+- [ ] **Disclaimer:** Use long HTML. Accept stays disabled until the text reaches the bottom. Use the keyboard to accept.
+- [ ] **Iframe:** Open an iframe response. Change its title without reloading it. Change its source and confirm fresh content.
+- [ ] **Error:** Call `updateCatastrophicErrorPanel` with markdown text. Change the title, text, retry flag, and locale while open.
+- [ ] **Prompts:** Request screen sharing through the mock service desk. Check footer focus, Escape, and both actions. Cover it with a higher-priority error, then close the error.
+- [ ] **Speech:** With a screen reader, check loading and prompt notices. A prompt that becomes active again must not speak twice.
 
 #### Stream completion reading position
 
@@ -273,6 +292,7 @@ Send messages to agents and test responses:
 - [ ] **"leave"** - Agent leaving chat
 - [ ] **"markdown"** - Markdown content
 - [ ] **"upload"** - File upload capability
+  - `tests/input-actions-upload.spec.ts`: select a text file through compact and expanded actions on both hosts; check pending state, limits, completion, and removal under strict CSP.
 - [ ] **"message throw"** - Message sending errors
 - [ ] **"video"** - Video response from agent
 - [ ] **"custom"** - Custom user-defined response

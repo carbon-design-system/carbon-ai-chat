@@ -7,10 +7,10 @@
  *  @license
  */
 
-import { RequestQueue } from '../../../src/chat/services/messaging/state/RequestQueue';
-import { MessageCoordinator } from '../../../src/chat/services/messaging/MessageCoordinator';
-import type { ServiceManager } from '../../../src/chat/services/ServiceManager';
-import type { PendingMessageRequest } from '../../../src/chat/services/messaging/pendingRequestTypes';
+import { RequestQueue } from '../../../src/sdk/services/messaging/state/RequestQueue';
+import { MessageCoordinator } from '../../../src/sdk/services/messaging/MessageCoordinator';
+import type { ServiceManager } from '../../../src/sdk/services/ServiceManager';
+import type { PendingMessageRequest } from '../../../src/sdk/services/messaging/pendingRequestTypes';
 
 it('keeps requests in FIFO order until the current request releases', () => {
   const queue = new RequestQueue<object>();

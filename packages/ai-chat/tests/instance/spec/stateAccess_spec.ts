@@ -8,7 +8,7 @@
  */
 
 import { act } from '@testing-library/react';
-import actions from '../../../src/chat/store/actions';
+import actions from '../../../src/sdk/store/actions';
 import { MessageState } from '../../../src/types/config/MessagingConfig';
 import {
   MessageResponse,
@@ -25,6 +25,7 @@ import {
   setupAfterEach,
   setupBeforeEach,
 } from '../../test_helpers';
+import { viewActions } from '../../../src/chat/state';
 
 describe('ChatInstance.state', () => {
   beforeEach(setupBeforeEach);
@@ -277,7 +278,7 @@ describe('ChatInstance.state', () => {
     expect(listener).not.toHaveBeenCalled();
     act(() => {
       store.dispatch(
-        actions.setAppStateValue('announceMessage', {
+        viewActions.setViewValue('announceMessage', {
           messageText: 'Private update',
         })
       );
