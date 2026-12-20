@@ -9,10 +9,10 @@
 
 import * as uuidUtils from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
 import type { PublicConfig } from '../../../src/types/config/PublicConfig';
-import type { PendingMessageRequest } from '../../../src/chat/services/messaging/pendingRequestTypes';
-import { MessageCoordinator } from '../../../src/chat/services/messaging/MessageCoordinator';
-import { ServiceManager } from '../../../src/chat/services/ServiceManager';
-import storeActions from '../../../src/chat/store/actions';
+import type { PendingMessageRequest } from '../../../src/sdk/services/messaging/pendingRequestTypes';
+import { MessageCoordinator } from '../../../src/sdk/services/messaging/MessageCoordinator';
+import { ServiceManager } from '../../../src/sdk/services/ServiceManager';
+import storeActions from '../../../src/sdk/store/actions';
 import {
   MessageRequest,
   MessageInputType,
@@ -21,7 +21,7 @@ import {
   BusEventType,
   MessageSendSource,
 } from '../../../src/types/events/eventBusTypes';
-import { resolvablePromise } from '../../../src/chat/utils/resolvablePromise';
+import { resolvablePromise } from '../../../src/sdk/utils/resolvablePromise';
 import { OnErrorType } from '../../../src/types/config/ErrorConfig';
 import { CancellationReason } from '../../../src/types/config/MessagingConfig';
 
@@ -74,7 +74,6 @@ const createServiceManagerStub = (
             messageLoadingIndicatorTimeoutSecs: 0,
           },
         },
-        derived: {},
       },
       languagePack: {
         errors_singleMessage: 'error',
@@ -605,6 +604,7 @@ describe('MessageService', () => {
         errorType: OnErrorType.MESSAGE_COMMUNICATION,
         message: CancellationReason.TIMEOUT,
         otherData: undefined,
+        messageID: 'm-timeout',
       });
     } finally {
       startSpy.mockRestore();
@@ -1431,7 +1431,7 @@ it('uses retained stream metadata when controller aliases and queue membership a
   expect(serviceManager.messageCoordinator.isRequestStopped('request')).toBe(
     true
   );
-  expect(
-    serviceManager.messageCoordinator.isRequestStoppedByUser('request')
-  ).toBe(true);
+  expect(serviceManager.messageCoordinator.dropsLatePartials('request')).toBe(
+    true
+  );
 });

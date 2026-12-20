@@ -25,13 +25,10 @@ import { ChatInstance } from '../../../src/types/instance/ChatInstance';
 import { BusEventType } from '../../../src/types/events/eventBusTypes';
 import { PublicConfig } from '../../../src/types/config/PublicConfig';
 import { CancellationReason } from '../../../src/types/config/MessagingConfig';
-import { AppState } from '../../../src/types/state/AppState';
+import { ConversationState } from '../../../src/types/state/AppState';
 import { MessageResponseTypes } from '../../../src/types/messaging/Messages';
-import { selectStopStreamingButtonVisible } from '../../../src/chat/store/selectors';
-import {
-  createAppConfig,
-  createInitialState,
-} from '../../../src/chat/store/doCreateStore';
+import { selectStopStreamingButtonVisible } from '../../../src/sdk/store/selectors';
+import { createInitialState } from '../../../src/sdk/store/doCreateStore';
 import {
   getChatShadowRoot,
   mockCustomSendMessage,
@@ -39,11 +36,14 @@ import {
   setupBeforeEach,
 } from '../../test_helpers';
 
-function stateFor(config: PublicConfig): AppState {
-  return createInitialState(createAppConfig(config));
+function stateFor(config: PublicConfig): ConversationState {
+  return createInitialState({ public: config });
 }
 
-function withButtonState(state: AppState, isVisible: boolean): AppState {
+function withButtonState(
+  state: ConversationState,
+  isVisible: boolean
+): ConversationState {
   return {
     ...state,
     assistantInputState: {
@@ -56,7 +56,7 @@ function withButtonState(state: AppState, isVisible: boolean): AppState {
   };
 }
 
-function connectedToHumanAgent(state: AppState): AppState {
+function connectedToHumanAgent(state: ConversationState): ConversationState {
   return {
     ...state,
     persistedToBrowserStorage: {
