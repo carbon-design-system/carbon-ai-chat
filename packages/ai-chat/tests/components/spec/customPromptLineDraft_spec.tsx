@@ -7,28 +7,46 @@
  *  @license
  */
 
-import React from 'react';
-import { act, render, waitFor } from '@testing-library/react';
-import type { JSONContent } from '@tiptap/core';
+import { ReactiveElement } from 'lit';
+import { waitFor } from '@testing-library/react';
+import { Mark, type Extension, type JSONContent } from '@tiptap/core';
 import {
   getRawText,
   textToDoc,
 } from '@carbon/ai-chat-components/es/components/prompt-line/index.js';
-import { StoreProvider } from '../../../src/chat/providers/StoreProvider';
-import { ServiceManagerContext } from '../../../src/chat/contexts/ServiceManagerContext';
-import { IntlProvider } from '../../../src/chat/providers/IntlProvider';
-import { AriaAnnouncerContext } from '../../../src/chat/contexts/AriaAnnouncerContext';
-import { createIntl } from '../../../src/chat/utils/i18n';
-import actions from '../../../src/chat/store/actions';
-import { selectInputState } from '../../../src/chat/store/selectors';
+import PromptLine from '@carbon/ai-chat-components/es/components/aichat-prompt-line/aichat-prompt-line.js';
+import '../../../src/chat/components/input/ChatInput';
+import type ChatInput from '../../../src/chat/components/input/ChatInput';
+import type { AppConfig } from '../../../src/types/state/AppConfig';
+import * as miscUtils from '../../../src/sdk/utils/miscUtils';
+import actions from '../../../src/sdk/store/actions';
+import { selectInputState } from '../../../src/sdk/store/selectors';
+import type { InputFunctions } from '../../../src/chat/utils/inputTypes';
 import { WriteableElementName } from '../../../src/types/instance/WriteableElements';
 import {
+  createInputServiceManager,
+  disconnectNativeInputHosts,
   makeConfigStore,
+  mountNativeInputHost,
   setupBeforeEach,
   setupAfterEach,
 } from '../../test_helpers';
+import '../../../src/chat/components/register';
 
-const testIntl = createIntl({ locale: 'en', messages: {} });
+const draftStores = new WeakMap<
+  ChatInput,
+  ReturnType<typeof makeConfigStore>
+>();
+const originalReady = Object.getOwnPropertyDescriptor(
+  ReactiveElement.prototype,
+  'updateComplete'
+).get;
+const originalEnsureEditor = PromptLine.prototype.ensureEditor;
+const bold = Mark.create({
+  name: 'bold',
+  parseHTML: () => [{ tag: 'strong' }],
+  renderHTML: () => ['strong', 0],
+}) as unknown as Extension;
 const plain = {
   type: 'doc',
   content: [
@@ -47,91 +65,30 @@ const rich = {
   ],
 };
 let ready: Promise<boolean>;
-let upgrade: Promise<any>;
-let capturedSend: (event: CustomEvent) => void;
-let capturedChange: (event: CustomEvent) => void;
-const ensureEditor = jest.fn();
-const setContent = jest.fn();
+let upgrade: Promise<void>;
+let ensureEditor: jest.SpyInstance;
+let setContent: jest.SpyInstance;
+let restoreErrors: jest.SpyInstance;
 
-jest.mock('@carbon/ai-chat-components/es/react/prompt-line-shell.js', () => ({
-  __esModule: true,
-  default: ({ children }: { children: React.ReactNode }) => (
-    <div>{children}</div>
-  ),
-}));
-jest.mock('@carbon/ai-chat-components/es/react/prompt-line.js', () => {
-  const Prompt = React.forwardRef((props: any, ref: React.Ref<unknown>) => {
-    const [value, setValue] = React.useState('');
-    const propsRef = React.useRef(props);
-    propsRef.current = props;
-    const currentValue = React.useRef(value);
-    capturedSend = props.onSendIntent;
-    capturedChange = props.onChange;
-    React.useImperativeHandle(
-      ref,
-      () => ({
-        updateComplete: ready,
-        getValue: () => currentValue.current,
-        getEditor: (): null => null,
-        ensureEditor: () => {
-          ensureEditor();
-          return upgrade;
-        },
-        setContent: (content: string | JSONContent) => {
-          setContent(content);
-          const rawValue =
-            typeof content === 'string' ? content : getRawText(content);
-          currentValue.current = rawValue;
-          setValue(rawValue);
-          propsRef.current.onChange(
-            new CustomEvent('change', {
-              detail: {
-                rawValue,
-                content:
-                  typeof content === 'string'
-                    ? {
-                        type: 'doc',
-                        content: [
-                          {
-                            type: 'paragraph',
-                            content: [{ type: 'text', text: rawValue }],
-                          },
-                        ],
-                      }
-                    : content,
-              },
-            })
-          );
-        },
-        clearContent: () => {
-          currentValue.current = '';
-          setValue('');
-        },
-        resetHistory: () => {},
-      }),
-      []
-    );
-    return <textarea aria-label="Draft" value={value} readOnly />;
-  });
-  Prompt.displayName = 'Prompt';
-  return { __esModule: true, default: Prompt };
-});
-jest.mock(
-  '@carbon/ai-chat-components/es/react/hooks/useChatAutocomplete.js',
-  () => ({
-    useChatAutocomplete: (): {
-      onTriggerChange: () => void;
-      autocompleteContent: null;
-    } => ({ onTriggerChange: () => {}, autocompleteContent: null }),
-  })
-);
-
-function deferred<T>() {
-  let resolve: (value: T) => void;
-  const promise = new Promise<T>((resolver) => {
+function deferred<Value>() {
+  let resolve: (value: Value) => void;
+  const promise = new Promise<Value>((resolver) => {
     resolve = resolver;
   });
-  return { promise, resolve: (value: T) => resolve(value) };
+  return { promise, resolve: (value: Value) => resolve(value) };
+}
+
+// Not the shared flushNativeInput: this spec patches updateComplete, so it
+// reads the prompt line's readiness through the original getter.
+async function flush(view: ChatInput) {
+  for (let index = 0; index < 5; index += 1) {
+    await Promise.resolve();
+    await view.updateComplete;
+    const prompt = view.querySelector<PromptLine>('cds-aichat-prompt-line');
+    if (prompt) {
+      await originalReady.call(prompt);
+    }
+  }
 }
 
 async function setup(
@@ -139,82 +96,164 @@ async function setup(
   visible = true,
   restoreDraft = true
 ) {
-  const { Input } = await import('../../../src/chat/components/input/Input');
   const store = makeConfigStore({});
   store.dispatch(
     actions.updateInputState({ rawValue: getRawText(content), content }, false)
   );
-  let inputFunctions: unknown;
   const wrapper = document.createElement('div');
-  const serviceManager = {
-    store,
-    writeableElements: { [WriteableElementName.CUSTOM_PROMPT_LINE]: wrapper },
+  const { manager: serviceManager } = createInputServiceManager(store, {
     instance: {
       writeableElements: { [WriteableElementName.CUSTOM_PROMPT_LINE]: wrapper },
     },
-    setInputFunctionsRef: jest.fn((value) => {
-      inputFunctions = value;
-    }),
-    getInputFunctionsRef: () => inputFunctions,
-  } as any;
-  const onSendInput = jest.fn();
-  const onStopStreaming = jest.fn();
-  const tree = (isInputVisible: boolean) => (
-    <StoreProvider store={store}>
-      <IntlProvider intl={testIntl}>
-        <AriaAnnouncerContext.Provider value={jest.fn()}>
-          <ServiceManagerContext.Provider value={serviceManager}>
-            <Input
-              disableInput={false}
-              disableSend={false}
-              isInputVisible={isInputVisible}
-              trackInputState
-              restoreDraft={restoreDraft}
-              onSendInput={onSendInput}
-              onStopStreaming={onStopStreaming}
-            />
-          </ServiceManagerContext.Provider>
-        </AriaAnnouncerContext.Provider>
-      </IntlProvider>
-    </StoreProvider>
+  });
+  const { provider, owner } = await mountNativeInputHost(serviceManager);
+  let inputFunctions: InputFunctions | null = null;
+  const view = document.createElement('cds-aichat-chat-input');
+  // The shell publishes whatever handle this event carries.
+  view.addEventListener(
+    'cds-aichat-input-handle-change',
+    (event: CustomEvent<InputFunctions | null>) => {
+      inputFunctions = event.detail;
+    }
   );
-  const view = render(tree(visible));
+  const published = () => inputFunctions;
+  const onSendInput = jest.fn();
+  let displayContent: JSONContent;
+  view.addEventListener(
+    'cds-aichat-prompt-change',
+    (event: CustomEvent<{ content?: JSONContent }>) => {
+      displayContent = event.detail.content;
+    }
+  );
+  view.inputProps = {
+    disableInput: false,
+    disableSend: false,
+    isInputVisible: visible,
+    trackInputState: true,
+    restoreDraft,
+    onSendInput,
+    onStopStreaming: async () => {},
+  };
+  view.contentOwner = owner;
+  draftStores.set(view, store);
+  provider.shadowRoot.append(view);
+  await flush(view);
   return {
-    ...view,
+    view,
+    published,
     store,
     serviceManager,
     wrapper,
     onSendInput,
-    setVisible: (next: boolean) => view.rerender(tree(next)),
+    displayContent: () => displayContent,
+    prompt: () => view.querySelector<PromptLine>('cds-aichat-prompt-line'),
+    setVisible: async (next: boolean) => {
+      view.inputProps = { ...view.inputProps, isInputVisible: next };
+      await flush(view);
+    },
+    unmount: async () => {
+      view.remove();
+      await Promise.resolve();
+    },
   };
+}
+
+async function expectDraft(
+  fixture: Awaited<ReturnType<typeof setup>>,
+  text: string
+) {
+  await fixture.view.ready;
+  expect(fixture.serviceManager.actions.errorOccurred).not.toHaveBeenCalled();
+  expect(restoreErrors).not.toHaveBeenCalled();
+  await waitFor(() => {
+    const prompt = fixture.prompt();
+    expect(prompt.getValue()).toBe(text);
+    const editor = prompt.getEditor();
+    if (editor) {
+      expect(editor.view.dom.textContent).toBe(text);
+    } else {
+      expect(prompt.querySelector('textarea')).toHaveValue(text);
+    }
+  });
+}
+
+function send(prompt: PromptLine) {
+  prompt.dispatchEvent(
+    new CustomEvent('cds-aichat-prompt-send-intent', {
+      bubbles: true,
+      composed: true,
+    })
+  );
 }
 
 describe('custom prompt line draft restoration', () => {
   beforeEach(() => {
     setupBeforeEach();
     ready = Promise.resolve(true);
-    upgrade = Promise.resolve({});
-    ensureEditor.mockClear();
-    setContent.mockClear();
+    upgrade = Promise.resolve();
+    jest
+      .spyOn(PromptLine.prototype, 'updateComplete', 'get')
+      .mockImplementation(function (this: PromptLine) {
+        const updated = originalReady.call(this) as Promise<boolean>;
+        return ready.then(() => updated);
+      });
+    ensureEditor = jest
+      .spyOn(PromptLine.prototype, 'ensureEditor')
+      .mockImplementation(function (this: PromptLine) {
+        return upgrade.then(async () => {
+          // Configure the fixture mark through its owner only after the lazy upgrade gate.
+          const view = this.closest<ChatInput>('cds-aichat-chat-input');
+          const store = draftStores.get(view);
+          const config = store.getState().config;
+          const extensions = config.public.input?.tiptap?.extensions ?? [];
+          if (!extensions.includes(bold)) {
+            const next: AppConfig = {
+              ...config,
+              public: {
+                ...config.public,
+                input: {
+                  ...config.public.input,
+                  tiptap: {
+                    ...config.public.input?.tiptap,
+                    extensions: [...extensions, bold],
+                  },
+                },
+              },
+            };
+            store.dispatch(actions.changeState({ config: next }));
+          }
+          await flush(view);
+          await this.updateComplete;
+          return originalEnsureEditor.call(this);
+        });
+      });
+    setContent = jest.spyOn(PromptLine.prototype, 'setContent');
+    restoreErrors = jest.spyOn(miscUtils, 'consoleError');
   });
-  afterEach(setupAfterEach);
+  afterEach(async () => {
+    document.body.replaceChildren();
+    await Promise.resolve();
+    disconnectNativeInputHosts();
+    expect(restoreErrors).not.toHaveBeenCalled();
+    jest.restoreAllMocks();
+    setupAfterEach();
+  });
 
   it('restores visible plain text after the surface is ready without loading an editor', async () => {
     const gate = deferred<boolean>();
     ready = gate.promise;
-    const view = await setup();
+    const fixture = await setup();
     expect(setContent).not.toHaveBeenCalled();
-    await act(async () => {
-      gate.resolve(true);
-    });
-    expect(view.getByRole('textbox')).toHaveValue('parked draft');
+    gate.resolve(true);
+    await expectDraft(fixture, 'parked draft');
     expect(ensureEditor).not.toHaveBeenCalled();
+    expect(fixture.prompt().getEditor()).toBeNull();
   });
 
   it('restores literal HTML-looking text and repeated edge newlines as hard breaks', async () => {
     const text = '\n<tag>\n\nlast\n';
-    const view = await setup(textToDoc(text));
-    await waitFor(() => expect(view.getByRole('textbox')).toHaveValue(text));
+    const fixture = await setup(textToDoc(text));
+    await expectDraft(fixture, text);
     expect(setContent).toHaveBeenLastCalledWith({
       type: 'doc',
       content: [
@@ -235,54 +274,52 @@ describe('custom prompt line draft restoration', () => {
   });
 
   it('restores the rich document and sends its display content', async () => {
-    const view = await setup(rich);
-    await waitFor(() =>
-      expect(view.getByRole('textbox')).toHaveValue('parked draft')
-    );
+    const fixture = await setup(rich);
+    await expectDraft(fixture, 'parked draft');
     expect(ensureEditor).toHaveBeenCalledTimes(1);
     expect(setContent).toHaveBeenCalledWith(rich);
-    act(() => capturedSend(new CustomEvent('send-intent')));
-    expect(view.onSendInput).toHaveBeenCalledWith('parked draft', rich);
+    const displayed = fixture.displayContent();
+    expect(displayed).toEqual(rich);
+    expect(selectInputState(fixture.store.getState()).content).toEqual(rich);
+    send(fixture.prompt());
+    expect(fixture.onSendInput).toHaveBeenCalledWith('parked draft', rich);
+    expect(fixture.onSendInput.mock.calls[0][1]).toBe(displayed);
   });
 
   it('keeps restoration pending while the fallback is hidden', async () => {
-    const view = await setup(rich, false);
+    const fixture = await setup(rich, false);
+    expect(fixture.prompt()).toBeNull();
     expect(setContent).not.toHaveBeenCalled();
-    view.setVisible(true);
-    await waitFor(() =>
-      expect(view.getByRole('textbox')).toHaveValue('parked draft')
-    );
+    await fixture.setVisible(true);
+    await expectDraft(fixture, 'parked draft');
     expect(setContent).toHaveBeenCalledWith(rich);
   });
 
   it('restores again when visibility remounts the built-in surface', async () => {
-    const view = await setup();
-    await waitFor(() =>
-      expect(view.getByRole('textbox')).toHaveValue('parked draft')
-    );
-    view.setVisible(false);
-    view.setVisible(true);
-    await waitFor(() =>
-      expect(view.getByRole('textbox')).toHaveValue('parked draft')
-    );
+    const fixture = await setup();
+    await expectDraft(fixture, 'parked draft');
+    const original = fixture.prompt();
+    await fixture.setVisible(false);
+    expect(fixture.prompt()).toBeNull();
+    await fixture.setVisible(true);
+    await expectDraft(fixture, 'parked draft');
+    expect(fixture.prompt()).not.toBe(original);
   });
 
   it('cancels restoration when the input unmounts before readiness', async () => {
     const gate = deferred<boolean>();
     ready = gate.promise;
-    const view = await setup();
-    view.unmount();
-    await act(async () => {
-      gate.resolve(true);
-    });
+    const fixture = await setup();
+    await fixture.unmount();
+    gate.resolve(true);
+    await flush(fixture.view);
     expect(setContent).not.toHaveBeenCalled();
-    expect(view.serviceManager.getInputFunctionsRef()).toBeNull();
+    expect(fixture.published()).toBeNull();
   });
 
   it('shows a draft staged before a normal first mount, once', async () => {
-    const view = await setup(plain, true, false);
-    await act(async () => {});
-    expect(view.getByRole('textbox')).toHaveValue('parked draft');
+    const fixture = await setup(plain, true, false);
+    await expectDraft(fixture, 'parked draft');
     expect(setContent.mock.calls).toEqual([[plain]]);
     expect(ensureEditor).not.toHaveBeenCalled();
   });
@@ -290,19 +327,16 @@ describe('custom prompt line draft restoration', () => {
   it('reads the current draft after readiness, including a cleared parked draft', async () => {
     const gate = deferred<boolean>();
     ready = gate.promise;
-    const view = await setup(rich);
-    act(() =>
-      view.store.dispatch(
-        actions.updateInputState(
-          { rawValue: '', content: { type: 'doc', content: [] } },
-          false
-        )
+    const fixture = await setup(rich);
+    fixture.store.dispatch(
+      actions.updateInputState(
+        { rawValue: '', content: { type: 'doc', content: [] } },
+        false
       )
     );
     setContent.mockClear();
-    await act(async () => {
-      gate.resolve(true);
-    });
+    gate.resolve(true);
+    await expectDraft(fixture, '');
     expect(setContent).toHaveBeenLastCalledWith({
       type: 'doc',
       content: [{ type: 'paragraph' }],
@@ -311,46 +345,48 @@ describe('custom prompt line draft restoration', () => {
   });
 
   it('does not overwrite newer typing while the rich editor loads', async () => {
-    const gate = deferred<any>();
+    const gate = deferred<void>();
     upgrade = gate.promise;
-    const view = await setup(rich);
+    const fixture = await setup(rich);
     await waitFor(() => expect(ensureEditor).toHaveBeenCalled());
-    act(() =>
-      capturedChange(
-        new CustomEvent('change', {
-          detail: { rawValue: 'new draft', content: plain },
-        })
-      )
+    fixture.prompt().dispatchEvent(
+      new CustomEvent('cds-aichat-prompt-change', {
+        detail: { rawValue: 'new draft', content: plain },
+        bubbles: true,
+        composed: true,
+      })
     );
-    await act(async () => {
-      gate.resolve({});
-    });
+    gate.resolve();
+    await fixture.view.ready;
     expect(setContent).not.toHaveBeenCalledWith(rich);
-    expect(selectInputState(view.store.getState()).rawValue).toBe('new draft');
+    expect(selectInputState(fixture.store.getState()).rawValue).toBe(
+      'new draft'
+    );
   });
 
   it('cancels a restore when custom content returns during the upgrade', async () => {
-    const gate = deferred<any>();
+    const gate = deferred<void>();
     upgrade = gate.promise;
-    const view = await setup(rich);
+    const fixture = await setup(rich);
     await waitFor(() => expect(ensureEditor).toHaveBeenCalled());
-    view.wrapper.appendChild(document.createElement('input'));
-    await act(async () => {
-      gate.resolve({});
-    });
+    fixture.wrapper.appendChild(document.createElement('input'));
+    gate.resolve();
+    await fixture.view.ready;
     expect(setContent).not.toHaveBeenCalled();
+    expect(selectInputState(fixture.store.getState()).content).toBe(rich);
   });
 
   it.each(['surface readiness', 'editor upgrade'])(
     'restores the current human-agent draft after switching during %s',
     async (phase) => {
-      const gate = deferred<any>();
+      const readyGate = deferred<boolean>();
+      const upgradeGate = deferred<void>();
       if (phase === 'surface readiness') {
-        ready = gate.promise;
+        ready = readyGate.promise;
       } else {
-        upgrade = gate.promise;
+        upgrade = upgradeGate.promise;
       }
-      const view = await setup(rich);
+      const fixture = await setup(rich);
       if (phase === 'editor upgrade') {
         await waitFor(() => expect(ensureEditor).toHaveBeenCalled());
       }
@@ -365,45 +401,51 @@ describe('custom prompt line draft restoration', () => {
           },
         ],
       };
-      act(() => {
-        view.store.dispatch(
-          actions.updateInputState(
-            { rawValue: 'agent draft', content: agentDraft },
-            true
-          )
-        );
-        view.store.dispatch(
-          actions.changeState({
-            persistedToBrowserStorage: {
-              humanAgentState: { isConnected: true },
-            },
-          })
-        );
-      });
-      await act(async () => gate.resolve(true));
-      await waitFor(() =>
-        expect(view.getByRole('textbox')).toHaveValue('agent draft')
+      fixture.store.dispatch(
+        actions.updateInputState(
+          { rawValue: 'agent draft', content: agentDraft },
+          true
+        )
       );
+      fixture.store.dispatch(
+        actions.changeState({
+          persistedToBrowserStorage: {
+            humanAgentState: { isConnected: true },
+          },
+        })
+      );
+      readyGate.resolve(true);
+      upgradeGate.resolve();
+      await flush(fixture.view);
+      await expectDraft(fixture, 'agent draft');
       expect(setContent).not.toHaveBeenCalledWith(rich);
-      expect(selectInputState(view.store.getState()).content).toEqual(
+      const displayed = fixture.displayContent();
+      expect(displayed).toEqual(agentDraft);
+      expect(selectInputState(fixture.store.getState()).content).toEqual(
         agentDraft
       );
-      expect(view.store.getState().assistantInputState.content).toEqual(rich);
-      act(() => capturedSend(new CustomEvent('send-intent')));
-      expect(view.onSendInput).toHaveBeenCalledWith('agent draft', agentDraft);
+      expect(fixture.store.getState().assistantInputState.content).toEqual(
+        rich
+      );
+      send(fixture.prompt());
+      expect(fixture.onSendInput).toHaveBeenCalledWith(
+        'agent draft',
+        agentDraft
+      );
+      expect(fixture.onSendInput.mock.calls[0][1]).toBe(displayed);
     }
   );
 
-  it('clears built-in focus on unmount without clearing a newer handle', async () => {
-    const view = await setup();
-    await waitFor(() => expect(setContent).toHaveBeenCalled());
-    act(() =>
-      view.store.dispatch(actions.updateInputState({ focused: true }, false))
-    );
-    const replacement = {};
-    view.serviceManager.setInputFunctionsRef(replacement);
-    view.unmount();
-    expect(selectInputState(view.store.getState()).focused).toBe(false);
-    expect(view.serviceManager.getInputFunctionsRef()).toBe(replacement);
+  // The shell owns the one input handle and keeps a newer one when an older
+  // input retires; nativeShellLifecycle_spec proves that. The input only
+  // reports its own retirement.
+  it('clears built-in focus on unmount and reports its handle gone', async () => {
+    const fixture = await setup();
+    await expectDraft(fixture, 'parked draft');
+    expect(fixture.published()).toBe(fixture.view.inputFunctions);
+    fixture.store.dispatch(actions.updateInputState({ focused: true }, false));
+    await fixture.unmount();
+    expect(selectInputState(fixture.store.getState()).focused).toBe(false);
+    expect(fixture.published()).toBeNull();
   });
 });

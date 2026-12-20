@@ -8,12 +8,12 @@
  */
 
 import { makeConfigStore } from '../../test_helpers';
-import { MessageCoordinator } from '../../../src/chat/services/messaging/MessageCoordinator';
-import { HydrationService } from '../../../src/chat/services/HydrationService';
-import { FullResponseWorkflow } from '../../../src/chat/services/messaging/FullResponseWorkflow';
-import type { MessagePresentationPort } from '../../../src/chat/services/messaging/presentationPort';
-import { ServiceManager } from '../../../src/chat/services/ServiceManager';
-import { resolvablePromise } from '../../../src/chat/utils/resolvablePromise';
+import { MessageCoordinator } from '../../../src/sdk/services/messaging/MessageCoordinator';
+import { HydrationService } from '../../../src/sdk/services/HydrationService';
+import { FullResponseWorkflow } from '../../../src/sdk/services/messaging/FullResponseWorkflow';
+import type { MessagePresentationPort } from '../../../src/sdk/services/messaging/presentationPort';
+import { ServiceManager } from '../../../src/sdk/services/ServiceManager';
+import { resolvablePromise } from '../../../src/sdk/utils/resolvablePromise';
 import { PublicConfig } from '../../../src/types/config/PublicConfig';
 import { MessageState } from '../../../src/types/config/MessagingConfig';
 import {
@@ -28,6 +28,7 @@ import {
   MessageResponse,
   MessageResponseTypes,
 } from '../../../src/types/messaging/Messages';
+import { withMessagingView, withViewCounters } from '../helpers/viewBindings';
 
 function createHarness(config: PublicConfig = {}) {
   const store = makeConfigStore({ messaging: {}, ...config });
@@ -70,6 +71,7 @@ function createHarness(config: PublicConfig = {}) {
     });
   }
   manager.hydrationService = new HydrationService(manager);
+  withViewCounters(manager);
   const service = manager.messageCoordinator;
 
   const localItems = () => {
@@ -129,9 +131,7 @@ describe('Full response core', () => {
     expect(localItems().map((local) => local.item)).toEqual([
       textItem('Before'),
     ]);
-    expect(store.getState().assistantMessageState.isMessageLoadingCounter).toBe(
-      1
-    );
+    expect(store.getState().view.isMessageLoadingCounter).toBe(1);
 
     await jest.advanceTimersByTimeAsync(999);
     expect(localItems()).toHaveLength(1);
@@ -141,9 +141,7 @@ describe('Full response core', () => {
       textItem('Before'),
       textItem('After'),
     ]);
-    expect(store.getState().assistantMessageState.isMessageLoadingCounter).toBe(
-      0
-    );
+    expect(store.getState().view.isMessageLoadingCounter).toBe(0);
   });
 
   it('retains the write until a delayed receive callback finishes after its reveal', async () => {
@@ -420,9 +418,7 @@ describe('Full response core', () => {
 
     expect(localItems()).toEqual([]);
     expect(store.getState().allMessagesByID).toEqual({});
-    expect(store.getState().assistantMessageState.isMessageLoadingCounter).toBe(
-      0
-    );
+    expect(store.getState().view.isMessageLoadingCounter).toBe(0);
   });
 
   it('drops a message when the conversation restarts during pre:receive', async () => {
@@ -567,8 +563,7 @@ describe('Full response core', () => {
       .spyOn(FullResponseWorkflow.prototype, 'removeMessages')
       .mockReturnValue(pending);
     const service = new MessageCoordinator(
-      {} as ServiceManager,
-      {} as MessagePresentationPort
+      withMessagingView({} as ServiceManager, {} as MessagePresentationPort)
     );
     expect(service.receive(response())).toBe(pending);
     expect(service.removeMessages(['response-1'])).toBe(pending);

@@ -17,15 +17,15 @@
 import React, { ReactElement } from 'react';
 import { render, act } from '@testing-library/react';
 
-import { StoreProvider } from '../../../src/chat/providers/StoreProvider';
 import { useSelector } from '../../../src/chat/hooks/useSelector';
 import { selectMessagesState } from '../../../src/chat/components-legacy/MessagesComponent';
-import { selectLanguagePack } from '../../../src/chat/store/selectors';
-import actions from '../../../src/chat/store/actions';
-import { shallowEqual } from '../../../src/chat/store/appStore';
+import { selectLanguagePack } from '../../../src/sdk/store/selectors';
+import actions from '../../../src/sdk/store/actions';
+import { viewActions } from '../../../src/chat/state';
+import { shallowEqual } from '../../../src/sdk/store/appStore';
 import { AppState } from '../../../src/types/state/AppState';
 import { PublicConfig } from '../../../src/types/config/PublicConfig';
-import { makeConfigStore } from '../../test_helpers';
+import { makeConfigStore, TestChatContext } from '../../test_helpers';
 
 const makeStore = makeConfigStore;
 
@@ -51,9 +51,9 @@ describe('render hardening', () => {
     }
 
     render(
-      <StoreProvider store={store}>
+      <TestChatContext store={store}>
         <MessagesBagProbe />
-      </StoreProvider>
+      </TestChatContext>
     );
     expect(messageBagRenders).toBe(1);
 
@@ -77,14 +77,10 @@ describe('render hardening', () => {
     });
     expect(messageBagRenders).toBe(1);
 
-    // Sanity: a field the bag actually reads (persisted storage) re-renders it.
+    // Sanity: a field the bag actually reads (the accepted disclaimers)
+    // re-renders it. The list reads messages from public state now.
     act(() => {
-      store.dispatch(
-        actions.setAppStateValue('persistedToBrowserStorage', {
-          ...store.getState().persistedToBrowserStorage,
-          hasSentNonWelcomeMessage: true,
-        })
-      );
+      store.dispatch(viewActions.acceptDisclaimer());
     });
     expect(messageBagRenders).toBe(2);
   });
@@ -103,16 +99,16 @@ describe('render hardening', () => {
       return null;
     }
     function HeaderProbe(): ReactElement {
-      useSelector((s: AppState) => s.config.derived.header);
+      useSelector((s: AppState) => s.view.derivedConfig.header);
       headerRenders += 1;
       return null;
     }
 
     render(
-      <StoreProvider store={store}>
+      <TestChatContext store={store}>
         <LanguagePackProbe />
         <HeaderProbe />
-      </StoreProvider>
+      </TestChatContext>
     );
     expect(languagePackRenders).toBe(1);
     expect(headerRenders).toBe(1);

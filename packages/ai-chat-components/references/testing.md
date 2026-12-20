@@ -6,10 +6,10 @@ Tests are colocated with source (opposite of `@carbon/ai-chat`, which puts specs
 
 ## Two runners
 
-| Runner                   | Covers              | Location                                      | Command                       |
-| ------------------------ | ------------------- | --------------------------------------------- | ----------------------------- |
-| `@web/test-runner` (WTR) | Lit custom elements | `src/components/<c>/__tests__/<name>.test.ts` | `npm run test:web-components` |
-| Jest                     | React wrappers      | `src/react/__tests__/<file>.test.ts`          | `npm run test:react`          |
+| Runner | Covers | Location | Command |
+| --- | --- | --- | --- |
+| `@web/test-runner` (WTR) | Lit custom elements, and the browser tests in `src/globals/` | `src/components/<c>/__tests__/<name>.test.ts`, plus the `globals/` files its scripts name | `npm run test:web-components` |
+| Jest | React wrappers | `src/react/__tests__/<file>.test.ts` | `npm run test:react` |
 
 Registration helper browser tests live in `src/globals/__tests__/`. The WTR scripts include that folder; Jest excludes its browser test. Do not widen WTR to all `globals/`: other folders contain Jest tests.
 

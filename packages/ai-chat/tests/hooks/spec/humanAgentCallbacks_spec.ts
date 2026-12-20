@@ -7,53 +7,72 @@
  *  @license
  */
 
-import { HumanAgentCallbacks } from '../../../src/chat/services/haa/humanAgentCallbacks';
-import type { ServiceManager } from '../../../src/chat/services/ServiceManager';
+import { HumanAgentCallbacks } from '../../../src/chat/services/humanAgentCallbacks';
+import { ChatMountState } from '../../../src/chat/services/chatMountState';
+import type { ServiceManager } from '../../../src/sdk/services/ServiceManager';
+import { answerPrompt } from '../../../src/chat/state';
+import { chatStore } from '../../../src/chat/services/attachChatView';
+import { makeConfigStore } from '../../test_helpers';
 
 function setup() {
-  const state = {
-    persistedToBrowserStorage: { humanAgentState: { isConnected: false } },
-  };
+  const state = { humanAgent: { isConnected: false } };
   const service = {
     endChat: jest.fn(),
     userTyping: jest.fn(),
     filesSelectedForUpload: jest.fn(),
   };
   const manager = {
-    store: { getState: () => state },
+    instance: { state: { get: () => state } },
     humanAgentService: service,
+    store: makeConfigStore({}),
   } as unknown as ServiceManager;
   const focus = jest.fn();
+  const viewState = new ChatMountState(manager, { width: 0, height: 0 });
   return {
     state,
     service,
     focus,
-    controller: new HumanAgentCallbacks(manager),
+    viewState,
+    manager,
+    controller: new HumanAgentCallbacks(viewState),
   };
 }
 
-it('owns confirmation state', () => {
-  const { controller, service } = setup();
+it("keeps the end-chat prompt in the chat's view state", () => {
+  const { controller, service, manager } = setup();
+  const store = chatStore(manager);
+  const prompt = () => store.getState().view.prompt;
   const listener = jest.fn();
-  const unsubscribe = controller.subscribe(listener);
-  expect(controller.getSnapshot()).toBe(false);
+  const unsubscribe = store.subscribe(listener);
+  expect(prompt()).toBeNull();
   controller.showConfirmEndChat();
   controller.showConfirmEndChat();
-  expect(controller.getSnapshot()).toBe(true);
+  expect(prompt()).toMatchObject({ kind: 'endChat' });
   expect(listener).toHaveBeenCalledTimes(1);
-  controller.confirmHumanAgentEndChat();
-  expect(controller.getSnapshot()).toBe(false);
+  answerPrompt(store, prompt().id, 'confirm');
+  expect(prompt()).toBeNull();
   expect(service.endChat).toHaveBeenCalledWith(true);
   unsubscribe();
   controller.showConfirmEndChat();
   expect(listener).toHaveBeenCalledTimes(2);
 });
 
+it('ends the agent chat from a prompt answered after its mount left', () => {
+  const { controller, service, manager, viewState } = setup();
+  const store = chatStore(manager);
+  controller.showConfirmEndChat();
+  viewState.disconnect();
+
+  answerPrompt(store, store.getState().view.prompt.id, 'confirm');
+
+  expect(service.endChat).toHaveBeenCalledWith(true);
+});
+
 it('reads current connection state for typing and honors upload focus policy', () => {
   const { controller, state, service, focus } = setup();
   controller.onUserTyping(true);
   expect(service.userTyping).not.toHaveBeenCalled();
-  state.persistedToBrowserStorage.humanAgentState.isConnected = true;
+  state.humanAgent.isConnected = true;
   controller.onUserTyping(false);
   expect(service.userTyping).toHaveBeenCalledWith(false);
   const uploads: Parameters<
