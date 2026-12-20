@@ -54,9 +54,9 @@ const requestFooterMatches: Exactly<
 function tracking() {
   const store = sdkTestStore();
   const handlers: TypeAndHandler[] = [];
-  const eventBus = {
-    on: (added: TypeAndHandler[]) => handlers.push(...added),
-  };
+  const register = (added: TypeAndHandler[]) => handlers.push(...added);
+  // The tracking registers with `onInternal`.
+  const eventBus = { on: register, onInternal: register };
   const { userDefinedResponse } = attachSlotTracking(
     withPublicState({ store, eventBus }) as unknown as ServiceManager
   );
