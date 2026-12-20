@@ -66,7 +66,6 @@ type PanelTargetSlot = 'title' | 'body' | 'footer';
  */
 const PANEL_TARGET_SLOT = {
   'error-body': 'body',
-  'hydration-body': 'body',
   'custom-title': 'title',
   'custom-body': 'body',
   'response-title': 'title',
