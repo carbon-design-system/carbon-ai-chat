@@ -59,7 +59,7 @@ describe('serviceDesk.startConversation', () => {
     expect(options).toEqual({ preStartChatPayload: undefined });
     expect(events.types()).toEqual([BusEventType.HUMAN_AGENT_PRE_START_CHAT]);
     expect(
-      instance.getState().messages.some((stored) => stored.id === message.id)
+      instance.state.get().messages.some((stored) => stored.id === message.id)
     ).toBe(false);
     expect(instance.state.get().humanAgent.isConnecting).toBe(true);
   });

@@ -49,7 +49,7 @@ function cancelAfterAwait() {
 }
 
 const ids = (instance: ChatInstance) =>
-  instance.getState().messages.map((message) => message.id);
+  instance.state.get().messages.map((message) => message.id);
 
 /** A closed chat with an answering backend and no welcome request. */
 async function plainChat() {
@@ -128,7 +128,7 @@ describe('cancel on view:pre:change', () => {
 
   it('keeps the view, and view:change does not fire', async () => {
     const instance = await plainChat();
-    expect(instance.getState().viewState.mainWindow).toBe(false);
+    expect(instance.state.get().viewState.mainWindow).toBe(false);
     const events = recordEvents(instance, [BusEventType.VIEW_CHANGE]);
     const cancel = cancelAfterAwait();
     instance.on({
@@ -138,7 +138,7 @@ describe('cancel on view:pre:change', () => {
 
     await changeView(instance, ViewType.MAIN_WINDOW);
 
-    expect(instance.getState().viewState.mainWindow).toBe(false);
+    expect(instance.state.get().viewState.mainWindow).toBe(false);
     expect(events.types()).toEqual([]);
   });
 });

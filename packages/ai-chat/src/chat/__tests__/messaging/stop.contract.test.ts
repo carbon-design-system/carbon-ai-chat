@@ -50,8 +50,8 @@ async function stopChat() {
 
 /** The text items of one stored response. */
 function storedTexts(instance: ChatInstance, id: string): string[] {
-  const message = instance
-    .getState()
+  const message = instance.state
+    .get()
     .messages.find((value) => value.id === id) as MessageResponse;
   return outputTexts(message);
 }
@@ -68,7 +68,7 @@ describe('messaging.stop', () => {
       'hello'
     );
     await addChunk(instance, partialText('r1', 'a', 'Partial'));
-    expect(instance.getState().status).toBe('streaming');
+    expect(instance.state.get().status).toBe('streaming');
     const events = recordEvents(instance, [BusEventType.STOP_STREAMING]);
 
     await act(async () => {
@@ -83,7 +83,7 @@ describe('messaging.stop', () => {
     await act(async () => {
       await expect(started.done).resolves.toBeUndefined();
     });
-    expect(instance.getState().status).toBe('ready');
+    expect(instance.state.get().status).toBe('ready');
     expect(storedTexts(instance, 'r1')).toEqual(['Partial']);
   });
 

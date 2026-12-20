@@ -60,7 +60,7 @@ describe('state.error', () => {
       messaging: { skipWelcome: true },
     });
     expect(instance.state.get().error).toBeNull();
-    expect(instance.getState().error).toBeNull();
+    expect(instance.state.get().error).toBeNull();
   });
 
   it('holds a failed send with its request ID, the same data onError got', async () => {
@@ -128,8 +128,8 @@ describe('messaging.clearError', () => {
 
     expect(instance.state.get().status).toBe('ready');
     expect(instance.state.get().error).toBeNull();
-    const failed = instance
-      .getState()
+    const failed = instance.state
+      .get()
       .messages.find((message) => message.id === requestIDs[0]);
     expect(failed.history.error_state).toBe(MessageErrorState.FAILED);
   });
