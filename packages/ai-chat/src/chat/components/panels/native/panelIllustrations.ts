@@ -510,7 +510,8 @@ function renderErrorIllustration(
       </linearGradient>
     `;
   return svg`<svg
-        viewBox="0 0 80 80">
+        viewBox="0 0 80 80"
+        aria-hidden="true">
       <defs>${isDark ? darkGradients : lightGradients}</defs>
       <rect
         width="80"
