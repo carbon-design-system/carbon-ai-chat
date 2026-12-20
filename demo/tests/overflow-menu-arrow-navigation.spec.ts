@@ -14,10 +14,16 @@ import {
   openChatWindow,
   waitForChatReady,
   waitForSetChatConfigApplied,
+  setupAccessibilityChecker,
+  checkAccessibility,
 } from './utils';
 
 // Import types for window.setChatConfig without emitting runtime code
 import type {} from '../types/window';
+
+test.beforeAll(() => {
+  setupAccessibilityChecker();
+});
 
 // Setup common to all tests
 test.beforeEach(async ({ page }) => {
@@ -92,85 +98,147 @@ async function focusFirstMenuItem(page: any) {
   await firstMenuItem.focus();
 }
 
-test('arrow key navigation in overflow menu', async ({ page }) => {
-  // Configure chat with menu options enabled
-  await page.evaluate(async () => {
-    if (!window.setChatConfig) {
-      throw new Error('setChatConfig is not available');
-    }
-    await window.setChatConfig({
-      header: {
-        title: 'Test Chat',
-        menuOptions: [
-          {
-            text: 'Help',
-            handler: () => alert('Help clicked!'),
-          },
-          {
-            text: 'Documentation',
-            href: 'https://example.com',
-            target: '_blank',
-          },
-          {
-            text: 'Settings',
-            handler: () => alert('Settings clicked!'),
-          },
-        ],
+for (const framework of ['react', 'web-component']) {
+  test(`${framework} header menu keys and focus return`, async ({ page }) => {
+    await prepareDemoPage(page, {
+      settings: {
+        framework,
+        layout: framework === 'react' ? 'float' : 'sidebar',
+        direction: framework === 'react' ? 'ltr' : 'rtl',
+        writeableElements: 'false',
       },
-      launcher: { isOn: false },
-      openChatByDefault: true,
     });
-  });
-
-  await waitForSetChatConfigApplied(page);
-
-  // Open the chat interface and wait for it to be ready
-  await openChatWindow(page);
-  await waitForChatReady(page, { panelTestId: PageObjectId.MAIN_PANEL });
-
-  // Open the overflow menu
-  await openOverflowMenu(page);
-
-  // Focus the first menu item
-  await focusFirstMenuItem(page);
-
-  // Verify first item is focused
-  let focusedText = await getFocusedMenuItemText(page);
-  expect(focusedText).toBe('Help');
-
-  // Press ArrowDown key
-  await page.keyboard.press('ArrowDown');
-
-  // Wait for focus to update by checking that the second item is focused
-  await page.waitForFunction(
-    () => {
-      function findFocusedElement(root: Document | ShadowRoot): Element | null {
-        const activeElement = root.activeElement;
-        if (!activeElement) {
-          return null;
-        }
-
-        if (
-          activeElement.tagName.toLowerCase() === 'cds-overflow-menu-item' ||
-          activeElement.getAttribute('role') === 'menuitem'
-        ) {
-          return activeElement;
-        }
-
-        if (activeElement.shadowRoot) {
-          return findFocusedElement(activeElement.shadowRoot);
-        }
-
-        return null;
+    await page.waitForFunction(
+      () =>
+        window.chatInstance?.serviceManager?.store.getState()
+          .initialViewChangeComplete
+    );
+    // Configure chat with menu options enabled
+    await page.evaluate(async () => {
+      if (!window.setChatConfig) {
+        throw new Error('setChatConfig is not available');
       }
+      await window.setChatConfig({
+        header: {
+          title: 'Test Chat',
+          menuOptions: [
+            {
+              text: 'Help',
+              handler: () => alert('Help clicked!'),
+            },
+            {
+              text: 'Documentation',
+              href: 'https://example.com',
+              target: '_blank',
+            },
+            {
+              text: 'Settings',
+              handler: () => alert('Settings clicked!'),
+            },
+          ],
+        },
+        launcher: { isOn: false },
+        openChatByDefault: true,
+      });
+    });
 
-      const focusedItem = findFocusedElement(document);
-      return focusedItem?.textContent?.trim() === 'Documentation';
-    },
-    { timeout: 2000 }
-  );
+    await waitForSetChatConfigApplied(page);
 
-  // Verify second item is now focused
-  focusedText = await getFocusedMenuItemText(page);
-  expect(focusedText).toBe('Documentation');
-});
+    // Open the chat interface and wait for it to be ready
+    await openChatWindow(page);
+    await waitForChatReady(page, { panelTestId: PageObjectId.MAIN_PANEL });
+    await checkAccessibility(
+      page.getByTestId(PageObjectId.CHAT_WIDGET),
+      `Header - menu and AI label (${framework})`
+    );
+
+    // Open the overflow menu
+    await openOverflowMenu(page);
+
+    // Focus the first menu item
+    await focusFirstMenuItem(page);
+
+    // Verify first item is focused
+    const focusedText = await getFocusedMenuItemText(page);
+    expect(focusedText).toBe('Help');
+
+    // Press ArrowDown key
+    await page.keyboard.press('ArrowDown');
+
+    await expect.poll(() => getFocusedMenuItemText(page)).toBe('Documentation');
+    await page.keyboard.press('Escape');
+    await expect.poll(() => getFocusedMenuItemText(page)).toBeNull();
+    await expect
+      .poll(() =>
+        page
+          .locator('cds-overflow-menu')
+          .first()
+          .evaluate((node) => node.matches(':focus-within'))
+      )
+      .toBe(true);
+    await expect(page.locator('html')).toHaveAttribute(
+      'dir',
+      framework === 'react' ? 'ltr' : 'rtl'
+    );
+    await expect(page.locator('cds-aichat-custom-element')).toHaveCount(
+      framework === 'react' ? 0 : 1
+    );
+    const aiLabel = page.getByRole('button', {
+      name: 'AI - AI explained',
+      exact: true,
+    });
+    await aiLabel.focus();
+    await page.keyboard.press('Enter');
+    await expect(
+      page.getByRole('heading', { name: 'Name of feature', exact: true })
+    ).toBeVisible();
+    await aiLabel.press('Enter');
+    await expect(
+      page.getByRole('heading', { name: 'Name of feature', exact: true })
+    ).toBeHidden();
+
+    const opener = page.getByRole('button', {
+      name: 'Close the chat window',
+      exact: true,
+    });
+    await opener.focus();
+    await expect(opener).toBeFocused();
+    await page.evaluate(() => {
+      const panel = window.chatInstance.customPanels.getPanel();
+      const button = document.createElement('button');
+      button.textContent = 'Panel focus proof';
+      button.addEventListener('click', () => panel.close());
+      window.chatInstance.writeableElements.customPanelElement.appendChild(
+        button
+      );
+      panel.open({ title: 'Header focus proof', disableAnimation: true });
+    });
+    const panelButton = page.getByRole('button', { name: 'Panel focus proof' });
+    await expect(panelButton).toBeFocused();
+    await panelButton.click();
+    await expect(panelButton).toBeHidden();
+    // Closing the panel leaves focus on the page body. `main` does the same:
+    // its panel close handler moves no focus. Where focus goes when a panel
+    // closes is defined in
+    // https://github.com/carbon-design-system/carbon-ai-chat/issues/2966.
+    await expect(page.locator('body')).toBeFocused();
+    // The chat moves focus into a header through this method, by way of the
+    // header's React handle.
+    // A panel can render its own header view, so pick the one holding the
+    // opener.
+    await page
+      .locator('cds-aichat-header-view', { has: opener })
+      .evaluate((el: HTMLElement & { requestFocus(): boolean }) =>
+        el.requestFocus()
+      );
+    // The header focuses its navigation first, here the overflow menu.
+    await expect
+      .poll(() =>
+        page
+          .locator('cds-overflow-menu')
+          .first()
+          .evaluate((node) => node.matches(':focus-within'))
+      )
+      .toBe(true);
+  });
+}

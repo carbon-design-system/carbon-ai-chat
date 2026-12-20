@@ -8,17 +8,20 @@
  */
 
 import React from 'react';
-import { render, waitFor } from '@testing-library/react';
+import { act, render, waitFor } from '@testing-library/react';
 import { ChatContainer } from '../../../src/react/ChatContainer';
 import { MinimizeButtonIconType } from '../../../src/types/config/HeaderConfig';
 import { ChatContainerProps } from '../../../src/types/component/ChatContainer';
-import { createBaseTestProps } from '../../test_helpers';
+import { createBaseTestProps, setupAfterEach } from '../../test_helpers';
 import { AppState } from '../../../src/types/state/AppState';
 import { applyConfigChangesDynamically } from '../../../src/chat/utils/dynamicConfigUpdates';
 import { doCreateStore } from '../../../src/chat/store/doCreateStore';
 import { ServiceManager } from '../../../src/chat/services/ServiceManager';
 import { NamespaceService } from '../../../src/chat/services/NamespaceService';
 import { PublicConfig } from '../../../src/types/config/PublicConfig';
+import actions from '../../../src/chat/store/actions';
+import type { ChatInstance } from '../../../src/types/instance/ChatInstance';
+import { BusEventType } from '../../../src/types/events/eventBusTypes';
 
 describe('Config Header', () => {
   const createBaseProps = (): Partial<ChatContainerProps> => ({
@@ -226,5 +229,193 @@ describe('Config Header', () => {
       expect(state.config.public.header?.showRestartButton).toBe(true);
       expect(state.config.public.header?.showAiLabel).toBe(false);
     });
+  });
+});
+
+/**
+ * The assistant, agent, home and mobile-history views keep their header
+ * controls through the real `ChatContainer` and its `Header` wrapper. The
+ * store-state cases above render no header, so these mount the chat.
+ */
+describe('header controls through the ChatContainer wrapper', () => {
+  // Earlier cases in this file mount chats too, so each case starts from a
+  // fresh saved session and view state.
+  beforeEach(() => {
+    window.sessionStorage.clear();
+    window.localStorage.clear();
+  });
+  afterEach(() => {
+    setupAfterEach();
+    window.sessionStorage.clear();
+    window.localStorage.clear();
+  });
+
+  /** The mounted chat's store, through the instance's test-only handle. */
+  function getStore(instance: ChatInstance) {
+    return instance.serviceManager!.store;
+  }
+
+  async function mountChat(props: Partial<ChatContainerProps>) {
+    let instance: ChatInstance;
+    const after = jest.fn();
+    render(
+      React.createElement(ChatContainer, {
+        ...createBaseTestProps(),
+        openChatByDefault: true,
+        shouldTakeFocusIfOpensAutomatically: false,
+        ...props,
+        onBeforeRender: (chat: ChatInstance) => {
+          instance = chat;
+        },
+        onAfterRender: after,
+      })
+    );
+    await waitFor(() => expect(after).toHaveBeenCalledTimes(1), {
+      timeout: 5000,
+    });
+    const store = getStore(instance);
+    const base = () =>
+      document.querySelector('cds-aichat-container')?.shadowRoot?.querySelector<
+        HTMLElement & {
+          headerTitle?: string;
+          navigationType?: string;
+          navigationOverflowItems?: { text: string; onClick?: () => void }[];
+          actions?: { text: string }[];
+        }
+      >('cds-aichat-header-view cds-aichat-chat-header');
+    await waitFor(() => expect(base()).toBeTruthy());
+    return { instance, store, base };
+  }
+
+  it('keeps the assistant view title and actions', async () => {
+    const { base } = await mountChat({
+      homescreen: { isOn: false },
+      header: { title: 'Assistant header', showRestartButton: true },
+    });
+    await waitFor(() => expect(base().headerTitle).toBe('Assistant header'));
+    expect(base().navigationType).toBe('none');
+    expect(base().actions.map((action) => action.text)).toEqual([
+      'Restart conversation',
+      'Close the chat window',
+    ]);
+  });
+
+  it.each([
+    [true, 'shows'],
+    [false, 'hides'],
+  ])('with showAiLabel %s, the header %s the AI label', async (showAiLabel) => {
+    await mountChat({
+      homescreen: { isOn: false },
+      header: { title: 'AI header', showAiLabel },
+    });
+    const label = () =>
+      document
+        .querySelector('cds-aichat-container')
+        .shadowRoot.querySelector(
+          'cds-aichat-header-view .cds-aichat--header__slug'
+        );
+    await waitFor(() => expect(Boolean(label())).toBe(showAiLabel as boolean));
+  });
+
+  it('keeps the home view controls and the back control after leaving home', async () => {
+    const { store, base } = await mountChat({
+      homescreen: { isOn: true, greeting: 'Welcome' },
+      header: { title: 'Home header' },
+    });
+    await waitFor(() => expect(base().headerTitle).toBe('Home header'));
+    await waitFor(() => expect(base().navigationType).toBe('none'));
+    act(() => {
+      store.dispatch(actions.toggleHomeScreen());
+    });
+    await waitFor(() => expect(base().navigationType).toBe('back'));
+  });
+
+  it('hides the home control while an agent is connecting', async () => {
+    const { store, base } = await mountChat({
+      homescreen: { isOn: true, greeting: 'Welcome' },
+    });
+    act(() => {
+      store.dispatch(actions.toggleHomeScreen());
+    });
+    await waitFor(() => expect(base().navigationType).toBe('back'));
+    act(() => {
+      store.dispatch(
+        actions.setAppStateValue('humanAgentState', {
+          ...store.getState().humanAgentState,
+          isConnecting: true,
+        })
+      );
+    });
+    await waitFor(() => expect(base().navigationType).toBe('none'));
+  });
+
+  it('keeps the menu and actions, without the home item, during a live agent chat', async () => {
+    const { store, base } = await mountChat({
+      homescreen: { isOn: true, greeting: 'Welcome' },
+      header: {
+        title: 'Agent header',
+        showRestartButton: true,
+        menuOptions: [{ text: 'Help', handler: () => {} }],
+      },
+    });
+    act(() => {
+      store.dispatch(actions.toggleHomeScreen());
+    });
+    const { languagePack } = store.getState();
+    await waitFor(() =>
+      expect(base().navigationOverflowItems?.map((item) => item.text)).toEqual([
+        languagePack.homeScreen_overflowMenuHomeScreen,
+        'Help',
+      ])
+    );
+    act(() => {
+      const persisted = store.getState().persistedToBrowserStorage;
+      store.dispatch(
+        actions.updatePersistedState({
+          humanAgentState: { ...persisted.humanAgentState, isConnected: true },
+        })
+      );
+    });
+    await waitFor(() =>
+      expect(base().navigationOverflowItems?.map((item) => item.text)).toEqual([
+        'Help',
+      ])
+    );
+    expect(base().navigationType).toBe('overflow');
+    expect(base().headerTitle).toBe('Agent header');
+    expect(base().actions.map((action) => action.text)).toEqual([
+      'Restart conversation',
+      'Close the chat window',
+    ]);
+  });
+
+  it('keeps the mobile history menu and fires its new-chat event', async () => {
+    const { instance, store, base } = await mountChat({
+      homescreen: { isOn: false },
+      history: { isOn: true },
+    });
+    const newChat = jest.fn();
+    instance.on({
+      type: BusEventType.HISTORY_PANEL_NEW_CHAT,
+      handler: newChat,
+    });
+    act(() => {
+      store.dispatch(actions.setHistoryPanelOptions(true, false));
+    });
+    const { languagePack } = store.getState();
+    await waitFor(() => expect(base().navigationType).toBe('overflow'));
+    const items = base().navigationOverflowItems;
+    expect(items.map((item) => item.text)).toEqual(
+      expect.arrayContaining([
+        languagePack.history_new_chat,
+        languagePack.history_view_chats,
+      ])
+    );
+    act(() => {
+      items
+        .find((item) => item.text === languagePack.history_new_chat)
+        .onClick();
+    });
+    expect(newChat).toHaveBeenCalledTimes(1);
   });
 });
