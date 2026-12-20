@@ -37,12 +37,12 @@ export function watchPayloadEdits(
   type: string,
   payload: unknown
 ): () => void {
-  // When the bus reports no handler for the type, nothing can edit the payload, so skip the
-  // deep copy.
+  // With no host handler for the type, nothing can edit the payload, so skip the deep copy.
+  // The chat's own slot tracking listens to these types too, but only reads.
   if (
     !isDevelopmentBuild() ||
     warnedEditTypes.get(serviceManager)?.has(type) ||
-    serviceManager.eventBus?.hasListeners?.(type as BusEventType) === false
+    serviceManager.eventBus?.hasHostListeners?.(type as BusEventType) === false
   ) {
     return () => {};
   }

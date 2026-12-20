@@ -199,6 +199,12 @@ class HumanAgentServiceImpl implements HumanAgentService {
   chatStarted = false;
 
   /**
+   * True while {@link startChat} awaits its checks, before it sets {@link chatStarted}. A second
+   * start in that window would pass the `chatStarted` guard.
+   */
+  private isPreparingStart = false;
+
+  /**
    * Indicates if the service desk has gotten into a disconnected error state.
    */
   showingDisconnectedError = false;
@@ -326,7 +332,17 @@ class HumanAgentServiceImpl implements HumanAgentService {
   ): Promise<void> {
     // The catch below reports a failed start to the user; a start that can't begin is only logged.
     try {
-      await this.prepareToStartChat();
+      if (this.isPreparingStart) {
+        throw new Error(
+          'An agent chat is already starting, so this call started nothing.'
+        );
+      }
+      this.isPreparingStart = true;
+      try {
+        await this.prepareToStartChat();
+      } finally {
+        this.isPreparingStart = false;
+      }
     } catch (error) {
       consoleError('[startChat] The agent chat could not start.', error);
       throw error;
@@ -419,7 +435,7 @@ class HumanAgentServiceImpl implements HumanAgentService {
   public async startConversation(
     options: StartConversationOptions = {}
   ): Promise<void> {
-    if (this.chatStarted) {
+    if (this.chatStarted || this.isPreparingStart) {
       throw new Error(
         'A conversation with a human agent is already connecting, connected, or suspended, so startConversation started nothing. Call serviceDesk.endConversation() first.'
       );
