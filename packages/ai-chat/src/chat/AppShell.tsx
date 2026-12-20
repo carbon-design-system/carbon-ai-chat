@@ -46,6 +46,7 @@ import type { ExtensionHosts } from './services/extensionHosts.js';
 import type { HasServiceManager } from './hocs/withServiceManager.js';
 import { WriteableElementName } from '../types/instance/WriteableElements.js';
 import { writeableElementsOf } from './utils/writeableElements.js';
+import './components/register.js';
 
 const nativeShellEvents = {};
 

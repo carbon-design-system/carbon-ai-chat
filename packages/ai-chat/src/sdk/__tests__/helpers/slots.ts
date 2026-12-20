@@ -15,9 +15,11 @@ import { slotSource, type SlotSource } from '../../services/slotTracking.js';
  * listens on `events`, the instance or event bus the spec fires through.
  */
 export function slotSourceOf(events: unknown): SlotSource {
-  const eventBus =
+  const on =
     events && typeof (events as { on?: unknown }).on === 'function'
-      ? events
-      : { on: (): void => undefined };
+      ? (events as { on: (handlers: unknown) => void }).on.bind(events)
+      : (): void => undefined;
+  // The tracking registers with `onInternal`, which an instance lacks.
+  const eventBus = { on, onInternal: on };
   return slotSource({ eventBus } as unknown as ServiceManager);
 }

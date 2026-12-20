@@ -20,7 +20,7 @@ import type { PublicChatState } from '../types/instance/PublicChatState.js';
  * What `createChatSDK` hands back: the conversation, plus the verbs that end
  * its life. Callbacks receive the chat's instance, which has none of these
  * verbs, so code the chat calls into can't tear down the chat that called it.
- * Internal in 1.x (#1834).
+ * Internal in 1.x.
  *
  * Once the handle is released, its members no longer reach the chat: those
  * that return a promise resolve, doing nothing, except one with a result,

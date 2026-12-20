@@ -194,58 +194,102 @@ describe('React render props through the shared container', () => {
     }
   );
 
-  it.each([
+  const HEADER_WRAPPERS = [
     ['ChatContainer', ChatContainer],
     ['Chat', Chat],
-  ] as const)(
-    'keeps native header slots and consumer state through %s updates and custom-header replacement',
+  ] as const;
+
+  /**
+   * Mounts `Wrapper` with a counter in the header's fixed actions, and returns
+   * the native header's parts plus a `rerender` that can change the title or
+   * swap in a custom header.
+   */
+  async function mountHeader(Wrapper: (typeof HEADER_WRAPPERS)[number][1]) {
+    let instance: ChatInstance;
+    const after = vi.fn();
+    const host = (custom = false, title = 'Original header') => (
+      <Wrapper
+        {...config}
+        className=""
+        header={{ title }}
+        onBeforeRender={(chat) => {
+          instance = chat;
+        }}
+        onAfterRender={after}
+        renderWriteableElements={{
+          headerFixedActionsElement: <Counter id="native-header-counter" />,
+          ...(custom
+            ? {
+                customHeader: (
+                  <p data-probe="replacement-header">Custom header</p>
+                ),
+              }
+            : {}),
+        }}
+      />
+    );
+    const mounted = render(host());
+    await waitFor(() => expect(after).toHaveBeenCalledTimes(1));
+    const chat = getChatHost();
+    const slotHost = slotHostFor(chat);
+    const native = chat.shadowRoot.querySelector('cds-aichat-header-view');
+    const base = native.querySelector<HTMLElement & { headerTitle?: string }>(
+      'cds-aichat-chat-header'
+    );
+    const content = instance.writeableElements.explainabilityPopoverContent;
+    const fixed = instance.writeableElements.headerFixedActionsElement;
+    const counter = probe('native-header-counter');
+    fireEvent.click(counter);
+    return {
+      after,
+      chat,
+      slotHost,
+      native,
+      base,
+      content,
+      fixed,
+      counter,
+      slot: appSlot(content, chat.shadowRoot),
+      label: native.querySelector('cds-ai-label'),
+      instance: () => instance,
+      rerender: (custom?: boolean, title?: string) =>
+        mounted.rerender(host(custom, title)),
+    };
+  }
+
+  it.each(HEADER_WRAPPERS)(
+    'renders the native header and its slots in the chat shadow root through %s',
     async (_name, Wrapper) => {
-      let instance: ChatInstance;
-      const after = vi.fn();
-      const host = (custom = false, title = 'Original header') => (
-        <Wrapper
-          {...config}
-          className=""
-          header={{ title }}
-          onBeforeRender={(chat) => {
-            instance = chat;
-          }}
-          onAfterRender={after}
-          renderWriteableElements={{
-            headerFixedActionsElement: <Counter id="native-header-counter" />,
-            ...(custom
-              ? {
-                  customHeader: (
-                    <p data-probe="replacement-header">Custom header</p>
-                  ),
-                }
-              : {}),
-          }}
-        />
-      );
-      const mounted = render(host());
-      await waitFor(() => expect(after).toHaveBeenCalledTimes(1));
-      const chat = getChatHost();
-      const slotHost = slotHostFor(chat);
-      const native = chat.shadowRoot.querySelector('cds-aichat-header-view');
+      const { chat, native, base, label, slot, fixed, counter } =
+        await mountHeader(Wrapper);
       expect(native).not.toBeNull();
       expect(native.shadowRoot).toBeNull();
-      const base = native.querySelector('cds-aichat-chat-header');
-      const label = native.querySelector('cds-ai-label');
       expect(label.parentElement).toBe(base);
       expect(label.slot).toBe('decorator');
-      const content = instance.writeableElements.explainabilityPopoverContent;
-      const fixed = instance.writeableElements.headerFixedActionsElement;
-      const slot = appSlot(content, chat.shadowRoot);
       expect(slot.getRootNode()).toBe(chat.shadowRoot);
       expect(slot.parentElement.slot).toBe('body-text');
       expect(slot.parentElement.parentElement).toBe(label);
       expect(appSlot(fixed, chat.shadowRoot).parentElement.slot).toBe(
         'fixed-actions'
       );
-      const counter = probe('native-header-counter');
-      fireEvent.click(counter);
       expect(counter.textContent).toBe('1');
+    }
+  );
+
+  it.each(HEADER_WRAPPERS)(
+    'keeps the label, slots and consumer state through a %s title update',
+    async (_name, Wrapper) => {
+      const {
+        chat,
+        native,
+        base,
+        label,
+        content,
+        slot,
+        counter,
+        rerender,
+        after,
+      } = await mountHeader(Wrapper);
       const customExplanation = document.createElement('button');
       customExplanation.textContent = 'Host explanation';
       content.appendChild(customExplanation);
@@ -255,31 +299,54 @@ describe('React render props through the shared container', () => {
         ).toBeNull()
       );
 
-      mounted.rerender(host(false, 'Updated header'));
-      await waitFor(() =>
-        expect((base as any).headerTitle).toBe('Updated header')
-      );
+      rerender(false, 'Updated header');
+
+      await waitFor(() => expect(base.headerTitle).toBe('Updated header'));
       expect(native.querySelector('cds-ai-label')).toBe(label);
       expect(appSlot(content, chat.shadowRoot)).toBe(slot);
       expect(customExplanation.parentNode).toBe(content);
       expect(probe('native-header-counter')).toBe(counter);
       expect(counter.textContent).toBe('1');
+      expect(after).toHaveBeenCalledTimes(1);
+    }
+  );
 
-      mounted.rerender(host(true));
+  it.each(HEADER_WRAPPERS)(
+    'keeps the header hosts and consumer state through a %s custom-header swap and back',
+    async (_name, Wrapper) => {
+      const {
+        chat,
+        slotHost,
+        content,
+        fixed,
+        counter,
+        rerender,
+        after,
+        instance,
+      } = await mountHeader(Wrapper);
+      const customExplanation = document.createElement('button');
+      content.appendChild(customExplanation);
+
+      rerender(true);
+
       await waitFor(() => expect(probe('replacement-header')).not.toBeNull());
       expect(content.parentNode).toBe(slotHost);
       expect(fixed.parentNode).toBe(slotHost);
       expect(customExplanation.parentNode).toBe(content);
       expect(probe('native-header-counter')).toBe(counter);
       expect(counter.textContent).toBe('1');
-      mounted.rerender(host(false));
+
+      rerender(false);
+
       await waitFor(() =>
         expect(appSlot(content, chat.shadowRoot)).not.toBeNull()
       );
-      expect(instance.writeableElements.explainabilityPopoverContent).toBe(
+      expect(instance().writeableElements.explainabilityPopoverContent).toBe(
         content
       );
-      expect(instance.writeableElements.headerFixedActionsElement).toBe(fixed);
+      expect(instance().writeableElements.headerFixedActionsElement).toBe(
+        fixed
+      );
       expect(customExplanation.parentNode).toBe(content);
       expect(probe('native-header-counter')).toBe(counter);
       expect(counter.textContent).toBe('1');

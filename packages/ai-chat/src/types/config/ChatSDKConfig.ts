@@ -28,9 +28,6 @@ import type {
  * A callback written for this config works unchanged on {@link PublicConfig}. A callback that uses an
  * interface member, such as {@link ChatInstance.requestFocus}, fails to compile here.
  *
- * A `createChatSDK` function that starts a conversation with no interface arrives with the
- * `@carbon/ai-chat/sdk` entry point in a 2.x minor release.
- *
  * @typeParam I The instance every callback receives. Defaults to the instance of a conversation
  * with no interface; {@link PublicConfig} passes {@link ChatInstance}.
  * @category SDK

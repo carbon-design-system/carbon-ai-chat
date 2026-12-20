@@ -15,9 +15,10 @@ import type { AppState } from '../../../types/state/AppState.js';
 import { MarkdownWithDefaults } from '../helpers/MarkdownWithDefaults/MarkdownWithDefaults.js';
 import IFrameBody, { type IFramePanelMessage } from './native/IFrameBody.js';
 import { PanelBodyContentAdapter } from './PanelBodyContentAdapter.js';
-import type {
-  PanelBodyContentDetail,
-  PanelBodyContentReadyEvent,
+import {
+  isSamePanelContent,
+  type PanelBodyContentDetail,
+  type PanelBodyContentReadyEvent,
 } from './native/panelBodyContent.js';
 
 interface IFramePanelProps {
@@ -52,9 +53,7 @@ const IFramePanel = ({ messageItem }: IFramePanelProps) => {
     if (active.current) {
       const next = event.detail ?? undefined;
       setContent((previous) =>
-        previous?.target === next?.target && previous?.text === next?.text
-          ? previous
-          : next
+        isSamePanelContent(previous, next) ? previous : next
       );
     }
   }, []);
