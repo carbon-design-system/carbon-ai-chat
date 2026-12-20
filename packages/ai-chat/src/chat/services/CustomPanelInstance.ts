@@ -326,7 +326,7 @@ function createCustomPanelInstance(
     const taken = takeCardSource();
     // A close still running finishes first, so its events come before this open's, and it doesn't close twice.
     // Its caller sees its outcome; this open goes on either way.
-    await pendingWorkspaceClose?.catch(() => undefined);
+    await pendingWorkspaceClose?.catch(() => false);
     const { workspaceId, additionalData } = (options ??
       {}) as WorkspaceCustomPanelConfigOptions;
     // An ID or data in the options takes the place of the card's message, and code opens store an ID or data only
