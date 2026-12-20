@@ -22,24 +22,22 @@ import { applyConfigChangesDynamically } from '../../../src/chat/utils/dynamicCo
 import {
   selectInputIsDisabled,
   selectInputIsReadonly,
-} from '../../../src/chat/store/selectors';
-import { createAppStore } from '../../../src/chat/store/appStore';
-import {
-  createAppConfig,
-  createInitialState,
-} from '../../../src/chat/store/doCreateStore';
-import { reducers } from '../../../src/chat/store/reducers';
-import actions from '../../../src/chat/store/actions';
-import { ServiceManager } from '../../../src/chat/services/ServiceManager';
-import { AppState } from '../../../src/types/state/AppState';
+} from '../../../src/sdk/store/selectors';
+import { createAppStore } from '../../../src/sdk/store/appStore';
+import { createInitialState } from '../../../src/sdk/store/doCreateStore';
+import { reducers } from '../../../src/sdk/store/reducers';
+import actions from '../../../src/sdk/store/actions';
+import { ServiceManager } from '../../../src/sdk/services/ServiceManager';
+import { ConversationState } from '../../../src/types/state/AppState';
 import { PublicConfig } from '../../../src/types/config/PublicConfig';
+import { withView } from '../../test_helpers';
 
-function createStore(initialState: AppState) {
+function createStore(initialState: ConversationState) {
   return createAppStore(
     (
-      state: AppState,
+      state: ConversationState,
       action: { type: string; [key: string]: unknown } | undefined
-    ): AppState =>
+    ): ConversationState =>
       action && reducers[action.type]
         ? reducers[action.type](state, action)
         : state,
@@ -47,16 +45,17 @@ function createStore(initialState: AppState) {
   );
 }
 
-function makeServiceManager(initialState: AppState): ServiceManager {
+function makeServiceManager(initialState: ConversationState): ServiceManager {
   return {
-    store: createStore(initialState),
+    // The prebuilt chat's store always has its view partition.
+    store: withView(createStore(initialState), initialState.config.public),
     namespace: { suffix: '' },
     messageCoordinator: { timeoutMS: 30000 },
   } as any;
 }
 
-function initialAppState(config: PublicConfig): AppState {
-  return createInitialState(createAppConfig(config));
+function initialAppState(config: PublicConfig): ConversationState {
+  return createInitialState({ public: config });
 }
 
 describe('config-driven input flags', () => {

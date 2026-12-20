@@ -9,9 +9,10 @@ Tests are organized by what they validate. Naming is `_spec.ts(x)` (not `.test.t
 | Category | Location | Validates | Pattern |
 | --- | --- | --- | --- |
 | Contract | `tests/contract/spec/<area>/` | Public host behavior | Public entries, callbacks, events, state snapshots, and documented DOM hooks |
-| Store & hooks | `tests/store/spec/` | Redux-like store + custom hooks | Local test store, wrap in `StoreProvider`, assert state |
+| Store & hooks | `tests/store/spec/` | Redux-like store + custom hooks | Local test store, wrap in `TestChatContext` from `test_helpers.ts`, assert state |
 | Services | `tests/services/spec/` | Service orchestration & side effects | Stub `ServiceManager`, instantiate directly, assert calls/state |
 | Components | `tests/components/spec/` | React component rendering & interactions | Testing Library, simulate user, assert DOM |
+| Architecture | `tests/architecture/spec/` | Folder import rules and the SDK's reachable types | Read source with the TypeScript compiler; prove each rule with a planted import |
 | Integration | `demo/tests/` (Playwright) | End-to-end flows across the full stack | See [demo/AGENTS.md](../../../demo/AGENTS.md) |
 
 ### Store & hook example
@@ -21,13 +22,15 @@ Tests are organized by what they validate. Naming is `_spec.ts(x)` (not `.test.t
 ```typescript
 const store = createAppStore(initialState);
 render(
-  <StoreProvider store={store}>
+  <TestChatContext store={store}>
     <TestComponent />
-  </StoreProvider>
+  </TestChatContext>
 );
 store.dispatch(someAction());
 expect(screen.getByText('expected')).toBeInTheDocument();
 ```
+
+`TestChatContext` also takes `intl`, a stub `serviceManager`, and an `announce` mock. It replaces every per-chat provider: hooks such as `useSelector`, `useIntl`, and `useAriaAnnouncer` all read the one `ChatContext`. For a spec that needs the view state itself, `createTestViewState` builds the same one.
 
 Add when: new actions/reducers, new `useSelector` patterns, state-dependent component behavior.
 
@@ -108,6 +111,8 @@ npm test -- --watch                              # watch mode
 
 Test setup: `tests/setup.ts` installs DOM + testing-library setup; `tests/test_helpers.ts` has shared fixtures.
 
+A test's first chat boot waits with `{ timeout: 5000 }`, the repo convention. The first boot loads boot modules on demand.
+
 ## Debugging failures
 
 | Symptom | Likely cause | Fix |
@@ -118,4 +123,4 @@ Test setup: `tests/setup.ts` installs DOM + testing-library setup; `tests/test_h
 
 - [packages/ai-chat/AGENTS.md](../AGENTS.md) — package overview
 - [services.md](services.md) — service archetypes (test pattern background)
-- [src/chat/store/AGENTS.md](../src/chat/store/AGENTS.md) — store rules
+- [src/sdk/store/AGENTS.md](../src/sdk/store/AGENTS.md) — store rules

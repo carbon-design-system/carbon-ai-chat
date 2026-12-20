@@ -7,21 +7,22 @@
  *  @license
  */
 
-import { act, cleanup, waitFor } from '@testing-library/react';
-import { MessageCoordinator } from '../../../../src/chat/services/messaging/MessageCoordinator';
-import type { ServiceManager } from '../../../../src/chat/services/ServiceManager';
+import { act, waitFor } from '@testing-library/react';
+import { MessageCoordinator } from '../../../../src/sdk/services/messaging/MessageCoordinator';
+import type { ServiceManager } from '../../../../src/sdk/services/ServiceManager';
 import { MessageState } from '../../../../src/types/config/MessagingConfig';
 import {
   MessageResponse,
   MessageResponseTypes,
 } from '../../../../src/types/messaging/Messages';
 import { BusEventType } from '../../../../src/types/events/eventBusTypes';
-import { resolvablePromise } from '../../../../src/chat/utils/resolvablePromise';
+import { resolvablePromise } from '../../../../src/sdk/utils/resolvablePromise';
 import {
   createBaseConfig,
   renderChatAndGetInstanceWithStore,
   setupAfterEach,
   setupBeforeEach,
+  unmountKeepingServices,
 } from '../../../test_helpers';
 
 beforeEach(setupBeforeEach);
@@ -35,7 +36,9 @@ it.each([true, false])(
       .serviceManager as ServiceManager;
     let core = manager.messageCoordinator;
     if (!withAdapter) {
-      cleanup();
+      unmountKeepingServices(boot.instance);
+      // The boot coordinator goes headless once the view detaches; retire it.
+      manager.messageCoordinator.disposeReasoningObserver();
       core = new MessageCoordinator(manager);
       manager.messageCoordinator = core;
     }
@@ -89,7 +92,7 @@ it.each([true, false])(
         .map((local) => local.item);
     };
     const loadingCounter = () =>
-      boot.store.getState().assistantMessageState.isMessageLoadingCounter;
+      boot.store.getState().view.isMessageLoadingCounter;
     const baselineLoading = loadingCounter();
     let settled = false;
     let work: Promise<void>;
@@ -104,7 +107,9 @@ it.each([true, false])(
         await jest.advanceTimersByTimeAsync(0);
       });
       expect(visibleItems()).toEqual([response.output.generic[0]]);
-      expect(loadingCounter()).toBe(baselineLoading + 1);
+      // The typing indicator is view state, written through the view's port,
+      // so a chat with no view attached leaves it alone.
+      expect(loadingCounter()).toBe(baselineLoading + (withAdapter ? 1 : 0));
       expect(trace).toEqual([]);
       expect(settled).toBe(false);
 
@@ -171,7 +176,9 @@ it.each([true, false])(
       .serviceManager as ServiceManager;
     let core = manager.messageCoordinator;
     if (!withAdapter) {
-      cleanup();
+      unmountKeepingServices(boot.instance);
+      // The boot coordinator goes headless once the view detaches; retire it.
+      manager.messageCoordinator.disposeReasoningObserver();
       core = new MessageCoordinator(manager);
       manager.messageCoordinator = core;
     }
@@ -235,7 +242,9 @@ it.each([true, false])(
       .serviceManager as ServiceManager;
     let core = manager.messageCoordinator;
     if (!withAdapter) {
-      cleanup();
+      unmountKeepingServices(boot.instance);
+      // The boot coordinator goes headless once the view detaches; retire it.
+      manager.messageCoordinator.disposeReasoningObserver();
       core = new MessageCoordinator(manager);
       manager.messageCoordinator = core;
     }

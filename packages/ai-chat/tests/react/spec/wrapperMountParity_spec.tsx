@@ -19,12 +19,20 @@
 
 import React, { StrictMode, useState } from 'react';
 import { act, fireEvent, render, waitFor } from '@testing-library/react';
+import { ContextConsumer } from '@lit/context';
+import { LitElement } from 'lit';
 
 import '../../../src/web-components/cds-aichat-container';
 import '../../../src/web-components/cds-aichat-custom-element';
 import { ChatContainer } from '../../../src/react/ChatContainer';
 import { ChatCustomElement } from '../../../src/react/ChatCustomElement';
-import { resolvablePromise } from '../../../src/chat/utils/resolvablePromise';
+import * as sdkBoot from '../../../src/sdk/createChatSDK';
+import { resolvablePromise } from '../../../src/sdk/utils/resolvablePromise';
+import { setIntl } from '../../../src/sdk/utils/intlUtils';
+import { chatMountStateContext } from '../../../src/web-components/shared/chat-mount-state-context';
+import type { ChatMountState } from '../../../src/chat/services/chatMountState';
+import { chatStore } from '../../../src/chat/services/attachChatView';
+import { openPrompt } from '../../../src/chat/state';
 import { ChatInstance } from '../../../src/types/instance/ChatInstance';
 import { ViewType } from '../../../src/types/instance/apiTypes';
 import { PublicConfig } from '../../../src/types/config/PublicConfig';
@@ -77,6 +85,28 @@ function renderTargetIn(root: ParentNode = document) {
 /** The render target inside a container's shadow root. */
 function renderTargetOf(container: Element) {
   return container.shadowRoot?.querySelector('.cds-aichat--react-app') ?? null;
+}
+
+class ViewStateProbe extends LitElement {
+  viewState = new ContextConsumer(this, { context: chatMountStateContext });
+}
+customElements.define('test-mount-view-state-probe', ViewStateProbe);
+
+/** The view state a chat element currently provides to its Lit children. */
+function viewStateOf(host: Element): ChatMountState | undefined {
+  const probe = document.createElement(
+    'test-mount-view-state-probe'
+  ) as ViewStateProbe;
+  host.appendChild(probe);
+  const { value } = probe.viewState;
+  probe.remove();
+  return value;
+}
+
+/** Gives a view state's manager a new formatter, as a locale change does. */
+function changeFormatter(viewState: ChatMountState) {
+  const { serviceManager } = viewState;
+  setIntl(serviceManager, 'fr', serviceManager.store.getState().languagePack);
 }
 
 async function settle() {
@@ -231,11 +261,40 @@ describe('how each host mounts the chat', () => {
       },
     ],
   ])('%s renders through the container element', async (_name, mount) => {
+    const boot = jest.spyOn(sdkBoot, 'createChatSDK');
     const onAfterRender = jest.fn();
-    const mounted = mount(onAfterRender);
-    await waitFor(() => expect(onAfterRender).toHaveBeenCalled(), {
-      timeout: 5000,
-    });
+    let mounted: ReturnType<typeof mount>;
+    try {
+      mounted = mount(onAfterRender);
+      await waitFor(() => expect(onAfterRender).toHaveBeenCalled(), {
+        timeout: 5000,
+      });
+      // Every shell boots through the SDK (#1732 O13), and its callbacks still
+      // get the full ChatInstance (O14).
+      expect(boot).toHaveBeenCalledTimes(1);
+      expect(boot.mock.calls[0][1]).toEqual(
+        expect.objectContaining({ sessionStorage: true, loadHistory: false })
+      );
+      const [instance] = onAfterRender.mock.calls[0] as [ChatInstance];
+      const handle = await boot.mock.results[0].value;
+      expect(instance).not.toBe(handle);
+      expect('release' in instance).toBe(false);
+      for (const member of [
+        'changeView',
+        'customPanels',
+        'writeableElements',
+        'send',
+        'input',
+        'requestFocus',
+        'destroySession',
+      ]) {
+        expect(instance).toHaveProperty(member);
+      }
+      expect(instance.messaging).toHaveProperty('addMessage');
+      expect(instance.messaging).toHaveProperty('upsertMessage');
+    } finally {
+      boot.mockRestore();
+    }
     const container =
       typeof mounted === 'function' ? mounted() : (mounted as Element);
 
@@ -247,66 +306,102 @@ describe('how each host mounts the chat', () => {
   });
 
   describe('React roots', () => {
-    it('adds no root for a React wrapper, across config and renderer updates', async () => {
-      const before = createRoot.mock.calls.length;
-      let instance: ChatInstance | null = null;
-      const onBeforeRender = (chat: ChatInstance) => {
-        instance = chat;
-      };
-      const view = render(
-        <ChatContainer
-          {...createBaseConfig()}
-          onBeforeRender={onBeforeRender}
-        />
-      );
-      // Testing Library creates the host's own root.
-      expect(createRoot.mock.calls.length).toBe(before + 1);
-      await waitFor(() => expect(instance).not.toBeNull(), { timeout: 5000 });
+    it.each([
+      ['ChatContainer', ChatContainer],
+      ['ChatCustomElement', ChatCustomElement],
+    ] as const)(
+      'adds no root for %s across updates and slot mounting and clearing',
+      async (_name, Wrapper) => {
+        const before = createRoot.mock.calls.length;
+        let instance: ChatInstance | null = null;
+        const onBeforeRender = (chat: ChatInstance) => {
+          instance = chat;
+        };
+        const config = { ...createBaseConfig(), openChatByDefault: true };
+        const view = render(
+          <Wrapper
+            {...config}
+            className="root-probe-chat"
+            onBeforeRender={onBeforeRender}
+          />
+        );
+        // Testing Library creates the host's own root.
+        expect(createRoot.mock.calls.length).toBe(before + 1);
+        await waitFor(() => expect(instance).not.toBeNull(), { timeout: 5000 });
 
-      view.rerender(
-        <ChatContainer
-          {...createBaseConfig()}
-          assistantName="Updated"
-          onBeforeRender={onBeforeRender}
-          renderUserDefinedResponse={() => <p>content</p>}
-        />
-      );
-      await waitFor(() =>
-        expect(
-          instance.serviceManager.store.getState().config.public.assistantName
-        ).toBe('Updated')
-      );
+        view.rerender(
+          <Wrapper
+            {...config}
+            className="root-probe-chat"
+            assistantName="Updated"
+            onBeforeRender={onBeforeRender}
+            renderUserDefinedResponse={() => <p data-root-probe>content</p>}
+          />
+        );
+        await waitFor(() =>
+          expect(
+            instance.serviceManager.store.getState().config.public.assistantName
+          ).toBe('Updated')
+        );
 
-      expect(createRoot.mock.calls.length).toBe(before + 1);
-    });
+        expect(createRoot.mock.calls.length).toBe(before + 1);
 
-    it('gives a plain web component one root, reused across updates and unmounted after removal', async () => {
-      const before = createRoot.mock.calls.length;
-      const { element, instances, onAfterRender } = createElementChat(
-        'cds-aichat-container'
-      );
-      document.body.appendChild(element);
-      await waitFor(() => expect(onAfterRender).toHaveBeenCalled(), {
-        timeout: 5000,
-      });
-      expect(createRoot.mock.calls.length).toBe(before + 1);
+        await addUserDefinedResponse(instance, 'root-counted-response');
+        await waitFor(() =>
+          expect(document.querySelector('[data-root-probe]')?.textContent).toBe(
+            'content'
+          )
+        );
+        expect(createRoot.mock.calls.length).toBe(before + 1);
 
-      element.config = { ...element.config, assistantName: 'Updated' };
-      element.renderUserDefinedResponse = () => document.createElement('p');
-      await element.updateComplete;
-      await waitFor(() =>
-        expect(
-          instances[0].serviceManager.store.getState().config.public
-            .assistantName
-        ).toBe('Updated')
-      );
-      expect(createRoot.mock.calls.length).toBe(before + 1);
+        await act(() => instance.messaging.restartConversation());
+        await waitFor(() =>
+          expect(document.querySelector('[data-root-probe]')).toBeNull()
+        );
+        expect(createRoot.mock.calls.length).toBe(before + 1);
+      }
+    );
 
-      const root = createRoot.mock.results[before].value;
-      element.remove();
-      await settle();
-      expect(root.unmount).toHaveBeenCalledTimes(1);
-    });
+    it.each(['cds-aichat-container', 'cds-aichat-custom-element'])(
+      'gives %s one root through updates, slot mounting and clearing, and removal',
+      async (tag) => {
+        const before = createRoot.mock.calls.length;
+        const { element, instances, onAfterRender } = createElementChat(tag, {
+          openChatByDefault: true,
+        });
+        document.body.appendChild(element);
+        await waitFor(() => expect(onAfterRender).toHaveBeenCalled(), {
+          timeout: 5000,
+        });
+        expect(createRoot.mock.calls.length).toBe(before + 1);
+
+        element.config = { ...element.config, assistantName: 'Updated' };
+        const content = document.createElement('p');
+        content.textContent = 'content';
+        element.renderUserDefinedResponse = () => content;
+        await element.updateComplete;
+        await waitFor(() =>
+          expect(
+            instances[0].serviceManager.store.getState().config.public
+              .assistantName
+          ).toBe('Updated')
+        );
+        expect(createRoot.mock.calls.length).toBe(before + 1);
+
+        await addUserDefinedResponse(instances[0], 'root-counted-response');
+        await waitFor(() => expect(content.isConnected).toBe(true));
+        expect(createRoot.mock.calls.length).toBe(before + 1);
+
+        await act(() => instances[0].messaging.restartConversation());
+        await waitFor(() => expect(content.isConnected).toBe(false));
+        expect(createRoot.mock.calls.length).toBe(before + 1);
+
+        const root = createRoot.mock.results[before].value;
+        element.remove();
+        await settle();
+        expect(root.unmount).toHaveBeenCalledTimes(1);
+      }
+    );
   });
 
   describe('fresh mounts', () => {
@@ -329,9 +424,49 @@ describe('how each host mounts the chat', () => {
       );
       const target = renderTargetIn();
       expect(target.querySelectorAll('.cds-aichat--widget')).toHaveLength(1);
+      const shadowRoot = getChatHost().shadowRoot;
       expect(
-        target.querySelectorAll('.cds-aichat--aria-announcer')
+        shadowRoot.querySelectorAll('.cds-aichat--aria-announcer')
       ).toHaveLength(1);
+      // The effect replay must leave one connected set of live regions.
+      const announcer = '.cds-aichat--aria-announcer';
+      expect(
+        shadowRoot.querySelectorAll(`${announcer} [aria-live="polite"]`)
+      ).toHaveLength(3);
+      expect(
+        shadowRoot.querySelectorAll(`${announcer} [aria-live="assertive"]`)
+      ).toHaveLength(2);
+    });
+
+    it('starts one chat under StrictMode with reuse on', async () => {
+      const claim = jest.spyOn(sdkBoot.chatRegistry, 'claim');
+      const onBeforeRender = jest.fn();
+      const onAfterRender = jest.fn();
+      const onError = jest.fn();
+      const mounted = render(
+        <StrictMode>
+          <ChatContainer
+            {...createBaseConfig()}
+            namespace="strict-reuse"
+            lifecycle={{ reuseInstance: true }}
+            onBeforeRender={onBeforeRender}
+            onAfterRender={onAfterRender}
+            onError={onError}
+          />
+        </StrictMode>
+      );
+      await waitFor(() => expect(onAfterRender).toHaveBeenCalled(), {
+        timeout: 5000,
+      });
+
+      expect(claim).toHaveBeenCalledTimes(1);
+      expect(onBeforeRender).toHaveBeenCalledTimes(1);
+      expect(onError).not.toHaveBeenCalled();
+      expect(document.querySelectorAll(getChatHost().localName)).toHaveLength(
+        1
+      );
+      mounted.unmount();
+      claim.mockRestore();
     });
 
     it('keeps two chats independent', async () => {
@@ -359,8 +494,40 @@ describe('how each host mounts the chat', () => {
       expect(first).not.toBeNull();
       expect(first).not.toBe(second);
       expect(instances[0]).not.toBe(instances[1]);
-      const targets = instances.map((chat) => chat.serviceManager.container);
-      expect(targets).toEqual(expect.arrayContaining([first, second]));
+      // Each render target's view shows one of the two chats.
+      const shown = ['first', 'second'].map(
+        (name) =>
+          viewStateOf(
+            getChatHost(document.querySelector(`[data-chat="${name}"]`))
+          )?.serviceManager
+      );
+      expect(new Set(shown).size).toBe(2);
+      expect(shown.map((chat) => chat.instance)).toEqual(
+        expect.arrayContaining(instances)
+      );
+
+      const [firstState, secondState] = ['first', 'second'].map((name) =>
+        viewStateOf(
+          getChatHost(document.querySelector(`[data-chat="${name}"]`))
+        )
+      );
+      expect(firstState).not.toBe(secondState);
+      const secondSnapshot = secondState.getSnapshot();
+      const firstIntl = firstState.getSnapshot().intl;
+      const viewOf = (state: typeof firstState) =>
+        chatStore(state.serviceManager).getState().view;
+      act(() => {
+        openPrompt(
+          chatStore(firstState.serviceManager),
+          { kind: 'endChat' },
+          { onConfirm: jest.fn() }
+        );
+        changeFormatter(firstState);
+      });
+      expect(viewOf(firstState).prompt).not.toBeNull();
+      expect(viewOf(secondState).prompt).toBeNull();
+      expect(firstState.getSnapshot().intl).not.toBe(firstIntl);
+      expect(secondState.getSnapshot()).toBe(secondSnapshot);
     });
 
     it('gives a remounted React wrapper a fresh instance', async () => {
@@ -529,6 +696,7 @@ describe('how each host mounts the chat', () => {
       );
       const retiredWriteable = Object.values(retired.writeableElements);
       expect(retiredWriteable[0].parentNode).toBe(element);
+      const retiredState = viewStateOf(element);
 
       await removeAndReadd(element);
       await waitFor(() => expect(onAfterRender).toHaveBeenCalledTimes(2), {
@@ -547,6 +715,36 @@ describe('how each host mounts the chat', () => {
       await fireFrom(retired, userDefinedEvent('retired-slot'));
       await element.updateComplete;
       expect(element.querySelector('[slot="retired-slot"]')).toBeNull();
+
+      const currentState = viewStateOf(element);
+      expect(currentState).toBeDefined();
+      expect(currentState).not.toBe(retiredState);
+      const onRetiredChange = jest.fn();
+      retiredState.subscribe(onRetiredChange);
+      const retiredIntl = retiredState.getSnapshot().intl;
+      changeFormatter(retiredState);
+      expect(onRetiredChange).not.toHaveBeenCalled();
+      expect(retiredState.getSnapshot().intl).toBe(retiredIntl);
+    });
+
+    it('leaves a writeable element the host moved elsewhere when it releases', async () => {
+      const { element, instances, onAfterRender } = createElementChat(
+        'cds-aichat-container'
+      );
+      document.body.appendChild(element);
+      await waitFor(() => expect(onAfterRender).toHaveBeenCalledTimes(1), {
+        timeout: 5000,
+      });
+      const [borrowed, kept] = Object.values(instances[0].writeableElements);
+      const elsewhere = document.createElement('section');
+      document.body.appendChild(elsewhere);
+      elsewhere.appendChild(borrowed);
+
+      element.remove();
+      await settle();
+
+      expect(borrowed.parentNode).toBe(elsewhere);
+      expect(kept.parentNode).toBeNull();
     });
 
     it('cds-aichat-custom-element ignores view changes from the retired instance', async () => {

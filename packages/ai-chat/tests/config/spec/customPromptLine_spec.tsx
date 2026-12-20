@@ -15,13 +15,14 @@ import '../../../src/web-components/cds-aichat-container';
 import { ChatContainerProps } from '../../../src/types/component/ChatContainer';
 import { ChatInstance } from '../../../src/types/instance/ChatInstance';
 import { WriteableElementName } from '../../../src/types/instance/WriteableElements';
-import { ServiceManager } from '../../../src/chat/services/ServiceManager';
-import actions from '../../../src/chat/store/actions';
+import { ServiceManager } from '../../../src/sdk/services/ServiceManager';
+import actions from '../../../src/sdk/store/actions';
 import {
   createBaseTestProps,
   setupAfterEach,
   setupBeforeEach,
 } from '../../test_helpers';
+import { viewActions } from '../../../src/chat/state';
 
 const customSlot = WriteableElementName.CUSTOM_PROMPT_LINE;
 const query = (selector: string) => deepQuerySelector(document, selector);
@@ -39,6 +40,11 @@ function manager(instance: TestInstance): ServiceManager {
       serviceManager: ServiceManager;
     }
   ).serviceManager;
+}
+
+/** The input's one handle, as the attached view reports it. */
+function inputHandle(instance: TestInstance) {
+  return manager(instance).view.current?.instance.input() ?? null;
 }
 
 async function boot(
@@ -98,7 +104,9 @@ describe.each(['React', 'web component'])(
           homescreen: { isOn: home },
         });
         await act(async () => {
-          manager(instance).store.dispatch(actions.setHomeScreenIsOpen(home));
+          manager(instance).store.dispatch(
+            viewActions.setHomeScreenIsOpen(home)
+          );
         });
         await waitFor(() => {
           expect(outlet(customSlot)).not.toBeNull();
@@ -106,8 +114,7 @@ describe.each(['React', 'web component'])(
           expect(
             instance.writeableElements[customSlot].querySelector('input')
           ).not.toBeNull();
-          expect(manager(instance).inputComponent).toBeFalsy();
-          expect(manager(instance).getInputFunctionsRef()).toBeNull();
+          expect(inputHandle(instance)).toBeNull();
         });
         await act(async () => {
           await instance.messaging.addMessage({
@@ -145,8 +152,7 @@ describe.each(['React', 'web component'])(
       });
       await waitFor(() => {
         expect(prompt()).not.toBeNull();
-        expect(manager(instance).inputComponent).not.toBeNull();
-        expect(manager(instance).getInputFunctionsRef()).not.toBeNull();
+        expect(inputHandle(instance)).not.toBeNull();
       });
     });
 
@@ -168,7 +174,7 @@ describe.each(['React', 'web component'])(
       });
       await waitFor(() => expect(outlet(customSlot)).toBeNull());
       expect(wrapper.querySelector('input')).toBe(input);
-      expect(manager(instance).getInputFunctionsRef()).toBeNull();
+      expect(inputHandle(instance)).toBeNull();
     });
 
     it('uses the active human-agent visibility override above the config baseline', async () => {
@@ -244,7 +250,7 @@ describe('custom prompt line slot composition', () => {
           content.textContent = name;
           instance.writeableElements[name].append(content);
         }
-        manager(instance).store.dispatch(actions.setHomeScreenIsOpen(home));
+        manager(instance).store.dispatch(viewActions.setHomeScreenIsOpen(home));
       });
       await waitFor(() => {
         expect(outlet(WriteableElementName.PROMPT_LINE_ACTIONS_END)).toBeNull();
