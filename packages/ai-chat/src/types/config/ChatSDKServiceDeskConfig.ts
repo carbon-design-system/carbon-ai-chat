@@ -14,9 +14,8 @@ import type { ScreenShareState } from './ServiceDeskConfig';
  * extends it with `skipConnectHumanAgentCard`, which only the prebuilt chat's connect card uses,
  * and leaves out `onScreenShareRequest`, because the prebuilt chat asks with its own modal.
  *
- * A `createChatSDK` function that starts a conversation with no interface arrives with the
- * `@carbon/ai-chat/sdk` entry point in a 2.x minor release. That conversation adds no human-agent
- * status notes, such as "Agent joined"; the docs for `createChatSDK` list what to read instead.
+ * A conversation that `createChatSDK` starts adds no human-agent status notes, such as "Agent
+ * joined"; the docs for `createChatSDK` list what to read instead.
  *
  * @category SDK
  */
