@@ -44,7 +44,6 @@ import type {
 } from './panelComposition';
 
 import type { InputFunctions, InputProps } from './inputTypes';
-import type { IntlShape } from '../../sdk/utils/i18n';
 
 import type { MainWindowFunctions } from '../../types/utilities/MainWindowFunctions';
 
