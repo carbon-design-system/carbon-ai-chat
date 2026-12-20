@@ -24,6 +24,7 @@ import {
   setupAfterEach,
   setupBeforeEach,
 } from '../../chat/__tests__/helpers/chat.js';
+import '../../chat/components/register.js';
 
 async function boot(
   Wrapper: typeof ChatContainer | typeof ChatCustomElement,

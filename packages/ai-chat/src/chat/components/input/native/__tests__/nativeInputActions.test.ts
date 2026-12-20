@@ -25,6 +25,7 @@ import {
   setupAfterEach,
   setupBeforeEach,
 } from '../../../../__tests__/helpers/chat.js';
+import '../../../register.js';
 
 vi.mock('../../../../utils/inputActionsLayout.js', () => ({
   connectInputActionsMenu: vi.fn(() => vi.fn()),
