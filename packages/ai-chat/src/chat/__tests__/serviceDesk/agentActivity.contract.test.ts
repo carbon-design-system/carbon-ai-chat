@@ -28,6 +28,7 @@ import {
   fakeDesk,
   getByTestId,
   openChat,
+  removePastWindow,
   typeText,
 } from '../helpers/contract';
 
@@ -143,6 +144,7 @@ describe('state.humanAgent.isReconnecting', () => {
     const first = fakeDesk();
     const backend = fakeBackend({ autoResolve: true });
     const props = (desk: FakeDesk) => ({
+      lifecycle: { releaseGraceMs: 0 },
       serviceDeskFactory: desk.factory,
       serviceDesk: { skipConnectHumanAgentCard: true },
       messaging: {
@@ -153,7 +155,9 @@ describe('state.humanAgent.isReconnecting', () => {
     const before = await contractChat(props(first));
     await act(() => before.instance.serviceDesk.startConversation());
     await act(() => first.callback().agentJoined(DANA));
-    before.unmount();
+    // Past the grace window, the chat shuts down and the next mount starts a
+    // new one from the saved session.
+    await removePastWindow(before.unmount);
 
     // Mount again, as a page reload would, with a reconnect the test answers.
     const answer = deferred<boolean>();
