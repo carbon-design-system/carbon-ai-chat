@@ -1,1 +1,0 @@
-var e;(function(e){e.WHITE=`white`,e.G10=`g10`,e.G90=`g90`,e.G100=`g100`})(e||={});export{e as t};
