@@ -39,6 +39,7 @@ import {
   slotSourceOf,
 } from '../../../__tests__/helpers/chat';
 import { viewActions } from '../../../state';
+import '../../register';
 
 const mockFocus = vi.fn();
 vi.mock('../../../utils/domUtils', async () => ({
