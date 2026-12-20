@@ -19,23 +19,23 @@ import {
   selectInputIsReadonly,
   selectInputIsDisabled,
   selectInputFieldVisible,
-} from '../../../src/chat/store/selectors';
+} from '../../../src/sdk/store/selectors';
+import { createInitialState } from '../../../src/sdk/store/doCreateStore';
 import {
-  createAppConfig,
-  createInitialState,
-} from '../../../src/chat/store/doCreateStore';
-import { AppState, InputState } from '../../../src/types/state/AppState';
+  ConversationState,
+  InputState,
+} from '../../../src/types/state/AppState';
 import { PublicConfig } from '../../../src/types/config/PublicConfig';
 
-function stateFor(config: PublicConfig): AppState {
-  return createInitialState(createAppConfig(config));
+function stateFor(config: PublicConfig): ConversationState {
+  return createInitialState({ public: config });
 }
 
 /** Build a state where the chat is connected to a human agent. */
 function connectedState(
   config: PublicConfig,
   agentInput: Partial<InputState>
-): AppState {
+): ConversationState {
   const state = stateFor(config);
   return {
     ...state,
@@ -111,9 +111,9 @@ describe('input flag selectors', () => {
 
       // A subsequent config change to the SAME field must not clear the override:
       // the derive-at-read model always prefers a non-null slice override.
-      const afterConfigChange: AppState = {
+      const afterConfigChange: ConversationState = {
         ...state,
-        config: createAppConfig({ isReadonly: false }),
+        config: { public: { isReadonly: false } },
       };
       expect(selectInputIsReadonly(afterConfigChange)).toBe(true);
     });

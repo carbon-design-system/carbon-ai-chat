@@ -15,12 +15,21 @@
  * fallback content shows.
  */
 
-import React, { StrictMode } from 'react';
-import { act, render, waitFor } from '@testing-library/react';
+import React, {
+  StrictMode,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
+import { act, fireEvent, render, waitFor } from '@testing-library/react';
+import type NativeChatHeader from '@carbon/ai-chat-components/es/components/aichat-shell/aichat-chat-header.js';
 import { deepQuerySelector } from '@carbon/ai-chat-components/es/globals/utils/dom-utils.js';
+import { LIGHT_DOM_PORTAL_EVENT } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/tiptap/render-in-light-dom.js';
 
 import '../../../src/web-components/cds-aichat-container';
 import { ChatContainer } from '../../../src/react/ChatContainer';
+import { ChatCustomElement } from '../../../src/react/ChatCustomElement';
 import type CdsAiChatContainerElement from '../../../src/web-components/cds-aichat-container/cds-aichat-container';
 import { ChatContainerProps } from '../../../src/types/component/ChatContainer';
 import { ChatInstance } from '../../../src/types/instance/ChatInstance';
@@ -120,6 +129,7 @@ async function boot(props: Partial<ChatContainerProps> = {}, strict = false) {
   );
   return {
     instance,
+    unmount: () => view.unmount(),
     update: (next: Partial<ChatContainerProps>) =>
       view.rerender(
         <Wrapper>
@@ -175,6 +185,76 @@ async function bootWC(props: Partial<Record<string, unknown>> = {}): Promise<{
   };
 }
 
+/** A stateful child, so a remount shows as a reset count. */
+function Counter({ id }: { id: string }) {
+  const [count, setCount] = useState(0);
+  return (
+    <button
+      type="button"
+      data-probe={id}
+      onClick={() => setCount((value) => value + 1)}>
+      {count}
+    </button>
+  );
+}
+
+function probe(id: string) {
+  return document.querySelector<HTMLElement>(`[data-probe="${id}"]`);
+}
+
+function addFooterMessage(instance: ChatInstance, slotName: string) {
+  return act(() =>
+    instance.messaging.addMessage({
+      id: `with-${slotName}`,
+      output: {
+        generic: [
+          {
+            response_type: MessageResponseTypes.TEXT,
+            text: 'reply',
+            message_item_options: {
+              custom_footer_slot: { slot_name: slotName, is_on: true },
+            },
+          },
+        ],
+      },
+    } as never)
+  );
+}
+
+function sendTaskCard(instance: ChatInstance, id: string) {
+  return sendRequest(instance, {
+    id,
+    input: {
+      message_type: MessageInputType.TEXT,
+      text: 'Ship it',
+      display_content: {
+        type: 'doc',
+        content: [
+          {
+            type: 'paragraph',
+            content: [{ type: 'taskCard', attrs: { label: 'Ship it' } }],
+          },
+        ],
+      },
+    },
+  });
+}
+
+/**
+ * Places content in the page's light DOM the way the editor does for a token
+ * or node view: a container in the chat's shadow root asks for a host.
+ */
+function placeInLightDom(htmlElement: HTMLElement) {
+  const container = document.createElement('span');
+  getChatShadowRoot().appendChild(container);
+  getChatHost().dispatchEvent(
+    new CustomEvent(LIGHT_DOM_PORTAL_EVENT, {
+      detail: { container, hostTag: 'span', htmlElement },
+    })
+  );
+  return container;
+}
+
 function sendRequest(instance: ChatInstance, request: Partial<MessageRequest>) {
   return act(() =>
     instance.send({
@@ -218,6 +298,22 @@ describe('React render props through the shared container', () => {
         )
       ).toEqual(expect.arrayContaining(['first', 'partials:1']))
     );
+    const streamingHost = Array.from(
+      document.querySelectorAll('[data-probe="a"]')
+    ).find((node) => node.textContent === 'partials:1').parentElement;
+    await act(() =>
+      instance.messaging.addMessageChunk({
+        streaming_metadata: { response_id: 'udr-stream' },
+        complete_item: {
+          streaming_metadata: { id: 'item-1' },
+          response_type: MessageResponseTypes.USER_DEFINED,
+          user_defined: { label: 'complete' },
+        },
+      } as never)
+    );
+    await waitFor(() => expect(streamingHost.textContent).toBe('complete'));
+    expect(hostFor(streamingHost.getAttribute('slot'))).toBe(streamingHost);
+
     const firstHost = document.querySelector('[data-probe="a"]').parentElement;
     const slot = firstHost.getAttribute('slot');
     expect(firstHost.parentElement).toBe(getChatHost());
@@ -315,6 +411,34 @@ describe('React render props through the shared container', () => {
     );
   });
 
+  it('renders request footers for history inserted before the chat renders', async () => {
+    let instance: ChatInstance | null = null;
+    render(
+      <ChatContainer
+        {...config}
+        onBeforeRender={async (chat) => {
+          instance = chat;
+          await chat.messaging.insertHistory([
+            {
+              time: '2026-01-01T00:00:00.000Z',
+              message: {
+                id: 'restored',
+                input: { message_type: MessageInputType.TEXT, text: 'earlier' },
+              },
+            } as never,
+          ]);
+        }}
+        renderCustomRequestFooter={(_slotName, message) => (
+          <span data-probe="restored-footer">{message.id}</span>
+        )}
+      />
+    );
+    await waitFor(() => expect(instance).not.toBeNull(), { timeout: 5000 });
+    await waitFor(() =>
+      expect(probe('restored-footer')?.textContent).toBe('restored')
+    );
+  });
+
   it('adds and removes user-defined content via cds-aichat-container callback', async () => {
     const { instance, update } = await bootWC();
 
@@ -378,29 +502,36 @@ describe('React render props through the shared container', () => {
     });
     await waitFor(() => expect(host?.isConnected).toBe(false));
     expect(element.querySelector(`[slot="${slotName}"]`)).toBeNull();
+
+    // A later result reattaches the same host.
+    await update({ renderUserDefinedResponse: () => content });
+    await waitFor(() =>
+      expect(element.querySelector(`[slot="${slotName}"]`)).toBe(host)
+    );
+    expect(host.firstChild).toBe(content);
   });
 
   it('adds, replaces, and removes a message footer renderer after boot', async () => {
-    const { instance, update } = await boot();
-    await act(() =>
-      instance.messaging.addMessage({
-        id: 'with-footer',
-        output: {
-          generic: [
-            {
-              response_type: MessageResponseTypes.TEXT,
-              text: 'reply',
-              message_item_options: {
-                custom_footer_slot: { slot_name: 'footer-1', is_on: true },
-              },
-            },
-          ],
-        },
-      } as never)
-    );
+    const renderUserDefinedResponse = () => <p data-probe="kept-response" />;
+    const { instance, update } = await boot({ renderUserDefinedResponse });
+    await addUserDefinedResponse(instance, 'kept-response');
+    await addFooterMessage(instance, 'footer-1');
     expect(hostFor('footer-1')).toBeNull();
+    const responseHost = (
+      await waitFor(() => {
+        const node = probe('kept-response');
+        expect(node).not.toBeNull();
+        return node;
+      })
+    ).parentElement;
+    const callerNode = document.createElement('div');
+    callerNode.setAttribute('slot', 'caller-owned');
+    getChatHost().appendChild(callerNode);
+    const writeable = Object.values(instance.writeableElements)[0];
+    expect(writeable.parentNode).toBe(getChatHost());
 
     update({
+      renderUserDefinedResponse,
       renderCustomMessageFooter: (slotName) => (
         <span data-probe="message-footer">{slotName}</span>
       ),
@@ -415,6 +546,7 @@ describe('React render props through the shared container', () => {
     const host = hostFor('footer-1');
 
     update({
+      renderUserDefinedResponse,
       renderCustomMessageFooter: (slotName) => (
         <span data-probe="message-footer">Updated {slotName}</span>
       ),
@@ -422,8 +554,12 @@ describe('React render props through the shared container', () => {
     await waitFor(() => expect(host.textContent).toBe('Updated footer-1'));
     expect(hostFor('footer-1')).toBe(host);
 
-    update({});
+    // Removing the footer renderer releases only the footer hosts.
+    update({ renderUserDefinedResponse });
     await waitFor(() => expect(hostFor('footer-1')).toBeNull());
+    expect(responseHost.parentElement).toBe(getChatHost());
+    expect(callerNode.parentElement).toBe(getChatHost());
+    expect(writeable.parentNode).toBe(getChatHost());
   });
 
   it('restores the inline fallback when an input-node renderer returns null or is removed', async () => {
@@ -735,6 +871,334 @@ describe('React render props through the shared container', () => {
     );
   });
 
+  it.each([
+    ['ChatContainer', ChatContainer],
+    ['ChatCustomElement', ChatCustomElement],
+  ] as const)(
+    'keeps native home content and its assigned slot stable through %s',
+    async (_name, Wrapper) => {
+      let instance: ChatInstance;
+      const after = jest.fn();
+      const homescreen = { isOn: true, greeting: 'Welcome' };
+      const host = (withPortal: boolean, greeting = 'Welcome') => (
+        <Wrapper
+          {...config}
+          className=""
+          homescreen={{ ...homescreen, greeting }}
+          onBeforeRender={(chat) => {
+            instance = chat;
+          }}
+          onAfterRender={after}
+          renderWriteableElements={
+            withPortal
+              ? {
+                  homeScreenAfterStartersElement: (
+                    <Counter id="home-react-counter" />
+                  ),
+                }
+              : undefined
+          }
+        />
+      );
+      const mounted = render(host(false));
+      await waitFor(() => expect(after).toHaveBeenCalledTimes(1));
+      const chat = getChatHost();
+      const native = chat.shadowRoot.querySelector('cds-aichat-home-screen');
+      expect(native).not.toBeNull();
+      expect(native.shadowRoot).toBeNull();
+      const writable =
+        instance.writeableElements.homeScreenAfterStartersElement;
+      const slot = native.querySelector<HTMLSlotElement>(
+        'slot[name="homeScreenAfterStartersElement"]'
+      );
+      const body = () => native.querySelector('.cds-aichat--home-screen__body');
+      expect(writable.parentNode).toBe(chat);
+      expect(writable.assignedSlot).toBe(slot);
+      expect(slot.getRootNode()).toBe(chat.shadowRoot);
+      expect(
+        body().classList.contains(
+          'cds-aichat--home-screen__body--no-custom-content'
+        )
+      ).toBe(true);
+
+      const imperative = document.createElement('button');
+      imperative.textContent = '0';
+      imperative.onclick = () => {
+        imperative.textContent = String(Number(imperative.textContent) + 1);
+      };
+      writable.appendChild(imperative);
+      // The home screen samples writable content when it renders, as on main, so a settled DOM write alone leaves
+      // the class.
+      await Promise.resolve();
+      await (native as HTMLElement & { updateComplete: Promise<boolean> })
+        .updateComplete;
+      expect(
+        body().classList.contains(
+          'cds-aichat--home-screen__body--no-custom-content'
+        )
+      ).toBe(true);
+      mounted.rerender(host(false, 'With content'));
+      await waitFor(() =>
+        expect(
+          body().classList.contains(
+            'cds-aichat--home-screen__body--custom-content'
+          )
+        ).toBe(true)
+      );
+      imperative.click();
+      imperative.remove();
+      mounted.rerender(host(false, 'Without content'));
+      await waitFor(() =>
+        expect(
+          body().classList.contains(
+            'cds-aichat--home-screen__body--no-custom-content'
+          )
+        ).toBe(true)
+      );
+      writable.appendChild(imperative);
+      mounted.rerender(host(false, 'Content again'));
+      await waitFor(() =>
+        expect(
+          body().classList.contains(
+            'cds-aichat--home-screen__body--custom-content'
+          )
+        ).toBe(true)
+      );
+      expect(imperative.textContent).toBe('1');
+
+      mounted.rerender(host(true));
+      await waitFor(() => expect(probe('home-react-counter')).not.toBeNull());
+      const counter = probe('home-react-counter');
+      fireEvent.click(counter);
+      expect(counter.textContent).toBe('1');
+      mounted.rerender(host(true, 'Updated greeting'));
+      await waitFor(() =>
+        expect(native.querySelector('h2')?.textContent).toBe('Updated greeting')
+      );
+      expect(probe('home-react-counter')).toBe(counter);
+      expect(counter.textContent).toBe('1');
+      expect(imperative.parentNode).toBe(writable);
+      expect(imperative.textContent).toBe('1');
+      expect(instance.writeableElements.homeScreenAfterStartersElement).toBe(
+        writable
+      );
+      expect(writable.assignedSlot).toBe(slot);
+      expect(
+        native.querySelector('slot[name="homeScreenAfterStartersElement"]')
+      ).toBe(slot);
+      expect(after).toHaveBeenCalledTimes(1);
+    }
+  );
+
+  const HEADER_WRAPPERS = [
+    ['ChatContainer', ChatContainer],
+    ['ChatCustomElement', ChatCustomElement],
+  ] as const;
+
+  /**
+   * Mounts `Wrapper` with a counter in the header's fixed actions, and returns
+   * the native header's parts plus a `rerender` that can change the title or
+   * swap in a custom header.
+   */
+  async function mountHeader(Wrapper: (typeof HEADER_WRAPPERS)[number][1]) {
+    let instance: ChatInstance;
+    const after = jest.fn();
+    const host = (custom = false, title = 'Original header') => (
+      <Wrapper
+        {...config}
+        className=""
+        header={{ title }}
+        onBeforeRender={(chat) => {
+          instance = chat;
+        }}
+        onAfterRender={after}
+        renderWriteableElements={{
+          headerFixedActionsElement: <Counter id="native-header-counter" />,
+          ...(custom
+            ? {
+                customHeader: (
+                  <p data-probe="replacement-header">Custom header</p>
+                ),
+              }
+            : {}),
+        }}
+      />
+    );
+    const mounted = render(host());
+    await waitFor(() => expect(after).toHaveBeenCalledTimes(1));
+    const chat = getChatHost();
+    const native = chat.shadowRoot.querySelector('cds-aichat-header-view');
+    const base = native.querySelector<HTMLElement & { headerTitle?: string }>(
+      'cds-aichat-chat-header'
+    );
+    const content = instance.writeableElements.explainabilityPopoverContent;
+    const fixed = instance.writeableElements.headerFixedActionsElement;
+    const counter = probe('native-header-counter');
+    fireEvent.click(counter);
+    return {
+      after,
+      chat,
+      native,
+      base,
+      content,
+      fixed,
+      counter,
+      slot: content.assignedSlot,
+      label: native.querySelector('cds-ai-label'),
+      instance: () => instance,
+      rerender: (custom?: boolean, title?: string) =>
+        mounted.rerender(host(custom, title)),
+    };
+  }
+
+  it.each(HEADER_WRAPPERS)(
+    'renders the native header and its slots in the chat shadow root through %s',
+    async (_name, Wrapper) => {
+      const { chat, native, base, label, slot, fixed, counter } =
+        await mountHeader(Wrapper);
+      expect(native).not.toBeNull();
+      expect(native.shadowRoot).toBeNull();
+      expect(label.parentElement).toBe(base);
+      expect(label.slot).toBe('decorator');
+      expect(slot.getRootNode()).toBe(chat.shadowRoot);
+      expect(slot.parentElement.slot).toBe('body-text');
+      expect(slot.parentElement.parentElement).toBe(label);
+      expect(fixed.assignedSlot.parentElement.slot).toBe('fixed-actions');
+      expect(counter.textContent).toBe('1');
+    }
+  );
+
+  it.each(HEADER_WRAPPERS)(
+    'keeps the label, slots and consumer state through a %s title update',
+    async (_name, Wrapper) => {
+      const { native, base, label, content, slot, counter, rerender, after } =
+        await mountHeader(Wrapper);
+      const customExplanation = document.createElement('button');
+      customExplanation.textContent = 'Host explanation';
+      content.appendChild(customExplanation);
+      await waitFor(() =>
+        expect(
+          native.querySelector('.cds-aichat--header__slug-label')
+        ).toBeNull()
+      );
+
+      rerender(false, 'Updated header');
+
+      await waitFor(() => expect(base.headerTitle).toBe('Updated header'));
+      expect(native.querySelector('cds-ai-label')).toBe(label);
+      expect(content.assignedSlot).toBe(slot);
+      expect(customExplanation.parentNode).toBe(content);
+      expect(probe('native-header-counter')).toBe(counter);
+      expect(counter.textContent).toBe('1');
+      expect(after).toHaveBeenCalledTimes(1);
+    }
+  );
+
+  it.each(HEADER_WRAPPERS)(
+    'keeps the header hosts and consumer state through a %s custom-header swap and back',
+    async (_name, Wrapper) => {
+      const { chat, content, fixed, counter, rerender, after, instance } =
+        await mountHeader(Wrapper);
+      const customExplanation = document.createElement('button');
+      content.appendChild(customExplanation);
+
+      rerender(true);
+
+      await waitFor(() => expect(probe('replacement-header')).not.toBeNull());
+      expect(content.parentNode).toBe(chat);
+      expect(fixed.parentNode).toBe(chat);
+      expect(customExplanation.parentNode).toBe(content);
+      expect(probe('native-header-counter')).toBe(counter);
+      expect(counter.textContent).toBe('1');
+
+      rerender(false);
+
+      await waitFor(() => expect(content.assignedSlot).not.toBeNull());
+      expect(instance().writeableElements.explainabilityPopoverContent).toBe(
+        content
+      );
+      expect(instance().writeableElements.headerFixedActionsElement).toBe(
+        fixed
+      );
+      expect(customExplanation.parentNode).toBe(content);
+      expect(probe('native-header-counter')).toBe(counter);
+      expect(counter.textContent).toBe('1');
+      expect(after).toHaveBeenCalledTimes(1);
+    }
+  );
+
+  it('normalizes configured React icons while retaining Carbon descriptors through the native header adapter', async () => {
+    const ReactIcon = React.forwardRef<SVGSVGElement>((_props, ref) => (
+      <svg ref={ref} viewBox="0 0 16 16">
+        <path d="M2 2h12v12H2z" />
+      </svg>
+    ));
+    ReactIcon.displayName = 'HeaderTestIcon';
+    const descriptor = {
+      elem: 'svg',
+      name: 'test-descriptor',
+      size: 16,
+      attrs: { viewBox: '0 0 16 16', width: 16, height: 16 },
+      content: [{ elem: 'path', attrs: { d: 'M1 1h14v14H1z' } }],
+    };
+    const after = jest.fn();
+    render(
+      <ChatContainer
+        {...config}
+        onAfterRender={after}
+        header={{
+          actions: [
+            {
+              text: 'React icon',
+              icon: ReactIcon,
+              onClick: jest.fn(),
+              fixed: true,
+            },
+            {
+              text: 'Carbon icon',
+              icon: descriptor,
+              onClick: jest.fn(),
+              fixed: true,
+            },
+          ],
+        }}
+      />
+    );
+    await waitFor(() => expect(after).toHaveBeenCalledTimes(1));
+    const native = getChatHost().shadowRoot.querySelector(
+      'cds-aichat-header-view'
+    );
+    const base = native.querySelector(
+      'cds-aichat-chat-header'
+    ) as NativeChatHeader;
+    const reactAction = base.actions.find(
+      (action) => action.text === 'React icon'
+    );
+    const carbonAction = base.actions.find(
+      (action) => action.text === 'Carbon icon'
+    );
+    expect(reactAction.icon).toEqual(
+      expect.objectContaining({
+        elem: 'svg',
+        content: expect.arrayContaining([
+          expect.objectContaining({
+            elem: 'path',
+            attrs: expect.objectContaining({ d: 'M2 2h12v12H2z' }),
+          }),
+        ]),
+      })
+    );
+    expect(carbonAction.icon).toEqual(descriptor);
+    await waitFor(() =>
+      expect(
+        deepQuerySelector(base.shadowRoot, 'path[d="M2 2h12v12H2z"]')
+      ).not.toBeNull()
+    );
+    expect(
+      deepQuerySelector(base.shadowRoot, 'path[d="M1 1h14v14H1z"]')
+    ).not.toBeNull();
+  });
+
   it('updates writeable keys without replacing nodes or clearing imperative content', async () => {
     const { instance, update } = await boot();
     const nodes = Object.entries(instance.writeableElements);
@@ -892,6 +1356,260 @@ describe('React render props through the shared container', () => {
         document.querySelector('[data-probe="host-error-boundary"]')
       ).not.toBeNull();
       consoleError.mockRestore();
+    });
+  });
+});
+
+describe('extension hosts outside React', () => {
+  beforeEach(setupBeforeEach);
+  afterEach(setupAfterEach);
+
+  it('leaves one connected host per live extension under StrictMode', async () => {
+    const renderers = {
+      renderUserDefinedResponse: () => <p data-probe="strict-response" />,
+      renderCustomMessageFooter: () => <p data-probe="strict-footer" />,
+      renderCustomRequestFooter: () => <p data-probe="strict-request" />,
+      renderUserDefinedInputNode: () => <b data-probe="strict-node" />,
+    };
+    const { instance } = await boot(renderers, true);
+    await addUserDefinedResponse(instance, 'strict-all');
+    await addFooterMessage(instance, 'strict-footer-slot');
+    await sendTaskCard(instance, 'strict-rich');
+    const editorNode = document.createElement('i');
+    act(() => {
+      placeInLightDom(editorNode);
+    });
+
+    const hostOf = async (id: string) =>
+      waitFor(() => {
+        const node = probe(id);
+        expect(node).not.toBeNull();
+        return node.parentElement;
+      });
+    const slotHosts = await Promise.all(
+      ['strict-response', 'strict-footer', 'strict-request'].map(hostOf)
+    );
+    slotHosts.forEach((host) => {
+      expect(host.parentElement).toBe(getChatHost());
+      expect(hostsFor(host.getAttribute('slot'))).toHaveLength(1);
+    });
+    const nodeHost = await hostOf('strict-node');
+    expect(nodeHost.isConnected).toBe(true);
+    expect(
+      document.querySelectorAll('[data-probe="strict-node"]')
+    ).toHaveLength(1);
+    const lightHost = editorNode.parentElement;
+    expect(lightHost.parentElement).toBe(getChatHost());
+    expect(hostsFor(lightHost.getAttribute('slot'))).toHaveLength(1);
+  });
+
+  it('renders React content from the editor into its page light-DOM host', async () => {
+    await boot();
+    const container = document.createElement('span');
+    getChatShadowRoot().appendChild(container);
+
+    act(() => {
+      getChatHost().dispatchEvent(
+        new CustomEvent(LIGHT_DOM_PORTAL_EVENT, {
+          detail: {
+            container,
+            hostTag: 'span',
+            reactNode: <b data-probe="light-react">chip</b>,
+          },
+        })
+      );
+    });
+
+    await waitFor(() => expect(probe('light-react')).not.toBeNull());
+    const host = probe('light-react').parentElement;
+    expect(host.parentElement).toBe(getChatHost());
+    expect(container.querySelector('slot').getAttribute('name')).toBe(
+      host.getAttribute('slot')
+    );
+
+    // The editor dropped the node: its host and React content go too.
+    act(() => container.remove());
+    await waitFor(() => expect(probe('light-react')).toBeNull());
+    expect(host.isConnected).toBe(false);
+  });
+
+  it('stops answering the editor once the chat unmounts', async () => {
+    const { unmount } = await boot();
+    const chat = getChatHost();
+    unmount();
+    await settle();
+
+    const container = document.createElement('span');
+    chat.shadowRoot.appendChild(container);
+    chat.dispatchEvent(
+      new CustomEvent(LIGHT_DOM_PORTAL_EVENT, {
+        detail: {
+          container,
+          hostTag: 'span',
+          htmlElement: document.createElement('b'),
+        },
+      })
+    );
+
+    expect(chat.querySelector('[slot^="cds-aichat-light-dom-"]')).toBeNull();
+  });
+
+  it('connects each host before its content runs layout effects', async () => {
+    const seen: Record<string, boolean> = {};
+    function Measured({ id }: { id: string }) {
+      const ref = useRef<HTMLSpanElement>(null);
+      useLayoutEffect(() => {
+        seen[id] = ref.current.isConnected;
+      }, [id]);
+      return <span ref={ref} />;
+    }
+    const { instance } = await boot({
+      renderUserDefinedResponse: () => <Measured id="response" />,
+      renderCustomMessageFooter: () => <Measured id="footer" />,
+      renderCustomRequestFooter: () => <Measured id="request" />,
+      renderUserDefinedInputNode: () => <Measured id="node" />,
+    });
+    await addUserDefinedResponse(instance, 'measured');
+    await addFooterMessage(instance, 'measured-footer');
+    // A block node. The inline case is the next test.
+    await sendRequest(instance, {
+      id: 'measured-block',
+      input: {
+        message_type: MessageInputType.TEXT,
+        text: 'Ship it',
+        display_content: {
+          type: 'doc',
+          content: [{ type: 'taskCard', attrs: { label: 'Ship it' } }],
+        },
+      },
+    });
+
+    await waitFor(() =>
+      expect(Object.keys(seen).sort()).toEqual([
+        'footer',
+        'node',
+        'request',
+        'response',
+      ])
+    );
+    expect(seen).toEqual({
+      response: true,
+      footer: true,
+      request: true,
+      node: true,
+    });
+  });
+
+  it('puts inline input-node content on the page before its mount effects run', async () => {
+    const seen: Record<string, boolean> = {};
+    function Inline() {
+      const ref = useRef<HTMLElement>(null);
+      useLayoutEffect(() => {
+        const target = ref.current.closest('[data-aichat-input-node-slot]');
+        seen.layout = ref.current.isConnected;
+        seen.fallbackHidden =
+          (target?.firstElementChild as HTMLElement)?.hidden === true;
+      }, []);
+      useEffect(() => {
+        seen.passive = ref.current.isConnected;
+      }, []);
+      return <b ref={ref}>custom</b>;
+    }
+    const { instance } = await boot({
+      renderUserDefinedInputNode: () => <Inline />,
+    });
+
+    await sendTaskCard(instance, 'inline-measured');
+
+    await waitFor(() => expect(seen.passive).toBeDefined());
+    expect(seen).toEqual({ layout: true, fallbackHidden: true, passive: true });
+    const slotName = 'inline-measured::0.0';
+    expect(inputHost(getChatHost(), slotName).textContent).toBe('custom');
+  });
+
+  it('keeps the inline fallback until content renders when the renderer arrives late', async () => {
+    type InputNodeRenderer = ChatContainerProps['renderUserDefinedInputNode'];
+    let setRenderer: (next: InputNodeRenderer) => void;
+    let instance: ChatInstance | null = null;
+    function LateRenderer() {
+      const [renderer, setState] = useState<InputNodeRenderer>();
+      setRenderer = (next) => setState(() => next);
+      return (
+        <ChatContainer
+          {...config}
+          onBeforeRender={(chat) => {
+            instance = chat;
+          }}
+          renderUserDefinedInputNode={renderer}
+        />
+      );
+    }
+    render(<LateRenderer />);
+    await waitFor(() => expect(instance).not.toBeNull(), { timeout: 5000 });
+    await sendTaskCard(instance, 'late-inline');
+    const slotName = 'late-inline::0.0';
+    await waitFor(() =>
+      expect(inputFallback(getChatHost(), slotName)).toBeTruthy()
+    );
+    const target = inputTarget(getChatHost(), slotName);
+    const fallback = inputFallback(getChatHost(), slotName);
+    const blank: boolean[] = [];
+    const observer = new MutationObserver(() => {
+      blank.push(fallback.hidden && !probe('late-inline'));
+    });
+    observer.observe(target, {
+      attributes: true,
+      childList: true,
+      subtree: true,
+    });
+
+    // Outside act, as on a page: React runs passive effects in a later task.
+    const actEnvironment = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
+    const wasActEnvironment = actEnvironment.IS_REACT_ACT_ENVIRONMENT;
+    actEnvironment.IS_REACT_ACT_ENVIRONMENT = false;
+    try {
+      setTimeout(() => setRenderer(() => <b data-probe="late-inline">late</b>));
+      await waitFor(() => expect(probe('late-inline')).not.toBeNull());
+    } finally {
+      actEnvironment.IS_REACT_ACT_ENVIRONMENT = wasActEnvironment;
+      observer.disconnect();
+    }
+
+    expect(fallback.hidden).toBe(true);
+    expect(blank).not.toContain(true);
+  });
+
+  it('keeps hosts and React state across new render-prop identities and unrelated updates', async () => {
+    const renderers = () => ({
+      renderCustomMessageFooter: () => <Counter id="footer-count" />,
+      renderCustomRequestFooter: (_slot: string, message: MessageRequest) =>
+        message.id === 'counted' ? <Counter id="request-count" /> : null,
+      renderUserDefinedInputNode: () => <Counter id="node-count" />,
+    });
+    const { instance, update } = await boot(renderers());
+    await addFooterMessage(instance, 'counted-footer');
+    await sendTaskCard(instance, 'counted');
+
+    const ids = ['footer-count', 'request-count', 'node-count'];
+    await waitFor(() => ids.forEach((id) => expect(probe(id)).not.toBeNull()));
+    const buttons = ids.map(probe);
+    const hosts = buttons.map((button) => button.parentElement);
+    buttons.forEach((button) => fireEvent.click(button));
+    buttons.forEach((button) => expect(button.textContent).toBe('1'));
+
+    // New inline callbacks on every host render.
+    update(renderers());
+    await settle();
+    // An unrelated config change and an unrelated message.
+    update({ ...renderers(), assistantName: 'Unrelated' });
+    await sendRequest(instance, { id: 'unrelated' });
+    await settle();
+
+    ids.forEach((id, index) => {
+      expect(probe(id)).toBe(buttons[index]);
+      expect(buttons[index].textContent).toBe('1');
+      expect(buttons[index].parentElement).toBe(hosts[index]);
+      expect(hosts[index].isConnected).toBe(true);
     });
   });
 });
