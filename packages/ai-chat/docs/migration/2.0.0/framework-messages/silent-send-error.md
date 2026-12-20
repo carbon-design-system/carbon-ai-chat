@@ -13,7 +13,7 @@ items:
 
 Hosts that send with `silent: true` and relied on the chat to show its error message (`errors_singleMessage`) when that send failed. In 1.x the chat added an `inline_error` response to the transcript, and to `state.messages`. In 2.0 it adds nothing, so a failed silent send leaves nothing on screen.
 
-The rest is unchanged. The `send()` promise still rejects, {@link PublicConfig.onError} is still called with `MESSAGE_COMMUNICATION`, and `state.error` is still set. Screen reader users still hear "Your message failed to be sent". The same holds when a `pre:send` or `send` handler throws for a silent send.
+The rest is unchanged. The `send()` promise still rejects, {@link PublicConfig.onError} is still called with `MESSAGE_COMMUNICATION`, and `state.error` is still set. Screen reader users still hear "Your message failed to be sent". The same holds when a `pre:send` or `send` handler throws for a silent send. When `messaging.failTurn()` fails a silent send that has no response, the chat adds nothing either, and that send's promise rejects.
 
 ### What to do
 
