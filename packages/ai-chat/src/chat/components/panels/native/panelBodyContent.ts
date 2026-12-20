@@ -14,4 +14,16 @@ interface PanelBodyContentDetail {
 
 type PanelBodyContentReadyEvent = CustomEvent<PanelBodyContentDetail | null>;
 
+/**
+ * True when two reports name the same target and text. A missing report,
+ * `null` or `undefined`, equals only another missing one.
+ */
+function isSamePanelContent(
+  a: PanelBodyContentDetail | null | undefined,
+  b: PanelBodyContentDetail | null | undefined
+): boolean {
+  return a?.target === b?.target && a?.text === b?.text;
+}
+
+export { isSamePanelContent };
 export type { PanelBodyContentDetail, PanelBodyContentReadyEvent };
