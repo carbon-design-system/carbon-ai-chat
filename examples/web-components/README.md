@@ -247,7 +247,7 @@ Replace the built-in prompt line with input components from `@carbon/ai-chat-com
 | `<cds-aichat-prompt-line>` | Custom element | Edits the host draft and emits send intent. |
 | `<cds-aichat-input-send-control>` | Custom element | Sends the draft when enabled. |
 | `onAfterRender` | Callback | Gets the instance and subscribes to state. |
-| `instance.send` | Instance method | Sends the host draft. |
+| `instance.messaging.send` | Instance method | Sends the host draft. |
 | `instance.messaging.addMessage` | Instance method | Adds the mock reply. |
 | `instance.getState` | Instance method | Reads public loading and upload state. |
 | `instance.on` / `instance.off` | Instance methods | Manage the state subscription. |
