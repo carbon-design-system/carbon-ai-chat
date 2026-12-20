@@ -10,7 +10,6 @@
 import { html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
-import { defineCustomElement } from '@carbon/ai-chat-components/es/globals/register.js';
 import { prefix } from '@carbon/ai-chat-components/es/globals/settings.js';
 import '@carbon/ai-chat-components/es/components/aichat-shell/index.js';
 import '@carbon/ai-chat-components/es/components/aichat-truncated-text/index.js';
@@ -19,9 +18,7 @@ import {
   stopMenuClickPropagation,
   suppressMenuItemSpaceScroll,
 } from '@carbon/ai-chat-components/es/globals/utils/menu-item-activation.js';
-import '@carbon/web-components/es/components/ai-label/index.js';
-import CDSAILabel from '@carbon/web-components/es/components/ai-label/ai-label.js';
-import '@carbon/web-components/es/components/ai-label/ai-label-action-button.js';
+import { CDSAILabel } from '@carbon/web-components/es/components/ai-label/index.js';
 import '@carbon/web-components/es/components/icon-button/index.js';
 import '@carbon/web-components/es/components/menu/index.js';
 import '@carbon/web-components/es/components/overflow-menu/index.js';
@@ -175,9 +172,37 @@ function renderNavigation(
   return nothing;
 }
 
+/**
+ * True when there are no previous inputs, or when any input differs by
+ * position from the previous list. Keep each list next to the derive call it
+ * guards, and add a field to both together.
+ */
+function inputsChanged(
+  previous: readonly unknown[] | undefined,
+  next: readonly unknown[]
+) {
+  return (
+    !previous ||
+    previous.length !== next.length ||
+    next.some((value, index) => !Object.is(value, previous[index]))
+  );
+}
+
+let defaultAiLabelButtonLabel: string | undefined;
+
+/**
+ * Carbon's own AI label name, the fallback when `ai_slug_label` is empty.
+ * Carbon exports no constant for it, so one label is built to read it, the
+ * first time a header renders rather than at import, which may run where
+ * custom elements can't be constructed.
+ */
+function getDefaultAiLabelButtonLabel() {
+  defaultAiLabelButtonLabel ??= new CDSAILabel().buttonLabel;
+  return defaultAiLabelButtonLabel;
+}
+
 class HeaderView extends NativeChatView implements HeaderProps {
   static is = `${prefix}-aichat-header-view`;
-  private readonly defaultAiLabelButtonLabel = new CDSAILabel().buttonLabel;
 
   @property({ attribute: false })
   onClose: HeaderProps['onClose'];
@@ -308,10 +333,7 @@ class HeaderView extends NativeChatView implements HeaderProps {
       this.languagePack.buttons_restart,
       this.transformIcon,
     ];
-    if (
-      !this.actionInputs ||
-      inputs.some((value, index) => !Object.is(value, this.actionInputs[index]))
-    ) {
+    if (inputsChanged(this.actionInputs, inputs)) {
       this.actionInputs = inputs;
       this.actions = deriveHeaderActions({
         headerConfig,
@@ -342,12 +364,7 @@ class HeaderView extends NativeChatView implements HeaderProps {
       this.languagePack.homeScreen_returnToHome,
       this.languagePack.homeScreen_overflowMenuHomeScreen,
     ];
-    if (
-      !this.navigationInputs ||
-      inputs.some(
-        (value, index) => !Object.is(value, this.navigationInputs[index])
-      )
-    ) {
+    if (inputsChanged(this.navigationInputs, inputs)) {
       this.navigationInputs = inputs;
       this.navigation = deriveHeaderNavigation({
         headerConfig,
@@ -406,7 +423,7 @@ class HeaderView extends NativeChatView implements HeaderProps {
                     slot="decorator"
                     class="cds-aichat--header__slug"
                     size=${AI_LABEL_SIZE.EXTRA_SMALL}
-                    .buttonLabel=${languagePack.ai_slug_label || this.defaultAiLabelButtonLabel}
+                    .buttonLabel=${languagePack.ai_slug_label || getDefaultAiLabelButtonLabel()}
                     .alignment=${isRTL ? POPOVER_ALIGNMENT.BOTTOM_LEFT : POPOVER_ALIGNMENT.BOTTOM_RIGHT}>
                     <div
                       slot="body-text"
@@ -459,8 +476,6 @@ class HeaderView extends NativeChatView implements HeaderProps {
     `;
   }
 }
-
-defineCustomElement(HeaderView);
 
 declare global {
   interface HTMLElementTagNameMap {
