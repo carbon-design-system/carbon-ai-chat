@@ -32,7 +32,6 @@ import { ChatContext } from '../src/chat/contexts/ChatContext';
 import { createIntl, type IntlShape } from '../src/shared/utils/i18n';
 import { AutocompleteContent } from '../src/chat/services/autocompleteContent';
 import type ChatInput from '../src/chat/components/input/ChatInput';
-import type { InputFunctions } from '../src/chat/utils/inputTypes';
 import { chatViewStateContext } from '../src/web-components/shared/chat-view-state-context';
 import { getWindowSize } from '../src/chat/utils/windowSize';
 import { reduceWithMessageOwnership } from '../src/shared/store/reducers';
@@ -335,23 +334,17 @@ const nativeInputOwners = new Set<AutocompleteContent>();
 
 /**
  * Builds the service manager stub a native input reads: the store, a
- * formatter, `errorOccurred`, and the input handle ref. `extra` adds or
- * replaces members.
+ * formatter and `errorOccurred`. `extra` adds or replaces members.
  */
 export function createInputServiceManager(
   store: AppStore<AppState>,
   extra: Record<string, unknown> = {}
 ) {
-  let handle: InputFunctions | null = null;
   const errorOccurred = jest.fn();
   const manager = {
     store,
     intl: createIntl({ locale: 'en', messages: store.getState().languagePack }),
     actions: { errorOccurred },
-    setInputFunctionsRef: jest.fn((next: InputFunctions | null) => {
-      handle = next;
-    }),
-    getInputFunctionsRef: () => handle,
     ...extra,
   } as unknown as ServiceManager;
   return { manager, errorOccurred };
