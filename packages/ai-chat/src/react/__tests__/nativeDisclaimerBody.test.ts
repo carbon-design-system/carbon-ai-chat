@@ -24,6 +24,7 @@ import {
   setupBeforeEach,
 } from '../../chat/__tests__/helpers/chat.js';
 import { viewActions } from '../../chat/state/index.js';
+import '../../chat/components/register.js';
 
 class DisclaimerProvider extends LitElement {
   readonly provider = new ContextProvider(this, {

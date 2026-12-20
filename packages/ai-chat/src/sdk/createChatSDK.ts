@@ -96,8 +96,8 @@ function releaseGraceMsOf(config: ConversationAppConfig) {
  * replacement. A create on a namespace whose chat is still held rejects.
  *
  * Resolves once services are built and history has loaded; rejects, after
- * shutting the chat down, if either fails. Internal in 1.x: `@carbon/ai-chat/sdk`
- * publishes it in a 2.x minor release (#1834).
+ * shutting the chat down, if either fails. Internal in 1.x: no package entry
+ * point exports it.
  *
  * @param config - The chat's config.
  * @param options - The prebuilt chat's boot options. Internal.
