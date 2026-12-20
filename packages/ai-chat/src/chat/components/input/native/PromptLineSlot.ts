@@ -9,7 +9,6 @@
 
 import { LitElement, html } from 'lit';
 import { property } from 'lit/decorators.js';
-import { defineCustomElement } from '@carbon/ai-chat-components/es/globals/register.js';
 import { prefix } from '@carbon/ai-chat-components/es/globals/settings.js';
 import { observeWriteableSlotPresence } from '../../../utils/writeableSlotPresence.js';
 import type { WriteableElementName } from '../../../../types/instance/WriteableElements.js';
@@ -66,7 +65,7 @@ class PromptLineSlot extends LitElement {
   }
 }
 
-defineCustomElement(PromptLineSlot);
+export default PromptLineSlot;
 
 declare global {
   interface HTMLElementTagNameMap {
