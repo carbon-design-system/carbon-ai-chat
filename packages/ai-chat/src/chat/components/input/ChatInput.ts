@@ -12,7 +12,6 @@ import { property } from 'lit/decorators.js';
 import { keyed } from 'lit/directives/keyed.js';
 import { ref } from 'lit/directives/ref.js';
 import { repeat } from 'lit/directives/repeat.js';
-import { defineCustomElement } from '@carbon/ai-chat-components/es/globals/register.js';
 import { prefix } from '@carbon/ai-chat-components/es/globals/settings.js';
 import '@carbon/ai-chat-components/es/components/aichat-prompt-line/index.js';
 import '@carbon/ai-chat-components/es/components/aichat-file-uploads/index.js';
@@ -34,9 +33,6 @@ import type {
 } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/tiptap/types.js';
 import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
 import { NativeChatView } from '../shared/NativeChatView';
-import './NativeAutocomplete';
-import './native/InputActions';
-import './native/PromptLineSlot';
 import type { InputFunctions, InputProps } from '../../utils/inputTypes';
 import type { AutocompleteContent } from '../../services/autocompleteContent';
 import type { ChatMountState } from '../../services/chatMountState';
@@ -73,6 +69,8 @@ import { consoleError } from '../../../sdk/utils/miscUtils';
 import { viewActions } from '../../state';
 
 const EMPTY_UPLOADS: FileUpload[] = [];
+/** The input's character limit when the config sets no `maxInputCharacters`. */
+const DEFAULT_MAX_INPUT_CHARS = 10000;
 const descriptorIcon = (icon: ToolbarAction['icon']) => icon as CarbonIcon;
 
 class ChatInput extends NativeChatView {
@@ -186,13 +184,14 @@ class ChatInput extends NativeChatView {
     this.active = true;
     if (!this.lifetimeOwner) {
       this.lifetimeOwner = viewState;
-      const lifetime = ++this.lifetime;
+      this.lifetime += 1;
+      const current = this.createLifetimeGuard();
       this.rawValue = '';
       this.valueInitialized = false;
       this.inputFunctions = createInputImperativeHandle(
-        () => (this.active && lifetime === this.lifetime ? this.prompt : null),
+        () => (current() ? this.prompt : null),
         () => {
-          if (this.active && lifetime === this.lifetime) {
+          if (current()) {
             this.latchRich();
           }
         }
@@ -474,12 +473,9 @@ class ChatInput extends NativeChatView {
       return;
     }
     const generation = ++this.draftGeneration;
-    const lifetime = this.lifetime;
-    const current = () =>
-      this.active &&
-      lifetime === this.lifetime &&
-      generation === this.draftGeneration &&
-      this.prompt === prompt;
+    const current = this.createLifetimeGuard(
+      () => generation === this.draftGeneration && this.prompt === prompt
+    );
     const promise = restoreInputDraft(
       this.serviceManager,
       prompt,
@@ -500,9 +496,23 @@ class ChatInput extends NativeChatView {
     this.restoring = { prompt, agent, promise };
   }
 
-  private get maxInputChars() {
-    return this.inputProps.maxInputChars ?? 10000;
+  /**
+   * Returns a check for async work to call before it touches the input. It
+   * holds while this input stays active in the lifetime it was made in, and
+   * while `stillValid` holds, when given.
+   */
+  private createLifetimeGuard(stillValid?: () => boolean): () => boolean {
+    const lifetime = this.lifetime;
+    return () =>
+      this.active &&
+      lifetime === this.lifetime &&
+      (!stillValid || stillValid());
   }
+
+  private get maxInputChars() {
+    return this.inputProps.maxInputChars ?? DEFAULT_MAX_INPUT_CHARS;
+  }
+
   private get overMaxLength() {
     const max = this.maxInputChars;
     return max !== false && this.rawValue.length > max;
@@ -527,8 +537,7 @@ class ChatInput extends NativeChatView {
     }
     const props = this.inputProps;
     const store = this.serviceManager.store;
-    const lifetime = this.lifetime;
-    const current = () => this.active && lifetime === this.lifetime;
+    const current = this.createLifetimeGuard();
     sendInputValue({
       getRawValue: () => this.rawValue,
       getDisplayContent: () => this.displayContent,
@@ -672,8 +681,7 @@ class ChatInput extends NativeChatView {
     if (!this.active) {
       return;
     }
-    const lifetime = this.lifetime;
-    const current = () => this.active && lifetime === this.lifetime;
+    const current = this.createLifetimeGuard();
     try {
       await this.inputProps.onStopStreaming(() => {
         if (current()) {
@@ -919,10 +927,9 @@ class ChatInput extends NativeChatView {
     const pack = this.languagePack;
     const lifetime = this.lifetime;
     const surfaceGeneration = this.surfaceGeneration;
-    const current = () =>
-      this.active &&
-      lifetime === this.lifetime &&
-      surfaceGeneration === this.surfaceGeneration;
+    const current = this.createLifetimeGuard(
+      () => surfaceGeneration === this.surfaceGeneration
+    );
     const openFiles = () => {
       if (current()) {
         this.openFiles();
@@ -970,8 +977,6 @@ class ChatInput extends NativeChatView {
     );
   }
 }
-
-defineCustomElement(ChatInput);
 
 declare global {
   interface HTMLElementTagNameMap {
