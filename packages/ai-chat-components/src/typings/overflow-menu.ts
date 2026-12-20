@@ -51,8 +51,7 @@ export interface BaseOverflowMenuItem {
    * A `data-testid` attribute for the menu item, so tests can find it.
    *
    * @experimental
-   * @deprecated In tests, select the menu item by its visible text instead.
-   * Removed in a 2.x minor release.
+   * @deprecated Removed in 2.0.0. In tests, select the menu item by its visible text instead.
    */
   testId?: string;
 
