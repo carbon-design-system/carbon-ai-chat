@@ -11,7 +11,6 @@ import { html, nothing } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
-import { defineCustomElement } from '@carbon/ai-chat-components/es/globals/register.js';
 import { prefix } from '@carbon/ai-chat-components/es/globals/settings.js';
 import '@carbon/web-components/es/components/button/index.js';
 import '@carbon/web-components/es/components/icon-button/index.js';
@@ -45,7 +44,8 @@ class InputActions extends NativeChatView {
   @state() private hiddenCount = 0;
   @state() private measuring = true;
   private row?: HTMLElement;
-  private countKey = '';
+  private measuredNonFixed = -1;
+  private measuredFixed = -1;
   private menu?: HTMLElement;
   private trigger?: HTMLElement;
   private releaseOverflow?: () => void;
@@ -67,28 +67,51 @@ class InputActions extends NativeChatView {
       this.row = undefined;
       this.menu = undefined;
       this.trigger = undefined;
-      this.countKey = '';
+      this.measuredNonFixed = -1;
+      this.measuredFixed = -1;
       this.reportFailure = () => {};
     });
+  }
+
+  /** Actions that can move into the overflow menu. */
+  private get nonFixed() {
+    return this.actions.filter((action) => !action.fixed);
+  }
+
+  /** Actions that always stay in the row. */
+  private get fixed() {
+    return this.actions.filter((action) => action.fixed);
   }
 
   protected updated() {
     if (!this.viewState || !this.isConnected) {
       return;
     }
+    this.syncOverflow();
+    this.syncMenu();
+  }
+
+  /** Re-measures overflow when the row or an action count changes. */
+  private syncOverflow() {
     const row = this.querySelector<HTMLElement>(
       '.cds-aichat-input-inline-actions'
     );
-    const countKey = `${this.actions.filter((action) => !action.fixed).length}:${this.actions.filter((action) => action.fixed).length}`;
-    if (row !== this.row || countKey !== this.countKey) {
+    const nonFixed = this.nonFixed.length;
+    const fixed = this.fixed.length;
+    if (
+      row !== this.row ||
+      nonFixed !== this.measuredNonFixed ||
+      fixed !== this.measuredFixed
+    ) {
       this.releaseOverflow?.();
       this.releaseOverflow = undefined;
       this.row = row;
-      this.countKey = countKey;
+      this.measuredNonFixed = nonFixed;
+      this.measuredFixed = fixed;
       if (row) {
         this.releaseOverflow = connectInputActionsOverflow(
           row,
-          this.actions.filter((action) => !action.fixed).length,
+          nonFixed,
           (count) => {
             this.hiddenCount = count;
             if (!count) {
@@ -102,6 +125,10 @@ class InputActions extends NativeChatView {
         );
       }
     }
+  }
+
+  /** Positions the open menu against its trigger when either one changes. */
+  private syncMenu() {
     const menu = this.querySelector<HTMLElement>('cds-menu');
     const trigger = this.querySelector<HTMLElement>(
       '[data-input-actions-trigger]'
@@ -211,8 +238,7 @@ class InputActions extends NativeChatView {
   }
 
   protected renderView() {
-    const nonFixed = this.actions.filter((action) => !action.fixed);
-    const fixed = this.actions.filter((action) => action.fixed);
+    const { nonFixed, fixed } = this;
     const hidden =
       this.hiddenCount > 0
         ? nonFixed.slice(nonFixed.length - this.hiddenCount)
@@ -279,8 +305,6 @@ class InputActions extends NativeChatView {
     }`;
   }
 }
-
-defineCustomElement(InputActions);
 
 declare global {
   interface HTMLElementTagNameMap {
