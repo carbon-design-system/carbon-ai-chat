@@ -8,7 +8,12 @@
  */
 
 import '@testing-library/jest-dom/vitest';
+import { configure } from '@testing-library/dom';
 import type { LitElement } from 'lit';
+
+// The 1 s waitFor default gives up early on slow CI runners. Keep this below
+// Vitest's 10 s testTimeout so a stuck wait fails with its own message.
+configure({ asyncUtilTimeout: 5000 });
 
 // Set to true to enable console output during tests for debugging
 const ENABLE_CONSOLE_LOGGING = false;
