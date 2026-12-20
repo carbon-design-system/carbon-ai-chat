@@ -12,7 +12,8 @@
  *
  * Demonstrates: handing the conversation off to a live agent through
  * `serviceDeskFactory`, including the pattern for keeping the factory
- * reference stable so the active session is not torn down unnecessarily.
+ * reference stable, because a new factory rebuilds an idle service desk
+ * integration.
  *
  * APIs exercised:
  *   - `<cds-aichat-custom-element>`
@@ -56,7 +57,8 @@ export class Demo extends LitElement {
   @state()
   accessor userData: UserData | undefined = undefined;
 
-  // Cache the factory on the instance so its identity stays stable across renders and the active service desk session is not torn down on every update.
+  // Cache the factory on the instance so its identity stays stable across
+  // renders; a new factory rebuilds an idle service desk integration.
   serviceDeskFactory = this.createServiceDeskFactory();
 
   private createServiceDeskFactory() {

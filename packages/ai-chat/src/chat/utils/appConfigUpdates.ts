@@ -109,9 +109,9 @@ function applyBootConfig(
 }
 
 /**
- * Applies a config the host changed after startup, without rebooting. A
- * change to the human agent service while a chat is active ends that chat
- * quietly and recreates the service; see `applyConfigChangesDynamically`.
+ * Applies a config the host changed after startup, without rebooting. A new
+ * `serviceDeskFactory` waits for a live agent chat to end; see
+ * `applyConversationConfig`.
  *
  * With reuse on, a new namespace moves the chat's claim first. If another
  * chat holds that namespace, it reports the error and changes nothing.
