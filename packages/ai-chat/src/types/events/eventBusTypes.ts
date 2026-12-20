@@ -28,7 +28,10 @@ import { HumanAgentsOnlineStatus } from '../config/ServiceDeskConfig';
 import { PublicChatState } from '../instance/PublicChatState';
 import { MessageState } from '../config/MessagingConfig';
 
-/** @category Events */
+/**
+ * @category Events
+ * @category SDK
+ */
 export enum BusEventType {
   /**
    * When a panel has been closed.
@@ -290,6 +293,7 @@ export enum ViewChangeReason {
  * The different sources that can cause a send event to occur.
  *
  * @category Events
+ * @category SDK
  */
 export enum MessageSendSource {
   /**
@@ -318,7 +322,7 @@ export enum MessageSendSource {
   HISTORY_UPDATE = 'historyUpdate',
 
   /**
-   * An external call to the public "instance.send" method was made.
+   * Your code called `instance.messaging.send`, or the deprecated `instance.send`.
    */
   INSTANCE_SEND = 'instanceSend',
 
@@ -356,6 +360,7 @@ export enum MessageSendSource {
 /**
  * The discriminating union of all the possible bus event types.
  * @category Events
+ * @category SDK
  */
 export interface BusEvent {
   /**
@@ -376,14 +381,25 @@ export interface BusEventClosePanelButtonClicked extends BusEvent {
 
 /**
  * @category Events
+ * @category SDK
  */
 export interface BusEventPreReceive extends BusEvent {
   type: BusEventType.PRE_RECEIVE;
   data: MessageResponse;
+
+  /**
+   * Set to `true` to keep this message out of the conversation. The chat doesn't add it, and
+   * {@link BusEventType.RECEIVE} doesn't fire. A message that streamed in fires this event when it
+   * completes, so the chat removes what it already showed and ends the stream. A finished message
+   * already stored under the same ID, such as one in an error state, stays as it was. You can set
+   * this after an `await`, such as after a check on your server.
+   */
+  cancel?: boolean;
 }
 
 /**
  * @category Events
+ * @category SDK
  */
 export interface BusEventReceive extends BusEvent {
   type: BusEventType.RECEIVE;
@@ -391,7 +407,12 @@ export interface BusEventReceive extends BusEvent {
 }
 
 /**
+ * Fires when a message leaves the send queue, before the chat sends it. Unless the message is
+ * silent, it already shows in the conversation. Handlers can change the message that goes out,
+ * but this event can't cancel the send.
+ *
  * @category Events
+ * @category SDK
  */
 export interface BusEventPreSend extends BusEvent {
   type: BusEventType.PRE_SEND;
@@ -405,6 +426,7 @@ export interface BusEventPreSend extends BusEvent {
 
 /**
  * @category Events
+ * @category SDK
  */
 export interface BusEventSend extends BusEvent {
   type: BusEventType.SEND;
@@ -418,15 +440,25 @@ export interface BusEventSend extends BusEvent {
 
 /**
  * @category Service desk
+ * @category SDK
  */
 export interface BusEventHumanAgentPreReceive extends BusEvent {
   type: BusEventType.HUMAN_AGENT_PRE_RECEIVE;
   data: MessageResponse;
   responseUserProfile?: ResponseUserProfile;
+
+  /**
+   * Set to `true` to keep this message out of the conversation. The chat doesn't show it, and
+   * {@link BusEventType.HUMAN_AGENT_RECEIVE} doesn't fire. This also works for the chat's own
+   * status messages, such as the one that says an agent joined. The change such a message reports
+   * still happens. You can set this after an `await`.
+   */
+  cancel?: boolean;
 }
 
 /**
  * @category Service desk
+ * @category SDK
  */
 export interface BusEventHumanAgentReceive extends BusEvent {
   type: BusEventType.HUMAN_AGENT_RECEIVE;
@@ -436,15 +468,25 @@ export interface BusEventHumanAgentReceive extends BusEvent {
 
 /**
  * @category Service desk
+ * @category SDK
  */
 export interface BusEventHumanAgentPreSend extends BusEvent {
   type: BusEventType.HUMAN_AGENT_PRE_SEND;
   data: MessageRequest;
   files: FileUpload[];
+
+  /**
+   * Set to `true` to stop this message. The chat doesn't show it or pass it to the service desk,
+   * and {@link BusEventType.HUMAN_AGENT_SEND} doesn't fire. The input has already cleared what the
+   * user submitted, files included, so they don't come back. You can set this after an `await`,
+   * such as after asking the user to confirm.
+   */
+  cancel?: boolean;
 }
 
 /**
  * @category Service desk
+ * @category SDK
  */
 export interface BusEventHumanAgentSend extends BusEvent {
   type: BusEventType.HUMAN_AGENT_SEND;
@@ -486,8 +528,16 @@ export interface BusEventViewPreChange extends BusEvent {
   newViewState: ViewState;
 
   /**
+   * Set to `true` to cancel the view change. The view stays as it is, and
+   * {@link BusEventType.VIEW_CHANGE} doesn't fire. You can set this after an `await`.
+   */
+  cancel?: boolean;
+
+  /**
    * This is used by the event handler to indicate that the view change should be cancelled and Carbon AI Chat's view should
    * not be changed.
+   *
+   * @deprecated Use {@link BusEventViewPreChange.cancel} — removed in 2.0.0.
    */
   cancelViewChange: boolean;
 }
@@ -536,6 +586,7 @@ export interface BusEventViewChange extends BusEvent {
 
 /**
  * @category Events
+ * @category SDK
  */
 export interface BusEventReset extends BusEvent {
   type: BusEventType.RESTART_CONVERSATION;
@@ -550,9 +601,21 @@ export interface BusEventChatReady extends BusEvent {
 
 /**
  * @category Events
+ * @category SDK
  */
 export interface BusEventPreReset extends BusEvent {
   type: BusEventType.PRE_RESTART_CONVERSATION;
+
+  /**
+   * Set to `true` to stop the restart. The conversation, its queued messages, and any agent chat
+   * stay as they were. {@link BusEventType.RESTART_CONVERSATION} doesn't fire, and
+   * {@link ChatInstanceMessaging.restartConversation} resolves. One write doesn't come back: an
+   * {@link ChatInstanceMessaging.upsertMessage} call that was still waiting on its updater when the
+   * restart began is dropped, even if you cancel. If that call was completing a streamed message,
+   * the message keeps streaming until your next upsert for it. You can set this after an `await`,
+   * such as after asking the user to confirm.
+   */
+  cancel?: boolean;
 }
 
 /**
@@ -580,6 +643,7 @@ export interface BusEventMessageItemCustom extends BusEvent {
  * differs based on implementation.
  *
  * @category Events
+ * @category SDK
  */
 export interface BusEventUserDefinedResponse extends BusEvent {
   type: BusEventType.USER_DEFINED_RESPONSE;
@@ -698,6 +762,7 @@ export interface BusEventCustomRequestFooterSlot extends BusEvent {
  * fire no {@link BusEventType.PRE_RECEIVE} or {@link BusEventType.RECEIVE} events.
  *
  * @category Events
+ * @category SDK
  */
 export interface BusEventHistoryBegin extends BusEvent {
   /**
@@ -727,6 +792,7 @@ export interface BusEventHistoryBegin extends BusEvent {
  * fire no {@link BusEventType.PRE_RECEIVE} or {@link BusEventType.RECEIVE} events.
  *
  * @category Events
+ * @category SDK
  */
 export interface BusEventHistoryEnd extends BusEvent {
   /**
@@ -812,6 +878,20 @@ export interface BusEventWorkspacePreOpen extends BusEvent {
      * The full message response that contains the message item.
      */
     fullMessage: MessageResponse;
+
+    /**
+     * The ID of the message whose preview card opened the workspace. It's missing when code
+     * opened the workspace, and after the conversation restarts. To change that message, call
+     * {@link ChatInstanceMessaging.upsertMessage} with this ID instead of editing this event.
+     */
+    messageID?: string;
+
+    /**
+     * The ID of the preview card item that opened the workspace, the same ID that item has in
+     * {@link ChatState.messageItems}. It's missing when code opened the workspace, and after
+     * the conversation restarts.
+     */
+    itemID?: string;
   };
 }
 
@@ -840,6 +920,20 @@ export interface BusEventWorkspaceOpen extends BusEvent {
      * The full message response that contains the message item.
      */
     fullMessage: MessageResponse;
+
+    /**
+     * The ID of the message whose preview card opened the workspace. It's missing when code
+     * opened the workspace, and after the conversation restarts. To change that message, call
+     * {@link ChatInstanceMessaging.upsertMessage} with this ID instead of editing this event.
+     */
+    messageID?: string;
+
+    /**
+     * The ID of the preview card item that opened the workspace, the same ID that item has in
+     * {@link ChatState.messageItems}. It's missing when code opened the workspace, and after
+     * the conversation restarts.
+     */
+    itemID?: string;
   };
 }
 
@@ -868,6 +962,20 @@ export interface BusEventWorkspacePreClose extends BusEvent {
      * The full message response that contains the message item.
      */
     fullMessage: MessageResponse;
+
+    /**
+     * The ID of the message whose preview card opened the workspace. It's missing when code
+     * opened the workspace, and after the conversation restarts. To change that message, call
+     * {@link ChatInstanceMessaging.upsertMessage} with this ID instead of editing this event.
+     */
+    messageID?: string;
+
+    /**
+     * The ID of the preview card item that opened the workspace, the same ID that item has in
+     * {@link ChatState.messageItems}. It's missing when code opened the workspace, and after
+     * the conversation restarts.
+     */
+    itemID?: string;
   };
 }
 
@@ -896,6 +1004,20 @@ export interface BusEventWorkspaceClose extends BusEvent {
      * The full message response that contains the message item.
      */
     fullMessage: MessageResponse;
+
+    /**
+     * The ID of the message whose preview card opened the workspace. It's missing when code
+     * opened the workspace, and after the conversation restarts. To change that message, call
+     * {@link ChatInstanceMessaging.upsertMessage} with this ID instead of editing this event.
+     */
+    messageID?: string;
+
+    /**
+     * The ID of the preview card item that opened the workspace, the same ID that item has in
+     * {@link ChatState.messageItems}. It's missing when code opened the workspace, and after
+     * the conversation restarts.
+     */
+    itemID?: string;
   };
 }
 
@@ -904,6 +1026,7 @@ export interface BusEventWorkspaceClose extends BusEvent {
  * "Request agent" button and before any attempt is made to communicate with the service desk.
  *
  * @category Service desk
+ * @category SDK
  */
 export interface BusEventHumanAgentPreStartChat<
   TPayloadType = unknown,
@@ -919,12 +1042,24 @@ export interface BusEventHumanAgentPreStartChat<
   message: MessageResponse;
 
   /**
+   * Set to `true` to cancel the start. The chat doesn't contact the service desk, and it fires
+   * {@link BusEventType.HUMAN_AGENT_END_CHAT} with `requestCancelled` set. A start from
+   * {@link ChatInstanceServiceDeskActions.startConversation} resolves. You can set this after an
+   * `await`.
+   */
+  cancel?: boolean;
+
+  /**
    * This flag can be set by a listener to indicate that the connection process should be cancelled.
+   *
+   * @deprecated Use {@link BusEventHumanAgentPreStartChat.cancel} — removed in 2.0.0.
    */
   cancelStartChat?: boolean;
 
   /**
    * Some arbitrary payload of data that will be passed to the service desk when a chat is started.
+   * When {@link ChatInstanceServiceDeskActions.startConversation} passes a `payload`, the event
+   * arrives with it set, and a listener can replace it.
    */
   preStartChatPayload?: TPayloadType;
 }
@@ -934,6 +1069,7 @@ export interface BusEventHumanAgentPreStartChat<
  * confirmation modal but it can also be fired if the chat is ended by the agent.
  *
  * @category Service desk
+ * @category SDK
  */
 export interface BusEventHumanAgentPreEndChat<
   TPayloadType = unknown,
@@ -955,7 +1091,17 @@ export interface BusEventHumanAgentPreEndChat<
   preEndChatPayload: TPayloadType;
 
   /**
+   * Set to `true` to keep the agent chat going. The chat doesn't end it or call
+   * {@link ServiceDesk.endChat}, and {@link BusEventType.HUMAN_AGENT_END_CHAT} doesn't fire. A call to
+   * {@link ChatInstanceServiceDeskActions.endConversation} resolves. You can set this after an
+   * `await`.
+   */
+  cancel?: boolean;
+
+  /**
    * This value may be set by a listener to indicate that the process of ending the chat should be canceled.
+   *
+   * @deprecated Use {@link BusEventHumanAgentPreEndChat.cancel} — removed in 2.0.0.
    */
   cancelEndChat: boolean;
 }
@@ -965,6 +1111,7 @@ export interface BusEventHumanAgentPreEndChat<
  * can be fired both from the user leaving the chat or the agent ending the chat.
  *
  * @category Service desk
+ * @category SDK
  */
 export interface BusEventHumanAgentEndChat extends BusEvent {
   /**
@@ -989,6 +1136,7 @@ export interface BusEventHumanAgentEndChat extends BusEvent {
  * from that call. This is particularly useful if some custom code wants to take action if no agents are online.
  *
  * @category Service desk
+ * @category SDK
  */
 export interface BusEventHumanAgentAreAnyAgentsOnline extends BusEvent {
   /**

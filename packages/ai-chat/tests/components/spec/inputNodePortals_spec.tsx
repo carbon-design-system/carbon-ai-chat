@@ -13,30 +13,54 @@ import {
   render as renderWithTestingLibrary,
   waitFor,
 } from '@testing-library/react';
+import { html, nothing, render as renderLit } from 'lit';
 import { createMarkdownPluginHostController } from '@carbon/ai-chat-components/es/components/aichat-markdown/utils/plugin-host-container.js';
+import { LIGHT_DOM_PORTAL_EVENT } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/tiptap/render-in-light-dom.js';
 import { deepQuerySelector } from '@carbon/ai-chat-components/es/globals/utils/dom-utils.js';
 import '../../../src/web-components/cds-aichat-container';
 import '../../../src/web-components/cds-aichat-custom-element';
 import { InputNodePortalsContainer } from '../../../src/chat/components/portals/InputNodePortalsContainer';
+import { LightDomPortalsContainer } from '../../../src/chat/components/portals/LightDomPortalsContainer';
+import { ExtensionHosts } from '../../../src/chat/services/extensionHosts';
 import type { WCRenderUserDefinedInputNode } from '../../../src/types/component/ChatContainer';
 import type { ChatInstance } from '../../../src/types/instance/ChatInstance';
 import type { MessageRequest } from '../../../src/types/messaging/Messages';
 
-import { StoreProvider } from '../../../src/chat/providers/StoreProvider';
-import { createBaseConfig, makeConfigStore } from '../../test_helpers';
-import actions from '../../../src/chat/store/actions';
+import {
+  createBaseConfig,
+  makeConfigStore,
+  TestChatContext,
+  slotSourceOf,
+} from '../../test_helpers';
+import actions from '../../../src/sdk/store/actions';
 
 let store: ReturnType<typeof makeConfigStore>;
 function render(ui: React.ReactElement) {
   return renderWithTestingLibrary(ui, {
     wrapper: ({ children }) => (
-      <StoreProvider store={store}>{children}</StoreProvider>
+      <TestChatContext store={store}>{children}</TestChatContext>
     ),
   });
 }
 
-const instance = {} as ChatInstance;
+const instance = { on: jest.fn(), off: jest.fn() } as unknown as ChatInstance;
 const slotName = 'message::0';
+
+const connectedHosts: ExtensionHosts[] = [];
+afterEach(() => connectedHosts.splice(0).forEach((h) => h.disconnect()));
+
+/** A connected host service for one mount, as `ChatAppEntry` creates it. */
+function hostsFor(chatWrapper: HTMLElement) {
+  const hosts = new ExtensionHosts(
+    slotSourceOf(instance),
+    chatWrapper,
+    store,
+    () => false
+  );
+  hosts.connect();
+  connectedHosts.push(hosts);
+  return hosts;
+}
 
 function message(): MessageRequest {
   return {
@@ -51,11 +75,80 @@ function message(): MessageRequest {
   } as MessageRequest;
 }
 
+/** The same node inside a paragraph, which the bubble renders inline. */
+function inlineMessage(): MessageRequest {
+  return {
+    id: 'message',
+    input: {
+      text: 'custom',
+      display_content: {
+        type: 'doc',
+        content: [
+          {
+            type: 'paragraph',
+            content: [
+              { type: 'text', text: 'Hi ' },
+              { type: 'custom', attrs: { label: 'fallback' } },
+            ],
+          },
+        ],
+      },
+    },
+  } as MessageRequest;
+}
+
 beforeEach(() => {
   store = makeConfigStore({});
   store.dispatch(
     actions.setAppStateValue('allMessagesByID', { message: message() })
   );
+});
+
+test('updates React message props without remounting an equal input node', () => {
+  const wrapper = document.createElement('div');
+  document.body.appendChild(wrapper);
+  let mounts = 0;
+  function StatefulChip({ text }: { text: string }) {
+    const [count, setCount] = React.useState(0);
+    React.useEffect(() => {
+      mounts += 1;
+    }, []);
+    return (
+      <button type="button" onClick={() => setCount(count + 1)}>
+        {text}: {count}
+      </button>
+    );
+  }
+  const renderer = ({ message }: { message: MessageRequest }) => (
+    <StatefulChip text={message.input.text} />
+  );
+  const view = render(
+    <InputNodePortalsContainer
+      hosts={hostsFor(wrapper)}
+      chatInstance={instance}
+      renderUserDefinedInputNode={renderer}
+    />
+  );
+  const button = wrapper.querySelector('button');
+  const host = button.parentElement;
+  act(() => button.click());
+  expect(button.textContent).toBe('custom: 1');
+
+  const previous = store.getState().allMessagesByID.message as MessageRequest;
+  const updated = JSON.parse(JSON.stringify(previous)) as MessageRequest;
+  updated.input.text = 'updated';
+  act(() =>
+    store.dispatch(
+      actions.setAppStateValue('allMessagesByID', { message: updated })
+    )
+  );
+
+  expect(wrapper.querySelector('button')).toBe(button);
+  expect(button.parentElement).toBe(host);
+  expect(button.textContent).toBe('updated: 1');
+  expect(mounts).toBe(1);
+  view.unmount();
+  wrapper.remove();
 });
 
 test.each([0, 1, 2])(
@@ -83,9 +176,10 @@ test.each([0, 1, 2])(
       }
     }
     const renderer = () => <span className="consumer-chip">custom</span>;
+    const hosts = hostsFor(wrapper);
     const view = render(
       <InputNodePortalsContainer
-        chatWrapper={wrapper}
+        hosts={hosts}
         chatInstance={instance}
         renderUserDefinedInputNode={renderer}
       />
@@ -99,7 +193,7 @@ test.each([0, 1, 2])(
     );
     view.rerender(
       <InputNodePortalsContainer
-        chatWrapper={wrapper}
+        hosts={hosts}
         chatInstance={instance}
         renderUserDefinedInputNode={() => null}
       />
@@ -110,7 +204,7 @@ test.each([0, 1, 2])(
     );
     view.rerender(
       <InputNodePortalsContainer
-        chatWrapper={wrapper}
+        hosts={hosts}
         chatInstance={instance}
         renderUserDefinedInputNode={renderer}
       />
@@ -129,46 +223,34 @@ test.each([0, 1, 2])(
   }
 );
 
-test('gives an inline host the class the inline reset styles skip', () => {
-  const inlineMessage = message();
-  inlineMessage.input.display_content = {
-    type: 'doc',
-    content: [
-      {
-        type: 'paragraph',
-        content: [{ type: 'custom', attrs: { label: 'fallback' } }],
-      },
-    ],
-  };
-  store.dispatch(
-    actions.setAppStateValue('allMessagesByID', { message: inlineMessage })
-  );
-  let chip: HTMLSpanElement | null = null;
-  const view = render(
-    <InputNodePortalsContainer
-      chatWrapper={document.createElement('div')}
-      chatInstance={instance}
-      renderUserDefinedInputNode={() => (
-        <span
-          ref={(node) => {
-            chip = node;
-          }}>
-          custom
-        </span>
-      )}
-    />
-  );
-  expect(chip?.parentElement?.className).toBe(
-    'cds-aichat-markdown-inline-plugin'
-  );
-  view.unmount();
-});
+/**
+ * Whether `node` reaches the document through the flat tree: every light-DOM
+ * child of a shadow host on the way up has to be assigned to a slot.
+ */
+function isInFlatTree(node: Node) {
+  let current: Node | null = node;
+  while (current) {
+    const parent: Node | null = current.parentNode;
+    if (parent === document) {
+      return true;
+    }
+    if (parent instanceof Element && parent.shadowRoot) {
+      current = (current as Element).assignedSlot;
+    } else if (parent instanceof ShadowRoot) {
+      current = parent.host;
+    } else {
+      current = parent;
+    }
+  }
+  return false;
+}
 
 describe.each(['cds-aichat-container', 'cds-aichat-custom-element'])(
   '%s input nodes',
   (tagName) => {
     async function boot(
-      renderUserDefinedInputNode: WCRenderUserDefinedInputNode
+      renderUserDefinedInputNode: WCRenderUserDefinedInputNode,
+      sent: MessageRequest = message()
     ) {
       let chat!: ChatInstance;
       const element = document.createElement(tagName) as HTMLElement &
@@ -180,15 +262,17 @@ describe.each(['cds-aichat-container', 'cds-aichat-custom-element'])(
       element.renderUserDefinedInputNode = renderUserDefinedInputNode;
       document.body.appendChild(element);
       await waitFor(() => expect(chat).toBeDefined(), { timeout: 8000 });
-      await act(() => chat.send(message()));
+      await act(() => chat.send(sent));
       const bubbleSlot = () =>
         deepQuerySelector(
           element.shadowRoot,
           `slot[name="${slotName}"]`
         ) as HTMLSlotElement | null;
-      await waitFor(() => expect(bubbleSlot()).not.toBeNull(), {
-        timeout: 8000,
-      });
+      if (sent.input.display_content.content[0].type !== 'paragraph') {
+        await waitFor(() => expect(bubbleSlot()).not.toBeNull(), {
+          timeout: 8000,
+        });
+      }
       return { element, bubbleSlot, chat };
     }
 
@@ -222,6 +306,140 @@ describe.each(['cds-aichat-container', 'cds-aichat-custom-element'])(
       expect(chip.getRootNode()).toBe(document);
     }, 20000);
 
+    it.each([
+      ['block', () => message()],
+      ['inline', () => inlineMessage()],
+    ])(
+      'slots a returned %s element into its bubble before it connects',
+      async (kind, sent) => {
+        const rendered: boolean[] = [];
+        const chip = document.createElement(`${tagName}-${kind}-probe-chip`);
+        customElements.define(
+          chip.localName,
+          class extends HTMLElement {
+            connectedCallback() {
+              rendered.push(isInFlatTree(this));
+            }
+          }
+        );
+        customElements.upgrade(chip);
+        await boot(() => chip, sent());
+        await waitFor(() => expect(rendered.length).toBeGreaterThan(0), {
+          timeout: 8000,
+        });
+        expect(rendered[0]).toBe(true);
+      },
+      20000
+    );
+
+    it.each([
+      ['block', () => message()],
+      ['inline', () => inlineMessage()],
+    ])(
+      'calls back once per %s node while its message updates',
+      async (_kind, sent) => {
+        const callback = jest.fn(() => document.createElement('span'));
+        const { chat } = await boot(callback, sent());
+        const connected = () =>
+          callback.mock.results
+            .map((result) => result.value as HTMLElement)
+            .filter((chip) => chip.isConnected);
+        await waitFor(() => expect(connected()).toHaveLength(1), {
+          timeout: 8000,
+        });
+        await act(() => new Promise((resolve) => setTimeout(resolve, 100)));
+        const [chip] = connected();
+
+        // A later update, such as a status change, replaces the message object
+        // with an equal copy whose node is a new object.
+        const { store } = chat.serviceManager;
+        const messages = store.getState().allMessagesByID;
+        act(() =>
+          store.dispatch(
+            actions.setAppStateValue('allMessagesByID', {
+              ...messages,
+              message: JSON.parse(JSON.stringify(messages.message)),
+            })
+          )
+        );
+        await act(async () => {});
+
+        expect(callback).toHaveBeenCalledTimes(1);
+        expect(chip.isConnected).toBe(true);
+      },
+      20000
+    );
+
+    it.each([
+      ['block', () => message()],
+      ['inline', () => inlineMessage()],
+    ])(
+      'keeps the %s element and its state when inserted history reorders node keys',
+      async (_kind, sent) => {
+        const request = sent();
+        const nodeFor = (request: MessageRequest) => {
+          const first = request.input.display_content.content[0];
+          return first.type === 'paragraph' ? first.content[1] : first;
+        };
+        nodeFor(request).attrs = { id: 'ada', label: 'Ada' };
+        const callback = jest.fn(() => document.createElement('input'));
+        const { chat, element } = await boot(callback, request);
+        await waitFor(() => expect(callback).toHaveBeenCalledTimes(1));
+        const chip = callback.mock.results[0].value;
+        chip.value = 'consumer state';
+        const host = chip.parentElement;
+        const current = chat.serviceManager.store.getState().allMessagesByID
+          .message as MessageRequest;
+        const historical = JSON.parse(JSON.stringify(current));
+        nodeFor(historical).attrs = { label: 'Ada', id: 'ada' };
+
+        await act(() =>
+          chat.messaging.insertHistory([
+            { message: historical, time: '2024-01-01T12:00:00.000Z' },
+          ])
+        );
+
+        const updated = chat.serviceManager.store.getState().allMessagesByID
+          .message as MessageRequest;
+        expect(nodeFor(updated)).toEqual(nodeFor(current));
+        expect(Object.keys(nodeFor(updated).attrs)).toEqual(['label', 'id']);
+        expect(callback).toHaveBeenCalledTimes(1);
+        expect(chip.isConnected).toBe(true);
+        expect(chip.parentElement).toBe(host);
+        expect(element.contains(chip)).toBe(true);
+        expect(chip.value).toBe('consumer state');
+      },
+      20000
+    );
+
+    it('calls back again when the node itself changes', async () => {
+      const callback = jest.fn(() => document.createElement('span'));
+      const { chat } = await boot(callback);
+      await waitFor(() => expect(callback).toHaveBeenCalled(), {
+        timeout: 8000,
+      });
+      await act(() => new Promise((resolve) => setTimeout(resolve, 100)));
+      const calls = callback.mock.calls.length;
+
+      const { store } = chat.serviceManager;
+      const messages = store.getState().allMessagesByID;
+      const edited = JSON.parse(JSON.stringify(messages.message));
+      edited.input.display_content.content[0].attrs = { label: 'edited' };
+      act(() =>
+        store.dispatch(
+          actions.setAppStateValue('allMessagesByID', {
+            ...messages,
+            message: edited,
+          })
+        )
+      );
+      await act(async () => {});
+
+      expect(callback).toHaveBeenCalledTimes(calls + 1);
+      const latest = callback.mock.results[calls].value as HTMLElement;
+      await waitFor(() => expect(latest.isConnected).toBe(true));
+    }, 20000);
+
     it('keeps the returned element through unrelated message updates', async () => {
       const chip = document.createElement('span');
       const callback = jest.fn(() => chip);
@@ -238,26 +456,74 @@ describe.each(['cds-aichat-container', 'cds-aichat-custom-element'])(
   }
 );
 
-test('Strict Mode keeps one host, moves it with the wrapper, and removes deleted messages', () => {
+test('Strict Mode keeps one host, gives a new mount its own host, and removes deleted messages', () => {
   const wrapper = document.createElement('div');
   const replacement = document.createElement('div');
   const renderer = () => <span>custom</span>;
-  const tree = (chatWrapper: HTMLElement) => (
+  const tree = (hosts: ExtensionHosts) => (
     <React.StrictMode>
       <InputNodePortalsContainer
-        chatWrapper={chatWrapper}
+        hosts={hosts}
         chatInstance={instance}
         renderUserDefinedInputNode={renderer}
       />
     </React.StrictMode>
   );
-  const view = render(tree(wrapper));
+  const view = render(tree(hostsFor(wrapper)));
   expect(wrapper.children).toHaveLength(1);
-  view.rerender(tree(replacement));
-  expect(wrapper.children).toHaveLength(0);
-  expect(replacement.children).toHaveLength(1);
-  act(() => store.dispatch(actions.setAppStateValue('allMessagesByID', {})));
-  view.rerender(tree(replacement));
-  expect(replacement.children).toHaveLength(0);
+  const firstHost = wrapper.firstElementChild;
+  // A chat wrapper is fixed per mount; a new wrapper is a new mount.
   view.unmount();
+  connectedHosts.pop().disconnect();
+  expect(wrapper.children).toHaveLength(0);
+  const remount = render(tree(hostsFor(replacement)));
+  expect(replacement.children).toHaveLength(1);
+  expect(replacement.firstElementChild).not.toBe(firstHost);
+  act(() => store.dispatch(actions.setAppStateValue('allMessagesByID', {})));
+  expect(replacement.children).toHaveLength(0);
+  remount.unmount();
+});
+
+test('keeps editor and input-node hosts when a Lit template clears its last child part', () => {
+  const wrapper = document.body.appendChild(document.createElement('div'));
+  // The part runs to the end of the wrapper's children, so clearing it
+  // removes every node after its marker.
+  renderLit(html`${html`<p>Banner</p>`}`, wrapper);
+  const hosts = hostsFor(wrapper);
+  const view = render(
+    <>
+      <LightDomPortalsContainer hosts={hosts} />
+      <InputNodePortalsContainer
+        hosts={hosts}
+        chatInstance={instance}
+        renderUserDefinedInputNode={() => <span>custom</span>}
+      />
+    </>
+  );
+  const editorContent = document.createElement('b');
+  act(() => {
+    wrapper.dispatchEvent(
+      new CustomEvent(LIGHT_DOM_PORTAL_EVENT, {
+        detail: {
+          container: document.createElement('span'),
+          htmlElement: editorContent,
+        },
+      })
+    );
+  });
+  const inputNodeHost = wrapper.querySelector(`[slot="${slotName}"]`);
+  const editorHost = editorContent.parentElement;
+  expect(inputNodeHost?.parentElement).toBe(wrapper);
+  expect(editorHost?.parentElement).toBe(wrapper);
+
+  renderLit(nothing, wrapper);
+
+  expect(wrapper.textContent).not.toContain('Banner');
+  expect(inputNodeHost.parentElement).toBe(wrapper);
+  expect(editorHost.parentElement).toBe(wrapper);
+  expect(editorHost.getAttribute('slot')).toMatch(/^cds-aichat-light-dom-/);
+  // Hosts keep the order they were created in.
+  expect([...wrapper.children]).toEqual([inputNodeHost, editorHost]);
+  view.unmount();
+  wrapper.remove();
 });

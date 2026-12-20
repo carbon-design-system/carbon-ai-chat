@@ -11,25 +11,35 @@ import {
   getDerivedState,
   type DerivedStateOptions,
 } from '../../../src/chat/utils/derivedState';
+
 import {
   requestFocus,
   type FocusManagerOptions,
 } from '../../../src/chat/utils/focusManager';
+
 import { updateHistoryMobileDetection } from '../../../src/chat/utils/historyMobileDetection';
+
 import {
   getWindowSize,
   observeWindowSize,
 } from '../../../src/chat/utils/windowSize';
+
 import { getCarbonTheme } from '../../../src/chat/utils/carbonTheme';
+
 import { CarbonTheme } from '../../../src/types/config/CarbonTheme';
-import { createAppStore } from '../../../src/chat/store/appStore';
+
+import { createAppStore } from '../../../src/sdk/store/appStore';
+
 import type {
   AppState,
   PersistedState,
 } from '../../../src/types/state/AppState';
-import actions from '../../../src/chat/store/actions';
 
-jest.mock('../../../src/chat/utils/browserUtils', () => ({ IS_MOBILE: false }));
+import { viewActions } from '../../../src/chat/state';
+
+jest.mock('../../../src/sdk/utils/browserUtils', () => ({
+  IS_MOBILE: false,
+}));
 
 describe('plain hook functions', () => {
   it('gives the disclaimer priority until it is accepted for the current host', () => {
@@ -88,11 +98,64 @@ describe('plain hook functions', () => {
     expect(input.requestFocus).toHaveBeenCalledTimes(1);
   });
 
+  it('returns whether each branch found a place to focus', () => {
+    const closed: FocusManagerOptions = {
+      shouldAutoFocus: true,
+      showDisclaimer: false,
+      iFramePanelIsOpen: false,
+      viewSourcePanelIsOpen: false,
+      customPanelIsOpen: false,
+      responsePanelIsOpen: false,
+      disclaimer: null,
+      iframePanel: null,
+      viewSourcePanel: null,
+      customPanel: null,
+      responsePanel: null,
+      input: null,
+    };
+    const found = { requestFocus: jest.fn(() => true) };
+    const missed = { requestFocus: jest.fn(() => false) };
+    expect(requestFocus({ ...closed, input: found })).toBe(true);
+    expect(requestFocus({ ...closed, input: missed })).toBe(false);
+    expect(requestFocus(closed)).toBe(false);
+    expect(
+      requestFocus({ ...closed, customPanelIsOpen: true, customPanel: found })
+    ).toBe(true);
+    expect(
+      requestFocus({
+        ...closed,
+        responsePanelIsOpen: true,
+        responsePanel: null,
+      })
+    ).toBe(false);
+    expect(
+      requestFocus({ ...closed, shouldAutoFocus: false, input: found })
+    ).toBe(false);
+    const thrown = {
+      requestFocus: jest.fn(() => {
+        throw new Error('focus failed');
+      }),
+    };
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    expect(requestFocus({ ...closed, input: thrown })).toBe(false);
+
+    const disclaimer = document.createElement('button');
+    document.body.appendChild(disclaimer);
+    expect(requestFocus({ ...closed, showDisclaimer: true, disclaimer })).toBe(
+      true
+    );
+    expect(document.activeElement).toBe(disclaimer);
+    expect(
+      requestFocus({ ...closed, showDisclaimer: true, disclaimer: null })
+    ).toBe(false);
+    disclaimer.remove();
+  });
+
   it('preserves history open state when startClosed is set', () => {
     const state = {
       config: { public: { history: { startClosed: true } } },
-      historyPanelState: { isMobile: false, isOpen: true },
-    } as AppState;
+      view: { historyPanelState: { isMobile: false, isOpen: true } },
+    } as unknown as AppState;
     const store = createAppStore((current: AppState) => current, state);
     const dispatch = jest.spyOn(store, 'dispatch');
     const container = document.createElement('div');
@@ -101,7 +164,7 @@ describe('plain hook functions', () => {
       300
     );
     expect(dispatch).toHaveBeenCalledWith(
-      actions.setHistoryPanelOptions(true, true)
+      viewActions.setHistoryPanelOptions(true, true)
     );
     dispatch.mockClear();
     updateHistoryMobileDetection(
