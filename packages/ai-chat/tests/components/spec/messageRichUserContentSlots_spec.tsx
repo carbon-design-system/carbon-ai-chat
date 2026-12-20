@@ -15,14 +15,16 @@ import {
   MessageRichUserContent,
   INPUT_NODE_SLOT_ATTR,
 } from '../../../src/chat/components-legacy/MessageRichUserContent';
-import {
-  collectInputNodeSlots,
-  InputNodePortalsContainer,
-} from '../../../src/chat/components/portals/InputNodePortalsContainer';
-import { StoreProvider } from '../../../src/chat/providers/StoreProvider';
-import actions from '../../../src/chat/store/actions';
+import { InputNodePortalsContainer } from '../../../src/chat/components/portals/InputNodePortalsContainer';
+import { collectInputNodeSlots } from '../../../src/chat/utils/inputNodeSlots';
+import { ExtensionHosts } from '../../../src/chat/services/extensionHosts';
+import actions from '../../../src/sdk/store/actions';
 import type { ChatInstance } from '../../../src/types/instance/ChatInstance';
-import { makeConfigStore } from '../../test_helpers';
+import {
+  makeConfigStore,
+  TestChatContext,
+  slotSourceOf,
+} from '../../test_helpers';
 
 jest.mock('../../../src/chat/hooks/useIntl', () => ({
   useIntl: () => ({ formatMessage: () => '' }),
@@ -47,19 +49,19 @@ function makeStore() {
 /** Slot keys as `MessageRichUserContent` actually renders them, in DOM order. */
 function renderedSlotKeys(content: JSONContent): string[] {
   const { container } = render(
-    <StoreProvider store={makeStore()}>
+    <TestChatContext store={makeStore()}>
       <MessageRichUserContent
         content={content}
         message={messageWith(content)}
       />
-    </StoreProvider>
+    </TestChatContext>
   );
   return Array.from(
     container.querySelectorAll(`[${INPUT_NODE_SLOT_ATTR}]`)
   ).map((el) => el.getAttribute(INPUT_NODE_SLOT_ATTR) ?? '');
 }
 
-/** Slot keys as `InputNodePortalsContainer` computes them, in document order. */
+/** Slot keys as `collectInputNodeSlots` computes them, in document order. */
 function walkedSlotKeys(content: JSONContent): string[] {
   return collectInputNodeSlots(content, MESSAGE_ID).map((s) => s.slotKey);
 }
@@ -215,12 +217,12 @@ describe('rich user message fallback projection', () => {
       shadowRoot.appendChild(container);
       document.body.appendChild(host);
       const { unmount } = render(
-        <StoreProvider store={makeStore()}>
+        <TestChatContext store={makeStore()}>
           <MessageRichUserContent
             content={content}
             message={messageWith(content)}
           />
-        </StoreProvider>,
+        </TestChatContext>,
         { container }
       );
 
@@ -273,12 +275,12 @@ describe('rich user message fallback projection', () => {
     shadowRoot.appendChild(container);
     document.body.appendChild(host);
     const { unmount } = render(
-      <StoreProvider store={makeStore()}>
+      <TestChatContext store={makeStore()}>
         <MessageRichUserContent
           content={content}
           message={messageWith(content)}
         />
-      </StoreProvider>,
+      </TestChatContext>,
       { container }
     );
 
@@ -322,12 +324,22 @@ describe('structured paragraph projection', () => {
       root.appendChild(container);
       document.body.appendChild(host);
       const callback = jest.fn(() => <b>Custom</b>);
-      const instance = {} as ChatInstance;
+      const instance = {
+        on: jest.fn(),
+        off: jest.fn(),
+      } as unknown as ChatInstance;
+      const hosts = new ExtensionHosts(
+        slotSourceOf(instance),
+        host,
+        store,
+        () => false
+      );
+      hosts.connect();
       const view = (custom: boolean) => {
         const portal = (
           <InputNodePortalsContainer
             key="portal"
-            chatWrapper={host}
+            hosts={hosts}
             chatInstance={instance}
             renderUserDefinedInputNode={custom ? callback : () => null}
           />
@@ -340,9 +352,9 @@ describe('structured paragraph projection', () => {
           />
         );
         return (
-          <StoreProvider store={store}>
+          <TestChatContext store={store}>
             {portalsFirst ? [portal, bubble] : [bubble, portal]}
-          </StoreProvider>
+          </TestChatContext>
         );
       };
       const { rerender, unmount } = render(view(true), { container });
@@ -375,6 +387,7 @@ describe('structured paragraph projection', () => {
         expect(host.childNodes).toHaveLength(0);
       } finally {
         unmount();
+        hosts.disconnect();
         host.remove();
       }
     }

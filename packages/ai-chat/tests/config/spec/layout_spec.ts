@@ -9,16 +9,27 @@
 
 import React from 'react';
 import { render, waitFor } from '@testing-library/react';
+
 import { ChatContainer } from '../../../src/react/ChatContainer';
+import { chatStore } from '../../../src/chat/services/attachChatView';
+
 import { ChatContainerProps } from '../../../src/types/component/ChatContainer';
+
 import { createBaseTestProps } from '../../test_helpers';
-import { AppState } from '../../../src/types/state/AppState';
+
 import { applyConfigChangesDynamically } from '../../../src/chat/utils/dynamicConfigUpdates';
-import { doCreateStore } from '../../../src/chat/store/doCreateStore';
-import { ServiceManager } from '../../../src/chat/services/ServiceManager';
-import { NamespaceService } from '../../../src/chat/services/NamespaceService';
+
+import { doCreateStore } from '../../../src/sdk/store/doCreateStore';
+
+import { ServiceManager } from '../../../src/sdk/services/ServiceManager';
+
+import { NamespaceService } from '../../../src/sdk/services/NamespaceService';
+
 import { PublicConfig } from '../../../src/types/config/PublicConfig';
+
 import { CornersType } from '../../../src/types/config/CornersType';
+
+import { withView } from '../../test_helpers';
 
 describe('Config Layout', () => {
   const createBaseProps = (): Partial<ChatContainerProps> => ({
@@ -60,7 +71,7 @@ describe('Config Layout', () => {
       );
 
       const store = (capturedInstance as any).serviceManager.store;
-      const state: AppState = store.getState();
+      const state = store.getState();
       expect(state.config.public.layout).toEqual(layout);
     });
 
@@ -94,7 +105,7 @@ describe('Config Layout', () => {
       );
 
       const store = (capturedInstance as any).serviceManager.store;
-      const state: AppState = store.getState();
+      const state = store.getState();
       expect(state.config.public.layout).toEqual(layout);
     });
 
@@ -128,7 +139,7 @@ describe('Config Layout', () => {
       );
 
       const store = (capturedInstance as any).serviceManager.store;
-      const state: AppState = store.getState();
+      const state = store.getState();
       expect(state.config.public.layout).toEqual(layout);
     });
 
@@ -158,7 +169,7 @@ describe('Config Layout', () => {
       );
 
       const store = (capturedInstance as any).serviceManager.store;
-      const state: AppState = store.getState();
+      const state = store.getState();
       expect(state.config.public.layout).toBeUndefined();
     });
 
@@ -170,13 +181,16 @@ describe('Config Layout', () => {
           assistantName: 'Test Assistant',
         };
 
-        const store = doCreateStore(initialConfig, {} as ServiceManager);
+        const store = withView(
+          doCreateStore({ public: initialConfig }, {} as ServiceManager),
+          initialConfig
+        );
         serviceManager = {
           store,
           namespace: new NamespaceService('test'),
           messageCoordinator: { timeoutMS: 30000 } as any,
           humanAgentService: null,
-        } as ServiceManager;
+        } as unknown as ServiceManager;
       });
 
       it('should handle layout config changes dynamically', async () => {
@@ -206,10 +220,10 @@ describe('Config Layout', () => {
           serviceManager
         );
 
-        const state: AppState = serviceManager.store.getState();
+        const state = chatStore(serviceManager).getState();
         expect(state.config.public.layout?.showFrame).toBe(false);
         expect(state.config.public.layout?.hasContentMaxWidth).toBe(true);
-        expect(state.config.derived.themeWithDefaults.corners).toEqual({
+        expect(state.view.derivedConfig.themeWithDefaults.corners).toEqual({
           startStart: CornersType.SQUARE,
           startEnd: CornersType.SQUARE,
           endStart: CornersType.SQUARE,
@@ -242,8 +256,8 @@ describe('Config Layout', () => {
           serviceManager
         );
 
-        const state: AppState = serviceManager.store.getState();
-        expect(state.config.derived.themeWithDefaults.corners).toEqual({
+        const state = chatStore(serviceManager).getState();
+        expect(state.view.derivedConfig.themeWithDefaults.corners).toEqual({
           startStart: CornersType.ROUND,
           startEnd: CornersType.SQUARE,
           endStart: CornersType.SQUARE,
@@ -282,9 +296,9 @@ describe('Config Layout', () => {
           serviceManager
         );
 
-        const state: AppState = serviceManager.store.getState();
+        const state = chatStore(serviceManager).getState();
         // All corners should be forced to square when showFrame is false
-        expect(state.config.derived.themeWithDefaults.corners).toEqual({
+        expect(state.view.derivedConfig.themeWithDefaults.corners).toEqual({
           startStart: CornersType.SQUARE,
           startEnd: CornersType.SQUARE,
           endStart: CornersType.SQUARE,

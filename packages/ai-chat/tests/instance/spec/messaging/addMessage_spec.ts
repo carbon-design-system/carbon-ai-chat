@@ -15,6 +15,7 @@ import {
   renderChatAndGetInstanceWithStore,
   setupBeforeEach,
   setupAfterEach,
+  needsAnnouncementOf,
 } from '../../../test_helpers';
 import {
   MessageResponse,
@@ -27,7 +28,7 @@ import {
   ServiceDesk,
 } from '../../../../src/types/config/ServiceDeskConfig';
 import { ChatInstance } from '../../../../src/types/instance/ChatInstance';
-import actions from '../../../../src/chat/store/actions';
+import actions from '../../../../src/sdk/store/actions';
 import { ViewType } from '../../../../src/types/instance/apiTypes';
 import { MessageState } from '../../../../src/types/config/MessagingConfig';
 import {
@@ -35,6 +36,7 @@ import {
   fixtureMessage,
   observeWrite,
 } from '../../../utils/itemDrawabilityFixtures';
+import { viewActions } from '../../../../src/chat/state';
 
 describe('ChatInstance.messaging.addMessage', () => {
   beforeEach(setupBeforeEach);
@@ -617,7 +619,7 @@ describe('ChatInstance.messaging.addMessage', () => {
       const { instance, store } =
         await renderChatAndGetInstanceWithStore(createBaseConfig());
       const loadingCounter = () =>
-        store.getState().assistantMessageState.isMessageLoadingCounter;
+        store.getState().view.isMessageLoadingCounter;
       const baseline = loadingCounter();
       const id = 'pin-pause';
 
@@ -811,11 +813,11 @@ describe('ChatInstance.messaging.addMessage', () => {
         config as any
       );
       const isHomeScreenOpen = () =>
-        store.getState().persistedToBrowserStorage.homeScreenState
+        store.getState().view.persistedToBrowserStorage.homeScreenState
           .isHomeScreenOpen;
 
       act(() => {
-        store.dispatch(actions.setHomeScreenIsOpen(true));
+        store.dispatch(viewActions.setHomeScreenIsOpen(true));
       });
       expect(isHomeScreenOpen()).toBe(true);
 
@@ -835,7 +837,7 @@ describe('ChatInstance.messaging.addMessage', () => {
         handler: areAnyAgentsOnlineEvent,
       });
       const loadingCounter = () =>
-        store.getState().assistantMessageState.isMessageLoadingCounter;
+        store.getState().view.isMessageLoadingCounter;
       const baseline = loadingCounter();
       const id = 'pin-connect-to-agent';
 
@@ -867,7 +869,7 @@ describe('ChatInstance.messaging.addMessage', () => {
         onError,
       });
       const loadingCounter = () =>
-        store.getState().assistantMessageState.isMessageLoadingCounter;
+        store.getState().view.isMessageLoadingCounter;
       const baseline = loadingCounter();
       const receive = jest.fn();
       instance.on({ type: BusEventType.RECEIVE, handler: receive });
@@ -915,7 +917,7 @@ describe('ChatInstance.messaging.addMessage', () => {
       const { instance, store, availability } =
         await renderWithPendingAvailability();
       const loadingCounter = () =>
-        store.getState().assistantMessageState.isMessageLoadingCounter;
+        store.getState().view.isMessageLoadingCounter;
       const baseline = loadingCounter();
       const id = 'pin-connect-restart';
 
@@ -939,7 +941,7 @@ describe('ChatInstance.messaging.addMessage', () => {
       const { instance, store } =
         await renderChatAndGetInstanceWithStore(createBaseConfig());
       const loadingCounter = () =>
-        store.getState().assistantMessageState.isMessageLoadingCounter;
+        store.getState().view.isMessageLoadingCounter;
       const baseline = loadingCounter();
       const counts: number[] = [];
       const unsubscribe = store.subscribe(() => counts.push(loadingCounter()));
@@ -1613,9 +1615,7 @@ describe('ChatInstance.messaging.addMessage', () => {
       const localID = `${id}-a`;
       const history: boolean[] = [];
       const unsubscribe = store.subscribe(() => {
-        const value =
-          store.getState().allMessageItemsByID[localID]?.ui_state
-            .needsAnnouncement;
+        const value = needsAnnouncementOf(store.getState(), localID);
         if (value !== undefined && history[history.length - 1] !== value) {
           history.push(value);
         }
