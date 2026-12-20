@@ -12,9 +12,9 @@
  *
  * Demonstrates: handing the conversation off to a live agent through
  * `serviceDeskFactory`, including the `useMemo` pattern that keeps the
- * factory reference stable so the active session is not torn down on every
- * render. The page saves the chat's state through `persistedState`, so a live
- * agent chat reconnects after a reload.
+ * factory reference stable, because a new factory rebuilds an idle service
+ * desk integration. The page saves the chat's state through
+ * `persistedState`, so a live agent chat reconnects after a reload.
  *
  * APIs exercised:
  *   - `ChatCustomElement`
@@ -44,8 +44,8 @@ function Chat() {
   // `initialState` only when it boots, so a later change to it does nothing.
   const [initialState] = useState(loadChatState);
 
-  // Memoize so the same factory reference is reused across renders;
-  // a new reference would tear down and re-create the active service desk session.
+  // Memoize so the same factory reference is reused across renders; a new
+  // reference rebuilds an idle service desk integration.
   const serviceDeskFactory = useMemo(() => {
     const factory = (parameters: ServiceDeskFactoryParameters) => {
       // Replace with a real production implementation.
