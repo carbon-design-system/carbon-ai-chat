@@ -118,6 +118,11 @@ class OutboundMessageCoordinator {
     }
   }
 
+  /** Adds the inline error a failed silent send shows; see {@link addErrorMessageIfSilent}. */
+  addSilentSendError(pendingRequest: PendingMessageRequest) {
+    this.addErrorMessageIfSilent(pendingRequest);
+  }
+
   /**
    * Process a message returned from the assistant send path with an error. Custom senders handle retries upstream;
    * we mark this attempt as failed and advance the queue.
