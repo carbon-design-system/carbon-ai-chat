@@ -33,7 +33,7 @@ export interface FocusTarget {
  * @returns Whether focus is inside the target, or the target found a place to
  * focus.
  */
-export function requestFocus(target: FocusTarget | null): boolean {
+function requestFocus(target: FocusTarget | null): boolean {
   try {
     return Boolean(target) && (target.hasFocus() || target.focus());
   } catch (error) {
