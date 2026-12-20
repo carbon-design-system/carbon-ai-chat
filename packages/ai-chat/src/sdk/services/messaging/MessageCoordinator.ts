@@ -635,7 +635,7 @@ class MessageCoordinator {
   }
 
   /**
-   * `messaging.clearError()` (#2354): clears the current failure, whoever set it. Message marks
+   * `messaging.clearError()`: clears the current failure, whoever set it. Message marks
    * stay. A later `clearFailure` with the cleared token does nothing.
    */
   clearError() {
@@ -764,6 +764,11 @@ class MessageCoordinator {
 
   resolveCancelledMessage(request: PendingMessageRequest) {
     this.getSendWorkflow().resolveCancelledMessage(request);
+  }
+
+  /** A failed silent send has no message to mark, so it adds an inline error message, unless it's the welcome request. */
+  addSilentSendError(request: PendingMessageRequest) {
+    this.getSendWorkflow().addSilentSendError(request);
   }
 
   public registerRequestGeneration(
@@ -911,16 +916,19 @@ class MessageCoordinator {
     }
   }
 
-  /** `byUser` marks a stop the user asked for, not a failed send or a restart. */
+  /**
+   * `dropLatePartials` marks a stop the user asked for, or a turn the host failed, so later
+   * partial chunks for it are dropped. A failed send or a restart leaves it off.
+   */
   requestStopped(
     messageID: string,
     generation = this.currentGeneration,
-    byUser = false
+    dropLatePartials = false
   ) {
     const responseIDs = this.state.requestStopped(
       messageID,
       generation,
-      byUser
+      dropLatePartials
     );
     if (responseIDs === undefined) {
       return [];
@@ -933,8 +941,8 @@ class MessageCoordinator {
     return this.state.isRequestStopped(requestID);
   }
 
-  isRequestStoppedByUser(requestID?: string) {
-    return this.state.isRequestStoppedByUser(requestID);
+  dropsLatePartials(requestID?: string) {
+    return this.state.dropsLatePartials(requestID);
   }
 
   isResponseStopped(messageID: string) {
@@ -975,6 +983,8 @@ class MessageCoordinator {
 
   responseRemoved(messageID: string) {
     this.state.responseRemoved(messageID);
+    // A retry under the same ID starts without the old turn's failure mark.
+    this.failedWhileStreaming.delete(messageID);
     this.publish();
   }
 
@@ -1018,7 +1028,7 @@ class MessageCoordinator {
 
   /**
    * Records a response `failTurn` marked `FAILED_WHILE_STREAMING`, so a late upsert from the host
-   * keeps the mark. Restart forgets them with the conversation.
+   * keeps the mark. Removing the response or a restart forgets it.
    */
   markResponseFailedWhileStreaming(messageID: string) {
     this.failedWhileStreaming.add(messageID);
