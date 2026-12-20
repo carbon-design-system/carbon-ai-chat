@@ -158,10 +158,14 @@ describe('native header', () => {
       title: 'Agent header',
       menuOptions: [{ text: 'Help', handler: () => {} }],
     });
+    const menuItems = () =>
+      Array.from(
+        base().querySelectorAll('[slot="navigation"] cds-menu-item')
+      ).map((item) => item.getAttribute('label'));
     store.dispatch(viewActions.toggleHomeScreen());
     const { languagePack } = store.getState();
     await waitFor(() =>
-      expect(base().navigationOverflowItems?.map((item) => item.text)).toEqual([
+      expect(menuItems()).toEqual([
         languagePack.homeScreen_overflowMenuHomeScreen,
         'Help',
       ])
@@ -173,13 +177,14 @@ describe('native header', () => {
       })
     );
     await view.updateComplete;
-    await waitFor(() =>
-      expect(base().navigationOverflowItems?.map((item) => item.text)).toEqual([
-        'Help',
-      ])
-    );
-    expect(base().navigationType).toBe('overflow');
-    expect(base().headerTitle).toBe('Agent header');
+    await waitFor(() => expect(menuItems()).toEqual(['Help']));
+    expect(
+      base().querySelector('[slot="navigation"] cds-overflow-menu')
+    ).not.toBeNull();
+    expect(
+      base().querySelector('[slot="title"] [data-testid="header_title"]')
+        ?.textContent
+    ).toBe('Agent header');
     expect(base().actions.map((action) => action.text)).toEqual([
       'Restart conversation',
       'Close the chat window',
