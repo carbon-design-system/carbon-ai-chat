@@ -24,7 +24,10 @@ import { getCarbonTheme, selectCarbonTheme } from '../../../utils/carbonTheme';
 import type { IntlShape } from '../../../../sdk/utils/i18n';
 import type { AppState } from '../../../../types/state/AppState';
 import { renderErrorIllustration } from './panelIllustrations';
-import type { PanelBodyContentDetail } from './panelBodyContent';
+import {
+  isSamePanelContent,
+  type PanelBodyContentDetail,
+} from './panelBodyContent';
 import '@carbon/ai-chat-components/es/components/aichat-button/index.js';
 
 interface CatastrophicErrorPanelProps {
@@ -113,7 +116,7 @@ class ErrorBody extends NativeChatView {
       return;
     }
     this.reportContent(
-      this.viewState && this.contentTarget.isConnected
+      this.contentTarget.isConnected
         ? {
             target: this.contentTarget,
             text:
@@ -130,8 +133,7 @@ class ErrorBody extends NativeChatView {
   private reportContent(detail: PanelBodyContentDetail | undefined) {
     if (
       this.hasReportedContent &&
-      this.reportedContent?.target === detail?.target &&
-      this.reportedContent?.text === detail?.text
+      isSamePanelContent(this.reportedContent, detail)
     ) {
       return;
     }

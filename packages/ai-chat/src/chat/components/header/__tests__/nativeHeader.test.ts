@@ -26,6 +26,8 @@ import {
   setupAfterEach,
   setupBeforeEach,
 } from '../../../__tests__/helpers/chat';
+import { viewActions } from '../../../state';
+import actions from '../../../../sdk/store/actions';
 
 class HeaderProvider extends LitElement {
   readonly provider = new ContextProvider(this, {
@@ -148,6 +150,39 @@ describe('native header', () => {
     testStates.forEach((state) => state.disconnect());
     testStates.clear();
     vi.restoreAllMocks();
+  });
+
+  it('keeps the menu and actions, without the home item, during a live agent chat', async () => {
+    const { store, base, view } = await createHeader({
+      title: 'Agent header',
+      menuOptions: [{ text: 'Help', handler: () => {} }],
+    });
+    store.dispatch(viewActions.toggleHomeScreen());
+    const { languagePack } = store.getState();
+    await waitFor(() =>
+      expect(base().navigationOverflowItems?.map((item) => item.text)).toEqual([
+        languagePack.homeScreen_overflowMenuHomeScreen,
+        'Help',
+      ])
+    );
+    const persisted = store.getState().persistedToBrowserStorage;
+    store.dispatch(
+      actions.updatePersistedState({
+        humanAgentState: { ...persisted.humanAgentState, isConnected: true },
+      })
+    );
+    await view.updateComplete;
+    await waitFor(() =>
+      expect(base().navigationOverflowItems?.map((item) => item.text)).toEqual([
+        'Help',
+      ])
+    );
+    expect(base().navigationType).toBe('overflow');
+    expect(base().headerTitle).toBe('Agent header');
+    expect(base().actions.map((action) => action.text)).toEqual([
+      'Restart conversation',
+      'Close the chat window',
+    ]);
   });
 
   it('keeps AI label and fixed-action slots direct and preserves custom nodes when content changes', async () => {
