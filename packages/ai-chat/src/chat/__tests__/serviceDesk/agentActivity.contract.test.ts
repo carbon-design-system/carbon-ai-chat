@@ -12,6 +12,7 @@ import { act, waitFor } from '@testing-library/react';
 import {
   ChatInstance,
   PageObjectId,
+  type PersistableState,
   PublicConfig,
   ScreenShareState,
   ServiceDeskPublicConfig,
@@ -142,12 +143,20 @@ describe('state.humanAgent.isReconnecting', () => {
   it('is true while the desk reconnects a saved agent chat, until it answers', async () => {
     const first = fakeDesk();
     const backend = fakeBackend({ autoResolve: true });
+    // The host saves the session, as it must for an agent chat to survive a reload.
+    let saved: PersistableState | undefined;
     const props = (desk: FakeDesk) => ({
       serviceDeskFactory: desk.factory,
       serviceDesk: { skipConnectHumanAgentCard: true },
       messaging: {
         skipWelcome: true,
         customSendMessage: backend.customSendMessage,
+      },
+      persistedState: {
+        initialState: saved,
+        onStateChange: (state: PersistableState) => {
+          saved = state;
+        },
       },
     });
     const before = await contractChat(props(first));
