@@ -39,6 +39,7 @@ import {
   slotSourceOf,
 } from '../../test_helpers';
 import { viewActions } from '../../../src/chat/state';
+import '../../../src/chat/components/register';
 
 const mockFocus = jest.fn();
 jest.mock('../../../src/chat/utils/domUtils', () => ({

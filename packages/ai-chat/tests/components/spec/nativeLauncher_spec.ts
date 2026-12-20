@@ -38,6 +38,7 @@ import {
   setupBeforeEach,
 } from '../../test_helpers';
 import { viewActions } from '../../../src/chat/state';
+import '../../../src/chat/components/register';
 
 jest.mock('../../../src/sdk/utils/browserUtils', () => ({
   ...jest.requireActual('../../../src/sdk/utils/browserUtils'),

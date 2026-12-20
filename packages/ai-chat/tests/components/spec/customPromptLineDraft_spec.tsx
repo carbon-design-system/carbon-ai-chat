@@ -31,6 +31,7 @@ import {
   setupBeforeEach,
   setupAfterEach,
 } from '../../test_helpers';
+import '../../../src/chat/components/register';
 
 const draftStores = new WeakMap<
   ChatInput,

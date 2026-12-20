@@ -9,7 +9,6 @@
 
 import { html } from 'lit';
 import { property } from 'lit/decorators.js';
-import { defineCustomElement } from '@carbon/ai-chat-components/es/globals/register.js';
 import { prefix } from '@carbon/ai-chat-components/es/globals/settings.js';
 import { NativeChatView } from '../../shared/NativeChatView';
 
@@ -42,4 +41,4 @@ declare global {
   }
 }
 
-defineCustomElement(ConfirmationBody);
+export default ConfirmationBody;

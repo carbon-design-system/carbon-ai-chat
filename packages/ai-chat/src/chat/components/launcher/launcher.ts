@@ -13,7 +13,6 @@ import { classMap } from 'lit/directives/class-map.js';
 
 import { ifDefined } from 'lit/directives/if-defined.js';
 
-import { defineCustomElement } from '@carbon/ai-chat-components/es/globals/register.js';
 import { prefix } from '@carbon/ai-chat-components/es/globals/settings.js';
 
 import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
@@ -397,5 +396,3 @@ declare global {
 }
 
 export default LauncherView;
-
-defineCustomElement(LauncherView);

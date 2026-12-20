@@ -9,7 +9,6 @@
 
 import { html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
-import { defineCustomElement } from '@carbon/ai-chat-components/es/globals/register.js';
 import { prefix } from '@carbon/ai-chat-components/es/globals/settings.js';
 import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
 import {
@@ -179,5 +178,3 @@ declare global {
 
 export type { CatastrophicErrorPanelProps };
 export { ErrorBody };
-
-defineCustomElement(ErrorBody);

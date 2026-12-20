@@ -9,7 +9,6 @@
 
 import { nothing, type LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
-import { defineCustomElement } from '@carbon/ai-chat-components/es/globals/register.js';
 import { prefix } from '@carbon/ai-chat-components/es/globals/settings.js';
 import type CDSAIChatShell from '@carbon/ai-chat-components/es/components/aichat-shell/aichat-shell.js';
 import { NativeChatView } from '../shared/NativeChatView';
@@ -516,5 +515,3 @@ declare global {
 
 export type { ShellLayoutTargets };
 export default ChatShell;
-
-defineCustomElement(ChatShell);

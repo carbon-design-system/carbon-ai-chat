@@ -22,6 +22,7 @@ import { render, waitFor } from '@testing-library/react';
 import PromptLineWriteableSlot from '../../../src/chat/components/input/PromptLineWriteableSlot';
 import type PromptLineSlot from '../../../src/chat/components/input/native/PromptLineSlot';
 import { WriteableElementName } from '../../../src/types/instance/WriteableElements';
+import '../../../src/chat/components/register';
 
 describe('PromptLineWriteableSlot', () => {
   afterEach(() => {

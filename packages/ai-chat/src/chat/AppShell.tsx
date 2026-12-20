@@ -43,6 +43,7 @@ import type { ExtensionHosts } from './services/extensionHosts';
 import type { HasServiceManager } from './hocs/withServiceManager';
 import { WriteableElementName } from '../types/instance/WriteableElements';
 import { writeableElementsOf } from './utils/writeableElements';
+import './components/register';
 
 const NativeShell = createComponent({
   tagName: NativeChatShell.is,

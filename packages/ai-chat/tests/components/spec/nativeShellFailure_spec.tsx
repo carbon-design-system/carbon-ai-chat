@@ -25,6 +25,7 @@ import {
   setupAfterEach,
   setupBeforeEach,
 } from '../../test_helpers';
+import '../../../src/chat/components/register';
 
 const wrappers = [
   ['ChatContainer', ChatContainer],

@@ -40,6 +40,7 @@ import {
 import { viewActions } from '../../../src/chat/state';
 
 import { chatStore } from '../../../src/chat/services/attachChatView';
+import '../../../src/chat/components/register';
 
 class PendingConsumer extends LitElement {
   get updateComplete(): Promise<boolean> {

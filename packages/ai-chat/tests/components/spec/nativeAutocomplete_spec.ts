@@ -47,6 +47,7 @@ import {
 } from '../../test_helpers';
 
 import { viewActions } from '../../../src/chat/state';
+import '../../../src/chat/components/register';
 
 class AutocompleteProvider extends LitElement {
   readonly provider = new ContextProvider(this, {

@@ -36,6 +36,7 @@ import {
   setupAfterEach,
   setupBeforeEach,
 } from '../../test_helpers';
+import '../../../src/chat/components/register';
 
 jest.mock('../../../src/chat/hooks/useInputConfig', () => ({
   useInputConfig: jest.fn(),

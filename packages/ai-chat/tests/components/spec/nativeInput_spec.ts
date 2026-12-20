@@ -44,6 +44,7 @@ import {
 import { viewActions } from '../../../src/chat/state';
 import { InputActionsService } from '../../../src/sdk/services/InputActionsService';
 import { ViewConnection } from '../../../src/sdk/services/viewBindings';
+import '../../../src/chat/components/register';
 
 function deferred<Value>() {
   let resolve: (value: Value) => void;

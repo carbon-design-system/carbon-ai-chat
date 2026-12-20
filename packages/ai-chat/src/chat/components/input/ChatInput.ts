@@ -12,11 +12,7 @@ import { property } from 'lit/decorators.js';
 import { keyed } from 'lit/directives/keyed.js';
 import { ref } from 'lit/directives/ref.js';
 import { repeat } from 'lit/directives/repeat.js';
-import { defineCustomElement } from '@carbon/ai-chat-components/es/globals/register.js';
 import { prefix } from '@carbon/ai-chat-components/es/globals/settings.js';
-import '@carbon/ai-chat-components/es/components/aichat-prompt-line/index.js';
-import '@carbon/ai-chat-components/es/components/aichat-prompt-line/index.js';
-import '@carbon/ai-chat-components/es/components/aichat-prompt-line/index.js';
 import '@carbon/ai-chat-components/es/components/aichat-prompt-line/index.js';
 import '@carbon/ai-chat-components/es/components/aichat-file-uploads/index.js';
 import '@carbon/web-components/es/components/icon-button/index.js';
@@ -37,9 +33,6 @@ import type {
 } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/tiptap/types.js';
 import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
 import { NativeChatView } from '../shared/NativeChatView';
-import './NativeAutocomplete';
-import './native/InputActions';
-import './native/PromptLineSlot';
 import type { InputFunctions, InputProps } from '../../utils/inputTypes';
 import type { AutocompleteContent } from '../../services/autocompleteContent';
 import type { ChatMountState } from '../../services/chatMountState';
@@ -991,5 +984,3 @@ declare global {
 }
 
 export default ChatInput;
-
-defineCustomElement(ChatInput);

@@ -36,6 +36,7 @@ import {
 } from '../../test_helpers';
 import { viewActions } from '../../../src/chat/state';
 import { chatStore } from '../../../src/chat/services/attachChatView';
+import '../../../src/chat/components/register';
 
 const wrappers = [
   ['ChatContainer', ChatContainer],

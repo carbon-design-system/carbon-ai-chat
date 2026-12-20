@@ -9,7 +9,6 @@
 
 import { html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
-import { defineCustomElement } from '@carbon/ai-chat-components/es/globals/register.js';
 import { prefix } from '@carbon/ai-chat-components/es/globals/settings.js';
 import '@carbon/web-components/es/components/loading/index.js';
 import { NativeChatView } from '../../shared/NativeChatView';
@@ -104,5 +103,3 @@ declare global {
 }
 
 export default HydrationBody;
-
-defineCustomElement(HydrationBody);

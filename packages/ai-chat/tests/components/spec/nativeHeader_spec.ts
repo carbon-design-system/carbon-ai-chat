@@ -33,6 +33,7 @@ import {
   setupBeforeEach,
 } from '../../test_helpers';
 import { viewActions } from '../../../src/chat/state';
+import '../../../src/chat/components/register';
 
 class HeaderProvider extends LitElement {
   readonly provider = new ContextProvider(this, {

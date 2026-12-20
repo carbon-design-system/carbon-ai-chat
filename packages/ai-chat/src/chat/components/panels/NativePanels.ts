@@ -11,19 +11,14 @@ import { html, nothing, type LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { classMap } from 'lit/directives/class-map.js';
-import { defineCustomElement } from '@carbon/ai-chat-components/es/globals/register.js';
 import { prefix } from '@carbon/ai-chat-components/es/globals/settings.js';
 import '@carbon/ai-chat-components/es/components/aichat-shell/index.js';
 import '@carbon/web-components/es/components/button/index.js';
 import type CDSButton from '@carbon/web-components/es/components/button/button.js';
 import { BUTTON_KIND } from '@carbon/web-components/es/components/button/defs.js';
 import { NativeChatView } from '../shared/NativeChatView';
-import '../header/chat-header';
 import type HeaderView from '../header/chat-header';
-import './native/DisclaimerBody';
 import type DisclaimerBody from './native/DisclaimerBody';
-import './native/ConfirmationBody';
-import './native/HydrationBody';
 import { renderPanelHeader } from './native/panelHeader';
 import type { AppState } from '../../../types/state/AppState';
 import { ChatWidthBreakpoint } from '../../../types/state/AppState';
@@ -728,5 +723,3 @@ declare global {
 }
 
 export default NativePanels;
-
-defineCustomElement(NativePanels);
