@@ -32,7 +32,7 @@ Tests follow their folder's [import rules](../AGENTS.md#source-boundaries). A te
 
 Aim each behavior test at a public boundary: the `ChatInstance`, a host's props, attributes, slots, and events, or the SDK handle. Calling an internal class's exported methods doesn't make a test external.
 
-Keep an internal-only test when it shows something public tests can't reach cheaply, such as a large input matrix or a structural-sharing check. Say why in a comment: what it protects, why public tests don't cover it, and why it's worth keeping. Reducer tests, today in `src/chat/state/__tests__/`, need no comment: public tests can't cheaply reach their transition logic over many inputs. Nor does a plain unit test beside its own module, even one that imports test helpers. An internal test kept for a matrix public tests can't reach cheaply says so in one line.
+Keep an internal-only test when it shows something public tests can't reach cheaply, such as a large input matrix or a structural-sharing check. Say why in a comment: what it protects, why public tests don't cover it, and why it's worth keeping. Reducer tests, today in `src/chat/state/__tests__/`, need no comment: public tests can't cheaply reach their transition logic over many inputs. Nor does a plain unit test beside its own module, even one that imports test helpers.
 
 To remove a test as a duplicate, show the surviving test covers it. Plant a narrow source break the old test catches, and show the survivor fails on it too.
 
