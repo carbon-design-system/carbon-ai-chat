@@ -1,0 +1,1 @@
+import{t as e}from"./chat.react-dom-renderer-FWMivRSg.js";import{t}from"./chat.cds-aichat-container-D8vdgYp6.js";import{i as n,s as r,t as i}from"./client-ruJ7BoyU.js";var a=r({default:()=>t});n(),i(),e();export{a as t};
