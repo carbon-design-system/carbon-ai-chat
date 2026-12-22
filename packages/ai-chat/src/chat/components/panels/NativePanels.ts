@@ -68,13 +68,15 @@ const PANEL_PRIORITY: Record<PanelName, number> = {
 
 /**
  * The test ids the built-in panels carry, so tests and hosts can find them by
- * `PageObjectId`. The same four frames carry them on main.
+ * `PageObjectId`. Main gives the first four frames theirs; the iframe frame's
+ * id is new.
  */
 const PANEL_TEST_ID: Partial<Record<PanelName, PageObjectId>> = {
   error: PageObjectId.CATASTROPHIC_PANEL,
   hydration: PageObjectId.HYDRATING_PANEL,
   custom: PageObjectId.CUSTOM_PANEL,
   disclaimer: PageObjectId.DISCLAIMER_PANEL,
+  iframe: PageObjectId.IFRAME_PANEL,
 };
 
 /** The language pack strings the panels read; the type and selector both derive from it. */
