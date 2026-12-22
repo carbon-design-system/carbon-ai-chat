@@ -73,6 +73,8 @@ describe('cds-aichat-transcript markdown', () => {
   it('hands its text to the markdown renderer unchanged', async () => {
     const { markdown } = await renderTranscript(MARKDOWN);
     expect(markdown.markdown).to.equal(MARKDOWN);
+    // The property binding writes no `markdown` attribute; the old binding did.
+    expect(markdown.hasAttribute('markdown')).to.equal(false);
   });
 
   it('hands over new text when the text changes', async () => {
