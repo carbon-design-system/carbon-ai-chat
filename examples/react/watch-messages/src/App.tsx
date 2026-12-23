@@ -18,6 +18,7 @@ import {
   ChatContainer,
   ChatInstance,
   ConversationStatus,
+  isMessageRequest,
   Message,
   MessageResponseTypes,
   MessageState,
@@ -35,7 +36,7 @@ const config: PublicConfig = {
 };
 
 function messageText(message: Readonly<Message>) {
-  if ('input' in message) {
+  if (isMessageRequest(message)) {
     return 'text' in message.input
       ? message.input.text || 'User message'
       : 'Chat event';

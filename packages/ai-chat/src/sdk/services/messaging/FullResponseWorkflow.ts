@@ -124,7 +124,6 @@ class FullResponseWorkflow {
       const { languagePack } = this.serviceManager.store.getState();
       const inlineError: MessageResponse = createMessageResponseForText(
         languagePack.errors_singleMessage,
-        message?.thread_id,
         MessageResponseTypes.INLINE_ERROR
       );
       this.receive(inlineError, false);

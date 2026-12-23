@@ -114,7 +114,13 @@ export interface PublicWorkspaceCustomPanelState {
  * @category Instance
  */
 export interface PublicHistoryPanelState {
-  /** Indicates if the history panel is currently open. */
+  /**
+   * Indicates if the history panel is currently open.
+   *
+   * If the history panel shows inside the chat ({@link PublicHistoryPanelState.isMobile} is `true`), another
+   * panel that opens over it, such as the custom panel, closes it. This turns `false` and stays `false` after
+   * that panel closes. In 2.0.0, the history panel stays open under another panel.
+   */
   isOpen: boolean;
 
   /** Indicates if the history panel should open in chat panel. */

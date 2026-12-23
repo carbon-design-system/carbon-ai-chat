@@ -34,6 +34,10 @@ export interface ChatSDKConfigMessaging<
    * {@link PublicConfigMessaging.customSendMessage} fires. The default is 150 seconds. Set it to 0 to
    * turn the timeout off. A call to {@link ChatInstanceMessaging.upsertMessage} for the turn ends
    * the wait.
+   *
+   * @deprecated Unchanged on 1.x. In 2.0.0 the chat no longer times out a request, and this
+   * setting is removed. Time the request in your {@link PublicConfigMessaging.customSendMessage}
+   * and reject its promise. To switch now, set this to `0`.
    */
   messageTimeoutSecs?: number;
 
@@ -47,6 +51,8 @@ export interface ChatSDKConfigMessaging<
    * Without it, every send fails, the welcome request included. The message shows as failed,
    * {@link PublicConfig.onError} reports a message communication error, and {@link ChatInstanceMessaging.send}
    * rejects with an error that names this field.
+   *
+   * Returning nothing instead of a promise is deprecated. 2.0.0 requires a promise.
    */
   customSendMessage?: (
     request: MessageRequest,
