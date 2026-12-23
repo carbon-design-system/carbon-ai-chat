@@ -199,9 +199,11 @@ class FileUploadItemElement extends LitElement {
     if (!this.upload || !this._isUpload(this.upload)) {
       return { isError: false, message: '' };
     }
+    const isError = this.upload.status === 'error';
+    // Carbon shows the text whenever it's set, so a retry's leftover message stays out.
     return {
-      isError: this.upload.status === 'error',
-      message: this.upload.errorMessage || '',
+      isError,
+      message: isError ? this.upload.errorMessage || '' : '',
     };
   }
 

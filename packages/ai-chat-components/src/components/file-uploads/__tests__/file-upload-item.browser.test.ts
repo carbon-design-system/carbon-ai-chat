@@ -623,6 +623,19 @@ describe('file-upload-item', () => {
       expect(event.detail.fileId).to.equal('a');
     });
 
+    it('shows no failure text left over from a failed attempt', async () => {
+      const el = await mount(
+        makeUpload('a', 'uploading', { errorMessage: 'File is too large.' })
+      );
+      await settle(el);
+
+      const requirement = innerRoot(el).querySelector(
+        '.cds--form-requirement'
+      ) as HTMLElement;
+      expect(requirement.hidden).to.be.true;
+      expect(requirement.textContent?.trim()).to.equal('');
+    });
+
     it('drops the spinner and keeps the same button once the upload finishes', async () => {
       const el = await mount(makeUpload('a', 'uploading'));
       await settle(el);

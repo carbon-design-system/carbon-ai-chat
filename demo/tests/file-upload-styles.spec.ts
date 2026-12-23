@@ -7,7 +7,6 @@
 
 import type { Page } from '@playwright/test';
 import type FileUploadItem from '@carbon/ai-chat-components/es/components/file-uploads/src/file-upload-item.js';
-import type { FileStatusValue } from '@carbon/ai-chat-components/es/components/prompt-line/src/types.js';
 import { test, expect } from './fixtures';
 import {
   destroyChatSession,
@@ -66,7 +65,7 @@ async function prepare(page: Page, framework: string) {
       {
         kind: 'failed',
         file: new File(['bad'], 'failed.txt'),
-        isError: true,
+        status: 'error' as const,
         errorMessage: 'The fixture upload failed.',
       },
       {
@@ -107,7 +106,7 @@ async function prepare(page: Page, framework: string) {
       chip.readOnly = Boolean(readOnly);
       chip.upload = {
         id: kind,
-        status: 'edit' as FileStatusValue,
+        status: 'complete' as const,
         ...upload,
       };
       row.append(chip);
@@ -180,8 +179,7 @@ async function addContrastReference(page: Page) {
       chip.upload = {
         id: 'contrast-reference',
         file: new File(['failed'], 'contrast-reference.txt'),
-        status: 'edit' as FileStatusValue,
-        isError: true,
+        status: 'error',
         errorMessage: 'The reference upload failed.',
       };
       row.append(chip);

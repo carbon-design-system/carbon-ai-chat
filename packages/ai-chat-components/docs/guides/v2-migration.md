@@ -324,12 +324,12 @@ If you build the list yourself, import the type from `@carbon/ai-chat-components
 
 | 1.x `FileUpload` | 2.0 `PendingUpload` |
 | --- | --- |
-| `status: FileStatusValue.EDIT`, `SUCCESS`, or `COMPLETE` | `status: 'complete'` |
-| `status: FileStatusValue.UPLOADING` | `status: 'uploading'` |
-| `isError: true` | `status: 'error'` |
+| `isError: true`, with any `status` | `status: 'error'` |
+| `status: FileStatusValue.UPLOADING`, without `isError` | `status: 'uploading'` |
+| `status: FileStatusValue.EDIT`, `SUCCESS`, or `COMPLETE`, without `isError` | `status: 'complete'` |
 | `errorMessage` | `errorMessage`, read when `status` is `'error'` |
 
-Every staged chip now keeps its remove button. A `'complete'` chip no longer shows Carbon's checkmark, and a failed chip shows its error icon beside the remove button. The chips ignore `isError`. `FileUpload` and `FileStatusValue` stay for the service desk API in `@carbon/ai-chat`.
+Every staged chip now keeps its remove button. A `'complete'` chip no longer shows Carbon's checkmark, and a failed chip shows its error icon beside the remove button. The chips ignore `isError`. A failed chip gives its failure text to screen readers but doesn't show the text. As in 1.x, show the text yourself, such as in a `cds-aichat-error-message` in the prompt line shell's `field-messaging` slot. `FileUpload` and `FileStatusValue` stay for the service desk API in `@carbon/ai-chat`.
 
 ## Deprecations at a glance
 

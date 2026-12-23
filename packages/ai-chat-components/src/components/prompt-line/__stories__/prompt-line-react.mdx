@@ -181,6 +181,8 @@ items: (query) => {
 
 Each upload has an `id`, a `file`, a `status` of `'uploading'`, `'complete'`, or `'error'`, and an optional `errorMessage`. With `@carbon/ai-chat`, pass the chat's `state.get().pendingUploads` as is. This example stages files with no upload step, so they start `'complete'`.
 
+A failed chip gives its failure text to screen readers but doesn't show the text. To show it, add the `ErrorMessage` component from `@carbon/ai-chat-components/react` in the `field-messaging` slot for each upload whose `status` is `'error'`.
+
 ```jsx
 import { useState, useCallback, useRef } from 'react';
 import {
