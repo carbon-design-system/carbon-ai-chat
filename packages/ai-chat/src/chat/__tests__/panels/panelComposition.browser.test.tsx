@@ -862,6 +862,12 @@ describe('native panel composition', () => {
         let loads = 0;
         // `load` doesn't bubble, so count it on the way down.
         panel.addEventListener('load', () => (loads += 1), true);
+        let reactivations = 0;
+        panel.addEventListener('openend', (event: CustomEvent) => {
+          if (event.detail?.isReactivation) {
+            reactivations += 1;
+          }
+        });
         await userEvent.click(card);
         await waitFor(() => expect(isVisible(panel)).toBe(true));
         const frame = await waitFor(() => {
@@ -878,6 +884,9 @@ describe('native panel composition', () => {
         await act(() => instance.customPanels.getPanel().close());
         await waitFor(() => expect(isVisible(content)).toBe(false));
         await waitFor(() => expect(isVisible(frame)).toBe(true));
+        // A frame whose source is set again loads later, so let the panel
+        // finish opening before counting.
+        await waitFor(() => expect(reactivations).toBe(1));
         expect(deep('iframe', panel)).toBe(frame);
         // Moving a frame or setting its source again keeps the element but
         // reloads the page in it.
