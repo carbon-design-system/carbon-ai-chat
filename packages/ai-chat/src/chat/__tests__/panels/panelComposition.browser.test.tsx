@@ -819,7 +819,10 @@ describe('native panel composition', () => {
   });
 
   describe('a custom panel over a source panel', () => {
-    /** Opens the custom panel, which covers the iframe and citation panels. */
+    /**
+     * Opens the custom panel, which covers the iframe and citation panels.
+     * Returns the button inside it.
+     */
     async function openCustom(host: PanelHost) {
       const content = document.createElement('button');
       content.type = 'button';
@@ -831,6 +834,7 @@ describe('native panel composition', () => {
         host.instance.customPanels.getPanel().open({ title: 'Over a source' })
       );
       await waitFor(() => expect(isVisible(content)).toBe(true));
+      return content;
     }
 
     for (const framework of ['react', 'web-component'] as HostFramework[]) {
@@ -854,22 +858,30 @@ describe('native panel composition', () => {
         const card = await waitFor(() =>
           byRole('button', 'Covered frameabout:blank', host.root)
         );
-        await userEvent.click(card);
         const panel = panelFrame(host, 'iframe');
+        let loads = 0;
+        // `load` doesn't bubble, so count it on the way down.
+        panel.addEventListener('load', () => (loads += 1), true);
+        await userEvent.click(card);
         await waitFor(() => expect(isVisible(panel)).toBe(true));
         const frame = await waitFor(() => {
           const found = deep('iframe', panel);
           expect(found).not.toBeNull();
           return found;
         });
+        await waitFor(() => expect(loads).toBeGreaterThan(0));
+        const loadsBeforeCover = loads;
 
-        await openCustom(host);
+        const content = await openCustom(host);
         await waitFor(() => expect(isVisible(panel)).toBe(false));
 
         await act(() => instance.customPanels.getPanel().close());
-        await waitFor(() => expect(isVisible(panel)).toBe(true));
-        // The panel shows the frame it had, not a reloaded one.
+        await waitFor(() => expect(isVisible(content)).toBe(false));
+        await waitFor(() => expect(isVisible(frame)).toBe(true));
         expect(deep('iframe', panel)).toBe(frame);
+        // Moving a frame or setting its source again keeps the element but
+        // reloads the page in it.
+        expect(loads).toBe(loadsBeforeCover);
         await host.unmount();
       });
 
@@ -911,11 +923,16 @@ describe('native panel composition', () => {
           );
         await waitFor(() => expect(sourceText()).toContain(SOURCE_PARAGRAPH));
 
-        await openCustom(host);
+        const content = await openCustom(host);
         await waitFor(() => expect(isVisible(panel)).toBe(false));
 
         await act(() => instance.customPanels.getPanel().close());
-        await waitFor(() => expect(isVisible(panel)).toBe(true));
+        await waitFor(() => expect(isVisible(content)).toBe(false));
+        await waitFor(() =>
+          expect(
+            isVisible(deep('.cds-aichat--view-source-panel__content', panel))
+          ).toBe(true)
+        );
         expect(sourceText()).toContain(SOURCE_PARAGRAPH);
         await host.unmount();
       });
