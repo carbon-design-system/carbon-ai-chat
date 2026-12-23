@@ -510,3 +510,43 @@ describe('render errors in response panel content', () => {
     expect(onError).toHaveBeenCalledTimes(2);
   });
 });
+
+describe('the catastrophic error panel after a render crash', () => {
+  beforeEach(setupBeforeEach);
+  afterEach(setupAfterEach);
+
+  it('keeps the crash flag after the host opens and closes the panel', async () => {
+    const { instance, store } = await renderOpenChat();
+    // A panel opened before a restart, which resets the flag and the panel.
+    await act(async () => {
+      instance.updateCatastrophicErrorPanel({ isOpen: true });
+    });
+    await act(async () => {
+      await instance.messaging.restartConversation();
+    });
+    expect(store.getState().view.catastrophicErrorType).toBeNull();
+    // What a render crash does through the view bindings.
+    await act(async () => {
+      store.dispatch(viewActions.setViewValue('catastrophicErrorType', true));
+    });
+    await act(async () => {
+      instance.updateCatastrophicErrorPanel({ isOpen: true });
+    });
+    await act(async () => {
+      instance.updateCatastrophicErrorPanel({ isOpen: false });
+    });
+    expect(store.getState().view.catastrophicErrorType).toBe(true);
+  });
+
+  it('clears the flag when the panel set it', async () => {
+    const { instance, store } = await renderOpenChat();
+    await act(async () => {
+      instance.updateCatastrophicErrorPanel({ isOpen: true });
+    });
+    expect(store.getState().view.catastrophicErrorType).toBe(true);
+    await act(async () => {
+      instance.updateCatastrophicErrorPanel({ isOpen: false });
+    });
+    expect(store.getState().view.catastrophicErrorType).toBeUndefined();
+  });
+});
