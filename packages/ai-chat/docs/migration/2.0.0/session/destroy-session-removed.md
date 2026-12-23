@@ -24,7 +24,7 @@ Pick the replacement by what the call was for.
 
 `restartConversation` clears the messages and ends a live human agent chat. If the window is open, the chat loads again: it shows the home screen if you turned it on, or sends the welcome request unless you set `skipWelcome`. It keeps the accepted disclaimer and whether the window is open.
 
-When a chat with `onUnmount: 'destroy'` is removed, it ends for good. A live human agent chat ends, and the saved session is cleared, including the accepted disclaimer. The next mount loads as a new chat. If you own saved state through `persistedState`, your `onStateChange` gets the cleared value once. Save it, so the old session doesn't come back. See [Keeping a chat through a remount](../../../Lifecycle.md).
+When a chat with `onUnmount: 'destroy'` is removed, it ends for good. A live human agent chat ends, and the saved session is cleared, including the accepted disclaimer. The next mount loads as a new chat. If you own saved state through `persistedState`, your `onStateChange` gets the cleared value once. Save it, so the old session doesn't come back. See [Start fresh when the chat is removed](../../../Lifecycle.md#start-fresh-when-the-chat-is-removed).
 
 Nothing replaces `keepOpenState`. To reset the saved session, remount the chat.
 

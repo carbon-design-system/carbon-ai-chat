@@ -21,7 +21,9 @@
  * {@link ChatInstanceMessaging.send} and {@link ChatInstanceServiceDeskActions.startConversation} wait, and their
  * promises stay pending until the user accepts, or for good if the user never does. Then they start in the order you
  * made them. A restart, a clear, or removing the chat while they wait ends them: a send resolves unsent, and a start
- * rejects. Calls you make while your `disclaimerAccepted` handlers run don't wait.
+ * rejects. A chat kept for a remount (see {@link LifecycleConfig.releaseGraceMs}) keeps them waiting for the next
+ * mount, and ends them if the grace window runs out. Calls you make while your `disclaimerAccepted` handlers run
+ * don't wait.
  *
  * On a chat that has loaded, a disclaimer that shows again, such as after `disclaimerHTML` changes, holds only the
  * load that a restart starts.

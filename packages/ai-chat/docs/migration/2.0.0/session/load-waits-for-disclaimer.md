@@ -17,7 +17,7 @@ In 2.0.0 the chat does none of that until the user accepts. Then it loads as usu
 
 Calls from your own code wait too. If you call `messaging.send` or `serviceDesk.startConversation()` before the user accepts, the call waits, and its promise stays pending. When the user accepts, the calls start in the order you made them, as if you made them then. A send made first takes the welcome request's place, as in 1.x. If the user never accepts, the promises never settle. Calls you make while your `disclaimerAccepted` handlers run don't wait.
 
-A restart or a removal while calls wait ends them as it ends other calls. A send resolves without being sent. `startConversation()` rejects.
+A restart or a removal while calls wait ends them as it ends other calls. A send resolves without being sent. `startConversation()` rejects. A chat kept for a remount isn't removed yet: its calls wait for the next mount, and end if the grace window runs out.
 
 An acceptance the chat already has counts, such as one you restore through `persistedState.initialState`. The disclaimer doesn't show, and the chat loads when it opens.
 
