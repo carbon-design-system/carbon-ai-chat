@@ -231,6 +231,9 @@ export interface DefaultCustomPanelConfigOptions {
    * The panel title displayed in the custom panel header. When a back button is visible the inherited header remains
    * on screen above the panel so this title acts like a breadcrumb; when the back button is hidden, the header fills
    * the panel chrome and this title becomes the primary heading within the overlay.
+   *
+   * The title also names the panel for screen readers, whether or not the header shows. With {@link hidePanelHeader},
+   * it is the panel's only name.
    */
   title?: string;
 

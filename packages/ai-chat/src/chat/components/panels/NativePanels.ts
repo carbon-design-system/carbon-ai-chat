@@ -249,7 +249,12 @@ class NativePanels extends NativeChatView {
         once: true,
       });
       body.focus({ preventScroll: true });
-      return body.matches(':focus');
+      if (body.matches(':focus')) {
+        return true;
+      }
+      // Focus didn't land, so no blur will come to undo this.
+      body.removeAttribute('tabindex');
+      return false;
     }
     return false;
   }
