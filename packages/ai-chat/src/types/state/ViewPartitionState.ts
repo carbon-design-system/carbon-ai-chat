@@ -11,6 +11,7 @@ import type { AnnounceMessage } from './AnnounceMessage';
 import type { ChatWidthBreakpoint } from './ChatWidthBreakpoint';
 import type { PersistedState } from './PersistedState';
 import type { ViewState } from '../instance/apiTypes';
+import type { MainWindowOpenReason } from '../events/eventBusTypes';
 import type { MarkdownConfig } from '../config/MarkdownConfig';
 import type { DerivedConfig } from './AppConfig';
 import type { CatastrophicErrorPanelState } from './panels/CatastrophicErrorPanelState';
@@ -103,6 +104,8 @@ interface ViewPartitionState {
   viewChanging: boolean;
   initialViewChangeComplete: boolean;
   targetViewState: ViewState;
+  /** Why the main window opens, when the target opens it. */
+  targetOpenReason?: MainWindowOpenReason;
   showNonHeaderBackgroundCover: boolean;
   suspendScrollDetection: boolean;
   isBrowserPageVisible: boolean;

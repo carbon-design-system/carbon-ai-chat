@@ -113,7 +113,7 @@ function attachChatView(
     attachViewState(
       serviceManager,
       publicConfig,
-      saved && viewHalfOf(saved),
+      saved && { state: viewHalfOf(saved.state), source: saved.source },
       derivedConfig
     )
   ) {

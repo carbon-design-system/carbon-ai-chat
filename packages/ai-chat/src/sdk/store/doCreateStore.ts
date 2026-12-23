@@ -91,6 +91,19 @@ function createInitialState(config: ConversationAppConfig): ConversationState {
 }
 
 /**
+ * Where a saved session came from: the host's `initialState`, or the chat's
+ * own session storage.
+ */
+type SavedSessionSource = 'host' | 'session';
+
+/** A saved session the chat boots from, and where it came from. */
+interface SavedSession {
+  /** Only the fields the saved value gives. Each half of the boot fills the rest. */
+  state: Partial<PersistedState>;
+  source: SavedSessionSource;
+}
+
+/**
  * The saved session the chat restores at boot, or null for a new one. When
  * the host owns persistence (`config.persistedState`), it's the host's
  * `initialState`; otherwise it's the session storage copy, if any. The shell
@@ -99,7 +112,7 @@ function createInitialState(config: ConversationAppConfig): ConversationState {
 function loadSavedSession(
   publicConfig: ConversationConfig,
   serviceManager: ServiceManager
-): PersistedState | null {
+): SavedSession | null {
   // Load once per chat: loading can clear a stale session from storage.
   if (savedSessions.has(serviceManager)) {
     return savedSessions.get(serviceManager);
@@ -110,22 +123,26 @@ function loadSavedSession(
 }
 
 /** The saved session each chat loaded at boot. */
-const savedSessions = new WeakMap<object, PersistedState | null>();
+const savedSessions = new WeakMap<object, SavedSession | null>();
 
 function readSavedSession(
   publicConfig: ConversationConfig,
   serviceManager: ServiceManager
-): PersistedState | null {
+): SavedSession | null {
   const persistedStateConfig = publicConfig.persistedState;
   const externallyPersisted = Boolean(
     persistedStateConfig?.initialState || persistedStateConfig?.onStateChange
   );
   if (externallyPersisted) {
     return persistedStateConfig?.initialState
-      ? fromPersistableState(persistedStateConfig.initialState)
+      ? {
+          state: fromPersistableState(persistedStateConfig.initialState),
+          source: 'host',
+        }
       : null;
   }
-  return serviceManager.userSessionStorageService?.loadSession() ?? null;
+  const stored = serviceManager.userSessionStorageService?.loadSession();
+  return stored ? { state: stored, source: 'session' } : null;
 }
 
 /**
@@ -148,7 +165,7 @@ function doCreateStore(
 
   // Restore the conversation's half of a saved session. The view partition
   // restores the rest when the shell attaches it.
-  const saved = loadSavedSession(publicConfig, serviceManager);
+  const saved = loadSavedSession(publicConfig, serviceManager)?.state;
   if (saved) {
     const { humanAgentState } = initialState.persistedToBrowserStorage;
     initialState.persistedToBrowserStorage = {
@@ -192,3 +209,4 @@ export {
   buildLanguagePack,
   createInitialState,
 };
+export type { SavedSessionSource };
