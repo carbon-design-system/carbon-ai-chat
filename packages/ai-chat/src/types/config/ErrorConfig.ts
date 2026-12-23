@@ -35,6 +35,16 @@ export enum OnErrorType {
    * This indicates a known error in the chat's configuration. Fired when a connect_to_agent response type is
    * received but no service desk is configured, and when a chat with {@link LifecycleConfig.reuseInstance} on
    * doesn't start because another chat on the page holds its namespace.
+   *
+   * A chat with no interface also reports a conversation with a human agent that didn't start, and sets
+   * {@link ChatState.error} to the same error before the `human_agent:endChat` event fires. A canceled start
+   * sets no error, nor does ending the conversation while it connects. `otherData.reason` says which failure it
+   * was:
+   *
+   * - `'connectFailed'`: the service desk reported an error while connecting, its `startChat` threw, or a
+   *   `human_agent:pre:startChat` handler threw. `otherData.errorInfo` holds what the desk reported, with a
+   *   value `startChat` threw in its `logInfo`. A handler's throw has no `logInfo`.
+   * - `'joinTimeout'`: no agent joined within `serviceDesk.agentJoinTimeoutSeconds`.
    */
   INTEGRATION_ERROR = 'INTEGRATION_ERROR',
 
