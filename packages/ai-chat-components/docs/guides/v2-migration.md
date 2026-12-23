@@ -305,7 +305,7 @@ Some undocumented implementation fields are now `private`, such as the history t
 
 ## Feedback buttons and the chain-of-thought toggle drop `panel-id`
 
-`cds-aichat-feedback-buttons` no longer takes `panelID` (`panel-id`), and `cds-aichat-chain-of-thought-toggle` no longer takes `panelId` (`panel-id`). Neither changed how the buttons work. Delete them:
+`cds-aichat-feedback-buttons` no longer takes `panelID` (`panel-id`), and `cds-aichat-chain-of-thought-toggle` no longer takes `panelId` (`panel-id`). Neither has changed how the buttons work since the 1.x accessibility fixes. Delete them:
 
 ```diff
 - <cds-aichat-feedback-buttons panel-id="feedback-details"></cds-aichat-feedback-buttons>
@@ -371,7 +371,7 @@ These are removed or moved in 2.0. The last column says which were deprecated in
 | `ReactNode` in `LightDomPortalEventDetail.reactNode`, `RenderInLightDomArgs.content`, and the `renderCustomToken` return | `unknown`. Narrow before use | No |
 | Class component as `SuggestionItem.avatar` | A function component or a Carbon icon | No |
 | Undocumented implementation fields | `private`. Use public properties and events | No |
-| `cds-aichat-feedback-buttons` `panelID`, `panel-id` | Removed. It had no effect | Yes: JSDoc |
+| `cds-aichat-feedback-buttons` `panelID`, `panel-id` | Removed. No effect since the 1.x accessibility fixes | Yes: JSDoc |
 | `cds-aichat-chain-of-thought-toggle` `panelId`, `panel-id`, and `detail.panelId` in its `chain-of-thought-toggle` event | Removed. Use the ID you gave the panel | Yes: JSDoc |
 | `cds-aichat-history-toolbar` `closeButtonLabelText`, `close-button-label-text` | `searchAttributes['close-button-label-text']` | Yes: JSDoc |
 | Markdown source as `cds-aichat-markdown` text content | The `markdown` attribute or property | Yes: Storybook |
