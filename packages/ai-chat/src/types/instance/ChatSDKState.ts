@@ -307,7 +307,8 @@ export interface ChatState {
    * Whether sending is blocked. {@link ChatInstanceMessaging.send} rejects while it's `true`,
    * and the prebuilt input can't send. While the conversation is routed to a human agent, it's
    * `true` only while the service desk reports that it's disconnected; {@link PublicConfig.isReadonly}
-   * doesn't apply then. Otherwise it's {@link PublicConfig.isReadonly}.
+   * doesn't apply then. Otherwise it's {@link PublicConfig.isReadonly}, unless the deprecated
+   * `instance.updateInputIsDisabled()` overrides it in the prebuilt chat.
    */
   readonly isReadonly: boolean;
 
