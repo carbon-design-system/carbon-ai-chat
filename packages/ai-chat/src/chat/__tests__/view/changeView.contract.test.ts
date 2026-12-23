@@ -20,6 +20,7 @@ import {
   ViewChangeReason,
   ViewState,
   ViewType,
+  readCarbonChatSession,
 } from '../../../aiChatEntry';
 import {
   EventRecorder,
@@ -453,13 +454,19 @@ describe('the view at load', () => {
   // @covers export.aiChatEntry.MainWindowOpenReason
   it('says the main window opened at load from session history when sessionStorage had it open', async () => {
     const backend = fakeBackend({ autoResolve: true });
+    // No grace window and a pause, so the second mount boots from the saved
+    // session instead of adopting the first chat.
     const first = await contractChat({
+      lifecycle: { releaseGraceMs: 0 },
       messaging: { customSendMessage: backend.customSendMessage },
     });
     await changeView(first.instance, ViewType.MAIN_WINDOW);
+    expect(readCarbonChatSession()?.viewState.mainWindow).toBe(true);
     first.unmount();
+    await pause();
     const { events } = await mountRecording({
       openChatByDefault: true,
+      lifecycle: { releaseGraceMs: 0 },
       messaging: { customSendMessage: backend.customSendMessage },
     });
     expect(events.types()).toEqual(VIEW_EVENTS);
