@@ -160,15 +160,14 @@ async function mount(
   await act(async () => {
     root.render(element(config));
   });
-  const deadline = performance.now() + 20_000;
-  while (!(instance && rendered)) {
-    if (performance.now() > deadline) {
-      throw new Error('chat did not render');
-    }
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 10));
-    });
-  }
+  // Each try flushes React inside `act`, so the render it waits on can land.
+  await vi.waitFor(
+    async () => {
+      await act(async () => {});
+      expect(instance && rendered).toBeTruthy();
+    },
+    { timeout: 8_000, interval: 10 }
+  );
   return {
     instance: instance as unknown as ChatInstance,
     listeners,
@@ -258,43 +257,35 @@ describe('message list render churn', () => {
     const result = await measure('addMessageChunk', 1);
     // Without the hook installed, nothing counts and every write reads 0.
     expect(result.rows.every((count) => count > 0)).toBe(true);
-  }, 60_000);
+  });
 
-  it.each(KINDS)(
-    'renders only the streamed row (%s)',
-    async (kind) => {
-      const small = await measure(kind, 10);
-      const large = await measure(kind, 1000);
-      expect({ 10: small.rows, 1000: large.rows }).toEqual({
-        10: Array(WRITES).fill(1),
-        1000: Array(WRITES).fill(1),
-      });
-    },
-    120_000
-  );
+  it.each(KINDS)('renders only the streamed row (%s)', async (kind) => {
+    const small = await measure(kind, 10);
+    const large = await measure(kind, 1000);
+    expect({ 10: small.rows, 1000: large.rows }).toEqual({
+      10: Array(WRITES).fill(1),
+      1000: Array(WRITES).fill(1),
+    });
+  });
 
   // StrictMode detaches and attaches every ref again on mount. A row must keep
   // its ref callback through that, or every later write renders it.
   it('renders only the streamed row in StrictMode', async () => {
     const result = await measure('addMessageChunk', 10, { strict: true });
     expect(result.rows).toEqual(Array(WRITES).fill(1));
-  }, 60_000);
+  });
 
-  it.each(KINDS)(
-    "the row connector doesn't subscribe (%s)",
-    async (kind) => {
-      const small = await measure(kind, 10);
-      const large = await measure(kind, 1000);
-      // Listener calls each drawn row adds to one dispatch. A text row's
-      // subtree still subscribes through its markdown and type components;
-      // the row connector adds none.
-      const perRow = large.listenerCalls.map(
-        (calls, index) => (calls - small.listenerCalls[index]) / 990
-      );
-      expect(perRow).toEqual(Array(WRITES).fill(ROW_SUBTREE_LISTENERS));
-    },
-    120_000
-  );
+  it.each(KINDS)("the row connector doesn't subscribe (%s)", async (kind) => {
+    const small = await measure(kind, 10);
+    const large = await measure(kind, 1000);
+    // Listener calls each drawn row adds to one dispatch. A text row's
+    // subtree still subscribes through its markdown and type components;
+    // the row connector adds none.
+    const perRow = large.listenerCalls.map(
+      (calls, index) => (calls - small.listenerCalls[index]) / 990
+    );
+    expect(perRow).toEqual(Array(WRITES).fill(ROW_SUBTREE_LISTENERS));
+  });
 
   it('an earlier row draws a changed string and theme', async () => {
     const chat = await mount();
@@ -327,7 +318,7 @@ describe('message list render churn', () => {
     } finally {
       await chat.unmount();
     }
-  }, 60_000);
+  });
 });
 
 /**
