@@ -114,9 +114,10 @@ async function openTarget(
     await click(
       byRole('button', 'Contract frameexample.comhttps://example.com/embed')
     );
-    // With layout, as in browsers, focus lands on the frame in the panel body
-    // before the return button in its header. The 2.0 focus policy settles
-    // the final rule.
+    // Focus tries the panel body before its header, and the frame is the
+    // body's first tabbable element. happy-dom reports a rect for every
+    // element, so this case doesn't check the frame is visible. The 2.0 focus
+    // policy settles the final rule.
     return await waitFor(() => frameTitled('Contract frame'));
   } else if (target === 'view source panel') {
     await addItem(instance, {
