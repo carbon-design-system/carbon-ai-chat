@@ -20,7 +20,7 @@ import { RenderCustomResponseFooter } from '../../../types/component/ChatContain
 
 interface CustomFooterPortalsContainerProps {
   chatInstance: ChatInstance;
-  /** Requests the React content for each message footer. */
+  /** Requests the React content for each response footer. */
   renderCustomResponseFooter?: RenderCustomResponseFooter;
   /** Detaches the slot host when a web-component callback returns no content. */
   removeEmptyHost?: boolean;
@@ -32,7 +32,7 @@ const selectRecords = (snapshot: ExtensionHostsSnapshot) =>
   snapshot.customFooter;
 
 /**
- * Renders each custom message footer into the slot host the host service
+ * Renders each custom response footer into the slot host the host service
  * keeps for it. A portal places the host's React content there, in the container's
  * light DOM.
  */

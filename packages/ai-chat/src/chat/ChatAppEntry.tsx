@@ -54,7 +54,7 @@ interface ChatAppEntryProps {
   renderCustomRequestFooter?: RenderCustomRequestFooter;
   /** Removes empty user-defined-response hosts for web-component callbacks. */
   removeEmptyUserDefinedResponseHost?: boolean;
-  /** Removes empty custom-message-footer hosts for web-component callbacks. */
+  /** Removes empty custom-response-footer hosts for web-component callbacks. */
   removeEmptyCustomResponseFooterHost?: boolean;
   renderWriteableElements?: RenderWriteableElementResponse;
 }

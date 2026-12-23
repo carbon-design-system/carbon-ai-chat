@@ -39,7 +39,7 @@ items:
 
 Hosts that render their own footer under assistant responses: the `renderCustomMessageFooter` prop on `ChatContainer` or `ChatCustomElement`, or the `renderCustomMessageFooter` property on `cds-aichat-container` or `cds-aichat-custom-element`. The new name matches `renderCustomRequestFooter`, which renders the footer under the user's message. The callback takes the same arguments, runs at the same times, and renders the same way.
 
-A TypeScript host gets a type error for the three types, and for the old prop in JSX. Other hosts get no error: the chat ignores the old name, so responses show no footer. That includes a TypeScript host that sets the property in a Lit template. A host that fills footer slots by hand, with no callback, isn't affected.
+A TypeScript host gets a type error for the three types, for the old prop in JSX, and for the old property on an element typed as `cds-aichat-container`. Other hosts get no error: the chat ignores the old name, so responses show no footer. That includes a TypeScript host that sets the property in a Lit template. A host that fills footer slots by hand, with no callback, isn't affected.
 
 ### What to do
 
