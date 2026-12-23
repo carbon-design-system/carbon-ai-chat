@@ -8,26 +8,17 @@
  */
 
 import type { BusEvent } from '../../types/events/eventBusTypes';
-import { consoleError } from '../../sdk/utils/miscUtils';
 import type { ServiceManager } from '../../sdk/services/ServiceManager';
 
 /**
  * Fires an event the user set off, such as a feedback click, or one the view fires as it draws, such as a custom
- * panel finishing its open. No host call is waiting on it, so a handler's error is logged here rather than left as an
- * unhandled rejection.
+ * panel finishing its open. It's a notice: nothing waits for its handlers, and the bus logs a handler's error.
  */
-async function fireUserEvent<T extends BusEvent>(
-  serviceManager: Pick<ServiceManager, 'fire'>,
+function fireUserEvent<T extends BusEvent>(
+  serviceManager: Pick<ServiceManager, 'eventBus' | 'instance'>,
   busEvent: T
-): Promise<void> {
-  try {
-    await serviceManager.fire(busEvent);
-  } catch (error) {
-    consoleError(
-      `An event handler for "${busEvent.type}" threw, so the chat skipped the later handlers and continued.`,
-      error
-    );
-  }
+): void {
+  serviceManager.eventBus.notify(busEvent, serviceManager.instance);
 }
 
 export { fireUserEvent };
