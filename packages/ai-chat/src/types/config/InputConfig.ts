@@ -227,9 +227,9 @@ export interface InputConfig {
    * rejects, the chat calls {@link PublicConfig.onError} once with
    * {@link OnErrorType.INTEGRATION_ERROR} and `otherData: { error, action }`,
    * where `error` is what was thrown or rejected and `action` is a copy of the
-   * entry the user activated, so match it by its `id`. Only that action stops: the actions stay in place, the
-   * other actions and the menu still work, and the user can still type and
-   * send. After a failed menu item, focus returns to the menu's button unless
+   * entry the user activated, so match it by its `id`. Only that action
+   * stops: the actions stay in place, the other actions and the menu still
+   * work, and the user can still type and send. After a failed menu item, focus returns to the menu's button unless
    * your callback moved it. The chat announces nothing, so tell the user what
    * failed from your `onError`.
    */

@@ -205,8 +205,8 @@ export interface HeaderConfig {
    * An `onClick` may be `async`. If it throws, or the promise it returns rejects, the chat
    * calls {@link PublicConfig.onError} once with {@link OnErrorType.INTEGRATION_ERROR} and
    * `otherData: { error, action }`, where `error` is what was thrown or rejected and `action`
-   * is a copy of the entry the user activated, so match it by its `id`. Only that action stops; the header and its other
-   * actions keep working.
+   * is a copy of the entry the user activated, so match it by its `id`. Only that action stops;
+   * the header and its other actions keep working.
    */
   actions?: ToolbarAction[];
 }
