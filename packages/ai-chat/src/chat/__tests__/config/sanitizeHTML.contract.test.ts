@@ -26,9 +26,8 @@ import {
   textItem,
 } from '../helpers/contract';
 
-// How many times a drawn inline handler ran. The handlers count on the shared
-// document: under jsdom in Vitest they run against jsdom's own window, not the
-// test's global.
+// How many times a drawn inline handler ran. The handlers count on the
+// document, which they share with the test.
 const clicks = () => {
   const count = document.body.dataset.contractClicks;
   return count === undefined ? undefined : Number(count);

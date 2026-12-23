@@ -51,18 +51,6 @@ function deepActiveElement(): Element | null {
   return active;
 }
 
-/**
- * A DOM shim may report no layout for the panel's otherwise focusable return
- * button; give it some so focus can land there.
- */
-function giveButtonLayout(button: HTMLElement): void {
-  if (button.getClientRects().length === 0) {
-    vi.spyOn(button, 'getClientRects').mockReturnValue([
-      new DOMRect(0, 0, 100, 20),
-    ] as unknown as DOMRectList);
-  }
-}
-
 /** The embedded frame in the iframe panel, by the title its message set. */
 function frameTitled(title: string): HTMLElement {
   const find = (node: Node): HTMLElement | null => {
@@ -164,9 +152,7 @@ async function openTarget(
     });
     await click(byRole('button', 'Contract open response'));
   }
-  const button = byRole('button', RETURN_LABEL);
-  giveButtonLayout(button);
-  return button;
+  return byRole('button', RETURN_LABEL);
 }
 
 // @covers instance.requestFocus

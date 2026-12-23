@@ -172,10 +172,10 @@ describe('public choice selection scope', () => {
       expect(isInFlatTree(yes)).toBe(true);
       expect(isInFlatTree(no)).toBe(true);
       // The rewrite updates the same list rather than drawing a second one.
-      // The chosen button is inert, so read buttons by their text rather than
-      // through the accessibility tree.
+      // The chosen button is inert, so find it by its text rather than through
+      // the accessibility tree.
       expect(buttonsNamed('Yes')).toEqual([yes]);
-      expect(buttonsNamed('No')).toEqual([no]);
+      expect(byRole('button', 'No')).toBe(no);
       expect(mainPanelText()).not.toContain('Continue?');
       expect(yes.tabIndex).toBe(-1);
       expect(no.tabIndex).toBe(0);
