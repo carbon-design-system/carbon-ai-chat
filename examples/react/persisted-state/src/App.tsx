@@ -13,13 +13,12 @@
  * Demonstrates: keeping the chat's state across a page reload. The page saves
  * the value `persistedState.onStateChange` reports and passes it back as
  * `persistedState.initialState` on the next load, so the accepted disclaimer
- * survives the reload, along with the rest of the session state the chat
- * keeps.
+ * and the open or closed window come back as the user left them.
  *
  * APIs exercised:
  *   - `ChatCustomElement`
  *   - `PublicConfig.persistedState` (`initialState`, `onStateChange`)
- *   - `PublicConfig.disclaimer`
+ *   - `PublicConfig.disclaimer` and `PublicConfig.homescreen`
  *   - `VERSION` and `PersistableState` (see `./savedChatState.ts`)
  *
  * Start reading at: `Chat()`, then `./savedChatState.ts`.
@@ -50,9 +49,18 @@ function Chat() {
         disclaimerHTML:
           '<p>This chat is a demo. Accept to start, then reload the page: the chat remembers that you accepted.</p>',
       },
-      // The chat keeps nothing across a reload on its own. It boots from
-      // `initialState` and reports each change to `onStateChange`; the page
-      // stores that value wherever it likes.
+      // The saved state also records whether the user left the home screen (`homeScreenState`) and sent a
+      // message (`hasSentNonWelcomeMessage`).
+      homescreen: {
+        isOn: true,
+        greeting: 'Leave this screen, then reload the page.',
+        starters: {
+          isOn: true,
+          buttons: [{ label: 'Start chatting' }],
+        },
+      },
+      // With `persistedState` set, the page keeps the state. The chat boots
+      // from `initialState` and reports each change to `onStateChange`.
       persistedState: {
         initialState,
         onStateChange: saveChatState,

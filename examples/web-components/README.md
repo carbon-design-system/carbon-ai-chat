@@ -563,6 +563,7 @@ Render your own content beneath a user message — here a copy button — with t
 | `PersistableState` | type | The value the page saves and passes back. |
 | `VERSION` | constant | The running release, saved with the state so another release's value is dropped. |
 | `disclaimer` | property | Turns on the disclaimer whose acceptance is saved. |
+| `homescreen` | property | Turns on the home screen, whose flags are saved. |
 | `messaging.customSendMessage` | property | Mock back end. |
 | `layout` | property | Disables the built-in frame. |
 | `openChatByDefault` | property | Opens the chat on the first visit. |

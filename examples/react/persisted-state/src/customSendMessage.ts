@@ -29,7 +29,7 @@ import {
 } from '@carbon/ai-chat';
 
 const WELCOME_TEXT =
-  'Reload the page. The disclaimer stays accepted, because the page saved the chat state and passed it back.';
+  'Reload the page. The disclaimer and the open or closed window stay as you left them, because the page saved the chat state and passed it back.';
 
 function addText(instance: ChatInstance, text: string) {
   instance.messaging.addMessage({

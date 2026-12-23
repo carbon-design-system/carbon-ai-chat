@@ -10,7 +10,8 @@
 /**
  * The build stamps the full package version, prerelease included, into the
  * public `VERSION` export. This imports each built entry through the package's
- * own exports map in a separate Node process. It needs a current build.
+ * own exports map in a separate Node process. It needs a current build. While
+ * the package version has no prerelease, this can't catch a stamp that drops one.
  */
 
 import { spawnSync } from 'child_process';

@@ -630,6 +630,7 @@ Render your own content beneath a user message — here a copy button — with t
 | `PersistableState` | `@carbon/ai-chat` type | The value the page saves and passes back. |
 | `VERSION` | `@carbon/ai-chat` constant | The running release, saved with the state so another release's value is dropped. |
 | `disclaimer` | config prop | Turns on the disclaimer whose acceptance is saved. |
+| `homescreen` | config prop | Turns on the home screen, whose flags are saved. |
 | `messaging.customSendMessage` | config prop | Mock back end. |
 | `layout.showFrame` | config prop | Disables the built-in frame. |
 | `openChatByDefault` | config prop | Opens the chat on the first visit. |

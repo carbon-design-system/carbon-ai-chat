@@ -14,8 +14,12 @@
  * mounts.
  *
  * Checks that an accepted disclaimer survives a reload, by mouse and by
- * keyboard, that a value another release saved is dropped, so the disclaimer
- * asks again, and that the stored value is tagged with `VERSION`.
+ * keyboard, and so does a window the user closed. The home screen flags are
+ * saved too, but with no transcript to restore, the home screen opens again.
+ * A value another release saved, even one that differs only by its prerelease,
+ * is dropped, so the disclaimer asks again. The stored value is tagged with
+ * `VERSION`. In the Web Components host, the same state comes back when the
+ * element mounts again without a reload.
  */
 
 import { PageObjectId, VERSION } from '@carbon/ai-chat/server';
@@ -24,10 +28,6 @@ import { expect, openExample, test } from '../helpers';
 
 // The key each host saves the chat's state under.
 const STORAGE_KEY = 'persisted-state-example:chat';
-
-// The welcome the mock back end sends once the chat is ready.
-const WELCOME =
-  'Reload the page. The disclaimer stays accepted, because the page saved the chat state and passed it back.';
 
 function readSaved(page: Page) {
   return page.evaluate(
@@ -50,12 +50,23 @@ async function acceptDisclaimer(page: Page) {
     .toEqual([true]);
 }
 
-/** Reloads, and waits until the chat has sent its welcome. */
-async function reloadChat(page: Page) {
-  await page.reload();
-  await expect(
-    page.getByTestId(PageObjectId.MAIN_PANEL).getByText(WELCOME)
-  ).toBeVisible();
+/** Leaves the home screen for the conversation, and waits for the save. */
+async function leaveHomeScreen(page: Page) {
+  await page
+    .getByTestId(PageObjectId.HOME_SCREEN_PANEL)
+    .getByRole('button', { name: 'Start chatting', exact: true })
+    .click();
+  await expect(page.getByTestId(PageObjectId.HOME_SCREEN_PANEL)).toBeHidden();
+  await expect
+    .poll(
+      async () =>
+        (await readSaved(page))?.state?.homeScreenState?.isHomeScreenOpen
+    )
+    .toBe(false);
+  // The starter sent a message, so the chat no longer uses its home screen version.
+  await expect
+    .poll(async () => (await readSaved(page))?.state?.hasSentNonWelcomeMessage)
+    .toBe(true);
 }
 
 test.beforeEach(async ({ page }) => {
@@ -80,9 +91,61 @@ test('keeps the accepted disclaimer after a reload', async ({ page }) => {
   await acceptDisclaimer(page);
   expect(await readSaved(page)).toMatchObject({ version: VERSION });
 
-  await reloadChat(page);
+  await page.reload();
+  await expect(page.getByTestId(PageObjectId.HOME_SCREEN_PANEL)).toBeVisible();
   await expect(page.getByTestId(PageObjectId.DISCLAIMER_PANEL)).toBeHidden();
-  await expect(page.getByTestId(PageObjectId.INPUT)).toBeEditable();
+});
+
+test('keeps the home screen flags after a reload', async ({ page }) => {
+  await acceptDisclaimer(page);
+  await leaveHomeScreen(page);
+
+  await page.reload();
+  // No transcript comes back, so the chat opens on its home screen again.
+  await expect(page.getByTestId(PageObjectId.HOME_SCREEN_PANEL)).toBeVisible();
+  await expect(page.getByTestId(PageObjectId.DISCLAIMER_PANEL)).toBeHidden();
+  await expect
+    .poll(async () => (await readSaved(page))?.state?.hasSentNonWelcomeMessage)
+    .toBe(true);
+});
+
+test('keeps a closed window closed after a reload', async ({ page }) => {
+  await acceptDisclaimer(page);
+  await leaveHomeScreen(page);
+  await page
+    .getByRole('button', { name: 'Close the chat window', exact: true })
+    .click();
+  await expect(page.getByTestId(PageObjectId.INPUT)).toBeHidden();
+  await expect
+    .poll(async () => (await readSaved(page))?.state?.viewState?.mainWindow)
+    .toBe(false);
+
+  await page.reload();
+  await expect(page.getByTestId(PageObjectId.LAUNCHER)).toBeVisible();
+  await expect(page.getByTestId(PageObjectId.INPUT)).toBeHidden();
+});
+
+test('reads the saved state again when the element mounts again', async ({
+  page,
+  target,
+}) => {
+  test.skip(
+    !target.startsWith('web-components-'),
+    'The React host has no element to remove and add back.'
+  );
+  await acceptDisclaimer(page);
+  await leaveHomeScreen(page);
+
+  await page.evaluate(async () => {
+    const app = document.querySelector('my-app') as HTMLElement;
+    const parent = app.parentNode as ParentNode;
+    app.remove();
+    // Past the task a move takes, so the chat shuts down.
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    parent.append(app);
+  });
+  await expect(page.getByTestId(PageObjectId.HOME_SCREEN_PANEL)).toBeVisible();
+  await expect(page.getByTestId(PageObjectId.DISCLAIMER_PANEL)).toBeHidden();
 });
 
 test('accepts the disclaimer by keyboard and keeps it after a reload', async ({
@@ -100,26 +163,29 @@ test('accepts the disclaimer by keyboard and keeps it after a reload', async ({
     )
     .toEqual([true]);
 
-  await reloadChat(page);
+  await page.reload();
+  await expect(page.getByTestId(PageObjectId.HOME_SCREEN_PANEL)).toBeVisible();
   await expect(page.getByTestId(PageObjectId.DISCLAIMER_PANEL)).toBeHidden();
 });
 
 test('drops a value saved by another version', async ({ page }) => {
   await acceptDisclaimer(page);
 
-  // Keep the accepted disclaimer, but mark the value as another release's.
-  await page.evaluate((key) => {
-    const saved = JSON.parse(window.sessionStorage.getItem(key) as string);
-    window.sessionStorage.setItem(
-      key,
-      JSON.stringify({ ...saved, version: '0.0.0' })
-    );
-  }, STORAGE_KEY);
+  // Keep the accepted disclaimer, but mark the value as another release's. It
+  // differs only by its prerelease, which the comparison has to include.
+  const otherVersion = `${VERSION}-other.0`;
+  await page.evaluate(
+    ([key, version]) => {
+      const saved = JSON.parse(window.sessionStorage.getItem(key) as string);
+      window.sessionStorage.setItem(key, JSON.stringify({ ...saved, version }));
+    },
+    [STORAGE_KEY, otherVersion]
+  );
 
   await page.reload();
   await expect(page.getByTestId(PageObjectId.DISCLAIMER_PANEL)).toBeVisible();
-  // The host removed the stale value instead of booting from it.
+  // The host dropped the stale value instead of booting from it, then saved under this release.
   await expect
     .poll(async () => (await readSaved(page))?.version ?? null)
-    .not.toBe('0.0.0');
+    .toBe(VERSION);
 });

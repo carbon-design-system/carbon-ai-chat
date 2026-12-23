@@ -13,13 +13,12 @@
  * Demonstrates: keeping the chat's state across a page reload. The page saves
  * the value `persistedState.onStateChange` reports and passes it back as
  * `persistedState.initialState` on the next load, so the accepted disclaimer
- * survives the reload, along with the rest of the session state the chat
- * keeps.
+ * and the open or closed window come back as the user left them.
  *
  * APIs exercised:
  *   - `<cds-aichat-custom-element>` (custom element)
  *   - `PublicConfig.persistedState` (`initialState`, `onStateChange`)
- *   - `PublicConfig.disclaimer`
+ *   - `PublicConfig.disclaimer` and `PublicConfig.homescreen`
  *   - `VERSION` and `PersistableState` (see `./savedChatState.ts`)
  *
  * Start reading at: `connectedCallback()` and `render()`, then
@@ -30,7 +29,7 @@ import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.j
 
 import { type PublicConfig } from '@carbon/ai-chat';
 import { css, html, LitElement } from 'lit';
-import { customElement } from 'lit/decorators.js';
+import { customElement, state } from 'lit/decorators.js';
 
 import { customSendMessage } from './customSendMessage';
 import { loadChatState, saveChatState } from './savedChatState';
@@ -47,6 +46,17 @@ const disclaimer: PublicConfig['disclaimer'] = {
     '<p>This chat is a demo. Accept to start, then reload the page: the chat remembers that you accepted.</p>',
 };
 
+// The saved state also records whether the user left the home screen (`homeScreenState`) and sent a
+// message (`hasSentNonWelcomeMessage`).
+const homescreen: PublicConfig['homescreen'] = {
+  isOn: true,
+  greeting: 'Leave this screen, then reload the page.',
+  starters: {
+    isOn: true,
+    buttons: [{ label: 'Start chatting' }],
+  },
+};
+
 @customElement('my-app')
 export class Demo extends LitElement {
   static styles = css`
@@ -56,7 +66,9 @@ export class Demo extends LitElement {
     }
   `;
 
-  persistedState: PublicConfig['persistedState'] = {};
+  // Reactive, so a later mount passes the chat the value read for it.
+  @state()
+  accessor persistedState: PublicConfig['persistedState'] = {};
 
   connectedCallback(): void {
     super.connectedCallback();
@@ -69,9 +81,8 @@ export class Demo extends LitElement {
   }
 
   render() {
-    // persistedState: the chat keeps nothing across a reload on its own. It
-    // boots from `initialState` and reports each change to `onStateChange`;
-    // the page stores that value wherever it likes.
+    // persistedState: the page keeps the state. The chat boots from
+    // `initialState` and reports each change to `onStateChange`.
     // layout.showFrame is disabled so the chat fills the host element.
     // openChatByDefault opens the chat on the first visit; after that, the
     // saved view decides.
@@ -80,6 +91,7 @@ export class Demo extends LitElement {
         class="chat-custom-element"
         .messaging=${messaging}
         .disclaimer=${disclaimer}
+        .homescreen=${homescreen}
         .persistedState=${this.persistedState}
         .layout=${{ showFrame: false }}
         .openChatByDefault=${true}></cds-aichat-custom-element>
