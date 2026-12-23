@@ -324,13 +324,13 @@ class OutboundMessageCoordinator {
       // A restart cancels its requests after it starts the new generation, so compare with this one.
       const generation = messageCoordinator.currentGeneration;
       if (!ownedResponseIDs.length && !message.history?.silent) {
+        // The transcript holds a request that `pre:send` renamed under its original ID.
         store.dispatch(
-          actions.mergeMessageHistory(message.id, { cancelled: true })
+          actions.mergeMessageHistory(
+            messageCoordinator.requestKey(message.id),
+            { cancelled: true }
+          )
         );
-        // Keep the request's copy current, as setting its error state does.
-        pendingRequest.message = store.getState().allMessagesByID[
-          message.id
-        ] as MessageRequest;
       }
       // A listener on the flag's publish can restart the chat; a note then would outlive the wipe.
       if (messageCoordinator.isCurrent(generation)) {

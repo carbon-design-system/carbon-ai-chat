@@ -16,14 +16,16 @@ import type {
 } from '../index';
 import { OnErrorType } from '../../types/config/ErrorConfig';
 import { MessageState } from '../../types/config/MessagingConfig';
-import type {
-  ServiceDesk,
-  ServiceDeskCallback,
+import {
+  ErrorType,
+  type ServiceDesk,
+  type ServiceDeskCallback,
 } from '../../types/config/ServiceDeskConfig';
 import {
   BusEventType,
   type BusEventHumanAgentEndChat,
   type BusEventHumanAgentPreStartChat,
+  type BusEventPreSend,
 } from '../../types/events/eventBusTypes';
 import { MessageErrorState } from '../../types/messaging/LocalMessageItem';
 import type {
@@ -32,6 +34,8 @@ import type {
 } from '../../types/messaging/Messages';
 import {
   AGENT_NOTE_SCENARIOS,
+  type AgentNoteScenario,
+  NOTE_DESK_TEXT,
   expectHostResponsesOnly,
   textResponse,
   withSDK,
@@ -139,6 +143,100 @@ describe('SDK transcript outcomes', () => {
           expectHostResponsesOnly(sdk, []);
         } finally {
           transport.release.resolve();
+        }
+      }, transport.send);
+    });
+
+    it('sends the next message after a stop on a removed request', async () => {
+      const sent: string[] = [];
+      const entered = gate();
+      const release = gate();
+      await withSDK(
+        async (sdk) => {
+          const sending = watch(sdk.messaging.send('Remove, then stop'));
+          try {
+            await bounded(entered.promise, 'Transport entry');
+            await sdk.messaging.removeMessages([
+              sdk.state.get().messages[0].id,
+            ]);
+            await sdk.messaging.stop();
+            await bounded(sending, 'Stopped send');
+            await bounded(sdk.messaging.send('Next message'), 'Next send');
+            expect(sent).toEqual(['Remove, then stop', 'Next message']);
+          } finally {
+            release.resolve();
+          }
+        },
+        async (message) => {
+          sent.push(message.input.text);
+          if (sent.length === 1) {
+            entered.resolve();
+            await release.promise;
+          }
+        }
+      );
+    });
+
+    it('marks a request stopped while a pre:send handler that renamed it waits', async () => {
+      const sent: string[] = [];
+      const entered = gate();
+      const release = gate();
+      await withSDK(
+        async (sdk) => {
+          const handler: ChatSDKHandlers = {
+            type: BusEventType.PRE_SEND,
+            handler: async (event: BusEventPreSend) => {
+              event.data.id = 'renamed-in-pre-send';
+              entered.resolve();
+              await release.promise;
+            },
+          };
+          sdk.on(handler);
+          const sending = watch(sdk.messaging.send('Rename, then stop'));
+          try {
+            await bounded(entered.promise, 'Pre-send entry');
+            await sdk.messaging.stop();
+            await bounded(sending, 'Stopped send');
+            const { messages } = sdk.state.get();
+            expect(messages).toHaveLength(1);
+            expect(messages[0].history).toMatchObject({ cancelled: true });
+            release.resolve();
+            sdk.off(handler);
+            await bounded(sdk.messaging.send('Next message'), 'Next send');
+            expect(sent).toEqual(['Next message']);
+          } finally {
+            release.resolve();
+            sdk.off(handler);
+          }
+        },
+        (message) => {
+          sent.push(message.input.text);
+        }
+      );
+    });
+
+    it('marks a renamed request stopped after it was sent', async () => {
+      const transport = heldTransport();
+      await withSDK(async (sdk) => {
+        const handler: ChatSDKHandlers = {
+          type: BusEventType.PRE_SEND,
+          handler: (event: BusEventPreSend): void => {
+            event.data.id = 'renamed-and-sent';
+          },
+        };
+        sdk.on(handler);
+        const sending = watch(sdk.messaging.send('Rename, send, then stop'));
+        try {
+          await bounded(transport.entered[0].promise, 'Transport entry');
+          expect(transport.requests[0].id).toBe('renamed-and-sent');
+          await sdk.messaging.stop();
+          await bounded(sending, 'Stopped send');
+          const { messages } = sdk.state.get();
+          expect(messages).toHaveLength(1);
+          expect(messages[0].history).toMatchObject({ cancelled: true });
+        } finally {
+          transport.release.resolve();
+          sdk.off(handler);
         }
       }, transport.send);
     });
@@ -406,19 +504,44 @@ describe('SDK transcript outcomes', () => {
   });
 
   describe('a human agent conversation that does not start', () => {
-    const row = (note: string) =>
+    type AgentRow = Pick<
+      AgentNoteScenario,
+      'desk' | 'agentJoinTimeoutSeconds' | 'drive'
+    >;
+
+    const row = (note: string): AgentRow =>
       AGENT_NOTE_SCENARIOS.find((scenario) => scenario.note === note);
+
+    /** A desk whose start stays open until the chat ends it, which rejects it. */
+    function deskThatRejectsWhenEnded() {
+      const entered = gate();
+      let rejectStart: (error: Error) => void;
+      const desk: Partial<ServiceDesk> = {
+        startChat: () =>
+          new Promise<void>((_resolve, reject) => {
+            rejectStart = reject;
+            entered.resolve();
+          }),
+        endChat: async () => {
+          rejectStart(new Error('The start was ended'));
+          // Leaves the chat waiting on this end while the rejection lands.
+          await new Promise<void>((resolve) => setImmediate(resolve));
+        },
+      };
+      return { desk, entered };
+    }
 
     /** Runs a row, recording what the host reads when `human_agent:endChat` fires. */
     async function runAgentRow(
-      note: string,
+      noteOrRow: string | AgentRow,
       check: (
         sdk: ChatSDKHandle,
         seen: { ends: ChatState[]; errors: ErrorData[] }
       ) => void,
       extraHandlers: Handler[] = []
     ) {
-      const scenario = row(note);
+      const scenario =
+        typeof noteOrRow === 'string' ? row(noteOrRow) : noteOrRow;
       let callback: ServiceDeskCallback;
       const desk: Partial<ServiceDesk> = scenario?.desk ?? {};
       const errors: ErrorData[] = [];
@@ -521,6 +644,62 @@ describe('SDK transcript outcomes', () => {
       );
     });
 
+    it("reports a desk's own connecting text with the error", async () => {
+      await runAgentRow(
+        "Can't connect: the desk reports a connecting error with its own text",
+        (sdk) => {
+          expect(sdk.state.get().error).toMatchObject({
+            otherData: {
+              reason: 'connectFailed',
+              errorInfo: { messageToUser: NOTE_DESK_TEXT },
+            },
+          });
+        }
+      );
+    });
+
+    it('reports a pre:startChat handler that throws as a failed connect', async () => {
+      await runAgentRow(
+        "Can't connect: a pre:startChat handler throws",
+        (sdk, { ends, errors }) => {
+          expect(ends.map(({ status }) => status)).toEqual(['error']);
+          const { error } = sdk.state.get();
+          expect(error).toMatchObject({
+            errorType: OnErrorType.INTEGRATION_ERROR,
+            otherData: { reason: 'connectFailed' },
+          });
+          expect(
+            (error.otherData as { errorInfo: object }).errorInfo
+          ).not.toHaveProperty('logInfo');
+          expect(errors).toHaveLength(1);
+        }
+      );
+    });
+
+    it('keeps what a desk that disconnects while connecting reported', async () => {
+      const cause = new Error('Socket closed');
+      await runAgentRow(
+        {
+          drive: async (chat, callback) => {
+            await chat.serviceDesk.startConversation();
+            await callback().setErrorStatus({
+              type: ErrorType.DISCONNECTED,
+              isDisconnected: true,
+              logInfo: cause,
+            });
+          },
+        },
+        (sdk) => {
+          expect(sdk.state.get().error).toMatchObject({
+            otherData: {
+              reason: 'connectFailed',
+              errorInfo: { logInfo: cause },
+            },
+          });
+        }
+      );
+    });
+
     it('reports a join timeout as an error', async () => {
       await runAgentRow('No agent joined', (sdk, { ends, errors }) => {
         expect(ends.map(({ status }) => status)).toEqual(['error']);
@@ -530,6 +709,54 @@ describe('SDK transcript outcomes', () => {
         });
         expect(errors).toHaveLength(1);
       });
+    });
+
+    it('leaves the error state alone when an end makes the pending start fail', async () => {
+      const { desk, entered } = deskThatRejectsWhenEnded();
+      await runAgentRow(
+        {
+          desk,
+          drive: async (chat) => {
+            const starting = chat.serviceDesk
+              .startConversation()
+              .catch((): void => undefined);
+            await bounded(entered.promise, 'Desk start');
+            await chat.serviceDesk.endConversation();
+            await bounded(starting, 'Ended start');
+          },
+        },
+        (sdk, { ends, errors }) => {
+          expect(ends.length).toBeGreaterThan(0);
+          expect(ends.every(({ status }) => status === 'ready')).toBe(true);
+          expect(sdk.state.get().error).toBeNull();
+          expect(errors).toEqual([]);
+        }
+      );
+    });
+
+    it('keeps the join timeout when ending the chat makes the pending start fail', async () => {
+      const { desk, entered } = deskThatRejectsWhenEnded();
+      await runAgentRow(
+        {
+          desk,
+          agentJoinTimeoutSeconds: 1,
+          drive: async (chat) => {
+            const starting = chat.serviceDesk
+              .startConversation()
+              .catch((): void => undefined);
+            await bounded(entered.promise, 'Desk start');
+            // The timeout's end fails the start; let that failure finish before the check.
+            await vi.advanceTimersByTimeAsync(1000);
+            await bounded(starting, 'Ended start');
+          },
+        },
+        (sdk, { errors }) => {
+          expect(sdk.state.get().error).toMatchObject({
+            otherData: { reason: 'joinTimeout' },
+          });
+          expect(errors).toHaveLength(1);
+        }
+      );
     });
 
     it('leaves the error state alone when a start is canceled', async () => {

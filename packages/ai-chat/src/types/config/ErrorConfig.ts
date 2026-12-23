@@ -38,10 +38,12 @@ export enum OnErrorType {
    *
    * A chat with no interface also reports a conversation with a human agent that didn't start, and sets
    * {@link ChatState.error} to the same error before the `human_agent:endChat` event fires. A canceled start
-   * sets no error. `otherData.reason` says which failure it was:
+   * sets no error, nor does ending the conversation while it connects. `otherData.reason` says which failure it
+   * was:
    *
-   * - `'connectFailed'`: the service desk reported an error while connecting, or its `startChat` threw.
-   *   `otherData.errorInfo` holds what the desk reported, with a thrown value in its `logInfo`.
+   * - `'connectFailed'`: the service desk reported an error while connecting, its `startChat` threw, or a
+   *   `human_agent:pre:startChat` handler threw. `otherData.errorInfo` holds what the desk reported, with a
+   *   value `startChat` threw in its `logInfo`. A handler's throw has no `logInfo`.
    * - `'joinTimeout'`: no agent joined within `serviceDesk.agentJoinTimeoutSeconds`.
    */
   INTEGRATION_ERROR = 'INTEGRATION_ERROR',

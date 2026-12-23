@@ -1160,12 +1160,18 @@ class HumanAgentServiceImpl implements HumanAgentService {
   /**
    * In a chat with no interface, which shows no connecting error, sets the error state for a start that failed or
    * that no agent joined in time. It comes before the end-chat event, so a cancel, which sets none, reads differently.
+   * Ending a chat that is still connecting can make the desk fail the start; that is the end's doing, so it isn't
+   * reported.
    */
   reportConnectFailure(otherData: {
     reason: 'connectFailed' | 'joinTimeout';
     errorInfo?: ServiceDeskErrorInfo;
   }) {
-    if (this.serviceManager.writesNotes) {
+    if (
+      this.serviceManager.writesNotes ||
+      this.endingNow ||
+      this.endingOnDestroy
+    ) {
       return;
     }
     this.serviceManager.actions.conversationErrorOccurred({
@@ -1789,7 +1795,7 @@ class ServiceDeskCallbackImpl<
       errorInfo.type === ErrorType.DISCONNECTED &&
       errorInfo.isDisconnected
     ) {
-      errorInfo = { type: ErrorType.CONNECTING };
+      errorInfo = { type: ErrorType.CONNECTING, ...(logInfo && { logInfo }) };
     }
 
     switch (errorInfo.type) {
