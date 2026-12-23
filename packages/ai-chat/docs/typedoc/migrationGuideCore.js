@@ -5,6 +5,8 @@
  *  LICENSE file in the root directory of this source tree.
  */
 
+import MarkdownIt from 'markdown-it';
+
 /**
  * Validates the 2.0.0 migration entries and renders them as Markdown. Pure:
  * no file system, no TypeDoc imports. [migrationGuidePlugin.js](./migrationGuidePlugin.js)
@@ -72,40 +74,52 @@ const isOneOf = (labels, value) =>
 const isListOf = (value, check) =>
   Array.isArray(value) && value.length > 0 && value.every(check);
 
-const isReplacement = (target) =>
-  isCodeSpanText(target) ||
-  (isObject(target) &&
-    isCodeSpanText(target.key) &&
-    KINDS.includes(target.kind) &&
-    Object.keys(target).length === 2);
+/**
+ * Plain text the page shows as written. Markdown and HTML would take effect
+ * instead, so `<cds-aichat>` would vanish from the page.
+ */
+const isPlainLine = (value) => isText(value) && !/[`\n<*[\]\\]/.test(value);
+
+/** A 2.0 key. A symbol becomes a `{@link}`, which takes only a dotted name. */
+const isReplacementKey = (key, kind) =>
+  kind === 'symbol'
+    ? typeof key === 'string' && /^[\w$]+(?:\.[\w$]+)*$/.test(key)
+    : isCodeSpanText(key);
+
+const isReplacement = (target, itemKind) =>
+  isObject(target)
+    ? KINDS.includes(target.kind) &&
+      isReplacementKey(target.key, target.kind) &&
+      Object.keys(target).length === 2
+    : isReplacementKey(target, itemKind);
 
 const unknownFields = (object, allowed) =>
   Object.keys(object).filter((name) => !allowed.includes(name));
 
-/**
- * `#` and `##` headings outside fenced code. Entries start at `###`. Follows
- * CommonMark: up to three spaces of indent, and a fence closes only on a run
- * of the same character at least as long, with nothing after it.
- */
+const markdown = new MarkdownIt();
+
+/** The source line of each level-1 and level-2 heading. Entries start at `###`. */
 function topLevelHeadings(body) {
-  let fence = null;
-  const found = [];
-  for (const line of body.split('\n')) {
-    const run = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
-    if (!fence && run) {
-      fence = run[1];
-    } else if (
-      fence &&
-      run?.[1][0] === fence[0] &&
-      run[1].length >= fence.length &&
-      !run[2].trim()
-    ) {
-      fence = null;
-    } else if (!fence && /^ {0,3}#{1,2}(?:\s|$)/.test(line)) {
-      found.push(line.trim());
-    }
-  }
-  return found;
+  const lines = body.split('\n');
+  return markdown
+    .parse(body, {})
+    .filter(({ type, tag }) => type === 'heading_open' && /^h[12]$/.test(tag))
+    .map(({ map }) => lines[map[0]].trim());
+}
+
+/**
+ * Links to `.md` files that don't start three folders up, in `docs/`, or that
+ * lead back into `migration/`. TypeDoc only warns when a file is missing, and
+ * it publishes a linked entry file as a raw download.
+ */
+function misplacedLinks(body) {
+  return [...body.matchAll(/\]\(([^)\s#]+\.md)(?:#[^)\s]*)?\)/g)]
+    .map(([, target]) => target)
+    .filter(
+      (target) =>
+        !/^https?:/.test(target) &&
+        !/^(?:\.\.\/){3}(?!\.\.\/|migration\/)/.test(target)
+    );
 }
 
 /** Where an item's `element` is wrong, or null. */
@@ -131,9 +145,11 @@ function replacementProblem(item) {
       ? `is required when change is ${item.change}.`
       : null;
   }
-  return isListOf(item.replacement, isReplacement)
+  return isListOf(item.replacement, (target) =>
+    isReplacement(target, item.kind)
+  )
     ? null
-    : `must be a list of 2.0 keys, each a string or { key, kind } with kind one of: ${KINDS.join(', ')}.`;
+    : `must be a list of 2.0 keys, each a string or { key, kind } with kind one of: ${KINDS.join(', ')}. A symbol is a dotted name, such as ChatInstance.state.`;
 }
 
 function validateItem(item, field, report) {
@@ -191,23 +207,26 @@ function validateEntry(entry, topics, report) {
       `folder "${entry.topic}" has no topic page. Topics: ${topics.join(', ')}.`
     );
   }
-  if (!isObject(data)) {
+  if (!isObject(data) || !Object.keys(data).length) {
     report(
       'front matter',
-      'must be a YAML mapping of title, summary, issues, and items between --- lines.'
+      'must be a YAML mapping of title, summary, issues, and items between --- lines, with no Markdown links or images.'
     );
     return;
   }
   for (const name of unknownFields(data, ENTRY_FIELDS)) {
     report(name, `is not a field. Entry fields: ${ENTRY_FIELDS.join(', ')}.`);
   }
-  if (!isText(data.title) || /[`\n]/.test(data.title)) {
-    report('title', 'is required: one line of plain text, no code spans.');
+  if (!isPlainLine(data.title)) {
+    report(
+      'title',
+      'is required: one line of plain text, with none of ` < * [ ] \\.'
+    );
   }
-  if (!isText(data.summary) || /[`\n]|\]\(|\{@/.test(data.summary)) {
+  if (!isPlainLine(data.summary) || data.summary.includes('{@')) {
     report(
       'summary',
-      'is required: one plain-text sentence, no code spans or links.'
+      'is required: one plain-text sentence, with no links and none of ` < * [ ] \\.'
     );
   }
   if (!isListOf(data.issues, (issue) => Number.isInteger(issue) && issue > 0)) {
@@ -232,6 +251,35 @@ function validateEntry(entry, topics, report) {
       `heading "${heading}" must start at ###. The guide writes the ## heading from the title.`
     );
   }
+  for (const target of misplacedLinks(entry.body)) {
+    report(
+      'body',
+      `link "${target}" must be a page in docs/, written as ../../../<page>.md. Entry files aren't published pages.`
+    );
+  }
+}
+
+/**
+ * Splits an entry file for TypeDoc's Markdown parser. That parser drops the
+ * whole front matter when it holds a brace or backtick, or when no body
+ * follows it, so those characters are escaped and a stand-in body is added.
+ * `content` keeps the front matter's line breaks, so warnings about the body
+ * name the right line.
+ *
+ * @param {string} text The file, with `\n` line endings.
+ * @returns {{ frontmatter: string, body: string, content: string }}
+ *   `frontmatter` is empty when the file has none.
+ */
+export function splitEntry(text) {
+  const [block, yaml] = /^---\n([\s\S]*?\n)---(?:\n|$)/.exec(text) ?? [''];
+  const body = text.slice(block.length);
+  return {
+    frontmatter: yaml
+      ? `---\n${yaml.replace(/[{}@`]/g, '\\$&')}---\n\nbody`
+      : '',
+    body,
+    content: block.replace(/[^\n]/g, '') + body,
+  };
 }
 
 /** Every well-formed item, with where it came from. */

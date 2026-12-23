@@ -19,6 +19,7 @@ import {
   buildModel,
   NO_CHANGES,
   renderMap,
+  splitEntry,
   topicParts,
   validateEntries,
 } from '../../docs/typedoc/migrationGuideCore';
@@ -259,6 +260,67 @@ describe('validateEntries', () => {
     expect(errors).toEqual([expect.objectContaining({ field: 'title' })]);
   });
 
+  it.each([
+    ['title', 'Use <cds-aichat> now'],
+    ['summary', 'Replace <cds-aichat-container> with <cds-aichat>.'],
+    ['summary', 'Replace --cds-aichat-*-a and --cds-aichat-*-b.'],
+  ])('rejects Markdown or HTML in a %s', (field, text) => {
+    const errors = errorsFor([entry(data({ [field]: text }))]);
+    expect(errors.map((e) => e.field)).toEqual([field]);
+  });
+
+  it('names the front matter, not each field, when none was read', () => {
+    expect(errorsFor([entry({})]).map((e) => e.field)).toEqual([
+      'front matter',
+    ]);
+  });
+
+  it.each([
+    'ChatInstance.getState()',
+    'ChatInstance state',
+    'ChatInstance|label',
+    { key: 'ChatInstance.getState()', kind: 'symbol' },
+  ])('rejects a symbol replacement that is not a name: %j', (target) => {
+    const errors = errorsFor([
+      entry(data({ items: [item({ replacement: [target] })] })),
+    ]);
+    expect(errors.map((e) => e.field)).toEqual(['items[0].replacement']);
+  });
+
+  it('rejects a link to an entry file or outside docs/', () => {
+    const errors = errorsFor([
+      entry(
+        data(),
+        'removals',
+        [
+          '[a](./other.md)',
+          '[b](../../Migration-2.0.0-events.md)',
+          '[c](../../../migration/2.0.0/events/x.md#y)',
+          '[d](../../../Migration-2.0.0-events.md#y)',
+          '[e](https://example.com/x.md)',
+        ].join('\n')
+      ),
+    ]);
+    expect(errors.map((e) => e.message.split('"')[1])).toEqual([
+      './other.md',
+      '../../Migration-2.0.0-events.md',
+      '../../../migration/2.0.0/events/x.md',
+    ]);
+  });
+
+  it('rejects an underlined heading and allows a # comment in a listed fence', () => {
+    const errors = errorsFor([
+      entry(
+        data(),
+        'removals',
+        'Who is affected\n---\n\n- ```sh\n  # a comment\n  ```\n'
+      ),
+    ]);
+    expect(errors.map((e) => e.message)).toEqual([
+      expect.stringContaining('"Who is affected"'),
+    ]);
+  });
+
   it('rejects {@include} and ## headings in a body', () => {
     const errors = errorsFor([
       entry(
@@ -487,5 +549,26 @@ describe('rendering', () => {
       'Every change listed so far fails a build or warns at run time.'
     );
     expect(map).toContain('No breaking changes are listed yet.');
+  });
+});
+
+describe('splitEntry', () => {
+  it('escapes braces, @, and backticks in the front matter and keeps line numbers', () => {
+    const text =
+      '---\ntitle: A\nitems: [{ key: `x`, kind: config }]\n---\n\nBody @here.\n';
+    const parts = splitEntry(text);
+    expect(parts.frontmatter).toBe(
+      '---\ntitle: A\nitems: [\\{ key: \\`x\\`, kind: config \\}]\n---\n\nbody'
+    );
+    expect(parts.body).toBe('\nBody @here.\n');
+    expect(parts.content).toBe('\n\n\n\n\nBody @here.\n');
+  });
+
+  it('leaves a file without front matter as its body', () => {
+    expect(splitEntry('No front matter.\n')).toEqual({
+      frontmatter: '',
+      body: 'No front matter.\n',
+      content: 'No front matter.\n',
+    });
   });
 });
