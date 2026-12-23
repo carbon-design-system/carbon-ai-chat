@@ -40,11 +40,6 @@ export interface ChatSDKConfig<I extends ChatSDKInstance = ChatSDKInstance> {
   onError?: (data: ErrorData) => void;
 
   /**
-   * Logs detailed messages to the console.
-   */
-  debug?: boolean;
-
-  /**
    * Creates the {@link ServiceDesk} that connects the user to a human agent, when the conversation
    * asks for one.
    *
@@ -64,7 +59,10 @@ export interface ChatSDKConfig<I extends ChatSDKInstance = ChatSDKInstance> {
 
   /**
    * Separates this chat from other chats on the same page. It is added to everything that must be
-   * unique, such as session keys. Must be 30 characters or fewer.
+   * unique, such as session keys. Must be 64 characters or fewer.
+   *
+   * 1.x doesn't check the length. In 2.0.0 a longer namespace is truncated to 64 characters, with a
+   * console warning.
    */
   namespace?: string;
 

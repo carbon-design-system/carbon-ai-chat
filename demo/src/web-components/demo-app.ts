@@ -625,7 +625,6 @@ export class DemoApp extends LitElement {
               .disableCustomElementMobileEnhancements=${
                 this.config.disableCustomElementMobileEnhancements ?? undefined
               }
-              .debug=${this.config.debug ?? undefined}
               .injectCarbonTheme=${this.config.injectCarbonTheme ?? undefined}
               .aiEnabled=${this.config.aiEnabled ?? undefined}
               .shouldTakeFocusIfOpensAutomatically=${
@@ -665,7 +664,6 @@ export class DemoApp extends LitElement {
               .disableCustomElementMobileEnhancements=${
                 this.config.disableCustomElementMobileEnhancements ?? undefined
               }
-              .debug=${this.config.debug ?? undefined}
               .injectCarbonTheme=${this.config.injectCarbonTheme ?? undefined}
               .aiEnabled=${this.config.aiEnabled ?? undefined}
               .shouldTakeFocusIfOpensAutomatically=${
@@ -706,7 +704,6 @@ export class DemoApp extends LitElement {
               .disableCustomElementMobileEnhancements=${
                 this.config.disableCustomElementMobileEnhancements ?? undefined
               }
-              .debug=${this.config.debug ?? undefined}
               .injectCarbonTheme=${this.config.injectCarbonTheme ?? undefined}
               .aiEnabled=${this.config.aiEnabled ?? undefined}
               .shouldTakeFocusIfOpensAutomatically=${

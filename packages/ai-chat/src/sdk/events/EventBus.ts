@@ -12,17 +12,9 @@
  * the event is fired.
  */
 
-import cloneDeep from 'lodash-es/cloneDeep.js';
-
 import { BusEvent, BusEventType } from '../../types/events/eventBusTypes';
 import { asArray, asyncForEach } from '../utils/lang/arrayUtils';
-import {
-  consoleError,
-  consoleLog,
-  consoleWarn,
-  debugLog,
-  isEnableDebugLog,
-} from '../utils/miscUtils';
+import { consoleError, warnOnce } from '../utils/miscUtils';
 import {
   ResolvablePromise,
   resolvablePromise,
@@ -100,7 +92,6 @@ class EventBus {
     instance: ChatInstance,
     isCurrent?: () => boolean
   ) {
-    logEvent('Before fire', busEvent);
     const { type } = busEvent;
 
     if (!type) {
@@ -145,8 +136,6 @@ class EventBus {
         this.waitForEmptyPromise.doResolve();
       }
     }
-
-    logEvent('After fire', busEvent);
   }
 
   /**
@@ -193,7 +182,9 @@ class EventBus {
     await asyncForEach(handlersCopy, (handler: EventBusHandler) => {
       const result = handler(busEvent, instance);
       if (result && !(result instanceof Promise)) {
-        consoleWarn(
+        warnOnce(
+          this,
+          `non-promise:${type}`,
           `An event handler for event ${type} returned a non-promise. This might be a mistake.`,
           result
         );
@@ -209,8 +200,6 @@ class EventBus {
    * @param instance The current instance of the Carbon AI Chat that is passed to the event handlers
    */
   fireSync<T extends BusEvent>(busEvent: T, instance: ChatInstance) {
-    logEvent('Before fire', busEvent);
-
     const { type } = busEvent;
 
     // Run all the handlers for the given type.
@@ -229,8 +218,6 @@ class EventBus {
         }
       });
     }
-
-    logEvent('After fire', busEvent);
   }
 
   hasListeners(type: BusEventType) {
@@ -361,34 +348,9 @@ class EventBus {
     return this;
   }
 
-  /**
-   * Outputs debug information for all of the currently registered event bus listeners.
-   */
-  logListeners() {
-    this.handlersByType.forEach((listeners, type) => {
-      console.group(`Event ${type} (${listeners.length})`);
-      listeners.forEach((listener) => {
-        consoleLog('Listener', listener);
-      });
-      console.groupEnd();
-    });
-  }
-
   clear() {
     this.handlersByType.clear();
     return this;
-  }
-}
-
-/**
- * Outputs the given event to the console.
- */
-function logEvent(message: string, busEvent: BusEvent) {
-  if (isEnableDebugLog()) {
-    // If this object is modified after we log it, the output may not actually show the original value so making a
-    // copy ensure we see the actual value that it had at this moment.
-    const eventCopy = cloneDeep(busEvent);
-    debugLog(`[EventBus] ${message}`, eventCopy);
   }
 }
 

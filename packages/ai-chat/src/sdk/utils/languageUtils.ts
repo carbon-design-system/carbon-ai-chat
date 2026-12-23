@@ -9,7 +9,7 @@
 
 import dayjs from 'dayjs';
 import enLocaleData from 'dayjs/locale/en.js';
-import { consoleError } from './miscUtils';
+import { consoleError, consoleWarn } from './miscUtils';
 
 /**
  * The dayjs locale files are published as UMD modules and these dynamic imports are left external by our build, so
@@ -131,7 +131,7 @@ function findSupportedKey<T>(
 
   if (requestedLocale) {
     const keyList = JSON.stringify(Object.keys(object));
-    consoleError(
+    consoleWarn(
       `The requested locale "${requestedLocale}" does not contain a supported ${objectType}. We are defaulting to "en". The supported values are ${keyList}.`
     );
   }

@@ -9,6 +9,8 @@
 
 import IntlMessageFormat from 'intl-messageformat';
 
+import { errorOnce, warnOnce } from './miscUtils';
+
 /**
  * Generic message dictionary type for flexibility in testing and custom implementations.
  * This is compatible with LanguagePack from PublicConfig.
@@ -107,6 +109,8 @@ export function createIntl({
   // Cache IntlMessageFormat instances for performance
   // This prevents re-parsing the same message pattern multiple times
   const formatters = new Map<string, IntlMessageFormat>();
+  // Each formatter prints a repeated problem once.
+  const consoleOwner = {};
 
   return {
     locale,
@@ -121,7 +125,11 @@ export function createIntl({
 
       // Handle missing translations gracefully
       if (!message) {
-        console.warn(`[i18n] Missing translation for key: "${id}"`);
+        warnOnce(
+          consoleOwner,
+          `missing:${id}`,
+          `Missing translation for key: "${id}"`
+        );
         return id; // Return the key as fallback
       }
 
@@ -147,10 +155,13 @@ export function createIntl({
 
         return result as string;
       } catch (error) {
-        console.error(`[i18n] Error formatting message "${id}":`, error, {
-          message,
-          values,
-        });
+        errorOnce(
+          consoleOwner,
+          `format:${id}`,
+          `[i18n] Error formatting message "${id}":`,
+          error,
+          { message, values }
+        );
         // Return the raw message as fallback
         return message;
       }
@@ -160,7 +171,7 @@ export function createIntl({
       try {
         return new Intl.DateTimeFormat(locale, options).format(date);
       } catch (error) {
-        console.error('[i18n] Error formatting date:', error);
+        errorOnce(consoleOwner, 'date', '[i18n] Error formatting date:', error);
         return date.toLocaleDateString();
       }
     },
@@ -169,7 +180,12 @@ export function createIntl({
       try {
         return new Intl.NumberFormat(locale, options).format(num);
       } catch (error) {
-        console.error('[i18n] Error formatting number:', error);
+        errorOnce(
+          consoleOwner,
+          'number',
+          '[i18n] Error formatting number:',
+          error
+        );
         return num.toString();
       }
     },
@@ -183,7 +199,7 @@ export function createIntl({
         };
         return new Intl.DateTimeFormat(locale, timeOptions).format(date);
       } catch (error) {
-        console.error('[i18n] Error formatting time:', error);
+        errorOnce(consoleOwner, 'time', '[i18n] Error formatting time:', error);
         return date.toLocaleTimeString();
       }
     },

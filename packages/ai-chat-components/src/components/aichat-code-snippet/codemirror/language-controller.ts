@@ -12,6 +12,10 @@ import { LanguageDescription, LanguageSupport } from '@codemirror/language';
 import { languages } from './language-data.js';
 import { EditorView } from '@codemirror/view';
 import { detectLanguage, mapLanguageName } from './language-utils.js';
+import { warnOnce } from '../../../globals/internal/console.js';
+
+/** The owner of the load warnings, so each language warns once per page. */
+const LANGUAGE_LOAD_WARNINGS = {};
 
 interface LanguageStateUpdate {
   detectedLanguage?: string | null;
@@ -98,7 +102,11 @@ export class LanguageController {
     try {
       return await loadLanguageSupport(langDesc);
     } catch (_error) {
-      console.warn(`Failed to load language support for "${languageToUse}"`);
+      warnOnce(
+        LANGUAGE_LOAD_WARNINGS,
+        languageToUse,
+        `Failed to load language support for "${languageToUse}"`
+      );
       return null;
     }
   }
@@ -140,7 +148,11 @@ export class LanguageController {
               });
             })
             .catch((_error) => {
-              console.warn(`Failed to load language support for "${detected}"`);
+              warnOnce(
+                LANGUAGE_LOAD_WARNINGS,
+                detected,
+                `Failed to load language support for "${detected}"`
+              );
             })
             .finally(() => {
               this.pendingLanguageLoad = null;
@@ -208,7 +220,11 @@ export class LanguageController {
             });
           })
           .catch((_error) => {
-            console.warn(`Failed to load language support for "${detected}"`);
+            warnOnce(
+              LANGUAGE_LOAD_WARNINGS,
+              detected,
+              `Failed to load language support for "${detected}"`
+            );
           })
           .finally(() => {
             this.pendingLanguageLoad = null;

@@ -8,7 +8,6 @@
  */
 import { commitMessageOwnership } from './messageOwnership';
 import type { MessageOwnershipReceipt } from './messageOwnership';
-import { debugLog, isEnableDebugLog } from '../utils/miscUtils';
 
 /**
  * Compatibility and design notes
@@ -204,35 +203,10 @@ export function createStoreFromReduction<
       return action as ActionType;
     }
     const previousState = currentState;
-    if (isEnableDebugLog()) {
-      debugLog(
-        '[store] dispatch',
-        (action as unknown as { type?: string }).type ?? action,
-        action
-      );
-    }
 
     const reduction = reduce(previousState, action);
     const nextState = reduction.state;
     if (nextState !== previousState) {
-      if (isEnableDebugLog()) {
-        // Compute a shallow set of changed top-level keys for quick visibility.
-        const prevObj = previousState as unknown as Record<string, unknown>;
-        const nextObj = nextState as unknown as Record<string, unknown>;
-        const keys = new Set<string>([
-          ...Object.keys(prevObj ?? {}),
-          ...Object.keys(nextObj ?? {}),
-        ]);
-        const changed: string[] = [];
-        for (const k of keys) {
-          // Using Object.is to match store semantics for change detection.
-          if (!Object.is(prevObj?.[k], nextObj?.[k])) {
-            changed.push(k);
-          }
-        }
-        debugLog('[store] state updated; changed keys', changed);
-        debugLog('[store] notifying listeners', listeners.size);
-      }
       currentState = nextState;
       commitMessageOwnership(store, reduction.ownership, action);
       // Called here rather than through notify, so the boundary proof sees

@@ -80,7 +80,6 @@ export const FLATTENED_PUBLIC_CONFIG_FIELDS = [
       attribute: 'disable-custom-element-mobile-enhancements',
     },
   },
-  { name: 'debug', options: { type: Boolean } },
   {
     name: 'exposeServiceManagerForTesting',
     options: { type: Boolean, attribute: 'expose-service-manager-for-testing' },

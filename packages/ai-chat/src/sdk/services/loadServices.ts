@@ -28,7 +28,7 @@ import {
 import { doCreateStore } from '../store/doCreateStore';
 import { refreshLocalizationOnChange } from '../store/subscriptions';
 import type { ConversationAppConfig } from '../../types/state/ConversationState';
-import { assertType, setEnableDebugLog } from '../utils/miscUtils';
+import { assertType } from '../utils/miscUtils';
 import { setIntl } from '../utils/intlUtils';
 
 /** How a chat's services are built. */
@@ -119,10 +119,6 @@ function createServiceManager(
     serviceManager.store.getState().config.public.locale || 'en',
     serviceManager.store.getState().languagePack
   );
-
-  if (publicConfig.debug) {
-    setEnableDebugLog(true);
-  }
 
   return serviceManager;
 }

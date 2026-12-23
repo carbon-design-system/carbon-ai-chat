@@ -45,20 +45,17 @@ function createAppliedConfig(
 }
 
 /**
- * Dev-only diagnostic: a heavy object prop changed identity but its content is
- * unchanged, meaning the host is re-creating it every render and paying for
- * avoidable reconciliation. Gated behind `config.debug` and emitted once per
- * prop per mount. See the prop-stability contract in `src/types/AGENTS.md`.
+ * Development-build diagnostic: a heavy object prop changed identity but its
+ * content is unchanged, meaning the host is re-creating it every render and
+ * paying for avoidable reconciliation. Emitted once per prop per mount. See
+ * the prop-stability contract in `src/types/AGENTS.md`.
  */
 function warnUnstableProp(
   applied: AppliedConfig,
   serviceManager: ServiceManager,
   name: string
 ) {
-  if (
-    !serviceManager.store.getState().config.public.debug ||
-    applied.warned.has(name)
-  ) {
+  if (applied.warned.has(name)) {
     return;
   }
   applied.warned.add(name);

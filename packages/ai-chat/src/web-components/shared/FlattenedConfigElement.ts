@@ -80,7 +80,7 @@ function buildFlattenedProperties(): PropertyDeclarations {
 
 /**
  * Declaration merging gives the instance typed access to `this.history`,
- * `this.debug`, ... without re-listing every {@link PublicConfig} field and
+ * `this.locale`, ... without re-listing every {@link PublicConfig} field and
  * without emitting any runtime class field (so nothing shadows the accessors
  * Lit installs from `static properties`).
  */
@@ -101,7 +101,6 @@ interface FlattenedConfigElement extends Partial<PublicConfig> {}
  * @attr ai-disabled
  * @attr ai-enabled
  * @attr assistant-name
- * @attr debug
  * @attr disclaimer
  * @attr disable-custom-element-mobile-enhancements
  * @attr expose-service-manager-for-testing

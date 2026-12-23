@@ -11,7 +11,13 @@
  * A set of utilities for manipulating colors.
  */
 
-import { consoleError } from '../../sdk/utils/miscUtils';
+import { errorOnce, warnOnce } from '../../sdk/utils/miscUtils';
+
+/**
+ * The owner of the color module's once-only lines. Colors have no chat in
+ * reach, so each line prints once per page.
+ */
+const COLOR_OWNER = {};
 
 /**
  * Converts the given color string into an array with the red, green and blue components
@@ -48,7 +54,11 @@ function colorToRGB(color: string): [number, number, number] {
     return hslToRgb(h, s, l);
   }
 
-  consoleError(`Unsupported color format: "${color}"`);
+  warnOnce(
+    COLOR_OWNER,
+    `format:${color}`,
+    `Unsupported color format: "${color}"`
+  );
   return [0, 0, 0];
 }
 
@@ -60,7 +70,7 @@ function colorToRGB(color: string): [number, number, number] {
 function hexCodeToRGB(color: string): [number, number, number] {
   // Validate hex color format
   if (!color.startsWith('#') || !/^#[0-9a-fA-F]+$/.test(color)) {
-    consoleError(`Unsupported color code: "${color}"`);
+    warnOnce(COLOR_OWNER, `hex:${color}`, `Unsupported color code: "${color}"`);
     return [0, 0, 0];
   }
 
@@ -80,7 +90,11 @@ function hexCodeToRGB(color: string): [number, number, number] {
       parseInt(blue + blue, 16),
     ];
   }
-  consoleError(`Unsupported color code: "${color}"`);
+  warnOnce(
+    COLOR_OWNER,
+    `hex-length:${color}`,
+    `Unsupported color code: "${color}"`
+  );
   return [0, 0, 0];
 }
 
@@ -181,7 +195,11 @@ function isColorLighterThan(color: string, thresholdPercent = 50): boolean {
 
     return lightnessPercent > thresholdPercent;
   } catch (error) {
-    consoleError(`Error checking color lightness for "${color}": ${error}`);
+    errorOnce(
+      COLOR_OWNER,
+      `lightness:${color}`,
+      `Error checking color lightness for "${color}": ${error}`
+    );
     return false;
   }
 }
@@ -198,7 +216,11 @@ function getCSSVariableValue(
     const value = computedStyle.getPropertyValue(variableName).trim();
     return value || null;
   } catch (error) {
-    consoleError(`Error getting CSS variable "${variableName}": ${error}`);
+    errorOnce(
+      element,
+      `var:${variableName}`,
+      `Error getting CSS variable "${variableName}": ${error}`
+    );
     return null;
   }
 }
