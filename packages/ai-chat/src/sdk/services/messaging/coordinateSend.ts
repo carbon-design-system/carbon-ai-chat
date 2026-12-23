@@ -88,17 +88,24 @@ async function coordinateSend(
   let releaseLaterSends = () => {};
   let sending: Promise<void>;
   try {
-    const accepted = await gatePreSend(
-      serviceManager,
-      order,
-      submitted,
-      source
-    );
+    let accepted: MessageRequest | undefined;
+    try {
+      accepted = await gatePreSend(serviceManager, order, submitted, source);
+    } finally {
+      if (claim?.pending && order.claimedPendingData === claim.pending) {
+        order.claimedPendingData = undefined;
+      }
+    }
     if (!accepted) {
       return;
     }
     // An upload can begin while the handlers run. Reject before any effect, so the input keeps what it holds.
     assertNoInFlightUpload(store.getState());
+
+    // Cleared before hydration, so a send made while it runs can't take the same data.
+    if (claim) {
+      clearClaimedInputData(serviceManager, claim);
+    }
 
     presentation?.announceSending();
     presentation?.requestComposerFocus();
@@ -146,11 +153,6 @@ async function coordinateSend(
     // message would otherwise go out without that file's contributed data.
     assertNoInFlightUpload(store.getState());
 
-    // Cleared only now, so a send that rejects above leaves the input as it was.
-    if (claim) {
-      clearClaimedInputData(serviceManager, claim);
-    }
-
     // `doSend` queues the message before its first await.
     sending = doSend(
       serviceManager,
@@ -161,10 +163,6 @@ async function coordinateSend(
       options
     );
   } finally {
-    // Held until the send clears it, so a send made meanwhile doesn't take the same data.
-    if (claim?.pending && order.claimedPendingData === claim.pending) {
-      order.claimedPendingData = undefined;
-    }
     releaseLaterSends();
   }
   await sending;
