@@ -75,10 +75,11 @@ const isListOf = (value, check) =>
   Array.isArray(value) && value.length > 0 && value.every(check);
 
 /**
- * Plain text the page shows as written. Markdown and HTML would take effect
- * instead, so `<cds-aichat>` would vanish from the page.
+ * One line with no code span, HTML, emphasis, link, or `{@link}`. Those would
+ * take effect on the page instead, so `<cds-aichat>` would vanish from it.
  */
-const isPlainLine = (value) => isText(value) && !/[`\n<*[\]\\]/.test(value);
+const isPlainLine = (value) =>
+  isText(value) && !/[`\n<*[\]\\]/.test(value) && !value.includes('{@');
 
 /** A 2.0 key. A symbol becomes a `{@link}`, which takes only a dotted name. */
 const isReplacementKey = (key, kind) =>
@@ -96,14 +97,22 @@ const isReplacement = (target, itemKind) =>
 const unknownFields = (object, allowed) =>
   Object.keys(object).filter((name) => !allowed.includes(name));
 
-const markdown = new MarkdownIt();
+/** Parses as TypeDoc does, with HTML on, so tags in a body are found too. */
+const markdown = new MarkdownIt({ html: true });
 
-/** The source line of each level-1 and level-2 heading. Entries start at `###`. */
+/**
+ * The source line of each level-1 and level-2 heading, in Markdown or as an
+ * HTML block. Entries start at `###`.
+ */
 function topLevelHeadings(body) {
   const lines = body.split('\n');
   return markdown
     .parse(body, {})
-    .filter(({ type, tag }) => type === 'heading_open' && /^h[12]$/.test(tag))
+    .filter(
+      ({ type, tag, content }) =>
+        (type === 'heading_open' && /^h[12]$/.test(tag)) ||
+        (type === 'html_block' && /<h[12][\s>]/i.test(content))
+    )
     .map(({ map }) => lines[map[0]].trim());
 }
 
@@ -113,11 +122,32 @@ function topLevelHeadings(body) {
  * it publishes a linked entry file as a raw download.
  */
 function misplacedLinks(body) {
-  return [...body.matchAll(/\]\(([^)\s#]+\.md)(?:#[^)\s]*)?\)/g)]
-    .map(([, target]) => target)
+  const targets = [];
+  const fromHtml = (html) => {
+    for (const [, target] of html.matchAll(
+      /\b(?:href|src)\s*=\s*["']([^"']*)/g
+    )) {
+      targets.push(target);
+    }
+  };
+  for (const token of markdown.parse(body, {})) {
+    if (token.type === 'html_block') {
+      fromHtml(token.content);
+    }
+    for (const child of token.children ?? []) {
+      if (child.type === 'link_open') {
+        targets.push(child.attrGet('href'));
+      } else if (child.type === 'html_inline') {
+        fromHtml(child.content);
+      }
+    }
+  }
+  return targets
+    .map((target) => target.replace(/[?#].*$/, ''))
     .filter(
       (target) =>
-        !/^https?:/.test(target) &&
+        target.endsWith('.md') &&
+        !/^[a-z][a-z\d+.-]*:/i.test(target) &&
         !/^(?:\.\.\/){3}(?!\.\.\/|migration\/)/.test(target)
     );
 }
@@ -210,7 +240,7 @@ function validateEntry(entry, topics, report) {
   if (!isObject(data) || !Object.keys(data).length) {
     report(
       'front matter',
-      'must be a YAML mapping of title, summary, issues, and items between --- lines, with no Markdown links or images.'
+      'must be a YAML mapping of title, summary, issues, and items between --- lines, with no links, images, or href or src attributes.'
     );
     return;
   }
@@ -220,10 +250,10 @@ function validateEntry(entry, topics, report) {
   if (!isPlainLine(data.title)) {
     report(
       'title',
-      'is required: one line of plain text, with none of ` < * [ ] \\.'
+      'is required: one line of plain text, with no {@link} and none of ` < * [ ] \\.'
     );
   }
-  if (!isPlainLine(data.summary) || data.summary.includes('{@')) {
+  if (!isPlainLine(data.summary)) {
     report(
       'summary',
       'is required: one plain-text sentence, with no links and none of ` < * [ ] \\.'

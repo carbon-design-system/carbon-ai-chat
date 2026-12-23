@@ -264,6 +264,7 @@ describe('validateEntries', () => {
     ['title', 'Use <cds-aichat> now'],
     ['summary', 'Replace <cds-aichat-container> with <cds-aichat>.'],
     ['summary', 'Replace --cds-aichat-*-a and --cds-aichat-*-b.'],
+    ['title', 'Use {@link ChatInstance} now'],
   ])('rejects Markdown or HTML in a %s', (field, text) => {
     const errors = errorsFor([entry(data({ [field]: text }))]);
     expect(errors.map((e) => e.field)).toEqual([field]);
@@ -298,6 +299,16 @@ describe('validateEntries', () => {
           '[c](../../../migration/2.0.0/events/x.md#y)',
           '[d](../../../Migration-2.0.0-events.md#y)',
           '[e](https://example.com/x.md)',
+          '[f](./titled.md "Title")',
+          '[g](<./angled.md>)',
+          '[h][ref]',
+          '<a href="./html.md">i</a>',
+          '',
+          '```md',
+          '[j](./in-code.md)',
+          '```',
+          '',
+          '[ref]: ./reference.md',
         ].join('\n')
       ),
     ]);
@@ -305,19 +316,24 @@ describe('validateEntries', () => {
       './other.md',
       '../../Migration-2.0.0-events.md',
       '../../../migration/2.0.0/events/x.md',
+      './titled.md',
+      './angled.md',
+      './reference.md',
+      './html.md',
     ]);
   });
 
-  it('rejects an underlined heading and allows a # comment in a listed fence', () => {
+  it('rejects an underlined or HTML heading and allows a # comment in a listed fence', () => {
     const errors = errorsFor([
       entry(
         data(),
         'removals',
-        'Who is affected\n---\n\n- ```sh\n  # a comment\n  ```\n'
+        'Who is affected\n---\n\n- ```sh\n  # a comment\n  ```\n\n<h2>Raw</h2>\n'
       ),
     ]);
     expect(errors.map((e) => e.message)).toEqual([
       expect.stringContaining('"Who is affected"'),
+      expect.stringContaining('"<h2>Raw</h2>"'),
     ]);
   });
 
