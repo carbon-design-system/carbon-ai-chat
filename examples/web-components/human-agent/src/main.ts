@@ -71,7 +71,9 @@ export class Demo extends LitElement {
       Promise.resolve(new MockServiceDesk(parameters, currentUserData));
   }
 
-  persistedState: PublicConfig['persistedState'] = {};
+  // Reactive, so a later mount passes the chat the value read for it.
+  @state()
+  accessor persistedState: PublicConfig['persistedState'] = {};
 
   connectedCallback(): void {
     super.connectedCallback();

@@ -9,7 +9,7 @@
 - Passing runtime user data into the factory so the `MockServiceDesk` can identify the user.
 - Integrating service desk hand-off with a standard `customSendMessage` mock backend.
 - Reconnecting a live agent chat after a page reload: the page saves the state `persistedState.onStateChange` reports, including `humanAgentState`, and passes it back as `persistedState.initialState`.
-- Giving the service desk its own state back after that reload: the desk saves a conversation ID through `updatePersistedState`, and `reconnect` reads it from the factory's `persistedState`.
+- Giving the service desk its own state back after that reload: the desk saves the conversation ID and the current agent through `updatePersistedState`, and `reconnect` reads them from the factory's `persistedState`.
 
 ## When to use this pattern
 

@@ -223,6 +223,13 @@ const MOCK_AGENT_PROFILE_EMPTY: ResponseUserProfile = {
   user_type: UserType.HUMAN,
 };
 
+const MOCK_AGENT_PROFILES = [
+  MOCK_AGENT_PROFILE_SHEPARD,
+  MOCK_AGENT_PROFILE_GARRUS,
+  MOCK_AGENT_PROFILE_LEGION,
+  MOCK_AGENT_PROFILE_EMPTY,
+];
+
 /**
  * What this desk saves through `callback.updatePersistedState`. The chat keeps
  * it with the rest of its state and hands it back to the factory as
@@ -231,6 +238,8 @@ const MOCK_AGENT_PROFILE_EMPTY: ResponseUserProfile = {
 interface MockPersistedState {
   /** The desk's ID for the live conversation, used to reconnect to it. */
   conversationID?: string;
+  /** The ID of the agent the user was last talking to. */
+  agentID?: string;
 }
 
 // The agent we're currently talking to.
@@ -508,17 +517,26 @@ class MockServiceDesk implements ServiceDesk {
     );
   }
 
+  /** Records who the user is talking to, so `reconnect` can restore it. */
+  setCurrentAgent(agent: ResponseUserProfile) {
+    this.mockState.currentAgent = agent;
+    this.callback.updatePersistedState({ agentID: agent.id });
+  }
+
   async reconnect(): Promise<boolean> {
     // The chat calls this after a reload when the saved state says an agent
     // chat was live. The desk's own saved state comes back as the factory's
     // `persistedState`; without it, there's no conversation to rejoin.
-    const { conversationID } = (this.factoryParameters.persistedState ??
-      {}) as MockPersistedState;
+    const { conversationID, agentID } = (this.factoryParameters
+      .persistedState ?? {}) as MockPersistedState;
     if (!conversationID) {
       return false;
     }
     await sleep(2000);
     this.hasStarted = true;
+    this.mockState.currentAgent =
+      MOCK_AGENT_PROFILES.find((agent) => agent.id === agentID) ??
+      MOCK_AGENT_PROFILE_SHEPARD;
     // Tell the user once the chat has finished reconnecting.
     setTimeout(() => {
       this.sendMessageToUser(
@@ -559,7 +577,7 @@ function START_CHAT_IMMEDIATELY(userName: string): MockStep[] {
     {
       delay: 0,
       callback: (instance: MockServiceDesk) => {
-        instance.mockState.currentAgent = MOCK_AGENT_PROFILE_SHEPARD;
+        instance.setCurrentAgent(MOCK_AGENT_PROFILE_SHEPARD);
         instance.callback.agentJoined(MOCK_AGENT_PROFILE_SHEPARD);
         instance.sendMessageToUser(
           HELLO_TEXT(userName),
@@ -578,7 +596,7 @@ function START_CHAT_NO_INFO(
     {
       delay: 1000 * mockState.connectDelayFactor,
       callback: (instance: MockServiceDesk) => {
-        mockState.currentAgent = MOCK_AGENT_PROFILE_SHEPARD;
+        instance.setCurrentAgent(MOCK_AGENT_PROFILE_SHEPARD);
         instance.callback.agentJoined(MOCK_AGENT_PROFILE_SHEPARD);
       },
     },
@@ -605,7 +623,7 @@ function START_CHAT_CONNECT_ERROR(mockState: MockState): MockStep[] {
     {
       delay: 1000 * mockState.connectDelayFactor,
       callback: (instance: MockServiceDesk) => {
-        mockState.currentAgent = MOCK_AGENT_PROFILE_SHEPARD;
+        instance.setCurrentAgent(MOCK_AGENT_PROFILE_SHEPARD);
         instance.callback.setErrorStatus({
           type: ErrorType.CONNECTING,
           logInfo: 'Error!',
@@ -669,7 +687,7 @@ function START_CHAT(userName: string, mockState: MockState): MockStep[] {
     {
       delay: 1000,
       callback: (instance: MockServiceDesk) => {
-        mockState.currentAgent = MOCK_AGENT_PROFILE_SHEPARD;
+        instance.setCurrentAgent(MOCK_AGENT_PROFILE_SHEPARD);
         instance.callback.agentJoined(MOCK_AGENT_PROFILE_SHEPARD);
       },
     },
@@ -787,7 +805,7 @@ function TRANSFER_TO_AGENT(agent: ResponseUserProfile): MockStep[] {
     {
       delay: 1000,
       callback: (instance: MockServiceDesk) => {
-        instance.mockState.currentAgent = agent;
+        instance.setCurrentAgent(agent);
         instance.callback.agentJoined(agent);
       },
     },
@@ -886,7 +904,7 @@ function TRANSFER_TO_GARRUS(): MockStep[] {
     {
       delay: 1000,
       callback: (instance: MockServiceDesk) => {
-        instance.mockState.currentAgent = MOCK_AGENT_PROFILE_GARRUS;
+        instance.setCurrentAgent(MOCK_AGENT_PROFILE_GARRUS);
         instance.callback.agentJoined(MOCK_AGENT_PROFILE_GARRUS);
       },
     },
@@ -931,7 +949,7 @@ function TRANSFER_TO_LEGION(): MockStep[] {
     {
       delay: 1000,
       callback: (instance: MockServiceDesk) => {
-        instance.mockState.currentAgent = MOCK_AGENT_PROFILE_LEGION;
+        instance.setCurrentAgent(MOCK_AGENT_PROFILE_LEGION);
         instance.callback.beginTransferToAnotherAgent(
           MOCK_AGENT_PROFILE_LEGION
         );
@@ -976,7 +994,7 @@ function TRANSFER_TO_EMPTY(): MockStep[] {
           'Transferring you to a no-name.',
           instance.mockState.currentAgent.id
         );
-        instance.mockState.currentAgent = MOCK_AGENT_PROFILE_EMPTY;
+        instance.setCurrentAgent(MOCK_AGENT_PROFILE_EMPTY);
         instance.callback.agentJoined(MOCK_AGENT_PROFILE_EMPTY);
         instance.sendMessageToUser('Hi.', instance.mockState.currentAgent.id);
       },

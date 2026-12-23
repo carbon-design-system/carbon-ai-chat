@@ -42,8 +42,9 @@ interface SavedChatState {
 /**
  * Where the value lives. `sessionStorage` keeps one copy per tab, and closing
  * the tab clears it. Swap in `localStorage` to share the value across tabs and
- * keep it after the tab closes, or send it to your back end to follow the user
- * to another device.
+ * keep it after the tab closes. To follow the user to another device, save the
+ * value in your back end instead. That read is asynchronous, so finish it before
+ * you mount the chat, which reads `initialState` only when it boots.
  */
 function storage(): Storage {
   return window.sessionStorage;

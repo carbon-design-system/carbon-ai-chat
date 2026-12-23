@@ -119,6 +119,52 @@ test('reconnects a live agent chat after a reload', async ({
   await expect(
     panel.getByRole('button', { name: 'Disconnect', exact: true })
   ).toBeVisible();
+
+  // The reconnected desk still takes messages and answers them.
+  const input = page.getByTestId(PageObjectId.INPUT);
+  await input.click();
+  await page.keyboard.type('text');
+  await page.keyboard.press('Enter');
+  await page.clock.fastForward(5_000);
+  await expect(
+    panel.getByText(
+      "Carbon is awesome! I don't know how anyone can live without it."
+    )
+  ).toBeVisible({ timeout: 15_000 });
+});
+
+test('reconnects to the agent the user was transferred to', async ({
+  page,
+  target,
+}) => {
+  test.setTimeout(60_000);
+  await connectToAgent(page, target);
+  const panel = page.getByTestId(PageObjectId.MAIN_PANEL);
+  const input = page.getByTestId(PageObjectId.INPUT);
+  await input.click();
+  await page.keyboard.type('someone else');
+  await page.keyboard.press('Enter');
+  await expect
+    .poll(
+      () =>
+        page.evaluate(
+          (key) =>
+            JSON.parse(window.sessionStorage.getItem(key) ?? 'null')?.state
+              ?.humanAgentState?.serviceDeskState?.agentID,
+          STORAGE_KEY
+        ),
+      { timeout: 20_000 }
+    )
+    .toBe('GarrusVakarian-id');
+
+  await page.reload();
+  await page.clock.fastForward(5_000);
+  await expect(panel.getByText(/^Reconnected to conversation/)).toBeVisible({
+    timeout: 15_000,
+  });
+  // The reconnect message comes from Garrus, not the agent who answered first.
+  await expect(panel.getByText(/Garrus/).first()).toBeVisible();
+  await expect(panel.getByText(/Shepard/)).toHaveCount(0);
 });
 
 test("doesn't reconnect after the user ends the agent chat", async ({
