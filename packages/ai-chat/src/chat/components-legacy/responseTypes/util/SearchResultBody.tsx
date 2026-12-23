@@ -12,11 +12,11 @@ import React from 'react';
 import {
   convertPossibleStringifiedArrayToFirstString,
   convertToEmptyStringIfStringifiedNull,
-} from '../../../utils/lang/stringUtils';
+} from '../../../utils/lang/stringUtils.js';
 import {
   ConversationalSearchItemCitation,
   SearchResult,
-} from '../../../../types/messaging/Messages';
+} from '../../../../types/messaging/Messages.js';
 
 interface SearchResultBodyWithCitationProps {
   relatedSearchResult: SearchResult;

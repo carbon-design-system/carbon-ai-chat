@@ -13,7 +13,7 @@ import type {
   ExtensionHosts,
   PanelContentRequest,
   PanelTargetName,
-} from '../../services/extensionHosts';
+} from '../../services/extensionHosts.js';
 
 type PanelContentParts = Partial<Record<PanelTargetName, React.ReactNode>>;
 

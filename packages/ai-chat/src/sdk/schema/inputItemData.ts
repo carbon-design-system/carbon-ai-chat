@@ -7,11 +7,11 @@
  *  @license
  */
 
-import type { LocalMessageItem } from '../../types/messaging/LocalMessageItem';
+import type { LocalMessageItem } from '../../types/messaging/LocalMessageItem.js';
 import type {
   MessageRequest,
   MessageResponseTypes,
-} from '../../types/messaging/Messages';
+} from '../../types/messaging/Messages.js';
 
 function inputItemData(
   message: MessageRequest,

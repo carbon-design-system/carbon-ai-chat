@@ -9,19 +9,19 @@
 
 import cloneDeep from 'lodash-es/cloneDeep.js';
 import merge from 'lodash-es/merge.js';
-import actions from '../../store/actions';
+import actions from '../../store/actions.js';
 import {
   captureMessageOwnership,
   retainHistoryOwnership,
-} from '../../store/messageOwnership';
-import type { AppStateMessages } from '../../../types/state/ChatMessagesState';
-import { isResponse } from '../../utils/messageUtils';
+} from '../../store/messageOwnership.js';
+import type { AppStateMessages } from '../../../types/state/ChatMessagesState.js';
+import { isResponse } from '../../utils/messageUtils.js';
 import type {
   HistoryItem,
   HistoryNote,
-} from '../../../types/messaging/History';
-import type { LoadedHistory } from '../../schema/historyToMessages';
-import type { ServiceManager } from '../ServiceManager';
+} from '../../../types/messaging/History.js';
+import type { LoadedHistory } from '../../schema/historyToMessages.js';
+import type { ServiceManager } from '../ServiceManager.js';
 
 class HistoryWorkflow {
   constructor(private serviceManager: ServiceManager) {}

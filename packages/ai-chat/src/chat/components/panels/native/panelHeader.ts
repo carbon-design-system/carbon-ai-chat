@@ -18,7 +18,7 @@ import {
   BUTTON_SIZE,
 } from '@carbon/web-components/es/components/button/defs.js';
 import { iconLoader } from '@carbon/web-components/es/globals/internal/icon-loader.js';
-import { isDirectionRTL } from '../../../utils/domUtils';
+import { isDirectionRTL } from '../../../utils/domUtils.js';
 
 interface PanelHeaderOptions {
   titleTarget?: HTMLElement;

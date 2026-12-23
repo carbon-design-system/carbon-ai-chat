@@ -7,16 +7,16 @@
  *  @license
  */
 
-import { BusEventType } from '../../types/events/eventBusTypes';
-import { PublicChatState } from '../../types/instance/PublicChatState';
-import { ConversationState } from '../../types/state/ConversationState';
+import { BusEventType } from '../../types/events/eventBusTypes.js';
+import { PublicChatState } from '../../types/instance/PublicChatState.js';
+import { ConversationState } from '../../types/state/ConversationState.js';
 import {
   PublicStateProjectionObserver,
   PublicStateSnapshotCache,
   type PublicStateFieldDefinition,
-} from '../utils/publicState';
-import { consoleError } from '../utils/miscUtils';
-import type { ServiceManager } from './ServiceManager';
+} from '../utils/publicState.js';
+import { consoleError } from '../utils/miscUtils.js';
+import type { ServiceManager } from './ServiceManager.js';
 
 type PublicStateListener = () => void;
 
@@ -128,6 +128,20 @@ export class PublicStateService {
     state: ConversationState = this.serviceManager.store.getState()
   ): string | undefined {
     return this.cache.messageItemIDOf(state, localItemID);
+  }
+
+  /**
+   * The lookup {@link messageItemIDOf} reads: each drawn item's public ID, keyed by the ID of the
+   * local item it draws. Internal: the prebuilt list selects it with the view flags it keys, so
+   * both come from one state. The same map comes back while the plan of `messageItems` doesn't
+   * change.
+   *
+   * @param state The store state to read, the chat's current state by default.
+   */
+  messageItemIDsByLocalID(
+    state: ConversationState = this.serviceManager.store.getState()
+  ): ReadonlyMap<string, string> {
+    return this.cache.messageItemIDsByLocalID(state);
   }
 
   /**

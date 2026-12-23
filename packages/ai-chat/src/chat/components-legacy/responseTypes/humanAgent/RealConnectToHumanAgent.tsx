@@ -11,30 +11,30 @@ import Checkmark16 from '@carbon/icons/es/checkmark/16.js';
 import Headset16 from '@carbon/icons/es/headset/16.js';
 import HelpDesk16 from '@carbon/icons/es/help-desk/16.js';
 import Logout16 from '@carbon/icons/es/logout/16.js';
-import { carbonIconToReact } from '../../../utils/carbonIcon';
+import { carbonIconToReact } from '../../../utils/carbonIcon.js';
 import Card from '@carbon/ai-chat-components/es/react/card.js';
-import Button from '../../../components/carbon/Button';
+import Button from '../../../components/carbon/Button.js';
 import React, { ReactNode, useEffect, useRef, useState } from 'react';
 
-import { HasServiceManager } from '../../../hocs/withServiceManager';
-import { HumanAgentsOnlineStatus } from '../../../../sdk/services/haa/HumanAgentService';
+import { HasServiceManager } from '../../../hocs/withServiceManager.js';
+import { HumanAgentsOnlineStatus } from '../../../../sdk/services/haa/HumanAgentService.js';
 import {
   AppState,
   HumanAgentDisplayState,
-} from '../../../../types/state/AppState';
-import { useSelector } from '../../../hooks/useSelector';
-import { shallowEqual } from '../../../../sdk/store/appStore';
-import type { PublicChatHumanAgentState } from '../../../../types/instance/ChatSDKState';
-import { HasRequestFocus } from '../../../../types/utilities/HasRequestFocus';
-import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem';
-import { AvailabilityMessage } from '../../humanAgent/AvailabilityMessage';
+} from '../../../../types/state/AppState.js';
+import { useSelector } from '../../../hooks/useSelector.js';
+import { shallowEqual } from '../../../../sdk/store/appStore.js';
+import type { PublicChatHumanAgentState } from '../../../../types/instance/ChatSDKState.js';
+import { HasRequestFocus } from '../../../../types/utilities/HasRequestFocus.js';
+import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem.js';
+import { AvailabilityMessage } from '../../humanAgent/AvailabilityMessage.js';
 import {
   ConnectToHumanAgentItem,
   MessageResponse,
-} from '../../../../types/messaging/Messages';
-import { useChatMountStateInstance } from '../../../hooks/useChatMountState';
-import { chatStore } from '../../../services/attachChatView';
-import { openPrompt } from '../../../state';
+} from '../../../../types/messaging/Messages.js';
+import { useChatMountStateInstance } from '../../../hooks/useChatMountState.js';
+import { chatStore } from '../../../services/attachChatView.js';
+import { openPrompt } from '../../../state/index.js';
 
 const Checkmark = carbonIconToReact(Checkmark16);
 const Headset = carbonIconToReact(Headset16);

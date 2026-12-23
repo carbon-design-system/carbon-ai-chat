@@ -7,13 +7,13 @@
  *  @license
  */
 
-import { IntlShape } from '../../utils/i18n';
+import { IntlShape } from '../../utils/i18n.js';
 
 import {
   HumanAgentMessageType,
   ResponseUserProfile,
-} from '../../../types/messaging/Messages';
-import { LanguagePack } from '../../../types/config/LanguagePack';
+} from '../../../types/messaging/Messages.js';
+import { LanguagePack } from '../../../types/config/LanguagePack.js';
 
 /**
  * Calculates the text to display for a given agent message type.

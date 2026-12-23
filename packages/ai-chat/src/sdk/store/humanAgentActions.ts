@@ -10,8 +10,8 @@
 import {
   AgentAvailability,
   ServiceDeskCapabilities,
-} from '../../types/config/ServiceDeskConfig';
-import { ResponseUserProfile } from '../../types/messaging/Messages';
+} from '../../types/config/ServiceDeskConfig.js';
+import { ResponseUserProfile } from '../../types/messaging/Messages.js';
 
 /**
  * Redux action creators for human agent actions.

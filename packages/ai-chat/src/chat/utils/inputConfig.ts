@@ -7,7 +7,7 @@
  *  @license
  */
 
-import type { AppState } from '../../types/state/AppState';
+import type { AppState } from '../../types/state/AppState.js';
 
 export function selectInputConfig(state: AppState) {
   const input = state.config.public.input;

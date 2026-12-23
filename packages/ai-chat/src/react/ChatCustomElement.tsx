@@ -15,14 +15,14 @@ import React, {
   useState,
 } from 'react';
 
-import { ChatInstance } from '../types/instance/ChatInstance';
+import { ChatInstance } from '../types/instance/ChatInstance.js';
 import {
   BusEventViewChange,
   BusEventViewPreChange,
-} from '../types/events/eventBusTypes';
-import { ChatContainer, ChatContainerProps } from './ChatContainer';
-import { FLATTENED_PUBLIC_CONFIG_FIELDS } from '../web-components/shared/flattenedPublicConfig';
-import { isBrowser } from '../sdk/utils/browserUtils';
+} from '../types/events/eventBusTypes.js';
+import { ChatContainer, ChatContainerProps } from './ChatContainer.js';
+import { FLATTENED_PUBLIC_CONFIG_FIELDS } from '../web-components/shared/flattenedPublicConfig.js';
+import { isBrowser } from '../sdk/utils/browserUtils.js';
 
 /**
  * Properties for the ChatContainer React component. This interface extends

@@ -13,7 +13,7 @@ import { useSyncExternalStore } from 'use-sync-external-store/shim/index.js';
 import type {
   AutocompleteContent,
   AutocompleteContentRecord,
-} from '../../services/autocompleteContent';
+} from '../../services/autocompleteContent.js';
 
 interface ContentBoundaryProps {
   contentOwner: AutocompleteContent;

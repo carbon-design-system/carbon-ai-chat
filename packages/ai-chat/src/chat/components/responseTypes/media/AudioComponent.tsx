@@ -9,8 +9,8 @@
 
 import React from 'react';
 
-import { MediaPlayer, MediaPlayerContentConfig } from './MediaPlayer';
-import { MessageResponseTypes } from '../../../../types/messaging/Messages';
+import { MediaPlayer, MediaPlayerContentConfig } from './MediaPlayer.js';
+import { MessageResponseTypes } from '../../../../types/messaging/Messages.js';
 
 type AudioComponentProps = MediaPlayerContentConfig;
 

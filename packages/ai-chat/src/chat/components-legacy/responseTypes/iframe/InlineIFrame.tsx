@@ -9,19 +9,19 @@
 
 import React, { useCallback, useState, useLayoutEffect, useRef } from 'react';
 
-import { useAriaAnnouncer } from '../../../hooks/useAriaAnnouncer';
-import { useSelector } from '../../../hooks/useSelector';
+import { useAriaAnnouncer } from '../../../hooks/useAriaAnnouncer.js';
+import { useSelector } from '../../../hooks/useSelector.js';
 import {
   applyDynamicStyles,
   clearDynamicStyles,
-} from '../../../utils/cspStyleUtils';
-import { getMediaDimensions } from '../../../../sdk/utils/messageUtils';
-import { getResponsiveElementPaddingValue } from '../../../../sdk/utils/miscUtils';
+} from '../../../utils/cspStyleUtils.js';
+import { getMediaDimensions } from '../../../../sdk/utils/messageUtils.js';
+import { getResponsiveElementPaddingValue } from '../../../../sdk/utils/miscUtils.js';
 import InlineError from '@carbon/ai-chat-components/es/react/inline-error.js';
-import { MarkdownWithDefaults } from '../../../components/helpers/MarkdownWithDefaults/MarkdownWithDefaults';
-import { IFrameComponent } from './IFrameComponent';
-import { IFrameItem } from '../../../../types/messaging/Messages';
-import { AppState } from '../../../../types/state/AppState';
+import { MarkdownWithDefaults } from '../../../components/helpers/MarkdownWithDefaults/MarkdownWithDefaults.js';
+import { IFrameComponent } from './IFrameComponent.js';
+import { IFrameItem } from '../../../../types/messaging/Messages.js';
+import { AppState } from '../../../../types/state/AppState.js';
 
 interface InlineIframeProps {
   /**

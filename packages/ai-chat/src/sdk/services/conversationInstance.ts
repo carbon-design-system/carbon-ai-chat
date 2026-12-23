@@ -7,16 +7,16 @@
  *  @license
  */
 
-import type { ChatSDKInstanceMessaging } from '../../types/config/ChatSDKInstanceMessaging';
-import { MessageSendSource } from '../../types/events/eventBusTypes';
-import type { SendOptions } from '../../types/instance/ChatInstance';
-import type { ChatInstanceServiceDeskActions } from '../../types/instance/ChatInstanceServiceDeskActions';
-import type { TypeAndHandler } from '../../types/instance/EventHandlers';
-import type { HistoryItem } from '../../types/messaging/History';
-import type { MessageRequest } from '../../types/messaging/Messages';
-import { selectInputIsReadonly } from '../store/selectors';
-import { debugLog } from '../utils/miscUtils';
-import type { ServiceManager } from './ServiceManager';
+import type { ChatSDKInstanceMessaging } from '../../types/config/ChatSDKInstanceMessaging.js';
+import { MessageSendSource } from '../../types/events/eventBusTypes.js';
+import type { SendOptions } from '../../types/instance/ChatInstance.js';
+import type { ChatInstanceServiceDeskActions } from '../../types/instance/ChatInstanceServiceDeskActions.js';
+import type { TypeAndHandler } from '../../types/instance/EventHandlers.js';
+import type { HistoryItem } from '../../types/messaging/History.js';
+import type { MessageRequest } from '../../types/messaging/Messages.js';
+import { selectInputIsReadonly } from '../store/selectors.js';
+import { debugLog } from '../utils/miscUtils.js';
+import type { ServiceManager } from './ServiceManager.js';
 
 /**
  * Builds the conversation members of a chat's instance: what `createChatSDK`'s

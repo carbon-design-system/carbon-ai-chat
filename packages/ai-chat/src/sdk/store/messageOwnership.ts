@@ -7,8 +7,8 @@
  *  @license
  */
 
-import type { ConversationState } from '../../types/state/ConversationState';
-import type { AppStore, UnknownAction } from './appStore';
+import type { ConversationState } from '../../types/state/ConversationState.js';
+import type { AppStore, UnknownAction } from './appStore.js';
 
 export type MessageOwnershipReceipt =
   | { kind: 'reset' | 'history' }

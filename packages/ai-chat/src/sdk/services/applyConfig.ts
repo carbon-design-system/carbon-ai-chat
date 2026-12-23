@@ -9,16 +9,16 @@
 
 import isEqual from 'lodash-es/isEqual.js';
 
-import actions from '../store/actions';
-import { buildLanguagePack } from '../store/doCreateStore';
-import type { ConversationAppConfig } from '../../types/state/ConversationState';
-import { consoleDebug, consoleError } from '../utils/miscUtils';
-import { reconcileAppConfigReferences } from '../utils/reconcileConfig';
-import { BusEventType } from '../../types/events/eventBusTypes';
-import createHumanAgentService from './haa/HumanAgentServiceImpl';
-import { messageTimeoutMS } from './messaging/MessageCoordinator';
-import { NamespaceService } from './NamespaceService';
-import type { ServiceManager } from './ServiceManager';
+import actions from '../store/actions.js';
+import { buildLanguagePack } from '../store/doCreateStore.js';
+import type { ConversationAppConfig } from '../../types/state/ConversationState.js';
+import { consoleDebug, consoleError } from '../utils/miscUtils.js';
+import { reconcileAppConfigReferences } from '../utils/reconcileConfig.js';
+import { BusEventType } from '../../types/events/eventBusTypes.js';
+import createHumanAgentService from './haa/HumanAgentServiceImpl.js';
+import { messageTimeoutMS } from './messaging/MessageCoordinator.js';
+import { NamespaceService } from './NamespaceService.js';
+import type { ServiceManager } from './ServiceManager.js';
 
 /**
  * Applies a replaced config to a running chat, without rebooting it. It is the

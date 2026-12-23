@@ -12,10 +12,10 @@
  * intended to provide base types for a standalone widget and should not contain any imports of other types.
  */
 
-import { DeepPartial } from '../utilities/DeepPartial';
-import { MessageErrorState } from './LocalMessageItem';
-import { HumanAgentsOnlineStatus } from '../config/ServiceDeskConfig';
-import { FileStatusValue } from '../config/ServiceDeskConfig';
+import { DeepPartial } from '../utilities/DeepPartial.js';
+import { MessageErrorState } from './LocalMessageItem.js';
+import { HumanAgentsOnlineStatus } from '../config/ServiceDeskConfig.js';
+import { FileStatusValue } from '../config/ServiceDeskConfig.js';
 import {
   BUTTON_KIND,
   BUTTON_KIND as _CHAT_BUTTON_KIND,
@@ -23,7 +23,7 @@ import {
 } from '@carbon/web-components/es/components/button/defs.js';
 import { CHAT_BUTTON_SIZE as _CHAT_BUTTON_SIZE } from '@carbon/ai-chat-components/es/components/aichat-button/defs.js';
 import { ChainOfThoughtStepStatus as _ChainOfThoughtStepStatus } from '@carbon/ai-chat-components/es/components/aichat-chain-of-thought/defs.js';
-import { WorkspaceCustomPanelConfigOptions } from '../instance/apiTypes';
+import { WorkspaceCustomPanelConfigOptions } from '../instance/apiTypes.js';
 import type { JSONContent } from '@tiptap/core';
 import type { ComponentType } from 'react';
 import type { CarbonIcon } from '@carbon/web-components/es/globals/internal/icon-loader-utils.js';
@@ -491,6 +491,9 @@ enum MessageResponseTypes {
 
   /**
    * Asks the user to provide a date. This may result in a date picker being presented to the user.
+   *
+   * @deprecated Removed in 2.0.0. To ask for a date, send a {@link MessageResponseTypes.USER_DEFINED | user_defined}
+   * response with your own date input, or an {@link MessageResponseTypes.OPTION | option} response with date choices.
    */
   DATE = 'date',
 
@@ -712,15 +715,26 @@ export interface ItemStreamingMetadata {
  * {@link ChainOfThoughtStep.status}. An icon reflecting this status is rendered
  * in the chain-of-thought view; when omitted, the UI assumes success.
  *
+ * @deprecated Removed in 2.0.0, with {@link ChainOfThoughtStep}. A {@link ReasoningStep} has no status
+ * on 1.x. Until it has one, put the status in the step's `title` or `content`.
+ *
  * @category Messaging
  * @category SDK
  */
 export const ChainOfThoughtStepStatus = _ChainOfThoughtStepStatus;
+/**
+ * @deprecated Removed in 2.0.0, with {@link ChainOfThoughtStep}. A {@link ReasoningStep} has no status
+ * on 1.x. Until it has one, put the status in the step's `title` or `content`.
+ */
 export type ChainOfThoughtStepStatus = _ChainOfThoughtStepStatus;
 
 /**
  * A chain of thought step is meant to show tool calls and other steps made by your agent
  * to reach its final answer.
+ *
+ * @deprecated Removed in 2.0.0, with {@link MessageResponseOptions.chain_of_thought}. Send each step as a
+ * {@link ReasoningStep} in {@link MessageResponseOptions.reasoning} instead. Its `title` and markdown
+ * `content` can hold the tool name, input, and output.
  *
  * @category Messaging
  * @category SDK
@@ -2108,6 +2122,8 @@ interface GridItem<TUserDefinedType = Record<string, unknown>>
  * This is the response item that represents a request for a date which should prompt the client to use a date picker or
  * similar control to provide a date. There are currently no additional properties of the response.
  *
+ * @deprecated Removed in 2.0.0. To ask for a date, send a {@link MessageResponseTypes.USER_DEFINED | user_defined}
+ * response with your own date input, or an {@link MessageResponseTypes.OPTION | option} response with date choices.
  * @category Messaging
  * @category SDK
  */
@@ -2283,6 +2299,10 @@ interface MessageResponseOptions {
    *
    * Reasoning steps can include that kind of detail depending on your use case, but is meant more for user friendly
    * content than debugging technical internal content.
+   *
+   * @deprecated Removed in 2.0.0, with the chain-of-thought view. Show tool calls and other agent steps as
+   * {@link MessageResponseOptions.reasoning} steps instead. A {@link ReasoningStep} takes markdown or
+   * response items as its `content`, so it can hold a tool's input and output.
    */
   chain_of_thought?: ChainOfThoughtStep[];
 }

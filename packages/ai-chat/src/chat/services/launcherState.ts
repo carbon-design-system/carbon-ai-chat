@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { prefersReducedMotion } from '../utils/prefersReducedMotion';
+import { prefersReducedMotion } from '../utils/prefersReducedMotion.js';
 
 enum LauncherOpenState {
   Opening = 'opening',

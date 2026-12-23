@@ -9,19 +9,19 @@
 
 import { ContextConsumer } from '@lit/context';
 import { LitElement, nothing } from 'lit';
-import type { AppState } from '../../../types/state/AppState';
-import type { PublicChatState } from '../../../types/instance/PublicChatState';
-import type { ServiceManager } from '../../../sdk/services/ServiceManager';
+import type { AppState } from '../../../types/state/AppState.js';
+import type { PublicChatState } from '../../../types/instance/PublicChatState.js';
+import type { ServiceManager } from '../../../sdk/services/ServiceManager.js';
 import type {
   ChatMountState,
   ChatMountStateSnapshot,
-} from '../../services/chatMountState';
-import { chatMountStateContext } from '../../../web-components/shared/chat-mount-state-context';
+} from '../../services/chatMountState.js';
+import { chatMountStateContext } from '../../../web-components/shared/chat-mount-state-context.js';
 import {
   consoleError,
   createDidCatchErrorData,
-} from '../../../sdk/utils/miscUtils';
-import { subscribeToSelectedValue } from '../../utils/selectedSubscription';
+} from '../../../sdk/utils/miscUtils.js';
+import { subscribeToSelectedValue } from '../../utils/selectedSubscription.js';
 
 abstract class NativeChatView extends LitElement {
   protected viewState?: ChatMountState;

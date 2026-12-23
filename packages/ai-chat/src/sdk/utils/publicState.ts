@@ -9,18 +9,21 @@
 
 import cloneDeep from 'lodash-es/cloneDeep.js';
 
-import { ConversationState } from '../../types/state/ConversationState';
-import { PublicChatState } from '../../types/instance/PublicChatState';
-import { deepFreeze } from './lang/objectUtils';
-import { selectHasInFlightUpload, selectInputState } from '../store/selectors';
-import type { TrackedUpload } from '../../types/state/InputState';
-import type { FileUpload } from '../../types/config/ServiceDeskConfig';
-import type { PendingUpload } from '../../types/instance/ChatSDKState';
+import { ConversationState } from '../../types/state/ConversationState.js';
+import { PublicChatState } from '../../types/instance/PublicChatState.js';
+import { deepFreeze } from './lang/objectUtils.js';
+import {
+  selectHasInFlightUpload,
+  selectInputState,
+} from '../store/selectors.js';
+import type { TrackedUpload } from '../../types/state/InputState.js';
+import type { FileUpload } from '../../types/config/ServiceDeskConfig.js';
+import type { PendingUpload } from '../../types/instance/ChatSDKState.js';
 import {
   type MessageProjectionObserver,
   type PreparedPublicMessages,
   PublicMessagesProjection,
-} from './publicMessages';
+} from './publicMessages.js';
 import {
   type MessageItemsPlan,
   MessageItemsPlanner,
@@ -28,8 +31,8 @@ import {
   flatItemPlans,
   itemIDsByLocalID,
   localIDsByItemID,
-} from './publicMessageItems';
-import type { MessageSlices } from './messageChanges';
+} from './publicMessageItems.js';
+import type { MessageSlices } from './messageChanges.js';
 
 type PublicStateField = keyof PublicChatState | 'history';
 
@@ -374,9 +377,17 @@ export class PublicStateSnapshotCache {
     state: ConversationState,
     localItemID: string
   ): string | undefined {
-    return itemIDsByLocalID(flatItemPlans(this.getItemPlan(state))).get(
-      localItemID
-    );
+    return this.messageItemIDsByLocalID(state).get(localItemID);
+  }
+
+  /**
+   * Each drawn item's public ID in a state, keyed by the ID of the local item it draws. The same
+   * map comes back while the plan of `messageItems` doesn't change.
+   */
+  messageItemIDsByLocalID(
+    state: ConversationState
+  ): ReadonlyMap<string, string> {
+    return itemIDsByLocalID(flatItemPlans(this.getItemPlan(state)));
   }
 
   /**

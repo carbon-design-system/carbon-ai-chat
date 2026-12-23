@@ -9,64 +9,70 @@
 
 import cx from 'classnames';
 import throttle from 'lodash-es/throttle.js';
-import React, { Fragment, PureComponent, ReactNode } from 'react';
-import { useSelector } from '../hooks/useSelector';
-import { usePublicChatState } from '../hooks/usePublicChatState';
+import React, { Fragment, PureComponent, ReactNode, useMemo } from 'react';
+import { useSelector } from '../hooks/useSelector.js';
+import { usePublicChatState } from '../hooks/usePublicChatState.js';
 import DownToBottom16 from '@carbon/icons/es/down-to-bottom/16.js';
-import { HumanAgentBannerContainer } from './humanAgent/HumanAgentBannerContainer';
-import { MessagesScrollHandle } from './MessagesScrollHandle';
-import { MessagesScrollToBottomButton } from './MessagesScrollToBottomButton';
-import { ProcessingWithText } from '../components/helpers/ProcessingWithText/ProcessingWithText';
-import { MessagesView } from './MessagesView';
+import { HumanAgentBannerContainer } from './humanAgent/HumanAgentBannerContainer.js';
+import { MessagesScrollHandle } from './MessagesScrollHandle.js';
+import { MessagesScrollToBottomButton } from './MessagesScrollToBottomButton.js';
+import { ProcessingWithText } from '../components/helpers/ProcessingWithText/ProcessingWithText.js';
+import { MessagesView } from './MessagesView.js';
 import SystemMessage from '@carbon/ai-chat-components/es/react/system-message.js';
-import WriteableElement from '../components/helpers/WriteableElement/WriteableElement';
+import WriteableElement from '../components/helpers/WriteableElement/WriteableElement.js';
 import {
   HasServiceManager,
   withServiceManager,
-} from '../hocs/withServiceManager';
+} from '../hocs/withServiceManager.js';
 import {
   humanAgentDisplayStateOf,
   selectInputIsReadonly,
-} from '../../sdk/store/selectors';
-import { AppState } from '../../types/state/AppState';
-import { shallowEqual } from '../../sdk/store/appStore';
-import { AutoScrollOptions } from '../../types/utilities/HasDoAutoScroll';
-import HasIntl from '../../types/utilities/HasIntl';
-import { HasRequestFocus } from '../../types/utilities/HasRequestFocus';
-import { LocalMessageItem } from '../../types/messaging/LocalMessageItem';
-import { IS_MOBILE } from '../../sdk/utils/browserUtils';
-import { WriteableElementName } from '../../sdk/utils/constants';
-import { applyDynamicStyles, clearDynamicStyles } from '../utils/cspStyleUtils';
-import { formatShortcutForDisplay } from '../utils/keyboardUtils';
+} from '../../sdk/store/selectors.js';
+import { AppState } from '../../types/state/AppState.js';
+import { shallowEqual } from '../../sdk/store/appStore.js';
+import { AutoScrollOptions } from '../../types/utilities/HasDoAutoScroll.js';
+import HasIntl from '../../types/utilities/HasIntl.js';
+import { HasRequestFocus } from '../../types/utilities/HasRequestFocus.js';
+import { LocalMessageItem } from '../../types/messaging/LocalMessageItem.js';
+import { IS_MOBILE } from '../../sdk/utils/browserUtils.js';
+import { WriteableElementName } from '../../sdk/utils/constants.js';
+import {
+  applyDynamicStyles,
+  clearDynamicStyles,
+} from '../utils/cspStyleUtils.js';
+import { formatShortcutForDisplay } from '../utils/keyboardUtils.js';
 import {
   isRequest,
   isResponse,
   getMessageIDForUserInput,
-} from '../../sdk/utils/messageUtils';
+} from '../../sdk/utils/messageUtils.js';
 import {
   MessagesScrollController,
   type PortableMessage,
   type ScrollHost,
-} from '../utils/messagesAutoScrollController';
-import { buildRenderableMessageMetadata } from '../utils/messagesRenderUtils';
-import { messagesByID } from '../utils/drawnMessageItems';
-import type { DrawnMessageItem } from '../hooks/useDrawnMessageItems';
-import type { MessageItem } from '../../types/instance/ChatSDKState';
-import { consoleError } from '../../sdk/utils/miscUtils';
+} from '../utils/messagesAutoScrollController.js';
+import { buildRenderableMessageMetadata } from '../utils/messagesRenderUtils.js';
+import { messagesByID } from '../utils/drawnMessageItems.js';
+import type { DrawnMessageItem } from '../hooks/useDrawnMessageItems.js';
+import type { MessageItem } from '../../types/instance/ChatSDKState.js';
+import { consoleError } from '../../sdk/utils/miscUtils.js';
 import MessageComponent, {
   MessageClass,
+  type MessageLanguagePackStrings,
   MoveFocusType,
-} from './MessageComponent';
+  selectMessageLanguagePackStrings,
+} from './MessageComponent.js';
+import type { PublicStateService } from '../../sdk/services/PublicStateService.js';
 import {
   Message,
   MessageRequest,
   SystemMessageItem,
-} from '../../types/messaging/Messages';
-import type { PublicChatState } from '../../types/instance/PublicChatState';
-import { LanguagePack } from '../../types/config/LanguagePack';
-import { CarbonTheme } from '../../types/config/CarbonTheme';
-import { ChatShortcutConfig } from '../../types/config/ShortcutConfig';
-import { carbonIconToReact } from '../utils/carbonIcon';
+} from '../../types/messaging/Messages.js';
+import type { PublicChatState } from '../../types/instance/PublicChatState.js';
+import { LanguagePack } from '../../types/config/LanguagePack.js';
+import { CarbonTheme } from '../../types/config/CarbonTheme.js';
+import { ChatShortcutConfig } from '../../types/config/ShortcutConfig.js';
+import { carbonIconToReact } from '../utils/carbonIcon.js';
 
 const DownToBottom = carbonIconToReact(DownToBottom16);
 
@@ -155,6 +161,39 @@ function drawnMessagesByID(drawnItems: readonly DrawnMessageItem[]) {
 }
 
 /**
+ * The view's flags for every item, keyed by public item ID, and the lookup from a local item's ID
+ * to that item ID. Both come from one state, so a row's flags are found under the ID its local
+ * item has in that state.
+ */
+interface MessageItemFlagLookup {
+  flags: AppState['view']['messageItemFlags'];
+  itemIDs: ReadonlyMap<string, string>;
+}
+
+/** Selects the view's flags with the item IDs they're keyed by, from one state. */
+function selectMessageItemFlagLookup(publicStateService: PublicStateService) {
+  return (state: AppState): MessageItemFlagLookup => ({
+    flags: state.view.messageItemFlags,
+    itemIDs: publicStateService.messageItemIDsByLocalID(state),
+  });
+}
+
+/**
+ * The view's flags for the item a local item draws, or `undefined` when it has none. Found the way
+ * `useMessageItemFlags` finds them.
+ *
+ * @param lookup The flags and item IDs, from one state.
+ * @param localItemID The local item's ID (`ui_state.id`).
+ */
+function messageItemFlagsOf(
+  lookup: MessageItemFlagLookup,
+  localItemID: string
+) {
+  const itemID = lookup.itemIDs.get(localItemID);
+  return itemID === undefined ? undefined : lookup.flags[itemID];
+}
+
+/**
  * The type of the function used for scrolling elements inside the scroll panel into view.
  */
 type ScrollElementIntoViewFunction = (
@@ -233,6 +272,12 @@ interface MessagesInjectedState {
   persistFeedback: boolean | undefined;
   hideAvatar: boolean | undefined;
   languagePack: MessagesLanguagePackStrings;
+  /** The language-pack strings each row draws, shared by every row. */
+  messageLanguagePack: MessageLanguagePackStrings;
+  /** Whether the AI theme is on, which each row's assistant avatar follows. */
+  aiEnabled: boolean;
+  /** The view's flags for each item, with the item IDs they're keyed by. */
+  itemFlags: MessageItemFlagLookup;
   keyboardShortcutConfig: Required<ChatShortcutConfig>;
   isMessageLoadingCounter: number;
   isMessageLoadingText?: string;
@@ -282,6 +327,12 @@ class MessagesComponent extends PureComponent<MessagesProps, MessagesState> {
    * each message item and the value is the ref to the component.
    */
   private messageRefs: Map<string, MessageClass> = new Map();
+
+  /**
+   * Each row's ref callback, by message item ID. A row keeps the same callback across renders, so a
+   * memoized row whose props didn't change can skip rendering.
+   */
+  private rowRefs = new Map<string, (component: MessageClass | null) => void>();
 
   /**
    * A ref to the scrollable container that contains the messages.
@@ -611,6 +662,32 @@ class MessagesComponent extends PureComponent<MessagesProps, MessagesState> {
   }
 
   /**
+   * The ref callback for the row of this message item, the same one on every render. React can
+   * detach a ref and attach it again without unmounting the row (StrictMode, or a hidden subtree
+   * shown again), so the callback puts itself back in the cache when it attaches.
+   */
+  private rowRefOf(messageItemID: string) {
+    let ref = this.rowRefs.get(messageItemID);
+    if (!ref) {
+      ref = (component: MessageClass | null) => {
+        if (component) {
+          this.messageRefs.set(messageItemID, component);
+          if (!this.rowRefs.has(messageItemID)) {
+            this.rowRefs.set(messageItemID, ref);
+          }
+        } else {
+          this.messageRefs.delete(messageItemID);
+          if (this.rowRefs.get(messageItemID) === ref) {
+            this.rowRefs.delete(messageItemID);
+          }
+        }
+      };
+      this.rowRefs.set(messageItemID, ref);
+    }
+    return ref;
+  }
+
+  /**
    * Renders the given message.
    *
    * @param localMessage The localMessage to be processed.
@@ -648,6 +725,11 @@ class MessagesComponent extends PureComponent<MessagesProps, MessagesState> {
       locale,
       isMessageLoadingCounter,
       hideAvatar,
+      intl,
+      carbonTheme,
+      messageLanguagePack,
+      aiEnabled,
+      itemFlags,
     } = this.props;
 
     const { isHumanAgentTyping } = humanAgentDisplayStateOf(
@@ -675,15 +757,10 @@ class MessagesComponent extends PureComponent<MessagesProps, MessagesState> {
       persistFeedback || localMessage.fullMessageID === lastMessageID;
 
     const messageItemID = localMessage.ui_state.id;
+    const flags = messageItemFlagsOf(itemFlags, messageItemID);
     const message = (
       <MessageComponent
-        ref={(component: MessageClass) => {
-          if (component) {
-            this.messageRefs.set(messageItemID, component);
-          } else {
-            this.messageRefs.delete(messageItemID);
-          }
-        }}
+        ref={this.rowRefOf(messageItemID)}
         className={className}
         localMessageItem={localMessage}
         messageItem={messageItem}
@@ -705,6 +782,12 @@ class MessagesComponent extends PureComponent<MessagesProps, MessagesState> {
         locale={locale || 'en'}
         allowNewFeedback={allowNewFeedback}
         hideFeedback={false}
+        languagePack={messageLanguagePack}
+        intl={intl}
+        useAITheme={aiEnabled}
+        carbonTheme={carbonTheme}
+        needsAnnouncement={flags?.needsAnnouncement}
+        cannotDraw={Boolean(flags?.cannotDraw)}
       />
     );
 
@@ -992,6 +1075,8 @@ const selectMessagesState = (
 ): Omit<
   MessagesInjectedState,
   | 'languagePack'
+  | 'messageLanguagePack'
+  | 'itemFlags'
   | 'isMessageLoadingCounter'
   | 'isMessageLoadingText'
   | 'humanAgent'
@@ -1006,6 +1091,7 @@ const selectMessagesState = (
   // partition, so this survives shallowEqual.
   keyboardShortcutConfig:
     state.view.derivedConfig.keyboardShortcuts.messageFocusToggle,
+  aiEnabled: state.view.derivedConfig.themeWithDefaults.aiEnabled,
 });
 
 // Selected separately (with its own shallowEqual) rather than folded into
@@ -1035,6 +1121,17 @@ const MessagesStateInjector = React.forwardRef<
 >((props, ref) => {
   const state = useSelector(selectMessagesState, shallowEqual);
   const languagePack = useSelector(selectMessagesStrings, shallowEqual);
+  // Read once here for every row, so a row holds no store subscription.
+  const messageLanguagePack = useSelector(
+    selectMessageLanguagePackStrings,
+    shallowEqual
+  );
+  const { publicStateService } = props.serviceManager;
+  const selectItemFlags = useMemo(
+    () => selectMessageItemFlagLookup(publicStateService),
+    [publicStateService]
+  );
+  const itemFlags = useSelector(selectItemFlags, shallowEqual);
   const publicState = usePublicChatState(
     selectPublicMessagesState,
     shallowEqual
@@ -1046,6 +1143,8 @@ const MessagesStateInjector = React.forwardRef<
       {...state}
       {...publicState}
       languagePack={languagePack}
+      messageLanguagePack={messageLanguagePack}
+      itemFlags={itemFlags}
     />
   );
 });
@@ -1054,6 +1153,8 @@ export default withServiceManager(MessagesStateInjector);
 
 export {
   MessagesComponent as MessagesComponentClass,
+  messageItemFlagsOf,
   ScrollElementIntoViewFunction,
+  selectMessageItemFlagLookup,
   selectMessagesState,
 };

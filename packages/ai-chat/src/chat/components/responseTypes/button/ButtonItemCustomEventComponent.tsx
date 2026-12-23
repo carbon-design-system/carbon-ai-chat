@@ -8,22 +8,22 @@
  */
 
 import TouchInteraction16 from '@carbon/icons/es/touch--interaction/16.js';
-import { carbonIconToReact } from '../../../utils/carbonIcon';
-import { getButtonIconProps } from '../../../utils/buttonIconProps';
+import { carbonIconToReact } from '../../../utils/carbonIcon.js';
+import { getButtonIconProps } from '../../../utils/buttonIconProps.js';
 import React, { useCallback } from 'react';
-import { useSelector } from '../../../hooks/useSelector';
+import { useSelector } from '../../../hooks/useSelector.js';
 
-import { useServiceManager } from '../../../hooks/useServiceManager';
-import { fireUserEvent } from '../../../services/fireUserEvent';
-import { selectInputIsReadonly } from '../../../../sdk/store/selectors';
-import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem';
+import { useServiceManager } from '../../../hooks/useServiceManager.js';
+import { fireUserEvent } from '../../../services/fireUserEvent.js';
+import { selectInputIsReadonly } from '../../../../sdk/store/selectors.js';
+import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem.js';
 import {
   ButtonItem,
   MessageRequest,
   MessageResponse,
-} from '../../../../types/messaging/Messages';
-import { BusEventType } from '../../../../types/events/eventBusTypes';
-import { BaseButtonItemComponent } from './BaseButtonItemComponent';
+} from '../../../../types/messaging/Messages.js';
+import { BusEventType } from '../../../../types/events/eventBusTypes.js';
+import { BaseButtonItemComponent } from './BaseButtonItemComponent.js';
 
 /**
  * This component is for a button response type where the button_type is "custom_event" that fires an event when

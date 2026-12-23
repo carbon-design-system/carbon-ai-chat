@@ -10,7 +10,7 @@
 import { html } from 'lit';
 import { property } from 'lit/decorators.js';
 import { prefix } from '@carbon/ai-chat-components/es/globals/settings.js';
-import { NativeChatView } from '../../shared/NativeChatView';
+import { NativeChatView } from '../../shared/NativeChatView.js';
 
 class ConfirmationBody extends NativeChatView {
   static is = `${prefix}-aichat-confirmation-body`;

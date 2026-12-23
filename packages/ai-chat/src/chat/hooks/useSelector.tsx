@@ -22,7 +22,7 @@
  */
 
 import { useSyncExternalStoreWithSelector } from 'use-sync-external-store/shim/with-selector.js';
-import { useStore } from './useStore';
+import { useStore } from './useStore.js';
 
 /**
  * Select a slice and subscribe to changes.

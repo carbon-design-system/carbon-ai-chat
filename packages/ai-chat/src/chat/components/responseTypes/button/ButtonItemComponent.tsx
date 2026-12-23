@@ -9,18 +9,18 @@
 
 import React from 'react';
 
-import { HasRequestFocus } from '../../../../types/utilities/HasRequestFocus';
-import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem';
-import { ButtonItemCustomEventComponent } from './ButtonItemCustomEventComponent';
-import { ButtonItemPostBackComponent } from './ButtonItemPostBackComponent';
-import { ButtonItemShowPanelComponent } from './ButtonItemShowPanelComponent';
-import { ButtonItemURLComponent } from './ButtonItemURLComponent';
+import { HasRequestFocus } from '../../../../types/utilities/HasRequestFocus.js';
+import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem.js';
+import { ButtonItemCustomEventComponent } from './ButtonItemCustomEventComponent.js';
+import { ButtonItemPostBackComponent } from './ButtonItemPostBackComponent.js';
+import { ButtonItemShowPanelComponent } from './ButtonItemShowPanelComponent.js';
+import { ButtonItemURLComponent } from './ButtonItemURLComponent.js';
 import {
   ButtonItem,
   ButtonItemType,
   MessageResponse,
-} from '../../../../types/messaging/Messages';
-import { useMessageItemFlags } from '../../../hooks/useMessageItemFlags';
+} from '../../../../types/messaging/Messages.js';
+import { useMessageItemFlags } from '../../../hooks/useMessageItemFlags.js';
 
 interface ButtonItemComponentProps extends HasRequestFocus {
   localMessageItem: LocalMessageItem<ButtonItem>;

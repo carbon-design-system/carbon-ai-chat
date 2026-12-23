@@ -7,9 +7,9 @@
  *  @license
  */
 
-import type { FileUpload } from '../config/ServiceDeskConfig';
-import type { StructuredData } from '../messaging/Messages';
-import type { FileUploadCapabilities } from '../instance/FileUploadCapabilities';
+import type { FileUpload } from '../config/ServiceDeskConfig.js';
+import type { StructuredData } from '../messaging/Messages.js';
+import type { FileUploadCapabilities } from '../instance/FileUploadCapabilities.js';
 import type { JSONContent } from '@tiptap/core';
 
 /**

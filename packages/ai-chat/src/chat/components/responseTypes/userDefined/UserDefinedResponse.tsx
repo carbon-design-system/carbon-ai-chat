@@ -16,12 +16,12 @@
 
 import React from 'react';
 
-import { HasServiceManager } from '../../../hocs/withServiceManager';
-import { useSelector } from '../../../hooks/useSelector';
-import { shallowEqual } from '../../../../sdk/store/appStore';
-import { AppState } from '../../../../types/state/AppState';
+import { HasServiceManager } from '../../../hocs/withServiceManager.js';
+import { useSelector } from '../../../hooks/useSelector.js';
+import { shallowEqual } from '../../../../sdk/store/appStore.js';
+import { AppState } from '../../../../types/state/AppState.js';
 import InlineError from '@carbon/ai-chat-components/es/react/inline-error.js';
-import { MarkdownWithDefaults } from '../../helpers/MarkdownWithDefaults/MarkdownWithDefaults';
+import { MarkdownWithDefaults } from '../../helpers/MarkdownWithDefaults/MarkdownWithDefaults.js';
 
 interface UserDefinedResponseProps extends HasServiceManager {
   /**

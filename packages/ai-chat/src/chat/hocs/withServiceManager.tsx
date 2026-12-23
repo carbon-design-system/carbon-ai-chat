@@ -13,8 +13,8 @@
 
 import React from 'react';
 
-import { useServiceManager } from '../hooks/useServiceManager';
-import { ServiceManager } from '../../sdk/services/ServiceManager';
+import { useServiceManager } from '../hooks/useServiceManager.js';
+import { ServiceManager } from '../../sdk/services/ServiceManager.js';
 
 /**
  * A simple interface that represents an injected service manager.

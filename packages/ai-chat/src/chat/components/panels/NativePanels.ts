@@ -16,19 +16,19 @@ import '@carbon/ai-chat-components/es/components/aichat-shell/index.js';
 import '@carbon/web-components/es/components/button/index.js';
 import type CDSButton from '@carbon/web-components/es/components/button/button.js';
 import { BUTTON_KIND } from '@carbon/web-components/es/components/button/defs.js';
-import { NativeChatView } from '../shared/NativeChatView';
-import type HeaderView from '../header/chat-header';
-import type DisclaimerBody from './native/DisclaimerBody';
-import { renderPanelHeader } from './native/panelHeader';
-import type { AppState } from '../../../types/state/AppState';
-import { ChatWidthBreakpoint } from '../../../types/state/AppState';
-import { PageObjectId } from '../../../testing/PageObjectId';
-import { shallowEqual } from '../../../sdk/store/appStore';
+import { NativeChatView } from '../shared/NativeChatView.js';
+import type HeaderView from '../header/chat-header.js';
+import type DisclaimerBody from './native/DisclaimerBody.js';
+import { renderPanelHeader } from './native/panelHeader.js';
+import type { AppState } from '../../../types/state/AppState.js';
+import { ChatWidthBreakpoint } from '../../../types/state/AppState.js';
+import { PageObjectId } from '../../../testing/PageObjectId.js';
+import { shallowEqual } from '../../../sdk/store/appStore.js';
 import {
   ExtensionHosts,
   type PanelContentRequest,
   type PanelTargetName,
-} from '../../services/extensionHosts';
+} from '../../services/extensionHosts.js';
 import {
   type PanelName,
   type PanelViewInputs,
@@ -47,7 +47,7 @@ import {
   focusPanelBodyBeforeHeader,
   handleConfirmationOpen,
   handleConfirmationKey,
-} from '../../utils/panelComposition';
+} from '../../utils/panelComposition.js';
 
 const PANEL_PRIORITY: Record<PanelName, number> = {
   error: 100,
@@ -64,13 +64,15 @@ const PANEL_PRIORITY: Record<PanelName, number> = {
 
 /**
  * The test ids the built-in panels carry, so tests and hosts can find them by
- * `PageObjectId`. The same four frames carry them on main.
+ * `PageObjectId`. Main gives the first four frames theirs; the iframe frame's
+ * id is new.
  */
 const PANEL_TEST_ID: Partial<Record<PanelName, PageObjectId>> = {
   error: PageObjectId.CATASTROPHIC_PANEL,
   hydration: PageObjectId.HYDRATING_PANEL,
   custom: PageObjectId.CUSTOM_PANEL,
   disclaimer: PageObjectId.DISCLAIMER_PANEL,
+  iframe: PageObjectId.IFRAME_PANEL,
 };
 
 /** The language pack strings the panels read; the type and selector both derive from it. */

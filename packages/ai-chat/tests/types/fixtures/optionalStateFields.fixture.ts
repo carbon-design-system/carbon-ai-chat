@@ -8,7 +8,7 @@
  */
 
 /**
- * Compiled under `strict: true` by sdkTypes_spec.ts and never run. Fields added to state and to the
+ * Compiled under `strict: true` by sdkTypes.test.ts and never run. Fields added to state and to the
  * objects hosts receive are optional in 1.x, so a host's object written against the older types,
  * with none of them, still compiles. 2.0.0 makes the state fields required.
  */
@@ -21,7 +21,7 @@ import {
   type ErrorData,
   type OnErrorData,
   type PublicChatState,
-} from '../../../src/aiChatEntry';
+} from '../../../src/aiChatEntry.js';
 
 export const olderSdkState: ChatState = {
   messages: [],

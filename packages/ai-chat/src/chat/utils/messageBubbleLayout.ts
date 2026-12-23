@@ -5,12 +5,12 @@
  *  LICENSE file in the root directory of this source tree.
  */
 
-import { MessageResponseTypes } from '../../types/messaging/Messages';
-import type { GenericItem } from '../../types/messaging/Messages';
+import { MessageResponseTypes } from '../../types/messaging/Messages.js';
+import type { GenericItem } from '../../types/messaging/Messages.js';
 import {
   isSingleItemCarousel,
   isFullWidthUserDefined,
-} from '../../sdk/utils/messageUtils';
+} from '../../sdk/utils/messageUtils.js';
 
 /**
  * Maximum width a bubble's content may grow inside the message column.

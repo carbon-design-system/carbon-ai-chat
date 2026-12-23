@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { ConversationState } from '../../types/state/ConversationState';
+import { ConversationState } from '../../types/state/ConversationState.js';
 import {
   HA_END_CHAT,
   HA_SET_HUMAN_AGENT_AVAILABILITY,
@@ -22,11 +22,11 @@ import {
   HA_UPDATE_FILE_UPLOAD_IN_PROGRESS,
   HA_UPDATE_IS_SUSPENDED,
   HA_UPDATE_IS_TYPING,
-} from './humanAgentActions';
-import { type ReducerType } from './reducers';
-import { ServiceDeskCapabilities } from '../../types/config/ServiceDeskConfig';
-import { applyLocalMessageUIState } from './reducerUtils';
-import { ResponseUserProfile } from '../../types/messaging/Messages';
+} from './humanAgentActions.js';
+import { type ReducerType } from './reducers.js';
+import { ServiceDeskCapabilities } from '../../types/config/ServiceDeskConfig.js';
+import { applyLocalMessageUIState } from './reducerUtils.js';
+import { ResponseUserProfile } from '../../types/messaging/Messages.js';
 
 /**
  * Redux reducers for human agent actions.

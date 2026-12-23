@@ -7,7 +7,7 @@
  *  @license
  */
 
-import type { ConversationStatus } from '../../../../types/instance/PublicChatState';
+import type { ConversationStatus } from '../../../../types/instance/PublicChatState.js';
 
 class ConversationState {
   private generation = 0;

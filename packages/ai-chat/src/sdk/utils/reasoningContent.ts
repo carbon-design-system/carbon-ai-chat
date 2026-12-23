@@ -7,11 +7,11 @@
  *  @license
  */
 
-import { LocalMessageItem } from '../../types/messaging/LocalMessageItem';
+import { LocalMessageItem } from '../../types/messaging/LocalMessageItem.js';
 import {
   GenericItem,
   ReasoningStepOpenState,
-} from '../../types/messaging/Messages';
+} from '../../types/messaging/Messages.js';
 
 /**
  * Returns true when reasoning content is something the UI should render.

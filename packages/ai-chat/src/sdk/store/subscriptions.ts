@@ -11,9 +11,9 @@
  * This file contains the subscription functions that run against the redux store.
  */
 
-import { ServiceManager } from '../services/ServiceManager';
+import { ServiceManager } from '../services/ServiceManager.js';
 import isEqual from 'lodash-es/isEqual.js';
-import { refreshLocalization } from '../utils/intlUtils';
+import { refreshLocalization } from '../utils/intlUtils.js';
 
 /**
  * Rebuilds the i18n formatter whenever the active strings or locale change. The

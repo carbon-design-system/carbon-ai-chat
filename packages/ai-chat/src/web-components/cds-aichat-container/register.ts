@@ -8,7 +8,7 @@
  */
 
 import { defineCustomElement } from '@carbon/ai-chat-components/es/globals/register.js';
-import ChatContainer from './cds-aichat-container';
+import ChatContainer from './cds-aichat-container.js';
 
 defineCustomElement(ChatContainer);
 

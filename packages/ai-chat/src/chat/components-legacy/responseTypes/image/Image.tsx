@@ -10,13 +10,13 @@
 import Card from '@carbon/ai-chat-components/es/react/card.js';
 import cx from 'classnames';
 import React, { useCallback, useEffect, useState } from 'react';
-import VisuallyHidden from '../../../components/helpers/VisuallyHidden/VisuallyHidden';
-import { HasClassName } from '../../../../types/utilities/HasClassName';
-import { getURLHostName } from '../../../../sdk/utils/browserUtils';
-import { RESPONSE_TYPE_TIMEOUT_MS } from '../../../../sdk/utils/constants';
+import VisuallyHidden from '../../../components/helpers/VisuallyHidden/VisuallyHidden.js';
+import { HasClassName } from '../../../../types/utilities/HasClassName.js';
+import { getURLHostName } from '../../../../sdk/utils/browserUtils.js';
+import { RESPONSE_TYPE_TIMEOUT_MS } from '../../../../sdk/utils/constants.js';
 import InlineError from '@carbon/ai-chat-components/es/react/inline-error.js';
-import { MarkdownWithDefaults } from '../../../components/helpers/MarkdownWithDefaults/MarkdownWithDefaults';
-import { TextBlock } from '../../../components/helpers/TextBlock/TextBlock';
+import { MarkdownWithDefaults } from '../../../components/helpers/MarkdownWithDefaults/MarkdownWithDefaults.js';
+import { TextBlock } from '../../../components/helpers/TextBlock/TextBlock.js';
 
 interface ClickableImageProps {
   /**

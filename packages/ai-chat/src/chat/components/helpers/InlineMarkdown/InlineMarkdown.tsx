@@ -19,8 +19,8 @@ import { markdownToTokenTree } from '@carbon/ai-chat-components/es/components/ai
 import { validateInlineTree } from '@carbon/ai-chat-components/es/components/aichat-markdown/utils/inline-validation.js';
 import { renderInlineMarkdownInRun } from '@carbon/ai-chat-components/es/components/aichat-markdown/inline-markdown.js';
 
-import { useMarkdownSettings } from '../MarkdownWithDefaults/useMarkdownSettings';
-import { consoleError } from '../../../../sdk/utils/miscUtils';
+import { useMarkdownSettings } from '../MarkdownWithDefaults/useMarkdownSettings.js';
+import { consoleError } from '../../../../sdk/utils/miscUtils.js';
 
 const FALLBACK_CLASS = 'cds-aichat--inline-markdown-fallback';
 

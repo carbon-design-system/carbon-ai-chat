@@ -14,28 +14,28 @@
 
 import cloneDeep from 'lodash-es/cloneDeep.js';
 
-import type { AnnounceMessage } from '../../types/state/AnnounceMessage';
-import type { DerivedConfig } from '../../types/state/AppConfig';
-import type { ThemeState } from '../../types/state/ThemeState';
+import type { AnnounceMessage } from '../../types/state/AnnounceMessage.js';
+import type { DerivedConfig } from '../../types/state/AppConfig.js';
+import type { ThemeState } from '../../types/state/ThemeState.js';
 import type {
   ChatPrompt,
   ViewPartitionState,
-} from '../../types/state/ViewPartitionState';
-import type { MountViewState } from './initialState';
-import type { CatastrophicErrorPanelState } from '../../types/state/panels/CatastrophicErrorPanelState';
-import type { PersistedState } from '../../types/state/PersistedState';
+} from '../../types/state/ViewPartitionState.js';
+import type { MountViewState } from './initialState.js';
+import type { CatastrophicErrorPanelState } from '../../types/state/panels/CatastrophicErrorPanelState.js';
+import type { PersistedState } from '../../types/state/PersistedState.js';
 import type {
   CustomPanelConfigOptions,
   ViewState,
   WorkspaceCustomPanelConfigOptions,
-} from '../../types/instance/apiTypes';
-import type { LocalMessageItem } from '../../types/messaging/LocalMessageItem';
+} from '../../types/instance/apiTypes.js';
+import type { LocalMessageItem } from '../../types/messaging/LocalMessageItem.js';
 import type {
   ConversationalSearchItemCitation,
   IFrameItem,
   Message,
   SearchResult,
-} from '../../types/messaging/Messages';
+} from '../../types/messaging/Messages.js';
 
 const SET_VIEW_VALUE = 'SET_VIEW_VALUE';
 const SET_DERIVED_CONFIG = 'SET_DERIVED_CONFIG';

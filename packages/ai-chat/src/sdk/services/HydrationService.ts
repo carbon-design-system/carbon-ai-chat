@@ -7,20 +7,20 @@
  *  @license
  */
 
-import { LoadedHistory } from '../schema/historyToMessages';
-import actions from '../store/actions';
-import { ConversationState } from '../../types/state/ConversationState';
-import { createWelcomeRequest } from '../utils/messageUtils';
-import { consoleError, consoleWarn, debugLog } from '../utils/miscUtils';
+import { LoadedHistory } from '../schema/historyToMessages.js';
+import actions from '../store/actions.js';
+import { ConversationState } from '../../types/state/ConversationState.js';
+import { createWelcomeRequest } from '../utils/messageUtils.js';
+import { consoleError, consoleWarn, debugLog } from '../utils/miscUtils.js';
 import {
   BusEventPreReset,
   BusEventType,
   MessageSendSource,
-} from '../../types/events/eventBusTypes';
-import { SendOptions } from '../../types/instance/ChatInstance';
-import { MessageRequest } from '../../types/messaging/Messages';
-import { OnErrorType } from '../../types/config/ErrorConfig';
-import type { ServiceManager } from './ServiceManager';
+} from '../../types/events/eventBusTypes.js';
+import { SendOptions } from '../../types/instance/ChatInstance.js';
+import { MessageRequest } from '../../types/messaging/Messages.js';
+import { OnErrorType } from '../../types/config/ErrorConfig.js';
+import type { ServiceManager } from './ServiceManager.js';
 
 /**
  * Options for restarting a conversation.

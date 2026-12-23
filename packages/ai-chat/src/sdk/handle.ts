@@ -7,14 +7,14 @@
  *  @license
  */
 
-import { createConversationInstance } from './services/conversationInstance';
-import { applyConversationConfig } from './services/applyConfig';
-import type { ServiceManager } from './services/ServiceManager';
-import type { ChatClaim } from './registry';
-import type { ChatSDKConfig } from '../types/config/ChatSDKConfig';
-import { createSDKAppConfig } from './sdkAppConfig';
-import type { ChatSDKInstance } from '../types/instance/ChatSDKInstance';
-import type { PublicChatState } from '../types/instance/PublicChatState';
+import { createConversationInstance } from './services/conversationInstance.js';
+import { applyConversationConfig } from './services/applyConfig.js';
+import type { ServiceManager } from './services/ServiceManager.js';
+import type { ChatClaim } from './registry.js';
+import type { ChatSDKConfig } from '../types/config/ChatSDKConfig.js';
+import { createSDKAppConfig } from './sdkAppConfig.js';
+import type { ChatSDKInstance } from '../types/instance/ChatSDKInstance.js';
+import type { PublicChatState } from '../types/instance/PublicChatState.js';
 
 /**
  * What `createChatSDK` hands back: the conversation, plus the verbs that end

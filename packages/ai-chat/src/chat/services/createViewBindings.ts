@@ -7,28 +7,28 @@
  *  @license
  */
 
-import type { ChatMountState } from './chatMountState';
+import type { ChatMountState } from './chatMountState.js';
 
-import type { ViewBindings } from '../../sdk/services/viewBindings';
+import type { ViewBindings } from '../../sdk/services/viewBindings.js';
 
-import { MessagePresentationAdapter } from './MessagePresentationAdapter';
+import { MessagePresentationAdapter } from './MessagePresentationAdapter.js';
 
-import { ViewService } from './ViewService';
+import { ViewService } from './ViewService.js';
 
-import { createLoadingCounters } from './loadingCounters';
+import { createLoadingCounters } from './loadingCounters.js';
 
-import type { PortAnnouncement } from '../../sdk/services/messaging/presentationPort';
+import type { PortAnnouncement } from '../../sdk/services/messaging/presentationPort.js';
 
-import type { AnnounceMessage } from '../../types/state/AnnounceMessage';
+import type { AnnounceMessage } from '../../types/state/AnnounceMessage.js';
 
 import {
   hasCustomPromptLine,
   requestComposerFocus,
-} from '../utils/customPromptLine';
+} from '../utils/customPromptLine.js';
 
-import { viewActions } from '../state';
+import { viewActions } from '../state/index.js';
 
-import { chatStore } from './attachChatView';
+import { chatStore } from './attachChatView.js';
 
 /**
  * Builds the prebuilt interface's implementation of every view port. The

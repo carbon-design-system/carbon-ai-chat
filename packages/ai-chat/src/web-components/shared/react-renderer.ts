@@ -9,8 +9,8 @@
 
 import type { ComponentType } from 'react';
 
-import type { ChatAppEntryProps } from '../../chat/ChatAppEntry';
-import { resolvablePromise } from '../../sdk/utils/resolvablePromise';
+import type { ChatAppEntryProps } from '../../chat/ChatAppEntry.js';
+import { resolvablePromise } from '../../sdk/utils/resolvablePromise.js';
 
 /**
  * Private seam between `cds-aichat-container` and whatever renders the React

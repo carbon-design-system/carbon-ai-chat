@@ -14,9 +14,9 @@
  * owns.
  */
 
-import type { ChatSDKConfig } from '../../types/config/ChatSDKConfig';
-import type { PersistedHumanAgentState } from '../../types/state/PersistedHumanAgentState';
-import type { ServiceManager } from '../services/ServiceManager';
+import type { ChatSDKConfig } from '../../types/config/ChatSDKConfig.js';
+import type { PersistedHumanAgentState } from '../../types/state/PersistedHumanAgentState.js';
+import type { ServiceManager } from '../services/ServiceManager.js';
 
 /** The fields of a saved agent connection. Anything else is ignored. */
 const HUMAN_AGENT_STATE_KEYS = [

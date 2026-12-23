@@ -8,25 +8,25 @@
  */
 
 import ArrowRight16 from '@carbon/icons/es/arrow--right/16.js';
-import { carbonIconToReact } from '../../../utils/carbonIcon';
+import { carbonIconToReact } from '../../../utils/carbonIcon.js';
 
 import React from 'react';
-import { useIntl } from '../../../hooks/useIntl';
+import { useIntl } from '../../../hooks/useIntl.js';
 
-import { useSelector } from '../../../hooks/useSelector';
+import { useSelector } from '../../../hooks/useSelector.js';
 
-import { useServiceManager } from '../../../hooks/useServiceManager';
+import { useServiceManager } from '../../../hooks/useServiceManager.js';
 
-import { AppState } from '../../../../types/state/AppState';
+import { AppState } from '../../../../types/state/AppState.js';
 
-import { getURLHostName } from '../../../../sdk/utils/browserUtils';
+import { getURLHostName } from '../../../../sdk/utils/browserUtils.js';
 
-import VisuallyHidden from '../../../components/helpers/VisuallyHidden/VisuallyHidden';
-import { IFrameItem } from '../../../../types/messaging/Messages';
+import VisuallyHidden from '../../../components/helpers/VisuallyHidden/VisuallyHidden.js';
+import { IFrameItem } from '../../../../types/messaging/Messages.js';
 
-import { Image } from '../image/Image';
+import { Image } from '../image/Image.js';
 
-import { viewActions } from '../../../state';
+import { viewActions } from '../../../state/index.js';
 
 interface IFramePreviewCardComponentProps {
   /**
