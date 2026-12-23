@@ -8,7 +8,7 @@
  */
 
 /**
- * Compiled under `strict: true` by sdkTypes_spec.ts and never run. Every line must compile, and every
+ * Compiled under `strict: true` by sdkTypes.test.ts and never run. Every line must compile, and every
  * `@ts-expect-error` must fail to. The spec also reads the `*Probe` aliases to check that
  * `PublicConfig` is not assignable to `ChatSDKConfig`.
  */
@@ -28,13 +28,13 @@ import {
   type ServiceDesk,
   type ServiceDeskFactoryParameters,
   type ServiceDeskPublicConfig,
-} from '../../../src/serverEntry';
+} from '../../../src/serverEntry.js';
 // The SDK base types stay out of the package entries in 1.x, so they come from their modules.
-import type { ChatSDKConfig } from '../../../src/types/config/ChatSDKConfig';
-import type { ChatSDKConfigMessaging } from '../../../src/types/config/ChatSDKConfigMessaging';
-import type { ChatSDKPersistedStateConfig } from '../../../src/types/config/ChatSDKPersistedStateConfig';
-import type { ChatSDKServiceDeskConfig } from '../../../src/types/config/ChatSDKServiceDeskConfig';
-import type { ChatSDKInstance } from '../../../src/types/instance/ChatSDKInstance';
+import type { ChatSDKConfig } from '../../../src/types/config/ChatSDKConfig.js';
+import type { ChatSDKConfigMessaging } from '../../../src/types/config/ChatSDKConfigMessaging.js';
+import type { ChatSDKPersistedStateConfig } from '../../../src/types/config/ChatSDKPersistedStateConfig.js';
+import type { ChatSDKServiceDeskConfig } from '../../../src/types/config/ChatSDKServiceDeskConfig.js';
+import type { ChatSDKInstance } from '../../../src/types/instance/ChatSDKInstance.js';
 
 declare const serviceDesk: ServiceDesk;
 

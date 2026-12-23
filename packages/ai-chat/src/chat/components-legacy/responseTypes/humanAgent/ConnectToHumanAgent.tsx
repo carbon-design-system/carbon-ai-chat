@@ -9,20 +9,20 @@
 
 import React from 'react';
 
-import { HasServiceManager } from '../../../hocs/withServiceManager';
-import { AppState } from '../../../../types/state/AppState';
-import { HasRequestFocus } from '../../../../types/utilities/HasRequestFocus';
-import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem';
-import { useSelector } from '../../../hooks/useSelector';
-import { usePublicChatState } from '../../../hooks/usePublicChatState';
-import { useMessageItem } from '../../../hooks/useDrawnMessageItems';
-import { shallowEqual } from '../../../../sdk/store/appStore';
-import { humanAgentDisplayStateOf } from '../../../../sdk/store/selectors';
-import { RealConnectToHumanAgent } from './RealConnectToHumanAgent';
+import { HasServiceManager } from '../../../hocs/withServiceManager.js';
+import { AppState } from '../../../../types/state/AppState.js';
+import { HasRequestFocus } from '../../../../types/utilities/HasRequestFocus.js';
+import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem.js';
+import { useSelector } from '../../../hooks/useSelector.js';
+import { usePublicChatState } from '../../../hooks/usePublicChatState.js';
+import { useMessageItem } from '../../../hooks/useDrawnMessageItems.js';
+import { shallowEqual } from '../../../../sdk/store/appStore.js';
+import { humanAgentDisplayStateOf } from '../../../../sdk/store/selectors.js';
+import { RealConnectToHumanAgent } from './RealConnectToHumanAgent.js';
 import {
   ConnectToHumanAgentItem,
   MessageResponse,
-} from '../../../../types/messaging/Messages';
+} from '../../../../types/messaging/Messages.js';
 
 interface ConnectToHumanAgentProps extends HasServiceManager, HasRequestFocus {
   /**

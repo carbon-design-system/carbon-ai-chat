@@ -9,11 +9,11 @@
 
 import { useContext } from 'react';
 import { useSyncExternalStoreWithSelector } from 'use-sync-external-store/shim/with-selector.js';
-import { ChatContext } from '../contexts/ChatContext';
+import { ChatContext } from '../contexts/ChatContext.js';
 import type {
   ChatMountState,
   ChatMountStateSnapshot,
-} from '../services/chatMountState';
+} from '../services/chatMountState.js';
 
 /** Returns the mount's state, which stays the same for the mount. */
 function useChatMountStateInstance(): ChatMountState {

@@ -7,17 +7,17 @@
  *  @license
  */
 
-import type { ServiceManager } from '../services/ServiceManager';
+import type { ServiceManager } from '../services/ServiceManager.js';
 import type {
   MessageRequest,
   MessageRequestHistory,
   MessageResponseHistory,
-} from '../../types/messaging/Messages';
-import actions from '../store/actions';
+} from '../../types/messaging/Messages.js';
+import actions from '../store/actions.js';
 import {
   isHumanAgentLocalOwner,
   isHumanAgentMessageOwner,
-} from '../store/messageOwnership';
+} from '../store/messageOwnership.js';
 
 /** Shared renderers keep HAA metadata on its existing synchronous write path. */
 export function mergeMessageHistoryFromView(

@@ -23,18 +23,18 @@ import {
   insertHighlightMarkdown,
   sortCitations,
 } from '@carbon/ai-chat-components/es/components/aichat-conversational-search/citation-utils.js';
-import { ScrollElementIntoViewFunction } from '../../../components-legacy/MessagesComponent';
-import { useSelector } from '../../../hooks/useSelector';
-import { shallowEqual } from '../../../../sdk/store/appStore';
-import { deriveStreamingItemText } from '../../../../sdk/utils/streamingUtils';
-import { AppState } from '../../../../types/state/AppState';
-import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem';
-import { ConversationalSearchItem } from '../../../../types/messaging/Messages';
+import { ScrollElementIntoViewFunction } from '../../../components-legacy/MessagesComponent.js';
+import { useSelector } from '../../../hooks/useSelector.js';
+import { shallowEqual } from '../../../../sdk/store/appStore.js';
+import { deriveStreamingItemText } from '../../../../sdk/utils/streamingUtils.js';
+import { AppState } from '../../../../types/state/AppState.js';
+import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem.js';
+import { ConversationalSearchItem } from '../../../../types/messaging/Messages.js';
 import InlineError from '@carbon/ai-chat-components/es/react/inline-error.js';
-import { MarkdownWithDefaults } from '../../helpers/MarkdownWithDefaults/MarkdownWithDefaults';
-import { CitationsErrorBoundary } from './CitationsErrorBoundary';
+import { MarkdownWithDefaults } from '../../helpers/MarkdownWithDefaults/MarkdownWithDefaults.js';
+import { CitationsErrorBoundary } from './CitationsErrorBoundary.js';
 
-const Citations = lazy(() => import('./ConversationalSearchCitations'));
+const Citations = lazy(() => import('./ConversationalSearchCitations.js'));
 const SkeletonPlaceholder = createComponent({
   tagName: SkeletonPlaceholderElement.is,
   elementClass: SkeletonPlaceholderElement,

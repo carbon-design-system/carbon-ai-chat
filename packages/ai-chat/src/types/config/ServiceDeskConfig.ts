@@ -7,16 +7,16 @@
  *  @license
  */
 
-import { DeepPartial } from '../utilities/DeepPartial';
+import { DeepPartial } from '../utilities/DeepPartial.js';
 
 import {
   ResponseUserProfile,
   MessageRequest,
   MessageResponse,
-} from '../messaging/Messages';
-import type { ChatInstance } from '../instance/ChatInstance';
-import type { ChatSDKServiceDeskConfig } from './ChatSDKServiceDeskConfig';
-import type { FileUploadCapabilities } from '../instance/FileUploadCapabilities';
+} from '../messaging/Messages.js';
+import type { ChatInstance } from '../instance/ChatInstance.js';
+import type { ChatSDKServiceDeskConfig } from './ChatSDKServiceDeskConfig.js';
+import type { FileUploadCapabilities } from '../instance/FileUploadCapabilities.js';
 
 // Canonical declarations live in @carbon/ai-chat-components; local
 // re-declarations here own the consumer-facing JSDoc + `@category` so
@@ -283,6 +283,9 @@ export interface ServiceDeskCallback<TPersistedStateType = unknown> {
    * When Carbon AI Chat is reloaded, the data provided here will be returned to the service desk via the
    * ServiceDeskFactoryParameters.persistedState property. This data may also be retrieved by using the
    * {@link persistedState} method.
+   *
+   * In 2.0.0 this state survives a reload only when the host saves `humanAgentState` through
+   * {@link PublicConfig.persistedState}.
    *
    * @param state The state to update.
    * @param mergeWithCurrent Indicates if the new state should be merged into the existing state. If false, then the

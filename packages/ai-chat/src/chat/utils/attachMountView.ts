@@ -9,15 +9,15 @@
 
 import { setVarsForSelector } from '@carbon/ai-chat-components/es/globals/utils/dynamic-css-var-sheet.js';
 
-import type { ServiceManager } from '../../sdk/services/ServiceManager';
-import { slotSource } from '../../sdk/services/slotTracking';
-import { viewActions } from '../state';
-import { ChatMountState } from '../services/chatMountState';
-import { createViewBindings } from '../services/createViewBindings';
-import { ExtensionHosts } from '../services/extensionHosts';
-import { ThemeWatcherService } from '../services/ThemeWatcherService';
-import { chatStore } from '../services/attachChatView';
-import { getWindowSize } from './windowSize';
+import type { ServiceManager } from '../../sdk/services/ServiceManager.js';
+import { slotSource } from '../../sdk/services/slotTracking.js';
+import { viewActions } from '../state/index.js';
+import { ChatMountState } from '../services/chatMountState.js';
+import { createViewBindings } from '../services/createViewBindings.js';
+import { ExtensionHosts } from '../services/extensionHosts.js';
+import { ThemeWatcherService } from '../services/ThemeWatcherService.js';
+import { chatStore } from '../services/attachChatView.js';
+import { getWindowSize } from './windowSize.js';
 
 let bootContainerRulesInstalled = false;
 

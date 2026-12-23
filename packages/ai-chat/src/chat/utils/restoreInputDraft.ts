@@ -8,13 +8,16 @@
  */
 
 import type { PromptLineElement } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/index.js';
-import type { ServiceManager } from '../../sdk/services/ServiceManager';
+import type { ServiceManager } from '../../sdk/services/ServiceManager.js';
 import {
   selectInputState,
   selectIsInputToHumanAgent,
-} from '../../sdk/store/selectors';
-import { hasCustomPromptLine } from './customPromptLine';
-import { isPlainTextDoc, literalTextToDoc } from '../../sdk/utils/inputContent';
+} from '../../sdk/store/selectors.js';
+import { hasCustomPromptLine } from './customPromptLine.js';
+import {
+  isPlainTextDoc,
+  literalTextToDoc,
+} from '../../sdk/utils/inputContent.js';
 
 export async function restoreInputDraft(
   serviceManager: ServiceManager,

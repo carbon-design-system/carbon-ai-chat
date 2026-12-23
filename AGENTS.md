@@ -7,7 +7,7 @@ It is a **router**: find your package and your task below, then read the linked 
 A few things hold everywhere, regardless of what you touch:
 
 - **`next` is the branch for the chat's next major version; `main` is the current release line.** When you find a bug on `next`, ask the user before you look for it on `main`. If `main` has it too, decide with the user whether to fix it there as well.
-- **Tests and workspace deps read built output** (`dist/es/`, `es/`), not TS sources. A fresh checkout or worktree needs `npm install && npm run aiChat:build`. Before a test that reads built output, show the build is current; existing output or an earlier exit 0 is not proof → [build preflight](references/commands.md#build-preflight). Guidance-only edits need no build.
+- **Tests and workspace deps read built output** (`es/`), not TS sources. A fresh checkout or worktree needs `npm install && npm run aiChat:build`. Before a test that reads built output, show the build is current; existing output or an earlier exit 0 is not proof → [build preflight](references/commands.md#build-preflight). Guidance-only edits need no build.
 - **Ask before you start a build or watcher the user didn't request.** Most developers keep `npm run aiChat:start` running, and a parallel build races it.
 - **Keep worktrees outside the checkout.** One nested inside it, including Claude Code's `.claude/worktrees/`, resolves packages and Nx from the main checkout, so its builds and tests run against the wrong code → [commands.md](references/commands.md#worktrees-outside-the-checkout).
 - **Edit source, not generated output**: `dist/`, `es/`, `storybook-static/`, `storybook-react-static/`, `node_modules/`, `packages/ai-chat-components/custom-elements.json`, `packages/ai-chat/custom-elements.json`, `telemetry.yml`, and the release-owned `packages/ai-chat/docs/api/markdown/` and `packages/ai-chat/docs/api/symbol-index.json` → [docs guidance](packages/ai-chat/docs/AGENTS.md). Skip them in discovery and regenerate them with the documented commands. When a check needs them, inspect only a changed component's regenerated manifest entry or a changed symbol's locally rendered TypeDoc page.
@@ -42,6 +42,7 @@ Read that package's `AGENTS.md` before your first edit. Each one routes onward t
 | Commits, sign-off, branches, PR titles, merging, license headers | [conventions.md](references/conventions.md) |
 | Building, testing, linting, or using prettier | [commands.md](references/commands.md) |
 | Reading a pushed PR's CI | [pr-ci.md](references/pr-ci.md) |
+| Writing or changing a test case in either chat package: its scenario, title, helpers, doubles, cleanup, and waits | [writing-tests.md](references/writing-tests.md) |
 | Adding a root-level Node script (`scripts/` vs `tools/`) | [commands.md](references/commands.md#scripts-vs-tools) |
 | Choosing a gate before shipping, and reporting its result | [definition-of-done.md](references/definition-of-done.md) |
 | Measuring a diff before review (PR size, complexity, coupling, smells, size vs precedent) | [measuring.md](references/measuring.md) |

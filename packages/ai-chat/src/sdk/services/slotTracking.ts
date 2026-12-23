@@ -13,22 +13,22 @@ import {
   type BusEventCustomFooterSlot,
   type BusEventCustomRequestFooterSlot,
   type BusEventUserDefinedResponse,
-} from '../../types/events/eventBusTypes';
-import type { TypeAndHandler } from '../../types/instance/EventHandlers';
-import type { MessageState } from '../../types/config/MessagingConfig';
+} from '../../types/events/eventBusTypes.js';
+import type { TypeAndHandler } from '../../types/instance/EventHandlers.js';
+import type { MessageState } from '../../types/config/MessagingConfig.js';
 import type {
   GenericItem,
   Message,
   MessageRequest,
   MessageResponse,
-} from '../../types/messaging/Messages';
-import type { DeepPartial } from '../../types/utilities/DeepPartial';
+} from '../../types/messaging/Messages.js';
+import type { DeepPartial } from '../../types/utilities/DeepPartial.js';
 import {
   createValueStore,
   type ReadableValueStore,
   type ValueStore,
-} from '../store/valueStore';
-import type { ServiceManager } from './ServiceManager';
+} from '../store/valueStore.js';
+import type { ServiceManager } from './ServiceManager.js';
 
 // The public `RenderUserDefinedState` and `RenderCustomMessageFooterState` live
 // in a types module that imports React, which SDK code can't reach. These
@@ -235,16 +235,10 @@ function slotSource(serviceManager: ServiceManager): SlotSource {
   };
 }
 
-export {
-  attachSlotTracking,
-  collectRequestFooters,
-  EMPTY as EMPTY_SLOT_RECORDS,
-  slotSource,
-};
+export { attachSlotTracking, EMPTY as EMPTY_SLOT_RECORDS, slotSource };
 export type {
   CustomFooterSlotState,
   CustomRequestFooterSlotState,
   SlotSource,
-  SlotStores,
   UserDefinedSlotState,
 };

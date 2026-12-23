@@ -11,7 +11,7 @@ import type {
   Message,
   MessageRequest,
   MessageResponse,
-} from '../../../../types/messaging/Messages';
+} from '../../../../types/messaging/Messages.js';
 
 /** The conversation's messages in order, as the store holds them. */
 interface TurnMessages {

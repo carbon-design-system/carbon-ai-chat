@@ -22,11 +22,10 @@ const hosts = [
   {
     name: 'ChatContainer',
     source: 'src/web-components/cds-aichat-container/cds-aichat-container.ts',
-    module:
-      'dist/es/web-components/cds-aichat-container/cds-aichat-container.js',
+    module: 'es/web-components/cds-aichat-container/cds-aichat-container.js',
     barrel: {
       source: 'src/web-components/cds-aichat-container/index.ts',
-      module: 'dist/es/web-components/cds-aichat-container/index.js',
+      module: 'es/web-components/cds-aichat-container/index.js',
     },
     registrationSource: 'src/web-components/cds-aichat-container/register.ts',
     attributesInterface: {
@@ -39,10 +38,10 @@ const hosts = [
     source:
       'src/web-components/cds-aichat-custom-element/cds-aichat-custom-element.ts',
     module:
-      'dist/es/web-components/cds-aichat-custom-element/cds-aichat-custom-element.js',
+      'es/web-components/cds-aichat-custom-element/cds-aichat-custom-element.js',
     barrel: {
       source: 'src/web-components/cds-aichat-custom-element/index.ts',
-      module: 'dist/es/web-components/cds-aichat-custom-element/index.js',
+      module: 'es/web-components/cds-aichat-custom-element/index.js',
     },
     attributesInterface: {
       name: 'CdsAiChatCustomElementAttributes',
@@ -76,7 +75,7 @@ export default {
       configBases,
       basePath,
       hosts,
-      typeModule: 'dist/types/aiChatEntry.d.ts',
+      typeModule: 'es/aiChatEntry.d.ts',
     }),
   ],
 };

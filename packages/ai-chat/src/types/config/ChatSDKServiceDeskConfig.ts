@@ -7,7 +7,7 @@
  *  @license
  */
 
-import type { ScreenShareState } from './ServiceDeskConfig';
+import type { ScreenShareState } from './ServiceDeskConfig.js';
 
 /**
  * The service desk settings a conversation uses with no interface. {@link ServiceDeskPublicConfig}

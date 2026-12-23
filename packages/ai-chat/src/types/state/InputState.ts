@@ -7,9 +7,9 @@
  *  @license
  */
 
-import type { FileUpload } from '../config/ServiceDeskConfig';
-import type { StructuredData } from '../messaging/Messages';
-import type { FileUploadCapabilities } from '../instance/FileUploadCapabilities';
+import type { FileUpload } from '../config/ServiceDeskConfig.js';
+import type { StructuredData } from '../messaging/Messages.js';
+import type { FileUploadCapabilities } from '../instance/FileUploadCapabilities.js';
 import type { JSONContent } from '@tiptap/core';
 
 /**
@@ -154,6 +154,8 @@ interface InputState extends FileUploadCapabilities {
    * In-flight and completed file uploads initiated via {@link UploadConfig.onFileUpload}.
    * Each entry tracks the lifecycle of one file.  The widget rebuilds
    * `pendingStructuredData` whenever this array changes.
+   *
+   * @internal
    */
   pendingUploads: TrackedUpload[];
 
@@ -168,4 +170,4 @@ interface InputState extends FileUploadCapabilities {
   pendingStructuredData?: StructuredData;
 }
 
-export type { InputState };
+export type { InputState, StopStreamingButtonState };

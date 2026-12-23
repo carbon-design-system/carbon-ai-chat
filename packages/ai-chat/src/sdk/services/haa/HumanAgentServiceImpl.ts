@@ -7,18 +7,18 @@
  *  @license
  */
 
-import { captureMessageEvent } from '../../utils/messageEventOwnership';
+import { captureMessageEvent } from '../../utils/messageEventOwnership.js';
 import cloneDeep from 'lodash-es/cloneDeep.js';
 import isEqual from 'lodash-es/isEqual.js';
 import merge from 'lodash-es/merge.js';
-import { DeepPartial } from '../../../types/utilities/DeepPartial';
+import { DeepPartial } from '../../../types/utilities/DeepPartial.js';
 
-import inputItemToLocalItem from '../../schema/inputItemToLocalItem';
+import inputItemToLocalItem from '../../schema/inputItemToLocalItem.js';
 import {
   createLocalMessageForInlineError,
   outputItemToLocalItem,
-} from '../../schema/outputItemToLocalItem';
-import actions from '../../store/actions';
+} from '../../schema/outputItemToLocalItem.js';
+import actions from '../../store/actions.js';
 import {
   agentUpdateIsTyping,
   endChat,
@@ -32,15 +32,15 @@ import {
   setShowScreenShareRequest,
   updateCapabilities,
   updateFilesUploadInProgress,
-} from '../../store/humanAgentActions';
-import { FileUpload } from '../../../types/config/ServiceDeskConfig';
+} from '../../store/humanAgentActions.js';
+import { FileUpload } from '../../../types/config/ServiceDeskConfig.js';
 import {
   LocalMessageItem,
   MessageErrorState,
-} from '../../../types/messaging/LocalMessageItem';
-import { FileStatusValue } from '../../utils/constants';
-import { deepFreeze } from '../../utils/lang/objectUtils';
-import { resolveOrTimeout } from '../../utils/lang/promiseUtils';
+} from '../../../types/messaging/LocalMessageItem.js';
+import { FileStatusValue } from '../../utils/constants.js';
+import { deepFreeze } from '../../utils/lang/objectUtils.js';
+import { resolveOrTimeout } from '../../utils/lang/promiseUtils.js';
 import {
   addDefaultsToMessage,
   createMessageRequestForFileUpload,
@@ -50,19 +50,19 @@ import {
   hasServiceDesk,
   isConnectToHumanAgent,
   isResponse,
-} from '../../utils/messageUtils';
-import { assertType, consoleError, debugLog } from '../../utils/miscUtils';
+} from '../../utils/messageUtils.js';
+import { assertType, consoleError, debugLog } from '../../utils/miscUtils.js';
 import {
   ResolvablePromise,
   resolvablePromise,
-} from '../../utils/resolvablePromise';
-import { ServiceManager } from '../ServiceManager';
+} from '../../utils/resolvablePromise.js';
+import { ServiceManager } from '../ServiceManager.js';
 import {
   HumanAgentsOnlineStatus,
   CreateHumanAgentServiceFunction,
   HumanAgentService,
   StartConversationOptions,
-} from './HumanAgentService';
+} from './HumanAgentService.js';
 import {
   addHumanAgentEndChatMessage,
   addAssistantReturnMessage,
@@ -70,7 +70,7 @@ import {
   createHumanAgentLocalMessage,
   LocalAndOriginalMessagesPair,
   toPair,
-} from './humanAgentUtils';
+} from './humanAgentUtils.js';
 import {
   HumanAgentMessageType,
   ResponseUserProfile,
@@ -79,10 +79,10 @@ import {
   MessageResponse,
   MessageResponseTypes,
   TextItem,
-} from '../../../types/messaging/Messages';
-import type { ConversationAppConfig } from '../../../types/state/ConversationState';
-import type { ChatSDKServiceDeskConfig } from '../../../types/config/ChatSDKServiceDeskConfig';
-import { OnErrorType } from '../../../types/config/ErrorConfig';
+} from '../../../types/messaging/Messages.js';
+import type { ConversationAppConfig } from '../../../types/state/ConversationState.js';
+import type { ChatSDKServiceDeskConfig } from '../../../types/config/ChatSDKServiceDeskConfig.js';
+import { OnErrorType } from '../../../types/config/ErrorConfig.js';
 import {
   AdditionalDataToAgent,
   AgentAvailability,
@@ -93,14 +93,14 @@ import {
   ServiceDeskCapabilities,
   ServiceDeskErrorInfo,
   ServiceDeskFactoryParameters,
-} from '../../../types/config/ServiceDeskConfig';
+} from '../../../types/config/ServiceDeskConfig.js';
 import {
   BusEventHumanAgentPreEndChat,
   BusEventHumanAgentPreReceive,
   BusEventHumanAgentPreSend,
   BusEventHumanAgentPreStartChat,
   BusEventType,
-} from '../../../types/events/eventBusTypes';
+} from '../../../types/events/eventBusTypes.js';
 import { JSONContent } from '@tiptap/core';
 
 /**

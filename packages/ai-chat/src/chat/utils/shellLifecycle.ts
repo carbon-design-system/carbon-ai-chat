@@ -10,39 +10,39 @@
 import cx from 'classnames';
 import type { JSONContent } from '@tiptap/core';
 
-import type { ChatMountState } from '../services/chatMountState';
+import type { ChatMountState } from '../services/chatMountState.js';
 
-import type { AppState, TrackedUpload } from '../../types/state/AppState';
+import type { AppState, TrackedUpload } from '../../types/state/AppState.js';
 
-import { ChatWidthBreakpoint } from '../../types/state/AppState';
+import { ChatWidthBreakpoint } from '../../types/state/AppState.js';
 
-import { CarbonTheme } from '../../types/config/CarbonTheme';
+import { CarbonTheme } from '../../types/config/CarbonTheme.js';
 
 import {
   MessageSendSource,
   BusEventType,
-} from '../../types/events/eventBusTypes';
+} from '../../types/events/eventBusTypes.js';
 
-import type { FileUpload } from '../../types/config/ServiceDeskConfig';
+import type { FileUpload } from '../../types/config/ServiceDeskConfig.js';
 
-import type { ExtensionHosts } from '../services/extensionHosts';
+import type { ExtensionHosts } from '../services/extensionHosts.js';
 
-import type { MessagesComponentClass } from '../components-legacy/MessagesComponent';
+import type { MessagesComponentClass } from '../components-legacy/MessagesComponent.js';
 
 import type {
   ShellLayoutInputs,
   ShellLayoutTargets,
-} from '../components/shell/renderShellLayout';
+} from '../components/shell/renderShellLayout.js';
 
 import type {
   PanelViewInputs,
   PanelCompositionCallbacks,
-} from './panelComposition';
+} from './panelComposition.js';
 
-import type { InputFunctions, InputProps } from './inputTypes';
-import type { IntlShape } from '../../sdk/utils/i18n';
+import type { InputFunctions, InputProps } from './inputTypes.js';
+import type { IntlShape } from '../../sdk/utils/i18n.js';
 
-import type { MainWindowFunctions } from '../../types/utilities/MainWindowFunctions';
+import type { MainWindowFunctions } from '../../types/utilities/MainWindowFunctions.js';
 
 import {
   InputCallbacks,
@@ -50,14 +50,14 @@ import {
   shouldDisableInput,
   shouldDisableSend,
   isUploadButtonDisabled,
-} from '../services/inputCallbacks';
+} from '../services/inputCallbacks.js';
 
-import { HumanAgentCallbacks } from '../services/humanAgentCallbacks';
+import { HumanAgentCallbacks } from '../services/humanAgentCallbacks.js';
 
-import { WindowOpenState } from '../services/windowOpenState';
-import { fireUserEvent } from '../services/fireUserEvent';
+import { WindowOpenState } from '../services/windowOpenState.js';
+import { fireUserEvent } from '../services/fireUserEvent.js';
 
-import { shallowEqual } from '../../sdk/store/appStore';
+import { shallowEqual } from '../../sdk/store/appStore.js';
 
 import {
   humanAgentDisplayStateOf,
@@ -66,60 +66,63 @@ import {
   selectInputFieldVisible,
   selectInputUploadAndStreamingFields,
   selectStopStreamingButtonVisible,
-} from '../../sdk/store/selectors';
+} from '../../sdk/store/selectors.js';
 
-import { getDerivedState } from './derivedState';
-import type { PublicChatState } from '../../types/instance/PublicChatState';
+import { getDerivedState } from './derivedState.js';
+import type { PublicChatState } from '../../types/instance/PublicChatState.js';
 
-import { requestFocus as focusTargets } from './focusManager';
+import { requestFocus as focusTargets } from './focusManager.js';
 
-import { connectMobileViewportLayout } from './mobileViewportLayout';
+import { connectMobileViewportLayout } from './mobileViewportLayout.js';
 
-import { injectStyles } from './styleInjection';
+import { injectStyles } from './styleInjection.js';
 
-import { observeResize } from './resizeObserver';
+import { observeResize } from './resizeObserver.js';
 
-import { updateHistoryMobileDetection } from './historyMobileDetection';
+import { updateHistoryMobileDetection } from './historyMobileDetection.js';
 
-import { calculateChatWidthBreakpoint } from './breakpointUtils';
+import { calculateChatWidthBreakpoint } from './breakpointUtils.js';
 
-import { createAssistantUploadCallbacks } from './assistantUploadCallbacks';
+import { createAssistantUploadCallbacks } from './assistantUploadCallbacks.js';
 
-import { createPanelCallbacks } from './panelCallbacks';
+import { createPanelCallbacks } from './panelCallbacks.js';
 
 import {
   composerHasFocus,
   requestComposerFocus,
   selectCustomPromptLineVisible,
-} from './customPromptLine';
+} from './customPromptLine.js';
 
-import { matchesShortcut } from './keyboardUtils';
+import { matchesShortcut } from './keyboardUtils.js';
 
-import { getDeepActiveElement, SCROLLBAR_WIDTH } from './domUtils';
+import { getDeepActiveElement, SCROLLBAR_WIDTH } from './domUtils.js';
 
 import {
   consoleError,
   consoleWarn,
   isEnableDebugLog,
-} from '../../sdk/utils/miscUtils';
+} from '../../sdk/utils/miscUtils.js';
 
 import {
   IS_PHONE,
   IS_PHONE_IN_PORTRAIT_MODE,
   isBrowser,
-} from '../../sdk/utils/browserUtils';
+} from '../../sdk/utils/browserUtils.js';
 
-import { convertCSSVariablesToString, getThemeClassNames } from './styleUtils';
+import {
+  convertCSSVariablesToString,
+  getThemeClassNames,
+} from './styleUtils.js';
 
 import {
   WriteableElementName,
   FileStatusValue,
-} from '../../sdk/utils/constants';
+} from '../../sdk/utils/constants.js';
 
 import {
   hasMeaningfulContent,
   observeWriteableElementPresence,
-} from './writeableElementPresence';
+} from './writeableElementPresence.js';
 
 import {
   adoptOnRoot,
@@ -131,12 +134,12 @@ import {
   answerPrompt,
   DEFAULT_CUSTOM_PANEL_CONFIG_OPTIONS,
   viewActions,
-} from '../state';
+} from '../state/index.js';
 
-import { chatStore } from '../services/attachChatView';
+import { chatStore } from '../services/attachChatView.js';
 
-import { joinPersistedState } from '../state';
-import { writeableElementsOf } from './writeableElements';
+import { joinPersistedState } from '../state/index.js';
+import { writeableElementsOf } from './writeableElements.js';
 
 const applicationStylesheet =
   typeof CSSStyleSheet !== 'undefined' ? new CSSStyleSheet() : null;
@@ -222,8 +225,6 @@ export function selectShellState(state: AppState) {
       state.view.persistedToBrowserStorage.disclaimersAccepted,
     homeScreenOpen:
       state.view.persistedToBrowserStorage.homeScreenState.isHomeScreenOpen,
-    hasSentNonWelcomeMessage:
-      state.persistedToBrowserStorage.hasSentNonWelcomeMessage,
     catastrophicErrorType: state.view.catastrophicErrorType,
     catastrophicErrorPanelState: state.view.catastrophicErrorPanelState,
     workspacePanelState: state.view.workspacePanelState,
@@ -261,7 +262,8 @@ export class ShellLifecycle {
   private mobileEnabled?: boolean;
   private transformIcon?: ShellLayoutInputs['header']['transformIcon'];
   private styleInputs?: unknown[];
-  private announcementInputs?: unknown[];
+  /** Whether the home screen showed at the last loaded render. */
+  private homeScreenShown?: boolean;
   private hadComposerFocus = false;
   private focusFrame?: number;
   private renderedPromptLine?: boolean;
@@ -386,6 +388,24 @@ export class ShellLifecycle {
     this.contentRevision = contentRevision ?? this.initialContentRevision;
   }
 
+  /**
+   * Starts window state stopped by `disconnectWindowState`. Before this owner
+   * connects it does nothing: `connect` starts window state itself.
+   */
+  connectWindowState() {
+    if (this.connected) {
+      this.window.connect();
+    }
+  }
+
+  /**
+   * Stops window state until the next connect: cancels its close and focus
+   * work, and the next connect takes hydration focus again.
+   */
+  disconnectWindowState() {
+    this.window.disconnect();
+  }
+
   /** Forgets delivered content, so the next layout offers it again. */
   forgetContent() {
     this.previousContent = undefined;
@@ -466,6 +486,11 @@ export class ShellLifecycle {
     this.requestReadyFocus();
   };
   readonly requestReadyFocus = () => {
+    // Window state outlives a content hide, so a hydration frame can land
+    // here while hidden. Drop it; a later show takes no focus.
+    if (!this.connected) {
+      return;
+    }
     const generation = this.generation;
     void this.whenReady().then((ready) => {
       if (ready && this.connected && generation === this.generation) {
@@ -1098,24 +1123,20 @@ export class ShellLifecycle {
       this.releaseKeyboard = () =>
         container.removeEventListener('keydown', this.handleKeyDown);
     }
-    const { showHomeScreen } = this.derived(state);
-    const announcementInputs = [
-      showHomeScreen,
-      state.isHydrated,
-      state.languagePack,
-      state.persistedToBrowserStorage.hasSentNonWelcomeMessage,
-    ];
-    if (
-      !this.announcementInputs ||
-      !shallowEqual(this.announcementInputs, announcementInputs)
-    ) {
-      this.announcementInputs = announcementInputs;
-      if (state.isHydrated) {
-        if (showHomeScreen) {
+    // Announces the home screen only when it shows or hides. The first loaded
+    // render has nothing to compare with, so it announces only a shown home
+    // screen. Nothing is recorded while unhydrated, so a load after a restart
+    // compares with the home screen before it.
+    if (state.isHydrated) {
+      const shown = Boolean(this.derived(state).showHomeScreen);
+      if (shown !== this.homeScreenShown) {
+        const seenBefore = this.homeScreenShown !== undefined;
+        this.homeScreenShown = shown;
+        if (shown) {
           this.viewState.announcer.announce(
             state.languagePack.homeScreen_shown
           );
-        } else if (state.persistedToBrowserStorage.hasSentNonWelcomeMessage) {
+        } else if (seenBefore) {
           this.viewState.announcer.announce(
             state.languagePack.homeScreen_hidden
           );
@@ -1211,19 +1232,22 @@ export class ShellLifecycle {
   /**
    * Stops this owner's work and gives up its handles. With `keepInput`, the
    * input's handle stays published: React hid the content, but the input is
-   * still rendered, so the public input API keeps reaching it.
+   * still rendered, so the public input API keeps reaching it. Window state
+   * keeps running too, so showing the content again is not a reopen;
+   * `disconnectWindowState` stops it.
    */
   disconnect(keepInput = false) {
-    // A hidden shell kept its input handle; retiring it later must drop it.
+    // A hidden shell kept its input handle and window state; retiring it
+    // later must drop both.
     if (!keepInput) {
       this.setInputHandle(null);
+      this.window.disconnect();
     }
     if (!this.connected && !this.registered) {
       return;
     }
     this.connected = false;
     this.releaseRegistrations();
-    this.window.disconnect();
     this.inputCallbacks.disconnect();
     this.releases
       .splice(0)

@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { WriteableElementName } from '../../types/instance/WriteableElements';
+import { WriteableElementName } from '../../types/instance/WriteableElements.js';
 
 export interface ShellWriteableElementsOptions {
   suffix: string;

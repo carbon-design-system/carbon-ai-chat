@@ -13,7 +13,7 @@ import { useSyncExternalStoreWithSelector } from 'use-sync-external-store/shim/w
 import type {
   ExtensionHosts,
   ExtensionHostsSnapshot,
-} from '../services/extensionHosts';
+} from '../services/extensionHosts.js';
 
 /** Selects from the host service and re-renders only when the value changes. */
 function useExtensionHosts<Selected>(

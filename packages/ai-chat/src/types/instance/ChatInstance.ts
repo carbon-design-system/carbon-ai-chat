@@ -7,18 +7,18 @@
  *  @license
  */
 
-import { CustomPanels, ViewState, ViewType } from './apiTypes';
-import { ChatInstanceMessaging } from '../config/MessagingConfig';
-import type { CatastrophicErrorPanelState } from '../state/panels/CatastrophicErrorPanelState';
-import { MessageRequest } from '../messaging/Messages';
-import type { ServiceManager } from '../../sdk/services/ServiceManager';
-import { AutoScrollOptions } from '../utilities/HasDoAutoScroll';
-import type { EventHandlers, TypeAndHandler } from './EventHandlers';
-import type { PublicChatState } from './PublicChatState';
-import type { ChatInstanceInput } from './ChatInstanceInput';
-import type { ChatInstanceServiceDeskActions } from './ChatInstanceServiceDeskActions';
-import type { WriteableElements } from './WriteableElements';
-import type { ChatSDKInstance } from './ChatSDKInstance';
+import { CustomPanels, ViewState, ViewType } from './apiTypes.js';
+import { ChatInstanceMessaging } from '../config/MessagingConfig.js';
+import type { CatastrophicErrorPanelState } from '../state/panels/CatastrophicErrorPanelState.js';
+import { MessageRequest } from '../messaging/Messages.js';
+import type { ServiceManager } from '../../sdk/services/ServiceManager.js';
+import { AutoScrollOptions } from '../utilities/HasDoAutoScroll.js';
+import type { EventHandlers, TypeAndHandler } from './EventHandlers.js';
+import type { PublicChatState } from './PublicChatState.js';
+import type { ChatInstanceInput } from './ChatInstanceInput.js';
+import type { ChatInstanceServiceDeskActions } from './ChatInstanceServiceDeskActions.js';
+import type { WriteableElements } from './WriteableElements.js';
+import type { ChatSDKInstance } from './ChatSDKInstance.js';
 
 /**
  * The interface represents the API contract with the chat widget and contains all the public methods and properties
@@ -161,9 +161,9 @@ interface ChatActions {
    * await instance.changeView(ViewType.MAIN_WINDOW);
    * ```
    *
-   * @example Set both views explicitly with a ViewState
+   * @example Close the main window with a partial ViewState
    * ```ts
-   * await instance.changeView({ launcher: false, mainWindow: true });
+   * await instance.changeView({ mainWindow: false });
    * ```
    */
   changeView: (newView: ViewType | Partial<ViewState>) => Promise<void>;
@@ -185,7 +185,8 @@ interface ChatActions {
   updateInputIsDisabled: (isDisabled: boolean) => void;
 
   /**
-   * @deprecated Configure via {@link LauncherConfig.showUnreadIndicator}.
+   * @deprecated Removed in 2.0.0, with the built-in launcher. Show the unread state on your own launcher instead, such as
+   * with `show-unread-indicator` on the `cds-aichat-launcher` component.
    */
   updateAssistantUnreadIndicatorVisibility: (isVisible: boolean) => void;
 
@@ -342,6 +343,12 @@ interface ChatActions {
    *
    * The messages stay in place, and a chat that has loaded doesn't load again. Reopening it calls no
    * {@link PublicConfigMessaging.customLoadHistory}, sends no welcome, and fires no {@link BusEventType.CHAT_READY}.
+   *
+   * @deprecated Removed in 2.0.0. To start over with the same user, call
+   * {@link ChatInstanceMessaging.restartConversation}, which keeps disclaimer acceptance and the launcher and window
+   * state. For a new user, such as on logout, remount the chat with {@link LifecycleConfig.reuseInstance} on and
+   * {@link LifecycleConfig.onUnmount} set to `'destroy'`. That ends a live human agent chat, clears saved session
+   * state, and starts a new chat.
    *
    * @param keepOpenState Keeps the main window open or closed as it is, instead of closing it to the launcher.
    *

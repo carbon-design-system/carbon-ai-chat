@@ -15,10 +15,10 @@
  * callback it opened with.
  */
 
-import type { AppStore } from '../../sdk/store/appStore';
-import type { AppState } from '../../types/state/AppState';
-import type { ChatPrompt } from '../../types/state/ViewPartitionState';
-import viewActions from './actions';
+import type { AppStore } from '../../sdk/store/appStore.js';
+import type { AppState } from '../../types/state/AppState.js';
+import type { ChatPrompt } from '../../types/state/ViewPartitionState.js';
+import viewActions from './actions.js';
 
 /** What answering a prompt runs. They must close over the chat, not a mount. */
 interface PromptAnswers {

@@ -7,11 +7,11 @@
  *  @license
  */
 
-import { VERSION } from '../../sdk/utils/environmentVariables';
-import type { ConversationPersistedState } from '../../types/state/AppState';
-import type { PersistedState } from '../../types/state/PersistedState';
-import type { ViewPersistedState } from '../../types/state/ViewPartitionState';
-import { VIEW_STATE_ALL_CLOSED } from './defaults';
+import { VERSION } from '../../sdk/utils/environmentVariables.js';
+import type { ConversationPersistedState } from '../../types/state/AppState.js';
+import type { PersistedState } from '../../types/state/PersistedState.js';
+import type { ViewPersistedState } from '../../types/state/ViewPartitionState.js';
+import { VIEW_STATE_ALL_CLOSED } from './defaults.js';
 
 /** A fresh default for the view half of saved state. */
 function createDefaultViewPersistedState(): ViewPersistedState {

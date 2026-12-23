@@ -8,7 +8,7 @@
  */
 
 import { createContext } from 'react';
-import type { ChatMountState } from '../services/chatMountState';
+import type { ChatMountState } from '../services/chatMountState.js';
 
 /**
  * The mount's state. Its value stays the same for the whole mount, so the

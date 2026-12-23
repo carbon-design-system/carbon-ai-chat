@@ -28,22 +28,22 @@ import type {
   TokenTree as _TokenTree,
 } from '@carbon/ai-chat-components/es/components/aichat-markdown/index.js';
 import type { TableCellData as _TableCellData } from '@carbon/ai-chat-components/es/components/aichat-markdown/utils/table-helpers.js';
-import { type ChatInstance } from '../instance/ChatInstance';
-import { WriteableElements } from '../instance/WriteableElements';
+import { type ChatInstance } from '../instance/ChatInstance.js';
+import { WriteableElements } from '../instance/WriteableElements.js';
 import {
   GenericItem,
   Message,
   MessageRequest,
   MessageResponse,
-} from '../messaging/Messages';
-import { PublicConfig, PublicConfigMarkdown } from '../config/PublicConfig';
-import { DeepPartial } from '../utilities/DeepPartial';
+} from '../messaging/Messages.js';
+import { PublicConfig, PublicConfigMarkdown } from '../config/PublicConfig.js';
+import { DeepPartial } from '../utilities/DeepPartial.js';
 import {
   BusEventViewChange,
   BusEventViewPreChange,
-} from '../events/eventBusTypes';
+} from '../events/eventBusTypes.js';
 import type { JSONContent } from '@tiptap/core';
-import { MessageState } from '../config/MessagingConfig';
+import { MessageState } from '../config/MessagingConfig.js';
 
 /**
  * The user_defined message object passed into the renderUserDefinedResponse property on the main chat components.

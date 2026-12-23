@@ -7,13 +7,13 @@
  *  @license
  */
 
-import type { AppState } from '../../types/state/AppState';
+import type { AppState } from '../../types/state/AppState.js';
 
-import type { AppStore } from '../../sdk/store/appStore';
+import type { AppStore } from '../../sdk/store/appStore.js';
 
-import type { LoadingDirection } from '../../sdk/services/messaging/presentationPort';
+import type { LoadingDirection } from '../../sdk/services/messaging/presentationPort.js';
 
-import { viewActions } from '../state';
+import { viewActions } from '../state/index.js';
 
 /**
  * The view's message and chat loading counters, as the conversation layer

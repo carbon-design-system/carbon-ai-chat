@@ -36,6 +36,9 @@
   "exclude": [
     "dist",
     "**/dist",
+    "es",
+    "scss",
+    "css",
     "node_modules",
     "tasks",
     "custom-elements-manifest.config.js"

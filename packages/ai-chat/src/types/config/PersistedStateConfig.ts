@@ -7,8 +7,8 @@
  *  @license
  */
 
-import { PersistedState } from '../state/PersistedState';
-import type { ChatSDKPersistedStateConfig } from './ChatSDKPersistedStateConfig';
+import { PersistedState } from '../state/PersistedState.js';
+import type { ChatSDKPersistedStateConfig } from './ChatSDKPersistedStateConfig.js';
 
 /**
  * The subset of session state that Carbon AI Chat can persist and restore, consumed by
@@ -31,6 +31,9 @@ export type PersistableState = Omit<
  * instead boots from {@link PersistedStateConfig.initialState} and reports every change to
  * {@link PersistedStateConfig.onStateChange}. When neither field is set, the default `sessionStorage`
  * behavior is unchanged.
+ *
+ * In 2.0.0 the chat no longer saves session state on its own. Without `persistedState`, a reload
+ * starts a fresh session. Set both fields now to keep state across reloads in 1.x and 2.0.0.
  *
  * Round-trip the whole {@link PersistableState} value. Dropping a field such as `disclaimersAccepted`
  * or `humanAgentState` regresses the experience on reload: the disclaimer re-prompts, and an

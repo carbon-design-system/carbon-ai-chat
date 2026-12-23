@@ -8,8 +8,8 @@
  */
 
 import cloneDeep from 'lodash-es/cloneDeep.js';
-import type { MessageResponse } from '../../../../types/messaging/Messages';
-import type { ReceivedLocalItems } from '../../../store/messageWriteTypes';
+import type { MessageResponse } from '../../../../types/messaging/Messages.js';
+import type { ReceivedLocalItems } from '../../../store/messageWriteTypes.js';
 
 function prepareReceivedMessage(
   message: MessageResponse,

@@ -7,10 +7,10 @@
  *  @license
  */
 
-import { WriteableElementName } from '../../sdk/utils/constants';
-import type { ServiceManager } from '../../sdk/services/ServiceManager';
-import type { ChatInstance } from '../../types/instance/ChatInstance';
-import type { WriteableElements } from '../../types/instance/WriteableElements';
+import { WriteableElementName } from '../../sdk/utils/constants.js';
+import type { ServiceManager } from '../../sdk/services/ServiceManager.js';
+import type { ChatInstance } from '../../types/instance/ChatInstance.js';
+import type { WriteableElements } from '../../types/instance/WriteableElements.js';
 
 /**
  * Creates the page elements a host writes into, one set per chat. The shell

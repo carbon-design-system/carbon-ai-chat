@@ -9,7 +9,7 @@
 
 import dayjs from 'dayjs';
 import enLocaleData from 'dayjs/locale/en.js';
-import { consoleError } from './miscUtils';
+import { consoleError } from './miscUtils.js';
 
 /**
  * The dayjs locale files are published as UMD modules and these dynamic imports are left external by our build, so

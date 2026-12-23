@@ -13,7 +13,7 @@ import {
   transformSuggestionConfig,
 } from '@carbon/ai-chat-components/es/react/utils/transformSuggestionConfig.js';
 import { transformReactIconToCarbonIcon } from '@carbon/ai-chat-components/es/react/utils/iconTransform.js';
-import { useInputConfig } from './useInputConfig';
+import { useInputConfig } from './useInputConfig.js';
 
 export function useNativeInputConfig(enabled = true) {
   const config = useInputConfig();

@@ -7,28 +7,27 @@
  *  @license
  */
 
-import actions from '../../sdk/store/actions';
+import actions from '../../sdk/store/actions.js';
 import {
   selectInputState,
   selectIsInputToHumanAgent,
-} from '../../sdk/store/selectors';
-import { createMessageRequestForText } from '../../sdk/utils/messageUtils';
-import { shouldSendSilently } from '../utils/fileAttachments';
+} from '../../sdk/store/selectors.js';
+import { createMessageRequestForText } from '../../sdk/utils/messageUtils.js';
+import { shouldSendSilently } from '../utils/fileAttachments.js';
 import {
   BusEventType,
   MainWindowCloseReason,
   MessageSendSource,
   ViewChangeReason,
-} from '../../types/events/eventBusTypes';
-import { ViewType } from '../../types/instance/apiTypes';
-import type { ServiceManager } from '../../sdk/services/ServiceManager';
-import type { AppState } from '../../types/state/AppState';
-import type { SendOptions } from '../../types/instance/ChatInstance';
+} from '../../types/events/eventBusTypes.js';
+import { ViewType } from '../../types/instance/apiTypes.js';
+import type { ServiceManager } from '../../sdk/services/ServiceManager.js';
+import type { SendOptions } from '../../types/instance/ChatInstance.js';
 import type { JSONContent } from '@tiptap/core';
-import { requestStopFromInput } from './assistantInputCommands';
-import { fireUserEvent } from './fireUserEvent';
-import { viewActions } from '../state';
-import { chatStore } from './attachChatView';
+import { requestStopFromInput } from './assistantInputCommands.js';
+import { fireUserEvent } from './fireUserEvent.js';
+import { viewActions } from '../state/index.js';
+import { chatStore } from './attachChatView.js';
 
 export class InputCallbacks {
   private scrollTimers = new Set<ReturnType<typeof setTimeout>>();
@@ -140,11 +139,6 @@ export function shouldDisableInput(
 
 export function shouldDisableSend(inputDisabled: boolean, isHydrated: boolean) {
   return inputDisabled || !isHydrated;
-}
-
-export function selectInputUploads(state: AppState) {
-  const { files, allowMultipleFileUploads } = selectInputState(state);
-  return { files, allowMultipleFileUploads };
 }
 
 export function isUploadButtonDisabled(

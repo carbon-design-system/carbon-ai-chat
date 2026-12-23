@@ -16,18 +16,18 @@
  * the cutover moves React onto this file.
  */
 
-import type { AppState } from '../../types/state/AppState';
-import type { ChatPrompt } from '../../types/state/ViewPartitionState';
-import type { PromptChoice } from '../state';
-import type { HeaderConfig } from '../../types/config/HeaderConfig';
+import type { AppState } from '../../types/state/AppState.js';
+import type { ChatPrompt } from '../../types/state/ViewPartitionState.js';
+import type { PromptChoice } from '../state/index.js';
+import type { HeaderConfig } from '../../types/config/HeaderConfig.js';
 import type {
   CustomPanelConfigOptions,
   DefaultCustomPanelConfigOptions,
-} from '../../types/instance/apiTypes';
-import type { ButtonItem } from '../../types/messaging/Messages';
-import { BusEventType } from '../../types/events/eventBusTypes';
-import { ScreenShareState } from '../../types/config/ServiceDeskConfig';
-import { focusOnFirstFocusableElement } from './domUtils';
+} from '../../types/instance/apiTypes.js';
+import type { ButtonItem } from '../../types/messaging/Messages.js';
+import { BusEventType } from '../../types/events/eventBusTypes.js';
+import { ScreenShareState } from '../../types/config/ServiceDeskConfig.js';
+import { focusOnFirstFocusableElement } from './domUtils.js';
 
 type PanelName =
   | 'error'
@@ -300,13 +300,19 @@ function createPanelTransitionCallbacks(
       }
       callbacks.onPanelCloseStart(event);
     },
-    onCloseEnd: () => {
+    onCloseEnd: (event?: Event) => {
       if (name === 'custom') {
         callbacks.fireCustomPanelEvent(BusEventType.CUSTOM_PANEL_CLOSE);
         callbacks.resetCustomPanelOptions();
       }
       callbacks.onPanelCloseEnd(isPanel);
-      if (name === 'response') {
+      // A panel a cover makes inert also slides out, but it stays open and
+      // shows again when the cover closes. Only a real close clears its
+      // content.
+      const stillOpen = Boolean(
+        (event?.currentTarget as { open?: boolean } | null)?.open
+      );
+      if (name === 'response' && !stillOpen) {
         callbacks.clearResponsePanelContent();
       }
       if (name === 'history') {
@@ -413,7 +419,6 @@ export type {
   ConfirmationPrompt,
 };
 export {
-  isLegacyCustomPanelOptions,
   deriveCustomPanelComposition,
   deriveResponsePanelComposition,
   deriveEndChatPrompt,

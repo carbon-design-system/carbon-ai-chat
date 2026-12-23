@@ -13,7 +13,7 @@
 
 import { useContext } from 'react';
 
-import { ChatContext } from '../contexts/ChatContext';
+import { ChatContext } from '../contexts/ChatContext.js';
 
 function useAriaAnnouncer() {
   return useContext(ChatContext)?.announcer.announce;

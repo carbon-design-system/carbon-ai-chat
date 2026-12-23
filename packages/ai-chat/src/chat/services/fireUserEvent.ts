@@ -7,9 +7,9 @@
  *  @license
  */
 
-import type { BusEvent } from '../../types/events/eventBusTypes';
-import { consoleError } from '../../sdk/utils/miscUtils';
-import type { ServiceManager } from '../../sdk/services/ServiceManager';
+import type { BusEvent } from '../../types/events/eventBusTypes.js';
+import { consoleError } from '../../sdk/utils/miscUtils.js';
+import type { ServiceManager } from '../../sdk/services/ServiceManager.js';
 
 /**
  * Fires an event the user set off, such as a feedback click, or one the view fires as it draws, such as a custom

@@ -75,6 +75,10 @@ tsconfig.tsbuildinfo
 test/cypress/screenshots
 test/cypress/videos
 
+# Vitest run output: browser-mode failure screenshots and attachments
+.vitest
+.vitest-attachments
+
 .parcel-cache
 parcel-bundle-reports
 
@@ -85,6 +89,8 @@ test-results
 next-env.d.ts
 
 packages/ai-chat-components/scss
+packages/ai-chat/scss
+packages/ai-chat/css
 # Skill trees stay tracked: .bob/skills/ is canonical and .claude/skills/ and
 # .agents/skills/ are generated mirrors (npm run sync:skills), but all three
 # must be committed because each assistant only reads its own directory.

@@ -7,10 +7,10 @@
  *  @license
  */
 
-import type { SendOptions } from '../instance/ChatInstance';
-import type { HistoryItem } from '../messaging/History';
-import type { MessageRequest } from '../messaging/Messages';
-import type { MessageState, UpsertMessageUpdater } from './MessagingConfig';
+import type { SendOptions } from '../instance/ChatInstance.js';
+import type { HistoryItem } from '../messaging/History.js';
+import type { MessageRequest } from '../messaging/Messages.js';
+import type { MessageState, UpsertMessageUpdater } from './MessagingConfig.js';
 
 /**
  * Messaging actions for a conversation with no interface. {@link ChatInstanceMessaging} extends it,
@@ -275,8 +275,9 @@ export interface ChatSDKInstanceMessaging {
    *   and the message isn't stored.
    * @remarks A STREAMING sequence whose host simply stops calling `upsertMessage` without
    *   sending a terminal COMPLETE or ERROR write will leave `streamingState.isDone` as
-   *   `false` indefinitely. The host is responsible for sending a terminal write, or for
-   *   calling `cancelCurrentMessageRequest` (or restarting the conversation) to settle it.
+   *   `false` indefinitely. To settle it, write the message with {@link MessageState.COMPLETE}
+   *   or {@link MessageState.ERROR}. You can also call {@link ChatInstanceMessaging.stop} or
+   *   {@link ChatInstanceMessaging.failTurn}, or restart the conversation.
    *
    * @example Insert a complete message
    * ```ts

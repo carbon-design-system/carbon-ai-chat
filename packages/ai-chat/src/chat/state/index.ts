@@ -14,17 +14,17 @@
  * package entry point.
  */
 
-import { attachStorePartition } from '../../sdk/store/attachStorePartition';
-import { extendPublicState } from '../../sdk/store/extendPublicState';
-import type { PublicStateService } from '../../sdk/services/PublicStateService';
-import type { AppStore } from '../../sdk/store/appStore';
-import type { PublicConfig } from '../../types/config/PublicConfig';
-import type { ConversationState } from '../../types/state/AppState';
-import type { ViewPersistedState } from '../../types/state/ViewPartitionState';
-import type { DerivedConfig } from '../../types/state/AppConfig';
-import { createInitialViewState } from './initialState';
-import { viewPublicFields } from './publicFields';
-import { viewReducer } from './reducer';
+import { attachStorePartition } from '../../sdk/store/attachStorePartition.js';
+import { extendPublicState } from '../../sdk/store/extendPublicState.js';
+import type { PublicStateService } from '../../sdk/services/PublicStateService.js';
+import type { AppStore } from '../../sdk/store/appStore.js';
+import type { PublicConfig } from '../../types/config/PublicConfig.js';
+import type { ConversationState } from '../../types/state/AppState.js';
+import type { ViewPersistedState } from '../../types/state/ViewPartitionState.js';
+import type { DerivedConfig } from '../../types/state/AppConfig.js';
+import { createInitialViewState } from './initialState.js';
+import { viewPublicFields } from './publicFields.js';
+import { viewReducer } from './reducer.js';
 
 /** Where the view partition lives in the chat's store. */
 const VIEW_PARTITION_KEY = 'view';
@@ -64,8 +64,8 @@ function attachViewState(
 }
 
 export { attachViewState };
-export { default as viewActions } from './actions';
-export * from './defaults';
-export { joinPersistedState, viewHalfOf } from './persisted';
-export { answerPrompt, closePrompt, openPrompt } from './prompts';
-export type { PromptChoice } from './prompts';
+export { default as viewActions } from './actions.js';
+export * from './defaults.js';
+export { joinPersistedState, viewHalfOf } from './persisted.js';
+export { answerPrompt, closePrompt, openPrompt } from './prompts.js';
+export type { PromptChoice } from './prompts.js';

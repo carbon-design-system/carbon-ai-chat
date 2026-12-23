@@ -8,12 +8,12 @@
  */
 
 import isEqual from 'lodash-es/isEqual.js';
-import { outputItemData } from './outputItemData';
+import { outputItemData } from './outputItemData.js';
 
 import {
   LocalMessageItem,
   LocalMessageUIState,
-} from '../../types/messaging/LocalMessageItem';
+} from '../../types/messaging/LocalMessageItem.js';
 import {
   ButtonItem,
   ButtonItemType,
@@ -25,7 +25,7 @@ import {
   OptionItem,
   TextItem,
   WithBodyAndFooter,
-} from '../../types/messaging/Messages';
+} from '../../types/messaging/Messages.js';
 import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
 import {
   createMessageResponseForItem,
@@ -38,9 +38,9 @@ import {
   isResponseWithNestedItems,
   isShowPanelButtonType,
   streamItemID,
-} from '../utils/messageUtils';
-import { consoleError } from '../utils/miscUtils';
-import ObjectMap from '../../types/utilities/ObjectMap';
+} from '../utils/messageUtils.js';
+import { consoleError } from '../utils/miscUtils.js';
+import ObjectMap from '../../types/utilities/ObjectMap.js';
 
 /**
  * Takes data from a {@link MessageResponse} and transforms into something usable by AI chat

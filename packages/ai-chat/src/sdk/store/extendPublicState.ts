@@ -7,8 +7,8 @@
  *  @license
  */
 
-import type { PublicStateService } from '../services/PublicStateService';
-import type { PublicStateFieldDefinition } from '../utils/publicState';
+import type { PublicStateService } from '../services/PublicStateService.js';
+import type { PublicStateFieldDefinition } from '../utils/publicState.js';
 
 /**
  * Adds public state fields that a store partition builds. The prebuilt chat's

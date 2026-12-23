@@ -9,13 +9,13 @@
 
 import isEqual from 'lodash-es/isEqual.js';
 
-import { ViewState, ViewType } from '../../types/state/AppState';
+import { AppState, ViewState, ViewType } from '../../types/state/AppState.js';
 
-import { deepFreeze } from '../../sdk/utils/lang/objectUtils';
+import { deepFreeze } from '../../sdk/utils/lang/objectUtils.js';
 
-import { constructViewState } from '../utils/viewStateUtils';
+import { VIEW_STATE_ALL_CLOSED } from '../../sdk/store/reducerUtils.js';
 
-import { consoleError, debugLog } from '../../sdk/utils/miscUtils';
+import { consoleError, debugLog } from '../../sdk/utils/miscUtils.js';
 
 import {
   BusEventType,
@@ -24,13 +24,41 @@ import {
   MainWindowCloseReason,
   MainWindowOpenReason,
   ViewChangeReason,
-} from '../../types/events/eventBusTypes';
+} from '../../types/events/eventBusTypes.js';
 
-import type { ServiceManager } from '../../sdk/services/ServiceManager';
+import type { ServiceManager } from '../../sdk/services/ServiceManager.js';
 
-import { viewActions } from '../state';
+import { viewActions } from '../state/index.js';
 
-import { chatStore } from './attachChatView';
+import { chatStore } from './attachChatView.js';
+
+/**
+ * Take a newView, either in string format or as a partial {@link ViewState}, and combine it with the current viewState
+ * to form a complete view state that is then returned.
+ */
+function constructViewState(
+  newView: ViewType | Partial<ViewState>,
+  appState: AppState
+): ViewState {
+  const { viewState } = appState.view.persistedToBrowserStorage;
+
+  // Start with the existing view state.
+  let newViewState: ViewState;
+
+  // Depending on the type of newView go through different steps to construct a new viewState.
+  if (typeof newView === 'string') {
+    // If the newView is of type string then set all the views to false except for the view of the provided string
+    // which should be true.
+    newViewState = { ...VIEW_STATE_ALL_CLOSED, [newView]: true };
+  } else {
+    // If the newView is not a string then merge the newView with the existing viewState. This will cause any views
+    // provided in newView to overwrite the existing view state, while preserving the view state of any views not
+    // included in the newView.
+    newViewState = { ...viewState, ...newView };
+  }
+
+  return newViewState;
+}
 
 class ViewService {
   private serviceManager: ServiceManager;

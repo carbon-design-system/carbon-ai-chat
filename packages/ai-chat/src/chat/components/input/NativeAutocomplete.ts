@@ -26,16 +26,16 @@ import type {
   TriggerChangeEventDetail,
   TriggerSuggestionConfig,
 } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/tiptap/types.js';
-import { NativeChatView } from '../shared/NativeChatView';
+import { NativeChatView } from '../shared/NativeChatView.js';
 import type {
   AutocompleteContent,
   AutocompleteContentRecord,
-} from '../../services/autocompleteContent';
-import type { ChatMountState } from '../../services/chatMountState';
+} from '../../services/autocompleteContent.js';
+import type { ChatMountState } from '../../services/chatMountState.js';
 import {
   getAutocompleteMaxHeight,
   isAutocompleteAttached,
-} from './autocompleteLayout';
+} from './autocompleteLayout.js';
 
 interface AutocompleteLifetime {
   controller: AutocompleteController;

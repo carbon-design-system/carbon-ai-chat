@@ -9,11 +9,11 @@
 
 import dayjs from 'dayjs';
 
-import { createIntl } from './i18n';
-import { loadLocale } from './languageUtils';
-import { LanguagePack } from '../../types/config/LanguagePack';
-import { ServiceManager } from '../services/ServiceManager';
-import actions from '../store/actions';
+import { createIntl } from './i18n.js';
+import { loadLocale } from './languageUtils.js';
+import { LanguagePack } from '../../types/config/LanguagePack.js';
+import { ServiceManager } from '../services/ServiceManager.js';
+import actions from '../store/actions.js';
 
 // Keyed by manager rather than stored on it, so tests can stub a manager.
 const intlListeners = new WeakMap<ServiceManager, Set<() => void>>();

@@ -18,8 +18,8 @@ import React, { PureComponent } from 'react';
 import {
   HasAriaAnnouncer,
   withAriaAnnouncer,
-} from '../../../hocs/withAriaAnnouncer';
-import { HasChildren } from '../../../../types/utilities/HasChildren';
+} from '../../../hocs/withAriaAnnouncer.js';
+import { HasChildren } from '../../../../types/utilities/HasChildren.js';
 
 interface AnnounceOnMountProps extends HasAriaAnnouncer, HasChildren {
   /**
