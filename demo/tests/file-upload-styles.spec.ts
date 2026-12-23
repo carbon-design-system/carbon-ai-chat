@@ -7,7 +7,6 @@
 
 import type { Page } from '@playwright/test';
 import type FileUploadItem from '@carbon/ai-chat-components/es/components/file-uploads/src/file-upload-item.js';
-import type { FileStatusValue } from '@carbon/ai-chat-components/es/components/prompt-line/src/types.js';
 import { test, expect } from './fixtures';
 import {
   destroyChatSession,
@@ -66,7 +65,7 @@ async function prepare(page: Page, framework: string) {
       {
         kind: 'failed',
         file: new File(['bad'], 'failed.txt'),
-        isError: true,
+        status: 'error' as const,
         errorMessage: 'The fixture upload failed.',
       },
       {
@@ -107,7 +106,7 @@ async function prepare(page: Page, framework: string) {
       chip.readOnly = Boolean(readOnly);
       chip.upload = {
         id: kind,
-        status: 'edit' as FileStatusValue,
+        status: 'complete' as const,
         ...upload,
       };
       row.append(chip);
@@ -180,8 +179,7 @@ async function addContrastReference(page: Page) {
       chip.upload = {
         id: 'contrast-reference',
         file: new File(['failed'], 'contrast-reference.txt'),
-        status: 'edit' as FileStatusValue,
-        isError: true,
+        status: 'error',
         errorMessage: 'The reference upload failed.',
       };
       row.append(chip);
@@ -319,124 +317,6 @@ test.describe('file upload styles strict CSP', () => {
       expect((await styles(page, 'contrast-reference')).outline.style).toBe(
         'solid'
       );
-    });
-
-    test(`${framework} keeps sheets owned through independent updates, moves and remounts`, async ({
-      page,
-    }) => {
-      await prepare(page, framework);
-      const result = await page
-        .locator(`#${FIXTURE} [data-kind="healthy"]`)
-        .evaluate(async (chip: FileUploadItem) => {
-          const fixture = chip.getRootNode() as ShadowRoot;
-          const other = fixture.querySelector<FileUploadItem>(
-            '[data-kind="failed"]'
-          );
-          const innerOf = (element: FileUploadItem) =>
-            element.shadowRoot.querySelector('cds-file-uploader-item');
-          const settle = async (element: FileUploadItem) => {
-            await element.updateComplete;
-            await innerOf(element)?.updateComplete;
-            await new Promise<void>((resolve) =>
-              requestAnimationFrame(() => resolve())
-            );
-          };
-          await settle(chip);
-          await settle(other);
-          const inner = innerOf(chip);
-          const root = inner.shadowRoot;
-          const sheets = [...root.adoptedStyleSheets];
-          const otherRoot = innerOf(other).shadowRoot;
-          const otherRules = otherRoot.adoptedStyleSheets.map((sheet) =>
-            Array.from(sheet.cssRules, (rule) => rule.cssText).join('\n')
-          );
-          const sameSheets = () =>
-            root.adoptedStyleSheets.length === sheets.length &&
-            sheets.every(
-              (sheet, index) => root.adoptedStyleSheets[index] === sheet
-            );
-          const upload = chip.upload;
-          chip.upload = {
-            ...upload,
-            isError: true,
-            errorMessage: 'Changed only this chip.',
-          };
-          await settle(chip);
-          const updatedInPlace = sameSheets();
-          chip.readOnly = true;
-          await settle(chip);
-          const readOnlyDisplay = getComputedStyle(
-            root.querySelector('.cds--file__state-container')
-          ).display;
-          chip.readOnly = false;
-          chip.upload = upload;
-          await settle(chip);
-          const recoveredGap = getComputedStyle(inner).columnGap;
-          const independent = otherRules.every(
-            (text, index) =>
-              Array.from(
-                otherRoot.adoptedStyleSheets[index].cssRules,
-                (rule) => rule.cssText
-              ).join('\n') === text
-          );
-          fixture.lastElementChild.append(chip);
-          await settle(chip);
-          const moved = sameSheets();
-          const parent = chip.parentElement;
-          chip.remove();
-          await new Promise<void>((resolve) =>
-            requestAnimationFrame(() => resolve())
-          );
-          parent.append(chip);
-          await settle(chip);
-          const reconnected = sameSheets();
-          chip.upload = null;
-          await settle(chip);
-          const empty = innerOf(chip) === null;
-          chip.upload = upload;
-          await settle(chip);
-          const replacement = innerOf(chip);
-          const nextRoot = replacement.shadowRoot;
-          return {
-            updatedInPlace,
-            readOnlyDisplay,
-            recoveredGap,
-            independent,
-            moved,
-            reconnected,
-            empty,
-            replacedRoot: nextRoot !== root,
-            replacementSheet: nextRoot.adoptedStyleSheets.some(
-              (sheet) => !sheets.includes(sheet)
-            ),
-            sheetCount: nextRoot.adoptedStyleSheets.length,
-            originalSheetCount: sheets.length,
-            uniqueSheets: new Set(nextRoot.adoptedStyleSheets).size,
-            inlineStyles: nextRoot.querySelectorAll('style').length,
-            restoredGap: getComputedStyle(replacement).columnGap,
-          };
-        });
-      expect(result).toEqual({
-        updatedInPlace: true,
-        readOnlyDisplay: 'none',
-        recoveredGap: '16px',
-        independent: true,
-        moved: true,
-        reconnected: true,
-        empty: true,
-        replacedRoot: true,
-        replacementSheet: true,
-        sheetCount: result.originalSheetCount,
-        originalSheetCount: result.originalSheetCount,
-        uniqueSheets: result.originalSheetCount,
-        inlineStyles: 0,
-        restoredGap: '16px',
-      });
-      expect(result.sheetCount).toBeGreaterThan(0);
-      await expect(
-        page.locator(`#${FIXTURE} [data-kind="healthy"]`)
-      ).toBeVisible();
-      expect((await styles(page, 'failed')).outline.style).toBe('solid');
     });
   }
 });

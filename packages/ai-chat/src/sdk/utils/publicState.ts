@@ -274,6 +274,7 @@ const fieldDefinitions: readonly PublicStateFieldDefinition[] = [
   },
 ];
 
+export { publicDeskFile };
 export type { PublicStateFieldDefinition };
 
 /** The fields built only from the message slices, which share a quick same-reference check. */
@@ -374,9 +375,17 @@ export class PublicStateSnapshotCache {
     state: ConversationState,
     localItemID: string
   ): string | undefined {
-    return itemIDsByLocalID(flatItemPlans(this.getItemPlan(state))).get(
-      localItemID
-    );
+    return this.messageItemIDsByLocalID(state).get(localItemID);
+  }
+
+  /**
+   * Each drawn item's public ID in a state, keyed by the ID of the local item it draws. The same
+   * map comes back while the plan of `messageItems` doesn't change.
+   */
+  messageItemIDsByLocalID(
+    state: ConversationState
+  ): ReadonlyMap<string, string> {
+    return itemIDsByLocalID(flatItemPlans(this.getItemPlan(state)));
   }
 
   /**

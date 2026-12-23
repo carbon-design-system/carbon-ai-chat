@@ -22,10 +22,8 @@ import Add16 from '@carbon/icons/es/add--large/16.js';
 import Attachment16 from '@carbon/icons/es/attachment/16.js';
 import type { Extension, JSONContent } from '@tiptap/core';
 import type { PromptLineElement } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/index.js';
-import {
-  FileStatusValue,
-  type FileUpload,
-} from '@carbon/ai-chat-components/es/components/aichat-prompt-line/types.js';
+import { FileStatusValue } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/types.js';
+import type { PendingUpload } from '@carbon/ai-chat-components/es/components/aichat-file-uploads/types.js';
 import type {
   AutocompleteConfig,
   StartersConfig,
@@ -55,20 +53,20 @@ import {
   buildInputExtensions,
 } from '../../services/inputExtensions';
 import { resolvePromptLineMode } from './promptLineMode';
-import { createInputImperativeHandle } from '../../utils/inputImperativeHandle';
+import { createInputImperativeHandle } from './inputImperativeHandle';
 import {
   changeInputValue,
   mirrorInputValue,
   sendInputValue,
-} from '../../utils/inputValueSync';
-import { hasInFlightUpload, hasSendableInput } from '../../utils/sendableInput';
+} from './inputValueSync';
+import { hasInFlightUpload, hasSendableInput } from './sendableInput';
 import { restoreInputDraft } from '../../utils/restoreInputDraft';
 import { validateFileSelection } from '../../../sdk/utils/fileUploadValidation';
 import { formatShortcutForDisplay } from '../../utils/keyboardUtils';
 import { consoleError } from '../../../sdk/utils/miscUtils';
 import { viewActions } from '../../state';
 
-const EMPTY_UPLOADS: FileUpload[] = [];
+const EMPTY_UPLOADS: readonly PendingUpload[] = [];
 /** The input's character limit when the config sets no `maxInputCharacters`. */
 const DEFAULT_MAX_INPUT_CHARS = 10000;
 const descriptorIcon = (icon: ToolbarAction['icon']) => icon as CarbonIcon;
@@ -93,7 +91,7 @@ class ChatInput extends NativeChatView {
   private bindingGeneration = 0;
   private lifetimeOwner?: ChatMountState;
   private renderedDisableSend = false;
-  private renderedUploads?: FileUpload[];
+  private renderedUploads?: readonly PendingUpload[];
   private surfaceGeneration = 0;
   private surfaceVisible = false;
   private intl: IntlShape;
