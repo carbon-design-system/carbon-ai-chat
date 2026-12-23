@@ -11,13 +11,4 @@
   &__sm {
     max-inline-size: rem(291px);
   }
-
-  // The heading takes the type Carbon's card title sets. Carbon's title row
-  // also holds inline icon slots, so a block heading would push them onto a
-  // line of their own.
-  .cds-aichat-preview-card--title {
-    display: inline;
-    margin: 0;
-    font: inherit;
-  }
 }

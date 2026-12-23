@@ -80,6 +80,10 @@ describe('RealConnectToHumanAgent on Carbon card', () => {
     expect(button).toHaveProperty('kind', 'primary');
     expect(button).toHaveProperty('size', 'md');
     expect(card.querySelector('cds-card-action')).toBeNull();
+    // The RTL flip rule is `.cds-aichat--direction-has-reversible-svg svg`.
+    expect(
+      card.querySelector('.cds-aichat--direction-has-reversible-svg svg')
+    ).not.toBeNull();
   });
 
   it('asks for focus once after a request, as in 1.x', () => {

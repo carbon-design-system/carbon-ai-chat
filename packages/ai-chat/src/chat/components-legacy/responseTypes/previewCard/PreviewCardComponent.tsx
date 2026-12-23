@@ -126,8 +126,8 @@ function PreviewCardComponent(props: PreviewCardComponentProps) {
   return (
     <Card className="cds-aichat-preview-card cds-aichat-preview-card__sm">
       <CardHeader>
-        <CardTitle description={subtitle}>
-          <h5 className="cds-aichat-preview-card--title">{title}</h5>
+        <CardTitle titleLevel="h5" description={subtitle}>
+          {title}
         </CardTitle>
       </CardHeader>
       <CardFooterButtons>

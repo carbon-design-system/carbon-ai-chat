@@ -140,12 +140,18 @@ describe('card consumers on Carbon card', () => {
         expect(found).toBeDefined();
         return found;
       });
-      const heading = card.querySelector('cds-card-header cds-card-title h5');
-      expect(heading).toHaveTextContent('Quarterly report');
-      expect(card.querySelector('cds-card-title')).toHaveProperty(
-        'description',
-        'Draft'
+      // Carbon's title draws the heading itself, so the title text is its
+      // only content: a heading of our own would nest inside Carbon's.
+      const title = card.querySelector(
+        'cds-card-header cds-card-title'
+      ) as HTMLElement;
+      expect(title).toHaveProperty('titleLevel', 'h5');
+      expect(title).toHaveTextContent('Quarterly report');
+      expect(title.querySelector('h1, h2, h3, h4, h5, h6')).toBeNull();
+      await waitFor(() =>
+        expect(title.shadowRoot?.querySelector('h5')).not.toBeNull()
       );
+      expect(title).toHaveProperty('description', 'Draft');
       const button = card.querySelector(
         'cds-card-footer > .cds-aichat--card-footer-buttons > cds-button'
       ) as HTMLElement & { disabled: boolean };

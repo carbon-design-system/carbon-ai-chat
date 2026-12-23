@@ -303,11 +303,14 @@ function RealConnectToHumanAgent(props: RealConnectToHumanAgentProps) {
         )}
       </CardBody>
       <CardFooterButtons>
-        <Button size="md" disabled={showDisabled} onClick={doStartChat}>
-          <ButtonIcon
-            slot="icon"
-            className="cds-aichat--direction-has-reversible-svg"
-          />
+        {/* The RTL flip rule matches an svg inside this class, so it goes on
+            the button, not on the icon's own svg. */}
+        <Button
+          size="md"
+          className="cds-aichat--direction-has-reversible-svg"
+          disabled={showDisabled}
+          onClick={doStartChat}>
+          <ButtonIcon slot="icon" />
           {buttonText}
         </Button>
       </CardFooterButtons>
