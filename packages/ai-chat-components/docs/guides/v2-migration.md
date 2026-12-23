@@ -313,10 +313,11 @@ In Firefox and Safari, `cds-aichat-code-snippet` now displays as a block, as it 
 
 `cds-aichat-panel` on a right-to-left page aligns its text to the start, as Firefox and Safari already did. Chromium aligned it to the end.
 
-If you set Carbon tokens by hand on a dark page, add `--cds-color-scheme: dark`, or set the syntax tokens:
+If you set Carbon tokens by hand on a dark page, add `--cds-color-scheme: dark`, or set the syntax tokens. Set `--cds-chat-shell-background` too: the snippet paints its surface with it, and it falls back to white.
 
 ```css
 :root {
+  --cds-chat-shell-background: #262626;
   --cds-color-scheme: dark;
 }
 ```

@@ -32,6 +32,7 @@ import {
   setupAfterEach,
   setupBeforeEach,
 } from '../helpers/chat';
+import { deepAll } from '../helpers/browserPanels';
 import { untilCalled } from '../helpers/waits';
 
 const THEME_ACTION = 'Inspect the host theme';
@@ -151,20 +152,6 @@ async function themeAction(instance: ChatInstance): Promise<Locator> {
     .poll(() => paintedBackground(action))
     .not.toBe('rgba(0, 0, 0, 0)');
   return action;
-}
-
-/** Every element with `tagName` under `root`, through open shadow roots. */
-function deepQueryAll(root: ParentNode, tagName: string): Element[] {
-  const found: Element[] = [];
-  root.querySelectorAll('*').forEach((element) => {
-    if (element.localName === tagName) {
-      found.push(element);
-    }
-    if (element.shadowRoot) {
-      found.push(...deepQueryAll(element.shadowRoot, tagName));
-    }
-  });
-  return found;
 }
 
 /** Sets the host page's own Carbon tokens on the document root. */
@@ -339,7 +326,7 @@ describe('host layout and theme', () => {
       })
     );
     const keywordColor = () => {
-      const keyword = deepQueryAll(document.body, 'cds-aichat-code-snippet')
+      const keyword = deepAll('cds-aichat-code-snippet')
         .flatMap((snippet) =>
           Array.from(
             snippet.shadowRoot?.querySelectorAll('.cm-line span') ?? []
