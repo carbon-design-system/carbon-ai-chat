@@ -22,7 +22,6 @@ import {
   BUTTON_SIZE,
 } from '@carbon/web-components/es/components/button/defs.js';
 import { CHAT_BUTTON_SIZE as _CHAT_BUTTON_SIZE } from '@carbon/ai-chat-components/es/components/aichat-button/defs.js';
-import { ChainOfThoughtStepStatus as _ChainOfThoughtStepStatus } from '@carbon/ai-chat-components/es/components/aichat-chain-of-thought/defs.js';
 import { WorkspaceCustomPanelConfigOptions } from '../instance/apiTypes';
 import type { JSONContent } from '@tiptap/core';
 import type { ComponentType } from 'react';
@@ -491,6 +490,9 @@ enum MessageResponseTypes {
 
   /**
    * Asks the user to provide a date. This may result in a date picker being presented to the user.
+   *
+   * @deprecated Removed in 2.0.0. To ask for a date, send a {@link MessageResponseTypes.USER_DEFINED | user_defined}
+   * response with your own date input, or an {@link MessageResponseTypes.OPTION | option} response with date choices.
    */
   DATE = 'date',
 
@@ -705,71 +707,6 @@ export interface ItemStreamingMetadata {
    * indicator from this flag instead.
    */
   stream_stopped?: boolean;
-}
-
-/**
- * The processing status of a single chain-of-thought step, surfaced on
- * {@link ChainOfThoughtStep.status}. An icon reflecting this status is rendered
- * in the chain-of-thought view; when omitted, the UI assumes success.
- *
- * @category Messaging
- * @category SDK
- */
-export const ChainOfThoughtStepStatus = _ChainOfThoughtStepStatus;
-export type ChainOfThoughtStepStatus = _ChainOfThoughtStepStatus;
-
-/**
- * A chain of thought step is meant to show tool calls and other steps made by your agent
- * to reach its final answer.
- *
- * @category Messaging
- * @category SDK
- */
-export interface ChainOfThoughtStep {
-  /**
-   * The plain text name of the step.
-   */
-  title?: string;
-
-  /**
-   * An optional human readable description of what the tool does.
-   *
-   * Accepts markdown formatted text.
-   */
-  description?: string;
-
-  /**
-   * The plain text name of the tool called.
-   */
-  tool_name?: string;
-
-  /**
-   * Optional request metadata sent to a tool.
-   */
-  request?: {
-    /**
-     * Arguments sent to the tool. If this is properly formed JSON, it will be shown as a code block.
-     */
-    args?: unknown;
-  };
-
-  /**
-   * Optional response from a tool.
-   */
-  response?: {
-    /**
-     * Content returned by the tool. If this is properly formed JSON, it will be shown as a code block.
-     *
-     * You can also return markdown compatible text here.
-     */
-    content: unknown;
-  };
-
-  /**
-   * Optionally, share the status of this step. An icon will appear in the view showing the status. If no status is
-   * shared, the UI will assume success.
-   */
-  status?: ChainOfThoughtStepStatus;
 }
 
 /**
@@ -2108,6 +2045,8 @@ interface GridItem<TUserDefinedType = Record<string, unknown>>
  * This is the response item that represents a request for a date which should prompt the client to use a date picker or
  * similar control to provide a date. There are currently no additional properties of the response.
  *
+ * @deprecated Removed in 2.0.0. To ask for a date, send a {@link MessageResponseTypes.USER_DEFINED | user_defined}
+ * response with your own date input, or an {@link MessageResponseTypes.OPTION | option} response with date choices.
  * @category Messaging
  * @category SDK
  */
@@ -2265,26 +2204,11 @@ interface MessageResponseOptions {
   /**
    * Controls the display of the reasoning steps component.
    *
-   * Most people should use reasoning steps instead of chain of thought.
-   *
-   * Chain of thought it meant more for technical "called X API and got Y result back".
-   *
-   * Reasoning steps can include that kind of detail depending on your use case, but is meant more for user friendly
-   * content than debugging technical internal content.
+   * Reasoning steps show the work your agent did to reach its answer, such as the tools it called. A step's
+   * `content` takes markdown or response items, so it can hold a tool's input and output. Write each step for the
+   * people using your chat rather than as a debugging log.
    */
   reasoning?: ReasoningSteps;
-
-  /**
-   * Controls the display of the chain of thought component.
-   *
-   * Most people should use reasoning steps instead of chain of thought.
-   *
-   * Chain of thought it meant more for technical "called X API and got Y result back".
-   *
-   * Reasoning steps can include that kind of detail depending on your use case, but is meant more for user friendly
-   * content than debugging technical internal content.
-   */
-  chain_of_thought?: ChainOfThoughtStep[];
 }
 
 /**

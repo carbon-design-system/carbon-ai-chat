@@ -26,13 +26,13 @@ function componentClasses(manifest) {
   );
   assert.equal(
     components.length,
-    62,
-    'The packed CEM must describe all 62 aggregate classes.'
+    58,
+    'The packed CEM must describe all 58 aggregate classes.'
   );
   assert.equal(
     new Set(components.map((component) => component.group)).size,
-    29,
-    'The aggregate must cover all 29 component groups.'
+    28,
+    'The aggregate must cover all 28 component groups.'
   );
   assert.equal(
     new Set(components.map((component) => component.name)).size,
@@ -162,7 +162,7 @@ export async function assertAggregateProof({
       'The isolated aggregate must load without browser or request errors.'
     );
     console.log(
-      'Aggregate: all 54 packed class exports match their registered tags and upgrade in a fresh document.'
+      'Aggregate: all 58 packed class exports match their registered tags and upgrade in a fresh document.'
     );
   } finally {
     await writeFile(

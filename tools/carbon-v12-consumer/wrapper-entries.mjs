@@ -76,38 +76,6 @@ export const wrapperEntries = [
     },
   ],
   [
-    '@carbon/ai-chat-components/es/react/chain-of-thought-step.js',
-    ['default'],
-    'cds-aichat-chain-of-thought-step',
-    'CDSAIChatChainOfThoughtStep',
-    'aichat-chain-of-thought/aichat-chain-of-thought-step.ts',
-    {
-      onBeforeToggle: 'chain-of-thought-step-beingtoggled',
-      onToggle: 'chain-of-thought-step-toggled',
-    },
-  ],
-  [
-    '@carbon/ai-chat-components/es/react/chain-of-thought-toggle.js',
-    ['default'],
-    'cds-aichat-chain-of-thought-toggle',
-    'CDSAIChatChainOfThoughtToggle',
-    'aichat-chain-of-thought/aichat-chain-of-thought-toggle.ts',
-    {
-      onToggle: 'chain-of-thought-toggle',
-    },
-  ],
-  [
-    '@carbon/ai-chat-components/es/react/chain-of-thought.js',
-    ['default'],
-    'cds-aichat-chain-of-thought',
-    'CDSAIChatChainOfThought',
-    'aichat-chain-of-thought/aichat-chain-of-thought.ts',
-    {
-      onToggle: 'chain-of-thought-toggled',
-      onStepToggle: 'chain-of-thought-step-toggled',
-    },
-  ],
-  [
     '@carbon/ai-chat-components/es/react/chat-button-skeleton.js',
     ['default'],
     'cds-aichat-button-skeleton',
@@ -499,14 +467,6 @@ export const wrapperEntries = [
     'cds-aichat-table',
     'CDSAIChatTable',
     'aichat-table/aichat-table.ts',
-    {},
-  ],
-  [
-    '@carbon/ai-chat-components/es/react/tool-call-data.js',
-    ['default'],
-    'cds-aichat-tool-call-data',
-    'CDSAIChatToolCallData',
-    'aichat-chain-of-thought/aichat-tool-call-data.ts',
     {},
   ],
   [

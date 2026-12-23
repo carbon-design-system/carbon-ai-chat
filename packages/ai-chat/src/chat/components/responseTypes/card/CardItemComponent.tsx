@@ -83,7 +83,6 @@ function CardItemComponent(props: CardItemComponentProps) {
           scrollElementIntoView={THROW_ERROR}
           serviceManager={serviceManager}
           hideFeedback
-          showChainOfThought={false}
           allowNewFeedback={false}
           renderMessageComponent={renderMessageComponent}
         />
@@ -98,7 +97,6 @@ function CardItemComponent(props: CardItemComponentProps) {
           scrollElementIntoView={THROW_ERROR}
           serviceManager={serviceManager}
           hideFeedback
-          showChainOfThought={false}
           allowNewFeedback={false}
           renderMessageComponent={renderMessageComponent}
         />
