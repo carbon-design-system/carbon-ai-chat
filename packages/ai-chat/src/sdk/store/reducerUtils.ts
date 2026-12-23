@@ -433,8 +433,8 @@ function rebuildLocalItemsForUpsert(
   /** The message's top-level local IDs before the upsert, in list order. */
   prevTopLevelLocalIDs: string[];
   /**
-   * Every local ID the upsert could have written or removed: the message's items now, nested
-   * ones included, and the orphans it pruned.
+   * The local IDs the upsert removed: the orphans it pruned. An item it rebuilt needs no entry:
+   * a rebuilt item gives the message a new ref, and the message's change covers its items.
    */
   changedLocalIDs: string[];
 } {
@@ -537,7 +537,7 @@ function rebuildLocalItemsForUpsert(
     newLocalItemsByID,
     newLocalIDsForMessage,
     prevTopLevelLocalIDs,
-    changedLocalIDs: [...stillReferenced, ...removedLocalIDs],
+    changedLocalIDs: removedLocalIDs,
   };
 }
 
