@@ -14,6 +14,7 @@ import { buildLanguagePack } from '../store/doCreateStore';
 import type { ConversationAppConfig } from '../../types/state/ConversationState';
 import { consoleDebug, consoleError } from '../utils/miscUtils';
 import { reconcileAppConfigReferences } from '../utils/reconcileConfig';
+import { warnTruncatedNamespace } from '../utils/namespaceWarning';
 import { BusEventType } from '../../types/events/eventBusTypes';
 import createHumanAgentService from './haa/HumanAgentServiceImpl';
 import { messageTimeoutMS } from './messaging/MessageCoordinator';
@@ -86,6 +87,7 @@ async function applyConversationConfig(
   // access, so the session follows the new namespace.
   if (previous.namespace !== nextPublic.namespace) {
     serviceManager.namespace = new NamespaceService(nextPublic.namespace);
+    warnTruncatedNamespace(serviceManager, nextPublic.namespace);
   }
 
   // Resolved the way boot resolves it, so a timeout left out returns to its

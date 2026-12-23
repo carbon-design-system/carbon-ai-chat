@@ -30,6 +30,7 @@ import { refreshLocalizationOnChange } from '../store/subscriptions';
 import type { ConversationAppConfig } from '../../types/state/ConversationState';
 import { assertType, setEnableDebugLog } from '../utils/miscUtils';
 import { setIntl } from '../utils/intlUtils';
+import { warnTruncatedNamespace } from '../utils/namespaceWarning';
 
 /** How a chat's services are built. */
 interface CreateServiceManagerOptions {
@@ -60,6 +61,7 @@ function createServiceManager(
 
   // Create all the services we will be using.
   serviceManager.namespace = new NamespaceService(publicConfig.namespace);
+  warnTruncatedNamespace(serviceManager, publicConfig.namespace);
   if (sessionStorage) {
     serviceManager.userSessionStorageService = new UserSessionStorageService(
       serviceManager

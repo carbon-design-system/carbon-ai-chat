@@ -7,9 +7,13 @@
  *  @license
  */
 
+/** The most code units a namespace keeps. A longer one is cut to this length. */
+const MAX_NAMESPACE_LENGTH = 64;
+
 class NamespaceService {
   /**
-   * The full provided namespace name.
+   * The namespace the chat uses: the provided one, cut to at most
+   * {@link MAX_NAMESPACE_LENGTH} code units.
    */
   public readonly originalName: string;
 
@@ -26,10 +30,25 @@ class NamespaceService {
   public readonly suffix: string;
 
   constructor(namespace?: string) {
-    this.originalName = namespace;
-    this.attributeSafe = namespace;
-    this.suffix = getSuffix(namespace);
+    const name = truncateNamespace(namespace);
+    this.originalName = name;
+    this.attributeSafe = name;
+    this.suffix = getSuffix(name);
   }
+}
+
+/**
+ * Cuts a namespace to its first {@link MAX_NAMESPACE_LENGTH} code units, as
+ * JavaScript `length` counts them, or one fewer when the cut would split a
+ * surrogate pair. A shorter namespace, an empty one, or none comes back as is.
+ */
+function truncateNamespace(namespace?: string): string | undefined {
+  if (!namespace || namespace.length <= MAX_NAMESPACE_LENGTH) {
+    return namespace;
+  }
+  const last = namespace.charCodeAt(MAX_NAMESPACE_LENGTH - 1);
+  const splitsPair = last >= 0xd800 && last <= 0xdbff;
+  return namespace.slice(0, MAX_NAMESPACE_LENGTH - (splitsPair ? 1 : 0));
 }
 
 /**
@@ -48,4 +67,4 @@ function computeNamespaceName(namespace?: string) {
   return namespace ? namespace.trim() : '';
 }
 
-export { NamespaceService, getSuffix };
+export { NamespaceService, getSuffix, truncateNamespace, MAX_NAMESPACE_LENGTH };
