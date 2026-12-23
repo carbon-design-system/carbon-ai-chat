@@ -9,7 +9,6 @@
 
 import '@testing-library/jest-dom/vitest';
 import { configure } from '@testing-library/dom';
-import type { LitElement } from 'lit';
 
 // The 1 s waitFor default gives up early on slow CI runners. Keep this below
 // Vitest's 10 s testTimeout so a stuck wait fails with its own message.
@@ -166,8 +165,9 @@ function installHappyDomShims() {
   // subclass overrides it, where the DOM defines one getter on Node for every
   // node type. DOMPurify reads names through that Node getter, so it sees every
   // element as '' and strips the tag, keeping only its text. Answer from the
-  // node's own class, as the standard's single getter does. DOMPurify captures
-  // the getter when it loads, which is after this setup file runs.
+  // node's own class, and name the node types whose class has no override.
+  // DOMPurify captures the getter when it loads, which is after this setup
+  // file runs.
   const nodeName = Object.getOwnPropertyDescriptor(Node.prototype, 'nodeName');
   if ((globalThis as any).happyDOM && nodeName?.get) {
     Object.defineProperty(Node.prototype, 'nodeName', {
@@ -183,7 +183,16 @@ function installHappyDomShims() {
             return own.get.call(this);
           }
         }
-        return nodeName.get.call(this);
+        switch (this.nodeType) {
+          case Node.ATTRIBUTE_NODE:
+            return (this as Attr).name;
+          case Node.PROCESSING_INSTRUCTION_NODE:
+            return (this as ProcessingInstruction).target;
+          case Node.DOCUMENT_FRAGMENT_NODE:
+            return '#document-fragment';
+          default:
+            return nodeName.get.call(this);
+        }
       },
     });
   }
@@ -193,8 +202,8 @@ function installHappyDomShims() {
   // the host in the listener's own tree. React's delegated handlers
   // then find no component for a click inside a Carbon element's shadow root.
   // Retarget against the current target, as the DOM standard does. After
-  // dispatch it returns the original target; browsers clear a shadow-tree
-  // target to null there, and no test reads it then.
+  // dispatch there is no current target: a composed event keeps the outermost
+  // host, and an event that stayed in a shadow tree has its target cleared.
   const eventTarget = Object.getOwnPropertyDescriptor(
     Event.prototype,
     'target'
@@ -219,16 +228,16 @@ function installHappyDomShims() {
       get(this: Event): EventTarget | null {
         let target = eventTarget.get.call(this) as EventTarget | null;
         const current = this.currentTarget;
-        if (!current) {
-          return target;
-        }
         while (target instanceof Node) {
           const root = target.getRootNode();
           if (
             !(root instanceof ShadowRoot) ||
-            containsShadowIncluding(root, current)
+            (current && containsShadowIncluding(root, current))
           ) {
             break;
+          }
+          if (!current && !this.composed) {
+            return null;
           }
           target = root.host;
         }
@@ -242,7 +251,8 @@ function installHappyDomShims() {
     // this path, so step to a node's assigned slot first, as browsers do. A
     // non-composed event stops only at the shadow root its target is in.
     // happy-dom's document is not an instance of the global Document, so the
-    // step to the window checks the node type.
+    // step to the window checks the node type. Like happy-dom's own, it still
+    // returns the path after dispatch, where browsers return an empty one.
     Event.prototype.composedPath = function (this: Event): EventTarget[] {
       const path: EventTarget[] = [];
       const origin = eventTarget.get.call(this) as EventTarget | null;
@@ -281,7 +291,10 @@ function installHappyDomShims() {
   // Browsers signal that slot, and Carbon's date picker builds its calendar
   // only on that event. Signal each inserted shadow-tree slot that has nodes.
   // A slot moved within its tree is signalled too, where browsers stay quiet.
+  // As in browsers, a slot signalled again before its event fires gets one
+  // event: happy-dom appends a fragment's children through this same method.
   if ((globalThis as any).happyDOM) {
+    const signalled = new Set<HTMLSlotElement>();
     for (const method of ['appendChild', 'insertBefore'] as const) {
       const original = Node.prototype[method] as (
         this: Node,
@@ -305,11 +318,13 @@ function installHappyDomShims() {
           }
           const result = original.call(this, node, ...rest);
           for (const slot of slots) {
-            if (slot.assignedNodes().length) {
+            if (!signalled.has(slot) && slot.assignedNodes().length) {
+              signalled.add(slot);
               // A promise, not queueMicrotask, which fake timers replace.
-              void Promise.resolve().then(() =>
-                slot.dispatchEvent(new Event('slotchange', { bubbles: true }))
-              );
+              void Promise.resolve().then(() => {
+                signalled.delete(slot);
+                slot.dispatchEvent(new Event('slotchange', { bubbles: true }));
+              });
             }
           }
           return result;
@@ -340,49 +355,6 @@ if (happyDOM?.settings) {
   happyDOM.settings.enableJavaScriptEvaluation = true;
   // Run inline code only; never fetch a script's src.
   happyDOM.settings.disableJavaScriptFileLoading = true;
-}
-
-// happy-dom 21 fires `slotchange` only when a child is added, or its `slot`
-// attribute changes, while the matching slot already exists. Browsers also
-// fire it when a newly rendered slot picks up children that were already
-// there, and deliver a nested slot's `slotchange` to the slot it is assigned
-// to. The message shell and byline track their slotted content through
-// `slotchange`, so add both.
-if (happyDOM) {
-  const lit = await import('lit');
-  const update = lit.LitElement.prototype['update'];
-  lit.LitElement.prototype['update'] = function (
-    this: LitElement,
-    changed: Map<PropertyKey, unknown>
-  ) {
-    const isFirst = !this.hasUpdated;
-    update.call(this, changed);
-    if (isFirst && this.renderRoot instanceof ShadowRoot) {
-      const filled = Array.from(
-        this.renderRoot.querySelectorAll('slot')
-      ).filter((slot) => slot.assignedNodes().length > 0);
-      if (filled.length) {
-        queueMicrotask(() =>
-          filled.forEach((slot) =>
-            slot.dispatchEvent(new Event('slotchange', { bubbles: true }))
-          )
-        );
-      }
-    }
-  };
-  const { dispatchEvent } = EventTarget.prototype;
-  EventTarget.prototype.dispatchEvent = function (
-    this: EventTarget,
-    event: Event
-  ) {
-    const result = dispatchEvent.call(this, event);
-    if (event.type === 'slotchange' && this instanceof HTMLSlotElement) {
-      this.assignedSlot?.dispatchEvent(
-        new Event('slotchange', { bubbles: true })
-      );
-    }
-    return result;
-  };
 }
 
 // In a page, an exception thrown by a timer or microtask callback is reported
