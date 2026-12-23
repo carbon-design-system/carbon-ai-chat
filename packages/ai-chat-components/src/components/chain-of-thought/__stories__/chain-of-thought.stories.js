@@ -237,7 +237,6 @@ const renderChainOfThought = (args, steps) => {
 
   return html`
     <cds-aichat-chain-of-thought-toggle
-      panel-id=${panelId}
       ?open=${args.open}
       open-label-text=${args.openLabelText}
       closed-label-text=${args.closedLabelText}

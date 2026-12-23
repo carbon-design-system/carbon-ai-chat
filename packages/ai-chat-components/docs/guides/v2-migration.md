@@ -4,7 +4,7 @@ This guide is for apps that import `@carbon/ai-chat-components` directly. If you
 
 2.0 moves to the registration model of Carbon Web Components v3. Importing a class file no longer registers its tag. Registration is explicit: you import a barrel, or you call `defineCustomElement`.
 
-Little of this is available in 1.x. Family barrels, such as `components/card/index.js`, already register their elements in 1.x, so you can switch your imports to them today. `defineCustomElement`, the prefixed build command, and the `aichat-*` folders are new in 2.0. Nothing below is deprecated in 1.x.
+Little of this is available in 1.x. Family barrels, such as `components/card/index.js`, already register their elements in 1.x, so you can switch your imports to them today. `defineCustomElement`, the prefixed build command, and the `aichat-*` folders are new in 2.0. Few of the changes below are deprecated in 1.x; [the last table](#deprecations-at-a-glance) marks them.
 
 For the registration API with running examples, see the Component registration page in this package's Storybook, under Introduction.
 
@@ -303,9 +303,53 @@ Code that returns or passes these values still type-checks. Code that reads `rea
 
 Some undocumented implementation fields are now `private`, such as the history toolbar's `_handleNewChatButtonClick`. A subclass that used one fails its type check. Use the element's public properties and events instead.
 
+## Feedback buttons and the chain-of-thought toggle drop `panel-id`
+
+`cds-aichat-feedback-buttons` no longer takes `panelID` (`panel-id`), and `cds-aichat-chain-of-thought-toggle` no longer takes `panelId` (`panel-id`). Neither has changed how the buttons work since the 1.x accessibility fixes. Delete them:
+
+```diff
+- <cds-aichat-feedback-buttons panel-id="feedback-details"></cds-aichat-feedback-buttons>
++ <cds-aichat-feedback-buttons></cds-aichat-feedback-buttons>
+- <cds-aichat-chain-of-thought-toggle panel-id="cot-panel"></cds-aichat-chain-of-thought-toggle>
++ <cds-aichat-chain-of-thought-toggle></cds-aichat-chain-of-thought-toggle>
+```
+
+In React, drop the `panelID` prop from `FeedbackButtons` and the `panelId` prop from `ChainOfThoughtToggle`.
+
+The toggle's `chain-of-thought-toggle` event no longer carries `detail.panelId`. If your handler reads it, use the ID you gave the panel instead. The `cds-aichat-chain-of-thought` container keeps its `panel-id`, and its `chain-of-thought-toggled` event still carries `panelId`.
+
+## The history toolbar's clear label moves to `searchAttributes`
+
+`cds-aichat-history-toolbar` no longer takes `closeButtonLabelText` (`close-button-label-text`). Set the label through the `searchAttributes` property. The default stays "Clear search".
+
+```diff
+- toolbar.closeButtonLabelText = 'Clear';
++ toolbar.searchAttributes = { 'close-button-label-text': 'Clear' };
+```
+
+In React, pass `searchAttributes={{ 'close-button-label-text': 'Clear' }}` to `HistoryToolbar`.
+
+## The markdown element reads only its `markdown` property
+
+`cds-aichat-markdown` no longer reads markdown from its text content. Text inside it is ignored, with no warning. Use the `markdown` attribute for static source:
+
+```diff
+- <cds-aichat-markdown># Hello</cds-aichat-markdown>
++ <cds-aichat-markdown markdown="# Hello"></cds-aichat-markdown>
+```
+
+Use the `markdown` property for source that changes:
+
+```diff
+- element.textContent = '# Hello';
++ element.markdown = '# Hello';
+```
+
+Named slot hosts for `customRenderers` and plugin output still work. The React `Markdown` wrapper doesn't change: it takes the `markdown` prop, or one string or number child.
+
 ## Deprecations at a glance
 
-These are removed or moved in 2.0. None was deprecated in 1.x.
+These are removed or moved in 2.0. The last column says which were deprecated in 1.x.
 
 <!-- To add a break: put its ## section above this one, and its row at the end of this table. -->
 
@@ -327,3 +371,7 @@ These are removed or moved in 2.0. None was deprecated in 1.x.
 | `ReactNode` in `LightDomPortalEventDetail.reactNode`, `RenderInLightDomArgs.content`, and the `renderCustomToken` return | `unknown`. Narrow before use | No |
 | Class component as `SuggestionItem.avatar` | A function component or a Carbon icon | No |
 | Undocumented implementation fields | `private`. Use public properties and events | No |
+| `cds-aichat-feedback-buttons` `panelID`, `panel-id` | Removed. No effect since the 1.x accessibility fixes | Yes: JSDoc |
+| `cds-aichat-chain-of-thought-toggle` `panelId`, `panel-id`, and `detail.panelId` in its `chain-of-thought-toggle` event | Removed. Use the ID you gave the panel | Yes: JSDoc |
+| `cds-aichat-history-toolbar` `closeButtonLabelText`, `close-button-label-text` | `searchAttributes['close-button-label-text']` | Yes: JSDoc |
+| Markdown source as `cds-aichat-markdown` text content | The `markdown` attribute or property | Yes: Storybook |

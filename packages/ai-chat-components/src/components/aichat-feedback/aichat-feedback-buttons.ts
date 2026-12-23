@@ -103,14 +103,6 @@ class CDSAIChatFeedbackButtons extends LitElement {
   negativeLabel?: string;
 
   /**
-   * The unique ID of the panel that is used for showing details.
-   *
-   * @deprecated This property has no effect. Removed in 2.0.0.
-   */
-  @property({ type: String, attribute: 'panel-id', reflect: true })
-  panelID?: string;
-
-  /**
    * Dispatches an event notifying listeners that a button has been clicked.
    */
   handleButtonClick(isPositive: boolean) {
