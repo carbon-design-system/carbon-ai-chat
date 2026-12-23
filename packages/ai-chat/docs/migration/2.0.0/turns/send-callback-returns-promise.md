@@ -26,6 +26,11 @@ To make later messages wait for this one, return a promise that settles when you
 ### Before (1.x)
 
 ```ts
+import type { PublicConfig } from '@carbon/ai-chat';
+
+// Your open connection to the assistant.
+declare const socket: WebSocket;
+
 // 1.x. In 2.0 this fails the type check: the callback returns nothing.
 const config: PublicConfig = {
   messaging: {
