@@ -146,4 +146,9 @@ describe('planStateMessageItems for one message', () => {
       expect(planStateMessageItems(slices, ['m1'])).toEqual(whole);
     }
   );
+
+  it("visits only that message's IDs, by index", () => {
+    const { visited } = observed(() => planStateMessageItems(state(), ['m1']));
+    expect(visited).toBe(2);
+  });
 });

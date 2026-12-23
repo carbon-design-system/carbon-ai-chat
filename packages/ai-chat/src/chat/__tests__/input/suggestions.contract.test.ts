@@ -219,7 +219,7 @@ function shownInMainPanel(role: string, name: string): HTMLElement[] {
   );
 }
 
-// @covers config.input.mention
+// @covers config.input.mention config.input.command
 describe('input token chips in a sent message', () => {
   contractSetup();
 
@@ -276,6 +276,35 @@ describe('input token chips in a sent message', () => {
     await waitFor(() => expect(backend.requests).toHaveLength(1));
     expect(instance.state.get().input.rawValue).toBe('');
     await waitFor(() => expect(mainPanelText()).toContain('Alice'));
+  });
+
+  it('draws a command chip with the renderCustomToken the input used', async () => {
+    const SUMMARIZE: SuggestionItem = { id: 'sum', label: 'Summarize' };
+    const { instance, editor, backend } = await openEditor({
+      input: {
+        command: {
+          trigger: '/',
+          items: [SUMMARIZE],
+          renderCustomToken: (item) =>
+            React.createElement('span', {
+              role: 'img',
+              'aria-label': `Command ${item.label}`,
+            }),
+        },
+      },
+    });
+    await insert(editor, '/su');
+    await choose('Summarize');
+    await waitFor(() =>
+      expect(allByRole('img', 'Command Summarize')).toHaveLength(1)
+    );
+    expect(shownInMainPanel('img', 'Command Summarize')).toHaveLength(0);
+    await clickSend();
+    await waitFor(() => expect(backend.requests).toHaveLength(1));
+    expect(instance.state.get().input.rawValue).toBe('');
+    await waitFor(() =>
+      expect(shownInMainPanel('img', 'Command Summarize')).toHaveLength(1)
+    );
   });
 });
 
