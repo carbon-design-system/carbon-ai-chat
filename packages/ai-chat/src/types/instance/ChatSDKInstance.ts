@@ -161,6 +161,9 @@ export interface ChatSDKInstance {
    * Adds the given event handler as a listener for events of the given type. After the first event is
    * handled, this handler is removed.
    *
+   * A handler passed for one event type receives that event's payload, as listed in
+   * {@link ChatSDKEventMap}. A handler in an array receives {@link BusEvent}.
+   *
    * @param handlers One handler with the event type it listens for, or an array of them.
    * @returns The instance for method chaining.
    *

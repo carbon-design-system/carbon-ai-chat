@@ -80,7 +80,6 @@ function saveEachMessage(instance: ChatInstance) {
 ```ts
 import {
   BusEventType,
-  type BusEventPreReceive,
   type ChatInstance,
   type MessageResponse,
 } from '@carbon/ai-chat';
@@ -91,13 +90,13 @@ declare function saveToServer(message: MessageResponse): Promise<boolean>;
 function keepUnsavedMessagesOut(instance: ChatInstance) {
   instance.on({
     type: BusEventType.PRE_RECEIVE,
+    // event is a BusEventPreReceive, so it needs no cast.
     handler: async (event) => {
-      const preReceive = event as BusEventPreReceive;
       // The chat waits for this before it shows the message.
-      const saved = await saveToServer(preReceive.data);
+      const saved = await saveToServer(event.data);
       if (!saved) {
         // Keeps the message out of the chat, without an error.
-        preReceive.cancel = true;
+        event.cancel = true;
       }
     },
   });
