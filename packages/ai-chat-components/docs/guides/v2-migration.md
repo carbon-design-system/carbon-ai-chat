@@ -48,7 +48,7 @@ Anything you miss shows up in the browser: an element that matches `:not(:define
 
 ### The aichat-\* folders are canonical
 
-Each family now lives in a folder named `aichat-<name>`. The 1.x paths still work: they forward to the new files, and the 1.x barrels still register. `custom-elements.json` lists modules only under the `aichat-*` paths.
+Each family now lives in a folder named `aichat-<name>`. The 1.x paths still work: they forward to the new files, and the 1.x barrels still register. The exception is `chain-of-thought/`, which is removed (see [Chain of thought is removed](#chain-of-thought-is-removed)). `custom-elements.json` lists modules only under the `aichat-*` paths.
 
 Most files follow one rule:
 
@@ -305,7 +305,7 @@ Some undocumented implementation fields are now `private`, such as the history t
 
 ## Chain of thought is removed
 
-The chain-of-thought elements are gone. Use the reasoning-steps elements to show your agent's tool calls. A step's body takes any markup, so it can hold a tool's input and output. The prebuilt chat drops its message option too. See the message objects page of the `@carbon/ai-chat` 2.0 migration guide.
+The chain-of-thought elements are gone. Use the reasoning-steps elements to show your agent's tool calls. A step's body takes any markup, so it can hold a tool's input and output. The prebuilt chat drops its `chain_of_thought` message option too. See the message objects page of the `@carbon/ai-chat` 2.0 migration guide.
 
 | Removed element | Use instead |
 | --- | --- |
@@ -391,7 +391,7 @@ These are removed or moved in 2.0. None was deprecated in 1.x.
 | 1.x | 2.0 | Deprecated in 1.x |
 | --- | --- | --- |
 | Class file imports that register their tag | Pure classes. Import the family `index.js` or call `defineCustomElement` | No |
-| `components/<name>/` folders | `components/aichat-<name>/`. The 1.x paths forward. See [the folder map](#the-aichat--folders-are-canonical) | No |
+| `components/<name>/` folders | `components/aichat-<name>/`. The 1.x paths forward, except `chain-of-thought/`, which is removed. See [the folder map](#the-aichat--folders-are-canonical) | No |
 | `@carbon/web-components` 2 and Carbon 11 packages | Carbon 12: `@carbon/web-components` 3 | No |
 | `carbonElement` decorator, `es/globals/decorators/*` | Lit's `customElement`, or a `static get is()` with `defineCustomElement` | No |
 | Sass `$prefix` of `cds-aichat` | `cds`. Add the `aichat` segment | No |

@@ -261,8 +261,8 @@ describe('nodeToText', () => {
       expect(strings).not.toContain('Original markdown text');
     });
 
-    it('should handle chain-of-thought scenario with aria-hidden steps', () => {
-      // Simulate a message with chain-of-thought steps
+    it('should handle a reasoning-steps scenario with aria-hidden steps', () => {
+      // Simulate a message with reasoning steps
       const messageContainer = document.createElement('div');
       messageContainer.className = 'cds-aichat--message';
 
@@ -300,8 +300,8 @@ describe('nodeToText', () => {
       expect(strings).not.toContain('Searching knowledge base');
     });
 
-    it('should include chain-of-thought steps when aria-hidden is not set (open state)', () => {
-      // Simulate a message with chain-of-thought steps that are open
+    it('should include reasoning steps when aria-hidden is not set (open state)', () => {
+      // Simulate a message with reasoning steps that are open
       const messageContainer = document.createElement('div');
       messageContainer.className = 'cds-aichat--message';
 

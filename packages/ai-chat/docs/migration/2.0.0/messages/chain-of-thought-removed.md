@@ -93,7 +93,7 @@ A message that still carries `chain_of_thought` shows its answer without the dra
 
 ### What to do
 
-Send each step as a {@link ReasoningStep} in {@link MessageResponseOptions.reasoning}. The list shows above the answer behind a "Show reasoning" toggle. A step's `content` takes markdown, so it can hold the tool's input and output. To stream steps, send an updated `reasoning` in each chunk's `partial_response.message_options`, as you did with `chain_of_thought`.
+Send each step as a {@link ReasoningStep} in the `steps` list of {@link MessageResponseOptions.reasoning}. The list shows above the answer behind a "Show reasoning" toggle. A step's `content` takes markdown, so it can hold the tool's input and output. To stream steps, send an updated `reasoning` in each chunk's `partial_response.message_options`, as you did with `chain_of_thought`.
 
 | Chain-of-thought field | Reasoning step |
 | --- | --- |
@@ -105,9 +105,9 @@ Send each step as a {@link ReasoningStep} in {@link MessageResponseOptions.reaso
 | `status` | No field yet. Put the status in the title or in `content`. A missing status showed as success. |
 | Step number | No field. Add it to the title if you want it. |
 
-To keep the list and each step shut until the user opens them, set `open_state` to `close`. Without it, the list opens while the reply streams.
+To keep the list and each step shut until the user opens them, set `open_state` to `close` on `reasoning` and on each step. Without it, the list opens while the reply streams.
 
-If a message sent both reasoning and chain of thought, both now go in one reasoning list. Decide whether the tool steps belong there, and in what order.
+If a message sent both reasoning and chain of thought, put its tool steps and reasoning steps in the one `steps` list. Decide whether the tool steps belong there, and in what order.
 
 Remove any `chainOfThought_*` keys from your `strings`. The labels you write into step titles and content are yours to translate.
 
