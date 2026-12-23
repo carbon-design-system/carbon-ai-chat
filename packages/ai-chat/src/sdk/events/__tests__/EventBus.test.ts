@@ -477,6 +477,29 @@ describe('gateForCleanup', () => {
     expect(seen).toEqual(['slow', 'next']);
   });
 
+  it('calls none of its later handlers once it times out, so a newer fire reaches them first', async () => {
+    errorLog();
+    const slow = deferred<void>();
+    const seen: string[] = [];
+    const bus = busWith(
+      (event: PreEvent & { id?: string }) => {
+        seen.push(`first ${event.id}`);
+        return event.id === 'cleanup' ? slow.promise : undefined;
+      },
+      (event: PreEvent & { id?: string }) => {
+        seen.push(`second ${event.id}`);
+      }
+    );
+    const fire = (id: string) => ({ ...preEvent(), id }) as PreEvent;
+    const cleanup = bus.gateForCleanup(fire('cleanup'), instance);
+    await vi.advanceTimersByTimeAsync(5_000);
+    await expect(cleanup).resolves.toBe('timedOut');
+    await bus.gate(fire('next'), instance);
+    slow.resolve();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(seen).toEqual(['first cleanup', 'first next', 'second next']);
+  });
+
   it('logs nothing more when a timed-out handler rejects later', async () => {
     const log = errorLog();
     const late = deferred<void>();

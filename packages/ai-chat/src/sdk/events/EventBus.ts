@@ -115,7 +115,8 @@ class EventBus {
    * @param instance The current instance of the Carbon AI Chat that is passed to the event handlers
    * @param isCurrent Reports whether the event is still wanted. Read once, when its turn comes, before any handler.
    * @param abandoned Resolves if the caller stops waiting. A fire whose handlers have started then stops holding up
-   *   later fires of its type. One still in the queue keeps its place, so the later fires stay in order.
+   *   later fires of its type and calls none of its handlers after the one running. One still in the queue keeps its
+   *   place, so the later fires stay in order.
    */
   async fire<T extends BusEvent>(
     busEvent: T,
@@ -145,7 +146,9 @@ class EventBus {
       }
     };
     let started = false;
+    let gaveUp = false;
     abandoned?.then(() => {
+      gaveUp = true;
       if (started) {
         release();
         settle();
@@ -156,7 +159,7 @@ class EventBus {
         started = true;
         try {
           if (!isCurrent || isCurrent()) {
-            await this.runHandlers(busEvent, instance);
+            await this.runHandlers(busEvent, instance, () => !gaveUp);
           }
         } finally {
           release();
@@ -259,7 +262,8 @@ class EventBus {
    * handler makes after the timeout are too late to be used.
    *
    * The wait includes time queued behind an earlier fire of the same type. If that uses all of it, this event's
-   * handlers never run, so none runs for something the chat already cleaned up.
+   * handlers never run. At the timeout, the handler running finishes alone and the later ones aren't called, so none
+   * starts for something the chat already cleaned up.
    *
    * @param busEvent The pre event.
    * @param instance The instance passed to the handlers.
@@ -327,11 +331,12 @@ class EventBus {
   }
 
   /**
-   * Calls every handler registered for the event's type, one after another.
+   * Calls every handler registered for the event's type, one after another, while `shouldGoOn` reports true.
    */
   private async runHandlers<T extends BusEvent>(
     busEvent: T,
-    instance: ChatInstance
+    instance: ChatInstance,
+    shouldGoOn: () => boolean
   ) {
     const { type } = busEvent;
     const handlersForType = this.handlersByType.get(type);
@@ -341,6 +346,9 @@ class EventBus {
     // Copy the array in case it's modified by an event handler.
     const handlersCopy = handlersForType.slice();
     await asyncForEach(handlersCopy, (handler: EventBusHandler) => {
+      if (!shouldGoOn()) {
+        return undefined;
+      }
       const result = handler(busEvent, instance);
       if (result && !(result instanceof Promise)) {
         consoleWarn(
