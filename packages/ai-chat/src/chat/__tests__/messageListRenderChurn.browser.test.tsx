@@ -322,8 +322,7 @@ describe('message list render churn', () => {
         listeners: large.listenerCalls,
         reads: large.reads,
       }).toEqual({ listeners: small.listenerCalls, reads: small.reads });
-    },
-    120_000
+    }
   );
 
   it('an earlier row draws a changed string and theme', async () => {
@@ -412,7 +411,7 @@ describe('message list render churn', () => {
     } finally {
       await chat.unmount();
     }
-  }, 60_000);
+  });
 
   it('an earlier row follows a shouldSanitizeHTML change', async () => {
     const chat = await earlierRow(
@@ -428,7 +427,7 @@ describe('message list render churn', () => {
     } finally {
       await chat.unmount();
     }
-  }, 60_000);
+  });
 
   it('an earlier row follows a markdown config change', async () => {
     const chat = await earlierRow('[Docs](#source)', {});
@@ -448,5 +447,5 @@ describe('message list render churn', () => {
     } finally {
       await chat.unmount();
     }
-  }, 60_000);
+  });
 });
