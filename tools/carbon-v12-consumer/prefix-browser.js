@@ -64,26 +64,33 @@ function buttonEvidence(controls, label) {
   };
 }
 
+function isPainted(element) {
+  return !['transparent', 'rgba(0, 0, 0, 0)'].includes(
+    getComputedStyle(element).backgroundColor
+  );
+}
+
+// The fixture's Carbon theme class sets the tokens on the wrapper and paints the wrapper itself, so the
+// evidence comes from elements inside the chat: they must inherit the wrapper's tokens and paint with them.
 function themeEvidence(state) {
-  const theme =
-    state.chat &&
-    collect(state.chat).find((element) =>
-      element.classList.contains(`${state.prefix}--${state.theme}`)
-    );
+  const wrapper = state.themeWrapper;
+  const inside = state.chat
+    ? collect(state.chat).filter(
+        (element) => element.getBoundingClientRect().height > 0
+      )
+    : [];
   const themeValue =
-    theme &&
-    getComputedStyle(theme).getPropertyValue('--cds-background').trim();
-  const visibleBackground =
-    theme &&
-    [theme, ...collect(theme)].find(
-      (element) =>
-        element.getBoundingClientRect().height > 0 &&
-        !['transparent', 'rgba(0, 0, 0, 0)'].includes(
-          getComputedStyle(element).backgroundColor
-        )
-    );
+    inside[0] &&
+    getComputedStyle(inside[0]).getPropertyValue('--cds-background').trim();
+  const wrapperValue =
+    wrapper &&
+    getComputedStyle(wrapper).getPropertyValue('--cds-background').trim();
+  const visibleBackground = inside.find(isPainted);
   return {
-    themeLayer: !!theme,
+    themeLayer:
+      !!wrapper?.classList.contains(`cds--${state.theme}`) &&
+      !!themeValue &&
+      themeValue === wrapperValue,
     themeValue,
     validThemeValue: !!themeValue && CSS.supports('color', themeValue),
     visibleBackground:
@@ -220,7 +227,6 @@ function createChat(prefix, label, state) {
   chat.openChatByDefault = true;
   chat.launcher = { isOn: false };
   chat.layout = { showFrame: false };
-  chat.injectCarbonTheme = state.theme;
   chat.messaging = {
     customSendMessage(message) {
       state.sent.push(message);
@@ -233,7 +239,13 @@ function createChat(prefix, label, state) {
     state.ready = true;
   };
   state.chat = chat;
-  return chat;
+  // The chat inherits its Carbon theme from the page, so each chat sits in an element with the theme's class.
+  const wrapper = document.createElement('div');
+  wrapper.className = `cds--${state.theme}`;
+  wrapper.style.display = 'block';
+  wrapper.append(chat);
+  state.themeWrapper = wrapper;
+  return wrapper;
 }
 
 export async function mountPrefix({ prefix, label, withChat, theme = 'g10' }) {

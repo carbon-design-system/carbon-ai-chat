@@ -32,6 +32,9 @@ export type PersistableState = Omit<
  * {@link PersistedStateConfig.onStateChange}. When neither field is set, the default `sessionStorage`
  * behavior is unchanged.
  *
+ * In 2.0.0 the chat no longer saves session state on its own. Without `persistedState`, a reload
+ * starts a fresh session. Set both fields now to keep state across reloads in 1.x and 2.0.0.
+ *
  * Round-trip the whole {@link PersistableState} value. Dropping a field such as `disclaimersAccepted`
  * or `humanAgentState` regresses the experience on reload: the disclaimer re-prompts, and an
  * in-progress human-agent chat can't reconnect. `hasSentNonWelcomeMessage` doesn't decide whether the
