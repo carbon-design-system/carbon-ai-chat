@@ -84,35 +84,31 @@ async function coordinateSend(
     options,
     useBuiltInData
   );
-  let accepted: MessageRequest | undefined;
-  try {
-    accepted = await gatePreSend(serviceManager, order, submitted, source);
-  } finally {
-    if (claim?.pending && order.claimedPendingData === claim.pending) {
-      order.claimedPendingData = undefined;
-    }
-  }
-  if (!accepted) {
-    return;
-  }
-
-  presentation?.announceSending();
-  presentation?.requestComposerFocus();
-
-  // Clear any currently active response while awaiting the next one (even before hydration).
-  store.dispatch(actions.setActiveResponseId(null));
-
-  presentation?.closeHomeScreenIfOpen();
-  presentation?.closeResponsePanelIfOpen();
-
-  if (claim) {
-    clearClaimedInputData(serviceManager, claim);
-  }
-
   const { hydrationService } = serviceManager;
   let releaseLaterSends = () => {};
   let sending: Promise<void>;
   try {
+    const accepted = await gatePreSend(
+      serviceManager,
+      order,
+      submitted,
+      source
+    );
+    if (!accepted) {
+      return;
+    }
+    // An upload can begin while the handlers run. Reject before any effect, so the input keeps what it holds.
+    assertNoInFlightUpload(store.getState());
+
+    presentation?.announceSending();
+    presentation?.requestComposerFocus();
+
+    // Clear any currently active response while awaiting the next one (even before hydration).
+    store.dispatch(actions.setActiveResponseId(null));
+
+    presentation?.closeHomeScreenIfOpen();
+    presentation?.closeResponsePanelIfOpen();
+
     if (hydrationService.hydrationPromise || ignoreHydration) {
       if (!ignoreHydration) {
         // A send made while the hydration that an earlier send started is running queues after that send.
@@ -150,6 +146,11 @@ async function coordinateSend(
     // message would otherwise go out without that file's contributed data.
     assertNoInFlightUpload(store.getState());
 
+    // Cleared only now, so a send that rejects above leaves the input as it was.
+    if (claim) {
+      clearClaimedInputData(serviceManager, claim);
+    }
+
     // `doSend` queues the message before its first await.
     sending = doSend(
       serviceManager,
@@ -160,6 +161,10 @@ async function coordinateSend(
       options
     );
   } finally {
+    // Held until the send clears it, so a send made meanwhile doesn't take the same data.
+    if (claim?.pending && order.claimedPendingData === claim.pending) {
+      order.claimedPendingData = undefined;
+    }
     releaseLaterSends();
   }
   await sending;
@@ -246,7 +251,10 @@ function clearClaimedInputData(
   const unchanged =
     input.pendingStructuredData === claim.pending &&
     input.manualStructuredData === claim.manual &&
-    input.pendingUploads.length === claim.uploadIDs.length;
+    input.pendingUploads.length === claim.uploadIDs.length &&
+    input.pendingUploads.every(
+      ({ id }, index) => id === claim.uploadIDs[index]
+    );
   if (unchanged) {
     store.dispatch(actions.clearStructuredData(isInputToHumanAgent));
     return;

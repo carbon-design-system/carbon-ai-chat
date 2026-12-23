@@ -177,6 +177,21 @@ describeShared('send', (makeDriver) => {
     expect(chat.messages()[0]).toMatchObject({ input: { text: 'edited' } });
   });
 
+  it("leaves a function the caller's message holds unfrozen", async () => {
+    const chat = await makeDriver();
+    const events = recordEvents(chat, [BusEventType.SEND]);
+    const hook = () => {};
+    const request = {
+      input: { text: 'hello' },
+      host_data: { hook },
+    } as MessageRequest;
+    const started = await startSend(chat, request);
+    await finishSend(started);
+    const sentEvent = events.of<BusEventSend>(BusEventType.SEND)[0].data;
+    expect(Object.isFrozen(sentEvent)).toBe(true);
+    expect(Object.isFrozen(hook)).toBe(false);
+  });
+
   it('gives a string send an ID, and the same ID in state and to the backend', async () => {
     const chat = await makeDriver();
     const { sent } = await startSend(chat, 'hello');
