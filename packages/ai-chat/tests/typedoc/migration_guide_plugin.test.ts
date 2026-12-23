@@ -18,7 +18,7 @@ import { tmpdir } from 'os';
 import { dirname, join } from 'path';
 import { Application } from 'typedoc';
 
-import { load } from '../../docs/typedoc/migrationGuidePlugin';
+import { load } from '../../docs/typedoc/migrationGuidePlugin.js';
 
 let root: string;
 
