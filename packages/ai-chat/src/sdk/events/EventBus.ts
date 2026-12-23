@@ -113,11 +113,16 @@ class EventBus {
    *
    * @param busEvent A single event.
    * @param instance The current instance of the Carbon AI Chat that is passed to the event handlers
+   * @param isCurrent Reports whether the event is still wanted. Read once, when its turn comes, before any handler.
+   * @param abandoned Resolves if the caller stops waiting. A fire whose handlers have started then stops holding up
+   *   later fires of its type and calls none of its handlers after the one running. One still in the queue keeps its
+   *   place, so the later fires stay in order.
    */
   async fire<T extends BusEvent>(
     busEvent: T,
     instance: ChatInstance,
-    isCurrent?: () => boolean
+    isCurrent?: () => boolean,
+    abandoned?: Promise<unknown>
   ) {
     logEvent('Before fire', busEvent);
     const { type } = busEvent;
@@ -140,11 +145,21 @@ class EventBus {
         this.queuedFireByType.delete(type);
       }
     };
+    let started = false;
+    let gaveUp = false;
+    abandoned?.then(() => {
+      gaveUp = true;
+      if (started) {
+        release();
+        settle();
+      }
+    });
     try {
       const run = async () => {
+        started = true;
         try {
           if (!isCurrent || isCurrent()) {
-            await this.runHandlers(busEvent, instance);
+            await this.runHandlers(busEvent, instance, () => !gaveUp);
           }
         } finally {
           release();
@@ -181,7 +196,7 @@ class EventBus {
    *
    * A throw or rejection skips the later handlers and gives `failed` with the thrown value itself. The gate logs that
    * failure, so callers don't log it again. A fire that `isCurrent` reports stale, before or after the handlers run,
-   * gives `canceled`.
+   * gives `canceled`, even when a handler failed.
    *
    * @param busEvent The pre event. Handlers may set its `cancel`.
    * @param instance The instance passed to the handlers.
@@ -199,7 +214,9 @@ class EventBus {
         `A handler for "${busEvent.type}" failed, so the chat stopped the action.`,
         error
       );
-      return { kind: 'failed', error };
+      return isCurrent && !isCurrent()
+        ? { kind: 'canceled' }
+        : { kind: 'failed', error };
     }
     if (busEvent.cancel || (isCurrent && !isCurrent())) {
       return { kind: 'canceled' };
@@ -244,6 +261,10 @@ class EventBus {
    * `REQUIRED_CLEANUP_TIMEOUT_MS`. A failure or a timeout is logged once, and the caller goes on either way. Edits a
    * handler makes after the timeout are too late to be used.
    *
+   * The wait includes time queued behind an earlier fire of the same type. If that uses all of it, this event's
+   * handlers never run. At the timeout, the handler running finishes alone and the later ones aren't called, so none
+   * starts for something the chat already cleaned up.
+   *
    * @param busEvent The pre event.
    * @param instance The instance passed to the handlers.
    */
@@ -253,13 +274,14 @@ class EventBus {
   ): Promise<CleanupOutcome> {
     const { type } = busEvent;
     let timer: ReturnType<typeof setTimeout>;
+    let expired = false;
     const timedOut = new Promise<typeof CLEANUP_TIMED_OUT>((resolve) => {
-      timer = setTimeout(
-        () => resolve(CLEANUP_TIMED_OUT),
-        REQUIRED_CLEANUP_TIMEOUT_MS
-      );
+      timer = setTimeout(() => {
+        expired = true;
+        resolve(CLEANUP_TIMED_OUT);
+      }, REQUIRED_CLEANUP_TIMEOUT_MS);
     });
-    const fired = this.fire(busEvent, instance);
+    const fired = this.fire(busEvent, instance, () => !expired, timedOut);
     // A failure after the timeout has nobody left to tell; the timeout was already logged.
     fired.catch(noop);
     try {
@@ -309,11 +331,12 @@ class EventBus {
   }
 
   /**
-   * Calls every handler registered for the event's type, one after another.
+   * Calls every handler registered for the event's type, one after another, while `shouldGoOn` reports true.
    */
   private async runHandlers<T extends BusEvent>(
     busEvent: T,
-    instance: ChatInstance
+    instance: ChatInstance,
+    shouldGoOn: () => boolean
   ) {
     const { type } = busEvent;
     const handlersForType = this.handlersByType.get(type);
@@ -323,6 +346,9 @@ class EventBus {
     // Copy the array in case it's modified by an event handler.
     const handlersCopy = handlersForType.slice();
     await asyncForEach(handlersCopy, (handler: EventBusHandler) => {
+      if (!shouldGoOn()) {
+        return undefined;
+      }
       const result = handler(busEvent, instance);
       if (result && !(result instanceof Promise)) {
         consoleWarn(
@@ -335,7 +361,8 @@ class EventBus {
   }
 
   /**
-   * Fires handlers for the given event type synchronously, in registration order.
+   * Fires handlers for the given event type synchronously, in registration order. A handler that throws or rejects is
+   * logged, and the others still run.
    *
    * @param busEvent A single event.
    * @param instance The current instance of the Carbon AI Chat that is passed to the event handlers
@@ -344,6 +371,12 @@ class EventBus {
     logEvent('Before fire', busEvent);
 
     const { type } = busEvent;
+    const report = (error: unknown) => {
+      consoleError(
+        `An event handler for ${type} threw, so the chat ignored the error and continued.`,
+        error
+      );
+    };
 
     // Run all the handlers for the given type.
     const handlersForType = this.handlersByType.get(type);
@@ -352,12 +385,12 @@ class EventBus {
       const handlersCopy = handlersForType.slice();
       handlersCopy.forEach((handler) => {
         try {
-          handler(busEvent, instance);
+          const result = handler(busEvent, instance);
+          if (typeof (result as PromiseLike<unknown>)?.then === 'function') {
+            Promise.resolve(result).catch(report);
+          }
         } catch (error) {
-          consoleError(
-            `An event handler for ${type} threw, so the chat ignored the error and continued.`,
-            error
-          );
+          report(error);
         }
       });
     }
