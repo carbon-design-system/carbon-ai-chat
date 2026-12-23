@@ -18,7 +18,7 @@ import actions from '../../store/actions';
 import { deepFreeze } from '../../utils/lang/objectUtils';
 import {
   getLastAssistantResponseWithContext,
-  hasLiveHumanAgentMessage,
+  isFileUploadRequest,
   isRequest,
   THREAD_ID_MAIN,
 } from '../../utils/messageUtils';
@@ -402,7 +402,7 @@ class SendWorkflow {
   }
 
   /**
-   * `messaging.updateRequest` (#3328): changes a sent request's text or display content in place:
+   * `messaging.maskRequest`: changes a sent request's text or display content in place:
    * in the store, in its bubble's local item, and in its queue entry while it's still pending, so
    * what goes to `customSendMessage` later carries the change. Fires no event, announces nothing,
    * and leaves every other message alone.
@@ -411,20 +411,24 @@ class SendWorkflow {
    * writable, so the change lands on that copy, which `pre:send` handlers see. Once committed, the
    * queue entry takes the store's new copy.
    *
-   * @throws TypeError when `requestID` names no request, names a human agent message, or `edit`
-   *   holds a field it can't change. Nothing changes then.
+   * A message to a human agent is kept by the agent service while the service desk handles it, so the
+   * change goes onto that copy too.
+   *
+   * @throws TypeError when `requestID` names no request, names a file upload, or `edit` holds a field
+   *   it can't change. Nothing changes then.
    */
-  updateRequest(requestID: string, edit: RequestEdit) {
-    const { store, messageCoordinator } = this.serviceManager;
+  maskRequest(requestID: string, edit: RequestEdit) {
+    const { store, messageCoordinator, humanAgentService } =
+      this.serviceManager;
     const stored = store.getState().allMessagesByID[requestID];
-    if (!stored || !isRequest(stored) || hasLiveHumanAgentMessage(stored)) {
+    if (!stored || !isRequest(stored) || isFileUploadRequest(stored)) {
       throw new TypeError(
-        `updateRequest: "${requestID}" isn't the ID of a message the user sent to the assistant in this conversation. Nothing changed.`
+        `maskRequest: "${requestID}" isn't the ID of a text message the user sent in this conversation. Nothing changed.`
       );
     }
     const editError = this.outgoing.requestEditError(edit);
     if (editError) {
-      throw new TypeError(`updateRequest: ${editError} Nothing changed.`);
+      throw new TypeError(`maskRequest: ${editError} Nothing changed.`);
     }
 
     const refreshText = this.outgoing.editsOriginalText(edit);
@@ -452,9 +456,11 @@ class SendWorkflow {
       }
     }
 
+    humanAgentService?.editOutgoingMessage(requestID, edit);
+
     store.dispatch(actions.updateMessage(message));
     const { allMessageItemsByID } = store.getState();
-    messageLocalItemIDs(store.getState(), requestID, 'update request').forEach(
+    messageLocalItemIDs(store.getState(), requestID, 'mask request').forEach(
       (localID) => {
         const local = allMessageItemsByID[localID];
         if (local?.fullMessageID === requestID) {

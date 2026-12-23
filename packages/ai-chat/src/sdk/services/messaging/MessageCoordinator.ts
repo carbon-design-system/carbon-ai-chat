@@ -834,9 +834,9 @@ class MessageCoordinator {
     return this.requestQueue.getWaitingAt(index);
   }
 
-  /** @see SendWorkflow.updateRequest */
-  updateRequest(requestID: string, edit: RequestEdit) {
-    this.getSendWorkflow().updateRequest(requestID, edit);
+  /** @see SendWorkflow.maskRequest */
+  maskRequest(requestID: string, edit: RequestEdit) {
+    this.getSendWorkflow().maskRequest(requestID, edit);
   }
 
   getFirstWaitingRequest() {

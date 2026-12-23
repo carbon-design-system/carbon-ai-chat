@@ -13,22 +13,31 @@ import { act, waitFor } from '@testing-library/react';
 import {
   BusEventType,
   ButtonItemType,
+  HumanAgentMessageType,
+  MessageErrorState,
   MessageResponseTypes,
+  PageObjectId,
   type BusEventPreSend,
   type ButtonItem,
   type ChatInstance,
   type MessageRequest,
+  type PublicConfig,
 } from '../../../aiChatEntry';
 import {
+  DANA,
+  addConnect,
   allByRole,
   byRole,
   click,
   contractChat,
   contractSetup,
   fakeBackend,
+  fakeDesk,
+  getByTestId,
   isDisabled,
   recordEvents,
   responseOf,
+  typeText,
   type FakeBackend,
 } from '../helpers/contract';
 
@@ -54,8 +63,12 @@ function storedRequest(instance: ChatInstance, id: string) {
     .messages.find((message) => message.id === id) as MessageRequest;
 }
 
-async function mountChat(backend: FakeBackend) {
+async function mountChat(
+  backend: FakeBackend,
+  config: Partial<PublicConfig> = {}
+) {
   return contractChat({
+    ...config,
     openChatByDefault: true,
     messaging: {
       skipWelcome: true,
@@ -80,7 +93,34 @@ async function sendAndWait(
   return { sent, done };
 }
 
-describe('messaging.updateRequest', () => {
+/** Has an agent join, then types `text` to them. The desk settles the message once `held` does. */
+async function sendToAgent(
+  text: string,
+  held: Promise<void> = Promise.resolve()
+) {
+  const assistant = fakeBackend({ autoResolve: true });
+  const desk = fakeDesk();
+  desk.desk.sendMessageToAgent.mockImplementation(() => held);
+  const mount = await mountChat(assistant, {
+    serviceDeskFactory: desk.factory,
+    serviceDesk: { skipConnectHumanAgentCard: true },
+  });
+  await addConnect(mount.instance);
+  await waitFor(() => expect(desk.desk.startChat).toHaveBeenCalledTimes(1));
+  await act(() => desk.callback().agentJoined(DANA));
+  await typeText(text);
+  await act(async () => {
+    getByTestId(PageObjectId.INPUT_SEND).click();
+  });
+  await waitFor(() =>
+    expect(desk.desk.sendMessageToAgent).toHaveBeenCalledTimes(1)
+  );
+  await waitFor(() => expect(allByRole('heading', text)).toHaveLength(1));
+  const [sent] = desk.desk.sendMessageToAgent.mock.calls[0];
+  return { mount, desk, sent, assistant };
+}
+
+describe('messaging.maskRequest', () => {
   contractSetup();
 
   it('updates a running turn in place, firing nothing and leaving the reply live', async () => {
@@ -102,7 +142,7 @@ describe('messaging.updateRequest', () => {
 
       const events = recordEvents(mount.instance);
       await act(() =>
-        mount.instance.messaging.updateRequest('card-request', {
+        mount.instance.messaging.maskRequest('card-request', {
           input: { text: 'My card is [REDACTED]' },
         })
       );
@@ -158,7 +198,7 @@ describe('messaging.updateRequest', () => {
 
       // Text alone changes what's stored and sent, not the bubble.
       await act(() =>
-        mount.instance.messaging.updateRequest('typed', {
+        mount.instance.messaging.maskRequest('typed', {
           input: { text: 'Card [hidden]' },
         })
       );
@@ -169,7 +209,7 @@ describe('messaging.updateRequest', () => {
       expect(allByRole('heading', 'Card [hidden]')).toHaveLength(0);
 
       await act(() =>
-        mount.instance.messaging.updateRequest('typed', {
+        mount.instance.messaging.maskRequest('typed', {
           input: { display_content: doc('Card [REDACTED]') },
         })
       );
@@ -179,7 +219,7 @@ describe('messaging.updateRequest', () => {
       expect(allByRole('heading', 'Card 4111 1111 1111 1111')).toHaveLength(0);
 
       await act(() =>
-        mount.instance.messaging.updateRequest('typed', {
+        mount.instance.messaging.maskRequest('typed', {
           input: { text: 'redacted', display_content: null },
         })
       );
@@ -211,7 +251,7 @@ describe('messaging.updateRequest', () => {
         expect(allByRole('heading', 'Use card 4111')).toHaveLength(1)
       );
       await act(() =>
-        mount.instance.messaging.updateRequest('clicked', {
+        mount.instance.messaging.maskRequest('clicked', {
           input: { text: 'card-redacted' },
         })
       );
@@ -256,9 +296,9 @@ describe('messaging.updateRequest', () => {
       ];
       for (const [id, edit] of attempts) {
         await expect(
-          mount.instance.messaging.updateRequest(
+          mount.instance.messaging.maskRequest(
             id,
-            edit as Parameters<ChatInstance['messaging']['updateRequest']>[1]
+            edit as Parameters<ChatInstance['messaging']['maskRequest']>[1]
           )
         ).rejects.toBeInstanceOf(TypeError);
       }
@@ -267,6 +307,113 @@ describe('messaging.updateRequest', () => {
       expect(events.types()).toEqual([]);
       expect(JSON.stringify(mount.instance.getState().messages)).toBe(before);
       expect(allByRole('heading', 'Keep me')).toHaveLength(1);
+    } finally {
+      await act(async () => mount.unmount());
+    }
+  });
+
+  it('updates a message the human agent already has, sending nothing more', async () => {
+    const { mount, desk, sent, assistant } = await sendToAgent(
+      'Card 4111 1111 1111 1111'
+    );
+    try {
+      await waitFor(() =>
+        expect(storedRequest(mount.instance, sent.id).history.error_state).toBe(
+          MessageErrorState.NONE
+        )
+      );
+      const events = recordEvents(mount.instance);
+      await act(() =>
+        mount.instance.messaging.maskRequest(sent.id, {
+          input: { text: 'Card [REDACTED]', display_content: null },
+        })
+      );
+      events.stop();
+
+      await waitFor(() =>
+        expect(allByRole('heading', 'Card [REDACTED]')).toHaveLength(1)
+      );
+      expect(allByRole('heading', 'Card 4111 1111 1111 1111')).toHaveLength(0);
+      const stored = storedRequest(mount.instance, sent.id);
+      expect(stored.input.text).toBe('Card [REDACTED]');
+      expect(stored.input.agent_message_type).toBe(
+        HumanAgentMessageType.FROM_USER
+      );
+      expect(events.typesExcept(BusEventType.STATE_CHANGE)).toEqual([]);
+      expect(desk.desk.sendMessageToAgent).toHaveBeenCalledTimes(1);
+      expect(assistant.requests).toHaveLength(0);
+    } finally {
+      await act(async () => mount.unmount());
+    }
+  });
+
+  it('keeps an update made while the service desk is still handling the message', async () => {
+    let settle: () => void;
+    const held = new Promise<void>((resolve) => {
+      settle = resolve;
+    });
+    const { mount, sent } = await sendToAgent('Card 4111 1111 1111 1111', held);
+    const events = recordEvents(mount.instance);
+    try {
+      await act(() =>
+        mount.instance.messaging.maskRequest(sent.id, {
+          input: { text: 'Card [REDACTED]', display_content: null },
+        })
+      );
+      await act(async () => {
+        settle();
+      });
+      await waitFor(() =>
+        expect(events.of(BusEventType.HUMAN_AGENT_SEND)).toHaveLength(1)
+      );
+      await waitFor(() =>
+        expect(storedRequest(mount.instance, sent.id).history.error_state).toBe(
+          MessageErrorState.NONE
+        )
+      );
+
+      const stored = storedRequest(mount.instance, sent.id);
+      expect(stored.input.text).toBe('Card [REDACTED]');
+      expect(stored.input.display_content).toBeUndefined();
+      await waitFor(() =>
+        expect(allByRole('heading', 'Card [REDACTED]')).toHaveLength(1)
+      );
+      expect(allByRole('heading', 'Card 4111 1111 1111 1111')).toHaveLength(0);
+      expect(JSON.stringify(mount.instance.state.get())).not.toContain('4111');
+    } finally {
+      events.stop();
+      await act(async () => mount.unmount());
+    }
+  });
+
+  it('rejects a file uploaded to a human agent, changing nothing', async () => {
+    const { mount, desk } = await sendToAgent('Here is the file');
+    try {
+      let fileID: string;
+      await act(async () => {
+        desk.callback().updateCapabilities({ allowFileUploads: true });
+      });
+      await act(async () => {
+        const file = new File(['x'], 'report.txt', { type: 'text/plain' });
+        fileID = (await mount.instance.messaging.addFile(file)).id;
+      });
+      await typeText('Sent with a file');
+      await click(getByTestId(PageObjectId.INPUT_SEND));
+      await waitFor(() =>
+        expect(storedRequest(mount.instance, fileID)?.input.text).toBe(
+          'report.txt'
+        )
+      );
+      await act(() => desk.callback().setFileUploadStatus(fileID));
+
+      await expect(
+        mount.instance.messaging.maskRequest(fileID, {
+          input: { text: 'x' },
+        })
+      ).rejects.toBeInstanceOf(TypeError);
+      expect(storedRequest(mount.instance, fileID).input.text).toBe(
+        'report.txt'
+      );
     } finally {
       await act(async () => mount.unmount());
     }
@@ -299,7 +446,7 @@ describe('messaging.updateRequest', () => {
         },
       });
       await act(() =>
-        mount.instance.messaging.updateRequest('queued', {
+        mount.instance.messaging.maskRequest('queued', {
           input: { text: 'Card [REDACTED]' },
         })
       );
@@ -357,7 +504,7 @@ describe('messaging.updateRequest', () => {
       });
       await started;
       await act(() =>
-        mount.instance.messaging.updateRequest('held', {
+        mount.instance.messaging.maskRequest('held', {
           input: { text: 'Card [REDACTED]' },
         })
       );
@@ -410,7 +557,7 @@ describe('messaging.updateRequest', () => {
       });
       await started;
       await act(() =>
-        mount.instance.messaging.updateRequest('held-send', {
+        mount.instance.messaging.maskRequest('held-send', {
           input: { text: 'Card [REDACTED]' },
         })
       );

@@ -59,7 +59,7 @@ export interface PendingMessageRequest extends SendMessageRequest {
 
   /**
    * The text the request's bubble shows, read before `pre:send` handlers run. Set when the request
-   * leaves the queue; `messaging.updateRequest` refreshes it while those handlers run.
+   * leaves the queue; `messaging.maskRequest` refreshes it while those handlers run.
    */
   originalUserText?: string;
 

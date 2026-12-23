@@ -479,9 +479,9 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
         }
       },
 
-      updateRequest: async (requestID, edit) => {
-        debugLog('Called instance.messaging.updateRequest', requestID, edit);
-        serviceManager.messageCoordinator.updateRequest(requestID, edit);
+      maskRequest: async (requestID, edit) => {
+        debugLog('Called instance.messaging.maskRequest', requestID, edit);
+        serviceManager.messageCoordinator.maskRequest(requestID, edit);
       },
 
       ...conversation.messaging,

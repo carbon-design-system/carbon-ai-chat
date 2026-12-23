@@ -22,7 +22,7 @@ import type {
 } from '../../../../types/messaging/Messages';
 
 /**
- * The fields `messaging.updateRequest` may change on a sent request: `input.text` and
+ * The fields `messaging.maskRequest` may change on a sent request: `input.text` and
  * `input.display_content`, which may be `null` to remove it. Typed as the whole input so the
  * check below can name the fields it refuses.
  */

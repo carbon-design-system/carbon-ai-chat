@@ -173,18 +173,17 @@ sdk.messaging.addMessage(message);
 // @ts-expect-error addMessageChunk stays on the prebuilt chat.
 sdk.messaging.addMessageChunk(chunk);
 
-// updateRequest (#3328) stays on the prebuilt chat, and changes only text and display content.
-export const updated: Promise<void> = chat.messaging.updateRequest(
-  'request-1',
-  { input: { text: 'My card is [REDACTED]', display_content: null } }
-);
-chat.messaging.updateRequest('request-1', {
+// maskRequest stays on the prebuilt chat, and changes only text and display content.
+export const updated: Promise<void> = chat.messaging.maskRequest('request-1', {
+  input: { text: 'My card is [REDACTED]', display_content: null },
+});
+chat.messaging.maskRequest('request-1', {
   // @ts-expect-error The history label can't change.
   history: { label: 'Card details' },
 });
-// @ts-expect-error updateRequest stays on the prebuilt chat.
-sdk.messaging.updateRequest('request-1', { input: { text: 'Hello' } });
-chat.messaging.updateRequest('request-1', {
+// @ts-expect-error maskRequest stays on the prebuilt chat.
+sdk.messaging.maskRequest('request-1', { input: { text: 'Hello' } });
+chat.messaging.maskRequest('request-1', {
   // @ts-expect-error Only input.text and input.display_content can change.
   input: { message_type: 'text' },
 });

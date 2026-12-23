@@ -155,9 +155,9 @@ export interface ChatInstanceMessaging extends ChatSDKInstanceMessaging {
   removeMessages: (messageIDs: string[]) => Promise<void>;
 
   /**
-   * Changes a message the user already sent, in place. Use it when your server flags something in the
-   * message after it was sent, such as a card number, and you want the conversation to show and keep
-   * a cleaned copy instead.
+   * Changes what the chat shows and stores for a message the user already sent. Use it when your server
+   * flags something in the message after it was sent, such as a card number, and you want the
+   * conversation to show and keep a cleaned copy instead. It never sends the message again.
    *
    * It changes the stored {@link MessageRequest} with that ID and the bubble that shows it. Only
    * `input.text` and `input.display_content` can change. Set `display_content` to `null` to remove it.
@@ -179,6 +179,9 @@ export interface ChatInstanceMessaging extends ChatSDKInstanceMessaging {
    * `customSendMessage` hasn't received the message yet, it receives the changed one. A `pre:send`
    * handler that runs after the change sees it.
    *
+   * It works on messages to a human agent too, but not on file uploads. The service desk may already
+   * have the original text, and this call doesn't change what the agent sees there.
+   *
    * It changes the chat's own copy only. If you store the conversation for
    * {@link PublicConfigMessaging.customLoadHistory}, update your copy too.
    *
@@ -192,10 +195,10 @@ export interface ChatInstanceMessaging extends ChatSDKInstanceMessaging {
    * @param edit.input.display_content The formatted copy the bubble shows. Set it to `null` to remove
    *   it, so the bubble shows `text`.
    * @returns Resolves once the change is made. Rejects with a `TypeError`, changing nothing, when
-   *   `requestID` isn't the ID of a message the user sent to the assistant in this conversation, or
-   *   when `edit` holds any other field.
+   *   `requestID` isn't the ID of a text message the user sent in this conversation, or when `edit`
+   *   holds any other field.
    *
-   * @example Redact a card number after your server flags it
+   * @example Mask a card number after your server flags it
    * ```ts
    * import type { ChatInstance, CustomSendMessageOptions, MessageRequest } from "@carbon/ai-chat";
    *
@@ -208,7 +211,7 @@ export interface ChatInstanceMessaging extends ChatSDKInstanceMessaging {
    *   const check = await checkForSecrets(request.input.text, options.signal);
    *   if (check.redactedText) {
    *     // check.redactedText => "My card is [REDACTED_CREDIT_CARD]"
-   *     await instance.messaging.updateRequest(request.id, {
+   *     await instance.messaging.maskRequest(request.id, {
    *       input: { text: check.redactedText, display_content: null },
    *     });
    *   }
@@ -217,7 +220,7 @@ export interface ChatInstanceMessaging extends ChatSDKInstanceMessaging {
    * }
    * ```
    */
-  updateRequest: (
+  maskRequest: (
     requestID: string,
     edit: {
       input?: { text?: string; display_content?: JSONContent | null };
