@@ -11,7 +11,7 @@ items:
 
 ### Who is affected
 
-Hosts that use `cds-aichat-custom-element`, send custom responses (`user_defined` items) with `silent: true`, and put children with no `slot` attribute inside the element. Nothing warns about this change.
+Hosts that use `cds-aichat-custom-element` without `renderUserDefinedResponse`, send custom responses (`user_defined` items) with `silent: true`, and put children with no `slot` attribute inside the element. Nothing warns about this change.
 
 ### What changed
 
