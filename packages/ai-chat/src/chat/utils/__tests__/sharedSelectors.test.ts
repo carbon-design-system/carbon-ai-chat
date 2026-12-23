@@ -183,6 +183,48 @@ describe('sharedSelection', () => {
     expect(after).toHaveBeenCalledTimes(1);
   });
 
+  it('tells every subscriber when its selector throws, and rethrows on read', () => {
+    const { store } = makeStore();
+    const failure = new Error('selector failed');
+    const selection = sharedSelection(store, (state: State) => {
+      if (state.count === 1) {
+        throw failure;
+      }
+      return state.count;
+    });
+    const changes = [vi.fn(), vi.fn()];
+    changes.forEach((onChange) => selection.subscribe(onChange));
+
+    store.dispatch({ type: 'count' });
+
+    // Each subscriber renders and reads, so the error surfaces in its render.
+    changes.forEach((onChange) => expect(onChange).toHaveBeenCalledTimes(1));
+    expect(() => selection.getSnapshot()).toThrow(failure);
+  });
+
+  it('tells the next change after its selector threw at subscribe', () => {
+    const { store } = makeStore();
+    // Selects `other`, and throws while `count` is 1.
+    const selection = sharedSelection(store, (state: State) => {
+      if (state.count === 1) {
+        throw new Error('selector failed');
+      }
+      return state.other;
+    });
+    // A first subscriber is told about 0, then leaves.
+    selection.subscribe(vi.fn())();
+    store.dispatch({ type: 'count' });
+
+    const onChange = vi.fn();
+    selection.subscribe(onChange);
+    // The selector recovers with the selection it last told about. This
+    // subscriber never read it, so it still has to hear about it.
+    store.dispatch({ type: 'count' });
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(selection.getSnapshot()).toBe(0);
+  });
+
   it('keeps one selection per selector and equality function', () => {
     const { store, storeListeners } = makeStore();
     const strict = sharedSelection(store, selectCountBag);
