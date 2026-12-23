@@ -649,6 +649,24 @@ describe('host calls while the disclaimer holds the load', () => {
     expect(desk.desk.startChat).toHaveBeenCalledTimes(1);
   });
 
+  it('runs a send made from a disclaimerAccepted handler at once', async () => {
+    const counter = loadCounter();
+    const { instance } = await contractChat(heldProps(counter));
+    let sending: ReturnType<typeof track> | undefined;
+    instance.on({
+      type: BusEventType.DISCLAIMER_ACCEPTED,
+      handler: async () => {
+        const send = instance.messaging.send('consent');
+        sending = track(send);
+        await send;
+      },
+    });
+    await acceptDisclaimer(instance);
+    await waitFor(() => expect(sending?.state).toBe('resolved'));
+    await waitFor(() => expect(counter.counts().history).toBe(1));
+    expect(counter.backend.texts()).toEqual(['consent']);
+  });
+
   it('holds startConversation until the user accepts, and sends no welcome', async () => {
     const counter = loadCounter();
     const desk = fakeDesk();
