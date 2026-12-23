@@ -279,9 +279,11 @@ class OutboundMessageCoordinator {
     const { id } = pendingRequest.message;
     store.dispatch(actions.mergeMessageHistory(id, { cancelled: true }));
     const stored = store.getState().allMessagesByID[id];
-    if (stored) {
-      pendingRequest.message = stored as MessageRequest<any>;
+    if (!stored) {
+      // Nothing is drawn for a request that is no longer stored.
+      return;
     }
+    pendingRequest.message = stored as MessageRequest<any>;
     if (reason === CancellationReason.STOP_STREAMING) {
       messageCoordinator.announce({ messageID: 'messages_requestCancelled' });
     }

@@ -399,6 +399,9 @@ describe('state.messageItems', () => {
       await new Promise((resolve) => setTimeout(resolve));
       await chat.messaging.stop();
       await sending;
+      expect(
+        (chat.state.get().messages[0] as MessageRequest).history?.cancelled
+      ).toBe(true);
 
       await chat.serviceDesk.startConversation();
       await desk.callback().agentJoined({
