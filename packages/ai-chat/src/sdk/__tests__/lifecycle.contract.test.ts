@@ -370,9 +370,9 @@ describe('SDK public lifecycle', () => {
       expect(current.state.get()).toBe(frozen);
       expect(changes).toEqual([]);
       next.destroy();
-      await expect(
-        next.updateConfig({ namespace: 'unused' })
-      ).resolves.toBeUndefined();
+      await expect(next.updateConfig({ namespace: 'unused' })).rejects.toThrow(
+        'This chat was destroyed, so updateConfig did nothing.'
+      );
     } finally {
       unsubscribe();
       first.off(handler);

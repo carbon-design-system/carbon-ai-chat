@@ -105,9 +105,9 @@ export interface ChatInstanceMessaging {
    *
    * Resolves once the abort signal is delivered, without waiting for your `customSendMessage`
    * to return. With no active turn, it resolves at once, fires no event, and changes nothing.
-   * Calls made while a stop is running share it, so the turn is stopped once. It never rejects:
-   * if a `stopStreaming` handler throws, the error is logged and the turn still stops. If a handler
-   * ends the turn itself, or the conversation restarts while handlers run, nothing more is
+   * Calls made while a stop is running share it, so the turn is stopped once. A `stopStreaming`
+   * handler that throws doesn't reject it: the error is logged and the turn still stops. If a
+   * handler ends the turn itself, or the conversation restarts while handlers run, nothing more is
    * stopped.
    *
    * @example Stop the response from your own button

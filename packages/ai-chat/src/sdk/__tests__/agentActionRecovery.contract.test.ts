@@ -176,7 +176,7 @@ describe('SDK service-desk action recovery', () => {
             bounded(starting, 'Removed pending start')
           ).rejects.toThrow('The chat was removed');
           await expect(sdk.serviceDesk.startConversation()).rejects.toThrow(
-            'The chat was removed'
+            'This chat was destroyed'
           );
           expect(desk.starts).toBe(1);
         } finally {

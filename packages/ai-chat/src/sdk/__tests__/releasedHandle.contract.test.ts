@@ -7,7 +7,12 @@
  *  @license
  */
 
-import type { ChatSDKConfig, EventBusSubscriptions } from '../index';
+import type {
+  ChatInstance,
+  ChatSDKConfig,
+  ChatSDKHandle,
+  EventBusSubscriptions,
+} from '../index';
 import { MessageState } from '../../types/config/MessagingConfig';
 import type { MessageRequest } from '../../types/messaging/Messages';
 import { BusEventType } from '../../types/events/eventBusTypes';
@@ -23,8 +28,49 @@ type Transport = NonNullable<
   NonNullable<ChatSDKConfig['messaging']>['customSendMessage']
 >;
 
-const SHUT_DOWN_MESSAGE =
-  'This chat handle was released and its chat has shut down, so addFile attached nothing. Use the handle from the latest create on its namespace.';
+type Call = (handle: ChatSDKHandle) => Promise<unknown>;
+
+/** One call for each member that returns a promise. A missing one fails to compile. */
+type Calls<T> = {
+  [
+    K in keyof T as T[K] extends (...args: never[]) => Promise<unknown>
+      ? K
+      : never
+  ]: Call;
+};
+
+const MESSAGING_CALLS: Calls<ChatInstance['messaging']> = {
+  send: ({ messaging }) => messaging.send('late'),
+  stop: ({ messaging }) => messaging.stop(),
+  failTurn: ({ messaging }) => messaging.failTurn(),
+  addFile: ({ messaging }) => messaging.addFile(new File(['late'], 'late.txt')),
+  upsertMessage: ({ messaging }) =>
+    messaging.upsertMessage('late', MessageState.COMPLETE, () =>
+      textResponse('late', 'Late')
+    ),
+  removeMessages: ({ messaging }) => messaging.removeMessages(['old']),
+  clearConversation: ({ messaging }) => messaging.clearConversation(),
+  insertHistory: ({ messaging }) => messaging.insertHistory([]),
+  restartConversation: ({ messaging }) => messaging.restartConversation(),
+};
+
+const SERVICE_DESK_CALLS: Calls<ChatInstance['serviceDesk']> = {
+  startConversation: ({ serviceDesk }) => serviceDesk.startConversation(),
+  stopScreenShare: ({ serviceDesk }) => serviceDesk.stopScreenShare(),
+  endConversation: ({ serviceDesk }) => serviceDesk.endConversation(),
+  updateIsSuspended: ({ serviceDesk }) => serviceDesk.updateIsSuspended(true),
+};
+
+/** Every call on a handle that returns a promise, by the name errors use. */
+const PROMISE_CALLS: [name: string, call: Call][] = [
+  ...Object.entries<Call>(MESSAGING_CALLS).map(
+    ([name, call]): [string, Call] => [`messaging.${name}`, call]
+  ),
+  ...Object.entries<Call>(SERVICE_DESK_CALLS).map(
+    ([name, call]): [string, Call] => [`serviceDesk.${name}`, call]
+  ),
+  ['updateConfig', (handle) => handle.updateConfig({ namespace: 'late' })],
+];
 
 const scope = sdkScope();
 
@@ -187,12 +233,9 @@ describe('SDK released handle', () => {
       }),
       'Create after shutdown'
     );
-    await expect(
-      bounded(first.messaging.send('stale'), 'Stale send')
-    ).resolves.toBeUndefined();
-    await expect(
-      first.messaging.addFile(new File(['stale'], 'stale.txt'))
-    ).rejects.toMatchObject({ message: SHUT_DOWN_MESSAGE });
+    await expect(first.messaging.send('stale')).rejects.toThrow(
+      'This chat shut down after its handle was released'
+    );
     expect(old.texts).toEqual([]);
     expect(fresh.texts).toEqual([]);
     expect(first.state.get().messages.map(({ id }) => id)).toEqual(['old']);
@@ -200,32 +243,134 @@ describe('SDK released handle', () => {
     expect(next.state.get().messages).toEqual([]);
   });
 
-  it('rejects once another handle destroys the chat', async () => {
-    const namespace = 'released-destroyed-elsewhere';
-    const first = await scope.create({ namespace });
-    first.release();
-    const current = await scope.create({ namespace });
-    current.destroy();
-    await expect(first.messaging.send('after destroy')).rejects.toThrow(
-      'Another handle destroyed this chat'
+  it('reaches the running chat with every call inside the window', async () => {
+    const transport = recordingTransport();
+    const desk = deskIntegration();
+    const handle = await scope.create({
+      namespace: 'released-window-calls',
+      lifecycle: { releaseGraceMs: 60_000 },
+      messaging: { skipWelcome: true, customSendMessage: transport.transport },
+      serviceDeskFactory: desk.factory,
+      upload: { onFileUpload: async () => ({}) },
+    });
+    handle.release();
+    const { messaging, serviceDesk, state } = handle;
+    const ids = () => state.get().messages.map(({ id }) => id);
+
+    await expect(
+      handle.updateConfig({
+        namespace: 'released-window-calls',
+        isReadonly: true,
+      })
+    ).resolves.toBeUndefined();
+    await messaging.send('late');
+    expect(transport.texts).toEqual(['late']);
+    await messaging.failTurn({ error: { message: 'Broken' } });
+    expect(state.get().status).toBe('error');
+    messaging.clearError();
+    expect(state.get().status).toBe('ready');
+    await expect(messaging.stop()).resolves.toBeUndefined();
+    const { id } = await messaging.addFile(new File(['a'], 'a.txt'));
+    expect(state.get().pendingUploads.map((upload) => upload.id)).toEqual([id]);
+    messaging.removeFile(id);
+    expect(state.get().pendingUploads).toEqual([]);
+    await messaging.upsertMessage('kept', MessageState.COMPLETE, () =>
+      textResponse('kept', 'Kept')
     );
-    await expect(first.serviceDesk.endConversation()).rejects.toThrow(
-      'Another handle destroyed this chat'
-    );
-    await expect(first.updateConfig({ namespace })).rejects.toThrow(
-      'Another handle destroyed this chat'
-    );
+    expect(ids()).toContain('kept');
+    await messaging.removeMessages(['kept']);
+    expect(ids()).not.toContain('kept');
+    await messaging.insertHistory([
+      {
+        message: textResponse('past', 'Past'),
+        time: new Date(0).toISOString(),
+      },
+    ]);
+    expect(ids()).toContain('past');
+    await messaging.clearConversation();
+    expect(ids()).toEqual([]);
+    await desk.connect(handle);
+    expect(state.get().humanAgent.isConnected).toBe(true);
+    await serviceDesk.updateIsSuspended(true);
+    expect(state.get().humanAgent.isSuspended).toBe(true);
+    await serviceDesk.updateIsSuspended(false);
+    await expect(serviceDesk.stopScreenShare()).resolves.toBeUndefined();
+    await serviceDesk.endConversation();
+    expect(desk.endCalls).toHaveLength(1);
+    await messaging.restartConversation();
+    expect(ids()).toEqual([]);
   });
 
-  it("does not report its own destroy as another handle's", async () => {
-    const handle = await scope.create({ namespace: 'released-own-destroy' });
-    handle.release();
-    handle.destroy();
-    await expect(
-      handle.messaging.send('after own destroy')
-    ).resolves.toBeUndefined();
-    await expect(
-      handle.updateConfig({ namespace: 'released-own-destroy' })
-    ).resolves.toBeUndefined();
+  describe('once its chat has shut down', () => {
+    /** A released handle whose window has run out. */
+    async function expired() {
+      const handle = await scope.create({
+        namespace: 'released-expired',
+        lifecycle: { releaseGraceMs: 100 },
+      });
+      await handle.messaging.upsertMessage('old', MessageState.COMPLETE, () =>
+        textResponse('old', 'Old')
+      );
+      controlTimeouts();
+      handle.release();
+      await vi.advanceTimersByTimeAsync(100);
+      return handle;
+    }
+
+    it.each(PROMISE_CALLS)('rejects %s', async (name, call) => {
+      const handle = await expired();
+      await expect(call(handle)).rejects.toMatchObject({
+        name: 'Error',
+        message: `This chat shut down after its handle was released, so ${name} did nothing. Call it on the handle from the latest createChatSDK call on its namespace.`,
+      });
+      expect(handle.state.get().messages.map(({ id }) => id)).toEqual(['old']);
+    });
+
+    it('keeps the members that return nothing silent', async () => {
+      const handle = await expired();
+      const logged = vi.spyOn(console, 'error');
+      const last = handle.state.get();
+      const handler: EventBusSubscriptions = {
+        type: BusEventType.SEND,
+        handler: () => undefined,
+      };
+      expect(handle.messaging.clearError()).toBeUndefined();
+      expect(handle.messaging.removeFile('absent')).toBeUndefined();
+      expect(handle.on(handler)).toBe(handle);
+      expect(handle.once(handler)).toBe(handle);
+      expect(handle.off(handler)).toBe(handle);
+      expect(handle.state.subscribe(() => undefined)()).toBeUndefined();
+      expect(handle.release()).toBeUndefined();
+      expect(handle.destroy()).toBeUndefined();
+      expect(handle.destroy()).toBeUndefined();
+      expect(handle.state.get()).toBe(last);
+      expect(logged).not.toHaveBeenCalled();
+    });
   });
+
+  it.each(PROMISE_CALLS)(
+    'rejects %s once another handle destroys the chat',
+    async (name, call) => {
+      const namespace = 'released-destroyed-elsewhere';
+      const first = await scope.create({ namespace });
+      first.release();
+      const current = await scope.create({ namespace });
+      current.destroy();
+      await expect(call(first)).rejects.toThrow(
+        `Another handle destroyed this chat, so ${name} did nothing. Start a new chat.`
+      );
+    }
+  );
+
+  it.each(PROMISE_CALLS)(
+    'rejects %s after its own destroy, without naming another handle',
+    async (name, call) => {
+      const handle = await scope.create({ namespace: 'released-own-destroy' });
+      handle.release();
+      handle.destroy();
+      await expect(call(handle)).rejects.toThrow(
+        `This chat was destroyed, so ${name} did nothing. Start a new chat.`
+      );
+    }
+  );
 });

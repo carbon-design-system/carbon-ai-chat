@@ -24,10 +24,11 @@ import { asArray } from './utils/lang/arrayUtils';
  * Internal in 1.x.
  *
  * A released handle still reaches its conversation while the chat runs,
- * whichever handle holds it now: see {@link ChatSDKHandle.release}. Once
- * another handle destroys the chat, the members that return a promise
- * reject, the rest do nothing, except `off`, and `state` keeps its last value
- * and notifies nobody.
+ * whichever handle holds it now: see {@link ChatSDKHandle.release}. Once the
+ * chat has shut down or been destroyed, every member that returns a promise
+ * rejects with an `Error` that names the member and says what to do next. One
+ * that returns nothing does nothing, and `state` keeps its last value and
+ * notifies nobody. A call that started before then settles as it would have.
  *
  * @experimental
  */
@@ -49,10 +50,10 @@ interface ChatSDKHandle extends ChatInstance {
    * `updateConfig` changes nothing, and `destroy` still ends the conversation.
    *
    * Once the chat has shut down, the handle reaches nothing, not even a new
-   * chat on the same namespace: members that return a promise resolve doing
-   * nothing, except `addFile`, which rejects, and `state.get()` keeps the
-   * chat's last state. If another handle destroys the chat, its members
-   * reject, as any other handle's do.
+   * chat on the same namespace: members that return a promise reject, the
+   * rest do nothing, and `state.get()` keeps the chat's last state. Catch the
+   * rejection where a late call can happen, or use the handle from the latest
+   * create on the namespace.
    */
   release(): void;
 
@@ -63,99 +64,101 @@ interface ChatSDKHandle extends ChatInstance {
    * handlers see the end-of-chat events but can't cancel them. Saved session
    * state is cleared, or, when the host owns it, `onStateChange` gets the
    * cleared value once. A create on the namespace waits for all of it.
-   * Calling it again does nothing.
+   * Calling it again does nothing. From here on, members that return a
+   * promise reject, on this handle and any other.
    */
   destroy(): void;
 
   /**
    * Replaces the config rather than merging into it, so a field left out
    * returns to its default. Copies what it's given, as `createChatSDK` does.
-   * Resolves once the change has been applied. Resolves doing nothing
-   * once this handle is released or its chat has shut down.
+   * Resolves once the change has been applied. On a released handle whose chat
+   * still runs, it resolves and changes nothing.
    *
-   * Rejects, changing nothing, if the new namespace already has a chat, or if
-   * another handle destroyed the chat.
+   * Rejects, changing nothing, if the new namespace already has a chat, or
+   * once the chat has shut down or been destroyed.
    */
   updateConfig(next: ChatSDKConfig): Promise<void>;
 }
 
 /**
- * What a member returns: a promise with no value, a promise with one, or
- * nothing. Derived from its type, so a wrong label fails to compile.
+ * What each member does once its chat has shut down: one that returns a
+ * promise rejects, and any other does nothing. Derived from the member's type,
+ * so a wrong or missing row fails to compile.
  */
-type ReturnKind<F> = F extends (...args: never[]) => Promise<infer R>
-  ? [R] extends [void]
-    ? 'promise'
-    : 'value'
-  : 'nothing';
-
-/** Each member's {@link ReturnKind}, which tells a stopped handle what to return. */
-type Returns<T> = { [K in keyof T]: ReturnKind<T[K]> };
-
-const MESSAGING_RETURNS: Returns<ChatInstance['messaging']> = {
-  send: 'promise',
-  stop: 'promise',
-  failTurn: 'promise',
-  clearError: 'nothing',
-  addFile: 'value',
-  removeFile: 'nothing',
-  upsertMessage: 'promise',
-  removeMessages: 'promise',
-  clearConversation: 'promise',
-  insertHistory: 'promise',
-  restartConversation: 'promise',
+type StoppedRules<T> = {
+  [K in keyof T]: T[K] extends (...args: never[]) => Promise<unknown>
+    ? 'reject'
+    : 'ignore';
 };
 
-const SERVICE_DESK_RETURNS: Returns<ChatInstance['serviceDesk']> = {
-  startConversation: 'promise',
-  stopScreenShare: 'promise',
-  endConversation: 'promise',
-  updateIsSuspended: 'promise',
+const MESSAGING_RULES: StoppedRules<ChatInstance['messaging']> = {
+  send: 'reject',
+  stop: 'reject',
+  failTurn: 'reject',
+  clearError: 'ignore',
+  addFile: 'reject',
+  removeFile: 'ignore',
+  upsertMessage: 'reject',
+  removeMessages: 'reject',
+  clearConversation: 'reject',
+  insertHistory: 'reject',
+  restartConversation: 'reject',
+};
+
+const SERVICE_DESK_RULES: StoppedRules<ChatInstance['serviceDesk']> = {
+  startConversation: 'reject',
+  stopScreenShare: 'reject',
+  endConversation: 'reject',
+  updateIsSuspended: 'reject',
 };
 
 /**
- * Why a handle's calls no longer reach its chat: it released a chat that has
- * since shut down, or another handle destroyed the chat.
+ * Why a handle's calls no longer reach its chat: the chat shut down after a
+ * release, or this handle or another one destroyed it.
  */
-type Stopped = 'released' | 'destroyedElsewhere' | undefined;
+type Stopped = 'released' | 'destroyed' | 'destroyedElsewhere';
 
-const DESTROYED_MESSAGE =
-  'Another handle destroyed this chat, so the call did nothing. Start a new chat.';
+/** What happened to the chat, and what the caller does next. */
+const STOPPED_TEXT: Record<Stopped, { cause: string; next: string }> = {
+  released: {
+    cause: 'This chat shut down after its handle was released',
+    next: 'Call it on the handle from the latest createChatSDK call on its namespace.',
+  },
+  destroyed: {
+    cause: 'This chat was destroyed',
+    next: 'Start a new chat.',
+  },
+  destroyedElsewhere: {
+    cause: 'Another handle destroyed this chat',
+    next: 'Start a new chat.',
+  },
+};
 
-const RELEASED_MESSAGE =
-  'This chat handle was released and its chat has shut down, so addFile attached nothing. Use the handle from the latest create on its namespace.';
-
-/**
- * What a stopped handle's member returns instead of reaching the chat. A
- * released handle's promise resolves, unless the caller expects a value.
- */
-function stoppedResult(
-  stopped: Stopped,
-  kind: 'promise' | 'value' | 'nothing'
-) {
-  if (kind === 'nothing') {
-    return undefined;
-  }
-  if (stopped === 'released') {
-    return kind === 'promise'
-      ? Promise.resolve(undefined)
-      : Promise.reject(new Error(RELEASED_MESSAGE));
-  }
-  return Promise.reject(new Error(DESTROYED_MESSAGE));
+/** What a call on a stopped handle rejects with, naming its member. */
+function stoppedError(why: Stopped, member: string) {
+  const { cause, next } = STOPPED_TEXT[why];
+  return new Error(`${cause}, so ${member} did nothing. ${next}`);
 }
 
 /** Copies `members` with each one checking `stopped` first. */
 function guard<T extends object>(
+  name: string,
   members: T,
-  returns: Returns<T>,
-  stopped: () => Stopped
+  rules: StoppedRules<T>,
+  stopped: () => Stopped | undefined
 ): T {
   const guarded = {} as Record<keyof T, unknown>;
-  (Object.keys(returns) as (keyof T & string)[]).forEach((key) => {
+  (Object.keys(rules) as (keyof T & string)[]).forEach((key) => {
     const member = members[key] as (...args: unknown[]) => unknown;
     guarded[key] = (...args: unknown[]) => {
       const why = stopped();
-      return why ? stoppedResult(why, returns[key]) : member(...args);
+      if (!why) {
+        return member(...args);
+      }
+      return rules[key] === 'reject'
+        ? Promise.reject(stoppedError(why, `${name}.${key}`))
+        : undefined;
     };
   });
   return guarded as T;
@@ -193,14 +196,12 @@ function createHandle(
   /**
    * Why this handle's calls no longer reach its chat, or `undefined` while
    * they do. A released handle reaches its chat until the chat shuts down.
-   * The handle that destroyed the chat still reaches it, as before: the
-   * chat's own members do nothing, or reject, once it has shut down.
    */
-  const stopped = (): Stopped => {
-    if (destroyedElsewhere()) {
-      return 'destroyedElsewhere';
+  const stopped = (): Stopped | undefined => {
+    if (serviceManager.isDestroyed) {
+      return destroyedHere ? 'destroyed' : 'destroyedElsewhere';
     }
-    return released && serviceManager.isShutdown ? 'released' : undefined;
+    return serviceManager.isShutdown ? 'released' : undefined;
   };
 
   /** True once this handle takes no new handlers or state listeners. */
@@ -257,8 +258,18 @@ function createHandle(
 
   const conversation = createConversationInstance(serviceManager, () => handle);
   const handle: ChatSDKHandle = {
-    messaging: guard(conversation.messaging, MESSAGING_RETURNS, stopped),
-    serviceDesk: guard(conversation.serviceDesk, SERVICE_DESK_RETURNS, stopped),
+    messaging: guard(
+      'messaging',
+      conversation.messaging,
+      MESSAGING_RULES,
+      stopped
+    ),
+    serviceDesk: guard(
+      'serviceDesk',
+      conversation.serviceDesk,
+      SERVICE_DESK_RULES,
+      stopped
+    ),
     state: {
       // A chat's store keeps its last value once it shuts down.
       get: () => publicStateService.get(),
@@ -315,11 +326,12 @@ function createHandle(
       claim?.end();
     },
     updateConfig: async (next) => {
-      if (destroyedElsewhere()) {
-        return stoppedResult('destroyedElsewhere', 'promise');
+      const why = stopped();
+      if (why) {
+        throw stoppedError(why, 'updateConfig');
       }
-      // A released handle, or a chat that shut down, takes no more config.
-      if (released || serviceManager.isShutdown) {
+      // The chat may have another handle's config by now.
+      if (released) {
         return undefined;
       }
       // First, so a collision rejects before anything applies.
