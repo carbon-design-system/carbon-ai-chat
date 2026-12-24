@@ -84,35 +84,38 @@ async function coordinateSend(
     options,
     useBuiltInData
   );
-  let accepted: MessageRequest | undefined;
-  try {
-    accepted = await gatePreSend(serviceManager, order, submitted, source);
-  } finally {
-    if (claim?.pending && order.claimedPendingData === claim.pending) {
-      order.claimedPendingData = undefined;
-    }
-  }
-  if (!accepted) {
-    return;
-  }
-
-  presentation?.announceSending();
-  presentation?.requestComposerFocus();
-
-  // Clear any currently active response while awaiting the next one (even before hydration).
-  store.dispatch(actions.setActiveResponseId(null));
-
-  presentation?.closeHomeScreenIfOpen();
-  presentation?.closeResponsePanelIfOpen();
-
-  if (claim) {
-    clearClaimedInputData(serviceManager, claim);
-  }
-
   const { hydrationService } = serviceManager;
   let releaseLaterSends = () => {};
   let sending: Promise<void>;
   try {
+    let accepted: MessageRequest | undefined;
+    try {
+      accepted = await gatePreSend(serviceManager, order, submitted, source);
+    } finally {
+      if (claim?.pending && order.claimedPendingData === claim.pending) {
+        order.claimedPendingData = undefined;
+      }
+    }
+    if (!accepted) {
+      return;
+    }
+    // An upload can begin while the handlers run. Reject before any effect, so the input keeps what it holds.
+    assertNoInFlightUpload(store.getState());
+
+    // Cleared before hydration, so a send made while it runs can't take the same data.
+    if (claim) {
+      clearClaimedInputData(serviceManager, claim);
+    }
+
+    presentation?.announceSending();
+    presentation?.requestComposerFocus();
+
+    // Clear any currently active response while awaiting the next one (even before hydration).
+    store.dispatch(actions.setActiveResponseId(null));
+
+    presentation?.closeHomeScreenIfOpen();
+    presentation?.closeResponsePanelIfOpen();
+
     if (hydrationService.hydrationPromise || ignoreHydration) {
       if (!ignoreHydration) {
         // A send made while the hydration that an earlier send started is running queues after that send.
@@ -246,7 +249,10 @@ function clearClaimedInputData(
   const unchanged =
     input.pendingStructuredData === claim.pending &&
     input.manualStructuredData === claim.manual &&
-    input.pendingUploads.length === claim.uploadIDs.length;
+    input.pendingUploads.length === claim.uploadIDs.length &&
+    input.pendingUploads.every(
+      ({ id }, index) => id === claim.uploadIDs[index]
+    );
   if (unchanged) {
     store.dispatch(actions.clearStructuredData(isInputToHumanAgent));
     return;

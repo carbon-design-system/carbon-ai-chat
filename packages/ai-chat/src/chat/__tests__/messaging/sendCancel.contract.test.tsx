@@ -371,6 +371,71 @@ describe('structured data while pre:send handlers run', () => {
   });
 });
 
+// @covers event.pre:send state.input instance.messaging.send
+describe('an upload that starts while pre:send handlers run', () => {
+  contractSetup();
+
+  it('rejects the send and keeps the attachment the send took', async () => {
+    const backend = fakeBackend({ autoResolve: true });
+    const secondUpload = deferred<StructuredData>();
+    let uploads = 0;
+    const { instance } = await contractChat({
+      openChatByDefault: true,
+      messaging: {
+        skipWelcome: true,
+        customSendMessage: backend.customSendMessage,
+      },
+      upload: {
+        onFileUpload: () => {
+          uploads += 1;
+          return uploads === 1 ? Promise.resolve(RATING) : secondUpload.promise;
+        },
+      },
+    });
+    await waitFor(() => expect(instance.state.get().status).toBe('ready'));
+    let attached: { id: string };
+    await act(async () => {
+      attached = await instance.messaging.addFile(
+        new File(['owned'], 'first.txt', { type: 'text/plain' })
+      );
+    });
+    await waitFor(() =>
+      expect(instance.state.get().hasInFlightUploads).toBe(false)
+    );
+    const release = deferred();
+    instance.on({
+      type: BusEventType.PRE_SEND,
+      handler: () => release.promise,
+    });
+    let sent: Promise<void>;
+    await act(async () => {
+      sent = instance.messaging.send('with an upload in flight');
+    });
+    await act(async () => {
+      void instance.messaging.addFile(
+        new File(['late'], 'second.txt', { type: 'text/plain' })
+      );
+    });
+    await waitFor(() =>
+      expect(instance.state.get().hasInFlightUploads).toBe(true)
+    );
+    let rejection: unknown;
+    await act(async () => {
+      release.resolve();
+      rejection = await sent.catch((error: unknown) => error);
+    });
+    expect(rejection).toBeInstanceOf(Error);
+    expect(instance.state.get().pendingUploads.map(({ id }) => id)).toContain(
+      attached.id
+    );
+    expect(instance.state.get().messages).toEqual([]);
+    expect(backend.requests).toHaveLength(0);
+    await act(async () => {
+      secondUpload.resolve(RATING);
+    });
+  });
+});
+
 // @covers event.pre:send config.messaging.customSendMessage state.messages
 describe('a send whose pre:send handler edits the text', () => {
   contractSetup();
