@@ -31,7 +31,9 @@ import {
   outputTexts,
   pause,
   recordEvents,
+  responseOf,
   textResponse,
+  userDefinedItem,
 } from '../helpers/contract';
 
 const HISTORY_EVENTS = [
@@ -220,12 +222,57 @@ describeShared('insertHistory', (makeDriver) => {
     });
     const events = recordEvents(chat, [BusEventType.HISTORY_LOAD]);
     const item = historyResponse('a1', 'original', T0);
+    // A value the host keeps, shared with the stored copy.
+    const keep = () => undefined;
+    (firstText(item.message) as { onRender?: () => void }).onRender = keep;
     await act(() => chat.messaging.insertHistory([item]));
     const [load] = events.of<BusEventHistoryLoad>(BusEventType.HISTORY_LOAD);
     expect(texts(load.messages[0])).toEqual(['edited']);
     expect(texts(chat.messages()[0])).toEqual(['edited']);
     expect(texts(item.message)).toEqual(['original']);
+    expect(Object.isFrozen(item.message)).toBe(false);
+    expect(Object.isFrozen(firstText(item.message))).toBe(false);
+    expect(Object.isFrozen(keep)).toBe(false);
   });
+
+  it.each(['insertHistory', 'addMessage'] as const)(
+    'settles %s without waiting for a userDefinedResponse handler that never settles, or failing when one throws',
+    async (call) => {
+      const chat = await makeDriver();
+      const failure = new Error('Contract slot handler failure');
+      const logged = vi
+        .spyOn(console, 'error')
+        .mockImplementation(() => undefined);
+      chat.on({
+        type: BusEventType.USER_DEFINED_RESPONSE,
+        handler: () => new Promise<void>(() => undefined),
+      });
+      chat.on({
+        type: BusEventType.USER_DEFINED_RESPONSE,
+        handler: () => {
+          throw failure;
+        },
+      });
+      const message = responseOf('u1', [
+        userDefinedItem('u1-item', { kind: 'card' }),
+      ]);
+      try {
+        await act(() =>
+          call === 'insertHistory'
+            ? chat.messaging.insertHistory([{ message, time: T0 }])
+            : chat.messaging.addMessage(message)
+        );
+        expect(ids(chat)).toContain('u1');
+        await pause();
+        expect(logged).toHaveBeenCalledWith(
+          expect.stringContaining(`"${BusEventType.USER_DEFINED_RESPONSE}"`),
+          failure
+        );
+      } finally {
+        logged.mockRestore();
+      }
+    }
+  );
 
   it('adds nothing and fires no history:load when a history:pre:load handler cancels after an await', async () => {
     const chat = await makeDriver();

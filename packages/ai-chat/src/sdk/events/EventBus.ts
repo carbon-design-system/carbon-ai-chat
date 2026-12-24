@@ -65,6 +65,36 @@ const noop = () => {
   /* intentionally empty */
 };
 
+/**
+ * The `REQUIRED_CLEANUP_TIMEOUT_MS` one cleanup gives handlers. A cleanup that waits on other handlers before it
+ * fires its own passes the same one to {@link EventBus.gateForCleanup}, so the two waits share it.
+ */
+interface CleanupBudget {
+  /** Resolves when the time is up. */
+  readonly spent: Promise<void>;
+  /** True once the time is up. */
+  isSpent(): boolean;
+  /** Stops the timer. */
+  stop(): void;
+}
+
+/** Starts a {@link CleanupBudget}. */
+function startCleanupBudget(): CleanupBudget {
+  let timer: ReturnType<typeof setTimeout>;
+  let spentNow = false;
+  const spent = new Promise<void>((resolve) => {
+    timer = setTimeout(() => {
+      spentNow = true;
+      resolve();
+    }, REQUIRED_CLEANUP_TIMEOUT_MS);
+  });
+  return {
+    spent,
+    isSpent: () => spentNow,
+    stop: () => clearTimeout(timer),
+  };
+}
+
 interface QueuedFire {
   /** Settles, never rejecting, once this fire is over. */
   done: Promise<void>;
@@ -113,11 +143,16 @@ class EventBus {
    *
    * @param busEvent A single event.
    * @param instance The current instance of the Carbon AI Chat that is passed to the event handlers
+   * @param isCurrent Reports whether the event is still wanted. Read once, when its turn comes, before any handler.
+   * @param abandoned Resolves if the caller stops waiting. A fire whose handlers have started then stops holding up
+   *   later fires of its type and calls none of its handlers after the one running. One still in the queue keeps its
+   *   place, so the later fires stay in order.
    */
   async fire<T extends BusEvent>(
     busEvent: T,
     instance: ChatInstance,
-    isCurrent?: () => boolean
+    isCurrent?: () => boolean,
+    abandoned?: Promise<unknown>
   ) {
     logEvent('Before fire', busEvent);
     const { type } = busEvent;
@@ -140,11 +175,21 @@ class EventBus {
         this.queuedFireByType.delete(type);
       }
     };
+    let started = false;
+    let gaveUp = false;
+    abandoned?.then(() => {
+      gaveUp = true;
+      if (started) {
+        release();
+        settle();
+      }
+    });
     try {
       const run = async () => {
+        started = true;
         try {
           if (!isCurrent || isCurrent()) {
-            await this.runHandlers(busEvent, instance);
+            await this.runHandlers(busEvent, instance, () => !gaveUp);
           }
         } finally {
           release();
@@ -181,7 +226,7 @@ class EventBus {
    *
    * A throw or rejection skips the later handlers and gives `failed` with the thrown value itself. The gate logs that
    * failure, so callers don't log it again. A fire that `isCurrent` reports stale, before or after the handlers run,
-   * gives `canceled`.
+   * gives `canceled`, even when a handler failed.
    *
    * @param busEvent The pre event. Handlers may set its `cancel`.
    * @param instance The instance passed to the handlers.
@@ -199,7 +244,9 @@ class EventBus {
         `A handler for "${busEvent.type}" failed, so the chat stopped the action.`,
         error
       );
-      return { kind: 'failed', error };
+      return isCurrent && !isCurrent()
+        ? { kind: 'canceled' }
+        : { kind: 'failed', error };
     }
     if (busEvent.cancel || (isCurrent && !isCurrent())) {
       return { kind: 'canceled' };
@@ -244,30 +291,42 @@ class EventBus {
    * `REQUIRED_CLEANUP_TIMEOUT_MS`. A failure or a timeout is logged once, and the caller goes on either way. Edits a
    * handler makes after the timeout are too late to be used.
    *
+   * The wait includes time queued behind an earlier fire of the same type. If that uses all of it, this event's
+   * handlers never run. At the timeout, the handler running finishes alone and the later ones aren't called, so none
+   * starts for something the chat already cleaned up.
+   *
    * @param busEvent The pre event.
    * @param instance The instance passed to the handlers.
+   * @param budget The time left, when the cleanup already spent some waiting on other handlers. The caller stops it.
    */
   async gateForCleanup<T extends BusEvent>(
     busEvent: T,
-    instance: ChatInstance
+    instance: ChatInstance,
+    budget?: CleanupBudget
   ): Promise<CleanupOutcome> {
     const { type } = busEvent;
-    let timer: ReturnType<typeof setTimeout>;
-    const timedOut = new Promise<typeof CLEANUP_TIMED_OUT>((resolve) => {
-      timer = setTimeout(
-        () => resolve(CLEANUP_TIMED_OUT),
-        REQUIRED_CLEANUP_TIMEOUT_MS
+    const logTimeout = (): CleanupOutcome => {
+      consoleError(
+        `The handlers for "${type}" didn't settle within ${REQUIRED_CLEANUP_TIMEOUT_MS / 1000} seconds, so the chat went on with its cleanup without them.`
       );
-    });
-    const fired = this.fire(busEvent, instance);
+      return 'timedOut';
+    };
+    if (budget?.isSpent()) {
+      return logTimeout();
+    }
+    const time = budget ?? startCleanupBudget();
+    const timedOut = time.spent.then(() => CLEANUP_TIMED_OUT);
+    const fired = this.fire(
+      busEvent,
+      instance,
+      () => !time.isSpent(),
+      timedOut
+    );
     // A failure after the timeout has nobody left to tell; the timeout was already logged.
     fired.catch(noop);
     try {
       if ((await Promise.race([fired, timedOut])) === CLEANUP_TIMED_OUT) {
-        consoleError(
-          `The handlers for "${type}" didn't settle within ${REQUIRED_CLEANUP_TIMEOUT_MS / 1000} seconds, so the chat went on with its cleanup without them.`
-        );
-        return 'timedOut';
+        return logTimeout();
       }
       return 'settled';
     } catch (error) {
@@ -277,7 +336,9 @@ class EventBus {
       );
       return 'failed';
     } finally {
-      clearTimeout(timer);
+      if (!budget) {
+        time.stop();
+      }
     }
   }
 
@@ -309,11 +370,12 @@ class EventBus {
   }
 
   /**
-   * Calls every handler registered for the event's type, one after another.
+   * Calls every handler registered for the event's type, one after another, while `shouldGoOn` reports true.
    */
   private async runHandlers<T extends BusEvent>(
     busEvent: T,
-    instance: ChatInstance
+    instance: ChatInstance,
+    shouldGoOn: () => boolean
   ) {
     const { type } = busEvent;
     const handlersForType = this.handlersByType.get(type);
@@ -323,6 +385,9 @@ class EventBus {
     // Copy the array in case it's modified by an event handler.
     const handlersCopy = handlersForType.slice();
     await asyncForEach(handlersCopy, (handler: EventBusHandler) => {
+      if (!shouldGoOn()) {
+        return undefined;
+      }
       const result = handler(busEvent, instance);
       if (result && !(result instanceof Promise)) {
         consoleWarn(
@@ -494,4 +559,5 @@ function logEvent(message: string, busEvent: BusEvent) {
   }
 }
 
-export { EventBus };
+export { EventBus, startCleanupBudget };
+export type { CleanupBudget };

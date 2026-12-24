@@ -36,11 +36,6 @@ class HistoryWorkflow {
   }
 
   async insertHistory(messages: HistoryItem[]) {
-    // If we're inserting more history into a chat that already has messages, we want to preserve the relative
-    // scroll position of the existing messages from the bottom.
-    const scrollBottom =
-      this.serviceManager.messageCoordinator.getMessagesScrollBottom();
-
     // The chat writes its defaults onto each message, which a frozen one can't take.
     const items = messages?.map((item) =>
       item && Object.isFrozen(item.message)
@@ -59,6 +54,9 @@ class HistoryWorkflow {
     }
 
     // Read after the load: a `history:pre:load` handler can wait, and messages added meanwhile must stay.
+    // Inserting history into a chat that already has messages keeps their distance from the bottom.
+    const scrollBottom =
+      this.serviceManager.messageCoordinator.getMessagesScrollBottom();
     const state = this.serviceManager.store.getState();
     const ownership = captureMessageOwnership(this.serviceManager.store);
 

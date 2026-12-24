@@ -243,11 +243,105 @@ describe('history panel through customPanels', () => {
     expect(events.types()).toEqual([BusEventType.HISTORY_PANEL_PRE_OPEN]);
   });
 
+  it('fires nothing and changes nothing when the panel is already open', async () => {
+    const { instance } = await mountWithHistory();
+    await act(() => historyPanel(instance).open());
+    expect(instance.state.get().customPanels.history.isOpen).toBe(true);
+    const events = recordEvents(instance, HISTORY_EVENTS);
+    const before = instance.state.get();
+    await act(async () => {
+      await expect(historyPanel(instance).open()).resolves.toBeUndefined();
+    });
+    // A short wait to show nothing fires and nothing changes.
+    await pause();
+    expect(events.types()).toEqual([]);
+    expect(instance.state.get()).toBe(before);
+  });
+
   it('keeps the panel closed and resolves open when a historyPanel:pre:open handler cancels after an await', async () => {
     const { instance } = await mountWithHistory();
     cancelHistoryOpens(instance);
     await act(async () => {
       await expect(historyPanel(instance).open()).resolves.toBeUndefined();
+    });
+    expect(instance.state.get().customPanels.history.isOpen).toBe(false);
+  });
+
+  it('keeps the panel closed when close runs while a historyPanel:pre:open handler waits', async () => {
+    const { instance } = await mountWithHistory();
+    let release: () => void;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    instance.on({
+      type: BusEventType.HISTORY_PANEL_PRE_OPEN,
+      handler: () => held,
+    });
+    await act(async () => {
+      const opening = historyPanel(instance).open();
+      await historyPanel(instance).close();
+      release();
+      await expect(opening).resolves.toBeUndefined();
+    });
+    expect(instance.state.get().customPanels.history.isOpen).toBe(false);
+  });
+
+  it('lets the newer of two opens decide when the first waits on its historyPanel:pre:open handler', async () => {
+    const { instance } = await mountWithHistory();
+    let release: () => void;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let calls = 0;
+    instance.on({
+      type: BusEventType.HISTORY_PANEL_PRE_OPEN,
+      handler: (event: BusEventHistoryPanelPreOpen) => {
+        calls += 1;
+        if (calls === 1) {
+          return held;
+        }
+        // The newer open is canceled, so the panel stays closed only if the
+        // first, older open is dropped.
+        event.cancel = true;
+        return undefined;
+      },
+    });
+    await act(async () => {
+      const first = historyPanel(instance).open();
+      const second = historyPanel(instance).open();
+      release();
+      await expect(first).resolves.toBeUndefined();
+      await expect(second).resolves.toBeUndefined();
+    });
+    expect(calls).toBe(2);
+    expect(instance.state.get().customPanels.history.isOpen).toBe(false);
+  });
+
+  it('keeps the panel closed when history turns off while a historyPanel:pre:open handler waits', async () => {
+    const chat = await mountWithHistory();
+    const { instance } = chat;
+    let release: () => void;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    instance.on({
+      type: BusEventType.HISTORY_PANEL_PRE_OPEN,
+      handler: () => held,
+    });
+    let opening: Promise<void>;
+    await act(async () => {
+      opening = historyPanel(instance).open();
+      await laterTurn();
+    });
+    await chat.rerender({
+      openChatByDefault: true,
+      messaging: { skipWelcome: true },
+      history: { isOn: false },
+      strings: STRINGS,
+    });
+    release();
+    await act(async () => {
+      await expect(opening).resolves.toBeUndefined();
     });
     expect(instance.state.get().customPanels.history.isOpen).toBe(false);
   });
