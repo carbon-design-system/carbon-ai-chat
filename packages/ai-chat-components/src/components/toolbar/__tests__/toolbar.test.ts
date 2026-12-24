@@ -523,6 +523,33 @@ describe('toolbar', function () {
     });
   });
 
+  describe('link actions', function () {
+    it('names an icon-only link after its text', async () => {
+      const link: Action = {
+        text: 'Open docs',
+        icon: Launch16,
+        href: '#docs',
+        target: '_blank',
+      };
+      // A disabled action has no link yet, so enabling it renders a new one.
+      const el = await fixture<Toolbar>(
+        html`<cds-aichat-toolbar
+          .actions=${[{ ...link, disabled: true }]}></cds-aichat-toolbar>`
+      );
+      el.actions = [link];
+
+      const getLink = () =>
+        el
+          .shadowRoot!.querySelector('cds-icon-button')!
+          .shadowRoot!.querySelector('a');
+      await waitUntil(() => getLink()?.hasAttribute('aria-label'));
+
+      expect(getLink()!.getAttribute('aria-label')).to.equal('Open docs');
+      expect(getLink()!.getAttribute('target')).to.equal('_blank');
+      await expect(el).to.be.accessible();
+    });
+  });
+
   describe('hidden slotted content', function () {
     for (const slotName of ['navigation', 'decorator']) {
       it(`should not render or focus hidden ${slotName} content`, async () => {

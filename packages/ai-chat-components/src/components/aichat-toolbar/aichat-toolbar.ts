@@ -164,6 +164,29 @@ class CDSAIChatToolbar extends LitElement {
     void this._patchShadowButtonAttrs('cds-icon-button[data-pressed]', {
       'aria-pressed': 'data-pressed',
     });
+    void this._labelLinkActions();
+  }
+
+  /**
+   * Names each link action after its tooltip text. Carbon's icon button names
+   * its inner `<button>` this way, but not the `<a>` it renders for `href`.
+   *
+   * @internal
+   */
+  private async _labelLinkActions(): Promise<void> {
+    await Promise.all(
+      Array.from(
+        this.shadowRoot?.querySelectorAll<LitElement>(
+          'cds-icon-button[href]'
+        ) ?? []
+      ).map(async (el) => {
+        await el.updateComplete;
+        const label = el.querySelector('[slot="tooltip-content"]')?.textContent;
+        if (label) {
+          el.shadowRoot?.querySelector('a')?.setAttribute('aria-label', label);
+        }
+      })
+    );
   }
 
   /**
