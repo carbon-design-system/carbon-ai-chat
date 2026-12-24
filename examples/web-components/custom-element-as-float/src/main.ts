@@ -10,7 +10,7 @@
 /**
  * Example: Carbon AI Chat — Custom element as float (Web components)
  *
- * Demonstrates: replicating the built-in float / launcher view using
+ * Demonstrates: the floating layout pattern, using
  * `<cds-aichat>` styled with the shipped float-layout CSS
  * plus a `<cds-aichat-launcher>` standalone launcher controlled via
  * `VIEW_CHANGE`. Useful when you need full control over launcher
@@ -56,7 +56,7 @@ const config: PublicConfig = {
 @customElement('my-app')
 export class Demo extends LitElement {
   // Disable shadow DOM so float layout CSS from the imported stylesheets applies
-  // to the cds-aichat and cds-aichat-button host elements.
+  // to the cds-aichat and cds-aichat-launcher host elements.
   createRenderRoot() {
     return this;
   }

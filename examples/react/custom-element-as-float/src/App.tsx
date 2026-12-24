@@ -10,11 +10,11 @@
 /**
  * Example: Carbon AI Chat — Custom element as float
  *
- * Demonstrates: replicating the built-in float / launcher view using
+ * Demonstrates: the floating layout pattern, using
  * `Chat` styled with the shipped float-layout CSS plus a
  * standalone `Launcher` component controlled via `VIEW_CHANGE`. Useful
  * when you need full control over launcher animations, accessibility, or
- * positioning that the built-in `ChatContainer` does not expose.
+ * positioning.
  *
  * APIs exercised:
  *   - `Chat` styled with float-layout + launcher-layout CSS

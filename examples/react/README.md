@@ -148,7 +148,7 @@ Mocks a chain-of-thought tool trace: the assistant ships a complete `chain_of_th
 
 ### [Custom element / As float](./custom-element-as-float/README.md)
 
-`Chat` styled with the float layout CSS and driven by a custom `ChatButton` launcher, replicating `ChatContainer`'s built-in float experience with full control over animations and launcher behavior.
+`Chat` styled with the float layout CSS and opened from a host-owned `Launcher`, the floating layout pattern with full control over animations and launcher behavior.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-react-custom-element-as-float`
 
@@ -162,8 +162,7 @@ Mocks a chain-of-thought tool trace: the assistant ships a complete `chain_of_th
 | `ChatInstance` | `@carbon/ai-chat` type | Captured via `onAfterRender` and used to change views. |
 | `BusEventViewChange` | `@carbon/ai-chat` type | Event payload for `onViewChange`. |
 | `ViewType` | `@carbon/ai-chat` enum | `MAIN_WINDOW` passed to `changeView`. |
-| `ChatButton` | `@carbon/ai-chat-components` React wrapper | Custom launcher button. |
-| `AiLaunch` | `@carbon/icons-react` | Launcher icon. |
+| `Launcher` | `@carbon/ai-chat-components` React wrapper | The host's launcher. |
 | `@carbon/ai-chat/css/chat-float-layout.css` | stylesheet | Provides `cds-aichat-float--*` classes. |
 | `@carbon/ai-chat/css/chat-launcher-layout.css` | stylesheet | Provides `cds-aichat-launcher` / `--hidden` classes. |
 | `messaging.customSendMessage` | config prop | Mock backend. |
@@ -194,13 +193,12 @@ Code-split `Chat` rendered as a floating widget with a custom launcher, a `ChatS
 | `BusEventViewChange` | `@carbon/ai-chat` type | Event payload for `onViewChange`. |
 | `ViewType` | `@carbon/ai-chat` enum | `MAIN_WINDOW` passed to `changeView`. |
 | `ChatShell` | `@carbon/ai-chat-components` React wrapper | Fixed overlay covering load + init phases. |
-| `ChatButton` | `@carbon/ai-chat-components` React wrapper | Custom launcher button. |
-| `AiLaunch` | `@carbon/icons-react` | Launcher icon. |
+| `Launcher` | `@carbon/ai-chat-components` React wrapper | The host's launcher. |
 | `@carbon/ai-chat/css/chat-float-layout.css` | stylesheet | Provides `cds-aichat-float--*` classes. |
 | `@carbon/ai-chat/css/chat-launcher-layout.css` | stylesheet | Provides `cds-aichat-launcher` classes. |
 | `React.lazy` / `Suspense` | React | Code-splits `Chat`. |
 | `messaging.customSendMessage` | config prop | Mock backend. |
-| `launcher.isOn` | config prop | Disabled so the custom button drives opening. |
+| `launcher.isOn` | config prop | Disabled so the host's launcher drives opening. |
 | `className` | component prop | Applies float phase classes. |
 | `onAfterRender` | component prop | Captures the instance; calls `changeView(MAIN_WINDOW)`. |
 | `onAnimationEnd` | component prop | Advances the phase. |
