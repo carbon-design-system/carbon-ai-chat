@@ -272,8 +272,8 @@ export interface AddMessageOptions {
  */
 export interface CustomSendMessageOptions {
   /**
-   * Aborts when the turn ends before {@link PublicConfigMessaging.customSendMessage} settles. Pass it to your request,
-   * and stop writing when it fires. Its `reason` is a {@link CancellationReason}: the user stopped the turn, the
+   * Aborts when the turn is ended early. That can be after {@link PublicConfigMessaging.customSendMessage} settles, if
+   * its reply is still streaming. Pass it to your request, and stop writing when it fires. Its `reason` is a {@link CancellationReason}: the user stopped the turn, the
    * conversation restarted or was cleared, the chat was removed, or you called {@link ChatInstanceMessaging.failTurn}.
    * It never fires because time passed.
    */

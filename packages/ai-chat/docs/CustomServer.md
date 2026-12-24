@@ -432,6 +432,9 @@ export const config: PublicConfig = {
           body: JSON.stringify(request),
           signal: options.signal,
         });
+        if (!result.ok) {
+          throw new Error(`Chat request failed: ${result.status}`);
+        }
         for await (const { id, state, message } of readReply(result)) {
           stopLoading(); // The first content is here.
           await instance.messaging.upsertMessage(id, state, () => ({

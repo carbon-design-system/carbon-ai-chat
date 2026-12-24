@@ -20,10 +20,10 @@ items:
 
 ### Who is affected
 
-Every host that never set these settings, because 1.x ran both timers by default:
+Every host, unless it set both settings to `0`. 1.x ran both timers by default:
 
-- **The request timeout.** 1.x failed a message when no reply started within 150 seconds. In 2.0 the chat waits. If your backend never answers, the turn stays `'submitted'` and later messages wait behind it. Your code ends the turn, or the user does.
-- **The loading indicator.** 1.x showed it when no reply came within 4 seconds. In 2.0 it shows only when your code asks for it.
+- **The request timeout.** 1.x failed a message when no reply started within 150 seconds, or the time you set. In 2.0 the chat waits. If your backend never answers, the turn stays `'submitted'` and later messages wait behind it. Your code ends the turn, or the user does.
+- **The loading indicator.** 1.x showed it when no reply came within 4 seconds, or the time you set. In 2.0 it shows only when your code asks for it.
 
 Hosts that set either setting to `0` already turned that timer off. Delete the setting.
 
@@ -89,6 +89,9 @@ const config: PublicConfig = {
           // Stop and restart abort `signal`. Your timer aborts `noReply`.
           signal: AbortSignal.any([signal, noReply.signal]),
         });
+        if (!result.ok) {
+          throw new Error(`Chat request failed: ${result.status}`);
+        }
         const reply = await result.json();
         await instance.messaging.addMessage({
           ...reply,
