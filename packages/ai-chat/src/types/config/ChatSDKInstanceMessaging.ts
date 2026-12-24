@@ -32,10 +32,9 @@ export interface ChatSDKInstanceMessaging {
    * {@link PublicConfigMessaging.customSendMessage}. Only what the user types in the chat's input
    * reaches the service desk.
    *
-   * If a send starts loading the prebuilt chat, that send and sends queued behind it during loading
-   * wait until every `chat:ready` handler settles. A handler that never settles holds those sends,
-   * so they never reach `customSendMessage`. If opening the chat starts loading first, sends wait
-   * for that load alone. Sends made after `chat:ready` fires don't wait.
+   * A send made before history has loaded, such as before the prebuilt chat first opens or with
+   * `deferHistoryLoad`, loads history first; its message takes the
+   * welcome request's place. A send made while history loads waits for the load to end.
    *
    * **When the promise resolves:**
    * - When `customSendMessage` resolves and the chat records the turn as sent. It doesn't wait
@@ -116,14 +115,13 @@ export interface ChatSDKInstanceMessaging {
    * });
    * ```
    *
-   * @example Show your Stop button only while a turn can be stopped
+   * @example Show your Stop button when the chat would show its own
    * ```ts
-   * instance.state.select(
-   *   (state) => state.status === "submitted" || state.status === "streaming",
-   *   (canStop) => {
-   *     stopButton.hidden = !canStop;
-   *   },
-   * );
+   * instance.state.subscribe(() => {
+   *   const { isReplyRunning, canStop } = instance.state.get();
+   *   stopButton.hidden = !isReplyRunning;
+   *   stopButton.disabled = !canStop;
+   * });
    * ```
    */
   stop: () => Promise<void>;
@@ -275,8 +273,9 @@ export interface ChatSDKInstanceMessaging {
    *   and the message isn't stored.
    * @remarks A STREAMING sequence whose host simply stops calling `upsertMessage` without
    *   sending a terminal COMPLETE or ERROR write will leave `streamingState.isDone` as
-   *   `false` indefinitely. The host is responsible for sending a terminal write, or for
-   *   calling `cancelCurrentMessageRequest` (or restarting the conversation) to settle it.
+   *   `false` indefinitely. To settle it, write the message with {@link MessageState.COMPLETE}
+   *   or {@link MessageState.ERROR}. You can also call {@link ChatInstanceMessaging.stop} or
+   *   {@link ChatInstanceMessaging.failTurn}, or restart the conversation.
    *
    * @example Insert a complete message
    * ```ts
@@ -335,6 +334,32 @@ export interface ChatSDKInstanceMessaging {
    * `history:end` events. These messages fire no `pre:receive` or `receive` events.
    */
   insertHistory: (messages: HistoryItem[]) => Promise<void>;
+
+  /**
+   * Loads history and the welcome message, unless the chat has already loaded them. Resolves when
+   * the load ends, at once if it already has. `state.isHistoryLoaded` is `true` by then.
+   *
+   * Use it with `deferHistoryLoad`, which starts the chat without
+   * loading. In the prebuilt chat it loads now, without waiting for the main window to open, and the
+   * first open then loads nothing more.
+   *
+   * Rejects when the load it starts or waits for fails (`onError` and `state.error` report that
+   * too), when the conversation restarts during the load, or when the chat has shut down. A call
+   * after a load failed resolves without loading again; restart the conversation to try again.
+   *
+   * @example Load history when the user first opens your chat panel
+   * ```ts
+   * const chat = await createChatSDK({
+   *   messaging: { deferHistoryLoad: true, customLoadHistory, customSendMessage },
+   * });
+   *
+   * panelButton.addEventListener("click", async () => {
+   *   await chat.messaging.loadHistory();
+   *   console.log(chat.state.get().isHistoryLoaded); // => true
+   * });
+   * ```
+   */
+  loadHistory: () => Promise<void>;
 
   /**
    * Restarts the conversation with the assistant. Clears the current assistant messages, cancels any

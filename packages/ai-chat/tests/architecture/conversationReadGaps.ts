@@ -10,7 +10,7 @@
 /**
  * Every read of conversation data by the prebuilt interface that doesn't go
  * through `instance.state` yet, with the issue whose work moves it (#2693 O3).
- * `conversationReadGaps_spec.ts` fails on a read that isn't listed, and on an
+ * `conversationReadGaps.test.ts` fails on a read that isn't listed, and on an
  * entry that no longer matches a read, so the list only shrinks.
  *
  * A read is a conversation-partition field read from the store state, written
@@ -33,22 +33,7 @@
  *   write the host's edits back onto them. Boot builds the panel manager
  *   through `createPrebuiltInstance`, and the manager builds the panels.
  *   Once those payloads are read-only, these reads can use the SDK's entries.
- * - #2824: everything else the prebuilt chat reads from the conversation
- *   partition in 1.x:
- *   - view state the partition still holds: which connect card is
- *     connecting, and the screen-share request the modal shows;
- *   - read-only state, the history load trigger, and attaching the view;
- *   - the shell's home screen and loading decisions, including the message
- *     count a config update checks before it shows the home screen;
- *   - the shell's check that the response panel's message still exists;
- *   - the input slice, its routing to the agent, and its flags, including
- *     when the Stop button shows. Hosts tell whether a turn can be stopped
- *     from `status` (#2693 O8, amended November 10);
- *   - the service desk's upload limits and the files staged for it. Hosts
- *     read pending uploads from `state.pendingUploads` and
- *     `hasInFlightUploads` (#2693 O7, amended November 10).
  * - #1741: slot bookkeeping. #1732: saving the session.
- * - #1833: config updates.
  */
 
 interface ConversationReadGap {
@@ -112,78 +97,6 @@ const conversationReadGaps: ConversationReadGap[] = [
     owner: '#2825',
   },
   {
-    file: 'src/chat/components-legacy/MessagesComponent.tsx',
-    read: 'selectInputIsReadonly()',
-    count: 1,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/components-legacy/MessagesComponent.tsx',
-    read: 'selectMessagesState()',
-    count: 1,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/components-legacy/responseTypes/grid/GridItemCell.tsx',
-    read: 'selectInputIsReadonly()',
-    count: 1,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/components-legacy/responseTypes/humanAgent/ConnectToHumanAgent.tsx',
-    read: 'humanAgentState.activeLocalMessageID',
-    count: 1,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/components/input/ChatInput.ts',
-    read: 'restoreInputDraft()',
-    count: 1,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/components/input/ChatInput.ts',
-    read: 'selectInputState()',
-    count: 3,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/components/input/ChatInput.ts',
-    read: 'selectIsInputToHumanAgent()',
-    count: 8,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/components/responseTypes/button/ButtonItemCustomEventComponent.tsx',
-    read: 'selectInputIsReadonly()',
-    count: 1,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/components/responseTypes/button/ButtonItemPostBackComponent.tsx',
-    read: 'selectInputIsReadonly()',
-    count: 1,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/components/responseTypes/button/ButtonItemShowPanelComponent.tsx',
-    read: 'selectInputIsReadonly()',
-    count: 1,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/components/responseTypes/card/CardItemComponent.tsx',
-    read: 'selectInputIsReadonly()',
-    count: 1,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/components/shell/ChatShell.ts',
-    read: 'selectShellState()',
-    count: 2,
-    owner: '#2824',
-  },
-  {
     file: 'src/chat/hooks/useDrawnMessageItems.ts',
     read: 'allMessageItemsByID',
     count: 1,
@@ -196,36 +109,6 @@ const conversationReadGaps: ConversationReadGap[] = [
     owner: '#2707',
   },
   {
-    file: 'src/chat/hooks/useInputCallbacks.tsx',
-    read: 'requestComposerFocus()',
-    count: 1,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/hooks/useInputCallbacks.tsx',
-    read: 'selectInputIsDisabled()',
-    count: 1,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/hooks/useInputCallbacks.tsx',
-    read: 'selectInputIsReadonly()',
-    count: 1,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/hooks/useInputCallbacks.tsx',
-    read: 'selectInputUploads()',
-    count: 1,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/services/attachChatView.ts',
-    read: 'attachViewState()',
-    count: 1,
-    owner: '#2824',
-  },
-  {
     file: 'src/chat/services/attachChatView.ts',
     read: 'persistedToBrowserStorage',
     count: 2,
@@ -236,12 +119,6 @@ const conversationReadGaps: ConversationReadGap[] = [
     read: 'saveSessionOnChange()',
     count: 1,
     owner: '#1732',
-  },
-  {
-    file: 'src/chat/services/createViewBindings.ts',
-    read: 'requestComposerFocus()',
-    count: 1,
-    owner: '#2824',
   },
   {
     file: 'src/chat/services/CustomPanelInstance.ts',
@@ -274,48 +151,10 @@ const conversationReadGaps: ConversationReadGap[] = [
     owner: '#1741',
   },
   {
-    file: 'src/chat/services/inputCallbacks.ts',
-    read: 'selectInputState()',
-    count: 2,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/services/inputCallbacks.ts',
-    read: 'selectIsInputToHumanAgent()',
-    count: 1,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/services/ViewService.ts',
-    read: 'isHydrated',
-    count: 1,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/utils/appConfigUpdates.ts',
-    read: 'applyConfigChangesDynamically()',
-    count: 1,
-    owner: '#1833',
-  },
-  {
-    // Adoption replaces the config the way an update does, from the config
-    // the chat holds now.
-    file: 'src/chat/utils/chatBoot.ts',
-    read: 'adoptPrebuiltChat()',
-    count: 1,
-    owner: '#1833',
-  },
-  {
-    file: 'src/chat/utils/chatBoot.ts',
-    read: 'applyConfigChangesDynamically()',
-    count: 1,
-    owner: '#1833',
-  },
-  {
     file: 'src/chat/utils/chatBoot.ts',
     read: 'attachChatView()',
     count: 1,
-    owner: '#2824',
+    owner: '#1732',
   },
   {
     file: 'src/chat/utils/chatBoot.ts',
@@ -365,109 +204,6 @@ const conversationReadGaps: ConversationReadGap[] = [
     read: 'nameSlotsMissedWithoutView()',
     count: 1,
     owner: '#2969',
-  },
-  {
-    file: 'src/chat/utils/customPromptLine.ts',
-    read: 'selectCustomPromptLineVisible()',
-    count: 1,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/utils/customPromptLine.ts',
-    read: 'selectInputState()',
-    count: 1,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/utils/dynamicConfigUpdates.ts',
-    read: 'assistantMessageState.messageIDs',
-    count: 1,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/utils/restoreInputDraft.ts',
-    read: 'selectInputState()',
-    count: 2,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/utils/restoreInputDraft.ts',
-    read: 'selectIsInputToHumanAgent()',
-    count: 1,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/utils/shellLifecycle.ts',
-    read: 'allMessagesByID',
-    count: 3,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/utils/shellLifecycle.ts',
-    read: 'humanAgentState.showScreenShareRequest',
-    count: 2,
-    owner: '#2824',
-  },
-  // The shell also disables send until history loads.
-  {
-    file: 'src/chat/utils/shellLifecycle.ts',
-    read: 'isHydrated',
-    count: 5,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/utils/shellLifecycle.ts',
-    read: 'persistedToBrowserStorage',
-    count: 1,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/utils/shellLifecycle.ts',
-    read: 'persistedToBrowserStorage.hasSentNonWelcomeMessage',
-    count: 3,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/utils/shellLifecycle.ts',
-    read: 'requestComposerFocus()',
-    count: 6,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/utils/shellLifecycle.ts',
-    read: 'selectCustomPromptLineVisible()',
-    count: 2,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/utils/shellLifecycle.ts',
-    read: 'selectInputFieldVisible()',
-    count: 2,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/utils/shellLifecycle.ts',
-    read: 'selectInputIsDisabled()',
-    count: 2,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/utils/shellLifecycle.ts',
-    read: 'selectInputIsReadonly()',
-    count: 2,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/utils/shellLifecycle.ts',
-    read: 'selectInputUploadAndStreamingFields()',
-    count: 3,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/utils/shellLifecycle.ts',
-    read: 'selectStopStreamingButtonVisible()',
-    count: 2,
-    owner: '#2824',
   },
 ];
 

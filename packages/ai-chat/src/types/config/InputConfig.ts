@@ -112,8 +112,8 @@ export interface InputConfig {
   /**
    * Controls whether the main input surface is visible when the chat loads.
    * Defaults to true. Also controls a custom prompt line in assistant and human-agent
-   * views. An override stored for the active input takes precedence. The deprecated
-   * {@link ChatInstance.updateInputFieldVisibility} method overrides the assistant input.
+   * views. The deprecated {@link ChatInstance.updateInputFieldVisibility} method overrides it
+   * outside a human agent conversation.
    * Hiding the custom prompt line preserves its content.
    */
   isVisible?: boolean;

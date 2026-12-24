@@ -8,7 +8,7 @@
  */
 
 /**
- * Compiled under `strict: true` by sdkTypes_spec.ts and never run. Every line must compile, and every
+ * Compiled under `strict: true` by sdkTypes.test.ts and never run. Every line must compile, and every
  * `@ts-expect-error` must fail to, so each case is a proof for #2350.
  */
 
@@ -92,11 +92,6 @@ export const sdkHandlers: ChatSDKHandlers = [
   { type: BusEventType.USER_DEFINED_RESPONSE, handler: () => undefined },
 ];
 
-sdk.on({
-  // @ts-expect-error chat:ready fires only from the prebuilt chat.
-  type: BusEventType.CHAT_READY,
-  handler: () => undefined,
-});
 sdk.once({
   // @ts-expect-error chunk:userDefinedResponse fires only from addMessageChunk.
   type: BusEventType.CHUNK_USER_DEFINED_RESPONSE,
@@ -109,7 +104,7 @@ sdk.off({
 });
 export const sdkChained: ChatSDKInstance = sdk.on(sdkHandlers).off(sdkHandlers);
 
-// sdkTypes_spec.ts checks these probes: a handler typed for the prebuilt chat (an EventBusHandler with
+// sdkTypes.test.ts checks these probes: a handler typed for the prebuilt chat (an EventBusHandler with
 // its ChatInstance default, or an arrow annotated with ChatInstance) is not an SDK handler under
 // strictFunctionTypes. Assignability is checked there, not here, because the package tsconfig
 // compiles this fixture with that flag off.
@@ -126,7 +121,7 @@ export type ChatSDKHandlersProbe = ChatSDKHandlers;
 // Prebuilt-chat handlers still accept every event with the full chat instance.
 export const prebuiltChained: ChatInstance = chat
   .on({
-    type: BusEventType.CHAT_READY,
+    type: BusEventType.VIEW_CHANGE,
     handler: (_event, instance) => instance.requestFocus(),
   })
   .once({
@@ -163,6 +158,7 @@ export const sdkMessagingMembers: Record<keyof ChatSDKInstanceMessaging, true> =
     clearConversation: true,
     insertHistory: true,
     restartConversation: true,
+    loadHistory: true,
   };
 
 // SDK messaging writes through upsertMessage only.
@@ -172,6 +168,22 @@ sdk.messaging.restartConversation();
 sdk.messaging.addMessage(message);
 // @ts-expect-error addMessageChunk stays on the prebuilt chat.
 sdk.messaging.addMessageChunk(chunk);
+
+// updateRequest (#3328) stays on the prebuilt chat, and changes only text and display content.
+export const updated: Promise<void> = chat.messaging.updateRequest(
+  'request-1',
+  { input: { text: 'My card is [REDACTED]', display_content: null } }
+);
+chat.messaging.updateRequest('request-1', {
+  // @ts-expect-error The history label can't change.
+  history: { label: 'Card details' },
+});
+// @ts-expect-error updateRequest stays on the prebuilt chat.
+sdk.messaging.updateRequest('request-1', { input: { text: 'Hello' } });
+chat.messaging.updateRequest('request-1', {
+  // @ts-expect-error Only input.text and input.display_content can change.
+  input: { message_type: 'text' },
+});
 
 // SDK messaging sends with the root send's signature, so either one stands in for the other.
 export const sent: Promise<void> = sdk.messaging.send('Hello', {
@@ -225,6 +237,10 @@ export const sdkStateFields: Record<keyof ChatState, true> = {
   pendingUploads: true,
   hasInFlightUploads: true,
   isRestarting: true,
+  isReadonly: true,
+  isHistoryLoaded: true,
+  canStop: true,
+  isReplyRunning: true,
   humanAgent: true,
   activeResponseId: true,
 };

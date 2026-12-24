@@ -45,23 +45,20 @@ import { WriteableElementName } from '../../../types/instance/WriteableElements'
 import { PageObjectId } from '../../../testing/PageObjectId';
 import { shallowEqual } from '../../../sdk/store/appStore';
 import actions from '../../../sdk/store/actions';
-import {
-  selectInputState,
-  selectIsInputToHumanAgent,
-  selectLanguagePack,
-} from '../../../sdk/store/selectors';
+import { selectLanguagePack } from '../../../sdk/store/selectors';
+import { isInputToHumanAgent } from '../../utils/inputRouting';
 import {
   InputExtensions,
   buildInputExtensions,
 } from '../../services/inputExtensions';
 import { resolvePromptLineMode } from './promptLineMode';
-import { createInputImperativeHandle } from '../../utils/inputImperativeHandle';
+import { createInputImperativeHandle } from './inputImperativeHandle';
 import {
   changeInputValue,
   mirrorInputValue,
   sendInputValue,
-} from '../../utils/inputValueSync';
-import { hasInFlightUpload, hasSendableInput } from '../../utils/sendableInput';
+} from './inputValueSync';
+import { hasInFlightUpload, hasSendableInput } from './sendableInput';
 import { restoreInputDraft } from '../../utils/restoreInputDraft';
 import { validateFileSelection } from '../../../sdk/utils/fileUploadValidation';
 import { formatShortcutForDisplay } from '../../utils/keyboardUtils';
@@ -368,11 +365,11 @@ class ChatInput extends NativeChatView {
 
   private prepareValue() {
     if (!this.valueInitialized) {
-      const state = this.serviceManager.store.getState();
+      const state = this.serviceManager.instance.state.get();
       this.rawValue = this.inputProps.trackInputState
-        ? (selectInputState(state).rawValue ?? '')
+        ? state.input.rawValue
         : '';
-      this.mirroredSlice = selectIsInputToHumanAgent(state);
+      this.mirroredSlice = isInputToHumanAgent(state);
       this.valueInitialized = true;
     }
     if (this.surfaceVisible !== this.inputProps.isInputVisible) {
@@ -387,8 +384,8 @@ class ChatInput extends NativeChatView {
       this.trackedSlice = undefined;
     }
     if (this.inputProps.trackInputState && this.trackedSlice === undefined) {
-      this.trackedSlice = selectIsInputToHumanAgent(
-        this.serviceManager.store.getState()
+      this.trackedSlice = isInputToHumanAgent(
+        this.serviceManager.instance.state.get()
       );
     }
   }
@@ -415,8 +412,10 @@ class ChatInput extends NativeChatView {
     if (!this.active || !this.inputProps?.trackInputState) {
       return;
     }
-    const state = this.serviceManager.store.getState();
-    const agent = selectIsInputToHumanAgent(state);
+    // A store subscriber: it reads the state the store has now, not the
+    // snapshot public listeners are being given.
+    const state = this.serviceManager.publicStateService.getLive();
+    const agent = isInputToHumanAgent(state);
     const sliceChanged = this.mirroredSlice !== agent;
     this.mirroredSlice = agent;
     const previousSlice = this.trackedSlice;
@@ -425,7 +424,7 @@ class ChatInput extends NativeChatView {
       this.requestUpdate();
     }
     mirrorInputValue({
-      rawValue: selectInputState(state).rawValue ?? '',
+      rawValue: state.input.rawValue,
       sliceChanged,
       restoreDraft: Boolean(this.inputProps.restoreDraft),
       getRawValue: () => this.rawValue,
@@ -446,9 +445,7 @@ class ChatInput extends NativeChatView {
     const prompt = this.prompt;
     const props = this.inputProps;
     if (prompt && this.stagedDraftPrompt === undefined) {
-      const { rawValue } = selectInputState(
-        this.serviceManager.store.getState()
-      );
+      const { rawValue } = this.serviceManager.instance.state.get().input;
       this.stagedDraftPrompt =
         props.trackInputState && rawValue ? prompt : null;
     }
@@ -463,9 +460,7 @@ class ChatInput extends NativeChatView {
       this.restoring = undefined;
       return;
     }
-    const agent = selectIsInputToHumanAgent(
-      this.serviceManager.store.getState()
-    );
+    const agent = isInputToHumanAgent(this.serviceManager.instance.state.get());
     if (
       (this.restored?.prompt === prompt && this.restored.agent === agent) ||
       (this.restoring?.prompt === prompt && this.restoring.agent === agent)
@@ -535,7 +530,7 @@ class ChatInput extends NativeChatView {
       return;
     }
     const props = this.inputProps;
-    const store = this.serviceManager.store;
+    const inputActions = this.serviceManager.inputActionsService;
     const current = this.createLifetimeGuard();
     sendInputValue({
       getRawValue: () => this.rawValue,
@@ -553,11 +548,8 @@ class ChatInput extends NativeChatView {
       getPromptLine: () => (current() ? this.prompt : null),
       clearTrackedValue: props.trackInputState
         ? (content) => {
-            store.dispatch(
-              actions.updateInputState(
-                content ? { rawValue: '', content } : { rawValue: '' },
-                selectIsInputToHumanAgent(store.getState())
-              )
+            inputActions.updateActiveInput(
+              content ? { rawValue: '', content } : { rawValue: '' }
             );
           }
         : undefined,
@@ -579,13 +571,7 @@ class ChatInput extends NativeChatView {
       },
       this.inputProps.trackInputState
         ? (value) => {
-            const store = this.serviceManager.store;
-            store.dispatch(
-              actions.updateInputState(
-                value,
-                selectIsInputToHumanAgent(store.getState())
-              )
-            );
+            this.serviceManager.inputActionsService.updateActiveInput(value);
           }
         : undefined
     );
@@ -597,12 +583,7 @@ class ChatInput extends NativeChatView {
     }
     const store = this.serviceManager.store;
     if (this.inputProps.trackInputState) {
-      store.dispatch(
-        actions.updateInputState(
-          { focused },
-          selectIsInputToHumanAgent(store.getState())
-        )
-      );
+      this.serviceManager.inputActionsService.updateActiveInput({ focused });
     }
     if (focused && !this.hasAnnouncedShortcut) {
       const shortcut = chatStore(this.serviceManager).getState().view
@@ -629,13 +610,7 @@ class ChatInput extends NativeChatView {
     if (this.inputProps.onRemoveFile) {
       this.inputProps.onRemoveFile(event.detail.fileId);
     } else {
-      const store = this.serviceManager.store;
-      store.dispatch(
-        actions.removeFileUpload(
-          event.detail.fileId,
-          selectIsInputToHumanAgent(store.getState())
-        )
-      );
+      this.serviceManager.inputActionsService.removeFile(event.detail.fileId);
     }
   };
 

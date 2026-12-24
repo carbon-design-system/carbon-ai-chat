@@ -8,10 +8,12 @@
  */
 
 import React, { useLayoutEffect, useRef } from 'react';
-import { useSelector } from '../../../hooks/useSelector';
+import {
+  selectIsReadonly,
+  usePublicChatState,
+} from '../../../hooks/usePublicChatState';
 import { useServiceManager } from '../../../hooks/useServiceManager';
 import { useNestedMessageItems } from '../../../hooks/useDrawnMessageItems';
-import { selectInputIsReadonly } from '../../../../sdk/store/selectors';
 import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem';
 import { THROW_ERROR } from '../../../../sdk/utils/constants';
 import {
@@ -51,7 +53,7 @@ function GridItemCell({
   rowIndex: number;
 }) {
   const serviceManager = useServiceManager();
-  const isInputReadonly = useSelector(selectInputIsReadonly);
+  const isInputReadonly = usePublicChatState(selectIsReadonly);
   const nestedItems = useNestedMessageItems(localMessageItem.ui_state.id, {
     row: rowIndex,
     column: columnIndex,

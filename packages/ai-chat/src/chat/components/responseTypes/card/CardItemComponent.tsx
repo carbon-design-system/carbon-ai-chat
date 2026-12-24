@@ -11,9 +11,11 @@ import Card from '@carbon/ai-chat-components/es/react/card.js';
 import cx from 'classnames';
 import React from 'react';
 
-import { useSelector } from '../../../hooks/useSelector';
+import {
+  selectIsReadonly,
+  usePublicChatState,
+} from '../../../hooks/usePublicChatState';
 import { useServiceManager } from '../../../hooks/useServiceManager';
-import { selectInputIsReadonly } from '../../../../sdk/store/selectors';
 import { HasRequestFocus } from '../../../../types/utilities/HasRequestFocus';
 import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem';
 import { THROW_ERROR } from '../../../../sdk/utils/constants';
@@ -61,7 +63,7 @@ function CardItemComponent(props: CardItemComponentProps) {
   } = props;
   const item = localMessageItem.item as CardItem;
   const serviceManager = useServiceManager();
-  const isInputReadonly = useSelector(selectInputIsReadonly);
+  const isInputReadonly = usePublicChatState(selectIsReadonly);
 
   return (
     <Card

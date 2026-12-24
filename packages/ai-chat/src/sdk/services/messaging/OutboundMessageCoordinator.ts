@@ -383,17 +383,7 @@ class OutboundMessageCoordinator {
         messagingConfig.showStopButtonImmediately &&
         message.input.message_type !== MessageInputType.EVENT
       ) {
-        const { store } = this.serviceManager;
-        const stopStreamingState =
-          store.getState().assistantInputState.stopStreamingButtonState;
-        // Only show if not already visible
-        if (!stopStreamingState.isVisible) {
-          store.dispatch(actions.setStopStreamingButtonVisible(true));
-        }
-        // Apply disablement from any other in-flight non-cancellable stream.
-        this.serviceManager.messageCoordinator.updateStreamingCancellation(
-          message.id
-        );
+        this.serviceManager.messageCoordinator.showStopStreamingButton();
       }
 
       this.registerRequestGeneration(message.id, current.restartGeneration);

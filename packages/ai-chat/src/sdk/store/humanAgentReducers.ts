@@ -17,7 +17,6 @@ import {
   HA_SET_IS_RECONNECTING,
   HA_SET_IS_SCREEN_SHARING,
   HA_SET_PERSISTED_STATE,
-  HA_SET_SHOW_SCREEN_SHARE_REQUEST,
   HA_UPDATE_CAPABILITIES,
   HA_UPDATE_FILE_UPLOAD_IN_PROGRESS,
   HA_UPDATE_IS_SUSPENDED,
@@ -86,19 +85,6 @@ const humanAgentReducers: { [key: string]: ReducerType } = {
         availability: state.humanAgentState.isConnecting
           ? action.availability
           : null,
-      },
-    };
-  },
-
-  [HA_SET_SHOW_SCREEN_SHARE_REQUEST]: (
-    state: ConversationState,
-    { showRequest }: any
-  ): ConversationState => {
-    return {
-      ...state,
-      humanAgentState: {
-        ...state.humanAgentState,
-        showScreenShareRequest: showRequest,
       },
     };
   },

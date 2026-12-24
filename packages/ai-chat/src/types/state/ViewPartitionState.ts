@@ -137,6 +137,26 @@ interface ViewPartitionState {
   /** Agent messages that arrived while the chat was out of sight. */
   numUnreadMessages: number;
 
+  /**
+   * Whether the screen-share consent modal shows: a service desk asked to
+   * share the user's screen and the user hasn't answered. It outlives a mount,
+   * since the desk's request waits for the answer.
+   */
+  screenShareRequestOpen: boolean;
+
+  /**
+   * The input's visibility as `updateInputFieldVisibility` last set it, or
+   * `null` to follow `input.isVisible`. It outlives a mount.
+   */
+  inputFieldVisible: boolean | null;
+
+  /**
+   * The local ID of the connect-to-agent card the current agent conversation
+   * started from, or `null`. A copy of the conversation's own value, which the
+   * agent service still reads; the view reducer keeps it in step.
+   */
+  activeAgentCardID: string | null;
+
   /** The saved view half. */
   persistedToBrowserStorage: ViewPersistedState;
 }

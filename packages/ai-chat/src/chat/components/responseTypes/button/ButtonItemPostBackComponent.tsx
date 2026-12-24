@@ -11,10 +11,12 @@ import Send16 from '@carbon/icons/es/send/16.js';
 import { carbonIconToReact } from '../../../utils/carbonIcon';
 import { getButtonIconProps } from '../../../utils/buttonIconProps';
 import React, { useCallback } from 'react';
-import { useSelector } from '../../../hooks/useSelector';
+import {
+  selectIsReadonly,
+  usePublicChatState,
+} from '../../../hooks/usePublicChatState';
 
 import { useServiceManager } from '../../../hooks/useServiceManager';
-import { selectInputIsReadonly } from '../../../../sdk/store/selectors';
 import { HasRequestFocus } from '../../../../types/utilities/HasRequestFocus';
 import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem';
 import {
@@ -59,7 +61,7 @@ function ButtonItemPostBackComponent({
   const messageItem = localMessageItem.item;
   const { ui_state, fullMessageID } = localMessageItem;
   const { image_url, alt_text, kind, size, is } = messageItem;
-  const isInputReadonly = useSelector(selectInputIsReadonly);
+  const isInputReadonly = usePublicChatState(selectIsReadonly);
   const { controlText } = resolveChoiceText(messageItem);
   const isSelected = Boolean(optionSelected);
   const isDisabled = !isMessageForInput || isSelected || isInputReadonly;
