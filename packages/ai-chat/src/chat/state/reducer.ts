@@ -75,11 +75,9 @@ import {
   DEFAULT_IFRAME_PANEL_STATE,
   DEFAULT_WORKSPACE_PANEL_STATE,
   VIEW_STATE_ALL_CLOSED,
-  VIEW_STATE_LAUNCHER_OPEN,
 } from './defaults';
 import type { MountViewState } from './initialState';
 import { reactToItemWrites } from './messageItemFlags';
-import { createDefaultViewPersistedState } from './persisted';
 
 /** Agent messages that never count as unread. */
 const EXCLUDE_HUMAN_AGENT_UNREAD = new Set([
@@ -716,16 +714,6 @@ function reactToConversation(
       return action.isConnecting && state.numUnreadMessages !== 0
         ? { ...state, numUnreadMessages: 0 }
         : state;
-    case conversationActions.RESET_PERSISTED_STATE:
-      return {
-        ...state,
-        persistedToBrowserStorage: {
-          ...createDefaultViewPersistedState(),
-          viewState: action.keepOpenState
-            ? state.persistedToBrowserStorage.viewState
-            : VIEW_STATE_LAUNCHER_OPEN,
-        },
-      };
     case conversationActions.UPDATE_PERSISTED_STATE:
       return updateSavedView(state, action.chatState);
     default:

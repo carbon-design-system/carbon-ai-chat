@@ -9,11 +9,11 @@
 
 import isEqual from 'lodash-es/isEqual.js';
 
-import { ViewState, ViewType } from '../../types/state/AppState';
+import { AppState, ViewState, ViewType } from '../../types/state/AppState';
 
 import { deepFreeze } from '../../sdk/utils/lang/objectUtils';
 
-import { constructViewState } from '../utils/viewStateUtils';
+import { VIEW_STATE_ALL_CLOSED } from '../../sdk/store/reducerUtils';
 
 import { consoleError, debugLog } from '../../sdk/utils/miscUtils';
 
@@ -28,9 +28,41 @@ import {
 
 import type { ServiceManager } from '../../sdk/services/ServiceManager';
 
+import { isBrowser } from '../../sdk/utils/browserUtils';
+
 import { viewActions } from '../state';
 
+import { loadWaitsForDisclaimer } from '../utils/derivedState';
+
 import { chatStore } from './attachChatView';
+
+/**
+ * Take a newView, either in string format or as a partial {@link ViewState}, and combine it with the current viewState
+ * to form a complete view state that is then returned.
+ */
+function constructViewState(
+  newView: ViewType | Partial<ViewState>,
+  appState: AppState
+): ViewState {
+  const { viewState } = appState.view.persistedToBrowserStorage;
+
+  // Start with the existing view state.
+  let newViewState: ViewState;
+
+  // Depending on the type of newView go through different steps to construct a new viewState.
+  if (typeof newView === 'string') {
+    // If the newView is of type string then set all the views to false except for the view of the provided string
+    // which should be true.
+    newViewState = { ...VIEW_STATE_ALL_CLOSED, [newView]: true };
+  } else {
+    // If the newView is not a string then merge the newView with the existing viewState. This will cause any views
+    // provided in newView to overwrite the existing view state, while preserving the view state of any views not
+    // included in the newView.
+    newViewState = { ...viewState, ...newView };
+  }
+
+  return newViewState;
+}
 
 class ViewService {
   private serviceManager: ServiceManager;
@@ -83,7 +115,8 @@ class ViewService {
       if (
         (tryHydrating || hostForcedMainWindowOpen) &&
         newViewState.mainWindow &&
-        !store.getState().isHydrated
+        !store.getState().isHydrated &&
+        !this.holdsLoad()
       ) {
         // If it's ok to hydrate, the main window is now visible, and the chat isn't hydrated, then hydrate
         // the chat. Since this function is only responsible for changing the view don't await hydrateChat(), instead
@@ -99,6 +132,41 @@ class ViewService {
     // could be what was originally sent to fireViewChangeEventsAndChangeView, or it could be a viewState that has been
     // modified by Deb during the view:pre:change event.
     return newViewState;
+  }
+
+  /**
+   * True while the disclaimer shows: the chat loads nothing until the user
+   * accepts it.
+   */
+  holdsLoad(): boolean {
+    const state = chatStore(this.serviceManager).getState();
+    return loadWaitsForDisclaimer(
+      state.config.public,
+      state.view.persistedToBrowserStorage.disclaimersAccepted,
+      isBrowser() ? window.location.hostname : 'localhost'
+    );
+  }
+
+  /**
+   * Starts the load the disclaimer held, once the user accepts it or it turns
+   * off. Host calls that waited for it run first, in call order, and the first
+   * one starts the load. With none waiting, the chat loads if its main window
+   * is open. A chat that has loaded already loads nothing more.
+   */
+  loadAfterDisclaimer() {
+    if (this.holdsLoad()) {
+      return;
+    }
+    if (this.serviceManager.hydrationService.releaseHeldCalls()) {
+      return;
+    }
+    const { viewState } = chatStore(this.serviceManager).getState().view
+      .persistedToBrowserStorage;
+    if (viewState.mainWindow) {
+      this.serviceManager.actions.hydrateChat().catch((error) => {
+        consoleError('Error hydrating the chat', error);
+      });
+    }
   }
 
   /**

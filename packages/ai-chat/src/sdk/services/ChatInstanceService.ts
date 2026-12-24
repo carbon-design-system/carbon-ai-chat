@@ -328,11 +328,6 @@ class ChatInstanceService {
     return this.serviceManager.hydrationService.restartConversation(options);
   }
 
-  /** @see HydrationService.destroySession */
-  async destroySession(keepOpenState: boolean) {
-    return this.serviceManager.hydrationService.destroySession(keepOpenState);
-  }
-
   /**
    * Ends the conversation with a human agent. This does not request confirmation from the user first. If the user
    * is not connected or connecting to a human agent, this function has no effect. You can determine if the user is
@@ -364,6 +359,16 @@ class ChatInstanceService {
       );
     }
     const { restartCount } = serviceManager;
+    // While the disclaimer holds the load, the start waits for the user to
+    // accept it, and a restart or removal in the meantime rejects it.
+    const held = serviceManager.hydrationService.waitIfLoadHeld();
+    if (held && !(await held)) {
+      throw serviceManager.isShutdown
+        ? removed()
+        : new Error(
+            'The conversation restarted while the chat waited for the disclaimer, so startConversation started nothing.'
+          );
+    }
     const wasLoaded = serviceManager.store.getState().isHydrated;
     const failure = await serviceManager.hydrationService.hydrateChat(
       undefined,

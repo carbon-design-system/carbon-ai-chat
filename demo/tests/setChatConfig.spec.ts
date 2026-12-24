@@ -34,11 +34,7 @@ test('setChatConfig configuration mode functionality', async ({ page }) => {
   await page.goto('/');
 
   // Clear session storage to ensure clean state
-  await page.evaluate(() => {
-    if (window.chatInstance) {
-      window.chatInstance.destroySession();
-    }
-  });
+  await destroyChatSession(page);
 
   // Wait for page to be ready for interaction
   await page.waitForLoadState('domcontentloaded');
@@ -54,11 +50,7 @@ test('setChatConfig configuration mode functionality', async ({ page }) => {
 
   await page.goto('/?config=setChatConfig');
 
-  await page.evaluate(() => {
-    if (window.chatInstance) {
-      window.chatInstance.destroySession();
-    }
-  });
+  await destroyChatSession(page);
 
   // Wait for page to be ready for interaction
   await page.waitForLoadState('domcontentloaded');
@@ -96,11 +88,7 @@ test('setChatConfig configuration mode functionality', async ({ page }) => {
   // Phase 2: Page Refresh & Error State
 
   // 5. Refresh the page with a new session to make sure the chat resets its open/close state.
-  await page.evaluate(() => {
-    if (window.chatInstance) {
-      window.chatInstance.destroySession();
-    }
-  });
+  await destroyChatSession(page);
   await page.reload();
   await page.waitForLoadState('domcontentloaded');
 

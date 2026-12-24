@@ -37,12 +37,15 @@ export interface ChatSDKInstanceMessaging {
    * so they never reach `customSendMessage`. If opening the chat starts loading first, sends wait
    * for that load alone. Sends made after `chat:ready` fires don't wait.
    *
+   * In the prebuilt chat, while the disclaimer holds the chat's load, a send waits until the user
+   * accepts it, and its promise stays pending until then. See {@link DisclaimerPublicConfig}.
+   *
    * **When the promise resolves:**
    * - When `customSendMessage` resolves and the chat records the turn as sent. It doesn't wait
    *   for a reply: a response that's still streaming keeps streaming after the promise resolves.
    *   To react to the assistant's messages, listen for the `receive` event.
    * - When the turn is stopped or canceled before it finishes, or when the conversation restarts
-   *   while the message waits in the queue or runs.
+   *   while the message waits in the queue or runs, or while it waits for the disclaimer.
    *
    * **When the promise rejects:**
    * - When `customSendMessage` throws or rejects, the turn times out
@@ -275,8 +278,9 @@ export interface ChatSDKInstanceMessaging {
    *   and the message isn't stored.
    * @remarks A STREAMING sequence whose host simply stops calling `upsertMessage` without
    *   sending a terminal COMPLETE or ERROR write will leave `streamingState.isDone` as
-   *   `false` indefinitely. The host is responsible for sending a terminal write, or for
-   *   calling `cancelCurrentMessageRequest` (or restarting the conversation) to settle it.
+   *   `false` indefinitely. To settle it, write the message with {@link MessageState.COMPLETE}
+   *   or {@link MessageState.ERROR}. You can also call {@link ChatInstanceMessaging.stop} or
+   *   {@link ChatInstanceMessaging.failTurn}, or restart the conversation.
    *
    * @example Insert a complete message
    * ```ts

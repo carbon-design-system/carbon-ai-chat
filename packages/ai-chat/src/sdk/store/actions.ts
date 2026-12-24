@@ -65,7 +65,6 @@ const SET_CHAT_MESSAGES_PROPERTY = 'SET_CHAT_MESSAGES_PROPERTY';
 const UPDATE_HAS_SENT_NON_WELCOME_MESSAGE =
   'UPDATE_HAS_SENT_NON_WELCOME_MESSAGE';
 const UPDATE_PERSISTED_STATE = 'UPDATE_PERSISTED_STATE';
-const RESET_PERSISTED_STATE = 'RESET_PERSISTED_STATE';
 const END_MESSAGE_STREAMING = 'END_MESSAGE_STREAMING';
 const UPDATE_INPUT_STATE = 'UPDATE_INPUT_STATE';
 const ADD_INPUT_FILE = 'ADD_INPUT_FILE';
@@ -230,18 +229,6 @@ const actions = {
     return {
       type: UPDATE_PERSISTED_STATE,
       chatState,
-    };
-  },
-
-  /**
-   * Returns the saved session state to its defaults. The main window and
-   * launcher keep their state when `keepOpenState` is true; otherwise the
-   * launcher shows.
-   */
-  resetPersistedState(keepOpenState: boolean) {
-    return {
-      type: RESET_PERSISTED_STATE,
-      keepOpenState,
     };
   },
 
@@ -521,7 +508,6 @@ export {
   ADD_MESSAGE,
   UPDATE_HAS_SENT_NON_WELCOME_MESSAGE,
   UPDATE_PERSISTED_STATE,
-  RESET_PERSISTED_STATE,
   SET_MESSAGE_RESPONSE_HISTORY_PROPERTY,
   UPDATE_MESSAGE,
   UPSERT_MESSAGE,

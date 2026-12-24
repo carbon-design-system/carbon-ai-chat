@@ -115,6 +115,7 @@ function createViewBindings(viewState: ChatMountState): ViewBindings {
       hasCustomPromptLine: () => hasCustomPromptLine(serviceManager),
       isMainWindowOpen: () =>
         store.getState().view.persistedToBrowserStorage.viewState.mainWindow,
+      holdsLoad: () => viewService.holdsLoad(),
       showCatastrophicError: () =>
         store.dispatch(viewActions.setViewValue('catastrophicErrorType', true)),
       changeView: (newView, reason, tryHydrating, forceViewChange) =>
