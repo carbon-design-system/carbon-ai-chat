@@ -129,6 +129,26 @@ class CDSAIChatLauncher extends LitElement {
     );
   }
 
+  /**
+   * Moves focus to the launcher's button, such as when the chat closes. The
+   * launcher must be visible.
+   */
+  focus(options?: FocusOptions) {
+    // Not `delegatesFocus`: the host can be wider than the button, and a click
+    // on the empty space would focus it. Carbon's own `focus()` drops `options`,
+    // so target the native button.
+    const button = this.shadowRoot
+      ?.querySelector('cds-aichat-button')
+      ?.shadowRoot?.querySelector('button');
+
+    if (button) {
+      button.focus(options);
+      return;
+    }
+
+    super.focus(options);
+  }
+
   render() {
     return html`<div class="cds-aichat-launcher">
       <cds-aichat-button

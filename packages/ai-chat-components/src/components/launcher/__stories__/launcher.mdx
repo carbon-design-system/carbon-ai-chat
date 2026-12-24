@@ -17,6 +17,7 @@ import * as LauncherStories from './launcher.stories';
 ## Table of Contents
 
 - [Overview](#overview)
+- [Return focus when the chat closes](#return-focus-when-the-chat-closes)
 - [Component API](#component-api)
 - [JS (via import)](#js-via-import)
 - [JS (via CDN)](#js-via-cdn)
@@ -32,6 +33,14 @@ The `cds-aichat-launcher` is a floating action button that opens and closes the 
 <cds-aichat-launcher
   closed-label="Open chat"
   open-label="Close chat"></cds-aichat-launcher>
+```
+
+## Return focus when the chat closes
+
+Call `focus()` on the launcher to move focus to its button. If you hide the launcher while the chat is open, wait until it is visible again.
+
+```javascript
+document.querySelector('cds-aichat-launcher').focus();
 ```
 
 ## Component API

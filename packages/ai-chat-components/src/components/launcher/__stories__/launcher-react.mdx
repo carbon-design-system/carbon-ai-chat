@@ -26,6 +26,23 @@ function LauncherExample() {
 }
 ```
 
+## Return focus when the chat closes
+
+Call `focus()` on the launcher's `ref` to move focus to its button. If you hide the launcher while the chat is open, wait until it is visible again.
+
+```jsx
+const launcherRef = useRef(null);
+const wasOpen = useRef(false);
+
+useEffect(() => {
+  // Effects run after React has updated the page, so the launcher is visible.
+  if (wasOpen.current && !isOpen) {
+    launcherRef.current?.focus();
+  }
+  wasOpen.current = isOpen;
+}, [isOpen]);
+```
+
 ## Events
 
 ### `Launcher`
