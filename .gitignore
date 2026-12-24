@@ -75,6 +75,10 @@ tsconfig.tsbuildinfo
 test/cypress/screenshots
 test/cypress/videos
 
+# Vitest run output: browser-mode failure screenshots and attachments
+.vitest
+.vitest-attachments
+
 .parcel-cache
 parcel-bundle-reports
 
