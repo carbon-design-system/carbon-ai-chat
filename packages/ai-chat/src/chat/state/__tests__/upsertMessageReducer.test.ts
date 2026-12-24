@@ -30,6 +30,12 @@ import { DEFAULT_HISTORY_PANEL_STATE } from '..';
 import { appRootReducer } from '../../__tests__/helpers/chat';
 
 import { createInitialViewState } from '../initialState';
+import { EventBus } from '../../../sdk/events/EventBus';
+import { PublicStateService } from '../../../sdk/services/PublicStateService';
+import type { ServiceManager } from '../../../sdk/services/ServiceManager';
+import { MessageState } from '../../../types/config/MessagingConfig';
+import type { LocalMessageItem } from '../../../types/messaging/LocalMessageItem';
+import { changedMessageIDs } from '../../../sdk/utils/messageChanges';
 
 import { VIEW_STATE_ALL_CLOSED, viewHalfOf } from '..';
 
@@ -189,5 +195,222 @@ describe('[UPSERT_MESSAGE] reducer', () => {
     // The whole-message references for unrelated messages must also be stable.
     expect(after.allMessagesByID['m1']).toBe(m1MessageRefBefore);
     expect(after.allMessagesByID['m3']).toBe(m3MessageRefBefore);
+  });
+});
+
+/**
+ * An upsert that keeps a message's place and top-level items keeps the local ID list and records
+ * what it changed, so the public state compares only that message. Every other upsert rebuilds
+ * the list. Each case checks the full path ran, and that the public state built from the change
+ * records matches one built from scratch.
+ */
+describe('[UPSERT_MESSAGE] full path', () => {
+  let store: ReturnType<typeof createAppStore>;
+  let service: PublicStateService;
+
+  function publicStateOf() {
+    return new PublicStateService({
+      store,
+      eventBus: new EventBus(),
+      instance: {},
+    } as unknown as ServiceManager);
+  }
+
+  /** `messages` and `messageItems`, from the service that read every write, and from scratch. */
+  function expectProjectionsToMatch() {
+    const { messages, messageItems } = service.get();
+    const fresh = publicStateOf().get();
+    expect({ messages, messageItems }).toEqual({
+      messages: fresh.messages,
+      messageItems: fresh.messageItems,
+    });
+  }
+
+  /** Each listed local item's message and text, in list order. */
+  function listed() {
+    const state = store.getState() as AppState;
+    return state.assistantMessageState.localMessageIDs.map((id) => {
+      const local = state.allMessageItemsByID[id];
+      return `${local.fullMessageID}:${(local.item as { text?: string }).text}`;
+    });
+  }
+
+  function slicesOf(state: AppState) {
+    return {
+      messageIDs: state.assistantMessageState.messageIDs,
+      localMessageIDs: state.assistantMessageState.localMessageIDs,
+      allMessagesByID: state.allMessagesByID,
+      allMessageItemsByID: state.allMessageItemsByID,
+    };
+  }
+
+  function localIDList() {
+    return (store.getState() as AppState).assistantMessageState.localMessageIDs;
+  }
+
+  function upsert(message: MessageResponse, isError = false) {
+    store.dispatch(
+      actions.upsertMessage(message, true, undefined, {
+        nativeMessageState: isError
+          ? MessageState.ERROR
+          : MessageState.STREAMING,
+      })
+    );
+  }
+
+  beforeEach(() => {
+    store = createAppStore(appRootReducer, createInitialAppState());
+    service = publicStateOf();
+    // Read on every write, as the mounted list does, so each read builds on the last.
+    service.subscribe(() => {
+      const { messages, messageItems } = service.get();
+      return [messages, messageItems];
+    });
+    upsert(makeTextResponse('m1', ['one'], ['a']));
+    upsert(makeTextResponse('m2', ['two'], ['x']));
+  });
+
+  it('keeps the list for an upsert that keeps its items in place', () => {
+    const list = localIDList();
+    upsert(makeTextResponse('m1', ['one more'], ['a']));
+    expect(localIDList()).toBe(list);
+    expect(listed()).toEqual(['m1:one more', 'm2:two']);
+    expectProjectionsToMatch();
+  });
+
+  it('records a nested item an in-place upsert changes', () => {
+    const card = (text: string): MessageResponse => ({
+      id: 'm1',
+      output: {
+        generic: [
+          {
+            response_type: MessageResponseTypes.CARD,
+            body: [{ response_type: MessageResponseTypes.TEXT, text }],
+            streaming_metadata: { id: 'a' },
+          } as MessageResponse['output']['generic'][number],
+        ],
+      },
+    });
+    upsert(card('inside'));
+    expectProjectionsToMatch();
+    const list = localIDList();
+
+    upsert(card('inside, changed'));
+
+    expect(localIDList()).toBe(list);
+    expectProjectionsToMatch();
+    const texts = JSON.stringify(service.get().messageItems);
+    expect(texts).toContain('inside, changed');
+  });
+
+  it('rebuilds the list for a new message', () => {
+    const list = localIDList();
+    upsert(makeTextResponse('m3', ['three'], ['y']));
+    expect(localIDList()).not.toBe(list);
+    expect(listed()).toEqual(['m1:one', 'm2:two', 'm3:three']);
+    expectProjectionsToMatch();
+  });
+
+  it('rebuilds the list for an upsert that adds a top-level item', () => {
+    const list = localIDList();
+    upsert(makeTextResponse('m1', ['one', 'one b'], ['a', 'b']));
+    expect(localIDList()).not.toBe(list);
+    expect(listed()).toEqual(['m1:one', 'm1:one b', 'm2:two']);
+    expectProjectionsToMatch();
+  });
+
+  it('rebuilds the list for an upsert that removes a top-level item', () => {
+    upsert(makeTextResponse('m1', ['one', 'one b'], ['a', 'b']));
+    const list = localIDList();
+    upsert(makeTextResponse('m1', ['one b'], ['b']));
+    expect(localIDList()).not.toBe(list);
+    expect(listed()).toEqual(['m1:one b', 'm2:two']);
+    expectProjectionsToMatch();
+  });
+
+  it('rebuilds the list when a chunk left the items apart', () => {
+    // A chunk for an item the message doesn't have yet goes at the end of the list.
+    const m1 = (store.getState() as AppState).allMessagesByID.m1;
+    store.dispatch(
+      actions.upsertMessage(m1 as MessageResponse, true, undefined, {
+        origin: 'chunk',
+        chunk: {
+          item: {
+            response_type: MessageResponseTypes.TEXT,
+            text: 'one b',
+            streaming_metadata: { id: 'b' },
+          },
+          isComplete: false,
+        },
+      })
+    );
+    expect(listed()).toEqual(['m1:one', 'm2:two', 'm1:one b']);
+    const list = localIDList();
+
+    upsert(makeTextResponse('m1', ['one', 'one b!'], ['a', 'b']));
+
+    expect(localIDList()).not.toBe(list);
+    expect(listed()).toEqual(['m1:one', 'm1:one b!', 'm2:two']);
+    expectProjectionsToMatch();
+  });
+
+  it('rebuilds the list when addAfterID left the items apart', () => {
+    upsert(makeTextResponse('m1', ['one', 'one b'], ['a', 'b']));
+    const state = store.getState() as AppState;
+    const [firstID] = state.assistantMessageState.localMessageIDs;
+    const m2Local = Object.values(state.allMessageItemsByID).find(
+      (local) => local.fullMessageID === 'm2'
+    ) as LocalMessageItem;
+    store.dispatch(
+      actions.addLocalMessageItem(
+        m2Local,
+        // The message as the chat stores one it received, with its history.
+        { ...state.allMessagesByID.m2, history: {} },
+        false,
+        firstID
+      )
+    );
+    expect(listed()).toEqual(['m1:one', 'm2:two', 'm1:one b']);
+    const list = localIDList();
+
+    upsert(makeTextResponse('m1', ['one', 'one b!'], ['a', 'b']));
+
+    expect(localIDList()).not.toBe(list);
+    expect(listed()).toEqual(['m1:one', 'm1:one b!', 'm2:two']);
+    expectProjectionsToMatch();
+  });
+
+  it('records an error-state upsert', () => {
+    const before = store.getState() as AppState;
+    upsert(makeTextResponse('m1', ['one failed'], ['a']), true);
+    const state = store.getState() as AppState;
+    // Recorded, not copied whole: the public state compares only m1.
+    expect(changedMessageIDs(slicesOf(before), slicesOf(state))).toEqual(
+      new Set(['m1'])
+    );
+    const m1Local =
+      state.allMessageItemsByID[state.assistantMessageState.localMessageIDs[0]];
+    expect(m1Local.ui_state.upsertError).toBe(true);
+    expectProjectionsToMatch();
+
+    upsert(makeTextResponse('m1', ['one fixed'], ['a']));
+    expect(listed()).toEqual(['m1:one fixed', 'm2:two']);
+    expectProjectionsToMatch();
+  });
+
+  it('matches from scratch after more than 64 writes it never read', () => {
+    const reader = publicStateOf();
+    const before = reader.get().messages;
+    for (let index = 0; index < 70; index++) {
+      upsert(makeTextResponse('m1', [`one ${index}`], ['a']));
+    }
+    const { messages, messageItems } = reader.get();
+    const fresh = publicStateOf().get();
+    expect(messages).not.toBe(before);
+    expect({ messages, messageItems }).toEqual({
+      messages: fresh.messages,
+      messageItems: fresh.messageItems,
+    });
+    expect(listed()).toEqual(['m1:one 69', 'm2:two']);
   });
 });
