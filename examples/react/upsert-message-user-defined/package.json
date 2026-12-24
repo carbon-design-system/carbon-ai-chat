@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.26.0",
   "type": "module",
-  "description": "Demonstrates ChatInstance.messaging.upsertMessage by progressively updating a cancellable user_defined steps card, then marking it COMPLETE.",
+  "description": "Demonstrates ChatUIInstance.messaging.upsertMessage by progressively updating a cancellable user_defined steps card, then marking it COMPLETE.",
   "scripts": {
     "start": "vite",
     "build": "vite build"

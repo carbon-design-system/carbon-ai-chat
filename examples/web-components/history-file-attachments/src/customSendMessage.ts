@@ -15,7 +15,7 @@
  * so the send path stays deliberately plain.
  *
  * APIs exercised:
- *   - `ChatInstance.messaging.addMessage`
+ *   - `ChatUIInstance.messaging.addMessage`
  *   - `MessageResponseTypes.TEXT`
  *
  * Start reading at: `customSendMessage()`.

@@ -13,10 +13,10 @@
  * Demonstrates: assembling the `@carbon/ai-chat-components` history primitives
  * (`HistoryShell`, `HistoryHeader`, `HistoryToolbar`, `HistoryPanel`, etc.)
  * into a working conversation picker that drives chat selection, pin/unpin,
- * rename, delete, and search through the parent `ChatInstance`.
+ * rename, delete, and search through the parent `ChatUIInstance`.
  *
  * APIs exercised:
- *   - `ChatInstance.customPanels.getPanel`
+ *   - `ChatUIInstance.customPanels.getPanel`
  *   - `PanelType.HISTORY`
  *   - `HistoryShell`, `HistoryHeader`, `HistoryToolbar`, `HistoryContent`
  *   - `HistoryPanel`, `HistoryPanelMenu`, `HistoryPanelItem`,

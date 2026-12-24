@@ -20,8 +20,8 @@
  *
  * APIs exercised:
  *   - `<cds-aichat-custom-element>` + `.renderUserDefinedInputNode` property
- *   - `PublicConfig.input.tiptap.extensions` (the custom `codeSnippetBlock` node)
- *   - `PublicConfig.layout.showFrame` / `openChatByDefault`
+ *   - `ChatUIConfig.input.tiptap.extensions` (the custom `codeSnippetBlock` node)
+ *   - `ChatUIConfig.layout.showFrame` / `openChatByDefault`
  *
  * Start reading at: the `config` constant, then `render`.
  */

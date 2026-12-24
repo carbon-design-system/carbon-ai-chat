@@ -15,8 +15,8 @@
  * includes the request ID so late replies are ignored after restart or clear.
  *
  * APIs exercised:
- *   - `ChatInstance.messaging.addMessage`
- *   - `ChatInstance.messaging.addMessageChunk` with `PartialItemChunkWithId` and `StreamChunk`
+ *   - `ChatUIInstance.messaging.addMessage`
+ *   - `ChatUIInstance.messaging.addMessageChunk` with `PartialItemChunkWithID` and `StreamChunk`
  *   - `MessageResponseTypes.TEXT`
  *   - `CustomSendMessageOptions.signal` for abort handling
  *

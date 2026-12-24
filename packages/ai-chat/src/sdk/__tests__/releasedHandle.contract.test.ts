@@ -119,6 +119,26 @@ describe('SDK released handle', () => {
     expect(seen).toEqual(['adopter']);
   });
 
+  it('releases the registrations off left in place', async () => {
+    const namespace = 'released-off-once';
+    const first = await scope.create({ namespace });
+    const seen: string[] = [];
+    const twice: EventBusSubscriptions = {
+      type: BusEventType.SEND,
+      handler: () => {
+        seen.push('released');
+      },
+    };
+    first.on(twice);
+    first.on(twice);
+    // The bus removes one of the two registrations.
+    first.off(twice);
+    first.release();
+    const current = await scope.create({ namespace });
+    await current.messaging.send('after release');
+    expect(seen).toEqual([]);
+  });
+
   it("never removes the adopter's handlers through off", async () => {
     const namespace = 'released-off';
     const first = await scope.create({ namespace });

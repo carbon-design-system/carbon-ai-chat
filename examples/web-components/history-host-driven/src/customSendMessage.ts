@@ -8,15 +8,15 @@
  */
 
 /**
- * Mock implementation of `PublicConfig.messaging.customSendMessage`.
+ * Mock implementation of `ChatUIConfig.messaging.customSendMessage`.
  *
  * Demonstrates: a fully client-side fake back-end that routes on the
  * incoming `MessageRequest.input.text` to either deliver a complete
  * `addMessage` response or simulate token streaming via `addMessageChunk`.
  *
  * APIs exercised:
- *   - `ChatInstance.messaging.addMessage`
- *   - `ChatInstance.messaging.addMessageChunk`
+ *   - `ChatUIInstance.messaging.addMessage`
+ *   - `ChatUIInstance.messaging.addMessageChunk`
  *   - `StreamChunk` with `partial_item`, `complete_item`, `final_response`
  *   - `CustomSendMessageOptions.signal` for cancellation
  *

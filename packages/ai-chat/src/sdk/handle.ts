@@ -44,9 +44,9 @@ interface ChatSDKHandle extends ChatInstance {
    * and `serviceDesk` calls go to the conversation, and `state.get()` returns
    * its current state. Its listeners stop: the `on` and `once` handlers and
    * state listeners it added are removed, so a handle that adopts the chat
-   * never runs them. It takes no new ones, and `off` still works without
-   * touching another handle's handlers. `replaceConfig` changes nothing, and
-   * `destroy` still ends the conversation.
+   * never runs them. It takes no new ones, and `off` is safe to call but
+   * changes nothing, since release already removed its handlers.
+   * `replaceConfig` changes nothing, and `destroy` still ends the conversation.
    *
    * Once the chat has shut down, the handle reaches nothing, not even a new
    * chat on the same namespace: members that return a promise resolve doing

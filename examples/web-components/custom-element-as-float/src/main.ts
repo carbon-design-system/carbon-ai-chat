@@ -20,7 +20,7 @@
  *   - `<cds-aichat-custom-element>` styled with float-layout + launcher CSS
  *   - `<cds-aichat-launcher>` (standalone launcher component)
  *   - `BusEventType.VIEW_CHANGE` for the open/closed phase machine
- *   - `PublicConfig.launcher.isOn` (disabled to use the standalone launcher)
+ *   - `ChatUIConfig.launcher.isOn` (disabled to use the standalone launcher)
  *
  * Start reading at: the `Demo` element below and the `VIEW_CHANGE` handler.
  */
@@ -89,7 +89,7 @@ export class Demo extends LitElement {
   }
 
   _onAfterRender = (instance: ChatUIInstance) => {
-    // Cache the ChatInstance so the custom launcher can call changeView, and
+    // Cache the ChatUIInstance so the custom launcher can call changeView, and
     // flip _chatReady to render the launcher only after the chat has finished
     // its first render — this guarantees changeView is callable on click.
     this._instance = instance;

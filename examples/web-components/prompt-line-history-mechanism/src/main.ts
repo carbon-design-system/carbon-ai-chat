@@ -19,8 +19,8 @@
  *
  * APIs exercised:
  *   - `<cds-aichat-custom-element>` + `.onBeforeRender` property
- *   - `PublicConfig.input.tiptap.extensions` (the history keyboard extension)
- *   - `PublicConfig.layout.showFrame` / `openChatByDefault`
+ *   - `ChatUIConfig.input.tiptap.extensions` (the history keyboard extension)
+ *   - `ChatUIConfig.layout.showFrame` / `openChatByDefault`
  *   - `instance.input.updateContent` + `textToDoc` / `getRawText`
  *
  * Start reading at: the module-scope constants, then the `Demo` class.

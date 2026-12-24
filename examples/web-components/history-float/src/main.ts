@@ -18,8 +18,8 @@
  *
  * APIs exercised:
  *   - `<cds-aichat-container>`
- *   - `PublicConfig.history.isOn`
- *   - `PublicConfig.messaging.customLoadHistory`
+ *   - `ChatUIConfig.history.isOn`
+ *   - `ChatUIConfig.messaging.customLoadHistory`
  *   - `historyPanelElement` slot
  *
  * Start reading at: `_loadChat` and `renderWriteableElementSlots()`.
@@ -55,7 +55,7 @@ export class Demo extends LitElement {
   @state()
   accessor instance!: ChatUIInstance;
 
-  // Captures the `ChatInstance` so the host element can reach into `messaging` and `customPanels` from event handlers below.
+  // Captures the `ChatUIInstance` so the host element can reach into `messaging` and `customPanels` from event handlers below.
   onBeforeRender = (instance: ChatUIInstance) => {
     this.instance = instance;
   };
