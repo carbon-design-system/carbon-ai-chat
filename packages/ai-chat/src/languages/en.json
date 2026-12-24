@@ -236,6 +236,7 @@
   "feedback_defaultPrompt": "Why did you choose this rating?",
   "feedback_defaultPlaceholder": "Add a comment",
   "feedback_categoriesLabel": "Feedback categories",
+  "feedback_textAreaLabel": "Add a comment",
   "feedback_submitLabel": "Submit",
   "feedback_cancelLabel": "Cancel",
   "input_stopResponse": "Stop response",

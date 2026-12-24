@@ -44,6 +44,7 @@ const selectFeedbackStrings = (state: AppState) => ({
   feedback_negativeLabel: state.languagePack.feedback_negativeLabel,
   feedback_positiveLabel: state.languagePack.feedback_positiveLabel,
   feedback_submitLabel: state.languagePack.feedback_submitLabel,
+  feedback_textAreaLabel: state.languagePack.feedback_textAreaLabel,
 });
 
 interface MessageResponseFooterProps {
@@ -262,6 +263,12 @@ function MessageResponseFooter(props: MessageResponseFooterProps) {
         categories={popupCategories}
         categoriesLabel={languagePack.feedback_categoriesLabel}
         placeholder={placeholder || languagePack.feedback_defaultPlaceholder}
+        // A blank placeholder can't name the text area.
+        textAreaLabel={
+          placeholder?.trim()
+            ? placeholder
+            : languagePack.feedback_textAreaLabel
+        }
         disclaimer={disclaimer}
         primaryLabel={languagePack.feedback_submitLabel}
       />

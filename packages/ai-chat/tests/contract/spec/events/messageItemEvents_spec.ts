@@ -50,6 +50,7 @@ const STRINGS = {
   feedback_positiveLabel: 'Contract thumbs up',
   feedback_negativeLabel: 'Contract thumbs down',
   feedback_submitLabel: 'Contract submit',
+  feedback_textAreaLabel: 'Contract comment',
 };
 const PLACEHOLDER = 'Contract feedback text';
 
@@ -409,6 +410,39 @@ describe('feedback buttons', () => {
       'true',
     ]);
   });
+
+  it('name the details form’s comment box with the item’s own placeholder', async () => {
+    const { instance } = await openChat();
+    await addFeedbackResponse(
+      instance,
+      feedbackItem({ categories: { positive: ['Fast'], negative: ['Wrong'] } })
+    );
+    await click(byRole('button', STRINGS.feedback_negativeLabel));
+    expect(inFormWith('textbox', PLACEHOLDER, 'Wrong')).toBeTruthy();
+    expect(allByRole('textbox', STRINGS.feedback_textAreaLabel)).toEqual([]);
+  });
+
+  it.each([
+    ['not set', undefined],
+    ['empty', ''],
+    ['only spaces', '   '],
+  ])(
+    'name the details form’s comment box from strings when the placeholder is %s',
+    async (_case, placeholder) => {
+      const { instance } = await openChat();
+      await addFeedbackResponse(
+        instance,
+        feedbackItem({
+          placeholder,
+          categories: { positive: ['Fast'], negative: ['Wrong'] },
+        })
+      );
+      await click(byRole('button', STRINGS.feedback_negativeLabel));
+      expect(
+        inFormWith('textbox', STRINGS.feedback_textAreaLabel, 'Wrong')
+      ).toBeTruthy();
+    }
+  );
 });
 
 // @covers event.messageItemCustom

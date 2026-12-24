@@ -111,6 +111,12 @@ class CDSAIChatFeedback extends LitElement {
   placeholder = 'Provide additional feedback...';
 
   /**
+   * The label for the text area. It is hidden on screen but announced by screen readers. A default value will be used if no value is provided here.
+   */
+  @property({ type: String, attribute: 'text-area-label', reflect: true })
+  textAreaLabel?: string;
+
+  /**
    * The label for the primary button. A default value will be used if no value is provided here.
    */
   @property({ type: String, attribute: 'primary-label', reflect: true })
@@ -319,6 +325,8 @@ class CDSAIChatFeedback extends LitElement {
                       value="${this._textInput}"
                       class="${prefix}-aichat--feedback-text-area"
                       ?disabled=${this.isReadonly}
+                      label="${this.textAreaLabel || 'Additional feedback'}"
+                      hide-label
                       placeholder="${this.placeholder}"
                       rows="3"
                       max-count="${this.maxLength ?? nothing}"

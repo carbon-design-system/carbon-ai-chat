@@ -40,6 +40,100 @@ describe('feedback', function () {
     expect(textarea?.getAttribute('max-count')).to.equal('500');
   });
 
+  describe('comment box accessible name', () => {
+    /** Every element with role `textbox` under `root`, through open shadow roots. */
+    function textboxes(root: ParentNode): HTMLElement[] {
+      const found: HTMLElement[] = [];
+      for (const element of Array.from(root.querySelectorAll('*'))) {
+        const role = element.getAttribute('role');
+        if (
+          role === 'textbox' ||
+          (!role && element instanceof HTMLTextAreaElement)
+        ) {
+          found.push(element as HTMLElement);
+        }
+        if (element.shadowRoot) {
+          found.push(...textboxes(element.shadowRoot));
+        }
+      }
+      return found;
+    }
+
+    /**
+     * The name a screen reader announces for a text field, leaving out the
+     * placeholder fallback: `aria-labelledby`, then `aria-label`, then its
+     * `<label>`s. A label with `display: none` names nothing.
+     */
+    function nameOf(field: HTMLElement): string {
+      const root = field.getRootNode() as Document | ShadowRoot;
+      const text = (nodes: Element[]) =>
+        nodes
+          .filter((node) => getComputedStyle(node).display !== 'none')
+          .map((node) => node.textContent ?? '')
+          .join(' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      const labelledBy = (field.getAttribute('aria-labelledby') ?? '')
+        .split(/\s+/)
+        .filter(Boolean)
+        .map((id) => root.getElementById(id))
+        .filter((node): node is HTMLElement => Boolean(node));
+      return (
+        text(labelledBy) ||
+        (field.getAttribute('aria-label') ?? '').trim() ||
+        text(Array.from((field as HTMLTextAreaElement).labels ?? []))
+      );
+    }
+
+    async function commentBox(el: Feedback): Promise<HTMLTextAreaElement> {
+      await elementUpdated(el.shadowRoot!.querySelector('cds-textarea')!);
+      const fields = textboxes(el.shadowRoot!);
+      expect(fields).to.have.lengthOf(1);
+      return fields[0] as HTMLTextAreaElement;
+    }
+
+    it('names the comment box with the default label, not its placeholder', async () => {
+      const el = await fixture<Feedback>(
+        html`<cds-aichat-feedback is-open show-text-area></cds-aichat-feedback>`
+      );
+      expect(nameOf(await commentBox(el))).to.equal('Additional feedback');
+    });
+
+    it('falls back to the default label when text-area-label is empty', async () => {
+      const el = await fixture<Feedback>(
+        html`<cds-aichat-feedback
+          is-open
+          show-text-area
+          text-area-label=""></cds-aichat-feedback>`
+      );
+      expect(nameOf(await commentBox(el))).to.equal('Additional feedback');
+    });
+
+    it('names the comment box with text-area-label', async () => {
+      const el = await fixture<Feedback>(
+        html`<cds-aichat-feedback
+          is-open
+          show-text-area
+          text-area-label="Tell us more"
+          text-area-placeholder="Type here"></cds-aichat-feedback>`
+      );
+      expect(nameOf(await commentBox(el))).to.equal('Tell us more');
+
+      el.textAreaLabel = 'Your comment';
+      await elementUpdated(el);
+      expect(nameOf(await commentBox(el))).to.equal('Your comment');
+    });
+
+    it('hides the label visually', async () => {
+      const el = await fixture<Feedback>(
+        html`<cds-aichat-feedback is-open show-text-area></cds-aichat-feedback>`
+      );
+      const [label] = Array.from((await commentBox(el)).labels ?? []);
+      expect(label).to.exist;
+      expect(label.getBoundingClientRect().height).to.be.at.most(1);
+    });
+  });
+
   it('matches snapshot', async () => {
     const el = await fixture<Feedback>(
       html`<cds-aichat-feedback></cds-aichat-feedback>`

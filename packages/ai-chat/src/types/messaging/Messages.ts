@@ -873,7 +873,8 @@ export interface GenericItemMessageFeedbackOptions {
   categories?: string[] | GenericItemMessageFeedbackCategories;
 
   /**
-   * The placeholder to show in the text area. A default value will be used if no value is provided here.
+   * The placeholder to show in the text area. Screen readers also announce it as the text area's name. Default values
+   * will be used for both if no value is provided here.
    */
   placeholder?: string;
 
