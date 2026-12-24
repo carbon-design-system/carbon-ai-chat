@@ -118,6 +118,44 @@ async function connectContainer(
   return { element, outcome, errors, instance };
 }
 
+/**
+ * A mount whose first `view:pre:change` waits until `held` resolves. With
+ * `fails`, that handler then throws.
+ */
+function heldMount(
+  namespace: string,
+  persistedState: PublicConfig['persistedState'],
+  lifecycle: PublicConfig['lifecycle'],
+  fails = false
+) {
+  const held = deferred();
+  const reached = deferred();
+  const rendered = deferred();
+  const element = document.createElement(
+    'cds-aichat-container'
+  ) as unknown as ContainerElement;
+  Object.assign(element, {
+    namespace,
+    messaging: { skipWelcome: true },
+    lifecycle,
+    persistedState,
+    onBeforeRender: (instance: ChatInstance) => {
+      instance.once({
+        type: BusEventType.VIEW_PRE_CHANGE,
+        handler: async () => {
+          reached.resolve();
+          await held.promise;
+          if (fails) {
+            throw new Error('Released mount’s first view change failed');
+          }
+        },
+      });
+    },
+    onAfterRender: () => rendered.resolve(),
+  });
+  return { element, held, reached, rendered };
+}
+
 describe('public host lifecycle', () => {
   contractSetup();
 
@@ -434,34 +472,13 @@ describe('public host lifecycle', () => {
     const persistedState = {
       onStateChange: (state: PersistableState) => values.push(state),
     };
-    /** A mount whose first view:pre:change waits until `held` resolves. */
-    const heldMount = (lifecycle: PublicConfig['lifecycle']) => {
-      const held = deferred();
-      const reached = deferred();
-      const rendered = deferred();
-      const element = document.createElement(
-        'cds-aichat-container'
-      ) as unknown as ContainerElement;
-      Object.assign(element, {
-        namespace: 'host-late-first-view',
-        messaging: { skipWelcome: true },
-        lifecycle,
-        persistedState,
-        onBeforeRender: (instance: ChatInstance) => {
-          instance.once({
-            type: BusEventType.VIEW_PRE_CHANGE,
-            handler: async () => {
-              reached.resolve();
-              await held.promise;
-            },
-          });
-        },
-        onAfterRender: () => rendered.resolve(),
-      });
-      return { element, held, reached, rendered };
-    };
-    const first = heldMount({ reuseInstance: true });
-    const next = heldMount({ reuseInstance: true, onUnmount: 'destroy' });
+    const first = heldMount('host-late-first-view', persistedState, {
+      reuseInstance: true,
+    });
+    const next = heldMount('host-late-first-view', persistedState, {
+      reuseInstance: true,
+      onUnmount: 'destroy',
+    });
     try {
       await act(async () => {
         document.body.appendChild(first.element);
@@ -488,6 +505,56 @@ describe('public host lifecycle', () => {
     } finally {
       first.held.resolve();
       next.held.resolve();
+      await act(async () => {
+        first.element.remove();
+        next.element.remove();
+      });
+    }
+  });
+
+  it('waits for the adopting mount’s first view change when a released mount’s first view change fails', async () => {
+    const values: PersistableState[] = [];
+    const persistedState = {
+      onStateChange: (state: PersistableState) => values.push(state),
+    };
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const first = heldMount(
+      'host-failed-released-first-view',
+      persistedState,
+      { reuseInstance: true },
+      true
+    );
+    const next = heldMount('host-failed-released-first-view', persistedState, {
+      reuseInstance: true,
+      onUnmount: 'destroy',
+    });
+    try {
+      await act(async () => {
+        document.body.appendChild(first.element);
+      });
+      await bounded(first.reached.promise, 'First mount’s view change');
+      await act(async () => {
+        first.element.remove();
+        document.body.appendChild(next.element);
+      });
+      // The released mount's failure must not settle the adopting mount's boot.
+      await act(async () => {
+        first.held.resolve();
+      });
+      await bounded(next.reached.promise, 'Next mount’s view change');
+      await pause();
+      expect(values).toEqual([]);
+      await act(async () => {
+        next.held.resolve();
+      });
+      await bounded(next.rendered.promise, 'Next mount’s render');
+      expect(values.map((value) => value.viewState)).toEqual([
+        { launcher: true, mainWindow: false },
+      ]);
+    } finally {
+      first.held.resolve();
+      next.held.resolve();
+      error.mockRestore();
       await act(async () => {
         first.element.remove();
         next.element.remove();

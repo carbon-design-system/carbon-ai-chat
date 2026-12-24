@@ -246,6 +246,8 @@ class ServiceManager {
   private clearSavedState() {
     const { config } = this.store.getState();
     const { persistedState } = config.public;
+    // Matches the no-saved-state branch of chooseInitialTarget in chat/state/initialState.ts, which this layer
+    // can't import. Change both together.
     const cleared = {
       ...cloneDeep(DEFAULT_PERSISTED_TO_BROWSER),
       viewState: config.public.openChatByDefault

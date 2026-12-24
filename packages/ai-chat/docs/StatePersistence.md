@@ -50,11 +50,11 @@ At boot, it waits until the first view change settles: the change is made, a `vi
 | You pass no `initialState` | One call, with the whole state |
 | You pass part of a value | One call, with the whole state |
 | You pass a whole saved value, and the chat boots as it says | No call |
-| A remount gets back the running chat, with the view it had | No call |
+| A remount gets back the running chat, with the view it had | No call, unless the launcher's call to action was still pending |
 
 After boot, the chat calls you once for each change.
 
-A first view change that never settles, such as a `view:pre:change` handler that never resolves, means no call at boot.
+A first view change that never settles, such as a `view:pre:change` handler that never resolves, means no call for that mount, at boot or after.
 
 ### After destroy
 

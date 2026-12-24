@@ -23,13 +23,13 @@ In 2.0, the chat calls it when its state differs from the last value you have. T
 | You pass part of a value | One call if the view moves; none if it stays all closed | One call, with the whole state |
 | You pass a whole saved value, and the chat boots as it says | One call, unless its view is all closed | No call |
 | A `view:pre:change` handler cancels the first open, and you passed nothing | No call | One call, with the view all closed |
-| A remount gets back the running chat, with the view it had | Two calls | No call |
+| A remount gets back the running chat, with the view it had | Two calls | No call, unless the launcher's call to action was still pending |
 
 After boot, the chat still calls you once for each change.
 
 ### When the boot call comes
 
-The chat holds every call until the mount's first view change settles: the change is made, a handler cancels it, or it fails. Then it calls you once if the state differs, before `onAfterRender`. A change you make before then, such as a message you add in `onBeforeRender`, is part of that call. A `view:pre:change` handler that never resolves means no call at boot.
+The chat holds every call until the mount's first view change settles: the change is made, a handler cancels it, or it fails. Then it calls you once if the state differs, before `onAfterRender`. A change you make before then, such as a message you add in `onBeforeRender`, is part of that call. A `view:pre:change` handler that never resolves means no call for that mount, at boot or after.
 
 A mount removed before its first view change settles doesn't make the boot call. The next mount that gets back the chat makes it, once its own first view change settles.
 
@@ -39,7 +39,9 @@ With {@link LifecycleConfig.onUnmount} set to `'destroy'`, the chat clears the s
 
 ### Launcher fields
 
-A boot never restores a pending call to action: `launcherShouldStartCallToActionCounterIfEnabled` always starts false. So a saved value with it set to true doesn't boot as given, and you get one call at that boot.
+A boot never restores an expanded launcher or a pending call to action: `launcherIsExpanded` and `launcherShouldStartCallToActionCounterIfEnabled` always start false. So a saved value with either set to true doesn't boot as given, and you get one call at that boot.
+
+A remount that gets back the running chat also turns off a pending call to action. If it was still on, as it is after a boot with no `initialState` until the launcher expands or closes, the remount makes one call.
 
 ### What to do
 
