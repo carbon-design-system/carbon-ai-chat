@@ -49,10 +49,9 @@ function buildLanguagePack(
 }
 
 function createInitialState(config: ConversationAppConfig): ConversationState {
-  // Input config (isVisible/isDisabled/isReadonly) is intentionally NOT mirrored
+  // Input config (isOn/isDisabled/isReadonly) is intentionally NOT mirrored
   // into state at boot. Those values are derived from config at read time via
-  // the selectInput* selectors; assistantInputState only carries runtime
-  // overrides, which start unset (null).
+  // the selectInput* selectors.
   const assistantInputState = { ...DEFAULT_INPUT_STATE };
 
   return {

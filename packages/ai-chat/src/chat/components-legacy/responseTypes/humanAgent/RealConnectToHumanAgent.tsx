@@ -24,7 +24,7 @@ import {
 } from '../../../../types/state/AppState';
 import { useSelector } from '../../../hooks/useSelector';
 import { shallowEqual } from '../../../../sdk/store/appStore';
-import type { PublicChatHumanAgentState } from '../../../../types/instance/ChatSDKState';
+import type { HumanAgentState } from '../../../../types/instance/ChatSDKState';
 import { HasRequestFocus } from '../../../../types/utilities/HasRequestFocus';
 import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem';
 import { AvailabilityMessage } from '../../humanAgent/AvailabilityMessage';
@@ -71,7 +71,7 @@ interface RealConnectToHumanAgentProps
   /**
    * The agent state, as public state publishes it.
    */
-  humanAgent: PublicChatHumanAgentState;
+  humanAgent: HumanAgentState;
 
   /**
    * The current application agent state.

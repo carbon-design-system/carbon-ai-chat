@@ -25,7 +25,7 @@ import type { PersistedState } from '../../types/state/PersistedState';
 import type {
   CustomPanelConfigOptions,
   ViewState,
-  WorkspaceCustomPanelConfigOptions,
+  WorkspaceCustomPanelOpenOptions,
 } from '../../types/instance/apiTypes';
 import type { LocalMessageItem } from '../../types/messaging/LocalMessageItem';
 import type {
@@ -463,7 +463,7 @@ const viewReducers: Record<string, ViewReducer> = {
 
   [SET_WORKSPACE_PANEL_OPTIONS]: (
     state: ViewPartitionState,
-    action: { options: Partial<WorkspaceCustomPanelConfigOptions> }
+    action: { options: Partial<WorkspaceCustomPanelOpenOptions> }
   ) => {
     return {
       ...state,

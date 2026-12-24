@@ -18,14 +18,14 @@
  *
  * APIs exercised:
  *   - `customSendMessage` (signature `(request, options, instance)`)
- *   - `ChatInstance.messaging.addMessage`
+ *   - `ChatUIInstance.messaging.addMessage`
  *   - `MessageResponseTypes.TEXT`
  *
  * Start reading at: `createCustomSendMessage`.
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   CustomSendMessageOptions,
   MessageRequest,
   MessageResponseTypes,
@@ -49,7 +49,7 @@ function createCustomSendMessage(state: HistoryState) {
   return async function customSendMessage(
     request: MessageRequest,
     _requestOptions: CustomSendMessageOptions,
-    instance: ChatInstance
+    instance: ChatUIInstance
   ) {
     const text = request.input.text?.trim();
 

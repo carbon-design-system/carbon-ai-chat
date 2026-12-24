@@ -9,7 +9,7 @@
 
 import { ConversationState } from '../../types/state/ConversationState';
 import { HumanAgentDisplayState } from '../../types/state/HumanAgentState';
-import { InputState, PendingUploadStatus } from '../../types/state/InputState';
+import { InputSlice, PendingUploadStatus } from '../../types/state/InputState';
 import { LanguagePack } from '../../types/config/LanguagePack';
 
 const getAssistantInputState = (
@@ -129,55 +129,45 @@ function selectHasInFlightUpload(state: ConversationState): boolean {
 }
 
 /**
- * Effective read-only state of the active input. The input slices hold a
- * runtime override (`boolean | null`); when it is `null` the value is derived
- * from config. For the assistant input the baseline is
- * {@link PublicConfig.isReadonly}; the human-agent input has no config baseline
- * (it is driven entirely by the service-desk flow).
+ * Effective read-only state of the active input. The assistant input reads
+ * {@link ChatUIConfig.isReadonly}. The human-agent input has no config
+ * baseline: the service-desk flow sets `isReadonly` on its own slice.
  */
 function selectInputIsReadonly(state: ConversationState): boolean {
   if (selectIsInputToHumanAgent(state)) {
     return Boolean(getHumanAgentInputState(state).isReadonly);
   }
-  const override = getAssistantInputState(state).isReadonly;
-  return override != null ? override : Boolean(state.config.public.isReadonly);
+  return Boolean(state.config.public.isReadonly);
 }
 
 /**
  * Effective disabled state (editor + send button) of the active input. The
- * assistant input reads `PublicConfig.input.isDisabled` directly; the
+ * assistant input reads `ChatUIConfig.promptLine.isDisabled` directly; the
  * human-agent input has no isDisabled concept.
  */
 function selectInputIsDisabled(state: ConversationState): boolean {
   if (selectIsInputToHumanAgent(state)) {
     return false;
   }
-  return Boolean(state.config.public.input?.isDisabled);
+  return Boolean(state.config.public.promptLine?.isDisabled);
 }
 
 /**
- * Effective visibility of the active input field. For the assistant input the
- * config baseline is `PublicConfig.input.isVisible`; a non-null override (the
- * deprecated `instance.updateInputFieldVisibility`, or the human-agent flow on
- * its own slice) wins. Defaults to visible when nothing specifies otherwise.
+ * Effective visibility of the active input field. The assistant input reads
+ * `ChatUIConfig.promptLine.isOn` and defaults to visible; the human-agent
+ * input is always visible.
  */
 function selectInputFieldVisible(state: ConversationState): boolean {
   if (selectIsInputToHumanAgent(state)) {
-    const override = getHumanAgentInputState(state).fieldVisible;
-    return override != null ? override : true;
+    return true;
   }
-  const override = getAssistantInputState(state).fieldVisible;
-  if (override != null) {
-    return override;
-  }
-  const configured = state.config.public.input?.isVisible;
-  return configured != null ? configured : true;
+  return state.config.public.promptLine?.isOn ?? true;
 }
 
 /**
  * Effective visibility of the stop-streaming button. The chat shows it for a
  * cancellable stream or a pending send; for the assistant input,
- * `PublicConfig.input.showStopStreamingButton` also shows it. The two combine
+ * `ChatUIConfig.promptLine.showStopStreamingButton` also shows it. The two combine
  * with OR, so the chat hiding its own button at the end of a stream never
  * hides a button the host asked for. The human-agent input has no config
  * baseline.
@@ -188,12 +178,13 @@ function selectStopStreamingButtonVisible(state: ConversationState): boolean {
     return isVisible;
   }
   return (
-    isVisible || Boolean(state.config.public.input?.showStopStreamingButton)
+    isVisible ||
+    Boolean(state.config.public.promptLine?.showStopStreamingButton)
   );
 }
 
 type InputUploadAndStreamingFields = Pick<
-  InputState,
+  InputSlice,
   | 'allowFileUploads'
   | 'allowedFileUploadTypes'
   | 'allowMultipleFileUploads'

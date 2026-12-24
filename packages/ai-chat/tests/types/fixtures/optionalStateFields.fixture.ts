@@ -8,19 +8,19 @@
  */
 
 /**
- * Compiled under `strict: true` by sdkTypes_spec.ts and never run. Fields added to state and to the
+ * Compiled under `strict: true` by sdkTypes.test.ts and never run. Fields added to state and to the
  * objects hosts receive are optional in 1.x, so a host's object written against the older types,
  * with none of them, still compiles. 2.0.0 makes the state fields required.
  */
 
 import {
   MessageResponseTypes,
-  OnErrorType,
+  ErrorType,
   type MessageItem,
   type ChatState,
   type ErrorData,
-  type OnErrorData,
-  type PublicChatState,
+  type ChatUIErrorData,
+  type ChatUIState,
 } from '../../../src/aiChatEntry';
 
 export const olderSdkState: ChatState = {
@@ -36,12 +36,12 @@ export const olderSdkState: ChatState = {
 };
 
 export const olderErrorData: ErrorData = {
-  errorType: OnErrorType.MESSAGE_COMMUNICATION,
+  errorType: ErrorType.MESSAGE_COMMUNICATION,
   message: 'failed',
 };
 
-export const olderOnErrorData: OnErrorData = {
-  errorType: OnErrorType.MESSAGE_COMMUNICATION,
+export const olderOnErrorData: ChatUIErrorData = {
+  errorType: ErrorType.MESSAGE_COMMUNICATION,
   message: 'failed',
   catastrophicErrorType: false,
 };
@@ -55,7 +55,7 @@ type IsOptional<T, K extends keyof T> =
 export const messageItemsOptionalOnSdk: IsOptional<ChatState, 'messageItems'> =
   true;
 export const messageItemsOptionalOnPublic: IsOptional<
-  PublicChatState,
+  ChatUIState,
   'messageItems'
 > = true;
 

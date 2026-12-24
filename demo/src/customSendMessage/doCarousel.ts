@@ -8,7 +8,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   MessageRequest,
   GenericItem,
   MessageResponseTypes,
@@ -18,7 +18,10 @@ import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
 
 import { sendResponse } from './sendResponse';
 
-function doCarousel(instance: ChatInstance, requestID?: MessageRequest['id']) {
+function doCarousel(
+  instance: ChatUIInstance,
+  requestID?: MessageRequest['id']
+) {
   return sendResponse(instance, {
     id: uuid(),
     request_id: requestID,

@@ -12,12 +12,12 @@ import '@carbon/web-components/es/components/checkbox/index.js';
 import { html, LitElement } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 
-import { PublicConfig } from '@carbon/ai-chat';
+import { ChatUIConfig } from '@carbon/ai-chat';
 
 @customElement('demo-keyboard-shortcut-switcher')
 export class DemoKeyboardShortcutSwitcher extends LitElement {
   @property({ type: Object })
-  accessor config!: PublicConfig;
+  accessor config!: ChatUIConfig;
 
   checkboxChanged = (event: Event) => {
     const customEvent = event as CustomEvent;

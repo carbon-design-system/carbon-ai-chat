@@ -13,7 +13,7 @@ import type { ServiceManager } from '../../sdk/services/ServiceManager';
 import type { AppStore } from '../../sdk/store/appStore';
 import { loadSavedSession } from '../../sdk/store/doCreateStore';
 import { toPersistableState } from '../../sdk/store/persistenceUtils';
-import type { PublicConfig } from '../../types/config/PublicConfig';
+import type { ChatUIConfig } from '../../types/config/PublicConfig';
 import type { AppState } from '../../types/state/AppState';
 import type { DerivedConfig } from '../../types/state/AppConfig';
 import {
@@ -105,7 +105,7 @@ function closeCardPromptOnResume(serviceManager: ServiceManager) {
  */
 function attachChatView(
   serviceManager: ServiceManager,
-  publicConfig: PublicConfig,
+  publicConfig: ChatUIConfig,
   derivedConfig: DerivedConfig
 ) {
   const saved = loadSavedSession(publicConfig, serviceManager);

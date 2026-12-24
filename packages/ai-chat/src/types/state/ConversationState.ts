@@ -7,48 +7,50 @@
  *  @license
  */
 
-import type { ChatSDKConfig } from '../config/ChatSDKConfig';
+import type { ChatConfig, ChatSDKConfig } from '../config/ChatSDKConfig';
 import type { ErrorData } from '../config/ChatSDKErrorData';
-import type { OnErrorData } from '../config/ErrorConfig';
+import type { ChatUIErrorData } from '../config/ErrorConfig';
 import type { HomeScreenConfig } from '../config/HomeScreenConfig';
 import type { LanguagePack } from '../config/LanguagePack';
-import type { LifecycleConfig } from '../config/LifecycleConfig';
+import type { ChatUILifecycleConfig } from '../config/LifecycleConfig';
 import type { PersistedStateConfig } from '../config/PersistedStateConfig';
-import type { PublicConfigMessaging } from '../config/PublicConfigMessaging';
-import type { ServiceDeskPublicConfig } from '../config/ServiceDeskConfig';
-import type { UploadConfig } from '../config/UploadConfig';
-import type { ChatInstance } from '../instance/ChatInstance';
+import type { ChatUIMessagingConfig } from '../config/PublicConfigMessaging';
+import type { ServiceDeskConfig } from '../config/ServiceDeskConfig';
+import type { ChatUIUploadConfig } from '../config/UploadConfig';
+import type { ChatUIInstance } from '../instance/ChatInstance';
 import type { ConversationStatus } from '../instance/PublicChatState';
 import type { DeepPartial } from '../utilities/DeepPartial';
 import type { AppStateMessages } from './ChatMessagesState';
-import type { HumanAgentState } from './HumanAgentState';
-import type { InputState } from './InputState';
+import type { HumanAgentSlice } from './HumanAgentState';
+import type { InputSlice } from './InputState';
 import type { PersistedState } from './PersistedState';
 
 /**
- * The config conversation code reads: the SDK config, plus the prebuilt-chat
- * fields it still reads. The prebuilt chat stores its whole `PublicConfig`
- * here, so each field has `PublicConfig`'s type, except `humanAgentState`,
- * which only the SDK sets. `conversationConfig.fixture.ts` checks it. Internal.
+ * The config conversation code reads: the shared config, plus the prebuilt-chat
+ * fields it still reads and the SDK's `humanAgentState`. The prebuilt chat
+ * stores its whole `ChatUIConfig` here, so each field has `ChatUIConfig`'s
+ * type, except `humanAgentState`, which only the SDK sets.
+ * `conversationConfig.fixture.ts` checks it. Internal.
  */
 interface ConversationConfig extends Omit<
-  ChatSDKConfig<ChatInstance>,
-  'messaging' | 'serviceDesk'
+  ChatConfig<ChatUIInstance>,
+  'messaging'
 > {
-  onError?: (data: OnErrorData) => void;
-  messaging?: PublicConfigMessaging;
-  serviceDesk?: ServiceDeskPublicConfig;
+  onError?: (data: ChatUIErrorData) => void;
+  messaging?: ChatUIMessagingConfig;
+  serviceDesk?: ServiceDeskConfig;
+  humanAgentState?: ChatSDKConfig['humanAgentState'];
   locale?: string;
   strings?: DeepPartial<LanguagePack>;
   assistantName?: string;
-  upload?: UploadConfig;
+  upload?: ChatUIUploadConfig;
   homescreen?: HomeScreenConfig;
   persistedState?: PersistedStateConfig;
-  lifecycle?: LifecycleConfig;
+  lifecycle?: ChatUILifecycleConfig;
 
-  /** The input flags the conversation's selectors read. */
-  input?: {
-    isVisible?: boolean;
+  /** The prompt-line flags the conversation's selectors read. */
+  promptLine?: {
+    isOn?: boolean;
     isDisabled?: boolean;
     showStopStreamingButton?: boolean;
   };
@@ -56,7 +58,7 @@ interface ConversationConfig extends Omit<
 
 /**
  * The conversation's view of the `config` slice. The prebuilt chat stores its
- * whole `PublicConfig` there; conversation code reads only these fields. The
+ * whole `ChatUIConfig` there; conversation code reads only these fields. The
  * values the prebuilt chat derives from its config live in its view partition.
  */
 interface ConversationAppConfig {
@@ -94,7 +96,7 @@ interface ConversationState extends AppStateMessages {
   /**
    * The state of the input area when the user is interacting with an assistant (not a human agent).
    */
-  assistantInputState: InputState;
+  assistantInputState: InputSlice;
 
   /**
    * The external configuration for the chat widget that includes the public config provided by the host page as well
@@ -118,7 +120,7 @@ interface ConversationState extends AppStateMessages {
   /**
    * Volatile UI state related to the current human agent session. This is not persisted and is reset on reload.
    */
-  humanAgentState: HumanAgentState;
+  humanAgentState: HumanAgentSlice;
 
   /**
    * The conversation's half of the saved session: the agent connection, and whether a message was sent. The view

@@ -14,7 +14,7 @@
  * values and types imported from the prefixed build.
  *
  * APIs exercised:
- *   - `ChatInstance.messaging.addMessage`
+ *   - `ChatUIInstance.messaging.addMessage`
  *   - `MessageResponseTypes.TEXT`
  *
  * Start reading at: the `customSendMessage` export.
@@ -24,7 +24,7 @@
 // entry loads the default build, which registers Carbon's `cds-*` elements
 // and brings back the clash with `carbon-components-angular`.
 import {
-  type ChatInstance,
+  type ChatUIInstance,
   type CustomSendMessageOptions,
   type MessageRequest,
   MessageResponseTypes,
@@ -36,7 +36,7 @@ const WELCOME_TEXT =
 async function customSendMessage(
   request: MessageRequest,
   _requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   // The chat sends an empty request when it first opens, to ask for a
   // welcome message.

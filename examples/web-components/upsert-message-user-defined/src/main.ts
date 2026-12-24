@@ -11,15 +11,15 @@
  * Example: Carbon AI Chat — Upsert message user defined (Web components)
  *
  * Demonstrates: long-running progressive updates to a `user_defined` widget
- * inside a single chat message via `ChatInstance.messaging.upsertMessage`,
+ * inside a single chat message via `ChatUIInstance.messaging.upsertMessage`,
  * plus an out-of-chat Carbon toast that fires on each scenario's completion
  * with a "View message" action that calls `instance.scrollToMessage`.
  *
  * APIs exercised:
  *   - `<cds-aichat-custom-element>` with `layout.showFrame: false` + `openChatByDefault: true`
- *   - `PublicConfig.messaging.customSendMessage`
+ *   - `ChatUIConfig.messaging.customSendMessage`
  *   - `.renderUserDefinedResponse` callback on `<cds-aichat-custom-element>`
- *   - `ChatInstance.scrollToMessage`
+ *   - `ChatUIInstance.scrollToMessage`
  *   - `<cds-aichat-card>` / `<cds-aichat-card-steps>` / `<cds-aichat-card-footer>` / `<cds-aichat-toolbar>`
  *   - `<cds-actionable-notification>` / `<cds-actionable-notification-button>`
  *
@@ -33,8 +33,8 @@ import '@carbon/ai-chat-components/es/components/toolbar/index.js';
 import '@carbon/web-components/es/components/notification/index.js';
 
 import {
-  type ChatInstance,
-  type PublicConfig,
+  type ChatUIInstance,
+  type ChatUIConfig,
   type RenderUserDefinedState,
 } from '@carbon/ai-chat';
 import { ICON_INDICATOR_KIND } from '@carbon/web-components/es/components/icon-indicator/defs.js';
@@ -67,7 +67,7 @@ interface Toast {
   messageID: string;
 }
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     customSendMessage,
   },
@@ -88,7 +88,7 @@ export class Demo extends LitElement {
   }
 
   @state()
-  accessor instance: ChatInstance | undefined = undefined;
+  accessor instance: ChatUIInstance | undefined = undefined;
 
   // Stable HTMLElement per user_defined message id. Returning the same ref
   // from `renderUserDefinedResponse` is what tells the chat "this is the
@@ -117,7 +117,7 @@ export class Demo extends LitElement {
     super.disconnectedCallback();
   }
 
-  private onBeforeRender = (instance: ChatInstance) => {
+  private onBeforeRender = (instance: ChatUIInstance) => {
     this.instance = instance;
   };
 

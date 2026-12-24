@@ -16,12 +16,12 @@
 
 import {
   ChatContainer,
-  ChatInstance,
+  ChatUIInstance,
   ConversationStatus,
   Message,
   MessageResponseTypes,
   MessageState,
-  PublicConfig,
+  ChatUIConfig,
 } from '@carbon/ai-chat';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -29,7 +29,7 @@ import { createRoot } from 'react-dom/client';
 import { customSendMessage } from './customSendMessage';
 import '@carbon/styles/css/styles.css';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: { customSendMessage },
   header: { showRestartButton: true },
 };
@@ -56,7 +56,7 @@ function appendStatus(
 }
 
 function App() {
-  const chat = useRef<ChatInstance | null>(null);
+  const chat = useRef<ChatUIInstance | null>(null);
   const finishResponse = useCallback(() => {
     const instance = chat.current;
     if (!instance) {
@@ -92,7 +92,7 @@ function App() {
   >(['ready']);
   const stopSelections = useRef<(() => void)[]>([]);
 
-  const onBeforeRender = useCallback((instance: ChatInstance) => {
+  const onBeforeRender = useCallback((instance: ChatUIInstance) => {
     chat.current = instance;
     // Replacing a chat also replaces its subscriptions.
     stopSelections.current.forEach((stop) => stop());

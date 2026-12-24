@@ -6,7 +6,7 @@
  *
  *  @license
  */
-import { PublicConfig } from '@carbon/ai-chat';
+import { ChatUIConfig } from '@carbon/ai-chat';
 import { css, html, LitElement } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 
@@ -31,9 +31,9 @@ export class DemoChatAvatarSwitcher extends LitElement {
   `;
 
   @property({ type: Object })
-  accessor config!: PublicConfig;
+  accessor config!: ChatUIConfig;
 
-  private _updateConfig(updates: Partial<PublicConfig>) {
+  private _updateConfig(updates: Partial<ChatUIConfig>) {
     const newConfig = {
       ...this.config,
       ...updates,

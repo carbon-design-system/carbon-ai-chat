@@ -18,7 +18,7 @@ import {
 import { ServiceManager } from '../ServiceManager';
 import { InboundStreamingCoordinator } from './InboundStreamingCoordinator';
 import type { StreamResponseMeta } from './state/StreamState';
-import { OnErrorType } from '../../../types/config/ErrorConfig';
+import { ErrorType } from '../../../types/config/ErrorConfig';
 import { CancellationReason } from '../../../types/config/MessagingConfig';
 import type { ErrorData } from '../../../types/config/ChatSDKErrorData';
 import type { FailTurnOptions } from '../../../types/config/ChatSDKInstanceMessaging';
@@ -80,7 +80,7 @@ class TerminationWorkflow {
     }
     const target = this.failTurnTarget(options.messageID);
     const error: ErrorData = {
-      errorType: OnErrorType.MESSAGE_COMMUNICATION,
+      errorType: ErrorType.MESSAGE_COMMUNICATION,
       message: options.error?.message ?? DEFAULT_TURN_FAILED_MESSAGE,
       otherData: options.error?.otherData,
       // The ID the host's customSendMessage got, which onError reports for a failed send.
@@ -668,11 +668,11 @@ class TerminationWorkflow {
   /**
    * Hides the stop streaming button unless an `upsertMessage` stream is still running.
    *
-   * The chunk flow has always hidden the button on its own `complete_item`, and that
-   * behavior is deliberately preserved — so these call sites must ignore
-   * {@link inboundStreaming} and ask only whether the *other* flow is live. Consulting the
-   * chunk state here would keep the button up past a `complete_item`, which is a different
-   * change than the one this method exists to make.
+   * Its callers end a request or a response: a send that settles or fails, a cancel, a
+   * full response, and a chunk reply's `final_response`. They hid the button
+   * unconditionally before `upsertMessage` existed, so they ignore
+   * {@link inboundStreaming} and ask only whether an upsert stream is live. A chunk reply
+   * keeps its button until its `final_response`, not its first `complete_item`.
    */
   public hideStopStreamingButtonIfNoUpsertStreaming() {
     if (
@@ -808,7 +808,7 @@ class TerminationWorkflow {
       }
       if (reason === CancellationReason.TIMEOUT) {
         const timeoutError = {
-          errorType: OnErrorType.MESSAGE_COMMUNICATION,
+          errorType: ErrorType.MESSAGE_COMMUNICATION,
           message: reason,
           otherData: undefined as unknown,
           messageID: pendingRequest.message.id,

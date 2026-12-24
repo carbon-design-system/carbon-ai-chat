@@ -7,11 +7,11 @@
  *  @license
  */
 
-import type { PublicConfig } from '../../types/config/PublicConfig';
+import type { ChatUIConfig } from '../../types/config/PublicConfig';
 import type { PersistedState } from '../../types/state/AppState';
 
 export interface DerivedStateOptions {
-  publicConfig: PublicConfig;
+  publicConfig: ChatUIConfig;
   persistedToBrowserStorage: PersistedState;
   isHydratingCounter: number;
   catastrophicErrorType: string | null | boolean;

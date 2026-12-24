@@ -29,7 +29,7 @@ export enum PendingUploadStatus {
 
 /**
  * State for a single file that is being (or has been) uploaded via
- * {@link UploadConfig.onFileUpload}. The chat widget tracks one of these per
+ * {@link ChatUIUploadConfig.onFileUpload}. The chat widget tracks one of these per
  * in-flight or completed upload and uses them to build the
  * `pendingStructuredData` attached to the outgoing message.
  *
@@ -92,7 +92,7 @@ interface StopStreamingButtonState {
 /**
  * The state of the input area where the user types messages.
  */
-interface InputState extends FileUploadCapabilities {
+interface InputSlice extends FileUploadCapabilities {
   /**
    * The canonical raw text value currently inside the input field.
    * ProseMirror's document is the internal source of truth; this is the
@@ -115,20 +115,10 @@ interface InputState extends FileUploadCapabilities {
   focused: boolean;
 
   /**
-   * Runtime override for input-field visibility. `null` means "no override":
-   * the effective value comes from `PublicConfig.input.isVisible` for the
-   * assistant input (read via `selectInputFieldVisible`), or defaults to
-   * visible for the human-agent input. A non-null value (set by the deprecated
-   * `instance.updateInputFieldVisibility`, or by the human-agent flow on its own
-   * input slice) wins over config.
-   */
-  fieldVisible: boolean | null;
-
-  /**
-   * Runtime override for the whole-chat read-only state. `null` means "no
-   * override": the effective value comes from `PublicConfig.isReadonly` for the
-   * assistant input (read via `selectInputIsReadonly`). The human-agent flow
-   * sets this on its own input slice to lock input while disconnected.
+   * Read-only state of the human-agent input. Only the human-agent flow sets
+   * it, on its own slice, to lock input while disconnected. It stays `null` on
+   * the assistant slice, whose read-only state comes from
+   * `ChatUIConfig.isReadonly` (read via `selectInputIsReadonly`).
    */
   isReadonly: boolean | null;
 
@@ -144,22 +134,22 @@ interface InputState extends FileUploadCapabilities {
 
   /**
    * Structured data set directly by the host page via
-   * {@link ChatInstanceInput.updateStructuredData}.  This is the "manual" portion of
+   * {@link ChatUIInstanceInput.updateStructuredData}.  This is the "manual" portion of
    * `pendingStructuredData` and is kept separate so that upload contributions can be
    * merged on top without overwriting host-page data.
    */
   manualStructuredData?: StructuredData;
 
   /**
-   * In-flight and completed file uploads initiated via {@link UploadConfig.onFileUpload}.
+   * In-flight and completed file uploads initiated via {@link ChatUIUploadConfig.onFileUpload}.
    * Each entry tracks the lifecycle of one file.  The widget rebuilds
    * `pendingStructuredData` whenever this array changes.
    */
   pendingUploads: TrackedUpload[];
 
   /**
-   * The merged result of {@link InputState.manualStructuredData} and the
-   * `contributedData` from every completed entry in {@link InputState.pendingUploads}.
+   * The merged result of {@link InputSlice.manualStructuredData} and the
+   * `contributedData` from every completed entry in {@link InputSlice.pendingUploads}.
    * This is the value that gets attached to the outgoing `MessageRequest` on send.
    *
    * Rebuilt automatically by the reducer whenever `manualStructuredData` or
@@ -168,4 +158,4 @@ interface InputState extends FileUploadCapabilities {
   pendingStructuredData?: StructuredData;
 }
 
-export type { InputState };
+export type { InputSlice };

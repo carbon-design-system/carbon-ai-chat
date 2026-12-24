@@ -27,7 +27,7 @@ import type { PersistedState } from '../../types/state/PersistedState';
 import type {
   CustomPanelConfigOptions,
   ViewState,
-  WorkspaceCustomPanelConfigOptions,
+  WorkspaceCustomPanelOpenOptions,
 } from '../../types/instance/apiTypes';
 import type { LocalMessageItem } from '../../types/messaging/LocalMessageItem';
 import type {
@@ -74,7 +74,7 @@ const SET_MESSAGE_ITEM_ANNOUNCED = 'SET_MESSAGE_ITEM_ANNOUNCED';
 
 interface SetWorkspacePanelOptionsAction {
   type: typeof SET_WORKSPACE_PANEL_OPTIONS;
-  options: Partial<WorkspaceCustomPanelConfigOptions>;
+  options: Partial<WorkspaceCustomPanelOpenOptions>;
   [key: string]: unknown;
 }
 
@@ -215,7 +215,7 @@ const viewActions = {
     return { type: SET_CUSTOM_PANEL_OPEN, isOpen };
   },
   setWorkspaceCustomPanelConfigOptions(
-    options: Partial<WorkspaceCustomPanelConfigOptions>
+    options: Partial<WorkspaceCustomPanelOpenOptions>
   ): SetWorkspacePanelOptionsAction {
     return {
       type: SET_WORKSPACE_PANEL_OPTIONS,
