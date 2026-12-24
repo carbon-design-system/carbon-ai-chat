@@ -78,7 +78,7 @@ describe('SDK native upsert behavior', () => {
       expect(
         sdk.state
           .get()
-          .messageItems?.map(({ id, messageID, status }) => [
+          .messageItems.map(({ id, messageID, status }) => [
             id,
             messageID,
             status,
@@ -123,7 +123,7 @@ describe('SDK native upsert behavior', () => {
       ]);
       expect(texts(storedResponse(sdk.state.get(), 'stream'))).toEqual(['abc']);
       expect(
-        sdk.state.get().messageItems?.map(({ id, status }) => [id, status])
+        sdk.state.get().messageItems.map(({ id, status }) => [id, status])
       ).toEqual([['stream:i:0', 'complete']]);
     });
   });
@@ -205,7 +205,7 @@ describe('SDK native upsert behavior', () => {
         expect(
           sdk.state
             .get()
-            .messageItems?.map(({ id, messageID, status }) => [
+            .messageItems.map(({ id, messageID, status }) => [
               id,
               messageID,
               status,

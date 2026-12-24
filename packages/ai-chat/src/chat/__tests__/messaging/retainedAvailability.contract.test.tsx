@@ -81,7 +81,7 @@ describe('public retained availability', () => {
     const entry = () =>
       mount.instance.state
         .get()
-        .messageItems?.find((item) => item.messageID === 'availability-race');
+        .messageItems.find((item) => item.messageID === 'availability-race');
     const unsubscribe = mount.instance.state.subscribe(() => {
       if (entry()?.humanAgent?.onlineStatus === 'offline') {
         offlineObserved.resolve();

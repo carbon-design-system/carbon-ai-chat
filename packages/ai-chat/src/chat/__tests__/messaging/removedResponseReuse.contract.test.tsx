@@ -102,7 +102,7 @@ function pausedResponse(id: string, label: string): MessageResponse {
 
 /** The text of each item the list draws for message `id`. */
 function drawnTexts(state: ChatUIState, id: string): string[] {
-  return (state.messageItems ?? [])
+  return state.messageItems
     .filter(({ messageID }) => messageID === id)
     .map(({ item }) => (item as TextItem).text);
 }

@@ -23,6 +23,26 @@ items:
     kind: symbol
     change: reshaped
     detection: compile
+  - key: ChatState.error
+    kind: symbol
+    change: reshaped
+    detection: compile
+  - key: ChatState.pendingUploads
+    kind: symbol
+    change: reshaped
+    detection: compile
+  - key: ChatState.hasInFlightUploads
+    kind: symbol
+    change: reshaped
+    detection: compile
+  - key: ChatState.isRestarting
+    kind: symbol
+    change: reshaped
+    detection: compile
+  - key: ChatState.messageItems
+    kind: symbol
+    change: reshaped
+    detection: compile
   - key: PublicChatHumanAgentState.isScreenSharing
     kind: symbol
     change: reshaped

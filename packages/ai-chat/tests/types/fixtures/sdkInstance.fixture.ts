@@ -214,9 +214,9 @@ export const attached: Promise<{ id: string }> = sdk.messaging.addFile(
   new File(['x'], 'x.txt')
 );
 sdk.messaging.removeFile('upload-1');
-// Optional in 1.x (D13), so strict code reads it with `?.`.
+// An empty list has no first item, so strict code reads it with `?.`.
 export const uploadStatus: 'uploading' | 'complete' | 'error' | undefined =
-  sdk.state.get().pendingUploads?.[0]?.status;
+  sdk.state.get().pendingUploads[0]?.status;
 // @ts-expect-error A file is required.
 sdk.messaging.addFile();
 // @ts-expect-error The error's type is always MESSAGE_COMMUNICATION.

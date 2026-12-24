@@ -154,7 +154,7 @@ describe('SDK agent collaboration', () => {
           expect(
             sdk.state
               .get()
-              .messageItems?.find((item) => item.messageID === 'probe')
+              .messageItems.find((item) => item.messageID === 'probe')
               ?.humanAgent
           ).toMatchObject({ onlineStatus: 'online' });
           await sdk.serviceDesk.startConversation({
@@ -253,20 +253,20 @@ describe('SDK agent collaboration', () => {
           expect(
             sdk.state
               .get()
-              .messageItems?.filter((item) => item.messageID === id)
+              .messageItems.filter((item) => item.messageID === id)
           ).toHaveLength(initiallyHidden ? 0 : 1);
           await write(!initiallyHidden, true);
           expect(
             sdk.state
               .get()
-              .messageItems?.filter((item) => item.messageID === id)
+              .messageItems.filter((item) => item.messageID === id)
           ).toHaveLength(initiallyHidden ? 1 : 0);
           await write(initiallyHidden, true);
           expect(desk.checksFor(id)).toBe(1);
           expect(
             sdk.state
               .get()
-              .messageItems?.filter((item) => item.messageID === id)
+              .messageItems.filter((item) => item.messageID === id)
           ).toHaveLength(initiallyHidden ? 0 : 1);
           expect(storedResponse(sdk.state.get(), id).id).toBe(id);
           await sdk.messaging.removeMessages([id]);
@@ -467,7 +467,7 @@ describe('SDK agent collaboration', () => {
         expect(
           sdk.state
             .get()
-            .messageItems?.find((item) => item.messageID === 'offline')
+            .messageItems.find((item) => item.messageID === 'offline')
             ?.humanAgent
         ).toMatchObject({ onlineStatus: 'offline' });
       },
@@ -495,7 +495,7 @@ describe('SDK agent collaboration', () => {
         expect(
           sdk.state
             .get()
-            .messageItems?.find((item) => item.messageID === 'missing')
+            .messageItems.find((item) => item.messageID === 'missing')
             ?.humanAgent
         ).toMatchObject({ noServiceDesk: true });
       },

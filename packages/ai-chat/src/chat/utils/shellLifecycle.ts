@@ -200,7 +200,7 @@ export function selectShellChatState(state: ChatUIState) {
     agentConnected: agent.isConnectingOrConnected,
     agentDisablesInput: agent.disableInput,
     inputPlaceholderKey: agent.inputPlaceholderKey,
-    agentUploadInProgress: Boolean(state.humanAgent.isUploadingFile),
+    agentUploadInProgress: state.humanAgent.isUploadingFile,
   };
 }
 
@@ -696,7 +696,7 @@ export class ShellLifecycle {
     const humanAgentUploadButtonDisabled =
       isUploadButtonDisabled(
         inputFields.files?.length ?? 0,
-        Boolean(humanAgent.isUploadingFile),
+        humanAgent.isUploadingFile,
         inputFields.allowMultipleFileUploads
       ) ||
       (inputFields.maxFiles !== undefined &&

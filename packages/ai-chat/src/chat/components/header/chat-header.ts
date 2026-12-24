@@ -173,7 +173,7 @@ class HeaderView extends NativeChatView implements HeaderProps {
       }
     );
     this.selectChat(
-      (state) => Boolean(state.isRestarting),
+      (state) => state.isRestarting,
       (isRestarting) => {
         this.isRestarting = isRestarting;
       }
