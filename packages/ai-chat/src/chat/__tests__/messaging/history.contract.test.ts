@@ -25,6 +25,7 @@ import {
   EventRecorder,
   contractChat,
   contractSetup,
+  deferred,
   describeShared,
   fakeBackend,
   ids,
@@ -323,6 +324,45 @@ describeShared('insertHistory', (makeDriver) => {
     });
     expect(ids(chat)).toEqual(['a1', 'live']);
   });
+
+  it.each(['restartConversation', 'clearConversation'] as const)(
+    'adds nothing to the new conversation when %s runs while a history:pre:load handler waits',
+    async (reset) => {
+      const chat = await makeDriver();
+      const release = deferred();
+      const started = deferred();
+      const events = recordEvents(chat, HISTORY_EVENTS);
+      chat.on({
+        type: BusEventType.HISTORY_PRE_LOAD,
+        handler: async (event: BusEventHistoryPreLoad) => {
+          if (event.messages[0].id === 'old') {
+            started.resolve();
+            await release.promise;
+          }
+        },
+      });
+      let insert: Promise<void>;
+      await act(async () => {
+        insert = chat.messaging.insertHistory([
+          historyResponse('old', 'from the old conversation', T0),
+        ]);
+        await started.promise;
+      });
+      await act(() => chat.messaging[reset]());
+      await act(async () => {
+        release.resolve();
+        await expect(insert).resolves.toBeUndefined();
+      });
+      expect(events.types()).toEqual(['history:pre:load']);
+      expect(ids(chat)).not.toContain('old');
+      // The new conversation still takes its own history.
+      await act(() =>
+        chat.messaging.insertHistory([historyResponse('new', 'hi', T1)])
+      );
+      expect(ids(chat)).toContain('new');
+      expect(ids(chat)).not.toContain('old');
+    }
+  );
 
   it('rejects with the value a history:pre:load handler throws, adds nothing, and logs it once', async () => {
     const chat = await makeDriver();

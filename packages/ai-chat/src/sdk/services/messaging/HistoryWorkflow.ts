@@ -46,10 +46,12 @@ class HistoryWorkflow {
     const notes: { notes: HistoryNote[] } = {
       notes: [{ body: items }],
     };
+    const { restartCount } = this.serviceManager;
     const history = await this.serviceManager.historyService.loadHistory(notes);
 
-    // If no history was loaded, or a `history:pre:load` handler canceled, there's nothing to do.
-    if (!history) {
+    // If no history was loaded, or a `history:pre:load` handler canceled, there's nothing to do. After a restart or a
+    // clear while the handlers ran, these messages belong to the conversation it replaced.
+    if (!history || this.serviceManager.restartCount !== restartCount) {
       return;
     }
 
