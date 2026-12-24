@@ -449,6 +449,9 @@ interface RestartConversationOptions {
    * Indicates if the "pre:restartConversation" and "restartConversation" events should be fired. This defaults to true.
    */
   fireEvents?: boolean;
+
+  /** Logs a failure that isn't logged yet, for a caller that has no one to pass the rejection to. */
+  logFailure?: boolean;
 }
 
 export { ChatInstanceService };
