@@ -285,6 +285,64 @@ test('rejects a tagged host when its actual registration is absent', () => {
   );
 });
 
+/** `First` plus a deprecated alias tag that its own subclass registers. */
+const aliasHosts = [
+  splitHosts[0],
+  {
+    name: 'OldFirst',
+    aliasOf: 'First',
+    tagName: 'fixture-old-first',
+    deprecated: 'Use `fixture-first`.',
+    source: splitHosts[0].source,
+    module: 'es/old-first/old-first.js',
+    registrationSource: 'fixture/first-register.ts',
+    registeredClass: { name: 'OldFirst', source: 'fixture/old-first.ts' },
+  },
+];
+
+function aliasSources() {
+  const sources = splitSources();
+  sources['fixture/old-first.ts'] = `
+    import First from './first';
+    class OldFirst extends First { static is = 'fixture-old-first'; }
+    export default OldFirst;
+  `;
+  sources['fixture/first-register.ts'] = `
+    import { defineCustomElement } from './register';
+    import First from './first';
+    import OldFirst from './old-first';
+    defineCustomElement(First);
+    defineCustomElement(OldFirst);
+    export { First };
+    export default First;
+  `;
+  return sources;
+}
+
+test('projects an alias tag that its own subclass registers', () => {
+  const result = manifest(aliasSources(), [], aliasHosts);
+  const alias = result.modules.find(
+    (module) => module.path === 'es/old-first/old-first.js'
+  );
+  assert.equal(alias.declarations[0].name, 'OldFirst');
+  assert.equal(alias.declarations[0].tagName, 'fixture-old-first');
+  assert.equal(alias.declarations[0].deprecated, 'Use `fixture-first`.');
+});
+
+test('rejects an alias tag that a class other than its registeredClass registers', () => {
+  const sources = aliasSources();
+  sources['fixture/first-register.ts'] = sources[
+    'fixture/first-register.ts'
+  ].replace(
+    'defineCustomElement(OldFirst);',
+    "defineCustomElement(First, { name: 'fixture-old-first' });"
+  );
+  assert.throws(
+    () => manifest(sources, [], aliasHosts),
+    /missing registration for "OldFirst"/
+  );
+});
+
 test('rejects a public barrel that does not load its private registration', () => {
   const sources = splitSources();
   sources['fixture/first-index.ts'] =

@@ -28,27 +28,42 @@ import {
   contractElement,
   contractSetup,
   getByTestId,
+  headerTitle,
   isShownWithin,
   responseOf,
 } from '../../../chat/__tests__/helpers/contract/index.js';
+import ChatCustomElement from '../../cds-aichat-custom-element/cds-aichat-custom-element.js';
 
 const HIDDEN = 'cds-aichat--hidden';
 
-/** Connects the alias tag with these properties. */
-function mount(properties: Record<string, unknown> = {}) {
+/** Connects the alias tag with these properties and attributes. */
+function mount(
+  properties: Record<string, unknown> = {},
+  attributes: Record<string, string> = {}
+) {
   return contractElement(ALIAS_TAG, {
     properties: { messaging: { skipWelcome: true }, ...properties },
+    attributes,
   });
 }
 
 describe('the cds-aichat-custom-element alias', () => {
   contractSetup();
 
-  it('is the cds-aichat class, under the old tag', () => {
+  it('is the 1.x class, a subclass of the cds-aichat class, under the old tag', () => {
     const current = customElements.get('cds-aichat');
-    const alias = customElements.get(ALIAS_TAG);
     expect(current).toBeDefined();
-    expect(alias === current || alias.prototype instanceof current).toBe(true);
+    expect(customElements.get(ALIAS_TAG)).toBe(ChatCustomElement);
+    expect(ChatCustomElement.is).toBe(ALIAS_TAG);
+    expect(ChatCustomElement.prototype).toBeInstanceOf(current);
+  });
+
+  it('reads boolean and JSON attributes', async () => {
+    await mount(
+      {},
+      { 'open-chat-by-default': '', header: '{"title":"Alias title"}' }
+    );
+    expect(headerTitle()).toBe('Alias title');
   });
 
   it('boots a chat that opens', async () => {

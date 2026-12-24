@@ -360,14 +360,24 @@ function className(host) {
   return host.aliasOf ?? host.name;
 }
 
+/**
+ * The class that registers a host's tag: by default the class it describes,
+ * or `registeredClass` when an alias tag registers under its own subclass.
+ */
+function registeredClass(host) {
+  return host.registeredClass ?? { name: className(host), source: host.source };
+}
+
 function validateRegistration(manifest, host, tagName, imports) {
   const source = host.registrationSource ?? host.barrel?.source ?? host.source;
+  const expected = registeredClass(host);
   const registration = moduleAt(manifest, source)?.exports?.find(
     (entry) =>
       entry.kind === 'custom-element-definition' &&
       entry.name === tagName &&
-      entry.declaration.name === className(host) &&
-      moduleKey(entry.declaration.module ?? source) === moduleKey(host.source)
+      entry.declaration.name === expected.name &&
+      moduleKey(entry.declaration.module ?? source) ===
+        moduleKey(expected.source)
   );
   if (!registration) {
     fail(`missing registration for "${host.name}" in "${source}".`);

@@ -66,7 +66,7 @@ Size the custom element with external CSS (see the example below). By default, t
 
 For different open/close behavior — say, animating the chat in and out — provide the {@link CdsAiChatAttributes.onViewPreChange | onViewPreChange} and {@link CdsAiChatAttributes.onViewChange | onViewChange} properties. {@link CdsAiChatAttributes.onViewPreChange | onViewPreChange} runs before the view changes, and the chat awaits it, so you can update your CSS classes and finish an animation before the chat shell hides. {@link CdsAiChatAttributes.onViewChange | onViewChange} runs once the change completes; provide it to replace the default 0x0 sizing.
 
-See {@link CdsAiChatCustomElementAttributes} for the properties and attributes it accepts.
+See {@link CdsAiChatAttributes} for the properties and attributes it accepts.
 
 ```typescript
 import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';

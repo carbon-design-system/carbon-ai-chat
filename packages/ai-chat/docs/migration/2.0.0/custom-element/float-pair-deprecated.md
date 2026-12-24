@@ -27,7 +27,7 @@ items:
 
 ### Who is affected
 
-React hosts that render `ChatContainer`, and web component hosts that put `cds-aichat-container` on the page, to get the built-in floating window. Both keep working through 2.x, with the same layout. Nothing warns at runtime. Your editor strikes through `ChatContainer`, `ChatContainerProps`, and `CdsAiChatContainerAttributes`.
+React hosts that render `ChatContainer`, and web component hosts that put `cds-aichat-container` on the page, to get the built-in floating window. Both still work, with the same layout, and are deprecated. Nothing warns at runtime. Your editor strikes through `ChatContainer`, `ChatContainerProps`, and `CdsAiChatContainerAttributes`.
 
 `cds-aichat` still renders `cds-aichat-container` inside its shadow root. Only its use as a page element is deprecated.
 
