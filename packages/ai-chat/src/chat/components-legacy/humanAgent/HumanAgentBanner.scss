@@ -26,22 +26,6 @@
   }
 }
 
-.cds-aichat--human-agent-banner .cds-aichat--response-user-avatar {
-  margin: 0 layout.$spacing-04 0 0;
-  block-size: 32px;
-  inline-size: 32px;
-}
-
-.cds-aichat--container--render[dir='rtl']
-  .cds-aichat--human-agent-banner
-  .cds-aichat--response-user-avatar {
-  margin: 0 0 0 layout.$spacing-04;
-}
-
-.cds-aichat--human-agent-banner .cds-aichat--response-user-avatar img {
-  border-radius: 16px;
-}
-
 .cds-aichat--human-agent-banner__human-agent-info {
   display: flex;
   flex: 1;
@@ -59,11 +43,6 @@
   font-weight: 600;
 }
 
-.cds-aichat--human-agent-banner--connected
-  .cds-aichat--agent-banner__agent-line1 {
-  @include type.type-style('body-02');
-}
-
 .cds-aichat--human-agent-banner__human-agent-line2 {
   padding-block-start: layout.$spacing-02;
 }
@@ -71,9 +50,4 @@
 .cds-aichat--human-agent-banner__human-agent-line2,
 .cds-aichat--human-agent-banner__human-agent-line2 p {
   @include type.type-style('body-01');
-}
-
-.cds-aichat--agent-banner__stop-sharing-button {
-  inline-size: 100%;
-  max-inline-size: unset;
 }

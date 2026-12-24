@@ -95,6 +95,8 @@ function createCustomPanelInstance(
 ): CustomPanelInstance {
   let hostElement;
   let workspaceValues: { stored: unknown; working: unknown };
+  // Counts history opens and closes, so an open still waiting on its pre event can tell a later close or open came.
+  let historyMoves = 0;
   let workspaceMessages: {
     message: Message;
     localItem: LocalMessageItem;
@@ -321,10 +323,31 @@ function createCustomPanelInstance(
       options?: CustomPanelOpenOptions | WorkspaceCustomPanelConfigOptions
     ) {
       // The history panel has no options to show, so it ignores them. It only draws with history on, so opening it
-      // otherwise would report a panel nobody sees.
+      // otherwise would report a panel nobody sees. Every history open, from code or the mobile menu, comes through
+      // here, so its pre event gates them all.
       if (panelType === PanelType.HISTORY) {
         const historyStore = chatStore(serviceManager);
-        if (historyStore.getState().config.public.history?.isOn) {
+        const isOn = () =>
+          Boolean(historyStore.getState().config.public.history?.isOn);
+        if (!isOn()) {
+          return;
+        }
+        // An open panel has nothing to open, so `pre:open` fires only when an open is coming.
+        if (historyStore.getState().view.historyPanelState.isOpen) {
+          return;
+        }
+        // A close, a newer open, or history turning off while the handlers run makes this open stale, so it opens
+        // nothing.
+        const move = ++historyMoves;
+        const outcome = await serviceManager.eventBus.gate(
+          { type: BusEventType.HISTORY_PANEL_PRE_OPEN },
+          serviceManager.instance,
+          () => move === historyMoves && isOn()
+        );
+        if (outcome.kind === 'failed') {
+          throw outcome.error;
+        }
+        if (outcome.kind === 'accepted') {
           historyStore.dispatch(viewActions.setHistoryPanelOpen(true));
         }
         return;
@@ -386,6 +409,9 @@ function createCustomPanelInstance(
       const { store } = serviceManager;
 
       if (panelType !== PanelType.WORKSPACE) {
+        if (panelType === PanelType.HISTORY) {
+          historyMoves += 1;
+        }
         store.dispatch(setOpen(false));
         return;
       }
@@ -425,6 +451,6 @@ function createCustomPanelInstance(
 export {
   closeWorkspaceForNext,
   createCustomPanelInstance,
-  CustomPanelInstance,
+  type CustomPanelInstance,
   setWorkspaceCardSource,
 };

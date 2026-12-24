@@ -148,8 +148,8 @@ export interface InputConfig {
    *
    * While the button shows, it takes the place of the send button; Enter
    * still sends. A click fires {@link BusEventType.STOP_STREAMING}. Listen
-   * for that event to stop your work. The button is disabled until your
-   * handlers return, so await your stop call in the handler.
+   * for that event to stop your work. The chat doesn't wait for your
+   * handlers, so the button is ready for another click right away.
    *
    * Has no effect while the chat is connected to a human agent.
    */
