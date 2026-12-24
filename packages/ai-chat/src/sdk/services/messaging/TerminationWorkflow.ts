@@ -115,7 +115,7 @@ class TerminationWorkflow {
         messageCoordinator.responseStopped(responseID, generation)
       ),
     ];
-    this.showTurnFailure(target, streamingIDs, generation);
+    this.showTurnFailure(target.key, streamingIDs, generation);
     if (ownsLoading) {
       messageCoordinator.messageLoadingManager.end();
     }
@@ -275,12 +275,10 @@ class TerminationWorkflow {
 
   /**
    * Ends the turn's streams and marks what failed: each response still streaming shows the inline
-   * error; a turn with no response marks its request failed, as a failed send does. A silent
-   * request has no message to mark, so it gets an inline error message instead, as a failed silent
-   * send does.
+   * error; a turn with no response marks its request failed, as a failed send does.
    */
   private showTurnFailure(
-    { key, pending }: FailTarget,
+    key: string,
     streamingIDs: string[],
     generation: number
   ) {
@@ -305,9 +303,6 @@ class TerminationWorkflow {
       store.dispatch(
         actions.setMessageErrorState(key, MessageErrorState.FAILED)
       );
-      if (pending) {
-        messageCoordinator.addSilentSendError(pending);
-      }
     }
   }
 
@@ -668,11 +663,11 @@ class TerminationWorkflow {
   /**
    * Hides the stop streaming button unless an `upsertMessage` stream is still running.
    *
-   * The chunk flow has always hidden the button on its own `complete_item`, and that
-   * behavior is deliberately preserved — so these call sites must ignore
-   * {@link inboundStreaming} and ask only whether the *other* flow is live. Consulting the
-   * chunk state here would keep the button up past a `complete_item`, which is a different
-   * change than the one this method exists to make.
+   * Its callers end a request or a response: a send that settles or fails, a cancel, a
+   * full response, and a chunk reply's `final_response`. They hid the button
+   * unconditionally before `upsertMessage` existed, so they ignore
+   * {@link inboundStreaming} and ask only whether an upsert stream is live. A chunk reply
+   * keeps its button until its `final_response`, not its first `complete_item`.
    */
   public hideStopStreamingButtonIfNoUpsertStreaming() {
     if (
@@ -854,9 +849,10 @@ class TerminationWorkflow {
           this.moveToNextQueueItem();
         }
       } else {
-        // Only create "Request canceled" system message if we haven't started streaming yet
+        // Nothing streamed yet: the request may be marked cancelled.
         this.serviceManager.messageCoordinator.resolveCancelledMessage(
-          pendingRequest
+          pendingRequest,
+          reason
         );
       }
     }

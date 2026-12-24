@@ -17,8 +17,7 @@ import { deepFreeze } from '../../utils/lang/objectUtils';
 import { consoleError } from '../../utils/miscUtils';
 import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
 import {
-  createMessageResponseForText,
-  isResponse,
+  hasUsableOutput,
   isConnectToHumanAgent,
   addDefaultsToMessage,
   isPause,
@@ -30,7 +29,6 @@ import {
   type BusEventPreReceive,
 } from '../../../types/events/eventBusTypes';
 import {
-  MessageResponseTypes,
   type MessageRequest,
   type MessageResponse,
   type PauseItem,
@@ -110,7 +108,7 @@ class FullResponseWorkflow {
         return;
       }
 
-      if (isResponse(message as any)) {
+      if (hasUsableOutput(message)) {
         await this.writeReceivedMessage(message, {
           origin,
           isLatestWelcomeNode,
@@ -121,15 +119,20 @@ class FullResponseWorkflow {
         return;
       }
 
-      const { languagePack } = this.serviceManager.store.getState();
-      const inlineError: MessageResponse = createMessageResponseForText(
-        languagePack.errors_singleMessage,
-        message?.thread_id,
-        MessageResponseTypes.INLINE_ERROR
-      );
-      this.receive(inlineError, false);
+      // A message with no usable output stores nothing. A chunk reply's streamed items settle, so they don't
+      // stay styled as streaming.
+      if (origin === 'chunk') {
+        this.serviceManager.messageCoordinator.endIncomingStreamingMessage(
+          receivedID
+        );
+      }
 
       deepFreeze(message);
+      this.serviceManager.actions.errorOccurred({
+        errorType: OnErrorType.RENDER,
+        message: `Message "${message.id}" has no output object, so the chat added nothing to the transcript; set output to an object such as { generic: [] }.`,
+        otherData: { messageID: message.id, missing: ['output'], message },
+      });
 
       await this.serviceManager.fire(
         {
@@ -451,7 +454,7 @@ class FullResponseWorkflow {
     initialRestartCount: number
   ): Promise<void> {
     const { store, actions: chatActions } = this.serviceManager;
-    const generic = message.output.generic;
+    const generic = message.output.generic ?? [];
     let addAfterID: string;
 
     for (let index = 0; index < generic.length && isCurrent(); index++) {

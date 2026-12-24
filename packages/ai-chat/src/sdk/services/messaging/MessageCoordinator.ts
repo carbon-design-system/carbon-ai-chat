@@ -16,6 +16,7 @@ import { coordinateSend, type SendOrder } from './coordinateSend';
 import type {
   LoadingDirection,
   MessagePresentationPort,
+  PortAnnouncement,
   StreamAnnouncementContent,
 } from './presentationPort';
 import type { MessageRequest } from '../../../types/messaging/Messages';
@@ -27,6 +28,7 @@ import type {
 import actions from '../../store/actions';
 import type { ServiceManager } from '../ServiceManager';
 import { RequestQueue } from './state/RequestQueue';
+import type { RequestEdit } from './outbound/OutgoingMessageService';
 import type { PendingMessageRequest } from './pendingRequestTypes';
 import { IncomingWriteLifetime } from './IncomingWriteLifetime';
 import { ConversationState } from './state/ConversationState';
@@ -344,6 +346,10 @@ class MessageCoordinator {
 
   announceSendFailure() {
     this.presentation?.announceSendFailure?.();
+  }
+
+  announce(message: PortAnnouncement) {
+    this.presentation?.announce?.(message);
   }
 
   announceStreamStarts(messageID: string, content: StreamAnnouncementContent) {
@@ -752,13 +758,8 @@ class MessageCoordinator {
     this.getSendWorkflow().rejectFinalErrorOnMessage(request, text, markFailed);
   }
 
-  resolveCancelledMessage(request: PendingMessageRequest) {
-    this.getSendWorkflow().resolveCancelledMessage(request);
-  }
-
-  /** A failed silent send has no message to mark, so it adds an inline error message, unless it's the welcome request. */
-  addSilentSendError(request: PendingMessageRequest) {
-    this.getSendWorkflow().addSilentSendError(request);
+  resolveCancelledMessage(request: PendingMessageRequest, reason?: string) {
+    this.getSendWorkflow().resolveCancelledMessage(request, reason);
   }
 
   public registerRequestGeneration(
@@ -827,6 +828,15 @@ class MessageCoordinator {
       ids.add(this.requestQueue.getWaitingAt(index).message.id);
     }
     return ids;
+  }
+
+  getWaitingRequestAt(index: number) {
+    return this.requestQueue.getWaitingAt(index);
+  }
+
+  /** @see SendWorkflow.updateRequest */
+  updateRequest(requestID: string, edit: RequestEdit) {
+    this.getSendWorkflow().updateRequest(requestID, edit);
   }
 
   getFirstWaitingRequest() {

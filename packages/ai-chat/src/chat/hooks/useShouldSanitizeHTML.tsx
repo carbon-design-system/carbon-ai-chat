@@ -7,9 +7,9 @@
  *  @license
  */
 
-import { useSelector } from './useSelector';
+import { useSharedSelector } from './useSharedSelector';
 import { selectShouldSanitizeHTML } from '../utils/shouldSanitizeHTML';
 
 export function useShouldSanitizeHTML() {
-  return useSelector(selectShouldSanitizeHTML);
+  return useSharedSelector(selectShouldSanitizeHTML);
 }

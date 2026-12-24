@@ -7,7 +7,6 @@
  *  @license
  */
 
-import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
 import { outgoingMessageService } from './outbound/OutgoingMessageService';
 import actions from '../../store/actions';
 import { MessageLoadingManager } from '../../utils/messageServiceUtils';
@@ -16,11 +15,10 @@ import {
   MessageInputType,
   MessageRequest,
   MessageResponse,
-  MessageResponseTypes,
 } from '../../../types/messaging/Messages';
 import {
+  CancellationReason,
   CustomSendMessageOptions,
-  MessageState,
 } from '../../../types/config/MessagingConfig';
 import { OnErrorType } from '../../../types/config/ErrorConfig';
 import { PublicConfigMessaging } from '../../../types/config/PublicConfigMessaging';
@@ -33,7 +31,6 @@ import {
   MessageSendSource,
 } from '../../../types/events/eventBusTypes';
 import { ChatInstance } from '../../../types/instance/ChatInstance';
-import { streamItemID, THREAD_ID_MAIN } from '../../utils/messageUtils';
 
 type CustomSendMessageFn = (
   message: MessageRequest<any>,
@@ -57,7 +54,7 @@ function getSendErrorText(error: unknown, processingError: boolean): string {
 }
 
 /**
- * Handles outbound send lifecycle concerns: inline errors, error states, and queue advancement.
+ * Handles outbound send lifecycle concerns: error states, cancellation, and queue advancement.
  * Retries are expected to be handled by customSendMessage upstream.
  */
 class OutboundMessageCoordinator {
@@ -88,43 +85,6 @@ class OutboundMessageCoordinator {
   ) {}
 
   /**
-   * Adds an inline error message to the list.
-   */
-  private addErrorMessage() {
-    const { store } = this.serviceManager;
-    const errorMessage = store.getState().languagePack.errors_singleMessage;
-    const { originalMessage, localMessage } = this.outgoing.prepareInlineError(
-      errorMessage,
-      uuid(),
-      Date.now(),
-      uuid(),
-      THREAD_ID_MAIN,
-      MessageResponseTypes.INLINE_ERROR
-    );
-    store.dispatch(
-      actions.addLocalMessageItem(localMessage, originalMessage, true)
-    );
-  }
-
-  /**
-   * A failed silent send has no user message to mark, so it adds an inline error message instead. The welcome
-   * request is silent too, but its failure stays quiet.
-   */
-  private addErrorMessageIfSilent(pendingRequest: PendingMessageRequest) {
-    if (
-      pendingRequest.requestOptions.silent &&
-      pendingRequest.source !== MessageSendSource.WELCOME_REQUEST
-    ) {
-      this.addErrorMessage();
-    }
-  }
-
-  /** Adds the inline error a failed silent send shows; see {@link addErrorMessageIfSilent}. */
-  addSilentSendError(pendingRequest: PendingMessageRequest) {
-    this.addErrorMessageIfSilent(pendingRequest);
-  }
-
-  /**
    * Process a message returned from the assistant send path with an error. Custom senders handle retries upstream;
    * we mark this attempt as failed and advance the queue.
    */
@@ -142,8 +102,6 @@ class OutboundMessageCoordinator {
 
     pendingRequest.trackData.lastRequestTime = Date.now() - timeLastRequest;
     pendingRequest.trackData.totalRequestTime = Date.now() - timeFirstRequest;
-
-    this.addErrorMessageIfSilent(pendingRequest);
 
     const { messageCoordinator } = this.serviceManager;
     const messageID = pendingRequest.message.id;
@@ -205,7 +163,6 @@ class OutboundMessageCoordinator {
     }
 
     const resultText = getSendErrorText(error, false);
-    this.addErrorMessageIfSilent(pendingRequest);
     const handlerError = {
       errorType: OnErrorType.MESSAGE_COMMUNICATION,
       message: 'An error occurred sending a message',
@@ -267,51 +224,24 @@ class OutboundMessageCoordinator {
   }
 
   /**
-   * Creates a system message to indicate cancellation.
+   * Settles a canceled request. A request with no reply yet, unless it's silent, is marked cancelled, and a stop by
+   * the user announces it.
    */
-  createCancellationSystemMessage() {
-    const { languagePack } = this.serviceManager.store.getState();
-
-    const systemMessage = this.outgoing.prepareCancellation(
-      languagePack.messages_requestCancelled,
-      uuid(),
-      Date.now(),
-      THREAD_ID_MAIN,
-      MessageResponseTypes.SYSTEM
-    );
-    const systemMessageItem = systemMessage.output.generic[0];
-    this.serviceManager.store.dispatch(actions.addMessage(systemMessage));
-
-    // Allocate the local ID after dispatch: store listeners can send reentrantly.
-    const localMessageItem = this.outgoing.prepareResponseItem(
-      systemMessageItem,
-      systemMessage,
-      streamItemID(systemMessage.id, systemMessageItem) || uuid()
-    );
-    this.serviceManager.store.dispatch(
-      actions.addLocalMessageItem(localMessageItem, systemMessage, true)
-    );
-  }
-
-  /**
-   * Settles a canceled request and adds a notice if its response has not streamed.
-   */
-  resolveCancelledMessage(pendingRequest: PendingMessageRequest) {
+  resolveCancelledMessage(
+    pendingRequest: PendingMessageRequest,
+    reason?: string
+  ) {
     const { sendMessagePromise, message } = pendingRequest;
 
     this.setMessageErrorState(pendingRequest, MessageErrorState.NONE);
 
     const { store, messageCoordinator } = this.serviceManager;
-    // Stop settles native streams before this runs, but retains their state and owner.
-    const hasStreamedResponse = Object.keys(
-      store.getState().allMessagesByID
-    ).some(
-      (id) =>
-        messageCoordinator.getIncomingState(id) === MessageState.STREAMING &&
-        messageCoordinator.isResponseOwnedByRequest(id, message.id)
+    // Stop settles native streams before this runs, but retains their owner, so a finished reply counts too.
+    const hasResponse = Object.keys(store.getState().allMessagesByID).some(
+      (id) => messageCoordinator.isResponseOwnedByRequest(id, message.id)
     );
-    if (!hasStreamedResponse) {
-      this.createCancellationSystemMessage();
+    if (!hasResponse && !pendingRequest.requestOptions.silent) {
+      this.markCancelled(pendingRequest, reason);
     }
 
     if (
@@ -335,6 +265,27 @@ class OutboundMessageCoordinator {
 
     if (pendingRequest === this.getCurrent()) {
       this.moveToNextQueueItem();
+    }
+  }
+
+  /**
+   * Writes `history.cancelled` on the request and announces the notice when the user stopped it.
+   */
+  private markCancelled(
+    pendingRequest: PendingMessageRequest,
+    reason?: string
+  ) {
+    const { store, messageCoordinator } = this.serviceManager;
+    const { id } = pendingRequest.message;
+    store.dispatch(actions.mergeMessageHistory(id, { cancelled: true }));
+    const stored = store.getState().allMessagesByID[id];
+    if (!stored) {
+      // Nothing is drawn for a request that is no longer stored.
+      return;
+    }
+    pendingRequest.message = stored as MessageRequest<any>;
+    if (reason === CancellationReason.STOP_STREAMING) {
+      messageCoordinator.announce({ messageID: 'messages_requestCancelled' });
     }
   }
 

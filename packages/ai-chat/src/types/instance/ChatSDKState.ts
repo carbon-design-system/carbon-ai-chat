@@ -105,10 +105,13 @@ export interface MessageItem {
    *
    * - `request`: what the user sent.
    * - `response`: an item of an assistant's or a human agent's response.
-   * - `system`: a note, such as "Request cancelled" or a human agent joining or leaving. A response
-   *   counts as a note when each of its items is a `system` or `inline_error` item, or a human agent
-   *   status message. That includes a response you add yourself, so one made only of those items is a
-   *   `system` entry too.
+   * - `system`: a note, such as a human agent joining or leaving. A response counts as a note when
+   *   each of its items is a `system` or `inline_error` item, or a human agent status message. That
+   *   includes a response you add yourself, so one made only of those items is a `system` entry too.
+   *   The "Request cancelled" line isn't an entry; read {@link MessageRequestHistory.cancelled} on
+   *   the request instead.
+   *
+   * A 2.x minor release may add members, so handle values you don't know.
    */
   readonly kind: 'request' | 'response' | 'system';
 
@@ -128,6 +131,8 @@ export interface MessageItem {
    * - `complete`: the item is done.
    * - `error`: its request failed, its response failed while streaming, or the latest upsert used
    *   {@link MessageState.ERROR}.
+   *
+   * A 2.x minor release may add members, so handle values you don't know.
    */
   readonly status: 'streaming' | 'complete' | 'error';
 

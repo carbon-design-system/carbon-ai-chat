@@ -136,6 +136,18 @@ function isResponse(message: unknown): message is MessageResponse {
   return message && (message as MessageResponse).output !== undefined;
 }
 
+/**
+ * True when the message's `output` is an object the chat can read. A missing, `null`, array, or other non-object
+ * `output` makes a malformed message, which the chat reports and doesn't store. `output: {}` is usable and draws
+ * nothing.
+ */
+function hasUsableOutput(message: unknown): boolean {
+  const output = (message as MessageResponse | undefined)?.output;
+  return (
+    typeof output === 'object' && output !== null && !Array.isArray(output)
+  );
+}
+
 function isDateResponseType(
   localMessage: LocalMessageItem
 ): localMessage is LocalMessageItem<DateItem> {
@@ -874,12 +886,12 @@ export {
   resolveChoiceText,
   findSelectedChoiceIndex,
   isResponse,
+  hasUsableOutput,
   isCardResponseType,
   getRequestBubbleText,
   hasRequestBubbleContent,
   getRequestFooterSlotName,
   hasRequestFooter,
-  isTextItem,
   isTyping,
   isPause,
   isHiddenOutputItem,
@@ -916,7 +928,6 @@ export {
   getLastAssistantResponseWithContext,
   THREAD_ID_MAIN,
   isFullWidthUserDefined,
-  isSystemMessageItem,
   isStandaloneSystemMessage,
   getMessageIDForUserInput,
   getSpeakerName,
