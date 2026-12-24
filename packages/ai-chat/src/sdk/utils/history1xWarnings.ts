@@ -68,13 +68,12 @@ const MISSING_ID =
 
 /**
  * Warns that the chat converted a 1.x shape, and names each lossy 1.x shape in
- * `messages`. Pass no messages to skip the walk. A live write leaves out the pause warning:
- * only loading history skips a pause.
+ * `messages`. Pass no messages to skip the walk. With `live`, for messages a host wrote
+ * live, it leaves out the pause warning: only loading history skips a pause.
  *
  * @param owner The chat, which each warning prints once for.
  * @param converted Whether the chat's own conversion changed anything.
  * @param messages The messages to check for lossy shapes.
- * @param options.live Whether a host wrote the messages live, not from history.
  */
 function warn1xHistory(
   owner: object,
