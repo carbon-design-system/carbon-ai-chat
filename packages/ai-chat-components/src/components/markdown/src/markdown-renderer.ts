@@ -417,6 +417,44 @@ export function renderMarkdownTree(
   return { template, batch };
 }
 
+/** The code snippet card that shows a code block. */
+function renderCodeSnippet(
+  code: string,
+  language: string,
+  options: RenderTokenTreeOptions
+): TemplateResult {
+  const {
+    codeSnippetHighlight = true,
+    codeSnippetShowLessText,
+    codeSnippetShowMoreText,
+    codeSnippetCopyButtonTooltipContent,
+    codeSnippetFeedback,
+    codeSnippetFeedbackTimeout,
+    codeSnippetGetLineCountText = defaultLineCountText,
+    codeSnippetAriaLabelReadOnly,
+    codeSnippetAriaLabelEditable,
+  } = options;
+
+  return html`<cds-aichat-card is-flush>
+    <div slot="body">
+      <cds-aichat-code-snippet
+        data-rounded
+        .language=${language}
+        .highlight=${codeSnippetHighlight}
+        .detectLanguage=${true}
+        .showLessText=${codeSnippetShowLessText}
+        .showMoreText=${codeSnippetShowMoreText}
+        .copyButtonTooltipContent=${codeSnippetCopyButtonTooltipContent}
+        .feedback=${codeSnippetFeedback}
+        .feedbackTimeout=${codeSnippetFeedbackTimeout}
+        .getLineCountText=${codeSnippetGetLineCountText}
+        .ariaLabelReadOnly=${codeSnippetAriaLabelReadOnly}
+        .ariaLabelEditable=${codeSnippetAriaLabelEditable}
+        .code=${code}></cds-aichat-code-snippet>
+    </div>
+  </cds-aichat-card>`;
+}
+
 /**
  * Converts TokenTree to Lit TemplateResult.
  *
@@ -478,39 +516,19 @@ export function renderTokenTree(
     return html`<code>${token.content}</code>`;
   }
 
+  // Handle indented code blocks. The code is in `content`, not in children.
+  if (token.type === 'code_block') {
+    return renderCodeSnippet(token.content ?? '', '', options);
+  }
+
   // Handle fenced code blocks
   if (token.type === 'fence') {
     const language = token.info?.trim() ?? '';
-    const {
-      codeSnippetHighlight = true,
-      codeSnippetShowLessText,
-      codeSnippetShowMoreText,
-      codeSnippetCopyButtonTooltipContent,
-      codeSnippetFeedback,
-      codeSnippetFeedbackTimeout,
-      codeSnippetGetLineCountText = defaultLineCountText,
-      codeSnippetAriaLabelReadOnly,
-      codeSnippetAriaLabelEditable,
-    } = options;
-
-    const defaultTemplate = html`<cds-aichat-card is-flush>
-      <div slot="body">
-        <cds-aichat-code-snippet
-          data-rounded
-          .language=${language}
-          .highlight=${codeSnippetHighlight}
-          .detectLanguage=${true}
-          .showLessText=${codeSnippetShowLessText}
-          .showMoreText=${codeSnippetShowMoreText}
-          .copyButtonTooltipContent=${codeSnippetCopyButtonTooltipContent}
-          .feedback=${codeSnippetFeedback}
-          .feedbackTimeout=${codeSnippetFeedbackTimeout}
-          .getLineCountText=${codeSnippetGetLineCountText}
-          .ariaLabelReadOnly=${codeSnippetAriaLabelReadOnly}
-          .ariaLabelEditable=${codeSnippetAriaLabelEditable}
-          .code=${token.content}></cds-aichat-code-snippet>
-      </div>
-    </cds-aichat-card>`;
+    const defaultTemplate = renderCodeSnippet(
+      token.content ?? '',
+      language,
+      options
+    );
 
     if (options.customRenderers?.codeBlock) {
       const slotName = slotNameFor('codeBlock', token as Token, options);

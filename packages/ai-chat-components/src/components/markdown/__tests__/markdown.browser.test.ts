@@ -670,6 +670,89 @@ HTTP: http://example.com
       );
     });
   });
+  describe('indented code blocks', () => {
+    /** The code each snippet shows, in document order. */
+    const snippetCode = (el: MarkdownElementInstance) =>
+      Array.from(
+        el.shadowRoot!.querySelectorAll('cds-aichat-code-snippet'),
+        (snippet) => snippet.code
+      );
+
+    [
+      {
+        name: 'text that starts with four spaces',
+        markdown: '    Hello there',
+        code: 'Hello there',
+      },
+      {
+        name: 'text that starts with a tab',
+        markdown: '\tHello there',
+        code: 'Hello there',
+      },
+      {
+        name: 'indented lines between two paragraphs',
+        markdown: 'Before\n\n    const a = 1;\n      const b = 2;\n\nAfter',
+        code: 'const a = 1;\n  const b = 2;',
+      },
+      {
+        name: 'indented HTML with removeHTML set, as literal text',
+        markdown: '    <b>bold</b>',
+        code: '<b>bold</b>',
+        removeHTML: true,
+      },
+    ].forEach(({ name, markdown, code, removeHTML = false }) => {
+      it(`shows ${name}`, async () => {
+        const el = await fixture<MarkdownElementInstance>(
+          html`<cds-aichat-markdown
+            ?remove-html=${removeHTML}
+            .markdown=${markdown}></cds-aichat-markdown>`
+        );
+        await el.updateComplete;
+        expect(snippetCode(el).map((text) => text.trimEnd())).to.deep.equal([
+          code,
+        ]);
+      });
+    });
+
+    it('keeps one snippet that grows as indented lines stream in', async () => {
+      const el = await fixture<MarkdownElementInstance>(
+        html`<cds-aichat-markdown
+          streaming
+          .markdown=${'Before\n\n    const a'}></cds-aichat-markdown>`
+      );
+      await el.updateComplete;
+      const first = el.shadowRoot!.querySelector('cds-aichat-code-snippet');
+      expect(first?.code.trimEnd()).to.equal('const a');
+
+      el.markdown = 'Before\n\n    const a = 1;\n    const b = 2;';
+      await waitUntil(() => first!.code.includes('const b'));
+      expect(snippetCode(el)).to.have.length(1);
+      // The same element, so the reader's scroll and focus survive each chunk.
+      expect(el.shadowRoot!.querySelector('cds-aichat-code-snippet')).to.equal(
+        first
+      );
+    });
+
+    it('leaves the codeBlock renderer to fenced blocks', async () => {
+      const calls: string[] = [];
+      const el = await fixture<MarkdownElementInstance>(
+        html`<cds-aichat-markdown
+          .customRenderers=${{
+            codeBlock: ({ code }: { code: string }) => {
+              calls.push(code.trimEnd());
+              return document.createElement('div');
+            },
+          }}
+          .markdown=${'```js\nfenced\n```\n\n    indented'}></cds-aichat-markdown>`
+      );
+      await el.updateComplete;
+      expect(new Set(calls)).to.deep.equal(new Set(['fenced']));
+      expect(snippetCode(el).map((text) => text.trimEnd())).to.include(
+        'indented'
+      );
+    });
+  });
+
   describe('custom attribute syntax', () => {
     async function renderMarkdown(markdown: string) {
       const el = await fixture<MarkdownElementInstance>(
