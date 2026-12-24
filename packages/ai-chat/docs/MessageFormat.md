@@ -67,7 +67,7 @@ Footers under a user's own message work the other way around: the chat creates t
 
 ## Your own fields
 
-A request or a response can carry fields of your own, such as a trace ID from your back-end. The chat keeps them on the message in events, in chat state, and in history, and never reads them. Give them names of your own, such as an `acme_` prefix, so they can't clash with a field the chat adds later.
+A request or a response can carry fields of your own, such as a trace ID from your back-end. The chat keeps them on the message in events, in chat state, and in history, and never reads them. Give them names of your own, such as an `acme_` prefix, so they're unlikely to clash with a field the chat adds later.
 
 Set a field of your own like any other:
 

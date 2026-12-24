@@ -152,7 +152,7 @@ function createCustomPanelInstance(
         message: fullMessage,
         localItems: { [localMessageItem.ui_state.id]: localMessageItem },
       });
-      // Values the stored message still shares with the host's object stay unfrozen.
+      // Values the working copy shares with the stored message keep the stored message's freeze state.
       if (Object.isFrozen(fullMessage)) {
         deepFreezeCopy(working.message, fullMessage);
       }
