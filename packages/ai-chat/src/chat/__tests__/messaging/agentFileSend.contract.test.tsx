@@ -16,6 +16,7 @@ import {
   DANA,
   fakeDesk,
   getByTestId,
+  shownText,
   typeText,
 } from '../helpers/contract';
 
@@ -78,6 +79,53 @@ describe('public composer agent file ownership', () => {
       await waitFor(() =>
         expect(mount.instance.state.get().status).toBe('ready')
       );
+    } finally {
+      try {
+        await act(() => mount.instance.serviceDesk.endConversation());
+      } finally {
+        await act(async () => mount.unmount());
+      }
+    }
+  });
+
+  it('shows a staged file the desk rejects as failed in the input, with the desk’s error message', async () => {
+    const desk = fakeDesk();
+    const mount = await contractChat({
+      openChatByDefault: true,
+      messaging: { skipWelcome: true },
+      upload: { onFileUpload: vi.fn(async () => ({ fields: [] })) },
+      serviceDeskFactory: desk.factory,
+    });
+    try {
+      await act(async () => {
+        await mount.instance.serviceDesk.startConversation();
+        await desk.callback().agentJoined(DANA);
+        desk.callback().updateCapabilities({ allowFileUploads: true });
+      });
+      const file = new File(['too big'], 'agent-scan.pdf', {
+        type: 'application/pdf',
+      });
+      let fileID: string;
+      await act(async () => {
+        fileID = (await mount.instance.messaging.addFile(file)).id;
+      });
+      await act(() =>
+        desk
+          .callback()
+          .setFileUploadStatus(fileID, true, 'Desk reason: blocked')
+      );
+      expect(mount.instance.state.get().pendingUploads).toEqual([
+        expect.objectContaining({
+          id: fileID,
+          status: 'error',
+          errorMessage: 'Desk reason: blocked',
+        }),
+      ]);
+      await waitFor(() => {
+        const text = shownText(mount.host);
+        expect(text).toContain('File upload error: agent-scan.pdf');
+        expect(text).toContain('Desk reason: blocked');
+      });
     } finally {
       try {
         await act(() => mount.instance.serviceDesk.endConversation());

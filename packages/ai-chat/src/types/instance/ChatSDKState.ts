@@ -340,8 +340,8 @@ export interface ChatState {
    * {@link ChatState.canStop} is `false` then.
    * The prebuilt Stop button shows while it's `true` and is disabled while `canStop` is `false`.
    *
-   * A reply that never marks a stream cancellable leaves it `false`. To tell whether any reply is in
-   * progress, read `status`.
+   * Without `showStopButtonImmediately`, a reply that never marks a stream cancellable leaves it
+   * `false`. To tell whether any reply is in progress, read `status`.
    */
   readonly isReplyRunning: boolean;
 
