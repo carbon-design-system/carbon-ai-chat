@@ -16,17 +16,14 @@ import merge from 'lodash-es/merge.js';
 import { DeepPartial } from '../../types/utilities/DeepPartial';
 
 import { MessageState } from '../../types/config/MessagingConfig';
+import { rebuildPendingStructuredData } from './pendingStructuredData';
 import { ConversationState } from '../../types/state/ConversationState';
 import {
   AppStateMessages,
   ChatMessagesState,
 } from '../../types/state/ChatMessagesState';
 import { FileUpload } from '../../types/config/ServiceDeskConfig';
-import {
-  InputState,
-  TrackedUpload,
-  PendingUploadStatus,
-} from '../../types/state/InputState';
+import { InputState, TrackedUpload } from '../../types/state/InputState';
 import { PersistedState } from '../../types/state/PersistedState';
 import {
   LocalMessageItem,
@@ -91,12 +88,15 @@ import {
   applyFullMessageWithIdentity,
   applyLocalMessageUIState,
   computeLocalIDInsertionPoint,
+  keepsLocalIDList,
   rebuildLocalItemsForUpsert,
   keepStreamedItemsOnly,
   keepPriorUIStateInternal,
   keepMessageRefIfUnchanged,
   DEFAULT_PERSISTED_TO_BROWSER,
 } from './reducerUtils';
+import { recordChangedKeys, withChangedKeys } from '../utils/messageChanges';
+import { collectNestedLocalIDs } from '../utils/messageScans';
 
 import {
   Message,
@@ -110,67 +110,6 @@ type ReducerType = (
   state: ConversationState,
   action?: any
 ) => ConversationState;
-
-/**
- * Rebuilds `pendingStructuredData` by combining `manualStructuredData` with the
- * `contributedData` from every completed upload in `pendingUploads`.
- *
- * - `fields` arrays are **concatenated** (not merged by index) so that manual fields
- *   and upload-contributed fields coexist side-by-side.
- * - `user_defined` objects are deep-merged; later entries win on scalar conflicts.
- *
- * Returns `undefined` when there is nothing to combine.
- */
-function rebuildPendingStructuredData(
-  inputState: InputState
-): import('../../types/messaging/Messages').StructuredData | undefined {
-  type SD = import('../../types/messaging/Messages').StructuredData;
-  type SF = import('../../types/messaging/Messages').StructuredField;
-
-  const parts: SD[] = [];
-
-  if (inputState.manualStructuredData) {
-    parts.push(inputState.manualStructuredData);
-  }
-
-  for (const upload of inputState.pendingUploads) {
-    if (
-      upload.status === PendingUploadStatus.COMPLETE &&
-      upload.contributedData
-    ) {
-      parts.push(upload.contributedData);
-    }
-  }
-
-  if (parts.length === 0) {
-    return undefined;
-  }
-
-  // Concatenate all fields arrays.
-  const allFields: SF[] = [];
-  for (const part of parts) {
-    if (part.fields) {
-      allFields.push(...part.fields);
-    }
-  }
-
-  // Deep-merge all user_defined objects.
-  const userDefinedParts = parts
-    .map((p) => p.user_defined)
-    .filter((ud): ud is Record<string, unknown> => ud != null);
-  const mergedUserDefined =
-    userDefinedParts.length > 0 ? merge({}, ...userDefinedParts) : undefined;
-
-  const result: SD = {};
-  if (allFields.length > 0) {
-    result.fields = allFields;
-  }
-  if (mergedUserDefined !== undefined) {
-    result.user_defined = mergedUserDefined;
-  }
-
-  return result;
-}
 
 // The set of agent message types that should be excluded on the unread agent message count.
 /**
@@ -1035,6 +974,14 @@ const ownershipReducers: {
         const messageItem = newAllMessageItems[messageItemID];
         const removeItem = idsSet.has(messageItem?.fullMessageID);
         if (removeItem) {
+          // The items nested in it go too, so none is left that no listed item reaches.
+          const nested = new Set<string>();
+          collectNestedLocalIDs(
+            state.allMessageItemsByID[messageItemID],
+            state.allMessageItemsByID,
+            nested
+          );
+          nested.forEach((localID) => delete newAllMessageItems[localID]);
           delete newAllMessageItems[messageItemID];
           removedLocals.push(messageItemID);
         }
@@ -1158,26 +1105,19 @@ const ownershipReducers: {
       state.allMessagesByID[messageID]
     );
 
-    const { newLocalItemsByID, newLocalIDsForMessage } =
-      rebuildLocalItemsForUpsert(
-        state,
-        messageResponse,
-        isStreaming,
-        true,
-        holdFromIndex,
-        options?.pauseReveal
-      );
-
-    const { otherLocalIDs, insertPoint } = computeLocalIDInsertionPoint(
-      state.assistantMessageState.localMessageIDs,
-      state.allMessageItemsByID,
-      messageID
+    const {
+      newLocalItemsByID,
+      newLocalIDsForMessage,
+      prevTopLevelLocalIDs,
+      changedLocalIDs,
+    } = rebuildLocalItemsForUpsert(
+      state,
+      messageResponse,
+      isStreaming,
+      true,
+      holdFromIndex,
+      options?.pauseReveal
     );
-    const newLocalMessageIDs = [
-      ...otherLocalIDs.slice(0, insertPoint),
-      ...newLocalIDsForMessage,
-      ...otherLocalIDs.slice(insertPoint),
-    ];
 
     const prevMessage = state.allMessagesByID[messageID];
     const nextMessageRef = keepMessageRefIfUnchanged(
@@ -1186,26 +1126,70 @@ const ownershipReducers: {
       newLocalIDsForMessage,
       newLocalItemsByID
     );
+    const { localMessageIDs } = state.assistantMessageState;
 
-    let nextMessageIDs = state.assistantMessageState.messageIDs;
-    if (!prevMessage) {
-      nextMessageIDs = [...nextMessageIDs, messageID];
+    let newState: ConversationState;
+    if (
+      prevMessage &&
+      keepsLocalIDList(
+        localMessageIDs,
+        prevTopLevelLocalIDs,
+        newLocalIDsForMessage
+      )
+    ) {
+      // The message keeps its place and its top-level items, so the lists stay as they are, and
+      // the maps record what changed. The public state then compares only this message.
+      recordChangedKeys(
+        state.allMessageItemsByID,
+        newLocalItemsByID,
+        changedLocalIDs
+      );
+      newState = {
+        ...state,
+        allMessagesByID:
+          nextMessageRef === prevMessage
+            ? state.allMessagesByID
+            : withChangedKeys(state.allMessagesByID, {
+                [messageID]: nextMessageRef,
+              }),
+        allMessageItemsByID: newLocalItemsByID,
+        assistantMessageState: {
+          ...state.assistantMessageState,
+          activeResponseId: messageID,
+        },
+      };
+    } else {
+      const { otherLocalIDs, insertPoint } = computeLocalIDInsertionPoint(
+        localMessageIDs,
+        state.allMessageItemsByID,
+        messageID
+      );
+      const newLocalMessageIDs = [
+        ...otherLocalIDs.slice(0, insertPoint),
+        ...newLocalIDsForMessage,
+        ...otherLocalIDs.slice(insertPoint),
+      ];
+
+      let nextMessageIDs = state.assistantMessageState.messageIDs;
+      if (!prevMessage) {
+        nextMessageIDs = [...nextMessageIDs, messageID];
+      }
+
+      newState = {
+        ...state,
+        allMessagesByID: {
+          ...state.allMessagesByID,
+          [messageID]: nextMessageRef,
+        },
+        allMessageItemsByID: newLocalItemsByID,
+        assistantMessageState: {
+          ...state.assistantMessageState,
+          messageIDs: nextMessageIDs,
+          localMessageIDs: newLocalMessageIDs,
+          activeResponseId: messageID,
+        },
+      };
     }
-
-    const newState: ConversationState = {
-      ...state,
-      allMessagesByID: {
-        ...state.allMessagesByID,
-        [messageID]: nextMessageRef,
-      },
-      allMessageItemsByID: newLocalItemsByID,
-      assistantMessageState: {
-        ...state.assistantMessageState,
-        messageIDs: nextMessageIDs,
-        localMessageIDs: newLocalMessageIDs,
-        activeResponseId: messageID,
-      },
-    };
 
     return {
       state: applyUpsertErrorState(
@@ -1275,13 +1259,6 @@ const reductions: typeof ownershipReducers = {
   ...ownershipReducers,
 };
 
-const reducers: { [key: string]: ReducerType } = Object.fromEntries(
-  Object.entries(reductions).map(([type, reduce]) => [
-    type,
-    (state: ConversationState, action: any) => reduce(state, action).state,
-  ])
-);
-
 /** Selects the same reducer at the same action-type reads as the state-only root. */
 function reduceWithMessageOwnership(
   state: ConversationState,
@@ -1292,4 +1269,4 @@ function reduceWithMessageOwnership(
     : { state };
 }
 
-export { reducers, ReducerType, reduceWithMessageOwnership };
+export { ReducerType, reduceWithMessageOwnership };

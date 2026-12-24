@@ -157,7 +157,10 @@ class HydrationService {
 
     const failure = this.hydrationFailure;
     if (fireReady) {
-      await this.serviceManager.fire({ type: BusEventType.CHAT_READY });
+      this.serviceManager.eventBus.notify(
+        { type: BusEventType.CHAT_READY },
+        this.serviceManager.instance
+      );
     }
     return failure;
   }
@@ -307,19 +310,25 @@ class HydrationService {
       const { store } = serviceManager;
       const state = store.getState();
 
-      // Only a handler sets cancel, so with events off it stays unset.
-      const preRestartEvent: BusEventPreReset = {
-        type: BusEventType.PRE_RESTART_CONVERSATION,
-      };
+      // The last point a handler can stop the restart. Once it accepts, the restart runs to the end.
       if (fireEvents) {
-        await serviceManager.fire(preRestartEvent);
-      }
-      if (preRestartEvent.cancel) {
-        canceled = true;
-        debugLog(
-          'The restart was canceled by a pre:restartConversation event.'
+        const preRestartEvent: BusEventPreReset = {
+          type: BusEventType.PRE_RESTART_CONVERSATION,
+        };
+        const outcome = await serviceManager.eventBus.gate(
+          preRestartEvent,
+          serviceManager.instance
         );
-        return;
+        if (outcome.kind !== 'accepted') {
+          canceled = true;
+          if (outcome.kind === 'failed') {
+            throw outcome.error;
+          }
+          debugLog(
+            'The restart was canceled by a pre:restartConversation event.'
+          );
+          return;
+        }
       }
 
       const restartGeneration =
@@ -345,6 +354,9 @@ class HydrationService {
       // it visible for.
       serviceManager.messageCoordinator.resetStopButton();
 
+      // A clear closes the view's panels too, though it fires no restart events.
+      await serviceManager.view.current?.instance.closePanelsForReset?.();
+
       serviceManager.messageCoordinator.resetConversationStore();
       if (!skipHydration) {
         // Clear this promise in case the restart event below triggers another hydration.
@@ -353,7 +365,10 @@ class HydrationService {
       }
 
       if (fireEvents) {
-        await serviceManager.fire({ type: BusEventType.RESTART_CONVERSATION });
+        serviceManager.eventBus.notify(
+          { type: BusEventType.RESTART_CONVERSATION },
+          serviceManager.instance
+        );
       }
 
       if (this.hydrating) {

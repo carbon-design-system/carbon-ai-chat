@@ -56,6 +56,7 @@ import { doFocus, isDirectionRTL } from '../../utils/domUtils';
 import type { IntlShape } from '../../../sdk/utils/i18n';
 
 import { viewActions } from '../../state';
+import '@carbon/web-components/es/components/button/index.js';
 
 type LauncherLanguage = Pick<
   AppState['languagePack'],
@@ -273,10 +274,14 @@ class LauncherView extends NativeChatView {
 
   private handleToggleOpen = () => {
     this.reduceLauncher();
-    return this.serviceManager?.actions.changeView(ViewType.MAIN_WINDOW, {
-      viewChangeReason: ViewChangeReason.LAUNCHER_CLICKED,
-      mainWindowOpenReason: MainWindowOpenReason.DEFAULT_LAUNCHER,
-    });
+    // The gate already logged a view:pre:change handler's failure. The other rejection, a click while a view change
+    // still runs, needs no report either, since the running change decides the view.
+    return this.serviceManager?.actions
+      .changeView(ViewType.MAIN_WINDOW, {
+        viewChangeReason: ViewChangeReason.LAUNCHER_CLICKED,
+        mainWindowOpenReason: MainWindowOpenReason.DEFAULT_LAUNCHER,
+      })
+      .catch(() => {});
   };
 
   protected renderView() {

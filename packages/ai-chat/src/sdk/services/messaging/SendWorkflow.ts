@@ -13,20 +13,19 @@ import {
 } from '../../utils/resolvablePromise';
 import type { SendOptions } from '../../../types/instance/ChatInstance';
 import type { MessageSendSource } from '../../../types/events/eventBusTypes';
-import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
 import actions from '../../store/actions';
-import { deepFreeze } from '../../utils/lang/objectUtils';
+import { deepFreeze, deepFreezeCopy } from '../../utils/lang/objectUtils';
+import { hasLiveHumanAgentMessage, isRequest } from '../../utils/messageUtils';
+import { messageLocalItemIDs } from '../../utils/messageScans';
 import {
-  getLastAssistantResponseWithContext,
-  THREAD_ID_MAIN,
-} from '../../utils/messageUtils';
-import { outgoingMessageService } from './outbound/OutgoingMessageService';
+  outgoingMessageService,
+  type RequestEdit,
+} from './outbound/OutgoingMessageService';
 import { OutboundMessageCoordinator } from './OutboundMessageCoordinator';
 import type { ServiceManager } from '../ServiceManager';
 import type { PendingMessageRequest } from './pendingRequestTypes';
 import {
   MessageInputType,
-  MessageResponseTypes,
   type MessageRequest,
   type MessageResponse,
 } from '../../../types/messaging/Messages';
@@ -217,30 +216,14 @@ class SendWorkflow {
       return;
     }
 
-    const { startLoading, originalUserText } =
-      this.prepareCurrentRequest(current);
+    const startLoading = this.prepareCurrentRequest(current);
 
     if (current.isProcessed) {
       // This message was canceled.
       return;
     }
 
-    try {
-      await this.firePreSendEvent(current);
-
-      if (current.isProcessed) {
-        // This message was canceled.
-        return;
-      }
-
-      this.commitOutgoingMessage(current, originalUserText);
-
-      await this.fireSendEvent(current);
-    } catch (error) {
-      this.outboundCoordinator.processHandlerError(current, error);
-      return;
-    }
-
+    this.fireSendEvent(current);
     this.sendToAssistant(current, startLoading);
   }
 
@@ -250,64 +233,25 @@ class SendWorkflow {
     const { public: publicConfig } = state.config;
     const { message } = current;
 
-    const lastResponse = getLastAssistantResponseWithContext(state);
-    if (lastResponse) {
-      message.thread_id = THREAD_ID_MAIN;
-    }
-
     const loadingIndicatorTimeout =
       !publicConfig.messaging?.messageLoadingIndicatorTimeoutSecs &&
       publicConfig.messaging?.messageLoadingIndicatorTimeoutSecs !== 0
         ? MS_MAX_SILENT_LOADING
         : publicConfig.messaging.messageLoadingIndicatorTimeoutSecs * 1000;
 
-    const startLoading = this.buildStartLoading(
-      message,
-      loadingIndicatorTimeout
-    );
-    const originalUserText = this.outgoing.originalText(message);
-
-    return { startLoading, originalUserText };
+    return this.buildStartLoading(message, loadingIndicatorTimeout);
   }
 
-  private async firePreSendEvent(current: PendingMessageRequest) {
+  /** Tells handlers the message is going out. Nothing waits for them, and their errors are only logged. */
+  private fireSendEvent(current: PendingMessageRequest) {
     const { message, source } = current;
-    await this.serviceManager.eventBus.fire(
-      {
-        type: BusEventType.PRE_SEND,
-        data: message,
-        source,
-      },
-      this.serviceManager.instance
-    );
-  }
-
-  private commitOutgoingMessage(
-    current: PendingMessageRequest,
-    originalUserText: string
-  ) {
-    const { message } = current;
-    const { localMessage } = this.outgoing.prepareLocalItem(
+    // The queue's own copy, cloned from the stored request. Values the clone still shares with it, such as a
+    // host's function, stay as the host passed them; a typed array can't be frozen, so it stays as it is.
+    deepFreezeCopy(
       message,
-      originalUserText,
-      current.localMessageID === undefined ? uuid() : current.localMessageID,
-      MessageResponseTypes.TEXT
+      this.serviceManager.store.getState().allMessagesByID[message.id]
     );
-
-    // If history.silent is set to true, we don't add the message to the redux store as we do not want to show it, so
-    // we don't need to update it here either.
-    if (!message.history.silent) {
-      this.serviceManager.store.dispatch(
-        actions.updateLocalMessageItem(localMessage)
-      );
-      this.serviceManager.store.dispatch(actions.updateMessage(message));
-    }
-    deepFreeze(message);
-  }
-
-  private async fireSendEvent(current: PendingMessageRequest) {
-    const { message, source } = current;
-    await this.serviceManager.eventBus.fire(
+    this.serviceManager.eventBus.notify(
       { type: BusEventType.SEND, data: message, source },
       this.serviceManager.instance
     );
@@ -397,6 +341,68 @@ class SendWorkflow {
         ] as MessageRequest<any>;
       }
     }
+  }
+
+  /**
+   * `messaging.updateRequest` (#3328): changes a sent request's text or display content in place:
+   * in the store, in its bubble's local item, and in its queue entry while it's still pending, so
+   * what goes to `customSendMessage` later carries the change. Fires no event, announces nothing,
+   * and leaves every other message alone.
+   *
+   * While the request waits in the queue, the queue's copy is still writable, so the change lands
+   * on that copy. Once the request goes out, the queue entry takes the store's new copy. A request
+   * whose `pre:send` handlers still run isn't in the store yet, so it throws.
+   *
+   * @throws TypeError when `requestID` names no request, names a human agent message, or `edit`
+   *   holds a field it can't change. Nothing changes then.
+   */
+  updateRequest(requestID: string, edit: RequestEdit) {
+    const { store, messageCoordinator } = this.serviceManager;
+    const stored = store.getState().allMessagesByID[requestID];
+    if (!stored || !isRequest(stored) || hasLiveHumanAgentMessage(stored)) {
+      throw new TypeError(
+        `updateRequest: "${requestID}" isn't the ID of a message the user sent to the assistant in this conversation. Nothing changed.`
+      );
+    }
+    const editError = this.outgoing.requestEditError(edit);
+    if (editError) {
+      throw new TypeError(`updateRequest: ${editError} Nothing changed.`);
+    }
+
+    const refreshText = this.outgoing.editsOriginalText(edit);
+    const message = this.outgoing.copyRequest(stored);
+    this.outgoing.applyRequestEdit(message, edit);
+    deepFreeze(message);
+
+    const pending = [
+      messageCoordinator.getCurrentRequest(),
+      ...Array.from(
+        { length: messageCoordinator.getWaitingRequestCount() },
+        (_, index) => messageCoordinator.getWaitingRequestAt(index)
+      ),
+    ].find((request) => request?.message.id === requestID);
+    if (pending) {
+      if (Object.isFrozen(pending.message)) {
+        pending.message = message;
+      } else {
+        this.outgoing.applyRequestEdit(pending.message, edit);
+      }
+    }
+
+    store.dispatch(actions.updateMessage(message));
+    const { allMessageItemsByID } = store.getState();
+    messageLocalItemIDs(store.getState(), requestID, 'update request').forEach(
+      (localID) => {
+        const local = allMessageItemsByID[localID];
+        if (local?.fullMessageID === requestID) {
+          store.dispatch(
+            actions.updateLocalMessageItem(
+              this.outgoing.prepareEditedLocalItem(local, message, refreshText)
+            )
+          );
+        }
+      }
+    );
   }
 
   /**
