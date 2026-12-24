@@ -31,7 +31,7 @@ Delete `testId`. Nothing replaces it, and the chat offers no other way to put a 
 
 - A header menu option has the `menuitem` role.
 - An action has the `button` role in the header or the input row, and the `menuitem` role inside a menu. A header action that sets `isSelected` is a `menuitemcheckbox` inside the header's menu.
-- A name lookup can't find a header action that sets `href`. Find its Carbon element by text: `page.locator('cds-icon-button', { hasText: 'Docs' })`.
+- A name lookup can't find a header action button that sets `href`. Find its Carbon element by text: `page.locator('cds-icon-button', { hasText: 'Docs' })`.
 
 If two controls share a name, give one of them different text, or search inside the header or the input. If you translate the text, read the name from the same strings your app uses.
 

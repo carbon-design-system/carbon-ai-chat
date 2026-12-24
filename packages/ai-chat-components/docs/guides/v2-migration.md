@@ -310,7 +310,8 @@ Some undocumented implementation fields are now `private`, such as the history t
 - `NavigationOverflowItem`, used by the chat header's `navigationOverflowItems`.
 - `Action`, used by the `actions` of the toolbar, the chat header, and the code snippet.
 - `ToolbarAction`, used by the React `Toolbar` and `ChatHeader`.
-- `ReactAction`, used by the React `CodeSnippet`.
+
+The React `CodeSnippet` never declared the field, but it passed the value through. It no longer has an effect there either.
 
 Nothing replaces the attribute, and the package offers no other way to put a test ID on these elements. Find them by role and name instead. An item's name is its `text`, even when a button shows only an icon:
 
@@ -355,4 +356,4 @@ These are removed or moved in 2.0. The last column says which ones 1.x deprecate
 | `ReactNode` in `LightDomPortalEventDetail.reactNode`, `RenderInLightDomArgs.content`, and the `renderCustomToken` return | `unknown`. Narrow before use | No |
 | Class component as `SuggestionItem.avatar` | A function component or a Carbon icon | No |
 | Undocumented implementation fields | `private`. Use public properties and events | No |
-| `testId` on `BaseOverflowMenuItem`, `NavigationOverflowItem`, `Action`, `ToolbarAction`, and `ReactAction` | Removed. Find the element by its role and `text` | Yes |
+| `testId` on `BaseOverflowMenuItem`, `NavigationOverflowItem`, `Action`, and `ToolbarAction` | Removed. Find the element by its role and `text` | Yes |
