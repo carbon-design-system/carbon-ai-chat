@@ -57,9 +57,3 @@
     white-space: normal;
   }
 }
-
-// RTL support
-.cds-aichat--container--render[dir='rtl'] .cds-aichat--text-block__title,
-.cds-aichat--container--render[dir='rtl'] .cds-aichat--text-block__description {
-  text-align: end;
-}
