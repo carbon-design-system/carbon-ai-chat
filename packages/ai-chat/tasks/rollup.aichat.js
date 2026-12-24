@@ -47,6 +47,30 @@ const external = [
 
 const treeshake = true;
 
+/**
+ * package.json `sideEffects` names the built `.js` files whose imports must
+ * stay. Rollup reads it while it builds the `.ts` sources, which no `.js` glob
+ * matches, so it treats those setup modules as free of side effects and drops
+ * an import that only registers elements or installs the renderer. This
+ * plugin marks the sources behind each `**\/….js` entry as having side effects.
+ */
+const sideEffectSuffixes = (pkg.sideEffects || [])
+  .filter((glob) => glob.startsWith('**/') && glob.endsWith('.js'))
+  .map((glob) => glob.slice('**'.length, -'.js'.length));
+const sideEffectSources = {
+  name: 'side-effect-sources',
+  transform(_code, id) {
+    const source = id.split(path.sep).join('/').replace(/\.tsx?$/, '');
+    if (
+      source !== id &&
+      sideEffectSuffixes.some((suffix) => source.endsWith(suffix))
+    ) {
+      return { moduleSideEffects: true };
+    }
+    return null;
+  },
+};
+
 // TypeScript can schedule one final watch update after a watch program closes,
 // which recreates file watchers and prevents one-shot Rollup builds from exiting.
 // Track the host timers so closing the program also cancels those pending updates.
@@ -196,6 +220,7 @@ async function runRollup() {
           failOnError: true,
         }),
         json(),
+        sideEffectSources,
         nodeResolve({
           browser: true,
           extensions: ['.js'],
