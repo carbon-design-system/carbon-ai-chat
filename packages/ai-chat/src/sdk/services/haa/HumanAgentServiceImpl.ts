@@ -428,6 +428,36 @@ class HumanAgentServiceImpl implements HumanAgentService {
   }
 
   /**
+   * Ends the chat because the desk couldn't connect, and shows the connecting error. The desk already treats the chat as
+   * over, so it isn't told. An agent may have joined before the failure, so a user's end may be waiting on its
+   * `pre:endChat` handlers; that end then does nothing.
+   */
+  async endFailedConnection(messageToUser?: string) {
+    const { store } = this.serviceManager;
+    const { isConnecting } = store.getState().humanAgentState;
+    // Over before the error is added, so no end or second failure in that time ends the chat again.
+    this.endCount += 1;
+    this.chatStarted = false;
+    this.cancelHumanAgentJoinedTimer();
+    // A new start waits until this one has backed out, so the cleanup below doesn't clear it.
+    this.isPreparingStart = true;
+    try {
+      await this.addConnectingError(messageToUser);
+    } finally {
+      this.isPreparingStart = false;
+    }
+
+    if (this.persistedHumanAgentState().isConnected) {
+      this.isHumanAgentTyping = false;
+      this.closeScreenShareRequestPanel(ScreenShareState.CANCELLED);
+      store.dispatch(endChat());
+    } else {
+      store.dispatch(setIsConnecting(false, null));
+    }
+    this.fireEndChat(false, isConnecting);
+  }
+
+  /**
    * Adds the inline error that says the chat couldn't connect to an agent, with the desk's own text when it gave one.
    */
   async addConnectingError(messageToUser?: string) {
@@ -1924,14 +1954,7 @@ class ServiceDeskCallbackImpl<
         break;
       }
       case ErrorType.CONNECTING: {
-        // If we can't connect, display an inline error message on the bot view.
-        await this.service.addConnectingError(errorInfo.messageToUser);
-
-        // Cancel the connecting status.
-        this.serviceManager.store.dispatch(setIsConnecting(false, null));
-        this.service.chatStarted = false;
-        this.service.cancelHumanAgentJoinedTimer();
-        this.service.fireEndChat(false, isConnecting);
+        await this.service.endFailedConnection(errorInfo.messageToUser);
         break;
       }
       case ErrorType.USER_MESSAGE: {

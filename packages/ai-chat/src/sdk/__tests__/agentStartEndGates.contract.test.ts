@@ -8,10 +8,11 @@
  */
 
 import type { ChatSDKConfig, ChatSDKHandle, ChatSDKHandlers } from '../index';
-import type {
-  EndChatInfo,
-  ServiceDesk,
-  ServiceDeskCallback,
+import {
+  ErrorType,
+  type EndChatInfo,
+  type ServiceDesk,
+  type ServiceDeskCallback,
 } from '../../types/config/ServiceDeskConfig';
 import {
   BusEventType,
@@ -29,11 +30,22 @@ import {
   type SystemMessageItem,
 } from '../../types/messaging/Messages';
 import { MessageState } from '../../types/config/MessagingConfig';
-import { bounded, controlTimeouts, gate } from './helpers/lifecycleControl';
+import {
+  bounded,
+  controlTimeouts,
+  deferred,
+  gate,
+} from './helpers/lifecycleControl';
 import { withSDK } from './helpers/publicContract';
 
-/** A desk that records its start and end calls. Its `endChat` resolves once `endWork` does. */
-function recordingDesk(endWork: () => Promise<void> = async () => undefined) {
+/**
+ * A desk that records its start and end calls. Its `endChat` settles as `endWork` does, and its `startChat` as
+ * `startWork` does.
+ */
+function recordingDesk(
+  endWork: () => Promise<void> = async () => undefined,
+  startWork: () => Promise<void> = async () => undefined
+) {
   let callback: ServiceDeskCallback;
   let starts = 0;
   const endCalls: EndChatInfo[] = [];
@@ -45,6 +57,7 @@ function recordingDesk(endWork: () => Promise<void> = async () => undefined) {
       getName: () => 'Gate contract desk',
       startChat: async () => {
         starts += 1;
+        await startWork();
       },
       endChat: async (info) => {
         endCalls.push(info);
@@ -1253,6 +1266,178 @@ describe('SDK user ends that another end waits for', () => {
         logged.mockRestore();
         sdk.off(preEnd);
         held.stop();
+        recorded.stop();
+      }
+    });
+  });
+});
+
+describe('SDK user ends still waiting when the connection fails', () => {
+  const agent = {
+    id: 'gate-agent',
+    nickname: 'Gate agent',
+    user_type: UserType.HUMAN,
+  };
+
+  /** Joins an agent while the desk's `startChat` still runs, then asks to end the chat and holds that end's handler. */
+  async function holdUserEnd(
+    sdk: ChatSDKHandle,
+    desk: ReturnType<typeof recordingDesk>
+  ) {
+    const entered = gate();
+    const release = gate();
+    const start = sdk.serviceDesk.startConversation();
+    start.catch((): undefined => undefined);
+    await vi.waitFor(() => expect(desk.starts).toBe(1));
+    await desk.callback.agentJoined(agent);
+    const preEnd: ChatSDKHandlers = {
+      type: BusEventType.HUMAN_AGENT_PRE_END_CHAT,
+      handler: async () => {
+        entered.resolve();
+        await release.promise;
+      },
+    };
+    sdk.on(preEnd);
+    const userEnd = sdk.serviceDesk.endConversation();
+    await bounded(entered.promise, 'Held pre:endChat');
+    return {
+      userEnd,
+      release: release.resolve,
+      stop: async () => {
+        release.resolve();
+        await Promise.allSettled([userEnd]);
+        sdk.off(preEnd);
+      },
+    };
+  }
+
+  const failures: Array<
+    [
+      string,
+      (
+        desk: ReturnType<typeof recordingDesk>,
+        failStart: (error: Error) => void
+      ) => void | Promise<void>,
+    ]
+  > = [
+    [
+      'the desk reports a connecting error',
+      (desk) => desk.callback.setErrorStatus({ type: ErrorType.CONNECTING }),
+    ],
+    [
+      "the desk's startChat rejects",
+      (_desk, failStart) => failStart(new Error('Gate contract desk failure')),
+    ],
+  ];
+
+  it.each(failures)(
+    'ends the chat once when %s, and the waiting end tells the desk nothing',
+    async (_case, fail) => {
+      const started = deferred<void>();
+      const desk = recordingDesk(undefined, () => started.promise);
+      await withDesk(desk, async (sdk) => {
+        const recorded = recordEndChat(sdk);
+        const held = await holdUserEnd(sdk, desk);
+        const logged = vi
+          .spyOn(console, 'error')
+          .mockImplementation(() => undefined);
+        try {
+          await fail(desk, started.reject);
+          await vi.waitFor(() => expect(recorded.ends).toHaveLength(1));
+
+          held.release();
+          await bounded(held.userEnd, 'User end');
+          expect(desk.endCalls).toEqual([]);
+          expect(recorded.ends).toHaveLength(1);
+        } finally {
+          logged.mockRestore();
+          started.resolve(undefined);
+          await held.stop();
+          recorded.stop();
+        }
+      });
+    }
+  );
+
+  it.each(failures)(
+    'keeps the next chat when %s and the waiting end settles after that chat starts',
+    async (_case, fail) => {
+      const started = deferred<void>();
+      const desk = recordingDesk(undefined, () =>
+        desk.starts === 1 ? started.promise : Promise.resolve()
+      );
+      await withDesk(desk, async (sdk) => {
+        const recorded = recordEndChat(sdk);
+        const held = await holdUserEnd(sdk, desk);
+        const logged = vi
+          .spyOn(console, 'error')
+          .mockImplementation(() => undefined);
+        try {
+          await fail(desk, started.reject);
+          await vi.waitFor(() => expect(recorded.ends).toHaveLength(1));
+          await sdk.serviceDesk.startConversation();
+          await desk.callback.agentJoined(agent);
+
+          held.release();
+          await bounded(held.userEnd, 'User end');
+          expect(desk.endCalls).toEqual([]);
+          expect(sdk.state.get().humanAgent.isConnected).toBe(true);
+        } finally {
+          logged.mockRestore();
+          started.resolve(undefined);
+          await held.stop();
+          await sdk.serviceDesk.endConversation();
+          recorded.stop();
+        }
+      });
+    }
+  );
+
+  it.each(failures)(
+    'no longer reports a connected agent when %s after the agent joined',
+    async (_case, fail) => {
+      const started = deferred<void>();
+      const desk = recordingDesk(undefined, () => started.promise);
+      await withDesk(desk, async (sdk) => {
+        const recorded = recordEndChat(sdk);
+        const held = await holdUserEnd(sdk, desk);
+        const logged = vi
+          .spyOn(console, 'error')
+          .mockImplementation(() => undefined);
+        try {
+          expect(sdk.state.get().humanAgent.isConnected).toBe(true);
+          await fail(desk, started.reject);
+          await vi.waitFor(() => expect(recorded.ends).toHaveLength(1));
+          // The end still waits, so only the failure can have cleared this.
+          expect(sdk.state.get().humanAgent.isConnected).toBe(false);
+        } finally {
+          logged.mockRestore();
+          started.resolve(undefined);
+          await held.stop();
+          recorded.stop();
+        }
+      });
+    }
+  );
+
+  it('still ends the chat when the desk only loses its connection, which leaves the chat running', async () => {
+    const desk = recordingDesk();
+    await withDesk(desk, async (sdk) => {
+      const recorded = recordEndChat(sdk);
+      const held = await holdUserEnd(sdk, desk);
+      try {
+        await desk.callback.setErrorStatus({
+          type: ErrorType.DISCONNECTED,
+          isDisconnected: true,
+        });
+        expect(recorded.ends).toEqual([]);
+
+        held.release();
+        await bounded(held.userEnd, 'User end');
+        expect(desk.endCalls).toHaveLength(1);
+        expect(recorded.ends).toHaveLength(1);
+      } finally {
+        await held.stop();
         recorded.stop();
       }
     });
