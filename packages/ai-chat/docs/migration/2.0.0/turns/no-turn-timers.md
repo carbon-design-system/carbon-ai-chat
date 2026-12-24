@@ -20,12 +20,12 @@ items:
 
 ### Who is affected
 
-Every host, unless it set both settings to `0`. 1.x ran both timers by default:
+Most hosts. 1.x ran both timers by default:
 
 - **The request timeout.** 1.x failed a message when no reply started within 150 seconds, or the time you set. In 2.0 the chat waits. If your backend never answers, the turn stays `'submitted'` and later messages wait behind it. Your code ends the turn, or the user does.
 - **The loading indicator.** 1.x showed it when no reply came within 4 seconds, or the time you set. In 2.0 it shows only when your code asks for it.
 
-Hosts that set either setting to `0` already turned that timer off. Delete the setting.
+Hosts that set either setting to `0` already turned that timer off. Delete the setting. If you set the loading indicator to `0` and drive the counter yourself, also read "Check your restarts" below.
 
 TypeScript flags `messageTimeoutSecs` and `messageLoadingIndicatorTimeoutSecs` only in an object literal written straight into the config. It always flags `CancellationReason.TIMEOUT`. Other hosts get no signal, so search your code for all three names.
 
