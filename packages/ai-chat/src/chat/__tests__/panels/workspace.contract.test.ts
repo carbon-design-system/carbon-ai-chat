@@ -481,6 +481,56 @@ describe('workspace events', () => {
     });
   });
 
+  it('closes the first of two overlapping opens through its own events before the second replaces it', async () => {
+    const { instance } = await mountOpen();
+    await openWorkspace(instance, OPTIONS);
+    const events = recordEvents(instance, WORKSPACE_EVENTS);
+    const entered = deferred();
+    const release = deferred();
+    instance.once({
+      type: BusEventType.WORKSPACE_PRE_CLOSE,
+      handler: () => {
+        entered.resolve();
+        return release.promise;
+      },
+    });
+    const first = { workspaceId: 'first-open', additionalData: { n: 1 } };
+    const second = { workspaceId: 'second-open', additionalData: { n: 2 } };
+    let opening: Promise<unknown>;
+    await act(async () => {
+      opening = Promise.all([
+        workspacePanel(instance).open(first),
+        workspacePanel(instance).open(second),
+      ]);
+      await entered.promise;
+    });
+    // Lets the second open's pre:open finish while the first open's close still waits.
+    await pause();
+    await act(async () => {
+      release.resolve();
+      await opening;
+    });
+    const original = {
+      workspaceId: 'contract-workspace',
+      additionalData: { source: 'contract' },
+    };
+    expect(events.events.map(summary)).toEqual([
+      { type: BusEventType.WORKSPACE_PRE_OPEN, ...first },
+      { type: BusEventType.WORKSPACE_PRE_OPEN, ...second },
+      { type: BusEventType.WORKSPACE_PRE_CLOSE, ...original },
+      { type: BusEventType.WORKSPACE_CLOSE, ...original },
+      { type: BusEventType.WORKSPACE_OPEN, ...first },
+      { type: BusEventType.WORKSPACE_PRE_CLOSE, ...first },
+      { type: BusEventType.WORKSPACE_CLOSE, ...first },
+      { type: BusEventType.WORKSPACE_OPEN, ...second },
+    ]);
+    expect(instance.state.get().workspace).toMatchObject({
+      isOpen: true,
+      workspaceID: 'second-open',
+      additionalData: { n: 2 },
+    });
+  });
+
   // MAIN-NOTES M88: overlapping workspace calls aren't queued. The open
   // stores its ID and data only after pre:open accepts, so the close finds
   // nothing to close and the open keeps them.

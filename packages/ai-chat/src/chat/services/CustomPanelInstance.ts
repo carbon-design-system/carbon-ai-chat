@@ -207,6 +207,8 @@ function createCustomPanelInstance(
   defaultPanelOptions: CustomPanelOpenOptions = DEFAULT_CUSTOM_PANEL_CONFIG_OPTIONS
 ): CustomPanelInstance {
   let hostElement;
+  // Counts history opens and closes, so an open still waiting on its pre event can tell a later close or open came.
+  let historyMoves = 0;
   // The IDs of the card that opened the workspace, until it closes or the conversation restarts.
   let workspaceSource: WorkspaceSource;
   // The workspace close still running, if any. Closes run one at a time: a close or open that starts meanwhile waits
@@ -350,10 +352,14 @@ function createCustomPanelInstance(
     ) {
       return;
     }
-    if (!(await closeWorkspace())) {
-      return;
-    }
     const store = chatStore(serviceManager);
+    // A close this open joined may have started before another open stored its workspace, so close until nothing is
+    // open. Each workspace then gets its own `workspace:pre:close` and `workspace:close`.
+    while (store.getState().view.workspacePanelState.isOpen) {
+      if (!(await closeWorkspace())) {
+        return;
+      }
+    }
     store.dispatch(viewActions.setWorkspacePanelData(proposed));
     workspaceSource = taken?.source;
     store.dispatch(
@@ -442,12 +448,22 @@ function createCustomPanelInstance(
       // here, so its pre event gates them all.
       if (panelType === PanelType.HISTORY) {
         const historyStore = chatStore(serviceManager);
-        if (!historyStore.getState().config.public.history?.isOn) {
+        const isOn = () =>
+          Boolean(historyStore.getState().config.public.history?.isOn);
+        if (!isOn()) {
           return;
         }
+        // An open panel has nothing to open, so `pre:open` fires only when an open is coming.
+        if (historyStore.getState().view.historyPanelState.isOpen) {
+          return;
+        }
+        // A close, a newer open, or history turning off while the handlers run makes this open stale, so it opens
+        // nothing.
+        const move = ++historyMoves;
         const outcome = await serviceManager.eventBus.gate(
           { type: BusEventType.HISTORY_PANEL_PRE_OPEN },
-          serviceManager.instance
+          serviceManager.instance,
+          () => move === historyMoves && isOn()
         );
         if (outcome.kind === 'failed') {
           throw outcome.error;
@@ -471,6 +487,7 @@ function createCustomPanelInstance(
         return;
       }
       if (panelType === PanelType.HISTORY) {
+        historyMoves += 1;
         serviceManager.store.dispatch(viewActions.setHistoryPanelOpen(false));
         return;
       }

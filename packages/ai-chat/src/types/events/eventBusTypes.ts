@@ -526,10 +526,6 @@ export interface BusEventSend extends BusEvent {
 }
 
 /**
- * @category Service desk
- * @category SDK
- */
-/**
  * Fires before the chat shows a message from a human agent. The chat waits for each handler, in order. A handler
  * that throws or rejects keeps the message out: the chat logs the error once. For a message your service desk passed
  * to {@link ServiceDeskCallback.sendMessageToUser}, that call rejects with the value you threw. The chat's own status
@@ -1073,7 +1069,9 @@ export interface BusEventHistoryPanelNewChat extends BusEvent {
  * follows the layout, not an open, so this event doesn't fire for it.
  *
  * A handler that throws or rejects keeps the panel closed: the chat logs the error once, and `open()` rejects with
- * the value you threw. With `history.isOn` off, `open()` does nothing and this event doesn't fire.
+ * the value you threw. With `history.isOn` off, or with the panel already open, `open()` does nothing and this event doesn't fire. If the panel
+ * closes, another open starts, or history turns off while the handlers run, that open is dropped: `open()` resolves
+ * and the panel is left as it is.
  *
  * @category Events
  */

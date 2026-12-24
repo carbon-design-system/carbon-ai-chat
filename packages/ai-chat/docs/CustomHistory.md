@@ -238,7 +238,7 @@ instance.customPanels.getPanel(PanelType.HISTORY)?.close();
 
 Don't toggle {@link HistoryConfig.isOn | isOn} at runtime to show or hide the panel. Use `open()` and `close()` instead.
 
-Each open fires {@link BusEventType.HISTORY_PANEL_PRE_OPEN | historyPanel:pre:open} first, on every layout. That covers your `open()` calls and the built-in "View chats" menu item, which makes the same call. The chat waits for its handlers. Set `cancel` to `true` to keep the panel closed; `open()` then resolves. If a handler throws, the panel stays closed and `open()` rejects with the value you threw. When `startClosed` is `false`, the panel also shows by itself once the chat is wide enough for the sidebar. That follows the layout and fires no event.
+Each open fires {@link BusEventType.HISTORY_PANEL_PRE_OPEN | historyPanel:pre:open} first, on every layout. That covers your `open()` calls and the built-in "View chats" menu item, which makes the same call. An `open()` while the panel is already open does nothing and fires no event. The chat waits for its handlers. Set `cancel` to `true` to keep the panel closed; `open()` then resolves. If a handler throws, the panel stays closed and `open()` rejects with the value you threw. When `startClosed` is `false`, the panel also shows by itself once the chat is wide enough for the sidebar. That follows the layout and fires no event.
 
 ```ts
 import {
