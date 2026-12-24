@@ -75,8 +75,8 @@ export enum PanelType {
    * Opens the history panel.
    *
    * The history panel only appears in the chat panel when
-   * config.history.isMobile is true. With `config.history.isOn` off,
-   * opening it does nothing.
+   * config.history.isMobile is true. With `config.history.isOn` off, or
+   * with the panel already open, opening it does nothing.
    *
    * `open()` fires {@link BusEventType.HISTORY_PANEL_PRE_OPEN} first, and
    * opens the panel only once its handlers accept. A canceled open resolves

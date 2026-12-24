@@ -243,6 +243,21 @@ describe('history panel through customPanels', () => {
     expect(events.types()).toEqual([BusEventType.HISTORY_PANEL_PRE_OPEN]);
   });
 
+  it('fires nothing and changes nothing when the panel is already open', async () => {
+    const { instance } = await mountWithHistory();
+    await act(() => historyPanel(instance).open());
+    expect(instance.state.get().customPanels.history.isOpen).toBe(true);
+    const events = recordEvents(instance, HISTORY_EVENTS);
+    const before = instance.state.get();
+    await act(async () => {
+      await expect(historyPanel(instance).open()).resolves.toBeUndefined();
+    });
+    // A short wait to show nothing fires and nothing changes.
+    await pause();
+    expect(events.types()).toEqual([]);
+    expect(instance.state.get()).toBe(before);
+  });
+
   it('keeps the panel closed and resolves open when a historyPanel:pre:open handler cancels after an await', async () => {
     const { instance } = await mountWithHistory();
     cancelHistoryOpens(instance);

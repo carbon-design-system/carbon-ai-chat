@@ -332,6 +332,10 @@ function createCustomPanelInstance(
         if (!isOn()) {
           return;
         }
+        // An open panel has nothing to open, so `pre:open` fires only when an open is coming.
+        if (historyStore.getState().view.historyPanelState.isOpen) {
+          return;
+        }
         // A close, a newer open, or history turning off while the handlers run makes this open stale, so it opens
         // nothing.
         const move = ++historyMoves;
