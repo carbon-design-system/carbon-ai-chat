@@ -49,6 +49,8 @@ export class AppComponent implements AfterViewInit {
 
   ngAfterViewInit() {
     const element = this.chat.nativeElement;
+    // The chat starts closed unless you set this.
+    element.openChatByDefault = true;
     element.header = { title: 'My Assistant' };
     element.onBeforeRender = (instance: ChatInstance) => {
       // Call instance methods here.
