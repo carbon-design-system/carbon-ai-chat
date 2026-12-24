@@ -6,7 +6,7 @@ title: Using with React
 
 Render the chat with {@link Chat}. It renders a `cds-aichat` element in your React tree, and you size and place that element with your own CSS: a sidebar, full screen, a panel nested in your UI, or a [floating window](#float-layout).
 
-> **Deprecated:** {@link ChatContainer} still renders the built-in floating window, and 2.x keeps it working. Move to {@link Chat} and follow [Floating layout](./Layout.md#floating-layout).
+> **Deprecated:** {@link ChatContainer} still renders the built-in floating window, but it is deprecated. Move to {@link Chat} and follow [Floating layout](./Layout.md#floating-layout).
 
 > **Note**: This page covers only what's specific to React. For theming, layout, slots, and the rest of the configuration shared across every framework, see [UI customization](./Customization.md).
 

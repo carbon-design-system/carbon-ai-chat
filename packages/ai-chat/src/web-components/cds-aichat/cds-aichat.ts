@@ -32,15 +32,16 @@ import type { ChatRenderer } from '../shared/react-renderer.js';
 
 /**
  * cds-aichat renders a cds-aichat-container in its shadow root and hands it this element to fill, so
- * no default "floating" element is created. Everything the chat shows for the host sits in this element's light DOM,
+ * no default "floating" element is created. Most of what the chat shows for the host sits in this element's light DOM,
  * where page CSS reaches it: content you slot by hand, what the render callbacks return, the instance's writeable
- * elements, markdown renderer output, and custom input content. Slots show it in the chat.
+ * elements, markdown renderer output, and custom input content. Slots show it in the chat. Inline input nodes, and a
+ * suggestion list that `renderCustomList` returns as an element, stay inside the chat.
  *
  * Without an onViewChange property, it hides and shows itself as the chat closes and opens.
  *
  * The element should be sized using external CSS. When hidden, the 'cds-aichat--hidden' class is added to set dimensions to 0x0.
  *
- * `cds-aichat-custom-element` is a deprecated alias tag for the same class, and behaves the same.
+ * `cds-aichat-custom-element` is a deprecated alias tag. It registers under the 1.x subclass `ChatCustomElement`, which only changes `is`, so it behaves the same.
  */
 class ChatElement extends FlattenedConfigElement {
   static is = `${prefix}-aichat`;
@@ -217,10 +218,17 @@ class ChatElement extends FlattenedConfigElement {
    *
    * @internal
    */
-  hostRendersCustomPromptLine = false;
+  @property({ attribute: false })
+  hostRendersCustomPromptLine: boolean = false;
 
-  /** @internal */
-  hostRendersCustomRequestFooter = false;
+  /**
+   * True when the React `Chat` renders custom request footers. Reactive, so a
+   * callback added after mount reaches the inner container.
+   *
+   * @internal
+   */
+  @property({ attribute: false })
+  hostRendersCustomRequestFooter: boolean = false;
 
   // markdown is declared on the FlattenedConfigElement base; the attributes
   // interface narrows its type.

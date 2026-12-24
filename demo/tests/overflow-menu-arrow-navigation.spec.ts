@@ -248,9 +248,7 @@ for (const framework of ['react', 'web-component'] as const) {
       'dir',
       framework === 'react' ? 'ltr' : 'rtl'
     );
-    await expect(page.locator('cds-aichat-custom-element')).toHaveCount(
-      framework === 'react' ? 0 : 1
-    );
+    await expect(page.locator('cds-aichat')).toHaveCount(1);
 
     const aiLabel = page.getByRole('button', {
       name: 'AI - AI explained',

@@ -19,8 +19,8 @@ The hub and topic page titles set the published URLs, such as `Migrating_from_1.
 
 | Field | Required | Value |
 | --- | --- | --- |
-| `title` | yes | Plain text. Quotes and punctuation are fine; code spans aren't. It becomes the entry's heading and anchor, so it must differ from every other title in the topic. Avoid "Overview" and your body's `###` headings. |
-| `summary` | yes | One plain-text sentence that says what to do. No code spans or links. |
+| `title` | yes | Plain text. Quotes and most punctuation are fine; Markdown and HTML aren't, so write a tag as cds-aichat, without its angle brackets. It becomes the entry's heading and anchor, so it must differ from every other title in the topic. Avoid "Overview" and your body's `###` headings. |
+| `summary` | yes | One plain-text sentence that says what to do. No Markdown, HTML, or links. |
 | `issues` | yes | Issue numbers, such as `[1887]`. Data only: pages never show them. |
 | `items` | yes | One or more changed 1.x items, below. |
 
@@ -44,6 +44,7 @@ The build fails when:
 - An alias repeats any key or alias in the guide.
 - Two entries in one topic share a title, or a title's anchor clashes with an earlier heading on its page.
 - The body uses `{@include}` or `{@includeCode}`, or a `#` or `##` heading.
+- The body links a `.md` file any way but `../../../<page>.md`.
 - A `{@link}` in the body or a `symbol` replacement names nothing in 2.0.
 
 ### Detection: the worst case wins

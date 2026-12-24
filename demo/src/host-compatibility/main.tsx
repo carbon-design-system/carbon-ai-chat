@@ -27,8 +27,8 @@
  * - `wc-container`: a `cds-aichat-container` element.
  * - `wc-custom`: a `cds-aichat-custom-element`, sized 400×600.
  *
- * `ChatContainer`, `ChatCustomElement`, and their tags are deprecated. Their
- * surfaces stay, so the old names keep working: `ChatCustomElement` and
+ * `ChatContainer`, `ChatCustomElement`, and their tags are deprecated; this
+ * page covers them until they are removed. `ChatCustomElement` and
  * `cds-aichat-custom-element` are aliases of `Chat` and `cds-aichat`.
  *
  * `?layout=` and `?input=` take a JSON `layout` or `input` config, for

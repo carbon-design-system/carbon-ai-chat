@@ -144,8 +144,7 @@ export const bootModuleLoader = {
  * so. Mounting it on a page as the float chat is deprecated.
  *
  * @deprecated As a host element, use `cds-aichat` and apply the float layout
- * classes yourself, as the Layout guide's "Floating layout" section shows. 2.x
- * keeps this element working as the float chat.
+ * classes yourself, as the Layout guide's "Floating layout" section shows.
  */
 class ChatContainer extends FlattenedConfigElement {
   static is = `${prefix}-aichat-container`;
@@ -900,8 +899,7 @@ declare global {
  *
  * @deprecated Use {@link CdsAiChatAttributes} with `cds-aichat`, and apply the
  * float layout classes yourself, as
- * [Floating layout](../../../docs/Layout.md#floating-layout) shows. 2.x keeps
- * `cds-aichat-container` working.
+ * [Floating layout](../../../docs/Layout.md#floating-layout) shows.
  * @category Web component
  */
 interface CdsAiChatContainerAttributes extends Omit<PublicConfig, 'markdown'> {
