@@ -45,6 +45,8 @@ interface ConversationConfig extends Omit<
   homescreen?: HomeScreenConfig;
   persistedState?: PersistedStateConfig;
   lifecycle?: LifecycleConfig;
+  /** Read when destroy reports a cleared value, so it opens as a new chat would. */
+  openChatByDefault?: boolean;
 
   /** The input flags the conversation's selectors read. */
   input?: {

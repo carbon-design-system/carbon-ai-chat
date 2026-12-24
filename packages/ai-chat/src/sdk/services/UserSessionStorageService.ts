@@ -53,7 +53,6 @@ class UserSessionStorageService {
       // If the saved session is from a previous version of Carbon AI Chat, we just throw it away to avoid having to deal with
       // having to make sure these sessions are backwards compatible.
       if (session?.version === VERSION) {
-        session.wasLoadedFromBrowser = true;
         session.launcherIsExpanded = false;
         return session;
       }

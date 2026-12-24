@@ -94,11 +94,17 @@ export enum BusEventType {
 
   /**
    * Fired when history begins to load.
+   *
+   * @deprecated Removed in 2.0.0. To edit restored messages in 2.0.0, use the `history:pre:load` event,
+   * which fires before the chat adds them to the conversation.
    */
   HISTORY_BEGIN = 'history:begin',
 
   /**
    * Fired after history is loaded.
+   *
+   * @deprecated Removed in 2.0.0. In 2.0.0, listen for the `history:load` event instead, which fires after
+   * the chat adds the restored messages to the conversation.
    */
   HISTORY_END = 'history:end',
 
@@ -126,28 +132,51 @@ export enum BusEventType {
 
   /**
    * When the chat has finished hydrating from history or welcome node request.
+   *
+   * @deprecated Removed in 2.0.0. To run code once the chat first renders, use
+   * {@link ChatContainerProps.onAfterRender | onAfterRender}. For restored messages, listen for
+   * {@link BusEventType.HISTORY_END}, or the `history:load` event in 2.0.0. To know when loading ends, watch
+   * {@link ChatState.status | status} through {@link ChatInstance.state}: it reads `loading` while the chat
+   * loads history and the welcome. In 2.0.0, read the `isHistoryLoaded` state field instead.
    */
   CHAT_READY = 'chat:ready',
 
   /**
    * Fired as the default custom panel starts to draw open. It fires after `open()` resolves, when
    * `customPanels.default.isOpen` already reads `true`, so a handler can't run before the change.
+   *
+   * It also fires when a panel that covered the custom panel, such as the error panel, closes and the
+   * custom panel shows again, with no `open()` call. In 2.0.0, covering or uncovering the custom
+   * panel fires none of the `customPanel` events.
    */
   CUSTOM_PANEL_PRE_OPEN = 'customPanel:pre:open',
 
   /**
    * Fired after a custom panel opens.
+   *
+   * It also fires when a panel that covered the custom panel, such as the error panel, closes and the
+   * custom panel shows again. In 2.0.0, covering or uncovering the custom panel fires none of the
+   * `customPanel` events.
    */
   CUSTOM_PANEL_OPEN = 'customPanel:open',
 
   /**
-   * Fired as the default custom panel starts to draw closed. It fires after `close()` resolves, when
-   * `customPanels.default.isOpen` already reads `false`, so a handler can't run before the change.
+   * Fired as the default custom panel starts to draw closed. After a `close()` call, it fires once
+   * `close()` resolves, when `customPanels.default.isOpen` already reads `false`, so a handler can't run
+   * before the change.
+   *
+   * It also fires when another panel, such as the error panel, opens over the custom panel. Then
+   * `customPanels.default.isOpen` stays `true`, because the panel is only covered. In 2.0.0, covering or
+   * uncovering the custom panel fires none of the `customPanel` events.
    */
   CUSTOM_PANEL_PRE_CLOSE = 'customPanel:pre:close',
 
   /**
    * Fired after a custom panel closes.
+   *
+   * It also fires when another panel, such as the error panel, opens over the custom panel. Then
+   * `customPanels.default.isOpen` stays `true`, because the panel is only covered. In 2.0.0, covering or
+   * uncovering the custom panel fires none of the `customPanel` events.
    */
   CUSTOM_PANEL_CLOSE = 'customPanel:close',
 
@@ -233,6 +262,8 @@ export enum BusEventType {
   /**
    * This event is fired when the user interacts with the feedback controls on a message. This includes both the feedback
    * buttons (thumbs up/down) as well as the details popup where the user can submit additional information.
+   *
+   * In 2.0.0, editing this event doesn't change the saved feedback. See {@link BusEventFeedback}.
    */
   FEEDBACK = 'feedback',
 
@@ -267,13 +298,17 @@ export enum BusEventType {
  */
 export enum ViewChangeReason {
   /**
-   * Indicates the Carbon AI Chat has loaded for the first time and a view is trying to open. If openChatByDefault is
-   * true then the main window will be trying to open, otherwise the launcher will be trying to open.
+   * Indicates the Carbon AI Chat has loaded and its first view is opening: the view a saved
+   * {@link PersistedStateConfig.initialState} gives, else the main window when
+   * {@link PublicConfig.openChatByDefault} is true, else the launcher. When the main window opens, the event's
+   * `mainWindowOpenReason` says which.
    */
   WEB_CHAT_LOADED = 'webChatLoaded',
 
   /**
    * Indicates the user clicked on our built-in launcher button that opened the main window.
+   *
+   * @deprecated Removed in 2.0.0, with the built-in launcher.
    */
   LAUNCHER_CLICKED = 'launcherClicked',
 
@@ -318,6 +353,8 @@ export enum MessageSendSource {
 
   /**
    * The message was sent as an event history update.
+   *
+   * @deprecated The chat never sends with this source. Removed in 2.0.0.
    */
   HISTORY_UPDATE = 'historyUpdate',
 
@@ -328,6 +365,10 @@ export enum MessageSendSource {
 
   /**
    * The user chose a value from the date picker.
+   *
+   * @deprecated Removed in 2.0.0, with the date response type. To ask for a date, send a
+   * {@link MessageResponseTypes.USER_DEFINED | user_defined} response with your own date input, or an
+   * {@link MessageResponseTypes.OPTION | option} response with date choices.
    */
   DATE_PICKER = 'datePicker',
 
@@ -348,11 +389,15 @@ export enum MessageSendSource {
 
   /**
    * This is used for message events.
+   *
+   * @deprecated The chat never sends with this source. Removed in 2.0.0.
    */
   EVENT = 'event',
 
   /**
    * Some other source.
+   *
+   * @deprecated The chat never sends with this source. Removed in 2.0.0.
    */
   OTHER = 'other',
 }
@@ -385,6 +430,13 @@ export interface BusEventClosePanelButtonClicked extends BusEvent {
  */
 export interface BusEventPreReceive extends BusEvent {
   type: BusEventType.PRE_RECEIVE;
+
+  /**
+   * The message the chat is about to receive. A handler can edit it before the chat adds it.
+   *
+   * In 2.0.0, changing its `id` or `request_id` fails the call that added the message with a `TypeError`,
+   * on every path. {@link ChatInstanceMessaging.upsertMessage} already fails this way when `id` changes.
+   */
   data: MessageResponse;
 
   /**
@@ -502,6 +554,8 @@ export interface BusEventHumanAgentSend extends BusEvent {
  * 2. View state is updated in store
  * 3. VIEW_CHANGE fires (awaited)
  *
+ * In 2.0.0, the chat doesn't wait for VIEW_CHANGE handlers in step 3.
+ *
  * **Use cases:**
  * - Run animations before the view changes
  * - Modify the new view state before it's applied
@@ -540,6 +594,12 @@ export interface BusEventViewPreChange extends BusEvent {
    * @deprecated Use {@link BusEventViewPreChange.cancel} — removed in 2.0.0.
    */
   cancelViewChange: boolean;
+
+  /**
+   * Why the main window is opening. Set only when this change opens the main window for one of the
+   * {@link MainWindowOpenReason} reasons, such as at load; absent otherwise.
+   */
+  readonly mainWindowOpenReason?: MainWindowOpenReason;
 }
 
 /**
@@ -554,6 +614,10 @@ export interface BusEventViewPreChange extends BusEvent {
  * - React to completed view changes
  * - Run cleanup or follow-up animations
  * - Cancel and revert the view change (causes immediate revert without firing events)
+ *
+ * In 2.0.0, the chat doesn't wait for these handlers, and a handler can't change or revert the view. Put
+ * work that must finish first in a {@link BusEventType.VIEW_PRE_CHANGE} handler, and change or cancel the
+ * view there.
  *
  * @category Events
  */
@@ -573,6 +637,8 @@ export interface BusEventViewChange extends BusEvent {
   /**
    * The new view state that Carbon AI Chat has switched to. The object is frozen, so a handler can't edit it in place.
    * To change the view, replace `newViewState` with a new object.
+   *
+   * In 2.0.0, replacing it doesn't change the view. Edit {@link BusEventViewPreChange.newViewState} instead.
    */
   newViewState: ViewState;
 
@@ -580,8 +646,17 @@ export interface BusEventViewChange extends BusEvent {
    * This is used by the event handler to indicate that the view change should be cancelled and Carbon AI Chat's view should
    * not be changed. Since the view has already changed when this event is fired, this property will cause the view to
    * change back. Note that the view change events are *not* fired when the view changes back.
+   *
+   * @deprecated Removed in 2.0.0. Set {@link BusEventViewPreChange.cancel} instead, which stops the change
+   * before it happens.
    */
   cancelViewChange: boolean;
+
+  /**
+   * Why the main window is opening. Set only when this change opens the main window for one of the
+   * {@link MainWindowOpenReason} reasons, such as at load; absent otherwise.
+   */
+  readonly mainWindowOpenReason?: MainWindowOpenReason;
 }
 
 /**
@@ -593,6 +668,12 @@ export interface BusEventReset extends BusEvent {
 }
 
 /**
+ * @deprecated Removed in 2.0.0. To run code once the chat first renders, use
+ * {@link ChatContainerProps.onAfterRender | onAfterRender}. For restored messages, listen for
+ * {@link BusEventType.HISTORY_END}, or the `history:load` event in 2.0.0. To know when loading ends, watch
+ * {@link ChatState.status | status} through {@link ChatInstance.state}: it reads `loading` while the chat
+ * loads history and the welcome. In 2.0.0, read the `isHistoryLoaded` state field instead.
+ *
  * @category Events
  */
 export interface BusEventChatReady extends BusEvent {
@@ -761,6 +842,9 @@ export interface BusEventCustomRequestFooterSlot extends BusEvent {
  * This event is fired when this process begins, before {@link BusEventType.HISTORY_END}. Messages loaded from history
  * fire no {@link BusEventType.PRE_RECEIVE} or {@link BusEventType.RECEIVE} events.
  *
+ * @deprecated Removed in 2.0.0. To edit restored messages in 2.0.0, use the `history:pre:load` event,
+ * which fires before the chat adds them to the conversation.
+ *
  * @category Events
  * @category SDK
  */
@@ -779,6 +863,8 @@ export interface BusEventHistoryBegin extends BusEvent {
    * Indicates that modifications were made to the given messages and that updates to those messages should be saved in
    * the history store. This is similar to the update behavior of the "pre:receive" event that is handled
    * automatically.
+   *
+   * @deprecated The chat never reads this field. Removed in 2.0.0.
    */
   updateMessageIDs?: string[];
 }
@@ -790,6 +876,9 @@ export interface BusEventHistoryBegin extends BusEvent {
  *
  * This event is fired when this process ends, after {@link BusEventType.HISTORY_BEGIN}. Messages loaded from history
  * fire no {@link BusEventType.PRE_RECEIVE} or {@link BusEventType.RECEIVE} events.
+ *
+ * @deprecated Removed in 2.0.0. In 2.0.0, listen for the `history:load` event instead, which fires after
+ * the chat adds the restored messages to the conversation.
  *
  * @category Events
  * @category SDK
@@ -1179,6 +1268,10 @@ export enum FeedbackInteractionType {
  * This event is fired when the user interacts with the feedback controls on a message. This includes both the feedback
  * buttons (thumbs up/down) as well as the details popup where the user can submit additional information.
  *
+ * In 2.0.0, editing this event doesn't change the saved feedback, and `isPositive` is read-only. To change the
+ * saved `text` or `categories` in 2.0.0, edit them in the `pre:feedback` event. It fires before the chat saves a
+ * submission and before the details popup opens, but not when the popup closes.
+ *
  * @category Events
  */
 export interface BusEventFeedback extends BusEvent {
@@ -1307,9 +1400,15 @@ export enum MainWindowOpenReason {
   OPEN_BY_DEFAULT = 'open_by_default',
 
   /**
-   * Indicates the main window was opened as a result of session history.
+   * Indicates the main window was opened because the chat's own saved session had it open, or because a
+   * remount got back a running chat that had it open.
    */
   SESSION_HISTORY = 'session_history',
+
+  /**
+   * Indicates the main window was opened because {@link PersistedStateConfig.initialState} had it open.
+   */
+  INITIAL_STATE = 'initial_state',
 }
 
 /**
