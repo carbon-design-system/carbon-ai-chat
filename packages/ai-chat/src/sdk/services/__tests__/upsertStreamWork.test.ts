@@ -21,12 +21,17 @@ import actions from '../../store/actions';
 import { MessageState } from '../../../types/config/MessagingConfig';
 import type { LocalMessageItem } from '../../../types/messaging/LocalMessageItem';
 import {
+  type GenericItem,
   type Message,
   type MessageResponse,
   MessageResponseTypes,
   type TextItem,
 } from '../../../types/messaging/Messages';
 import { sdkTestStore } from '../../__tests__/helpers/store';
+import { withSDK } from '../../__tests__/helpers/publicContract';
+import { observeMessageScans } from '../../utils/messageScans';
+import type { ChatSDKHandle } from '../../handle';
+import type { HistoryItem } from '../../../types/messaging/History';
 
 const LIVE = 'live';
 
@@ -132,5 +137,86 @@ describe('the work for one streamed upsert', () => {
     expect(
       short.filter((step) => step === 'compare messageItems')
     ).toHaveLength(2);
+  });
+});
+
+/**
+ * Items each scan visited during one write, by scan name. With `held`, the write puts a pause
+ * between its two items, so the second waits behind it.
+ */
+async function scansForOneUpsert(prior: number, held = false) {
+  const visited: Record<string, number> = {};
+  await withSDK(async (handle: ChatSDKHandle) => {
+    const history = Array.from({ length: prior }, (_, index) => ({
+      message: {
+        id: `response-${index}`,
+        output: {
+          generic: [
+            { response_type: MessageResponseTypes.TEXT, text: `a${index}` },
+          ],
+        },
+      },
+      time: new Date(Date.UTC(2026, 0, 1, 0, 0, index)).toISOString(),
+    })) as HistoryItem[];
+    await handle.messaging.insertHistory(history);
+    const write = (texts: string[], pauseAt = Infinity) =>
+      handle.messaging.upsertMessage(LIVE, MessageState.STREAMING, () => {
+        const generic: GenericItem[] = texts.map((text, index) => ({
+          response_type: MessageResponseTypes.TEXT,
+          text,
+          streaming_metadata: { id: `item-${index}` },
+        }));
+        if (pauseAt < generic.length) {
+          generic.splice(pauseAt, 0, {
+            response_type: MessageResponseTypes.PAUSE,
+            time: 1,
+          } as GenericItem);
+        }
+        return { id: LIVE, output: { generic } };
+      });
+    await write(['First']);
+    await write(['First', 'Second']);
+    observeMessageScans({
+      onScan: (scan, items) => {
+        visited[scan] = (visited[scan] ?? 0) + items;
+      },
+    });
+    try {
+      await write(['First part', 'Second'], held ? 1 : Infinity);
+    } finally {
+      observeMessageScans(undefined);
+    }
+    expect(handle.state.get().messages).toHaveLength(prior + 1);
+  });
+  return visited;
+}
+
+describe('the scans for one streamed upsert', () => {
+  it("scans only the message's own items", async () => {
+    const short = await scansForOneUpsert(10);
+    const long = await scansForOneUpsert(1000);
+
+    // Every scan the write runs reports, so one left walking the transcript can't hide. The
+    // pause filter runs only for a message held behind a pause, which this write isn't.
+    expect(Object.keys(short).sort()).toEqual(
+      [
+        'error state',
+        'event capture',
+        'fan-out',
+        'orphans',
+        'previous items',
+        'snapshot refs',
+        'undrawable report',
+      ].sort()
+    );
+    expect(long).toEqual(short);
+  });
+
+  it("scans only the message's own items while a pause holds the rest", async () => {
+    const short = await scansForOneUpsert(10, true);
+    const long = await scansForOneUpsert(1000, true);
+
+    expect(short['pause filter']).toBeGreaterThan(0);
+    expect(long).toEqual(short);
   });
 });
