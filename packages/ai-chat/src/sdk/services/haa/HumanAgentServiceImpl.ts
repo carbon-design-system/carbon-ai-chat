@@ -763,7 +763,7 @@ class HumanAgentServiceImpl implements HumanAgentService {
 
     const pairs: LocalAndOriginalMessagesPair[] = [];
 
-    // A blank caption sent with files reaches the desk but draws no bubble.
+    // Whitespace-only text, such as a blank caption sent with files, reaches the desk but draws no bubble.
     if (textMessage.item.text?.trim()) {
       pairs.push(toPair([textMessage], originalMessage));
     }

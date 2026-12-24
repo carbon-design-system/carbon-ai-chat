@@ -27,7 +27,7 @@ export type { ConversationStatus, PublicChatHumanAgentState };
 export interface PublicInputState {
   /**
    * Raw text currently queued in the input before being sent to customSendMessage.
-   * Both editors read it from {@link PublicInputState.content} with {@link getRawText}: a paragraph
+   * In either editor it always equals {@link getRawText} of {@link PublicInputState.content}: a paragraph
    * boundary is two newlines, a line break is one, and a mention or command is its
    * {@link SuggestionItem.value}.
    */
