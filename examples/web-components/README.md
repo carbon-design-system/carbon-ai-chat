@@ -549,7 +549,7 @@ Render your own content beneath a user message — here a copy button — with t
 
 ### [Persisted state](./persisted-state/README.md)
 
-`<cds-aichat-custom-element>` that keeps the chat's state across a page reload: the page saves what `persistedState.onStateChange` reports and passes it back as `persistedState.initialState`.
+`<cds-aichat-custom-element>` that keeps the chat's state across a page reload: the page saves what `persistedState.onStateChange` reports and passes it back as `persistedState.initialState`. It saves the transcript too and returns it from `messaging.customLoadHistory`, so the conversation comes back.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-web-components-persisted-state`
 
@@ -564,7 +564,9 @@ Render your own content beneath a user message — here a copy button — with t
 | `VERSION` | constant | The running release, saved with the state so another release's value is dropped. |
 | `disclaimer` | property | Turns on the disclaimer whose acceptance is saved. |
 | `homescreen` | property | Turns on the home screen, whose flags are saved. |
-| `messaging.customSendMessage` | property | Mock back end. |
+| `messaging.customSendMessage` | property | Mock back end. Saves each message to the transcript. |
+| `messaging.customLoadHistory` | property | Returns the saved transcript, so the conversation comes back after a reload. |
+| `HistoryItem` | type | One saved message in the transcript. |
 | `layout` | property | Disables the built-in frame. |
 | `openChatByDefault` | property | Opens the chat on the first visit. |
 

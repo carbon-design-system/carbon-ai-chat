@@ -11,11 +11,13 @@
  * Runs against both the React and Web Components examples. Each host saves
  * what `persistedState.onStateChange` reports in `sessionStorage`, tagged with
  * `VERSION`, and passes it back as `persistedState.initialState` when the chat
- * mounts.
+ * mounts. It also saves the transcript and returns it from
+ * `messaging.customLoadHistory`.
  *
  * Checks that an accepted disclaimer survives a reload, by mouse and by
- * keyboard, and so does a window the user closed. The home screen flags are
- * saved too, but with no transcript to restore, the home screen opens again.
+ * keyboard, and so does a window the user closed. After the user leaves the
+ * home screen, a reload brings the conversation back and the home screen stays
+ * closed.
  * A value another release saved, even one that differs only by its prerelease,
  * is dropped, so the disclaimer asks again. The stored value is tagged with
  * `VERSION`. In the Web Components host, the same state comes back when the
@@ -28,6 +30,9 @@ import { expect, openExample, test } from '../helpers';
 
 // The key each host saves the chat's state under.
 const STORAGE_KEY = 'persisted-state-example:chat';
+
+// The reply to the home screen's starter, which the transcript brings back.
+const STARTER_REPLY = 'You said: Start chatting';
 
 function readSaved(page: Page) {
   return page.evaluate(
@@ -96,17 +101,18 @@ test('keeps the accepted disclaimer after a reload', async ({ page }) => {
   await expect(page.getByTestId(PageObjectId.DISCLAIMER_PANEL)).toBeHidden();
 });
 
-test('keeps the home screen flags after a reload', async ({ page }) => {
+test('stays in the conversation after a reload', async ({ page }) => {
   await acceptDisclaimer(page);
   await leaveHomeScreen(page);
+  await expect(page.getByText(STARTER_REPLY, { exact: true })).toBeVisible();
 
   await page.reload();
-  // No transcript comes back, so the chat opens on its home screen again.
-  await expect(page.getByTestId(PageObjectId.HOME_SCREEN_PANEL)).toBeVisible();
+  // The transcript comes back, so the chat stays in the conversation.
+  await expect(page.getByText(STARTER_REPLY, { exact: true })).toBeVisible();
+  await expect(page.getByTestId(PageObjectId.INPUT)).toBeVisible();
+  await expect(page.getByTestId(PageObjectId.HOME_SCREEN_PANEL)).toBeHidden();
   await expect(page.getByTestId(PageObjectId.DISCLAIMER_PANEL)).toBeHidden();
-  await expect
-    .poll(async () => (await readSaved(page))?.state?.hasSentNonWelcomeMessage)
-    .toBe(true);
+  expect((await readSaved(page))?.state?.hasSentNonWelcomeMessage).toBe(true);
 });
 
 test('keeps a closed window closed after a reload', async ({ page }) => {
@@ -144,7 +150,8 @@ test('reads the saved state again when the element mounts again', async ({
     await new Promise((resolve) => setTimeout(resolve, 100));
     parent.append(app);
   });
-  await expect(page.getByTestId(PageObjectId.HOME_SCREEN_PANEL)).toBeVisible();
+  await expect(page.getByText(STARTER_REPLY, { exact: true })).toBeVisible();
+  await expect(page.getByTestId(PageObjectId.HOME_SCREEN_PANEL)).toBeHidden();
   await expect(page.getByTestId(PageObjectId.DISCLAIMER_PANEL)).toBeHidden();
 });
 

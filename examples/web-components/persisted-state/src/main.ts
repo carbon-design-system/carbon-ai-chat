@@ -13,13 +13,17 @@
  * Demonstrates: keeping the chat's state across a page reload. The page saves
  * the value `persistedState.onStateChange` reports and passes it back as
  * `persistedState.initialState` on the next load, so the accepted disclaimer
- * and the open or closed window come back as the user left them.
+ * and the open or closed window come back as the user left them. The saved
+ * state holds no messages, so the page also saves the transcript and returns it
+ * from `messaging.customLoadHistory`: the conversation comes back, and the home
+ * screen stays closed.
  *
  * APIs exercised:
  *   - `<cds-aichat-custom-element>` (custom element)
  *   - `PublicConfig.persistedState` (`initialState`, `onStateChange`)
+ *   - `PublicConfig.messaging.customLoadHistory`
  *   - `PublicConfig.disclaimer` and `PublicConfig.homescreen`
- *   - `VERSION` and `PersistableState` (see `./savedChatState.ts`)
+ *   - `VERSION`, `PersistableState` and `HistoryItem` (see `./savedChatState.ts`)
  *
  * Start reading at: `connectedCallback()` and `render()`, then
  * `./savedChatState.ts`.
@@ -32,10 +36,13 @@ import { css, html, LitElement } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 
 import { customSendMessage } from './customSendMessage';
-import { loadChatState, saveChatState } from './savedChatState';
+import { loadChatState, loadTranscript, saveChatState } from './savedChatState';
 
+// The saved messages come back when the chat boots, so a reload keeps the
+// conversation and the home screen stays closed.
 const messaging: PublicConfig['messaging'] = {
   customSendMessage,
+  customLoadHistory: async () => loadTranscript(),
 };
 
 // The accepted disclaimer is part of the saved state, so it asks only on the
@@ -47,7 +54,7 @@ const disclaimer: PublicConfig['disclaimer'] = {
 };
 
 // The saved state also records whether the user left the home screen (`homeScreenState`) and sent a
-// message (`hasSentNonWelcomeMessage`).
+// message (`hasSentNonWelcomeMessage`). With the transcript back, the chat stays in the conversation.
 const homescreen: PublicConfig['homescreen'] = {
   isOn: true,
   greeting: 'Leave this screen, then reload the page.',

@@ -8,27 +8,38 @@
  */
 
 /**
- * The host's own copy of the chat's state.
+ * The host's own copy of the chat's state and its transcript.
  *
  * Demonstrates: saving the value `persistedState.onStateChange` reports and
  * reading it back as `persistedState.initialState`, under one storage key per
  * chat, tagged with the library version so a value another release saved is
- * dropped.
+ * dropped. The saved state holds no messages, so the transcript is saved
+ * beside it and returned from `messaging.customLoadHistory`.
  *
  * APIs exercised:
  *   - `VERSION`
  *   - `PersistableState`
+ *   - `HistoryItem`
  *
- * Start reading at: `loadChatState()`.
+ * Start reading at: `loadChatState()`, then `loadTranscript()`.
  */
 
-import { type PersistableState, VERSION } from '@carbon/ai-chat';
+import {
+  type HistoryItem,
+  type MessageRequest,
+  type MessageResponse,
+  type PersistableState,
+  VERSION,
+} from '@carbon/ai-chat';
 
 /**
  * One key per chat. A page with two chats gives each its own namespace and its
  * own key, so one chat never boots from the other's state.
  */
 const STORAGE_KEY = 'persisted-state-example:chat';
+
+/** The chat's transcript, kept apart from its state. */
+const TRANSCRIPT_KEY = 'persisted-state-example:transcript';
 
 /** What this example stores: the chat's state, and the release that saved it. */
 interface SavedChatState {
@@ -83,4 +94,43 @@ function saveChatState(state: PersistableState) {
   }
 }
 
-export { loadChatState, saveChatState };
+/** What this example stores for the transcript: its messages, and the release that saved them. */
+interface SavedTranscript {
+  version: string;
+  items: HistoryItem[];
+}
+
+/**
+ * Reads the saved transcript for `messaging.customLoadHistory`, or returns an
+ * empty one. The chat shows these messages when it boots, so it stays in the
+ * conversation after a reload and its home screen stays closed.
+ */
+function loadTranscript(): HistoryItem[] {
+  try {
+    const saved: SavedTranscript | null = JSON.parse(
+      storage().getItem(TRANSCRIPT_KEY) ?? 'null'
+    );
+    if (saved?.version === VERSION) {
+      return saved.items;
+    }
+    storage().removeItem(TRANSCRIPT_KEY);
+  } catch {
+    // Storage is blocked or the value is unreadable: start with no messages.
+  }
+  return [];
+}
+
+/** Adds one message, the user's or the assistant's, to the saved transcript. */
+function saveToTranscript(message: MessageRequest | MessageResponse) {
+  try {
+    const saved: SavedTranscript = {
+      version: VERSION,
+      items: [...loadTranscript(), { message, time: new Date().toISOString() }],
+    };
+    storage().setItem(TRANSCRIPT_KEY, JSON.stringify(saved));
+  } catch {
+    // Storage is blocked or full: this message won't come back after a reload.
+  }
+}
+
+export { loadChatState, loadTranscript, saveChatState, saveToTranscript };
