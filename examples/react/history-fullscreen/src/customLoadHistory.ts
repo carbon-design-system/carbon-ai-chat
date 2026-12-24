@@ -14,7 +14,7 @@
  * label so a stored conversation can be rehydrated in the chat UI.
  *
  * APIs exercised:
- *   - `PublicConfig.messaging.customLoadHistory`
+ *   - `ChatUIConfig.messaging.customLoadHistory`
  *   - `HistoryItem`, `MessageRequest`, `MessageResponse`
  *   - `MessageInputType.TEXT`, `MessageResponseTypes.TEXT`
  *

@@ -156,7 +156,7 @@ Import the chat's types and values from the generated `ai-chat/aiChatEntry.js`, 
 ```typescript
 // From the example's src/customSendMessage.ts. Relative to src/, like the import above.
 import {
-  type ChatInstance,
+  type ChatUIInstance,
   type CustomSendMessageOptions,
   type MessageRequest,
   MessageResponseTypes,

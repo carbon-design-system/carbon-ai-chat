@@ -19,9 +19,9 @@
  *
  * APIs exercised:
  *   - `<cds-aichat-custom-element>`
- *   - `PublicConfig.layout.showFrame`
- *   - `PublicConfig.openChatByDefault`
- *   - `PublicConfig.promptLine.mention` + `PublicConfig.promptLine.command`
+ *   - `ChatUIConfig.layout.showFrame`
+ *   - `ChatUIConfig.openChatByDefault`
+ *   - `ChatUIConfig.promptLine.mention` + `ChatUIConfig.promptLine.command`
  *   - `mention.renderCustomToken` for chip rendering in the composer
  *   - `renderUserDefinedInputNode` for chip rendering in sent bubbles
  *   - `mention.onSelect` / `mention.onRemove` keep the structured-data sidecar
@@ -114,7 +114,7 @@ export class Demo extends LitElement {
   @state()
   accessor instance!: ChatUIInstance;
 
-  // Captures the ChatInstance handle so onSelect callbacks can reach input.updateStructuredData later.
+  // Captures the ChatUIInstance handle so onSelect callbacks can reach input.updateStructuredData later.
   onBeforeRender = (instance: ChatUIInstance) => {
     this.instance = instance;
   };

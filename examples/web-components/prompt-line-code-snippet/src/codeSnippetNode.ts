@@ -30,7 +30,7 @@
  *   - `Node.create` / `mergeAttributes` / `InputRule` / `Extension`
  *     from `@tiptap/core`
  *   - `renderInLightDom` from `@carbon/ai-chat` (light-DOM portal bridge)
- *   - `PublicConfig.promptLine.tiptap.extensions` (the export is consumed there)
+ *   - `ChatUIConfig.promptLine.tiptap.extensions` (the export is consumed there)
  *
  * Start reading at: the `Node.create` call below.
  */

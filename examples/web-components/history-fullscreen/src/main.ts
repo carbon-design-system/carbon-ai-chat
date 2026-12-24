@@ -17,8 +17,8 @@
  *
  * APIs exercised:
  *   - `<cds-aichat-custom-element>`
- *   - `PublicConfig.history.isOn`
- *   - `PublicConfig.messaging.customLoadHistory`
+ *   - `ChatUIConfig.history.isOn`
+ *   - `ChatUIConfig.messaging.customLoadHistory`
  *   - `BusEventType.STATE_CHANGE` for `customPanels.history.isMobile`
  *
  * Start reading at: `_loadChat`, the `STATE_CHANGE` handler in

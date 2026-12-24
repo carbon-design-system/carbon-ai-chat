@@ -142,7 +142,7 @@ function selectInputIsReadonly(state: ConversationState): boolean {
 
 /**
  * Effective disabled state (editor + send button) of the active input. The
- * assistant input reads `PublicConfig.promptLine.isDisabled` directly; the
+ * assistant input reads `ChatUIConfig.promptLine.isDisabled` directly; the
  * human-agent input has no isDisabled concept.
  */
 function selectInputIsDisabled(state: ConversationState): boolean {
@@ -167,7 +167,7 @@ function selectInputFieldVisible(state: ConversationState): boolean {
 /**
  * Effective visibility of the stop-streaming button. The chat shows it for a
  * cancellable stream or a pending send; for the assistant input,
- * `PublicConfig.promptLine.showStopStreamingButton` also shows it. The two combine
+ * `ChatUIConfig.promptLine.showStopStreamingButton` also shows it. The two combine
  * with OR, so the chat hiding its own button at the end of a stream never
  * hides a button the host asked for. The human-agent input has no config
  * baseline.

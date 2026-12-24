@@ -10,7 +10,7 @@ Automated upload checks: `packages/ai-chat/src/chat/__tests__/inputActionsUpload
 
 ### Track 1: Core Configuration & Instance Control
 
-**Focus:** Test PublicConfig and ChatInstance methods NOT available through demo UI.
+**Focus:** Test ChatUIConfig and ChatUIInstance methods NOT available through demo UI.
 
 #### Demo UI Available Features (Test Normally)
 
@@ -63,7 +63,7 @@ Menu links use the activation helper. They lack native anchor behavior, such as 
 - [ ] **Skip welcome:** `messaging.skipWelcome: true`
 - [ ] **Custom CSS properties:** `layout.customProperties: { height: "300px" }`
 
-#### ChatInstance Methods (Use `window.chatInstance`)
+#### ChatUIInstance Methods (Use `window.chatInstance`)
 
 - [ ] **Event handling:** `instance.on({type: 'send', handler: console.log})`
 - [ ] **Messaging:** `instance.messaging.sendMessage('test')`
@@ -263,7 +263,7 @@ Test text (stream), html (stream), audio, video message types in:
 #### ServiceDesk Configuration (`window.setChatConfig()`)
 
 - [ ] **Basic integration:** Configure serviceDeskFactory with mockServiceDesk
-- [ ] **Factory parameters:** Verify ServiceDeskFactoryParameters passed correctly
+- [ ] **Factory parameters:** Verify ServiceDeskFactoryOptions passed correctly
 - [ ] **Service desk instance:** Verify ServiceDesk instance creation
 - [ ] **Multiple configurations:** Test switching between different configs
 

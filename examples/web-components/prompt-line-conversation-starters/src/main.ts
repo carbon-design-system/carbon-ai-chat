@@ -23,13 +23,13 @@
  *
  * APIs exercised:
  *   - `<cds-aichat-custom-element>`
- *   - `PublicConfig.layout.showFrame`
- *   - `PublicConfig.openChatByDefault`
- *   - `PublicConfig.promptLine.expanded`
- *   - `PublicConfig.promptLine.starters` as `StartersConfig` (items + renderCustomList + isOn)
+ *   - `ChatUIConfig.layout.showFrame`
+ *   - `ChatUIConfig.openChatByDefault`
+ *   - `ChatUIConfig.promptLine.expanded`
+ *   - `ChatUIConfig.promptLine.starters` as `StartersConfig` (items + renderCustomList + isOn)
  *   - `starters.renderCustomList` (adds the "Prompt suggestions" header)
  *   - `starters.isOn` (toggled by the Chat action button)
- *   - `PublicConfig.promptLine.actions` (one toggle action that enables/disables starters)
+ *   - `ChatUIConfig.promptLine.actions` (one toggle action that enables/disables starters)
  *   - `<cds-aichat-autocomplete>` from `@carbon/ai-chat-components`
  *   - `cds-aichat-prompt-change` event (tracks whether the input has text)
  *
