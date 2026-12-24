@@ -15,15 +15,15 @@
  * triggers the `serviceDeskFactory` hand-off path.
  *
  * APIs exercised:
- *   - `PublicConfig.messaging.customSendMessage`
- *   - `ChatInstance.messaging.addMessage`
+ *   - `ChatUIConfig.messaging.customSendMessage`
+ *   - `ChatUIInstance.messaging.addMessage`
  *   - `MessageResponseTypes.TEXT` / `MessageResponseTypes.CONNECT_TO_HUMAN_AGENT`
  *
  * Start reading at: `customSendMessage`.
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   CustomSendMessageOptions,
   MessageRequest,
   MessageResponseTypes,
@@ -45,7 +45,7 @@ Quam scelerisque platea ridiculus sem placerat pharetra sed. Porttitor per massa
 async function customSendMessage(
   request: MessageRequest,
   requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   // Empty input is sent on session start to fetch a welcome message.
   if (request.input.text === '') {

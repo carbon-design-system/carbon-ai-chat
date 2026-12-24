@@ -18,24 +18,24 @@
  * narrowed width. Focus loss on the toggle is recorded as a fixme.
  */
 
-import { PageObjectId } from '@carbon/ai-chat/server';
+import { PageObjectID } from '@carbon/ai-chat/server';
 import { expect, openExample, test, waitForChatReady } from '../helpers';
 
 test.beforeEach(async ({ page }) => {
   await openExample(page);
-  await waitForChatReady(page, PageObjectId.INPUT);
+  await waitForChatReady(page, PageObjectID.INPUT);
 });
 
 test('mounts open with a usable prompt', async ({ page }) => {
-  await expect(page.getByTestId(PageObjectId.CHAT_WIDGET)).toBeVisible();
-  await expect(page.getByTestId(PageObjectId.INPUT)).toBeEditable();
+  await expect(page.getByTestId(PageObjectID.CHAT_WIDGET)).toBeVisible();
+  await expect(page.getByTestId(PageObjectID.INPUT)).toBeEditable();
 });
 
 test('toggles the sidebar by keyboard and restores the prompt', async ({
   page,
 }) => {
   const toggle = page.getByRole('button', { name: 'Toggle AI Chat' });
-  const input = page.getByTestId(PageObjectId.INPUT);
+  const input = page.getByTestId(PageObjectID.INPUT);
   await toggle.focus();
   await page.keyboard.press('Enter');
   await expect(input).toBeHidden();
@@ -44,7 +44,7 @@ test('toggles the sidebar by keyboard and restores the prompt', async ({
   // move it back before the next key press.
   await toggle.focus();
   await page.keyboard.press('Enter');
-  await waitForChatReady(page, PageObjectId.INPUT);
+  await waitForChatReady(page, PageObjectID.INPUT);
   await expect(input).toBeEditable();
   // `.cds-aichat-sidebar` is the shipped layout class the host puts on its own
   // wrapper, not a chat internal. The host overrides
@@ -66,9 +66,9 @@ test.fixme('keeps focus on the toggle after closing the sidebar', async ({
   const toggle = page.getByRole('button', { name: 'Toggle AI Chat' });
   await toggle.focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByTestId(PageObjectId.INPUT)).toBeHidden();
+  await expect(page.getByTestId(PageObjectID.INPUT)).toBeHidden();
   await expect(toggle).toBeEnabled();
   await expect(toggle).toBeFocused();
   await page.keyboard.press('Enter');
-  await waitForChatReady(page, PageObjectId.INPUT);
+  await waitForChatReady(page, PageObjectID.INPUT);
 });

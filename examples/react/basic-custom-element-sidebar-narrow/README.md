@@ -7,7 +7,7 @@ Docked-sidebar `ChatCustomElement` integration narrowed to a 320px side panel â€
 - Overriding the `--cds-aichat-sidebar-width` custom property to `320px` so the panel sits below the `360px` default and the chat switches to its compact responsive layout.
 - Importing `@carbon/ai-chat/css/chat-sidebar-layout.css` to reuse the library's sidebar classes (`cds-aichat-sidebar`, `--closing`, `--closed`).
 - Mounting `ChatCustomElement` inside a host element positioned as a fixed sidebar by those classes.
-- Toggling the chat open and closed from a host header button via `ChatInstance.changeView`.
+- Toggling the chat open and closed from a host header button via `ChatUIInstance.changeView`.
 - Driving the slide-in and slide-out animation with the `onViewChange` and `onViewPreChange` lifecycle hooks so the chat only unmounts after the CSS transition completes.
 
 ## When to use this pattern
@@ -26,7 +26,7 @@ Docked-sidebar `ChatCustomElement` integration narrowed to a 320px side panel â€
 | `onViewPreChange` | `@carbon/ai-chat` / component prop | Delays the view change so the slide-out animation can finish first. |
 | `BusEventViewChange` | `@carbon/ai-chat` / event payload | Carries `newViewState.mainWindow` for the resting-state handler. |
 | `BusEventViewPreChange` | `@carbon/ai-chat` / event payload | Carries `newViewState.mainWindow` for the pre-change handler. |
-| `ChatInstance.changeView` | `@carbon/ai-chat` / instance method | Opens or closes the chat from the header toggle button. |
+| `ChatUIInstance.changeView` | `@carbon/ai-chat` / instance method | Opens or closes the chat from the header toggle button. |
 | `ViewType` | `@carbon/ai-chat` / enum | Selects `MAIN_WINDOW` or `LAUNCHER` when toggling the view. |
 | `layout.corners` | `@carbon/ai-chat` / config prop | Squares the chat corners to fit the sidebar chrome. |
 | `openChatByDefault` | `@carbon/ai-chat` / config prop | Opens the chat on mount. |

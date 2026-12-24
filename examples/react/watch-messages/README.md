@@ -23,12 +23,12 @@ Shows how to select public messages and conversation status into React while a b
 | Symbol | Package / kind | Role in example |
 | --- | --- | --- |
 | `ChatContainer` | `@carbon/ai-chat` component | Mounts the chat UI as a float launcher. |
-| `instance.state.get()` | `ChatInstance` method | Seeds messages and status. |
-| `instance.state.select()` | `ChatInstance` method | Updates messages and status separately. |
-| `PublicChatState.messages` | `@carbon/ai-chat` state field | Supplies the public transcript. |
-| `PublicChatState.activeResponseId` | `@carbon/ai-chat` state field | Identifies the response for the host to complete. |
-| `PublicChatState.status` | `@carbon/ai-chat` state field | Supplies the current conversation phase. |
-| `instance.messaging.upsertMessage()` | `ChatInstance` method | Publishes partial and complete response snapshots. |
+| `instance.state.get()` | `ChatUIInstance` method | Seeds messages and status. |
+| `instance.state.select()` | `ChatUIInstance` method | Updates messages and status separately. |
+| `ChatUIState.messages` | `@carbon/ai-chat` state field | Supplies the public transcript. |
+| `ChatUIState.activeResponseID` | `@carbon/ai-chat` state field | Identifies the response for the host to complete. |
+| `ChatUIState.status` | `@carbon/ai-chat` state field | Supplies the current conversation phase. |
+| `instance.messaging.upsertMessage()` | `ChatUIInstance` method | Publishes partial and complete response snapshots. |
 | `MessageState` | `@carbon/ai-chat` enum | Marks the response as streaming or complete. |
 
 ## Run it

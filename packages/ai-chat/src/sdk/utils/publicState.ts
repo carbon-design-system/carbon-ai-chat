@@ -10,7 +10,7 @@
 import cloneDeep from 'lodash-es/cloneDeep.js';
 
 import { ConversationState } from '../../types/state/ConversationState';
-import { PublicChatState } from '../../types/instance/PublicChatState';
+import { ChatUIState } from '../../types/instance/PublicChatState';
 import { deepFreeze } from './lang/objectUtils';
 import { selectHasInFlightUpload, selectInputState } from '../store/selectors';
 import type { TrackedUpload } from '../../types/state/InputState';
@@ -31,7 +31,7 @@ import {
 } from './publicMessageItems';
 import type { MessageSlices } from './messageChanges';
 
-type PublicStateField = keyof PublicChatState | 'history';
+type PublicStateField = keyof ChatUIState | 'history';
 
 /**
  * One public field: the state values it's built from, and how to build it.
@@ -161,7 +161,7 @@ const PUBLIC_FIELD_ORDER: readonly PublicStateField[] = [
   'isMessageLoadingCounter',
   'isMessageLoadingText',
   'isHydratingCounter',
-  'activeResponseId',
+  'activeResponseID',
   'input',
   'customPanels',
   'workspace',
@@ -244,8 +244,8 @@ const fieldDefinitions: readonly PublicStateFieldDefinition[] = [
     project: ([value]) => value,
   },
   {
-    name: 'activeResponseId',
-    sources: (state) => [state.assistantMessageState.activeResponseId ?? null],
+    name: 'activeResponseID',
+    sources: (state) => [state.assistantMessageState.activeResponseID ?? null],
     project: ([value]) => value,
   },
   {
@@ -345,8 +345,8 @@ export class PublicStateSnapshotCache {
     );
   }
 
-  createSnapshot(state: ConversationState): PublicChatState {
-    const snapshot = {} as PublicChatState;
+  createSnapshot(state: ConversationState): ChatUIState {
+    const snapshot = {} as ChatUIState;
 
     this.definitions.forEach((definition) => {
       const sources = definition.sources(state);
@@ -374,9 +374,17 @@ export class PublicStateSnapshotCache {
     state: ConversationState,
     localItemID: string
   ): string | undefined {
-    return itemIDsByLocalID(flatItemPlans(this.getItemPlan(state))).get(
-      localItemID
-    );
+    return this.messageItemIDsByLocalID(state).get(localItemID);
+  }
+
+  /**
+   * Each drawn item's public ID in a state, keyed by the ID of the local item it draws. The same
+   * map comes back while the plan of `messageItems` doesn't change.
+   */
+  messageItemIDsByLocalID(
+    state: ConversationState
+  ): ReadonlyMap<string, string> {
+    return itemIDsByLocalID(flatItemPlans(this.getItemPlan(state)));
   }
 
   /**

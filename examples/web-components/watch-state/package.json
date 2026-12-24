@@ -3,7 +3,7 @@
   "version": "1.26.0",
   "private": true,
   "type": "module",
-  "description": "An example showing how to watch ChatInstance state changes as a web component.",
+  "description": "An example showing how to watch ChatUIInstance state changes as a web component.",
   "scripts": {
     "start": "vite",
     "build": "vite build"

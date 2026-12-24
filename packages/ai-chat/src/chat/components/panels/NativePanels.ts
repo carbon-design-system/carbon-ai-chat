@@ -22,7 +22,7 @@ import type DisclaimerBody from './native/DisclaimerBody';
 import { renderPanelHeader } from './native/panelHeader';
 import type { AppState } from '../../../types/state/AppState';
 import { ChatWidthBreakpoint } from '../../../types/state/AppState';
-import { PageObjectId } from '../../../testing/PageObjectId';
+import { PageObjectID } from '../../../testing/PageObjectId';
 import { shallowEqual } from '../../../sdk/store/appStore';
 import {
   ExtensionHosts,
@@ -64,13 +64,15 @@ const PANEL_PRIORITY: Record<PanelName, number> = {
 
 /**
  * The test ids the built-in panels carry, so tests and hosts can find them by
- * `PageObjectId`. The same four frames carry them on main.
+ * `PageObjectId`. Main gives the first four frames theirs; the iframe frame's
+ * id is new.
  */
-const PANEL_TEST_ID: Partial<Record<PanelName, PageObjectId>> = {
-  error: PageObjectId.CATASTROPHIC_PANEL,
-  hydration: PageObjectId.HYDRATING_PANEL,
-  custom: PageObjectId.CUSTOM_PANEL,
-  disclaimer: PageObjectId.DISCLAIMER_PANEL,
+const PANEL_TEST_ID: Partial<Record<PanelName, PageObjectID>> = {
+  error: PageObjectID.CATASTROPHIC_PANEL,
+  hydration: PageObjectID.HYDRATING_PANEL,
+  custom: PageObjectID.CUSTOM_PANEL,
+  disclaimer: PageObjectID.DISCLAIMER_PANEL,
+  iframe: PageObjectID.IFRAME_PANEL,
 };
 
 /** The language pack strings the panels read; the type and selector both derive from it. */
@@ -672,7 +674,7 @@ class NativePanels extends NativeChatView {
                     <div slot="footer" class="cds-aichat--disclaimer__footer">
                       <cds-button
                         class="cds-aichat--disclaimer__accept-button"
-                        data-testid=${PageObjectId.DISCLAIMER_ACCEPT_BUTTON}
+                        data-testid=${PageObjectID.DISCLAIMER_ACCEPT_BUTTON}
                         size=${this.buttonSize}
                         .disabled=${!this.hasReadDisclaimer}
                         role="button"

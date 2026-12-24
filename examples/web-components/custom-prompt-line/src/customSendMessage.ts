@@ -11,10 +11,10 @@
  * A local assistant transport for the custom prompt line.
  * Start at customSendMessage: addMessage echoes the supplied text.
  */
-import { type PublicConfig, MessageResponseTypes } from '@carbon/ai-chat';
+import { type ChatUIConfig, MessageResponseTypes } from '@carbon/ai-chat';
 
 export const customSendMessage: NonNullable<
-  PublicConfig['messaging']
+  ChatUIConfig['messaging']
 >['customSendMessage'] = async (request, _options, instance) => {
   if (request.input.text === 'fail') {
     throw new Error('Demo send failed. Edit the message and try again.');

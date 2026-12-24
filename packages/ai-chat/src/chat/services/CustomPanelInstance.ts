@@ -11,7 +11,7 @@ import cloneDeep from 'lodash-es/cloneDeep.js';
 import isEqual from 'lodash-es/isEqual.js';
 import {
   CustomPanelConfigOptions,
-  WorkspaceCustomPanelConfigOptions,
+  WorkspaceCustomPanelOpenOptions,
   CustomPanelInstance,
   CustomPanelOpenOptions,
   PanelType,
@@ -166,7 +166,7 @@ function createCustomPanelInstance(
       };
     }
     return {
-      workspaceId: workspaceID,
+      workspaceID,
       additionalData: workspaceValues.working,
       message:
         localMessageItem &&
@@ -318,7 +318,7 @@ function createCustomPanelInstance(
 
   const customPanelInstance: CustomPanelInstance = {
     async open(
-      options?: CustomPanelOpenOptions | WorkspaceCustomPanelConfigOptions
+      options?: CustomPanelOpenOptions | WorkspaceCustomPanelOpenOptions
     ) {
       // The history panel has no options to show, so it ignores them. It only draws with history on, so opening it
       // otherwise would report a panel nobody sees.
@@ -345,12 +345,12 @@ function createCustomPanelInstance(
         await closeWorkspaceForNext(customPanelInstance.close, serviceManager);
       }
 
-      // For workspace panels, extract and store workspaceId and additionalData if provided
+      // For workspace panels, extract and store workspaceID and additionalData if provided
       if (panelType === PanelType.WORKSPACE && options) {
-        const workspaceOptions = options as WorkspaceCustomPanelConfigOptions;
-        if (workspaceOptions.workspaceId || workspaceOptions.additionalData) {
+        const workspaceOptions = options as WorkspaceCustomPanelOpenOptions;
+        if (workspaceOptions.workspaceID || workspaceOptions.additionalData) {
           const action = viewActions.setWorkspacePanelData({
-            workspaceID: workspaceOptions.workspaceId,
+            workspaceID: workspaceOptions.workspaceID,
             additionalData: workspaceOptions.additionalData,
           });
           workspaceValues = {
@@ -425,6 +425,6 @@ function createCustomPanelInstance(
 export {
   closeWorkspaceForNext,
   createCustomPanelInstance,
-  CustomPanelInstance,
+  type CustomPanelInstance,
   setWorkspaceCardSource,
 };

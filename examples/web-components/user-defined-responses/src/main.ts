@@ -12,14 +12,14 @@
  *
  * Demonstrates: rendering `user_defined` response items via
  * `renderUserDefinedResponse` (returning an HTMLElement), with
- * `STATE_CHANGE` tracking of `activeResponseId`. Tracked elements are
+ * `STATE_CHANGE` tracking of `activeResponseID`. Tracked elements are
  * stored in a Map so the parent component can mutate their content as
  * the active response changes.
  *
  * APIs exercised:
  *   - `<cds-aichat-custom-element>`
  *   - `renderUserDefinedResponse` (returns an `HTMLElement`)
- *   - `BusEventType.STATE_CHANGE` for `activeResponseId`
+ *   - `BusEventType.STATE_CHANGE` for `activeResponseID`
  *   - `MessageResponseTypes.USER_DEFINED` (see `./customSendMessage.ts`)
  *
  * Start reading at: `renderUserDefinedCallback` and the `updated()` hook.
@@ -31,8 +31,8 @@ import {
   BusEventType,
   type BusEvent,
   type BusEventStateChange,
-  type ChatInstance,
-  type PublicConfig,
+  type ChatUIInstance,
+  type ChatUIConfig,
   type RenderUserDefinedState,
   type UserDefinedItem,
 } from '@carbon/ai-chat';
@@ -41,7 +41,7 @@ import { customElement, state } from 'lit/decorators.js';
 
 import { customSendMessage } from './customSendMessage';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   // Routes outgoing messages through the local mock instead of a real backend so the example runs offline.
   messaging: {
     customSendMessage,
@@ -75,24 +75,24 @@ export class Demo extends LitElement {
   `;
 
   @state()
-  accessor activeResponseId: string | null = null;
+  accessor activeResponseID: string | null = null;
 
-  // Each rendered user_defined element is kept alongside its source data so `updated()` can re-render its content imperatively when `activeResponseId` changes; the chat owns these nodes' lifetimes, not Lit.
+  // Each rendered user_defined element is kept alongside its source data so `updated()` can re-render its content imperatively when `activeResponseID` changes; the chat owns these nodes' lifetimes, not Lit.
   private _userDefinedElements = new Map<HTMLElement, TrackedElementData>();
 
-  onBeforeRender = (instance: ChatInstance) => {
+  onBeforeRender = (instance: ChatUIInstance) => {
     // Seed from the current state so the very first render reflects an already-active response when the chat reopens with history.
     const initialState = instance.getState();
-    this.activeResponseId = initialState.activeResponseId ?? null;
+    this.activeResponseID = initialState.activeResponseID ?? null;
 
-    // BusEventType.STATE_CHANGE: mirror `activeResponseId` into a reactive @state so Lit's `updated()` lifecycle fires and tracked elements can refresh.
+    // BusEventType.STATE_CHANGE: mirror `activeResponseID` into a reactive @state so Lit's `updated()` lifecycle fires and tracked elements can refresh.
     instance.on({
       type: BusEventType.STATE_CHANGE,
       handler: (event: BusEvent) => {
         const { previousState, newState } = event as BusEventStateChange;
         // Guard against unrelated state changes so we only re-render when the active response actually flipped.
-        if (previousState?.activeResponseId !== newState?.activeResponseId) {
-          this.activeResponseId = newState.activeResponseId ?? null;
+        if (previousState?.activeResponseID !== newState?.activeResponseID) {
+          this.activeResponseID = newState.activeResponseID ?? null;
         }
       },
     });
@@ -100,7 +100,7 @@ export class Demo extends LitElement {
 
   protected updated(changedProperties: PropertyValues): void {
     // Lit cannot re-render the chat-owned children declaratively, so when the tracked id changes we walk the Map and mutate each detached element directly.
-    if (changedProperties.has('activeResponseId')) {
+    if (changedProperties.has('activeResponseID')) {
       for (const [el, data] of this._userDefinedElements) {
         // Drop entries whose host node has been removed from the DOM by the chat to keep the Map from leaking across long sessions.
         if (!el.isConnected) {
@@ -114,18 +114,18 @@ export class Demo extends LitElement {
 
   private updateElementContent(el: HTMLElement, data: TrackedElementData) {
     const isLatest =
-      Boolean(this.activeResponseId) &&
-      data.fullMessageId === this.activeResponseId;
+      Boolean(this.activeResponseID) &&
+      data.fullMessageId === this.activeResponseID;
     el.innerHTML = `
       ${data.text}
-      <div>Latest response id: ${this.activeResponseId ?? 'none yet'}</div>
+      <div>Latest response id: ${this.activeResponseID ?? 'none yet'}</div>
       <div>Is this the most recent message? ${isLatest ? 'Yes' : 'Nope'}</div>
     `;
   }
 
   renderUserDefinedCallback = (
     state: RenderUserDefinedState,
-    _instance: ChatInstance
+    _instance: ChatUIInstance
   ): HTMLElement | null => {
     const messageItem = state.messageItem as UserDefinedItem | undefined;
 
@@ -139,7 +139,7 @@ export class Demo extends LitElement {
         text: messageItem.user_defined.text as string,
         fullMessageId: state.fullMessage?.id,
       };
-      // Register before the first paint so the element is already tracked if `activeResponseId` flips on the very next tick.
+      // Register before the first paint so the element is already tracked if `activeResponseID` flips on the very next tick.
       this._userDefinedElements.set(el, data);
       this.updateElementContent(el, data);
       return el;

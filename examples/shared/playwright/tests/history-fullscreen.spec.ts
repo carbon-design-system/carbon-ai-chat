@@ -20,7 +20,7 @@
  * a known failure in the Web Components flavor; see the fixme below.
  */
 
-import { PageObjectId } from '@carbon/ai-chat/server';
+import { PageObjectID } from '@carbon/ai-chat/server';
 import { expect, openExample, test, waitForChatReady } from '../helpers';
 
 const RESTORED_REQUEST = "Let's use this as the master invoice document.";
@@ -29,12 +29,12 @@ const PICKED_REQUEST =
 
 test.beforeEach(async ({ page }) => {
   await openExample(page);
-  await waitForChatReady(page, PageObjectId.INPUT);
+  await waitForChatReady(page, PageObjectID.INPUT);
 });
 
 test('mounts with a usable prompt', async ({ page }) => {
-  await expect(page.getByTestId(PageObjectId.CHAT_WIDGET)).toBeVisible();
-  await expect(page.getByTestId(PageObjectId.INPUT)).toBeEditable();
+  await expect(page.getByTestId(PageObjectID.CHAT_WIDGET)).toBeVisible();
+  await expect(page.getByTestId(PageObjectID.INPUT)).toBeEditable();
 });
 
 test('replaces the conversation with a pinned one from the history panel', async ({
@@ -47,7 +47,7 @@ test('replaces the conversation with a pinned one from the history panel', async
     target.startsWith('web-components-'),
     'The history list renders below the viewport.'
   );
-  const messages = page.getByTestId(PageObjectId.MAIN_PANEL);
+  const messages = page.getByTestId(PageObjectID.MAIN_PANEL);
   await expect(
     messages.getByText(RESTORED_REQUEST, { exact: true })
   ).toBeVisible();

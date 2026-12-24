@@ -15,14 +15,14 @@
  * so the send path stays deliberately plain.
  *
  * APIs exercised:
- *   - `ChatInstance.messaging.addMessage`
+ *   - `ChatUIInstance.messaging.addMessage`
  *   - `MessageResponseTypes.TEXT`
  *
  * Start reading at: `customSendMessage()`.
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   CustomSendMessageOptions,
   MessageRequest,
   MessageResponseTypes,
@@ -32,7 +32,7 @@ import {
 async function customSendMessage(
   request: MessageRequest,
   _requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   // The chat sends an empty message on first open as a welcome handshake. Here the
   // restored history is the opening content, so there is nothing to reply to.

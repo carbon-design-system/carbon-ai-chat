@@ -9,14 +9,14 @@
 
 import '@carbon/web-components/es/components/dropdown/index.js';
 
-import { PublicConfig, HomeScreenConfig } from '@carbon/ai-chat';
+import { ChatUIConfig, HomeScreenConfig } from '@carbon/ai-chat';
 import { html, LitElement } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 
 @customElement('demo-homescreen-switcher')
 export class DemoHomeScreenSwitcher extends LitElement {
   @property({ type: Object })
-  accessor config!: PublicConfig;
+  accessor config!: ChatUIConfig;
 
   dropdownSelected = (event: Event) => {
     const customEvent = event as CustomEvent;

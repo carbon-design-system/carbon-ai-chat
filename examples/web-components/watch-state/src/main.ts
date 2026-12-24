@@ -20,7 +20,7 @@
  *   - `<cds-aichat-container>`
  *   - `BusEventType.STATE_CHANGE`
  *   - `instance.getState()` for the initial snapshot
- *   - `PublicConfig.homescreen` (drives view transitions used in the demo)
+ *   - `ChatUIConfig.homescreen` (drives view transitions used in the demo)
  *
  * Start reading at: `onBeforeRender` and the `STATE_CHANGE` handler.
  */
@@ -31,15 +31,15 @@ import {
   BusEventType,
   type BusEvent,
   type BusEventStateChange,
-  type ChatInstance,
-  type PublicConfig,
+  type ChatUIInstance,
+  type ChatUIConfig,
 } from '@carbon/ai-chat';
 import { css, html, LitElement } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 
 import { customSendMessage } from './customSendMessage';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     customSendMessage,
   },
@@ -71,12 +71,12 @@ export class Demo extends LitElement {
   `;
 
   @state()
-  accessor instance!: ChatInstance;
+  accessor instance!: ChatUIInstance;
 
   @state()
   accessor isHomescreenVisible: boolean = true;
 
-  onBeforeRender = (instance: ChatInstance) => {
+  onBeforeRender = (instance: ChatUIInstance) => {
     this.instance = instance;
 
     // Seed the mirror from `instance.getState()` because STATE_CHANGE only
@@ -87,7 +87,7 @@ export class Demo extends LitElement {
 
     // Subscribe to BusEventType.STATE_CHANGE to mirror chat state into the
     // host UI; this is the canonical hook for observing every public state
-    // mutation emitted by ChatInstance.
+    // mutation emitted by ChatUIInstance.
     instance.on({
       type: BusEventType.STATE_CHANGE,
       handler: (event: BusEvent) => {

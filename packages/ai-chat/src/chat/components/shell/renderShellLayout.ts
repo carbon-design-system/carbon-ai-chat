@@ -18,7 +18,7 @@ import type NativePanels from '../panels/NativePanels';
 import type ChatInput from '../input/ChatInput';
 import type HeaderView from '../header/chat-header';
 import type { HomeScreenProps } from '../homeScreen/home-screen';
-import { PageObjectId } from '../../../testing/PageObjectId';
+import { PageObjectID } from '../../../testing/PageObjectId';
 import { WriteableElementName } from '../../../types/instance/WriteableElements';
 import {
   getShellWriteableElements,
@@ -152,7 +152,7 @@ function renderNormalRegions(
     <div
       slot="messages"
       class="cds-aichat--widget--expand-to-fit"
-      data-testid=${PageObjectId.MAIN_PANEL}>
+      data-testid=${PageObjectID.MAIN_PANEL}>
       ${
         layout.showHomeScreen
           ? html`
@@ -222,7 +222,7 @@ export function renderShellLayout(
         .level=${layer.level}>
         <cds-aichat-shell
           class=${classMap(classes(shell.className))}
-          data-testid=${PageObjectId.CHAT_WIDGET}
+          data-testid=${PageObjectID.CHAT_WIDGET}
           .aiEnabled=${props.aiEnabled}
           .showFrame=${props.showFrame}
           .cornerAll=${props.cornerAll}

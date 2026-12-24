@@ -33,8 +33,8 @@ import '@carbon/ai-chat-components/es/components/launcher/index.js';
 
 import {
   type BusEventViewChange,
-  type ChatInstance,
-  type PublicConfig,
+  type ChatUIInstance,
+  type ChatUIConfig,
   ViewType,
   readCarbonChatSession,
 } from '@carbon/ai-chat';
@@ -50,7 +50,7 @@ const chatWasPreviouslyOpen = previousSession?.viewState.mainWindow === true;
 
 type FloatPhase = 'idle' | 'opening' | 'open' | 'closing' | 'closed';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     // Mocked back-end so the example runs without a server. Replace with a
     // real production implementation.
@@ -80,7 +80,7 @@ export class Demo extends LitElement {
   @state()
   accessor _chatReady = false;
 
-  private _instance: ChatInstance | null = null;
+  private _instance: ChatUIInstance | null = null;
 
   // Guards against the initial VIEW_CHANGE(mainWindow: false) that fires during
   // chat boot — we only trigger the closing animation after the chat has opened.
@@ -135,7 +135,7 @@ export class Demo extends LitElement {
     }
   };
 
-  _onAfterRender = (instance: ChatInstance) => {
+  _onAfterRender = (instance: ChatUIInstance) => {
     this._instance = instance;
     // Force main-window regardless of session state: either the user just
     // clicked our launcher, or we auto-loaded because they were previously in

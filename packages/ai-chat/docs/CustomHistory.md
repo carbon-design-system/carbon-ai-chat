@@ -18,14 +18,14 @@ Include the message's {@link MessageRequest.history | history} property. Its typ
 
 ## Loading history on startup
 
-To load history when the chat opens, define a {@link PublicConfigMessaging.customLoadHistory | customLoadHistory} function in your {@link PublicConfig | config}:
+To load history when the chat opens, define a {@link ChatUIMessagingConfig.customLoadHistory | customLoadHistory} function in your {@link ChatUIConfig | config}:
 
 ```typescript
-import { ChatInstance, HistoryItem } from '@carbon/ai-chat';
+import { ChatUIInstance, HistoryItem } from '@carbon/ai-chat';
 
 const config = {
   messaging: {
-    customLoadHistory: async (instance: ChatInstance) => {
+    customLoadHistory: async (instance: ChatUIInstance) => {
       // Fetch history from your backend. fetchHistoryFromAPI is a stand-in.
       const history: HistoryItem[] = await fetchHistoryFromAPI();
 
@@ -38,16 +38,16 @@ const config = {
 
 This function:
 
-- Receives the {@link ChatInstance | chat instance} as a parameter
+- Receives the {@link ChatUIInstance | chat instance} as a parameter
 - Returns a `Promise<HistoryItem[]>`
 - Runs once while the chat hydrates
 - Can't change after the initial load
 
-The Carbon AI Chat calls {@link ChatInstanceMessaging.insertHistory | insertHistory} with the returned items for you.
+The Carbon AI Chat calls {@link ChatUIInstanceMessaging.insertHistory | insertHistory} with the returned items for you.
 
 ## Manually loading history
 
-For advanced cases like switching between conversations, skip {@link PublicConfigMessaging.customLoadHistory | customLoadHistory} and call {@link ChatInstanceMessaging.insertHistory | insertHistory} directly:
+For advanced cases like switching between conversations, skip {@link ChatUIMessagingConfig.customLoadHistory | customLoadHistory} and call {@link ChatUIInstanceMessaging.insertHistory | insertHistory} directly:
 
 ```typescript
 // Load history manually
@@ -58,7 +58,7 @@ This method:
 
 - Fires {@link BusEventType.HISTORY_BEGIN | HISTORY_BEGIN} and {@link BusEventType.HISTORY_END | HISTORY_END} events
 - Can run multiple times
-- Doesn't clear existing messages (call {@link ChatInstanceMessaging.clearConversation | clearConversation} first if needed)
+- Doesn't clear existing messages (call {@link ChatUIInstanceMessaging.clearConversation | clearConversation} first if needed)
 
 ## Restoring file attachments
 
@@ -93,7 +93,7 @@ const historyItem: HistoryItem = {
 
 See [Structured data](./StructuredData.md) for what the chat renders from a `file` field.
 
-> **Warning**: A raw `File` cannot be serialized, so an {@link InlineFile | inline file} does not survive the round trip — the restored value has no name left to render. Return an {@link ExternalFileReference | reference} from {@link UploadConfig.onFileUpload | onFileUpload} if you persist conversations.
+> **Warning**: A raw `File` cannot be serialized, so an {@link InlineFile | inline file} does not survive the round trip — the restored value has no name left to render. Return an {@link ExternalFileReference | reference} from {@link ChatUIUploadConfig.onFileUpload | onFileUpload} if you persist conversations.
 
 ## Switching between conversations
 
@@ -107,7 +107,7 @@ await instance.messaging.clearConversation();
 await instance.messaging.insertHistory(newConversationHistory);
 ```
 
-{@link ChatInstanceMessaging.clearConversation | clearConversation}:
+{@link ChatUIInstanceMessaging.clearConversation | clearConversation}:
 
 - Restarts the conversation
 - Clears all current assistant messages from the view
@@ -117,9 +117,9 @@ await instance.messaging.insertHistory(newConversationHistory);
 
 ## History loading indicators
 
-With {@link PublicConfigMessaging.customLoadHistory | customLoadHistory}, the Carbon AI Chat shows a fullscreen loading indicator during hydration. You don't need to control the loading state yourself.
+With {@link ChatUIMessagingConfig.customLoadHistory | customLoadHistory}, the Carbon AI Chat shows a fullscreen loading indicator during hydration. You don't need to control the loading state yourself.
 
-But if you call {@link ChatInstanceMessaging.clearConversation | clearConversation} or {@link ChatInstanceMessaging.insertHistory | insertHistory} yourself, you may want to show a loading indicator while you fetch data. Switching conversations is one example:
+But if you call {@link ChatUIInstanceMessaging.clearConversation | clearConversation} or {@link ChatUIInstanceMessaging.insertHistory | insertHistory} yourself, you may want to show a loading indicator while you fetch data. Switching conversations is one example:
 
 ```typescript
 async function switchToConversation(conversationId: string) {
@@ -140,7 +140,7 @@ async function switchToConversation(conversationId: string) {
 }
 ```
 
-{@link ChatInstance.updateIsChatLoadingCounter | updateIsChatLoadingCounter} controls the fullscreen hydration loading state. The indicator shows when the internal counter is above zero. Always pair "increase" with "decrease" so the counter resets.
+{@link ChatUIInstance.updateIsChatLoadingCounter | updateIsChatLoadingCounter} controls the fullscreen hydration loading state. The indicator shows when the internal counter is above zero. Always pair "increase" with "decrease" so the counter resets.
 
 ## The history panel
 
@@ -148,7 +148,7 @@ The sections above load history into the current conversation. The history panel
 
 ### Enabling the panel
 
-Turn the panel on with {@link HistoryConfig | history config} in your {@link PublicConfig | config}:
+Turn the panel on with {@link HistoryConfig | history config} in your {@link ChatUIConfig | config}:
 
 ```ts
 const config = {
@@ -193,7 +193,7 @@ Your slotted panel lives outside the chat. So it needs a way to reach your loade
 
 ### Controlling the panel programmatically
 
-Open and close the panel through {@link CustomPanels | custom panels}:
+Open and close the panel through {@link ChatUIInstanceCustomPanels | custom panels}:
 
 ```ts
 import { PanelType } from '@carbon/ai-chat';
@@ -204,7 +204,7 @@ instance.customPanels.getPanel(PanelType.HISTORY)?.close();
 
 Don't toggle {@link HistoryConfig.isOn | isOn} at runtime to show or hide the panel. Use `open()` and `close()` instead.
 
-To read the panel's current state, use {@link ChatInstance.getState | getState}. This helps when you build a toggle or adapt to mobile. `customPanels.history` is a {@link PublicHistoryPanelState | history panel state} with `isOpen` and `isMobile`. The panel instance itself doesn't expose an `isOpen` property.
+To read the panel's current state, use {@link ChatUIInstance.getState | getState}. This helps when you build a toggle or adapt to mobile. `customPanels.history` is a {@link HistoryPanelState | history panel state} with `isOpen` and `isMobile`. The panel instance itself doesn't expose an `isOpen` property.
 
 ```ts
 const { isOpen, isMobile } = instance.getState().customPanels.history;

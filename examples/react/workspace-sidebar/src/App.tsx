@@ -38,8 +38,8 @@ import {
   BusEventViewChange,
   BusEventViewPreChange,
   ChatCustomElement,
-  ChatInstance,
-  PublicConfig,
+  ChatUIInstance,
+  ChatUIConfig,
   ViewType,
   CornersType,
   RenderUserDefinedState,
@@ -71,7 +71,7 @@ const sleep = (milliseconds: number) =>
  * makes the chat re-render more than it needs to, and makes any effect you key
  * on the config run every render. Keep the reference stable.
  */
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     customSendMessage,
   },
@@ -84,11 +84,11 @@ const config: PublicConfig = {
 };
 
 function App() {
-  const [instance, setInstance] = useState<ChatInstance | null>(null);
+  const [instance, setInstance] = useState<ChatUIInstance | null>(null);
   const [stateText, setStateText] = useState<string>('Initial text');
   const [workspaceData, setWorkspaceData] = useState<{
     type: string | null;
-    workspaceId?: string;
+    workspaceID?: string;
     additionalData?: any;
   }>({ type: null });
 
@@ -101,7 +101,7 @@ function App() {
   >(null);
   const [clickInProgress, setClickInProgress] = useState(false);
 
-  function onBeforeRender(instance: ChatInstance) {
+  function onBeforeRender(instance: ChatUIInstance) {
     setInstance(instance);
 
     // BusEventType.WORKSPACE_PRE_OPEN: begin sidebar expansion before the workspace panel renders so the host frame animates in sync.
@@ -110,7 +110,7 @@ function App() {
       handler: customWorkspacePreOpenHandler,
     });
 
-    // BusEventType.WORKSPACE_OPEN: capture the resolved workspaceId / additionalData payload and stash it for renderWriteableElements.
+    // BusEventType.WORKSPACE_OPEN: capture the resolved workspaceID / additionalData payload and stash it for renderWriteableElements.
     instance.on({
       type: BusEventType.WORKSPACE_OPEN,
       handler: customWorkspaceOpenHandler,
@@ -155,9 +155,9 @@ function App() {
     console.log(data, 'Workspace panel opened');
 
     // Extract workspace data from the event
-    const { workspaceId, additionalData } = data;
+    const { workspaceID, additionalData } = data;
     const type = (additionalData as { type?: string })?.type || null;
-    setWorkspaceData({ type, workspaceId, additionalData });
+    setWorkspaceData({ type, workspaceID, additionalData });
   }
 
   function customWorkspacePreCloseHandler() {
@@ -175,7 +175,10 @@ function App() {
     setWorkspaceData({ type: null });
   }
 
-  const onViewChange = (event: BusEventViewChange, _instance: ChatInstance) => {
+  const onViewChange = (
+    event: BusEventViewChange,
+    _instance: ChatUIInstance
+  ) => {
     if (event.newViewState.mainWindow) {
       setSideBarOpen(true);
     } else {
@@ -186,7 +189,7 @@ function App() {
 
   const onViewPreChange = async (
     event: BusEventViewPreChange,
-    _instance: ChatInstance
+    _instance: ChatUIInstance
   ) => {
     if (!event.newViewState.mainWindow) {
       setSideBarClosing(true);
@@ -214,7 +217,7 @@ function App() {
       const state = instance.getState();
       console.log({ viewState: state.viewState });
       if (state.viewState.mainWindow) {
-        await instance.changeView(ViewType.LAUNCHER);
+        await instance.changeView({ mainWindow: false });
       } else {
         await instance.changeView(ViewType.MAIN_WINDOW);
       }
@@ -224,16 +227,16 @@ function App() {
   };
 
   const renderUserDefinedResponse = useCallback(
-    (state: RenderUserDefinedState, _instance: ChatInstance) => {
+    (state: RenderUserDefinedState, _instance: ChatUIInstance) => {
       const { messageItem } = state;
       if (messageItem) {
         switch (messageItem.user_defined?.user_defined_type) {
           case 'outstanding_orders_card':
             return (
               <OutstandingOrdersCard
-                workspaceId={messageItem.user_defined.workspace_id as string}
+                workspaceID={messageItem.user_defined.workspace_id as string}
                 onMaximize={() => {
-                  const workspaceId = messageItem.user_defined
+                  const workspaceID = messageItem.user_defined
                     ?.workspace_id as string;
                   const additionalData =
                     messageItem.user_defined?.additional_data;
@@ -241,7 +244,7 @@ function App() {
                   // Seed renderWriteableElements synchronously so the panel has content the moment it opens.
                   setWorkspaceData({
                     type: (additionalData as { type?: string })?.type || null,
-                    workspaceId,
+                    workspaceID,
                     additionalData,
                   });
 
@@ -251,7 +254,7 @@ function App() {
                   );
                   if (panel) {
                     panel.open({
-                      workspaceId,
+                      workspaceID,
                       additionalData,
                     });
                   }
@@ -280,7 +283,7 @@ function App() {
             location="workspacePanelElement"
             instance={instance}
             parentStateText={stateText}
-            workspaceId={workspaceData.workspaceId}
+            workspaceID={workspaceData.workspaceID}
             additionalData={workspaceData.additionalData}
           />
         );
@@ -290,7 +293,7 @@ function App() {
           <InventoryStatusExample
             location="workspacePanelElement"
             instance={instance}
-            workspaceId={workspaceData.workspaceId}
+            workspaceID={workspaceData.workspaceID}
             additionalData={workspaceData.additionalData}
           />
         );
@@ -300,7 +303,7 @@ function App() {
           <OutstandingOrdersExample
             location="workspacePanelElement"
             instance={instance}
-            workspaceId={workspaceData.workspaceId}
+            workspaceID={workspaceData.workspaceID}
             additionalData={workspaceData.additionalData}
           />
         );
@@ -309,7 +312,7 @@ function App() {
         component = (
           <SqlEditorExample
             instance={instance}
-            workspaceId={workspaceData.workspaceId}
+            workspaceID={workspaceData.workspaceID}
             additionalData={workspaceData.additionalData}
           />
         );

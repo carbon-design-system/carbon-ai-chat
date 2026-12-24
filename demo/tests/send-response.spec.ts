@@ -8,7 +8,7 @@
 import {
   type BusEventType,
   MessageState,
-  PageObjectId,
+  PageObjectID,
 } from '@carbon/ai-chat/server';
 import type { Page } from '@playwright/test';
 
@@ -143,7 +143,7 @@ const openDemoChat = async (page: Page) => {
   await page.route(/.*ibm-common\.js$/, (route) => route.abort());
   await page.goto('/?settings=%7B%22layout%22%3A%22float%22%7D');
   await openChatWindow(page);
-  await expect(page.getByTestId(PageObjectId.MAIN_PANEL)).toBeVisible();
+  await expect(page.getByTestId(PageObjectID.MAIN_PANEL)).toBeVisible();
 };
 
 test.describe('demo send mode in the chat', () => {

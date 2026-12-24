@@ -5,7 +5,7 @@
  *  LICENSE file in the root directory of this source tree.
  */
 
-import { PageObjectId } from '@carbon/ai-chat/server';
+import { PageObjectID } from '@carbon/ai-chat/server';
 import { test, expect } from './fixtures';
 
 import {
@@ -110,7 +110,7 @@ for (const { framework, layout, surface, chatElement } of TOPOLOGIES) {
     }, PAGE_RULE_COLOR);
 
     await openChatViaLauncher(page);
-    await waitForChatReady(page, { panelTestId: PageObjectId.MAIN_PANEL });
+    await waitForChatReady(page, { panelTestId: PageObjectID.MAIN_PANEL });
 
     await sendChatMessage(page, 'table');
 
