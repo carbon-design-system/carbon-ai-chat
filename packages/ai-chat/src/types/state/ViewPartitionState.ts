@@ -134,9 +134,6 @@ interface ViewPartitionState {
   /** Shows the full-screen loading state while above 0 (#2695). */
   isHydratingCounter: number;
 
-  /** Agent messages that arrived while the chat was out of sight. */
-  numUnreadMessages: number;
-
   /** The saved view half. */
   persistedToBrowserStorage: ViewPersistedState;
 }

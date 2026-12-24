@@ -34,7 +34,6 @@ import type {
   Message,
   SearchResult,
 } from '../../types/messaging/Messages.js';
-import { HumanAgentMessageType } from '../../types/messaging/Messages.js';
 import {
   ACCEPTED_DISCLAIMER,
   ADD_IS_HYDRATING_COUNTER,
@@ -79,13 +78,6 @@ import {
 import type { MountViewState } from './initialState.js';
 import { reactToItemWrites } from './messageItemFlags.js';
 import { createDefaultViewPersistedState } from './persisted.js';
-
-/** Agent messages that never count as unread. */
-const EXCLUDE_HUMAN_AGENT_UNREAD = new Set([
-  HumanAgentMessageType.USER_ENDED_CHAT,
-  HumanAgentMessageType.CHAT_WAS_ENDED,
-  HumanAgentMessageType.RELOAD_WARNING,
-]);
 
 function setHomeScreenOpenState(
   state: ViewPartitionState,
@@ -132,17 +124,14 @@ function handleViewStateChange(
   state: ViewPartitionState,
   viewState: ViewState
 ): ViewPartitionState {
-  // If the main window is opened and the page is visible, mark any unread messages as read.
+  // If the main window is opened and the page is visible, clear the unread indicator.
   let { showUnreadIndicator } = state.persistedToBrowserStorage;
-  let { numUnreadMessages } = state;
   if (viewState.mainWindow && state.isBrowserPageVisible) {
-    numUnreadMessages = 0;
     showUnreadIndicator = false;
   }
 
   return {
     ...state,
-    numUnreadMessages,
     announceMessage: calcAnnouncementForWidgetOpen(state, viewState),
     persistedToBrowserStorage: {
       ...state.persistedToBrowserStorage,
@@ -225,14 +214,9 @@ const viewReducers: Record<string, ViewReducer> = {
     state: ViewPartitionState,
     action: { isVisible: boolean }
   ) => {
-    // If the page becomes visible while the main window is open, then clear the number of unread messages.
-    const isMainWindowOpen =
-      state.persistedToBrowserStorage.viewState.mainWindow;
     return {
       ...state,
       isBrowserPageVisible: action.isVisible,
-      numUnreadMessages:
-        isMainWindowOpen && action.isVisible ? 0 : state.numUnreadMessages,
     };
   },
 
@@ -558,33 +542,13 @@ function isBrowser() {
   return typeof window !== 'undefined' && typeof navigator !== 'undefined';
 }
 
-/**
- * A local item became visible: the home screen closes, and an agent message
- * that arrived out of sight counts as unread.
- */
-function itemShown(
-  state: ViewPartitionState,
-  messageItem: LocalMessageItem,
-  message: Message
-): ViewPartitionState {
-  let next = state;
-  if (next.persistedToBrowserStorage.homeScreenState.isHomeScreenOpen) {
+/** A local item became visible: the home screen closes. */
+function itemShown(state: ViewPartitionState): ViewPartitionState {
+  if (state.persistedToBrowserStorage.homeScreenState.isHomeScreenOpen) {
     // When a message has been sent, we don't want the home screen open anymore.
-    next = setHomeScreenOpenState(next, false);
+    return setHomeScreenOpenState(state, false);
   }
-
-  const agentMessageType = messageItem.item.agent_message_type;
-  const isMainWindowOpen = state.persistedToBrowserStorage.viewState.mainWindow;
-  if (
-    agentMessageType &&
-    (!isMainWindowOpen || !state.isBrowserPageVisible) &&
-    // A request has an input; only messages from the agent count.
-    (message as { input?: unknown }).input === undefined &&
-    !EXCLUDE_HUMAN_AGENT_UNREAD.has(agentMessageType)
-  ) {
-    next = { ...next, numUnreadMessages: next.numUnreadMessages + 1 };
-  }
-  return next;
+  return state;
 }
 
 /** Whether the conversation shows any item of this message. */
@@ -617,9 +581,7 @@ function reactToUpsert(
   }
   if (options?.received) {
     const { localItem } = options.received;
-    return localItem && !message.history?.silent
-      ? itemShown(state, localItem, message)
-      : state;
+    return localItem && !message.history?.silent ? itemShown(state) : state;
   }
   if (
     state.persistedToBrowserStorage.homeScreenState.isHomeScreenOpen &&
@@ -694,16 +656,9 @@ function reactToConversation(
             isHydratingCounter: 0,
           };
     case conversationActions.ADD_LOCAL_MESSAGE_ITEM:
-      return action.message.history?.silent
-        ? state
-        : itemShown(state, action.messageItem, action.message);
+      return action.message.history?.silent ? state : itemShown(state);
     case conversationActions.UPSERT_MESSAGE:
       return reactToUpsert(state, action, after);
-    case conversationActions.HA_SET_IS_CONNECTING:
-      // When connecting, clear any unread messages from a previous conversation.
-      return action.isConnecting && state.numUnreadMessages !== 0
-        ? { ...state, numUnreadMessages: 0 }
-        : state;
     case conversationActions.RESET_PERSISTED_STATE:
       return {
         ...state,
