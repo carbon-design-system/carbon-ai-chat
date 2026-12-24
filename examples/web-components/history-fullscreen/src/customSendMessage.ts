@@ -8,7 +8,7 @@
  */
 
 /**
- * Mock implementation of `PublicConfig.messaging.customSendMessage`.
+ * Mock implementation of `ChatUIConfig.messaging.customSendMessage`.
  *
  * Demonstrates: a fully client-side back-end that branches on the user's
  * input text to produce either a static response, a streamed response via

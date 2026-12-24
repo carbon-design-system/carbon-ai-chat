@@ -26,10 +26,10 @@
  *   - The `--cds-aichat-sidebar-width` custom property, overridden to 320px
  *   - `ChatCustomElement` props `onViewChange` / `onViewPreChange`
  *   - `BusEventViewChange` / `BusEventViewPreChange` payloads
- *   - `ChatInstance.changeView` with `ViewType.MAIN_WINDOW` / `{ mainWindow: false }`
- *   - `PublicConfig.layout.corners` (`CornersType.SQUARE`)
- *   - `PublicConfig.openChatByDefault`
- *   - `PublicConfig.messaging.customSendMessage` (see `./customSendMessage.ts`)
+ *   - `ChatUIInstance.changeView` with `ViewType.MAIN_WINDOW` / `{ mainWindow: false }`
+ *   - `ChatUIConfig.layout.corners` (`CornersType.SQUARE`)
+ *   - `ChatUIConfig.openChatByDefault`
+ *   - `ChatUIConfig.messaging.customSendMessage` (see `./customSendMessage.ts`)
  *
  * Start reading at: the width override in `./App.css`, then `App()` and its
  * view-change handlers.

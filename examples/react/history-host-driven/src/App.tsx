@@ -17,8 +17,8 @@
  *
  * APIs exercised:
  *   - `ChatCustomElement`
- *   - `PublicConfig.messaging.customLoadHistory` (see `./customLoadHistory.ts`)
- *   - `ChatInstance.messaging.clearConversation` / `insertHistory`
+ *   - `ChatUIConfig.messaging.customLoadHistory` (see `./customLoadHistory.ts`)
+ *   - `ChatUIInstance.messaging.clearConversation` / `insertHistory`
  *
  * Start reading at: `App()` then `injectHistory()`.
  */

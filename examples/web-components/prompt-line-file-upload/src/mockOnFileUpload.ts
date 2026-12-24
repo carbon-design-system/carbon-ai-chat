@@ -28,7 +28,7 @@
  * APIs exercised:
  *   - `UploadConfig.onFileUpload`
  *   - `ExternalFileReference`, `StructuredData`, `StructuredField`
- *   - `ChatInstance.messaging.addMessage`
+ *   - `ChatUIInstance.messaging.addMessage`
  *
  * Start reading at: `mockOnFileUpload`, then `doFileUploadResponse`.
  */

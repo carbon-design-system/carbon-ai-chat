@@ -15,8 +15,8 @@
  * `MessageResponseTypes` surface without a real server.
  *
  * APIs exercised:
- *   - `ChatInstance.messaging.addMessage`
- *   - `ChatInstance.messaging.addMessageChunk`
+ *   - `ChatUIInstance.messaging.addMessage`
+ *   - `ChatUIInstance.messaging.addMessageChunk`
  *   - `MessageResponseTypes.TEXT`
  *   - `StreamChunk` (`partial_item`, `complete_item`, `final_response`)
  *   - `CustomSendMessageOptions.signal`

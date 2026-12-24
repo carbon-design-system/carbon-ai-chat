@@ -20,7 +20,7 @@
  *   - `<cds-aichat-container>`
  *   - `BusEventType.STATE_CHANGE`
  *   - `instance.getState()` for the initial snapshot
- *   - `PublicConfig.homescreen` (drives view transitions used in the demo)
+ *   - `ChatUIConfig.homescreen` (drives view transitions used in the demo)
  *
  * Start reading at: `onBeforeRender` and the `STATE_CHANGE` handler.
  */
@@ -87,7 +87,7 @@ export class Demo extends LitElement {
 
     // Subscribe to BusEventType.STATE_CHANGE to mirror chat state into the
     // host UI; this is the canonical hook for observing every public state
-    // mutation emitted by ChatInstance.
+    // mutation emitted by ChatUIInstance.
     instance.on({
       type: BusEventType.STATE_CHANGE,
       handler: (event: BusEvent) => {

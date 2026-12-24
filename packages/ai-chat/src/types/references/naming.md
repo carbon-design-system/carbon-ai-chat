@@ -4,7 +4,7 @@ Load this before you name, rename, or re-qualify a type that [../../aiChatEntry.
 
 ## The rule
 
-A type name is `[Qualifier] Subject [Role]`, in PascalCase.
+A type name is `[Qualifier] Subject [Role]`, in PascalCase. [ADR-0008](../../../../../docs/adr/0008-chat-stores-nothing-in-the-browser.md) decides this rule.
 
 1. **Subject:** what the type is about, as a noun phrase. For a section of the config or the instance, use the property name: `config.header` → `Header`.
 2. **Role:** a type that describes something _about_ its subject ends in a role from the list below. A type that _is_ the thing takes no role: `ServiceDesk`, `LanguagePack`, `MessageRequest`, a component such as `ChatContainer`.
@@ -62,7 +62,7 @@ These keep their own pattern instead of ending in a role:
 | Check | Where | Covers |
 | --- | --- | --- |
 | The bans on type names | The `naming-convention` block in [eslint.config.mjs](../../../../../eslint.config.mjs) | Exported types in `src/types/` and `src/testing/`. Other folders export internal names, such as `PublicStateService`, that no entry reaches |
-| Roles, families, pairs, `Omit`, the bans, and no `ChatSDK` export from either package entry | [publicTypeNames.test.ts](../../../tests/types/publicTypeNames.test.ts) | Every type the entries export, wherever it's declared |
+| Roles, families, pairs, a `ChatUI` name only where a shared pair exists, `Omit`, the bans, and no `ChatSDK` export from either package entry | [publicTypeNames.test.ts](../../../tests/types/publicTypeNames.test.ts) | Every type the entries export, wherever it's declared |
 | `ChatSDK` names are `@experimental` and reached only from the SDK entry | [sdkCategory.test.ts](../../../tests/types/sdkCategory.test.ts) | The SDK entry and both package entries |
 | `ID` in field names | Review | Lint checks type names only |
 

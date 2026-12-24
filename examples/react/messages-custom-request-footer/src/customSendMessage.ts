@@ -15,7 +15,7 @@
  * every message the user sends — so this file only replies with text.
  *
  * APIs exercised:
- *   - `ChatInstance.messaging.addMessage`
+ *   - `ChatUIInstance.messaging.addMessage`
  *   - `MessageResponseTypes.TEXT`
  *
  * Start reading at: the exported `customSendMessage` function near the bottom.
