@@ -8,14 +8,15 @@
  */
 
 import { defineCustomElement } from '@carbon/ai-chat-components/es/globals/register.js';
-import { prefix } from '@carbon/ai-chat-components/es/globals/settings.js';
 import ChatElement from './cds-aichat.js';
+import ChatCustomElement from '../cds-aichat-custom-element/cds-aichat-custom-element.js';
 import '../cds-aichat-container/register.js';
 
 defineCustomElement(ChatElement);
-// The deprecated tag, so markup that still uses it upgrades. Built from the
-// prefix, so a prefixed build registers `<prefix>-aichat-custom-element`.
-defineCustomElement(ChatElement, { name: `${prefix}-aichat-custom-element` });
+// The deprecated tag, so markup that still uses it upgrades. Its 1.x class
+// registers it, as in 1.x, so `customElements.get` returns the class the 1.x
+// modules export, and its `is` follows the prefix.
+defineCustomElement(ChatCustomElement);
 
 export { ChatElement };
 export default ChatElement;

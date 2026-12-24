@@ -7,10 +7,6 @@ collect:
   wc:
     elements:
       allowedAttributeNames:
-        # General
-        - onpanel-content-ready
-        # cds-aichat-chat-input
-        - oncds-aichat-input-handle-change
         # cds-aichat-container
         - ai-disabled
         - ai-enabled
@@ -27,8 +23,8 @@ collect:
         - input
         - is-readonly
         - keyboardshortcuts
+        - launcher
         - layout
-        - lifecycle
         - locale
         - messaging
         - namespace
@@ -40,8 +36,6 @@ collect:
         - should-sanitize-html
         - should-take-focus-if-opens-automatically
         - strings
-        # cds-aichat-native-autocomplete
-        - oncds-aichat-autocomplete-navigated
       allowedAttributeStringValues:
         - "true"
         - "false"

@@ -12,7 +12,7 @@ Render the chat with {@link Chat} in React, or with the `cds-aichat` element in 
 
 The floating window is the same element with the [float layout classes](#floating-layout) on it. Your page adds a launcher button in the corner, and the window opens when a user clicks it. You switch the classes as the chat opens and closes, so you own the timing and the launcher.
 
-> **Deprecated:** {@link ChatContainer} and `cds-aichat-container` still render the built-in floating window, and 2.x keeps them working. Move to {@link Chat} or `cds-aichat` and follow [Floating layout](#floating-layout).
+> **Deprecated:** {@link ChatContainer} and `cds-aichat-container` still render the built-in floating window, but they are deprecated. Move to {@link Chat} or `cds-aichat` and follow [Floating layout](#floating-layout).
 
 For more, see the [React](./React.md) and [web components](./WebComponent.md) guides.
 
@@ -58,11 +58,10 @@ Import the CSS file once in your page:
 @import '@carbon/ai-chat/css/chat-float-layout.css';
 ```
 
-Or, with Sass, include the mixin in your own stylesheet:
+Or, with Sass, load the partial, which emits the same rules:
 
 ```scss
 @use '@carbon/ai-chat/scss/chat-float-layout';
-@include chat-float-layout.float-positioning;
 ```
 
 ### The float classes
@@ -315,7 +314,7 @@ The window is 380px wide by default, with 32px beside it. On a screen under 500p
 
 ### Add a launcher
 
-Your page renders the button that opens the window. The snippets above use the `cds-aichat-launcher` component and its stylesheet. [Launcher](./Launcher.md) covers its position tokens and how to use your own button instead.
+Your page renders the button that opens the window. The snippets above use the `cds-aichat-launcher` component and its stylesheet. [Launcher](./Launcher.md) covers its position tokens. To use your own button instead, open the chat from it with `instance.changeView(ViewType.MAIN_WINDOW)` and hide it while the window is open, as the snippets do with `cds-aichat-launcher--hidden`.
 
 ## Phone layout
 

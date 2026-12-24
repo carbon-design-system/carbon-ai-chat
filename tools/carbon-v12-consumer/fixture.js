@@ -26,7 +26,6 @@ async function mount() {
   const { default: constructor } = await entries[host]();
   const suffix = host === 'aichat' ? 'aichat' : `aichat-${host}`;
   const tag = `PREFIX-${suffix}`;
-  // The deprecated alias tag registers a subclass of the default export.
   const registered = customElements.get(tag);
   if (registered?.is !== tag) {
     throw new Error(`Host static is must match its registered tag: ${tag}`);
@@ -38,9 +37,7 @@ async function mount() {
       module: `es/web-components/cds-${suffix}/index.js`,
       tag,
       attributes,
-      defaultExportRegistered:
-        registered === constructor ||
-        registered.prototype instanceof constructor,
+      defaultExportRegistered: registered === constructor,
       properties: Array.from(constructor.elementProperties.entries())
         .filter(([, options]) => !options.state)
         .map(([name, options]) => ({
@@ -72,7 +69,6 @@ async function mount() {
       chat.style.blockSize = '600px';
     }
     chat.openChatByDefault = true;
-    chat.launcher = { isOn: false };
     chat.messaging = {
       customSendMessage(message) {
         window.consumerState.sent.push(message);

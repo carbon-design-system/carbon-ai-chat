@@ -44,7 +44,7 @@ import '@carbon/ai-chat/es/web-components/cds-aichat/index.js';
   template: `<cds-aichat #chat class="my-chat"></cds-aichat>`,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class AppComponent {
+export class AppComponent implements AfterViewInit {
   @ViewChild('chat', { static: false }) chat!: ElementRef;
 
   ngAfterViewInit() {

@@ -218,7 +218,6 @@ function createChat(prefix, label, state) {
   chat.id = `${label}-chat`;
   chat.style.cssText = 'inline-size:500px;block-size:650px;display:block;';
   chat.openChatByDefault = true;
-  chat.launcher = { isOn: false };
   chat.layout = { showFrame: false };
   chat.injectCarbonTheme = state.theme;
   chat.messaging = {

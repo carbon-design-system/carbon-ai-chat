@@ -102,3 +102,21 @@ test('answers a message through the prefixed build', async ({ page }) => {
   ).toBeVisible();
   await expect(input).toHaveValue('');
 });
+
+test('hides the launcher while open, and reopens from it after closing', async ({
+  page,
+}) => {
+  const launcher = page.getByRole('button', { name: 'Open chat', exact: true });
+  // While the window is open the launcher leaves the accessibility tree.
+  await expect(launcher).toBeHidden();
+
+  await page.getByRole('button', { name: /close|minimi/i }).click();
+  await expect(page.getByTestId(PageObjectId.INPUT)).toBeHidden();
+  await expect(page.locator('acme-aichat')).toHaveClass(
+    /cds-aichat-float--close/
+  );
+  await expect(launcher).toBeVisible();
+
+  await launcher.click();
+  await waitForChatReady(page, PageObjectId.INPUT);
+});
