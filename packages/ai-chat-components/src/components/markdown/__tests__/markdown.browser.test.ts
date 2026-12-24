@@ -402,6 +402,17 @@ HTTP: http://example.com
     });
 
     describe('markdown source', () => {
+      it('ignores text content as a markdown source', async () => {
+        const el = await fixture<MarkdownElementInstance>(
+          html`<cds-aichat-markdown># Hello</cds-aichat-markdown>`
+        );
+
+        await el.updateComplete;
+
+        expect(el.markdown).to.equal('');
+        expect(el.shadowRoot?.querySelector('h1')).to.equal(null);
+      });
+
       it('renders static source from the markdown attribute', async () => {
         const el = await fixture<MarkdownElementInstance>(
           html`<cds-aichat-markdown markdown="# Hello"></cds-aichat-markdown>`
