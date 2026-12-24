@@ -58,6 +58,8 @@ instance.updateAssistantUnreadIndicatorVisibility(true);
 ### After (2.0)
 
 ```tsx
+import '@carbon/ai-chat/css/chat-float-layout.css';
+
 import { Chat, ChatInstance, ViewType } from '@carbon/ai-chat';
 import Launcher from '@carbon/ai-chat-components/es/react/launcher.js';
 import React, { useState } from 'react';
@@ -74,6 +76,7 @@ function App() {
         Close chat
       </button>
       <Chat
+        className={open ? 'cds-aichat-float--open' : 'cds-aichat-float--close'}
         onAfterRender={setInstance}
         onViewChange={(event) => {
           setOpen(event.newViewState.mainWindow);
