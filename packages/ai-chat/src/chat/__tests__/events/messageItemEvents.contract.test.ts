@@ -404,8 +404,15 @@ describe('feedback events', () => {
         (event) => event.interactionType === FeedbackInteractionType.SUBMITTED
       )
     ).toHaveLength(1);
-    // Submitted feedback is read-only, so the checkbox can't change.
-    await waitFor(() => expect(isDisabled(checkbox())).toBe(true));
+    // Submitting closes the popup and disables both thumbs, so it can't reopen.
+    await waitFor(() =>
+      expect(isDisabled(byRole('button', STRINGS.feedback_positiveLabel))).toBe(
+        true
+      )
+    );
+    expect(isDisabled(byRole('button', STRINGS.feedback_negativeLabel))).toBe(
+      true
+    );
   });
 
   it('shows no disclaimer checkbox when feedback sets none', async () => {

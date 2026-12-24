@@ -904,9 +904,6 @@ export interface GenericItemMessageFeedbackOptions {
    * The checkbox gates only the details popup. A thumb whose details are turned off, through
    * {@link GenericItemMessageFeedbackOptions.show_positive_details} or
    * {@link GenericItemMessageFeedbackOptions.show_negative_details}, submits feedback at once and shows no checkbox.
-   *
-   * After feedback is submitted, the popup is read-only and shows the checkbox disabled. The saved feedback doesn't
-   * record the checkbox, so after the conversation reloads it shows unchecked.
    */
   disclaimer_checkbox?: string;
 }
