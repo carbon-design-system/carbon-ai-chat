@@ -27,10 +27,10 @@ import {
   ResolvablePromise,
   resolvablePromise,
 } from '../utils/resolvablePromise';
-import { ChatInstance } from '../../types/instance/ChatInstance';
+import { ChatUIInstance } from '../../types/instance/ChatInstance';
 import {
   EventBusHandler,
-  TypeAndHandler,
+  EventBusSubscription,
 } from '../../types/instance/EventHandlers';
 
 const HANDLER_NOT_FUNCTION = 'The event handler is not a function.';
@@ -51,7 +51,7 @@ interface QueuedFire {
   done: Promise<void>;
 }
 
-class EventBus {
+class ChatEventBus {
   /**
    * This is a map of all the event handlers by type with the map key being the type of event (e.g. "send").
    */
@@ -97,7 +97,7 @@ class EventBus {
    */
   async fire<T extends BusEvent>(
     busEvent: T,
-    instance: ChatInstance,
+    instance: ChatUIInstance,
     isCurrent?: () => boolean
   ) {
     logEvent('Before fire', busEvent);
@@ -181,7 +181,7 @@ class EventBus {
    */
   private async runHandlers<T extends BusEvent>(
     busEvent: T,
-    instance: ChatInstance
+    instance: ChatUIInstance
   ) {
     const { type } = busEvent;
     const handlersForType = this.handlersByType.get(type);
@@ -208,7 +208,7 @@ class EventBus {
    * @param busEvent A single event.
    * @param instance The current instance of the Carbon AI Chat that is passed to the event handlers
    */
-  fireSync<T extends BusEvent>(busEvent: T, instance: ChatInstance) {
+  fireSync<T extends BusEvent>(busEvent: T, instance: ChatUIInstance) {
     logEvent('Before fire', busEvent);
 
     const { type } = busEvent;
@@ -270,7 +270,7 @@ class EventBus {
    * @param handlers The handler or handlers along with the event type to start listening for events.
    * @returns The instance for method chaining.
    */
-  on(handlers: TypeAndHandler | TypeAndHandler[]) {
+  on(handlers: EventBusSubscription | EventBusSubscription[]) {
     const data = asArray(handlers);
     data.forEach(({ type, handler }) => {
       if (!type) {
@@ -296,7 +296,7 @@ class EventBus {
    * {@link on} for a handler the chat registers for itself, which {@link hasHostListeners} doesn't
    * count. Such a handler must not edit the event's payload.
    */
-  onInternal(handlers: TypeAndHandler | TypeAndHandler[]) {
+  onInternal(handlers: EventBusSubscription | EventBusSubscription[]) {
     asArray(handlers).forEach(({ handler }) => {
       if (typeof handler === 'function') {
         this.internalHandlers.add(handler);
@@ -311,8 +311,8 @@ class EventBus {
    * @param handlers The handler or handlers along with the event type to stop listening for events.
    * @returns The instance for method chaining.
    */
-  off(handlers: TypeAndHandler | TypeAndHandler[]) {
-    const data: TypeAndHandler[] = asArray(handlers);
+  off(handlers: EventBusSubscription | EventBusSubscription[]) {
+    const data: EventBusSubscription[] = asArray(handlers);
     data.forEach(({ type, handler }) => {
       const handlersForType = this.handlersByType.get(type);
       if (handlersForType) {
@@ -342,14 +342,20 @@ class EventBus {
    * handler will automatically be removed.
    *
    * @param handlers The handler or handlers along with the event type to start listening for an event.
+   * @param onRemoved Called with a handler's subscription when its event removes it, before the handler runs. An
+   * {@link off} doesn't call it.
    * @returns The instance for method chaining.
    */
-  once(handlers: TypeAndHandler | TypeAndHandler[]) {
+  once(
+    handlers: EventBusSubscription | EventBusSubscription[],
+    onRemoved?: (subscription: EventBusSubscription) => void
+  ) {
     const data = asArray(handlers);
     data.forEach(({ type, handler }) => {
       if (typeof handler === 'function') {
-        const onceHandler = (event: BusEvent, instance: ChatInstance) => {
+        const onceHandler = (event: BusEvent, instance: ChatUIInstance) => {
           this.off({ type, handler: onceHandler });
+          onRemoved?.({ type, handler });
           return handler(event, instance);
         };
         this.onceHandlerSources.set(onceHandler, handler);
@@ -392,4 +398,4 @@ function logEvent(message: string, busEvent: BusEvent) {
   }
 }
 
-export { EventBus };
+export { ChatEventBus };

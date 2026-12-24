@@ -33,8 +33,8 @@ import {
   BusEventWorkspaceOpen,
   BusEventWorkspaceClose,
   ChatCustomElement,
-  ChatInstance,
-  PublicConfig,
+  ChatUIInstance,
+  ChatUIConfig,
   RenderUserDefinedState,
   PanelType,
 } from '@carbon/ai-chat';
@@ -60,7 +60,7 @@ import { SqlEditorExample } from './SqlEditorExample';
  * makes the chat re-render more than it needs to, and makes any effect you key
  * on the config run every render. Keep the reference stable.
  */
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     customSendMessage,
   },
@@ -77,7 +77,7 @@ const config: PublicConfig = {
 };
 
 function App() {
-  const [instance, setInstance] = useState<ChatInstance | null>(null);
+  const [instance, setInstance] = useState<ChatUIInstance | null>(null);
   const [stateText, setStateText] = useState<string>('Initial text');
   const [workspaceData, setWorkspaceData] = useState<{
     type: string | null;
@@ -85,7 +85,7 @@ function App() {
     additionalData?: any;
   }>({ type: null });
 
-  function onBeforeRender(instance: ChatInstance) {
+  function onBeforeRender(instance: ChatUIInstance) {
     setInstance(instance);
 
     // Subscribes to BusEventType.WORKSPACE_PRE_OPEN so hosts can begin loading workspace resources before the panel animates in.
@@ -143,7 +143,7 @@ function App() {
   }
 
   const renderUserDefinedResponse = useCallback(
-    (state: RenderUserDefinedState, _instance: ChatInstance) => {
+    (state: RenderUserDefinedState, _instance: ChatUIInstance) => {
       const { messageItem } = state;
       if (messageItem) {
         switch (messageItem.user_defined?.user_defined_type) {

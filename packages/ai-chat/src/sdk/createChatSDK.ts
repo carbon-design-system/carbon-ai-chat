@@ -10,13 +10,15 @@
 import createHumanAgentService from './services/haa/HumanAgentServiceImpl';
 import { createServiceManager } from './services/loadServices';
 import { attachSlotTracking } from './services/slotTracking';
-import { createConversationInstance } from './services/conversationInstance';
 import type { ServiceManager } from './services/ServiceManager';
 import type { ChatSDKConfig } from '../types/config/ChatSDKConfig';
-import type { ChatInstance } from '../types/instance/ChatInstance';
-import type { ChatSDKInstance } from '../types/instance/ChatSDKInstance';
+import type { ChatUIInstance } from '../types/instance/ChatInstance';
 import type { ConversationAppConfig } from '../types/state/ConversationState';
-import { createHandle, type ChatSDKHandle } from './handle';
+import {
+  createCallbackInstance,
+  createHandle,
+  type ChatSDKHandle,
+} from './handle';
 import { createChatRegistry } from './registry';
 import { createSDKAppConfig } from './sdkAppConfig';
 import { applyConversationConfig } from './services/applyConfig';
@@ -45,7 +47,7 @@ interface ChatSDKBootOptions {
    * Builds the instance that callbacks and events receive from the
    * conversation's members. The prebuilt chat adds its view members here.
    */
-  createInstance?: (serviceManager: ServiceManager) => ChatInstance;
+  createInstance?: (serviceManager: ServiceManager) => ChatUIInstance;
   /**
    * Runs once the chat's services exist, before the agent service and the
    * instance. The prebuilt chat attaches its view partition here.
@@ -180,13 +182,9 @@ async function bootChat(
     options.onServicesCreated?.(serviceManager);
     serviceManager.humanAgentService = createHumanAgentService(serviceManager);
 
-    const conversation: ChatSDKInstance = createConversationInstance(
-      serviceManager,
-      () => conversation
-    );
     serviceManager.instance =
       options.createInstance?.(serviceManager) ??
-      (conversation as ChatInstance);
+      (createCallbackInstance(serviceManager) as ChatUIInstance);
     serviceManager.messageCoordinator.onInstanceReady();
 
     if (options.loadHistory ?? true) {

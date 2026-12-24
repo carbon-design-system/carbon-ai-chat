@@ -10,13 +10,13 @@
 /**
  * Mock backend for the Vitest and happy-dom example.
  *
- * Uses ChatInstance.messaging.addMessage and MessageResponseTypes.TEXT to
+ * Uses ChatUIInstance.messaging.addMessage and MessageResponseTypes.TEXT to
  * show a welcome message and echo user input when you run the app.
  * Start with the empty-input branch for the welcome-message path.
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   CustomSendMessageOptions,
   MessageRequest,
   MessageResponseTypes,
@@ -29,7 +29,7 @@ Send any message to receive an echo response from the mock backend.`;
 async function customSendMessage(
   request: MessageRequest,
   _requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   // the chat runtime fires `customSendMessage` with an empty `input.text`
   // when the widget first opens — that's the hook for the welcome message,

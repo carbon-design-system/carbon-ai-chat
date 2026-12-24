@@ -26,7 +26,7 @@ Replicates the built-in float view by combining `<cds-aichat-custom-element>` wi
 | `@carbon/ai-chat/css/chat-launcher-layout.css` | stylesheet | Supplies `cds-aichat-launcher` / `--hidden` classes. |
 | `messaging.customSendMessage` | property | Mock backend that echoes user input. |
 | `launcher.isOn` | property | Disabled (`false`) so the custom button is the only launcher. |
-| `onAfterRender` | property | Captures `ChatInstance` and marks the chat ready. |
+| `onAfterRender` | property | Captures `ChatUIInstance` and marks the chat ready. |
 | `onViewChange` | property | Suppresses default hide behavior and drives phase transitions. |
 | `instance.changeView(ViewType.MAIN_WINDOW)` | method | Opens the chat on launcher click. |
 | `animationend` | DOM event | Advances the phase machine from opening→open / closing→closed. |

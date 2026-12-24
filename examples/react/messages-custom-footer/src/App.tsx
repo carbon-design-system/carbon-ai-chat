@@ -18,15 +18,15 @@
  * APIs exercised:
  *   - `ChatCustomElement` from `@carbon/ai-chat`
  *   - `RenderCustomMessageFooter` (the `renderCustomMessageFooter` render prop)
- *   - `PublicConfig.layout.showFrame`, `PublicConfig.openChatByDefault`
- *   - `PublicConfig.messaging.customSendMessage`
+ *   - `ChatUIConfig.layout.showFrame`, `ChatUIConfig.openChatByDefault`
+ *   - `ChatUIConfig.messaging.customSendMessage`
  *
  * Start reading at: the `config` constant, then `renderCustomMessageFooter`, then `App()`.
  */
 
 import {
   ChatCustomElement,
-  PublicConfig,
+  ChatUIConfig,
   RenderCustomMessageFooter,
 } from '@carbon/ai-chat';
 import React from 'react';
@@ -37,7 +37,7 @@ import { customSendMessage } from './customSendMessage';
 import '@carbon/styles/css/styles.css';
 import './App.css';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     customSendMessage,
   },

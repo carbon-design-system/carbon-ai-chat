@@ -8,7 +8,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   MessageRequest,
   CustomSendMessageOptions,
   MessageResponseTypes,
@@ -19,7 +19,7 @@ import { CODE } from './constants';
 import { doTextStreaming } from './doText';
 import { sendResponse } from './sendResponse';
 
-function doCode(instance: ChatInstance, requestID?: MessageRequest['id']) {
+function doCode(instance: ChatUIInstance, requestID?: MessageRequest['id']) {
   return sendResponse(instance, {
     id: uuid(),
     request_id: requestID,
@@ -35,7 +35,7 @@ function doCode(instance: ChatInstance, requestID?: MessageRequest['id']) {
 }
 
 function doCodeStreaming(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   requestOptions?: CustomSendMessageOptions,
   requestID?: MessageRequest['id']
 ) {

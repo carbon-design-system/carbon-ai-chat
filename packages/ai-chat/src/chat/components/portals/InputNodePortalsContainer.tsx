@@ -23,11 +23,11 @@ import type {
   ExtensionHostsSnapshot,
 } from '../../services/extensionHosts';
 import type { InputNodeSlotEntry } from '../../utils/inputNodeSlots';
-import type { ChatInstance } from '../../../types/instance/ChatInstance';
+import type { ChatUIInstance } from '../../../types/instance/ChatInstance';
 import type { RenderUserDefinedInputNode } from '../../../types/component/ChatContainer';
 
 interface InputNodePortalsContainerProps {
-  chatInstance: ChatInstance;
+  chatInstance: ChatUIInstance;
   renderUserDefinedInputNode: RenderUserDefinedInputNode;
   /** Owns the input-node entries and the light-DOM host for each one. */
   hosts: ExtensionHosts;

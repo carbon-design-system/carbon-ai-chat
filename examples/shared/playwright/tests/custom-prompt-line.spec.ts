@@ -17,7 +17,7 @@
  * succeeds, and that removing the custom composer restores the built-in draft.
  */
 
-import { PageObjectId } from '@carbon/ai-chat/server';
+import { PageObjectID } from '@carbon/ai-chat/server';
 import type { Page } from '@playwright/test';
 import { expect, openExample, test } from '../helpers';
 
@@ -38,7 +38,7 @@ async function openComposer(page: Page) {
   // The host blocks sends with "Waiting for chat to be ready." until public
   // state reports the chat has loaded.
   await expect(status).toHaveText('');
-  await expect(page.getByTestId(PageObjectId.INPUT)).toBeHidden();
+  await expect(page.getByTestId(PageObjectID.INPUT)).toBeHidden();
 }
 
 test('Enter sends the host draft and clears the editor', async ({ page }) => {
@@ -50,7 +50,7 @@ test('Enter sends the host draft and clears the editor', async ({ page }) => {
   await editor.press('Enter');
   await expect(
     page
-      .getByTestId(PageObjectId.MAIN_PANEL)
+      .getByTestId(PageObjectID.MAIN_PANEL)
       .getByText('You sent: hello there', { exact: true })
   ).toBeVisible();
   await expect(editor).toHaveValue('');
@@ -81,7 +81,7 @@ test('a failed send keeps the draft until an edited retry succeeds', async ({
   });
   await openComposer(page);
   const { editor, alert } = composer(page);
-  const panel = page.getByTestId(PageObjectId.MAIN_PANEL);
+  const panel = page.getByTestId(PageObjectID.MAIN_PANEL);
 
   await editor.fill('fail');
   await editor.press('Enter');
@@ -110,7 +110,7 @@ test('removing the custom composer restores the built-in draft', async ({
   await openComposer(page);
   const { editor } = composer(page);
   const toggle = page.getByRole('checkbox', { name: 'Use custom prompt line' });
-  const builtIn = page.getByTestId(PageObjectId.INPUT);
+  const builtIn = page.getByTestId(PageObjectID.INPUT);
 
   await toggle.uncheck();
   await expect(editor).toHaveCount(0);

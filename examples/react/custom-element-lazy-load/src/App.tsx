@@ -19,13 +19,13 @@
  * APIs exercised:
  *   - `React.lazy` + `Suspense` to defer the chat bundle
  *   - `ChatShell` (overlay shown during bundle + init)
- *   - `PublicConfig.launcher.isOn` + `header.hideMinimizeButton`
+ *   - `ChatUIConfig.launcher.isOn` + `header.hideMinimizeButton`
  *     (load-skeleton-crossfade-specific variances)
  *
  * Start reading at: `LazyChatCustomElement` below and `App()`.
  */
 
-import { PublicConfig } from '@carbon/ai-chat';
+import { ChatUIConfig } from '@carbon/ai-chat';
 import ChatShell from '@carbon/ai-chat-components/es/react/chat-shell.js';
 import React, { Suspense, useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -41,7 +41,7 @@ const LazyChatCustomElement = React.lazy(() =>
   )
 );
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     // Replace with a real production implementation.
     customSendMessage,
