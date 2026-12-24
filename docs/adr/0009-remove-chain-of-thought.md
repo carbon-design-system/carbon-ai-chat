@@ -84,7 +84,7 @@ The shape of both items is worked out in [Reasoning and tool call items #3349](h
 
 | Release | Package | Contract |
 | --- | --- | --- |
-| 1.x | `@carbon/ai-chat` | Change the deprecation notes on `MessageResponseOptions.chain_of_thought`, `ChainOfThoughtStep`, and `ChainOfThoughtStepStatus`. They point to reasoning steps today. Say that `tool_call` items replace them in 2.0.0. |
+| 1.x | `@carbon/ai-chat` | Change the deprecation notes on `MessageResponseOptions.chain_of_thought`, `ChainOfThoughtStep`, and `ChainOfThoughtStepStatus`. They point to reasoning steps today. Say that 2.0.0 will have an alternative for showing tool calls, without naming it while the shape can still change. |
 | 1.x | `@carbon/ai-chat` | No note on the eight `chainOfThought_*` language keys. The 2.0.0 migration guide lists them. |
 | 1.x | `@carbon/ai-chat-components` | No tags and no warning. Like the package's other 2.0.0 breaks, the removal appears only in its 2.0.0 migration guide. |
 | 1.x | both | Nothing changes at runtime, and nothing warns. Chain of thought keeps rendering as it does today. |

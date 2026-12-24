@@ -715,16 +715,16 @@ export interface ItemStreamingMetadata {
  * {@link ChainOfThoughtStep.status}. An icon reflecting this status is rendered
  * in the chain-of-thought view; when omitted, the UI assumes success.
  *
- * @deprecated Removed in 2.0.0, with {@link ChainOfThoughtStep}. In 2.0.0, a `tool_call` response type
- * replaces it, and has a status of its own.
+ * @deprecated Removed in 2.0.0, with {@link ChainOfThoughtStep}. 2.0.0 will have an alternative for
+ * showing tool calls.
  *
  * @category Messaging
  * @category SDK
  */
 export const ChainOfThoughtStepStatus = _ChainOfThoughtStepStatus;
 /**
- * @deprecated Removed in 2.0.0, with {@link ChainOfThoughtStep}. In 2.0.0, a `tool_call` response type
- * replaces it, and has a status of its own.
+ * @deprecated Removed in 2.0.0, with {@link ChainOfThoughtStep}. 2.0.0 will have an alternative for
+ * showing tool calls.
  */
 export type ChainOfThoughtStepStatus = _ChainOfThoughtStepStatus;
 
@@ -732,8 +732,8 @@ export type ChainOfThoughtStepStatus = _ChainOfThoughtStepStatus;
  * A chain of thought step is meant to show tool calls and other steps made by your agent
  * to reach its final answer.
  *
- * @deprecated Removed in 2.0.0, with {@link MessageResponseOptions.chain_of_thought}. In 2.0.0, a
- * `tool_call` response type replaces it, with fields for the tool's name, input, and output.
+ * @deprecated Removed in 2.0.0, with {@link MessageResponseOptions.chain_of_thought}. 2.0.0
+ * will have an alternative for showing tool calls.
  *
  * @category Messaging
  * @category SDK
@@ -2299,8 +2299,8 @@ interface MessageResponseOptions {
    * Reasoning steps can include that kind of detail depending on your use case, but is meant more for user friendly
    * content than debugging technical internal content.
    *
-   * @deprecated Removed in 2.0.0, with the chain-of-thought view. In 2.0.0, a `tool_call` response type
-   * replaces it. Don't move tool calls to {@link MessageResponseOptions.reasoning}.
+   * @deprecated Removed in 2.0.0, with the chain-of-thought view. 2.0.0 will have an alternative for showing
+   * tool calls.
    */
   chain_of_thought?: ChainOfThoughtStep[];
 }
