@@ -444,6 +444,9 @@ describe('input data while the first send waits for the history to load', () => 
   const FILE_DATA: StructuredData = {
     fields: [{ id: 'file', value: 'first' }],
   };
+  const SECOND_FILE_DATA: StructuredData = {
+    fields: [{ id: 'file', value: 'second' }],
+  };
 
   async function heldHistoryChat(onFileUpload: () => Promise<StructuredData>) {
     const backend = fakeBackend({ autoResolve: true });
@@ -507,13 +510,32 @@ describe('input data while the first send waits for the history to load', () => 
     expect(backend.requests).toHaveLength(0);
     const uploadIDs = instance.state.get().pendingUploads.map(({ id }) => id);
     expect(uploadIDs).toHaveLength(2);
-    expect(uploadIDs[0]).toBe(attachedID);
-    expect(instance.state.get().input.structuredData).toEqual({
-      fields: [...RATING.fields, ...FILE_DATA.fields],
-    });
+    expect(uploadIDs).toContain(attachedID);
+    expect(instance.state.get().input.structuredData?.fields).toEqual(
+      expect.arrayContaining([...RATING.fields, ...FILE_DATA.fields])
+    );
+
+    // The next send takes what the rejected one gave back.
     await act(async () => {
-      secondUpload.resolve(FILE_DATA);
+      secondUpload.resolve(SECOND_FILE_DATA);
     });
+    await waitFor(() =>
+      expect(instance.state.get().hasInFlightUploads).toBe(false)
+    );
+    await act(async () => {
+      await instance.messaging.send('retry');
+    });
+    expect(backend.texts()).toEqual(['retry']);
+    const fields = backend.requests[0].request.input.structured_data?.fields;
+    expect(fields).toHaveLength(3);
+    expect(fields).toEqual(
+      expect.arrayContaining([
+        ...RATING.fields,
+        ...FILE_DATA.fields,
+        ...SECOND_FILE_DATA.fields,
+      ])
+    );
+    expect(instance.state.get().pendingUploads).toEqual([]);
   });
 
   it('goes out with the first send only, when a second send starts meanwhile', async () => {
