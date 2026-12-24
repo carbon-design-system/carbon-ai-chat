@@ -27,7 +27,7 @@ import {
   watchPayloadEdits,
 } from '../../sdk/utils/messageEventOwnership';
 
-import { deepFreeze } from '../../sdk/utils/lang/objectUtils';
+import { deepFreezeCopy } from '../../sdk/utils/lang/objectUtils';
 import { consoleError } from '../../sdk/utils/miscUtils';
 
 import { Message } from '../../types/messaging/Messages';
@@ -153,11 +153,15 @@ function createCustomPanelInstance(
         message: fullMessage,
         localItems: { [localMessageItem.ui_state.id]: localMessageItem },
       });
+      // Values the working copy shares with the stored message keep the stored message's freeze state.
       if (Object.isFrozen(fullMessage)) {
-        deepFreeze(working.message);
+        deepFreezeCopy(working.message, fullMessage);
       }
       if (Object.isFrozen(localMessageItem.item)) {
-        deepFreeze(working.localItems[localMessageItem.ui_state.id].item);
+        deepFreezeCopy(
+          working.localItems[localMessageItem.ui_state.id].item,
+          localMessageItem.item
+        );
       }
       workspaceMessages = {
         message: fullMessage,
@@ -425,6 +429,6 @@ function createCustomPanelInstance(
 export {
   closeWorkspaceForNext,
   createCustomPanelInstance,
-  CustomPanelInstance,
+  type CustomPanelInstance,
   setWorkspaceCardSource,
 };

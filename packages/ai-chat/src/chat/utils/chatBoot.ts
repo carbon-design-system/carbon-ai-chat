@@ -10,7 +10,6 @@
 import dayjs from 'dayjs';
 import LocalizedFormat from 'dayjs/plugin/localizedFormat.js';
 import merge from 'lodash-es/merge.js';
-import cloneDeep from 'lodash-es/cloneDeep.js';
 import isEqual from 'lodash-es/isEqual.js';
 
 import { createChatSDK } from '../../sdk/createChatSDK';
@@ -312,7 +311,7 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
 
     updateAssistantUnreadIndicatorVisibility: (isVisible: boolean) => {
       consoleWarn(
-        'instance.updateAssistantUnreadIndicatorVisibility is deprecated. Use launcher.showUnreadIndicator to configure this behavior.'
+        'instance.updateAssistantUnreadIndicatorVisibility is deprecated, and 2.0.0 removes it with the built-in launcher. Show the unread state on your own launcher, such as with show-unread-indicator on cds-aichat-launcher.'
       );
       debugLog(
         'Called instance.updateAssistantUnreadIndicatorVisibility',
@@ -447,10 +446,6 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
         options: AddMessageOptions = {}
       ) => {
         debugLog('Called instance.messaging.addMessage', message, options);
-        // The chat writes its defaults onto the message, which a frozen one can't take.
-        if (Object.isFrozen(message)) {
-          message = cloneDeep(message);
-        }
         if (
           serviceManager.messageCoordinator.isRequestFromPreviousConversation(
             message.request_id
@@ -477,6 +472,11 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
           consoleError('Error in addMessageChunk', error);
           throw error;
         }
+      },
+
+      updateRequest: async (requestID, edit) => {
+        debugLog('Called instance.messaging.updateRequest', requestID, edit);
+        serviceManager.messageCoordinator.updateRequest(requestID, edit);
       },
 
       ...conversation.messaging,

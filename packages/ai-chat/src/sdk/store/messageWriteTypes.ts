@@ -12,6 +12,7 @@ import type { LocalMessageItem } from '../../types/messaging/LocalMessageItem';
 import type {
   GenericItem,
   MessageRequest,
+  MessageResponse,
 } from '../../types/messaging/Messages';
 import type { DeepPartial } from '../../types/utilities/DeepPartial';
 
@@ -57,6 +58,12 @@ interface MessageWriteOptions {
    * began. The write is dropped when a restart happened since.
    */
   restartCount?: number;
+
+  /**
+   * For a write from `addMessage` or `final_response`: the object the caller passed in, which
+   * the chat copied. Freezing the copy leaves alone every value it still shares with this one.
+   */
+  callerMessage?: MessageResponse;
 
   /** Set by the coordinator on a write from `addMessage` or `final_response`. */
   received?: ReceivedLocalItems;

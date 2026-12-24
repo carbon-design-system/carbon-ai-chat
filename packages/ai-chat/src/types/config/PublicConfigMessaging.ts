@@ -34,6 +34,10 @@ export interface PublicConfigMessaging extends ChatSDKConfigMessaging<ChatInstan
    * If no response arrives in this window, the chat shows an error and sends an abort signal to
    * {@link PublicConfigMessaging.customSendMessage}. Calling {@link ChatInstanceMessaging.addMessage},
    * {@link ChatInstanceMessaging.addMessageChunk}, or {@link ChatInstanceMessaging.upsertMessage} ends this timeout window.
+   *
+   * @deprecated Unchanged on 1.x. In 2.0.0 the chat no longer times out a request, and this setting is removed. Time
+   * the request in your {@link PublicConfigMessaging.customSendMessage} and reject its promise. To switch now, set this
+   * to `0`.
    */
   messageTimeoutSecs?: number;
 
@@ -49,6 +53,8 @@ export interface PublicConfigMessaging extends ChatSDKConfigMessaging<ChatInstan
    * Without it, every send fails, the welcome request included. The message shows as failed,
    * {@link PublicConfig.onError} reports a message communication error, and {@link ChatInstanceMessaging.send} rejects with
    * an error that names this field.
+   *
+   * Returning nothing instead of a promise is deprecated. 2.0.0 requires a promise.
    */
   customSendMessage?: (
     request: MessageRequest,
@@ -61,6 +67,9 @@ export interface PublicConfigMessaging extends ChatSDKConfigMessaging<ChatInstan
    * this function is defined, it will be used instead of any other mechanism for fetching history.
    *
    * If this function is mutated after it was initially called, the chat does not re-call it.
+   *
+   * The chat copies each message you return, as {@link ChatInstanceMessaging.insertHistory} does. Your items stay as
+   * they were and aren't frozen. To know a message's ID, set `id` yourself.
    */
   customLoadHistory?: (instance: ChatInstance) => Promise<HistoryItem[]>;
 
@@ -70,6 +79,11 @@ export interface PublicConfigMessaging extends ChatSDKConfigMessaging<ChatInstan
    * {@link ChatInstanceMessaging.addMessage} or {@link ChatInstanceMessaging.addMessageChunk} being called after this
    * message was sent. If neither of those methods are called with in the window defined here, the loading indicator
    * will be shown.
+   *
+   * @deprecated Unchanged on 1.x. In 2.0.0 the chat no longer shows the loading indicator on its own, and this setting
+   * is removed. Drive the indicator with {@link ChatInstance.updateIsMessageLoadingCounter}, or read
+   * `instance.state.get().status`, which is `'submitted'` while the chat waits for a reply. To switch now, set this
+   * to `0`.
    */
   messageLoadingIndicatorTimeoutSecs?: number;
 
@@ -81,7 +95,9 @@ export interface PublicConfigMessaging extends ChatSDKConfigMessaging<ChatInstan
    *
    * Without it, the two flows reach the same result by their own route.
    * {@link ChatInstanceMessaging.addMessageChunk} shows the button on the first partial
-   * chunk marked `cancellable`. {@link ChatInstanceMessaging.upsertMessage} shows it on
+   * chunk marked `cancellable`, and hides it at the response's
+   * {@link FinalResponseChunk | `final_response` chunk}.
+   * {@link ChatInstanceMessaging.upsertMessage} shows it on
    * the first upsert recorded as {@link MessageState.STREAMING} whose message carries
    * `streaming_metadata.cancellable`, and hides it once that message reaches
    * {@link MessageState.COMPLETE} or {@link MessageState.ERROR}.

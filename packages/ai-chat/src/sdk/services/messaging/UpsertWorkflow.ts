@@ -57,6 +57,10 @@ import {
   streamItemID,
 } from '../../utils/messageUtils';
 import { consoleError } from '../../utils/miscUtils';
+import {
+  messageLocalItemIDs,
+  topLevelLocalIDsOf,
+} from '../../utils/messageScans';
 import { hasDisplayableContentForItem } from '../../utils/streamingUtils';
 import { ServiceManager } from '../ServiceManager';
 
@@ -426,7 +430,7 @@ class UpsertWorkflow {
     }
     const { restartCount: initialRestartCount } = stamp;
 
-    // Fill in `history.timestamp`, `thread_id`, and `ui_state_internal` defaults the
+    // Fill in `history.timestamp` and `ui_state_internal` defaults the
     // way `addMessage` does. Without these, message components render-crash because
     // they read `message.history.timestamp` directly.
     const result = addDefaultsToMessage(
@@ -479,10 +483,7 @@ class UpsertWorkflow {
     const originalLocalIDs =
       holdFromIndex === Infinity
         ? []
-        : previousState.assistantMessageState.localMessageIDs.filter(
-            (id) =>
-              previousState.allMessageItemsByID[id]?.fullMessageID === messageID
-          );
+        : [...topLevelLocalIDsOf(previousState, messageID, 'pause filter')];
     // Marked before the copy, so the slot events' message keeps the mark too.
     this.keepTurnFailureMark(messageID, result);
     const ownedResult = this.incomingMessageService.copyNativeMessage(result);
@@ -982,7 +983,10 @@ class UpsertWorkflow {
     let result = await updater(previousMessage);
     this.markDroppedByRestart(stamp);
 
-    result = this.incomingMessageService.prepareUpsertMessage(result);
+    result = this.incomingMessageService.prepareUpsertMessage(
+      result,
+      previousMessage
+    );
     if (isRequest(result) || hasLiveHumanAgentMessage(result)) {
       throw new TypeError(
         'upsertMessage: updater must return an assistant message, not a request or a human-agent message.'
@@ -1044,13 +1048,14 @@ class UpsertWorkflow {
   ): Map<string, LocalMessageItem> {
     const refs = new Map<string, LocalMessageItem>();
     const stateBefore = this.serviceManager.store.getState();
-    for (const [localID, localItem] of Object.entries(
-      stateBefore.allMessageItemsByID
-    )) {
-      if (localItem && localItem.fullMessageID === messageID) {
-        refs.set(localID, localItem);
+    messageLocalItemIDs(stateBefore, messageID, 'snapshot refs').forEach(
+      (localID) => {
+        const localItem = stateBefore.allMessageItemsByID[localID];
+        if (localItem && localItem.fullMessageID === messageID) {
+          refs.set(localID, localItem);
+        }
       }
-    }
+    );
     return refs;
   }
 
@@ -1072,7 +1077,11 @@ class UpsertWorkflow {
       return;
     }
     const state = this.serviceManager.store.getState();
-    for (const localID of state.assistantMessageState.localMessageIDs) {
+    for (const localID of topLevelLocalIDsOf(
+      state,
+      messageID,
+      'undrawable report'
+    )) {
       const localItem = state.allMessageItemsByID[localID];
       if (
         localItem?.fullMessageID !== messageID ||
@@ -1127,10 +1136,14 @@ class UpsertWorkflow {
     if (!ownsMessage()) {
       return undefined;
     }
-    const localItems = Object.fromEntries(
-      Object.entries(state.allMessageItemsByID).filter(
-        ([, item]) => item.fullMessageID === messageID
-      )
+    const localItems: Record<string, LocalMessageItem> = {};
+    messageLocalItemIDs(state, messageID, 'event capture').forEach(
+      (localID) => {
+        const item = state.allMessageItemsByID[localID];
+        if (item?.fullMessageID === messageID) {
+          localItems[localID] = item;
+        }
+      }
     );
     result.ui_state_internal = {
       ...result.ui_state_internal,
@@ -1278,7 +1291,7 @@ class UpsertWorkflow {
     toIndex: number
   ): FanOutEntry[] {
     const state = this.serviceManager.store.getState();
-    const shownLocalItems = state.assistantMessageState.localMessageIDs
+    const shownLocalItems = topLevelLocalIDsOf(state, messageID, 'fan-out')
       .map((id) => state.allMessageItemsByID[id])
       .filter((localItem) => localItem?.fullMessageID === messageID);
     let shownIndex = 0;
