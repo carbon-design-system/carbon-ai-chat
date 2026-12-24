@@ -126,13 +126,13 @@ function syncStopStreamingButton(
 function resetStopStreamingButton(store: StoreLike) {
   const stopStreamingState =
     store.getState().assistantInputState.stopStreamingButtonState;
-  if (stopStreamingState.isMetadataDisabled) {
-    store.dispatch(actions.setStopStreamingButtonMetadataDisabled(false));
-  }
+  // Hide first, so public `canStop` never reads `true` between the writes.
   if (stopStreamingState.isVisible) {
-    // Hide first, so public `canStop` never reads `true` between the two writes.
     store.dispatch(actions.setStopStreamingButtonVisible(false));
     store.dispatch(actions.setStopStreamingButtonDisabled(false));
+  }
+  if (stopStreamingState.isMetadataDisabled) {
+    store.dispatch(actions.setStopStreamingButtonMetadataDisabled(false));
   }
 }
 
