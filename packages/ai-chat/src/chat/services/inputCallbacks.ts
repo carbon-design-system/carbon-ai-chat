@@ -77,9 +77,11 @@ export class InputCallbacks {
 
   onRestart = async () => {
     try {
-      await this.serviceManager.actions.restartConversation();
+      await this.serviceManager.actions.restartConversation({
+        logFailure: true,
+      });
     } catch {
-      // The gate already logged a pre:restartConversation handler's failure, which keeps the conversation as it was.
+      // Already logged. No caller is left to hear of it.
     }
   };
 

@@ -41,6 +41,12 @@ interface RestartConversationOptions {
    * This defaults to true.
    */
   fireEvents?: boolean;
+
+  /**
+   * Logs a failure that isn't logged yet, for a caller that has no one to pass the rejection to, such as a button. The
+   * event bus already logs a `pre:restartConversation` handler's failure.
+   */
+  logFailure?: boolean;
 }
 
 /** A history load that failed, with the value it rejected with. */
@@ -288,6 +294,7 @@ class HydrationService {
       skipHydration = false,
       endHumanAgentConversation = true,
       fireEvents = true,
+      logFailure = false,
     } = options;
 
     debugLog('Restarting conversation');
@@ -377,6 +384,11 @@ class HydrationService {
       } else {
         serviceManager.messageCoordinator.hydrationFinished(restartGeneration);
       }
+    } catch (error) {
+      if (logFailure && !canceled) {
+        consoleError('The conversation restart failed.', error);
+      }
+      throw error;
     } finally {
       this.restarting = false;
       // Clear isRestarting flag to allow new messages and chunks to be processed.
