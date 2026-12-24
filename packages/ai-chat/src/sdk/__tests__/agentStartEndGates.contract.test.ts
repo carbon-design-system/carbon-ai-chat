@@ -18,6 +18,7 @@ import {
   type BusEventHumanAgentEndChat,
   type BusEventHumanAgentPreEndChat,
   type BusEventHumanAgentPreReceive,
+  type BusEventHumanAgentReceive,
   type BusEventHumanAgentPreStartChat,
 } from '../../types/events/eventBusTypes';
 import {
@@ -31,8 +32,8 @@ import { MessageState } from '../../types/config/MessagingConfig';
 import { bounded, controlTimeouts, gate } from './helpers/lifecycleControl';
 import { withSDK } from './helpers/publicContract';
 
-/** A desk that records its start and end calls. */
-function recordingDesk() {
+/** A desk that records its start and end calls. Its `endChat` resolves once `endWork` does. */
+function recordingDesk(endWork: () => Promise<void> = async () => undefined) {
   let callback: ServiceDeskCallback;
   let starts = 0;
   const endCalls: EndChatInfo[] = [];
@@ -47,6 +48,7 @@ function recordingDesk() {
       },
       endChat: async (info) => {
         endCalls.push(info);
+        await endWork();
       },
       sendMessageToAgent: async () => undefined,
     };
@@ -706,32 +708,68 @@ describe('SDK overlapping agent ends', () => {
   });
 });
 
-/** The first item of each message in the conversation. */
-function firstItems(sdk: ChatSDKHandle) {
-  return sdk.state
-    .get()
-    .messages.map((message) => (message as MessageResponse).output?.generic[0]);
+/** Whether the message is the one that says the agent ended the chat. */
+function isAgentEnded(message: MessageResponse) {
+  return (
+    message.output?.generic[0]?.agent_message_type ===
+    HumanAgentMessageType.HUMAN_AGENT_ENDED_CHAT
+  );
+}
+
+/** The message in the conversation that says the agent ended the chat. */
+function shownAgentEnded(sdk: ChatSDKHandle) {
+  return (sdk.state.get().messages as MessageResponse[]).find(isAgentEnded);
+}
+
+/** The title of a status message. */
+function titleOf(message: MessageResponse | undefined) {
+  return (message?.output.generic[0] as SystemMessageItem | undefined)?.title;
+}
+
+/**
+ * Runs `handle` in `human_agent:pre:receive` for the message that says the agent ended the chat, and records the
+ * `human_agent:receive` notices for it.
+ */
+function onAgentEnded(
+  sdk: ChatSDKHandle,
+  handle: (event: BusEventHumanAgentPreReceive) => void | Promise<void>
+) {
+  const received: MessageResponse[] = [];
+  const preReceive: ChatSDKHandlers = {
+    type: BusEventType.HUMAN_AGENT_PRE_RECEIVE,
+    handler: (event: BusEventHumanAgentPreReceive): void | Promise<void> =>
+      isAgentEnded(event.data) ? handle(event) : undefined,
+  };
+  const receive: ChatSDKHandlers = {
+    type: BusEventType.HUMAN_AGENT_RECEIVE,
+    handler: (event: BusEventHumanAgentReceive) => {
+      if (isAgentEnded(event.data)) {
+        received.push(event.data);
+      }
+    },
+  };
+  sdk.on([preReceive, receive]);
+  return {
+    received,
+    stop: () => {
+      sdk.off([preReceive, receive]);
+    },
+  };
 }
 
 /**
  * Holds the `human_agent:pre:receive` handlers for the message that says the agent ended the chat until `release`
- * settles. The handler edits the title first, so a test can tell whether the edit shows.
+ * settles. The handler saves the chat's title, then edits it, so a test can tell whether the edit shows.
  */
 function holdAgentEndedMessage(sdk: ChatSDKHandle, release: Promise<void>) {
-  const handler: ChatSDKHandlers = {
-    type: BusEventType.HUMAN_AGENT_PRE_RECEIVE,
-    handler: async (event: BusEventHumanAgentPreReceive) => {
-      const item = event.data.output.generic[0] as SystemMessageItem;
-      if (
-        item.agent_message_type === HumanAgentMessageType.HUMAN_AGENT_ENDED_CHAT
-      ) {
-        item.title = 'too late';
-        await release;
-      }
-    },
-  };
-  sdk.on(handler);
-  return () => sdk.off(handler);
+  let originalTitle: string | undefined;
+  const held = onAgentEnded(sdk, async (event) => {
+    const item = event.data.output.generic[0] as SystemMessageItem;
+    originalTitle = item.title;
+    item.title = 'too late';
+    await release;
+  });
+  return { ...held, originalTitle: () => originalTitle };
 }
 
 describe('SDK forced ends share 5 seconds with the agent-ended message', () => {
@@ -744,7 +782,7 @@ describe('SDK forced ends share 5 seconds with the agent-ended message', () => {
     const never = gate();
     await withDesk(desk, async (sdk) => {
       await desk.join(sdk);
-      const stopHolding = holdAgentEndedMessage(sdk, never.promise);
+      const held = holdAgentEndedMessage(sdk, never.promise);
       const recorded = recordEndChat(sdk);
       const logged = vi
         .spyOn(console, 'error')
@@ -769,13 +807,8 @@ describe('SDK forced ends share 5 seconds with the agent-ended message', () => {
           },
         ]);
         expect(sdk.state.get().humanAgent.isConnected).toBe(false);
-        const shown = firstItems(sdk).find(
-          (item) =>
-            item?.agent_message_type ===
-            HumanAgentMessageType.HUMAN_AGENT_ENDED_CHAT
-        ) as SystemMessageItem | undefined;
-        expect(shown?.title).toEqual(expect.any(String));
-        expect(shown?.title).not.toBe('too late');
+        expect(held.originalTitle()).toMatch(/\S/);
+        expect(titleOf(shownAgentEnded(sdk))).toBe(held.originalTitle());
         expect(logged).toHaveBeenCalledWith(
           expect.stringContaining(
             `"${BusEventType.HUMAN_AGENT_PRE_RECEIVE}" didn't settle within 5 seconds`
@@ -786,7 +819,7 @@ describe('SDK forced ends share 5 seconds with the agent-ended message', () => {
         never.resolve();
         await Promise.allSettled([ending]);
         logged.mockRestore();
-        stopHolding();
+        held.stop();
         recorded.stop();
       }
     });
@@ -797,7 +830,7 @@ describe('SDK forced ends share 5 seconds with the agent-ended message', () => {
     const never = gate();
     await withDesk(desk, async (sdk) => {
       await desk.join(sdk);
-      const stopHolding = holdAgentEndedMessage(sdk, never.promise);
+      const held = holdAgentEndedMessage(sdk, never.promise);
       const recorded = recordEndChat(sdk);
       const logged = vi
         .spyOn(console, 'error')
@@ -827,7 +860,7 @@ describe('SDK forced ends share 5 seconds with the agent-ended message', () => {
         never.resolve();
         await Promise.allSettled([agentEnd, restart]);
         logged.mockRestore();
-        stopHolding();
+        held.stop();
         recorded.stop();
       }
     });
@@ -848,7 +881,7 @@ describe('SDK forced ends share 5 seconds with the agent-ended message', () => {
         },
       };
       sdk.on(preEnd);
-      const stopHolding = holdAgentEndedMessage(sdk, never.promise);
+      const held = holdAgentEndedMessage(sdk, never.promise);
       const recorded = recordEndChat(sdk);
       const logged = vi
         .spyOn(console, 'error')
@@ -872,8 +905,140 @@ describe('SDK forced ends share 5 seconds with the agent-ended message', () => {
         await Promise.allSettled([ending]);
         logged.mockRestore();
         sdk.off(preEnd);
-        stopHolding();
+        held.stop();
         recorded.stop();
+      }
+    });
+  });
+  it('shows an edit a pre:receive handler makes in time to the agent-ended message', async () => {
+    const desk = recordingDesk();
+    await withDesk(desk, async (sdk) => {
+      await desk.join(sdk);
+      const edits = onAgentEnded(sdk, (event) => {
+        (event.data.output.generic[0] as SystemMessageItem).title = 'edited';
+      });
+      try {
+        await desk.callback.agentEndedChat();
+        expect(titleOf(shownAgentEnded(sdk))).toBe('edited');
+        expect(edits.received.map(titleOf)).toEqual(['edited']);
+      } finally {
+        edits.stop();
+      }
+    });
+  });
+
+  it('keeps the agent-ended message out when a pre:receive handler cancels it, fires no receive for it, and still ends the chat', async () => {
+    const desk = recordingDesk();
+    await withDesk(desk, async (sdk) => {
+      await desk.join(sdk);
+      const recorded = recordEndChat(sdk);
+      const cancels = onAgentEnded(sdk, async (event) => {
+        await Promise.resolve();
+        event.cancel = true;
+      });
+      try {
+        await desk.callback.agentEndedChat();
+        expect(shownAgentEnded(sdk)).toBeUndefined();
+        expect(cancels.received).toEqual([]);
+        expect(recorded.ends).toHaveLength(1);
+        expect(sdk.state.get().humanAgent.isConnected).toBe(false);
+      } finally {
+        cancels.stop();
+        recorded.stop();
+      }
+    });
+  });
+
+  it('keeps the agent-ended message out when a pre:receive handler throws, logs it once, and still ends the chat', async () => {
+    const desk = recordingDesk();
+    await withDesk(desk, async (sdk) => {
+      await desk.join(sdk);
+      const recorded = recordEndChat(sdk);
+      const error = new Error('Gate contract receive failure');
+      const throws = onAgentEnded(sdk, () => {
+        throw error;
+      });
+      const logged = vi
+        .spyOn(console, 'error')
+        .mockImplementation(() => undefined);
+      try {
+        await desk.callback.agentEndedChat();
+        expect(shownAgentEnded(sdk)).toBeUndefined();
+        expect(throws.received).toEqual([]);
+        expect(logged).toHaveBeenCalledTimes(1);
+        expect(logged).toHaveBeenCalledWith(expect.any(String), error);
+        expect(recorded.ends).toHaveLength(1);
+        expect(sdk.state.get().humanAgent.isConnected).toBe(false);
+      } finally {
+        logged.mockRestore();
+        throws.stop();
+        recorded.stop();
+      }
+    });
+  });
+
+  it("takes the time the desk's endChat uses out of what the agent-ended message's handlers get", async () => {
+    const desk = recordingDesk(
+      () =>
+        new Promise<void>((resolve) => {
+          setTimeout(resolve, 3000);
+        })
+    );
+    const never = gate();
+    await withDesk(desk, async (sdk) => {
+      await desk.join(sdk);
+      const held = holdAgentEndedMessage(sdk, never.promise);
+      const recorded = recordEndChat(sdk);
+      const logged = vi
+        .spyOn(console, 'error')
+        .mockImplementation(() => undefined);
+      let ending: Promise<void>;
+      try {
+        controlTimeouts();
+        ending = desk.callback.agentEndedChat();
+        await vi.advanceTimersByTimeAsync(3000);
+        expect(held.originalTitle()).toBeDefined();
+        await vi.advanceTimersByTimeAsync(1999);
+        expect(recorded.ends).toEqual([]);
+        await vi.advanceTimersByTimeAsync(1);
+        expect(recorded.ends).toHaveLength(1);
+        expect(sdk.state.get().humanAgent.isConnected).toBe(false);
+      } finally {
+        vi.useRealTimers();
+        never.resolve();
+        await Promise.allSettled([ending]);
+        logged.mockRestore();
+        held.stop();
+        recorded.stop();
+      }
+    });
+  });
+
+  it('fires human_agent:receive with the same unedited message it shows when the message handlers time out', async () => {
+    const desk = recordingDesk();
+    const never = gate();
+    await withDesk(desk, async (sdk) => {
+      await desk.join(sdk);
+      const held = holdAgentEndedMessage(sdk, never.promise);
+      const logged = vi
+        .spyOn(console, 'error')
+        .mockImplementation(() => undefined);
+      let ending: Promise<void>;
+      try {
+        controlTimeouts();
+        ending = desk.callback.agentEndedChat();
+        await vi.advanceTimersByTimeAsync(5000);
+        const shown = shownAgentEnded(sdk);
+        expect(held.received).toHaveLength(1);
+        expect(held.received[0].id).toBe(shown?.id);
+        expect(titleOf(held.received[0])).toBe(held.originalTitle());
+        expect(titleOf(shown)).toBe(held.originalTitle());
+      } finally {
+        vi.useRealTimers();
+        never.resolve();
+        await Promise.allSettled([ending]);
+        logged.mockRestore();
+        held.stop();
       }
     });
   });

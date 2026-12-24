@@ -297,6 +297,8 @@ class EventBus {
    *
    * @param busEvent The pre event.
    * @param instance The instance passed to the handlers.
+   * A `budget` already spent gives `timedOut` at once. It logs that only when the event type has handlers.
+   *
    * @param budget The time left, when the cleanup already spent some waiting on other handlers. The caller stops it.
    */
   async gateForCleanup<T extends BusEvent>(
@@ -312,7 +314,8 @@ class EventBus {
       return 'timedOut';
     };
     if (budget?.isSpent()) {
-      return logTimeout();
+      // With no handlers, nothing was left waiting, so there is no timeout to report.
+      return this.hasListeners(type) ? logTimeout() : 'timedOut';
     }
     const time = budget ?? startCleanupBudget();
     const timedOut = time.spent.then(() => CLEANUP_TIMED_OUT);

@@ -60,7 +60,7 @@ This is the one pre event whose post event still fires when it's canceled.
 
 When the agent ends the chat, when the conversation restarts, and when the chat is destroyed, the chat must end the agent chat. `human_agent:pre:endChat` still fires, so a handler can set `preEndChatPayload`. But the chat ignores `cancel`, and only logs a handler that throws. It waits at most 5 seconds for all the handlers together, then ends the chat without the payload. In 1.x, a handler could keep the chat going when the agent ended it, or when the conversation restarted.
 
-When the agent ends the chat, those 5 seconds also cover your service desk's `endChat` and the `human_agent:pre:receive` handlers for the message that says the agent ended the chat. If those handlers haven't settled when the time runs out, the message shows as the chat wrote it, without their edits, and the chat ends. In 1.x, a `human_agent:pre:receive` handler that never settled kept the chat from ending.
+When the agent ends the chat, those 5 seconds also cover the `human_agent:pre:receive` handlers for the message that says the agent ended the chat. The time your service desk's `endChat` takes comes out of what those handlers get, and the chat waits at most 5 seconds for `endChat` itself. If those handlers haven't settled when the time runs out, the message shows as the chat wrote it, without their edits, and the chat ends. In 1.x, a `human_agent:pre:receive` handler that never settled kept the chat from ending.
 
 **`human_agent:endChat` and `human_agent:areAnyAgentsOnline` are notices.** The chat doesn't wait for a Promise a handler returns. A handler that throws is logged, and the other handlers still run.
 

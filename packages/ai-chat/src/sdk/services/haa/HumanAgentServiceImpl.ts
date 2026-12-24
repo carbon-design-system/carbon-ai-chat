@@ -600,7 +600,7 @@ class HumanAgentServiceImpl implements HumanAgentService {
    * it waits for that one instead. A forced end or a destroy's end waits at most 5 seconds in all for its handlers:
    * `pre:endChat`, and for an end by the agent, `human_agent:pre:receive` for the "agent ended" message. An end from
    * {@link endChat} telling the desk waits on its own message's `human_agent:pre:receive` handlers with no limit, so
-   * a forced end that waits for it has no limit either.
+   * a forced end or destroy that waits for it has no limit either.
    */
   private forceEnd(endedByHumanAgent: boolean): Promise<void> {
     if (this.endingOnDestroy) {

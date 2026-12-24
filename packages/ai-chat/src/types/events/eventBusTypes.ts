@@ -530,10 +530,11 @@ export interface BusEventSend extends BusEvent {
  * to {@link ServiceDeskCallback.sendMessageToUser}, that call rejects with the value you threw. The chat's own status
  * messages report a change that still happens, so for them the error is only logged.
  *
- * When the agent ends the chat, no handler can stop the end, and the chat waits at most 5 seconds for it in all. That
- * time covers the {@link BusEventType.HUMAN_AGENT_PRE_END_CHAT} handlers, the call to {@link ServiceDesk.endChat}, and
- * the handlers for the status message that says the agent ended the chat. If those message handlers haven't settled
- * when the time runs out, the message shows as the chat wrote it, without their edits, and the chat ends.
+ * When the agent ends the chat, no handler can stop the end. The chat waits at most 5 seconds in all for the
+ * {@link BusEventType.HUMAN_AGENT_PRE_END_CHAT} handlers and the handlers for the status message that says the agent
+ * ended the chat. The time {@link ServiceDesk.endChat} takes comes out of what the message's handlers get, and the chat
+ * waits at most 5 seconds for that call itself. If the message's handlers haven't settled when the time runs out, the
+ * message shows as the chat wrote it, without their edits, and the chat ends.
  *
  * @category Service desk
  * @category SDK
