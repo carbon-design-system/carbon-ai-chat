@@ -17,7 +17,7 @@ Hosts that send event messages through `messaging.send`, with `input.message_typ
 - Change or cancel every message, such as a check that blocks empty text.
 - Count `send` events as messages the user sent.
 
-Nothing warns you. Your code still compiles and runs.
+Most hosts get no warning. A handler that reads `input.text` without a check throws on an event message: the chat logs that, and the event send rejects.
 
 ### What changed
 
@@ -29,7 +29,7 @@ In 1.x, an event message skipped both events and went straight to `customSendMes
 
 Some things stay as they were. An event message shows nothing in the conversation and starts no loading indicator. It keeps the `thread_id` you set.
 
-One thing changes on failure. In 1.x, a failed event message left an empty "You said" item in the conversation. In 2.0 it shows nothing, and screen readers hear nothing: the send rejects, and the chat reports the error as it does for any failed send.
+One thing changes on failure. In 1.x, a failed event message left an empty "You said" item in the conversation. In 2.0 it shows nothing, and screen readers hear nothing: the send rejects, and `onError` gets a `MESSAGE_COMMUNICATION` error.
 
 ### What to do
 
@@ -41,6 +41,7 @@ One thing changes on failure. In 1.x, a failed event message left an empty "You 
 ```ts
 import {
   BusEventType,
+  MessageSendSource,
   type BusEventPreSend,
   type ChatInstance,
 } from '@carbon/ai-chat';
@@ -49,8 +50,10 @@ function blockEmptySends(instance: ChatInstance) {
   instance.on({
     type: BusEventType.PRE_SEND,
     handler: (event: BusEventPreSend) => {
+      const { input } = event.data;
+      const isWelcome = event.source === MessageSendSource.WELCOME_REQUEST;
       // 1.x: event messages never reached this handler.
-      if (!event.data.input.text?.trim()) {
+      if (!isWelcome && !input.text?.trim()) {
         throw new Error('Empty message');
       }
     },
@@ -78,7 +81,7 @@ function blockEmptySends(instance: ChatInstance) {
       const isWelcome = event.source === MessageSendSource.WELCOME_REQUEST;
       // Event messages and the welcome request have no text. Let them through.
       if (!isEvent && !isWelcome && !input.text?.trim()) {
-        event.cancel = true;
+        throw new Error('Empty message');
       }
     },
   });

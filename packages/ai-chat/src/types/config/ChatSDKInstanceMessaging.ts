@@ -35,9 +35,10 @@ export interface ChatSDKInstanceMessaging {
    * reaches the service desk.
    *
    * An event message, with `input.message_type` set to {@link MessageInputType.EVENT}, fires the same
-   * events and settles the same way. In the prebuilt chat it never shows and starts no loading
-   * indicator. If it fails, the chat shows and announces nothing: the send rejects, and the chat
-   * reports the error as it does for any failed send.
+   * events. It has no message timeout, so it settles only when `customSendMessage` does, or a stop or
+   * `failTurn` ends it. In the prebuilt chat it never shows and starts no loading indicator. If it
+   * fails, the chat shows and announces nothing: the send rejects, and `onError` gets a
+   * `MESSAGE_COMMUNICATION` error.
    *
    * If a send starts loading the prebuilt chat, it waits for the load, and sends made during the
    * load queue behind it. The chat doesn't wait for `chat:ready` handlers.

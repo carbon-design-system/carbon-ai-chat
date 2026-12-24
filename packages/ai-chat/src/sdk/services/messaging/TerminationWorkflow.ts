@@ -10,6 +10,7 @@
 import actions from '../../store/actions';
 import { BusEventType } from '../../../types/events/eventBusTypes';
 import { consoleError } from '../../utils/miscUtils';
+import { isEventRequest } from '../../utils/messageUtils';
 import type { PendingMessageRequest } from './pendingRequestTypes';
 import {
   resetStopStreamingButton,
@@ -115,13 +116,15 @@ class TerminationWorkflow {
         messageCoordinator.responseStopped(responseID, generation)
       ),
     ];
-    this.showTurnFailure(target, streamingIDs, generation);
+    const showsFailure = this.showTurnFailure(target, streamingIDs, generation);
     if (ownsLoading) {
       messageCoordinator.messageLoadingManager.end();
     }
     this.settleFailedRequest(target.pending, error.message);
     this.hideStopStreamingButtonIfIdle();
-    messageCoordinator.announceSendFailure();
+    if (showsFailure) {
+      messageCoordinator.announceSendFailure();
+    }
   }
 
   /**
@@ -277,7 +280,7 @@ class TerminationWorkflow {
    * Ends the turn's streams and marks what failed: each response still streaming shows the inline
    * error; a turn with no response marks its request failed, as a failed send does. A silent
    * request has no message to mark, so it gets an inline error message instead, as a failed silent
-   * send does.
+   * send does. Returns whether the failure shows, which an event turn with no response doesn't.
    */
   private showTurnFailure(
     { key, pending }: FailTarget,
@@ -298,8 +301,9 @@ class TerminationWorkflow {
       );
     }
     const request = store.getState().allMessagesByID[key];
+    const hasResponse = turnHasResponse(key, this.turnMessages());
     if (
-      !turnHasResponse(key, this.turnMessages()) &&
+      !hasResponse &&
       request?.history?.error_state !== MessageErrorState.FAILED
     ) {
       store.dispatch(
@@ -309,6 +313,8 @@ class TerminationWorkflow {
         messageCoordinator.addSilentSendError(pending);
       }
     }
+    // An event message never shows, so its failure shows only through a response to it.
+    return !isEventRequest(request) || hasResponse || streamingIDs.length > 0;
   }
 
   /**

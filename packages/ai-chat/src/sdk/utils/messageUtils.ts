@@ -293,13 +293,14 @@ function getRequestFooterSlotName(localMessageItem: LocalMessageItem): string {
  *
  * The send path asks this before firing its event and the renderer asks it before emitting the wrapper, so the event
  * is not fired for a message the bubble will not render. Messages typed to a human agent are excluded because
- * `HumanAgentServiceImpl` builds its local items on its own path and fires nothing.
+ * `HumanAgentServiceImpl` builds its local items on its own path and fires nothing. Event messages never show.
  */
 function hasRequestFooter(
   localMessageItem: LocalMessageItem,
   originalMessage: MessageRequest
 ): boolean {
   return (
+    !isEventRequest(originalMessage) &&
     !localMessageItem.item.agent_message_type &&
     hasRequestBubbleContent(localMessageItem, originalMessage)
   );

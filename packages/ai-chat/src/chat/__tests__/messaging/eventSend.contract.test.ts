@@ -285,7 +285,13 @@ describe('event message sends in the prebuilt chat', () => {
     await waitFor(() => expect(mainPanelText()).toContain('Visible request'));
     await waitFor(() => expect(events.types()).toHaveLength(1));
     const shown = mainPanelText();
-    await finishSend(await startSend(sender, eventMessage()));
+    // A label would give a visible request a bubble, and so a footer slot.
+    await finishSend(
+      await startSend(
+        sender,
+        eventMessage({ history: { label: 'Event label' } })
+      )
+    );
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 50));
     });

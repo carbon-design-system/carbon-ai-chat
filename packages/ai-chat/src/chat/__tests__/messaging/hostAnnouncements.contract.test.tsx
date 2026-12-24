@@ -356,6 +356,50 @@ describe('public host message announcements', () => {
     }
   });
 
+  it('announces nothing when failTurn fails an event message, and still announces a failed visible send', async () => {
+    const failedNotice = 'Owned failTurn event notice';
+    let eventStarted = false;
+    const { mount, log } = await openRecorded({
+      strings: { errors_ariaMessageFailed: failedNotice },
+      messaging: {
+        customSendMessage: async (request) => {
+          if (request.input.message_type === MessageInputType.EVENT) {
+            eventStarted = true;
+            await new Promise<void>(() => undefined);
+          }
+          throw new Error('Owned visible send rejected');
+        },
+      },
+    });
+    const { instance } = mount;
+    try {
+      const eventSend = instance.messaging.send({
+        input: {
+          message_type: MessageInputType.EVENT,
+          event: { name: 'page_view' },
+        } as EventInput & MessageInput,
+      });
+      eventSend.catch((): undefined => undefined);
+      await waitFor(() => expect(eventStarted).toBe(true));
+      await act(async () => {
+        await instance.messaging.failTurn();
+        await expect(eventSend).rejects.toThrow();
+      });
+      // A failed visible send is the positive barrier: its notice is the first.
+      await act(async () => {
+        await expect(
+          instance.messaging.send('Visible failing send')
+        ).rejects.toThrow();
+      });
+      await waitFor(() => expect(log.count(failedNotice)).toBe(1));
+      await pause(DELIVERY_WINDOW);
+      expect(log.count(failedNotice)).toBe(1);
+    } finally {
+      log.stop();
+      await act(async () => mount.unmount());
+    }
+  });
+
   it('announces the error box an added reply shows when its item fails to render', async () => {
     const notice = 'Owned render failure notice';
     const { mount, log } = await openRecorded({
