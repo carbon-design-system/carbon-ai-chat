@@ -283,9 +283,8 @@ describe('native header', () => {
   });
 
   it("reports a host action's failure when the chat's own actions come first", async () => {
-    const { deriveHeaderActions: realDerive } = await vi.importActual<
-      typeof import('../headerView')
-    >('../headerView');
+    const { deriveHeaderActions: realDerive } =
+      await vi.importActual<typeof import('../headerView')>('../headerView');
     vi.mocked(deriveHeaderActions).mockImplementation((options) =>
       realDerive(options).reverse()
     );
