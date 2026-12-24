@@ -650,6 +650,31 @@ class TerminationWorkflow {
     );
   }
 
+  /**
+   * Shows the stop streaming button for a new request. When another in-flight stream is in a part
+   * it can't interrupt, the button's metadata latch is set before the button shows, so public
+   * `canStop` never reads `true` between the writes.
+   */
+  public showStopStreamingButton() {
+    const { store } = this.serviceManager;
+    const { isVisible, isMetadataDisabled } =
+      store.getState().assistantInputState.stopStreamingButtonState;
+    const metadataDisabled = this.nonCancellableResponseIDs.size > 0;
+    if (Boolean(isMetadataDisabled) !== metadataDisabled) {
+      store.dispatch(
+        actions.setStopStreamingButtonMetadataDisabled(metadataDisabled)
+      );
+    }
+    if (!isVisible) {
+      store.dispatch(actions.setStopStreamingButtonVisible(true));
+    }
+  }
+
+  /**
+   * Drops the message's `cancellable: false` mark, and re-enables the stop button when no other
+   * message holds one. A caller that also hides the button hides it first: clearing the mark while
+   * the button is up makes public `canStop` read `true` for one update.
+   */
   public clearStreamingCancellation(messageID: string) {
     if (this.nonCancellableResponseIDs.delete(messageID)) {
       syncStopStreamingButton(
@@ -668,11 +693,11 @@ class TerminationWorkflow {
   /**
    * Hides the stop streaming button unless an `upsertMessage` stream is still running.
    *
-   * The chunk flow has always hidden the button on its own `complete_item`, and that
-   * behavior is deliberately preserved — so these call sites must ignore
-   * {@link inboundStreaming} and ask only whether the *other* flow is live. Consulting the
-   * chunk state here would keep the button up past a `complete_item`, which is a different
-   * change than the one this method exists to make.
+   * Its callers end a request or a response: a send that settles or fails, a cancel, a
+   * full response, and a chunk reply's `final_response`. They hid the button
+   * unconditionally before `upsertMessage` existed, so they ignore
+   * {@link inboundStreaming} and ask only whether an upsert stream is live. A chunk reply
+   * keeps its button until its `final_response`, not its first `complete_item`.
    */
   public hideStopStreamingButtonIfNoUpsertStreaming() {
     if (

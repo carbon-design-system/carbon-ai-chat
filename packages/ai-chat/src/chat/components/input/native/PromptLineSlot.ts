@@ -65,10 +65,10 @@ class PromptLineSlot extends LitElement {
   }
 }
 
+export default PromptLineSlot;
+
 declare global {
   interface HTMLElementTagNameMap {
     'cds-aichat-prompt-line-slot': PromptLineSlot;
   }
 }
-
-export default PromptLineSlot;

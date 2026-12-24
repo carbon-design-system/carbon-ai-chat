@@ -57,6 +57,10 @@ import {
   streamItemID,
 } from '../../utils/messageUtils';
 import { consoleError } from '../../utils/miscUtils';
+import {
+  messageLocalItemIDs,
+  topLevelLocalIDsOf,
+} from '../../utils/messageScans';
 import { hasDisplayableContentForItem } from '../../utils/streamingUtils';
 import { ServiceManager } from '../ServiceManager';
 
@@ -155,9 +159,6 @@ class UpsertWorkflow {
    */
   markComplete(messageID: string | undefined) {
     if (messageID) {
-      this.serviceManager.messageCoordinator.clearStreamingCancellation(
-        messageID
-      );
       this.lifetime.state.stateByID.set(messageID, MessageState.COMPLETE);
       this.lifetime.streamingControllers.delete(messageID);
       // `addMessage` and history already ran, or are running, this message's pauses, so
@@ -172,6 +173,11 @@ class UpsertWorkflow {
         this.serviceManager.messageCoordinator.responseFinished(messageID);
         this.serviceManager.messageCoordinator.hideStopStreamingButtonIfIdle();
       }
+      // After the hide, so clearing the message's `cancellable: false` mark can't make
+      // public `canStop` read `true` while the button is still up.
+      this.serviceManager.messageCoordinator.clearStreamingCancellation(
+        messageID
+      );
     }
   }
 
@@ -479,10 +485,7 @@ class UpsertWorkflow {
     const originalLocalIDs =
       holdFromIndex === Infinity
         ? []
-        : previousState.assistantMessageState.localMessageIDs.filter(
-            (id) =>
-              previousState.allMessageItemsByID[id]?.fullMessageID === messageID
-          );
+        : [...topLevelLocalIDsOf(previousState, messageID, 'pause filter')];
     // Marked before the copy, so the slot events' message keeps the mark too.
     this.keepTurnFailureMark(messageID, result);
     const ownedResult = this.incomingMessageService.copyNativeMessage(result);
@@ -916,16 +919,17 @@ class UpsertWorkflow {
       return;
     }
 
-    messageCoordinator.clearStreamingCancellation(result.id);
-
     // COMPLETE and ERROR are both terminal for this message — but the affordance only
     // goes away once nothing else is streaming. `runOne` already dropped this message
     // from `streamingIDs` above, so the check below reads "is anything *else* live".
     // A message that never streamed leaves the button alone: it may be up for another
     // request (`showStopButtonImmediately`), and upserts never touched it before.
     if (wasStreaming) {
-      this.serviceManager.messageCoordinator.hideStopStreamingButtonIfIdle();
+      messageCoordinator.hideStopStreamingButtonIfIdle();
     }
+    // After the hide, so clearing this message's `cancellable: false` mark can't make
+    // public `canStop` read `true` while the button is still up.
+    messageCoordinator.clearStreamingCancellation(result.id);
   }
 
   /**
@@ -1044,13 +1048,14 @@ class UpsertWorkflow {
   ): Map<string, LocalMessageItem> {
     const refs = new Map<string, LocalMessageItem>();
     const stateBefore = this.serviceManager.store.getState();
-    for (const [localID, localItem] of Object.entries(
-      stateBefore.allMessageItemsByID
-    )) {
-      if (localItem && localItem.fullMessageID === messageID) {
-        refs.set(localID, localItem);
+    messageLocalItemIDs(stateBefore, messageID, 'snapshot refs').forEach(
+      (localID) => {
+        const localItem = stateBefore.allMessageItemsByID[localID];
+        if (localItem && localItem.fullMessageID === messageID) {
+          refs.set(localID, localItem);
+        }
       }
-    }
+    );
     return refs;
   }
 
@@ -1072,7 +1077,11 @@ class UpsertWorkflow {
       return;
     }
     const state = this.serviceManager.store.getState();
-    for (const localID of state.assistantMessageState.localMessageIDs) {
+    for (const localID of topLevelLocalIDsOf(
+      state,
+      messageID,
+      'undrawable report'
+    )) {
       const localItem = state.allMessageItemsByID[localID];
       if (
         localItem?.fullMessageID !== messageID ||
@@ -1127,10 +1136,14 @@ class UpsertWorkflow {
     if (!ownsMessage()) {
       return undefined;
     }
-    const localItems = Object.fromEntries(
-      Object.entries(state.allMessageItemsByID).filter(
-        ([, item]) => item.fullMessageID === messageID
-      )
+    const localItems: Record<string, LocalMessageItem> = {};
+    messageLocalItemIDs(state, messageID, 'event capture').forEach(
+      (localID) => {
+        const item = state.allMessageItemsByID[localID];
+        if (item?.fullMessageID === messageID) {
+          localItems[localID] = item;
+        }
+      }
     );
     result.ui_state_internal = {
       ...result.ui_state_internal,
@@ -1278,7 +1291,7 @@ class UpsertWorkflow {
     toIndex: number
   ): FanOutEntry[] {
     const state = this.serviceManager.store.getState();
-    const shownLocalItems = state.assistantMessageState.localMessageIDs
+    const shownLocalItems = topLevelLocalIDsOf(state, messageID, 'fan-out')
       .map((id) => state.allMessageItemsByID[id])
       .filter((localItem) => localItem?.fullMessageID === messageID);
     let shownIndex = 0;
