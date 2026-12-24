@@ -525,10 +525,6 @@ export interface BusEventSend extends BusEvent {
 }
 
 /**
- * @category Service desk
- * @category SDK
- */
-/**
  * Fires before the chat shows a message from a human agent. The chat waits for each handler, in order. A handler
  * that throws or rejects keeps the message out: the chat logs the error once. For a message your service desk passed
  * to {@link ServiceDeskCallback.sendMessageToUser}, that call rejects with the value you threw. The chat's own status

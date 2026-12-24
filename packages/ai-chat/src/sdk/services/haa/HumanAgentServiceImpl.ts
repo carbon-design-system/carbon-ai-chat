@@ -353,7 +353,13 @@ class HumanAgentServiceImpl implements HumanAgentService {
       // A stopped start, canceled or failed, still ends the request it began.
       this.chatStarted = false;
       if (outcome.kind === 'failed') {
-        await this.addConnectingError();
+        // A second start waits until this one has backed out, so this one's end doesn't end it.
+        this.isPreparingStart = true;
+        try {
+          await this.addConnectingError();
+        } finally {
+          this.isPreparingStart = false;
+        }
       }
       serviceManager.store.dispatch(setIsConnecting(false, null));
       this.fireEndChat(false, true);
@@ -474,8 +480,20 @@ class HumanAgentServiceImpl implements HumanAgentService {
     return this.startChat(localItem, message, options);
   }
 
-  /** An end running through {@link endChat}, which a destroy waits for. */
+  /** The last end asked for. An end from {@link endChat} waits for it, so the desk hears one end. */
   private endingNow: Promise<void> | null = null;
+
+  /** An end no handler can stop, running now: the agent's or a restart's. */
+  private forcedEnding: Promise<void> | null = null;
+
+  /** An end past its `pre:endChat` handlers, telling the desk and clearing the chat. */
+  private deskEnding: Promise<void> | null = null;
+
+  /**
+   * Counts the chat's ends. An end reads it before its `pre:endChat` handlers and doesn't end the chat if it
+   * changed while they ran: another end got there first, and a chat started since isn't the one it was asked to end.
+   */
+  private endCount = 0;
 
   /** A destroy's end; an end asked for meanwhile waits for it instead. */
   private endingOnDestroy: Promise<void> | null = null;
@@ -556,17 +574,48 @@ class HumanAgentServiceImpl implements HumanAgentService {
 
   /** @see HumanAgentService.endChatForRestart */
   public endChatForRestart(): Promise<void> {
-    return this.trackEnd(() => this.endChatForCleanup(false));
+    return this.forceEnd(false);
   }
 
   /** Ends the chat because the agent ended it. No handler can stop it. */
   endChatByAgent(): Promise<void> {
-    return this.trackEnd(() => this.endChatForCleanup(true));
+    return this.forceEnd(true);
   }
 
   /**
-   * Runs an end as the one a destroy waits for, or waits for the destroy's end when one is running. An end asked
-   * for while another runs starts once that one settles, so the desk hears one end.
+   * Runs an end no handler can stop. It doesn't wait for an end from {@link endChat} whose `pre:endChat` handlers
+   * are still running, as those have no time limit. Its own handlers queue behind theirs within the 5 seconds
+   * cleanup allows, and whichever end gets past its handlers first is the one the desk hears. When a destroy's end,
+   * another forced end, or an end telling the desk is running, it waits for that one instead; none of those waits
+   * more than 5 seconds for a handler.
+   */
+  private forceEnd(endedByHumanAgent: boolean): Promise<void> {
+    if (this.endingOnDestroy) {
+      return this.endingOnDestroy;
+    }
+    const running = this.forcedEnding ?? this.deskEnding;
+    if (running) {
+      return running.catch(ignoreError);
+    }
+    const ending = this.endChatForCleanup(endedByHumanAgent);
+    this.forcedEnding = ending;
+    // An end from endChat asked for meanwhile waits for this one.
+    this.endingNow = ending;
+    const done = () => {
+      if (this.forcedEnding === ending) {
+        this.forcedEnding = null;
+      }
+      if (this.endingNow === ending) {
+        this.endingNow = null;
+      }
+    };
+    ending.then(done, done);
+    return ending;
+  }
+
+  /**
+   * Runs an end from {@link endChat}, or waits for the destroy's end when one is running. An end asked for while
+   * another runs starts once that one settles, so the desk hears one end.
    */
   private trackEnd(run: () => Promise<void>): Promise<void> {
     if (this.endingOnDestroy) {
@@ -596,6 +645,7 @@ class HumanAgentServiceImpl implements HumanAgentService {
     }
 
     const { isConnected } = this.persistedHumanAgentState();
+    const endCount = this.endCount;
     let event: BusEventHumanAgentPreEndChat;
     if (isConnected) {
       event = this.createPreEndChatEvent(false);
@@ -607,6 +657,11 @@ class HumanAgentServiceImpl implements HumanAgentService {
         throw outcome.error;
       }
       if (outcome.kind === 'canceled') {
+        return;
+      }
+      if (this.endCount !== endCount) {
+        // An end no handler can stop got there while the handlers ran.
+        await this.deskEnding?.catch(ignoreError);
         return;
       }
     }
@@ -631,6 +686,7 @@ class HumanAgentServiceImpl implements HumanAgentService {
     if (!this.chatStarted || !this.serviceDesk) {
       return;
     }
+    const endCount = this.endCount;
     let preEndChatPayload: unknown;
     if (endedByHumanAgent || this.persistedHumanAgentState().isConnected) {
       const event = this.createPreEndChatEvent(endedByHumanAgent);
@@ -640,6 +696,11 @@ class HumanAgentServiceImpl implements HumanAgentService {
       );
       if (outcome !== 'timedOut') {
         ({ preEndChatPayload } = event);
+      }
+      if (this.endCount !== endCount) {
+        // An end from endChat got past its handlers first, so the desk hears that one.
+        await this.deskEnding?.catch(ignoreError);
+        return;
       }
     }
     await this.doEndChat(
@@ -662,7 +723,7 @@ class HumanAgentServiceImpl implements HumanAgentService {
     const { isConnected } = this.persistedHumanAgentState();
     const live =
       this.chatStarted && this.serviceDesk && (isConnected || isConnecting);
-    if (!live && !this.endingNow) {
+    if (!live && !this.forcedEnding && !this.deskEnding) {
       return undefined;
     }
     this.endingOnDestroy = this.endStartedChatOnDestroy();
@@ -670,18 +731,43 @@ class HumanAgentServiceImpl implements HumanAgentService {
   }
 
   private async endStartedChatOnDestroy() {
-    if (this.endingNow) {
-      // An end already running goes first, so the desk hears one end. Its
-      // handlers may cancel it, which leaves the chat started.
-      await this.endingNow.catch(ignoreError);
-    }
+    // A forced end or an end telling the desk goes first, so the desk hears
+    // one end. An end from endChat still in its pre:endChat handlers isn't
+    // waited for, as they have no time limit; the first end past its handlers
+    // is the one the desk hears.
+    await (this.forcedEnding ?? this.deskEnding)?.catch(ignoreError);
     await this.endChatForCleanup(false);
   }
 
   /**
-   * This function will end the chat with a service class and clear the service state for it.
+   * Ends the chat with the desk and clears its state. A forced end or destroy asked for meanwhile waits for it.
    */
-  async doEndChat(
+  doEndChat(
+    endedByHumanAgent: boolean,
+    preEndChatPayload: unknown,
+    showHumanAgentLeftMessage: boolean,
+    showAssistantReturnMessage: boolean,
+    agentEndChatMessageType: HumanAgentMessageType
+  ): Promise<void> {
+    this.endCount += 1;
+    const ending = this.endWithDesk(
+      endedByHumanAgent,
+      preEndChatPayload,
+      showHumanAgentLeftMessage,
+      showAssistantReturnMessage,
+      agentEndChatMessageType
+    );
+    this.deskEnding = ending;
+    const done = () => {
+      if (this.deskEnding === ending) {
+        this.deskEnding = null;
+      }
+    };
+    ending.then(done, done);
+    return ending;
+  }
+
+  private async endWithDesk(
     endedByHumanAgent: boolean,
     preEndChatPayload: unknown,
     showHumanAgentLeftMessage: boolean,
@@ -1293,6 +1379,7 @@ class HumanAgentServiceImpl implements HumanAgentService {
    */
   private async endChatAfterFailedReconnect(allowEndChatMessages: boolean) {
     this.chatStarted = false;
+    this.endCount += 1;
     const wasSuspended = this.isSuspended();
     // A screen-share request made during the reconnect ends with the chat.
     if (this.screenShareRequestPromise) {
