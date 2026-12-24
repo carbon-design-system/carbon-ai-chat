@@ -238,7 +238,6 @@ pinMembers('ViewChangeReason', {
 pinMembers('CancellationReason', {
   STOP_STREAMING: 'Stop streaming',
   CONVERSATION_RESTARTED: 'Conversation restarted',
-  TIMEOUT: 'Request timeout',
   CHAT_REMOVED: 'Chat removed',
   TURN_FAILED: 'Turn failed',
 });
