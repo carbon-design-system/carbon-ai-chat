@@ -21,6 +21,7 @@ import {
 } from '../../utils/messageUtils';
 import { consoleError } from '../../utils/miscUtils';
 import { deepFreezeCopy } from '../../utils/lang/objectUtils';
+import { rebuildPendingStructuredData } from '../../store/pendingStructuredData';
 import { assertNoInFlightUpload } from './assertNoInFlightUpload';
 import type { MessagePresentationPort } from './presentationPort';
 import {
@@ -34,6 +35,8 @@ import {
   StructuredData,
 } from '../../../types/messaging/Messages';
 import { SendOptions } from '../../../types/instance/ChatInstance';
+import type { TrackedUpload } from '../../../types/state/InputState';
+import type { ConversationState } from '../../../types/state/ConversationState';
 import type { ServiceManager } from '../ServiceManager';
 
 const outgoing = outgoingMessageService;
@@ -49,19 +52,26 @@ interface SendOrder {
     queued: Promise<void>;
   } | null;
   /**
-   * The input's pending structured data a send merged and holds while its `pre:send` handlers run, so a send made
-   * meanwhile doesn't merge it too.
+   * The input's manual structured data objects that sends took and hold until their message queues or the send ends,
+   * so a send made meanwhile leaves them out.
    */
-  claimedPendingData?: StructuredData;
+  claimedManualData: Set<StructuredData>;
+  /** The input's uploads, by ID, that sends took and hold the same way. */
+  claimedUploadIDs: Set<string>;
   /** The last error a `pre:send` gate failed with. The gate logged it, so a caller that logs failures skips it. */
   reportedGateFailure?: { error: unknown };
 }
 
-/** What a send took from the input: the parts it clears once its `pre:send` handlers accept. */
+/**
+ * What a send took from the input, part by part, and from which input. The send clears these parts once its
+ * `pre:send` handlers accept, and records in `removed` what it took out. A send that then fails before its message
+ * queues puts that back.
+ */
 interface InputDataClaim {
-  pending: StructuredData | undefined;
+  isInputToHumanAgent: boolean;
   manual: StructuredData | undefined;
-  uploadIDs: string[];
+  uploads: TrackedUpload[];
+  removed?: { manual: StructuredData | undefined; uploads: TrackedUpload[] };
 }
 
 async function coordinateSend(
@@ -86,23 +96,22 @@ async function coordinateSend(
   );
   const { hydrationService } = serviceManager;
   let releaseLaterSends = () => {};
-  let sending: Promise<void>;
+  let sending: Promise<void> | undefined;
   try {
-    let accepted: MessageRequest | undefined;
-    try {
-      accepted = await gatePreSend(serviceManager, order, submitted, source);
-    } finally {
-      if (claim?.pending && order.claimedPendingData === claim.pending) {
-        order.claimedPendingData = undefined;
-      }
-    }
+    const accepted = await gatePreSend(
+      serviceManager,
+      order,
+      submitted,
+      source
+    );
     if (!accepted) {
       return;
     }
-    // An upload can begin while the handlers run. Reject before any effect, so the input keeps what it holds.
+    // An upload can begin while the handlers run. Reject before any effect.
     assertNoInFlightUpload(store.getState());
 
-    // Cleared before hydration, so a send made while it runs can't take the same data.
+    // Cleared before the history load, so the input shows what's left while it runs. A send that rejects after
+    // this puts back what it took.
     if (claim) {
       clearClaimedInputData(serviceManager, claim);
     }
@@ -163,15 +172,21 @@ async function coordinateSend(
       options
     );
   } finally {
+    if (claim) {
+      if (!sending) {
+        restoreClaimedInputData(serviceManager, claim);
+      }
+      releaseClaim(order, claim);
+    }
     releaseLaterSends();
   }
   await sending;
 }
 
 /**
- * Builds the request the chat would send, on its own copy, with no effect on the chat: defaults, the pending
- * structured data the input holds, and the silent flag. Returns what it took from the input, so the send clears
- * only that. Pending data another send holds while its `pre:send` handlers run is left for that send.
+ * Builds the request the chat would send, on its own copy, with no effect on the chat: defaults, the structured data
+ * the input holds, and the silent flag. Claims what it took from the input and returns that claim, so the send clears
+ * only that. Manual data and uploads another send holds are left for that send.
  */
 function prepareRequest(
   serviceManager: ServiceManager,
@@ -200,30 +215,33 @@ function prepareRequest(
   }
 
   let claim: InputDataClaim | undefined;
-  const input = selectInputState(state);
-  const { pendingStructuredData } = input;
-  if (
-    useBuiltInData &&
-    !(
-      pendingStructuredData &&
-      order.claimedPendingData === pendingStructuredData
-    )
-  ) {
-    claim = {
-      pending: pendingStructuredData,
-      manual: input.manualStructuredData,
-      uploadIDs: input.pendingUploads.map(({ id }) => id),
-    };
-    if (pendingStructuredData) {
-      order.claimedPendingData = pendingStructuredData;
-    }
+  if (useBuiltInData) {
+    const isInputToHumanAgent = selectIsInputToHumanAgent(state);
+    const input = selectInputState(state);
+    const manual =
+      input.manualStructuredData &&
+      !order.claimedManualData.has(input.manualStructuredData)
+        ? input.manualStructuredData
+        : undefined;
+    const uploads = input.pendingUploads.filter(
+      ({ id }) => !order.claimedUploadIDs.has(id)
+    );
+    const taken = rebuildPendingStructuredData({
+      manualStructuredData: manual,
+      pendingUploads: uploads,
+    });
     const prepared = outgoing.prepareStructuredData(
-      pendingStructuredData ? submitted.input.structured_data : undefined,
-      pendingStructuredData
+      taken ? submitted.input.structured_data : undefined,
+      taken
     );
     if (prepared.usedPendingData) {
       submitted.input.structured_data = prepared.structuredData;
     }
+    claim = { isInputToHumanAgent, manual, uploads };
+    if (manual) {
+      order.claimedManualData.add(manual);
+    }
+    uploads.forEach(({ id }) => order.claimedUploadIDs.add(id));
   }
 
   // If the options object instructs us to create a silent message, update the history object to respect the silent
@@ -236,35 +254,89 @@ function prepareRequest(
 }
 
 /**
- * Clears the input data a send took, once its `pre:send` handlers accept. Data the input gained while they ran stays
- * for the next message.
+ * Clears the input data a send took, once its `pre:send` handlers accept, and records what it removed. Data the
+ * input gained while they ran stays for the next message.
  */
 function clearClaimedInputData(
   serviceManager: ServiceManager,
   claim: InputDataClaim
 ) {
   const { store } = serviceManager;
-  const isInputToHumanAgent = selectIsInputToHumanAgent(store.getState());
-  const input = selectInputState(store.getState());
+  const { isInputToHumanAgent } = claim;
+  const input = getInputSlice(store.getState(), isInputToHumanAgent);
+  const claimedIDs = new Set(claim.uploads.map(({ id }) => id));
+  const removed = {
+    manual:
+      claim.manual && input.manualStructuredData === claim.manual
+        ? claim.manual
+        : undefined,
+    uploads: input.pendingUploads.filter(({ id }) => claimedIDs.has(id)),
+  };
+  claim.removed = removed;
   const unchanged =
-    input.pendingStructuredData === claim.pending &&
-    input.manualStructuredData === claim.manual &&
-    input.pendingUploads.length === claim.uploadIDs.length &&
-    input.pendingUploads.every(
-      ({ id }, index) => id === claim.uploadIDs[index]
-    );
+    input.manualStructuredData === removed.manual &&
+    input.pendingUploads.length === removed.uploads.length;
   if (unchanged) {
     store.dispatch(actions.clearStructuredData(isInputToHumanAgent));
     return;
   }
-  if (claim.manual && input.manualStructuredData === claim.manual) {
+  if (removed.manual) {
     store.dispatch(
       actions.updateStructuredData(undefined, isInputToHumanAgent)
     );
   }
-  claim.uploadIDs.forEach((id) => {
+  removed.uploads.forEach(({ id }) => {
     store.dispatch(actions.removePendingUpload(id, isInputToHumanAgent));
   });
+}
+
+/**
+ * Puts back what a send cleared, when it fails before its message queues, into the input it came from. Manual data
+ * comes back only if the input has none, so data the host set meanwhile wins. Uploads come back ahead of any added
+ * meanwhile, in the order they had, unless the input already holds their IDs.
+ */
+function restoreClaimedInputData(
+  serviceManager: ServiceManager,
+  { isInputToHumanAgent, removed }: InputDataClaim
+) {
+  if (!removed) {
+    return;
+  }
+  const { store } = serviceManager;
+  const input = getInputSlice(store.getState(), isInputToHumanAgent);
+  if (removed.manual && !input.manualStructuredData) {
+    store.dispatch(
+      actions.updateStructuredData(removed.manual, isInputToHumanAgent)
+    );
+  }
+  const present = new Set(input.pendingUploads.map(({ id }) => id));
+  const restored = removed.uploads.filter(({ id }) => !present.has(id));
+  if (!restored.length) {
+    return;
+  }
+  // The add action appends, so the uploads added meanwhile come off and go back on after the restored ones.
+  const addedMeanwhile = input.pendingUploads;
+  addedMeanwhile.forEach(({ id }) => {
+    store.dispatch(actions.removePendingUpload(id, isInputToHumanAgent));
+  });
+  [...restored, ...addedMeanwhile].forEach((upload) => {
+    store.dispatch(actions.addPendingUpload(upload, isInputToHumanAgent));
+  });
+}
+
+/** The input slice a claim came from: the agent's or the assistant's. */
+function getInputSlice(state: ConversationState, isInputToHumanAgent: boolean) {
+  return isInputToHumanAgent
+    ? state.humanAgentState.inputState
+    : state.assistantInputState;
+}
+
+/** Gives up a send's hold on what it took, so a later send can take whatever of it the input still has. */
+function releaseClaim(order: SendOrder, claim: InputDataClaim) {
+  if (claim.manual) {
+    order.claimedManualData.delete(claim.manual);
+  }
+  claim.uploads.forEach(({ id }) => order.claimedUploadIDs.delete(id));
 }
 
 /**

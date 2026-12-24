@@ -17,6 +17,7 @@ import {
   PageObjectId,
   type BusEventPreSend,
   type ChatInstance,
+  type HistoryItem,
   type StructuredData,
 } from '../../../aiChatEntry';
 import {
@@ -433,6 +434,197 @@ describe('an upload that starts while pre:send handlers run', () => {
     await act(async () => {
       secondUpload.resolve(RATING);
     });
+  });
+});
+
+// @covers state.input instance.messaging.send config.messaging.customLoadHistory
+describe('input data while the first send waits for the history to load', () => {
+  contractSetup();
+
+  const FILE_DATA: StructuredData = {
+    fields: [{ id: 'file', value: 'first' }],
+  };
+  const SECOND_FILE_DATA: StructuredData = {
+    fields: [{ id: 'file', value: 'second' }],
+  };
+
+  async function heldHistoryChat(onFileUpload: () => Promise<StructuredData>) {
+    const backend = fakeBackend({ autoResolve: true });
+    const history = deferred<HistoryItem[]>();
+    const customLoadHistory = vi.fn(() => history.promise);
+    const { instance } = await contractChat({
+      messaging: {
+        customSendMessage: backend.customSendMessage,
+        customLoadHistory,
+      },
+      upload: { onFileUpload },
+    });
+    let attached: { id: string };
+    await act(async () => {
+      instance.input.updateStructuredData(() => RATING);
+      attached = await instance.messaging.addFile(
+        new File(['owned'], 'first.txt', { type: 'text/plain' })
+      );
+    });
+    await waitFor(() =>
+      expect(instance.state.get().hasInFlightUploads).toBe(false)
+    );
+    return {
+      instance,
+      backend,
+      history,
+      customLoadHistory,
+      attachedID: attached.id,
+    };
+  }
+
+  it('keeps every part the send took when an upload starting meanwhile rejects it', async () => {
+    const secondUpload = deferred<StructuredData>();
+    let uploads = 0;
+    const { instance, backend, history, customLoadHistory, attachedID } =
+      await heldHistoryChat(() => {
+        uploads += 1;
+        return uploads === 1
+          ? Promise.resolve(FILE_DATA)
+          : secondUpload.promise;
+      });
+    let sent: Promise<void>;
+    await act(async () => {
+      sent = instance.messaging.send('first');
+    });
+    await waitFor(() => expect(customLoadHistory).toHaveBeenCalledTimes(1));
+    await act(async () => {
+      void instance.messaging.addFile(
+        new File(['late'], 'second.txt', { type: 'text/plain' })
+      );
+    });
+    await waitFor(() =>
+      expect(instance.state.get().hasInFlightUploads).toBe(true)
+    );
+    let rejection: unknown;
+    await act(async () => {
+      history.resolve([]);
+      rejection = await sent.catch((error: unknown) => error);
+    });
+    expect(rejection).toBeInstanceOf(Error);
+    expect(backend.requests).toHaveLength(0);
+    const uploadIDs = instance.state.get().pendingUploads.map(({ id }) => id);
+    expect(uploadIDs).toHaveLength(2);
+    // The given-back file keeps its place ahead of the one added meanwhile.
+    expect(uploadIDs[0]).toBe(attachedID);
+    expect(instance.state.get().input.structuredData).toEqual({
+      fields: [...RATING.fields, ...FILE_DATA.fields],
+    });
+
+    // The next send takes what the rejected one gave back.
+    await act(async () => {
+      secondUpload.resolve(SECOND_FILE_DATA);
+    });
+    await waitFor(() =>
+      expect(instance.state.get().hasInFlightUploads).toBe(false)
+    );
+    await act(async () => {
+      await instance.messaging.send('retry');
+    });
+    expect(backend.texts()).toEqual(['retry']);
+    const fields = backend.requests[0].request.input.structured_data?.fields;
+    expect(fields).toEqual([
+      ...RATING.fields,
+      ...FILE_DATA.fields,
+      ...SECOND_FILE_DATA.fields,
+    ]);
+    expect(instance.state.get().pendingUploads).toEqual([]);
+  });
+
+  it('keeps data the host set meanwhile over the data it gives back', async () => {
+    const secondUpload = deferred<StructuredData>();
+    let uploads = 0;
+    const { instance, history, customLoadHistory } = await heldHistoryChat(
+      () => {
+        uploads += 1;
+        return uploads === 1
+          ? Promise.resolve(FILE_DATA)
+          : secondUpload.promise;
+      }
+    );
+    const hostData: StructuredData = { fields: [{ id: 'host', value: 1 }] };
+    let sent: Promise<void>;
+    await act(async () => {
+      sent = instance.messaging.send('first');
+    });
+    await waitFor(() => expect(customLoadHistory).toHaveBeenCalledTimes(1));
+    await act(async () => {
+      instance.input.updateStructuredData(() => hostData);
+      void instance.messaging.addFile(
+        new File(['late'], 'second.txt', { type: 'text/plain' })
+      );
+    });
+    await act(async () => {
+      history.resolve([]);
+      await sent.catch(() => undefined);
+    });
+    expect(instance.state.get().input.structuredData).toEqual({
+      fields: [...hostData.fields, ...FILE_DATA.fields],
+    });
+    await act(async () => {
+      secondUpload.resolve(SECOND_FILE_DATA);
+    });
+  });
+
+  it('leaves a file another send holds out of a send made while pre:send handlers run', async () => {
+    const { instance, backend, history } = await heldHistoryChat(() =>
+      Promise.resolve(FILE_DATA)
+    );
+    const release = deferred();
+    instance.on({
+      type: BusEventType.PRE_SEND,
+      handler: (event: BusEventPreSend) =>
+        event.data.input.text === 'first' ? release.promise : undefined,
+    });
+    await act(async () => {
+      instance.input.updateStructuredData(() => undefined);
+    });
+    let first: Promise<void>;
+    let second: Promise<void>;
+    await act(async () => {
+      first = instance.messaging.send('first');
+      second = instance.messaging.send('second');
+    });
+    await act(async () => {
+      release.resolve();
+      history.resolve([]);
+      await Promise.all([first, second]);
+    });
+    expect(backend.texts()).toEqual(['first', 'second']);
+    expect(backend.requests[0].request.input.structured_data).toEqual(
+      FILE_DATA
+    );
+    expect(backend.requests[1].request.input.structured_data).toBeUndefined();
+  });
+
+  it('goes out with the first send only, when a second send starts meanwhile', async () => {
+    const { instance, backend, history, customLoadHistory } =
+      await heldHistoryChat(() => Promise.resolve(FILE_DATA));
+    let first: Promise<void>;
+    await act(async () => {
+      first = instance.messaging.send('first');
+    });
+    await waitFor(() => expect(customLoadHistory).toHaveBeenCalledTimes(1));
+    let second: Promise<void>;
+    await act(async () => {
+      second = instance.messaging.send('second');
+    });
+    await act(async () => {
+      history.resolve([]);
+      await Promise.all([first, second]);
+    });
+    expect(backend.texts()).toEqual(['first', 'second']);
+    expect(backend.requests[0].request.input.structured_data).toEqual({
+      fields: [...RATING.fields, ...FILE_DATA.fields],
+    });
+    expect(backend.requests[1].request.input.structured_data).toBeUndefined();
+    expect(instance.state.get().input.structuredData).toBeUndefined();
+    expect(instance.state.get().pendingUploads).toEqual([]);
   });
 });
 
