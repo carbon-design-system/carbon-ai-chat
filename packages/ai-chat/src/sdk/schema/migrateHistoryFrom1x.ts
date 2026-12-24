@@ -59,6 +59,97 @@ function migrateMessageFrom1x<T>(message: T): T {
   return { ...message, output: { ...message.output, generic: next } };
 }
 
+/** The nodes a 1.x document held inside a line. */
+const LINE_NODES_1X = new Set<unknown>([
+  'text',
+  'hardBreak',
+  'mention',
+  'command',
+]);
+
+/** Whether a node is a paragraph with nothing on it but nodes a line can hold. */
+function isLine(node: unknown): node is { content?: AnyRecord[] } {
+  if (!isRecord(node) || node.type !== 'paragraph') {
+    return false;
+  }
+  const { type: _type, content = [], ...rest } = node;
+  return (
+    Object.keys(rest).length === 0 &&
+    Array.isArray(content) &&
+    content.every((child) => isRecord(child) && LINE_NODES_1X.has(child.type))
+  );
+}
+
+/** A line node's text, read as both versions' `getRawText` read it. */
+function lineNodeText({ type, text, attrs }: AnyRecord): unknown {
+  if (type === 'text') {
+    return text;
+  }
+  if (type === 'hardBreak') {
+    return '\n';
+  }
+  return isRecord(attrs) ? attrs.value || attrs.label : '';
+}
+
+/** Splits nodes into paragraphs at each blank line, which is two breaks in a row. */
+function toParagraphs(nodes: AnyRecord[]): AnyRecord[] {
+  const paragraphs: AnyRecord[][] = [[]];
+  for (let index = 0; index < nodes.length; index++) {
+    if (
+      nodes[index].type === 'hardBreak' &&
+      nodes[index + 1]?.type === 'hardBreak'
+    ) {
+      paragraphs.push([]);
+      index++;
+    } else {
+      paragraphs[paragraphs.length - 1].push(nodes[index]);
+    }
+  }
+  return paragraphs.map((content) =>
+    content.length ? { type: 'paragraph', content } : { type: 'paragraph' }
+  );
+}
+
+/**
+ * Converts a user message's `display_content` from one paragraph per line, which 1.x's
+ * plain field saved, to line breaks inside a paragraph and a new paragraph at each blank
+ * line. A 2.0 document can look the same, so it converts only when the message's text has
+ * one newline between the paragraphs, not two. The text is compared trimmed, because 1.x
+ * trimmed it and not the document. Returns the message itself otherwise.
+ */
+function migrateDisplayContentFrom1x<T>(message: T): T {
+  if (!isRecord(message) || !isRecord(message.input)) {
+    return message;
+  }
+  const { text, display_content: doc } = message.input;
+  if (
+    typeof text !== 'string' ||
+    !isRecord(doc) ||
+    doc.type !== 'doc' ||
+    !Array.isArray(doc.content) ||
+    !doc.content.every(isLine)
+  ) {
+    return message;
+  }
+  const lines = doc.content.map(({ content = [] }) => content);
+  const texts = lines.map((line) => line.map(lineNodeText).join(''));
+  const saved = text.trim();
+  if (
+    texts.join('\n').trim() !== saved ||
+    texts.join('\n\n').trim() === saved
+  ) {
+    return message;
+  }
+  const nodes = lines.flatMap((line, index) =>
+    index ? [{ type: 'hardBreak' }, ...line] : line
+  );
+  const content = toParagraphs(nodes);
+  return {
+    ...message,
+    input: { ...message.input, display_content: { ...doc, content } },
+  };
+}
+
 /** Whether a message needs a history ID: it has none, or an empty one. */
 function isMissingID(id: unknown) {
   return id === undefined || id === null || id === '';
@@ -96,8 +187,8 @@ function stableHistoryID(message: AnyRecord, time: unknown, index: number) {
 }
 
 /**
- * Runs {@link migrateMessageFrom1x} on each history item and gives each one with no `id`
- * a stable one. `converted` is true when any item changed.
+ * Runs {@link migrateMessageFrom1x} and {@link migrateDisplayContentFrom1x} on each history
+ * item, and gives each one with no `id` a stable one. `converted` is true when any item changed.
  */
 function migrateHistoryItemsFrom1x(items: readonly unknown[]): {
   items: HistoryItem[];
@@ -113,7 +204,9 @@ function migrateHistoryItemsFrom1x(items: readonly unknown[]): {
     if (!isRecord(item) || !isRecord(item.message)) {
       return item;
     }
-    let message = migrateMessageFrom1x(item.message);
+    let message = migrateDisplayContentFrom1x(
+      migrateMessageFrom1x(item.message)
+    );
     if (isMissingID(message.id)) {
       const id = stableHistoryID(message, item.time, index);
       const count = (seen.get(id) ?? 0) + 1;
@@ -134,10 +227,14 @@ function migrateHistoryItemsFrom1x(items: readonly unknown[]): {
  * loads history. The chat's own conversion is planned for removal in 3.0, so run this on
  * your stored history before then.
  *
- * It makes two changes:
+ * It makes three changes:
  *
  * - A `system` item with `variant: 'agent'` or `variant: 'date'` gets `variant: 'divider'`,
  *   which is how 1.x drew it.
+ * - A user message whose {@link MessageInput.display_content} has one paragraph per line
+ *   gets line breaks inside a paragraph, and a new paragraph at each blank line. It
+ *   changes only when the message's `text` has a single newline where the paragraphs
+ *   meet, so a 2.0 document stays as it is.
  * - A message with no `id`, or an empty one, gets a stable ID: the same saved item gets
  *   the same ID on each call over the same list. 3.0 will require an `id` on every
  *   message.

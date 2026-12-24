@@ -51,8 +51,8 @@ const SEE_GUIDE =
   'See "Load history saved by a 1.x chat" in the migration guide.';
 
 const CONVERTED =
-  'The chat converted messages saved in a 1.x shape: a message with no id, or a system item ' +
-  'with variant "agent" or "date". It stops converting them in 3.0, so set an id on every ' +
+  'The chat converted messages saved in a 1.x shape: a message with no id, a system item ' +
+  'with variant "agent" or "date", or display_content with one paragraph per line. It stops converting them in 3.0, so set an id on every ' +
   `message, or run migrateHistoryFrom1x on your stored history. ${SEE_GUIDE}`;
 
 const LOSSY: Record<Lossy1xShape, string> = {

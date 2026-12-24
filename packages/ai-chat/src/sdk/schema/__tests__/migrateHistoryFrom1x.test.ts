@@ -32,6 +32,32 @@ function response(generic: unknown[], extra: object = {}) {
   return { message: { output: { generic }, ...extra }, time: T0 };
 }
 
+const text = (value: string) => ({ type: 'text', text: value });
+const BREAK = { type: 'hardBreak' };
+const paragraph = (...content: unknown[]) =>
+  content.length ? { type: 'paragraph', content } : { type: 'paragraph' };
+const doc = (...content: unknown[]) => ({ type: 'doc', content });
+
+/** The document 1.x's plain field saved: one paragraph per line. */
+const doc1x = (draft: string) =>
+  doc(
+    ...draft
+      .split('\n')
+      .map((line) => (line ? paragraph(text(line)) : paragraph()))
+  );
+
+/** A saved user message with this text and document. */
+function request(value: unknown, display_content: unknown) {
+  return {
+    message: { id: 'q1', input: { text: value, display_content } },
+    time: T0,
+  };
+}
+
+/** The document the message holds after the conversion. */
+const convertedDoc = (item: unknown) =>
+  (migrateHistoryFrom1x([item])[0].message as any).input.display_content;
+
 function deepFreeze<T>(value: T): T {
   if (value && typeof value === 'object' && !Object.isFrozen(value)) {
     Object.freeze(value);
@@ -178,6 +204,133 @@ describe('migrateHistoryFrom1x', () => {
       expect(console.warn).not.toHaveBeenCalled();
     }
   );
+});
+
+describe('migrateHistoryFrom1x, on display_content', () => {
+  const MENTION = {
+    type: 'mention',
+    attrs: { id: 'a', label: 'Alice', value: 'alice@example.com' },
+  };
+  const COMMAND = { type: 'command', attrs: { id: 'd', label: 'Deploy' } };
+
+  it.each([
+    {
+      name: 'a line break',
+      draft: 'one\ntwo',
+      expected: doc(paragraph(text('one'), BREAK, text('two'))),
+    },
+    {
+      name: 'a blank line',
+      draft: 'one\n\ntwo',
+      expected: doc(paragraph(text('one')), paragraph(text('two'))),
+    },
+    {
+      name: 'a line break and a blank line',
+      draft: 'one\ntwo\n\nthree',
+      expected: doc(
+        paragraph(text('one'), BREAK, text('two')),
+        paragraph(text('three'))
+      ),
+    },
+    {
+      name: 'two blank lines',
+      draft: 'one\n\n\ntwo',
+      expected: doc(paragraph(text('one')), paragraph(BREAK, text('two'))),
+    },
+    {
+      name: 'blank lines at both ends, which 1.x trimmed from the text only',
+      draft: '\n\none\ntwo\n\n',
+      expected: doc(
+        paragraph(),
+        paragraph(text('one'), BREAK, text('two')),
+        paragraph()
+      ),
+    },
+  ])('converts a 1.x draft with $name', ({ draft, expected }) => {
+    const item = request(draft.trim(), doc1x(draft));
+    expect(convertedDoc(item)).toEqual(expected);
+  });
+
+  it('keeps mentions, commands, and marks inside their line', () => {
+    const bold = { ...text('now'), marks: [{ type: 'bold' }] };
+    const saved = doc(
+      paragraph(text('Ask '), MENTION),
+      paragraph(COMMAND, text(' '), bold)
+    );
+    expect(
+      convertedDoc(request('Ask alice@example.com\nDeploy now', saved))
+    ).toEqual(
+      doc(paragraph(text('Ask '), MENTION, BREAK, COMMAND, text(' '), bold))
+    );
+  });
+
+  it.each([
+    {
+      name: 'a 2.0 blank line',
+      value: 'one\n\ntwo',
+      saved: doc(paragraph(text('one')), paragraph(text('two'))),
+    },
+    {
+      name: 'a 2.0 line break and blank line',
+      value: 'one\ntwo\n\nthree',
+      saved: doc(
+        paragraph(text('one'), BREAK, text('two')),
+        paragraph(text('three'))
+      ),
+    },
+    {
+      name: '2.0 blank lines at both ends',
+      value: '\n\none\n\n',
+      saved: doc(paragraph(), paragraph(text('one')), paragraph()),
+    },
+    {
+      name: 'text a handler changed',
+      value: 'redacted',
+      saved: doc1x('one\ntwo'),
+    },
+    { name: 'no text', value: undefined, saved: doc1x('one\ntwo') },
+    {
+      name: 'an unknown node in a line',
+      value: 'one\ntwo',
+      saved: doc(
+        paragraph(text('one')),
+        paragraph(text('two'), { type: 'chip' })
+      ),
+    },
+    {
+      name: 'an unknown block',
+      value: 'one\ntwo',
+      saved: doc(paragraph(text('one')), paragraph(text('two')), {
+        type: 'chart',
+      }),
+    },
+    {
+      name: 'a paragraph with attributes',
+      value: 'one\ntwo',
+      saved: doc(paragraph(text('one')), {
+        ...paragraph(text('two')),
+        attrs: { align: 'end' },
+      }),
+    },
+    { name: 'a malformed document', value: 'one\ntwo', saved: doc(null, 3) },
+    { name: 'no document', value: 'one\ntwo', saved: undefined },
+  ])('leaves a message with $name alone, by identity', ({ value, saved }) => {
+    const item = request(value, saved);
+    expect(migrateHistoryFrom1x([item])[0]).toBe(item);
+  });
+
+  it('never mutates the message, and changes nothing the second time', () => {
+    const item = deepFreeze(
+      request('one\ntwo\n\nthree', doc1x('one\ntwo\n\nthree'))
+    );
+    const [once] = migrateHistoryFrom1x([item]);
+    expect(once).not.toBe(item);
+    expect(once.message).toMatchObject({
+      id: 'q1',
+      input: { text: item.message.input.text },
+    });
+    expect(migrateHistoryFrom1x([once])[0]).toBe(once);
+  });
 });
 
 describe('find1xLossyShapes', () => {

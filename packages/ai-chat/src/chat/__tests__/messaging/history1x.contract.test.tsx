@@ -18,13 +18,20 @@ import {
   HistoryItem,
   MessageResponse,
   MessageResponseTypes,
+  PageObjectId,
   PublicConfig,
   SystemMessageItem,
 } from '../../../aiChatEntry';
 import backend from '../../../sdk/__tests__/fixtures/history-1x/backend.json';
 import receive from '../../../sdk/__tests__/fixtures/history-1x/receive.json';
 import stateMessages from '../../../sdk/__tests__/fixtures/history-1x/state-messages.json';
-import { contractChat, contractSetup } from '../helpers/contract';
+import {
+  contractChat,
+  contractSetup,
+  flatChildren,
+  getByTestId,
+  shownText,
+} from '../helpers/contract';
 
 const FIXTURES: Array<[string, HistoryItem[]]> = [
   ['state-messages', stateMessages as unknown as HistoryItem[]],
@@ -46,6 +53,20 @@ function systemMessage(title: string): Element | undefined {
   return systemMessages().find(
     (element) => element.textContent.trim() === title
   );
+}
+
+/** The elements in the user bubble that shows this text, in the tree a user sees. */
+function bubbleElements(text: RegExp): Element[] {
+  const within = (node: Node): Element[] => [
+    ...(node instanceof Element ? [node] : []),
+    ...flatChildren(node).flatMap(within),
+  ];
+  const bubble = within(getByTestId(PageObjectId.MAIN_PANEL)).find(
+    (element) =>
+      element.getAttribute('role') === 'heading' &&
+      text.test(shownText(element))
+  );
+  return bubble ? within(bubble) : [];
 }
 
 /** The top-level items of each response in the fixture. */
@@ -182,6 +203,54 @@ describe('history saved by a 1.x chat', () => {
     await insert(instance, stateMessages as unknown as HistoryItem[]);
     expect(variants).toContain('divider');
     expect(variants).not.toContain('agent');
+  });
+
+  it('draws a line break a 1.x user typed as a line break, not a gap', async () => {
+    const line = (text: string) => ({
+      type: 'paragraph',
+      content: [{ type: 'text', text }],
+    });
+    const instance = await mount();
+    await insert(instance, [
+      {
+        message: {
+          id: 'typed',
+          input: {
+            text: 'Line one\nLine two',
+            display_content: {
+              type: 'doc',
+              content: [line('Line one'), line('Line two')],
+            },
+          },
+        },
+        time: '2024-01-01T00:00:00.000Z',
+      },
+    ]);
+
+    expect(instance.state.get().messages[0]).toMatchObject({
+      input: {
+        text: 'Line one\nLine two',
+        display_content: {
+          type: 'doc',
+          content: [
+            {
+              type: 'paragraph',
+              content: [
+                { type: 'text', text: 'Line one' },
+                { type: 'hardBreak' },
+                { type: 'text', text: 'Line two' },
+              ],
+            },
+          ],
+        },
+      },
+    });
+    const drawn = (name: string) =>
+      bubbleElements(/Line one\s*Line two/).filter(
+        (element) => element.localName === name
+      );
+    await waitFor(() => expect(drawn('br')).toHaveLength(1));
+    expect(drawn('p')).toHaveLength(1);
   });
 
   describe('in a development build', () => {
