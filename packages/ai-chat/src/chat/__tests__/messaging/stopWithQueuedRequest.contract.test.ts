@@ -9,7 +9,7 @@
 
 import { act } from '@testing-library/react';
 
-import { CancellationReason } from '../../../aiChatEntry';
+import { CancellationReason, type PublicConfig } from '../../../aiChatEntry';
 import {
   byRole,
   click,
@@ -26,11 +26,12 @@ const strings = {
   input_stopResponse: 'Stop contract response',
 };
 
-async function openChat() {
+async function openChat(onError?: PublicConfig['onError']) {
   const backend = fakeBackend();
   const mount = await contractChat({
     openChatByDefault: true,
     strings,
+    onError,
     messaging: {
       skipWelcome: true,
       showStopButtonImmediately: true,
@@ -85,4 +86,52 @@ describe('Stop before a reply starts, with a request queued', () => {
     await finishSend({ sent: third, done: thirdDone });
     expect(backend.texts()).toEqual(['first', 'second', 'third']);
   });
+});
+
+// @covers instance.messaging.failTurn config.onError state.status
+describe('a transport that rejects on its own abort signal', () => {
+  contractSetup();
+
+  it.each(['Stop', 'failTurn'] as const)(
+    'adds no error after %s ends the turn, and the queued send still runs',
+    async (end) => {
+      const onError = vi.fn();
+      const { instance, backend, sender } = await openChat(onError);
+      const first = await startSend(sender, 'first');
+      const outcome = first.done.then(
+        () => 'sent',
+        (error: Error) => error.message
+      );
+      // What `fetch` does with the chat's signal.
+      first.sent.options.signal.addEventListener('abort', () =>
+        first.sent.reject(new Error('Transport closed on abort'))
+      );
+      let secondDone: Promise<void>;
+      await act(async () => {
+        secondDone = sender.send('second');
+      });
+
+      if (end === 'Stop') {
+        await click(byRole('button', strings.input_stopResponse));
+      } else {
+        await act(() =>
+          instance.messaging.failTurn({
+            messageID: first.sent.request.id,
+            error: { message: 'Failed by the host' },
+          })
+        );
+      }
+
+      const second = await backend.next();
+      expect(second.request.input.text).toBe('second');
+      expect(await outcome).toBe(
+        end === 'Stop' ? 'sent' : 'Failed by the host'
+      );
+      expect(instance.state.get().status).toBe('submitted');
+      expect(instance.state.get().error).toBeNull();
+      await finishSend({ sent: second, done: secondDone });
+      expect(instance.state.get().status).toBe('ready');
+      expect(onError).not.toHaveBeenCalled();
+    }
+  );
 });
