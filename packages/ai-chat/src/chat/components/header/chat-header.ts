@@ -219,7 +219,9 @@ class HeaderView extends NativeChatView implements HeaderProps {
     ];
     if (inputsChanged(this.actionInputs, inputs)) {
       this.actionInputs = inputs;
-      const hostActions = headerConfig?.actions ?? [];
+      // `deriveHeaderActions` passes the host's own action objects through, so
+      // identity tells them from the chat's, whatever the order.
+      const hostActions = new Set<ToolbarAction>(headerConfig?.actions);
       this.actions = deriveHeaderActions({
         headerConfig,
         isOpen: this.isOpen,
@@ -228,16 +230,15 @@ class HeaderView extends NativeChatView implements HeaderProps {
         onRestart: this.onRestart,
         closeButtonLabel: this.languagePack.launcher_isOpen,
         restartButtonLabel: this.languagePack.buttons_restart,
-      }).map((action, index) => ({
+      }).map((action) => ({
         ...action,
-        // The host's own actions come first. Each failure reaches onError and
-        // stops only that action.
-        ...(index < hostActions.length &&
+        // A host action's failure reaches onError and stops only that action.
+        ...(hostActions.has(action) &&
           action.onClick && {
             onClick: () => {
               const { serviceManager } = this;
               if (serviceManager) {
-                runToolbarAction(serviceManager, hostActions[index]);
+                runToolbarAction(serviceManager, action);
               }
             },
           }),

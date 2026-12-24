@@ -12,6 +12,7 @@ import { LitElement, nothing } from 'lit';
 import { waitFor } from '@testing-library/react';
 import type NativeChatHeader from '@carbon/ai-chat-components/es/components/aichat-shell/aichat-chat-header.js';
 import HeaderView from '../chat-header';
+import { deriveHeaderActions } from '../headerView';
 import { chatMountStateContext } from '../../../../web-components/shared/chat-mount-state-context';
 import { ChatMountState } from '../../../services/chatMountState';
 import type { ServiceManager } from '../../../../sdk/services/ServiceManager';
@@ -29,6 +30,9 @@ import {
 import { viewActions } from '../../../state';
 import actions from '../../../../sdk/store/actions';
 import '../../register';
+
+// Every export keeps its real code; one case below reorders the actions.
+vi.mock('../headerView', { spy: true });
 
 class HeaderProvider extends LitElement {
   readonly provider = new ContextProvider(this, {
@@ -276,5 +280,47 @@ describe('native header', () => {
     });
     await view.updateComplete;
     expect(renderView).toHaveBeenCalledTimes(1);
+  });
+
+  it("reports a host action's failure when the chat's own actions come first", async () => {
+    const { deriveHeaderActions: realDerive } = await vi.importActual<
+      typeof import('../headerView')
+    >('../headerView');
+    vi.mocked(deriveHeaderActions).mockImplementation((options) =>
+      realDerive(options).reverse()
+    );
+    try {
+      const failure = new Error('host failure');
+      const hostAction = {
+        text: 'Host action',
+        icon: undefined,
+        onClick: vi.fn(() => {
+          throw failure;
+        }),
+      };
+      const { base, manager, view } = await createHeader({
+        actions: [hostAction],
+      });
+      const [close, , host] = base().actions;
+      expect(base().actions.map((action) => action.text)).toEqual([
+        'Close the chat window',
+        'Restart conversation',
+        'Host action',
+      ]);
+
+      close.onClick();
+      expect(view.onClose).toHaveBeenCalledTimes(1);
+      expect(hostAction.onClick).not.toHaveBeenCalled();
+
+      host.onClick();
+      expect(hostAction.onClick).toHaveBeenCalledTimes(1);
+      expect(manager.actions.errorOccurred).toHaveBeenCalledWith(
+        expect.objectContaining({
+          otherData: { error: failure, action: hostAction },
+        })
+      );
+    } finally {
+      vi.mocked(deriveHeaderActions).mockReset();
+    }
   });
 });
