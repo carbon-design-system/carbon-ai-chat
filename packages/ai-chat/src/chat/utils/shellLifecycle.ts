@@ -510,6 +510,12 @@ export class ShellLifecycle {
       viewSourcePanelIsOpen: state.view.viewSourcePanelState.isOpen,
       customPanelIsOpen: state.view.customPanelState.isOpen,
       responsePanelIsOpen: state.view.responsePanelState.isOpen,
+      // Only the mobile layout covers the chat. Inline history leaves the input
+      // in use.
+      historyPanelIsOpen:
+        Boolean(state.config.public.history?.isOn) &&
+        state.view.historyPanelState.isMobile &&
+        state.view.historyPanelState.isOpen,
       disclaimer: panels?.disclaimerButton() ?? null,
       iframePanel: handle('iframe'),
       viewSourcePanel: handle('citation'),
@@ -521,6 +527,7 @@ export class ShellLifecycle {
         ]
           ? handle('response')
           : null,
+      historyPanel: handle('history'),
       input: {
         requestFocus: () => requestComposerFocus(this.viewState.serviceManager),
       },
