@@ -35,8 +35,8 @@ export type ChatSDKEventType =
   | BusEventType.USER_DEFINED_RESPONSE
   | BusEventType.STOP_STREAMING
   // Lifecycle
-  | BusEventType.HISTORY_BEGIN
-  | BusEventType.HISTORY_END
+  | BusEventType.HISTORY_PRE_LOAD
+  | BusEventType.HISTORY_LOAD
   | BusEventType.PRE_RESTART_CONVERSATION
   | BusEventType.RESTART_CONVERSATION
   // Human agents

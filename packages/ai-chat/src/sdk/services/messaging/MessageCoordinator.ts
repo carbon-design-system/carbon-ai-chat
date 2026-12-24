@@ -27,6 +27,7 @@ import type {
 import actions from '../../store/actions';
 import type { ServiceManager } from '../ServiceManager';
 import { RequestQueue } from './state/RequestQueue';
+import type { RequestEdit } from './outbound/OutgoingMessageService';
 import type { PendingMessageRequest } from './pendingRequestTypes';
 import { IncomingWriteLifetime } from './IncomingWriteLifetime';
 import { ConversationState } from './state/ConversationState';
@@ -94,12 +95,6 @@ class MessageCoordinator {
   ) {
     this.serviceManager.store.dispatch(
       actions.mergeMessageHistory(messageID, history)
-    );
-  }
-
-  setMessageOptionSelected(messageID: string, sentMessage: MessageRequest) {
-    this.serviceManager.store.dispatch(
-      actions.messageSetOptionSelected(messageID, sentMessage)
     );
   }
 
@@ -565,7 +560,11 @@ class MessageCoordinator {
   public timeoutMS: number;
   private requestQueue = new RequestQueue<PendingMessageRequest>();
 
-  private sendOrder: SendOrder = { sendStartingHydration: null };
+  private sendOrder: SendOrder = {
+    sendStartingHydration: null,
+    claimedManualData: new Set(),
+    claimedUploadIDs: new Set(),
+  };
 
   /**
    * The attached view's port, looked up on each call. `view?.` here and in the
@@ -586,11 +585,14 @@ class MessageCoordinator {
   }
 
   /**
-   * Sends the given message to the assistant. Fires `pre:send` then `send` on
-   * the event bus before delegating to `customSendMessage`. Resolves when
-   * `customSendMessage` completes or when the turn is stopped; rejects when
-   * `customSendMessage` throws, when a `pre:send` or `send` handler throws, when
-   * the send path fails terminally, or when a file upload is still in progress.
+   * Sends the given message to the assistant. Gates on `pre:send` before any
+   * effect, then shows and queues the message; `send` fires as it leaves the
+   * queue, just before `customSendMessage`. Resolves when `customSendMessage`
+   * completes, when the turn is stopped, or when a `pre:send` handler cancels;
+   * rejects when `customSendMessage` throws, when a `pre:send` handler fails,
+   * when the send path fails terminally, when a file upload is still in
+   * progress, or when the input holds more files than `upload.maxFiles` (the
+   * welcome request excepted).
    *
    * @param message The message to send.
    * @param source The source of the message.
@@ -612,6 +614,19 @@ class MessageCoordinator {
       options,
       ignoreHydration
     );
+  }
+
+  /**
+   * True once for `error` when a `pre:send` gate failed with it. The gate already logged it, so a caller that logs
+   * send failures skips it.
+   */
+  takeReportedGateFailure(error: unknown): boolean {
+    const reported = this.sendOrder.reportedGateFailure;
+    if (!reported || reported.error !== error) {
+      return false;
+    }
+    this.sendOrder.reportedGateFailure = undefined;
+    return true;
   }
 
   /** @see TerminationWorkflow.stop */
@@ -827,6 +842,15 @@ class MessageCoordinator {
       ids.add(this.requestQueue.getWaitingAt(index).message.id);
     }
     return ids;
+  }
+
+  getWaitingRequestAt(index: number) {
+    return this.requestQueue.getWaitingAt(index);
+  }
+
+  /** @see SendWorkflow.updateRequest */
+  updateRequest(requestID: string, edit: RequestEdit) {
+    this.getSendWorkflow().updateRequest(requestID, edit);
   }
 
   getFirstWaitingRequest() {

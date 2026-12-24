@@ -33,7 +33,11 @@ import {
   MessageSendSource,
 } from '../../../types/events/eventBusTypes';
 import { ChatInstance } from '../../../types/instance/ChatInstance';
-import { streamItemID, THREAD_ID_MAIN } from '../../utils/messageUtils';
+import {
+  isEventRequest,
+  streamItemID,
+  THREAD_ID_MAIN,
+} from '../../utils/messageUtils';
 
 type CustomSendMessageFn = (
   message: MessageRequest<any>,
@@ -107,12 +111,13 @@ class OutboundMessageCoordinator {
   }
 
   /**
-   * A failed silent send has no user message to mark, so it adds an inline error message instead. The welcome
-   * request is silent too, but its failure stays quiet.
+   * A failed silent send has no user message to mark, so it adds an inline error message instead. The welcome request
+   * and event messages show nothing either, but their failures stay quiet: the host hears through the error event.
    */
   private addErrorMessageIfSilent(pendingRequest: PendingMessageRequest) {
     if (
       pendingRequest.requestOptions.silent &&
+      !isEventRequest(pendingRequest.message) &&
       pendingRequest.source !== MessageSendSource.WELCOME_REQUEST
     ) {
       this.addErrorMessage();
@@ -191,34 +196,6 @@ class OutboundMessageCoordinator {
     this.hideStopStreamingButtonIfNoUpsertStreaming();
 
     this.rejectFinalErrorOnMessage(pendingRequest, resultText);
-  }
-
-  /**
-   * Fails a request whose `pre:send` or `send` handler threw, before it reached `customSendMessage`. The request
-   * fails like a rejected send, but the conversation doesn't read `error`, and `send()` rejects with the handler's
-   * own error. A welcome request is the exception: its failure reads `error`, as a rejected welcome send does, and
-   * hydration reports no second error for it.
-   */
-  processHandlerError(pendingRequest: PendingMessageRequest, error: unknown) {
-    if (pendingRequest.isProcessed) {
-      return;
-    }
-
-    const resultText = getSendErrorText(error, false);
-    this.addErrorMessageIfSilent(pendingRequest);
-    const handlerError = {
-      errorType: OnErrorType.MESSAGE_COMMUNICATION,
-      message: 'An error occurred sending a message',
-      otherData: resultText,
-    };
-    if (pendingRequest.source === MessageSendSource.WELCOME_REQUEST) {
-      this.serviceManager.messageCoordinator.fail(
-        { ...handlerError, messageID: pendingRequest.message.id },
-        pendingRequest.generation
-      );
-    }
-    this.serviceManager.actions.errorOccurred(handlerError);
-    this.rejectFinalErrorOnMessage(pendingRequest, resultText, true, error);
   }
 
   /**

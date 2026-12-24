@@ -31,7 +31,6 @@ import {
   CarouselItem,
   CompleteItemChunk,
   ConnectToHumanAgentItem,
-  DateItem,
   EventInput,
   FinalResponseChunk,
   GenericItem,
@@ -136,14 +135,6 @@ function isResponse(message: unknown): message is MessageResponse {
   return message && (message as MessageResponse).output !== undefined;
 }
 
-function isDateResponseType(
-  localMessage: LocalMessageItem
-): localMessage is LocalMessageItem<DateItem> {
-  return (
-    (localMessage?.item.response_type as string) === MessageResponseTypes.DATE
-  );
-}
-
 /**
  * Adds default values to the given MessageResponse.
  */
@@ -179,13 +170,6 @@ function addDefaultsToMessage<T extends MessageResponse | MessageRequest>(
  */
 function isRequest(message: unknown): message is MessageRequest<MessageInput> {
   return (message as MessageRequest<MessageInput>)?.input !== undefined;
-}
-
-/**
- * Indicates if this message was part of a conversation with a live agent.
- */
-function isLiveHumanAgentMessage(message: LocalMessageItem) {
-  return Boolean(message.item.agent_message_type);
 }
 
 /**
@@ -309,13 +293,14 @@ function getRequestFooterSlotName(localMessageItem: LocalMessageItem): string {
  *
  * The send path asks this before firing its event and the renderer asks it before emitting the wrapper, so the event
  * is not fired for a message the bubble will not render. Messages typed to a human agent are excluded because
- * `HumanAgentServiceImpl` builds its local items on its own path and fires nothing.
+ * `HumanAgentServiceImpl` builds its local items on its own path and fires nothing. Event messages never show.
  */
 function hasRequestFooter(
   localMessageItem: LocalMessageItem,
   originalMessage: MessageRequest
 ): boolean {
   return (
+    !isEventRequest(originalMessage) &&
     !localMessageItem.item.agent_message_type &&
     hasRequestBubbleContent(localMessageItem, originalMessage)
   );
@@ -487,21 +472,6 @@ function createMessageRequestForFileUpload(upload: FileUpload): MessageRequest {
   });
 }
 
-function createMessageRequestForDate(
-  inputString: string,
-  userString: string,
-  relatedResponseID: string
-) {
-  const messageRequest = createMessageRequestForText(inputString);
-
-  messageRequest.history = {
-    label: userString,
-    related_message_id: relatedResponseID,
-  };
-
-  return messageRequest;
-}
-
 /**
  * Generates a {@link MessageResponse} for the given text message sent to the user.
  */
@@ -618,7 +588,6 @@ function renderAsUserDefinedMessage(
     case MessageResponseTypes.IFRAME:
     case MessageResponseTypes.VIDEO:
     case MessageResponseTypes.AUDIO:
-    case MessageResponseTypes.DATE:
     case MessageResponseTypes.CONVERSATIONAL_SEARCH:
     case MessageResponseTypes.INLINE_ERROR:
     case MessageResponseTypes.CARD:
@@ -879,24 +848,20 @@ export {
   hasRequestBubbleContent,
   getRequestFooterSlotName,
   hasRequestFooter,
-  isTextItem,
   isTyping,
   isPause,
   isHiddenOutputItem,
   isRequest,
   isEventRequest,
-  isDateResponseType,
   isOptionItem,
   createWelcomeRequest,
   createMessageRequestForChoice,
   createMessageRequestForText,
   createMessageResponseForText,
-  createMessageRequestForDate,
   isConnectToHumanAgent,
   renderAsUserDefinedMessage,
   hasServiceDesk,
   hasLiveHumanAgentMessage,
-  isLiveHumanAgentMessage,
   isItemSupportedInResponseBody,
   isCarouselResponseType,
   isResponseWithNestedItems,
@@ -916,7 +881,6 @@ export {
   getLastAssistantResponseWithContext,
   THREAD_ID_MAIN,
   isFullWidthUserDefined,
-  isSystemMessageItem,
   isStandaloneSystemMessage,
   getMessageIDForUserInput,
   getSpeakerName,

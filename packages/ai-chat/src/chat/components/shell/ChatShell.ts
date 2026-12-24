@@ -129,6 +129,22 @@ class ChatShell extends NativeChatView {
     this.requestUpdate();
   }
 
+  /**
+   * Starts window state again. AppShell calls it when React runs its passive
+   * effects.
+   */
+  connectWindowState(): void {
+    this.lifecycle?.connectWindowState();
+  }
+
+  /**
+   * Stops window state until the next connect. AppShell calls it when React
+   * drops its passive effects.
+   */
+  disconnectWindowState(): void {
+    this.lifecycle?.disconnectWindowState();
+  }
+
   disconnectedCallback() {
     if (this.failed) {
       this.ownerFailed = true;
@@ -169,22 +185,15 @@ class ChatShell extends NativeChatView {
       },
       shallowEqual
     );
-    // Nothing to do on change: selectView re-renders the shell after
-    // onChange, and willUpdate rebuilds the layout from these values.
+    // Nothing to do on change: selectView and selectStore re-render the shell
+    // after onChange, and willUpdate rebuilds the layout from these values.
     this.selectView(
       (snapshot) => snapshot.intl,
       () => {}
     );
-    this.own(
-      subscribeToSelectedValue(
-        {
-          getSnapshot: viewState.serviceManager.instance.state.get,
-          subscribe: viewState.serviceManager.instance.state.subscribe,
-        },
-        (state) => state.isHydratingCounter,
-        () => this.requestUpdate(),
-        { onError: this.captureErrorReporter() }
-      )
+    this.selectStore(
+      (state) => state.view.isHydratingCounter,
+      () => {}
     );
     // A render failure releases this owner's handles at once; the error view
     // keeps its styles and window state. A real detach or an owner change
