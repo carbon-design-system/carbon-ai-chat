@@ -383,6 +383,7 @@ class HumanAgentServiceImpl implements HumanAgentService {
       return;
     }
 
+    this.startCount += 1;
     try {
       this.isHumanAgentTyping = false;
       this.clearUploadingFiles();
@@ -555,10 +556,13 @@ class HumanAgentServiceImpl implements HumanAgentService {
 
   /**
    * Changes when an end gets past its handlers, again when that end has cleared the chat, and when a connection fails.
-   * Work that waits, such as an end, a start, or a message, reads it first and stops if it changed meanwhile: its chat
+   * Work that waits, such as an end, a start, or a send, reads it first and stops if it changed meanwhile: its chat
    * ended, and a chat started since isn't the one it was for.
    */
-  endCount = 0;
+  private endCount = 0;
+
+  /** Counts the chats that got past their `pre:startChat` handlers. */
+  private startCount = 0;
 
   /** A destroy's end; an end asked for meanwhile waits for it instead. */
   private endingOnDestroy: Promise<void> | null = null;
@@ -926,7 +930,7 @@ class HumanAgentServiceImpl implements HumanAgentService {
       this.isTellingDesk = false;
     }
 
-    // Again, for work the desk began while it was told, such as a last message.
+    // Again, for work that began while the desk was told, such as a status note.
     this.endCount += 1;
     this.chatStarted = false;
     this.isHumanAgentTyping = false;
@@ -1632,8 +1636,26 @@ class HumanAgentServiceImpl implements HumanAgentService {
   }
 
   /**
+   * Checks for a message whose `pre:receive` handlers are about to run. `isCurrent` is false once its chat ends.
+   * `canShow` stays true after that, until the conversation restarts or clears, or another chat starts.
+   */
+  watchChat() {
+    const { endCount, startCount, serviceManager } = this;
+    const { restartCount } = serviceManager;
+    // A restart ends the chat before it clears the conversation, so what the desk sends then belongs to the old one.
+    const { isRestarting } = serviceManager.store.getState();
+    const isCurrent = () => this.endCount === endCount;
+    const canShow = () =>
+      isCurrent() ||
+      (!isRestarting &&
+        serviceManager.restartCount === restartCount &&
+        this.startCount === startCount);
+    return { isCurrent, canShow };
+  }
+
+  /**
    * Adds a local agent message, unless its chat ends while its `pre:receive` handlers run. With `showAfterEnd`, it then
-   * still shows until the conversation restarts or another chat starts.
+   * still shows as an agent's message does; see {@link watchChat}.
    *
    * @returns False when the chat ended meanwhile, so the caller leaves the state of a chat started since alone.
    */
@@ -1643,14 +1665,7 @@ class HumanAgentServiceImpl implements HumanAgentService {
     fireEvents = true,
     showAfterEnd = false
   ): Promise<boolean> {
-    const { endCount } = this;
-    const { restartCount } = this.serviceManager;
-    const isCurrent = () => this.endCount === endCount;
-    const canShow = () =>
-      isCurrent() ||
-      (showAfterEnd &&
-        (this.isTellingDesk || !this.chatStarted) &&
-        this.serviceManager.restartCount === restartCount);
+    const { isCurrent, canShow } = this.watchChat();
     if (!responseUserProfile) {
       responseUserProfile = this.persistedHumanAgentState().responseUserProfile;
     }
@@ -1661,7 +1676,7 @@ class HumanAgentServiceImpl implements HumanAgentService {
       this.isSuspended(),
       this.serviceManager,
       undefined,
-      canShow
+      showAfterEnd ? canShow : isCurrent
     );
     return isCurrent();
   }
@@ -1869,7 +1884,7 @@ class ServiceDeskCallbackImpl<
 
     // Handlers can edit the message and the profile before the message shows, except the message's ID.
     const { id } = messageResponse;
-    const { endCount } = this.service;
+    const { canShow } = this.service.watchChat();
     const preReceiveEvent: BusEventHumanAgentPreReceive = {
       type: BusEventType.HUMAN_AGENT_PRE_RECEIVE,
       data: messageResponse,
@@ -1878,13 +1893,13 @@ class ServiceDeskCallbackImpl<
     const outcome = await serviceManager.eventBus.gate(
       preReceiveEvent,
       serviceManager.instance,
-      () => this.service.endCount === endCount
+      canShow
     );
     if (outcome.kind === 'failed') {
       throw outcome.error;
     }
     if (outcome.kind === 'canceled') {
-      // A handler canceled it, or its chat ended while the handlers ran.
+      // A handler canceled it, or the conversation it belongs to is over.
       return;
     }
     keepMessageID(messageResponse, id, BusEventType.HUMAN_AGENT_PRE_RECEIVE);

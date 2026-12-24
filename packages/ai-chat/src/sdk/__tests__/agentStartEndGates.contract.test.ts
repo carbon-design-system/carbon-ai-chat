@@ -1762,35 +1762,64 @@ describe('SDK agent messages still waiting when their chat ends', () => {
   const shown = (sdk: ChatSDKHandle) =>
     JSON.stringify(sdk.state.get().messages).includes(LATE);
 
+  type Desk = ReturnType<typeof recordingDesk>;
+  const failConnection = (desk: Desk) =>
+    desk.callback.setErrorStatus({ type: ErrorType.CONNECTING });
+
+  /** The message that says {@link LATE}, and where it is in the conversation. */
+  function lateMessage(sdk: ChatSDKHandle) {
+    const messages = sdk.state.get().messages as MessageResponse[];
+    const index = messages.findIndex((message) =>
+      texts(message).includes(LATE)
+    );
+    return { index, message: messages[index] };
+  }
+
+  const indexOfNote = (sdk: ChatSDKHandle, type: HumanAgentMessageType) =>
+    (sdk.state.get().messages as MessageResponse[]).findIndex(
+      (message) => message.output.generic[0].agent_message_type === type
+    );
+
   it.each<
     [
       string,
-      (
-        sdk: ChatSDKHandle,
-        desk: ReturnType<typeof recordingDesk>
-      ) => Promise<void>,
+      HumanAgentMessageType,
+      (sdk: ChatSDKHandle, desk: Desk) => Promise<void>,
     ]
   >([
-    ['the host ends the chat', (sdk) => sdk.serviceDesk.endConversation()],
-    ['the agent ends the chat', (_sdk, desk) => desk.callback.agentEndedChat()],
-    ['the conversation restarts', (sdk) => sdk.messaging.restartConversation()],
+    [
+      'the host',
+      HumanAgentMessageType.CHAT_WAS_ENDED,
+      (sdk) => sdk.serviceDesk.endConversation(),
+    ],
+    [
+      'the agent',
+      HumanAgentMessageType.HUMAN_AGENT_ENDED_CHAT,
+      (_sdk, desk) => desk.callback.agentEndedChat(),
+    ],
   ])(
-    'keeps an agent message out when %s while its pre:receive handler waits',
-    async (_case, end) => {
+    "shows the agent's goodbye above the ended note when %s ends the chat while its pre:receive handler waits",
+    async (_case, endedType, end) => {
       const desk = recordingDesk();
       await withDesk(desk, async (sdk) => {
         const held = await holdMessage(sdk, desk);
         try {
           const message = desk.callback.sendMessageToUser(LATE);
           await held.entered;
-          // The end's own message waits behind the held handler, so the end settles after the release.
+          // The ended note waits behind the held handler, so the end settles after the release.
           const ending = end(sdk, desk);
           await vi.waitFor(() => expect(desk.endCalls).toHaveLength(1));
           held.release();
-          await expect(bounded(message, 'Message')).resolves.toBeUndefined();
-          await bounded(ending, 'End');
-          expect(shown(sdk)).toBe(false);
-          expect(held.received).not.toContain(LATE);
+          await bounded(Promise.all([message, ending]), 'Message and end');
+
+          const late = lateMessage(sdk);
+          expect(late.index).toBeGreaterThan(-1);
+          expect(late.index).toBeLessThan(indexOfNote(sdk, endedType));
+          expect(
+            late.message.message_options.response_user_profile
+          ).toMatchObject({ id: 'gate-agent' });
+          expect(held.received).toContain(LATE);
+          expect(sdk.state.get().humanAgent.isConnected).toBe(false);
         } finally {
           held.stop();
         }
@@ -1798,42 +1827,140 @@ describe('SDK agent messages still waiting when their chat ends', () => {
     }
   );
 
-  it('keeps out a message the desk sends from its endChat, when its handler settles after the next chat starts', async () => {
-    let message: Promise<void> | undefined;
-    const desk = recordingDesk(async () => {
-      message ??= desk.callback.sendMessageToUser(LATE);
-    });
+  it("shows the agent's goodbye when its handler settles after the agent's end ran out of time and finished", async () => {
+    const desk = recordingDesk();
     await withDesk(desk, async (sdk) => {
       const held = await holdMessage(sdk, desk);
+      controlTimeouts();
       try {
-        await bounded(sdk.messaging.restartConversation(), 'Restart');
+        const message = desk.callback.sendMessageToUser(LATE);
         await held.entered;
-        await bounded(sdk.serviceDesk.startConversation(), 'Next start');
+        const ending = desk.callback.agentEndedChat();
+        await vi.advanceTimersByTimeAsync(5000);
+        await bounded(ending, 'End');
+        const { humanAgent } = sdk.state.get();
+        expect(humanAgent.isConnected).toBe(false);
+
         held.release();
         await bounded(message, 'Message');
-        expect(shown(sdk)).toBe(false);
-        expect(held.received).not.toContain(LATE);
+        const late = lateMessage(sdk);
+        expect(late.index).toBeGreaterThan(-1);
+        expect(
+          late.message.message_options.response_user_profile
+        ).toMatchObject({ id: 'gate-agent' });
+        expect(held.received).toContain(LATE);
+        expect(sdk.state.get().humanAgent).toEqual(humanAgent);
       } finally {
+        vi.useRealTimers();
         held.stop();
-        await sdk.serviceDesk.endConversation();
       }
     });
   });
 
-  it('still shows a message the desk sends from its endChat, when its handler settles before the chat ends', async () => {
-    const desk = recordingDesk(() => desk.callback.sendMessageToUser(LATE));
+  it.each<[string, (sdk: ChatSDKHandle, desk: Desk) => Promise<unknown>]>([
+    ['the conversation restarts', (sdk) => sdk.messaging.restartConversation()],
+    [
+      'the chat ends and the conversation clears',
+      async (sdk, desk) => {
+        await failConnection(desk);
+        await sdk.messaging.clearConversation();
+      },
+    ],
+    [
+      'the chat ends and another starts',
+      async (sdk, desk) => {
+        await failConnection(desk);
+        await sdk.serviceDesk.startConversation();
+      },
+    ],
+    [
+      'the chat ends and another starts and ends',
+      async (sdk, desk) => {
+        await failConnection(desk);
+        await sdk.serviceDesk.startConversation();
+        await sdk.serviceDesk.endConversation();
+      },
+    ],
+  ])(
+    'keeps an agent message out when %s while its pre:receive handler waits',
+    async (_case, act) => {
+      const desk = recordingDesk();
+      await withDesk(desk, async (sdk) => {
+        const held = await holdMessage(sdk, desk);
+        try {
+          const message = desk.callback.sendMessageToUser(LATE);
+          await held.entered;
+          await bounded(act(sdk, desk), 'End');
+          const { humanAgent } = sdk.state.get();
+          held.release();
+          await expect(bounded(message, 'Message')).resolves.toBeUndefined();
+          expect(shown(sdk)).toBe(false);
+          expect(held.received).not.toContain(LATE);
+          expect(sdk.state.get().humanAgent).toEqual(humanAgent);
+        } finally {
+          held.stop();
+          await sdk.serviceDesk.endConversation();
+        }
+      });
+    }
+  );
+
+  /** A desk that sends {@link LATE} from its first `endChat`, without waiting for it. */
+  function farewellDesk() {
+    let message: Promise<void> | undefined;
+    const desk = recordingDesk(async () => {
+      message ??= desk.callback.sendMessageToUser(LATE);
+    });
+    return { desk, sent: () => bounded(message, 'Message') };
+  }
+
+  it('shows a message the desk sends from its endChat, when its handler settles after that end ran out of time and finished', async () => {
+    const { desk, sent } = farewellDesk();
     await withDesk(desk, async (sdk) => {
       const held = await holdMessage(sdk, desk);
+      controlTimeouts();
       try {
+        const ending = desk.callback.agentEndedChat();
+        await held.entered;
+        await vi.advanceTimersByTimeAsync(5000);
+        await bounded(ending, 'End');
         held.release();
-        await bounded(sdk.serviceDesk.endConversation(), 'End');
+        await sent();
         expect(shown(sdk)).toBe(true);
         expect(held.received).toContain(LATE);
       } finally {
+        vi.useRealTimers();
         held.stop();
       }
     });
   });
+
+  it.each([
+    ['and no other chat starts', false],
+    ['and another chat starts', true],
+  ])(
+    'keeps out a message the desk sends from its endChat during a restart, when its handler settles later %s',
+    async (_case, startsNext) => {
+      const { desk, sent } = farewellDesk();
+      await withDesk(desk, async (sdk) => {
+        const held = await holdMessage(sdk, desk);
+        try {
+          await bounded(sdk.messaging.restartConversation(), 'Restart');
+          await held.entered;
+          if (startsNext) {
+            await bounded(sdk.serviceDesk.startConversation(), 'Next start');
+          }
+          held.release();
+          await sent();
+          expect(shown(sdk)).toBe(false);
+          expect(held.received).not.toContain(LATE);
+        } finally {
+          held.stop();
+          await sdk.serviceDesk.endConversation();
+        }
+      });
+    }
+  );
 });
 
 describe('SDK agent status notes still waiting when their chat ends', () => {
