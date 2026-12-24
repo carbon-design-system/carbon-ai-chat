@@ -981,15 +981,18 @@ class HumanAgentServiceImpl implements HumanAgentService {
 
     // Handlers can edit the message before it shows or reaches the desk, except its ID.
     const { id } = originalMessage;
+    const { endCount } = this;
     const outcome = await serviceManager.eventBus.gate(
       {
         type: BusEventType.HUMAN_AGENT_PRE_SEND,
         data: originalMessage,
         files: uploads,
       },
-      serviceManager.instance
+      serviceManager.instance,
+      () => this.endCount === endCount
     );
-    // The input that sends to an agent has no Promise to reject, so a failure the gate logged ends here.
+    // The input that sends to an agent has no Promise to reject, so a failure the gate logged ends here. So does a
+    // message whose chat ended while the handlers ran: a chat started since isn't the one it was written for.
     if (outcome.kind !== 'accepted') {
       return;
     }

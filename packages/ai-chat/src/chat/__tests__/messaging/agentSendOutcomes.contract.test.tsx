@@ -569,6 +569,83 @@ describe('public human-agent send outcomes', () => {
     }
   });
 
+  it.each([
+    [
+      'the agent ends the chat',
+      ({ desk }: { desk: FakeDesk }) => desk.callback().agentEndedChat(),
+    ],
+    [
+      'the host ends the chat',
+      ({ instance }: { instance: ChatInstance }) =>
+        instance.serviceDesk.endConversation(),
+    ],
+    [
+      'the chat ends and another agent joins',
+      async ({
+        desk,
+        instance,
+      }: {
+        desk: FakeDesk;
+        instance: ChatInstance;
+      }) => {
+        await instance.serviceDesk.endConversation();
+        await instance.serviceDesk.startConversation();
+        await desk.callback().agentJoined(DANA);
+      },
+    ],
+  ])(
+    'stops an agent message when %s while a human_agent:pre:send handler waits: nothing shows, nothing reaches the desk, and human_agent:send does not fire',
+    async (_case, change) => {
+      const { desk, errors, mount } = await joinedAgentChat();
+      const { instance } = mount;
+      const entered = deferred();
+      const release = deferred();
+      const settled = deferred();
+      let sends = 0;
+      const handlers = [
+        {
+          type: BusEventType.HUMAN_AGENT_PRE_SEND,
+          handler: async () => {
+            entered.resolve();
+            await release.promise;
+            settled.resolve();
+          },
+        },
+        {
+          type: BusEventType.HUMAN_AGENT_SEND,
+          handler: () => {
+            sends += 1;
+          },
+        },
+      ];
+      instance.on(handlers);
+      try {
+        await sendFromComposer('Overtaken agent request');
+        await act(() => bounded(entered.promise, 'Held pre:send'));
+        await act(() => change({ desk, instance }));
+        const count = instance.state.get().messages.length;
+        await act(async () => {
+          release.resolve();
+          await settled.promise;
+        });
+        await pause();
+        expect(desk.desk.sendMessageToAgent).not.toHaveBeenCalled();
+        expect(instance.state.get().messages).toHaveLength(count);
+        expect(mainPanelText()).not.toContain('Overtaken agent request');
+        expect(sends).toBe(0);
+        expect(errors).toEqual([]);
+      } finally {
+        release.resolve();
+        instance.off(handlers);
+        try {
+          await act(() => instance.serviceDesk.endConversation());
+        } finally {
+          await act(async () => mount.unmount());
+        }
+      }
+    }
+  );
+
   it('leaves an agent message sent, not failed, when a human_agent:send handler throws or never settles, and logs the throw once', async () => {
     const { desk, errors, mount } = await joinedAgentChat();
     const failure = new Error('Agent send notice failure');
