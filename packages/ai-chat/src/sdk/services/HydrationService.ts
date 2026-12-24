@@ -41,6 +41,12 @@ interface RestartConversationOptions {
    * This defaults to true.
    */
   fireEvents?: boolean;
+
+  /**
+   * Logs a failure that isn't logged yet, for a caller that has no one to pass the rejection to, such as a button. The
+   * event bus already logs a `pre:restartConversation` handler's failure.
+   */
+  logFailure?: boolean;
 }
 
 /** A history load that failed, with the value it rejected with. */
@@ -157,7 +163,10 @@ class HydrationService {
 
     const failure = this.hydrationFailure;
     if (fireReady) {
-      await this.serviceManager.fire({ type: BusEventType.CHAT_READY });
+      this.serviceManager.eventBus.notify(
+        { type: BusEventType.CHAT_READY },
+        this.serviceManager.instance
+      );
     }
     return failure;
   }
@@ -285,6 +294,7 @@ class HydrationService {
       skipHydration = false,
       endHumanAgentConversation = true,
       fireEvents = true,
+      logFailure = false,
     } = options;
 
     debugLog('Restarting conversation');
@@ -307,19 +317,25 @@ class HydrationService {
       const { store } = serviceManager;
       const state = store.getState();
 
-      // Only a handler sets cancel, so with events off it stays unset.
-      const preRestartEvent: BusEventPreReset = {
-        type: BusEventType.PRE_RESTART_CONVERSATION,
-      };
+      // The last point a handler can stop the restart. Once it accepts, the restart runs to the end.
       if (fireEvents) {
-        await serviceManager.fire(preRestartEvent);
-      }
-      if (preRestartEvent.cancel) {
-        canceled = true;
-        debugLog(
-          'The restart was canceled by a pre:restartConversation event.'
+        const preRestartEvent: BusEventPreReset = {
+          type: BusEventType.PRE_RESTART_CONVERSATION,
+        };
+        const outcome = await serviceManager.eventBus.gate(
+          preRestartEvent,
+          serviceManager.instance
         );
-        return;
+        if (outcome.kind !== 'accepted') {
+          canceled = true;
+          if (outcome.kind === 'failed') {
+            throw outcome.error;
+          }
+          debugLog(
+            'The restart was canceled by a pre:restartConversation event.'
+          );
+          return;
+        }
       }
 
       const restartGeneration =
@@ -353,7 +369,10 @@ class HydrationService {
       }
 
       if (fireEvents) {
-        await serviceManager.fire({ type: BusEventType.RESTART_CONVERSATION });
+        serviceManager.eventBus.notify(
+          { type: BusEventType.RESTART_CONVERSATION },
+          serviceManager.instance
+        );
       }
 
       if (this.hydrating) {
@@ -365,6 +384,11 @@ class HydrationService {
       } else {
         serviceManager.messageCoordinator.hydrationFinished(restartGeneration);
       }
+    } catch (error) {
+      if (logFailure && !canceled) {
+        consoleError('The conversation restart failed.', error);
+      }
+      throw error;
     } finally {
       this.restarting = false;
       // Clear isRestarting flag to allow new messages and chunks to be processed.
