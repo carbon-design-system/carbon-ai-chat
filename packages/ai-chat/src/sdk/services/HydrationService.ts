@@ -341,8 +341,12 @@ class HydrationService {
         await this.hydrationPromise;
       }
 
-      // If we're connected to an agent, we need to end the agent chat. No handler can stop that end.
-      if (endHumanAgentConversation && this.isAgentChatLive()) {
+      // If we're connected to an agent, we need to end the agent chat. No handler can stop that end. A clear keeps the
+      // agent chat, but both stop a start still in its pre:startChat handlers, which belongs to the old conversation.
+      const shouldEndAgentChat = this.isAgentChatLive()
+        ? endHumanAgentConversation
+        : serviceManager.humanAgentService?.chatStarted;
+      if (shouldEndAgentChat) {
         await serviceManager.humanAgentService.endChatForRestart();
       }
 
