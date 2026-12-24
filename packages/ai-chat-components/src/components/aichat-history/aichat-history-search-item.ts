@@ -52,8 +52,10 @@ class CDSAIChatHistorySearchItem extends HostListenerMixin(
 
   /**
    * Shows the item as a placeholder row, such as "No available chats". It
-   * drops the hover and pointer styles, and clicks and key presses no longer
-   * fire `history-search-item-selected`.
+   * disables the inner button, so the row leaves the tab order and screen
+   * readers announce it as disabled. It also drops the hover and
+   * pointer styles, and clicks and key presses no longer fire
+   * `history-search-item-selected`.
    */
   @property({ type: Boolean, reflect: true })
   disabled = false;
@@ -96,7 +98,7 @@ class CDSAIChatHistorySearchItem extends HostListenerMixin(
       [`${prefix}--side-nav__link`]: true,
     });
     return html`
-      <button class="${classes}">
+      <button class="${classes}" ?disabled=${this.disabled}>
         <span part="name" class="${prefix}--side-nav__link-text">
           <slot>${name}</slot>
         </span>
