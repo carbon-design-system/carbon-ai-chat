@@ -14,7 +14,7 @@ superseded-by:
 
 **Problem.** The chat guesses how long your backend takes. If no reply arrives within 4 seconds, it shows its own loading indicator. If no reply starts within 150 seconds, it fails the message. Both guesses are wrong for some apps. Long tool calls hit the timeout, and apps with their own loading UI get a second spinner. The timeout also misses the case that hurts most: a reply that starts and then stalls. Separately, a turn ends at a different moment depending on which messaging API you use, so the send queue and the Stop button behave differently for the same conversation.
 
-**Proposal.** In 2.0.0 the chat runs no timer on a turn. It removes `messageLoadingIndicatorTimeoutSecs`, `messageTimeoutSecs`, and `CancellationReason.TIMEOUT`. You time your own request, and you show loading when you want it. A turn ends by one rule on both messaging APIs: your `customSendMessage` promise has settled, and no message from that turn is still streaming. A message that streams outside any turn, such as a long agent task, is a background stream: it never holds the queue or makes the chat look busy. The chat also fills in a missing `request_id` on replies it ties to a turn, and `null` means a reply answers no request. Stop keeps its 1.x behavior for chunk streams. In 1.x nothing changes at runtime, and the three are deprecated.
+**Proposal.** In 2.0.0 the chat runs no timer on a turn. It removes `messageLoadingIndicatorTimeoutSecs`, `messageTimeoutSecs`, and `CancellationReason.TIMEOUT`. You time your own request, and you show loading when you want it. The Stop button shows for the whole turn by default, so users can leave a turn that never answers. A turn ends by one rule on both messaging APIs: your `customSendMessage` promise has settled, and no message from that turn is still streaming. A message that streams outside any turn, such as a long agent task, is a background stream: it never holds the queue or makes the chat look busy. The chat also fills in a missing `request_id` on replies it ties to a turn, and `null` means a reply answers no request. Stop keeps its 1.x behavior for chunk streams. In 1.x nothing changes at runtime, and the three are deprecated.
 
 **Feedback wanted.**
 
@@ -124,7 +124,7 @@ On the chunk path, a message is streaming from its first `partial_item` until it
 The rows above settle these cases:
 
 - **A host that leaves a message streaming.** The turn stays open, `status` stays `'streaming'`, and later messages wait in the queue. A `COMPLETE` or `ERROR` write, `failTurn`, Stop, or a restart ends the turn.
-- **A backend that never answers.** The turn stays `'submitted'`, and later messages wait. The user can end it with Stop when the button shows. See the Stop button rules below.
+- **A backend that never answers.** The turn stays `'submitted'`, and later messages wait. The user can end it with Stop, because 2.0.0 shows the button for the whole turn by default. See the Stop button rules below.
 - **A host that never settles after Stop or `failTurn`.** Nothing waits for it. The turn ended at once and the queue moved on. A late resolve or reject is ignored. A late `partial_item` is dropped. After Stop, a `complete_item` that carries `stream_stopped: true`, and the `final_response`, still land, as in 1.x. A late `upsertMessage` still writes, because it's your own write, but the chat ends its streaming at once.
 - **A write after a turn ended normally.** It still writes, as a background stream. It doesn't open the turn again or hold the queue.
 - **A `customSendMessage` that returns no promise.** #2006 makes it a type error, but the chat still accepts one from JavaScript. A return that isn't a promise counts as settled at once.
@@ -167,7 +167,7 @@ A background stream holds no queue, and `status` ignores it. While only backgrou
 
 |  | Turn | Background stream |
 | --- | --- | --- |
-| The Stop button shows | While a message of the turn streams with an item marked `cancellable`, or while the turn is in flight with `showStopButtonImmediately` | `upsertMessage`: while it streams with an item marked `cancellable`. `addMessageChunk`: as in 1.x. |
+| The Stop button shows | While a message of the turn streams with an item marked `cancellable`, or while the turn is in flight with `showStopButtonImmediately`, which is on by default in 2.0.0 | `upsertMessage`: while it streams with an item marked `cancellable`. `addMessageChunk`: as in 1.x. |
 | Stop ends it | Always | `upsertMessage`: only when an item is marked `cancellable`. `addMessageChunk`: always, as in 1.x. |
 | What it ends as | As the Stop row in the turn table | Not streaming, content kept, and not marked failed. `upsertMessage`: a later `STREAMING` write lands, but doesn't stream again. `addMessageChunk`: later chunks are handled as in 1.x. |
 | How your code hears about Stop | `signal` aborts with `STOP_STREAMING`, and the `stopStreaming` event fires | The `stopStreaming` event fires. On the chunk path, the signal of the last request also aborts, as in 1.x. An upsert background stream has no signal. |
@@ -211,6 +211,12 @@ interface PublicConfigMessaging extends ChatSDKConfigMessaging<ChatInstance> {
   //
   // `messageLoadingIndicatorTimeoutSecs` is removed. The chat never shows the loading
   // indicator on its own. Drive it with `instance.updateIsMessageLoadingCounter`.
+
+  /**
+   * Shows the Stop button for the whole turn, from the send until the turn ends. When `false`,
+   * the button shows only while a reply streams with an item marked `cancellable`.
+   */
+  showStopButtonImmediately?: boolean; // Default: `true`. 1.x: `false`.
 }
 
 enum CancellationReason {
@@ -244,6 +250,7 @@ This changes two lines in [ADR-0002](0002-headless-sdk.md), the headless SDK rec
 | A `customSendMessage` type that returns nothing | Allowed | A type error |
 | When the next message goes out | Chunks: after `final_response` if a partial came before your promise settled. Upserts: when your promise settles. | When the turn ends, on both |
 | `status` during a background stream | `'streaming'` | Whatever the turns say |
+| `showStopButtonImmediately` | `false` by default | `true` by default |
 | What Stop ends | The turn, every streaming upsert, and every chunk stream | The turn, every background chunk stream, and cancellable upsert background streams |
 | A rejection mid-stream | The sent message is marked failed. The reply ends unmarked. | Each reply still streaming is marked incomplete, as `failTurn` marks it. The sent message isn't marked. |
 | A rejection after every reply completed | The sent message is marked failed | No message is marked. `status` is `'error'`. |
@@ -305,7 +312,15 @@ function watchForStall(
 }
 ```
 
-To let users stop a turn that hasn't answered yet, set `showStopButtonImmediately: true`. It's off by default today. A separate proposal, not yet filed, would turn it on in 2.0.0. A host that set `messageTimeoutSecs: 0` already times its own requests, and has nothing to change.
+Users can stop a turn that hasn't answered yet, because the Stop button now shows for the whole turn. See the next entry. A host that set `messageTimeoutSecs: 0` already times its own requests, and has nothing to change.
+
+### The Stop button shows as soon as a message is sent
+
+In 1.x, `showStopButtonImmediately` is `false` by default, so the button waits for a reply that can be stopped. In 2.0.0 it's `true` by default, and the button shows until the turn ends. Pressing it aborts the `signal` your `customSendMessage` got, so pass that signal to your request. If your backend can't be stopped, set it to `false`:
+
+```ts
+const messaging = { customSendMessage, showStopButtonImmediately: false };
+```
 
 ### A config that still sets a removed setting loses it without an error
 
@@ -429,7 +444,7 @@ try {
 ## Drawbacks
 
 - **Every host that wants a timeout writes one.** It's about ten lines, and every such host writes them. `AbortSignal.any` needs a 2024 browser or later. An app that supports older browsers races its own promise against a timer instead.
-- **Without the Stop button, the user's only way out of a stuck turn is a restart.** With no reply and no `showStopButtonImmediately`, the button never shows. Messages the user sends meanwhile wait behind the stuck turn. A restart drops them, as it does today. This record doesn't change that setting's default. A separate proposal, not yet filed, would turn it on in 2.0.0. Then the button shows for the whole turn unless you set it to `false`.
+- **If you turn off `showStopButtonImmediately`, the user's only way out of a stuck turn is a restart.** With no reply, the button never shows. Messages the user sends meanwhile wait behind the stuck turn. A restart drops them, as it does today. That's why 2.0.0 turns the setting on by default.
 - **The tie between a message and a turn is still partly a guess.** A new message with no `request_id` joins whatever turn is in flight. That can be the wrong turn when your app streams unrelated work during a send. Because the chat now writes the link into `request_id`, a wrong guess is also saved with your history. Set `request_id`, or `null`, whenever you know it.
 - **Stop still differs by path for background streams.** On the chunk path, Stop ends every background stream, as in 1.x. On the `upsertMessage` path, it ends only cancellable ones. Keeping the chunk path as it is avoids a Stop change for chunk hosts in 2.0.0, at the cost of the one-rule goal.
 
