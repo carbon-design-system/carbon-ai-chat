@@ -647,6 +647,21 @@ describe('<cds-aichat-prompt-line> string writes in rich mode', function () {
     });
   });
 
+  it('reads Enter in an empty draft as one line break, like the plain field', async () => {
+    const el = await makePromptLine({ rich: true });
+    await waitForRich(el, describeUpgrade);
+    let sent = false;
+    el.addEventListener('cds-aichat-prompt-send-intent', () => {
+      sent = true;
+    });
+    const pm = el.querySelector('[slot="editor"] .ProseMirror') as HTMLElement;
+    pm.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })
+    );
+    expect(sent).to.equal(false);
+    expect(el.getValue()).to.equal('\n');
+  });
+
   it('reads the same text in both modes after a Shift+Enter draft upgrades', async () => {
     const el = await makePromptLine();
     typeInto(el, 'one\ntwo');

@@ -26,8 +26,10 @@ export function carbonChatEnter(): Extension {
     addKeyboardShortcuts() {
       return {
         Enter: ({ editor }) => {
+          // An empty draft takes Enter as a line break, the same "\n" the
+          // plain field's native newline gives, not a second paragraph.
           if (editor.isEmpty) {
-            return false;
+            return editor.commands.setHardBreak();
           }
           editor.view.dom.dispatchEvent(
             new CustomEvent<null>('cds-aichat-prompt-send-intent', {
