@@ -10,9 +10,13 @@
 import cx from 'classnames';
 import type { JSONContent } from '@tiptap/core';
 
-import type { ChatMountState } from '../services/chatMountState';
+import type {
+  AppWindowHandle,
+  ChatMountState,
+} from '../services/chatMountState';
 
 import type { AppState, TrackedUpload } from '../../types/state/AppState';
+import type { IntlShape } from '../../sdk/utils/i18n';
 
 import { ChatWidthBreakpoint } from '../../types/state/AppState';
 
@@ -40,7 +44,6 @@ import type {
 } from './panelComposition';
 
 import type { InputFunctions, InputProps } from './inputTypes';
-import type { IntlShape } from '../../sdk/utils/i18n';
 
 import type { MainWindowFunctions } from '../../types/utilities/MainWindowFunctions';
 
@@ -71,7 +74,11 @@ import {
 import { getDerivedState } from './derivedState';
 import type { PublicChatState } from '../../types/instance/PublicChatState';
 
-import { requestFocus as focusTargets } from './focusManager';
+import {
+  type FocusTarget,
+  requestChatFocus,
+  requestFocusResult,
+} from './focusManager';
 
 import { connectMobileViewportLayout } from './mobileViewportLayout';
 
@@ -95,7 +102,12 @@ import {
 
 import { matchesShortcut } from './keyboardUtils';
 
-import { getDeepActiveElement, SCROLLBAR_WIDTH } from './domUtils';
+import {
+  focusOnFirstFocusableElement,
+  getDeepActiveElement,
+  isInertInFlatTree,
+  SCROLLBAR_WIDTH,
+} from './domUtils';
 
 import {
   consoleError,
@@ -104,6 +116,7 @@ import {
 } from '../../sdk/utils/miscUtils';
 
 import {
+  IS_MOBILE,
   IS_PHONE,
   IS_PHONE_IN_PORTRAIT_MODE,
   isBrowser,
@@ -134,6 +147,7 @@ import {
 } from '../state';
 
 import { chatStore } from '../services/attachChatView';
+import { composedContains } from '@carbon/ai-chat-components/es/globals/utils/focus-utils.js';
 
 import { joinPersistedState } from '../state';
 import { writeableElementsOf } from './writeableElements';
@@ -222,8 +236,6 @@ export function selectShellState(state: AppState) {
       state.view.persistedToBrowserStorage.disclaimersAccepted,
     homeScreenOpen:
       state.view.persistedToBrowserStorage.homeScreenState.isHomeScreenOpen,
-    hasSentNonWelcomeMessage:
-      state.persistedToBrowserStorage.hasSentNonWelcomeMessage,
     catastrophicErrorType: state.view.catastrophicErrorType,
     catastrophicErrorPanelState: state.view.catastrophicErrorPanelState,
     workspacePanelState: state.view.workspacePanelState,
@@ -261,7 +273,8 @@ export class ShellLifecycle {
   private mobileEnabled?: boolean;
   private transformIcon?: ShellLayoutInputs['header']['transformIcon'];
   private styleInputs?: unknown[];
-  private announcementInputs?: unknown[];
+  /** Whether the home screen showed at the last loaded render. */
+  private homeScreenShown?: boolean;
   private hadComposerFocus = false;
   private focusFrame?: number;
   private renderedPromptLine?: boolean;
@@ -288,7 +301,7 @@ export class ShellLifecycle {
   private readonly window: WindowOpenState;
   readonly panelCallbacks: PanelCompositionCallbacks;
   readonly mainWindow: MainWindowFunctions;
-  private readonly appWindow: { requestFocus: () => boolean };
+  private readonly appWindow: AppWindowHandle;
 
   constructor(
     readonly viewState: ChatMountState,
@@ -316,21 +329,33 @@ export class ShellLifecycle {
       getMessagesScrollBottom: () =>
         this.getMessages()?.getContainerScrollBottom() ?? 0,
     };
-    this.appWindow = {
-      requestFocus: () => {
+    const whenMainWindowOpen =
+      <T>(request: () => T, closed: T) =>
+      (): T => {
         try {
-          return (
+          if (
             chatStore(manager).getState().view.persistedToBrowserStorage
-              .viewState.mainWindow && this.requestFocus()
-          );
+              .viewState.mainWindow
+          ) {
+            return request();
+          }
         } catch (error) {
           consoleError('An error occurred in App.requestFocus', error);
-          return false;
         }
-      },
+        return closed;
+      };
+    this.appWindow = {
+      requestFocus: whenMainWindowOpen(
+        () => requestFocusResult(this.focusTarget()),
+        Promise.resolve(false)
+      ),
+      requestAutomaticFocus: whenMainWindowOpen(
+        () => this.requestAutomaticFocus(),
+        undefined
+      ),
     };
     this.panelCallbacks = {
-      ...createPanelCallbacks(this.requestFocus),
+      ...createPanelCallbacks(this.requestAutomaticFocus),
       onClose: this.inputCallbacks.onClose,
       onRestart: this.inputCallbacks.onRestart,
       onToggleHomeScreen: this.inputCallbacks.onToggleHomeScreen,
@@ -384,6 +409,25 @@ export class ShellLifecycle {
     this.transformIcon = transformIcon;
     this.inputConfig = inputConfig;
     this.contentRevision = contentRevision ?? this.initialContentRevision;
+  }
+
+  /**
+   * Starts window state stopped by `disconnectWindowState`. Before this owner
+   * connects it does nothing: `connect` starts window state itself.
+   */
+  connectWindowState() {
+    if (this.connected) {
+      this.window.connect();
+    }
+  }
+
+  /**
+   * Stops window state until the next connect: cancels its close work. A
+   * hydration focus frame still pending runs without moving focus, and the
+   * next connect takes no hydration focus.
+   */
+  disconnectWindowState() {
+    this.window.disconnect();
   }
 
   /** Forgets delivered content, so the next layout offers it again. */
@@ -452,9 +496,24 @@ export class ShellLifecycle {
         state.view.persistedToBrowserStorage.viewState.mainWindow,
       isHydrated: state.isHydrated,
       useCustomHostElement: Boolean(this.options?.hostElement),
+      initialViewChangeComplete: state.view.initialViewChangeComplete,
+      // A mount that took over a running chat takes no page-load focus.
+      takeFocusOnPageLoad:
+        !state.view.isAdoptedMount &&
+        (state.config.public.shouldTakeFocusIfOpensAutomatically ?? true),
       requestFocus: this.requestReadyFocus,
     };
   }
+
+  /**
+   * Moves focus for an automatic change, such as a panel opening. Skipped
+   * during the page-load open when the host turned that focus off.
+   */
+  readonly requestAutomaticFocus = () => {
+    if (this.window.allowsAutomaticFocus()) {
+      this.requestFocus();
+    }
+  };
 
   /**
    * The home screen's Return to conversation. Its button leaves with the home
@@ -466,6 +525,11 @@ export class ShellLifecycle {
     this.requestReadyFocus();
   };
   readonly requestReadyFocus = () => {
+    // Window state outlives a content hide, so a hydration frame can land
+    // here while hidden. Drop it; a later show takes no focus.
+    if (!this.connected) {
+      return;
+    }
     const generation = this.generation;
     void this.whenReady().then((ready) => {
       if (ready && this.connected && generation === this.generation) {
@@ -473,37 +537,75 @@ export class ShellLifecycle {
       }
     });
   };
-  readonly requestFocus = () => {
-    const state = chatStore(this.viewState.serviceManager).getState();
-    const derived = this.derived(state);
+  /**
+   * Where focus belongs: the open panel on top, then the workspace when it
+   * covers the input as a panel, else the input. On a phone the input is
+   * never the target, since focusing it opens the on-screen keyboard.
+   */
+  private focusTarget(): FocusTarget | null {
+    const manager = this.viewState.serviceManager;
     const panels = this.targets?.panels;
-    const handle = (
-      name: Parameters<NonNullable<typeof panels>['requestPanelFocus']>[0]
-    ) => ({ requestFocus: () => panels?.requestPanelFocus(name) ?? false });
-    return focusTargets({
-      shouldAutoFocus:
-        state.config.public.shouldTakeFocusIfOpensAutomatically ?? true,
-      showDisclaimer: derived.showDisclaimer,
-      iFramePanelIsOpen: state.view.iFramePanelState.isOpen,
-      viewSourcePanelIsOpen: state.view.viewSourcePanelState.isOpen,
-      customPanelIsOpen: state.view.customPanelState.isOpen,
-      responsePanelIsOpen: state.view.responsePanelState.isOpen,
-      disclaimer: panels?.disclaimerButton() ?? null,
-      iframePanel: handle('iframe'),
-      viewSourcePanel: handle('citation'),
-      customPanel: handle('custom'),
-      responsePanel:
-        state.view.responsePanelState.localMessageItem &&
-        state.allMessagesByID[
-          state.view.responsePanelState.localMessageItem.fullMessageID
-        ]
-          ? handle('response')
-          : null,
-      input: {
-        requestFocus: () => requestComposerFocus(this.viewState.serviceManager),
-      },
-    });
+    const active = panels?.activePanel();
+    if (active) {
+      return panels.panelFocusTarget(active);
+    }
+    const workspace = this.coveringWorkspaceTarget();
+    if (workspace) {
+      return workspace;
+    }
+    if (IS_MOBILE) {
+      return null;
+    }
+    return {
+      focus: () => requestComposerFocus(manager),
+      hasFocus: () => composerHasFocus(manager),
+    };
+  }
+  /**
+   * The open workspace's first control, when the workspace shows as a panel
+   * over the messages and input. Beside them, the input stays the target.
+   */
+  private coveringWorkspaceTarget(): FocusTarget | null {
+    const targets = this.targets;
+    const workspace = targets?.widget?.querySelector<HTMLElement>(
+      ':scope > [slot="workspace"]'
+    );
+    const covered = targets?.input ?? targets?.messages;
+    if (
+      !workspace ||
+      !covered ||
+      !chatStore(this.viewState.serviceManager).getState().view
+        .workspacePanelState.isOpen ||
+      !isInertInFlatTree(covered) ||
+      isInertInFlatTree(workspace)
+    ) {
+      return null;
+    }
+    return {
+      focus: () => focusOnFirstFocusableElement(workspace),
+      // Host content is slotted in, so follow the flat tree.
+      hasFocus: () => composedContains(workspace, getDeepActiveElement()),
+    };
+  }
+  readonly requestFocus = () => requestChatFocus(this.focusTarget());
+  private panelShown?: {
+    intl: IntlShape;
+    format: (panelName: string) => string;
   };
+  /**
+   * Names a panel that shows again after a cover closes. Kept per formatter,
+   * so the shell's property changes only when the language does.
+   */
+  private panelShownFormatter(intl: IntlShape) {
+    if (this.panelShown?.intl !== intl) {
+      this.panelShown = {
+        intl,
+        format: (panelName) =>
+          intl.formatMessage({ id: 'panel_shown' }, { panelName }),
+      };
+    }
+    return this.panelShown.format;
+  }
   readonly requestInputFocus = () => {
     const manager = this.viewState.serviceManager;
     focusInput(
@@ -912,6 +1014,7 @@ export class ShellLifecycle {
           cornerEndEnd: theme.corners.endEnd,
           contentMaxWidth: layout.hasContentMaxWidth,
           showWorkspace: workspacePanelState.isOpen,
+          focusWorkspaceOnOpen: Boolean(workspacePanelState.focusOnOpen),
           workspaceLocation: workspacePanelState.options.preferredLocation,
           showHistory:
             (publicConfig.history?.isOn ?? false) && historyPanelState.isOpen,
@@ -920,6 +1023,7 @@ export class ShellLifecycle {
           messagesAriaLabel: languagePack.aria_messagesRegion,
           panelOpenedAnnouncement: languagePack.panel_opened,
           panelClosedAnnouncement: languagePack.panel_closed,
+          formatPanelShownAnnouncement: this.panelShownFormatter(intl),
           workspaceOpenedAnnouncement: workspacePanelState.options.title
             ? intl.formatMessage(
                 { id: 'workspace_opened' },
@@ -1098,24 +1202,20 @@ export class ShellLifecycle {
       this.releaseKeyboard = () =>
         container.removeEventListener('keydown', this.handleKeyDown);
     }
-    const { showHomeScreen } = this.derived(state);
-    const announcementInputs = [
-      showHomeScreen,
-      state.isHydrated,
-      state.languagePack,
-      state.persistedToBrowserStorage.hasSentNonWelcomeMessage,
-    ];
-    if (
-      !this.announcementInputs ||
-      !shallowEqual(this.announcementInputs, announcementInputs)
-    ) {
-      this.announcementInputs = announcementInputs;
-      if (state.isHydrated) {
-        if (showHomeScreen) {
+    // Announces the home screen only when it shows or hides. The first loaded
+    // render has nothing to compare with, so it announces only a shown home
+    // screen. Nothing is recorded while unhydrated, so a load after a restart
+    // compares with the home screen before it.
+    if (state.isHydrated) {
+      const shown = Boolean(this.derived(state).showHomeScreen);
+      if (shown !== this.homeScreenShown) {
+        const seenBefore = this.homeScreenShown !== undefined;
+        this.homeScreenShown = shown;
+        if (shown) {
           this.viewState.announcer.announce(
             state.languagePack.homeScreen_shown
           );
-        } else if (state.persistedToBrowserStorage.hasSentNonWelcomeMessage) {
+        } else if (seenBefore) {
           this.viewState.announcer.announce(
             state.languagePack.homeScreen_hidden
           );
@@ -1211,19 +1311,22 @@ export class ShellLifecycle {
   /**
    * Stops this owner's work and gives up its handles. With `keepInput`, the
    * input's handle stays published: React hid the content, but the input is
-   * still rendered, so the public input API keeps reaching it.
+   * still rendered, so the public input API keeps reaching it. Window state
+   * keeps running too, so showing the content again is not a reopen;
+   * `disconnectWindowState` stops it.
    */
   disconnect(keepInput = false) {
-    // A hidden shell kept its input handle; retiring it later must drop it.
+    // A hidden shell kept its input handle and window state; retiring it
+    // later must drop both.
     if (!keepInput) {
       this.setInputHandle(null);
+      this.window.disconnect();
     }
     if (!this.connected && !this.registered) {
       return;
     }
     this.connected = false;
     this.releaseRegistrations();
-    this.window.disconnect();
     this.inputCallbacks.disconnect();
     this.releases
       .splice(0)

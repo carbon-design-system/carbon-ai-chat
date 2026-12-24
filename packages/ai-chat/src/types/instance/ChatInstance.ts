@@ -103,19 +103,19 @@ interface ChatActions {
    */
   messaging: ChatInstanceMessaging;
   /**
-   * Moves focus into the chat. The chat decides where focus belongs, such as the input or an open panel. Returns
-   * true when it moved focus there, or when that place is a disabled input, which can't take focus. Returns false
-   * when it found nothing to focus, such as while the main window is closed. Returns false when
-   * {@link PublicConfig.shouldTakeFocusIfOpensAutomatically} is false.
-   * On a phone the chat never moves focus, so this moves nothing and returns false.
+   * Moves focus to where it belongs in the open chat: the topmost open panel, or the input. Resolves to true when
+   * focus is on or inside that place once the move settles, and false otherwise: the main window is closed, the
+   * input is disabled, or something moved focus away. Focus already inside that place stays put. On a phone the
+   * input never takes focus, so a call that targets it resolves to false; panels still take focus.
+   * {@link PublicConfig.shouldTakeFocusIfOpensAutomatically} doesn't affect this call. It never rejects.
    *
    * @example Move focus into the chat
    * ```ts
-   * const focused = instance.requestFocus();
-   * // => true when focus moved into the chat
+   * const focused = await instance.requestFocus();
+   * // => true when focus landed in the chat
    * ```
    */
-  requestFocus: () => boolean | void;
+  requestFocus: () => Promise<boolean>;
 
   /**
    * Sends the given message to the assistant. It does the same thing as
@@ -161,9 +161,9 @@ interface ChatActions {
    * await instance.changeView(ViewType.MAIN_WINDOW);
    * ```
    *
-   * @example Set both views explicitly with a ViewState
+   * @example Close the main window with a partial ViewState
    * ```ts
-   * await instance.changeView({ launcher: false, mainWindow: true });
+   * await instance.changeView({ mainWindow: false });
    * ```
    */
   changeView: (newView: ViewType | Partial<ViewState>) => Promise<void>;
@@ -185,7 +185,8 @@ interface ChatActions {
   updateInputIsDisabled: (isDisabled: boolean) => void;
 
   /**
-   * @deprecated Configure via {@link LauncherConfig.showUnreadIndicator}.
+   * @deprecated Removed in 2.0.0, with the built-in launcher. Show the unread state on your own launcher instead, such as
+   * with `show-unread-indicator` on the `cds-aichat-launcher` component.
    */
   updateAssistantUnreadIndicatorVisibility: (isVisible: boolean) => void;
 
@@ -208,9 +209,8 @@ interface ChatActions {
    * (markdown supported) to be displayed in the Catastrophic Error Panel. The call fires no event, and the panel's
    * state isn't part of {@link ChatInstance.state}.
    *
-   * Each call merges its fields into the panel's state. Omitted title, body text, and `hideRetryButton` fields retain
-   * their prior values. Until you set them, the panel uses {@link PublicConfig.strings} and shows the retry button.
-   * Restarting the conversation closes the panel and clears what earlier calls set.
+   * Each call replaces the panel's state. A field you omit uses its default: the title and body from
+   * {@link PublicConfig.strings}, and the retry button shown. Restarting the conversation closes the panel.
    *
    * @param panelState The new state of the Catastrophic Error Panel, optionally including a custom title and body text.
    *
@@ -342,6 +342,12 @@ interface ChatActions {
    *
    * The messages stay in place, and a chat that has loaded doesn't load again. Reopening it calls no
    * {@link PublicConfigMessaging.customLoadHistory}, sends no welcome, and fires no {@link BusEventType.CHAT_READY}.
+   *
+   * @deprecated Removed in 2.0.0. To start over with the same user, call
+   * {@link ChatInstanceMessaging.restartConversation}, which keeps disclaimer acceptance and the launcher and window
+   * state. For a new user, such as on logout, remount the chat with {@link LifecycleConfig.reuseInstance} on and
+   * {@link LifecycleConfig.onUnmount} set to `'destroy'`. That ends a live human agent chat, clears saved session
+   * state, and starts a new chat.
    *
    * @param keepOpenState Keeps the main window open or closed as it is, instead of closing it to the launcher.
    *

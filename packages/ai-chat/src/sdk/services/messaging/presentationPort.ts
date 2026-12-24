@@ -41,6 +41,12 @@ interface MessagePresentationPort {
   hasCustomPromptLine(): boolean;
   announceSending(): void;
   requestComposerFocus(): void;
+  /**
+   * Moves focus for a send the chat starts on its own, such as the welcome
+   * request. Skipped during the page-load open when the host turned that
+   * focus off.
+   */
+  requestAutomaticFocus(): void;
   closeHomeScreenIfOpen(): void;
   closeResponsePanelIfOpen(): void;
   closeHomeScreen(): void;

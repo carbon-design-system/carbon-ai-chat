@@ -102,6 +102,11 @@ interface ViewPartitionState {
   chatHeight: number;
   viewChanging: boolean;
   initialViewChangeComplete: boolean;
+  /**
+   * True when this mount took over a running chat rather than booting it. Its
+   * open takes no focus, since a remount can be accidental.
+   */
+  isAdoptedMount: boolean;
   targetViewState: ViewState;
   showNonHeaderBackgroundCover: boolean;
   suspendScrollDetection: boolean;

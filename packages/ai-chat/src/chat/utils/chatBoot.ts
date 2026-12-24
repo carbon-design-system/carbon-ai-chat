@@ -267,6 +267,13 @@ function warnAboutUploadConfig(serviceManager: ServiceManager) {
 }
 
 /**
+ * Chats whose catastrophic error flag the error panel set, so closing the
+ * panel clears only that flag. Kept per chat, since each mount of a reused
+ * chat gets its own instance.
+ */
+const errorSetByPanel = new WeakSet<ServiceManager>();
+
+/**
  * Builds the prebuilt chat's {@link ChatInstance}: the conversation members a
  * chat `createChatSDK` starts has, plus the members that drive the view.
  */
@@ -312,7 +319,7 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
 
     updateAssistantUnreadIndicatorVisibility: (isVisible: boolean) => {
       consoleWarn(
-        'instance.updateAssistantUnreadIndicatorVisibility is deprecated. Use launcher.showUnreadIndicator to configure this behavior.'
+        'instance.updateAssistantUnreadIndicatorVisibility is deprecated, and 2.0.0 removes it with the built-in launcher. Show the unread state on your own launcher, such as with show-unread-indicator on cds-aichat-launcher.'
       );
       debugLog(
         'Called instance.updateAssistantUnreadIndicatorVisibility',
@@ -401,13 +408,28 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
     updateCatastrophicErrorPanel: (panelState: CatastrophicErrorPanelState) => {
       debugLog('Called instance.updateCatastrophicPanel');
 
-      if (
-        panelState.isOpen &&
-        chatStore(serviceManager).getState().view.catastrophicErrorType !== true
-      ) {
+      const { catastrophicErrorType, catastrophicErrorPanelState } =
+        chatStore(serviceManager).getState().view;
+      const panelIsOpen = Boolean(catastrophicErrorPanelState?.isOpen);
+      if (panelState.isOpen && catastrophicErrorType !== true) {
         serviceManager.store.dispatch(
           viewActions.setViewValue('catastrophicErrorType', true)
         );
+        errorSetByPanel.add(serviceManager);
+      } else if (panelState.isOpen && !panelIsOpen) {
+        // A render crash set the flag first, so it stays after this panel
+        // closes.
+        errorSetByPanel.delete(serviceManager);
+      } else if (
+        panelState.isOpen === false &&
+        panelIsOpen &&
+        errorSetByPanel.has(serviceManager)
+      ) {
+        // Otherwise the loading panel stays hidden until a restart.
+        serviceManager.store.dispatch(
+          viewActions.setViewValue('catastrophicErrorType', undefined)
+        );
+        errorSetByPanel.delete(serviceManager);
       }
 
       serviceManager.store.dispatch(
@@ -479,12 +501,20 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
         }
       },
 
+      updateRequest: async (requestID, edit) => {
+        debugLog('Called instance.messaging.updateRequest', requestID, edit);
+        serviceManager.messageCoordinator.updateRequest(requestID, edit);
+      },
+
       ...conversation.messaging,
     },
 
     requestFocus: () => {
       debugLog('Called instance.requestFocus');
-      return serviceManager.view.current?.instance.requestFocus() === true;
+      return (
+        serviceManager.view.current?.instance.requestFocus() ??
+        Promise.resolve(false)
+      );
     },
 
     serviceDesk: conversation.serviceDesk,
