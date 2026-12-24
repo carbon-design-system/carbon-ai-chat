@@ -16,11 +16,11 @@ import {
   ChatInstance,
   MessageSendSource,
   PersistableState,
-  PublicConfig,
   ViewType,
   readCarbonChatSession,
 } from '../../../aiChatEntry.js';
 import {
+  EventRecorder,
   changeView,
   contractChat,
   contractSetup,
@@ -57,7 +57,7 @@ function stateRecorder() {
 }
 
 /** Mounts a chat whose welcome requests the backend answers at once. */
-async function mountWith(config: Partial<PublicConfig>) {
+async function mountWith(config: Parameters<typeof contractChat>[0]) {
   const backend = fakeBackend({ autoResolve: true });
   const chat = await contractChat({
     ...config,
@@ -127,8 +127,15 @@ describe('persistedState.initialState', () => {
     'boots a 1.x session saved %s where it was, and drops its launcher fields',
     async (_title, saved, restored, next) => {
       const recorder = stateRecorder();
+      let events: EventRecorder;
       const { instance } = await mountWith({
         messaging: { skipWelcome: true },
+        onBeforeRender: (handed) => {
+          events = recordEvents(handed, [
+            BusEventType.VIEW_PRE_CHANGE,
+            BusEventType.VIEW_CHANGE,
+          ]);
+        },
         persistedState: {
           initialState: {
             viewState: saved,
@@ -146,11 +153,22 @@ describe('persistedState.initialState', () => {
       expect(state).not.toHaveProperty(
         'launcherShouldStartCallToActionCounterIfEnabled'
       );
-      const events = recordEvents(instance, [BusEventType.VIEW_CHANGE]);
+      const viewsSeen = () =>
+        (events.events as BusEventViewChange[]).map((event) => [
+          event.type,
+          event.oldViewState,
+          event.newViewState,
+        ]);
+      expect(viewsSeen()).toEqual([
+        [BusEventType.VIEW_PRE_CHANGE, CLOSED, restored],
+        [BusEventType.VIEW_CHANGE, CLOSED, restored],
+      ]);
+      events.clear();
       await changeView(instance, next);
-      const [change] = events.of<BusEventViewChange>(BusEventType.VIEW_CHANGE);
-      expect(change.oldViewState).toEqual(restored);
-      expect(change.newViewState).toEqual(next);
+      expect(viewsSeen()).toEqual([
+        [BusEventType.VIEW_PRE_CHANGE, restored, next],
+        [BusEventType.VIEW_CHANGE, restored, next],
+      ]);
       await waitFor(() => expect(recorder.last()?.viewState).toEqual(next));
       expect(Object.keys(recorder.last()).sort()).toEqual(PERSISTABLE_KEYS);
     }
@@ -345,7 +363,17 @@ describe('persistedState.onStateChange', () => {
     });
     await changeView(instance, ViewType.MAIN_WINDOW);
     recorder.values.length = 0;
-    await changeView(instance, ViewType.MAIN_WINDOW);
+    // The change still runs, and saves the view it started from.
+    instance.once({
+      type: BusEventType.VIEW_PRE_CHANGE,
+      handler: (event: BusEventViewPreChange) => {
+        event.newViewState = { ...OPEN };
+      },
+    });
+    const events = recordEvents(instance, [BusEventType.VIEW_CHANGE]);
+    await changeView(instance, CLOSED);
+    expect(events.types()).toEqual([BusEventType.VIEW_CHANGE]);
+    expect(instance.getState().viewState).toEqual(OPEN);
     expect(recorder.values).toEqual([]);
   });
 

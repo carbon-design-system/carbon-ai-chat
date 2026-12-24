@@ -45,7 +45,8 @@ A closed chat now always has the view state `{ mainWindow: false }`. In 1.x its 
 
 - State you saved from 1.x through {@link PublicConfig.persistedState} still loads, and the chat opens or stays closed as it was. The chat drops the two old fields.
 - A chat that loads closed still fires its view events, but `oldViewState` and `newViewState` are now equal.
-- A chat that loads closed no longer calls {@link PersistedStateConfig.onStateChange} at load, because nothing it saves has changed.
+
+The example below removes the launcher while the chat is open. When the chat closes, move focus back to your launcher, as [Launcher](../../../Launcher.md) describes.
 
 ### Before (1.x)
 
