@@ -20,10 +20,10 @@ This command builds chat, chat components, and their Carbon web-component childr
 npm exec -- create-ai-chat-prefixed-build --prefix acme --out ./vendor/chat-acme
 ```
 
-Import the generated host entry. Its filename stays unchanged; its tag becomes `<acme-aichat-container>`.
+Import the generated host entry. Its filename stays unchanged; its tag becomes `<acme-aichat>`.
 
 ```js
-import './vendor/chat-acme/ai-chat/web-components/cds-aichat-container/index.js';
+import './vendor/chat-acme/ai-chat/web-components/cds-aichat/index.js';
 ```
 
 ## For standalone components

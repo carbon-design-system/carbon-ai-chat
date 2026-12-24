@@ -7,7 +7,7 @@ Guidance for [this package](.).
 Carbon AI Chat ships as:
 
 - A React component tree rooted at [the React entry](src/aiChatEntry.tsx).
-- Lit web-component wrappers (`cds-aichat-container`, `cds-aichat-custom-element`) under [src/web-components/](src/web-components) that own startup for every host. `cds-aichat-container` renders the React app. Inside it, private Lit views under `src/chat/components/` render the shell, home screen, header, launcher, input, and panels.
+- Lit web-component hosts under [src/web-components/](src/web-components) that own startup for every host. Pages mount `cds-aichat`, which React's `Chat` also renders. In its shadow root, `cds-aichat-container` renders the React app, and private Lit views under `src/chat/components/` render the shell, home screen, header, launcher, input, and panels. On a page, `cds-aichat-container` is the deprecated float host, and `cds-aichat-custom-element` is a deprecated alias of `cds-aichat`.
 - [The server entry](src/serverEntry.ts) exports only types and utilities safe for server rendering.
 
 All entries build through [the build task](tasks/rollup.aichat.js). Modules and their declarations go to `es/` with the default `cds` prefix, Sass to `scss/`, and CSS to `css/`. For custom prefixes, use the [build-time prefix commands](../../docs/prefix-build.md); they copy the installed chat, components, and Carbon trees. The package no longer ships `dist/es-custom/`. TypeDoc writes to `dist/docs/`.

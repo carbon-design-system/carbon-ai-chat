@@ -57,7 +57,7 @@ Set them on an element that contains the chat. They inherit through the chat's s
 `injectCarbonTheme` forces one of four themes — {@link CarbonTheme.WHITE}, {@link CarbonTheme.G10}, {@link CarbonTheme.G90}, or {@link CarbonTheme.G100} — by injecting its tokens into the chat's shadow DOM. A forced theme also stops page-level `--cds-*` overrides from reaching the Carbon components inside the chat. Until you move off it, set those overrides through `customProperties`, which the chat injects inside its own DOM. A bare key sets a `--cds-aichat-*` token, and a key prefixed with `$` sets a Carbon `--cds-*` token. `$`-prefixed values must be hexadecimal colors.
 
 ```tsx
-import { ChatContainer, CarbonTheme } from '@carbon/ai-chat';
+import { Chat, CarbonTheme } from '@carbon/ai-chat';
 import type { PublicConfig } from '@carbon/ai-chat';
 
 // Deprecated: removed in 2.0.0. Use page CSS instead.
@@ -75,7 +75,7 @@ const config: PublicConfig = {
 };
 
 function App() {
-  return <ChatContainer {...config} />;
+  return <Chat className="my-chat" {...config} />;
 }
 ```
 

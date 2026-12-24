@@ -4,13 +4,11 @@ title: Using as a web component
 
 ## Overview
 
-Carbon AI Chat exports two web components.
+Render the chat with the `cds-aichat` element ({@link CdsAiChatAttributes}). You size and place it with your own CSS: a sidebar, full-screen mode, content nested in your UI, or a [floating window](#float-layout).
 
-{@link CdsAiChatCustomElementAttributes | cds-aichat-custom-element} renders the chat into an element you size and place — a sidebar, full-screen mode, or content nested in your UI — and it's the most common choice. {@link CdsAiChatContainerAttributes | cds-aichat-container} renders the classic floating widget for you — a corner launcher and a window that opens on click — by applying the [float layout classes](./Layout.md#floating-layout) so you don't have to.
+> **Deprecated:** {@link CdsAiChatContainerAttributes | cds-aichat-container} still renders the built-in floating window, but it is deprecated. Move to `cds-aichat` and follow [Floating layout](./Layout.md#floating-layout). The `cds-aichat-custom-element` tag is a deprecated alias of `cds-aichat`; use `cds-aichat`.
 
-You don't need {@link CdsAiChatContainerAttributes | cds-aichat-container} for a float layout: the classes are exported, so you can apply them to {@link CdsAiChatCustomElementAttributes | cds-aichat-custom-element} yourself and get the same widget — see [Float layout](#float-layout). Reach for {@link CdsAiChatContainerAttributes | cds-aichat-container} only when you'd rather skip that wiring.
-
-You get the {@link ChatInstance} from {@link CdsAiChatContainerAttributes.onBeforeRender}, which you need before any slotted content.
+You get the {@link ChatInstance} from {@link CdsAiChatAttributes.onBeforeRender}, which you need before any slotted content.
 
 > **Note**: This page covers only what's specific to web components. For theming, layout, slotting your own content, and the rest of the configuration shared across every framework, see [UI customization](./Customization.md).
 
@@ -35,7 +33,7 @@ yarn add @carbon/ai-chat
 Render the component, give it a class that sizes it, and pass your configuration as props.
 
 ```typescript
-import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
+import '@carbon/ai-chat/es/web-components/cds-aichat/index.js';
 
 import { css, html, LitElement } from 'lit';
 import { customElement } from 'lit/decorators.js';
@@ -49,27 +47,27 @@ export class MyApp extends LitElement {
     }
   `;
   render() {
-    return html`<cds-aichat-custom-element
+    return html`<cds-aichat
       class="fullscreen"
       .header=${{ title: 'My Assistant' }} />`;
   }
 }
 ```
 
-## Using cds-aichat-custom-element
+## Using cds-aichat
 
-Use `cds-aichat-custom-element` to render Carbon AI Chat inside a custom element when you need to control where the chat renders.
+Use `cds-aichat` to render Carbon AI Chat in an element you size and place.
 
-Size the custom element with external CSS (see the example below). By default, the element is 0x0, so it takes up no space but keeps any fixed-positioned launcher visible.
-
-> **Note:** The custom element must stay visible to use the built-in Carbon AI Chat launcher, since that launcher lives inside your custom element.
+Size the element with external CSS (see the example below). While the chat is closed, the element is 0x0, so it takes up no space.
 
 For different open/close behavior — say, animating the chat in and out — provide the {@link CdsAiChatAttributes.onViewPreChange | onViewPreChange} and {@link CdsAiChatAttributes.onViewChange | onViewChange} properties. {@link CdsAiChatAttributes.onViewPreChange | onViewPreChange} runs before the view changes, and the chat awaits it, so you can update your CSS classes and finish an animation before the chat shell hides. {@link CdsAiChatAttributes.onViewChange | onViewChange} runs once the change completes; provide it to replace the default 0x0 sizing.
+
+The element creates the chat instance when it mounts and destroys it when it unmounts, unless {@link LifecycleConfig.reuseInstance | lifecycle.reuseInstance} keeps it for a remount ([Keeping a chat through a remount](./Lifecycle.md)). Configuration changes apply in place: the chat watches property changes and updates without recreating the instance.
 
 See {@link CdsAiChatAttributes} for the properties and attributes it accepts.
 
 ```typescript
-import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
+import '@carbon/ai-chat/es/web-components/cds-aichat/index.js';
 
 import { css, html, LitElement } from 'lit';
 import { customElement } from 'lit/decorators.js';
@@ -83,7 +81,7 @@ export class MyApp extends LitElement {
     }
   `;
   render() {
-    return html`<cds-aichat-custom-element
+    return html`<cds-aichat
       class="fullscreen"
       .debug=${true}
       .aiEnabled=${true}
@@ -95,17 +93,7 @@ export class MyApp extends LitElement {
 
 ### Float layout
 
-The float layout pins the chat to a corner of the page as a launcher button that opens a floating window — the same widget {@link CdsAiChatContainerAttributes | cds-aichat-container} renders for you. To get that layout on your own `cds-aichat-custom-element` instead, import `@carbon/ai-chat/css/chat-float-layout.css` and apply the `cds-aichat-float--*` classes to the element, driven by the chat's view-change events. See [Float layout classes](./Layout.md#floating-layout) for the class list, and the [custom-element-as-float example](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/web-components/custom-element-as-float) for the full pattern. To skip this wiring, use {@link CdsAiChatContainerAttributes | cds-aichat-container}.
-
-## Using cds-aichat-container
-
-{@link CdsAiChatContainerAttributes | cds-aichat-container} renders the floating widget for you — it applies the [float layout classes](./Layout.md#floating-layout) and has no element to size. Reach for it when you want the classic corner launcher and pop-over window with no layout work.
-
-The `cds-aichat-container` component creates the chat instance when it mounts and destroys it when it unmounts, unless {@link LifecycleConfig.reuseInstance | lifecycle.reuseInstance} keeps it for a remount ([Keeping a chat through a remount](./Lifecycle.md)). Configuration changes apply in place — the chat watches property changes and updates without recreating the instance.
-
-`onViewChange` and `onViewPreChange` also work on `cds-aichat-container` as opt-in observation hooks — use them for analytics or to mirror the chat's open state into your own UI. Because the float container has no wrapping element to size, it has no default visibility behavior: the callbacks fire when you provide them.
-
-See {@link CdsAiChatContainerAttributes} for the properties and attributes it accepts.
+The float layout pins the chat to a corner of the page as a window that opens from a launcher button. Import `@carbon/ai-chat/css/chat-float-layout.css`, and set the `cds-aichat-float--*` classes on the element as the chat opens and closes. [Floating layout](./Layout.md#floating-layout) walks through the classes, the tokens, and a full element. The [float example](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/web-components/basic-float) runs it.
 
 ## Scoped registration has component boundaries
 
@@ -128,24 +116,24 @@ Each chat package ships `custom-elements.json`. Tools can find it through `packa
 | `@carbon/ai-chat` | `@carbon/ai-chat/custom-elements.json` |
 | `@carbon/ai-chat-components` | `@carbon/ai-chat-components/custom-elements.json` |
 
-The chat manifest lists both host tags. It describes their public properties and HTML attributes. Some options are properties only. They have no HTML attribute. Reading the file does not register tags.
+The chat manifest lists its host tags. It describes their public properties and HTML attributes. Some options are properties only. They have no HTML attribute. Reading the file does not register tags.
 
 ## Accessing instance methods
 
-Capture the {@link ChatInstance} from {@link CdsAiChatContainerAttributes.onBeforeRender} or {@link CdsAiChatContainerAttributes.onAfterRender} when you need to call instance methods later. See those props for an example.
+Capture the {@link ChatInstance} from {@link CdsAiChatAttributes.onBeforeRender} or {@link CdsAiChatAttributes.onAfterRender} when you need to call instance methods later. See those props for an example.
 
 ## User defined responses
 
 For what `user_defined` responses are and how they're styled, see [Customizing responses](./Responses.md).
 
-Render `user_defined` responses with the {@link CdsAiChatContainerAttributes.renderUserDefinedResponse | renderUserDefinedResponse} callback property. It handles event listening, slot tracking, streaming state, and element lifecycle for you.
+Render `user_defined` responses with the {@link CdsAiChatAttributes.renderUserDefinedResponse | renderUserDefinedResponse} callback property. It handles event listening, slot tracking, streaming state, and element lifecycle for you.
 
 ### Using the renderUserDefinedResponse callback
 
 Provide a callback that receives the accumulated {@link RenderUserDefinedState} for a `user_defined` response and returns an `HTMLElement` or `null`. The callback reads the {@link UserDefinedItem} from that state, and the library manages everything else.
 
 ```typescript
-import '@carbon/ai-chat/dist/es/web-components/cds-aichat-container/index.js';
+import '@carbon/ai-chat/es/web-components/cds-aichat/index.js';
 
 import {
   type ChatInstance,
@@ -193,10 +181,11 @@ export class Demo extends LitElement {
   render() {
     return html`
       <h1>Welcome!</h1>
-      <cds-aichat-container
+      <cds-aichat
+        class="chat"
         .onBeforeRender=${this.onBeforeRender}
         .messaging=${config.messaging}
-        .renderUserDefinedResponse=${this.renderUserDefinedCallback}></cds-aichat-container>
+        .renderUserDefinedResponse=${this.renderUserDefinedCallback}></cds-aichat>
     `;
   }
 }
@@ -234,7 +223,7 @@ renderUserDefinedCallback = (
 
 See [the streaming model](./Responses.md#streaming-and-updates) for how `partialItems` and chunk correlation work.
 
-For fine-grained control, subscribe to the {@link BusEventType.USER_DEFINED_RESPONSE | USER_DEFINED_RESPONSE} and {@link BusEventType.CHUNK_USER_DEFINED_RESPONSE | CHUNK_USER_DEFINED_RESPONSE} events directly and manage the slots yourself. The [chat-history-float example](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/web-components/chat-history-float) uses this approach.
+For fine-grained control, subscribe to the {@link BusEventType.USER_DEFINED_RESPONSE | USER_DEFINED_RESPONSE} and {@link BusEventType.CHUNK_USER_DEFINED_RESPONSE | CHUNK_USER_DEFINED_RESPONSE} events directly and manage the slots yourself. The [streaming reasoning example](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/web-components/upsert-message-reasoning-with-streaming-generic-items) uses this approach.
 
 ## Slots
 
@@ -243,7 +232,7 @@ See [Slots](./WriteableElements.md) for the slot concept and the available {@lin
 The web components also take any element whose slot attribute matches a {@link WriteableElementName} as a slot item.
 
 ```typescript
-import '@carbon/ai-chat/dist/es/web-components/cds-aichat-container/index.js';
+import '@carbon/ai-chat/es/web-components/cds-aichat/index.js';
 import { html, LitElement } from 'lit';
 import { customElement } from 'lit/decorators.js';
 
@@ -254,9 +243,9 @@ const config = {
 @customElement('my-app')
 export class MyApp extends LitElement {
   render() {
-    return html`<cds-aichat-container>
+    return html`<cds-aichat class="chat">
       <div slot="customPanelElement">Hello world!</div>
-    </cds-aichat-container>`;
+    </cds-aichat>`;
   }
 }
 ```
@@ -265,7 +254,7 @@ export class MyApp extends LitElement {
 
 See [Custom message footer](./CustomMessageFooter.md) for the footer concept: the `custom_footer_slot`, the {@link BusEventType.CUSTOM_FOOTER_SLOT | CUSTOM_FOOTER_SLOT} event, and `additionalData`.
 
-Render a footer with the {@link CdsAiChatContainerAttributes.renderCustomMessageFooter | renderCustomMessageFooter} callback, also available on `cds-aichat-custom-element`. It receives the {@link RenderCustomMessageFooterState} and returns an `HTMLElement`:
+Render a footer with the {@link CdsAiChatAttributes.renderCustomMessageFooter | renderCustomMessageFooter} callback. It receives the {@link RenderCustomMessageFooterState} and returns an `HTMLElement`:
 
 ```typescript
 renderCustomMessageFooter = (state, instance) => {
@@ -282,7 +271,7 @@ For the full footer element and the mock backend that attaches the slot, see the
 
 Render your own content beneath a **user** message. See [Custom request footer](./CustomRequestFooter.md) for the concept.
 
-Set the {@link CdsAiChatContainerAttributes.renderCustomRequestFooter | renderCustomRequestFooter} callback, also available on `cds-aichat-custom-element`. It receives the {@link RenderCustomRequestFooterState} and returns an `HTMLElement`:
+Set the {@link CdsAiChatAttributes.renderCustomRequestFooter | renderCustomRequestFooter} callback. It receives the {@link RenderCustomRequestFooterState} and returns an `HTMLElement`:
 
 ```typescript
 renderCustomRequestFooter = (state, instance) => {

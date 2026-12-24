@@ -4,11 +4,9 @@ title: Using with React
 
 ## Overview
 
-Carbon AI Chat exports two React components.
+Render the chat with {@link Chat}. It renders a `cds-aichat` element in your React tree, and you size and place that element with your own CSS: a sidebar, full screen, a panel nested in your UI, or a [floating window](#float-layout).
 
-{@link ChatCustomElement} renders the chat into an element you size and place — a sidebar, full screen, or nested in your UI — and is the most common choice. {@link ChatContainer} is a convenience component that renders the classic floating widget — a corner launcher and a window that opens on click — by applying the [float layout classes](./Layout.md#floating-layout) for you.
-
-You don't need {@link ChatContainer} for a float layout. The classes are exported, so you can apply them to {@link ChatCustomElement} yourself and get the same floating widget — see [Float layout](#float-layout). Reach for {@link ChatContainer} only when you'd rather skip that wiring.
+> **Deprecated:** {@link ChatContainer} still renders the built-in floating window, but it is deprecated. Move to {@link Chat} and follow [Floating layout](./Layout.md#floating-layout).
 
 > **Note**: This page covers only what's specific to React. For theming, layout, slots, and the rest of the configuration shared across every framework, see [UI customization](./Customization.md).
 
@@ -38,13 +36,13 @@ Render this component in your application and pass the Carbon AI Chat configurat
 
 ```tsx
 import React from 'react';
-import { ChatCustomElement } from '@carbon/ai-chat';
+import { Chat } from '@carbon/ai-chat';
 
 import './App.css';
 
 function App() {
   return (
-    <ChatCustomElement
+    <Chat
       className="MyChat"
       // ... other config properties as individual props
     />
@@ -59,21 +57,21 @@ function App() {
 }
 ```
 
-## Using ChatCustomElement
+## Using Chat
 
-Use {@link ChatCustomElement} to render Carbon AI Chat inside a custom element you size and place. This component renders an element in your React app and uses it as the custom element for the chat. See {@link ChatCustomElementProps} for the accepted props.
+Use {@link Chat} to render Carbon AI Chat in an element you size and place. It renders a `cds-aichat` element in your React app, with your `className` and `id` on it. See {@link ChatProps} for the accepted props.
 
-This component requires a `className` prop that sets the size and position of the chat when open. By default, the element's dimensions are 0x0, so it takes up no space while keeping any fixed-position launcher visible.
+This component requires a `className` prop that sets the size and position of the chat when open. While the chat is closed, the element is 0x0, so it takes up no space.
 
 To change the open/close behavior — say, to animate the chat in and out — provide the {@link ChatProps.onViewPreChange | onViewPreChange} and {@link ChatProps.onViewChange | onViewChange} props. `onViewPreChange` runs before the view changes and the chat awaits it, so you can update your `className` and let an animation finish before the chat shell hides. `onViewChange` runs once the change completes; provide it to replace the default 0x0 sizing.
 
 ```tsx
 import React from 'react';
-import { ChatCustomElement } from '@carbon/ai-chat';
+import { Chat } from '@carbon/ai-chat';
 
 import './App.css';
 
-const ChatOptions = {
+const chatOptions = {
   messaging: {
     customSendMessage: () => {},
   },
@@ -81,7 +79,7 @@ const ChatOptions = {
 
 function App() {
   return (
-    <ChatCustomElement
+    <Chat
       className="MyCustomElement"
       messaging={chatOptions.messaging}
       // ... other config properties
@@ -102,38 +100,28 @@ function App() {
 
 ### Float layout
 
-The float layout pins the chat to a corner of the page as a launcher button that opens a floating window — the same widget {@link ChatContainer} renders for you. To get that layout on your own {@link ChatCustomElement}, import `@carbon/ai-chat/css/chat-float-layout.css` and apply the `cds-aichat-float--*` classes through `className`, driven by the chat's view-change events. See [Float layout classes](./Layout.md#floating-layout) for the class list, and the [custom-element-as-float example](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/react/custom-element-as-float) for the full pattern. To skip this wiring, use {@link ChatContainer}.
-
-## Using ChatContainer
-
-{@link ChatContainer} renders the floating widget for you — it applies the [float layout classes](./Layout.md#floating-layout) and has no element to size. Reach for it when you want the classic corner launcher and pop-over window with no layout work.
-
-See {@link ChatContainerProps} for the accepted props.
+The float layout pins the chat to a corner of the page as a window that opens from a launcher button. Import `@carbon/ai-chat/css/chat-float-layout.css`, and pass the `cds-aichat-float--*` classes through `className` as the chat opens and closes. [Floating layout](./Layout.md#floating-layout) walks through the classes, the tokens, and a full component. The [float example](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/react/basic-float) runs it.
 
 ## Accessing instance methods
 
-To call instance methods later, capture the {@link ChatInstance} from {@link ChatContainerProps.onBeforeRender | onBeforeRender} or {@link ChatContainerProps.onAfterRender | onAfterRender}. See those props for an example.
+To call instance methods later, capture the {@link ChatInstance} from {@link ChatProps.onBeforeRender | onBeforeRender} or {@link ChatProps.onAfterRender | onAfterRender}. See those props for an example.
 
 The chat input is ready to use once `onAfterRender` runs. A first effect in content you render, such as a user-defined response or a writeable element, can run before the input editor is in place. A call such as `requestFocus` can then do nothing. Wait for `onAfterRender` before you call it.
 
 ## User-defined responses
 
-This component can also manage `user_defined` responses (see {@link UserDefinedItem}). To learn what they are and how they're styled, see [Customizing responses](./Responses.md). You must pass a {@link ChatContainerProps.renderUserDefinedResponse | renderUserDefinedResponse} function as a render prop, which returns a React component that renders content for the message tied to that response.
+This component can also manage `user_defined` responses (see {@link UserDefinedItem}). To learn what they are and how they're styled, see [Customizing responses](./Responses.md). You must pass a {@link ChatProps.renderUserDefinedResponse | renderUserDefinedResponse} function as a render prop, which returns a React component that renders content for the message tied to that response.
 
 Treat `renderUserDefinedResponse` like any typical React render prop. It runs on every app rerender and on every new `user_defined` message, so don't call functions inside it that you don't want run on every render. Put those calls inside the React component you render, with a `useEffect`.
 
 ```tsx
 import React from 'react';
-import {
-  ChatContainer,
-  RenderUserDefinedState,
-  ChatInstance,
-} from '@carbon/ai-chat';
+import { Chat, RenderUserDefinedState, ChatInstance } from '@carbon/ai-chat';
 import { AISkeletonPlaceholder } from '@carbon/react';
 import { Chart } from './Chart';
 import { UserDefinedResponseExample } from './Example';
 
-const ChatOptions = {
+const chatOptions = {
   messaging: {
     customSendMessage: () => {},
   },
@@ -141,7 +129,8 @@ const ChatOptions = {
 
 function App() {
   return (
-    <ChatContainer
+    <Chat
+      className="MyChat"
       renderUserDefinedResponse={renderUserDefinedResponse}
       messaging={chatOptions.messaging}
     />
@@ -191,13 +180,13 @@ The renderer can also read your app's state, or drive streaming. Wrap the prop i
 
 ## Slots
 
-The chat has several elements you can add content to with a slot. The {@link ChatContainerProps.renderWriteableElements | renderWriteableElements} prop is an object whose key is the area to render into and whose value is the component to render there. See [Slots](./WriteableElements.md) for the available slots and the corner-alignment attributes (`data-rounded`/`data-stacked`).
+The chat has several elements you can add content to with a slot. The {@link ChatProps.renderWriteableElements | renderWriteableElements} prop is an object whose key is the area to render into and whose value is the component to render there. See [Slots](./WriteableElements.md) for the available slots and the corner-alignment attributes (`data-rounded`/`data-stacked`).
 
 Like `renderUserDefinedResponse`, this object is re-created on every render if you define it inside your component. To avoid that, wrap `renderWriteableElements` in `useMemo` or define it outside your component. With `useMemo`, you can also pass values from your component into the slots.
 
 ```tsx
 import React, { useMemo, useState } from 'react';
-import { ChatContainer } from '@carbon/ai-chat';
+import { Chat } from '@carbon/ai-chat';
 import { AIExplanationTooltipContent } from './AIExplanationTooltipContent';
 
 const chatOptions = {
@@ -219,7 +208,12 @@ function App() {
     [modelsInUse]
   );
 
-  return <ChatContainer renderWriteableElements={renderWriteableElements} />;
+  return (
+    <Chat
+      className="MyChat"
+      renderWriteableElements={renderWriteableElements}
+    />
+  );
 }
 ```
 
@@ -233,10 +227,11 @@ See the [happy-dom example](https://github.com/carbon-design-system/carbon-ai-ch
 
 ## Custom message footer
 
-Insert a `custom_footer_slot` in assistant messages to render your own content beneath them — copy and share actions, ratings, or links. See [Custom message footer](./CustomMessageFooter.md) for the concept. In React, pass a {@link ChatContainerProps.renderCustomMessageFooter | renderCustomMessageFooter} render prop that returns the footer component:
+Insert a `custom_footer_slot` in assistant messages to render your own content beneath them — copy and share actions, ratings, or links. See [Custom message footer](./CustomMessageFooter.md) for the concept. In React, pass a {@link ChatProps.renderCustomMessageFooter | renderCustomMessageFooter} render prop that returns the footer component:
 
 ```tsx
-<ChatContainer
+<Chat
+  className="MyChat"
   renderCustomMessageFooter={(
     slotName,
     message,
@@ -257,10 +252,11 @@ Like `renderUserDefinedResponse`, it runs on every render, so keep per-render wo
 
 ## Custom request footer
 
-Render your own content beneath a **user** message — a copy button, an edit action, a resend link. See [Custom request footer](./CustomRequestFooter.md) for the concept. Pass a {@link ChatContainerProps.renderCustomRequestFooter | renderCustomRequestFooter} render prop that returns the footer component:
+Render your own content beneath a **user** message — a copy button, an edit action, a resend link. See [Custom request footer](./CustomRequestFooter.md) for the concept. Pass a {@link ChatProps.renderCustomRequestFooter | renderCustomRequestFooter} render prop that returns the footer component:
 
 ```tsx
-<ChatContainer
+<Chat
+  className="MyChat"
   renderCustomRequestFooter={(slotName, message, instance) => (
     <CopyRequestExample message={message} />
   )}

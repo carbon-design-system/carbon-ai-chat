@@ -169,14 +169,14 @@ const config = {
 The panel body is a slot. Render your own conversation list into the {@link WriteableElementName.HISTORY_PANEL_ELEMENT | historyPanelElement} slot (`"historyPanelElement"`). With a web component, slot your content into the host element:
 
 ```html
-<cds-aichat-custom-element>
+<cds-aichat>
   <div slot="historyPanelElement">
     <!-- Your conversation list goes here. -->
   </div>
-</cds-aichat-custom-element>
+</cds-aichat>
 ```
 
-See [Slots](./WriteableElements.md) for how slots work across frameworks. The [chat-history-fullscreen example](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/web-components/chat-history-fullscreen) builds a complete panel with pinning, search, rename, and delete. It uses the `cds-aichat-history-*` components from the separate `@carbon/ai-chat-components` package.
+See [Slots](./WriteableElements.md) for how slots work across frameworks. The [history-fullscreen example](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/web-components/history-fullscreen) builds a complete panel with pinning, search, rename, and delete. It uses the `cds-aichat-history-*` components from the separate `@carbon/ai-chat-components` package.
 
 ### Loading a conversation on selection
 

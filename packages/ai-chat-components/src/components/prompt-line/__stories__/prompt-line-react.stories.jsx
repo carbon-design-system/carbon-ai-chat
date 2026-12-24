@@ -12,7 +12,7 @@
  * React stories for the Prompt line.
  *
  * Composes `PromptLineShell` + `PromptLine` + `CDSAIChatInputSendControl`
- * directly — no higher-level `ChatCustomElement` wrapper.
+ * directly — no higher-level `Chat` wrapper.
  */
 
 import FileUploadItem from '../../../react/file-upload-item';

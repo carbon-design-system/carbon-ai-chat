@@ -17,14 +17,17 @@ Language packs use the [ICU Message Format](http://userguide.icu-project.org/for
 Example (React):
 
 ```tsx
-<ChatContainer strings={{ input_placeholder: 'Ask me anything...' }} />
+<Chat
+  className="my-chat"
+  strings={{ input_placeholder: 'Ask me anything...' }}
+/>
 ```
 
 Example (Lit web component):
 
 ```html
-<cds-aichat-container .strings=${{ input_placeholder: "Ask me anything..." }}>
-</cds-aichat-container>
+<cds-aichat .strings=${{ input_placeholder: "Ask me anything..." }}>
+</cds-aichat>
 ```
 
 ## Locales

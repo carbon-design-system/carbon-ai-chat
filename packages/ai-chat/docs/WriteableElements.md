@@ -41,9 +41,10 @@ Use {@link WriteableElementName.CUSTOM_HEADER} to replace the built-in chat head
 **React path** — pass a React element in `renderWriteableElements`:
 
 ```ts
-import { ChatCustomElement, WriteableElementName } from '@carbon/ai-chat';
+import { Chat, WriteableElementName } from '@carbon/ai-chat';
 
-<ChatCustomElement
+<Chat
+  className="my-chat"
   {...config}
   renderWriteableElements={{
     [WriteableElementName.CUSTOM_HEADER]: <MyHeader />,

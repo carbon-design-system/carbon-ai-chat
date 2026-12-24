@@ -37,19 +37,18 @@ import {
   ViewChild,
 } from '@angular/core';
 import { ChatInstance } from '@carbon/ai-chat';
-import '@carbon/ai-chat/dist/es/web-components/cds-aichat-container/index.js';
+import '@carbon/ai-chat/es/web-components/cds-aichat/index.js';
 
 @Component({
   selector: 'app-root',
-  template: `<cds-aichat-container #chatContainer></cds-aichat-container>`,
+  template: `<cds-aichat #chat class="my-chat"></cds-aichat>`,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class AppComponent implements AfterViewInit {
-  @ViewChild('chatContainer', { static: false })
-  chatContainer!: ElementRef;
+  @ViewChild('chat', { static: false }) chat!: ElementRef;
 
   ngAfterViewInit() {
-    const element = this.chatContainer.nativeElement;
+    const element = this.chat.nativeElement;
     element.header = { title: 'My Assistant' };
     element.onBeforeRender = (instance: ChatInstance) => {
       // Call instance methods here.
@@ -58,7 +57,7 @@ export class AppComponent implements AfterViewInit {
 }
 ```
 
-This example uses the `cds-aichat-container` float layout. For custom sizing, use `cds-aichat-custom-element` ({@link CdsAiChatCustomElementAttributes}). Config options, the {@link ChatInstance} API, and response rendering work as the [web component guide](./WebComponent.md) describes.
+Size `cds-aichat` with your own CSS, as with any element ({@link CdsAiChatAttributes}). For a floating window, see [Floating layout](./Layout.md#floating-layout). Everything else works just as the [web component guide](./WebComponent.md) describes: configuration options, the {@link ChatInstance} API, and response rendering.
 
 ## Use your own prefix alongside carbon-components-angular
 

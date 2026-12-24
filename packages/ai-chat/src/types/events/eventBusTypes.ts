@@ -134,7 +134,7 @@ export enum BusEventType {
    * When the chat has finished hydrating from history or welcome node request.
    *
    * @deprecated Removed in 2.0.0. To run code once the chat first renders, use
-   * {@link ChatContainerProps.onAfterRender | onAfterRender}. For restored messages, listen for
+   * {@link ChatProps.onAfterRender | onAfterRender}. For restored messages, listen for
    * {@link BusEventType.HISTORY_END}, or the `history:load` event in 2.0.0. To know when loading ends, watch
    * {@link ChatState.status | status} through {@link ChatInstance.state}: it reads `loading` while the chat
    * loads history and the welcome. In 2.0.0, read the `isHistoryLoaded` state field instead.
@@ -655,7 +655,7 @@ export interface BusEventReset extends BusEvent {
 
 /**
  * @deprecated Removed in 2.0.0. To run code once the chat first renders, use
- * {@link ChatContainerProps.onAfterRender | onAfterRender}. For restored messages, listen for
+ * {@link ChatProps.onAfterRender | onAfterRender}. For restored messages, listen for
  * {@link BusEventType.HISTORY_END}, or the `history:load` event in 2.0.0. To know when loading ends, watch
  * {@link ChatState.status | status} through {@link ChatInstance.state}: it reads `loading` while the chat
  * loads history and the welcome. In 2.0.0, read the `isHistoryLoaded` state field instead.
