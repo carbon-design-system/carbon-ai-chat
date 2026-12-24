@@ -25,8 +25,8 @@ import type { CustomPanelsState } from '@carbon/ai-chat';
 import type { DefaultCustomPanelState } from '@carbon/ai-chat';
 import type { WorkspaceCustomPanelState } from '@carbon/ai-chat';
 import type { DefaultCustomPanelOpenOptions } from '@carbon/ai-chat';
-import type { WorkspaceCustomPanelOpenOptions } from '@carbon/ai-chat';
-import type { ChatContainerMarkdownProps } from '@carbon/ai-chat';
+import type { WorkspaceOptions } from '@carbon/ai-chat';
+import type { ChatMarkdownProps } from '@carbon/ai-chat';
 import { PageObjectID } from '@carbon/ai-chat';
 import type { PartialItemChunkWithID } from '@carbon/ai-chat';
 import type { EventBus } from '@carbon/ai-chat';
@@ -62,8 +62,8 @@ export type Uses = [
   DefaultCustomPanelState,
   WorkspaceCustomPanelState,
   DefaultCustomPanelOpenOptions,
-  WorkspaceCustomPanelOpenOptions,
-  ChatContainerMarkdownProps,
+  WorkspaceOptions,
+  ChatMarkdownProps,
   PageObjectID,
   PartialItemChunkWithID,
   EventBus,

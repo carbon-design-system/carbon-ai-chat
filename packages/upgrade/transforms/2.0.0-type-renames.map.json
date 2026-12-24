@@ -86,12 +86,12 @@
     },
     {
       "from": "WorkspaceCustomPanelConfigOptions",
-      "to": "WorkspaceCustomPanelOpenOptions",
+      "to": "WorkspaceOptions",
       "kind": "type"
     },
     {
       "from": "ChatContainerPropsMarkdown",
-      "to": "ChatContainerMarkdownProps",
+      "to": "ChatMarkdownProps",
       "kind": "type"
     },
     { "from": "PageObjectId", "to": "PageObjectID", "kind": "both" },
@@ -258,8 +258,8 @@
     "DefaultCustomPanelState",
     "WorkspaceCustomPanelState",
     "DefaultCustomPanelOpenOptions",
-    "WorkspaceCustomPanelOpenOptions",
-    "ChatContainerMarkdownProps",
+    "WorkspaceOptions",
+    "ChatMarkdownProps",
     "PageObjectID",
     "TestID",
     "PartialItemChunkWithID",

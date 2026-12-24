@@ -7,7 +7,7 @@ items:
     kind: symbol
     change: removed
     detection: compile
-    replacement: [DefaultCustomPanelOpenOptions, WorkspaceCustomPanelOpenOptions]
+    replacement: [DefaultCustomPanelOpenOptions, WorkspaceOptions]
   - key: ChatInstance.openPanel
     kind: symbol
     change: renamed
