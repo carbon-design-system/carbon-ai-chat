@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { EventBus } from '../EventBus';
+import { EventBus, startCleanupBudget } from '../EventBus';
 import { BusEvent, BusEventType } from '../../../types/events/eventBusTypes';
 import type { ChatInstance } from '../../../types/instance/ChatInstance';
 import type { EventBusHandler } from '../../../types/instance/EventHandlers';
@@ -498,6 +498,30 @@ describe('gateForCleanup', () => {
     slow.resolve();
     await vi.advanceTimersByTimeAsync(0);
     expect(seen).toEqual(['first cleanup', 'first next', 'second next']);
+  });
+
+  it('returns timedOut without a log when the budget is already spent and the type has no handlers', async () => {
+    const log = errorLog();
+    const budget = startCleanupBudget();
+    await vi.advanceTimersByTimeAsync(5_000);
+    await expect(
+      new EventBus().gateForCleanup(preEvent(), instance, budget)
+    ).resolves.toBe('timedOut');
+    expect(log).not.toHaveBeenCalled();
+  });
+
+  it('returns timedOut and logs once, calling no handler, when the budget is already spent', async () => {
+    const log = errorLog();
+    const handler = vi.fn();
+    const bus = busWith(handler);
+    const budget = startCleanupBudget();
+    await vi.advanceTimersByTimeAsync(5_000);
+    await expect(
+      bus.gateForCleanup(preEvent(), instance, budget)
+    ).resolves.toBe('timedOut');
+    expect(handler).not.toHaveBeenCalled();
+    expect(log).toHaveBeenCalledTimes(1);
+    expect(log.mock.calls[0][0]).toContain('"pre:receive"');
   });
 
   it('logs nothing more when a timed-out handler rejects later', async () => {

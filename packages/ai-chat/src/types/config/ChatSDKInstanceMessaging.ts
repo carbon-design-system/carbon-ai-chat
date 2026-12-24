@@ -68,6 +68,11 @@ export interface ChatSDKInstanceMessaging {
    *   runs. Files that finished uploading, in `state.get().pendingUploads`, go out with the message.
    *   An upload that starts while `pre:send` handlers run, or while a send waits for the chat to
    *   load, also rejects that send; the input gets its files and data back.
+   * - When the input holds more files than {@link UploadConfig.maxFiles}, which can happen once a
+   *   rejected send gives its files back. The message isn't sent and `pre:send` doesn't fire.
+   *   Remove files first with {@link ChatInstanceMessaging.removeFile}, using the IDs in
+   *   `state.get().pendingUploads`. The prebuilt chat shows an error and disables its send button
+   *   until enough files are removed.
    *
    * It never throws: every failure comes back as a rejected promise.
    *

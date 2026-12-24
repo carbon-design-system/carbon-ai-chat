@@ -39,7 +39,7 @@ import {
 import { FileStatusValue } from '../../utils/constants';
 import { deepFreeze } from '../../utils/lang/objectUtils';
 import { resolveOrTimeout } from '../../utils/lang/promiseUtils';
-import { startCleanupBudget } from '../../events/EventBus';
+import { startCleanupBudget, type CleanupBudget } from '../../events/EventBus';
 import {
   addDefaultsToMessage,
   createMessageRequestForFileUpload,
@@ -597,8 +597,10 @@ class HumanAgentServiceImpl implements HumanAgentService {
 
   /**
    * Runs an end no handler can stop. When a destroy's end, another forced end, or an end telling the desk is running,
-   * it waits for that one instead. None of those waits more than 5 seconds for a `pre:endChat` handler, but telling
-   * the desk can wait on `human_agent:pre:receive` handlers for the "agent left" message.
+   * it waits for that one instead. A forced end or a destroy's end waits at most 5 seconds in all for its handlers:
+   * `pre:endChat`, and for an end by the agent, `human_agent:pre:receive` for the "agent ended" message. An end from
+   * {@link endChat} telling the desk waits on its own message's `human_agent:pre:receive` handlers with no limit, so
+   * a forced end or destroy that waits for it has no limit either.
    */
   private forceEnd(endedByHumanAgent: boolean): Promise<void> {
     if (this.endingOnDestroy) {
@@ -691,7 +693,9 @@ class HumanAgentServiceImpl implements HumanAgentService {
    * Ends the agent chat as cleanup the chat must finish: when the agent ends it, on a restart, and on destroy.
    * `pre:endChat` still fires so handlers can set the payload, but `cancel` is ignored and the chat waits at most
    * 5 seconds for them. A payload set after that isn't used. An end by the agent shows the "agent ended" and
-   * "assistant returned" messages; the chat's own ends show neither.
+   * "assistant returned" messages; the chat's own ends show neither. The "agent ended" message's
+   * `human_agent:pre:receive` handlers get what is left of the same 5 seconds, counting the desk's end call. When it
+   * runs out, the message shows without their edits and the chat ends.
    *
    * An end from {@link endChat} running meanwhile goes first, within the same 5 seconds. If it ends the chat, this
    * end fires nothing; if its handlers cancel it, this one fires `pre:endChat` with the time left.
@@ -702,9 +706,10 @@ class HumanAgentServiceImpl implements HumanAgentService {
     }
     const endCount = this.endCount;
     let preEndChatPayload: unknown;
-    if (endedByHumanAgent || this.persistedHumanAgentState().isConnected) {
-      const budget = startCleanupBudget();
-      try {
+    let budget: CleanupBudget | undefined;
+    try {
+      if (endedByHumanAgent || this.persistedHumanAgentState().isConnected) {
+        budget = startCleanupBudget();
         if (this.userEnding) {
           await Promise.race([
             this.userEnding.catch(ignoreError),
@@ -722,22 +727,23 @@ class HumanAgentServiceImpl implements HumanAgentService {
             ({ preEndChatPayload } = event);
           }
         }
-      } finally {
-        budget.stop();
+        if (this.endCount !== endCount || !this.chatStarted) {
+          // Another end got past its handlers first, so the desk hears that one.
+          await this.deskEnding?.catch(ignoreError);
+          return;
+        }
       }
-      if (this.endCount !== endCount || !this.chatStarted) {
-        // Another end got past its handlers first, so the desk hears that one.
-        await this.deskEnding?.catch(ignoreError);
-        return;
-      }
+      await this.doEndChat(
+        endedByHumanAgent,
+        preEndChatPayload,
+        endedByHumanAgent,
+        endedByHumanAgent,
+        endedByHumanAgent ? HUMAN_AGENT_ENDED_CHAT : USER_ENDED_CHAT,
+        budget
+      );
+    } finally {
+      budget?.stop();
     }
-    await this.doEndChat(
-      endedByHumanAgent,
-      preEndChatPayload,
-      endedByHumanAgent,
-      endedByHumanAgent,
-      endedByHumanAgent ? HUMAN_AGENT_ENDED_CHAT : USER_ENDED_CHAT
-    );
   }
 
   /** @see HumanAgentService.endChatOnDestroy */
@@ -767,14 +773,17 @@ class HumanAgentServiceImpl implements HumanAgentService {
   }
 
   /**
-   * Ends the chat with the desk and clears its state. A forced end or destroy asked for meanwhile waits for it.
+   * Ends the chat with the desk and clears its state. A forced end or destroy asked for meanwhile waits for it. A
+   * forced end passes the time it has left, and the end message's `human_agent:pre:receive` handlers get only that;
+   * without it, they have no limit.
    */
   doEndChat(
     endedByHumanAgent: boolean,
     preEndChatPayload: unknown,
     showHumanAgentLeftMessage: boolean,
     showAssistantReturnMessage: boolean,
-    agentEndChatMessageType: HumanAgentMessageType
+    agentEndChatMessageType: HumanAgentMessageType,
+    budget?: CleanupBudget
   ): Promise<void> {
     this.endCount += 1;
     const ending = this.endWithDesk(
@@ -782,7 +791,8 @@ class HumanAgentServiceImpl implements HumanAgentService {
       preEndChatPayload,
       showHumanAgentLeftMessage,
       showAssistantReturnMessage,
-      agentEndChatMessageType
+      agentEndChatMessageType,
+      budget
     );
     this.deskEnding = ending;
     const done = () => {
@@ -799,7 +809,8 @@ class HumanAgentServiceImpl implements HumanAgentService {
     preEndChatPayload: unknown,
     showHumanAgentLeftMessage: boolean,
     showAssistantReturnMessage: boolean,
-    agentEndChatMessageType: HumanAgentMessageType
+    agentEndChatMessageType: HumanAgentMessageType,
+    budget: CleanupBudget | undefined
   ): Promise<void> {
     const { isConnected } = this.persistedHumanAgentState();
     const wasSuspended = this.isSuspended();
@@ -816,7 +827,8 @@ class HumanAgentServiceImpl implements HumanAgentService {
         responseUserProfile,
         true,
         wasSuspended,
-        this.serviceManager
+        this.serviceManager,
+        budget
       );
     }
 
