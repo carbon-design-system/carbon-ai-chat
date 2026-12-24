@@ -273,6 +273,7 @@ it('overflowing card becomes expandable', async () => {
   expect(mockDispatch).toHaveBeenCalledWith(
     actions.setViewSourcePanelIsOpen(true, citations[2], undefined, {
       itemID: 'answer',
+      messageID: 'message',
       citationIndex: 2,
     })
   );

@@ -76,6 +76,8 @@ const SET_MESSAGE_ITEM_ANNOUNCED = 'SET_MESSAGE_ITEM_ANNOUNCED';
 interface CitationSource {
   /** The local ID of the conversational search item. */
   itemID: string;
+  /** The ID of the message the item belongs to. */
+  messageID: string;
   /** The citation's index in the item's `citations`. */
   citationIndex: number;
 }
@@ -204,13 +206,24 @@ const viewActions = {
   /**
    * Opens the iframe panel on `messageItem`. With `sourceItemID`, the local
    * ID of the item it came from, the panel follows that item's later writes.
+   * With `sourceMessageID`, the panel closes when that message is removed.
    */
-  setIFrameContent(messageItem: IFrameItem, sourceItemID?: string) {
-    return { type: OPEN_IFRAME_CONTENT, messageItem, sourceItemID };
+  setIFrameContent(
+    messageItem: IFrameItem,
+    sourceItemID?: string,
+    sourceMessageID?: string
+  ) {
+    return {
+      type: OPEN_IFRAME_CONTENT,
+      messageItem,
+      sourceItemID,
+      sourceMessageID,
+    };
   },
   /**
    * Opens or closes the citation panel. With `source`, the panel follows the
-   * citation at `citationIndex` in the item with local ID `itemID`.
+   * citation at `citationIndex` in the item with local ID `itemID`, and
+   * closes when the message `messageID` is removed.
    */
   setViewSourcePanelIsOpen(
     isOpen: boolean,
@@ -224,6 +237,7 @@ const viewActions = {
       citationItem,
       relatedSearchResult,
       sourceItemID: source?.itemID,
+      sourceMessageID: source?.messageID,
       citationIndex: source?.citationIndex,
     };
   },

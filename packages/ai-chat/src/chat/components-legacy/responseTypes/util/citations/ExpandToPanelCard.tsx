@@ -32,6 +32,8 @@ interface ExpandToPanelCardProps
   extends HasClassName, Omit<CitationCardProps, 'type'> {
   /** The local ID of the item the citation belongs to. */
   sourceItemID?: string;
+  /** The ID of that item's message. */
+  sourceMessageID?: string;
   /** The citation's index in that item's `citations`. */
   citationIndex?: number;
 }
@@ -42,6 +44,7 @@ function ExpandToPanelCard({
   onSelectCitation,
   relatedSearchResult,
   sourceItemID,
+  sourceMessageID,
   citationIndex,
 }: ExpandToPanelCardProps) {
   const serviceManager = useServiceManager();
@@ -63,8 +66,10 @@ function ExpandToPanelCard({
         true,
         citation,
         relatedSearchResult,
-        sourceItemID !== undefined && citationIndex >= 0
-          ? { itemID: sourceItemID, citationIndex }
+        sourceItemID !== undefined &&
+          sourceMessageID !== undefined &&
+          citationIndex >= 0
+          ? { itemID: sourceItemID, messageID: sourceMessageID, citationIndex }
           : undefined
       )
     );

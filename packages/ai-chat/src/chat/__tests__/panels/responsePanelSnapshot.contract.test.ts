@@ -137,12 +137,50 @@ describe('response panel live content', () => {
     expect(onError).not.toHaveBeenCalled();
   });
 
+  it('stays open with its title when its button becomes an item with no panel', async () => {
+    const { instance, onError } = await mountPanel([text('Body', 'body')]);
+    await waitFor(() =>
+      expect(shownText(byRole('dialog', TITLE))).toContain('Body')
+    );
+    // The text item takes the button's streaming ID, so it keeps the button's local ID.
+    await act(() =>
+      instance.messaging.upsertMessage(
+        'snapshot-panel',
+        MessageState.COMPLETE,
+        () => responseOf('snapshot-panel', [text('No longer a button', 'root')])
+      )
+    );
+    await waitFor(() => expect(allByRole('button', LABEL)).toHaveLength(0));
+    await pause();
+    // The body's children went with the button, but the panel keeps the button it opened from.
+    expect(shownText(byRole('dialog', TITLE))).toContain(TITLE);
+    expect(onError).not.toHaveBeenCalled();
+  });
+
   // @covers instance.messaging.removeMessages
   it('closes when its message is removed', async () => {
     const { instance, onError } = await mountPanel([text('Body', 'body')]);
     await act(() => instance.messaging.removeMessages(['snapshot-panel']));
     await waitFor(() => expect(allByRole('dialog', TITLE)).toHaveLength(0));
     expect(instance.state.get().messages).toHaveLength(0);
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  // @covers instance.messaging.removeMessages
+  it('closes when its message is removed after an update removed its button', async () => {
+    const { instance, onError } = await mountPanel([text('Body', 'body')]);
+    await act(() =>
+      instance.messaging.upsertMessage(
+        'snapshot-panel',
+        MessageState.COMPLETE,
+        () => responseOf('snapshot-panel', [text('Other', 'other')])
+      )
+    );
+    await waitFor(() => expect(allByRole('button', LABEL)).toHaveLength(0));
+    expect(byRole('dialog', TITLE)).not.toBeNull();
+
+    await act(() => instance.messaging.removeMessages(['snapshot-panel']));
+    await waitFor(() => expect(allByRole('dialog', TITLE)).toHaveLength(0));
     expect(onError).not.toHaveBeenCalled();
   });
 

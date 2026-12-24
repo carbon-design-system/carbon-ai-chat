@@ -42,6 +42,7 @@ function IFrameMessage({ localMessage, displayOverride }: IFrameMessageProps) {
     <IFramePreviewCard
       messageItem={item}
       sourceItemID={localMessage.ui_state.id}
+      sourceMessageID={localMessage.fullMessageID}
     />
   );
 }

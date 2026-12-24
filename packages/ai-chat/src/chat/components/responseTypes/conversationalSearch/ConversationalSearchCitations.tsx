@@ -22,6 +22,8 @@ interface ConversationalSearchCitationsProps {
   citations: ConversationalSearchItemCitation[];
   /** The local ID of the item the citations belong to. */
   sourceItemID?: string;
+  /** The ID of the item's message. */
+  sourceMessageID?: string;
   /** The item's own `citations`, in their original order. */
   sourceCitations?: ConversationalSearchItemCitation[];
   searchResults?: SearchResult[];
@@ -34,6 +36,7 @@ interface ConversationalSearchCitationsProps {
 export default function ConversationalSearchCitations({
   citations,
   sourceItemID,
+  sourceMessageID,
   sourceCitations,
   searchResults,
   selectedCitationIndex,
@@ -66,6 +69,7 @@ export default function ConversationalSearchCitations({
             onSelectCitation={() => onSelectCitation(index)}
             relatedSearchResult={searchResults?.[citation.search_result_idx]}
             sourceItemID={sourceItemID}
+            sourceMessageID={sourceMessageID}
             citationIndex={sourceCitations?.indexOf(citation)}
           />
         ))}

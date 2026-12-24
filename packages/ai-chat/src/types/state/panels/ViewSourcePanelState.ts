@@ -38,6 +38,12 @@ interface ViewSourcePanelState {
    */
   sourceItemID?: string;
 
+  /**
+   * The ID of the message the citation came from, so the panel closes when
+   * that message is removed.
+   */
+  sourceMessageID?: string;
+
   /** The citation's index in its item's `citations`. */
   citationIndex?: number;
 }

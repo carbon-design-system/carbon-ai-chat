@@ -368,7 +368,12 @@ const viewReducers: Record<string, ViewReducer> = {
     {
       messageItem,
       sourceItemID,
-    }: { messageItem: IFrameItem; sourceItemID?: string }
+      sourceMessageID,
+    }: {
+      messageItem: IFrameItem;
+      sourceItemID?: string;
+      sourceMessageID?: string;
+    }
   ) => {
     return {
       ...state,
@@ -376,6 +381,7 @@ const viewReducers: Record<string, ViewReducer> = {
         ...state.iFramePanelState,
         messageItem,
         sourceItemID,
+        sourceMessageID,
         isOpen: true,
       },
       announceMessage: {
@@ -404,6 +410,7 @@ const viewReducers: Record<string, ViewReducer> = {
       citationItem: ConversationalSearchItemCitation;
       relatedSearchResult: SearchResult;
       sourceItemID?: string;
+      sourceMessageID?: string;
       citationIndex?: number;
     }
   ) => {
@@ -414,6 +421,7 @@ const viewReducers: Record<string, ViewReducer> = {
         citationItem: action.citationItem,
         relatedSearchResult: action.relatedSearchResult,
         sourceItemID: action.sourceItemID,
+        sourceMessageID: action.sourceMessageID,
         citationIndex: action.citationIndex,
         isOpen: action.isOpen,
       },
@@ -744,8 +752,9 @@ function reactToConversation(
 
 /**
  * The view partition's reducer: its own actions, then its reactions to the
- * conversation action, with the conversation state after that action and,
- * for the per-item flags, the state before it.
+ * conversation action, with the conversation state after that action and the
+ * state before it. The state before it feeds the per-item flags and the
+ * panels that follow their source message.
  */
 const viewReducer: PartitionReducer<ViewPartitionState, ConversationState> = (
   state,

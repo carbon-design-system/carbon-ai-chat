@@ -12,9 +12,10 @@
  * is now. The response, iframe, and citation panels each hold the item they
  * opened from; when a write replaces that item, the panel takes the new one.
  * A write keeps an item's local ID (`sdk/store/reducerUtils.ts`), so the ID
- * finds it again. When the message the source belongs to is removed, the
- * panel closes; the shell moves focus out of it. When only the item is gone,
- * or it is no longer the kind the panel draws, the panel keeps what it had.
+ * finds it again. Each panel also records the ID of its source message.
+ * When that message is removed, the panel closes; the shell moves focus out
+ * of it. When only the item is gone, or it is no longer the kind the panel
+ * draws, the panel keeps what it had.
  */
 
 import type { LocalMessageItem } from '../../types/messaging/LocalMessageItem';
@@ -40,19 +41,20 @@ function currentItem(
 }
 
 /**
- * Whether the item with local ID `id` is gone because its message was
- * removed. `before` still holds the item, and so names its message.
+ * Whether this write removed the message `messageID`. A message that was not
+ * in `before` doesn't count, so a panel whose source is outside the message
+ * list stays open.
  */
-function isSourceMessageRemoved(
-  id: string | undefined,
+function isMessageRemoved(
+  messageID: string | undefined,
   after: ConversationState,
   before: ConversationState
 ): boolean {
-  if (id === undefined || after.allMessageItemsByID[id]) {
-    return false;
-  }
-  const messageID = before.allMessageItemsByID[id]?.fullMessageID;
-  return messageID !== undefined && !after.allMessagesByID[messageID];
+  return (
+    messageID !== undefined &&
+    Boolean(before.allMessagesByID[messageID]) &&
+    !after.allMessagesByID[messageID]
+  );
 }
 
 function followResponsePanel(
@@ -64,7 +66,7 @@ function followResponsePanel(
   if (!panel.isOpen || !opened) {
     return panel;
   }
-  if (isSourceMessageRemoved(opened.ui_state.id, after, before)) {
+  if (isMessageRemoved(opened.fullMessageID, after, before)) {
     return { ...panel, isOpen: false };
   }
   const current = currentItem(after, opened.ui_state.id, opened.fullMessageID);
@@ -81,7 +83,7 @@ function followIFramePanel(
   if (!panel.isOpen) {
     return panel;
   }
-  if (isSourceMessageRemoved(panel.sourceItemID, after, before)) {
+  if (isMessageRemoved(panel.sourceMessageID, after, before)) {
     return { ...panel, isOpen: false };
   }
   const item = currentItem(after, panel.sourceItemID)?.item as
@@ -101,7 +103,7 @@ function followCitationPanel(
   if (!panel.isOpen || panel.citationIndex === undefined) {
     return panel;
   }
-  if (isSourceMessageRemoved(panel.sourceItemID, after, before)) {
+  if (isMessageRemoved(panel.sourceMessageID, after, before)) {
     return { ...panel, isOpen: false };
   }
   const item = currentItem(after, panel.sourceItemID)?.item as
@@ -130,7 +132,10 @@ function followMessagePanelSources(
   after: ConversationState,
   before: ConversationState
 ): ViewPartitionState {
-  if (before.allMessageItemsByID === after.allMessageItemsByID) {
+  if (
+    before.allMessageItemsByID === after.allMessageItemsByID &&
+    before.allMessagesByID === after.allMessagesByID
+  ) {
     return state;
   }
   const responsePanelState = followResponsePanel(

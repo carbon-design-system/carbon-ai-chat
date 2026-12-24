@@ -29,6 +29,7 @@ function CitationCard({
   onSelectCitation,
   relatedSearchResult,
   sourceItemID,
+  sourceMessageID,
   citationIndex,
 }: {
   citation: ConversationalSearchItemCitation;
@@ -37,6 +38,8 @@ function CitationCard({
   relatedSearchResult?: SearchResult;
   /** The local ID of the item the citation belongs to. */
   sourceItemID?: string;
+  /** The ID of that item's message. */
+  sourceMessageID?: string;
   /** The citation's index in that item's `citations`. */
   citationIndex?: number;
 }) {
@@ -86,6 +89,7 @@ function CitationCard({
       onSelectCitation={onSelectCitation}
       relatedSearchResult={relatedSearchResult}
       sourceItemID={sourceItemID}
+      sourceMessageID={sourceMessageID}
       citationIndex={citationIndex}
     />
   );
