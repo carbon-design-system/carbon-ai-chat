@@ -29,7 +29,7 @@ import type { ChatInstance as OuterInstance, PublicConfig as OuterConfig } from 
 import { inlineMarkdownStyles } from '@carbon/ai-chat-components/es/components/markdown/index.js';
 const containerConstructor: CustomElementConstructor = ContainerHost;
 const outerConstructor: CustomElementConstructor = CustomElementHost;
-// The deprecated entry and pure class module name the same class as cds-aichat.
+// The deprecated entry and pure class module export a subclass of the cds-aichat class.
 const sameHost: typeof ChatElementHost = CustomElementHost;
 const samePure: typeof PureChatElement = PureCustomElement;
 const attributesAlias: CdsAiChatCustomElementAttributes = {} as CdsAiChatAttributes;

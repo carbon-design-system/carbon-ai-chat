@@ -40,7 +40,7 @@ import type {
  *
  * The element should be sized using external CSS. When hidden, the 'cds-aichat--hidden' class is added to set dimensions to 0x0.
  *
- * `cds-aichat-custom-element` is a deprecated alias tag for the same class, and behaves the same.
+ * `cds-aichat-custom-element` is a deprecated alias tag. It registers under the 1.x subclass `ChatCustomElement`, which only changes `is`, so it behaves the same.
  */
 class ChatElement extends FlattenedConfigElement {
   static is = `${prefix}-aichat`;
