@@ -36,9 +36,7 @@ export enum ViewType {
    * The launcher view is used to open the main window.
    *
    * @deprecated Removed in 2.0.0, with the built-in launcher. To close the main window, call
-   * {@link ChatInstance.changeView} with `{ mainWindow: false }`. That call leaves `launcher` as it
-   * was, so it replaces this value only when `launcher.isOn` is `false`: with the built-in
-   * launcher on, it closes the window without showing the launcher.
+   * {@link ChatInstance.changeView} with `{ mainWindow: false }`.
    */
   LAUNCHER = 'launcher',
 

@@ -491,8 +491,8 @@ export class DemoChatInstanceSwitcher extends LitElement {
 
   private _handleChangeViewLauncher = () => {
     this._withInstance((instance) => {
-      // Keeps the deprecated `launcher` view field covered. The built-in
-      // launcher is off, so this only closes the main window.
+      // Keeps the deprecated `launcher` view field covered. The chat has no
+      // launcher of its own, so this only closes the main window.
       void instance.changeView?.({ mainWindow: false, launcher: true });
     });
   };
