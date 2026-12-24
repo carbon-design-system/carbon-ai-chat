@@ -13,7 +13,7 @@
  * Verifies: shared scaffolding used by `ChatContainer.test.tsx` to wait for
  * the custom element to mount, drive the launcher, and dispatch input
  * events from outside the widget's shadow root. Each helper resolves
- * `PageObjectId` selectors via happy-dom.
+ * `PageObjectID` selectors via happy-dom.
  */
 
 import { act, waitFor } from '@testing-library/react';

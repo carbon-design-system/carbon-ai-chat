@@ -11,16 +11,16 @@
  * Example: Carbon AI Chat — Upsert message user defined (React)
  *
  * Demonstrates: long-running progressive updates to a user_defined widget
- * inside a single chat message via `ChatInstance.messaging.upsertMessage`,
+ * inside a single chat message via `ChatUIInstance.messaging.upsertMessage`,
  * plus an out-of-chat Carbon toast that fires on each scenario's completion
  * with a "View message" action that calls `instance.scrollToMessage`.
  *
  * APIs exercised:
  *   - `ChatCustomElement` with `layout.showFrame: false` + `openChatByDefault: true`
- *   - `PublicConfig.messaging.customSendMessage`
+ *   - `ChatUIConfig.messaging.customSendMessage`
  *   - `ChatContainerProps.renderUserDefinedResponse`
- *   - `ChatContainerProps.onBeforeRender` (captures the `ChatInstance`)
- *   - `ChatInstance.scrollToMessage`
+ *   - `ChatContainerProps.onBeforeRender` (captures the `ChatUIInstance`)
+ *   - `ChatUIInstance.scrollToMessage`
  *   - `@carbon/react` `ActionableNotification`
  *
  * Start reading at: the `config` constant, then `App()`, then `customSendMessage.ts`.

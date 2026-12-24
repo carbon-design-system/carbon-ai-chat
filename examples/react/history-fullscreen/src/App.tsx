@@ -17,8 +17,8 @@
  *
  * APIs exercised:
  *   - `ChatCustomElement`
- *   - `PublicConfig.history.isOn`
- *   - `PublicConfig.messaging.customLoadHistory`
+ *   - `ChatUIConfig.history.isOn`
+ *   - `ChatUIConfig.messaging.customLoadHistory`
  *   - `BusEventType.STATE_CHANGE` for `customPanels.history.isMobile`
  *
  * Start reading at: `App()` and the `STATE_CHANGE` handler in

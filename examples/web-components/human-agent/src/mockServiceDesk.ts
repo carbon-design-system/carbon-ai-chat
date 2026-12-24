@@ -22,7 +22,7 @@
  *     `beginTransferToAnotherAgent`, `agentLeftChat`, `agentEndedChat`,
  *     `setFileUploadStatus`, `screenShareRequest` / `screenShareEnded`,
  *     `updateCapabilities`
- *   - `ChatInstance.serviceDesk.updateIsSuspended`
+ *   - `ChatUIInstance.serviceDesk.updateIsSuspended`
  *
  * Start reading at: `MockServiceDesk` and `runSteps`.
  */

@@ -22,10 +22,10 @@
  *     (`@carbon/ai-chat/css/chat-sidebar-layout.css`)
  *   - `BusEventType.VIEW_CHANGE` / `BusEventType.VIEW_PRE_CHANGE`
  *   - `BusEventViewChange` / `BusEventViewPreChange` payloads
- *   - `ChatInstance.changeView` with `ViewType.MAIN_WINDOW` / `{ mainWindow: false }`
- *   - `PublicConfig.layout.corners` (`CornersType.SQUARE`)
- *   - `PublicConfig.openChatByDefault`
- *   - `PublicConfig.messaging.customSendMessage` (see `./customSendMessage.ts`)
+ *   - `ChatUIInstance.changeView` with `ViewType.MAIN_WINDOW` / `{ mainWindow: false }`
+ *   - `ChatUIConfig.layout.corners` (`CornersType.SQUARE`)
+ *   - `ChatUIConfig.openChatByDefault`
+ *   - `ChatUIConfig.messaging.customSendMessage` (see `./customSendMessage.ts`)
  *
  * Start reading at: the `config` constant, then `onBeforeRender` and the
  * view-change handlers.

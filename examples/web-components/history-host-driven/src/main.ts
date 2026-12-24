@@ -17,8 +17,8 @@
  *
  * APIs exercised:
  *   - `<cds-aichat-custom-element>`
- *   - `PublicConfig.messaging.customLoadHistory`
- *   - `ChatInstance.messaging.clearConversation` / `insertHistory`
+ *   - `ChatUIConfig.messaging.customLoadHistory`
+ *   - `ChatUIInstance.messaging.clearConversation` / `insertHistory`
  *
  * Start reading at: `injectHistory()` and the `Demo` element below.
  */

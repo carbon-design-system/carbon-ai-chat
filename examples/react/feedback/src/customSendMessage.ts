@@ -15,7 +15,7 @@
  * widget that drives `BusEventType.FEEDBACK`.
  *
  * APIs exercised:
- *   - `customSendMessage` (PublicConfig.messaging hook)
+ *   - `customSendMessage` (ChatUIConfig.messaging hook)
  *   - `instance.messaging.addMessage`
  *   - `MessageResponseTypes.TEXT`
  *   - `message_item_options.feedback`
