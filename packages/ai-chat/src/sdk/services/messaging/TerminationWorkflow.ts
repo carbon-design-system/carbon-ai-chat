@@ -650,6 +650,11 @@ class TerminationWorkflow {
     );
   }
 
+  /**
+   * Drops the message's `cancellable: false` mark, and re-enables the stop button when no other
+   * message holds one. A caller that also hides the button hides it first: clearing the mark while
+   * the button is up makes public `canStop` read `true` for one update.
+   */
   public clearStreamingCancellation(messageID: string) {
     if (this.nonCancellableResponseIDs.delete(messageID)) {
       syncStopStreamingButton(

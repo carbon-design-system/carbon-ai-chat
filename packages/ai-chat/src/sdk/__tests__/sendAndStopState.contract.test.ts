@@ -150,4 +150,29 @@ describe('canStop', () => {
       expect(sdk.state.get().canStop).toBe(false);
     }, send);
   });
+
+  it('stays false when a stream ends in a part it can’t interrupt', async () => {
+    let requestID: string;
+    const send: Send = async (request) => {
+      requestID = request.id;
+    };
+    await withSDK(async (sdk) => {
+      await bounded(sdk.messaging.send('Tell me a story'), 'Send');
+      const values: boolean[] = [];
+      sdk.state.select(
+        (state) => state.canStop,
+        (value) => values.push(value)
+      );
+      const write = (state: MessageState, cancellable: boolean) =>
+        sdk.messaging.upsertMessage('reply', state, () =>
+          streamingReply(requestID, cancellable)
+        );
+
+      await write(MessageState.STREAMING, true);
+      await write(MessageState.STREAMING, false);
+      await write(MessageState.COMPLETE, false);
+      expect(sdk.state.get().canStop).toBe(false);
+      expect(values).toEqual([true, false]);
+    }, send);
+  });
 });
