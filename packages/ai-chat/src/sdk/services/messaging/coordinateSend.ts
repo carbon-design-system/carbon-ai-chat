@@ -91,6 +91,7 @@ async function coordinateSend(
     serviceManager,
     order,
     message,
+    source,
     options,
     useBuiltInData
   );
@@ -187,12 +188,14 @@ async function coordinateSend(
  * Builds the request the chat would send, on its own copy, with no effect on the chat: defaults, the structured data
  * the input holds, and the silent flag. Claims what it took from the input and returns that claim, so the send clears
  * only that. Manual data and uploads another send holds are left for that send. Throws, before claiming anything,
- * when it would take more files than `upload.maxFiles`.
+ * when it would take more files than `upload.maxFiles`, except for the welcome request, which the chat sends itself
+ * and the user can't hold back.
  */
 function prepareRequest(
   serviceManager: ServiceManager,
   order: SendOrder,
   message: MessageRequest | string,
+  source: MessageSendSource,
   options: SendOptions,
   useBuiltInData: boolean
 ) {
@@ -229,9 +232,13 @@ function prepareRequest(
     );
     // A failed send gives its files back ahead of any added meanwhile, which can leave more than the limit.
     const maxFiles = state.config.public.upload?.maxFiles;
-    if (maxFiles !== undefined && uploads.length > maxFiles) {
+    if (
+      maxFiles !== undefined &&
+      uploads.length > maxFiles &&
+      source !== MessageSendSource.WELCOME_REQUEST
+    ) {
       throw new Error(
-        `The input holds ${uploads.length} files but upload.maxFiles is ${maxFiles}, so the message wasn't sent. Remove files with messaging.removeFile, then send again.`
+        `The input holds ${uploads.length} files but upload.maxFiles is ${maxFiles}, which can happen after a failed send gives its files back, so the message wasn't sent. Remove files with messaging.removeFile, using the IDs in state.get().pendingUploads, then send again.`
       );
     }
     const taken = rebuildPendingStructuredData({

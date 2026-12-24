@@ -520,7 +520,10 @@ class ChatInput extends NativeChatView {
   private get hasUploadErrors() {
     return (this.inputProps.uploadErrors?.length ?? 0) > 0;
   }
-  /** Whether the input holds more files than it may send, as after a failed send gives its files back. */
+  /**
+   * Whether the input holds more files than it may send, as after a failed send gives its files back. Counts files
+   * another send has claimed, too, while that send's `pre:send` handlers run.
+   */
   private get overFileLimit() {
     const { maxFiles, pendingUploads } = this.inputProps;
     return maxFiles !== undefined && (pendingUploads?.length ?? 0) > maxFiles;
@@ -991,7 +994,7 @@ class ChatInput extends NativeChatView {
         ${this.renderPrompt(current)} ${this.renderAutocomplete(current)}
         ${this.renderError()} ${this.renderMessageActions(openFiles)}
         ${this.expanded ? html`<cds-aichat-prompt-line-slot ${ref(this.captureActionsEnd)} .slotName=${WriteableElementName.PROMPT_LINE_ACTIONS_END} .wrapperSlot=${'message-actions'}></cds-aichat-prompt-line-slot>` : nothing}
-        ${props.showUploadButton ? html`<cds-aichat-file-uploads slot="file-uploads" .uploads=${props.pendingUploads || EMPTY_UPLOADS} .removeFileLabel=${pack.fileSharing_removeButtonTitle} .getRemoveFileLabel=${this.removeFileLabel} .uploadingFileLabel=${pack.fileSharing_statusUploading} .getFilesAddedText=${this.filesAddedText} .getFilesUploadingText=${this.filesUploadingText} .fileRemovedLabel=${pack.fileSharing_ariaAnnounceFileRemoved} .uploadSuccessLabel=${pack.fileSharing_ariaAnnounceSuccess} .getFileUploadFailureText=${this.failureText} @cds-aichat-file-remove=${this.removeFile}></cds-aichat-file-uploads>` : nothing}
+        ${props.showUploadButton || this.overFileLimit ? html`<cds-aichat-file-uploads slot="file-uploads" .uploads=${props.pendingUploads || EMPTY_UPLOADS} .removeFileLabel=${pack.fileSharing_removeButtonTitle} .getRemoveFileLabel=${this.removeFileLabel} .uploadingFileLabel=${pack.fileSharing_statusUploading} .getFilesAddedText=${this.filesAddedText} .getFilesUploadingText=${this.filesUploadingText} .fileRemovedLabel=${pack.fileSharing_ariaAnnounceFileRemoved} .uploadSuccessLabel=${pack.fileSharing_ariaAnnounceSuccess} .getFileUploadFailureText=${this.failureText} @cds-aichat-file-remove=${this.removeFile}></cds-aichat-file-uploads>` : nothing}
         ${this.renderSendControl(current)}
       </cds-aichat-prompt-line-shell>`
     );

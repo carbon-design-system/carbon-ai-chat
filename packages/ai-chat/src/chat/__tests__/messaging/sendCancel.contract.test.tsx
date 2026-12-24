@@ -36,8 +36,10 @@ import {
   pause,
   recordEvents,
   responseOf,
+  sendSources,
   shownText,
   typeText,
+  WELCOME,
 } from '../helpers/contract';
 
 /**
@@ -632,7 +634,7 @@ describe('input data while the first send waits for the history to load', () => 
   });
 });
 
-// @covers config.upload state.pendingUploads instance.messaging.send instance.messaging.removeFile
+// @covers config.upload state.pendingUploads instance.messaging.send
 describe('files a late-rejected send gives back past upload.maxFiles', () => {
   contractSetup();
 
@@ -655,7 +657,7 @@ describe('files a late-rejected send gives back past upload.maxFiles', () => {
    * A chat with `upload.maxFiles` at 1 whose first send took one file and then rejected late: a second file
    * started uploading during the history load. The input ends up holding both files, past the limit.
    */
-  async function overLimitChat() {
+  async function overLimitChat({ isOn = true }: { isOn?: boolean } = {}) {
     const backend = fakeBackend({ autoResolve: true });
     const history = deferred<HistoryItem[]>();
     const customLoadHistory = vi.fn(() => history.promise);
@@ -668,7 +670,7 @@ describe('files a late-rejected send gives back past upload.maxFiles', () => {
         customLoadHistory,
       },
       upload: {
-        isOn: true,
+        isOn,
         maxFiles: 1,
         onFileUpload: () => {
           uploads += 1;
@@ -713,6 +715,13 @@ describe('files a late-rejected send gives back past upload.maxFiles', () => {
     return { mount, instance, backend };
   }
 
+  /** The text every polite or assertive live region holds, joined. */
+  function liveText(): string {
+    return liveRegions()
+      .map((region) => region.textContent ?? '')
+      .join(' ');
+  }
+
   it('keeps every file, shows the limit error, and blocks the send', async () => {
     const { mount, instance, backend } = await overLimitChat();
     try {
@@ -721,6 +730,7 @@ describe('files a late-rejected send gives back past upload.maxFiles', () => {
         instance.state.get().pendingUploads.map(({ file }) => file.name)
       ).toEqual(['first.txt', 'second.txt']);
       await waitFor(() => expect(shownText(mount.host)).toContain(LIMIT_ERROR));
+      const preSends = recordEvents(instance, [BusEventType.PRE_SEND]);
       const send = getByTestId(PageObjectId.INPUT_SEND);
       expect(isDisabled(send)).toBe(true);
       await typeText('blocked');
@@ -736,6 +746,8 @@ describe('files a late-rejected send gives back past upload.maxFiles', () => {
         );
       });
       await pause(DELIVERY_WINDOW);
+      expect(backend.requests).toHaveLength(0);
+      expect(instance.state.get().pendingUploads).toHaveLength(2);
       let rejection: unknown;
       await act(async () => {
         rejection = await instance.messaging
@@ -743,6 +755,8 @@ describe('files a late-rejected send gives back past upload.maxFiles', () => {
           .catch((error: unknown) => error);
       });
       expect(rejection).toBeInstanceOf(Error);
+      expect((rejection as Error).message).toMatch(/upload\.maxFiles/);
+      expect(preSends.events).toEqual([]);
       expect(backend.requests).toHaveLength(0);
       expect(instance.state.get().pendingUploads).toHaveLength(2);
     } finally {
@@ -775,12 +789,74 @@ describe('files a late-rejected send gives back past upload.maxFiles', () => {
     const { mount, instance } = await overLimitChat();
     try {
       await changeView(instance, ViewType.MAIN_WINDOW);
+      await waitFor(() => expect(liveText()).toContain(LIMIT_ANNOUNCEMENT));
+    } finally {
+      await act(async () => mount.unmount());
+    }
+  });
+
+  // @covers response-type.option
+  it('sends nothing from an option the user picks', async () => {
+    const { mount, instance, backend } = await overLimitChat();
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      await changeView(instance, ViewType.MAIN_WINDOW);
+      await act(() =>
+        instance.messaging.addMessage(
+          responseOf('choices', [
+            {
+              response_type: MessageResponseTypes.OPTION,
+              title: 'Continue?',
+              options: [{ label: 'Yes', value: { input: { text: 'yes' } } }],
+            },
+          ])
+        )
+      );
+      const preSends = recordEvents(instance, [BusEventType.PRE_SEND]);
+      await click(await waitFor(() => byRole('button', 'Yes')));
+      await pause(DELIVERY_WINDOW);
+      expect(preSends.events).toEqual([]);
+      expect(backend.requests).toHaveLength(0);
+      expect(instance.state.get().pendingUploads).toHaveLength(2);
+      expect(shownText(mount.host)).toContain(LIMIT_ERROR);
+    } finally {
+      logged.mockRestore();
+      await act(async () => mount.unmount());
+    }
+  });
+
+  // @covers instance.messaging.restartConversation
+  it('still sends the welcome request after a restart', async () => {
+    const { mount, instance, backend } = await overLimitChat();
+    try {
+      await changeView(instance, ViewType.MAIN_WINDOW);
+      await act(async () => {
+        await instance.messaging.restartConversation();
+      });
+      await waitFor(() => expect(sendSources(backend)).toContain(WELCOME));
+      expect(instance.state.get().status).not.toBe('error');
+    } finally {
+      await act(async () => mount.unmount());
+    }
+  });
+
+  // @covers config.upload
+  it('shows the files and lets the user remove them while upload.isOn is off', async () => {
+    const { mount, instance, backend } = await overLimitChat({ isOn: false });
+    try {
+      await changeView(instance, ViewType.MAIN_WINDOW);
+      await waitFor(() => expect(shownText(mount.host)).toContain(LIMIT_ERROR));
+      expect(isDisabled(getByTestId(PageObjectId.INPUT_SEND))).toBe(true);
+      await click(byRole('button', 'Owned remove first.txt'));
       await waitFor(() =>
-        expect(
-          liveRegions()
-            .map((region) => region.textContent ?? '')
-            .join(' ')
-        ).toContain(LIMIT_ANNOUNCEMENT)
+        expect(instance.state.get().pendingUploads).toHaveLength(1)
+      );
+      expect(shownText(mount.host)).not.toContain(LIMIT_ERROR);
+      await typeText('under the limit');
+      await click(getByTestId(PageObjectId.INPUT_SEND));
+      await waitFor(() => expect(backend.requests).toHaveLength(1));
+      expect(backend.requests[0].request.input.structured_data).toEqual(
+        SECOND_DATA
       );
     } finally {
       await act(async () => mount.unmount());
