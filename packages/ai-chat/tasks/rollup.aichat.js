@@ -47,6 +47,44 @@ const external = [
 
 const treeshake = true;
 
+/**
+ * Keeps the setup modules that package.json `sideEffects` names. That list
+ * names built `.js` files. `@rollup/plugin-node-resolve` applies it to the
+ * ids it resolves, and with `extensions: ['.js']` those are only the entry
+ * `.ts` paths, since it can't map a relative `.js` import to its `.ts` source.
+ * No `.js` glob matches a `.ts` path, so it marks those entries `false`, which
+ * overrides `treeshake.moduleSideEffects`. A setup module that only registers
+ * elements or installs the renderer was then dropped from an entry that
+ * imported it. This plugin's transform hook sets `true` on the sources behind
+ * each `**\/<suffix>.js` glob, which wins over the resolver's value.
+ */
+function sideEffectSourcesPlugin() {
+  const globs = Array.isArray(pkg.sideEffects) ? pkg.sideEffects : [];
+  const suffixes = globs
+    .filter((glob) => glob.endsWith('.js'))
+    .map((glob) => {
+      if (!glob.startsWith('**/') || /[*?[\]{}]/.test(glob.slice(3))) {
+        throw new Error(
+          `side-effect-sources: package.json sideEffects entry "${glob}" must have the form **/<path>.js.`
+        );
+      }
+      return glob.slice('**'.length, -'.js'.length);
+    });
+  return {
+    name: 'side-effect-sources',
+    transform(_code, id) {
+      if (!/\.tsx?$/.test(id)) {
+        return null;
+      }
+      const source = id.split(path.sep).join('/').replace(/\.tsx?$/, '');
+      if (suffixes.some((suffix) => source.endsWith(suffix))) {
+        return { moduleSideEffects: true };
+      }
+      return null;
+    },
+  };
+}
+
 // TypeScript can schedule one final watch update after a watch program closes,
 // which recreates file watchers and prevents one-shot Rollup builds from exiting.
 // Track the host timers so closing the program also cancels those pending updates.
@@ -147,7 +185,12 @@ async function runRollup() {
         'web-components/cds-aichat-container/index': path.join(paths.src, '/web-components/cds-aichat-container/index.ts'),
         'web-components/cds-aichat-container/cds-aichat-container': path.join(paths.src, '/web-components/cds-aichat-container/cds-aichat-container.ts'),
 
-        // Web components - becomes es/web-components/cds-aichat-custom-element/index.js
+        // Web components - becomes es/web-components/cds-aichat/index.js
+        'web-components/cds-aichat/index': path.join(paths.src, '/web-components/cds-aichat/index.ts'),
+        'web-components/cds-aichat/register': path.join(paths.src, '/web-components/cds-aichat/register.ts'),
+        'web-components/cds-aichat/cds-aichat': path.join(paths.src, '/web-components/cds-aichat/cds-aichat.ts'),
+
+        // Deprecated 1.x paths that re-export the cds-aichat modules
         'web-components/cds-aichat-custom-element/index': path.join(paths.src, '/web-components/cds-aichat-custom-element/index.ts'),
         'web-components/cds-aichat-custom-element/cds-aichat-custom-element': path.join(paths.src, '/web-components/cds-aichat-custom-element/cds-aichat-custom-element.ts'),
       },
@@ -193,6 +236,7 @@ async function runRollup() {
           failOnError: true,
         }),
         json(),
+        sideEffectSourcesPlugin(),
         nodeResolve({
           browser: true,
           extensions: ['.js'],

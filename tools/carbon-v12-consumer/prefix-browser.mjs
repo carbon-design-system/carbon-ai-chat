@@ -261,7 +261,7 @@ function assertCallbacks(callbacks, expectedText) {
   }
 }
 
-async function hostProof(page, label, prefix) {
+async function hostProof(page, label, prefix, suffix) {
   await page.waitForFunction((key) => window.prefixStates?.[key]?.ready, label);
   const text = `Independent ${label} message`;
   await send(page, label, text);
@@ -278,15 +278,21 @@ async function hostProof(page, label, prefix) {
     [],
     'The host-only graph must retain the selected prefix throughout.'
   );
-  for (const suffix of [
-    'aichat-custom-element',
+  for (const child of [
+    suffix,
     'aichat-container',
     'aichat-chat-header',
     'aichat-toolbar',
   ]) {
     assert.ok(
-      state.tags.some((tag) => tag.tag === `${prefix}-${suffix}` && tag.shadow),
-      `The host-only page must render its ${suffix} child.`
+      state.tags.some((tag) => tag.tag === `${prefix}-${child}` && tag.shadow),
+      `The host-only page must render its ${child} child.`
+    );
+  }
+  if (suffix === 'aichat') {
+    assert.ok(
+      state.aliasRegistered,
+      'The cds-aichat entry must also register the 1.x tag as an alias.'
     );
   }
   return state;
@@ -636,7 +642,7 @@ export async function assertPrefixProofs({ consumer, browser, origin, proof }) {
       consumer,
       name: host.label,
       path: `${host.label}/index.html`,
-      exercise: (page) => hostProof(page, host.label, host.prefix),
+      exercise: (page) => hostProof(page, host.label, host.prefix, host.suffix),
     });
   }
   for (const [index, receipt] of proof.current.receipts.entries()) {

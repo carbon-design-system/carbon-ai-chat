@@ -355,14 +355,29 @@ function importsRegistration(
   );
 }
 
+/** The class a host describes: its own, or the one an alias tag registers. */
+function className(host) {
+  return host.aliasOf ?? host.name;
+}
+
+/**
+ * The class that registers a host's tag: by default the class it describes,
+ * or `registeredClass` when an alias tag registers under its own subclass.
+ */
+function registeredClass(host) {
+  return host.registeredClass ?? { name: className(host), source: host.source };
+}
+
 function validateRegistration(manifest, host, tagName, imports) {
   const source = host.registrationSource ?? host.barrel?.source ?? host.source;
+  const expected = registeredClass(host);
   const registration = moduleAt(manifest, source)?.exports?.find(
     (entry) =>
       entry.kind === 'custom-element-definition' &&
       entry.name === tagName &&
-      entry.declaration.name === host.name &&
-      moduleKey(entry.declaration.module ?? source) === moduleKey(host.source)
+      entry.declaration.name === expected.name &&
+      moduleKey(entry.declaration.module ?? source) ===
+        moduleKey(expected.source)
   );
   if (!registration) {
     fail(`missing registration for "${host.name}" in "${source}".`);
@@ -387,13 +402,21 @@ function projectHost(
 ) {
   const source = moduleAt(manifest, host.source);
   const original = source?.declarations?.find(
-    (declaration) => declaration.name === host.name
+    (declaration) => declaration.name === className(host)
   );
   if (!original?.tagName) {
-    fail(`missing tagged host "${host.name}".`);
+    fail(`missing tagged host "${className(host)}".`);
   }
-  validateRegistration(manifest, host, original.tagName, imports);
+  const tagName = host.tagName ?? original.tagName;
+  validateRegistration(manifest, host, tagName, imports);
   const declaration = structuredClone(original);
+  // An alias tag gets its own declaration, under its own name and tag, so
+  // tools that list tags show it with its deprecation.
+  declaration.name = host.name;
+  declaration.tagName = tagName;
+  if (host.deprecated) {
+    declaration.deprecated = host.deprecated;
+  }
   const privateMembers = new Map(
     (declaration.members ?? [])
       .filter((member) => ['private', 'protected'].includes(member.privacy))
@@ -460,7 +483,7 @@ function projectHost(
   }
   if (
     source.exports?.some(
-      (entry) => entry.kind === 'js' && entry.name === host.name
+      (entry) => entry.kind === 'js' && entry.name === className(host)
     )
   ) {
     module.exports.push({
@@ -675,7 +698,7 @@ export function createFlattenedConfigPlugin({
         ts.isClassDeclaration(node) &&
         hosts.some(
           (host) =>
-            host.name === node.name?.text && resolve(host.source) === path
+            className(host) === node.name?.text && resolve(host.source) === path
         )
       ) {
         reactiveMembers.set(node.name.text, reactiveProperties(ts, node));
@@ -761,8 +784,8 @@ export function createFlattenedConfigPlugin({
           customElementsManifest,
           host,
           typeModule,
-          reactiveMembers.get(host.name) ?? new Map(),
-          stateMembers.get(host.name) ?? new Set(),
+          reactiveMembers.get(className(host)) ?? new Map(),
+          stateMembers.get(className(host)) ?? new Set(),
           imports
         );
         const declaration = modules[0].declarations[0];

@@ -18,6 +18,7 @@ const configBases = [
   { name: 'ChatSDKConfig', source: 'src/types/config/ChatSDKConfig.ts' },
 ];
 const basePath = 'src/web-components/shared/FlattenedConfigElement.ts';
+const prefix = readPrefixSetting();
 const hosts = [
   {
     name: 'ChatContainer',
@@ -34,18 +35,43 @@ const hosts = [
     },
   },
   {
+    name: 'ChatElement',
+    source: 'src/web-components/cds-aichat/cds-aichat.ts',
+    module: 'es/web-components/cds-aichat/cds-aichat.js',
+    barrel: {
+      source: 'src/web-components/cds-aichat/index.ts',
+      module: 'es/web-components/cds-aichat/index.js',
+    },
+    registrationSource: 'src/web-components/cds-aichat/register.ts',
+    attributesInterface: {
+      name: 'CdsAiChatAttributes',
+      source: 'src/web-components/cds-aichat/types.ts',
+    },
+  },
+  {
+    // The deprecated tag. Its 1.x class, a subclass of `ChatElement` that only
+    // changes `is`, registers it, so its declaration is a copy of
+    // `ChatElement`'s under the old name, tag, and module.
     name: 'ChatCustomElement',
-    source:
-      'src/web-components/cds-aichat-custom-element/cds-aichat-custom-element.ts',
+    aliasOf: 'ChatElement',
+    registeredClass: {
+      name: 'ChatCustomElement',
+      source:
+        'src/web-components/cds-aichat-custom-element/cds-aichat-custom-element.ts',
+    },
+    tagName: `${prefix}-aichat-custom-element`,
+    deprecated: `Use \`${prefix}-aichat\`.`,
+    source: 'src/web-components/cds-aichat/cds-aichat.ts',
     module:
       'es/web-components/cds-aichat-custom-element/cds-aichat-custom-element.js',
     barrel: {
       source: 'src/web-components/cds-aichat-custom-element/index.ts',
       module: 'es/web-components/cds-aichat-custom-element/index.js',
     },
+    registrationSource: 'src/web-components/cds-aichat/register.ts',
     attributesInterface: {
-      name: 'CdsAiChatCustomElementAttributes',
-      source: 'src/web-components/cds-aichat-custom-element/types.ts',
+      name: 'CdsAiChatAttributes',
+      source: 'src/web-components/cds-aichat/types.ts',
     },
   },
 ];
@@ -57,8 +83,10 @@ export default {
     ...configBases.map(({ source }) => source),
     basePath,
     ...hosts.map(({ source }) => source),
-    ...hosts.flatMap(({ barrel, registrationSource }) =>
-      [barrel?.source, registrationSource].filter(Boolean)
+    ...hosts.flatMap(({ barrel, registrationSource, registeredClass }) =>
+      [barrel?.source, registrationSource, registeredClass?.source].filter(
+        Boolean
+      )
     ),
     ...hosts.map(({ attributesInterface }) => attributesInterface.source),
   ],
@@ -66,7 +94,7 @@ export default {
   litelement: true,
   packagejson: false,
   plugins: [
-    carbonElementTagPlugin({ prefix: readPrefixSetting() }),
+    carbonElementTagPlugin({ prefix }),
     internalMembersPlugin(),
     // Keep last: it replaces the module list that earlier plugins look up by source path.
     createFlattenedConfigPlugin({

@@ -47,8 +47,7 @@ export interface PanelHost {
   container: HTMLElement;
   /**
    * The element whose light DOM holds the host's content: the container
-   * itself on the page, or the `cds-aichat-custom-element` whose shadow
-   * root holds it.
+   * itself on the page, or the `cds-aichat` whose shadow root holds it.
    */
   slotHost: HTMLElement;
   /** That container's shadow root, where the chat's shell renders. */
@@ -62,7 +61,7 @@ export interface PanelHost {
 /**
  * Mounts one host. `react` uses `ChatContainer` (float) or
  * `ChatCustomElement` (sidebar); `web-component` uses `cds-aichat-container`
- * (float) or `cds-aichat-custom-element` (sidebar).
+ * (float) or `cds-aichat` (sidebar).
  */
 export async function mountPanelHost(
   framework: HostFramework,
@@ -96,7 +95,7 @@ export async function mountPanelHost(
     };
   } else {
     const mount = await contractElement(
-      layout === 'float' ? 'cds-aichat-container' : 'cds-aichat-custom-element',
+      layout === 'float' ? 'cds-aichat-container' : 'cds-aichat',
       {
         properties: props,
         attributes: layout === 'sidebar' ? { class: SIDEBAR_CLASS } : {},
@@ -130,7 +129,7 @@ export async function mountPanelHost(
 
 /**
  * The slot in `root` that shows `node`, following the forwarding slots an
- * outer `cds-aichat-custom-element` adds.
+ * outer `cds-aichat` adds.
  */
 export function appSlot(node: Element, root: Node): HTMLSlotElement | null {
   let slot = node.assignedSlot;

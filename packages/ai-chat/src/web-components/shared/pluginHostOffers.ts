@@ -27,7 +27,7 @@
  * @param event The mount offer, as the listener on `surface` receives it.
  * @param surface The chat element whose listener is asking.
  * @param container The `cds-aichat-container` whose shadow root holds the
- * chat's own content: `surface` itself, or for `cds-aichat-custom-element`,
+ * chat's own content: `surface` itself, or for `cds-aichat`,
  * the container inside its shadow root.
  */
 export function isChatContentOffer(

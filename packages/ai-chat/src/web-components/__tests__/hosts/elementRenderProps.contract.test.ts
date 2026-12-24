@@ -248,7 +248,7 @@ describe.each(ELEMENT_TAGS)('user_defined slots on %s', (tag) => {
       await deliver(instance, [SILENT]);
       await settle(element);
       expect(unnamedSlots(element)).toEqual([]);
-      if (tag === 'cds-aichat-custom-element') {
+      if (tag === 'cds-aichat') {
         expect(element.shadowRoot.querySelectorAll('slot')).toHaveLength(
           before
         );
@@ -282,7 +282,7 @@ describe.each(ELEMENT_TAGS)('user_defined slots on %s', (tag) => {
       await waitFor(() => expect(slotted).toHaveLength(1));
       await waitFor(() => expect(shownInMainPanel(slotted[0])).toBe(true));
       expect(unnamedSlots(element)).toEqual([]);
-      if (tag === 'cds-aichat-custom-element') {
+      if (tag === 'cds-aichat') {
         expect(
           element.shadowRoot.querySelectorAll(`slot[name="${slotted[0].slot}"]`)
         ).toHaveLength(1);
@@ -296,13 +296,13 @@ function forwardersFor(element: HTMLElement, name: string) {
   return element.shadowRoot.querySelectorAll(`slot[name="${name}"]`);
 }
 
-// The custom element forwards each slot name a child uses into the chat, and
-// takes the forwarder away once no child uses that name.
+// cds-aichat forwards each slot name a child uses into the chat, and takes
+// the forwarder away once no child uses that name.
 // @covers element.cds-aichat-custom-element.renderUserDefinedResponse
-describe('slot forwarders on cds-aichat-custom-element', () => {
+describe('slot forwarders on cds-aichat', () => {
   contractSetup();
 
-  const TAG = 'cds-aichat-custom-element';
+  const TAG = 'cds-aichat';
   const NAME = 'hand-slotted';
 
   /** Adds a child under {@link NAME} and waits for its forwarder. */

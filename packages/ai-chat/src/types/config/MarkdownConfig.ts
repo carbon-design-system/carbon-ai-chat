@@ -23,7 +23,7 @@ import type { MarkdownItPlugin } from './PublicConfig.js';
  * replacements (`table`, `codeBlock`) accept callbacks returning either a
  * `ReactNode` (set by the React `ChatContainer` from
  * `ChatContainerPropsMarkdown.customRenderers`) or an `HTMLElement | null` (set
- * by `cds-aichat-container` / `cds-aichat-custom-element` from
+ * by `cds-aichat-container` / `cds-aichat` from
  * `WCMarkdown.customRenderers`); the component dispatches based on the runtime
  * return type. The attribute transforms (`link`, `image`) and the `checklist`
  * hook are framework-neutral, so they carry their precise types unchanged.

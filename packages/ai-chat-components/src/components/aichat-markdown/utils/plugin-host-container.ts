@@ -180,7 +180,7 @@ export interface MarkdownPluginHostControllerOptions {
    * `event.target` of an offer dispatched on `target` or from inside its shadow
    * tree, and leaves the light-DOM content as the `event.target` otherwise. A
    * surface whose host-app content also sits inside its shadow tree, such as
-   * `cds-aichat-custom-element`, supplies its own check.
+   * `cds-aichat`, supplies its own check.
    */
   ownsOffer?: (event: Event) => boolean;
 }

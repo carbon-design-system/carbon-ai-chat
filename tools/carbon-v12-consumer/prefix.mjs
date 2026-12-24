@@ -297,7 +297,13 @@ export default { base:'./', plugins:[{name:'record-prefix-module-ownership',gene
   return Object.keys(entries).filter((entry) => entry !== 'prefix-default');
 }
 
-async function buildHostBundle({ consumer, receipt, label, runNpm }) {
+async function buildHostBundle({
+  consumer,
+  receipt,
+  label,
+  runNpm,
+  entry: folder,
+}) {
   const generated = `./${relative(consumer, receipt.output).replaceAll('\\', '/')}`;
   const entry = join(consumer, `${label}.js`);
   await copyFile(
@@ -306,9 +312,9 @@ async function buildHostBundle({ consumer, receipt, label, runNpm }) {
   );
   await writeFile(
     entry,
-    `import '${generated}/ai-chat/web-components/cds-aichat-custom-element/index.js';
+    `import '${generated}/ai-chat/web-components/${folder}/index.js';
 import { mountHost } from './prefix-host-browser.js';
-mountHost(${JSON.stringify({ prefix: receipt.prefix, label })});
+mountHost(${JSON.stringify({ prefix: receipt.prefix, label, suffix: folder.slice('cds-'.length) })});
 `
   );
   const modulesPath = join(consumer, `${label}-bundle-modules.json`);
@@ -337,6 +343,7 @@ export default { base:'./', plugins:[{name:'record-host-only-module-ownership',g
     consumer,
     label,
     prefix: receipt.prefix,
+    suffix: folder.slice('cds-'.length),
     directory: `${label}-dist`,
   };
 }
@@ -806,12 +813,15 @@ export async function preparePrefixProofs({
       receipt: receipts[0],
       label: 'host-current',
       runNpm,
+      entry: 'cds-aichat',
     }),
     buildHostBundle({
       consumer: historical.consumer,
       receipt: historical.receipt,
       label: 'host-historical',
       runNpm,
+      // 1.x has only the custom element entry.
+      entry: 'cds-aichat-custom-element',
     }),
   ]);
   await publishProofPages({ consumer, direct, historical, hosts, labels });

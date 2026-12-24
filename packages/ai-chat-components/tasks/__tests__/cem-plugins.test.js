@@ -193,6 +193,33 @@ test('recognizes a pure static-is class and its registering barrel', () => {
   );
 });
 
+test('a registration with a name option defines that tag for the class', () => {
+  const manifest = analyze({
+    'src/element.ts':
+      "import { prefix } from './settings.js'; export default class Example extends HTMLElement { static is = `${prefix}-element`; }",
+    'src/index.ts': `
+      import { prefix } from './settings.js';
+      import Example from './element.js';
+      defineCustomElement(Example);
+      defineCustomElement(Example, { name: \`\${prefix}-old-element\` });
+      export { default } from './element.js';
+    `,
+  });
+  const barrel = manifest.modules.find(
+    (module) => module.path === 'es/index.js'
+  );
+  assert.deepEqual(
+    barrel.exports.filter(
+      (entry) => entry.kind === 'custom-element-definition'
+    ),
+    ['fixture-chat-element', 'fixture-chat-old-element'].map((name) => ({
+      kind: 'custom-element-definition',
+      name,
+      declaration: { name: 'Example', module: 'es/element.js' },
+    }))
+  );
+});
+
 test('static-is getters resolve tags and registering barrels reference the pure class', () => {
   const manifest = analyze(
     {

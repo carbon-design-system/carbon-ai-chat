@@ -11,19 +11,45 @@ import { join } from 'node:path';
 import { chromium } from '@playwright/test';
 import { build, preview } from 'vite';
 
+/**
+ * The host entries, by folder and tag suffix. The `cds-aichat` entry and the
+ * deprecated `cds-aichat-custom-element` entry each register both of those
+ * tags, each under its own class, and default-export the class of their own
+ * tag. The 1.x entries load through the `dist` alias, as 1.x hosts import them.
+ */
+const HOSTS = [
+  { folder: 'cds-aichat-container', suffix: 'aichat-container', dist: true },
+  {
+    folder: 'cds-aichat',
+    suffix: 'aichat',
+    alsoRegisters: ['aichat-custom-element'],
+  },
+  {
+    folder: 'cds-aichat-custom-element',
+    suffix: 'aichat-custom-element',
+    alsoRegisters: ['aichat'],
+    dist: true,
+  },
+];
+
 async function prepareHost(consumer, tree, host) {
-  const name = `${tree}-${host}`;
+  const name = `${tree}-${host.folder}`;
   const prefix = tree === 'es' ? 'cds' : 'cds-custom';
-  // The manifest names the packed file; the import keeps the dist alias.
-  const modulePath = `${tree}/web-components/cds-aichat-${host}/index.js`;
+  // The manifest names the packed file; a 1.x import keeps the dist alias.
+  const modulePath = `${tree}/web-components/${host.folder}/index.js`;
+  const specifier = `@carbon/ai-chat/${host.dist ? 'dist/' : ''}${modulePath}`;
   const script = `
-import Host from '@carbon/ai-chat/dist/${modulePath}';
-const tag = '${prefix}-aichat-${host}';
+import Host from '${specifier}';
+const tag = '${prefix}-${host.suffix}';
 if (customElements.get(tag) !== Host) throw new Error('The default host export must register its tag.');
+for (const other of ${JSON.stringify(host.alsoRegisters ?? [])}) {
+  const name = '${prefix}-' + other;
+  if (customElements.get(name)?.is !== name) throw new Error('The entry must also register ' + name + '.');
+}
 const attributes = Host.observedAttributes;
 window.hostRuntime = {
   module: ${JSON.stringify(modulePath)},
-  tag: 'cds-aichat-${host}', actualTag: tag, attributes,
+  tag: 'cds-${host.suffix}', actualTag: tag, attributes,
   properties: [...Host.elementProperties].filter(([, options]) => !options.state)
     .map(([name, options]) => ({ name, attribute: options.attribute ?? true, type: options.type?.name })),
   defaultExportRegistered: customElements.get(tag) === Host,
@@ -187,7 +213,7 @@ export async function collectHostRuntime(consumer) {
     const results = {};
     for (const tree of ['es']) {
       results[tree] = [];
-      for (const host of ['container', 'custom-element']) {
+      for (const host of HOSTS) {
         results[tree].push(await checkHost(consumer, browser, tree, host));
       }
     }

@@ -95,7 +95,7 @@ for (const framework of HOSTS) {
     expect(document.documentElement.dir).toBe(
       framework === 'react' ? 'ltr' : 'rtl'
     );
-    expect(document.querySelectorAll('cds-aichat-custom-element')).toHaveLength(
+    expect(document.querySelectorAll('cds-aichat')).toHaveLength(
       framework === 'react' ? 0 : 1
     );
 

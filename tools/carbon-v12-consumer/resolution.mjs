@@ -24,6 +24,7 @@ import CanonicalCard from '@carbon/ai-chat-components/es/components/aichat-card/
 import { Card as BarrelCard } from '@carbon/ai-chat-components/es/components/aichat-card/index.js';
 import PureContainerHost from '@carbon/ai-chat/es/web-components/cds-aichat-container/cds-aichat-container.js';
 import PureOuterHost from '@carbon/ai-chat/es/web-components/cds-aichat-custom-element/cds-aichat-custom-element.js';
+import PureChatHost from '@carbon/ai-chat/es/web-components/cds-aichat/cds-aichat.js';
 import CardElement from '@carbon/ai-chat-components/es/components/card/src/card.js';
 import '@carbon/ai-chat-components/es/components/card/index.js';
 import { AudioPlayer as AudioPlayerElement, Transcript as TranscriptElement } from '@carbon/ai-chat-components/es/components/audio-player/index.js';
@@ -45,6 +46,7 @@ import * as ChatServer from '@carbon/ai-chat/server';
 import * as ChatServerEntry from '@carbon/ai-chat/es/serverEntry.js';
 import ContainerHost from '@carbon/ai-chat/es/web-components/cds-aichat-container/index.js';
 import CustomElementHost from '@carbon/ai-chat/es/web-components/cds-aichat-custom-element/index.js';
+import ChatHost from '@carbon/ai-chat/es/web-components/cds-aichat/index.js';
 import OriginalContainerHost from '@carbon/ai-chat/dist/es/web-components/cds-aichat-container/index.js';
 import OriginalCustomElementHost from '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
 import type { PublicConfig as DeepConfig } from '@carbon/ai-chat/es/types/config/PublicConfig.js';
@@ -60,6 +62,10 @@ const toolbarProps: ToolbarProps = { actions: [] };
 const barrel: typeof CardElement = BarrelCard;
 const pureContainer: typeof ContainerHost = PureContainerHost;
 const pureOuter: typeof CustomElementHost = PureOuterHost;
+// The 1.x entry and class module name the cds-aichat class.
+const pureChat: typeof ChatHost = PureChatHost;
+const aliasOuter: typeof ChatHost = CustomElementHost;
+const chatTag: string = ChatHost.is;
 const card = new CardElement();
 card.isFlush = true;
 // @ts-expect-error The packed class must retain its Boolean property type.
@@ -145,7 +151,7 @@ selectShouldSanitizeHTML(1);
 // @ts-expect-error The dist alias resolves the same declaration.
 originalSelectShouldSanitizeHTML(1);
 
-export { reactBarrelCard, reactBarrelAutocomplete, reactBarrelHistoryShell, toolbarProps, componentPackageName, canonical, barrel, pureContainer, pureOuter, card, aggregateCard, audio, transcript, wrappers, constructor, registered, defaultPrefix, namedPrefixType, defaultPrefixType, componentSchema, chatSchema, rootApi, esApi, entryApi, serverApi, containerConstructor, outerConstructor, oldContainer, oldOuter, container, outer, containerTag, outerTag, deepHeader, originalDeepHeader, sanitizes, sameSelector };
+export { reactBarrelCard, reactBarrelAutocomplete, reactBarrelHistoryShell, toolbarProps, componentPackageName, canonical, barrel, pureContainer, pureOuter, pureChat, aliasOuter, chatTag, card, aggregateCard, audio, transcript, wrappers, constructor, registered, defaultPrefix, namedPrefixType, defaultPrefixType, componentSchema, chatSchema, rootApi, esApi, entryApi, serverApi, containerConstructor, outerConstructor, oldContainer, oldOuter, container, outer, containerTag, outerTag, deepHeader, originalDeepHeader, sanitizes, sameSelector };
 `;
 
 async function assertPackageAliases(consumer) {
@@ -227,9 +233,14 @@ async function assertPackageAliases(consumer) {
     '@carbon/ai-chat/scss/_chat-theme.scss': 'scss/_chat-theme.scss',
     '@carbon/ai-chat/css/chat-float-layout.css': 'css/chat-float-layout.css',
   };
-  for (const host of ['cds-aichat-container', 'cds-aichat-custom-element']) {
+  for (const host of [
+    'cds-aichat-container',
+    'cds-aichat',
+    'cds-aichat-custom-element',
+  ]) {
     for (const module of ['index.js', `${host}.js`]) {
-      for (const tree of ['es', 'dist/es']) {
+      // The dist alias covers the 1.x paths; cds-aichat is new in 2.0.
+      for (const tree of host === 'cds-aichat' ? ['es'] : ['es', 'dist/es']) {
         expected[`@carbon/ai-chat/${tree}/web-components/${host}/${module}`] =
           `es/web-components/${host}/${module}`;
       }

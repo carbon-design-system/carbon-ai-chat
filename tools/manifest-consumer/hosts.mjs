@@ -54,7 +54,9 @@ export async function readPublishedHostTypes(root, packageJson) {
     hosts: new Map(
       [
         ['ChatContainer', 'CdsAiChatContainerAttributes'],
-        ['ChatCustomElement', 'CdsAiChatCustomElementAttributes'],
+        ['ChatElement', 'CdsAiChatAttributes'],
+        // The deprecated alias tag shares the class and its attribute type.
+        ['ChatCustomElement', 'CdsAiChatAttributes'],
       ].map(([host, name]) => [host, { name, fields: fields(name) }])
     ),
   };
@@ -176,11 +178,26 @@ export function assertHostParity(manifest, runtime, publishedTypes) {
   );
   assert.equal(
     hosts.length,
-    2,
-    'The chat manifest describes exactly two hosts.'
+    3,
+    'The chat manifest describes exactly three hosts.'
   );
   // Each host has a pure class module and a registering entry.
-  assert.equal(manifest.modules.length, 4);
+  assert.equal(manifest.modules.length, 6);
+  // The float container and the 1.x tag still work, deprecated.
+  assert.deepEqual(
+    Object.fromEntries(
+      hosts.map(({ declaration }) => [
+        declaration.tagName,
+        Boolean(declaration.deprecated),
+      ])
+    ),
+    {
+      'cds-aichat-container': true,
+      'cds-aichat': false,
+      'cds-aichat-custom-element': true,
+    },
+    'Deprecated hosts'
+  );
   assert.ok(!JSON.stringify(manifest).includes('FlattenedConfigElement'));
   for (const { module, declaration } of hosts) {
     const publicHost = publishedTypes.hosts.get(declaration.name);
