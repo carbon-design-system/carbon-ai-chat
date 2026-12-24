@@ -220,7 +220,7 @@ const config = [
           // prefix or suffix, no `Impl`.
           custom: {
             regex:
-              'Public|^I(?!Frame)[A-Z]|Id(?=[A-Z]|$)|^Base(?=[A-Z])|Base$|Impl(?![a-z])',
+              'Public(?![a-z])|^I(?!Frame)[A-Z]|Ids?(?=[A-Z]|$)|^Base(?=[A-Z])|Base$|Impl(?![a-z])',
             match: false,
           },
         },

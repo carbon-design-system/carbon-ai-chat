@@ -35,7 +35,7 @@ The list is closed. If none fits, the type probably _is_ the thing and takes no 
 | none | A section type with no pair, whether shared or prebuilt-only | `UploadConfig` (shared), `HeaderConfig` (prebuilt only) |
 
 - **A qualified type with a shared pair extends it.** The pair is the name without the qualifier, or with `Chat` in its place: `ChatUIUploadConfig extends UploadConfig`, `ChatUIConfig extends ChatConfig`. A type alias that can't extend, such as `ChatUIState`, must accept every `ChatState` value and keep every key.
-- **Never `Omit` from the pair.** A field only one area has lives on that area's type, not on the shared one.
+- **Never `Omit` from the pair,** directly or through a type it extends. A field only one area has lives on that area's type, not on the shared one.
 - **Don't put `Chat` on a type that isn't shared.** A prebuilt-only section takes no qualifier.
 
 So the prebuilt chat's extension of a shared `ReconnectConfig` is `ChatUIReconnectConfig extends ReconnectConfig`.
@@ -52,10 +52,10 @@ These keep their own pattern instead of ending in a role:
 
 ## Bans
 
-- No `Public`.
+- No `Public`. `Publication` is a different word, so it passes.
 - No `I` prefix. `IFrame…` is a word, not a prefix.
 - No `Base` prefix or suffix, and no `Impl`, in new names. `BaseGenericItem`, `BaseMessageInput`, and `BaseSuggestionConfig` are kept from 1.x.
-- `ID`, not `Id`, in type names and field names: `PageObjectID`, `messageID`. Snake-case wire fields such as `response_id` keep their spelling.
+- `ID`, not `Id`, in type names and field names: `PageObjectID`, `messageID`. The plural is `IDs`, not `Ids`. Snake-case wire fields such as `response_id` keep their spelling.
 
 ## Where the checks live
 

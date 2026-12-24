@@ -15,6 +15,7 @@
  * heritage.
  */
 
+import path from 'node:path';
 import ts from 'typescript';
 import { ENTRIES, entryProgram, exportsOf } from './helpers/sdkSurface';
 
@@ -28,7 +29,7 @@ const ROLE =
 
 /** The bans, as in the `naming-convention` block of `eslint.config.mjs`. */
 const BANNED =
-  /Public|^I(?!Frame)[A-Z]|Id(?=[A-Z]|$)|^Base(?=[A-Z])|Base$|Impl(?![a-z])/;
+  /Public(?![a-z])|^I(?!Frame)[A-Z]|Ids?(?=[A-Z]|$)|^Base(?=[A-Z])|Base$|Impl(?![a-z])/;
 
 const THE_THING = 'is the thing, so takes no role';
 const WIRE = 'wire format the backend sends; is the thing';
@@ -126,7 +127,17 @@ const KEPT_BANNED = [
   'BaseSuggestionConfig',
 ];
 
-const program = entryProgram([ENTRIES.client, ENTRIES.server, ENTRIES.sdk]);
+const OMIT_FIXTURE = path.resolve(
+  import.meta.dirname,
+  'fixtures/omitHeritage.fixture.ts'
+);
+
+const program = entryProgram([
+  ENTRIES.client,
+  ENTRIES.server,
+  ENTRIES.sdk,
+  OMIT_FIXTURE,
+]);
 const checker = program.getTypeChecker();
 const TYPE =
   ts.SymbolFlags.Interface |
@@ -178,6 +189,33 @@ it('bans Public, an I prefix, Id, Base, and Impl in every exported type', () => 
     .filter((name) => BANNED.test(name) && !KEPT_BANNED.includes(name))
     .sort();
   expect(banned).toEqual([]);
+});
+
+it.each([
+  'PublicState',
+  'ChatPublic',
+  'IConfig',
+  'MessageId',
+  'MessageIdConfig',
+  'MessageIds',
+  'MessageIdsConfig',
+  'BaseItem',
+  'ItemBase',
+  'ChatImpl',
+])('bans the name %s', (name) => {
+  expect(BANNED.test(name)).toBe(true);
+});
+
+it.each([
+  'PublicationConfig',
+  'IFrameItem',
+  'MessageID',
+  'MessageIDs',
+  'IdleState',
+  'BaselineConfig',
+  'ImplicitConfig',
+])('allows the name %s', (name) => {
+  expect(BANNED.test(name)).toBe(false);
 });
 
 it('exports no ChatSDK name from either package entry', () => {
@@ -255,20 +293,70 @@ it.each(pairs)('%s extends %s', (name, shared) => {
   ).toEqual([]);
 });
 
-/** Whether an interface declaration of `symbol` names `Omit` in a heritage clause. */
-function extendsThroughOmit(symbol: ts.Symbol) {
-  const heritage = (symbol.declarations ?? [])
-    .filter(ts.isInterfaceDeclaration)
-    .flatMap(
-      (declaration): readonly ts.HeritageClause[] =>
-        declaration.heritageClauses ?? []
-    )
-    .flatMap((clause) => [...clause.types]);
-  return heritage.some(({ expression }) => expression.getText() === 'Omit');
+/** The types a declaration is built from: what an interface extends, or an alias's parts. */
+function sourcesOf(declaration: ts.Declaration): readonly ts.TypeNode[] {
+  if (ts.isInterfaceDeclaration(declaration)) {
+    return (declaration.heritageClauses ?? []).flatMap(
+      (clause): readonly ts.TypeNode[] => clause.types
+    );
+  }
+  if (ts.isTypeAliasDeclaration(declaration)) {
+    return ts.isIntersectionTypeNode(declaration.type)
+      ? declaration.type.types
+      : [declaration.type];
+  }
+  return [];
 }
 
-it('extends no qualified type through Omit', () => {
+/** Whether `symbol` is built on `Omit`, directly or through any type it extends or aliases. */
+function extendsThroughOmit(
+  symbol: ts.Symbol,
+  seen = new Set<ts.Symbol>()
+): boolean {
+  if (seen.has(symbol)) {
+    return false;
+  }
+  seen.add(symbol);
+  return (symbol.declarations ?? []).flatMap(sourcesOf).some((source) => {
+    const name = ts.isExpressionWithTypeArguments(source)
+      ? source.expression
+      : ts.isTypeReferenceNode(source)
+        ? source.typeName
+        : undefined;
+    const target = name && checker.getSymbolAtLocation(name);
+    if (!target) {
+      return false;
+    }
+    return (
+      target.name === 'Omit' ||
+      extendsThroughOmit(
+        target.flags & ts.SymbolFlags.Alias
+          ? checker.getAliasedSymbol(target)
+          : target,
+        seen
+      )
+    );
+  });
+}
+
+it('extends no qualified type through Omit, at any depth', () => {
   expect(
     qualified.filter((name) => extendsThroughOmit(allTypes.get(name)!))
   ).toEqual([]);
+});
+
+const omitCases = typesOf(OMIT_FIXTURE);
+
+it.each([
+  'Direct',
+  'ThroughParent',
+  'ThroughGrandparent',
+  'ThroughAlias',
+  'AliasOfIntersection',
+])('finds the Omit behind %s', (name) => {
+  expect(extendsThroughOmit(omitCases.get(name)!)).toBe(true);
+});
+
+it.each(['Clean', 'CleanWithOmitMember'])('finds no Omit behind %s', (name) => {
+  expect(extendsThroughOmit(omitCases.get(name)!)).toBe(false);
 });
