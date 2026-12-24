@@ -352,10 +352,14 @@ function createCustomPanelInstance(
     ) {
       return;
     }
-    if (!(await closeWorkspace())) {
-      return;
-    }
     const store = chatStore(serviceManager);
+    // A close this open joined may have started before another open stored its workspace, so close until nothing is
+    // open. Each workspace then gets its own `workspace:pre:close` and `workspace:close`.
+    while (store.getState().view.workspacePanelState.isOpen) {
+      if (!(await closeWorkspace())) {
+        return;
+      }
+    }
     store.dispatch(viewActions.setWorkspacePanelData(proposed));
     workspaceSource = taken?.source;
     store.dispatch(
