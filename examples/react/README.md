@@ -1169,6 +1169,7 @@ Same workspace payloads as `workspace`, but the chat is mounted inside a collaps
 | `BusEventType.WORKSPACE_CLOSE` | `@carbon/ai-chat` event | Fires when the panel closes — used to clear workspace state. |
 | `Card` (`cds-aichat-card`) | `@carbon/ai-chat-components` React | Wraps the inline table; `isFlush` removes the default padding. |
 | `Toolbar` (`cds-aichat-toolbar`) | `@carbon/ai-chat-components` React | Renders the card header with title + right-aligned actions. |
+| `TruncatedText` | `@carbon/react` component | Keeps a long card title to one line, with the whole title in a tooltip. |
 | `WorkspaceShell`, `Body` | `@carbon/ai-chat-components` React | Standard workspace-panel chrome around the full-size table. |
 | `Maximize` | `@carbon/icons-react` | Icon for the toolbar's "Open in workspace" action. |
 | `Table` (`cds-aichat-table`) | `@carbon/ai-chat-components` React | Renders the full-size table inside the workspace. |

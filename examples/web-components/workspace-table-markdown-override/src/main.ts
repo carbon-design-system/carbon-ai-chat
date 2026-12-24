@@ -37,6 +37,7 @@ import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.j
 import '@carbon/ai-chat-components/es/components/card/index.js';
 import '@carbon/ai-chat-components/es/components/toolbar/index.js';
 import '@carbon/ai-chat-components/es/components/table/index.js';
+import '@carbon/web-components/es/components/truncated-text/index.js';
 
 import {
   BusEventType,
@@ -88,8 +89,13 @@ const MARKDOWN_CONFIG: WCMarkdown = {
         card.setAttribute('is-flush', '');
         toolbar = document.createElement('cds-aichat-toolbar');
         toolbar.setAttribute('slot', 'header');
-        const toolbarTitle = document.createElement('div');
+        // Carbon's cds-truncated-text keeps a long title to one line, with
+        // the whole title in a tooltip.
+        const toolbarTitle = document.createElement('cds-truncated-text');
         toolbarTitle.setAttribute('slot', 'title');
+        toolbarTitle.setAttribute('lines', '1');
+        toolbarTitle.setAttribute('type', 'tooltip');
+        toolbarTitle.setAttribute('align', 'bottom-start');
         toolbar.appendChild(toolbarTitle);
         body = document.createElement('div');
         body.setAttribute('slot', 'body');
@@ -111,9 +117,7 @@ const MARKDOWN_CONFIG: WCMarkdown = {
       // object array; the title goes in the toolbar's title slot.
       if (toolbar) {
         const toolbarTitle = toolbar.querySelector('[slot="title"]');
-        if (toolbarTitle) {
-          toolbarTitle.textContent = title;
-        }
+        toolbarTitle?.setAttribute('value', title);
         const actions: Action[] = [
           {
             text: 'Open in workspace',

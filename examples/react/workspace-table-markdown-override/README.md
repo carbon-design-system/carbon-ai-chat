@@ -5,7 +5,7 @@
 ## What this example shows
 
 - Replacing the default markdown table renderer with `customRenderers.table` and returning JSX that wraps the table in a Carbon card.
-- Driving the card header with `<Toolbar slot="header" actions={[...]}><div slot="title">...</div></Toolbar>` so the maximize action renders as a `cds-icon-button` with a tooltip — right-aligned automatically by the toolbar layout.
+- Driving the card header with `<Toolbar slot="header" actions={[...]}><div slot="title"><TruncatedText ... /></div></Toolbar>` so the maximize action renders as a `cds-icon-button` with a tooltip — right-aligned automatically by the toolbar layout.
 - Calling `instance.customPanels.getPanel(PanelType.WORKSPACE).open(...)` to display the same data in a workspace panel.
 - Rendering the workspace content through `renderWriteableElements.workspacePanelElement`. The workspace component sets the table's `defaultPageSize` to the row count, which suppresses the pagination bar — all rows render and the workspace shell body's `overflow: auto` provides the vertical scrollbar.
 - Cleaning up workspace state on the `BusEventType.WORKSPACE_CLOSE` event so the next open starts fresh.
@@ -33,6 +33,7 @@
 | `BusEventType.WORKSPACE_CLOSE` | `@carbon/ai-chat` event | Fires when the panel closes — used to clear workspace state. |
 | `Card` (`cds-aichat-card`) | `@carbon/ai-chat-components` React | Wraps the inline table; `isFlush` removes the default padding. |
 | `Toolbar` (`cds-aichat-toolbar`) | `@carbon/ai-chat-components` React | Renders the card header with title + right-aligned actions. |
+| `TruncatedText` | `@carbon/react` component | Keeps a long card title to one line, with the whole title in a tooltip. |
 | `WorkspaceShell`, `Body` | `@carbon/ai-chat-components` React | Standard workspace-panel chrome around the full-size table. |
 | `Maximize` | `@carbon/icons-react` | Icon for the toolbar's "Open in workspace" action. |
 | `Table` (`cds-aichat-table`) | `@carbon/ai-chat-components` React | Renders the full-size table inside the workspace. |

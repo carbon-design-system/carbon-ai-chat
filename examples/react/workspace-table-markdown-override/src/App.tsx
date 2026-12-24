@@ -44,6 +44,7 @@ import {
 import Card from '@carbon/ai-chat-components/es/react/card';
 import Toolbar from '@carbon/ai-chat-components/es/react/toolbar';
 import { Maximize } from '@carbon/icons-react';
+import { TruncatedText } from '@carbon/react';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -114,7 +115,17 @@ function App() {
           return (
             <Card isFlush>
               <Toolbar slot="header" actions={actions}>
-                <div slot="title">{title}</div>
+                {/* Carbon's TruncatedText keeps a long title to one line,
+                    with the whole title in a tooltip. */}
+                <div slot="title">
+                  <TruncatedText
+                    id={`${slotName}-title`}
+                    lines={1}
+                    type="tooltip"
+                    align="bottom-start"
+                    value={title}
+                  />
+                </div>
               </Toolbar>
               <div slot="body">
                 <InlineTablePreview

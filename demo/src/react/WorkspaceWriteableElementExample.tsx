@@ -25,6 +25,7 @@ import Launch16 from '@carbon/icons-react/es/Launch.js';
 import Maximize16 from '@carbon/icons-react/es/Maximize.js';
 import Close16 from '@carbon/icons-react/es/Close.js';
 
+import { TruncatedText } from '@carbon/react';
 import React, { useState } from 'react';
 import { ChatInstance, PanelType } from '@carbon/ai-chat';
 import {
@@ -145,7 +146,16 @@ function WorkspaceWriteableElementExample({
   return (
     <WorkspaceShell autoCollapsibleHeader>
       <Toolbar slot="toolbar" actions={toolbarActions} overflow>
-        <div slot="title">Optimizing excess inventory</div>
+        {/* Carbon's TruncatedText keeps a long title to one line, with the whole title in a tooltip. */}
+        <div slot="title">
+          <TruncatedText
+            id="workspace-toolbar-title"
+            lines={1}
+            type="tooltip"
+            align="bottom-start"
+            value="Optimizing excess inventory"
+          />
+        </div>
         <div slot="decorator">
           <AILabel autoAlign={false} size="2xs" align="bottom">
             <AILabelContent>
