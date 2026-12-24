@@ -18,19 +18,19 @@
  * and that a focused tile inserts its node with Enter.
  */
 
-import { PageObjectId } from '@carbon/ai-chat/server';
+import { PageObjectID } from '@carbon/ai-chat/server';
 import { expect, openExample, test, waitForChatReady } from '../helpers';
 
 test.beforeEach(async ({ page }) => {
   await openExample(page);
-  await waitForChatReady(page, PageObjectId.INPUT);
+  await waitForChatReady(page, PageObjectID.INPUT);
 });
 
 test('the second tile replaces the first in the prompt and sent message', async ({
   page,
 }) => {
   const grid = page.locator('.tile-grid');
-  const input = page.getByTestId(PageObjectId.INPUT);
+  const input = page.getByTestId(PageObjectID.INPUT);
   // Tiles inside the chat are host-rendered into the light DOM, so the input's
   // own text does not include them. Scope to the host's sidebar instead.
   const chatTiles = page

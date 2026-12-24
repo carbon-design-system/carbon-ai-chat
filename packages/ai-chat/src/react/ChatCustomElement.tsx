@@ -15,7 +15,7 @@ import React, {
   useState,
 } from 'react';
 
-import { ChatInstance } from '../types/instance/ChatInstance';
+import { ChatUIInstance } from '../types/instance/ChatInstance';
 import {
   BusEventViewChange,
   BusEventViewPreChange,
@@ -26,7 +26,7 @@ import { isBrowser } from '../sdk/utils/browserUtils';
 
 /**
  * Properties for the ChatContainer React component. This interface extends
- * {@link ChatContainerProps} and {@link PublicConfig} with additional component-specific props, flattening all
+ * {@link ChatContainerProps} and {@link ChatUIConfig} with additional component-specific props, flattening all
  * config properties as top-level props for better TypeScript IntelliSense.
  *
  * @category React
@@ -63,7 +63,7 @@ interface ChatCustomElementProps extends ChatContainerProps {
    */
   onViewPreChange?: (
     event: BusEventViewPreChange,
-    instance: ChatInstance
+    instance: ChatUIInstance
   ) => Promise<void> | void;
 
   /**
@@ -85,7 +85,7 @@ interface ChatCustomElementProps extends ChatContainerProps {
    * Note that this function can only be provided before Carbon AI Chat is loaded as it is registered before the
    * chat renders. After Carbon AI Chat is loaded, the callback will not be updated.
    */
-  onViewChange?: (event: BusEventViewChange, instance: ChatInstance) => void;
+  onViewChange?: (event: BusEventViewChange, instance: ChatUIInstance) => void;
 }
 
 const customElementStylesheet =

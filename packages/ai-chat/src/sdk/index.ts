@@ -25,15 +25,17 @@ import type { ChatSDKHandle } from './handle';
  * ago resumes that conversation, with a new handle and this config applied as
  * a replacement. A create on a namespace whose chat another handle still
  * holds rejects. A missing namespace is a namespace like any other.
+ *
+ * @experimental
  */
 export const createChatSDK: (
   config?: ChatSDKConfig
 ) => Promise<ChatSDKHandle> = (config) => bootChatSDK(config, { reuse: true });
 export type { ChatSDKHandle } from './handle';
 export type {
-  ChatSDKEventType,
-  ChatSDKHandlers,
-  ChatSDKInstance,
+  ChatEventType,
+  EventBusSubscriptions,
+  ChatInstance,
 } from '../types/instance/ChatSDKInstance';
 export type {
   ChatState,
@@ -41,14 +43,15 @@ export type {
   MessageItem,
   PendingUpload,
 } from '../types/instance/ChatSDKState';
-export type { ChatSDKConfig } from '../types/config/ChatSDKConfig';
-export type { ChatSDKConfigMessaging } from '../types/config/ChatSDKConfigMessaging';
+export type { ChatConfig, ChatSDKConfig } from '../types/config/ChatSDKConfig';
+export type { MessagingConfig } from '../types/config/ChatSDKConfigMessaging';
 export type { ErrorData } from '../types/config/ChatSDKErrorData';
 export type {
-  ChatSDKInstanceMessaging,
+  ChatInstanceMessaging,
   FailTurnOptions,
 } from '../types/config/ChatSDKInstanceMessaging';
-export type { ChatSDKPersistedStateConfig } from '../types/config/ChatSDKPersistedStateConfig';
+export type { PersistedStateConfig } from '../types/config/PersistedStateConfig';
 export type { ChatSDKServiceDeskConfig } from '../types/config/ChatSDKServiceDeskConfig';
-export type { ChatSDKUploadConfig } from '../types/config/ChatSDKUploadConfig';
-export type { ChatSDKLifecycleConfig } from '../types/config/ChatSDKLifecycleConfig';
+export type { ServiceDeskConfig } from '../types/config/ServiceDeskConfig';
+export type { UploadConfig } from '../types/config/ChatSDKUploadConfig';
+export type { LifecycleConfig } from '../types/config/ChatSDKLifecycleConfig';

@@ -11,7 +11,7 @@ import cloneDeep from 'lodash-es/cloneDeep.js';
 import isEqual from 'lodash-es/isEqual.js';
 import {
   CustomPanelConfigOptions,
-  WorkspaceCustomPanelConfigOptions,
+  WorkspaceOptions,
   CustomPanelInstance,
   CustomPanelOpenOptions,
   PanelType,
@@ -317,9 +317,7 @@ function createCustomPanelInstance(
       : panelActions[PanelType.DEFAULT];
 
   const customPanelInstance: CustomPanelInstance = {
-    async open(
-      options?: CustomPanelOpenOptions | WorkspaceCustomPanelConfigOptions
-    ) {
+    async open(options?: CustomPanelOpenOptions | WorkspaceOptions) {
       // The history panel has no options to show, so it ignores them. It only draws with history on, so opening it
       // otherwise would report a panel nobody sees.
       if (panelType === PanelType.HISTORY) {
@@ -347,7 +345,7 @@ function createCustomPanelInstance(
 
       // For workspace panels, extract and store workspaceId and additionalData if provided
       if (panelType === PanelType.WORKSPACE && options) {
-        const workspaceOptions = options as WorkspaceCustomPanelConfigOptions;
+        const workspaceOptions = options as WorkspaceOptions;
         if (workspaceOptions.workspaceId || workspaceOptions.additionalData) {
           const action = viewActions.setWorkspacePanelData({
             workspaceID: workspaceOptions.workspaceId,
@@ -425,6 +423,6 @@ function createCustomPanelInstance(
 export {
   closeWorkspaceForNext,
   createCustomPanelInstance,
-  CustomPanelInstance,
+  type CustomPanelInstance,
   setWorkspaceCardSource,
 };

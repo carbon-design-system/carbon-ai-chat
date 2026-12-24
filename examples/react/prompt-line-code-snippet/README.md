@@ -4,7 +4,7 @@ A custom Tiptap input rule converts triple backticks (` ``` `) in the chat input
 
 ## What this example shows
 
-- Registering a host-authored block-level Tiptap node on the chat input via `PublicConfig.input.tiptap.extensions`.
+- Registering a host-authored block-level Tiptap node on the chat input via `ChatUIConfig.input.tiptap.extensions`.
 - Driving insertion with a Tiptap `InputRule` (regex `/^```$/`) so the user types three backticks and the paragraph is swapped for an empty code-snippet block.
 - Mounting `<cds-aichat-code-snippet editable highlight>` inside the node view via `renderInLightDom`, so CodeMirror and Carbon styles work even though the chat input lives inside a shadow root.
 - Wrapping the editor in a `Card` so it reads as a contained region, with an `Esc to exit code editor` hint in the card's `footer` slot — styled by Carbon's `cds--form__helper-text` class, no custom CSS.
@@ -24,7 +24,7 @@ A custom Tiptap input rule converts triple backticks (` ``` `) in the chat input
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
 | `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat UI as a fullscreen surface. |
-| `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `ChatCustomElement`. |
+| `ChatUIConfig` | `@carbon/ai-chat` type | Types the config object passed to `ChatCustomElement`. |
 | `RenderUserDefinedInputNode` | `@carbon/ai-chat` type | Types the `renderUserDefinedInputNode` callback. |
 | `Extension` | `@tiptap/core` type | Types the custom Tiptap node registered on the input. |
 | `renderInLightDom` | `@carbon/ai-chat` helper | Bridges the snippet web component into the page's light DOM. |

@@ -32,7 +32,7 @@
  *   - `renderInLightDom` from `@carbon/ai-chat` (light-DOM portal bridge)
  *   - `Card` from `@carbon/ai-chat-components/es/react/card`
  *   - `CodeSnippet` from `@carbon/ai-chat-components/es/react/code-snippet`
- *   - `PublicConfig.input.tiptap.extensions` (the export is consumed there)
+ *   - `ChatUIConfig.input.tiptap.extensions` (the export is consumed there)
  *
  * Start reading at: the `Node.create` call below.
  */

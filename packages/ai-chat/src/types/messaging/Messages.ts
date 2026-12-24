@@ -23,7 +23,7 @@ import {
 } from '@carbon/web-components/es/components/button/defs.js';
 import { CHAT_BUTTON_SIZE as _CHAT_BUTTON_SIZE } from '@carbon/ai-chat-components/es/components/aichat-button/defs.js';
 import { ChainOfThoughtStepStatus as _ChainOfThoughtStepStatus } from '@carbon/ai-chat-components/es/components/aichat-chain-of-thought/defs.js';
-import { WorkspaceCustomPanelConfigOptions } from '../instance/apiTypes';
+import { WorkspaceOptions } from '../instance/apiTypes';
 import type { JSONContent } from '@tiptap/core';
 import type { ComponentType } from 'react';
 import type { CarbonIcon } from '@carbon/web-components/es/globals/internal/icon-loader-utils.js';
@@ -32,7 +32,7 @@ import type { CarbonIcon } from '@carbon/web-components/es/globals/internal/icon
  * This is the main interface that represents a request from a user sent to an assistant.
  *
  * A request can carry fields of your own, such as an ID from your back-end. The chat never reads them. It keeps
- * them unchanged in event data, in {@link PublicConfigMessaging.customSendMessage}, in chat state, and on
+ * them unchanged in event data, in {@link ChatUIMessagingConfig.customSendMessage}, in chat state, and on
  * messages you load from history. To set them with type checking, declare them on your own type that extends
  * this one. Messages the chat hands back are typed without your fields, so check that a field is there before
  * you use it.
@@ -173,7 +173,7 @@ interface EventInputData<TNameType extends string = string> {
  * - `"command"` — produced by the command input node.
  *
  * Any other string is accepted and passed through untouched — a free-form hint
- * for your own {@link PublicConfigMessaging.customSendMessage}, which the chat
+ * for your own {@link ChatUIMessagingConfig.customSendMessage}, which the chat
  * never inspects. The three named members exist only so they keep
  * autocompleting; describe every other backend widget type however your
  * backend already names it.
@@ -269,7 +269,7 @@ type FileFieldValue = InlineFile | ExternalFileReference;
 interface StructuredField {
   /**
    * Unique identifier for this field. Read it back in
-   * {@link PublicConfigMessaging.customSendMessage} to find the field you sent.
+   * {@link ChatUIMessagingConfig.customSendMessage} to find the field you sent.
    */
   id: string;
 
@@ -282,7 +282,7 @@ interface StructuredField {
    * The type of field. Only `"file"`, `"mention"`, and `"command"` mean
    * anything to the chat (see {@link StructuredFieldType}); any other value is
    * carried through untouched for your own
-   * {@link PublicConfigMessaging.customSendMessage} to interpret.
+   * {@link ChatUIMessagingConfig.customSendMessage} to interpret.
    */
   type?: StructuredFieldType;
 
@@ -290,7 +290,7 @@ interface StructuredField {
    * The value of the field, carried untyped. For a `"file"` field it is a
    * {@link FileFieldValue}; for every other field it is whatever your backend
    * needs — narrow it yourself in
-   * {@link PublicConfigMessaging.customSendMessage}.
+   * {@link ChatUIMessagingConfig.customSendMessage}.
    */
   value: unknown;
 }
@@ -377,7 +377,7 @@ interface MessageResponse<TGenericType = GenericItem[]> {
 
   /**
    * The ID of the request this response answers. Use the {@link MessageRequest.id} passed to
-   * {@link PublicConfigMessaging.customSendMessage}. If that request belongs to a conversation
+   * {@link ChatUIMessagingConfig.customSendMessage}. If that request belongs to a conversation
    * restarted or cleared on this instance, the chat ignores the response. Omitted or unknown IDs
    * keep the existing behavior and do not provide this protection. Request IDs must be unique
    * across conversations on the instance. Include this ID on every response update.
@@ -491,6 +491,9 @@ enum MessageResponseTypes {
 
   /**
    * Asks the user to provide a date. This may result in a date picker being presented to the user.
+   *
+   * @deprecated Removed in 2.0.0. To ask for a date, send a {@link MessageResponseTypes.USER_DEFINED | user_defined}
+   * response with your own date input, or an {@link MessageResponseTypes.OPTION | option} response with date choices.
    */
   DATE = 'date',
 
@@ -685,11 +688,11 @@ export interface ItemStreamingMetadata {
   /**
    * Controls the stop streaming button during a streamed response. `true` shows and
    * enables it. `false` disables an already visible button without hiding it, including
-   * a button shown by {@link PublicConfigMessaging.showStopButtonImmediately}.
+   * a button shown by {@link ChatUIMessagingConfig.showStopButtonImmediately}.
    * A later `true` enables it again unless the user has already clicked stop.
    *
-   * For {@link ChatInstanceMessaging.upsertMessage}, any explicit `false` in the
-   * snapshot takes precedence over `true`. For {@link ChatInstanceMessaging.addMessageChunk},
+   * For {@link ChatUIInstanceMessaging.upsertMessage}, any explicit `false` in the
+   * snapshot takes precedence over `true`. For {@link ChatUIInstanceMessaging.addMessageChunk},
    * the latest explicit value on a partial item applies. Omitting the flag leaves the
    * response's setting unchanged in either flow. If several responses stream at once,
    * any response marked `false` keeps the shared button disabled until it permits
@@ -712,15 +715,26 @@ export interface ItemStreamingMetadata {
  * {@link ChainOfThoughtStep.status}. An icon reflecting this status is rendered
  * in the chain-of-thought view; when omitted, the UI assumes success.
  *
+ * @deprecated Removed in 2.0.0, with {@link ChainOfThoughtStep}. A {@link ReasoningStep} has no status
+ * on 1.x. Until it has one, put the status in the step's `title` or `content`.
+ *
  * @category Messaging
  * @category SDK
  */
 export const ChainOfThoughtStepStatus = _ChainOfThoughtStepStatus;
+/**
+ * @deprecated Removed in 2.0.0, with {@link ChainOfThoughtStep}. A {@link ReasoningStep} has no status
+ * on 1.x. Until it has one, put the status in the step's `title` or `content`.
+ */
 export type ChainOfThoughtStepStatus = _ChainOfThoughtStepStatus;
 
 /**
  * A chain of thought step is meant to show tool calls and other steps made by your agent
  * to reach its final answer.
+ *
+ * @deprecated Removed in 2.0.0, with {@link MessageResponseOptions.chain_of_thought}. Send each step as a
+ * {@link ReasoningStep} in {@link MessageResponseOptions.reasoning} instead. Its `title` and markdown
+ * `content` can hold the tool name, input, and output.
  *
  * @category Messaging
  * @category SDK
@@ -1033,7 +1047,7 @@ interface PreviewCardItem<
   /**
    * Options for opening the workspace.
    */
-  workspace_options?: WorkspaceCustomPanelConfigOptions;
+  workspace_options?: WorkspaceOptions;
 
   /**
    * Additional data to be passed to workspace.
@@ -1106,7 +1120,7 @@ interface PreviewCardItem<
  * ## HTML content
  *
  * If you include HTML (including `style` and `script` tags) in your text response from your assistant, the
- * Carbon AI Chat renders those elements as provided, unless you set {@link PublicConfig.shouldSanitizeHTML}
+ * Carbon AI Chat renders those elements as provided, unless you set {@link ChatUIConfig.shouldSanitizeHTML}
  * to `true`. A better approach is to use a `user_defined` response instead of adding HTML directly to your
  * responses to make adding support for channels that do not support HTML easier.
  *
@@ -1799,7 +1813,7 @@ interface MessageItemPanelInfo extends WithBodyAndFooter {
   /**
    * Shows the AI gradient background on your panel. Can be used with in concert with showFrame.
    *
-   * Defaults to {@link PublicConfig.aiEnabled} value.
+   * Defaults to {@link ChatUIConfig.aiEnabled} value.
    */
   ai_enabled?: boolean;
 
@@ -2108,6 +2122,8 @@ interface GridItem<TUserDefinedType = Record<string, unknown>>
  * This is the response item that represents a request for a date which should prompt the client to use a date picker or
  * similar control to provide a date. There are currently no additional properties of the response.
  *
+ * @deprecated Removed in 2.0.0. To ask for a date, send a {@link MessageResponseTypes.USER_DEFINED | user_defined}
+ * response with your own date input, or an {@link MessageResponseTypes.OPTION | option} response with date choices.
  * @category Messaging
  * @category SDK
  */
@@ -2129,7 +2145,7 @@ interface Chunk {
     response_id: string;
     /**
      * The ID of the request this chunk answers. Use the {@link MessageRequest.id} passed to
-     * {@link PublicConfigMessaging.customSendMessage}. If that request belongs to a conversation
+     * {@link ChatUIMessagingConfig.customSendMessage}. If that request belongs to a conversation
      * restarted or cleared on this instance, the chat ignores the chunk. If the user stopped that
      * request, the chat ignores a `partial_item` chunk, but still takes the closing `complete_item`
      * with `stream_stopped: true` and the `final_response`. Omitted or unknown IDs
@@ -2283,6 +2299,10 @@ interface MessageResponseOptions {
    *
    * Reasoning steps can include that kind of detail depending on your use case, but is meant more for user friendly
    * content than debugging technical internal content.
+   *
+   * @deprecated Removed in 2.0.0, with the chain-of-thought view. Show tool calls and other agent steps as
+   * {@link MessageResponseOptions.reasoning} steps instead. A {@link ReasoningStep} takes markdown or
+   * response items as its `content`, so it can hold a tool's input and output.
    */
   chain_of_thought?: ChainOfThoughtStep[];
 }
@@ -2484,7 +2504,7 @@ interface PartialItemChunk extends Chunk {
  *
  * @category Messaging
  */
-type PartialItemChunkWithId = Omit<PartialItemChunk, 'partial_item'> & {
+type PartialItemChunkWithID = Omit<PartialItemChunk, 'partial_item'> & {
   partial_item: DeepPartial<GenericItem> & {
     streaming_metadata: ItemStreamingMetadata;
   };
@@ -2582,7 +2602,7 @@ interface ResponseUserProfile {
 
   /**
    * The type of user. If its a "human" there is more protection against code injection attacks, where as assistant responses
-   * are trusted by default unless {@link PublicConfig.shouldSanitizeHTML} is set to true.
+   * are trusted by default unless {@link ChatUIConfig.shouldSanitizeHTML} is set to true.
    */
   user_type: UserType;
 
@@ -2674,7 +2694,7 @@ export {
   OptionItemPreference,
   SelectionDisplay,
   PartialItemChunk,
-  PartialItemChunkWithId,
+  PartialItemChunkWithID,
   PauseItem,
   StreamChunk,
   TextItem,

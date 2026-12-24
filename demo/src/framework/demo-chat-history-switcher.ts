@@ -6,7 +6,7 @@
  *
  *  @license
  */
-import { PublicConfig, ChatInstance, PanelType } from '@carbon/ai-chat';
+import { ChatUIConfig, ChatUIInstance, PanelType } from '@carbon/ai-chat';
 import { css, html, LitElement } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import '@carbon/web-components/es/components/button/index.js';
@@ -36,12 +36,12 @@ export class DemoChatHistorySwitcher extends LitElement {
   `;
 
   @property({ type: Object })
-  accessor config!: PublicConfig;
+  accessor config!: ChatUIConfig;
 
   @property({ type: Object })
-  accessor instance: ChatInstance | undefined = undefined;
+  accessor instance: ChatUIInstance | undefined = undefined;
 
-  private _updateConfig(updates: Partial<PublicConfig>) {
+  private _updateConfig(updates: Partial<ChatUIConfig>) {
     const newConfig = {
       ...this.config,
       ...updates,

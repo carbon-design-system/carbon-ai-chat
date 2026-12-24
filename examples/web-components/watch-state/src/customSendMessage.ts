@@ -16,7 +16,7 @@
  * observe `BusEventType.STATE_CHANGE` traffic.
  *
  * APIs exercised:
- *   - `MessageRequest`, `CustomSendMessageOptions`, `ChatInstance`
+ *   - `MessageRequest`, `CustomSendMessageOptions`, `ChatUIInstance`
  *   - `instance.messaging.addMessage`
  *   - `MessageResponseTypes.TEXT`
  *
@@ -24,7 +24,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   CustomSendMessageOptions,
   MessageRequest,
   MessageResponseTypes,
@@ -39,7 +39,7 @@ Try sending a message to see the chat view, or click the home icon to see the ho
 async function customSendMessage(
   request: MessageRequest,
   _requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   // An empty input string is the synthetic "welcome" send the chat issues on
   // first open; emit the orientation copy instead of routing to a backend.

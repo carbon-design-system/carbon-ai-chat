@@ -33,10 +33,10 @@
  */
 
 import type {
-  ChatInstance,
+  ChatUIInstance,
   HistoryItem,
   MarkdownItPlugin,
-  PublicConfig,
+  ChatUIConfig,
 } from '@carbon/ai-chat';
 import React, {
   createContext,
@@ -52,8 +52,8 @@ import {
 } from './native-autocomplete';
 
 interface Harness extends NativeAutocompleteHarness {
-  reactInstance?: ChatInstance;
-  wcInstance?: ChatInstance;
+  reactInstance?: ChatUIInstance;
+  wcInstance?: ChatUIInstance;
   setTheme?: (theme: string) => void;
   scrollHeightBefore?: number;
   loaded: string[];
@@ -79,7 +79,7 @@ const inlinePlugin: MarkdownItPlugin = (md) => {
     `<span class="page-styled" data-kind="inline-plugin">${md.utils.escapeHtml(tokens[index].content)}</span>`;
 };
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   openChatByDefault: true,
   ...(layoutParam ? { layout: JSON.parse(layoutParam) } : {}),
   ...(inputParam ? { input: JSON.parse(inputParam) } : {}),
@@ -159,7 +159,7 @@ async function mountReact(surface?: string) {
   });
   const props = {
     ...config,
-    onBeforeRender: (instance: ChatInstance) => {
+    onBeforeRender: (instance: ChatUIInstance) => {
       harness.reactInstance = instance;
     },
     onAfterRender: () => rendered(),
@@ -217,8 +217,8 @@ function connectPlainElement() {
   const element = document.createElement(
     'cds-aichat-container'
   ) as HTMLElement & {
-    config: PublicConfig;
-    onBeforeRender: (instance: ChatInstance) => void;
+    config: ChatUIConfig;
+    onBeforeRender: (instance: ChatUIInstance) => void;
   };
   element.id = 'plain-host';
   element.config = config;
@@ -254,7 +254,7 @@ async function mountWebComponent(surface: string) {
   }: {
     node: { type?: string };
   }) => (node.type === 'taskCard' ? pageStyledElement('input-node') : null);
-  element.onBeforeRender = (instance: ChatInstance) => {
+  element.onBeforeRender = (instance: ChatUIInstance) => {
     harness.wcInstance = instance;
     instance.writeableElements.welcomeNodeBeforeElement?.appendChild(
       pageStyledElement('writeable-element')
