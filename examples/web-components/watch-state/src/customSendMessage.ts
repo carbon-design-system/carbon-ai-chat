@@ -16,7 +16,7 @@
  * observe `BusEventType.STATE_CHANGE` traffic.
  *
  * APIs exercised:
- *   - `MessageRequest`, `CustomSendMessageOptions`, `ChatInstance`
+ *   - `MessageRequest`, `CustomSendMessageOptions`, `ChatUIInstance`
  *   - `instance.messaging.addMessage`
  *   - `MessageResponseTypes.TEXT`
  *

@@ -10,7 +10,7 @@
 /**
  * Mock backend for the Vitest and happy-dom example.
  *
- * Uses ChatInstance.messaging.addMessage and MessageResponseTypes.TEXT to
+ * Uses ChatUIInstance.messaging.addMessage and MessageResponseTypes.TEXT to
  * show a welcome message and echo user input when you run the app.
  * Start with the empty-input branch for the welcome-message path.
  */

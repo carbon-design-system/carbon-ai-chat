@@ -16,7 +16,7 @@
  * Authoring a custom input node is just authoring a plain Tiptap node.
  *
  * Demonstrates: authoring a host-defined Tiptap node and registering it on the
- * chat input via `PublicConfig.promptLine.tiptap.extensions`. The node is an inline
+ * chat input via `ChatUIConfig.promptLine.tiptap.extensions`. The node is an inline
  * atom whose node view renders a Carbon `<cds-tile>`. Because its type name
  * (`tileChip`) is not one of the chat's built-in node types, it is also
  * carried in the sent message's `display_content` and routed to the
@@ -31,7 +31,7 @@
  * APIs exercised:
  *   - `Node.create` / `mergeAttributes` / `Extension` (type) from `@tiptap/core`
  *   - `renderInLightDom` from `@carbon/ai-chat` (light-DOM portal bridge)
- *   - `PublicConfig.promptLine.tiptap.extensions` (the export is consumed there)
+ *   - `ChatUIConfig.promptLine.tiptap.extensions` (the export is consumed there)
  *
  * Start reading at: the `Node.create` call below.
  */

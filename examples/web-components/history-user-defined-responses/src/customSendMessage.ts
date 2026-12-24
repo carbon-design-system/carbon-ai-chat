@@ -15,7 +15,7 @@
  * pre-loaded third history card to the freshly-sent card.
  *
  * APIs exercised:
- *   - `customSendMessage` (PublicConfig.messaging)
+ *   - `customSendMessage` (ChatUIConfig.messaging)
  *   - `instance.messaging.addMessage`
  *   - `MessageResponseTypes.TEXT` / `MessageResponseTypes.USER_DEFINED`
  *

@@ -20,8 +20,8 @@
  *
  * APIs exercised:
  *   - `ChatCustomElement` + `renderUserDefinedInputNode` prop
- *   - `PublicConfig.promptLine.tiptap.extensions` (the custom `codeSnippetBlock` node)
- *   - `PublicConfig.layout.showFrame` / `openChatByDefault`
+ *   - `ChatUIConfig.promptLine.tiptap.extensions` (the custom `codeSnippetBlock` node)
+ *   - `ChatUIConfig.layout.showFrame` / `openChatByDefault`
  *
  * Start reading at: the `config` constant, then `App()`.
  */

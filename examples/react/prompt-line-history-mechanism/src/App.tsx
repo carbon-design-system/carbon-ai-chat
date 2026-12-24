@@ -19,8 +19,8 @@
  *
  * APIs exercised:
  *   - `ChatCustomElement` + `onBeforeRender`
- *   - `PublicConfig.promptLine.tiptap.extensions` (the history keyboard extension)
- *   - `PublicConfig.layout.showFrame` / `openChatByDefault`
+ *   - `ChatUIConfig.promptLine.tiptap.extensions` (the history keyboard extension)
+ *   - `ChatUIConfig.layout.showFrame` / `openChatByDefault`
  *   - `instance.input.updateContent` + `textToDoc` / `getRawText`
  *
  * Start reading at: the module-scope constants, then `App()`.
@@ -47,7 +47,7 @@ const historyExtension = createHistoryExtension(historyState);
 const sendMessage = createCustomSendMessage(historyState);
 
 function App() {
-  // Capture the `ChatInstance` as soon as the chat is ready so the keyboard
+  // Capture the `ChatUIInstance` as soon as the chat is ready so the keyboard
   // extension can call `instance.input.updateContent`. `useCallback` keeps the
   // callback reference stable so it isn't re-registered on every render.
   const onBeforeRender = useCallback((instance: ChatUIInstance) => {

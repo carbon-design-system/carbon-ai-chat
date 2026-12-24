@@ -15,7 +15,7 @@
  * response with abort-signal support.
  *
  * APIs exercised:
- *   - `PublicConfig.messaging.customSendMessage`
+ *   - `ChatUIConfig.messaging.customSendMessage`
  *   - `instance.messaging.addMessage`, `instance.messaging.addMessageChunk`
  *   - `StreamChunk` (`partial_item`, `complete_item`, `final_response`)
  *   - `CustomSendMessageOptions.signal`

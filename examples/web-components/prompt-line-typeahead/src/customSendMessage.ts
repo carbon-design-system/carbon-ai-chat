@@ -15,7 +15,7 @@
  * exercised end-to-end without a backend.
  *
  * APIs exercised:
- *   - `MessageRequest` / `CustomSendMessageOptions` / `ChatInstance`
+ *   - `MessageRequest` / `CustomSendMessageOptions` / `ChatUIInstance`
  *   - `instance.messaging.addMessage` with `MessageResponseTypes.TEXT`
  *
  * Start reading at: the `customSendMessage` function below.

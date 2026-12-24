@@ -19,9 +19,9 @@
  *   - `ChatCustomElement` from `@carbon/ai-chat`
  *   - `WriteableElementName.CUSTOM_HEADER`
  *   - `renderWriteableElements` prop
- *   - `PublicConfig.header.isOn` (set to `false` to hide the area entirely)
- *   - `PublicConfig.layout.showFrame`, `PublicConfig.openChatByDefault`
- *   - `PublicConfig.messaging.customSendMessage` (see `./customSendMessage.ts`)
+ *   - `ChatUIConfig.header.isOn` (set to `false` to hide the area entirely)
+ *   - `ChatUIConfig.layout.showFrame`, `ChatUIConfig.openChatByDefault`
+ *   - `ChatUIConfig.messaging.customSendMessage` (see `./customSendMessage.ts`)
  *
  * Start reading at: the `renderWriteableElements` map, then `App()`.
  */

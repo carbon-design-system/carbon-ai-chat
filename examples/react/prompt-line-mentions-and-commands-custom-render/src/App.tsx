@@ -19,9 +19,9 @@
  *
  * APIs exercised:
  *   - `ChatCustomElement`
- *   - `PublicConfig.layout.showFrame`
- *   - `PublicConfig.openChatByDefault`
- *   - `PublicConfig.promptLine.mention` + `PublicConfig.promptLine.command`
+ *   - `ChatUIConfig.layout.showFrame`
+ *   - `ChatUIConfig.openChatByDefault`
+ *   - `ChatUIConfig.promptLine.mention` + `ChatUIConfig.promptLine.command`
  *   - `mention.renderCustomToken` for chip rendering in the composer
  *   - `renderUserDefinedInputNode` for chip rendering in sent bubbles
  *   - `mention.onSelect` / `mention.onRemove` keep the structured-data sidecar
@@ -63,7 +63,7 @@ function mentionChip(id: string, label: string): React.ReactNode {
 function App() {
   const instanceRef = useRef<ChatUIInstance | null>(null);
 
-  // capture the ChatInstance early so suggestion onSelect handlers
+  // capture the ChatUIInstance early so suggestion onSelect handlers
   // (created inside a memoized config) can reach the live instance via
   // ref instead of capturing a stale closure.
   const onBeforeRender = useCallback((instance: ChatUIInstance) => {

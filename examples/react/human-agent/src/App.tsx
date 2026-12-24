@@ -17,7 +17,7 @@
  *
  * APIs exercised:
  *   - `ChatCustomElement`
- *   - `PublicConfig.serviceDeskFactory`
+ *   - `ChatUIConfig.serviceDeskFactory`
  *   - `ServiceDesk` (see `./mockServiceDesk.ts`)
  *
  * Start reading at: `Chat()` and the memoized `serviceDeskFactory`.

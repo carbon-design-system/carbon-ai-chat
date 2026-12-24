@@ -23,12 +23,12 @@
  *
  * APIs exercised:
  *   - `ChatCustomElement`
- *   - `PublicConfig.layout.showFrame`
- *   - `PublicConfig.openChatByDefault`
- *   - `PublicConfig.promptLine.expanded`
- *   - `PublicConfig.promptLine.starters` as `StartersConfig` (items + renderCustomList)
+ *   - `ChatUIConfig.layout.showFrame`
+ *   - `ChatUIConfig.openChatByDefault`
+ *   - `ChatUIConfig.promptLine.expanded`
+ *   - `ChatUIConfig.promptLine.starters` as `StartersConfig` (items + renderCustomList)
  *   - `starters.renderCustomList` (adds the "Prompt suggestions" header)
- *   - `PublicConfig.promptLine.actions` (one toggle action that enables/disables starters)
+ *   - `ChatUIConfig.promptLine.actions` (one toggle action that enables/disables starters)
  *   - `CDSAIChatAutocomplete` from `@carbon/ai-chat-components`
  *
  * Start reading at: `App()` and the `useMemo`'d `config`.

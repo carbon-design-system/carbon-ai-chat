@@ -17,7 +17,7 @@
  *
  * APIs exercised:
  *   - `<cds-aichat-custom-element>`
- *   - `PublicConfig.serviceDeskFactory`
+ *   - `ChatUIConfig.serviceDeskFactory`
  *   - `ServiceDesk` (see `./mockServiceDesk.ts`)
  *
  * Start reading at: `createServiceDeskFactory()` and `willUpdate()`.

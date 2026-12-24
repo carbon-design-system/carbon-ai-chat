@@ -17,7 +17,7 @@
  * APIs exercised:
  *   - `customSendMessage` (signature `(request, options, instance)`)
  *   - `MessageRequest.input.structured_data.user_defined`
- *   - `ChatInstance.messaging.addMessage`
+ *   - `ChatUIInstance.messaging.addMessage`
  *   - `MessageResponseTypes.TEXT`
  *
  * Start reading at: the `customSendMessage` function below.

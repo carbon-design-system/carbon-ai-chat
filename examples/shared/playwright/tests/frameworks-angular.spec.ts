@@ -19,13 +19,13 @@
  * answers one message from the mock backend.
  */
 
-import { PageObjectId } from '@carbon/ai-chat/server';
+import { PageObjectID } from '@carbon/ai-chat/server';
 import { expect, openExample, test, waitForChatReady } from '../helpers';
 
 test.beforeEach(async ({ page }) => {
   await openExample(page);
-  await page.getByTestId(PageObjectId.LAUNCHER).click();
-  await waitForChatReady(page, PageObjectId.INPUT);
+  await page.getByTestId(PageObjectID.LAUNCHER).click();
+  await waitForChatReady(page, PageObjectID.INPUT);
 });
 
 test('renders every chat element under the acme prefix', async ({ page }) => {
@@ -85,11 +85,11 @@ test('leaves the Angular checkbox to carbon-components-angular', async ({
 });
 
 test('answers a message through the prefixed build', async ({ page }) => {
-  const panel = page.getByTestId(PageObjectId.MAIN_PANEL);
+  const panel = page.getByTestId(PageObjectID.MAIN_PANEL);
   await expect(
     panel.getByText('This chat runs under the acme prefix', { exact: false })
   ).toBeVisible();
-  const input = page.getByTestId(PageObjectId.INPUT);
+  const input = page.getByTestId(PageObjectID.INPUT);
   await input.fill('hello from Angular');
   await page.keyboard.press('Enter');
   await expect(

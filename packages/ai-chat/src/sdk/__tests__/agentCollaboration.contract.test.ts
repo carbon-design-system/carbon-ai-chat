@@ -188,6 +188,29 @@ describe('SDK agent collaboration', () => {
     );
   });
 
+  it('starts the agent chat with no host call when skipConnectHumanAgentCard is set', async () => {
+    const desk = integration();
+    await withSDK(
+      async (sdk) => {
+        try {
+          await sdk.messaging.upsertMessage('auto', MessageState.COMPLETE, () =>
+            connectResponse('auto')
+          );
+          await vi.waitFor(() => expect(desk.starts).toHaveLength(1));
+          expect(desk.checksFor('auto')).toBe(1);
+          expect(desk.starts[0].message.id).toBe('auto');
+        } finally {
+          await sdk.serviceDesk.endConversation();
+        }
+      },
+      () => undefined,
+      {
+        serviceDeskFactory: desk.factory,
+        serviceDesk: { skipConnectHumanAgentCard: true },
+      }
+    );
+  });
+
   it.each([
     { hiddenBy: 'history', initiallyHidden: true },
     { hiddenBy: 'history', initiallyHidden: false },

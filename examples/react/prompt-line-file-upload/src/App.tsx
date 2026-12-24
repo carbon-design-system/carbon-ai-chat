@@ -16,9 +16,9 @@
  *
  * APIs exercised:
  *   - `ChatCustomElement`
- *   - `PublicConfig.upload.isOn`
- *   - `PublicConfig.upload.onFileUpload` (see `./mockOnFileUpload.ts`)
- *   - `PublicConfig.messaging.customSendMessage` (see `./customSendMessage.ts`)
+ *   - `ChatUIConfig.upload.isOn`
+ *   - `ChatUIConfig.upload.onFileUpload` (see `./mockOnFileUpload.ts`)
+ *   - `ChatUIConfig.messaging.customSendMessage` (see `./customSendMessage.ts`)
  *
  * Start reading at: the `config` constant below, then `./mockOnFileUpload.ts`.
  */

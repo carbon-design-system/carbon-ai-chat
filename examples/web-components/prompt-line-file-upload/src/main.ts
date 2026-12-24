@@ -16,8 +16,8 @@
  *
  * APIs exercised:
  *   - `<cds-aichat-custom-element>`
- *   - `PublicConfig.upload.isOn`
- *   - `PublicConfig.upload.onFileUpload` (see `./mockOnFileUpload.ts`)
+ *   - `ChatUIConfig.upload.isOn`
+ *   - `ChatUIConfig.upload.onFileUpload` (see `./mockOnFileUpload.ts`)
  *
  * Start reading at: the `config` constant and `./mockOnFileUpload.ts`.
  */

@@ -21,8 +21,8 @@
  * APIs exercised:
  *   - `<cds-aichat-custom-element>` (custom element)
  *   - `renderCustomRequestFooter` callback + `RenderCustomRequestFooterState`
- *   - `PublicConfig.layout.showFrame`, `PublicConfig.openChatByDefault`
- *   - `PublicConfig.messaging.customSendMessage`
+ *   - `ChatUIConfig.layout.showFrame`, `ChatUIConfig.openChatByDefault`
+ *   - `ChatUIConfig.messaging.customSendMessage`
  *
  * Start reading at: the `config` constant and `render()` below.
  */
