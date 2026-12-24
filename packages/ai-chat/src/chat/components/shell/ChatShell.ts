@@ -129,6 +129,22 @@ class ChatShell extends NativeChatView {
     this.requestUpdate();
   }
 
+  /**
+   * Starts window state again. AppShell calls it when React runs its passive
+   * effects.
+   */
+  connectWindowState(): void {
+    this.lifecycle?.connectWindowState();
+  }
+
+  /**
+   * Stops window state until the next connect. AppShell calls it when React
+   * drops its passive effects.
+   */
+  disconnectWindowState(): void {
+    this.lifecycle?.disconnectWindowState();
+  }
+
   disconnectedCallback() {
     if (this.failed) {
       this.ownerFailed = true;
@@ -155,8 +171,9 @@ class ChatShell extends NativeChatView {
     if (this.contentConnected) {
       lifecycle.publishHandles();
     }
+    const { publicStateService } = viewState.serviceManager;
     this.selectStore(
-      selectShellState,
+      (state) => selectShellState(state, publicStateService.getLive().messages),
       () => {
         lifecycle.update();
       },
@@ -267,7 +284,10 @@ class ChatShell extends NativeChatView {
         },
         (state) => ({
           panel: state.view.catastrophicErrorPanelState,
-          shell: selectShellState(state),
+          shell: selectShellState(
+            state,
+            owner.serviceManager.publicStateService.getLive().messages
+          ),
           chat: selectShellChatState(owner.serviceManager.instance.state.get()),
         }),
         () => {

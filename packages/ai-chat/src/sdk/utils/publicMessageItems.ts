@@ -24,6 +24,7 @@ import {
 } from '../../types/messaging/Messages';
 import type { HumanAgentsOnlineStatus } from '../../types/config/ServiceDeskConfig';
 import type ObjectMap from '../../types/utilities/ObjectMap';
+import { reportScan } from './messageScans';
 import type { AppStateMessages } from '../../types/state/ChatMessagesState';
 import {
   getRequestBubbleText,
@@ -382,7 +383,7 @@ function planGroups(
  * Plans every entry the list draws, in its order: each top-level local item of a message that's in
  * `messageIDs`, then the items nested in it, depth first.
  */
-export function planMessageItems(
+function planMessageItems(
   messageIDs: readonly string[],
   allMessagesByID: ObjectMap<Message>,
   allMessageItemsByID: ObjectMap<LocalMessageItem>,
@@ -392,8 +393,30 @@ export function planMessageItems(
     messageIDs,
     allMessagesByID,
     allMessageItemsByID,
-    localMessageIDs,
+    localMessageIDs: plannedLocalIDs(
+      messageIDs,
+      allMessageItemsByID,
+      localMessageIDs
+    ),
   }).flatMap(({ plans }) => plans);
+}
+
+/**
+ * The local IDs to plan for `messageIDs`: for one message, its own top-level IDs from the list's
+ * index, in list order, so planning it doesn't walk the transcript. Otherwise, the whole list.
+ */
+function plannedLocalIDs(
+  messageIDs: readonly string[],
+  allMessageItemsByID: ObjectMap<LocalMessageItem>,
+  localMessageIDs: readonly string[]
+): readonly string[] {
+  if (messageIDs.length !== 1) {
+    return localMessageIDs;
+  }
+  const index = localIDsByMessage(localMessageIDs, allMessageItemsByID);
+  const localIDs = index ? (index.get(messageIDs[0]) ?? []) : localMessageIDs;
+  reportScan('plan one message', localIDs.length);
+  return localIDs;
 }
 
 /**

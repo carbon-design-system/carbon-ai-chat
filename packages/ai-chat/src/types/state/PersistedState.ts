@@ -43,17 +43,23 @@ interface PersistedState {
    * {@link ChatInstance.updateAssistantUnreadIndicatorVisibility} and will display an empty circle on
    * the launcher. This setting is overridden if there are any unread human agent messages in which case a circle
    * with a number is displayed.
+   *
+   * @deprecated Removed in 2.0.0, with the built-in launcher.
    */
   showUnreadIndicator: boolean;
 
   /**
    * Indicates if the launcher should be in the expanded state. A restored session always starts with this false.
+   *
+   * @deprecated Removed in 2.0.0, with the built-in launcher.
    */
   launcherIsExpanded: boolean;
 
   /**
    * Determines if the launcher should start a timer to show its expanded state. A restored session always starts with
    * this false.
+   *
+   * @deprecated Removed in 2.0.0, with the built-in launcher.
    */
   launcherShouldStartCallToActionCounterIfEnabled: boolean;
 
