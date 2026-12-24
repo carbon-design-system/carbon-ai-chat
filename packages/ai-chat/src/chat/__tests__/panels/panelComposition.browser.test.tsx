@@ -17,7 +17,7 @@ import {
   ButtonItemType,
   MessageResponseTypes,
 } from '../../../types/messaging/Messages';
-import { PanelType } from '../../../types/instance/apiTypes';
+import { PanelType, ViewType } from '../../../types/instance/apiTypes';
 import type {
   ServiceDesk,
   ServiceDeskCallback,
@@ -29,7 +29,9 @@ import {
   DANA,
   allByRole,
   byRole,
+  changeView,
   contractSetup,
+  recordEvents,
   shownText,
 } from '../helpers/contract';
 import {
@@ -730,6 +732,68 @@ describe('native panel composition', () => {
       `${BusEventType.CUSTOM_PANEL_CLOSE} true`,
     ]);
     await host.unmount();
+  });
+
+  // Hiding the window cancels the panel's CSS animation, so its frame never
+  // reports that the transition ended.
+  describe('the chat window closing partway through a custom panel transition', () => {
+    async function hideOnceAnimating(host: PanelHost, start: () => unknown) {
+      const frame = panelFrame(host, 'custom');
+      const animating = new Promise<void>((resolve) => {
+        frame.addEventListener('animationstart', function started(event) {
+          if (event.target === frame) {
+            frame.removeEventListener('animationstart', started);
+            resolve();
+          }
+        });
+      });
+      await act(async () => {
+        await start();
+        await animating;
+      });
+      await changeView(host.instance, ViewType.LAUNCHER);
+      await waitFor(() => expect(isVisible(frame)).toBe(false));
+    }
+
+    for (const layout of ['float', 'sidebar'] as HostLayout[]) {
+      it(`fires the open that was waiting (${layout})`, async () => {
+        const host = await prepareHost('react', layout);
+        const { instance } = host;
+        const events = recordEvents(instance, PANEL_EVENTS);
+        await hideOnceAnimating(host, () =>
+          instance.customPanels.getPanel().open({ title: 'Half open' })
+        );
+        await waitFor(() =>
+          expect(events.types()).toEqual(PANEL_EVENTS.slice(0, 2))
+        );
+
+        // Showing the window again runs the animation afresh, and that end
+        // must not report the open twice.
+        await changeView(instance, ViewType.MAIN_WINDOW);
+        await waitFor(() =>
+          expect(
+            panelFrame(host, 'custom').classList.contains('panel--open')
+          ).toBe(true)
+        );
+        expect(events.types()).toEqual(PANEL_EVENTS.slice(0, 2));
+        await host.unmount();
+      });
+
+      it(`fires the close that was waiting (${layout})`, async () => {
+        const host = await prepareHost('react', layout);
+        const { instance } = host;
+        const events = recordEvents(instance, PANEL_EVENTS);
+        await act(() =>
+          instance.customPanels.getPanel().open({ title: 'Half closed' })
+        );
+        await waitFor(() => expect(events.types()).toHaveLength(2));
+        await hideOnceAnimating(host, () =>
+          instance.customPanels.getPanel().close()
+        );
+        await waitFor(() => expect(events.types()).toEqual(PANEL_EVENTS));
+        await host.unmount();
+      });
+    }
   });
 
   describe('a panel that covers the custom panel', () => {

@@ -538,6 +538,18 @@ describe('default custom panel changes that overlap', () => {
     expect(events.types()).toEqual(OPEN_EVENTS);
   });
 
+  it('fires the open still waiting for its transition once when the chat window closes', async () => {
+    const { instance } = await mountOpen();
+    const events = recordEvents(instance, PANEL_EVENTS);
+    await openPanel(instance);
+    expect(events.types()).toEqual([BusEventType.CUSTOM_PANEL_PRE_OPEN]);
+    await changeView(instance, ViewType.LAUNCHER);
+    expect(events.types()).toEqual(OPEN_EVENTS);
+    // A short wait to show it fires only once.
+    await pause(300);
+    expect(events.types()).toEqual(OPEN_EVENTS);
+  });
+
   it('leaves the panel closed when a restart runs while pre:open waits', async () => {
     const { instance } = await mountOpen();
     const entered = deferred();

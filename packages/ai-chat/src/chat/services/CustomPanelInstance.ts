@@ -162,7 +162,8 @@ function finishDefaultPanelTransition(serviceManager: ServiceManager) {
 
 /**
  * Lets the drawn panels say whether the default panel's frame runs a transition for a change. Returns the function
- * that stops it; a change still waiting then gets its post event at once.
+ * that stops it; a change still waiting then gets its post event at once. So does one still waiting when the chat
+ * window closes, because hiding the frame cancels its animation and the end never comes.
  */
 function watchDefaultPanelTransitions(
   serviceManager: ServiceManager,
@@ -170,7 +171,17 @@ function watchDefaultPanelTransitions(
 ) {
   const events = defaultPanelEventsOf(serviceManager);
   events.willTransition = willTransition;
+  const store = chatStore(serviceManager);
+  const unsubscribe = store.subscribe(() => {
+    if (
+      events.pending !== undefined &&
+      !store.getState().view.persistedToBrowserStorage.viewState.mainWindow
+    ) {
+      settleDefaultPanelChange(serviceManager);
+    }
+  });
   return () => {
+    unsubscribe();
     if (events.willTransition === willTransition) {
       events.willTransition = undefined;
       settleDefaultPanelChange(serviceManager);
