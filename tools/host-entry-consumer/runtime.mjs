@@ -14,8 +14,8 @@ import { build, preview } from 'vite';
 /**
  * The host entries, by folder and tag suffix. The `cds-aichat` entry and the
  * deprecated `cds-aichat-custom-element` entry each register both of those
- * tags; the alias tag's class is a subclass of the default export. The 1.x
- * entries load through the `dist` alias, as 1.x hosts import them.
+ * tags, each under its own class, and default-export the class of their own
+ * tag. The 1.x entries load through the `dist` alias, as 1.x hosts import them.
  */
 const HOSTS = [
   { folder: 'cds-aichat-container', suffix: 'aichat-container', dist: true },
@@ -41,13 +41,10 @@ async function prepareHost(consumer, tree, host) {
   const script = `
 import Host from '${specifier}';
 const tag = '${prefix}-${host.suffix}';
-const registers = (name) => {
-  const registered = customElements.get(name);
-  return registered === Host || registered?.prototype instanceof Host;
-};
-if (!registers(tag)) throw new Error('The default host export must register its tag.');
+if (customElements.get(tag) !== Host) throw new Error('The default host export must register its tag.');
 for (const other of ${JSON.stringify(host.alsoRegisters ?? [])}) {
-  if (!registers('${prefix}-' + other)) throw new Error('The entry must also register ${prefix}-' + other + '.');
+  const name = '${prefix}-' + other;
+  if (customElements.get(name)?.is !== name) throw new Error('The entry must also register ' + name + '.');
 }
 const attributes = Host.observedAttributes;
 window.hostRuntime = {
@@ -55,7 +52,7 @@ window.hostRuntime = {
   tag: 'cds-${host.suffix}', actualTag: tag, attributes,
   properties: [...Host.elementProperties].filter(([, options]) => !options.state)
     .map(([name, options]) => ({ name, attribute: options.attribute ?? true, type: options.type?.name })),
-  defaultExportRegistered: registers(tag),
+  defaultExportRegistered: customElements.get(tag) === Host,
 };
 window.hostInstances = [];
 window.hostSends = [];
