@@ -10,7 +10,7 @@
 /**
  * Compiled under `strict: true` by sdkTypes.test.ts and never run. Every line must compile, and every
  * `@ts-expect-error` must fail to. The spec also reads the `*Probe` aliases to check that
- * `PublicConfig` is not assignable to `ChatSDKConfig`.
+ * `ChatUIConfig` is not assignable to `ChatSDKConfig`.
  */
 
 import {
@@ -132,7 +132,7 @@ export const prebuiltFromSdk: ChatUIConfig = {
   serviceDesk: { allowReconnect: false, skipConnectHumanAgentCard: true },
 };
 
-// Callbacks on the full config still receive ChatInstance, and onError still receives OnErrorData.
+// Callbacks on the full config still receive ChatUIInstance, and onError still receives ChatUIErrorData.
 export const prebuilt: ChatUIConfig = {
   messaging: {
     customSendMessage: (_request, _options, instance) => {
@@ -151,7 +151,7 @@ export const prebuilt: ChatUIConfig = {
     return serviceDesk;
   },
   onError: (data) => {
-    // Contextually typed, so this fails if PublicConfig stops restating onError with OnErrorData.
+    // Contextually typed, so this fails if ChatUIConfig stops restating onError with ChatUIErrorData.
     const catastrophic: boolean | undefined = data.catastrophicErrorType;
     return catastrophic;
   },

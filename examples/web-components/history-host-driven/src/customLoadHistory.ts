@@ -8,7 +8,7 @@
  */
 
 /**
- * Mock implementation of `PublicConfig.messaging.customLoadHistory`.
+ * Mock implementation of `ChatUIConfig.messaging.customLoadHistory`.
  *
  * Demonstrates: returning a deterministic alternating sequence of
  * `MessageRequest` and `MessageResponse` items wrapped as `HistoryItem`

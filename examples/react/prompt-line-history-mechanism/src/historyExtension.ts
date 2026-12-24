@@ -18,7 +18,7 @@
  * APIs exercised:
  *   - `Extension.create` + `addKeyboardShortcuts` from `@tiptap/core`
  *   - `getRawText` / `textToDoc` from `@carbon/ai-chat`
- *   - `ChatInstance.input.updateContent` from `@carbon/ai-chat`
+ *   - `ChatUIInstance.input.updateContent` from `@carbon/ai-chat`
  *
  * Start reading at: `HistoryState`, then `createHistoryExtension`.
  */

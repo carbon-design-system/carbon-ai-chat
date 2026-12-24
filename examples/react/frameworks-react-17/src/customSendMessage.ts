@@ -15,8 +15,8 @@
  * legacy render path rather than on chat configuration.
  *
  * APIs exercised:
- *   - `customSendMessage` signature from `PublicConfig.messaging`
- *   - `ChatInstance.messaging.addMessage`
+ *   - `customSendMessage` signature from `ChatUIConfig.messaging`
+ *   - `ChatUIInstance.messaging.addMessage`
  *   - `MessageResponseTypes.TEXT`
  *
  * Start reading at: the `customSendMessage` function declaration below.

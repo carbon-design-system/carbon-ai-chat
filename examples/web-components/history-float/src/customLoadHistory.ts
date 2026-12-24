@@ -16,7 +16,7 @@
  * locally to keep the example dependency-free.
  *
  * APIs exercised:
- *   - `PublicConfig.messaging.customLoadHistory`
+ *   - `ChatUIConfig.messaging.customLoadHistory`
  *   - `HistoryItem`, `MessageRequest`, `MessageResponse`
  *
  * Start reading at: `customLoadHistory`.

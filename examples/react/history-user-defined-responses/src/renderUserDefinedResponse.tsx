@@ -16,7 +16,7 @@
  *
  * APIs exercised:
  *   - `RenderUserDefinedState`
- *   - `ChatInstance`
+ *   - `ChatUIInstance`
  *
  * Start reading at: `renderUserDefinedResponseFactory`.
  */

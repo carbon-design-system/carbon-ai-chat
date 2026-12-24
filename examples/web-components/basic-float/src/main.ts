@@ -16,7 +16,7 @@
  *
  * APIs exercised:
  *   - `<cds-aichat-container>` (custom element)
- *   - `PublicConfig.messaging.customSendMessage` (see `./customSendMessage.ts`)
+ *   - `ChatUIConfig.messaging.customSendMessage` (see `./customSendMessage.ts`)
  *
  * Start reading at: the `config` constant and the `Demo` element below.
  */

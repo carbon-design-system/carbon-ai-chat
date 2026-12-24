@@ -17,7 +17,7 @@
  *
  * APIs exercised:
  *   - `<acme-aichat-container>` (the prefixed `<cds-aichat-container>`)
- *   - `PublicConfig.messaging.customSendMessage` (see `./customSendMessage.ts`)
+ *   - `ChatUIConfig.messaging.customSendMessage` (see `./customSendMessage.ts`)
  *   - `<cds-checkbox>` from `carbon-components-angular`
  *
  * Start reading at: the imports and the `template` below.

@@ -19,8 +19,8 @@
  *   - `<cds-aichat-custom-element>` (custom element)
  *   - `WriteableElementName.CUSTOM_HEADER`
  *   - `onBeforeRender` callback + `instance.writeableElements`
- *   - `PublicConfig.layout.showFrame`, `PublicConfig.openChatByDefault`
- *   - `PublicConfig.messaging.customSendMessage` (see `./customSendMessage.ts`)
+ *   - `ChatUIConfig.layout.showFrame`, `ChatUIConfig.openChatByDefault`
+ *   - `ChatUIConfig.messaging.customSendMessage` (see `./customSendMessage.ts`)
  *
  * Start reading at: the `onBeforeRender` handler in `Demo.render()`.
  */

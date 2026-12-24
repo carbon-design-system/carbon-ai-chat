@@ -13,7 +13,7 @@
  *
  * Covers this example's one concern — the chat docked as a side panel with the
  * shipped `cds-aichat-sidebar` layout classes, opened and closed from a host
- * header toggle that calls `ChatInstance.changeView` — plus the baseline: it
+ * header toggle that calls `ChatUIInstance.changeView` — plus the baseline: it
  * mounts open with no console errors. The toggle test drives the keyboard
  * path and checks the panel returns at the default 360px width. Focus loss
  * on the toggle is recorded as a fixme.

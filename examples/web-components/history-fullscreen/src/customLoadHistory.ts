@@ -8,7 +8,7 @@
  */
 
 /**
- * Mock implementation of `PublicConfig.messaging.customLoadHistory`.
+ * Mock implementation of `ChatUIConfig.messaging.customLoadHistory`.
  *
  * Demonstrates: how to materialize a `HistoryItem[]` transcript on demand,
  * pairing a user `MessageRequest` with a synthetic `MessageResponse` so

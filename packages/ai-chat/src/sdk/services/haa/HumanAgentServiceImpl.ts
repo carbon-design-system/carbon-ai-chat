@@ -2022,7 +2022,7 @@ class ServiceDeskCallbackImpl<
    * sparingly. Also, the value provided here must be JSON serializable.
    *
    * When Carbon AI Chat is reloaded, the data provided here will be returned to the service desk via the
-   * ServiceDeskFactoryParameters.persistedState property.
+   * ServiceDeskFactoryOptions.persistedState property.
    *
    * @param state The state to update.
    * @param mergeWithCurrent Indicates if the new state should be merged into the existing state. If false, then the

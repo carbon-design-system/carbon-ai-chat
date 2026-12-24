@@ -10,7 +10,7 @@
  * host page.
  *
  * Runs against both the React and Web Components examples. Each host captures
- * the `ChatInstance` in `onBeforeRender` and, from its own "Insert a different
+ * the `ChatUIInstance` in `onBeforeRender` and, from its own "Insert a different
  * conversation" button, calls `clearConversation()` and `insertHistory()`.
  *
  * Checks only the mount: the chat input and the host's insert button. The
