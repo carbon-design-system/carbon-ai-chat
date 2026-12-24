@@ -99,8 +99,9 @@ describe('header.hideMinimizeButton', () => {
 
   it('shows the close button by default', async () => {
     await openWithHeader({});
-    expect(byTestId(PageObjectId.CLOSE_CHAT)).not.toBeNull();
     expect(allByRole('button', STRINGS.launcher_isOpen)).toHaveLength(1);
+    const closeButton = getByTestId(PageObjectId.CLOSE_CHAT);
+    expect(shownText(closeButton)).toContain(STRINGS.launcher_isOpen);
   });
 
   it('removes the close button when true', async () => {

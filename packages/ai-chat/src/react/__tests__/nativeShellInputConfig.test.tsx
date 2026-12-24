@@ -31,6 +31,18 @@ const wrappers = [
   ['ChatCustomElement', ChatCustomElement],
 ] as const;
 
+/** The configured "Edit" action's button, or null before it renders. */
+function editAction(root: ParentNode | null | undefined): HTMLElement | null {
+  const buttons = root?.querySelectorAll<HTMLElement>(
+    'cds-aichat-input-actions cds-icon-button'
+  );
+  return (
+    Array.from(buttons ?? []).find(
+      (button) => button.textContent.trim() === 'Edit'
+    ) ?? null
+  );
+}
+
 async function boot(
   Wrapper: (typeof wrappers)[number][1],
   props: Partial<ChatContainerProps>
@@ -89,7 +101,6 @@ describe.each(wrappers)('input configuration through %s', (_name, Wrapper) => {
             text: 'Edit',
             icon: Edit,
             fixed: true,
-            testId: 'configured-action',
             onClick,
           },
         ],
@@ -109,9 +120,7 @@ describe.each(wrappers)('input configuration through %s', (_name, Wrapper) => {
         observed = {
           actions: input?.inputActions,
           mention: input?.mention,
-          action: input?.querySelector<HTMLElement>(
-            '[data-testid="configured-action"]'
-          ),
+          action: editAction(input),
           home: container.shadowRoot.querySelector('cds-aichat-home-screen'),
         };
       },
@@ -159,7 +168,6 @@ describe.each(wrappers)('input configuration through %s', (_name, Wrapper) => {
             text: 'Edit',
             icon: Edit,
             fixed: true,
-            testId: 'restored-action',
             onClick,
           },
         ],
@@ -168,11 +176,7 @@ describe.each(wrappers)('input configuration through %s', (_name, Wrapper) => {
     });
     expect(f.root.querySelector('cds-aichat-chat-input')).toBeNull();
     act(() => removeComposer());
-    await waitFor(() =>
-      expect(
-        f.root.querySelector('[data-testid="restored-action"]')
-      ).not.toBeNull()
-    );
+    await waitFor(() => expect(editAction(f.root)).not.toBeNull());
     const input = f.root.querySelector<ChatInput>('cds-aichat-chat-input');
     expect(input.inputActions).toEqual([
       expect.objectContaining({
@@ -180,7 +184,7 @@ describe.each(wrappers)('input configuration through %s', (_name, Wrapper) => {
         icon: expect.objectContaining({ elem: 'svg', size: 16 }),
       }),
     ]);
-    input.querySelector<HTMLElement>('[data-testid="restored-action"]').click();
+    editAction(input).click();
     expect(onClick).toHaveBeenCalledTimes(1);
     expect(onError).not.toHaveBeenCalled();
   });
@@ -215,7 +219,6 @@ describe.each(wrappers)('input configuration through %s', (_name, Wrapper) => {
             text: 'Edit',
             icon: Edit,
             fixed: true,
-            testId: 'restored-action',
             onClick: vi.fn(),
           },
         ],
@@ -226,11 +229,7 @@ describe.each(wrappers)('input configuration through %s', (_name, Wrapper) => {
     expect(firstUpdate.size).toBe(0);
 
     removeComposer();
-    await waitFor(() =>
-      expect(
-        f.root.querySelector('[data-testid="restored-action"]')
-      ).not.toBeNull()
-    );
+    await waitFor(() => expect(editAction(f.root)).not.toBeNull());
     const input = f.root.querySelector<ChatInput>('cds-aichat-chat-input');
     expect(firstUpdate.has(input)).toBe(true);
     expect(firstUpdate.get(input)).toEqual([

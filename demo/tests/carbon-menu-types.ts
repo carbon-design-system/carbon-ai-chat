@@ -17,7 +17,6 @@ const item: BaseOverflowMenuItem = {
   text: 'Open example',
   onClick: () => {},
   target: '_blank',
-  testId: 'example-action',
   id: 'example',
 };
 const toolbarAction: ToolbarAction = {
@@ -31,7 +30,6 @@ const menuOption: CustomMenuOption = {
   href: item.href,
   target: item.target,
   disabled: item.disabled,
-  testId: item.testId,
 };
 
 export { item, toolbarAction, menuOption };

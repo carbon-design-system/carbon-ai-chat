@@ -199,7 +199,6 @@ for (const framework of HOSTS) {
           (_, index) => ({
             id: `focus-action-${index}`,
             text: `Action ${index + 1}`,
-            testId: `focus-action-${index}`,
             icon: Add16,
             onClick: () => {},
           })

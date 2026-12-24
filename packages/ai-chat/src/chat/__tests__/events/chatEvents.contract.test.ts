@@ -105,8 +105,8 @@ describe('header:menuClick from the overflow menu', () => {
     const { instance } = await openConversation({
       header: {
         menuOptions: [
-          { text: 'Option A', handler: handlerA, testId: 'contract-a' },
-          { text: 'Option B', handler: handlerB, testId: 'contract-b' },
+          { text: 'Option A', handler: handlerA },
+          { text: 'Option B', handler: handlerB },
         ],
       },
     });
@@ -115,7 +115,7 @@ describe('header:menuClick from the overflow menu', () => {
       handler: (event: BusEventHeaderMenuClick) => order.push(event.clickType),
     });
     const events = recordEvents(instance, [BusEventType.HEADER_MENU_CLICK]);
-    await click(getByTestId('contract-b'));
+    await click(byRole('menuitem', 'Option B'));
     // Only the item event is pinned. In jsdom the item's click also bubbles to
     // the menu button, which fires a second, overflowMenuOpened event; whether
     // a browser does the same is unverified (MAIN-NOTES M46).
@@ -140,11 +140,11 @@ describe('header:menuClick from the overflow menu', () => {
     const { instance } = await openConversation({
       homescreen: { isOn: true, greeting: 'Welcome' },
       header: {
-        menuOptions: [{ text: 'Option A', handler, testId: 'contract-a' }],
+        menuOptions: [{ text: 'Option A', handler }],
       },
     });
     const events = recordEvents(instance, [BusEventType.HEADER_MENU_CLICK]);
-    await click(getByTestId('contract-a'));
+    await click(byRole('menuitem', 'Option A'));
     expect(
       menuClicks(events, HeaderMenuClickType.OVERFLOW_MENU_ITEM).map(summary)
     ).toEqual([
@@ -193,13 +193,10 @@ describe('header:menuClick from the overflow menu', () => {
   it('fires no overflowMenuItem for a link option', async () => {
     const { instance } = await openConversation({
       header: {
-        menuOptions: [
-          { text: 'Docs', href: '#contract-docs', testId: 'contract-link' },
-        ],
+        menuOptions: [{ text: 'Docs', href: '#contract-docs' }],
       },
     });
-    const option = getByTestId('contract-link');
-    expect(byRole('menuitem', 'Docs')).toBe(option);
+    const option = byRole('menuitem', 'Docs');
     // Carbon v12 menu items have no anchor. Activating the option opens its
     // href, so the click below lands on real navigation rather than nothing.
     const open = vi.spyOn(window, 'open').mockReturnValue(null);
@@ -386,9 +383,7 @@ describe('a throwing handler for an event the user fires', () => {
     const optionHandler = vi.fn();
     const { instance } = await openConversation({
       header: {
-        menuOptions: [
-          { text: 'Option A', handler: optionHandler, testId: 'contract-a' },
-        ],
+        menuOptions: [{ text: 'Option A', handler: optionHandler }],
       },
     });
     handlerErrors.watch();
@@ -397,7 +392,7 @@ describe('a throwing handler for an event the user fires', () => {
       type: BusEventType.HEADER_MENU_CLICK,
       handler: thrower(error),
     });
-    await click(getByTestId('contract-a'));
+    await click(byRole('menuitem', 'Option A'));
     await handlerErrors.expectLogged(BusEventType.HEADER_MENU_CLICK, error);
     expect(optionHandler).toHaveBeenCalledTimes(1);
   });

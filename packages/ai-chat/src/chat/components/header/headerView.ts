@@ -15,6 +15,7 @@ import BottomPanelClose16 from '@carbon/icons/es/bottom-panel--close/16.js';
 import BottomPanelOpen16 from '@carbon/icons/es/bottom-panel--open/16.js';
 import SubtractLarge16 from '@carbon/icons/es/subtract--large/16.js';
 import { BUTTON_SIZE } from '@carbon/web-components/es/components/button/defs.js';
+import { setActionTestId } from '@carbon/ai-chat-components/es/globals/utils/action-test-id.js';
 import type { ToolbarAction } from '@carbon/ai-chat-components/es/react/toolbar.js';
 import {
   MinimizeButtonIconType,
@@ -92,14 +93,14 @@ function deriveHeaderActions({
         icon = isOpen ? BottomPanelClose16 : BottomPanelOpen16;
         break;
     }
-    actions.push({
+    const closeAction: ToolbarAction = {
       text: closeButtonLabel ?? '',
       icon,
       onClick: onClose,
       size: BUTTON_SIZE.MEDIUM,
       fixed: true,
-      testId: PageObjectId.CLOSE_CHAT,
-    });
+    };
+    actions.push(setActionTestId(closeAction, PageObjectId.CLOSE_CHAT));
   }
   return actions;
 }
@@ -157,7 +158,6 @@ function deriveHeaderNavigation({
       href: option?.href,
       target: option?.target,
       disabled: option?.disabled,
-      testId: option?.testId,
     };
   });
   const navigationType = overflowItems

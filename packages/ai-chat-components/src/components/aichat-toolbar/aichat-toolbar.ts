@@ -29,6 +29,7 @@ import {
   suppressMenuItemSpaceScroll,
   stopMenuClickPropagation,
 } from '../../globals/utils/menu-item-activation.js';
+import { getActionTestId } from '../../globals/utils/action-test-id.js';
 import { PageObjectId } from '../../testing/PageObjectId.js';
 import { isDirectionRTL } from '../../globals/utils/rtl-utils.js';
 
@@ -289,7 +290,6 @@ class CDSAIChatToolbar extends LitElement {
           align=${tooltipAlign}
           @click=${action.onClick}
           ?data-fixed=${action.fixed}
-          data-testid=${action.testId || nothing}
           ?disabled=${action.disabled}
           enter-delay-ms="0"
           feedback=${feedback}
@@ -315,7 +315,7 @@ class CDSAIChatToolbar extends LitElement {
         ?data-fixed=${action.fixed}
         data-pressed=${isSelected !== undefined ? String(isSelected) : nothing}
         ?data-selected=${isSelected === true}
-        data-testid=${action.testId || nothing}
+        data-testid=${getActionTestId(action) ?? nothing}
         ?disabled=${action.disabled}
         enter-delay-ms="0"
         href=${action.href || nothing}
@@ -460,7 +460,7 @@ class CDSAIChatToolbar extends LitElement {
                                   ? String(item.isSelected)
                                   : nothing
                               }
-                              data-testid=${item.testId || nothing}
+                              data-testid=${getActionTestId(item) ?? nothing}
                               @keydown=${suppressMenuItemSpaceScroll}
                               @click=${() => activateOverflowMenuItem(item)}>
                             </cds-menu-item>

@@ -80,12 +80,33 @@ function action(
   text: string,
   extra: Partial<ToolbarAction> = {}
 ): ToolbarAction {
-  return { text, icon, id: text, testId: text, ...extra };
+  return { text, icon, id: text, ...extra };
 }
 async function click(view: InputActions, selector: string) {
   const element = view.querySelector<HTMLElement>(selector);
   expect(element).not.toBeNull();
   element.click();
+  await view.updateComplete;
+}
+/** The text of an action, shown as an icon button or as a menu item. */
+function actionText(node: Element): string {
+  return node.localName === 'cds-menu-item'
+    ? (node as HTMLElement & { label: string }).label
+    : node.textContent.trim();
+}
+function findAction(
+  view: InputActions,
+  text: string,
+  tag = 'cds-icon-button, cds-menu-item'
+) {
+  const element = [...view.querySelectorAll<HTMLElement>(tag)].find(
+    (node) => actionText(node) === text
+  );
+  expect(element, text).toBeDefined();
+  return element;
+}
+async function clickAction(view: InputActions, text: string, tag?: string) {
+  findAction(view, text, tag).click();
   await view.updateComplete;
 }
 
@@ -120,11 +141,9 @@ it('keeps compact labels, icons, disabled rules and action callback behavior', a
     label: string;
   };
   expect(menu.label).toBe('Actions');
-  expect(
-    view.querySelector('[data-testid="Disabled"]').hasAttribute('disabled')
-  ).toBe(true);
+  expect(findAction(view, 'Disabled').hasAttribute('disabled')).toBe(true);
   expect(view.transformIcon).toHaveBeenCalledWith(icon, 16);
-  await click(view, '[data-testid="Select"]');
+  await clickAction(view, 'Select');
   expect(selected).toHaveBeenCalledTimes(1);
   expect(view.querySelector('cds-menu')).toBe(null);
   view.disabled = true;
@@ -141,7 +160,7 @@ it.each([undefined, '_blank'])(
       action('Link', { href: '/target', target, onClick: callback }),
     ]);
     await click(view, '[data-input-actions-trigger]');
-    await click(view, '[data-testid="Link"]');
+    await clickAction(view, 'Link');
     expect(open).toHaveBeenCalledWith('/target', target || '_self');
     expect(callback).not.toHaveBeenCalled();
   }
@@ -158,18 +177,15 @@ it('keeps fixed actions after the mounted overflow trigger and only trailing ord
     true
   );
   const row = view.querySelector('.cds-aichat-input-inline-actions');
-  expect(
-    [...row.children].map((child) => child.getAttribute('data-testid'))
-  ).toEqual([
+  expect([...row.children].map(actionText)).toEqual([
     'One',
     'Two',
     'Three',
-    'cds-aichat-input-actions-overflow-trigger',
+    // The overflow trigger.
+    'Actions',
     'Fixed',
   ]);
-  expect(
-    row.querySelector('[data-testid="Fixed"]').hasAttribute('data-fixed')
-  ).toBe(true);
+  expect(findAction(view, 'Fixed').hasAttribute('data-fixed')).toBe(true);
   expect(row.hasAttribute('data-measuring')).toBe(true);
   const call = vi.mocked(connectInputActionsOverflow).mock.calls[0];
   expect(call[1]).toBe(3);
@@ -203,13 +219,13 @@ it('keeps inline and overflow links, global disabling, and per-action disabling'
     ],
     true
   );
-  await click(view, '[data-testid="Inline"]');
+  await clickAction(view, 'Inline');
   expect(open).toHaveBeenCalledWith('/inline', '_self');
   const overflow = vi.mocked(connectInputActionsOverflow).mock.calls[0];
   overflow[2](2);
   await view.updateComplete;
   await click(view, '[data-input-actions-trigger]');
-  await click(view, 'cds-menu-item[data-testid="Overflow"]');
+  await clickAction(view, 'Overflow', 'cds-menu-item');
   expect(open).toHaveBeenCalledWith('/overflow', '_blank');
   view.disabled = true;
   await view.updateComplete;
@@ -301,7 +317,7 @@ it.each([false, true])(
     if (!expanded) {
       await click(view, '[data-input-actions-trigger]');
     }
-    const button = view.querySelector<HTMLElement>('[data-testid="One"]');
+    const button = findAction(view, 'One');
     const uncaught = vi.fn((event: ErrorEvent) => {
       if (event.error === failure) {
         event.preventDefault();

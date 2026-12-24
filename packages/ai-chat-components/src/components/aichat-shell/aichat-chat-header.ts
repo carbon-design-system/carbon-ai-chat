@@ -358,7 +358,6 @@ class CdsAiChatChatHeader extends LitElement {
           kind=${item.danger ? 'danger' : 'default'}
           danger-description=${item.dangerDescription || nothing}
           ?disabled=${item.disabled}
-          data-testid=${item.testId || nothing}
           @keydown=${suppressMenuItemSpaceScroll}
           @click=${() => activateOverflowMenuItem(item)}>
         </cds-menu-item>

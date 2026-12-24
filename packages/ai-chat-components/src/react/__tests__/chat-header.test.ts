@@ -38,7 +38,6 @@ test('clears omitted actions on mount and after an action is removed', async () 
       content: [{ elem: 'path', attrs: { d: 'M2 8h12' } }],
     },
     onClick,
-    testId: 'header-action',
   };
   const render = async (actions?: (typeof action)[]) => {
     await act(async () => {
@@ -60,17 +59,15 @@ test('clears omitted actions on mount and after an action is removed', async () 
   expect(initial.toolbar.actions).toEqual([]);
 
   const added = await render([action]);
-  const button = added.toolbar.shadowRoot!.querySelector<HTMLElement>(
-    '[data-testid="header-action"]'
-  )!;
-  expect(button).not.toBeNull();
+  const findButton = (toolbar: ToolbarElement) =>
+    toolbar.shadowRoot!.querySelector<HTMLElement>('cds-icon-button');
+  const button = findButton(added.toolbar)!;
+  expect(button.textContent).toContain('Run action');
   button.click();
   expect(onClick).toHaveBeenCalledTimes(1);
 
   const removed = await render();
   expect(removed.header.actions).toEqual([]);
   expect(removed.toolbar.actions).toEqual([]);
-  expect(
-    removed.toolbar.shadowRoot!.querySelector('[data-testid="header-action"]')
-  ).toBeNull();
+  expect(findButton(removed.toolbar)).toBeNull();
 });

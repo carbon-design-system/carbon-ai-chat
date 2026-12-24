@@ -16,6 +16,7 @@ import {
 import { LitElement } from 'lit';
 import '../index.js';
 import Toolbar, { Action } from '../src/toolbar.js';
+import { setActionTestId } from '../../../globals/utils/action-test-id.js';
 import Version16 from '@carbon/icons/es/version/16.js';
 import Download16 from '@carbon/icons/es/download/16.js';
 import Share16 from '@carbon/icons/es/share/16.js';
@@ -99,6 +100,29 @@ describe('toolbar', function () {
     ).to.exist;
     expect(overflowMenu.querySelector('cds-overflow-menu-body')).to.not.exist;
     expect(overflowMenu.getAttribute('menu-alignment')).to.equal('bottom-end');
+  });
+
+  it("renders the chat's test ID on its action, in the row and in the overflow menu", async () => {
+    const actions = actionLists['Advanced list'].map((action, index) =>
+      // The React wrapper copies each action, so the ID must survive a copy.
+      ({ ...setActionTestId({ ...action }, `action-${index}`) })
+    );
+    const wrapper = await fixture<HTMLDivElement>(html`
+      <div style="width: 120px;">
+        <cds-aichat-toolbar overflow .actions=${actions}></cds-aichat-toolbar>
+      </div>
+    `);
+    const { shadowRoot } = wrapper.querySelector(
+      'cds-aichat-toolbar'
+    ) as Toolbar;
+    const rendered = (tag: string) =>
+      Array.from(shadowRoot!.querySelectorAll(`${tag}[data-testid]`)).map(
+        (node) => node.getAttribute('data-testid')
+      );
+    await waitUntil(() => rendered('cds-menu-item').length > 0);
+    expect(
+      [...rendered('cds-icon-button'), ...rendered('cds-menu-item')].sort()
+    ).to.deep.equal(actions.map((_, index) => `action-${index}`));
   });
 
   it('opens an overflowing toolbar and accepts keyboard input', async () => {

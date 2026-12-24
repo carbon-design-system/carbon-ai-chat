@@ -68,7 +68,6 @@ function actionsFor(expanded: boolean, probe: ActionsProbe) {
         ...Array.from({ length: 12 }, (_, index) => ({
           id: `action-${index}`,
           text: `Action ${index + 1}`,
-          testId: `input-action-${index}`,
           icon,
           ...(index === 0
             ? { href: 'https://example.com/inline' }
@@ -79,7 +78,6 @@ function actionsFor(expanded: boolean, probe: ActionsProbe) {
         {
           id: 'fixed',
           text: 'Fixed action',
-          testId: 'input-action-fixed',
           icon,
           fixed: true,
           onClick: () => probe.calls.push('fixed'),
@@ -89,14 +87,12 @@ function actionsFor(expanded: boolean, probe: ActionsProbe) {
         {
           id: 'callback',
           text: 'Run action',
-          testId: 'input-action-callback',
           icon,
           onClick: () => probe.calls.push('callback'),
         },
         {
           id: 'disabled',
           text: 'Disabled action',
-          testId: 'input-action-disabled',
           icon,
           disabled: true,
           onClick: () => probe.calls.push('disabled'),
@@ -104,7 +100,6 @@ function actionsFor(expanded: boolean, probe: ActionsProbe) {
         {
           id: 'link',
           text: 'Open link',
-          testId: 'input-action-link',
           icon,
           href: 'https://example.com/compact',
         },
@@ -136,6 +131,22 @@ async function updateInput(
   await mount.update({ input: probe.input });
 }
 
+/** The text of an action, shown as an icon button or as a menu item. */
+function actionText(node: Element): string {
+  return node.localName === 'cds-menu-item'
+    ? (node as HTMLElement & { label: string }).label
+    : node.textContent.trim();
+}
+
+function actionByText(
+  root: Element | null | undefined,
+  text: string
+): HTMLElement | undefined {
+  return Array.from(
+    root?.querySelectorAll<HTMLElement>('cds-icon-button, cds-menu-item') ?? []
+  ).find((node) => actionText(node) === text);
+}
+
 /** The inner `<button>` of a Carbon icon button. */
 function innerButton(host: Element): HTMLButtonElement {
   return host.shadowRoot.querySelector('button');
@@ -154,8 +165,7 @@ describe.each(INPUT_HOSTS)('%s native input actions', (host) => {
     const trigger = () =>
       byTestId('cds-aichat-input-actions-trigger', actions());
     const menu = () => actions()?.querySelector<HTMLElement>('cds-menu');
-    const item = (testId: string) =>
-      menu()?.querySelector<HTMLElement>(`[data-testid="${testId}"]`);
+    const item = (text: string) => actionByText(menu(), text);
     await expect
       .element(page.elementLocator(innerButton(trigger())))
       .toHaveAccessibleName('Add files and more');
@@ -166,14 +176,14 @@ describe.each(INPUT_HOSTS)('%s native input actions', (host) => {
         isVisible(menu()?.shadowRoot?.querySelector('[role="menu"]'))
       ).toBe(true)
     );
-    const run = item('input-action-callback');
+    const run = item('Run action');
     expect(accessibleName(run)).toBe('Run action');
-    expect(item('input-action-disabled')).toHaveAttribute('disabled', '');
+    expect(item('Disabled action')).toHaveAttribute('disabled', '');
     expect(run.querySelectorAll('svg')).toHaveLength(1);
     act(() => run.focus());
     await userEvent.keyboard('{ArrowDown}');
     await waitFor(() => {
-      const link = item('input-action-link');
+      const link = item('Open link');
       expect(link.matches(':focus-within') || link.matches(':focus')).toBe(
         true
       );
@@ -184,15 +194,15 @@ describe.each(INPUT_HOSTS)('%s native input actions', (host) => {
       expect(deepActiveElement()).toBe(innerButton(trigger()))
     );
     await userEvent.click(trigger());
-    await waitFor(() => expect(item('input-action-link')).toBeTruthy());
-    await userEvent.click(item('input-action-link'));
+    await waitFor(() => expect(item('Open link')).toBeTruthy());
+    await userEvent.click(item('Open link'));
     await waitFor(() => expect(menu()).toBeNull());
     expect(probe.links).toEqual([
       { url: 'https://example.com/compact', target: '_self' },
     ]);
     await userEvent.click(trigger());
-    await waitFor(() => expect(item('input-action-callback')).toBeTruthy());
-    await userEvent.click(item('input-action-callback'));
+    await waitFor(() => expect(item('Run action')).toBeTruthy());
+    await userEvent.click(item('Run action'));
     expect(probe.calls).toEqual(['callback']);
     await updateInput(mount, probe, { isDisabled: true });
     await waitFor(() => expect(innerButton(trigger())).toBeDisabled());
@@ -210,8 +220,8 @@ describe.each(INPUT_HOSTS)('%s native input actions', (host) => {
     await updateInput(mount, probe, { isVisible: true });
     await waitFor(() => expect(trigger()).toBeTruthy());
     await userEvent.click(trigger());
-    await waitFor(() => expect(item('input-action-callback')).toBeTruthy());
-    await userEvent.click(item('input-action-callback'));
+    await waitFor(() => expect(item('Run action')).toBeTruthy());
+    await userEvent.click(item('Run action'));
     expect(probe.calls).toEqual(['callback', 'callback']);
     const input = byTestId(PageObjectId.INPUT, mount.root);
     await userEvent.fill(input, 'Input actions send check');
@@ -232,22 +242,19 @@ describe.each(INPUT_HOSTS)('%s native input actions', (host) => {
       actions.querySelector<HTMLElement>('.cds-aichat-input-inline-actions');
     const overflow = () =>
       byTestId('cds-aichat-input-actions-overflow-trigger', actions);
-    const inRow = (testId: string) =>
-      row().querySelector<HTMLElement>(`[data-testid="${testId}"]`);
+    const inRow = (text: string) => actionByText(row(), text);
     const menu = () => actions.querySelector<HTMLElement>('cds-menu');
     await waitFor(() => expect(row()).not.toHaveAttribute('data-measuring'));
     expect(isVisible(overflow())).toBe(false);
     for (let index = 0; index < 12; index += 1) {
-      expect(isVisible(inRow(`input-action-${index}`))).toBe(true);
+      expect(isVisible(inRow(`Action ${index + 1}`))).toBe(true);
     }
     const wide = row().getBoundingClientRect().width;
-    await userEvent.click(inRow('input-action-0'));
+    await userEvent.click(inRow('Action 1'));
     await page.viewport(700, 900);
     await waitFor(() => expect(isVisible(overflow())).toBe(true));
-    expect(isVisible(inRow('input-action-fixed'))).toBe(true);
-    await waitFor(() =>
-      expect(isVisible(inRow('input-action-11'))).toBe(false)
-    );
+    expect(isVisible(inRow('Fixed action'))).toBe(true);
+    await waitFor(() => expect(isVisible(inRow('Action 12'))).toBe(false));
     expect(row().getBoundingClientRect().width).toBeLessThan(wide);
     await userEvent.click(overflow());
     await waitFor(() =>
@@ -255,24 +262,18 @@ describe.each(INPUT_HOSTS)('%s native input actions', (host) => {
         isVisible(menu()?.shadowRoot?.querySelector('[role="menu"]'))
       ).toBe(true)
     );
-    expect(menu().querySelector('[data-testid="input-action-fixed"]')).toBe(
-      null
-    );
-    const hiddenIds = Array.from(
+    expect(actionByText(menu(), 'Fixed action')).toBeUndefined();
+    const hiddenActions = Array.from(
       row().querySelectorAll(
         'cds-icon-button[data-hidden]:not([data-input-actions-trigger])'
       ),
-      (node) => node.getAttribute('data-testid')
+      actionText
     );
-    expect(hiddenIds.length).toBeGreaterThan(0);
+    expect(hiddenActions.length).toBeGreaterThan(0);
     expect(
-      Array.from(menu().querySelectorAll('cds-menu-item'), (node) =>
-        node.getAttribute('data-testid')
-      )
-    ).toEqual(hiddenIds);
-    await userEvent.click(
-      menu().querySelector<HTMLElement>('[data-testid="input-action-11"]')
-    );
+      Array.from(menu().querySelectorAll('cds-menu-item'), actionText)
+    ).toEqual(hiddenActions);
+    await userEvent.click(actionByText(menu(), 'Action 12'));
     await waitFor(() => expect(menu()).toBeNull());
     expect(probe.links).toEqual([
       { url: 'https://example.com/inline', target: '_self' },
@@ -283,8 +284,8 @@ describe.each(INPUT_HOSTS)('%s native input actions', (host) => {
     await page.viewport(1360, 900);
     await waitFor(() => expect(isVisible(overflow())).toBe(false));
     await waitFor(() => expect(menu()).toBeNull());
-    await waitFor(() => expect(isVisible(inRow('input-action-11'))).toBe(true));
-    await userEvent.click(inRow('input-action-fixed'));
+    await waitFor(() => expect(isVisible(inRow('Action 12'))).toBe(true));
+    await userEvent.click(inRow('Fixed action'));
     expect(probe.calls).toEqual(['fixed']);
     mount.unmount();
   });

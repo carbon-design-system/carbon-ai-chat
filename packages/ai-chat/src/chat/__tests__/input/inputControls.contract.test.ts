@@ -19,7 +19,6 @@ import {
 import {
   allByRole,
   byRole,
-  byTestId,
   click,
   contractSetup,
   getByTestId,
@@ -349,7 +348,6 @@ describe('input.actions', () => {
           {
             text: 'Contract action',
             icon: Add16,
-            testId: 'contract-action',
             onClick: () => onClick('enabled'),
           },
           {
@@ -367,8 +365,7 @@ describe('input.actions', () => {
     await openChat(actionsConfig(vi.fn()));
     expect(allByRole('menuitem', 'Contract action')).toHaveLength(0);
     await click(byRole('button', STRINGS.input_actionsMenuLabel));
-    const item = await waitFor(() => byRole('menuitem', 'Contract action'));
-    expect(item).toBe(byTestId('contract-action'));
+    await waitFor(() => byRole('menuitem', 'Contract action'));
     expect(
       byRole('menuitem', 'Contract disabled action').getAttribute(
         'aria-disabled'
@@ -457,6 +454,11 @@ describe('input.actions', () => {
   });
 
   const OVERFLOW_ACTION_TEXT = 'Contract overflow action';
+  const EARLIER_ACTION_TEXTS = Array.from(
+    { length: 7 },
+    (_, index) => `Contract earlier action ${index}`
+  );
+  const ACTION_TEXTS = new Set([...EARLIER_ACTION_TEXTS, OVERFLOW_ACTION_TEXT]);
   const OVERFLOW_LABEL = 'Contract more input actions';
 
   async function withExpandedOverflowAction(
@@ -469,9 +471,7 @@ describe('input.actions', () => {
     const bounds = vi
       .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
       .mockImplementation(function (this: HTMLElement) {
-        return this.getAttribute('data-testid')?.startsWith(
-          'contract-overflow-'
-        )
+        return ACTION_TEXTS.has(this.textContent.trim())
           ? new DOMRect(0, 0, 48, 32)
           : originalBounds.call(this);
       });
@@ -484,14 +484,9 @@ describe('input.actions', () => {
         input: {
           expanded: true,
           actions: [
-            ...Array.from({ length: 7 }, (_, index) => ({
-              text: `Contract earlier action ${index}`,
-              icon: Add16,
-              testId: `contract-overflow-${index}`,
-            })),
+            ...EARLIER_ACTION_TEXTS.map((text) => ({ text, icon: Add16 })),
             {
               text: OVERFLOW_ACTION_TEXT,
-              testId: 'contract-overflow-target',
               icon: disabled ? Add16 : undefined,
               disabled,
               onClick,

@@ -106,8 +106,6 @@ const Toolbar = React.forwardRef<CDSAIChatToolbar, ToolbarProps>(
               getSizeInPixels(action.size)
             )
           : undefined,
-        // Preserve testId if provided
-        testId: action.testId,
       }));
     }, [actions]);
 
